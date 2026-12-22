@@ -75,9 +75,11 @@ def planned_forecast(n, d, count, batch, threads, resources, safety=1., floor_gb
                      submission_planning=False, live_residency_bytes=None):
     """Price a new mesh without inheriting a previous mesh's payload allowance."""
     from ghost_backend.compressed.memory import forecast, GIB
-    from ghost_backend.compressed import hmatrix
+    from ghost_backend.compressed import hmatrix, skeleton_fields
     from ghost_backend.execution.memory_budget import current
     from ghost_backend.twod.solver import _solve_memory_limit_gb
+    if resources.get('skeleton_storage') and not submission_planning and skeleton_fields.selected():
+        return skeleton_fields.forecast(n, d, count, threads, resources)
     if (resources.get('hmatrix_pressure_candidate') is not None
             and resources.get('compressed_storage', {}).get('hmatrix')):
         # The identity-checked TM partner already exists. Reprice its actual
@@ -192,8 +194,8 @@ def coordinates(mesh,n):
 
 def hierarchical_selected(n):
     """Normal threshold, or a same-system compressed plan under memory pressure."""
-    from ghost_backend.compressed import hmatrix, skeleton_fields
-    if hmatrix.selected(n) or skeleton_fields.selected():
+    from ghost_backend.compressed import hmatrix
+    if hmatrix.selected(n):
         return True
     if environment_value('GHOST_HMATRIX_MIN_UNKNOWNS', '').strip():
         return False
@@ -213,7 +215,7 @@ def hierarchical(oracle,xy):
     """
     from ghost_backend.compressed import hmatrix, skeleton_fields
     if skeleton_fields.selected():
-        made, reason = skeleton_fields.operators(oracle, xy, checkpoint)
+        made, _ = skeleton_fields.operators(oracle, xy, checkpoint)
         if made is not None:return made,None
     if not hierarchical_selected(oracle.n):return None,None
     from ghost_backend.execution.options import integrity_tile_retry
@@ -258,7 +260,8 @@ def hierarchical(oracle,xy):
 
 def pairable(oracle):
     """Shared TE/TM tile traversal only where the tile operator will be built."""
-    from ghost_backend.compressed import hmatrix
+    from ghost_backend.compressed import hmatrix, skeleton_fields
+    if skeleton_fields.expected(oracle):return False
     return not hierarchical_selected(oracle.n) or hmatrix.unsupported(oracle) is not None
 
 
@@ -304,6 +307,7 @@ def admit_tile_fallback(oracle, xy, reason):
         resources.pop('hmatrix_pressure_candidate', None)
         resources.pop('memory_pressure_hmatrix', None)
         resources.pop('hmatrix_storage', None)
+        resources.pop('skeleton_storage', None)
         resources['process_tiles'] = getattr(oracle, 'process_tiles', False)
         resources.setdefault('basis_width', 4)
         if getattr(source, 'kind', '') == 'thin':
@@ -446,8 +450,8 @@ def _projected_regional(mesh,infos,pol,obs_order,src_order):
     plans=[pair.prepare(mesh,values,label,obs_order,src_order)
            for values,label in ((infos,'TE'),(partner[1],'TM'))]
     if any(plan is None for plan in plans):return None
-    from ghost_backend.compressed import hmatrix
-    if hierarchical_selected(len(plans[0]['fine_mesh'].nodes)):
+    from ghost_backend.compressed import hmatrix, skeleton_fields
+    if hierarchical_selected(len(plans[0]['fine_mesh'].nodes)) or skeleton_fields.selected():
         # Projection consumes tile operators; assemble the coarse system directly.
         owner.evidence.append(dict(backend='compressed',action='independent_assembly',
             reason='hierarchical operator selected for the fine polynomial system'))

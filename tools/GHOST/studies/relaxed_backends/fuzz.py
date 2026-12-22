@@ -6,7 +6,10 @@ Every seed draws one to three scatterers (conductors, impedance bodies, solid
 and layered dielectrics, coated conductors, open sheets) with random corners,
 sizes, materials, separations (down to 0.002 wavelengths) and basis degree. One
 line per seed reports the largest level error within 60 dB of the peak, the
-solver's own estimate, its tolerance and which operator served the request.
+solver's own estimates, its tolerance, condition numbers, quality gates and
+which operator served the request. Seeds from 10000 on draw arrays of small
+bodies instead, some beside a larger one. ``--frequency`` solves the scene at
+another frequency than the 1 GHz it is drawn for.
 """
 import argparse
 import json
@@ -60,11 +63,29 @@ def geometry(seed):
         impedances.append('%d constant %.6g %.6g 0 0' % (flag, 10**rng.uniform(-1, 3), rng.uniform(-200, 200)))
         return flag
 
+    if seed >= 10000:
+        # A jittered grid of small bodies of one kind, and perhaps a larger conductor below.
+        across, up = rng.integers(3, 9), rng.integers(1, 6)
+        size = 10**rng.uniform(-2.3, -1.1)
+        pitch = max(rng.uniform(.06, .45), 2.6*size)
+        properties = rng.choice(['2 0 0 0 0', '2 0 %d 0 0' % impedance(), '3 0 0 %d 0' % dielectric()])
+        lowest = np.inf
+        for i in range(across*up):
+            shape = polygon(rng, size, rng.integers(3, 6))+pitch*np.array(divmod(i, up))
+            shape += rng.uniform(-.5, .5, 2)*(pitch-2*size)*.8
+            lowest = min(lowest, shape[:, 1].min())
+            segments.append(('s%d' % i, int(properties[0]), properties, rows(shape*WAVELENGTH)))
+        words.append('array %dx%d r%.3f pitch%.2f type %s' % (across, up, size, pitch, properties[0]))
+        if rng.random() < .5:
+            shape = polygon(rng, rng.uniform(.4, 1.5), rng.integers(3, 7))
+            shape += [pitch*across/2, lowest-shape[:, 1].max()-rng.choice([.005, .05, .3])]
+            segments.append(('large', 2, '2 0 0 0 0', rows(shape*WAVELENGTH)))
+            words.append('conductor below')
     x = 0.
     # Sheets combine only with bare conductors or solid dielectrics in GHOST 2-D.
     kinds = [['conductor', 'impedance', 'dielectric', 'layered', 'coated'], ['conductor', 'sheet'],
              ['dielectric', 'sheet']][rng.choice(3, p=[.6, .2, .2])]
-    for body in range(rng.integers(1, 4)):
+    for body in range(rng.integers(1, 4) if seed < 10000 else 0):
         kind = rng.choice(kinds)
         size = rng.uniform(.3, 2.2 if kind in ('conductor', 'impedance', 'sheet') else .9)
         shape = polygon(rng, size, rng.integers(3, 9))
@@ -97,7 +118,7 @@ def geometry(seed):
     return text, '; '.join(words), int(rng.choice([1, 1, 1, 2, 3]))
 
 
-def solve(path, method, degree, receivers=None):
+def solve(path, method, degree, receivers=None, frequency=FREQUENCY):
     from ghost_backend.execution.options import execution_scope
     from ghost_backend.runs.inputs import load_geometry_snapshot
     from ghost_backend.twod.samples import compact_samples
@@ -108,14 +129,14 @@ def solve(path, method, degree, receivers=None):
                    rhs_compression='auto', dense_residual_storage='memory')
     os.environ['GHOST_COMPRESSED_FORMAT'] = 'skeleton' if method == 'skeleton' else 'hmatrix'
     common = dict(material_base_dir=directory, geometry_units='meters', strict_quality_gate=False,
-                  compute_condition_number=False, max_panels=200000)
+                  compute_condition_number=True, max_panels=200000)
     angles = np.linspace(0., 355., 72).tolist()
     start = time.process_time()
     with execution_scope(options, limit_blas=True), compact_samples():
         if receivers is None:
-            result = solve_monostatic_rcs_2d(snapshot, [FREQUENCY], angles, **common)
+            result = solve_monostatic_rcs_2d(snapshot, [frequency], angles, **common)
         else:
-            result = solve_bistatic_rcs_2d(snapshot, [FREQUENCY], angles[::12], receivers, **common)
+            result = solve_bistatic_rcs_2d(snapshot, [frequency], angles[::12], receivers, **common)
     fields = np.array([complex(s['rcs_amp_real'], s['rcs_amp_imag']) for s in result['samples']])
     return fields.reshape(-1, 2), result['metadata'], time.process_time()-start
 
@@ -125,6 +146,7 @@ def main():
     p.add_argument('first', type=int); p.add_argument('count', type=int)
     p.add_argument('--out'); p.add_argument('--max-dofs', type=int, default=2600)
     p.add_argument('--param', action='append', default=[], help='NAME=VALUE: solver parameter (see tuned.py)')
+    p.add_argument('--frequency', type=float, default=FREQUENCY)
     p.add_argument('--show', action='store_true', help='print the geometry and stop')
     a = p.parse_args()
     from ghost_backend.compressed.skeleton_fields import decibels
@@ -136,24 +158,31 @@ def main():
         text, words, degree = geometry(seed)
         if a.show:
             print(text); continue
-        row = dict(seed=seed, degree=degree, problem=words)
+        row = dict(seed=seed, degree=degree, frequency=a.frequency, problem=words)
+
+        def quality(meta):
+            channels = meta.get('channel_metadata') or {'': meta}
+            return dict(gate=bool(meta['quality_gate']['passed']), residual=meta['residual_norm_max'],
+                        condition=[c['condition_est_max'] for c in channels.values()])
         with tempfile.TemporaryDirectory() as folder:
             path = Path(folder)/'fuzz.geo'
             path.write_text(text)
             receivers = [0., 33., 90., 187.] if seed % 4 == 0 else None
             try:
-                fields, meta, seconds = solve(path, 'skeleton', degree, receivers)
+                fields, meta, seconds = solve(path, 'skeleton', degree, receivers, a.frequency)
                 evidence = [f['compressed'] for f in meta.get('compressed_factors') or []]
                 row.update(bistatic=receivers is not None, dofs=meta['dense_largest_system'],
                            backend=meta['linear_backend'], cpu=round(seconds, 2),
                            estimate_db=[e.get('estimated_error_db') for e in evidence],
-                           cautious_db=[e.get('cautious_error_db') for e in evidence],
+                           likely_db=[e.get('likely_error_db') for e in evidence],
                            bound=[e.get('sampled_error_bound') for e in evidence],
                            tolerance=[e.get('tolerance') for e in evidence],
                            solves=[e.get('solves') for e in evidence],
-                           reasons=meta.get('compressed_fallback_reasons'))
+                           quality=quality(meta),
+                           fallback=[e.get('skeleton_fallback') for e in evidence if e.get('skeleton_fallback')])
                 if row['dofs'] <= a.max_dofs:
-                    reference, _, row['dense_cpu'] = solve(path, 'dense', degree, receivers)
+                    reference, meta, row['dense_cpu'] = solve(path, 'dense', degree, receivers, a.frequency)
+                    row['dense_quality'] = quality(meta)
                     row['error_db'] = [decibels(np.abs(f-r), r) for f, r in zip(fields.T, reference.T)]
                     row['error_peak'] = [float(np.abs(f-r).max()/max(np.abs(r).max(), 1e-300))
                                          for f, r in zip(fields.T, reference.T)]

@@ -886,6 +886,11 @@ def _report_compression_checks(metadata):
             note = 'Tiled compression selected after hierarchical assessment. ' + str(reason)
             if note not in metadata['information']:
                 metadata['information'].append(note)
+        reason = operator.get('skeleton_fallback')
+        if reason:
+            note = 'The default operator replaced the skeleton solver. ' + str(reason)
+            if note not in metadata['information']:
+                metadata['information'].append(note)
         if operator.get('operator') == 'hmatrix':
             factor['backward_error_scope'] = 'retained operator and exact sample rows'
             factor['exact_sample_row_limit'] = 1e-12
@@ -2177,6 +2182,10 @@ def _dense_formulation_resources(
     model = None if storage.get('analytic_zero') else hmatrix_storage(
         mesh, infos, formulation, system_dofs,
         robin_layout if robin_layout is not None else locals().get('layout'))
+    from ghost_backend.compressed import skeleton_fields
+    from ghost_backend.twod.adaptivity import observing
+    if skeleton_fields.selected() and not storage.get('analytic_zero') and not observing():
+        result['skeleton_storage'] = skeleton_fields.storage_model(mesh, infos)
     if model is not None:
         result['hmatrix_storage'] = model
     elif not storage.get('analytic_zero') and 2048 <= system_dofs < 8192:
@@ -2613,10 +2622,12 @@ def solve_monostatic_rcs_2d_single_polarization(
                 progress_callback(progress_floor[0], total_steps,
                     "{} {} of {} angles at {} GHz".format(batch_label, completed, total, freq_ghz))
         select_formulation(resources, batch_progress, frequency_ghz=freq_ghz, polarization=pol)
+        from ghost_backend.compressed import skeleton_fields
         from ghost_backend.compressed.runtime import enabled as compressed_enabled
         from ghost_backend.execution.options import sheet_pairing
         if compressed_enabled() and pol == 'TE' and (
-                (resources['formulation'] == 'sheet_dielectric' and sheet_pairing() != 'separate') or
+                (resources['formulation'] == 'sheet_dielectric' and
+                 (sheet_pairing() != 'separate' or skeleton_fields.selected())) or
                 not any(int(i.seg_type) == 1 for i in coupled_infos)):
             from ghost_backend.twod.assembly.session import current_session
             assembly=current_session()

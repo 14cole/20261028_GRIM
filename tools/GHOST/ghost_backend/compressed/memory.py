@@ -311,6 +311,16 @@ def forecast(n, d, count, batch, threads, storage_limit, resources=None, safety=
         safety=float(safety), floor_gb=float(floor_gb), forecast_is_hard_limit=False)
 
 
+def retained_overhead(n, count, resources):
+    """Process, geometry, output and run-owned allocations outside a hierarchical solve's own."""
+    from ghost_backend.twod.polynomial_quadrature import MOMENT_CACHE_BYTES
+    moment_cache = resources.get('moment_cache_bytes', MOMENT_CACHE_BYTES if resources.get('basis_width', 2) > 2 else 0)
+    from ghost_backend.compressed.worker_pool import retained_bytes as retained_worker_bytes
+    from ghost_backend.twod.assembly.polynomial_pair import retained_bytes as polynomial_retained_bytes
+    return (128*MIB + 6144*n + count*4096 + moment_cache + retained_worker_bytes()
+            + polynomial_retained_bytes('compressed') + resources.get('bistatic_grid_bytes', 0))
+
+
 def hmatrix_forecast(n, d, count, batch, threads, resources, model, floor_gb=0., storage_limit=None):
     """Phases of a hierarchical (compressed.hmatrix) solve; both polarizations' operators resident.
 

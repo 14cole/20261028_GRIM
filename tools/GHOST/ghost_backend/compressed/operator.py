@@ -301,6 +301,7 @@ class StreamedOperator:
             self.bytes += np.dtype(np.uint32).itemsize * len(self.groups)**2
             self._placement_crc = self._placement_signature()
         self.sheet_dielectric = getattr(oracle, 'kind', None) == 'sheet_dielectric'
+        self.skeleton_reason = getattr(getattr(oracle, 'oracles', [oracle])[0], 'skeleton_reason', '')
         self._sheet_scaling = None
         if self.sheet_dielectric:
             from ghost_backend.compressed.hmatrix import SHEET_SCALING_BYTES_PER_DOF

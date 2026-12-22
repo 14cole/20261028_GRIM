@@ -48,6 +48,10 @@ def input_identity(arguments, options, precision, certified, solver_kind='2d'):
     if solver_kind == '2d':
         from ghost_backend.execution.options import coating_potential
         inputs['coating_potential'] = coating_potential()
+        # An approximate solver with its own accuracy settings.
+        from ghost_backend.compressed import skeleton_fields
+        if skeleton_fields.selected():
+            inputs['skeleton_solver'] = [skeleton_fields.tolerance(), skeleton_fields.target()]
     # With a shared mesh reference, the sweep controls its conservative scale.
     if arguments.get('mesh_reference_ghz') is not None:
         inputs['mesh_frequencies_ghz'] = arguments['frequencies_ghz']

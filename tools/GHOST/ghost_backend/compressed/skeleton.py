@@ -47,6 +47,7 @@ from ghost_backend.compressed.skeleton_functionals import media_of, Panels, Unsu
 
 
 CORE_ORDER = 10
+TINY = .02          # |k| x radius below which a body must fit into one leaf
 
 
 class Green:
@@ -226,17 +227,33 @@ def _coupling(green, p, q):
 
 
 def eliminate(g, h):
-    """The relation among ``y`` that the equations ``g x + h y = 0`` leave."""
+    """The relation among ``y`` that the equations ``g x + h y = 0`` leave.
+
+    Its ``error`` is the backward error of the equations for one random solution.
+    """
     n = g.shape[1]
     if not n:
         return Relation(h)
+    random = np.random.default_rng(n)
+    mix = random.standard_normal((2, len(g)))
+    mixed = mix @ g, mix @ h
     lu, swaps = la.lu_factor(g, overwrite_a=True, check_finite=False)
     for i, j in enumerate(swaps):
         if i != j:
             h[[i, j]] = h[[j, i]]
     top = la.solve_triangular(lu[:n], h[:n], lower=True, unit_diagonal=True, overwrite_b=True, check_finite=False)
-    rest = h[n:]-lu[n:] @ top
-    return Relation(rest)
+    relation = Relation(h[n:]-lu[n:] @ top)
+    y = relation.solution(random)
+    x = la.solve_triangular(lu[:n], -(top @ y), check_finite=False)
+    relation.error = backward_error((mixed[0], x), (mixed[1], y))
+    return relation
+
+
+def backward_error(*products):
+    """Largest |sum a x| over the sum of |a| |x| of (a, x), by row of a and column of x."""
+    total = sum(a @ x for a, x in products)
+    size = sum(np.linalg.norm(a, axis=1)[:, None]*np.linalg.norm(x, axis=0) for a, x in products)
+    return float((np.abs(total)/np.where(size > 0, size, 1)).max(initial=0))
 
 
 class Relation:
@@ -247,6 +264,8 @@ class Relation:
     size. For y = (q, f) the choice "all q" would be the scattering matrix,
     which is huge near a resonance of the cluster.
     """
+    error = 0.
+
     def __init__(self, r):
         n, r = len(r), np.asfortranarray(r.T)
         self.shape = n, len(r)
@@ -263,6 +282,13 @@ class Relation:
         out[np.arange(self.shape[0]), self.solved] = 1
         out[:, self.free] = self.x
         return out
+
+    def solution(self, random):
+        """One random y (a column) that satisfies the relation."""
+        y = np.empty((self.shape[1], 1), complex)
+        y[self.free, 0] = random.standard_normal(len(self.free))+1j*random.standard_normal(len(self.free))
+        y[self.solved] = -(self.x @ y[self.free])
+        return y
 
 
 def block(green, p, z, slopes, dipoles):
@@ -413,7 +439,8 @@ class SkeletonSolver:
     """Monostatic fields of all polarizations of one oracle (see the module text).
 
     ``tol``   residual allowed in an interpolated field, relative to a unit source
-    ``leaf``  distinct unknown locations per leaf; ``order`` Gauss points per panel
+    ``leaf``  distinct unknown locations per leaf
+    ``order`` Gauss points per panel, plus ``finer`` when a solve is repeated
     ``near``  panels closer than this many lengths use true Galerkin coefficients
     ``top``   clusters joined by the final dense system
     ``blunt`` smallest core, relative to the ordinary panel length, of a tiny panel
@@ -422,11 +449,12 @@ class SkeletonSolver:
     ALPHA = 1.7
     OFFSET = .5         # of the systematic sample of tracers
 
-    def __init__(self, oracle, xy, angles, receive=None, tol=1e-8, leaf=128, order=None, near=1., top=2,
-                 blunt=.25, tracers=64, workers=1, checkpoint=None):
+    def __init__(self, oracle, xy, angles, receive=None, tol=1e-9, leaf=128, order=None, near=1., top=2,
+                 blunt=.25, tracers=64, finer=0, workers=1, checkpoint=None):
         self.checkpoint = checkpoint or (lambda: None)
         self.oracle, self.sources = oracle, list(getattr(oracle, 'oracles', [oracle]))
         self.n, self.tol, self.top, self.workers = oracle.n, tol, top, workers
+        self.identity = np.arange(self.n)
         self.angles, self.monostatic = np.asarray(angles, float), receive is None
         self.receive = self.angles if receive is None else np.asarray(receive, float)
         # Every direction the skeletons have to reproduce.
@@ -437,7 +465,7 @@ class SkeletonSolver:
         if any([m.k for m in media] != waves for media in self.media):
             raise Unsupported('polarizations use different media')
         mesh = self.sources[0].mesh
-        self.panels = Panels(mesh, order or 4+len(mesh.elements[0].node_ids))
+        self.panels = Panels(mesh, (order or 4+len(mesh.elements[0].node_ids))+finer)
         self.xy = np.asarray(xy, float)
         span = float(np.hypot(*np.ptp(self.panels.xy.reshape(-1, 2), axis=0)))+2*self.panels.length.max()
         # Test circles of large clusters reach outside the scene.
@@ -449,7 +477,6 @@ class SkeletonSolver:
         h = self.panels.length
         by = np.sort(h)[::-1]
         self.extent = np.maximum(h, blunt*by[np.searchsorted(np.cumsum(by), .5*by.sum())])
-        self.scale = [1/abs(k) for k in waves]
         self.core = near*h.max()*2.**(np.floor(4*np.log2(self.extent/h.max())+1e-9)/4)
         self.slopes = [any(np.any(f['b'] != 0) for media in self.media for f in (media[m].row, media[m].col))
                        for m in range(len(waves))]
@@ -462,13 +489,15 @@ class SkeletonSolver:
             lo, hi = q.min(0), q.max(0)
             self.centre[c] = (lo+hi)/2
             self.radius[c] = np.hypot(*(q-self.centre[c]).T).max()+h.max()
+        self._sizes_supported(min(abs(k) for k in waves))
         self.points = [[None]*count for _ in waves]
         self.ports, self.near, self.relation = [None]*count, {}, {}
         # Tracers: a systematic sample of the unknowns along the tree, kept as ports up
-        # to the top. Half the sample follows panel length: the many unknowns of a
-        # graded corner carry little of the field.
-        count = min(tracers, self.n)
-        share = count*(.5/self.n+.5*self.length/self.length.sum())
+        # to the top. A part follows panel length, as the many unknowns of a graded
+        # corner carry little of the field; another looks at the corners, ends and
+        # junctions, where the solution and the conditioning are at their worst.
+        count, special = min(tracers, self.n), self._singular_places()
+        share = count*(.4/self.n+.4*self.length/self.length.sum()+.2*special/max(special.sum(), 1))
         for _ in range(20):                         # chances of at most one, summing to count
             free = share < 1
             share[~free] = 1
@@ -482,9 +511,34 @@ class SkeletonSolver:
         self.tracer = np.zeros(self.n, bool); self.tracer[self.tracers] = True
         self.traced = {}
         self.mismatch = [np.zeros((count, count), complex) for _ in self.sources]
+        # Sums of the scaled magnitudes |A| in the columns of the tracers, by block of rows.
+        self.blocks = [_balance_blocks(source) for source in self.sources]
+        self.column = [np.zeros((len(blocks), count)) for blocks in self.blocks]
         # Units of the near ports: residuals of a row, amplitudes of an unknown.
         self.unit = [np.ones((2, self.n)) for _ in self.sources]
         self.stats = dict(near_coefficients=0, ports={}, final=0, seconds={})
+        self.rounding = []          # backward errors of the eliminations
+
+    def _singular_places(self):
+        """Mask of the active unknowns at corners, open ends and junctions of the panels."""
+        p = self.panels
+        ends = np.vstack([p.p0, p.p1])
+        away = (p.p1-p.p0)/p.length[:, None]
+        span = max(np.ptp(ends, axis=0).max(), 1e-300)
+        nodes, node = np.unique(np.round(ends/span*1e10), axis=0, return_inverse=True)
+        node, nodes = node.ravel(), nodes*span/1e10
+        # The directions of the panels at a node cancel where the contour is smooth.
+        pull = np.stack([np.bincount(node, x, len(nodes)) for x in np.vstack([away, -away]).T], 1)
+        short = np.full(len(nodes), np.inf)
+        np.minimum.at(short, node, np.tile(p.length, 2))
+        special = np.hypot(*pull.T) > .5
+        out = np.zeros(self.n, bool)
+        if special.any():
+            gap, which = cKDTree(nodes[special]).query(self.xy)
+            out = gap <= 1.01*short[special][which]
+        for media in self.media:            # pinned unknowns act on nothing
+            out &= sum(np.diff(m.row['ptr'])+np.diff(m.col['ptr']) for m in media) > 0
+        return out
 
     # ---- near coupling ----------------------------------------------------
     def _near_pairs(self, near, leaf):
@@ -531,6 +585,21 @@ class SkeletonSolver:
         self.position = np.empty(self.n, int); self.position[tree.order] = np.arange(self.n)
         self.leaf_of = leaf_of
 
+    def _sizes_supported(self, k):
+        """A finely meshed body far smaller than a wavelength loses digits when it is split.
+
+        Neither the error estimate nor any residual sees that: the couplings of
+        its parts nearly cancel, as in every static problem of a closed body.
+        """
+        p = self.panels
+        tiny = np.flatnonzero(k*p.extent < TINY)
+        if len(tiny) and len(np.unique(self.leaf_of)) > 1:
+            of = [np.unique(np.stack([p.contour[elem], self.leaf_of[dof]]), axis=1)[0]
+                  for dof, elem in ((np.repeat(np.arange(self.n), np.diff(f['ptr'])), f['elem'])
+                                    for media in self.media for m in media for f in (m.row, m.col))]
+            if max(np.bincount(x, minlength=len(p.extent))[tiny].max() for x in of if len(x)) > 1:
+                raise Unsupported('a body smaller than {:g}/k is split over several clusters'.format(TINY))
+
     def partners(self, dofs):
         """Near partners of ``dofs`` (concatenated) and the owner index of each."""
         count = self.near_ptr[dofs+1]-self.near_ptr[dofs]
@@ -555,11 +624,46 @@ class SkeletonSolver:
         row, col = self.unit[index]
         for r, c, u, k, v in ((i, j, ua, kab, vb), (j, i, ub, kba, va)):
             true = self._coefficients(r, c, index)/row[r][:, None]/col[c]
-            self.mismatch[index][np.ix_(np.searchsorted(self.tracers, r), np.searchsorted(self.tracers, c))] = u @ k @ v.T-true
+            at, to = np.searchsorted(self.tracers, r), np.searchsorted(self.tracers, c)
+            self.mismatch[index][np.ix_(at, to)] = u @ k @ v.T-true
+            self.column[index][:, to] += self._by_block(index, r, self.weight[at]*np.abs(true))
+
+    def _by_block(self, index, rows, values):
+        """Sums over ``rows`` (unknowns) of ``values``, by block of the balanced condition number."""
+        out = np.zeros((len(self.blocks[index]), values.shape[1]))
+        np.add.at(out, np.searchsorted(self.blocks[index], rows, 'right')-1, values)
+        return out
+
+    def _condition(self, index, inverse):
+        """Sampled condition number of the equilibrated matrix in the 1-norm.
+
+        The largest sums over the columns of the tracers: exact rows of the leaf
+        and weighted tracers elsewhere for |A|, weighted tracers for |A^-1|
+        (``inverse``, tracer by tracer). Balanced by blocks as the other
+        backends do (combined_regions.balanced_condition_scaling).
+        """
+        weight = np.where(np.eye(len(self.tracers), dtype=bool), 1, self.weight)
+        a, z = self.column[index], self._by_block(index, self.tracers, weight*np.abs(inverse))
+        starts, count = self.blocks[index], len(self.blocks[index])
+        rows, cols = np.ones(count), np.ones(count)
+        of = np.searchsorted(starts, self.tracers, 'right')-1
+        if count > 1:
+            sizes = np.diff(np.append(starts, self.n))
+            sums = np.zeros((count, count))
+            np.add.at(sums.T, of, (a*self.weight[:, 0]).T)
+            for _ in range(50):
+                for scale, total in ((rows, lambda: (sums*cols).sum(1)*rows), (cols, lambda: (rows[:, None]*sums).sum(0)*cols)):
+                    change = np.sqrt(total()/sizes)
+                    scale /= np.where(change > 0, change, 1)
+        return float((cols[of]*(rows @ a)).max()*((1/cols @ z)/rows[of]).max())
 
     def _loads(self, index):
-        """True plane-wave moments of the tracers, scaled: (incident, receiving) by angle."""
-        out = []
+        """True plane-wave moments of the tracers, scaled: (incident, receiving) by angle.
+
+        And the size of the incident ones whatever the direction: a flat sheet
+        seen edge on has no load at all, but its equations have a scale.
+        """
+        out, size = [], np.zeros(len(self.tracers))
         for side, angles, flag in ((0, self.angles, 'incident'), (1, self.receive, 'radiates')):
             total = np.zeros((len(self.tracers), len(angles)), complex)
             for m, medium in enumerate(self.media[index]):
@@ -573,8 +677,10 @@ class SkeletonSolver:
                     total += a @ self.waves(m, z, angles)
                 if b is not None:
                     total += b @ self.waves(m, Points.slopes(z.xy, z.nu, 1., z.size), angles)
+                if not side:
+                    size += sum(unit*np.abs(x).sum(1) for x, unit in ((a, 1), (b, abs(medium.k))) if x is not None)
             out.append(total/self.unit[index][side, self.tracers][:, None])
-        return out
+        return *out, size/self.unit[index][0, self.tracers]
 
     def _estimate(self, index, density, adjoint, incident, received):
         """Sampled first-order error of the fields and residual of the true equations.
@@ -594,7 +700,7 @@ class SkeletonSolver:
         Errors confined to a few pairs, such as the quadrature just outside the
         near zone, can escape both.
         """
-        w, (loads, receiving), error = self.weight, self._loads(index), self.mismatch[index]
+        w, (loads, receiving, scale), error = self.weight, self._loads(index), self.mismatch[index]
         gap, output = incident-loads, received-receiving
         square = lambda x: np.abs(x)**2
 
@@ -603,8 +709,8 @@ class SkeletonSolver:
         residual = corrected(np.sum(w*square(error @ (w*density)+gap), 0),
                              np.sum(w*(square(error) @ square(w*density)), 0),
                              np.sum(w*(square(error) @ (w*square(density))), 0))
-        norm = np.sqrt(np.sum(w*square(loads), 0))
-        residual = np.sqrt(residual)/np.where(norm > 0, norm, 1)
+        norm = math.sqrt(np.sum(w[:, 0]*scale**2))
+        residual = np.sqrt(residual)/(norm if norm > 0 else 1)
 
         rule = 'ia,ia->a' if self.monostatic else 'ia,ir->ar'
 
@@ -639,9 +745,11 @@ class SkeletonSolver:
     def _neighbours(self, m, c, own):
         """Sources on the panels inside the test circle that unknowns outside the cluster use.
 
-        The field of a density on a curve at distance ``gap`` is spanned by
-        point sources a fraction of ``gap`` apart (the trapezoidal rule converges
-        like exp(-2 pi gap/spacing)), at least a few per wavelength.
+        The field at distance ``gap`` from a body of radius ``a`` holds its
+        multipoles up to order log(1/tol)/log(1+gap/a). As many monopoles and
+        dipoles spread over its contour span them (twice as many monopoles alone).
+        For a long curve this is one of each per 2 pi gap/log(1/tol), and never
+        fewer than six per wavelength.
         Returns the points and the distance of each own panel to the nearest one.
         """
         panels, (_, _, back, dof) = self.panels, self.leaves.uses[m]
@@ -655,18 +763,33 @@ class SkeletonSolver:
             return [], np.full(len(own), np.inf)
         centres, length, q = self.leaves.centres, panels.length[near], panels.order
         gap = np.maximum(cKDTree(centres[own]).query(centres[near])[0]-.5*length, 0)
-        spacing = np.minimum(gap/3.3, 2*np.pi/abs(self.media[0][m].k)/6)
+        body = panels.contour[near]
+        size = panels.extent[body]
+        spacing = 2*np.pi*np.minimum(size*np.log1p(gap/size)/math.log(10/self.tol), 1/(6*abs(self.media[0][m].k)))
+        spacing = spacing if self.slopes[m] else spacing/2
         sources = []
         for low, high, pick in ((0., .4, None), (.4, 1., (1, q-2)), (1., np.inf, (q//2,))):
-            held = (spacing >= low*length) & (spacing < high*length)
-            if low >= 1:
-                # One panel per ``spacing`` of arc length, on a dyadic scale.
-                step = length*2.**np.floor(np.log2(np.maximum(spacing/length, 1)))
-                arc = np.cumsum(length)
-                held &= np.floor(arc/step) != np.floor((arc-length)/step)
-            if held.any():
+            held = np.flatnonzero((spacing >= low*length) & (spacing < high*length))
+            if low >= 1 and len(held):
+                # The first and the last panel of every body in square cells of the
+                # size of ``spacing``, on a dyadic scale: ends and corners stay.
+                level = np.floor(np.log2(spacing[held]/length.min()))
+                cell = np.floor(centres[near[held]]/(length.min()*2.**level)[:, None])
+                key = np.unique(np.column_stack([body[held], level, cell]), axis=0, return_inverse=True)[1].ravel()
+                first = np.unique(key, return_index=True)[1]
+                last = len(key)-1-np.unique(key[::-1], return_index=True)[1]
+                held = held[np.unique(np.r_[first, last])]
+            if len(held):
                 sources.append(self._gauss(near[held], pick))
         return sources, np.maximum(cKDTree(centres[near]).query(centres[own])[0]/panels.length[own]-.5, 0)
+
+    def _scale(self, m, c):
+        """Unit of slopes and dipoles: a wavelength over 2 pi, or the size of a smaller cluster.
+
+        With 1/|k| on a cluster of size r << 1/|k| dipole slopes would exceed
+        monopole values (k r)**-2 times, and rounding would pass for rank.
+        """
+        return min(1/abs(self.media[0][m].k), self.radius[c])
 
     def waves(self, m, p, angles):
         """Plane waves exp(jk d.x) under the functionals ``p``."""
@@ -693,6 +816,8 @@ class SkeletonSolver:
         rows, order = np.sort(piv[:rank]), np.argsort(piv[:rank])
         p = np.zeros((len(b), rank), complex)
         p[rows, np.arange(rank)] = 1
+        if not rank:
+            return rows, p, None if other is None else np.zeros((len(other), 0), complex)
         p[piv[rank:]] = la.solve_triangular(a[:rank, :rank], a[:rank, rank:], check_finite=False)[order].T
         if other is None:
             return rows, p, None
@@ -707,7 +832,7 @@ class SkeletonSolver:
         own = np.unique(_gather(first, elems, dofs)[0])
         if not len(own):
             return None
-        scale, q = self.scale[m], panels.order
+        scale, q = self._scale(m, c), panels.order
         rows = self._gauss(own)
         tests, gap = self._neighbours(m, c, own)
         close = gap < 3.5
@@ -770,12 +895,14 @@ class SkeletonSolver:
 
     # ---- leaves ---------------------------------------------------------------
     def _coefficients(self, rows, cols, index=None):
-        """True coefficients of every polarization, or of one."""
-        if index is not None:
-            return self.sources[index].get(rows, cols)
-        if len(self.sources) > 1:
-            return [x[0] for x in self.oracle.get_with_error(rows, cols)]
-        return [self.oracle.get(rows, cols)]
+        """True coefficients of every polarization, or of one.
+
+        The fetcher splits large queries and gives every thread its own sources.
+        """
+        from ghost_backend.compressed.hmatrix import _Fetcher
+        fetch = _Fetcher(self.oracle if index is None else self.sources[index], self.identity, self.checkpoint)
+        values = fetch(rows, cols)
+        return values if index is None else values[0]
 
     def _leaf(self, c):
         dofs = np.sort(self.tree.members(c))
@@ -835,10 +962,12 @@ class SkeletonSolver:
             traced.append((u[held].copy(), v[held].copy()))
             g, h = np.zeros((n+r, n), complex, order='F'), np.zeros((n+r, 2*r), complex, order='F')
             g[:n], g[n:] = d/col, v.T
+            self.column[index][:, np.searchsorted(self.tracers, dofs[held])] += self._by_block(index, dofs, np.abs(g[:n, held]))
             h[:n, r:] = u
             h[n+np.arange(r), np.arange(r)] = -1
             result.append(eliminate(g, h))
         self.relation[c] = result
+        self.rounding.extend(x.error for x in result)
 
     def _separated(self, index, rows, cols):
         """Gauss-point coupling of single coefficients, all media."""
@@ -864,11 +993,11 @@ class SkeletonSolver:
         if not len(both):
             return both, np.zeros((0, 0)), np.empty(0, int)
         circle, waves = self._beyond(m, c, self.ALPHA*self.radius[c])
-        tests = []
+        tests, scale = [], self._scale(m, c)
         for z in self._neighbours(m, c, own)[0]:
             tests.append(z)
             if self.slopes[m]:
-                tests.append(Points.slopes(z.xy, z.nu, self.scale[m], z.size))
+                tests.append(Points.slopes(z.xy, z.nu, scale, z.size))
         tests = Points.join(tests+([circle] if circle is not None else []))
         total = len(tests)+(0 if waves is None else len(waves))
         if not total:
@@ -941,6 +1070,7 @@ class SkeletonSolver:
             self.points[m][c] = x[0]
             self.points[m][a] = self.points[m][b] = None
         self.ports[c], self.relation[c] = ports, result
+        self.rounding.extend(x.error for x in result)
         (i, ra), (j, rb) = self.traced.pop(a), self.traced.pop(b)
         self.traced[c] = np.r_[i, j], [tuple(np.vstack([x @ t[:na], y @ t[na:]]) for x, y in zip(*pair))
                                        for pair in zip(ra, rb)]
@@ -1024,7 +1154,7 @@ class SkeletonSolver:
         else:
             self._subtree(tree.left[c])
             self._subtree(tree.right[c])
-            clock, kind = time.perf_counter(), int(tree.level[c])
+            clock, kind = time.perf_counter(), str(tree.level[c])
             self._parent(c)
         self.log.append((kind, sum(self.sizes(c)), time.perf_counter()-clock))
 
@@ -1043,7 +1173,7 @@ class SkeletonSolver:
         def join(c):
             clock = time.perf_counter()
             self._parent(c)
-            self.log.append((int(tree.level[c]), sum(self.sizes(c)), time.perf_counter()-clock))
+            self.log.append((str(tree.level[c]), sum(self.sizes(c)), time.perf_counter()-clock))
         for level in reversed(above):
             for _ in self._each(join, level):
                 pass
@@ -1060,7 +1190,7 @@ class SkeletonSolver:
         off = np.r_[0, np.cumsum([sum(self.sizes(c)) for c in cut])]
         n, count = int(off[-1]), len(self.angles)
         self.stats['final'] = n
-        self.error, self.residual = [], []
+        self.error, self.residual, self.condition = [], [], []
         # Tracers of the cut (in its order) and their ports in the final system.
         tracers = np.concatenate([self.traced[c][0] for c in cut])
         place = np.concatenate([off[i+1]-len(self.ports[c])+np.flatnonzero(self.tracer[self.ports[c]])
@@ -1100,7 +1230,10 @@ class SkeletonSolver:
                 rhs[part] = -(x[:, len(x):] @ forced[part])
                 self.relation[a][index] = x = None
             self.checkpoint()
+            mix = np.random.default_rng(n).standard_normal((2, n))
+            mixed = mix @ w, mix @ rhs
             q = la.solve(w, rhs, overwrite_a=True, overwrite_b=True, check_finite=False)
+            self.rounding.append(backward_error((mixed[0], q), (mixed[1], -np.eye(q.shape[1]))))
             q, unit = q[:, :count], q[:, count:]
             out.append(np.einsum('pa,pa->a', psi, q) if self.monostatic else q.T @ psi)
             if len(place):
@@ -1108,9 +1241,20 @@ class SkeletonSolver:
                 errors, residual = self._estimate(index, q[place[by]], (unit.T @ psi)[by],
                                                    np.vstack(incident)[rank], np.vstack(received)[rank])
                 self.error.append(errors)
-                self.residual.append(residual)
+                # The equations solved differ from the true ones and are solved with rounding.
+                self.residual.append(residual+max(self.rounding))
+                self.condition.append(self._condition(index, unit[place[by]][:, by]))
         self.stats['seconds']['final'] = time.perf_counter()-clock
+        self.stats['elimination_error'] = max(self.rounding)
         return np.asarray(out)
+
+
+def _balance_blocks(source):
+    """First unknown of every block that the other condition estimates balance, or just 0."""
+    from ghost_backend.twod.formulations.combined_regions import condition_balance_blocks
+    layout = getattr(source, 'layout', None)
+    blocks = condition_balance_blocks(layout) if layout is not None else None
+    return np.zeros(1, int) if blocks is None else blocks
 
 
 def _segment_distance(a0, a1, b0, b1):

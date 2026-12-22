@@ -416,7 +416,7 @@ def _shared_matrix(oracle, xy, session, mode):
     """Try adjacent monostatic operators. Keep the material equations independent."""
     from ghost_backend.twod.assembly.session import system_key
     from ghost_backend.compressed.coefficients import NativeOracle, PairedNativeOracle
-    from ghost_backend.compressed import runtime
+    from ghost_backend.compressed import runtime, skeleton_fields
     from ghost_backend.compressed.sheet_spool import SheetSpool
     from ghost_backend.execution.metrics import timed_stage
 
@@ -442,6 +442,14 @@ def _shared_matrix(oracle, xy, session, mode):
 
     paired = PairedNativeOracle(oracle, other)
     paired.retry_individually = True
+    if skeleton_fields.selected():
+        # Nothing is stored, so nothing is spooled either.
+        pair, _ = skeleton_fields.operators(paired, xy, runtime.checkpoint)
+        if pair is not None:
+            session.save(key(partner[1]), 'TE', pair[1])
+            return pair[0]
+        if mode == 'separate' or not runtime.hierarchical_selected(oracle.n):
+            return None
     spool = None
     if mode == 'disk':
         spool = SheetSpool.try_open()
@@ -471,7 +479,7 @@ def _shared_matrix(oracle, xy, session, mode):
 
 def _compressed_matrix(oracle, xy):
     from ghost_backend.twod.assembly.session import current_session
-    from ghost_backend.compressed import runtime
+    from ghost_backend.compressed import runtime, skeleton_fields
     from ghost_backend.compressed.pilots import attach
     from ghost_backend.execution.options import integrity_tile_retry, sheet_pairing, sheet_tile_retry
 
@@ -482,8 +490,8 @@ def _compressed_matrix(oracle, xy):
         return runtime.build(oracle, xy, tile_reason=retry)
     session = current_session()
     mode = sheet_pairing()
-    if (mode != 'separate' and session is not None and session.copolarized
-            and runtime.hierarchical_selected(oracle.n)):
+    if (session is not None and session.copolarized and (skeleton_fields.selected()
+            or mode != 'separate' and runtime.hierarchical_selected(oracle.n))):
         from ghost_backend.compressed.sheet_spool import SheetScratchError
         try:
             matrix = _shared_matrix(oracle, xy, session, mode)

@@ -722,24 +722,44 @@ peak memory. An audit holds extra dense data and is unsuitable for timing.
 refinement of a 2D Compressed solve with one elimination over a tree of
 clusters. The default `hmatrix` is unchanged. Each cluster keeps a few skeleton
 points per medium. They reproduce the waves of its unknowns outside the cluster
-to `GHOST_SKELETON_TOLERANCE` (default `1e-8`), and the same points serve both
+to `GHOST_SKELETON_TOLERANCE` (default `1e-9`), and the same points serve both
 polarizations, rows and columns. Clusters are eliminated from the leaves up.
 The far fields come out of the last merge, so neither the matrix, its factors
 nor the densities are stored. Peak RAM is close to that of the largest merge.
 
-A few dozen unknowns are kept through all merges. The solver compares their
-coefficients and plane-wave moments with exact ones and derives an error
-estimate for every field. If the estimate does not support
-`GHOST_SKELETON_TARGET_DB` (default `1e-4` dB, fields within 60 dB of the peak),
-the solve repeats with a tolerance 30 times smaller. If `1e-11` does not reach
-the target either, the default operator takes over. The evidence of a run lists
-the tolerance, the number of solves, the estimates and the skeleton sizes. The
-estimate is a sample and not a bound: treat it as an order of magnitude.
+**Error control.** 64 unknowns are kept through all merges, some of them at
+corners, open ends and junctions. The solver compares their coefficients and
+plane-wave moments with exact ones and derives an error estimate for every
+field. It accepts a solve if twice the largest estimate is within
+`GHOST_SKELETON_TARGET_DB` (default `1e-4` dB, for fields within 60 dB of the
+peak) and the residual is within half the default limit of the quality gate.
+Otherwise the solve repeats once with a tolerance 100 times smaller, no less
+than `1e-11`, and two more Gauss points per panel. If that fails too, the
+default operator takes over, after its memory has been admitted.
 
-The solver serves monostatic and bistatic amplitudes of the coefficient-based
-2D formulations with P1 to P3 elements. Requests for densities, condition
-estimates and adaptive meshing use the default operator, as do thin-coating
-sources without a separated description. See
+* The estimate is a sample and not a bound. An error confined to a few
+  unknowns can escape it.
+* `residual_norm_max` is the sampled residual of the exact equations for the
+  represented solution, plus the backward error of the eliminations.
+* `condition_est_max` is sampled too, from the exact columns of the sampled
+  unknowns and the same columns of the inverse. Pinned sheet ends do not count.
+  It can miss the worst column. Certified and survey runs use this estimate.
+* The evidence of a run lists the tolerance, the number of solves, the
+  estimates and the skeleton sizes. If the default operator took over, its
+  evidence holds the reason as `skeleton_fallback`, and the run reports it as
+  information.
+
+**Scope.** The solver serves monostatic and bistatic amplitudes of the
+coefficient-based 2D formulations with P1 to P3 elements. These use the default
+operator instead:
+
+* requests for densities, and adaptive meshing, which needs them
+* thin-coating sources without a separated description
+* bodies with a radius below 0.02/|k| that have too many unknowns for one leaf,
+  where splitting the body would lose digits
+
+Memory admission uses a rank model for this solver on the compute host. A
+submission forecast still prices the default operator. See
 [the study](studies/relaxed_backends/README.md) for measurements, limits and
 rejected alternatives.
 

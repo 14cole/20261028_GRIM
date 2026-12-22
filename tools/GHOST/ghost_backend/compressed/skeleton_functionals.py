@@ -7,9 +7,10 @@ Away from the diagonal each coefficient of a boundary system is
 where medium ``m`` has one wavenumber, ``R_m[i]`` tests a field with
 ``u*phi + n*phi*d/dn`` over the panels of unknown ``i`` and ``C_m[j]`` radiates
 the single and double layers ``s*phi`` and ``d*phi``. The skeleton backend
-needs nothing else about a formulation. ``check`` compares the description
-with true coefficients, so an equation that is not described exactly is
-rejected instead of being solved wrongly.
+needs nothing else about a formulation. The description is written by hand from
+the assembly code and compared with its coefficients in the tests, for every
+formulation; a run only compares the coefficients between its sampled unknowns
+(``SkeletonSolver._compare``).
 """
 import numpy as np
 from ghost_backend.twod.basis import values as basis_values
@@ -141,7 +142,8 @@ def _regional(oracle, ids, E, L):
                 pec = (np.abs(nodal) <= EPS) if pol == 'TM' else np.zeros(ids.shape, bool)
                 # Single layers use the law of the panel, double layers that of the
                 # node (combined_regions._route_conductor_rows). A taper needs both.
-                active = (where >= 0) & ~pec
+                # Decided alike for both polarizations: they share their media.
+                active = where >= 0
                 split |= bool(np.any(np.abs(element-nodal)[active] > 1e-13*np.abs(element)[active].max(initial=0)))
                 nodal = np.where(np.abs(nodal) > EPS, nodal, 0)
                 base.append((where, E, L, np.where(pec, 1, element), np.where(pec, 0, one)))
@@ -166,6 +168,22 @@ def _regional(oracle, ids, E, L):
     return media
 
 
+def _contours(p0, p1):
+    """Connected curve of every panel and half the diagonal of each curve's box."""
+    from scipy.sparse import coo_matrix
+    from scipy.sparse.csgraph import connected_components
+    ends = np.concatenate([p0, p1])
+    step = 1e-9*max(np.ptp(ends, axis=0).max(), 1e-300)
+    node = np.unique(np.round(ends/step), axis=0, return_inverse=True)[1].ravel()
+    first, last = np.split(node, 2)
+    count = node.max()+1
+    curve = connected_components(coo_matrix((np.ones(len(first)), (first, last)), shape=(count, count)), False)[1][first]
+    low, high = np.full((curve.max()+1, 2), np.inf), np.full((curve.max()+1, 2), -np.inf)
+    for x in (p0, p1):
+        np.minimum.at(low, curve, x); np.maximum.at(high, curve, x)
+    return curve, .5*np.hypot(*(high-low).T)
+
+
 class Panels:
     """Gauss points of every straight panel and the basis weights on them."""
     def __init__(self, mesh, order):
@@ -178,6 +196,7 @@ class Panels:
         self.normal = np.asarray([e.normal for e in mesh.elements], float)
         self.length = np.asarray([e.length for e in mesh.elements], float)
         self.p0, self.p1 = p0, p0+d
+        self.contour, self.extent = _contours(self.p0, self.p1)
         degree = len(mesh.elements[0].node_ids)-1
         self.weight = np.asarray(basis_values(t, degree), float).reshape(order, degree+1)*(w/2)[:, None]
 

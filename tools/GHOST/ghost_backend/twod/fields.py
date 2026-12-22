@@ -31,19 +31,24 @@ def _solve_fields(mesh, matrix, k0, angles, rhs_builder, diagnostics, label,
     if hasattr(matrix, 'direct_fields'):
         # A solver without stored densities (compressed.skeleton_fields).
         from ghost_backend.twod.adaptivity import observing
-        if diagnostics is None and not return_density and project and not observing() and not (
+        if not return_density and project and not observing() and not (
                 receive_cut is not None and observation_angles is None):
             direct = matrix.direct_fields(angles, None if observation_angles is None else observations,
-                                          state.systems if state is not None else None)
+                                          state.systems if state is not None else None, diagnostics, label)
             if direct is not None:
                 amplitude, residuals = direct
+                if state is not None:
+                    state.checkpoint(len(angles), len(angles))
                 if receive_cut is None:
                     return rcs._rcs_sigma_from_amp(amplitude, k0), amplitude, residuals, None
                 for index, cut in enumerate(amplitude):
                     receive_cut(index, cut, residuals[index])
                 return None, None, residuals, None
         matrix = matrix.fallback()
-    if compressed:coordinates=matrix.coordinates
+    if compressed:
+        coordinates=matrix.coordinates
+        reason=getattr(matrix,'skeleton_reason','') or getattr(getattr(matrix,'oracle',None),'skeleton_reason','')
+        if reason:matrix.evidence['skeleton_fallback']=reason
     if requested == 'gpu' and hierarchical:
         raise ValueError('Hierarchical factorization requires the CPU dense backend.')
     if requested == 'gpu' and rcs.requested_precision() == 'mixed':
