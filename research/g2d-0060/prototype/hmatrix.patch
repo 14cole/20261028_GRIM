@@ -1,0 +1,77 @@
+--- a/ghost_backend/compressed/hmatrix.py
++++ b/ghost_backend/compressed/hmatrix.py
+@@ -262,19 +262,22 @@
+         gap = np.maximum(0., np.maximum(self.lo[a] - self.hi[b], self.lo[b] - self.hi[a]))
+         return float(np.linalg.norm(gap))
+ 
++    def admissible(self, a, b, eta):
++        distance = self.distance(a, b)
++        diameter = min(self.diameter[a], self.diameter[b])
++        admissible = distance > 0 and diameter <= eta*distance
++        if admissible and diameter > distance:
++            admissible = (max(self.size(a), self.size(b)) <= EXTENDED_CLUSTER_LIMIT
++                          and distance >= 3*max(self.max_radius[a], self.max_radius[b]))
++        return admissible
++
+     def partition(self, eta):
+         """Interaction lists: far[k] (admissible) and near[k] (dense) partners."""
+         far, near = {}, {}
+         pending = [(0, 0)]
+         while pending:
+             a, b = pending.pop()
+-            distance = self.distance(a, b)
+-            diameter = min(self.diameter[a], self.diameter[b])
+-            admissible = distance > 0 and diameter <= eta*distance
+-            if admissible and diameter > distance:
+-                admissible = (max(self.size(a), self.size(b)) <= EXTENDED_CLUSTER_LIMIT
+-                              and distance >= 3*max(self.max_radius[a], self.max_radius[b]))
+-            if admissible:
++            if self.admissible(a, b, eta):
+                 far.setdefault(a, []).append(b)
+             elif self.leaf(a) or self.leaf(b):
+                 near.setdefault(a, []).append(b)
+@@ -882,15 +885,20 @@
+ 
+ 
+ @timed_stage('hmatrix_assembly')
+-def _assemble(oracle, targets):
++def _assemble(oracle, targets, sampled=False):
++    """Nested far lists where they apply, with one return to sampled lists."""
++    from ghost_backend.compressed import nested
++    nested.assemble(oracle, targets, _assemble_lists, sampled)
++
++
++def _assemble_lists(oracle, targets, plan, statistics):
+     """Fill ``targets`` (one per polarization of ``oracle``) from shared queries."""
+     from ghost_backend.execution.options import hmatrix_compact_sampling, hmatrix_projection_check
+     verify = hmatrix_projection_check()
+     compact_sampling = hmatrix_compact_sampling()
+     first = targets[0]
+     tree, order, n, checkpoint = first.tree, first.order, first.n, first.checkpoint
+-    far, near = tree.partition(first.eta)
+-    statistics = dict(queries=0, coefficients=0)
++    far, near = tree.partition(first.eta) if plan is None else (plan.far, plan.near)
+     def count(queries):
+         calls, entries = queries
+         statistics['queries'] += calls; statistics['coefficients'] += entries
+@@ -951,6 +959,10 @@
+         target.svd_fraction = svd_fraction
+         target.paired_density_sampling = paired_densities
+     fit_scales = [_fit_scales(target) for target in targets] if far else []
++    if plan is not None and far:
++        from ghost_backend.compressed import nested
++        nested.fill(plan, oracle, targets, scales, fit_scales, svd_fraction, count, partner_spool)
++        far = {}
+     levels = sorted({int(tree.level[k]) for k in far}, reverse=True)
+     previous, finer = int(16*first.density), None
+     for level in levels:
+@@ -1859,7 +1871,8 @@
+         self.groups = {}
+         self.group_index = {}
+         self.levels = []
+-        _assemble(self.oracle, [self])
++        # A rejected solve returns to the canonical sampled lists.
++        _assemble(self.oracle, [self], sampled=True)
+ 
+     def balanced_scaling(self, row_scale, col_scale, starts):
+         """``combined_regions.balanced_condition_scaling`` for this operator (one pass)."""
