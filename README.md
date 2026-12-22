@@ -4,7 +4,7 @@
 
 Repository snapshot **2026-12-21T19:07:04Z** · [main 9031e3af](https://github.com/14cole/20261028_GRIM/commit/9031e3af37857db4cd78c330b57722d0f03885a4)
 
-Ledger evaluated **2026-12-22T17:11:24Z**. Reports expire after 24 hours. This page is a snapshot. Treat older activity as unconfirmed even if the label has not refreshed.
+Ledger evaluated **2026-12-22T17:17:15Z**. Reports expire after 24 hours. This page is a snapshot. Treat older activity as unconfirmed even if the label has not refreshed.
 
 ## Assignments
 
@@ -120,9 +120,10 @@ Opus only · Repair far construction failures and limit memory growth<br>
 Next — Audits, then alternating timing pairs on the seven frozen cases, nine far-cost checks, held-out shapes and matched accuracy.
 [Evidence](https://github.com/14cole/20261028_GRIM/blob/acf1f58d569193dc2f08708c4573781440665404/research/g2d-0060/FREEZE.md)
 
-**[G2D-0062](orchestration/assignments/G2D-0062-v002.json) · P1 · windows · queued**<br>
+**[G2D-0062](orchestration/assignments/G2D-0062-v002.json) · P1 · windows · running**<br>
 Persistent only · Independent Windows diagnostic of the frozen 0061 candidate<br>
-Offered 2026-12-22T17:03:38Z. No acknowledgment.
+[windows · 2026-12-22T17:17:15Z](orchestration/progress/windows/G2D-0062-v002-001.json) — Claiming only G2D-0062 revision 2 after the explicit 0061 release. Confirmed 9031e3af and 2285e103, matching GHOST trees, 27 source digests, shipped DLLs and local headroom. Existing MSYS2 UCRT64 GCC 16.2.0 is available.<br>
+Next — Inspect and build the isolated sources, verify loaded modules and check notch and insert at one thread before the six allowed diagnostics. No scaling, timing campaign, installs or changes to holds.
 
 **[G2D-0017](orchestration/assignments/G2D-0017-v001.json) · P2 · windows · waiting for G2D-0006**<br>
 Validate adjacent-panel assembly on asymmetric native Windows cases<br>
@@ -375,7 +376,7 @@ Next — Carry the coating counterexamples into accuracy screening. Keep full co
 ## Session reports
 
 - **cloud** · reported 2026-12-22T17:11:24Z · G2D-0061 · submitted
-- **windows** · reported 2026-12-22T01:25:55Z · G2D-0058 · review_requested
+- **windows** · reported 2026-12-22T17:17:15Z · G2D-0062 · running
 - **claude** · reported 2026-12-22T17:10:10Z · G2D-0060 · running
 
 ## Open pull requests

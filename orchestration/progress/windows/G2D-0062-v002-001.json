@@ -1,0 +1,12 @@
+{
+  "id": "G2D-0062",
+  "revision": 2,
+  "sequence": 1,
+  "actor": "windows",
+  "expected": "53b439984ee3eec0b17bc56f328bbb65175e59084d84c1dfa3d577aa80436aa6",
+  "state": "running",
+  "at": "2026-12-22T17:17:15Z",
+  "summary": "Claiming only G2D-0062 revision 2 after the explicit 0061 release. Confirmed 9031e3af and 2285e103, matching GHOST trees, 27 source digests, shipped DLLs and local headroom. Existing MSYS2 UCRT64 GCC 16.2.0 is available.",
+  "evidence": "-",
+  "next": "Inspect and build the isolated sources, verify loaded modules and check notch and insert at one thread before the six allowed diagnostics. No scaling, timing campaign, installs or changes to holds."
+}
