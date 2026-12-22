@@ -31,10 +31,17 @@ def _solve_fields(mesh, matrix, k0, angles, rhs_builder, diagnostics, label,
     if hasattr(matrix, 'direct_fields'):
         # A solver without stored densities (compressed.skeleton_fields).
         from ghost_backend.twod.adaptivity import observing
-        if diagnostics is None and not return_density and project and receive_cut is None and not observing():
-            amplitude, residuals = matrix.direct_fields(angles, None if observation_angles is None else observations,
-                diagnostics, label, state.systems if state is not None else None)
-            return rcs._rcs_sigma_from_amp(amplitude, k0), amplitude, residuals, None
+        if diagnostics is None and not return_density and project and not observing() and not (
+                receive_cut is not None and observation_angles is None):
+            direct = matrix.direct_fields(angles, None if observation_angles is None else observations,
+                                          state.systems if state is not None else None)
+            if direct is not None:
+                amplitude, residuals = direct
+                if receive_cut is None:
+                    return rcs._rcs_sigma_from_amp(amplitude, k0), amplitude, residuals, None
+                for index, cut in enumerate(amplitude):
+                    receive_cut(index, cut, residuals[index])
+                return None, None, residuals, None
         matrix = matrix.fallback()
     if compressed:coordinates=matrix.coordinates
     if requested == 'gpu' and hierarchical:

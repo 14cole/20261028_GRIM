@@ -7,6 +7,12 @@ amplitudes directly, and the first request solves both polarizations. A
 request it cannot serve (densities, condition estimates, adaptive meshing)
 builds the default operator instead, and so does an equation without a
 separated description. Defaults are unchanged.
+
+``GHOST_SKELETON_TOLERANCE`` (1e-8) is the relative interpolation tolerance.
+The solver estimates its own field error from a sample of true coefficients;
+where that exceeds ``GHOST_SKELETON_TARGET_DB`` (1e-4 dB, for fields within
+60 dB of the peak) the solve is repeated with a tolerance 30 times smaller, and
+the default operator takes over if 1e-11 does not reach the target either.
 """
 import math
 import numpy as np
@@ -27,6 +33,20 @@ def tolerance():
     return value
 
 
+def target():
+    value = float(environment_value('GHOST_SKELETON_TARGET_DB', '1e-4'))
+    if not value > 0:
+        raise ValueError('GHOST_SKELETON_TARGET_DB must be positive.')
+    return value
+
+
+def decibels(error, field):
+    """Largest level change that ``error`` can cause, for fields within 60 dB of the peak."""
+    size = np.abs(field)
+    size = np.maximum(size, 1e-3*size.max(initial=0))
+    return float((20*np.log10(1+error/np.where(size > 0, size, 1))).max(initial=0))
+
+
 class SharedSolve:
     """The solve common to the operators of one oracle (both polarizations if paired)."""
     def __init__(self, oracle, xy, checkpoint):
@@ -44,11 +64,20 @@ class SharedSolve:
             from ghost_backend.compressed.skeleton import SkeletonSolver
             from ghost_backend.twod.operators import get_assembly_threads
             self.key = self.fields = None
-            solver = SkeletonSolver(self.oracle, self.xy, angles, tol=self.evidence['tolerance'],
-                                    workers=get_assembly_threads(), checkpoint=self.checkpoint)
-            self.fields = solver.solve(observations)
-            self.key = key
-            self.evidence.update(solver.stats, solves=self.evidence['solves']+1)
+            tol, limit = tolerance(), target()
+            while True:
+                solver = SkeletonSolver(self.oracle, self.xy, angles, observations, tol=tol,
+                                        workers=get_assembly_threads(), checkpoint=self.checkpoint)
+                fields = solver.solve()
+                estimate = [decibels(signed, f) for (signed, _), f in zip(solver.error, fields)]
+                bound = [float(total.max()/max(np.abs(f).max(), 1e-300)) for (_, total), f in zip(solver.error, fields)]
+                self.evidence.update(solver.stats, tolerance=tol, solves=self.evidence['solves']+1,
+                                     estimated_error_db=estimate, sampled_error_bound=bound)
+                if max(estimate) <= limit or tol <= 1e-11 or not np.all(np.isfinite(fields)):
+                    break
+                tol = max(tol/30, 1e-11)
+            self.residuals, self.key = solver.residual, key
+            self.fields = fields if max(estimate) <= limit else None        # NaN fails too
         return self.fields
 
 
@@ -79,18 +108,20 @@ class SkeletonOperator:
         source.skeleton_rejected = True
         return runtime.build(source, self.shared.xy)
 
-    def direct_fields(self, angles, observations, diagnostics, label, evidence):
+    def direct_fields(self, angles, observations, evidence):
+        """(amplitudes, relative residuals), or None when the error target is out of reach."""
         from ghost_backend.twod.solver import _record_dense_backend_event
-        fields = self.shared.amplitudes(np.asarray(angles, float), observations)[self.index]
-        if not np.all(np.isfinite(fields)):
-            raise ArithmeticError('Skeleton solve of the {} produced nonfinite fields.'.format(label))
+        fields = self.shared.amplitudes(np.asarray(angles, float), observations)
+        if fields is None:
+            return None
+        fields = fields[self.index]
         event = dict(unknowns=self.n, factorizations=1, rhs_batches=1, max_rhs_columns=len(angles),
                      compressed=self.evidence, preconditioners=[])
         if evidence is not None:
             evidence.append(event)
         _record_dense_backend_event(requested='cpu', used='cpu_skeleton', n=self.n, factorizations=1,
                                     rhs_columns=len(angles), compressed=event)
-        return fields, np.zeros(len(angles))
+        return fields, self.shared.residuals[self.index]
 
 
 def operators(oracle, xy, checkpoint):
