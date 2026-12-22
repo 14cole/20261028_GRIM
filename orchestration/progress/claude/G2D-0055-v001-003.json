@@ -1,0 +1,12 @@
+{
+  "id": "G2D-0055",
+  "revision": 1,
+  "sequence": 3,
+  "actor": "claude",
+  "expected": "f0dcebbc18841ae49815c3729cc784b5aeb141036a8cf7a1d757de1fd5b84fa2",
+  "state": "running",
+  "at": "2026-12-22T00:14:11Z",
+  "summary": "Opus · Prototype frozen and pushed. Far lists are built directly from nested wave skeletons fitted from single panel integrals, with one shared basis for both polarizations. On 16 panel shapes and 5 unseen shapes at 1.9k to 5.6k unknowns every solve passed unchanged gates and matched dense direct references within 1.9e-11 peak relative (stock 8.9e-11). An audit caught thin error margin in an earlier setting and it was tightened. Early single runs show about 10 to 22 percent less wall at 7k to 20k unknowns and slightly higher peak memory, well below 2x.",
+  "evidence": "https://github.com/14cole/20261028_GRIM/blob/54ce1aaf133f10be7f2d2ea4f88dd263ef9a7203/research/g2d-0055/FREEZE.md",
+  "next": "Three alternating fresh pairs on nine cases near 10k unknowns, then row audits, analytic, reciprocity, fallback and Automatic route checks. The published stop rule applies."
+}

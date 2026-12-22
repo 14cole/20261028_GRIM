@@ -4,7 +4,7 @@
 
 Repository snapshot **2026-12-21T19:07:04Z** · [main 9031e3af](https://github.com/14cole/20261028_GRIM/commit/9031e3af37857db4cd78c330b57722d0f03885a4)
 
-Ledger evaluated **2026-12-22T00:12:46Z**. Reports expire after 24 hours. This page is a snapshot. Treat older activity as unconfirmed even if the label has not refreshed.
+Ledger evaluated **2026-12-22T00:14:11Z**. Reports expire after 24 hours. This page is a snapshot. Treat older activity as unconfirmed even if the label has not refreshed.
 
 ## Assignments
 
@@ -92,9 +92,9 @@ Next — Cloud to reconcile. Before any proposal: profile the peak, make cache o
 
 **[G2D-0055](orchestration/assignments/G2D-0055-v001.json) · P1 · claude · running**<br>
 Opus only · Independent solver architecture for many-angle scattering<br>
-[claude · 2026-12-21T23:33:44Z](orchestration/progress/claude/G2D-0055-v001-002.json) — Opus · Ranked decision published before prototyping. Own split at about 10k unknowns in four families: far lists cost 35 to 41 percent of wall, so replacing them alone caps the gain near 1.55 to 1.7x. Selected direct nested proxy skeletons that evaluate only skeleton coefficients. Conversion, FMM and a new discretization ranked lower.<br>
-Next — Prototype on actual coefficients. Stop if far construction exceeds 40 percent of stock, unchanged gates reject, or median wall improves under 15 percent.
-[Evidence](https://github.com/14cole/20261028_GRIM/blob/ca97da1f16ba567f695924c333304e25feb93c25/research/g2d-0055/DECISION.md)
+[claude · 2026-12-22T00:14:11Z](orchestration/progress/claude/G2D-0055-v001-003.json) — Opus · Prototype frozen and pushed. Far lists are built directly from nested wave skeletons fitted from single panel integrals, with one shared basis for both polarizations. On 16 panel shapes and 5 unseen shapes at 1.9k to 5.6k unknowns every solve passed unchanged gates and matched dense direct references within 1.9e-11 peak relative (stock 8.9e-11). An audit caught thin error margin in an earlier setting and it was tightened. Early single runs show about 10 to 22 percent less wall at 7k to 20k unknowns and slightly higher peak memory, well below 2x.<br>
+Next — Three alternating fresh pairs on nine cases near 10k unknowns, then row audits, analytic, reciprocity, fallback and Automatic route checks. The published stop rule applies.
+[Evidence](https://github.com/14cole/20261028_GRIM/blob/54ce1aaf133f10be7f2d2ea4f88dd263ef9a7203/research/g2d-0055/FREEZE.md)
 
 **[G2D-0056](orchestration/assignments/G2D-0056-v001.json) · P1 · cloud · submitted**<br>
 Nested transmission fits and shared assembly peak memory<br>
@@ -342,7 +342,7 @@ Next — Carry the coating counterexamples into accuracy screening. Keep full co
 
 - **cloud** · reported 2026-12-22T00:12:46Z · G2D-0056 · submitted
 - **windows** · reported 2026-12-21T22:51:35Z · G2D-0053 · review_requested
-- **claude** · reported 2026-12-21T23:39:50Z · G2D-0054 · approved
+- **claude** · reported 2026-12-22T00:14:11Z · G2D-0055 · running
 
 ## Open pull requests
 
