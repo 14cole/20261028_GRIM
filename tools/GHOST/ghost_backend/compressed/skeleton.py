@@ -27,16 +27,22 @@ coefficients, the only ones (with the leaf blocks) that are ever assembled.
 The plane wave and the far-field functional are a field and a source of the
 exterior medium, so they are known at the skeleton points too. Monostatic
 amplitudes follow at the top of the tree without a downward pass, right-hand
-sides or densities. Levels are processed bottom-up, geometry and elimination
-together, so only the relations of one level are in memory.
+sides or densities. A cluster needs nothing from other clusters but the mesh:
+the tests that choose its points are sources on a circle around it and on the
+panels inside that circle, thinned with their distance. The tree is therefore
+eliminated depth first, and only one path of relations per thread is in memory.
 """
+import contextvars
 import math
 import time
+from collections import deque
+from itertools import islice
 from concurrent.futures import ThreadPoolExecutor
 import numpy as np
 import scipy.linalg as la
+from scipy.sparse import csr_matrix
 from scipy.spatial import cKDTree
-from ghost_backend.execution.options import single_thread_blas
+from ghost_backend.execution.options import cpu_allocation_scope, single_thread_blas
 from ghost_backend.compressed.skeleton_functionals import media_of, Panels, Unsupported
 
 
@@ -53,31 +59,62 @@ class Green:
     interpolation of a cluster never has to resolve a neighbour's singularity.
     """
     def __init__(self, k, reach):
+        from ghost_backend.twod.assembly.kernels import KernelTable, Rejected, table_reach
         self.k = complex(k)
         self.decay = 700./max(-self.k.imag, 1e-300)
-        from ghost_backend.twod.assembly.kernels import KernelTable, Rejected
-        self.upper = min(1.001*reach, 290./max(-self.k.imag, 1e-300))
-        try:
-            self.table = KernelTable(self.k, self.upper)
-        except Rejected:
-            self.table = None
+        self.upper = min(1.001*reach, 290./max(-self.k.imag, 1e-300), table_reach(k))
+        self.table = None
+        for degree in (12, 16):
+            try:
+                self.table = KernelTable(self.k, self.upper, degree=degree)
+                break
+            except Rejected:
+                pass
         self.cores = {}
 
     def _far(self, r, both):
-        x = np.where((r > self.decay) | (r <= 0), .5*self.upper, r)
-        if self.table is not None and (x.size == 0 or x.max() <= self.upper):
-            v = self.table.evaluate(x) if both else self.table.evaluate(x, 0)
-            g, h = (v[..., 0], v[..., 1]) if both else (v, None)
+        gone = (r > self.decay) | (r <= 0)
+        x = np.where(gone, .5*self.upper, r)
+        if self.table is None:
+            g, h = self._hankel(x, both)
         else:
-            from scipy.special import hankel2
-            g = .25j*hankel2(0, self.k*x)
-            h = .25j*self.k*hankel2(1, self.k*x) if both else None
+            beyond = np.flatnonzero((x > self.upper).ravel())
+            v = self.table.evaluate(np.where(x > self.upper, .5*self.upper, x) if len(beyond) else x, -1 if both else 0)
+            # Contiguous copies: ravel() must be a view for the partial updates below and in __call__.
+            g, h = (v[..., 0].copy(), v[..., 1].copy()) if both else (v, None)
+            if len(beyond):
+                far = self._hankel(x.ravel()[beyond], both)
+                g.ravel()[beyond] = far[0]
+                if both:
+                    h.ravel()[beyond] = far[1]
         gone = r > self.decay
         if gone.any():
             g[gone] = 0
             if both:
                 h[gone] = 0
         return g, h
+
+    def _hankel(self, r, both):
+        """(G, -dG/dr): SciPy near the source, the Hankel expansion from |k| r = 100."""
+        from scipy.special import hankel2
+        z = self.k*r
+        if z.size and abs(self.k)*r.min() > 100:
+            w = 1j/(8*z)
+            wave = np.sqrt(2/np.pi/z)*np.exp(-1j*(z-np.pi/4))
+            out = []
+            for nu in (0, 1) if both else (0,):
+                # sum of a_m(nu) w**m, a_m = a_(m-1) (4 nu**2-(2m-1)**2)/m, for H2: (-i)**m -> w has the sign
+                c = [1.]
+                for m in range(1, 9):
+                    c.append(-c[-1]*(4*nu**2-(2*m-1)**2)/m)
+                s = np.full(z.shape, c[-1], complex)
+                for value in c[-2::-1]:
+                    s = s*w+value
+                out.append(wave*(1j)**nu*s)
+            h0, h1 = out if both else (out[0], None)
+        else:
+            h0, h1 = hankel2(0, z), hankel2(1, z) if both else None
+        return .25j*h0, .25j*self.k*h1 if both else None
 
     def _core(self, delta):
         """Coefficients in (w-1), w = (r/delta)**2, of the core polynomial."""
@@ -149,8 +186,21 @@ class Points:
         return Points(xy, nu, np.zeros(n), np.full(n, float(scale)), np.broadcast_to(size, n).astype(float))
 
 
+CHUNK = 192
+
+
 def coupling(green, p, q):
     """Matrix of functionals ``p`` applied to unit equivalent sources ``q``."""
+    if len(q) <= 1.5*CHUNK:
+        return _coupling(green, p, q)
+    out = np.empty((len(p), len(q)), complex, order='F')
+    for start in range(0, len(q), CHUNK):
+        part = slice(start, start+CHUNK)
+        out[:, part] = _coupling(green, p, q[part])
+    return out
+
+
+def _coupling(green, p, q):
     dx = p.xy[:, 0, None]-q.xy[None, :, 0]
     dy = p.xy[:, 1, None]-q.xy[None, :, 1]
     r = np.hypot(dx, dy)
@@ -205,6 +255,30 @@ def block(green, p, z, slopes, dipoles):
     cz = dx*z.nu[None, :, 0]+dy*z.nu[None, :, 1] if dipoles else None
     both = -(a2*(cp*cz)+a1*(p.nu @ z.nu.T)) if slopes and dipoles else None
     return g, -a1*cz if dipoles else None, a1*cp if slopes else None, both
+
+
+class Sketch:
+    """Columns of a test matrix, or sparse random sign mixtures of them (norms kept on average)."""
+    def __init__(self, total, width):
+        self.exact = total <= 1.5*width
+        self.parts, self.width = [], width
+        # Tasks run on threads: every sketch owns a generator, seeded by its size.
+        self.random = np.random.default_rng(total)
+
+    def add(self, x):
+        if self.exact:
+            self.parts.append(x)
+            return
+        n = x.shape[1]
+        if not self.parts:
+            self.parts = [np.zeros((len(x), self.width), complex)]
+        # Eight entries per source; repeated columns simply add up.
+        mix = csr_matrix((self.random.choice([-1., 1.], 8*n)/math.sqrt(8),
+                          self.random.integers(self.width, size=8*n), np.arange(0, 8*n+1, 8)), shape=(n, self.width))
+        self.parts[0] += (mix.T @ x.T).T
+
+    def result(self):
+        return np.hstack(self.parts) if self.exact else self.parts[0]
 
 
 class Tree:
@@ -275,6 +349,7 @@ class Leaves:
             self.uses.append((first, elem, back, dof[by]))
             self.used.append(used)
             self.kd.append(cKDTree(s.panels.xy[used].mean(1)))
+        self.centres = s.panels.xy.mean(1)
 
 
 def _gather(ptr, items, which):
@@ -400,6 +475,38 @@ class SkeletonSolver:
         d = np.stack([np.cos(t), np.sin(t)], 1)
         return Points.values(self.centre[c]+rho*d, d), None
 
+    def _neighbours(self, m, c, own):
+        """Sources on the panels inside the test circle that unknowns outside the cluster use.
+
+        The field of a density on a curve at distance ``gap`` is spanned by
+        point sources a fraction of ``gap`` apart (the trapezoidal rule converges
+        like exp(-2 pi gap/spacing)), at least a few per wavelength.
+        Returns the points and the distance of each own panel to the nearest one.
+        """
+        panels, (_, _, back, dof) = self.panels, self.leaves.uses[m]
+        rho = self.ALPHA*self.radius[c]
+        near = self.leaves.used[m][np.sort(self.leaves.kd[m].query_ball_point(self.centre[c], rho+panels.length.max()))]
+        users, owner = _gather(back, dof, near)
+        where = self.position[users]
+        outside = (where < self.tree.start[c]) | (where >= self.tree.stop[c])
+        near = near[np.unique(owner[outside])]
+        if not len(near):
+            return [], np.full(len(own), np.inf)
+        centres, length, q = self.leaves.centres, panels.length[near], panels.order
+        gap = np.maximum(cKDTree(centres[own]).query(centres[near])[0]-.5*length, 0)
+        spacing = np.minimum(gap/3.3, 2*np.pi/abs(self.media[0][m].k)/6)
+        sources = []
+        for low, high, pick in ((0., .4, None), (.4, 1., (1, q-2)), (1., np.inf, (q//2,))):
+            held = (spacing >= low*length) & (spacing < high*length)
+            if low >= 1:
+                # One panel per ``spacing`` of arc length, on a dyadic scale.
+                step = length*2.**np.floor(np.log2(np.maximum(spacing/length, 1)))
+                arc = np.cumsum(length)
+                held &= np.floor(arc/step) != np.floor((arc-length)/step)
+            if held.any():
+                sources.append(self._gauss(near[held], pick))
+        return sources, np.maximum(cKDTree(centres[near]).query(centres[own])[0]/panels.length[own]-.5, 0)
+
     def waves(self, m, p, angles):
         """Plane waves exp(jk d.x) under the functionals ``p``."""
         t = np.deg2rad(angles)
@@ -413,75 +520,71 @@ class SkeletonSolver:
         Returns the chosen rows and L with ``x ~ (x @ L) @ b[rows]`` for the
         responses ``x`` of any other functional of the same field.
         """
-        q, r, piv = la.qr(b.T, mode='economic', pivoting=True, overwrite_a=True, check_finite=False)
+        q, r, piv = la.qr(b.T, mode='economic', pivoting=True, check_finite=False)
         rank = int(np.count_nonzero(np.abs(np.diag(r)) > .25*self.tol))
         lift = la.solve_triangular(r[:rank, :rank], q[:, :rank].conj().T, check_finite=False).T
         return piv[:rank], lift
 
     def _leaf_points(self, m, c, dofs):
         """Skeleton points of a leaf and the interpolated panel moments."""
-        panels, (first, elems, back, dof) = self.panels, self.leaves.uses[m]
+        panels, (first, elems, _, _) = self.panels, self.leaves.uses[m]
         own = np.unique(_gather(first, elems, dofs)[0])
         if not len(own):
             return None
-        inside = np.zeros(self.n, bool); inside[dofs] = True
-        rho = self.ALPHA*self.radius[c]
-        near = self.leaves.used[m][self.leaves.kd[m].query_ball_point(self.centre[c], rho+panels.length.max())]
-        # Panels that some unknown outside radiates from or observes with.
-        users, owner = _gather(back, dof, near)
-        near = near[np.unique(owner[~inside[users]])]
         scale, q = 1/abs(self.media[0][m].k), panels.order
         rows = self._gauss(own)
-        close = np.ones(len(own), bool)
-        tests = []
-        if len(near):
-            centres = panels.xy.mean(1)
-            gap = cKDTree(centres[own]).query(centres[near])[0]-.5*panels.length[near]
-            fine = gap < 3.5*panels.length[near]
-            tests.append(self._gauss(near[fine]))
-            if not fine.all():
-                tests.append(self._gauss(near[~fine], (1, q-2)))
-            back_gap = cKDTree(centres[near]).query(centres[own])[0]-.5*panels.length[own]
-            close = back_gap < 3.5*panels.length[own]
-        circle, waves = self._beyond(m, c, rho)
+        tests, gap = self._neighbours(m, c, own)
+        close = gap < 3.5
+        circle, waves = self._beyond(m, c, self.ALPHA*self.radius[c])
         slopes = self.slopes[m]
-        u, un = [], []
-        if tests:
-            z = Points.join(tests)
-            v = block(self.green[m], rows, z, slopes, slopes)
-            u += [v[0]]+([v[1]*scale] if slopes else [])
-            if slopes:
-                un += [v[2]*scale, v[3]*scale**2]
-        if circle is not None:
-            v = block(self.green[m], rows, circle, slopes, False)
-            u.append(v[0])
-            if slopes:
-                un.append(v[2]*scale)
-        if waves is not None:
-            u.append(.25*self.waves(m, rows, waves))
-            if slopes:
-                un.append(.25*scale*self.waves(m, Points(rows.xy, rows.nu, rows.b, rows.a, rows.size), waves))
-        if not u:
-            return None
-        u = np.hstack(u)
-        un = np.hstack(un) if slopes else None
         # Candidates: every Gauss point beside other panels, two values and a slope elsewhere.
         keep_u, keep_n = np.tile(close[:, None], (1, q)), np.tile(close[:, None], (1, q))
         keep_u[:, [1, q-2]] = True; keep_n[:, q//2] = True
         keep_u, keep_n = np.flatnonzero(keep_u), np.flatnonzero(keep_n) if slopes else np.empty(0, int)
-        rank_rows, lift = self._skeleton(np.vstack([u[keep_u], un[keep_n]]) if slopes else u[keep_u])
-        order = np.argsort(rank_rows)
-        rank_rows, lift = rank_rows[order], lift[:, order]
-        value = rank_rows < len(keep_u)
-        both = Points.join([rows[keep_u[rank_rows[value]]],
-                            Points.slopes(rows.xy, rows.nu, scale, rows.size)[keep_n[rank_rows[~value]-len(keep_u)]]])
+        nl, length = panels.weight.shape[1], panels.length[own][:, None, None]
 
         def moments(x):
-            # element x basis x test, then onto the skeleton
-            nl = panels.weight.shape[1]
-            t = np.matmul(panels.weight.T, x.reshape(len(own), q, -1))*panels.length[own][:, None, None]
-            return (t.reshape(len(own)*nl, -1) @ lift).reshape(len(own), nl, -1)
-        return both, own, moments(u), moments(un)/scale if slopes else None
+            return (np.matmul(panels.weight.T, x.reshape(len(own), q, -1))*length).reshape(len(own)*nl, -1)
+
+        def responses():
+            """Per chunk of test sources: field values and scaled slopes at the Gauss points."""
+            for sources, dipoles in [(z, slopes) for z in tests]+([(circle, False)] if circle is not None else []):
+                for start in range(0, len(sources), CHUNK):
+                    v = block(self.green[m], rows, sources[slice(start, start+CHUNK)], slopes, dipoles)
+                    yield v[0], v[2]
+                    if dipoles:
+                        yield v[1]*scale, v[3]*scale
+            if waves is not None:
+                turned = Points(rows.xy, rows.nu, rows.b, rows.a, rows.size)
+                yield .25*self.waves(m, rows, waves), .25*self.waves(m, turned, waves) if slopes else None
+
+        total = sum(len(z) for z in tests)*(2 if slopes else 1)+(0 if circle is None else len(circle))
+        total += 0 if waves is None else len(waves)
+        if not total:
+            return None
+        width = max(160, (len(keep_u)+len(keep_n))//2)
+        while True:
+            sketch = Sketch(total, width)
+            for u, un in responses():
+                part = [u[keep_u], moments(u)]
+                if slopes:
+                    part[1:1] = [un[keep_n]*scale]
+                    part.append(moments(un))
+                sketch.add(np.vstack(part))
+            b = sketch.result()
+            held = len(keep_u)+len(keep_n)
+            chosen, lift = self._skeleton(b[:held])
+            if sketch.exact or len(chosen) < .7*width:
+                break
+            width *= 2
+        order = np.argsort(chosen)
+        chosen, lift = chosen[order], lift[:, order]
+        value = chosen < len(keep_u)
+        both = Points.join([rows[keep_u[chosen[value]]],
+                            Points.slopes(rows.xy, rows.nu, scale, rows.size)[keep_n[chosen[~value]-len(keep_u)]]])
+        shape = (len(own), nl, len(chosen))
+        mu = (b[held:held+len(own)*nl] @ lift).reshape(shape)
+        return both, own, mu, (b[held+len(own)*nl:] @ lift).reshape(shape) if slopes else None
 
     def _gauss(self, elements, pick=None):
         p = self.panels
@@ -573,33 +676,42 @@ class SkeletonSolver:
     def sizes(self, c):
         return [len(p[c]) for p in self.points]+[len(self.ports[c])]
 
-    def _parent_points(self, m, c, scene, owner):
+    def _parent_points(self, m, c, own):
         tree = self.tree
         both = Points.join([self.points[m][tree.left[c]], self.points[m][tree.right[c]]])
         if not len(both):
             return both, np.zeros((0, 0)), np.empty(0, int)
-        rho = self.ALPHA*self.radius[c]
-        close = ((owner < tree.start[c]) | (owner >= tree.stop[c])) & (np.hypot(*(scene.xy-self.centre[c]).T) < rho)
-        circle, waves = self._beyond(m, c, rho)
-        parts = []
-        tests = Points.join(([scene[close]] if close.any() else [])+([circle] if circle is not None else []))
-        if len(tests):
-            parts.append(coupling(self.green[m], both, tests))
-        if waves is not None:
-            parts.append(.25*self.waves(m, both, waves))
-        if not parts:
+        circle, waves = self._beyond(m, c, self.ALPHA*self.radius[c])
+        tests = []
+        for z in self._neighbours(m, c, own)[0]:
+            tests.append(z)
+            if self.slopes[m]:
+                tests.append(Points.slopes(z.xy, z.nu, 1/abs(self.media[0][m].k), z.size))
+        tests = Points.join(tests+([circle] if circle is not None else []))
+        total = len(tests)+(0 if waves is None else len(waves))
+        if not total:
             return both[:0], np.zeros((len(both), 0)), np.empty(0, int)
-        b = np.hstack(parts)
-        rows, lift = self._skeleton(b.copy())
+        sketch = Sketch(total, 3*len(both)//2+16)
+        for start in range(0, len(tests), CHUNK):
+            sketch.add(coupling(self.green[m], both, tests[slice(start, start+CHUNK)]))
+        if waves is not None:
+            sketch.add(.25*self.waves(m, both, waves))
+        b = sketch.result()
+        del sketch
+        rows, lift = self._skeleton(b)
         order = np.argsort(rows)
         rows, p = rows[order], b @ lift[:, order]
         p[rows] = np.eye(len(rows))
         return both[rows], p, rows
 
-    def _parent(self, c, scenes, owners):
+    def _own(self, m, c):
+        first, elems, _, _ = self.leaves.uses[m]
+        return np.unique(_gather(first, elems, self.tree.members(c))[0])
+
+    def _parent(self, c):
         tree = self.tree
         a, b = tree.left[c], tree.right[c]
-        built = [self._parent_points(m, c, scenes[m], owners[m]) for m in range(len(self.points))]
+        built = [self._parent_points(m, c, self._own(m, c)) for m in range(len(self.points))]
         ports = self._ports(c, np.r_[self.ports[a], self.ports[b]])
         sa, sb = self.sizes(a), self.sizes(b)
         sc = [len(x[0]) for x in built]+[len(ports)]
@@ -635,7 +747,12 @@ class SkeletonSolver:
             g = np.asfortranarray(w[:, surplus]-h[:, :r] @ t[surplus].T)
             del w
             result.append(eliminate(g, h))
-        return c, [x[0] for x in built], ports, result
+            self.relation[a][index] = self.relation[b][index] = x = y = None
+        for m, x in enumerate(built):
+            self.points[m][c] = x[0]
+            self.points[m][a] = self.points[m][b] = None
+        self.ports[c], self.relation[c] = ports, result
+        del self.relation[a], self.relation[b]
 
     def _between(self, a, b):
         """Skeleton points of cluster a observing those of cluster b."""
@@ -677,49 +794,70 @@ class SkeletonSolver:
         return cut
 
     def _each(self, task, items):
-        """Run tasks; small clusters on a thread pool with one BLAS thread each."""
+        """Run tasks on a thread pool with one BLAS thread each: the matrices are small."""
         self.checkpoint()
-        if self.workers < 2 or len(items) < 2*self.workers:
-            for x in items:
-                yield task(x)
-                self.checkpoint()
+        if self.workers < 2 or len(items) < 2:
+            with single_thread_blas():
+                for x in items:
+                    yield task(x)
+                    self.checkpoint()
             return
-        with single_thread_blas(), ThreadPoolExecutor(self.workers, thread_name_prefix='ghost-skeleton') as pool:
-            for x in pool.map(task, items):
-                yield x
-                self.checkpoint()
+        def run(x):
+            with cpu_allocation_scope(1):
+                return task(x)
+        with single_thread_blas(), ThreadPoolExecutor(min(self.workers, len(items)), thread_name_prefix='ghost-skeleton') as pool:
+            # Few results wait at a time: a finished relation replaces two larger ones.
+            pending, following = deque(), iter(items)
+            for x in islice(following, 2*self.workers):
+                pending.append(pool.submit(contextvars.copy_context().run, run, x))
+            try:
+                while pending:
+                    result = pending.popleft().result()
+                    self.checkpoint()
+                    yield result
+                    del result
+                    for x in islice(following, 1):
+                        pending.append(pool.submit(contextvars.copy_context().run, run, x))
+            finally:
+                for job in pending:
+                    job.cancel()
+
+    def _subtree(self, c):
+        """Eliminate a cluster depth first."""
+        tree, clock = self.tree, time.perf_counter()
+        if tree.left[c] < 0:
+            self._leaf(c)
+            kind = 'leaf'
+        else:
+            self._subtree(tree.left[c])
+            self._subtree(tree.right[c])
+            clock, kind = time.perf_counter(), int(tree.level[c])
+            self._parent(c)
+        self.log.append((kind, sum(self.sizes(c)), time.perf_counter()-clock))
 
     def reduce(self):
         """Eliminate everything below the cut; ``relation`` keeps the clusters of the cut."""
-        tree, clock = self.tree, time.perf_counter()
+        tree, self.log = self.tree, []
         cut = self._cut()
-        active, stack = [], list(cut)
-        while stack:
-            c = stack.pop(); active.append(c)
-            if tree.left[c] >= 0:
-                stack += [tree.left[c], tree.right[c]]
-        active = np.sort(active)
-        leaf = tree.left[active] < 0
-        for _ in self._each(self._leaf, list(active[leaf])):
+        # Whole subtrees run on the threads; the few clusters above them follow by level.
+        front, above = list(cut), []
+        while self.workers > 1 and len(front) < 3*self.workers and any(tree.left[c] >= 0 for c in front):
+            above.append([c for c in front if tree.left[c] >= 0])
+            front = [x for c in front for x in ((tree.left[c], tree.right[c]) if tree.left[c] >= 0 else (c,))]
+        for _ in self._each(self._subtree, front):
             pass
-        self.stats['ports']['leaf'] = float(np.mean([sum(self.sizes(c)) for c in active[leaf]]))
-        self.stats['seconds']['leaf'] = time.perf_counter()-clock
-        for level in range(int(tree.level[active].max())-1, -1, -1):
-            parents = list(active[(tree.level[active] == level) & ~leaf])
-            if not parents:
-                continue
+
+        def join(c):
             clock = time.perf_counter()
-            # The scene as this level sees it: every cluster one level down.
-            frontier = active[(tree.level[active] == level+1) | (leaf & (tree.level[active] <= level))]
-            owners = [np.concatenate([np.full(len(p[d]), tree.start[d]) for d in frontier]) for p in self.points]
-            scenes = [Points.join([p[d] for d in frontier]) for p in self.points]
-            for c, points, ports, result in self._each(lambda c: self._parent(c, scenes, owners), parents):
-                for m, p in enumerate(points):
-                    self.points[m][c] = p
-                self.ports[c], self.relation[c] = ports, result
-                del self.relation[tree.left[c]], self.relation[tree.right[c]]
-            self.stats['ports'][level] = float(np.mean([sum(self.sizes(c)) for c in parents]))
-            self.stats['seconds'][level] = time.perf_counter()-clock
+            self._parent(c)
+            self.log.append((int(tree.level[c]), sum(self.sizes(c)), time.perf_counter()-clock))
+        for level in reversed(above):
+            for _ in self._each(join, level):
+                pass
+        for kind in dict.fromkeys(x[0] for x in self.log):
+            mine = [x for x in self.log if x[0] == kind]
+            self.stats['ports'][kind] = float(np.mean([x[1] for x in mine]))
+            self.stats['seconds'][kind] = float(sum(x[2] for x in mine))
         return cut
 
     def solve(self, receive=None):

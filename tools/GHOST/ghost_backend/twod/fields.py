@@ -28,6 +28,14 @@ def _solve_fields(mesh, matrix, k0, angles, rhs_builder, diagnostics, label,
     from ghost_backend.compressed.operator import StreamedOperator
     # Tile and hierarchical compressed operators (compressed.hmatrix) alike.
     compressed=isinstance(matrix,StreamedOperator) or getattr(matrix,'compressed_operator',False)
+    if hasattr(matrix, 'direct_fields'):
+        # A solver without stored densities (compressed.skeleton_fields).
+        from ghost_backend.twod.adaptivity import observing
+        if diagnostics is None and not return_density and project and receive_cut is None and not observing():
+            amplitude, residuals = matrix.direct_fields(angles, None if observation_angles is None else observations,
+                diagnostics, label, state.systems if state is not None else None)
+            return rcs._rcs_sigma_from_amp(amplitude, k0), amplitude, residuals, None
+        matrix = matrix.fallback()
     if compressed:coordinates=matrix.coordinates
     if requested == 'gpu' and hierarchical:
         raise ValueError('Hierarchical factorization requires the CPU dense backend.')

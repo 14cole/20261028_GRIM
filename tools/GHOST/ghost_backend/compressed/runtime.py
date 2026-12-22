@@ -192,8 +192,8 @@ def coordinates(mesh,n):
 
 def hierarchical_selected(n):
     """Normal threshold, or a same-system compressed plan under memory pressure."""
-    from ghost_backend.compressed import hmatrix
-    if hmatrix.selected(n):
+    from ghost_backend.compressed import hmatrix, skeleton_fields
+    if hmatrix.selected(n) or skeleton_fields.selected():
         return True
     if environment_value('GHOST_HMATRIX_MIN_UNKNOWNS', '').strip():
         return False
@@ -211,7 +211,10 @@ def hierarchical(oracle,xy):
     oracles the hierarchical operator cannot sample safely, and whenever its
     assembly is rejected (measured error, rank or storage).
     """
-    from ghost_backend.compressed import hmatrix
+    from ghost_backend.compressed import hmatrix, skeleton_fields
+    if skeleton_fields.selected():
+        made, reason = skeleton_fields.operators(oracle, xy, checkpoint)
+        if made is not None:return made,None
     if not hierarchical_selected(oracle.n):return None,None
     from ghost_backend.execution.options import integrity_tile_retry
     reason = integrity_tile_retry.get()

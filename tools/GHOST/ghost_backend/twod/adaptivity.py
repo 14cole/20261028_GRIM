@@ -63,6 +63,11 @@ class Indicators:
         return result
 
 
+def observing():
+    """Whether an adaptive pilot needs the densities of this solve."""
+    return _INDICATORS.get() is not None
+
+
 def observe(mesh, solution, density, routes=None):
     indicators = _INDICATORS.get()
     if indicators is None: return
