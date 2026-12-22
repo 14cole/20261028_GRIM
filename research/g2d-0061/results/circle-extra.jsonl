@@ -1,0 +1,7 @@
+{"n": 19200, "nn": 9600, "coverage": [0, 128], "norm": 0.8883906923096918, "arm": "proxy", "passed": true, "physical": 1.1752796455695853e-12, "scaled": 1.191972570692411e-12}
+{"n": 19200, "nn": 9600, "coverage": [0, 128], "norm": 0.8915077535619866, "arm": "proxy", "passed": true, "physical": 1.1784499074432527e-12, "scaled": 1.2000066618856047e-12}
+{"n": 19200, "nn": 9600, "coverage": [56, 72], "norm": 0.8883906923096918, "arm": "proxy", "passed": true, "physical": 9.873156877838116e-13, "scaled": 1.0066065502572095e-12}
+{"n": 19200, "nn": 9600, "coverage": [0, 128], "norm": 0.8883906923096918, "arm": "stock", "passed": true, "physical": 1.0769246638302364e-12, "scaled": 2.168658987869264e-12}
+{"n": 19200, "nn": 9600, "coverage": [0, 128], "norm": 0.8915077535619866, "arm": "stock", "passed": true, "physical": 1.2532292159714584e-12, "scaled": 1.7302261444386258e-12}
+{"n": 19200, "nn": 9600, "coverage": [56, 72], "norm": 0.8883906923096918, "arm": "stock", "passed": true, "physical": 1.4846595017528742e-12, "scaled": 2.8301075044476457e-12}
+{"n": 25600, "nn": 12800, "coverage": [128, 0], "norm": 0.009170567247814348, "arm": "proxy", "passed": false, "message": "Dimensionless sampled hierarchical operator error exceeds the release limit.", "physical": 2.294752563442756e-15, "scaled": 1.397731982899357e-11}
