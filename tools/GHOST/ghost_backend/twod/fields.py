@@ -47,7 +47,9 @@ def _solve_fields(mesh, matrix, k0, angles, rhs_builder, diagnostics, label,
         matrix = matrix.fallback()
     if compressed:
         coordinates=matrix.coordinates
-        reason=getattr(matrix,'skeleton_reason','') or getattr(getattr(matrix,'oracle',None),'skeleton_reason','')
+        from ghost_backend.compressed.skeleton_fields import declined
+        reason=(getattr(matrix,'skeleton_reason','') or getattr(getattr(matrix,'oracle',None),'skeleton_reason','')
+                or declined())
         if reason:matrix.evidence['skeleton_fallback']=reason
     if requested == 'gpu' and hierarchical:
         raise ValueError('Hierarchical factorization requires the CPU dense backend.')

@@ -732,10 +732,11 @@ corners, open ends and junctions. The solver compares their coefficients and
 plane-wave moments with exact ones and derives an error estimate for every
 field. It accepts a solve if twice the largest estimate is within
 `GHOST_SKELETON_TARGET_DB` (default `1e-4` dB, for fields within 60 dB of the
-peak) and the residual is within half the default limit of the quality gate.
-Otherwise the solve repeats once with a tolerance 100 times smaller, no less
-than `1e-11`, and two more Gauss points per panel. If that fails too, the
-default operator takes over, after its memory has been admitted.
+peak) and the residual is within half the limit of the quality gate. Otherwise
+the solve repeats with two more Gauss points per panel and a tolerance 100
+times smaller, down to `1e-11`; with the default tolerance that is one repeat.
+If the last solve fails too, the default operator takes over, after its memory
+has been admitted.
 
 * The estimate is a sample and not a bound. An error confined to a few
   unknowns can escape it.
@@ -753,13 +754,17 @@ default operator takes over, after its memory has been admitted.
 coefficient-based 2D formulations with P1 to P3 elements. These use the default
 operator instead:
 
-* requests for densities, and adaptive meshing, which needs them
+* requests for densities. Adaptive meshing needs them only to refine a mesh, so
+  it solves first without them, and once more if the convergence check fails
 * thin-coating sources without a separated description
 * bodies with a radius below 0.02/|k| that have too many unknowns for one leaf,
   where splitting the body would lose digits
 
-Memory admission uses a rank model for this solver on the compute host. A
-submission forecast still prices the default operator. See
+Memory admission uses a rank model for this solver on the compute host. If the
+plan exceeds the reservation, the solve uses fewer threads, and then the default
+operator if only that fits. A submission forecast still prices the default
+operator. Amplitudes are solved at most 128 directions at a time, so memory
+hardly depends on the number of angles. See
 [the study](studies/relaxed_backends/README.md) for measurements, limits and
 rejected alternatives.
 

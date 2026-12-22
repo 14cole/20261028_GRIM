@@ -79,7 +79,18 @@ def planned_forecast(n, d, count, batch, threads, resources, safety=1., floor_gb
     from ghost_backend.execution.memory_budget import current
     from ghost_backend.twod.solver import _solve_memory_limit_gb
     if resources.get('skeleton_storage') and not submission_planning and skeleton_fields.selected():
-        return skeleton_fields.forecast(n, d, count, threads, resources)
+        ledger = current()
+        reservation = int((ledger.stable() if ledger is not None else _solve_memory_limit_gb())*GIB)
+        plan = skeleton_fields.forecast(n, d, count, batch, threads, resources, reservation)
+        if plan['peak_bytes'] <= reservation:
+            return plan
+        others = {key: value for key, value in resources.items() if key != 'skeleton_storage'}
+        other = planned_forecast(n, d, count, batch, threads, others, safety, floor_gb,
+                                 live_residency_bytes=live_residency_bytes)
+        if other['peak_bytes'] >= plan['peak_bytes'] or not other.get('storage_fits', True):
+            return plan
+        return dict(other, skeleton_declined='The skeleton solver needs {:.2f} GiB, the default operator {:.2f} GiB; '
+                    '{:.2f} GiB are reserved.'.format(*(x/GIB for x in (plan['peak_bytes'], other['peak_bytes'], reservation))))
     if (resources.get('hmatrix_pressure_candidate') is not None
             and resources.get('compressed_storage', {}).get('hmatrix')):
         # The identity-checked TM partner already exists. Reprice its actual
@@ -451,7 +462,7 @@ def _projected_regional(mesh,infos,pol,obs_order,src_order):
            for values,label in ((infos,'TE'),(partner[1],'TM'))]
     if any(plan is None for plan in plans):return None
     from ghost_backend.compressed import hmatrix, skeleton_fields
-    if hierarchical_selected(len(plans[0]['fine_mesh'].nodes)) or skeleton_fields.selected():
+    if hierarchical_selected(len(plans[0]['fine_mesh'].nodes)) or skeleton_fields.active():
         # Projection consumes tile operators; assemble the coarse system directly.
         owner.evidence.append(dict(backend='compressed',action='independent_assembly',
             reason='hierarchical operator selected for the fine polynomial system'))

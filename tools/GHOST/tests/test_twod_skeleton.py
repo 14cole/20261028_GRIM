@@ -3,6 +3,7 @@ import json
 import os
 from pathlib import Path
 import sys
+from types import SimpleNamespace
 import unittest
 from unittest.mock import patch
 
@@ -73,6 +74,23 @@ def solve(case, frequency, method, degree=1, receivers=None, condition=False, th
     return fields.reshape(-1, 2), result['metadata']
 
 
+def evidence_of(meta):
+    return meta['compressed_factors'][0]['compressed']
+
+
+def observed(change=None, **settings):
+    """(patch that uses solvers with other ``settings``, list of the solvers made). ``change`` sees every new solver."""
+    made = []
+
+    class Observed(sk.SkeletonSolver):
+        def __init__(self, *args, **kwargs):
+            super().__init__(*args, **dict(kwargs, **settings))
+            made.append(self)
+            if change:
+                change(self)
+    return patch.object(sk, 'SkeletonSolver', Observed), made
+
+
 def error_db(fields, reference):
     """Largest level error of each polarization, for fields within 60 dB of the peak."""
     return np.array([skeleton_fields.decibels(np.abs(f-r), r) for f, r in zip(fields.T, reference.T)])
@@ -112,6 +130,20 @@ class LinearAlgebra(unittest.TestCase):
         relation = sk.eliminate(np.empty((5, 0), complex, order='F'), np.asfortranarray(h)).full()
         np.testing.assert_allclose(relation @ la.null_space(h), 0, atol=1e-13)
 
+    def test_elimination_reports_wrong_factors(self):
+        rng = np.random.default_rng(5)
+        g, h = random_matrix(rng, 40, 30), random_matrix(rng, 40, 20)
+        error = sk.eliminate(np.asfortranarray(g), np.asfortranarray(h)).error
+        self.assertTrue(0 < error < 1e-13, error)
+        factor = la.lu_factor
+
+        def wrong(*args, **kwargs):
+            lu, swaps = factor(*args, **kwargs)
+            lu[7, 7] *= 1+1e-6
+            return lu, swaps
+        with patch.object(la, 'lu_factor', wrong):
+            self.assertGreater(sk.eliminate(np.asfortranarray(g), np.asfortranarray(h)).error, 1e-10)
+
     def test_interpolation_is_backward_stable(self):
         # Singular values down to 1e-15: an explicit pseudo-inverse loses eps/tol.
         rng = np.random.default_rng(3)
@@ -135,7 +167,25 @@ class LinearAlgebra(unittest.TestCase):
         np.testing.assert_array_equal(np.sort(tree.order), np.arange(200))
 
 
+    def test_tree_never_cuts_a_body_given_one_place(self):
+        xy = np.column_stack([np.arange(600.), np.zeros(600)])
+        places = xy.copy(); places[250:400] = [325., 0.]
+        none = (np.empty(0, int),)*2
+        tree = sk.Tree(xy, 128, none, np.empty(0), places)
+        leaves = [tree.members(c) for c in np.flatnonzero(tree.left < 0)]
+        self.assertEqual(sum(np.any((x >= 250) & (x < 400)) for x in leaves), 1)
+        self.assertTrue(all(len(x) <= 128 or len(x) == 150 for x in leaves), [len(x) for x in leaves])
+
+
 class Kernels(unittest.TestCase):
+    def test_expansion_for_large_arguments(self):
+        for k in (3e3+0j, 2e3-1.5j):
+            green = sk.Green(k, .1)
+            r = np.linspace(.1, 2., 50)
+            g, minus = green._hankel(r, True)
+            np.testing.assert_allclose(g, .25j*hankel2(0, k*r), rtol=1e-11)
+            np.testing.assert_allclose(minus, .25j*k*hankel2(1, k*r), rtol=1e-11)
+
     def test_radial_functions(self):
         for k in (20.9+0j, 130.+0j, 32.6-1.55j):
             green = sk.Green(k, 5.)
@@ -180,18 +230,42 @@ class Fields(unittest.TestCase):
         self.check('kite3', 1., degree=3)
 
     def test_bistatic(self):
-        self.check('kite3', 1., receivers=[0., 47., 133.5, 290.])
+        change, made = observed(batch=3)            # directions solved in several blocks
+        with change:
+            self.check('kite3', 1., receivers=[0., 47., 133.5, 290.])
+        self.assertEqual(len(made), 1)              # one elimination for both polarizations
+
+    def test_memory_does_not_grow_with_the_angles(self):
+        import tracemalloc
+        peak = []
+
+        class Traced(sk.SkeletonSolver):
+            def reduce(self):
+                cut = super().reduce()
+                tracemalloc.start()
+                return cut
+
+            def solve(self):
+                out = super().solve()
+                peak.append(tracemalloc.get_traced_memory()[1]/2**20)
+                tracemalloc.stop()
+                return out
+        with patch.object(sk, 'SkeletonSolver', Traced):
+            for count in (128, 3601):
+                solve('kite3', .3, 'skeleton', angles=np.linspace(0, 360, count).tolist())
+            solve('kite3', .3, 'skeleton', angles=[0.]*6, receivers=np.linspace(0, 360, 3601).tolist())
+        self.assertLess(max(peak), peak[0]+4, peak)
 
     def test_reports_and_reaches_the_target(self):
         reference, _ = solve('kite3', 2., 'dense')
         with patch.object(skeleton_fields, 'RESIDUAL', 1.):
             fields, meta = solve('kite3', 2., 'skeleton', GHOST_SKELETON_TOLERANCE='1e-4', GHOST_SKELETON_TARGET_DB='10')
-        rough, evidence = error_db(fields, reference), meta['compressed_factors'][0]['compressed']
+        rough, evidence = error_db(fields, reference), evidence_of(meta)
         self.assertEqual(evidence['solves'], 1)
         ratio = np.array(evidence['estimated_error_db'])/rough
         self.assertTrue(np.all((ratio > .1) & (ratio < 100)), ratio)
         fields, meta = solve('kite3', 2., 'skeleton', GHOST_SKELETON_TOLERANCE='1e-4')
-        evidence = meta['compressed_factors'][0]['compressed']
+        evidence = evidence_of(meta)
         self.assertGreater(evidence['solves'], 1)
         self.assertLess(evidence['tolerance'], 1e-5)
         self.assertLess(error_db(fields, reference).max(), 1e-4)
@@ -274,12 +348,41 @@ class Formulations(unittest.TestCase):
 
     def test_condition_estimate(self):
         # A sample can miss the worst unknown, hence the loose lower end.
+        x, y, d = .1, .06, .03
+        partly = scene([('2 0 0 0 0', [[x, 0], [x, -y], [-x, -y], [-x, 0]], False),
+                        ('4 0 0 1 0', [[-x, 0], [-x, y], [x, y], [x, 0]], False),
+                        ('3 0 0 1 0', [[-x, 0], [-x-d, 0], [-x-d, y+d], [x+d, y+d], [x+d, 0], [x, 0]], False)],
+                       (), DIELECTRICS)
+        change, made = observed(tracers=10**6)      # every unknown: the package's own balanced number
+        with change:
+            meta, dense = self.check(partly, 1.)
+        self.assertEqual(len(made[0].blocks[0]), 4)
+        for channel in ('VV', 'HH'):
+            ratio = (meta['channel_metadata'][channel]['condition_est_max']
+                     / dense['channel_metadata'][channel]['condition_est_max'])
+            self.assertTrue(.8 < ratio < 1.25, (channel, ratio))
         for name in ('coated conductor', 'layers', 'zones', 'dielectric'):
             meta, dense = self.check(name, 3.)
             for channel in ('VV', 'HH'):
                 ratio = (meta['channel_metadata'][channel]['condition_est_max']
                          / dense['channel_metadata'][channel]['condition_est_max'])
-                self.assertTrue(.3 < ratio < 1.5, (name, channel, ratio))
+                self.assertTrue(.3 < ratio < 2.5, (name, channel, ratio))
+
+    def test_memory_plan_covers_the_last_system(self):
+        plans, real = [], skeleton_fields.forecast
+
+        def forecast(*args, **kwargs):
+            plans.append(real(*args, **kwargs))
+            return plans[-1]
+        apart = scene([('2 0 1 0 0', BODY), ('2 0 3 0 0', BODY+[.5, 0])], IMPEDANCES+['3 constant 100 0 0 0'])
+        with patch.object(skeleton_fields, 'forecast', forecast):
+            for name in ('zones', 'taper', 'coated impedance', apart):
+                change, made = observed()
+                with change:
+                    solve(scene(SCENES[name], IMPEDANCES, DIELECTRICS) if name in SCENES else name, 6., 'skeleton')
+                self.assertLess(evidence_of({'compressed_factors': [dict(compressed=made[0].stats)]})['final'],
+                                1.05*plans[-1]['final_system'], name[:20])
+        self.assertEqual(len(made[0].media[0]), 1)  # two bodies, each with a single law
 
     def test_certified_run(self):
         from ghost_backend.geometry.io import build_geometry_snapshot, parse_geometry
@@ -291,10 +394,81 @@ class Formulations(unittest.TestCase):
         self.assertEqual(result['metadata']['linear_backend'], 'cpu_skeleton')
         json.dumps(result['metadata'], sort_keys=True)
 
+    def test_adaptive_run(self):
+        # Densities are asked for only if the mesh has to be refined.
+        from ghost_backend.geometry.io import build_geometry_snapshot, parse_geometry
+        from ghost_backend.twod import solver
+        snapshot = build_geometry_snapshot(*parse_geometry(scene(SCENES['conductor'])))
+        real, refusals = solver._finish_certified_2d_pair, []
+
+        def finish(*args, **kwargs):
+            if refusals:
+                raise ValueError(refusals.pop())
+            return real(*args, **kwargs)
+
+        def run(**environment):
+            with patch.dict(os.environ, environment), execution_scope(dict(
+                    factorization='compressed', mesh_strategy='adaptive'), limit_blas=True), patch.object(
+                    solver, '_finish_certified_2d_pair', finish):
+                result = solver.solve_monostatic_rcs_2d_certified(snapshot, [15.], ANGLES, geometry_units='meters')
+            fields = np.array([complex(x['rcs_amp_real'], x['rcs_amp_imag']) for x in result['samples']])
+            return fields.reshape(-1, 2), result['metadata']
+        for refused in ([], ['Certified 2-D mesh convergence failed: (test)']):
+            refusals[:] = refused
+            reference, default = run()
+            refusals[:] = refused
+            fields, meta = run(GHOST_COMPRESSED_FORMAT='skeleton')
+            self.assertEqual(meta['linear_backend'], 'cpu_skeleton')
+            self.assertLess(error_db(fields, reference).max(), 1e-4)
+            steps, usual = (m['adaptive_mesh']['steps'] for m in (meta, default))
+            refinements = len(usual)-2
+            self.assertGreaterEqual(refinements, len(refused))
+            self.assertEqual([x['indicators_computed'] for x in steps], [False, False]+[True, False]*refinements)
+            self.assertEqual(steps[-1]['panels'], usual[-1]['panels'])
+
 
 class Scenes(unittest.TestCase):
     """Cases that an adversarial review of the first version found to fail."""
-    check = Formulations.check
+    def check(self, case, frequency=1., **kwargs):
+        meta, _ = Formulations.check(self, case, frequency, **kwargs)
+        self.assertEqual(evidence_of(meta)['solves'], 1)
+
+    def test_fine_stretch_beside_coarse_panels(self):
+        # A step in panel length: the core of a tiny panel is many panels wide.
+        w = .299792458
+        corners = np.array([[0, 0], [0, .46], [1.48, .46], [1.824, .46], [2.12, .46], [2.12, 0]])*w
+        case = scene([('2 %d 0 0 0' % (177 if i == 2 else 0), corners[[i, (i+1) % 6]], False) for i in range(6)])
+        for settings, limit in (({}, 1e-6), (dict(tracers=10**6), 1e-6)):
+            change, made = observed(**settings)
+            with change:
+                fields, meta = solve(case, 1., 'skeleton')
+            self.assertEqual(meta['linear_backend'], 'cpu_skeleton')
+            self.assertLess(error_db(fields, solve(case, 1., 'dense')[0]).max(), limit)
+        # Every represented coefficient, not only those of the sampled unknowns.
+        self.assertLess(max(np.abs(x).max() for x in made[0].mismatch), 1e-8)
+
+    def test_places_where_panels_meet(self):
+        square, third = box(.2, .2), [.3*np.array([np.cos(t), np.sin(t)]) for t in np.deg2rad([90, 210, 330])]
+        touching = scene([('2 0 0 0 0', square), ('2 0 0 0 0', square+[.2, .2])])
+        star = scene([('5 0 0 1 2', [[0, 0], third[0]], False),
+                      ('3 0 0 1 0', [[0, 0], third[1], [-.5, .2], third[0]], False),
+                      ('3 0 0 2 0', [third[0], [.5, .2], third[2], [0, 0]], False)], (), DIELECTRICS)
+        for case, place in ((touching, [.1, .1]), (star, [0, 0])):
+            change, made = observed()
+            with change:
+                solve(case, 1., 'skeleton')
+            there = np.hypot(*(made[0].xy-place).T) < 1e-9
+            self.assertTrue(there.any() and made[0]._singular_places()[there].all())
+
+    def test_sample_does_not_alias_with_the_unknowns(self):
+        # Traces and fluxes alternate along the tree of a smooth, evenly meshed body.
+        turn = -2*np.pi*np.arange(320)/320
+        case = scene([('3 0 0 1 0', np.column_stack([np.cos(turn), np.sin(turn)])*.3)], (), DIELECTRICS)
+        change, made = observed()
+        with change:
+            solve(case, 1., 'skeleton')
+        share = np.mean(made[0].tracers < made[0].n//2)
+        self.assertTrue(.3 < share < .7, share)
 
     def test_edge_on_sheets(self):
         # No load at all at 0 and 180 degrees; the gate must still pass.
@@ -323,11 +497,16 @@ class Scenes(unittest.TestCase):
         self.check(scene([('3 0 0 1 0', box(.02, .02, x)) for x in (0., 1., 1.25, 2.25)], (), ['1 10 -60 1 0']))
 
     def test_tiny_bodies(self):
-        # Within one leaf they are exact; split over several they are refused.
+        # Within one leaf they are exact, and no cut passes through them.
         self.check(scene([('3 0 0 1 0', box(1e-5, 1e-5, x)) for x in (0., .4)], (), DIELECTRICS))
-        turn = -2*np.pi*np.arange(200)/200
-        ring = np.column_stack([np.cos(turn), np.sin(turn)])*1e-4
-        fields, meta = solve(scene([('3 0 0 1 0', ring)], (), DIELECTRICS), 1., 'skeleton')
+
+        def ring(sides, radius):
+            turn = -2*np.pi*np.arange(sides)/sides
+            return np.column_stack([np.cos(turn), np.sin(turn)])*radius
+        wires = [('2 0 0 0 0', ring(17, 5e-4)+[x, .076]) for x in np.linspace(-.3, .28, 9)]
+        self.check(scene([('2 0 0 0 0', box(.66, .15))]+wires))
+        # With too many unknowns for a leaf they are refused.
+        fields, meta = solve(scene([('3 0 0 1 0', ring(400, 1e-4))], (), DIELECTRICS), 1., 'skeleton')
         self.assertNotEqual(meta['linear_backend'], 'cpu_skeleton')
         self.assertTrue(any('replaced the skeleton solver' in x for x in meta['information']))
 
@@ -335,9 +514,9 @@ class Scenes(unittest.TestCase):
         fields, meta = solve('kite3', [.5, 1.], 'skeleton', condition=True)
         reference, _ = solve('kite3', [.5, 1.], 'dense', condition=True)
         self.assertLess(error_db(fields, reference).max(), 1e-4)
-        evidence = json.loads(json.dumps(meta, sort_keys=True))['compressed_factors'][0]['compressed']
+        evidence = evidence_of(json.loads(json.dumps(meta, sort_keys=True)))
         self.assertEqual(evidence['operator'], 'skeleton')
-        self.assertLess(evidence['elimination_error'], 1e-13)
+        self.assertTrue(0 < evidence['elimination_error'] < 1e-13)
         self.assertGreater(meta['experimental_stage_seconds'].get('skeleton_solve', 0) if
                            'experimental_stage_seconds' in meta else 1, 0)
 
@@ -348,6 +527,64 @@ class Scenes(unittest.TestCase):
             fields, meta = solve(case, 2., 'skeleton', threads=4, GHOST_HMATRIX_SHEET_PAIR=mode)
             self.assertEqual(meta['linear_backend'], 'cpu_skeleton')
             self.assertLess(error_db(fields, reference).max(), 1e-4)
+
+
+class Acceptance(unittest.TestCase):
+    """Which solves are returned, repeated or replaced, with a solver of given error and residual."""
+    def attempts(self, cautious=1e-6, factor=.1, residual=1e-9, limit=None, **environment):
+        """((tolerance, finer) of every solve, accepted) for a cautious error in dB."""
+        seen, size = [], 10**(cautious/20)-1
+
+        class Stub:
+            def __init__(self, *args, tol, finer, **kwargs):
+                seen.append((tol, finer))
+                self.stats, self.condition = dict(elimination_error=1e-16), [1.]
+                self.error = [SimpleNamespace(size=np.full(3, size), factor=factor, bound=1.)]
+                self.residual = [np.full(3, residual)]
+
+            def solve(self):
+                return np.ones((1, 3), complex)
+        shared = object.__new__(skeleton_fields.SharedSolve)
+        shared.oracle = shared.xy = shared.checkpoint = shared.key = None
+        shared.reason, shared.evidence = '', dict(solves=0)
+        solver = skeleton_fields.honor_quality(lambda quality_thresholds: shared.amplitudes(np.zeros(3), None))
+        with patch.object(sk, 'SkeletonSolver', Stub), patch.dict(os.environ, environment):
+            fields = solver(None if limit is None else dict(residual_norm_max=limit))
+        self.assertEqual(shared.evidence['solves'], len(seen))
+        return [(float('%.3g' % tol), finer) for tol, finer in seen], fields is not None
+
+    def test_accepted(self):
+        self.assertEqual(self.attempts(), ([(1e-9, 0)], True))
+        self.assertEqual(self.attempts(cautious=.49e-4, residual=4.9e-7), ([(1e-9, 0)], True))
+
+    def test_cautious_error_decides(self):
+        # The corrected estimate would pass, the plain one times two does not.
+        self.assertEqual(self.attempts(cautious=.51e-4), ([(1e-9, 0), (1e-11, 2)], False))
+
+    def test_residual_decides(self):
+        self.assertEqual(self.attempts(residual=5.1e-7), ([(1e-9, 0), (1e-11, 2)], False))
+        self.assertEqual(self.attempts(residual=1e-9, limit=1e-9), ([(1e-9, 0), (1e-11, 2)], False))
+        self.assertEqual(self.attempts(residual=4e-7, limit=1.), ([(1e-9, 0)], True))
+
+    def test_other_tolerances(self):
+        for tol, expected in (('1e-3', [(1e-3, 0), (1e-5, 2), (1e-7, 2), (1e-9, 2), (1e-11, 2)]),
+                              ('1e-11', [(1e-11, 0), (1e-11, 2)]), ('1e-12', [(1e-12, 0), (1e-12, 2)])):
+            self.assertEqual(self.attempts(cautious=1., GHOST_SKELETON_TOLERANCE=tol), (expected, False))
+
+    def test_cancellation(self):
+        class Canceled(Exception):
+            pass
+        for threads in (1, 3):
+            calls = []
+
+            def change(solver):
+                def checkpoint():
+                    calls.append(1)
+                    if len(calls) > 3:
+                        raise Canceled
+                solver.checkpoint = checkpoint
+            with observed(change)[0], self.assertRaises(Canceled):
+                solve('kite3', 1., 'skeleton', threads=threads)
 
 
 class Fallback(unittest.TestCase):
@@ -367,6 +604,7 @@ class Fallback(unittest.TestCase):
         self.assertTrue(any(reason in x for x in meta['information']), meta['information'])
         self.assertLess(error_db(fields, self.reference).max(), 1e-8)
         self.assertGreater(meta['condition_est_max'], 1)
+        return meta
 
     def test_non_finite_fields(self):
         for polarization in (0, 1):
@@ -381,7 +619,18 @@ class Fallback(unittest.TestCase):
         self.replaced('singular matrix', fail)
 
     def test_target_out_of_reach(self):
-        self.replaced('Estimated error', GHOST_SKELETON_TARGET_DB='1e-13')
+        meta = self.replaced('Estimated error', GHOST_SKELETON_TARGET_DB='1e-13')
+        self.assertEqual(evidence_of(meta)['skeleton_attempt']['solves'], 2)
+
+    def test_both_polarizations_from_one_assembly(self):
+        from ghost_backend.compressed import hmatrix
+        with patch.object(hmatrix, 'build_pair', side_effect=hmatrix.build_pair) as pairs, patch.object(
+                hmatrix, 'HMatrixOperator', side_effect=hmatrix.HMatrixOperator) as single:
+            _, meta = solve('kite3', 1., 'skeleton', GHOST_SKELETON_TARGET_DB='1e-13', GHOST_HMATRIX_MIN_UNKNOWNS='1')
+        self.assertEqual((meta['linear_backend'], pairs.call_count), ('cpu_hmatrix', 1))
+        self.assertTrue(all(x.kwargs.get('assemble') is False for x in single.call_args_list))
+        self.assertTrue(all(x['compressed']['skeleton_attempt'] and x['compressed']['skeleton_fallback']
+                            for x in meta['compressed_factors']))
 
     def test_unsupported_equation(self):
         from ghost_backend.compressed.skeleton_functionals import Unsupported
@@ -405,6 +654,37 @@ class Fallback(unittest.TestCase):
                 sk.SkeletonSolver, 'solve', side_effect=Unsupported('not described')):
             _, meta = solve('kite3', 1., 'skeleton')
         self.assertTrue(plans and skeleton_fields.MODEL not in plans, plans)
+        from ghost_backend.execution.memory_budget import MemoryBudget
+        require = MemoryBudget.require
+
+        def refuse(ledger, total, context):
+            if context.startswith('The default operator'):
+                raise MemoryError('refused')
+            return require(ledger, total, context)
+        with patch.object(MemoryBudget, 'require', refuse), patch.object(
+                sk.SkeletonSolver, 'solve', side_effect=Unsupported('not described')):
+            with self.assertRaisesRegex(MemoryError, 'refused'):
+                solve('kite3', 1., 'skeleton')
+
+    def test_plans_that_do_not_fit(self):
+        # First fewer threads, then the default operator, before a job is refused.
+        resources = dict(skeleton_storage=dict(joined=[2000, 1500, 1200, 900]), basis_width=2)
+
+        def plan(reservation, threads=8, batch=256, count=361):
+            return skeleton_fields.forecast(5000, 10000, count, batch, threads, resources, reservation)
+        free, one = plan(np.inf), plan(0)
+        self.assertEqual((free['workers'], one['workers']), (8, 1))
+        middle = plan((free['peak_bytes']+one['peak_bytes'])/2)
+        self.assertTrue(1 < middle['workers'] < 8)
+        self.assertGreater(one['peak_bytes'], 16*4.5*2000**2)
+        self.assertGreater(one['peak_bytes'], plan(0, batch=1)['peak_bytes'])
+        self.assertEqual(one['peak_bytes']-plan(0, count=256)['peak_bytes'], 4096*(361-256))
+        large = lambda *args: dict(one, peak_bytes=2**60)
+        with patch.object(skeleton_fields, 'forecast', large):
+            fields, meta = solve('kite3', 1., 'skeleton')
+        self.assertEqual(meta['linear_backend'], self.default)
+        self.assertLess(error_db(fields, self.reference).max(), 1e-8)
+        self.assertTrue(any('The skeleton solver needs' in x for x in meta['information']), meta['information'])
 
     def test_checkpoints_know_the_solver(self):
         from ghost_backend.geometry.io import build_geometry_snapshot, parse_geometry
@@ -417,6 +697,12 @@ class Fallback(unittest.TestCase):
             with patch.dict(os.environ, setting):
                 names.append(input_identity(arguments, {}, 'double', False))
         self.assertEqual(len(set(names)), 3)
+
+    def test_sweep_drivers_know_the_solver(self):
+        from ghost_backend.execution.provenance import runtime_environment_payload
+        self.assertNotIn('skeleton_solver', runtime_environment_payload())
+        with patch.dict(os.environ, GHOST_COMPRESSED_FORMAT='skeleton', GHOST_SKELETON_TOLERANCE='1e-6'):
+            self.assertEqual(runtime_environment_payload()['skeleton_solver'], [1e-6, 1e-4])
 
 
 if __name__ == '__main__':

@@ -113,6 +113,19 @@ def media_of(oracle):
     raise Unsupported('no separated description of the {} equations'.format(kind))
 
 
+def two_laws(interface, ids):
+    """Whether the impedance law of a panel differs from that of its nodes on a conductor.
+
+    Single layers use the law of the panel, double layers that of the node
+    (combined_regions._route_conductor_rows). A taper, or a node where panels of
+    different impedance meet, needs both, and the region then counts as two media.
+    """
+    nodal = np.zeros(ids.max()+1, complex); nodal[interface['nodes']] = interface['robin_alpha']
+    mask = np.asarray(interface['mask'])
+    element = np.asarray(interface['robin_alpha_elements'])[mask, None]
+    return bool(np.any(np.abs(element-nodal[ids[mask]]) > 1e-13*np.abs(element).max(initial=0)))
+
+
 def _regional(oracle, ids, E, L):
     from ghost_backend.twod.formulations.combined_regions import couplings, _source_columns
     from ghost_backend.twod.formulations.regions import _inverse_beta
@@ -140,11 +153,8 @@ def _regional(oracle, ids, E, L):
                 nodal = nodal[ids]
                 element = f['robin_alpha_elements'][:, None]*one
                 pec = (np.abs(nodal) <= EPS) if pol == 'TM' else np.zeros(ids.shape, bool)
-                # Single layers use the law of the panel, double layers that of the
-                # node (combined_regions._route_conductor_rows). A taper needs both.
                 # Decided alike for both polarizations: they share their media.
-                active = where >= 0
-                split |= bool(np.any(np.abs(element-nodal)[active] > 1e-13*np.abs(element)[active].max(initial=0)))
+                split |= two_laws(f, ids)
                 nodal = np.where(np.abs(nodal) > EPS, nodal, 0)
                 base.append((where, E, L, np.where(pec, 1, element), np.where(pec, 0, one)))
                 trace_rows.append((where, E, L, np.where(pec, 1, nodal), np.where(pec, 0, one)))

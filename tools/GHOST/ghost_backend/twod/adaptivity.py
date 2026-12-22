@@ -118,6 +118,7 @@ def _run_certified(low_level_solver, geometry_snapshot, solver_kwargs,
     from ghost_backend.execution.selection import (current_batch_selection, dense_retry_selection,
                                                     request_selection_scope)
     from ghost_backend.runs.quality import validate_mesh_convergence_policy
+    from ghost_backend.compressed import skeleton_fields
     options = current_options()
     _, _, materials, scale = prepare_geometry(geometry_snapshot, solver_kwargs.get('material_base_dir'),
                                          solver_kwargs.get('geometry_units', 'inches'))
@@ -177,7 +178,7 @@ def _run_certified(low_level_solver, geometry_snapshot, solver_kwargs,
     steps = []
     start = time.perf_counter()
 
-    def solve(snapshot, degree, label, *, after_quadratic_probe_stall=False):
+    def solve(snapshot, degree, label, *, after_quadratic_probe_stall=False, observed=False):
         if progress_callback is not None: progress_callback(0, 1, label)
         indicators = Indicators()
         kwargs = dict(common, geometry_snapshot=snapshot, progress_callback=progress_callback)
@@ -258,8 +259,11 @@ def _run_certified(low_level_solver, geometry_snapshot, solver_kwargs,
             try:
                 # Only the cubic solution can drive the next refinement. The
                 # quadratic pass is retained solely for the full-field check.
+                # A solver without densities is asked for them only once they are needed.
+                if degree < 3 or mode == 'compressed' and skeleton_fields.selected() and not observed:
+                    indicators = None
                 with (request_selection_scope(retry_forecast) if retry_forecast is not None else nullcontext(),
-                      execution_scope(selected_options), _INDICATORS.override(indicators if degree > 2 else None)):
+                      execution_scope(selected_options), _INDICATORS.override(indicators)):
                     result = low_level_solver(**kwargs)
                 break
             except (MemoryError, BackendNumericalError, np.linalg.LinAlgError) as exc:
@@ -338,8 +342,8 @@ def _run_certified(low_level_solver, geometry_snapshot, solver_kwargs,
                           angle_batch_size=min(selected_options['angle_batch_size'],
                               metadata.get('execution_options', {}).get('angle_batch_size', 256),
                               angle_batch_limit()),
-                          failed_backends=failures, marked_primitives=len(indicators.marked()),
-                          indicators_computed=degree > 2, **retry_diagnostics))
+                          failed_backends=failures, marked_primitives=len(indicators.marked()) if indicators else 0,
+                          indicators_computed=indicators is not None, **retry_diagnostics))
         return result, indicators, quadratic_probe_stalled and mode == 'dense'
 
     snapshot = copy.deepcopy(geometry_snapshot)
@@ -381,6 +385,8 @@ def _run_certified(low_level_solver, geometry_snapshot, solver_kwargs,
                 if not str(exc).startswith('Certified 2-D mesh convergence failed:'): raise
                 reason = str(exc)
             if attempt == 2: break
+            if indicators is None:
+                _, indicators, _ = solve(snapshot, 3, 'Adaptive mesh: indicators for the refinement', observed=True)
             base = fine
             snapshot = copy.deepcopy(snapshot)
             # Global h enrichment supplies an independent comparison; marked

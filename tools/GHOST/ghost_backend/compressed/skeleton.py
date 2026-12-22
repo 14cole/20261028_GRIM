@@ -338,6 +338,8 @@ class Sketch:
 class Tree:
     """Bisection of the distinct unknown locations along the longer side of their box.
 
+    ``places`` replaces the locations of bodies that must not be cut by one point
+    each; a leaf still holds at most ``leaf`` true locations, or one such body.
     ``pairs`` are close unknowns and ``cost`` what separating each pair costs.
     The cut is the cheapest within ``SLACK`` of the median, so clusters end
     neither inside a graded corner nor, where avoidable, across the faces of a
@@ -345,15 +347,20 @@ class Tree:
     """
     SLACK = .15
 
-    def __init__(self, xy, leaf, pairs, cost):
+    def __init__(self, xy, leaf, pairs, cost, places=None):
         n = len(xy)
-        _, first, inverse = np.unique(np.round(xy/max(np.ptp(xy, axis=0).max(), 1e-300)*1e12), axis=0,
-                                      return_index=True, return_inverse=True)
-        inverse = inverse.ravel()
-        points = xy[first]
+
+        def distinct(x):
+            _, first, inverse = np.unique(np.round(x/max(np.ptp(x, axis=0).max(), 1e-300)*1e12), axis=0,
+                                          return_index=True, return_inverse=True)
+            return first, inverse.ravel()
+        true = distinct(xy)[0]
+        xy = xy if places is None else places
+        first, inverse = distinct(xy)
+        points, weight = xy[first], np.maximum(np.bincount(inverse[true], minlength=len(first)), 1)
         a, b = inverse[pairs[0]], inverse[pairs[1]]
-        distinct = a != b
-        close = csr_matrix((np.asarray(cost)[distinct], (a[distinct], b[distinct])), shape=(len(points),)*2)
+        apart = a != b
+        close = csr_matrix((np.asarray(cost)[apart], (a[apart], b[apart])), shape=(len(points),)*2)
         rank = np.full(len(points), -1)
         self.order = np.empty(n, int)
         members = np.argsort(inverse, kind='stable')
@@ -368,7 +375,7 @@ class Tree:
             self.left.append(-1); self.right.append(-1); self.level.append(level); self.parent.append(parent)
             if parent >= 0:
                 (self.right if side else self.left)[parent] = index
-            if len(ids) > leaf:
+            if len(ids) > 1 and weight[ids].sum() > leaf:
                 p = points[ids]
                 axis = int(np.argmax(np.ptp(p, axis=0)))
                 by = ids[np.lexsort((p[:, 1-axis], p[:, axis]))]
@@ -379,10 +386,12 @@ class Tree:
                 step = np.bincount(rows[crossing]+1, close.data[partners][crossing], len(by)+1)
                 step -= np.bincount(other[crossing]+1, close.data[partners][crossing], len(by)+1)
                 rank[by] = -1
-                half, slack = len(by)//2, max(1, int(self.SLACK*len(by)))
-                window = np.arange(max(1, half-slack), min(len(by), half+slack+1))
+                before = np.cumsum(weight[by])
+                off = np.abs(before-before[-1]//2)[:-1]     # of a cut after each point but the last
+                slack = max(1, int(self.SLACK*before[-1]), off.min())
+                window = 1+np.flatnonzero(off <= slack)
                 price = np.cumsum(step)[window]
-                price = price-price.min()+1e-3*(1+price.min())*np.abs(window-half)/slack
+                price = price-price.min()+1e-3*(1+price.min())*off[window-1]/slack
                 half = int(window[np.argmin(price)])
                 a, b = by[:half], by[half:]
                 sa = int((ptr[a+1]-ptr[a]).sum())
@@ -435,6 +444,63 @@ def _gather(ptr, items, which):
     return items[at], np.repeat(np.arange(len(which)), count)
 
 
+class Estimate:
+    """Sampled first-order error of the fields and residual of the true equations.
+
+    Values at the tracers: ``density`` x and represented load b (tracer, angle),
+    ``adjoint`` z and represented load c (tracer, receiver). Errors dA
+    (``error``), db (``gap``) and dc (``output``) change the field by
+    z^T (dA x + db) + dc^T x. ``size`` is the magnitude of that sum for every
+    field as the sample suggests it, ``factor`` the correction explained below
+    and ``bound`` the largest sum of the absolute terms.
+
+    A sampled term counts ``w`` times, one over its chance of being sampled.
+    For terms of random sign the weighted sum is too large by sqrt(w):
+    E |sum t|^2 = E(|sum w t|^2 - sum w^2 |t|^2 + sum w |t|^2). Residuals are
+    corrected so over the rows, fields over all directions, one of which alone
+    is too noisy. The corrected field error can be too small when errors add up
+    unseen, the plain one rarely is. Errors confined to a few pairs, such as
+    the quadrature just outside the near zone, can escape both.
+    """
+    def __init__(self, error, weight, scale, shape):
+        self.error, self.w = error, weight
+        norm = math.sqrt(np.sum(weight[:, 0]*scale**2))
+        self.norm = norm if norm > 0 else 1
+        self.size, self.residual = np.empty(shape, np.float32), np.empty(shape[0])
+        self.sums, self.bound = np.zeros(3), 0.
+
+    def equations(self, at, density, gap):
+        """Residual of the angles ``at``."""
+        w, square = self.w, _square
+        raw = np.sum(w*square(self.error @ (w*density)+gap), 0)
+        noise = np.sum(w*(square(self.error) @ square(w*density)), 0)
+        floor = np.sum(w*(square(self.error) @ (w*square(density))), 0)
+        self.residual[at] = np.sqrt(np.maximum(raw-noise, 0)+floor)/self.norm
+
+    def fields(self, at, density, gap, adjoint, output):
+        """The fields ``at``: one receiver per angle, or all pairs."""
+        w, square = self.w, _square
+        rule = 'ia,ia->a' if self.size.ndim == 1 else 'ia,ir->ar'
+
+        def field(error, gap, output, density, adjoint):
+            return np.einsum(rule, error @ density+gap, adjoint)+np.einsum(rule, density, output)
+        size = np.abs(field(self.error, gap, output, w*density, w*adjoint))
+        total = field(np.abs(self.error), np.abs(gap), np.abs(output), w*np.abs(density), w*np.abs(adjoint))
+        squares = square(self.error), square(gap), square(output)
+        self.sums += (np.sum(size**2), np.sum(field(*squares, square(w*density), square(w*adjoint))),
+                      np.sum(field(*squares, w*square(density), w*square(adjoint))))
+        self.size[at], self.bound = size, np.maximum(self.bound, total.max())       # a NaN stays
+
+    @property
+    def factor(self):
+        raw, noise, floor = self.sums
+        return math.sqrt(min((max(raw-noise, 0)+floor)/max(raw, 1e-300), 1))
+
+
+def _square(x):
+    return np.abs(x)**2
+
+
 class SkeletonSolver:
     """Monostatic fields of all polarizations of one oracle (see the module text).
 
@@ -444,16 +510,16 @@ class SkeletonSolver:
     ``near``  panels closer than this many lengths use true Galerkin coefficients
     ``top``   clusters joined by the final dense system
     ``blunt`` smallest core, relative to the ordinary panel length, of a tiny panel
-    ``tracers`` unknowns sampled for the error estimate (``_estimate``)
+    ``tracers`` unknowns sampled for the error estimate (``Estimate``)
+    ``batch`` directions solved at a time
     """
     ALPHA = 1.7
-    OFFSET = .5         # of the systematic sample of tracers
 
     def __init__(self, oracle, xy, angles, receive=None, tol=1e-9, leaf=128, order=None, near=1., top=2,
-                 blunt=.25, tracers=64, finer=0, workers=1, checkpoint=None):
+                 blunt=.25, tracers=64, finer=0, workers=1, batch=128, checkpoint=None):
         self.checkpoint = checkpoint or (lambda: None)
         self.oracle, self.sources = oracle, list(getattr(oracle, 'oracles', [oracle]))
-        self.n, self.tol, self.top, self.workers = oracle.n, tol, top, workers
+        self.n, self.tol, self.top, self.workers, self.batch = oracle.n, tol, top, workers, batch
         self.identity = np.arange(self.n)
         self.angles, self.monostatic = np.asarray(angles, float), receive is None
         self.receive = self.angles if receive is None else np.asarray(receive, float)
@@ -480,6 +546,7 @@ class SkeletonSolver:
         self.core = near*h.max()*2.**(np.floor(4*np.log2(self.extent/h.max())+1e-9)/4)
         self.slopes = [any(np.any(f['b'] != 0) for media in self.media for f in (media[m].row, media[m].col))
                        for m in range(len(waves))]
+        self.slowest = min(abs(k) for k in waves)
         self._near_pairs(near, leaf)
         self.leaves = Leaves(self)
         tree, count = self.tree, len(self.tree)
@@ -489,13 +556,15 @@ class SkeletonSolver:
             lo, hi = q.min(0), q.max(0)
             self.centre[c] = (lo+hi)/2
             self.radius[c] = np.hypot(*(q-self.centre[c]).T).max()+h.max()
-        self._sizes_supported(min(abs(k) for k in waves))
+        self._sizes_supported(self.slowest)
         self.points = [[None]*count for _ in waves]
         self.ports, self.near, self.relation = [None]*count, {}, {}
         # Tracers: a systematic sample of the unknowns along the tree, kept as ports up
         # to the top. A part follows panel length, as the many unknowns of a graded
         # corner carry little of the field; another looks at the corners, ends and
         # junctions, where the solution and the conditioning are at their worst.
+        # The order is shuffled locally: traces and fluxes alternate along the tree,
+        # and a regular step could pick one kind only.
         count, special = min(tracers, self.n), self._singular_places()
         share = count*(.4/self.n+.4*self.length/self.length.sum()+.2*special/max(special.sum(), 1))
         for _ in range(20):                         # chances of at most one, summing to count
@@ -503,9 +572,10 @@ class SkeletonSolver:
             share[~free] = 1
             if free.any():
                 share[free] *= max(count-np.sum(~free), 0)/share[free].sum()
-        reached = np.cumsum(np.minimum(share, 1)[tree.order])
-        picks = np.unique(np.searchsorted(reached, np.arange(count)+self.OFFSET).clip(max=self.n-1))
-        self.tracers = np.sort(tree.order[picks])
+        shuffled = tree.order[np.argsort(np.arange(self.n)+np.random.default_rng(self.n).random(self.n)*2*self.n/max(count, 1))]
+        reached = np.cumsum(np.minimum(share, 1)[shuffled])
+        picks = np.unique(np.searchsorted(reached, np.arange(count)+.5).clip(max=self.n-1))
+        self.tracers = np.sort(shuffled[picks])
         count = len(self.tracers)
         self.weight = 1/share[self.tracers][:, None]
         self.tracer = np.zeros(self.n, bool); self.tracer[self.tracers] = True
@@ -527,11 +597,16 @@ class SkeletonSolver:
         span = max(np.ptp(ends, axis=0).max(), 1e-300)
         nodes, node = np.unique(np.round(ends/span*1e10), axis=0, return_inverse=True)
         node, nodes = node.ravel(), nodes*span/1e10
-        # The directions of the panels at a node cancel where the contour is smooth.
-        pull = np.stack([np.bincount(node, x, len(nodes)) for x in np.vstack([away, -away]).T], 1)
+        # The directions of the panels at a node cancel and share one line where the
+        # contour is smooth. At a corner or an end their sum is large; where panels
+        # meet symmetrically it vanishes, but they span the plane.
+        away = np.vstack([away, -away])
+        total = lambda x: np.bincount(node, x, len(nodes))
+        pull = np.hypot(total(away[:, 0]), total(away[:, 1]))
+        spread = np.hypot(total(away[:, 0]**2-away[:, 1]**2), 2*total(away[:, 0]*away[:, 1]))
         short = np.full(len(nodes), np.inf)
         np.minimum.at(short, node, np.tile(p.length, 2))
-        special = np.hypot(*pull.T) > .5
+        special = (pull > .5) | (np.bincount(node)-spread > .25)
         out = np.zeros(self.n, bool)
         if special.any():
             gap, which = cKDTree(nodes[special]).query(self.xy)
@@ -573,7 +648,7 @@ class SkeletonSolver:
         self.length = np.bincount(dof, p.length[elem], self.n)
         self.length[self.length == 0] = p.length.min()
         self.tree = tree = Tree(self.xy, leaf, (pairs.row, pairs.col), np.sqrt(
-            p.length.max()/np.minimum(shortest[pairs.row], shortest[pairs.col])))
+            p.length.max()/np.minimum(shortest[pairs.row], shortest[pairs.col])), self._places(dof, elem, leaf))
         leaf_of = np.empty(self.n, int)
         for c in np.flatnonzero(tree.left < 0):
             leaf_of[tree.members(c)] = c
@@ -585,11 +660,31 @@ class SkeletonSolver:
         self.position = np.empty(self.n, int); self.position[tree.order] = np.arange(self.n)
         self.leaf_of = leaf_of
 
+    def _places(self, dof, elem, leaf):
+        """Locations of the unknowns for the tree, one for every tiny body that a leaf can take.
+
+        Bodies are contours, together with those that share an unknown (``dof``
+        acts on panel ``elem``), such as the faces of a coating.
+        """
+        from scipy.sparse import coo_matrix
+        from scipy.sparse.csgraph import connected_components
+        p, n = self.panels, self.n
+        if not np.any(self.slowest*p.extent < TINY):
+            return None
+        size = n+len(p.extent)
+        body = connected_components(coo_matrix((np.ones(len(dof)), (dof, n+p.contour[elem])), shape=(size, size)), False)[1][:n]
+        count = body.max()+1
+        low, high = np.full((count, 2), np.inf), np.full((count, 2), -np.inf)
+        np.minimum.at(low, body, self.xy); np.maximum.at(high, body, self.xy)
+        fits = (self.slowest*.5*np.hypot(*(high-low).T) < TINY) & (np.bincount(body) <= 4*leaf)
+        return np.where(fits[body, None], ((low+high)/2)[body], self.xy)
+
     def _sizes_supported(self, k):
         """A finely meshed body far smaller than a wavelength loses digits when it is split.
 
         Neither the error estimate nor any residual sees that: the couplings of
         its parts nearly cancel, as in every static problem of a closed body.
+        ``_places`` keeps those in one piece that a leaf can take.
         """
         p = self.panels
         tiny = np.flatnonzero(k*p.extent < TINY)
@@ -598,7 +693,7 @@ class SkeletonSolver:
                   for dof, elem in ((np.repeat(np.arange(self.n), np.diff(f['ptr'])), f['elem'])
                                     for media in self.media for m in media for f in (m.row, m.col))]
             if max(np.bincount(x, minlength=len(p.extent))[tiny].max() for x in of if len(x)) > 1:
-                raise Unsupported('a body smaller than {:g}/k is split over several clusters'.format(TINY))
+                raise Unsupported('a body of radius below {:g}/k has too many unknowns for one cluster'.format(TINY))
 
     def partners(self, dofs):
         """Near partners of ``dofs`` (concatenated) and the owner index of each."""
@@ -658,14 +753,14 @@ class SkeletonSolver:
         return float((cols[of]*(rows @ a)).max()*((1/cols @ z)/rows[of]).max())
 
     def _loads(self, index):
-        """True plane-wave moments of the tracers, scaled: (incident, receiving) by angle.
+        """Moments of the tracers for plane waves: (incident, receiving), each for ``_plane``.
 
         And the size of the incident ones whatever the direction: a flat sheet
         seen edge on has no load at all, but its equations have a scale.
         """
         out, size = [], np.zeros(len(self.tracers))
-        for side, angles, flag in ((0, self.angles, 'incident'), (1, self.receive, 'radiates')):
-            total = np.zeros((len(self.tracers), len(angles)), complex)
+        for side, flag in enumerate(('incident', 'radiates')):
+            parts = []
             for m, medium in enumerate(self.media[index]):
                 if not getattr(medium, flag):
                     continue
@@ -673,57 +768,20 @@ class SkeletonSolver:
                 if not len(elements):
                     continue
                 z = self._gauss(elements)
-                if a is not None:
-                    total += a @ self.waves(m, z, angles)
-                if b is not None:
-                    total += b @ self.waves(m, Points.slopes(z.xy, z.nu, 1., z.size), angles)
-                if not side:
-                    size += sum(unit*np.abs(x).sum(1) for x, unit in ((a, 1), (b, abs(medium.k))) if x is not None)
-            out.append(total/self.unit[index][side, self.tracers][:, None])
-        return *out, size/self.unit[index][0, self.tracers]
+                for x, points, unit in ((a, z, 1), (b, Points.slopes(z.xy, z.nu, 1., z.size), abs(medium.k))):
+                    if x is not None:
+                        parts.append((m, points, x/self.unit[index][side, self.tracers][:, None]))
+                        if not side:
+                            size += unit*np.abs(parts[-1][2]).sum(1)
+            out.append(parts)
+        return *out, size
 
-    def _estimate(self, index, density, adjoint, incident, received):
-        """Sampled first-order error of the fields and residual of the true equations.
-
-        Values at the tracers: ``density`` x and represented load ``incident`` b
-        (tracer, angle), ``adjoint`` z and represented load ``received`` c (tracer,
-        receiver). Errors dA, db and dc change the field by z^T (dA x + db) + dc^T x.
-        Returned for every field: the magnitude of that sum as the sample suggests
-        it, the same without the correction below, and the sum of the absolute
-        terms. Then the relative residual per angle.
-
-        A sampled term counts ``w`` times, one over its chance of being sampled.
-        For terms of random sign the weighted sum is too large by sqrt(w):
-        E |sum t|^2 = E(|sum w t|^2 - sum w^2 |t|^2 + sum w |t|^2). Residuals are
-        corrected so over the rows, fields over the angles. The corrected field
-        error can be too small when errors add up unseen, the plain one rarely is.
-        Errors confined to a few pairs, such as the quadrature just outside the
-        near zone, can escape both.
-        """
-        w, (loads, receiving, scale), error = self.weight, self._loads(index), self.mismatch[index]
-        gap, output = incident-loads, received-receiving
-        square = lambda x: np.abs(x)**2
-
-        def corrected(raw, noise, floor):
-            return np.maximum(raw-noise, 0)+floor
-        residual = corrected(np.sum(w*square(error @ (w*density)+gap), 0),
-                             np.sum(w*(square(error) @ square(w*density)), 0),
-                             np.sum(w*(square(error) @ (w*square(density))), 0))
-        norm = math.sqrt(np.sum(w[:, 0]*scale**2))
-        residual = np.sqrt(residual)/(norm if norm > 0 else 1)
-
-        rule = 'ia,ia->a' if self.monostatic else 'ia,ir->ar'
-
-        def field(error, gap, output, density, adjoint):
-            return np.einsum(rule, error @ density+gap, adjoint)+np.einsum(rule, density, output)
-        size = np.abs(field(error, gap, output, w*density, w*adjoint))
-        total = field(np.abs(error), np.abs(gap), np.abs(output), w*np.abs(density), w*np.abs(adjoint))
-        squares = square(error), square(gap), square(output)
-        # Means over all fields: one direction alone is too noisy to correct.
-        kept = corrected(np.mean(size**2), np.mean(field(*squares, square(w*density), square(w*adjoint))),
-                         np.mean(field(*squares, w*square(density), w*square(adjoint))))
-        likely = size*math.sqrt(min(kept/max(np.mean(size**2), 1e-300), 1))
-        return (likely, size, total), residual
+    def _plane(self, parts, angles):
+        """True plane-wave moments of the tracers, scaled, by angle."""
+        out = np.zeros((len(self.tracers), len(angles)), complex)
+        for m, points, x in parts:
+            out += x @ self.waves(m, points, angles)
+        return out
 
     # ---- interpolation ------------------------------------------------------
     def _beyond(self, m, c, rho):
@@ -749,8 +807,11 @@ class SkeletonSolver:
         multipoles up to order log(1/tol)/log(1+gap/a). As many monopoles and
         dipoles spread over its contour span them (twice as many monopoles alone).
         For a long curve this is one of each per 2 pi gap/log(1/tol), and never
-        fewer than six per wavelength.
-        Returns the points and the distance of each own panel to the nearest one.
+        fewer than six per wavelength. Inside the core of a panel the kernel is a
+        polynomial, no wave, and only sources much closer together than that core
+        span its field: the core of a tiny panel is many panels wide.
+        Returns the points and the distance of each own panel to the nearest one,
+        in cores.
         """
         panels, (_, _, back, dof) = self.panels, self.leaves.uses[m]
         rho = self.ALPHA*self.radius[c]
@@ -767,6 +828,8 @@ class SkeletonSolver:
         size = panels.extent[body]
         spacing = 2*np.pi*np.minimum(size*np.log1p(gap/size)/math.log(10/self.tol), 1/(6*abs(self.media[0][m].k)))
         spacing = spacing if self.slopes[m] else spacing/2
+        core = self.extent[near]
+        spacing = np.where(gap < core, np.minimum(spacing/2, core/32), spacing)
         sources = []
         for low, high, pick in ((0., .4, None), (.4, 1., (1, q-2)), (1., np.inf, (q//2,))):
             held = np.flatnonzero((spacing >= low*length) & (spacing < high*length))
@@ -781,7 +844,7 @@ class SkeletonSolver:
                 held = held[np.unique(np.r_[first, last])]
             if len(held):
                 sources.append(self._gauss(near[held], pick))
-        return sources, np.maximum(cKDTree(centres[near]).query(centres[own])[0]/panels.length[own]-.5, 0)
+        return sources, np.maximum(cKDTree(centres[near]).query(centres[own])[0]/self.extent[own]-.5, 0)
 
     def _scale(self, m, c):
         """Unit of slopes and dipoles: a wavelength over 2 pi, or the size of a smaller cluster.
@@ -1184,11 +1247,16 @@ class SkeletonSolver:
         return cut
 
     def solve(self):
-        """Amplitudes [polarization, angle], or [polarization, angle, receiver]."""
+        """Amplitudes [polarization, angle], or [polarization, angle, receiver].
+
+        Directions are taken ``batch`` at a time, so memory does not grow with
+        their number beyond the fields themselves.
+        """
         cut = self.reduce()
         clock = time.perf_counter()
         off = np.r_[0, np.cumsum([sum(self.sizes(c)) for c in cut])]
-        n, count = int(off[-1]), len(self.angles)
+        parts = [slice(off[i], off[i+1]) for i in range(len(cut))]
+        n = int(off[-1])
         self.stats['final'] = n
         self.error, self.residual, self.condition = [], [], []
         # Tracers of the cut (in its order) and their ports in the final system.
@@ -1196,57 +1264,86 @@ class SkeletonSolver:
         place = np.concatenate([off[i+1]-len(self.ports[c])+np.flatnonzero(self.tracer[self.ports[c]])
                                 for i, c in enumerate(cut)]).astype(int)
         ports = np.concatenate([self.ports[c] for c in cut])
-        ports = ports[self.tracer[ports]]
+        by, rank = np.argsort(ports[self.tracer[ports]]), np.argsort(tracers)
         plain = {(i, j): self._between(cut[i], cut[j]) for i in range(len(cut)) for j in range(i+1, len(cut))}
-        out = []
+        angles, receive = ([slice(i, i+self.batch) for i in range(0, len(x), self.batch)]
+                           for x in (self.angles, self.receive))
+        shape = (len(self.angles),) if self.monostatic else (len(self.angles), len(self.receive))
+        out = np.empty((len(self.media), *shape), complex)
         for index, media in enumerate(self.media):
-            phi, psi = np.zeros((n, count), complex), np.zeros((n, len(self.receive)), complex)
-            w, rhs = np.zeros((n, n), complex, order='F'), np.empty((n, count+len(place)), complex, order='F')
-            for i, a in enumerate(cut):
-                at = off[i]
-                for m, medium in enumerate(media):
-                    p = self.points[m][a]
-                    if len(p) and medium.incident:
-                        phi[at:at+len(p)] = self.waves(m, p, self.angles)
-                    if len(p) and medium.radiates:
-                        psi[at:at+len(p)] = self.waves(m, p, self.receive)
-                    at += len(p)
-            exchange = {}
+            w, fields, exchange = np.zeros((n, n), complex, order='F'), [], {}
             for (i, j), k in plain.items():
                 kij, kji = self._near_blocks(index, cut[i], cut[j], k)
                 self._compare(index, cut[i], cut[j], kij, kji)
                 exchange[i, j], exchange[j, i] = kij, kji
-            forced = np.hstack([phi, np.zeros((n, len(place)))])
-            forced[place, count+np.arange(len(place))] = 1
-            incident, received = [], []
             for i, a in enumerate(cut):
-                part, x = slice(off[i], off[i+1]), self.relation[a][index].full()
+                x = self.relation[a][index].full()
                 for j in range(len(cut)):
                     if j != i:
-                        w[part, off[j]:off[j+1]] = x[:, len(x):] @ exchange.pop((i, j))
-                incident.append(self.traced[a][1][index][0] @ phi[part])
-                received.append(self.traced[a][1][index][1] @ psi[part])
-                w[part, part] = x[:, :len(x)]
-                rhs[part] = -(x[:, len(x):] @ forced[part])
+                        w[parts[i], parts[j]] = x[:, len(x):] @ exchange.pop((i, j))
+                w[parts[i], parts[i]] = x[:, :len(x)]
+                fields.append(x[:, len(x):].copy())
                 self.relation[a][index] = x = None
             self.checkpoint()
             mix = np.random.default_rng(n).standard_normal((2, n))
-            mixed = mix @ w, mix @ rhs
-            q = la.solve(w, rhs, overwrite_a=True, overwrite_b=True, check_finite=False)
-            self.rounding.append(backward_error((mixed[0], q), (mixed[1], -np.eye(q.shape[1]))))
-            q, unit = q[:, :count], q[:, count:]
-            out.append(np.einsum('pa,pa->a', psi, q) if self.monostatic else q.T @ psi)
-            if len(place):
-                by, rank = np.argsort(ports), np.argsort(tracers)
-                errors, residual = self._estimate(index, q[place[by]], (unit.T @ psi)[by],
-                                                   np.vstack(incident)[rank], np.vstack(received)[rank])
-                self.error.append(errors)
-                # The equations solved differ from the true ones and are solved with rounding.
-                self.residual.append(residual+max(self.rounding))
-                self.condition.append(self._condition(index, unit[place[by]][:, by]))
+            mixed = mix @ w
+            size = np.linalg.norm(mixed, axis=1)[:, None]
+            lu = la.lu_factor(w, overwrite_a=True, check_finite=False)
+            if not np.all(np.diag(lu[0])):
+                raise np.linalg.LinAlgError('the last system is singular')
+
+            def solution(rhs):
+                load = mix @ rhs
+                q = la.lu_solve(lu, rhs, overwrite_b=True, check_finite=False)
+                scale = size*np.linalg.norm(q, axis=0)+np.abs(load)
+                self.rounding.append(float((np.abs(mixed @ q-load)/np.where(scale > 0, scale, 1)).max(initial=0)))
+                return q
+
+            def far(flag, directions):
+                """Plane waves at the ports of the cut."""
+                x = np.zeros((n, len(directions)), complex, order='F')
+                for i, a in enumerate(cut):
+                    at = off[i]
+                    for m, medium in enumerate(media):
+                        p = self.points[m][a]
+                        if len(p) and getattr(medium, flag):
+                            x[at:at+len(p)] = self.waves(m, p, directions)
+                        at += len(p)
+                return x
+
+            def seen(side, x):
+                """Represented moments of the tracers under the fields ``x`` of the ports."""
+                return np.vstack([self.traced[a][1][index][side] @ x[part] for a, part in zip(cut, parts)])[rank]
+            unit = np.zeros((n, len(place)), complex, order='F')
+            for part, f in zip(parts, fields):
+                mine = np.flatnonzero((place >= part.start) & (place < part.stop))
+                unit[part.start:part.stop, mine] = -f[:, place[mine]-part.start]
+            unit = solution(unit)
+            loads, receiving, scale = self._loads(index)
+            estimate = Estimate(self.mismatch[index], self.weight, scale, shape)
+            alike = self.monostatic and all(m.incident == m.radiates for m in media)
+            for here in angles:
+                self.checkpoint()
+                phi = far('incident', self.angles[here])
+                rhs = np.empty(phi.shape, complex, order='F')
+                for part, f in zip(parts, fields):
+                    rhs[part] = -(f @ phi[part])
+                q = solution(rhs)
+                density, gap = q[place[by]], seen(0, phi)-self._plane(loads, self.angles[here])
+                estimate.equations(here, density, gap)
+                for there in ([here] if self.monostatic else receive):
+                    psi = phi if alike else far('radiates', self.receive[there])
+                    at = here if self.monostatic else (here, there)
+                    out[index][at] = np.einsum('pa,pa->a', psi, q) if self.monostatic else q.T @ psi
+                    estimate.fields(at, density, gap, (unit.T @ psi)[by],
+                                    seen(1, psi)-self._plane(receiving, self.receive[there]))
+            self.error.append(estimate)
+            # The equations solved differ from the true ones and are solved with rounding.
+            self.residual.append(estimate.residual+max(self.rounding))
+            self.condition.append(self._condition(index, unit[place[by]][:, by]))
         self.stats['seconds']['final'] = time.perf_counter()-clock
         self.stats['elimination_error'] = max(self.rounding)
-        return np.asarray(out)
+        return out
 
 
 def _balance_blocks(source):

@@ -20,6 +20,7 @@ from ghost_backend.linalg.workspace import matrix_inf_norm
 from ghost_backend.twod.assembly.mass import add_mass
 from ghost_backend.twod.assembly.session import shared_assembly
 from ghost_backend.execution.metrics import active_metrics, profiled_solve, timed_stage
+from ghost_backend.compressed import skeleton_fields
 from ghost_backend.twod.formulations import sheet_dielectric
 from ghost_backend.twod.formulations.thin_layer import (
     ThinLayerDefinition,
@@ -2182,10 +2183,10 @@ def _dense_formulation_resources(
     model = None if storage.get('analytic_zero') else hmatrix_storage(
         mesh, infos, formulation, system_dofs,
         robin_layout if robin_layout is not None else locals().get('layout'))
-    from ghost_backend.compressed import skeleton_fields
     from ghost_backend.twod.adaptivity import observing
     if skeleton_fields.selected() and not storage.get('analytic_zero') and not observing():
-        result['skeleton_storage'] = skeleton_fields.storage_model(mesh, infos)
+        result['skeleton_storage'] = skeleton_fields.storage_model(
+            mesh, infos, robin_layout if robin_layout is not None else locals().get('layout'))
     if model is not None:
         result['hmatrix_storage'] = model
     elif not storage.get('analytic_zero') and 2048 <= system_dofs < 8192:
@@ -2249,6 +2250,7 @@ def _solve_multi_region_indirect(mesh, infos, pol, k0, elevations_deg,
 @configured_execution
 @profiled_solve
 @experimental_monostatic
+@skeleton_fields.honor_quality
 def solve_monostatic_rcs_2d_single_polarization(
     geometry_snapshot: 'Dict[str, Any]',
     frequencies_ghz: 'List[float]',
@@ -2622,7 +2624,6 @@ def solve_monostatic_rcs_2d_single_polarization(
                 progress_callback(progress_floor[0], total_steps,
                     "{} {} of {} angles at {} GHz".format(batch_label, completed, total, freq_ghz))
         select_formulation(resources, batch_progress, frequency_ghz=freq_ghz, polarization=pol)
-        from ghost_backend.compressed import skeleton_fields
         from ghost_backend.compressed.runtime import enabled as compressed_enabled
         from ghost_backend.execution.options import sheet_pairing
         if compressed_enabled() and pol == 'TE' and (
@@ -3625,6 +3626,7 @@ def solve_monostatic_rcs_2d(
 @configured_execution
 @profiled_solve
 @bistatic_kernels
+@skeleton_fields.honor_quality
 def solve_bistatic_rcs_2d_single_polarization(
     geometry_snapshot: 'Dict[str, Any]',
     frequencies_ghz: 'List[float]',
@@ -3869,6 +3871,14 @@ def solve_bistatic_rcs_2d_single_polarization(
                     unit="GiB",
                 )
             )
+        if compressed_enabled() and pol == 'TE' and skeleton_fields.active() and (
+                resources['formulation'] == 'sheet_dielectric' or
+                not any(int(i.seg_type) == 1 for i in coupled_infos)):
+            # One elimination serves both polarizations, so announce the other.
+            from ghost_backend.twod.assembly.session import current_session
+            assembly = current_session()
+            if assembly is not None:
+                assembly.compressed_partner = (mesh, _build_linear_coupled_infos(mesh, materials, freq_ghz, 'TM', k0))
         if est_gb > 8.0:
             notices.inform_once(_memory_estimate_note(est_gb, resources, memory_limit_gb))
 
