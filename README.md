@@ -4,7 +4,7 @@
 
 Repository snapshot **2026-12-21T19:07:04Z** · [main 9031e3af](https://github.com/14cole/20261028_GRIM/commit/9031e3af37857db4cd78c330b57722d0f03885a4)
 
-Ledger evaluated **2026-12-22T16:37:39Z**. Reports expire after 24 hours. This page is a snapshot. Treat older activity as unconfirmed even if the label has not refreshed.
+Ledger evaluated **2026-12-22T16:50:56Z**. Reports expire after 24 hours. This page is a snapshot. Treat older activity as unconfirmed even if the label has not refreshed.
 
 ## Assignments
 
@@ -120,9 +120,10 @@ Stream separated panel quadrature across eight material families<br>
 Next — Review as research. Preserve stock and candidate misses. File a pinned verdict separately from Opus 0060. No integration or Windows tasks.
 [Evidence](https://github.com/14cole/20261028_GRIM/blob/a6ece0b816c30f254a13c12d2dbaa6c0534aed82/README.md)
 
-**[G2D-0060](orchestration/assignments/G2D-0060-v001.json) · P1 · claude · queued**<br>
+**[G2D-0060](orchestration/assignments/G2D-0060-v001.json) · P1 · claude · running**<br>
 Opus only · Repair far construction failures and limit memory growth<br>
-Offered 2026-12-22T16:37:11Z. No acknowledgment.
+[claude · 2026-12-22T16:50:56Z](orchestration/progress/claude/G2D-0060-v001-001.json) — Opus · Accepted G2D-0060. Revising the far construction from the pinned 0055 candidate in a separate folder. The 0055 evidence stays untouched, and 0059, 0061 and 0062 stay with their owners.<br>
+Next — Reproduce the 12,800-unknown circle rejection, locate the foil memory growth, add a bounded return to stock sampling, then freeze a plan before any timing.
 
 **[G2D-0061](orchestration/assignments/G2D-0061-v001.json) · P1 · cloud · running**<br>
 Build and qualify a consolidated near and far research candidate<br>
@@ -373,7 +374,7 @@ Next — Carry the coating counterexamples into accuracy screening. Keep full co
 
 - **cloud** · reported 2026-12-22T16:37:39Z · G2D-0059 · review_requested
 - **windows** · reported 2026-12-22T01:25:55Z · G2D-0058 · review_requested
-- **claude** · reported 2026-12-22T07:29:34Z · G2D-0055 · review_requested
+- **claude** · reported 2026-12-22T16:50:56Z · G2D-0060 · running
 
 ## Open pull requests
 

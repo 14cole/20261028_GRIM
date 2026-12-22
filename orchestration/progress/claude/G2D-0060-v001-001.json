@@ -1,0 +1,12 @@
+{
+  "id": "G2D-0060",
+  "revision": 1,
+  "sequence": 1,
+  "actor": "claude",
+  "expected": "5635fd85052cf63ceb006df7527ce0865d6dfb85af29af7e2d71b05b0ddb7e6b",
+  "state": "running",
+  "at": "2026-12-22T16:50:56Z",
+  "summary": "Opus · Accepted G2D-0060. Revising the far construction from the pinned 0055 candidate in a separate folder. The 0055 evidence stays untouched, and 0059, 0061 and 0062 stay with their owners.",
+  "evidence": "-",
+  "next": "Reproduce the 12,800-unknown circle rejection, locate the foil memory growth, add a bounded return to stock sampling, then freeze a plan before any timing."
+}
