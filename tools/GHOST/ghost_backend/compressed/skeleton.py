@@ -228,6 +228,8 @@ def _coupling(green, p, q):
 def eliminate(g, h):
     """The relation among ``y`` that the equations ``g x + h y = 0`` leave."""
     n = g.shape[1]
+    if not n:
+        return Relation(h)
     lu, swaps = la.lu_factor(g, overwrite_a=True, check_finite=False)
     for i, j in enumerate(swaps):
         if i != j:
@@ -414,12 +416,13 @@ class SkeletonSolver:
     ``leaf``  distinct unknown locations per leaf; ``order`` Gauss points per panel
     ``near``  panels closer than this many lengths use true Galerkin coefficients
     ``top``   clusters joined by the final dense system
+    ``blunt`` smallest core, relative to the ordinary panel length, of a tiny panel
+    ``tracers`` unknowns sampled for the error estimate (``_estimate``)
     """
     ALPHA = 1.7
 
     def __init__(self, oracle, xy, angles, receive=None, tol=1e-8, leaf=128, order=None, near=1., top=2,
-                 blunt=.25, tracers=64,
-                 workers=1, checkpoint=None):
+                 blunt=.25, tracers=64, workers=1, checkpoint=None):
         self.checkpoint = checkpoint or (lambda: None)
         self.oracle, self.sources = oracle, list(getattr(oracle, 'oracles', [oracle]))
         self.n, self.tol, self.top, self.workers = oracle.n, tol, top, workers
@@ -508,8 +511,8 @@ class SkeletonSolver:
         keep = leaf_of[pairs.row] != leaf_of[pairs.col]
         i, j = pairs.row[keep], pairs.col[keep]
         by = np.argsort(i, kind='stable')
-        self.near_i, self.near_j = i[by], j[by]
-        self.near_ptr = np.r_[0, np.cumsum(np.bincount(self.near_i, minlength=self.n))]
+        self.near_j = j[by]
+        self.near_ptr = np.r_[0, np.cumsum(np.bincount(i, minlength=self.n))]
         self.position = np.empty(self.n, int); self.position[tree.order] = np.arange(self.n)
         self.leaf_of = leaf_of
 
@@ -954,6 +957,7 @@ class SkeletonSolver:
                     yield task(x)
                     self.checkpoint()
             return
+
         def run(x):
             with cpu_allocation_scope(1):
                 return task(x)

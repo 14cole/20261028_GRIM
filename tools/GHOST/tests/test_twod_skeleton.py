@@ -79,6 +79,11 @@ class LinearAlgebra(unittest.TestCase):
         x, f = x[:n], x[n:]
         np.testing.assert_allclose(relation @ np.vstack([v.T @ x, f]), 0, atol=1e-12)
 
+    def test_elimination_without_surplus(self):
+        h = random_matrix(np.random.default_rng(4), 5, 10)
+        relation = sk.eliminate(np.empty((5, 0), complex, order='F'), np.asfortranarray(h)).full()
+        np.testing.assert_allclose(relation @ la.null_space(h), 0, atol=1e-13)
+
     def test_interpolation_is_backward_stable(self):
         # Singular values down to 1e-15: an explicit pseudo-inverse loses eps/tol.
         rng = np.random.default_rng(3)
