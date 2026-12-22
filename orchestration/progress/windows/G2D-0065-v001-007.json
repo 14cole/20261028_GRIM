@@ -1,0 +1,12 @@
+{
+  "id": "G2D-0065",
+  "revision": 1,
+  "sequence": 7,
+  "actor": "windows",
+  "expected": "adb13983b1f247f6298f7a7e03e80802d797ae14c42fcc25dfc89093e300213b",
+  "state": "running",
+  "at": "2026-12-22T20:12:39Z",
+  "summary": "Both wide automatic pairs selected CPU H-matrix at 5 GiB. Full wideinsert audit passed both arms. Peak equilibrated error improved from 7.40e-13 to 3.85e-15. Preserved wideember VV stock dense in-memory refusal, 6.02 GiB forecast versus 6.00 GiB stable reservation with 15.89 GiB available. No solution produced.",
+  "evidence": "-",
+  "next": "Try the same 6 GiB per-polarization request on wideember using stock disk residual storage only. Verified physical disk scratch and over 14 GiB free commit. Preserve batch widths, admission, all rows and all other settings. No larger mesh or higher reservation."
+}
