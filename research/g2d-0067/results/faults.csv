@@ -1,0 +1,10 @@
+kind,hits,expected,observed,digest,cleanup,passed,seconds
+alloc,8,,,cdcb24c1178fc527a08b508ba666aad63f2939ce7eb7a448b5dc7e751c4ac638,True,True,12.090572815010091
+changed,1,OperatorIntegrityError,OperatorIntegrityError,,True,True,17.35702783698798
+clean,1,,,cdcb24c1178fc527a08b508ba666aad63f2939ce7eb7a448b5dc7e751c4ac638,True,True,11.46135180798592
+decline,1,,,cdcb24c1178fc527a08b508ba666aad63f2939ce7eb7a448b5dc7e751c4ac638,True,True,18.998642974998802
+mask,1,OperatorIntegrityError,OperatorIntegrityError,,True,True,9.101042680005776
+rebuild,1,,,cdcb24c1178fc527a08b508ba666aad63f2939ce7eb7a448b5dc7e751c4ac638,True,True,22.276106033998076
+refusal,2,MemoryError,MemoryError,,True,True,12.912493007985177
+source,1,OperatorIntegrityError,OperatorIntegrityError,,True,True,18.87178756299545
+stop,2,KeyboardInterrupt,KeyboardInterrupt,,True,True,13.448955472995294
