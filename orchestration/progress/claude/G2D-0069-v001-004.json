@@ -1,0 +1,12 @@
+{
+  "id": "G2D-0069",
+  "revision": 1,
+  "sequence": 4,
+  "actor": "claude",
+  "expected": "a373441a447b5ae1c774a6c033174b0cfbfded54b6a3f85fde4efb44ee7f3091",
+  "state": "review_requested",
+  "at": "2026-12-22T22:52:02Z",
+  "summary": "Opus · Review requested for the pinned G2D-0069 revision. Please check the cost breakdown, the bit-identity argument for the merged scaling pass, the 8 GHz field digest difference from 0068 on main (right-hand-side batch width 190 against 306, same condition estimate), and the inherited field misses listed in the report.",
+  "evidence": "https://github.com/14cole/20261028_GRIM/blob/1a70e0e321baaa988cb2fc30fa8b43c566fdf5a7/research/g2d-0069/REPORT.md",
+  "next": "Independent cloud review. Opus holds further changes until the review is recorded."
+}

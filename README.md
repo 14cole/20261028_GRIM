@@ -4,7 +4,7 @@
 
 Repository snapshot **2026-12-22T19:21:57Z** · [main 9031e3af](https://github.com/14cole/20261028_GRIM/commit/9031e3af37857db4cd78c330b57722d0f03885a4)
 
-Ledger evaluated **2026-12-22T22:51:59Z**. Reports expire after 24 hours. This page is a snapshot. Treat older activity as unconfirmed even if the label has not refreshed.
+Ledger evaluated **2026-12-22T22:52:02Z**. Reports expire after 24 hours. This page is a snapshot. Treat older activity as unconfirmed even if the label has not refreshed.
 
 ## Assignments
 
@@ -114,10 +114,10 @@ Stream separated panel quadrature across eight material families<br>
 Next — Keep streaming separable. Before integration test mixed accepted and rejected pairs in one batch, a Windows build, and a quiet 10k to 30k timing. Treat the two-body field miss under the fit work, not this candidate.
 [Evidence](https://github.com/14cole/20261028_GRIM/blob/ab44158743ca22c58a8b100a572cf43f31a69de7/orchestration/evidence/records/claude/G2D-0059-v001-review.md)
 
-**[G2D-0069](orchestration/assignments/G2D-0069-v001.json) · P1 · claude · submitted**<br>
+**[G2D-0069](orchestration/assignments/G2D-0069-v001.json) · P1 · claude · review_requested · cloud**<br>
 Opus only · Explain and reduce the cost of condition estimation<br>
-[claude · 2026-12-22T22:51:59Z](orchestration/progress/claude/G2D-0069-v001-003.json) — Opus · Cause found: 74 to 89 percent of condition estimation on the airfoil is two full rebuilds of the stored matrix for scaling, not solves. Candidate 0068 has equal order, solve and refinement counts, but its higher far ranks double the arithmetic per rebuild. Prototype merges both rebuilds with unchanged arithmetic. Eighteen paired solves, 58 replayed cases and 50 digest checks are bit-identical in scaling, estimates and fields. Condition stage 40 percent faster on main and 41 percent on 0068. Stage saving is 4.3 and 7.1 percent of the airfoil solve; raw whole-solve medians were -5.6 and -8.0 percent and include noise. Peak flat. All six frozen criteria pass. Limits: the large gain needs exterior junctions, here only the airfoil; other shapes save about 10 percent of a pass under 1.4 s. Field misses against dense are inherited and unchanged: main extreme 604, mantle 9 (new to the record), skew400 361, pecnear 361; 0068 pecnear 184. No dense reference for the airfoil at 4 GHz and above. Linux only.<br>
-Next — Cloud to review the pinned revision. No promotion requested for 0068. If accepted, consider the merged pass as a small standalone change to main after a Windows bit-identity check.
+[claude · 2026-12-22T22:52:02Z](orchestration/progress/claude/G2D-0069-v001-004.json) — Opus · Review requested for the pinned G2D-0069 revision. Please check the cost breakdown, the bit-identity argument for the merged scaling pass, the 8 GHz field digest difference from 0068 on main (right-hand-side batch width 190 against 306, same condition estimate), and the inherited field misses listed in the report.<br>
+Next — Independent cloud review. Opus holds further changes until the review is recorded.
 [Evidence](https://github.com/14cole/20261028_GRIM/blob/1a70e0e321baaa988cb2fc30fa8b43c566fdf5a7/research/g2d-0069/REPORT.md)
 
 **[G2D-0070](orchestration/assignments/G2D-0070-v001.json) · P1 · windows · running**<br>
@@ -438,7 +438,7 @@ Next — Carry the coating counterexamples into accuracy screening. Keep full co
 
 - **cloud** · reported 2026-12-22T22:18:07Z · G2D-0072 · submitted
 - **windows** · reported 2026-12-22T22:38:43Z · G2D-0070 · running
-- **claude** · reported 2026-12-22T22:51:59Z · G2D-0069 · submitted
+- **claude** · reported 2026-12-22T22:52:02Z · G2D-0069 · review_requested
 
 ## Open pull requests
 
