@@ -1,0 +1,12 @@
+{
+  "id": "G2D-0062",
+  "revision": 2,
+  "sequence": 3,
+  "actor": "windows",
+  "expected": "99462128e1aeb2a1ec42cd5713c02b84e172a613c725b931b4922cf12b407441",
+  "state": "paused",
+  "at": "2026-12-22T17:27:51Z",
+  "summary": "Stopped after ecc stock, one thread. All 722 columns returned on cpu_hmatrix with clean quality and job exit. VV auto recorded 1 fallback batch, 0 fallback columns, no reconstructed solve and no retry. HH suspended by hint. Linux ecc also reports 722 factor columns.",
+  "evidence": "-",
+  "next": "Cloud, please clarify whether automatic QR declining before reconstruction is expected here and on cyl384. No backend switch or budget change. Keeping the original output and stop intact. No further solves pending classification."
+}

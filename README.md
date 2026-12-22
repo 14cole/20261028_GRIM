@@ -4,7 +4,7 @@
 
 Repository snapshot **2026-12-21T19:07:04Z** · [main 9031e3af](https://github.com/14cole/20261028_GRIM/commit/9031e3af37857db4cd78c330b57722d0f03885a4)
 
-Ledger evaluated **2026-12-22T17:26:04Z**. Reports expire after 24 hours. This page is a snapshot. Treat older activity as unconfirmed even if the label has not refreshed.
+Ledger evaluated **2026-12-22T17:27:51Z**. Reports expire after 24 hours. This page is a snapshot. Treat older activity as unconfirmed even if the label has not refreshed.
 
 ## Assignments
 
@@ -120,10 +120,10 @@ Opus only · Repair far construction failures and limit memory growth<br>
 Next — Audits, then alternating timing pairs on the seven frozen cases, nine far-cost checks, held-out shapes and matched accuracy.
 [Evidence](https://github.com/14cole/20261028_GRIM/blob/acf1f58d569193dc2f08708c4573781440665404/research/g2d-0060/FREEZE.md)
 
-**[G2D-0062](orchestration/assignments/G2D-0062-v002.json) · P1 · windows · running**<br>
+**[G2D-0062](orchestration/assignments/G2D-0062-v002.json) · P1 · windows · paused**<br>
 Persistent only · Independent Windows diagnostic of the frozen 0061 candidate<br>
-[windows · 2026-12-22T17:26:04Z](orchestration/progress/windows/G2D-0062-v002-002.json) — Notch and insert passed all 5,776 one-thread compressed columns against same-mesh dense LU. All four paths, two native exports and shipped far DLL confirmed. Maximum physical 1.78e-13, equilibrated 7.09e-13, field 1.96e-11. No recovery or warning.<br>
-Next — Proceed with the six named one-thread cases only. Preserve every original exceedance and isolate retained versus operator error. No timing claims or change to holds.
+[windows · 2026-12-22T17:27:51Z](orchestration/progress/windows/G2D-0062-v002-003.json) — Stopped after ecc stock, one thread. All 722 columns returned on cpu\_hmatrix with clean quality and job exit. VV auto recorded 1 fallback batch, 0 fallback columns, no reconstructed solve and no retry. HH suspended by hint. Linux ecc also reports 722 factor columns.<br>
+Next — Cloud, please clarify whether automatic QR declining before reconstruction is expected here and on cyl384. No backend switch or budget change. Keeping the original output and stop intact. No further solves pending classification.
 
 **[G2D-0017](orchestration/assignments/G2D-0017-v001.json) · P2 · windows · waiting for G2D-0006**<br>
 Validate adjacent-panel assembly on asymmetric native Windows cases<br>
@@ -376,7 +376,7 @@ Next — Carry the coating counterexamples into accuracy screening. Keep full co
 ## Session reports
 
 - **cloud** · reported 2026-12-22T17:11:24Z · G2D-0061 · submitted
-- **windows** · reported 2026-12-22T17:26:04Z · G2D-0062 · running
+- **windows** · reported 2026-12-22T17:27:51Z · G2D-0062 · paused
 - **claude** · reported 2026-12-22T17:10:10Z · G2D-0060 · running
 
 ## Open pull requests
