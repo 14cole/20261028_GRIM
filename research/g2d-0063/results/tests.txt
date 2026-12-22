@@ -1,0 +1,14 @@
+Linux x86-64, Python 3.13.5, NumPy 2.4.6, SciPy 1.17.1. GHOST_2D_MIRROR_LU=0.
+Initial development suite exposed test_twod_compact_workspace.Products.test_wide_vector_and_invalid_products.
+187 passed, 1 failed. A C-order vector product had gained an extra dimension.
+The final overlay restores vector rank on that return path. No preliminary timings or audits used.
+----------------------------------------------------------------------
+Ran 188 tests in 157.529s
+
+OK
+
+Same suite with the additional row check during tile fallback
+----------------------------------------------------------------------
+Ran 188 tests in 143.633s
+
+OK

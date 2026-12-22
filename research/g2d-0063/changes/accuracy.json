@@ -1,0 +1,191 @@
+[
+  {
+    "file": "compressed/hmatrix.py",
+    "source": "42376a0b7e03e4354b1e105c00771e9369f42fbfdb4edc044585af9d27d163f7",
+    "output": "99f4a22cc08cab34a1d12d4a38babfa88ed5da01021a71f4f9a7e36c9adf2301",
+    "edits": [
+      [
+        130,
+        130,
+        [
+          "\n",
+          "\n",
+          "class TransmissionCorrectionRejected(HMatrixRejected):\n",
+          "    \"\"\"The retained transmission equations still fail after correction.\"\"\"\n"
+        ]
+      ],
+      [
+        831,
+        832,
+        [
+          "    protect = getattr(target, '_protect_rows', False) and not target.tree.weighted\n",
+          "    if not (target.tree.weighted or protect):\n"
+        ]
+      ],
+      [
+        845,
+        846,
+        [
+          "            if not protect:\n",
+          "                col_peak[columns] = np.maximum(col_peak[columns], magnitude.max(axis=0))\n"
+        ]
+      ],
+      [
+        847,
+        847,
+        [
+          "    if protect:\n",
+          "        # Amplify only during the proxy fit. Cap the dynamic range and\n",
+          "        # leave unobserved rows and the physical operator untouched.\n",
+          "        weights = np.ones_like(row_peak)\n",
+          "        positive = row_peak > 0\n",
+          "        maximum = row_peak.max()\n",
+          "        if maximum > 0:\n",
+          "            weights[positive] = maximum / np.maximum(row_peak[positive], maximum / 512.)\n",
+          "        return rows * weights, cols\n"
+        ]
+      ],
+      [
+        895,
+        895,
+        [
+          "        # Proxy expansion does not implement the optional cross-fit\n",
+          "        # projection. Preserve the requested verification from the outset.\n",
+          "        if verify:\n",
+          "            raise nested.Unsupported('projection requested')\n"
+        ]
+      ],
+      [
+        908,
+        909,
+        [
+          "        target._protect_rows = (plan is not None and _multiple_transmitting_interfaces(\n",
+          "            getattr(target.oracle, 'layout', None)))\n",
+          "        if target._protect_rows or getattr(target.oracle, 'kind', None) == 'sheet_dielectric':\n"
+        ]
+      ],
+      [
+        1855,
+        1856,
+        [
+          "        if getattr(self, '_protect_rows', False) or getattr(self.oracle, 'kind', None) == 'sheet_dielectric':\n"
+        ]
+      ]
+    ]
+  },
+  {
+    "file": "compressed/hmatrix_factor.py",
+    "source": "d84536b95c400a332be5fabf5a9ee02cda8f8116aca8f72231685036d6aedf5e",
+    "output": "ff6de5f613e0f6927bf17dfe171f60fae8c6d999944492c049a5a1946dfdcefd",
+    "edits": [
+      [
+        23,
+        24,
+        [
+          "    HMatrixRejected, SheetCorrectionRejected, TransmissionCorrectionRejected, DENSE_FALLBACK_LIMIT as HMATRIX_DENSE_FALLBACK_LIMIT,\n"
+        ]
+      ],
+      [
+        275,
+        275,
+        [
+          "    def _transmission_refine(self, x, b, residual):\n",
+          "        # The generic retained-system norm is the same as for sheets.\n",
+          "        # This cannot see errors in the fitted coefficients themselves.\n",
+          "        before = float(np.max(self._sheet_errors(x, b, residual)))\n",
+          "        if not np.isfinite(before):\n",
+          "            raise TransmissionCorrectionRejected('Nonfinite transmission residual.')\n",
+          "        after = before\n",
+          "        if before > SOLVE_BACKWARD_ERROR_LIMIT:\n",
+          "            self.checkpoint()\n",
+          "            x -= self.factor.apply(residual, solve=True, trans=0)\n",
+          "            np.subtract(self.a.matmul(x), b, out=residual)\n",
+          "            errors, sampled = self.reconstruction_errors(x, b, residual)\n",
+          "            after = float(np.max(errors))\n",
+          "            if not np.isfinite(after) or after > SOLVE_BACKWARD_ERROR_LIMIT:\n",
+          "                raise TransmissionCorrectionRejected('Transmission correction failed its backward error checks.')\n",
+          "            self.event['max_sampled_backward_error'] = max(\n",
+          "                self.event['max_sampled_backward_error'], float(np.max(sampled)))\n",
+          "            key = 'transmission_corrected_columns'\n",
+          "            self.event[key] = self.event.get(key, 0) + x.shape[1]\n",
+          "        self.event['max_backward_error'] = max(self.event['max_backward_error'], after)\n",
+          "\n"
+        ]
+      ],
+      [
+        290,
+        291,
+        [
+          "            if (getattr(self.a, '_protect_rows', False)\n",
+          "                    or getattr(self.a.oracle, 'kind', None) == 'sheet_dielectric'):\n"
+        ]
+      ],
+      [
+        370,
+        370,
+        [
+          "        elif getattr(self.a, '_protect_rows', False):\n",
+          "            self._transmission_refine(x, b, residual)\n"
+        ]
+      ]
+    ]
+  },
+  {
+    "file": "compressed/runtime.py",
+    "source": "6878305b24ec9ccc182a973a7ba02186d9d660075572bca34d75999b132df435",
+    "output": "76ffa106a480619f10ec830c1b04d5c58b860fb692549aa73513f74688d38b6c",
+    "edits": [
+      [
+        244,
+        245,
+        [
+          "    except hmatrix.OperatorIntegrityError:\n",
+          "        # Do not treat corruption as a normal rank/fit rejection.\n",
+          "        # The outer Automatic handler owns clean replay and cause chaining.\n",
+          "        raise\n",
+          "    except (hmatrix.HMatrixRejected, MemoryError) as exc:\n"
+        ]
+      ]
+    ]
+  },
+  {
+    "file": "execution/options.py",
+    "source": "0a1442bbd4da93c62d3f7ea5f41a64955e03f1670faeb16e94ba31cd3e961eb0",
+    "output": "b52e94922d16cb3ec91a8684ead4965685cdf89e10232ca10a0d0c0bdca600bf",
+    "edits": [
+      [
+        826,
+        827,
+        [
+          "            retry_cause = None\n"
+        ]
+      ],
+      [
+        852,
+        853,
+        [
+          "                        from ghost_backend.compressed.hmatrix import SheetCorrectionRejected, TransmissionCorrectionRejected\n",
+          "                        if isinstance(exc, TransmissionCorrectionRejected) and index + 1 < len(attempts):\n",
+          "                            # Keep the reason across an already priced retry.\n",
+          "                            # Do not add an unchecked transmission tile path.\n",
+          "                            retry_cause = TransmissionCorrectionRejected(str(exc))\n"
+        ]
+      ],
+      [
+        858,
+        859,
+        [
+          "                                retry_cause = OperatorIntegrityError(str(exc))\n"
+        ]
+      ],
+      [
+        871,
+        873,
+        [
+          "                        if retry_cause is not None:\n",
+          "                            raise exc from retry_cause\n"
+        ]
+      ]
+    ]
+  }
+]

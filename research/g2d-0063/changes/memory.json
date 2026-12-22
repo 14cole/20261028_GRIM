@@ -1,0 +1,171 @@
+[
+  {
+    "file": "compressed/factor.py",
+    "source": "451ac78fe7167dd9dbe709f41c84a7f97e7055f54f076ba86caa283d940157ff",
+    "output": "d728fb14e21df20970ae3be05efbf906d9ac271623419fa689b0ad6873c22e92",
+    "edits": [
+      [
+        197,
+        198,
+        [
+          "            self.checkpoint()\n",
+          "            residual = self.a.matmul(x, trans)\n",
+          "            if getattr(self.a, '_owns_product', False):\n",
+          "                np.subtract(b, residual, out=residual)\n",
+          "            else:\n",
+          "                residual = b - residual\n"
+        ]
+      ],
+      [
+        202,
+        203,
+        [
+          "                return x, np.negative(residual, out=residual)\n"
+        ]
+      ],
+      [
+        211,
+        212,
+        [
+          "            previous = worst\n",
+          "            if np.all(bad) and getattr(self.a, '_owns_product', False):\n",
+          "                x += self.factor.apply(residual, solve=True, trans=trans)\n",
+          "            else:\n",
+          "                x[:, bad] += self.factor.apply(residual[:, bad], solve=True, trans=trans)\n",
+          "            del residual\n"
+        ]
+      ]
+    ]
+  },
+  {
+    "file": "compressed/hmatrix.py",
+    "source": "42376a0b7e03e4354b1e105c00771e9369f42fbfdb4edc044585af9d27d163f7",
+    "output": "6893c5c645eb44a174f84fc80e0d72e3a6168104cf9d249bf0e928d26b417c9d",
+    "edits": [
+      [
+        895,
+        895,
+        [
+          "        # Proxy expansion does not implement the optional cross-fit\n",
+          "        # projection. Preserve the requested verification from the outset.\n",
+          "        if verify:\n",
+          "            raise nested.Unsupported('projection requested')\n"
+        ]
+      ],
+      [
+        1602,
+        1602,
+        [
+          "    _owns_product = True\n",
+          "\n"
+        ]
+      ],
+      [
+        1613,
+        1614,
+        [
+          "            out = self._forward(b, self.order, scatter=True)\n",
+          "            return out[:, 0] if vector else out\n"
+        ]
+      ],
+      [
+        1621,
+        1622,
+        [
+          "    def _forward(self, x, order, scatter=False):\n"
+        ]
+      ],
+      [
+        1627,
+        1628,
+        [
+          "            section = slice(row.start, row.stop)\n",
+          "            out[order[section] if scatter else section] += value\n"
+        ]
+      ]
+    ]
+  },
+  {
+    "file": "compressed/nested.py",
+    "source": "e02d7bfdb6726e59bb2b0b4b2249d2aa78f6d96ff11347d0f9525e53fa27f331",
+    "output": "995c412b0b583c5be154828253caeaab118d8b875454293044c165e92b5a48c6",
+    "edits": [
+      [
+        519,
+        519,
+        [
+          "    ranks = [[len(b.skeleton[c]) for c in used] for b in unique]\n",
+          "    # A transfer requires all descendant spans, but only directly\n",
+          "    # coupled clusters need their skeleton and interpolation core.\n",
+          "    for basis, wanted in ((R, set(far)), (C, {b for ids in far.values() for b in ids})):\n",
+          "        basis.waves = None\n",
+          "        basis.terms.clear()\n",
+          "        for c in set(basis.core).difference(wanted):\n",
+          "            del basis.core[c], basis.skeleton[c]\n",
+          "    plan.waves = plan.media = None\n",
+          "    from collections import deque\n"
+        ]
+      ],
+      [
+        528,
+        529,
+        [
+          "        pending = deque(fetch(I, J))\n",
+          "        for t in range(len(targets)):\n",
+          "            d = pending.popleft()\n"
+        ]
+      ],
+      [
+        533,
+        533,
+        [
+          "            del d\n"
+        ]
+      ],
+      [
+        539,
+        539,
+        [
+          "            del parts\n"
+        ]
+      ],
+      [
+        540,
+        540,
+        [
+          "            del core\n"
+        ]
+      ],
+      [
+        549,
+        549,
+        [
+          "            del u, vh\n"
+        ]
+      ],
+      [
+        574,
+        575,
+        []
+      ]
+    ]
+  },
+  {
+    "file": "compressed/runtime.py",
+    "source": "6878305b24ec9ccc182a973a7ba02186d9d660075572bca34d75999b132df435",
+    "output": "76ffa106a480619f10ec830c1b04d5c58b860fb692549aa73513f74688d38b6c",
+    "edits": [
+      [
+        244,
+        245,
+        [
+          "    except hmatrix.OperatorIntegrityError:\n",
+          "        # Do not treat corruption as a normal rank/fit rejection.\n",
+          "        # The outer Automatic handler owns clean replay and cause chaining.\n",
+          "        raise\n",
+          "    except (hmatrix.HMatrixRejected, MemoryError) as exc:\n"
+        ]
+      ]
+    ]
+  }
+]
