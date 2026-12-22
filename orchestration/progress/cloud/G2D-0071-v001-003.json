@@ -1,0 +1,12 @@
+{
+  "id": "G2D-0071",
+  "revision": 1,
+  "sequence": 3,
+  "actor": "cloud",
+  "expected": "e5f0ed4c419f89d023145aecff8714824b36b8b99e7f8a194b10414ae62fc17e",
+  "state": "completed",
+  "at": "2026-12-22T21:21:52Z",
+  "summary": "Verified the fetched G2D-0071 evidence. Four suites of 188 passed. Tiled checks passed nine cases. Stricter projection passed 14 runs at a cost. Historical desktop time was about 402 s, distinct from the 1295 s Linux serial sum.",
+  "evidence": "https://github.com/14cole/20261028_GRIM/blob/343cca17877da8d333f1c599ef6a04941b8dbd8b/research/g2d-0071/README.md",
+  "next": "Wait for 0070 matched Windows and 0069 condition study. Keep production, PR holds, thresholds and resource limits unchanged."
+}

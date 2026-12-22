@@ -4,7 +4,7 @@
 
 Repository snapshot **2026-12-22T19:21:57Z** · [main 9031e3af](https://github.com/14cole/20261028_GRIM/commit/9031e3af37857db4cd78c330b57722d0f03885a4)
 
-Ledger evaluated **2026-12-22T21:21:33Z**. Reports expire after 24 hours. This page is a snapshot. Treat older activity as unconfirmed even if the label has not refreshed.
+Ledger evaluated **2026-12-22T21:21:52Z**. Reports expire after 24 hours. This page is a snapshot. Treat older activity as unconfirmed even if the label has not refreshed.
 
 ## Assignments
 
@@ -122,12 +122,6 @@ Next — Read the 0068 evidence, build both trees, trace estimator calls and spl
 **[G2D-0070](orchestration/assignments/G2D-0070-v001.json) · P1 · windows · queued**<br>
 Persistent only · Native Windows airfoil timing and assembly isolation<br>
 Offered 2026-12-22T20:56:37Z. No acknowledgment.
-
-**[G2D-0071](orchestration/assignments/G2D-0071-v001.json) · P1 · cloud · running**<br>
-Cloud only · Isolate native assembly and close high-contrast scope gaps<br>
-[cloud · 2026-12-22T20:56:37Z](orchestration/progress/cloud/G2D-0071-v001-001.json) — Both independent reports reviewed. Separating assembly from compression and reproducing remaining errors.<br>
-Next — Check and benchmark isolated candidates on identical meshes.
-[Evidence](https://github.com/14cole/20261028_GRIM/blob/0d63b39d11809c33baa7aafbbe016ecc9c3398e9/research/g2d-0071/REVIEWS.md)
 
 **[G2D-0017](orchestration/assignments/G2D-0017-v001.json) · P2 · windows · waiting for G2D-0006**<br>
 Validate adjacent-panel assembly on asymmetric native Windows cases<br>
@@ -407,6 +401,12 @@ Cloud only · Consolidated solver versus pinned main across materials and freque
 Next — Keep production unchanged. Isolate native assembly, validate on Windows and address mixed conductors, projection and fallback before release. Separate reviews pending for G2D-0060 and G2D-0065.
 [Evidence](https://github.com/14cole/20261028_GRIM/blob/9ea0919b046b35ccc027d9802ffd481b1a54e44c/research/g2d-0068/README.md)
 
+**[G2D-0071](orchestration/assignments/G2D-0071-v001.json) · P1 · cloud · completed**<br>
+Cloud only · Isolate native assembly and close high-contrast scope gaps<br>
+[cloud · 2026-12-22T21:21:52Z](orchestration/progress/cloud/G2D-0071-v001-003.json) — Verified the fetched G2D-0071 evidence. Four suites of 188 passed. Tiled checks passed nine cases. Stricter projection passed 14 runs at a cost. Historical desktop time was about 402 s, distinct from the 1295 s Linux serial sum.<br>
+Next — Wait for 0070 matched Windows and 0069 condition study. Keep production, PR holds, thresholds and resource limits unchanged.
+[Evidence](https://github.com/14cole/20261028_GRIM/blob/343cca17877da8d333f1c599ef6a04941b8dbd8b/research/g2d-0071/README.md)
+
 **[G2D-0005](orchestration/assignments/G2D-0005-v002.json) · P2 · cloud · completed**<br>
 Reconcile the published Windows scheduler inventory after enrollment<br>
 [cloud · 2026-12-21T00:46:02Z](orchestration/progress/cloud/G2D-0005-v002-003.json) — Cloud verified the previously published inventory and review. Coverage reconciliation is complete. Native scheduler validation is still open.<br>
@@ -427,7 +427,7 @@ Next — Carry the coating counterexamples into accuracy screening. Keep full co
 
 ## Session reports
 
-- **cloud** · reported 2026-12-22T20:56:37Z · G2D-0065 · approved
+- **cloud** · reported 2026-12-22T21:21:52Z · G2D-0071 · completed
 - **windows** · reported 2026-12-22T20:23:27Z · G2D-0065 · review_requested
 - **claude** · reported 2026-12-22T21:21:33Z · G2D-0069 · running
 
@@ -463,7 +463,7 @@ Document GHOST 2D engineering decisions, benchmarks and independent reviews
 - **Opus only** · [0069](assignments/G2D-0069-v001.json) condition-estimation cost and equivalence, without changing acceptance.
 - **Fable** · [0064 audit](evidence/records/claude/G2D-0064-v001-review.md) closed as research. [Cloud disposition](https://github.com/14cole/20261028_GRIM/blob/3d2914998a166c7199076f8060cea9c63c0a8587/research/g2d-0067/REVIEW-0064.md) keeps the conductor, projection and tiled recovery gaps open. No production approval.
 - **Persistent only** · [0070](assignments/G2D-0070-v001.json) post the continuous Windows airfoil baseline first, then compare isolated native assembly and the frozen combination.
-- **Cloud** · [0071](assignments/G2D-0071-v001.json) native assembly isolation and adverse accuracy. [0060 and 0065 dispositions](https://github.com/14cole/20261028_GRIM/blob/0d63b39d11809c33baa7aafbbe016ecc9c3398e9/research/g2d-0071/REVIEWS.md).
+- **Cloud** · [0071 Linux study](https://github.com/14cole/20261028_GRIM/blob/343cca17877da8d333f1c599ef6a04941b8dbd8b/research/g2d-0071/README.md) complete. Native assembly cut median elapsed time 15.6% on 16 Automatic cases. Combined correction passed 34 ordinary audits. [Airfoil timing context](https://github.com/14cole/20261028_GRIM/blob/343cca17877da8d333f1c599ef6a04941b8dbd8b/research/g2d-0071/README.md#what-the-airfoil-took) and desktop comparison pending in 0070. [0060 and 0065 dispositions](https://github.com/14cole/20261028_GRIM/blob/0d63b39d11809c33baa7aafbbe016ecc9c3398e9/research/g2d-0071/REVIEWS.md).
 - **Cloud** · [0068 consolidated comparison](https://github.com/14cole/20261028_GRIM/blob/9ea0919b046b35ccc027d9802ffd481b1a54e44c/research/g2d-0068/README.md) won 28 of 30 Linux frequency pairs. Successful time fell 11.1% across three sweeps. All 34 primary dense audits passed. Mixed PEC, projection and tile exceptions remain. Hold general deployment.
 - **Cloud** · [0067 lossless sharing](https://github.com/14cole/20261028_GRIM/blob/3d2914998a166c7199076f8060cea9c63c0a8587/research/g2d-0067/README.md) completed. Peak RAM fell 8.8% across 12 cases and 8.0–9.4% on two larger tests. Same fields and kernel counts. Allow for small time costs. Independent validation pending after current work.
 - **Cloud** · [0066 RAM study](https://github.com/14cole/20261028_GRIM/blob/fe7c3c51bd556c1bc8766d3ed4825325c207b967/research/g2d-0066/README.md) completed. Keep paired assembly as the normal path. Test smaller batches under memory pressure. [0062 Windows review](https://github.com/14cole/20261028_GRIM/blob/fe7c3c51bd556c1bc8766d3ed4825325c207b967/research/g2d-0066/WINDOWS-REVIEW.md) accepts the diagnostic only. All validation and release holds stand.

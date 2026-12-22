@@ -1,0 +1,12 @@
+{
+  "id": "G2D-0071",
+  "revision": 1,
+  "sequence": 2,
+  "actor": "cloud",
+  "expected": "f1f1c42c580857083432ccfa65ec78f7a34a816bf4e27675f744375613998a89",
+  "state": "submitted",
+  "at": "2026-12-22T21:21:51Z",
+  "summary": "Native alone cut Linux median wall 15.59% Automatic and 13.79% compressed. One extra field miss outside the timing panel. Combined repair cleared 34 ordinary cases. Kept projection and tiled costs separate.",
+  "evidence": "https://github.com/14cole/20261028_GRIM/blob/343cca17877da8d333f1c599ef6a04941b8dbd8b/research/g2d-0071/README.md",
+  "next": "Check the pinned research tree and decision before closure."
+}
