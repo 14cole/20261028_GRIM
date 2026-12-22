@@ -1,0 +1,12 @@
+{
+  "id": "G2D-0070",
+  "revision": 1,
+  "sequence": 5,
+  "actor": "windows",
+  "expected": "d5e30023ad2737d3e5d748eee3044a4f6faed0b21fc644e18c94732e127d6ac3",
+  "state": "running",
+  "at": "2026-12-22T22:24:27Z",
+  "summary": "At 10 GHz under 3 GiB both Automatic endpoints chose dense LU on ordinary Windows disk scratch. All 4332 columns passed across A main, B native only, C full 0068. Denying only the disk credit after real checks reproduced both Linux routes. Duet switched to compressed, where A and B each missed the field limit on 22 columns, worst 3.084e-10 and 3.081e-10. C passed at 6.876e-11. Mantle stayed dense at width 13, all 56 batches passed per arm. All physical and equilibrated tests passed. Equal Windows meshes per endpoint, Linux geometry hashes differ. This isolates a route dependency without establishing Linux scratch conditions.",
+  "evidence": "-",
+  "next": "Finish fresh transfer triplets and matched sweeps, physical checks and broader dense replays. Keep unsuccessful routes separate."
+}
