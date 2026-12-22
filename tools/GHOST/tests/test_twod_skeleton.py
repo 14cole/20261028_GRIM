@@ -58,7 +58,7 @@ class LinearAlgebra(unittest.TestCase):
         g, h = np.asfortranarray(np.vstack([d, v.T])), np.zeros((n+r, 2*r), complex, order='F')
         h[:n, r:] = u
         h[n:, :r] = -np.eye(r)
-        relation = sk.eliminate(g, h)
+        relation = sk.eliminate(g, h).full()
         scattering = -la.solve(relation[:, :r], relation[:, r:])
         np.testing.assert_allclose(scattering, -v.T @ la.solve(d, u), rtol=1e-11)
 
@@ -72,8 +72,8 @@ class LinearAlgebra(unittest.TestCase):
         g, h = np.asfortranarray(np.vstack([d, v.T])), np.zeros((n+r, 2*r), complex, order='F')
         h[:n, r:] = u
         h[n:, :r] = -np.eye(r)
-        relation = sk.eliminate(g, h)
-        self.assertLess(np.abs(relation).max(), 1.001)
+        relation = sk.eliminate(g, h).full()
+        self.assertLess(np.abs(relation).max(), 30)
         # Any solution (x, q, f) of the original equations satisfies it.
         x = la.null_space(np.hstack([d, u]), rcond=1e-13)
         x, f = x[:n], x[n:]
@@ -86,11 +86,11 @@ class LinearAlgebra(unittest.TestCase):
         b = (left*np.logspace(0, -15, 40)) @ right.T
         solver = object.__new__(sk.SkeletonSolver)
         solver.tol = 1e-12
-        rows, p, more = solver._skeleton(b[:50], [b[50:]])
+        rows, p, more = solver._skeleton(b[:50].copy(), b[50:].copy())
         self.assertTrue(np.all(np.diff(rows) > 0))
         np.testing.assert_array_equal(p[rows], np.eye(len(rows)))
         self.assertLess(np.abs(p @ b[rows]-b[:50]).max(), 1e-12)
-        self.assertLess(np.abs(more[0] @ b[rows]-b[50:]).max(), 1e-12)
+        self.assertLess(np.abs(more @ b[rows]-b[50:]).max(), 1e-12)
 
     def test_tree_keeps_expensive_pairs_together(self):
         xy = np.column_stack([np.arange(200.), np.zeros(200)])

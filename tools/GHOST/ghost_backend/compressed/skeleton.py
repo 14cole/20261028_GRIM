@@ -187,6 +187,7 @@ class Points:
 
 
 CHUNK = 192
+WIDTH, FILL = .9, .7
 
 
 def coupling(green, p, q):
@@ -225,7 +226,7 @@ def _coupling(green, p, q):
 
 
 def eliminate(g, h):
-    """Equations ``g x + h y = 0`` without ``x``: the scaled remaining rows of ``h``."""
+    """The relation among ``y`` that the equations ``g x + h y = 0`` leave."""
     n = g.shape[1]
     lu, swaps = la.lu_factor(g, overwrite_a=True, check_finite=False)
     for i, j in enumerate(swaps):
@@ -233,8 +234,33 @@ def eliminate(g, h):
             h[[i, j]] = h[[j, i]]
     top = la.solve_triangular(lu[:n], h[:n], lower=True, unit_diagonal=True, overwrite_b=True, check_finite=False)
     rest = h[n:]-lu[n:] @ top
-    size = np.abs(rest).max(1, initial=0)
-    return rest/np.where(size > 0, size, 1)[:, None]
+    return Relation(rest)
+
+
+class Relation:
+    """``r y = 0`` with r x 2r coefficients, held in half their space.
+
+    Partial pivoting on the transpose picks r of the variables y (a mixture of
+    amplitudes q and fields f) to express by the others: [I X], X of moderate
+    size. For y = (q, f) the choice "all q" would be the scattering matrix,
+    which is huge near a resonance of the cluster.
+    """
+    def __init__(self, r):
+        n, r = len(r), np.asfortranarray(r.T)
+        self.shape = n, len(r)
+        lu, swaps = la.lu_factor(r, overwrite_a=True, check_finite=False)
+        order = np.arange(len(lu))
+        for i, j in enumerate(swaps):
+            order[[i, j]] = order[[j, i]]
+        self.solved, self.free = order[:n], order[n:]
+        self.x = la.solve_triangular(lu[:n], lu[n:].T, trans='T', lower=True, unit_diagonal=True,
+                                     overwrite_b=True, check_finite=False)
+
+    def full(self):
+        out = np.zeros(self.shape, self.x.dtype, order='F')
+        out[np.arange(self.shape[0]), self.solved] = 1
+        out[:, self.free] = self.x
+        return out
 
 
 def block(green, p, z, slopes, dipoles):
@@ -393,11 +419,10 @@ class SkeletonSolver:
 
     def __init__(self, oracle, xy, angles, receive=None, tol=1e-8, leaf=128, order=None, near=1., top=2,
                  blunt=.25, tracers=64,
-                 dtype=complex, workers=1, checkpoint=None):
+                 workers=1, checkpoint=None):
         self.checkpoint = checkpoint or (lambda: None)
         self.oracle, self.sources = oracle, list(getattr(oracle, 'oracles', [oracle]))
         self.n, self.tol, self.top, self.workers = oracle.n, tol, top, workers
-        self.dtype = np.dtype(dtype)
         self.angles, self.monostatic = np.asarray(angles, float), receive is None
         self.receive = self.angles if receive is None else np.asarray(receive, float)
         # Every direction the skeletons have to reproduce.
@@ -610,26 +635,31 @@ class SkeletonSolver:
         k = self.media[0][m].k
         return np.exp(1j*k*(p.xy @ d))*(p.a[:, None]+1j*k*p.b[:, None]*(p.nu @ d))
 
-    def _skeleton(self, b, others=()):
+    def _skeleton(self, b, other=None):
         """Pivoted QR of the test responses ``b`` (rows: candidate functionals).
 
         Returns the chosen rows (sorted), the interpolation of every candidate
-        from them and that of the functionals with responses ``others``. The
+        from them and that of the functionals with responses ``other``. The
         coefficients come from one triangular solve in the orthogonal basis: an
         explicit pseudo-inverse of norm 1/tol would add errors of eps/tol.
+        ``b`` and ``other`` are overwritten.
         """
-        mode = 'economic' if len(others) else 'r'
-        *q, r, piv = la.qr(b.T, mode=mode, pivoting=True, check_finite=False)
-        rank = int(np.count_nonzero(np.abs(np.diag(r)) > .25*self.tol))
-        rhs = [r[:rank, rank:]]+[(q[0][:, :rank].conj().T @ x.T) for x in others]
+        a = b.T
+        geqp3, unmqr = la.get_lapack_funcs(('geqp3', 'unmqr'), (a,))
+        work = int(geqp3(a, lwork=-1)[3][0].real)
+        a, piv, tau, _, info = geqp3(a, lwork=work, overwrite_a=True)
+        piv -= 1
+        rank = int(np.count_nonzero(np.abs(np.diag(a)) > .25*self.tol))
         rows, order = np.sort(piv[:rank]), np.argsort(piv[:rank])
-        solved = la.solve_triangular(r[:rank, :rank], np.hstack(rhs), check_finite=False)[order].T
-        split = np.cumsum([x.shape[1] for x in rhs])[:-1]
-        rest, *more = np.split(solved, split)
         p = np.zeros((len(b), rank), complex)
         p[rows, np.arange(rank)] = 1
-        p[piv[rank:]] = rest
-        return rows, p, more
+        p[piv[rank:]] = la.solve_triangular(a[:rank, :rank], a[:rank, rank:], check_finite=False)[order].T
+        if other is None:
+            return rows, p, None
+        c = other.T
+        work = int(unmqr('L', 'C', a[:, :rank], tau[:rank], c, -1)[1][0].real)
+        c = unmqr('L', 'C', a[:, :rank], tau[:rank], c, work, overwrite_c=True)[0]
+        return rows, p, la.solve_triangular(a[:rank, :rank], c[:rank], check_finite=False)[order].T
 
     def _leaf_points(self, m, c, dofs):
         """Skeleton points of a leaf and the interpolated panel moments."""
@@ -680,7 +710,7 @@ class SkeletonSolver:
                 sketch.add(np.vstack(part))
             b = sketch.result()
             held = len(keep_u)+len(keep_n)
-            chosen, _, moment = self._skeleton(b[:held], [b[held:]])
+            chosen, _, moment = self._skeleton(b[:held], b[held:])
             if sketch.exact or len(chosen) < .7*width:
                 break
             width *= 2
@@ -688,7 +718,7 @@ class SkeletonSolver:
         both = Points.join([rows[keep_u[chosen[value]]],
                             Points.slopes(rows.xy, rows.nu, scale, rows.size)[keep_n[chosen[~value]-len(keep_u)]]])
         shape = (len(own), nl, len(chosen))
-        mu, mn = moment[0][:len(own)*nl], moment[0][len(own)*nl:]
+        mu, mn = moment[:len(own)*nl], moment[len(own)*nl:]
         return both, own, mu.reshape(shape), mn.reshape(shape) if slopes else None
 
     def _gauss(self, elements, pick=None):
@@ -767,7 +797,7 @@ class SkeletonSolver:
             g[:n], g[n:] = d/col, v.T
             h[:n, r:] = u
             h[n+np.arange(r), np.arange(r)] = -1
-            result.append(eliminate(g, h).astype(self.dtype))
+            result.append(eliminate(g, h))
         self.relation[c] = result
 
     def _separated(self, index, rows, cols):
@@ -803,14 +833,17 @@ class SkeletonSolver:
         total = len(tests)+(0 if waves is None else len(waves))
         if not total:
             return both[:0], np.zeros((len(both), 0)), np.empty(0, int)
-        sketch = Sketch(total, 3*len(both)//2+16)
-        for start in range(0, len(tests), CHUNK):
-            sketch.add(coupling(self.green[m], both, tests[slice(start, start+CHUNK)]))
-        if waves is not None:
-            sketch.add(.25*self.waves(m, both, waves))
-        b = sketch.result()
-        del sketch
-        rows, p, _ = self._skeleton(b)
+        width = int(WIDTH*len(both))+16
+        while True:
+            sketch = Sketch(total, width)
+            for start in range(0, len(tests), CHUNK):
+                sketch.add(coupling(self.green[m], both, tests[slice(start, start+CHUNK)]))
+            if waves is not None:
+                sketch.add(.25*self.waves(m, both, waves))
+            rows, p, _ = self._skeleton(sketch.result())
+            if sketch.exact or len(rows) < FILL*width:
+                break
+            width *= 2
         return both[rows], p, rows
 
     def _own(self, m, c):
@@ -839,25 +872,31 @@ class SkeletonSolver:
         t[kept[oc[-2]:], np.arange(oc[-2], r)] = 1
         surplus = np.ones(n, bool); surplus[kept] = False
         surplus = np.flatnonzero(surplus)
-        t = t.astype(self.dtype)
         plain = self._between(a, b)
         result = []
         for index in range(len(self.sources)):
-            x, y = self.relation[a][index], self.relation[b][index]
+            x, y = self.relation[a][index].full(), self.relation[b][index].full()
+            self.relation[a][index] = self.relation[b][index] = None
             kab, kba = self._near_blocks(index, a, b, plain)
             self._compare(index, a, b, kab, kba)
             nb = n-na
-            w = np.empty((n, n), self.dtype, order='F')
-            w[:na, :na], w[:na, na:] = x[:, :na], x[:, na:] @ kab
-            w[na:, :na], w[na:, na:] = y[:, nb:] @ kba, y[:, :nb]
-            h = np.empty((n, 2*r), self.dtype, order='F')
-            h[:, :r] = w[:, kept]
+
+            def amplitudes(out, columns):
+                """Coefficients of the children's amplitudes ``columns``, the exchange included."""
+                i, j = np.flatnonzero(columns < na), np.flatnonzero(columns >= na)
+                ia, ib = columns[i], columns[j]-na
+                out[:na, i], out[na:, i] = x[:, ia], y[:, nb:] @ kba[:, ia]
+                out[:na, j], out[na:, j] = x[:, na:] @ kab[:, ib], y[:, ib]
+            h = np.empty((n, 2*r), complex, order='F')
+            amplitudes(h[:, :r], kept)
             h[:na, r:], h[na:, r:] = x[:, na:] @ t[:na], y[:, nb:] @ t[na:]
+            g = np.empty((n, n-r), complex, order='F')
+            amplitudes(g, surplus)
+            x = y = kab = kba = None
             # q_kept = q_c - P^T q_surplus
-            g = np.asfortranarray(w[:, surplus]-h[:, :r] @ t[surplus].T)
-            del w
+            g = la.blas.zgemm(-1, h[:, :r], t[surplus].T, 1, g, overwrite_c=True) if r and n > r else g
             result.append(eliminate(g, h))
-            self.relation[a][index] = self.relation[b][index] = x = y = None
+            del g, h
         for m, x in enumerate(built):
             self.points[m][c] = x[0]
             self.points[m][a] = self.points[m][b] = None
@@ -879,7 +918,7 @@ class SkeletonSolver:
 
     def _near_blocks(self, index, a, b, plain):
         """(K_ab, K_ba): the point coupling is symmetric, near corrections are not."""
-        ab, ba = plain.astype(self.dtype), plain.T.astype(self.dtype)
+        ab, ba = plain.copy(), plain.T.copy()
         for out, r, c in ((ab, a, b), (ba, b, a)):
             rows, cols = self.ports[r], self.ports[c]
             if len(rows) and len(cols):
@@ -991,7 +1030,7 @@ class SkeletonSolver:
         out = []
         for index, media in enumerate(self.media):
             phi, psi = np.zeros((n, count), complex), np.zeros((n, len(self.receive)), complex)
-            w, rhs = np.zeros((n, n), self.dtype, order='F'), np.empty((n, count+len(place)), self.dtype, order='F')
+            w, rhs = np.zeros((n, n), complex, order='F'), np.empty((n, count+len(place)), complex, order='F')
             for i, a in enumerate(cut):
                 at = off[i]
                 for m, medium in enumerate(media):
@@ -1001,17 +1040,19 @@ class SkeletonSolver:
                     if len(p) and medium.radiates:
                         psi[at:at+len(p)] = self.waves(m, p, self.receive)
                     at += len(p)
+            exchange = {}
             for (i, j), k in plain.items():
                 kij, kji = self._near_blocks(index, cut[i], cut[j], k)
                 self._compare(index, cut[i], cut[j], kij, kji)
-                ni, nj = off[i+1]-off[i], off[j+1]-off[j]
-                w[off[i]:off[i+1], off[j]:off[j+1]] = self.relation[cut[i]][index][:, ni:] @ kij
-                w[off[j]:off[j+1], off[i]:off[i+1]] = self.relation[cut[j]][index][:, nj:] @ kji
-            forced = np.hstack([phi, np.zeros((n, len(place)))]).astype(self.dtype)
+                exchange[i, j], exchange[j, i] = kij, kji
+            forced = np.hstack([phi, np.zeros((n, len(place)))])
             forced[place, count+np.arange(len(place))] = 1
             incident, received = [], []
             for i, a in enumerate(cut):
-                part, x = slice(off[i], off[i+1]), self.relation[a][index]
+                part, x = slice(off[i], off[i+1]), self.relation[a][index].full()
+                for j in range(len(cut)):
+                    if j != i:
+                        w[part, off[j]:off[j+1]] = x[:, len(x):] @ exchange.pop((i, j))
                 incident.append(self.traced[a][1][index][0] @ phi[part])
                 received.append(self.traced[a][1][index][1] @ psi[part])
                 w[part, part] = x[:, :len(x)]
