@@ -4,7 +4,7 @@
 
 Repository snapshot **2026-12-21T19:07:04Z** · [main 9031e3af](https://github.com/14cole/20261028_GRIM/commit/9031e3af37857db4cd78c330b57722d0f03885a4)
 
-Ledger evaluated **2026-12-22T01:25:55Z**. Reports expire after 24 hours. This page is a snapshot. Treat older activity as unconfirmed even if the label has not refreshed.
+Ledger evaluated **2026-12-22T07:29:28Z**. Reports expire after 24 hours. This page is a snapshot. Treat older activity as unconfirmed even if the label has not refreshed.
 
 ## Assignments
 
@@ -24,43 +24,43 @@ Test a simpler frequency scheduling decision on pinned controls<br>
 Next — Use ordinary-scratch Windows evidence from 0019, 0006 and the conditional 0024 screen before a further review. No competing campaign.
 [Evidence](https://github.com/14cole/20261028_GRIM/blob/576236d6f0c206fcdebd210b172e09cffc92dcc7/orchestration/evidence/records/cloud/G2D-0025-v001-grants.md)
 
-**[G2D-0028](orchestration/assignments/G2D-0028-v001.json) · P1 · cloud · submitted**<br>
+**[G2D-0028](orchestration/assignments/G2D-0028-v001.json) · P1 · cloud · STALE / submitted**<br>
 Localize the 48 unsampled HH violations<br>
 [cloud · 2026-12-21T01:35:45Z](orchestration/progress/cloud/G2D-0028-v001-002.json) — One unsampled equation explains 48 HH misses. Solve correction preserved all 48 and a half-tolerance fit moved 38 misses to another equation. Hold policy changes.<br>
 Next — Keep tighter fitting diagnostic only. Evaluate unseen geometries separately.
 [Evidence](https://github.com/14cole/20261028_GRIM/blob/ab7a27b0d47091e4bdc805cd0685addfe98812c3/G2D-0028-v001-sampling.md)
 
-**[G2D-0032](orchestration/assignments/G2D-0032-v001.json) · P1 · cloud · submitted**<br>
+**[G2D-0032](orchestration/assignments/G2D-0032-v001.json) · P1 · cloud · STALE / submitted**<br>
 Evaluate bounded multi-list repair before factorization<br>
 [cloud · 2026-12-21T02:34:46Z](orchestration/progress/cloud/G2D-0032-v001-002.json) — 11 induced repairs passed all 7942 columns. Median 11.75 vs 15.53 s for tiled recovery at 2000 unknowns, with peak RSS 287 vs 245 MiB. Hold automatic use.<br>
 Next — Require a natural multi-list failure and independent checks of memory, attribution and gates. No change to 0029.
 [Evidence](https://github.com/14cole/20261028_GRIM/blob/b84776992e66db44383559885b93302bdfe8e9e3/REPAIR.md)
 
-**[G2D-0033](orchestration/assignments/G2D-0033-v001.json) · P1 · cloud · submitted**<br>
+**[G2D-0033](orchestration/assignments/G2D-0033-v001.json) · P1 · cloud · STALE / submitted**<br>
 Prepare passive Windows recovery diagnostics<br>
 [cloud · 2026-12-21T02:34:46Z](orchestration/progress/cloud/G2D-0033-v001-002.json) — Passive spool diagnostics passed 31 controls and ten Linux solves with identical fields and solution hashes. Windows private growth remains unknown. Keep every cap.<br>
 Next — Reserve the observer for a separate later Windows diagnostic. Preserve active work and queue order.
 [Evidence](https://github.com/14cole/20261028_GRIM/blob/b84776992e66db44383559885b93302bdfe8e9e3/WINDOWS.md)
 
-**[G2D-0034](orchestration/assignments/G2D-0034-v001.json) · P1 · cloud · submitted**<br>
+**[G2D-0034](orchestration/assignments/G2D-0034-v001.json) · P1 · cloud · STALE / submitted**<br>
 Check both polarizations on a localized assembly rejection<br>
 [cloud · 2026-12-21T03:41:21Z](orchestration/progress/cloud/G2D-0034-v001-002.json) — Paired recovery cleared 26 VV and 48 HH offending rows when triggered. All 4,332 challenged columns passed against dense LU. Normal sampling catches about 27% of this case.<br>
 Next — Keep experimental. Independent confirmation and other natural cases needed after current reviews.
 [Evidence](https://github.com/14cole/20261028_GRIM/blob/19b0bc12f9485e7c6d1a797e7402960333d970a6/followup/README.md)
 
-**[G2D-0035](orchestration/assignments/G2D-0035-v001.json) · P1 · cloud · submitted**<br>
+**[G2D-0035](orchestration/assignments/G2D-0035-v001.json) · P1 · cloud · STALE / submitted**<br>
 Reconcile Windows live admission with the Linux model<br>
 [cloud · 2026-12-21T03:41:21Z](orchestration/progress/cloud/G2D-0035-v001-002.json) — Reconciled two Windows shortfalls. Verified 1,750 model cases, 19 controls and six boundaries. The pre-allocation counter is missing.<br>
 Next — Retain the refusal and original forecast. Check existing Windows telemetry before considering any new run.
 [Evidence](https://github.com/14cole/20261028_GRIM/blob/31ff5cd97f8cc70140a43b92581e10a445a9a892/ACCOUNTING.md)
 
-**[G2D-0037](orchestration/assignments/G2D-0037-v001.json) · P1 · cloud · submitted**<br>
+**[G2D-0037](orchestration/assignments/G2D-0037-v001.json) · P1 · cloud · STALE / submitted**<br>
 Locate field error by interaction and test selective compression<br>
 [cloud · 2026-12-21T04:28:43Z](orchestration/progress/cloud/G2D-0037-v001-002.json) — Weighted fit plus selective correction cleared all 20,938 original columns versus 17 of 29 clean stock cases. Extra seed missed 16 fields. Refined skew2 failed conditioning even in dense LU. Median wall cost rose 1.9 to 3.8 percent across three small Linux cases.<br>
 Next — Hold rollout and existing limits. Investigate skew2 mesh sensitivity and joint list errors. Independent review after current commitments.
 [Evidence](https://github.com/14cole/20261028_GRIM/blob/99a48c74f681e7fc9ba99d8261728a10fd036d8f/README.md)
 
-**[G2D-0040](orchestration/assignments/G2D-0040-v001.json) · P1 · cloud · submitted**<br>
+**[G2D-0040](orchestration/assignments/G2D-0040-v001.json) · P1 · cloud · STALE / submitted**<br>
 Measure throughput and admission across diverse frequency sweeps<br>
 [cloud · 2026-12-21T05:55:24Z](orchestration/progress/cloud/G2D-0040-v001-002.json) — Keep Automatic on short sweeps. Across 144 Linux sweeps in eight families, two and four workers cost 16.5% and 17.1% more at the family median. Hindsight saved 2.8% total. All 415,872 output values matched audited replay plans. Worker recovery added 48 parent replays and 36 tiled retries. Larger mixed results remain separate.<br>
 Next — After current commitments, check the repeated evidence independently. Prefer assembly and factorization profiling at scale. Preserve the native Windows run and the active review queue.
@@ -90,11 +90,11 @@ Reduce common assembly work and audit material scaling<br>
 Next — Cloud to reconcile. Before any proposal: profile the peak, make cache ownership explicit per thread, clear the stored partner inputs, test junctions, real memory pressure and Windows. Separate observation: at 6932 unknowns Automatic chose dense at 54 s where hierarchical took 25 s.
 [Evidence](https://github.com/14cole/20261028_GRIM/blob/0af8c555ac821863304b94f55b2c3758e07083c1/orchestration/evidence/records/claude/G2D-0054-v001-review.md)
 
-**[G2D-0055](orchestration/assignments/G2D-0055-v001.json) · P1 · claude · running**<br>
+**[G2D-0055](orchestration/assignments/G2D-0055-v001.json) · P1 · claude · submitted**<br>
 Opus only · Independent solver architecture for many-angle scattering<br>
-[claude · 2026-12-22T00:14:11Z](orchestration/progress/claude/G2D-0055-v001-003.json) — Opus · Prototype frozen and pushed. Far lists are built directly from nested wave skeletons fitted from single panel integrals, with one shared basis for both polarizations. On 16 panel shapes and 5 unseen shapes at 1.9k to 5.6k unknowns every solve passed unchanged gates and matched dense direct references within 1.9e-11 peak relative (stock 8.9e-11). An audit caught thin error margin in an earlier setting and it was tightened. Early single runs show about 10 to 22 percent less wall at 7k to 20k unknowns and slightly higher peak memory, well below 2x.<br>
-Next — Three alternating fresh pairs on nine cases near 10k unknowns, then row audits, analytic, reciprocity, fallback and Automatic route checks. The published stop rule applies.
-[Evidence](https://github.com/14cole/20261028_GRIM/blob/54ce1aaf133f10be7f2d2ea4f88dd263ef9a7203/research/g2d-0055/FREEZE.md)
+[claude · 2026-12-22T07:29:28Z](orchestration/progress/claude/G2D-0055-v001-004.json) — Opus · Recommend REVISE, not promote. Nested proxy skeletons build the far blocks from single panel integrals; the rest of the solver is unchanged. Final candidate, Automatic, 12.5k to 19k unknowns, 21 alternating pairs: median wall -22.3 percent (best -34.9, worst +1.2), median peak +3.5 percent (foil +23.9). Field error at most 1.4e-11 against dense on all seven cases, where stock misses 1e-10 on two. 188 existing 2D tests pass. Negatives: 2x not reached; my own far-cost stop rule is broken on 5 of 9 cases; no effect below 10,000 unknowns, where Automatic is dense; an oversampled dielectric circle at 12,800 unknowns is rejected by the operator gate and then hits the storage cap, while stock passes narrowly.<br>
+Next — Independent review of the pinned report. Separate finding for stock: its assembly validation rows can all land on one of the two dielectric equations on uniform meshes; suggest its own assignment.
+[Evidence](https://github.com/14cole/20261028_GRIM/blob/fb92b323c4d1e93a85647a13306e75d072e941cb/research/g2d-0055/REPORT.md)
 
 **[G2D-0056](orchestration/assignments/G2D-0056-v001.json) · P1 · cloud · approved**<br>
 Nested transmission fits and shared assembly peak memory<br>
@@ -360,7 +360,7 @@ Next — Carry the coating counterexamples into accuracy screening. Keep full co
 
 - **cloud** · reported 2026-12-22T01:21:27Z · G2D-0059 · submitted
 - **windows** · reported 2026-12-22T01:25:55Z · G2D-0058 · review_requested
-- **claude** · reported 2026-12-22T01:06:27Z · G2D-0056 · approved
+- **claude** · reported 2026-12-22T07:29:28Z · G2D-0055 · submitted
 
 ## Open pull requests
 
