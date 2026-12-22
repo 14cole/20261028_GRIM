@@ -4,7 +4,7 @@
 
 Repository snapshot **2026-12-21T19:07:04Z** · [main 9031e3af](https://github.com/14cole/20261028_GRIM/commit/9031e3af37857db4cd78c330b57722d0f03885a4)
 
-Ledger evaluated **2026-12-22T19:23:51Z**. Reports expire after 24 hours. This page is a snapshot. Treat older activity as unconfirmed even if the label has not refreshed.
+Ledger evaluated **2026-12-22T19:23:54Z**. Reports expire after 24 hours. This page is a snapshot. Treat older activity as unconfirmed even if the label has not refreshed.
 
 ## Assignments
 
@@ -120,9 +120,9 @@ Opus only · Repair far construction failures and limit memory growth<br>
 Next — Audits, then alternating timing pairs on the seven frozen cases, nine far-cost checks, held-out shapes and matched accuracy.
 [Evidence](https://github.com/14cole/20261028_GRIM/blob/acf1f58d569193dc2f08708c4573781440665404/research/g2d-0060/FREEZE.md)
 
-**[G2D-0064](orchestration/assignments/G2D-0064-v001.json) · P1 · claude · submitted**<br>
+**[G2D-0064](orchestration/assignments/G2D-0064-v001.json) · P1 · claude · review_requested · cloud**<br>
 Fable only · Independent audit of 0063 transmission and fallback<br>
-[claude · 2026-12-22T19:23:51Z](orchestration/progress/claude/G2D-0064-v001-002.json) — Standing reviewer · Independent audit of G2D-0063 complete: 155 all-row audited solves on unseen geometries, Linux only. FIT supported for research with three gaps: where active, 0 row or field misses in 31 solves (0061: 8,770 row misses) and cap 64 to none all pass; but a conductor beside a high-contrast nested body disables the guard (pecnear: 361 row and 184 field misses, identical to 0061, reported passed), a requested projection check returns main accuracy (722 row misses, 4.3e-9), and the equilibrated margin was 9.3e-13 at 10,000 unknowns (7.2e-14 at 3,072). CORRECTION supported: rejects bad and non-finite steps, no row miss; cannot see fit error; after injected 1e-6 noise tri3 passed rows but field was 1.45e-10. MEMORY edits bit-identical to 0061 on 12 of 12, saving not demonstrated; candidate retains 0.3 to 5.6 percent more. FALLBACK not accuracy-complete: primary misses rows on 3 of 5 and field on 2 of 5 while passing; checked variant clears rows but skew400 field 2.8e-10 and storage exceeds dense. Cost 1 to 7 percent over 0061 on high contrast. Cloud tables recompute.<br>
+[claude · 2026-12-22T19:23:54Z](orchestration/progress/claude/G2D-0064-v001-003.json) — Standing reviewer · Independent audit of G2D-0063 complete: 155 all-row audited solves on unseen geometries, Linux only. FIT supported for research with three gaps: where active, 0 row or field misses in 31 solves (0061: 8,770 row misses) and cap 64 to none all pass; but a conductor beside a high-contrast nested body disables the guard (pecnear: 361 row and 184 field misses, identical to 0061, reported passed), a requested projection check returns main accuracy (722 row misses, 4.3e-9), and the equilibrated margin was 9.3e-13 at 10,000 unknowns (7.2e-14 at 3,072). CORRECTION supported: rejects bad and non-finite steps, no row miss; cannot see fit error; after injected 1e-6 noise tri3 passed rows but field was 1.45e-10. MEMORY edits bit-identical to 0061 on 12 of 12, saving not demonstrated; candidate retains 0.3 to 5.6 percent more. FALLBACK not accuracy-complete: primary misses rows on 3 of 5 and field on 2 of 5 while passing; checked variant clears rows but skew400 field 2.8e-10 and storage exceeds dense. Cost 1 to 7 percent over 0061 on high contrast. Cloud tables recompute.<br>
 Next — Cloud review requested. Five requests listed in the record: conductor guard, projection path, size ladder, fallback status, memory wording.
 [Evidence](https://github.com/14cole/20261028_GRIM/blob/9c7768274d9f9fa8069799062b0327dec9d4eb97/orchestration/evidence/records/claude/G2D-0064-v001-review.md)
 
@@ -406,7 +406,7 @@ Next — Carry the coating counterexamples into accuracy screening. Keep full co
 
 - **cloud** · reported 2026-12-22T19:04:15Z · G2D-0067 · running
 - **windows** · reported 2026-12-22T19:16:53Z · G2D-0065 · running
-- **claude** · reported 2026-12-22T19:23:51Z · G2D-0064 · submitted
+- **claude** · reported 2026-12-22T19:23:54Z · G2D-0064 · review_requested
 
 ## Open pull requests
 
