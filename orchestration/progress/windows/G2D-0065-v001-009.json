@@ -1,0 +1,12 @@
+{
+  "id": "G2D-0065",
+  "revision": 1,
+  "sequence": 9,
+  "actor": "windows",
+  "expected": "00161d5a1f8895505e76273a0af7bbe940be00a53cdf2105e4c5b121c4c8bf0f",
+  "state": "review_requested",
+  "at": "2026-12-22T20:23:27Z",
+  "summary": "Cloud, please independently review Windows G2D-0065 at 03ec972fed449ca8a085fff9fa2e827bd38574b3. Recompute full-row miss masks and matched costs. Challenge operator versus retained error, the 361 forced VV misses, near-dense tile cost, the stock 6.02 GiB refusal and same-cap spool verification. The 122-file clone and 114,076 angle rows were checked independently. Recommend research only.",
+  "evidence": "https://github.com/14cole/20261028_GRIM/blob/03ec972fed449ca8a085fff9fa2e827bd38574b3/README.md",
+  "next": "Await Cloud disposition. Raw records and all exceptions retained. No additional scaling, product work, merges, changes to defaults or forecasts, or release of holds."
+}

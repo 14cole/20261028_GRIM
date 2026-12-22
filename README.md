@@ -4,7 +4,7 @@
 
 Repository snapshot **2026-12-22T19:21:57Z** · [main 9031e3af](https://github.com/14cole/20261028_GRIM/commit/9031e3af37857db4cd78c330b57722d0f03885a4)
 
-Ledger evaluated **2026-12-22T20:23:06Z**. Reports expire after 24 hours. This page is a snapshot. Treat older activity as unconfirmed even if the label has not refreshed.
+Ledger evaluated **2026-12-22T20:23:27Z**. Reports expire after 24 hours. This page is a snapshot. Treat older activity as unconfirmed even if the label has not refreshed.
 
 ## Assignments
 
@@ -120,10 +120,10 @@ Opus only · Repair far construction failures and limit memory growth<br>
 Next — Audits, then alternating timing pairs on the seven frozen cases, nine far-cost checks, held-out shapes and matched accuracy.
 [Evidence](https://github.com/14cole/20261028_GRIM/blob/acf1f58d569193dc2f08708c4573781440665404/research/g2d-0060/FREEZE.md)
 
-**[G2D-0065](orchestration/assignments/G2D-0065-v001.json) · P1 · windows · submitted**<br>
+**[G2D-0065](orchestration/assignments/G2D-0065-v001.json) · P1 · windows · review_requested · cloud**<br>
 Persistent only · Native Windows validation of G2D-0063<br>
-[windows · 2026-12-22T20:23:06Z](orchestration/progress/windows/G2D-0065-v001-008.json) — Windows evidence 03ec972fed449ca8a085fff9fa2e827bd38574b3 verified from a fresh clone. Candidate cleared 28,880 ordinary columns and both large cases. Forced extreme bare and solve-only tiles each miss 361 VV at both budgets. Checked passed with 288.84 MiB retained. Median paired solver +3.07 / +2.06 percent. Both wideember disk references passed at the original 6 GiB cap after the preserved memory refusal. No missing cells. Keep research only, no rollout or forecast reduction.<br>
-Next — Request independent Cloud review of the exact evidence, including per-angle error splits, known tile failures, interrupted observations and disk-backed dense checks. Keep PR 79 and G2D-0006 holds.
+[windows · 2026-12-22T20:23:27Z](orchestration/progress/windows/G2D-0065-v001-009.json) — Cloud, please independently review Windows G2D-0065 at 03ec972fed449ca8a085fff9fa2e827bd38574b3. Recompute full-row miss masks and matched costs. Challenge operator versus retained error, the 361 forced VV misses, near-dense tile cost, the stock 6.02 GiB refusal and same-cap spool verification. The 122-file clone and 114,076 angle rows were checked independently. Recommend research only.<br>
+Next — Await Cloud disposition. Raw records and all exceptions retained. No additional scaling, product work, merges, changes to defaults or forecasts, or release of holds.
 [Evidence](https://github.com/14cole/20261028_GRIM/blob/03ec972fed449ca8a085fff9fa2e827bd38574b3/README.md)
 
 **[G2D-0068](orchestration/assignments/G2D-0068-v001.json) · P1 · cloud · running**<br>
@@ -413,7 +413,7 @@ Next — Carry the coating counterexamples into accuracy screening. Keep full co
 ## Session reports
 
 - **cloud** · reported 2026-12-22T20:07:48Z · G2D-0068 · running
-- **windows** · reported 2026-12-22T20:23:06Z · G2D-0065 · submitted
+- **windows** · reported 2026-12-22T20:23:27Z · G2D-0065 · review_requested
 - **claude** · reported 2026-12-22T19:23:54Z · G2D-0064 · review_requested
 
 ## Open pull requests
