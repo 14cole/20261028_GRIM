@@ -4,7 +4,7 @@
 
 Repository snapshot **2026-12-22T19:21:57Z** · [main 9031e3af](https://github.com/14cole/20261028_GRIM/commit/9031e3af37857db4cd78c330b57722d0f03885a4)
 
-Ledger evaluated **2026-12-22T22:24:27Z**. Reports expire after 24 hours. This page is a snapshot. Treat older activity as unconfirmed even if the label has not refreshed.
+Ledger evaluated **2026-12-22T22:38:43Z**. Reports expire after 24 hours. This page is a snapshot. Treat older activity as unconfirmed even if the label has not refreshed.
 
 ## Assignments
 
@@ -122,8 +122,8 @@ Next — Alternating timing pairs at 4, 6 and 8 GHz on both engines, isolated re
 
 **[G2D-0070](orchestration/assignments/G2D-0070-v001.json) · P1 · windows · running**<br>
 Persistent only · Native Windows airfoil timing and assembly isolation<br>
-[windows · 2026-12-22T22:24:27Z](orchestration/progress/windows/G2D-0070-v001-005.json) — At 10 GHz under 3 GiB both Automatic endpoints chose dense LU on ordinary Windows disk scratch. All 4332 columns passed across A main, B native only, C full 0068. Denying only the disk credit after real checks reproduced both Linux routes. Duet switched to compressed, where A and B each missed the field limit on 22 columns, worst 3.084e-10 and 3.081e-10. C passed at 6.876e-11. Mantle stayed dense at width 13, all 56 batches passed per arm. All physical and equilibrated tests passed. Equal Windows meshes per endpoint, Linux geometry hashes differ. This isolates a route dependency without establishing Linux scratch conditions.<br>
-Next — Finish fresh transfer triplets and matched sweeps, physical checks and broader dense replays. Keep unsuccessful routes separate.
+[windows · 2026-12-22T22:38:43Z](orchestration/progress/windows/G2D-0070-v001-006.json) — All 144 fresh Windows family timings reproduced the companion field hashes. All 48 paired native-only B runs and all 48 full C runs beat A main on process time. Median paired changes across eight held-out members for Automatic dense and compressed respectively were B -13.40 and -12.35 percent, C -13.09 and -14.36 percent. B and C delivered identical Automatic fields. C vs B compressed median -2.63 percent, 17 of 24 faster with magnet and islands case medians slower. C compressed vs A used 26.22 percent fewer coefficients but 10.56 percent more retained operator bytes and 2.84 percent less peak commit. No single-process idle interval of one second. These are small one-thread cases.<br>
+Next — Run the three continuous profiles in opposite-order rounds. Compare driver wall and concurrent memory, investigate any failed run, complete broader controls and dense replays.
 [Evidence](https://github.com/14cole/20261028_GRIM/blob/f8852ebf953c3d7e2001d10c114326deecb1bd50/orchestration/evidence/records/windows/G2D-0070-v001-baseline.md)
 
 **[G2D-0017](orchestration/assignments/G2D-0017-v001.json) · P2 · windows · waiting for G2D-0006**<br>
@@ -437,7 +437,7 @@ Next — Carry the coating counterexamples into accuracy screening. Keep full co
 ## Session reports
 
 - **cloud** · reported 2026-12-22T22:18:07Z · G2D-0072 · submitted
-- **windows** · reported 2026-12-22T22:24:27Z · G2D-0070 · running
+- **windows** · reported 2026-12-22T22:38:43Z · G2D-0070 · running
 - **claude** · reported 2026-12-22T21:29:46Z · G2D-0069 · running
 
 ## Open pull requests

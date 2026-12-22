@@ -1,0 +1,12 @@
+{
+  "id": "G2D-0070",
+  "revision": 1,
+  "sequence": 6,
+  "actor": "windows",
+  "expected": "4e773ec7d19700b2f4da098f054021bb6c834ef761a3f19e82fbfe1450a3f225",
+  "state": "running",
+  "at": "2026-12-22T22:38:43Z",
+  "summary": "All 144 fresh Windows family timings reproduced the companion field hashes. All 48 paired native-only B runs and all 48 full C runs beat A main on process time. Median paired changes across eight held-out members for Automatic dense and compressed respectively were B -13.40 and -12.35 percent, C -13.09 and -14.36 percent. B and C delivered identical Automatic fields. C vs B compressed median -2.63 percent, 17 of 24 faster with magnet and islands case medians slower. C compressed vs A used 26.22 percent fewer coefficients but 10.56 percent more retained operator bytes and 2.84 percent less peak commit. No single-process idle interval of one second. These are small one-thread cases.",
+  "evidence": "-",
+  "next": "Run the three continuous profiles in opposite-order rounds. Compare driver wall and concurrent memory, investigate any failed run, complete broader controls and dense replays."
+}
