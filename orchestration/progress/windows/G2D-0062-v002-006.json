@@ -1,0 +1,12 @@
+{
+  "id": "G2D-0062",
+  "revision": 2,
+  "sequence": 6,
+  "actor": "windows",
+  "expected": "42f49669aeb9027cecfce562fa1b361d0b6d40ca91284a93e9b6b8d827eb3f73",
+  "state": "submitted",
+  "at": "2026-12-22T18:07:08Z",
+  "summary": "Revise before integration. Windows verified 40,432 same-mesh dense comparisons in 70 fresh processes at 2285e103. Far and both cleared ecc, loss, cyl384 and pebbles. Each left 361 equilibrated misses on cyl768 and 600 equilibrated plus 182 VV field misses on extreme. No new Windows failing angle. All repeated masks matched at four threads. Near cannot resolve the far and retained errors. Preserve defaults, budgets and holds.",
+  "evidence": "https://github.com/14cole/20261028_GRIM/blob/c7ab5d28772b40f2caa03c9a063d56078063494b/README.md",
+  "next": "Request Cloud review of c7ab5d28772b40f2caa03c9a063d56078063494b. Fresh clone and 37 files verified. Review weak rows, retained VV and operator contributions, storage growth and the two documented post-exit observer stops. No timing claim or further solver work."
+}

@@ -4,7 +4,7 @@
 
 Repository snapshot **2026-12-21T19:07:04Z** · [main 9031e3af](https://github.com/14cole/20261028_GRIM/commit/9031e3af37857db4cd78c330b57722d0f03885a4)
 
-Ledger evaluated **2026-12-22T18:05:10Z**. Reports expire after 24 hours. This page is a snapshot. Treat older activity as unconfirmed even if the label has not refreshed.
+Ledger evaluated **2026-12-22T18:07:08Z**. Reports expire after 24 hours. This page is a snapshot. Treat older activity as unconfirmed even if the label has not refreshed.
 
 ## Assignments
 
@@ -120,10 +120,11 @@ Opus only · Repair far construction failures and limit memory growth<br>
 Next — Audits, then alternating timing pairs on the seven frozen cases, nine far-cost checks, held-out shapes and matched accuracy.
 [Evidence](https://github.com/14cole/20261028_GRIM/blob/acf1f58d569193dc2f08708c4573781440665404/research/g2d-0060/FREEZE.md)
 
-**[G2D-0062](orchestration/assignments/G2D-0062-v002.json) · P1 · windows · running**<br>
+**[G2D-0062](orchestration/assignments/G2D-0062-v002.json) · P1 · windows · submitted**<br>
 Persistent only · Independent Windows diagnostic of the frozen 0061 candidate<br>
-[windows · 2026-12-22T17:45:54Z](orchestration/progress/windows/G2D-0062-v002-005.json) — Verified 40 fresh children at one thread. Far and both clear ecc, loss, cyl384 and pebbles. Remaining equilibrated and field misses are 361 and 0 for cyl768, 600 and 182 for extreme. No new failing angle versus matched stock. Preserved a second observer stop after extreme stock. The normal admitted VV inverse upgrade and HH hint kept the operator unchanged, with no solver fallback. Resumed from verified stock files only.<br>
-Next — Recheck only those six discrepant cases at four threads. Preserve the independent residual split, series comparison, misses, resource limits and observer stops in compact evidence. No rollout or timing claim.
+[windows · 2026-12-22T18:07:08Z](orchestration/progress/windows/G2D-0062-v002-006.json) — Revise before integration. Windows verified 40,432 same-mesh dense comparisons in 70 fresh processes at 2285e103. Far and both cleared ecc, loss, cyl384 and pebbles. Each left 361 equilibrated misses on cyl768 and 600 equilibrated plus 182 VV field misses on extreme. No new Windows failing angle. All repeated masks matched at four threads. Near cannot resolve the far and retained errors. Preserve defaults, budgets and holds.<br>
+Next — Request Cloud review of c7ab5d28772b40f2caa03c9a063d56078063494b. Fresh clone and 37 files verified. Review weak rows, retained VV and operator contributions, storage growth and the two documented post-exit observer stops. No timing claim or further solver work.
+[Evidence](https://github.com/14cole/20261028_GRIM/blob/c7ab5d28772b40f2caa03c9a063d56078063494b/README.md)
 
 **[G2D-0063](orchestration/assignments/G2D-0063-v001.json) · P1 · cloud · running**<br>
 Cloud only · High contrast, transient memory and safe compressed recovery<br>
@@ -381,7 +382,7 @@ Next — Carry the coating counterexamples into accuracy screening. Keep full co
 ## Session reports
 
 - **cloud** · reported 2026-12-22T17:35:36Z · G2D-0063 · running
-- **windows** · reported 2026-12-22T17:45:54Z · G2D-0062 · running
+- **windows** · reported 2026-12-22T18:07:08Z · G2D-0062 · submitted
 - **claude** · reported 2026-12-22T18:05:10Z · G2D-0059 · approved
 
 ## Open pull requests
