@@ -1,0 +1,9 @@
+test_blocks (__main__.Tests.test_blocks) ... ok
+test_boundary (__main__.Tests.test_boundary) ... ok
+test_fallback_and_inactive (__main__.Tests.test_fallback_and_inactive) ... ok
+
+----------------------------------------------------------------------
+Ran 3 tests in 3.089s
+
+OK
+{'directed_pairs': 1536, 'maxima': [1.324015760456051e-15, 9.277198421159524e-16, 1.9141730327795837e-15, 8.808032144676328e-15], 'median_batch_max': [5.236791189064231e-16, 5.023946507858262e-16, 8.994462860010557e-16, 1.698001406308462e-15]}

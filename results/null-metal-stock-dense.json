@@ -1,0 +1,16 @@
+{
+  "case": "metal",
+  "mode": "dense",
+  "method": "stock",
+  "backend": "cpu",
+  "n": 1536,
+  "count": 4448,
+  "minimum": 4.691169131190323e-16,
+  "peak": 0.0,
+  "max_dark": 0.0,
+  "dark": 172,
+  "db": 9.643274665532871e-16,
+  "phase": 4.70591192964013e-15,
+  "digest": "0db3c090f88e43bd072bfb5cfecc483b00f0a7aeb684390f5b32486288a5d1fd",
+  "reference": "0db3c090f88e43bd072bfb5cfecc483b00f0a7aeb684390f5b32486288a5d1fd"
+}

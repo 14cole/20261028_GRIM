@@ -1,0 +1,13 @@
+{
+  "python": "3.13.5",
+  "arch": "x86_64",
+  "numpy": "2.4.6",
+  "scipy": "1.17.1",
+  "cc": "gcc (Debian 14.2.0-19) 14.2.0",
+  "hashes": {
+    "libpanels.so": "ca825b83b87e9fcf76216a38538183d2fd3dc9da27a57b638c46c9d6c02c6a04",
+    "libmoments.so": "953313b6beefee9a24312f03355cf7d026b1ab1f1ff19020dafcf9357aed2c6c",
+    "radial.py": "e49d41f241ad076f206aadc14d390bf86f123cd2c2417e456e7bec5934f4df03",
+    "moments.c": "c0e103cab59bfb3db71a92d997cfeb6ce3eb95bf5f0506e3e2092f50cd271744"
+  }
+}

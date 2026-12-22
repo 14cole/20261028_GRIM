@@ -1,0 +1,16 @@
+{
+  "case": "magnet",
+  "mode": "compressed",
+  "method": "stock",
+  "backend": "cpu_hmatrix",
+  "n": 1536,
+  "count": 4448,
+  "minimum": 4.530471797076954e-15,
+  "peak": 1.2718193906052485e-12,
+  "max_dark": 1.246289264553909e-12,
+  "dark": 172,
+  "db": 1.0106170884368831e-07,
+  "phase": 2.54526010904303e-07,
+  "digest": "fae0441dd69be9087723dbedda92d7f6245c297fca46f01fabc922747843e9ba",
+  "reference": "8a1da3be22c5c14b26a3d79c0eaf3faa9bb2d1be76d78d8ed4e63dc54ee28da6"
+}

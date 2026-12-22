@@ -1,0 +1,16 @@
+{
+  "case": "coat",
+  "mode": "dense",
+  "method": "joint",
+  "backend": "cpu",
+  "n": 2112,
+  "count": 1832,
+  "minimum": 4.063863957418877e-15,
+  "peak": 5.120397884108862e-14,
+  "max_dark": 5.724885233524543e-15,
+  "dark": 87,
+  "db": 4.889911717260765e-10,
+  "phase": 2.0917227282558434e-10,
+  "digest": "9a9c7d88f8251b2050e1031fb0d2ee3a754c1935b0630c0898a03167821ca7c9",
+  "reference": "707f5d4dc334d18034888297c33d9178cc9fe9103ef12cbb71402a57221df077"
+}

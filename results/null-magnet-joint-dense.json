@@ -1,0 +1,16 @@
+{
+  "case": "magnet",
+  "mode": "dense",
+  "method": "joint",
+  "backend": "cpu",
+  "n": 1536,
+  "count": 4448,
+  "minimum": 4.530471797076954e-15,
+  "peak": 4.8215308778301164e-14,
+  "max_dark": 8.454513543370299e-15,
+  "dark": 172,
+  "db": 4.748107363571524e-10,
+  "phase": 3.5813605876978216e-09,
+  "digest": "670c079cbf01d108ef34017567f71313d69f8e2d4ffbb689e3275f5725266faa",
+  "reference": "8a1da3be22c5c14b26a3d79c0eaf3faa9bb2d1be76d78d8ed4e63dc54ee28da6"
+}

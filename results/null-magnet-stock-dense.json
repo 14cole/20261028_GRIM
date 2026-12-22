@@ -1,0 +1,16 @@
+{
+  "case": "magnet",
+  "mode": "dense",
+  "method": "stock",
+  "backend": "cpu",
+  "n": 1536,
+  "count": 4448,
+  "minimum": 4.530471797076954e-15,
+  "peak": 0.0,
+  "max_dark": 0.0,
+  "dark": 172,
+  "db": 9.643274665532871e-16,
+  "phase": 4.604464103727734e-15,
+  "digest": "8a1da3be22c5c14b26a3d79c0eaf3faa9bb2d1be76d78d8ed4e63dc54ee28da6",
+  "reference": "8a1da3be22c5c14b26a3d79c0eaf3faa9bb2d1be76d78d8ed4e63dc54ee28da6"
+}

@@ -1,0 +1,16 @@
+{
+  "case": "coat",
+  "mode": "compressed",
+  "method": "joint",
+  "backend": "cpu_hmatrix",
+  "n": 2112,
+  "count": 1832,
+  "minimum": 4.063863957418877e-15,
+  "peak": 5.154919572879619e-12,
+  "max_dark": 2.1940093089725306e-12,
+  "dark": 87,
+  "db": 1.1563276804178254e-07,
+  "phase": 5.831225387946031e-07,
+  "digest": "3f449dddfae91e59a978bcd02799320a163f2d16a4c865b14c63215ffd3eb844",
+  "reference": "707f5d4dc334d18034888297c33d9178cc9fe9103ef12cbb71402a57221df077"
+}
