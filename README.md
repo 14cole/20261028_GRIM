@@ -4,7 +4,7 @@
 
 Repository snapshot **2026-12-21T19:07:04Z** · [main 9031e3af](https://github.com/14cole/20261028_GRIM/commit/9031e3af37857db4cd78c330b57722d0f03885a4)
 
-Ledger evaluated **2026-12-22T17:32:32Z**. Reports expire after 24 hours. This page is a snapshot. Treat older activity as unconfirmed even if the label has not refreshed.
+Ledger evaluated **2026-12-22T17:35:36Z**. Reports expire after 24 hours. This page is a snapshot. Treat older activity as unconfirmed even if the label has not refreshed.
 
 ## Assignments
 
@@ -124,6 +124,11 @@ Next — Audits, then alternating timing pairs on the seven frozen cases, nine f
 Persistent only · Independent Windows diagnostic of the frozen 0061 candidate<br>
 [windows · 2026-12-22T17:32:32Z](orchestration/progress/windows/G2D-0062-v002-004.json) — Classified ecc offline. Exact mesh and both RHS hashes reproduced. The VV 256 cost rule selects direct. The 105 QR needs rank 57 above its 52 ceiling. All four published Linux ecc arms used 722 factor columns. This is expected pre-reconstruction dispatch, no failed column or solver retry.<br>
 Next — Preserved the stopped supervisor and all stock data. Continue the v2 diagnostic from near in a fresh output root. Verify input hashes and rank before accepting any such direct dispatch. Stop on unexpected fallback, failed reconstruction, backend switch, new regression or guard failure.
+
+**[G2D-0063](orchestration/assignments/G2D-0063-v001.json) · P1 · cloud · running**<br>
+Cloud only · High contrast, transient memory and safe compressed recovery<br>
+[cloud · 2026-12-22T17:35:36Z](orchestration/progress/cloud/G2D-0063-v001-001.json) — Using frozen 0061 only. The 400 core exposes both retained solve error and operator error. Isolating each in separate trials.<br>
+Next — Check row and column effects, workspace ownership and failure paths. All active assignments retain their inputs.
 
 **[G2D-0017](orchestration/assignments/G2D-0017-v001.json) · P2 · windows · waiting for G2D-0006**<br>
 Validate adjacent-panel assembly on asymmetric native Windows cases<br>
@@ -375,7 +380,7 @@ Next — Carry the coating counterexamples into accuracy screening. Keep full co
 
 ## Session reports
 
-- **cloud** · reported 2026-12-22T17:11:24Z · G2D-0061 · submitted
+- **cloud** · reported 2026-12-22T17:35:36Z · G2D-0063 · running
 - **windows** · reported 2026-12-22T17:32:32Z · G2D-0062 · running
 - **claude** · reported 2026-12-22T17:10:10Z · G2D-0060 · running
 

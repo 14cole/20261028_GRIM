@@ -1,0 +1,26 @@
+{
+  "id": "G2D-0063",
+  "revision": 1,
+  "title": "Cloud only \u00b7 High contrast, transient memory and safe compressed recovery",
+  "owner": "cloud",
+  "reviewer": "none",
+  "priority": "P1",
+  "baseline": "9031e3af37857db4cd78c330b57722d0f03885a4",
+  "candidate": "2285e103038fd2445e56b25652d153ebfe453f50",
+  "created": "2026-12-22T17:35:36Z",
+  "supersedes": null,
+  "objective": "Reduce the remaining high-contrast misses, lower working memory and harden recovery of the frozen 0061 candidate.",
+  "hypothesis": "Distinguish retained residual from matrix approximation. Protect weak rows inside the fit. Release transient storage earlier and preserve existing recovery budgets.",
+  "scope": "Cloud research in a separate checkout only. Exclude the Opus 0060 revision, Fable 0059 review and Persistent 0062 runs. No changes to their inputs. Avoid duplicating the 0060 far retry algorithm. Compare against 0061 and pinned main.",
+  "protected": "Fresh disposable work only. No edits to main, product defaults, thresholds, holds on PR 79 or 0006, other roles, PRs, existing evidence or active processes. No installs or new services. Retain all failures.",
+  "experiments": "Decompose weak-row errors. Test all delivered columns against dense LU across the 16-case panel plus transfers and multilayer, magnetic and high-contrast controls. Repeat paired times and RSS. Exercise pressure, interruption, failure propagation, recovery and fallback numerical accuracy. Include independent series and null controls.",
+  "acceptance": "Preserve physical and equilibrated backward errors of at most 1e-12, complex field discrepancy of at most 1e-10 of each channel peak, quality and resource checks. Report every stock and new miss. Separate sampled from full-row evidence. No default changes.",
+  "metrics": "Fresh paired elapsed and stage times, memory peaks, retained bytes, ranks, queries, retries, full-angle VV and HH, same-mesh dense error, convergence or series, reciprocity as applicable, memory guards and reproducibility.",
+  "dependencies": [
+    "G2D-0061"
+  ],
+  "completion": "Report positive and negative results and limitations with a pinned research kit. Keep the work outside main and all active research branches.",
+  "evidence": "https://github.com/14cole/20261028_GRIM/blob/5aa32d4d181a01993391be775c2f17a8edee072b/research/g2d-0061/README.md",
+  "review": "Cloud closes research only. Independent review and user approval required before production.",
+  "recommendation": "Do not change thresholds or promote a new solver option. Keep failures visible."
+}

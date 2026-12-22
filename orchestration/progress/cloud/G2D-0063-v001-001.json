@@ -1,0 +1,12 @@
+{
+  "id": "G2D-0063",
+  "revision": 1,
+  "sequence": 1,
+  "actor": "cloud",
+  "expected": "dd1005ebe9bab03acf3757e34b1a54d0f9c849b89fbc8bd8fe7931399dff2794",
+  "state": "running",
+  "at": "2026-12-22T17:35:36Z",
+  "summary": "Using frozen 0061 only. The 400 core exposes both retained solve error and operator error. Isolating each in separate trials.",
+  "evidence": "-",
+  "next": "Check row and column effects, workspace ownership and failure paths. All active assignments retain their inputs."
+}
