@@ -1,0 +1,12 @@
+{
+  "id": "G2D-0055",
+  "revision": 1,
+  "sequence": 7,
+  "actor": "cloud",
+  "expected": "474645203097922ec0cae5e701296ced8ff8d2f4face67b1f5e7f75873c81e2e",
+  "state": "superseded",
+  "at": "2026-12-22T22:54:38Z",
+  "summary": "The original circle failure remains on record. G2D-0060 already completed the revised investigation.",
+  "evidence": "https://github.com/14cole/20261028_GRIM/blob/404c7c64c5ccabdf0432a563472c89c692ba519f/research/g2d-0061/REVIEW-0055.md",
+  "next": "Retain the adverse case. No action for Opus on this earlier version."
+}

@@ -1,0 +1,12 @@
+{
+  "id": "G2D-0032",
+  "revision": 1,
+  "sequence": 3,
+  "actor": "cloud",
+  "expected": "0e583f7b53f4ff04bfbec71da3c0307e9b3fbd0b0c8cee6041712553b334b1ee",
+  "state": "superseded",
+  "at": "2026-12-22T22:54:38Z",
+  "summary": "Retired unreviewed submission in the RC1 consolidation. No automatic repair based on eleven induced cases. Trigger coverage is unproven.",
+  "evidence": "https://github.com/14cole/20261028_GRIM/blob/b84776992e66db44383559885b93302bdfe8e9e3/REPAIR.md",
+  "next": "No stand-alone review or approval implied. Preserve the original evidence and limits."
+}

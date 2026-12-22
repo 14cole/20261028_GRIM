@@ -1,0 +1,12 @@
+{
+  "id": "G2D-0042",
+  "revision": 1,
+  "sequence": 1,
+  "actor": "cloud",
+  "expected": "9f03ed5af7f35ad195b006f1c3c35fd2fb3d28dd9148d0efa349119852d882f9",
+  "state": "withdrawn",
+  "at": "2026-12-22T22:54:38Z",
+  "summary": "Retire an unstarted, dependency-blocked native benchmark on an older candidate. The ongoing 0070 comparison has priority.",
+  "evidence": "-",
+  "next": "No benchmark or restart requested. Keep the 0006 hold and 0070 scope unchanged."
+}

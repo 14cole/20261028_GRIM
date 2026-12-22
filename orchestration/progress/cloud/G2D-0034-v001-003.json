@@ -1,0 +1,12 @@
+{
+  "id": "G2D-0034",
+  "revision": 1,
+  "sequence": 3,
+  "actor": "cloud",
+  "expected": "a2bff87e7de9e1458d0753e650ac7184dc92ddc0416d20ab4337f7e511f8eb58",
+  "state": "superseded",
+  "at": "2026-12-22T22:54:38Z",
+  "summary": "Retired unreviewed submission in the RC1 consolidation. Paired repair worked when triggered. Low detection probability rules out deployment.",
+  "evidence": "https://github.com/14cole/20261028_GRIM/blob/19b0bc12f9485e7c6d1a797e7402960333d970a6/followup/README.md",
+  "next": "No stand-alone review or approval implied. Preserve the original evidence and limits."
+}
