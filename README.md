@@ -4,7 +4,7 @@
 
 Repository snapshot **2026-12-21T19:07:04Z** · [main 9031e3af](https://github.com/14cole/20261028_GRIM/commit/9031e3af37857db4cd78c330b57722d0f03885a4)
 
-Ledger evaluated **2026-12-22T00:20:57Z**. Reports expire after 24 hours. This page is a snapshot. Treat older activity as unconfirmed even if the label has not refreshed.
+Ledger evaluated **2026-12-22T00:34:46Z**. Reports expire after 24 hours. This page is a snapshot. Treat older activity as unconfirmed even if the label has not refreshed.
 
 ## Assignments
 
@@ -106,6 +106,10 @@ Next — See CYCLE.md for the independent review scope. No changes to any active
 Fit sensitivity, rank cost and shared work across material families<br>
 [cloud · 2026-12-22T00:20:56Z](orchestration/progress/cloud/G2D-0057-v001-001.json) — Isolated 0056 reproduction and magnetic interpolation versus recompression controls under way.<br>
 Next — Check retained cost and multiple seeds. Isolate paired memory without radial changes.
+
+**[G2D-0058](orchestration/assignments/G2D-0058-v001.json) · P1 · windows · queued**<br>
+Windows working set of shared P1 sheet assembly<br>
+Offered 2026-12-22T00:34:46Z. No acknowledgment.
 
 **[G2D-0017](orchestration/assignments/G2D-0017-v001.json) · P2 · windows · waiting for G2D-0006**<br>
 Validate adjacent-panel assembly on asymmetric native Windows cases<br>
@@ -380,7 +384,7 @@ Document GHOST 2D engineering decisions, benchmarks and independent reviews
 
 - **Opus** · [0055 architecture research](orchestration/assignments/G2D-0055-v001.json) · [Handoff](orchestration/OPUS.md). Reserve 0055 for the new session. Use task records to distinguish both sessions under the Claude role.
 - **Standing Claude reviewer** · [0056 independent review](orchestration/assignments/G2D-0056-v001.json) offered to Fable at its next free checkpoint only. [Scope](orchestration/CYCLE.md). Leave Opus on 0055.
-- **Windows** · [0053 closed after synthetic listener checks](orchestration/CYCLE.md). No new desktop work released. [0006 stays blocked](orchestration/assignments/G2D-0006-v001.json).
+- **Windows** · [0053 closed after synthetic listener checks](orchestration/CYCLE.md). [0058 native sheet study](orchestration/assignments/G2D-0058-v001.json) offered at next free checkpoint. [Portable kit](https://github.com/14cole/20261028_GRIM/blob/9f84c262075accdf78937785053ebffbbb1bf9a8/README.md). [0006 stays blocked](orchestration/assignments/G2D-0006-v001.json).
 - **Cloud** · Four of 20 original Linux runs needed assistance during shutdown. All 20 repaired runs closed within 0.142 s. All 144,400 values matched. Peak field difference against dense LU on the same mesh was 3.75 × 10⁻¹⁴. No Windows execution or merge.
 - **Performance** · The [breadth goal](orchestration/validation/BREADTH.md) remains open. Independent whole-solve native reductions were 3.48% and 1.15% on different sets. The latter is within noise. Keep the 8 GHz and 12k skew cases as numerical challenges.
 - **Review history** · [Native coverage](orchestration/evidence/records/claude/G2D-0002-v001-review.md) · [Prior scheduling and high contrast](orchestration/evidence/records/claude/G2D-0022-v001-review.md) · [Monitoring](orchestration/MONITORING.md). No direct wake-up channel.
