@@ -1,0 +1,12 @@
+{
+  "id": "G2D-0059",
+  "revision": 1,
+  "sequence": 2,
+  "actor": "cloud",
+  "expected": "c3d7f19ce56a47094a3d91e8ee422d4724692ed32176ed8289b706d905b76024",
+  "state": "submitted",
+  "at": "2026-12-22T01:21:27Z",
+  "summary": "Eight Linux families, 16 cases. Joint median wall fell 14.65% Automatic and 12.73% compressed, peak RSS flat. All 258 timed field digests matched audits. Pebbles two-body field misses 3 to 4 on stock seed from endpoints. Stream alone stayed at 3. Two extra seeds passed.",
+  "evidence": "https://github.com/14cole/20261028_GRIM/blob/a6ece0b816c30f254a13c12d2dbaa6c0534aed82/README.md",
+  "next": "Hold production. Review the HH crossing, then test streaming separately at larger sizes and on Windows. Preserve ongoing assignments."
+}

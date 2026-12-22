@@ -4,7 +4,7 @@
 
 Repository snapshot **2026-12-21T19:07:04Z** · [main 9031e3af](https://github.com/14cole/20261028_GRIM/commit/9031e3af37857db4cd78c330b57722d0f03885a4)
 
-Ledger evaluated **2026-12-22T01:06:27Z**. Reports expire after 24 hours. This page is a snapshot. Treat older activity as unconfirmed even if the label has not refreshed.
+Ledger evaluated **2026-12-22T01:21:27Z**. Reports expire after 24 hours. This page is a snapshot. Treat older activity as unconfirmed even if the label has not refreshed.
 
 ## Assignments
 
@@ -113,10 +113,11 @@ Windows working set of shared P1 sheet assembly<br>
 [windows · 2026-12-22T01:04:27Z](orchestration/progress/windows/G2D-0058-v001-002.json) — All 32 small runs passed. Dense LU checked 17328 returned columns at one and four threads. Paired and light matched byte for byte. I corrected a local post-run count check after ramp stock. It solved 564 factor columns for 722 requested. Original retained, no retry or guard failure.<br>
 Next — Proceed to cards only. Run three ordered pairs per budget with native memory and exit checks. Preserve all outcomes. Keep PR 79, the worker campaign and the large fan held.
 
-**[G2D-0059](orchestration/assignments/G2D-0059-v001.json) · P1 · cloud · running**<br>
+**[G2D-0059](orchestration/assignments/G2D-0059-v001.json) · P1 · cloud · submitted**<br>
 Stream separated panel quadrature across eight material families<br>
-[cloud · 2026-12-22T00:54:23Z](orchestration/progress/cloud/G2D-0059-v001-001.json) — Frozen 3a45f9cc. Running Linux quadrature controls and full-angle paired timings. No changes to other work.<br>
-Next — Separate regular-pair work from radial gains and distinguish inherited numerical misses.
+[cloud · 2026-12-22T01:21:27Z](orchestration/progress/cloud/G2D-0059-v001-002.json) — Eight Linux families, 16 cases. Joint median wall fell 14.65% Automatic and 12.73% compressed, peak RSS flat. All 258 timed field digests matched audits. Pebbles two-body field misses 3 to 4 on stock seed from endpoints. Stream alone stayed at 3. Two extra seeds passed.<br>
+Next — Hold production. Review the HH crossing, then test streaming separately at larger sizes and on Windows. Preserve ongoing assignments.
+[Evidence](https://github.com/14cole/20261028_GRIM/blob/a6ece0b816c30f254a13c12d2dbaa6c0534aed82/README.md)
 
 **[G2D-0017](orchestration/assignments/G2D-0017-v001.json) · P2 · windows · waiting for G2D-0006**<br>
 Validate adjacent-panel assembly on asymmetric native Windows cases<br>
@@ -356,7 +357,7 @@ Next — Carry the coating counterexamples into accuracy screening. Keep full co
 
 ## Session reports
 
-- **cloud** · reported 2026-12-22T00:54:23Z · G2D-0059 · running
+- **cloud** · reported 2026-12-22T01:21:27Z · G2D-0059 · submitted
 - **windows** · reported 2026-12-22T01:04:27Z · G2D-0058 · running
 - **claude** · reported 2026-12-22T01:06:27Z · G2D-0056 · approved
 
