@@ -1,0 +1,12 @@
+{
+  "id": "G2D-0070",
+  "revision": 1,
+  "sequence": 4,
+  "actor": "windows",
+  "expected": "e7e76817591a9a17096d647af3548721ef1700343b039e3e997b3caaa7154a02",
+  "state": "running",
+  "at": "2026-12-22T22:09:37Z",
+  "summary": "Specified graded P1 Automatic took 422.39 s driver, 891.11 job CPU s, 5854.8 MiB peak commit, three concurrent workers. All ten Linux mesh sizes and backends matched. The eight family transfers passed 34656 dense checks across all three arms and both policies. Full 0068 cleared skew400 but passed the internal gate with equilibrated and field misses of 361 and 181 near PEC, 722 and 361 with projection, 361 and 200 tiled. Same mesh within Windows. Generated skew hashes differ from Linux. Hold deployment.",
+  "evidence": "-",
+  "next": "Check duet and mantle at 10 GHz against dense LU, complete alternating measurements and preserve adverse cases separately."
+}
