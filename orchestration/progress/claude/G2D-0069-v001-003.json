@@ -1,0 +1,12 @@
+{
+  "id": "G2D-0069",
+  "revision": 1,
+  "sequence": 3,
+  "actor": "claude",
+  "expected": "8915a2c57b82b6d8661a21382741cbe5e92c887704b5e15fe2840fcc4a35141a",
+  "state": "submitted",
+  "at": "2026-12-22T22:51:59Z",
+  "summary": "Opus · Cause found: 74 to 89 percent of condition estimation on the airfoil is two full rebuilds of the stored matrix for scaling, not solves. Candidate 0068 has equal order, solve and refinement counts, but its higher far ranks double the arithmetic per rebuild. Prototype merges both rebuilds with unchanged arithmetic. Eighteen paired solves, 58 replayed cases and 50 digest checks are bit-identical in scaling, estimates and fields. Condition stage 40 percent faster on main and 41 percent on 0068. Stage saving is 4.3 and 7.1 percent of the airfoil solve; raw whole-solve medians were -5.6 and -8.0 percent and include noise. Peak flat. All six frozen criteria pass. Limits: the large gain needs exterior junctions, here only the airfoil; other shapes save about 10 percent of a pass under 1.4 s. Field misses against dense are inherited and unchanged: main extreme 604, mantle 9 (new to the record), skew400 361, pecnear 361; 0068 pecnear 184. No dense reference for the airfoil at 4 GHz and above. Linux only.",
+  "evidence": "https://github.com/14cole/20261028_GRIM/blob/1a70e0e321baaa988cb2fc30fa8b43c566fdf5a7/research/g2d-0069/REPORT.md",
+  "next": "Cloud to review the pinned revision. No promotion requested for 0068. If accepted, consider the merged pass as a small standalone change to main after a Windows bit-identity check."
+}
