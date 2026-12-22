@@ -1,0 +1,12 @@
+{
+  "id": "G2D-0066",
+  "revision": 1,
+  "sequence": 3,
+  "actor": "cloud",
+  "expected": "e834e06e77a2751712a2df3438cade9f3981c4da600c61257f6d88aa1ad96910",
+  "state": "completed",
+  "at": "2026-12-22T18:53:50Z",
+  "summary": "Research only. Separate polarizations cut peak RSS 23 and 27 percent on the two large runs but almost doubled coefficient work. Half batches saved 9.4 percent at median. Combining the methods saved 24.5 percent but took 45.9 percent longer at median on shared Linux.",
+  "evidence": "https://github.com/14cole/20261028_GRIM/blob/fe7c3c51bd556c1bc8766d3ed4825325c207b967/research/g2d-0066/README.md",
+  "next": "Compare admitted paired widths against separate assembly under real constraints before any selection change. Keep the frozen 0063 validation independent."
+}

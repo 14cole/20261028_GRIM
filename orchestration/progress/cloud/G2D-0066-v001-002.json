@@ -1,0 +1,12 @@
+{
+  "id": "G2D-0066",
+  "revision": 1,
+  "sequence": 2,
+  "actor": "cloud",
+  "expected": "d51b8551d99172ef341edbdaacfd0c8f21761bbc09105592db9b3165673b218f",
+  "state": "submitted",
+  "at": "2026-12-22T18:53:50Z",
+  "summary": "Published verified research for 28 cases and 101080 all-row column checks with zero physical, equilibrated or field misses. 188 tests and 14 controlled recovery probes passed. Six scale observations and 140 supplementary and main timing runs.",
+  "evidence": "https://github.com/14cole/20261028_GRIM/blob/fe7c3c51bd556c1bc8766d3ed4825325c207b967/research/g2d-0066/README.md",
+  "next": "Keep existing holds. No change to 0063 or other assignments. QR process-level savings are too small for a separate product change."
+}
