@@ -4,7 +4,7 @@
 
 Repository snapshot **2026-12-22T19:21:57Z** · [main 9031e3af](https://github.com/14cole/20261028_GRIM/commit/9031e3af37857db4cd78c330b57722d0f03885a4)
 
-Ledger evaluated **2026-12-22T21:39:07Z**. Reports expire after 24 hours. This page is a snapshot. Treat older activity as unconfirmed even if the label has not refreshed.
+Ledger evaluated **2026-12-22T21:50:23Z**. Reports expire after 24 hours. This page is a snapshot. Treat older activity as unconfirmed even if the label has not refreshed.
 
 ## Assignments
 
@@ -122,8 +122,8 @@ Next — Alternating timing pairs at 4, 6 and 8 GHz on both engines, isolated re
 
 **[G2D-0070](orchestration/assignments/G2D-0070-v001.json) · P1 · windows · running**<br>
 Persistent only · Native Windows airfoil timing and assembly isolation<br>
-[windows · 2026-12-22T21:39:07Z](orchestration/progress/windows/G2D-0070-v001-001.json) — Accepted the released Windows comparison of 9031e3af, isolated native assembly and 9ea0919b. Verified both dependencies complete and checked for duplicate work. Preserving all earlier evidence and holds.<br>
-Next — Measure the continuous historical request first, post its desktop checkpoint and compare untouched Automatic separately.
+[windows · 2026-12-22T21:50:23Z](orchestration/progress/windows/G2D-0070-v001-002.json) — Main 9031e3af continuous 1–10 GHz took 441.99 s driver, 443.16 s process and 790.89 s CPU. Peak private 3295.7 MiB, working set 2885.9 MiB. One solver, four threads, CPU H-matrix at each GHz. Unknowns 2940, 5730, 8608, 11392, 14282, 17060, 19946, 22730, 25612, 28402. All 7220 fields matched PR 63 B1 bitwise. HH retried 256 at 8, 9 and 10 GHz. Full table in the Windows baseline record.<br>
+Next — Run the clean desktop Automatic request with the default adaptive mesh workflow, then separate the specified global mesh and native effects.
 
 **[G2D-0017](orchestration/assignments/G2D-0017-v001.json) · P2 · windows · waiting for G2D-0006**<br>
 Validate adjacent-panel assembly on asymmetric native Windows cases<br>
@@ -430,7 +430,7 @@ Next — Carry the coating counterexamples into accuracy screening. Keep full co
 ## Session reports
 
 - **cloud** · reported 2026-12-22T21:21:52Z · G2D-0071 · completed
-- **windows** · reported 2026-12-22T21:39:07Z · G2D-0070 · running
+- **windows** · reported 2026-12-22T21:50:23Z · G2D-0070 · running
 - **claude** · reported 2026-12-22T21:29:46Z · G2D-0069 · running
 
 ## Open pull requests
