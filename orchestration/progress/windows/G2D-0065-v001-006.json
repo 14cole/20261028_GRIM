@@ -1,0 +1,12 @@
+{
+  "id": "G2D-0065",
+  "revision": 1,
+  "sequence": 6,
+  "actor": "windows",
+  "expected": "c6cc3618604c9c60d7210117f7605a851397a59638fa1a81dc8bf3d848088e70",
+  "state": "running",
+  "at": "2026-12-22T20:02:46Z",
+  "summary": "Verified 36 alternating pairs with matching timed and audit field identities. Median of six case-level paired solver changes was +3.07 percent at one thread and +2.06 at four. Peak working set +0.58 / +1.12 percent and peak private commit +0.58 / +0.34 percent. P2 is among the largest time costs. No speed or lower-forecast claim.",
+  "evidence": "-",
+  "next": "Test only wideinsert and wideember under normal admission, one case at a time. Split stock dense polarizations in separate 6 GiB requests. Recheck headroom and delivered errors before advancing."
+}

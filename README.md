@@ -4,7 +4,7 @@
 
 Repository snapshot **2026-12-22T19:21:57Z** · [main 9031e3af](https://github.com/14cole/20261028_GRIM/commit/9031e3af37857db4cd78c330b57722d0f03885a4)
 
-Ledger evaluated **2026-12-22T19:52:58Z**. Reports expire after 24 hours. This page is a snapshot. Treat older activity as unconfirmed even if the label has not refreshed.
+Ledger evaluated **2026-12-22T20:02:46Z**. Reports expire after 24 hours. This page is a snapshot. Treat older activity as unconfirmed even if the label has not refreshed.
 
 ## Assignments
 
@@ -72,7 +72,7 @@ Distinguish fit error from truncation on two asymmetric controls<br>
 Next — Hold. Test selective retained-system correction, measure cost and preserve exact operator audits. Keep separate from 0041 and 0044 review.
 [Evidence](https://github.com/14cole/20261028_GRIM/blob/4e0e0c1878f882a2e7ac09852234d6d060f51e10/ACCURACY.md)
 
-**[G2D-0049](orchestration/assignments/G2D-0049-v001.json) · P1 · cloud · submitted**<br>
+**[G2D-0049](orchestration/assignments/G2D-0049-v001.json) · P1 · cloud · STALE / submitted**<br>
 Separate interpolation, rank truncation and solve errors on two large stress cases<br>
 [cloud · 2026-12-21T19:53:17Z](orchestration/progress/cloud/G2D-0049-v001-002.json) — Linux 12k asymmetric dielectric, 3 fit seeds. Standard 2166 equilibrated misses, weighted none across 2166. Direct RHS preserved the error. Weighted on the original seed cost 3.2% solver time and 4.3% RSS. At 8 GHz, 59 skipped initial positions account for more than 99.9% of the squared interpolation error within the failing list. Stratification cleared the 712 targeted operator rows but introduced 5 distinct misses in 291 local probes. No setting change.<br>
 Next — Hold for later independent replication. Test a bounded complementary check on several unseen material families before considering local refitting. No request to the current reviewer or native host.
@@ -122,8 +122,8 @@ Next — Audits, then alternating timing pairs on the seven frozen cases, nine f
 
 **[G2D-0065](orchestration/assignments/G2D-0065-v001.json) · P1 · windows · running**<br>
 Persistent only · Native Windows validation of G2D-0063<br>
-[windows · 2026-12-22T19:52:58Z](orchestration/progress/windows/G2D-0065-v001-005.json) — Forced extreme tiles reproduce 361 VV equilibrated misses for both unguarded and solve-only at both budgets. Checked tiles passed, 288.84 MiB retained versus 259.54 and 261.46 MiB bare. All 28 injection outcomes verified including 12 expected stops. Zero misses on 11,552 recovered columns. Preserved one failed observer attempt before cancellation injection and repeated only that unfinished cell. Two bistatic cases passed on candidate. Frozen extreme missed 40 residual checks and 294 field samples.<br>
-Next — Proceed to the six-case alternating pairs and two bounded large comparisons after positive-path checks and headroom verification. Known forced negative controls remain failures. No safety or production changes.
+[windows · 2026-12-22T20:02:46Z](orchestration/progress/windows/G2D-0065-v001-006.json) — Verified 36 alternating pairs with matching timed and audit field identities. Median of six case-level paired solver changes was +3.07 percent at one thread and +2.06 at four. Peak working set +0.58 / +1.12 percent and peak private commit +0.58 / +0.34 percent. P2 is among the largest time costs. No speed or lower-forecast claim.<br>
+Next — Test only wideinsert and wideember under normal admission, one case at a time. Split stock dense polarizations in separate 6 GiB requests. Recheck headroom and delivered errors before advancing.
 
 **[G2D-0068](orchestration/assignments/G2D-0068-v001.json) · P1 · cloud · running**<br>
 Cloud only · Consolidated solver versus pinned main across materials and frequencies<br>
@@ -411,7 +411,7 @@ Next — Carry the coating counterexamples into accuracy screening. Keep full co
 ## Session reports
 
 - **cloud** · reported 2026-12-22T19:44:12Z · G2D-0068 · running
-- **windows** · reported 2026-12-22T19:52:58Z · G2D-0065 · running
+- **windows** · reported 2026-12-22T20:02:46Z · G2D-0065 · running
 - **claude** · reported 2026-12-22T19:23:54Z · G2D-0064 · review_requested
 
 ## Open pull requests
