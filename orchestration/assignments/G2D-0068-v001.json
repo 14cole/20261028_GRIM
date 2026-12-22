@@ -1,0 +1,27 @@
+{
+  "id": "G2D-0068",
+  "revision": 1,
+  "title": "Cloud only \u00b7 Consolidated solver versus pinned main across materials and frequencies",
+  "owner": "cloud",
+  "reviewer": "none",
+  "priority": "P1",
+  "baseline": "9031e3af37857db4cd78c330b57722d0f03885a4",
+  "candidate": "3d2914998a166c7199076f8060cea9c63c0a8587",
+  "created": "2026-12-22T19:44:11Z",
+  "supersedes": null,
+  "objective": "Measure whole solves with the frozen native near assembly, nested far construction, high-contrast fit, correction and exact partner packing versus main.",
+  "hypothesis": "Fewer operator evaluations should lower assembly time across multiple material families, subject to setup and storage costs.",
+  "scope": "Linux research only. Matched factorization and Automatic selection. Exclude pending Opus work, Windows runs, PR 79 and unreviewed routing changes.",
+  "protected": "Fresh disposable work only. No edits to main, product defaults, thresholds, holds on PR 79 or 0006, other roles, PRs, existing evidence or active processes. No installs or new services. Retain all failures.",
+  "experiments": "Frozen 34-case full-row panel, controlled performance pairs, broadband frequency sequences with per-frequency meshes, multiple asymmetric cases, independent series and deep nulls. Check known adverse inputs separately.",
+  "acceptance": "Preserve physical and equilibrated backward errors of at most 1e-12, complex field discrepancy of at most 1e-10 of each channel peak, quality and resource checks. Report every stock and new miss. Separate sampled from full-row evidence. No default changes.",
+  "metrics": "Fresh paired elapsed and stage times, memory peaks, retained bytes, ranks, queries, retries, full-angle VV and HH, same-mesh dense error, convergence or series, reciprocity as applicable, memory guards and reproducibility.",
+  "dependencies": [
+    "G2D-0067",
+    "G2D-0064"
+  ],
+  "completion": "Publish pinned reproducible comparisons and the boundaries of the evidence. Preserve any failures. No product changes.",
+  "evidence": "https://github.com/14cole/20261028_GRIM/blob/3d2914998a166c7199076f8060cea9c63c0a8587/research/g2d-0067/README.md",
+  "review": "Publish separate sanitized evidence. Cloud closes the test build only. Independent evidence remains mandatory for release.",
+  "recommendation": "Judge practical time and memory against main. Keep numerical safeguards unchanged and disclose unsupported paths."
+}
