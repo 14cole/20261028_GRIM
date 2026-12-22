@@ -4,7 +4,7 @@
 
 Repository snapshot **2026-12-21T19:07:04Z** · [main 9031e3af](https://github.com/14cole/20261028_GRIM/commit/9031e3af37857db4cd78c330b57722d0f03885a4)
 
-Ledger evaluated **2026-12-22T17:35:36Z**. Reports expire after 24 hours. This page is a snapshot. Treat older activity as unconfirmed even if the label has not refreshed.
+Ledger evaluated **2026-12-22T17:45:54Z**. Reports expire after 24 hours. This page is a snapshot. Treat older activity as unconfirmed even if the label has not refreshed.
 
 ## Assignments
 
@@ -122,8 +122,8 @@ Next — Audits, then alternating timing pairs on the seven frozen cases, nine f
 
 **[G2D-0062](orchestration/assignments/G2D-0062-v002.json) · P1 · windows · running**<br>
 Persistent only · Independent Windows diagnostic of the frozen 0061 candidate<br>
-[windows · 2026-12-22T17:32:32Z](orchestration/progress/windows/G2D-0062-v002-004.json) — Classified ecc offline. Exact mesh and both RHS hashes reproduced. The VV 256 cost rule selects direct. The 105 QR needs rank 57 above its 52 ceiling. All four published Linux ecc arms used 722 factor columns. This is expected pre-reconstruction dispatch, no failed column or solver retry.<br>
-Next — Preserved the stopped supervisor and all stock data. Continue the v2 diagnostic from near in a fresh output root. Verify input hashes and rank before accepting any such direct dispatch. Stop on unexpected fallback, failed reconstruction, backend switch, new regression or guard failure.
+[windows · 2026-12-22T17:45:54Z](orchestration/progress/windows/G2D-0062-v002-005.json) — Verified 40 fresh children at one thread. Far and both clear ecc, loss, cyl384 and pebbles. Remaining equilibrated and field misses are 361 and 0 for cyl768, 600 and 182 for extreme. No new failing angle versus matched stock. Preserved a second observer stop after extreme stock. The normal admitted VV inverse upgrade and HH hint kept the operator unchanged, with no solver fallback. Resumed from verified stock files only.<br>
+Next — Recheck only those six discrepant cases at four threads. Preserve the independent residual split, series comparison, misses, resource limits and observer stops in compact evidence. No rollout or timing claim.
 
 **[G2D-0063](orchestration/assignments/G2D-0063-v001.json) · P1 · cloud · running**<br>
 Cloud only · High contrast, transient memory and safe compressed recovery<br>
@@ -381,7 +381,7 @@ Next — Carry the coating counterexamples into accuracy screening. Keep full co
 ## Session reports
 
 - **cloud** · reported 2026-12-22T17:35:36Z · G2D-0063 · running
-- **windows** · reported 2026-12-22T17:32:32Z · G2D-0062 · running
+- **windows** · reported 2026-12-22T17:45:54Z · G2D-0062 · running
 - **claude** · reported 2026-12-22T17:10:10Z · G2D-0060 · running
 
 ## Open pull requests

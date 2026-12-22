@@ -1,0 +1,12 @@
+{
+  "id": "G2D-0062",
+  "revision": 2,
+  "sequence": 5,
+  "actor": "windows",
+  "expected": "637d82cd8588cc3b61c95e4b3ae3366a65275afedad376ea19528161f2fa9f51",
+  "state": "running",
+  "at": "2026-12-22T17:45:54Z",
+  "summary": "Verified 40 fresh children at one thread. Far and both clear ecc, loss, cyl384 and pebbles. Remaining equilibrated and field misses are 361 and 0 for cyl768, 600 and 182 for extreme. No new failing angle versus matched stock. Preserved a second observer stop after extreme stock. The normal admitted VV inverse upgrade and HH hint kept the operator unchanged, with no solver fallback. Resumed from verified stock files only.",
+  "evidence": "-",
+  "next": "Recheck only those six discrepant cases at four threads. Preserve the independent residual split, series comparison, misses, resource limits and observer stops in compact evidence. No rollout or timing claim."
+}
