@@ -13,8 +13,10 @@ import numpy as np
 
 HERE = Path(__file__).resolve().parent
 RESULTS = HERE/'results'
-NAMES = {'dense': 'Dense LU', 'hmatrix': 'H-matrix (default)', 'hmatrix-loosened': 'H-matrix, loosened', 'skeleton': 'Skeleton'}
-COLORS = {'dense': '#9aa3ad', 'hmatrix': '#f47230', 'hmatrix-loosened': '#00b894', 'skeleton': '#257de0'}
+NAMES = {'dense': 'Dense LU', 'hmatrix': 'H-matrix (default)', 'hmatrix-loosened': 'H-matrix, loosened',
+         'hmatrix-single': 'H-matrix, single precision', 'skeleton': 'Skeleton'}
+COLORS = {'dense': '#9aa3ad', 'hmatrix': '#f47230', 'hmatrix-loosened': '#00b894', 'hmatrix-single': '#f2a600',
+          'skeleton': '#257de0'}
 INK, SOFT, GRID = '#1f2933', '#5f6b7a', '#e4e8ec'
 
 
@@ -84,9 +86,11 @@ def tables():
         print('\n### Random problems at default settings\n')
         print('| family | scenes | compared with dense LU | served by the skeleton solver | median error, dB | 99 % | largest | above 1e-4 dB |')
         print('|---|---:|---:|---:|---:|---:|---:|---:|')
-        families = {'bodies of all kinds': (0, 10000), 'arrays of small bodies': (10000, 20000), 'uneven panels': (20000, 10**9)}
-        for name, (low, high) in families.items():
-            rows = [r for r in fuzz if low <= r['seed'] < high]
+        families = {'bodies of all kinds': (0, 10000), 'arrays of small bodies': (10000, 20000),
+                    'uneven panels': (20000, 30000), 'walls about one panel thick': (30000, 10**9)}
+        rows_of = {name: [r for r in fuzz if low <= r['seed'] < high and r['frequency'] == 1] for name, (low, high) in families.items()}
+        rows_of['near a resonance (seed 150)'] = [r for r in fuzz if r['frequency'] != 1]
+        for name, rows in rows_of.items():
             use = [max(r['error_db']) for r in rows if r.get('backend') == 'cpu_skeleton' and 'error_db' in r]
             if rows:
                 print('| %s | %d | %d | %d | %.0e | %.0e | %.0e | %d |' % (name, len(rows), sum('error_db' in r for r in rows),
@@ -104,13 +108,13 @@ def style(ax):
 
 def bars(ax, data, cases, key, title, unit):
     methods = list(NAMES)
-    height = .19
+    height = .155
     for i, m in enumerate(methods):
         for j, case in enumerate(cases):
             r = data[case].get(m)
             if r is None:
                 continue
-            y = j+(i-1.5)*(height+.02)
+            y = j+(i-2)*(height+.015)
             ax.barh(y, r[key], height, color=COLORS[m], label=NAMES[m] if case == cases[0] else None)
             if m in ('skeleton', 'hmatrix'):
                 ax.annotate(' {:,.0f}'.format(r[key]), (r[key], y), va='center', fontsize=8, color=INK)
@@ -131,7 +135,7 @@ def charts():
     import matplotlib.pyplot as plt
     data = {c: row for (c, t), row in best(load('matrix.jsonl')).items() if t == 4}
     cases = [c for c in sorted(data, key=lambda c: -next(iter(data[c].values()))['dofs']) if 'skeleton' in data[c]]
-    fig, axes = plt.subplots(1, 2, figsize=(12, .62*len(cases)+1.6), sharey=True, constrained_layout=True)
+    fig, axes = plt.subplots(1, 2, figsize=(12, .74*len(cases)+1.6), sharey=True, constrained_layout=True)
     bars(axes[0], data, cases, 'peak_mib', 'Peak memory of the process', 'MiB')
     bars(axes[1], data, cases, 'seconds', 'Wall time, 4 threads', 'seconds')
     handles, labels = axes[0].get_legend_handles_labels()
@@ -145,9 +149,9 @@ def charts():
         estimate = np.maximum([max(max(v) for v in r['estimate_db']) for r in fuzz], 1e-11)
         fig, ax = plt.subplots(figsize=(6.4, 5.2), constrained_layout=True)
         ax.scatter(estimate, error_, s=16, color=COLORS['skeleton'], alpha=.55, linewidths=0)
-        ax.axhline(1e-4, color=INK, linewidth=1); ax.axvline(5e-5, color=SOFT, linewidth=1, linestyle=(0, (4, 3)))
+        ax.axhline(1e-4, color=INK, linewidth=1); ax.axvline(1e-5, color=SOFT, linewidth=1, linestyle=(0, (4, 3)))
         ax.annotate('target: 1e-4 dB', (1.3e-11, 1.25e-4), fontsize=9, color=INK)
-        ax.annotate('estimate at which\na solve is repeated', (4e-5, 2e-11), fontsize=9, color=SOFT, ha='right')
+        ax.annotate('estimate at which\na solve is repeated', (8e-6, 2e-11), fontsize=9, color=SOFT, ha='right')
         ax.plot([1e-11, 1e-3], [1e-11, 1e-3], color=GRID, linewidth=1, zorder=0)
         ax.set(xscale='log', yscale='log', xlim=(1e-11, 1e-3), ylim=(1e-11, 1e-3))
         ax.set_xlabel("solver's own estimate, dB", fontsize=9, color=SOFT); ax.set_ylabel('true error against dense LU, dB', fontsize=9, color=SOFT)

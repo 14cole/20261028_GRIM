@@ -46,12 +46,16 @@ def scene(segments, impedances=(), dielectrics=()):
     return text+'IBCS_Resistances:\n%s\n\nDielectrics:\n%s\n' % ('\n'.join(impedances), '\n'.join(dielectrics))
 
 
+def snapshot_of(case):
+    from ghost_backend.geometry.io import build_geometry_snapshot, parse_geometry
+    return build_geometry_snapshot(*parse_geometry(case))
+
+
 def solve(case, frequency, method, degree=1, receivers=None, condition=False, threads=2, angles=None, strict=False,
-          **environment):
+          limits=None, **environment):
     """(fields [angle, polarization] or [angle, receiver, polarization], metadata). ``case`` is a name or a scene."""
     if '\n' in case:
-        from ghost_backend.geometry.io import build_geometry_snapshot, parse_geometry
-        snapshot, directory, units = build_geometry_snapshot(*parse_geometry(case)), None, 'meters'
+        snapshot, directory, units = snapshot_of(case), None, 'meters'
     else:
         from benchmark_twod_asymmetric import geometry
         snapshot, directory, _, units = geometry(case)
@@ -64,7 +68,7 @@ def solve(case, frequency, method, degree=1, receivers=None, condition=False, th
     if method == 'skeleton':
         environment['GHOST_COMPRESSED_FORMAT'] = 'skeleton'
     common = dict(material_base_dir=directory, geometry_units=units, strict_quality_gate=strict,
-                  compute_condition_number=condition)
+                  compute_condition_number=condition, quality_thresholds=limits)
     with patch.dict(os.environ, environment), execution_scope(options, limit_blas=True), compact_samples():
         if receivers is None:
             result = solve_monostatic_rcs_2d(snapshot, frequencies, angles, **common)
@@ -72,6 +76,17 @@ def solve(case, frequency, method, degree=1, receivers=None, condition=False, th
             result = solve_bistatic_rcs_2d(snapshot, frequencies, angles[::6], receivers, **common)
     fields = np.array([complex(s['rcs_amp_real'], s['rcs_amp_imag']) for s in result['samples']])
     return fields.reshape(-1, 2), result['metadata']
+
+
+def walls(size, wall, panels, inner, dielectrics):
+    """Two nested rectangles ``wall`` apart, the inner one of kind ``inner``; ``panels`` per (long, short) side."""
+    segments = []
+    for (kind, materials), extra in ((('3', '1 0'), 2*wall), (inner, 0)):
+        corners = box(size[0]+extra, size[1]+extra)
+        for i in range(4):
+            count = panels[1-i % 2]+(2 if extra else 0)
+            segments.append(('%s %d 0 %s' % (kind, count, materials), corners[[i, (i+1) % 4]], False))
+    return scene(segments, (), dielectrics)
 
 
 def evidence_of(meta):
@@ -151,11 +166,19 @@ class LinearAlgebra(unittest.TestCase):
         b = (left*np.logspace(0, -15, 40)) @ right.T
         solver = object.__new__(sk.SkeletonSolver)
         solver.tol = 1e-12
-        rows, p, more = solver._skeleton(b[:50].copy(), b[50:].copy())
+        rows, p, (more, lost) = solver._skeleton(b[:50].copy(), b[50:].copy())
         self.assertTrue(np.all(np.diff(rows) > 0))
         np.testing.assert_array_equal(p[rows], np.eye(len(rows)))
         self.assertLess(np.abs(p @ b[rows]-b[:50]).max(), 1e-12)
         self.assertLess(np.abs(more @ b[rows]-b[50:]).max(), 1e-12)
+        self.assertLess(lost.max(), 2e-12)
+        # A functional outside the span of the candidates is reported with the size of what is missing.
+        odd = b[50:].copy()
+        odd[3] += 1e-6*random_matrix(rng, 1, 80)[0]
+        _, _, (more, lost) = solver._skeleton(b[:50].copy(), odd.copy())
+        exact = np.linalg.norm(more[3] @ b[rows]-odd[3])
+        self.assertAlmostEqual(lost[3]/exact, 1, delta=.2)
+        self.assertLess(np.delete(lost, 3).max(), 2e-12)
 
     def test_tree_keeps_expensive_pairs_together(self):
         xy = np.column_stack([np.arange(200.), np.zeros(200)])
@@ -202,6 +225,27 @@ class Kernels(unittest.TestCase):
         inside, outside = green(r, delta, False)[0], green(np.maximum(r, 1e-3), None, False)[0]
         np.testing.assert_array_equal(inside[r >= .05], outside[r >= .05])
         self.assertLess(np.abs(np.diff(inside, 4)).max(), 1e-9)
+
+
+class Quadrature(unittest.TestCase):
+    def test_gauss_order_follows_the_tolerance(self):
+        """Coefficients of panels one length apart: the kernels ln r, its slopes and its second derivative."""
+        from ghost_backend.twod.basis import values
+
+        def coefficients(order, degree, shift, angle):
+            x, w = np.polynomial.legendre.leggauss(order)
+            t, turn = (x+1)/2, np.deg2rad(angle)
+            basis = np.asarray(values(t, degree), float).reshape(order, degree+1)*(w/2)[:, None]
+            gap = np.stack([t, 0*t], 1)[:, None]-np.stack([shift+t*np.cos(turn), 1+t*np.sin(turn)], 1)
+            nu, r2 = np.array([-np.sin(turn), np.cos(turn)]), (gap**2).sum(-1)
+            kernels = (np.log(r2)/2, gap @ nu/r2, gap[..., 1]/r2, nu[1]/r2-2*gap[..., 1]*(gap @ nu)/r2**2)
+            return np.array([basis.T @ k @ basis for k in kernels])
+        for degree in (1, 2, 3):
+            for tol in (1e-8, 1e-9, 1e-10, 1e-11):
+                order = sk.gauss_order(tol, degree)
+                worst = max(np.abs(coefficients(order, degree, *place)-coefficients(32, degree, *place)).max()
+                            for place in ((0, 0), (.3, 0), (.5, 30), (0, 10), (0, 90)))
+                self.assertTrue(tol/300 < worst < 5*tol or worst < 1e-13, (degree, tol, order, worst))
 
 
 class Fields(unittest.TestCase):
@@ -384,6 +428,42 @@ class Formulations(unittest.TestCase):
                                 1.05*plans[-1]['final_system'], name[:20])
         self.assertEqual(len(made[0].media[0]), 1)  # two bodies, each with a single law
 
+    def test_memory_plan_counts_regions_not_sheets(self):
+        real, models = skeleton_fields.storage_model, []
+
+        def storage_model(*args):
+            models.append(real(*args))
+            return models[-1]
+        # Every sheet and every material has a number of its own; what lies inside a cluster costs it nothing.
+        strips = [('1 0 1 0 0', [[.4*i, 0], [.4*i+.2, 0]], False) for i in range(12)]
+        rods = [('3 0 0 %d 0' % (i+1), box(.1, .1, .4*i)) for i in range(12)]
+        for segments in (strips, rods):
+            with patch.object(skeleton_fields, 'storage_model', storage_model):
+                _, meta = solve(scene(segments, IMPEDANCES, ['%d %g 0 1 0' % (i+1, 2+.1*i) for i in range(12)]), 1., 'skeleton')
+            self.assertEqual(meta['linear_backend'], 'cpu_skeleton')
+            self.assertGreater(models[-1]['media'], 11)
+            self.assertLess(models[-1]['joined'][0], 4*evidence_of(meta)['final'])
+
+    def test_boundary_densities(self):
+        # They need the default operator, whatever is selected.
+        from ghost_backend.twod.solver import compute_boundary_densities
+        scenes = dict(SCENES, strip=[('2 0 0 0 0', [[-.2, 0], [.2, .01]], False)])
+        served = 0
+        for name, segments in scenes.items():
+            for polarization in ('TE', 'TM'):
+                results = []
+                for setting in ({}, dict(GHOST_COMPRESSED_FORMAT='skeleton')):
+                    with patch.dict(os.environ, setting), execution_scope(dict(factorization='compressed')):
+                        try:
+                            result = compute_boundary_densities(snapshot_of(scene(segments, IMPEDANCES, DIELECTRICS)), 1.,
+                                                                30., polarization, geometry_units='meters')
+                            results.append((result['density_real'], result['density_imag']))
+                        except ValueError as exc:
+                            results.append(str(exc))
+                served += not isinstance(results[0], str)
+                self.assertEqual(*results, (name, polarization))
+        self.assertGreater(served, 12)
+
     def test_certified_run(self):
         from ghost_backend.geometry.io import build_geometry_snapshot, parse_geometry
         from ghost_backend.twod.solver import solve_monostatic_rcs_2d_certified
@@ -446,6 +526,38 @@ class Scenes(unittest.TestCase):
             self.assertLess(error_db(fields, solve(case, 1., 'dense')[0]).max(), limit)
         # Every represented coefficient, not only those of the sampled unknowns.
         self.assertLess(max(np.abs(x).max() for x in made[0].mismatch), 1e-8)
+
+    def test_walls_one_panel_thick(self):
+        # Panels just beyond the near zone need the most Gauss points, and only few of them are cut apart.
+        conductor, air = ('4', '1 0'), ('5', '1 2')
+        around = np.arange(0., 360., 2.).tolist()
+        a, length = 2*.0225*.299792458/(2*np.pi), 2*.0225*.299792458/(2*np.pi)/60
+        for case, frequency, angles in (
+                (walls((.0636, .00218), .000437, (146, 5), conductor, ['1 1.05 0 1 0']), .4, ([0.], around)),
+                (walls((.02841, .0009934), .0001991, (143, 5), conductor, ['1 1.5 0 1 0']), .1, (around, None)),
+                (walls((a, .3*a), 1.03*length, (60, 18), air, ['1 3 0 1 0', '2 1 0 1 0']), 1., (around, None))):
+            reference = solve(case, frequency, 'dense', angles=angles[0], receivers=angles[1])[0]
+            fields, meta = solve(case, frequency, 'skeleton', angles=angles[0], receivers=angles[1])
+            self.assertEqual((meta['linear_backend'], evidence_of(meta)['solves']), ('cpu_skeleton', 1))
+            error = error_db(fields, reference)
+            self.assertLess(error.max(), 2e-5)
+            self.assertLess(error.max(), skeleton_fields.SAFETY*max(evidence_of(meta)['estimated_error_db']))
+
+    def test_poor_candidates_are_completed(self):
+        # One value and one slope per panel do not determine its moments; no error estimate is needed to see that.
+        reference = solve('kite3', 1., 'dense')[0]
+        full, (change, made) = [], observed()
+        real = sk.SkeletonSolver._skeleton
+
+        def skeleton(solver, b, other=None):
+            full.append(other is not None)
+            return real(solver, b, other)
+        with change, patch.multiple(sk, CLOSE=0., FEW=lambda q: ([q//2], [q//2])), patch.object(
+                sk.SkeletonSolver, '_skeleton', skeleton):
+            fields, meta = solve('kite3', 1., 'skeleton')
+        self.assertEqual((meta['linear_backend'], evidence_of(meta)['solves']), ('cpu_skeleton', 1))
+        self.assertGreater(sum(full), 1.3*np.sum(made[0].tree.left < 0))
+        self.assertLess(error_db(fields, reference).max(), 1e-6)
 
     def test_places_where_panels_meet(self):
         square, third = box(.2, .2), [.3*np.array([np.cos(t), np.sin(t)]) for t in np.deg2rad([90, 210, 330])]
@@ -532,18 +644,22 @@ class Scenes(unittest.TestCase):
 class Acceptance(unittest.TestCase):
     """Which solves are returned, repeated or replaced, with a solver of given error and residual."""
     def attempts(self, cautious=1e-6, factor=.1, residual=1e-9, limit=None, **environment):
-        """((tolerance, finer) of every solve, accepted) for a cautious error in dB."""
-        seen, size = [], 10**(cautious/20)-1
+        """((tolerance, finer) of every solve, accepted) for a cautious error in dB.
+
+        ``cautious`` and ``residual`` may differ between the polarizations.
+        """
+        seen, size = [], 10**(np.broadcast_to(cautious, 2)/20)-1
 
         class Stub:
             def __init__(self, *args, tol, finer, **kwargs):
                 seen.append((tol, finer))
                 self.stats, self.condition = dict(elimination_error=1e-16), [1.]
-                self.error = [SimpleNamespace(size=np.full(3, size), factor=factor, bound=1.)]
-                self.residual = [np.full(3, residual)]
+                self.error = [SimpleNamespace(size=np.full(3, x), factor=factor, bound=1.) for x in size]
+                self.residual = [np.full(3, x) for x in np.broadcast_to(residual, 2)]
+                self.workers = 1
 
             def solve(self):
-                return np.ones((1, 3), complex)
+                return np.ones((2, 3), complex)
         shared = object.__new__(skeleton_fields.SharedSolve)
         shared.oracle = shared.xy = shared.checkpoint = shared.key = None
         shared.reason, shared.evidence = '', dict(solves=0)
@@ -554,17 +670,25 @@ class Acceptance(unittest.TestCase):
         return [(float('%.3g' % tol), finer) for tol, finer in seen], fields is not None
 
     def test_accepted(self):
-        self.assertEqual(self.attempts(), ([(1e-9, 0)], True))
-        self.assertEqual(self.attempts(cautious=.49e-4, residual=4.9e-7), ([(1e-9, 0)], True))
+        self.assertEqual(self.attempts(), ([(1e-10, 0)], True))
+        self.assertEqual(self.attempts(cautious=.99e-5, residual=4.9e-7), ([(1e-10, 0)], True))
 
     def test_cautious_error_decides(self):
-        # The corrected estimate would pass, the plain one times two does not.
-        self.assertEqual(self.attempts(cautious=.51e-4), ([(1e-9, 0), (1e-11, 2)], False))
+        # The corrected estimate would pass, the plain one times ten does not.
+        for cautious in (1.01e-5, (1.01e-5, 0), (0, 1.01e-5)):
+            self.assertEqual(self.attempts(cautious=cautious), ([(1e-10, 0), (1e-11, 2)], False))
 
     def test_residual_decides(self):
-        self.assertEqual(self.attempts(residual=5.1e-7), ([(1e-9, 0), (1e-11, 2)], False))
-        self.assertEqual(self.attempts(residual=1e-9, limit=1e-9), ([(1e-9, 0), (1e-11, 2)], False))
-        self.assertEqual(self.attempts(residual=4e-7, limit=1.), ([(1e-9, 0)], True))
+        for residual in (5.1e-7, (5.1e-7, 0), (0, 5.1e-7)):
+            self.assertEqual(self.attempts(residual=residual), ([(1e-10, 0), (1e-11, 2)], False))
+        self.assertEqual(self.attempts(residual=1e-9, limit=1e-9), ([(1e-10, 0), (1e-11, 2)], False))
+        self.assertEqual(self.attempts(residual=4e-7, limit=1.), ([(1e-10, 0)], True))
+
+    def test_deep_fields_count(self):
+        # An error of 1e-6 of the peak is large at -50 dB and ignored below -60 dB.
+        for level, expected in ((0, 1e-6), (-50, 10**-3.5), (-60, 1e-3), (-80, 1e-3)):
+            db = skeleton_fields.decibels(np.array([0, 1e-6]), np.array([1, 10**(level/20)]))
+            self.assertAlmostEqual(db/(20*np.log10(1+expected)), 1, 6)
 
     def test_other_tolerances(self):
         for tol, expected in (('1e-3', [(1e-3, 0), (1e-5, 2), (1e-7, 2), (1e-9, 2), (1e-11, 2)]),
@@ -618,6 +742,27 @@ class Fallback(unittest.TestCase):
             raise np.linalg.LinAlgError('singular matrix')
         self.replaced('singular matrix', fail)
 
+    def test_rounding_counts_as_residual(self):
+        def spoil(solver):
+            solver.rounding.append(1e-3)
+        with observed(spoil)[0]:
+            fields, meta = solve('kite3', 1., 'skeleton')
+        self.assertEqual(meta['linear_backend'], self.default)
+        self.assertTrue(any('sampled residual 1.0e-03' in x for x in meta['information']), meta['information'])
+
+    def test_quality_limit_of_one_polarization(self):
+        from ghost_backend.twod.solver import (solve_bistatic_rcs_2d_single_polarization,
+                                               solve_monostatic_rcs_2d_single_polarization)
+        from benchmark_twod_asymmetric import geometry
+        snapshot, directory, frequency, units = geometry('kite3')
+        options = dict(basis_order=1, mesh_strategy='global', factorization='compressed', assembly_threads=1)
+        for run, directions in ((solve_monostatic_rcs_2d_single_polarization, [ANGLES]),
+                                (solve_bistatic_rcs_2d_single_polarization, [ANGLES[:2], ANGLES])):
+            with patch.dict(os.environ, GHOST_COMPRESSED_FORMAT='skeleton'), execution_scope(options, limit_blas=True):
+                meta = run(snapshot, [1.], *directions, 'TE', geometry_units=units, material_base_dir=directory,
+                           strict_quality_gate=True, quality_thresholds=dict(residual_norm_max=1e-13))['metadata']
+            self.assertLess(meta['residual_norm_max'], 1e-13)
+
     def test_target_out_of_reach(self):
         meta = self.replaced('Estimated error', GHOST_SKELETON_TARGET_DB='1e-13')
         self.assertEqual(evidence_of(meta)['skeleton_attempt']['solves'], 2)
@@ -636,6 +781,73 @@ class Fallback(unittest.TestCase):
         from ghost_backend.compressed.skeleton_functionals import Unsupported
         with patch.object(sk.SkeletonSolver, 'solve', side_effect=Unsupported('not described')):
             self.replaced('not described')
+
+    def test_condition_beyond_the_limit(self):
+        # The sample may be too large: only the exact number may refuse a job. Limits as pairs are allowed.
+        case = scene(SCENES['dielectric'], IMPEDANCES, DIELECTRICS)
+        usual = solve(case, 1., 'compressed', degree=3, condition=True, limits=[('residual_norm_max', 1e-5)])[1]
+        sampled = solve(case, 1., 'skeleton', degree=3, condition=True)[1]
+        self.assertEqual(sampled['linear_backend'], 'cpu_skeleton')
+        exact = usual['condition_est_max']
+        self.assertGreater(sampled['condition_est_max'], 1.2*exact)
+        meta = solve(case, 1., 'skeleton', degree=3, condition=True, strict=True,
+                     limits=[('condition_est_max', 1.1*exact)])[1]
+        self.assertEqual(meta['linear_backend'], usual['linear_backend'])
+        self.assertAlmostEqual(meta['condition_est_max']/exact, 1, 6)
+        self.assertTrue(any('Sampled condition number' in x for x in meta['information']), meta['information'])
+
+    def test_memory_of_the_machine(self):
+        # Less than the reservation once the process has grown; the interpreter counts once.
+        ledger = SimpleNamespace(plan='before', stable=lambda: 1.)
+        ledger.limit = lambda: .4+ledger.plan['process_baseline_bytes']/1024**3
+        self.assertEqual(skeleton_fields.room(ledger), int(.525*1024**3))
+        self.assertEqual(ledger.plan, 'before')
+        ledger.stable = lambda: .3
+        self.assertEqual(skeleton_fields.room(ledger), int(.3*1024**3))
+        plans, real = [], skeleton_fields.forecast
+
+        def forecast(*args):
+            plans.append(real(*args))
+            return plans[-1]
+        with patch.object(skeleton_fields, 'forecast', forecast):
+            solve('kite3', 1., 'skeleton')
+            usual = plans[0]
+            change, made = observed()
+            self.assertEqual(usual['process_baseline_bytes'], skeleton_fields.BASELINE)
+            if usual['workers'] > 1:            # a machine with one core has no thread to spare
+                with change, patch.object(skeleton_fields, 'room', lambda ledger: usual['peak_bytes']-1):
+                    _, meta = solve('kite3', 1., 'skeleton')
+                self.assertEqual((plans[-1]['workers'], meta['linear_backend']), (usual['workers']-1, 'cpu_skeleton'))
+                self.assertEqual([solver.workers for solver in made], [usual['workers']-1])
+
+    def test_memory_of_tiny_panels(self):
+        # A finely faceted nose: all its panels are neighbours, which only the solver finds out.
+        a = np.linspace(-np.pi/2, np.pi/2, 501)
+        nose = np.column_stack([-.02*np.cos(a), .02*np.sin(a)])
+        case = scene([('2 0 0 0 0', np.vstack([nose, [[2, .02], [2, -.02]]])*.299792458)])
+        import tracemalloc
+        (change, made), plans, real = observed(), [], skeleton_fields.forecast
+
+        def forecast(*args):
+            plans.append(real(*args))
+            return plans[-1]
+        tracemalloc.start()
+        try:
+            with change, patch.object(skeleton_fields, 'forecast', forecast):
+                _, meta = solve(case, 1., 'skeleton', threads=1)
+            peak = tracemalloc.get_traced_memory()[1]
+        finally:
+            tracemalloc.stop()
+        self.assertEqual(meta['linear_backend'], 'cpu_skeleton')
+        joined, kept = made[0].near_load()
+        self.assertGreater(joined[0], 200)
+        largest = max(plans, key=lambda plan: plan['peak_bytes'])
+        self.assertGreater(largest['final_system'], made[0].stats['final'])
+        self.assertLess(peak, largest['peak_bytes']-skeleton_fields.BASELINE)
+        with patch.object(skeleton_fields, 'room', lambda ledger: plans[0]['peak_bytes']):
+            _, meta = solve(case, 1., 'skeleton', threads=1)
+        self.assertNotEqual(meta['linear_backend'], 'cpu_skeleton')
+        self.assertTrue(any('unknowns beside each other' in x for x in meta['information']), meta['information'])
 
     def test_memory_admission(self):
         from ghost_backend.compressed.skeleton_functionals import Unsupported

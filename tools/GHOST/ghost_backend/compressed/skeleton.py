@@ -22,7 +22,8 @@ instead. Two children merge through ``f_a = K_ab q_b + T_a f`` and
 rectangular LU with row pivoting, which is stable whatever S is.
 Unknowns whose panels touch or nearly touch another cluster are kept as
 explicit extra ports: their coupling is corrected to the true Galerkin
-coefficients, the only ones (with the leaf blocks) that are ever assembled.
+coefficients. Only these, the leaf blocks and the couplings of a few sampled
+unknowns (``Estimate``) are ever assembled.
 
 The plane wave and the far-field functional are a field and a source of the
 exterior medium, so they are known at the skeleton points too. Monostatic
@@ -30,7 +31,8 @@ amplitudes follow at the top of the tree without a downward pass, right-hand
 sides or densities. A cluster needs nothing from other clusters but the mesh:
 the tests that choose its points are sources on a circle around it and on the
 panels inside that circle, thinned with their distance. The tree is therefore
-eliminated depth first, and only one path of relations per thread is in memory.
+eliminated depth first: one path of relations per thread is in memory, and a
+few finished subtrees that wait for the merges above them.
 """
 import contextvars
 import math
@@ -47,6 +49,7 @@ from ghost_backend.compressed.skeleton_functionals import media_of, Panels, Unsu
 
 
 CORE_ORDER = 10
+GAIN = (2+math.sqrt(5))**2      # of one more Gauss point, for panels one length apart
 TINY = .02          # |k| x radius below which a body must fit into one leaf
 
 
@@ -188,6 +191,10 @@ class Points:
 
 
 CHUNK = 192
+PIECE = 32
+CLOSE = 3.5         # core lengths to other panels within which every Gauss point may become a skeleton point
+FEW = lambda q: ([1, q-2], [q//2])      # points of the other panels: values, slopes
+ROUNDING = 1e-14    # of an interpolated value, relative to the sum of its terms
 WIDTH, FILL = .9, .7
 
 
@@ -226,10 +233,32 @@ def _coupling(green, p, q):
     return out
 
 
+class Blocks:
+    """A sparse matrix as sum of (rows, columns, block); no block stands for the identity.
+
+    The media do not couple through the Green functions, so transfers and
+    exchanges have one block per medium and one for the explicit unknowns.
+    """
+    def __init__(self, shape, items):
+        self.shape, self.items = shape, [x for x in items if x[2] is None or x[2].size]
+
+    def after(self, x):
+        """x @ self"""
+        out = np.zeros((len(x), self.shape[1]), complex, order='F')
+        for rows, columns, b in self.items:
+            out[:, columns] += x[:, rows] if b is None else x[:, rows] @ b
+        return out
+
+    @property
+    def T(self):
+        return Blocks(self.shape[::-1], [(c, r, None if b is None else b.T) for r, c, b in self.items])
+
+
 def eliminate(g, h):
     """The relation among ``y`` that the equations ``g x + h y = 0`` leave.
 
     Its ``error`` is the backward error of the equations for one random solution.
+    ``g`` and ``h`` are overwritten.
     """
     n = g.shape[1]
     if not n:
@@ -241,10 +270,16 @@ def eliminate(g, h):
     for i, j in enumerate(swaps):
         if i != j:
             h[[i, j]] = h[[j, i]]
-    top = la.solve_triangular(lu[:n], h[:n], lower=True, unit_diagonal=True, overwrite_b=True, check_finite=False)
-    relation = Relation(h[n:]-lu[n:] @ top)
+    square, rest = np.asfortranarray(lu[:n]), np.asfortranarray(lu[n:])
+    lu = g = None
+    for start in range(0, h.shape[1], CHUNK):
+        part = slice(start, start+CHUNK)
+        h[:n, part] = la.solve_triangular(square, h[:n, part], lower=True, unit_diagonal=True, check_finite=False)
+        h[n:, part] -= rest @ h[:n, part]
+    rest = None
+    relation = Relation(h[n:])
     y = relation.solution(random)
-    x = la.solve_triangular(lu[:n], -(top @ y), check_finite=False)
+    x = la.solve_triangular(square, -(h[:n] @ y), check_finite=False)
     relation.error = backward_error((mixed[0], x), (mixed[1], y))
     return relation
 
@@ -278,9 +313,17 @@ class Relation:
                                      overwrite_b=True, check_finite=False)
 
     def full(self):
-        out = np.zeros(self.shape, self.x.dtype, order='F')
-        out[np.arange(self.shape[0]), self.solved] = 1
-        out[:, self.free] = self.x
+        return np.hstack(self.halves())
+
+    def halves(self):
+        """Coefficients of the amplitudes q and of the fields f."""
+        n, out = len(self.x), []
+        for low in (0, n):
+            part = np.zeros((n, n), self.x.dtype, order='F')
+            row, held = np.flatnonzero((self.solved >= low) & (self.solved < low+n)), (self.free >= low) & (self.free < low+n)
+            part[row, self.solved[row]-low] = 1
+            part[:, self.free[held]-low] = self.x[:, held]
+            out.append(part)
         return out
 
     def solution(self, random):
@@ -416,6 +459,18 @@ def circle_count(k, radius, rho, tol):
     return int(2*modes)+8
 
 
+def gauss_order(tol, degree):
+    """Gauss points per panel that keep the coefficients beyond the near zone to about ``tol``.
+
+    The worst pairs are parallel panels one length apart, as in a skin or a
+    slot about one panel wide: the error of their hypersingular coefficients is
+    about 2, 4 and 20 GAIN**-order for P1, P2 and P3, relative to those of
+    neighbouring panels. It is confined to the few such pairs that a cut
+    separates, where the error estimate is likely to miss it.
+    """
+    return max(5+degree, math.ceil(math.log(1/tol)/math.log(GAIN)+.3*(degree-1)))
+
+
 class Leaves:
     """Work shared by the leaves: element incidence of every medium."""
     def __init__(self, solver):
@@ -459,8 +514,11 @@ class Estimate:
     E |sum t|^2 = E(|sum w t|^2 - sum w^2 |t|^2 + sum w |t|^2). Residuals are
     corrected so over the rows, fields over all directions, one of which alone
     is too noisy. The corrected field error can be too small when errors add up
-    unseen, the plain one rarely is. Errors confined to a few pairs, such as
-    the quadrature just outside the near zone, can escape both.
+    unseen, the plain one rarely is. Errors confined to a few pairs can escape
+    both. The known sources of those are bounded by construction instead: the
+    quadrature just outside the near zone (``gauss_order``) and the moments of
+    single panels (``_leaf_points``). Near a sharp resonance a few unknowns
+    can still dominate; that is what ``skeleton_fields.SAFETY`` is for.
     """
     def __init__(self, error, weight, scale, shape):
         self.error, self.w = error, weight
@@ -506,7 +564,7 @@ class SkeletonSolver:
 
     ``tol``   residual allowed in an interpolated field, relative to a unit source
     ``leaf``  distinct unknown locations per leaf
-    ``order`` Gauss points per panel, plus ``finer`` when a solve is repeated
+    ``order`` Gauss points per panel (``gauss_order``), plus ``finer`` when a solve is repeated
     ``near``  panels closer than this many lengths use true Galerkin coefficients
     ``top``   clusters joined by the final dense system
     ``blunt`` smallest core, relative to the ordinary panel length, of a tiny panel
@@ -515,7 +573,7 @@ class SkeletonSolver:
     """
     ALPHA = 1.7
 
-    def __init__(self, oracle, xy, angles, receive=None, tol=1e-9, leaf=128, order=None, near=1., top=2,
+    def __init__(self, oracle, xy, angles, receive=None, tol=1e-10, leaf=128, order=None, near=1., top=2,
                  blunt=.25, tracers=64, finer=0, workers=1, batch=128, checkpoint=None):
         self.checkpoint = checkpoint or (lambda: None)
         self.oracle, self.sources = oracle, list(getattr(oracle, 'oracles', [oracle]))
@@ -531,7 +589,7 @@ class SkeletonSolver:
         if any([m.k for m in media] != waves for media in self.media):
             raise Unsupported('polarizations use different media')
         mesh = self.sources[0].mesh
-        self.panels = Panels(mesh, (order or 4+len(mesh.elements[0].node_ids))+finer)
+        self.panels = Panels(mesh, (order or gauss_order(tol, len(mesh.elements[0].node_ids)-1))+finer)
         self.xy = np.asarray(xy, float)
         span = float(np.hypot(*np.ptp(self.panels.xy.reshape(-1, 2), axis=0)))+2*self.panels.length.max()
         # Test circles of large clusters reach outside the scene.
@@ -623,11 +681,14 @@ class SkeletonSolver:
         centre = (p.p0+p.p1)/2
         kd = cKDTree(centre)
         reach = .5*p.length+near*self.extent+.5*p.length.max()
-        lists = kd.query_ball_point(centre, reach)
-        a = np.repeat(np.arange(ne), [len(x) for x in lists])
-        b = np.concatenate([np.asarray(x, int) for x in lists])
-        keep = _segment_distance(p.p0[a], p.p1[a], p.p0[b], p.p1[b]) < near*np.maximum(self.extent[a], self.extent[b])
-        a, b = a[keep], b[keep]
+        found = []
+        for start in range(0, ne, CHUNK):       # far more candidates than pairs beside a fine stretch
+            part = np.arange(start, min(start+CHUNK, ne))
+            lists = kd.query_ball_point(centre[part], reach[part])
+            a, b = np.repeat(part, [len(x) for x in lists]), np.concatenate([np.asarray(x, int) for x in lists])
+            keep = _segment_distance(p.p0[a], p.p1[a], p.p0[b], p.p1[b]) < near*np.maximum(self.extent[a], self.extent[b])
+            found.append((a[keep], b[keep]))
+        a, b = (np.concatenate(x) for x in zip(*found))
         a, b = np.r_[a, b], np.r_[b, a]
         # Panels -> unknowns, over every medium (a coating couples its faces).
         from scipy.sparse import coo_matrix
@@ -659,6 +720,23 @@ class SkeletonSolver:
         self.near_ptr = np.r_[0, np.cumsum(np.bincount(i, minlength=self.n))]
         self.position = np.empty(self.n, int); self.position[tree.order] = np.arange(self.n)
         self.leaf_of = leaf_of
+
+    def near_load(self):
+        """What the near pairs cost: ports of the largest pair of clusters joined at every level, and bytes kept."""
+        tree, i, j = self.tree, np.repeat(np.arange(self.n), np.diff(self.near_ptr)), self.near_j
+        if not len(i):
+            return [], 0
+        held = lambda x: np.bincount(np.unique(x[0]*self.n+x[1])//self.n, minlength=len(tree))
+        rows, columns = held((self.leaf_of[i], i)), held((self.leaf_of[i], j))
+        above, joined = self.leaf_of.copy(), []
+        for level in range(int(tree.level.max()), 0, -1):
+            deep = tree.level[above] > level
+            above[deep] = tree.parent[above[deep]]
+            cut = above[i] != above[j]
+            ports = held((above[i[cut]], i[cut]))
+            pair = np.bincount(tree.parent[1:]*(tree.level[1:] == level), ports[1:]*(tree.level[1:] == level))
+            joined.append(int(pair.max()))
+        return joined[::-1], int(16*len(self.sources)*(rows*columns).sum())
 
     def _places(self, dof, elem, leaf):
         """Locations of the unknowns for the tree, one for every tiny body that a leaf can take.
@@ -720,7 +798,7 @@ class SkeletonSolver:
         for r, c, u, k, v in ((i, j, ua, kab, vb), (j, i, ub, kba, va)):
             true = self._coefficients(r, c, index)/row[r][:, None]/col[c]
             at, to = np.searchsorted(self.tracers, r), np.searchsorted(self.tracers, c)
-            self.mismatch[index][np.ix_(at, to)] = u @ k @ v.T-true
+            self.mismatch[index][np.ix_(at, to)] = k.after(u) @ v.T-true
             self.column[index][:, to] += self._by_block(index, r, self.weight[at]*np.abs(true))
 
     def _by_block(self, index, rows, values):
@@ -865,10 +943,10 @@ class SkeletonSolver:
         """Pivoted QR of the test responses ``b`` (rows: candidate functionals).
 
         Returns the chosen rows (sorted), the interpolation of every candidate
-        from them and that of the functionals with responses ``other``. The
-        coefficients come from one triangular solve in the orthogonal basis: an
-        explicit pseudo-inverse of norm 1/tol would add errors of eps/tol.
-        ``b`` and ``other`` are overwritten.
+        from them and, for the functionals with responses ``other``, that and
+        its error for all tests together. The coefficients come from one
+        triangular solve in the orthogonal basis: an explicit pseudo-inverse of
+        norm 1/tol would add errors of eps/tol. ``b`` and ``other`` are overwritten.
         """
         a = b.T
         geqp3, unmqr = la.get_lapack_funcs(('geqp3', 'unmqr'), (a,))
@@ -880,17 +958,25 @@ class SkeletonSolver:
         p = np.zeros((len(b), rank), complex)
         p[rows, np.arange(rank)] = 1
         if not rank:
-            return rows, p, None if other is None else np.zeros((len(other), 0), complex)
+            return rows, p, None if other is None else (np.zeros((len(other), 0), complex), np.linalg.norm(other, axis=1))
         p[piv[rank:]] = la.solve_triangular(a[:rank, :rank], a[:rank, rank:], check_finite=False)[order].T
         if other is None:
             return rows, p, None
         c = other.T
         work = int(unmqr('L', 'C', a[:, :rank], tau[:rank], c, -1)[1][0].real)
         c = unmqr('L', 'C', a[:, :rank], tau[:rank], c, work, overwrite_c=True)[0]
-        return rows, p, la.solve_triangular(a[:rank, :rank], c[:rank], check_finite=False)[order].T
+        other = la.solve_triangular(a[:rank, :rank], c[:rank], check_finite=False)[order].T
+        return rows, p, (other, np.linalg.norm(c[rank:], axis=0)+ROUNDING*np.abs(other).sum(1))
 
     def _leaf_points(self, m, c, dofs):
-        """Skeleton points of a leaf and the interpolated panel moments."""
+        """Skeleton points of a leaf and the interpolated panel moments.
+
+        The points are chosen among all Gauss points of the panels beside others
+        and three functionals of every other panel. If these do not determine the
+        moments of a panel, all its points become candidates: its moments are sums
+        of them. Such an error would sit in the few couplings beside a cut, where
+        the sampled estimate can miss it.
+        """
         panels, (first, elems, _, _) = self.panels, self.leaves.uses[m]
         own = np.unique(_gather(first, elems, dofs)[0])
         if not len(own):
@@ -898,13 +984,8 @@ class SkeletonSolver:
         scale, q = self._scale(m, c), panels.order
         rows = self._gauss(own)
         tests, gap = self._neighbours(m, c, own)
-        close = gap < 3.5
         circle, waves = self._beyond(m, c, self.ALPHA*self.radius[c])
         slopes = self.slopes[m]
-        # Candidates: every Gauss point beside other panels, two values and a slope elsewhere.
-        keep_u, keep_n = np.tile(close[:, None], (1, q)), np.tile(close[:, None], (1, q))
-        keep_u[:, [1, q-2]] = True; keep_n[:, q//2] = True
-        keep_u, keep_n = np.flatnonzero(keep_u), np.flatnonzero(keep_n) if slopes else np.empty(0, int)
         nl, length = panels.weight.shape[1], panels.length[own][:, None, None]
 
         def moments(x):
@@ -927,8 +1008,12 @@ class SkeletonSolver:
         total += 0 if waves is None else len(waves)
         if not total:
             return None
-        width = max(160, (len(keep_u)+len(keep_n))//2)
+        full, width = gap < CLOSE, 160
         while True:
+            keep_u, keep_n = np.tile(full[:, None], (1, q)), np.tile(full[:, None], (1, q))
+            keep_u[:, FEW(q)[0]] = True; keep_n[:, FEW(q)[1]] = True
+            keep_u, keep_n = np.flatnonzero(keep_u), np.flatnonzero(keep_n) if slopes else np.empty(0, int)
+            width = max(width, (len(keep_u)+len(keep_n))//2)
             sketch = Sketch(total, width)
             for u, un in responses():
                 part = [u[keep_u], moments(u)]
@@ -938,10 +1023,16 @@ class SkeletonSolver:
                 sketch.add(np.vstack(part))
             b = sketch.result()
             held = len(keep_u)+len(keep_n)
-            chosen, _, moment = self._skeleton(b[:held], b[held:])
-            if sketch.exact or len(chosen) < .7*width:
+            chosen, _, (moment, lost) = self._skeleton(b[:held], b[held:])
+            if not sketch.exact and len(chosen) >= .7*width:
+                width *= 2
+                continue
+            lost = lost.reshape(-1, len(own), nl).max(2)/length[:, 0, 0]
+            lost[1:] *= scale
+            short = (lost.max(0) > self.tol) & ~full
+            if not short.any():
                 break
-            width *= 2
+            full |= short
         value = chosen < len(keep_u)
         both = Points.join([rows[keep_u[chosen[value]]],
                             Points.slopes(rows.xy, rows.nu, scale, rows.size)[keep_n[chosen[~value]-len(keep_u)]]])
@@ -988,8 +1079,16 @@ class SkeletonSolver:
             keep[owner, np.searchsorted(outside, partner)] = True
             corrections = []
             for index, b in enumerate(true):
-                e = b[at, len(dofs):]-self._separated(index, ports, outside)
-                corrections.append(np.where(keep[at], e, 0))
+                e = np.zeros((len(ports), len(outside)), complex)
+                along = np.argsort(self.position[ports])        # neighbours have the same partners
+                for start in range(0, len(ports), PIECE):
+                    i = along[start:start+PIECE]
+                    j = np.flatnonzero(keep[at[i]].any(0))
+                    j = j[np.argsort(self.position[outside[j]])]
+                    if len(j):
+                        gap = b[np.ix_(at[i], len(dofs)+j)]-self._separated(index, ports[i], outside[j])
+                        e[np.ix_(i, j)] = np.where(keep[np.ix_(at[i], j)], gap, 0)
+                corrections.append(e)
             self.near[c] = (ports, outside, corrections)
         skeleton = [self._leaf_points(m, c, dofs) for m in range(len(self.points))]
         for m, x in enumerate(skeleton):
@@ -1034,12 +1133,15 @@ class SkeletonSolver:
 
     def _separated(self, index, rows, cols):
         """Gauss-point coupling of single coefficients, all media."""
+        if len(cols) > 2*PIECE:
+            return np.hstack([self._separated(index, rows, cols[start:start+2*PIECE])
+                              for start in range(0, len(cols), 2*PIECE)])
         out = np.zeros((len(rows), len(cols)), complex)
         for m, medium in enumerate(self.media[index]):
             er, ra, rb = self.panels.moments(medium.row, rows)
             ec, ca, cb = self.panels.moments(medium.col, cols)
             if len(er) and len(ec):
-                g = block(self.green[m], self._gauss(er), self._gauss(ec), True, True)
+                g = block(self.green[m], self._gauss(er), self._gauss(ec), rb is not None, cb is not None)
                 for left, kernels in ((ra, g[:2]), (rb, g[2:])):
                     for right, kernel in zip((ca, cb), kernels):
                         if left is not None and right is not None:
@@ -1091,51 +1193,69 @@ class SkeletonSolver:
         sc = [len(x[0]) for x in built]+[len(ports)]
         oa, ob, oc = np.r_[0, np.cumsum(sa)], np.r_[0, np.cumsum(sb)], np.r_[0, np.cumsum(sc)]
         na, n, r = oa[-1], oa[-1]+ob[-1], oc[-1]
-        # Transfer T: children ports (a, then b) x ports of c. It holds the
-        # identity on the ports ``kept``; the others are ``surplus``.
-        t, kept = np.zeros((n, r), complex), np.empty(r, int)
-        for m, (_, p, rows) in enumerate(built):
-            place = np.r_[np.arange(oa[m], oa[m+1]), na+np.arange(ob[m], ob[m+1])]
-            t[place, oc[m]:oc[m+1]] = p
-            kept[oc[m]:oc[m+1]] = place[rows]
+        # Transfers of the children: their ports x ports of c. Those of c are the
+        # ``kept`` ones of both (a, then b), the others are ``surplus``.
+        kept = np.empty(r, int)
         where = np.full(self.n, -1)
         where[self.ports[a]] = np.arange(oa[-2], oa[-1]); where[self.ports[b]] = na+np.arange(ob[-2], ob[-1])
         kept[oc[-2]:] = where[ports]
-        t[kept[oc[-2]:], np.arange(oc[-2], r)] = 1
+        parts, own, first = ([], []), [slice(oc[m], oc[m+1]) for m in range(len(built))], where[ports] < na
+        for side, off, at in ((parts[0], oa, first), (parts[1], ob, ~first)):
+            side.append((where[ports][at]-(0 if off is oa else na), oc[-2]+np.flatnonzero(at), None))
+        for m, (_, p, rows) in enumerate(built):
+            place = np.r_[np.arange(oa[m], oa[m+1]), na+np.arange(ob[m], ob[m+1])]
+            kept[own[m]] = place[rows]
+            parts[0].append((slice(oa[m], oa[m+1]), own[m], p[:sa[m]]))
+            parts[1].append((slice(ob[m], ob[m+1]), own[m], p[sa[m]:]))
+        ta, tb = Blocks((na, r), parts[0]), Blocks((n-na, r), parts[1])
         surplus = np.ones(n, bool); surplus[kept] = False
         surplus = np.flatnonzero(surplus)
+        # Transposed transfer of the surplus: ports that c gives up act on nothing outside.
+        back = []
+        for m, (_, p, rows) in enumerate(built):
+            rest = np.ones(len(p), bool); rest[rows] = False
+            rest = np.flatnonzero(rest)
+            to = np.searchsorted(surplus, np.where(rest < sa[m], oa[m]+rest, na+ob[m]+rest-sa[m]))
+            back += [(own[m], to[start:start+CHUNK], p[rest[start:start+CHUNK]].T) for start in range(0, len(rest), CHUNK)]
         plain = self._between(a, b)
         result = []
         for index in range(len(self.sources)):
-            x, y = self.relation[a][index].full(), self.relation[b][index].full()
+            # A q + B f = 0 of the children, with f = K q of the other + T f of c.
+            xq, xf = self.relation[a][index].halves()
+            yq, yf = self.relation[b][index].halves()
             self.relation[a][index] = self.relation[b][index] = None
             kab, kba = self._near_blocks(index, a, b, plain)
             self._compare(index, a, b, kab, kba)
-            nb = n-na
-
-            def amplitudes(out, columns):
-                """Coefficients of the children's amplitudes ``columns``, the exchange included."""
-                i, j = np.flatnonzero(columns < na), np.flatnonzero(columns >= na)
-                ia, ib = columns[i], columns[j]-na
-                out[:na, i], out[na:, i] = x[:, ia], y[:, nb:] @ kba[:, ia]
-                out[:na, j], out[na:, j] = x[:, na:] @ kab[:, ib], y[:, ib]
             h = np.empty((n, 2*r), complex, order='F')
-            amplitudes(h[:, :r], kept)
-            h[:na, r:], h[na:, r:] = x[:, na:] @ t[:na], y[:, nb:] @ t[na:]
+            h[:na, r:] = ta.after(xf)
+            xk, xf = kab.after(xf), None
+            h[na:, r:] = tb.after(yf)
+            yk, yf = kba.after(yf), None
             g = np.empty((n, n-r), complex, order='F')
-            amplitudes(g, surplus)
-            x = y = kab = kba = None
+            # Coefficients of the amplitudes of b, then a, the exchange included; released one by one.
+            halves = [(0, xq, yk), (na, xk, yq)]
+            xq = xk = yq = yk = None
+            while halves:
+                low, upper, lower = halves.pop()
+                for out, columns in ((h, kept), (g, surplus)):
+                    at = np.flatnonzero((columns >= low) & (columns < low+upper.shape[1]))
+                    for to in np.array_split(at, 1+len(at)//CHUNK):
+                        out[:na, to], out[na:, to] = upper[:, columns[to]-low], lower[:, columns[to]-low]
+                upper = lower = None
             # q_kept = q_c - P^T q_surplus
-            g = la.blas.zgemm(-1, h[:, :r], t[surplus].T, 1, g, overwrite_c=True) if r and n > r else g
-            result.append(eliminate(g, h))
-            del g, h
+            for rows, columns, p in back:
+                if p.size:
+                    g[:, columns] -= h[:, rows] @ p
+            equations = [h, g]
+            g = h = None
+            result.append(eliminate(equations.pop(), equations.pop()))
         for m, x in enumerate(built):
             self.points[m][c] = x[0]
             self.points[m][a] = self.points[m][b] = None
         self.ports[c], self.relation[c] = ports, result
         self.rounding.extend(x.error for x in result)
         (i, ra), (j, rb) = self.traced.pop(a), self.traced.pop(b)
-        self.traced[c] = np.r_[i, j], [tuple(np.vstack([x @ t[:na], y @ t[na:]]) for x, y in zip(*pair))
+        self.traced[c] = np.r_[i, j], [tuple(np.vstack([ta.after(x), tb.after(y)]) for x, y in zip(*pair))
                                        for pair in zip(ra, rb)]
         del self.relation[a], self.relation[b]
 
@@ -1143,17 +1263,15 @@ class SkeletonSolver:
         """Skeleton points of cluster a observing those of cluster b."""
         sa, sb = self.sizes(a), self.sizes(b)
         oa, ob = np.r_[0, np.cumsum(sa)], np.r_[0, np.cumsum(sb)]
-        k = np.zeros((oa[-1], ob[-1]), complex)
-        for m in range(len(self.points)):
-            if sa[m] and sb[m]:
-                k[oa[m]:oa[m+1], ob[m]:ob[m+1]] = coupling(self.green[m], self.points[m][a], self.points[m][b])
-        return k
+        return Blocks((oa[-1], ob[-1]), [(slice(oa[m], oa[m+1]), slice(ob[m], ob[m+1]), coupling(
+            self.green[m], self.points[m][a], self.points[m][b])) for m in range(len(self.points)) if sa[m] and sb[m]])
 
     def _near_blocks(self, index, a, b, plain):
         """(K_ab, K_ba): the point coupling is symmetric, near corrections are not."""
-        ab, ba = plain.copy(), plain.T.copy()
-        for out, r, c in ((ab, a, b), (ba, b, a)):
+        result = []
+        for k, r, c in ((plain, a, b), (plain.T, b, a)):
             rows, cols = self.ports[r], self.ports[c]
+            corner = np.zeros((0, 0))
             if len(rows) and len(cols):
                 corner = np.zeros((len(rows), len(cols)), complex)
                 where = np.full(self.n, -1); where[cols] = np.arange(len(cols))
@@ -1167,8 +1285,9 @@ class SkeletonSolver:
                             at = by[np.searchsorted(ports[by], rows[i])]
                             corner[np.ix_(i, j[j >= 0])] = e[index][np.ix_(at, j >= 0)]
                 corner /= self.unit[index][0, rows][:, None]*self.unit[index][1, cols]
-                out[len(out)-len(rows):, out.shape[1]-len(cols):] = corner
-        return ab, ba
+            (n, l), items = k.shape, list(k.items)
+            result.append(Blocks(k.shape, items+[(slice(n-len(rows), n), slice(l-len(cols), l), corner)]))
+        return result
 
     # ---- driver -----------------------------------------------------------------
     def _cut(self):
@@ -1277,13 +1396,12 @@ class SkeletonSolver:
                 self._compare(index, cut[i], cut[j], kij, kji)
                 exchange[i, j], exchange[j, i] = kij, kji
             for i, a in enumerate(cut):
-                x = self.relation[a][index].full()
+                w[parts[i], parts[i]], f = self.relation[a][index].halves()
+                self.relation[a][index] = None
                 for j in range(len(cut)):
                     if j != i:
-                        w[parts[i], parts[j]] = x[:, len(x):] @ exchange.pop((i, j))
-                w[parts[i], parts[i]] = x[:, :len(x)]
-                fields.append(x[:, len(x):].copy())
-                self.relation[a][index] = x = None
+                        w[parts[i], parts[j]] = exchange.pop((i, j)).after(f)
+                fields.append(f)
             self.checkpoint()
             mix = np.random.default_rng(n).standard_normal((2, n))
             mixed = mix @ w

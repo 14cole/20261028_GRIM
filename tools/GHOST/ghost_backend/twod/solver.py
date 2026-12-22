@@ -4643,6 +4643,7 @@ def _polynomial_density_at_center(element, density):
 
 @shared_assembly
 @kernel_tables
+@skeleton_fields.needs_densities
 def compute_boundary_densities(
     geometry_snapshot: 'Dict[str, Any]',
     frequency_ghz: 'float',

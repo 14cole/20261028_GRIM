@@ -9,7 +9,7 @@ operator instead, and so does an equation without a separated description.
 Adaptive runs ask for densities only if the mesh has to be refined.
 Defaults are unchanged.
 
-``GHOST_SKELETON_TOLERANCE`` (1e-9) is the relative interpolation tolerance.
+``GHOST_SKELETON_TOLERANCE`` (1e-10) is the relative interpolation tolerance.
 The solver estimates its own field error from a sample of true coefficients.
 A solve is accepted if ``SAFETY`` times that is below ``GHOST_SKELETON_TARGET_DB``
 (1e-4 dB, for fields within 60 dB of the peak) and its sampled residual passes
@@ -26,20 +26,33 @@ from ghost_backend.execution.options import environment_value
 from ghost_backend.execution.runtime import ScopedValue
 
 
-SAFETY = 2.         # the estimate is a sample: see the study for its spread
+SAFETY = 10.        # the estimate is a sample: near a resonance 1 in 20 is ten times too small (see the study)
 RESIDUAL = 5e-7     # half the default limit of the quality gate (residual_norm_max)
+CONDITION = 1e6     # its default limit of the condition number (condition_est_max)
 TIGHTEST = 1e-11
 BLOCK = 128         # directions solved at a time
 MODEL = 'skeleton_v1'       # of the memory plan
-# The caller's own limit of the residual, if any (quality_thresholds).
-_LIMIT = ScopedValue('ghost_skeleton_residual_limit', default=None)
+BASELINE = 128*1024**2      # of the interpreter, part of every memory plan
+FORESEEN = 40       # near unknowns of two clusters that the model includes
+# The caller's own quality_thresholds, as given.
+_THRESHOLDS = ScopedValue('ghost_skeleton_quality_thresholds', default=None)
+_DENSITIES = ScopedValue('ghost_skeleton_densities', default=False)
 
 
 def selected():
     value = environment_value('GHOST_COMPRESSED_FORMAT', 'hmatrix').strip().lower()
     if value not in ('', 'hmatrix', 'skeleton'):
         raise ValueError('GHOST_COMPRESSED_FORMAT must be hmatrix or skeleton.')
-    return value == 'skeleton'
+    return value == 'skeleton' and not _DENSITIES.get()
+
+
+def needs_densities(function):
+    """Decorator: the function reads densities, so the default operator serves it from the start."""
+    @functools.wraps(function)
+    def run(*args, **kwargs):
+        with _DENSITIES.override(True):
+            return function(*args, **kwargs)
+    return run
 
 
 def declined():
@@ -65,20 +78,27 @@ def honor_quality(function):
 
     @functools.wraps(function)
     def run(*args, **kwargs):
-        given = signature.bind_partial(*args, **kwargs).arguments.get('quality_thresholds')
-        with _LIMIT.override((given or {}).get('residual_norm_max')):
+        with _THRESHOLDS.override(signature.bind_partial(*args, **kwargs).arguments.get('quality_thresholds')):
             return function(*args, **kwargs)
     return run
 
 
 def residual_limit():
     """Largest sampled residual accepted: half the limit that the caller will check."""
-    limit = _LIMIT.get()
-    return RESIDUAL if limit is None else min(RESIDUAL, .5*float(limit))
+    return min(RESIDUAL, .5*float(dict(_THRESHOLDS.get() or {}).get('residual_norm_max', 1)))
+
+
+def condition_limit():
+    """Largest sampled condition number that is reported.
+
+    The sample can be two or three times too large. A value beyond the limit
+    of the quality gate is left to the default operator, which computes it.
+    """
+    return float(dict(_THRESHOLDS.get() or {}).get('condition_est_max', CONDITION))
 
 
 def tolerance():
-    value = float(environment_value('GHOST_SKELETON_TOLERANCE', '1e-9'))
+    value = float(environment_value('GHOST_SKELETON_TOLERANCE', '1e-10'))
     if not (math.isfinite(value) and 1e-12 <= value <= 1e-3):
         raise ValueError('GHOST_SKELETON_TOLERANCE must lie between 1e-12 and 1e-3.')
     return value
@@ -142,6 +162,7 @@ class SharedSolve:
             solver = SkeletonSolver(self.oracle, self.xy, angles, observations, tol=tol, finer=finer,
                                     workers=workers, batch=min(BLOCK, configured_batch_size()),
                                     checkpoint=self.checkpoint)
+            solver.workers = admit_near_pairs(solver)
             return solver, solver.solve()
         try:
             solver, fields = run()
@@ -220,6 +241,10 @@ class SkeletonOperator:
         fields = self.shared.amplitudes(np.asarray(angles, float), observations)
         if fields is None:
             return None
+        if diagnostics is not None and not max(self.shared.condition) <= condition_limit():
+            self.shared.reason = 'Sampled condition number {:.1e} (limit {:g}).'.format(
+                max(self.shared.condition), condition_limit())
+            return None
         fields = fields[self.index]
         if diagnostics is not None:
             diagnostics.pop('condition_balance_blocks', None)
@@ -240,12 +265,13 @@ class SkeletonOperator:
 def storage_model(mesh, infos, layout=None):
     """What the ranks depend on, from the mesh: per bisection level and cluster, the size of its relation.
 
-    A cluster needs up to ``1.25 |k| L/pi`` functionals per medium for a contour of
-    length L (only the skin of a lossy medium counts), 20 per doubling of its
-    panels for the near fields of its neighbours, and its sampled and near
-    unknowns. A region whose conductors need two impedance laws counts twice
-    (``layout``: skeleton_functionals.two_laws). The last system is usually
-    half as large; studies/relaxed_backends compares the two.
+    A cluster needs up to ``1.25 |k| L/pi`` functionals for a contour of length L
+    in every medium that reaches beyond it (only the skin of a lossy medium
+    counts), 20 per doubling of its panels for the near fields of its neighbours,
+    and its sampled and a few near unknowns (``admit_near_pairs`` counts them once
+    they are known). A region whose conductors need two impedance laws counts twice
+    (``layout``: skeleton_functionals.two_laws). The last system is usually half
+    as large; studies/relaxed_backends compares the two.
     """
     from ghost_backend.compressed.skeleton_functionals import two_laws
     nodes = np.array([node.xy for node in mesh.nodes], float)
@@ -275,10 +301,27 @@ def storage_model(mesh, infos, layout=None):
             by = c[np.argsort(centre[c, np.argmax(np.ptp(centre[c], axis=0))])] if len(c) > 1 else c
             halves += [by[:len(by)//2], by[len(by)//2:]]
         clusters = halves
-        sizes = [twice @ (1.25*np.abs(k)/np.pi*np.minimum(member[:, c] @ length[c], skin)
-                          + 20*np.log2(1+member[:, c].sum(1)))+40+64/len(clusters) for c in clusters]
+        sizes = [(twice*(member[:, c].sum(1) < member.sum(1))) @ (
+            1.25*np.abs(k)/np.pi*np.minimum(member[:, c] @ length[c], skin)
+            + 20*np.log2(1+member[:, c].sum(1)))+40+64/len(clusters) for c in clusters]
         levels.append(np.add(sizes[::2], sizes[1::2]).max())     # the largest pair to be joined
     return dict(joined=[int(x) for x in levels] or [2*len(length)], media=int(twice.sum()))
+
+
+def room(ledger):
+    """Bytes that admission will grant now to a plan with the interpreter's ``BASELINE`` in it.
+
+    The reservation of the request, or less where the memory of the machine is
+    short: this process may have grown since the reservation was made.
+    """
+    from ghost_backend.twod.solver import _solve_memory_limit_gb
+    if ledger is None:
+        return int(_solve_memory_limit_gb()*1024**3)
+    plan, ledger.plan = ledger.plan, dict(process_baseline_bytes=BASELINE)
+    try:
+        return int(min(ledger.stable(), ledger.limit())*1024**3)
+    finally:
+        ledger.plan = plan
 
 
 def forecast(n, d, count, batch, threads, resources, reservation=math.inf):
@@ -293,17 +336,52 @@ def forecast(n, d, count, batch, threads, resources, reservation=math.inf):
         # The last system with a few arrays of right-hand sides, or one merge per thread
         # with the path below it. A leaf takes tens of MiB, more with several unknowns per node.
         at_once = np.minimum(workers, 2.**np.arange(len(joined)))
-        work = max(16*(4.5*joined[0]+5*block+2*64)*joined[0],
+        work = max(16*(5.2*joined[0]+5*block+2*64)*joined[0],
                    (at_once[1:]*16*6*joined[1:]**2).max(initial=0) if workers > 1 else 0)
         peak = int(math.ceil(overhead+work+workers*(32+16*(d/n)**2)*MIB))
         if peak <= reservation:
             break
     phases = dict.fromkeys(('assembly', 'factorization', 'solve'), peak)
     return dict(model=MODEL, peak_bytes=peak, system_dofs=int(d), phase_bytes=phases,
-                nonstorage_phase_bytes=dict(phases), process_geometry_bytes=int(overhead),
+                nonstorage_phase_bytes=dict(phases), process_baseline_bytes=BASELINE, process_geometry_bytes=int(overhead),
                 operator_bytes=0, operator_allowance_bytes=0, resident_operator_bytes=0, temporary_disk_bytes=0,
                 final_system=int(joined[0]), workers=workers, storage_fits=True, sampled=False, samples=0,
                 storage_policy='no_operator_storage')
+
+
+def admit_near_pairs(solver):
+    """Threads that fit now that the near unknowns of every cluster are known.
+
+    Hundreds of tiny panels within one ordinary panel length keep each other as
+    ports. ``storage_model`` cannot foresee that; it is refused here if there is
+    no room, before anything is assembled.
+    """
+    from ghost_backend.compressed.skeleton_functionals import Unsupported
+    from ghost_backend.execution.cpu import current_state
+    from ghost_backend.execution.memory_budget import current, record_plan
+    ledger, state = current(), current_state()
+    resources = getattr(state, 'current_resources', None) or {}
+    plan = (ledger.plan if ledger is not None else None) or {}
+    if plan.get('model') != MODEL or not resources.get('skeleton_storage'):
+        return solver.workers
+    near, kept = solver.near_load()
+    model = list(resources['skeleton_storage']['joined'])
+    count = max(len(model), len(near))
+    model += [model[-1]]*(count-len(model)); near += [0]*(count-len(near))
+    resources = dict(resources, skeleton_storage=dict(joined=[a+max(b-FORESEEN, 0) for a, b in zip(model, near)]))
+    limit = room(ledger)
+    new = forecast(resources['nodes'], resources['system_dofs'], max(1, getattr(state, 'n_rhs', 256)), solver.batch,
+                   solver.workers, resources, limit-kept)
+    new['peak_bytes'] += kept
+    if new['peak_bytes'] > max(limit, plan['peak_bytes']):
+        raise Unsupported('{} unknowns beside each other need {:.2f} GiB; {:.2f} GiB are available'.format(
+            near[0], new['peak_bytes']/1024**3, limit/1024**3))
+    if new['peak_bytes'] > plan['peak_bytes']:
+        new['phase_bytes'] = dict.fromkeys(new['phase_bytes'], new['peak_bytes'])
+        new['nonstorage_phase_bytes'] = dict(new['phase_bytes'])
+        record_plan(new)
+        state.memory_estimates.append(new)
+    return new['workers']
 
 
 def readmit():

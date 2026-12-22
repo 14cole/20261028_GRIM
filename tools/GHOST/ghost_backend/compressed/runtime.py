@@ -79,8 +79,7 @@ def planned_forecast(n, d, count, batch, threads, resources, safety=1., floor_gb
     from ghost_backend.execution.memory_budget import current
     from ghost_backend.twod.solver import _solve_memory_limit_gb
     if resources.get('skeleton_storage') and not submission_planning and skeleton_fields.selected():
-        ledger = current()
-        reservation = int((ledger.stable() if ledger is not None else _solve_memory_limit_gb())*GIB)
+        reservation = skeleton_fields.room(current())
         plan = skeleton_fields.forecast(n, d, count, batch, threads, resources, reservation)
         if plan['peak_bytes'] <= reservation:
             return plan
@@ -90,7 +89,7 @@ def planned_forecast(n, d, count, batch, threads, resources, safety=1., floor_gb
         if other['peak_bytes'] >= plan['peak_bytes'] or not other.get('storage_fits', True):
             return plan
         return dict(other, skeleton_declined='The skeleton solver needs {:.2f} GiB, the default operator {:.2f} GiB; '
-                    '{:.2f} GiB are reserved.'.format(*(x/GIB for x in (plan['peak_bytes'], other['peak_bytes'], reservation))))
+                    '{:.2f} GiB are available.'.format(*(x/GIB for x in (plan['peak_bytes'], other['peak_bytes'], reservation))))
     if (resources.get('hmatrix_pressure_candidate') is not None
             and resources.get('compressed_storage', {}).get('hmatrix')):
         # The identity-checked TM partner already exists. Reprice its actual

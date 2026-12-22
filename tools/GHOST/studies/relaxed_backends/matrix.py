@@ -21,11 +21,13 @@ HERE = Path(__file__).resolve().parent
 LOOSENED = ['--batch', '64', '--plugin', str(HERE/'loosened.py')+':install']
 for setting in ('tol=1e-8', 'leaf=64', 'rhs=1e-12', 'refine=1e-12', 'pre=1e-8', 'upgrade=1e-10'):
     LOOSENED += ['--param', setting]
+SINGLE = ['--batch', '64', '--plugin', str(HERE/'tracks/single/plug.py')+':install']
 METHODS = {                         # factorization, environment, harness options
     'dense': ('dense', {}, []),
     'hmatrix': ('compressed', {}, []),
     'hmatrix-batch64': ('compressed', {}, ['--batch', '64']),
     'hmatrix-loosened': ('compressed', {}, LOOSENED),
+    'hmatrix-single': ('compressed', {}, SINGLE),
     'skeleton': ('compressed', {'GHOST_COMPRESSED_FORMAT': 'skeleton'}, []),
 }
 
@@ -42,6 +44,7 @@ def main():
     p.add_argument('--out', required=True); p.add_argument('--refs', required=True)
     p.add_argument('--cases', nargs='+', required=True); p.add_argument('--methods', nargs='+', required=True)
     p.add_argument('--threads', type=int, default=4); p.add_argument('--degree', type=int, default=1)
+    p.add_argument('--angles', type=int, default=361)
     p.add_argument('--repeat', type=int, default=1); p.add_argument('--timeout', type=float, default=3600)
     a = p.parse_args()
     out, refs = Path(a.out), Path(a.refs)
@@ -50,19 +53,19 @@ def main():
     if out.exists():
         for line in out.read_text().splitlines():
             r = json.loads(line)
-            done.add((r['case'], r['label'], r['threads'], r['degree'], r['run']))
+            done.add((r['case'], r['label'], r['threads'], r['degree'], r['angles'], r['run']))
     for run in range(a.repeat):
         for case in a.cases:
             for label in a.methods:
-                if (case, label, a.threads, a.degree, run) in done:
+                if (case, label, a.threads, a.degree, a.angles, run) in done:
                     continue
                 method, environment, extra = method_of(label)
-                stem = '%s.p%d' % (case.replace(':', '_'), a.degree)
+                stem = '%s.p%d.%d' % (case.replace(':', '_'), a.degree, a.angles)
                 dense, fine = refs/(stem+'.dense.npz'), refs/(stem+'.hmatrix.npz')
                 report = refs/'last.json'
                 report.unlink(missing_ok=True)
                 command = [sys.executable, str(HERE/'harness.py'), case, method, '--threads', str(a.threads),
-                           '--degree', str(a.degree), '--json', str(report), '--verbose', *extra]
+                           '--degree', str(a.degree), '--angles', str(a.angles), '--json', str(report), '--verbose', *extra]
                 own = dense if label == 'dense' else fine if label == 'hmatrix' else None
                 if own is not None and not own.exists():
                     command += ['--save', str(own)]
@@ -77,7 +80,7 @@ def main():
                 except subprocess.TimeoutExpired:
                     failure = 'timeout'
                 row = json.loads(report.read_text()) if report.exists() and not failure else dict(failure=failure)
-                row.update(case=case, label=label, threads=a.threads, degree=a.degree, run=run, load=load,
+                row.update(case=case, label=label, threads=a.threads, degree=a.degree, angles=a.angles, run=run, load=load,
                            reference=None if reference is None else reference.name)
                 with out.open('a') as f:
                     f.write(json.dumps(row)+'\n')

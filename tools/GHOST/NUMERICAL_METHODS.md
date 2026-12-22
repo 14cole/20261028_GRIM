@@ -722,29 +722,40 @@ peak memory. An audit holds extra dense data and is unsuitable for timing.
 refinement of a 2D Compressed solve with one elimination over a tree of
 clusters. The default `hmatrix` is unchanged. Each cluster keeps a few skeleton
 points per medium. They reproduce the waves of its unknowns outside the cluster
-to `GHOST_SKELETON_TOLERANCE` (default `1e-9`), and the same points serve both
-polarizations, rows and columns. Clusters are eliminated from the leaves up.
+to `GHOST_SKELETON_TOLERANCE` (default `1e-10`), and the same points serve both
+polarizations, rows and columns. The number of Gauss points per panel follows
+from the same tolerance (8 for P1 by default), so that panels one length apart,
+as in a thin skin or slot, are integrated as accurately. Clusters are eliminated
+from the leaves up.
 The far fields come out of the last merge, so neither the matrix, its factors
 nor the densities are stored. Peak RAM is close to that of the largest merge.
 
 **Error control.** 64 unknowns are kept through all merges, some of them at
 corners, open ends and junctions. The solver compares their coefficients and
 plane-wave moments with exact ones and derives an error estimate for every
-field. It accepts a solve if twice the largest estimate is within
+field. It accepts a solve if ten times the largest estimate is within
 `GHOST_SKELETON_TARGET_DB` (default `1e-4` dB, for fields within 60 dB of the
-peak) and the residual is within half the limit of the quality gate. Otherwise
-the solve repeats with two more Gauss points per panel and a tolerance 100
-times smaller, down to `1e-11`; with the default tolerance that is one repeat.
+peak) and the residual is within 5e-7, or half the limit of the quality gate if
+that is smaller. Otherwise the solve repeats with two more Gauss points per panel
+and a tolerance 100 times smaller, but at least `1e-11`; with the default
+tolerance that is one repeat.
 If the last solve fails too, the default operator takes over, after its memory
 has been admitted.
 
 * The estimate is a sample and not a bound. An error confined to a few
-  unknowns can escape it.
+  unknowns can escape it. The two known sources of such errors are bounded
+  without the sample: the Gauss order follows the tolerance, and a leaf adds
+  candidate points until they determine every integral over its panels. Close
+  to a sharp resonance a few unknowns can still dominate. There about one
+  sample in twenty was ten times too small, hence the factor of ten.
 * `residual_norm_max` is the sampled residual of the exact equations for the
   represented solution, plus the backward error of the eliminations.
 * `condition_est_max` is sampled too, from the exact columns of the sampled
   unknowns and the same columns of the inverse. Pinned sheet ends do not count.
-  It can miss the worst column. Certified and survey runs use this estimate.
+  It can miss the worst column, and it can also be two to three times too
+  large. If a requested estimate exceeds the limit of the quality gate, the
+  default operator takes over and computes the exact number. Certified and
+  survey runs use this estimate.
 * The evidence of a run lists the tolerance, the number of solves, the
   estimates and the skeleton sizes. If the default operator took over, its
   evidence holds the reason as `skeleton_fallback`, and the run reports it as
@@ -755,14 +766,17 @@ coefficient-based 2D formulations with P1 to P3 elements. These use the default
 operator instead:
 
 * requests for densities. Adaptive meshing needs them only to refine a mesh, so
-  it solves first without them, and once more if the convergence check fails
+  it solves first without them, and once more if the convergence check fails.
+  The boundary-density view always uses the default operator
 * thin-coating sources without a separated description
 * bodies with a radius below 0.02/|k| that have too many unknowns for one leaf,
   where splitting the body would lose digits
 
 Memory admission uses a rank model for this solver on the compute host. If the
-plan exceeds the reservation, the solve uses fewer threads, and then the default
-operator if only that fits. A submission forecast still prices the default
+plan exceeds the reservation, or the memory that is still free, the solve uses
+fewer threads, and then the default operator if only that fits. The plan is
+revised once the near neighbours of every cluster are known: hundreds of tiny
+panels within one ordinary panel length need more than the model foresees. A submission forecast still prices the default
 operator. Amplitudes are solved at most 128 directions at a time, so memory
 hardly depends on the number of angles. See
 [the study](studies/relaxed_backends/README.md) for measurements, limits and
