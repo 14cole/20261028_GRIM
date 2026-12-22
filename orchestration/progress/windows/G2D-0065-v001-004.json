@@ -1,0 +1,12 @@
+{
+  "id": "G2D-0065",
+  "revision": 1,
+  "sequence": 4,
+  "actor": "windows",
+  "expected": "fdb2f59d10f6ccdf90586f5c06efe1a4f7e09f94efe403519e3ec06f4d7b23d3",
+  "state": "running",
+  "at": "2026-12-22T19:40:49Z",
+  "summary": "Verified 160 isolated Windows processes for 20 cases at 1 and 4 threads. Candidate passed all 28,880 columns. At each thread count stock missed 4494 equilibrated and 1425 field checks, frozen missed 1683 and 727. No physical misses. Identical miss masks across budgets. Independent full-row replay changed no decisions. All 42 comparable G2D-0062 fields and 168 solution batches matched byte for byte.",
+  "evidence": "-",
+  "next": "Force the tiled route and test correction, checked storage, recovery and reciprocity. Keep paired timing and large runs conditional on positive-path accuracy and headroom."
+}

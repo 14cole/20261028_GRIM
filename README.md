@@ -4,7 +4,7 @@
 
 Repository snapshot **2026-12-22T19:21:57Z** · [main 9031e3af](https://github.com/14cole/20261028_GRIM/commit/9031e3af37857db4cd78c330b57722d0f03885a4)
 
-Ledger evaluated **2026-12-22T19:30:28Z**. Reports expire after 24 hours. This page is a snapshot. Treat older activity as unconfirmed even if the label has not refreshed.
+Ledger evaluated **2026-12-22T19:40:49Z**. Reports expire after 24 hours. This page is a snapshot. Treat older activity as unconfirmed even if the label has not refreshed.
 
 ## Assignments
 
@@ -122,8 +122,8 @@ Next — Audits, then alternating timing pairs on the seven frozen cases, nine f
 
 **[G2D-0065](orchestration/assignments/G2D-0065-v001.json) · P1 · windows · running**<br>
 Persistent only · Native Windows validation of G2D-0063<br>
-[windows · 2026-12-22T19:25:02Z](orchestration/progress/windows/G2D-0065-v001-003.json) — All six transfer cases passed on the candidate at one thread. Frozen xfer\_skew missed 361 equilibrated and 307 field checks, xfer\_p2 missed 361 and 238. Retained the stop after job 38. An observer assumed eligible P1 calls on P2. Both libraries loaded, the P2 near path correctly delegated all 7734 pairs to stock, and the proxy was active. Verified all original bytes and resumed at job 39 without repeating a solve.<br>
-Next — Complete remaining asymmetric cases and all 20 at four threads. Guard the P2 dispatch by exact scene, degree and counters and keep the original failed observer seal.
+[windows · 2026-12-22T19:40:49Z](orchestration/progress/windows/G2D-0065-v001-004.json) — Verified 160 isolated Windows processes for 20 cases at 1 and 4 threads. Candidate passed all 28,880 columns. At each thread count stock missed 4494 equilibrated and 1425 field checks, frozen missed 1683 and 727. No physical misses. Identical miss masks across budgets. Independent full-row replay changed no decisions. All 42 comparable G2D-0062 fields and 168 solution batches matched byte for byte.<br>
+Next — Force the tiled route and test correction, checked storage, recovery and reciprocity. Keep paired timing and large runs conditional on positive-path accuracy and headroom.
 
 **[G2D-0017](orchestration/assignments/G2D-0017-v001.json) · P2 · windows · waiting for G2D-0006**<br>
 Validate adjacent-panel assembly on asymmetric native Windows cases<br>
@@ -406,7 +406,7 @@ Next — Carry the coating counterexamples into accuracy screening. Keep full co
 ## Session reports
 
 - **cloud** · reported 2026-12-22T19:30:28Z · G2D-0064 · completed
-- **windows** · reported 2026-12-22T19:25:02Z · G2D-0065 · running
+- **windows** · reported 2026-12-22T19:40:49Z · G2D-0065 · running
 - **claude** · reported 2026-12-22T19:23:54Z · G2D-0064 · review_requested
 
 ## Open pull requests
