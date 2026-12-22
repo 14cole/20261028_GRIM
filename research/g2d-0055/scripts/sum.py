@@ -26,6 +26,7 @@ def line(name,s,fs=1.,th=1,mode='compressed'):
         elif isinstance(d,list):
             for v in d:dig(v)
     dig(m);seen=[]
+    out['solve']=[{k:c.get(k) for k in('refinement_steps','max_refinements')} for c in (m.get('compressed_factors') or [])]
     for c in found:
         key=(c['retained_bytes'],c['scaled_sampled_row_error'])
         if key in seen:continue

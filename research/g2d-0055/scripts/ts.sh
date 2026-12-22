@@ -1,0 +1,1 @@
+cd "$(dirname "$0")/$1"; export OPENBLAS_NUM_THREADS=1; for t in "${@:2}"; do timeout 1200 ../venv/bin/python -m unittest tests.$t > ../ts-$1-$t.txt 2>&1; echo "$1 $t rc=$? $(tail -3 ../ts-$1-$t.txt | tr '\n' ' ')"; done
