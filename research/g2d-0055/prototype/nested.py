@@ -436,7 +436,7 @@ def distances(tree, far, alpha):
     return rho
 
 
-SLACK = float(os.environ.get("X_SLACK", "0.1"))
+SLACK = float(os.environ.get("X_SLACK", "0.03"))
 
 
 def _limits(tree, order, media, other, scale, waves, rho, target):
