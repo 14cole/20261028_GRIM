@@ -21,7 +21,7 @@ def selected():
 
 
 def tolerance():
-    value = float(environment_value('GHOST_SKELETON_TOLERANCE', '1e-7'))
+    value = float(environment_value('GHOST_SKELETON_TOLERANCE', '1e-8'))
     if not (math.isfinite(value) and 1e-12 <= value <= 1e-3):
         raise ValueError('GHOST_SKELETON_TOLERANCE must lie between 1e-12 and 1e-3.')
     return value
