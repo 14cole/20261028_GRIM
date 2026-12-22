@@ -465,6 +465,9 @@ def _limits(tree, order, media, other, scale, waves, rho, target):
     return target*np.sqrt(m/n)/np.maximum(outer, 1e-300)
 
 
+TRUNC = float(os.environ.get("X_TRUNC", "0.1"))
+
+
 class Plan:
     """Geometry decisions shared by the targets; raises Unsupported to keep the stock lists."""
     def __init__(self, oracle, targets):
@@ -492,7 +495,7 @@ def fill(plan, oracle, targets, scales, fit_scales, svd_fraction, count, partner
         terms = []
         for t, (media, _) in enumerate(plan.media):
             limits = _limits(tree, order, media, other, fit_scales[t][1-which], plan.waves, rho,
-                             targets[t].tolerance*scales[t]*svd_fraction*SLACK)
+                             targets[t].tolerance*scales[t]*svd_fraction*SLACK*TRUNC)
             for m in media:
                 seen = np.r_[0, np.cumsum(getattr(m, other)['has'][order])]
                 present = seen[-1] - (seen[tree.stop] - seen[tree.start]) > 0
@@ -536,7 +539,7 @@ def fill(plan, oracle, targets, scales, fit_scales, svd_fraction, count, partner
             core = np.hstack(parts)
             u, sigma, vh = la.svd(core, full_matrices=False, check_finite=False)
             tail = np.hypot.accumulate(sigma[::-1])[::-1]
-            limit = targets[t].tolerance*scales[t]*math.sqrt(m/w)*svd_fraction
+            limit = targets[t].tolerance*scales[t]*math.sqrt(m/w)*svd_fraction*TRUNC
             rank = int(np.count_nonzero(tail > limit))
             left = R.expand(a, u[:, :rank]*sigma[:rank])
             right, at, to = np.empty((rank, w), complex), 0, 0
