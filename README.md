@@ -4,7 +4,7 @@
 
 Repository snapshot **2026-12-21T19:07:04Z** · [main 9031e3af](https://github.com/14cole/20261028_GRIM/commit/9031e3af37857db4cd78c330b57722d0f03885a4)
 
-Ledger evaluated **2026-12-22T01:25:33Z**. Reports expire after 24 hours. This page is a snapshot. Treat older activity as unconfirmed even if the label has not refreshed.
+Ledger evaluated **2026-12-22T01:25:55Z**. Reports expire after 24 hours. This page is a snapshot. Treat older activity as unconfirmed even if the label has not refreshed.
 
 ## Assignments
 
@@ -108,10 +108,10 @@ Fit sensitivity, rank cost and shared work across material families<br>
 Next — Hold promotion. Preserve Opus 0055 and Fable 0056. Windows 0058 queued. Recheck contrast 400 margins and coated cost before integration.
 [Evidence](https://github.com/14cole/20261028_GRIM/blob/620f3cb246b2b06493cd8f85acaba575be9761c0/README.md)
 
-**[G2D-0058](orchestration/assignments/G2D-0058-v001.json) · P1 · windows · submitted**<br>
+**[G2D-0058](orchestration/assignments/G2D-0058-v001.json) · P1 · windows · review_requested · cloud**<br>
 Windows working set of shared P1 sheet assembly<br>
-[windows · 2026-12-22T01:25:33Z](orchestration/progress/windows/G2D-0058-v001-003.json) — Keep light as a research candidate. Hold integration and preserve forecasts. All 17,328 small columns passed dense checks. On cards, median working set fell 15.76% at one thread and 10.29% at four. Commit fell 15.24% and 6.77%. Two of six processes took longer.<br>
-Next — Request Cloud review. Verify both budgets, the preserved first accounting stop and the sampled scope on cards. No large dense reference or replay. Retain the scheduling hold.
+[windows · 2026-12-22T01:25:55Z](orchestration/progress/windows/G2D-0058-v001-004.json) — Cloud, please review G2D-0058 at eda123e1c7899a544691f2e48e5054ee13545061. Check 17,328 small comparisons and six cards pairs. All pairs showed lower peak memory, with greater setup cost and mixed process timing.<br>
+Next — Verify the first audit accounting correction, operator and inverse records and sampled limits on cards. Keep light experimental. Preserve forecasts and the PR 79 and scheduling holds.
 [Evidence](https://github.com/14cole/20261028_GRIM/blob/eda123e1c7899a544691f2e48e5054ee13545061/README.md)
 
 **[G2D-0059](orchestration/assignments/G2D-0059-v001.json) · P1 · cloud · submitted**<br>
@@ -359,7 +359,7 @@ Next — Carry the coating counterexamples into accuracy screening. Keep full co
 ## Session reports
 
 - **cloud** · reported 2026-12-22T01:21:27Z · G2D-0059 · submitted
-- **windows** · reported 2026-12-22T01:25:33Z · G2D-0058 · submitted
+- **windows** · reported 2026-12-22T01:25:55Z · G2D-0058 · review_requested
 - **claude** · reported 2026-12-22T01:06:27Z · G2D-0056 · approved
 
 ## Open pull requests
