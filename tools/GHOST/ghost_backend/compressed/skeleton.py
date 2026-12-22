@@ -282,13 +282,25 @@ class Sketch:
 
 
 class Tree:
-    """Median bisection of the distinct unknown locations along the longer side."""
-    def __init__(self, xy, leaf):
+    """Bisection of the distinct unknown locations along the longer side of their box.
+
+    ``pairs`` are close unknowns and ``cost`` what separating each pair costs.
+    The cut is the cheapest within ``SLACK`` of the median, so clusters end
+    neither inside a graded corner, where kernel values of 1e9 would have to
+    cancel between them, nor across the faces of a coating where avoidable.
+    """
+    SLACK = .15
+
+    def __init__(self, xy, leaf, pairs, cost):
         n = len(xy)
         _, first, inverse = np.unique(np.round(xy/max(np.ptp(xy, axis=0).max(), 1e-300)*1e12), axis=0,
                                       return_index=True, return_inverse=True)
         inverse = inverse.ravel()
         points = xy[first]
+        a, b = inverse[pairs[0]], inverse[pairs[1]]
+        distinct = a != b
+        close = csr_matrix((np.asarray(cost)[distinct], (a[distinct], b[distinct])), shape=(len(points),)*2)
+        rank = np.full(len(points), -1)
         self.order = np.empty(n, int)
         members = np.argsort(inverse, kind='stable')
         ptr = np.r_[0, np.cumsum(np.bincount(inverse))]
@@ -305,8 +317,19 @@ class Tree:
             if len(ids) > leaf:
                 p = points[ids]
                 axis = int(np.argmax(np.ptp(p, axis=0)))
-                by = ids[np.argsort(p[:, axis], kind='stable')]
-                half = len(by)//2
+                by = ids[np.lexsort((p[:, 1-axis], p[:, axis]))]
+                rank[by] = np.arange(len(by))
+                rows, partners = _gather(close.indptr, np.arange(close.nnz), by)[::-1]
+                other = rank[close.indices[partners]]
+                crossing = other > rows          # each pair once, both ends in this cluster
+                step = np.bincount(rows[crossing]+1, close.data[partners][crossing], len(by)+1)
+                step -= np.bincount(other[crossing]+1, close.data[partners][crossing], len(by)+1)
+                rank[by] = -1
+                half, slack = len(by)//2, max(1, int(self.SLACK*len(by)))
+                window = np.arange(max(1, half-slack), min(len(by), half+slack+1))
+                price = np.cumsum(step)[window]
+                price = price-price.min()+1e-3*(1+price.min())*np.abs(window-half)/slack
+                half = int(window[np.argmin(price)])
                 a, b = by[:half], by[half:]
                 sa = int((ptr[a+1]-ptr[a]).sum())
                 pending.append((b, start+sa, level+1, index, 1))
@@ -368,7 +391,7 @@ class SkeletonSolver:
     """
     ALPHA = 1.7
 
-    def __init__(self, oracle, xy, angles, tol=1e-7, leaf=128, order=5, near=1.5, top=2,
+    def __init__(self, oracle, xy, angles, tol=1e-7, leaf=128, order=5, near=1.5, top=2, grading=.5, blunt=.25, dipole=4.,
                  dtype=complex, workers=1, checkpoint=None):
         self.checkpoint = checkpoint or (lambda: None)
         self.oracle, self.sources = oracle, list(getattr(oracle, 'oracles', [oracle]))
@@ -382,18 +405,30 @@ class SkeletonSolver:
             raise Unsupported('polarizations use different media')
         self.panels = Panels(self.sources[0].mesh, order)
         self.xy = np.asarray(xy, float)
-        self.tree = Tree(self.xy, leaf)
         span = float(np.hypot(*np.ptp(self.panels.xy.reshape(-1, 2), axis=0)))+2*self.panels.length.max()
         # Test circles of large clusters reach outside the scene.
         greens = {k: Green(k, 3.5*span) for k in dict.fromkeys(waves)}
         self.green = [greens[k] for k in waves]
         # Core distances on a geometric grid, never above the exact-coefficient distance.
+        # The tiny panels of a graded corner share a core of about the ordinary panel
+        # length: kernel values of 1e9 would otherwise have to cancel between leaves.
         h = self.panels.length
-        self.core = near*h.max()*2.**(np.floor(4*np.log2(h/h.max())+1e-9)/4)
+        by = np.sort(h)[::-1]
+        self.extent = np.maximum(h, blunt*by[np.searchsorted(np.cumsum(by), .5*by.sum())])
+        self.scale = [min(1/abs(k), dipole*self.extent.min()/blunt) for k in waves]
+        self.core = near*h.max()*2.**(np.floor(4*np.log2(self.extent/h.max())+1e-9)/4)
         self.slopes = [any(np.any(f['b'] != 0) for media in self.media for f in (media[m].row, media[m].col))
                        for m in range(len(waves))]
-        self._near_pairs(near)
+        self._near_pairs(near, leaf)
         self.leaves = Leaves(self)
+        # A graded corner has panels many orders shorter than the rest. Point
+        # functionals and sources carry the weight their panel has in the
+        # Galerkin integrals, relative to the panel length typical of the medium.
+        self.weight = []
+        for used in self.leaves.used:
+            by = np.sort(h[used])[::-1]
+            typical = by[np.searchsorted(np.cumsum(by), .5*by.sum())] if len(by) else 1.
+            self.weight.append(np.minimum(1, (h/typical))**grading)
         tree, count = self.tree, len(self.tree)
         self.centre, self.radius = np.zeros((count, 2)), np.zeros(count)
         for c in range(count):
@@ -408,17 +443,17 @@ class SkeletonSolver:
         self.stats = dict(near_coefficients=0, ports={}, final=0, seconds={})
 
     # ---- near coupling ----------------------------------------------------
-    def _near_pairs(self, near):
-        """Unknown pairs in different leaves whose panels are closer than ``near`` lengths."""
-        p, tree = self.panels, self.tree
+    def _near_pairs(self, near, leaf):
+        """The tree, and unknown pairs in different leaves with panels closer than ``near`` extents."""
+        p = self.panels
         ne = len(p.length)
         centre = (p.p0+p.p1)/2
         kd = cKDTree(centre)
-        reach = (.5+near)*p.length+.5*p.length.max()
+        reach = .5*p.length+near*self.extent+.5*p.length.max()
         lists = kd.query_ball_point(centre, reach)
         a = np.repeat(np.arange(ne), [len(x) for x in lists])
         b = np.concatenate([np.asarray(x, int) for x in lists])
-        keep = _segment_distance(p.p0[a], p.p1[a], p.p0[b], p.p1[b]) < near*np.maximum(p.length[a], p.length[b])
+        keep = _segment_distance(p.p0[a], p.p1[a], p.p0[b], p.p1[b]) < near*np.maximum(self.extent[a], self.extent[b])
         a, b = a[keep], b[keep]
         a, b = np.r_[a, b], np.r_[b, a]
         # Panels -> unknowns, over every medium (a coating couples its faces).
@@ -434,6 +469,11 @@ class SkeletonSolver:
         t.data[:] = 1
         e = coo_matrix((np.ones(len(a)), (a, b)), shape=(ne, ne)).tocsr()
         pairs = (t @ e @ t.T).tocoo()
+        shortest = np.full(self.n, np.inf)
+        np.minimum.at(shortest, dof, p.length[elem])
+        shortest[np.isinf(shortest)] = p.length.max()
+        self.tree = tree = Tree(self.xy, leaf, (pairs.row, pairs.col), np.sqrt(
+            p.length.max()/np.minimum(shortest[pairs.row], shortest[pairs.col])))
         leaf_of = np.empty(self.n, int)
         for c in np.flatnonzero(tree.left < 0):
             leaf_of[tree.members(c)] = c
@@ -504,7 +544,7 @@ class SkeletonSolver:
                 arc = np.cumsum(length)
                 held &= np.floor(arc/step) != np.floor((arc-length)/step)
             if held.any():
-                sources.append(self._gauss(near[held], pick))
+                sources.append(self._gauss(near[held], pick, self.weight[m]))
         return sources, np.maximum(cKDTree(centres[near]).query(centres[own])[0]/panels.length[own]-.5, 0)
 
     def waves(self, m, p, angles):
@@ -531,8 +571,8 @@ class SkeletonSolver:
         own = np.unique(_gather(first, elems, dofs)[0])
         if not len(own):
             return None
-        scale, q = 1/abs(self.media[0][m].k), panels.order
-        rows = self._gauss(own)
+        scale, q = self.scale[m], panels.order
+        rows, weight = self._gauss(own), np.repeat(self.weight[m][own], q)
         tests, gap = self._neighbours(m, c, own)
         close = gap < 3.5
         circle, waves = self._beyond(m, c, self.ALPHA*self.radius[c])
@@ -550,10 +590,11 @@ class SkeletonSolver:
             """Per chunk of test sources: field values and scaled slopes at the Gauss points."""
             for sources, dipoles in [(z, slopes) for z in tests]+([(circle, False)] if circle is not None else []):
                 for start in range(0, len(sources), CHUNK):
-                    v = block(self.green[m], rows, sources[slice(start, start+CHUNK)], slopes, dipoles)
-                    yield v[0], v[2]
+                    z = sources[slice(start, start+CHUNK)]
+                    v = block(self.green[m], rows, z, slopes, dipoles)
+                    yield v[0]*z.a, v[2]*z.a if slopes else None
                     if dipoles:
-                        yield v[1]*scale, v[3]*scale
+                        yield v[1]*(scale*z.a), v[3]*(scale*z.a)
             if waves is not None:
                 turned = Points(rows.xy, rows.nu, rows.b, rows.a, rows.size)
                 yield .25*self.waves(m, rows, waves), .25*self.waves(m, turned, waves) if slopes else None
@@ -566,9 +607,9 @@ class SkeletonSolver:
         while True:
             sketch = Sketch(total, width)
             for u, un in responses():
-                part = [u[keep_u], moments(u)]
+                part = [u[keep_u]*weight[keep_u, None], moments(u)]
                 if slopes:
-                    part[1:1] = [un[keep_n]*scale]
+                    part[1:1] = [un[keep_n]*(scale*weight[keep_n, None])]
                     part.append(moments(un))
                 sketch.add(np.vstack(part))
             b = sketch.result()
@@ -580,17 +621,22 @@ class SkeletonSolver:
         order = np.argsort(chosen)
         chosen, lift = chosen[order], lift[:, order]
         value = chosen < len(keep_u)
-        both = Points.join([rows[keep_u[chosen[value]]],
-                            Points.slopes(rows.xy, rows.nu, scale, rows.size)[keep_n[chosen[~value]-len(keep_u)]]])
+        plain = np.zeros(len(rows))
+        both = Points.join([Points(rows.xy, rows.nu, weight, plain, rows.size)[keep_u[chosen[value]]],
+                            Points(rows.xy, rows.nu, plain, scale*weight, rows.size)[keep_n[chosen[~value]-len(keep_u)]]])
         shape = (len(own), nl, len(chosen))
         mu = (b[held:held+len(own)*nl] @ lift).reshape(shape)
         return both, own, mu, (b[held+len(own)*nl:] @ lift).reshape(shape) if slopes else None
 
-    def _gauss(self, elements, pick=None):
+    def _gauss(self, elements, pick=None, weight=None):
+        """Point values at the (picked) Gauss points of ``elements``."""
         p = self.panels
         pick = np.arange(p.order) if pick is None else np.asarray(pick)
-        return Points.values(p.xy[elements][:, pick].reshape(-1, 2), np.repeat(p.normal[elements], len(pick), 0),
-                             np.repeat(self.core[elements], len(pick)))
+        out = Points.values(p.xy[elements][:, pick].reshape(-1, 2), np.repeat(p.normal[elements], len(pick), 0),
+                            np.repeat(self.core[elements], len(pick)))
+        if weight is not None:
+            out.a = np.repeat(weight[elements], len(pick))
+        return out
 
     # ---- leaves ---------------------------------------------------------------
     def _coefficients(self, rows, cols):
@@ -686,7 +732,7 @@ class SkeletonSolver:
         for z in self._neighbours(m, c, own)[0]:
             tests.append(z)
             if self.slopes[m]:
-                tests.append(Points.slopes(z.xy, z.nu, 1/abs(self.media[0][m].k), z.size))
+                tests.append(Points(z.xy, z.nu, z.b, z.a/abs(self.media[0][m].k), z.size))
         tests = Points.join(tests+([circle] if circle is not None else []))
         total = len(tests)+(0 if waves is None else len(waves))
         if not total:
