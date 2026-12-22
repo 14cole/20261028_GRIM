@@ -1,0 +1,4 @@
+scenario,entered,callbacks,reservations,error,returned,peak
+plan,0,0,0,MemoryError,,
+reserve,3,0,3,,cpu_compressed,1.0058768535451294e-13
+cancel,1,1,0,KeyboardInterrupt,,

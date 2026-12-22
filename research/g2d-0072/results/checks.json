@@ -1,0 +1,17 @@
+{
+  "interval": {
+    "probes": 768,
+    "fallbacks": 5,
+    "stock_relative": 2.3386175060308915e-15,
+    "threaded": 768,
+    "independent": 60,
+    "series64": 3.656944201810662e-15,
+    "series48vs64": 1.2705613324865324e-15,
+    "faults_and_routes": 9
+  },
+  "far": {
+    "cases": 630,
+    "threaded": 630,
+    "digest": "444986df80e4d6750be1ea32d7c11dfb7d937fb3ec444cc39f9f60b076e56de9"
+  }
+}
