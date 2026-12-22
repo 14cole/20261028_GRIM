@@ -1,0 +1,12 @@
+{
+  "id": "G2D-0070",
+  "revision": 1,
+  "sequence": 3,
+  "actor": "windows",
+  "expected": "2cdeca6f8871201ecf19215b52c48cc2b2b3beaf512a2dca62873ef288b252c5",
+  "state": "running",
+  "at": "2026-12-22T21:53:28Z",
+  "summary": "Present desktop Automatic on 9031e3af completed the 10-frequency request in 128.48 s driver, 129.83 s process, 397.31 job CPU s. Job peak commit 6522.3 MiB, simultaneous working set sampled 5355.2 MiB. Up to four active workers of six. All P2 to P3 certificates passed. Dense 1–8 GHz, H-matrix 9–10. Published sizes 1936, 2956, 3994, 5032, 6100, 7420, 8530, 8962, 10396, 11434. Headless production scheduler with recovery and interactive CPU budget. Different mesh and checks from the historical run.",
+  "evidence": "https://github.com/14cole/20261028_GRIM/blob/f8852ebf953c3d7e2001d10c114326deecb1bd50/orchestration/evidence/records/windows/G2D-0070-v001-baseline.md",
+  "next": "Keep the two timings separate. Check specified global P1 under Automatic, isolate native assembly and verify all-row controls. The linked record documents the historical run."
+}
