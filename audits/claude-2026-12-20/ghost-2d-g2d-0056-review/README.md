@@ -57,7 +57,7 @@ Every row of every column against same-mesh dense LU, both channels:
 | Three sheets, 11,873 | stock | 3.0e-12 | 5.9e-13 | 1.3e-13 | 0 of 722 |
 | | paired | 4.1e-12 | 5.9e-13 | 9.7e-14 | 0 |
 
-- **In all 21 comparisons the smaller-workspace arm reproduced its twin's fields bit for bit**, including the 11,873-unknown capture and every large timed run. Its rows in the table above are therefore identical to the rows shown.
+- **In every comparison the smaller-workspace arm reproduced its twin's fields bit for bit**: 9 small captures, the 11,873-unknown capture and 18 large timed pairs. Its rows in the table above are therefore identical to the rows shown.
 - **Endpoint restoration is correct.** Field identity cannot prove this, because the density is zero at pinned endpoints. I hashed the projection weights each batch hands to the far-field step instead: they match stock exactly on every case and arm, and no weight row is zero, so the stored endpoint values are being put back.
 - **Cancellation:** an interruption injected in the first, second or third error check propagates; a second solve in the same process then completes with fields identical to a clean run, with no cache left behind (six runs).
 - **Four threads** reproduce the one-thread fields on two cases.
