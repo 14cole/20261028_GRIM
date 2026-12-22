@@ -1,0 +1,12 @@
+{
+  "id": "G2D-0070",
+  "revision": 1,
+  "sequence": 1,
+  "actor": "windows",
+  "expected": "4f45932e9011813a9d823ec2be8bca1fc71f5a7ece3773b19d5ad731210ee99c",
+  "state": "running",
+  "at": "2026-12-22T21:39:07Z",
+  "summary": "Accepted the released Windows comparison of 9031e3af, isolated native assembly and 9ea0919b. Verified both dependencies complete and checked for duplicate work. Preserving all earlier evidence and holds.",
+  "evidence": "-",
+  "next": "Measure the continuous historical request first, post its desktop checkpoint and compare untouched Automatic separately."
+}

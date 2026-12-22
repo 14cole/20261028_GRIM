@@ -4,7 +4,7 @@
 
 Repository snapshot **2026-12-22T19:21:57Z** · [main 9031e3af](https://github.com/14cole/20261028_GRIM/commit/9031e3af37857db4cd78c330b57722d0f03885a4)
 
-Ledger evaluated **2026-12-22T21:29:46Z**. Reports expire after 24 hours. This page is a snapshot. Treat older activity as unconfirmed even if the label has not refreshed.
+Ledger evaluated **2026-12-22T21:39:07Z**. Reports expire after 24 hours. This page is a snapshot. Treat older activity as unconfirmed even if the label has not refreshed.
 
 ## Assignments
 
@@ -120,9 +120,10 @@ Opus only · Explain and reduce the cost of condition estimation<br>
 Next — Alternating timing pairs at 4, 6 and 8 GHz on both engines, isolated replay on 29 cases, edge checks and regression modules.
 [Evidence](https://github.com/14cole/20261028_GRIM/blob/982fadba091d490cc756698d08fa6a0daf8a16bd/research/g2d-0069/FREEZE.md)
 
-**[G2D-0070](orchestration/assignments/G2D-0070-v001.json) · P1 · windows · queued**<br>
+**[G2D-0070](orchestration/assignments/G2D-0070-v001.json) · P1 · windows · running**<br>
 Persistent only · Native Windows airfoil timing and assembly isolation<br>
-Offered 2026-12-22T20:56:37Z. No acknowledgment.
+[windows · 2026-12-22T21:39:07Z](orchestration/progress/windows/G2D-0070-v001-001.json) — Accepted the released Windows comparison of 9031e3af, isolated native assembly and 9ea0919b. Verified both dependencies complete and checked for duplicate work. Preserving all earlier evidence and holds.<br>
+Next — Measure the continuous historical request first, post its desktop checkpoint and compare untouched Automatic separately.
 
 **[G2D-0017](orchestration/assignments/G2D-0017-v001.json) · P2 · windows · waiting for G2D-0006**<br>
 Validate adjacent-panel assembly on asymmetric native Windows cases<br>
@@ -429,7 +430,7 @@ Next — Carry the coating counterexamples into accuracy screening. Keep full co
 ## Session reports
 
 - **cloud** · reported 2026-12-22T21:21:52Z · G2D-0071 · completed
-- **windows** · reported 2026-12-22T20:23:27Z · G2D-0065 · review_requested
+- **windows** · reported 2026-12-22T21:39:07Z · G2D-0070 · running
 - **claude** · reported 2026-12-22T21:29:46Z · G2D-0069 · running
 
 ## Open pull requests
