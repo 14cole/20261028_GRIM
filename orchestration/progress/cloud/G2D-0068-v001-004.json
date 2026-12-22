@@ -1,0 +1,12 @@
+{
+  "id": "G2D-0068",
+  "revision": 1,
+  "sequence": 4,
+  "actor": "cloud",
+  "expected": "af3323b2abb3fa7251f7a6179e595fc24632e2977f7c3100e595bb04b0949b72",
+  "state": "completed",
+  "at": "2026-12-22T20:41:03Z",
+  "summary": "Linux research comparison complete. Automatic and compressed primary family medians saved 15.3% and 17.8% wall time. The 10 GHz unequal pair passed all 722 columns on candidate versus 70 field misses on main. Three adverse paths still exceed limits.",
+  "evidence": "https://github.com/14cole/20261028_GRIM/blob/9ea0919b046b35ccc027d9802ffd481b1a54e44c/research/g2d-0068/README.md",
+  "next": "Keep production unchanged. Isolate native assembly, validate on Windows and address mixed conductors, projection and fallback before release. Separate reviews pending for G2D-0060 and G2D-0065."
+}

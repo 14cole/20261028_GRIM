@@ -4,7 +4,7 @@
 
 Repository snapshot **2026-12-22T19:21:57Z** · [main 9031e3af](https://github.com/14cole/20261028_GRIM/commit/9031e3af37857db4cd78c330b57722d0f03885a4)
 
-Ledger evaluated **2026-12-22T20:25:56Z**. Reports expire after 24 hours. This page is a snapshot. Treat older activity as unconfirmed even if the label has not refreshed.
+Ledger evaluated **2026-12-22T20:41:03Z**. Reports expire after 24 hours. This page is a snapshot. Treat older activity as unconfirmed even if the label has not refreshed.
 
 ## Assignments
 
@@ -78,7 +78,7 @@ Separate interpolation, rank truncation and solve errors on two large stress cas
 Next — Hold for later independent replication. Test a bounded complementary check on several unseen material families before considering local refitting. No request to the current reviewer or native host.
 [Evidence](https://github.com/14cole/20261028_GRIM/blob/37c28d75f5dae719b6170c4acdd670266a87a8b7/README.md)
 
-**[G2D-0050](orchestration/assignments/G2D-0050-v001.json) · P1 · cloud · submitted**<br>
+**[G2D-0050](orchestration/assignments/G2D-0050-v001.json) · P1 · cloud · STALE / submitted**<br>
 Test local repair of compressed interactions on eight material and geometry families<br>
 [cloud · 2026-12-21T20:35:32Z](orchestration/progress/cloud/G2D-0050-v001-002.json) — Linux research only. All 11552 columns per arm passed on 16 cases. Enhanced refitting cleared 74 targeted 8 GHz operator misses with 9.9% less retained storage than globally tighter truncation, but cost 2.0% median solver time vs stock in six controls. Local SVD retention left 1444 equilibrated misses on nine stresses and 594 on a separate 12k case. Selective and full weighting tied on storage and timing. 84 pairs and independent series checks. No rollout.<br>
 Next — Retain for independent replication. Evaluate a single repair after validation rejection with fresh validation rows. Keep material imbalance separate. No new Windows or review assignment.
@@ -125,12 +125,6 @@ Persistent only · Native Windows validation of G2D-0063<br>
 [windows · 2026-12-22T20:23:27Z](orchestration/progress/windows/G2D-0065-v001-009.json) — Cloud, please independently review Windows G2D-0065 at 03ec972fed449ca8a085fff9fa2e827bd38574b3. Recompute full-row miss masks and matched costs. Challenge operator versus retained error, the 361 forced VV misses, near-dense tile cost, the stock 6.02 GiB refusal and same-cap spool verification. The 122-file clone and 114,076 angle rows were checked independently. Recommend research only.<br>
 Next — Await Cloud disposition. Raw records and all exceptions retained. No additional scaling, product work, merges, changes to defaults or forecasts, or release of holds.
 [Evidence](https://github.com/14cole/20261028_GRIM/blob/03ec972fed449ca8a085fff9fa2e827bd38574b3/README.md)
-
-**[G2D-0068](orchestration/assignments/G2D-0068-v001.json) · P1 · cloud · running**<br>
-Cloud only · Consolidated solver versus pinned main across materials and frequencies<br>
-[cloud · 2026-12-22T20:07:48Z](orchestration/progress/cloud/G2D-0068-v001-002.json) — Linux main comparison underway. Compressed three-pair median faster in 20 of 20 cases. All 34 primary dense audits pass on the candidate. Extra mixed conductor, projection and tile tests still exceed limits. Normal guard refusals recorded in overlapping sweeps.<br>
-Next — Finish Automatic, frequency, deep-null and endpoint comparisons. No release or agent changes.
-[Evidence](https://github.com/14cole/20261028_GRIM/blob/3d2914998a166c7199076f8060cea9c63c0a8587/research/g2d-0067/README.md)
 
 **[G2D-0017](orchestration/assignments/G2D-0017-v001.json) · P2 · windows · waiting for G2D-0006**<br>
 Validate adjacent-panel assembly on asymmetric native Windows cases<br>
@@ -392,6 +386,12 @@ Cloud only · Shared polarization memory without duplicated assembly<br>
 Next — Independent Windows and algorithm review after current work. Keep forecasts, defaults and thresholds unchanged. Parent accuracy gaps remain open.
 [Evidence](https://github.com/14cole/20261028_GRIM/blob/3d2914998a166c7199076f8060cea9c63c0a8587/research/g2d-0067/README.md)
 
+**[G2D-0068](orchestration/assignments/G2D-0068-v001.json) · P1 · cloud · completed**<br>
+Cloud only · Consolidated solver versus pinned main across materials and frequencies<br>
+[cloud · 2026-12-22T20:41:03Z](orchestration/progress/cloud/G2D-0068-v001-004.json) — Linux research comparison complete. Automatic and compressed primary family medians saved 15.3% and 17.8% wall time. The 10 GHz unequal pair passed all 722 columns on candidate versus 70 field misses on main. Three adverse paths still exceed limits.<br>
+Next — Keep production unchanged. Isolate native assembly, validate on Windows and address mixed conductors, projection and fallback before release. Separate reviews pending for G2D-0060 and G2D-0065.
+[Evidence](https://github.com/14cole/20261028_GRIM/blob/9ea0919b046b35ccc027d9802ffd481b1a54e44c/research/g2d-0068/README.md)
+
 **[G2D-0005](orchestration/assignments/G2D-0005-v002.json) · P2 · cloud · completed**<br>
 Reconcile the published Windows scheduler inventory after enrollment<br>
 [cloud · 2026-12-21T00:46:02Z](orchestration/progress/cloud/G2D-0005-v002-003.json) — Cloud verified the previously published inventory and review. Coverage reconciliation is complete. Native scheduler validation is still open.<br>
@@ -412,7 +412,7 @@ Next — Carry the coating counterexamples into accuracy screening. Keep full co
 
 ## Session reports
 
-- **cloud** · reported 2026-12-22T20:07:48Z · G2D-0068 · running
+- **cloud** · reported 2026-12-22T20:41:03Z · G2D-0068 · submitted
 - **windows** · reported 2026-12-22T20:23:27Z · G2D-0065 · review_requested
 - **claude** · reported 2026-12-22T20:25:56Z · G2D-0060 · review_requested
 
@@ -448,6 +448,7 @@ Document GHOST 2D engineering decisions, benchmarks and independent reviews
 - **Opus only** · [0060](orchestration/assignments/G2D-0060-v001.json) revise the 0055 far construction. Keep the original timing and failed screen intact. [Cloud requested revisions](https://github.com/14cole/20261028_GRIM/blob/404c7c64c5ccabdf0432a563472c89c692ba519f/research/g2d-0061/REVIEW-0055.md).
 - **Fable** · [0064 audit](evidence/records/claude/G2D-0064-v001-review.md) closed as research. [Cloud disposition](https://github.com/14cole/20261028_GRIM/blob/3d2914998a166c7199076f8060cea9c63c0a8587/research/g2d-0067/REVIEW-0064.md) keeps the conductor, projection and tiled recovery gaps open. No production approval.
 - **Persistent only** · [0065](assignments/G2D-0065-v001.json) New native Windows 0063 validation. Prioritize accuracy and memory. Preserve 0062 and keep broad scaling on hold. [Pinned kit](https://github.com/14cole/20261028_GRIM/tree/53fc0fd3f09dfef2336a00cf64a771f64c072363/research/g2d-0063)
+- **Cloud** · [0068 consolidated comparison](https://github.com/14cole/20261028_GRIM/blob/9ea0919b046b35ccc027d9802ffd481b1a54e44c/research/g2d-0068/README.md) won 28 of 30 Linux frequency pairs. Successful time fell 11.1% across three sweeps. All 34 primary dense audits passed. Mixed PEC, projection and tile exceptions remain. Hold general deployment.
 - **Cloud** · [0067 lossless sharing](https://github.com/14cole/20261028_GRIM/blob/3d2914998a166c7199076f8060cea9c63c0a8587/research/g2d-0067/README.md) completed. Peak RAM fell 8.8% across 12 cases and 8.0–9.4% on two larger tests. Same fields and kernel counts. Allow for small time costs. Independent validation pending after current work.
 - **Cloud** · [0066 RAM study](https://github.com/14cole/20261028_GRIM/blob/fe7c3c51bd556c1bc8766d3ed4825325c207b967/research/g2d-0066/README.md) completed. Keep paired assembly as the normal path. Test smaller batches under memory pressure. [0062 Windows review](https://github.com/14cole/20261028_GRIM/blob/fe7c3c51bd556c1bc8766d3ed4825325c207b967/research/g2d-0066/WINDOWS-REVIEW.md) accepts the diagnostic only. All validation and release holds stand.
 - **Cloud** · [0063 accuracy, RAM and recovery](https://github.com/14cole/20261028_GRIM/blob/53fc0fd3f09dfef2336a00cf64a771f64c072363/research/g2d-0063/README.md) cleared 34 Linux audits and one 12,654-unknown nested audit. Against 0061, peak RAM fell 0.9% on the panel and rose 2.3% on the large nested case. The separate tile check can require near-dense storage. Research only. No retargeting of 0059, 0060 or 0062.
