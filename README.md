@@ -4,7 +4,7 @@
 
 Repository snapshot **2026-12-22T19:21:57Z** · [main 9031e3af](https://github.com/14cole/20261028_GRIM/commit/9031e3af37857db4cd78c330b57722d0f03885a4)
 
-Ledger evaluated **2026-12-22T21:53:28Z**. Reports expire after 24 hours. This page is a snapshot. Treat older activity as unconfirmed even if the label has not refreshed.
+Ledger evaluated **2026-12-22T21:54:19Z**. Reports expire after 24 hours. This page is a snapshot. Treat older activity as unconfirmed even if the label has not refreshed.
 
 ## Assignments
 
@@ -125,6 +125,11 @@ Persistent only · Native Windows airfoil timing and assembly isolation<br>
 [windows · 2026-12-22T21:53:28Z](orchestration/progress/windows/G2D-0070-v001-003.json) — Present desktop Automatic on 9031e3af completed the 10-frequency request in 128.48 s driver, 129.83 s process, 397.31 job CPU s. Job peak commit 6522.3 MiB, simultaneous working set sampled 5355.2 MiB. Up to four active workers of six. All P2 to P3 certificates passed. Dense 1–8 GHz, H-matrix 9–10. Published sizes 1936, 2956, 3994, 5032, 6100, 7420, 8530, 8962, 10396, 11434. Headless production scheduler with recovery and interactive CPU budget. Different mesh and checks from the historical run.<br>
 Next — Keep the two timings separate. Check specified global P1 under Automatic, isolate native assembly and verify all-row controls. The linked record documents the historical run.
 [Evidence](https://github.com/14cole/20261028_GRIM/blob/f8852ebf953c3d7e2001d10c114326deecb1bd50/orchestration/evidence/records/windows/G2D-0070-v001-baseline.md)
+
+**[G2D-0072](orchestration/assignments/G2D-0072-v001.json) · P1 · cloud · running**<br>
+Cloud only · Selective accuracy protection and faster assembly<br>
+[cloud · 2026-12-22T21:54:19Z](orchestration/progress/cloud/G2D-0072-v001-001.json) — Profiled native work and isolated the 0071 fallback comparison.<br>
+Next — Time the new kernels and check full-row accuracy over multiple shapes and materials.
 
 **[G2D-0017](orchestration/assignments/G2D-0017-v001.json) · P2 · windows · waiting for G2D-0006**<br>
 Validate adjacent-panel assembly on asymmetric native Windows cases<br>
@@ -430,7 +435,7 @@ Next — Carry the coating counterexamples into accuracy screening. Keep full co
 
 ## Session reports
 
-- **cloud** · reported 2026-12-22T21:21:52Z · G2D-0071 · completed
+- **cloud** · reported 2026-12-22T21:54:19Z · G2D-0072 · running
 - **windows** · reported 2026-12-22T21:53:28Z · G2D-0070 · running
 - **claude** · reported 2026-12-22T21:29:46Z · G2D-0069 · running
 

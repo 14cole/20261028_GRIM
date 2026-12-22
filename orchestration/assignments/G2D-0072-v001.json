@@ -1,0 +1,26 @@
+{
+  "id": "G2D-0072",
+  "revision": 1,
+  "title": "Cloud only \u00b7 Selective accuracy protection and faster assembly",
+  "owner": "cloud",
+  "reviewer": "none",
+  "priority": "P1",
+  "baseline": "9031e3af37857db4cd78c330b57722d0f03885a4",
+  "candidate": "343cca17877da8d333f1c599ef6a04941b8dbd8b",
+  "created": "2026-12-22T21:54:19Z",
+  "supersedes": null,
+  "objective": "Compare narrower accuracy corrections against 0071 and accelerate common native assembly work.",
+  "hypothesis": "Separate cross fit from recompression tolerances and reduce redundant kernel work without changing release checks.",
+  "scope": "Isolated Linux research. Do not touch Windows 0070 or Opus 0069 work, estimation or inputs.",
+  "protected": "Fresh disposable work only. No edits to main, product defaults, thresholds, holds on PR 79 or 0006, other roles, PRs, existing evidence or active processes. No installs or new services. Retain all failures.",
+  "experiments": "Cross material families and high contrast, direct and compressed, default and adverse routes. Check same-mesh dense residuals, fields, convergence and deep nulls. Compare allocations, fallback, gates and paired timing. Keep broad and targeted results separate.",
+  "acceptance": "Preserve physical and equilibrated backward errors of at most 1e-12, complex field discrepancy of at most 1e-10 of each channel peak, quality and resource checks. Report every stock and new miss. Separate sampled from full-row evidence. No default changes.",
+  "metrics": "Fresh paired elapsed and stage times, memory peaks, retained bytes, ranks, queries, retries, full-angle VV and HH, same-mesh dense error, convergence or series, reciprocity as applicable, memory guards and reproducibility.",
+  "dependencies": [
+    "G2D-0071"
+  ],
+  "completion": "Publish reproducible sources, supported coverage, negative findings and next integration decision.",
+  "evidence": "https://github.com/14cole/20261028_GRIM/blob/343cca17877da8d333f1c599ef6a04941b8dbd8b/research/g2d-0071/README.md",
+  "review": "Publish new sanitized evidence with exact sources. Cloud closes research only.",
+  "recommendation": "Prioritize whole-request completion time over small RAM savings. Measure peak and concurrency impact. Preserve all live admission checks, report any missed limit and do not promote defaults."
+}

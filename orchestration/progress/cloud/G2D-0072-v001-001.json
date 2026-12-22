@@ -1,0 +1,12 @@
+{
+  "id": "G2D-0072",
+  "revision": 1,
+  "sequence": 1,
+  "actor": "cloud",
+  "expected": "c4efef3a49504924da0cec5348cf14bed57f838e4fcf7e68613e8ebde5510ce0",
+  "state": "running",
+  "at": "2026-12-22T21:54:19Z",
+  "summary": "Profiled native work and isolated the 0071 fallback comparison.",
+  "evidence": "-",
+  "next": "Time the new kernels and check full-row accuracy over multiple shapes and materials."
+}
