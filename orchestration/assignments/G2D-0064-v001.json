@@ -1,0 +1,26 @@
+{
+  "id": "G2D-0064",
+  "revision": 1,
+  "title": "Fable only \u00b7 Independent audit of 0063 transmission and fallback",
+  "owner": "claude",
+  "reviewer": "cloud",
+  "priority": "P1",
+  "baseline": "9031e3af37857db4cd78c330b57722d0f03885a4",
+  "candidate": "53fc0fd3f09dfef2336a00cf64a771f64c072363",
+  "created": "2026-12-22T18:24:57Z",
+  "supersedes": null,
+  "objective": "Test whether weak-row fitting, correction, projection routing and the separate exact tile guard are safe enough to combine later.",
+  "hypothesis": "External all-row checks can detect errors that the retained-system residual cannot. A capped fit may still miss on unseen contrasts.",
+  "scope": "Use the research kit research/g2d-0063 on ghost-2d/accuracy-memory-0063, frozen 0061 source 2285e103038fd2445e56b25652d153ebfe453f50 and GHOST on the pinned main. Standing reviewer Fable only. Report via the claude role for 0064 only. Use your own audit branch or folder, never Opus 0060. Do not blend any ongoing revisions. Avoid the Windows timing program.",
+  "protected": "Fresh disposable work only. No edits to main, product defaults, thresholds, holds on PR 79 or 0006, other roles, PRs, existing evidence or active processes. No installs or new services. Retain all failures.",
+  "experiments": "Independently derive the guard and scaling. Audit both polarizations and all angles with own dense and physical references. Stress weak rows, changed support, ranks, inclination, nested magnetic and lossy cases, P2/P3, two previously unseen geometries and multiple seeds. Include the forced fallback cylinder, projection, pressure, corruption, cancellation and chained retry. Separate the checked tile variant from the primary candidate. Confirm ablations and adverse cases. Assess RAM accounting and compare the 12,654-unknown insert if admitted.",
+  "acceptance": "Preserve physical and equilibrated backward errors of at most 1e-12, complex field discrepancy of at most 1e-10 of each channel peak, quality and resource checks. Report every stock and new miss. Separate sampled from full-row evidence. No default changes.",
+  "metrics": "Fresh paired elapsed and stage times, memory peaks, retained bytes, ranks, queries, retries, full-angle VV and HH, same-mesh dense error, convergence or series, reciprocity as applicable, memory guards and reproducibility.",
+  "dependencies": [
+    "G2D-0063"
+  ],
+  "completion": "Submit a pinned independent report, scripts, numerical and resource tables, limitations, and separate verdicts on fit, correction, memory and fallback. Request cloud review.",
+  "evidence": "https://github.com/14cole/20261028_GRIM/blob/53fc0fd3f09dfef2336a00cf64a771f64c072363/research/g2d-0063/README.md",
+  "review": "Publish separate sanitized evidence. Request cloud review of the exact revision.",
+  "recommendation": "Do not promote defaults. If a blocker appears, report a minimal case without changing 0063."
+}

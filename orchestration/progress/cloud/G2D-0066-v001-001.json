@@ -1,0 +1,12 @@
+{
+  "id": "G2D-0066",
+  "revision": 1,
+  "sequence": 1,
+  "actor": "cloud",
+  "expected": "7dbae8072fa8aa03dbf4915e4152e57a11fa577446aa98fb38c4eafe3e805b09",
+  "state": "running",
+  "at": "2026-12-22T18:24:57Z",
+  "summary": "Independent Linux RAM study from verified 0063. Reviewing the earlier 0062 data independently.",
+  "evidence": "-",
+  "next": "Measure operator lifetimes, compare alternatives, retain negative controls and publish reproducible results."
+}

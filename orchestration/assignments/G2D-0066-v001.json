@@ -1,0 +1,26 @@
+{
+  "id": "G2D-0066",
+  "revision": 1,
+  "title": "Cloud only \u00b7 Operator lifetime and peak RAM across solver families",
+  "owner": "cloud",
+  "reviewer": "none",
+  "priority": "P1",
+  "baseline": "9031e3af37857db4cd78c330b57722d0f03885a4",
+  "candidate": "53fc0fd3f09dfef2336a00cf64a771f64c072363",
+  "created": "2026-12-22T18:24:57Z",
+  "supersedes": null,
+  "objective": "Investigate structural savings from when operators and inverse workspaces are retained, including cost and reliability trade-offs.",
+  "hypothesis": "Shortening the overlap of whole operator payloads may beat local allocation reductions.",
+  "scope": "Use the research kit research/g2d-0063 on ghost-2d/accuracy-memory-0063, frozen 0061 source 2285e103038fd2445e56b25652d153ebfe453f50 and GHOST on the pinned main. Research only. Use separate scratch overlays and a separate publication. Leave Opus 0060, both external assignments, all PRs and existing Windows work alone.",
+  "protected": "Fresh disposable work only. No edits to main, product defaults, thresholds, holds on PR 79 or 0006, other roles, PRs, existing evidence or active processes. No installs or new services. Retain all failures.",
+  "experiments": "Measure retained and transient peaks, compare candidate with at least two architecture strategies across arbitrary geometry and material families. Audit all columns against original dense LU, physical checks and determinism. Include larger cases, timing repeats, memory admission and cleanup when applicable. Reject unsafe approaches.",
+  "acceptance": "Preserve physical and equilibrated backward errors of at most 1e-12, complex field discrepancy of at most 1e-10 of each channel peak, quality and resource checks. Report every stock and new miss. Separate sampled from full-row evidence. No default changes.",
+  "metrics": "Fresh paired elapsed and stage times, memory peaks, retained bytes, ranks, queries, retries, full-angle VV and HH, same-mesh dense error, convergence or series, reciprocity as applicable, memory guards and reproducibility.",
+  "dependencies": [
+    "G2D-0063"
+  ],
+  "completion": "Publish pinned Linux research, reproducible benchmark scripts and limitations, with an explicit decision.",
+  "evidence": "https://github.com/14cole/20261028_GRIM/blob/53fc0fd3f09dfef2336a00cf64a771f64c072363/research/g2d-0063/README.md",
+  "review": "Publish separate sanitized evidence. Cloud closes the test build only. Independent evidence remains mandatory for release.",
+  "recommendation": "Keep the existing memory gates and defaults. Require independent Windows and algorithm review before any future production action."
+}
