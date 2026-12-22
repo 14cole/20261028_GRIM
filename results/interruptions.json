@@ -1,0 +1,54 @@
+[
+  {
+    "completed_outputs": 6,
+    "cpu_s": 7.78125,
+    "driver": {
+      "gate65.py": "e789df975ceb6ee319d6d73530d67313a86211bb31cac8370c3ea636c750fa5f",
+      "observe65.py": "8b859aec91806103bec9e3381aa7d45b4e6dca4fddd6fff7359d4884f2384e49",
+      "observe_job.py": "f75fdf101016f10dd0371dd0706f53739a14c0ff71f098890fbc398322e02867",
+      "plan65.py": "151ee9fa58bf833465e5fe92b0baa7e7ac87f5f074ef33bdc95b6f54a304c3de"
+    },
+    "duration_s": 7.9797691,
+    "exit_code": 0,
+    "forced": false,
+    "job_active_end": 0,
+    "min_free_commit_mib": 13616,
+    "min_free_ram_mib": 15797,
+    "peak_commit_B": 452423680,
+    "peak_wset_B": 412278784,
+    "previous": "a2000d2fe6bcf9e221747207ad1fa41b4ee0d73ecd5f403bb4f08137976f4835",
+    "repeated": false,
+    "seal": "2be8bc5ee26498710ca212403e83709e3829d06d0bf8fe8fdc45f9d35634aa00",
+    "seq": 38,
+    "start": "2026-12-22T19:17:46.938Z",
+    "terminated": 0,
+    "timeout": false
+  },
+  {
+    "completed_outputs": 0,
+    "cpu_s": 1.6875,
+    "driver": {
+      "fault65.py": "d4c2b7cc88b304abb2bc9e8c057c7180ba8aceefc985f2ed479fe8ff089d23eb",
+      "faultcheck65.py": "13667dc7835e6a75fe32f955acaa32a212ee7392682d5092f4e6d1223907d267",
+      "gate65.py": "e789df975ceb6ee319d6d73530d67313a86211bb31cac8370c3ea636c750fa5f",
+      "guard65.py": "41c21f61fb5bfe3023f7a75d5ced5470507b420976ea8bdf93aad65fcbaedc19",
+      "observe_job.py": "f75fdf101016f10dd0371dd0706f53739a14c0ff71f098890fbc398322e02867",
+      "plan65.py": "151ee9fa58bf833465e5fe92b0baa7e7ac87f5f074ef33bdc95b6f54a304c3de"
+    },
+    "duration_s": 1.8592823,
+    "exit_code": 1,
+    "forced": false,
+    "job_active_end": 0,
+    "min_free_commit_mib": 14283,
+    "min_free_ram_mib": 16597,
+    "peak_commit_B": 132919296,
+    "peak_wset_B": 110718976,
+    "previous": "82d3f212fc636b7e8b79834a98e9af5c845167234e0f29cb542b6be995991403",
+    "repeated": true,
+    "seal": "8ffbe75c3a88ab468f7da9c536394c9714ca54e812026d80b90ac76385547c45",
+    "seq": 188,
+    "start": "2026-12-22T19:46:03.666Z",
+    "terminated": 0,
+    "timeout": false
+  }
+]

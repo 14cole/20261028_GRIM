@@ -1,0 +1,17 @@
+seq,study,threads,case,arm,tag,message
+61,audit,1,strips,stock,stock,Geometry contains 4 dangling endpoint node(s).
+62,audit,1,strips,old,old,Geometry contains 4 dangling endpoint node(s).
+63,audit,1,strips,new,new,Geometry contains 4 dangling endpoint node(s).
+64,audit,1,strips,ref,ref,Geometry contains 4 dangling endpoint node(s).
+77,audit,1,loose,stock,stock,Geometry contains 2 dangling endpoint node(s).
+78,audit,1,loose,old,old,Geometry contains 2 dangling endpoint node(s).
+79,audit,1,loose,new,new,Geometry contains 2 dangling endpoint node(s).
+80,audit,1,loose,ref,ref,Geometry contains 2 dangling endpoint node(s).
+141,audit,4,strips,stock,stock,Geometry contains 4 dangling endpoint node(s).
+142,audit,4,strips,old,old,Geometry contains 4 dangling endpoint node(s).
+143,audit,4,strips,new,new,Geometry contains 4 dangling endpoint node(s).
+144,audit,4,strips,ref,ref,Geometry contains 4 dangling endpoint node(s).
+157,audit,4,loose,stock,stock,Geometry contains 2 dangling endpoint node(s).
+158,audit,4,loose,old,old,Geometry contains 2 dangling endpoint node(s).
+159,audit,4,loose,new,new,Geometry contains 2 dangling endpoint node(s).
+160,audit,4,loose,ref,ref,Geometry contains 2 dangling endpoint node(s).

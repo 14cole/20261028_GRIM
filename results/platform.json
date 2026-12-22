@@ -1,0 +1,132 @@
+{
+  "baseline": "9031e3af37857db4cd78c330b57722d0f03885a4",
+  "candidate": "53fc0fd3f09dfef2336a00cf64a771f64c072363",
+  "compiled_roots": {
+    "base": {
+      "digest": "3e8d85103c93e4ec80303b41cec45dba2a6ddc4766d7626df6338565dce82c2b",
+      "files": 36
+    },
+    "checked": {
+      "digest": "6ad093f6a3e659c3a3264a7e0a7396db0691d018804d1ab10bd9a792c859fdc0",
+      "files": 335
+    },
+    "export/research/g2d-0063": {
+      "digest": "0496ff2ced4c5f687834bfcfc5689057ebaf5904b4c2a4ee66457f1b78f938b9",
+      "files": 49
+    },
+    "export/tools/GHOST": {
+      "digest": "9befdddf6e5fa848d8dcd33679f757bbec3a692d55d674b8f33d179f4ddcf03f",
+      "files": 334
+    },
+    "extra": {
+      "digest": "b6fbdbe25822da6129c23116817151d5e9c1de9b865c296b28fd5cc3e151cf86",
+      "files": 36
+    },
+    "final/candidate": {
+      "digest": "a072e867ed9c68705666ce0411ecbb74e751403f904361e822b1f41bd89a4be4",
+      "files": 335
+    },
+    "frozen": {
+      "digest": "487707191d48f174d2fdfa57518d37d15d854453da8eab38a6c9c367bfb63d84",
+      "files": 335
+    },
+    "solve": {
+      "digest": "4d4119e040a6b9dbd947d903bce1aac4b4bdb3057ae7f6155d8d402b2fee7723",
+      "files": 335
+    },
+    "verified-board": {
+      "digest": "44974a62e365def0acc291854a83024da1c781bef7f224f18635213793e7bca9",
+      "files": 3
+    }
+  },
+  "compiler": {
+    "packages": [
+      "mingw-w64-ucrt-x86_64-gcc-16.2.0-3",
+      "mingw-w64-ucrt-x86_64-binutils-2.47-3",
+      "mingw-w64-ucrt-x86_64-crt-14.0.0.r353.g6df76fa52-4",
+      "mingw-w64-ucrt-x86_64-headers-14.0.0.r353.g6df76fa52-2",
+      "mingw-w64-ucrt-x86_64-winpthreads-14.0.0.r353.g6df76fa52-2",
+      "mingw-w64-ucrt-x86_64-gcc-libs-16.2.0-3"
+    ],
+    "verified": {
+      "ucrt64/bin/as.exe": "f81ccfe9d5d7eac346387ed37c4673ad3b41ab2525d57747f2c0e641b6284a3a",
+      "ucrt64/bin/gcc.exe": "75e87953e9d04e8a5d81225397292e9f8ae599a0ed85f70ed175767577aaa9f6",
+      "ucrt64/bin/ld.exe": "9c44080673239aa8c541daa0f534d0f8f3d434e4db0641d2e7cbda22875942c2",
+      "ucrt64/bin/objdump.exe": "4f79d1db631c0717f0dcac8cdb7d28a2adfa371553a698c95663eb79664e324c",
+      "ucrt64/include/c++/16.2.0/complex.h": "4207c5739a6914f5cf263ead4dd66ba8baaabc181ed2fb7e2b8e1cc7bc5e39bf",
+      "ucrt64/include/c++/16.2.0/math.h": "e3146e72d4b7f7f474235fcb11a93776a51a5bc6ed01b5d86e0da29e0788c1b8",
+      "ucrt64/include/c++/16.2.0/tr1/complex.h": "ee8d4f97a2c74b906b812046d26ae204c7ec0b95f90e6cc88225e7f4992396c4",
+      "ucrt64/include/c++/16.2.0/tr1/math.h": "b58507a1bac1011fe2e13c6a0efd81f967140f7b1c1c165b864937f57844000e",
+      "ucrt64/include/complex.h": "fe3c482e54748755ff4da2ee9fcfe00f1a8c989716300ede1f748013a4e20e4f",
+      "ucrt64/include/math.h": "79b7d1865c619e828553a64de72a5dd33ecd95d91b0c29d761b9ba2c6aceaf01",
+      "ucrt64/lib/dllcrt2.o": "33ae0c45b425a3a9e256d96c324ccf129b2c69ed64126e08757e38a8d3144b55",
+      "ucrt64/lib/gcc/x86_64-w64-mingw32/16.2.0/cc1.exe": "87a47a53d45991f1f1cbebbc5705152a09c7910b35888fd1770e4724e721210f",
+      "ucrt64/lib/gcc/x86_64-w64-mingw32/16.2.0/collect2.exe": "0bd1082f90948a887240c54ee9d4ced6b72afa7ad50d8d1166544bcf1e0fd9d0",
+      "ucrt64/lib/gcc/x86_64-w64-mingw32/16.2.0/libgcc.a": "2fb177d002383f802852ce7506096af5ff9ea22836f0d31d51849de485214ed2",
+      "ucrt64/lib/libmingwex.a": "4971d1bc807e3c49021f7a60320d28910e7052cea64b04132a9008fff3ec4779",
+      "ucrt64/x86_64-w64-mingw32/bin/as.exe": "f81ccfe9d5d7eac346387ed37c4673ad3b41ab2525d57747f2c0e641b6284a3a",
+      "ucrt64/x86_64-w64-mingw32/bin/ld.exe": "9c44080673239aa8c541daa0f534d0f8f3d434e4db0641d2e7cbda22875942c2",
+      "ucrt64/x86_64-w64-mingw32/bin/objdump.exe": "4f79d1db631c0717f0dcac8cdb7d28a2adfa371553a698c95663eb79664e324c"
+    }
+  },
+  "cpu_name": "AMD Ryzen 7 9800X3D",
+  "date": "2026-12-22",
+  "earlier_windows": "c7ab5d28772b40f2caa03c9a063d56078063494b",
+  "fixed_settings": {
+    "commands": "REPRODUCE.md",
+    "extended_cluster_limit": 1024,
+    "fit": "standard",
+    "mesh": "global",
+    "mirror_lu": 0,
+    "precision": "complex128",
+    "threads": [
+      1,
+      4
+    ],
+    "validation_seed_start": 4100500
+  },
+  "flags": "-O3 -std=c11 -shared -fno-fast-math -ffp-contract=off -fexcess-precision=standard -static-libgcc -Wl,--export-all-symbols -Wl,--no-insert-timestamp -Wall -Wextra",
+  "frozen": "2285e103038fd2445e56b25652d153ebfe453f50",
+  "libraries": {
+    "libscipy_openblas-64eda39e79589aedb16f58e5547eb599.dll": "64eda39e79589aedb16f58e5547eb599f0b5855505d56b9d40022e2eee354a0b",
+    "libscipy_openblas64_-63c857e738469261263c764a36be9436.dll": "63c857e738469261263c764a36be9436ebdeaa272e340a828f42047a97131080",
+    "native/libmoments.dll": "17a2e5f1fda0f01b214250b9aa0b6d98c937ba2f9b452e96a5347d03bef34bfc",
+    "native/libpanels.dll": "d2959693fbc55f2e391b5583a0b966ead694fce64a3559c0edc461257a000688"
+  },
+  "machine": {
+    "affinity": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14,
+      15
+    ],
+    "bits": 64,
+    "cpu": "AMD64 Family 26 Model 68 Stepping 0, AuthenticAMD",
+    "logical": 16,
+    "numpy": "2.4.6",
+    "os_version": "10.0.26300",
+    "physical": 8,
+    "psutil": "7.2.2",
+    "python": "3.13.18",
+    "ram_mib": 31849,
+    "scipy": "1.17.1",
+    "system": "Windows"
+  },
+  "power_plan": "Balanced",
+  "python_base_sha256": "0f1df55e74e13d26a51cae41ee59932aaa0fab4973bc5936320d030c8094edb9",
+  "python_venv_sha256": "feb6d284ea1eaa400a5477a6027e60c5731dcd264e48a62540be26f6e3ffdf2d",
+  "revision": 1,
+  "task": "G2D-0065"
+}
