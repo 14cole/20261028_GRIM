@@ -1,0 +1,74 @@
+{
+  "built": {
+    "delta": {
+      "twod/_near_loader.py": "d3ab13dc8891ad27fc37c9fe5bca3c292cd00e60f7554a6d9a1d4028b17ec7f1",
+      "twod/_near_panels.py": "f7305d3358ac2c5425f3bff66040f9de9c63be67474084b5d083f3b856ee99a0",
+      "twod/_near_radial.py": "f300b74342519c2530d1cb04b0672dfe3dd6691825a595dfbdcb81dbde57067f",
+      "twod/libmoments.so": "953313b6beefee9a24312f03355cf7d026b1ab1f1ff19020dafcf9357aed2c6c",
+      "twod/libpanels.so": "ca825b83b87e9fcf76216a38538183d2fd3dc9da27a57b638c46c9d6c02c6a04",
+      "twod/operators.py": "6dc1546c94e01c6749ff8798925f78154d9e51d67ccde613cccd3072320bd903"
+    },
+    "relative_to": "stock",
+    "source": "7d08357d114bbce096c619be8bf4e3ccbb1e260ae2a030faf1ceab3c9f8d6aa3"
+  },
+  "challenge": "f51019a8b050ee6b1882c2415f41a2934ab72b4d274b4b8e8ab29933704b28ca",
+  "drivers": {
+    "libmoments.so": "953313b6beefee9a24312f03355cf7d026b1ab1f1ff19020dafcf9357aed2c6c",
+    "libpanels.so": "ca825b83b87e9fcf76216a38538183d2fd3dc9da27a57b638c46c9d6c02c6a04",
+    "moments.c": "c0e103cab59bfb3db71a92d997cfeb6ce3eb95bf5f0506e3e2092f50cd271744",
+    "panels.c": "6bc519796d4f98a8ceb6e0022b7c2722d3a1e86a56f919aadbb464d118eae4c4",
+    "panels.py": "a8e7ac0e3fe972e895a6733d53c29ec6fe9d5c69ffc95982a41eac8237be3431",
+    "radial.py": "223e29f4900b727e44eb4e9faae0f5cb74dcd8aadb3166ec39fd1c21b2365445"
+  },
+  "guard": {
+    "delta": {
+      "compressed/factor.py": "30e5f432f5e8e89ab949f9ea3bdc58d0fcd71155d9464e2c01146a9c5e7a98a8"
+    },
+    "relative_to": "repair",
+    "source": "4a5064d118b63a54fadb8de6b9dad2a57cd254248b286964ca42d6a50d2058e3"
+  },
+  "numpy": "2.4.6",
+  "python": "3.13.5",
+  "refined": {
+    "delta": {
+      "compressed/hmatrix.py": "6d0fe3cedd16441916b9c189f52ff7a99a00aea0ba2a74eb2924cd4274a45a98"
+    },
+    "relative_to": "stable",
+    "source": "11fde6dd8a1263046764771f04b200a0270f40bb9eaf044447eab887e637add9"
+  },
+  "repair": {
+    "delta": {
+      "compressed/factor.py": "22057c56868ab52122cbac1621f4cad5637c9b215e7f1a5bc157e4e19eb517ec",
+      "compressed/hmatrix.py": "5e374535d8209d98b2cc7d91c994844abf23d1ef7dc9ad8eded739f9929a43f8",
+      "compressed/operator.py": "5ff90196e9f854dc0e607af8d1b18e5d5f6b10f62a7777abe2193000b04c4ff4"
+    },
+    "relative_to": "shared",
+    "source": "44db84c3cc175813bffbb9e4dd9500001cae7b3e1ae87217fa0eb86ceceed9ee"
+  },
+  "scipy": "1.17.1",
+  "shared": {
+    "delta": {
+      "compressed/factor.py": "d728fb14e21df20970ae3be05efbf906d9ac271623419fa689b0ad6873c22e92",
+      "compressed/hmatrix.py": "1fbeb3a5e4652a6fa0f796cfd23786bfe549a7ba428695b8056ad3cd415be12e",
+      "compressed/hmatrix_factor.py": "ff6de5f613e0f6927bf17dfe171f60fae8c6d999944492c049a5a1946dfdcefd",
+      "compressed/nested.py": "995c412b0b583c5be154828253caeaab118d8b875454293044c165e92b5a48c6",
+      "compressed/runtime.py": "76ffa106a480619f10ec830c1b04d5c58b860fb692549aa73513f74688d38b6c",
+      "compressed/sharing.py": "5c747cfb5033f43c81b75a05939000c606288a192321932857bcb808101d4cf5",
+      "execution/options.py": "b52e94922d16cb3ec91a8684ead4965685cdf89e10232ca10a0d0c0bdca600bf"
+    },
+    "relative_to": "stock",
+    "source": "8eb37ff51409fabc7e504c7f760aadfbecd542746f68c5efb4068bfb61b48128"
+  },
+  "stable": {
+    "delta": {
+      "compressed/hmatrix.py": "56714c0bc2ae041b870aaeb30b31235c2c811c2f2a82b0b465d044577fca96e5"
+    },
+    "relative_to": "guard",
+    "source": "c6c7c3e41525138fa5af5703b1f6e97ca300126f3219add00f869cfe76ca1693"
+  },
+  "stock": {
+    "delta": {},
+    "relative_to": "stock",
+    "source": "f67b75046f48a61fc2bf051194e140379f5bc1bfcf1e2ffd312ad75231f335f3"
+  }
+}
