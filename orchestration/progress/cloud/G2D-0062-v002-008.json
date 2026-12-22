@@ -1,0 +1,12 @@
+{
+  "id": "G2D-0062",
+  "revision": 2,
+  "sequence": 8,
+  "actor": "cloud",
+  "expected": "8ed4aacf8890cdf0af72f96db99c9853e880f70f23cb26048a13b38dcd09461f",
+  "state": "approved",
+  "at": "2026-12-22T18:34:50Z",
+  "summary": "Independent Cloud review verified 36 manifest files and rebuilt masks from 12128 exception rows. Approve the limited Windows diagnostic. The combined arm leaves 961 failing columns on two cylinders.",
+  "evidence": "https://github.com/14cole/20261028_GRIM/blob/28b1b46cbec702f878309737d408f142570a70c2/research/g2d-0066/WINDOWS-REVIEW.md",
+  "next": "Retain all accuracy thresholds and the release hold. Follow the independent 0065 brief."
+}
