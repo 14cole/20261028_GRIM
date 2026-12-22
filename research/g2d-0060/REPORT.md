@@ -92,7 +92,15 @@ This stays a recorded negative, even though total time improves on all nine (15%
 
 ## Failure handling
 
-**DRAFT: the time cost of the return on the 12,800-unknown circle is still being measured.** That it solves is already shown in `results/circle-rev.txt`.
+**The 12,800-unknown circle.** The nested operator is rejected at the gate (2.7e-11 against 1e-11), the solver returns once to stock
+sampling, and that passes at 9.0e-12. The failure is recovered, not removed: this system gets no benefit and pays for the attempt.
+
+| Dielectric circle | Wall s, stock to revision | Peak MiB | Error against the series |
+|---|---|---|---|
+| 12,800 unknowns, returned to sampling | 330 to 356 (+8%), 21 s of it abandoned work | 3846 to 3872 | 3.7e-9 dB, same as stock |
+| 9,600 unknowns, nested accepted | 25 to 22 | 500 to 515 | 8.7e-9 dB, same as stock |
+
+One run each, 1 thread, all four started together, so these times are indicative and not part of the frozen timing set.
 
 - One bounded return: a numerical rejection or storage refusal releases the nested operator and runs stock sampling once.
   Fields are then bit-identical to stock sampling in the tests. Integrity failures and cancellation propagate without a retry.

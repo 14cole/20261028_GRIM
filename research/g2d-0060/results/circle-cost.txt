@@ -1,0 +1,12 @@
+assembly 19 s [None, None] MiB [140, 138]
+{"kind": "diel", "arm": "base", "res": [{"N": 9600, "be": "cpu_hmatrix", "db_error": [-8.71e-09, -1.84e-09], "angle_spread": 4.5e-11}]}
+base wall 25 s peak 500 MiB
+assembly 290 s [None, None] MiB [1527, 1518]
+{"kind": "diel", "arm": "base", "res": [{"N": 12800, "be": "cpu_hmatrix", "db_error": [-3.66e-09, -7.8e-10], "angle_spread": 2.4e-13}]}
+base wall 330 s peak 3846 MiB
+assembly 14 s [{'method': 'nested', 'reason': None}, {'method': 'nested', 'reason': None}] MiB [144, 142]
+{"kind": "diel", "arm": "rev", "res": [{"N": 9600, "be": "cpu_hmatrix", "db_error": [-8.7e-09, -1.86e-09], "angle_spread": 7.9e-12}]}
+rev wall 22 s peak 515 MiB
+assembly 316 s [{'method': 'sampled', 'reason': 'rejected: Dimensionless sampled hierarchical operator error exceeds the release limit.', 'abandoned_seconds': 20.851809141999183, 'abandoned_coefficients': 10713789}, {'method': 'sampled', 'reason': 'rejected: Dimensionless sampled hierarchical operator error exceeds the release limit.', 'abandoned_seconds': 20.851809141999183, 'abandoned_coefficients': 10713789}] MiB [1527, 1518]
+{"kind": "diel", "arm": "rev", "res": [{"N": 12800, "be": "cpu_hmatrix", "db_error": [-3.66e-09, -7.8e-10], "angle_spread": 2.4e-13}]}
+rev wall 356 s peak 3872 MiB
