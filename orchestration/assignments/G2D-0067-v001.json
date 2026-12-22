@@ -1,0 +1,26 @@
+{
+  "id": "G2D-0067",
+  "revision": 1,
+  "title": "Cloud only \u00b7 Shared polarization memory without duplicated assembly",
+  "owner": "cloud",
+  "reviewer": "none",
+  "priority": "P1",
+  "baseline": "9031e3af37857db4cd78c330b57722d0f03885a4",
+  "candidate": "53fc0fd3f09dfef2336a00cf64a771f64c072363",
+  "created": "2026-12-22T19:04:15Z",
+  "supersedes": null,
+  "objective": "Reduce inactive partner residency while preserving shared assembly and all acceptance gates.",
+  "hypothesis": "Identical coefficients, exact zero structure or bounded staging may recover some of the overlap without repeating numerical work.",
+  "scope": "Isolated Linux prototypes against frozen 0063 only. No changes to far fitting, assignment inputs, Opus, Fable, Windows or product branches.",
+  "protected": "Fresh disposable work only. No edits to main, product defaults, thresholds, holds on PR 79 or 0006, other roles, PRs, existing evidence or active processes. No installs or new services. Retain all failures.",
+  "experiments": "Measure bit-identical reuse and exact difference storage. Compare bounded inactive partner storage and release timing. Check under constrained admission, test fallback paths, all-row and field equivalence, physical controls and resource costs.",
+  "acceptance": "Preserve physical and equilibrated backward errors of at most 1e-12, complex field discrepancy of at most 1e-10 of each channel peak, quality and resource checks. Report every stock and new miss. Separate sampled from full-row evidence. No default changes.",
+  "metrics": "Fresh paired elapsed and stage times, memory peaks, retained bytes, ranks, queries, retries, full-angle VV and HH, same-mesh dense error, convergence or series, reciprocity as applicable, memory guards and reproducibility.",
+  "dependencies": [
+    "G2D-0066"
+  ],
+  "completion": "Publish pinned Linux research, reproducible benchmark scripts and limitations, with an explicit decision.",
+  "evidence": "https://github.com/14cole/20261028_GRIM/blob/53fc0fd3f09dfef2336a00cf64a771f64c072363/research/g2d-0063/README.md",
+  "review": "Publish separate sanitized evidence. Cloud closes the test build only. Independent evidence remains mandatory for release.",
+  "recommendation": "Require genuine net memory savings and evidence on multiple families. No new user option or forecast discount."
+}

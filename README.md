@@ -4,7 +4,7 @@
 
 Repository snapshot **2026-12-21T19:07:04Z** · [main 9031e3af](https://github.com/14cole/20261028_GRIM/commit/9031e3af37857db4cd78c330b57722d0f03885a4)
 
-Ledger evaluated **2026-12-22T18:53:50Z**. Reports expire after 24 hours. This page is a snapshot. Treat older activity as unconfirmed even if the label has not refreshed.
+Ledger evaluated **2026-12-22T19:04:15Z**. Reports expire after 24 hours. This page is a snapshot. Treat older activity as unconfirmed even if the label has not refreshed.
 
 ## Assignments
 
@@ -129,6 +129,11 @@ Next — Derive the guard and scaling, then run all-row audits and fallback test
 **[G2D-0065](orchestration/assignments/G2D-0065-v001.json) · P1 · windows · queued**<br>
 Persistent only · Native Windows validation of G2D-0063<br>
 Offered 2026-12-22T18:24:57Z. No acknowledgment.
+
+**[G2D-0067](orchestration/assignments/G2D-0067-v001.json) · P1 · cloud · running**<br>
+Cloud only · Shared polarization memory without duplicated assembly<br>
+[cloud · 2026-12-22T19:04:15Z](orchestration/progress/cloud/G2D-0067-v001-001.json) — Cloud only. Profile exact reuse and bounded inactive storage at fixed shared work on frozen 0063.<br>
+Next — Verify pressure behavior and time versus memory before considering any integration.
 
 **[G2D-0017](orchestration/assignments/G2D-0017-v001.json) · P2 · windows · waiting for G2D-0006**<br>
 Validate adjacent-panel assembly on asymmetric native Windows cases<br>
@@ -398,7 +403,7 @@ Next — Carry the coating counterexamples into accuracy screening. Keep full co
 
 ## Session reports
 
-- **cloud** · reported 2026-12-22T18:53:50Z · G2D-0066 · submitted
+- **cloud** · reported 2026-12-22T19:04:15Z · G2D-0067 · running
 - **windows** · reported 2026-12-22T18:07:31Z · G2D-0062 · review_requested
 - **claude** · reported 2026-12-22T18:39:46Z · G2D-0064 · running
 
