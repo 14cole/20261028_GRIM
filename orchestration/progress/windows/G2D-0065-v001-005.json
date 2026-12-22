@@ -1,0 +1,12 @@
+{
+  "id": "G2D-0065",
+  "revision": 1,
+  "sequence": 5,
+  "actor": "windows",
+  "expected": "ca5f6f1ccd5f197d904d21cd820cf6b30b3c2cd6bb750023416b453a6e3b9764",
+  "state": "running",
+  "at": "2026-12-22T19:52:58Z",
+  "summary": "Forced extreme tiles reproduce 361 VV equilibrated misses for both unguarded and solve-only at both budgets. Checked tiles passed, 288.84 MiB retained versus 259.54 and 261.46 MiB bare. All 28 injection outcomes verified including 12 expected stops. Zero misses on 11,552 recovered columns. Preserved one failed observer attempt before cancellation injection and repeated only that unfinished cell. Two bistatic cases passed on candidate. Frozen extreme missed 40 residual checks and 294 field samples.",
+  "evidence": "-",
+  "next": "Proceed to the six-case alternating pairs and two bounded large comparisons after positive-path checks and headroom verification. Known forced negative controls remain failures. No safety or production changes."
+}

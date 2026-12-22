@@ -4,7 +4,7 @@
 
 Repository snapshot **2026-12-22T19:21:57Z** · [main 9031e3af](https://github.com/14cole/20261028_GRIM/commit/9031e3af37857db4cd78c330b57722d0f03885a4)
 
-Ledger evaluated **2026-12-22T19:44:12Z**. Reports expire after 24 hours. This page is a snapshot. Treat older activity as unconfirmed even if the label has not refreshed.
+Ledger evaluated **2026-12-22T19:52:58Z**. Reports expire after 24 hours. This page is a snapshot. Treat older activity as unconfirmed even if the label has not refreshed.
 
 ## Assignments
 
@@ -122,8 +122,8 @@ Next — Audits, then alternating timing pairs on the seven frozen cases, nine f
 
 **[G2D-0065](orchestration/assignments/G2D-0065-v001.json) · P1 · windows · running**<br>
 Persistent only · Native Windows validation of G2D-0063<br>
-[windows · 2026-12-22T19:40:49Z](orchestration/progress/windows/G2D-0065-v001-004.json) — Verified 160 isolated Windows processes for 20 cases at 1 and 4 threads. Candidate passed all 28,880 columns. At each thread count stock missed 4494 equilibrated and 1425 field checks, frozen missed 1683 and 727. No physical misses. Identical miss masks across budgets. Independent full-row replay changed no decisions. All 42 comparable G2D-0062 fields and 168 solution batches matched byte for byte.<br>
-Next — Force the tiled route and test correction, checked storage, recovery and reciprocity. Keep paired timing and large runs conditional on positive-path accuracy and headroom.
+[windows · 2026-12-22T19:52:58Z](orchestration/progress/windows/G2D-0065-v001-005.json) — Forced extreme tiles reproduce 361 VV equilibrated misses for both unguarded and solve-only at both budgets. Checked tiles passed, 288.84 MiB retained versus 259.54 and 261.46 MiB bare. All 28 injection outcomes verified including 12 expected stops. Zero misses on 11,552 recovered columns. Preserved one failed observer attempt before cancellation injection and repeated only that unfinished cell. Two bistatic cases passed on candidate. Frozen extreme missed 40 residual checks and 294 field samples.<br>
+Next — Proceed to the six-case alternating pairs and two bounded large comparisons after positive-path checks and headroom verification. Known forced negative controls remain failures. No safety or production changes.
 
 **[G2D-0068](orchestration/assignments/G2D-0068-v001.json) · P1 · cloud · running**<br>
 Cloud only · Consolidated solver versus pinned main across materials and frequencies<br>
@@ -411,7 +411,7 @@ Next — Carry the coating counterexamples into accuracy screening. Keep full co
 ## Session reports
 
 - **cloud** · reported 2026-12-22T19:44:12Z · G2D-0068 · running
-- **windows** · reported 2026-12-22T19:40:49Z · G2D-0065 · running
+- **windows** · reported 2026-12-22T19:52:58Z · G2D-0065 · running
 - **claude** · reported 2026-12-22T19:23:54Z · G2D-0064 · review_requested
 
 ## Open pull requests
