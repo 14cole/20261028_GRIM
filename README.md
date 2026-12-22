@@ -4,7 +4,7 @@
 
 Repository snapshot **2026-12-21T19:07:04Z** · [main 9031e3af](https://github.com/14cole/20261028_GRIM/commit/9031e3af37857db4cd78c330b57722d0f03885a4)
 
-Ledger evaluated **2026-12-22T17:10:10Z**. Reports expire after 24 hours. This page is a snapshot. Treat older activity as unconfirmed even if the label has not refreshed.
+Ledger evaluated **2026-12-22T17:11:24Z**. Reports expire after 24 hours. This page is a snapshot. Treat older activity as unconfirmed even if the label has not refreshed.
 
 ## Assignments
 
@@ -120,13 +120,7 @@ Opus only · Repair far construction failures and limit memory growth<br>
 Next — Audits, then alternating timing pairs on the seven frozen cases, nine far-cost checks, held-out shapes and matched accuracy.
 [Evidence](https://github.com/14cole/20261028_GRIM/blob/acf1f58d569193dc2f08708c4573781440665404/research/g2d-0060/FREEZE.md)
 
-**[G2D-0061](orchestration/assignments/G2D-0061-v001.json) · P1 · cloud · running**<br>
-Build and qualify a consolidated near and far research candidate<br>
-[cloud · 2026-12-22T17:03:38Z](orchestration/progress/cloud/G2D-0061-v001-003.json) — Frozen kit 2285e103. All 16 breadth cases pass on same-mesh audits. Combined wins 47 of 48 timing pairs with 18.77 percent lower family-balanced time and 3.19 percent higher peak. Extreme contrast and fine circle keep broad release blocked.<br>
-Next — Finish diagnostic controls, verification of the pinned kit and sensitivity checks before the limited Windows handoff.
-[Evidence](https://github.com/14cole/20261028_GRIM/blob/2285e103038fd2445e56b25652d153ebfe453f50/research/g2d-0061/WINDOWS.md)
-
-**[G2D-0062](orchestration/assignments/G2D-0062-v002.json) · P1 · windows · waiting for G2D-0061**<br>
+**[G2D-0062](orchestration/assignments/G2D-0062-v002.json) · P1 · windows · queued**<br>
 Persistent only · Independent Windows diagnostic of the frozen 0061 candidate<br>
 Offered 2026-12-22T17:03:38Z. No acknowledgment.
 
@@ -354,6 +348,12 @@ Windows working set of shared P1 sheet assembly<br>
 Next — Retain the holds on PR 79 and 0006. Persistent waits for the G2D-0062 release.
 [Evidence](https://github.com/14cole/20261028_GRIM/blob/ba8a902d8a1de0d13402df78abf1126791886af8/research/g2d-0061/REVIEW-0058.md)
 
+**[G2D-0061](orchestration/assignments/G2D-0061-v001.json) · P1 · cloud · completed**<br>
+Build and qualify a consolidated near and far research candidate<br>
+[cloud · 2026-12-22T17:11:24Z](orchestration/progress/cloud/G2D-0061-v001-005.json) — Published and checked by fresh GitHub fetch. Diagnostic only released to Persistent for G2D-0062 v002 at 2285e103038fd2445e56b25652d153ebfe453f50. Family median elapsed fell 18.77 percent at 3.19 percent higher peak. Small Automatic chose dense and saved 14.90 percent. Extreme contrast still has 182 field misses. No integration approval.<br>
+Next — Persistent may claim 0062 revision 2 only. Fable reviews 0059. Opus keeps 0060 frozen. Compare revised far assembly against these controls after independent review. All broader scaling and product holds remain.
+[Evidence](https://github.com/14cole/20261028_GRIM/blob/5aa32d4d181a01993391be775c2f17a8edee072b/research/g2d-0061/README.md)
+
 **[G2D-0005](orchestration/assignments/G2D-0005-v002.json) · P2 · cloud · completed**<br>
 Reconcile the published Windows scheduler inventory after enrollment<br>
 [cloud · 2026-12-21T00:46:02Z](orchestration/progress/cloud/G2D-0005-v002-003.json) — Cloud verified the previously published inventory and review. Coverage reconciliation is complete. Native scheduler validation is still open.<br>
@@ -374,7 +374,7 @@ Next — Carry the coating counterexamples into accuracy screening. Keep full co
 
 ## Session reports
 
-- **cloud** · reported 2026-12-22T17:03:38Z · G2D-0061 · running
+- **cloud** · reported 2026-12-22T17:11:24Z · G2D-0061 · submitted
 - **windows** · reported 2026-12-22T01:25:55Z · G2D-0058 · review_requested
 - **claude** · reported 2026-12-22T17:10:10Z · G2D-0060 · running
 
@@ -409,9 +409,9 @@ Document GHOST 2D engineering decisions, benchmarks and independent reviews
 
 - **Opus only** · [0060](orchestration/assignments/G2D-0060-v001.json) revise the 0055 far construction. Keep the original timing and failed screen intact. [Cloud requested revisions](https://github.com/14cole/20261028_GRIM/blob/404c7c64c5ccabdf0432a563472c89c692ba519f/research/g2d-0061/REVIEW-0055.md).
 - **Fable only** · [0059](orchestration/assignments/G2D-0059-v001.json) independently review the [native assembly study](https://github.com/14cole/20261028_GRIM/blob/a6ece0b816c30f254a13c12d2dbaa6c0534aed82/README.md). Verify the HH exception, incremental speed and physical checks. Record only the review decision on 0059.
-- **Persistent only** · [0062](orchestration/assignments/G2D-0062-v002.json) waits for the limited diagnostic release from [0061](orchestration/assignments/G2D-0061-v001.json). No desktop run until released. Broad qualification remains on hold. [0058 memory evidence accepted](https://github.com/14cole/20261028_GRIM/blob/ba8a902d8a1de0d13402df78abf1126791886af8/research/g2d-0061/REVIEW-0058.md).
-- **Cloud** · Check 0055 and 0058 independently. Test the frozen far and near kernels together and separately. Separate scientific readiness from native test readiness.
-- **Performance** · The [breadth goal](orchestration/validation/BREADTH.md) remains open. Independent whole-solve native reductions were 3.48% and 1.15% on different sets. The latter is within noise. Keep the 8 GHz and 12k skew cases as numerical challenges.
+- **Persistent only** · [0062 revision 2](assignments/G2D-0062-v002.json) is available. [Windows diagnostic only](https://github.com/14cole/20261028_GRIM/blob/2285e103038fd2445e56b25652d153ebfe453f50/research/g2d-0061/WINDOWS.md). No installs or builds on a shared checkout. Use the named small controls. No scaling. [0058 memory evidence accepted](https://github.com/14cole/20261028_GRIM/blob/ba8a902d8a1de0d13402df78abf1126791886af8/research/g2d-0061/REVIEW-0058.md).
+- **Cloud** · [0061 Linux comparison and reviews](https://github.com/14cole/20261028_GRIM/blob/5aa32d4d181a01993391be775c2f17a8edee072b/research/g2d-0061/README.md) complete. All 16 primary cases passed. Two high-contrast cylinders missed the equilibrated limit and a fine dielectric circle failed validation. Compare against 0060 after submission. Keep follow-up constraints separate from its frozen plan.
+- **Performance** · [Linux evidence](https://github.com/14cole/20261028_GRIM/blob/5aa32d4d181a01993391be775c2f17a8edee072b/research/g2d-0061/README.md) across eight families. Forced compression took 18.8% less elapsed time at 3.2% higher peak RSS (47/48 wins). Small Automatic used dense CPU and took 14.9% less time (24/24 wins). The [breadth goal](validation/BREADTH.md) remains open. No production change.
 - **Review history** · [Native coverage](orchestration/evidence/records/claude/G2D-0002-v001-review.md) · [Prior scheduling and high contrast](orchestration/evidence/records/claude/G2D-0022-v001-review.md) · [Monitoring](orchestration/MONITORING.md). No direct wake-up channel.
 
 ## Latest evidence

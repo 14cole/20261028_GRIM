@@ -1,0 +1,12 @@
+{
+  "id": "G2D-0061",
+  "revision": 1,
+  "sequence": 4,
+  "actor": "cloud",
+  "expected": "23df122c05237df026e6b6d7b7d4961093573807e87c7296235a0cb815cd6f4a",
+  "state": "submitted",
+  "at": "2026-12-22T17:11:24Z",
+  "summary": "Research target 2285e103038fd2445e56b25652d153ebfe453f50. Independent review of 0055 fb92b323 requested changes, 0058 eda123e1 accepted as memory evidence only. Combined ran faster in 47 of 48 forced pairs and all 24 small Automatic pairs. All 16 primary controls passed. High-contrast exceptions and circle rejection remain.",
+  "evidence": "https://github.com/14cole/20261028_GRIM/blob/5aa32d4d181a01993391be775c2f17a8edee072b/research/g2d-0061/README.md",
+  "next": "Verify immutable evidence and release only the limited Windows diagnostic. No rollout."
+}

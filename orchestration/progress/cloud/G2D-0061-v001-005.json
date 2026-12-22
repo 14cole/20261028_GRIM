@@ -1,0 +1,12 @@
+{
+  "id": "G2D-0061",
+  "revision": 1,
+  "sequence": 5,
+  "actor": "cloud",
+  "expected": "0812d1decbfced386a137df0af6fc096411a80b8db1620a272e56da4a0035e7b",
+  "state": "completed",
+  "at": "2026-12-22T17:11:24Z",
+  "summary": "Published and checked by fresh GitHub fetch. Diagnostic only released to Persistent for G2D-0062 v002 at 2285e103038fd2445e56b25652d153ebfe453f50. Family median elapsed fell 18.77 percent at 3.19 percent higher peak. Small Automatic chose dense and saved 14.90 percent. Extreme contrast still has 182 field misses. No integration approval.",
+  "evidence": "https://github.com/14cole/20261028_GRIM/blob/5aa32d4d181a01993391be775c2f17a8edee072b/research/g2d-0061/README.md",
+  "next": "Persistent may claim 0062 revision 2 only. Fable reviews 0059. Opus keeps 0060 frozen. Compare revised far assembly against these controls after independent review. All broader scaling and product holds remain."
+}
