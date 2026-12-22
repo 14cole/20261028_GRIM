@@ -1,0 +1,3 @@
+# untimed: compressed estimate and fields of each engine against that engine's own dense LU on the same mesh
+cd "$(dirname "$0")"; export GHOST_2D_MIRROR_LU=0 PYTHONDONTWRITEBYTECODE=1 OPENBLAS_NUM_THREADS=1
+for e in stockx sharedx; do for c in notch:0 fin:0 shield:0 lip:0 ramp:0 strips:0 prism:0 magnet:0 foil:0 backed:0 offset:0 insert:0 gap:0 islands:0 bridge:0 loose:0 stack:0 ecc:0 extreme:0 skew400:.9 pecnear:.9 mantle:5; do for p in dense compressed; do echo $e ${c/:/ } $p; done; done; done | xargs -P3 -L1 bash -c 'timeout 900 ../venv/bin/python acc.py $0 $1 $2 $3 > acc-log-$0-$1-$3.txt 2>&1 || echo "FAIL $0 $1 $3" >> acc-fail.txt'

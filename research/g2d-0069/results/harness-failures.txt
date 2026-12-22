@@ -1,0 +1,8 @@
+FAIL stockx notch compressed (error in the checking script after the solve; rerun and passed)
+FAIL stockx shield compressed (error in the checking script after the solve; rerun and passed)
+FAIL stockx fin compressed (error in the checking script after the solve; rerun and passed)
+FAIL stockx lip compressed (error in the checking script after the solve; rerun and passed)
+FAIL stockx ramp compressed (error in the checking script after the solve; rerun and passed)
+FAIL stockx strips compressed (error in the checking script after the solve; rerun and passed)
+FAIL stockx prism compressed (error in the checking script after the solve; rerun and passed)
+FAIL stockx magnet compressed (error in the checking script after the solve; rerun and passed)

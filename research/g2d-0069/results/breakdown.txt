@@ -1,0 +1,184 @@
+stock airfoil 4 11452 cpu_hmatrix solve 60.9 cond 5.23
+  op 11452 total 2.68 cpu 2.69 refine 6 inv 137.2 {'near': {'rows': 64, 'pieces': 272, 'cols': 48674, 'MiB': 133.3, 'lowrank': 0, 'Mentry': 8.7, 'Gflop': 0.0}, 'far': {'rows': 111, 'pieces': 410, 'cols': 155318, 'MiB': 106.5, 'lowrank': 111, 'Mentry': 122.4, 'Gflop': 27.1}, 'dfar': {'rows': 0, 'pieces': 0, 'cols': 0, 'MiB': 0.0, 'lowrank': 0, 'Mentry': 0.0, 'Gflop': 0.0}}
+     equilibrate              1 calls 1.06 s
+     balance                  1 calls 0.90 s
+     operator product/N       5 calls 0.21 s
+     inverse apply/N          5 calls 0.17 s
+     operator product/H       5 calls 0.17 s
+     inverse apply/H          5 calls 0.14 s
+     error norms             10 calls 0.01 s
+     sampled rows             2 calls 0.00 s
+     solve other/N            2 calls 0.00 s
+     solve other/H            2 calls 0.00 s
+  op 11452 total 2.55 cpu 2.56 refine 6 inv 124.1 {'near': {'rows': 64, 'pieces': 272, 'cols': 48674, 'MiB': 133.3, 'lowrank': 0, 'Mentry': 8.7, 'Gflop': 0.0}, 'far': {'rows': 111, 'pieces': 410, 'cols': 155318, 'MiB': 102.8, 'lowrank': 111, 'Mentry': 122.4, 'Gflop': 26.4}, 'dfar': {'rows': 0, 'pieces': 0, 'cols': 0, 'MiB': 0.0, 'lowrank': 0, 'Mentry': 0.0, 'Gflop': 0.0}}
+     equilibrate              1 calls 1.07 s
+     balance                  1 calls 0.84 s
+     operator product/N       6 calls 0.22 s
+     inverse apply/N          6 calls 0.15 s
+     operator product/H       4 calls 0.13 s
+     inverse apply/H          4 calls 0.10 s
+     error norms             10 calls 0.01 s
+     sampled rows             2 calls 0.00 s
+     solve other/N            2 calls 0.00 s
+     solve other/H            2 calls 0.00 s
+shared airfoil 4 11452 cpu_hmatrix solve 52.8 cond 7.51
+  op 11452 total 4.00 cpu 4.00 refine 6 inv 137.2 {'near': {'rows': 64, 'pieces': 316, 'cols': 56549, 'MiB': 154.8, 'lowrank': 0, 'Mentry': 10.1, 'Gflop': 0.0}, 'far': {'rows': 110, 'pieces': 250, 'cols': 112190, 'MiB': 148.8, 'lowrank': 110, 'Mentry': 121.0, 'Gflop': 55.7}, 'dfar': {'rows': 0, 'pieces': 0, 'cols': 0, 'MiB': 0.0, 'lowrank': 0, 'Mentry': 0.0, 'Gflop': 0.0}}
+     equilibrate              1 calls 1.60 s
+     balance                  1 calls 1.42 s
+     operator product/N       5 calls 0.30 s
+     operator product/H       5 calls 0.27 s
+     inverse apply/H          5 calls 0.20 s
+     inverse apply/N          5 calls 0.18 s
+     error norms             10 calls 0.01 s
+     sampled rows             2 calls 0.01 s
+     solve other/N            2 calls 0.00 s
+     solve other/H            2 calls 0.00 s
+  op 11452 total 3.51 cpu 3.53 refine 6 inv 124.1 {'near': {'rows': 64, 'pieces': 316, 'cols': 56549, 'MiB': 154.8, 'lowrank': 0, 'Mentry': 10.1, 'Gflop': 0.0}, 'far': {'rows': 110, 'pieces': 250, 'cols': 112190, 'MiB': 144.4, 'lowrank': 110, 'Mentry': 121.0, 'Gflop': 54.6}, 'dfar': {'rows': 0, 'pieces': 0, 'cols': 0, 'MiB': 0.0, 'lowrank': 0, 'Mentry': 0.0, 'Gflop': 0.0}}
+     equilibrate              1 calls 1.52 s
+     balance                  1 calls 1.26 s
+     operator product/N       6 calls 0.28 s
+     operator product/H       4 calls 0.17 s
+     inverse apply/N          6 calls 0.15 s
+     inverse apply/H          4 calls 0.10 s
+     error norms             10 calls 0.01 s
+     sampled rows             2 calls 0.00 s
+     solve other/N            2 calls 0.00 s
+     solve other/H            2 calls 0.00 s
+stock airfoil 6 17120 cpu_hmatrix solve 108.6 cond 11.54
+  op 17120 total 5.82 cpu 5.39 refine 6 inv 215.4 {'near': {'rows': 128, 'pieces': 560, 'cols': 74894, 'MiB': 153.4, 'lowrank': 0, 'Mentry': 10.0, 'Gflop': 0.0}, 'far': {'rows': 241, 'pieces': 992, 'cols': 325285, 'MiB': 186.6, 'lowrank': 241, 'Mentry': 282.2, 'Gflop': 52.0}, 'dfar': {'rows': 3, 'pieces': 12, 'cols': 3211, 'MiB': 13.1, 'lowrank': 0, 'Mentry': 0.9, 'Gflop': 0.0}}
+     equilibrate              1 calls 2.45 s
+     balance                  1 calls 2.19 s
+     operator product/N       5 calls 0.33 s
+     operator product/H       5 calls 0.30 s
+     inverse apply/H          5 calls 0.26 s
+     inverse apply/N          5 calls 0.24 s
+     error norms             10 calls 0.02 s
+     sampled rows             2 calls 0.01 s
+     solve other/N            2 calls 0.01 s
+     solve other/H            2 calls 0.00 s
+  op 17120 total 5.72 cpu 5.73 refine 7 inv 191.9 {'near': {'rows': 128, 'pieces': 560, 'cols': 74894, 'MiB': 153.4, 'lowrank': 0, 'Mentry': 10.0, 'Gflop': 0.0}, 'far': {'rows': 241, 'pieces': 992, 'cols': 325285, 'MiB': 180.9, 'lowrank': 241, 'Mentry': 282.2, 'Gflop': 50.9}, 'dfar': {'rows': 3, 'pieces': 12, 'cols': 3211, 'MiB': 13.1, 'lowrank': 0, 'Mentry': 0.9, 'Gflop': 0.0}}
+     equilibrate              1 calls 2.50 s
+     balance                  1 calls 1.93 s
+     operator product/N       6 calls 0.41 s
+     operator product/H       5 calls 0.30 s
+     inverse apply/N          6 calls 0.28 s
+     inverse apply/H          5 calls 0.25 s
+     error norms             11 calls 0.02 s
+     sampled rows             2 calls 0.01 s
+     solve other/N            2 calls 0.01 s
+     solve other/H            2 calls 0.01 s
+shared airfoil 6 17120 cpu_hmatrix solve 94.0 cond 17.22
+  op 17120 total 8.61 cpu 8.59 refine 6 inv 215.4 {'near': {'rows': 128, 'pieces': 682, 'cols': 91209, 'MiB': 186.8, 'lowrank': 0, 'Mentry': 12.2, 'Gflop': 0.0}, 'far': {'rows': 232, 'pieces': 596, 'cols': 229110, 'MiB': 261.3, 'lowrank': 232, 'Mentry': 280.9, 'Gflop': 123.3}, 'dfar': {'rows': 0, 'pieces': 0, 'cols': 0, 'MiB': 0.0, 'lowrank': 0, 'Mentry': 0.0, 'Gflop': 0.0}}
+     equilibrate              1 calls 4.01 s
+     balance                  1 calls 3.24 s
+     operator product/H       5 calls 0.42 s
+     operator product/N       5 calls 0.38 s
+     inverse apply/H          5 calls 0.28 s
+     inverse apply/N          5 calls 0.23 s
+     error norms             10 calls 0.02 s
+     sampled rows             2 calls 0.01 s
+     solve other/H            2 calls 0.00 s
+     solve other/N            2 calls 0.00 s
+  op 17120 total 8.61 cpu 8.22 refine 7 inv 191.9 {'near': {'rows': 128, 'pieces': 682, 'cols': 91209, 'MiB': 186.8, 'lowrank': 0, 'Mentry': 12.2, 'Gflop': 0.0}, 'far': {'rows': 232, 'pieces': 596, 'cols': 229110, 'MiB': 252.8, 'lowrank': 232, 'Mentry': 280.9, 'Gflop': 120.8}, 'dfar': {'rows': 0, 'pieces': 0, 'cols': 0, 'MiB': 0.0, 'lowrank': 0, 'Mentry': 0.0, 'Gflop': 0.0}}
+     equilibrate              1 calls 4.08 s
+     balance                  1 calls 3.18 s
+     operator product/N       6 calls 0.45 s
+     operator product/H       5 calls 0.37 s
+     inverse apply/N          6 calls 0.26 s
+     inverse apply/H          5 calls 0.22 s
+     error norms             11 calls 0.02 s
+     sampled rows             2 calls 0.01 s
+     solve other/N            2 calls 0.00 s
+     solve other/H            2 calls 0.00 s
+stock airfoil 8 22794 cpu_hmatrix solve 156.5 cond 19.76
+  op 22794 total 10.15 cpu 10.13 refine 6 inv 303.5 {'near': {'rows': 128, 'pieces': 580, 'cols': 103282, 'MiB': 281.4, 'lowrank': 0, 'Mentry': 18.4, 'Gflop': 0.0}, 'far': {'rows': 246, 'pieces': 1008, 'cols': 437361, 'MiB': 236.0, 'lowrank': 246, 'Mentry': 501.2, 'Gflop': 92.6}, 'dfar': {'rows': 0, 'pieces': 0, 'cols': 0, 'MiB': 0.0, 'lowrank': 0, 'Mentry': 0.0, 'Gflop': 0.0}}
+     equilibrate              1 calls 4.84 s
+     balance                  1 calls 3.72 s
+     operator product/N       5 calls 0.46 s
+     operator product/H       5 calls 0.40 s
+     inverse apply/N          5 calls 0.33 s
+     inverse apply/H          5 calls 0.33 s
+     error norms             10 calls 0.02 s
+     sampled rows             2 calls 0.02 s
+     solve other/N            2 calls 0.01 s
+     solve other/H            2 calls 0.01 s
+  op 22794 total 9.61 cpu 9.61 refine 8 inv 273.1 {'near': {'rows': 128, 'pieces': 580, 'cols': 103282, 'MiB': 281.4, 'lowrank': 0, 'Mentry': 18.4, 'Gflop': 0.0}, 'far': {'rows': 246, 'pieces': 1008, 'cols': 437361, 'MiB': 231.4, 'lowrank': 246, 'Mentry': 501.2, 'Gflop': 91.2}, 'dfar': {'rows': 0, 'pieces': 0, 'cols': 0, 'MiB': 0.0, 'lowrank': 0, 'Mentry': 0.0, 'Gflop': 0.0}}
+     equilibrate              1 calls 4.65 s
+     balance                  1 calls 3.27 s
+     operator product/N       6 calls 0.49 s
+     operator product/H       6 calls 0.44 s
+     inverse apply/H          6 calls 0.35 s
+     inverse apply/N          6 calls 0.34 s
+     error norms             12 calls 0.03 s
+     sampled rows             2 calls 0.02 s
+     solve other/H            2 calls 0.01 s
+     solve other/N            2 calls 0.01 s
+shared airfoil 8 22794 cpu_hmatrix solve 137.6 cond 31.13
+  op 22794 total 15.20 cpu 15.18 refine 6 inv 303.5 {'near': {'rows': 128, 'pieces': 712, 'cols': 126783, 'MiB': 345.5, 'lowrank': 0, 'Mentry': 22.6, 'Gflop': 0.0}, 'far': {'rows': 231, 'pieces': 604, 'cols': 305589, 'MiB': 337.8, 'lowrank': 231, 'Mentry': 497.0, 'Gflop': 219.6}, 'dfar': {'rows': 0, 'pieces': 0, 'cols': 0, 'MiB': 0.0, 'lowrank': 0, 'Mentry': 0.0, 'Gflop': 0.0}}
+     equilibrate              1 calls 7.32 s
+     balance                  1 calls 5.79 s
+     operator product/N       5 calls 0.63 s
+     operator product/H       5 calls 0.61 s
+     inverse apply/H          5 calls 0.42 s
+     inverse apply/N          5 calls 0.36 s
+     error norms             10 calls 0.03 s
+     sampled rows             2 calls 0.02 s
+     solve other/H            2 calls 0.01 s
+     solve other/N            2 calls 0.01 s
+  op 22794 total 15.94 cpu 15.96 refine 8 inv 273.1 {'near': {'rows': 128, 'pieces': 712, 'cols': 126783, 'MiB': 345.5, 'lowrank': 0, 'Mentry': 22.6, 'Gflop': 0.0}, 'far': {'rows': 231, 'pieces': 604, 'cols': 305589, 'MiB': 329.2, 'lowrank': 231, 'Mentry': 497.0, 'Gflop': 214.4}, 'dfar': {'rows': 0, 'pieces': 0, 'cols': 0, 'MiB': 0.0, 'lowrank': 0, 'Mentry': 0.0, 'Gflop': 0.0}}
+     equilibrate              1 calls 8.21 s
+     balance                  1 calls 5.56 s
+     operator product/N       6 calls 0.70 s
+     operator product/H       6 calls 0.65 s
+     inverse apply/H          6 calls 0.38 s
+     inverse apply/N          6 calls 0.37 s
+     error norms             12 calls 0.03 s
+     sampled rows             2 calls 0.02 s
+     solve other/H            2 calls 0.01 s
+     solve other/N            2 calls 0.01 s
+stock airfoil 10 28466 cpu_hmatrix solve 238.7 cond 33.45
+  op 28466 total 15.74 cpu 15.74 refine 8 inv 365.0 {'near': {'rows': 256, 'pieces': 1052, 'cols': 116981, 'MiB': 199.4, 'lowrank': 0, 'Mentry': 13.0, 'Gflop': 0.0}, 'far': {'rows': 492, 'pieces': 1850, 'cols': 641367, 'MiB': 368.5, 'lowrank': 492, 'Mentry': 797.3, 'Gflop': 189.4}, 'dfar': {'rows': 0, 'pieces': 0, 'cols': 0, 'MiB': 0.0, 'lowrank': 0, 'Mentry': 0.0, 'Gflop': 0.0}}
+     equilibrate              1 calls 8.18 s
+     balance                  1 calls 5.68 s
+     operator product/N       6 calls 0.52 s
+     operator product/H       6 calls 0.49 s
+     inverse apply/H          6 calls 0.42 s
+     inverse apply/N          6 calls 0.38 s
+     error norms             12 calls 0.03 s
+     sampled rows             2 calls 0.03 s
+     solve other/N            2 calls 0.01 s
+     solve other/H            2 calls 0.01 s
+  op 28466 total 17.71 cpu 17.74 refine 8 inv 328.8 {'near': {'rows': 256, 'pieces': 1052, 'cols': 116981, 'MiB': 199.4, 'lowrank': 0, 'Mentry': 13.0, 'Gflop': 0.0}, 'far': {'rows': 492, 'pieces': 1850, 'cols': 641367, 'MiB': 357.2, 'lowrank': 492, 'Mentry': 797.3, 'Gflop': 185.7}, 'dfar': {'rows': 0, 'pieces': 0, 'cols': 0, 'MiB': 0.0, 'lowrank': 0, 'Mentry': 0.0, 'Gflop': 0.0}}
+     equilibrate              1 calls 8.64 s
+     balance                  1 calls 6.61 s
+     operator product/H       6 calls 0.71 s
+     operator product/N       6 calls 0.64 s
+     inverse apply/H          6 calls 0.53 s
+     inverse apply/N          6 calls 0.49 s
+     error norms             12 calls 0.04 s
+     sampled rows             2 calls 0.04 s
+     solve other/N            2 calls 0.01 s
+     solve other/H            2 calls 0.01 s
+shared airfoil 10 28466 cpu_hmatrix solve 223.9 cond 50.19
+  op 28466 total 25.56 cpu 25.51 refine 8 inv 365.0 {'near': {'rows': 256, 'pieces': 1234, 'cols': 137198, 'MiB': 233.8, 'lowrank': 0, 'Mentry': 15.3, 'Gflop': 0.0}, 'far': {'rows': 479, 'pieces': 1184, 'cols': 477679, 'MiB': 485.1, 'lowrank': 479, 'Mentry': 795.1, 'Gflop': 346.4}, 'dfar': {'rows': 0, 'pieces': 0, 'cols': 0, 'MiB': 0.0, 'lowrank': 0, 'Mentry': 0.0, 'Gflop': 0.0}}
+     equilibrate              1 calls 12.62 s
+     balance                  1 calls 9.99 s
+     operator product/N       6 calls 0.90 s
+     operator product/H       6 calls 0.83 s
+     inverse apply/H          6 calls 0.58 s
+     inverse apply/N          6 calls 0.54 s
+     sampled rows             2 calls 0.04 s
+     error norms             12 calls 0.04 s
+     solve other/N            2 calls 0.01 s
+     solve other/H            2 calls 0.01 s
+  op 28466 total 24.63 cpu 24.58 refine 8 inv 328.8 {'near': {'rows': 256, 'pieces': 1234, 'cols': 137198, 'MiB': 233.8, 'lowrank': 0, 'Mentry': 15.3, 'Gflop': 0.0}, 'far': {'rows': 479, 'pieces': 1184, 'cols': 477679, 'MiB': 473.4, 'lowrank': 479, 'Mentry': 795.1, 'Gflop': 338.6}, 'dfar': {'rows': 0, 'pieces': 0, 'cols': 0, 'MiB': 0.0, 'lowrank': 0, 'Mentry': 0.0, 'Gflop': 0.0}}
+     equilibrate              1 calls 12.37 s
+     balance                  1 calls 9.54 s
+     operator product/H       6 calls 0.84 s
+     operator product/N       6 calls 0.81 s
+     inverse apply/H          6 calls 0.51 s
+     inverse apply/N          6 calls 0.47 s
+     error norms             12 calls 0.04 s
+     sampled rows             2 calls 0.04 s
+     solve other/H            2 calls 0.01 s
+     solve other/N            2 calls 0.01 s

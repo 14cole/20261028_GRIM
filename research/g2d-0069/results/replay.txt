@@ -1,0 +1,174 @@
+stockx airfoil 4 automatic 11452 cpu_hmatrix 69817d5de2 cond 43336.784307172769
+   bal True 8 old 2.172 new 1.237 ratio 0.57 spread 0.44-0.70 full 1.79 scaling identical True estimate identical True 18818.1
+   bal True 8 old 2.213 new 1.148 ratio 0.52 spread 0.46-0.64 full 1.85 scaling identical True estimate identical True 43336.8
+stockx airfoil 6 automatic 17120 cpu_hmatrix 4d316695d8 cond 54444.213164972629
+   bal True 8 old 4.592 new 2.367 ratio 0.52 spread 0.46-0.63 full 3.54 scaling identical True estimate identical True 28981.2
+   bal True 8 old 4.679 new 2.451 ratio 0.52 spread 0.49-0.55 full 3.82 scaling identical True estimate identical True 54444.2
+stockx airfoil 8 automatic 22794 cpu_hmatrix 0111c5125f cond 77771.973245032394
+   bal True 8 old 8.428 new 4.311 ratio 0.51 spread 0.49-0.56 full 6.20 scaling identical True estimate identical True 64007.1
+   bal True 8 old 8.160 new 4.535 ratio 0.56 spread 0.51-0.59 full 6.93 scaling identical True estimate identical True 77772
+stockx airfoil 10 automatic 28466 cpu_hmatrix c139326eb5 cond 93385.993134569129
+   bal True 8 old 14.779 new 6.971 ratio 0.47 spread 0.46-0.60 full 9.57 scaling identical True estimate identical True 93386
+   bal True 8 old 15.314 new 7.701 ratio 0.50 spread 0.39-0.58 full 10.32 scaling identical True estimate identical True 72949.5
+stockx notch 0 compressed 1744 cpu_hmatrix e8e7198788 cond 809.95163553856912
+   bal False None old 0.025 new 0.022 ratio 0.88 spread 0.83-0.99 full 0.15 scaling identical True estimate identical True 809.952
+   bal False None old 0.026 new 0.023 ratio 0.87 spread 0.75-1.01 full 0.07 scaling identical True estimate identical True 202.071
+stockx fin 0 compressed 1956 cpu_hmatrix bc3cabf2e8 cond 581.46398928787221
+   bal False None old 0.026 new 0.023 ratio 0.88 spread 0.86-0.91 full 0.07 scaling identical True estimate identical True 581.464
+   bal False None old 0.027 new 0.024 ratio 0.89 spread 0.87-0.91 full 0.08 scaling identical True estimate identical True 477.021
+stockx shield 0 compressed 1667 cpu_hmatrix 29be933a1a cond 339.27533401194444
+   bal False None old 0.021 new 0.018 ratio 0.87 spread 0.82-1.28 full 0.06 scaling identical True estimate identical True 339.275
+   bal False None old 0.022 new 0.020 ratio 0.91 spread 0.85-0.98 full 0.07 scaling identical True estimate identical True 184.193
+stockx lip 0 compressed 1410 cpu_hmatrix 732905ebad cond 432.34395683742133
+   bal False None old 0.014 new 0.012 ratio 0.89 spread 0.88-0.91 full 0.06 scaling identical True estimate identical True 432.344
+   bal False None old 0.014 new 0.013 ratio 0.91 spread 0.86-0.93 full 0.05 scaling identical True estimate identical True 241.986
+stockx ramp 0 compressed 1422 cpu_hmatrix 737eab9477 cond 3362.3422221912106
+   bal False None old 0.012 new 0.011 ratio 0.89 spread 0.79-0.91 full 0.04 scaling identical True estimate identical True 3362.34
+   bal False None old 0.013 new 0.011 ratio 0.86 spread 0.83-0.90 full 0.05 scaling identical True estimate identical True 114.415
+stockx strips 0 compressed 1331 cpu_hmatrix 33c24339a9 cond 4388.8841753497254
+   bal False None old 0.012 new 0.011 ratio 0.87 spread 0.69-1.29 full 0.05 scaling identical True estimate identical True 4388.88
+   bal False None old 0.012 new 0.011 ratio 0.89 spread 0.80-1.05 full 0.05 scaling identical True estimate identical True 128.659
+stockx prism 0 compressed 1972 cpu_hmatrix 43df3d0ef9 cond 15717.40399547991
+   bal False None old 0.031 new 0.029 ratio 0.91 spread 0.85-0.97 full 0.22 scaling identical True estimate identical True 15326.4
+   bal False None old 0.031 new 0.028 ratio 0.89 spread 0.85-1.05 full 0.13 scaling identical True estimate identical True 15717.4
+stockx magnet 0 compressed 1768 cpu_hmatrix 21a6d0348b cond 20889.04227976668
+   bal False None old 0.025 new 0.021 ratio 0.85 spread 0.60-1.03 full 0.60 scaling identical True estimate identical True 20889
+   bal False None old 0.023 new 0.020 ratio 0.88 spread 0.79-1.18 full 0.23 scaling identical True estimate identical True 17615.4
+stockx foil 0 compressed 1368 cpu_hmatrix 49c9af5415 cond 13639.686548574226
+   bal True 8 old 0.025 new 0.014 ratio 0.55 spread 0.53-0.58 full 0.06 scaling identical True estimate identical True 4196.51
+   bal True 8 old 0.025 new 0.014 ratio 0.55 spread 0.53-0.59 full 0.07 scaling identical True estimate identical True 13639.7
+stockx backed 0 compressed 1657 cpu_hmatrix 9a6aca9e29 cond 10834.929946837607
+   bal False None old 0.021 new 0.019 ratio 0.90 spread 0.86-0.92 full 0.16 scaling identical True estimate identical True 10834.9
+   bal False None old 0.022 new 0.020 ratio 0.90 spread 0.86-1.00 full 0.08 scaling identical True estimate identical True 6769.08
+stockx offset 0 compressed 1884 cpu_hmatrix a7560c4629 cond 11992.94297603891
+   bal False None old 0.024 new 0.022 ratio 0.91 spread 0.90-0.92 full 0.12 scaling identical True estimate identical True 11992.9
+   bal False None old 0.027 new 0.024 ratio 0.90 spread 0.84-0.99 full 0.38 scaling identical True estimate identical True 6035.77
+stockx insert 0 compressed 1808 cpu_hmatrix 0849282f13 cond 16741.051829386681
+   bal False None old 0.025 new 0.022 ratio 0.90 spread 0.81-0.96 full 0.21 scaling identical True estimate identical True 16741.1
+   bal False None old 0.023 new 0.021 ratio 0.93 spread 0.87-1.00 full 0.19 scaling identical True estimate identical True 10034.9
+stockx gap 0 compressed 1936 cpu_hmatrix 4191f970de cond 34128.937599104014
+   bal False None old 0.023 new 0.021 ratio 0.92 spread 0.88-0.95 full 0.15 scaling identical True estimate identical True 34128.9
+   bal False None old 0.025 new 0.023 ratio 0.93 spread 0.78-1.00 full 0.35 scaling identical True estimate identical True 18965.8
+stockx islands 0 compressed 1908 cpu_hmatrix a8d9420b09 cond 57018.184345726906
+   bal False None old 0.023 new 0.020 ratio 0.89 spread 0.84-0.92 full 0.22 scaling identical True estimate identical True 57018.2
+   bal False None old 0.024 new 0.022 ratio 0.91 spread 0.86-0.98 full 0.13 scaling identical True estimate identical True 28726.2
+stockx bridge 0 compressed 2127 cpu_hmatrix 36a1d1f2c7 cond 19441.150268533325
+   bal False None old 0.041 new 0.038 ratio 0.92 spread 0.81-0.97 full 0.15 scaling identical True estimate identical True 19441.2
+   bal False None old 0.039 new 0.035 ratio 0.90 spread 0.87-0.99 full 0.20 scaling identical True estimate identical True 18204.4
+stockx loose 0 compressed 2055 cpu_hmatrix a5054659cb cond 43213.792006206502
+   bal False None old 0.032 new 0.030 ratio 0.92 spread 0.90-0.93 full 0.10 scaling identical True estimate identical True 43213.8
+   bal False None old 0.032 new 0.029 ratio 0.90 spread 0.86-1.01 full 0.20 scaling identical True estimate identical True 18812.8
+stockx stack 0 compressed 1940 cpu_hmatrix 906ced83b7 cond 53464.586288697079
+   bal False None old 0.023 new 0.020 ratio 0.88 spread 0.87-0.92 full 0.20 scaling identical True estimate identical True 53464.6
+   bal False None old 0.024 new 0.020 ratio 0.81 spread 0.72-1.11 full 0.54 scaling identical True estimate identical True 13874.7
+stockx ecc 0 compressed 1510 cpu_hmatrix 2ffb402a06 cond 137240.00561967667
+   bal False None old 0.012 new 0.011 ratio 0.91 spread 0.88-0.98 full 0.14 scaling identical True estimate identical True 137240
+   bal False None old 0.015 new 0.013 ratio 0.88 spread 0.81-1.03 full 0.30 scaling identical True estimate identical True 17448.1
+stockx extreme 0 compressed 3072 cpu_hmatrix 4d85c738d9 cond 157083.39162680862
+   bal False None old 0.068 new 0.062 ratio 0.92 spread 0.73-1.04 full 0.90 scaling identical True estimate identical True 157083
+   bal False None old 0.074 new 0.068 ratio 0.93 spread 0.76-1.09 full 0.23 scaling identical True estimate identical True 14353.9
+stockx skew400 .9 compressed 2000 cpu_hmatrix 787b7231cd cond 427294.13603271486
+   bal False None old 0.027 new 0.023 ratio 0.86 spread 0.82-0.99 full 0.92 scaling identical True estimate identical True 427294
+   bal False None old 0.023 new 0.021 ratio 0.92 spread 0.88-0.92 full 0.19 scaling identical True estimate identical True 36614.1
+stockx pecnear .9 compressed 2257 cpu_hmatrix 00ea3f0f0f cond 466365.35962715955
+   bal False None old 0.052 new 0.047 ratio 0.90 spread 0.89-0.92 full 1.09 scaling identical True estimate identical True 466365
+   bal False None old 0.039 new 0.035 ratio 0.92 spread 0.70-1.02 full 0.21 scaling identical True estimate identical True 40106.7
+stockx mantle 5 compressed 4224 cpu_hmatrix ac750795c7 cond 211184.46926372426
+   bal False None old 0.175 new 0.162 ratio 0.93 spread 0.91-0.94 full 0.62 scaling identical True estimate identical True 211184
+   bal False None old 0.189 new 0.178 ratio 0.94 spread 0.88-0.94 full 0.67 scaling identical True estimate identical True 95531.5
+stockx duet 10 compressed 9016 cpu_hmatrix 90d63dfe9d cond 294700.64705832553
+   bal False None old 0.869 new 0.805 ratio 0.93 spread 0.92-0.94 full 1.67 scaling identical True estimate identical True 294701
+   bal False None old 0.914 new 0.873 ratio 0.96 spread 0.85-1.05 full 1.55 scaling identical True estimate identical True 154716
+stockx widestrips_12_3 0 compressed 6914 cpu_hmatrix 0adce10db6 cond 26087.927563655747
+   bal False None old 0.369 new 0.316 ratio 0.86 spread 0.83-0.88 full 0.56 scaling identical True estimate identical True 26087.9
+   bal False None old 0.324 new 0.287 ratio 0.89 spread 0.88-0.96 full 0.50 scaling identical True estimate identical True 251.878
+stockx wideinsert_8_2 0 compressed 6346 cpu_hmatrix 11acea7c06 cond 166256.55038246966
+   bal False None old 0.370 new 0.336 ratio 0.91 spread 0.89-0.92 full 1.48 scaling identical True estimate identical True 166257
+   bal False None old 0.351 new 0.322 ratio 0.92 spread 0.89-0.94 full 1.56 scaling identical True estimate identical True 84597.8
+sharedx airfoil 4 automatic 11452 cpu_hmatrix b34890fcb2 cond 43336.784306789756
+   bal True 8 old 2.903 new 1.511 ratio 0.52 spread 0.48-0.68 full 2.90 scaling identical True estimate identical True 18818.1
+   bal True 8 old 3.043 new 1.610 ratio 0.53 spread 0.44-0.57 full 2.80 scaling identical True estimate identical True 43336.8
+sharedx airfoil 6 automatic 17120 cpu_hmatrix d712f9bb96 cond 54444.213164553978
+   bal True 8 old 6.658 new 3.413 ratio 0.51 spread 0.45-0.56 full 4.69 scaling identical True estimate identical True 28981.2
+   bal True 8 old 7.519 new 3.562 ratio 0.47 spread 0.46-0.55 full 4.70 scaling identical True estimate identical True 54444.2
+sharedx airfoil 8 automatic 22794 cpu_hmatrix 7b77525b45 cond 77771.973244661014
+   bal True 8 old 13.255 new 6.794 ratio 0.51 spread 0.45-0.54 full 8.96 scaling identical True estimate identical True 64007.1
+   bal True 8 old 13.347 new 6.724 ratio 0.50 spread 0.42-0.65 full 8.98 scaling identical True estimate identical True 77772
+sharedx airfoil 10 automatic 28466 cpu_hmatrix b1574e97cc cond 93385.993132426418
+   bal True 8 old 21.126 new 10.732 ratio 0.51 spread 0.48-0.56 full 13.90 scaling identical True estimate identical True 93386
+   bal True 8 old 21.479 new 11.326 ratio 0.53 spread 0.44-0.56 full 13.36 scaling identical True estimate identical True 72949.5
+sharedx notch 0 compressed 1744 cpu_hmatrix cf4cc0a73d cond 809.95163553842713
+   bal False None old 0.023 new 0.020 ratio 0.88 spread 0.77-1.14 full 0.13 scaling identical True estimate identical True 809.952
+   bal False None old 0.022 new 0.020 ratio 0.89 spread 0.83-0.95 full 0.07 scaling identical True estimate identical True 202.071
+sharedx fin 0 compressed 1956 cpu_hmatrix 1ee3628cbe cond 581.4639892879303
+   bal False None old 0.037 new 0.033 ratio 0.88 spread 0.87-0.93 full 0.10 scaling identical True estimate identical True 581.464
+   bal False None old 0.032 new 0.028 ratio 0.88 spread 0.84-1.06 full 0.10 scaling identical True estimate identical True 477.021
+sharedx shield 0 compressed 1667 cpu_hmatrix f46288e22a cond 339.27533401195058
+   bal False None old 0.022 new 0.019 ratio 0.88 spread 0.84-0.91 full 0.06 scaling identical True estimate identical True 339.275
+   bal False None old 0.022 new 0.019 ratio 0.89 spread 0.83-0.92 full 0.06 scaling identical True estimate identical True 184.193
+sharedx lip 0 compressed 1410 cpu_hmatrix fcddf99805 cond 432.34395683741371
+   bal False None old 0.016 new 0.014 ratio 0.88 spread 0.71-1.09 full 0.06 scaling identical True estimate identical True 432.344
+   bal False None old 0.016 new 0.014 ratio 0.87 spread 0.81-1.02 full 0.06 scaling identical True estimate identical True 241.986
+sharedx ramp 0 compressed 1422 cpu_hmatrix 7522c25dcf cond 3362.3422221920059
+   bal False None old 0.013 new 0.011 ratio 0.86 spread 0.81-0.90 full 0.04 scaling identical True estimate identical True 3362.34
+   bal False None old 0.013 new 0.011 ratio 0.87 spread 0.81-0.91 full 0.05 scaling identical True estimate identical True 114.415
+sharedx strips 0 compressed 1331 cpu_hmatrix 93a7cb91f9 cond 4388.8841753494989
+   bal False None old 0.011 new 0.010 ratio 0.87 spread 0.82-0.91 full 0.04 scaling identical True estimate identical True 4388.88
+   bal False None old 0.011 new 0.010 ratio 0.88 spread 0.83-0.90 full 0.04 scaling identical True estimate identical True 128.659
+sharedx prism 0 compressed 1972 cpu_hmatrix 67ab314bdb cond 15717.403995477272
+   bal False None old 0.026 new 0.025 ratio 0.96 spread 0.81-1.01 full 0.14 scaling identical True estimate identical True 15326.4
+   bal False None old 0.025 new 0.023 ratio 0.94 spread 0.73-1.12 full 0.10 scaling identical True estimate identical True 15717.4
+sharedx magnet 0 compressed 1768 cpu_hmatrix 36e2decb4c cond 20889.042279769721
+   bal False None old 0.020 new 0.018 ratio 0.89 spread 0.82-0.91 full 0.60 scaling identical True estimate identical True 20889
+   bal False None old 0.019 new 0.017 ratio 0.89 spread 0.83-0.96 full 0.22 scaling identical True estimate identical True 17615.4
+sharedx foil 0 compressed 1368 cpu_hmatrix d4471f03c2 cond 13639.686548553673
+   bal True 8 old 0.033 new 0.018 ratio 0.55 spread 0.53-0.59 full 0.07 scaling identical True estimate identical True 4196.51
+   bal True 8 old 0.033 new 0.018 ratio 0.54 spread 0.52-0.56 full 0.07 scaling identical True estimate identical True 13639.7
+sharedx backed 0 compressed 1657 cpu_hmatrix 592eb06485 cond 10834.929946837892
+   bal False None old 0.021 new 0.020 ratio 0.93 spread 0.88-0.96 full 0.16 scaling identical True estimate identical True 10834.9
+   bal False None old 0.024 new 0.022 ratio 0.91 spread 0.80-1.08 full 0.09 scaling identical True estimate identical True 6769.08
+sharedx offset 0 compressed 1884 cpu_hmatrix 070f2e194f cond 11992.942976016058
+   bal False None old 0.026 new 0.024 ratio 0.93 spread 0.81-0.96 full 0.16 scaling identical True estimate identical True 11992.9
+   bal False None old 0.022 new 0.019 ratio 0.89 spread 0.77-1.05 full 0.38 scaling identical True estimate identical True 6035.77
+sharedx insert 0 compressed 1808 cpu_hmatrix cdcb24c117 cond 16741.051829421849
+   bal False None old 0.028 new 0.025 ratio 0.89 spread 0.80-1.21 full 0.25 scaling identical True estimate identical True 16741.1
+   bal False None old 0.029 new 0.025 ratio 0.87 spread 0.76-1.05 full 0.15 scaling identical True estimate identical True 10034.9
+sharedx gap 0 compressed 1936 cpu_hmatrix 8a6346a992 cond 34128.937599026947
+   bal False None old 0.030 new 0.025 ratio 0.84 spread 0.81-1.02 full 0.21 scaling identical True estimate identical True 34128.9
+   bal False None old 0.023 new 0.021 ratio 0.90 spread 0.82-0.95 full 0.27 scaling identical True estimate identical True 18965.8
+sharedx islands 0 compressed 1908 cpu_hmatrix ac30bfb258 cond 57018.184345695561
+   bal False None old 0.022 new 0.020 ratio 0.91 spread 0.84-0.98 full 0.21 scaling identical True estimate identical True 57018.2
+   bal False None old 0.023 new 0.020 ratio 0.90 spread 0.82-1.02 full 0.12 scaling identical True estimate identical True 28726.2
+sharedx bridge 0 compressed 2127 cpu_hmatrix 233acf1c7f cond 19441.150268550911
+   bal False None old 0.043 new 0.041 ratio 0.94 spread 0.84-1.08 full 0.13 scaling identical True estimate identical True 19441.2
+   bal False None old 0.031 new 0.027 ratio 0.89 spread 0.87-0.91 full 0.12 scaling identical True estimate identical True 18204.4
+sharedx loose 0 compressed 2055 cpu_hmatrix d1fe203a41 cond 43213.792006231197
+   bal False None old 0.032 new 0.029 ratio 0.91 spread 0.87-0.93 full 0.09 scaling identical True estimate identical True 43213.8
+   bal False None old 0.039 new 0.033 ratio 0.83 spread 0.76-0.93 full 0.24 scaling identical True estimate identical True 18812.8
+sharedx stack 0 compressed 1940 cpu_hmatrix 82f76eb274 cond 53464.58628870557
+   bal False None old 0.022 new 0.019 ratio 0.90 spread 0.88-0.94 full 0.18 scaling identical True estimate identical True 53464.6
+   bal False None old 0.021 new 0.019 ratio 0.92 spread 0.86-0.95 full 0.46 scaling identical True estimate identical True 13874.7
+sharedx ecc 0 compressed 1510 cpu_hmatrix 3ea6ca526b cond 137240.00562056681
+   bal False None old 0.012 new 0.011 ratio 0.90 spread 0.88-0.93 full 0.15 scaling identical True estimate identical True 137240
+   bal False None old 0.011 new 0.010 ratio 0.88 spread 0.81-0.96 full 0.24 scaling identical True estimate identical True 17448.1
+sharedx extreme 0 compressed 3072 cpu_hmatrix c080588c7f cond 157083.39169515055
+   bal False None old 0.077 new 0.072 ratio 0.93 spread 0.89-0.96 full 0.98 scaling identical True estimate identical True 157083
+   bal False None old 0.077 new 0.070 ratio 0.91 spread 0.89-0.92 full 0.25 scaling identical True estimate identical True 14353.9
+sharedx skew400 .9 compressed 2000 cpu_hmatrix 779450314f cond 427294.13610540552
+   bal False None old 0.023 new 0.021 ratio 0.92 spread 0.88-0.95 full 0.64 scaling identical True estimate identical True 427294
+   bal False None old 0.023 new 0.021 ratio 0.91 spread 0.87-0.95 full 0.17 scaling identical True estimate identical True 36614.1
+sharedx pecnear .9 compressed 2257 cpu_hmatrix 6e53e8a989 cond 466365.36090658169
+   bal False None old 0.034 new 0.032 ratio 0.92 spread 0.88-0.98 full 0.76 scaling identical True estimate identical True 466365
+   bal False None old 0.035 new 0.032 ratio 0.92 spread 0.90-0.94 full 0.20 scaling identical True estimate identical True 40106.7
+sharedx mantle 5 compressed 4224 cpu_hmatrix 74309f263f cond 211184.46926872339
+   bal False None old 0.193 new 0.181 ratio 0.94 spread 0.90-0.97 full 0.67 scaling identical True estimate identical True 211184
+   bal False None old 0.194 new 0.181 ratio 0.93 spread 0.91-0.95 full 0.65 scaling identical True estimate identical True 95531.5
+sharedx duet 10 compressed 9016 cpu_hmatrix 141eedb296 cond 294700.64705675084
+   bal False None old 1.330 new 1.198 ratio 0.90 spread 0.85-1.05 full 1.81 scaling identical True estimate identical True 294701
+   bal False None old 1.131 new 1.052 ratio 0.93 spread 0.84-1.07 full 1.79 scaling identical True estimate identical True 154716
+sharedx widestrips_12_3 0 compressed 6914 cpu_hmatrix 3614be5be6 cond 26087.927563749836
+   bal False None old 0.330 new 0.293 ratio 0.89 spread 0.88-0.90 full 0.53 scaling identical True estimate identical True 26087.9
+   bal False None old 0.315 new 0.274 ratio 0.87 spread 0.74-0.95 full 0.49 scaling identical True estimate identical True 251.878
+sharedx wideinsert_8_2 0 compressed 6346 cpu_hmatrix 133d10d5a6 cond 166256.55038187001
+   bal False None old 0.353 new 0.326 ratio 0.92 spread 0.91-0.94 full 1.36 scaling identical True estimate identical True 166257
+   bal False None old 0.367 new 0.338 ratio 0.92 spread 0.78-1.10 full 1.61 scaling identical True estimate identical True 84597.8
