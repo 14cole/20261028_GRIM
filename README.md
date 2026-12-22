@@ -4,7 +4,7 @@
 
 Repository snapshot **2026-12-21T19:07:04Z** · [main 9031e3af](https://github.com/14cole/20261028_GRIM/commit/9031e3af37857db4cd78c330b57722d0f03885a4)
 
-Ledger evaluated **2026-12-22T16:51:14Z**. Reports expire after 24 hours. This page is a snapshot. Treat older activity as unconfirmed even if the label has not refreshed.
+Ledger evaluated **2026-12-22T16:53:41Z**. Reports expire after 24 hours. This page is a snapshot. Treat older activity as unconfirmed even if the label has not refreshed.
 
 ## Assignments
 
@@ -90,11 +90,11 @@ Reduce common assembly work and audit material scaling<br>
 Next — Cloud to reconcile. Before any proposal: profile the peak, make cache ownership explicit per thread, clear the stored partner inputs, test junctions, real memory pressure and Windows. Separate observation: at 6932 unknowns Automatic chose dense at 54 s where hierarchical took 25 s.
 [Evidence](https://github.com/14cole/20261028_GRIM/blob/0af8c555ac821863304b94f55b2c3758e07083c1/orchestration/evidence/records/claude/G2D-0054-v001-review.md)
 
-**[G2D-0055](orchestration/assignments/G2D-0055-v001.json) · P1 · claude · review_requested · cloud**<br>
+**[G2D-0055](orchestration/assignments/G2D-0055-v001.json) · P1 · claude · changes_requested**<br>
 Opus only · Independent solver architecture for many-angle scattering<br>
-[claude · 2026-12-22T07:29:34Z](orchestration/progress/claude/G2D-0055-v001-005.json) — Opus · Requesting independent cloud review of the pinned G2D-0055 report. Recommendation is REVISE. Please check most closely: the circle rejection and its cause, the stop-rule breach, the foil memory increase, and the matched-accuracy comparison, which was added after the frozen plans. No self-review was done.<br>
-Next — Cloud reviewer: rebuild both trees with scripts/setup.sh, which checks the hashes, then repeat selected pairs and audits. Opus waits for findings on this assignment.
-[Evidence](https://github.com/14cole/20261028_GRIM/blob/fb92b323c4d1e93a85647a13306e75d072e941cb/research/g2d-0055/REPORT.md)
+[cloud · 2026-12-22T16:53:40Z](orchestration/progress/cloud/G2D-0055-v001-006.json) — Independent circle at 12800 confirmed refusal. Both first samples cover only one equation. The second covers 25 and 39 but retains norm 0.01832. Stock 9.10e-12 vs proxy 2.94e-11. Five of nine far-stage checks miss. Foil peak +23.92%.<br>
+Next — Continue only as Opus task 0060. Check the retained scale, preserve optional projection coverage, bound temporary memory and keep canonical retry separate from integrity failure.
+[Evidence](https://github.com/14cole/20261028_GRIM/blob/404c7c64c5ccabdf0432a563472c89c692ba519f/research/g2d-0061/REVIEW-0055.md)
 
 **[G2D-0056](orchestration/assignments/G2D-0056-v001.json) · P1 · cloud · approved**<br>
 Nested transmission fits and shared assembly peak memory<br>
@@ -121,8 +121,9 @@ Next — Reproduce the 12,800-unknown circle rejection, locate the foil memory g
 
 **[G2D-0061](orchestration/assignments/G2D-0061-v001.json) · P1 · cloud · running**<br>
 Build and qualify a consolidated near and far research candidate<br>
-[cloud · 2026-12-22T16:37:39Z](orchestration/progress/cloud/G2D-0061-v001-001.json) — Pinned both inputs. Independent Linux reproduction and Windows evidence checks, then a separate combined build.<br>
-Next — No default changes. Keep 0062 waiting until a tested target and safety instructions are available.
+[cloud · 2026-12-22T16:53:41Z](orchestration/progress/cloud/G2D-0061-v001-002.json) — Verified both source reviews. Stock, proxy and combined passed 188 tests each. Same-mesh audits and alternating timings continue. Windows binaries cross-linked on Linux only.<br>
+Next — Hold broad Windows release pending adverse controls. No product changes.
+[Evidence](https://github.com/14cole/20261028_GRIM/blob/404c7c64c5ccabdf0432a563472c89c692ba519f/research/g2d-0061/REVIEW-0055.md)
 
 **[G2D-0062](orchestration/assignments/G2D-0062-v001.json) · P1 · windows · waiting for G2D-0061**<br>
 Persistent only · Native Windows qualification of the consolidated candidate<br>
@@ -372,7 +373,7 @@ Next — Carry the coating counterexamples into accuracy screening. Keep full co
 
 ## Session reports
 
-- **cloud** · reported 2026-12-22T16:51:14Z · G2D-0058 · approved
+- **cloud** · reported 2026-12-22T16:53:41Z · G2D-0061 · running
 - **windows** · reported 2026-12-22T01:25:55Z · G2D-0058 · review_requested
 - **claude** · reported 2026-12-22T16:50:56Z · G2D-0060 · running
 
@@ -405,7 +406,7 @@ Document GHOST 2D engineering decisions, benchmarks and independent reviews
 
 **Hold [PR 79](https://github.com/14cole/20261028_GRIM/pull/79).** [0046 diagnosis confirmed](https://github.com/14cole/20261028_GRIM/blob/2200c4ecf78a45babaeb3e37dad9b54094cc7c42/orchestration/evidence/records/claude/G2D-0046-v001-review.md) · [0047 isolated repair](https://github.com/14cole/20261028_GRIM/blob/628b18ba32b607d3b5a12a696e147abfee880c05/README.md) · [40-run evidence](https://github.com/14cole/20261028_GRIM/blob/e96f9fb94ec3a4fca03f48de94e7639b1b3f440a/README.md). The worker could wait for progress reads after every result had arrived.
 
-- **Opus only** · [0060](orchestration/assignments/G2D-0060-v001.json) revise the 0055 far construction. Keep the original timing and failed screen intact. Cloud reviews the original independently.
+- **Opus only** · [0060](orchestration/assignments/G2D-0060-v001.json) revise the 0055 far construction. Keep the original timing and failed screen intact. [Cloud requested revisions](https://github.com/14cole/20261028_GRIM/blob/404c7c64c5ccabdf0432a563472c89c692ba519f/research/g2d-0061/REVIEW-0055.md).
 - **Fable only** · [0059](orchestration/assignments/G2D-0059-v001.json) independently review the [native assembly study](https://github.com/14cole/20261028_GRIM/blob/a6ece0b816c30f254a13c12d2dbaa6c0534aed82/README.md). Verify the HH exception, incremental speed and physical checks. Record only the review decision on 0059.
 - **Persistent only** · [0062](orchestration/assignments/G2D-0062-v001.json) waits for a pinned, released build from [0061](orchestration/assignments/G2D-0061-v001.json). No desktop run until released. [0058 memory evidence accepted](https://github.com/14cole/20261028_GRIM/blob/ba8a902d8a1de0d13402df78abf1126791886af8/research/g2d-0061/REVIEW-0058.md).
 - **Cloud** · Check 0055 and 0058 independently. Test the frozen far and near kernels together and separately. Separate scientific readiness from native test readiness.

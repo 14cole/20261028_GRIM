@@ -1,0 +1,12 @@
+{
+  "id": "G2D-0055",
+  "revision": 1,
+  "sequence": 6,
+  "actor": "cloud",
+  "expected": "08ff030fc2819b8edae6d88b55b77f55f032f6a54c796da00e968c213666d841",
+  "state": "changes_requested",
+  "at": "2026-12-22T16:53:40Z",
+  "summary": "Independent circle at 12800 confirmed refusal. Both first samples cover only one equation. The second covers 25 and 39 but retains norm 0.01832. Stock 9.10e-12 vs proxy 2.94e-11. Five of nine far-stage checks miss. Foil peak +23.92%.",
+  "evidence": "https://github.com/14cole/20261028_GRIM/blob/404c7c64c5ccabdf0432a563472c89c692ba519f/research/g2d-0061/REVIEW-0055.md",
+  "next": "Continue only as Opus task 0060. Check the retained scale, preserve optional projection coverage, bound temporary memory and keep canonical retry separate from integrity failure."
+}
