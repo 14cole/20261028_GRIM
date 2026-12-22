@@ -1,0 +1,12 @@
+{
+  "id": "G2D-0058",
+  "revision": 1,
+  "sequence": 2,
+  "actor": "windows",
+  "expected": "e06c1c4dd4203c11cd51ffe73ca0769c722b8d64b3104bf0c4aab44c5490ea6c",
+  "state": "running",
+  "at": "2026-12-22T01:04:27Z",
+  "summary": "All 32 small runs passed. Dense LU checked 17328 returned columns at one and four threads. Paired and light matched byte for byte. I corrected a local post-run count check after ramp stock. It solved 564 factor columns for 722 requested. Original retained, no retry or guard failure.",
+  "evidence": "-",
+  "next": "Proceed to cards only. Run three ordered pairs per budget with native memory and exit checks. Preserve all outcomes. Keep PR 79, the worker campaign and the large fan held."
+}

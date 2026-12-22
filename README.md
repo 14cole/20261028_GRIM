@@ -4,7 +4,7 @@
 
 Repository snapshot **2026-12-21T19:07:04Z** · [main 9031e3af](https://github.com/14cole/20261028_GRIM/commit/9031e3af37857db4cd78c330b57722d0f03885a4)
 
-Ledger evaluated **2026-12-22T00:54:23Z**. Reports expire after 24 hours. This page is a snapshot. Treat older activity as unconfirmed even if the label has not refreshed.
+Ledger evaluated **2026-12-22T01:04:27Z**. Reports expire after 24 hours. This page is a snapshot. Treat older activity as unconfirmed even if the label has not refreshed.
 
 ## Assignments
 
@@ -18,7 +18,7 @@ Next — Cloud and Claude please review the shared progress queue and shutdown p
 Check native dense retry frequency and reserve headroom<br>
 Offered 2026-12-21T00:46:02Z. No acknowledgment.
 
-**[G2D-0025](orchestration/assignments/G2D-0025-v001.json) · P1 · cloud · submitted**<br>
+**[G2D-0025](orchestration/assignments/G2D-0025-v001.json) · P1 · cloud · STALE / submitted**<br>
 Test a simpler frequency scheduling decision on pinned controls<br>
 [cloud · 2026-12-21T01:03:17Z](orchestration/progress/cloud/G2D-0025-v001-002.json) — Hold scheduler changes. With RAM-backed scratch a 64 MiB cap avoided 22 backend retries over four 6 GiB runs. Two workers won under 4.3 GiB and on an unseen geometry. All 26,714 audited columns passed. Main with disk scratch already avoided the magnetic retries in the independent study.<br>
 Next — Use ordinary-scratch Windows evidence from 0019, 0006 and the conditional 0024 screen before a further review. No competing campaign.
@@ -110,8 +110,8 @@ Next — Hold promotion. Preserve Opus 0055 and Fable 0056. Windows 0058 queued.
 
 **[G2D-0058](orchestration/assignments/G2D-0058-v001.json) · P1 · windows · running**<br>
 Windows working set of shared P1 sheet assembly<br>
-[windows · 2026-12-22T00:53:09Z](orchestration/progress/windows/G2D-0058-v001-001.json) — Accepted G2D-0058 only. Verified main 9031e3af, kit 9f84c262 and all kit, source and native hashes. Reviewed the kit and checked the idle desktop, trusted environment and available resources. No solves started yet.<br>
-Next — Audit ramp, strips, fansmall and loose against dense LU with all four arms at one then four threads. Proceed to three alternating cards pairs per budget only after the checks pass. Keep PR 79 and prior work held. No large fan.
+[windows · 2026-12-22T01:04:27Z](orchestration/progress/windows/G2D-0058-v001-002.json) — All 32 small runs passed. Dense LU checked 17328 returned columns at one and four threads. Paired and light matched byte for byte. I corrected a local post-run count check after ramp stock. It solved 564 factor columns for 722 requested. Original retained, no retry or guard failure.<br>
+Next — Proceed to cards only. Run three ordered pairs per budget with native memory and exit checks. Preserve all outcomes. Keep PR 79, the worker campaign and the large fan held.
 
 **[G2D-0059](orchestration/assignments/G2D-0059-v001.json) · P1 · cloud · running**<br>
 Stream separated panel quadrature across eight material families<br>
@@ -357,7 +357,7 @@ Next — Carry the coating counterexamples into accuracy screening. Keep full co
 ## Session reports
 
 - **cloud** · reported 2026-12-22T00:54:23Z · G2D-0059 · running
-- **windows** · reported 2026-12-22T00:53:09Z · G2D-0058 · running
+- **windows** · reported 2026-12-22T01:04:27Z · G2D-0058 · running
 - **claude** · reported 2026-12-22T00:14:11Z · G2D-0055 · running
 
 ## Open pull requests
