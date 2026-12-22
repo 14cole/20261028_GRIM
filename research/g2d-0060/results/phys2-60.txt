@@ -1,0 +1,4 @@
+{"kind": "pec", "arm": "rev", "res": [{"N": 1200, "be": "cpu_hmatrix", "db_error": [1.39e-08, -5.47e-08], "angle_spread": 1.7e-13}, {"N": 2400, "be": "cpu_hmatrix", "db_error": [1.77e-09, -6.84e-09], "angle_spread": 3.2e-12}]}
+{"kind": "diel", "arm": "base", "res": [{"N": 1200, "be": "cpu_hmatrix", "db_error": [-4.45e-06, -9.99e-07], "angle_spread": 4.8e-12}, {"N": 2400, "be": "cpu_hmatrix", "db_error": [-5.57e-07, -1.22e-07], "angle_spread": 4e-12}]}
+{"kind": "pec", "arm": "base", "res": [{"N": 1200, "be": "cpu_hmatrix", "db_error": [1.39e-08, -5.47e-08], "angle_spread": 3.1e-13}, {"N": 2400, "be": "cpu_hmatrix", "db_error": [1.77e-09, -6.84e-09], "angle_spread": 4.1e-12}]}
+{"kind": "diel", "arm": "rev", "res": [{"N": 1200, "be": "cpu_hmatrix", "db_error": [-4.45e-06, -9.99e-07], "angle_spread": 7.8e-14}, {"N": 2400, "be": "cpu_hmatrix", "db_error": [-5.57e-07, -1.22e-07], "angle_spread": 5.8e-13}]}

@@ -1,0 +1,9 @@
+GATE n 12800 row error 7.62e-16 scaled 2.47e-12
+GATE n 12800 row error 7.66e-16 scaled 2.53e-12
+REJECT HMatrixRejected ('Dimensionless sampled hierarchical operator error exceeds the release limit.',) _validate 1583
+GATE n 12800 row error 5.58e-13 scaled 2.72e-11
+GATE n 12800 row error 8.88e-17 scaled 3.09e-13
+GATE n 12800 row error 5.19e-17 scaled 1.84e-13
+GATE n 12800 row error 1.85e-13 scaled 9.03e-12
+GATE n 12800 row error 1.85e-13 scaled 9.00e-12
+{"kind": "diel", "arm": "rev", "res": [{"N": 12800, "be": "cpu_hmatrix", "db_error": [-3.66e-09, -7.8e-10], "angle_spread": 2.4e-13}]}

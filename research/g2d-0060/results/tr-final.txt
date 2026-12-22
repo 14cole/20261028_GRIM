@@ -1,0 +1,10 @@
+rev/ghost_backend/compressed/runtime.py:580: RuntimeWarning: GHOST switched from hierarchical to tiled compression. Runtime and peak memory may increase. OperatorIntegrityError: changed
+  admission=admit_tile_fallback(oracle,xy,next((getattr(o,'hmatrix_rejected',None) for o in oracle.oracles
+rev/ghost_backend/compressed/runtime.py:580: RuntimeWarning: GHOST switched from hierarchical to tiled compression. Runtime and peak memory may increase. HMatrixRejected: always
+  admission=admit_tile_fallback(oracle,xy,next((getattr(o,'hmatrix_rejected',None) for o in oracle.oracles
+attempts nested/sampled [True, False]
+....
+----------------------------------------------------------------------
+Ran 13 tests in 70.150s
+
+OK

@@ -1,0 +1,4 @@
+{"arm": "base", "circle_N": 3200, "be": "cpu_hmatrix", "pattern_miss": [1e-09, 1.2e-09], "balance": [2.9e-10, -7e-10], "scale": ["(-0-4j)", "-4j"]}
+{"shape": "notch", "N": 790, "be": "cpu_compressed", "balance": [9.8e-07, -7.2e-08], "balance_if_scale_sqrt_k": [-0.16, -0.16]}
+{"shape": "comb", "N": 1062, "be": "cpu_hmatrix", "balance": [6e-06, -2.8e-07], "balance_if_scale_sqrt_k": [-0.069, -0.069]}
+{"shape": "whorl", "N": 826, "be": "cpu_compressed", "balance": [9.4e-07, -3.2e-07], "balance_if_scale_sqrt_k": [-0.11, -0.11]}

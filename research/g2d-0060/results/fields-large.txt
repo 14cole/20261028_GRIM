@@ -1,0 +1,24 @@
+insert-16.0-2.5  base  (361, 2) 1.1e-10 1.6e-10 MISS dB 6.1e-09 deg 3.9e-08
+insert-16.0-2.5  rev   (361, 2) 1.4e-11 9.5e-12  dB 3.7e-10 deg 3.4e-09
+insert-16.0-2.5  third (361, 2) 4.6e-11 3.2e-11  dB 2.2e-09 deg 8.0e-09
+loose-14.0-2.5   base  (361, 2) 4.9e-12 9.4e-11  dB 8.3e-10 deg 1.5e-08
+loose-14.0-2.5   rev   (361, 2) 2.0e-12 6.6e-12  dB 4.4e-10 deg 4.7e-09
+strips-22.0-4.0  base  (361, 2) 5.2e-12 3.4e-14  dB 9.3e-10 deg 1.0e-08
+strips-22.0-4.0  rev   (361, 2) 4.4e-12 2.1e-14  dB 1.6e-09 deg 6.7e-09
+foil-14.0-1.0    base  (361, 2) 2.0e-12 3.0e-12  dB 2.1e-09 deg 3.4e-08
+foil-14.0-1.0    rev   (361, 2) 2.3e-13 3.2e-12  dB 3.1e-10 deg 2.4e-09
+whorl-17.0-2.5   base  (361, 2) 2.5e-12 5.9e-14  dB 4.9e-10 deg 9.6e-09
+whorl-17.0-2.5   rev   (361, 2) 2.3e-12 8.5e-14  dB 9.1e-10 deg 1.5e-09
+ember-8.2-2.0    base  (361, 2) 3.9e-11 2.7e-11  dB 4.0e-09 deg 7.8e-08
+ember-8.2-2.0    rev   (361, 2) 1.2e-12 6.9e-13  dB 1.9e-10 deg 2.1e-09
+nestle-11.0-2.5  base  (361, 2) 4.3e-10 2.1e-10 MISS dB 5.5e-09 deg 3.7e-08
+nestle-11.0-2.5  rev   (361, 2) 9.6e-12 8.4e-12  dB 1.4e-10 deg 1.0e-09
+nestle-11.0-2.5  third (361, 2) 2.0e-10 1.4e-10 MISS dB 4.2e-09 deg 2.6e-08
+sliver-4.2-2.0   base  (361, 2) 3.4e-10 2.5e-09 MISS dB 7.0e-07 deg 5.3e-06
+sliver-4.2-2.0   rev   (361, 2) 4.2e-11 5.0e-11  dB 2.8e-08 deg 5.1e-07
+onion-5.2-2.0    base  (361, 2) 6.9e-11 7.3e-11  dB 1.0e-09 deg 8.4e-09
+onion-5.2-2.0    rev   (361, 2) 4.7e-12 4.7e-12  dB 4.8e-11 deg 4.2e-10
+comb-11.5-3.0    base  (361, 2) 2.9e-12 1.2e-12  dB 8.0e-10 deg 4.7e-09
+comb-11.5-3.0    rev   (361, 2) 8.5e-13 4.1e-13  dB 2.2e-10 deg 2.4e-09
+disc-4.1-2.0     base  (361, 2) 2.7e-13 2.1e-13  dB 2.4e-12 deg 1.3e-11
+disc-4.1-2.0     rev   (361, 2) 1.6e-12 1.8e-12  dB 1.9e-11 deg 6.9e-11

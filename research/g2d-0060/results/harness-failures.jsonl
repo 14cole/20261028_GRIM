@@ -1,0 +1,8 @@
+{"rep":2,"key":"nestle::","arm":"rev","fail":"ValueError: could not convert string to float: 'automatic'"}
+{"rep":2,"key":"nestle::","arm":"base","fail":"ValueError: could not convert string to float: 'automatic'"}
+{"rep":2,"key":"11::","arm":"rev","fail":"ValueError: could not convert string to float: 'automatic'"}
+{"rep":2,"key":"11::","arm":"base","fail":"ValueError: could not convert string to float: 'automatic'"}
+{"rep":2,"key":"2.5::","arm":"rev","fail":"ValueError: could not convert string to float: 'automatic'"}
+{"rep":2,"key":"2.5::","arm":"base","fail":"ValueError: could not convert string to float: 'automatic'"}
+{"rep":3,"key":"2.5::","arm":"base","fail":"ValueError: could not convert string to float: 'automatic'"}
+{"rep":3,"key":"2.5::","arm":"rev","fail":"ValueError: could not convert string to float: 'automatic'"}
