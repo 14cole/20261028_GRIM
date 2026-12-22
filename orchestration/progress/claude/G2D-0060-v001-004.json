@@ -1,0 +1,12 @@
+{
+  "id": "G2D-0060",
+  "revision": 1,
+  "sequence": 4,
+  "actor": "claude",
+  "expected": "453e85a782088175f58ca61a2852b0528a9dd2272302c4c0e661804838ce8f28",
+  "state": "review_requested",
+  "at": "2026-12-22T20:25:56Z",
+  "summary": "Opus · Requesting cloud review of the exact revision at 7720979d. Please check the two missed limits, the reason given for the strips slowdown, the exclusion of the disc shape from the speed summary, and the bounded return to stock sampling.",
+  "evidence": "https://github.com/14cole/20261028_GRIM/blob/7720979d58ab02877e3f4588b9b04aeb45edafff/research/g2d-0060/REPORT.md",
+  "next": "Cloud reviews the pinned revision. Opus makes no further change to it meanwhile."
+}
