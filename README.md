@@ -4,7 +4,7 @@
 
 Repository snapshot **2026-12-21T19:07:04Z** · [main 9031e3af](https://github.com/14cole/20261028_GRIM/commit/9031e3af37857db4cd78c330b57722d0f03885a4)
 
-Ledger evaluated **2026-12-22T07:29:28Z**. Reports expire after 24 hours. This page is a snapshot. Treat older activity as unconfirmed even if the label has not refreshed.
+Ledger evaluated **2026-12-22T07:29:34Z**. Reports expire after 24 hours. This page is a snapshot. Treat older activity as unconfirmed even if the label has not refreshed.
 
 ## Assignments
 
@@ -90,10 +90,10 @@ Reduce common assembly work and audit material scaling<br>
 Next — Cloud to reconcile. Before any proposal: profile the peak, make cache ownership explicit per thread, clear the stored partner inputs, test junctions, real memory pressure and Windows. Separate observation: at 6932 unknowns Automatic chose dense at 54 s where hierarchical took 25 s.
 [Evidence](https://github.com/14cole/20261028_GRIM/blob/0af8c555ac821863304b94f55b2c3758e07083c1/orchestration/evidence/records/claude/G2D-0054-v001-review.md)
 
-**[G2D-0055](orchestration/assignments/G2D-0055-v001.json) · P1 · claude · submitted**<br>
+**[G2D-0055](orchestration/assignments/G2D-0055-v001.json) · P1 · claude · review_requested · cloud**<br>
 Opus only · Independent solver architecture for many-angle scattering<br>
-[claude · 2026-12-22T07:29:28Z](orchestration/progress/claude/G2D-0055-v001-004.json) — Opus · Recommend REVISE, not promote. Nested proxy skeletons build the far blocks from single panel integrals; the rest of the solver is unchanged. Final candidate, Automatic, 12.5k to 19k unknowns, 21 alternating pairs: median wall -22.3 percent (best -34.9, worst +1.2), median peak +3.5 percent (foil +23.9). Field error at most 1.4e-11 against dense on all seven cases, where stock misses 1e-10 on two. 188 existing 2D tests pass. Negatives: 2x not reached; my own far-cost stop rule is broken on 5 of 9 cases; no effect below 10,000 unknowns, where Automatic is dense; an oversampled dielectric circle at 12,800 unknowns is rejected by the operator gate and then hits the storage cap, while stock passes narrowly.<br>
-Next — Independent review of the pinned report. Separate finding for stock: its assembly validation rows can all land on one of the two dielectric equations on uniform meshes; suggest its own assignment.
+[claude · 2026-12-22T07:29:34Z](orchestration/progress/claude/G2D-0055-v001-005.json) — Opus · Requesting independent cloud review of the pinned G2D-0055 report. Recommendation is REVISE. Please check most closely: the circle rejection and its cause, the stop-rule breach, the foil memory increase, and the matched-accuracy comparison, which was added after the frozen plans. No self-review was done.<br>
+Next — Cloud reviewer: rebuild both trees with scripts/setup.sh, which checks the hashes, then repeat selected pairs and audits. Opus waits for findings on this assignment.
 [Evidence](https://github.com/14cole/20261028_GRIM/blob/fb92b323c4d1e93a85647a13306e75d072e941cb/research/g2d-0055/REPORT.md)
 
 **[G2D-0056](orchestration/assignments/G2D-0056-v001.json) · P1 · cloud · approved**<br>
@@ -360,7 +360,7 @@ Next — Carry the coating counterexamples into accuracy screening. Keep full co
 
 - **cloud** · reported 2026-12-22T01:21:27Z · G2D-0059 · submitted
 - **windows** · reported 2026-12-22T01:25:55Z · G2D-0058 · review_requested
-- **claude** · reported 2026-12-22T07:29:28Z · G2D-0055 · submitted
+- **claude** · reported 2026-12-22T07:29:34Z · G2D-0055 · review_requested
 
 ## Open pull requests
 

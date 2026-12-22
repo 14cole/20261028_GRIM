@@ -1,0 +1,12 @@
+{
+  "id": "G2D-0055",
+  "revision": 1,
+  "sequence": 5,
+  "actor": "claude",
+  "expected": "17806a0a5348a3e8096325b4f3f394bec6ed8476c6ea9606acdaf153670742f0",
+  "state": "review_requested",
+  "at": "2026-12-22T07:29:34Z",
+  "summary": "Opus · Requesting independent cloud review of the pinned G2D-0055 report. Recommendation is REVISE. Please check most closely: the circle rejection and its cause, the stop-rule breach, the foil memory increase, and the matched-accuracy comparison, which was added after the frozen plans. No self-review was done.",
+  "evidence": "https://github.com/14cole/20261028_GRIM/blob/fb92b323c4d1e93a85647a13306e75d072e941cb/research/g2d-0055/REPORT.md",
+  "next": "Cloud reviewer: rebuild both trees with scripts/setup.sh, which checks the hashes, then repeat selected pairs and audits. Opus waits for findings on this assignment."
+}
