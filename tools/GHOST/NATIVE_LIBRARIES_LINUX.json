@@ -25,10 +25,10 @@
     },
     {
       "path": "ghost_backend/twod/assembly/native/libghost_far.so",
-      "bytes": 93888,
-      "sha256": "10f6f02dee62f943f3375be99eb6631632d930c93fd25695ab8cdf3846f62155",
+      "bytes": 98096,
+      "sha256": "3437cf2733f87d5cb276397dc397bba4e4562fc76a0bbce364155ab1a74c8871",
       "source": "ghost_backend/twod/assembly/native/far.c",
-      "source_sha256": "c4351fed830ff5b0af0756d86c77811a44be983de8d711c049d381129fa3253f",
+      "source_sha256": "1605244598d80c4c06c96c0a5d087a9ffee429c68fff0e8f870ab1e00cf3c8e9",
       "required_exports": [
         "ghost_far_block",
         "ghost_far_flux_p1",
@@ -48,10 +48,10 @@
     },
     {
       "path": "ghost_backend/twod/assembly/native/libghost_near.so",
-      "bytes": 52944,
-      "sha256": "38445ddcea6ad61bf5650aab851021f2048347e38ddef05eef54f2f03917b2ba",
+      "bytes": 77824,
+      "sha256": "516d270d663bae523d94795c36f888411595fbf57d7b2900f845416d9c53c570",
       "source": "ghost_backend/twod/assembly/native/near.c",
-      "source_sha256": "370eda53b346f07b9c6d5eb8f031814d65522fc6498d4128c4c5c6312303b617",
+      "source_sha256": "e9e776e7ad57e8d1afa532b9e847b315245b09cc234e22728c37cc92200e9d14",
       "required_exports": [
         "ghost_near_box_arguments",
         "ghost_near_box_blocks",
@@ -59,12 +59,17 @@
         "ghost_thin_squares",
         "ghost_thin_remainder",
         "ghost_thin_contract",
-        "ghost_near_has_fused"
+        "ghost_near_has_fused",
+        "ghost_p1_touching",
+        "ghost_p1_separated",
+        "ghost_p1_interval"
       ],
       "needed_libraries": [
         "libm.so.6"
       ],
       "required_symbol_versions": [
+        "GLIBC_2.2.5",
+        "GLIBC_2.29",
         "GLIBC_2.35"
       ]
     },

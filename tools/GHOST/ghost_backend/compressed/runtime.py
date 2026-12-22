@@ -242,7 +242,11 @@ def hierarchical(oracle,xy):
                 budget=hmatrix_storage_budget(),checkpoint=checkpoint),None
         return hmatrix.HMatrixOperator(oracle,xy,hmatrix.support_radius(mesh,xy),
             budget=hmatrix_storage_budget(),checkpoint=checkpoint),None
-    except (hmatrix.HMatrixRejected, hmatrix.OperatorIntegrityError, MemoryError) as exc:
+    except hmatrix.OperatorIntegrityError:
+        # Do not treat corruption as a normal rank/fit rejection.
+        # The outer Automatic handler owns clean replay and cause chaining.
+        raise
+    except (hmatrix.HMatrixRejected, MemoryError) as exc:
         reason='{}: {}'.format(type(exc).__name__,exc)
         # Retry over-budget pairs independently. Mixed sheets also retry
         # a joint fit rejection since the other polarization may still

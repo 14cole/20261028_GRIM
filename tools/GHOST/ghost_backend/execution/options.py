@@ -824,7 +824,7 @@ def configured_execution(function):
             failures=[]
             modes=[value['factorization']]+(selection.get('retry_order',[]) if selection else [])
             attempts = [(mode, None, None) for mode in modes]
-            integrity_cause = None
+            retry_cause = None
             configured_threads = value['assembly_threads']
             # The forecast of this request (its candidate meshes, priced and
             # admitted) is visible to the adaptive controller, which would
@@ -850,13 +850,17 @@ def configured_execution(function):
                         raise
                     if (mode == 'compressed' and automatic_policy_requested()
                             and _PUBLIC_DEPTH.get() == 1 and tile_reason is None):
-                        from ghost_backend.compressed.hmatrix import SheetCorrectionRejected
+                        from ghost_backend.compressed.hmatrix import SheetCorrectionRejected, TransmissionCorrectionRejected
+                        if isinstance(exc, TransmissionCorrectionRejected) and index + 1 < len(attempts):
+                            # Keep the reason across an already priced retry.
+                            # Do not add an unchecked transmission tile path.
+                            retry_cause = TransmissionCorrectionRejected(str(exc))
                         if isinstance(exc, (SheetCorrectionRejected, OperatorIntegrityError)):
                             if isinstance(exc, OperatorIntegrityError):
                                 import warnings
                                 # Keep the original error without a traceback that
                                 # would pin the failed operator through the retry.
-                                integrity_cause = OperatorIntegrityError(str(exc))
+                                retry_cause = OperatorIntegrityError(str(exc))
                                 reason = 'OperatorIntegrityError: ' + str(exc)
                                 warnings.warn('Discarding the damaged operator and replaying the request. '
                                               + reason, RuntimeWarning, stacklevel=2)
@@ -869,8 +873,8 @@ def configured_execution(function):
                             # Never add an unpriced dense attempt or repeat it.
                             attempts.append(('compressed', reason, retry))
                     if index == len(attempts)-1:
-                        if integrity_cause is not None:
-                            raise exc from integrity_cause
+                        if retry_cause is not None:
+                            raise exc from retry_cause
                         raise
                     failures.append(dict(backend=mode,error=type(exc).__name__,message=str(exc),
                                          wall_seconds=time.perf_counter()-attempt_start))

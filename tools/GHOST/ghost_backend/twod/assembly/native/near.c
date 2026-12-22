@@ -1,7 +1,7 @@
 /* GHOST 2-D near-pair arithmetic. No third-party source.
    Mirrors, operation for operation, the NumPy expressions of the close-pair
    box recursion (operators._integrate_linear_boxes_sk) and of the thin-gap
-   moments (assembly.thin_gap._inner). Transcendental functions stay with the
+   moments (assembly.thin_gap._inner). For those operations transcendental functions stay with the
    caller: Hankel and Bessel values, logarithms and arctangents are evaluated
    by NumPy/SciPy and passed in, so the native code only does the IEEE
    arithmetic (+, -, *, /, sqrt) whose results do not depend on the library.
@@ -570,3 +570,215 @@ EXPORT int ghost_thin_remainder(REMAINDER_ARGS, int fused) {
 
 /* 1 when this build can form NumPy's fused complex product. */
 EXPORT int ghost_near_has_fused(void) { return GHOST_HAVE_FUSED; }
+
+/* Double precision radial moments of G and its normal derivative.
+   On a Duffy triangle x=u*a, y=u*b, R=u*rho, with Jacobian u.
+   Factor out all radial dependence, retaining the angular Gauss integral. */
+#include <complex.h>
+#include <math.h>
+#include <stddef.h>
+#include <stdint.h>
+#define TERMS 13
+typedef double complex Z;
+static const double inv=0.159154943091895335768883763372514362;
+static const double euler=0.577215664901532860606512090082402431;
+
+/* g[p] integrates u^(p+1) G(u rho), d[p] integrates u^(p+1) * -G'(u rho).
+   The directional factor 1/rho and optional sign are applied to d below.
+   d accumulates the derivative with the -1/rho factor left outside. */
+static inline void integrate(double a,double b,double w, double rho,double proj,
+        double length,Z logpart,Z scale,int count,int S,int K,Z *sg,Z *dg) {
+    const double s=rho*rho;
+    Z L=logpart+inv*log(rho), z=scale*s;
+    Z g[3]={0},d[3]={0},c=1.;
+    double hm=0.;
+    for(int m=0;m<count;m++){
+        const int n=2*m;
+        const Z f=c*(L-inv*hm);
+        const Z q=inv*c;
+        for(int p=0;p<3;p++){
+            if(S) {
+                double v=1./(n+p+2.);
+                g[p]+=v*(f-v*q);
+            }
+            if(K) {
+                double v=1./(n+p+1.);
+                d[p]+=v*(n*(f-v*q)+q);
+            }
+        }
+        hm+=1./(m+1.);
+        c*=z/((m+1.)*(m+1.));
+    }
+    if(S) {
+        const double r=length*w;
+        sg[0]+=r*g[0];sg[1]+=r*b*g[1];sg[2]+=r*a*g[1];sg[3]+=r*(a*b)*g[2];
+    }
+    if(K) {
+        const double r=-length*w*proj/s;
+        dg[0]+=r*d[0];dg[1]+=r*b*d[1];dg[2]+=r*a*d[1];dg[3]+=r*(a*b)*d[2];
+    }
+}
+static inline void emit(const Z *restrict q,Z *restrict t,int oi,int sj) {
+    int r=oi?0:2,c=sj?0:1;
+    t[r+c]=q[0]-q[1]-q[2]+q[3];
+    t[r+1-c]=q[1]-q[3];
+    t[2-r+c]=q[2]-q[3];
+    t[3-r-c]=q[3];
+}
+EXPORT int ghost_p1_touching(int n,int order,const double *u,const double *w,double kr,double ki,
+        const double *p0,const double *p1,const double *q0,const double *q1,
+        const double *pl,const double *ql,const double *normal,const uint8_t *first,
+        const uint8_t *enable,int obs,int S,int K,Z *green,Z *deriv) {
+    if(n<0 || order<2 || order>64 || !(kr>0) || !(ki<=0) || !isfinite(kr) || !isfinite(ki))return 1;
+    Z k=kr+I*ki;
+    Z logpart=inv*(clog(k*.5)+euler)+.25*I, scale=-k*k*.25;
+    for(int i=0;i<n;i++)if(enable[i]){
+        int o=first[2*i], t=first[2*i+1];
+        double x0=(p1[2*i]-p0[2*i])*(o?1.:-1.), y0=(p1[2*i+1]-p0[2*i+1])*(o?1.:-1.);
+        double x1=(q1[2*i]-q0[2*i])*(t?1.:-1.), y1=(q1[2*i+1]-q0[2*i+1])*(t?1.:-1.);
+        double len=pl[i]*ql[i],kl=hypot(kr,ki)*(pl[i]+ql[i]);
+        if(!(len>0.) || !(kl<=1.5))return 1;
+        int count=kl<=.125?6:kl<=.5?9:TERMS;
+        Z g[4]={0},d[4]={0};
+        for(int side=0;side<2;side++){
+            for(int j=0;j<order;j++){
+                double a=side?u[j]:1.,b=side?1.:u[j];
+                double dx=a*x0-b*x1, dy=a*y0-b*y1, rho=sqrt(dx*dx+dy*dy);
+                if(!(rho>0.) || !isfinite(rho))return 1;
+                double proj=(dx*normal[2*i]+dy*normal[2*i+1])*(obs?-1.:1.);
+                integrate(a,b,w[j],rho,proj,len,logpart,scale,count,S,K,g,d);
+            }
+        }
+        if(S)emit(g,green+4*i,o,t);
+        if(K)emit(d,deriv+4*i,o,t);
+    }
+    return 0;
+}
+
+/* Standard 16-point P1 tensor rule on disjoint pairs. */
+#include <math.h>
+#include <stdint.h>
+#include <complex.h>
+
+static const double pi2inv=0.159154943091895335768883763372514362;
+static const double gamma0=0.577215664901532860606512090082402431;
+enum { Q=16, M=12 };
+/* Rows of c contain constant and log coefficients of G, then of r dG/dr. */
+static inline int finite4(const Z *z){
+    for(int a=0;a<4;a++)if(!isfinite(creal(z[a]))||!isfinite(cimag(z[a])))return 0;
+    return 1;
+}
+EXPORT int ghost_p1_separated(int count, double re, double im, int obs, int sg, int dg,
+    const double *t,const double *w,const double *p,const double *u,
+    const double *q,const double *v,const double *normal,const double *scale,
+    Z *s,Z *d) {
+    double k=hypot(re,im);
+    if(count<=0||count>65536||!(re>0&&im<=0&&k>=1e-30&&k<=1e30)||
+        !(sg||dg)||!t||!w||!p||!q||!u||!v||!normal||!scale||!s||!d)return 1;
+    const double f=.25*k*k;
+    const Z kdir=(re+I*im)/k, z=-kdir*kdir;
+    const Z lead=pi2inv*(gamma0+I*atan2(im,re))+.25*I;
+    Z c[M+1][4],a=1;
+    double harmonic=0;
+    for(int m=0;m<=M;m++){
+        if(m){ a*=z/(m*m); harmonic+=1./m; }
+        c[m][0]=a*(lead-pi2inv*harmonic);
+        c[m][1]=a*(.5*pi2inv);
+        c[m][2]=2.*m*c[m][0]+a*pi2inv;
+        c[m][3]=2.*m*c[m][1];
+    }
+    for(int b=0;b<count;b++){
+        int l=2*b;
+        double xq[Q],yq[Q];
+        Z g[4]={0},h[4]={0};
+        for(int j=0;j<Q;j++){
+            xq[j]=q[l]+t[j]*v[l];
+            yq[j]=q[l+1]+t[j]*v[l+1];
+        }
+        for(int i=0;i<Q;i++){
+            double xp=p[l]+t[i]*u[l],yp=p[l+1]+t[i]*u[l+1];
+            Z gx=0,gy=0,hx=0,hy=0;
+            for(int j=0;j<Q;j++){
+                double dx=xp-xq[j],dy=yp-yq[j],r2=dx*dx+dy*dy,x=f*r2;
+                if(!(r2>1.e-24&&x>2.5e-25&&x<=1.))return 2;
+                double lx=log(x);
+                Z a0=c[M][0],a1=c[M][1],b0=c[M][2],b1=c[M][3];
+                for(int m=M-1;m>=0;m--){
+                    a0=x*a0+c[m][0];a1=x*a1+c[m][1];
+                    b0=x*b0+c[m][2];b1=x*b1+c[m][3];
+                }
+                double l0=w[j]*(1.-t[j]),l1=w[j]*t[j];
+                if(sg){Z green=a0+lx*a1;gx+=l0*green;gy+=l1*green;}
+                if(dg){
+                    double proj=(dx*normal[l]+dy*normal[l+1])/r2;
+                    Z dz=(b0+lx*b1)*(obs?proj:-proj);hx+=l0*dz;hy+=l1*dz;
+                }
+            }
+            double r0=w[i]*(1.-t[i]),r1=w[i]*t[i];
+            g[0]+=gx*r0;g[1]+=gy*r0;g[2]+=gx*r1;g[3]+=gy*r1;
+            h[0]+=hx*r0;h[1]+=hy*r0;h[2]+=hx*r1;h[3]+=hy*r1;
+        }
+        for(int j=0;j<4;j++){s[4*b+j]=g[j]*scale[b];d[4*b+j]=h[j]*scale[b];}
+        if(!finite4(s+4*b)||!finite4(d+4*b))return 3;
+    }
+    return 0;
+}
+
+/* Adaptive P1 panel pairs with two independent subintervals.
+   Use the original segment for both trial functions and all physical offsets.
+   Direct series is restricted to |kr| <= 2. Outside, ask for the original rule. */
+#include <math.h>
+#include <complex.h>
+
+enum {MAXQ=64};
+EXPORT int ghost_p1_interval(int a,int b,int obs,int sg,int dg,const double *g,
+               const double *t,const double *w,const double *v,const double *h,Z *result) {
+    if (!g||!result||!t||!w||!v||!h||a<2||a>MAXQ||b<2||b>MAXQ||!(sg||dg))return 1;
+    const double re=g[0], im=g[1], k=hypot(re,im);
+    const double oa=g[2],u=g[3]-oa,sa=g[4],z=g[5]-sa, length=(g[6]*u)*(g[7]*z);
+    if(!(re>0&&im<=0&&k>=1e-30&&k<=1e30&&oa>=0&&sa>=0&&g[3]<=1&&g[5]<=1&&u>0&&z>0&&length>0))return 1;
+    const double f=.25*k*k, s=.159154943091895335768883763372514362;
+    const Z kd=(re+I*im)/k, base=-kd*kd, lead=s*(.577215664901532860606512090082402431+I*atan2(im,re))+.25*I;
+    Z c[M+1][4],p=1;
+    double harmonic=0, X[MAXQ],Y[MAXQ],L[MAXQ],R[MAXQ];
+    for(int m=0;m<=M;m++){
+        if(m){p*=base/(m*m);harmonic+=1./m;}
+        c[m][0]=p*(lead-s*harmonic);
+        c[m][1]=p*(.5*s);
+        c[m][2]=2.*m*c[m][0]+p*s;
+        c[m][3]=2.*m*c[m][1];
+    }
+    for(int j=0;j<b;j++){
+        double r=sa+z*v[j];
+        X[j]=g[12]+r*g[14]; Y[j]=g[13]+r*g[15];
+        L[j]=h[j]*(1.-r);R[j]=h[j]*r;
+    }
+    Z out[8]={0};
+    for(int i=0;i<a;i++){
+        const double q=oa+u*t[i],xo=g[8]+q*g[10],yo=g[9]+q*g[11];
+        Z S=0,T=0,K=0,J=0;
+        for(int j=0;j<b;j++){
+            const double dx=xo-X[j],dy=yo-Y[j],r2=dx*dx+dy*dy,x=f*r2;
+            if(!(r2>1.e-24&&x>2.5e-25&&x<=1.))return 2;
+            const double lx=log(x);
+            Z A=c[M][0],B=c[M][1],U=c[M][2],V=c[M][3];
+            for(int m=M-1;m>=0;m--){
+                A=A*x+c[m][0];B=B*x+c[m][1];U=U*x+c[m][2];V=V*x+c[m][3];
+            }
+            if(sg){Z val=A+lx*B;S+=L[j]*val;T+=R[j]*val;}
+            if(dg){
+                double proj=(dx*g[16]+dy*g[17])/r2;
+                Z val=(U+lx*V)*(obs?proj:-proj);
+                K+=L[j]*val; J+=R[j]*val;
+            }
+        }
+        double left=w[i]*(1.-q),right=w[i]*q;
+        out[0]+=left*S;out[1]+=left*T;out[2]+=right*S;out[3]+=right*T;
+        out[4]+=left*K;out[5]+=left*J;out[6]+=right*K;out[7]+=right*J;
+    }
+    for(int i=0;i<8;i++){
+        result[i]=length*out[i];
+        if(!isfinite(creal(result[i]))||!isfinite(cimag(result[i])))return 3;
+    }
+    return 0;
+}

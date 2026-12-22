@@ -239,6 +239,36 @@ static int linear_pair(const table_t *table, int q, const double *obs, const dou
     if (q==8) return pair_p1(table, 8, obs, src, on, sn, normal, kt, wp, hint, plane, s, k, t);
     return pair_p1(table, 7, obs, src, on, sn, normal, kt, wp, hint, plane, s, k, t);
 }
+
+__attribute__((target("avx"), always_inline))
+static inline int single_p1(const table_t *table, int q, const double *obs,
+        const double *src, const double *wp, int *hint, int64_t plane,double *s) {
+    __m256d s0=_mm256_loadu2_m128d(s+2*plane,s);
+    __m256d s1=_mm256_loadu2_m128d(s+6*plane,s+4*plane);
+    for(int i=0;i<q;i++){
+        sample_t points[STRIP_LIMIT];
+        if(!strip(table,obs[2*i],obs[2*i+1],src,q,hint,points)) return 0;
+        __m256d a=_mm256_setzero_pd();
+        for(int j=0;j<q;j++){
+            __m256d g=_mm256_broadcast_pd((const __m128d *)points[j].value);
+            __m256d basis=_mm256_set_pd(wp[2*j+1],wp[2*j+1],wp[2*j],wp[2*j]);
+            g=_mm256_mul_pd(g,basis);
+            a=j ? _mm256_add_pd(a,g) : g;
+        }
+        s0=_mm256_add_pd(s0,_mm256_mul_pd(a,_mm256_set1_pd(wp[2*i])));
+        s1=_mm256_add_pd(s1,_mm256_mul_pd(a,_mm256_set1_pd(wp[2*i+1])));
+    }
+    _mm256_storeu2_m128d(s+2*plane,s,s0);
+    _mm256_storeu2_m128d(s+6*plane,s+4*plane,s1);
+    return 1;
+}
+__attribute__((target("avx")))
+static int only_s(const table_t *table,int q,const double *x,const double *y,
+        const double *wp,int *hint,int64_t plane,double *s){
+    if(q==5)return single_p1(table,5,x,y,wp,hint,plane,s);
+    if(q==7)return single_p1(table,7,x,y,wp,hint,plane,s);
+    return single_p1(table,q,x,y,wp,hint,plane,s);
+}
 /* Accumulate both complex components of two basis functions per vector.
    For width 3 the fourth basis weight is padding. Keep the summation
    order of the scalar path and store only the active coefficients. */
@@ -366,7 +396,8 @@ static inline __attribute__((always_inline)) int ghost_far_block_impl(
     /* Direct flux additionally accumulates W, which requires the general path. */
     int fast = !acc_w && vector && width == 2 && want_s && want_k && q <= 8;
     double wp[2*STRIP_LIMIT];
-    if (fast) for (int u = 0; u < 2*q; ++u) wp[u] = qw[u/2]*phi[u];
+    int single = !acc_w && vector && width==2 && want_s && !want_k && q<=8;
+    if (fast || single) for (int u = 0; u < 2*q; ++u) wp[u] = qw[u/2]*phi[u];
     int higher = !acc_w && vector && (width == 3 || width == 4) && want_s && want_k;
     double weights[8*STRIP_LIMIT];
     if (higher) {
@@ -384,6 +415,8 @@ static inline __attribute__((always_inline)) int ghost_far_block_impl(
             if (!far[pair]) continue;
             const double *sn = src_norm + 2 * j;
 #ifdef GHOST_AVX_STRIP
+            if (single && only_s(&table,q,obs_pts+2*i*q,src_pts+2*j*q,wp,&hint,
+                    plane,acc_s+2*pair)) continue;
             if (fast && linear_pair(&table, q, obs_pts+2*i*q, src_pts+2*j*q, on, sn,
                     obs_normal_deriv, with_kt, wp, &hint, plane, acc_s+2*pair,
                     acc_k+2*pair, with_kt ? acc_kt+2*pair : NULL)) continue;

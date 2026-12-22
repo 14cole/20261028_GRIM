@@ -4,7 +4,7 @@
 and ``thin_gap._inner`` one for one, while every transcendental value (Hankel
 and Bessel functions, logarithms, arctangents, kernel tables) is still computed
 by NumPy/SciPy and passed in, so each native result is bitwise the NumPy one.
-Every function returns None when the library, or a NumPy complex-product mode
+The box and thin-gap functions return None when the library, or a NumPy complex-product mode
 it can reproduce, is unavailable; callers then run their NumPy code.
 """
 import ctypes as ct
@@ -193,3 +193,21 @@ def thin_contract(outer, values):
     _check(_dll().ghost_thin_contract(n, q, size, outer.ctypes.data, values.ctypes.data, out.ctypes.data),
            'thin-gap contraction')
     return out
+
+@lru_cache(None)
+def panel_functions():
+    """Bind the P1 entry points together. Older or missing libraries use Python."""
+    dll = _dll()
+    if dll is None:
+        return None
+    try:
+        functions = (dll.ghost_p1_touching, dll.ghost_p1_separated, dll.ghost_p1_interval)
+    except AttributeError:
+        return None
+    p, i, d = ct.c_void_p, ct.c_int, ct.c_double
+    functions[0].argtypes = [i, i, p, p, d, d] + [p]*9 + [i]*3 + [p, p]
+    functions[1].argtypes = [i, d, d, i, i, i] + [p]*10
+    functions[2].argtypes = [i]*5 + [p]*6
+    for f in functions:
+        f.restype = i
+    return functions

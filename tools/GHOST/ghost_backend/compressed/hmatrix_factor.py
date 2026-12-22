@@ -21,7 +21,7 @@ from ghost_backend.compressed.inverse import CompressedSystem
 from ghost_backend.compressed.factor import (CompressedFactor, SOLVE_BACKWARD_ERROR_LIMIT,
                                              CONDITION_PROBE_BACKWARD_ERROR_LIMIT)
 from ghost_backend.compressed.hmatrix import (
-    HMatrixRejected, SheetCorrectionRejected, DENSE_FALLBACK_LIMIT as HMATRIX_DENSE_FALLBACK_LIMIT,
+    HMatrixRejected, SheetCorrectionRejected, TransmissionCorrectionRejected, DENSE_FALLBACK_LIMIT as HMATRIX_DENSE_FALLBACK_LIMIT,
 )
 from ghost_backend.execution.metrics import timed_stage
 from ghost_backend.linalg.workspace import equilibrated_backward_errors
@@ -273,6 +273,27 @@ class HMatrixFactor(CompressedFactor):
         scaled = np.max(abs(residual)*rows[sample_rows, None], axis=0)/scaled_denominator
         return np.maximum(physical, scaled)
 
+    def _transmission_refine(self, x, b, residual):
+        # The generic retained-system norm is the same as for sheets.
+        # This cannot see errors in the fitted coefficients themselves.
+        before = float(np.max(self._sheet_errors(x, b, residual)))
+        if not np.isfinite(before):
+            raise TransmissionCorrectionRejected('Nonfinite transmission residual.')
+        after = before
+        if before > SOLVE_BACKWARD_ERROR_LIMIT:
+            self.checkpoint()
+            x -= self.factor.apply(residual, solve=True, trans=0)
+            np.subtract(self.a.matmul(x), b, out=residual)
+            errors, sampled = self.reconstruction_errors(x, b, residual)
+            after = float(np.max(errors))
+            if not np.isfinite(after) or after > SOLVE_BACKWARD_ERROR_LIMIT:
+                raise TransmissionCorrectionRejected('Transmission correction failed its backward error checks.')
+            self.event['max_sampled_backward_error'] = max(
+                self.event['max_sampled_backward_error'], float(np.max(sampled)))
+            key = 'transmission_corrected_columns'
+            self.event[key] = self.event.get(key, 0) + x.shape[1]
+        self.event['max_backward_error'] = max(self.event['max_backward_error'], after)
+
     def reconstruction_errors(self, x, b, residual):
         """Check physical, scaled and exact-row errors on every reconstructed column."""
         # Exact sample products gather x in tree order. Limit that gather to
@@ -288,7 +309,8 @@ class HMatrixFactor(CompressedFactor):
             scaled, _ = self._backward_errors(x_block, b_block, residual_block, 0)
             sampled[cols] = self.sampled_errors(x_block, b_block)
             errors[cols] = np.maximum(np.maximum(physical, scaled), sampled[cols])
-            if getattr(self.a.oracle, 'kind', None) == 'sheet_dielectric':
+            if (getattr(self.a, '_protect_rows', False)
+                    or getattr(self.a.oracle, 'kind', None) == 'sheet_dielectric'):
                 equilibrated = equilibrated_backward_errors(x_block, b_block, residual_block, self.a.equilibrate())
                 errors[cols] = np.maximum(errors[cols], equilibrated)
         return errors, sampled
@@ -368,6 +390,8 @@ class HMatrixFactor(CompressedFactor):
         x, residual = self.inverse(b, return_residual=True)
         if getattr(self.a.oracle, 'kind', None) == 'sheet_dielectric':
             self._sheet_refine(x, b, residual)
+        elif getattr(self.a, '_protect_rows', False):
+            self._transmission_refine(x, b, residual)
         from ghost_backend.compressed.preconditioner_hints import remember
         remember(self)
         self.relative_residual = self.relative_errors(x, b, residual)

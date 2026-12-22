@@ -301,8 +301,10 @@ class StreamedOperator:
             self.bytes += np.dtype(np.uint32).itemsize * len(self.groups)**2
             self._placement_crc = self._placement_signature()
         self.sheet_dielectric = getattr(oracle, 'kind', None) == 'sheet_dielectric'
+        from ghost_backend.compressed.hmatrix import _multi_transmission
+        self.transmission_check = _multi_transmission(getattr(oracle, 'layout', None))
         self._sheet_scaling = None
-        if self.sheet_dielectric:
+        if self.sheet_dielectric or self.transmission_check:
             from ghost_backend.compressed.hmatrix import SHEET_SCALING_BYTES_PER_DOF
             self.bytes += SHEET_SCALING_BYTES_PER_DOF * self.n
         if self.bytes>budget:
@@ -381,6 +383,12 @@ class StreamedOperator:
                 else:payload=(physical,None)
             else:
                 payload,raw,tail,accepted=tile_payload(raw,tail,self.tolerance,self.compression,probe=self.separated(i,j))
+        if accepted and self.transmission_check:
+            # Validate in original units while exact tile data are still available.
+            defect = np.linalg.norm(raw - physical, axis=1)
+            if np.any(defect > self.tolerance * np.linalg.norm(physical, axis=1)):
+                raw, tail = physical, original_tail
+                payload, accepted = (raw, None), False
         magnitude=abs(raw)
         scaled_magnitude=magnitude*r[:,None]*c[None,:]
         scaled_tail=tail*r[:,None]*c[None,:]
@@ -503,7 +511,7 @@ class StreamedOperator:
         _run_groups(by_column, group, MATMUL_WORKERS)
         column=np.where(column>0,column,1.)
         result = row, column, float(np.max(sums/column))
-        if self.sheet_dielectric:
+        if self.sheet_dielectric or self.transmission_check:
             self._sheet_scaling = result
         return result
 

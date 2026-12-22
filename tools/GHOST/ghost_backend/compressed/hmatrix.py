@@ -129,6 +129,10 @@ class HMatrixRejected(HierarchicalRejected):
     pass
 
 
+class TransmissionCorrectionRejected(HMatrixRejected):
+    """The retained transmission equations still fail after correction."""
+
+
 class SheetCorrectionRejected(HMatrixRejected):
     """A finite hierarchical sheet solution still missed the bound after correction."""
 
@@ -828,7 +832,8 @@ def _fit_multiplier(peaks):
 def _fit_scales(target):
     """Additional weights apply only during approximation, never validation."""
     rows, cols = target.compression_rows, target.compression_columns
-    if not target.tree.weighted:
+    protect = getattr(target, '_protect_rows', False) and not target.tree.weighted
+    if not (target.tree.weighted or protect):
         return rows, cols
 
     row_peak, col_peak = np.zeros(target.n), np.zeros(target.n)
@@ -842,14 +847,30 @@ def _fit_scales(target):
             magnitude *= cols[None, columns]
             magnitude *= rows[section, None]
             row_peak[section] = np.maximum(row_peak[section], magnitude.max(axis=1))
-            col_peak[columns] = np.maximum(col_peak[columns], magnitude.max(axis=0))
+            if not protect:
+                col_peak[columns] = np.maximum(col_peak[columns], magnitude.max(axis=0))
             del magnitude
+    if protect:
+        # Amplify only during the nested or sampled fit. Cap the dynamic range and
+        # leave unobserved rows and the physical operator untouched.
+        weights = np.ones_like(row_peak)
+        positive = row_peak > 0
+        maximum = row_peak.max()
+        if maximum > 0:
+            weights[positive] = maximum / np.maximum(row_peak[positive], maximum / 512.)
+        return rows * weights, cols
     return rows * _fit_multiplier(row_peak), cols * _fit_multiplier(col_peak)
 
 
 def _multiple_transmitting_interfaces(layout):
     interfaces = (layout or {}).get('ifaces', ())
     return len(interfaces) > 1 and all(min(i['r_m'], i['r_p']) >= 0 for i in interfaces)
+
+
+def _multi_transmission(layout):
+    """Other PEC boundaries do not eliminate the weak internal equations."""
+    interfaces = (layout or {}).get('ifaces', ())
+    return sum(min(i['r_m'], i['r_p']) >= 0 for i in interfaces) >= 2
 
 
 def _paired_densities(targets):
@@ -890,6 +911,16 @@ def _assemble(oracle, targets):
     first = targets[0]
     tree, order, n, checkpoint = first.tree, first.order, first.n, first.checkpoint
     far, near = tree.partition(first.eta)
+    from ghost_backend.compressed import nested
+    try:
+        # Proxy expansion does not implement the optional cross-fit
+        # projection. Preserve the requested verification from the outset.
+        if verify:
+            raise nested.Unsupported('projection requested')
+        plan = nested.Plan(oracle, targets)
+        far, near = plan.far, plan.near
+    except nested.Unsupported:
+        plan = None
     statistics = dict(queries=0, coefficients=0)
     def count(queries):
         calls, entries = queries
@@ -899,7 +930,9 @@ def _assemble(oracle, targets):
         target.dense_far_rows = target.direct_svd_lists = 0
         # A tighter rebuild changes both the operator and its equilibration.
         target._sheet_scaling = None
-        if getattr(target.oracle, 'kind', None) == 'sheet_dielectric':
+        target._protect_rows = (_multi_transmission(
+            getattr(target.oracle, 'layout', None)))
+        if target._protect_rows or getattr(target.oracle, 'kind', None) == 'sheet_dielectric':
             target._reserve(SHEET_SCALING_BYTES_PER_DOF*n)
         # Count all persistent numeric geometry, near-tail and norm vectors.
         # Tree order/position alias the operator's fields and are counted once.
@@ -945,12 +978,16 @@ def _assemble(oracle, targets):
     # Combined exterior junctions mix strongly imbalanced trace and flux
     # equations. Preserve weaker singular directions before unscaling,
     # without forcing the cross fit below the quadrature noise floor.
-    svd_fraction = _truncation_fraction(targets)
-    paired_densities = _paired_densities(targets)
+    rescue = plan is None and all(t._protect_rows for t in targets)
+    svd_fraction = .05 if rescue else _truncation_fraction(targets)
+    paired_densities = rescue or _paired_densities(targets)
     for target in targets:
         target.svd_fraction = svd_fraction
         target.paired_density_sampling = paired_densities
     fit_scales = [_fit_scales(target) for target in targets] if far else []
+    if plan is not None and far:
+        nested.fill(plan, oracle, targets, scales, fit_scales, svd_fraction, count, partner_spool)
+        far = {}
     levels = sorted({int(tree.level[k]) for k in far}, reverse=True)
     previous, finer = int(16*first.density), None
     for level in levels:
@@ -980,7 +1017,7 @@ def _assemble(oracle, targets):
             # partner beyond the original strong admissibility criterion.
             extended = any(min(tree.diameter[k], tree.diameter[j]) > tree.distance(k, j) for j in far[k])
             weight = math.sqrt(m / w) * (.75 if extended else 1.)
-            targets_tolerance = [target.tolerance*scale*weight for target, scale in zip(targets, scales)]
+            targets_tolerance = [target.tolerance*scale*weight*(.1 if rescue else 1.) for target, scale in zip(targets, scales)]
             fetch = _Fetcher(oracle, order, check)
             if m*w <= DENSE_LIST_ENTRIES and guess*(m + w) >= DENSE_LIST_FRACTION*m*w:
                 # Preserve the one-query shortcut and keep it out of rank
@@ -1284,6 +1321,9 @@ def build_pair(oracle, coordinates, radius=None, **options):
     targets = [HMatrixOperator(source, coordinates, radius, assemble=False, ledger=ledger, **options)
                for source in sources]
     _assemble(oracle, targets)
+    from . import sharing
+    if sharing.prepare(oracle,targets):
+        sharing.finish(*targets,late=True)
     return targets
 
 
@@ -1585,10 +1625,14 @@ class HMatrixOperator:
         return self.bytes
 
     def load(self):
-        pass
+        if getattr(self,'_cold',False):
+            from .sharing import restore
+            restore(self)
 
     def close(self):
         pass
+
+    _owns_product = True
 
     def matmul(self, b, trans=0):
         if trans not in (0, 1, 2):
@@ -1601,7 +1645,8 @@ class HMatrixOperator:
         if trans == 0 and b.dtype == np.complex128 and b.flags.c_contiguous:
             # Each worker already gathers columns. Compose the two index
             # arrays instead of materializing a full permuted input batch.
-            out = self._forward(b, self.order)
+            out = self._forward(b, self.order, scatter=True)
+            return out[:, 0] if vector else out
         else:
             x = np.ascontiguousarray(b[self.order], dtype=complex)
             out = self.matmul_positions(x, trans)
@@ -1609,13 +1654,14 @@ class HMatrixOperator:
         result = np.empty_like(out); result[self.order] = out
         return result[:, 0] if vector else result
 
-    def _forward(self, x, order):
+    def _forward(self, x, order, scatter=False):
         out = np.zeros((self.n, x.shape[1]), complex)
         def visit(row):
             columns = row.columns if order is None else order[row.columns]
             gathered = x[columns]
             value = row.u @ gathered if row.v is None else row.u @ (row.v @ gathered)
-            out[row.start:row.stop] += value
+            section = slice(row.start, row.stop)
+            out[order[section] if scatter else section] += value
         self._passes(visit)
         return out
 
@@ -1843,13 +1889,15 @@ class HMatrixOperator:
         total = np.empty(self.n); total[self.order] = sums
         scale = np.where(scale > 0, scale, 1.)
         result = row, scale, float(np.max(total/scale))
-        if getattr(self.oracle, 'kind', None) == 'sheet_dielectric':
+        if getattr(self, '_protect_rows', False) or getattr(self.oracle, 'kind', None) == 'sheet_dielectric':
             self._sheet_scaling = result
         return result
 
     def rebuild(self, tolerance):
         """Assemble again at another tolerance, in place (factors keep this object)."""
         self.verify_integrity('after assembly, before rebuild')
+        from .sharing import before_rebuild
+        before_rebuild(self)
         self.tolerance = float(tolerance)
         self.ledger.bytes -= self.bytes
         self.bytes = 0

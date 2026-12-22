@@ -15,11 +15,11 @@
     },
     {
       "path": "ghost_backend/twod/assembly/native/ghost_far.dll",
-      "bytes": 62464,
+      "bytes": 64000,
       "coff_timestamp": 0,
-      "sha256": "1bf5122fcd5de7a8a09bff11597a3655cf6f240047329ae11aa008ab0e4570ba",
+      "sha256": "afdce95a975110b7c17920ad48a7b8fd7eb8de746cc997b24d393aa53e4c7626",
       "source": "ghost_backend/twod/assembly/native/far.c",
-      "source_sha256": "c4351fed830ff5b0af0756d86c77811a44be983de8d711c049d381129fa3253f",
+      "source_sha256": "1605244598d80c4c06c96c0a5d087a9ffee429c68fff0e8f870ab1e00cf3c8e9",
       "required_exports": [
         "ghost_far_block",
         "ghost_far_flux_p1",
@@ -32,10 +32,10 @@
     },
     {
       "path": "ghost_backend/twod/assembly/native/ghost_near.dll",
-      "bytes": 68526,
-      "sha256": "8e65a4e613ee3bf83e5b53c9bb6bffdede3fb86b0cb87f5c021a727837e40cb2",
+      "bytes": 61952,
+      "sha256": "65bd078ec9f70a604b9b63eeaa690924ff3ef9339a0086c4eaca5415c43fd9cc",
       "source": "ghost_backend/twod/assembly/native/near.c",
-      "source_sha256": "370eda53b346f07b9c6d5eb8f031814d65522fc6498d4128c4c5c6312303b617",
+      "source_sha256": "e9e776e7ad57e8d1afa532b9e847b315245b09cc234e22728c37cc92200e9d14",
       "required_exports": [
         "ghost_near_box_arguments",
         "ghost_near_box_blocks",
@@ -43,8 +43,12 @@
         "ghost_thin_squares",
         "ghost_thin_remainder",
         "ghost_thin_contract",
-        "ghost_near_has_fused"
-      ]
+        "ghost_near_has_fused",
+        "ghost_p1_touching",
+        "ghost_p1_separated",
+        "ghost_p1_interval"
+      ],
+      "coff_timestamp": 0
     },
     {
       "path": "ghost_backend/bor/native/bor_stream_kernel.windows-amd64.dll",

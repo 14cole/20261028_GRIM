@@ -18,7 +18,8 @@ REQUIRED_SYMBOLS = {
             'ghost_scatter_has_fused'),
     'near': ('ghost_near_box_arguments', 'ghost_near_box_blocks', 'ghost_thin_analytic',
              'ghost_thin_squares', 'ghost_thin_remainder', 'ghost_thin_contract',
-             'ghost_near_has_fused'),
+             'ghost_near_has_fused', 'ghost_p1_touching', 'ghost_p1_separated',
+             'ghost_p1_interval'),
 }
 _LOAD_CHECK = (
     'import ctypes, sys\n'

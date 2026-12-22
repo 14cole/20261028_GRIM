@@ -195,12 +195,17 @@ class CompressedFactor:
         x=self.factor.apply(b,solve=True,trans=trans)
         previous=np.inf
         for step in range(10):
-            self.checkpoint();residual=b-self.a.matmul(x,trans)
+            self.checkpoint()
+            residual = self.a.matmul(x, trans)
+            if getattr(self.a, '_owns_product', False):
+                np.subtract(b, residual, out=residual)
+            else:
+                residual = b - residual
             errors,_=self._backward_errors(x,b,residual,trans)
             bad=~np.isfinite(errors)|(errors>REFINEMENT_BACKWARD_ERROR)
             if not np.any(bad):
                 self.event['max_refinements']=max(self.event['max_refinements'],step)
-                return x,-residual
+                return x, np.negative(residual, out=residual)
             if step >= 3 and self._upgrade_preconditioner():
                 self.event['max_refinements']=max(self.event['max_refinements'],step)
                 # Restart against the same operator/RHS; the attempted flag
@@ -209,7 +214,12 @@ class CompressedFactor:
                 return self._refine(b, trans)
             worst=float(np.max(errors))
             if step==9 or not np.isfinite(worst) or step>1 and worst>previous*1.2:break
-            previous=worst;x[:,bad]+=self.factor.apply(residual[:,bad],solve=True,trans=trans)
+            previous = worst
+            if np.all(bad) and getattr(self.a, '_owns_product', False):
+                x += self.factor.apply(residual, solve=True, trans=trans)
+            else:
+                x[:, bad] += self.factor.apply(residual[:, bad], solve=True, trans=trans)
+            del residual
             self.event['refinement_steps']+=1
         self.event['gmres_columns']+=int(np.sum(bad))
         columns=np.flatnonzero(bad)
@@ -388,7 +398,9 @@ class CompressedFactor:
             raise self._sheet_rejection('Nonfinite equilibrated sheet solve residual.')
         self.event['sheet_before'] = max(self.event.get('sheet_before', 0.), before)
         after = before
-        if before > SOLVE_BACKWARD_ERROR_LIMIT:
+        # Protect weak transmission rows before testing the final residual.
+        request = getattr(self.a, 'transmission_check', False)
+        if before > (1.e-15 if request else SOLVE_BACKWARD_ERROR_LIMIT):
             # The retained and exact operators can straddle the limit for
             # adjacent incident angles. Correct the complete batch once.
             # inverse() returns A x - b, so subtract the approximate solve.
@@ -412,7 +424,7 @@ class CompressedFactor:
     def reconstruction_errors(self, x, b, residual):
         """Tile bounds cover all rows. Mixed sheets also need equilibration."""
         errors = self.physical_errors(x, b, residual)
-        if getattr(self.a, 'sheet_dielectric', False):
+        if getattr(self.a, 'sheet_dielectric', False) or getattr(self.a, 'transmission_check', False):
             errors = np.maximum(errors, self._sheet_errors(x, b, residual))
         return errors, None
 
@@ -422,7 +434,7 @@ class CompressedFactor:
         b=np.asarray(rhs,complex);vector=b.ndim==1
         if vector:b=b[:,None]
         x,residual=self.inverse(b,return_residual=True)
-        if getattr(self.a, 'sheet_dielectric', False):
+        if getattr(self.a, 'sheet_dielectric', False) or getattr(self.a, 'transmission_check', False):
             self._sheet_refine(x, b, residual)
         self.relative_residual=self.relative_errors(x,b,residual)
         self.event['rhs_batches']+=1

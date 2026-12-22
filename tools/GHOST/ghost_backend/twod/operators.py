@@ -146,6 +146,13 @@ def _integrate_linear_pair_box_sk_vectorized(
     Evaluates all quadrature point pairs at once using array Hankel functions,
     avoiding per-point Python-loop overhead.  Returns (S_block, K_block).
     """
+    from .assembly import linear_panels
+    result = linear_panels.interval(
+        obs_elem, src_elem, k0, obs_normal_deriv, obs_interval,
+        src_interval, obs_order, src_order, compute_single_layer, compute_double_layer,
+        geometry)
+    if result is not None:
+        return result
 
     qt_obs, qw_obs = _get_quadrature(max(2, int(obs_order)))
     qt_src, qw_src = _get_quadrature(max(2, int(src_order)))
@@ -242,6 +249,12 @@ def _integrate_linear_pairs_box_sk_batched(
     pairs whose adaptive classifier selected a fixed tensor rule; singular,
     touching, and recursively adaptive pairs retain their dedicated paths.
     """
+    from .assembly import linear_panels
+    result = linear_panels.separated(
+        elements, obs_indices, src_indices, k0, obs_normal_deriv,
+        order, compute_single_layer, compute_double_layer, prepared_geometry)
+    if result is not None:
+        return result
 
     obs_ids = np.asarray(obs_indices, dtype=np.int64).reshape(-1)
     src_ids = np.asarray(src_indices, dtype=np.int64).reshape(-1)
@@ -1028,6 +1041,18 @@ def _integrate_linear_touching_pairs_sk_batched(pairs, shared, k0,
     values as arrays. Acute pairs (``_touching_is_acute``) take their own graded
     rule, one pair at a time.
     """
+    from .assembly import linear_panels
+    result = linear_panels.touching(
+        pairs, shared, k0, obs_normal_deriv, order,
+        compute_single_layer, compute_double_layer, table, geometry)
+    if result is not None:
+        return result
+    return _touching_python(pairs, shared, k0, obs_normal_deriv, order,
+                            compute_single_layer, compute_double_layer, table, geometry)
+
+
+def _touching_python(pairs, shared, k0, obs_normal_deriv, order, compute_single_layer,
+                     compute_double_layer, table, geometry):
     shared = np.asarray(shared, dtype=bool).reshape(-1, 2)
     if geometry is None:
         obs, src = zip(*pairs)
