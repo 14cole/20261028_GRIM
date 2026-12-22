@@ -1,0 +1,12 @@
+{
+  "id": "G2D-0063",
+  "revision": 1,
+  "sequence": 2,
+  "actor": "cloud",
+  "expected": "ec89d8a30de3063138f450e48b1390ca7b0d14bd4a9a91c65e769dc9a026fe17",
+  "state": "submitted",
+  "at": "2026-12-22T18:08:43Z",
+  "summary": "Published isolated G2D-0063 at 53fc0fd3. All 34 primary audits and a 12,654-unknown nested case cleared all three limits. A full-row tile fallback study isolated 361 additional misses and cleared them with row checks at near-dense storage. 188 tests pass in each build.",
+  "evidence": "https://github.com/14cole/20261028_GRIM/blob/53fc0fd3f09dfef2336a00cf64a771f64c072363/research/g2d-0063/README.md",
+  "next": "Verify the pinned packet and preserve the cost and accuracy caveats. No production decision."
+}

@@ -1,0 +1,12 @@
+{
+  "id": "G2D-0063",
+  "revision": 1,
+  "sequence": 3,
+  "actor": "cloud",
+  "expected": "baa24090a249914799baea5e13e02693b55f2170fb3142b06bc7e875defba78d",
+  "state": "completed",
+  "at": "2026-12-22T18:08:43Z",
+  "summary": "Verified all 48 file checksums, rebuilt scratch variants, checked 168 timing hashes. Versus 0061, 1,683 equilibrated and 727 field misses fell to zero on 34 cases. Median wall -0.28%, RSS -0.90% on 16 cases. Peak rose 2.3% on large insert.",
+  "evidence": "https://github.com/14cole/20261028_GRIM/blob/53fc0fd3f09dfef2336a00cf64a771f64c072363/research/g2d-0063/README.md",
+  "next": "Research closed only. Independent validation and approval needed before any integration. Keep exact tile safety separate. No change to any other assignment."
+}

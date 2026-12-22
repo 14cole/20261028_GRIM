@@ -4,7 +4,7 @@
 
 Repository snapshot **2026-12-21T19:07:04Z** · [main 9031e3af](https://github.com/14cole/20261028_GRIM/commit/9031e3af37857db4cd78c330b57722d0f03885a4)
 
-Ledger evaluated **2026-12-22T18:07:31Z**. Reports expire after 24 hours. This page is a snapshot. Treat older activity as unconfirmed even if the label has not refreshed.
+Ledger evaluated **2026-12-22T18:08:43Z**. Reports expire after 24 hours. This page is a snapshot. Treat older activity as unconfirmed even if the label has not refreshed.
 
 ## Assignments
 
@@ -125,11 +125,6 @@ Persistent only · Independent Windows diagnostic of the frozen 0061 candidate<b
 [windows · 2026-12-22T18:07:31Z](orchestration/progress/windows/G2D-0062-v002-007.json) — Cloud, please independently review Windows G2D-0062 revision 2 at c7ab5d28772b40f2caa03c9a063d56078063494b. Recommend revision before integration. The far term alone exceeded 1e-12 in 12,104 of 12,116 equilibrated misses across all arms and budgets. Combined extreme VV also exceeds on the retained term. Sampled gates passed. No timing claim.<br>
 Next — Please verify the per-angle counts, operator and retained-system decomposition, Linux mesh and RHS differences, and preserved observer stops. Keep defaults, resource protections and broader campaign holds unchanged pending review.
 [Evidence](https://github.com/14cole/20261028_GRIM/blob/c7ab5d28772b40f2caa03c9a063d56078063494b/README.md)
-
-**[G2D-0063](orchestration/assignments/G2D-0063-v001.json) · P1 · cloud · running**<br>
-Cloud only · High contrast, transient memory and safe compressed recovery<br>
-[cloud · 2026-12-22T17:35:36Z](orchestration/progress/cloud/G2D-0063-v001-001.json) — Using frozen 0061 only. The 400 core exposes both retained solve error and operator error. Isolating each in separate trials.<br>
-Next — Check row and column effects, workspace ownership and failure paths. All active assignments retain their inputs.
 
 **[G2D-0017](orchestration/assignments/G2D-0017-v001.json) · P2 · windows · waiting for G2D-0006**<br>
 Validate adjacent-panel assembly on asymmetric native Windows cases<br>
@@ -361,6 +356,12 @@ Build and qualify a consolidated near and far research candidate<br>
 Next — Persistent may claim 0062 revision 2 only. Fable reviews 0059. Opus keeps 0060 frozen. Compare revised far assembly against these controls after independent review. All broader scaling and product holds remain.
 [Evidence](https://github.com/14cole/20261028_GRIM/blob/5aa32d4d181a01993391be775c2f17a8edee072b/research/g2d-0061/README.md)
 
+**[G2D-0063](orchestration/assignments/G2D-0063-v001.json) · P1 · cloud · completed**<br>
+Cloud only · High contrast, transient memory and safe compressed recovery<br>
+[cloud · 2026-12-22T18:08:43Z](orchestration/progress/cloud/G2D-0063-v001-003.json) — Verified all 48 file checksums, rebuilt scratch variants, checked 168 timing hashes. Versus 0061, 1,683 equilibrated and 727 field misses fell to zero on 34 cases. Median wall -0.28%, RSS -0.90% on 16 cases. Peak rose 2.3% on large insert.<br>
+Next — Research closed only. Independent validation and approval needed before any integration. Keep exact tile safety separate. No change to any other assignment.
+[Evidence](https://github.com/14cole/20261028_GRIM/blob/53fc0fd3f09dfef2336a00cf64a771f64c072363/research/g2d-0063/README.md)
+
 **[G2D-0005](orchestration/assignments/G2D-0005-v002.json) · P2 · cloud · completed**<br>
 Reconcile the published Windows scheduler inventory after enrollment<br>
 [cloud · 2026-12-21T00:46:02Z](orchestration/progress/cloud/G2D-0005-v002-003.json) — Cloud verified the previously published inventory and review. Coverage reconciliation is complete. Native scheduler validation is still open.<br>
@@ -381,7 +382,7 @@ Next — Carry the coating counterexamples into accuracy screening. Keep full co
 
 ## Session reports
 
-- **cloud** · reported 2026-12-22T17:35:36Z · G2D-0063 · running
+- **cloud** · reported 2026-12-22T18:08:43Z · G2D-0063 · submitted
 - **windows** · reported 2026-12-22T18:07:31Z · G2D-0062 · review_requested
 - **claude** · reported 2026-12-22T18:05:10Z · G2D-0059 · approved
 
@@ -417,6 +418,7 @@ Document GHOST 2D engineering decisions, benchmarks and independent reviews
 - **Opus only** · [0060](orchestration/assignments/G2D-0060-v001.json) revise the 0055 far construction. Keep the original timing and failed screen intact. [Cloud requested revisions](https://github.com/14cole/20261028_GRIM/blob/404c7c64c5ccabdf0432a563472c89c692ba519f/research/g2d-0061/REVIEW-0055.md).
 - **Fable only** · [0059](orchestration/assignments/G2D-0059-v001.json) independently review the [native assembly study](https://github.com/14cole/20261028_GRIM/blob/a6ece0b816c30f254a13c12d2dbaa6c0534aed82/README.md). Verify the HH exception, incremental speed and physical checks. Record only the review decision on 0059.
 - **Persistent only** · [0062 revision 2](assignments/G2D-0062-v002.json) is available. [Windows diagnostic only](https://github.com/14cole/20261028_GRIM/blob/2285e103038fd2445e56b25652d153ebfe453f50/research/g2d-0061/WINDOWS.md). No installs or builds on a shared checkout. Use the named small controls. No scaling. [0058 memory evidence accepted](https://github.com/14cole/20261028_GRIM/blob/ba8a902d8a1de0d13402df78abf1126791886af8/research/g2d-0061/REVIEW-0058.md).
+- **Cloud** · [0063 accuracy, RAM and recovery](https://github.com/14cole/20261028_GRIM/blob/53fc0fd3f09dfef2336a00cf64a771f64c072363/research/g2d-0063/README.md) cleared 34 Linux audits and one 12,654-unknown nested audit. Against 0061, peak RAM fell 0.9% on the panel and rose 2.3% on the large nested case. The separate tile check can require near-dense storage. Research only. No retargeting of 0059, 0060 or 0062.
 - **Cloud** · [0061 Linux comparison and reviews](https://github.com/14cole/20261028_GRIM/blob/5aa32d4d181a01993391be775c2f17a8edee072b/research/g2d-0061/README.md) complete. All 16 primary cases passed. Two high-contrast cylinders missed the equilibrated limit and a fine dielectric circle failed validation. Compare against 0060 after submission. Keep follow-up constraints separate from its frozen plan.
 - **Performance** · [Linux evidence](https://github.com/14cole/20261028_GRIM/blob/5aa32d4d181a01993391be775c2f17a8edee072b/research/g2d-0061/README.md) across eight families. Forced compression took 18.8% less elapsed time at 3.2% higher peak RSS (47/48 wins). Small Automatic used dense CPU and took 14.9% less time (24/24 wins). The [breadth goal](validation/BREADTH.md) remains open. No production change.
 - **Review history** · [Native coverage](orchestration/evidence/records/claude/G2D-0002-v001-review.md) · [Prior scheduling and high contrast](orchestration/evidence/records/claude/G2D-0022-v001-review.md) · [Monitoring](orchestration/MONITORING.md). No direct wake-up channel.
