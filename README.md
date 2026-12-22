@@ -4,7 +4,7 @@
 
 Repository snapshot **2026-12-21T19:07:04Z** · [main 9031e3af](https://github.com/14cole/20261028_GRIM/commit/9031e3af37857db4cd78c330b57722d0f03885a4)
 
-Ledger evaluated **2026-12-22T00:34:46Z**. Reports expire after 24 hours. This page is a snapshot. Treat older activity as unconfirmed even if the label has not refreshed.
+Ledger evaluated **2026-12-22T00:47:14Z**. Reports expire after 24 hours. This page is a snapshot. Treat older activity as unconfirmed even if the label has not refreshed.
 
 ## Assignments
 
@@ -102,10 +102,11 @@ Nested transmission fits and shared assembly peak memory<br>
 Next — See CYCLE.md for the independent review scope. No changes to any active research, product or Windows work.
 [Evidence](https://github.com/14cole/20261028_GRIM/blob/26237556b2afaa3a93b0e29215744b52ff7bbb63/README.md)
 
-**[G2D-0057](orchestration/assignments/G2D-0057-v001.json) · P1 · cloud · running**<br>
+**[G2D-0057](orchestration/assignments/G2D-0057-v001.json) · P1 · cloud · submitted**<br>
 Fit sensitivity, rank cost and shared work across material families<br>
-[cloud · 2026-12-22T00:20:56Z](orchestration/progress/cloud/G2D-0057-v001-001.json) — Isolated 0056 reproduction and magnetic interpolation versus recompression controls under way.<br>
-Next — Check retained cost and multiple seeds. Isolate paired memory without radial changes.
+[cloud · 2026-12-22T00:47:14Z](orchestration/progress/cloud/G2D-0057-v001-002.json) — 33 nested comparisons with 0056. Field misses fell from 226 to zero, error rose in 15. Shared sheet peak fell 6.28% vs paired. Norm work faster in 12/12 pairs, coated time +1.55%. Both guarded fits clear 546 inherited eccentric misses.<br>
+Next — Hold promotion. Preserve Opus 0055 and Fable 0056. Windows 0058 queued. Recheck contrast 400 margins and coated cost before integration.
+[Evidence](https://github.com/14cole/20261028_GRIM/blob/620f3cb246b2b06493cd8f85acaba575be9761c0/README.md)
 
 **[G2D-0058](orchestration/assignments/G2D-0058-v001.json) · P1 · windows · queued**<br>
 Windows working set of shared P1 sheet assembly<br>
@@ -349,7 +350,7 @@ Next — Carry the coating counterexamples into accuracy screening. Keep full co
 
 ## Session reports
 
-- **cloud** · reported 2026-12-22T00:20:57Z · G2D-0056 · review_requested
+- **cloud** · reported 2026-12-22T00:47:14Z · G2D-0057 · submitted
 - **windows** · reported 2026-12-21T22:51:35Z · G2D-0053 · review_requested
 - **claude** · reported 2026-12-22T00:14:11Z · G2D-0055 · running
 
