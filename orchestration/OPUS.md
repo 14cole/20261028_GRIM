@@ -1,5 +1,8 @@
 # G2D-0055 · Independent architecture investigation
 
+**Archived assignment.** G2D-0055 was superseded. [Disposition](completed/RC1-backlog.md) · [RC1 release dashboard](RELEASE.md) · [Current assignments](../README.md). The original brief below is historical.
+
+
 **Reserved for the new Opus session.** Cloud Codex reviews the submission. The standing Claude reviewer retains [G2D-0054](assignments/G2D-0054-v001.json). The Windows session has no assignment here. This is a research offer. No background process is implied.
 
 [Live dashboard](../README.md) · [Operating protocol](PROTOCOL.md) · [Engineering guide](knowledge-base/README.md) · [Benchmark rules](validation/BREADTH.md) · [Accuracy scorecard](validation/SCORECARD.md)

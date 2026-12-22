@@ -1,0 +1,12 @@
+{
+  "id": "G2D-0073",
+  "revision": 1,
+  "sequence": 3,
+  "actor": "cloud",
+  "expected": "0d172b93cb110f07b00d4197c498639c66c9dc6a6371ad9727e1438f46e4f7cb",
+  "state": "completed",
+  "at": "2026-12-22T23:14:20Z",
+  "summary": "Linux qualification complete. Eight families, 16 timed geometries, two three-frequency asymmetric sweeps and 49,096 all-row columns including repeat variants. Retained storage typically grew, median compressed process peak down 4.01%. No production approval.",
+  "evidence": "https://github.com/14cole/20261028_GRIM/blob/b2640f5023bfded8de143ecec1ccf61908214bb5/benchmarks/ghost-2d-rc1/README.md",
+  "next": "Freeze the SHA. Wait for separate independent and native Windows checks before a merge decision. Leave G2D-0070 and worker holds untouched."
+}

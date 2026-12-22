@@ -1,5 +1,8 @@
 # Operating protocol
 
+[RC1 release dashboard](RELEASE.md) · [Latest handoffs](CYCLE.md)
+
+
 [Dashboard](../README.md) · [Coordination inbox](https://github.com/14cole/20261028_GRIM/issues/80) · [Validation](validation/SCORECARD.md) · [Responsibilities](ROADMAP.md)
 
 This is a public, data-only coordination branch. Work already running takes precedence. Do not switch an active checkout, restart a process or change any review or benchmark branch for enrollment. Do not start a second copy of a study. Each role checks in independently at its next safe checkpoint.

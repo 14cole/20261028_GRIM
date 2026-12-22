@@ -1,5 +1,8 @@
 # Production and branch inventory
 
+**22 December** · [RC1 release dashboard](RELEASE.md). Branch ghost-2d/rc1 is isolated. Main remains at 9031e3af. The dated inventory below records earlier activity.
+
+
 Observed 2026-12-20 03:39 UTC. Git advertised 258 heads. The relevant modern program includes the following PRs and named evidence branches. Retained branch tips and old experiments do not establish active work. The orchestrator branch is separate, with no product files or workflows.
 
 Main [9031e3af](https://github.com/14cole/20261028_GRIM/commit/9031e3af37857db4cd78c330b57722d0f03885a4) · [Windows CI](https://github.com/14cole/20261028_GRIM/actions/runs/49671007868) passed. [Current PR checks](../README.md) · [Evidence catalog](evidence/README.md). All seven open PRs were drafts against main at inventory time. No open issue was found before creation of the coordination inbox.

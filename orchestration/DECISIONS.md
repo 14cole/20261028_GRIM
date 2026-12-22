@@ -92,3 +92,7 @@ Release only the [supervised no-listener pilot](https://github.com/14cole/202610
 ## 22 December · RC1 consolidation
 
 [Single candidate](https://github.com/14cole/20261028_GRIM/commit/bd2e6563600aaa0f3db27dfc3a260e74fa3f165f) vs main at 9031e3af. [Disposition of 18 prior records](completed/RC1-backlog.md). No reallocation of active work. No promotion of fit experiments, scheduling or changed precision. The [release dashboard](RELEASE.md) separates evidence from release authorization.
+
+## 22 December · Linux qualification closed
+
+[RC1](RELEASE.md) improved all 96 paired timings and cleared all-row checks on the measured set. Retain the reported storage trade-off. Independent review and Windows results on this exact revision remain required. No promotion of [0069 condition scaling](evidence/records/cloud/G2D-0069-v001-review.md) and no change to scheduling, main, PRs or thresholds. Preserve the [previous handoff archive](https://github.com/14cole/20261028_GRIM/blob/56f6218e5189541dafed1f4024b5ece1081bc91c/orchestration/CYCLE.md).

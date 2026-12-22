@@ -1,5 +1,8 @@
 # Evidence and independent findings
 
+[RC1 qualification](../RELEASE.md) · [Benchmark package](https://github.com/14cole/20261028_GRIM/tree/b2640f5023bfded8de143ecec1ccf61908214bb5/benchmarks/ghost-2d-rc1) · [Backlog dispositions](../completed/RC1-backlog.md)
+
+
 [Production integration and merge SHAs](../INTEGRATION.md) · [Branch snapshot](branches.tsv) · [Validation template](../validation/SCORECARD.md)
 
 The links pin exact Git trees. Earlier independent reports share a verified cumulative tip [2be4e6e3](https://github.com/14cole/20261028_GRIM/commit/2be4e6e3ef6aa8237d714d3018f569e488d89654). They address different solver revisions. Use the revision inside each report for reproduction. Redo path substitutions in a disposable copy and inspect every harness before running.

@@ -4,15 +4,9 @@
 
 Repository snapshot **2026-12-22T22:54:38Z** · [main 9031e3af](https://github.com/14cole/20261028_GRIM/commit/9031e3af37857db4cd78c330b57722d0f03885a4)
 
-Ledger evaluated **2026-12-22T23:01:39Z**. Reports expire after 24 hours. This page is a snapshot. Treat older activity as unconfirmed even if the label has not refreshed.
+Ledger evaluated **2026-12-22T23:14:20Z**. Reports expire after 24 hours. This page is a snapshot. Treat older activity as unconfirmed even if the label has not refreshed.
 
 ## Assignments
-
-**[G2D-0073](orchestration/assignments/G2D-0073-v001.json) · P0 · cloud · running**<br>
-RC1 · One fixed release candidate against main<br>
-[cloud · 2026-12-22T22:54:38Z](orchestration/progress/cloud/G2D-0073-v001-001.json) — One immutable RC1 is on GitHub. Comparing 9031e3af directly with bd2e6563. Product deployment on hold.<br>
-Next — Read orchestration/RELEASE.md. Let 0069 and 0070 finish on their pinned inputs.
-[Evidence](https://github.com/14cole/20261028_GRIM/commit/bd2e6563600aaa0f3db27dfc3a260e74fa3f165f)
 
 **[G2D-0006](orchestration/assignments/G2D-0006-v001.json) · P1 · windows · STALE / blocked**<br>
 Validate PR 79 on native Windows under real CPU and memory limits<br>
@@ -83,6 +77,12 @@ Native Windows spawn and listener shutdown test<br>
 [cloud · 2026-12-21T22:54:25Z](orchestration/progress/cloud/G2D-0053-v001-005.json) — Closed the listener check after review. All ten pools delivered both IDs. No extra desktop task released.<br>
 Next — Keep the worker loss display issue open and the PR 79 campaign held. No reliability or physical accuracy claim.
 [Evidence](https://github.com/14cole/20261028_GRIM/blob/8a400d2e951c02115675f961f5ffbddbc802e615/orchestration/evidence/records/cloud/G2D-0053-v001-review.md)
+
+**[G2D-0073](orchestration/assignments/G2D-0073-v001.json) · P0 · cloud · completed**<br>
+RC1 · One fixed release candidate against main<br>
+[cloud · 2026-12-22T23:14:20Z](orchestration/progress/cloud/G2D-0073-v001-003.json) — Linux qualification complete. Eight families, 16 timed geometries, two three-frequency asymmetric sweeps and 49,096 all-row columns including repeat variants. Retained storage typically grew, median compressed process peak down 4.01%. No production approval.<br>
+Next — Freeze the SHA. Wait for separate independent and native Windows checks before a merge decision. Leave G2D-0070 and worker holds untouched.
+[Evidence](https://github.com/14cole/20261028_GRIM/blob/b2640f5023bfded8de143ecec1ccf61908214bb5/benchmarks/ghost-2d-rc1/README.md)
 
 **[G2D-0004](orchestration/assignments/G2D-0004-v001.json) · P1 · cloud · completed**<br>
 Separate flux, sampling and weighting effects on the fine cylinder<br>
@@ -444,7 +444,7 @@ Next — No benchmark or restart requested. Keep the 0006 hold and 0070 scope un
 
 ## Session reports
 
-- **cloud** · reported 2026-12-22T23:00:54Z · G2D-0069 · completed
+- **cloud** · reported 2026-12-22T23:14:20Z · G2D-0073 · submitted
 - **windows** · reported 2026-12-22T23:01:39Z · G2D-0070 · running
 - **claude** · reported 2026-12-22T22:52:02Z · G2D-0069 · review_requested
 
@@ -475,10 +475,10 @@ Document GHOST 2D engineering decisions, benchmarks and independent reviews
 
 ## [RC1 release dashboard](https://github.com/14cole/20261028_GRIM/blob/ghost-2d/orchestration/orchestration/RELEASE.md)
 
-One release candidate against main. See the dashboard for pending evidence and decisions. The earlier [handoff snapshot](https://github.com/14cole/20261028_GRIM/blob/20301ba25490b7148d1968d4d05da8471cd7644c/orchestration/BRIEF.md) is retained for historical context.
+Linux qualification complete. Independent review and native Windows checks of RC1 remain pending. The earlier [handoff snapshot](https://github.com/14cole/20261028_GRIM/blob/20301ba25490b7148d1968d4d05da8471cd7644c/orchestration/BRIEF.md) is retained for historical context.
 
 **Hold [PR 79](https://github.com/14cole/20261028_GRIM/pull/79).** [0046 diagnosis confirmed](https://github.com/14cole/20261028_GRIM/blob/2200c4ecf78a45babaeb3e37dad9b54094cc7c42/orchestration/evidence/records/claude/G2D-0046-v001-review.md) · [0047 isolated repair](https://github.com/14cole/20261028_GRIM/blob/628b18ba32b607d3b5a12a696e147abfee880c05/README.md) · [40-run evidence](https://github.com/14cole/20261028_GRIM/blob/e96f9fb94ec3a4fca03f48de94e7639b1b3f440a/README.md). The worker could wait for progress reads after every result had arrived.
 
 - **Opus** · [0069 reviewed](evidence/records/cloud/G2D-0069-v001-review.md) and closed as research. The condition-estimation prototype stays separate.
 - **Fable** · [0064 audit](evidence/records/claude/G2D-0064-v001-review.md) closed as research. [Cloud disposition](https://github.com/14cole/20261028_GRIM/blob/3d2914998a166c7199076f8060cea9c63c0a8587/research/g2d-0067/REVIEW-0064.md) keeps the conductor, projection and tiled recovery gaps open. No production approval.
-- **Persistent only** · [0070](assignments/G2D-0070-v001.json) post the continuous Windows airfoil baseline first, then compare isolated native assembly and the frozen combination.
+- **Persistent** · Keep [0070](assignments/G2D-0070-v001.json) on its existing revisions. Consult the latest progress in the [ledger](../README.md). No new assignment.

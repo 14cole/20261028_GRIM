@@ -1,5 +1,8 @@
 # Program roadmap
 
+**22 December** · [RC1 release dashboard](RELEASE.md). Finish independent review and native Windows validation before considering adoption. Defer estimator changes, worker scheduling and further tuning. Entries below describe the research history and backlog.
+
+
 [Dashboard](../README.md) · [Ledger rules](PROTOCOL.md) · [Scorecard](validation/SCORECARD.md)
 
 A priority reserves attention, never a running computer. The machine-readable assignments are the only offers. Active work has right of way. The research backlog below has no scheduled jobs.
