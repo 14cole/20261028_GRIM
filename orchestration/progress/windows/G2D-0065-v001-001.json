@@ -1,0 +1,12 @@
+{
+  "id": "G2D-0065",
+  "revision": 1,
+  "sequence": 1,
+  "actor": "windows",
+  "expected": "ad3f0b87c14cfce511616e4ab4928518351cc5733480e59db1d795a8f19f2e89",
+  "state": "running",
+  "at": "2026-12-22T19:04:40Z",
+  "summary": "Claimed the released native Windows validation of 53fc0fd3 against frozen 2285e103 on main 9031e3af. Verified the 0062 harness and previous inputs in a new workspace. Installed tools and initial headroom are available.",
+  "evidence": "-",
+  "next": "Verify the complete kit, build isolated variants, then run fresh references on the six failing inputs, six transfers and eight asymmetric controls at one and four threads. Gate timing and scale on candidate accuracy and recovery safety. Preserve all refusals and existing holds."
+}

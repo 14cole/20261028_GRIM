@@ -4,7 +4,7 @@
 
 Repository snapshot **2026-12-21T19:07:04Z** · [main 9031e3af](https://github.com/14cole/20261028_GRIM/commit/9031e3af37857db4cd78c330b57722d0f03885a4)
 
-Ledger evaluated **2026-12-22T19:04:15Z**. Reports expire after 24 hours. This page is a snapshot. Treat older activity as unconfirmed even if the label has not refreshed.
+Ledger evaluated **2026-12-22T19:04:40Z**. Reports expire after 24 hours. This page is a snapshot. Treat older activity as unconfirmed even if the label has not refreshed.
 
 ## Assignments
 
@@ -126,9 +126,10 @@ Fable only · Independent audit of 0063 transmission and fallback<br>
 Next — Derive the guard and scaling, then run all-row audits and fallback tests. Report separate verdicts on fit, correction, memory and fallback.
 [Evidence](https://github.com/14cole/20261028_GRIM/blob/53fc0fd3f09dfef2336a00cf64a771f64c072363/research/g2d-0063/README.md)
 
-**[G2D-0065](orchestration/assignments/G2D-0065-v001.json) · P1 · windows · queued**<br>
+**[G2D-0065](orchestration/assignments/G2D-0065-v001.json) · P1 · windows · running**<br>
 Persistent only · Native Windows validation of G2D-0063<br>
-Offered 2026-12-22T18:24:57Z. No acknowledgment.
+[windows · 2026-12-22T19:04:40Z](orchestration/progress/windows/G2D-0065-v001-001.json) — Claimed the released native Windows validation of 53fc0fd3 against frozen 2285e103 on main 9031e3af. Verified the 0062 harness and previous inputs in a new workspace. Installed tools and initial headroom are available.<br>
+Next — Verify the complete kit, build isolated variants, then run fresh references on the six failing inputs, six transfers and eight asymmetric controls at one and four threads. Gate timing and scale on candidate accuracy and recovery safety. Preserve all refusals and existing holds.
 
 **[G2D-0067](orchestration/assignments/G2D-0067-v001.json) · P1 · cloud · running**<br>
 Cloud only · Shared polarization memory without duplicated assembly<br>
@@ -404,7 +405,7 @@ Next — Carry the coating counterexamples into accuracy screening. Keep full co
 ## Session reports
 
 - **cloud** · reported 2026-12-22T19:04:15Z · G2D-0067 · running
-- **windows** · reported 2026-12-22T18:07:31Z · G2D-0062 · review_requested
+- **windows** · reported 2026-12-22T19:04:40Z · G2D-0065 · running
 - **claude** · reported 2026-12-22T18:39:46Z · G2D-0064 · running
 
 ## Open pull requests
