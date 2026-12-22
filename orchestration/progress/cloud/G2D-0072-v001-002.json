@@ -1,0 +1,12 @@
+{
+  "id": "G2D-0072",
+  "revision": 1,
+  "sequence": 2,
+  "actor": "cloud",
+  "expected": "e6c1161dd474ea0f6f0cb59981649a281dcb6c8406f1fecb0a24f5062d61966b",
+  "state": "submitted",
+  "at": "2026-12-22T22:18:07Z",
+  "summary": "Published Linux study and verified 44 files after fetch. All 188 tests passed. Combined cleared 24,548 columns on the 34-case panel plus projection, mixed and tiled checks. Two alternative fits missed fields despite passing residuals.",
+  "evidence": "https://github.com/14cole/20261028_GRIM/blob/5c5c378061d3f24722961950123d0bfdc8fc8a18/research/g2d-0072/README.md",
+  "next": "Compare marginal timing gains, memory and native transfer validity. No changes to active assignments."
+}

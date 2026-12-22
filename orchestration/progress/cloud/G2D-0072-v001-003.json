@@ -1,0 +1,12 @@
+{
+  "id": "G2D-0072",
+  "revision": 1,
+  "sequence": 3,
+  "actor": "cloud",
+  "expected": "9d96159100f65f3a0660e60b13bb2217fc176a5c15866611aa26fecf1817de7f",
+  "state": "completed",
+  "at": "2026-12-22T22:18:07Z",
+  "summary": "Against 0071 refined, 16-case totals fell 5.22% compressed and 1.68% Automatic. Three larger asymmetric cases with native changes alone took 3.95% less time. The selective fit saved 15.45% median peak RAM but added 4.82% time on four projection cases.",
+  "evidence": "https://github.com/14cole/20261028_GRIM/blob/5c5c378061d3f24722961950123d0bfdc8fc8a18/research/g2d-0072/README.md",
+  "next": "Keep the 0071 correction. Consider separate native validation after 0069 and 0070. Windows remains unverified for this build. No product change."
+}

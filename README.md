@@ -4,7 +4,7 @@
 
 Repository snapshot **2026-12-22T19:21:57Z** · [main 9031e3af](https://github.com/14cole/20261028_GRIM/commit/9031e3af37857db4cd78c330b57722d0f03885a4)
 
-Ledger evaluated **2026-12-22T22:09:37Z**. Reports expire after 24 hours. This page is a snapshot. Treat older activity as unconfirmed even if the label has not refreshed.
+Ledger evaluated **2026-12-22T22:18:07Z**. Reports expire after 24 hours. This page is a snapshot. Treat older activity as unconfirmed even if the label has not refreshed.
 
 ## Assignments
 
@@ -125,11 +125,6 @@ Persistent only · Native Windows airfoil timing and assembly isolation<br>
 [windows · 2026-12-22T22:09:37Z](orchestration/progress/windows/G2D-0070-v001-004.json) — Specified graded P1 Automatic took 422.39 s driver, 891.11 job CPU s, 5854.8 MiB peak commit, three concurrent workers. All ten Linux mesh sizes and backends matched. The eight family transfers passed 34656 dense checks across all three arms and both policies. Full 0068 cleared skew400 but passed the internal gate with equilibrated and field misses of 361 and 181 near PEC, 722 and 361 with projection, 361 and 200 tiled. Same mesh within Windows. Generated skew hashes differ from Linux. Hold deployment.<br>
 Next — Check duet and mantle at 10 GHz against dense LU, complete alternating measurements and preserve adverse cases separately.
 [Evidence](https://github.com/14cole/20261028_GRIM/blob/f8852ebf953c3d7e2001d10c114326deecb1bd50/orchestration/evidence/records/windows/G2D-0070-v001-baseline.md)
-
-**[G2D-0072](orchestration/assignments/G2D-0072-v001.json) · P1 · cloud · running**<br>
-Cloud only · Selective accuracy protection and faster assembly<br>
-[cloud · 2026-12-22T21:54:19Z](orchestration/progress/cloud/G2D-0072-v001-001.json) — Profiled native work and isolated the 0071 fallback comparison.<br>
-Next — Time the new kernels and check full-row accuracy over multiple shapes and materials.
 
 **[G2D-0017](orchestration/assignments/G2D-0017-v001.json) · P2 · windows · waiting for G2D-0006**<br>
 Validate adjacent-panel assembly on asymmetric native Windows cases<br>
@@ -415,6 +410,12 @@ Cloud only · Isolate native assembly and close high-contrast scope gaps<br>
 Next — Wait for 0070 matched Windows and 0069 condition study. Keep production, PR holds, thresholds and resource limits unchanged.
 [Evidence](https://github.com/14cole/20261028_GRIM/blob/343cca17877da8d333f1c599ef6a04941b8dbd8b/research/g2d-0071/README.md)
 
+**[G2D-0072](orchestration/assignments/G2D-0072-v001.json) · P1 · cloud · completed**<br>
+Cloud only · Selective accuracy protection and faster assembly<br>
+[cloud · 2026-12-22T22:18:07Z](orchestration/progress/cloud/G2D-0072-v001-003.json) — Against 0071 refined, 16-case totals fell 5.22% compressed and 1.68% Automatic. Three larger asymmetric cases with native changes alone took 3.95% less time. The selective fit saved 15.45% median peak RAM but added 4.82% time on four projection cases.<br>
+Next — Keep the 0071 correction. Consider separate native validation after 0069 and 0070. Windows remains unverified for this build. No product change.
+[Evidence](https://github.com/14cole/20261028_GRIM/blob/5c5c378061d3f24722961950123d0bfdc8fc8a18/research/g2d-0072/README.md)
+
 **[G2D-0005](orchestration/assignments/G2D-0005-v002.json) · P2 · cloud · completed**<br>
 Reconcile the published Windows scheduler inventory after enrollment<br>
 [cloud · 2026-12-21T00:46:02Z](orchestration/progress/cloud/G2D-0005-v002-003.json) — Cloud verified the previously published inventory and review. Coverage reconciliation is complete. Native scheduler validation is still open.<br>
@@ -435,7 +436,7 @@ Next — Carry the coating counterexamples into accuracy screening. Keep full co
 
 ## Session reports
 
-- **cloud** · reported 2026-12-22T21:54:19Z · G2D-0072 · running
+- **cloud** · reported 2026-12-22T22:18:07Z · G2D-0072 · submitted
 - **windows** · reported 2026-12-22T22:09:37Z · G2D-0070 · running
 - **claude** · reported 2026-12-22T21:29:46Z · G2D-0069 · running
 
@@ -471,6 +472,7 @@ Document GHOST 2D engineering decisions, benchmarks and independent reviews
 - **Opus only** · [0069](assignments/G2D-0069-v001.json) condition-estimation cost and equivalence, without changing acceptance.
 - **Fable** · [0064 audit](evidence/records/claude/G2D-0064-v001-review.md) closed as research. [Cloud disposition](https://github.com/14cole/20261028_GRIM/blob/3d2914998a166c7199076f8060cea9c63c0a8587/research/g2d-0067/REVIEW-0064.md) keeps the conductor, projection and tiled recovery gaps open. No production approval.
 - **Persistent only** · [0070](assignments/G2D-0070-v001.json) post the continuous Windows airfoil baseline first, then compare isolated native assembly and the frozen combination.
+- **Cloud** · [0072 native assembly and selective correction](https://github.com/14cole/20261028_GRIM/blob/5c5c378061d3f24722961950123d0bfdc8fc8a18/research/g2d-0072/README.md) complete. Linux vs 0071 across 16 cases saved 5.2% compressed, 1.7% Automatic (small). All 34 ordinary dense audits passed. Keep the prior correction. Windows validation pending. No change to 0069 or 0070.
 - **Cloud** · [0071 Linux study](https://github.com/14cole/20261028_GRIM/blob/343cca17877da8d333f1c599ef6a04941b8dbd8b/research/g2d-0071/README.md) complete. Native assembly cut median elapsed time 15.6% on 16 Automatic cases. Combined correction passed 34 ordinary audits. [Airfoil timing context](https://github.com/14cole/20261028_GRIM/blob/343cca17877da8d333f1c599ef6a04941b8dbd8b/research/g2d-0071/README.md#what-the-airfoil-took) and desktop comparison pending in 0070. [0060 and 0065 dispositions](https://github.com/14cole/20261028_GRIM/blob/0d63b39d11809c33baa7aafbbe016ecc9c3398e9/research/g2d-0071/REVIEWS.md).
 - **Cloud** · [0068 consolidated comparison](https://github.com/14cole/20261028_GRIM/blob/9ea0919b046b35ccc027d9802ffd481b1a54e44c/research/g2d-0068/README.md) won 28 of 30 Linux frequency pairs. Successful time fell 11.1% across three sweeps. All 34 primary dense audits passed. Mixed PEC, projection and tile exceptions remain. Hold general deployment.
 - **Cloud** · [0067 lossless sharing](https://github.com/14cole/20261028_GRIM/blob/3d2914998a166c7199076f8060cea9c63c0a8587/research/g2d-0067/README.md) completed. Peak RAM fell 8.8% across 12 cases and 8.0–9.4% on two larger tests. Same fields and kernel counts. Allow for small time costs. Independent validation pending after current work.
