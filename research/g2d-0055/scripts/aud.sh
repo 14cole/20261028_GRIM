@@ -1,0 +1,3 @@
+# aud.sh ARM CORE case...
+arm=$1; core=$2; shift 2
+for c in "$@"; do GHOST_ROOT=$PWD/$arm OPENBLAS_NUM_THREADS=1 taskset -c $core timeout 2400 ./venv/bin/python audit.py ${c//:/ } > aud-$arm-$c.txt 2>&1; tail -1 aud-$arm-$c.txt | cut -c1-700; done

@@ -56,6 +56,8 @@ def _nodes(mesh):
 
 def functionals(oracle):
     """(media, special columns) of one polarization's oracle, or raise Unsupported."""
+    if not hasattr(oracle, 'layout') and not all(hasattr(oracle, x) for x in ('mesh', 'kind', 'nn')):
+        raise Unsupported('coefficient source without panels')
     ids = _nodes(oracle.mesh)
     ne, q = ids.shape
     E, A = np.repeat(np.arange(ne)[:, None], q, 1), np.repeat(np.arange(q)[None], ne, 0)
