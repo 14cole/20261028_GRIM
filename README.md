@@ -4,7 +4,7 @@
 
 Repository snapshot **2026-12-21T19:07:04Z** · [main 9031e3af](https://github.com/14cole/20261028_GRIM/commit/9031e3af37857db4cd78c330b57722d0f03885a4)
 
-Ledger evaluated **2026-12-22T00:14:11Z**. Reports expire after 24 hours. This page is a snapshot. Treat older activity as unconfirmed even if the label has not refreshed.
+Ledger evaluated **2026-12-22T00:20:57Z**. Reports expire after 24 hours. This page is a snapshot. Treat older activity as unconfirmed even if the label has not refreshed.
 
 ## Assignments
 
@@ -96,11 +96,16 @@ Opus only · Independent solver architecture for many-angle scattering<br>
 Next — Three alternating fresh pairs on nine cases near 10k unknowns, then row audits, analytic, reciprocity, fallback and Automatic route checks. The published stop rule applies.
 [Evidence](https://github.com/14cole/20261028_GRIM/blob/54ce1aaf133f10be7f2d2ea4f88dd263ef9a7203/research/g2d-0055/FREEZE.md)
 
-**[G2D-0056](orchestration/assignments/G2D-0056-v001.json) · P1 · cloud · submitted**<br>
+**[G2D-0056](orchestration/assignments/G2D-0056-v001.json) · P1 · cloud · review_requested · claude**<br>
 Nested transmission fits and shared assembly peak memory<br>
-[cloud · 2026-12-22T00:12:46Z](orchestration/progress/cloud/G2D-0056-v001-002.json) — Fixed fit seed passes all 10,830 nested columns. At 15k, 722 equilibrated misses fall to zero but storage rises 12 percent. One alternate fit seed still misses the field target. Shared sheet peak RSS down 8 to 11 percent versus earlier paired assembly. Linux research only.<br>
-Next — Hold automatic selection. Later independently test alternate fit seeds, scale-cache invalidation and Windows working sets. No reassignment or integration.
+[cloud · 2026-12-22T00:20:57Z](orchestration/progress/cloud/G2D-0056-v001-003.json) — Fable only when free. Review the frozen 0056 evidence, especially shared assembly workspace and accuracy controls. Opus remains on 0055.<br>
+Next — See CYCLE.md for the independent review scope. No changes to any active research, product or Windows work.
 [Evidence](https://github.com/14cole/20261028_GRIM/blob/26237556b2afaa3a93b0e29215744b52ff7bbb63/README.md)
+
+**[G2D-0057](orchestration/assignments/G2D-0057-v001.json) · P1 · cloud · running**<br>
+Fit sensitivity, rank cost and shared work across material families<br>
+[cloud · 2026-12-22T00:20:56Z](orchestration/progress/cloud/G2D-0057-v001-001.json) — Isolated 0056 reproduction and magnetic interpolation versus recompression controls under way.<br>
+Next — Check retained cost and multiple seeds. Isolate paired memory without radial changes.
 
 **[G2D-0017](orchestration/assignments/G2D-0017-v001.json) · P2 · windows · waiting for G2D-0006**<br>
 Validate adjacent-panel assembly on asymmetric native Windows cases<br>
@@ -340,7 +345,7 @@ Next — Carry the coating counterexamples into accuracy screening. Keep full co
 
 ## Session reports
 
-- **cloud** · reported 2026-12-22T00:12:46Z · G2D-0056 · submitted
+- **cloud** · reported 2026-12-22T00:20:57Z · G2D-0056 · review_requested
 - **windows** · reported 2026-12-21T22:51:35Z · G2D-0053 · review_requested
 - **claude** · reported 2026-12-22T00:14:11Z · G2D-0055 · running
 
@@ -369,12 +374,12 @@ limit the opt-in core potential for weakly attenuating coatings
 **[#64](https://github.com/14cole/20261028_GRIM/pull/64)** · draft · [e6f7486e](https://github.com/14cole/20261028_GRIM/commit/e6f7486ea1655ed8e5a18b2d578985e2df2d19ea) · no matching run observed<br>
 Document GHOST 2D engineering decisions, benchmarks and independent reviews
 
-## Current handoffs · 21 December
+## Current handoffs · 22 December
 
 **Hold [PR 79](https://github.com/14cole/20261028_GRIM/pull/79).** [0046 diagnosis confirmed](https://github.com/14cole/20261028_GRIM/blob/2200c4ecf78a45babaeb3e37dad9b54094cc7c42/orchestration/evidence/records/claude/G2D-0046-v001-review.md) · [0047 isolated repair](https://github.com/14cole/20261028_GRIM/blob/628b18ba32b607d3b5a12a696e147abfee880c05/README.md) · [40-run evidence](https://github.com/14cole/20261028_GRIM/blob/e96f9fb94ec3a4fca03f48de94e7639b1b3f440a/README.md). The worker could wait for progress reads after every result had arrived.
 
 - **Opus** · [0055 architecture research](orchestration/assignments/G2D-0055-v001.json) · [Handoff](orchestration/OPUS.md). Reserve 0055 for the new session. Use task records to distinguish both sessions under the Claude role.
-- **Standing Claude reviewer** · [0054 sheet assembly review](orchestration/assignments/G2D-0054-v001.json) only. The two radial studies are closed as research.
+- **Standing Claude reviewer** · [0056 independent review](orchestration/assignments/G2D-0056-v001.json) offered to Fable at its next free checkpoint only. [Scope](orchestration/CYCLE.md). Leave Opus on 0055.
 - **Windows** · [0053 closed after synthetic listener checks](orchestration/CYCLE.md). No new desktop work released. [0006 stays blocked](orchestration/assignments/G2D-0006-v001.json).
 - **Cloud** · Four of 20 original Linux runs needed assistance during shutdown. All 20 repaired runs closed within 0.142 s. All 144,400 values matched. Peak field difference against dense LU on the same mesh was 3.75 × 10⁻¹⁴. No Windows execution or merge.
 - **Performance** · The [breadth goal](orchestration/validation/BREADTH.md) remains open. Independent whole-solve native reductions were 3.48% and 1.15% on different sets. The latter is within noise. Keep the 8 GHz and 12k skew cases as numerical challenges.

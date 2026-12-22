@@ -1,9 +1,9 @@
-## Current handoffs · 21 December
+## Current handoffs · 22 December
 
 **Hold [PR 79](https://github.com/14cole/20261028_GRIM/pull/79).** [0046 diagnosis confirmed](https://github.com/14cole/20261028_GRIM/blob/2200c4ecf78a45babaeb3e37dad9b54094cc7c42/orchestration/evidence/records/claude/G2D-0046-v001-review.md) · [0047 isolated repair](https://github.com/14cole/20261028_GRIM/blob/628b18ba32b607d3b5a12a696e147abfee880c05/README.md) · [40-run evidence](https://github.com/14cole/20261028_GRIM/blob/e96f9fb94ec3a4fca03f48de94e7639b1b3f440a/README.md). The worker could wait for progress reads after every result had arrived.
 
 - **Opus** · [0055 architecture research](../orchestration/assignments/G2D-0055-v001.json) · [Handoff](../orchestration/OPUS.md). Reserve 0055 for the new session. Use task records to distinguish both sessions under the Claude role.
-- **Standing Claude reviewer** · [0054 sheet assembly review](../orchestration/assignments/G2D-0054-v001.json) only. The two radial studies are closed as research.
+- **Standing Claude reviewer** · [0056 independent review](../orchestration/assignments/G2D-0056-v001.json) offered to Fable at its next free checkpoint only. [Scope](../orchestration/CYCLE.md). Leave Opus on 0055.
 - **Windows** · [0053 closed after synthetic listener checks](../orchestration/CYCLE.md). No new desktop work released. [0006 stays blocked](../orchestration/assignments/G2D-0006-v001.json).
 - **Cloud** · Four of 20 original Linux runs needed assistance during shutdown. All 20 repaired runs closed within 0.142 s. All 144,400 values matched. Peak field difference against dense LU on the same mesh was 3.75 × 10⁻¹⁴. No Windows execution or merge.
 - **Performance** · The [breadth goal](../orchestration/validation/BREADTH.md) remains open. Independent whole-solve native reductions were 3.48% and 1.15% on different sets. The latter is within noise. Keep the 8 GHz and 12k skew cases as numerical challenges.
