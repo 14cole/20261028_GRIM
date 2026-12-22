@@ -1,0 +1,6 @@
+logs/
+smoke/
+work/
+__pycache__/
+*.npy
+*.npz

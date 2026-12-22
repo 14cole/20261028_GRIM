@@ -1,0 +1,11 @@
+test_broken_field (__main__.Offline.test_broken_field) ... ok
+test_broken_solution (__main__.Offline.test_broken_solution) ... ok
+test_missing_column (__main__.Offline.test_missing_column) ... ok
+test_numerical_miss (__main__.Offline.test_numerical_miss) ... ok
+test_reference (__main__.Offline.test_reference) ... ok
+test_wrong_workflow (__main__.Offline.test_wrong_workflow) ... ok
+
+----------------------------------------------------------------------
+Ran 6 tests in 0.433s
+
+OK

@@ -1,0 +1,14 @@
+test_cancel (__main__.NormTest.test_cancel) ... ok
+test_far_dominance (__main__.NormTest.test_far_dominance) ... ok
+test_memory_failure (__main__.NormTest.test_memory_failure) ... ok
+test_no_far (__main__.NormTest.test_no_far) ... ok
+test_random_trials (__main__.NormTest.test_random_trials) ... ok
+test_real_and_complex_scaling (__main__.NormTest.test_real_and_complex_scaling) ... ok
+test_real_rebuild (__main__.NormTest.test_real_rebuild) ... ok
+test_storage_refusal (__main__.NormTest.test_storage_refusal) ... ok
+test_zero_row (__main__.NormTest.test_zero_row) ... ok
+
+----------------------------------------------------------------------
+Ran 9 tests in 3.322s
+
+OK

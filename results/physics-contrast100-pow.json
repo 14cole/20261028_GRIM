@@ -1,0 +1,41 @@
+{
+  "arm": "pow",
+  "key": "contrast100",
+  "n": 3522,
+  "backend": "cpu_hmatrix",
+  "events": {
+    "chunks": 0,
+    "shared": 0,
+    "lists": 0,
+    "initial": 0,
+    "stock_initial": 0,
+    "layers": 2,
+    "reused": 4,
+    "guard_checks": 2,
+    "corrected": 0
+  },
+  "error": {
+    "peak": 8.159313796888859e-11,
+    "vv": 5.6637715818264074e-11,
+    "hh": 8.159313796888859e-11,
+    "misses": 0,
+    "db": 2.149758709574468e-07,
+    "phase": 5.58444817782254e-07,
+    "weak": 0.0019065076054344814,
+    "nulls": 0,
+    "below": 0.0
+  },
+  "reciprocity": [
+    2.0073634326049517e-05,
+    1.5042972749045465e-05
+  ],
+  "power_min": [
+    0.9054718481171247,
+    0.686507964475748
+  ],
+  "power_max": [
+    0.9440013867227864,
+    0.9000741368593507
+  ],
+  "fields": "a105fc1263c812c8cfc65453edda9265aab8dd15533dcf6f77aeb5aa4f25c329"
+}

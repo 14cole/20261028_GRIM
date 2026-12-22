@@ -1,0 +1,41 @@
+{
+  "arm": "pow",
+  "key": "stack",
+  "n": 1940,
+  "backend": "cpu_hmatrix",
+  "events": {
+    "chunks": 0,
+    "shared": 0,
+    "lists": 0,
+    "initial": 0,
+    "stock_initial": 0,
+    "layers": 2,
+    "reused": 4,
+    "guard_checks": 2,
+    "corrected": 0
+  },
+  "error": {
+    "peak": 1.0052142085128143e-12,
+    "vv": 8.950347386199725e-13,
+    "hh": 1.0052142085128143e-12,
+    "misses": 0,
+    "db": 1.7282879366055431e-09,
+    "phase": 4.077405657119109e-09,
+    "weak": 0.002299778432020603,
+    "nulls": 0,
+    "below": 0.0
+  },
+  "reciprocity": [
+    1.2193591729399233e-06,
+    1.3983082635974098e-06
+  ],
+  "power_min": [
+    0.683543574820949,
+    0.6223609645654504
+  ],
+  "power_max": [
+    0.8119050647252952,
+    0.8124166227439427
+  ],
+  "fields": "dcf76bd22bcb6615e7a9d6b06e5c853e9b65bb1c2737030991882f3c797dfaea"
+}

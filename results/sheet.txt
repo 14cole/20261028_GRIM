@@ -1,0 +1,14 @@
+test_bad_sample_on_corrected_solution (test_twod_sheet_refinement.CorrectionChecks.test_bad_sample_on_corrected_solution) ... ok
+test_batch_correction (test_twod_sheet_refinement.CorrectionChecks.test_batch_correction) ... ok
+test_cached_scales_and_rebuild (test_twod_sheet_refinement.CorrectionChecks.test_cached_scales_and_rebuild) ... ok
+test_equilibrated_errors_handle_zero_and_invalid_norms (test_twod_sheet_refinement.CorrectionChecks.test_equilibrated_errors_handle_zero_and_invalid_norms) ... ok
+test_fail_closed (test_twod_sheet_refinement.CorrectionChecks.test_fail_closed) ... ok
+test_high_contrast_bridge_against_full_dense_matrix (test_twod_sheet_refinement.CorrectionChecks.test_high_contrast_bridge_against_full_dense_matrix) ... ok
+test_reconstruction_checks_weak_equations (test_twod_sheet_refinement.CorrectionChecks.test_reconstruction_checks_weak_equations) ... ok
+test_reuse_without_extra_products (test_twod_sheet_refinement.CorrectionChecks.test_reuse_without_extra_products) ... ok
+test_tile_correction_and_reconstruction (test_twod_sheet_refinement.CorrectionChecks.test_tile_correction_and_reconstruction) ... ok
+
+----------------------------------------------------------------------
+Ran 9 tests in 21.997s
+
+OK
