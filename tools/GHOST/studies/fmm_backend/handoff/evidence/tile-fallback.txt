@@ -1,0 +1,7 @@
+main 9031e3af, coated airfoil, hierarchical matrix rejected on purpose so that GHOST's tiled fallback runs (scripts/tile_fallback.py). One angle, 4 threads, 16 GB machine.
+airfoil 8 GHz, compressed_storage_mib 0
+    15 s  fallback admitted, tile cap 11515 MiB
+   253 s  finished, 22794 unknowns, gate True; peak 5635 MiB
+airfoil 8 GHz, compressed_storage_mib 2048
+    16 s  fallback admitted, tile cap 2048 MiB
+    90 s  MemoryError: Compressed operator exceeded its retained-storage cap: 2127743200 bytes required, 2126437936 bytes allowed (22794 unknowns, tile 37, 14).; peak 2382 MiB

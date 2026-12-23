@@ -60,9 +60,9 @@ The last two rows, apart from that whole solve, come from solves of a single pol
 
 This concerns GHOST as it is today, not the FMM. On the coated airfoil at 22,794 unknowns, three of five Compressed solves stopped with `MemoryError: Compressed operator exceeded its retained-storage cap`.
 
-GHOST checks a compressed matrix on rows drawn with a new random seed each run, and rejects it if any sampled error exceeds 1e-11. A few rows of this matrix have errors up to 4e-11, while the worst in a sample is typically about 2e-12. One fixed matrix was rejected with 17 of 60 seeds. After a rejection GHOST rebuilds in its tiled format, and here that exceeds the default 2 GiB storage cap part-way through. At 4,604 unknowns the same airfoil passed with all 40 seeds tried.
+GHOST checks a compressed matrix on rows drawn with a new random seed each run, and rejects it if any sampled error exceeds 1e-11. A few rows of this matrix have errors up to 4e-11, while the worst in a sample is typically about 2e-12. One fixed matrix was rejected with 17 of 60 seeds. After a rejection GHOST rebuilds in its tiled format, and here that exceeds the 2 GiB storage cap part-way through. That cap is the default of a direct library call, which this study uses. The GUI and run scripts size it from RAM, and with that setting the same rebuild finished on this machine, using 5.6 GB. At 4,604 unknowns the same airfoil passed with all 40 seeds tried.
 
-The project had already found and diagnosed this fault on 21 December, and traced it to one badly fitted block. It also tried repairing that block and tightening the fit. The runs here are an independent confirmation, made before those records were read. `acceptance.py` repeats the check. The [hand-off for Codex](handoff/HANDOFF.md) links the earlier work and explains why the tiled fallback fails as well.
+The project had already found and diagnosed this fault on 21 December, and traced it to one badly fitted block. It also tried repairing that block and tightening the fit. The runs here are an independent confirmation, made before those records were read. `acceptance.py` repeats the check. The [hand-off for Codex](handoff/HANDOFF.md) links the earlier work and explains when the tiled fallback fails as well.
 
 ## What was tried
 

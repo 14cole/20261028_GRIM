@@ -24,13 +24,13 @@ Labels used below: **new** means I found no earlier record of it in the reposito
 | | Finding | Status |
 |---|---|---|
 | 2.1 | RC1 needs **more** time and memory than main on large smooth bodies: 4,994 against 2,848 MiB at 20,316 unknowns. Just over half of the extra memory is explained | New |
-| 2.2 | The tiled fallback starts even when GHOST's own forecast is over twice the storage cap, then fails partway | New |
+| 2.2 | The tiled fallback starts even when GHOST's own forecast exceeds the storage cap, then fails partway. This needs a small cap: little RAM, or a direct library call | New, corrected |
 | 2.3 | A random draw decides whether the coated airfoil solves at 8 GHz. RC1 passed all 60 draws tried | Confirms G2D-0019 and later |
 | 2.4 | SciPy's `lu_solve` corrupts memory if threads share a factor. GHOST does not do that today | New, hazard only |
 | 2.5 | Angular compression loses accuracy with small angle batches | New, one case |
 | 2.6 | Assembly takes about two thirds of a large Compressed solve | Confirms G2D-0055 |
 
-**What I would check first:** RC1 above 10,000 unknowns, before deciding on it (2.1), and an early refusal in the tiled fallback (2.2).
+**What I would check first:** RC1 above 10,000 unknowns, before deciding on it (2.1).
 
 ## 1. The FMM result
 
@@ -142,7 +142,7 @@ The floor did not bring back the random rejection of 2.3: on the coated airfoil 
 
 ### 2.2 The tiled fallback starts even when its own forecast cannot fit
 
-**New**, as far as I can find. The tiled format is far too large for the 8 GHz airfoil, so after a rejection (2.3) that solve is lost either way. Refusing at once would save the wasted build and give the real reason.
+**New**, as far as I can find. It matters after a rejection (2.3) when the storage cap is small. Refusing at once would save the wasted build and give the real reason.
 
 After a hierarchical rejection, [`admit_tile_fallback`](https://github.com/14cole/20261028_GRIM/blob/9031e3af37857db4cd78c330b57722d0f03885a4/tools/GHOST/ghost_backend/compressed/runtime.py#L262-L346) samples the tiled operator and prices it. Two things make that check unable to refuse on storage:
 
@@ -151,14 +151,21 @@ After a hierarchical rejection, [`admit_tile_fallback`](https://github.com/14col
 
 Measured with [`tile_forecast.py`](scripts/tile_forecast.py) on the 8 GHz airfoil, which runs the same sampling step:
 
-| | Forecast tiled operator | With allowance | Cap |
+| | Forecast tiled operator | With allowance | Cap in the study |
 |---|---|---|---|
 | VV | 4,958 MiB | 6,075 MiB | 2,048 MiB |
 | HH | 4,996 MiB | 6,145 MiB | 2,048 MiB |
 
-So GHOST had the number that ruled the fallback out, warned that it was switching to tiles, and built part of them before stopping at tile (37, 14) with `MemoryError`. The forecast rests on 24 sampled tiles, so treat it as an estimate. It is more than twice the cap.
+The forecast rests on 24 sampled tiles, so treat it as an estimate. In these runs GHOST still announced the fallback, built part of it and stopped at tile (37, 14) with `MemoryError`.
 
-The cap itself also differs between the two formats. The hierarchical one is sized from RAM at the default setting ([`hmatrix_storage_budget`](https://github.com/14cole/20261028_GRIM/blob/9031e3af37857db4cd78c330b57722d0f03885a4/tools/GHOST/ghost_backend/compressed/runtime.py#L167-L177)), while tiles keep a fixed 2 GiB ([`storage_budget`](https://github.com/14cole/20261028_GRIM/blob/9031e3af37857db4cd78c330b57722d0f03885a4/tools/GHOST/ghost_backend/compressed/runtime.py#L157-L164)), less whatever the other polarization still holds in memory ([`_store`](https://github.com/14cole/20261028_GRIM/blob/9031e3af37857db4cd78c330b57722d0f03885a4/tools/GHOST/ghost_backend/compressed/polarization_cache.py#L107-L113)). Raising the tile cap is **not** enough by itself: a Windows run with a cap of 3,913,297,336 bytes [was refused as well](https://github.com/14cole/20261028_GRIM/blob/5350b8b151c2afc38a52356ddf45ffe5398a0ed0/orchestration/evidence/records/windows/G2D-0070-v001-airfoil8.md).
+**Correction, 23 December.** The first version of this page said the tiled format never fits this airfoil. That is wrong for normal runs. The 2,048 MiB cap is the default of a [direct library call](https://github.com/14cole/20261028_GRIM/blob/9031e3af37857db4cd78c330b57722d0f03885a4/tools/GHOST/ghost_backend/execution/options.py#L24), which is how the study calls the solver. The GUI and the run scripts set [`compressed_storage_mib=0`](https://github.com/14cole/20261028_GRIM/blob/9031e3af37857db4cd78c330b57722d0f03885a4/tools/GHOST/ghost_backend/execution/options.py#L37-L44), and [`storage_budget`](https://github.com/14cole/20261028_GRIM/blob/9031e3af37857db4cd78c330b57722d0f03885a4/tools/GHOST/ghost_backend/compressed/runtime.py#L157-L164) then sizes the cap from RAM. With that setting and a forced rejection, the same airfoil finished on this 16 GB machine ([`tile-fallback.txt`](evidence/tile-fallback.txt)):
+
+| Setting | Tile cap | Result, one angle |
+|---|---|---|
+| 0, as in the app | 11,515 MiB | Finished in 253 s, 5,635 MiB peak, gate passed |
+| 2048, direct library call | 2,048 MiB | `MemoryError` after 90 s, at tile (37, 14) |
+
+The missing check still matters when RAM is short. On Windows, a worker with a cap of 3,913,297,336 bytes [was refused part-way through the build](https://github.com/14cole/20261028_GRIM/blob/5350b8b151c2afc38a52356ddf45ffe5398a0ed0/orchestration/evidence/records/windows/G2D-0070-v001-airfoil8.md). That run used Automatic, and its parent process recovered the solve.
 
 Codex's November stress suite noted the related point that `storage_fits=False` [does not veto execution](https://github.com/14cole/20261028_GRIM/blob/bfc524037a16065c55bbeb6fcb71fe7bd316f776/audits/codex-2026-11-12/backend-stress-suite/HANDOFF_BACKEND_STRESS_SUITE.md) on the hierarchical side.
 
@@ -170,7 +177,7 @@ The acceptance rows come from [`secrets.randbits(63)`](https://github.com/14cole
 
 What this session adds, for the coated airfoil at 8 GHz (22,794 unknowns) on Linux, with Compressed requested explicitly:
 
-- **End to end:** three of five solves ended in `MemoryError` after the rejection, because tiles do not fit (2.2). No fields were returned.
+- **End to end:** three of five solves ended in `MemoryError` after the rejection, and no fields were returned. That is with the study's 2,048 MiB tile cap. With the app's setting, a rejection costs time and memory instead (2.2).
 - **One fixed matrix, seeds 1–60:** VV was rejected with 9 seeds and HH with 17, and 17 solves would have fallen back. That is 28%, against the project's prediction of 27% ([`acceptance-main.txt`](evidence/acceptance-main.txt)).
 - **At 1.5 GHz** (4,604 unknowns): no rejection in 40 seeds.
 
@@ -213,7 +220,7 @@ On the metal body at 20,316 unknowns, assembly takes 202 of 308 s, the inverse 5
 |---|---|---|---|
 | 1 | **Re-qualify RC1's memory and time above 10,000 unknowns** before any adoption decision (2.1) | Main and RC1 alternating, three pairs each, on a large smooth conductor, a dielectric and one asymmetric body at 10,000, 15,000 and 20,000 unknowns. Record stored operator size per polarization | RC1 is within its small-case range (operator +10% median, +23% worst) on all of them |
 | 2 | **Stop RC1's truncation at the coefficient noise, and bound the temporaries while it builds its bases** (2.1). Both are needed: either one alone left the peak unchanged | `rc1_experiment.py` as a starting point, then the RC1 panel with all rows audited. The floor kept the 8 GHz airfoil clean in 60 draws but tripled its worst sampled error, so watch coated bodies | The floor brings back rows over 1e-11 on any case |
-| 3 | **Make the tiled fallback refuse on its own storage forecast** (2.2) | Force a rejection on the 8 GHz airfoil. Compare the sampled forecast with `storage_budget()` before starting workers, and time how soon it stops | The forecast is often too high, so that it would refuse solves that now finish |
+| 3 | **Make the tiled fallback refuse on its own storage forecast** (2.2). Low priority: it only helps when the cap is small | Force a rejection on the 8 GHz airfoil with a small RAM budget. Compare the sampled forecast with `storage_budget()` before starting workers, and time how soon it stops | The forecast is often too high, so that it would refuse solves that now finish |
 | 4 | **After a rejection, retry the hierarchical fit once with a tighter tolerance** when tiles cannot fit, instead of failing | [G2D-0028](https://github.com/14cole/20261028_GRIM/blob/ab7a27b0d47091e4bdc805cd0685addfe98812c3/G2D-0028-v001-sampling.md) cleared its misses with both fits at 1e-13. Repeat on this airfoil, with the acceptance limit unchanged and all rows audited | RC1 is adopted and stays clean, or the retry does not fit in memory |
 | 5 | **Try the FMM operator with its sampled inverse on the shared panel**, as a replacement for the operator inside Compressed, not as a new user option | The 8-family panel against RC1, above and below 10,000 unknowns, with dense references on every row | It loses to RC1 on most family medians, or any case fails an accuracy gate |
 | 6 | **Keep only one polarization's near blocks in memory** in the FMM, as Compressed does by spooling | Coated airfoil at 22,794 unknowns: peak memory and time | Time grows by more than the memory saved is worth |
@@ -231,7 +238,7 @@ Measured against the [scorecard](https://github.com/14cole/20261028_GRIM/blob/53
 - **Angles:** the timing runs use 361 evenly spaced angles that leave out the repeated 360° endpoint, and batches of 64 rather than GHOST's 256.
 - **Platform:** one Linux container with 4 cores (Intel Xeon 2.80 GHz, AVX-512) and 16 GB, Python 3.13.18, NumPy 2.4.6, SciPy 1.17.1, gcc 13.3. Nothing ran on Windows. `native.c` compiles there without warnings and imports only system libraries.
 - **Formulations:** conductors, uniform impedance, coatings and dielectrics. Tapered or zoned impedances and resistive sheets raise an error.
-- **Backend:** Compressed was requested explicitly. Automatic was not timed.
+- **Backend:** Compressed was requested explicitly, through a direct library call. Automatic was not timed. The study therefore used the library's 2,048 MiB tile cap, not the app's automatic one. That setting does not change the hierarchical runs timed here.
 - **Condition number:** the FMM's estimate uses near-field scaling, so it differs from GHOST's (113,111 against 77,772 on the airfoil at 8 GHz). It must not feed the existing condition gate as it stands.
 - **Memory admission:** the FMM is not in GHOST's forecasts or limits.
 - **In-run accuracy check:** each FMM solution is checked on 48 exact rows. Like Compressed's sample, that can miss a fault confined to a few rows. The all-row audit in section 1 covers three bodies, not every run.
@@ -261,6 +268,7 @@ cd handoff/scripts
 python all_rows.py airfoil 3 TM TE                      # about 3 minutes, all rows
 python all_rows.py airfoil 8 TM --near 10046            # about 2 minutes, 1,296 rows
 python tile_forecast.py airfoil 8                       # section 2.2
+python tile_fallback.py airfoil 8                       # section 2.2, about 4 minutes; add --storage 2048 to compare
 python shared_pivots.py                                 # section 2.4, expected to crash
 python solve_threads.py                                 # section 2.4
 python angular_batches.py --batch 64                    # section 2.5
@@ -287,6 +295,7 @@ Body names: `kite` is the smooth metal body, `glass` the dielectric one, `duct` 
 | [`rc1-ranks.txt`](evidence/rc1-ranks.txt) | Ranks and singular values of RC1's largest far lists (section 2.1) |
 | [`rc1-experiment.txt`](evidence/rc1-experiment.txt) | RC1 with moments in pieces and with a noise floor (section 2.1) |
 | [`tile-forecast.txt`](evidence/tile-forecast.txt) | GHOST's forecast of tiled storage (section 2.2) |
+| [`tile-fallback.txt`](evidence/tile-fallback.txt) | The fallback after a forced rejection, with the app's storage setting (section 2.2) |
 | [`acceptance-main.txt`](evidence/acceptance-main.txt) | 60 acceptance draws on main (section 2.3) |
 | [`acceptance-rc1.txt`](evidence/acceptance-rc1.txt) | 60 acceptance draws on RC1 (section 2.3) |
 | [`solve-threads.txt`](evidence/solve-threads.txt) | Which threads call `lu_solve` (section 2.4) |
