@@ -4,7 +4,7 @@
 
 Repository snapshot **2026-12-22T22:54:38Z** · [main 9031e3af](https://github.com/14cole/20261028_GRIM/commit/9031e3af37857db4cd78c330b57722d0f03885a4)
 
-Ledger evaluated **2026-12-23T17:26:43Z**. Reports expire after 24 hours. This page is a snapshot. Treat older activity as unconfirmed even if the label has not refreshed.
+Ledger evaluated **2026-12-23T17:38:55Z**. Reports expire after 24 hours. This page is a snapshot. Treat older activity as unconfirmed even if the label has not refreshed.
 
 ## Assignments
 
@@ -31,6 +31,12 @@ Offered 2026-12-23T17:26:43Z. No acknowledgment.
 **[G2D-0076](orchestration/assignments/G2D-0076-v001.json) · P1 · windows · queued**<br>
 Persistent only · Native Windows qualification of G2D-0074<br>
 Offered 2026-12-23T17:26:43Z. No acknowledgment.
+
+**[G2D-0077](orchestration/assignments/G2D-0077-v001.json) · P1 · cloud · running**<br>
+P1 hierarchical construction and ordered panel accumulation<br>
+[cloud · 2026-12-23T17:38:55Z](orchestration/progress/cloud/G2D-0077-v001-001.json) — Isolated 79a20e3c. All 36 first-pass dense audits passed. Both compressed arms have identical field hashes. Timing and physical checks in progress.<br>
+Next — Finish joint timings, stress and physical comparisons. No other agent work requested.
+[Evidence](https://github.com/14cole/20261028_GRIM/commit/79a20e3cfe59d23d53ec8cabf4fad66f2d7fe26d)
 
 **[G2D-0001](orchestration/assignments/G2D-0001-v001.json) · P0 · cloud · completed**<br>
 Verify the coordination workflow and publish the first inventory<br>
@@ -458,7 +464,7 @@ Next — No benchmark or restart requested. Keep the 0006 hold and 0070 scope un
 
 ## Session reports
 
-- **cloud** · reported 2026-12-23T16:49:41Z · G2D-0074 · submitted
+- **cloud** · reported 2026-12-23T17:38:55Z · G2D-0077 · running
 - **windows** · reported 2026-12-23T07:09:06Z · G2D-0070 · review_requested
 - **claude** · reported 2026-12-22T22:52:02Z · G2D-0069 · review_requested
 

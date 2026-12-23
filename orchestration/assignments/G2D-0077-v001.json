@@ -1,0 +1,26 @@
+{
+  "id": "G2D-0077",
+  "revision": 1,
+  "title": "P1 hierarchical construction and ordered panel accumulation",
+  "owner": "cloud",
+  "reviewer": "none",
+  "priority": "P1",
+  "baseline": "474bf99d6d0fefec72d5488ce3093065fc3bed34",
+  "candidate": "79a20e3cfe59d23d53ec8cabf4fad66f2d7fe26d",
+  "created": "2026-12-23T17:38:55Z",
+  "supersedes": null,
+  "objective": "Measure P1 hierarchical assembly improvements against 0074 and RC1 across mixed geometry and material families.",
+  "hypothesis": "Processing seven observations per vector and reusing P1 scatter mappings and weak contractions can reduce far assembly cost without reordering sums.",
+  "scope": "Cloud Linux research only. Keep RC1 frozen. No changes to main, accuracy limits, user options, active assignments or other sessions.",
+  "protected": "Fresh disposable work only. No edits to main, product defaults, thresholds, holds on PR 79 or 0006, other roles, PRs, existing evidence or active processes. No installs or new services. Retain all failures.",
+  "experiments": "Fresh-process matched timings on eight families, high contrast and higher order controls, dense all-row audits, nulls, reciprocity, series, fallback and memory tests.",
+  "acceptance": "Preserve physical and equilibrated backward errors of at most 1e-12, complex field discrepancy of at most 1e-10 of each channel peak, quality and resource checks. Report every stock and new miss. Separate sampled from full-row evidence. No default changes.",
+  "metrics": "Fresh paired elapsed and stage times, memory peaks, retained bytes, ranks, queries, retries, full-angle VV and HH, same-mesh dense error, convergence or series, reciprocity as applicable, memory guards and reproducibility.",
+  "dependencies": [
+    "G2D-0074"
+  ],
+  "completion": "Record gains, slowdowns, correctness failures, limitations and rollback. Keep candidate separate pending independent review and Windows validation.",
+  "evidence": "https://github.com/14cole/20261028_GRIM/commit/79a20e3cfe59d23d53ec8cabf4fad66f2d7fe26d",
+  "review": "Cloud evidence only. Windows performance and independent numerical replication required before release.",
+  "recommendation": "Retain RC1 for comparison. No merge or rollout."
+}
