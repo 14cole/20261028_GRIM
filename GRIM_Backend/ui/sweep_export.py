@@ -160,6 +160,8 @@ class SweepExporter(QObject):
         self.frames = self.bar._frames
         self.positions = export_positions(len(self.frames), stride)
         self.axis, self.mode = self.bar.axis(), window.last_plot_mode
+        # Frames address list rows; the manifest records dataset sample rows.
+        self.sample_rows = [int(row) for row in window._slider_list(self.axis).displayed_axis_indices()]
         self.figure = window.plot_figure
         self.dataset_names = [name for name, _dataset in window._selected_datasets()]
         self.selections = {axis: window._selected_indices(window._slider_list(axis))
@@ -210,7 +212,12 @@ class SweepExporter(QObject):
                 self._finish("complete")
             return
         self.progress.setLabelText(f"Rendering frame {self.index+1} / {len(self.positions)}…")
-        self.window._on_plot_slider_moved(self.positions[self.index])
+        try:
+            self.window._on_plot_slider_moved(self.positions[self.index])
+        except Exception as exc:
+            # An error here would otherwise leave the export waiting forever.
+            self.window._slider_dispatching = False
+            self._finish("failed", f"Frame {self.index+1}: {exc}")
 
     def frame_finished(self, ok):
         # Completion can be synchronous inside the renderer; defer capture
@@ -240,7 +247,8 @@ class SweepExporter(QObject):
                 image.save(self.frame_folder / filename)
             self.records.append({"file": str((self.frame_folder / filename).relative_to(self.folder)),
                 "position": position, "label": label, "bounds": self.frames.bounds[position].tolist(),
-                "sample_rows": self.frames.selection(position), "seconds": self.seconds})
+                "sample_rows": [self.sample_rows[row] for row in self.frames.selection(position)],
+                "seconds": self.seconds})
             self.index += 1
             self.progress.setValue(self.index)
             QTimer.singleShot(0, self._next_frame)
@@ -311,9 +319,7 @@ class SweepExporter(QObject):
             widget = self.window._slider_list(axis)
             blocked = widget.blockSignals(True)
             widget.clearSelection()
-            for row in rows:
-                if widget.item(row) is not None:
-                    widget.item(row).setSelected(True)
+            self.window._reselect_indices(widget, rows)
             widget.blockSignals(blocked)
         for widget, value in self.filters:
             blocked = widget.blockSignals(True)

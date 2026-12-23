@@ -96,14 +96,18 @@ class PlotSliderMixin:
             bar.set_positions([], 0)
             return
         native_values = getattr(dataset, {"frequency": "frequencies", "azimuth": "azimuths", "elevation": "elevations"}[axis])
-        key = (id(dataset), id(native_values), axis, mode, widget.count(), str((dataset.units or {}).get(axis, "")))
+        # The list hides coordinates without data for the selected
+        # polarization. Plan over its rows, so a frame's label, selected item
+        # and plotted sample are always the same coordinate.
+        shown = np.asarray(widget.displayed_axis_indices(), dtype=np.intp)
+        key = (id(dataset), id(native_values), axis, mode, shown.tobytes(), str((dataset.units or {}).get(axis, "")))
         plan_key = (key, bar.band_width.value() if band else None,
                     bar.step_mode.currentData() if band else None,
                     bar.advance.value() if band and bar.step_mode.currentData() == "custom" else None)
         if plan_key == getattr(bar, "_plan_key", None) and bar._frames is not None:
             self._sync_slider_position(bar, widget, band)
             return
-        values = np.asarray(native_values, dtype=float)
+        values = np.asarray(native_values, dtype=float)[shown]
         unit = str((dataset.units or {}).get(axis, ""))
         if axis == "azimuth" and band:
             from .modes.isar_mode import _angle_values_to_degrees
@@ -150,15 +154,17 @@ class PlotSliderMixin:
                         bar.step_mode.currentData() if band else None,
                         bar.advance.value() if band and bar.step_mode.currentData() == "custom" else None)
         bar._labels = FrameLabels(frames)
+        source = (f"All dataset {axis} samples" if len(shown) == len(native_values) else
+                  f"{len(shown)} of {len(native_values)} dataset {axis} samples (those with data for the selected polarization)")
         if band:
             preview = "; ".join(frames.label(i) for i in range(min(3, len(frames))))
             if len(frames) > 3:
                 preview += "; …; " + frames.label(len(frames)-1)
             bar.sequence_note.setText(
-                f"All dataset {axis} samples · {len(frames)} windows: {preview}. "
+                f"{source} · {len(frames)} windows: {preview}. "
                 "Endpoints are inclusive. Final windows may be shorter; duplicate sample sets and windows with fewer than two samples are omitted.")
         else:
-            bar.sequence_note.setText(f"All dataset {axis} samples · {len(frames)} positions.")
+            bar.sequence_note.setText(f"{source} · {len(frames)} positions.")
         self._sync_slider_position(bar, widget, band)
 
     def _sync_slider_position(self, bar, widget, band):

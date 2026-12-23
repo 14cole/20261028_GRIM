@@ -83,7 +83,8 @@ Buttons wrap to fit the available width. Legend, Auto Plot, Auto Scale, Hold,
 and Clear share the **Plot Tools** row with Dataset Operations, Export Plot,
 and the active view's Settings button aligned on the right. Hold and trace markers are disabled for ISAR and Composite; the parameter slider remains available. The selected tab has a filled
 background. Parameter lists use plain row highlights without an additional
-colored selection marker.
+colored selection marker. With **Auto Plot** on, selecting, deselecting, or
+deleting datasets redraws the plot, and it is blank while no dataset is selected.
 
 Dataset Operations has a **BETA** group containing **Wedge → Conic**,
 **Phase Center…**, **Time Gate…**, **El→Az360**, **Range Cal**, **Decimate…**,
@@ -440,13 +441,18 @@ frequency sector per dataset and matches coordinates one-to-one. Its 0–100 RF
 Agreement Index replaces Pearson correlation with agreement measures for strong
 returns, the full pattern, normalized power error, and local-sector agreement.
 The plot presents these as plain-language percentages rather than statistical
-acronyms. It also reports the typical first-minus-second level difference,
+acronyms. The strong-return and full-pattern measures judge errors against the
+pattern's own variation, or against 3 dB when the traces vary less than that.
+Nearly constant responses such as spheres and calibration cylinders therefore
+score by their level error. It also reports the typical first-minus-second level difference,
 average level error, a bound containing 95% of point errors, peak-coordinate
 shift, and the active statistics range. Statistics
 use every common finite sample even when the displayed lines are decimated.
 Phase comparisons are labeled as overall phase match, average phase alignment,
 difference consistency, average phase difference, typical phase error, and the
-weakest sub-sector, with wrap-safe calculations at the ±180° seam. A phase
+weakest sub-sector, with wrap-safe calculations at the ±180° seam. Phase match
+and alignment are 100 for identical phase and zero for unrelated or opposed
+phase. A phase
 comparison with undeclared phase-center/time/basis metadata remains viewable
 for legacy data, but the status message states the physical assumption.
 
@@ -504,6 +510,8 @@ is entered in the dataset's frequency units. Azimuth moves an **Aperture width**
 in degrees; Elevation steps individual acquired elevations. Other plots retain
 single-coordinate stepping. The sweep covers the entire available parameter
 list, replaces that axis's selection, and retains the other axis selections.
+Coordinates without data for the selected polarization are not in that list,
+so the slider and sweep export skip them.
 The slider is the single playback system for range images. Its window advance
 selector applies equally to azimuth and frequency:
 
@@ -635,6 +643,18 @@ Flip X/Flip Y or conversion before plotting. A note describes the possible
 mirroring, and the selected flips are honored. Range–Freq also treats ambiguous
 phase declarations as notes, retaining its existing normalization of usable
 range-phase declarations.
+
+ISAR and Composite place scatterers in the body axes a dataset declares: +X
+toward azimuth 0° and +Y toward azimuth 90°, the axes that **Phase Center** uses.
+This applies to GHOST 2-D and BoR fields, Assembly and other vehicle-frame 3-D
+responses, SENTRi files, and any dataset moved with Phase Center. Composite and
+wide-aperture axes are then labeled **Body X → azimuth 0°** and **Body Y →
+azimuth 90°**; narrower sectors keep cross-range and range labels at their
+acquired azimuth. Assembly CAD axes (+x right, +y nose) are the same body turned
+90°: rotate a CAD overlay by −90° to match. Datasets without such a declaration
+keep the cross-range/down-range frame at azimuth 0°, which assumes the opposite
+azimuth direction; use Flip X or Flip Y if a known scatterer appears mirrored.
+A mask saved on an image with a different body frame is not loaded.
 
 Flip X applies only to ISAR cross-range and is disabled on Az. vs D.R., whose
 horizontal coordinates remain acquired azimuths. Flip Y mirrors the range

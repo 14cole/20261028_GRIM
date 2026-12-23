@@ -1588,7 +1588,7 @@ def translate_phase_center(
     samples without phase stay without phase.
     """
 
-    from GRIM_Backend.datasets.constants import C0
+    from GRIM_Backend.datasets.constants import C0, COMING_FROM_DIRECTION_CONVENTION
 
     offset = np.asarray([x_m, y_m, z_m], dtype=float)
     if not np.all(np.isfinite(offset)):
@@ -1662,7 +1662,7 @@ def translate_phase_center(
             "schema": "grim.phase-center-translation.v1",
             "last_offset_m": offset.tolist(),
             "total_offset_m": total.tolist(),
-            "direction_convention": "coming-from radar u=(cos el cos az, cos el sin az, sin el)",
+            "direction_convention": COMING_FROM_DIRECTION_CONVENTION,
             "time_convention": "exp(-jwt)" if sign > 0 else "exp(+jwt)",
             "source_elevation_convention": convention or "GRIM signed elevation (assumed)",
         },

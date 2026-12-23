@@ -87,16 +87,41 @@ def angular_sublooks(indices, degrees, *, maximum_span=10.0, overlap=0.0):
     return looks
 
 
+def _body_axis_name(basis):
+    """Name an image axis that lies on a body axis, with its azimuth direction.
+
+    The direction is spelled out because Assembly CAD axes differ (+y is nose).
+    """
+    if basis is None:
+        return None
+    for name, axis in (("X → azimuth 0°", (1., 0.)), ("Y → azimuth 90°", (0., 1.)),
+                       ("−X → azimuth 180°", (-1., 0.)), ("−Y → azimuth 270°", (0., -1.))):
+        if np.allclose(np.asarray(basis, dtype=float)[:2], axis, rtol=0, atol=1e-9):
+            return name
+    return None
+
+
 def image_axis_labels(band, unit_name, elevation_degrees=0.0, *, explicit_frame=False):
     """Label this panel's frame independently of other selected apertures."""
+    contract = band.get("image_contract", {})
+    body_xy = bool(contract.get("source_coordinate_convention"))
+    # A sector keeps look labels; wide and composite images share the body frame.
+    if body_xy and (band.get("composite") or np.ptp(band["az_values"]) > 180.0):
+        body = [_body_axis_name(contract.get(key)) for key in ("cross_range_basis", "range_basis")]
+        if all(body):
+            return tuple(f"Body {name} ({unit_name})" for name in body)
     if band.get("composite"):
         return f"Cross-Range at 0° ({unit_name})", f"Down-Range at 0° ({unit_name})"
     frame = ""
-    if explicit_frame or band.get('image_contract', {}).get('source_coordinate_convention'):
-        center = band.get("image_contract", {}).get("look_center_degrees")
+    if explicit_frame or body_xy:
+        center = contract.get("look_center_degrees")
         if center is None:
             center = float(np.mean(band["az_values"]))
-        frame = f" at {float(center):g}°"
+        elif body_xy:
+            # Name the acquired azimuth, not the internal processing angle.
+            center = 270.0 - float(center)
+            center += 360.0 * np.round((np.mean(band["az_values"]) - center) / 360.0)
+        frame = f" at {round(float(center), 6):g}°"
     if abs(float(elevation_degrees)) > 1.0e-9:
         return f"Horizontal Cross-Range{frame} ({unit_name})", f"Horizontal Range{frame} ({unit_name})"
     return f"Cross-Range{frame} ({unit_name})", f"Range{frame} ({unit_name})"

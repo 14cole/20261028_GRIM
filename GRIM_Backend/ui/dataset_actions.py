@@ -1562,6 +1562,14 @@ class DatasetOpsMixin:
             notify()
 
     def _on_dataset_selection_changed(self) -> None:
+        self._refresh_dataset_selection()
+        # A changed active dataset already schedules this through its lists.
+        # Adding, deselecting, or deleting another dataset must do so as well.
+        autoplot = getattr(self, "_maybe_autoplot", None)
+        if callable(autoplot):
+            autoplot()
+
+    def _refresh_dataset_selection(self) -> None:
         previous_active = getattr(self, "active_dataset", None)
 
         def commit_active_dataset(dataset) -> None:
