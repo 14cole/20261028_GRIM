@@ -1,0 +1,12 @@
+{
+  "id": "G2D-0070",
+  "revision": 1,
+  "sequence": 15,
+  "actor": "windows",
+  "expected": "b1b9d53faa378439747562e0767a8a934ae9b8ff019f2df98374d5876b2edb81",
+  "state": "running",
+  "at": "2026-12-23T05:00:02Z",
+  "summary": "All 210 comparable main pilot and A/B/C desktop frequency exports match audit companion fields. Both P1 meshes pass full streamed row checks at 7-10 GHz across 17328 columns, max physical 6.24e-13 and equilibrated 3.44e-13. No LU field verdict there after live refusals. Graded P1 operator sample risk reproduced on A/B at 8 GHz only among 8-10 GHz fixed fits. C has no violating operator rows there.",
+  "evidence": "-",
+  "next": "Finish alternating isolated duet, mantle and airfoil timing and reconcile desktop costs. Preserve the 8 GHz recovery and adverse control misses separately."
+}
