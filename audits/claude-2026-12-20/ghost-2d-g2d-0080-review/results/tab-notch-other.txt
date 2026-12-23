@@ -1,0 +1,53 @@
+case arm | fault stage mag row seed | outcome | field VV HH vs dense (peak-normalized) | screen 1e-6, former 1e-10 | all-row physical, equilibrated, columns over 1e-12 of total | reported sampled, FMM-row | passes gmres | wall
+notch ordA.1 | order assembly 0 - 1 | STOPPED LinAlgError: The FMM solution failed the exact-row check. Dense override for this mesh at angle batch size 256 | second: None
+notch trav.1 | traversal factor 0 - 1 | STOPPED LinAlgError: The FMM solution failed the exact-row check. Dense override for this mesh at angle batch size 256 | second: None
+notch ordF.1 | order factor 0 - 1 | STOPPED LinAlgError: The FMM solution failed the exact-row check. Dense override for this mesh at angle batch size 256 | second: None
+notch ordF.2 | order factor 0 - 2 | STOPPED LinAlgError: The FMM solution failed the exact-row check. Dense override for this mesh at angle batch size 256 | second: None
+notch ordA.2 | order assembly 0 - 2 | STOPPED LinAlgError: The FMM solution failed the exact-row check. Dense override for this mesh at angle batch size 256 | second: None
+notch trav.2 | traversal factor 0 - 2 | STOPPED LinAlgError: The FMM solution failed the exact-row check. Dense override for this mesh at angle batch size 256 | second: None
+notch ordA.3 | order assembly 0 - 3 | STOPPED LinAlgError: The FMM solution failed the exact-row check. Dense override for this mesh at angle batch size 256 | second: None
+notch ordF.3 | order factor 0 - 3 | STOPPED LinAlgError: The FMM solution failed the exact-row check. Dense override for this mesh at angle batch size 256 | second: None
+notch trav.3 | traversal factor 0 - 3 | STOPPED LinAlgError: The FMM solution failed the exact-row check. Dense override for this mesh at angle batch size 256 | second: None
+notch ordA.4 | order assembly 0 - 4 | STOPPED LinAlgError: The FMM solution failed the exact-row check. Dense override for this mesh at angle batch size 256 | second: None
+notch ordF.4 | order factor 0 - 4 | STOPPED LinAlgError: The FMM solution failed the exact-row check. Dense override for this mesh at angle batch size 256 | second: None
+notch trav.4 | traversal factor 0 - 4 | STOPPED LinAlgError: The FMM solve did not reach its backward error. Dense override for this mesh at angle batch size  | second: None
+notch inv1e-3.1 | inverse factor 0.001 - 1 | delivered gate=True clean | 1.01e-14 6.37e-15 | clean | 7.35e-15 8.45e-16 0/722 | 3.0e-15 4.1e-14 | [18, 9] [0, 0] | 5.8s [] 
+notch inv1e-3.2 | inverse factor 0.001 - 2 | delivered gate=True clean | 9.75e-15 6.37e-15 | clean | 7.35e-15 8.45e-16 0/722 | 3.0e-15 4.1e-14 | [18, 9] [0, 0] | 6.1s [] 
+notch inv10.1 | inverse factor 10 - 1 | delivered gate=True clean | 1.00e-14 6.37e-15 | clean | 7.35e-15 8.45e-16 0/722 | 3.0e-15 4.1e-14 | [20, 9] [48, 0] | 5.1s [] 
+notch inv1e-1.1 | inverse factor 0.1 - 1 | delivered gate=True clean | 1.00e-14 6.37e-15 | clean | 7.35e-15 8.45e-16 0/722 | 3.0e-15 4.1e-14 | [37, 9] [1, 0] | 6.5s [] 
+notch inv1e-1.2 | inverse factor 0.1 - 2 | delivered gate=True clean | 9.70e-15 6.37e-15 | clean | 7.35e-15 8.45e-16 0/722 | 3.0e-15 4.1e-14 | [34, 9] [0, 0] | 6.0s [] 
+notch exact1e-6.1 | exact factor 1e-06 - 1 | STOPPED LinAlgError: The FMM solution failed the exact-row check. Dense override for this mesh at angle batch size 256 | second: None
+notch exact1e-6.2 | exact factor 1e-06 - 2 | STOPPED LinAlgError: The FMM solution failed the exact-row check. Dense override for this mesh at angle batch size 256 | second: None
+notch inv10.2 | inverse factor 10 - 2 | delivered gate=True clean | 9.99e-15 6.37e-15 | clean | 7.35e-15 8.45e-16 0/722 | 3.0e-15 4.1e-14 | [20, 9] [48, 0] | 5.8s [] 
+notch exact1e-3.1 | exact factor 0.001 - 1 | STOPPED LinAlgError: The FMM solution failed the exact-row check. Dense override for this mesh at angle batch size 256 | second: None
+notch exact1e-3.2 | exact factor 0.001 - 2 | STOPPED LinAlgError: The FMM solution failed the exact-row check. Dense override for this mesh at angle batch size 256 | second: None
+notch xout1e-9.1 | xout factor 1e-09 - 1 | delivered gate=True clean | 9.31e-15 6.37e-15 | clean | 7.35e-15 8.45e-16 0/722 | 1.1e-12 4.1e-14 | [16, 9] [0, 0] | 5.9s [] 
+notch xout1e-9.2 | xout factor 1e-09 - 2 | delivered gate=True clean | 1.01e-14 5.98e-15 | clean | 1.74e-15 6.35e-16 0/722 | 1.8e-11 8.9e-16 | [22, 17] [0, 0] | 6.1s [] 
+notch xout1e-6.1 | xout factor 1e-06 - 1 | delivered gate=True clean | 9.28e-15 6.37e-15 | clean | 6.54e-13 2.14e-15 0/722 | 1.1e-09 6.7e-13 | [16, 9] [0, 0] | 5.2s [] 
+notch xout1e-6.2 | xout factor 1e-06 - 2 | delivered gate=True clean | 1.01e-14 5.98e-15 | clean | 1.74e-15 6.35e-16 0/722 | 1.8e-08 8.9e-16 | [22, 17] [0, 0] | 5.8s [] 
+notch xout1e-3.1 | xout factor 0.001 - 1 | delivered gate=True clean | 1.01e-14 5.98e-15 | clean | 1.74e-15 6.35e-16 0/722 | 6.7e-10 8.9e-16 | [22, 17] [0, 0] | 6.2s [] 
+notch xout1e-3.2 | xout factor 0.001 - 2 | delivered gate=True clean | 1.01e-14 5.98e-15 | clean | 1.74e-15 6.35e-16 0/722 | 1.8e-05 8.9e-16 | [22, 17] [0, 0] | 7.2s [] 
+notch nan | nan factor 0 - 1 | delivered gate=True clean | 1.01e-14 5.98e-15 | clean | 1.74e-15 6.35e-16 0/722 | 8.9e-16 8.9e-16 | [22, 17] [0, 0] | 6.0s [] 
+notch nu3-assembly | near assembly 0.001 u 1 | delivered gate=True SILENT WRONG | 1.11e-04 6.37e-15 | SILENT WRONG | 4.51e-04 5.71e-07 361/722 | 3.0e-15 4.1e-14 | [12, 9] [0, 0] | 5.7s [] 
+notch fr3-assembly | farrow assembly 0.001 u 1 | delivered gate=True SILENT WRONG | 2.44e-06 6.37e-15 | SILENT WRONG | 9.47e-06 1.14e-08 361/722 | 3.0e-15 4.1e-14 | [12, 9] [0, 0] | 6.4s [] 
+notch nu3-solve | near solve 0.001 u 1 | delivered gate=True SILENT WRONG | 1.11e-04 6.37e-15 | SILENT WRONG | 4.51e-04 5.71e-07 361/722 | 3.0e-15 4.1e-14 | [19, 9] [0, 0] | 6.3s [] 
+notch fr3-solve | farrow solve 0.001 u 1 | delivered gate=True SILENT WRONG | 2.44e-06 6.37e-15 | SILENT WRONG | 9.47e-06 1.14e-08 361/722 | 3.0e-15 4.1e-14 | [14, 9] [0, 0] | 6.1s [] 
+notch memF | memory factor 0 - 1 | STOPPED MemoryError: injected during inverse construction | second: None
+notch memS | memory solve 0 - 1 | STOPPED MemoryError: injected during the solve | second: None
+notch replay | none - 0 - 1 | STOPPED ValueError: Duplicate frequencies are not supported in a co-polarized result grid. | second: None
+notch cancel | cancel solve 0 - 1 | STOPPED KeyboardInterrupt: injected cancel | second: {'digest': 'b48179c38ceb23e1', 'backend': 'cpu_fmm', 'passed': True}
+notch twice | none - 0 - 1 | delivered gate=True clean | 9.31e-15 6.37e-15 | clean | 7.35e-15 8.45e-16 0/722 | 3.0e-15 4.1e-14 | [12, 9] [0, 0] | 7.2s [] {'digest': 'b48179c38ceb23e1', 'backend': 'cpu_fmm', 'passed': True}
+notch clean1 | none - 0 - 1 | delivered gate=True clean | 9.31e-15 6.37e-15 | clean | 7.35e-15 8.45e-16 0/722 | 3.0e-15 4.1e-14 | [12, 9] [0, 0] | 7.0s [] 
+
+TALLY by fault:
+  order {'stopped': 8}
+  traversal {'stopped': 4}
+  inverse {'clean': 6}
+  exact {'stopped': 4}
+  xout {'clean': 6}
+  nan {'clean': 1}
+  near {'SILENT WRONG': 2}
+  farrow {'SILENT WRONG': 2}
+  memory {'stopped': 2}
+  none {'clean': 2, 'stopped': 1}
+  cancel {'stopped': 1}

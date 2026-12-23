@@ -1,0 +1,19 @@
+case arm | fault stage mag row seed | outcome | field VV HH vs dense (peak-normalized) | screen 1e-6, former 1e-10 | all-row physical, equilibrated, columns over 1e-12 of total | reported sampled, FMM-row | passes gmres | wall
+notch nu1.1 | near factor 1 u 1 | delivered gate=True SILENT WRONG | 4.03e-02 6.37e-15 | SILENT WRONG | nan nan -1/1444 | 3.0e-15 4.1e-14 | [20, 9] [48, 0] | 5.6s [] 
+notch nu1.2 | near factor 1 u 2 | delivered gate=True SILENT WRONG | 3.74e-02 6.37e-15 | SILENT WRONG | nan nan -1/1444 | 3.0e-15 4.1e-14 | [20, 9] [48, 0] | 5.1s [] 
+notch nu10.1 | near factor 10 u 1 | STOPPED LinAlgError: The FMM solve did not reach its backward error. Dense override for this mesh at angle batch size  | second: None
+notch nu10.2 | near factor 10 u 2 | STOPPED LinAlgError: The FMM solve did not reach its backward error. Dense override for this mesh at angle batch size  | second: None
+notch nu100.1 | near factor 100 u 1 | STOPPED LinAlgError: The FMM solve did not reach its backward error. Dense override for this mesh at angle batch size  | second: None
+notch nu100.2 | near factor 100 u 2 | STOPPED LinAlgError: The FMM solve did not reach its backward error. Dense override for this mesh at angle batch size  | second: None
+notch xo1e-3 | xout factor 0.001 - 1 | delivered gate=True clean | 1.01e-14 5.98e-15 | clean | nan nan -1/1444 | 6.7e-10 8.9e-16 | [22, 17] [0, 0] | 5.7s [] 
+notch xo1 | xout factor 1 - 1 | delivered gate=True clean | 1.01e-14 5.98e-15 | clean | nan nan -1/1444 | 6.7e-07 8.9e-16 | [22, 17] [0, 0] | 5.4s [] 
+notch clean | none - 0 - 1 | delivered gate=True clean | 9.31e-15 6.37e-15 | clean | nan nan -1/1444 | 3.0e-15 4.1e-14 | [12, 9] [0, 0] | 4.8s [] 
+notch replay2 | none - 0 - 1 | delivered gate=True clean | 9.31e-15 6.37e-15 | clean | 1.00e-14 1.06e-15 0/1444 | 3.0e-15 4.1e-14 | [12, 9, 12, 9] [0, 0, 0, 0] | 9.9s [] 
+notch rep1 | none - 0 - 1 | delivered gate=True clean | 9.31e-15 6.37e-15 | clean | nan nan -1/1444 | 3.0e-15 4.1e-14 | [12, 9] [0, 0] | 4.8s [] 
+notch rep4 | none - 0 - 1 | delivered gate=True clean | 1.16e-14 6.67e-15 | clean | nan nan -1/1444 | 2.8e-15 4.1e-14 | [12, 9] [0, 0] | 4.8s [] 
+notch rep4b | none - 0 - 1 | delivered gate=True clean | 1.16e-14 6.67e-15 | clean | nan nan -1/1444 | 2.8e-15 4.1e-14 | [12, 9] [0, 0] | 4.7s [] 
+
+TALLY by fault:
+  near {'SILENT WRONG': 2, 'stopped': 4}
+  xout {'clean': 2}
+  none {'SILENT WRONG': 1, 'clean': 5}

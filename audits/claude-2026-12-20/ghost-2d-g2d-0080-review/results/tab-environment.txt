@@ -1,0 +1,47 @@
+case arm mode | backend gate | error | wall s, peak MiB | operator MiB per polarization | longest stretch without a cancellation check s (checks) | seal s
+
+# sheets.jsonl
+ramp clean fmm | None None | NotImplementedError: The study covers conductors, coatings and dielectric bodies. | 0.2 100 | [] | - | - | factors used []
+strips clean fmm | None None | NotImplementedError: The study covers conductors, coatings and dielectric bodies. | 0.2 100 | [] | - | - | factors used []
+bridge clean fmm | None None | NotImplementedError: The study covers conductors, coatings and dielectric bodies. | 0.2 100 | [] | - | - | factors used []
+
+# auto.jsonl
+ramp autoD-sheet fmm | None None | NotImplementedError: The study covers conductors, coatings and dielectric bodies. | 0.3 101 | [] | - | - | factors used []
+ramp autoN-sheet fmm | None None | NotImplementedError: The study covers conductors, coatings and dielectric bodies. | 0.3 100 | [] | - | - | factors used []
+notch autoD-clean fmm | cpu_fmm True | - | 6.9 227 | [20, 20] | - | - | factors used ['FMMFactor']
+notch autoD-ns3 fmm | cpu True | - | 10.4 351 | [20] | - | - | factors used ['DenseFactor']
+notch autoN-ns3 fmm | None None | LinAlgError: The FMM solution failed the exact-row check. Dense override for this mesh at angle batch size 256 is estimated at 0.51 GiB; fits the currently estimated 5.00 GiB allowance after releasing | 5.1 211 | [] | - | - | factors used []
+notch autoD-nu3 fmm | cpu_fmm True | - | 6.3 227 | [20, 20] | - | - | factors used ['FMMFactor']
+
+# stock.jsonl
+notch stock-near3 stock | None None | OperatorIntegrityError: Hierarchical near block 11 changed after assembly, before solution release. | 7.3 209 | [] | - | - | factors used ['HMatrixFactor']
+notch stock-clean stock | cpu_hmatrix True | - | 6.4 209 | [] | 0.57 (3245) | - | factors used ['HMatrixFactor']
+
+# env.jsonl
+notch nocc fmm | None None | RuntimeError: No C compiler is available; the Python traversals remain usable. | 3.7 168 | [] | - | - | factors used []
+notch nocc-auto fmm | None None | RuntimeError: No C compiler is available; the Python traversals remain usable. | 3.3 169 | [] | - | - | factors used []
+notch badcc fmm | None None | RuntimeError: native.c did not compile:  | 3.1 168 | [] | - | - | factors used []
+notch badcc-auto fmm | None None | RuntimeError: native.c did not compile:  | 3.5 169 | [] | - | - | factors used []
+notch emptylib fmm | None None | OSError: SCRATCH/tmp-empty/ghost_fmm_study/native-c6e31a431e58738b.so: file too short | 4.1 168 | [] | - | - | factors used []
+notch emptylib-auto fmm | None None | OSError: SCRATCH/tmp-empty/ghost_fmm_study/native-c6e31a431e58738b.so: file too short | 3.0 169 | [] | - | - | factors used []
+notch planted fmm | None None | LinAlgError: The FMM solve did not reach its backward error. Dense override for this mesh at angle batch size 256 is estimated at 0.51 GiB; fits the currently estimated 5.00 GiB allowance after releas | 3.7 180 | [] | - | - | factors used []
+wedge80 fmm-store1 fmm | None None | ValueError: compressed_storage_mib must be 0 for automatic or an integer from 16 to 1048576. | 0.0 93 | [] | - | - | factors used []
+wedge80 stock-store1 stock | None None | ValueError: compressed_storage_mib must be 0 for automatic or an integer from 16 to 1048576. | 0.0 82 | [] | - | - | factors used []
+wedge80 fmm-ram05 fmm | None None | MemoryError: The multi_region 2-D solve requires an estimated 0.51 GiB, but 15.05 GiB is currently available; the safe allocation limit is 0.50 GiB. Planned system: 8132 DOFs across 1 region(s). Curre | 0.6 123 | [] | - | - | factors used []
+wedge80 stock-ram05 stock | None None | MemoryError: The multi_region 2-D solve requires an estimated 0.51 GiB, but 15.06 GiB is currently available; the safe allocation limit is 0.50 GiB. Planned system: 8132 DOFs across 1 region(s). Curre | 0.8 118 | [] | - | - | factors used []
+wedge80 fmm-ram05-auto fmm | None None | MemoryError: The multi_region 2-D solve requires an estimated 1.53 GiB, but 15.04 GiB is currently available; the safe allocation limit is 0.50 GiB. Planned system: 8132 DOFs across 1 region(s). Curre | 1.4 123 | [] | - | - | factors used []
+wedge80 fmm-ck fmm | cpu_fmm True | - | 16.4 846 | [97, 97] | - | - | factors used ['FMMFactor']
+wedge80 stock-ck stock | cpu_hmatrix True | - | 26.5 806 | [] | 1.21 (24359) | - | factors used ['HMatrixFactor']
+twins80 fmm-ck fmm | cpu_fmm True | - | 24.4 1278 | [174, 174] | - | - | factors used ['FMMFactor']
+twins80 stock-ck stock | cpu_hmatrix True | - | 64.0 1338 | [] | 1.32 (42080) | - | factors used ['HMatrixFactor']
+
+# seal.jsonl
+notch seal-clean fmm | cpu_fmm True | - | 4.8 227 | [20, 20] | 3.51 (10) | 0.050600754000697634 | factors used ['FMMFactor']
+notch seal-nu9 fmm | None None | OperatorIntegrityError: Trial seal: the FMM operator changed after assembly. | 3.6 212 | [] | 3.48 (3) | 0.024582327000189252 | factors used []
+notch seal-fr3 fmm | None None | OperatorIntegrityError: Trial seal: the FMM operator changed after assembly. | 3.6 211 | [] | 3.46 (3) | 0.024805264999940846 | factors used []
+notch seal-auto-nu3 fmm | cpu True | - | 7.2 349 | [20] | 3.46 (3) | 0.024909934999413963 | factors used ['DenseFactor']
+notch seal-autoL-nu3 fmm | cpu True | - | 7.2 352 | [20] | 3.50 (3) | 0.02546873399978722 | factors used ['DenseFactor']
+wedge80 seal-clean fmm | cpu_fmm True | - | 14.3 851 | [97, 97] | 8.60 (15) | 0.2392746279997482 | factors used ['FMMFactor']
+twins80 seal-clean fmm | cpu_fmm True | - | 24.1 1262 | [174, 174] | 14.04 (12) | 0.38859048999984225 | factors used ['FMMFactor']
+test_duet_20 seal-clean fmm | cpu_fmm True | - | 60.4 2146 | [389, 389] | 34.17 (17) | 1.1501968210004634 | factors used ['FMMFactor']
+test_duet_20 stock-ck stock | cpu_hmatrix True | - | 139.5 2523 | [] | 2.47 (66609) | - | factors used ['HMatrixFactor']

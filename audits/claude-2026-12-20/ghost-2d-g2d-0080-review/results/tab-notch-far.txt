@@ -1,0 +1,60 @@
+case arm | fault stage mag row seed | outcome | field VV HH vs dense (peak-normalized) | screen 1e-6, former 1e-10 | all-row physical, equilibrated, columns over 1e-12 of total | reported sampled, FMM-row | passes gmres | wall
+notch small1e-6.2 | nearsmall factor 1e-06 u 2 | delivered gate=True clean | 5.99e-12 6.37e-15 | clean | 1.93e-11 2.30e-14 358/722 | 3.0e-15 4.1e-14 | [12, 9] [0, 0] | 6.5s [] 
+notch small1e-6.3 | nearsmall factor 1e-06 u 3 | delivered gate=True clean | 1.23e-12 6.37e-15 | clean | 3.76e-12 4.71e-15 334/722 | 3.0e-15 4.1e-14 | [12, 9] [0, 0] | 6.8s [] 
+notch small1e-6.1 | nearsmall factor 1e-06 u 1 | delivered gate=True clean | 4.52e-12 6.37e-15 | clean | 1.27e-11 1.44e-14 359/722 | 3.0e-15 4.1e-14 | [12, 9] [0, 0] | 6.8s [] 
+notch small1e-3.3 | nearsmall factor 0.001 u 3 | delivered gate=True within screen | 1.22e-09 6.37e-15 | within screen | 3.76e-09 4.08e-12 361/722 | 3.0e-15 4.1e-14 | [12, 9] [0, 0] | 5.7s [] 
+notch small1e-3.2 | nearsmall factor 0.001 u 2 | delivered gate=True within screen | 5.99e-09 6.37e-15 | within screen | 1.93e-08 2.25e-11 361/722 | 3.0e-15 4.1e-14 | [12, 9] [0, 0] | 6.8s [] 
+notch small1e-3.1 | nearsmall factor 0.001 u 1 | delivered gate=True within screen | 4.52e-09 6.37e-15 | within screen | 1.27e-08 1.38e-11 361/722 | 3.0e-15 4.1e-14 | [12, 9] [0, 0] | 7.2s [] 
+notch small1.1 | nearsmall factor 1 u 1 | delivered gate=True SILENT WRONG | 4.52e-06 6.37e-15 | SILENT WRONG | 1.27e-05 1.38e-08 361/722 | 3.0e-15 4.1e-14 | [14, 9] [0, 0] | 5.9s [] 
+notch small1.3 | nearsmall factor 1 u 3 | delivered gate=True SILENT WRONG | 1.22e-06 6.37e-15 | SILENT WRONG | 3.76e-06 4.08e-09 361/722 | 3.0e-15 4.1e-14 | [14, 9] [0, 0] | 5.4s [] 
+notch small1.2 | nearsmall factor 1 u 2 | delivered gate=True SILENT WRONG | 5.99e-06 6.37e-15 | SILENT WRONG | 1.93e-05 2.25e-08 361/722 | 3.0e-15 4.1e-14 | [14, 9] [0, 0] | 6.7s [] 
+notch fc1e-9.1 | farcol factor 1e-09 u 1 | delivered gate=True clean | 1.87e-12 6.37e-15 | clean | 6.10e-14 3.47e-14 0/722 | 6.0e-14 6.0e-14 | [12, 9] [0, 0] | 6.0s [] 
+notch fru1e-9.1 | farrow factor 1e-09 u 1 | delivered gate=True clean | 2.43e-12 6.37e-15 | clean | 9.46e-12 1.19e-14 333/722 | 3.0e-15 4.1e-14 | [12, 9] [0, 0] | 6.6s [] 
+notch tr1e-9.1 | translation factor 1e-09 - 1 | delivered gate=True clean | 9.31e-15 6.37e-15 | clean | 7.35e-15 8.45e-16 0/722 | 3.0e-15 4.1e-14 | [12, 9] [0, 0] | 6.7s [] 
+notch fc1e-9.2 | farcol factor 1e-09 u 2 | delivered gate=True clean | 1.03e-12 6.37e-15 | clean | 6.00e-14 2.35e-14 0/722 | 6.1e-14 6.1e-14 | [12, 9] [0, 0] | 6.6s [] 
+notch fru1e-9.2 | farrow factor 1e-09 u 2 | delivered gate=True clean | 1.04e-12 6.37e-15 | clean | 4.92e-12 6.10e-15 299/722 | 3.0e-15 4.1e-14 | [12, 9] [0, 0] | 7.2s [] 
+notch tr1e-9.2 | translation factor 1e-09 - 2 | delivered gate=True clean | 1.76e-14 6.37e-15 | clean | 7.35e-15 8.45e-16 0/722 | 3.0e-15 4.1e-14 | [12, 9] [0, 0] | 6.4s [] 
+notch fru1e-9.3 | farrow factor 1e-09 u 3 | delivered gate=True clean | 1.20e-12 6.37e-15 | clean | 3.39e-12 4.55e-15 351/722 | 3.0e-15 4.1e-14 | [12, 9] [0, 0] | 6.9s [] 
+notch fc1e-9.3 | farcol factor 1e-09 u 3 | delivered gate=True clean | 6.23e-13 6.37e-15 | clean | 1.05e-14 4.27e-15 0/722 | 1.3e-14 4.1e-14 | [12, 9] [0, 0] | 6.8s [] 
+notch tr1e-9.3 | translation factor 1e-09 - 3 | delivered gate=True clean | 9.31e-15 6.37e-15 | clean | 7.35e-15 8.45e-16 0/722 | 3.0e-15 4.1e-14 | [12, 9] [0, 0] | 6.9s [] 
+notch frs1e-9.1 | farrow factor 1e-09 s 1 | STOPPED LinAlgError: The FMM solution failed the exact-row check. Dense override for this mesh at angle batch size 256 | second: None
+notch frs1e-9.2 | farrow factor 1e-09 s 2 | STOPPED LinAlgError: The FMM solution failed the exact-row check. Dense override for this mesh at angle batch size 256 | second: None
+notch fru1e-6.1 | farrow factor 1e-06 u 1 | delivered gate=True within screen | 2.44e-09 6.37e-15 | within screen | 9.47e-09 1.14e-11 361/722 | 3.0e-15 4.1e-14 | [12, 9] [0, 0] | 7.0s [] 
+notch fc1e-6.1 | farcol factor 1e-06 u 1 | STOPPED LinAlgError: The FMM solution failed the exact-row check. Dense override for this mesh at angle batch size 256 | second: None
+notch tr1e-6.1 | translation factor 1e-06 - 1 | delivered gate=True clean | 9.31e-15 6.37e-15 | clean | 7.35e-15 8.45e-16 0/722 | 3.0e-15 4.1e-14 | [12, 9] [0, 0] | 7.0s [] 
+notch fru1e-6.2 | farrow factor 1e-06 u 2 | delivered gate=True within screen | 1.04e-09 6.37e-15 | within screen | 4.92e-09 5.54e-12 361/722 | 3.0e-15 4.1e-14 | [12, 9] [0, 0] | 7.0s [] 
+notch fc1e-6.2 | farcol factor 1e-06 u 2 | STOPPED LinAlgError: The FMM solution failed the exact-row check. Dense override for this mesh at angle batch size 256 | second: None
+notch tr1e-6.2 | translation factor 1e-06 - 2 | delivered gate=True clean | 8.50e-12 6.37e-15 | clean | 4.87e-12 1.93e-13 357/722 | 7.9e-13 7.9e-13 | [12, 9] [0, 0] | 6.2s [] 
+notch fc1e-6.3 | farcol factor 1e-06 u 3 | STOPPED LinAlgError: The FMM solution failed the exact-row check. Dense override for this mesh at angle batch size 256 | second: None
+notch fru1e-6.3 | farrow factor 1e-06 u 3 | delivered gate=True within screen | 1.19e-09 6.37e-15 | within screen | 3.39e-09 3.97e-12 361/722 | 3.0e-15 4.1e-14 | [12, 9] [0, 0] | 5.2s [] 
+notch frs1e-6.1 | farrow factor 1e-06 s 1 | STOPPED LinAlgError: The FMM solution failed the exact-row check. Dense override for this mesh at angle batch size 256 | second: None
+notch tr1e-6.3 | translation factor 1e-06 - 3 | delivered gate=True clean | 8.66e-15 6.37e-15 | clean | 7.35e-15 8.45e-16 0/722 | 3.0e-15 4.1e-14 | [12, 9] [0, 0] | 6.6s [] 
+notch frs1e-6.2 | farrow factor 1e-06 s 2 | STOPPED LinAlgError: The FMM solution failed the exact-row check. Dense override for this mesh at angle batch size 256 | second: None
+notch fc1e-3.1 | farcol factor 0.001 u 1 | STOPPED LinAlgError: The FMM solution failed the exact-row check. Dense override for this mesh at angle batch size 256 | second: None
+notch fru1e-3.1 | farrow factor 0.001 u 1 | delivered gate=True SILENT WRONG | 2.44e-06 6.37e-15 | SILENT WRONG | 9.47e-06 1.14e-08 361/722 | 3.0e-15 4.1e-14 | [14, 9] [0, 0] | 6.4s [] 
+notch tr1e-3.1 | translation factor 0.001 - 1 | delivered gate=True clean | 9.31e-15 6.37e-15 | clean | 7.35e-15 8.45e-16 0/722 | 3.0e-15 4.1e-14 | [12, 9] [0, 0] | 6.3s [] 
+notch fru1e-3.2 | farrow factor 0.001 u 2 | delivered gate=True SILENT WRONG | 1.04e-06 6.37e-15 | SILENT WRONG | 4.92e-06 5.54e-09 361/722 | 3.0e-15 4.1e-14 | [14, 9] [0, 0] | 6.7s [] 
+notch tr1e-3.2 | translation factor 0.001 - 2 | STOPPED LinAlgError: The FMM solution failed the exact-row check. Dense override for this mesh at angle batch size 256 | second: None
+notch fc1e-3.2 | farcol factor 0.001 u 2 | STOPPED LinAlgError: The FMM solution failed the exact-row check. Dense override for this mesh at angle batch size 256 | second: None
+notch fc1e-3.3 | farcol factor 0.001 u 3 | STOPPED LinAlgError: The FMM solution failed the exact-row check. Dense override for this mesh at angle batch size 256 | second: None
+notch fru1e-3.3 | farrow factor 0.001 u 3 | delivered gate=True SILENT WRONG | 1.19e-06 6.37e-15 | SILENT WRONG | 3.39e-06 3.97e-09 361/722 | 3.0e-15 4.1e-14 | [14, 9] [0, 0] | 6.0s [] 
+notch tr1e-3.3 | translation factor 0.001 - 3 | delivered gate=True clean | 7.46e-13 6.37e-15 | clean | 8.92e-13 7.42e-15 0/722 | 3.0e-15 4.1e-14 | [12, 9] [0, 0] | 5.6s [] 
+notch frs1e-3.1 | farrow factor 0.001 s 1 | STOPPED LinAlgError: The FMM solution failed the exact-row check. Dense override for this mesh at angle batch size 256 | second: None
+notch frs1e-3.2 | farrow factor 0.001 s 2 | STOPPED LinAlgError: The FMM solution failed the exact-row check. Dense override for this mesh at angle batch size 256 | second: None
+notch fru1e-1.1 | farrow factor 0.1 u 1 | delivered gate=True SILENT WRONG | 2.44e-04 6.37e-15 | SILENT WRONG | 9.46e-04 1.14e-06 361/722 | 3.0e-15 4.1e-14 | [17, 9] [0, 0] | 6.0s [] 
+notch fc1e-1.1 | farcol factor 0.1 u 1 | STOPPED LinAlgError: The FMM solution failed the exact-row check. Dense override for this mesh at angle batch size 256 | second: None
+notch tr1e-1.1 | translation factor 0.1 - 1 | delivered gate=True clean | 9.31e-15 6.37e-15 | clean | 7.35e-15 8.45e-16 0/722 | 3.0e-15 4.1e-14 | [12, 9] [0, 0] | 6.8s [] 
+notch fru1e-1.2 | farrow factor 0.1 u 2 | delivered gate=True SILENT WRONG | 1.04e-04 6.37e-15 | SILENT WRONG | 4.92e-04 5.54e-07 361/722 | 3.0e-15 4.1e-14 | [16, 9] [0, 0] | 7.3s [] 
+notch fc1e-1.2 | farcol factor 0.1 u 2 | STOPPED LinAlgError: The FMM solution failed the exact-row check. Dense override for this mesh at angle batch size 256 | second: None
+notch tr1e-1.2 | translation factor 0.1 - 2 | STOPPED LinAlgError: The FMM solution failed the exact-row check. Dense override for this mesh at angle batch size 256 | second: None
+notch fc1e-1.3 | farcol factor 0.1 u 3 | STOPPED LinAlgError: The FMM solution failed the exact-row check. Dense override for this mesh at angle batch size 256 | second: None
+notch fru1e-1.3 | farrow factor 0.1 u 3 | delivered gate=True SILENT WRONG | 1.19e-04 6.37e-15 | SILENT WRONG | 3.38e-04 3.96e-07 361/722 | 3.0e-15 4.1e-14 | [16, 9] [0, 0] | 6.1s [] 
+notch tr1e-1.3 | translation factor 0.1 - 3 | delivered gate=True clean | 7.51e-11 6.37e-15 | clean | 8.91e-11 6.82e-13 361/722 | 3.0e-15 4.1e-14 | [12, 9] [0, 0] | 5.7s [] 
+notch frs1e-1.1 | farrow factor 0.1 s 1 | STOPPED LinAlgError: The FMM solution failed the exact-row check. Dense override for this mesh at angle batch size 256 | second: None
+notch frs1e-1.2 | farrow factor 0.1 s 2 | STOPPED LinAlgError: The FMM solution failed the exact-row check. Dense override for this mesh at angle batch size 256 | second: None
+
+TALLY by fault:
+  nearsmall {'SILENT WRONG': 3, 'clean': 3, 'within screen': 3}
+  farcol {'clean': 3, 'stopped': 9}
+  farrow {'SILENT WRONG': 6, 'clean': 3, 'stopped': 8, 'within screen': 3}
+  translation {'clean': 10, 'stopped': 2}

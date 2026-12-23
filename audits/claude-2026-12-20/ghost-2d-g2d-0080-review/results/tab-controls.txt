@@ -1,0 +1,35 @@
+case arm | fault stage mag row seed | outcome | field VV HH vs dense (peak-normalized) | screen 1e-6, former 1e-10 | all-row physical, equilibrated, columns over 1e-12 of total | reported sampled, FMM-row | passes gmres | wall
+notch clean | none - 0 - 1 | delivered gate=True clean | 9.31e-15 6.37e-15 | clean | 4.95e-15 8.23e-16 0/722 | 2.8e-15 4.1e-14 | [12, 9] [0, 0] | 5.7s [] 
+notch near3 | near factor 0.001 u 1 | delivered gate=True SILENT WRONG | 1.11e-04 6.67e-15 | SILENT WRONG | 4.51e-04 5.71e-07 361/722 | 2.8e-15 4.1e-14 | [19, 9] [0, 0] | 5.7s [] 
+notch near6 | near factor 1e-06 u 1 | delivered gate=True within screen | 1.11e-07 6.67e-15 | within screen | 4.51e-07 5.72e-10 361/722 | 2.8e-15 4.1e-14 | [14, 9] [0, 0] | 5.7s [] 
+gap clean | none - 0 - 1 | delivered gate=True clean | 5.10e-14 1.50e-13 | clean | 3.69e-16 7.06e-17 0/722 | 1.3e-16 1.8e-16 | [12, 22] [0, 0] | 11.0s [] 
+gap near3 | near factor 0.001 u 1 | delivered gate=True SILENT WRONG | 2.18e-06 1.50e-13 | SILENT WRONG | 5.55e-09 5.47e-09 361/722 | 1.3e-16 1.8e-16 | [14, 22] [0, 0] | 10.6s [] 
+gap near6 | near factor 1e-06 u 1 | delivered gate=True within screen | 2.18e-09 1.50e-13 | within screen | 5.55e-12 5.47e-12 344/722 | 1.3e-16 1.8e-16 | [12, 22] [0, 0] | 9.5s [] 
+wedge80 clean | none - 0 - 1 | delivered gate=True clean | 8.14e-15 1.97e-15 | clean | 2.10e-15 8.66e-16 0/722 | 1.0e-15 1.0e-15 | [14, 16] [0, 0] | 16.5s [] 
+wedge80 near3 | near factor 0.001 u 1 | delivered gate=True SILENT WRONG | 1.34e-05 1.97e-15 | SILENT WRONG | 3.64e-04 1.27e-07 361/722 | 1.0e-15 2.1e-15 | [23, 16] [0, 0] | 17.4s [] 
+wedge80 near6 | near factor 1e-06 u 1 | delivered gate=True within screen | 1.35e-08 1.97e-15 | within screen | 3.64e-07 1.27e-10 361/722 | 1.0e-15 1.0e-15 | [17, 16] [0, 0] | 17.0s [] 
+pebbles clean | none - 0 - 1 | delivered gate=True clean | 1.98e-12 1.40e-12 | clean | 2.64e-16 6.01e-17 0/722 | 2.2e-16 2.8e-16 | [17, 21] [0, 0] | 12.0s [] 
+pebbles near3 | near factor 0.001 u 1 | delivered gate=True SILENT WRONG | 3.03e-06 1.40e-12 | SILENT WRONG | 8.31e-10 6.35e-10 361/722 | 2.2e-16 2.9e-15 | [20, 21] [0, 0] | 12.0s [] 
+pebbles near6 | near factor 1e-06 u 1 | delivered gate=True within screen | 3.03e-09 1.40e-12 | within screen | 8.31e-13 6.36e-13 0/722 | 2.2e-16 2.8e-16 | [17, 21] [0, 0] | 11.6s [] 
+twins80 clean | none - 0 - 1 | delivered gate=True clean | 3.48e-12 3.14e-12 | clean | 5.07e-16 6.91e-16 0/722 | 1.1e-16 4.6e-15 | [34, 34] [0, 0] | 27.5s [] 
+twins80 near3 | near factor 0.001 u 1 | delivered gate=True SILENT WRONG | 5.90e-05 3.14e-12 | SILENT WRONG | 9.42e-07 7.52e-11 361/722 | 1.1e-16 4.6e-15 | [37, 34] [0, 0] | 25.3s [] 
+twins80 near6 | near factor 1e-06 u 1 | delivered gate=True within screen | 5.91e-08 3.14e-12 | within screen | 9.43e-10 7.54e-14 361/722 | 1.1e-16 4.6e-15 | [34, 34] [0, 0] | 24.1s [] 
+skew400 clean | none - 0 - 1 | delivered gate=True clean | 5.63e-13 8.75e-14 | clean | 3.04e-17 3.28e-15 0/722 | 3.4e-16 4.2e-15 | [59, 21] [0, 0] | 9.2s [] 
+skew400 near3 | near factor 0.001 u 1 | delivered gate=True SILENT WRONG | 1.10e-04 8.75e-14 | SILENT WRONG | 6.66e-10 4.02e-10 361/722 | 3.4e-16 4.2e-15 | [59, 21] [0, 0] | 9.1s [] 
+skew400 near6 | near factor 1e-06 u 1 | delivered gate=True within screen | 1.10e-07 8.75e-14 | within screen | 6.67e-13 4.06e-13 0/722 | 3.4e-16 4.2e-15 | [59, 21] [0, 0] | 9.3s [] 
+test_duet_20 clean | none - 0 - 1 | delivered, backend cpu_fmm gate True | NO DENSE REFERENCE
+test_duet_20 near3 | near factor 0.001 u 1 | delivered, backend cpu_fmm gate True | NO DENSE REFERENCE
+test_duet_20 near6 | near factor 1e-06 u 1 | delivered, backend cpu_fmm gate True | NO DENSE REFERENCE
+widemagnet_7_6 clean | none - 0 - 1 | delivered gate=True clean | 6.40e-13 5.82e-13 | clean | 4.03e-16 1.56e-16 0/722 | 7.9e-19 3.9e-15 | [101, 53] [73, 2] | 17.5s [] 
+widemagnet_7_6 near3 | near factor 0.001 u 1 | delivered gate=True SILENT WRONG | 1.70e-06 5.82e-13 | SILENT WRONG | 4.17e-11 2.69e-09 361/722 | 7.9e-19 3.9e-15 | [101, 53] [73, 2] | 18.1s [] 
+widemagnet_7_6 near6 | near factor 1e-06 u 1 | delivered gate=True within screen | 1.70e-09 5.82e-13 | within screen | 4.17e-14 2.69e-12 260/722 | 7.9e-19 3.9e-15 | [101, 53] [73, 2] | 17.9s [] 
+wideprism_12_12 clean | none - 0 - 1 | delivered gate=True clean | 1.99e-14 1.13e-14 | clean | 8.25e-19 1.73e-16 0/722 | 4.4e-19 1.2e-14 | [84, 78] [136, 125] | 32.8s [] 
+wideprism_12_12 near3 | near factor 0.001 u 1 | delivered gate=True within screen | 2.92e-07 1.13e-14 | within screen | 5.52e-12 2.03e-09 361/722 | 4.4e-19 1.2e-14 | [84, 78] [136, 125] | 34.5s [] 
+wideprism_12_12 near6 | near factor 1e-06 u 1 | delivered gate=True within screen | 2.93e-10 1.13e-14 | within screen | 5.52e-15 2.03e-12 115/722 | 4.4e-19 1.2e-14 | [84, 78] [136, 125] | 35.0s [] 
+p3_insert clean | none - 0 - 1 | delivered gate=True clean | 8.51e-14 5.37e-14 | clean | 4.62e-16 1.64e-16 0/722 | 2.8e-16 3.2e-16 | [14, 28] [0, 0] | 6.8s [] 
+p3_insert near3 | near factor 0.001 u 1 | delivered gate=True SILENT WRONG | 1.42e-04 5.37e-14 | SILENT WRONG | 1.27e-05 9.02e-09 361/722 | 2.8e-16 2.0e-15 | [18, 28] [0, 0] | 6.6s [] 
+p3_insert near6 | near factor 1e-06 u 1 | delivered gate=True within screen | 1.42e-07 5.37e-14 | within screen | 1.28e-08 9.04e-12 361/722 | 2.8e-16 3.0e-16 | [14, 28] [0, 0] | 7.0s [] 
+
+TALLY by fault:
+  none {'clean': 9}
+  near {'SILENT WRONG': 8, 'within screen': 10}

@@ -1,0 +1,53 @@
+case arm | fault stage mag row seed | outcome | field VV HH vs dense (peak-normalized) | screen 1e-6, former 1e-10 | all-row physical, equilibrated, columns over 1e-12 of total | reported sampled, FMM-row | passes gmres | wall
+p3_insert ordF.1 | order factor 0 - 1 | STOPPED LinAlgError: The FMM solution failed the exact-row check. Dense override for this mesh at angle batch size 256 | second: None
+p3_insert trav.1 | traversal factor 0 - 1 | STOPPED LinAlgError: The FMM solution failed the exact-row check. Dense override for this mesh at angle batch size 256 | second: None
+p3_insert ordA.1 | order assembly 0 - 1 | STOPPED LinAlgError: The FMM solution failed the exact-row check. Dense override for this mesh at angle batch size 256 | second: None
+p3_insert ordA.2 | order assembly 0 - 2 | STOPPED LinAlgError: The FMM solution failed the exact-row check. Dense override for this mesh at angle batch size 256 | second: None
+p3_insert ordF.2 | order factor 0 - 2 | STOPPED LinAlgError: The FMM solution failed the exact-row check. Dense override for this mesh at angle batch size 256 | second: None
+p3_insert trav.2 | traversal factor 0 - 2 | STOPPED LinAlgError: The FMM solution failed the exact-row check. Dense override for this mesh at angle batch size 256 | second: None
+p3_insert ordA.3 | order assembly 0 - 3 | STOPPED LinAlgError: The FMM solution failed the exact-row check. Dense override for this mesh at angle batch size 256 | second: None
+p3_insert ordF.3 | order factor 0 - 3 | STOPPED LinAlgError: The FMM solution failed the exact-row check. Dense override for this mesh at angle batch size 256 | second: None
+p3_insert ordA.4 | order assembly 0 - 4 | STOPPED LinAlgError: The FMM solution failed the exact-row check. Dense override for this mesh at angle batch size 256 | second: None
+p3_insert trav.3 | traversal factor 0 - 3 | STOPPED LinAlgError: The FMM solution failed the exact-row check. Dense override for this mesh at angle batch size 256 | second: None
+p3_insert ordF.4 | order factor 0 - 4 | STOPPED LinAlgError: The FMM solution failed the exact-row check. Dense override for this mesh at angle batch size 256 | second: None
+p3_insert trav.4 | traversal factor 0 - 4 | STOPPED LinAlgError: The FMM solution failed the exact-row check. Dense override for this mesh at angle batch size 256 | second: None
+p3_insert inv1e-3.1 | inverse factor 0.001 - 1 | delivered gate=True clean | 8.94e-14 5.20e-14 | clean | 1.53e-15 1.54e-16 0/722 | 2.8e-16 3.0e-15 | [17, 28] [0, 0] | 6.4s [] 
+p3_insert inv1e-3.2 | inverse factor 0.001 - 2 | delivered gate=True clean | 7.74e-14 5.20e-14 | clean | 1.78e-15 1.54e-16 0/722 | 2.8e-16 2.7e-15 | [17, 28] [0, 0] | 6.9s [] 
+p3_insert inv1e-1.1 | inverse factor 0.1 - 1 | delivered gate=True clean | 8.46e-14 5.20e-14 | clean | 8.98e-16 1.54e-16 0/722 | 2.8e-16 2.9e-15 | [33, 28] [0, 0] | 7.9s [] 
+p3_insert inv1e-1.2 | inverse factor 0.1 - 2 | delivered gate=True clean | 8.18e-14 5.20e-14 | clean | 1.57e-15 1.54e-16 0/722 | 2.8e-16 2.9e-15 | [33, 28] [0, 0] | 8.9s [] 
+p3_insert inv10.1 | inverse factor 10 - 1 | delivered gate=True clean | 8.13e-14 5.20e-14 | clean | 4.66e-16 2.71e-16 0/722 | 2.8e-16 2.2e-15 | [20, 28] [37, 0] | 7.3s [] 
+p3_insert inv10.2 | inverse factor 10 - 2 | delivered gate=True clean | 8.22e-14 5.20e-14 | clean | 4.58e-16 2.70e-16 0/722 | 2.8e-16 2.2e-15 | [20, 28] [37, 0] | 6.1s [] 
+p3_insert exact1e-6.1 | exact factor 1e-06 - 1 | delivered gate=True clean | 8.35e-14 5.20e-14 | clean | 4.64e-16 1.54e-16 0/722 | 2.8e-16 2.9e-16 | [14, 28] [0, 0] | 5.9s [] 
+p3_insert exact1e-6.2 | exact factor 1e-06 - 2 | STOPPED LinAlgError: The FMM solution failed the exact-row check. Dense override for this mesh at angle batch size 256 | second: None
+p3_insert exact1e-3.1 | exact factor 0.001 - 1 | delivered gate=True clean | 8.35e-14 5.20e-14 | clean | 4.64e-16 1.54e-16 0/722 | 2.8e-16 2.9e-16 | [14, 28] [0, 0] | 5.8s [] 
+p3_insert exact1e-3.2 | exact factor 0.001 - 2 | STOPPED LinAlgError: The FMM solution failed the exact-row check. Dense override for this mesh at angle batch size 256 | second: None
+p3_insert xout1e-9.1 | xout factor 1e-09 - 1 | delivered gate=True clean | 8.35e-14 5.20e-14 | clean | 4.64e-16 1.54e-16 0/722 | 2.8e-16 2.9e-16 | [14, 28] [0, 0] | 6.1s [] 
+p3_insert xout1e-9.2 | xout factor 1e-09 - 2 | delivered gate=True clean | 3.69e-12 5.20e-14 | clean | 4.14e-13 1.72e-14 0/722 | 5.9e-15 4.1e-13 | [14, 28] [0, 0] | 5.8s [] 
+p3_insert xout1e-6.1 | xout factor 1e-06 - 1 | delivered gate=True clean | 8.35e-14 5.20e-14 | clean | 1.59e-14 1.39e-15 0/722 | 2.8e-16 3.4e-14 | [14, 28] [0, 0] | 5.9s [] 
+p3_insert xout1e-6.2 | xout factor 1e-06 - 2 | delivered gate=True clean | 8.12e-14 5.44e-14 | clean | 4.54e-16 1.56e-16 0/722 | 5.9e-12 3.1e-16 | [29, 40] [0, 0] | 7.6s [] 
+p3_insert xout1e-3.1 | xout factor 0.001 - 1 | delivered gate=True clean | 8.35e-14 5.20e-14 | clean | 1.66e-13 1.36e-14 0/722 | 8.5e-14 3.3e-13 | [20, 28] [0, 0] | 7.1s [] 
+p3_insert xout1e-3.2 | xout factor 0.001 - 2 | delivered gate=True clean | 8.12e-14 5.44e-14 | clean | 4.54e-16 1.56e-16 0/722 | 5.9e-09 3.1e-16 | [29, 40] [0, 0] | 7.8s [] 
+p3_insert nu3-assembly | near assembly 0.001 u 1 | delivered gate=True SILENT WRONG | 1.42e-04 5.20e-14 | SILENT WRONG | 1.27e-05 9.02e-09 361/722 | 2.8e-16 3.1e-16 | [14, 28] [0, 0] | 5.9s [] 
+p3_insert nan | nan factor 0 - 1 | delivered gate=True clean | 8.12e-14 5.44e-14 | clean | 4.54e-16 1.56e-16 0/722 | 2.8e-16 3.1e-16 | [29, 40] [0, 0] | 9.1s [] 
+p3_insert fr3-assembly | farrow assembly 0.001 u 1 | delivered gate=True within screen | 7.75e-07 5.20e-14 | within screen | 5.46e-08 5.25e-11 361/722 | 2.8e-16 3.3e-16 | [14, 28] [0, 0] | 5.7s [] 
+p3_insert nu3-solve | near solve 0.001 u 1 | delivered gate=True SILENT WRONG | 1.42e-04 5.20e-14 | SILENT WRONG | 1.27e-05 9.02e-09 361/722 | 2.8e-16 2.0e-15 | [18, 28] [0, 0] | 5.9s [] 
+p3_insert fr3-solve | farrow solve 0.001 u 1 | delivered gate=True within screen | 7.75e-07 5.20e-14 | within screen | 5.46e-08 5.25e-11 361/722 | 2.8e-16 3.1e-16 | [14, 28] [0, 0] | 5.7s [] 
+p3_insert memF | memory factor 0 - 1 | STOPPED MemoryError: injected during inverse construction | second: None
+p3_insert memS | memory solve 0 - 1 | STOPPED MemoryError: injected during the solve | second: None
+p3_insert replay | none - 0 - 1 | STOPPED ValueError: Duplicate frequencies are not supported in a co-polarized result grid. | second: None
+p3_insert cancel | cancel solve 0 - 1 | STOPPED KeyboardInterrupt: injected cancel | second: {'digest': '290c04ff2c140521', 'backend': 'cpu_fmm', 'passed': True}
+p3_insert clean1 | none - 0 - 1 | delivered gate=True clean | 8.35e-14 5.20e-14 | clean | 4.64e-16 1.54e-16 0/722 | 2.8e-16 2.9e-16 | [14, 28] [0, 0] | 6.5s [] 
+p3_insert twice | none - 0 - 1 | delivered gate=True clean | 8.35e-14 5.20e-14 | clean | 4.64e-16 1.54e-16 0/722 | 2.8e-16 2.9e-16 | [14, 28] [0, 0] | 6.4s [] {'digest': '290c04ff2c140521', 'backend': 'cpu_fmm', 'passed': True}
+
+TALLY by fault:
+  order {'stopped': 8}
+  traversal {'stopped': 4}
+  inverse {'clean': 6}
+  exact {'clean': 2, 'stopped': 2}
+  xout {'clean': 6}
+  near {'SILENT WRONG': 2}
+  nan {'clean': 1}
+  farrow {'within screen': 2}
+  memory {'stopped': 2}
+  none {'clean': 2, 'stopped': 1}
+  cancel {'stopped': 1}
