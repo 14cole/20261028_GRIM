@@ -2,6 +2,7 @@
 
     python studies/fmm_backend/run_study.py quick          # about a minute
     python studies/fmm_backend/run_study.py full           # about 50 minutes
+    python studies/fmm_backend/run_study.py large          # about 25 minutes, compiled FMM
     python studies/fmm_backend/run_study.py angles --repeats 3
     python studies/fmm_backend/run_study.py tables         # print saved results
 
@@ -22,10 +23,12 @@ import numpy as np
 HERE = Path(__file__).resolve().parent
 RESULTS = HERE/'results.jsonl'
 METHODS = {'dense': ('dense',), 'compressed': ('compressed',),
-           'fmm stored': ('fmm', '--profile', 'fast'), 'fmm lean': ('fmm', '--profile', 'lean')}
+           'fmm stored': ('fmm', '--profile', 'fast'), 'fmm lean': ('fmm', '--profile', 'lean'),
+           'fmm compiled': ('fmm', '--profile', 'compiled')}
+PYTHON = ('dense', 'compressed', 'fmm stored', 'fmm lean')
 
 
-def sweep(section, geometry, frequency, angles=361, methods=tuple(METHODS), batch=64, **options):
+def sweep(section, geometry, frequency, angles=361, methods=PYTHON, batch=64, **options):
     extra = [str(v) for k, value in options.items() for v in ('--'+k, value)]
     return [dict(section=section, method=m, against=methods[0], reference='{}-{:g}-{}{}'.format(geometry, frequency, angles, ''.join(extra)),
                  command=['pipeline.py', geometry, str(frequency), *METHODS[m], '--angles', str(angles),
@@ -38,6 +41,7 @@ def strategies(section, study, geometry, frequency, polarization, *extra):
 
 
 LARGE = ('compressed', 'fmm stored', 'fmm lean')
+COMPILED = ('dense', 'compressed', 'fmm lean', 'fmm compiled')
 SECTIONS = dict(
     quick=sweep('size', 'kite', 3) + strategies('concurrency', 'concurrency', 'kite', 1, 'TE', '--angles', 181),
     concurrency=strategies('concurrency', 'concurrency', 'kite', 3, 'TE')
@@ -49,6 +53,8 @@ SECTIONS = dict(
     angles=[job for n in (1, 37, 181, 721, 1441) for job in sweep('angles', 'kite', 6, n)],
     batch=[job for b in (16, 64, 256) for job in sweep('batch', 'kite', 10, 1441, ('compressed', 'fmm lean'), b)],
     materials=[job for case in (('duct', 12), ('glass', 4), ('airfoil', 1.5)) for job in sweep('materials', *case)],
+    large=[job for case in (('glass', 8), ('airfoil', 3)) for job in sweep('large', *case, methods=COMPILED)]
+          + [job for case in (('glass', 16), ('airfoil', 8)) for job in sweep('large', *case, methods=COMPILED[1::2])],
     degree=sweep('degree', 'kite', 6, degree=2, density=10) + sweep('degree', 'kite', 6, degree=3, density=7))
 
 
@@ -167,7 +173,7 @@ def main():
     a = p.parse_args()
     RESULTS = a.results.resolve()
     if a.section != 'tables':
-        execute([j for name, jobs in SECTIONS.items() if name != 'quick' for j in jobs]
+        execute([j for name, jobs in SECTIONS.items() if name not in ('quick', 'large') for j in jobs]
                 if a.section == 'full' else SECTIONS[a.section], a.repeats, a.again)
     tables()
 
