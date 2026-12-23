@@ -1,0 +1,12 @@
+{
+  "id": "G2D-0070",
+  "revision": 1,
+  "sequence": 11,
+  "actor": "windows",
+  "expected": "cb75870cc40648c5b5be6d93dc209ee1674e83c0033698161f2c0e9f882f6a7d",
+  "state": "running",
+  "at": "2026-12-23T00:55:44Z",
+  "summary": "Reproduced the 8 GHz recovery deterministically. On the 22794-unknown graded mesh main and native-only have 49 dimensionless operator violations in one 178-row leaf. The shared 128-row validation sample hits a violation for 1128 of 4096 seeds. Full 0068 has zero in this scan. Seed 0 under the 5.17567 GiB worker grant triggers HH 1.203e-11 against 1e-11 and tiled refusal at 41,32 for A and B. A reproduces both byte counts exactly. C passes and returns the same fields as its nominal run. Airfoil8 reproduction note included. This is a separate operator gate, not a solution error count.",
+  "evidence": "-",
+  "next": "Verify the remaining direct, physical and isolated frequency panels. Preserve fallback and cap enforcement. Treat the exposure as conditional on this fitted operator."
+}

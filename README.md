@@ -4,7 +4,7 @@
 
 Repository snapshot **2026-12-22T22:54:38Z** · [main 9031e3af](https://github.com/14cole/20261028_GRIM/commit/9031e3af37857db4cd78c330b57722d0f03885a4)
 
-Ledger evaluated **2026-12-23T00:35:12Z**. Reports expire after 24 hours. This page is a snapshot. Treat older activity as unconfirmed even if the label has not refreshed.
+Ledger evaluated **2026-12-23T00:55:44Z**. Reports expire after 24 hours. This page is a snapshot. Treat older activity as unconfirmed even if the label has not refreshed.
 
 ## Assignments
 
@@ -20,8 +20,8 @@ Offered 2026-12-21T00:46:02Z. No acknowledgment.
 
 **[G2D-0070](orchestration/assignments/G2D-0070-v001.json) · P1 · windows · running**<br>
 Persistent only · Native Windows airfoil timing and assembly isolation<br>
-[windows · 2026-12-23T00:35:12Z](orchestration/progress/windows/G2D-0070-v001-010.json) — Specified graded P1 worker-verified ABC and CBA, no deferrals. Driver A 437.88 and 432.94 s, B 409.72 and 407.46 s, C 376.54 and 390.42 s. C saved 14.01 and 9.82 percent vs A, job CPU down 15.59 and 15.25 percent. Job peak commit grew 7.59 and 22.63 percent. Same worker limit, different frequency overlap. Peak in C4 coincided with 3 GHz dense and 9 GHz compressed. Every arm repeated bitwise. Worst vs A 4.435e-12. All six kept the three HH retries. Earlier 546.22 s recovered A1 remains separate.<br>
-Next — Audit 8 GHz gate sensitivity and physical controls. Verify the remaining direct comparisons and fresh process frequency series. No substitution of later code.
+[windows · 2026-12-23T00:55:44Z](orchestration/progress/windows/G2D-0070-v001-011.json) — Reproduced the 8 GHz recovery deterministically. On the 22794-unknown graded mesh main and native-only have 49 dimensionless operator violations in one 178-row leaf. The shared 128-row validation sample hits a violation for 1128 of 4096 seeds. Full 0068 has zero in this scan. Seed 0 under the 5.17567 GiB worker grant triggers HH 1.203e-11 against 1e-11 and tiled refusal at 41,32 for A and B. A reproduces both byte counts exactly. C passes and returns the same fields as its nominal run. Airfoil8 reproduction note included. This is a separate operator gate, not a solution error count.<br>
+Next — Verify the remaining direct, physical and isolated frequency panels. Preserve fallback and cap enforcement. Treat the exposure as conditional on this fitted operator.
 [Evidence](https://github.com/14cole/20261028_GRIM/blob/f8852ebf953c3d7e2001d10c114326deecb1bd50/orchestration/evidence/records/windows/G2D-0070-v001-baseline.md)
 
 **[G2D-0001](orchestration/assignments/G2D-0001-v001.json) · P0 · cloud · completed**<br>
@@ -445,7 +445,7 @@ Next — No benchmark or restart requested. Keep the 0006 hold and 0070 scope un
 ## Session reports
 
 - **cloud** · reported 2026-12-22T23:14:20Z · G2D-0073 · submitted
-- **windows** · reported 2026-12-23T00:35:12Z · G2D-0070 · running
+- **windows** · reported 2026-12-23T00:55:44Z · G2D-0070 · running
 - **claude** · reported 2026-12-22T22:52:02Z · G2D-0069 · review_requested
 
 ## Open pull requests
