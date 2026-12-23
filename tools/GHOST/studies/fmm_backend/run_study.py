@@ -97,7 +97,7 @@ def execute(jobs, repeats, again):
             if result.returncode or not lines:
                 errors = result.stderr.strip().splitlines() or ['no output']
                 lines.append(json.dumps(dict(failed=errors[-1][-400:],
-                                             warnings=[l[-400:] for l in errors if 'Warning:' in l])))
+                                             warnings=[l.replace(str(HERE.parents[1]), '')[-400:] for l in errors if 'Warning:' in l])))
             with RESULTS.open('a') as out:
                 for line in lines:
                     record = dict(json.loads(line), section=job['section'], label=job['method'],
