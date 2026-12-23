@@ -772,12 +772,12 @@ has been admitted.
 * A sharp resonator may hold none of the sampled unknowns, and its couplings
   may dominate the error. The first estimate was 1,200 times too small for one
   such body with a Q of 3e6. The second one sees it through the norms: it was 30
-  times too large there. On 600 random fields it was at most 3.9 times smaller
-  than an error above 1e-9 dB, and usually five to ten times larger. Sharp
+  times too large there. On 701 random fields it was at most 2.9 times smaller
+  than an error above 1e-9 dB, and half of the time 3 to 15 times larger. Sharp
   resonances are therefore repeated or left to the default operator.
-* In walls about one panel thick around bodies much smaller than a wavelength
-  the first estimate can be 10 to 30 times too small. The second was at most
-  1.4 times too small there.
+* For weak foam tubes and tiny bodies the first estimate can be thousands of
+  times too small, and in walls about one panel thick 20 times. The second one
+  was at most 2.9 times too small there.
 * `residual_norm_max` is the sampled residual of the exact equations for the
   represented solution, plus the backward error of the eliminations.
 * `condition_est_max` is sampled too, from sampled entries of the columns of

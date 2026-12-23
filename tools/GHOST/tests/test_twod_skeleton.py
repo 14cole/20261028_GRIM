@@ -18,7 +18,7 @@ from scipy.special import hankel2
 ROOT = Path(__file__).resolve().parents[1]
 sys.path[:0] = [str(ROOT), str(ROOT/'scripts')]
 
-from ghost_backend.compressed import skeleton as sk, skeleton_fields
+from ghost_backend.compressed import skeleton as sk, skeleton_condition, skeleton_fields
 from ghost_backend.compressed.skeleton_functionals import media_of
 from ghost_backend.execution.options import execution_scope
 from ghost_backend.twod.operators import get_assembly_threads
@@ -121,6 +121,12 @@ def observed(change=None, **settings):
             if change:
                 change(self)
     return patch.object(sk, 'SkeletonSolver', Observed), made
+
+
+def magnitudes(solver, index):
+    """All coefficients of a small system over the largest one in their row."""
+    size = np.abs(solver._coefficients(np.arange(solver.n), np.arange(solver.n), index))
+    return size/size.max(1)[:, None]
 
 
 def error_db(fields, reference):
@@ -551,11 +557,14 @@ class Formulations(unittest.TestCase):
                         ('3 0 0 1 0', [[-x, 0], [-x-d, 0], [-x-d, y+d], [x+d, y+d], [x+d, 0], [x, 0]], False)],
                        (), DIELECTRICS)
         change, made = observed(tracers=10**6)      # every unknown: the package's own balanced number
-        with change:
+        with change, patch.object(skeleton_condition, 'SAMPLE', 10**6), patch.object(skeleton_condition, 'OF_BLOCK', (10**6, 10**6)):
             meta, dense = self.check(partly, 1.)
-        self.assertEqual(len(made[0].blocks[0]), 4)
-        for blocks, column, sums in zip(made[0].blocks, made[0].column, made[0].sums):
-            np.testing.assert_allclose(np.add.reduceat(column, blocks, axis=1), sums, rtol=1e-12)
+        solver = made[0]
+        for index, number in enumerate(solver.numbers):
+            self.assertEqual(len(number.starts), 4)
+            size, (total, largest) = magnitudes(solver, index), number._columns()
+            np.testing.assert_allclose(largest, size.max(0), rtol=1e-9)
+            np.testing.assert_allclose(total*largest, np.add.reduceat(size, number.starts, axis=0), rtol=1e-9)
         for channel in ('VV', 'HH'):
             ratio = (meta['channel_metadata'][channel]['condition_est_max']
                      / dense['channel_metadata'][channel]['condition_est_max'])
@@ -570,6 +579,34 @@ class Formulations(unittest.TestCase):
                 ratio = (meta['channel_metadata'][channel]['condition_est_max']
                          / dense['channel_metadata'][channel]['condition_est_max'])
                 self.assertTrue(low < ratio < high, (name, channel, ratio))
+
+    def test_condition_of_a_coated_airfoil(self):
+        # Eight blocks of 2 to 700 unknowns whose coefficients differ by many orders. The largest entry of a column
+        # can lie in a block across the coat, beyond the leaf and its neighbours, and tracers of two blocks can meet
+        # in one point. Each of these made the number several times too large.
+        change, made = observed()
+        for degree, frequency in ((3, .05), (3, .2), (1, .5)):
+            with change, patch.object(skeleton_fields, 'condition_limit', lambda: np.inf):
+                meta = solve('foil', frequency, 'skeleton', degree, condition=True)[1]
+            self.assertEqual(meta['linear_backend'], 'cpu_skeleton')
+            dense = solve('foil', frequency, 'dense', degree, condition=True)[1]
+            for channel in ('VV', 'HH'):
+                ratio = (meta['channel_metadata'][channel]['condition_est_max']
+                         / dense['channel_metadata'][channel]['condition_est_max'])
+                self.assertTrue(.5 < ratio < 2, (degree, frequency, channel, ratio))
+        number = made[0].numbers[0]
+        beside = np.zeros(len(number.cols))
+        for at, _, largest in number.near.values():
+            beside[at] = np.maximum(beside[at], largest)
+        self.assertEqual(len(number.starts), 8)
+        self.assertGreater((number._columns()[1]/beside).max(), 1.5)
+
+    def test_condition_number_only_on_request(self):
+        for wanted in (False, True):
+            change, made = observed()
+            with change:
+                solve(scene(SCENES['layers'], IMPEDANCES, DIELECTRICS), 1., 'skeleton', condition=wanted)
+            self.assertEqual([bool(made[0].numbers), len(made[0].condition)], [wanted, 2*wanted])
 
     def test_norms_from_random_sums(self):
         # Four random loads and sums over all unknowns, against every unknown and the dense inverse.

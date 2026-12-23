@@ -45,6 +45,7 @@ import scipy.linalg as la
 from scipy.sparse import csr_matrix
 from scipy.spatial import cKDTree
 from ghost_backend.execution.options import cpu_allocation_scope, single_thread_blas
+from ghost_backend.compressed.skeleton_condition import ConditionNumber
 from ghost_backend.compressed.skeleton_functionals import media_of, Panels, Unsupported
 
 
@@ -651,6 +652,7 @@ class SkeletonSolver:
     ``tracers`` unknowns sampled for the error estimate (``Estimate``)
     ``batch`` directions solved at a time
     ``space`` bytes that the lists of close panels may take
+    ``condition`` whether to estimate the condition number
 
     ``watch(level, size)`` is called before two clusters are joined, with their size
     and the level of the cluster that they make (0: the last system), and with level
@@ -660,7 +662,8 @@ class SkeletonSolver:
     ALPHA = 1.7
 
     def __init__(self, oracle, xy, angles, receive=None, tol=1e-10, leaf=128, order=None, near=1., top=2,
-                 blunt=.25, tracers=64, finer=0, workers=1, batch=128, checkpoint=None, space=math.inf):
+                 blunt=.25, tracers=64, finer=0, workers=1, batch=128, checkpoint=None, space=math.inf,
+                 condition=False):
         self.checkpoint = checkpoint or (lambda: None)
         self.watch, self.turn, self.under_way = (lambda level, size: None), threading.Condition(), 0
         self.oracle, self.sources = oracle, list(getattr(oracle, 'oracles', [oracle]))
@@ -732,11 +735,7 @@ class SkeletonSolver:
         self.tracer = np.zeros(self.n, bool); self.tracer[self.tracers] = True
         self.traced = {}
         self.mismatch = [np.zeros((count, count), complex) for _ in self.sources]
-        # Sums of the scaled magnitudes |A| in the columns of the tracers, by block of rows.
-        self.blocks = [_balance_blocks(source) for source in self.sources]
-        self.column = [np.zeros((len(blocks), count)) for blocks in self.blocks]
-        # And of all columns, block by block: many of the small ones hold no tracer.
-        self.sums = [np.zeros((len(blocks), len(blocks))) for blocks in self.blocks]
+        self.numbers = [ConditionNumber(self, index) for index in range(len(self.sources))] if condition else []
         # Units of the near ports: residuals of a row, amplitudes of an unknown.
         self.unit = [np.ones((2, self.n)) for _ in self.sources]
         self.stats = dict(near_coefficients=0, ports={}, final=0, seconds={})
@@ -911,40 +910,6 @@ class SkeletonSolver:
             true = self._coefficients(r, c, index)/row[r][:, None]/col[c]
             at, to = np.searchsorted(self.tracers, r), np.searchsorted(self.tracers, c)
             self.mismatch[index][np.ix_(at, to)] = k.after(u) @ v.T-true
-            part = self._by_block(index, r, self.weight[at]*np.abs(true))
-            self.column[index][:, to] += part
-            with self.turn:
-                self.sums[index] += self._by_block(index, c, self.weight[to]*part.T).T
-
-    def _by_block(self, index, rows, values):
-        """Sums over ``rows`` (unknowns) of ``values``, by block of the balanced condition number."""
-        out = np.zeros((len(self.blocks[index]), values.shape[1]))
-        np.add.at(out, np.searchsorted(self.blocks[index], rows, 'right')-1, values)
-        return out
-
-    def _condition(self, index, inverse):
-        """Sampled condition number of the equilibrated matrix in the 1-norm.
-
-        The largest sums over the columns of the tracers: exact rows of the leaf
-        and weighted tracers elsewhere for |A|, weighted tracers for |A^-1|
-        (``inverse``, tracer by tracer). Balanced by blocks as the other
-        backends do (combined_regions.balanced_condition_scaling).
-        """
-        weight = np.where(np.eye(len(self.tracers), dtype=bool), 1, self.weight)
-        a, z = self.column[index], self._by_block(index, self.tracers, weight*np.abs(inverse))
-        starts, count = self.blocks[index], len(self.blocks[index])
-        rows, cols = np.ones(count), np.ones(count)
-        of = np.searchsorted(starts, self.tracers, 'right')-1
-        if count > 1:
-            sizes = np.diff(np.append(starts, self.n))
-            sums = self.sums[index]
-            for _ in range(50):
-                for scale, total in ((rows, lambda: (sums*cols).sum(1)*rows), (cols, lambda: (rows[:, None]*sums).sum(0)*cols)):
-                    change = np.sqrt(total()/sizes)
-                    scale /= np.where(change > 0, change, 1)
-            # The threads add to the sums in any order: the last digits must not matter.
-            rows, cols = (np.exp2(np.round(8*np.log2(x))/8) for x in (rows, cols))
-        return float((cols[of]*(rows @ a)).max()*((1/cols @ z)/rows[of]).max())
 
     def _loads(self, index):
         """Moments of the tracers for plane waves: (incident, receiving), each for ``_plane``.
@@ -1246,10 +1211,8 @@ class SkeletonSolver:
             traced.append((u[held].copy(), v[held].copy()))
             g, h = np.zeros((n+r, n), complex, order='F'), np.zeros((n+r, 2*r), complex, order='F')
             g[:n], g[n:] = d/col, v.T
-            part = self._by_block(index, dofs, np.abs(g[:n]))
-            self.column[index][:, np.searchsorted(self.tracers, dofs[held])] += part[:, held]
-            with self.turn:
-                self.sums[index] += self._by_block(index, dofs, part.T).T
+            if self.numbers:
+                self.numbers[index].leaf(c, dofs, cols, b)
             h[:n, r:] = u
             h[n+np.arange(r), np.arange(r)] = -1
             result.append(eliminate(g, h))
@@ -1609,22 +1572,14 @@ class SkeletonSolver:
             self.error.append(estimate)
             # The equations solved differ from the true ones and are solved with rounding.
             self.residual.append(estimate.residual+max(self.rounding))
-            # Beside a sharp resonance one direction makes up the inverse, whether or not a tracer is on it.
-            self.condition.append(self._condition(index, unit[place[by]][:, by]))
-            sizes = la.svdvals(sums, check_finite=False)
-            if sizes[1] < .1*sizes[0]:
-                self.condition[-1] = max(self.condition[-1], self.column[index].sum(0).max()*sizes[0]/PROBES)
+            if self.numbers:
+                number, size = self.numbers[index].estimate(unit[place[by]][:, by], probed(unit)[:, by])
+                # Beside a sharp resonance one direction makes up the inverse, whether or not a tracer is on it.
+                sizes = la.svdvals(sums, check_finite=False)
+                self.condition.append(max(number, size*sizes[0]/PROBES) if sizes[1] < .1*sizes[0] else number)
         self.stats['seconds']['final'] = time.perf_counter()-clock
         self.stats['elimination_error'] = max(self.rounding)
         return out
-
-
-def _balance_blocks(source):
-    """First unknown of every block that the other condition estimates balance, or just 0."""
-    from ghost_backend.twod.formulations.combined_regions import condition_balance_blocks
-    layout = getattr(source, 'layout', None)
-    blocks = condition_balance_blocks(layout) if layout is not None else None
-    return np.zeros(1, int) if blocks is None else blocks
 
 
 def _segment_distance(a0, a1, b0, b1):

@@ -3,9 +3,11 @@
     python report.py [--charts]
 
 ``results/matrix.jsonl``, ``results/fine.jsonl`` (1801 angles),
-``results/degree3.jsonl`` (P3 elements), ``results/sweep.jsonl`` (methods
-skeleton@TOL) and ``results/first.jsonl`` (``GHOST_SKELETON_TOLERANCE`` changed)
-come from matrix.py, and ``results/random.jsonl`` from fuzz.py.
+``results/degree3.jsonl`` (P3 elements), ``results/condition.jsonl`` (methods
+with +condition), ``results/sweep.jsonl`` (methods skeleton@TOL) and
+``results/first.jsonl`` (``GHOST_SKELETON_TOLERANCE`` changed) come from
+matrix.py, ``results/random.jsonl`` from fuzz.py and ``results/random_first.jsonl``
+from fuzz.py with ``GHOST_SKELETON_TOLERANCE`` changed.
 A star marks solves that the skeleton solver left to the default backend.
 """
 import argparse
@@ -48,6 +50,9 @@ def best(rows):
         if old:
             r = dict(r, **{k: min(r[k], old[k]) for k in ('peak_mib', 'cpu_seconds', 'seconds')})
         held[r['label']] = r
+    for held in out.values():       # dense LU as the package runs it; the whole matrix gave the reference
+        if 'dense-mirror' in held:
+            held['dense'] = dict(held.pop('dense-mirror'), error=None)
     return out
 
 
@@ -105,6 +110,17 @@ def tables():
     third = {case: row for (case, _), row in best(load('degree3.jsonl')).items()}
     if third:
         costs('P3 elements, 4 threads', third, NAMES, 'hmatrix')
+    numbers = {(case, degree): row for degree in (1, 3) for (case, _), row in
+               best([r for r in load('condition.jsonl') if r['degree'] == degree]).items()}
+    if numbers:
+        print('\n### With a condition number, 4 threads\n')
+        print('| case | elements | H-matrix (default): MiB / s / condition | Skeleton: MiB / s / condition | RAM | time |')
+        print('|---|---|---:|---:|---:|---:|')
+        for (case, degree), row in sorted(numbers.items(), key=lambda x: (x[0][1], size(x[1]))):
+            old, new = row['hmatrix+condition'], row['skeleton+condition']
+            print('| %s | P%d | %s | %s%s | %.1f× | %.1f× |' % (case, degree, *(
+                '{:,.0f} / {:,.0f} / {:.1e}'.format(r['peak_mib'], r['seconds'], r['condition']) for r in (old, new)),
+                '' if new['backend'] == 'cpu_skeleton' else '*', *(old[k]/new[k] for k in ('peak_mib', 'seconds'))))
     plans = [(r['planned_mib']/r['peak_mib'], c, t) for (c, t), row in data.items() for m, r in row.items()
              if m == 'skeleton' and r.get('planned_mib') and r['backend'] == 'cpu_skeleton']
     if plans:
@@ -136,6 +152,18 @@ def tables():
             print('| %.0e | %d | %d | %s |' % (start, len(rows), sum(r['factors'][0]['compressed']['solves'] > 1 for r in rows.values()),
                                                ' | '.join('%.2f×' % x for x in less)))
     fuzz = load('random.jsonl')
+    starts = {1e-10: fuzz}
+    for r in load('random_first.jsonl'):
+        starts.setdefault(r['start'], []).append(r)
+    if len(starts) > 1:
+        print('\n### Random problems by the tolerance of the first attempt\n')
+        print('| first attempt | scenes | served by the skeleton solver | solved twice or more | compared with dense LU | largest error, dB | largest error over estimate |')
+        print('|---:|---:|---:|---:|---:|---:|---:|')
+        for start, rows in sorted(starts.items()):
+            served = [r for r in rows if r.get('backend') == 'cpu_skeleton']
+            known = [(max(r['error_db']), guard(r)) for r in served if 'error_db' in r]
+            print('| %.0e | %d | %d | %d | %d | %.0e | %.2f |' % (start, len(rows), len(served), sum(max(r['solves']) > 1 for r in served), len(known),
+                  max(e for e, _ in known), max(e/g for e, g in known if e > 1e-9)))
     if fuzz:
         print('\n### Random problems at default settings\n')
         print('| family | scenes | compared with dense LU | served by the skeleton solver | median error, dB | 99 % | largest | above 1e-4 dB | above the estimate |')

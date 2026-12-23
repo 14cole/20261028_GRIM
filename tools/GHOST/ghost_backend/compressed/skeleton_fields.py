@@ -37,10 +37,11 @@ from ghost_backend.execution.options import environment_value
 from ghost_backend.execution.runtime import ScopedValue
 
 
-SAFETY = 10.        # the estimate is a sample: near a resonance 1 in 20 is ten times too small (see the study)
+SAFETY = 10.        # the estimate is a sample, up to 2.4 times too small on random bodies (see the study), and
+                    # far too small in thin walls and for weak scatterers, where the next one counts
 RESIDUAL = 5e-7     # half the default limit of the quality gate (residual_norm_max)
 CONDITION = 1e6     # its default limit of the condition number (condition_est_max)
-SURE = 5.           # of the estimate without signs, which was up to 3.9 times too small on 600 random fields
+SURE = 5.           # of the estimate without signs, which was up to 2.9 times too small on 701 random fields
 DOUBT = 4.          # by which the sampled condition number may be too small: it was .27 to 3.4 times the exact one
 SHIFT = .1          # largest relative change of the inverse for which first-order estimates count
 BACKWARD = 1e-11    # largest backward error of an elimination
@@ -165,15 +166,15 @@ class SharedSolve:
         self.reason, self.operators, self.sizes, self.space = '', None, (), None
         self.evidence = dict(operator='skeleton', tolerance=tolerance(), target_db=target(), solves=0)
 
-    def amplitudes(self, angles, observations):
+    def amplitudes(self, angles, observations, condition=False):
         """Fields [polarization, angle(, receiver)], or None if they miss the target (``reason``)."""
         from ghost_backend.execution.memory import release_free_heap
-        key = (angles.tobytes(), None if observations is None else observations.tobytes())
+        key = (angles.tobytes(), None if observations is None else observations.tobytes(), condition)
         if key != self.key:
             self.key, self.fields = key, None
             tol, finer = tolerance(), 0
             while True:
-                self.fields = self._attempt(angles, observations, tol, finer)
+                self.fields = self._attempt(angles, observations, tol, finer, condition)
                 if self.fields is None:     # its arrays go before anything else is priced and built
                     gc.collect()            # tracebacks and threads hold them in cycles
                     release_free_heap()
@@ -182,7 +183,7 @@ class SharedSolve:
                 tol, finer = min(tol, max(tol/100, TIGHTEST)), 2
         return self.fields
 
-    def _attempt(self, angles, observations, tol, finer):
+    def _attempt(self, angles, observations, tol, finer, condition):
         from ghost_backend.compressed.skeleton import SkeletonSolver
         from ghost_backend.compressed.skeleton_functionals import Unsupported
         from ghost_backend.execution.cpu import configured_batch_size
@@ -202,7 +203,8 @@ class SharedSolve:
         def run():
             solver = SkeletonSolver(self.oracle, self.xy, angles, observations, tol=tol, finer=finer,
                                     workers=workers, batch=min(BLOCK, configured_batch_size()),
-                                    checkpoint=self.checkpoint, space=min(.5*room(ledger), self.space))
+                                    checkpoint=self.checkpoint, space=min(.5*room(ledger), self.space),
+                                    condition=condition)
             admission = Admission(solver, self.sizes, 1.25 if finer else 1)
             self.sizes = admission.joined
             try:
@@ -290,7 +292,7 @@ class SkeletonOperator:
         """(amplitudes, relative residuals), or None when the error target is out of reach."""
         from ghost_backend.execution.cpu import configured_batch_size
         from ghost_backend.twod.solver import _record_dense_backend_event
-        fields = self.shared.amplitudes(np.asarray(angles, float), observations)
+        fields = self.shared.amplitudes(np.asarray(angles, float), observations, diagnostics is not None)
         if fields is None:
             return None
         if diagnostics is not None and not DOUBT*max(self.shared.condition) <= condition_limit():
@@ -419,9 +421,10 @@ def room(ledger, grown=0):
 def forecast(n, d, count, batch, threads, resources, reservation=math.inf):
     """Memory plan of a skeleton solve with as many threads as fit the ``reservation`` (bytes), at least one.
 
-    ``readmit`` prices the default operator if it takes over. On 17 scenes with
-    1, 2 and 4 threads the plan was 1.08 to 2 times the measured peak. The
-    solve may have begun with more threads, which hold relations while they wait.
+    ``readmit`` prices the default operator if it takes over. On the 17 scenes of
+    the study with 1 and 4 threads the plan was 1.12 to 1.85 times the measured
+    peak, and up to 1.94 times with P3 elements. The solve may have begun with
+    more threads, which hold relations while they wait.
     """
     from ghost_backend.compressed.memory import retained_overhead
     storage = resources['skeleton_storage']

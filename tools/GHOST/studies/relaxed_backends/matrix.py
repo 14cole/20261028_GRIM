@@ -10,7 +10,10 @@ the H-matrix at its default 1e-12 is the reference. Run it on a quiet machine:
 the load average at the start of each run is recorded. ``skeleton@1e-7`` is one
 solve at that tolerance, returned whatever its error estimate.
 ``hmatrix-batch64`` is the default backend with 64 instead of 256 angles at a
-time, as the skeleton solver takes at most 128.
+time, as the skeleton solver takes at most 128. ``dense`` factors the whole
+matrix, for an independent reference; ``dense-mirror`` is what the package does,
+which splits symmetric scenes of 3,072 unknowns or more. ``+condition`` after any
+of these requests a condition number, as the GUI does.
 """
 import argparse
 import json
@@ -26,6 +29,7 @@ for setting in ('tol=1e-8', 'leaf=64', 'rhs=1e-12', 'refine=1e-12', 'pre=1e-8', 
 SINGLE = ['--batch', '64', '--plugin', str(HERE/'tracks/single/plug.py')+':install']
 METHODS = {                         # factorization, environment, harness options
     'dense': ('dense', {}, []),
+    'dense-mirror': ('dense', {}, ['--mirror']),
     'hmatrix': ('compressed', {}, []),
     'hmatrix-batch64': ('compressed', {}, ['--batch', '64']),
     'hmatrix-loosened': ('compressed', {}, LOOSENED),
@@ -35,6 +39,9 @@ METHODS = {                         # factorization, environment, harness option
 
 
 def method_of(label):
+    if label.endswith('+condition'):
+        method, environment, extra = method_of(label[:-len('+condition')])
+        return method, environment, extra+['--condition']
     if '@' not in label:
         return METHODS[label]
     return 'compressed', {'GHOST_COMPRESSED_FORMAT': 'skeleton', 'GHOST_SKELETON_TOLERANCE': label.split('@')[1]}, [
