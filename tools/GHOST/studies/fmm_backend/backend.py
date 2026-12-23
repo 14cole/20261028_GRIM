@@ -52,9 +52,22 @@ class FMMFactor:
             evidence.append(self.event)
         operator.events.append(self.event)
         self.relative_residual = np.empty(0)
-        # Near coefficients alone bound ||A||_inf from below, which can only
-        # overstate a backward error.
-        self.matrix_inf = max(float(abs(block).sum(1).max()) for _, _, block in operator.near)
+        # Near coefficients alone bound both norms from below, which can only
+        # overstate a backward error. The equilibrated norm matters when trace
+        # and flux rows differ by orders of magnitude.
+        order, tree = operator.order, operator.tree
+        self.near = [(order[tree.start[k]:tree.stop[k]], np.concatenate([order[s:e] for s, e in ranges]), block)
+                     for k, ranges, block in operator.near]
+        self.row, self.column = np.empty(operator.n), np.zeros(operator.n)
+        self.matrix_inf = self.scaled_inf = 0.
+        for i, j, block in self.near:
+            magnitude = abs(block)
+            self.matrix_inf = max(self.matrix_inf, float(magnitude.sum(1).max()))
+            self.row[i] = magnitude.max(1)
+            self.column[j] = np.maximum(self.column[j], (magnitude/self.row[i, None]).max(0))
+        for i, j, block in self.near:
+            self.scaled_inf = max(self.scaled_inf, float(
+                ((abs(block)/self.column[j]).sum(1)/self.row[i]).max()))
         rng = np.random.default_rng(7)
         self.sample = np.sort(rng.choice(operator.n, min(SAMPLE_ROWS, operator.n), replace=False))
         self.exact = np.concatenate([operator.system.oracle.get(self.sample, np.arange(
@@ -62,13 +75,20 @@ class FMMFactor:
         if diagnostics is not None:
             self._condition()
 
-    def _measure(self, b):
-        size = np.max(abs(b), axis=0)
-        return lambda x, r, ids: np.max(abs(r), axis=0)/np.maximum(
-            self.matrix_inf*np.max(abs(x), axis=0)+size[ids], 1e-300)
+    def _measure(self, b, adjoint=False):
+        """Largest of the plain and equilibrated normwise backward errors, by column."""
+        row, column = (self.row, self.column) if not adjoint else (self.column, self.row)
+        size, scaled = np.max(abs(b), axis=0), np.max(abs(b)/row[:, None], axis=0)
+
+        def measure(x, r, ids):
+            x, r = abs(x), abs(r)
+            plain = r.max(0)/np.maximum(self.matrix_inf*x.max(0)+size[ids], 1e-300)
+            return np.maximum(plain, (r/row[:, None]).max(0)/np.maximum(
+                self.scaled_inf*(x*column[:, None]).max(0)+scaled[ids], 1e-300))
+        return measure
 
     def _solve(self, b, tolerance, adjoint=False):
-        x, report = krylov.refined(self.a, b, self.inverse, tolerance, measure=self._measure(b),
+        x, report = krylov.refined(self.a, b, self.inverse, tolerance, measure=self._measure(b, adjoint),
                                    adjoint=adjoint, steps=12, floor=REFINEMENT_FLOOR)
         if not report.converged:
             raise np.linalg.LinAlgError('The FMM solve did not reach its backward error.')
@@ -81,27 +101,18 @@ class FMMFactor:
     @timed_stage('condition_estimation')
     def _condition(self):
         """Equilibrated 1-norm condition, as for the other backends."""
-        operator, order = self.a, self.a.order
-        near = [(order[operator.tree.start[a]:operator.tree.stop[a]],
-                 np.concatenate([order[s:e] for s, e in ranges]), abs(block)) for a, ranges, block in operator.near]
-        # Scales from the near field: it holds each row's and column's largest entries.
-        row, column = np.empty(operator.n), np.zeros(operator.n)
-        for i, j, magnitude in near:
-            row[i] = magnitude.max(1)
-        for i, j, magnitude in near:
-            column[j] = np.maximum(column[j], (magnitude/row[i, None]).max(0))
+        operator, row, column = self.a, self.row, self.column
         starts = self.diagnostics.pop('condition_balance_blocks', None)
         if starts is not None:
             from ghost_backend.twod.formulations.combined_regions import _balance
             starts = np.asarray(starts, int)
             label = np.repeat(np.arange(len(starts)), np.diff(np.append(starts, operator.n)))
             partial = np.zeros((len(starts), operator.n))
-            for i, j, magnitude in near:
+            for i, j, block in self.near:
                 weight = np.zeros((len(starts), len(i)))
                 weight[label[i], np.arange(len(i))] = 1/row[i]
-                partial[:, j] += weight @ magnitude/column[j]
+                partial[:, j] += weight @ abs(block)/column[j]
             row, column, _ = _balance(partial, starts, row, column)
-        del near
         r, c = 1/row[:, None], 1/column[:, None]
         two = lambda z: np.asarray(z, complex).reshape(self.a.n, -1)
         wrap = lambda forward, back: LinearOperator((self.a.n, self.a.n), dtype=complex,
@@ -152,7 +163,7 @@ class FMMFactor:
         exact = np.max(abs(self.exact @ x-b[self.sample]), axis=0)/denominator
         self.event['max_sampled_backward_error'] = max(
             self.event['max_sampled_backward_error'], float(exact.max()))
-        return np.maximum(np.max(abs(residual), axis=0)/denominator, exact), exact
+        return np.maximum(self._measure(b)(x, residual, np.arange(b.shape[1])), exact), exact
 
 
 class FMMOperator(FMM):
@@ -184,7 +195,7 @@ class _Bound:
 # ``fast`` stores every translation, ``lean`` regenerates them for each product.
 # ``paired`` evaluates the TE and TM near fields in one pass, which holds both
 # operators in memory during the first solve.
-FAST = dict(engine='skeleton', fmm_tolerance=1e-12, leaf=150, inverse_tolerance=1e-6,
+FAST = dict(engine='skeleton', fmm_tolerance=1e-12, leaf=150, inverse_tolerance=1e-8,
             inverse_dtype=np.complex128, tolerance=3e-15, width=64, paired=True)
 LEAN = dict(FAST, engine='spectral')
 PROFILES = dict(fast=FAST, lean=LEAN)
