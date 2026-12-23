@@ -88,7 +88,9 @@ def execute(jobs, repeats, again):
             result = subprocess.run(command, capture_output=True, text=True, cwd=str(HERE))
             lines = [l for l in result.stdout.splitlines() if l.startswith('{')]
             if result.returncode or not lines:
-                lines.append(json.dumps(dict(failed=(result.stderr.strip().splitlines() or ['no output'])[-1][-400:])))
+                errors = result.stderr.strip().splitlines() or ['no output']
+                lines.append(json.dumps(dict(failed=errors[-1][-400:],
+                                             warnings=[l[-400:] for l in errors if 'Warning:' in l])))
             with RESULTS.open('a') as out:
                 for line in lines:
                     record = dict(json.loads(line), section=job['section'], label=job['method'],
