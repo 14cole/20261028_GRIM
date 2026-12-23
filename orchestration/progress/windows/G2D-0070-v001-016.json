@@ -1,0 +1,12 @@
+{
+  "id": "G2D-0070",
+  "revision": 1,
+  "sequence": 16,
+  "actor": "windows",
+  "expected": "d90908df72d7d2ee4ed3ab38307f1095de4ff575a6a94fcc4c48b23cf9ccb0c7",
+  "state": "running",
+  "at": "2026-12-23T06:19:12Z",
+  "summary": "All 120 fresh isolated duet and mantle Automatic timings linked to passing direct checks. Windows used dense through 10 GHz on both. Summed processes A/B/C seconds duet 219.86/206.14/206.09 then 218.89/205.27/205.44 and mantle 221.67/201.64/200.68 then 220.98/200.92/201.13. Native assembly explains most savings there. Isolated airfoil first round 666.82/621.63/583.32 with six LU points and four residual-only per arm.",
+  "evidence": "-",
+  "next": "Reverse airfoil order for the second round, reconcile worker time and memory with desktop, verify raw seals and publish sanitized tables for review."
+}
