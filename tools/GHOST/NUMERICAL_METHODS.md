@@ -742,14 +742,15 @@ orientation.
 corners and open ends, and up to 64 more on the panels at junctions, where more
 than two panels meet. The solver compares their coefficients and plane-wave
 moments with exact ones and derives two error estimates for every field. The
-first uses the solution at these unknowns. The second uses the norms of the
+first adds up the effect of the errors at these unknowns. The second adds up
+their magnitudes as if they could all align, and includes the norms of the
 solution and of its adjoint over all unknowns, which four random loads and four
 random sums carried through all merges provide. A solve is accepted if
 
-* ten times the first and three times the second estimate are within
+* ten times the first and five times the second estimate are within
   `GHOST_SKELETON_TARGET_DB` (default `1e-4` dB, for fields within 60 dB of the
   peak),
-* the inverse changes by at most a tenth, by the same norms,
+* the inverse changes by at most a tenth, by norms from the same sums,
 * the residual is within 5e-7, or half the limit of the quality gate if that is
   smaller, and
 * no elimination has a backward error above 1e-11.
@@ -766,13 +767,13 @@ has been admitted.
   candidate points until they determine every integral over its panels.
 * A sharp resonator may hold none of the sampled unknowns, and its couplings
   may dominate the error. The first estimate was 1,200 times too small for one
-  such body with a Q of 3e6. The second one sees it through the norms: it was 16
-  times too large there. On 622 random fields it was at most 2.3 times smaller
-  than an error above 1e-9 dB, and more often a hundred times larger. Sharp
+  such body with a Q of 3e6. The second one sees it through the norms: it was 30
+  times too large there. On 600 random fields it was at most 3.9 times smaller
+  than an error above 1e-9 dB, and usually five to ten times larger. Sharp
   resonances are therefore repeated or left to the default operator.
 * In walls about one panel thick around bodies much smaller than a wavelength
-  the first estimate can be 10 to 30 times too small. The second was always
-  larger than the error there.
+  the first estimate can be 10 to 30 times too small. The second was at most
+  1.4 times too small there.
 * `residual_norm_max` is the sampled residual of the exact equations for the
   represented solution, plus the backward error of the eliminations.
 * `condition_est_max` is sampled too, from sampled entries of the columns of

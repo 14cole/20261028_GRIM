@@ -199,6 +199,7 @@ FEW = lambda q: ([1, q-2], [q//2])      # points of the other panels: values, sl
 NEIGHBOUR = 120     # bytes that the search for close panels takes for each pair of the unknowns on them
 SIGHT = 8.          # panel lengths within which the cost of a cut is counted
 PROBES = 4          # random loads and sums of all unknowns
+SEEN = 3.           # largest ratio of a norm over all unknowns to its sampled value taken for chance
 ROUNDING = 1e-14    # of an interpolated value, relative to the sum of its terms
 WIDTH, FILL = .9, .7
 
@@ -568,16 +569,20 @@ class Estimate:
     single panels (``_leaf_points``). Near a sharp resonance a few unknowns
     can still dominate; ``skeleton_fields.SAFETY`` and ``whole`` are for that.
 
-    ``whole`` does not depend on what x and z are at the tracers. Errors dA
-    without order have a norm of about their Frobenius norm over the root of
-    the ``n`` unknowns (``spread``), and change a field by up to that times
-    |x| |z|. The norms come from random sums over all unknowns, so a resonator
-    without any tracer counts too. It is usually too large. ``spread`` times the Frobenius norm of the
-    ``inverse`` is about its relative change (``shift``): first-order estimates
-    hold while that is small. ``active`` leaves out the columns of pinned unknowns.
+    ``whole`` expects no help from signs. Errors dA without order change a field
+    by about S = (sum |z_i dA_ij x_j|^2)^1/2, and by up to root n times that if
+    x and z happen to follow them. The products matter: the equations with
+    large errors can be those with a small z, and |dA| |x| |z| would be a
+    thousand times too large. A resonator may hold no tracer. Random sums over
+    all unknowns tell the norms of x and z, and what exceeds ``SEEN`` times the
+    sampled norm meets the errors at their mean: dA without order has a norm of
+    about ``spread``, its Frobenius norm over the root of the ``n`` unknowns.
+    ``spread`` times the Frobenius norm of the ``inverse`` is about its relative
+    change (``shift``): first-order estimates hold while that is small.
+    ``active`` leaves out the columns of pinned unknowns.
     """
     def __init__(self, error, weight, scale, shape, n, active, inverse, rounding):
-        self.error, self.w, self.n, self.inverse = error, weight, n, inverse
+        self.error, self.w, self.n, self.inverse, self.rounding = error, weight, n, inverse, rounding
         self.spread = math.sqrt(np.sum((weight*weight.T*_square(error))[:, active])/n)+rounding
         self.shift, self.whole = self.spread*inverse, np.empty(shape, np.float32)
         norm = math.sqrt(np.sum(weight[:, 0]*scale**2))
@@ -595,19 +600,24 @@ class Estimate:
 
     def fields(self, at, density, gap, adjoint, output, size, adjoint_size):
         """The fields ``at``: one receiver per angle, or all pairs. The sizes are norms over all unknowns."""
-        pair, rms = np.multiply if self.size.ndim == 1 else np.outer, lambda x: np.sqrt(np.sum(self.w*_square(x), 0)/self.n)
-        self.whole[at] = pair(self.spread*size+rms(gap), adjoint_size)+pair(size, rms(output))
         w, square = self.w, _square
-        rule = 'ia,ia->a' if self.size.ndim == 1 else 'ia,ir->ar'
+        pair, rule = (np.multiply, 'ia,ia->a') if self.size.ndim == 1 else (np.outer, 'ia,ir->ar')
 
         def field(error, gap, output, density, adjoint):
             return np.einsum(rule, error @ density+gap, adjoint)+np.einsum(rule, density, output)
-        size = np.abs(field(self.error, gap, output, w*density, w*adjoint))
+        found = np.abs(field(self.error, gap, output, w*density, w*adjoint))
         total = field(np.abs(self.error), np.abs(gap), np.abs(output), w*np.abs(density), w*np.abs(adjoint))
         squares = square(self.error), square(gap), square(output)
-        self.sums += (np.sum(size**2), np.sum(field(*squares, square(w*density), square(w*adjoint))),
-                      np.sum(field(*squares, w*square(density), w*square(adjoint))))
-        self.size[at], self.bound = size, np.maximum(self.bound, total.max())       # a NaN stays
+        x, z = w*square(density), w*square(adjoint)
+        alone = field(*squares, x, z)
+        self.sums += np.sum(found**2), np.sum(field(*squares, square(w*density), square(w*adjoint))), np.sum(alone)
+        self.size[at], self.bound = found, np.maximum(self.bound, total.max())      # a NaN stays
+        error = np.einsum(rule, squares[0] @ x, z)
+        rms, unseen = lambda y: np.sqrt(np.sum(w*y, 0)/self.n), lambda norm, sampled: np.sqrt(
+            np.maximum(norm**2-SEEN**2*np.sum(sampled, 0), 0))
+        self.whole[at] = (np.sqrt(self.n*error)+np.sqrt(np.maximum(alone-error, 0))+self.rounding*pair(size, adjoint_size)
+                          + pair(unseen(size, x), self.spread*adjoint_size+rms(squares[2]))
+                          + pair(self.spread*size+rms(squares[1]), unseen(adjoint_size, z)))
 
     @property
     def factor(self):

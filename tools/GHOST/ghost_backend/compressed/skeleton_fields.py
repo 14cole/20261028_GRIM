@@ -12,8 +12,9 @@ Defaults are unchanged.
 
 ``GHOST_SKELETON_TOLERANCE`` (1e-10) is the relative interpolation tolerance.
 The solver makes two estimates of its field error from a sample of true
-coefficients: from the solution at the sampled unknowns, and from its norm over
-all unknowns, which a resonator outside the sample cannot escape. A solve is
+coefficients: one from their effect at the sampled unknowns, and one without
+regard to signs that includes the norm of the solution over all unknowns, which
+a resonator outside the sample cannot escape. A solve is
 accepted if ``SAFETY`` times the first and ``SURE`` times the second are below
 ``GHOST_SKELETON_TARGET_DB`` (1e-4 dB, for fields within 60 dB of the peak), its
 sampled residual passes the quality gate of the run and no elimination has a
@@ -37,7 +38,7 @@ from ghost_backend.execution.runtime import ScopedValue
 SAFETY = 10.        # the estimate is a sample: near a resonance 1 in 20 is ten times too small (see the study)
 RESIDUAL = 5e-7     # half the default limit of the quality gate (residual_norm_max)
 CONDITION = 1e6     # its default limit of the condition number (condition_est_max)
-SURE = 3.           # of the estimate from norms, which was up to 2.3 times too small on 600 random fields
+SURE = 5.           # of the estimate without signs, which was up to 3.9 times too small on 600 random fields
 DOUBT = 4.          # by which the sampled condition number may be too small: it was .25 to 1.7 times the exact one
 SHIFT = .1          # largest relative change of the inverse for which first-order estimates count
 BACKWARD = 1e-11    # largest backward error of an elimination

@@ -238,6 +238,50 @@ class LinearAlgebra(unittest.TestCase):
         self.assertLess(estimate.whole.max(), 30*true.max())
         self.assertTrue(.5 < estimate.shift/np.linalg.norm(la.solve(a, error)) < 2)
 
+    def test_estimate_from_norms_where_two_kinds_of_unknowns_meet(self):
+        # The equations with the large errors have a small adjoint solution, as between currents and
+        # fields of a conductor in a body. The product of the norms would be 1,000 times too large.
+        rng = np.random.default_rng(7)
+        n, few = 600, 60
+        size = np.where(np.arange(n) % 2, 1e3, 1.)[:, None]
+        error, x, z = size*random_matrix(rng, n, n), random_matrix(rng, n, 5), random_matrix(rng, n, 5)/size**2
+        true = np.abs(np.sum(z*(error @ x), 0))
+        at = np.sort(rng.choice(n, few, replace=False))
+        nothing, norm = np.zeros((few, 5)), lambda x: np.linalg.norm(x, axis=0)
+        estimate = sk.Estimate(error[np.ix_(at, at)], np.full((few, 1), n/few), np.ones(few), (5,), n, np.ones(few, bool), 1., 0.)
+        estimate.fields(np.arange(5), x[at], nothing, z[at], nothing, norm(x), norm(z))
+        self.assertTrue(np.all(estimate.whole > true), (estimate.whole, true))
+        self.assertLess(estimate.whole.max(), 100*true.max())
+        self.assertGreater((estimate.spread*norm(x)*norm(z)).min(), 1000*true.max())
+
+    def test_parts_of_the_estimate_from_norms(self):
+        rng = np.random.default_rng(8)
+        n, few, noise = 500, 50, lambda *shape: random_matrix(rng, *shape)
+        x, z, weight = noise(few, 4), noise(few, 3), np.full((few, 1), n/few)
+        norm, none = lambda y: np.sqrt(np.sum(weight*np.abs(y)**2, 0)), np.zeros((few, few))
+
+        def whole(error=none, gap=none[:, :4], output=none[:, :3], rounding=0., more=(1, 1)):
+            estimate = sk.Estimate(error, weight, np.ones(few), (4, 3), n, np.ones(few, bool), 1., rounding)
+            estimate.fields((slice(None), slice(None)), x, gap, z, output, more[0]*norm(x), more[1]*norm(z))
+            for i in range(4):          # all pairs of directions are what single pairs are
+                one = sk.Estimate(error, weight, np.ones(few), (3,), n, np.ones(few, bool), 1., rounding)
+                every = lambda y: np.repeat(y[:, i:i+1], 3, 1)
+                one.fields(slice(None), every(x), every(gap), z, output, more[0]*norm(every(x)), more[1]*norm(z))
+                np.testing.assert_allclose(estimate.whole[i], one.whole, rtol=1e-5)
+                np.testing.assert_allclose(estimate.size[i], one.size, rtol=1e-5)
+            return estimate.whole
+        alone = lambda y, u: np.sqrt((weight*np.abs(y)**2).T @ np.abs(u)**2)
+        gap, output = noise(few, 4), noise(few, 3)
+        np.testing.assert_allclose(whole(gap=gap), alone(gap, z), rtol=1e-5)
+        np.testing.assert_allclose(whole(output=output), alone(x, output), rtol=1e-5)
+        np.testing.assert_allclose(whole(rounding=.1), .1*np.outer(norm(x), norm(z)), rtol=1e-5)
+        error = noise(few, few)
+        same = whole(error)
+        np.testing.assert_allclose(same, whole(error, more=(sk.SEEN, sk.SEEN)), rtol=1e-3)
+        for more in ((20, 1), (1, 20)):         # a norm that the sampled unknowns do not account for
+            ratio = whole(error, more=more)/same
+            self.assertTrue(15 < ratio.min() and ratio.max() < 30, (more, ratio))
+
 
 class Kernels(unittest.TestCase):
     def test_expansion_for_large_arguments(self):
@@ -632,7 +676,7 @@ class Scenes(unittest.TestCase):
             self.assertEqual((meta['linear_backend'], evidence_of(meta)['solves']), ('cpu_skeleton', 1))
             error = error_db(fields, reference)
             self.assertLess(error.max(), 2e-5)
-            self.assertTrue(np.all(error < 3*np.array(evidence_of(meta)['error_from_norms_db'])))
+            self.assertTrue(np.all(error < skeleton_fields.SURE*np.array(evidence_of(meta)['error_from_norms_db'])))
 
     def test_poor_candidates_are_completed(self):
         # One value and one slope per panel do not determine its moments; no error estimate is needed to see that.
@@ -840,9 +884,9 @@ class Acceptance(unittest.TestCase):
 
     def test_error_from_norms_decides(self):
         # A resonator that the sample missed.
-        for whole in (3.4e-5, (3.4e-5, 0), (0, 3.4e-5)):
+        for whole in (2.1e-5, (2.1e-5, 0), (0, 2.1e-5)):
             self.assertEqual(self.attempts(whole=whole), ([(1e-10, 0), (1e-11, 2)], False))
-        self.assertEqual(self.attempts(whole=3.3e-5), ([(1e-10, 0)], True))
+        self.assertEqual(self.attempts(whole=1.9e-5), ([(1e-10, 0)], True))
 
     def test_change_of_the_inverse_decides(self):
         # First-order estimates mean nothing beyond.
