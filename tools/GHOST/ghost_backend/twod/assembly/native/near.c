@@ -782,3 +782,150 @@ EXPORT int ghost_p1_interval(int a,int b,int obs,int sg,int dg,const double *g,
     }
     return 0;
 }
+
+/* P2/P3 full panels sharing an endpoint. Keep both Duffy halves and the
+   caller's discrete quadrature. Since r=u*|a*do-b*ds|, all radial samples
+   of each series term can be reduced once per rule. R[j], T[j] integrate
+   u^(j-1) and u^(j-1) log(u), including the Duffy Jacobian. */
+static void reverse_powers(Z *v, int stride) {
+    Z a=v[0], b=v[stride], c=v[2*stride], d=v[3*stride];
+    v[stride]=a-b;
+    v[2*stride]=a-2*b+c;
+    v[3*stride]=a-3*b+3*c-d;
+}
+
+EXPORT int ghost_poly_shared(int count,int order,double re,double im,
+    int obs,int rev_o,int rev_s,const double *t,const double *w,
+    const double *doo,const double *ds,const double *normal,const double *scale,Z *result) {
+    const double k=hypot(re,im);
+    if(count<1 || count>65536 || order<2 || order>MAX_ORDER ||
+       !(re>0 && im<=0 && k>=1e-30 && k<=1e30) ||
+       !t || !w || !doo || !ds || !normal || !scale || !result) return 1;
+    enum { RADIAL=2*M+8 };
+    double R[RADIAL]={0}, T[RADIAL]={0};
+    for(int i=0;i<order;i++) {
+        if(!(t[i]>0 && t[i]<1)) return 1;
+        double v=t[i], u=(v*v)*(v*v), l=log(u), h=4*v*v*v*w[i];
+        for(int j=0;j<RADIAL;j++,h*=u) { R[j]+=h; T[j]+=h*l; }
+    }
+    const Z direction=(re+I*im)/k, base=-direction*direction;
+    const Z lead=pi2inv*(gamma0+I*atan2(im,re))+.25*I;
+    Z c[M+1], constant[M+1];
+    double harmonic=0;
+    c[0]=1;
+    for(int m=0;m<=M;m++){
+        if(m) { c[m]=c[m-1]*base/(m*m); harmonic+=1./m; }
+        constant[m]=lead-pi2inv*harmonic;
+    }
+    for(int e=0;e<count;e++){
+        Z out[32]={0};
+        const int ix=2*e;
+        for(int half=0;half<2;half++) for(int v=0;v<order;v++){
+            double a=half?t[v]:1., b=half?1.:t[v];
+            double dx=a*doo[ix]-b*ds[ix], dy=a*doo[ix+1]-b*ds[ix+1];
+            double r2=dx*dx+dy*dy, z=.25*k*k*r2;
+            /* At |kr|<=2 the first omitted J0 term is <=1/(13!)^2.
+               Outside that range use the general Hankel evaluator. */
+            if(!(z>0 && z<=1 && r2>0)) return 2;
+            double projection=(obs?1.:-1.)*(dx*normal[ix]+dy*normal[ix+1])/r2;
+            double logpart=.5*pi2inv*log(z), power=1.;
+            Z sg[7]={0}, dg[7]={0};
+            for(int m=0;m<=M;m++,power*=z){
+                int n=2*m;
+                Z term=c[m]*power, A=term*(constant[m]+logpart), B=pi2inv*term;
+                Z C=n*A+B, D=n*B;
+                for(int p=0;p<7;p++){
+                    sg[p]+=A*R[n+p+1]+B*T[n+p+1];
+                    dg[p]+=C*R[n+p]+D*T[n+p];
+                }
+            }
+            double wa=w[v];
+            for(int i=0;i<4;i++,wa*=a){
+                double wb=wa;
+                for(int j=0;j<4;j++,wb*=b){
+                    out[4*i+j]+=wb*sg[i+j];
+                    out[16+4*i+j]+=wb*projection*dg[i+j];
+                }
+            }
+        }
+        for(int block=0;block<=16;block+=16){
+            if(rev_o) for(int j=0;j<4;j++) reverse_powers(out+block+j,4);
+            if(rev_s) for(int i=0;i<4;i++) reverse_powers(out+block+4*i,1);
+        }
+        for(int i=0;i<32;i++){
+            Z val=scale[e]*out[i];
+            if(!isfinite(creal(val)) || !isfinite(cimag(val))) return 3;
+            result[32*e+i]=val;
+        }
+    }
+    return 0;
+}
+
+/* Nested regular waves. Stop at each rescaling boundary so that NumPy
+   still owns normalization, magnitude and the Bessel anchor values. */
+#define REC_ARGS int size, int m, int hi, int lo, const cplx *q, cplx *after, cplx *now, cplx *out
+#define REC_CALL size, m, hi, lo, q, after, now, out
+INLINE void recur_impl(REC_ARGS, int fused) {
+    cplx *a=after, *b=now;
+    for(int n=hi;n>=lo;n--){
+        double inv=1./(n*(n+1.));
+        for(int j=0;j<size;j++){
+            cplx h={q[j].re*inv, q[j].im*inv};
+            a[j]=cadd(b[j],cmul(h,a[j],fused));
+        }
+        if(n-1<=m) memcpy(out+(int64_t)(n-1)*size,a,sizeof(*a)*size);
+        cplx *tmp=a; a=b; b=tmp;
+    }
+}
+#if GHOST_HAVE_FUSED
+static FMA_TARGET void recur_fused(REC_ARGS) { recur_impl(REC_CALL,1); }
+#endif
+EXPORT int ghost_wave_recur(REC_ARGS, int fused) {
+    if(size<1 || lo<1 || hi<lo || hi>65535 || m<1 || m>=65535 ||
+       !q || !after || !now || !out) return 1;
+#if GHOST_HAVE_FUSED
+    if(fused) { recur_fused(REC_CALL); return 0; }
+#endif
+    if(fused) return 1;
+    recur_impl(REC_CALL,0);
+    return 0;
+}
+
+/* Fuse generation of both angular signs with the eight-point Gauss
+   contraction. No arrays of powers or expanded per-entry waves. */
+#define MOM_ARGS int nelem, int entries, int orders, const cplx *z, const cplx *y, \
+                 const int64_t *index, const double *w, cplx *gp, cplx *gm
+#define MOM_CALL nelem, entries, orders, z, y, index, w, gp, gm
+INLINE int moments_impl(MOM_ARGS, int fused) {
+    for(int64_t e=0;e<entries;e++){
+        if(index[e]<0 || index[e]>=nelem) return 1;
+        const cplx *x=z+8*index[e];
+        cplx powers[8];
+        for(int g=0;g<8;g++) powers[g]=creal_(1.);
+        for(int64_t n=0;n<orders;n++){
+            const cplx *wave=y+8*(n*nelem+index[e]);
+            cplx p={0,0}, r={0,0};
+            for(int g=0;g<8;g++){
+                cplx u=powers[g], v={u.re,-u.im};
+                cplx a=cmul(u,wave[g],fused), b=cmul(v,wave[g],fused);
+                double h=w[8*e+g];
+                p.re+=a.re*h; p.im+=a.im*h;
+                r.re+=b.re*h; r.im+=b.im*h;
+                powers[g]=cmul(u,x[g],fused);
+            }
+            gp[e*orders+n]=p;
+            gm[e*orders+n]=r;
+        }
+    }
+    return 0;
+}
+#if GHOST_HAVE_FUSED
+static FMA_TARGET int moments_fused(MOM_ARGS) { return moments_impl(MOM_CALL,1); }
+#endif
+EXPORT int ghost_wave_moments(MOM_ARGS, int fused) {
+    if(nelem<1 || entries<1 || orders<1 || !z || !y || !index || !w || !gp || !gm) return 1;
+#if GHOST_HAVE_FUSED
+    if(fused) return moments_fused(MOM_CALL);
+#endif
+    return fused ? 1 : moments_impl(MOM_CALL,0);
+}

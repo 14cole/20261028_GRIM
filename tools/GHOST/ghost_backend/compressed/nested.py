@@ -10,6 +10,7 @@ bottom-up through the cluster tree. True coefficients are requested only at
 skeleton rows x skeleton columns.
 """
 import math
+from ghost_backend.twod.assembly.native import construction
 import numpy as np
 import scipy.linalg as la
 from scipy.special import hankel2, jv, j0, j1
@@ -192,22 +193,26 @@ class Waves:
         shape = z.shape
         z = z.ravel()
         y = regular(k*rho*np.abs(z), m+1)
-        up = np.empty((m+2, len(z)), complex); up[0] = 1
-        for i in range(1, m+2):
-            np.multiply(up[i-1], z, out=up[i])
-        plus, minus = up*y, up.conj()*y
         lw = self.length[elem]
         weight = (self.phi.T[:, None, :]*lw[None, :, None])           # local x elem x gauss
         local = f['local'][start]
         u, nw = f['u'][start], f['n'][start]
         rows = np.repeat(np.arange(len(dofs)), count)
         w = weight[local, inverse]                                       # entry x gauss
-        def gather(field):                                               # orders x points -> entries x orders
-            v = field.reshape(len(field), *shape)[:, inverse]            # orders x entry x gauss
-            return np.einsum('oeg,eg->eo', v, w)
         parts = np.zeros((total, 2*m+1), complex)
         need_u, need_n = np.any(u != 0), np.any(nw != 0)
-        gp, gm = gather(plus if need_n else plus[:m+1]), gather(minus if need_n else minus[:m+1])
+        native = construction.moments(z, y, inverse, w, m+2 if need_n else m+1) if shape[1] == 8 else None
+        if native is not None:
+            gp, gm = native
+        else:
+            up = np.empty((m+2, len(z)), complex); up[0] = 1
+            for i in range(1, m+2):
+                np.multiply(up[i-1], z, out=up[i])
+            plus, minus = up*y, up.conj()*y
+            def gather(field):                                               # orders x points -> entries x orders
+                v = field.reshape(len(field), *shape)[:, inverse]            # orders x entry x gauss
+                return np.einsum('oeg,eg->eo', v, w)
+            gp, gm = gather(plus if need_n else plus[:m+1]), gather(minus if need_n else minus[:m+1])
         if need_u:
             parts[:, m:] += u[:, None]*gp[:, :m+1]
             parts[:, :m] += u[:, None]*gm[:, m:0:-1]
@@ -235,19 +240,21 @@ def regular(x, m):
     big = float(np.max(np.abs(x))) if x.size else 0.
     top = int(max(m, big)) + 24 + int(4*big**(1/3.))
     q = -(x/2)**2
-    after, now = np.zeros(x.shape, complex), np.ones(x.shape, complex)
-    out = np.empty((m+1,)+x.shape, complex)
-    if top <= m:
-        out[top] = now
-    for n in range(top, 0, -1):
-        after, now = now, now + q/(n*(n+1.))*after
-        if n % 64 == 0:
-            scale = 1/np.maximum(np.abs(now), 1e-300)
-            after, now = after*scale, now*scale
-            if n <= m:
-                out[n:] *= scale
-        if n-1 <= m:
-            out[n-1] = now
+    out = construction.recurrence(q, m, top)
+    if out is None:
+        after, now = np.zeros(x.shape, complex), np.ones(x.shape, complex)
+        out = np.empty((m+1,)+x.shape, complex)
+        if top <= m:
+            out[top] = now
+        for n in range(top, 0, -1):
+            after, now = now, now + q/(n*(n+1.))*after
+            if n % 64 == 0:
+                scale = 1/np.maximum(np.abs(now), 1e-300)
+                after, now = after*scale, now*scale
+                if n <= m:
+                    out[n:] *= scale
+            if n-1 <= m:
+                out[n-1] = now
     real = np.isrealobj(x) or not np.any(np.imag(x))
     if real:
         r = np.real(x); a, b = j0(r), np.where(r > 1e-8, 2*j1(r)/np.where(r > 1e-8, r, 1), 1.)

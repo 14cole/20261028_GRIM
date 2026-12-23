@@ -32,10 +32,10 @@
     },
     {
       "path": "ghost_backend/twod/assembly/native/ghost_near.dll",
-      "bytes": 61952,
-      "sha256": "65bd078ec9f70a604b9b63eeaa690924ff3ef9339a0086c4eaca5415c43fd9cc",
+      "bytes": 70144,
+      "sha256": "08f2437e237f7a203f7aa3f95e47080125fac19b996585b44fd96376495a5631",
       "source": "ghost_backend/twod/assembly/native/near.c",
-      "source_sha256": "e9e776e7ad57e8d1afa532b9e847b315245b09cc234e22728c37cc92200e9d14",
+      "source_sha256": "5b1b203f4b63c6d2870bf31560eebe31bccf4cac583bdf341ec7306bb478d523",
       "required_exports": [
         "ghost_near_box_arguments",
         "ghost_near_box_blocks",
@@ -46,7 +46,10 @@
         "ghost_near_has_fused",
         "ghost_p1_touching",
         "ghost_p1_separated",
-        "ghost_p1_interval"
+        "ghost_p1_interval",
+        "ghost_poly_shared",
+        "ghost_wave_recur",
+        "ghost_wave_moments"
       ],
       "coff_timestamp": 0
     },

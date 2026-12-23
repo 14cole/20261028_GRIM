@@ -48,10 +48,10 @@
     },
     {
       "path": "ghost_backend/twod/assembly/native/libghost_near.so",
-      "bytes": 77824,
-      "sha256": "516d270d663bae523d94795c36f888411595fbf57d7b2900f845416d9c53c570",
+      "bytes": 90376,
+      "sha256": "4736f556d9d0bb08ea2585d2a127ff66546f1754b91d52e684e7f3f31113a6ea",
       "source": "ghost_backend/twod/assembly/native/near.c",
-      "source_sha256": "e9e776e7ad57e8d1afa532b9e847b315245b09cc234e22728c37cc92200e9d14",
+      "source_sha256": "5b1b203f4b63c6d2870bf31560eebe31bccf4cac583bdf341ec7306bb478d523",
       "required_exports": [
         "ghost_near_box_arguments",
         "ghost_near_box_blocks",
@@ -62,13 +62,18 @@
         "ghost_near_has_fused",
         "ghost_p1_touching",
         "ghost_p1_separated",
-        "ghost_p1_interval"
+        "ghost_p1_interval",
+        "ghost_poly_shared",
+        "ghost_wave_recur",
+        "ghost_wave_moments"
       ],
       "needed_libraries": [
-        "libm.so.6"
+        "libm.so.6",
+        "libc.so.6"
       ],
       "required_symbol_versions": [
         "GLIBC_2.2.5",
+        "GLIBC_2.14",
         "GLIBC_2.29",
         "GLIBC_2.35"
       ]

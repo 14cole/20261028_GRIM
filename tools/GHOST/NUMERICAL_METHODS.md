@@ -978,3 +978,32 @@ material side for conductor surfaces. Invalid incidence is rejected before
 operator construction. Dielectric IDs 900000 and above are reserved for
 solver-owned virtual sheet regions; user dielectric IDs must be 1–899999.
 This prevents a material definition from being silently interpreted as air.
+
+## Native construction in the RC1 follow-up
+
+The nested H-matrix builds regular cylindrical waves by downward recurrence.
+The optional near library evaluates the recurrence between the same 64-order
+rescaling points. NumPy still supplies the scales and normalizes the result
+against the Bessel anchors. For each panel entry the C contraction holds
+eight complex powers, generates the positive and negative modes and adds the
+weighted values in Gauss order. It avoids the power table and the two
+expanded wave tables. Skeleton selection, rank limits, validation, inverse
+construction and the stopping rules are unchanged.
+
+For coincident endpoints of full polynomial panels, each Duffy half has
+separation vector `u d(v)`. At a fixed angular node, a monomial of total
+degree p contributes a radial factor `u^p`. The cylindrical series has
+terms of the form `u^(2m) (A + B log(u))` for m from 0 through 12. The
+directional derivative uses `u^(2m-1) (2m A + B + 2m B log(u))` times the
+signed normal projection of d divided by its squared length. The code sums
+the powers and log powers at the original discrete radial nodes once per
+chunk. Reversing endpoint coordinates is a binomial change of basis.
+
+This calculation requires a positive real part and nonpositive imaginary
+part of the wavenumber, and dimensionless distance at most 2 throughout the
+angular rule. At that bound the next J0 series coefficient has magnitude
+at most 1/(13!)². This coefficient alone does not bound the field error.
+The low/high order comparison still runs. Angular grading, split intervals,
+self terms, disjoint panels and out-of-range arguments keep the existing
+rules. An absent native export selects the Python implementation. The
+change in summation order can affect the last digits of polynomial entries.

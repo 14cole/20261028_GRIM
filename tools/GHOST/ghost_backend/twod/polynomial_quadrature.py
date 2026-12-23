@@ -577,6 +577,21 @@ def _evaluate_chunk(tasks, pairs, k, obs_derivative, order, kind, shared, table=
                         None, None, k, obs_derivative, order, kind, shared, table, geometry,
                         pair_ids[members], iv[members], nodes=rule)
             return moments
+        # Only the ordinary rule at a coincident endpoint separates in u.
+        # Preserve angle grading, near gaps and recursively split intervals.
+        if np.all(iv == (0., 1., 0., 1.)):
+            from ghost_backend.twod.assembly.native import construction
+            from ghost_backend.twod.operators import _get_quadrature
+            eo = p0o + (oa if shared[0] else ob) * seg_o
+            es = p0s + (sa if shared[1] else sb) * seg_s
+            roundoff = 64 * np.finfo(float).eps * np.maximum.reduce(
+                [np.linalg.norm(eo, axis=1), np.linalg.norm(es, axis=1), obs_length, src_length])
+            if np.all(np.linalg.norm(eo - es, axis=1) <= roundoff):
+                normal = (geometry.obs_normal if obs_derivative else geometry.src_normal)[pair_ids]
+                moments = construction.shared(k, obs_derivative, shared, *_get_quadrature(order),
+                                              do, ds, normal, obs_length * src_length)
+                if moments is not None:
+                    return moments
     x0, y0, weight = _nodes(order, kind != 'regular') if nodes is None else nodes
     mirror = kind == 'same' and nodes is None
     if kind == 'same':
