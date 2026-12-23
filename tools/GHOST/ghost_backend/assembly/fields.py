@@ -327,7 +327,8 @@ def _load_grim_sample(path, frequency, azimuth, elevation, cancel_check=lambda: 
         metadata_keys = ("azimuths", "elevations", "frequencies", "polarizations",
                          "units", "power_domain", "rcs_domain",
                          "grim_format_version", "storage_kind", "storage_domain",
-                         "raw_complex_amplitude_preserved", "polarization_alias_primary")
+                         "raw_complex_amplitude_preserved", "polarization_alias_primary",
+                         "polarization_basis")
         d = {key: data[key] for key in metadata_keys if key in data.files}
         fields = [key for key in ("rcs_complex", "rcs_power", "rcs_phase", "rcs_amp_real", "rcs_amp_imag")
                   if key in data.files]
@@ -400,6 +401,86 @@ def _metadata_text(grim: 'Dict[str, Any]', key: 'str', label: 'str',
     return value
 
 
+# Radar-frame V/H bases that Assembly can use for a 3-D body response. H is the
+# same unit vector (+azimuth) in both. V is not: Assembly's radar basis points V
+# toward decreasing elevation (theta-hat, as SENTRi and GHOST store it), while
+# GRIM's conic conversion points V toward increasing elevation. Swapping one for
+# the other leaves VV and HH alone and changes the sign of VH and HV.
+ASSEMBLY_POLARIZATION_BASIS = "earth V/H"
+_V_DOWN_POLARIZATION_BASES = frozenset(
+    {ASSEMBLY_POLARIZATION_BASIS, "radar earth-frame V/H", "VV/HH/VH"})
+V_UP_POLARIZATION_BASIS = "grim_conic_spherical_vh_v1"
+
+
+def _units_polarization_basis(metadata, label):
+    if "units" not in metadata:
+        return ""
+    try:
+        units = json.loads(_metadata_text(metadata, "units", label, required=False) or "{}")
+    except (TypeError, ValueError):
+        return ""
+    return str(units.get("polarization_basis") or "").strip() if isinstance(units, dict) else ""
+
+
+def declares_v_up_basis(metadata, label):
+    """True when a body states GRIM's V-up conic basis.
+
+    The file's own tag decides; its units record counts only without one (CSV
+    imports write the basis there).
+    """
+    basis = _metadata_text(metadata, "polarization_basis", label, required=False)
+    return (basis or _units_polarization_basis(metadata, label)) == V_UP_POLARIZATION_BASIS
+
+
+def in_assembly_polarization_basis(payload, label):
+    """Return a body payload whose cross-pol sign matches Assembly's V/H basis.
+
+    A payload that declares GRIM's V-up conic basis gets VH and HV negated in
+    every stored form of the field, and is relabeled. All other payloads are
+    returned unchanged, including untagged ones: nothing is guessed.
+    """
+    if not declares_v_up_basis(payload, label):
+        if _units_polarization_basis(payload, label) == V_UP_POLARIZATION_BASIS:
+            payload = dict(payload)
+            _record_metadata_advisory(
+                payload,
+                f"{label}: states two V/H bases with opposite V directions; its "
+                "polarization_basis tag was used, so the sign of VH and HV is "
+                "unverified. Rebuild it from its sources if cross-pol matters.")
+        return payload
+    result = dict(payload)
+    cross = [index for index, value in enumerate(np.asarray(payload["polarizations"]).ravel())
+             if str(value).strip().upper() in {"VH", "HV"}]
+    if cross:
+        for key in ("_amp", "rcs_amp_real", "rcs_amp_imag"):
+            if key in result:
+                values = np.array(result[key], copy=True)
+                values[..., cross] = -values[..., cross]
+                result[key] = values
+        if "rcs_phase" in result:
+            phase = np.array(result["rcs_phase"], copy=True)
+            turned = phase[..., cross].astype(float)
+            phase[..., cross] = np.where(turned > 0.0, turned - math.pi, turned + math.pi)
+            result["rcs_phase"] = phase
+    result["polarization_basis"] = np.asarray(ASSEMBLY_POLARIZATION_BASIS)
+    if "units" in result:
+        try:
+            units = json.loads(_metadata_text(result, "units", label, required=False) or "{}")
+        except (TypeError, ValueError):
+            units = None
+        if isinstance(units, dict) and "polarization_basis" in units:
+            units["polarization_basis"] = ASSEMBLY_POLARIZATION_BASIS
+            result["units"] = np.asarray(json.dumps(units, sort_keys=True))
+    _record_metadata_advisory(result, polarization_conversion_note(label))
+    return result
+
+
+def polarization_conversion_note(label):
+    return (f"{label}: converted from GRIM's conic V/H basis (V toward increasing "
+            "elevation) to Assembly's radar V/H basis; VH and HV changed sign, VV "
+            "and HH did not.")
+
+
 def _validate_optional_field_tags(metadata, label, *, point=False):
     """Reject contradictory redundant declarations at every field boundary."""
     time_sign = _metadata_text(metadata, "time_convention", label, required=False)
@@ -407,7 +488,7 @@ def _validate_optional_field_tags(metadata, label, *, point=False):
         raise ValueError(f"{label}: time_convention={time_sign!r} contradicts required exp(+jwt).")
     basis = _metadata_text(metadata, "polarization_basis", label, required=False)
     allowed = ({"cavity theta/phi", POINT_PATTERN_FRAME_CONVENTION} if point
-               else {"earth V/H", "radar earth-frame V/H", "VV/HH/VH", "grim_conic_spherical_vh_v1"})
+               else _V_DOWN_POLARIZATION_BASES | {V_UP_POLARIZATION_BASIS})
     if basis and basis not in allowed:
         raise ValueError(f"{label}: polarization_basis={basis!r} contradicts the required field frame.")
 
@@ -449,8 +530,9 @@ def _assume_field_metadata(metadata, label, expected, *, strict=False):
             got = "<non-scalar annotation>"
         equivalent = {required}
         if key == "polarization_basis":
-            equivalent = ({"earth V/H", "radar earth-frame V/H", "VV/HH/VH", "grim_conic_spherical_vh_v1"}
-                          if required == "earth V/H" else {required, POINT_PATTERN_FRAME_CONVENTION})
+            equivalent = (_V_DOWN_POLARIZATION_BASES
+                          if required == ASSEMBLY_POLARIZATION_BASIS
+                          else {required, POINT_PATTERN_FRAME_CONVENTION})
         if got and got not in equivalent:
             raise ValueError(
                 f"{label}: {key}={got!r} contradicts required {required!r}. "
@@ -4211,6 +4293,7 @@ def export_radar_grim(out_path: 'str', *,
         "rcs_amp_real": amp_real,
         "rcs_amp_imag": amp_imag,
         "complex_field_domain": RADAR_COMPONENT_FIELD_DOMAIN,
+        "polarization_basis": ASSEMBLY_POLARIZATION_BASIS,
     }
     if str(assembly_response_role).strip():
         payload["assembly_response_role"] = np.asarray(
@@ -4423,7 +4506,8 @@ def _validate_declared_coherent_base(
     radar-frame coherent semantics. Missing declarations are advisory by
     default; explicitly incompatible conventions are always rejected. The returned payload is a canonical
     in-memory view used only for validation and summation, with assumptions
-    recorded and complex samples unchanged.
+    recorded. Its complex samples are unchanged unless the file declares GRIM's
+    V-up conic basis, whose cross-pol sign is converted.
     """
     from ghost_backend.assembly.components import (
         COMPONENT_AMPLITUDE_CONVENTION,
@@ -4432,11 +4516,11 @@ def _validate_declared_coherent_base(
         validate_component_schema,
     )
 
-    candidate = dict(base_payload)
+    candidate = dict(in_assembly_polarization_basis(base_payload, label))
     if not allow_legacy_metadata:
         _validate_optional_field_tags(candidate, label)
     else:
-        _assume_field_metadata(candidate, label, {"time_convention": "exp(+jwt)", "polarization_basis": "earth V/H"})
+        _assume_field_metadata(candidate, label, {"time_convention": "exp(+jwt)", "polarization_basis": ASSEMBLY_POLARIZATION_BASIS})
     if "combine_role" in candidate:
         role = _metadata_text(candidate, "combine_role", label).strip().lower()
         if role != "coherent":
@@ -5483,9 +5567,11 @@ def add_features_to_monostatic_grim(
     else:
         from ghost_backend.assembly.components import validate_component_schema
         validate_component_schema(base_payload, label)
-        validated_base = base_payload
+        validated_base = in_assembly_polarization_basis(base_payload, label)
+    # Identify the body by its stored samples, before any basis conversion, so
+    # the Assembly tree recognizes the same file from its own copy.
     base_response_sha256 = assembly_response_physics_sha256(
-        validated_base, label
+        dict(validated_base, _amp=base_payload["_amp"]), label
     )
     grid = dict(radar_grid) if radar_grid is not None else embedded_grid
     if grid is None:
@@ -5549,6 +5635,10 @@ def add_features_to_monostatic_grim(
     new_provenance_record = {
         "schema": "ghost.workflow.coherent-feature-addition.v1",
         "source_monostatic_sha256": base_snapshot_sha256,
+        "vehicle_attitude_deg": {
+            key: float(grid.get(key, 0.0))
+            for key in ("axis_az_deg", "axis_el_deg", "roll_deg")
+        },
         "line_feature_count": int(len(placements)),
         "compact_feature_count": int(len(points)),
         "corner_estimate_count": int(len(corners)),
@@ -5735,7 +5825,7 @@ def add_features_to_monostatic_grim(
 
 
         payload = {key: value for key, value in base_payload.items() if not key.startswith("_")}
-        for key in ("time_convention", "polarization_basis", "phase_reference",
+        for key in ("time_convention", "polarization_basis", "phase_reference", "units",
                     "amplitude_convention", "complex_field_domain", "metadata_advisories_json"):
             if key in validated_base:
                 payload[key] = validated_base[key]

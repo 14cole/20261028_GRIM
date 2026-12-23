@@ -571,8 +571,11 @@ def _subdivide(segments: 'np.ndarray', max_len: 'float',
 def constant_normal_piece_length(segments, segment_normals):
     """One analytic piece per straight input segment, if its frame is constant.
 
-    This is valid only without spatial visibility masks or occlusion. A bent
-    polyline keeps each input segment; no geometry or phase is approximated.
+    The phase integral and the triangle shadow intervals are exact along a
+    straight piece, so neither needs a finer split. A sampled visibility mask
+    does. With body shadows, the caller must also check that one shadow offset
+    serves the whole segment. A bent polyline keeps each input segment; no
+    geometry or phase is approximated.
     """
     if segment_normals is None:
         return None
@@ -773,12 +776,15 @@ def expand_perimeter(segments: 'np.ndarray',
         visibility_starts = r0 + visibility_offset
         visibility_ends = visibility_starts + path_t_hat*dL[:, None]
 
-    def visible_phase(direction, full_phase):
-        rows, lo, hi = interval_query(visibility_starts, visibility_ends, direction,
-                                      cancel_check=cancel_check)
-        if (len(rows) == len(r0) and np.array_equal(rows, np.arange(len(r0)))
+    def visible_phase(direction, full_phase, lit):
+        # Unlit pieces have zero weight, so only the lit ones are traced.
+        traced = np.flatnonzero(lit)
+        rows, lo, hi = interval_query(visibility_starts[traced], visibility_ends[traced],
+                                      direction, cancel_check=cancel_check)
+        if (len(rows) == len(traced) and np.array_equal(rows, np.arange(len(traced)))
                 and np.all(lo == 0) and np.all(hi == 1)):
             return full_phase
+        rows = traced[rows]
         lengths = (hi-lo)*dL[rows]
         centers = (lo+hi)*0.5*dL[rows]
         beta = 2*k*(path_t_hat[rows]@direction)
@@ -888,7 +894,7 @@ def expand_perimeter(segments: 'np.ndarray',
         phase = (np.exp(2j * k * (r0 @ d)) * dL
                  * np.exp(1j * x) * np.sinc(x / math.pi))
         if exact_shadow:
-            phase = visible_phase(d, phase)
+            phase = visible_phase(d, phase, lit)
         e_tm_local, e_te_local = _transverse_seam_basis(
             frame_t_hat, b_hat, d
         )
@@ -979,7 +985,8 @@ def expand_perimeter(segments: 'np.ndarray',
         if exact_shadow:
             for local_index, direction in enumerate(batch_dirs):
                 if np.any(lit[:, local_index]):
-                    phase[:, local_index] = visible_phase(direction, phase[:, local_index])
+                    phase[:, local_index] = visible_phase(
+                        direction, phase[:, local_index], lit[:, local_index])
         tm_v, te_v, tm_h, te_h = _transverse_seam_projections_many(
             frame_t_hat,
             b_hat,

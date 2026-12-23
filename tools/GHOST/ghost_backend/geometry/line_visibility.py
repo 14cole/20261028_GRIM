@@ -31,6 +31,75 @@ def _union(intervals):
     return merged
 
 
+def skin_height_along_pieces(starts, ends, normals, parameters, skin_points,
+                             skin_normals, breaks):
+    """Highest skin along each straight line piece, measured from the piece.
+
+    A line on a curved, faceted skin runs slightly below the facets between its
+    ends. Traced from there, the facet it lies on would shadow it, so each piece
+    is lifted along its normal by the height returned here before tracing.
+
+    One straight segment is described by ``starts``/``ends``, its increasing
+    sample ``parameters`` (0 to 1), and the nearest skin point and facet normal
+    at every sample. ``breaks`` holds the piece boundaries (0 to 1) and
+    ``normals`` the unit normal of each piece. Between two samples the skin is
+    bounded by the two sampled facet planes, so a ridge between samples counts.
+
+    Returns ``(highest, lowest)``: signed heights along each piece's normal.
+    """
+    start, end = np.asarray(starts, float), np.asarray(ends, float)
+    normals = np.asarray(normals, float)
+    t = np.asarray(parameters, float)
+    points, facets = np.asarray(skin_points, float), np.asarray(skin_normals, float)
+    breaks = np.asarray(breaks, float)
+    # Split at both the samples and the piece boundaries.
+    cuts = np.unique(np.concatenate([t, breaks]))
+    cuts = cuts[np.concatenate([[True], np.diff(cuts) > 1e-12])]
+    cuts[0], cuts[-1] = 0.0, 1.0
+    low, high = cuts[:-1], cuts[1:]
+    middle = 0.5 * (low + high)
+    piece = np.clip(np.searchsorted(breaks, middle, side="right") - 1, 0, len(normals) - 1)
+    left = np.clip(np.searchsorted(t, middle, side="right") - 1, 0, len(t) - 2)
+    n = normals[piece]
+
+    def plane_height(sample):
+        """Height of one sampled facet plane at both ends of every interval."""
+        facet, point = facets[sample], points[sample]
+        along = np.sum(facet * n, axis=1)
+        steep = np.abs(along) < 0.2     # nearly parallel to the normal: use the point
+        divisor = np.where(steep, 1.0, along)
+        result = []
+        for at in (low, high):
+            position = start + (end - start) * at[:, None]
+            offset = point - position
+            flat = point - (start + (end - start) * t[sample][:, None])
+            result.append(np.where(steep, np.sum(flat * n, axis=1),
+                                   np.sum(offset * facet, axis=1) / divisor))
+        return result
+
+    a_low, a_high = plane_height(left)
+    b_low, b_high = plane_height(left + 1)
+    first, last = a_low - b_low, a_high - b_high
+    ridge = (first < 0.0) & (last > 0.0)
+    # Convex skin lies under both planes; a valley follows the higher one.
+    share = np.where(ridge, first / np.where(ridge, first - last, 1.0), 0.0)
+    crest = a_low + share * (a_high - a_low)
+    top = np.where(ridge, crest, np.maximum(np.maximum(a_low, b_low),
+                                            np.maximum(a_high, b_high)))
+    # Where the planes do not cross inside the interval, each is trusted only
+    # at its own sample.
+    apart = ~ridge & (first * last > 0.0)
+    top = np.where(apart, np.maximum(a_low, b_high), top)
+    bottom = np.where(ridge, np.minimum(a_low, b_high),
+                      np.where(apart, np.minimum(a_low, b_high),
+                               np.minimum(np.maximum(a_low, b_low), np.maximum(a_high, b_high))))
+    highest = np.full(len(normals), -np.inf)
+    lowest = np.full(len(normals), np.inf)
+    np.maximum.at(highest, piece, top)
+    np.minimum.at(lowest, piece, bottom)
+    return highest, lowest
+
+
 def visible_intervals(occluder, starts, ends, direction, cancel_check=None):
     if cancel_check is not None and cancel_check():
         raise InterruptedError("Line visibility canceled.")

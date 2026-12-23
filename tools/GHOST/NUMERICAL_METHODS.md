@@ -905,7 +905,8 @@ with `as_electric_line()`, then supply the residual TM/TE rotations. Automatic
 conversion and explicit conversion agree for co-pol and cross-pol fields.
 
 GUI assemblies use the native 180/0 preset. The legacy empirical preset
-remains available. Recipe version 7 distinguishes these new defaults: loading
+remains available. Recipe version 7 introduced these defaults, and version 8
+adds the nose azimuth of the body data. Loading
 version 5 or 6 preserves explicit settings and materializes missing settings
 as historical 166.9/-9.2, with a visible compatibility notice. Saved output
 provenance records each line's input coefficient convention and applied angles.

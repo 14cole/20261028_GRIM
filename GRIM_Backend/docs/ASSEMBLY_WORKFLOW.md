@@ -38,6 +38,26 @@ Choose a clean-body `.grim` file or an already loaded, saved response.
 | Normal coherent 3-D GRIM response | Uses its existing frequency and angle grid. The geometry section opens to request the matching STL/facet mesh for feature placement checks or shadowing. |
 | Body without enabled features | Can calculate a body-only baseline. |
 
+**Nose azimuth** is the azimuth in the body file at which the radar sees the
+nose (CAD +y). It places point, line, and wing features at the right azimuth and
+does not change the body data. Azimuth must increase from the nose toward the
+left side.
+
+| Body data | Nose azimuth |
+| --- | --- |
+| BoR response with an embedded profile | Leave blank; the file records it. |
+| Azimuth 0 is at the nose (GRIM and GHOST grids) | 0, or blank |
+| SENTRi, CST, or another theta/phi solver run in the CAD axes | 90, because phi starts at CAD +x |
+
+When the field is blank and the file does not record the value, Assembly uses 0
+and says so in the build warnings.
+
+Files store V in one of two opposite directions: GHOST, SENTRi, and Assembly
+point it down, and GRIM's conic conversion points it up. A body that declares the
+conic basis is converted when features are added, and Field + inputs that declare
+opposite directions are matched before they are added. VH and HV change sign; VV
+and HH do not. A file that declares no basis is used as stored.
+
 Mesh units are independent of placement units. A surface mesh supplies geometry;
 it is not a replacement for the body's electromagnetic response. Existing
 metadata, registration, and optional strict-library validation remain active.

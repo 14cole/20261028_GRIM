@@ -35,6 +35,7 @@ from PySide6.QtWidgets import (
     QWidget,
 )
 
+from GRIM_Backend.datasets.constants import CONIC_VH_BASIS_CONVENTION
 from GRIM_Backend.io.loaders import is_supported_path
 
 # MIME sent FROM the Datasets table TO the tree (single loaded dataset)
@@ -558,7 +559,11 @@ def _assembly_response_physics_sha256(grid) -> str:
         raise ValueError(
             "clean body raw amplitude arrays do not match its response grid"
         )
-    amplitude = np.asarray(real + 1j * imag, dtype=np.complex128)[..., order]
+    # Assemble by parts: ``real + 1j * imag`` turns a stored -0.0 into 0.0 and
+    # changes the digest of an unchanged file.
+    amplitude = np.empty(real.shape, dtype=np.complex128)
+    amplitude.real, amplitude.imag = real, imag
+    amplitude = amplitude[..., order]
 
     digest = hashlib.sha256()
     digest.update(b"ghost.assembly-base-response-physics-v1\0")
@@ -2965,6 +2970,98 @@ def _relabel_polarizations(grid, polarizations):
     )
 
 
+# V/H bases with the same H but opposite V directions. GHOST, SENTRi and the
+# Assembly builder store V toward decreasing elevation; GRIM's conic conversion
+# stores it toward increasing elevation. VV and HH agree, VH and HV differ in sign.
+_V_DOWN_BASES = frozenset({"earth v/h", "radar earth-frame v/h", "vv/hh/vh"})
+
+
+def _v_direction(grid) -> str | None:
+    basis = _declared_extra_scalar(grid, "polarization_basis")
+    if basis is None:
+        return None
+    text = str(_canonical_metadata_value("polarization_basis", str(basis)))
+    if text == CONIC_VH_BASIS_CONVENTION.casefold():
+        return "up"
+    return "down" if text in _V_DOWN_BASES else None
+
+
+def _with_polarization_basis(grid, basis):
+    """The same field in the V/H basis whose V points the other way."""
+
+    cross = [
+        index for index, label in enumerate(np.asarray(grid.polarizations).ravel())
+        if str(label).strip().upper() in _CROSS_POL_LABELS
+    ]
+    samples = grid._sample_kwargs()
+    extra = grid._exact_transform_extra(preserve_all=True)
+    for values in (
+        samples.get("rcs"), extra.get("rcs_amp_real"), extra.get("rcs_amp_imag")
+    ):
+        if values is not None:
+            for index in cross:
+                np.negative(values[..., index], out=values[..., index])
+    phase = samples.get("rcs_phase")
+    if phase is not None:
+        for index in cross:
+            turned = phase[..., index]
+            phase[..., index] = np.where(turned > 0, turned - np.pi, turned + np.pi)
+    units = copy.deepcopy(grid.units or {})
+    if "polarization_basis" in units:
+        units["polarization_basis"] = basis
+    extra["polarization_basis"] = basis
+    return grid._new_grid(
+        grid.azimuths,
+        grid.elevations,
+        grid.frequencies,
+        grid.polarizations,
+        **samples,
+        rcs_domain="power_phase",
+        units=units,
+        extra=extra,
+        _adopt_clean_arrays=True,
+    )
+
+
+def _match_cross_pol_signs(grids, names) -> tuple[list, list[str]]:
+    """Bring Field + inputs that declare opposite V directions to one basis.
+
+    Inputs are converted to the basis of the first one that declares it. An
+    undeclared basis is never guessed; it is reported when it matters.
+    """
+
+    grids = list(grids)
+    directions = [_v_direction(grid) for grid in grids]
+    has_cross = [bool(_cross_pol_labels(grid)) for grid in grids]
+    if "up" not in directions or sum(has_cross) < 2:
+        return grids, []
+    notes = []
+    first = next(index for index, value in enumerate(directions) if value)
+    target = str(_declared_extra_scalar(grids[first], "polarization_basis"))
+    for index, direction in enumerate(directions):
+        if direction is None or direction == directions[first]:
+            continue
+        grids[index] = _with_polarization_basis(grids[index], target)
+        notes.append(
+            f"'{names[index]}' stores V in the opposite direction from "
+            f"'{names[first]}'; the sign of its VH/HV was changed before "
+            "adding (VV and HH are unaffected)"
+        )
+    unknown = [
+        f"'{names[index]}'" for index, direction in enumerate(directions)
+        if direction is None and has_cross[index]
+    ]
+    if unknown:
+        notes.append(
+            "no recognized V/H basis is stored in " + ", ".join(unknown)
+            + ", and another Field + input uses GRIM's conic basis (V toward "
+            "increasing elevation); if the unlabeled data stores V toward "
+            "decreasing elevation, as GHOST and SENTRi do, its VH/HV is added "
+            "with the wrong sign"
+        )
+    return grids, notes
+
+
 def _alias_reciprocal_cross_pols(grids, names=None) -> tuple[list, list[str]]:
     """Match HV and VH as one monostatic cross-pol channel (reciprocity).
 
@@ -3904,12 +4001,19 @@ def build_assembly_grid(
         metadata_attested=bool(coherent_metadata_attested),
         names=names_in_order[:len(coh)],
     )
+    # Bodies are identified by their stored samples, so do this before any
+    # cross-pol sign is changed.
+    body_occupancy = _assert_no_shared_body_totals(grids_in_order)
+    source_coh, sign_notes = _match_cross_pol_signs(
+        source_coh, names_in_order[:len(coh)]
+    )
+    grids_in_order[:len(coh)] = source_coh
+    advisories.extend(sign_notes)
     advisories.extend(
         issue
         for grid in source_coh[1:]
         for issue in source_coh[0]._assert_coherent_metadata_compatible(grid)
     )
-    body_occupancy = _assert_no_shared_body_totals(grids_in_order)
     component_signatures = _assert_no_duplicate_feature_components(
         grids_in_order
     )
