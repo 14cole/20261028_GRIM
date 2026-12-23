@@ -248,7 +248,7 @@ def charts():
     fig.legend([handles[i] for i in order], [labels[i] for i in order], loc='outside upper left', ncols=4, frameon=False, fontsize=9)
     fig.savefig(RESULTS/'cost.png', dpi=160); plt.close(fig)
 
-    fuzz = [r for r in load('random.jsonl') if r.get('backend') == 'cpu_skeleton' and 'error_db' in r]
+    fuzz = [r for r in load('random.jsonl')+load('random_new.jsonl') if r.get('backend') == 'cpu_skeleton' and 'error_db' in r]
     if fuzz:
         error_ = np.maximum([max(r['error_db']) for r in fuzz], 1e-11)
         guarded = np.maximum([guard(r) for r in fuzz], 1e-11)
@@ -261,7 +261,7 @@ def charts():
         ax.annotate('error = estimate', (3e-10, 4.5e-10), fontsize=9, color=SOFT, rotation=45, rotation_mode='anchor')
         ax.set(xscale='log', yscale='log', xlim=(1e-11, 1e-3), ylim=(1e-11, 1e-3)); ax.set_aspect('equal')
         ax.set_xlabel("solver's own estimate with its safety factors, dB", fontsize=9, color=SOFT); ax.set_ylabel('true error against dense LU, dB', fontsize=9, color=SOFT)
-        ax.set_title('%d random scenes at default settings' % len(fuzz), loc='left', fontsize=11, color=INK, fontweight='bold')
+        ax.set_title('{:,} random scenes at default settings'.format(len(fuzz)), loc='left', fontsize=11, color=INK, fontweight='bold')
         ax.grid(color=GRID, linewidth=.6); style(ax)
         fig.savefig(RESULTS/'random.png', dpi=160); plt.close(fig)
 

@@ -787,8 +787,8 @@ has been admitted.
   above. Up to 64 at junctions and sheet ends are among them with certainty,
   because the largest columns of the inverse are usually theirs. The largest
   sums over the columns of the matrix are exact, those of the inverse are
-  estimated from the sampled unknowns. On 1,097 random scenes the number was
-  0.27 to 2.2 times that of the dense backend, and less than a third of it once.
+  estimated from the sampled unknowns. On 1,539 random scenes the number was
+  0.20 to 2.9 times that of the dense backend, and less than a third of it twice.
   If three times the number exceeds the limit of the quality gate, the default
   operator takes over. For very small scenes the gate itself compares a rescaled
   number, so this check is the stricter one.

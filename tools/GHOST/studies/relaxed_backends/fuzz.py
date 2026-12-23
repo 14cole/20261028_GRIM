@@ -288,6 +288,7 @@ def main():
         line = json.dumps(row, default=float)
         print(line, flush=True)
         if a.out:
+            Path(a.out).parent.mkdir(parents=True, exist_ok=True)
             with open(a.out, 'a') as f:
                 f.write(line+'\n')
 
