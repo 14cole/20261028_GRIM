@@ -1236,6 +1236,16 @@ the slightly overlapping plot images. Titles inside the plot images are placed
 below that legend. The same title and header alignment is
 used for frequency-sweep slides.
 
+To put several plot types in one report, build a **deck**. **Add to deck** keeps
+the current plots as a section under the current slide title. Change the
+settings and add the next section, then drag sections to reorder them, select
+and **Remove** them, or double-click one to show it.
+**Preview deck** shows every section, and both exports write what the preview
+shows. **Build Preview** returns to the current settings without changing the
+deck. Sections are finished slides: each keeps the data, title, and vertical
+scale it was added with, and is marked if its datasets later change. Recipes
+store the current settings, not the deck, and closing GRIM discards it.
+
 **Build Preview** renders the real 16:9 slide geometry used by export. Review
 pages with Previous/Next, choose either a fresh blank deck or a widescreen 16:9
 `.pptx`/`.potx` template, and then select **Export PowerPoint**. GRIM includes

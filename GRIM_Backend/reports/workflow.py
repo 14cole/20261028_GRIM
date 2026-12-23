@@ -363,7 +363,9 @@ class ReportWorkflowMixin:
         if self.job_is_running(): return
         from PySide6.QtCore import QObject, QThread, Signal, Slot
         path=self.template_edit.text().strip()
-        layouts=[self.frequency_layout_edit.text()] if self.plot_type_combo.currentData()=='frequency' else [self.azimuth_layout_edit.text()]
+        if self._preview_is_deck: families={slide.layout for slide in self._preview_plan.slides}
+        else: families={'frequency_single' if self.plot_type_combo.currentData()=='frequency' else 'azimuth_3x2'}
+        layouts=[edit.text() for family,edit in (('azimuth_3x2',self.azimuth_layout_edit),('frequency_single',self.frequency_layout_edit)) if family in families]
         class Worker(QObject):
             done=Signal(str)
             @Slot()

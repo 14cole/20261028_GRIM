@@ -630,6 +630,21 @@ def plan_frequency_slides(
     return PresentationPlan(slides)
 
 
+def prefix_plot_ids(plan: PresentationPlan, prefix: str) -> PresentationPlan:
+    """Return a copy whose plot IDs stay unique beside other deck sections."""
+
+    return PresentationPlan(tuple(
+        replace(slide, plots=tuple(
+            replace(
+                placement,
+                plot=replace(placement.plot, plot_id=f"{prefix}{placement.plot.plot_id}"),
+            )
+            for placement in slide.plots
+        ))
+        for slide in plan.slides
+    ))
+
+
 def combine_plans(*plans: PresentationPlan) -> PresentationPlan:
     """Combine independently planned sections in the supplied order."""
 
@@ -1827,6 +1842,7 @@ __all__ = [
     "plan_azimuth_slides",
     "plan_frequency_slides",
     "polar_degree_ticks",
+    "prefix_plot_ids",
     "render_plan_images",
     "render_master_legend_png",
     "render_plot_png",

@@ -617,9 +617,10 @@ if GUI_AVAILABLE:
                 self.order_changed.emit()
 
 
+    from GRIM_Backend.reports.deck import ReportDeckMixin
     from GRIM_Backend.reports.workflow import ReportWorkflowMixin
 
-    class PptWorkspace(ReportWorkflowMixin, QWidget):
+    class PptWorkspace(ReportDeckMixin, ReportWorkflowMixin, QWidget):
         """Top-level GRIM workspace for uniform, previewed PPTX reports."""
 
         report_exported = Signal(str)
@@ -727,6 +728,7 @@ if GUI_AVAILABLE:
                 entry.dataset_id for entry in values if entry.dataset_id not in order
             )
             self._catalog = incoming
+            self._deck_changed()
 
             def same(dataset_id: str) -> bool:
                 before, after = old_catalog.get(dataset_id), incoming.get(dataset_id)
@@ -1399,6 +1401,7 @@ if GUI_AVAILABLE:
             self.template_options_widget.setVisible(False)
             deck_layout.addWidget(self.template_options_widget)
             controls.addWidget(deck_group)
+            self._build_deck_controls(controls, _DatasetOrderListWidget)
             self._build_report_workflow(controls)
 
             controls.addStretch(1)
@@ -1453,6 +1456,7 @@ if GUI_AVAILABLE:
             )
             self.export_images_button.setEnabled(False)
             action_bar.addWidget(self.build_preview_button)
+            self._build_deck_actions(action_bar)
             action_bar.addWidget(self.export_images_button)
             action_bar.addWidget(self.export_button)
             outer.addLayout(action_bar)
@@ -1493,6 +1497,7 @@ if GUI_AVAILABLE:
             return spin
 
         def _connect_signals(self) -> None:
+            self._connect_deck_signals()
             self.dataset_list.itemChanged.connect(self._dataset_selection_changed)
             self.dataset_list.order_changed.connect(self._dataset_selection_changed)
             self.use_selected_button.clicked.connect(self._use_main_selection)
@@ -2494,6 +2499,10 @@ if GUI_AVAILABLE:
 
         @Slot()
         def _mark_preview_stale(self, *_args: Any) -> None:
+            if self._preview_is_deck:
+                # Deck sections are finished slides, so settings for the next
+                # section do not change them.
+                return
             self.axis_warning_label.clear()
             self.axis_warning_label.setVisible(False)
             if self._syncing or not self._preview_is_current:
@@ -2896,36 +2905,65 @@ if GUI_AVAILABLE:
                 return False
             self._last_plan_warnings = ()
             try:
-                plan = self._build_plan()
-                self._preview_plan = plan
-                self._preview_is_current = True
-                self._clear_preview_assets()
-                self._preview_generation += 1
-                self._current_slide_index = 0
-                self._render_current_slide()
+                self._show_plan(self._build_plan(), 0, deck=False)
             except Exception as exc:
-                self._preview_plan = None
-                self._preview_is_current = False
-                self.export_button.setEnabled(False)
-                self.export_images_button.setEnabled(False)
-                self._show_error(str(exc))
-                self.preview_canvas.show_feedback(
-                    "Preview could not be built", str(exc)
-                )
-                self.page_label.setText("Preview error")
-                self.axis_warning_label.clear()
-                self.axis_warning_label.setVisible(False)
-                self._update_navigation()
+                self._preview_failed(exc)
                 return False
+            self._show_preview_message()
+            return True
+
+        def _show_plan(
+            self, plan: PresentationPlan, slide_index: int, *, deck: bool
+        ) -> None:
+            self._preview_plan = plan
+            self._preview_is_deck = deck
+            self._preview_is_current = True
+            self._clear_preview_assets()
+            self._preview_generation += 1
+            self._current_slide_index = slide_index
+            self._render_current_slide()
             self.export_button.setEnabled(True)
             self.export_images_button.setEnabled(True)
+            self._update_deck_controls()
+
+        def _discard_preview(self, heading: str, detail: str) -> None:
+            self._preview_plan = None
+            self._preview_is_deck = False
+            self._preview_is_current = False
+            self.export_button.setEnabled(False)
+            self.export_images_button.setEnabled(False)
+            self.preview_canvas.show_feedback(heading, detail)
+            self.page_label.setText("No preview")
+            self.axis_warning_label.clear()
+            self.axis_warning_label.setVisible(False)
+            self._update_navigation()
+            self._update_deck_controls()
+
+        def _preview_failed(self, exc: Exception) -> None:
+            self._discard_preview("Preview could not be built", str(exc))
+            self.page_label.setText("Preview error")
+            self._show_error(str(exc))
+
+        def _show_preview_message(self) -> None:
+            """State what the preview holds and anything it leaves out."""
+
+            plan = self._preview_plan
             self._last_error = ""
+            subject = "Deck preview" if self._preview_is_deck else "Preview"
             message = (
-                f"Preview ready: {len(plan.slides)} slide(s), "
+                f"{subject} ready: {len(plan.slides)} slide(s), "
                 f"{plan.plot_count} plot(s). Review each page, then export "
                 "PowerPoint or PNG images."
             )
-            warnings = self._active_selection_notices() + self._last_plan_warnings
+            if self._preview_is_deck:
+                warnings = self._deck_warnings()
+            else:
+                warnings = self._active_selection_notices() + self._last_plan_warnings
+                if self._deck:
+                    message += (
+                        " This preview is not part of the deck. Add it to the deck, "
+                        "or choose Preview deck to export the deck."
+                    )
             if warnings:
                 warning_text = "\n".join(f"• {warning}" for warning in warnings)
                 self.axis_warning_label.setText(warning_text)
@@ -2935,7 +2973,6 @@ if GUI_AVAILABLE:
                 self.axis_warning_label.clear()
                 self.axis_warning_label.setVisible(False)
             self._set_status(message)
-            return True
 
         def _render_current_slide(self) -> None:
             if self._preview_plan is None:
@@ -2951,7 +2988,8 @@ if GUI_AVAILABLE:
                 generation=self._preview_generation,
             )
             self.page_label.setText(
-                f"Slide {self._current_slide_index + 1} of {slide_count}"
+                f"{'Deck slide' if self._preview_is_deck else 'Slide'} "
+                f"{self._current_slide_index + 1} of {slide_count}"
             )
             self._update_navigation()
 
@@ -3141,6 +3179,7 @@ if GUI_AVAILABLE:
 
         def _set_busy(self, busy: bool) -> None:
             self.controls_content.setEnabled(not busy)
+            self._update_deck_controls()
             self.build_preview_button.setEnabled(not busy)
             self.export_button.setEnabled(not busy and self._preview_is_current)
             self.export_images_button.setEnabled(not busy and self._preview_is_current)
