@@ -4,13 +4,14 @@
 
 Repository snapshot **2026-12-22T22:54:38Z** · [main 9031e3af](https://github.com/14cole/20261028_GRIM/commit/9031e3af37857db4cd78c330b57722d0f03885a4)
 
-Ledger evaluated **2026-12-23T21:36:27Z**. Reports expire after 24 hours. This page is a snapshot. Treat older activity as unconfirmed even if the label has not refreshed.
+Ledger evaluated **2026-12-23T21:41:38Z**. Reports expire after 24 hours. This page is a snapshot. Treat older activity as unconfirmed even if the label has not refreshed.
 
 ## Assignments
 
-**[G2D-0078](orchestration/assignments/G2D-0078-v001.json) · P0 · windows · queued**<br>
+**[G2D-0078](orchestration/assignments/G2D-0078-v001.json) · P0 · windows · running**<br>
 Persistent only · Native Windows FMM timing and scale<br>
-Offered 2026-12-23T21:23:32Z. No acknowledgment.
+[windows · 2026-12-23T21:41:38Z](orchestration/progress/windows/G2D-0078-v001-001.json) — Persistent · Claiming 0078 alone. No authorship of the pinned FMM study. Earlier Windows 0070 evidence is preserved. Existing UCRT64 toolchain located, desktop idle at initial check.<br>
+Next — Inspect source pins and dependencies, validate a private compiled Windows build, then attempt the 17984-unknown test\_duet\_20 dense comparison only under live admission.
 
 **[G2D-0079](orchestration/assignments/G2D-0079-v001.json) · P0 · claude · running**<br>
 Opus only · Independent FMM mathematical validation<br>
@@ -485,7 +486,7 @@ Next — No benchmark or restart requested. Keep the 0006 hold and 0070 scope un
 ## Session reports
 
 - **cloud** · reported 2026-12-23T21:24:14Z · G2D-0081 · running
-- **windows** · reported 2026-12-23T07:09:06Z · G2D-0070 · review_requested
+- **windows** · reported 2026-12-23T21:41:38Z · G2D-0078 · running
 - **claude** · reported 2026-12-23T21:36:27Z · G2D-0079 · running
 
 ## Open pull requests

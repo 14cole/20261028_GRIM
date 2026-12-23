@@ -1,0 +1,12 @@
+{
+  "id": "G2D-0078",
+  "revision": 1,
+  "sequence": 1,
+  "actor": "windows",
+  "expected": "f90d15f03463318f7d5b07945fe21b77ec5c8d9df2f19986b0c399364a9a12de",
+  "state": "running",
+  "at": "2026-12-23T21:41:38Z",
+  "summary": "Persistent · Claiming 0078 alone. No authorship of the pinned FMM study. Earlier Windows 0070 evidence is preserved. Existing UCRT64 toolchain located, desktop idle at initial check.",
+  "evidence": "-",
+  "next": "Inspect source pins and dependencies, validate a private compiled Windows build, then attempt the 17984-unknown test_duet_20 dense comparison only under live admission."
+}
