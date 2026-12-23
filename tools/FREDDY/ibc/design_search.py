@@ -767,7 +767,7 @@ def run_mix_search(request: MixSearchRequest, *, evaluate_performance=evaluate_m
         )
         result_text = (
             f"Search score: {best_candidate.score_db:+.3f} "
-            f"{best_candidate.score_unit}; certified worst-corner gap "
+            f"{best_candidate.score_unit}; worst sampled-case gap "
             f"{best_candidate.worst_mean_db:+.3f} {best_candidate.score_unit} "
             f"({status}; gap <= 0 passes); nominal gap "
             f"{best_candidate.nominal_mean_db:+.3f}"

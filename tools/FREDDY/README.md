@@ -197,6 +197,22 @@ frequency_hz,resistance_ohm,reactance_ohm
 1000000000,120,15
 ```
 
+**Added frequency rows.** GHOST interpolates resistance and reactance linearly
+between rows. Near a coating resonance (roughly a quarter wave thick) the
+impedance swings through thousands of ohms between two rows, and the straight
+line between them represents a different surface: a low-loss 0.25 in coating
+sampled every 0.5 GHz can be off by more than 1 in reflection coefficient. By
+default, PEC-backed Impedance and IBC Batch exports therefore add rows where
+the interpolated normal-incidence reflection coefficient would differ from the
+stack by more than 0.01. The requested rows are always kept unchanged, smooth
+absorbers usually gain no rows, and the result message states how many rows
+were added and the error before and after. Clear **Add frequency rows where
+interpolation would change the reflection** to export only the requested rows.
+Each interval is tested at seven points, so an extremely narrow resonance far
+inside a coarse step can still be missed. An unresolved interval (a nearly
+lossless resonance or the 20,000-row limit) is reported. Impedance plots and the
+uncertainty file use the exported rows; summary averages use the requested ones.
+
 Uncertainty envelope estimates are written to a separate `_uncertainty.csv` analysis file
 so the nominal file remains directly readable by GHOST. The seed envelope is the
 min/max over sampled tolerance cases: the corners of the ±δ thickness/ε/μ box
@@ -317,6 +333,11 @@ uses a 0.001 inch step and writes `ibc_0p015in.csv` through `ibc_0p03in.csv`.
 Saved projects retain inches or millimeters. The Impedance frequency sweep is shared
 with this mode. Every batch output is broadside and PEC-backed, and all other
 layers, material tables, and stack ordering remain unchanged.
+
+Each file can contain extra frequency rows near its own resonances (see
+[Impedance CSV format](#impedance-csv-format)); the Results plots compare every
+file on the requested frequencies. Added rows count toward the 1,000,000-row
+batch limit.
 
 The preflight line shows the exact file count and endpoint names before the
 run. Existing destinations require one confirmation for the complete set.
@@ -585,5 +606,6 @@ data before treating the result as a manufactured-material specification.
 
 From `tools/FREDDY`, run `python -m unittest discover -s tests -v`. The suite
 checks the solver against an independent field-matching solution, the mixing
-rules against exact laminates, and Inverse Design against design-by-design
-scoring.
+rules against exact laminates, Inverse Design and the thickness and tolerance
+studies against stack-by-stack answers, and exported impedance files through
+GHOST's own reader.
