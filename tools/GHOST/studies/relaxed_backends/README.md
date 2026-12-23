@@ -1,7 +1,7 @@
 # New backends for the 2D solver at a relaxed tolerance
 
-> **Draft.** The benchmarks and random scenes are being repeated with the current code. Sections marked *pending* have no
-> numbers yet, and the charts and `results/` follow with them.
+> **Draft.** The benchmarks are being repeated with the current code. Sections marked *pending* have no numbers yet, and
+> the charts follow with them.
 
 **Question.** The 2D solver holds its matrix to about 1e-12. If the answer only has to be within 0.0001 dB, how much
 memory and time can a looser tolerance or another backend save?
@@ -113,12 +113,26 @@ reviewer had built a resonator that the first one missed by a factor of 1,200.
 
 *Pending chart: true error against the estimate.*
 
-*Pending: random.*
+| family | scenes | compared with dense LU | served by the skeleton solver | median error, dB | 99 % | largest | above 1e-4 dB | above the estimate |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| bodies of all kinds | 300 | 278 | 298 | 1e-09 | 7e-08 | 2e-07 | 0 | 0 |
+| arrays of small bodies | 120 | 115 | 120 | 5e-10 | 5e-09 | 1e-08 | 0 | 0 |
+| uneven panels | 300 | 295 | 295 | 2e-10 | 6e-09 | 5e-08 | 0 | 0 |
+| walls about one panel thick | 300 | 292 | 285 | 1e-09 | 3e-06 | 6e-06 | 0 | 0 |
+| weak foam tubes and tiny bodies | 200 | 194 | 123 | 3e-07 | 6e-06 | 7e-06 | 0 | 0 |
+| near a resonance (seed 150) | 9 | 9 | 9 | 8e-09 | 1e-08 | 1e-08 | 0 | 0 |
+
+The errors are those of the scenes that the skeleton solver served. It served 1,130 of 1,229 scenes, 38 of them with the
+second solve. 1,096 were small enough (2,600 unknowns) to compare with dense LU. Where the error exceeded 1e-9 dB it was at
+most 0.44 times the solver's own estimate with its safety factors, and usually a few percent of it. 91 scenes went to the
+default backend. 8 failed: two are not valid input, and six are tiny dielectric bodies on which the default compressed
+backend does not converge, with or without this solver in front of it. The sampled condition number was 0.27 to 3.4 times
+the exact one, with a median of 1.00.
 
 `fuzz.py` draws the scenes: up to three conductors, impedance bodies, dielectrics, layered and coated bodies and sheets
 with random corners, materials, gaps down to 0.002 wavelengths and elements P1 to P3; arrays of small bodies; bodies
-whose sides have stretches of panels up to 40 times shorter than their neighbours; and walls and slots about one panel
-thick. `results/random.jsonl` has one line per scene.
+whose sides have stretches of panels up to 40 times shorter than their neighbours; walls and slots about one panel thick;
+and scatterers so weak that rounding counts. `results/random.jsonl` has one line per scene.
 
 Two things to know when using it:
 

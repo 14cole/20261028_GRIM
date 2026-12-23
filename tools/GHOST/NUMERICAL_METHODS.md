@@ -784,7 +784,7 @@ has been admitted.
   the sampled unknowns and of the same columns of the inverse. Up to 64 unknowns
   at junctions and sheet ends are in the sample with certainty, because the
   largest columns of the inverse are usually theirs. The number was 0.27 to 3.4
-  times the exact one on 606 random scenes. With more than fifty blocks of
+  times the exact one on 1,096 random scenes. With more than fifty blocks of
   unknowns, as in a grid of twelve dielectrics, it can be eight times too large.
   If four times a requested number exceeds the limit of the quality gate,
   the default operator takes over and computes the exact one. For very small
