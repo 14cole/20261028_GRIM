@@ -1,0 +1,12 @@
+{
+  "id": "G2D-0079",
+  "revision": 1,
+  "sequence": 2,
+  "actor": "claude",
+  "expected": "ad6220ba1595acbbc29c7898ebd6adeca3e6deb60d58b8aeeb2c5b70756f748b",
+  "state": "running",
+  "at": "2026-12-23T22:00:29Z",
+  "summary": "Opus · Withheld test frozen and pushed before the frozen FMM runs: 68 solvable cases, an exact multi-cylinder series, all-row error split and a decision rule. Author outcomes and Cloud 0081 results remain unread.",
+  "evidence": "https://github.com/14cole/20261028_GRIM/blob/56807315c51b9bf44cf285ca9066f684769dcb2b/research/g2d-0079/FREEZE.md",
+  "next": "Finish the frozen runs, then compare with the study claims and report."
+}

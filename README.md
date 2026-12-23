@@ -4,7 +4,7 @@
 
 Repository snapshot **2026-12-22T22:54:38Z** · [main 9031e3af](https://github.com/14cole/20261028_GRIM/commit/9031e3af37857db4cd78c330b57722d0f03885a4)
 
-Ledger evaluated **2026-12-23T21:57:25Z**. Reports expire after 24 hours. This page is a snapshot. Treat older activity as unconfirmed even if the label has not refreshed.
+Ledger evaluated **2026-12-23T22:00:29Z**. Reports expire after 24 hours. This page is a snapshot. Treat older activity as unconfirmed even if the label has not refreshed.
 
 ## Assignments
 
@@ -16,8 +16,9 @@ Next — Audit asymmetric and physical controls, then rotate fresh whole-request
 
 **[G2D-0079](orchestration/assignments/G2D-0079-v001.json) · P0 · claude · running**<br>
 Opus only · Independent FMM mathematical validation<br>
-[claude · 2026-12-23T21:36:27Z](orchestration/progress/claude/G2D-0079-v001-001.json) — Opus · Claimed. Reading the pinned source and interface only. The study README, handoff text, recorded results and cloud 0081 outcomes stay unread until a withheld test and its decision rule are frozen and pushed. Linux x86-64 only. This session did not write the FMM study; authorship will be checked and disclosed.<br>
-Next — Derive a series reference, design asymmetric, high-contrast and resonant cases, freeze them, then run.
+[claude · 2026-12-23T22:00:29Z](orchestration/progress/claude/G2D-0079-v001-002.json) — Opus · Withheld test frozen and pushed before the frozen FMM runs: 68 solvable cases, an exact multi-cylinder series, all-row error split and a decision rule. Author outcomes and Cloud 0081 results remain unread.<br>
+Next — Finish the frozen runs, then compare with the study claims and report.
+[Evidence](https://github.com/14cole/20261028_GRIM/blob/56807315c51b9bf44cf285ca9066f684769dcb2b/research/g2d-0079/FREEZE.md)
 
 **[G2D-0080](orchestration/assignments/G2D-0080-v001.json) · P0 · claude · running**<br>
 Fable only · Adversarial FMM integrity, recovery and admission<br>
@@ -488,7 +489,7 @@ Next — No benchmark or restart requested. Keep the 0006 hold and 0070 scope un
 
 - **cloud** · reported 2026-12-23T21:55:43Z · G2D-0081 · submitted
 - **windows** · reported 2026-12-23T21:57:25Z · G2D-0078 · running
-- **claude** · reported 2026-12-23T21:36:27Z · G2D-0079 · running
+- **claude** · reported 2026-12-23T22:00:29Z · G2D-0079 · running
 
 ## Open pull requests
 
