@@ -1,0 +1,59 @@
+{
+  "acceptance": {
+    "equilibrated": 1e-12,
+    "extended_cluster_limit": 1024,
+    "per_channel": 1e-10,
+    "physical": 1e-12
+  },
+  "affinity_count": 16,
+  "bits": 64,
+  "compiler": "UCRT64 GCC 16.2.0-3",
+  "engines": {
+    "candidate": "8eb37ff51409fabc7e504c7f760aadfbecd542746f68c5efb4068bfb61b48128",
+    "delta": {
+      "compressed/factor.py": {
+        "candidate": "d728fb14e21df20970ae3be05efbf906d9ac271623419fa689b0ad6873c22e92",
+        "main": "451ac78fe7167dd9dbe709f41c84a7f97e7055f54f076ba86caa283d940157ff"
+      },
+      "compressed/hmatrix.py": {
+        "candidate": "1fbeb3a5e4652a6fa0f796cfd23786bfe549a7ba428695b8056ad3cd415be12e",
+        "main": "33174230a303396074bddde4b4a7f4f691f356f454b784706c5a6e483c29c50b"
+      },
+      "compressed/hmatrix_factor.py": {
+        "candidate": "ff6de5f613e0f6927bf17dfe171f60fae8c6d999944492c049a5a1946dfdcefd",
+        "main": "d84536b95c400a332be5fabf5a9ee02cda8f8116aca8f72231685036d6aedf5e"
+      },
+      "compressed/nested.py": {
+        "candidate": "995c412b0b583c5be154828253caeaab118d8b875454293044c165e92b5a48c6",
+        "main": null
+      },
+      "compressed/runtime.py": {
+        "candidate": "76ffa106a480619f10ec830c1b04d5c58b860fb692549aa73513f74688d38b6c",
+        "main": "6878305b24ec9ccc182a973a7ba02186d9d660075572bca34d75999b132df435"
+      },
+      "compressed/sharing.py": {
+        "candidate": "5c747cfb5033f43c81b75a05939000c606288a192321932857bcb808101d4cf5",
+        "main": null
+      },
+      "execution/options.py": {
+        "candidate": "b52e94922d16cb3ec91a8684ead4965685cdf89e10232ca10a0d0c0bdca600bf",
+        "main": "0a1442bbd4da93c62d3f7ea5f41a64955e03f1670faeb16e94ba31cd3e961eb0"
+      }
+    },
+    "main": "f67b75046f48a61fc2bf051194e140379f5bc1bfcf1e2ffd312ad75231f335f3"
+  },
+  "far_sha256": "1bf5122fcd5de7a8a09bff11597a3655cf6f240047329ae11aa008ab0e4570ba",
+  "libmoments.dll": "17a2e5f1fda0f01b214250b9aa0b6d98c937ba2f9b452e96a5347d03bef34bfc",
+  "libpanels.dll": "d2959693fbc55f2e391b5583a0b966ead694fce64a3559c0edc461257a000688",
+  "linker": "UCRT64 binutils 2.47-3",
+  "logical": 16,
+  "numpy": "2.4.6",
+  "os_version": "10.0.26300",
+  "physical": 8,
+  "processor": "AMD Ryzen 7 9800X3D",
+  "psutil": "7.2.2",
+  "python": "3.13.18",
+  "ram_mib": 31849,
+  "scipy": "1.17.1",
+  "system": "Windows"
+}

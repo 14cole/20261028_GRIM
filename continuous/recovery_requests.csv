@@ -1,0 +1,2 @@
+label,driver_s,job_cpu_s,process_s,job_peak_commit_MiB,tree_ws_sample_MiB,scratch_MiB,ram_min_MiB,commit_min_MiB,max_active,workers,reserved,budget,retained_stops,lost,observer_complete,solver_exit_code
+specified-A1,546.2177995999809,1245.421875,547.6181942,7470.82421875,6390.4140625,3728.2303314208984,10206,7033,4,5,14.608897473663092,14.632903289794923,1,0,False,0

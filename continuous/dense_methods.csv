@@ -1,0 +1,73 @@
+label,ghz,pol,n,total_factorizations,attempted,even,odd,factor_bytes,scaled_defect,fallback,used
+desktop-specified1,1,VV,2996,2,False,,,,,,False
+desktop-specified1,1,HH,2996,2,False,,,,,,False
+desktop-specified1,2,VV,5788,4,True,2897,2891,268007840,2.5750457606833134e-17,,True
+desktop-specified1,2,HH,5788,4,True,2897,2891,268007840,1.2425272785004512e-16,,True
+desktop-specified1,3,VV,8666,5,True,4336,4330,600796736,3.3639048980695415e-17,,True
+desktop-specified1,3,HH,8666,5,True,4336,4330,600796736,1.6871024488030706e-16,Reflection solve fell back to full LU: Refinement did not reach the full-matrix target.,False
+specified-A3,1,VV,2996,2,False,,,,,,False
+specified-A3,1,HH,2996,2,False,,,,,,False
+specified-A3,2,VV,5788,4,True,2897,2891,268007840,2.5750457606833134e-17,,True
+specified-A3,2,HH,5788,4,True,2897,2891,268007840,1.2425272785004512e-16,,True
+specified-A3,3,VV,8666,5,True,4336,4330,600796736,3.3639048980695415e-17,,True
+specified-A3,3,HH,8666,5,True,4336,4330,600796736,1.6871024488030706e-16,Reflection solve fell back to full LU: Refinement did not reach the full-matrix target.,False
+specified-A4,1,VV,2996,2,False,,,,,,False
+specified-A4,1,HH,2996,2,False,,,,,,False
+specified-A4,2,VV,5788,4,True,2897,2891,268007840,2.5750457606833134e-17,,True
+specified-A4,2,HH,5788,4,True,2897,2891,268007840,1.2425272785004512e-16,,True
+specified-A4,3,VV,8666,5,True,4336,4330,600796736,3.3639048980695415e-17,,True
+specified-A4,3,HH,8666,5,True,4336,4330,600796736,1.6871024488030706e-16,Reflection solve fell back to full LU: Refinement did not reach the full-matrix target.,False
+specified-B3,1,VV,2996,2,False,,,,,,False
+specified-B3,1,HH,2996,2,False,,,,,,False
+specified-B3,2,VV,5788,4,True,2897,2891,268007840,2.724073461254219e-17,,True
+specified-B3,2,HH,5788,4,True,2897,2891,268007840,1.3140604717601564e-16,,True
+specified-B3,3,VV,8666,5,True,4336,4330,600796736,3.3179640874872124e-17,,True
+specified-B3,3,HH,8666,5,True,4336,4330,600796736,1.6654876349141067e-16,Reflection solve fell back to full LU: Refinement did not reach the full-matrix target.,False
+specified-B4,1,VV,2996,2,False,,,,,,False
+specified-B4,1,HH,2996,2,False,,,,,,False
+specified-B4,2,VV,5788,4,True,2897,2891,268007840,2.724073461254219e-17,,True
+specified-B4,2,HH,5788,4,True,2897,2891,268007840,1.3140604717601564e-16,,True
+specified-B4,3,VV,8666,5,True,4336,4330,600796736,3.3179640874872124e-17,,True
+specified-B4,3,HH,8666,5,True,4336,4330,600796736,1.6654876349141067e-16,Reflection solve fell back to full LU: Refinement did not reach the full-matrix target.,False
+specified-C3,1,VV,2996,2,False,,,,,,False
+specified-C3,1,HH,2996,2,False,,,,,,False
+specified-C3,2,VV,5788,4,True,2897,2891,268007840,2.724073461254219e-17,,True
+specified-C3,2,HH,5788,4,True,2897,2891,268007840,1.3140604717601564e-16,,True
+specified-C3,3,VV,8666,5,True,4336,4330,600796736,3.3179640874872124e-17,,True
+specified-C3,3,HH,8666,5,True,4336,4330,600796736,1.6654876349141067e-16,Reflection solve fell back to full LU: Refinement did not reach the full-matrix target.,False
+specified-C4,1,VV,2996,2,False,,,,,,False
+specified-C4,1,HH,2996,2,False,,,,,,False
+specified-C4,2,VV,5788,4,True,2897,2891,268007840,2.724073461254219e-17,,True
+specified-C4,2,HH,5788,4,True,2897,2891,268007840,1.3140604717601564e-16,,True
+specified-C4,3,VV,8666,5,True,4336,4330,600796736,3.3179640874872124e-17,,True
+specified-C4,3,HH,8666,5,True,4336,4330,600796736,1.6654876349141067e-16,Reflection solve fell back to full LU: Refinement did not reach the full-matrix target.,False
+audit-airfoil1-uA,1,VV,2996,2,False,,,,,,False
+audit-airfoil1-uA,1,HH,2996,2,False,,,,,,False
+audit-airfoil1-uB,1,VV,2996,2,False,,,,,,False
+audit-airfoil1-uB,1,HH,2996,2,False,,,,,,False
+audit-airfoil1-uC,1,VV,2996,2,False,,,,,,False
+audit-airfoil1-uC,1,HH,2996,2,False,,,,,,False
+audit-airfoil2-uA,2,VV,5788,2,False,,,,,,False
+audit-airfoil2-uA,2,HH,5788,2,False,,,,,,False
+audit-airfoil2-uB,2,VV,5788,2,False,,,,,,False
+audit-airfoil2-uB,2,HH,5788,2,False,,,,,,False
+audit-airfoil2-uC,2,VV,5788,2,False,,,,,,False
+audit-airfoil2-uC,2,HH,5788,2,False,,,,,,False
+audit-desktop2-uA,2,VV,5788,4,True,2897,2891,268007840,2.5750457606833134e-17,,True
+audit-desktop2-uA,2,HH,5788,4,True,2897,2891,268007840,1.2425272785004512e-16,,True
+audit-desktop2-uB,2,VV,5788,4,True,2897,2891,268007840,2.724073461254219e-17,,True
+audit-desktop2-uB,2,HH,5788,4,True,2897,2891,268007840,1.3140604717601564e-16,,True
+audit-desktop2-uC,2,VV,5788,4,True,2897,2891,268007840,2.724073461254219e-17,,True
+audit-desktop2-uC,2,HH,5788,4,True,2897,2891,268007840,1.3140604717601564e-16,,True
+audit-airfoil3-uA,3,VV,8666,2,False,,,,,,False
+audit-airfoil3-uA,3,HH,8666,2,False,,,,,,False
+audit-airfoil3-uB,3,VV,8666,2,False,,,,,,False
+audit-airfoil3-uB,3,HH,8666,2,False,,,,,,False
+audit-airfoil3-uC,3,VV,8666,2,False,,,,,,False
+audit-airfoil3-uC,3,HH,8666,2,False,,,,,,False
+audit-desktop3-uA,3,VV,8666,5,True,4336,4330,600796736,3.3639048980695415e-17,,True
+audit-desktop3-uA,3,HH,8666,5,True,4336,4330,600796736,1.6871024488030706e-16,Reflection solve fell back to full LU: Refinement did not reach the full-matrix target.,False
+audit-desktop3-uB,3,VV,8666,5,True,4336,4330,600796736,3.3179640874872124e-17,,True
+audit-desktop3-uB,3,HH,8666,5,True,4336,4330,600796736,1.6654876349141067e-16,Reflection solve fell back to full LU: Refinement did not reach the full-matrix target.,False
+audit-desktop3-uC,3,VV,8666,5,True,4336,4330,600796736,3.3179640874872124e-17,,True
+audit-desktop3-uC,3,HH,8666,5,True,4336,4330,600796736,1.6654876349141067e-16,Reflection solve fell back to full LU: Refinement did not reach the full-matrix target.,False

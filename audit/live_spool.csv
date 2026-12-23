@@ -1,0 +1,9 @@
+label,budget_GiB,index,n,first_width,paired,peak_bytes,budget_bytes,storage,partner,first_workspace,accepted,after_width,matrix_floor,available_bytes,error,binding_constraint,available_commit_gib,owned_numeric_gib,credited_resident_gib,credited_commit_gib,limit_stable_reservation,limit_explicit_ram_budget,limit_live_physical_ram,limit_live_commit_headroom,start_commit_gib,commit_reserve_gib
+anchor-historical5-R,7,0,14282,256,False,4306703936,7516192768,disk,0,798347264,True,256,3263608384,4119764992.0,,,,,,,,,,,,
+anchor-historical5-R,7,1,14282,256,False,4306703936,7516192768,disk,0,798347264,True,256,3263608384,4084842496.0,,,,,,,,,,,,
+anchor-historical6-R,7,0,17060,256,False,5842026752,7516192768,disk,0,940580864,True,256,4656697600,2720649216.0,,,,,,,,,,,,
+anchor-historical6-R,7,1,17060,256,False,5842026752,7516192768,disk,0,940580864,True,256,4656697600,2682355712.0,,,,,,,,,,,,
+anchor-historical7-R,10,0,19946,256,False,7698579008,10737418240,disk,0,1088344064,False,256,6365486656,57412403.19999981,MemoryError,live_commit_headroom,7.345344543457031,0.0,6.063941955566406,0.125,10.0,10.0,14.558166122436523,6.117411422729492,13.52933120727539,1.3529331207275392
+audit-airfoil6-R2,7,0,17120,256,False,5877911552,7516192768,disk,0,943652864,True,256,4689510400,2687332352.0,,,,,,,,,,,,
+audit-airfoil6-R2,7,1,17120,256,False,5877911552,7516192768,disk,0,943652864,True,256,4689510400,2649120768.0,,,,,,,,,,,,
+audit-airfoil7-R,10,0,20008,256,False,7741387776,10737418240,disk,0,1091518464,False,256,6405121024,-63967641.60000038,MemoryError,,,,,,,,,,,
