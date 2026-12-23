@@ -1,0 +1,12 @@
+{
+  "id": "G2D-0070",
+  "revision": 1,
+  "sequence": 12,
+  "actor": "windows",
+  "expected": "64b0af9d423038a20ff1718ca959cbb66e4b2a08c5f4ea834204ac06564aea97",
+  "state": "running",
+  "at": "2026-12-23T01:19:38Z",
+  "summary": "On all 34 ordinary compressed geometries C passed 24548 of 24548 columns, peak equilibrated 6.620e-13, field 7.075e-11 on ecc. A and B each had 4494 equilibrated and 1425 field misses. Windows and Linux mesh hashes match on 21 of 34. Kept adverse failures separate. Cylinder last refinement improved about fourfold. All arms passed 138240 bistatic and 15176 null-grid fields each. C moved the measured reciprocity defect by at most 1.62e-13 and differed by at most 7.123e-14 of peak on 603 deep samples. Forced compressed mantle at 3 GHz reproduced 60 field misses on A and B, none on C. Same automatic settings chose dense and passed.",
+  "evidence": "-",
+  "next": "Extend broadband same-mesh audits within the original resource protections, finish per-frequency timing comparisons and prepare the immutable data and review packet."
+}
