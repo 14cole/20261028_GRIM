@@ -31,6 +31,9 @@ for p in sorted(C.glob('*.json')):
                 k=load(o);r.update(gate_off=k['status'],condition=k.get('condition'),residual=k.get('residual'),n=k.get('n'),gate_off_error=k.get('error'))
         if y is not None and d is not None and arm!='dense':r['vs_dense']=rel(y,d)
         if y is not None and e is not None:r['vs_series']=rel(y,e)
+        z=W/'split'/(n+'.npz')
+        if y is not None and z.exists():
+            q=np.load(z);r['vs_refined']=rel(y,np.column_stack([q['VV_reference'],q['HH_reference']]))
         row[arm]=r
     j=W/'split'/(n+'.json')
     if j.exists():row['split']=load(j)['channels']
@@ -42,4 +45,4 @@ for r in rows:
     d,F,c=(r.get(k,{}) for k in('dense','fmm','compressed'))
     sp='; '.join('%s %s/%s'%('%g:%d'%(q['fmm_tolerance'],q['leaf']),g(max((r['split'][ch]['runs'][i].get('operator_field',np.nan) for ch in r['split']),default=None)),g(max(r['split'][ch]['runs'][i].get('total_field',np.nan) for ch in r['split']))) for i,q in enumerate(r['split']['VV']['runs'])) if 'split' in r else ''
     ref=g(max(v['reference_first_pass'] for v in r['split'].values())) if 'split' in r else ''
-    print('%-18s %5s %7s | %-8s %7s %7s | %-8s %7s | %s %s | %s ref %s'%(r['name'],d.get('n'),g(d.get('condition')),(d.get('status','')[:3]+'>'+F.get('status','')[:3]),g(F.get('vs_dense')),g(F.get('residual')),c.get('status','')[:8],g(c.get('vs_dense')),g(d.get('vs_series')),g(F.get('vs_series')),sp,ref))
+    print('%-18s %5s %7s | %-8s %7s %7s | %-8s %7s | %s %s | %s ref %s | refined: dense %s fmm %s'%(r['name'],d.get('n'),g(d.get('condition')),(d.get('status','')[:3]+'>'+F.get('status','')[:3]),g(F.get('vs_dense')),g(F.get('residual')),c.get('status','')[:8],g(c.get('vs_dense')),g(d.get('vs_series')),g(F.get('vs_series')),sp,ref,g(d.get('vs_refined')),g(F.get('vs_refined'))))

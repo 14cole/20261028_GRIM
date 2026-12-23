@@ -1,6 +1,6 @@
 """dissect.py SPEC OUT [fmm_tolerance:leaf ...]: split the FMM's error on every row and column, in one process.
 
-A   exact matrix, every entry from GHOST's coefficient oracle
+A   exact matrix, every entry from stock Dense's assembler, checked against the coefficient oracle on 24 rows
 B   the FMM operator applied to the identity
 x   refined, equilibrated LU solution of A   (reference)
 y   refined, equilibrated LU solution of B   (operator error alone)
@@ -16,17 +16,29 @@ import backend
 from ghost_backend.compressed import runtime
 from ghost_backend.compressed import hmatrix
 class Done(Exception):pass
-def capture(scene,ghz,pol,degree):
+def capture(scene,ghz,pol,degree,then=None):
+    """The system GHOST would solve. `then` runs inside the live solve, so exact coefficients use its kernel tables, as in a real request."""
     f={}
     def hold(oracle,xy):
         mesh=oracle.oracles[0].mesh if hasattr(oracle,'oracles') else oracle.mesh
         class M:compressed_operator=True;reserved_partner_bytes=0;evidence={};shape=(oracle.n,oracle.n);__len__=lambda s:oracle.n;load=lambda s:s
         f.update(oracle=oracle,xy=xy,radius=hmatrix.support_radius(mesh,xy));return M(),None
-    def stop(mesh,matrix,k0,angles,rhs,diagnostics,label,**kw):f.update(mesh=mesh,k0=float(k0),rhs=rhs,kw=kw);raise Done
+    def stop(mesh,matrix,k0,angles,rhs,diagnostics,label,**kw):
+        f.update(mesh=mesh,k0=float(k0),rhs=rhs,kw=kw)
+        if then:then(f)
+        raise Done
     with patch.object(runtime,'hierarchical',hold),patch.object(solver,'_solve_fields',stop):
         try:solver.solve_monostatic_rcs_2d_single_polarization(scene,[ghz],[0.],pol,material_base_dir='.',geometry_units='meters',max_panels=200000)
         except Done:pass
     return f
+def assembled(scene,ghz,pol,degree):
+    """The matrix stock Dense factors, straight from its assembler, and its right-hand side."""
+    got={}
+    def stop(mesh,matrix,k0,angles,rhs,*a,**kw):got.update(A=np.array(matrix,complex,order='F'),rhs=rhs);raise Done
+    with execution_scope(options('dense',1,8.,degree),limit_blas=True),patch.object(solver,'_solve_fields',stop):
+        try:solver.solve_monostatic_rcs_2d_single_polarization(scene,[ghz],[0.],pol,material_base_dir='.',geometry_units='meters',max_panels=200000)
+        except Done:pass
+    return got['A'],got['rhs']
 def project(f,x,ang):
     kw,mesh=f['kw'],f['mesh'];t=0
     for v,b,m in(('potential','density_builder','element_mask'),('second_potential','second_density_builder','second_element_mask')):
@@ -50,22 +62,26 @@ if __name__=='__main__':
     spec=json.load(open(spec_path));scene=build(spec);ang=np.arange(361.);doc=dict(name=spec['name'],ghz=spec['ghz'],channels={});fields={}
     with execution_scope(dict(options('fmm',1,8.,spec.get('degree',1)),rhs_compression='off'),limit_blas=True):
         for pol,ch in(('TE','VV'),('TM','HH')):
-            f=capture(scene,spec['ghz'],pol,spec.get('degree',1));o=f['oracle'];n=o.n;A=np.empty((n,n),complex,order='F')
-            for s in range(0,n,512):A[:,s:s+512]=o.get(np.arange(n),np.arange(s,min(n,s+512)))
-            b=np.asarray(f['rhs'](ang),complex);x,first=direct(A,b);X=project(f,x,ang);peak=abs(X).max();rel=lambda v:float(abs(v-X).max()/peak)
-            d=dict(n=n,reference_first_pass=rel(project(f,first,ang)),reference_errors=errors(A,x,b),runs=[]);fields[ch+'_reference']=X
-            for tol,leaf in tols or [(1e-12,150)]:
-                e=dict(fmm_tolerance=tol,leaf=leaf)
-                try:
-                    op=backend.FMMOperator(o,f['xy'],f['radius'],dict(backend.PROFILES['compact'],fmm_tolerance=tol,leaf=leaf),[],1);B=np.empty((n,n),complex,order='F')
-                    for s in range(0,n,256):
-                        I=np.zeros((n,min(n,s+256)-s),complex);I[np.arange(s,s+I.shape[1]),np.arange(I.shape[1])]=1;B[:,s:s+256]=op@I
-                    e.update(operator=difference(A,B),ranks=op.ranks(),levels=len(op.levels),far_pairs=len(op.m2l),quadrature=op.quadrature)
-                    if e['operator']['finite']:
-                        e['operator_field']=rel(project(f,direct(B,b)[0],ang))
-                    fac=backend.FMMFactor(op);w=fac.solve(b);W=project(f,w,ang);e.update(total_field=rel(W),solve_errors=errors(A,w,b),gmres_columns=fac.event['gmres_columns'],reported=fac.event['max_backward_error']);fields[ch+'_%g_%d'%(tol,leaf)]=W
-                    del fac
-                except Exception as ex:e['failure']=type(ex).__name__+': '+str(ex)[:300]
-                d['runs'].append(e)
-            doc['channels'][ch]=d
+            A,rhs_dense=assembled(scene,spec['ghz'],pol,spec.get('degree',1));
+            def work(f):
+                o=f['oracle'];n=o.n
+                pick=np.sort(np.random.default_rng(5).choice(n,24,replace=False));E=np.concatenate([o.get(pick,np.arange(q,min(n,q+4096))) for q in range(0,n,4096)],axis=1)
+                agree=float((abs(A[pick]-E).sum(1)/abs(E).sum(1)).max());assert agree<1e-10,agree
+                b=np.asarray(f['rhs'](ang),complex);x,first=direct(A,b);X=project(f,x,ang);peak=abs(X).max();rel=lambda v:float(abs(v-X).max()/peak)
+                d=dict(n=n,assembler_against_oracle=agree,rhs_against_dense=float(abs(rhs_dense(ang)-b).max()/abs(b).max()),reference_first_pass=rel(project(f,first,ang)),reference_errors=errors(A,x,b),runs=[]);fields[ch+'_reference']=X
+                for tol,leaf in tols or [(1e-12,150)]:
+                    e=dict(fmm_tolerance=tol,leaf=leaf)
+                    try:
+                        op=backend.FMMOperator(o,f['xy'],f['radius'],dict(backend.PROFILES['compact'],fmm_tolerance=tol,leaf=leaf),[],1);B=np.empty((n,n),complex,order='F')
+                        for s in range(0,n,256):
+                            I=np.zeros((n,min(n,s+256)-s),complex);I[np.arange(s,s+I.shape[1]),np.arange(I.shape[1])]=1;B[:,s:s+256]=op@I
+                        e.update(operator=difference(A,B),ranks=op.ranks(),levels=len(op.levels),far_pairs=len(op.m2l),quadrature=op.quadrature)
+                        if e['operator']['finite']:
+                            e['operator_field']=rel(project(f,direct(B,b)[0],ang))
+                        fac=backend.FMMFactor(op);w=fac.solve(b);W=project(f,w,ang);e.update(total_field=rel(W),solve_errors=errors(A,w,b),gmres_columns=fac.event['gmres_columns'],reported=fac.event['max_backward_error']);fields[ch+'_%g_%d'%(tol,leaf)]=W
+                        del fac
+                    except Exception as ex:e['failure']=type(ex).__name__+': '+str(ex)[:300]
+                    d['runs'].append(e)
+                doc['channels'][ch]=d
+            capture(scene,spec['ghz'],pol,spec.get('degree',1),work)
     np.savez(out+'.npz',**fields);json.dump(doc,open(out+'.json','w'));print(json.dumps(doc))

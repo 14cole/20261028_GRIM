@@ -1,12 +1,12 @@
 """solve.py SPEC.json ARM OUT [key=value ...]: one fresh process, one arm, the normal strict 361-angle VV and HH request.
 
-ARM: dense (direct right-hand sides), fmm (study profile `compact`), auto, compressed. Uses only the pinned source tree beside `src`."""
+ARM: dense (direct right-hand sides), fmm (study profile `compact`), fmm_auto (the same under Automatic, to observe recovery), auto, compressed. Uses only the pinned source tree beside `src`."""
 import sys,json,os,time,hashlib,traceback
 from pathlib import Path
 import numpy as np
 spec,arm,out=json.load(open(sys.argv[1])),sys.argv[2],Path(sys.argv[3]);opt=dict(a.split('=',1) for a in sys.argv[4:])
 SRC=Path(os.environ['G79_SRC']).resolve();sys.path[:0]=[str(SRC),str(SRC/'studies/fmm_backend')]
-if arm=='fmm':os.environ['GHOST_HMATRIX_MIN_UNKNOWNS']='1'
+if arm.startswith('fmm'):os.environ['GHOST_HMATRIX_MIN_UNKNOWNS']='1'
 from ghost_backend.twod import solver
 from ghost_backend.execution.options import automatic_options,execution_scope
 from ghost_backend.twod.samples import compact_samples
@@ -25,13 +25,13 @@ def decode(b):return [{k:complex(*v) if k in('eps','mu','zs') and isinstance(v,l
 def options(arm,threads,budget,degree,batch=256):
     o=dict(automatic_options(budget),basis_order=degree,mesh_strategy='global',angle_batch_size=batch,assembly_threads=threads,blas_threads=threads)
     if arm=='dense':o.update(factorization='dense',rhs_compression='off',dense_residual_storage='memory')
-    elif arm=='auto':o.update(factorization='auto',rhs_compression='auto')
+    elif arm in('auto','fmm_auto'):o.update(factorization='auto',rhs_compression='auto')
     else:o.update(factorization='compressed',rhs_compression='auto')
     return o
 def request(scene,ghz,angles,arm,threads=1,budget=5.,degree=1,strict=True,**fmm):
     from contextlib import nullcontext
     scope=nullcontext(None)
-    if arm=='fmm':
+    if arm.startswith('fmm'):
         import backend
         scope=backend.installed(profile=fmm.pop('profile','compact'),**fmm)
     with scope as events,execution_scope(options(arm,threads,budget,degree),limit_blas=True),compact_samples():
