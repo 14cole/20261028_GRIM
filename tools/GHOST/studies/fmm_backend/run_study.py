@@ -1,0 +1,159 @@
+"""Run the FMM study; every measurement is a fresh process, one at a time.
+
+    python studies/fmm_backend/run_study.py quick          # about 5 minutes
+    python studies/fmm_backend/run_study.py full           # about 2 hours
+    python studies/fmm_backend/run_study.py angles --repeats 3
+    python studies/fmm_backend/run_study.py tables         # print saved results
+
+Records are appended to ``results.jsonl`` beside this file; a measurement that
+is already there is skipped unless ``--again`` is given. Dense fields, which
+the other backends are compared with, go to a temporary folder.
+"""
+import argparse
+import json
+from pathlib import Path
+import subprocess
+import sys
+import tempfile
+
+HERE = Path(__file__).resolve().parent
+RESULTS = HERE/'results.jsonl'
+METHODS = {'dense': ('dense',), 'compressed': ('compressed',),
+           'fmm stored': ('fmm', '--profile', 'fast'), 'fmm lean': ('fmm', '--profile', 'lean')}
+
+
+def sweep(section, geometry, frequency, angles=361, methods=tuple(METHODS), batch=64, **options):
+    extra = [str(v) for k, value in options.items() for v in ('--'+k, value)]
+    return [dict(section=section, method=m, reference='{}-{:g}-{}{}'.format(geometry, frequency, angles, ''.join(extra)),
+                 command=['pipeline.py', geometry, str(frequency), *METHODS[m], '--angles', str(angles),
+                          '--batch', str(batch), *extra]) for m in methods]
+
+
+def strategies(section, study, geometry, frequency, polarization, *extra):
+    return [dict(section=section, method=study, command=['strategies.py', study, geometry, str(frequency),
+                                                         polarization, *map(str, extra)])]
+
+
+LARGE = ('compressed', 'fmm stored', 'fmm lean')
+SECTIONS = dict(
+    quick=sweep('size', 'kite', 3) + strategies('concurrency', 'concurrency', 'kite', 1, 'TE', '--angles', 181),
+    concurrency=strategies('concurrency', 'concurrency', 'kite', 3, 'TE')
+                + strategies('concurrency', 'concurrency', 'kite', 6, 'TE'),
+    iteration=[job for case in (('kite', 3, 'TE'), ('duct', 3, 'TE'), ('glass', 1, 'TE'), ('airfoil', .5, 'TM'))
+               for job in strategies('iteration', 'iteration', *case)],
+    accuracy=strategies('accuracy', 'accuracy', 'kite', 6, 'TE') + strategies('accuracy', 'accuracy', 'glass', 2, 'TE'),
+    size=[job for f in (1, 3, 6, 10, 16) for job in sweep('size', 'kite', f)] + sweep('size', 'kite', 32, methods=LARGE),
+    angles=[job for n in (1, 37, 181, 721, 1441) for job in sweep('angles', 'kite', 6, n)],
+    batch=[job for b in (16, 64, 256) for job in sweep('batch', 'kite', 10, 1441, ('compressed', 'fmm lean'), b)],
+    materials=[job for case in (('duct', 12), ('glass', 4), ('airfoil', 1.5)) for job in sweep('materials', *case)],
+    degree=sweep('degree', 'kite', 6, degree=2, density=10) + sweep('degree', 'kite', 6, degree=3, density=7))
+
+
+def key(job):
+    return ' '.join(job['command'])
+
+
+def load():
+    return [json.loads(l) for l in RESULTS.read_text().splitlines()] if RESULTS.exists() else []
+
+
+def execute(jobs, repeats, again):
+    folder = Path(tempfile.gettempdir())/'ghost_fmm_study'
+    folder.mkdir(exist_ok=True)
+    for repeat in range(repeats):
+        counts = {}
+        for record in load():
+            counts.setdefault(record['command'], set()).add(record.get('run', 0))
+        for job in jobs:
+            done = len(counts.get(key(job), ()))
+            if done > repeat and not again:
+                continue
+            command = [sys.executable, str(HERE/job['command'][0]), *job['command'][1:]]
+            if 'reference' in job:
+                saved = folder/(job['reference']+'.npz')
+                if job['method'] == 'dense':
+                    command += ['--save', str(saved)]
+                elif saved.exists():
+                    command += ['--reference', str(saved)]
+            print('>', key(job), flush=True)
+            result = subprocess.run(command, capture_output=True, text=True, cwd=str(HERE))
+            lines = [l for l in result.stdout.splitlines() if l.startswith('{')]
+            if result.returncode or not lines:
+                lines.append(json.dumps(dict(failed=(result.stderr.strip().splitlines() or ['no output'])[-1][-400:])))
+            with RESULTS.open('a') as out:
+                for line in lines:
+                    record = dict(json.loads(line), section=job['section'], label=job['method'],
+                                  command=key(job), run=done)
+                    out.write(json.dumps(record)+'\n')
+                    print('  ', brief(record), flush=True)
+
+
+def brief(r):
+    if 'failed' in r:
+        return 'FAILED '+r['failed']
+    if 'ms_per_angle' in r:
+        return '{method} {inverse}{width}: {ms_per_angle:.1f} ms/angle, {iterations_max} its, {workspace_mib:.0f} MiB'.format(
+            **{**dict(inverse='', width=''), **r})
+    return '{label}: {unknowns} unknowns, {seconds:.1f} s, +{added_mib:.0f} MiB, field {field}'.format(
+        field='/'.join('%.0e' % e for e in r.get('field_error', [])), **r)
+
+
+def best(records):
+    """Fastest repeat of each command; memory and errors do not vary materially."""
+    chosen = {}
+    for r in records:
+        identity = (r['command'], r.get('method'), r.get('inverse'), r.get('width'), r.get('engine'), r.get('fmm_tolerance'))
+        if identity not in chosen or r.get('seconds', 1e99) < chosen[identity].get('seconds', 1e99):
+            chosen[identity] = dict(r, repeats=0)
+        chosen[identity]['repeats'] += 1
+    return list(chosen.values())
+
+
+def tables():
+    records = best(load())
+    for section in dict.fromkeys(r['section'] for r in records):
+        print('\n## '+section)
+        part = [r for r in records if r['section'] == section]
+        if section in ('concurrency', 'iteration', 'accuracy'):
+            print('| case | method | inverse | angles | together | ms/angle | iterations | workspace MiB | inverse MiB '
+                  '| field error |\n|'+'---|'*10)
+            for r in part:
+                if 'failed' in r:
+                    print('| '+r['command']+' | FAILED '+r['failed']+' |'); continue
+                if section == 'accuracy':
+                    r = dict(r, method='{engine} {fmm_tolerance:g} ({far_seconds:.1f} s, {far_mib:.0f} MiB far)'.format(**r),
+                             inverse='hierarchical {:g}'.format(max(1e-6, r['fmm_tolerance'])))
+                print('| {geometry} {polarization} {unknowns} | {method} | {inverse} | {angles} | {width} | {ms_per_angle:.1f} | '
+                      '{iterations_median:.0f}/{iterations_max} | {workspace_mib:.1f} | {inverse_mib:.1f} | '
+                      '{error} |'.format(**{**dict(inverse='hierarchical 1e-6', width=''), **r},
+                                         error='%.0e' % r['field_error'] if r['converged'] else 'not converged'))
+            continue
+        print('| case | backend | unknowns | ka | angles | batch | seconds | added MiB | operator MiB | inverse MiB | '
+              'assembly s | inverse s | solve s | field error VV/HH |\n|'+'---|'*14)
+        for r in part:
+            if 'failed' in r:
+                print('| '+r['command']+' | FAILED '+r['failed']+' |'); continue
+            stage = r['stages'].get
+            print('| {geometry} {frequency:g} GHz P{degree} | {label} | {unknowns} | {ka:.0f} | {angles} | {batch} | '
+                  '{seconds:.1f} | {added_mib:.0f} | {op} | {inv} | {a:.1f} | {f:.1f} | {s:.1f} | {e} |'.format(
+                      **r, batch=r['command'].split('--batch ')[1].split()[0],
+                      op='{:.0f}'.format(r['operator_mib'][0]) if 'operator_mib' in r else '{:.0f}'.format(
+                          16*r['unknowns']**2/2**20),
+                      inv='{:.0f}'.format(r['inverse_mib'][0]) if 'inverse_mib' in r else '',
+                      a=stage('compressed_assembly', stage('operators', 0)), f=stage('factorization', 0),
+                      s=stage('linear_solve', 0), e='/'.join('%.0e' % v for v in r.get('field_error', [])) or 'reference'))
+
+
+def main():
+    p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    p.add_argument('section', choices=(*SECTIONS, 'full', 'tables'))
+    p.add_argument('--repeats', type=int, default=1); p.add_argument('--again', action='store_true')
+    a = p.parse_args()
+    if a.section != 'tables':
+        execute([j for name, jobs in SECTIONS.items() if name != 'quick' for j in jobs]
+                if a.section == 'full' else SECTIONS[a.section], a.repeats, a.again)
+    tables()
+
+
+if __name__ == '__main__':
+    main()

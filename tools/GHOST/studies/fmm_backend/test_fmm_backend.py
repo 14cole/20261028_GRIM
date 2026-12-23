@@ -1,0 +1,123 @@
+"""Fast checks of the FMM study code (about half a minute).
+
+    python -m unittest studies/fmm_backend/test_fmm_backend.py
+"""
+from concurrent.futures import ThreadPoolExecutor
+from pathlib import Path
+import sys
+import unittest
+
+import numpy as np
+import scipy.linalg as la
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from systems import capture, dense_matrix, study_scope
+import krylov
+import pipeline
+from fmm import FMM
+from precondition import HODLR, LU
+from toeplitz import Row, Toeplitz
+
+
+def noise(rng, *shape):
+    return rng.standard_normal(shape)+1j*rng.standard_normal(shape)
+
+
+class Translations(unittest.TestCase):
+    def test_fft_and_expanded_products_agree_with_the_matrix(self):
+        rng = np.random.default_rng(0)
+        for rows, cols in ((7, 7), (31, 18), (18, 31)):
+            g, left, right = noise(rng, rows+cols-1), rng.random(rows)+.1, rng.random(cols)+.1
+            matrix = np.array([[left[j]*g[i-j+rows-1]*right[i] for i in range(cols)] for j in range(rows)])
+            x, y = noise(rng, cols, 3), noise(rng, rows, 3)
+            for spectral in (False, True):
+                t = Toeplitz(g, rows, cols, left, right, spectral)
+                np.testing.assert_allclose(t @ x, matrix @ x, atol=1e-12)
+                np.testing.assert_allclose(t.T @ y, matrix.T @ y, atol=1e-12)
+                np.testing.assert_allclose(t.conj().T @ y, matrix.conj().T @ y, atol=1e-12)
+                pair = Row([t, t])
+                np.testing.assert_allclose(pair.T @ y, np.hstack((matrix, matrix)).T @ y, atol=1e-12)
+
+
+class SharedFactors(unittest.TestCase):
+    def test_threads_may_share_one_factor(self):
+        # scipy.linalg.lu_solve edits the shared pivots during a call; LU must not.
+        rng = np.random.default_rng(1)
+        a = noise(rng, 90, 90)+20*np.eye(90)
+        b, factor = noise(rng, 90, 2), LU(a)
+        x = la.solve(a, b)
+        np.testing.assert_allclose(factor.solve(b), x, atol=1e-12)
+        np.testing.assert_allclose(factor.solve_transposed(b), la.solve(a.T, b), atol=1e-12)
+        with ThreadPoolExecutor(4) as pool:
+            worst = max(pool.map(lambda _: abs(factor.solve(b)-x).max(), range(400)))
+        self.assertLess(worst, 1e-12)
+
+
+class Operators(unittest.TestCase):
+    def check(self, name, frequency, polarization, degree=1):
+        rng = np.random.default_rng(2)
+        system = capture(name, frequency, polarization, degree=degree)
+        with study_scope(degree=degree):
+            matrix, near, tree = dense_matrix(system), None, None
+            x = noise(rng, system.n, 5)
+            for engine in ('skeleton', 'multipole', 'spectral'):
+                with self.subTest(name=name, engine=engine):
+                    a = FMM(system, engine, leaf=60, near=near, tree=tree)
+                    near, tree = a.near, a.tree
+                    self.assertTrue(a.m2l)
+                    size = la.norm(matrix @ x)
+                    self.assertLess(la.norm(a @ x-matrix @ x), 1e-12*size)
+                    self.assertLess(la.norm(a @ x[:, 0]-matrix @ x[:, 0]), 1e-12*size)
+                    self.assertLess(la.norm(a.adjoint(x)-matrix.conj().T @ x), 1e-12*la.norm(matrix.conj().T @ x))
+                    inverse = HODLR(a, 1e-7, np.complex128)
+                    self.assertLess(la.norm(matrix @ inverse(x)-x), 5e-2*la.norm(x))
+                    b = system.rhs(np.arange(0., 360., 40.))
+                    exact = la.solve(matrix, b)
+                    solved, report = krylov.refined(a, b, inverse, 1e-12)
+                    self.assertTrue(report.converged)
+                    angles = np.arange(0., 360., 40.)
+                    field, wanted = system.project(solved, angles), system.project(exact, angles)
+                    self.assertLess(abs(field-wanted).max(), 1e-8*abs(wanted).max())
+
+    def test_conductor(self):
+        self.check('kite', .8, 'TE')
+
+    def test_dielectric_with_two_media(self):
+        self.check('glass', .5, 'TM')
+
+    def test_cubic_open_cavity(self):
+        self.check('duct', .5, 'TE', degree=3)
+
+
+class Groupings(unittest.TestCase):
+    def test_every_grouping_returns_the_same_solutions(self):
+        system = capture('kite', .7, 'TM')
+        angles = np.arange(48)*7.5
+        with study_scope():
+            a = FMM(system, leaf=60)
+            b, inverse = system.rhs(angles), HODLR(a, 1e-4, np.complex64)
+            exact = la.solve(dense_matrix(system), b)
+            solvers = dict(one=krylov.one_at_a_time, threads=krylov.one_per_thread, lockstep=krylov.lockstep_gmres,
+                           refined=krylov.refined, recycled=krylov.recycled, bicgstab=krylov.lockstep_bicgstab,
+                           reduced=lambda *p: krylov.reduced(krylov.lockstep_gmres, *p),
+                           batches=lambda *p: krylov.in_batches(krylov.refined, *p, 16))
+            for name, solve in solvers.items():
+                with self.subTest(name):
+                    x, report = solve(a, b, inverse, 1e-10)[:2]
+                    self.assertTrue(report.converged)
+                    self.assertLess(la.norm(x-exact), 1e-7*la.norm(exact))
+
+
+class WholeSweep(unittest.TestCase):
+    def test_production_gate_and_dense_fields(self):
+        _, wanted = pipeline.run('kite', .8, 'dense', 40)
+        for profile in ('fast', 'lean'):
+            with self.subTest(profile):
+                report, fields = pipeline.run('kite', .8, 'fmm', 40, settings=dict(profile=profile, leaf=60))
+                self.assertTrue(report['gate'])
+                self.assertEqual(report['backend'], 'cpu_fmm')
+                self.assertLess((abs(fields-wanted).max(0)/abs(wanted).max(0)).max(), 1e-10)
+
+
+if __name__ == '__main__':
+    unittest.main()
