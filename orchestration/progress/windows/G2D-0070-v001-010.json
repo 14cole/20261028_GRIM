@@ -1,0 +1,12 @@
+{
+  "id": "G2D-0070",
+  "revision": 1,
+  "sequence": 10,
+  "actor": "windows",
+  "expected": "e30d2c842fd8c5a08d2a5e2b32487221e2cccfeaedc6b2360762b89825ba7eaf",
+  "state": "running",
+  "at": "2026-12-23T00:35:12Z",
+  "summary": "Specified graded P1 worker-verified ABC and CBA, no deferrals. Driver A 437.88 and 432.94 s, B 409.72 and 407.46 s, C 376.54 and 390.42 s. C saved 14.01 and 9.82 percent vs A, job CPU down 15.59 and 15.25 percent. Job peak commit grew 7.59 and 22.63 percent. Same worker limit, different frequency overlap. Peak in C4 coincided with 3 GHz dense and 9 GHz compressed. Every arm repeated bitwise. Worst vs A 4.435e-12. All six kept the three HH retries. Earlier 546.22 s recovered A1 remains separate.",
+  "evidence": "-",
+  "next": "Audit 8 GHz gate sensitivity and physical controls. Verify the remaining direct comparisons and fresh process frequency series. No substitution of later code."
+}
