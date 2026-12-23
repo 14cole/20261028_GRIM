@@ -636,6 +636,7 @@ if GUI_AVAILABLE:
             image_exporter: Callable[..., Any] = export_report_images,
             selected_ids_provider: Callable[[], Iterable[str]] | None = None,
             current_plot_provider: Callable[[], dict] | None = None,
+            figure_source: Any = None,
         ) -> None:
             super().__init__(parent)
             self._exporter = exporter
@@ -644,6 +645,7 @@ if GUI_AVAILABLE:
             self._last_images_directory = ""
             self._selected_ids_provider = selected_ids_provider
             self._current_plot_provider = current_plot_provider
+            self._figure_source = figure_source
             self._catalog: dict[str, DatasetCatalogEntry] = {}
             self._availability: Any = None
             self._syncing = False

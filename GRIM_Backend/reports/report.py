@@ -12,6 +12,7 @@ it when needed.  It closes only the temporary report presentation it creates.
 
 from __future__ import annotations
 
+import io
 import math
 import json
 import os
@@ -20,7 +21,7 @@ import shutil
 import sys
 import tempfile
 import uuid
-from dataclasses import asdict, dataclass, replace
+from dataclasses import asdict, dataclass, field, replace
 from pathlib import Path
 from typing import Any, Callable, Iterable, Literal, Mapping, Protocol, Sequence
 
@@ -51,7 +52,7 @@ PP_ALIGN_RIGHT = 3
 DEFAULT_AZIMUTH_TEMPLATE_LAYOUT = "GRIM Azimuth 3x2"
 DEFAULT_FREQUENCY_TEMPLATE_LAYOUT = "GRIM Frequency Sweep"
 
-PlotKind = Literal["azimuth_rect", "azimuth_polar", "elevation", "frequency", "cdf", "exceedance", "sector_stats"]
+PlotKind = Literal["azimuth_rect", "azimuth_polar", "elevation", "frequency", "cdf", "exceedance", "sector_stats", "figure"]
 LayoutKind = Literal["azimuth_3x2", "frequency_single"]
 RenderedImageKey = tuple[int, int]
 TemplateLayoutNames = Mapping[LayoutKind, str]
@@ -325,13 +326,20 @@ class PlotSpec:
     show_grid: bool = True
     show_legend: bool = True
     note: str = ""
+    # A finished Plotting or ISAR canvas (kind "figure") instead of data series.
+    image_png: bytes = field(default=b"", repr=False)
 
     def __post_init__(self) -> None:
         if not self.plot_id.strip():
             raise ValueError("Every plot needs a stable, non-empty plot_id.")
-        if self.kind not in ("azimuth_rect", "azimuth_polar", "elevation", "frequency", "cdf", "exceedance", "sector_stats"):
+        if self.kind not in ("azimuth_rect", "azimuth_polar", "elevation", "frequency", "cdf", "exceedance", "sector_stats", "figure"):
             raise ValueError(f"Unsupported report plot kind: {self.kind!r}")
-        if not self.series:
+        if self.kind == "figure":
+            if self.series or not self.image_png.startswith(b"\x89PNG\r\n\x1a\n"):
+                raise ValueError(f"Figure {self.plot_id!r} needs one PNG image and no data series.")
+        elif self.image_png:
+            raise ValueError(f"Plot {self.plot_id!r} cannot hold both an image and data series.")
+        elif not self.series:
             raise ValueError(f"Plot {self.plot_id!r} has no data series.")
         for name, limits in (("x", self.x_limits), ("y", self.y_limits)):
             if limits is None:
@@ -630,6 +638,24 @@ def plan_frequency_slides(
     return PresentationPlan(slides)
 
 
+def plan_figure_slide(
+    plot: PlotSpec, *, slide_title: str, footer: str = ""
+) -> PresentationPlan:
+    """Place one captured canvas on its own full-size slide."""
+
+    if plot.kind != "figure":
+        raise ValueError("Figure slides can contain only captured figures.")
+    frame = frequency_single_geometry().plot_frames[0]
+    return PresentationPlan((
+        SlidePlan(
+            title=str(slide_title),
+            footer=str(footer),
+            layout="frequency_single",
+            plots=(PlotPlacement(plot, frame, 0, 0, 0),),
+        ),
+    ))
+
+
 def prefix_plot_ids(plan: PresentationPlan, prefix: str) -> PresentationPlan:
     """Return a copy whose plot IDs stay unique beside other deck sections."""
 
@@ -838,6 +864,28 @@ def render_master_legend_png(
     return destination
 
 
+def _write_figure_png(
+    plot: PlotSpec, destination: Path, aspect: float, background: str
+) -> Path:
+    """Write a captured canvas at its own resolution, padded to its frame."""
+
+    from PIL import Image
+
+    with Image.open(io.BytesIO(plot.image_png)) as image:
+        width, height = image.size
+        if math.isclose(width / height, aspect, rel_tol=0.01):
+            destination.write_bytes(plot.image_png)
+            return destination
+        # Pad instead of stretching: the frame's shape is fixed on the slide.
+        size = (max(width, round(height * aspect)), max(height, round(width / aspect)))
+        page = Image.new("RGB", size, background)
+        page.paste(
+            image.convert("RGB"), ((size[0] - width) // 2, (size[1] - height) // 2)
+        )
+        page.save(destination, format="PNG")
+    return destination
+
+
 def render_plot_png(
     plot: PlotSpec,
     output_path: str | os.PathLike[str],
@@ -861,6 +909,10 @@ def render_plot_png(
 
     destination = Path(output_path).expanduser().resolve()
     destination.parent.mkdir(parents=True, exist_ok=True)
+    if plot.kind == "figure":
+        return _write_figure_png(
+            plot, destination, width_points / height_points, style.background
+        )
     figure = Figure(
         figsize=(width_points / POINTS_PER_INCH, height_points / POINTS_PER_INCH),
         dpi=dpi,
@@ -1723,7 +1775,8 @@ def export_report_images(
     _check_image_export_destination(output)
     kinds = {'azimuth_rect': 'Azimuth rectangular', 'azimuth_polar': 'Azimuth polar',
              'elevation': 'Elevation', 'frequency': 'Frequency',
-             'cdf': 'CDF', 'exceedance': 'Exceedance', 'sector_stats': 'Sector statistics'}
+             'cdf': 'CDF', 'exceedance': 'Exceedance', 'sector_stats': 'Sector statistics',
+             'figure': 'Figure'}
     folders = [f'{index + 1:03d} {_image_export_name(slide.title, limit=36)}'
                for index, slide in enumerate(plan.slides)]
     names = [[f'{index + 1:02d} {kinds[placement.plot.kind]} - '
@@ -1840,6 +1893,7 @@ __all__ = [
     "frequency_single_geometry",
     "geometry_for_layout",
     "plan_azimuth_slides",
+    "plan_figure_slide",
     "plan_frequency_slides",
     "polar_degree_ticks",
     "prefix_plot_ids",

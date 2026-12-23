@@ -1,11 +1,11 @@
-"""Report deck: finished plot sections exported as one file."""
+"""Report deck: finished plot sections and figures exported as one file."""
 from __future__ import annotations
 
 import weakref
 from dataclasses import dataclass, replace
 
 from GRIM_Backend.reports.report import (
-    PresentationPlan, combine_plans, prefix_plot_ids,
+    PresentationPlan, combine_plans, plan_figure_slide, prefix_plot_ids,
 )
 
 
@@ -32,7 +32,7 @@ class ReportDeckMixin:
     """Deck list and actions of the PPT workspace."""
 
     def _build_deck_controls(self, layout, list_type):
-        from PySide6.QtWidgets import QGroupBox, QHBoxLayout, QLabel, QPushButton, QVBoxLayout
+        from PySide6.QtWidgets import QGroupBox, QHBoxLayout, QLabel, QMenu, QPushButton, QVBoxLayout
         self._deck = {}
         self._next_deck_key = 1
         self._preview_is_deck = False
@@ -50,7 +50,15 @@ class ReportDeckMixin:
         self.deck_list.setAlternatingRowColors(True)
         body.addWidget(self.deck_list)
         row = QHBoxLayout()
+        self.add_figure_button = QPushButton('Add Plotting figure')
+        self.add_figure_button.setToolTip(
+            'Add the figure last drawn in the Plotting tab, such as a waterfall, delta map, range '
+            'plot, or ISAR image, as one full-size slide.')
+        self._figure_menu = QMenu(self.add_figure_button)
+        self._figure_menu.aboutToShow.connect(self._fill_figure_menu)
+        self.add_figure_button.setMenu(self._figure_menu)
         self.remove_section_button = QPushButton('Remove')
+        row.addWidget(self.add_figure_button)
         row.addStretch(1)
         row.addWidget(self.remove_section_button)
         body.addLayout(row)
@@ -103,6 +111,21 @@ class ReportDeckMixin:
             sources=tuple((entry.dataset_id, entry.name, weakref.ref(entry.grid))
                           for entry in self._selected_entries()))
 
+    def add_figure_to_deck(self, canvas_key):
+        """Add a figure drawn in the Plotting tab as a full-size slide."""
+        if self.job_is_running():
+            self._show_error(f'Wait for the current {self.busy_operation()} to finish.')
+            return False
+        try:
+            label, plot = self._figure_source.capture(canvas_key)
+            title = self.deck_title_edit.text().strip() or 'RCS Report'
+            plan = plan_figure_slide(plot, slide_title=f'{title} — {label}')
+        except Exception as exc:
+            self._show_error(f'The figure could not be added. {exc}')
+            return False
+        caption = plot.title if len(plot.title) <= 60 else plot.title[:59].rstrip() + '…'
+        return self._add_section(f'Figure: {caption}', plan)
+
     def _add_section(self, label, plan, *, warnings=(), sources=()):
         from PySide6.QtCore import Qt
         from PySide6.QtWidgets import QListWidgetItem
@@ -121,12 +144,20 @@ class ReportDeckMixin:
             self.deck_list.takeItem(self.deck_list.row(item))
         self._deck_changed()
 
+    def _fill_figure_menu(self):
+        self._figure_menu.clear()
+        choices = self._figure_source.choices() if self._figure_source is not None else ()
+        for key, label in choices:
+            self._figure_menu.addAction(label, lambda canvas_key=key: self.add_figure_to_deck(canvas_key))
+        if not choices:
+            self._figure_menu.addAction('Draw a plot in the Plotting tab first').setEnabled(False)
+
     # -- preview -----------------------------------------------------------
     def preview_deck(self, section_key=None):
         """Show all sections, optionally opening at one of them."""
         sections = self.deck_sections()
         if not sections:
-            self._show_error('Add plots to the deck first.')
+            self._show_error('Add plots or a figure to the deck first.')
             return False
         if self.job_is_running():
             self._show_error(f'Wait for the current {self.busy_operation()} to finish.')
@@ -158,7 +189,7 @@ class ReportDeckMixin:
                 self._show_plan(plan, index, deck=True)
             self._show_preview_message()
         else:
-            self._discard_preview('The deck is empty', 'Add plots or build a preview.')
+            self._discard_preview('The deck is empty', 'Add plots or a figure, or build a preview.')
 
     def _deck_warnings(self):
         sections = self.deck_sections()
@@ -183,6 +214,7 @@ class ReportDeckMixin:
             f'{len(self._deck)} section(s), {slides} slide(s). Sections keep the data, title, and scale '
             'they were added with. Recipes do not store the deck.'
             if self._deck else 'The deck is empty. Export writes the previewed plots.')
+        self.add_figure_button.setEnabled(idle and self._figure_source is not None)
         self.remove_section_button.setEnabled(idle and bool(self.deck_list.selectedItems()))
         self.add_to_deck_button.setEnabled(idle)
         self.preview_deck_button.setEnabled(idle and bool(self._deck))
