@@ -15,6 +15,13 @@ ASSEMBLY_REVIEW_LARGE_MESH_SHADOW_RAYS = 100_000
 WORKLOAD_REVIEW_WARNING_PREFIX = "Assembly workload review required"
 
 
+class RecordNote(str):
+    """A plan message for the record: nothing to check, nothing to change.
+
+    Any other message of a plan can change the result, so it is shown first.
+    """
+
+
 @dataclass(frozen=True)
 class AssemblyWorkload:
     """Auditable operation counts for one Assembly plan."""
@@ -182,6 +189,7 @@ __all__ = [
     "ASSEMBLY_REVIEW_SHADOW_RAYS",
     "WORKLOAD_REVIEW_WARNING_PREFIX",
     "AssemblyWorkload",
+    "RecordNote",
     "estimate_assembly_workload",
     "warnings_require_workload_acknowledgement",
     "workload_review_warning",

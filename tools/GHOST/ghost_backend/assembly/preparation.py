@@ -234,11 +234,8 @@ def prepare_assembly_placements(request, sources: 'AssemblySources', *, embedded
         raise ValueError("shadow=True requires surface_mesh.")
     if surface is not None and (sources.active_features or wings) and not request.shadow:
         pre_validation_warnings.append(
-            "Geometric body shadowing is OFF while a body mesh is selected. "
-            "Hidden point and line features and wings are not occlusion-tested and can "
-            "contribute at full modeled amplitude whenever they are front-face "
-            "illuminated. Enable body shadowing for vehicle placement work, or "
-            "retain this setting for an intentional no-shadow study."
+            "The body does not hide the parts behind it, because that setting is off. "
+            "Parts on its far side count in full at looks that cannot see them."
         )
     if cancel_check is not None and cancel_check():
         raise InterruptedError("Feature placement validation canceled.")

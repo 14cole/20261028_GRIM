@@ -1248,8 +1248,9 @@ def line_slant_advisories(payload, dataset_id, requested_ghz, maximum_slant_deg,
     angle = min(slant, float(limits[index]))
     if angle < 1.0:
         return [f"{name}: looks reach {maximum_slant_deg:.0f} deg from broadside to the "
-                "line, where a small bare-metal feature reads too strong. The file holds "
-                "no lower frequency, so this can be neither estimated nor corrected."]
+                "line, where a small bare-metal feature reads too strong. The file holds no "
+                "lower frequency to tell by how much, or to correct it. Solving the feature down "
+                f"to {requested[0] * math.cos(math.radians(slant)):.3g} GHz would allow both."]
     lower = requested[index] * math.cos(math.radians(angle))
     change = 0.0
     for table in tables:
@@ -1262,9 +1263,9 @@ def line_slant_advisories(payload, dataset_id, requested_ghz, maximum_slant_deg,
     if abs(change) < 1.0:
         return []
     return [f"{name}: looks reach {maximum_slant_deg:.0f} deg from broadside to the line and "
-            f"slant correction is off. If the feature is bare metal, it reads about "
+            f"are not corrected for that. If the feature is bare metal, it reads about "
             f"{abs(change):.1f} dB too {'strong' if change > 0 else 'weak'} at {angle:.0f} "
-            "deg. Turn on slant correction in its response model for bare-metal features."]
+            "deg, and Correct slanted looks under its Response model should be on."]
 
 
 def tag_as_delta(path: 'str', *, source_2d_grim: 'Optional[str]' = None) -> 'str':

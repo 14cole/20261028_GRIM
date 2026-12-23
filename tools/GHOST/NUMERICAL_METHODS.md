@@ -915,6 +915,28 @@ shadowing uses the assembly's own surface: the chosen mesh, or the embedded
 profile revolved to a quarter of the skin tolerance. Wings do not shadow the
 body, the features or each other.
 
+### Section angles
+
+The backscatter of a section that lies within a radius `r` of its drawing origin
+is a Fourier series in the look angle,
+
+```text
+F(phi) = sum over |n| <= N of c_n * exp(j*n*phi),   N ~ 2*k*r
+```
+
+whatever its material: beyond `2*k*r` the orders vanish within a few times
+`(2*k*r)^(1/3)`. More than `2*N` even looks around the turn therefore hold the
+whole response. A wing without a `section_angle_step_deg` is solved at
+`2*(2*k*r + 6*(2*k*r)^(1/3) + 4)` looks, rounded up to a multiple of four, and the
+series is then read 32 times finer before the linear reading that placement uses.
+Against new solves at angles between the solved ones, for bare metal, coated,
+thin-layer, magnetic, dielectric, impedance and open-cavity sections, the largest
+difference was 6e-4 of the peak. `r` is the largest distance of a drawn point from
+the origin, so drawing a section far from its origin only adds looks.
+
+With a given step, as in the Line Expansion window, the solved looks are read
+linearly, and the run reports a step too coarse for the section.
+
 ### Corner double bounce
 
 `corner_amplitude` reflects the incident wave off one flat PEC face and integrates

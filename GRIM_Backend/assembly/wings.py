@@ -2,12 +2,14 @@
 
 A wing is a plain JSON-ready record, so recipes store it as it is:
 
-    name, enabled, mirror, geometry_units, section_angle_step_deg, oblique
+    name, enabled, mirror, geometry_units, oblique
     sections  geometry (.geo path), root, tip, normal
     corners   fold_start, fold_end, n_wing, n_body, face_width
 
 Vectors use the vehicle's placement units and CAD frame. A number that has not
-been entered yet is None. The physics lives in ``ghost_backend.assembly.wings``.
+been entered yet is None. Recipes may still hold a ``section_angle_step_deg``; it
+is dropped, because GHOST now picks the section angles from the section's size.
+The physics lives in ``ghost_backend.assembly.wings``.
 """
 from __future__ import annotations
 
@@ -84,9 +86,6 @@ def normalize_wings(wings: Any) -> list[dict[str, Any]]:
         units = str(wing.get("geometry_units", "inches"))
         if units not in ("inches", "meters"):
             raise ValueError(f"{name}: section files must be in inches or meters.")
-        step = float(wing.get("section_angle_step_deg", 0.5))
-        if not math.isfinite(step) or not 0.0 < step <= 90.0:
-            raise ValueError(f"{name}: the section angle step must be above 0 and at most 90.")
         sections, corners = wing.get("sections", ()), wing.get("corners", ())
         if any(not isinstance(rows, (list, tuple))
                or any(not isinstance(row, Mapping) for row in rows)
@@ -105,7 +104,6 @@ def normalize_wings(wings: Any) -> list[dict[str, Any]]:
             "enabled": _flag(wing, "enabled", True),
             "mirror": _flag(wing, "mirror", False),
             "geometry_units": units,
-            "section_angle_step_deg": step,
             "oblique": _flag(wing, "oblique", False),
             "sections": [
                 {"geometry": str(section.get("geometry", "") or "").strip(),

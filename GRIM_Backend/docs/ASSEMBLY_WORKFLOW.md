@@ -26,8 +26,9 @@ at points (fasteners, antennas) and features along lines (gaps, seams).
 - **File** starts, opens and saves vehicles. **New vehicle** empties the tab.
   Source files and saved results are kept, and unsaved work is kept as a draft
   that **File → Resume a draft** brings back.
-- **Checks and options** holds the placement results, warnings to accept, a
-  smaller set of frequencies and angles, single placements, and tolerances.
+- **Checks and options** holds the placement results, what can change the
+  result, a smaller set of frequencies and angles, single placements, and
+  tolerances.
 - **The 3-D view** redraws after each change, and says what it is waiting for
   when it is empty. **Results** and **Interference** fill in after a build.
 
@@ -61,7 +62,7 @@ and may repeat its first look at the end. The result keeps the body's numbering.
 Study azimuths can be entered in either numbering.
 
 When the field is blank and the file does not record the value, Assembly uses 0
-and says so in the build warnings.
+and lists that among the things to check. Entering 0 confirms it.
 
 Files store V in one of two opposite directions: GHOST, SENTRi, and Assembly
 point it down, and GRIM's conic conversion points it up. A body that declares the
@@ -92,10 +93,14 @@ have their own units. **Also on the other side** adds the mirror image, x → �
 
 Building solves each section in 2-D and stretches it in a straight line from root
 to tip. One bounce is counted. Wing tips and the join with the body are left out,
-and wings do not hide other parts. Under **More options**:
+and wings do not hide other parts.
 
-- **Section angle step** is the step between solved looks around the section. It
-  must divide 180. The build warns when it is too coarse, and says what to use.
+There is no angle step to choose. A section's response can only turn so fast with
+angle, by its size and the frequency, so Assembly solves just enough looks to
+follow it everywhere. A step stored in an older vehicle file is not used.
+
+Under **More options**:
+
 - **Correct slanted looks** is for bare-metal sections, as for line features.
 - **Corner estimates** add the double bounce between wing and body, from physical
   optics. Both faces are taken as flat bare metal, so a curved body returns less.
@@ -214,9 +219,20 @@ check.
 
 **Build vehicle** checks the placements against the body, then writes the result
 and a second file, `…_features_only.grim`, that holds everything added to the body.
-Notes are saved with the result and need nothing from you. Warnings that need a
-decision stop the build and open under **Checks and options**, where you accept
-them. Canceling keeps the existing file.
+Canceling keeps the existing file.
+
+What the build has to say comes in two groups, both under **Checks and options**
+and both saved with the result:
+
+- **Things that can change the result**, such as an assumed nose direction or a
+  response stored too coarsely. The bar at the bottom turns amber and counts them,
+  and **Show me** opens the list. The result is saved all the same. Each message
+  says what would settle it.
+- **Notes for the record**, such as a response without a library record. They need
+  nothing from you and stay folded.
+
+Two cases ask you to accept the list before building: a very large build, and the
+strict profiles.
 
 **Checks and options** also has:
 

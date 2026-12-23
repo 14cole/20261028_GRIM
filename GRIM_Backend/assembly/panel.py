@@ -153,7 +153,6 @@ try:  # Keep the model importable on headless/minimal installations.
         QMenu,
         QMessageBox,
         QProgressBar,
-        QPlainTextEdit,
         QPushButton,
         QSizePolicy,
         QTableWidget,
@@ -1151,6 +1150,7 @@ if GUI_AVAILABLE:
             self._preview_is_current = False
             self._validated_plan_current = False
             self._validation_warning_count = 0
+            self._things_to_check = 0
             self._loaded_dataset_catalog: tuple[LoadedDatasetEntry, ...] = ()
             self._recipe_path: Path | None = None
             self._recipe_dirty = False
@@ -1805,31 +1805,37 @@ if GUI_AVAILABLE:
             self.validation_qa_label.setWordWrap(True)
             self.validation_qa_label.setObjectName("featureValidationSummary")
             review_form.addRow(self.validation_qa_label)
+            # Messages that can change the result, in full view.
             self.validation_warning_label = QLabel(review_group)
             self.validation_warning_label.setWordWrap(True)
+            self.validation_warning_label.setTextFormat(Qt.TextFormat.PlainText)
             self.validation_warning_label.setTextInteractionFlags(
                 Qt.TextInteractionFlag.TextSelectableByMouse
             )
             self.validation_warning_label.setObjectName("featureValidationWarning")
             self.validation_warning_label.setVisible(False)
             review_form.addRow(self.validation_warning_label)
-            self.validation_warning_details = _DisclosureSection("Read them", review_group)
-            self.validation_warning_text = QPlainTextEdit(review_group)
-            self.validation_warning_text.setReadOnly(True)
-            self.validation_warning_text.setMaximumHeight(180)
-            self.validation_warning_details.addWidget(self.validation_warning_text)
-            self.validation_warning_details.hide()
-            review_form.addRow(self.validation_warning_details)
             self.validation_warning_ack = QCheckBox(
-                "I reviewed and accept these warnings for this output.",
+                "I have read these and accept them for this result.",
                 review_group,
             )
             self.validation_warning_ack.setToolTip(
-                "This acknowledgment applies only to the current successful "
-                "validation. Any input change or re-validation clears it."
+                "Applies to this check only. Any change to the vehicle, or another check, "
+                "clears it."
             )
             self.validation_warning_ack.setVisible(False)
             review_form.addRow(self.validation_warning_ack)
+            # Messages that ask for nothing, out of the way.
+            self.record_notes_section = _DisclosureSection("Notes for the record", review_group)
+            self.record_notes_label = QLabel(self.record_notes_section)
+            self.record_notes_label.setWordWrap(True)
+            self.record_notes_label.setTextFormat(Qt.TextFormat.PlainText)
+            self.record_notes_label.setTextInteractionFlags(
+                Qt.TextInteractionFlag.TextSelectableByMouse
+            )
+            self.record_notes_section.addWidget(self.record_notes_label)
+            self.record_notes_section.setVisible(False)
+            review_form.addRow(self.record_notes_section)
             self.validation_qa_table = QTableWidget(0, 6, review_group)
             self.validation_qa_table.setHorizontalHeaderLabels(
                 ["Type", "Instance", "Response ID", "Skin offset", "Normal error", "Result"]
@@ -3300,13 +3306,18 @@ if GUI_AVAILABLE:
                 )
             elif self._validation_warning_count and not self.validation_warning_ack.isChecked():
                 self._next_requirement = "Validation warnings reviewed"
-                next_step = "Next: read the warnings and accept them."
+                next_step = "Next: read what can change the result and accept it."
             else:
-                self._next_requirement = ""
-                next_step = (
-                    f"Done. Saved {Path(self._saved_output).name}. Change anything and build again."
-                    if self._saved_output else "Placements checked. Ready to build."
-                )
+                # Accepting the messages above also settles what is left to check.
+                count = 0 if self._validation_warning_count else self._things_to_check
+                self._next_requirement = "Things to check" if count else ""
+                things = f"{count} thing{'' if count == 1 else 's'} to check"
+                if self._saved_output:
+                    next_step = f"Done. Saved {Path(self._saved_output).name}. " + (
+                        f"{things}." if count else "Change anything and build again.")
+                else:
+                    next_step = "Placements checked. " + (
+                        f"{things}, or build now." if count else "Ready to build.")
             self._set_next_step(next_step, todo=bool(self._next_requirement))
 
             busy = self.job_is_running()
@@ -3913,13 +3924,14 @@ if GUI_AVAILABLE:
         def _clear_validation_qa(self, message: str) -> None:
             self._validated_plan_current = False
             self._validation_warning_count = 0
+            self._things_to_check = 0
             self.validation_qa_table.setRowCount(0)
             self.validation_qa_table.setVisible(False)
             self.validation_qa_label.setText(str(message))
             self.validation_warning_label.clear()
             self.validation_warning_label.setVisible(False)
-            self.validation_warning_details.hide()
-            self.validation_warning_text.clear()
+            self.record_notes_label.clear()
+            self.record_notes_section.setVisible(False)
             self.validation_warning_ack.blockSignals(True)
             self.validation_warning_ack.setChecked(False)
             self.validation_warning_ack.blockSignals(False)
@@ -3933,26 +3945,32 @@ if GUI_AVAILABLE:
                 for value in (getattr(plan, "validation_warnings", ()) or ())
                 if str(value).strip()
             )
-            review_required = bool(self.model.values.require_feature_manifests or self.model.values.require_body_mesh_certification or any(message.startswith(WORKLOAD_REVIEW_WARNING_PREFIX) for message in validation_warnings))
-            self._validation_warning_count = len(validation_warnings) if review_required else 0
+            # A strict profile asks for everything to be read and accepted.
+            strict = bool(self.model.values.require_feature_manifests
+                          or self.model.values.require_body_mesh_certification)
+            routine = () if strict else {
+                str(value).strip() for value in getattr(plan, "record_notes", ()) or ()}
+            checks = [text for text in validation_warnings if text not in routine]
+            notes = [text for text in validation_warnings if text in routine]
+            review_required = strict or any(
+                text.startswith(WORKLOAD_REVIEW_WARNING_PREFIX) for text in checks)
+            self._validation_warning_count = len(checks) if review_required else 0
+            self._things_to_check = len(checks)
             self.validation_warning_ack.blockSignals(True)
             self.validation_warning_ack.setChecked(False)
             self.validation_warning_ack.blockSignals(False)
             self.validation_warning_ack.setVisible(bool(self._validation_warning_count))
-            if validation_warnings:
+            things = f"{len(checks)} thing{'' if len(checks) == 1 else 's'}"
+            self.validation_warning_label.setText(
+                f"{things} to read and accept before building:" if review_required
+                else f"{things} can change the result:")
+            if checks:
                 self.validation_warning_label.setText(
-                    f"{len(validation_warnings)} "
-                    + ("warnings to read and accept before building." if review_required
-                       else "notes, saved with the result. They do not stop the build.")
-                )
-                self.validation_warning_text.setPlainText("• " + "\n\n• ".join(validation_warnings))
-                self.validation_warning_details.show()
-                self.validation_warning_label.setVisible(True)
-            else:
-                self.validation_warning_label.clear()
-                self.validation_warning_label.setVisible(False)
-                self.validation_warning_details.hide()
-                self.validation_warning_text.clear()
+                    self.validation_warning_label.text() + "\n\n• " + "\n\n• ".join(checks))
+            self.validation_warning_label.setVisible(bool(checks))
+            self.record_notes_section.set_title(f"Notes for the record ({len(notes)})")
+            self.record_notes_label.setText("\n\n".join(notes))
+            self.record_notes_section.setVisible(bool(notes))
 
             raw_rows: list[tuple[str, Mapping[str, Any]]] = []
             for kind, attribute in (
@@ -4284,8 +4302,8 @@ if GUI_AVAILABLE:
                     and not self.validation_warning_ack.isChecked()
                 ):
                     raise ValueError(
-                        "Review the validation warnings and check the one-time "
-                        "warning waiver before assembling."
+                        "Read what can change the result under Checks and options, and "
+                        "accept it before building."
                     )
             except Exception as exc:
                 self._show_error(str(exc))
@@ -4629,17 +4647,7 @@ if GUI_AVAILABLE:
                 self._preview_is_current = True
                 self._show_validation_qa(result)
                 self._validated_plan_current = True
-                warning_count = len(
-                    getattr(result, "validation_warnings", ()) or ()
-                )
-                noun = "warning" if self._validation_warning_count else "note"
-                self.status_changed.emit(
-                    "Placements checked."
-                    + (
-                        f" {warning_count} {noun}{'' if warning_count == 1 else 's'} to read under Checks and options."
-                        if warning_count else ""
-                    )
-                )
+                self.status_changed.emit("Placements checked.")
                 self._remember_surface_dimensions(result)
                 self.preview_ready.emit(result)
                 self._update_workflow_readiness()
@@ -4667,9 +4675,6 @@ if GUI_AVAILABLE:
                     # dataset loader for immediate before/after plotting.
                     self.feature_built.emit(features_only_path)
                 self.comparison_ready.emit(str(getattr(dispatch.plan, "base_path", self.model.values.base_grim)), features_only_path if features_only_saved else "", str(dispatch.output_path))
-                warning_count = len(
-                    getattr(dispatch.plan, "validation_warnings", ()) or ()
-                )
                 self._saved_output = str(dispatch.output_path)
                 self.status_changed.emit(
                     f"Saved {dispatch.output_path}"
@@ -4678,10 +4683,6 @@ if GUI_AVAILABLE:
                         if features_only_saved else ""
                     )
                     + "."
-                    + (
-                        f" {warning_count} note{'' if warning_count == 1 else 's'} to read under Checks and options."
-                        if warning_count else ""
-                    )
                 )
                 self._update_workflow_readiness()
 
@@ -4735,7 +4736,7 @@ if GUI_AVAILABLE:
                 if kind == "preview" and self._validated_plan_current:
                     if self._validation_warning_count and not self.validation_warning_ack.isChecked():
                         self._go_to_requirement("Validation warnings reviewed")
-                        self.status_changed.emit("Placements checked. Accept the warnings to go on.")
+                        self.status_changed.emit("Placements checked. Accept what can change the result to go on.")
                     else:
                         QTimer.singleShot(0, self.assemble_and_save)
             elif kind == "discover":

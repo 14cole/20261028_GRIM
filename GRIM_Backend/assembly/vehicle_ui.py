@@ -159,7 +159,7 @@ class VehicleAssemblyUiMixin:
         row.addStretch(1)
         self.review_button = QPushButton("Checks and options", self)
         self.review_button.setToolTip(
-            "What was checked, warnings to accept, a smaller set of frequencies and angles, "
+            "What was checked, what can change the result, a smaller set of frequencies and angles, "
             "and placement tolerances.")
         self.review_button.clicked.connect(lambda: self.show_part(*REVIEW))
         row.addWidget(self.review_button)

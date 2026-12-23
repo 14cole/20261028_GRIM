@@ -10,6 +10,7 @@ import sys
 import tempfile
 import time
 import unittest
+from unittest import mock
 
 import numpy as np
 
@@ -19,7 +20,7 @@ if (_ROOT / "GRIM_Backend").is_dir() and str(_ROOT) not in sys.path:
     sys.path.append(str(_ROOT))
 try:
     from PySide6.QtCore import Qt
-    from PySide6.QtWidgets import QApplication
+    from PySide6.QtWidgets import QApplication, QMessageBox
     from GRIM_Backend.assembly import tree
     from GRIM_Backend.assembly.headless import run_recipe
     from GRIM_Backend.assembly.model import (
@@ -375,7 +376,6 @@ class WingRecipes(BuildFiles):
         super().setUp()
         (self.dir / "wing.geo").write_text(WING_GEO)
         self.wing = dict(name="Main wing", mirror=True, geometry_units="meters",
-                         section_angle_step_deg=5.0,
                          sections=[dict(geometry="wing.geo", root=[0.22, -0.02, 0], tip=[0.4, -0.05, 0],
                                         normal=[0, 0, 1])])
         self.base = self.body("body.grim", np.arange(0.0, 360.0, 30.0))
@@ -400,8 +400,13 @@ class WingRecipes(BuildFiles):
         workflow.execute_feature_assembly(plan)
         np.testing.assert_array_equal(amplitude(load(built.output_path)),
                                       amplitude(load(plan.output_path)))
-        # A recipe from before wings still loads.
+        # A recipe that holds its own angle step loads, and the step is picked anyway.
         payload = json.loads(path.read_text())
+        self.assertNotIn("section_angle_step_deg", payload["values"]["wings"][0])
+        payload["values"]["wings"][0]["section_angle_step_deg"] = 60.0
+        path.write_text(json.dumps(payload))
+        self.assertEqual(read_feature_assembly_recipe(path).values.wings, loaded.values.wings)
+        # A recipe from before wings still loads.
         payload["version"] = 8
         del payload["values"]["wings"]
         path.write_text(json.dumps(payload))
@@ -414,10 +419,12 @@ class WingRecipes(BuildFiles):
             FeatureAssemblyFormModel(values).validate()
         values.study_azimuths_deg = (0.0, 30.0, 90.0)
         built = run_recipe(self.save(values), service=workflow)
-        self.assertEqual(built.plan.validation_warnings, ())
+        # The coarse grid is noted; nothing needs a check.
+        self.assertEqual(built.plan.validation_warnings, built.plan.record_notes)
+        self.assertRegex(" ".join(built.plan.record_notes), "0.403 m from the origin")
         expand_wing_sections(
             self.wing["sections"], output_grim=str(self.dir / "apart.grim"), coordinate_units="meters",
-            geometry_units="meters", mirror=True, section_angle_step_deg=5.0, base_dir=str(self.dir),
+            geometry_units="meters", mirror=True, section_angle_step_deg=None, base_dir=str(self.dir),
             frequencies_ghz=[1.0, 2.0], azimuths_deg=[0.0, 30.0, 90.0], elevations_deg=[0.0, 20.0])
         np.testing.assert_allclose(amplitude(load(built.output_path)),
                                    amplitude(load(self.dir / "apart.grim")), atol=1e-12)
@@ -511,7 +518,6 @@ class PanelGuidance(BuildFiles):
         page.geometry_units.setCurrentIndex(page.geometry_units.findData("meters"))
         page.table.item(0, 1).setText("0.22, -0.02, 0")
         page.table.item(0, 2).setText("0.4, -0.05, 0")
-        page.angle_step.setValue(5.0)
         self.wait()
         return page
 
@@ -562,6 +568,36 @@ class PanelGuidance(BuildFiles):
         self.wait()
         self.assertTrue((self.dir / "body_features.grim").is_file())
         self.assertIn("Saved body_features.grim", self.next_step)
+        # What can change the result is offered; the rest waits in its own section.
+        self.assertIn("2 things to check", self.next_step)
+        self.assertTrue(panel.next_step_bar.property("todo"))
+        self.assertTrue(panel.validation_warning_ack.isHidden())
+        panel.next_step_action.click()
+        self.assertEqual(panel._selected_part, ("review", ""))
+        listed = panel.validation_warning_label.text()
+        self.assertIn("azimuth 0 is taken as the nose", listed)
+        self.assertIn("lower frequency", listed)
+        self.assertNotIn("No library record", listed)
+        self.assertIn("No library record was found for seam", panel.record_notes_label.text())
+        self.assertFalse(panel.record_notes_section.isHidden())
+        self.assertFalse(panel.record_notes_section.header.isChecked())
+        # Stating the nose settles that one. Without the seam nothing is left.
+        panel.nose_azimuth.setText("0")
+        panel.nose_azimuth.editingFinished.emit()
+        self.wait()
+        self.assertTrue(panel.validation_warning_label.isHidden())
+        with mock.patch.object(QMessageBox, "question", return_value=QMessageBox.Yes):
+            panel.build_button.click()
+            self.wait()
+            self.assertIn("1 thing to check", self.next_step)
+            self.tick("seam", Qt.Unchecked)
+            panel.build_button.click()
+            self.wait()
+        self.assertRegex(self.next_step, "^Done. Saved body_features.grim. Change anything")
+        self.assertFalse(panel.next_step_bar.property("todo"))
+        self.assertTrue(panel.next_step_action.isHidden())
+        self.assertTrue(panel.validation_warning_label.isHidden())
+        self.tick("seam", Qt.Checked)
         panel.line_mapping.set_path("seam", "")
         self.assertIn("choose a response file for seam", self.next_step)
         panel.next_step_action.click()

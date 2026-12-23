@@ -8,7 +8,7 @@ import numpy as np
 from PySide6.QtCore import Qt, Signal
 from PySide6.QtGui import QColor
 from PySide6.QtWidgets import (
-    QAbstractItemView, QCheckBox, QComboBox, QDoubleSpinBox, QFileDialog, QFormLayout,
+    QAbstractItemView, QCheckBox, QComboBox, QFileDialog, QFormLayout,
     QHBoxLayout, QHeaderView, QLabel, QLineEdit, QPushButton, QTableWidget,
     QTableWidgetItem, QVBoxLayout, QWidget,
 )
@@ -93,27 +93,12 @@ class WingPage(QWidget):
 
         more = more_section("More options", self, expanded=False)
         self.more_section = more
-        host = QWidget(more)
-        form = QFormLayout(host)
-        form.setContentsMargins(0, 0, 0, 0)
-        form.setRowWrapPolicy(QFormLayout.WrapLongRows)
-        self.angle_step = QDoubleSpinBox(host)
-        self.angle_step.setDecimals(3)
-        self.angle_step.setRange(0.001, 90.0)
-        self.angle_step.setValue(0.5)
-        self.angle_step.setSuffix(" deg")
-        self.angle_step.setKeyboardTracking(False)
-        self.angle_step.setToolTip(
-            "Step between the solved looks around each section. It must divide 180. The "
-            "build says when it is too coarse for the section's size and frequency.")
-        form.addRow("Section angle step:", self.angle_step)
-        self.oblique = QCheckBox("Correct slanted looks (bare-metal sections)", host)
+        self.oblique = QCheckBox("Correct slanted looks (bare-metal sections)", more)
         self.oblique.setToolTip(
             "For looks slanted along the span, solve the section at the reduced frequency "
             "f·cos(slant). Exact for a long bare-metal section, not for a coated or "
             "dielectric one. Takes more 2-D solves.")
-        form.addRow(self.oblique)
-        more.addWidget(host)
+        more.addWidget(self.oblique)
         note = QLabel(
             "Corner estimates: the double bounce where the wing meets the body, by physical "
             "optics. The fold is the root line; the two normals point out of the wing and the "
@@ -150,7 +135,6 @@ class WingPage(QWidget):
         self.name_edit.editingFinished.connect(self._edited)
         self.geometry_units.currentIndexChanged.connect(self._edited)
         self.mirror.toggled.connect(self._edited)
-        self.angle_step.valueChanged.connect(self._edited)
         self.oblique.toggled.connect(self._edited)
         self.table.itemChanged.connect(self._edited)
         self.corner_table.itemChanged.connect(self._edited)
@@ -182,7 +166,6 @@ class WingPage(QWidget):
             self.name_edit.setText(record["name"])
             self.geometry_units.setCurrentIndex(self.geometry_units.findData(record["geometry_units"]))
             self.mirror.setChecked(record["mirror"])
-            self.angle_step.setValue(record["section_angle_step_deg"])
             self.oblique.setChecked(record["oblique"])
             self.table.setRowCount(0)
             for section in record["sections"]:
@@ -247,7 +230,6 @@ class WingPage(QWidget):
         record["name"] = self.name_edit.text().strip() or record["name"]
         record["geometry_units"] = self.geometry_units.currentData()
         record["mirror"] = self.mirror.isChecked()
-        record["section_angle_step_deg"] = self.angle_step.value()
         record["oblique"] = self.oblique.isChecked()
         record["sections"] = [
             {"geometry": self.table.item(row, 0).data(Qt.UserRole),

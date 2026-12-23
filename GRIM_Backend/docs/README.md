@@ -989,7 +989,8 @@ been checked. Embedded BoR geometry is self-bound and needs no sidecar.
 **Check placements** then checks the body skin, supplied normals, and mapping
 completeness. The placement-QA table gives every enabled point and line a
 pass/fail-ready record and selects the matching placement when clicked.
-Warnings remain prominent rather than disappearing into the log. Mesh QA also
+What can change the result is listed in full and counted in the bar at the bottom;
+routine notes are kept apart under **Notes for the record**. Mesh QA also
 reports open edges, nonmanifold edges, duplicate facets, and inconsistent
 winding; these are warnings because an intentionally open skin can still be a
 valid placement surface, but they deserve review before enabling shadowing.
@@ -1098,8 +1099,8 @@ and topology. Explicit recipe shadow choices are retained.
 
 **Checks and options → Frequencies and angles** accepts frequency, azimuth, and
 elevation values as a list or as `start:stop:step`; blank retains an entire axis. No interpolation
-is performed. Sampling warnings estimate phase changes caused by translated
-features; finer body/library samples are still required to resolve their
+is performed. A note says which steps would follow every lobe of parts far from
+the origin; finer body/library samples are still required to resolve their
 intrinsic angular or frequency structure.
 
 After saving, **Results** shows body, feature-only, and coherent

@@ -1,6 +1,8 @@
 """Feature library identities, applicability checks, and contracts."""
 from typing import Any, Callable, Mapping, Optional, Sequence
 
+from ghost_backend.assembly.workload import RecordNote
+
 def _apply_feature_library_contracts(
     *,
     line_placements: 'Sequence[Mapping[str, Any]]',
@@ -50,6 +52,7 @@ def _apply_feature_library_contracts(
     seen_components: 'dict[str, tuple[str, str]]' = {}
     footprint_components: 'list[dict[str, Any]]' = []
     unilluminated = {"point": [], "line": []}
+    unrecorded: 'list[str]' = []
 
     def applicability_issue(message):
         if require_manifests:
@@ -105,6 +108,7 @@ def _apply_feature_library_contracts(
             dataset = str(dataset_value)
             contract_key = f"{feature_kind}:{dataset_id}"
             if dataset_id not in manifests:
+                unusable_record = False
                 try:
                     manifest, sources = load_feature_library_manifest(
                         dataset, dataset_id=dataset_id, feature_kind=feature_kind
@@ -112,8 +116,10 @@ def _apply_feature_library_contracts(
                 except (ValueError, TypeError, KeyError, OSError) as exc:
                     if require_manifests:
                         raise
-                    manifest, sources = None, []
-                    warnings.append(f"Metadata advisory for {feature_kind} {dataset_id!r}: {exc}; response samples remain usable.")
+                    manifest, sources, unusable_record = None, [], True
+                    warnings.append(
+                        f"The library record of {dataset_id!r} could not be used ({exc}). "
+                        "Its response is used without it.")
                 advisory_manifest = manifest if not require_manifests else None
                 for source in sources:
                     if source.get("absent") == "true" and "path" in source:
@@ -139,16 +145,13 @@ def _apply_feature_library_contracts(
                             dataset_digest
                         )
                 if manifest is None:
-                    description = "has an advisory" if advisory_manifest is not None else "has no"
-                    message = (
-                        f"{feature_kind} dataset {dataset_id!r} {description} "
-                        "feature-library manifest; phase/frame are accepted "
-                        "through the selected dataset role; host/curvature/"
-                        "footprint annotations are advisory."
-                    )
                     if require_manifests:
-                        raise ValueError(message)
-                    warnings.append(message)
+                        raise ValueError(
+                            f"{feature_kind} dataset {dataset_id!r} has no "
+                            "feature-library manifest, which the strict profile requires."
+                        )
+                    if not unusable_record:
+                        unrecorded.append(dataset_id)
                     contracts[contract_key] = {
                         "status": "metadata_advisory",
                         "dataset": dataset,
@@ -166,7 +169,7 @@ def _apply_feature_library_contracts(
                         )
                         if require_manifests:
                             raise ValueError(message)
-                        warnings.append(message)
+                        warnings.append(RecordNote(message))
                     contracts[contract_key] = {
                         "status": manifest["validation"]["status"],
                         "dataset": dataset,
@@ -180,7 +183,7 @@ def _apply_feature_library_contracts(
                         )
                         if require_manifests:
                             raise ValueError(message)
-                        warnings.append(message)
+                        warnings.append(RecordNote(message))
 
                 if feature_kind == "line":
                     response_payload = line_payloads[dataset_id] = _load_grim(dataset)
@@ -512,8 +515,16 @@ def _apply_feature_library_contracts(
         if identifiers:
             sample = ", ".join(identifiers[:5]) + (", \u2026" if len(identifiers) > 5 else "")
             warnings.append(
-                f"{len(identifiers)} {kind} placement(s) have zero illuminated requested looks "
-                f"and contribute zero on this radar grid ({sample}). "
-                "Review normals and look coverage; the placement QA lists every affected instance."
+                f"{len(identifiers)} {kind} placement{'s are' if len(identifiers) > 1 else ' is'} "
+                f"lit at none of the vehicle's looks and add{'' if len(identifiers) > 1 else 's'} "
+                f"nothing ({sample}). Check which way {'they face' if len(identifiers) > 1 else 'it faces'}, "
+                "and whether the angles include looks from that side."
             )
+    if unrecorded:
+        several = len(unrecorded) > 1
+        names = ", ".join(unrecorded[:8]) + (", \u2026" if len(unrecorded) > 8 else "")
+        warnings.append(RecordNote(
+            f"No library record was found for {names}. {'Their' if several else 'Its'} phase "
+            "origin, axes and range of use are taken from the response "
+            f"file{'s' if several else ''} as chosen."))
     return contracts, warnings, source_hashes, absent_source_paths

@@ -46,6 +46,8 @@ class PreparedRecipe:
     source_warnings: tuple[str, ...]
     validation_warnings: tuple[str, ...]
     review_required: bool
+    # The validation_warnings that ask for nothing and change nothing.
+    record_notes: tuple[str, ...] = ()
 
     @property
     def plan_sha256(self) -> str:
@@ -97,9 +99,9 @@ def prepare_recipe(
     values = model.values
     # Mirror the tab's gate: manifest/certification policies and any workload
     # threshold crossing require an explicit acknowledgment.
+    strict = bool(values.require_feature_manifests or values.require_body_mesh_certification)
     review = bool(
-        values.require_feature_manifests
-        or values.require_body_mesh_certification
+        strict
         or any(
             message.startswith(WORKLOAD_REVIEW_WARNING_PREFIX)
             for message in warnings
@@ -118,6 +120,9 @@ def prepare_recipe(
         source_warnings=tuple(loaded.source_warnings or ()),
         validation_warnings=warnings,
         review_required=review and bool(warnings),
+        # A strict profile asks for everything to be read and accepted.
+        record_notes=() if strict else tuple(
+            str(value).strip() for value in getattr(plan, "record_notes", ()) or ()),
     )
 
 
@@ -166,12 +171,14 @@ def _emit(prepared: PreparedRecipe, *, stream=sys.stdout) -> None:
     workload = prepared.workload_text.strip()
     if workload:
         print(f"workload : {workload}", file=stream)
+    checks = [text for text in prepared.validation_warnings if text not in prepared.record_notes]
     for label, messages in (
-        ("source", prepared.source_warnings),
-        ("plan", prepared.validation_warnings),
+        ("warning (source)", prepared.source_warnings),
+        ("warning (plan)", checks),
+        ("note", prepared.record_notes),
     ):
         for message in messages:
-            print(f"warning ({label}): {message}", file=stream)
+            print(f"{label}: {message}", file=stream)
     print(
         "review   : "
         + ("acknowledgment required" if prepared.review_required else "not required"),
@@ -246,6 +253,7 @@ def main(argv: Sequence[str] | None = None) -> int:
                     "plan_sha256": prepared.plan_sha256,
                     "source_warnings": list(prepared.source_warnings),
                     "validation_warnings": list(prepared.validation_warnings),
+                    "record_notes": list(prepared.record_notes),
                     "review_required": prepared.review_required,
                 }, indent=2))
             else:

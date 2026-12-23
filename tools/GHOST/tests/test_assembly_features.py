@@ -9,11 +9,11 @@ from unittest import mock
 
 import numpy as np
 
-from ghost_backend.assembly import fields, workflow
+from ghost_backend.assembly import expand_wing_sections as sections, fields, workflow
 from ghost_backend.assembly.expand_wing_sections import _load_base, expand_wing_sections
 from ghost_backend.assembly.inspector import ContributionInspector
 from ghost_backend.assembly.line_expansion import (
-    C0, SeamCoefficients, expand_perimeter, prepare_perimeter_frame,
+    C0, SeamCoefficients, coefficients_from_2d, expand_perimeter, prepare_perimeter_frame,
 )
 from ghost_backend.data_tools.cem_tools.native_samples import decode_native_samples
 from ghost_backend.geometry.line_visibility import skin_height_along_pieces
@@ -21,6 +21,7 @@ from ghost_backend.geometry.occlusion import Occluder
 from ghost_backend.geometry import triangle_tree
 from ghost_backend.geometry.surface import TriangleSurface
 from ghost_backend.io.grim import _save_grim_npz
+from ghost_backend.runs.inputs import load_geometry_snapshot
 
 GHZ = 3.0
 LINE_HEADER = (
@@ -249,10 +250,11 @@ class Wings(BuildFiles):
     def wing(self, name="main", root=(0.22, -0.02, 0.0), tip=(0.4, -0.05, 0.0), **options):
         return {**dict(name=name, sections=[dict(geometry=str(self.dir / "wing.geo"), root=root,
                                                  tip=tip, normal=(0, 0, 1))],
-                       geometry_units="meters", section_angle_step_deg=5.0), **options}
+                       geometry_units="meters"), **options}
 
     def expand(self, wing, output, **options):
-        settings = {key: value for key, value in wing.items() if key not in ("name", "sections")}
+        settings = {"section_angle_step_deg": None, **{
+            key: value for key, value in wing.items() if key not in ("name", "sections")}}
         return expand_wing_sections(wing["sections"], output_grim=str(self.dir / output),
                                     coordinate_units="meters", **settings, **options)
 
@@ -334,6 +336,46 @@ class Wings(BuildFiles):
                 progress_callback=lambda done, total, text: messages.append(text))
         self.assertTrue(messages)
         self.assertEqual([path.name for path in self.dir.glob("*kept*.grim")], [])
+
+
+class SectionAngles(unittest.TestCase):
+    """The automatic angles of a wing section hold its whole response."""
+
+    THIN = ("title: s\nsegment: loop\nproperties: 2 -20 0 0 0\n-0.06 0 0 0.008\n0 0.008 0.06 0\n"
+            "0.06 0 0 -0.008\n0 -0.008 -0.06 0\n")
+    BLOCK = ("title: s\nsegment: loop\nproperties: 3 0 0 1 0\n0.05 -0.01 0.05 0.01\n0.05 0.01 0.11 0.01\n"
+             "0.11 0.01 0.11 -0.01\n0.11 -0.01 0.05 -0.01\ndielectrics:\n1 3.0 -0.2 1.0 0.0\n")
+
+    def test_looks_between_the_solved_angles(self):
+        looks = np.array([3.7, 41.2, 88.8, 127.3, 176.9])
+        with tempfile.TemporaryDirectory() as folder:
+            path = Path(folder) / "section.geo"
+            for text, reach in ((self.THIN, 0.06), (self.BLOCK, np.hypot(0.11, 0.01))):
+                path.write_text(text)
+                wing = sections.SectionExpansion(
+                    [dict(geometry=str(path), root=(0, 0, 0), tip=(1, 0, 0), normal=(0, 0, 1))],
+                    coordinate_units="meters", geometry_units="meters", section_angle_step_deg=None)
+                self.assertEqual(wing.on_grid([GHZ], np.array([[1.0, 0.0, 0.0]])), [])
+                (radius,) = wing._radius.values()
+                self.assertAlmostEqual(radius, reach)
+                sides = sections._half_space_tables(
+                    str(path), GHZ, GHZ, None, radius, "meters", None, {}, "section")
+                direct = coefficients_from_2d(
+                    load_geometry_snapshot(str(path), {})[0], GHZ, np.r_[looks, looks + 180.0],
+                    geometry_units="meters")
+                for channel, exact in enumerate((direct.dA_tm, direct.dA_te)):
+                    read = np.concatenate([side.sample(looks)[channel] for side in sides])
+                    peak = max(np.abs((side.dA_tm, side.dA_te)[channel]).max() for side in sides)
+                    self.assertLess(np.abs(read - exact).max(), 2e-3 * peak)
+
+    def test_count_follows_size_and_frequency(self):
+        count = sections._automatic_angle_count
+        self.assertEqual(count(GHZ, 0.0) % 4, 0)
+        self.assertLess(count(GHZ, 0.06), 80)
+        self.assertEqual(count(10.0, 0.75), count(1.0, 7.5))
+        # At least two looks per order: the response turns by 2 k r per radian.
+        for reach in (0.1, 1.0, 10.0):
+            self.assertGreater(count(10.0, reach), 2 * 4 * np.pi * 10e9 / C0 * reach)
 
 
 class AzimuthNumbering(BuildFiles):
@@ -566,6 +608,42 @@ class FullBuild(BuildFiles):
         with self.assertRaisesRegex(ValueError, "Nose azimuth"):
             self.plan(body, nose_azimuth_deg=float("nan"))
 
+    def test_messages_that_ask_for_nothing_are_told_apart(self):
+        # The body is only sampled every 90 deg, and nothing states its nose.
+        body = self.body("body.grim", [0.0, 90.0])
+        plan = self.plan(body)
+        self.assertLessEqual(set(plan.record_notes), set(plan.validation_warnings))
+        notes = " ".join(plan.record_notes)
+        self.assertIn("No library record was found for seam", notes)
+        self.assertIn("taken to share units, axes and origin", notes)
+        self.assertRegex(notes, "steps of .*° in azimuth")
+        checks = [text for text in plan.validation_warnings if text not in plan.record_notes]
+        self.assertEqual(len(checks), 2)
+        self.assertIn("azimuth 0 is taken as the nose", checks[0])
+        self.assertIn("Solving the feature down to 1.5 GHz", checks[1])
+        # Everything stays in the saved record, whichever group it is in.
+        workflow.execute_feature_assembly(plan)
+        record = json.loads(str(load(plan.output_path)["feature_provenance_json"]))
+        self.assertIn(plan.record_notes[0], json.dumps(record, ensure_ascii=False))
+        # Stating the nose settles that one; the notes stay as they were.
+        stated = self.plan(body, nose_azimuth_deg=0.0)
+        self.assertEqual(stated.record_notes, plan.record_notes)
+        self.assertEqual([text for text in stated.validation_warnings
+                          if text not in stated.record_notes], checks[1:])
+
+    def test_steps_named_in_the_sampling_note_follow_every_lobe(self):
+        point = [dict(location=np.array([0.0, 2.0, 0.0]))]
+        grid = lambda step: dict(azimuths_deg=np.arange(0.0, 90.0, step), elevations_deg=[0.0],
+                                 frequencies_ghz=[GHZ])
+        (note,) = workflow.assembly_sampling_warnings(grid(1.0), [], point)
+        step = float(note.split("steps of ")[1].split("°")[0])
+        # Half a turn of two-way phase at 2 m from the origin.
+        self.assertAlmostEqual(2 * GHZ * 1e9 / C0 * 2.0 * np.radians(step), 0.5, delta=0.02)
+        self.assertEqual(workflow.assembly_sampling_warnings(grid(0.98 * step), [], point), [])
+        self.assertEqual(workflow.assembly_sampling_warnings(grid(1.0), [], []), [])
+        wing = np.array([[0.1, 0.0, 0.0], [0.0, 2.0, 0.0]])
+        self.assertEqual(workflow.assembly_sampling_warnings(grid(1.0), [], [], [wing]), [note])
+
     def test_second_batch_reports_a_different_nose_azimuth(self):
         first = self.plan(self.body("body.grim", [0.0, 90.0]), "one.grim", nose_azimuth_deg=90.0)
         workflow.execute_feature_assembly(first)
@@ -600,8 +678,8 @@ class FullBuild(BuildFiles):
             built[True], built[False] * (1.0 - along ** 2)[:, None],
             atol=2e-3 * np.abs(built[False]).max())
         advice = [" ".join(plans[key].validation_warnings) for key in (False, True)]
-        self.assertIn("Turn on slant correction", advice[0])
-        self.assertNotIn("Turn on slant correction", advice[1])
+        self.assertIn("Correct slanted looks", advice[0])
+        self.assertNotIn("Correct slanted looks", advice[1])
         record = json.loads(str(load(plans[True].output_path)["feature_provenance_json"]))
         self.assertIn('"slant_correction": true', json.dumps(record))
         sample = ContributionInspector().evaluate(plans[True], GHZ, 45.0, 30.0)
@@ -685,7 +763,7 @@ class SlantedLooks(Files):
         self.assertIn("about 12.0 dB too strong at 60 deg", advice(80.0, False))
         self.assertEqual(advice(10.0, False), "")
         self.assertEqual(advice(80.0, False, table=np.ones_like(small)), "")
-        self.assertIn("neither estimated nor corrected",
+        self.assertIn("Solving the feature down to 6.43 GHz",
                       advice(50.0, False, table=small[:, :1], axis=[10.0]))
         self.assertEqual(advice(80.0, True), "")
         self.assertIn("at 5 GHz the slant correction stops at 37 deg",

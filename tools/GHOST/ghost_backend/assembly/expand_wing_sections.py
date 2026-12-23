@@ -114,6 +114,8 @@ OUTPUT_GRIM = "ghost_backend/results/wing_sections/body_with_wing.grim"
 # Angular step of each 2-D section solve over the full 0..360 deg cut. Must
 # divide 180. The complex amplitude is interpolated linearly between samples,
 # so the step has to resolve its phase; a warning is issued when it does not.
+# None = solve as many angles as the section's size needs and rebuild the
+# response between them.
 SECTION_ANGLE_STEP_DEG = 0.5
 
 # Hide span-line pieces behind the base's embedded BoR body.
@@ -156,6 +158,11 @@ _SPLIT_PLANE_TILT = 1.0e-6
 # Largest two-way phase change, in radians, allowed between neighboring
 # samples of a section response (in angle, and in reduced frequency).
 _SAMPLE_PHASE_RAD = 0.5
+
+# An automatic section response is rebuilt this many times finer than it was
+# solved. The two-way phase then moves by at most pi / 32 between neighbors, so
+# reading it linearly is within 0.13% of the peak.
+_REBUILT_PER_SOLVED = 32
 
 _MIRROR_AXIS = np.array([1.0, -1.0, 1.0])  # CAD x is axis-frame y
 
@@ -496,40 +503,73 @@ def _section_angles(step_deg):
     return np.arange(2 * int(round(count))) * step
 
 
-def _half_space_tables(geometry_path, solve_ghz, look_ghz, angles,
+def _automatic_angle_count(solve_ghz, radius_m):
+    """Evenly spaced looks that hold everything in a section's response.
+
+    The backscatter of an object inside a circle of radius r is a Fourier series
+    in the look angle. Its orders end near 2 k r and vanish within a few times
+    (2 k r)^(1/3) beyond, whatever the object is made of.
+    """
+
+    orders = 4.0 * math.pi * float(solve_ghz) * 1e9 / C0 * radius_m
+    highest = orders + 6.0 * orders ** (1.0 / 3.0) + 4.0
+    return 4 * int(math.ceil((highest + 1.0) / 2.0))
+
+
+def _rebuilt(samples, factor):
+    """The Fourier series through ``samples`` of one turn, ``factor`` times finer."""
+
+    count = len(samples)
+    half = count // 2
+    series = np.fft.fft(samples)
+    finer = np.zeros(count * factor, dtype=complex)
+    finer[:half], finer[1 - half:] = series[:half], series[half + 1:]
+    finer[half] = finer[-half] = 0.5 * series[half]
+    return factor * np.fft.ifft(finer)
+
+
+def _half_space_tables(geometry_path, solve_ghz, look_ghz, angles, radius_m,
                        geometry_units, solver_kwargs, cache, identity):
     """(+normal side, -normal side) coefficient tables of one section solve.
 
     The section is solved at ``solve_ghz``; the tables are labeled with
     ``look_ghz``, the radar frequency they are expanded at. The two differ
-    only for the oblique-incidence correction. ``identity`` stands for the
-    geometry, its units and the angle step in ``cache``.
+    only for the oblique-incidence correction. ``angles`` None solves as many
+    as the section's reach ``radius_m`` needs and rebuilds the response between
+    them. ``identity`` stands for the geometry, its units and the angle step in
+    ``cache``.
     """
 
-    key = (identity, round(float(solve_ghz), 9), float(look_ghz))
-    if key in cache:
-        return cache[key]
-    from ghost_backend.runs.inputs import load_geometry_snapshot
+    automatic = angles is None
+    if automatic:
+        count = _automatic_angle_count(solve_ghz, radius_m)
+        angles = np.arange(count) * (360.0 / count)
+    key = (identity, round(float(solve_ghz), 9))
+    if key not in cache:
+        from ghost_backend.runs.inputs import load_geometry_snapshot
 
-    snapshot, material_base = load_geometry_snapshot(geometry_path, {})
-    full = coefficients_from_2d(
-        snapshot, float(solve_ghz), angles.tolist(),
-        geometry_units=geometry_units, material_base_dir=material_base,
-        label=Path(geometry_path).stem,
-        solver_kwargs=dict(solver_kwargs or {}),
-    )
+        snapshot, material_base = load_geometry_snapshot(geometry_path, {})
+        cache[key] = coefficients_from_2d(
+            snapshot, float(solve_ghz), angles.tolist(),
+            geometry_units=geometry_units, material_base_dir=material_base,
+            label=Path(geometry_path).stem,
+            solver_kwargs=dict(solver_kwargs or {}),
+        )
+    full = cache[key]
+    tm, te = full.dA_tm, full.dA_te
+    if automatic:
+        tm, te = (_rebuilt(values, _REBUILT_PER_SOLVED) for values in (tm, te))
+        angles = np.arange(len(tm)) * (360.0 / len(tm))
     half = len(angles) // 2
     upper = np.arange(half + 1)
     # On the -normal side the placement frame is rotated by 180 deg about the
     # span, so its local angle phi' reads the section at phi' + 180 deg.
     lower = (upper + half) % len(angles)
-    tables = tuple(
-        SeamCoefficients(float(look_ghz), angles[upper], full.dA_tm[index],
-                         full.dA_te[index], label=full.label, convention=full.convention)
+    return tuple(
+        SeamCoefficients(float(look_ghz), angles[upper], tm[index], te[index],
+                         label=full.label, convention=full.convention)
         for index in (upper, lower)
     )
-    cache[key] = tables
-    return tables
 
 
 def _reduced_frequencies(look_ghz, cos_min, radius_m, max_solves):
@@ -617,8 +657,9 @@ class SectionExpansion:
 
     Geometry is checked on construction. :meth:`on_grid` binds it to the looks
     and frequencies of one result, and :meth:`field` then returns the field it
-    adds there. ``solved`` may be a mapping shared between expansions, so that
-    an unchanged section is not solved again.
+    adds there. ``section_angle_step_deg`` None solves as many section angles as
+    each section and frequency need. ``solved`` may be a mapping shared between
+    expansions, so that an unchanged section is not solved again.
     """
 
     def __init__(self, sections, *, coordinate_units, geometry_units, mirror=False,
@@ -629,10 +670,11 @@ class SectionExpansion:
         base_dir = PROJECT_ROOT if base_dir is None else base_dir
         self.stations = _stations(sections, coordinate_units, bool(mirror), base_dir)
         self.corners = _corners(corners, coordinate_units, bool(mirror))
-        self.angles = _section_angles(section_angle_step_deg)
+        automatic = section_angle_step_deg is None
+        self.angles = None if automatic else _section_angles(section_angle_step_deg)
         self.geometry_units = geometry_units
         self.geometry_scale = _unit_scale(geometry_units, "Section geometry units")
-        self.step_deg = float(section_angle_step_deg)
+        self.step_deg = None if automatic else float(section_angle_step_deg)
         self.max_tilt_deg = float(oblique_max_tilt_deg)
         self.oblique = bool(oblique)
         if self.oblique and not 0.0 < self.max_tilt_deg < 90.0:
@@ -651,7 +693,8 @@ class SectionExpansion:
                 from ghost_backend.assembly.fields import geometry_input_fingerprint
 
                 self._identity[geometry] = (
-                    geometry_input_fingerprint(geometry, geometry_units), len(self.angles))
+                    geometry_input_fingerprint(geometry, geometry_units),
+                    None if automatic else len(self.angles))
         self.coarse_oblique = False
 
     @property
@@ -665,7 +708,7 @@ class SectionExpansion:
 
         self.directions, self.descriptions = directions, []
         warnings = []
-        step_rad = math.radians(self.step_deg)
+        step_rad = math.radians(self.step_deg or 0.0)
         k_max = 2.0 * math.pi * max(frequencies_ghz) * 1e9 / C0
         self._radius = {}
         cos_min = 1.0
@@ -733,8 +776,9 @@ class SectionExpansion:
                 begin(done, label + (f", solve {solve_index + 1}/{len(solve_ghz)}"
                                      if len(solve_ghz) > 1 else ""))
                 table_sets.append(_half_space_tables(
-                    geometry, value, frequency, self.angles, self.geometry_units,
-                    self.solver_kwargs, self._solved, self._identity[geometry],
+                    geometry, value, frequency, self.angles, self._radius[geometry],
+                    self.geometry_units, self.solver_kwargs, self._solved,
+                    self._identity[geometry],
                 ))
             add(_station_field(
                 table_sets, solve_ghz, segment, normals, frequency,

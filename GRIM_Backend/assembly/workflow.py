@@ -179,6 +179,7 @@ class AssemblyWorkflowMixin:
             'Output response selected': (None, self.output_picker),
             'Frequencies and angles': (review, self.study_fields['study_frequencies_ghz']),
             'Validation warnings reviewed': (review, self.validation_warning_ack),
+            'Things to check': (review, self.validation_warning_label),
             'Advanced settings valid': (review, self.shadow_bias),
             'Study scope': (review, self.study_fields['study_frequencies_ghz']),
             'Placements validated': (review, self.preview_button),

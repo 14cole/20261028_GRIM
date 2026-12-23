@@ -7,7 +7,7 @@ A wing is a mapping in ``FeatureAssemblyRequest.wings``:
     geometry_units          units inside the .geo files
     enabled                 optional, default True
     mirror                  optional, also place the x -> -x image
-    section_angle_step_deg  optional, default 0.5
+    section_angle_step_deg  optional, automatic when missing
     oblique                 optional, reduced-frequency correction (PEC only)
     corners                 optional wing-root double-bounce estimates
 
@@ -52,7 +52,7 @@ def expand_wing(wing, *, coordinate_units, base_dir=None, abort_event=None):
             wing["sections"], coordinate_units=coordinate_units,
             geometry_units=wing["geometry_units"], mirror=bool(wing.get("mirror", False)),
             corners=wing.get("corners", ()),
-            section_angle_step_deg=wing.get("section_angle_step_deg", 0.5),
+            section_angle_step_deg=wing.get("section_angle_step_deg"),
             oblique=bool(wing.get("oblique", False)), base_dir=base_dir,
             section_solver_kwargs=(
                 None if abort_event is None else {"abort_event": abort_event}),
@@ -118,7 +118,7 @@ def wing_record(name, wing, expansion):
         "stations": list(expansion.descriptions),
         "section_geometry_sha256": geometry,
         "mirror": bool(wing.get("mirror", False)),
-        "section_angle_step_deg": expansion.step_deg,
+        "section_angle_step_deg": "automatic" if expansion.step_deg is None else expansion.step_deg,
         "oblique_correction": expansion.oblique,
         "corner_estimate_count": len(expansion.corners),
         "phase_mapping_deg": dict(zip(("TM", "TE"), expansion.psi_deg)),

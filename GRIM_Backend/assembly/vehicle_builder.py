@@ -258,7 +258,7 @@ class VehicleBuilderMixin:
         # malformed entries. Suppress intermediate signals and preview jobs.
         sections = (self.body_more_section, self.wing_page.more_section, self.feature_selection_section,
                     self.advanced_section, self.readiness_section, self.study_section,
-                    self.model_scope_section, self.preview_guide)
+                    self.model_scope_section, self.record_notes_section, self.preview_guide)
         # Block only stable controls: mapping-row children are deleted while
         # clearing their tables and must not be retained by QSignalBlocker.
         controls_to_block = (
