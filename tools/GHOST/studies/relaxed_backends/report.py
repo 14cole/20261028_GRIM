@@ -1,14 +1,15 @@
-"""Tables (markdown, on stdout) and charts of the results in ``results/``.
+"""Tables (markdown, on stdout) and charts of the results in ``results/`` or ``--results``.
 
-    python report.py [--charts]
+    python report.py [--charts] [--results FOLDER]
 
-``results/matrix.jsonl``, ``results/fine.jsonl`` (1801 angles),
-``results/degree3.jsonl`` (P3 elements), ``results/condition.jsonl`` (methods
-with +condition), ``results/sweep.jsonl`` (methods skeleton@TOL) and
-``results/first.jsonl`` (``GHOST_SKELETON_TOLERANCE`` changed) come from
-matrix.py, ``results/random.jsonl`` from fuzz.py and ``results/random_first.jsonl``
-from fuzz.py with ``GHOST_SKELETON_TOLERANCE`` changed. ``results/random_new.jsonl``
-has seeds that were drawn after the last change of the solver.
+``matrix.jsonl``, ``fine.jsonl`` (1801 angles), ``degree3.jsonl`` (P3 elements),
+``condition.jsonl`` (methods with +condition), ``checked.jsonl`` (methods with
++checked), ``sweep.jsonl`` (methods skeleton@TOL) and ``first.jsonl`` (without
+and with ``GHOST_SKELETON_TOLERANCE``) come from matrix.py, ``random.jsonl`` from
+fuzz.py, ``random_first.jsonl`` from fuzz.py with ``GHOST_SKELETON_TOLERANCE``
+and ``random_condition.jsonl`` from fuzz.py with --any-condition.
+``random_new.jsonl`` has seeds that were drawn after the last change of the
+solver. Files that a folder lacks are left out. The charts are saved beside them.
 A star marks solves that the skeleton solver left to the default backend.
 """
 import argparse
@@ -62,10 +63,29 @@ def error(row, key='db_60'):
     return max(v[key] for v in e.values()) if e else None
 
 
+def guards(row):
+    """Per polarization, ten times one estimate of the error or five times the other."""
+    values = lambda key: np.concatenate([np.atleast_1d(v) for v in row[key]])
+    return np.maximum(10*values('estimate_db'), 5*values('norms_db'))
+
+
 def guard(row):
-    """What the skeleton solver compares with its target: ten times one estimate or five times the other."""
-    largest = lambda key: max(max(v) for v in row[key])
-    return max(10*largest('estimate_db'), 5*largest('norms_db'))
+    """What the skeleton solver compares with its target: the larger one of both polarizations."""
+    return max(guards(row))
+
+
+def over(rows, floor=1e-9):
+    """Largest error over estimate, as the solver takes them and for a polarization by itself."""
+    return (max((max(r['error_db'])/guard(r) for r in rows if max(r['error_db']) > floor), default=0),
+            max((e/g for r in rows for e, g in zip(r['error_db'], guards(r)) if e > floor), default=0))
+
+
+def conditions(rows):
+    """Sampled over exact condition number, the larger one of both polarizations."""
+    ratio = np.array([max(r['quality']['condition'])/max(r['dense_quality']['condition']) for r in rows])
+    if len(ratio):
+        print('Sampled over exact condition number: %.2f to %.1f, 90 %% of %d within %.2f and %.1f, median %.2f; %d below a half, %d below a third' % (
+            ratio.min(), ratio.max(), len(ratio), *np.quantile(ratio, [.05, .95]), np.median(ratio), sum(ratio < 1/2), sum(ratio < 1/3)))
 
 
 def size(row):
@@ -111,10 +131,15 @@ def tables():
     third = {case: row for (case, _), row in best(load('degree3.jsonl')).items()}
     if third:
         costs('P3 elements, 4 threads', third, NAMES, 'hmatrix')
+    checked = best([dict(r, label=r['label'].replace('+checked', '')) for r in load('checked.jsonl')])
+    for threads in sorted({t for _, t in checked}, reverse=True):
+        costs('Converged mesh found automatically, %d thread%s' % (threads, 's' if threads > 1 else ''),
+              {c: row for (c, t), row in checked.items() if t == threads}, NAMES, 'hmatrix')
     numbers = {(case, degree): row for degree in (1, 3) for (case, _), row in
-               best([r for r in load('condition.jsonl') if r['degree'] == degree]).items()}
+               best([r for r in load('condition.jsonl') if r['degree'] == degree]).items()
+               if 'hmatrix+condition' in row and 'skeleton+condition' in row}
     if numbers:
-        print('\n### With a condition number, 4 threads\n')
+        print('\n### With a condition number, %s threads\n' % ' or '.join(sorted({str(r['threads']) for r in load('condition.jsonl')})))
         print('| case | elements | H-matrix (default): MiB / s / condition | Skeleton: MiB / s / condition | RAM | time |')
         print('|---|---|---:|---:|---:|---:|')
         for (case, degree), row in sorted(numbers.items(), key=lambda x: (x[0][1], size(x[1]))):
@@ -127,9 +152,10 @@ def tables():
     if plans:
         print('\nPlanned over measured memory of the skeleton solver: %.2f (%s, %d threads) to %.2f (%s, %d threads), median %.2f\n' % (
             *min(plans), *max(plans), np.median([x[0] for x in plans])))
-    print('\n### CPU seconds\n')
-    print('| case | threads | '+' | '.join(NAMES.values())+' |')
-    print('|---|---:|'+'---:|'*len(NAMES))
+    if data:
+        print('\n### CPU seconds\n')
+        print('| case | threads | '+' | '.join(NAMES.values())+' |')
+        print('|---|---:|'+'---:|'*len(NAMES))
     for (case, t), row in sorted(data.items(), key=lambda x: (-x[0][1], size(x[1]))):
         print('| %s | %d | %s |' % (case, t, ' | '.join('%.0f' % row[m]['cpu_seconds'] if m in row else '–' for m in NAMES)))
     sweep = load_sweep()
@@ -145,10 +171,13 @@ def tables():
     first = {}
     for r in load('first.jsonl'):
         first.setdefault(r['start'], {})[r['case'], r['threads']] = r
-    if first:
+    if len(first) > 1 and 1e-10 in first:
         print('\n### Tolerance of the first attempt\n')
         print('| first attempt | runs | solved twice or more | wall time | CPU time | peak memory |\n|---:|---:|---:|---:|---:|---:|')
         for start, rows in sorted(first.items()):
+            rows = {c: r for c, r in rows.items() if c in first[1e-10]}
+            if not rows:
+                continue
             less = [math.exp(np.mean([math.log(r[k]/first[1e-10][c][k]) for c, r in rows.items()])) for k in ('seconds', 'cpu_seconds', 'peak_mib')]
             print('| %.0e | %d | %d | %s |' % (start, len(rows), sum(r['factors'][0]['compressed']['solves'] > 1 for r in rows.values()),
                                                ' | '.join('%.2f×' % x for x in less)))
@@ -158,16 +187,22 @@ def tables():
         starts.setdefault(r['start'], []).append(r)
     if len(starts) > 1:
         print('\n### Random problems by the tolerance of the first attempt\n')
-        print('| first attempt | scenes | solved twice or more | compared with dense LU | largest error, dB | largest error over estimate |')
-        print('|---:|---:|---:|---:|---:|---:|')
+        print('| first attempt | scenes | solved twice or more | compared with dense LU | largest error, dB | largest error over estimate | of one polarization alone |')
+        print('|---:|---:|---:|---:|---:|---:|---:|')
         for start, rows in sorted(starts.items()):
             served = [r for r in rows if r.get('backend') == 'cpu_skeleton']
-            known = [(max(r['error_db']), guard(r)) for r in served if 'error_db' in r]
-            print('| %.0e | %d | %d | %d | %.0e | %.2f |' % (start, len(rows), sum(max(r['solves']) > 1 for r in served), len(known),
-                  max(e for e, _ in known), max(e/g for e, g in known if e > 1e-9)))
+            known = [r for r in served if 'error_db' in r]
+            print('| %.0e | %d | %d | %d | %.0e | %.2f | %.2f |' % (start, len(rows), sum(max(r['solves']) > 1 for r in served), len(known),
+                  max((max(r['error_db']) for r in known), default=0), *over(known)))
     for title, name in (('Random problems at default settings', 'random.jsonl'), ('New random problems at default settings', 'random_new.jsonl')):
         if load(name):
             families(title, load(name))
+    free = [r for r in load('random_condition.jsonl') if r.get('backend') == 'cpu_skeleton' and 'dense_quality' in r]
+    if free:
+        print('\n### Condition numbers of random problems without a limit\n')
+        for title, low, high in (('all', 0, math.inf), ('exact number above 1e5', 1e5, math.inf), ('exact number above the limit of 1e6', 1e6, math.inf)):
+            print('- %s: ' % title, end='')
+            conditions([r for r in free if low <= max(r['dense_quality']['condition']) < high])
 
 
 def families(title, fuzz):
@@ -176,30 +211,29 @@ def families(title, fuzz):
     print('| family | scenes | compared with dense LU | served by the skeleton solver | median error, dB | 99 % | largest | above 1e-4 dB | above the estimate |')
     print('|---|---:|---:|---:|---:|---:|---:|---:|---:|')
     seeds = {'bodies of all kinds': (0, 10000), 'arrays of small bodies': (10000, 20000), 'uneven panels': (20000, 30000),
-             'walls about one panel thick': (30000, 40000), 'weak foam tubes and tiny bodies': (40000, 10**9)}
+             'walls about one panel thick': (30000, 40000), 'weak foam tubes and tiny bodies': (40000, 50000),
+             'fine beside coarse panels': (50000, 10**9)}
     rows_of = {name: [r for r in fuzz if low <= r['seed'] < high and r['frequency'] == 1] for name, (low, high) in seeds.items()}
     rows_of['near a resonance (seed 150)'] = [r for r in fuzz if r['frequency'] != 1]
     for name, rows in rows_of.items():
         served = [r for r in rows if r.get('backend') == 'cpu_skeleton' and 'error_db' in r]
         use = [max(r['error_db']) for r in served]
         if rows:
-            print('| %s | %d | %d | %d | %.0e | %.0e | %.0e | %d | %d |' % (name, len(rows), sum('error_db' in r for r in rows),
-                  sum(r.get('backend') == 'cpu_skeleton' for r in rows), np.median(use), np.quantile(use, .99), max(use),
+            print('| %s | %d | %d | %d | %s | %d | %d |' % (name, len(rows), sum('error_db' in r for r in rows),
+                  sum(r.get('backend') == 'cpu_skeleton' for r in rows),
+                  '%.0e | %.0e | %.0e' % (np.median(use), np.quantile(use, .99), max(use)) if use else '– | – | –',
                   sum(e > 1e-4 for e in use), sum(e > max(guard(r), 1e-10) for e, r in zip(use, served))))
     served = [r for r in fuzz if r.get('backend') == 'cpu_skeleton']
     known = [r for r in served if 'error_db' in r]
     left = [r for r in fuzz if r.get('backend') not in (None, 'cpu_skeleton')]
     reasons = [r['fallback'][0] for r in left]
-    print('\n%d scenes, %d compared; %d served, %d of them solved twice; %d served and compared, largest error over estimate %.2f' % (
-        len(fuzz), sum('error_db' in r for r in fuzz), len(served), sum(max(r['solves']) > 1 for r in served), len(known),
-        max(max(r['error_db'])/guard(r) for r in known if max(r['error_db']) > 1e-9)))
+    print('\n%d scenes, %d compared; %d served, %d of them solved twice; %d served and compared, largest error over estimate %.2f, of one polarization alone %.2f' % (
+        len(fuzz), sum('error_db' in r for r in fuzz), len(served), sum(max(r['solves']) > 1 for r in served), len(known), *over(known)))
     print('%d handed over (%d for the error, %d for the condition number), %d compared, %d of them above 1e-4 dB, up to %.0e; %d failed' % (
         len(left), sum('Estimated error' in x for x in reasons), sum('condition number' in x for x in reasons),
         sum('error_db' in r for r in left), sum(max(r['error_db']) > 1e-4 for r in left if 'error_db' in r),
-        max(max(r['error_db']) for r in left if 'error_db' in r), sum('exception' in r for r in fuzz)))
-    ratio = np.array([max(r['quality']['condition'])/max(r['dense_quality']['condition']) for r in known])
-    print('Sampled over exact condition number, larger one of both polarizations: %.2f to %.1f, 90 %% of %d within %.2f and %.1f, median %.2f' % (
-        ratio.min(), ratio.max(), len(ratio), *np.quantile(ratio, [.05, .95]), np.median(ratio)))
+        max((max(r['error_db']) for r in left if 'error_db' in r), default=0), sum('exception' in r for r in fuzz)))
+    conditions(known)
 
 
 def style(ax):
@@ -240,13 +274,14 @@ def charts():
     import matplotlib.pyplot as plt
     data = {c: row for (c, t), row in best(load('matrix.jsonl')).items() if t == 4 and c.split(':')[0] not in CROWDED}
     cases = [c for c in sorted(data, key=lambda c: -next(iter(data[c].values()))['dofs']) if 'skeleton' in data[c]]
-    fig, axes = plt.subplots(1, 2, figsize=(12, .5*len(cases)+1.7), sharey=True, constrained_layout=True)
-    dots(axes[0], data, cases, 'peak_mib', 'Peak memory of the process', 'MiB')
-    dots(axes[1], data, cases, 'seconds', 'Wall time, 4 threads', 'seconds')
-    handles, labels = axes[0].get_legend_handles_labels()
-    order = [labels.index(NAMES[m]) for m in COLORS if NAMES[m] in labels]
-    fig.legend([handles[i] for i in order], [labels[i] for i in order], loc='outside upper left', ncols=4, frameon=False, fontsize=9)
-    fig.savefig(RESULTS/'cost.png', dpi=160); plt.close(fig)
+    if cases:
+        fig, axes = plt.subplots(1, 2, figsize=(12, .5*len(cases)+1.7), sharey=True, constrained_layout=True)
+        dots(axes[0], data, cases, 'peak_mib', 'Peak memory of the process', 'MiB')
+        dots(axes[1], data, cases, 'seconds', 'Wall time, 4 threads', 'seconds')
+        handles, labels = axes[0].get_legend_handles_labels()
+        order = [labels.index(NAMES[m]) for m in COLORS if NAMES[m] in labels]
+        fig.legend([handles[i] for i in order], [labels[i] for i in order], loc='outside upper left', ncols=4, frameon=False, fontsize=9)
+        fig.savefig(RESULTS/'cost.png', dpi=160); plt.close(fig)
 
     fuzz = [r for r in load('random.jsonl')+load('random_new.jsonl') if r.get('backend') == 'cpu_skeleton' and 'error_db' in r]
     if fuzz:
@@ -289,7 +324,9 @@ def charts():
 if __name__ == '__main__':
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument('--charts', action='store_true')
+    p.add_argument('--results', type=Path, default=RESULTS, help='folder with the .jsonl files (default: those of the study)')
     a = p.parse_args()
+    RESULTS = a.results
     tables()
     if a.charts:
         charts()

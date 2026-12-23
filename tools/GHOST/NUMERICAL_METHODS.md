@@ -739,8 +739,9 @@ layers, and a stack between two bodies or across all of them, whatever its
 orientation.
 
 **Error control.** 64 unknowns are kept through all merges, some of them at
-corners and open ends, and up to 64 more on the panels at junctions, where more
-than two panels meet, and at the ends of sheets. The solver compares their
+corners and open ends. Up to 64 more are on the panels at junctions, where more
+than two panels meet, and at the ends of sheets, and up to 16 where a coarse
+panel lies beside many short ones. The solver compares their
 coefficients and plane-wave moments with exact ones and derives two error
 estimates for every field. The first adds up the effect of the errors at these
 unknowns. The second does not count on cancellation: it is about the largest
@@ -783,12 +784,12 @@ has been admitted.
 * `condition_est_max` is sampled too, and only if it is requested, as the GUI,
   certified and survey runs do. It is the number of the other backends: the 1-norm
   condition number of the matrix after its rows, its columns and its blocks at
-  junctions have been scaled. The columns are those of the 64 to 128 unknowns
-  above. Up to 64 at junctions and sheet ends are among them with certainty,
-  because the largest columns of the inverse are usually theirs. The largest
-  sums over the columns of the matrix are exact, those of the inverse are
-  estimated from the sampled unknowns. On 1,539 random scenes the number was
-  0.20 to 2.9 times that of the dense backend, and less than a third of it twice.
+  junctions have been scaled. The largest sum over a column of the matrix is
+  exact, and the column is chosen among all unknowns. The sums over the columns
+  of the inverse are estimated, and only for the 64 to 144 unknowns above. Those at
+  junctions, at sheet ends and on coarse panels beside short ones are among them
+  with certainty, because the largest columns are usually theirs. On 437 random
+  scenes the number was 0.39 to 3.0 times that of the dense backend.
   If three times the number exceeds the limit of the quality gate, the default
   operator takes over. For very small scenes the gate itself compares a rescaled
   number, so this check is the stricter one.

@@ -10,11 +10,14 @@ solver's own estimates, its tolerance, condition numbers, quality gates and
 which operator served the request. Seeds from 10000 on draw arrays of small
 bodies instead, some beside a larger one, seeds from 20000 on bodies whose
 sides have stretches of panels up to 40 times shorter than their neighbours,
-seeds from 30000 on skins, shells, slots and bars about one panel thick, and
+seeds from 30000 on skins, shells, slots and bars about one panel thick,
 seeds from 40000 on scatterers so weak that rounding counts: thin foam tubes and
-tiny bodies.
+tiny bodies, and seeds from 50000 on bodies close together whose panels differ
+in length up to a few hundred times, where the condition number is the worst.
 ``--frequency`` solves the scene at another frequency than the 1 GHz it is
-drawn for. Scenes that ``--out`` already holds are skipped.
+drawn for. ``--any-condition`` lifts the limit of the condition number, so that
+the skeleton solver keeps the scenes with large ones. Scenes that ``--out``
+already holds are skipped.
 """
 import argparse
 import json
@@ -77,7 +80,27 @@ def geometry(seed):
         impedances.append('%d constant %.6g %.6g 0 0' % (flag, 10**rng.uniform(-1, 3), rng.uniform(-200, 200)))
         return flag
 
-    if seed >= 40000:
+    if seed >= 50000:
+        # A loose grid of bodies of all sizes; coarse panels face many short ones.
+        kind = rng.choice(['conductor', 'impedance', 'dielectric'], p=[.7, .15, .15])
+        properties = {'conductor': '2 %d 0 0 0', 'impedance': '2 %%d %d 0 0' % impedance() if kind == 'impedance' else '',
+                      'dielectric': '3 %%d 0 %d 0' % dielectric() if kind == 'dielectric' else ''}[kind]
+        count, size = int(rng.integers(2, 11)), .3*10**rng.uniform(-1.5, .7)
+        index = abs(complex(*map(float, dielectrics[0].split()[1:3]))*float(dielectrics[0].split()[3]))**.5 if dielectrics else 1.
+        gap = size*10**rng.uniform(-2.7, -.3)
+        left, bottom, top, across = 0., 0., 0., math.ceil(count**.5)
+        for i in range(count):
+            shape = polygon(rng, size*10**rng.uniform(-1.2, 0), rng.integers(3, 7))
+            shape += [left, bottom]-shape.min(0)
+            left, top = shape[:, 0].max()+gap, max(top, shape[:, 1].max())
+            panels = int(rng.choice([0, 0, rng.integers(1, 6), rng.integers(6, 61)]))
+            if panels < 20*index*max(np.hypot(*(shape-np.roll(shape, 1, 0)).T)):
+                panels = 0                      # by the wavelength
+            segments.append(('s%d' % i, int(properties[0]), properties % panels, rows(shape*WAVELENGTH)))
+            if (i+1) % across == 0:
+                left, bottom = 0., top+gap
+        words.append('%d of %s r%.3f gap%.4f' % (count, kind, size, gap))
+    elif seed >= 40000:
         if rng.random() < .6:
             corners, radius = int(rng.choice([6, 8, 12, 16])), 10**rng.uniform(-1.8, -.6)
             panel = 2*np.pi*radius/int(rng.integers(60, 200))
@@ -207,7 +230,7 @@ def geometry(seed):
     return text, '; '.join(words), int(rng.choice([1, 1, 1, 2, 3]))
 
 
-def solve(path, method, degree, receivers=None, frequency=FREQUENCY):
+def solve(path, method, degree, receivers=None, frequency=FREQUENCY, limits=None):
     from ghost_backend.execution.options import execution_scope
     from ghost_backend.runs.inputs import load_geometry_snapshot
     from ghost_backend.twod.samples import compact_samples
@@ -218,7 +241,7 @@ def solve(path, method, degree, receivers=None, frequency=FREQUENCY):
                    rhs_compression='auto', dense_residual_storage='memory')
     os.environ['GHOST_COMPRESSED_FORMAT'] = 'skeleton' if method == 'skeleton' else 'hmatrix'
     common = dict(material_base_dir=directory, geometry_units='meters', strict_quality_gate=False,
-                  compute_condition_number=True, max_panels=200000)
+                  compute_condition_number=True, max_panels=200000, quality_thresholds=limits)
     angles = np.linspace(0., 355., 72).tolist()
     start = time.process_time()
     with execution_scope(options, limit_blas=True), compact_samples():
@@ -236,6 +259,7 @@ def main():
     p.add_argument('--out'); p.add_argument('--max-dofs', type=int, default=2600)
     p.add_argument('--param', action='append', default=[], help='NAME=VALUE: solver parameter (see tuned.py)')
     p.add_argument('--frequency', type=float, default=FREQUENCY)
+    p.add_argument('--any-condition', action='store_true', help='no limit of the condition number')
     p.add_argument('--show', action='store_true', help='print the geometry and stop')
     a = p.parse_args()
     from ghost_backend.compressed.skeleton_fields import decibels
@@ -243,6 +267,7 @@ def main():
         import tuned
         tuned.install(argparse.Namespace(param=dict(x.split('=', 1) for x in a.param)))
     os.environ.update(GHOST_2D_MIRROR_LU='0', GHOST_HMATRIX_MIN_UNKNOWNS='0')
+    limits = dict(condition_est_max=1e99) if a.any_condition else None
     start, done = float(os.environ.get('GHOST_SKELETON_TOLERANCE', 1e-10)), set()
     if a.out and os.path.exists(a.out):
         with open(a.out) as f:
@@ -262,10 +287,11 @@ def main():
         with tempfile.TemporaryDirectory() as folder:
             path = Path(folder)/'fuzz.geo'
             path.write_text(text)
-            receivers = (np.arange(0., 360., 1.).tolist() if seed >= 40000 else None if seed % 4 else [0., 33., 90., 187.]
-                         if seed < 30000 else np.arange(0., 360., 5.).tolist())
+            family = seed//10000
+            receivers = (np.arange(0., 360., 1.).tolist() if family == 4 else None if seed % 4 else
+                         np.arange(0., 360., 5.).tolist() if family == 3 else [0., 33., 90., 187.])
             try:
-                fields, meta, seconds = solve(path, 'skeleton', degree, receivers, a.frequency)
+                fields, meta, seconds = solve(path, 'skeleton', degree, receivers, a.frequency, limits)
                 evidence = [f['compressed'] for f in meta.get('compressed_factors') or []]
                 row.update(bistatic=receivers is not None, dofs=meta['dense_largest_system'],
                            backend=meta['linear_backend'], cpu=round(seconds, 2),
@@ -278,7 +304,7 @@ def main():
                            quality=quality(meta),
                            fallback=[e.get('skeleton_fallback') for e in evidence if e.get('skeleton_fallback')])
                 if row['dofs'] <= a.max_dofs:
-                    reference, meta, row['dense_cpu'] = solve(path, 'dense', degree, receivers, a.frequency)
+                    reference, meta, row['dense_cpu'] = solve(path, 'dense', degree, receivers, a.frequency, limits)
                     row['dense_quality'] = quality(meta)
                     row['error_db'] = [decibels(np.abs(f-r), r) for f, r in zip(fields.T, reference.T)]
                     row['error_peak'] = [float(np.abs(f-r).max()/max(np.abs(r).max(), 1e-300))

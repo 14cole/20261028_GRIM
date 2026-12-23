@@ -89,26 +89,33 @@ def field_metrics(fields, reference):
     return out
 
 
-def solve(case, method, threads=4, degree=1, angles=361, batch=256, condition=False, mirror=False, options=None):
+def solve(case, method, threads=4, degree=1, angles=361, batch=256, condition=False, mirror=False, options=None,
+          checked=False):
     from ghost_backend.execution import memory_budget
     from ghost_backend.execution.options import execution_scope
+    from ghost_backend.runs.controls import run_control_options
     from ghost_backend.twod.samples import compact_samples
-    from ghost_backend.twod.solver import solve_monostatic_rcs_2d
+    from ghost_backend.twod.solver import solve_monostatic_rcs_2d, solve_monostatic_rcs_2d_certified
     shot, directory, frequency, units = snapshot(case)
     grid = np.linspace(0., 360., angles).tolist()
     opts = dict(basis_order=degree, mesh_strategy='global', factorization=method,
                 assembly_threads=threads, blas_threads=threads, angle_batch_size=batch,
                 rhs_compression='auto', dense_residual_storage='memory')
+    if checked:         # as the GUI and the run scripts do: the solver finds a converged mesh
+        opts = dict(run_control_options(dict(factorization=method)), assembly_threads=threads, blas_threads=threads)
     opts.update(options or {})
-    if not mirror:
+    if not mirror and not checked:
         os.environ['GHOST_2D_MIRROR_LU'] = '0'
     plans, record = [], memory_budget.record_plan
     memory_budget.record_plan = lambda plan: (plans.append(plan or {}), record(plan))[1]
+    common = dict(material_base_dir=directory, geometry_units=units, max_panels=200000)
     start, cpu = time.perf_counter(), time.process_time()
     with execution_scope(opts, limit_blas=True), compact_samples():
-        result = solve_monostatic_rcs_2d(shot, [frequency], grid, material_base_dir=directory,
-            geometry_units=units, compute_condition_number=condition, strict_quality_gate=False,
-            max_panels=200000)
+        if checked:
+            result = solve_monostatic_rcs_2d_certified(shot, [frequency], grid, **common)
+        else:
+            result = solve_monostatic_rcs_2d(shot, [frequency], grid, compute_condition_number=condition,
+                                             strict_quality_gate=False, **common)
     wall, cpu = time.perf_counter()-start, time.process_time()-cpu
     samples, meta = result['samples'], result['metadata']
     fields = np.array([complex(s['rcs_amp_real'], s['rcs_amp_imag']) for s in samples])
@@ -121,6 +128,9 @@ def solve(case, method, threads=4, degree=1, angles=361, batch=256, condition=Fa
         formulation=meta.get('formulation'), stages=meta['runtime_profile']['stage_seconds'],
         condition=meta.get('condition_est_max'), residual=meta.get('residual_norm_max'),
         gate=meta['quality_gate'].get('passed'))
+    if checked:
+        report['meshes'] = [[s['polynomial_degree'], s['nodes'], s['seconds']] for s in (meta.get('adaptive_mesh') or {}).get('steps', [])]
+        report['handed_over'] = [x for x in meta.get('information', []) if 'default operator' in x]
     memory_budget.record_plan = record
     planned = [p['peak_bytes'] for p in plans if 'peak_bytes' in p]
     report['planned_mib'] = max(planned)/2**20 if planned else None
@@ -142,6 +152,8 @@ def main():
     p.add_argument('--angles', type=int, default=361)
     p.add_argument('--batch', type=int, default=256)
     p.add_argument('--condition', action='store_true')
+    p.add_argument('--checked', action='store_true',
+                   help='find a converged mesh as the GUI and the run scripts do; --degree and --batch do not count then')
     p.add_argument('--mirror', action='store_true', help='keep the dense reflection LU enabled')
     p.add_argument('--plugin'); p.add_argument('--param', action='append', default=[], help='NAME=VALUE for the plugin')
     p.add_argument('--save'); p.add_argument('--ref'); p.add_argument('--json')
@@ -153,7 +165,8 @@ def main():
         spec = importlib.util.spec_from_file_location('plugin_'+Path(path).stem, path)
         module = importlib.util.module_from_spec(spec); spec.loader.exec_module(module)
         getattr(module, name or 'install')(a)
-    report, fields, _ = solve(a.case, a.method, a.threads, a.degree, a.angles, a.batch, a.condition, a.mirror)
+    report, fields, _ = solve(a.case, a.method, a.threads, a.degree, a.angles, a.batch, a.condition, a.mirror,
+                              checked=a.checked)
     report['param'] = a.param
     if not a.verbose:
         report.pop('factors', None)

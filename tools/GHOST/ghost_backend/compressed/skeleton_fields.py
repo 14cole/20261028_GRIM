@@ -136,7 +136,7 @@ def tolerance():
 
 
 def target():
-    return _setting('GHOST_SKELETON_TARGET_DB', 1e-4, lambda x: x > 0, 'be positive')
+    return _setting('GHOST_SKELETON_TARGET_DB', 1e-4, lambda x: 0 < x < math.inf, 'be positive and finite')
 
 
 def identity(factorization):

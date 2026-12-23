@@ -9,6 +9,7 @@ import time
 from types import SimpleNamespace
 import unittest
 from unittest.mock import patch
+import warnings
 import weakref
 
 import numpy as np
@@ -562,7 +563,7 @@ class Formulations(unittest.TestCase):
         solver = made[0]
         for index, number in enumerate(solver.numbers):
             self.assertEqual(len(number.starts), 4)
-            size, (total, largest) = magnitudes(solver, index), number._columns()
+            size, (total, largest) = magnitudes(solver, index), number._columns(solver.identity, number._beside())
             np.testing.assert_allclose(largest, size.max(0), rtol=1e-9)
             np.testing.assert_allclose(total*largest, np.add.reduceat(size, number.starts, axis=0), rtol=1e-9)
         for channel in ('VV', 'HH'):
@@ -581,6 +582,25 @@ class Formulations(unittest.TestCase):
                          / dense['channel_metadata'][channel]['condition_est_max'])
                 self.assertTrue(low < ratio < high, (name, channel, ratio))
 
+    def test_condition_beside_coarse_panels(self):
+        # A coarse panel beside the many short ones of a small body has the largest columns of the matrix and of its
+        # inverse. The number was up to 500 times too small, and runs passed that the other backends refuse.
+        body, small = [[-1.5, -.15], [-1.5, .15], [1.5, .15], [1.5, -.15]], [[.225, .1503], [.225, .1603], [.235, .1603], [.235, .1503]]
+        for panels, degree in ((100, 1), (60, 2)):
+            case = scene([('2 0 0 0 0', body), ('2 %d 0 0 0' % panels, small)])
+            exact = solve(case, 1., 'dense', degree, condition=True)[1]['condition_est_max']
+            self.assertGreater(exact, skeleton_fields.CONDITION)
+            with self.assertRaisesRegex(ValueError, 'condition_est_max'):
+                solve(case, 1., 'skeleton', degree, condition=True, strict=True)
+            with patch.object(skeleton_fields, 'condition_limit', lambda: np.inf):
+                meta = solve(case, 1., 'skeleton', degree, condition=True)[1]
+            self.assertEqual(meta['linear_backend'], 'cpu_skeleton')
+            self.assertTrue(.5 < meta['condition_est_max']/exact < 2, (panels, degree, meta['condition_est_max'], exact))
+        change, made = observed()
+        with change:
+            solve('kite3', 1., 'skeleton')
+        self.assertEqual(len(made[0]._crowded_places()), 0)     # none where the panels are alike
+
     def test_condition_of_a_coated_airfoil(self):
         # Eight blocks of 2 to 700 unknowns whose coefficients differ by many orders. The largest entry of a column
         # can lie in a block across the coat, beyond the leaf and its neighbours, and tracers of two blocks can meet
@@ -596,11 +616,9 @@ class Formulations(unittest.TestCase):
                          / dense['channel_metadata'][channel]['condition_est_max'])
                 self.assertTrue(.5 < ratio < 2, (degree, frequency, channel, ratio))
         number = made[0].numbers[0]
-        beside = np.zeros(len(number.cols))
-        for at, _, largest in number.near.values():
-            beside[at] = np.maximum(beside[at], largest)
+        beside, tracers = number._beside(), made[0].tracers
         self.assertEqual(len(number.starts), 8)
-        self.assertGreater((number._columns()[1]/beside).max(), 1.5)
+        self.assertGreater((number._columns(tracers, beside)[1]/beside[1][tracers]).max(), 1.5)
 
     def test_condition_number_only_on_request(self):
         for wanted in (False, True):
@@ -903,6 +921,9 @@ class Scenes(unittest.TestCase):
             return np.column_stack([np.cos(turn), np.sin(turn)])*radius
         wires = [('2 0 0 0 0', ring(17, 5e-4)+[x, .076]) for x in np.linspace(-.3, .28, 9)]
         self.check(scene([('2 0 0 0 0', box(.66, .15))]+wires))
+        with warnings.catch_warnings():     # all unknowns at one place
+            warnings.simplefilter('error', RuntimeWarning)
+            self.check(scene([('2 0 0 0 0', box(1e-3, 1e-3, .2, .1))]))
         # With too many unknowns for a leaf they are refused.
         fields, meta = solve(scene([('3 0 0 1 0', ring(400, 1e-4))], (), DIELECTRICS), 1., 'skeleton')
         self.assertNotEqual(meta['linear_backend'], 'cpu_skeleton')
@@ -1026,8 +1047,8 @@ class Acceptance(unittest.TestCase):
             self.assertEqual(self.attempts(cautious=1., GHOST_SKELETON_TOLERANCE=tol), (expected, False))
 
     def test_settings_are_read_before_the_solve(self):
-        for name, value, message in (('TARGET_DB', 'abc', "TARGET_DB must be positive, not 'abc'"), ('TARGET_DB', '0', 'positive'),
-                                     ('TARGET_DB', 'nan', 'positive'), ('TOLERANCE', '1', 'TOLERANCE must lie between'),
+        for name, value, message in (('TARGET_DB', 'abc', "TARGET_DB must be positive and finite, not 'abc'"), ('TARGET_DB', '0', 'positive'),
+                                     ('TARGET_DB', 'nan', 'positive'), ('TARGET_DB', 'inf', 'finite'), ('TOLERANCE', '1', 'TOLERANCE must lie between'),
                                      ('TOLERANCE', 'x', "between 1e-12 and 1e-3, not 'x'")):
             with patch.object(sk, 'SkeletonSolver', side_effect=AssertionError('a solve was started')):
                 with self.assertRaisesRegex(ValueError, message):

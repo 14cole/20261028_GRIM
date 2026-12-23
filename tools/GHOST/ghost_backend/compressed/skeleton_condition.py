@@ -12,6 +12,7 @@ from scipy.spatial import cKDTree
 
 SAMPLE = 512        # unknowns that stand for all others in the sums beyond the leaves
 OF_BLOCK = 16, 128  # fewest and most of them in a block
+LIKELY = 32         # columns with the largest sums within the leaves, looked at besides the sample
 LARGEST = 8         # columns whose sums are taken over all rows
 CLOSEST = 4         # unknowns of every block that may hold the largest entry of a column
 
@@ -41,9 +42,8 @@ class ConditionNumber:
             picks.append(np.sort(mine[((np.arange(count)+rng.random())*size/count).astype(int)]))
             stands.append(np.full(count, size/count))
         self.picks, self.stands = np.concatenate(picks), np.concatenate(stands)
-        self.cols = np.union1d(self.picks, solver.tracers)      # all columns that matter
         self.row = np.ones(self.n)      # largest entries
-        self.near = {}                  # leaf: its places in ``cols``, sums over its rows by block, largest entries
+        self.near = {}                  # leaf: columns, blocks of its rows, sums over them, largest entries
 
     def _sums(self, unknowns, values):
         """Sums over the rows of ``values`` (``unknowns``), by block."""
@@ -59,23 +59,28 @@ class ConditionNumber:
         """The unknowns ``rows`` of leaf ``c`` with themselves and with those beside them, where their largest entries are."""
         size = np.abs(coefficients)
         self.row[rows] = largest = size.max(1)
-        at = np.searchsorted(self.cols, cols).clip(max=len(self.cols)-1)
-        held = self.cols[at] == cols
-        size = size[:, held]/largest[:, None]
-        self.near[c] = at[held], self._sums(rows, size), size.max(0)
+        size /= largest[:, None]
+        blocks = np.unique(self.block[rows])
+        self.near[c] = cols, blocks, self._sums(rows, size)[blocks], size.max(0)
 
-    def _columns(self):
-        """Sums over the rows of ``cols`` by block, those beyond the leaves sampled, and their largest entries."""
-        cols, leaf_of = self.cols, self.solver.leaf_of
+    def _beside(self):
+        """Sums over the rows of every column by block, and their largest entries, within the leaves and beside them."""
+        total, largest = np.zeros((len(self.starts), self.n)), np.zeros(self.n)
+        for c in sorted(self.near):         # in any other order the last digits would differ
+            at, blocks, part, peak = self.near[c]
+            total[np.ix_(blocks, at)] += part
+            largest[at] = np.maximum(largest[at], peak)
+        return total, largest
+
+    def _columns(self, cols, beside):
+        """Sums over the rows of ``cols`` (sorted) by block, those beyond the leaves sampled, and their largest entries."""
+        leaf_of = self.solver.leaf_of
         far = self._size(self.picks, cols)
         of = leaf_of[self.picks]
         for c in np.unique(of):
-            far[np.ix_(of == c, self.near[c][0])] = 0
-        total, largest = self._sums(self.picks, self.stands[:, None]*far), far.max(0)
-        for c in sorted(self.near):         # in any other order the last digits would differ
-            at, part, peak = self.near[c]
-            total[:, at] += part
-            largest[at] = np.maximum(largest[at], peak)
+            far[np.ix_(of == c, np.isin(cols, self.near[c][0]))] = 0
+        total = self._sums(self.picks, self.stands[:, None]*far)+beside[0][:, cols]
+        largest = np.maximum(far.max(0), beside[1][cols])
         # Where the rows of one block are much smaller than those of another, a column whose own
         # block is weak has its largest entry there, several panels away.
         xy = self.solver.xy
@@ -116,20 +121,27 @@ class ConditionNumber:
     def estimate(self, inverse, sums):
         """(condition number, largest sum over a column of |A|).
 
-        Both norms are the largest sums over the columns of the tracers. Those
-        of |A| are taken over all rows for the ``LARGEST`` that the sample finds.
-        Those of |A^-1| come from weighted tracers (``inverse``, tracer by tracer
-        in the units of the solver). The random ``sums`` over all rows give the
-        2-norm of the same columns, which corrects them if there is one block:
-        the largest rows of the inverse in the units of the solver need not be
-        the largest after the balance.
+        Both norms are the largest sums over columns. Those of |A| are taken over
+        all rows for the ``LARGEST`` among the sample, the tracers and the
+        ``LIKELY``. For |A^-1| only the columns of the tracers are known: their
+        sums come from weighted tracers (``inverse``, tracer by tracer in the
+        units of the solver). The random ``sums`` over all rows give the 2-norm
+        of the same columns, at least that of the rows of the tracers. It
+        corrects them if there is one block: the largest rows of the inverse in
+        the units of the solver need not be the largest after the balance.
         """
         solver, mine, block = self.solver, self.solver.tracers, self.block
-        total, largest = self._columns()
-        picks, tracers = (np.searchsorted(self.cols, x) for x in (self.picks, mine))
+        beside, seen = self._beside(), np.union1d(self.picks, mine)
+        total, largest = self._columns(seen, beside)
+        picks, tracers = (np.searchsorted(seen, x) for x in (self.picks, mine))
         rows, cols = self._balance(self._sums(self.picks, (self.stands*total[:, picks]).T).T)
-        found = cols[block[mine]]*(rows @ total[:, tracers])
-        top = np.sort(mine[np.argsort(-found, kind='stable')[:LARGEST]])
+
+        def first(sums, unknowns, count):
+            return unknowns[np.argsort(-cols[block[unknowns]]*(rows @ sums), kind='stable')[:count]]
+        likely = np.setdiff1d(first(beside[0]/beside[1], solver.identity, LIKELY), seen)
+        if len(likely):
+            total, seen = np.hstack([total, self._columns(likely, beside)[0]]), np.r_[seen, likely]
+        top = np.sort(first(total, seen, LARGEST))
         size = self._size(np.arange(self.n), top)
         norm = (cols[block[top]]*(rows[block] @ size)/size.max(0)).max()
 
@@ -138,7 +150,8 @@ class ConditionNumber:
         row, col = solver.unit[self.index][:, mine]
         scaled = weight*np.abs(inverse)*(largest[tracers]/col)[:, None]*(self.row[mine]/row)
         if single:
-            square = np.sqrt(np.sum(weight*np.abs(inverse)**2, axis=0))
-            scaled *= np.sqrt(np.mean(np.abs(sums)**2, axis=0))/np.where(square > 0, square, 1)
+            square = np.abs(inverse)**2
+            known, guess = square.sum(0), (weight*square).sum(0)
+            scaled *= np.sqrt(np.maximum(np.mean(np.abs(sums)**2, axis=0), known)/np.where(guess > 0, guess, 1))
         other = ((1/cols @ self._sums(mine, scaled))/rows[block[mine]]).max()
         return float(norm*other), float(norm)

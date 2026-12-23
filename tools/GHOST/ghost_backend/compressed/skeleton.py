@@ -446,8 +446,8 @@ class Tree:
         n = len(xy)
 
         def distinct(x):
-            _, first, inverse = np.unique(np.round(x/max(np.ptp(x, axis=0).max(), 1e-300)*1e12), axis=0,
-                                          return_index=True, return_inverse=True)
+            span = np.ptp(x, axis=0).max() or 1.        # 0: all at one place
+            _, first, inverse = np.unique(np.round(x/span*1e12), axis=0, return_index=True, return_inverse=True)
             return first, inverse.ravel().astype(np.int32)
         true = distinct(xy)[0]
         xy = xy if places is None else places
@@ -716,8 +716,10 @@ class SkeletonSolver:
         # Up to ``tracers`` unknowns at junctions of three or more panels and pinned ends of
         # sheets are in the sample with certainty: the largest columns of the inverse,
         # which the condition number needs, are there.
+        # So are those of a coarse panel beside many short ones.
         special, junction = self._singular_places()
         always = np.flatnonzero(junction | ~self.active.all(0))[:tracers]
+        always = np.union1d(always, self._crowded_places())
         count = min(tracers+len(always), self.n)
         share = count*(.4/self.n+.4*self.length/self.length.sum()+.2*special/max(special.sum(), 1))
         share[always] = 1
@@ -770,6 +772,17 @@ class SkeletonSolver:
         # Pinned unknowns act on nothing and are zero.
         self.active = np.array([sum(np.diff(m.row['ptr'])+np.diff(m.col['ptr']) for m in media) > 0 for media in self.media])
         return out & self.active.all(0), on & self.active.all(0)
+
+    def _crowded_places(self, most=16):
+        """Up to ``most`` unknowns with far more others within a panel length than usual."""
+        longest = np.zeros(self.n)
+        for f in (f for media in self.media for m in media for f in (m.row, m.col)):
+            np.maximum.at(longest, np.repeat(self.identity, np.diff(f['ptr'])), self.panels.length[f['elem']])
+        kd = cKDTree(self.xy)
+        beside = sum(kd.query_ball_point(self.xy, x*longest, return_length=True) for x in (.25, .5, .75, 1.))
+        beside *= self.active.all(0)
+        found = np.argsort(-beside, kind='stable')[:most]
+        return found[beside[found] > 4*np.median(beside)]
 
     # ---- near coupling ----------------------------------------------------
     def _near_pairs(self, near, leaf, space):

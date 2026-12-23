@@ -13,7 +13,10 @@ estimate. ``hmatrix-batch64`` is the default backend with 64 instead of 256 angl
 time, as the skeleton solver takes at most 128. ``dense`` factors the whole
 matrix, for an independent reference; ``dense-mirror`` is what the package does,
 which splits symmetric scenes of 3,072 unknowns or more. ``+condition`` after any
-of these requests a condition number, as the GUI does.
+of these requests a condition number, as the GUI does. ``+checked`` solves on a
+series of meshes until the result has converged, as the GUI and the run scripts
+do unless told otherwise, with their P2 and P3 elements, condition numbers and,
+for ``dense``, the split of symmetric scenes.
 """
 import argparse
 import json
@@ -40,9 +43,10 @@ METHODS = {                         # factorization, environment, harness option
 
 
 def method_of(label):
-    if label.endswith('+condition'):
-        method, environment, extra = method_of(label[:-len('+condition')])
-        return method, environment, extra+['--condition']
+    for option in ('condition', 'checked'):
+        if label.endswith('+'+option):
+            method, environment, extra = method_of(label[:-len('+'+option)])
+            return method, environment, extra+['--'+option]
     if '@' not in label:
         return METHODS[label]
     return 'compressed', {'GHOST_COMPRESSED_FORMAT': 'skeleton', 'GHOST_SKELETON_TOLERANCE': label.split('@')[1]}, [
@@ -70,13 +74,14 @@ def main():
                 if (case, label, a.threads, a.degree, a.angles, run, START) in done:
                     continue
                 method, environment, extra = method_of(label)
-                stem = '%s.p%d.%d' % (case.replace(':', '_'), a.degree, a.angles)
+                plain, checked = label.replace('+checked', ''), '+checked' in label
+                stem = '%s.%s.%d' % (case.replace(':', '_'), 'checked' if checked else 'p%d' % a.degree, a.angles)
                 dense, fine = refs/(stem+'.dense.npz'), refs/(stem+'.hmatrix.npz')
                 report = refs/'last.json'
                 report.unlink(missing_ok=True)
                 command = [sys.executable, str(HERE/'harness.py'), case, method, '--threads', str(a.threads),
                            '--degree', str(a.degree), '--angles', str(a.angles), '--json', str(report), '--verbose', *extra]
-                own = dense if label == 'dense' else fine if label == 'hmatrix' else None
+                own = dense if plain == 'dense' else fine if plain == 'hmatrix' else None
                 if own is not None and not own.exists():
                     command += ['--save', str(own)]
                 reference = next((x for x in (dense, fine) if x.exists() and x != own), None)
