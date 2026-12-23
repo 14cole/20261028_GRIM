@@ -2,6 +2,7 @@
 import csv
 import json
 from pathlib import Path
+import shutil
 import struct
 import tempfile
 import unittest
@@ -11,7 +12,7 @@ import numpy as np
 
 from ghost_backend.assembly import expand_wing_sections as sections, fields, workflow
 from ghost_backend.assembly.expand_wing_sections import _load_base, expand_wing_sections
-from ghost_backend.assembly.inspector import ContributionInspector
+from ghost_backend.assembly.inspector import ContributionInspector, part_cut
 from ghost_backend.assembly.line_expansion import (
     C0, SeamCoefficients, coefficients_from_2d, expand_perimeter, prepare_perimeter_frame,
 )
@@ -285,6 +286,57 @@ class Wings(BuildFiles):
                 sample = ContributionInspector().evaluate(built, GHZ, 60.0, 20.0)
                 self.assertEqual(sample["labels"][-2:], ["Wing main", "Wing fin"])
                 np.testing.assert_allclose(sample["fields"].sum(axis=0), together[2, 2, 0], atol=1e-12)
+
+    def test_part_cuts_add_up_to_the_saved_vehicle(self):
+        fin = self.wing("fin", (0, -0.3, 0.12), (0, -0.35, 0.3))
+        fin["sections"][0]["normal"] = (1, 0, 0)
+        shutil.copy(self.dir / "seam.grim", self.dir / "gap.grim")
+        write_lines(self.dir / "lines.csv", [
+            ["top", "seam", 1, 0.05, -0.2, 0.1, 0.05, 0.3, 0.1, 0, 0, 1, 0, 0, 1],
+            ["side", "gap", 1, -0.2, 0.1, -0.05, -0.2, 0.3, 0.05, -1, 0, 0, -1, 0, 0],
+            ["low", "seam", 1, 0.05, -0.2, -0.1, 0.05, 0.3, -0.1, 0, 0, -1, 0, 0, -1]])
+        files = {name: str(self.dir / f"{name}.grim") for name in ("seam", "gap")}
+        body = self.rewrite(self.base, "conic.grim", as_conic)
+        # Only some of the body's azimuths are built.
+        options = dict(line_datasets=files, nose_azimuth_deg=30.0, study_azimuths_deg=(0.0, 60.0, 90.0, 270.0))
+        plan = self.plan(body, wings=[self.wing(mirror=True), fin], **options)
+        workflow.execute_feature_assembly(plan)
+        saved = load(plan.output_path)
+        without = {
+            ("wing", "fin"): self.plan(body, "no_fin.grim", wings=[self.wing(mirror=True)], **options),
+            ("line", "gap"): self.plan(body, "no_gap.grim", wings=[self.wing(mirror=True), fin],
+                                       enabled_line_ids=("top", "low"), **options),
+        }
+        for other in without.values():
+            workflow.execute_feature_assembly(other)
+        for index, elevation in enumerate(saved["elevations"]):
+            cut = part_cut(plan, GHZ, float(elevation))
+            self.assertEqual([(kind, name) for kind, name, _field in cut["parts"]],
+                             [("wing", "main"), ("wing", "fin"), ("line", "seam"), ("line", "gap")])
+            self.assertEqual(cut["channels"], list(saved["polarizations"]))
+            np.testing.assert_array_equal(cut["azimuths_deg"], saved["azimuths"])
+            total = cut["body"] + sum(field for _kind, _name, field in cut["parts"])
+            np.testing.assert_allclose(total, amplitude(saved)[:, index, 0], atol=1e-12)
+            for kind, name, field in cut["parts"]:
+                if (kind, name) in without:
+                    built = amplitude(load(without[kind, name].output_path))[:, index, 0]
+                    self.assertGreater(np.abs(field).max(), 1e-6)
+                    np.testing.assert_allclose(total - field, built, atol=1e-12)
+        with self.assertRaises(InterruptedError):
+            part_cut(plan, GHZ, float(elevation), cancel_check=lambda: True)
+
+    def test_a_whole_cut_is_read_as_the_whole_file_is(self):
+        with np.load(self.base) as data:
+            stored = {key: data[key] for key in data.files}
+        for order in "CF":
+            path = self.dir / f"order_{order}.grim"
+            with open(path, "wb") as stream:
+                np.savez_compressed(stream, **{key: np.array(value, order=order) for key, value in stored.items()})
+            whole = fields._load_grim(str(path))
+            for index, elevation in enumerate(whole["elevations"]):
+                cut = fields._load_grim_sample(str(path), GHZ, None, float(elevation))
+                np.testing.assert_array_equal(cut["azimuths"], whole["azimuths"])
+                np.testing.assert_array_equal(cut["_amp"][:, 0, 0], whole["_amp"][:, index, 0])
 
     def test_a_mesh_body_hides_the_wing_behind_it(self):
         options = dict(line_locations_csv=None, line_datasets={})

@@ -1103,12 +1103,16 @@ is performed. A note says which steps would follow every lobe of parts far from
 the origin; finer body/library samples are still required to resolve their
 intrinsic angular or frequency structure.
 
-After saving, **Results** shows body, feature-only, and coherent
-total RCS cuts. Select an exact frequency/elevation/channel, or add saved
-family-only and configuration variants. Feature RCS is `4π|ΔF|²`; it is not
-the dB difference between total and body. The optional right-hand axis shows
-that total-minus-body dB comparison separately. Cuts are streamed on a worker with
-bounded archive reads. Use the plot toolbar to save a figure. Advanced tree
+After saving, **Results** shows the RCS of the whole vehicle and of each part
+along azimuth, at an exact stored frequency, elevation and channel. A table ranks
+the parts by their average over the chosen angles, with peak and median, and says
+how the vehicle's average changes when a part is left out. A part is one wing, or
+all placements that share a response. Averages and medians are taken in m² and
+weighted by angle. The part curves are computed again from the built plan, on a
+worker, and are only shown when body and parts add up to the saved vehicle. The RCS
+of all added parts together is `4π|ΔF|²`; it is not the dB difference between total
+and body, which **Show the change from the body alone** draws instead. Saved results
+can be added for comparison. Use the plot toolbar to save a figure. Advanced tree
 builds likewise run on a cancellable worker with a capacity check. Their
 default is Strict axes. Every mode matches the same azimuths numbered a turn apart,
 such as -180 to 180 and 0 to 360. Intersect keeps only exact shared samples and the build

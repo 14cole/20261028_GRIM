@@ -30,6 +30,9 @@ try:
     from GRIM_Backend.assembly.recipe import (
         read_feature_assembly_recipe, write_feature_assembly_recipe,
     )
+    from GRIM_Backend.assembly.response_comparison import (
+        WHOLE, ResponseComparison, range_statistics, within_angles,
+    )
     from GRIM_Backend.assembly.values import FeatureAssemblyValues
     from GRIM_Backend.assembly.wings import (
         format_vector, normalize_wings, parse_vector, wing_problem,
@@ -39,7 +42,9 @@ try:
 except ImportError as error:
     raise unittest.SkipTest(f"GRIM with Qt is not available: {error}")
 
-from tests.test_assembly_features import BuildFiles, amplitude, as_conic, load, write_lines
+from tests.test_assembly_features import (
+    BuildFiles, amplitude, as_conic, load, write_line_response, write_lines,
+)
 from ghost_backend.assembly import fields, workflow
 from ghost_backend.assembly.expand_wing_sections import expand_wing_sections
 
@@ -470,6 +475,79 @@ class WingRecipes(BuildFiles):
                 parse_study_samples(bad)
 
 
+def decibels(power):
+    return 10 * np.log10(power)
+
+
+class RangeStatistics(unittest.TestCase):
+    """The numbers of the Results table."""
+
+    def check(self, found, power, peak_azimuth):
+        self.assertAlmostEqual(found["average"], decibels(np.mean(power)))
+        self.assertAlmostEqual(found["median"], decibels(np.median(power)))
+        self.assertAlmostEqual(found["peak"], decibels(np.max(power)))
+        self.assertEqual(found["peak_azimuth"], peak_azimuth)
+
+    def test_even_grids_give_the_plain_average_and_median(self):
+        azimuths = np.arange(0.0, 360.0, 10.0)
+        power = np.random.default_rng(3).lognormal(size=len(azimuths))
+        power[5] = 90.0
+        self.check(range_statistics(azimuths, power, np.ones(36, bool)), power, 50.0)
+        # The end of a turn stored twice counts once.
+        closed = np.append(azimuths, 360.0), np.append(power, power[0])
+        self.check(range_statistics(*closed, np.ones(37, bool)), power, 50.0)
+        # A part of the turn, through 360 as well, with an odd and an even count.
+        for start, stop, count in ((20.0, 60.0, 5), (315.0, 45.0, 9), (330.0, 45.0, 8), (-45.0, 45.0, 9)):
+            chosen = within_angles(azimuths, start, stop)
+            self.assertEqual(chosen.sum(), count)
+            found = range_statistics(azimuths, power, chosen)
+            self.assertAlmostEqual(found["average"], decibels(np.mean(power[chosen])))
+            self.assertAlmostEqual(found["median"], decibels(np.median(power[chosen])))
+        self.assertTrue(within_angles(azimuths, 0.0, 360.0).all())
+        self.assertEqual(within_angles(azimuths, 20.0, 20.0).sum(), 1)
+
+    def test_uneven_grids_are_weighted_by_angle(self):
+        # 1 m2 from 0 to 10, 3 m2 from 10 to 30, the first part stored finely.
+        azimuths = np.concatenate((np.arange(0.5, 10.0), [15.0, 25.0]))
+        power = np.where(azimuths < 10.0, 1.0, 3.0)
+        found = range_statistics(azimuths, power, np.ones(12, bool))
+        self.assertGreater(found["average"], decibels(2.0))
+        self.assertAlmostEqual(found["median"], decibels(3.0))
+        self.assertAlmostEqual(decibels(np.median(power)), 0.0)
+
+    def test_unknown_and_empty_samples(self):
+        azimuths, power = np.arange(4.0), np.array([np.nan, 1.0, 3.0, 0.0])
+        found = range_statistics(azimuths, power, np.ones(4, bool))
+        self.assertAlmostEqual(found["average"], decibels(4.0 / 3.0))
+        self.assertIsNone(range_statistics(azimuths, power, np.zeros(4, bool)))
+        nothing = range_statistics(azimuths, np.zeros(4), np.ones(4, bool))
+        self.assertEqual((nothing["peak"], nothing["average"]), (-np.inf, -np.inf))
+
+    def test_the_strongest_parts_of_each_cut_are_drawn(self):
+        app = QApplication.instance() or QApplication([])
+        page = ResponseComparison()
+        self.addCleanup(app.processEvents)
+        self.addCleanup(page.deleteLater)
+        azimuths = np.arange(0.0, 360.0, 45.0)
+
+        def show(**strengths):
+            fields = [(("point", name), np.full(8, value, complex)) for name, value in strengths.items()]
+            power = 4 * np.pi * np.abs(sum(field for _key, field in fields)) ** 2
+            page._show(dict(
+                axes=(azimuths, np.zeros(1), np.ones(1), np.array(["VV"])), selected=(1.0, 0.0, "VV"),
+                curves=[(WHOLE, "Whole vehicle", azimuths, decibels(power))], errors=[],
+                shares=dict(azimuths=azimuths, fields=fields, known=None)))
+            return [row["label"] for row in page._rows[1:]], {row["label"] for row in page._rows[1:] if row["shown"]}
+
+        self.assertEqual(show(a=4, b=3, c=2, d=1), (["a", "b", "c", "d"], {"a", "b", "c"}))
+        self.assertEqual(show(a=1, b=2, c=3, d=4), (["d", "c", "b", "a"], {"b", "c", "d"}))
+        # A tick set by hand stays, whatever the strengths.
+        page.table.item(4, 0).setCheckState(Qt.Checked)
+        page.table.item(1, 0).setCheckState(Qt.Unchecked)
+        self.assertEqual(show(a=1, b=2, c=3, d=4)[1], {"a", "b", "c"})
+        self.assertEqual(show(a=1, b=4, c=2, d=5)[1], {"a", "b", "c"})
+
+
 class PanelGuidance(BuildFiles):
     """What the tab says and draws while a vehicle is being put together."""
 
@@ -485,6 +563,8 @@ class PanelGuidance(BuildFiles):
         self.panel._draft_path = self.dir / "drafts" / "vehicle.assembly.json"
         self.panel.preview_ready.connect(self.workspace.load_feature_preview)
         self.panel.preview_stale.connect(self.workspace.mark_preview_stale)
+        self.results = self.workspace.response_comparison
+        self.panel.comparison_ready.connect(self.results.set_outputs)
         self.addCleanup(self.app.processEvents)
         self.addCleanup(self.workspace.deleteLater)
 
@@ -492,7 +572,8 @@ class PanelGuidance(BuildFiles):
         end, quiet = time.time() + 30, 0
         while quiet < 30 and time.time() < end:
             self.app.processEvents()
-            busy = self.panel.job_is_running() or self.panel._geometry_preview_timer.isActive()
+            busy = (self.panel.job_is_running() or self.panel._geometry_preview_timer.isActive()
+                    or self.results._thread is not None)
             quiet = 0 if busy else quiet + 1
             time.sleep(0.005)
 
@@ -718,6 +799,154 @@ class PanelGuidance(BuildFiles):
         self.wait()
         self.assertIn("Saved alone.grim", self.next_step)
         self.assertEqual(self.parts()["body", ""], ("", "none", None, ""))
+
+        # There is no body to list, or to compare with.
+        self.assertEqual([row[0] for row in self.table()], ["Whole vehicle", "Wing", "All added parts"])
+        self.assertFalse(self.results.show_difference.isEnabled())
+
+    def table(self):
+        """The Results table as text."""
+        table = self.results.table
+        return [[table.item(row, column).text() for column in range(table.columnCount())]
+                for row in range(table.rowCount())]
+
+    def test_results_rank_the_parts_over_the_chosen_angles(self):
+        panel, results = self.panel, self.results
+        self.body_and_mesh()
+        self.pick(panel.line_csv_picker, self.dir / "lines.csv")
+        self.units(panel.coordinate_units)
+        self.add_wing("Main wing")
+        results.ready.connect(lambda: shown.append(True))
+        shown = []
+        with mock.patch.object(QMessageBox, "question", return_value=QMessageBox.Yes):
+            panel.build_button.click()
+            self.wait()
+            built = load(self.dir / "body_features.grim")
+            self.assertEqual(len(shown), 1)
+            self.assertIs(self.workspace.viewer_tabs.currentWidget(), results)
+            rows = {row[0]: row[1:] for row in self.table()}
+            self.assertEqual([row[0] for row in self.table()][0], "Whole vehicle")
+            self.assertEqual(set(rows), {"Whole vehicle", "Body", "Main wing", "seam", "All added parts"})
+            # Another cut and the angles around the nose, by azimuth 0 as nothing else is stated.
+            results.elevation.setCurrentIndex(results.elevation.findData(20.0))
+            self.wait()
+            results.polarization.setCurrentIndex(results.polarization.findData("HH"))
+            self.wait()
+            self.assertEqual([results.sector.itemText(i).split(",")[0] for i in range(results.sector.count())],
+                             ["All angles", "Nose", "Left side", "Tail", "Right side", "Custom"])
+            results.sector.setCurrentIndex(4)
+            self.assertEqual((results.range_from.value(), results.range_to.value()), (225.0, 315.0))
+            results.sector.setCurrentIndex(1)
+            self.assertEqual((results.range_from.value(), results.range_to.value()), (315.0, 45.0))
+            chosen = np.isin(built["azimuths"], (330.0, 0.0, 30.0))
+            cut = (chosen, list(built["elevations"]).index(20.0), 0, list(built["polarizations"]).index("HH"))
+            sigma = lambda path: 4 * np.pi * np.abs(amplitude(load(path))[cut]) ** 2
+            vehicle = sigma(self.dir / "body_features.grim")
+            rows = {row[0]: row[1:] for row in self.table()}
+            self.assertEqual([rows["Whole vehicle"][index] for index in (0, 2, 3)],
+                             [f"{decibels(value):.1f}" for value in (vehicle.max(), vehicle.mean(), np.median(vehicle))])
+            body = sigma(self.dir / "body.grim").mean()
+            self.assertEqual(rows["Body"][2], f"{decibels(body):.1f}")
+            averages = [float(row[3]) for row in self.table()[1:-1]]
+            self.assertEqual(averages, sorted(averages, reverse=True))
+            # What the table says of a part left out is what building without it gives.
+            self.assertAlmostEqual(float(rows["All added parts"][4]), decibels(body / vehicle.mean()), delta=0.051)
+            said = {}
+            for name, sector, angles in (("Main wing", 1, (330.0, 0.0, 30.0)), ("seam", 2, (60.0, 90.0, 120.0))):
+                results.sector.setCurrentIndex(sector)
+                cut = (np.isin(built["azimuths"], angles), *cut[1:])
+                said[name] = (next(row for row in self.table() if row[0] == name)[5], cut,
+                              sigma(self.dir / "body_features.grim").mean())
+            for name, (change, cut, whole) in said.items():
+                self.tick(name, Qt.Unchecked)
+                panel.build_button.click()
+                self.wait()
+                self.assertNotIn(name, [row[0] for row in self.table()])
+                self.tick(name, Qt.Checked)
+                left = sigma(self.dir / "body_features.grim").mean()
+                if name == "seam":  # the body hides the wing from here
+                    self.assertEqual((change, left), ("none left", 0.0))
+                else:
+                    self.assertLess(float(change), -3.0)
+                    self.assertAlmostEqual(float(change), decibels(left / whole), delta=0.051)
+        # Typing a range leaves the named ones; a range without angles says so.
+        results.range_from.setValue(31.0)
+        results.range_to.setValue(59.0)
+        self.assertEqual(results.sector.currentText(), "Custom")
+        self.assertEqual(self.table()[0][1], "–")
+        self.assertIn("no angle within this range", results.status.text())
+
+        self.assertTrue(panel.clear_all())
+        self.assertEqual(self.table(), [])
+        self.assertIn("Build the vehicle", results.status.text())
+
+    def test_results_plot_follows_the_ticks_and_the_theme(self):
+        from GRIM_Backend.ui.palette import APPLICATION_PALETTES
+        from matplotlib.backend_bases import MouseEvent
+        from matplotlib.colors import to_hex
+
+        panel, results = self.panel, self.results
+        self.body_and_mesh()
+        self.pick(panel.line_csv_picker, self.dir / "lines.csv")
+        self.units(panel.coordinate_units)
+        self.add_wing("Main wing")
+        panel.build_button.click()
+        self.wait()
+        drawn = lambda: {line.get_label(): line for line in results.axes.lines if line.get_label()[0] != "_"}
+        self.assertEqual(set(drawn()), {"Whole vehicle", "Body", "Main wing", "seam"})
+        names = [row[0] for row in self.table()]
+        results.table.item(names.index("Body"), 0).setCheckState(Qt.Unchecked)
+        self.assertEqual(set(drawn()), {"Whole vehicle", "Main wing", "seam"})
+        results.polarization.setCurrentIndex(1)  # the choice stays for another cut
+        self.wait()
+        self.assertEqual(set(drawn()), {"Whole vehicle", "Main wing", "seam"})
+        for name in ("Dark", "Windows Classic"):
+            palette = APPLICATION_PALETTES[name]
+            self.workspace.apply_application_palette(palette)
+            self.assertEqual(to_hex(results.figure.get_facecolor()), palette["panel_bg"])
+            self.assertEqual(to_hex(results.axes.yaxis.label.get_color()), palette["text"])
+            icon = results.toolbar.actions()[0].icon().pixmap(24, 24).toImage()
+            inks = {icon.pixelColor(x, y).name() for x in range(icon.width()) for y in range(icon.height())
+                    if icon.pixelColor(x, y).alpha() == 255}
+            self.assertEqual(inks, {palette["text"]})
+        # On the dark theme a part has exactly the color of the list.
+        self.workspace.apply_application_palette(APPLICATION_PALETTES["Dark"])
+        self.assertEqual(to_hex(drawn()["Main wing"].get_color()), panel.part_color("wing", "Main wing"))
+        # The pointer reads every drawn curve at the nearest stored angle.
+        line = drawn()["Main wing"]
+        x, y = results.axes.transData.transform((242.0, sum(results.axes.get_ylim()) / 2))
+        results._pointer_moved(MouseEvent("motion_notify_event", results.canvas, x, y))
+        index = list(line.get_xdata()).index(240.0)
+        self.assertIn("<b>240°</b>", results._readout.text())
+        self.assertIn(f"<b>{line.get_ydata()[index]:.1f}</b> Main wing", results._readout.text())
+        # The change from the body has one scale of its own.
+        body = next(row for row in results._rows if row["key"][0] == "body")["db"]
+        whole = drawn()["Whole vehicle"].get_ydata()
+        results.show_difference.setChecked(True)
+        self.assertEqual(set(drawn()), {"Whole vehicle"})
+        known = np.isfinite(body)
+        np.testing.assert_allclose(drawn()["Whole vehicle"].get_ydata()[known], (whole - body)[known], atol=1e-9)
+        self.assertEqual(len(results.figure.axes), 1)
+        results.show_difference.setChecked(False)
+        # Another result joins in, also one that is named like a curve of this one.
+        names = [row[0] for row in self.table()]
+        shutil.copy(self.dir / "body.grim", self.dir / "Whole vehicle.grim")
+        for _again in range(2):
+            with mock.patch("GRIM_Backend.assembly.response_comparison.QFileDialog.getOpenFileName",
+                            return_value=(str(self.dir / "Whole vehicle.grim"), "")):
+                results.add_variant()
+            self.wait()
+        rows = self.table()
+        self.assertEqual([row[0] for row in rows], [*names, "Whole vehicle"])
+        self.assertEqual(rows[-1][1:5], next(row for row in rows if row[0] == "Body")[1:5])
+        self.assertNotEqual(rows[-1][1:5], rows[0][1:5])
+        # Shares that no longer add up to the saved file are not shown.
+        seam, other = load(self.dir / "seam.grim"), 0.5 * np.ones((37, 1))
+        write_line_response(self.dir / "seam.grim", seam["azimuths"], seam["frequencies"], other, other)
+        results.elevation.setCurrentIndex(results.elevation.findData(20.0))
+        self.wait()
+        self.assertIn("has changed since it was built", results.status.text())
+        self.assertEqual({row[0] for row in self.table()}, {"Whole vehicle", "Body", "All added parts"})
 
     def test_a_second_csv_joins_the_first(self):
         panel = self.panel

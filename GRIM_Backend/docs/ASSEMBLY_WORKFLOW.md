@@ -31,6 +31,9 @@ at points (fasteners, antennas) and features along lines (gaps, seams).
   tolerances.
 - **The 3-D view** redraws after each change, and says what it is waiting for
   when it is empty. **Results** and **Interference** fill in after a build.
+- **Results** draws the vehicle's RCS along azimuth, and lists the peak, average
+  and median of the vehicle and of each part over the angles you choose. See
+  [Results](#results).
 
 CAD axes are +x right, +y nose, +z up.
 
@@ -245,6 +248,29 @@ strict profiles.
 This is an approximation assembled from independent responses. It does not add
 a full-vehicle solver for mutual coupling, multiple scattering, diffraction, or
 creeping waves.
+
+## Results
+
+The page opens after each build. It shows one frequency, elevation and
+polarization at a time.
+
+- **Angles** sets what the table counts: all angles, 45 degrees either side of the
+  nose, a side or the tail, or a range you type. A range may run through 0. The
+  plot shades it.
+- **The table** has the whole vehicle first, then its parts from the highest average
+  to the lowest. Tick a part to draw it, in the color it has in the parts list.
+- **If removed** says how many dB the vehicle's average changes when that part is
+  left out, and is what a build without it would give. Parts add up as waves and can
+  cancel each other, so a plus sign is possible: the vehicle returns more without
+  that part.
+- **Show the change from the body alone** draws how much the added parts raise or
+  lower the RCS at each angle.
+- **Compare with a saved result** adds another vehicle's file to the plot and table.
+- Point at the plot to read every curve at one angle.
+
+Averages and medians are taken in m², then written in dBsm. Only the angles in the
+result count, so a narrow peak between two of them is missed. "none" means that the
+part returns nothing at those angles, for example because the body hides it.
 
 ## Files and repeatability
 

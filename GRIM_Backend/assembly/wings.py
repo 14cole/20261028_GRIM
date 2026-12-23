@@ -154,6 +154,9 @@ def wing_section_files(wings: Iterable[Mapping[str, Any]]):
 _BLANK_FOLDER: list[Any] = []
 
 
+NO_BODY_NAME = "no_body.grim"
+
+
 def blank_body(frequencies_ghz, azimuths_deg, elevations_deg) -> str:
     """A response of nothing on the given grid, for a vehicle with no body file.
 
@@ -167,7 +170,7 @@ def blank_body(frequencies_ghz, azimuths_deg, elevations_deg) -> str:
     grid = tuple(tuple(float(value) for value in axis)
                  for axis in (frequencies_ghz, azimuths_deg, elevations_deg))
     folder = Path(_BLANK_FOLDER[0].name) / hashlib.sha256(repr(grid).encode()).hexdigest()[:16]
-    path = folder / "no_body.grim"
+    path = folder / NO_BODY_NAME
     if not path.is_file():
         folder.mkdir(exist_ok=True)
         load_ghost_module("ghost_backend.assembly.fields").export_radar_grim(

@@ -315,6 +315,7 @@ def _decode_grim_fields(d, path):
 def _load_grim_sample(path, frequency, azimuth, elevation, cancel_check=lambda: False):
     """Decode one exact sample without allocating the full response arrays.
 
+    ``azimuth`` None reads every stored azimuth of that elevation and frequency.
     Numeric field gaps are streamed in chunks of at most 256 KiB, for both C
     and Fortran storage. Field normalization and consistency checks are the
     same as the Assembly whole-grid loader. The sealed plan validates the
@@ -340,11 +341,16 @@ def _load_grim_sample(path, frequency, azimuth, elevation, cancel_check=lambda: 
     original_shape = tuple(len(axis) for axis in axes.values()) + (len(pols),)
     fixed = []
     for key, value in zip(axes, (azimuth, elevation, frequency)):
+        if value is None:
+            fixed.append(np.arange(len(axes[key])))
+            continue
         match = np.flatnonzero(np.isclose(axes[key], value, rtol=0, atol=1e-10))
         if len(match) != 1:
             raise ValueError("Inspector requires an exact stored body azimuth/elevation/frequency sample.")
-        fixed.append(int(match[0]))
+        fixed.append(match)
         d[key] = axes[key][match]
+    wanted = np.ix_(*fixed, np.arange(len(pols)))
+    result_shape = tuple(len(index) for index in fixed) + (len(pols),)
     with zipfile.ZipFile(path) as archive:
         for field in fields:
             check_cancelled()
@@ -359,21 +365,23 @@ def _load_grim_sample(path, frequency, azimuth, elevation, cancel_check=lambda: 
                 if shape != original_shape or dtype.kind not in allowed:
                     raise ValueError(f"Body {field} array does not match its numeric axes.")
                 start = stream.tell()
-                positions = [(start + int(np.ravel_multi_index(tuple(fixed) + (channel,), shape,
-                              order="F" if fortran else "C")) * dtype.itemsize, channel)
-                             for channel in range(len(pols))]
-                values = np.empty(len(pols), dtype=dtype if field == "rcs_complex" else float)
-                for offset, channel in sorted(positions):
+                positions = np.ravel_multi_index(
+                    np.broadcast_arrays(*wanted), shape, order="F" if fortran else "C").ravel()
+                order = np.argsort(positions)
+                values = np.empty(len(positions), dtype=dtype if field == "rcs_complex" else float)
+                # Neighbors in the file are read together.
+                for run in np.split(order, np.flatnonzero(np.diff(positions[order]) != 1) + 1):
                     check_cancelled()
+                    offset = start + int(positions[run[0]]) * dtype.itemsize
                     while stream.tell() < offset:
                         check_cancelled()
                         if not stream.read(min(262144, offset - stream.tell())):
                             raise ValueError("Truncated body response.")
-                    raw = stream.read(dtype.itemsize)
-                    if len(raw) != dtype.itemsize:
+                    raw = stream.read(len(run) * dtype.itemsize)
+                    if len(raw) != len(run) * dtype.itemsize:
                         raise ValueError("Truncated body response.")
-                    values[channel] = np.frombuffer(raw, dtype=dtype, count=1)[0]
-                d[field] = values.reshape(1, 1, 1, -1)
+                    values[run] = np.frombuffer(raw, dtype=dtype)
+                d[field] = values.reshape(result_shape)
     check_cancelled()
     return _decode_grim_fields(d, path)
 

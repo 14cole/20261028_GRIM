@@ -1,14 +1,24 @@
-"""In-tab body/feature/total cuts with bounded archive reads."""
+"""The Results page: RCS along azimuth with bounded archive reads, and each part's share."""
 from pathlib import Path
 from collections import OrderedDict
+from html import escape
 import json
 import threading
 import zipfile
 import numpy as np
-from PySide6.QtCore import QObject, QThread, Signal, Slot
-from PySide6.QtWidgets import QWidget, QVBoxLayout, QHBoxLayout, QLabel, QComboBox, QPushButton, QFileDialog, QCheckBox
-from matplotlib.figure import Figure
+from PySide6.QtCore import QObject, QSize, Qt, QThread, Signal, Slot
+from PySide6.QtGui import QColor, QIcon, QPainter, QPen, QPixmap
+from PySide6.QtWidgets import (
+    QCheckBox, QComboBox, QDoubleSpinBox, QFileDialog, QFrame, QHBoxLayout, QHeaderView, QLabel,
+    QPushButton, QSplitter, QTableWidget, QTableWidgetItem, QVBoxLayout, QWidget,
+)
 from matplotlib.backends.backend_qtagg import FigureCanvasQTAgg, NavigationToolbar2QT
+from matplotlib.colors import to_hex, to_rgb
+from matplotlib.figure import Figure
+from matplotlib.ticker import MaxNLocator
+from GRIM_Backend.assembly.vehicle_ui import part_label
+from GRIM_Backend.assembly.wings import NO_BODY_NAME
+from GRIM_Backend.integrations.ghost import load_ghost_module
 
 
 def response_axes(path):
@@ -163,41 +173,207 @@ def _read_response_cut(path, *, frequency, elevation, polarization, cancel_check
     return az, db
 
 
+def _angle_weights(azimuths):
+    """How much of the turn each stored azimuth stands for.
+
+    Equal on an even grid. The two ends of a full turn stored twice share one weight.
+    """
+    if len(azimuths) < 2:
+        return np.ones(len(azimuths))
+    gaps = np.diff(azimuths)
+    closing = azimuths[0] + 360. - azimuths[-1]
+    around = -1e-9 <= closing <= 1.5*gaps.max()
+    before = np.concatenate(([max(closing, 0.) if around else gaps[0]], gaps))
+    after = np.concatenate((gaps, [max(closing, 0.) if around else gaps[-1]]))
+    return (before + after)/2
+
+
+def within_angles(azimuths, start, stop):
+    """Which azimuths lie from start up to stop, through 360 where needed."""
+    if stop - start >= 360.:
+        return np.ones(len(azimuths), dtype=bool)
+    offset = np.mod(np.asarray(azimuths, float) - start + 1e-9, 360.)
+    return offset <= np.mod(stop - start, 360.) + 2e-9
+
+
+def _to_db(power):
+    with np.errstate(divide="ignore", invalid="ignore"):
+        return 10*np.log10(power)
+
+
+def range_statistics(azimuths, power, chosen):
+    """Peak, average and median of RCS (m2) over the chosen azimuths, in dBsm.
+
+    The average and median are taken in m2, weighted by angle. Unknown samples
+    are left out. None when nothing is left.
+    """
+    used = np.asarray(chosen) & np.isfinite(power)
+    if not np.any(used):
+        return None
+    weights, values, angles = _angle_weights(azimuths)[used], power[used], azimuths[used]
+    order = np.argsort(values)
+    running = np.cumsum(weights[order])
+    half = running[-1]/2
+    middle = int(np.searchsorted(running, half*(1 - 1e-9)))
+    median = values[order[middle]]
+    if abs(running[middle] - half) <= 1e-9*half and middle + 1 < len(order):
+        median = (median + values[order[middle + 1]])/2
+    peak = int(np.argmax(values))
+    return {"peak": float(_to_db(values[peak])), "peak_azimuth": float(angles[peak]),
+            "average": float(_to_db(np.average(values, weights=weights))),
+            "median": float(_to_db(median))}
+
+
+def _readable(color, background, contrast=3.):
+    """The color, moved toward black or white until it stands out on the background."""
+    def luminance(rgb):
+        rgb = np.asarray(rgb)
+        linear = np.where(rgb <= .04045, rgb/12.92, ((rgb + .055)/1.055)**2.4)
+        return float(linear @ (.2126, .7152, .0722))
+    rgb, behind = np.array(to_rgb(color)), luminance(to_rgb(background))
+    target = np.zeros(3) if behind > .18 else np.ones(3)
+    for share in np.arange(0., 1.01, .05):
+        mixed = rgb + share*(target - rgb)
+        low, high = sorted((luminance(mixed), behind))
+        if (high + .05)/(low + .05) >= contrast:
+            break
+    return to_hex(mixed)
+
+
 class _CutWorker(QObject):
+    """Reads the saved curves, then works out each part's field along the cut."""
+
     done = Signal(object)
-    def __init__(self, paths, selected, cancel, generation=0):
+    finished = Signal()
+
+    def __init__(self, paths, selected, cancel, generation=0, plan=None, known=None):
         super().__init__()
         self.paths, self.selected, self.cancel = paths, selected, cancel
-        self.generation = generation
+        self.generation, self.plan, self.known = generation, plan, known
+
     @Slot()
     def run(self):
         result = {"curves": [], "errors": [], "_generation": self.generation}
         try:
-            axes = response_axes(self.paths[-1][1])
+            axes = response_axes(self.paths[-1][2])
             selection = self.selected or (float(axes[2][0]), float(axes[1][np.argmin(np.abs(axes[1]))]), str(axes[3][0]))
             result.update(axes=axes, selected=selection)
-            for label, path in self.paths:
+            for key, label, path in self.paths:
                 if self.cancel.is_set():
                     return
                 try:
                     az, db = read_response_cut(path, frequency=selection[0], elevation=selection[1], polarization=selection[2], cancel_check=self.cancel.is_set)
-                    result["curves"].append((label, az, db))
+                    result["curves"].append((key, label, az, db))
                 except Exception as exc:
                     result["errors"].append(str(exc))
+            if self.plan is not None:
+                self.done.emit(dict(result, working=True))
+                try:
+                    result["shares"] = self._shares(selection, result["curves"])
+                except InterruptedError:
+                    return
+                except Exception as exc:
+                    result["errors"].append(f"The parts could not be shown one by one: {exc}")
         except Exception as exc:
             result["errors"].append(str(exc))
         finally:
             self.done.emit(result)
+            self.finished.emit()
+
+    def _shares(self, selection, curves):
+        """Azimuths and complex fields of the body and each part in one channel."""
+        frequency, elevation, polarization = selection
+        saved = {key: (az, db) for key, _label, az, db in curves}.get(WHOLE)
+        if saved is None:
+            raise ValueError("the saved vehicle could not be read.")
+        key = (self.plan.prepared_plan_sha256, frequency, elevation)
+        if self.known is None or self.known[0] != key:
+            self.known = key, load_ghost_module("assembly_inspector").part_cut(
+                self.plan, frequency, elevation, self.cancel.is_set)
+        cut = self.known[1]
+        channel = cut["channels"].index(polarization)
+        shares = [(("body", ""), cut["body"][:, channel])]
+        shares += [((kind, name), field[:, channel]) for kind, name, field in cut["parts"]]
+        power, stored = 4*np.pi*np.abs(sum(field for _key, field in shares))**2, 10**(saved[1]/10)
+        if (len(power) != len(stored) or not np.allclose(cut["azimuths_deg"], saved[0], rtol=0, atol=1e-9)
+                or not np.allclose(power, stored, rtol=1e-4, atol=1e-5*np.nanmax(stored))):
+            raise ValueError("a file behind this result has changed since it was built. Build again.")
+        return {"azimuths": cut["azimuths_deg"], "fields": shares, "known": self.known}
+
+
+# (kind, name) of the curves that every build has.
+BODY, ADDED, WHOLE = ("body", ""), ("added", ""), ("total", "")
+# A second cue next to the color, because parts of two kinds can look alike.
+LINE_STYLES = {"point": (0, (1.6, 1.2)), "line": (0, (6, 1.6)), "variant": (0, (7, 1.6, 1.6, 1.6)),
+               "added": (0, (3.5, 1.6))}
+VARIANT_COLORS = ("#e24d8b", "#d28e05", "#0aac23", "#9887ef", "#338ced", "#e76624", "#00a888", "#eb6263")
+SECTORS = (("Nose", 0.), ("Left side", 90.), ("Tail", 180.), ("Right side", 270.))
+SECTOR_HALF_WIDTH_DEG = 45.
+TEXT_SIZE = 9
+START_TEXT = "Build the vehicle to see its RCS here, and how much each part adds to it."
+COLUMNS = (
+    ("Part", "Tick a part to draw its curve."),
+    ("Peak (dBsm)", "The highest stored RCS within the chosen angles."),
+    ("at (°)", "The azimuth of the peak."),
+    ("Average (dBsm)", "Average of the RCS in m² over the chosen angles. Parts are ranked by it."),
+    ("Median (dBsm)", "Half of the chosen angles lie below this RCS."),
+    ("If removed (dB)", "How the average of the whole vehicle changes when this part is left out.\n"
+                        "Negative: the average goes down without it.\n"
+                        "Parts add up as waves, so these numbers do not add up to a total."),
+)
+
+
+class _AngleBox(QDoubleSpinBox):
+    def textFromValue(self, value):
+        return f"{value:g}"
+
+
+class _PlotToolbar(NavigationToolbar2QT):
+    toolitems = [item for item in NavigationToolbar2QT.toolitems if item[0] != "Subplots"]
+
+    def __init__(self, canvas, parent):
+        super().__init__(canvas, parent, coordinates=False)
+        self._black_icons = {action: action.icon() for action in self.actions()}
+
+    def tint(self, color):
+        """Draw the icons, which are black, in this color."""
+        ratio = self.devicePixelRatioF()
+        for action, icon in self._black_icons.items():
+            if icon.isNull():
+                continue
+            tinted = QIcon()
+            for mode, strength in ((QIcon.Normal, 1.), (QIcon.Disabled, .3)):
+                pixmap = QPixmap(self.iconSize()*ratio)
+                pixmap.fill(Qt.transparent)
+                painter = QPainter(pixmap)
+                icon.paint(painter, pixmap.rect())
+                ink = QColor(color)
+                ink.setAlphaF(strength)
+                painter.setCompositionMode(QPainter.CompositionMode_SourceIn)
+                painter.fillRect(pixmap.rect(), ink)
+                painter.end()
+                pixmap.setDevicePixelRatio(ratio)
+                tinted.addPixmap(pixmap, mode)
+            action.setIcon(tinted)
 
 
 class ResponseComparison(QWidget):
+    """RCS of the built vehicle along azimuth, and what each part adds to it."""
+
     ready = Signal()
+
     def __init__(self, parent=None):
         super().__init__(parent)
+        self.plan_provider = lambda: None
+        self.color_provider = lambda kind, name: "#94a3b8"
         self._paths, self._thread, self._pending = [], None, None
         self._cancel = threading.Event()
         self._generation = 0
-        self._last_result, self._difference_axes = None, None
+        self._plan = self._known = self._last_result = self._home = None
+        # Ticks set by the user, and the curves left out where the user set none.
+        self._ticks, self._unticked = {}, {ADDED}
+        self._colors, self._rows = {}, []
+        self._palette = {"panel_bg": "#ffffff", "text": "#1f2937", "grid": "#cbd5e1", "border": "#cbd5e1", "muted": "#64748b"}
         layout = QVBoxLayout(self)
         controls = QHBoxLayout()
         self.frequency, self.elevation, self.polarization = QComboBox(), QComboBox(), QComboBox()
@@ -205,53 +381,105 @@ class ResponseComparison(QWidget):
             controls.addWidget(QLabel(name))
             controls.addWidget(combo)
             combo.currentIndexChanged.connect(self.refresh)
-        add = QPushButton("Add saved variant / family…")
-        add.clicked.connect(self.add_variant)
-        controls.addWidget(add)
         controls.addStretch()
+        self.add_result = QPushButton("Compare with a saved result…")
+        self.add_result.setToolTip("Draw another saved vehicle or variant with this one.")
+        self.add_result.clicked.connect(self.add_variant)
+        controls.addWidget(self.add_result)
         layout.addLayout(controls)
-        self.source_label = QLabel("Comparison uses saved response files.")
-        self.source_label.setWordWrap(True)
-        layout.addWidget(self.source_label)
-        self.show_difference = QCheckBox("Show total minus body RCS (dB) on right axis")
-        self.show_difference.toggled.connect(self._redraw_difference)
-        layout.addWidget(self.show_difference)
-        self.figure = Figure(figsize=(8, 5), layout="constrained")
+        angles = QHBoxLayout()
+        self.sector = QComboBox()
+        self.sector.setToolTip("The angles that the numbers in the table are taken over.")
+        self.range_from, self.range_to = _AngleBox(), _AngleBox()
+        angles.addWidget(QLabel("Angles"))
+        angles.addWidget(self.sector)
+        for name, box in (("from", self.range_from), ("to", self.range_to)):
+            box.setRange(-720., 720.)
+            box.setDecimals(2)
+            box.setSuffix("°")
+            box.setKeyboardTracking(False)
+            box.setToolTip("Azimuth as in the result file. A range may run through 0.")
+            box.valueChanged.connect(self._range_edited)
+            angles.addWidget(QLabel(name))
+            angles.addWidget(box)
+        angles.addStretch()
+        self.show_difference = QCheckBox("Show the change from the body alone")
+        self.show_difference.setToolTip("Draw how many dB the added parts raise or lower the RCS at each angle.\n"
+                                        "There is no curve where the body alone returns nothing.")
+        self.show_difference.toggled.connect(lambda: self._draw(new_scale=True))
+        angles.addWidget(self.show_difference)
+        layout.addLayout(angles)
+        self._fill_sectors()
+        self.sector.currentIndexChanged.connect(self._sector_chosen)
+        self.figure = Figure(figsize=(8, 4), dpi=100, layout="constrained")
         self.canvas = FigureCanvasQTAgg(self.figure)
+        self.canvas.setMinimumHeight(180)
         self.axes = self.figure.add_subplot(111)
-        layout.addWidget(NavigationToolbar2QT(self.canvas, self))
-        layout.addWidget(self.canvas, 1)
-        self.status = QLabel("Build an Assembly to compare body, features and coherent total. Double-click a feature in the 3-D tab to select it for editing.")
+        plot = QWidget()
+        plot_layout = QVBoxLayout(plot)
+        plot_layout.setContentsMargins(0, 0, 0, 0)
+        self.toolbar = _PlotToolbar(self.canvas, plot)
+        plot_layout.addWidget(self.toolbar)
+        plot_layout.addWidget(self.canvas, 1)
+        self.table = QTableWidget(0, len(COLUMNS))
+        self.table.setHorizontalHeaderLabels([name for name, _tip in COLUMNS])
+        for column, (_name, tip) in enumerate(COLUMNS):
+            self.table.horizontalHeaderItem(column).setToolTip(tip)
+        self.table.horizontalHeader().setSectionResizeMode(QHeaderView.ResizeToContents)
+        self.table.horizontalHeader().setSectionResizeMode(0, QHeaderView.Stretch)
+        self.table.verticalHeader().hide()
+        self.table.verticalHeader().setDefaultSectionSize(25)
+        self.table.setMinimumHeight(110)
+        self.table.setEditTriggers(QTableWidget.NoEditTriggers)
+        self.table.setSelectionMode(QTableWidget.NoSelection)
+        self.table.setIconSize(QSize(26, 12))
+        self.table.itemChanged.connect(self._ticked)
+        splitter = QSplitter(Qt.Vertical)
+        splitter.setChildrenCollapsible(False)
+        splitter.addWidget(plot)
+        splitter.addWidget(self.table)
+        splitter.setStretchFactor(0, 3)
+        splitter.setStretchFactor(1, 2)
+        splitter.setSizes([360, 240])
+        layout.addWidget(splitter, 1)
+        self.status = QLabel(START_TEXT)
         self.status.setWordWrap(True)
         layout.addWidget(self.status)
+        # Laid over the canvas, so that following the pointer draws nothing again.
+        self._crosshair, self._readout = QFrame(self.canvas), QLabel(self.canvas)
+        for overlay in (self._crosshair, self._readout):
+            overlay.setAttribute(Qt.WA_TransparentForMouseEvents)
+            overlay.hide()
+        self.canvas.mpl_connect("motion_notify_event", self._pointer_moved)
+        for event in ("axes_leave_event", "figure_leave_event", "button_press_event"):
+            self.canvas.mpl_connect(event, lambda _event: self._hide_readout())
+        self.apply_application_palette(self._palette)
+
+    # What is shown
 
     def set_outputs(self, body, features, total):
-        self._paths = [(label, str(path)) for label, path in (("Body", body), ("Features only", features), ("Coherent total", total)) if path]
-        self.source_label.setText(f"Saved build: {Path(total).name}. Curves update after a new build or cut selection.")
-        self.source_label.setToolTip("\n".join(f"{label}: {path}" for label, path in self._paths))
+        plan = self.plan_provider()
+        built_here = Path(getattr(plan, "output_path", "")) == Path(total)
+        self._plan, self._known, self._colors = plan if built_here else None, None, {}
+        self._paths = [(key, label, str(path)) for key, label, path in (
+            (BODY, "Body", body), (ADDED, "All added parts", features), (WHOLE, "Whole vehicle", total)) if path]
+        self._fill_sectors()
         self._queue(None)
 
     def clear_outputs(self):
         """Reset this vehicle's plots and safely discard in-flight archive reads."""
         self._generation += 1
         self._cancel.set()
-        self._paths = []
-        self._pending = None
-        self._last_result = None
+        self._paths, self._pending = [], None
+        self._plan = self._known = self._last_result = None
+        self._ticks, self._unticked, self._colors = {}, {ADDED}, {}
         for combo in (self.frequency, self.elevation, self.polarization):
             blocked = combo.blockSignals(True)
             combo.clear()
             combo.blockSignals(blocked)
-        if self._difference_axes is not None:
-            self._difference_axes.remove()
-            self._difference_axes = None
-        self.axes.clear()
-        self.axes.set(xlabel="Azimuth (deg)", ylabel="RCS (dBsm)")
-        self.axes.grid(alpha=.25)
-        self.canvas.draw_idle()
-        self.source_label.setText("Comparison uses saved response files.")
-        self.source_label.setToolTip("")
-        self.status.setText("Build an Assembly to compare body, features and coherent total. Double-click a feature in the 3-D tab to select it for editing.")
+        self._fill_sectors()
+        self._update()
+        self.status.setText(START_TEXT)
 
     def refresh(self, *_):
         if self._paths and all(combo.count() for combo in (self.frequency, self.elevation, self.polarization)):
@@ -266,14 +494,14 @@ class ResponseComparison(QWidget):
         self._pending = None
         self._cancel = threading.Event()
         self._thread = QThread(self)
-        self._worker = _CutWorker(paths, selection, self._cancel, self._generation)
+        self._worker = _CutWorker(paths, selection, self._cancel, self._generation, self._plan, self._known)
         self._worker.moveToThread(self._thread)
         self._thread.started.connect(self._worker.run)
         self._worker.done.connect(self._show)
-        self._worker.done.connect(self._thread.quit)
+        self._worker.finished.connect(self._thread.quit)
         self._thread.finished.connect(self._worker.deleteLater)
         self._thread.finished.connect(self._stopped)
-        self.status.setText("Reading exact response cut…")
+        self.status.setText("Reading the saved result…")
         self._thread.start()
 
     def _show(self, result):
@@ -290,33 +518,13 @@ class ResponseComparison(QWidget):
                     combo.addItem(str(item), item)
                 combo.setCurrentIndex(max(0, combo.findData(selected)))
                 combo.blockSignals(False)
-        if self._difference_axes is not None:
-            self._difference_axes.remove()
-            self._difference_axes = None
-        self.axes.clear()
-        for label, az, db in result["curves"]:
-            self.axes.plot(az, db, label=label)
-        self.axes.set(xlabel="Azimuth (deg)", ylabel="RCS (dBsm)")
-        self.axes.grid(alpha=.25)
-        if result["curves"]:
-            self.axes.legend()
-        if self.show_difference.isChecked():
-            curves = {label: (az, db) for label, az, db in result["curves"]}
-            if "Body" in curves and "Coherent total" in curves:
-                body_az, body_db = curves["Body"]
-                total_az, total_db = curves["Coherent total"]
-                az, bi, ti = np.intersect1d(body_az, total_az, return_indices=True)
-                valid = np.isfinite(body_db[bi]) & np.isfinite(total_db[ti])
-                self._difference_axes = self.axes.twinx()
-                self._difference_axes.plot(az[valid], total_db[ti[valid]]-body_db[bi[valid]], color="purple", linestyle="--", alpha=.7)
-                self._difference_axes.set_ylabel("Total − body RCS (dB)", color="purple")
-        self.canvas.draw_idle()
-        self.status.setText(" | ".join(result["errors"]) or "Exact stored samples. Features-only RCS is 4π|ΔF|²; total RCS includes coherent interference with the body. To compare vehicles, change Use in the parts list, build under another name and add that result here.")
-        self.ready.emit()
-
-    def _redraw_difference(self, *_):
-        if self._last_result is not None:
-            self._show(self._last_result)
+        if "shares" in result:
+            self._known = result["shares"]["known"]
+        self._place_sector()
+        self._update(new_cut=True)
+        # Once per result, so the page does not come back after the user left it.
+        if result.get("working") or self._plan is None:
+            self.ready.emit()
 
     def _stopped(self):
         self._thread.deleteLater()
@@ -327,12 +535,12 @@ class ResponseComparison(QWidget):
             self._queue(selection)
 
     def add_variant(self):
-        path, _ = QFileDialog.getOpenFileName(self, "Add saved comparison", "", "GRIM response (*.grim)")
-        if path:
-            if len(self._paths) >= 10:
-                self.status.setText("Up to ten curves per comparison. Build again to reset the comparison list.")
+        path, _ = QFileDialog.getOpenFileName(self, "Compare with a saved result", "", "GRIM response (*.grim)")
+        if path and all(path != other for _key, _label, other in self._paths):
+            if len(self._paths) >= 3 + len(VARIANT_COLORS):
+                self.status.setText(f"Up to {len(VARIANT_COLORS)} saved results can be compared. Build again to start over.")
                 return
-            self._paths.insert(max(0, len(self._paths)-1), (Path(path).stem, path))
+            self._paths.insert(max(0, len(self._paths)-1), (("variant", path), Path(path).stem, path))
             self.refresh() if self.frequency.count() else self._queue(None)
 
     def can_close(self):
@@ -341,3 +549,334 @@ class ResponseComparison(QWidget):
             self._cancel.set()
             return False
         return True
+
+    # Angles
+
+    def _nose(self):
+        """Azimuth of the nose in the result, or None when the sides are not known."""
+        grid = getattr(self._plan, "radar_grid", None)
+        if grid is None or abs(grid.get("roll_deg", 0.) or 0.) > 1e-6 or abs(grid["axis_el_deg"]) > 45.:
+            return None
+        return float(grid["axis_az_deg"])
+
+    def _fill_sectors(self):
+        blocked, current = self.sector.blockSignals(True), self.sector.currentText()
+        self.sector.clear()
+        self.sector.addItem("All angles", "all")
+        if self._nose() is not None:
+            for name, offset in SECTORS:
+                self.sector.addItem(f"{name}, ±{SECTOR_HALF_WIDTH_DEG:g}°", offset)
+        self.sector.addItem("Custom", "custom")
+        self.sector.setCurrentIndex(max(0, self.sector.findText(current)))
+        self.sector.blockSignals(blocked)
+
+    def _place_sector(self):
+        """Write the chosen sector into the from and to boxes."""
+        choice = self.sector.currentData()
+        if self._last_result is None or "axes" not in self._last_result or choice == "custom":
+            return
+        azimuths = np.asarray(self._last_result["axes"][0], float)
+        start, stop = azimuths[0], azimuths[-1]
+        if choice != "all":
+            middle = self._nose() + choice
+            start, stop = (azimuths[0] + np.mod(middle + side*SECTOR_HALF_WIDTH_DEG - azimuths[0], 360.) for side in (-1, 1))
+        for box, value in ((self.range_from, start), (self.range_to, stop)):
+            blocked = box.blockSignals(True)
+            box.setValue(float(value))
+            box.blockSignals(blocked)
+
+    def _sector_chosen(self, *_):
+        self._place_sector()
+        self._update()
+
+    def _range_edited(self, *_):
+        blocked = self.sector.blockSignals(True)
+        self.sector.setCurrentIndex(self.sector.findData("custom"))
+        self.sector.blockSignals(blocked)
+        self._update()
+
+    def _within(self, azimuths):
+        if self.sector.currentData() == "all":
+            return np.ones(len(azimuths), dtype=bool)
+        return within_angles(azimuths, self.range_from.value(), self.range_to.value())
+
+    # Table
+
+    def _color(self, key):
+        if key in (WHOLE, ADDED):
+            return self._palette["text"]
+        if key not in self._colors:
+            taken = sum(other[0] == "variant" for other in self._colors)
+            self._colors[key] = VARIANT_COLORS[taken % len(VARIANT_COLORS)] if key[0] == "variant" else self.color_provider(*key)
+        return _readable(self._colors[key], self._palette["panel_bg"])
+
+    def _collect(self, new_cut):
+        """One row per curve: the whole vehicle, its parts from strong to weak, the rest."""
+        result = self._last_result or {"curves": [], "errors": []}
+        rows = {key: dict(key=key, label=label, azimuths=np.asarray(az, float), db=db, removed=None)
+                for key, label, az, db in result["curves"]}
+        parts = []
+        shares = result.get("shares")
+        if shares:
+            total = sum(field for _key, field in shares["fields"])
+            azimuths = shares["azimuths"]
+            chosen = self._within(azimuths)
+            whole = range_statistics(azimuths, np.abs(total)**2, chosen)
+            for key, field in shares["fields"]:
+                left = range_statistics(azimuths, np.abs(total - field)**2, chosen)
+                change = left["average"] - whole["average"] if whole and np.isfinite(whole["average"]) else None
+                if key == BODY:
+                    if ADDED in rows and change is not None:
+                        alone = range_statistics(azimuths, np.abs(field)**2, chosen)
+                        rows[ADDED]["removed"] = alone["average"] - whole["average"]
+                    continue
+                parts.append(dict(key=key, label=key[1] if key[0] == "wing" else part_label(key[1]),
+                                  azimuths=azimuths, db=_to_db(4*np.pi*np.abs(field)**2), removed=change))
+        for row in (*rows.values(), *parts):
+            row["statistics"] = range_statistics(row["azimuths"], 10**(row["db"]/10), self._within(row["azimuths"]))
+
+        def strength(row):
+            return -(row["statistics"] or {"average": -np.inf})["average"]
+        whole, body, added = (rows.pop(key, None) for key in (WHOLE, BODY, ADDED))
+        if self._plan is not None and Path(self._plan.base_path).name == NO_BODY_NAME:
+            body = None  # a vehicle of wings alone: its body file holds nothing
+        ranked = sorted(parts + [body] if body else parts, key=strength)
+        self._rows = [row for row in (whole, *ranked, added, *rows.values()) if row]
+        if new_cut and not result.get("working"):
+            # The strongest parts are drawn, or their sum where they could not be worked out.
+            self._unticked = {row["key"] for row in sorted(parts, key=strength)[3:]} | ({ADDED} if parts else set())
+        for row in self._rows:
+            row["shown"] = self._ticks.get(row["key"], row["key"] not in self._unticked)
+
+    def _update(self, new_cut=False):
+        self._collect(new_cut)
+        self.show_difference.setEnabled(any(
+            row["key"] == BODY and np.any(np.isfinite(row["db"])) for row in self._rows))
+        self._fill_table()
+        self._draw(new_scale=new_cut)
+        self._say()
+
+    def _fill_table(self):
+        self.table.blockSignals(True)
+        self.table.setRowCount(len(self._rows))
+        for index, row in enumerate(self._rows):
+            values = row["statistics"]
+            def number(name, pattern="{:.1f}"):
+                if values is None:
+                    return "–"
+                return pattern.format(values[name]) if np.isfinite(values["peak"]) else "none"
+            change = row["removed"]
+            texts = [row["label"], number("peak"),
+                     number("peak_azimuth", "{:g}").replace("none", ""), number("average"), number("median"),
+                     "" if change is None else "none left" if np.isneginf(change) else f"{change:+.1f}" if abs(change) >= .05 else "0.0"]
+            if values is not None and np.isfinite(values["peak"]) and np.isneginf(values["median"]):
+                texts[4] = "none"
+            for column, text in enumerate(texts):
+                item = QTableWidgetItem(text)
+                item.setFlags(Qt.ItemIsEnabled | (Qt.ItemIsUserCheckable if column == 0 else Qt.NoItemFlags))
+                if column:
+                    item.setTextAlignment(Qt.AlignRight | Qt.AlignVCenter)
+                self.table.setItem(index, column, item)
+            name = self.table.item(index, 0)
+            name.setCheckState(Qt.Checked if row["shown"] else Qt.Unchecked)
+            name.setIcon(self._line_icon(row["key"]))
+            if row["key"] == WHOLE:
+                font = name.font()
+                font.setBold(True)
+                for column in range(self.table.columnCount()):
+                    self.table.item(index, column).setFont(font)
+        self.table.blockSignals(False)
+
+    def _line_icon(self, key):
+        size, ratio = self.table.iconSize(), 2
+        pixmap = QPixmap(size*ratio)
+        pixmap.setDevicePixelRatio(ratio)
+        pixmap.fill(Qt.transparent)
+        painter = QPainter(pixmap)
+        pen = QPen(QColor(self._color(key)), self._width(key) + .6)
+        pen.setCapStyle(Qt.FlatCap)
+        style = LINE_STYLES.get(key[0])
+        if style is not None:
+            pen.setDashPattern(list(style[1]))
+        painter.setPen(pen)
+        painter.drawLine(0, size.height()//2, size.width(), size.height()//2)
+        painter.end()
+        return QIcon(pixmap)
+
+    def _ticked(self, item):
+        if item.column() == 0:
+            row = self._rows[item.row()]
+            row["shown"] = self._ticks[row["key"]] = item.checkState() == Qt.Checked
+            self._draw()
+
+    def _say(self):
+        """One line under the table: what to know about these numbers."""
+        result = self._last_result
+        if result is None:
+            return
+        if result["errors"]:
+            self.status.setText(" | ".join(result["errors"]))
+            return
+        if result.get("working"):
+            self.status.setText("Working out what each part adds…")
+            return
+        if self._rows and all(row["statistics"] is None for row in self._rows):
+            self.status.setText("The result holds no angle within this range.")
+            return
+        changes = [row for row in self._rows if row["key"][0] in ("wing", "point", "line") and row["removed"] is not None]
+        text = "Only the angles stored in the result count, not what lies between them."
+        if changes:
+            most = max(changes, key=lambda row: abs(row["removed"]))
+            if np.isneginf(most["removed"]):
+                text = f"All of the RCS comes from {most['label']}. " + text
+            elif abs(most["removed"]) >= .05:
+                text = (f"Leaving out {most['label']} would change the vehicle's average most: "
+                        f"{most['removed']:+.1f} dB. ") + text
+        self.status.setText(text)
+
+    # Plot
+
+    def apply_application_palette(self, palette):
+        self._palette = dict(self._palette, **palette)
+        text, border = self._palette["text"], self._palette["border"]
+        self.toolbar.tint(text)
+        self.setStyleSheet("QLabel { border: none; background: transparent; }"
+                           f"QToolBar::separator {{ background: {border}; width: 1px; margin: 5px 4px; }}")
+        self._crosshair.setStyleSheet(f"background: {self._palette['muted']}; border: none; border-radius: 0;")
+        self._readout.setStyleSheet(
+            f"background: {self._palette['panel_bg']}; color: {text}; border: 1px solid {border}; border-radius: 4px; padding: 4px;")
+        self._update()
+
+    @staticmethod
+    def _width(key):
+        return 1.9 if key == WHOLE else 1.3
+
+    def _shows_change(self):
+        return self.show_difference.isChecked() and self.show_difference.isEnabled()
+
+    def _curves(self):
+        """The ticked curves as (key, label, azimuths, dB)."""
+        shown = [row for row in self._rows if row["shown"]]
+        if not self._shows_change():
+            return [(row["key"], row["label"], row["azimuths"], row["db"]) for row in shown]
+        body = next((row for row in self._rows if row["key"] == BODY), None)
+        curves = []
+        for row in shown if body is not None else ():
+            if row["key"][0] in ("total", "variant"):
+                azimuths, ours, bodys = np.intersect1d(row["azimuths"], body["azimuths"], return_indices=True)
+                with np.errstate(invalid="ignore"):
+                    change = row["db"][ours] - body["db"][bodys]
+                curves.append((row["key"], row["label"], azimuths, np.where(np.isfinite(change), change, np.nan)))
+        return curves
+
+    def _draw(self, new_scale=False):
+        self._hide_readout()
+        palette, axes = self._palette, self.axes
+        view = axes.get_xlim(), axes.get_ylim()
+        zoomed = not new_scale and self._home is not None and view != self._home
+        background, text = palette["panel_bg"], palette["text"]
+        self.figure.clear()
+        axes = self.axes = self.figure.add_subplot(111)
+        self.figure.set_facecolor(background)
+        axes.set_facecolor(background)
+        curves, change = self._curves(), self._shows_change()
+        if change:
+            axes.axhline(0, color=palette["muted"], linewidth=1)
+        for key, label, azimuths, db in curves:
+            axes.plot(azimuths, np.where(np.isfinite(db), db, np.nan), label=label, color=self._color(key),
+                      linestyle=LINE_STYLES.get(key[0], "-"), linewidth=self._width(key),
+                      solid_joinstyle="round", zorder=3 if key == WHOLE else 2)
+        axes.set_xlabel("Azimuth (°)", color=text, fontsize=TEXT_SIZE)
+        axes.set_ylabel("Change from the body alone (dB)" if change else "RCS (dBsm)", color=text, fontsize=TEXT_SIZE)
+        axes.grid(color=palette["grid"], linewidth=.6, alpha=.5)
+        axes.set_axisbelow(True)
+        axes.xaxis.set_major_locator(MaxNLocator(nbins=9, steps=[1, 1.5, 3, 4.5, 9, 10]))
+        axes.tick_params(colors=text, length=0, labelsize=TEXT_SIZE)
+        for side, spine in axes.spines.items():
+            spine.set_color(palette["border"])
+            spine.set_visible(side in ("left", "bottom"))
+        if curves:
+            start, stop = min(c[2][0] for c in curves), max(c[2][-1] for c in curves)
+            if stop > start:
+                axes.set_xlim(start, stop)
+            self._scale(axes, [c[3][np.isfinite(c[3])] for c in curves], change)
+            self._shade(axes)
+            self._name_sides(axes, start, stop)
+            if len(curves) > 1:
+                legend = self.figure.legend(loc="outside upper center", ncols=min(6, len(curves)), frameon=False,
+                                            labelcolor=text, fontsize=TEXT_SIZE, handlelength=2.6)
+                legend.set_in_layout(True)
+        self._home = axes.get_xlim(), axes.get_ylim()
+        self.toolbar.update()
+        if zoomed:
+            self.toolbar.push_current()
+            axes.set(xlim=view[0], ylim=view[1])
+            self.toolbar.push_current()
+        self.canvas.draw_idle()
+
+    @staticmethod
+    def _scale(axes, values, change):
+        """Leave deep nulls out of the scale, so the rest stays readable."""
+        values = [v for v in values if len(v)]
+        if not values:
+            return
+        top = max(v.max() for v in values)
+        low = min(np.percentile(v, 2) for v in values)
+        if not change:
+            low = max(low, top - 80.)
+        margin = max(1., .06*(top - low))
+        axes.set_ylim(low - margin, top + margin)
+
+    def _shade(self, axes):
+        """Mark the angles that the table is about."""
+        if self.sector.currentData() == "all":
+            return
+        start, stop = self.range_from.value(), self.range_to.value()
+        width = 360. if stop - start >= 360. else np.mod(stop - start, 360.)
+        for turn in (-720., -360., 0., 360., 720.):
+            axes.axvspan(start + turn, start + turn + width, color=self._palette["muted"], alpha=.16, linewidth=0, zorder=0)
+        axes.set_xlim(*axes.get_xlim())
+
+    def _name_sides(self, axes, start, stop):
+        nose = self._nose()
+        if nose is None:
+            return
+        marks = {turn + nose + offset: name.split()[0] for turn in (-720., -360., 0., 360.) for name, offset in SECTORS}
+        marks = {angle: name for angle, name in marks.items() if start - 1e-9 <= angle <= stop + 1e-9}
+        top = axes.secondary_xaxis("top")
+        top.set_xticks(list(marks), list(marks.values()))
+        top.tick_params(colors=self._palette["muted"], length=0, labelsize=TEXT_SIZE)
+        top.spines["top"].set_visible(False)
+
+    # Reading values off the plot
+
+    def _hide_readout(self):
+        self._crosshair.hide()
+        self._readout.hide()
+
+    def _pointer_moved(self, event):
+        curves = self._curves()
+        if event.inaxes is None or not curves or self.toolbar.mode or event.xdata is None:
+            self._hide_readout()
+            return
+        azimuths = curves[0][2]
+        angle = float(azimuths[np.argmin(np.abs(azimuths - event.xdata))])
+        ratio, box = self.canvas.device_pixel_ratio, self.axes.bbox
+        x = self.axes.transData.transform((angle, 0))[0]
+        if not box.x0 - 1 <= x <= box.x1 + 1:
+            self._hide_readout()
+            return
+        lines = [f"<b>{angle:g}°</b>"]
+        for key, label, own, db in curves:
+            index = int(np.argmin(np.abs(own - angle)))
+            if abs(own[index] - angle) < 1e-6:
+                value = f"{db[index]:.1f}" if np.isfinite(db[index]) else "–" if self._shows_change() else "none"
+                lines.append(f"<span style='color:{self._color(key)}'>━</span> <b>{value}</b> {escape(label)}")
+        self._readout.setText("<br>".join(lines))
+        self._readout.adjustSize()
+        left, height = int(x/ratio), self.canvas.height()
+        self._crosshair.setGeometry(left, int(height - box.y1/ratio), 1, int(box.height/ratio))
+        beside = left + 12 if left + 12 + self._readout.width() < self.canvas.width() else left - 12 - self._readout.width()
+        self._readout.move(max(0, beside), int(height - box.y1/ratio) + 6)
+        self._crosshair.show()
+        self._readout.show()

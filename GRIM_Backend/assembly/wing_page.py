@@ -215,7 +215,7 @@ class WingPage(QWidget):
         if item is not None:
             self.table.blockSignals(True)
             self.corner_table.blockSignals(True)
-            item.setForeground(MISSING if error else self.palette().text())
+            item.setData(Qt.ForegroundRole, MISSING if error else None)
             item.setToolTip(error)
             self.table.blockSignals(False)
             self.corner_table.blockSignals(False)

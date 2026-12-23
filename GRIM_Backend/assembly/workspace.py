@@ -2237,6 +2237,7 @@ if GUI_AVAILABLE:
 
             self.scene_canvas.apply_theme(palette)
             self.interference_inspector.apply_application_palette(palette)
+            self.response_comparison.apply_application_palette(palette)
             self.lbl_legend.setText(
                 self._legend_html(str(palette.get("muted", "#94a3b8")))
             )
@@ -3176,6 +3177,8 @@ if GUI_AVAILABLE:
                 cleared.connect(self.clear_vehicle_workspace)
                 self._assembly_cleared_signal = cleared
             self.interference_inspector.plan_provider = lambda: getattr(getattr(widget, "model", None), "prepared_plan", None)
+            self.response_comparison.plan_provider = self.interference_inspector.plan_provider
+            self.response_comparison.color_provider = self._part_color
             while self.feature_controls_layout.count():
                 entry = self.feature_controls_layout.takeAt(0)
                 old_widget = entry.widget()
