@@ -1,0 +1,3 @@
+{"scenario": "plan", "entered": 0, "callbacks": 0, "reservations": 0, "error": "MemoryError", "reason": "The multi_region 2-D solve requires an estimated 0.50 GiB, but 5.99 GiB is currently available; the safe allocation limit is 0.01 GiB. Planned system: 1842 DOFs across 3 region(s)."}
+{"scenario": "reserve", "entered": 3, "callbacks": 0, "reservations": 3, "returned": "cpu_compressed", "peak": 4.945712531779239e-14}
+{"scenario": "cancel", "entered": 1, "callbacks": 1, "reservations": 0, "error": "KeyboardInterrupt", "reason": "injected checkpoint"}

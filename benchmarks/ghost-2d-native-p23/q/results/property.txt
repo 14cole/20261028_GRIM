@@ -1,0 +1,1 @@
+{"angle_pairs": 1152, "monomial": 2.755099709740157e-15, "nodal": 6.153752164004939e-13, "recurrence": 0.0, "contraction": 0.0, "wave_batches": 135}
