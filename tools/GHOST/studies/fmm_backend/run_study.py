@@ -6,8 +6,9 @@
     python studies/fmm_backend/run_study.py tables         # print saved results
 
 Records are appended to ``--results`` (default ``results.jsonl`` beside this
-file); a measurement that is already there is skipped unless ``--again`` is given. Dense fields, which
-the other backends are compared with, go to a temporary folder.
+file); a measurement that is already there is skipped unless ``--again`` is given. Fields are compared with
+the first backend of each group: Dense, or Compressed where Dense is not run.
+Those reference fields go to a temporary folder.
 """
 import argparse
 import json
@@ -15,6 +16,8 @@ from pathlib import Path
 import subprocess
 import sys
 import tempfile
+
+import numpy as np
 
 HERE = Path(__file__).resolve().parent
 RESULTS = HERE/'results.jsonl'
@@ -24,7 +27,7 @@ METHODS = {'dense': ('dense',), 'compressed': ('compressed',),
 
 def sweep(section, geometry, frequency, angles=361, methods=tuple(METHODS), batch=64, **options):
     extra = [str(v) for k, value in options.items() for v in ('--'+k, value)]
-    return [dict(section=section, method=m, reference='{}-{:g}-{}{}'.format(geometry, frequency, angles, ''.join(extra)),
+    return [dict(section=section, method=m, against=methods[0], reference='{}-{:g}-{}{}'.format(geometry, frequency, angles, ''.join(extra)),
                  command=['pipeline.py', geometry, str(frequency), *METHODS[m], '--angles', str(angles),
                           '--batch', str(batch), *extra]) for m in methods]
 
@@ -71,7 +74,7 @@ def execute(jobs, repeats, again):
             command = [sys.executable, str(HERE/job['command'][0]), *job['command'][1:]]
             if 'reference' in job:
                 saved = folder/(job['reference']+'.npz')
-                if job['method'] == 'dense':
+                if job['method'] == job['against']:
                     command += ['--save', str(saved)]
                 elif saved.exists():
                     command += ['--reference', str(saved)]
@@ -83,7 +86,7 @@ def execute(jobs, repeats, again):
             with RESULTS.open('a') as out:
                 for line in lines:
                     record = dict(json.loads(line), section=job['section'], label=job['method'],
-                                  command=key(job), run=done)
+                                  command=key(job), run=done, against=job.get('against'))
                     out.write(json.dumps(record)+'\n')
                     print('  ', brief(record), flush=True)
 
@@ -99,14 +102,23 @@ def brief(r):
 
 
 def best(records):
-    """Fastest repeat of each command; memory and errors do not vary materially."""
-    chosen = {}
+    """Fastest repeat of each command, with the worst field error of them all."""
+    chosen, errors = {}, {}
     for r in records:
         identity = (r['command'], r.get('method'), r.get('inverse'), r.get('width'), r.get('engine'), r.get('fmm_tolerance'))
         if identity not in chosen or r.get('seconds', 1e99) < chosen[identity].get('seconds', 1e99):
             chosen[identity] = dict(r, repeats=0)
         chosen[identity]['repeats'] += 1
-    return list(chosen.values())
+        if isinstance(r.get('field_error'), list):
+            errors[identity] = np.maximum(errors.get(identity, 0.), r['field_error']).tolist()
+            chosen[identity]['against'] = r.get('against') or 'dense'
+    return [dict(r, field_error=errors.get(k, r.get('field_error', []))) for k, r in chosen.items()]
+
+
+def compared(r):
+    if r['field_error']:
+        return '/'.join('%.0e' % v for v in r['field_error'])+('' if r['against'] == 'dense' else ' (against '+r['against']+')')
+    return 'reference' if r['label'] in ('dense', r.get('against')) else 'not compared'
 
 
 def tables():
@@ -128,20 +140,20 @@ def tables():
                       '{error} |'.format(**{**dict(inverse='hierarchical 1e-6', width=''), **r},
                                          error='%.0e' % r['field_error'] if r['converged'] else 'not converged'))
             continue
-        print('| case | backend | unknowns | ka | angles | batch | seconds | added MiB | operator MiB | inverse MiB | '
-              'assembly s | inverse s | solve s | field error VV/HH |\n|'+'---|'*14)
+        print('| case | backend | unknowns | ka | angles | batch | runs | seconds | added MiB | operator MiB | inverse MiB | '
+              'assembly s | inverse s | solve s | field error VV/HH |\n|'+'---|'*15)
         for r in part:
             if 'failed' in r:
                 print('| '+r['command']+' | FAILED '+r['failed']+' |'); continue
             stage = r['stages'].get
-            print('| {geometry} {frequency:g} GHz P{degree} | {label} | {unknowns} | {ka:.0f} | {angles} | {batch} | '
+            print('| {geometry} {frequency:g} GHz P{degree} | {label} | {unknowns} | {ka:.0f} | {angles} | {batch} | {repeats} | '
                   '{seconds:.1f} | {added_mib:.0f} | {op} | {inv} | {a:.1f} | {f:.1f} | {s:.1f} | {e} |'.format(
                       **r, batch=r['command'].split('--batch ')[1].split()[0],
                       op='{:.0f}'.format(r['operator_mib'][0]) if 'operator_mib' in r else '{:.0f}'.format(
                           16*r['unknowns']**2/2**20),
                       inv='{:.0f}'.format(r['inverse_mib'][0]) if 'inverse_mib' in r else '',
                       a=stage('compressed_assembly', stage('operators', 0)), f=stage('factorization', 0),
-                      s=stage('linear_solve', 0), e='/'.join('%.0e' % v for v in r.get('field_error', [])) or 'reference'))
+                      s=stage('linear_solve', 0), e=compared(r)))
 
 
 def main():
