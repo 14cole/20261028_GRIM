@@ -1,0 +1,12 @@
+{
+  "id": "G2D-0078",
+  "revision": 1,
+  "sequence": 3,
+  "actor": "windows",
+  "expected": "15e15a46bd54b36ea2fbc159cf206a2d8637ff8b9d280163ac5049f4fc2b77bc",
+  "state": "running",
+  "at": "2026-12-23T21:57:25Z",
+  "summary": "Persistent · Full 17,984-unknown test_duet_20 complete on Windows. 722 columns vs identical-mesh direct LU. Peak VV 1.218e-11 and HH 1.721e-12. Zero misses on both field screens or either 1e-12 full-row residual. Two cpu_fmm events, 184 compiled calls. Instrumented timings excluded from speed claims.",
+  "evidence": "https://github.com/14cole/20261028_GRIM/blob/6657527bad1104d196ca19aaf7eb542a0ba0db8c/orchestration/evidence/records/windows/G2D-0078-v001-duet.md",
+  "next": "Audit asymmetric and physical controls, then rotate fresh whole-request timings with actual backend verification."
+}

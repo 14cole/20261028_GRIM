@@ -4,14 +4,15 @@
 
 Repository snapshot **2026-12-22T22:54:38Z** · [main 9031e3af](https://github.com/14cole/20261028_GRIM/commit/9031e3af37857db4cd78c330b57722d0f03885a4)
 
-Ledger evaluated **2026-12-23T21:55:43Z**. Reports expire after 24 hours. This page is a snapshot. Treat older activity as unconfirmed even if the label has not refreshed.
+Ledger evaluated **2026-12-23T21:57:25Z**. Reports expire after 24 hours. This page is a snapshot. Treat older activity as unconfirmed even if the label has not refreshed.
 
 ## Assignments
 
 **[G2D-0078](orchestration/assignments/G2D-0078-v001.json) · P0 · windows · running**<br>
 Persistent only · Native Windows FMM timing and scale<br>
-[windows · 2026-12-23T21:47:01Z](orchestration/progress/windows/G2D-0078-v001-002.json) — Persistent · Windows UCRT64 GCC 16.2 built the pinned native.c with the unmodified study flags. Kernel32 confirmed the DLL path and exact ghost\_fmm\_run address. All eight BLAS traversal checks passed at one and four workers for widths 1, 64, 105 and 256. Largest peak-relative discrepancy 8.60e-16. All source trees and 46 handoff hashes verified.<br>
-Next — Check compact activation on a small asymmetric control before the admitted 20 GHz duet. Keep failed build and observer attempts visible.
+[windows · 2026-12-23T21:57:25Z](orchestration/progress/windows/G2D-0078-v001-003.json) — Persistent · Full 17,984-unknown test\_duet\_20 complete on Windows. 722 columns vs identical-mesh direct LU. Peak VV 1.218e-11 and HH 1.721e-12. Zero misses on both field screens or either 1e-12 full-row residual. Two cpu\_fmm events, 184 compiled calls. Instrumented timings excluded from speed claims.<br>
+Next — Audit asymmetric and physical controls, then rotate fresh whole-request timings with actual backend verification.
+[Evidence](https://github.com/14cole/20261028_GRIM/blob/6657527bad1104d196ca19aaf7eb542a0ba0db8c/orchestration/evidence/records/windows/G2D-0078-v001-duet.md)
 
 **[G2D-0079](orchestration/assignments/G2D-0079-v001.json) · P0 · claude · running**<br>
 Opus only · Independent FMM mathematical validation<br>
@@ -486,7 +487,7 @@ Next — No benchmark or restart requested. Keep the 0006 hold and 0070 scope un
 ## Session reports
 
 - **cloud** · reported 2026-12-23T21:55:43Z · G2D-0081 · submitted
-- **windows** · reported 2026-12-23T21:47:01Z · G2D-0078 · running
+- **windows** · reported 2026-12-23T21:57:25Z · G2D-0078 · running
 - **claude** · reported 2026-12-23T21:36:27Z · G2D-0079 · running
 
 ## Open pull requests
