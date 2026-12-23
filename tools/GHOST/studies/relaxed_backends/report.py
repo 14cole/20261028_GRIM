@@ -3,12 +3,14 @@
     python report.py [--charts]
 
 ``results/matrix.jsonl``, ``results/fine.jsonl`` (1801 angles),
-``results/degree3.jsonl`` (P3 elements) and ``results/sweep.jsonl`` (methods
-skeleton@TOL) come from matrix.py, and ``results/random.jsonl`` from fuzz.py.
+``results/degree3.jsonl`` (P3 elements), ``results/sweep.jsonl`` (methods
+skeleton@TOL) and ``results/first.jsonl`` (``GHOST_SKELETON_TOLERANCE`` changed)
+come from matrix.py, and ``results/random.jsonl`` from fuzz.py.
 A star marks solves that the skeleton solver left to the default backend.
 """
 import argparse
 import json
+import math
 from pathlib import Path
 
 import numpy as np
@@ -123,6 +125,16 @@ def tables():
             for case in dict.fromkeys(r['case'] for r in sweep):
                 rows = {r['tolerance']: r for r in sweep if r['case'] == case}
                 print('| %s | %s |' % (case, ' | '.join(value(rows[t]) if t in rows else '–' for t in tolerances)))
+    first = {}
+    for r in load('first.jsonl'):
+        first.setdefault(r['start'], {})[r['case'], r['threads']] = r
+    if first:
+        print('\n### Tolerance of the first attempt\n')
+        print('| first attempt | runs | solved twice or more | wall time | CPU time | peak memory |\n|---:|---:|---:|---:|---:|---:|')
+        for start, rows in sorted(first.items()):
+            less = [math.exp(np.mean([math.log(r[k]/first[1e-10][c][k]) for c, r in rows.items()])) for k in ('seconds', 'cpu_seconds', 'peak_mib')]
+            print('| %.0e | %d | %d | %s |' % (start, len(rows), sum(r['factors'][0]['compressed']['solves'] > 1 for r in rows.values()),
+                                               ' | '.join('%.2f×' % x for x in less)))
     fuzz = load('random.jsonl')
     if fuzz:
         print('\n### Random problems at default settings\n')
