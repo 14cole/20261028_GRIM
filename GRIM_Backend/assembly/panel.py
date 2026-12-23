@@ -868,7 +868,6 @@ if GUI_AVAILABLE:
                 "Include this spatial feature in preview, physical validation, "
                 "response loading, and assembly.",
             )
-            self.setAlternatingRowColors(True)
             self.setSelectionMode(QAbstractItemView.SelectionMode.SingleSelection)
             self.setMinimumHeight(190)
             self._syncing = False
@@ -1120,6 +1119,11 @@ if GUI_AVAILABLE:
             return True
 
 
+    def _short_list(names: Iterable[str], limit: int = 3) -> str:
+        names = [str(name).replace("_", " ") for name in names]
+        extra = len(names) - limit
+        return ", ".join(names[:limit]) + (f" and {extra} more" if extra > 0 else "")
+
     class FeatureAssemblyPanel(VehicleBuilderMixin, VehicleAssemblyUiMixin, AssemblyWorkflowMixin, QWidget):
         """New-user-facing feature assembly form with background execution."""
 
@@ -1131,6 +1135,10 @@ if GUI_AVAILABLE:
         feature_instance_selected = Signal(str, str)
         comparison_ready = Signal(str, str, str)
         assembly_cleared = Signal()
+        # What an empty 3-D view is waiting for ("" when nothing is missing).
+        preview_hint = Signal(str)
+        # The drawn geometry still holds, but its placement checks do not.
+        checks_stale = Signal()
 
         def __init__(
             self,
@@ -1162,6 +1170,12 @@ if GUI_AVAILABLE:
             self._current_work_estimate = AssemblyWorkEstimate(available=False)
             self._placement_editors = {}
             self._calculate_pending = False
+            self._saved_output = ""
+            self._next_requirement = ""
+            # Placement kinds whose CSV was just chosen, and responses that
+            # were then filled in by file name.
+            self._match_kinds: set[str] = set()
+            self._name_matched: dict[tuple[str, str], str] = {}
             self._geometry_preview_pending = False
             self._geometry_preview_timer = QTimer(self)
             self._geometry_preview_timer.setSingleShot(True)
@@ -1217,7 +1231,7 @@ if GUI_AVAILABLE:
             self.next_step_label.setWordWrap(True)
             next_step_row = QHBoxLayout()
             next_step_row.addWidget(self.next_step_label, 1)
-            self.next_step_action = QPushButton("Go", self)
+            self.next_step_action = QPushButton("Show me", self)
             self.next_step_action.setToolTip("Open the next input that needs attention.")
             self.next_step_action.clicked.connect(self._fix_next_requirement)
             next_step_row.addWidget(self.next_step_action)
@@ -1294,7 +1308,7 @@ if GUI_AVAILABLE:
             placement_units_layout.setRowWrapPolicy(QFormLayout.WrapLongRows)
             placement_units_layout.setContentsMargins(8, 5, 8, 5)
             placement_units_layout.setSpacing(7)
-            placement_units_label = QLabel("Coordinates:", placement_units_bar)
+            placement_units_label = QLabel("Placement units:", placement_units_bar)
             placement_units_label.setWordWrap(True)
             self.coordinate_units = QComboBox(placement_units_bar)
             self.coordinate_units.addItem("Choose units…", "")
@@ -1436,21 +1450,20 @@ if GUI_AVAILABLE:
             geometry_form.setRowWrapPolicy(QFormLayout.RowWrapPolicy.WrapLongRows)
             body_content_layout.addWidget(body_group)
             self.body_geometry_section = _DisclosureSection(
-                "Body geometry and shadowing (optional)", body_content, expanded=False
+                "Body shape and shadowing (optional)", body_content, expanded=False
             )
             self.body_geometry_section.addWidget(body_geometry)
             body_content_layout.addWidget(self.body_geometry_section)
             body_form = geometry_form
-            body_form.addRow("Surface mesh (optional):", self.surface_picker)
+            body_form.addRow("Surface mesh:", self.surface_picker)
             body_form.addRow("Surface mesh units:", self.surface_units)
             self.surface_dimensions_label = QLabel(body_group)
             self.surface_dimensions_label.setObjectName("featureSummary")
             self.surface_dimensions_label.setWordWrap(True)
             self.surface_dimensions_label.setText(
-                "No external mesh selected; physical mesh dimensions are not "
-                "available yet."
+                "No mesh chosen."
             )
-            body_form.addRow("Interpreted mesh size:", self.surface_dimensions_label)
+            body_form.addRow("Mesh size:", self.surface_dimensions_label)
             body_form.addRow("Mesh orientation and visibility:", mesh_options)
             binding_box = QWidget(body_group)
             binding_layout = QVBoxLayout(binding_box)
@@ -2041,7 +2054,6 @@ if GUI_AVAILABLE:
             self.readiness_checklist.setObjectName("featureReadinessChecklist")
             self.readiness_checklist.setHeaderLabels(["Requirement", "Status"])
             self.readiness_checklist.setRootIsDecorated(True)
-            self.readiness_checklist.setAlternatingRowColors(True)
             self.readiness_checklist.setSelectionMode(
                 QAbstractItemView.SelectionMode.NoSelection
             )
@@ -2108,8 +2120,7 @@ if GUI_AVAILABLE:
             self.model_scope_section.addWidget(self.model_scope_label)
             self.model_scope_section.addWidget(self.work_estimate_label)
             self.validation_qa_label = QLabel(
-                "Run Validate placements to see a row for every enabled point "
-                "and line path.",
+                "Not checked yet.",
                 review_group,
             )
             self.validation_qa_label.setWordWrap(True)
@@ -2185,10 +2196,10 @@ if GUI_AVAILABLE:
             review_content_layout.addWidget(self.model_scope_section)
             review_content_layout.addWidget(self.preview_guide)
 
-            self.status_label = QLabel(
-                "Choose a body response to begin.",
-                self,
-            )
+            # Reports what just happened; the message above the tabs says what
+            # to do next.
+            self.status_label = QLabel(self)
+            self.status_label.hide()
             self.status_label.setObjectName("featureAssemblyStatus")
             self.status_label.setWordWrap(True)
             self.status_label.setMargin(2)
@@ -2264,7 +2275,7 @@ if GUI_AVAILABLE:
                 wing_page,
             )
 
-            self.status_changed.connect(self.status_label.setText)
+            self.status_changed.connect(self._show_status)
             self.recipe_name_edit.textEdited.connect(self._recipe_metadata_changed)
             self.recipe_variant_edit.textEdited.connect(self._recipe_metadata_changed)
             self.load_recipe_button.clicked.connect(self._load_recipe_dialog)
@@ -2292,12 +2303,13 @@ if GUI_AVAILABLE:
                 self.bind_selected_surface
             )
             self.flip_normals.toggled.connect(self._mark_preview_stale)
-            self.shadow.toggled.connect(self._mark_preview_stale)
-            self.skin_tol.valueChanged.connect(self._mark_preview_stale)
-            self.phase_tol.valueChanged.connect(self._mark_preview_stale)
-            self.normal_tol.valueChanged.connect(self._mark_preview_stale)
-            self.shadow_bias.editingFinished.connect(self._mark_preview_stale)
-            self.nose_azimuth.editingFinished.connect(self._mark_preview_stale)
+            self.flip_normals.toggled.connect(self._schedule_geometry_preview)
+            self.shadow.toggled.connect(self._mark_checks_stale)
+            self.skin_tol.valueChanged.connect(self._mark_checks_stale)
+            self.phase_tol.valueChanged.connect(self._mark_checks_stale)
+            self.normal_tol.valueChanged.connect(self._mark_checks_stale)
+            self.shadow_bias.editingFinished.connect(self._mark_checks_stale)
+            self.nose_azimuth.editingFinished.connect(self._mark_checks_stale)
             self.validation_profile.currentIndexChanged.connect(
                 self._validation_profile_changed
             )
@@ -2411,8 +2423,7 @@ if GUI_AVAILABLE:
             self.normal_tol.setValue(DEFAULT_NORMAL_TOL_DEG)
             self.shadow_bias.clear()
             self.status_changed.emit(
-                "Restored the conservative placement-check defaults. Validate "
-                "again before assembly."
+                "Restored the default placement checks."
             )
 
         def set_service(self, service: Any) -> None:
@@ -2495,8 +2506,7 @@ if GUI_AVAILABLE:
             self._recipe_source_warnings = ()
             self._update_recipe_status()
             self.status_changed.emit(
-                f"Saved Assembly recipe {saved.name}. This named variant can be "
-                "reloaded locally or after copying its referenced files."
+                f"Saved recipe {saved.name}."
             )
             return saved
 
@@ -2601,7 +2611,7 @@ if GUI_AVAILABLE:
                 variant=self.recipe_variant_edit.text().strip() or "Draft",
                 include_source_manifest=False)
             self._recipe_dirty = False
-            self.status_changed.emit("Assembly draft retained automatically.")
+            self.status_changed.emit("Kept as a draft.")
 
         def _resume_draft(self) -> None:
             path, _ = QFileDialog.getOpenFileName(self, "Resume Assembly draft",
@@ -2707,7 +2717,7 @@ if GUI_AVAILABLE:
                 self._validation_warning_count = 0
                 self._refresh_spatial_feature_tree()
                 self._clear_validation_qa(
-                    "Recipe loaded. Run Validate placements to refresh per-instance QA."
+                    "Not checked since the recipe was loaded."
                 )
                 self._update_recipe_status()
                 self._update_workflow_readiness()
@@ -2715,20 +2725,16 @@ if GUI_AVAILABLE:
                 self._loading_recipe = False
 
             if previous_preview:
-                message = (
-                    "Assembly recipe loaded — the previous 3-D preview is out of "
-                    "date until this recipe is previewed or validated."
-                )
-                self.preview_stale.emit(message)
+                self.preview_stale.emit("This is still the previous vehicle.")
 
             warning_text = ""
             if loaded.source_warnings:
                 warning_text = (
-                    f" {len(loaded.source_warnings)} referenced source warning(s) "
-                    "are listed on the recipe status tooltip."
+                    f" {len(loaded.source_warnings)} input file(s) moved or changed "
+                    "since it was saved; see Recipe."
                 )
             self.status_changed.emit(
-                f"Loaded Assembly recipe {loaded.name} · {loaded.variant}."
+                f"Loaded recipe {loaded.name} · {loaded.variant}."
                 + warning_text
             )
 
@@ -3049,6 +3055,36 @@ if GUI_AVAILABLE:
             )
             return estimate
 
+        @staticmethod
+        def _open_issues(*requirements) -> list[tuple[str, str]]:
+            """(checklist row, what to do) for every requirement not yet met."""
+
+            return [(row, text) for ready, row, text in requirements if not ready]
+
+        def _describe_missing_preview(
+            self, body_has_shape, mesh_ready, mesh_units_ready, has_body,
+            has_placements, placement_units_ready,
+        ) -> str:
+            """Say why chosen inputs cannot be drawn yet."""
+
+            waiting = []
+            if has_placements and not placement_units_ready:
+                counts = [
+                    f"{count} {word}{'' if count == 1 else 's'}"
+                    for count, word in (
+                        (self.model.point_placement_count, "point"),
+                        (self.model.line_path_count, "line"),
+                    ) if count
+                ]
+                waiting.append(
+                    f"Choose the placement units to see the {' and '.join(counts) or 'placements'}"
+                )
+            if mesh_ready and not mesh_units_ready:
+                waiting.append("Choose the mesh units to see the body")
+            elif has_body and not body_has_shape and not mesh_ready:
+                waiting.append("This body file holds no shape; choose its surface mesh to see it")
+            return "\n".join(waiting)
+
         def _set_readiness_checklist(self, groups) -> None:
             """Render the live, grouped run gate shown on the Build page."""
 
@@ -3324,9 +3360,9 @@ if GUI_AVAILABLE:
                 self.body_geometry_section.header.setChecked(True)
             self._geometry_needed = geometry_needed
             self.body_geometry_section.set_title(
-                "Body geometry (required for this response)"
+                "Body shape (needed for points and lines)"
                 if body_ready and geometry_required
-                else "Body geometry and shadowing (optional)"
+                else "Body shape and shadowing (optional)"
             )
             self.body_preview_help.setText(base_preflight.summary)
             self.body_response_summary.setText(response_summary(values.base_grim, base_dir=values.base_dir))
@@ -3559,59 +3595,61 @@ if GUI_AVAILABLE:
                 )
             )
 
-            if not service_ready:
-                next_step = (
-                    "GHOST feature backend unavailable; repair the integration "
-                    "to continue."
-                )
-            elif not has_body:
-                next_step = "Next: choose the clean-body .grim response."
-            elif not body_ready:
-                next_step = "Next: " + base_preflight.summary
-            elif not surface_ready:
-                next_step = (
-                    "Next: choose the matching .stl or .facet surface mesh required "
-                    "for this external 3-D body or shadowing."
-                )
-            elif surface_selected and not surface_units_ready:
-                next_step = (
-                    "Next: choose the physical units stored in the selected "
-                    "surface mesh."
-                )
-            elif has_placements and not placement_units_ready:
-                next_step = (
-                    "Next: choose the coordinate units used by the selected "
-                    "placement CSV(s)."
-                )
-            elif has_enabled_features and binding_status.required and not binding_status.ready:
-                next_step = "Next: " + binding_status.message.lstrip("✗⚠○ ")
-            elif not scans_current:
-                next_step = "Next: refresh the selected CSV and correct any format error."
-            elif not mappings_complete:
-                next_step = "Next: choose a response for each imported feature."
-            elif not response_files_ready:
-                next_step = "Next: replace missing feature response files."
-            elif not settings_ready:
-                next_step = "Next: enter a finite, non-negative shadow ray bias or leave it blank."
-            elif not has_output:
-                next_step = "Next: choose the assembled output file."
-            elif not output_ready:
-                next_step = "Next: choose an output that does not alias an Assembly input."
+            issues = self._open_issues(
+                (service_ready, "GHOST feature backend",
+                 "the GHOST backend is unavailable; repair the GRIM installation"),
+                (has_body, "Clean-body response", "choose the body response (.grim)"),
+                (body_ready or not has_body, "Clean-body response", base_preflight.summary),
+                (nose_ready, "Nose azimuth valid",
+                 "enter the nose azimuth as a number, or leave it blank"),
+                (surface_ready, "Surface mesh",
+                 "choose the body's surface mesh (.stl or .facet)"),
+                (surface_units_ready or not surface_ready, "Surface mesh units",
+                 "choose the units of the surface mesh"),
+                (placement_units_ready, "Placement coordinate units",
+                 "choose the units of the placement CSV"),
+                (scans_current, "Placement CSV read",
+                 "read the placement CSV again, and correct any error it reports"),
+                (mappings_complete, "Every dataset_id mapped",
+                 "choose a response file for "
+                 + _short_list(point_missing + line_missing)),
+                (response_files_ready or not mappings_complete,
+                 "Mapped response files available",
+                 "find the missing response file for "
+                 + _short_list(point_unusable + line_unusable)),
+                (binding_status.ready or not (has_enabled_features and binding_status.required),
+                 "Reviewed solve ↔ mesh binding", binding_status.message.lstrip("✗⚠○ ")),
+                (settings_ready, "Advanced settings valid",
+                 "enter the shadow ray bias as a number of 0 or more, or leave it blank"),
+                (has_output, "Output response selected", "choose where to save the result"),
+                (output_ready or not has_output, "Output response selected",
+                 "save the result under a name that is not one of the inputs"),
+                (not input_error or not (nose_ready and settings_ready), "Study scope",
+                 input_error),
+            )
+            if issues:
+                self._next_requirement, first = issues[0]
+                count = f"{len(issues)} things left. " if len(issues) > 1 else ""
+                next_step = f"{count}Next: {first.rstrip('.')}."
             elif not validation_current:
-                next_step = (
-                    "Ready: Calculate & save checks placements and writes the result. "
-                    "Use Validate placements for a separate review."
+                self._next_requirement = ""
+                next_step = "Ready to calculate." + (
+                    "" if has_enabled_features
+                    else " This saves the body alone; add points or lines first if you want them."
                 )
             elif self._validation_warning_count and not self.validation_warning_ack.isChecked():
-                next_step = (
-                    "Open Build to review the validation warnings before saving."
-                )
+                self._next_requirement = "Validation warnings reviewed"
+                next_step = "Next: read the warnings and accept them."
             else:
-                next_step = "Placements validated — ready to calculate and save."
+                self._next_requirement = ""
+                next_step = (
+                    f"Done. Saved {Path(self._saved_output).name}. Change anything and calculate again."
+                    if self._saved_output else "Placements checked. Ready to calculate."
+                )
             self.next_step_label.setText(next_step)
 
             busy = self.job_is_running()
-            self.next_step_action.setVisible(not full_ready or (validation_current and not warnings_reviewed))
+            self.next_step_action.setVisible(bool(self._next_requirement))
             self.next_step_action.setEnabled(not busy and not self._placement_editors)
             input_preview_supported = bool(
                 service_ready
@@ -3637,6 +3675,9 @@ if GUI_AVAILABLE:
                 and input_preview_supported
                 and preview_possible
             )
+            self.preview_hint.emit(self._describe_missing_preview(
+                body_ready and base_preflight.embedded_bor, surface_file_ready,
+                surface_units_ready, has_body, has_placements, placement_units_ready))
             self.preview_button.setEnabled(not busy and full_ready)
             self.build_button.setEnabled(
                 not busy and full_ready and (not validation_current or warnings_reviewed)
@@ -3775,10 +3816,30 @@ if GUI_AVAILABLE:
                 supports_retarget = False
             if supports_retarget:
                 self.model.values.output_grim = self.output_picker.path()
+                self._saved_output = ""
                 self._set_recipe_dirty()
                 self._update_workflow_readiness()
             else:
                 self._mark_preview_stale()
+
+        def _drop_review(self) -> None:
+            """Forget the checked plan after any input change."""
+
+            self.model.invalidate_prepared_plan()
+            self._validated_plan_current = False
+            self._saved_output = ""
+            self._clear_validation_qa("Not checked since the last change.")
+            self._set_recipe_dirty()
+            self._update_workflow_readiness()
+
+        @Slot()
+        def _mark_checks_stale(self, *_args: Any) -> None:
+            """A response or setting changed: the drawing holds, the checks do not."""
+
+            if self._loading_recipe:
+                return
+            self._drop_review()
+            self.checks_stale.emit()
 
         @Slot()
         def _mark_preview_stale(self, *_args: Any) -> None:
@@ -3787,22 +3848,10 @@ if GUI_AVAILABLE:
             had_current_review = bool(
                 self._preview_is_current or self._validated_plan_current
             )
-            self.model.invalidate_prepared_plan()
             self._preview_is_current = False
-            self._validated_plan_current = False
-            self._clear_validation_qa(
-                "Inputs changed. Run Validate placements to refresh per-instance QA."
-            )
-            self._set_recipe_dirty()
-            self._update_workflow_readiness()
-            if not had_current_review:
-                return
-            message = (
-                "Inputs changed — the 3-D preview is out of date. Preview "
-                "inputs again, or validate placements for an authoritative preview."
-            )
-            self.status_changed.emit(message)
-            self.preview_stale.emit(message)
+            self._drop_review()
+            if had_current_review:
+                self.preview_stale.emit("The inputs changed since this was drawn.")
 
         def _placement_csv_changed(self, kind: str) -> None:
             selected_path = (
@@ -3823,6 +3872,8 @@ if GUI_AVAILABLE:
 
             self._mark_preview_stale()
             self.model.invalidate_dataset_requirements(kind)
+            if selected_path and not self._loading_recipe:
+                self._match_kinds.add(kind)
             if kind == "point":
                 self.point_mapping.set_dataset_ids(())
             else:
@@ -3833,9 +3884,55 @@ if GUI_AVAILABLE:
                 self.refresh_dataset_ids()
             else:
                 self.status_changed.emit(
-                    f"{kind.capitalize()} placements removed from this build."
+                    f"Removed the {kind}s from this vehicle."
                 )
                 self._update_workflow_readiness()
+
+        def _match_responses_by_name(self) -> list[str]:
+            """Fill blank responses from files named exactly like the feature.
+
+            Looks beside the CSV that was just chosen and among the loaded
+            datasets. Two different files with the name leave it blank, and a
+            response that is already set is never replaced.
+            """
+
+            kinds, self._match_kinds = self._match_kinds, set()
+            filled = []
+            for kind in sorted(kinds, reverse=True):
+                editor = self.point_mapping if kind == "point" else self.line_mapping
+                missing = editor.missing_ids()
+                picker = self.point_csv_picker if kind == "point" else self.line_csv_picker
+                if not missing or not picker.path():
+                    continue
+                candidates = [
+                    Path(entry.usable_path) for entry in self._loaded_dataset_catalog
+                    if entry.usable_path
+                ]
+                folder = _resolved_user_path(
+                    picker.path(), base_dir=self.model.values.base_dir
+                ).parent
+                try:
+                    candidates.extend(
+                        Path(entry.path) for entry in os.scandir(folder)
+                        if entry.name.casefold().endswith(".grim")
+                    )
+                except OSError:
+                    pass
+                taken = {
+                    _path_key(_resolved_user_path(path, base_dir=self.model.values.base_dir))
+                    for path in (self.base_picker.path(), self.output_picker.path()) if path
+                }
+                by_name: dict[str, dict[str, Path]] = {}
+                for path in candidates:
+                    if _path_key(path) not in taken:
+                        by_name.setdefault(path.stem.casefold(), {})[_path_key(path)] = path
+                for dataset_id in missing:
+                    matches = list(by_name.get(dataset_id.casefold(), {}).values())
+                    if len(matches) == 1:
+                        editor.set_path(dataset_id, str(matches[0]))
+                        self._name_matched[(kind, dataset_id)] = str(matches[0])
+                        filled.append(matches[0].name)
+            return filled
 
         def _clear_placement_csv(self, kind: str) -> None:
             picker = self.point_csv_picker if kind == "point" else self.line_csv_picker
@@ -3846,30 +3943,13 @@ if GUI_AVAILABLE:
         def _response_settings_changed(self) -> None:
             self.model.values.point_response_settings = self.point_mapping.response_settings()
             self.model.values.line_response_settings = self.line_mapping.response_settings()
-            self._mark_preview_stale()
+            self._mark_checks_stale()
 
         def _mapping_changed(self) -> None:
             self.model.values.point_datasets = self.point_mapping.mapping()
             self.model.values.line_datasets = self.line_mapping.mapping()
             self._refresh_spatial_feature_tree()
-            self._mark_preview_stale()
-            missing = [
-                f"point:{dataset_id}" for dataset_id in self.point_mapping.missing_ids()
-            ]
-            missing.extend(
-                f"line:{dataset_id}" for dataset_id in self.line_mapping.missing_ids()
-            )
-            if missing:
-                self.status_changed.emit(
-                    "Response mapping incomplete — choose an OPN-FRD .grim for: "
-                    + ", ".join(missing)
-                )
-            elif self.point_mapping.dataset_ids or self.line_mapping.dataset_ids:
-                self.status_changed.emit(
-                    "All discovered dataset IDs are mapped. Next, validate "
-                    "placements and inspect them in the 3-D Assembly view."
-                )
-            self._update_workflow_readiness()
+            self._mark_checks_stale()
 
         def _toggle_schema_help(self, kind: str, checked: bool) -> None:
             if kind == "point":
@@ -3913,27 +3993,15 @@ if GUI_AVAILABLE:
                 preflight = base_preflight or preflight_base_grim(
                     values.base_grim, base_dir=values.base_dir
                 )
-                if preflight.embedded_bor:
-                    text = (
-                        "Embedded BoR geometry is authoritative and already "
-                        "stored in meters in the clean-body response."
-                    )
-                elif preflight.valid and preflight.requires_surface_mesh:
-                    text = (
-                        "No external mesh selected; choose the matching mesh "
-                        "before physical body dimensions can be interpreted."
-                    )
-                else:
-                    text = (
-                        "No external mesh selected; physical mesh dimensions "
-                        "are not available yet."
-                    )
+                text = (
+                    "The body file holds the shape."
+                    if preflight.embedded_bor else "No mesh chosen."
+                )
                 self.surface_dimensions_label.setText(text)
                 return
             if values.surface_units not in UNIT_SCALE_M:
                 self.surface_dimensions_label.setText(
-                    "Not interpreted: choose the physical units stored in this "
-                    "mesh before previewing, binding, or building."
+                    "Choose the mesh units to see its size."
                 )
                 return
             if (
@@ -3941,8 +4009,7 @@ if GUI_AVAILABLE:
                 or not self._surface_dimensions_text
             ):
                 self.surface_dimensions_label.setText(
-                    "Not interpreted yet: click Preview geometry to confirm the "
-                    "selected units and physical x/y/z dimensions in inches."
+                    "Shown once the mesh has been read."
                 )
                 return
             try:
@@ -3963,8 +4030,7 @@ if GUI_AVAILABLE:
                 )
                 return
             self.surface_dimensions_label.setText(
-                "Not interpreted yet: click Preview geometry to confirm the "
-                "selected units and physical x/y/z dimensions in inches."
+                "Shown once the mesh has been read."
             )
 
         def _save_template(self, kind: str) -> None:
@@ -3987,8 +4053,7 @@ if GUI_AVAILABLE:
                 self._show_error(str(exc))
                 return
             self.status_changed.emit(
-                f"Saved blank {kind} template: {saved}. Add placement rows, "
-                "then choose that CSV above to validate it."
+                f"Saved a blank {kind} CSV: {saved}. Add a row per placement, then choose it here."
             )
 
         def _edit_placements(self, kind: str) -> None:
@@ -4082,13 +4147,13 @@ if GUI_AVAILABLE:
                         editor.table.selectRow(index)
                         editor.table.scrollToItem(editor.table.item(index, 0))
                         break
-            self.status_changed.emit(f"Selected {kind} {identifier}. Use Create / edit to change its placement.")
+            self.status_changed.emit(f"Selected {kind} {identifier}.")
 
         def _study_changed(self) -> None:
             try:
                 for key, control in self.study_fields.items():
                     setattr(self.model.values, key, parse_study_samples(control.text()))
-                self._mark_preview_stale()
+                self._mark_checks_stale()
             except ValueError as exc:
                 self._show_error(str(exc))
 
@@ -4123,6 +4188,11 @@ if GUI_AVAILABLE:
                 values.require_feature_manifests,
                 values.require_body_mesh_certification,
             ) = self._validation_profile_flags()
+
+        @Slot(str)
+        def _show_status(self, text: str) -> None:
+            self.status_label.setText(text)
+            self.status_label.setVisible(bool(text.strip()))
 
         def _show_error(self, text: str) -> None:
             message = str(text).strip() or "Feature assembly failed."
@@ -4398,8 +4468,7 @@ if GUI_AVAILABLE:
                 if found_in_tree:
                     self.feature_selection_section.header.setChecked(True)
                 self.status_changed.emit(
-                    f"Selected validated {kind} feature {identifier!r} for "
-                    "configuration and 3-D QA focus."
+                    f"Selected {kind} {identifier}."
                 )
 
         def _update_spatial_selection_summary(self) -> None:
@@ -4425,7 +4494,7 @@ if GUI_AVAILABLE:
             summary = self.model.feature_selection_summary()
             QApplication.clipboard().setText(summary)
             self.status_changed.emit(
-                "Copied the full spatial feature selection summary to the clipboard."
+                "Copied the full list to the clipboard."
             )
 
         @Slot()
@@ -4453,7 +4522,7 @@ if GUI_AVAILABLE:
                 or self.model.enabled_line_ids
             ):
                 self.status_changed.emit(
-                    "Body-only baseline selected. Validate and build to save the clean-body comparison."
+                    "Every feature is switched off, so the result is the body alone."
                 )
 
         @Slot()
@@ -4503,7 +4572,7 @@ if GUI_AVAILABLE:
                 self._show_error(str(exc))
                 return
             self._clear_validation_qa(
-                "Validation is running. Assembly remains locked until it succeeds."
+                "Checking placements…"
             )
             self.model.invalidate_prepared_plan()
             self.workflow_tabs.setCurrentWidget(self.review_step_page)
@@ -4769,7 +4838,7 @@ if GUI_AVAILABLE:
                 )
                 if answer != QMessageBox.StandardButton.Yes:
                     self.status_changed.emit(
-                        "Assembly canceled; existing output files kept."
+                        "Canceled. The existing files were kept."
                     )
                     return
             build_estimate = self._validated_build_work_estimate()
@@ -4801,8 +4870,7 @@ if GUI_AVAILABLE:
                 )
                 if answer != QMessageBox.StandardButton.Yes:
                     self.status_changed.emit(
-                        "Large Assembly workload canceled before computation; "
-                        "existing output files kept."
+                        "Canceled. The existing files were kept."
                     )
                     return
             acknowledged_plan_sha256 = (
@@ -4902,14 +4970,12 @@ if GUI_AVAILABLE:
             self._active_kind = kind
             self._set_busy(True)
             status = {
-                "discover": "Reading placement CSV schemas…",
+                "discover": "Reading the placement CSV…",
                 "binding_check": "Checking exact body-to-mesh binding integrity…",
                 "binding_write": "Writing and integrity-checking reviewed body binding…",
-                "input_preview": (
-                    "Loading body geometry and placement locations for visual preview…"
-                ),
-                "preview": "Validating placements and preparing preview…",
-                "build": "Assembling coherent feature responses…",
+                "input_preview": "Drawing the vehicle…",
+                "preview": "Checking placements…",
+                "build": "Calculating…",
                 "wing": "Solving 2-D sections and expanding the wing…",
             }[kind]
             self.status_changed.emit(status)
@@ -4929,21 +4995,17 @@ if GUI_AVAILABLE:
             if self._active_kind == "preview":
                 self.model.invalidate_prepared_plan()
                 self._preview_is_current = False
-                stale_message = (
-                    "Validation canceled — the Assembly preview is not a current "
-                    "authoritative review."
-                )
+                stale_message = "The placement check was canceled."
                 self._clear_validation_qa(
-                    "Validation canceled. Assembly remains locked; run Validate "
-                    "placements again when ready."
+                    "Not checked: the check was canceled."
                 )
                 self.status_changed.emit(
                     text
-                    or "Placement validation canceled; no reviewed plan was retained."
+                    or "Check canceled."
                 )
                 self.preview_stale.emit(stale_message)
                 return
-            self.status_changed.emit(text or "Assembly canceled; existing output kept.")
+            self.status_changed.emit(text or "Canceled. The existing file was kept.")
 
         @Slot(object)
         def _operation_succeeded(self, result: Any) -> None:
@@ -5058,7 +5120,7 @@ if GUI_AVAILABLE:
                     self.model.invalidate_dataset_requirements()
                     self._apply_requirements_to_tables()
                     self.status_changed.emit(
-                        "CSV paths changed during discovery; re-scan them."
+                        "Another CSV was chosen while this one was read. Read it again."
                     )
                     return
                 recipe_state_before = (
@@ -5077,21 +5139,21 @@ if GUI_AVAILABLE:
                 if recipe_state_after != recipe_state_before:
                     self._set_recipe_dirty()
                 self._apply_requirements_to_tables()
-                point_count = len(self.model.point_dataset_ids)
-                line_count = len(self.model.line_dataset_ids)
-                missing = self.model.missing_dataset_mappings()
-                if missing:
-                    self.status_changed.emit(
-                        f"✓ CSV schema valid: found {point_count} point and "
-                        f"{line_count} line dataset ID(s). Next, choose an "
-                        "OPN-FRD .grim response for: " + ", ".join(missing)
+                matched = self._match_responses_by_name()
+                counts = [
+                    f"{count} {word}{'' if count == 1 else 's'}"
+                    for count, word in (
+                        (self.model.point_placement_count, "point"),
+                        (self.model.line_path_count, "line"),
+                    ) if count
+                ]
+                self.status_changed.emit(
+                    f"Read {' and '.join(counts) or 'the placement CSV'}."
+                    + (
+                        f" Filled in by file name: {', '.join(matched)}. Check that they are right."
+                        if matched else ""
                     )
-                else:
-                    self.status_changed.emit(
-                        f"✓ CSV schema valid: found {point_count} point and "
-                        f"{line_count} line dataset ID(s); every response is mapped. "
-                        "Next, validate placements and preview in 3-D."
-                    )
+                )
                 self._update_workflow_readiness()
             elif kind == "input_preview":
                 preview_result = (
@@ -5107,29 +5169,9 @@ if GUI_AVAILABLE:
                 if requirements is not None:
                     self.model.update_dataset_requirements(requirements)
                     self._apply_requirements_to_tables()
-                point_groups = getattr(preview_result, "point_locations_cad_m", {})
-                line_groups = getattr(preview_result, "line_paths_cad_m", {})
-                try:
-                    point_total = sum(len(group) for group in point_groups.values())
-                    line_total = sum(len(group) for group in line_groups.values())
-                    count_text = (
-                        f" ({point_total} point placement(s), "
-                        f"{line_total} line path(s))"
-                    )
-                except (AttributeError, TypeError):
-                    count_text = ""
                 self._preview_is_current = True
-                self._clear_validation_qa(
-                    "Geometry preview only — physical placement QA has not run."
-                )
-                self.status_changed.emit(
-                    "Geometry preview prepared"
-                    + count_text
-                    + ". Visual QA only: physical placement and response checks "
-                    "have not run. Preview Layers → Show only displays or hides "
-                    "artists; Spatial Feature Configuration → Use controls "
-                    "preview, validation, response loading, and build membership."
-                )
+                self._clear_validation_qa("Not checked yet.")
+                self.status_changed.emit("")
                 self._remember_surface_dimensions(preview_result)
                 self.preview_ready.emit(preview_result)
                 self._update_workflow_readiness()
@@ -5140,20 +5182,13 @@ if GUI_AVAILABLE:
                 warning_count = len(
                     getattr(result, "validation_warnings", ()) or ()
                 )
-                warning_text = (
-                    f" {warning_count} {'release warnings' if self._validation_warning_count else 'advisories'} in Build."
-                    if warning_count
-                    else ""
-                )
-                skin_limit = getattr(result, "skin_limit_m", None)
-                skin_text = (
-                    f" Effective skin limit: {float(skin_limit) / UNIT_SCALE_M['inches']:.6g} in."
-                    if skin_limit is not None
-                    else ""
-                )
+                noun = "warning" if self._validation_warning_count else "note"
                 self.status_changed.emit(
-                    "Placements validated. Ready to calculate with this configuration."
-                    + warning_text
+                    "Placements checked."
+                    + (
+                        f" {warning_count} {noun}{'' if warning_count == 1 else 's'} to read under Build."
+                        if warning_count else ""
+                    )
                 )
                 self._remember_surface_dimensions(result)
                 self.preview_ready.emit(result)
@@ -5182,32 +5217,21 @@ if GUI_AVAILABLE:
                     # dataset loader for immediate before/after plotting.
                     self.feature_built.emit(features_only_path)
                 self.comparison_ready.emit(str(getattr(dispatch.plan, "base_path", self.model.values.base_grim)), features_only_path if features_only_saved else "", str(dispatch.output_path))
-                features_status = (
-                    f" Saved reusable feature-only delta: {features_only_path}."
-                    if features_only_saved
-                    else " No feature-only delta was published by this workflow service."
-                )
-                reuse_text = (
-                    " Reused the unchanged validated preview."
-                    if dispatch.reused_validated_plan
-                    else ""
-                )
                 warning_count = len(
                     getattr(dispatch.plan, "validation_warnings", ()) or ()
                 )
-                warning_text = (
-                    f" ⚠ Output saved with {warning_count} recorded production "
-                    "QA warning(s); review them before release."
-                    if warning_count
-                    else ""
-                )
+                self._saved_output = str(dispatch.output_path)
                 self.status_changed.emit(
-                    f"Saved body-plus-features response: {dispatch.output_path}."
-                    + features_status
-                    + reuse_text
-                    + warning_text
-                    + " The result is ready in GRIM for plotting or further "
-                    "dataset assembly."
+                    f"Saved {dispatch.output_path}"
+                    + (
+                        f", and the features on their own as {Path(features_only_path).name}"
+                        if features_only_saved else ""
+                    )
+                    + "."
+                    + (
+                        f" {warning_count} note{'' if warning_count == 1 else 's'} to read under Build."
+                        if warning_count else ""
+                    )
                 )
                 self._update_workflow_readiness()
 
@@ -5245,8 +5269,7 @@ if GUI_AVAILABLE:
                 if self._active_kind in {"preview", "build"}:
                     self._validated_plan_current = False
                     self.validation_qa_label.setText(
-                        "Validation stopped at the reported error. Correct that "
-                        "instance, then validate again."
+                        "The check stopped at the error shown below."
                     )
             self._show_error(text)
 
@@ -5261,7 +5284,7 @@ if GUI_AVAILABLE:
                 self._calculate_pending = False
                 if kind == "preview" and self._validated_plan_current:
                     if self._validation_warning_count and not self.validation_warning_ack.isChecked():
-                        self.status_changed.emit("Validation passed. Review the release warnings, then select Calculate & save.")
+                        self.status_changed.emit("Placements checked. Accept the warnings to go on.")
                     else:
                         QTimer.singleShot(0, self.assemble_and_save)
             elif kind == "discover":

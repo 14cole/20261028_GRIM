@@ -30,7 +30,7 @@ try:  # Keep the pure scene model importable in headless/minimal environments.
     from matplotlib.backends.backend_qtagg import FigureCanvasQTAgg as FigureCanvas
     from matplotlib.colors import to_rgba
     from matplotlib.figure import Figure
-    from matplotlib.ticker import FuncFormatter
+    from matplotlib.ticker import FuncFormatter, MaxNLocator
     from mpl_toolkits.mplot3d.art3d import Line3DCollection, Poly3DCollection
     from PySide6.QtCore import Qt, QTimer, Signal
     from PySide6.QtWidgets import (
@@ -60,6 +60,7 @@ DISPLAY_UNIT_SPECS = {
     "Meters": ("m", 1.0),
     "Inches": ("in", 1.0 / 0.0254),
     "Feet": ("ft", 1.0 / 0.3048),
+    "Millimeters": ("mm", 1000.0),
 }
 
 TRIANGLE_DETAIL_CAPS = {
@@ -99,7 +100,7 @@ def display_unit_spec(name: str) -> tuple[str, float]:
         if label.casefold() == key:
             return spec
     raise ValueError(
-        "display units must be Meters, Inches, or Feet"
+        "display units must be " + ", ".join(DISPLAY_UNIT_SPECS)
     )
 
 
@@ -1070,6 +1071,39 @@ class FeatureBuildService(Protocol):
 
 if GUI_AVAILABLE:
 
+    class _DisplayUnitLocator(MaxNLocator):
+        """Round tick values in the displayed unit; positions stay in meters."""
+
+        def __init__(self, units: Callable[[], str]) -> None:
+            super().__init__(nbins=5, steps=[1, 2, 2.5, 5, 10])
+            self._units = units
+
+        def tick_values(self, vmin, vmax):
+            _suffix, scale = display_unit_spec(self._units())
+            return super().tick_values(vmin * scale, vmax * scale) / scale
+
+    def _lit_facecolors(color: Any, polygons_m: Any) -> np.ndarray:
+        """Shade each face by its direction, so the shape reads as solid."""
+
+        polygons = np.asarray(polygons_m, dtype=float)
+        rgba = np.tile(to_rgba(color), (len(polygons), 1))
+        if not len(polygons):
+            return rgba
+        # Diagonals give a normal for triangles and quads alike, also when a
+        # quad at a pole has two equal corners.
+        normals = np.cross(
+            polygons[:, 2] - polygons[:, 0], polygons[:, -1] - polygons[:, 1]
+        )
+        length = np.linalg.norm(normals, axis=1)
+        light = np.array([-0.5, -0.4, 0.77])
+        facing = (normals @ light) / np.where(length > 0.0, length, 1.0)
+        rgba[:, :3] *= (0.72 + 0.28 * facing)[:, None]
+        return np.clip(rgba, 0.0, 1.0)
+
+    # Drawing order. One mean depth per group would hide features behind the
+    # large body they sit on, so features are always drawn over surfaces.
+    _SURFACE_ZORDER, _LINE_ZORDER, _POINT_ZORDER, _ARROW_ZORDER = 1, 3, 4, 5
+
     # Runtime-only association between a tree item and one or more stable scene
     # group IDs. AssemblyTree's .asy serializer intentionally ignores it: the
     # controller reconstructs preview geometry and bindings from source files.
@@ -1080,14 +1114,14 @@ if GUI_AVAILABLE:
 
         _FEEDBACK_DEFAULTS = {
             "empty": (
-                "Nothing to preview yet\n"
-                "Choose a body and/or add point or line placements"
+                "Nothing to show yet\n"
+                "Choose a body to start"
             ),
-            "loading": "Preparing 3-D placement preview\u2026",
-            "error": "The 3-D preview could not be prepared",
+            "loading": "Drawing the vehicle\u2026",
+            "error": "The 3-D view could not be drawn",
             "hidden": (
-                "All preview geometry is hidden\n"
-                "Check a Show box in the Assembly tree"
+                "Everything is hidden\n"
+                "Check a Show box under Combine datasets"
             ),
             "ready": "",
         }
@@ -1106,6 +1140,7 @@ if GUI_AVAILABLE:
             )
             self.axes = self.figure.add_subplot(111, projection="3d")
             self.axes.set_proj_type("ortho")
+            self.axes.computed_zorder = False
             super().__init__(self.figure)
             self.setParent(parent)
             self.setMinimumSize(360, 280)
@@ -1174,7 +1209,7 @@ if GUI_AVAILABLE:
             self._lod_artist = self.axes.text2D(
                 0.02,
                 0.02,
-                "FAST ROTATION PROXY \u2022 DISPLAY ONLY",
+                "SIMPLIFIED WHILE ROTATING",
                 transform=self.axes.transAxes,
                 ha="left",
                 va="bottom",
@@ -1282,7 +1317,7 @@ if GUI_AVAILABLE:
             self.axes.set_facecolor(background)
             if reset_view:
                 self.axes.set_title(
-                    "3-D placement preview (display only)", color=foreground
+                    "", color=foreground
                 )
                 self.axes.set_xlabel("X right (m)", color=foreground)
                 self.axes.set_ylabel("Y nose (m)", color=foreground)
@@ -1393,6 +1428,7 @@ if GUI_AVAILABLE:
                 arrow_length_ratio=0.28,
                 pivot="tail",
                 label=label,
+                zorder=_ARROW_ZORDER,
             )
 
         def _add_artist(self, group: AssemblySceneGroup) -> None:
@@ -1430,15 +1466,17 @@ if GUI_AVAILABLE:
                         edgecolors=to_rgba(edgecolor, alpha),
                         linewidths=linewidth,
                         label=group.label,
+                        zorder=_SURFACE_ZORDER,
                     )
                 else:
                     artist = Poly3DCollection(
                         group.geometry,
-                        facecolors=facecolor,
+                        facecolors=_lit_facecolors(facecolor, group.geometry),
                         edgecolors=edgecolor,
                         linewidths=linewidth,
                         alpha=alpha,
                         label=group.label,
+                        zorder=_SURFACE_ZORDER,
                     )
                 self.axes.add_collection3d(artist)
                 artists.append(artist)
@@ -1452,6 +1490,7 @@ if GUI_AVAILABLE:
                     s=style.get("size", 28.0),
                     depthshade=style.get("depthshade", True),
                     label=group.label,
+                    zorder=_POINT_ZORDER,
                 )
                 artists.append(artist)
                 length = float(
@@ -1485,6 +1524,7 @@ if GUI_AVAILABLE:
                     linewidths=style.get("linewidth", 2.0),
                     alpha=style.get("alpha", 1.0),
                     label=group.label,
+                    zorder=_LINE_ZORDER,
                 )
                 # Variable-length line paths form a ragged segment sequence.
                 # Matplotlib's automatic limits path coerces that sequence to
@@ -1596,6 +1636,9 @@ if GUI_AVAILABLE:
                     self._display_units = label
                     break
             for axis in (self.axes.xaxis, self.axes.yaxis, self.axes.zaxis):
+                axis.set_major_locator(
+                    _DisplayUnitLocator(lambda: self._display_units)
+                )
                 axis.set_major_formatter(
                     FuncFormatter(
                         lambda value, _position: format_length_tick(
@@ -1603,9 +1646,9 @@ if GUI_AVAILABLE:
                         )
                     )
                 )
-            self.axes.set_xlabel(f"X right ({suffix})")
-            self.axes.set_ylabel(f"Y nose ({suffix})")
-            self.axes.set_zlabel(f"Z up ({suffix})")
+            self.axes.set_xlabel(f"X right ({suffix})", labelpad=10)
+            self.axes.set_ylabel(f"Y nose ({suffix})", labelpad=10)
+            self.axes.set_zlabel(f"Z up ({suffix})", labelpad=8)
             self.setToolTip(
                 f"Drag to rotate and use the mouse wheel to zoom. Axis ticks are "
                 f"shown in {self._display_units.lower()}; underlying CAD and "
@@ -1683,17 +1726,17 @@ if GUI_AVAILABLE:
                     self._theme["accent"],
                 ),
                 "input": (
-                    "INPUT PREVIEW \u2022 NOT PHYSICS-VALIDATED",
+                    "PLACEMENTS NOT CHECKED YET",
                     "#fde68a" if self._is_dark_theme else "#92400e",
                     "#f59e0b" if self._is_dark_theme else "#b45309",
                 ),
                 "validated": (
-                    "PLACEMENTS VALIDATED",
+                    "PLACEMENTS CHECKED",
                     self._theme["foreground"],
                     self._theme["accent"],
                 ),
                 "stale": (
-                    "STALE PREVIEW \u2022 INPUTS CHANGED",
+                    "OUT OF DATE \u2022 INPUTS CHANGED",
                     "#fed7aa" if self._is_dark_theme else "#9a3412",
                     "#f97316" if self._is_dark_theme else "#c2410c",
                 ),
@@ -1893,13 +1936,16 @@ if GUI_AVAILABLE:
             self._tree_clearing_signal = None
             self._tree_preview_removing_signal = None
             self._assembly_cleared_signal = None
+            self._feature_controls: QWidget | None = None
+            self._display_units_chosen = False
+            self._preview_hint = ""
             self._feature_preview_group_ids: set[str] = set()
             self._feature_instance_geometry: dict[tuple[str, str], np.ndarray] = {}
             self._feature_instance_groups = {}
             self.scene_canvas.mpl_connect("button_press_event", self._pick_feature)
             self._triangle_detail_name = "Balanced"
             self._body_render_mode = "Solid"
-            self._body_opacity = 0.75
+            self._body_opacity = 0.45
 
             outer = QVBoxLayout(self)
             outer.setContentsMargins(10, 10, 10, 10)
@@ -1911,43 +1957,23 @@ if GUI_AVAILABLE:
                 "Refit the 3-D camera to the body, points, and lines whose Show "
                 "boxes are checked. This changes the view only."
             )
-            self.btn_preview_layers = QPushButton("Layers")
+            self.btn_preview_layers = QPushButton("Combine datasets\u2026")
             self.btn_preview_layers.setToolTip(
-                "Open advanced whole-dataset combination and preview visibility "
-                "without interrupting the feature workflow."
+                "Add whole responses together, or choose what the 3-D view shows."
             )
             self.lbl_legend = QLabel(self._legend_html("#94a3b8"))
-            self.lbl_status = QLabel(
-                "Choose a body response, then add point or line features. "
-                "The preview updates as you work. Layers controls display visibility."
-            )
+            self.lbl_status = QLabel("The view updates as you work.")
             self.lbl_status.setWordWrap(True)
             toolbar.addStretch(1)
-            self.btn_legend = QPushButton("Legend")
-            self.btn_legend.setCheckable(True)
-            self.btn_legend.setToolTip(
-                "Show or hide the semantic color key for display-only geometry."
-            )
-            toolbar.addWidget(self.btn_legend)
-            self.btn_display_options = QPushButton("View")
+            self.btn_display_options = QPushButton("Display")
             self.btn_display_options.setCheckable(True)
             self.btn_display_options.setToolTip(
-                "Adjust display units, body appearance, detail, and orientation arrows."
+                "Units, body appearance, detail, orientation arrows and color key."
             )
             toolbar.addWidget(self.btn_display_options)
             toolbar.addWidget(self.btn_preview_layers)
             toolbar.addWidget(self.btn_fit_visible)
             outer.addLayout(toolbar)
-
-            self.legend_bar = QWidget(self)
-            legend_layout = QHBoxLayout(self.legend_bar)
-            legend_layout.setContentsMargins(8, 4, 8, 4)
-            legend_layout.addStretch(1)
-            legend_layout.addWidget(self.lbl_legend)
-            legend_layout.addStretch(1)
-            self.legend_bar.setVisible(False)
-            self.btn_legend.toggled.connect(self.legend_bar.setVisible)
-            outer.addWidget(self.legend_bar)
 
             self.display_options = QWidget(self)
             display_layout = QVBoxLayout(self.display_options)
@@ -1955,11 +1981,10 @@ if GUI_AVAILABLE:
             self.display_options.setVisible(False)
             self.btn_display_options.toggled.connect(self.display_options.setVisible)
             outer.addWidget(self.display_options)
-            display_heading = QLabel(
-                "3-D display only \u2014 does not affect RCS"
-            )
+            display_heading = QLabel("Changes the picture only, never the RCS")
             display_heading.setStyleSheet("font-weight: 600;")
             display_layout.addWidget(display_heading)
+            display_layout.addWidget(self.lbl_legend)
 
             display_row = QHBoxLayout()
             display_row.setSpacing(6)
@@ -2011,7 +2036,7 @@ if GUI_AVAILABLE:
                 "Visualization-only body opacity (minimum 5%). To hide the body, "
                 "uncheck its Show box in the Assembly tree."
             )
-            self.lbl_body_opacity = QLabel("75%")
+            self.lbl_body_opacity = QLabel("45%")
             display_row.addWidget(self.sld_body_opacity)
             display_row.addWidget(self.lbl_body_opacity)
             display_row.addStretch(1)
@@ -2156,6 +2181,9 @@ if GUI_AVAILABLE:
             self.cmb_display_units.currentIndexChanged.connect(
                 self._apply_display_units
             )
+            self.cmb_display_units.activated.connect(
+                self._on_display_units_chosen
+            )
             self.cmb_body_render.currentTextChanged.connect(
                 self._apply_body_rendering
             )
@@ -2217,6 +2245,33 @@ if GUI_AVAILABLE:
                 for group_id in self.scene_model.group_ids
                 if self.scene_model.group(group_id).kind == "surface"
             )
+
+        def _follow_placement_units(self, *_args: Any) -> None:
+            """Show lengths in the vehicle's units until the user picks others."""
+
+            combo = getattr(self._feature_controls, "coordinate_units", None)
+            if combo is None or self._display_units_chosen:
+                return
+            label = str(combo.currentData() or "inches").capitalize()
+            self.cmb_display_units.setCurrentIndex(
+                self.cmb_display_units.findData(label)
+            )
+
+        def _on_display_units_chosen(self, _index: int) -> None:
+            self._display_units_chosen = True
+
+        def _show_preview_hint(self, text: str) -> None:
+            """Say what an empty view is waiting for."""
+
+            self._preview_hint = str(text).strip()
+            if not self.scene_model.group_ids:
+                self.scene_canvas.set_feedback("empty", self._preview_hint or None)
+
+        def _on_checks_stale(self) -> None:
+            """The geometry is still right, but its placement checks are not."""
+
+            if self.scene_canvas.preview_stage == "validated":
+                self.scene_canvas.set_preview_stage("input")
 
         def _apply_display_units(self, index: int) -> None:
             units = self.cmb_display_units.itemData(int(index))
@@ -2512,8 +2567,7 @@ if GUI_AVAILABLE:
             self.interference_inspector.clear_results()
             self.viewer_tabs.setCurrentWidget(self.scene_canvas)
             self.lbl_status.setText(
-                "Assembly cleared. Choose a body response, then import point "
-                "or line features."
+                "The view updates as you work."
             )
 
         @staticmethod
@@ -2678,12 +2732,12 @@ if GUI_AVAILABLE:
                 self.clear_feature_preview()
                 self.scene_canvas.set_feedback("loading")
                 self.lbl_status.setText(
-                    "Preparing the body and feature placements for the 3-D preview\u2026"
+                    "Drawing the vehicle\u2026"
                 )
                 root = tree.add_preview_root(
                     "Feature Assembly", stable_key=FEATURE_PREVIEW_ROOT_KEY
                 )
-                body_description = "no body geometry"
+                body_description = "No body shape"
                 body_id = feature_preview_group_id("body")
                 body_group: AssemblySceneGroup | None = None
                 if surface is not None:
@@ -2693,7 +2747,7 @@ if GUI_AVAILABLE:
                         f"Body (STL/facet, {body_group.source_count:,} triangles)"
                     )
                     body_description = (
-                        f"STL/facet body ({body_group.source_count:,} source triangles)"
+                        f"Mesh body ({body_group.source_count:,} triangles)"
                     )
                     body_item = tree.add_preview_item(
                         root, body_label, stable_key=body_id
@@ -2844,6 +2898,8 @@ if GUI_AVAILABLE:
                 tree.expandItem(line_root)
                 self.fit_visible()
                 self.scene_canvas.refresh_scene_feedback()
+                if not scene_ids and self._preview_hint:
+                    self.scene_canvas.set_feedback("empty", self._preview_hint)
                 self.scene_canvas.set_preview_stage(
                     preview_stage if scene_ids else "none"
                 )
@@ -2858,23 +2914,12 @@ if GUI_AVAILABLE:
                         if line_total == 1
                         else f"{line_total:,} line paths"
                     )
-                    if preview_stage == "input":
-                        self.lbl_status.setText(
-                            f"Input preview (not physics-validated) \u2014 "
-                            f"{body_description}; {point_summary}; {line_summary}. "
-                            "Calculate validates placements. View and Layers change display only."
-                        )
-                    else:
-                        self.lbl_status.setText(
-                            f"Validated preview ready \u2014 {body_description}; "
-                            f"{point_summary}; {line_summary}. "
-                            "Drag to rotate; scroll to zoom. View and Layers change display only."
-                        )
-                else:
                     self.lbl_status.setText(
-                        "Nothing is ready to preview yet. Choose an optional STL/facet "
-                        "or BoR body and add at least one point or line placement."
+                        f"{body_description}; {point_summary}; {line_summary}. "
+                        "Drag to rotate, scroll to zoom."
                     )
+                else:
+                    self.lbl_status.setText("The view updates as you work.")
                 return root
             except Exception as exc:
                 # Never leave a half-populated tree or stale artists after a
@@ -2896,13 +2941,9 @@ if GUI_AVAILABLE:
 
             if not self._feature_preview_group_ids:
                 return
-            detail = str(reason).strip()
             self.scene_canvas.set_preview_stage("stale")
             self.lbl_status.setText(
-                "Preview is stale because the inputs changed. Refresh or validate "
-                "the preview before Build. The previous geometry remains visible "
-                "for reference only."
-                + (f" {detail}" if detail else "")
+                str(reason).strip() or "The inputs changed since this was drawn."
             )
 
         def add_body_triangles(self, group_id: str, triangles_m: Any, **kwargs):
@@ -3092,11 +3133,23 @@ if GUI_AVAILABLE:
                 old_widget = entry.widget()
                 if old_widget is not None:
                     old_widget.setParent(None)
+            self._feature_controls = widget
             if widget is None:
                 self.feature_controls_host.setVisible(False)
                 self.left_tabs = None
                 self.place_features_tab = None
                 return
+            for signal, slot in (
+                ("preview_hint", self._show_preview_hint),
+                ("checks_stale", self._on_checks_stale),
+            ):
+                source = getattr(widget, signal, None)
+                if source is not None and callable(getattr(source, "connect", None)):
+                    source.connect(slot)
+            units = getattr(widget, "coordinate_units", None)
+            if units is not None:
+                units.currentIndexChanged.connect(self._follow_placement_units)
+                self._follow_placement_units()
             self.feature_controls_layout.addWidget(widget)
             self.feature_controls_host.setVisible(True)
             self.left_tabs = getattr(widget, "workflow_tabs", None)

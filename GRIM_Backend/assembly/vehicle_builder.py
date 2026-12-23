@@ -300,7 +300,10 @@ class VehicleBuilderMixin:
             self._current_work_estimate = AssemblyWorkEstimate(available=False)
             self.membership_notice.clear()
             self.membership_notice.hide()
-            self._clear_validation_qa("Choose a body response to begin.")
+            self._clear_validation_qa("Not checked yet.")
+            self._saved_output = ""
+            self._match_kinds.clear()
+            self._name_matched.clear()
             self.point_format_button.setChecked(False)
             self.line_format_button.setChecked(False)
             self._toggle_schema_help("point", False)
@@ -325,7 +328,7 @@ class VehicleBuilderMixin:
         self._update_recipe_status()
         self._update_workflow_readiness()
         self.assembly_cleared.emit()
-        self.status_changed.emit("Assembly cleared. Choose a body response to begin.")
+        self.status_changed.emit("")
         return True
 
     def _ensure_vehicle_editable(self):

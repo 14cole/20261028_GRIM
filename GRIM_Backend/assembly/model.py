@@ -1019,8 +1019,7 @@ def _preflight_base_grim_zip(
     embedded_bor = bool(has_rho and has_z and has_requested_grid)
     if embedded_bor:
         summary = (
-            "Embedded BoR geometry detected; placement and shadowing can use "
-            "it directly."
+            "This file holds its body shape, so no mesh is needed."
         )
     elif has_rho and has_z:
         summary = (
@@ -1029,8 +1028,8 @@ def _preflight_base_grim_zip(
         )
     else:
         summary = (
-            "External 3-D body response detected; choose its matching STL/facet "
-            "surface for feature placement or shadowing."
+            "This file holds no body shape. Choose its surface mesh to place "
+            "points and lines on it."
         )
     return BaseGrimPreflight(
         True,
@@ -1331,11 +1330,13 @@ def _surface_dimensions_summary(
         return " x ".join(f"{float(value):.6g}" for value in values)
 
     return (
-        "Interpreted physical size: "
-        + format_triplet(value / UNIT_SCALE_M["inches"] for value in spans_m)
-        + " in (x/y/z). Source-coordinate spans: "
-        + format_triplet(spans_source)
-        + f" {UNIT_ABBREVIATIONS[units]} ({units} selected)."
+        format_triplet(spans_source)
+        + f" {UNIT_ABBREVIATIONS[units]}"
+        + (
+            "" if units == "inches"
+            else " = " + format_triplet(value / UNIT_SCALE_M["inches"] for value in spans_m) + " in"
+        )
+        + " (right x nose x up)"
     )
 
 
@@ -1457,10 +1458,11 @@ def assess_surface_binding_readiness(
             sidecar_path=sidecar,
         )
     if sidecar is None or not sidecar.is_file():
-        qualifier = "Production requires" if required else "Production will require"
         return SurfaceBindingReadiness(
-            "missing",
-            f"✗ Binding missing — {qualifier} {surface_path.name}.assembly.json.",
+            "missing" if required else "optional",
+            f"✗ Binding missing — the strict checks require {surface_path.name}.assembly.json."
+            if required
+            else "None recorded. Only the optional strict checks need one.",
             ready=not required,
             required=required,
             external_body=True,

@@ -4,8 +4,10 @@ Skipped where GRIM or Qt is not installed beside GHOST.
 """
 import os
 from pathlib import Path
+import shutil
 import sys
 import tempfile
+import time
 import unittest
 
 import numpy as np
@@ -29,7 +31,7 @@ try:
 except ImportError as error:
     raise unittest.SkipTest(f"GRIM with Qt is not available: {error}")
 
-from tests.test_assembly_features import BuildFiles, amplitude, as_conic, load
+from tests.test_assembly_features import BuildFiles, amplitude, as_conic, load, write_lines
 from ghost_backend.assembly import fields, workflow
 
 UNITS = dict(azimuth="deg", elevation="deg", frequency="GHz",
@@ -354,6 +356,115 @@ class Panel(unittest.TestCase):
         panel.nose_azimuth.setText("north")
         with self.assertRaisesRegex(ValueError, "Nose azimuth"):
             panel._pull_values()
+
+
+class PanelGuidance(BuildFiles):
+    """What the tab says and draws while a vehicle is being put together."""
+
+    def setUp(self):
+        super().setUp()
+        from GRIM_Backend.assembly.panel import FeatureAssemblyPanel
+        from GRIM_Backend.assembly.workspace import AssemblyWorkspace
+
+        self.app = QApplication.instance() or QApplication([])
+        self.workspace, self.panel = AssemblyWorkspace(), FeatureAssemblyPanel()
+        self.workspace.set_feature_controls(self.panel)
+        self.panel.set_service(workflow)
+        self.panel.preview_ready.connect(self.workspace.load_feature_preview)
+        self.panel.preview_stale.connect(self.workspace.mark_preview_stale)
+        self.addCleanup(self.app.processEvents)
+        self.addCleanup(self.workspace.deleteLater)
+
+    def wait(self):
+        end, quiet = time.time() + 30, 0
+        while quiet < 30 and time.time() < end:
+            self.app.processEvents()
+            busy = self.panel.job_is_running() or self.panel._geometry_preview_timer.isActive()
+            quiet = 0 if busy else quiet + 1
+            time.sleep(0.005)
+
+    def pick(self, picker, path):
+        picker.set_path(str(path))
+        picker.editing_finished.emit()
+        self.wait()
+
+    def units(self, combo, units="meters"):
+        combo.setCurrentIndex(combo.findData(units))
+        self.wait()
+
+    @property
+    def next_step(self): return self.panel.next_step_label.text()
+
+    @property
+    def canvas(self): return self.workspace.scene_canvas
+
+    def test_guides_from_an_empty_tab_to_a_saved_vehicle(self):
+        panel = self.panel
+        self.assertIn("choose the body response", self.next_step)
+        self.assertIn("Choose a body", self.canvas.feedback_text)
+        self.pick(panel.base_picker, self.body("body.grim", np.arange(0.0, 360.0, 30.0)))
+        self.assertIn("saves the body alone", self.next_step)
+        self.assertIn("surface mesh", self.canvas.feedback_text)
+        # The seam response sits beside the CSV under the CSV's own name for it.
+        self.pick(panel.line_csv_picker, self.dir / "lines.csv")
+        self.assertEqual(panel.line_mapping.mapping(), {"seam": str(self.dir / "seam.grim")})
+        self.assertIn("seam.grim", panel.status_label.text())
+        self.assertRegex(self.next_step, "2 things left.*surface mesh")
+        self.assertIn("2 lines", self.canvas.feedback_text)
+        self.units(panel.coordinate_units)
+        self.assertEqual(self.canvas.display_units, "Meters")
+        self.assertEqual(self.canvas.preview_stage, "input")
+        self.pick(panel.surface_picker, self.dir / "box.stl")
+        self.assertIn("units of the surface mesh", self.next_step)
+        self.units(panel.surface_units)
+        self.assertTrue(self.next_step.startswith("Ready to calculate."))
+        self.assertTrue(panel.next_step_action.isHidden())
+        # A setting that moves nothing leaves the drawing in place.
+        drawn = set(self.workspace.scene_model.group_ids)
+        panel.normal_tol.setValue(panel.normal_tol.value() + 1.0)
+        self.assertEqual(self.canvas.preview_stage, "input")
+        self.assertEqual(set(self.workspace.scene_model.group_ids), drawn)
+        panel.build_button.click()
+        self.wait()
+        self.assertTrue((self.dir / "body_features.grim").is_file())
+        self.assertIn("Saved body_features.grim", self.next_step)
+        panel.line_mapping.set_path("seam", "")
+        self.assertIn("choose a response file for seam", self.next_step)
+
+    def test_names_fill_in_only_blank_responses_with_one_match(self):
+        panel = self.panel
+        write_lines(self.dir / "two.csv", [
+            ["a", "gap", 1, 0.05, -0.2, 0.1, 0.05, 0.3, 0.1, 0, 0, 1, 0, 0, 1],
+            ["b", "seam", 1, -0.2, 0.1, -0.05, -0.2, 0.3, 0.05, -1, 0, 0, -1, 0, 0]])
+        other = self.dir / "elsewhere"
+        other.mkdir()
+        shutil.copy(self.dir / "seam.grim", other / "seam.grim")
+        panel.set_loaded_dataset_catalog([{"dataset_id": "1", "name": "seam", "path": str(other / "seam.grim")}])
+        self.pick(panel.line_csv_picker, self.dir / "two.csv")
+        self.assertEqual(panel.line_mapping.missing_ids(), ("gap", "seam"))
+        # A later read never fills a choice the user has left blank.
+        shutil.copy(self.dir / "seam.grim", self.dir / "gap.grim")
+        panel.refresh_dataset_ids()
+        self.wait()
+        self.assertEqual(panel.line_mapping.missing_ids(), ("gap", "seam"))
+        panel.line_mapping.set_path("seam", str(other / "seam.grim"))
+        panel.refresh_dataset_ids()
+        self.wait()
+        self.assertEqual(panel.line_mapping.mapping(), {"gap": "", "seam": str(other / "seam.grim")})
+        # With one file of that name left, choosing a CSV fills it in.
+        panel.set_loaded_dataset_catalog([])
+        self.pick(panel.line_csv_picker, self.dir / "lines.csv")
+        self.assertEqual(panel.line_mapping.mapping(), {"seam": str(self.dir / "seam.grim")})
+
+    def test_display_units_follow_the_placements_until_chosen(self):
+        self.assertEqual(self.canvas.display_units, "Inches")
+        self.units(self.panel.coordinate_units, "millimeters")
+        self.assertEqual(self.canvas.display_units, "Millimeters")
+        combo = self.workspace.cmb_display_units
+        combo.setCurrentIndex(combo.findData("Feet"))
+        combo.activated.emit(combo.currentIndex())
+        self.units(self.panel.coordinate_units, "meters")
+        self.assertEqual(self.canvas.display_units, "Feet")
 
 
 if __name__ == "__main__":

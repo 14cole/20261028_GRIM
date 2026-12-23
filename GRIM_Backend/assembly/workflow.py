@@ -159,7 +159,7 @@ class AssemblyWorkflowMixin:
 
     def _go_to_requirement(self, item, *_):
         from GRIM_Backend.assembly.panel import _resolved_user_path
-        label = item.text(0)
+        label = item if isinstance(item, str) else item.text(0)
         point_missing = bool(self.point_mapping.missing_ids())
         for key, path in self.point_mapping.mapping().items():
             if key in self.model.active_point_dataset_ids() and path:
@@ -183,6 +183,7 @@ class AssemblyWorkflowMixin:
             'Output response selected': (3,self.output_picker),
             'Validation warnings reviewed': (3,self.validation_warning_ack),
             'Advanced settings valid': (3,self.shadow_bias),
+            'Study scope': (3,self.study_fields['study_frequencies_ghz']),
             'Placements validated': (3,self.preview_button),
             'Body mesh certificate': (3,self.preview_button),
         }
@@ -207,11 +208,5 @@ class AssemblyWorkflowMixin:
         widget.setFocus()
 
     def _fix_next_requirement(self):
-        from PySide6.QtCore import Qt
-        for index in range(self.readiness_checklist.topLevelItemCount()):
-            group = self.readiness_checklist.topLevelItem(index)
-            for n in range(group.childCount()):
-                item = group.child(n)
-                if item.data(1,Qt.UserRole) and not item.data(0,Qt.UserRole):
-                    self._go_to_requirement(item)
-                    return
+        if self._next_requirement:
+            self._go_to_requirement(self._next_requirement)

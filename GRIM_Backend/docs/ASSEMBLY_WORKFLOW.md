@@ -8,12 +8,15 @@ the inputs; visiting every page is not a prerequisite for a calculation.
 ## Main layout
 
 - **Vehicle summary** stays visible: selected body, included point count, and
-  included path count. A next-action message identifies the blocking input.
-- **Coordinates** declares the shared placement units. There is no guessed
-  default. The first Add dialog can establish these units for the vehicle.
+  included path count. The message below it says how many inputs are left and
+  names the next one; **Show me** opens it.
+- **Placement units** declares the shared units of the placement files. There is
+  no guessed default. The 3-D view shows lengths in the same units until you pick
+  others under **Display**.
 - **Body / Points / Line features / Build** keep common tasks directly accessible.
-- **3-D placement** stays beside the controls. Geometry preview updates after
-  placement edits; response comparison becomes available after a build.
+- **3-D placement** stays beside the controls. It updates after placement edits,
+  and an empty view says what it is waiting for. Response comparison becomes
+  available after a build.
 - **Save result** and **Calculate & save** stay at the bottom of every page.
   Selecting a body suggests an output filename that the user can change.
 - **Recipe** opens naming, variants, save, and load. **More tools**
@@ -24,8 +27,10 @@ the inputs; visiting every page is not a prerequisite for a calculation.
 
 Both feature pages start with CSV import: **Import point CSV** or **Import line
 CSV**. Coordinates and orientations come from the file; GRIM discovers the
-feature types and presents their response mappings automatically. No coordinate
-or vertex table is required. Optional manual editors are under **More tools →
+feature types and presents their response mappings automatically. When a CSV is
+chosen, a blank response is filled in if exactly one `.grim` file is named after
+its `dataset_id`, beside the CSV or among the loaded datasets. The tab names the
+files it filled in, so check them. No coordinate or vertex table is required. Optional manual editors are under **More tools →
 Manual placement (optional)**.
 
 ## Body
@@ -180,7 +185,7 @@ shows included versus total placements when a group is partially excluded.
 - **Build → Feature selection** provides individual-instance membership for
   finer comparisons.
 
-The 3-D **Layers → Show** control affects display only. It never silently removes
+**Combine datasets → Show** affects display only. It never silently removes
 a response from the calculation. Changing membership, geometry, mappings, or
 physical settings invalidates previous validation.
 
