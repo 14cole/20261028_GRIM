@@ -58,7 +58,7 @@ def snapshot_of(case):
 
 
 def solve(case, frequency, method, degree=1, receivers=None, condition=False, threads=2, angles=None, strict=False,
-          limits=None, **environment):
+          limits=None, options=(), **environment):
     """(fields [angle, polarization] or [angle, receiver, polarization], metadata). ``case`` is a name or a scene."""
     if '\n' in case:
         snapshot, directory, units = snapshot_of(case), None, 'meters'
@@ -69,7 +69,7 @@ def solve(case, frequency, method, degree=1, receivers=None, condition=False, th
     frequencies = [frequency] if np.isscalar(frequency) else frequency
     options = dict(basis_order=degree, mesh_strategy='global', assembly_threads=threads, blas_threads=1,
                    factorization='dense' if method == 'dense' else 'compressed', angle_batch_size=48,
-                   rhs_compression='auto', dense_residual_storage='memory')
+                   rhs_compression='auto', dense_residual_storage='memory', **dict(options))
     environment = dict({'GHOST_2D_MIRROR_LU': '0'}, **environment)
     if method == 'skeleton':
         environment['GHOST_COMPRESSED_FORMAT'] = 'skeleton'
@@ -585,8 +585,10 @@ class Formulations(unittest.TestCase):
     def test_condition_beside_coarse_panels(self):
         # A coarse panel beside the many short ones of a small body has the largest columns of the matrix and of its
         # inverse. The number was up to 500 times too small, and runs passed that the other backends refuse.
-        body, small = [[-1.5, -.15], [-1.5, .15], [1.5, .15], [1.5, -.15]], [[.225, .1503], [.225, .1603], [.235, .1603], [.235, .1503]]
-        for panels, degree in ((100, 1), (60, 2)):
+        # In the last scene one direction dominates the inverse, and the few random sums are small by chance.
+        for wide, gap, panels, degree in ((1.5, 3e-4, 100, 1), (1.5, 3e-4, 60, 2), (.6, 4e-4, 91, 1)):
+            body = [[-wide, -.15], [-wide, .15], [wide, .15], [wide, -.15]]
+            small = np.array([[.225, 0], [.225, .01], [.235, .01], [.235, 0]])+[0, .15+gap]
             case = scene([('2 0 0 0 0', body), ('2 %d 0 0 0' % panels, small)])
             exact = solve(case, 1., 'dense', degree, condition=True)[1]['condition_est_max']
             self.assertGreater(exact, skeleton_fields.CONDITION)
@@ -924,6 +926,8 @@ class Scenes(unittest.TestCase):
         with warnings.catch_warnings():     # all unknowns at one place
             warnings.simplefilter('error', RuntimeWarning)
             self.check(scene([('2 0 0 0 0', box(1e-3, 1e-3, .2, .1))]))
+            strip = scene([('1 1 1 0 0', [[0, 0], [.01, 0]], False)], IMPEDANCES)   # no unknown in VV
+            self.check(strip, options=dict(mesh_grading=False))
         # With too many unknowns for a leaf they are refused.
         fields, meta = solve(scene([('3 0 0 1 0', ring(400, 1e-4))], (), DIELECTRICS), 1., 'skeleton')
         self.assertNotEqual(meta['linear_backend'], 'cpu_skeleton')

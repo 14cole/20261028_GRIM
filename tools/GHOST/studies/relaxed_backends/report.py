@@ -7,7 +7,8 @@
 +checked), ``sweep.jsonl`` (methods skeleton@TOL) and ``first.jsonl`` (without
 and with ``GHOST_SKELETON_TOLERANCE``) come from matrix.py, ``random.jsonl`` from
 fuzz.py, ``random_first.jsonl`` from fuzz.py with ``GHOST_SKELETON_TOLERANCE``
-and ``random_condition.jsonl`` from fuzz.py with --any-condition.
+and ``random_condition.jsonl`` from fuzz.py with --any-condition: the scenes
+that were handed over for their condition number.
 ``random_new.jsonl`` has seeds that were drawn after the last change of the
 solver. Files that a folder lacks are left out. The charts are saved beside them.
 A star marks solves that the skeleton solver left to the default backend.
@@ -197,8 +198,9 @@ def tables():
     for title, name in (('Random problems at default settings', 'random.jsonl'), ('New random problems at default settings', 'random_new.jsonl')):
         if load(name):
             families(title, load(name))
-    free = [r for r in load('random_condition.jsonl') if r.get('backend') == 'cpu_skeleton' and 'dense_quality' in r]
-    if free:
+    free = [r for name in ('random.jsonl', 'random_new.jsonl', 'random_condition.jsonl') for r in load(name)
+            if r.get('backend') == 'cpu_skeleton' and 'dense_quality' in r]
+    if load('random_condition.jsonl'):
         print('\n### Condition numbers of random problems without a limit\n')
         for title, low, high in (('all', 0, math.inf), ('exact number above 1e5', 1e5, math.inf), ('exact number above the limit of 1e6', 1e6, math.inf)):
             print('- %s: ' % title, end='')

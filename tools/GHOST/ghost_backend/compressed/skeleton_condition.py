@@ -125,10 +125,10 @@ class ConditionNumber:
         all rows for the ``LARGEST`` among the sample, the tracers and the
         ``LIKELY``. For |A^-1| only the columns of the tracers are known: their
         sums come from weighted tracers (``inverse``, tracer by tracer in the
-        units of the solver). The random ``sums`` over all rows give the 2-norm
-        of the same columns, at least that of the rows of the tracers. It
-        corrects them if there is one block: the largest rows of the inverse in
-        the units of the solver need not be the largest after the balance.
+        units of the solver). If there is one block, they are raised where the
+        tracers have missed large rows: the random ``sums`` over all rows give the
+        2-norm of the same columns, at least that of the rows of the tracers. The
+        few sums scatter, so they never lower the result.
         """
         solver, mine, block = self.solver, self.solver.tracers, self.block
         beside, seen = self._beside(), np.union1d(self.picks, mine)
@@ -152,6 +152,7 @@ class ConditionNumber:
         if single:
             square = np.abs(inverse)**2
             known, guess = square.sum(0), (weight*square).sum(0)
-            scaled *= np.sqrt(np.maximum(np.mean(np.abs(sums)**2, axis=0), known)/np.where(guess > 0, guess, 1))
+            found = np.maximum(np.mean(np.abs(sums)**2, axis=0), known)
+            scaled *= np.sqrt(np.maximum(found/np.where(guess > 0, guess, 1), 1))
         other = ((1/cols @ self._sums(mine, scaled))/rows[block[mine]]).max()
         return float(norm*other), float(norm)

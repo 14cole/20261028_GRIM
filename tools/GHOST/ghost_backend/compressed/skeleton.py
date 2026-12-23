@@ -825,7 +825,7 @@ class SkeletonSolver:
         shortest = np.full(self.n, np.inf)
         np.minimum.at(shortest, dof, p.length[elem])
         shortest[np.isinf(shortest)] = p.length.max()
-        self.length = np.bincount(dof, p.length[elem], self.n)
+        self.length = np.bincount(dof, p.length[elem], self.n).astype(float)     # integers if there are none
         self.length[self.length == 0] = p.length.min()
         first = np.zeros(ne, np.int32); first[elem] = dof        # one unknown of every panel
         a, b, rank = facing(centre, p.length, used)

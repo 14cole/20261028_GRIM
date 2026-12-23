@@ -129,7 +129,7 @@ def solve(case, method, threads=4, degree=1, angles=361, batch=256, condition=Fa
         condition=meta.get('condition_est_max'), residual=meta.get('residual_norm_max'),
         gate=meta['quality_gate'].get('passed'))
     if checked:
-        report['meshes'] = [[s['polynomial_degree'], s['nodes'], s['seconds']] for s in (meta.get('adaptive_mesh') or {}).get('steps', [])]
+        report['meshes'] = [[s['polynomial_degree'], s.get('nodes'), s['seconds']] for s in (meta.get('adaptive_mesh') or {}).get('steps', [])]
         report['handed_over'] = [x for x in meta.get('information', []) if 'default operator' in x]
     memory_budget.record_plan = record
     planned = [p['peak_bytes'] for p in plans if 'peak_bytes' in p]
