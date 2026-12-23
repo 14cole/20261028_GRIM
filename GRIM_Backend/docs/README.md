@@ -1086,8 +1086,8 @@ delete, and undo/redo rows; generate point rows/circles, distribute points by
 arclength along an open or closed path, or replace a line with
 ordered polyline vertices. Repeat the first vertex to close a boundary. Select
 rows for **Derive normals** (coordinates preserved) or **Snap + normals**
-(coordinates explicitly moved). Inspect the changes and save the CSV. Double-click a visible point
-or line in the 3-D view to select it; selecting an editor row focuses its saved
+(coordinates explicitly moved). Inspect the changes and save the CSV. Click a visible point
+or line in the 3-D view to select its row; selecting an editor row focuses its saved
 preview. Unsaved coordinates are refreshed in 3-D after saving and previewing.
 The editor accepts at most 10,000 rows / 16 MiB and keeps bounded undo history.
 

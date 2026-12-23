@@ -1129,6 +1129,10 @@ if GUI_AVAILABLE:
         feature_instance_selected = Signal(str, str)
         comparison_ready = Signal(str, str, str)
         assembly_cleared = Signal()
+        # Another saved vehicle takes the place of the current one.
+        vehicle_opened = Signal()
+        # Kind and name of the part whose settings now show.
+        part_selected = Signal(str, str)
         # What an empty 3-D view is waiting for ("" when nothing is missing).
         preview_hint = Signal(str)
         # The drawn geometry still holds, but its placement checks do not.
@@ -2398,6 +2402,7 @@ if GUI_AVAILABLE:
             finally:
                 self._loading_recipe = False
 
+            self.vehicle_opened.emit()
             if previous_preview:
                 self.preview_stale.emit("This is still the previous vehicle.")
 
@@ -3807,7 +3812,6 @@ if GUI_AVAILABLE:
                 if instance[0] == identifier:
                     self.show_part(kind, instance[1])
                     break
-            self.status_changed.emit(f"Selected {kind} {identifier}.")
 
         def _study_changed(self) -> None:
             try:

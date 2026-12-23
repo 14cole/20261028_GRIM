@@ -12,8 +12,9 @@ at points (fasteners, antennas) and features along lines (gaps, seams).
   3-D view, how many are placed, its response file, and ✓ or ● when something is
   still missing. Rest the pointer on ● to read what. Untick **Use** to leave a
   part out.
-- **Click a part** to see only its settings below the list. **Remove** is there
-  too. **More options** holds what most vehicles never need.
+- **Click a part**, in the list or in the 3-D view, to see only its settings below
+  the list. **Remove** is there too. **More options** holds what most vehicles
+  never need.
 - **+ Add part** adds a body, a wing or fin, or the points or lines of a CSV.
   **Points by hand** and **Line by hand** are for a few placements without a CSV.
 - **The message** above **Save as** says how many things are left and names the
@@ -30,12 +31,29 @@ at points (fasteners, antennas) and features along lines (gaps, seams).
   result, a smaller set of frequencies and angles, single placements, and
   tolerances.
 - **The 3-D view** redraws after each change, and says what it is waiting for
-  when it is empty. **Results** and **Interference** fill in after a build.
+  when it is empty. **Results** and **Interference** fill in after a build. See
+  [3-D view](#3-d-view).
 - **Results** draws the vehicle's RCS along azimuth, and lists the peak, average
   and median of the vehicle and of each part over the angles you choose. See
   [Results](#results).
 
 CAD axes are +x right, +y nose, +z up.
+
+## 3-D view
+
+| Do this | To |
+| --- | --- |
+| Click a part | Select it in the parts list and see its settings |
+| Double-click a part | Also zoom to it: one point, one line, or the wing on that side |
+| Rest the pointer on a part | Read its name, and which point or line it is |
+| Drag, or drag with the right button | Rotate, or zoom |
+| Scroll | Zoom about the pointer |
+| **Fit**, or double-click the body | See the whole vehicle again |
+
+The selected part has an outline: white on a dark theme, dark on a light one. The
+body has none. Points and lines are drawn over surfaces and wings over the body,
+also when they are behind it, and a click selects what is drawn on top. A zoomed
+view stays as it is while you change the vehicle. A fitted one keeps fitting.
 
 ## Body
 

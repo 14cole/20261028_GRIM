@@ -440,6 +440,18 @@ class VehicleAssemblyUiMixin:
         self._selected_part = (kind, name)
         self._refresh_vehicle_ui()
 
+    def pick_part(self, kind, name):
+        """Select a part that was clicked in the 3-D view."""
+
+        # The drawing may still hold a part that has just been removed.
+        if (kind, name) in [part.key for part in self.vehicle_parts()]:
+            self.show_part(kind, name)
+
+    def part_label(self, kind, name):
+        """The name that the parts list shows for a part."""
+
+        return next((part.label for part in self._shown_parts if part.key == (kind, name)), name or "Body")
+
     def _part_row_selected(self):
         row = self.parts_table.currentRow()
         if 0 <= row < len(self._shown_parts):
@@ -453,6 +465,7 @@ class VehicleAssemblyUiMixin:
         part = next((part for part in parts if part.key == self._selected_part), None)
         self.part_pages.setCurrentWidget(self._part_scrolls[kind])
         self.part_title.setText("Checks and options" if part is None else part.label)
+        self.part_selected.emit(kind, name)
         unlocked = not self.job_is_running() and not self._placement_editors
         self.remove_part_button.setVisible(part is not None and bool(kind != "body" or part.placed))
         self.remove_part_button.setEnabled(unlocked)

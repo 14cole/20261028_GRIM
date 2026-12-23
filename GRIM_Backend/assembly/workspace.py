@@ -24,6 +24,15 @@ from urllib.parse import quote
 
 import numpy as np
 
+from GRIM_Backend.assembly.scene_picking import (
+    REACH,
+    clicked_side,
+    on_screen,
+    outline,
+    path_distance,
+    surface_depth,
+)
+
 
 _GUI_IMPORT_ERROR: Exception | None = None
 try:  # Keep the pure scene model importable in headless/minimal environments.
@@ -32,7 +41,7 @@ try:  # Keep the pure scene model importable in headless/minimal environments.
     from matplotlib.figure import Figure
     from matplotlib.ticker import FuncFormatter, MaxNLocator
     from mpl_toolkits.mplot3d.art3d import Line3DCollection, Poly3DCollection
-    from PySide6.QtCore import Qt, QTimer, Signal
+    from PySide6.QtCore import QEvent, Qt, QTimer, Signal
     from PySide6.QtWidgets import (
         QCheckBox,
         QComboBox,
@@ -44,6 +53,7 @@ try:  # Keep the pure scene model importable in headless/minimal environments.
         QSlider,
         QSplitter,
         QTabWidget,
+        QToolTip,
         QVBoxLayout,
         QWidget,
     )
@@ -792,8 +802,12 @@ class AssemblySceneModel:
         alpha: float = 0.75,
         edgecolor: str = "none",
         render_mode: str = "Solid",
+        layer: float = 0.0,
     ) -> AssemblySceneGroup:
-        """Add a bounded display master while retaining full counts/bounds."""
+        """Add a bounded display master while retaining full counts/bounds.
+
+        A surface with a higher ``layer`` (0 to 1) is drawn over the others.
+        """
 
         key = _group_id(group_id)
         source = _finite_triangles(triangles_m, label="body triangles")
@@ -819,6 +833,7 @@ class AssemblySceneModel:
                 "alpha": float(alpha),
                 "edgecolor": edgecolor,
                 "render_mode": normalize_body_render_mode(render_mode),
+                "layer": float(layer),
             },
             source_count=source_count,
             display_count=len(master),
@@ -1120,8 +1135,10 @@ if GUI_AVAILABLE:
         return np.clip(rgba, 0.0, 1.0)
 
     # Drawing order. One mean depth per group would hide features behind the
-    # large body they sit on, so features are always drawn over surfaces.
+    # large body they sit on, so features are always drawn over surfaces, and
+    # wings over the body. A click picks in the same order.
     _SURFACE_ZORDER, _LINE_ZORDER, _POINT_ZORDER, _ARROW_ZORDER = 1, 3, 4, 5
+    _CLICK_SLOP = 4.0  # pixels the pointer may move before a click is a drag
 
     # Runtime-only association between a tree item and one or more stable scene
     # group IDs. AssemblyTree's .asy serializer intentionally ignores it: the
@@ -1130,6 +1147,9 @@ if GUI_AVAILABLE:
 
     class AssemblySceneCanvas(FigureCanvas):
         """Qt Matplotlib canvas rendering an :class:`AssemblySceneModel`."""
+
+        # Pixel x and y of a left click, and whether it is a double click.
+        clicked = Signal(float, float, bool)
 
         _FEEDBACK_DEFAULTS = {
             "empty": (
@@ -1151,12 +1171,7 @@ if GUI_AVAILABLE:
             *,
             model: AssemblySceneModel | None = None,
         ) -> None:
-            # Fixed margins avoid Matplotlib's expensive tight-layout pass on
-            # every interactive 3-D redraw.
             self.figure = Figure(figsize=(8.0, 6.0), dpi=100)
-            self.figure.subplots_adjust(
-                left=0.04, right=0.94, bottom=0.07, top=0.91
-            )
             self.axes = self.figure.add_subplot(111, projection="3d")
             self.axes.set_proj_type("ortho")
             self.axes.computed_zorder = False
@@ -1188,12 +1203,27 @@ if GUI_AVAILABLE:
             self._model_listener_attached = True
             self.destroyed.connect(self._detach_model_listener)
             self._artists: dict[str, Any] = {}
+            self._marked_group: str | None = None
+            self._mark_artist: Any = None
+            self._outline_of: tuple[Any, Any] = (None, None)
+            self._press: tuple[float, float, int] | None = None
+            self._fitted_limits: np.ndarray | None = None
+            self._box_shape = (1.0, 1.0, 1.0)
+            self.describe_at: Callable[[float, float], str] | None = None
+            # Text that is being typed beside the view is applied by a click here.
+            self.setFocusPolicy(Qt.ClickFocus)
+            self._wheel_timer = QTimer(self)
+            self._wheel_timer.setSingleShot(True)
+            self._wheel_timer.setInterval(300)
+            self._wheel_timer.timeout.connect(
+                lambda: self._end_interaction_lod(None)
+            )
             self._style_axes()
             self._feedback_artist = self.axes.text2D(
                 0.5,
                 0.5,
                 "",
-                transform=self.axes.transAxes,
+                transform=self.figure.transFigure,
                 ha="center",
                 va="center",
                 color=self._theme["foreground"],
@@ -1211,7 +1241,7 @@ if GUI_AVAILABLE:
                 0.02,
                 0.98,
                 "",
-                transform=self.axes.transAxes,
+                transform=self.figure.transFigure,
                 ha="left",
                 va="top",
                 color=self._theme["foreground"],
@@ -1229,7 +1259,7 @@ if GUI_AVAILABLE:
                 0.02,
                 0.02,
                 "SIMPLIFIED WHILE ROTATING",
-                transform=self.axes.transAxes,
+                transform=self.figure.transFigure,
                 ha="left",
                 va="bottom",
                 color="#fde68a",
@@ -1251,8 +1281,10 @@ if GUI_AVAILABLE:
                 self._add_artist(self.model.group(group_id))
             self.refresh_scene_feedback()
             self.set_display_units("Inches")
-            self.mpl_connect("button_press_event", self._begin_interaction_lod)
-            self.mpl_connect("button_release_event", self._end_interaction_lod)
+            self.mpl_connect("button_press_event", self._pointer_pressed)
+            self.mpl_connect("motion_notify_event", self._pointer_moved)
+            self.mpl_connect("button_release_event", self._pointer_released)
+            self.mpl_connect("scroll_event", self._wheel_turned)
             self.fit_visible()
 
         @property
@@ -1398,6 +1430,7 @@ if GUI_AVAILABLE:
             self._lod_artist.get_bbox_patch().set_edgecolor(
                 "#f59e0b" if self._is_dark_theme else "#b45309"
             )
+            self._draw_mark()
             current_feedback = self.feedback_text
             self.set_preview_stage(self._preview_stage)
             self.set_feedback(self._preview_state, current_feedback)
@@ -1450,6 +1483,49 @@ if GUI_AVAILABLE:
                 zorder=_ARROW_ZORDER,
             )
 
+        def mark_group(self, group_id: str | None) -> None:
+            """Outline one group: the part that is selected in the parts list."""
+
+            if group_id != self._marked_group:
+                self._marked_group = group_id
+                self._draw_mark()
+                self._request_draw()
+
+        def _draw_mark(self) -> None:
+            if self._mark_artist is not None:
+                self._mark_artist.remove()
+                self._mark_artist = None
+            if self._marked_group not in self.model.group_ids:
+                return
+            group = self.model.group(self._marked_group)
+            if not group.visible:
+                return
+            color = self._theme["foreground"]
+            if group.kind == "points":
+                self._mark_artist = self.axes.scatter(
+                    *group.geometry.T,
+                    c=color,
+                    s=4.0 * group.style["size"],
+                    depthshade=False,
+                    zorder=_POINT_ZORDER - 0.5,
+                )
+                return
+            if group.kind == "lines":
+                segments = group.geometry
+                width = group.style["linewidth"] + 4.0
+            else:
+                if self._outline_of[0] is not group.master_geometry:
+                    self._outline_of = (
+                        group.master_geometry, outline(group.master_geometry)
+                    )
+                segments, width = self._outline_of[1], 1.6
+            if len(segments):
+                self._mark_artist = Line3DCollection(
+                    segments, colors=color, linewidths=width,
+                    zorder=_LINE_ZORDER - 0.5,
+                )
+                self.axes.add_collection3d(self._mark_artist, autolim=False)
+
         def _add_artist(self, group: AssemblySceneGroup) -> None:
             self._remove_artist(group.group_id)
             style = group.style
@@ -1474,6 +1550,7 @@ if GUI_AVAILABLE:
                     edgecolor = "none"
                     linewidth = 0.0
                 alpha = float(style.get("alpha", 0.75))
+                zorder = _SURFACE_ZORDER + float(style.get("layer", 0.0))
                 if mode == "Wireframe":
                     artist = Poly3DCollection(
                         group.geometry,
@@ -1485,7 +1562,7 @@ if GUI_AVAILABLE:
                         edgecolors=to_rgba(edgecolor, alpha),
                         linewidths=linewidth,
                         label=group.label,
-                        zorder=_SURFACE_ZORDER,
+                        zorder=zorder,
                     )
                 else:
                     artist = Poly3DCollection(
@@ -1495,7 +1572,7 @@ if GUI_AVAILABLE:
                         linewidths=linewidth,
                         alpha=alpha,
                         label=group.label,
-                        zorder=_SURFACE_ZORDER,
+                        zorder=zorder,
                     )
                 self.axes.add_collection3d(artist)
                 artists.append(artist)
@@ -1665,9 +1742,9 @@ if GUI_AVAILABLE:
                         )
                     )
                 )
-            self.axes.set_xlabel(f"X right ({suffix})", labelpad=10)
-            self.axes.set_ylabel(f"Y nose ({suffix})", labelpad=10)
-            self.axes.set_zlabel(f"Z up ({suffix})", labelpad=8)
+            self.axes.set_xlabel(f"X right ({suffix})")
+            self.axes.set_ylabel(f"Y nose ({suffix})")
+            self.axes.set_zlabel(f"Z up ({suffix})")
             self.setToolTip(
                 f"Drag to rotate and use the mouse wheel to zoom. Axis ticks are "
                 f"shown in {self._display_units.lower()}; underlying CAD and "
@@ -1716,7 +1793,78 @@ if GUI_AVAILABLE:
                         group_id, cap, remember=False
                     )
             self._lod_artist.set_visible(False)
+            if saved:
+                self._request_draw()
+
+        def _pointer_pressed(self, event: Any) -> None:
+            if event.inaxes is not self.axes:
+                return
+            if event.dblclick and event.button == 1:
+                self._press = None
+                self.clicked.emit(event.x, event.y, True)
+            else:
+                self._press = (event.x, event.y, event.button)
+
+        def _pointer_moved(self, event: Any) -> None:
+            """A press that moves is a drag: rotate, pan or zoom, not a click."""
+
+            if self._press is None:
+                return
+            x, y, _button = self._press
+            slop = _CLICK_SLOP * self.device_pixel_ratio
+            if np.hypot(event.x - x, event.y - y) > slop:
+                self._press = None
+                self._begin_interaction_lod(event)
+
+        def _pointer_released(self, event: Any) -> None:
+            press, self._press = self._press, None
+            self._end_interaction_lod(event)
+            if press is not None and press[2] == 1 and event.button == 1:
+                self.clicked.emit(press[0], press[1], False)
+
+        def _wheel_turned(self, event: Any) -> None:
+            """Zoom in or out about what is under the pointer."""
+
+            # Matplotlib counts a trackpad's scrolling in pixels, which would zoom
+            # wildly. Qt's angle is the same measure for a wheel and a trackpad.
+            turned = getattr(event.guiEvent, "angleDelta", None)
+            steps = event.step if turned is None else turned().y() / 120.0
+            if event.inaxes is not self.axes or not steps:
+                return
+            limits = self._limits()
+            factor = 0.85 ** float(np.clip(steps, -4.0, 4.0))
+            span = float(np.max(limits[:, 1] - limits[:, 0])) * factor
+            bounds = self.model.bounds(visible_only=True)
+            scene = 2.0 if bounds is None else float(np.max(np.ptp(bounds, axis=0)))
+            scene = max(scene, 1.0e-6)
+            if span < 1.0e-4 * scene if factor < 1.0 else span > 50.0 * scene:
+                return
+            # The spot under the pointer, as deep as the middle of the view, stays put.
+            projection = self.axes.get_proj()
+            middle = projection @ np.append(np.mean(limits, axis=1), 1.0)
+            x, y = self.axes.transData.inverted().transform((event.x, event.y))
+            spot = np.linalg.solve(
+                projection, np.array([x, y, middle[2] / middle[3], 1.0])
+            )
+            spot = spot[:3] / spot[3]
+            self._begin_interaction_lod(event)
+            self._wheel_timer.start()
+            self._set_limits(spot[:, None] + factor * (limits - spot[:, None]))
             self._request_draw()
+
+        def event(self, event: Any) -> bool:
+            """Name the part under a resting pointer."""
+
+            if event.type() == QEvent.ToolTip and self.describe_at is not None:
+                ratio = self.device_pixel_ratio
+                text = self.describe_at(
+                    event.pos().x() * ratio,
+                    self.figure.bbox.height - event.pos().y() * ratio,
+                )
+                if text:
+                    QToolTip.showText(event.globalPos(), text, self)
+                    return True
+            return super().event(event)
 
         @property
         def preview_state(self) -> str:
@@ -1841,6 +1989,8 @@ if GUI_AVAILABLE:
                     )
             elif group_id is not None:
                 self._add_artist(self.model.group(group_id))
+            if event == "cleared" or group_id == self._marked_group:
+                self._draw_mark()
             # Direct scene API users receive the same positive feedback as
             # feature-plan users. Workspace loading subsequently adds a more
             # detailed count summary beneath the canvas.
@@ -1881,6 +2031,34 @@ if GUI_AVAILABLE:
             if bounds is None:
                 bounds = np.asarray([[-1.0, -1.0, -1.0], [1.0, 1.0, 1.0]])
             self.fit_bounds(bounds, padding_fraction=padding_fraction)
+            self._fitted_limits = self._limits()
+
+        def _limits(self) -> np.ndarray:
+            return np.array(
+                [self.axes.get_xlim(), self.axes.get_ylim(), self.axes.get_zlim()],
+                dtype=float,
+            )
+
+        def _set_limits(self, limits: np.ndarray) -> None:
+            self.axes.set_xlim(*map(float, limits[0]))
+            self.axes.set_ylim(*map(float, limits[1]))
+            self.axes.set_zlim(*map(float, limits[2]))
+
+        def fit_unless_zoomed(self, before: np.ndarray | None) -> None:
+            """Fit a redrawn vehicle, but leave a view that the user has zoomed.
+
+            ``before`` holds the bounds of the previous drawing. A vehicle that is
+            new, or half or twice the size, is always fitted.
+            """
+
+            now = self.model.bounds(visible_only=True)
+            if before is not None and now is not None and not np.allclose(
+                self._limits(), self._fitted_limits
+            ):
+                old, new = (float(np.max(np.ptp(b, axis=0))) for b in (before, now))
+                if 0.5 * old < new < 2.0 * old:
+                    return
+            self.fit_visible()
 
         def fit_bounds(
             self,
@@ -1915,8 +2093,42 @@ if GUI_AVAILABLE:
             self.axes.set_xlim(float(lower[0]), float(upper[0]))
             self.axes.set_ylim(float(lower[1]), float(upper[1]))
             self.axes.set_zlim(float(lower[2]), float(upper[2]))
-            self.axes.set_box_aspect(tuple(float(value) for value in span))
+            self._box_shape = tuple(float(value) for value in span)
+            self._fill_panel()
             self._request_draw()
+
+        def _fill_panel(self) -> None:
+            """Let a zoomed vehicle use the whole panel.
+
+            Matplotlib draws 3-D axes in a square and cuts off what lies outside.
+            That square covers the panel here, and the box in it is made smaller
+            by as much, so that a fitted vehicle keeps its size.
+            """
+
+            width, height = self.figure.bbox.size
+            if min(width, height) <= 0.0:
+                return
+            side = max(width, height)
+            self.axes.set_position(
+                [
+                    0.5 - 0.5 * side / width,
+                    0.5 - 0.5 * side / height,
+                    side / width,
+                    side / height,
+                ]
+            )
+            zoom = min(0.90 * width, 0.84 * height) / side
+            self.axes.set_box_aspect(self._box_shape, zoom=zoom)
+            # Matplotlib sets axis labels off by a share of the square, not of the
+            # box, so the padding makes up for the smaller box. It adds 21 points
+            # of its own to a title's padding and 8 to a tick label's.
+            for axis in (self.axes.xaxis, self.axes.yaxis, self.axes.zaxis):
+                axis.labelpad = (10.0 + 21.0) / zoom - 21.0
+            self.axes.tick_params(pad=(3.5 + 8.0) / zoom - 8.0)
+
+        def resizeEvent(self, event: Any) -> None:
+            super().resizeEvent(event)
+            self._fill_panel()
 
 
     class AssemblyWorkspace(QWidget):
@@ -1960,8 +2172,12 @@ if GUI_AVAILABLE:
             self._preview_hint = ""
             self._feature_preview_group_ids: set[str] = set()
             self._feature_instance_geometry: dict[tuple[str, str], np.ndarray] = {}
-            self._feature_instance_groups = {}
-            self.scene_canvas.mpl_connect("button_press_event", self._pick_feature)
+            # The part each drawn group shows: kind, name and its placement IDs.
+            self._part_groups: dict[str, tuple[str, str, tuple[str, ...]]] = {}
+            self._selected_part = ("body", "")
+            self._selecting_by_click = False
+            self.scene_canvas.clicked.connect(self._scene_clicked)
+            self.scene_canvas.describe_at = self._describe_part
             self._triangle_detail_name = "Balanced"
             self._body_render_mode = "Solid"
             self._body_opacity = 0.45
@@ -2570,7 +2786,7 @@ if GUI_AVAILABLE:
                     self._pending_visibility.pop(group_id, None)
                 self._feature_preview_group_ids.clear()
                 self._feature_instance_geometry.clear()
-                self._feature_instance_groups.clear()
+                self._part_groups.clear()
                 self.scene_canvas.set_preview_stage("none")
             finally:
                 self.scene_canvas.end_scene_updates()
@@ -2749,6 +2965,7 @@ if GUI_AVAILABLE:
                 raise
 
             scene_ids: list[str] = []
+            drawn_before = self.scene_model.bounds(visible_only=True)
             self.scene_canvas.begin_scene_updates()
             try:
                 self.clear_feature_preview()
@@ -2792,6 +3009,9 @@ if GUI_AVAILABLE:
                         stable_key=f"{FEATURE_PREVIEW_ROOT_KEY}/body-empty",
                     )
 
+                if body_group is not None:
+                    self._part_groups[body_id] = ("body", "", ())
+
                 vector_length_m = orientation_vector_length_m(
                     _feature_preview_nonvector_bounds(
                         None if body_group is None else body_group.bounds_m,
@@ -2813,7 +3033,9 @@ if GUI_AVAILABLE:
                         self.add_body_triangles(
                             group_id, triangles, label=name,
                             color=self._part_color("wing", name),
+                            layer=0.5,
                         )
+                        self._part_groups[group_id] = ("wing", name, ())
                         scene_ids.append(group_id)
                         wing_ids.append(group_id)
                         item = tree.add_preview_item(wing_root, name, stable_key=group_id)
@@ -2853,6 +3075,11 @@ if GUI_AVAILABLE:
                         orientation_length_m=vector_length_m,
                         color=self._part_color("point", dataset_id),
                     )
+                    self._part_groups[group_id] = (
+                        "point",
+                        dataset_id,
+                        tuple(map(str, point_placement_ids.get(dataset_id, ()))),
+                    )
                     if point_placement_ids:
                         locations = np.asarray(
                             point_groups[dataset_id], dtype=float
@@ -2860,7 +3087,6 @@ if GUI_AVAILABLE:
                         for placement_id, location in zip(
                             point_placement_ids[dataset_id], locations
                         ):
-                            self._feature_instance_groups[("point", str(placement_id))] = group_id
                             self._feature_instance_geometry[
                                 ("point", str(placement_id))
                             ] = np.array(location, dtype=float, copy=True)
@@ -2916,8 +3142,10 @@ if GUI_AVAILABLE:
                         orientation_length_m=vector_length_m,
                         color=self._part_color("line", dataset_id),
                     )
+                    self._part_groups[group_id] = (
+                        "line", dataset_id, tuple(map(str, ordered_line_ids))
+                    )
                     for line_id in ordered_line_ids:
-                        self._feature_instance_groups[("line", str(line_id))] = group_id
                         self._feature_instance_geometry[
                             ("line", str(line_id))
                         ] = np.array(
@@ -2941,7 +3169,7 @@ if GUI_AVAILABLE:
                 tree.expandItem(root)
                 tree.expandItem(point_root)
                 tree.expandItem(line_root)
-                self.fit_visible()
+                self.scene_canvas.fit_unless_zoomed(drawn_before)
                 self.scene_canvas.refresh_scene_feedback()
                 if not scene_ids and self._preview_hint:
                     self.scene_canvas.set_feedback("empty", self._preview_hint)
@@ -2959,7 +3187,8 @@ if GUI_AVAILABLE:
                     ]
                     self.lbl_status.setText(
                         "; ".join([body_description, *counts])
-                        + ". Drag to rotate, scroll to zoom."
+                        + ". Click a part to select it, double-click to zoom to it. "
+                        "Drag to rotate, scroll to zoom."
                     )
                 else:
                     self.lbl_status.setText("The view updates as you work.")
@@ -3065,34 +3294,131 @@ if GUI_AVAILABLE:
                 return
             super().closeEvent(event)
 
-        def _pick_feature(self, event) -> None:
-            """Double-click selects the closest projected visible feature."""
-            if not event.dblclick or event.button != 1 or event.inaxes is not self.scene_canvas.axes:
-                return
-            from mpl_toolkits.mplot3d import proj3d
+        def _part_at(self, x: float, y: float) -> tuple[str, str, str] | None:
+            """Kind, name and placement ID of the part drawn at a canvas pixel.
+
+            Follows the drawing order: points and lines, then the nearest wing,
+            then the body.
+            """
+
             axes = self.scene_canvas.axes
-            cursor = np.asarray([event.x, event.y], float)
-            best, best_distance = None, 12.0
-            matrix = axes.get_proj()
-            for identity, geometry in self._feature_instance_geometry.items():
-                group_id = self._feature_instance_groups.get(identity)
-                if group_id not in self.scene_model.group_ids or not self.scene_model.group(group_id).visible:
+            pointer = np.array([x, y], dtype=float)
+            reach = REACH * self.scene_canvas.device_pixel_ratio
+            features, surfaces = [], []
+            for group_id, (kind, name, ids) in self._part_groups.items():
+                if group_id not in self.scene_model.group_ids:
                     continue
-                points = np.asarray(geometry, float).reshape(-1, 3)
-                x, y, _ = proj3d.proj_transform(points[:, 0], points[:, 1], points[:, 2], matrix)
-                pixels = axes.transData.transform(np.column_stack((x, y)))
-                if identity[0] == "line" and len(pixels) > 1:
-                    starts, edges = pixels[:-1], np.diff(pixels, axis=0)
-                    norm2 = np.sum(edges**2, axis=1)
-                    t = np.clip(np.sum((cursor-starts)*edges, axis=1)/np.maximum(norm2, 1e-20), 0, 1)
-                    distance = float(np.min(np.linalg.norm(starts+t[:, None]*edges-cursor, axis=1)))
+                group = self.scene_model.group(group_id)
+                if not group.visible:
+                    continue
+                if group.kind == "surface":
+                    drawn = group.master_geometry
+                    sampled = len(drawn) < group.source_count
+                    depth = surface_depth(
+                        on_screen(axes, drawn), pointer, reach if sampled else 0.0
+                    )
+                    if depth is not None:
+                        surfaces.append((kind == "body", depth, (kind, name, "")))
+                    continue
+                if group.kind == "points":
+                    distances = np.linalg.norm(
+                        on_screen(axes, group.geometry)[:, :2] - pointer, axis=1
+                    )
                 else:
-                    distance = float(np.min(np.linalg.norm(pixels-cursor, axis=1)))
-                if distance < best_distance:
-                    best, best_distance = identity, distance
-            if best is not None:
-                self.focus_feature_instance(*best)
-                self.feature_instance_picked.emit(*best)
+                    distances = [
+                        path_distance(on_screen(axes, path), pointer)
+                        for path in group.geometry
+                    ]
+                index = int(np.argmin(distances))
+                if distances[index] <= reach:
+                    identifier = ids[index] if index < len(ids) else ""
+                    features.append(
+                        (float(distances[index]), (kind, name, identifier))
+                    )
+            if features:
+                return min(features)[1]
+            return min(surfaces)[2] if surfaces else None
+
+        def _describe_part(self, x: float, y: float) -> str:
+            hit = self._part_at(x, y)
+            if hit is None:
+                return ""
+            kind, name, identifier = hit
+            label = getattr(self._feature_controls, "part_label", None)
+            text = label(kind, name) if callable(label) else name or "Body"
+            return f"{text}: {identifier}" if identifier else text
+
+        def _scene_clicked(self, x: float, y: float, twice: bool) -> None:
+            """Select the part that was clicked; a double click also zooms to it."""
+
+            hit = self._part_at(x, y)
+            if hit is None:
+                return
+            kind, name, identifier = hit
+            self._selecting_by_click = True
+            try:
+                self._clear_instance_mark()
+                pick = getattr(self._feature_controls, "pick_part", None)
+                if callable(pick):
+                    pick(kind, name)
+                if identifier:
+                    self.feature_instance_picked.emit(kind, identifier)
+            finally:
+                self._selecting_by_click = False
+            if not twice:
+                return
+            if identifier:
+                self.focus_feature_instance(kind, identifier)
+            elif kind == "body":
+                self.fit_visible()
+            else:
+                group = self.scene_model.group(feature_preview_group_id("wings", name))
+                drawn = clicked_side(
+                    group.geometry,
+                    on_screen(self.scene_canvas.axes, group.geometry),
+                    np.array([x, y]),
+                )
+                self._zoom_to(_bounds_from_points(drawn.reshape(-1, 3)))
+
+        def _mark_selected_part(self, kind: str, name: str) -> None:
+            """Outline the part that the parts list has selected.
+
+            The body is what everything else sits on, so it gets no outline.
+            """
+
+            if (kind, name) == self._selected_part:
+                return
+            self._selected_part = (kind, name)
+            if kind != "review":  # its results table marks single placements
+                self._clear_instance_mark()
+            group = {"wing": "wings", "point": "points", "line": "lines"}.get(kind)
+            self.scene_canvas.mark_group(
+                feature_preview_group_id(group, name) if group and name else None
+            )
+
+        def _clear_instance_mark(self) -> None:
+            if FEATURE_SELECTION_GROUP_KEY in self.scene_model.group_ids:
+                self.scene_model.remove_group(FEATURE_SELECTION_GROUP_KEY)
+            self._feature_preview_group_ids.discard(FEATURE_SELECTION_GROUP_KEY)
+
+        def _zoom_to(self, bounds_m: Any) -> None:
+            """Frame one part with some of the vehicle around it."""
+
+            focus_bounds = np.array(bounds_m, dtype=float, copy=True)
+            scene_bounds = self.scene_model.bounds(visible_only=True)
+            if scene_bounds is not None:
+                scene_extent = max(
+                    float(np.max(scene_bounds[1] - scene_bounds[0])),
+                    DEFAULT_ORIENTATION_VECTOR_LENGTH_M,
+                )
+                minimum_focus_span = 0.08 * scene_extent
+                center = 0.5 * (focus_bounds[0] + focus_bounds[1])
+                focus_span = np.maximum(
+                    focus_bounds[1] - focus_bounds[0], minimum_focus_span
+                )
+                focus_bounds[0] = center - 0.5 * focus_span
+                focus_bounds[1] = center + 0.5 * focus_span
+            self.scene_canvas.fit_bounds(focus_bounds, padding_fraction=0.35)
 
         def focus_feature_instance(self, kind: str, instance_id: str) -> bool:
             """Highlight and frame one validated QA instance in the 3-D view."""
@@ -3127,24 +3453,11 @@ if GUI_AVAILABLE:
                 self._feature_preview_group_ids.add(FEATURE_SELECTION_GROUP_KEY)
             finally:
                 self.scene_canvas.end_scene_updates()
-            focus_bounds = np.array(selected.bounds_m, dtype=float, copy=True)
-            scene_bounds = self.scene_model.bounds(visible_only=True)
-            if scene_bounds is not None:
-                scene_extent = max(
-                    float(np.max(scene_bounds[1] - scene_bounds[0])),
-                    DEFAULT_ORIENTATION_VECTOR_LENGTH_M,
-                )
-                minimum_focus_span = 0.08 * scene_extent
-                center = 0.5 * (focus_bounds[0] + focus_bounds[1])
-                focus_span = np.maximum(
-                    focus_bounds[1] - focus_bounds[0], minimum_focus_span
-                )
-                focus_bounds[0] = center - 0.5 * focus_span
-                focus_bounds[1] = center + 0.5 * focus_span
-            self.scene_canvas.fit_bounds(focus_bounds, padding_fraction=0.35)
+            if self._selecting_by_click:
+                return True  # a single click never moves the camera
+            self._zoom_to(selected.bounds_m)
             self.lbl_status.setText(
-                f"Focused validated {category} feature {identifier!r}. "
-                "The yellow overlay and camera framing are display only."
+                f"Zoomed to {category} {identifier}. Fit shows the whole vehicle again."
             )
             return True
 
@@ -3191,6 +3504,8 @@ if GUI_AVAILABLE:
             for signal, slot in (
                 ("preview_hint", self._show_preview_hint),
                 ("checks_stale", self._on_checks_stale),
+                ("part_selected", self._mark_selected_part),
+                ("vehicle_opened", self.fit_visible),
             ):
                 source = getattr(widget, signal, None)
                 if source is not None and callable(getattr(source, "connect", None)):

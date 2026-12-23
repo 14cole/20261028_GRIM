@@ -548,6 +548,181 @@ class RangeStatistics(unittest.TestCase):
         self.assertEqual(show(a=1, b=4, c=2, d=5)[1], {"a", "b", "c"})
 
 
+def slab(low, high):
+    """The top and bottom of a box, as triangles."""
+    (x0, y0, z0), (x1, y1, z1) = low, high
+    faces = [[[x0, y0, z], [x1, y0, z], [x1, y1, z], [x0, y1, z]] for z in (z0, z1)]
+    return np.array([[face[k] for k in corners] for face in faces for corners in ((0, 1, 2), (0, 2, 3))], float)
+
+
+class ScenePicking(unittest.TestCase):
+    """What a click in the 3-D view is on."""
+
+    def test_the_front_triangle_under_the_pointer(self):
+        from GRIM_Backend.assembly.scene_picking import surface_depth
+        near = [[0, 0, 1.0], [10, 0, 1.0], [0, 10, 3.0]]
+        far = [[0, 0, 5.0], [10, 0, 5.0], [0, 10, 5.0]]
+        edge_on = [[0, 0, 0.0], [5, 5, 0.0], [10, 10, 0.0]]
+        for order in ([near, far, edge_on], [far, edge_on, near], [near[::-1], far]):
+            self.assertAlmostEqual(surface_depth(order, (2, 5)), 2.0)
+        self.assertIsNone(surface_depth([near, far], (8, 8)))
+        # Beside a corner counts only where the drawing leaves triangles out.
+        self.assertIsNone(surface_depth([near], (12, 0)))
+        self.assertEqual(surface_depth([near], (12, 0), gap=3.0), 1.0)
+        self.assertIsNone(surface_depth([near], (14, 0), gap=3.0))
+
+    def test_distance_to_a_path(self):
+        from GRIM_Backend.assembly.scene_picking import path_distance
+        path = [[0, 0, 0], [10, 0, 0], [10, 10, 0]]
+        for pointer, distance in (((5, 3), 3), ((13, 5), 3), ((-3, -4), 5), ((10, 0), 0)):
+            self.assertAlmostEqual(path_distance(path, np.array(pointer, float)), distance)
+        self.assertAlmostEqual(path_distance([[1, 1, 0], [1, 1, 0]], np.array([4.0, 5.0])), 5)
+
+    def test_outline_keeps_open_and_sharp_edges(self):
+        from GRIM_Backend.assembly.scene_picking import outline
+
+        def edges(triangles):
+            return {tuple(sorted(map(tuple, np.round(edge, 6)))) for edge in outline(triangles)}
+
+        a, b, c, d = (0.0, 0.0, 0.0), (1.0, 0.0, 0.0), (1.0, 1.0, 0.0), (0.0, 1.0, 0.0)
+        rim = {tuple(sorted(edge)) for edge in ((a, b), (b, c), (c, d), (d, a))}
+        # The diagonal of a flat square goes, whichever way round its corners are.
+        self.assertEqual(edges([(a, b, c), (a, c, d)]), rim)
+        self.assertEqual(edges([(a, b, c), (d, c, a)]), rim)
+        # A thin trailing edge stays: its faces turn back on themselves.
+        above, below = (0.5, 1.0, 0.02), (0.5, 1.0, -0.02)
+        for wedge in ([(a, b, above), (a, b, below)], [(a, b, above), (b, a, below)]):
+            self.assertIn((a, b), edges(wedge))
+        self.assertEqual(len(outline([(a, a, b)])), 0)
+
+    def scene(self, **parts):
+        """A shown workspace with a drawn plan, and pick(point) at a 3-D point."""
+        from types import SimpleNamespace
+        from GRIM_Backend.assembly.scene_picking import on_screen
+        from GRIM_Backend.assembly.workspace import AssemblyWorkspace
+        app = QApplication.instance() or QApplication([])
+        workspace = AssemblyWorkspace()
+        self.addCleanup(app.processEvents)
+        self.addCleanup(workspace.deleteLater)
+        plan = dict(surface_triangles_cad_m=slab((-0.2, -1, -0.1), (0.2, 1, 0.1)), body_profile_rho_z_m=None,
+                    point_locations_cad_m={}, line_paths_cad_m={}, point_placement_ids={},
+                    wing_surfaces_cad_m={}, preview_stage="input")
+        workspace.load_feature_preview(SimpleNamespace(**{**plan, **parts}))
+        canvas = workspace.scene_canvas
+
+        def pick(point, offset=0.0):
+            x, y, _depth = on_screen(canvas.axes, [point])[0]
+            return workspace._part_at(x + offset, y)
+        return workspace, canvas, pick
+
+    def test_what_is_drawn_on_top_is_picked(self):
+        lower, upper = slab((0.3, -0.3, 0), (1, 0.3, 0.01)), slab((0.3, -0.3, 0.6), (1, 0.3, 0.61))
+        across = slab((-1, 0.7, -0.5), (1, 0.8, -0.49))  # passes below the body
+        workspace, canvas, pick = self.scene(
+            wing_surfaces_cad_m={"Lower": lower, "Upper": upper, "Across": across},
+            point_locations_cad_m={"rivet": np.array([[0.6, 0, 0.61], [0.0, 0.3, 0.1]])},
+            point_placement_ids={"rivet": ("r1", "r2")},
+            line_paths_cad_m={"gap": {"left": np.array([[-0.1, -0.9, 0.1], [-0.1, 0.0, 0.1]]),
+                                      "right": np.array([[0.1, -0.9, 0.1], [0.1, 0.0, 0.1]])}})
+        for orthographic in (True, False):
+            canvas.set_projection_mode(orthographic)
+            for elevation, front in ((85, "Upper"), (-85, "Lower")):
+                canvas.axes.view_init(elev=elevation, azim=-90)
+                self.assertEqual(pick([0.8, 0.1, 0.61 if elevation > 0 else 0.0]), ("wing", front, ""))
+                self.assertEqual(pick([0.6, 0, 0.61]), ("point", "rivet", "r1"))
+                self.assertEqual(pick([0.0, 0.3, 0.1]), ("point", "rivet", "r2"))
+                self.assertEqual(pick([0.1, -0.7, 0.1]), ("line", "gap", "right"))
+                self.assertEqual(pick([0.0, -0.8, 0.1]), ("body", "", ""))
+                # Wings are drawn over the body from every side.
+                self.assertEqual(pick([0.0, 0.75, -0.495]), ("wing", "Across", ""))
+                self.assertIsNone(pick([0.9, 0.9, 0.0]))
+        # A click may miss a point by a few pixels, and a hidden part is not there.
+        canvas.axes.view_init(elev=85, azim=-90)
+        reach = 8.0 * canvas.device_pixel_ratio
+        self.assertEqual(pick([0.0, 0.3, 0.1], 0.9 * reach)[0], "point")
+        self.assertEqual(pick([0.0, 0.3, 0.1], 1.1 * reach)[0], "body")
+        workspace.set_group_visible("feature-assembly/wings/Upper", False)
+        self.assertEqual(pick([0.8, 0.1, 0.01]), ("wing", "Lower", ""))
+
+    def test_the_wheel_zooms_about_the_pointer(self):
+        from matplotlib.backend_bases import MouseEvent
+        from GRIM_Backend.assembly.scene_picking import on_screen
+        _workspace, canvas, _pick = self.scene()
+
+        def turn(steps, pointer):
+            canvas.callbacks.process("scroll_event", MouseEvent("scroll_event", canvas, *pointer, step=steps))
+
+        spot = np.mean(canvas._limits(), axis=1) + [0.15, -0.6, 0.0]
+        fitted = canvas._limits()
+        for orthographic in (True, False):
+            canvas.set_projection_mode(orthographic)
+            x, y, _depth = on_screen(canvas.axes, [spot])[0]
+            before = canvas._limits()
+            turn(2, (x, y))
+            now = canvas._limits()
+            np.testing.assert_allclose(np.ptp(now, axis=1), 0.85**2 * np.ptp(before, axis=1), rtol=1e-9)
+            if orthographic:  # there, depth does not move a spot on the screen
+                # (the event itself carries whole pixels)
+                np.testing.assert_allclose(on_screen(canvas.axes, [spot])[0, :2], [x, y], atol=0.5)
+            turn(-2, (x, y))
+            np.testing.assert_allclose(canvas._limits(), before, atol=1e-9)
+        # It stops before the view turns into nothing.
+        for steps, low, high in ((4, 1e-5, 1e-2), (-4, 10, 200)):
+            for _ in range(60):
+                turn(steps, (x, y))
+            self.assertTrue(low < np.ptp(canvas._limits()[1]) < high)
+        # From too far out, for a vehicle that has become smaller, it still gets back.
+        canvas.fit_bounds([[-500, -500, -500], [500, 500, 500]])
+        turn(1, (x, y))
+        self.assertLess(np.ptp(canvas._limits()[1]), 900 * 1.12)
+        canvas.fit_visible()
+        np.testing.assert_allclose(canvas._limits(), fitted)
+        # A trackpad also reports pixels; those are not steps of a wheel.
+        from PySide6.QtCore import QPoint, QPointF
+        from PySide6.QtGui import QWheelEvent
+        middle = QPointF(canvas.rect().center())
+        QApplication.sendEvent(canvas, QWheelEvent(
+            middle, QPointF(canvas.mapToGlobal(middle)), QPoint(0, 60), QPoint(0, 120),
+            Qt.NoButton, Qt.NoModifier, Qt.NoScrollPhase, False))
+        np.testing.assert_allclose(np.ptp(canvas._limits(), axis=1), 0.85 * np.ptp(fitted, axis=1))
+
+    def test_a_drag_simplifies_a_large_body_and_a_click_does_not(self):
+        from matplotlib.backend_bases import MouseEvent
+        z = np.linspace(-1, 1, 101)
+        profile = np.column_stack((0.3 * np.sqrt(1 - z**2), z))
+        _workspace, canvas, _pick = self.scene(
+            surface_triangles_cad_m=None, body_profile_rho_z_m=profile,
+            wing_surfaces_cad_m={"Wing": slab((0.3, -0.3, 0), (1, 0.3, 0.01))})
+        body, clicks = canvas.model.group("feature-assembly/body"), []
+        full = body.display_count
+        self.assertGreater(full, 4000)
+        canvas.clicked.connect(lambda *click: clicks.append(click))
+        middle = np.floor((canvas.axes.bbox.min + canvas.axes.bbox.max) / 2)
+
+        def mouse(kind, moved=0, **options):
+            canvas.callbacks.process(kind, MouseEvent(kind, canvas, middle[0] + moved, middle[1], **options))
+
+        mouse("button_press_event", button=1)
+        mouse("motion_notify_event", 2)
+        self.assertEqual(body.display_count, full)
+        mouse("button_release_event", 2, button=1)
+        self.assertEqual(clicks, [(*middle, False)])
+        mouse("button_press_event", button=1)
+        mouse("motion_notify_event", 40)
+        self.assertEqual(body.display_count, 4000)
+        # Swapping the body in and out leaves the wings on top.
+        drawn = sorted(canvas.axes.collections, key=lambda artist: artist.zorder)
+        self.assertEqual([artist.get_label() for artist in drawn], ["BoR body", "Wing"])
+        mouse("button_release_event", 40, button=1)
+        self.assertEqual((body.display_count, len(clicks)), (full, 1))
+        # The release after a double click is not another click, nor is the right button.
+        mouse("button_press_event", button=1, dblclick=True)
+        mouse("button_release_event", button=1)
+        mouse("button_press_event", button=3)
+        mouse("button_release_event", button=3)
+        self.assertEqual(clicks[1:], [(*middle, True)])
+
+
 class PanelGuidance(BuildFiles):
     """What the tab says and draws while a vehicle is being put together."""
 
@@ -998,6 +1173,131 @@ class PanelGuidance(BuildFiles):
         self.wait()
         self.assertIn("Saved body_features.grim", self.next_step)
         self.assertTrue(panel.add_part_button.isEnabled())
+
+    def click(self, point, twice=False):
+        """Click a point of the vehicle in the 3-D view, as Qt reports it."""
+        from PySide6.QtCore import QPoint
+        from PySide6.QtTest import QTest
+        from GRIM_Backend.assembly.scene_picking import on_screen
+        canvas, ratio = self.canvas, self.canvas.device_pixel_ratio
+        x, y, _depth = on_screen(canvas.axes, [point])[0]
+        spot = QPoint(round(x / ratio), round((canvas.figure.bbox.height - y) / ratio))
+        QTest.mouseClick(canvas, Qt.LeftButton, Qt.NoModifier, spot)
+        if twice:
+            QTest.mouseDClick(canvas, Qt.LeftButton, Qt.NoModifier, spot)
+            QTest.mouseRelease(canvas, Qt.LeftButton, Qt.NoModifier, spot)
+        self.app.processEvents()
+        return self.panel._selected_part
+
+    def test_a_click_in_the_view_selects_the_part(self):
+        panel, canvas, scene = self.panel, self.canvas, self.workspace.scene_model
+        self.workspace.feature_instance_picked.connect(panel.select_feature_instance)
+        panel.feature_instance_selected.connect(self.workspace.focus_feature_instance)
+        self.workspace.resize(1500, 900)
+        self.workspace.show()
+        self.body_and_mesh()
+        self.units(panel.coordinate_units)
+        self.pick(panel.line_csv_picker, self.dir / "lines.csv")
+        page = self.add_wing("Main wing")
+        page.mirror.setChecked(True)
+        self.wait()
+        self.add_wing("Tail")
+        page.table.item(0, 1).setText("0.22, -0.4, 0")
+        page.table.item(0, 2).setText("0.4, -0.45, 0")
+        self.wait()
+        wing = scene.group("feature-assembly/wings/Main%20wing").geometry
+        tail = scene.group("feature-assembly/wings/Tail").geometry
+        seam = scene.group("feature-assembly/lines/seam").geometry
+
+        def marked():
+            return canvas._marked_group if canvas._mark_artist is not None else None
+
+        self.assertEqual(marked(), "feature-assembly/wings/Tail")  # as the parts list has it
+        self.assertEqual(self.click(seam[0].mean(axis=0)), ("line", "seam"))
+        self.assertEqual(marked(), "feature-assembly/lines/seam")
+        self.assertEqual(panel.part_title.text(), "seam")
+        limits = canvas._limits()
+        middles = wing.mean(axis=1)
+        right, left = middles[np.argmax(middles[:, 0])], middles[np.argmin(middles[:, 0])]
+        self.assertEqual(self.click(right), ("wing", "Main wing"))
+        self.assertEqual(page.name_edit.text(), "Main wing")
+        self.assertEqual(marked(), "feature-assembly/wings/Main%20wing")
+        # A place without a part changes nothing, and one click never moves the view.
+        self.assertEqual(self.click(canvas._limits()[:, 1]), ("wing", "Main wing"))
+        np.testing.assert_allclose(canvas._limits(), limits)
+
+        # A value that is still being typed goes to its own wing.
+        page.name_edit.setFocus()
+        page.name_edit.setText("Front wing")
+        page.name_edit.setModified(True)
+        self.assertEqual(self.click(tail.reshape(-1, 3).mean(axis=0)), ("wing", "Tail"))
+        self.wait()
+        self.assertEqual([record["name"] for record in panel.model.values.wings], ["Front wing", "Tail"])
+        self.assertEqual(marked(), "feature-assembly/wings/Tail")
+
+        # A double click zooms to the side that was clicked, and an edit keeps the zoom.
+        for side, sign in ((right, 1), (left, -1)):
+            self.workspace.fit_visible()
+            self.assertEqual(self.click(side, twice=True), ("wing", "Front wing"))
+            zoomed = canvas._limits()
+            self.assertLess(np.ptp(zoomed[0]), 0.7 * np.ptp(limits[0]))
+            self.assertGreater(sign * zoomed[0].mean(), 0.2)
+        reach = scene.group("feature-assembly/wings/Front%20wing").bounds_m[1, 0]
+        page.table.item(0, 2).setText("0.42, -0.05, 0")
+        self.wait()
+        np.testing.assert_allclose(canvas._limits(), zoomed)
+        self.assertGreater(scene.group("feature-assembly/wings/Front%20wing").bounds_m[1, 0], reach + 0.01)
+        self.workspace.fit_visible()
+        fitted = canvas._limits()
+        page.table.item(0, 2).setText("0.52, -0.05, 0")
+        self.wait()
+        self.assertGreater(np.ptp(canvas._limits()[0]), np.ptp(fitted[0]))  # a fitted view keeps fitting
+
+        # One line of a part: a double click marks and frames it.
+        self.workspace.fit_visible()
+        self.click(seam[1].mean(axis=0), twice=True)
+        self.assertIn("feature-assembly/selection", scene.group_ids)
+        self.assertIn("Zoomed to line", self.workspace.lbl_status.text())
+        panel.show_part("wing", "Tail")
+        self.assertNotIn("feature-assembly/selection", scene.group_ids)
+        # The body and the checks have no outline.
+        for part in (("body", ""), ("review", "")):
+            panel.show_part(*part)
+            self.assertIsNone(marked())
+        # A part that is drawn but was just removed is not selected.
+        panel.pick_part("wing", "gone")
+        self.assertEqual(panel._selected_part, ("review", ""))
+
+    def test_the_view_names_the_part_under_a_resting_pointer(self):
+        from GRIM_Backend.assembly.scene_picking import on_screen
+        self.body_and_mesh()
+        self.units(self.panel.coordinate_units)
+        self.pick(self.panel.line_csv_picker, self.dir / "lines.csv")
+        seam = self.workspace.scene_model.group("feature-assembly/lines/seam").geometry
+        names = [self.canvas.describe_at(*on_screen(self.canvas.axes, [path.mean(axis=0)])[0, :2]) for path in seam]
+        self.assertEqual(len(set(names)), len(seam))
+        self.assertTrue(all(name.startswith("seam: ") for name in names), names)
+        self.assertEqual(self.canvas.describe_at(1.0, 1.0), "")
+        # The body's name shows in the tooltip itself, and the view's own help beside it.
+        from PySide6.QtCore import QEvent, QPoint
+        from PySide6.QtGui import QHelpEvent
+        from PySide6.QtWidgets import QToolTip
+        self.workspace.show()
+        self.app.processEvents()
+        x, y, _depth = on_screen(self.canvas.axes, [[0.0, 0.0, 0.0]])[0] / self.canvas.device_pixel_ratio
+        for spot, text in ((QPoint(int(x), int(self.canvas.height() - y)), "Body"), (QPoint(2, 2), "Drag to rotate")):
+            self.app.sendEvent(self.canvas, QHelpEvent(QEvent.ToolTip, spot, self.canvas.mapToGlobal(spot)))
+            self.assertTrue(QToolTip.text().startswith(text), QToolTip.text())
+
+    def test_opening_a_vehicle_shows_all_of_it(self):
+        self.body_and_mesh()
+        fitted = self.canvas._limits()
+        saved = self.dir / "vehicle.assembly.json"
+        self.panel.save_recipe_path(saved)
+        self.canvas.fit_bounds([[0, 0, 0], [0.1, 0.1, 0.1]])
+        self.panel.load_recipe_path(saved)
+        self.wait()
+        np.testing.assert_allclose(self.canvas._limits(), fitted)
 
     def test_display_units_follow_the_placements_until_chosen(self):
         self.assertEqual(self.canvas.display_units, "Inches")
