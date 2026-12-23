@@ -3,13 +3,13 @@
     python matrix.py --out results/matrix.jsonl --refs /tmp/refs \
         --cases airfoil:1 airfoil:3 --methods dense hmatrix skeleton --threads 4 [--repeat 2]
 
-Results are appended; finished combinations are skipped, so an interrupted run
-continues. Fields are compared with the dense solution of the same case, saved
-under ``--refs`` by the first dense run. Without one (too large for dense LU)
-the H-matrix at its default 1e-12 is the reference. Run it on a quiet machine:
-the load average at the start of each run is recorded. ``skeleton@1e-7`` is one
-solve at that tolerance, returned whatever its error estimate.
-``hmatrix-batch64`` is the default backend with 64 instead of 256 angles at a
+Results are appended; runs that the file already holds are skipped, so an
+interrupted series continues. Fields are compared with the dense solution of the
+same case, saved under ``--refs`` by the first dense run. Without one (too large
+for dense LU) the H-matrix at its default 1e-12 is the reference. Run it on a
+quiet machine: the load average at the start of each run is recorded.
+``skeleton@1e-7`` is one solve at that tolerance, returned whatever its error
+estimate. ``hmatrix-batch64`` is the default backend with 64 instead of 256 angles at a
 time, as the skeleton solver takes at most 128. ``dense`` factors the whole
 matrix, for an independent reference; ``dense-mirror`` is what the package does,
 which splits symmetric scenes of 3,072 unknowns or more. ``+condition`` after any
@@ -23,6 +23,7 @@ import subprocess
 import sys
 
 HERE = Path(__file__).resolve().parent
+START = float(os.environ.get('GHOST_SKELETON_TOLERANCE', 1e-10))      # tolerance of the first attempt
 LOOSENED = ['--batch', '64', '--plugin', str(HERE/'loosened.py')+':install']
 for setting in ('tol=1e-8', 'leaf=64', 'rhs=1e-12', 'refine=1e-12', 'pre=1e-8', 'upgrade=1e-10'):
     LOOSENED += ['--param', setting]
@@ -62,11 +63,11 @@ def main():
     if out.exists():
         for line in out.read_text().splitlines():
             r = json.loads(line)
-            done.add((r['case'], r['label'], r['threads'], r['degree'], r['angles'], r['run']))
+            done.add((r['case'], r['label'], r['threads'], r['degree'], r['angles'], r['run'], r.get('start', 1e-10)))
     for run in range(a.repeat):
         for case in a.cases:
             for label in a.methods:
-                if (case, label, a.threads, a.degree, a.angles, run) in done:
+                if (case, label, a.threads, a.degree, a.angles, run, START) in done:
                     continue
                 method, environment, extra = method_of(label)
                 stem = '%s.p%d.%d' % (case.replace(':', '_'), a.degree, a.angles)
@@ -89,8 +90,8 @@ def main():
                 except subprocess.TimeoutExpired:
                     failure = 'timeout'
                 row = json.loads(report.read_text()) if report.exists() and not failure else dict(failure=failure)
-                row.update(case=case, label=label, threads=a.threads, degree=a.degree, angles=a.angles, run=run, load=load,
-                           reference=None if reference is None else reference.name)
+                row.update(case=case, label=label, threads=a.threads, degree=a.degree, angles=a.angles, run=run, start=START,
+                           load=load, reference=None if reference is None else reference.name)
                 with out.open('a') as f:
                     f.write(json.dumps(row)+'\n')
                 print(case, label, row.get('dofs'), '%.1f s' % row['seconds'] if 'seconds' in row else failure,

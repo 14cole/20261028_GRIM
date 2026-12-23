@@ -103,7 +103,7 @@ def cells(across, up, width=.12, height=.1):
     for left, right, ends in edges:
         line = np.array(ends if right else ends[::-1])*[width, height]
         segments.append(('5 0 0 %d %d' % (left, right) if left and right else '3 0 0 %d 0' % (left+right), line, False))
-    return scene(segments, (), ['%d %g -.05 1 0' % (i+1, eps) for i, eps in enumerate((4, 2.5, 3, 6, 5, 2)[:across*up])])
+    return scene(segments, (), ['%d %g -.05 1 0' % (i+1, (4, 2.5, 3, 6, 5, 2)[i % 6]+.1*(i//6)) for i in range(across*up)])
 
 
 def evidence_of(meta):
@@ -569,12 +569,13 @@ class Formulations(unittest.TestCase):
             ratio = (meta['channel_metadata'][channel]['condition_est_max']
                      / dense['channel_metadata'][channel]['condition_est_max'])
             self.assertTrue(.8 < ratio < 1.25, (channel, ratio))
-        # Pinned ends of sheets make up the largest columns of the inverse, and most of 26 blocks hold few tracers.
+        # Pinned ends of sheets make up the largest columns of the inverse, and most of 26 or 54 blocks hold few tracers.
         sheet = scene([('1 250 1 0 0', [[-.225, 0], [.225, 0]], False)], ['1 constant 1 5 0 0'])
-        for name, case, frequency, (low, high) in (
-                *((name, name, 3., (.3, 2.5)) for name in ('coated conductor', 'layers', 'zones', 'dielectric')),
-                ('ends of a sheet', sheet, 8., (.5, 2.5)), ('cells', cells(3, 2), 1., (.5, 2.5))):
-            meta, dense = self.check(case, frequency)
+        for name, case, frequency, degree, (low, high) in (
+                *((name, name, 3., 1, (.3, 2.5)) for name in ('coated conductor', 'layers', 'zones', 'dielectric')),
+                ('ends of a sheet', sheet, 8., 1, (.5, 2.5)), ('26 blocks', cells(3, 2), 1., 1, (.5, 2.5)),
+                ('54 blocks', cells(4, 3), .5, 2, (.5, 2.))):
+            meta, dense = self.check(case, frequency, degree=degree)
             for channel in ('VV', 'HH'):
                 ratio = (meta['channel_metadata'][channel]['condition_est_max']
                          / dense['channel_metadata'][channel]['condition_est_max'])

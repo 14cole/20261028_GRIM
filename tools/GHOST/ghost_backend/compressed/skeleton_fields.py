@@ -23,7 +23,8 @@ backward error above ``BACKWARD``. Otherwise it is repeated with more Gauss
 points and a tolerance 100 times smaller, down to 1e-11, before the default
 operator takes over. That operator also takes over when ``DOUBT`` times a
 requested condition number exceeds the limit of the quality gate, and when its
-memory plan is the smaller one. Its evidence says why.
+memory plan is the smaller one. Its evidence says why. The number is estimated
+only on request (``skeleton_condition``).
 """
 import functools
 import gc
@@ -42,7 +43,7 @@ SAFETY = 10.        # the estimate is a sample, up to 2.4 times too small on ran
 RESIDUAL = 5e-7     # half the default limit of the quality gate (residual_norm_max)
 CONDITION = 1e6     # its default limit of the condition number (condition_est_max)
 SURE = 5.           # of the estimate without signs, which was up to 2.9 times too small on 701 random fields
-DOUBT = 4.          # by which the sampled condition number may be too small: it was .27 to 3.4 times the exact one
+DOUBT = 3.          # by which the sampled condition number may be too small: 1 of 1,097 random scenes had less than a third
 SHIFT = .1          # largest relative change of the inverse for which first-order estimates count
 BACKWARD = 1e-11    # largest backward error of an elimination
 TIGHTEST = 1e-11
@@ -114,7 +115,7 @@ def condition_limit():
     """Limit of the quality gate for the condition number.
 
     Sampled numbers above a ``DOUBT``-th of it are left to the default operator,
-    which computes the exact one.
+    whose estimate does not depend on a sample.
     """
     return float(dict(_THRESHOLDS.get() or {}).get('condition_est_max', CONDITION))
 

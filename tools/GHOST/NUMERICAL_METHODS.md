@@ -780,16 +780,18 @@ has been admitted.
   was at most 2.9 times too small there.
 * `residual_norm_max` is the sampled residual of the exact equations for the
   represented solution, plus the backward error of the eliminations.
-* `condition_est_max` is sampled too, from sampled entries of the columns of
-  the sampled unknowns and of the same columns of the inverse. Up to 64 unknowns
-  at junctions and sheet ends are in the sample with certainty, because the
-  largest columns of the inverse are usually theirs. The number was 0.27 to 3.4
-  times the exact one on 1,096 random scenes. With more than fifty blocks of
-  unknowns, as in a grid of twelve dielectrics, it can be eight times too large.
-  If four times a requested number exceeds the limit of the quality gate,
-  the default operator takes over and computes the exact one. For very small
-  scenes the gate itself compares a rescaled number, so this check is the
-  stricter one. Certified and survey runs use the sampled number.
+* `condition_est_max` is sampled too, and only if it is requested, as the GUI,
+  certified and survey runs do. It is the number of the other backends: the 1-norm
+  condition number of the matrix after its rows, its columns and its blocks at
+  junctions have been scaled. The columns are those of the 64 to 128 unknowns
+  above. Up to 64 at junctions and sheet ends are among them with certainty,
+  because the largest columns of the inverse are usually theirs. The largest
+  sums over the columns of the matrix are exact, those of the inverse are
+  estimated from the sampled unknowns. On 1,097 random scenes the number was
+  0.27 to 2.2 times that of the dense backend, and less than a third of it once.
+  If three times the number exceeds the limit of the quality gate, the default
+  operator takes over. For very small scenes the gate itself compares a rescaled
+  number, so this check is the stricter one.
 * Rounding counts for scenes so weak that their fields are a million times
   smaller than what their unknowns could radiate, such as thin foam tubes. The
   rows of every elimination are scaled to one size for that reason, and the

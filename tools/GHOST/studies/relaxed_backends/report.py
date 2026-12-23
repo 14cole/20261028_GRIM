@@ -7,7 +7,8 @@
 with +condition), ``results/sweep.jsonl`` (methods skeleton@TOL) and
 ``results/first.jsonl`` (``GHOST_SKELETON_TOLERANCE`` changed) come from
 matrix.py, ``results/random.jsonl`` from fuzz.py and ``results/random_first.jsonl``
-from fuzz.py with ``GHOST_SKELETON_TOLERANCE`` changed.
+from fuzz.py with ``GHOST_SKELETON_TOLERANCE`` changed. ``results/random_new.jsonl``
+has seeds that were drawn after the last change of the solver.
 A star marks solves that the skeleton solver left to the default backend.
 """
 import argparse
@@ -22,7 +23,7 @@ RESULTS = HERE/'results'
 NAMES = {'dense': 'Dense LU', 'hmatrix': 'H-matrix (default)', 'hmatrix-batch64': 'H-matrix, 64 angles at a time',
          'skeleton': 'Skeleton'}
 VARIANTS = {'hmatrix-batch64': 'as it is, 64 angles at a time', 'hmatrix-loosened': 'loosened to 1e-8',
-            'hmatrix-single': 'single precision'}
+            'hmatrix-single': 'single precision', 'skeleton': 'Skeleton'}
 COLORS = {'skeleton': '#257de0', 'hmatrix': '#f47230', 'hmatrix-batch64': '#00b894', 'dense': '#6a4ce2'}
 MARKS = {'skeleton': 'o', 'hmatrix': 's', 'hmatrix-batch64': 'D', 'dense': '^'}
 CROWDED = ('layers', 'plates', 'comb')
@@ -157,33 +158,48 @@ def tables():
         starts.setdefault(r['start'], []).append(r)
     if len(starts) > 1:
         print('\n### Random problems by the tolerance of the first attempt\n')
-        print('| first attempt | scenes | served by the skeleton solver | solved twice or more | compared with dense LU | largest error, dB | largest error over estimate |')
-        print('|---:|---:|---:|---:|---:|---:|---:|')
+        print('| first attempt | scenes | solved twice or more | compared with dense LU | largest error, dB | largest error over estimate |')
+        print('|---:|---:|---:|---:|---:|---:|')
         for start, rows in sorted(starts.items()):
             served = [r for r in rows if r.get('backend') == 'cpu_skeleton']
             known = [(max(r['error_db']), guard(r)) for r in served if 'error_db' in r]
-            print('| %.0e | %d | %d | %d | %d | %.0e | %.2f |' % (start, len(rows), len(served), sum(max(r['solves']) > 1 for r in served), len(known),
+            print('| %.0e | %d | %d | %d | %.0e | %.2f |' % (start, len(rows), sum(max(r['solves']) > 1 for r in served), len(known),
                   max(e for e, _ in known), max(e/g for e, g in known if e > 1e-9)))
-    if fuzz:
-        print('\n### Random problems at default settings\n')
-        print('| family | scenes | compared with dense LU | served by the skeleton solver | median error, dB | 99 % | largest | above 1e-4 dB | above the estimate |')
-        print('|---|---:|---:|---:|---:|---:|---:|---:|---:|')
-        families = {'bodies of all kinds': (0, 10000), 'arrays of small bodies': (10000, 20000),
-                    'uneven panels': (20000, 30000), 'walls about one panel thick': (30000, 40000),
-                    'weak foam tubes and tiny bodies': (40000, 10**9)}
-        rows_of = {name: [r for r in fuzz if low <= r['seed'] < high and r['frequency'] == 1] for name, (low, high) in families.items()}
-        rows_of['near a resonance (seed 150)'] = [r for r in fuzz if r['frequency'] != 1]
-        for name, rows in rows_of.items():
-            served = [r for r in rows if r.get('backend') == 'cpu_skeleton' and 'error_db' in r]
-            use = [max(r['error_db']) for r in served]
-            if rows:
-                print('| %s | %d | %d | %d | %.0e | %.0e | %.0e | %d | %d |' % (name, len(rows), sum('error_db' in r for r in rows),
-                      sum(r.get('backend') == 'cpu_skeleton' for r in rows), np.median(use), np.quantile(use, .99), max(use),
-                      sum(e > 1e-4 for e in use), sum(e > max(guard(r), 1e-10) for e, r in zip(use, served))))
-        ratio = np.concatenate([np.divide(r['quality']['condition'], r['dense_quality']['condition']) for r in fuzz
-                                if r.get('backend') == 'cpu_skeleton' and 'dense_quality' in r])
-        print('\nSampled over exact condition number: %.2f to %.1f, 98 %% of %d within %.2f and %.1f, median %.2f' % (
-            ratio.min(), ratio.max(), len(ratio), *np.quantile(ratio, [.01, .99]), np.median(ratio)))
+    for title, name in (('Random problems at default settings', 'random.jsonl'), ('New random problems at default settings', 'random_new.jsonl')):
+        if load(name):
+            families(title, load(name))
+
+
+def families(title, fuzz):
+    """Errors of random scenes by kind, and their condition numbers."""
+    print('\n### %s\n' % title)
+    print('| family | scenes | compared with dense LU | served by the skeleton solver | median error, dB | 99 % | largest | above 1e-4 dB | above the estimate |')
+    print('|---|---:|---:|---:|---:|---:|---:|---:|---:|')
+    seeds = {'bodies of all kinds': (0, 10000), 'arrays of small bodies': (10000, 20000), 'uneven panels': (20000, 30000),
+             'walls about one panel thick': (30000, 40000), 'weak foam tubes and tiny bodies': (40000, 10**9)}
+    rows_of = {name: [r for r in fuzz if low <= r['seed'] < high and r['frequency'] == 1] for name, (low, high) in seeds.items()}
+    rows_of['near a resonance (seed 150)'] = [r for r in fuzz if r['frequency'] != 1]
+    for name, rows in rows_of.items():
+        served = [r for r in rows if r.get('backend') == 'cpu_skeleton' and 'error_db' in r]
+        use = [max(r['error_db']) for r in served]
+        if rows:
+            print('| %s | %d | %d | %d | %.0e | %.0e | %.0e | %d | %d |' % (name, len(rows), sum('error_db' in r for r in rows),
+                  sum(r.get('backend') == 'cpu_skeleton' for r in rows), np.median(use), np.quantile(use, .99), max(use),
+                  sum(e > 1e-4 for e in use), sum(e > max(guard(r), 1e-10) for e, r in zip(use, served))))
+    served = [r for r in fuzz if r.get('backend') == 'cpu_skeleton']
+    known = [r for r in served if 'error_db' in r]
+    left = [r for r in fuzz if r.get('backend') not in (None, 'cpu_skeleton')]
+    reasons = [r['fallback'][0] for r in left]
+    print('\n%d scenes, %d compared; %d served, %d of them solved twice; %d served and compared, largest error over estimate %.2f' % (
+        len(fuzz), sum('error_db' in r for r in fuzz), len(served), sum(max(r['solves']) > 1 for r in served), len(known),
+        max(max(r['error_db'])/guard(r) for r in known if max(r['error_db']) > 1e-9)))
+    print('%d handed over (%d for the error, %d for the condition number), %d compared, %d of them above 1e-4 dB, up to %.0e; %d failed' % (
+        len(left), sum('Estimated error' in x for x in reasons), sum('condition number' in x for x in reasons),
+        sum('error_db' in r for r in left), sum(max(r['error_db']) > 1e-4 for r in left if 'error_db' in r),
+        max(max(r['error_db']) for r in left if 'error_db' in r), sum('exception' in r for r in fuzz)))
+    ratio = np.array([max(r['quality']['condition'])/max(r['dense_quality']['condition']) for r in known])
+    print('Sampled over exact condition number, larger one of both polarizations: %.2f to %.1f, 90 %% of %d within %.2f and %.1f, median %.2f' % (
+        ratio.min(), ratio.max(), len(ratio), *np.quantile(ratio, [.05, .95]), np.median(ratio)))
 
 
 def style(ax):

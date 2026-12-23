@@ -14,7 +14,7 @@ seeds from 30000 on skins, shells, slots and bars about one panel thick, and
 seeds from 40000 on scatterers so weak that rounding counts: thin foam tubes and
 tiny bodies.
 ``--frequency`` solves the scene at another frequency than the 1 GHz it is
-drawn for.
+drawn for. Scenes that ``--out`` already holds are skipped.
 """
 import argparse
 import json
@@ -243,11 +243,17 @@ def main():
         import tuned
         tuned.install(argparse.Namespace(param=dict(x.split('=', 1) for x in a.param)))
     os.environ.update(GHOST_2D_MIRROR_LU='0', GHOST_HMATRIX_MIN_UNKNOWNS='0')
+    start, done = float(os.environ.get('GHOST_SKELETON_TOLERANCE', 1e-10)), set()
+    if a.out and os.path.exists(a.out):
+        with open(a.out) as f:
+            done = {(r['seed'], r['frequency'], r.get('start', 1e-10)) for r in map(json.loads, f)}
     for seed in range(a.first, a.first+a.count):
+        if (seed, a.frequency, start) in done:
+            continue
         text, words, degree = geometry(seed)
         if a.show:
             print(text); continue
-        row = dict(seed=seed, degree=degree, frequency=a.frequency, problem=words)
+        row = dict(seed=seed, start=start, degree=degree, frequency=a.frequency, problem=words)
 
         def quality(meta):
             channels = meta.get('channel_metadata') or {'': meta}
