@@ -125,8 +125,9 @@ class InverseCandidate:
 # treats components 2..N as spherical inclusions dilute in component 1 (the
 # host/binder) and is the right model for low-to-moderate filler loading;
 # Bruggeman is the symmetric self-consistent effective medium and stays
-# sensible at high loading where no component is clearly "the host". All rules
-# are applied to eps and mu independently.
+# sensible at high loading where no component is clearly "the host". Each rule
+# is applied to eps and mu independently, except Wiener series: a wave with E
+# normal to the laminae has H in their plane, so mu takes the parallel mean.
 MIX_RULE_LINEAR = "linear"
 MIX_RULE_HARMONIC = "harmonic"
 MIX_RULE_LOG = "log"
@@ -178,10 +179,12 @@ MIX_RULE_DESCRIPTIONS = {
         "do not have a simple upper/lower ordering."
     ),
     MIX_RULE_HARMONIC: (
-        "Harmonic Wiener expression; exact for ideal laminae with the applied "
-        "field normal to the layers. It is the classical lower bound for "
-        "positive-real quasistatic scalar properties, but complex lossy values "
-        "do not have a simple upper/lower ordering."
+        "Exact for ideal laminae with the electric field normal to the layers: "
+        "harmonic mean for permittivity. The magnetic field of that wave lies "
+        "in the layers, so permeability uses the arithmetic mean. The harmonic "
+        "mean is the classical lower bound for positive-real quasistatic scalar "
+        "properties, but complex lossy values do not have a simple upper/lower "
+        "ordering."
     ),
 }
 
@@ -873,8 +876,9 @@ def combine_mix(
         raise ValueError(
             "Maxwell-Garnett requires material 1 to have a non-zero continuous host fraction."
         )
+    mu_rule = MIX_RULE_LINEAR if rule_norm == MIX_RULE_HARMONIC else rule_norm
     eps_out = _combine_columns(eps_cols, fractions, rule_norm)
-    mu_out = _combine_columns(mu_cols, fractions, rule_norm)
+    mu_out = _combine_columns(mu_cols, fractions, mu_rule)
     for value in eps_out:
         _validate_effective_value(value, "Mixed epsilon")
     for value in mu_out:
@@ -1163,6 +1167,38 @@ def validate_anisotropic_oblique_model(
         )
 
 
+# In-plane |mu - 1| accepted as nonmagnetic. Covers ordinary measurement noise.
+NONMAGNETIC_MU_TOL = 0.02
+
+
+def validate_directional_permeability(
+    layers: list[LoadedLayer], theta_deg: float, wave_pol: str, f_ghz: list[float]
+) -> None:
+    """Refuse oblique TE when a magnetic directional layer omits mu_z.
+
+    TE has ``kz^2 = k0^2 eps_y mu_x - kx^2 mu_x/mu_z``: the dual of the missing
+    ``eps_z`` for TM. Nonmagnetic layers have mu_z = 1 and remain exact. Both
+    measured axes are checked, only at the requested frequencies.
+    """
+    if str(wave_pol).strip().lower() != "te" or abs(float(theta_deg)) <= 1e-12:
+        return
+    for index, layer in enumerate(layers, start=1):
+        if layer.is_sheet or not layer.anisotropic:
+            continue
+        for table in (layer.table_0deg, layer.table_90deg):
+            if isinstance(table, ConstantMaterial):
+                mu_values = [table.mu_r]
+            else:
+                mu_values = interp_complex_many(f_ghz, table.freq_ghz, table.mu_r)
+            if any(abs(mu - 1.0) > NONMAGNETIC_MU_TOL for mu in mu_values):
+                raise ValueError(
+                    f"Layer {index}: oblique TE is not supported for magnetic "
+                    "directional layers because out-of-plane permeability is "
+                    "unknown. Use normal incidence, a nonmagnetic directional "
+                    "material, or an isotropic layer."
+                )
+
+
 def build_uncertainty_scales(cfg: UncertaintyConfig) -> list[tuple[float, float, float]]:
     if not cfg.enabled:
         return [(1.0, 1.0, 1.0)]
@@ -1334,6 +1370,7 @@ def prepare_layer_wave_terms_many(
     if wave_pol not in {"te", "tm"}:
         raise ValueError(f"Unsupported wave polarization: {wave_pol}")
     validate_anisotropic_oblique_model(layers, theta_deg, wave_pol)
+    validate_directional_permeability(layers, theta_deg, wave_pol, f_ghz)
     if prepared_properties is not None and len(prepared_properties) != len(layers):
         raise ValueError("Prepared material properties do not match the layer stack.")
 
@@ -1838,15 +1875,25 @@ def align_phase_degrees(value_deg: float, reference_deg: float) -> float:
     return reference + delta
 
 
+# Absorption is 1 - |Gamma|^2 - T, so a lossless stack leaves only rounding.
+# Near-grazing incidence amplifies it to about 1e-11; a real power imbalance is
+# far larger. Gain media are already rejected when materials are loaded.
+POWER_BALANCE_TOL = 1e-9
+
+
+def _power_balance_error(x: float) -> ValueError:
+    return ValueError(
+        f"Computed absorption fraction {x:g} is outside [0, 1] by more than "
+        f"rounding ({POWER_BALANCE_TOL:g}). Reflected, transmitted and absorbed "
+        "power do not balance for this stack."
+    )
+
+
 def _db_from_power(x: float) -> float:
     if not math.isfinite(x):
         raise ValueError("Power fraction is non-finite.")
-    tolerance = 256.0 * math.ulp(1.0)
-    if x < -tolerance or x > 1.0 + tolerance:
-        raise ValueError(
-            f"Computed absorption fraction {x:g} is outside [0, 1]. "
-            "Check material passivity and numerical conditioning."
-        )
+    if x < -POWER_BALANCE_TOL or x > 1.0 + POWER_BALANCE_TOL:
+        raise _power_balance_error(x)
     x = min(1.0, max(0.0, x))
     return 10.0 * math.log10(max(x, 1e-15))
 
@@ -1855,13 +1902,9 @@ def _db_from_power_many(x: "np.ndarray") -> "np.ndarray":
     values = np.asarray(x, dtype=float)
     if not np.all(np.isfinite(values)):
         raise ValueError("Power fraction contains non-finite values.")
-    tolerance = 256.0 * np.finfo(float).eps
-    if np.any(values < -tolerance) or np.any(values > 1.0 + tolerance):
-        bad = values[(values < -tolerance) | (values > 1.0 + tolerance)][0]
-        raise ValueError(
-            f"Computed absorption fraction {float(bad):g} is outside [0, 1]. "
-            "Check material passivity and numerical conditioning."
-        )
+    bad = values[(values < -POWER_BALANCE_TOL) | (values > 1.0 + POWER_BALANCE_TOL)]
+    if bad.size:
+        raise _power_balance_error(float(bad[0]))
     values = np.clip(values, 0.0, 1.0)
     return 10.0 * np.log10(np.maximum(values, 1e-15))
 
@@ -2136,6 +2179,7 @@ def compute_angle_metrics(
     f_ghz = _validate_frequency_ghz(f_ghz)
     theta_deg = validate_incidence_angle(theta_deg)
     validate_anisotropic_oblique_model(layers, theta_deg, wave_pol)
+    validate_directional_permeability(layers, theta_deg, wave_pol, [f_ghz])
     z0 = ambient_wave_impedance(theta_deg, wave_pol)
 
     # Metal-backed reflection.

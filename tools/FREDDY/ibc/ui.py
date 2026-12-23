@@ -307,7 +307,8 @@ choose <b>Analyze all combinations</b>. Each configured combination is evaluated
 no seed or refinement is needed.</li>
 </ol>
 <p><b>Scope:</b> results are planar reflection/transmission properties, not finite-object RCS.
-Directional materials support measured principal axes only.</p>
+Directional materials support measured principal axes only, and oblique incidence
+only for TE with nonmagnetic layers.</p>
 """
 
 # --- GRIM blue/slate palette --------------------------------------------
@@ -5386,7 +5387,7 @@ class ImpedanceGui(ProjectStateMixin, AnalysisWorkflowMixin, InverseResultsMixin
                 na = sweep_count(a_start, a_stop, a_step)
             compare_both = len(pols) > 1
             if 'tm' in pols and any(layer.anisotropic for layer in layer_snapshot) and a_stop > 1e-12:
-                raise ValueError('Oblique TM is not supported by the directional two-axis material model. Select TE or use isotropic layers.')
+                raise ValueError('Oblique TM is not supported by the directional two-axis material model. Select TE (nonmagnetic directional layers only) or use isotropic layers.')
             validate_analysis_grid(nf, na, layer_count=len(layer_snapshot),
                                    uncertainty=uncertainty.enabled,
                                    polarizations=2 if compare_both else 1, label="Off Angle")
