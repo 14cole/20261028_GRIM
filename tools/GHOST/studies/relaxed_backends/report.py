@@ -182,10 +182,12 @@ def tables():
             less = [math.exp(np.mean([math.log(r[k]/first[1e-10][c][k]) for c, r in rows.items()])) for k in ('seconds', 'cpu_seconds', 'peak_mib')]
             print('| %.0e | %d | %d | %s |' % (start, len(rows), sum(r['factors'][0]['compressed']['solves'] > 1 for r in rows.values()),
                                                ' | '.join('%.2f×' % x for x in less)))
-    fuzz = load('random.jsonl')
-    starts = {1e-10: fuzz}
+    starts = {}
     for r in load('random_first.jsonl'):
         starts.setdefault(r['start'], []).append(r)
+    same = {(r['seed'], r['frequency']) for rows in starts.values() for r in rows}
+    if same:
+        starts[1e-10] = [r for r in load('random.jsonl') if (r['seed'], r['frequency']) in same]
     if len(starts) > 1:
         print('\n### Random problems by the tolerance of the first attempt\n')
         print('| first attempt | scenes | solved twice or more | compared with dense LU | largest error, dB | largest error over estimate | of one polarization alone |')
@@ -198,8 +200,8 @@ def tables():
     for title, name in (('Random problems at default settings', 'random.jsonl'), ('New random problems at default settings', 'random_new.jsonl')):
         if load(name):
             families(title, load(name))
-    free = [r for name in ('random.jsonl', 'random_new.jsonl', 'random_condition.jsonl') for r in load(name)
-            if r.get('backend') == 'cpu_skeleton' and 'dense_quality' in r]
+    free = {(r['seed'], r['frequency']): r for name in ('random.jsonl', 'random_new.jsonl', 'random_condition.jsonl') for r in load(name)}
+    free = [r for r in free.values() if r.get('backend') == 'cpu_skeleton' and 'dense_quality' in r]
     if load('random_condition.jsonl'):
         print('\n### Condition numbers of random problems without a limit\n')
         for title, low, high in (('all', 0, math.inf), ('exact number above 1e5', 1e5, math.inf), ('exact number above the limit of 1e6', 1e6, math.inf)):
