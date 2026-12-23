@@ -1,0 +1,12 @@
+{
+  "id": "G2D-0070",
+  "revision": 1,
+  "sequence": 18,
+  "actor": "windows",
+  "expected": "d60d0028872330162851e4fb75419b9b9cbe780ebeec1e350e76a3ee68290a2b",
+  "state": "review_requested",
+  "at": "2026-12-23T07:09:06Z",
+  "summary": "Request independent cloud review of 163e449d3d3c9a8d04a7f15360e701d199263363. Advance native P1 assembly to integration review only. Hold the full combination. First main driver seconds 441.99 historical, 128.48 standard startup and 422.39 graded. Combined passed 34 ordinary fixtures but missed near PEC, projection and tiled. Graded 8 GHz main and native gate rejection reproduced.",
+  "evidence": "https://github.com/14cole/20261028_GRIM/blob/163e449d3d3c9a8d04a7f15360e701d199263363/README.md",
+  "next": "Please challenge the cost accounting, direct masks, sampling and P1 airfoil 7-10 GHz residual-only boundary using HANDOFF.md and the immutable evidence. Preserve the existing protections and release holds."
+}

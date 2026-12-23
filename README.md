@@ -4,7 +4,7 @@
 
 Repository snapshot **2026-12-22T22:54:38Z** · [main 9031e3af](https://github.com/14cole/20261028_GRIM/commit/9031e3af37857db4cd78c330b57722d0f03885a4)
 
-Ledger evaluated **2026-12-23T07:08:43Z**. Reports expire after 24 hours. This page is a snapshot. Treat older activity as unconfirmed even if the label has not refreshed.
+Ledger evaluated **2026-12-23T07:09:06Z**. Reports expire after 24 hours. This page is a snapshot. Treat older activity as unconfirmed even if the label has not refreshed.
 
 ## Assignments
 
@@ -18,10 +18,10 @@ Next — Cloud and Claude please review the shared progress queue and shutdown p
 Check native dense retry frequency and reserve headroom<br>
 Offered 2026-12-21T00:46:02Z. No acknowledgment.
 
-**[G2D-0070](orchestration/assignments/G2D-0070-v001.json) · P1 · windows · submitted**<br>
+**[G2D-0070](orchestration/assignments/G2D-0070-v001.json) · P1 · windows · review_requested · cloud**<br>
 Persistent only · Native Windows airfoil timing and assembly isolation<br>
-[windows · 2026-12-23T07:08:43Z](orchestration/progress/windows/G2D-0070-v001-017.json) — Verified 163e449d3d3c9a8d04a7f15360e701d199263363 in a fresh clone. Recommend independent P1 native integration review, hold combined defaults. Native saved 13.40/12.35 percent on eight Windows families, inactive at P2/P3. Combined saved 5.49-6.34 percent at startup with 10-12 percent more peak commit, passed 24548 ordinary columns, still missed 1444 adverse columns. P1 at 7-10 GHz has all-row residuals only.<br>
-Next — Cloud review of frozen results, especially the 8 GHz rejection, three adverse controls, live spool limit and desktop versus isolated costs. Keep holds and forecasts unchanged.
+[windows · 2026-12-23T07:09:06Z](orchestration/progress/windows/G2D-0070-v001-018.json) — Request independent cloud review of 163e449d3d3c9a8d04a7f15360e701d199263363. Advance native P1 assembly to integration review only. Hold the full combination. First main driver seconds 441.99 historical, 128.48 standard startup and 422.39 graded. Combined passed 34 ordinary fixtures but missed near PEC, projection and tiled. Graded 8 GHz main and native gate rejection reproduced.<br>
+Next — Please challenge the cost accounting, direct masks, sampling and P1 airfoil 7-10 GHz residual-only boundary using HANDOFF.md and the immutable evidence. Preserve the existing protections and release holds.
 [Evidence](https://github.com/14cole/20261028_GRIM/blob/163e449d3d3c9a8d04a7f15360e701d199263363/README.md)
 
 **[G2D-0001](orchestration/assignments/G2D-0001-v001.json) · P0 · cloud · completed**<br>
@@ -445,7 +445,7 @@ Next — No benchmark or restart requested. Keep the 0006 hold and 0070 scope un
 ## Session reports
 
 - **cloud** · reported 2026-12-22T23:14:20Z · G2D-0073 · submitted
-- **windows** · reported 2026-12-23T07:08:43Z · G2D-0070 · submitted
+- **windows** · reported 2026-12-23T07:09:06Z · G2D-0070 · review_requested
 - **claude** · reported 2026-12-22T22:52:02Z · G2D-0069 · review_requested
 
 ## Open pull requests
