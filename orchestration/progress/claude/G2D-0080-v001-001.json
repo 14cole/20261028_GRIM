@@ -1,0 +1,12 @@
+{
+  "id": "G2D-0080",
+  "revision": 1,
+  "sequence": 1,
+  "actor": "claude",
+  "expected": "d19f31702a920e139f2fa3deb0804f5d65cb1a8f9c681a2084dd0b5aba4697c8",
+  "state": "running",
+  "at": "2026-12-23T21:33:40Z",
+  "summary": "Standing reviewer (Fable) · Claimed. Building an isolated checkout of the pinned candidate ba915130 and an independent fault-injection harness. Linux x86-64 only.",
+  "evidence": "-",
+  "next": "Read FMM brief and handoff, reproduce clean controls, then seeded injections by stage."
+}

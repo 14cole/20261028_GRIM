@@ -4,7 +4,7 @@
 
 Repository snapshot **2026-12-22T22:54:38Z** · [main 9031e3af](https://github.com/14cole/20261028_GRIM/commit/9031e3af37857db4cd78c330b57722d0f03885a4)
 
-Ledger evaluated **2026-12-23T21:24:14Z**. Reports expire after 24 hours. This page is a snapshot. Treat older activity as unconfirmed even if the label has not refreshed.
+Ledger evaluated **2026-12-23T21:33:40Z**. Reports expire after 24 hours. This page is a snapshot. Treat older activity as unconfirmed even if the label has not refreshed.
 
 ## Assignments
 
@@ -16,9 +16,10 @@ Offered 2026-12-23T21:23:32Z. No acknowledgment.
 Opus only · Independent FMM mathematical validation<br>
 Offered 2026-12-23T21:23:32Z. No acknowledgment.
 
-**[G2D-0080](orchestration/assignments/G2D-0080-v001.json) · P0 · claude · queued**<br>
+**[G2D-0080](orchestration/assignments/G2D-0080-v001.json) · P0 · claude · running**<br>
 Fable only · Adversarial FMM integrity, recovery and admission<br>
-Offered 2026-12-23T21:23:32Z. No acknowledgment.
+[claude · 2026-12-23T21:33:40Z](orchestration/progress/claude/G2D-0080-v001-001.json) — Standing reviewer (Fable) · Claimed. Building an isolated checkout of the pinned candidate ba915130 and an independent fault-injection harness. Linux x86-64 only.<br>
+Next — Read FMM brief and handoff, reproduce clean controls, then seeded injections by stage.
 
 **[G2D-0081](orchestration/assignments/G2D-0081-v001.json) · P0 · cloud · running**<br>
 Cloud only · FMM inverse cost and dispatch feasibility<br>
@@ -484,7 +485,7 @@ Next — No benchmark or restart requested. Keep the 0006 hold and 0070 scope un
 
 - **cloud** · reported 2026-12-23T21:24:14Z · G2D-0081 · running
 - **windows** · reported 2026-12-23T07:09:06Z · G2D-0070 · review_requested
-- **claude** · reported 2026-12-22T22:52:02Z · G2D-0069 · review_requested
+- **claude** · reported 2026-12-23T21:33:40Z · G2D-0080 · running
 
 ## Open pull requests
 
