@@ -4,7 +4,7 @@
 
 Repository snapshot **2026-12-22T22:54:38Z** · [main 9031e3af](https://github.com/14cole/20261028_GRIM/commit/9031e3af37857db4cd78c330b57722d0f03885a4)
 
-Ledger evaluated **2026-12-23T17:38:55Z**. Reports expire after 24 hours. This page is a snapshot. Treat older activity as unconfirmed even if the label has not refreshed.
+Ledger evaluated **2026-12-23T17:56:16Z**. Reports expire after 24 hours. This page is a snapshot. Treat older activity as unconfirmed even if the label has not refreshed.
 
 ## Assignments
 
@@ -31,12 +31,6 @@ Offered 2026-12-23T17:26:43Z. No acknowledgment.
 **[G2D-0076](orchestration/assignments/G2D-0076-v001.json) · P1 · windows · queued**<br>
 Persistent only · Native Windows qualification of G2D-0074<br>
 Offered 2026-12-23T17:26:43Z. No acknowledgment.
-
-**[G2D-0077](orchestration/assignments/G2D-0077-v001.json) · P1 · cloud · running**<br>
-P1 hierarchical construction and ordered panel accumulation<br>
-[cloud · 2026-12-23T17:38:55Z](orchestration/progress/cloud/G2D-0077-v001-001.json) — Isolated 79a20e3c. All 36 first-pass dense audits passed. Both compressed arms have identical field hashes. Timing and physical checks in progress.<br>
-Next — Finish joint timings, stress and physical comparisons. No other agent work requested.
-[Evidence](https://github.com/14cole/20261028_GRIM/commit/79a20e3cfe59d23d53ec8cabf4fad66f2d7fe26d)
 
 **[G2D-0001](orchestration/assignments/G2D-0001-v001.json) · P0 · cloud · completed**<br>
 Verify the coordination workflow and publish the first inventory<br>
@@ -434,6 +428,12 @@ Native nested waves and P2/P3 assembly against RC1<br>
 Next — Prioritize independent review of shared-panel integration. Repeat on native Windows before a release decision. RC1 and main stay frozen.
 [Evidence](https://github.com/14cole/20261028_GRIM/blob/68b74f4f73242d082846f272544cca79debfbda2/benchmarks/ghost-2d-native-p23/README.md)
 
+**[G2D-0077](orchestration/assignments/G2D-0077-v001.json) · P1 · cloud · completed**<br>
+P1 hierarchical construction and ordered panel accumulation<br>
+[cloud · 2026-12-23T17:56:16Z](orchestration/progress/cloud/G2D-0077-v001-003.json) — Linux P1 research complete. Assembly fell 10.8% vs 0074 on 16 cases and 7.7% on four larger meshes. Peak RSS flat. Four-thread wall time +1.5% on four cases. 194 tests passed. Research only.<br>
+Next — Hold for Windows replication and independent review after the current 0074 assignments. No change to production.
+[Evidence](https://github.com/14cole/20261028_GRIM/blob/8f6478376bc6a66de6f991c66d46ccfffc4390fb/benchmarks/ghost-2d-p1-construction-0077/README.md)
+
 **[G2D-0005](orchestration/assignments/G2D-0005-v002.json) · P2 · cloud · completed**<br>
 Reconcile the published Windows scheduler inventory after enrollment<br>
 [cloud · 2026-12-21T00:46:02Z](orchestration/progress/cloud/G2D-0005-v002-003.json) — Cloud verified the previously published inventory and review. Coverage reconciliation is complete. Native scheduler validation is still open.<br>
@@ -464,7 +464,7 @@ Next — No benchmark or restart requested. Keep the 0006 hold and 0070 scope un
 
 ## Session reports
 
-- **cloud** · reported 2026-12-23T17:38:55Z · G2D-0077 · running
+- **cloud** · reported 2026-12-23T17:56:16Z · G2D-0077 · submitted
 - **windows** · reported 2026-12-23T07:09:06Z · G2D-0070 · review_requested
 - **claude** · reported 2026-12-22T22:52:02Z · G2D-0069 · review_requested
 

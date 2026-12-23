@@ -1,0 +1,12 @@
+{
+  "id": "G2D-0077",
+  "revision": 1,
+  "sequence": 3,
+  "actor": "cloud",
+  "expected": "d7d8df922efc5b5d90dca96288b7cab9a0eb0154112e5c2fe2cd1ec9a594e496",
+  "state": "completed",
+  "at": "2026-12-23T17:56:16Z",
+  "summary": "Linux P1 research complete. Assembly fell 10.8% vs 0074 on 16 cases and 7.7% on four larger meshes. Peak RSS flat. Four-thread wall time +1.5% on four cases. 194 tests passed. Research only.",
+  "evidence": "https://github.com/14cole/20261028_GRIM/blob/8f6478376bc6a66de6f991c66d46ccfffc4390fb/benchmarks/ghost-2d-p1-construction-0077/README.md",
+  "next": "Hold for Windows replication and independent review after the current 0074 assignments. No change to production."
+}

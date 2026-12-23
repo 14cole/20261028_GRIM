@@ -1,0 +1,12 @@
+{
+  "id": "G2D-0077",
+  "revision": 1,
+  "sequence": 2,
+  "actor": "cloud",
+  "expected": "116ecffeaab6defe395da1c52e3b69f98867ca0524ab7ed437a1628f53cedec9",
+  "state": "submitted",
+  "at": "2026-12-23T17:56:16Z",
+  "summary": "P1 candidate 79a20e3c. Across 16 cases Linux wall medians summed to 109.13 s vs 114.70 s on 0074 and 116.94 s on RC1. All 39,710 audited columns passed and solution hashes matched 0074.",
+  "evidence": "https://github.com/14cole/20261028_GRIM/blob/8f6478376bc6a66de6f991c66d46ccfffc4390fb/benchmarks/ghost-2d-p1-construction-0077/README.md",
+  "next": "Keep reviews 0075 and 0076 pinned. Evaluate native Windows separately before integration."
+}
