@@ -5,8 +5,8 @@
     python studies/fmm_backend/run_study.py angles --repeats 3
     python studies/fmm_backend/run_study.py tables         # print saved results
 
-Records are appended to ``results.jsonl`` beside this file; a measurement that
-is already there is skipped unless ``--again`` is given. Dense fields, which
+Records are appended to ``--results`` (default ``results.jsonl`` beside this
+file); a measurement that is already there is skipped unless ``--again`` is given. Dense fields, which
 the other backends are compared with, go to a temporary folder.
 """
 import argparse
@@ -145,10 +145,13 @@ def tables():
 
 
 def main():
+    global RESULTS
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument('section', choices=(*SECTIONS, 'full', 'tables'))
     p.add_argument('--repeats', type=int, default=1); p.add_argument('--again', action='store_true')
+    p.add_argument('--results', type=Path, default=RESULTS)
     a = p.parse_args()
+    RESULTS = a.results.resolve()
     if a.section != 'tables':
         execute([j for name, jobs in SECTIONS.items() if name != 'quick' for j in jobs]
                 if a.section == 'full' else SECTIONS[a.section], a.repeats, a.again)
