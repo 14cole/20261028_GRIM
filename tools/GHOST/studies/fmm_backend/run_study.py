@@ -103,22 +103,24 @@ def brief(r):
 
 def best(records):
     """Fastest repeat of each command, with the worst field error of them all."""
-    chosen, errors = {}, {}
+    groups = {}
     for r in records:
         identity = (r['command'], r.get('method'), r.get('inverse'), r.get('width'), r.get('engine'), r.get('fmm_tolerance'))
-        if identity not in chosen or r.get('seconds', 1e99) < chosen[identity].get('seconds', 1e99):
-            chosen[identity] = dict(r, repeats=0)
-        chosen[identity]['repeats'] += 1
-        if isinstance(r.get('field_error'), list):
-            errors[identity] = np.maximum(errors.get(identity, 0.), r['field_error']).tolist()
-            chosen[identity]['against'] = r.get('against') or 'dense'
-    return [dict(r, field_error=errors.get(k, r.get('field_error', []))) for k, r in chosen.items()]
+        groups.setdefault(identity, []).append(r)
+    chosen = []
+    for group in groups.values():
+        fastest = dict(min(group, key=lambda r: r.get('seconds', 1e99)), repeats=len(group),
+                       against=next((r['against'] for r in group if r.get('against')), 'dense'))
+        errors = [r['field_error'] for r in group if r.get('field_error') is not None]
+        fastest['field_error'] = np.max(errors, axis=0).tolist() if errors else []
+        chosen.append(fastest)
+    return chosen
 
 
 def compared(r):
     if r['field_error']:
         return '/'.join('%.0e' % v for v in r['field_error'])+('' if r['against'] == 'dense' else ' (against '+r['against']+')')
-    return 'reference' if r['label'] in ('dense', r.get('against')) else 'not compared'
+    return 'reference' if r['label'] == r['against'] else 'not compared'
 
 
 def tables():
