@@ -359,7 +359,7 @@ class PointSampling(BuildFiles):
 
         self.assertIsNone(advisory((2.0, 2.0)))
         self.assertRegex(advisory((10.0, 1.0)), r"'cavity'.* at 10 GHz \(10 deg in azimuth\).* near 5%")
-        self.assertRegex(advisory((15.0, 15.0), radius=0.06), "40% of its peak or more")
+        self.assertRegex(advisory((15.0, 15.0), radius=0.06), "25% of its peak or more")
         self.assertRegex(advisory((1.0, 90.0)), "only two elevations are stored")
         self.assertIsNone(advisory((1.0, 90.0), (0.0, 0.0)))
 
@@ -387,6 +387,54 @@ class PointSampling(BuildFiles):
                              point_datasets={"cavity": str(response)})
             coarse = [text for text in plan.validation_warnings if "too far apart" in text]
             self.assertEqual(len(coarse), count, coarse)
+
+
+class LineSampling(BuildFiles):
+    """A line response that is too coarse to interpolate must say so."""
+
+    def strip(self, step, width=0.06, offset=0.0):
+        """A flat strip, solved ``offset`` metres away from the 2-D origin."""
+        angles = np.arange(0.0, 180.0 + step / 2, step)
+        turn = np.exp(4j * np.pi * GHZ * 1e9 / C0 * offset * np.cos(np.radians(angles)))
+        tm, te = (part[:, 0] * turn for part in plate_strip(width, angles, np.array([GHZ])))
+        return SeamCoefficients(GHZ, angles, tm, 0.4 * te)
+
+    def test_estimate_follows_the_real_interpolation_error(self):
+        for offset, read in ((0.0, (0.0, 180.0)), (0.05, (0.0, 180.0)), (0.05, (20.0, 60.0))):
+            exact, looks = self.strip(0.02, offset=offset), np.linspace(*read, 3001)
+            wanted = exact.sample(looks)
+            for step in (1.0, 2.0, 5.0, 10.0):
+                with self.subTest(offset=offset, read=read, step=step):
+                    coarse = self.strip(step, offset=offset)
+                    used = (coarse.phi_deg >= read[0]) & (coarse.phi_deg <= read[1])
+                    peak = np.abs(coarse.dA_tm[used]).max()
+                    real = max(np.abs(a - b).max() for a, b in zip(coarse.sample(looks), wanted)) / peak
+                    estimate, found_step = fields.line_response_sampling(coarse, read)
+                    self.assertAlmostEqual(found_step, step)
+                    self.assertLess(real, 0.3)
+                    self.assertGreater(estimate, 0.75 * real)
+                    self.assertLess(estimate, 2.0 * real + 1e-3)
+
+    def test_only_the_angles_that_are_read_count(self):
+        # Fine where the lines look, one wide gap elsewhere.
+        angles = np.concatenate([[0.0], np.arange(60.0, 121.0, 1.0), [180.0]])
+        whole = self.strip(1.0)
+        response = SeamCoefficients(GHZ, angles, *whole.sample(angles))
+        self.assertIsNone(workflow.line_sampling_advisory("gap", [(response, 60.0, 120.0)]))
+        self.assertIn("(60 deg in cut angle)",
+                      workflow.line_sampling_advisory("gap", [(response, 50.0, 120.0)]))
+        self.assertIsNone(workflow.line_sampling_advisory("gap", []))
+
+    def test_validation_reports_a_coarse_response_once(self):
+        body = self.body("body.grim", np.arange(0.0, 360.0, 45.0))
+        for step, count in ((20.0, 1), (2.0, 0)):
+            response = self.strip(step, offset=0.05)
+            write_line_response(self.dir / "seam.grim", response.phi_deg, [GHZ],
+                                response.dA_tm[:, None], response.dA_te[:, None])
+            coarse = [text for text in self.plan(body).validation_warnings if "too far apart" in text]
+            self.assertEqual(len(coarse), count, coarse)
+            for text in coarse:
+                self.assertRegex(text, r"^Line response 'seam'.*20 deg in cut angle")
 
 
 class FullBuild(BuildFiles):

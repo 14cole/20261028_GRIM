@@ -1122,7 +1122,9 @@ such as -180 to 180 and 0 to 360. Intersect keeps only exact shared samples and 
 summary states "N of M samples kept" for each input; a lone `HV` label is
 matched to a lone `VH` label (reciprocity) and the alias is recorded, while an
 input holding both cross-pols is matched exactly. Interpolate is only for
-Power + children and resamples their power, never their I/Q. Untagged leaves
+Power + children and resamples their power, never their I/Q. It leaves out values
+beyond any input's range or in a hole of its sweep (two or more samples missing
+next to regular steps), and the build summary says how many. Untagged leaves
 default to Power +; a dataset tagged `combine_role=coherent` (including every
 GRIM coherent-subtract delta) defaults to Field +. The build summary also
 flags a Power + leaf that carries complete phase, a Field + contributor whose

@@ -2888,7 +2888,7 @@ class BuildDialog(QDialog):
         )
         self._radio_interp = QRadioButton(
             "Interpolate — power-only builds; resample onto a common grid "
-            "(no extrapolation)."
+            "(nothing beyond a part's range or in a hole of its sweep)."
         )
         self._radio_strict = QRadioButton(
             "Strict — require every part to hold exactly the same samples (error if any differs)."
@@ -3155,6 +3155,45 @@ def _with_azimuth_rows(grid, rows, azimuths):
     )
 
 
+# A gap this many times wider than the steps around it is a hole in a sweep: one
+# missing sample is interpolated across, two or more are not.
+_HOLE_STEPS = 2.5
+
+
+def _sweep_holes(ordered) -> np.ndarray:
+    """Which intervals of an increasing axis are holes, not a coarse step.
+
+    The two steps on either side set the scale, so a sweep may change from fine
+    to coarse. Two of them must be comparable: with one, a lone sample between
+    two holes would make each hole look usual beside the other. An end step is
+    taken to go on once past the end, so two coarse steps there are enough and
+    two samples alone are never a hole.
+    """
+
+    steps = np.diff(ordered)
+    around = np.concatenate([[0.0], steps[:1], steps, steps[-1:], [0.0]])
+    beside = np.stack([around[:-4], around[1:-3], around[3:-1], around[4:]])
+    return steps > _HOLE_STEPS * np.sort(beside, axis=0)[-2]
+
+
+def _covered_by_sweep(axis, wanted, tolerance, widest=np.inf) -> np.ndarray:
+    """Which wanted values lie on a sample or between two that belong together.
+
+    ``widest`` is the largest gap to interpolate across; holes never are.
+    """
+
+    ordered = np.sort(axis)
+    if len(ordered) < 2:
+        return np.abs(wanted - ordered[0]) <= tolerance
+    right = np.clip(np.searchsorted(ordered, wanted), 1, len(ordered) - 1)
+    low, high = ordered[right - 1], ordered[right]
+    joined = ~_sweep_holes(ordered)[right - 1] & (high - low <= widest)
+    return (
+        (np.minimum(np.abs(wanted - low), np.abs(wanted - high)) <= tolerance)
+        | (joined & (wanted > low) & (wanted < high))
+    )
+
+
 def _match_azimuth_turns(grids, names, axis_mode: str) -> tuple[list, list[str]]:
     """Number every input's azimuths as the first input does.
 
@@ -3185,9 +3224,10 @@ def _match_azimuth_turns(grids, names, axis_mode: str) -> tuple[list, list[str]]
             if own.min() <= target.min() + tolerance and own.max() >= target.max() - tolerance:
                 continue
             # Repeat the sweep on every turn that reaches the target, but never
-            # interpolate over a gap wider than those the sweep itself has.
+            # interpolate over a gap wider than the steps the sweep itself has.
             ordered = np.argsort(own, kind="stable")
-            step = float(np.max(np.diff(own[ordered]), initial=0.0))
+            step = float(np.max(
+                np.diff(own[ordered])[~_sweep_holes(own[ordered])], initial=0.0))
             first = int(np.floor((target.min() - own.max()) / turn))
             last = int(np.ceil((target.max() - own.min()) / turn))
             labels = np.concatenate([own[ordered] + n * turn for n in range(first, last + 1)])
@@ -3195,17 +3235,14 @@ def _match_azimuth_turns(grids, names, axis_mode: str) -> tuple[list, list[str]]
             order = np.argsort(labels, kind="stable")
             labels, rows = labels[order], rows[order]
             keep = np.diff(labels, prepend=-np.inf) > tolerance
-            keep &= (labels >= target.min() - step - tolerance) & (labels <= target.max() + step + tolerance)
             labels, rows = labels[keep], rows[keep]
-            if not len(labels):
+            covered = _covered_by_sweep(labels, target, tolerance, step + tolerance)
+            if covered.sum() <= _covered_by_sweep(own, target, tolerance).sum():
                 continue
-            at = np.clip(np.searchsorted(labels, target), 1, max(len(labels) - 1, 1))
-            low, high = labels[at - 1], labels[np.minimum(at, len(labels) - 1)]
-            covered = np.minimum(np.abs(target - low), np.abs(target - high)) <= tolerance
-            covered |= (target > low) & (target < high) & (high - low <= step + tolerance)
-            plain = (target >= own.min() - tolerance) & (target <= own.max() + tolerance)
-            if covered.sum() <= plain.sum():
-                continue
+            # Three steps past each end keep the steps beside the last gap in view.
+            keep = labels >= target.min() - 3 * step - tolerance
+            keep &= labels <= target.max() + 3 * step + tolerance
+            labels, rows = labels[keep], rows[keep]
             if not covered.all():
                 grids[0] = _with_azimuth_rows(grids[0], np.flatnonzero(covered), target[covered])
             grids[index] = _with_azimuth_rows(_power_only_grid(grid), rows, labels)
@@ -3230,30 +3267,60 @@ def _match_azimuth_turns(grids, names, axis_mode: str) -> tuple[list, list[str]]
     return grids, notes
 
 
-def _interp_target_axes(grids) -> tuple:
-    """For interp mode: target axes = the first grid's values restricted to the
-    common axis range across all grids, plus the categorical intersection of
-    polarizations. This keeps every output sample within every part's support
-    so RcsGrid.align_to('interp') never has to extrapolate.
+def _interp_target_axes(grids, wanted=None, names=None) -> tuple:
+    """For interp mode: target axes = the first grid's values that every grid
+    covers, plus the categorical intersection of polarizations. A value outside
+    a part's range, or in a hole of its sweep, is left out. This keeps every
+    output sample within every part's support so RcsGrid.align_to('interp')
+    never has to extrapolate or invent samples.
+
+    Returns the four axes and a list of notes on what was left out. ``wanted``
+    maps an axis name to the first input's own values where those were cut
+    before this call.
     """
     ref = grids[0]
+    names = list(names) if names is not None else [
+        f"input {index}" for index in range(1, len(grids) + 1)
+    ]
+    notes = []
 
-    def _clipped(axis_name: str) -> np.ndarray:
+    def _clipped(axis_name: str, label: str) -> np.ndarray:
         ref_axis = np.asarray(getattr(ref, axis_name), dtype=float)
         if ref_axis.size == 0:
             return ref_axis
-        lo = max(np.asarray(getattr(g, axis_name), dtype=float).min() for g in grids)
-        hi = min(np.asarray(getattr(g, axis_name), dtype=float).max() for g in grids)
+        own = [np.asarray(getattr(g, axis_name), dtype=float) for g in grids]
+        lo = max(axis.min() for axis in own)
+        hi = min(axis.max() for axis in own)
         mask = (ref_axis >= lo - 1e-9) & (ref_axis <= hi + 1e-9)
+        asked = np.asarray((wanted or {}).get(axis_name, ref_axis), dtype=float)
+        limits = []
+        for name, axis in zip(names[1:], own[1:]):
+            ordered = np.sort(axis)
+            tolerance = 1.0e-9 * max(1.0, float(np.abs(ordered[[0, -1]]).max()))
+            mask &= _covered_by_sweep(ordered, ref_axis, tolerance)
+            if asked.min() < ordered[0] - tolerance or asked.max() > ordered[-1] + tolerance:
+                limits.append(f"'{name}' covers {ordered[0]:g} to {ordered[-1]:g}")
+            for at in np.flatnonzero(_sweep_holes(ordered)):
+                low, high = ordered[at], ordered[at + 1]
+                if np.any((asked > low + tolerance) & (asked < high - tolerance)):
+                    limits.append(f"'{name}' has none between {low:g} and {high:g}")
         # Values admitted by the round-off tolerance must still be placed
         # strictly inside every source grid's support before align_to().
-        return np.unique(np.clip(ref_axis[mask], lo, hi))
+        kept = np.unique(np.clip(ref_axis[mask], lo, hi))
+        if len(kept) < len(asked):
+            more = f"; and {len(limits) - 3} more" if len(limits) > 3 else ""
+            notes.append(
+                f"Interpolate kept {len(kept)} of {len(asked)} {label} values of "
+                f"'{names[0]}'; the others are not covered by every input"
+                + (f" ({'; '.join(limits[:3])}{more})" if limits else "")
+            )
+        return kept
 
-    az = _clipped("azimuths")
-    el = _clipped("elevations")
-    f = _clipped("frequencies")
+    az = _clipped("azimuths", "azimuth")
+    el = _clipped("elevations", "elevation")
+    f = _clipped("frequencies", "frequency")
     pol = _intersect_categorical_axes([g.polarizations for g in grids])
-    return az, el, f, pol
+    return (az, el, f, pol), notes
 
 
 def _axes_only_grid(az, el, f, pol, reference=None):
@@ -3383,9 +3450,10 @@ def _align_grids_for_assembly(
     strict: validate every grid has identical axes; no resampling. Azimuths may
             be numbered a full turn apart, as -180 to 180 and 0 to 360 are.
     intersect: take the pairwise intersection of every axis; no interpolation.
-    interp: build a common grid clipped to the overlapping range and resample
-            power-only contributors. Coherent Field + interpolation is refused
-            because it can change field phase/amplitude relationships.
+    interp: build a common grid clipped to what every part covers, leaving out
+            holes in a part's own sweep, and resample power-only contributors.
+            Coherent Field + interpolation is refused because it can change
+            field phase/amplitude relationships.
 
     For intersect and interp a lone HV label is matched to a lone VH label
     (reciprocity); ``notes`` receives a line describing any such alias.
@@ -3406,6 +3474,7 @@ def _align_grids_for_assembly(
             "Use Strict for identical sampling or Intersect for shared exact "
             "axis values; coherent fields are never resampled."
         )
+    wanted = {"azimuths": grids[0].azimuths}
     if axis_mode in ("strict", "intersect", "interp"):
         grids, turn_notes = _match_azimuth_turns(grids, names, axis_mode)
         if notes is not None:
@@ -3439,11 +3508,14 @@ def _align_grids_for_assembly(
         ]
 
     if axis_mode == "interp":
-        az, el, f, pol = _interp_target_axes(grids)
+        (az, el, f, pol), cover_notes = _interp_target_axes(grids, wanted, names)
         if az.size == 0 or el.size == 0 or f.size == 0 or pol.size == 0:
-            raise ValueError(
-                "interp: parts have no overlapping axis range across all parts"
-            )
+            raise ValueError("; ".join(
+                ["interp: parts have no overlapping axis range across all parts"]
+                + cover_notes
+            ))
+        if notes is not None:
+            notes.extend(cover_notes)
         target = _axes_only_grid(az, el, f, pol, ref)
         # Numeric interpolation requires identical categorical axes. Subset
         # and reorder polarization first without discarding the source numeric

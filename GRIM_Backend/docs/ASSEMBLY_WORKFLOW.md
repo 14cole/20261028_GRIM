@@ -152,6 +152,12 @@ frequency × cos(slant) instead.
 - It is off by default, because response files do not say whether a feature is bare
   metal. The build warns when it would matter and estimates the error.
 
+Between stored cut angles a line response is interpolated linearly too. Validation
+makes the same check as for point responses, over the cut angles the lines use, and
+warns above 5% of the peak with the step to aim for. Solve the feature at the 2-D
+origin: an offset turns the phase faster with angle and needs a finer step. The
+same limit applies, that steps far too coarse can look smooth in the samples.
+
 Vertex positions use the vehicle's shared placement units. Normal vectors are
 unitless. Duplicate consecutive vertices, invalid directions, and degenerate
 frames are rejected before the feature is added. Curved surfaces need enough

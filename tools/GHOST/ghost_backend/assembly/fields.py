@@ -2866,22 +2866,37 @@ def _point_pattern_tables(az, el, amp, idx, j):
     return tables
 
 
-# Worst interpolation error accepted without a warning, as a part of the peak.
-POINT_PATTERN_ERROR_LIMIT = 0.05
+# Worst interpolation error of a point or line response accepted without a
+# warning, as a part of its peak.
+SAMPLING_ERROR_LIMIT = 0.05
 
 
-def _linear_interpolation_error(axis, values):
-    """Estimated worst linear-interpolation error beside each interior sample.
+def _linear_interpolation_error(axis, values, low=-math.inf, high=math.inf):
+    """Estimated worst linear-interpolation error, and the step it comes from.
 
-    Each sample is predicted from its two neighbors. That miss measures the
-    curvature, and so the largest miss inside the wider adjoining interval.
-    ``values`` varies along ``axis`` in its first dimension.
+    Each stored sample is predicted from its two neighbors. That miss measures
+    the curvature, and so the largest miss inside the intervals beside it.
+    ``values`` varies along ``axis`` in its first dimension. Only the intervals
+    that reads from ``low`` to ``high`` use are counted. The error is None when
+    there are only two samples, because nothing then shows the curvature.
     """
-    before, after = np.diff(axis)[:-1], np.diff(axis)[1:]
+    first = max(0, int(np.searchsorted(axis, low + 1e-9, "right")) - 1)
+    last = min(len(axis) - 1, int(np.searchsorted(axis, high - 1e-9, "left")))
+    first, last = min(first, last), max(first, last)
+    if first == last:
+        return 0.0, 0.0
+    steps = np.diff(axis)
+    if len(axis) < 3:
+        return None, float(steps[0])
+    before, after = steps[:-1], steps[1:]
     each = (slice(None),) + (None,) * (values.ndim - 1)
     miss = np.abs(values[1:-1] - (values[:-2]*after[each] + values[2:]*before[each])
                   / (before + after)[each])
-    return miss * (np.maximum(before, after)**2 / (4.0*before*after))[each]
+    bend = miss.reshape(len(miss), -1).max(axis=1) / (4.0*before*after)
+    bend = np.concatenate([bend[:1], bend, bend[-1:]])
+    error = (np.maximum(bend[:-1], bend[1:]) * steps**2)[first:last]
+    worst = int(np.argmax(error))
+    return float(error[worst]), float(steps[first + worst])
 
 
 def point_pattern_sampling(pattern, frequency_ghz, elevation_range_deg):
@@ -2895,28 +2910,37 @@ def point_pattern_sampling(pattern, frequency_ghz, elevation_range_deg):
     """
     az, el, fr, amp, idx = _load_pattern(pattern)
     j = int(np.argmin(np.abs(fr - float(frequency_ghz))))
-    first = max(0, int(np.searchsorted(el, elevation_range_deg[0] + 1e-9, "right")) - 1)
-    last = min(len(el) - 1, int(np.searchsorted(el, elevation_range_deg[1] - 1e-9, "left")))
-    first, last = min(first, last), max(first, last)
+    low, high = elevation_range_deg
     tables = np.stack(list(_point_pattern_tables(az, el, amp, idx, j).values()), axis=-1)
-    peak = float(np.abs(tables[:, first:last + 1]).max())
-    result = dict(azimuth_error=0.0, azimuth_step_deg=float(np.max(np.diff(az))),
-                  elevation_error=0.0, elevation_step_deg=0.0)
-    if peak == 0.0:
-        return result
+    first = max(0, int(np.searchsorted(el, low + 1e-9, "right")) - 1)
+    last = int(np.searchsorted(el, high - 1e-9, "left"))
+    used = tables[:, min(first, last):max(first, last) + 1]
+    peak = float(np.abs(used).max()) or 1.0
     # Azimuth is a closed circle, so its two end samples have neighbors too.
-    circle = np.concatenate([[az[-2] - 360.0], az])
-    around = np.concatenate([tables[-2:-1], tables])[:, first:last + 1]
-    result["azimuth_error"] = float(_linear_interpolation_error(circle, around).max()) / peak
-    if last > first:
-        result["elevation_step_deg"] = float(np.max(np.diff(el[first:last + 1])))
-        if len(el) < 3:
-            result["elevation_error"] = None
-        else:
-            miss = _linear_interpolation_error(el, np.moveaxis(tables, 1, 0))
-            used = slice(max(first - 1, 0), max(last, 1))
-            result["elevation_error"] = float(miss[used].max()) / peak
-    return result
+    circle = np.concatenate([[az[-2] - 360.0], az, [az[1] + 360.0]])
+    around = np.concatenate([used[-2:-1], used, used[1:2]])
+    azimuth_error, azimuth_step = _linear_interpolation_error(circle, around)
+    elevation_error, elevation_step = _linear_interpolation_error(
+        el, np.moveaxis(tables, 1, 0), low, high)
+    return dict(azimuth_error=azimuth_error / peak, azimuth_step_deg=azimuth_step,
+                elevation_error=None if elevation_error is None else elevation_error / peak,
+                elevation_step_deg=elevation_step)
+
+
+def line_response_sampling(coefficients, angle_range_deg):
+    """Estimate how well a line response's stored angles carry interpolation.
+
+    Returns the worst error over the cut angles in ``angle_range_deg``, as a part
+    of the peak there, and the stored step it comes from.
+    """
+    phi = coefficients.phi_deg
+    values = np.stack([coefficients.dA_tm, coefficients.dA_te], axis=-1)
+    low, high = angle_range_deg
+    first = max(0, int(np.searchsorted(phi, low + 1e-9, "right")) - 1)
+    last = int(np.searchsorted(phi, high - 1e-9, "left"))
+    peak = float(np.abs(values[min(first, last):max(first, last) + 1]).max()) or 1.0
+    error, step = _linear_interpolation_error(phi, values, low, high)
+    return error / peak, step
 
 
 def point_scatterer_amplitude(pattern, location, aperture_normal, directions,

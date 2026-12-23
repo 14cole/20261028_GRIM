@@ -148,10 +148,15 @@ class AzimuthTurns(unittest.TestCase):
         np.testing.assert_array_equal(total.azimuths, looks)
         np.testing.assert_allclose(total.rcs, 2 * self.part(looks).rcs, atol=1e-6)
         self.assertIn("'a' 28 of 144 samples kept; 'b' 28 of 28", report)
-        # The 300 degrees the sector never covered are left out, not filled in.
-        total, _report = build(whole, sector, axis_mode="interp", mode=tree._MODE_INCOH)
-        np.testing.assert_array_equal(total.azimuths, looks)
-        np.testing.assert_allclose(total.power, 2 * self.part(looks).power, rtol=1e-5)
+        # The 300 degrees the sector never covered are left out, not filled in,
+        # also when the sector is stored in two pieces.
+        for part in (sector, self.part(looks)):
+            for first in (whole, self.part(np.arange(0.0, 361.0, 10.0)), self.part(np.arange(-180.0, 181.0, 10.0))):
+                total, report = build(first, part, axis_mode="interp", mode=tree._MODE_INCOH)
+                self.assertEqual({float(look) % 360 for look in total.azimuths}, set(looks))
+                np.testing.assert_allclose(total.power, 2 * self.part(total.azimuths).power, rtol=1e-5)
+                self.assertRegex(report, rf"kept {len(total.azimuths)} of {len(first.azimuths)} azimuth values "
+                                         r"of 'a'.*'b' (has none between 30 and 330|covers -30 to 30)")
 
     def test_shared_numbering_is_left_alone(self):
         a, b = self.part(np.arange(-30.0, 31.0, 10.0)), self.part(np.arange(0.0, 61.0, 10.0))
@@ -160,6 +165,52 @@ class AzimuthTurns(unittest.TestCase):
             self.assertIs(matched[0], a)
             self.assertIs(matched[1], b)
             self.assertEqual(notes, [])
+
+
+class SweepHoles(unittest.TestCase):
+    """Interpolate must not invent samples inside a hole of a part's own sweep."""
+
+    def part(self, azimuths=(0.0, 1.0), elevations=(0.0,), frequencies=(9.0,)):
+        power = 1.0 + np.add.outer(np.add.outer(np.asarray(azimuths, float), elevations), frequencies)
+        return RcsGrid(azimuths, elevations, frequencies, ["VV"], rcs_power=power[..., None],
+                       rcs_phase=np.full(power.shape + (1,), np.nan), rcs=None,
+                       rcs_domain="power_phase", units=UNITS)
+
+    def kept(self, axis, wanted, stored):
+        first, second = self.part(**{axis: wanted}), self.part(**{axis: stored})
+        total, report = build(first, second, axis_mode="interp", mode=tree._MODE_INCOH)
+        values = np.asarray(getattr(total, axis))
+        np.testing.assert_allclose(total.power, 2 * self.part(**{axis: values}).power, rtol=1e-5)
+        return list(values), report
+
+    def test_holes_are_left_out_on_every_axis(self):
+        wanted, stored = np.arange(0.0, 13.0), [0.0, 1.0, 2.0, 3.0, 9.0, 10.0, 11.0, 12.0]
+        for axis, label in (("azimuths", "azimuth"), ("elevations", "elevation"), ("frequencies", "frequency")):
+            with self.subTest(axis=axis):
+                shift = 1.0 if axis == "frequencies" else 0.0
+                values, report = self.kept(axis, wanted + shift, np.add(stored, shift))
+                self.assertEqual(values, list(np.add(stored, shift)))
+                self.assertIn(f"kept 8 of 13 {label} values of 'a'", report)
+                self.assertIn(f"'b' has none between {3 + shift:g} and {9 + shift:g}", report)
+
+    def test_a_coarse_step_is_not_a_hole(self):
+        wanted = np.arange(0.0, 41.0)
+        for stored in (np.arange(0.0, 41.0, 10.0),                             # evenly coarse
+                       np.append(np.arange(0.0, 10.0, 0.5), [10.0, 20.0, 30.0, 40.0]),  # fine, then coarse
+                       np.delete(wanted, 7),                                   # one sample missing
+                       [0.0, 40.0]):                                           # nothing to judge by
+            values, report = self.kept("azimuths", wanted, stored)
+            self.assertEqual(values, list(wanted))
+            self.assertNotIn("Interpolate kept", report)
+        for missing in ([7, 8], [*range(7, 15), *range(16, 27)]):    # one hole; a lone sample between two
+            stored = np.delete(wanted, missing)
+            values, _report = self.kept("azimuths", wanted, stored)
+            self.assertEqual(values, list(stored))
+
+    def test_nothing_left_names_the_hole(self):
+        with self.assertRaisesRegex(ValueError, "no overlapping.*'b' has none between 2 and 20"):
+            build(self.part([5.0, 6.0, 7.0]), self.part([0.0, 1.0, 2.0, 20.0, 21.0, 22.0]),
+                  axis_mode="interp", mode=tree._MODE_INCOH)
 
 
 class SavedFiles(BuildFiles):

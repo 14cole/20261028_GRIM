@@ -3530,9 +3530,8 @@ def _validate_point_requested_support(
 def point_sampling_advisory(pattern, dataset_id, frequencies, elevation_range):
     """Warn when a point response is stored too coarsely to interpolate, or None."""
 
-    from ghost_backend.assembly.fields import POINT_PATTERN_ERROR_LIMIT, point_pattern_sampling
+    from ghost_backend.assembly.fields import SAMPLING_ERROR_LIMIT, point_pattern_sampling
 
-    limit = POINT_PATTERN_ERROR_LIMIT
     worst, error = None, -1.0
     for frequency in frequencies:
         found = point_pattern_sampling(pattern, float(frequency), elevation_range)
@@ -3542,18 +3541,43 @@ def point_sampling_advisory(pattern, dataset_id, frequencies, elevation_range):
     if worst is None:
         return None
     label = f"Point response {dataset_id!r}"
-    if error <= limit:
+    if error <= SAMPLING_ERROR_LIMIT:
         if worst["elevation_error"] is not None:
             return None
         return (f"{label}: only two elevations are stored, {worst['elevation_step_deg']:g} deg "
                 "apart, so the field between them is a guess. Store more elevations.")
     steps = [(worst[axis + "_step_deg"], axis) for axis in ("azimuth", "elevation")
              if (worst[axis + "_error"] or 0.0) > 0.2 * error]
+    return _coarse_response_message(label, at, error, steps)
+
+
+def line_sampling_advisory(dataset_id, reads):
+    """Warn when a line response is stored too coarsely to interpolate, or None.
+
+    ``reads`` holds one (coefficients, lowest cut angle, highest cut angle) for
+    each requested frequency at which a line using the response is lit.
+    """
+
+    from ghost_backend.assembly.fields import SAMPLING_ERROR_LIMIT, line_response_sampling
+
+    found = [(*line_response_sampling(coefficients, angles), float(coefficients.frequency_ghz))
+             for coefficients, *angles in reads]
+    error, step, at = max(found, default=(0.0, 0.0, 0.0))
+    if error <= SAMPLING_ERROR_LIMIT:
+        return None
+    return _coarse_response_message(f"Line response {dataset_id!r}", at, error, [(step, "cut angle")])
+
+
+def _coarse_response_message(label, frequency_ghz, error, steps):
+    """Say how far off interpolation can be, and which steps would cure it."""
+
+    from ghost_backend.assembly.fields import SAMPLING_ERROR_LIMIT as limit
+
     stored = " and ".join(f"{step:.3g} deg in {axis}" for step, axis in steps)
-    message = (f"{label}: its stored angles are too far apart at {at:g} GHz ({stored}). "
+    message = (f"{label}: its stored angles are too far apart at {frequency_ghz:g} GHz ({stored}). "
                "Between them the interpolated field can be off by ")
-    if error > 0.4:
-        return message + "40% of its peak or more. Solve it again with much smaller steps."
+    if error > 0.25:                                # the estimate reads low from here on
+        return message + "25% of its peak or more. Solve it again with much smaller steps."
     finer = " and ".join(f"{step * math.sqrt(limit / error):.2g} deg in {axis}"
                          for step, axis in steps)
     return message + (f"about {100 * error:.0f}% of its peak. Steps of about {finer} "
