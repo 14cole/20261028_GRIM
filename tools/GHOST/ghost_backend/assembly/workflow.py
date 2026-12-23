@@ -198,6 +198,9 @@ class FeatureAssemblyRequest:
     line_response_settings: 'Mapping[str, Mapping[str, Any]]' = field(default_factory=dict)
     point_response_settings: 'Mapping[str, Mapping[str, Any]]' = field(default_factory=dict)
 
+    # Wings and fins expanded from 2-D sections; see ghost_backend.assembly.wings.
+    wings: 'tuple[Mapping[str, Any], ...]' = ()
+
 
 @dataclass(frozen=True)
 class FeatureDatasetRequirements:
@@ -238,6 +241,9 @@ class FeaturePreviewGeometry:
 
 
     point_placement_ids: 'dict[str, tuple[str, ...]]' = field(default_factory=dict)
+
+
+    wing_surfaces_cad_m: 'dict[str, np.ndarray]' = field(default_factory=dict)
 
 
 @dataclass(frozen=True)
@@ -286,6 +292,10 @@ class FeatureInputPreview:
     @property
     def point_placement_ids(self) -> 'dict[str, tuple[str, ...]]':
         return self.preview_geometry.point_placement_ids
+
+    @property
+    def wing_surfaces_cad_m(self) -> 'dict[str, np.ndarray]':
+        return self.preview_geometry.wing_surfaces_cad_m
 
 
 @dataclass(frozen=True)
@@ -362,6 +372,10 @@ class FeatureAssemblyPlan:
     @property
     def point_placement_ids(self) -> 'dict[str, tuple[str, ...]]':
         return self.preview_geometry.point_placement_ids
+
+    @property
+    def wing_surfaces_cad_m(self) -> 'dict[str, np.ndarray]':
+        return self.preview_geometry.wing_surfaces_cad_m
 
     @property
     def preview_stage(self) -> 'str':
@@ -580,6 +594,15 @@ def _reject_output_aliases(
                     f"{output_label} must differ from every selected Assembly "
                     f"input; it aliases the {role}: {source}"
                 )
+    for wing in request.wings:
+        for section in wing.get("sections", ()):
+            source = resolve_path(section["geometry"], base_dir=request.base_dir)
+            for output_label, candidate in outputs:
+                if _paths_alias(candidate, source):
+                    raise ValueError(
+                        f"{output_label} must differ from every selected Assembly "
+                        f"input; it aliases a wing section: {source}"
+                    )
 
 
 def _csv_rows(path: 'Path', *, label: 'str') -> 'list[tuple[list[str], int]]':
@@ -1045,6 +1068,7 @@ def prepare_feature_input_preview(
     enabled_point_placement_ids: 'Optional[Sequence[str]]' = None,
     enabled_line_ids: 'Optional[Sequence[str]]' = None,
     base_dir: 'Optional[PathValue]' = None,
+    wings: 'Sequence[Mapping[str, Any]]' = (),
 ) -> 'FeatureInputPreview':
     """Prepare an input-only CAD preview without response-dataset mappings.
 
@@ -1054,9 +1078,9 @@ def prepare_feature_input_preview(
     metadata, or coherent compatibility have passed.
     """
 
-    if not any((base_grim, surface_mesh, point_locations_csv, line_locations_csv)):
+    if not any((base_grim, surface_mesh, point_locations_csv, line_locations_csv, wings)):
         raise ValueError(
-            "Select a base GRIM, STL/facet mesh, or placement CSV to preview."
+            "Select a base GRIM, STL/facet mesh, placement CSV or wing to preview."
         )
 
     surface_scale: 'Optional[float]' = None
@@ -1185,6 +1209,12 @@ def prepare_feature_input_preview(
         point_placement_ids={
             dataset_id: tuple(placement_ids)
             for dataset_id, placement_ids in point_id_groups.items()
+        },
+        wing_surfaces_cad_m={
+            str(wing["name"]): expand_wing(
+                wing, coordinate_units=coordinate_units, base_dir=base_dir
+            ).surfaces_cad_m()
+            for wing in wings if wing.get("enabled", True)
         },
     )
     return FeatureInputPreview(
@@ -3909,6 +3939,10 @@ def bor_shadow_triangles(profile, *, max_sag_m, normal_tolerance_deg):
     return triangles[valid], {"azimuth_sector_count": count, "maximum_radial_sag_m": radius*(1-math.cos(math.pi/count)), "source": "authoritative embedded BoR profile"}
 
 
+from ghost_backend.assembly.expand_wing_sections import _CancelFlag
+from ghost_backend.assembly.wings import (
+    active_wings, bind_wings, expand_wing, wing_record, wing_source_files,
+)
 from ghost_backend.assembly.preparation import (
     capture_assembly_sources,
     prepare_assembly_placements,
@@ -4045,6 +4079,7 @@ def prepare_feature_assembly(
         line_response_settings=_normalized_response_settings(request.line_response_settings, kind="line"),
         point_response_settings=_normalized_response_settings(request.point_response_settings, kind="point"))
     sources = capture_assembly_sources(request, cancel_check=cancel_check, progress_callback=progress_callback)
+    wings_selected = active_wings(request)
 
 
     with np.load(str(sources.base), allow_pickle=False) as archive:
@@ -4100,7 +4135,8 @@ def prepare_feature_assembly(
     profile: 'Optional[np.ndarray]' = None
     if embedded_grid is not None:
         profile = load_body_profile_grim(
-            str(sources.base), require_feature_surface=bool(sources.active_features))
+            str(sources.base), require_feature_surface=bool(
+                sources.active_features or (wings_selected and request.shadow)))
         grid = dict(embedded_grid)
         if nose_azimuth is not None and not same_body_angle(
             "axis_az_deg", nose_azimuth, grid["axis_az_deg"]
@@ -4153,8 +4189,13 @@ def prepare_feature_assembly(
                 "The base's body attitude was an assumption in Line Expansion ("
                 + ", ".join(assumed) + "). Features are placed at the same assumed attitude."
             )
-    elif "line_expansion_provenance_json" in base_payload and sources.active_features:
+    elif "line_expansion_provenance_json" in base_payload and (sources.active_features or wings_selected):
         pre_validation_warnings.append(_LEGACY_EXPANSION_ATTITUDE_WARNING)
+    if "line_expansion_provenance_json" in base_payload and wings_selected:
+        pre_validation_warnings.append(
+            f"{sources.base.name} already contains sections added by Line Expansion. "
+            "Any of these wings that it includes is counted twice."
+        )
     nose_azimuth_source = (
         "body file" if embedded_grid is not None or recorded is not None
         else "assumed" if nose_azimuth is None
@@ -4185,6 +4226,26 @@ def prepare_feature_assembly(
         cancel_check=cancel_check, progress_callback=progress_callback,
     )
     response_settings = _apply_response_settings(request, placements)
+
+    bound_wings = bind_wings(request, grid)
+    wing_records = []
+    for wing, (name, expansion, wing_warnings) in zip(wings_selected, bound_wings):
+        pre_validation_warnings.extend(wing_warnings)
+        wing_records.append(wing_record(name, wing, expansion))
+        for source in wing_source_files(expansion):
+            digest = sha256_file(source)
+            sources.prepared_source_sha256[source] = digest
+            sources.prepared_input_sources[f"wing section {Path(source).name}"] = {
+                "path": source, "sha256": digest}
+    if bound_wings and request.shadow and placements.surface is None:
+        pre_validation_warnings.append(
+            "The body file holds no shape and no surface mesh is chosen, so the body does "
+            "not shadow the wings."
+        )
+    if bound_wings and request.require_feature_manifests:
+        pre_validation_warnings.append(
+            "Wings are an approximation without validation evidence in a response library."
+        )
 
     if embedded_grid is None and (placements.lines or placements.points):
         surface_digest = sources.prepared_source_sha256[str(sources.surface_path)]
@@ -4251,7 +4312,7 @@ def prepare_feature_assembly(
             host_minimum_radius_m=request.host_minimum_radius_m,
         )
     )
-    if nose_azimuth_source != "body file" and sources.active_features:
+    if nose_azimuth_source != "body file" and (sources.active_features or wings_selected):
         pre_validation_warnings.extend(_nose_azimuth_advisories(
             base_payload, existing_feature_records, sources.base.name,
             requested=nose_azimuth, used=float(grid["axis_az_deg"]),
@@ -4335,7 +4396,7 @@ def prepare_feature_assembly(
     )
     occluder = None
     maximum_shadow_registration_offset = 0.0
-    if request.shadow and sources.active_features:
+    if request.shadow and (sources.active_features or wings_selected) and placements.surface is not None:
         occluder = Occluder(placements.surface.triangles, bias=request.shadow_bias_m)
         maximum_shadow_registration_offset = max(
             [float(record.get("max_skin_offset_m", 0.0)) for record in placements.line_records]
@@ -4428,6 +4489,9 @@ def prepare_feature_assembly(
         point_placement_ids={
             dataset_id: tuple(placement_ids)
             for dataset_id, placement_ids in placements.point_preview_ids.items()
+        },
+        wing_surfaces_cad_m={
+            name: expansion.surfaces_cad_m() for name, expansion, _warnings in bound_wings
         },
     )
     provenance = {
@@ -4523,6 +4587,7 @@ def prepare_feature_assembly(
             for role, source in sources.prepared_input_sources.items()
         },
         "placements": placements.line_records + placements.point_records,
+        "wings": wing_records,
     }
     for record in placements.line_records + placements.point_records:
         dataset = record.get("dataset")
@@ -4688,6 +4753,7 @@ def _execution_plan_snapshot(plan: 'FeatureAssemblyPlan') -> 'FeatureAssemblyPla
         line_datasets=dict(plan.request.line_datasets),
         line_response_settings=copy.deepcopy(plan.request.line_response_settings),
         point_response_settings=copy.deepcopy(plan.request.point_response_settings),
+        wings=copy.deepcopy(plan.request.wings),
     )
     occluder = (
         None
@@ -4798,6 +4864,10 @@ def execute_feature_assembly(
         str(execution_plan.output_path),
         placements=execution_plan.line_placements,
         points=execution_plan.point_placements,
+        wings=[expansion for _name, expansion, _warnings in bind_wings(
+            execution_plan.request, execution_plan.radar_grid,
+            abort_event=None if cancel_check is None else _CancelFlag([cancel_check]),
+        )],
         radar_grid=execution_plan.radar_grid,
         surface_normal_fn=execution_plan.surface_normal_fn,
         occluder=execution_plan.occluder,

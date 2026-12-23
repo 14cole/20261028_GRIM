@@ -2,6 +2,7 @@
 
 Skipped where GRIM or Qt is not installed beside GHOST.
 """
+import json
 import os
 from pathlib import Path
 import shutil
@@ -22,17 +23,22 @@ try:
     from GRIM_Backend.assembly.headless import run_recipe
     from GRIM_Backend.assembly.model import (
         FEATURE_RECIPE_VERSION, FeatureAssemblyFormModel, coerce_feature_workflow,
+        format_study_samples, parse_study_samples,
     )
     from GRIM_Backend.assembly.recipe import (
         read_feature_assembly_recipe, write_feature_assembly_recipe,
     )
     from GRIM_Backend.assembly.values import FeatureAssemblyValues
+    from GRIM_Backend.assembly.wings import (
+        format_vector, normalize_wings, parse_vector, wing_problem,
+    )
     from GRIM_Backend.datasets.grid import RcsGrid
 except ImportError as error:
     raise unittest.SkipTest(f"GRIM with Qt is not available: {error}")
 
 from tests.test_assembly_features import BuildFiles, amplitude, as_conic, load, write_lines
 from ghost_backend.assembly import fields, workflow
+from ghost_backend.assembly.expand_wing_sections import expand_wing_sections
 
 UNITS = dict(azimuth="deg", elevation="deg", frequency="GHz",
              rcs_linear_quantity="sigma_3d", rcs_log_unit="dBsm")
@@ -356,6 +362,103 @@ class Panel(unittest.TestCase):
         panel.nose_azimuth.setText("north")
         with self.assertRaisesRegex(ValueError, "Nose azimuth"):
             panel._pull_values()
+
+
+class WingRecipes(BuildFiles):
+    """Wings travel in the recipe and run without the GUI."""
+
+    def setUp(self):
+        super().setUp()
+        (self.dir / "wing.geo").write_text(
+            "title: w\nsegment: loop\nproperties: 2 -20 0 0 0\n"
+            "-0.06 0 0 0.008\n0 0.008 0.06 0\n0.06 0 0 -0.008\n0 -0.008 -0.06 0\n")
+        self.wing = dict(name="Main wing", mirror=True, geometry_units="meters",
+                         section_angle_step_deg=5.0,
+                         sections=[dict(geometry="wing.geo", root=[0.22, -0.02, 0], tip=[0.4, -0.05, 0],
+                                        normal=[0, 0, 1])])
+        self.base = self.body("body.grim", np.arange(0.0, 360.0, 30.0))
+
+    def values(self, **options):
+        return FeatureAssemblyValues(**{**dict(
+            base_dir=str(self.dir), base_grim="body.grim", output_grim="out.grim",
+            coordinate_units="meters", surface_mesh="box.stl", surface_units="meters", shadow=True,
+            line_locations_csv="lines.csv", line_datasets={"seam": "seam.grim"},
+            wings=normalize_wings([self.wing])), **options})
+
+    def save(self, values, name="study.assembly.json"):
+        return write_feature_assembly_recipe(values, self.dir / name, name="study", variant="a")
+
+    def test_recipe_builds_body_features_and_wings_together(self):
+        path = self.save(self.values())
+        loaded = read_feature_assembly_recipe(path)
+        self.assertEqual(loaded.source_warnings, ())
+        self.assertEqual(loaded.values.wings[0]["sections"][0]["geometry"], str(self.dir / "wing.geo"))
+        built = run_recipe(path, service=workflow)
+        plan = self.plan(self.base, "direct.grim", wings=[self.wing], base_dir=str(self.dir))
+        workflow.execute_feature_assembly(plan)
+        np.testing.assert_array_equal(amplitude(load(built.output_path)),
+                                      amplitude(load(plan.output_path)))
+        # A recipe from before wings still loads.
+        payload = json.loads(path.read_text())
+        payload["version"] = 8
+        del payload["values"]["wings"]
+        path.write_text(json.dumps(payload))
+        self.assertEqual(read_feature_assembly_recipe(path).values.wings, [])
+
+    def test_wings_without_a_body(self):
+        values = self.values(base_grim="", surface_mesh="", line_locations_csv="", line_datasets={},
+                             study_frequencies_ghz=(1.0, 2.0), study_elevations_deg=(0.0, 20.0))
+        with self.assertRaisesRegex(ValueError, "Enter azimuths"):
+            FeatureAssemblyFormModel(values).validate()
+        values.study_azimuths_deg = (0.0, 30.0, 90.0)
+        built = run_recipe(self.save(values), service=workflow)
+        self.assertEqual(built.plan.validation_warnings, ())
+        expand_wing_sections(
+            self.wing["sections"], output_grim=str(self.dir / "apart.grim"), coordinate_units="meters",
+            geometry_units="meters", mirror=True, section_angle_step_deg=5.0, base_dir=str(self.dir),
+            frequencies_ghz=[1.0, 2.0], azimuths_deg=[0.0, 30.0, 90.0], elevations_deg=[0.0, 20.0])
+        np.testing.assert_allclose(amplitude(load(built.output_path)),
+                                   amplitude(load(self.dir / "apart.grim")), atol=1e-12)
+
+    def test_what_a_wing_still_needs(self):
+        wing = normalize_wings([dict(name="Fin")])[0]
+        self.assertIn("add a section to Fin", wing_problem(wing))
+        wing["sections"] = [dict(geometry=str(self.dir / "wing.geo"), root=None, tip=None, normal=None)]
+        self.assertIn("starts and ends", wing_problem(wing))
+        wing["sections"][0].update(root=[0, 0, 0], tip=parse_vector("4, 0 1.5"))
+        self.assertIn("faces", wing_problem(wing))
+        wing["sections"][0]["normal"] = parse_vector("Up")
+        self.assertEqual(wing_problem(wing), "")
+        self.assertEqual(format_vector([0.0, 0.0, 1.0], direction=True), "up")
+        with self.assertRaisesRegex(ValueError, "three numbers"):
+            parse_vector("4, 0")
+        with self.assertRaisesRegex(ValueError, "Two wings"):
+            normalize_wings([dict(name="Fin"), dict(name="fin")])
+
+    def test_only_a_new_output_name_keeps_the_checked_plan(self):
+        values = self.values()
+        model = FeatureAssemblyFormModel(values)
+        model.discover_dataset_ids(workflow)
+        model.prepare_preview(workflow)
+        values.output_grim = "renamed.grim"
+        self.assertTrue(model.validated_plan_is_current(workflow, verify_sources=True))
+        for name, changed in (("surface_mesh", "other.stl"), ("wings", []), ("nose_azimuth_deg", 5.0)):
+            before = getattr(values, name)
+            setattr(values, name, changed)
+            self.assertFalse(model.validated_plan_is_current(workflow), name)
+            setattr(values, name, before)
+        model.assemble_validated(workflow)
+        self.assertTrue((self.dir / "renamed.grim").is_file())
+
+    def test_study_samples(self):
+        for text, expected in (("", None), ("1, 2.5 4", (1.0, 2.5, 4.0)), ("0:1:0.25", (0, 0.25, 0.5, 0.75, 1.0))):
+            samples = parse_study_samples(text)
+            self.assertEqual(samples, expected)
+            self.assertEqual(parse_study_samples(format_study_samples(samples)), samples)
+        self.assertEqual(format_study_samples(parse_study_samples("0:359:1")), "0:359:1")
+        for bad in ("3:1:1", "0:1:0", "0:1", "a:b:c"):
+            with self.assertRaises(ValueError):
+                parse_study_samples(bad)
 
 
 class PanelGuidance(BuildFiles):

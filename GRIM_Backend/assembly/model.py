@@ -70,7 +70,7 @@ UNIT_ABBREVIATIONS = {
 FEATURE_SELECTION_DISPLAY_ID_LIMIT = 8
 
 FEATURE_RECIPE_SCHEMA = "grim.feature-assembly-recipe"
-FEATURE_RECIPE_VERSION = 8
+FEATURE_RECIPE_VERSION = 9
 FEATURE_RECIPE_SUFFIX = ".assembly.json"
 # Hash normal placement/library inputs while keeping recipe saves responsive for
 # very large vehicle meshes and clean-body response files. Large inputs still
@@ -511,8 +511,21 @@ def coerce_feature_workflow(service: Any) -> FeatureWorkflowAdapter:
 
 
 def parse_study_samples(value):
+    """Blank, an increasing list, or an inclusive start:stop:step sweep."""
+
     if value is None or (isinstance(value, str) and not value.strip()):
         return None
+    if isinstance(value, str) and ":" in value:
+        try:
+            start, stop, step = (float(part) for part in value.split(":"))
+        except ValueError as exc:
+            raise ValueError("Enter a sweep as start:stop:step, such as 0:359:1.") from exc
+        if not all(map(math.isfinite, (start, stop, step))) or step <= 0.0 or stop < start:
+            raise ValueError("A sweep needs a step above 0 and a stop at or after its start.")
+        count = int(math.floor((stop - start) / step + 1.0e-9)) + 1
+        if count > 100_000:
+            raise ValueError("That sweep has more than 100,000 samples; use a larger step.")
+        return tuple(round(start + index * step, 12) for index in range(count))
     try:
         values = tuple(float(part) for part in (value.replace(",", " ").split() if isinstance(value, str) else value))
     except (ValueError, TypeError) as exc:
@@ -522,6 +535,24 @@ def parse_study_samples(value):
     return values
 
 
+def format_study_samples(samples) -> str:
+    """The shortest text that parse_study_samples reads back unchanged."""
+
+    if not samples:
+        return ""
+    if len(samples) > 3:
+        sweep = f"{samples[0]:.12g}:{samples[-1]:.12g}:{samples[1] - samples[0]:.12g}"
+        try:
+            if parse_study_samples(sweep) == tuple(samples):
+                return sweep
+        except ValueError:
+            pass
+    return ", ".join(f"{value:.12g}" for value in samples)
+
+
+from GRIM_Backend.assembly.wings import (
+    blank_body, normalize_wings, wing_problem, wing_section_files,
+)
 from GRIM_Backend.assembly.values import (
     FeatureAssemblyValues,
     LoadedFeatureAssemblyRecipe,
@@ -2178,6 +2209,10 @@ class FeatureAssemblyFormModel:
             (f"line response {dataset_id!r}", path)
             for dataset_id, path in values.line_datasets.items()
         )
+        protected.extend(
+            (f"wing section {section}", path)
+            for section, path in wing_section_files(values.wings)
+        )
         for label, path in protected:
             if not _clean_path(path):
                 continue
@@ -2189,10 +2224,42 @@ class FeatureAssemblyFormModel:
                         "Choose a new file name."
                     )
 
+    def active_wings(self) -> list[dict[str, Any]]:
+        return [wing for wing in self.values.wings if wing["enabled"]]
+
+    def is_wings_alone(self) -> bool:
+        """Wings without a body file: the look grid is entered instead."""
+
+        values = self.values
+        return bool(self.active_wings()) and not any(map(_clean_path, (
+            values.base_grim, values.point_locations_csv, values.line_locations_csv)))
+
+    def missing_grid_axes(self) -> tuple[str, ...]:
+        """The look axes that a vehicle without a body file still needs."""
+
+        return tuple(
+            label for label, samples in (
+                ("frequencies", self.values.study_frequencies_ghz),
+                ("azimuths", self.values.study_azimuths_deg),
+                ("elevations", self.values.study_elevations_deg),
+            ) if not samples
+        )
+
     def validate(self) -> None:
         values = self.values
-        if not _clean_path(values.base_grim):
+        if self.is_wings_alone():
+            missing_axes = self.missing_grid_axes()
+            if missing_axes:
+                raise ValueError(
+                    "Enter " + ", ".join(missing_axes) + ", or choose a body file that supplies them."
+                )
+        elif not _clean_path(values.base_grim):
             raise ValueError("Select the clean-body/base GRIM file.")
+        wings = normalize_wings(values.wings)
+        for wing in wings:
+            problem = wing["enabled"] and wing_problem(wing, base_dir=values.base_dir)
+            if problem:
+                raise ValueError(problem[0].upper() + problem[1:] + ".")
         if not _clean_path(values.output_grim):
             raise ValueError("Choose an output GRIM file.")
 
@@ -2223,15 +2290,18 @@ class FeatureAssemblyFormModel:
             raise ValueError(
                 "Choose an OPN-FRD GRIM response for: " + ", ".join(missing)
             )
-        if values.shadow and not _clean_path(values.surface_mesh) and not preflight_base_grim(values.base_grim, base_dir=values.base_dir).embedded_bor:
+        if values.shadow and (
+            (point_csv and self.enabled_point_placement_ids != ())
+            or (line_csv and self.enabled_line_ids != ())
+        ) and not _clean_path(values.surface_mesh) and not preflight_base_grim(values.base_grim, base_dir=values.base_dir).embedded_bor:
             raise ValueError(
                 "Geometric shadowing requires an STL or facet surface mesh."
             )
         supported_units = {value for _, value in UNIT_CHOICES}
-        if point_csv or line_csv:
+        if point_csv or line_csv or self.active_wings():
             if not str(values.coordinate_units).strip():
                 raise ValueError(
-                    "Choose the coordinate units used by the selected placement CSV(s)."
+                    "Choose the units of the placements and wings."
                 )
             if values.coordinate_units not in supported_units:
                 raise ValueError(
@@ -2289,16 +2359,26 @@ class FeatureAssemblyFormModel:
         values = self.values
         point_settings = normalize_response_settings(values.point_response_settings, "point")
         line_settings = normalize_response_settings(values.line_response_settings, "line")
+        study = {key: getattr(values, key) for key in ("study_frequencies_ghz", "study_azimuths_deg", "study_elevations_deg")}
+        base_grim = _clean_path(values.base_grim)
+        shadow, nose_azimuth = bool(values.shadow), parse_nose_azimuth(values.nose_azimuth_deg)
+        if self.is_wings_alone():
+            # No body: nothing to cast a shadow, and azimuth 0 is the nose.
+            base_grim, shadow = blank_body(*study.values()), False
+            nose_azimuth = 0.0 if nose_azimuth is None else nose_azimuth
+        wings = self.active_wings()
         return adapter.request_factory(
-            **{key: getattr(values, key) for key in ("study_frequencies_ghz", "study_azimuths_deg", "study_elevations_deg")},
-            nose_azimuth_deg=parse_nose_azimuth(values.nose_azimuth_deg),
-            base_grim=_clean_path(values.base_grim),
+            **study,
+            # Left out when unused, so a backend without wings still works.
+            **({"wings": tuple(wings)} if wings else {}),
+            nose_azimuth_deg=nose_azimuth,
+            base_grim=base_grim,
             output_grim=_clean_path(values.output_grim),
             coordinate_units=values.coordinate_units,
             surface_mesh=_clean_path(values.surface_mesh) or None,
             surface_units=values.surface_units,
             flip_surface_normals=bool(values.flip_surface_normals),
-            shadow=bool(values.shadow),
+            shadow=shadow,
             shadow_bias_m=(
                 None
                 if values.shadow_bias_m is None
@@ -2356,7 +2436,6 @@ class FeatureAssemblyFormModel:
             path_signature(values.base_grim),
             values.study_frequencies_ghz, values.study_azimuths_deg, values.study_elevations_deg,
             values.nose_azimuth_deg,
-            path_signature(values.output_grim, output=True),
             values.coordinate_units,
             path_signature(values.surface_mesh),
             values.surface_units,
@@ -2388,6 +2467,9 @@ class FeatureAssemblyFormModel:
                 if _clean_path(values.base_dir)
                 else ""
             ),
+            json.dumps(self.active_wings(), sort_keys=True),
+            # Last, so that validated_plan_is_current can leave it out.
+            path_signature(values.output_grim, output=True),
         )
 
     def _source_fingerprints(
@@ -2420,6 +2502,10 @@ class FeatureAssemblyFormModel:
                 False,
             )
             for dataset_id in self.active_line_dataset_ids()
+        )
+        sources.extend(
+            (f"wing:{section}", _clean_path(path), False)
+            for section, path in wing_section_files(self.active_wings())
         )
         return tuple(
             (
@@ -2548,7 +2634,7 @@ class FeatureAssemblyFormModel:
             return False
         previous, current = cached.semantic_signature, self._semantic_signature()
         if adapter.retarget_output is not None:
-            previous, current = previous[:7] + previous[8:], current[:7] + current[8:]
+            previous, current = previous[:-1], current[:-1]
         if previous != current:
             return False
         if cached.service_key != self._service_key(adapter):
@@ -2576,15 +2662,19 @@ class FeatureAssemblyFormModel:
         surface_mesh = _clean_path(values.surface_mesh)
         point_csv = _clean_path(values.point_locations_csv)
         line_csv = _clean_path(values.line_locations_csv)
-        if not any((base_grim, surface_mesh, point_csv, line_csv)):
+        wings = tuple(
+            wing for wing in self.active_wings()
+            if not wing_problem(wing, base_dir=values.base_dir)
+        )
+        if not any((base_grim, surface_mesh, point_csv, line_csv, wings)):
             raise ValueError(
-                "Choose a clean-body GRIM, body mesh, or placement CSV to preview."
+                "Choose a body, or add points, lines or a wing, to see the vehicle."
             )
         supported_units = {value for _, value in UNIT_CHOICES}
-        if point_csv or line_csv:
+        if point_csv or line_csv or wings:
             if not str(values.coordinate_units).strip():
                 raise ValueError(
-                    "Choose the coordinate units used by the selected placement CSV(s)."
+                    "Choose the units of the placements and wings."
                 )
             if values.coordinate_units not in supported_units:
                 raise ValueError(
@@ -2632,6 +2722,7 @@ class FeatureAssemblyFormModel:
             enabled_point_placement_ids=enabled_point_ids,
             enabled_line_ids=enabled_line_ids,
             base_dir=values.base_dir,
+            **({"wings": wings} if wings else {}),
         )
         after = snapshot()
         if (

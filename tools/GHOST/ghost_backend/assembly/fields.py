@@ -4261,6 +4261,7 @@ def export_radar_grim(out_path: 'str', *,
                       psi_te_deg: 'Optional[float]' = None,
                       corners: 'Sequence[Dict[str, Any]]' = (),
                       points: 'Sequence[Dict[str, Any]]' = (),
+                      wings=(),
                       occluder=None,
                       source_path: 'str' = "", history: 'str' = "",
                       assembly_response_role: 'str' = "",
@@ -4343,8 +4344,11 @@ def export_radar_grim(out_path: 'str', *,
     point_shadow_start = 0
     line_shadow_start = point_shadow_weight
     shadow_progress_offset = point_shadow_weight + line_shadow_weight
+    # A wing's 2-D section solves usually outweigh the placed features.
+    wing_weight = 4 * frequency_weight if wings else 0
+    step_weight = frequency_weight + wing_weight
     field_progress_total = max(
-        1, (len(freqs) * frequency_weight) + shadow_progress_offset
+        1, (len(freqs) * step_weight) + shadow_progress_offset
     )
     point_visibility = None
     if has_point_shadow:
@@ -4437,7 +4441,7 @@ def export_radar_grim(out_path: 'str', *,
             ))
             _report_progress(
                 progress_callback,
-                shadow_progress_offset + _fi * frequency_weight + local,
+                shadow_progress_offset + _fi * step_weight + local,
                 field_progress_total,
                 f"{_f:g} GHz - {message}",
             )
@@ -4457,6 +4461,19 @@ def export_radar_grim(out_path: 'str', *,
         S[:, 1, 1] = res["amp_hh"]
         S[:, 0, 1] = res["amp_vh"]
         S[:, 1, 0] = res["amp_vh"]
+        for wi, wing in enumerate(wings):
+            def wing_progress(done, message, *, _start=(
+                    shadow_progress_offset + fi * step_weight + frequency_weight),
+                    _wi=wi, _steps=wing.step_count):
+                fraction = (_wi + done / max(1, _steps)) / len(wings)
+                _report_progress(progress_callback, _start + int(wing_weight * fraction),
+                                 field_progress_total, message)
+            field = wing.field(float(f), occluder=occluder,
+                               cancel_check=cancel_check, report=wing_progress)
+            S[:, 0, 0] += field["F_vv"]
+            S[:, 1, 1] += field["F_hh"]
+            S[:, 0, 1] += field["F_vh"]
+            S[:, 1, 0] += field["F_vh"]
         Sr = np.einsum("nai,nab,nbj->nij", Mf, S, Mf)
         vv = Sr[:, 0, 0].reshape(len(az), len(el))
         hh = Sr[:, 1, 1].reshape(len(az), len(el))
@@ -4466,7 +4483,7 @@ def export_radar_grim(out_path: 'str', *,
         amp[:, :, fi, 2] = vh
         _report_progress(
             progress_callback,
-            shadow_progress_offset + (fi + 1) * frequency_weight,
+            shadow_progress_offset + (fi + 1) * step_weight,
             field_progress_total,
             f"Completed {float(f):g} GHz",
         )
@@ -5617,6 +5634,7 @@ def add_features_to_monostatic_grim(
     placements: 'Sequence[Dict[str, Any]]' = (),
     points: 'Sequence[Dict[str, Any]]' = (),
     corners: 'Sequence[Dict[str, Any]]' = (),
+    wings=(),
     occluder=None,
     radar_grid: 'Optional[Dict[str, Any]]' = None,
     surface_normal_fn=None,
@@ -5804,7 +5822,7 @@ def add_features_to_monostatic_grim(
         angles, _ = recorded
         check_line_expansion_attitude(angles, radar_grid or {}, label)
         grid.update(angles)
-    elif "line_expansion_provenance_json" in base_payload and (placements or points or corners):
+    elif "line_expansion_provenance_json" in base_payload and (placements or points or corners or wings):
         _record_metadata_advisory(validated_base, _LEGACY_EXPANSION_ATTITUDE_WARNING)
     base_payload, grid = exact_assembly_subset(base_payload, grid)
     validated_base, _ = exact_assembly_subset(validated_base, grid)
@@ -5821,7 +5839,8 @@ def add_features_to_monostatic_grim(
 
         load_body_grim(base)
         profile = load_body_profile_grim(
-            base, require_feature_surface=bool(placements or points or corners))
+            base, require_feature_surface=bool(
+                placements or points or corners or (wings and occluder is not None)))
 
     def placement_phase(item):
         convention = getattr(item.get("delta"), "convention", NATIVE_2D_B)
@@ -5855,6 +5874,7 @@ def add_features_to_monostatic_grim(
         "line_feature_count": int(len(placements)),
         "compact_feature_count": int(len(points)),
         "corner_estimate_count": int(len(corners)),
+        "wing_count": int(len(wings)),
         "line_phase_mapping_deg": {
             "TM": uniform_line_setting("psi_tm_deg", default_tm),
             "TE": uniform_line_setting("psi_te_deg", default_te),
@@ -5987,6 +6007,7 @@ def add_features_to_monostatic_grim(
             placements=placements,
             points=points,
             corners=corners,
+            wings=wings,
             generatrix=profile,
             normal_fn=surface_normal_fn,
             occluder=occluder,

@@ -906,6 +906,15 @@ the transverse wavenumber is not `k*cos(tau)*sqrt(eps*mu)`, and TM and TE couple
 the relation is not exact with materials. Wing sections have the equivalent
 `OBLIQUE` option, which solves the section again at the reduced frequencies.
 
+A feature assembly can carry its wings (`FeatureAssemblyRequest.wings`). Each
+wing is expanded with the same section solves and span integral as Line
+Expansion, and its field joins the placed features before the one publication,
+so the feature-only file holds everything added to the body. Without shadowing
+the result equals expanding each wing onto the finished features. Body
+shadowing uses the assembly's own surface: the chosen mesh, or the embedded
+profile revolved to a quarter of the skin tolerance. Wings do not shadow the
+body, the features or each other.
+
 ### Corner double bounce
 
 `corner_amplitude` reflects the incident wave off one flat PEC face and integrates

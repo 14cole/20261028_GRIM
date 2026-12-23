@@ -10,7 +10,7 @@ from unittest import mock
 import numpy as np
 
 from ghost_backend.assembly import fields, workflow
-from ghost_backend.assembly.expand_wing_sections import _load_base
+from ghost_backend.assembly.expand_wing_sections import _load_base, expand_wing_sections
 from ghost_backend.assembly.inspector import ContributionInspector
 from ghost_backend.assembly.line_expansion import (
     C0, SeamCoefficients, expand_perimeter, prepare_perimeter_frame,
@@ -234,6 +234,103 @@ class BuildFiles(Files):
     def features(self, plan):
         workflow.execute_feature_assembly(plan)
         return load(plan.features_only_output_path)
+
+
+class Wings(BuildFiles):
+    """Wings added by the same plan as the points and lines."""
+
+    def setUp(self):
+        super().setUp()
+        (self.dir / "wing.geo").write_text(
+            "title: w\nsegment: loop\nproperties: 2 -20 0 0 0\n"
+            "-0.06 0 0 0.008\n0 0.008 0.06 0\n0.06 0 0 -0.008\n0 -0.008 -0.06 0\n")
+        self.base = self.body("body.grim", np.arange(0.0, 360.0, 30.0))
+
+    def wing(self, name="main", root=(0.22, -0.02, 0.0), tip=(0.4, -0.05, 0.0), **options):
+        return {**dict(name=name, sections=[dict(geometry=str(self.dir / "wing.geo"), root=root,
+                                                 tip=tip, normal=(0, 0, 1))],
+                       geometry_units="meters", section_angle_step_deg=5.0), **options}
+
+    def expand(self, wing, output, **options):
+        settings = {key: value for key, value in wing.items() if key not in ("name", "sections")}
+        return expand_wing_sections(wing["sections"], output_grim=str(self.dir / output),
+                                    coordinate_units="meters", **settings, **options)
+
+    def added(self, *wings, body=None, **options):
+        plan = self.plan(body or self.base, wings=wings, **options)
+        delta = amplitude(self.features(plan))
+        np.testing.assert_allclose(
+            amplitude(load(plan.output_path)) - amplitude(load(body or self.base)), delta,
+            atol=1e-12)
+        return delta, plan
+
+    def test_one_plan_matches_adding_each_wing_afterwards(self):
+        corner = dict(fold_start=(0.2, -0.1, 0), fold_end=(0.2, 0.1, 0), n_wing=(0, 0, 1),
+                      n_body=(1, 0, 0), face_width=0.05)
+        wings = [self.wing(mirror=True, corners=[corner]),
+                 self.wing("fin", (0, -0.3, 0.12), (0, -0.35, 0.3), oblique=True)]
+        wings[1]["sections"][0]["normal"] = (1, 0, 0)
+        for nose in (None, 90.0):
+            with self.subTest(nose=nose):
+                together, _plan = self.added(*wings, shadow=False, nose_azimuth_deg=nose)
+                plan = self.plan(self.base, "step.grim", shadow=False, nose_azimuth_deg=nose)
+                features = amplitude(self.features(plan))
+                self.expand(wings[0], "step1.grim", body_grim=str(plan.output_path), axis_az_deg=nose)
+                self.expand(wings[1], "step2.grim", body_grim=str(self.dir / "step1.grim"))
+                apart = amplitude(load(self.dir / "step2.grim")) - amplitude(load(self.base))
+                self.assertGreater(np.abs(together - features).max(), 1e-2)
+                np.testing.assert_allclose(together, apart, atol=1e-12)
+
+    def test_a_mesh_body_hides_the_wing_behind_it(self):
+        options = dict(line_locations_csv=None, line_datasets={})
+        lit, _plan = self.added(self.wing(), shadow=False, **options)
+        shadowed, plan = self.added(self.wing(), shadow=True, **options)
+        # The starboard wing: azimuth grows toward port, which the box blocks.
+        np.testing.assert_allclose(shadowed[7:12], lit[7:12], atol=1e-12)
+        self.assertLess(np.abs(shadowed[2:5]).max(), 1e-9)
+        self.assertGreater(np.abs(lit[2:5]).max(), 1e-3)
+        surface = plan.wing_surfaces_cad_m["main"]
+        np.testing.assert_allclose(surface.min((0, 1))[[0, 1]], [0.21, -0.11], atol=0.02)
+        np.testing.assert_allclose(surface.max((0, 1))[[0, 1]], [0.41, 0.04], atol=0.02)
+
+    def test_guards(self):
+        with self.assertRaisesRegex(ValueError, "unique: main"):
+            self.plan(self.base, wings=[self.wing(), self.wing()])
+        with self.assertRaisesRegex(ValueError, "'main': section 1: root and tip coincide"):
+            self.plan(self.base, wings=[self.wing(tip=(0.22, -0.02, 0.0))])
+        with self.assertRaisesRegex(ValueError, "coordinate_units"):
+            self.plan(self.base, wings=[self.wing()], coordinate_units=None,
+                      line_locations_csv=None, line_datasets={})
+        # A disabled wing changes nothing, even with a missing file.
+        off = self.wing(enabled=False)
+        off["sections"][0]["geometry"] = "gone.geo"
+        plain = amplitude(self.features(self.plan(self.base, "plain.grim")))
+        np.testing.assert_array_equal(self.added(off)[0], plain)
+        # The same wing cannot go onto a vehicle that already has it.
+        _delta, plan = self.added(self.wing())
+        with self.assertRaisesRegex(ValueError, "already present"):
+            self.features(self.plan(plan.output_path, "twice.grim", wings=[self.wing("other name")],
+                                    line_locations_csv=None, line_datasets={}))
+        self.expand(self.wing(), "expanded.grim", body_grim=str(self.base))
+        plan = self.plan(self.dir / "expanded.grim", "warned.grim", wings=[self.wing()])
+        self.assertIn("counted twice", " ".join(plan.validation_warnings))
+        # A section edited after the check is not built.
+        plan = self.plan(self.base, "edited.grim", wings=[self.wing()])
+        path = self.dir / "wing.geo"
+        path.write_text(path.read_text().replace("0.008", "0.009"))
+        with self.assertRaisesRegex(RuntimeError, "changed"):
+            workflow.execute_feature_assembly(plan)
+        self.assertFalse((self.dir / "edited.grim").exists())
+
+    def test_cancel_keeps_the_old_files(self):
+        plan = self.plan(self.base, "kept.grim", wings=[self.wing(section_angle_step_deg=3.0)])
+        messages = []
+        with self.assertRaises(InterruptedError):
+            workflow.execute_feature_assembly(
+                plan, cancel_check=lambda: any("section 1" in text for text in messages),
+                progress_callback=lambda done, total, text: messages.append(text))
+        self.assertTrue(messages)
+        self.assertEqual([path.name for path in self.dir.glob("*kept*.grim")], [])
 
 
 class AzimuthNumbering(BuildFiles):
