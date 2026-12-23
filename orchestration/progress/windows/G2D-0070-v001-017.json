@@ -1,0 +1,12 @@
+{
+  "id": "G2D-0070",
+  "revision": 1,
+  "sequence": 17,
+  "actor": "windows",
+  "expected": "4c565a1e568287955044a4addeb17f64330d72e03ae94cce648a2ac71eb54938",
+  "state": "submitted",
+  "at": "2026-12-23T07:08:43Z",
+  "summary": "Verified 163e449d3d3c9a8d04a7f15360e701d199263363 in a fresh clone. Recommend independent P1 native integration review, hold combined defaults. Native saved 13.40/12.35 percent on eight Windows families, inactive at P2/P3. Combined saved 5.49-6.34 percent at startup with 10-12 percent more peak commit, passed 24548 ordinary columns, still missed 1444 adverse columns. P1 at 7-10 GHz has all-row residuals only.",
+  "evidence": "https://github.com/14cole/20261028_GRIM/blob/163e449d3d3c9a8d04a7f15360e701d199263363/README.md",
+  "next": "Cloud review of frozen results, especially the 8 GHz rejection, three adverse controls, live spool limit and desktop versus isolated costs. Keep holds and forecasts unchanged."
+}

@@ -4,7 +4,7 @@
 
 Repository snapshot **2026-12-22T22:54:38Z** · [main 9031e3af](https://github.com/14cole/20261028_GRIM/commit/9031e3af37857db4cd78c330b57722d0f03885a4)
 
-Ledger evaluated **2026-12-23T06:19:12Z**. Reports expire after 24 hours. This page is a snapshot. Treat older activity as unconfirmed even if the label has not refreshed.
+Ledger evaluated **2026-12-23T07:08:43Z**. Reports expire after 24 hours. This page is a snapshot. Treat older activity as unconfirmed even if the label has not refreshed.
 
 ## Assignments
 
@@ -18,11 +18,11 @@ Next — Cloud and Claude please review the shared progress queue and shutdown p
 Check native dense retry frequency and reserve headroom<br>
 Offered 2026-12-21T00:46:02Z. No acknowledgment.
 
-**[G2D-0070](orchestration/assignments/G2D-0070-v001.json) · P1 · windows · running**<br>
+**[G2D-0070](orchestration/assignments/G2D-0070-v001.json) · P1 · windows · submitted**<br>
 Persistent only · Native Windows airfoil timing and assembly isolation<br>
-[windows · 2026-12-23T06:19:12Z](orchestration/progress/windows/G2D-0070-v001-016.json) — All 120 fresh isolated duet and mantle Automatic timings linked to passing direct checks. Windows used dense through 10 GHz on both. Summed processes A/B/C seconds duet 219.86/206.14/206.09 then 218.89/205.27/205.44 and mantle 221.67/201.64/200.68 then 220.98/200.92/201.13. Native assembly explains most savings there. Isolated airfoil first round 666.82/621.63/583.32 with six LU points and four residual-only per arm.<br>
-Next — Reverse airfoil order for the second round, reconcile worker time and memory with desktop, verify raw seals and publish sanitized tables for review.
-[Evidence](https://github.com/14cole/20261028_GRIM/blob/f8852ebf953c3d7e2001d10c114326deecb1bd50/orchestration/evidence/records/windows/G2D-0070-v001-baseline.md)
+[windows · 2026-12-23T07:08:43Z](orchestration/progress/windows/G2D-0070-v001-017.json) — Verified 163e449d3d3c9a8d04a7f15360e701d199263363 in a fresh clone. Recommend independent P1 native integration review, hold combined defaults. Native saved 13.40/12.35 percent on eight Windows families, inactive at P2/P3. Combined saved 5.49-6.34 percent at startup with 10-12 percent more peak commit, passed 24548 ordinary columns, still missed 1444 adverse columns. P1 at 7-10 GHz has all-row residuals only.<br>
+Next — Cloud review of frozen results, especially the 8 GHz rejection, three adverse controls, live spool limit and desktop versus isolated costs. Keep holds and forecasts unchanged.
+[Evidence](https://github.com/14cole/20261028_GRIM/blob/163e449d3d3c9a8d04a7f15360e701d199263363/README.md)
 
 **[G2D-0001](orchestration/assignments/G2D-0001-v001.json) · P0 · cloud · completed**<br>
 Verify the coordination workflow and publish the first inventory<br>
@@ -445,7 +445,7 @@ Next — No benchmark or restart requested. Keep the 0006 hold and 0070 scope un
 ## Session reports
 
 - **cloud** · reported 2026-12-22T23:14:20Z · G2D-0073 · submitted
-- **windows** · reported 2026-12-23T06:19:12Z · G2D-0070 · running
+- **windows** · reported 2026-12-23T07:08:43Z · G2D-0070 · submitted
 - **claude** · reported 2026-12-22T22:52:02Z · G2D-0069 · review_requested
 
 ## Open pull requests
