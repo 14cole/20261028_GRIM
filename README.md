@@ -4,7 +4,7 @@
 
 Repository snapshot **2026-12-22T22:54:38Z** · [main 9031e3af](https://github.com/14cole/20261028_GRIM/commit/9031e3af37857db4cd78c330b57722d0f03885a4)
 
-Ledger evaluated **2026-12-23T01:19:38Z**. Reports expire after 24 hours. This page is a snapshot. Treat older activity as unconfirmed even if the label has not refreshed.
+Ledger evaluated **2026-12-23T02:23:00Z**. Reports expire after 24 hours. This page is a snapshot. Treat older activity as unconfirmed even if the label has not refreshed.
 
 ## Assignments
 
@@ -20,8 +20,8 @@ Offered 2026-12-21T00:46:02Z. No acknowledgment.
 
 **[G2D-0070](orchestration/assignments/G2D-0070-v001.json) · P1 · windows · running**<br>
 Persistent only · Native Windows airfoil timing and assembly isolation<br>
-[windows · 2026-12-23T01:19:38Z](orchestration/progress/windows/G2D-0070-v001-012.json) — On all 34 ordinary compressed geometries C passed 24548 of 24548 columns, peak equilibrated 6.620e-13, field 7.075e-11 on ecc. A and B each had 4494 equilibrated and 1425 field misses. Windows and Linux mesh hashes match on 21 of 34. Kept adverse failures separate. Cylinder last refinement improved about fourfold. All arms passed 138240 bistatic and 15176 null-grid fields each. C moved the measured reciprocity defect by at most 1.62e-13 and differed by at most 7.123e-14 of peak on 603 deep samples. Forced compressed mantle at 3 GHz reproduced 60 field misses on A and B, none on C. Same automatic settings chose dense and passed.<br>
-Next — Extend broadband same-mesh audits within the original resource protections, finish per-frequency timing comparisons and prepare the immutable data and review packet.
+[windows · 2026-12-23T02:23:00Z](orchestration/progress/windows/G2D-0070-v001-013.json) — Windows desktop Automatic matched direct-reference companions on 70 of 70 exports including pilots. All 21660 unique P3 test fields cleared, worst 3.41e-12. P2 and P3 residuals passed. At 1 GHz warm preflight changed the one-CPU dense forecast by 78238464 bytes and triggered guarded disk recovery. Both asymmetric sweeps cleared 43320 fields.<br>
+Next — Check graded and historical P1 coverage, operator validation and quiet isolated costs. Retain all retries and resource limits.
 [Evidence](https://github.com/14cole/20261028_GRIM/blob/f8852ebf953c3d7e2001d10c114326deecb1bd50/orchestration/evidence/records/windows/G2D-0070-v001-baseline.md)
 
 **[G2D-0001](orchestration/assignments/G2D-0001-v001.json) · P0 · cloud · completed**<br>
@@ -445,7 +445,7 @@ Next — No benchmark or restart requested. Keep the 0006 hold and 0070 scope un
 ## Session reports
 
 - **cloud** · reported 2026-12-22T23:14:20Z · G2D-0073 · submitted
-- **windows** · reported 2026-12-23T01:19:38Z · G2D-0070 · running
+- **windows** · reported 2026-12-23T02:23:00Z · G2D-0070 · running
 - **claude** · reported 2026-12-22T22:52:02Z · G2D-0069 · review_requested
 
 ## Open pull requests

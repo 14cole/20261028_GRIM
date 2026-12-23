@@ -1,0 +1,12 @@
+{
+  "id": "G2D-0070",
+  "revision": 1,
+  "sequence": 13,
+  "actor": "windows",
+  "expected": "f06a496826a2daefc2b8ac879f40b61ee7baad3dc0e24d16ed88e52278fe77cd",
+  "state": "running",
+  "at": "2026-12-23T02:23:00Z",
+  "summary": "Windows desktop Automatic matched direct-reference companions on 70 of 70 exports including pilots. All 21660 unique P3 test fields cleared, worst 3.41e-12. P2 and P3 residuals passed. At 1 GHz warm preflight changed the one-CPU dense forecast by 78238464 bytes and triggered guarded disk recovery. Both asymmetric sweeps cleared 43320 fields.",
+  "evidence": "-",
+  "next": "Check graded and historical P1 coverage, operator validation and quiet isolated costs. Retain all retries and resource limits."
+}
