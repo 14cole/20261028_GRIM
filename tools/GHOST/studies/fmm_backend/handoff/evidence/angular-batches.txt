@@ -1,0 +1,4 @@
+main 9031e3af, coated airfoil at 3 GHz, 8,666 unknowns, 361 angles, HH, error against a scaled and refined LU (scripts/angular_batches.py)
+dense, angular compression off, batches of 256: HH field error 1.4e-14, gate True
+dense, angular compression auto, batches of 256: HH field error 1.9e-12, gate True
+dense, angular compression auto, batches of 64: HH field error 3.8e-11, gate True

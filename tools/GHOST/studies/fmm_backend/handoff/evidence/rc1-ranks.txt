@@ -1,0 +1,13 @@
+RC1 bd2e6563, metal body (kite) at 16 GHz, 10,374 unknowns: far lists built by nested.fill (scripts/rc1_ranks.py). TE = VV, TM = HH. MiB covers all far lists of one polarization.
+TE: 250 far lists, 431 MiB, rank mean 35, largest 496
+   largest lists (MiB, rank): 67, 486, 60, 464, 59, 496, 37, 377, 37, 377, 37, 371, 16, 208, 9, 145
+   block 928 x 941: singular values above 1e-12, 1e-13, 1e-14, 1e-15 of the largest: 141, 397, 846, 925
+   block 927 x 1212: singular values above 1e-12, 1e-13, 1e-14, 1e-15 of the largest: 156, 388, 907, 927
+   block 599 x 1103: singular values above 1e-12, 1e-13, 1e-14, 1e-15 of the largest: 101, 192, 597, 599
+   block 599 x 1104: singular values above 1e-12, 1e-13, 1e-14, 1e-15 of the largest: 102, 193, 597, 599
+TM: 250 far lists, 175 MiB, rank mean 24, largest 149
+   largest lists (MiB, rank): 19, 139, 18, 149, 16, 125, 13, 130, 10, 100, 10, 100, 5, 61, 5, 74
+   block 928 x 941: singular values above 1e-12, 1e-13, 1e-14, 1e-15 of the largest: 129, 132, 163, 586
+   block 927 x 1212: singular values above 1e-12, 1e-13, 1e-14, 1e-15 of the largest: 147, 150, 188, 662
+   block 599 x 1103: singular values above 1e-12, 1e-13, 1e-14, 1e-15 of the largest: 100, 102, 162, 549
+   block 599 x 1104: singular values above 1e-12, 1e-13, 1e-14, 1e-15 of the largest: 100, 103, 164, 548

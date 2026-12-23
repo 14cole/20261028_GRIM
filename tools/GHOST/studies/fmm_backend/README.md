@@ -1,5 +1,7 @@
 # Fast multipole backend study
 
+**Reviewing this?** Start with the [hand-off for Codex](handoff/HANDOFF.md). It covers the findings in production code, what the project already knew, and what is still unproven.
+
 An experiment, not a supported backend. It asks whether the fast multipole method (FMM) can give the 2-D solver its low memory use without the usual penalty when many angles are requested. No application code imports this folder, and nothing outside it changes.
 
 ## Answer
@@ -60,7 +62,7 @@ This concerns GHOST as it is today, not the FMM. On the coated airfoil at 22,794
 
 GHOST checks a compressed matrix on rows drawn with a new random seed each run, and rejects it if any sampled error exceeds 1e-11. A few rows of this matrix have errors up to 4e-11, while the worst in a sample is typically about 2e-12. One fixed matrix was rejected with 17 of 60 seeds. After a rejection GHOST rebuilds in its tiled format, and here that exceeds the default 2 GiB storage cap part-way through. At 4,604 unknowns the same airfoil passed with all 40 seeds tried.
 
-`acceptance.py` repeats the check. Possible remedies, none tried: a tighter compression tolerance, recompressing only the blocks behind a bad row, or retrying with a tighter tolerance before falling back to tiles.
+The project had already found and diagnosed this fault on 21 December, and traced it to one badly fitted block. It also tried repairing that block and tightening the fit. The runs here are an independent confirmation, made before those records were read. `acceptance.py` repeats the check. The [hand-off for Codex](handoff/HANDOFF.md) links the earlier work and explains why the tiled fallback fails as well.
 
 ## What was tried
 
@@ -122,7 +124,7 @@ Metal body, 6,580 unknowns, 1,441 angles, both polarizations.
 | 64 | 51.1 s, 591 MiB | 49.0 s, 556 MiB |
 | 256 | 48.4 s, 775 MiB | 50.7 s, 627 MiB |
 
-GHOST's default is 256. For Compressed, 64 would save about 180 MiB here for about 5% more time.
+GHOST's default is 256. For Compressed, 64 would save about 180 MiB here for about 5% more time. It is not free, though: on the coated airfoil, GHOST's angular compression was 20 times less accurate with batches of 64 than with 256 (3.8e-11 of the peak against 1.9e-12, measured with Dense).
 
 ### Materials and element order
 
@@ -136,7 +138,7 @@ GHOST's default is 256. For Compressed, 64 would save about 180 MiB here for abo
 | Metal body, P2 (single runs) | 4,644 | 21.0 s, 1,133 MiB | 24.2 s, 381 MiB | 17.0 s, 437 MiB | 19.1 s, 390 MiB |
 | Metal body, P3 (single runs) | 5,250 | 18.1 s, 1,408 MiB | 22.1 s, 422 MiB | 18.5 s, 450 MiB | 22.6 s, 404 MiB |
 
-FMM is clearly faster on the cavity. On the dielectric and coated bodies Dense is the fastest and Compressed uses the least memory, so the Python version has no advantage there at these sizes. The largest field error in any of these runs was 2e-11 of the peak field, on the coated airfoil, for both FMM and Compressed.
+FMM is clearly faster on the cavity. On the dielectric and coated bodies Dense is the fastest and Compressed uses the least memory, so the Python version has no advantage there at these sizes. The largest field error in any of these runs was 2e-11 of the peak field, on the coated airfoil, for both FMM and Compressed. Dense itself may be the source: on the airfoil at 3 GHz the Dense reference was later found to be off by up to 3.8e-11, through GHOST's angular compression ([hand-off](handoff/HANDOFF.md), section 2.5).
 
 ### Accuracy setting
 
@@ -144,7 +146,7 @@ One polarization, 361 angles, stored form. Loosening the FMM and the stopping ru
 
 ## Limits
 
-- Fields were compared with Dense, or with Compressed above about 11,000 unknowns. No new mesh-convergence or measured-data checks were made.
+- Fields were compared with Dense, or with Compressed above about 11,000 unknowns. Three bodies up to 11,048 unknowns were later checked on every matrix row, and their fields agree with a refined dense solution to 7e-14 or better. No new mesh-convergence or measured-data checks were made.
 - Times come from one 4-core machine and are the faster of two runs unless marked as single. Repeats differed by up to about 40%, and the machine's speed drifted between sessions, so compare times within a table rather than between tables, and treat small gaps as ties.
 - One smooth metal shape was used for the size study. The dielectric and coated bodies were tested at three sizes each and the cavity at one.
 - `native.c` compiles for Windows without warnings and needs only system libraries, but it has not been run there.
@@ -157,7 +159,7 @@ One polarization, 361 angles, stored form. Loosening the FMM and the stopping ru
 1. **Do not add plain FMM as a separate backend.** Without the inverse it is slower than what GHOST already has.
 2. **Use the compiled FMM with the `compact` inverse as the operator inside Compressed**, above roughly 4,000–8,000 unknowns. This study does exactly that: it replaces the operator and inverse, and everything around them stays the same.
 3. **Use `smallest` only when memory would otherwise run out.**
-4. **Fix the random rejection in Compressed** whether or not the FMM is adopted.
+4. **Compare against RC1, not only today's main.** On the coated airfoil RC1 already removes the random rejection. On the large metal and dielectric bodies it currently needs more time and memory than main. The [hand-off](handoff/HANDOFF.md) has the measurements.
 5. **To save memory on coated bodies, work on the near field.** Keeping only one polarization in memory at a time, as Compressed already does, is the natural first step. It was not tried here.
 
 Before production, the C library needs:

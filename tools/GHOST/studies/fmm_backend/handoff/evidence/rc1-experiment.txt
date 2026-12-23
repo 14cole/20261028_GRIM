@@ -1,0 +1,7 @@
+RC1 bd2e6563 with two changes made from outside (scripts/rc1_experiment.py), 361 angles, 4 threads, batches of 64. Single runs.
+The floor-only solve used an earlier version of the script with the same floor.
+RC1, kite 16 GHz, pieces 64, floor None: 10374 unknowns, 115.8 s, +1711 MiB, operators [491, 235] MiB, gate True, field differences ['4.3e-13', '1.7e-13']
+RC1 with floor 3e-13, kite 16 GHz: 10374 unknowns, 113.0 s, +1733 MiB, operators [278, 235] MiB, gate True, fields ['2.9e-13', '1.9e-13']
+RC1, kite 16 GHz, pieces 64, floor 3e-13: 10374 unknowns, 104.2 s, +1404 MiB, operators [278, 235] MiB, gate True, field differences ['3.2e-13', '1.9e-13']
+RC1, kite 32 GHz, pieces 64, floor 3e-13: 20316 unknowns, 367.3 s, +3641 MiB, operators [1024, 702] MiB, gate True, field differences ['1.9e-12', '2.0e-12']
+RC1, airfoil 8 GHz, pieces None, floor 3e-13: largest sampled row error VV 3.7e-12, HH 3.6e-12, limit 1e-11; rejected VV 0, HH 0 of 60
