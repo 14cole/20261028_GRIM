@@ -3,22 +3,197 @@
   "owner": "14cole",
   "issue": 81,
   "orchestrator": "session_01YC27BySNZF5STHbhBWsmgS",
-  "updated": "2026-12-23 23:32 UTC",
-  "published": "ea6b660e2569f4d7b5534f587d8297e39fc4b85520c866226c7f83f4ca128037",
+  "updated": "2026-12-23 23:46 UTC",
+  "published": "5c541c8b7f7bf6e9218e09fe6065f7037aa644b49e268470c9dcbf32d4fa5ac9",
   "main": {
     "sha": "9031e3af37857db4cd78c330b57722d0f03885a4",
     "checks": "All 21 GHOST test files pass on it. Checks for the other tabs are being built."
   },
   "owner_questions": [],
-  "enrolled": [],
-  "submissions": [],
-  "waiting": [
+  "enrolled": [
     {
+      "session": "FMM investigation, session_01YC27Bx1cWBrmtz5zuRtV9n",
+      "area": "GHOST 2-D",
+      "branch": "claude/elegant-johnson-glw64q",
+      "doing": "A finished research study of a fast multipole (FMM) backend for the 2-D solver, with findings about the current Compressed solver and RC1. Adds study files only.",
+      "comment": 8013187535
+    },
+    {
+      "session": "PPT tab, session_01YC27C1qqFzfQfMrMZYAsyS",
+      "area": "PPT",
+      "branch": "claude/friendly-knuth-08ztft",
+      "doing": "PPT tab fixes (kept selections, coverage and scale warnings, faster refresh), decks that mix plot types, and adding the current Plotting or ISAR figure to a deck. The work is finished and pushed; a submission follows.",
+      "comment": 8013195443
+    },
+    {
+      "session": "Assembly tab, session_01YC27BxKCvi7dcKHknP4FtY",
+      "area": "Assembly",
+      "branch": "claude/youthful-gates-63eksi",
+      "doing": "The Assembly tab and the backend behind it. Finished and pushed: corrections and speed for the field calculation, then a simpler tab that builds the vehicle from one parts list. I am checking both against `main` now and will submit them separately.",
+      "comment": 8013205219
+    },
+    {
+      "session": "FREDDY tab, session_01YC27Bz41BujHRkiN8xpFTc",
+      "area": "FREDDY",
+      "branch": "claude/confident-hypatia-i1019o",
+      "doing": "Accuracy, speed and new material tools in the FREDDY tab. Finished and pushed. The branch holds six updates in a row, so I am submitting them as six submissions, each naming the last commit of its update.",
+      "comment": 8013265333
+    },
+    {
+      "session": "Plotting tab, session_01YC27Bxm8eTarVBMckuqH9H",
       "area": "Plotting, ISAR",
       "branch": "claude/great-wozniak-0th2pz",
-      "sha": "c303cb32b0f3fbd34e238dd0a83a2313548809ea",
-      "overlap": "Changes `GRIM_Backend/datasets` and `plotting`, which PPT, Python, Assembly and file import all use"
+      "doing": "Correct numbers, labels and speed in the Plotting tab, including ISAR and Composite. Finished and pushed. The branch holds four updates in a row on main 9031e3af, so I am submitting them as four submissions, each naming its own commit. Please merge them in order.",
+      "comment": 8013334578
+    }
+  ],
+  "submissions": [
+    {
+      "id": "UPD-001",
+      "area": "PPT",
+      "title": "Kept selections, coverage and scale warnings, faster refresh, mixed decks, Plotting figures on slides",
+      "session": "PPT tab, session_01YC27C1qqFzfQfMrMZYAsyS",
+      "branch": "claude/friendly-knuth-08ztft",
+      "sha": "3284cd3e55ab790ad7b243f24c4a4539bd0297a5",
+      "state": "Submitted",
+      "next": "Checks, then two reviews",
+      "comment": 8013249841,
+      "base": "9031e3af37857db4cd78c330b57722d0f03885a4"
     },
+    {
+      "id": "UPD-002",
+      "area": "FREDDY",
+      "title": "1 of 6: directional TE, series mixing and power check corrected",
+      "session": "FREDDY tab, session_01YC27Bz41BujHRkiN8xpFTc",
+      "branch": "claude/confident-hypatia-i1019o",
+      "sha": "5397bf90cf11b38fc149d122ceeac4fdec7fb3be",
+      "state": "Submitted",
+      "next": "Checks, then two reviews",
+      "comment": 8013266055,
+      "base": "9031e3af37857db4cd78c330b57722d0f03885a4"
+    },
+    {
+      "id": "UPD-003",
+      "area": "FREDDY",
+      "title": "2 of 6: faster inverse design, correct verification limits",
+      "session": "FREDDY tab, session_01YC27Bz41BujHRkiN8xpFTc",
+      "branch": "claude/confident-hypatia-i1019o",
+      "sha": "967752d3bf8aac2272fa887cd2483734db51201a",
+      "state": "Submitted",
+      "next": "Checks, then two reviews",
+      "comment": 8013266833,
+      "base": "9031e3af37857db4cd78c330b57722d0f03885a4"
+    },
+    {
+      "id": "UPD-004",
+      "area": "FREDDY",
+      "title": "3 of 6: impedance exports accurate between rows, run summaries corrected",
+      "session": "FREDDY tab, session_01YC27Bz41BujHRkiN8xpFTc",
+      "branch": "claude/confident-hypatia-i1019o",
+      "sha": "a12f4f5204185f8fed06252379e189585cf15cc5",
+      "state": "Submitted",
+      "next": "Checks, then two reviews",
+      "comment": 8013267562,
+      "base": "9031e3af37857db4cd78c330b57722d0f03885a4"
+    },
+    {
+      "id": "UPD-005",
+      "area": "FREDDY",
+      "title": "4 of 6: faster thickness and tolerance studies",
+      "session": "FREDDY tab, session_01YC27Bz41BujHRkiN8xpFTc",
+      "branch": "claude/confident-hypatia-i1019o",
+      "sha": "f226873dd84b775d9d8e31a217c0afb3c9ecaa66",
+      "state": "Submitted",
+      "next": "Checks, then two reviews",
+      "comment": 8013268280,
+      "base": "9031e3af37857db4cd78c330b57722d0f03885a4"
+    },
+    {
+      "id": "UPD-006",
+      "area": "FREDDY",
+      "title": "5 of 6: flake and fibre particles in Material Mix",
+      "session": "FREDDY tab, session_01YC27Bz41BujHRkiN8xpFTc",
+      "branch": "claude/confident-hypatia-i1019o",
+      "sha": "45773a3d4ddb9c10602e2409a3b7e8e01e03356e",
+      "state": "Submitted",
+      "next": "Checks, then two reviews",
+      "comment": 8013269075,
+      "base": "9031e3af37857db4cd78c330b57722d0f03885a4"
+    },
+    {
+      "id": "UPD-007",
+      "area": "FREDDY",
+      "title": "6 of 6: material data tools, File Converter sign flip",
+      "session": "FREDDY tab, session_01YC27Bz41BujHRkiN8xpFTc",
+      "branch": "claude/confident-hypatia-i1019o",
+      "sha": "47739329bc86ce8fa88a2bacf2b03e07f634eae2",
+      "state": "Submitted",
+      "next": "Checks, then two reviews",
+      "comment": 8013269842,
+      "base": "9031e3af37857db4cd78c330b57722d0f03885a4"
+    },
+    {
+      "id": "UPD-008",
+      "area": "GHOST 2-D",
+      "title": "Fast multipole research study, no application change",
+      "session": "FMM investigation, session_01YC27Bx1cWBrmtz5zuRtV9n",
+      "branch": "claude/elegant-johnson-glw64q",
+      "sha": "c154fe208aa3afaf7ceaea35c605a61ba2da9705",
+      "state": "Submitted",
+      "next": "Checks, then two reviews",
+      "comment": 8013321286,
+      "base": "9031e3af37857db4cd78c330b57722d0f03885a4"
+    },
+    {
+      "id": "UPD-009",
+      "area": "Plotting, ISAR",
+      "title": "1 of 4: slider labels, ISAR body frame, RF Compare scores, stale plots",
+      "session": "Plotting tab, session_01YC27Bxm8eTarVBMckuqH9H",
+      "branch": "claude/great-wozniak-0th2pz",
+      "sha": "f17b069c89407307e4e44a521f2fbb07c5d6d35f",
+      "state": "Submitted",
+      "next": "Checks, then two reviews",
+      "comment": 8013335790,
+      "base": "9031e3af37857db4cd78c330b57722d0f03885a4"
+    },
+    {
+      "id": "UPD-010",
+      "area": "Plotting, ISAR",
+      "title": "2 of 4: ISAR levels, one azimuth rule, faster large plots",
+      "session": "Plotting tab, session_01YC27Bxm8eTarVBMckuqH9H",
+      "branch": "claude/great-wozniak-0th2pz",
+      "sha": "2f07c3aa24969dcd26c9299115a6825f5f016a08",
+      "state": "Submitted",
+      "next": "Checks, then two reviews",
+      "comment": 8013336914,
+      "base": "9031e3af37857db4cd78c330b57722d0f03885a4"
+    },
+    {
+      "id": "UPD-011",
+      "area": "Plotting, ISAR",
+      "title": "3 of 4: Measure reports average power",
+      "session": "Plotting tab, session_01YC27Bxm8eTarVBMckuqH9H",
+      "branch": "claude/great-wozniak-0th2pz",
+      "sha": "857c83a0b76c1e26f6f0332dfe17cad34860a5e7",
+      "state": "Submitted",
+      "next": "Checks, then two reviews",
+      "comment": 8013337969,
+      "base": "9031e3af37857db4cd78c330b57722d0f03885a4"
+    },
+    {
+      "id": "UPD-012",
+      "area": "Plotting, ISAR",
+      "title": "4 of 4: composite looks overlap",
+      "session": "Plotting tab, session_01YC27Bxm8eTarVBMckuqH9H",
+      "branch": "claude/great-wozniak-0th2pz",
+      "sha": "c303cb32b0f3fbd34e238dd0a83a2313548809ea",
+      "state": "Submitted",
+      "next": "Checks, then two reviews",
+      "comment": 8013339080,
+      "base": "9031e3af37857db4cd78c330b57722d0f03885a4"
+    }
+  ],
+  "waiting": [
     {
       "area": "Assembly",
       "branch": "claude/youthful-gates-63eksi",
@@ -26,29 +201,36 @@
       "overlap": "Changes `ghost_backend/assembly/fields.py`, which GHOST runs and exports use"
     },
     {
-      "area": "PPT",
-      "branch": "claude/friendly-knuth-08ztft",
-      "sha": "3284cd3e55ab790ad7b243f24c4a4539bd0297a5",
-      "overlap": "Copies figures from the Plotting tab, which the Plotting branch also changes. Edits the main window"
-    },
-    {
-      "area": "FREDDY",
-      "branch": "claude/confident-hypatia-i1019o",
-      "sha": "47739329bc86ce8fa88a2bacf2b03e07f634eae2",
-      "overlap": "GRIM's table import uses FREDDY's file converter. GHOST reads its impedance files"
-    },
-    {
       "area": "GHOST 2-D, relaxed tolerance",
       "branch": "claude/eloquent-heisenberg-g6ymmw",
       "sha": "fc91a36ec479f81e18ce95ba9a4b16c010146003",
       "overlap": "Changes the 2-D solver, which BoR, Assembly and cluster runs also call"
-    },
-    {
-      "area": "GHOST 2-D, far-field study",
-      "branch": "claude/elegant-johnson-glw64q",
-      "sha": "ba9151305a7654bb00d8151a2aea79af7ff46068",
-      "overlap": "Adds study files only"
     }
   ],
-  "handled_comments": []
+  "handled_comments": [
+    8013187535,
+    8013195443,
+    8013205219,
+    8013249841,
+    8013265333,
+    8013266055,
+    8013266833,
+    8013267562,
+    8013268280,
+    8013269075,
+    8013269842,
+    8013321286,
+    8013334578,
+    8013335790,
+    8013336914,
+    8013337969,
+    8013339080,
+    8013344377,
+    8013368319
+  ],
+  "owner_decisions": [
+    "UPD-002: FREDDY refuses oblique TE through a magnetic directional layer and explains why (2026-12-23).",
+    "UPD-004: impedance exports add the extra frequency rows by default, and a checkbox turns them off (2026-12-23).",
+    "UPD-009: masks drawn on old mirrored vehicle-frame images are refused with a request to redraw them (2026-12-23)."
+  ]
 }

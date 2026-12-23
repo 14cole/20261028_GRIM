@@ -1,0 +1,94 @@
+#!/usr/bin/env python3
+"""Run every test file and every probe against a checkout.
+
+    python run.py CHECKOUT OUTPUT_FOLDER [--jobs 4] [--only NAME,...] [--tests | --probes]
+
+Each file runs in its own process, several at once. Results go to
+OUTPUT_FOLDER/tests/*.json and OUTPUT_FOLDER/probes/*.{json,npz}.
+"""
+import argparse
+import concurrent.futures
+import json
+import os
+import pathlib
+import subprocess
+import sys
+import time
+
+HERE = pathlib.Path(__file__).resolve().parent
+# Test folder -> folder its imports are relative to.
+SUITES = {'GRIM_Backend/tests': '.', 'tools/GHOST/tests': 'tools/GHOST', 'tools/FREDDY/tests': 'tools/FREDDY'}
+# Longest first keeps all processors busy to the end.
+SLOW = ('test_twod_automatic_sheet_retry', 'test_twod_skeleton', 'test_twod_compression_experiments',
+        'test_twod_sheet_dielectric', 'test_twod_sheet_pair', 'test_twod_compression', 'test_assembly_grim',
+        'test_assembly_features', 'test_twod_geometries', 'test_twod_sheet_refinement', 'test_twod_mirror')
+
+
+def jobs_for(tree, out, args):
+    jobs = []
+    if not args.probes:
+        for folder, base in SUITES.items():
+            for path in sorted((tree / folder).glob('test_*.py')):
+                start = os.path.relpath(tree / folder, tree / base)
+                target = out / 'tests' / f'{path.stem}.json'
+                jobs.append((path.stem, [sys.executable, str(HERE / 'run_test_file.py'), start, path.name,
+                                         str(target)], tree / base, target))
+    if not args.tests:
+        for path in sorted((HERE / 'probes').glob('probe_*.py')):
+            name = path.stem.removeprefix('probe_')
+            target = out / 'probes' / f'{name}.json'
+            jobs.append((name, [sys.executable, str(path), str(tree), str(out / 'probes')], tree, target))
+    if args.only:
+        wanted = args.only.split(',')
+        jobs = [j for j in jobs if j[0] in wanted]
+    return sorted(jobs, key=lambda j: SLOW.index(j[0]) if j[0] in SLOW else len(SLOW))
+
+
+def run(job, limit):
+    name, command, cwd, target = job
+    target.parent.mkdir(parents=True, exist_ok=True)
+    target.unlink(missing_ok=True)
+    env = dict(os.environ, QT_QPA_PLATFORM='offscreen', PYTHONDONTWRITEBYTECODE='1', PYTHONHASHSEED='0',
+               OPENBLAS_NUM_THREADS='1', MKL_NUM_THREADS='1', OMP_NUM_THREADS='1',
+               PYTHONPATH=str(HERE), PYTHONIOENCODING='utf-8')
+    start = time.time()
+    try:
+        done = subprocess.run(command, cwd=cwd, env=env, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
+                              timeout=limit)
+        code, text = done.returncode, done.stdout.decode('utf-8', 'replace')
+    except subprocess.TimeoutExpired as slow:
+        code, text = -1, (slow.stdout or b'').decode('utf-8', 'replace') + f'\nstopped after {limit} s'
+    target.with_suffix('.log').write_text(text, encoding='utf-8')
+    return name, code, time.time() - start, text, target
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser.add_argument('checkout', type=pathlib.Path)
+    parser.add_argument('output', type=pathlib.Path)
+    parser.add_argument('--jobs', type=int, default=os.cpu_count())
+    parser.add_argument('--limit', type=int, default=900)
+    parser.add_argument('--only', default='')
+    parser.add_argument('--tests', action='store_true')
+    parser.add_argument('--probes', action='store_true')
+    args = parser.parse_args()
+    tree, out = args.checkout.resolve(), args.output.resolve()
+    jobs, start, bad = jobs_for(tree, out, args), time.time(), []
+    if not jobs:
+        raise SystemExit('nothing to run')
+    with concurrent.futures.ThreadPoolExecutor(args.jobs) as pool:
+        for name, code, seconds, text, target in pool.map(lambda j: run(j, args.limit), jobs):
+            state = 'ok' if code == 0 else f'FAILED ({code})'
+            last = next((x for x in reversed(text.splitlines()) if x.strip()), '')
+            print(f'{state:12s} {seconds:6.1f} s  {name}  {last[:110] if code else ""}', flush=True)
+            if code or not target.exists():
+                bad.append(name)
+    summary = {'files': len(jobs), 'failed': bad, 'seconds': round(time.time() - start, 1)}
+    name = 'summary-tests.json' if args.tests else 'summary-probes.json' if args.probes else 'summary.json'
+    (out / name).write_text(json.dumps(summary, indent=1), encoding='utf-8')
+    print(f"{len(jobs) - len(bad)}/{len(jobs)} files passed in {summary['seconds']} s")
+    return 1 if bad else 0
+
+
+if __name__ == '__main__':
+    raise SystemExit(main())

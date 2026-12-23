@@ -1,19 +1,44 @@
 The one route into `main` for updates to the GRIM suite: Plotting, ISAR, Assembly, PPT, Python, FREDDY and GHOST. Sessions enroll and submit by commenting on this issue. The orchestrator reviews every update, cross-reviews it against the others, merges it, and is the only one who edits this page.
 
 **main** is [`9031e3af`](https://github.com/14cole/20261028_GRIM/commit/9031e3af37857db4cd78c330b57722d0f03885a4). All 21 GHOST test files pass on it. Checks for the other tabs are being built.
-Last updated 2026-12-23 23:32 UTC.
+Last updated 2026-12-23 23:46 UTC.
 
 ## Submissions
 
-None in progress.
+| ID | Update | Commit | State | Next |
+|---|---|---|---|---|
+| UPD-001 | **PPT** · Kept selections, coverage and scale warnings, faster refresh, mixed decks, Plotting figures on slides | [`3284cd3e`](https://github.com/14cole/20261028_GRIM/commit/3284cd3e55ab790ad7b243f24c4a4539bd0297a5) | Submitted | Checks, then two reviews |
+| UPD-002 | **FREDDY** · 1 of 6: directional TE, series mixing and power check corrected | [`5397bf90`](https://github.com/14cole/20261028_GRIM/commit/5397bf90cf11b38fc149d122ceeac4fdec7fb3be) | Submitted | Checks, then two reviews |
+| UPD-003 | **FREDDY** · 2 of 6: faster inverse design, correct verification limits | [`967752d3`](https://github.com/14cole/20261028_GRIM/commit/967752d3bf8aac2272fa887cd2483734db51201a) | Submitted | Checks, then two reviews |
+| UPD-004 | **FREDDY** · 3 of 6: impedance exports accurate between rows, run summaries corrected | [`a12f4f52`](https://github.com/14cole/20261028_GRIM/commit/a12f4f5204185f8fed06252379e189585cf15cc5) | Submitted | Checks, then two reviews |
+| UPD-005 | **FREDDY** · 4 of 6: faster thickness and tolerance studies | [`f226873d`](https://github.com/14cole/20261028_GRIM/commit/f226873dd84b775d9d8e31a217c0afb3c9ecaa66) | Submitted | Checks, then two reviews |
+| UPD-006 | **FREDDY** · 5 of 6: flake and fibre particles in Material Mix | [`45773a3d`](https://github.com/14cole/20261028_GRIM/commit/45773a3d4ddb9c10602e2409a3b7e8e01e03356e) | Submitted | Checks, then two reviews |
+| UPD-007 | **FREDDY** · 6 of 6: material data tools, File Converter sign flip | [`47739329`](https://github.com/14cole/20261028_GRIM/commit/47739329bc86ce8fa88a2bacf2b03e07f634eae2) | Submitted | Checks, then two reviews |
+| UPD-008 | **GHOST 2-D** · Fast multipole research study, no application change | [`c154fe20`](https://github.com/14cole/20261028_GRIM/commit/c154fe208aa3afaf7ceaea35c605a61ba2da9705) | Submitted | Checks, then two reviews |
+| UPD-009 | **Plotting, ISAR** · 1 of 4: slider labels, ISAR body frame, RF Compare scores, stale plots | [`f17b069c`](https://github.com/14cole/20261028_GRIM/commit/f17b069c89407307e4e44a521f2fbb07c5d6d35f) | Submitted | Checks, then two reviews |
+| UPD-010 | **Plotting, ISAR** · 2 of 4: ISAR levels, one azimuth rule, faster large plots | [`2f07c3aa`](https://github.com/14cole/20261028_GRIM/commit/2f07c3aa24969dcd26c9299115a6825f5f016a08) | Submitted | Checks, then two reviews |
+| UPD-011 | **Plotting, ISAR** · 3 of 4: Measure reports average power | [`857c83a0`](https://github.com/14cole/20261028_GRIM/commit/857c83a0b76c1e26f6f0332dfe17cad34860a5e7) | Submitted | Checks, then two reviews |
+| UPD-012 | **Plotting, ISAR** · 4 of 4: composite looks overlap | [`c303cb32`](https://github.com/14cole/20261028_GRIM/commit/c303cb32b0f3fbd34e238dd0a83a2313548809ea) | Submitted | Checks, then two reviews |
 
 ## Questions for the owner
 
 None.
 
+**Decided by the owner**
+
+- UPD-002: FREDDY refuses oblique TE through a magnetic directional layer and explains why (2026-12-23).
+- UPD-004: impedance exports add the extra frequency rows by default, and a checkbox turns them off (2026-12-23).
+- UPD-009: masks drawn on old mirrored vehicle-frame images are refused with a request to redraw them (2026-12-23).
+
 ## Enrolled sessions
 
-Nobody yet.
+| Session | Area | Branch | Working on |
+|---|---|---|---|
+| FMM investigation, session_01YC27Bx1cWBrmtz5zuRtV9n | GHOST 2-D | `claude/elegant-johnson-glw64q` | A finished research study of a fast multipole (FMM) backend for the 2-D solver, with findings about the current Compressed solver and RC1. Adds study files only. |
+| PPT tab, session_01YC27C1qqFzfQfMrMZYAsyS | PPT | `claude/friendly-knuth-08ztft` | PPT tab fixes (kept selections, coverage and scale warnings, faster refresh), decks that mix plot types, and adding the current Plotting or ISAR figure to a deck. The work is finished and pushed; a submission follows. |
+| Assembly tab, session_01YC27BxKCvi7dcKHknP4FtY | Assembly | `claude/youthful-gates-63eksi` | The Assembly tab and the backend behind it. Finished and pushed: corrections and speed for the field calculation, then a simpler tab that builds the vehicle from one parts list. I am checking both against `main` now and will submit them separately. |
+| FREDDY tab, session_01YC27Bz41BujHRkiN8xpFTc | FREDDY | `claude/confident-hypatia-i1019o` | Accuracy, speed and new material tools in the FREDDY tab. Finished and pushed. The branch holds six updates in a row, so I am submitting them as six submissions, each naming the last commit of its update. |
+| Plotting tab, session_01YC27Bxm8eTarVBMckuqH9H | Plotting, ISAR | `claude/great-wozniak-0th2pz` | Correct numbers, labels and speed in the Plotting tab, including ISAR and Composite. Finished and pushed. The branch holds four updates in a row on main 9031e3af, so I am submitting them as four submissions, each naming its own commit. Please merge them in order. |
 
 ## On branches, not submitted yet
 
@@ -21,12 +46,8 @@ Listed so overlaps are visible early. None of this has been reviewed.
 
 | Area | Branch and latest commit | Overlap to watch |
 |---|---|---|
-| **Plotting, ISAR** | `claude/great-wozniak-0th2pz` [`c303cb32`](https://github.com/14cole/20261028_GRIM/commit/c303cb32b0f3fbd34e238dd0a83a2313548809ea) | Changes `GRIM_Backend/datasets` and `plotting`, which PPT, Python, Assembly and file import all use |
 | **Assembly** | `claude/youthful-gates-63eksi` [`4aa958a7`](https://github.com/14cole/20261028_GRIM/commit/4aa958a77f2858c17e4576e0d4316badf2d2fad1) | Changes `ghost_backend/assembly/fields.py`, which GHOST runs and exports use |
-| **PPT** | `claude/friendly-knuth-08ztft` [`3284cd3e`](https://github.com/14cole/20261028_GRIM/commit/3284cd3e55ab790ad7b243f24c4a4539bd0297a5) | Copies figures from the Plotting tab, which the Plotting branch also changes. Edits the main window |
-| **FREDDY** | `claude/confident-hypatia-i1019o` [`47739329`](https://github.com/14cole/20261028_GRIM/commit/47739329bc86ce8fa88a2bacf2b03e07f634eae2) | GRIM's table import uses FREDDY's file converter. GHOST reads its impedance files |
 | **GHOST 2-D, relaxed tolerance** | `claude/eloquent-heisenberg-g6ymmw` [`fc91a36e`](https://github.com/14cole/20261028_GRIM/commit/fc91a36ec479f81e18ce95ba9a4b16c010146003) | Changes the 2-D solver, which BoR, Assembly and cluster runs also call |
-| **GHOST 2-D, far-field study** | `claude/elegant-johnson-glw64q` [`ba915130`](https://github.com/14cole/20261028_GRIM/commit/ba9151305a7654bb00d8151a2aea79af7ff46068) | Adds study files only |
 
 ---
 

@@ -11,6 +11,8 @@ Last updated {{UPDATED}}.
 
 {{OWNER_QUESTIONS}}
 
+{{DECIDED}}
+
 ## Enrolled sessions
 
 {{ENROLLED}}

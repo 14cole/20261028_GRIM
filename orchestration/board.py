@@ -1,8 +1,10 @@
 #!/usr/bin/env python3
 """Keep the integration board (a GitHub issue) in step with board.json.
 
-  board.py inbox            list enrolments and submissions not handled yet
-  board.py handled ID...    mark comment IDs as handled
+  board.py inbox            list enrollments and submissions not handled yet
+  board.py take ID [TITLE]  record one comment: an enrollment, or a submission
+                            after checking its commit against GitHub
+  board.py handled ID...    mark other comment IDs as handled
   board.py render           write BOARD.md from board.json
   board.py publish          render, then update the issue
 
@@ -13,12 +15,16 @@ import datetime
 import hashlib
 import json
 import pathlib
+import re
 import subprocess
 import sys
 
 HERE = pathlib.Path(__file__).resolve().parent
 STATE = HERE / 'board.json'
 PAGE = HERE / 'BOARD.md'
+KEYS = ('Session', 'Area', 'Branch', 'Working on', 'Shared files you expect to change', 'Commit',
+        'What changes for the user', 'Results that change', 'Files outside your area', 'Checked',
+        'Not checked', 'Saved files', 'Depends on')
 
 
 def load():
@@ -68,6 +74,7 @@ def render(state):
         'CHECKS': state['main']['checks'],
         'UPDATED': state['updated'],
         'OWNER_QUESTIONS': '\n'.join(f'- {q}' for q in state['owner_questions']) or 'None.',
+        'DECIDED': '\n'.join(['**Decided by the owner**\n'] + [f'- {d}' for d in state['owner_decisions']]) if state['owner_decisions'] else '',
         'SUBMISSIONS': subs or 'None in progress.',
         'MERGED': ('## Merged\n\n' + done + '\n\n') if done else '',
         'ENROLLED': enrolled or 'Nobody yet.',
@@ -80,6 +87,65 @@ def render(state):
         text = text.replace('{{' + key + '}}', value)
     assert '{{' not in text, 'unfilled placeholder in board_template.md'
     return text
+
+
+def plain(text, limit=400):
+    """One line that cannot break the page's tables or notify anybody."""
+    text = ' '.join(re.sub(r'[<>\[\]]', '', text).split()).replace('@', '@\u200b')
+    return text if len(text) <= limit else text[:limit - 1].rstrip() + '…'
+
+
+def parse(body):
+    """Return the kind of comment and its fields. A field may run over several lines."""
+    lines = [x.rstrip() for x in body.split('\n---')[0].splitlines() if not x.strip().startswith('```')]
+    words = [x.strip(' *#`') for x in lines if x.strip()]
+    kind = words[0].split()[0].upper().strip(':') if words and words[0] else ''
+    found, key = {}, None
+    for line in lines[1:] if words else []:
+        match = re.match(r'\s*\**(' + '|'.join(map(re.escape, KEYS)) + r')\**\s*:\**\s*(.*)', line)
+        if match:
+            key = match.group(1)
+            found[key] = match.group(2)
+        elif key:
+            found[key] += '\n' + line
+    return kind, {k: v.strip() for k, v in found.items()}
+
+
+def take(state, number, title):
+    repo = state['repo']
+    comment = json.loads(gh(f'repos/{repo}/issues/comments/{number}'))
+    if comment['user']['login'] != state['owner'] or not comment['issue_url'].endswith(f"/issues/{state['issue']}"):
+        raise SystemExit('not an owner comment on this board')
+    kind, data = parse(comment['body'])
+    if kind == 'ENROLL':
+        entry = {'session': plain(data['Session']), 'area': plain(data['Area'], 80), 'branch': plain(data['Branch'], 100).strip('`'),
+                 'doing': plain(data['Working on']), 'comment': number}
+        state['enrolled'] = [e for e in state['enrolled'] if e['branch'] != entry['branch']] + [entry]
+        print('enrolled', entry['session'], 'on', entry['branch'])
+    elif kind == 'SUBMIT':
+        branch, sha = data['Branch'].split()[0].strip('`'), re.search(r'\b[0-9a-f]{40}\b', data['Commit'].lower())
+        if not sha:
+            raise SystemExit(f"no full 40-character commit ID in {data['Commit']!r}")
+        sha = sha.group()
+        head = json.loads(gh(f'repos/{repo}/branches/{branch}'))['commit']['sha']
+        on_branch = json.loads(gh(f'repos/{repo}/compare/{sha}...{head}'))['status'] in ('identical', 'ahead')
+        gap = json.loads(gh(f'repos/{repo}/compare/main...{sha}'))
+        if not on_branch:
+            raise SystemExit(f'{sha} is not on {branch}')
+        who = next((e for e in state['enrolled'] if e['branch'] == branch), None)
+        ident = f"UPD-{len(state['submissions']) + 1:03d}"
+        state['submissions'].append({
+            'id': ident, 'area': who['area'] if who else '?', 'title': title or plain(data['What changes for the user'], 120),
+            'session': who['session'] if who else '?', 'branch': branch, 'sha': sha, 'state': 'Submitted',
+            'next': 'Checks', 'comment': number, 'base': gap['merge_base_commit']['sha']})
+        state['waiting'] = [w for w in state['waiting'] if w['branch'] != branch]
+        print(ident, branch, sha, f"starts from {gap['merge_base_commit']['sha'][:8]}, {gap['ahead_by']} commits, "
+              f"{gap['behind_by']} behind main", '' if head == sha else f'| branch has moved on to {head[:8]}',
+              '' if who else '| session has not enrolled')
+    else:
+        raise SystemExit(f'neither ENROLL nor SUBMIT: {kind!r}')
+    state['handled_comments'] = sorted(set(state['handled_comments']) | {number})
+    save(state)
 
 
 def inbox(state):
@@ -95,8 +161,8 @@ def inbox(state):
         if c['id'] in handled:
             continue
         trusted = c['user']['login'] == state['owner'] and c['author_association'] == 'OWNER'
-        first = next((x.strip(' *#`') for x in c['body'].splitlines() if x.strip()), '')
-        print(f"{c['id']}  {c['created_at']}  {'owner account' if trusted else 'IGNORE: ' + c['user']['login']}  {first[:80]}")
+        kind = parse(c['body'])[0]
+        print(f"{c['id']}  {c['created_at']}  {'owner account' if trusted else 'IGNORE: ' + c['user']['login']}  {kind[:20]}")
         if trusted:
             print('\n'.join('    ' + x for x in c['body'].splitlines()) + '\n')
 
@@ -106,6 +172,8 @@ def main(argv):
     command = argv[0] if argv else 'render'
     if command == 'inbox':
         return inbox(state)
+    if command == 'take':
+        return take(state, int(argv[1]), ' '.join(argv[2:]))
     if command == 'handled':
         state['handled_comments'] = sorted(set(state['handled_comments']) | {int(x) for x in argv[1:]})
         return save(state)
