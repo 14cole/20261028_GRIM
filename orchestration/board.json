@@ -3,8 +3,8 @@
   "owner": "14cole",
   "issue": 81,
   "orchestrator": "session_01YC27BySNZF5STHbhBWsmgS",
-  "updated": "2026-12-23 23:46 UTC",
-  "published": "5c541c8b7f7bf6e9218e09fe6065f7037aa644b49e268470c9dcbf32d4fa5ac9",
+  "updated": "2026-12-23 23:56 UTC",
+  "published": "6892a3f2126d41f44631653a0d53501c819f36c4377cccb98fafc46496f97391",
   "main": {
     "sha": "9031e3af37857db4cd78c330b57722d0f03885a4",
     "checks": "All 21 GHOST test files pass on it. Checks for the other tabs are being built."
@@ -55,8 +55,8 @@
       "session": "PPT tab, session_01YC27C1qqFzfQfMrMZYAsyS",
       "branch": "claude/friendly-knuth-08ztft",
       "sha": "3284cd3e55ab790ad7b243f24c4a4539bd0297a5",
-      "state": "Submitted",
-      "next": "Checks, then two reviews",
+      "state": "In review",
+      "next": "Two independent reviews, then the combined checks",
       "comment": 8013249841,
       "base": "9031e3af37857db4cd78c330b57722d0f03885a4"
     },
@@ -67,8 +67,8 @@
       "session": "FREDDY tab, session_01YC27Bz41BujHRkiN8xpFTc",
       "branch": "claude/confident-hypatia-i1019o",
       "sha": "5397bf90cf11b38fc149d122ceeac4fdec7fb3be",
-      "state": "Submitted",
-      "next": "Checks, then two reviews",
+      "state": "In review",
+      "next": "Two independent reviews, then the combined checks",
       "comment": 8013266055,
       "base": "9031e3af37857db4cd78c330b57722d0f03885a4"
     },
@@ -79,8 +79,8 @@
       "session": "FREDDY tab, session_01YC27Bz41BujHRkiN8xpFTc",
       "branch": "claude/confident-hypatia-i1019o",
       "sha": "967752d3bf8aac2272fa887cd2483734db51201a",
-      "state": "Submitted",
-      "next": "Checks, then two reviews",
+      "state": "In review",
+      "next": "Two independent reviews, then the combined checks",
       "comment": 8013266833,
       "base": "9031e3af37857db4cd78c330b57722d0f03885a4"
     },
@@ -91,8 +91,8 @@
       "session": "FREDDY tab, session_01YC27Bz41BujHRkiN8xpFTc",
       "branch": "claude/confident-hypatia-i1019o",
       "sha": "a12f4f5204185f8fed06252379e189585cf15cc5",
-      "state": "Submitted",
-      "next": "Checks, then two reviews",
+      "state": "In review",
+      "next": "Two independent reviews, then the combined checks",
       "comment": 8013267562,
       "base": "9031e3af37857db4cd78c330b57722d0f03885a4"
     },
@@ -103,8 +103,8 @@
       "session": "FREDDY tab, session_01YC27Bz41BujHRkiN8xpFTc",
       "branch": "claude/confident-hypatia-i1019o",
       "sha": "f226873dd84b775d9d8e31a217c0afb3c9ecaa66",
-      "state": "Submitted",
-      "next": "Checks, then two reviews",
+      "state": "In review",
+      "next": "Two independent reviews, then the combined checks",
       "comment": 8013268280,
       "base": "9031e3af37857db4cd78c330b57722d0f03885a4"
     },
@@ -115,8 +115,8 @@
       "session": "FREDDY tab, session_01YC27Bz41BujHRkiN8xpFTc",
       "branch": "claude/confident-hypatia-i1019o",
       "sha": "45773a3d4ddb9c10602e2409a3b7e8e01e03356e",
-      "state": "Submitted",
-      "next": "Checks, then two reviews",
+      "state": "In review",
+      "next": "Two independent reviews, then the combined checks",
       "comment": 8013269075,
       "base": "9031e3af37857db4cd78c330b57722d0f03885a4"
     },
@@ -127,8 +127,8 @@
       "session": "FREDDY tab, session_01YC27Bz41BujHRkiN8xpFTc",
       "branch": "claude/confident-hypatia-i1019o",
       "sha": "47739329bc86ce8fa88a2bacf2b03e07f634eae2",
-      "state": "Submitted",
-      "next": "Checks, then two reviews",
+      "state": "In review",
+      "next": "Two independent reviews, then the combined checks",
       "comment": 8013269842,
       "base": "9031e3af37857db4cd78c330b57722d0f03885a4"
     },
@@ -139,8 +139,8 @@
       "session": "FMM investigation, session_01YC27Bx1cWBrmtz5zuRtV9n",
       "branch": "claude/elegant-johnson-glw64q",
       "sha": "c154fe208aa3afaf7ceaea35c605a61ba2da9705",
-      "state": "Submitted",
-      "next": "Checks, then two reviews",
+      "state": "In review",
+      "next": "Two independent reviews, then the combined checks",
       "comment": 8013321286,
       "base": "9031e3af37857db4cd78c330b57722d0f03885a4"
     },
@@ -151,8 +151,8 @@
       "session": "Plotting tab, session_01YC27Bxm8eTarVBMckuqH9H",
       "branch": "claude/great-wozniak-0th2pz",
       "sha": "f17b069c89407307e4e44a521f2fbb07c5d6d35f",
-      "state": "Submitted",
-      "next": "Checks, then two reviews",
+      "state": "In review",
+      "next": "Two independent reviews, then the combined checks",
       "comment": 8013335790,
       "base": "9031e3af37857db4cd78c330b57722d0f03885a4"
     },
@@ -163,8 +163,8 @@
       "session": "Plotting tab, session_01YC27Bxm8eTarVBMckuqH9H",
       "branch": "claude/great-wozniak-0th2pz",
       "sha": "2f07c3aa24969dcd26c9299115a6825f5f016a08",
-      "state": "Submitted",
-      "next": "Checks, then two reviews",
+      "state": "In review",
+      "next": "Two independent reviews, then the combined checks",
       "comment": 8013336914,
       "base": "9031e3af37857db4cd78c330b57722d0f03885a4"
     },
@@ -175,8 +175,8 @@
       "session": "Plotting tab, session_01YC27Bxm8eTarVBMckuqH9H",
       "branch": "claude/great-wozniak-0th2pz",
       "sha": "857c83a0b76c1e26f6f0332dfe17cad34860a5e7",
-      "state": "Submitted",
-      "next": "Checks, then two reviews",
+      "state": "In review",
+      "next": "Two independent reviews, then the combined checks",
       "comment": 8013337969,
       "base": "9031e3af37857db4cd78c330b57722d0f03885a4"
     },
@@ -187,19 +187,37 @@
       "session": "Plotting tab, session_01YC27Bxm8eTarVBMckuqH9H",
       "branch": "claude/great-wozniak-0th2pz",
       "sha": "c303cb32b0f3fbd34e238dd0a83a2313548809ea",
-      "state": "Submitted",
-      "next": "Checks, then two reviews",
+      "state": "In review",
+      "next": "Two independent reviews, then the combined checks",
       "comment": 8013339080,
+      "base": "9031e3af37857db4cd78c330b57722d0f03885a4"
+    },
+    {
+      "id": "UPD-013",
+      "area": "Assembly",
+      "title": "1 of 2: correct shadows, cross-pol, corners and azimuth matching, and faster builds",
+      "session": "Assembly tab, session_01YC27BxKCvi7dcKHknP4FtY",
+      "branch": "claude/youthful-gates-63eksi",
+      "sha": "3297a45cdcc2a6ac5d74baa93b0ea93766cb6cbb",
+      "state": "In review",
+      "next": "Two independent reviews, then the combined checks",
+      "comment": 8013589313,
+      "base": "9031e3af37857db4cd78c330b57722d0f03885a4"
+    },
+    {
+      "id": "UPD-014",
+      "area": "Assembly",
+      "title": "2 of 2: build the vehicle from one parts list, with wings, ranked results and a clickable 3-D view",
+      "session": "Assembly tab, session_01YC27BxKCvi7dcKHknP4FtY",
+      "branch": "claude/youthful-gates-63eksi",
+      "sha": "4aa958a77f2858c17e4576e0d4316badf2d2fad1",
+      "state": "In review",
+      "next": "Two independent reviews, then the combined checks",
+      "comment": 8013590473,
       "base": "9031e3af37857db4cd78c330b57722d0f03885a4"
     }
   ],
   "waiting": [
-    {
-      "area": "Assembly",
-      "branch": "claude/youthful-gates-63eksi",
-      "sha": "4aa958a77f2858c17e4576e0d4316badf2d2fad1",
-      "overlap": "Changes `ghost_backend/assembly/fields.py`, which GHOST runs and exports use"
-    },
     {
       "area": "GHOST 2-D, relaxed tolerance",
       "branch": "claude/eloquent-heisenberg-g6ymmw",
@@ -226,7 +244,9 @@
     8013337969,
     8013339080,
     8013344377,
-    8013368319
+    8013368319,
+    8013589313,
+    8013590473
   ],
   "owner_decisions": [
     "UPD-002: FREDDY refuses oblique TE through a magnetic directional layer and explains why (2026-12-23).",

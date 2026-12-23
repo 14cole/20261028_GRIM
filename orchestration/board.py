@@ -111,6 +111,12 @@ def parse(body):
     return kind, {k: v.strip() for k, v in found.items()}
 
 
+def heading(body):
+    """The submission's own title: a bold line above its fields, without the area it repeats."""
+    match = re.search(r'^\s*\*\*([^*:]+(?::[^*]+)?)\*\*\s*$', body.split('Branch:')[0], re.M)
+    return plain(re.sub(r'^\w+ (\d+ of \d+): ', r'\1: ', match.group(1)), 140) if match else ''
+
+
 def take(state, number, title):
     repo = state['repo']
     comment = json.loads(gh(f'repos/{repo}/issues/comments/{number}'))
@@ -135,7 +141,7 @@ def take(state, number, title):
         who = next((e for e in state['enrolled'] if e['branch'] == branch), None)
         ident = f"UPD-{len(state['submissions']) + 1:03d}"
         state['submissions'].append({
-            'id': ident, 'area': who['area'] if who else '?', 'title': title or plain(data['What changes for the user'], 120),
+            'id': ident, 'area': who['area'] if who else '?', 'title': title or heading(comment['body']) or plain(data['What changes for the user'], 120),
             'session': who['session'] if who else '?', 'branch': branch, 'sha': sha, 'state': 'Submitted',
             'next': 'Checks', 'comment': number, 'base': gap['merge_base_commit']['sha']})
         state['waiting'] = [w for w in state['waiting'] if w['branch'] != branch]
