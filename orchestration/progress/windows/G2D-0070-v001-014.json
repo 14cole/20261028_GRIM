@@ -1,0 +1,12 @@
+{
+  "id": "G2D-0070",
+  "revision": 1,
+  "sequence": 14,
+  "actor": "windows",
+  "expected": "8c7d61530e7a1a580aa48268f8122485e6f46fd6a42d69b78c7b6fdb6c150e88",
+  "state": "running",
+  "at": "2026-12-23T03:34:03Z",
+  "summary": "All P1 exports through 6 GHz matched passing LU-audited companions. At 7 GHz both direct references stopped at live spool checks. On the 19946 unknown mesh the binding commit constraint left 57.4 MB, below the 111.8 MB one-column floor. All 4332 columns passed streamed all-row residuals at 7 GHz. No direct field verdict there. Stock desktop 3 GHz HH reflection refinement recovered via full LU in all arms.",
+  "evidence": "-",
+  "next": "Continue larger guarded row checks and paired isolated costs. Keep admission denials, observer stops and incomplete direct coverage visible."
+}

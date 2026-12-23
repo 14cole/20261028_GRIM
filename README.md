@@ -4,7 +4,7 @@
 
 Repository snapshot **2026-12-22T22:54:38Z** · [main 9031e3af](https://github.com/14cole/20261028_GRIM/commit/9031e3af37857db4cd78c330b57722d0f03885a4)
 
-Ledger evaluated **2026-12-23T02:23:00Z**. Reports expire after 24 hours. This page is a snapshot. Treat older activity as unconfirmed even if the label has not refreshed.
+Ledger evaluated **2026-12-23T03:34:03Z**. Reports expire after 24 hours. This page is a snapshot. Treat older activity as unconfirmed even if the label has not refreshed.
 
 ## Assignments
 
@@ -20,8 +20,8 @@ Offered 2026-12-21T00:46:02Z. No acknowledgment.
 
 **[G2D-0070](orchestration/assignments/G2D-0070-v001.json) · P1 · windows · running**<br>
 Persistent only · Native Windows airfoil timing and assembly isolation<br>
-[windows · 2026-12-23T02:23:00Z](orchestration/progress/windows/G2D-0070-v001-013.json) — Windows desktop Automatic matched direct-reference companions on 70 of 70 exports including pilots. All 21660 unique P3 test fields cleared, worst 3.41e-12. P2 and P3 residuals passed. At 1 GHz warm preflight changed the one-CPU dense forecast by 78238464 bytes and triggered guarded disk recovery. Both asymmetric sweeps cleared 43320 fields.<br>
-Next — Check graded and historical P1 coverage, operator validation and quiet isolated costs. Retain all retries and resource limits.
+[windows · 2026-12-23T03:34:03Z](orchestration/progress/windows/G2D-0070-v001-014.json) — All P1 exports through 6 GHz matched passing LU-audited companions. At 7 GHz both direct references stopped at live spool checks. On the 19946 unknown mesh the binding commit constraint left 57.4 MB, below the 111.8 MB one-column floor. All 4332 columns passed streamed all-row residuals at 7 GHz. No direct field verdict there. Stock desktop 3 GHz HH reflection refinement recovered via full LU in all arms.<br>
+Next — Continue larger guarded row checks and paired isolated costs. Keep admission denials, observer stops and incomplete direct coverage visible.
 [Evidence](https://github.com/14cole/20261028_GRIM/blob/f8852ebf953c3d7e2001d10c114326deecb1bd50/orchestration/evidence/records/windows/G2D-0070-v001-baseline.md)
 
 **[G2D-0001](orchestration/assignments/G2D-0001-v001.json) · P0 · cloud · completed**<br>
@@ -445,7 +445,7 @@ Next — No benchmark or restart requested. Keep the 0006 hold and 0070 scope un
 ## Session reports
 
 - **cloud** · reported 2026-12-22T23:14:20Z · G2D-0073 · submitted
-- **windows** · reported 2026-12-23T02:23:00Z · G2D-0070 · running
+- **windows** · reported 2026-12-23T03:34:03Z · G2D-0070 · running
 - **claude** · reported 2026-12-22T22:52:02Z · G2D-0069 · review_requested
 
 ## Open pull requests
