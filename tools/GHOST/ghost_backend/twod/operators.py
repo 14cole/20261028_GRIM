@@ -3389,8 +3389,19 @@ def _assemble_multi(
         elif want_w:
             blocks = acc_s.reshape(width, width, mb, nb)
             normal_dot = obs_norm[:, 0, None]*src_norm[None, :, 0] + obs_norm[:, 1, None]*src_norm[None, :, 1]
-            acc_w = (np.einsum('ia,ijmn,jb->abmn', derivative, blocks, derivative)
-                     - complex(k0)**2 * normal_dot * len_prod * blocks).reshape(width**2, mb, nb)
+            if width == 2:
+                # Both rows of the linear derivative matrix are (-1,1).
+                # Contract the four planes once, in the original i,j order.
+                total = ((acc_s[0] + acc_s[1]) + acc_s[2]) + acc_s[3]
+                acc_w = (complex(k0)**2 * normal_dot * len_prod) * acc_s
+                np.subtract(total, acc_w[0], out=acc_w[0])
+                np.subtract(total, acc_w[3], out=acc_w[3])
+                np.negative(total, out=total)
+                np.subtract(total, acc_w[1], out=acc_w[1])
+                np.subtract(total, acc_w[2], out=acc_w[2])
+            else:
+                acc_w = (np.einsum('ia,ijmn,jb->abmn', derivative, blocks, derivative)
+                         - complex(k0)**2 * normal_dot * len_prod * blocks).reshape(width**2, mb, nb)
             if select is not False:
                 np.copyto(acc_w, smooth, where=select)
         # Per-mask scale factors are formed here, on the worker; the ordered

@@ -230,6 +230,100 @@ static inline int pair_p1(const table_t *table, int q, const double *obs,
     return 1;
 }
 
+/* Each AVX-512 lane follows one observation node through the original
+   Horner and Gauss addition order. This common-interval path commits
+   only complete panel pairs. An interval crossing retries the AVX path. */
+#if defined(_WIN32)
+#ifndef PF_AVX512F_INSTRUCTIONS_AVAILABLE
+#define PF_AVX512F_INSTRUCTIONS_AVAILABLE 41
+#endif
+#define WIDE_AVAILABLE() IsProcessorFeaturePresent(PF_AVX512F_INSTRUCTIONS_AVAILABLE)
+#else
+#define WIDE_AVAILABLE() __builtin_cpu_supports("avx512f")
+#endif
+
+#if defined(__clang__) && __clang_major__ >= 18
+__attribute__((target("avx512f,evex512")))
+#else
+__attribute__((target("avx512f")))
+#endif
+static int p1_wide(const table_t *table, const double *obs, const double *src,
+        const double *on, const double *sn, int normal, int kt,
+        const double *wp, int *hint, int64_t plane, double *s, double *k, double *t) {
+    enum { q=7 };
+    /* Load exactly seven xy pairs. Inactive lane seven duplicates a
+       valid point and is ignored by the final ordered accumulation. */
+    const double *n=normal?on:sn, *m=normal?sn:on;
+    const __m512d p=_mm512_loadu_pd(obs);
+    const __m512d tail=_mm512_mask_loadu_pd(p,(__mmask8)((1<<(2*q-8))-1),obs+8);
+    const __m512d ox=_mm512_permutex2var_pd(p,_mm512_setr_epi64(0,2,4,6,8,10,12,14),tail);
+    const __m512d oy=_mm512_permutex2var_pd(p,_mm512_setr_epi64(1,3,5,7,9,11,13,15),tail);
+    __m512d x[8],proj[8],rev[8];
+    const double *bounds=table->bounds;
+    int lo=*hint,last=table->intervals;
+    for(int j=0;j<q;j++){
+        __m512d dx=ox-_mm512_set1_pd(src[2*j]),dy=oy-_mm512_set1_pd(src[2*j+1]);
+        __m512d r=_mm512_sqrt_pd(dx*dx+dy*dy);
+        if (_mm512_cmp_pd_mask(r,_mm512_set1_pd(GHOST_EPS),_CMP_GE_OQ)!=255) return 0;
+        if (!j) {
+            double r0=_mm_cvtsd_f64(_mm512_castpd512_pd128(r));
+            if (lo<0 || r0<bounds[lo] || r0>=bounds[lo+1]) {
+                int hi=last;
+                lo=0;
+                while(lo+1<hi){
+                    int mid=(lo+hi)/2;
+                    if(r0<bounds[mid]) hi=mid; else lo=mid;
+                }
+            }
+        }
+        __m512d left=_mm512_set1_pd(bounds[lo]),right=_mm512_set1_pd(bounds[lo+1]);
+        if (_mm512_cmp_pd_mask(r,left,_CMP_GE_OQ)!=255 ||
+            _mm512_cmp_pd_mask(r,right,_CMP_LT_OQ)!=255) return 0;
+        x[j]=(r-left)/(right-left);
+        proj[j]=(dx*_mm512_set1_pd(n[0])+dy*_mm512_set1_pd(n[1]))/r;
+        if(kt)rev[j]=(dx*_mm512_set1_pd(m[0])+dy*_mm512_set1_pd(m[1]))/r;
+    }
+    *hint=lo;
+    const double *coef=table->coeff+(int64_t)lo*13*4;
+    for(int ch=0;ch<4;ch++){
+        __m512d v[8];
+        for (int j=0;j<q;j++) v[j]=_mm512_set1_pd(coef[48+ch]);
+        for(int d=11;d>=0;--d){
+            __m512d c=_mm512_set1_pd(coef[4*d+ch]);
+            for(int j=0;j<q;j++) v[j]=v[j]*x[j]+c;
+        }
+        __m512d a=_mm512_setzero_pd(),b=a,c=a,d=a;
+        for(int j=0;j<q;j++){
+            __m512d u=v[j],l=_mm512_set1_pd(wp[2*j]),h=_mm512_set1_pd(wp[2*j+1]);
+            if(ch>=2) {
+                u=u*proj[j];
+                if(normal)u=-u;
+                if(kt){
+                    __m512d w=v[j]*rev[j];
+                    if(!normal)w=-w;
+                    c=j?c+w*l:w*l; d=j?d+w*h:w*h;
+                }
+            }
+            a=j?a+u*l:u*l; b=j?b+u*h:u*h;
+        }
+        double *out=(ch<2?s:k)+(ch&1);
+        double *tr=t?t+(ch&1):NULL;
+        double A[8],B[8],C[8],D[8];
+        _mm512_storeu_pd(A,a); _mm512_storeu_pd(B,b);
+        _mm512_storeu_pd(C,c); _mm512_storeu_pd(D,d);
+        for(int i=0;i<q;i++){
+            const double l=wp[2*i],h=wp[2*i+1];
+            out[0]+=A[i]*l;out[2*plane]+=B[i]*l;
+            out[4*plane]+=A[i]*h;out[6*plane]+=B[i]*h;
+            if(ch>=2 && kt){
+                tr[0]+=C[i]*l;tr[4*plane]+=D[i]*l;
+                tr[2*plane]+=C[i]*h;tr[6*plane]+=D[i]*h;
+            }
+        }
+    }
+    return 1;
+}
+
 __attribute__((target("avx")))
 static int linear_pair(const table_t *table, int q, const double *obs, const double *src,
     const double *on, const double *sn, int normal, int kt, const double *wp, int *hint,
@@ -395,6 +489,7 @@ static inline __attribute__((always_inline)) int ghost_far_block_impl(
     int vector = degree == 12 && q >= 5 && (q <= 8 || (!acc_w && (q == 9 || q == 16))) && GHOST_HAS_AVX();
     /* Direct flux additionally accumulates W, which requires the general path. */
     int fast = !acc_w && vector && width == 2 && want_s && want_k && q <= 8;
+    int wide = fast && q==7 && WIDE_AVAILABLE();
     double wp[2*STRIP_LIMIT];
     int single = !acc_w && vector && width==2 && want_s && !want_k && q<=8;
     if (fast || single) for (int u = 0; u < 2*q; ++u) wp[u] = qw[u/2]*phi[u];
@@ -417,6 +512,9 @@ static inline __attribute__((always_inline)) int ghost_far_block_impl(
 #ifdef GHOST_AVX_STRIP
             if (single && only_s(&table,q,obs_pts+2*i*q,src_pts+2*j*q,wp,&hint,
                     plane,acc_s+2*pair)) continue;
+            if (wide && p1_wide(&table, obs_pts+2*i*q, src_pts+2*j*q, on, sn,
+                    obs_normal_deriv, with_kt, wp, &hint, plane, acc_s+2*pair,
+                    acc_k+2*pair, with_kt ? acc_kt+2*pair : NULL)) continue;
             if (fast && linear_pair(&table, q, obs_pts+2*i*q, src_pts+2*j*q, on, sn,
                     obs_normal_deriv, with_kt, wp, &hint, plane, acc_s+2*pair,
                     acc_k+2*pair, with_kt ? acc_kt+2*pair : NULL)) continue;
@@ -683,6 +781,45 @@ static int rows_distinct(int64_t m, const int64_t *rows, const int64_t *row_map)
    while writes walk down contiguous columns. Returns 1 on an index outside the
    destination, 3 on invalid arguments, 4 if a fused product was requested without
    compiler support. */
+/* Compact the mapped P1 columns once per route. Keep b, i, j order,
+   including for repeated row and column indices. Read the source and real scale
+   along their contiguous dimension, with a bounded stack index. */
+#define ROUTE_LIMIT 512
+#define ROUTE_ARGS int64_t m, int64_t n, const int64_t *rows, const int64_t *columns, \
+    const int64_t *row_map, const int64_t *column_map, const double *values, \
+    int64_t vb, int64_t vi, const double *scale, int64_t si, const double *weights, \
+    double *matrix, int64_t row_stride, int64_t column_stride
+#define ROUTE_CALL m,n,rows,columns,row_map,column_map,values,vb,vi,scale,si,weights,matrix,row_stride,column_stride
+#define ROUTE_IMPL(name, attr, CMUL) \
+static attr void name(ROUTE_ARGS) { \
+    int64_t at[ROUTE_LIMIT], dst[ROUTE_LIMIT]; \
+    for(int64_t b=0;b<2;b++) { \
+        int count=0; \
+        for(int64_t j=0;j<n;j++){ \
+            int64_t c=column_map[columns[2*j+b]]; \
+            if(c<0)continue; \
+            at[count]=j;dst[count]=2*c*column_stride;++count; \
+        } \
+        for(int64_t i=0;i<m;i++){ \
+            int64_t r=row_map[rows[i]]; \
+            if(r<0)continue; \
+            const double *src=values+2*(b*vb+i*vi), *s=scale+i*si; \
+            double *out=matrix+2*r*row_stride; \
+            const double *w=weights+2*rows[i]; \
+            for(int z=0;z<count;z++){ \
+                int64_t j=at[z]; \
+                double re=src[2*j]*s[j], im=src[2*j+1]*s[j]; \
+                CMUL(re,im,w[0],w[1]); \
+                double *v=out+dst[z]; v[0]+=re; v[1]+=im; \
+            } \
+        } \
+    } \
+}
+ROUTE_IMPL(route_plain,,CMUL_PLAIN)
+#if GHOST_HAVE_FUSED
+ROUTE_IMPL(route_fused,__attribute__((target("fma"))),CMUL_FUSED)
+#endif
+
 EXPORT int ghost_scatter_tile(
     int64_t m, int64_t n, int width,
     const int64_t *rows, const int64_t *columns,
@@ -701,6 +838,14 @@ EXPORT int ghost_scatter_tile(
     for (int64_t j = 0; j < n * width; ++j) {
         if (columns[j] < 0 || columns[j] >= node_count) return 1;
         if (column_map[columns[j]] >= ncols) return 1;
+    }
+    if(weights && width==2 && vj==1 && sj==1 && scale_kind==1 && n>=16 && n<=ROUTE_LIMIT && m>=8){
+#if GHOST_HAVE_FUSED
+        if(fused) route_fused(ROUTE_CALL);
+        else
+#endif
+        route_plain(ROUTE_CALL);
+        return 0;
     }
     int blocked = row_stride == 1 && rows_distinct(m, rows, row_map);
 #if GHOST_HAVE_FUSED
