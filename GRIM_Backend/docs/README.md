@@ -99,9 +99,8 @@ calculations or availability.
 unsaved datasets. **Load → Storage** contains result-storage options and
 storage usage/cleanup; automatic RAM/disk handling remains the default.
 
-The [vehicle assembly guide](ASSEMBLY_WORKFLOW.md) describes the Body, Points,
-Line features, and Build workflow, including direct feature authoring and reusable
-assembly recipes.
+The [vehicle assembly guide](ASSEMBLY_WORKFLOW.md) describes building a vehicle
+from a body, wings, points and lines, and saving it as a reusable recipe.
 
 ## Installation and launch
 
@@ -925,23 +924,21 @@ Scripts that need the strict behavior can pass `seam_conflict="error"` to
 
 ## Assembly
 
-Assembly presents **Body**, **Point Features**, **Line Features**, and **Review**.
-Choose the body dataset, then use either or both feature tabs to create/edit
-placements or load a CSV and its response datasets. The coordinate-unit choice is shared and can be
-changed from either feature tab. Body geometry opens when a matching mesh is
-needed; mesh options, feature exclusions, and placement tolerances are kept in
-collapsed sections. Review contains the live run checklist, output, and placement QA;
-the checklist updates whenever an input, mapping, option, or validation result
-changes. Whole-response arithmetic and display visibility remain available from
-the **Preview layers** button as an advanced secondary window, so a point or
-line coupon cannot be confused with a complete platform response. The 3-D
-view remains visible beside the workflow and uses the vehicle CAD frame:
-`+x` right, `+y` nose, and `+z` up.
+Assembly holds the vehicle as one list of parts: the body, wings and fins, and the
+point and line features of the placement CSVs. **+ Add part** adds one, clicking a
+part shows its settings, a message names the next thing to fill in, and **Build
+vehicle** checks everything and saves the result. The
+[vehicle assembly guide](ASSEMBLY_WORKFLOW.md) describes each step; this section
+covers the file formats, checks and limits. Whole-response arithmetic and display
+visibility remain available from **Combine datasets** as an advanced secondary
+window, so a point or line coupon cannot be confused with a complete platform
+response. The 3-D view remains visible beside the list and uses the vehicle CAD
+frame: `+x` right, `+y` nose, and `+z` up.
 
 The feature form uses the exact strict CSV contracts used by GHOST's local and
 unattended/HPC feature workflow; the GUI does not translate another format.
 The header is followed directly by data rows—do not add a units row or comment
-row. Choose the shared coordinate units in the form. A single point CSV can
+row. Choose the shared units at the top of the tab. A single point CSV can
 contain all point families and a single line CSV can contain every ordered line
 chain. The form displays an example and can save either blank template:
 
@@ -953,32 +950,31 @@ placement_id,dataset_id,x,y,z,nx,ny,nz,roll_x,roll_y,roll_z
 line_id,dataset_id,segment_index,x1,y1,z1,x2,y2,z2,n1x,n1y,n1z,n2x,n2y,n2z
 ```
 
-Selecting **Preview geometry** parses those same CSVs and displays their
-locations with the selected STL/facet surface or embedded BoR profile before
-an output path or response mapping is required. It is visual QA only.
-Under **Review → Feature selection**, **Spatial Feature Configuration → Use** presents the clean body,
-point families/placements, and line families/paths as a hierarchy. Unchecking
-a family or instance omits it from preview, physical validation, response
-loading, and build; disabled-only response families do not need a mapping.
+The 3-D view parses those same CSVs and shows their locations with the selected
+STL/facet surface or embedded BoR profile before an output path or response mapping
+is required. It is visual QA only.
+Unticking **Use** on a part, or on a single placement under **Checks and options →
+Single points and lines**, omits it from the view, physical validation, response
+loading, and build; a left-out part does not need a response file.
 This live selection survives a rescan of the same CSV for IDs that still exist,
 while new IDs default enabled and choosing a different CSV resets the choice.
 Use **Find feature** to filter by instance ID, dataset ID, or mapped response;
 filtering never changes membership. **Copy full selection** records the exact
 enabled/disabled configuration even when the on-screen summary is shortened.
-Use the named **Reusable assembly recipe** bar to save the body, CSVs, response
+Use **File → Save** to save the body, wings, CSVs, response
 mappings, tolerances, validation profile, and exact
 membership as one portable
 `.assembly.json` trade-study variant. Paths are stored relative to the recipe
 when possible. Loading a recipe warns when an input is missing or has changed;
 it never silently treats changed bytes as the saved configuration. Loading a
 different recipe or closing GRIM with recipe edits presents **Save / Discard /
-Cancel**, so a trade-study configuration is not silently lost. Current recipes
-use schema version 5. Only the current
-recipe format is accepted. Recipes retain the exact study samples.
-If every feature is unchecked, **Preview geometry** deliberately shows the
+Cancel**, so a trade-study configuration is not silently lost. Recipes are saved
+as version 9; versions 5 to 8 still load. Recipes retain the exact study samples.
+If every part is left out, the view deliberately shows the
 clean body alone. Validation and build also accept this body-only baseline,
 including a body with no placement CSVs. A body-only build needs no mounting
-mesh or host declaration and publishes a zero feature-only sibling.
+mesh or host declaration and publishes a zero feature-only sibling. Wings can also
+be built with no body, on frequencies and angles entered in the form.
 The selected clean-body `.grim` is preflighted before it receives a ready check.
 An embedded BoR response may supply its own preview geometry; an external 3-D
 body with enabled features requires its matching STL/facet mesh. A malformed ZIP or incomplete GRIM
@@ -990,23 +986,21 @@ frame, and selected mesh units. **Check binding** verifies those exact inputs.
 The adjacent status clearly reports Missing, Unchecked, Stale, Invalid, or
 Current; strict validation remains locked until the current selection has
 been checked. Embedded BoR geometry is self-bound and needs no sidecar.
-**Validate placements** then checks the body skin, supplied normals, and mapping
+**Check placements** then checks the body skin, supplied normals, and mapping
 completeness. The placement-QA table gives every enabled point and line a
-pass/fail-ready record and selects the matching spatial-tree row when clicked.
+pass/fail-ready record and selects the matching placement when clicked.
 Warnings remain prominent rather than disappearing into the log. Mesh QA also
 reports open edges, nonmanifold edges, duplicate facets, and inconsistent
 winding; these are warnings because an intentionally open skin can still be a
 valid placement surface, but they deserve review before enabling shadowing.
-**Assemble & save** is locked until every required
-checklist row is ready and the exact current configuration
-has completed Validate placements. It never performs an unreviewed validation
-on the way to publication. Metadata and model advisories are visible but need
+**Build vehicle** is locked until every required input is ready. It runs the same
+placement check first unless the exact current configuration has already passed,
+then goes on to the result. Metadata and model advisories are visible but need
 no waiver in the default profile. Large workload reviews and warnings in an
 explicitly selected strict profile still require acknowledgment of the current
 plan. The action performs the full response
 evaluation and writes the result. Its progress bar covers the
-direction/frequency work, and **Cancel
-assembly** cooperatively stops before publication. A canceled or failed build
+direction/frequency work, and **Cancel** cooperatively stops before publication. A canceled or failed build
 keeps any existing output and removes its temporary artifact. An unchanged
 validated plan is reused at assembly time; any
 path, option, or source-file change invalidates it. Prepared base, surface,
@@ -1022,16 +1016,16 @@ paths, with magenta arrows for supplied outward point/line-endpoint normals.
 Lavender point arrows show the roll reference projected perpendicular to the
 normal—the solver-effective local `+x`/azimuth-zero direction. Arrow lengths
 are normalized and scaled from the non-vector scene extent for display only;
-they do not encode vector magnitude or alter validation. Preview Geometry omits
+they do not encode vector magnitude or alter validation. The view omits
 zero or parallel arrows instead of treating the preview as a validation pass;
-**Validate placements** reports those errors precisely.
+**Check placements** reports those errors precisely.
 For line paths, the preview can additionally draw signed frame arrows: `+t`
 follows the CSV head-to-tail order and `+b = +t × +n` identifies the coupon's
 signed across-gap axis. Reversing line order is therefore a physical change for
 an asymmetric response, not merely a display change.
 
-The viewer's collapsed **View options** controls can show axis ticks in meters,
-inches, or feet without changing the meter-valued CAD data. The body can be
+The viewer's **Display** controls can show axis ticks in meters,
+inches, millimeters, or feet without changing the meter-valued CAD data. The body can be
 drawn as **Solid**, **Solid + edges**, or **Wireframe**, with adjustable
 opacity. **Preview facet detail** limits Matplotlib to 4,000 (Fast), 12,000
 (Balanced), or 30,000 (High) sampled display facets. With **Faster rotation**
@@ -1039,11 +1033,10 @@ enabled, a body temporarily uses the Fast proxy while it is dragged and then
 returns to the selected detail. The status line reports displayed versus
 source facet counts.
 
-Use the always-visible **Preview layers** button to open the tree. Its **Show**
+Use the always-visible **Combine datasets** button to open the tree. Its **Show**
 controls and global **Show All** affect preview artists
 only. They do not include or exclude a feature from the electromagnetic
-assembly; that membership is controlled only by **Spatial Feature
-Configuration → Use**. A body mesh used for shadowing is likewise kept at full
+assembly; that membership is controlled only by **Use** in the parts list. A body mesh used for shadowing is likewise kept at full
 physics resolution even if its display is sampled or decimated. Display units, body
 style, opacity, facet detail, and faster rotation never reinterpret an input
 CSV/STL or modify placement validation, shadowing, or the assembled RCS.
@@ -1067,13 +1060,13 @@ The `.grim` extension identifies a data container, not the physical role of
 its contents. Assembly checks dimensional units, numerical power/phase
 consistency, polarization channels, and radar axes. A 2-D `sigma_2d`
 response cannot be used directly as a 3-D `sigma_3d` body; a suitable 2-D feature
-delta belongs in Line Features for expansion along its placement CSV.
+delta belongs in a line part for expansion along its placement CSV.
 Optional manifests describe each
 response ID to its installed-minus-clean sign, phase origin, local frame, host
 material and optional stack identity, frequency range, footprint, curvature/conical limits,
 and validation case IDs. These annotations are retained in provenance;
 they become requirements only in an explicitly selected strict profile. Placement skin
-distance is displayed in millimeters (stored as meters in recipes); the safe
+distance is displayed in inches (stored as meters in recipes); the safe
 controls cap phase error at 90 degrees and provide a one-click reset to the
 1 mm / 15 degree / 15 degree defaults.
 
@@ -1087,13 +1080,12 @@ Assembly is a coherent first-order reduced model. Production confidence still
 requires representative clean/featured full-wave comparisons for each feature
 family and the intended host/material/curvature/aspect envelope.
 
-**Create / edit…** opens the point or line placement table. Add, duplicate,
+**Edit…** opens the point or line placement table. Add, duplicate,
 delete, and undo/redo rows; generate point rows/circles, distribute points by
 arclength along an open or closed path, or replace a line with
 ordered polyline vertices. Repeat the first vertex to close a boundary. Select
 rows for **Derive normals** (coordinates preserved) or **Snap + normals**
-(coordinates explicitly moved). Inspect the changes, save the CSV, then use
-**Preview geometry** and **Validate placements**. Double-click a visible point
+(coordinates explicitly moved). Inspect the changes and save the CSV. Double-click a visible point
 or line in the 3-D view to select it; selecting an editor row focuses its saved
 preview. Unsaved coordinates are refreshed in 3-D after saving and previewing.
 The editor accepts at most 10,000 rows / 16 MiB and keeps bounded undo history.
@@ -1104,13 +1096,13 @@ quarter of the active skin tolerance; its azimuthal normal rotation is bounded
 by half the normal tolerance. The validation report records the actual mesh
 and topology. Explicit recipe shadow choices are retained.
 
-Under Review, **Exact stored study samples** accepts comma-separated frequency,
-azimuth, and elevation values; blank retains an entire axis. No interpolation
+**Checks and options → Frequencies and angles** accepts frequency, azimuth, and
+elevation values as a list or as `start:stop:step`; blank retains an entire axis. No interpolation
 is performed. Sampling warnings estimate phase changes caused by translated
 features; finer body/library samples are still required to resolve their
 intrinsic angular or frequency structure.
 
-After saving, **Response comparison** opens body, feature-only, and coherent
+After saving, **Results** shows body, feature-only, and coherent
 total RCS cuts. Select an exact frequency/elevation/channel, or add saved
 family-only and configuration variants. Feature RCS is `4π|ΔF|²`; it is not
 the dB difference between total and body. The optional right-hand axis shows

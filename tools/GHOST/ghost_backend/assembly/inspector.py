@@ -58,6 +58,8 @@ class ContributionInspector:
             _prepared_line_placements_at_frequency,
             radar_frame_basis,
         )
+        from ghost_backend.assembly.expand_wing_sections import _CancelFlag
+        from ghost_backend.assembly.wings import bind_wings
         if not plan.prepared_plan_sha256 or feature_assembly_plan_sha256(plan) != plan.prepared_plan_sha256:
             raise ValueError("Assembly changed; validate it again before inspecting.")
         for source, expected in plan.prepared_source_sha256.items():
@@ -86,8 +88,16 @@ class ContributionInspector:
                               normal_fn=plan.surface_normal_fn, points=plan.point_placements,
                               occluder=plan.occluder, cancel_check=cancel_check,
                               retain_feature_amplitudes=True)
+        amplitudes, wing_labels = list(result["feature_amps"]), []
+        # Bound to the whole grid, as the build is, then evaluated at one look.
+        for name, expansion, _warnings in bind_wings(
+                plan.request, grid, abort_event=_CancelFlag([cancel_check])):
+            expansion.directions = directions
+            amplitudes.append(expansion.field(
+                float(frequency), occluder=plan.occluder, cancel_check=cancel_check))
+            wing_labels.append("Wing " + name)
         fields = []
-        for feature in result["feature_amps"]:
+        for feature in amplitudes:
             matrix = np.array([[feature["F_vv"][0], feature["F_vh"][0]],
                                [feature["F_vh"][0], feature["F_hh"][0]]], complex)
             radar = basis[0].T @ matrix @ basis[0]
@@ -95,7 +105,8 @@ class ContributionInspector:
                               "VH": radar[0,1], "HV": radar[1,0]}
             fields.append([channel_fields[channel] for channel in channels])
         labels = (["Line "+str(item.get("line_id", i+1)) for i,item in enumerate(plan.line_placements)] +
-                  ["Point "+str(item.get("placement_id", i+1)) for i,item in enumerate(plan.point_placements)])
+                  ["Point "+str(item.get("placement_id", i+1)) for i,item in enumerate(plan.point_placements)] +
+                  wing_labels)
         output = dict(body=body, fields=np.asarray(fields, complex).reshape(-1, len(channels)),
                       polarizations=channels, labels=labels, key=key)
         for source, expected in plan.prepared_source_sha256.items():

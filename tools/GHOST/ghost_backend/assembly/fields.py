@@ -3602,7 +3602,7 @@ def sum_features(bor_result: 'Dict[str, Any]',
         _component_progress(f"Placed point {point_label}", 0, 1)
 
     if component_total == 0:
-        _report_progress(progress_callback, 1, 1, "No placed features")
+        _report_progress(progress_callback, 1, 1, "Body")
 
     _check_cancel(cancel_check)
     combined_features = [feature_total] if stream_features else feats

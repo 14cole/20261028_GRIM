@@ -576,10 +576,11 @@ def _response_summary_cached(path, size, modified):
             if member.file_size <= 512*1024:
                 fields[key] = np.load(io.BytesIO(archive.read(member)), allow_pickle=False)
     parts = []
-    for key, label in (("frequencies", "GHz"), ("azimuths", "azimuth°"), ("elevations", "elevation°")):
+    for key, label, unit in (("frequencies", "Frequency", " GHz"), ("azimuths", "Azimuth", "°"), ("elevations", "Elevation", "°")):
         values = np.asarray(fields.get(key, []), float).ravel()
         if len(values):
-            parts.append(f"{label}: {values[0]:g}…{values[-1]:g} ({len(values):,})")
+            parts.append(f"{label}: {values[0]:g}{unit}" if len(values) == 1 else
+                         f"{label}: {values[0]:g} to {values[-1]:g}{unit} ({len(values):,})")
     channels = np.asarray(fields.get("polarizations", [])).ravel()
     parts.append("Channels: "+", ".join(map(str, channels)))
     parts.append("Phase origin / frame: "+str(fields.get("phase_reference", "missing; validation required")))
@@ -615,10 +616,16 @@ def response_summary(path, *, base_dir=None):
             host = manifest.get("host", {})
             envelope = manifest.get("applicability", {})
             summary += f"\nLibrary host: {host.get('material', 'missing')}; stack: {host.get('stack_id', 'unspecified')}"
-            summary += f"\nFootprint radius: {envelope.get('footprint_radius_m', 'missing')} m; validation: {manifest.get('validation', {}).get('status', 'missing')} (source declaration; checked on Validate)"
+            summary += f"\nFootprint radius: {envelope.get('footprint_radius_m', 'missing')} m; validation: {manifest.get('validation', {}).get('status', 'missing')} (source declaration; checked before building)"
         return summary
     except Exception as exc:
         return "Response summary unavailable: "+str(exc)
+
+
+def response_brief(summary):
+    """The lines of a response summary that a user checks at a glance."""
+    details = ("Phase origin", "Amplitude", "Physical amplitude", "Quantity")
+    return "\n".join(line for line in summary.splitlines() if not line.startswith(details))
 
 
 @dataclass(frozen=True)
@@ -2655,7 +2662,7 @@ class FeatureAssemblyFormModel:
         if not callable(adapter.preview_inputs):
             raise RuntimeError(
                 "This GHOST backend does not support staged input preview. "
-                "Use Validate placements after mapping responses."
+                "Use Check placements after choosing the responses."
             )
         values = self.values
         base_grim = _clean_path(values.base_grim)

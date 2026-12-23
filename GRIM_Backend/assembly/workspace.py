@@ -81,6 +81,22 @@ CAMERA_PRESETS = {
     "Top (X–Y)": (90.0, -90.0),
 }
 
+# One color per part, so the parts list doubles as the key of the 3-D view.
+BODY_PART_COLOR = "#94a3b8"
+PART_COLORS = {
+    "point": ("#38bdf8", "#f87171", "#facc15", "#a3e635", "#e879f9"),
+    "line": ("#f59e0b", "#fb7185", "#fde047", "#d97706"),
+    "wing": ("#34d399", "#a78bfa", "#2dd4bf", "#f0abfc"),
+}
+
+
+def part_color(kind: str, index: int) -> str:
+    """The display color of the index-th part of one kind."""
+
+    colors = PART_COLORS.get(kind, (BODY_PART_COLOR,))
+    return colors[index % len(colors)]
+
+
 NORMAL_VECTOR_COLOR = "#f472b6"
 ROLL_VECTOR_COLOR = "#c084fc"
 LINE_TANGENT_VECTOR_COLOR = "#67e8f9"
@@ -148,8 +164,8 @@ def feature_preview_group_id(kind: str, dataset_id: str | None = None) -> str:
         if dataset_id is not None:
             raise ValueError("body preview group does not take a dataset_id")
         return f"{FEATURE_PREVIEW_ROOT_KEY}/body"
-    if category not in {"points", "lines"}:
-        raise ValueError("feature preview kind must be body, points, or lines")
+    if category not in {"points", "lines", "wings"}:
+        raise ValueError("feature preview kind must be body, points, lines, or wings")
     if not isinstance(dataset_id, str) or not dataset_id:
         raise ValueError(f"{category} preview requires a nonempty string dataset_id")
     return f"{FEATURE_PREVIEW_ROOT_KEY}/{category}/{quote(dataset_id, safe='')}"
@@ -356,8 +372,9 @@ def _feature_preview_nonvector_bounds(
     body_bounds_m: Any | None,
     point_groups: dict[str, Any],
     line_groups: dict[str, dict[str, Any]],
+    wing_surfaces: Mapping[str, Any] = {},
 ) -> np.ndarray:
-    """Bound body/locations/paths before orientation arrows are added."""
+    """Bound body/locations/paths/wings before orientation arrows are added."""
 
     bounds: list[np.ndarray] = []
     if body_bounds_m is not None:
@@ -376,6 +393,8 @@ def _feature_preview_nonvector_bounds(
             copy=False,
         )
         bounds.append(_bounds_from_points(points))
+    for triangles in wing_surfaces.values():
+        bounds.append(_bounds_from_points(_finite_triangles(triangles).reshape(-1, 3)))
     for dataset_id, paths_by_id in line_groups.items():
         if not isinstance(paths_by_id, dict):
             raise TypeError(
@@ -1954,7 +1973,7 @@ if GUI_AVAILABLE:
             toolbar = QHBoxLayout()
             self.btn_fit_visible = QPushButton("Fit")
             self.btn_fit_visible.setToolTip(
-                "Refit the 3-D camera to the body, points, and lines whose Show "
+                "Refit the 3-D camera to the parts whose Show "
                 "boxes are checked. This changes the view only."
             )
             self.btn_preview_layers = QPushButton("Combine datasets\u2026")
@@ -2117,9 +2136,8 @@ if GUI_AVAILABLE:
             self.feature_controls_host.setVisible(False)
             left_layout.addWidget(self.feature_controls_host, 1)
 
-            # Feature Assembly owns Body / Points / Line features / Build
-            # tabs. Keep advanced whole-response arithmetic available from the
-            # toolbar without competing with that primary workflow.
+            # The vehicle's parts list fills this side. Whole-response
+            # arithmetic opens from the toolbar, so the two are not confused.
             self.preview_layers_dialog = QDialog(self)
             self.preview_layers_dialog.setWindowTitle(
                 "Datasets and Preview Layers"
@@ -2131,16 +2149,14 @@ if GUI_AVAILABLE:
             combine_layout.setSpacing(6)
             combine_help = QLabel(
                 "Advanced: combine complete GRIM responses or change which layers "
-                "are visible in the 3-D preview. Author vehicle features using "
-                "Body, Points, Line features, and Build.",
+                "are visible in the 3-D view. Build a vehicle with the parts "
+                "list instead.",
                 self.preview_layers_dialog,
             )
             combine_help.setWordWrap(True)
             combine_layout.addWidget(combine_help)
             combine_layout.addWidget(self.assembly_tree_panel, 1)
             self.combine_visibility_tab = self.preview_layers_dialog
-            self.left_tabs = None
-            self.place_features_tab = None
             splitter.addWidget(left_host)
 
             viewer = QWidget(self)
@@ -2148,12 +2164,12 @@ if GUI_AVAILABLE:
             viewer_layout.setContentsMargins(0, 0, 0, 0)
             from GRIM_Backend.assembly.response_comparison import ResponseComparison
             self.viewer_tabs = QTabWidget(viewer)
-            self.viewer_tabs.addTab(self.scene_canvas, "3-D placement")
+            self.viewer_tabs.addTab(self.scene_canvas, "3-D view")
             self.response_comparison = ResponseComparison(self)
-            self.viewer_tabs.addTab(self.response_comparison, "Response comparison")
+            self.viewer_tabs.addTab(self.response_comparison, "Results")
             from GRIM_Backend.assembly.interference import InterferenceInspector
             self.interference_inspector = InterferenceInspector(self)
-            self.viewer_tabs.addTab(self.interference_inspector, "Interference inspector")
+            self.viewer_tabs.addTab(self.interference_inspector, "Interference")
             self.response_comparison.ready.connect(lambda: self.viewer_tabs.setCurrentWidget(self.response_comparison))
             viewer_layout.addWidget(self.viewer_tabs, 1)
             viewer_layout.addWidget(self.lbl_status)
@@ -2161,7 +2177,7 @@ if GUI_AVAILABLE:
             splitter.setStretchFactor(0, 1)
             splitter.setStretchFactor(1, 2)
             left_host.setMinimumWidth(400)
-            splitter.setSizes([500, 1000])
+            splitter.setSizes([540, 960])
             outer.addWidget(splitter, 1)
             self.splitter = splitter
             self.left_host = left_host
@@ -2233,6 +2249,7 @@ if GUI_AVAILABLE:
                 f'<span style="color:{body_color}">\u25a0 Body</span>&nbsp;&nbsp;'
                 '<span style="color:#38bdf8">\u25cf Points</span>&nbsp;&nbsp;'
                 '<span style="color:#f59e0b">\u2501 Lines</span>&nbsp;&nbsp;'
+                '<span style="color:#34d399">\u25a0 Wings</span>&nbsp;&nbsp;'
                 '<span style="color:#f472b6">\u2197 Normals</span>&nbsp;&nbsp;'
                 '<span style="color:#c084fc">\u2197 Point +x</span>&nbsp;&nbsp;'
                 '<span style="color:#67e8f9">\u2197 Line +t</span>&nbsp;&nbsp;'
@@ -2662,7 +2679,10 @@ if GUI_AVAILABLE:
                     all_point_ids.extend(identifiers)
                 if len(all_point_ids) != len(set(all_point_ids)):
                     raise ValueError("point placement IDs must be globally unique")
-            return (*base_geometry, *orientation, point_placement_ids)
+            wing_surfaces = getattr(plan, "wing_surfaces_cad_m", {})
+            if not isinstance(wing_surfaces, dict):
+                raise TypeError("prepared wing_surfaces_cad_m must be a dict")
+            return (*base_geometry, *orientation, point_placement_ids, wing_surfaces)
 
         def _show_preview_error(self, exc: Exception) -> None:
             """Publish one consistent, non-destructive preview failure state."""
@@ -2698,6 +2718,7 @@ if GUI_AVAILABLE:
                     point_rolls,
                     line_normals,
                     point_placement_ids,
+                    wing_surfaces,
                 ) = (
                     self._feature_plan_geometry(plan)
                 )
@@ -2775,8 +2796,29 @@ if GUI_AVAILABLE:
                         None if body_group is None else body_group.bounds_m,
                         point_groups,
                         line_groups,
+                        wing_surfaces,
                     )
                 )
+
+                if wing_surfaces:
+                    wing_root = tree.add_preview_group(
+                        root,
+                        f"Wings ({len(wing_surfaces):,})",
+                        stable_key=f"{FEATURE_PREVIEW_ROOT_KEY}/wings",
+                    )
+                    wing_ids = []
+                    for name, triangles in wing_surfaces.items():
+                        group_id = feature_preview_group_id("wings", name)
+                        self.add_body_triangles(
+                            group_id, triangles, label=name,
+                            color=self._part_color("wing", name),
+                        )
+                        scene_ids.append(group_id)
+                        wing_ids.append(group_id)
+                        item = tree.add_preview_item(wing_root, name, stable_key=group_id)
+                        self.bind_tree_item_groups(item, group_id)
+                    self.bind_tree_item_groups(wing_root, wing_ids)
+                    tree.expandItem(wing_root)
 
                 point_counts = {
                     dataset_id: len(np.asarray(locations))
@@ -2808,6 +2850,7 @@ if GUI_AVAILABLE:
                             point_rolls[dataset_id] if point_rolls else None
                         ),
                         orientation_length_m=vector_length_m,
+                        color=self._part_color("point", dataset_id),
                     )
                     if point_placement_ids:
                         locations = np.asarray(
@@ -2870,6 +2913,7 @@ if GUI_AVAILABLE:
                         paths,
                         endpoint_normals=endpoint_normals,
                         orientation_length_m=vector_length_m,
+                        color=self._part_color("line", dataset_id),
                     )
                     for line_id in ordered_line_ids:
                         self._feature_instance_groups[("line", str(line_id))] = group_id
@@ -2904,19 +2948,17 @@ if GUI_AVAILABLE:
                     preview_stage if scene_ids else "none"
                 )
                 if scene_ids:
-                    point_summary = (
-                        "1 point placement"
-                        if point_total == 1
-                        else f"{point_total:,} point placements"
-                    )
-                    line_summary = (
-                        "1 line path"
-                        if line_total == 1
-                        else f"{line_total:,} line paths"
-                    )
+                    counts = [
+                        f"{count:,} {word}{'' if count == 1 else 's'}"
+                        for count, word in (
+                            (len(wing_surfaces), "wing"),
+                            (point_total, "point"),
+                            (line_total, "line"),
+                        ) if count
+                    ]
                     self.lbl_status.setText(
-                        f"{body_description}; {point_summary}; {line_summary}. "
-                        "Drag to rotate, scroll to zoom."
+                        "; ".join([body_description, *counts])
+                        + ". Drag to rotate, scroll to zoom."
                     )
                 else:
                     self.lbl_status.setText("The view updates as you work.")
@@ -2930,6 +2972,12 @@ if GUI_AVAILABLE:
                 raise
             finally:
                 self.scene_canvas.end_scene_updates()
+
+        def _part_color(self, kind: str, name: str) -> str:
+            """The color that the parts list gives this part."""
+
+            chooser = getattr(self._feature_controls, "part_color", None)
+            return chooser(kind, name) if callable(chooser) else part_color(kind, 0)
 
         def mark_preview_stale(self, reason: str = "") -> None:
             """Keep the last geometry visible while clearly marking it outdated.
@@ -3136,8 +3184,6 @@ if GUI_AVAILABLE:
             self._feature_controls = widget
             if widget is None:
                 self.feature_controls_host.setVisible(False)
-                self.left_tabs = None
-                self.place_features_tab = None
                 return
             for signal, slot in (
                 ("preview_hint", self._show_preview_hint),
@@ -3152,10 +3198,6 @@ if GUI_AVAILABLE:
                 self._follow_placement_units()
             self.feature_controls_layout.addWidget(widget)
             self.feature_controls_host.setVisible(True)
-            self.left_tabs = getattr(widget, "workflow_tabs", None)
-            self.place_features_tab = getattr(widget, "body_step_page", None)
-            if self.left_tabs is not None and self.place_features_tab is not None:
-                self.left_tabs.setCurrentWidget(self.place_features_tab)
 
         @staticmethod
         def _normalize_feature_result(value: Any) -> FeatureBuildResult:

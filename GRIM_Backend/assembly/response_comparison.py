@@ -311,7 +311,7 @@ class ResponseComparison(QWidget):
                 self._difference_axes.plot(az[valid], total_db[ti[valid]]-body_db[bi[valid]], color="purple", linestyle="--", alpha=.7)
                 self._difference_axes.set_ylabel("Total − body RCS (dB)", color="purple")
         self.canvas.draw_idle()
-        self.status.setText(" | ".join(result["errors"]) or "Exact stored samples. Features-only RCS is 4π|ΔF|²; total RCS includes coherent interference with the body. Save family-only variants with the feature Use checkboxes, then add their saved responses here.")
+        self.status.setText(" | ".join(result["errors"]) or "Exact stored samples. Features-only RCS is 4π|ΔF|²; total RCS includes coherent interference with the body. To compare vehicles, change Use in the parts list, build under another name and add that result here.")
         self.ready.emit()
 
     def _redraw_difference(self, *_):

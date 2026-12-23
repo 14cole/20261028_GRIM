@@ -88,6 +88,11 @@ def bind_wings(request, grid, *, abort_event=None):
         warnings = [f"Wing {name!r}: {text}"
                     for text in (*expansion.on_grid(frequencies, directions),
                                  *expansion.corner_warnings(frequencies[0]))]
+        if expansion.oblique_solves_limited(max(frequencies)):
+            warnings.append(
+                f"Wing {name!r}: the slanted-look correction needs more 2-D solves at "
+                f"{max(frequencies):g} GHz than its limit of {expansion.max_solves}, so "
+                "it is spaced more coarsely than the section size needs.")
         bound.append((name, expansion, warnings))
     return bound
 

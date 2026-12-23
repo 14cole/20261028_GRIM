@@ -272,7 +272,7 @@ class Wings(BuildFiles):
         wings[1]["sections"][0]["normal"] = (1, 0, 0)
         for nose in (None, 90.0):
             with self.subTest(nose=nose):
-                together, _plan = self.added(*wings, shadow=False, nose_azimuth_deg=nose)
+                together, built = self.added(*wings, shadow=False, nose_azimuth_deg=nose)
                 plan = self.plan(self.base, "step.grim", shadow=False, nose_azimuth_deg=nose)
                 features = amplitude(self.features(plan))
                 self.expand(wings[0], "step1.grim", body_grim=str(plan.output_path), axis_az_deg=nose)
@@ -280,6 +280,9 @@ class Wings(BuildFiles):
                 apart = amplitude(load(self.dir / "step2.grim")) - amplitude(load(self.base))
                 self.assertGreater(np.abs(together - features).max(), 1e-2)
                 np.testing.assert_allclose(together, apart, atol=1e-12)
+                sample = ContributionInspector().evaluate(built, GHZ, 60.0, 20.0)
+                self.assertEqual(sample["labels"][-2:], ["Wing main", "Wing fin"])
+                np.testing.assert_allclose(sample["fields"].sum(axis=0), together[2, 2, 0], atol=1e-12)
 
     def test_a_mesh_body_hides_the_wing_behind_it(self):
         options = dict(line_locations_csv=None, line_datasets={})

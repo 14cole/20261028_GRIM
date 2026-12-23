@@ -18,6 +18,7 @@ _ROOT = Path(__file__).resolve().parents[3]
 if (_ROOT / "GRIM_Backend").is_dir() and str(_ROOT) not in sys.path:
     sys.path.append(str(_ROOT))
 try:
+    from PySide6.QtCore import Qt
     from PySide6.QtWidgets import QApplication
     from GRIM_Backend.assembly import tree
     from GRIM_Backend.assembly.headless import run_recipe
@@ -32,6 +33,7 @@ try:
     from GRIM_Backend.assembly.wings import (
         format_vector, normalize_wings, parse_vector, wing_problem,
     )
+    from GRIM_Backend.assembly.workspace import feature_preview_group_id
     from GRIM_Backend.datasets.grid import RcsGrid
 except ImportError as error:
     raise unittest.SkipTest(f"GRIM with Qt is not available: {error}")
@@ -42,6 +44,8 @@ from ghost_backend.assembly.expand_wing_sections import expand_wing_sections
 
 UNITS = dict(azimuth="deg", elevation="deg", frequency="GHz",
              rcs_linear_quantity="sigma_3d", rcs_log_unit="dBsm")
+WING_GEO = ("title: w\nsegment: loop\nproperties: 2 -20 0 0 0\n"
+            "-0.06 0 0 0.008\n0 0.008 0.06 0\n0.06 0 0 -0.008\n0 -0.008 -0.06 0\n")
 UP, DOWN = "grim_conic_spherical_vh_v1", "earth V/H"
 
 
@@ -369,9 +373,7 @@ class WingRecipes(BuildFiles):
 
     def setUp(self):
         super().setUp()
-        (self.dir / "wing.geo").write_text(
-            "title: w\nsegment: loop\nproperties: 2 -20 0 0 0\n"
-            "-0.06 0 0 0.008\n0 0.008 0.06 0\n0.06 0 0 -0.008\n0 -0.008 -0.06 0\n")
+        (self.dir / "wing.geo").write_text(WING_GEO)
         self.wing = dict(name="Main wing", mirror=True, geometry_units="meters",
                          section_angle_step_deg=5.0,
                          sections=[dict(geometry="wing.geo", root=[0.22, -0.02, 0], tip=[0.4, -0.05, 0],
@@ -473,6 +475,7 @@ class PanelGuidance(BuildFiles):
         self.workspace, self.panel = AssemblyWorkspace(), FeatureAssemblyPanel()
         self.workspace.set_feature_controls(self.panel)
         self.panel.set_service(workflow)
+        self.panel._draft_path = self.dir / "drafts" / "vehicle.assembly.json"
         self.panel.preview_ready.connect(self.workspace.load_feature_preview)
         self.panel.preview_stale.connect(self.workspace.mark_preview_stale)
         self.addCleanup(self.app.processEvents)
@@ -495,6 +498,33 @@ class PanelGuidance(BuildFiles):
         combo.setCurrentIndex(combo.findData(units))
         self.wait()
 
+    def body_and_mesh(self):
+        self.pick(self.panel.base_picker, self.body("body.grim", np.arange(0.0, 360.0, 30.0)))
+        self.pick(self.panel.surface_picker, self.dir / "box.stl")
+        self.units(self.panel.surface_units)
+
+    def add_wing(self, name="Wing"):
+        """Add a wing and type in its place; return its page."""
+        (self.dir / "wing.geo").write_text(WING_GEO)
+        self.panel.add_wing([str(self.dir / "wing.geo")], name)
+        page = self.panel.wing_page
+        page.geometry_units.setCurrentIndex(page.geometry_units.findData("meters"))
+        page.table.item(0, 1).setText("0.22, -0.02, 0")
+        page.table.item(0, 2).setText("0.4, -0.05, 0")
+        page.angle_step.setValue(5.0)
+        self.wait()
+        return page
+
+    def parts(self):
+        """{(kind, name): (placed, response, used, problem)} as listed."""
+        return {part.key: (part.placed, part.response, part.used, part.problem)
+                for part in self.panel.vehicle_parts()}
+
+    def tick(self, name, state):
+        row = [part.name for part in self.panel.vehicle_parts()].index(name)
+        self.panel.parts_table.item(row, 0).setCheckState(state)
+        self.wait()
+
     @property
     def next_step(self): return self.panel.next_step_label.text()
 
@@ -503,7 +533,7 @@ class PanelGuidance(BuildFiles):
 
     def test_guides_from_an_empty_tab_to_a_saved_vehicle(self):
         panel = self.panel
-        self.assertIn("choose the body response", self.next_step)
+        self.assertIn("choose the body's response file", self.next_step)
         self.assertIn("Choose a body", self.canvas.feedback_text)
         self.pick(panel.base_picker, self.body("body.grim", np.arange(0.0, 360.0, 30.0)))
         self.assertIn("saves the body alone", self.next_step)
@@ -513,6 +543,7 @@ class PanelGuidance(BuildFiles):
         self.assertEqual(panel.line_mapping.mapping(), {"seam": str(self.dir / "seam.grim")})
         self.assertIn("seam.grim", panel.status_label.text())
         self.assertRegex(self.next_step, "2 things left.*surface mesh")
+        self.assertEqual(self.parts()["line", "seam"], ("2 lines", "seam.grim", 2, ""))
         self.assertIn("2 lines", self.canvas.feedback_text)
         self.units(panel.coordinate_units)
         self.assertEqual(self.canvas.display_units, "Meters")
@@ -520,7 +551,7 @@ class PanelGuidance(BuildFiles):
         self.pick(panel.surface_picker, self.dir / "box.stl")
         self.assertIn("units of the surface mesh", self.next_step)
         self.units(panel.surface_units)
-        self.assertTrue(self.next_step.startswith("Ready to calculate."))
+        self.assertEqual(self.next_step, "Ready to build.")
         self.assertTrue(panel.next_step_action.isHidden())
         # A setting that moves nothing leaves the drawing in place.
         drawn = set(self.workspace.scene_model.group_ids)
@@ -533,6 +564,9 @@ class PanelGuidance(BuildFiles):
         self.assertIn("Saved body_features.grim", self.next_step)
         panel.line_mapping.set_path("seam", "")
         self.assertIn("choose a response file for seam", self.next_step)
+        panel.next_step_action.click()
+        self.assertEqual(panel._selected_part, ("line", "seam"))
+        self.assertEqual(self.parts()["line", "seam"][3], "choose its response file")
 
     def test_names_fill_in_only_blank_responses_with_one_match(self):
         panel = self.panel
@@ -558,6 +592,147 @@ class PanelGuidance(BuildFiles):
         panel.set_loaded_dataset_catalog([])
         self.pick(panel.line_csv_picker, self.dir / "lines.csv")
         self.assertEqual(panel.line_mapping.mapping(), {"seam": str(self.dir / "seam.grim")})
+
+    def test_a_wing_is_one_part_of_the_vehicle(self):
+        panel = self.panel
+        self.body_and_mesh()
+        self.units(panel.coordinate_units)
+        (self.dir / "wing.geo").write_text(WING_GEO)
+        panel.add_wing([str(self.dir / "wing.geo")], "Main wing")
+        self.wait()
+        self.assertIn("starts and ends", self.next_step)
+        self.assertIn("starts and ends", self.parts()["wing", "Main wing"][3])
+        page = self.add_wing("Main wing")  # a second one gets its own name
+        self.assertEqual(panel._selected_part, ("wing", "Main wing 2"))
+        panel.show_part("wing", "Main wing")
+        panel._remove_selected_part()
+        self.wait()
+        self.assertEqual(self.next_step, "Ready to build.")
+        page.mirror.setChecked(True)
+        self.wait()
+        self.assertEqual(self.parts()["wing", "Main wing 2"], ("2", "wing.geo", 2, ""))
+        self.assertIn("right side faces aft", page.orientation_label.text())
+        # The 3-D view shows it in the color of its row.
+        group = feature_preview_group_id("wings", "Main wing 2")
+        self.assertIn(group, self.workspace.scene_model.group_ids)
+        self.assertEqual(self.workspace._part_color("wing", "Main wing 2"),
+                         panel.part_color("wing", "Main wing 2"))
+        # Building adds it to the body exactly as a direct build does.
+        panel.build_button.click()
+        self.wait()
+        self.assertIn("Saved body_features.grim", self.next_step)
+        plan = self.plan(str(self.dir / "body.grim"), "direct.grim",
+                         wings=panel.model.values.wings, line_locations_csv=None, line_datasets={})
+        workflow.execute_feature_assembly(plan)
+        np.testing.assert_array_equal(amplitude(load(self.dir / "body_features.grim")),
+                                      amplitude(load(plan.output_path)))
+        # Left out, it is neither drawn nor built.
+        self.tick("Main wing 2", Qt.Unchecked)
+        self.assertEqual(panel.model.active_wings(), [])
+        self.assertNotIn(group, self.workspace.scene_model.group_ids)
+        self.assertIn("saves the body alone", self.next_step)
+
+    def test_wing_page_keeps_what_is_typed(self):
+        page = self.add_wing("Fin")
+        wing = lambda: self.panel.model.values.wings[0]
+        self.assertEqual(wing()["sections"][0]["root"], [0.22, -0.02, 0.0])
+        page.table.item(0, 1).setText("0.22, oops")
+        self.assertIsNone(wing()["sections"][0]["root"])
+        self.assertEqual(page.table.item(0, 1).text(), "0.22, oops")
+        self.assertIn("three numbers", page.table.item(0, 1).toolTip())
+        self.assertIn("three numbers", self.panel.status_label.text())
+        page.table.item(0, 1).setText("0.22 0 0")
+        self.assertEqual(wing()["sections"][0]["root"], [0.22, 0.0, 0.0])
+        page.table.cellWidget(0, 3).setCurrentText("0, 1, 1")
+        page.table.cellWidget(0, 3).lineEdit().editingFinished.emit()
+        self.assertEqual(wing()["sections"][0]["normal"], [0.0, 1.0, 1.0])
+        page.add_corner_button.click()
+        self.wait()
+        self.assertIn("corner estimate 1 of Fin", self.parts()["wing", "Fin"][3])
+        page.corner_table.selectRow(0)
+        page.remove_corner_button.click()
+        page.name_edit.setText("Rudder")
+        page.name_edit.editingFinished.emit()
+        self.assertEqual(self.panel._selected_part, ("wing", "Rudder"))
+        self.panel.add_wing([str(self.dir / "wing.geo")], "Fin")
+        page.name_edit.setText("rudder")  # taken
+        page.name_edit.editingFinished.emit()
+        self.assertEqual([wing["name"] for wing in self.panel.model.values.wings], ["Rudder", "Fin"])
+        self.assertEqual(page.name_edit.text(), "Fin")
+        self.assertIn("already named", self.panel.status_label.text())
+        self.assertTrue(self.panel.clear_all())
+        self.assertEqual(list(self.parts()), [("body", "")])
+
+    def test_wings_alone_ask_for_frequencies_and_angles(self):
+        panel = self.panel
+        self.add_wing()
+        self.units(panel.coordinate_units)
+        self.assertIn("or enter frequencies and angles", self.next_step)
+        for (key, field), text in zip(panel.study_fields.items(), ("1, 2", "", "0")):
+            field.setText(text)
+            field.editingFinished.emit()
+        self.assertIn("enter the azimuths", self.next_step)
+        panel.next_step_action.click()
+        self.assertEqual(panel._selected_part, ("review", ""))
+        self.assertTrue(panel.study_section.header.isChecked())
+        panel.study_fields["study_azimuths_deg"].setText("0:90:30")
+        panel.study_fields["study_azimuths_deg"].editingFinished.emit()
+        self.pick(panel.output_picker, self.dir / "alone.grim")
+        panel.build_button.click()
+        self.wait()
+        self.assertIn("Saved alone.grim", self.next_step)
+        self.assertEqual(self.parts()["body", ""], ("", "none", None, ""))
+
+    def test_a_second_csv_joins_the_first(self):
+        panel = self.panel
+        self.body_and_mesh()
+        self.units(panel.coordinate_units)
+        self.pick(panel.line_csv_picker, self.dir / "lines.csv")
+        first = [row[0] for row in panel.model.line_instances]
+        self.assertIn("seam.grim", panel.status_label.text())
+        self.assertEqual(self.canvas.preview_stage, "input")  # the message outlives the redraw
+        panel.model.set_feature_instance_enabled("line", first[0], False)
+        more = self.dir / "more"
+        more.mkdir()
+        shutil.copy(self.dir / "seam.grim", more / "gap.grim")
+        write_lines(more / "more.csv", [
+            [first[0], "seam", 1, 0.0, -0.2, 0.1, 0.0, 0.1, 0.1, 0, 0, 1, 0, 0, 1],
+            [first[0], "seam", 2, 0.0, 0.1, 0.1, 0.0, 0.3, 0.1, 0, 0, 1, 0, 0, 1],
+            ["other", "gap", 1, -0.05, -0.2, 0.1, -0.05, 0.3, 0.1, 0, 0, 1, 0, 0, 1]])
+        before = (self.dir / "lines.csv").read_bytes(), (more / "more.csv").read_bytes()
+        panel.add_placement_csv("line", str(more / "more.csv"))
+        self.wait()
+        self.assertEqual([row[0] for row in panel.model.line_instances],
+                         [*first, f"{first[0]}_2", "other"])
+        self.assertEqual(panel.model.values.excluded_line_ids, {first[0]})
+        self.assertEqual(self.parts()["line", "seam"][0], f"{len(first)} of {len(first) + 1} lines")
+        self.assertEqual(self.parts()["line", "gap"], ("1 line", "gap.grim", 2, ""))
+        self.assertIn("gap.grim", panel.status_label.text())
+        self.assertEqual(before, ((self.dir / "lines.csv").read_bytes(), (more / "more.csv").read_bytes()))
+        self.assertEqual(self.next_step, "Ready to build.")
+        self.tick("gap", Qt.Unchecked)
+        self.assertEqual(self.parts()["line", "gap"][2], 0)
+        panel.show_part("line", "gap")
+        panel._remove_selected_part()
+        self.wait()
+        self.assertNotIn(("line", "gap"), self.parts())
+
+    def test_nothing_changes_while_the_vehicle_is_built(self):
+        panel = self.panel
+        self.body_and_mesh()
+        self.units(panel.coordinate_units)
+        self.pick(panel.line_csv_picker, self.dir / "lines.csv")
+        panel.build_button.click()
+        self.assertTrue(panel.job_is_running())
+        self.assertIn("Building", self.next_step)
+        for control in (panel.build_button, panel.add_part_button, panel.remove_part_button):
+            self.assertFalse(control.isEnabled())
+        self.assertTrue(panel.parts_table.isEnabled())
+        panel.parts_table.item(1, 0).setCheckState(Qt.Unchecked)
+        self.assertEqual(self.parts()["line", "seam"][2], 2)
+        self.wait()
+        self.assertIn("Saved body_features.grim", self.next_step)
+        self.assertTrue(panel.add_part_button.isEnabled())
 
     def test_display_units_follow_the_placements_until_chosen(self):
         self.assertEqual(self.canvas.display_units, "Inches")

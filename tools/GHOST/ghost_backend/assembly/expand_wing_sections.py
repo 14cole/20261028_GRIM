@@ -745,6 +745,13 @@ class SectionExpansion:
             add(_corner_field(corner, self.directions, frequency, occluder))
         return total
 
+    def oblique_solves_limited(self, frequency):
+        """Whether the solve limit spaces the correction too coarsely here."""
+
+        return self.oblique and any(
+            _reduced_frequencies(frequency, self._cos_min, radius, self.max_solves)[1]
+            for radius in self._radius.values())
+
     def corner_warnings(self, frequency):
         """What the corner model says about each estimate's own geometry."""
 

@@ -116,17 +116,19 @@ from GRIM_Backend.assembly.model import (
     estimate_validated_assembly_plan_workload,
     feature_assembly_recipe_payload,
     format_assembly_work_estimate,
+    format_study_samples,
     parse_study_samples,
     placement_csv_template_text,
     preflight_base_grim,
     read_feature_assembly_recipe,
+    response_brief,
     response_summary,
     surface_mesh_triangle_hint,
     write_feature_assembly_recipe,
     write_placement_csv_template,
 )
 from GRIM_Backend.assembly.vehicle_builder import VehicleBuilderMixin
-from GRIM_Backend.assembly.vehicle_ui import VehicleAssemblyUiMixin
+from GRIM_Backend.assembly.vehicle_ui import VehicleAssemblyUiMixin, _short_list, part_label
 from GRIM_Backend.assembly.values import LINE_RESPONSE_DEFAULTS, normalize_response_settings, parse_nose_azimuth
 
 
@@ -143,7 +145,6 @@ try:  # Keep the model importable on headless/minimal installations.
         QDialogButtonBox,
         QFileDialog,
         QFormLayout,
-        QFrame,
         QGroupBox,
         QHBoxLayout,
         QHeaderView,
@@ -154,9 +155,7 @@ try:  # Keep the model importable on headless/minimal installations.
         QProgressBar,
         QPlainTextEdit,
         QPushButton,
-        QScrollArea,
         QSizePolicy,
-        QTabWidget,
         QTableWidget,
         QTableWidgetItem,
         QToolButton,
@@ -170,6 +169,7 @@ except (ImportError, RuntimeError) as exc:  # pragma: no cover - environment-spe
 
 
 GUI_AVAILABLE = _GUI_IMPORT_ERROR is None
+DEFAULT_VEHICLE_NAME = "Vehicle feature assembly"
 
 
 if GUI_AVAILABLE:
@@ -855,7 +855,7 @@ if GUI_AVAILABLE:
         def __init__(self, parent: QWidget | None = None) -> None:
             super().__init__(parent)
             self.setColumnCount(3)
-            self.setHeaderLabels(["Body / spatial features", "Response", "Use"])
+            self.setHeaderLabels(["Part", "Response", "Use"])
             self.header().setSectionResizeMode(0, QHeaderView.ResizeMode.Stretch)
             self.header().setSectionResizeMode(
                 1, QHeaderView.ResizeMode.ResizeToContents
@@ -1119,11 +1119,6 @@ if GUI_AVAILABLE:
             return True
 
 
-    def _short_list(names: Iterable[str], limit: int = 3) -> str:
-        names = [str(name).replace("_", " ") for name in names]
-        extra = len(names) - limit
-        return ", ".join(names[:limit]) + (f" and {extra} more" if extra > 0 else "")
-
     class FeatureAssemblyPanel(VehicleBuilderMixin, VehicleAssemblyUiMixin, AssemblyWorkflowMixin, QWidget):
         """New-user-facing feature assembly form with background execution."""
 
@@ -1172,6 +1167,9 @@ if GUI_AVAILABLE:
             self._calculate_pending = False
             self._saved_output = ""
             self._next_requirement = ""
+            self._selected_part = ("body", "")
+            self._keep_status = False
+            self._part_problems: dict[tuple[str, str], str] = {}
             # Placement kinds whose CSV was just chosen, and responses that
             # were then filled in by file name.
             self._match_kinds: set[str] = set()
@@ -1198,46 +1196,9 @@ if GUI_AVAILABLE:
             outer.setContentsMargins(6, 6, 6, 6)
             outer.setSpacing(6)
 
-            heading_row = QHBoxLayout()
-            intro = QLabel("Vehicle assembly", self)
-            intro.setWordWrap(True)
-            intro.setObjectName("featurePanelIntro")
-            heading_row.addWidget(intro, 1)
-            self.clear_all_button = QPushButton("Clear all", self)
-            self.clear_all_button.setToolTip(
-                "Reset this vehicle's body, point and line features, mappings, "
-                "settings, and results. Source files and saved outputs are not deleted."
-            )
-            self.clear_all_button.clicked.connect(self.clear_all)
-            heading_row.addWidget(self.clear_all_button)
-            self.recipe_button = QPushButton("Recipe…", self)
-            self.recipe_button.setToolTip("Name, save, load, or create a variant of this vehicle assembly.")
-            heading_row.addWidget(self.recipe_button)
-            self.more_tools_button = QPushButton("More tools", self)
-            more_tools_menu = QMenu(self.more_tools_button)
-            more_tools_menu.addAction("Wing / fin section expansion…", self._show_wing_tools)
-            self.manual_placement_menu = more_tools_menu.addMenu("Manual placement (optional)")
-            self.more_tools_button.setMenu(more_tools_menu)
-            heading_row.addWidget(self.more_tools_button)
-            outer.addLayout(heading_row)
-            self.vehicle_summary_label = QLabel(self)
-            self.vehicle_summary_label.setWordWrap(True)
-            self.vehicle_summary_label.setTextFormat(Qt.PlainText)
-            self.vehicle_summary_label.setObjectName("featureHint")
-            outer.addWidget(self.vehicle_summary_label)
+            self._build_vehicle_header(outer)
 
-            self.next_step_label = QLabel(self)
-            self.next_step_label.setObjectName("featureNextStep")
-            self.next_step_label.setWordWrap(True)
-            next_step_row = QHBoxLayout()
-            next_step_row.addWidget(self.next_step_label, 1)
-            self.next_step_action = QPushButton("Show me", self)
-            self.next_step_action.setToolTip("Open the next input that needs attention.")
-            self.next_step_action.clicked.connect(self._fix_next_requirement)
-            next_step_row.addWidget(self.next_step_action)
-            outer.addLayout(next_step_row)
-
-            recipe_group = QGroupBox("Reusable assembly recipe", self)
+            recipe_group = QGroupBox(self)
             recipe_group.setObjectName("featureRecipeBar")
             recipe_layout = QVBoxLayout(recipe_group)
             recipe_layout.setContentsMargins(8, 6, 8, 6)
@@ -1245,8 +1206,8 @@ if GUI_AVAILABLE:
             recipe_fields = QHBoxLayout()
             recipe_fields.addWidget(QLabel("Assembly:"))
             self.recipe_name_edit = QLineEdit(recipe_group)
-            self.recipe_name_edit.setPlaceholderText("Vehicle feature assembly")
-            self.recipe_name_edit.setText("Vehicle feature assembly")
+            self.recipe_name_edit.setPlaceholderText(DEFAULT_VEHICLE_NAME)
+            self.recipe_name_edit.setText(DEFAULT_VEHICLE_NAME)
             self.recipe_name_edit.setToolTip(
                 "A human-readable name stored in the portable recipe."
             )
@@ -1286,105 +1247,39 @@ if GUI_AVAILABLE:
             self.create_variant_button = QPushButton('Create variant…', recipe_group)
             self.create_variant_button.clicked.connect(self._create_variant)
             recipe_layout.addWidget(self.create_variant_button)
-            self.recipe_section = _DisclosureSection(
-                "Reusable recipe (optional)", self, expanded=False
-            )
-            self.recipe_section.addWidget(recipe_group)
             self.recipe_dialog = QDialog(self)
-            self.recipe_dialog.setWindowTitle("Vehicle recipe and variants")
+            self.recipe_dialog.setWindowTitle("Vehicle name, file and variants")
             self.recipe_dialog.resize(600, 310)
             recipe_dialog_layout = QVBoxLayout(self.recipe_dialog)
-            recipe_dialog_layout.addWidget(self.recipe_section)
-            self.recipe_section.header.setChecked(True)
-            self.recipe_section.header.hide()
+            recipe_dialog_layout.addWidget(recipe_group)
             recipe_close = QDialogButtonBox(QDialogButtonBox.Close, self.recipe_dialog)
             recipe_close.rejected.connect(self.recipe_dialog.hide)
             recipe_dialog_layout.addWidget(recipe_close)
-            self.recipe_button.clicked.connect(self.recipe_dialog.show)
 
-            placement_units_bar = QWidget(self)
-            placement_units_bar.setObjectName("featurePlacementUnitsBar")
-            placement_units_layout = QFormLayout(placement_units_bar)
-            placement_units_layout.setRowWrapPolicy(QFormLayout.WrapLongRows)
-            placement_units_layout.setContentsMargins(8, 5, 8, 5)
-            placement_units_layout.setSpacing(7)
-            placement_units_label = QLabel("Placement units:", placement_units_bar)
-            placement_units_label.setWordWrap(True)
-            self.coordinate_units = QComboBox(placement_units_bar)
-            self.coordinate_units.addItem("Choose units…", "")
-            for label, value in UNIT_CHOICES:
-                self.coordinate_units.addItem(label, value)
-            self.coordinate_units.setToolTip(
-                "One shared unit system for all point positions and line vertices. "
-                "CAD axes: +x right, +y nose, +z up. Normals and roll vectors are unitless."
-            )
-            placement_units_label.setBuddy(self.coordinate_units)
-            placement_units_layout.addRow(placement_units_label, self.coordinate_units)
-            outer.addWidget(placement_units_bar)
+            self._build_parts_list(outer)
+            pages = self._build_part_card(outer)
+            body_content_layout, review_content_layout = pages["body"], pages["review"]
+            body_content = body_content_layout.parentWidget()
+            review_content = review_content_layout.parentWidget()
+            point_more = self._build_feature_page(
+                "point", pages["point"], _PathPicker, _DisclosureSection)
+            line_more = self._build_feature_page(
+                "line", pages["line"], _PathPicker, _DisclosureSection)
+            point_page, point_layout = point_more.body, point_more.body_layout
+            line_page, line_layout = line_more.body, line_more.body_layout
+            from GRIM_Backend.assembly.wing_page import WingPage
 
-            self.workflow_tabs = QTabWidget(self)
-            self.workflow_tabs.setObjectName("featureWorkflowTabs")
-            self.body_step_page = QWidget(self.workflow_tabs)
-            self.point_step_page = QWidget(self.workflow_tabs)
-            self.line_step_page = QWidget(self.workflow_tabs)
-            self.review_step_page = QWidget(self.workflow_tabs)
-            self.wing_step_page = QWidget(self.workflow_tabs)
+            self.wing_page = WingPage(_DisclosureSection, pages["wing"].parentWidget())
+            self.wing_page.changed.connect(self._wing_edited)
+            self.wing_page.message.connect(self._announce)
+            pages["wing"].addWidget(self.wing_page)
 
-            def _step_scroll(page: QWidget, object_name: str):
-                page_layout = QVBoxLayout(page)
-                page_layout.setContentsMargins(0, 0, 0, 0)
-                scroll = QScrollArea(page)
-                scroll.setObjectName(object_name)
-                scroll.setFrameShape(QFrame.Shape.NoFrame)
-                scroll.setAutoFillBackground(False)
-                scroll.viewport().setAutoFillBackground(False)
-                scroll.setWidgetResizable(True)
-                scroll.setHorizontalScrollBarPolicy(Qt.ScrollBarAsNeeded)
-                content = QWidget(scroll)
-                content.setObjectName("featureAssemblyContent")
-                content.setAutoFillBackground(False)
-                content_layout = QVBoxLayout(content)
-                content_layout.setContentsMargins(0, 0, 0, 0)
-                content_layout.setSpacing(7)
-                scroll.setWidget(content)
-                page_layout.addWidget(scroll, 1)
-                return content, content_layout, page_layout
-
-            body_content, body_content_layout, self.body_page_layout = _step_scroll(
-                self.body_step_page, "featureBodyScroll"
-            )
-            point_page, point_layout, self.point_page_layout = _step_scroll(
-                self.point_step_page, "featurePointScroll"
-            )
-            line_page, line_layout, self.line_page_layout = _step_scroll(
-                self.line_step_page, "featureLineScroll"
-            )
-            review_content, review_content_layout, self.review_page_layout = _step_scroll(
-                self.review_step_page, "featureReviewScroll"
-            )
-            wing_page, wing_layout, self.wing_page_layout = _step_scroll(
-                self.wing_step_page, "featureWingScroll"
-            )
-            self.form_content = self.workflow_tabs
-            self.workflow_tabs.addTab(self.body_step_page, "Body")
-            self.workflow_tabs.addTab(self.point_step_page, "Points")
-            self.workflow_tabs.addTab(self.line_step_page, "Line features")
-            self.workflow_tabs.addTab(self.review_step_page, "Build")
-            # Appended after Build so the validated point/line workflow keeps
-            # its tab indices; the wing expansion is a separate calculation.
-            self.workflow_tabs.addTab(self.wing_step_page, "Wing Sections")
-            self.workflow_tabs.setTabVisible(4, False)
-            self.workflow_tabs.currentChanged.connect(self._vehicle_tab_changed)
-            outer.addWidget(self.workflow_tabs, 1)
-            point_page, point_layout = self._build_vehicle_feature_page("point", point_page, point_layout)
-            line_page, line_layout = self._build_vehicle_feature_page("line", line_page, line_layout)
-
-            body_group = QGroupBox("Body response", body_content)
-            body_group.setObjectName("featureStepCard")
+            body_group = QWidget(body_content)
             body_form = QFormLayout(body_group)
+            body_form.setContentsMargins(0, 0, 0, 0)
             body_form.setRowWrapPolicy(QFormLayout.RowWrapPolicy.WrapLongRows)
             self.base_picker = _PathPicker(
-                caption="Choose body response — BoR or normal GRIM",
+                caption="Choose the body's response",
                 file_filter="GRIM response (*.grim);;All files (*)",
                 allow_loaded_dataset=True,
             )
@@ -1398,39 +1293,30 @@ if GUI_AVAILABLE:
                 save=True,
             )
             self.surface_units = QComboBox(body_group)
-            self.surface_units.addItem("Choose mesh units...", "")
+            self.surface_units.addItem("Choose…", "")
             for label, value in UNIT_CHOICES:
                 self.surface_units.addItem(label, value)
             self.flip_normals = QCheckBox("Flip mesh normals", body_group)
-            self.shadow = QCheckBox(
-                "Apply geometric body shadowing", body_group
+            self.shadow = QCheckBox("The body hides parts behind it", body_group)
+            self.shadow.setToolTip(
+                "Leave out a point, line or wing where the body blocks the view of it."
             )
-            mesh_options = QWidget(body_group)
-            mesh_layout = QVBoxLayout(mesh_options)
-            mesh_layout.setContentsMargins(0, 0, 0, 0)
-            mesh_layout.addWidget(self.flip_normals)
-            mesh_layout.addWidget(self.shadow)
             self.base_picker.setToolTip(
-                "Clean-body response to which the point and/or line feature "
-                "responses will be coherently added."
+                "The clean body's response, from any solver. Its frequencies and "
+                "angles are the ones the vehicle gets, and every part is added to it."
             )
             self.surface_picker.setToolTip(
-                "Choose the matching STL/facet surface for a 3-D body. Leave "
-                "blank when the base GRIM contains an embedded BoR profile."
+                "The body's surface as an STL or facet mesh. Points and lines are "
+                "checked against it. Not needed when the body file holds the shape."
             )
             self.surface_units.setToolTip(
-                "Units of the selected STL/facet surface, independent of the CSV units."
+                "Units of the mesh file. They can differ from the vehicle's units."
             )
-            body_form.addRow("Body dataset:", self.base_picker)
-            body_intro = QLabel(
-                "Choose a BoR or normal GRIM body response. Its stored frequencies "
-                "and angles define the vehicle calculation.", body_group,
-            )
-            body_intro.setWordWrap(True)
-            body_form.addRow(body_intro)
+            body_form.addRow("Response file:", self.base_picker)
             self.body_response_summary = QLabel(body_group)
             self.body_response_summary.setWordWrap(True)
             self.body_response_summary.setTextInteractionFlags(Qt.TextSelectableByMouse)
+            self.body_response_summary.setObjectName("featureHint")
             body_form.addRow(self.body_response_summary)
             self.nose_azimuth = QLineEdit(body_group)
             self.nose_azimuth.setPlaceholderText("Blank: as recorded, else 0")
@@ -1445,18 +1331,8 @@ if GUI_AVAILABLE:
                 "Leave this blank for a BoR body; its file records the value."
             )
             body_form.addRow("Nose azimuth (deg):", self.nose_azimuth)
-            body_geometry = QWidget(body_content)
-            geometry_form = QFormLayout(body_geometry)
-            geometry_form.setRowWrapPolicy(QFormLayout.RowWrapPolicy.WrapLongRows)
-            body_content_layout.addWidget(body_group)
-            self.body_geometry_section = _DisclosureSection(
-                "Body shape and shadowing (optional)", body_content, expanded=False
-            )
-            self.body_geometry_section.addWidget(body_geometry)
-            body_content_layout.addWidget(self.body_geometry_section)
-            body_form = geometry_form
             body_form.addRow("Surface mesh:", self.surface_picker)
-            body_form.addRow("Surface mesh units:", self.surface_units)
+            body_form.addRow("Mesh units:", self.surface_units)
             self.surface_dimensions_label = QLabel(body_group)
             self.surface_dimensions_label.setObjectName("featureSummary")
             self.surface_dimensions_label.setWordWrap(True)
@@ -1464,7 +1340,22 @@ if GUI_AVAILABLE:
                 "No mesh chosen."
             )
             body_form.addRow("Mesh size:", self.surface_dimensions_label)
-            body_form.addRow("Mesh orientation and visibility:", mesh_options)
+            body_form.addRow(self.shadow)
+            self.body_form = body_form
+            body_content_layout.addWidget(body_group)
+            self.body_more_section = _DisclosureSection(
+                "More options", body_content, expanded=False
+            )
+            body_content_layout.addWidget(self.body_more_section)
+            body_more = QWidget(self.body_more_section)
+            body_form = QFormLayout(body_more)
+            body_form.setContentsMargins(0, 0, 0, 0)
+            body_form.setRowWrapPolicy(QFormLayout.RowWrapPolicy.WrapLongRows)
+            self.body_more_section.addWidget(body_more)
+            self.flip_normals.setToolTip(
+                "For a mesh whose triangles face inward."
+            )
+            body_form.addRow(self.flip_normals)
             binding_box = QWidget(body_group)
             binding_layout = QVBoxLayout(binding_box)
             binding_layout.setContentsMargins(0, 0, 0, 0)
@@ -1502,33 +1393,11 @@ if GUI_AVAILABLE:
             )
             self.body_preview_help.setWordWrap(True)
             self.body_preview_help.setObjectName("featureHint")
-            body_form.addRow("", self.body_preview_help)
+            body_form.addRow(self.body_preview_help)
             body_content_layout.addStretch(1)
-
-            self.shared_units_label = QLabel(
-                "Placement units are shared across both CSVs and selected above the tabs.",
-                point_page,
-            )
-            self.shared_units_label.setObjectName("featureHint")
-            self.shared_units_label.setWordWrap(True)
-            point_layout.addWidget(self.shared_units_label)
-            # Backward-compatible attribute for recipes/tests and third-party
-            # controllers. There is intentionally only one physical control.
-            self.line_coordinate_units = self.coordinate_units
-            line_units_note = QLabel(
-                "Placement units are shared across both CSVs and selected above the tabs.",
-                line_page,
-            )
-            line_units_note.setObjectName("featureHint")
-            line_units_note.setWordWrap(True)
-            line_layout.addWidget(line_units_note)
 
             feature_group = QWidget(review_content)
             feature_layout = QVBoxLayout(feature_group)
-            self.feature_summary_label = QLabel(feature_group)
-            self.feature_summary_label.setObjectName("featureSummary")
-            self.feature_summary_label.setWordWrap(True)
-            feature_layout.addWidget(self.feature_summary_label)
             self.point_csv_picker = _PathPicker(
                 caption="Choose point placement CSV",
                 file_filter="CSV placement file (*.csv);;All files (*)",
@@ -1537,7 +1406,7 @@ if GUI_AVAILABLE:
                 "Strict GHOST point-placement CSV. This is the same file used "
                 "by local scripts and the HPC workflow."
             )
-            point_layout.addWidget(QLabel("Point location/orientation CSV:"))
+            point_layout.addWidget(QLabel("CSV of every point on this vehicle:"))
             point_layout.addWidget(self.point_csv_picker)
             self.point_csv_summary = QLabel("No point CSV selected.", point_page)
             self.point_csv_summary.setObjectName("featureCsvSummary")
@@ -1554,7 +1423,7 @@ if GUI_AVAILABLE:
             self.point_help_label.setVisible(False)
             point_layout.addWidget(self.point_help_label)
             point_format_row = QHBoxLayout()
-            self.point_edit_button = QPushButton("Edit CSV manually…", point_page)
+            self.point_edit_button = QPushButton("Edit all…", point_page)
             self.point_edit_button.clicked.connect(lambda: self._edit_placements("point"))
             point_format_row.addWidget(self.point_edit_button)
             self.point_format_button = QPushButton(
@@ -1581,7 +1450,7 @@ if GUI_AVAILABLE:
                 "Write the exact required point header to a new .csv file."
             )
             point_format_row.addWidget(self.point_template_button)
-            self.point_clear_button = QPushButton("Remove", point_page)
+            self.point_clear_button = QPushButton("Remove all points", point_page)
             self.point_clear_button.setToolTip(
                 "Remove the point CSV and its response mappings from this build."
             )
@@ -1604,8 +1473,8 @@ if GUI_AVAILABLE:
                 "Choose a point CSV; one response row will appear per dataset_id.",
                 point_page,
             )
+            point_layout.addWidget(QLabel("Responses of every point feature:"))
             point_layout.addWidget(self.point_mapping)
-            point_layout.addStretch(1)
             self.line_csv_picker = _PathPicker(
                 caption="Choose line placement CSV",
                 file_filter="CSV placement file (*.csv);;All files (*)",
@@ -1614,7 +1483,7 @@ if GUI_AVAILABLE:
                 "Strict GHOST ordered-segment line-placement CSV. This is the "
                 "same file used by local scripts and the HPC workflow."
             )
-            line_layout.addWidget(QLabel("Line path/orientation CSV:"))
+            line_layout.addWidget(QLabel("CSV of every line on this vehicle:"))
             line_layout.addWidget(self.line_csv_picker)
             self.line_csv_summary = QLabel("No line CSV selected.", line_page)
             self.line_csv_summary.setObjectName("featureCsvSummary")
@@ -1631,7 +1500,7 @@ if GUI_AVAILABLE:
             self.line_help_label.setVisible(False)
             line_layout.addWidget(self.line_help_label)
             line_format_row = QHBoxLayout()
-            self.line_edit_button = QPushButton("Edit CSV manually…", line_page)
+            self.line_edit_button = QPushButton("Edit all…", line_page)
             self.line_edit_button.clicked.connect(lambda: self._edit_placements("line"))
             line_format_row.addWidget(self.line_edit_button)
             self.line_format_button = QPushButton(
@@ -1658,7 +1527,7 @@ if GUI_AVAILABLE:
                 "Write the exact required line header to a new .csv file."
             )
             line_format_row.addWidget(self.line_template_button)
-            self.line_clear_button = QPushButton("Remove", line_page)
+            self.line_clear_button = QPushButton("Remove all lines", line_page)
             self.line_clear_button.setToolTip(
                 "Remove the line CSV and its response mappings from this build."
             )
@@ -1681,199 +1550,25 @@ if GUI_AVAILABLE:
                 line_page,
                 kind="line",
             )
+            line_layout.addWidget(QLabel("Responses of every line feature:"))
             line_layout.addWidget(self.line_mapping)
-            line_layout.addStretch(1)
-
-            wing_help = QLabel(
-                "Fast wing/fin approximation: each row is one spanwise station. "
-                "Its 2-D section .geo is solved as a stand-alone object and "
-                "expanded along the straight line from root to tip; stations "
-                "add coherently to the Body dataset on its own grid (any "
-                "coherent monostatic response, or blank for the wing alone). "
-                "Root, tip and normal use the "
-                "placement frame (+y nose, +x right, +z up) and the Placement "
-                "units above the tabs. Draw each section in the plane "
-                "perpendicular to its span line with its origin on that line: "
-                "2-D +y is the normal and 2-D +x is span × normal. Single "
-                "bounce only: no tip, root or wing-body coupling.",
-                wing_page,
-            )
-            wing_help.setWordWrap(True)
-            wing_help.setObjectName("featureHint")
-            wing_layout.addWidget(wing_help)
-            self.wing_table = QTableWidget(0, 10, wing_page)
-            self.wing_table.setHorizontalHeaderLabels(
-                [
-                    "Section .geo",
-                    "Root x", "Root y", "Root z",
-                    "Tip x", "Tip y", "Tip z",
-                    "Normal x", "Normal y", "Normal z",
-                ]
-            )
-            self.wing_table.setSelectionBehavior(
-                QAbstractItemView.SelectionBehavior.SelectRows
-            )
-            self.wing_table.horizontalHeader().setSectionResizeMode(
-                0, QHeaderView.ResizeMode.Stretch
-            )
-            self.wing_table.setMinimumHeight(160)
-            wing_layout.addWidget(self.wing_table)
-            wing_row_actions = QHBoxLayout()
-            self.wing_add_button = QPushButton("Add section(s)…", wing_page)
-            self.wing_add_button.setToolTip(
-                "Choose one or more 2-D section .geo files; one station row is "
-                "added per file."
-            )
-            self.wing_remove_button = QPushButton("Remove selected", wing_page)
-            wing_row_actions.addWidget(self.wing_add_button)
-            wing_row_actions.addWidget(self.wing_remove_button)
-            wing_row_actions.addStretch(1)
-            wing_layout.addLayout(wing_row_actions)
-            wing_form_host = QWidget(wing_page)
-            wing_form = QFormLayout(wing_form_host)
-            wing_form.setRowWrapPolicy(QFormLayout.RowWrapPolicy.WrapLongRows)
-            self.wing_geometry_units = QComboBox(wing_form_host)
-            for label, value in UNIT_CHOICES:
-                if value in ("inches", "meters"):
-                    self.wing_geometry_units.addItem(label, value)
-            self.wing_geometry_units.setToolTip(
-                "Units of the coordinates inside the section .geo files."
-            )
-            wing_form.addRow("Section .geo units:", self.wing_geometry_units)
-            self.wing_mirror = QCheckBox(
-                "Also place the mirrored wing (x → −x)", wing_form_host
-            )
-            wing_form.addRow("", self.wing_mirror)
-            self.wing_angle_step = QDoubleSpinBox(wing_form_host)
-            self.wing_angle_step.setDecimals(3)
-            self.wing_angle_step.setRange(0.001, 90.0)
-            self.wing_angle_step.setValue(0.5)
-            self.wing_angle_step.setSuffix(" deg")
-            self.wing_angle_step.setToolTip(
-                "Angular step of each 2-D section solve over 0–360 deg. It must "
-                "divide 180. A warning is reported when it is too coarse for "
-                "the section size and frequency."
-            )
-            wing_form.addRow("Section angle step:", self.wing_angle_step)
-            self.wing_oblique = QCheckBox(
-                "Oblique-incidence correction (PEC sections only)", wing_form_host
-            )
-            self.wing_oblique.setToolTip(
-                "For looks tilted out of the plane normal to a section's span, "
-                "use the 2-D solve at the reduced frequency f·cos(tilt). Exact "
-                "for an infinitely long PEC section; not valid for coated or "
-                "dielectric sections. Adds 2-D solves."
-            )
-            wing_form.addRow("", self.wing_oblique)
-            self.wing_shadow = QCheckBox(
-                "Shadow sections behind the BoR body", wing_form_host
-            )
-            self.wing_shadow.setChecked(True)
-            self.wing_shadow.setToolTip(
-                "Hide the parts of each span line that the Body dataset's "
-                "embedded BoR profile blocks from the radar."
-            )
-            wing_form.addRow("", self.wing_shadow)
-            self.wing_use_as_body = QCheckBox(
-                "Then use the result as the Body dataset", wing_form_host
-            )
-            self.wing_use_as_body.setToolTip(
-                "After saving, select the body-plus-wing output on the Body tab "
-                "so point and line features are added on top of the wings."
-            )
-            wing_form.addRow("", self.wing_use_as_body)
-            self.wing_grid_fields = {}
-            for key, label in (
-                ("frequencies_ghz", "Frequencies (GHz):"),
-                ("azimuths_deg", "Azimuths (deg):"),
-                ("elevations_deg", "Elevations (deg):"),
-            ):
-                control = QLineEdit(wing_form_host)
-                control.setPlaceholderText(
-                    "Blank with a Body dataset; else list (1, 2, 3) or start:stop:step"
-                )
-                self.wing_grid_fields[key] = control
-                wing_form.addRow(label, control)
-            self.wing_output_picker = _PathPicker(
-                caption="Save body-plus-wing GRIM",
-                file_filter="GRIM response (*.grim);;All files (*)",
-                save=True,
-            )
-            wing_form.addRow("Output dataset:", self.wing_output_picker)
-            wing_layout.addWidget(wing_form_host)
-            wing_corner_help = QLabel(
-                "Corner estimates (optional): the physical-optics double bounce "
-                "where a wing meets the body. The fold is the root line; the "
-                "wing and body normals point out of the two faces into the "
-                "corner; face width is how far the double bounce reaches along "
-                "each face. Same frame and units as the sections; the mirror "
-                "option mirrors corners too. Both faces are treated as flat and "
-                "perfectly conducting, so a curved body returns less. Most "
-                "reliable within 5° of square.",
-                wing_page,
-            )
-            wing_corner_help.setWordWrap(True)
-            wing_corner_help.setObjectName("featureHint")
-            wing_layout.addWidget(wing_corner_help)
-            self.wing_corner_table = QTableWidget(0, 13, wing_page)
-            self.wing_corner_table.setHorizontalHeaderLabels(
-                [
-                    "Fold start x", "Fold start y", "Fold start z",
-                    "Fold end x", "Fold end y", "Fold end z",
-                    "Wing normal x", "Wing normal y", "Wing normal z",
-                    "Body normal x", "Body normal y", "Body normal z",
-                    "Face width",
-                ]
-            )
-            self.wing_corner_table.setSelectionBehavior(
-                QAbstractItemView.SelectionBehavior.SelectRows
-            )
-            self.wing_corner_table.setMinimumHeight(110)
-            wing_layout.addWidget(self.wing_corner_table)
-            wing_corner_actions = QHBoxLayout()
-            self.wing_add_corner_button = QPushButton("Add corner", wing_page)
-            self.wing_remove_corner_button = QPushButton(
-                "Remove selected corner", wing_page
-            )
-            wing_corner_actions.addWidget(self.wing_add_corner_button)
-            wing_corner_actions.addWidget(self.wing_remove_corner_button)
-            wing_corner_actions.addStretch(1)
-            wing_layout.addLayout(wing_corner_actions)
-            self.wing_build_button = QPushButton("Expand wing && save", wing_page)
-            self.wing_build_button.setObjectName("featureWorkflowAction")
-            self.wing_build_button.setToolTip(
-                "Solve every section, expand it along its span, add the Body "
-                "dataset and save one monostatic .grim. Independent of the "
-                "point/line Calculate && save."
-            )
-            wing_layout.addWidget(self.wing_build_button)
-            self.wing_result_label = QLabel(wing_page)
-            self.wing_result_label.setWordWrap(True)
-            self.wing_result_label.setObjectName("featureSummary")
-            self.wing_result_label.setTextInteractionFlags(
-                Qt.TextInteractionFlag.TextSelectableByMouse
-            )
-            wing_layout.addWidget(self.wing_result_label)
-            wing_layout.addStretch(1)
             scan_row = QHBoxLayout()
-            self.scan_button = QPushButton("Refresh selected CSVs", feature_group)
+            self.scan_button = QPushButton("Read the CSVs again", feature_group)
             self.scan_button.setToolTip(
                 "Parse the selected CSVs with the authoritative GHOST parser "
                 "and list every response dataset that must be supplied."
             )
             scan_row.addWidget(self.scan_button)
             scan_hint = QLabel(
-                "CSV files are read automatically after Browse.", feature_group
+                "Only needed after changing a CSV in another program.", feature_group
             )
             scan_hint.setObjectName("featureHint")
             scan_hint.setWordWrap(True)
             scan_row.addWidget(scan_hint, 1)
             feature_layout.addLayout(scan_row)
             hierarchy_help = QLabel(
-                "Spatial configuration — separate from whole-response dataset "
-                "arithmetic. Uncheck a dataset family or individual placement "
-                "to omit it from preview, physical validation, response loading, "
-                "and assembly. The CSV itself is never rewritten.",
+                "Untick a feature or a single placement to leave it out. The CSV "
+                "itself is not changed.",
                 feature_group,
             )
             hierarchy_help.setWordWrap(True)
@@ -1922,7 +1617,7 @@ if GUI_AVAILABLE:
             summary_row.addWidget(self.copy_spatial_selection_button)
             feature_layout.addLayout(summary_row)
             self.feature_selection_section = _DisclosureSection(
-                "Feature selection (all included by default)", review_content,
+                "Single points and lines", review_content,
                 expanded=False,
             )
             self.feature_selection_section.addWidget(feature_group)
@@ -1999,7 +1694,7 @@ if GUI_AVAILABLE:
             advanced_form.addRow("Validation profile:", self.validation_profile)
             advanced_form.addRow("", self.reset_qa_defaults_button)
             self.advanced_section = _DisclosureSection(
-                "Advanced placement checks · defaults active",
+                "Placement tolerances and strict checks",
                 review_content,
                 expanded=False,
             )
@@ -2009,14 +1704,13 @@ if GUI_AVAILABLE:
             )
 
             self.preview_help_label = QLabel(
-                "Preview Geometry is visual QA only. Validate Placements additionally "
-                "checks skin distance, outward normals, frame validity, and response "
-                "mappings. Magenta arrows are normals; lavender arrows are point-roll "
-                "references. Cyan line +t follows increasing segment_index; blue +b "
-                "is the signed across-line axis (+t × +n). Preview Layers → Show "
-                "changes only the display. Spatial "
-                "Feature Configuration → Use controls which parsed instances enter "
-                "preview, validation, response loading, and build.",
+                "The view shows where each part is, in the colors of the parts list. "
+                "Its badge says whether the placements have been checked against the "
+                "body: distance to the skin, outward normals and matching responses. "
+                "With Display → Show orientation frames, magenta arrows are normals and "
+                "lavender arrows are the points' roll references; along a line, cyan +t "
+                "follows increasing segment_index and blue +b is the across-line axis "
+                "(+t × +n).",
                 review_content,
             )
             self.preview_help_label.setWordWrap(True)
@@ -2025,30 +1719,22 @@ if GUI_AVAILABLE:
             )
             self.preview_guide.addWidget(self.preview_help_label)
 
-            review_group = QGroupBox("Build checks", review_content)
-            review_group.setObjectName("featureStepCard")
+            review_group = QWidget(review_content)
             review_form = QFormLayout(review_group)
+            review_form.setContentsMargins(0, 0, 0, 0)
             review_form.setRowWrapPolicy(QFormLayout.RowWrapPolicy.WrapLongRows)
-            build_intro = QLabel(
-                "Calculate & save checks the current inputs and adds the enabled "
-                "features to the body. Any warnings appear here for review before "
-                "the output is written.", review_group,
-            )
-            build_intro.setWordWrap(True)
-            review_form.addRow(build_intro)
             self.study_fields = {}
             study_group = QWidget(review_content)
             study_form = QFormLayout(study_group)
-            study_note = QLabel("Optional exact subset: enter comma-separated stored body samples in increasing order. Blank keeps the full axis; no frequency or angle interpolation is introduced.")
-            study_note.setWordWrap(True)
-            study_form.addRow(study_note)
-            for key, label in (("study_frequencies_ghz", "Frequency (GHz):"), ("study_azimuths_deg", "Azimuth (deg):"), ("study_elevations_deg", "Elevation (deg):")):
+            self.study_note = QLabel(study_group)
+            self.study_note.setWordWrap(True)
+            study_form.addRow(self.study_note)
+            for key, label in (("study_frequencies_ghz", "Frequencies (GHz):"), ("study_azimuths_deg", "Azimuths (deg):"), ("study_elevations_deg", "Elevations (deg):")):
                 control = QLineEdit(study_group)
-                control.setPlaceholderText("All stored samples")
                 control.editingFinished.connect(self._study_changed)
                 self.study_fields[key] = control
                 study_form.addRow(label, control)
-            self.study_section = _DisclosureSection("Study scope (all samples by default)", review_content, expanded=False)
+            self.study_section = _DisclosureSection("Frequencies and angles", review_content, expanded=False)
             self.study_section.addWidget(study_group)
             self.readiness_checklist = QTreeWidget(review_group)
             self.readiness_checklist.setObjectName("featureReadinessChecklist")
@@ -2075,13 +1761,6 @@ if GUI_AVAILABLE:
             )
             self.readiness_section.addWidget(self.readiness_checklist)
             self.readiness_checklist.itemDoubleClicked.connect(self._go_to_requirement)
-            self.fix_next_button = QPushButton('Go to next required step', self)
-            self.fix_next_button.clicked.connect(self._fix_next_requirement)
-            self.readiness_section.addWidget(self.fix_next_button)
-            self.readiness_label = QLabel(review_group)
-            self.readiness_label.setObjectName("featureReadiness")
-            self.readiness_label.setWordWrap(True)
-            self.readiness_label.setVisible(False)
             self.build_summary_label = QLabel(review_group)
             self.build_summary_label.setObjectName("featureBuildSummary")
             self.build_summary_label.setWordWrap(True)
@@ -2134,7 +1813,7 @@ if GUI_AVAILABLE:
             self.validation_warning_label.setObjectName("featureValidationWarning")
             self.validation_warning_label.setVisible(False)
             review_form.addRow(self.validation_warning_label)
-            self.validation_warning_details = _DisclosureSection("Advisory details", review_group)
+            self.validation_warning_details = _DisclosureSection("Read them", review_group)
             self.validation_warning_text = QPlainTextEdit(review_group)
             self.validation_warning_text.setReadOnly(True)
             self.validation_warning_text.setMaximumHeight(180)
@@ -2183,8 +1862,8 @@ if GUI_AVAILABLE:
             self.validation_qa_table.setToolTip(
                 "Authoritative placement records. WARN means the placement "
                 "passed physical checks but is not illuminated by any requested "
-                "look and therefore contributes zero. Click a row to reveal the "
-                "same instance in Spatial Feature Configuration."
+                "look and therefore contributes zero. Click a row to show it in "
+                "the 3-D view and under Single points and lines."
             )
             self.validation_qa_table.setVisible(False)
             review_form.addRow(self.validation_qa_table)
@@ -2196,8 +1875,8 @@ if GUI_AVAILABLE:
             review_content_layout.addWidget(self.model_scope_section)
             review_content_layout.addWidget(self.preview_guide)
 
-            # Reports what just happened; the message above the tabs says what
-            # to do next.
+            self._build_next_step_bar(outer)
+            # Reports what just happened; the bar above says what to do next.
             self.status_label = QLabel(self)
             self.status_label.hide()
             self.status_label.setObjectName("featureAssemblyStatus")
@@ -2217,7 +1896,7 @@ if GUI_AVAILABLE:
             )
             self.operation_progress.setVisible(False)
             operation_row.addWidget(self.operation_progress, 1)
-            self.cancel_operation_button = QPushButton("Cancel operation", self)
+            self.cancel_operation_button = QPushButton("Cancel", self)
             self.cancel_operation_button.setToolTip(
                 "Cooperatively stop validation or assembly after the current safe "
                 "physics step. Cancellation never publishes a partial output or "
@@ -2229,50 +1908,42 @@ if GUI_AVAILABLE:
             outer.addLayout(operation_row)
 
             action_row = QHBoxLayout()
-            self.input_preview_button = QPushButton("Preview geometry", self)
+            self.input_preview_button = QPushButton("Redraw", self)
             self.input_preview_button.setObjectName("featureWorkflowAction")
             self.input_preview_button.setToolTip(
                 "Show available body geometry and enabled CSV locations without "
                 "requiring response mappings or an output path. This is visual QA only."
             )
-            self.preview_button = QPushButton("Validate placements", self)
+            self.preview_button = QPushButton("Check placements", self)
             self.preview_button.setObjectName("featureWorkflowAction")
             self.preview_button.setToolTip(
                 "Validate body skin, normals, and response mapping completeness, then "
                 "show the prepared body and features in the 3-D Assembly view."
             )
-            self.build_button = QPushButton("Calculate && save", self)
+            self.build_button = QPushButton("Build vehicle", self)
             self.build_button.setObjectName("featureWorkflowAction")
             self.build_button.setToolTip(
-                "Publish the exact current validation: coherently add every enabled "
-                "mapped feature and atomically save the selected output .grim file."
+                "Check every part, add them all to the body and save the result, with a "
+                "second file that holds the added parts on their own."
             )
             self.build_button.setDefault(True)
-            # Manual checks remain available in Build; the primary action handles
-            # validation automatically and remains reachable on every page.
+            # Building checks everything by itself; these only repeat one step.
             action_row.addWidget(self.input_preview_button)
             action_row.addWidget(self.preview_button)
-            self.review_page_layout.addLayout(action_row)
+            action_row.addStretch(1)
+            review_form.insertRow(0, action_row)
             output_row = QFormLayout()
             output_row.setRowWrapPolicy(QFormLayout.WrapLongRows)
-            output_row.addRow("Save result:", self.output_picker)
+            output_row.addRow("Save as:", self.output_picker)
             outer.addLayout(output_row)
             outer.addWidget(self.build_button)
-            self.resume_draft_button = QPushButton("Resume an Assembly draft…", self)
-            self.resume_draft_button.clicked.connect(self._resume_draft)
-            self.resume_draft_button.setVisible(any(self._draft_path.parent.glob("*.assembly.json")))
-            outer.addWidget(self.resume_draft_button)
             review_content_layout.addStretch(1)
+            # The parts list stays live while a job runs, so progress can be
+            # followed from any page.
             self._busy_form_widgets = (
-                body_group,
-                self.body_geometry_section,
-                self.point_step_page,
-                self.line_step_page,
+                *(scroll.widget() for scroll in self._part_scrolls.values()),
+                self.coordinate_units,
                 self.output_picker,
-                feature_group,
-                self.advanced_section,
-                review_group,
-                wing_page,
             )
 
             self.status_changed.connect(self._show_status)
@@ -2358,13 +2029,6 @@ if GUI_AVAILABLE:
             self.input_preview_button.clicked.connect(self.preview_inputs)
             self.preview_button.clicked.connect(self.validate_and_preview)
             self.build_button.clicked.connect(self.calculate_and_save)
-            self.wing_add_button.clicked.connect(self._add_wing_sections)
-            self.wing_remove_button.clicked.connect(self._remove_wing_sections)
-            self.wing_add_corner_button.clicked.connect(self._add_wing_corner)
-            self.wing_remove_corner_button.clicked.connect(
-                self._remove_wing_corners
-            )
-            self.wing_build_button.clicked.connect(self.expand_wing_and_save)
             self.cancel_operation_button.clicked.connect(
                 self.request_cancel
             )
@@ -2457,6 +2121,10 @@ if GUI_AVAILABLE:
                     "tolerances, and feature membership."
                 )
             self.recipe_status_label.setText(text)
+            title = variant if name in ("Unnamed assembly", DEFAULT_VEHICLE_NAME) else f"{name} · {variant}"
+            changed = self._recipe_dirty and self._recipe_path is not None
+            self.vehicle_title.setText(f"Vehicle: {title}" + (" (not saved)" if changed else ""))
+            self.vehicle_title.setToolTip(text)
             self.save_recipe_button.setEnabled(
                 not self.job_is_running() and self._recipe_path is not None
             )
@@ -2686,7 +2354,7 @@ if GUI_AVAILABLE:
                 )
                 for key, control in self.study_fields.items():
                     selected = getattr(values, key)
-                    control.setText("" if selected is None else ", ".join(map(str, selected)))
+                    control.setText(format_study_samples(selected))
                 self.skin_tol.setValue(values.skin_tol_m / UNIT_SCALE_M["inches"])
                 self.phase_tol.setValue(values.skin_phase_tol_deg)
                 self.normal_tol.setValue(values.normal_tol_deg)
@@ -3063,21 +2731,23 @@ if GUI_AVAILABLE:
 
         def _describe_missing_preview(
             self, body_has_shape, mesh_ready, mesh_units_ready, has_body,
-            has_placements, placement_units_ready,
+            has_placements, placement_units_ready, wing_count=0,
         ) -> str:
             """Say why chosen inputs cannot be drawn yet."""
 
             waiting = []
-            if has_placements and not placement_units_ready:
+            if (has_placements or wing_count) and not placement_units_ready:
                 counts = [
                     f"{count} {word}{'' if count == 1 else 's'}"
                     for count, word in (
+                        (wing_count, "wing"),
                         (self.model.point_placement_count, "point"),
                         (self.model.line_path_count, "line"),
                     ) if count
                 ]
                 waiting.append(
-                    f"Choose the placement units to see the {' and '.join(counts) or 'placements'}"
+                    "Choose the vehicle's units, above the parts list, to see the "
+                    + (" and ".join(counts) or "parts")
                 )
             if mesh_ready and not mesh_units_ready:
                 waiting.append("Choose the mesh units to see the body")
@@ -3086,7 +2756,7 @@ if GUI_AVAILABLE:
             return "\n".join(waiting)
 
         def _set_readiness_checklist(self, groups) -> None:
-            """Render the live, grouped run gate shown on the Build page."""
+            """Render the live, grouped run gate shown under Checks and options."""
 
             if groups == getattr(self, "_readiness_groups", None):
                 return
@@ -3133,8 +2803,12 @@ if GUI_AVAILABLE:
 
             point_selected = bool(values.point_locations_csv)
             line_selected = bool(values.line_locations_csv)
+            wings = self.model.active_wings()
+            wing_problems = self._wing_problems()
+            wings_alone = self.model.is_wings_alone()
+            missing_axes = self.model.missing_grid_axes() if wings_alone else ()
             placement_units_ready = bool(
-                not (point_selected or line_selected)
+                not (point_selected or line_selected or wings)
                 or values.coordinate_units in UNIT_SCALE_M
             )
             try:
@@ -3268,26 +2942,16 @@ if GUI_AVAILABLE:
 
             self.point_csv_summary.setText(point_text)
             self.line_csv_summary.setText(line_text)
-            self.workflow_tabs.setTabToolTip(1, point_text)
-            self.workflow_tabs.setTabToolTip(2, line_text)
-            self.shared_units_label.setText(
-                "Imported coordinates use the shared units selected above."
-            )
-
             selected_parts = []
             if point_selected:
                 selected_parts.append(
-                    f"{enabled_point_count}/{point_count or '?'} point placement(s) enabled"
+                    f"{enabled_point_count} of {point_count or '?'} points"
                 )
             if line_selected:
                 selected_parts.append(
-                    f"{enabled_line_count}/{line_count or '?'} line path(s) enabled / "
-                    f"{segment_count or '?'} parsed segment(s)"
+                    f"{enabled_line_count} of {line_count or '?'} lines "
+                    f"({segment_count or '?'} segments)"
                 )
-            self.feature_summary_label.setText(
-                "Selected: " + ("; ".join(selected_parts) if selected_parts else "none yet")
-            )
-            self.feature_summary_label.setVisible(point_selected and line_selected)
             strict_feature_library = bool(values.require_feature_manifests)
             production_profile = bool(
                 strict_feature_library and not values.allow_legacy_base_metadata
@@ -3305,16 +2969,10 @@ if GUI_AVAILABLE:
                     "General body — strict metadata and response manifests"
                 )
             else:
-                qa_mode = (
-                    "metadata advisory (no source certificate required)"
-                )
+                qa_mode = ""
             self.build_summary_label.setText(
-                (
-                    "; ".join(selected_parts)
-                    + f"; QA: {qa_mode}"
-                )
-                if selected_parts
-                else "Body-only baseline. Add point or line features when needed."
+                f"In use: {', '.join(selected_parts)}." + (f" Checks: {qa_mode}." if qa_mode else "")
+                if selected_parts else ""
             )
             shadow_state = "on" if values.shadow else "off"
             normals_state = (
@@ -3331,15 +2989,10 @@ if GUI_AVAILABLE:
                 f"normal mismatch ≤ {values.normal_tol_deg:.4g}°."
             )
             self.advanced_section.set_title(
-                "Advanced placement checks"
+                "Placement tolerances and strict checks"
                 + (
-                    " · certified BoR"
-                    if certified_body_profile
-                    else (
-                        ""
-                        if production_profile
-                        else " · metadata advisory"
-                    )
+                    " · certified BoR" if certified_body_profile
+                    else " · strict" if strict_feature_library else ""
                 )
             )
 
@@ -3348,24 +3001,34 @@ if GUI_AVAILABLE:
                 values.base_grim, base_dir=values.base_dir
             )
             body_ready = base_preflight.valid
-            geometry_required = base_preflight.requires_surface_mesh and bool(
-                (point_selected and self.model.enabled_point_placement_ids != ())
-                or (line_selected and self.model.enabled_line_ids != ())
+            self.surface_picker.edit.setPlaceholderText(
+                "Not needed: the body file holds the shape"
+                if base_preflight.embedded_bor else ""
             )
-            geometry_needed = bool(
-                (body_ready and base_preflight.requires_surface_mesh)
-                or values.surface_mesh or values.shadow
-            )
-            if geometry_needed and not getattr(self, "_geometry_needed", False):
-                self.body_geometry_section.header.setChecked(True)
-            self._geometry_needed = geometry_needed
-            self.body_geometry_section.set_title(
-                "Body shape (needed for points and lines)"
-                if body_ready and geometry_required
-                else "Body shape and shadowing (optional)"
-            )
+            for control in (self.surface_units, self.surface_dimensions_label):
+                self.body_form.setRowVisible(control, bool(values.surface_mesh))
             self.body_preview_help.setText(base_preflight.summary)
-            self.body_response_summary.setText(response_summary(values.base_grim, base_dir=values.base_dir))
+            self.body_response_summary.setToolTip(
+                response_summary(values.base_grim, base_dir=values.base_dir)
+                if values.base_grim else ""
+            )
+            self.body_response_summary.setText(
+                response_brief(self.body_response_summary.toolTip())
+                if values.base_grim else
+                "The clean body's response, from any solver."
+                + (
+                    " For wings on their own, leave this out and enter the frequencies "
+                    "and angles under Checks and options." if wings_alone else ""
+                )
+            )
+            self.study_note.setText(
+                "There is no body file, so enter every frequency and angle here, as a "
+                "list (1, 2, 3) or as start:stop:step."
+                if wings_alone else
+                "Blank uses everything in the body file. To use less, enter some of its "
+                "stored values as a list (1, 2, 3) or as start:stop:step. Nothing is "
+                "interpolated."
+            )
             has_placements = point_selected or line_selected
             has_enabled_features = bool(
                 self.model.enabled_point_placement_ids
@@ -3481,7 +3144,8 @@ if GUI_AVAILABLE:
             full_ready = all(
                 (
                     service_ready,
-                    body_ready,
+                    body_ready or (wings_alone and not missing_axes),
+                    not wing_problems,
                     scans_current,
                     response_files_ready,
                     output_ready,
@@ -3506,34 +3170,6 @@ if GUI_AVAILABLE:
                 validation_current=validation_current,
             )
 
-            checks = [
-                (service_ready, "GHOST backend"),
-                (body_ready, "valid body GRIM"),
-                (True, "features enabled" if has_enabled_features else "body-only baseline"),
-                (scans_current, "CSV read"),
-                (
-                    scans_current and response_files_ready,
-                    "response files",
-                ),
-            ]
-            if surface_selected or surface_required:
-                checks.append((surface_ready, "surface mesh"))
-            if surface_selected:
-                checks.append((surface_units_ready, "mesh units"))
-            if has_placements:
-                checks.append((placement_units_ready, "placement units"))
-            if binding_status.external_body and production_profile:
-                checks.append((binding_status.ready, "reviewed body binding"))
-            if certified_body_profile:
-                checks.append((validation_current, "body mesh certificate"))
-            if not settings_ready:
-                checks.append((False, "advanced settings"))
-            if not nose_ready:
-                checks.append((False, "nose azimuth"))
-            checks.append((output_ready, "output"))
-            self.readiness_label.setText(
-                "   ".join(("✓" if ok else "○") + " " + label for ok, label in checks)
-            )
             warnings_reviewed = bool(
                 not self._validation_warning_count
                 or self.validation_warning_ack.isChecked()
@@ -3544,7 +3180,8 @@ if GUI_AVAILABLE:
                         "Body",
                         (
                             ("GHOST feature backend", service_ready, True),
-                            ("Clean-body response", body_ready, True),
+                            ("Clean-body response", body_ready, not wings_alone),
+                            ("Frequencies and angles", not missing_axes, wings_alone),
                             ("Nose azimuth valid", nose_ready, True),
                             (
                                 "Surface mesh",
@@ -3564,12 +3201,13 @@ if GUI_AVAILABLE:
                         ),
                     ),
                     (
-                        "Point and Line Features",
+                        "Parts",
                         (
+                            ("Wings complete", not wing_problems, bool(wings)),
                             ("Placement CSV selected", has_placements, has_placements),
-                            ("Placement coordinate units", placement_units_ready, has_placements),
+                            ("Placement coordinate units", placement_units_ready, bool(has_placements or wings)),
                             ("Placement CSV read", scans_current, has_placements),
-                            ("Body-only baseline when no features enabled", True, not has_enabled_features),
+                            ("Body-only baseline when no features enabled", True, not (has_enabled_features or wings)),
                             ("Every dataset_id mapped", mappings_complete, True),
                             ("Mapped response files available", response_files_ready, True),
                         ),
@@ -3598,7 +3236,12 @@ if GUI_AVAILABLE:
             issues = self._open_issues(
                 (service_ready, "GHOST feature backend",
                  "the GHOST backend is unavailable; repair the GRIM installation"),
-                (has_body, "Clean-body response", "choose the body response (.grim)"),
+                (has_body or wings_alone, "Clean-body response", "choose the body's response file"),
+                (len(missing_axes) < 3, "Clean-body response",
+                 "choose the body's response file, or enter frequencies and angles for wings "
+                 "on their own"),
+                (not missing_axes or len(missing_axes) == 3, "Frequencies and angles",
+                 "enter the " + " and ".join(missing_axes)),
                 (body_ready or not has_body, "Clean-body response", base_preflight.summary),
                 (nose_ready, "Nose azimuth valid",
                  "enter the nose azimuth as a number, or leave it blank"),
@@ -3607,16 +3250,17 @@ if GUI_AVAILABLE:
                 (surface_units_ready or not surface_ready, "Surface mesh units",
                  "choose the units of the surface mesh"),
                 (placement_units_ready, "Placement coordinate units",
-                 "choose the units of the placement CSV"),
+                 "choose the vehicle's units, above the parts list"),
+                *((False, f"Wing: {name}", text) for (_kind, name), text in wing_problems),
                 (scans_current, "Placement CSV read",
                  "read the placement CSV again, and correct any error it reports"),
                 (mappings_complete, "Every dataset_id mapped",
                  "choose a response file for "
-                 + _short_list(point_missing + line_missing)),
+                 + _short_list(part_label(name) for name in point_missing + line_missing)),
                 (response_files_ready or not mappings_complete,
                  "Mapped response files available",
                  "find the missing response file for "
-                 + _short_list(point_unusable + line_unusable)),
+                 + _short_list(part_label(name) for name in point_unusable + line_unusable)),
                 (binding_status.ready or not (has_enabled_features and binding_status.required),
                  "Reviewed solve ↔ mesh binding", binding_status.message.lstrip("✗⚠○ ")),
                 (settings_ready, "Advanced settings valid",
@@ -3627,15 +3271,32 @@ if GUI_AVAILABLE:
                 (not input_error or not (nose_ready and settings_ready), "Study scope",
                  input_error),
             )
+            body_rows = {"Clean-body response", "Nose azimuth valid", "Surface mesh",
+                         "Surface mesh units", "Reviewed solve ↔ mesh binding"}
+            self._part_problems = {
+                **{("body", ""): text.rstrip(".") for row, text in reversed(issues) if row in body_rows},
+                **dict(wing_problems),
+                **{(kind, ""): "read the CSV again, and correct any error it reports"
+                   for kind, unread in (("point", point_selected and not point_current),
+                                        ("line", line_selected and not line_current)) if unread},
+                **{(kind, name): text
+                   for kind, names, text in (
+                       ("point", point_missing, "choose its response file"),
+                       ("line", line_missing, "choose its response file"),
+                       ("point", point_unusable, "its response file was not found"),
+                       ("line", line_unusable, "its response file was not found"))
+                   for name in names},
+            }
             if issues:
                 self._next_requirement, first = issues[0]
-                count = f"{len(issues)} things left. " if len(issues) > 1 else ""
-                next_step = f"{count}Next: {first.rstrip('.')}."
+                next_step = (
+                    f"{len(issues)} things left. Next: " if len(issues) > 1 else "1 thing left: "
+                ) + first.rstrip(".") + "."
             elif not validation_current:
                 self._next_requirement = ""
-                next_step = "Ready to calculate." + (
-                    "" if has_enabled_features
-                    else " This saves the body alone; add points or lines first if you want them."
+                next_step = "Ready to build." + (
+                    "" if has_enabled_features or wings
+                    else " This saves the body alone; add other parts first if you want them."
                 )
             elif self._validation_warning_count and not self.validation_warning_ack.isChecked():
                 self._next_requirement = "Validation warnings reviewed"
@@ -3643,10 +3304,10 @@ if GUI_AVAILABLE:
             else:
                 self._next_requirement = ""
                 next_step = (
-                    f"Done. Saved {Path(self._saved_output).name}. Change anything and calculate again."
-                    if self._saved_output else "Placements checked. Ready to calculate."
+                    f"Done. Saved {Path(self._saved_output).name}. Change anything and build again."
+                    if self._saved_output else "Placements checked. Ready to build."
                 )
-            self.next_step_label.setText(next_step)
+            self._set_next_step(next_step, todo=bool(self._next_requirement))
 
             busy = self.job_is_running()
             self.next_step_action.setVisible(bool(self._next_requirement))
@@ -3666,6 +3327,7 @@ if GUI_AVAILABLE:
                         surface_file_ready,
                         point_selected and existing_file(values.point_locations_csv),
                         line_selected and existing_file(values.line_locations_csv),
+                        len(wings) > len(wing_problems),
                     )
                 )
             )
@@ -3677,35 +3339,11 @@ if GUI_AVAILABLE:
             )
             self.preview_hint.emit(self._describe_missing_preview(
                 body_ready and base_preflight.embedded_bor, surface_file_ready,
-                surface_units_ready, has_body, has_placements, placement_units_ready))
+                surface_units_ready, has_body, has_placements, placement_units_ready, len(wings)))
             self.preview_button.setEnabled(not busy and full_ready)
             self.build_button.setEnabled(
                 not busy and full_ready and (not validation_current or warnings_reviewed)
             )
-            primary_action = (
-                self.build_button
-                if self.build_button.isEnabled()
-                else (
-                    self.preview_button
-                    if self.preview_button.isEnabled()
-                    else (
-                        self.input_preview_button
-                        if self.input_preview_button.isEnabled()
-                        else None
-                    )
-                )
-            )
-            for action_button in (
-                self.input_preview_button,
-                self.preview_button,
-                self.build_button,
-            ):
-                should_be_primary = action_button is primary_action
-                if bool(action_button.property("primaryAction")) != should_be_primary:
-                    action_button.setProperty("primaryAction", should_be_primary)
-                    style = action_button.style()
-                    style.unpolish(action_button)
-                    style.polish(action_button)
             self.point_clear_button.setEnabled(not busy and point_selected)
             self.line_clear_button.setEnabled(not busy and line_selected)
             self._sync_editor_context_lock()
@@ -3714,7 +3352,18 @@ if GUI_AVAILABLE:
                 self.build_button.setEnabled(False)
                 self.input_preview_button.setEnabled(False)
                 self.build_button.setToolTip(input_error)
+            self._style_build_button()
             self._refresh_vehicle_ui()
+
+        def _style_build_button(self) -> None:
+            """Only a build button that can be pressed stands out."""
+
+            primary = self.build_button.isEnabled()
+            if bool(self.build_button.property("primaryAction")) != primary:
+                self.build_button.setProperty("primaryAction", primary)
+                style = self.build_button.style()
+                style.unpolish(self.build_button)
+                style.polish(self.build_button)
 
         def job_is_running(self) -> bool:
             return bool(self._thread is not None and self._thread.isRunning())
@@ -3736,17 +3385,11 @@ if GUI_AVAILABLE:
         def request_cancel(self) -> None:
             """Request cooperative cancellation of validation or assembly."""
 
-            if self._active_kind not in {"preview", "build", "wing"} or self._worker is None:
+            if self._active_kind not in {"preview", "build"} or self._worker is None:
                 return
             self._worker.request_cancel()
             self.cancel_operation_button.setEnabled(False)
-            if self._active_kind == "wing":
-                self.operation_progress.setFormat("Canceling wing expansion safely…")
-                self.status_changed.emit(
-                    "Wing expansion cancellation requested. Finishing the "
-                    "current section; no partial output will be published."
-                )
-            elif self._active_kind == "preview":
+            if self._active_kind == "preview":
                 self.operation_progress.setFormat("Canceling validation safely…")
                 self.status_changed.emit(
                     "Validation cancellation requested. Finishing the current safe "
@@ -3888,10 +3531,10 @@ if GUI_AVAILABLE:
                 )
                 self._update_workflow_readiness()
 
-        def _match_responses_by_name(self) -> list[str]:
+        def _match_responses_by_name(self, beside: str = "") -> list[str]:
             """Fill blank responses from files named exactly like the feature.
 
-            Looks beside the CSV that was just chosen and among the loaded
+            Looks beside the CSV that was just chosen or added and among the loaded
             datasets. Two different files with the name leave it blank, and a
             response that is already set is never replaced.
             """
@@ -3909,7 +3552,7 @@ if GUI_AVAILABLE:
                     if entry.usable_path
                 ]
                 folder = _resolved_user_path(
-                    picker.path(), base_dir=self.model.values.base_dir
+                    beside or picker.path(), base_dir=self.model.values.base_dir
                 ).parent
                 try:
                     candidates.extend(
@@ -4124,18 +3767,19 @@ if GUI_AVAILABLE:
         def _sync_editor_context_lock(self) -> None:
             locked = bool(self._placement_editors)
             busy = self._thread is not None
-            self.clear_all_button.setEnabled(not locked and not busy)
+            self.new_vehicle_action.setEnabled(not locked and not busy)
             for widget in (self.base_picker, self.surface_picker, self.coordinate_units,
                            self.surface_units, self.flip_normals, self.load_recipe_button,
                            self.create_variant_button):
                 widget.setEnabled(not locked and not busy)
-            for kind in getattr(self, "vehicle_feature_controls", {}):
-                self._update_vehicle_selection_actions(kind)
+            self.add_part_button.setEnabled(not locked and not busy)
+            self.remove_part_button.setEnabled(not locked and not busy)
             if locked:
                 self.preview_button.setEnabled(False)
                 self.build_button.setEnabled(False)
-                self.next_step_label.setText(
-                    "Apply or close the placement editor before calculating the vehicle."
+                self._style_build_button()
+                self._set_next_step(
+                    "Apply or close the placement editor before building the vehicle.", todo=True
                 )
 
         def select_feature_instance(self, kind: str, identifier: str) -> None:
@@ -4147,6 +3791,11 @@ if GUI_AVAILABLE:
                         editor.table.selectRow(index)
                         editor.table.scrollToItem(editor.table.item(index, 0))
                         break
+            instances = self.model.point_instances if kind == "point" else self.model.line_instances
+            for instance in instances:
+                if instance[0] == identifier:
+                    self.show_part(kind, instance[1])
+                    break
             self.status_changed.emit(f"Selected {kind} {identifier}.")
 
         def _study_changed(self) -> None:
@@ -4192,7 +3841,8 @@ if GUI_AVAILABLE:
         @Slot(str)
         def _show_status(self, text: str) -> None:
             self.status_label.setText(text)
-            self.status_label.setVisible(bool(text.strip()))
+            # The bar above already says it.
+            self.status_label.setVisible(bool(text.strip()) and text != self.next_step_label.text())
 
         def _show_error(self, text: str) -> None:
             message = str(text).strip() or "Feature assembly failed."
@@ -4292,8 +3942,8 @@ if GUI_AVAILABLE:
             if validation_warnings:
                 self.validation_warning_label.setText(
                     f"{len(validation_warnings)} "
-                    + ("warnings require review before calculation." if review_required
-                       else "advisories recorded with the output. Calculation is available.")
+                    + ("warnings to read and accept before building." if review_required
+                       else "notes, saved with the result. They do not stop the build.")
                 )
                 self.validation_warning_text.setPlainText("• " + "\n\n• ".join(validation_warnings))
                 self.validation_warning_details.show()
@@ -4422,31 +4072,29 @@ if GUI_AVAILABLE:
 
             if not raw_rows:
                 self.validation_qa_label.setText(
-                    "Validation completed, but this service returned no per-instance "
-                    "QA records."
+                    "✓ Checked. There are no points or lines to compare with the body."
                 )
                 return
             point_count = sum(kind == "point" for kind, _record in raw_rows)
             line_count = len(raw_rows) - point_count
             summary = (
-                f"✓ {len(raw_rows)} enabled placement(s) passed physical checks: "
-                f"{point_count} point, {line_count} line."
+                "✓ Placements passed: "
+                + ", ".join(
+                    f"{count} {word}{'' if count == 1 else 's'}"
+                    for count, word in ((point_count, "point"), (line_count, "line")) if count
+                )
+                + "."
             )
             if not_illuminated_count:
                 summary += (
-                    f" ⚠ {not_illuminated_count} WARN/not illuminated and "
-                    "contributes zero on this radar grid."
-                )
-            if validation_warnings:
-                summary += (
-                    f" {len(validation_warnings)} "
-                    + ("release warning(s) require review." if review_required else "advisories available below.")
+                    f" ⚠ {not_illuminated_count} not seen from any requested angle, "
+                    "so adding nothing."
                 )
             if offsets:
-                summary += f" Worst skin offset {max(offsets) / qa_scale:.4g} {qa_suffix}."
+                summary += f" Farthest from the skin: {max(offsets) / qa_scale:.3g} {qa_suffix}."
             if normal_errors:
-                summary += f" Worst recorded normal error {max(normal_errors):.3g}°."
-            summary += " Click a row to find that instance above."
+                summary += f" Largest normal error: {max(normal_errors):.3g}°."
+            summary += " Click a row to find it in the view."
             self.validation_qa_label.setText(summary)
 
         @Slot(int, int)
@@ -4464,7 +4112,7 @@ if GUI_AVAILABLE:
                     kind, identifier
                 )
                 self.feature_instance_selected.emit(kind, identifier)
-                self.workflow_tabs.setCurrentWidget(self.review_step_page)
+                self.show_part("review")
                 if found_in_tree:
                     self.feature_selection_section.header.setChecked(True)
                 self.status_changed.emit(
@@ -4477,8 +4125,8 @@ if GUI_AVAILABLE:
                 + len(self.model.values.excluded_line_ids)
             )
             self.feature_selection_section.set_title(
-                f"Feature selection ({excluded_count} excluded)"
-                if excluded_count else "Feature selection (all included by default)"
+                f"Single points and lines ({excluded_count} left out)"
+                if excluded_count else "Single points and lines"
             )
             self.spatial_selection_summary.setText(
                 self.model.feature_selection_summary(
@@ -4538,7 +4186,7 @@ if GUI_AVAILABLE:
                 if not callable(adapter.preview_inputs):
                     raise RuntimeError(
                         "This GHOST backend does not support staged input preview. "
-                        "Use Validate placements after mapping responses."
+                        "Use Check placements after choosing the responses."
                     )
                 if not any(
                     (
@@ -4546,12 +4194,10 @@ if GUI_AVAILABLE:
                         self.model.values.surface_mesh,
                         self.model.values.point_locations_csv,
                         self.model.values.line_locations_csv,
+                        self.model.active_wings(),
                     )
                 ):
-                    raise ValueError(
-                        "Choose a clean-body GRIM, body mesh, or placement CSV "
-                        "to preview."
-                    )
+                    raise ValueError("Add a part first.")
             except Exception as exc:
                 self._show_error(str(exc))
                 return
@@ -4575,7 +4221,6 @@ if GUI_AVAILABLE:
                 "Checking placements…"
             )
             self.model.invalidate_prepared_plan()
-            self.workflow_tabs.setCurrentWidget(self.review_step_page)
             self._update_workflow_readiness()
             self._start_operation(
                 "preview",
@@ -4583,170 +4228,6 @@ if GUI_AVAILABLE:
                     adapter,
                     cancel_check=cancel_check,
                     progress_callback=progress_callback,
-                ),
-                cooperative=True,
-            )
-
-        def _add_wing_sections(self) -> None:
-            paths, _ = QFileDialog.getOpenFileNames(
-                self,
-                "Choose 2-D wing section geometry",
-                "",
-                "GHOST 2-D geometry (*.geo);;All files (*)",
-            )
-            for path in paths:
-                row = self.wing_table.rowCount()
-                self.wing_table.insertRow(row)
-                # Root and tip start at the origin; the default normal is +z (up).
-                cells = [_clean_path(path)] + ["0"] * 8 + ["1"]
-                for column, text in enumerate(cells):
-                    self.wing_table.setItem(row, column, QTableWidgetItem(text))
-
-        def _remove_wing_sections(self) -> None:
-            rows = {index.row() for index in self.wing_table.selectedIndexes()}
-            for row in sorted(rows, reverse=True):
-                self.wing_table.removeRow(row)
-
-        def _wing_sections_from_table(self) -> list[dict[str, Any]]:
-            sections = []
-            for row in range(self.wing_table.rowCount()):
-
-                def cell(column: int) -> str:
-                    item = self.wing_table.item(row, column)
-                    return "" if item is None else item.text().strip()
-
-                geometry = _clean_path(cell(0))
-                if not geometry:
-                    raise ValueError(f"Wing section {row + 1}: choose a .geo file.")
-                try:
-                    numbers = [float(cell(column)) for column in range(1, 10)]
-                except ValueError as exc:
-                    raise ValueError(
-                        f"Wing section {row + 1}: root, tip and normal must be numbers."
-                    ) from exc
-                sections.append(
-                    {
-                        "geometry": geometry,
-                        "root": tuple(numbers[0:3]),
-                        "tip": tuple(numbers[3:6]),
-                        "normal": tuple(numbers[6:9]),
-                    }
-                )
-            if not sections:
-                raise ValueError("Add at least one wing section.")
-            return sections
-
-        def _add_wing_corner(self) -> None:
-            row = self.wing_corner_table.rowCount()
-            self.wing_corner_table.insertRow(row)
-            # Default: a horizontal wing (+z face) meeting a body side (+x face).
-            cells = ["0"] * 6 + ["0", "0", "1"] + ["1", "0", "0"] + ["1"]
-            for column, text in enumerate(cells):
-                self.wing_corner_table.setItem(row, column, QTableWidgetItem(text))
-
-        def _remove_wing_corners(self) -> None:
-            rows = {index.row() for index in self.wing_corner_table.selectedIndexes()}
-            for row in sorted(rows, reverse=True):
-                self.wing_corner_table.removeRow(row)
-
-        def _wing_corners_from_table(self) -> list[dict[str, Any]]:
-            corners = []
-            for row in range(self.wing_corner_table.rowCount()):
-                try:
-                    numbers = [
-                        float(self.wing_corner_table.item(row, column).text())
-                        for column in range(13)
-                    ]
-                except (AttributeError, ValueError) as exc:
-                    raise ValueError(
-                        f"Wing corner {row + 1}: every cell must be a number."
-                    ) from exc
-                corners.append(
-                    {
-                        "fold_start": tuple(numbers[0:3]),
-                        "fold_end": tuple(numbers[3:6]),
-                        "n_wing": tuple(numbers[6:9]),
-                        "n_body": tuple(numbers[9:12]),
-                        "face_width": numbers[12],
-                    }
-                )
-            return corners
-
-        @staticmethod
-        def _wing_samples(text: str, label: str) -> tuple[float, ...] | None:
-            """Blank, an increasing list, or an inclusive start:stop:step sweep."""
-
-            raw = str(text).strip()
-            if ":" not in raw:
-                return parse_study_samples(raw)
-            try:
-                start, stop, step = (float(part) for part in raw.split(":"))
-            except ValueError as exc:
-                raise ValueError(f"{label} sweep must be start:stop:step.") from exc
-            if (
-                not all(math.isfinite(value) for value in (start, stop, step))
-                or step <= 0.0
-                or stop < start
-            ):
-                raise ValueError(
-                    f"{label} sweep needs a positive step and stop ≥ start."
-                )
-            count = int(math.floor((stop - start) / step + 1.0e-9)) + 1
-            return tuple(start + index * step for index in range(count))
-
-        @Slot()
-        def expand_wing_and_save(self) -> None:
-            """Line-expand the listed 2-D sections onto the Body dataset."""
-
-            if self.job_is_running():
-                self.status_changed.emit("A feature operation is already running.")
-                return
-            try:
-                sections = self._wing_sections_from_table()
-                units = str(self.coordinate_units.currentData() or "")
-                if not units:
-                    raise ValueError("Choose the placement units above the tabs.")
-                output = self.wing_output_picker.path()
-                if not output:
-                    raise ValueError("Choose an output dataset for the wing expansion.")
-                arguments = dict(
-                    output_grim=output,
-                    coordinate_units=units,
-                    geometry_units=str(self.wing_geometry_units.currentData()),
-                    body_grim=self.base_picker.path() or None,
-                    axis_az_deg=(
-                        parse_nose_azimuth(self.nose_azimuth.text())
-                        if self.base_picker.path() else None
-                    ),
-                    mirror=self.wing_mirror.isChecked(),
-                    section_angle_step_deg=self.wing_angle_step.value(),
-                    shadow=self.wing_shadow.isChecked(),
-                    oblique=self.wing_oblique.isChecked(),
-                    corners=self._wing_corners_from_table(),
-                    base_dir=self.model.values.base_dir,
-                    **{
-                        key: self._wing_samples(
-                            control.text(), key.split("_")[0].capitalize()
-                        )
-                        for key, control in self.wing_grid_fields.items()
-                    },
-                )
-                from GRIM_Backend.integrations.ghost import load_ghost_module
-
-                expand = load_ghost_module(
-                    "ghost_backend.assembly.expand_wing_sections"
-                ).expand_wing_sections
-            except Exception as exc:
-                self._show_error(str(exc))
-                return
-            self.wing_result_label.clear()
-            self._start_operation(
-                "wing",
-                lambda cancel_check, progress_callback: expand(
-                    sections,
-                    cancel_check=cancel_check,
-                    progress_callback=progress_callback,
-                    **arguments,
                 ),
                 cooperative=True,
             )
@@ -4788,8 +4269,7 @@ if GUI_AVAILABLE:
                 adapter = coerce_feature_workflow(self._service)
                 if not self._validated_plan_current:
                     raise ValueError(
-                        "Run Validate placements and review its current QA result "
-                        "before assembling."
+                        "Check the placements and read the result before building."
                     )
                 if not self.model.validated_plan_is_current(
                     adapter, verify_sources=True
@@ -4899,32 +4379,33 @@ if GUI_AVAILABLE:
             self.load_recipe_button.setEnabled(not busy)
             self.save_recipe_as_button.setEnabled(not busy)
             self.create_variant_button.setEnabled(not busy)
-            self.clear_all_button.setEnabled(not busy and not self._placement_editors)
+            self.new_vehicle_action.setEnabled(not busy and not self._placement_editors)
             if busy:
+                self.add_part_button.setEnabled(False)
+                self.remove_part_button.setEnabled(False)
+                self.next_step_action.setVisible(False)
+                if self._active_kind == "build" or self._calculate_pending:
+                    self._set_next_step("Building the vehicle…", todo=False)
+                elif self._active_kind == "preview":
+                    self._set_next_step("Checking the placements…", todo=False)
                 self.scan_button.setEnabled(False)
                 self.input_preview_button.setEnabled(False)
                 self.preview_button.setEnabled(False)
                 self.build_button.setEnabled(False)
                 self.save_recipe_button.setEnabled(False)
+                self._style_build_button()
                 self.operation_progress.setVisible(True)
-                if self._active_kind in {"preview", "build", "wing"}:
+                if self._active_kind in {"preview", "build"}:
                     self.operation_progress.setRange(0, 100)
                     self.operation_progress.setValue(0)
-                    if self._active_kind == "wing":
-                        self.operation_progress.setFormat(
-                            "0% · Preparing wing expansion"
-                        )
-                        self.cancel_operation_button.setText(
-                            "Cancel wing expansion"
-                        )
-                    elif self._active_kind == "preview":
+                    if self._active_kind == "preview":
                         self.operation_progress.setFormat(
                             "0% · Checking Assembly inputs"
                         )
-                        self.cancel_operation_button.setText("Cancel validation")
+                        self.cancel_operation_button.setText("Cancel")
                     else:
                         self.operation_progress.setFormat("0% · Preparing assembly")
-                        self.cancel_operation_button.setText("Cancel assembly")
+                        self.cancel_operation_button.setText("Cancel")
                     self.cancel_operation_button.setVisible(True)
                     self.cancel_operation_button.setEnabled(True)
                 else:
@@ -4973,17 +4454,16 @@ if GUI_AVAILABLE:
                 "discover": "Reading the placement CSV…",
                 "binding_check": "Checking exact body-to-mesh binding integrity…",
                 "binding_write": "Writing and integrity-checking reviewed body binding…",
-                "input_preview": "Drawing the vehicle…",
-                "preview": "Checking placements…",
-                "build": "Calculating…",
-                "wing": "Solving 2-D sections and expanding the wing…",
-            }[kind]
-            self.status_changed.emit(status)
+                "preview": "Checking the placements…",
+                "build": "Building the vehicle…",
+            }.get(kind)
+            if status is not None:
+                self.status_changed.emit(status)
             thread.start()
 
         @Slot(int, str)
         def _operation_progress(self, percent: int, message: str) -> None:
-            if self._active_kind not in {"preview", "build", "wing"}:
+            if self._active_kind not in {"preview", "build"}:
                 return
             value = max(0, min(100, int(percent)))
             self.operation_progress.setRange(0, 100)
@@ -5019,39 +4499,7 @@ if GUI_AVAILABLE:
 
         def _apply_operation_result(self, result: Any) -> None:
             kind = self._active_kind
-            if kind == "wing":
-                output = str(result["output"])
-                warnings = [str(value) for value in result.get("warnings", ())]
-                self.wing_result_label.setText(
-                    "\n".join(
-                        [str(value) for value in result.get("stations", ())]
-                        + ["⚠ " + value for value in warnings]
-                    )
-                )
-                self.feature_built.emit(output)
-                body_text = ""
-                if self.wing_use_as_body.isChecked():
-                    # The new Body dataset already contains these sections, so
-                    # a second expansion onto it would count them twice.
-                    self.wing_use_as_body.setChecked(False)
-                    self.set_base_grim(output)
-                    body_text = (
-                        " It is now the Body dataset: add point and line "
-                        "features on top, and do not expand these sections "
-                        "onto it again."
-                    )
-                self.status_changed.emit(
-                    f"Saved body-plus-wing response: {output}."
-                    + body_text
-                    + (
-                        f" ⚠ {len(warnings)} sampling warning(s) are listed on "
-                        "the Wing Sections tab."
-                        if warnings
-                        else ""
-                    )
-                    + " The result is ready in GRIM for plotting."
-                )
-            elif kind in {"binding_check", "binding_write"}:
+            if kind in {"binding_check", "binding_write"}:
                 try:
                     values = self.model.values
                     current_base = _resolved_user_path(
@@ -5095,7 +4543,7 @@ if GUI_AVAILABLE:
                     self.model.invalidate_prepared_plan()
                     self._preview_is_current = False
                     self._clear_validation_qa(
-                        "Body binding refreshed. Validate placements again so the "
+                        "Body binding refreshed. Check the placements again so the "
                         "reviewed plan includes the new exact sidecar."
                     )
                     self.preview_stale.emit(
@@ -5147,10 +4595,10 @@ if GUI_AVAILABLE:
                         (self.model.line_path_count, "line"),
                     ) if count
                 ]
-                self.status_changed.emit(
+                self._announce(
                     f"Read {' and '.join(counts) or 'the placement CSV'}."
                     + (
-                        f" Filled in by file name: {', '.join(matched)}. Check that they are right."
+                        f" Filled in by file name: {_short_list(matched)}. Check that they are right."
                         if matched else ""
                     )
                 )
@@ -5171,7 +4619,9 @@ if GUI_AVAILABLE:
                     self._apply_requirements_to_tables()
                 self._preview_is_current = True
                 self._clear_validation_qa("Not checked yet.")
-                self.status_changed.emit("")
+                if not self._keep_status:
+                    self.status_changed.emit("")
+                self._keep_status = False
                 self._remember_surface_dimensions(preview_result)
                 self.preview_ready.emit(preview_result)
                 self._update_workflow_readiness()
@@ -5186,7 +4636,7 @@ if GUI_AVAILABLE:
                 self.status_changed.emit(
                     "Placements checked."
                     + (
-                        f" {warning_count} {noun}{'' if warning_count == 1 else 's'} to read under Build."
+                        f" {warning_count} {noun}{'' if warning_count == 1 else 's'} to read under Checks and options."
                         if warning_count else ""
                     )
                 )
@@ -5229,7 +4679,7 @@ if GUI_AVAILABLE:
                     )
                     + "."
                     + (
-                        f" {warning_count} note{'' if warning_count == 1 else 's'} to read under Build."
+                        f" {warning_count} note{'' if warning_count == 1 else 's'} to read under Checks and options."
                         if warning_count else ""
                     )
                 )
@@ -5284,6 +4734,7 @@ if GUI_AVAILABLE:
                 self._calculate_pending = False
                 if kind == "preview" and self._validated_plan_current:
                     if self._validation_warning_count and not self.validation_warning_ack.isChecked():
+                        self._go_to_requirement("Validation warnings reviewed")
                         self.status_changed.emit("Placements checked. Accept the warnings to go on.")
                     else:
                         QTimer.singleShot(0, self.assemble_and_save)
