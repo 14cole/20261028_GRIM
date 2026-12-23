@@ -70,7 +70,7 @@ def geometry(name):
         # A penetrable low-loss body: exterior and interior media both radiate.
         return (_outline(_kite(.6), '3 -20 0 1 0', 'IBCS_Resistances:\n\nDielectrics:\n1 3.0 -0.03 1 0\n',
                          'glass'), here, 'meters', .9)
-    if name in ('airfoil', 'airfoil_metal'):
+    if name == 'airfoil':
         snapshot, directory = load_geometry_snapshot(str(ROOT/'ghost_backend/airfoil.geo'), {})
         return snapshot, directory, 'inches', 5.9*.0254
     raise ValueError('Unknown study geometry: ' + name)
@@ -295,7 +295,3 @@ def dense_matrix(system, threads=4):
     with ThreadPoolExecutor(threads) as pool:
         list(pool.map(fill, [(r, c) for c in blocks for r in blocks]))
     return matrix
-
-
-def frequency_for(size, ka):
-    return ka*C0/(2*np.pi*size*1e9)

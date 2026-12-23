@@ -1,4 +1,4 @@
-"""Fast checks of the FMM study code (about half a minute).
+"""Fast checks of the FMM study code (about a minute).
 
     python -m unittest studies/fmm_backend/test_fmm_backend.py
 """

@@ -1,7 +1,7 @@
 """Run the FMM study; every measurement is a fresh process, one at a time.
 
-    python studies/fmm_backend/run_study.py quick          # about 5 minutes
-    python studies/fmm_backend/run_study.py full           # about 2 hours
+    python studies/fmm_backend/run_study.py quick          # about a minute
+    python studies/fmm_backend/run_study.py full           # about 50 minutes
     python studies/fmm_backend/run_study.py angles --repeats 3
     python studies/fmm_backend/run_study.py tables         # print saved results
 
