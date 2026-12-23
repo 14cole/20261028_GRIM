@@ -924,6 +924,12 @@ agree with this plus the faces' single bounce within about 2 dB, for corners up 
 5 degrees off square and looks within 25 degrees of the bisector. Edge diffraction,
 third bounces, and face curvature are not included.
 
+A look slanted along the fold also has cross-pol in the fold's own basis. Physical
+optics gives it for fields across the fold received along it, and zero for the
+reverse, though reciprocity makes the two equal. Full-wave 3-D solves of finite PEC
+corners agree with the first, so both take that value. It fades out over the last
+`GRAZING_TAPER_DEG` before a look is edge-on to a face, as it does in the solves.
+
 ### Conversion and historical compatibility
 
 `SeamCoefficients.convention` defaults to `native_2d_B`. Native 2-D file loaders

@@ -643,6 +643,50 @@ class Corners(unittest.TestCase):
                                            abs(ideal * np.sin(2 * twist)), atol=1e-12)
                 self.assertNotIn("warning", field)
 
+    # Full-wave 3-D solves of a square PEC corner, faces 2 by 3 wavelengths, less
+    # each face alone: slant along the fold -> the field across the fold received
+    # along it, 5, 15, 25 and 35 deg above one face, in wavelengths.
+    SLANTED = {
+        3: (-0.038 + 0.262j, -0.132 + 0.432j, -0.095 + 0.456j, 0.100 + 0.215j),
+        6: (-0.032 + 0.309j, -0.129 + 0.511j, -0.090 + 0.547j, 0.107 + 0.250j),
+        15: (-0.020 - 0.320j, 0.027 - 0.560j, 0.033 - 0.553j, -0.092 - 0.169j),
+        25: (0.133 + 0.334j, 0.034 + 0.591j, -0.016 + 0.319j, 0.176 - 0.029j),
+    }
+
+    def slanted(self, above, slant, turn=np.eye(3)):
+        """(along, across, mixed) fields in the fold's own basis, in wavelengths."""
+        above, slant = np.radians(np.atleast_1d(above).astype(float)), np.radians(slant)
+        looks = np.stack([np.cos(slant) * np.cos(above), np.cos(slant) * np.sin(above),
+                          np.full(above.shape, np.sin(slant))], axis=-1) @ turn.T
+        x, y, fold = turn.T
+        wavelength = C0 / 10e9
+        field = fields.corner_amplitude(np.outer([-1.5, 1.5], fold) * wavelength, y, x,
+                                        2 * wavelength, looks, 10.0)
+        along = fold - (looks @ fold)[:, None] * looks
+        along /= np.linalg.norm(along, axis=1)[:, None]
+        basis = np.stack([along, np.cross(looks, along)], axis=1)
+        stored = np.stack(fields._pol_unit_vectors(looks), axis=1)
+        rotate = np.einsum("nij,nkj->nik", basis, stored)
+        matrix = np.array([[field["F_vv"], field["F_vh"]], [field["F_vh"], field["F_hh"]]])
+        matrix = np.einsum("nij,jkn,nlk->nil", rotate, matrix, rotate)
+        return matrix[:, 0, 0], matrix[:, 1, 1], matrix[:, 0, 1]
+
+    def test_slanted_cross_pol_matches_3d_solves(self):
+        solved = np.array(list(self.SLANTED.values()))
+        model = np.array([self.slanted([5, 15, 25, 35], slant)[2] / (C0 / 10e9) for slant in self.SLANTED])
+        # Averaging the two directions of physical optics would miss by 0.55 here.
+        self.assertLess(np.linalg.norm(model - solved), 0.4 * np.linalg.norm(solved))
+        # It fades out toward a look that is edge-on to a face, without a step.
+        close = np.abs(self.slanted([0.0, 0.01, 1.0, 45.0, 89.0, 89.99, 90.0], 6.0)[2]) / (C0 / 10e9)
+        self.assertLess(close.max(), 0.02)
+
+    def test_fields_do_not_depend_on_how_the_corner_is_turned(self):
+        turn, _ = np.linalg.qr(np.random.default_rng(5).normal(size=(3, 3)))
+        turn *= np.linalg.det(turn)
+        for slant in (0.0, 6.0, 20.0):
+            level, turned = (self.slanted([5, 30, 60, 85], slant, way) for way in (np.eye(3), turn))
+            np.testing.assert_allclose(turned, level, atol=1e-12)
+
     def test_limits_and_warnings(self):
         self.assertIn("20 deg off square", self.corner(110.0, 4.0, 0.0)[0]["warning"])
         flat = self.corner(180.0, 4.0, 0.0)[0]

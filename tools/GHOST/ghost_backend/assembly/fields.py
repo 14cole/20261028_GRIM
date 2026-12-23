@@ -2448,6 +2448,12 @@ def corner_amplitude(fold, n_wing, n_body, face_width: 'float',
         across the fold, pure cross-pol with the fold at 45 deg;
       * the absolute phase, so the corner can be added coherently.
 
+    For a look slanted along the fold there is also cross-pol in the fold's own
+    basis. Physical optics gives it for fields across the fold received along
+    the fold, and zero the other way round, although reciprocity makes the two
+    equal. 3-D solves of finite corners agree with the first in both places,
+    fading out over the last degrees before a look is edge-on to a face.
+
     Certified 2-D solves of two-face PEC corners (faces of 3 to 10 wavelengths,
     looks within 25 deg of the bisector) agree with this plus the faces' own
     single bounce within about 2 dB up to 5 deg off square. Further off square
@@ -2579,9 +2585,11 @@ def corner_amplitude(fold, n_wing, n_body, face_width: 'float',
                 used[i] = bool(occluder.visible(middle[None, :], dirs[i])[0])
     if np.any(used):
         d = dirs[used]
-        e_vv, e_hh = (basis[used] for basis in _pol_unit_vectors(dirs))
-        # Backscatter matrix [receive, transmit] over (V, H).
-        matrix = np.zeros((len(d), 2, 2), complex)
+        # Fields along and across the fold, the basis of the double bounce.
+        along = fhat - (d @ fhat)[:, None] * d
+        along /= np.linalg.norm(along, axis=1)[:, None]
+        crossing = np.cross(d, along)
+        s_along, s_crossing, s_mixed = np.zeros((3, len(d)), complex)
         for n1, t1, n2, t2 in ((nw, t_wing, nb, t_body), (nb, t_body, nw, t_wing)):
             d_n1, d_t1 = d @ n1, d @ t1
             image = d - 2.0 * d_n1[:, None] * n1
@@ -2594,20 +2602,26 @@ def corner_amplitude(fold, n_wing, n_body, face_width: 'float',
             slope = k * ((d + image) @ t2)
             width_integral = (reached * np.exp(0.5j * slope * reached)
                               * np.sinc(slope * reached / (2.0 * math.pi)))
-            for column, e in enumerate((e_vv, e_hh)):
+            currents = []
+            for e in (along, crossing):
                 h = np.cross(e, d)                      # incident wave travels -d
                 h = h - 2.0 * (h @ n1)[:, None] * n1    # after the PEC reflection
-                current = 2.0 * np.cross(n2, h)
-                for row, receive in enumerate((e_vv, e_hh)):
-                    matrix[:, row, column] += (
-                        np.sum(receive * current, axis=1) * width_integral)
+                currents.append(2.0 * np.cross(n2, h) * width_integral[:, None])
+            s_along += np.sum(along * currents[0], axis=1)
+            s_crossing += np.sum(crossing * currents[1], axis=1)
+            s_mixed += np.sum(along * currents[1], axis=1)
+        grazing = np.degrees(np.arcsin(np.minimum(np.minimum(d @ nw, d @ nb), 1.0)))
+        s_mixed *= 0.5 - 0.5 * np.cos(math.pi * np.minimum(grazing / GRAZING_TAPER_DEG, 1.0))
         common = (-1j * k / (4.0 * math.pi) * Lf
                   * np.sinc(k * Lf * (d @ fhat) / math.pi)
                   * np.exp(2j * k * (d @ r_c) + 1j * math.radians(internal_phase_deg)))
-        F["F_vv"][used] = common * matrix[:, 0, 0]
-        F["F_hh"][used] = common * matrix[:, 1, 1]
-        # Physical optics is reciprocal only on average over the two senses.
-        F["F_vh"][used] = 0.5 * common * (matrix[:, 0, 1] + matrix[:, 1, 0])
+        e_vv, e_hh = (basis[used] for basis in _pol_unit_vectors(dirs))
+        (va, vc), (ha, hc) = ((np.sum(e * along, axis=1), np.sum(e * crossing, axis=1))
+                              for e in (e_vv, e_hh))
+        F["F_vv"][used] = common * (va*va*s_along + vc*vc*s_crossing + 2.0*va*vc*s_mixed)
+        F["F_hh"][used] = common * (ha*ha*s_along + hc*hc*s_crossing + 2.0*ha*hc*s_mixed)
+        F["F_vh"][used] = common * (va*ha*s_along + vc*hc*s_crossing
+                                    + (va*hc + vc*ha)*s_mixed)
 
     off_square = math.degrees(math.asin(max(-1.0, min(1.0, -cos_alpha))))
     if abs(off_square) > _CORNER_SQUARE_LIMIT_DEG + 1e-9:
