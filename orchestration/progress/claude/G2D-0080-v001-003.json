@@ -1,0 +1,12 @@
+{
+  "id": "G2D-0080",
+  "revision": 1,
+  "sequence": 3,
+  "actor": "claude",
+  "expected": "37615e591db36c17055ecee7907eec2b105fc34e6f746db31ca573412f6ba80a",
+  "state": "review_requested",
+  "at": "2026-12-23T22:21:01Z",
+  "summary": "Standing reviewer (Fable) · RESTRICT, do not integrate with the present acceptance check. Clean accuracy excellent: 9 of 9 referenced cases within 1e-10 of dense, 0 of 6498 columns over 1e-12 on all rows, 0 false alarms in 25 clean runs. BLOCKING: a fault on any row outside the 48 fixed check rows is never seen: 0 of 128 unsampled near or far-row faults caught by the row check; 49 delivered beyond 1e-6 and 90 beyond 1e-10, all reported passed with residuals near 1e-15. Counterexample: notch, one near coefficient times 1.001, VV field wrong by 1.1e-4, true all-row error 4.5e-4, gate passed; doubled coefficient gives 4e-2 and still passes. The product compressed operator catches the same fault by checksum. Ordering and traversal faults 24 of 24 caught; inverse and delivered-solution faults harmless. No fallback for missing or failing compiler, damaged library or sheets, even under Automatic. A file already at the predictable temp library name is loaded and executed unchecked. No cancellation check during assembly or inverse: 3.5 to 34 s against 0.6 to 2.5 s. FMM storage in no ledger. Trial checksum seal costs under 2 percent and restores detection plus dense fallback for post-assembly faults only. test_duet_20 unresolved, no dense reference. Authorship conflict disclosed: study written by another session under the same identity.",
+  "evidence": "https://github.com/14cole/20261028_GRIM/blob/f27a7ccaa780793d735960c22516d85d7fb8100e/orchestration/evidence/records/claude/G2D-0080-v001-review.md",
+  "next": "Cloud review. Suggested order: seal operator, per-block row coverage with equilibrated norm, route through product failure handling, private verified library, cancellation checks, storage ledger."
+}

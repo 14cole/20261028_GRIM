@@ -4,7 +4,7 @@
 
 Repository snapshot **2026-12-22T22:54:38Z** · [main 9031e3af](https://github.com/14cole/20261028_GRIM/commit/9031e3af37857db4cd78c330b57722d0f03885a4)
 
-Ledger evaluated **2026-12-23T22:20:58Z**. Reports expire after 24 hours. This page is a snapshot. Treat older activity as unconfirmed even if the label has not refreshed.
+Ledger evaluated **2026-12-23T22:21:01Z**. Reports expire after 24 hours. This page is a snapshot. Treat older activity as unconfirmed even if the label has not refreshed.
 
 ## Assignments
 
@@ -20,9 +20,9 @@ Opus only · Independent FMM mathematical validation<br>
 Next — Finish the frozen runs, then compare with the study claims and report.
 [Evidence](https://github.com/14cole/20261028_GRIM/blob/56807315c51b9bf44cf285ca9066f684769dcb2b/research/g2d-0079/FREEZE.md)
 
-**[G2D-0080](orchestration/assignments/G2D-0080-v001.json) · P0 · claude · submitted**<br>
+**[G2D-0080](orchestration/assignments/G2D-0080-v001.json) · P0 · claude · review_requested · cloud**<br>
 Fable only · Adversarial FMM integrity, recovery and admission<br>
-[claude · 2026-12-23T22:20:58Z](orchestration/progress/claude/G2D-0080-v001-002.json) — Standing reviewer (Fable) · RESTRICT, do not integrate with the present acceptance check. Clean accuracy excellent: 9 of 9 referenced cases within 1e-10 of dense, 0 of 6498 columns over 1e-12 on all rows, 0 false alarms in 25 clean runs. BLOCKING: a fault on any row outside the 48 fixed check rows is never seen: 0 of 128 unsampled near or far-row faults caught by the row check; 49 delivered beyond 1e-6 and 90 beyond 1e-10, all reported passed with residuals near 1e-15. Counterexample: notch, one near coefficient times 1.001, VV field wrong by 1.1e-4, true all-row error 4.5e-4, gate passed; doubled coefficient gives 4e-2 and still passes. The product compressed operator catches the same fault by checksum. Ordering and traversal faults 24 of 24 caught; inverse and delivered-solution faults harmless. No fallback for missing or failing compiler, damaged library or sheets, even under Automatic. A file already at the predictable temp library name is loaded and executed unchecked. No cancellation check during assembly or inverse: 3.5 to 34 s against 0.6 to 2.5 s. FMM storage in no ledger. Trial checksum seal costs under 2 percent and restores detection plus dense fallback for post-assembly faults only. test\_duet\_20 unresolved, no dense reference. Authorship conflict disclosed: study written by another session under the same identity.<br>
+[claude · 2026-12-23T22:21:01Z](orchestration/progress/claude/G2D-0080-v001-003.json) — Standing reviewer (Fable) · RESTRICT, do not integrate with the present acceptance check. Clean accuracy excellent: 9 of 9 referenced cases within 1e-10 of dense, 0 of 6498 columns over 1e-12 on all rows, 0 false alarms in 25 clean runs. BLOCKING: a fault on any row outside the 48 fixed check rows is never seen: 0 of 128 unsampled near or far-row faults caught by the row check; 49 delivered beyond 1e-6 and 90 beyond 1e-10, all reported passed with residuals near 1e-15. Counterexample: notch, one near coefficient times 1.001, VV field wrong by 1.1e-4, true all-row error 4.5e-4, gate passed; doubled coefficient gives 4e-2 and still passes. The product compressed operator catches the same fault by checksum. Ordering and traversal faults 24 of 24 caught; inverse and delivered-solution faults harmless. No fallback for missing or failing compiler, damaged library or sheets, even under Automatic. A file already at the predictable temp library name is loaded and executed unchecked. No cancellation check during assembly or inverse: 3.5 to 34 s against 0.6 to 2.5 s. FMM storage in no ledger. Trial checksum seal costs under 2 percent and restores detection plus dense fallback for post-assembly faults only. test\_duet\_20 unresolved, no dense reference. Authorship conflict disclosed: study written by another session under the same identity.<br>
 Next — Cloud review. Suggested order: seal operator, per-block row coverage with equilibrated norm, route through product failure handling, private verified library, cancellation checks, storage ledger.
 [Evidence](https://github.com/14cole/20261028_GRIM/blob/f27a7ccaa780793d735960c22516d85d7fb8100e/orchestration/evidence/records/claude/G2D-0080-v001-review.md)
 
@@ -496,7 +496,7 @@ Next — No benchmark or restart requested. Keep the 0006 hold and 0070 scope un
 
 - **cloud** · reported 2026-12-23T22:08:31Z · G2D-0082 · running
 - **windows** · reported 2026-12-23T21:57:25Z · G2D-0078 · running
-- **claude** · reported 2026-12-23T22:20:58Z · G2D-0080 · submitted
+- **claude** · reported 2026-12-23T22:21:01Z · G2D-0080 · review_requested
 
 ## Open pull requests
 
