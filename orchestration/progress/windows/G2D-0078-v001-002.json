@@ -1,0 +1,12 @@
+{
+  "id": "G2D-0078",
+  "revision": 1,
+  "sequence": 2,
+  "actor": "windows",
+  "expected": "52777ecee315af1002edcef10866c1803572d0d10c43486d150227b0c07df2d9",
+  "state": "running",
+  "at": "2026-12-23T21:47:01Z",
+  "summary": "Persistent · Windows UCRT64 GCC 16.2 built the pinned native.c with the unmodified study flags. Kernel32 confirmed the DLL path and exact ghost_fmm_run address. All eight BLAS traversal checks passed at one and four workers for widths 1, 64, 105 and 256. Largest peak-relative discrepancy 8.60e-16. All source trees and 46 handoff hashes verified.",
+  "evidence": "-",
+  "next": "Check compact activation on a small asymmetric control before the admitted 20 GHz duet. Keep failed build and observer attempts visible."
+}

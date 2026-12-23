@@ -4,14 +4,14 @@
 
 Repository snapshot **2026-12-22T22:54:38Z** · [main 9031e3af](https://github.com/14cole/20261028_GRIM/commit/9031e3af37857db4cd78c330b57722d0f03885a4)
 
-Ledger evaluated **2026-12-23T21:41:38Z**. Reports expire after 24 hours. This page is a snapshot. Treat older activity as unconfirmed even if the label has not refreshed.
+Ledger evaluated **2026-12-23T21:47:01Z**. Reports expire after 24 hours. This page is a snapshot. Treat older activity as unconfirmed even if the label has not refreshed.
 
 ## Assignments
 
 **[G2D-0078](orchestration/assignments/G2D-0078-v001.json) · P0 · windows · running**<br>
 Persistent only · Native Windows FMM timing and scale<br>
-[windows · 2026-12-23T21:41:38Z](orchestration/progress/windows/G2D-0078-v001-001.json) — Persistent · Claiming 0078 alone. No authorship of the pinned FMM study. Earlier Windows 0070 evidence is preserved. Existing UCRT64 toolchain located, desktop idle at initial check.<br>
-Next — Inspect source pins and dependencies, validate a private compiled Windows build, then attempt the 17984-unknown test\_duet\_20 dense comparison only under live admission.
+[windows · 2026-12-23T21:47:01Z](orchestration/progress/windows/G2D-0078-v001-002.json) — Persistent · Windows UCRT64 GCC 16.2 built the pinned native.c with the unmodified study flags. Kernel32 confirmed the DLL path and exact ghost\_fmm\_run address. All eight BLAS traversal checks passed at one and four workers for widths 1, 64, 105 and 256. Largest peak-relative discrepancy 8.60e-16. All source trees and 46 handoff hashes verified.<br>
+Next — Check compact activation on a small asymmetric control before the admitted 20 GHz duet. Keep failed build and observer attempts visible.
 
 **[G2D-0079](orchestration/assignments/G2D-0079-v001.json) · P0 · claude · running**<br>
 Opus only · Independent FMM mathematical validation<br>
@@ -486,7 +486,7 @@ Next — No benchmark or restart requested. Keep the 0006 hold and 0070 scope un
 ## Session reports
 
 - **cloud** · reported 2026-12-23T21:24:14Z · G2D-0081 · running
-- **windows** · reported 2026-12-23T21:41:38Z · G2D-0078 · running
+- **windows** · reported 2026-12-23T21:47:01Z · G2D-0078 · running
 - **claude** · reported 2026-12-23T21:36:27Z · G2D-0079 · running
 
 ## Open pull requests
