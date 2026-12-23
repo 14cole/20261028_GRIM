@@ -5,6 +5,7 @@ import cmath
 import math
 from dataclasses import dataclass, field
 from itertools import product
+from .particle_shape import SPHERES, ParticleShape, bruggeman, maxwell_garnett
 from .sweep_admission import (
     SWEEP_RELATIVE_TOLERANCE,
     sweep_count,
@@ -125,7 +126,8 @@ class InverseCandidate:
 # treats components 2..N as spherical inclusions dilute in component 1 (the
 # host/binder) and is the right model for low-to-moderate filler loading;
 # Bruggeman is the symmetric self-consistent effective medium and stays
-# sensible at high loading where no component is clearly "the host". Each rule
+# sensible at high loading where no component is clearly "the host". Both take
+# flakes and fibres through ibc.particle_shape. Each rule
 # is applied to eps and mu independently, except Wiener series: a wave with E
 # normal to the laminae has H in their plane, so mu takes the parallel mean.
 MIX_RULE_LINEAR = "linear"
@@ -153,9 +155,10 @@ MIX_RULE_LABELS = {
 
 MIX_RULE_DESCRIPTIONS = {
     MIX_RULE_BRUGGEMAN: (
-        "Symmetric self-consistent spherical-particle model. Use when no "
-        "component is clearly a continuous host. Assumes electrically small, "
-        "statistically isotropic constituents and does not model percolation."
+        "Symmetric self-consistent particle model. Use when no component is "
+        "clearly a continuous host. Each material can be spheres, flakes, or "
+        "fibres in random orientation. Assumes electrically small particles; "
+        "near percolation the result is only qualitative."
     ),
     MIX_RULE_LOOYENGA: (
         "Cubic-root empirical law often used for random powders and porous or "
@@ -169,8 +172,9 @@ MIX_RULE_DESCRIPTIONS = {
     ),
     MIX_RULE_MG: (
         "Material 1 is the continuous host; every later material is a dilute "
-        "population of electrically small spherical inclusions. Reliability "
-        "falls as loading, contrast, interaction, or percolation increases."
+        "population of electrically small spheres, flakes, or fibres, "
+        "randomly oriented or lying in the layer plane. Reliability falls as "
+        "loading, contrast, interaction, or percolation increases."
     ),
     MIX_RULE_LINEAR: (
         "Arithmetic Wiener expression; exact for ideal laminae with the applied "
@@ -193,6 +197,7 @@ MIX_RULE_DESCRIPTIONS = {
 class MixComponent:
     table: MaterialTable
     parts: float
+    shape: ParticleShape = SPHERES
 
 
 @dataclass
@@ -359,11 +364,32 @@ def project_bounded_fractions(
     return result
 
 
-def mix_model_advisories(rule: str, fractions: list[float]) -> list[str]:
+def shaped_components(
+    rule: str, fractions: list[float], shapes: list[ParticleShape] | None
+) -> list[tuple[int, ParticleShape]]:
+    """Non-spherical materials that a rule uses: ``(component index, shape)``.
+
+    Empty for the rules without particles. The Maxwell-Garnett host is
+    continuous, so its shape does not count.
+    """
+    model = normalize_mix_rule(rule)
+    if shapes is None or model not in {MIX_RULE_MG, MIX_RULE_BRUGGEMAN}:
+        return []
+    first = 1 if model == MIX_RULE_MG else 0
+    return [
+        (i, shape) for i, (fraction, shape) in enumerate(zip(fractions, shapes))
+        if i >= first and fraction > 0 and not shape.spherical
+    ]
+
+
+def mix_model_advisories(
+    rule: str, fractions: list[float], shapes: list[ParticleShape] | None = None
+) -> list[str]:
     """Return morphology/applicability cautions for a computed recipe."""
     normalized = parts_to_fractions(fractions)
     model = normalize_mix_rule(rule)
     notes: list[str] = []
+    shaped = shaped_components(model, normalized, shapes)
     if model == MIX_RULE_MG:
         inclusion_fraction = sum(normalized[1:])
         if normalized[0] <= 0:
@@ -377,9 +403,30 @@ def mix_model_advisories(rule: str, fractions: list[float]) -> list[str]:
     if model in {MIX_RULE_MG, MIX_RULE_BRUGGEMAN}:
         notes.append(
             "Particle models assume inclusions are electrically small, "
-            "approximately spherical, isotropically distributed, and below "
-            "strong interaction/percolation regimes."
+            + ("spheroidal" if shaped else "approximately spherical")
+            + ", evenly distributed, and below strong "
+            "interaction/percolation regimes."
         )
+        for i, shape in shaped:
+            limit = shape.overlap_fraction
+            if limit is not None and normalized[i] > limit:
+                notes.append(
+                    f"Material {i + 1}: randomly oriented {shape.label().split(',')[0]} "
+                    f"start to overlap above about {100 * limit:.3g} vol%; this "
+                    f"recipe has {100 * normalized[i]:.3g} vol%, so contacts and "
+                    "clusters can dominate."
+                )
+        if shaped:
+            notes.append(
+                "Enter the particles' own ε and μ, not values measured on a "
+                "filled composite. Conducting particles must be thinner than "
+                "about a skin depth."
+            )
+        if any(shape.in_plane for _i, shape in shaped):
+            notes.append(
+                "Particles in the layer plane make the layer directional. These "
+                "are its in-plane properties, valid at normal incidence only."
+            )
     elif model in {MIX_RULE_LINEAR, MIX_RULE_HARMONIC}:
         notes.append(
             "This is an exact laminate-orientation result, not a generic random-"
@@ -391,6 +438,12 @@ def mix_model_advisories(rule: str, fractions: list[float]) -> list[str]:
         notes.append(
             "This empirical law requires calibration or comparison with "
             "measurements for the actual material system and process."
+        )
+    if (model not in {MIX_RULE_MG, MIX_RULE_BRUGGEMAN}
+            and shapes is not None and any(not s.spherical for s in shapes)):
+        notes.append(
+            "This rule ignores the particle shapes entered; use "
+            "Maxwell-Garnett or Bruggeman for flakes and fibres."
         )
     return notes
 
@@ -856,14 +909,18 @@ def combine_mix(
     mu_cols: list[list[complex]],
     fractions: list[float],
     rule: str,
+    shapes: list[ParticleShape] | None = None,
 ) -> MaterialTable:
     """Combine pre-interpolated component columns into one material. Splitting
     this from interpolation lets a Monte-Carlo search interpolate once and
-    re-combine cheaply for every sampled ratio."""
+    re-combine cheaply for every sampled ratio. ``shapes`` applies to the
+    particle rules only; ``None`` means spheres."""
     if not grid_ghz or not eps_cols or len(eps_cols) != len(mu_cols):
         raise ValueError("Mixing requires a non-empty grid and matching components.")
     if len(fractions) != len(eps_cols):
         raise ValueError("Mix fractions must match the number of components.")
+    if shapes is not None and len(shapes) != len(eps_cols):
+        raise ValueError("Particle shapes must match the number of components.")
     fractions = parts_to_fractions(fractions)
     for label, cols in (("epsilon", eps_cols), ("mu", mu_cols)):
         if any(len(col) != len(grid_ghz) for col in cols):
@@ -876,9 +933,14 @@ def combine_mix(
         raise ValueError(
             "Maxwell-Garnett requires material 1 to have a non-zero continuous host fraction."
         )
-    mu_rule = MIX_RULE_LINEAR if rule_norm == MIX_RULE_HARMONIC else rule_norm
-    eps_out = _combine_columns(eps_cols, fractions, rule_norm)
-    mu_out = _combine_columns(mu_cols, fractions, mu_rule)
+    if shaped_components(rule_norm, fractions, shapes):
+        mix = maxwell_garnett if rule_norm == MIX_RULE_MG else bruggeman
+        eps_out = mix(eps_cols, fractions, shapes).tolist()
+        mu_out = mix(mu_cols, fractions, shapes).tolist()
+    else:
+        mu_rule = MIX_RULE_LINEAR if rule_norm == MIX_RULE_HARMONIC else rule_norm
+        eps_out = _combine_columns(eps_cols, fractions, rule_norm)
+        mu_out = _combine_columns(mu_cols, fractions, mu_rule)
     for value in eps_out:
         _validate_effective_value(value, "Mixed epsilon")
     for value in mu_out:
@@ -901,7 +963,9 @@ def mix_material_tables(
     fractions = parts_to_fractions([c.parts for c in components])
     grid = list(grid_ghz) if grid_ghz is not None else mix_overlap_grid(components)
     eps_cols, mu_cols = interp_components_on_grid(components, grid)
-    return combine_mix(grid, eps_cols, mu_cols, fractions, rule)
+    return combine_mix(
+        grid, eps_cols, mu_cols, fractions, rule, [c.shape for c in components]
+    )
 
 
 def property_match_error_curve(

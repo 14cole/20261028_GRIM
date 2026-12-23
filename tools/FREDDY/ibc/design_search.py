@@ -5,7 +5,8 @@ the caller supplies cancellation, progress, and optional evaluation adapters.
 """
 from __future__ import annotations
 
-from .mix_analysis import evaluate_mix_performance, build_mix_display
+from .mix_analysis import build_mix_display, check_aligned_angles, evaluate_mix_performance
+from .particle_shape import component_shape
 from dataclasses import dataclass
 try:
     import numpy as np
@@ -514,6 +515,8 @@ def run_mix_search(request: MixSearchRequest, *, evaluate_performance=evaluate_m
             cache[key] = read_table(Path(key))
         comps.append({**component, "file": key, "table": cache[key]})
 
+    shapes = [component_shape(component) for component in comps]
+    check_aligned_angles(rule_norm, shapes, performance_config)
     base_components = [
         MixComponent(table=component["table"], parts=1.0)
         for component in comps
@@ -527,7 +530,7 @@ def run_mix_search(request: MixSearchRequest, *, evaluate_performance=evaluate_m
     def score_fractions(fractions: list[float]):
         check_stop()
         table = combine_mix(
-            target_freqs, eps_cols, mu_cols, fractions, rule_norm
+            target_freqs, eps_cols, mu_cols, fractions, rule_norm, shapes
         )
         corner_values: list[float] = []
         nominal: float | None = None
@@ -721,7 +724,7 @@ def run_mix_search(request: MixSearchRequest, *, evaluate_performance=evaluate_m
             )
         )
         display_components = [
-            MixComponent(table=comps[i]["table"], parts=fractions[i])
+            MixComponent(table=comps[i]["table"], parts=fractions[i], shape=shapes[i])
             for i in range(len(comps))
         ]
         plot_data.append(
@@ -746,7 +749,7 @@ def run_mix_search(request: MixSearchRequest, *, evaluate_performance=evaluate_m
         )
     )
     advisories = " ".join(
-        mix_model_advisories(rule_norm, best_candidate.fractions)
+        mix_model_advisories(rule_norm, best_candidate.fractions, shapes)
     )
     if property_mode:
         target_text = f"Target: {prop_desc}; {target_desc}"

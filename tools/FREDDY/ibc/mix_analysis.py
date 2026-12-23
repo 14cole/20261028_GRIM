@@ -9,7 +9,21 @@ from .compute import (
     compute_angle_metrics_many, mix_material_tables, parts_to_fractions,
     weight_fractions_from_volume, blend_density_gcc, normalize_mix_rule,
     mix_model_advisories, interp_complex_many, property_match_error_curve,
+    shaped_components,
 )
+
+
+def check_aligned_angles(rule, shapes, performance) -> None:
+    """Aligned particles give in-plane properties, which suit broadside only."""
+    if performance is None or all(angle == 0 for angle in performance["angles"]):
+        return
+    if any(shape.in_plane for _i, shape in shaped_components(rule, [1.0] * len(shapes), shapes)):
+        raise ValueError(
+            "Particles in the layer plane make the layer directional, and only its "
+            "in-plane properties are known. Set the performance angles to 0 degrees "
+            "or choose random orientation."
+        )
+
 
 def mix_performance_values(metrics: dict[str, list[float]], config: dict) -> list[float]:
     values = [float(value) for value in metrics[config["metric_key"]]]
@@ -97,6 +111,8 @@ def build_mix_display(
     disp_table = mix_material_tables(components, rule, grid_ghz)
     lo, hi = disp_table.freq_ghz[0], disp_table.freq_ghz[-1]
     fractions = parts_to_fractions([component.parts for component in components])
+    shapes = [component.shape for component in components]
+    check_aligned_angles(rule, shapes, performance)
     eps_tan = [
         (-value.imag / value.real) if value.real > 0 else math.nan
         for value in disp_table.eps_r
@@ -154,7 +170,9 @@ def build_mix_display(
         if density_values is not None
         else None,
         "model": normalize_mix_rule(rule),
-        "advisories": mix_model_advisories(rule, fractions),
+        "advisories": mix_model_advisories(rule, fractions, shapes),
+        "shapes": [f"{names[i]}: {shape.label()}"
+                   for i, shape in shaped_components(rule, fractions, shapes)],
         "comparison_frequency": midpoint,
         "model_comparison": comparison,
     }
