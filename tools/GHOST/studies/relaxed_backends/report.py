@@ -2,9 +2,10 @@
 
     python report.py [--charts]
 
-``results/matrix.jsonl``, ``results/fine.jsonl`` (1801 angles) and
-``results/sweep.jsonl`` (methods skeleton@TOL) come from matrix.py, and
-``results/random.jsonl`` from fuzz.py.
+``results/matrix.jsonl``, ``results/fine.jsonl`` (1801 angles),
+``results/degree3.jsonl`` (P3 elements) and ``results/sweep.jsonl`` (methods
+skeleton@TOL) come from matrix.py, and ``results/random.jsonl`` from fuzz.py.
+A star marks solves that the skeleton solver left to the default backend.
 """
 import argparse
 import json
@@ -53,9 +54,9 @@ def error(row, key='db_60'):
 
 
 def guard(row):
-    """What the skeleton solver compares with its target: ten times one estimate or three times the other."""
+    """What the skeleton solver compares with its target: ten times one estimate or five times the other."""
     largest = lambda key: max(max(v) for v in row[key])
-    return max(10*largest('estimate_db'), 3*largest('norms_db'))
+    return max(10*largest('estimate_db'), 5*largest('norms_db'))
 
 
 def size(row):
@@ -74,8 +75,9 @@ def costs(title, data, methods, against):
         cells = [case, '{:,}'.format(size(row))]
         for m in methods:
             r, e = row.get(m), m in row and error(row[m])
-            cells.append('–' if r is None else '{:,.0f} / {:,.0f} / {}'.format(
-                r['peak_mib'], r['seconds'], 'reference' if e is None else '%.0e' % e))
+            cells.append('–' if r is None else '{:,.0f} / {:,.0f} / {}{}'.format(
+                r['peak_mib'], r['seconds'], 'reference' if e is None else '%.0e' % e,
+                '*' if m == 'skeleton' and r['backend'] != 'cpu_skeleton' else ''))
         if against:
             ratio = [row[against][k]/row['skeleton'][k] if against in row and 'skeleton' in row else None for k in ('peak_mib', 'seconds')]
             cells += ['–' if x is None else '%.1f×' % x for x in ratio]
@@ -97,8 +99,11 @@ def tables():
     fine = {case: row for (case, _), row in best(load('fine.jsonl')).items()}
     if fine:
         costs('1801 angles, 4 threads', fine, dict(NAMES, **VARIANTS), None)
+    third = {case: row for (case, _), row in best(load('degree3.jsonl')).items()}
+    if third:
+        costs('P3 elements, 4 threads', third, NAMES, 'hmatrix')
     plans = [(r['planned_mib']/r['peak_mib'], c, t) for (c, t), row in data.items() for m, r in row.items()
-             if m == 'skeleton' and r.get('planned_mib')]
+             if m == 'skeleton' and r.get('planned_mib') and r['backend'] == 'cpu_skeleton']
     if plans:
         print('\nPlanned over measured memory of the skeleton solver: %.2f (%s, %d threads) to %.2f (%s, %d threads), median %.2f\n' % (
             *min(plans), *max(plans), np.median([x[0] for x in plans])))
@@ -123,7 +128,8 @@ def tables():
         print('| family | scenes | compared with dense LU | served by the skeleton solver | median error, dB | 99 % | largest | above 1e-4 dB | above the estimate |')
         print('|---|---:|---:|---:|---:|---:|---:|---:|---:|')
         families = {'bodies of all kinds': (0, 10000), 'arrays of small bodies': (10000, 20000),
-                    'uneven panels': (20000, 30000), 'walls about one panel thick': (30000, 10**9)}
+                    'uneven panels': (20000, 30000), 'walls about one panel thick': (30000, 40000),
+                    'weak foam tubes and tiny bodies': (40000, 10**9)}
         rows_of = {name: [r for r in fuzz if low <= r['seed'] < high and r['frequency'] == 1] for name, (low, high) in families.items()}
         rows_of['near a resonance (seed 150)'] = [r for r in fuzz if r['frequency'] != 1]
         for name, rows in rows_of.items():
@@ -133,6 +139,10 @@ def tables():
                 print('| %s | %d | %d | %d | %.0e | %.0e | %.0e | %d | %d |' % (name, len(rows), sum('error_db' in r for r in rows),
                       sum(r.get('backend') == 'cpu_skeleton' for r in rows), np.median(use), np.quantile(use, .99), max(use),
                       sum(e > 1e-4 for e in use), sum(e > max(guard(r), 1e-10) for e, r in zip(use, served))))
+        ratio = np.concatenate([np.divide(r['quality']['condition'], r['dense_quality']['condition']) for r in fuzz
+                                if r.get('backend') == 'cpu_skeleton' and 'dense_quality' in r])
+        print('\nSampled over exact condition number: %.2f to %.1f, 98 %% of %d within %.2f and %.1f, median %.2f' % (
+            ratio.min(), ratio.max(), len(ratio), *np.quantile(ratio, [.01, .99]), np.median(ratio)))
 
 
 def style(ax):

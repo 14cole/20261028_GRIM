@@ -11,6 +11,7 @@ def install(args):
     from ghost_backend.compressed import skeleton, skeleton_fields
     if args.param.pop('accept', None):
         skeleton_fields.target = skeleton_fields.residual_limit = lambda: 1e9
+        skeleton_fields.SHIFT = skeleton_fields.SMALL = 1e18
     changed = {name: int(value) if float(value).is_integer() else float(value) for name, value in args.param.items()}
     base = skeleton.SkeletonSolver
 

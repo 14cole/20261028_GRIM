@@ -3,8 +3,8 @@
 ``GHOST_COMPRESSED_FORMAT=skeleton`` with the ``compressed`` factorization makes
 ``runtime.hierarchical`` return a ``SkeletonOperator`` (one per polarization)
 in place of an H-matrix. It holds no coefficients: ``twod.fields`` asks it for
-amplitudes directly, and the first request solves both polarizations (those of
-a scene with sheets are separate sources, solved one by one). A request it
+amplitudes directly, and the first request solves both polarizations (sheets
+alone or beside conductors are separate sources, solved one by one). A request it
 cannot serve (densities, adaptive meshing) builds the default operator instead,
 and so does an equation without a separated description. Adaptive runs ask for
 densities only if the mesh has to be refined.
@@ -16,15 +16,17 @@ coefficients: one from their effect at the sampled unknowns, and one without
 regard to signs that includes the norm of the solution over all unknowns, which
 a resonator outside the sample cannot escape. A solve is
 accepted if ``SAFETY`` times the first and ``SURE`` times the second are below
-``GHOST_SKELETON_TARGET_DB`` (1e-4 dB, for fields within 60 dB of the peak), its
+``GHOST_SKELETON_TARGET_DB`` (1e-4 dB, for fields within 60 dB of the peak), the
+inverse changes by less than ``SHIFT``, its
 sampled residual passes the quality gate of the run and no elimination has a
 backward error above ``BACKWARD``. Otherwise it is repeated with more Gauss
 points and a tolerance 100 times smaller, down to 1e-11, before the default
-operator takes over. That operator also takes over when a requested condition
-number exceeds the limit of the quality gate, and when its memory plan is the
-smaller one. Its evidence says why.
+operator takes over. That operator also takes over when ``DOUBT`` times a
+requested condition number exceeds the limit of the quality gate, and when its
+memory plan is the smaller one. Its evidence says why.
 """
 import functools
+import gc
 import inspect
 import itertools
 import math
@@ -39,7 +41,7 @@ SAFETY = 10.        # the estimate is a sample: near a resonance 1 in 20 is ten 
 RESIDUAL = 5e-7     # half the default limit of the quality gate (residual_norm_max)
 CONDITION = 1e6     # its default limit of the condition number (condition_est_max)
 SURE = 5.           # of the estimate without signs, which was up to 3.9 times too small on 600 random fields
-DOUBT = 4.          # by which the sampled condition number may be too small: it was .25 to 1.7 times the exact one
+DOUBT = 4.          # by which the sampled condition number may be too small: it was .27 to 3.4 times the exact one
 SHIFT = .1          # largest relative change of the inverse for which first-order estimates count
 BACKWARD = 1e-11    # largest backward error of an elimination
 TIGHTEST = 1e-11
@@ -108,26 +110,38 @@ def residual_limit():
 
 
 def condition_limit():
-    """Largest sampled condition number that is reported.
+    """Limit of the quality gate for the condition number.
 
-    The sample can be two or three times too large. A value beyond the limit
-    of the quality gate is left to the default operator, which computes it.
+    Sampled numbers above a ``DOUBT``-th of it are left to the default operator,
+    which computes the exact one.
     """
     return float(dict(_THRESHOLDS.get() or {}).get('condition_est_max', CONDITION))
 
 
-def tolerance():
-    value = float(environment_value('GHOST_SKELETON_TOLERANCE', '1e-10'))
-    if not (math.isfinite(value) and 1e-12 <= value <= 1e-3):
-        raise ValueError('GHOST_SKELETON_TOLERANCE must lie between 1e-12 and 1e-3.')
+def _setting(name, default, valid, rule):
+    text = environment_value(name, '').strip()
+    try:
+        value = float(text or default)
+    except ValueError:
+        value = math.nan
+    if not valid(value):
+        raise ValueError('{} must {}, not {!r}.'.format(name, rule, text))
     return value
+
+
+def tolerance():
+    return _setting('GHOST_SKELETON_TOLERANCE', 1e-10, lambda x: 1e-12 <= x <= 1e-3, 'lie between 1e-12 and 1e-3')
 
 
 def target():
-    value = float(environment_value('GHOST_SKELETON_TARGET_DB', '1e-4'))
-    if not value > 0:
-        raise ValueError('GHOST_SKELETON_TARGET_DB must be positive.')
-    return value
+    return _setting('GHOST_SKELETON_TARGET_DB', 1e-4, lambda x: x > 0, 'be positive')
+
+
+def identity(factorization):
+    """The accuracy settings, for the records of runs whose ``factorization`` can use the solver."""
+    if factorization in ('compressed', 'adaptive', 'automatic') and selected():
+        return dict(skeleton_solver=[tolerance(), target()])
+    return {}
 
 
 def decibels(error, field):
@@ -148,17 +162,21 @@ class SharedSolve:
         if any(w != waves[0] for w in waves):
             raise Unsupported('the polarizations use different media')
         self.key = self.fields = None
-        self.reason, self.operators, self.sizes = '', None, ()
-        self.evidence = dict(operator='skeleton', tolerance=tolerance(), solves=0)
+        self.reason, self.operators, self.sizes, self.space = '', None, (), None
+        self.evidence = dict(operator='skeleton', tolerance=tolerance(), target_db=target(), solves=0)
 
     def amplitudes(self, angles, observations):
         """Fields [polarization, angle(, receiver)], or None if they miss the target (``reason``)."""
+        from ghost_backend.execution.memory import release_free_heap
         key = (angles.tobytes(), None if observations is None else observations.tobytes())
         if key != self.key:
             self.key, self.fields = key, None
             tol, finer = tolerance(), 0
             while True:
                 self.fields = self._attempt(angles, observations, tol, finer)
+                if self.fields is None:     # its arrays go before anything else is priced and built
+                    gc.collect()            # tracebacks and threads hold them in cycles
+                    release_free_heap()
                 if self.fields is not None or self.stop or finer and tol <= 1.5*TIGHTEST:
                     break
                 tol, finer = min(tol, max(tol/100, TIGHTEST)), 2
@@ -174,15 +192,23 @@ class SharedSolve:
         self.stop = True
         ledger = current()
         plan = (ledger.plan if ledger is not None else None) or {}
+        if self.space is None:
+            # The list of close panels may take what the default operator would take beyond the process itself.
+            self.space = (plan['alternative_peak_bytes']-plan['process_geometry_bytes']
+                          if plan.get('alternative_peak_bytes') else math.inf)
         workers = min(get_assembly_threads(), plan.get('workers', math.inf) if plan.get('model') == MODEL else math.inf)
 
         @timed_stage('skeleton_solve')
         def run():
             solver = SkeletonSolver(self.oracle, self.xy, angles, observations, tol=tol, finer=finer,
                                     workers=workers, batch=min(BLOCK, configured_batch_size()),
-                                    checkpoint=self.checkpoint, space=.5*room(ledger))
-            self.sizes = Admission(solver, self.sizes, 1.25 if finer else 1).joined
-            return solver, solver.solve()
+                                    checkpoint=self.checkpoint, space=min(.5*room(ledger), self.space))
+            admission = Admission(solver, self.sizes, 1.25 if finer else 1)
+            self.sizes = admission.joined
+            try:
+                return solver, solver.solve()
+            finally:
+                admission.solver = None     # they refer to each other, and a solver has to go once it is used
         try:
             solver, fields = run()
         except (Unsupported, np.linalg.LinAlgError, MemoryError) as exc:
@@ -239,7 +265,7 @@ class SkeletonOperator:
         shared = self.shared
         reason = shared.reason or 'Densities were requested.'
         made, shared.operators = shared.operators, None
-        readmit()
+        readmit(reason)
         if made is not None and self.index:
             made[1].load()
             operator = made[1]
@@ -262,6 +288,7 @@ class SkeletonOperator:
 
     def direct_fields(self, angles, observations, evidence, diagnostics=None, label=''):
         """(amplitudes, relative residuals), or None when the error target is out of reach."""
+        from ghost_backend.execution.cpu import configured_batch_size
         from ghost_backend.twod.solver import _record_dense_backend_event
         fields = self.shared.amplitudes(np.asarray(angles, float), observations)
         if fields is None:
@@ -278,12 +305,16 @@ class SkeletonOperator:
                                linear_backward_error=self.evidence['elimination_error'],
                                linear_backward_error_limit=BACKWARD,
                                linear_backward_error_scope='eliminations, one random solution each')
-        event = dict(unknowns=self.n, factorizations=1, rhs_batches=1, max_rhs_columns=len(angles),
+        batch = min(BLOCK, configured_batch_size())
+        batches = [min(batch, len(angles)-start) for start in range(0, len(angles), batch)]
+        event = dict(unknowns=self.n, factorizations=1, rhs_batches=len(batches), max_rhs_columns=max(batches),
                      compressed=self.evidence, preconditioners=[])
         if evidence is not None:
             evidence.append(event)
-        _record_dense_backend_event(requested='cpu', used='cpu_skeleton', n=self.n, factorizations=1,
-                                    rhs_columns=len(angles), compressed=event)
+        for i, count in enumerate(batches):
+            _record_dense_backend_event(requested='cpu', used='cpu_skeleton', n=self.n, factorizations=int(not i),
+                                        rhs_columns=count, compressed=event,
+                                        condition_method=(diagnostics or {}).get('condition_method'))
         return fields, self.shared.residuals[self.index]
 
 
@@ -424,7 +455,8 @@ class Admission:
     hundreds of tiny panels within one ordinary panel length keep each other as
     ports, which ``storage_model`` cannot foresee. And before every merge and
     leaf that is larger than planned (``SkeletonSolver.watch``). If that fits
-    with fewer threads only, the solver goes on with those. What does not fit
+    with fewer threads only, the solver goes on with those; and with fewer
+    threads if more would need more than the default operator. What does not fit
     at all raises ``Unsupported``, and the default operator takes over, as it
     does if its plan is the smaller one before the solve starts.
     ``growth`` applies to a solve with a smaller tolerance than the model's;
@@ -439,6 +471,7 @@ class Admission:
         self.threads = 0            # that have begun
         plan = (self.ledger.plan if self.ledger is not None else None) or {}
         self.joined, self.resident = list(sizes), process_memory()[0]
+        self.alternative = plan.get('alternative_peak_bytes')       # the plan of the default operator
         if plan.get('model') != MODEL or not self.resources.get('skeleton_storage'):
             return              # nobody planned this one
         near, self.kept = solver.near_load()
@@ -450,7 +483,7 @@ class Admission:
                          (panels.p0+panels.p1)/2, panels.length, media) or [2*solver.n]
         rows = itertools.zip_longest(model, near, sizes, fillvalue=0)
         self.joined = [int(growth*max(a+max(b-PORTS, 0), c)) for a, b, c in rows]
-        self.price(near[0] if near else 0, math.inf if len(sizes) else plan.get('alternative_peak_bytes', math.inf))
+        self.price(near[0] if near else 0, math.inf if len(sizes) else self.alternative or math.inf)
         self.threads, solver.watch = solver.workers, self.watch
 
     def price(self, near=0, cap=math.inf):
@@ -461,12 +494,15 @@ class Admission:
         limit = min(cap, max(room(self.ledger, max(0, process_memory()[0]-self.resident)), plan['peak_bytes']))
         storage = dict(joined=self.joined, leaf=self.leaf, kept=self.kept, threads=self.threads)
         new = forecast(self.resources['nodes'], self.resources['system_dofs'], max(1, getattr(self.state, 'n_rhs', 256)),
-                       self.batch, self.solver.workers, dict(self.resources, skeleton_storage=storage), limit)
+                       self.batch, self.solver.workers, dict(self.resources, skeleton_storage=storage),
+                       min(limit, self.alternative or math.inf))
         if new['peak_bytes'] > limit:
             raise Unsupported('the clusters need {:.2f} GiB ({:.0f} functionals and {} unknowns beside each other at the '
                               'top); {:.2f} GiB {}'.format(new['peak_bytes']/1024**3, max(self.joined), near, limit/1024**3,
                                                            'are enough for the default operator' if limit == cap else 'are available'))
         if new['peak_bytes'] > plan['peak_bytes']:
+            if self.alternative:
+                new['alternative_peak_bytes'] = self.alternative
             record_plan(new)
             self.state.memory_estimates.append(new)
         self.solver.workers = new['workers']
@@ -492,8 +528,11 @@ class Admission:
                 raise
 
 
-def readmit():
-    """Admit the default operator in place of the skeleton solver before it is built, with fewer angles at a time if need be."""
+def readmit(reason):
+    """Admit the default operator in place of the skeleton solver before it is built, with fewer angles at a time if need be.
+
+    ``reason`` (why it takes over) stands in the message if it does not fit.
+    """
     from ghost_backend.compressed.runtime import planned_forecast, checkpoint
     from ghost_backend.execution.angle_batch import recover
     from ghost_backend.execution.cpu import configured_batch_size, current_state
@@ -515,25 +554,25 @@ def readmit():
         return plan['peak_bytes']/1024**3
     peak, _ = recover(estimate(), ledger.limit(), estimate, ledger.limit, checkpoint, count,
                       system_dofs=resources['system_dofs'], reason='default operator in place of the skeleton solver')
-    ledger.require(peak, 'The default operator in place of the skeleton solver')
+    ledger.require(peak, reason.rstrip('.')+'. The default operator in place of the skeleton solver')
 
 
 def operators(oracle, xy, checkpoint):
-    """(operator or pair, None), or (None, reason) when the equation is not supported."""
+    """Operator or pair, or None where the default one has to be built (``skeleton_reason`` of the sources says why)."""
     from ghost_backend.compressed.skeleton_functionals import Unsupported
     sources = getattr(oracle, 'oracles', None)
     if not selected() or any(getattr(s, 'skeleton_rejected', False) for s in sources or [oracle]):
-        return None, None
+        return None
     if declined():
         for source in sources or [oracle]:
             source.skeleton_rejected, source.skeleton_reason = True, declined()
-        return None, declined()
+        return None
     try:
         shared = SharedSolve(oracle, xy, checkpoint)
     except Unsupported as exc:
         for source in sources or [oracle]:
             source.skeleton_rejected, source.skeleton_reason = True, str(exc)
-        readmit()
-        return None, 'Skeleton solver: {}'.format(exc)
+        readmit(str(exc))
+        return None
     made = [SkeletonOperator(shared, i) for i in range(len(shared.sources))]
-    return (tuple(made) if sources else made[0]), None
+    return tuple(made) if sources else made[0]

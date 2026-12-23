@@ -39,8 +39,6 @@ import contextvars
 import math
 import threading
 import time
-from collections import deque
-from itertools import islice
 from concurrent.futures import ThreadPoolExecutor
 import numpy as np
 import scipy.linalg as la
@@ -201,6 +199,7 @@ SIGHT = 8.          # panel lengths within which the cost of a cut is counted
 PROBES = 4          # random loads and sums of all unknowns
 SEEN = 3.           # largest ratio of a norm over all unknowns to its sampled value taken for chance
 ROUNDING = 1e-14    # of an interpolated value, relative to the sum of its terms
+NOISE = 5*np.finfo(float).eps       # least rounding of a field, relative to |x| |z| (see Estimate)
 WIDTH, FILL = .9, .7
 
 
@@ -265,10 +264,20 @@ def eliminate(g, h):
 
     Its ``error`` is the backward error of the equations for one random solution.
     ``g`` and ``h`` are overwritten.
+
+    The rows are scaled to one size first: between thin walls they differ by
+    factors of thousands, and long rows would drown short ones in rounding.
     """
     n = g.shape[1]
     if not n:
         return Relation(h)
+    size = np.zeros(len(g))
+    for x in (g, h):
+        for start in range(0, x.shape[1], CHUNK):
+            np.maximum(size, np.abs(x[:, start:start+CHUNK]).max(1), out=size)
+    size = np.exp2(-np.ceil(np.log2(np.where(size > 0, size, 1))))[:, None]
+    g *= size
+    h *= size
     random = np.random.default_rng(n)
     mix = random.standard_normal((2, len(g)))
     mixed = mix @ g, mix @ h
@@ -579,6 +588,7 @@ class Estimate:
     about ``spread``, its Frobenius norm over the root of the ``n`` unknowns.
     ``spread`` times the Frobenius norm of the ``inverse`` is about its relative
     change (``shift``): first-order estimates hold while that is small.
+    ``rounding`` is the part of |x| |z| that rounding may add to a field.
     ``active`` leaves out the columns of pinned unknowns.
     """
     def __init__(self, error, weight, scale, shape, n, active, inverse, rounding):
@@ -700,10 +710,11 @@ class SkeletonSolver:
         # junctions, where the solution and the conditioning are at their worst.
         # The order is shuffled locally: traces and fluxes alternate along the tree,
         # and a regular step could pick one kind only.
-        # Unknowns at junctions of three or more panels are always in the sample: the
-        # largest columns of the inverse, which the condition number needs, are there.
+        # Up to ``tracers`` unknowns at junctions of three or more panels and pinned ends of
+        # sheets are in the sample with certainty: the largest columns of the inverse,
+        # which the condition number needs, are there.
         special, junction = self._singular_places()
-        always = np.flatnonzero(junction)[:tracers]
+        always = np.flatnonzero(junction | ~self.active.all(0))[:tracers]
         count = min(tracers+len(always), self.n)
         share = count*(.4/self.n+.4*self.length/self.length.sum()+.2*special/max(special.sum(), 1))
         share[always] = 1
@@ -724,6 +735,8 @@ class SkeletonSolver:
         # Sums of the scaled magnitudes |A| in the columns of the tracers, by block of rows.
         self.blocks = [_balance_blocks(source) for source in self.sources]
         self.column = [np.zeros((len(blocks), count)) for blocks in self.blocks]
+        # And of all columns, block by block: many of the small ones hold no tracer.
+        self.sums = [np.zeros((len(blocks), len(blocks))) for blocks in self.blocks]
         # Units of the near ports: residuals of a row, amplitudes of an unknown.
         self.unit = [np.ones((2, self.n)) for _ in self.sources]
         self.stats = dict(near_coefficients=0, ports={}, final=0, seconds={})
@@ -846,9 +859,9 @@ class SkeletonSolver:
         from scipy.sparse import coo_matrix
         from scipy.sparse.csgraph import connected_components
         p, n = self.panels, self.n
-        if not np.any(self.slowest*p.extent < TINY):
+        if not np.any(self.slowest*p.contour_radius < TINY):
             return None
-        size = n+len(p.extent)
+        size = n+len(p.contour_radius)
         body = connected_components(coo_matrix((np.ones(len(dof)), (dof, n+p.contour[elem])), shape=(size, size)), False)[1][:n]
         count = body.max()+1
         low, high = np.full((count, 2), np.inf), np.full((count, 2), -np.inf)
@@ -864,12 +877,12 @@ class SkeletonSolver:
         ``_places`` keeps those in one piece that a leaf can take.
         """
         p = self.panels
-        tiny = np.flatnonzero(k*p.extent < TINY)
+        tiny = np.flatnonzero(k*p.contour_radius < TINY)
         if len(tiny) and len(np.unique(self.leaf_of)) > 1:
             of = [np.unique(np.stack([p.contour[elem], self.leaf_of[dof]]), axis=1)[0]
                   for dof, elem in ((np.repeat(np.arange(self.n), np.diff(f['ptr'])), f['elem'])
                                     for media in self.media for m in media for f in (m.row, m.col))]
-            if max(np.bincount(x, minlength=len(p.extent))[tiny].max() for x in of if len(x)) > 1:
+            if max(np.bincount(x, minlength=len(p.contour_radius))[tiny].max() for x in of if len(x)) > 1:
                 raise Unsupported('a body of radius below {:g}/k has too many unknowns for one cluster'.format(TINY))
 
     def partners(self, dofs):
@@ -898,7 +911,10 @@ class SkeletonSolver:
             true = self._coefficients(r, c, index)/row[r][:, None]/col[c]
             at, to = np.searchsorted(self.tracers, r), np.searchsorted(self.tracers, c)
             self.mismatch[index][np.ix_(at, to)] = k.after(u) @ v.T-true
-            self.column[index][:, to] += self._by_block(index, r, self.weight[at]*np.abs(true))
+            part = self._by_block(index, r, self.weight[at]*np.abs(true))
+            self.column[index][:, to] += part
+            with self.turn:
+                self.sums[index] += self._by_block(index, c, self.weight[to]*part.T).T
 
     def _by_block(self, index, rows, values):
         """Sums over ``rows`` (unknowns) of ``values``, by block of the balanced condition number."""
@@ -921,12 +937,13 @@ class SkeletonSolver:
         of = np.searchsorted(starts, self.tracers, 'right')-1
         if count > 1:
             sizes = np.diff(np.append(starts, self.n))
-            sums = np.zeros((count, count))
-            np.add.at(sums.T, of, (a*self.weight[:, 0]).T)
+            sums = self.sums[index]
             for _ in range(50):
                 for scale, total in ((rows, lambda: (sums*cols).sum(1)*rows), (cols, lambda: (rows[:, None]*sums).sum(0)*cols)):
                     change = np.sqrt(total()/sizes)
                     scale /= np.where(change > 0, change, 1)
+            # The threads add to the sums in any order: the last digits must not matter.
+            rows, cols = (np.exp2(np.round(8*np.log2(x))/8) for x in (rows, cols))
         return float((cols[of]*(rows @ a)).max()*((1/cols @ z)/rows[of]).max())
 
     def _loads(self, index):
@@ -1002,7 +1019,7 @@ class SkeletonSolver:
         centres, length, q = self.leaves.centres, panels.length[near], panels.order
         gap = np.maximum(cKDTree(centres[own]).query(centres[near])[0]-.5*length, 0)
         body = panels.contour[near]
-        size = panels.extent[body]
+        size = panels.contour_radius[body]
         spacing = 2*np.pi*np.minimum(size*np.log1p(gap/size)/math.log(10/self.tol), 1/(6*abs(self.media[0][m].k)))
         spacing = spacing if self.slopes[m] else spacing/2
         core = self.extent[near]
@@ -1229,7 +1246,10 @@ class SkeletonSolver:
             traced.append((u[held].copy(), v[held].copy()))
             g, h = np.zeros((n+r, n), complex, order='F'), np.zeros((n+r, 2*r), complex, order='F')
             g[:n], g[n:] = d/col, v.T
-            self.column[index][:, np.searchsorted(self.tracers, dofs[held])] += self._by_block(index, dofs, np.abs(g[:n, held]))
+            part = self._by_block(index, dofs, np.abs(g[:n]))
+            self.column[index][:, np.searchsorted(self.tracers, dofs[held])] += part[:, held]
+            with self.turn:
+                self.sums[index] += self._by_block(index, dofs, part.T).T
             h[:n, r:] = u
             h[n+np.arange(r), np.arange(r)] = -1
             result.append(eliminate(g, h))
@@ -1412,28 +1432,21 @@ class SkeletonSolver:
             # One worker may be all that the memory allows: the coefficients need some in every thread.
             with single_thread_blas(), cpu_allocation_scope(1) if self.workers < 2 else contextlib.nullcontext():
                 for x in items:
-                    yield task(x)
+                    task(x)
                     self.checkpoint()
             return
 
         def run(x):
             with cpu_allocation_scope(1):
-                return task(x)
+                task(x)
         with single_thread_blas(), ThreadPoolExecutor(min(self.workers, len(items)), thread_name_prefix='ghost-skeleton') as pool:
-            # Few results wait at a time: a finished relation replaces two larger ones.
-            pending, following = deque(), iter(items)
-            for x in islice(following, 2*self.workers):
-                pending.append(pool.submit(contextvars.copy_context().run, run, x))
+            jobs = [pool.submit(contextvars.copy_context().run, run, x) for x in items]
             try:
-                while pending:
-                    result = pending.popleft().result()
+                for job in jobs:
+                    job.result()
                     self.checkpoint()
-                    yield result
-                    del result
-                    for x in islice(following, 1):
-                        pending.append(pool.submit(contextvars.copy_context().run, run, x))
             finally:
-                for job in pending:
+                for job in jobs:
                     job.cancel()
 
     def _announce(self, level, size):
@@ -1478,11 +1491,9 @@ class SkeletonSolver:
         while self.workers > 1 and len(front) < 3*self.workers and any(tree.left[c] >= 0 for c in front):
             above.append([c for c in front if tree.left[c] >= 0])
             front = [x for c in front for x in ((tree.left[c], tree.right[c]) if tree.left[c] >= 0 else (c,))]
-        for _ in self._each(self._subtree, front):
-            pass
+        self._each(self._subtree, front)
         for level in reversed(above):
-            for _ in self._each(self._make, level):
-                pass
+            self._each(self._make, level)
         for kind in dict.fromkeys(x[0] for x in self.log):
             mine = [x for x in self.log if x[0] == kind]
             self.stats['ports'][kind] = float(np.mean([x[1] for x in mine]))
@@ -1578,7 +1589,7 @@ class SkeletonSolver:
             loads, receiving, scale = self._loads(index)
             sums = probed(asked)
             estimate = Estimate(self.mismatch[index], self.weight, scale, shape, self.n, self.active[index, self.tracers],
-                                math.sqrt(np.mean(_square(sums))), max(self.rounding))
+                                math.sqrt(np.mean(_square(sums))), max(NOISE, *self.rounding))
             alike = self.monostatic and all(m.incident == m.radiates for m in media)
             for here in angles:
                 self.checkpoint()

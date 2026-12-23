@@ -740,12 +740,16 @@ orientation.
 
 **Error control.** 64 unknowns are kept through all merges, some of them at
 corners and open ends, and up to 64 more on the panels at junctions, where more
-than two panels meet. The solver compares their coefficients and plane-wave
-moments with exact ones and derives two error estimates for every field. The
-first adds up the effect of the errors at these unknowns. The second adds up
-their magnitudes as if they could all align, and includes the norms of the
+than two panels meet, and at the ends of sheets. The solver compares their
+coefficients and plane-wave moments with exact ones and derives two error
+estimates for every field. The first adds up the effect of the errors at these
+unknowns. The second does not count on cancellation: it is about the largest
+effect that errors without any order can have, the root of the number of
+unknowns times the root of the sum of the squared products. (The plain sum of
+the magnitudes would be 10 to 20 times larger.) It includes the norms of the
 solution and of its adjoint over all unknowns, which four random loads and four
-random sums carried through all merges provide. A solve is accepted if
+random sums carried through all merges provide, and an allowance for rounding.
+A solve is accepted if
 
 * ten times the first and five times the second estimate are within
   `GHOST_SKELETON_TARGET_DB` (default `1e-4` dB, for fields within 60 dB of the
@@ -777,14 +781,20 @@ has been admitted.
 * `residual_norm_max` is the sampled residual of the exact equations for the
   represented solution, plus the backward error of the eliminations.
 * `condition_est_max` is sampled too, from sampled entries of the columns of
-  the sampled unknowns and of the same columns of the inverse. The unknowns at
-  junctions are always in the sample, because the largest columns of the inverse
-  are usually theirs. The number was 0.25 to 1.7 times the exact one in 37
-  cases. If four times a requested number exceeds the limit of the quality gate,
+  the sampled unknowns and of the same columns of the inverse. Up to 64 unknowns
+  at junctions and sheet ends are in the sample with certainty, because the
+  largest columns of the inverse are usually theirs. The number was 0.27 to 3.4
+  times the exact one on 606 random scenes. With more than fifty blocks of
+  unknowns, as in a grid of twelve dielectrics, it can be eight times too large.
+  If four times a requested number exceeds the limit of the quality gate,
   the default operator takes over and computes the exact one. For very small
   scenes the gate itself compares a rescaled number, so this check is the
   stricter one. Certified and survey runs use the sampled number.
-* The evidence of a run lists the tolerance, the number of solves, the
+* Rounding counts for scenes so weak that their fields are a million times
+  smaller than what their unknowns could radiate, such as thin foam tubes. The
+  rows of every elimination are scaled to one size for that reason, and the
+  second estimate allows for it.
+* The evidence of a run lists the tolerance, the target, the number of solves, the
   estimates and the skeleton sizes. If the default operator took over, its
   evidence holds the reason as `skeleton_fallback`, and the run reports it as
   information.
@@ -810,9 +820,13 @@ The plan is revised once the tree and the near neighbours of every cluster are
 known: hundreds of tiny panels within one ordinary panel length need more than
 the model foresees. It is also revised before every merge and leaf that turns
 out larger than planned, and before a repeated solve. Threads then wait until
-fewer clusters are under way, and if not even one fits, the default operator
-takes over. A submission forecast still prices the default operator. Amplitudes are solved at most 128 directions at a time, so memory
-hardly depends on the number of angles. See
+fewer clusters are under way, so that the plan stays within that of the default
+operator if it can. If not even one fits the reservation, the default operator
+takes over. The list of panels close to each other is not part of the plan. It
+may take half of the memory that is free, and no more than the default operator
+would take. A submission forecast still prices the default operator. Amplitudes
+are solved at most 128 directions at a time, so memory hardly depends on the
+number of angles. See
 [the study](studies/relaxed_backends/README.md) for measurements, limits and
 rejected alternatives.
 

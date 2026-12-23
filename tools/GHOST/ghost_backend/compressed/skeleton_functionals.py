@@ -208,7 +208,7 @@ class Panels:
         self.normal = np.asarray([e.normal for e in mesh.elements], float)
         self.length = np.asarray([e.length for e in mesh.elements], float)
         self.p0, self.p1 = p0, p0+d
-        self.contour, self.extent = _contours(self.p0, self.p1)
+        self.contour, self.contour_radius = _contours(self.p0, self.p1)
         degree = len(mesh.elements[0].node_ids)-1
         self.weight = np.asarray(basis_values(t, degree), float).reshape(order, degree+1)*(w/2)[:, None]
 

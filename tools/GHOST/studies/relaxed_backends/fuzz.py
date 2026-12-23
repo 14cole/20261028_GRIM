@@ -9,8 +9,10 @@ line per seed reports the largest level error within 60 dB of the peak, the
 solver's own estimates, its tolerance, condition numbers, quality gates and
 which operator served the request. Seeds from 10000 on draw arrays of small
 bodies instead, some beside a larger one, seeds from 20000 on bodies whose
-sides have stretches of panels up to 40 times shorter than their neighbours, and
-seeds from 30000 on skins, shells, slots and bars about one panel thick.
+sides have stretches of panels up to 40 times shorter than their neighbours,
+seeds from 30000 on skins, shells, slots and bars about one panel thick, and
+seeds from 40000 on scatterers so weak that rounding counts: thin foam tubes and
+tiny bodies.
 ``--frequency`` solves the scene at another frequency than the 1 GHz it is
 drawn for.
 """
@@ -75,7 +77,26 @@ def geometry(seed):
         impedances.append('%d constant %.6g %.6g 0 0' % (flag, 10**rng.uniform(-1, 3), rng.uniform(-200, 200)))
         return flag
 
-    if seed >= 30000:
+    if seed >= 40000:
+        if rng.random() < .6:
+            corners, radius = int(rng.choice([6, 8, 12, 16])), 10**rng.uniform(-1.8, -.6)
+            panel = 2*np.pi*radius/int(rng.integers(60, 200))
+            wall, epsilon = panel*rng.choice([1.5, 2., 3., 5.]), 1+10**rng.uniform(-3, -1.3)
+            dielectrics += ['1 %.6g 0 1 0' % epsilon, '2 1 0 1 0']
+            turn = rng.uniform(0, 2*np.pi)-2*np.pi*np.arange(corners)/corners
+            ring = np.column_stack([np.cos(turn), rng.choice([1., 1., .7])*np.sin(turn)])
+            for name, flag, materials, r in (('outer', 3, '1 0', radius), ('inner', 5, '1 2', radius-wall)):
+                count = max(1, round(r*np.hypot(*(ring[1]-ring[0]))/panel))
+                segments.append((name, flag, '%d %d 0 %s' % (flag, count, materials), rows(r*ring*WAVELENGTH)))
+            words.append('tube radius %.3f wall %.4f eps %.5g' % (radius, wall, epsilon))
+        else:
+            size, count = 10**rng.uniform(-5, -2), rng.integers(1, 5)
+            properties = rng.choice(['2 0 0 0 0', '3 0 0 %d 0' % dielectric()])
+            for i in range(count):
+                shape = polygon(rng, size, rng.integers(3, 7))+[.3*i, rng.uniform(-.1, .1)]
+                segments.append(('s%d' % i, int(properties[0]), properties, rows(shape*WAVELENGTH)))
+            words.append('%d tiny bodies r%.2g type %s' % (count, size, properties[0]))
+    elif seed >= 30000:
         # Walls about one panel thick: facing panels just beyond the near zone.
         kind = rng.choice(['skin', 'shell', 'slot', 'bar'])
         length, panels = 10**rng.uniform(-2., .2), int(rng.integers(60, 171))
@@ -235,7 +256,8 @@ def main():
         with tempfile.TemporaryDirectory() as folder:
             path = Path(folder)/'fuzz.geo'
             path.write_text(text)
-            receivers = None if seed % 4 else [0., 33., 90., 187.] if seed < 30000 else np.arange(0., 360., 5.).tolist()
+            receivers = (np.arange(0., 360., 1.).tolist() if seed >= 40000 else None if seed % 4 else [0., 33., 90., 187.]
+                         if seed < 30000 else np.arange(0., 360., 5.).tolist())
             try:
                 fields, meta, seconds = solve(path, 'skeleton', degree, receivers, a.frequency)
                 evidence = [f['compressed'] for f in meta.get('compressed_factors') or []]

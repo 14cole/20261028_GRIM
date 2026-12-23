@@ -444,7 +444,7 @@ def _shared_matrix(oracle, xy, session, mode):
     paired.retry_individually = True
     if skeleton_fields.selected():
         # Nothing is stored, so nothing is spooled either.
-        pair, _ = skeleton_fields.operators(paired, xy, runtime.checkpoint)
+        pair = skeleton_fields.operators(paired, xy, runtime.checkpoint)
         if pair is not None:
             session.save(key(partner[1]), 'TE', pair[1])
             return pair[0]

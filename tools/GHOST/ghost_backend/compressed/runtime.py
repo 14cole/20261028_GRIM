@@ -88,7 +88,7 @@ def planned_forecast(n, d, count, batch, threads, resources, safety=1., floor_gb
         cap = max(needed, skeleton_fields.SMALL)
         plan = skeleton_fields.forecast(n, d, count, batch, threads, resources, min(reservation, cap))
         if plan['peak_bytes'] <= max(needed, min(reservation, cap)):
-            return dict(plan, alternative_peak_bytes=cap)
+            return dict(plan, alternative_peak_bytes=cap if cap < math.inf else None)
         return dict(other, skeleton_declined='The skeleton solver needs {:.2f} GiB, the default operator {:.2f} GiB; '
                     '{:.2f} GiB are available.'.format(*(x/GIB for x in (plan['peak_bytes'], other['peak_bytes'], reservation))))
     if (resources.get('hmatrix_pressure_candidate') is not None
@@ -226,7 +226,7 @@ def hierarchical(oracle,xy):
     """
     from ghost_backend.compressed import hmatrix, skeleton_fields
     if skeleton_fields.selected():
-        made, _ = skeleton_fields.operators(oracle, xy, checkpoint)
+        made = skeleton_fields.operators(oracle, xy, checkpoint)
         if made is not None:return made,None
     if not hierarchical_selected(oracle.n):return None,None
     from ghost_backend.execution.options import integrity_tile_retry
