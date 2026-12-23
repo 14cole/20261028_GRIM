@@ -1,0 +1,54 @@
+{
+  "repo": "14cole/20261028_GRIM",
+  "owner": "14cole",
+  "issue": 81,
+  "orchestrator": "session_01YC27BySNZF5STHbhBWsmgS",
+  "updated": "2026-12-23 23:32 UTC",
+  "published": "ea6b660e2569f4d7b5534f587d8297e39fc4b85520c866226c7f83f4ca128037",
+  "main": {
+    "sha": "9031e3af37857db4cd78c330b57722d0f03885a4",
+    "checks": "All 21 GHOST test files pass on it. Checks for the other tabs are being built."
+  },
+  "owner_questions": [],
+  "enrolled": [],
+  "submissions": [],
+  "waiting": [
+    {
+      "area": "Plotting, ISAR",
+      "branch": "claude/great-wozniak-0th2pz",
+      "sha": "c303cb32b0f3fbd34e238dd0a83a2313548809ea",
+      "overlap": "Changes `GRIM_Backend/datasets` and `plotting`, which PPT, Python, Assembly and file import all use"
+    },
+    {
+      "area": "Assembly",
+      "branch": "claude/youthful-gates-63eksi",
+      "sha": "4aa958a77f2858c17e4576e0d4316badf2d2fad1",
+      "overlap": "Changes `ghost_backend/assembly/fields.py`, which GHOST runs and exports use"
+    },
+    {
+      "area": "PPT",
+      "branch": "claude/friendly-knuth-08ztft",
+      "sha": "3284cd3e55ab790ad7b243f24c4a4539bd0297a5",
+      "overlap": "Copies figures from the Plotting tab, which the Plotting branch also changes. Edits the main window"
+    },
+    {
+      "area": "FREDDY",
+      "branch": "claude/confident-hypatia-i1019o",
+      "sha": "47739329bc86ce8fa88a2bacf2b03e07f634eae2",
+      "overlap": "GRIM's table import uses FREDDY's file converter. GHOST reads its impedance files"
+    },
+    {
+      "area": "GHOST 2-D, relaxed tolerance",
+      "branch": "claude/eloquent-heisenberg-g6ymmw",
+      "sha": "fc91a36ec479f81e18ce95ba9a4b16c010146003",
+      "overlap": "Changes the 2-D solver, which BoR, Assembly and cluster runs also call"
+    },
+    {
+      "area": "GHOST 2-D, far-field study",
+      "branch": "claude/elegant-johnson-glw64q",
+      "sha": "ba9151305a7654bb00d8151a2aea79af7ff46068",
+      "overlap": "Adds study files only"
+    }
+  ],
+  "handled_comments": []
+}
