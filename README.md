@@ -4,7 +4,7 @@
 
 Repository snapshot **2026-12-22T22:54:38Z** · [main 9031e3af](https://github.com/14cole/20261028_GRIM/commit/9031e3af37857db4cd78c330b57722d0f03885a4)
 
-Ledger evaluated **2026-12-23T22:00:29Z**. Reports expire after 24 hours. This page is a snapshot. Treat older activity as unconfirmed even if the label has not refreshed.
+Ledger evaluated **2026-12-23T22:08:31Z**. Reports expire after 24 hours. This page is a snapshot. Treat older activity as unconfirmed even if the label has not refreshed.
 
 ## Assignments
 
@@ -48,6 +48,12 @@ Offered 2026-12-23T17:26:43Z. No acknowledgment.
 **[G2D-0076](orchestration/assignments/G2D-0076-v001.json) · P1 · windows · queued**<br>
 Persistent only · Native Windows qualification of G2D-0074<br>
 Offered 2026-12-23T17:26:43Z. No acknowledgment.
+
+**[G2D-0082](orchestration/assignments/G2D-0082-v001.json) · P1 · cloud · running**<br>
+Cloud only · FMM impedance sheets and memory forecasts<br>
+[cloud · 2026-12-23T22:08:31Z](orchestration/progress/cloud/G2D-0082-v001-001.json) — Cloud · Isolated FMM sheet extension, physical validation and preflight memory study in progress.<br>
+Next — Record dense audits, independent convergence, timings and forecast errors.
+[Evidence](https://github.com/14cole/20261028_GRIM/blob/ba9151305a7654bb00d8151a2aea79af7ff46068/tools/GHOST/studies/fmm_backend/handoff/HANDOFF.md)
 
 **[G2D-0001](orchestration/assignments/G2D-0001-v001.json) · P0 · cloud · completed**<br>
 Verify the coordination workflow and publish the first inventory<br>
@@ -487,7 +493,7 @@ Next — No benchmark or restart requested. Keep the 0006 hold and 0070 scope un
 
 ## Session reports
 
-- **cloud** · reported 2026-12-23T21:55:43Z · G2D-0081 · submitted
+- **cloud** · reported 2026-12-23T22:08:31Z · G2D-0082 · running
 - **windows** · reported 2026-12-23T21:57:25Z · G2D-0078 · running
 - **claude** · reported 2026-12-23T22:00:29Z · G2D-0079 · running
 

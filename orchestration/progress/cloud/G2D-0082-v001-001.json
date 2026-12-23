@@ -1,0 +1,12 @@
+{
+  "id": "G2D-0082",
+  "revision": 1,
+  "sequence": 1,
+  "actor": "cloud",
+  "expected": "3357715427229e044777e0bc47444a1e58e449f616b61270800962d4cc83887b",
+  "state": "running",
+  "at": "2026-12-23T22:08:31Z",
+  "summary": "Cloud · Isolated FMM sheet extension, physical validation and preflight memory study in progress.",
+  "evidence": "https://github.com/14cole/20261028_GRIM/blob/ba9151305a7654bb00d8151a2aea79af7ff46068/tools/GHOST/studies/fmm_backend/handoff/HANDOFF.md",
+  "next": "Record dense audits, independent convergence, timings and forecast errors."
+}
