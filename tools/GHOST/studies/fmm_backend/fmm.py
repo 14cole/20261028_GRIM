@@ -34,6 +34,7 @@ from ghost_backend.execution.options import single_thread_blas
 from ghost_backend.twod.assembly.kernels import KernelTable, Rejected
 from ghost_backend.twod.basis import values as basis_values
 
+import native
 from toeplitz import FFT_MINIMUM, Row, Toeplitz
 
 SEPARATION = 0.8
@@ -439,12 +440,14 @@ class FMM:
     compressed_operator = True
     # A second, flattened copy of the operator speeds up lone vectors only.
     flat_products = True
+    compiled = False            # run the traversals in native.c
 
     def __init__(self, system, engine='skeleton', tolerance=1e-12, leaf=150, separation=SEPARATION,
                  quadrature=None, threads=4, near=None, tree=None):
         started = time.perf_counter()
         self.system, self.n = system, system.n
         self.pool = Pool(threads)
+        self.programs = {}
         points = np.unique(np.round(system.coordinates, 12), axis=0)
         # Coincident densities share points, so keep the leaf in points.
         self.leaf = int(round(leaf*max(1., self.n/len(points))))
@@ -588,6 +591,8 @@ class FMM:
         return result
 
     def apply_ordered(self, x):
+        if self.compiled:
+            return native.product(self, x)
         if x.shape[1] <= 2 and x.dtype == np.complex128 and self.flat_products:
             return self._apply_sparse(x)
         with self.pool.team():
@@ -629,6 +634,12 @@ class FMM:
 
     def adjoint(self, x):
         """A^H @ x in the solver's ordering (condition estimates only)."""
+        if self.compiled:
+            x = np.conj(np.asarray(x))
+            y = native.product(self, x[self.order].reshape(self.n, -1), transposed=True)
+            result = np.empty_like(y)
+            result[self.order] = y.conj()
+            return result.reshape(x.shape)
         x = np.conj(np.asarray(x))
         vector = x.ndim == 1
         x = np.ascontiguousarray((x[:, None] if vector else x)[self.order])

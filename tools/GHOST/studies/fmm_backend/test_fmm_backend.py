@@ -13,14 +13,19 @@ import scipy.linalg as la
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from systems import capture, dense_matrix, study_scope
 import krylov
+import native
 import pipeline
 from fmm import FMM
-from precondition import HODLR, LU
+from precondition import CrossSampler, HODLR, LU
 from toeplitz import Row, Toeplitz
 
 
 def noise(rng, *shape):
     return rng.standard_normal(shape)+1j*rng.standard_normal(shape)
+
+
+def error(value, exact):
+    return abs(value-exact).max()/abs(exact).max()
 
 
 class Translations(unittest.TestCase):
@@ -89,6 +94,42 @@ class Operators(unittest.TestCase):
         self.check('duct', .5, 'TE', degree=3)
 
 
+class Compiled(unittest.TestCase):
+    """native.c against exact matrices and against the Python traversals."""
+    def test_products_levels_and_inverse(self):
+        rng = np.random.default_rng(4)
+        with study_scope():
+            for name, polarization, engine in (('duct', 'TE', 'spectral'), ('glass', 'TM', 'skeleton')):
+                with self.subTest(name=name, engine=engine):
+                    system = capture(name, 1, polarization)
+                    a, f = dense_matrix(system), FMM(system, engine, 1e-12)
+                    f.compiled = True
+                    x = noise(rng, f.n, 5)
+                    self.assertLess(error(f @ x, a @ x), 1e-11)
+                    self.assertLess(error(f @ x[:, 0], a @ x[:, 0]), 1e-11)
+                    self.assertLess(error(f.adjoint(x), a.conj().T @ x), 1e-11)
+                    sampler, b, t = CrossSampler(f), a[np.ix_(f.order, f.order)], f.tree
+                    for level in range(sampler.depth):
+                        part = np.zeros_like(b)
+                        for k in np.flatnonzero(t.level == level):
+                            if t.left[k] >= 0:
+                                left = slice(t.start[t.left[k]], t.stop[t.left[k]])
+                                right = slice(t.start[t.right[k]], t.stop[t.right[k]])
+                                part[left, right], part[right, left] = b[left, right], b[right, left]
+                        self.assertLess(error(sampler.product(level, x), part @ x), 1e-11)
+                        self.assertLess(error(sampler.product(level, x, adjoint=True), part.conj().T @ x), 1e-11)
+                    inverse = HODLR(f, 1e-8, np.complex128)
+                    compiled = inverse(x)
+                    f.compiled = False
+                    python = inverse(x)
+                    self.assertLess(error(compiled, python), 1e-7)
+                    # Equally good approximate inverses, whatever the tolerance achieves here.
+                    self.assertLess(error(a @ compiled, x), 1.01*error(a @ python, x))
+
+    def test_portable_build_loads(self):
+        self.assertTrue(native.build(portable=True).exists())
+
+
 class Groupings(unittest.TestCase):
     def test_every_grouping_returns_the_same_solutions(self):
         system = capture('kite', .7, 'TM')
@@ -111,7 +152,7 @@ class Groupings(unittest.TestCase):
 class WholeSweep(unittest.TestCase):
     def test_production_gate_and_dense_fields(self):
         _, wanted = pipeline.run('kite', .8, 'dense', 40)
-        for profile in ('fast', 'lean'):
+        for profile in ('fast', 'lean', 'compiled'):
             with self.subTest(profile):
                 report, fields = pipeline.run('kite', .8, 'fmm', 40, settings=dict(profile=profile, leaf=60))
                 self.assertTrue(report['gate'])

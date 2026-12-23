@@ -173,6 +173,7 @@ class FMMOperator(FMM):
 
     def __init__(self, oracle, coordinates, radius, settings, events, threads, near=None, tree=None):
         self.settings, self.events, self.coordinates = settings, events, coordinates
+        self.compiled = settings['compiled']
         self.evidence = {}
         super().__init__(_Bound(oracle, coordinates, radius), settings['engine'], settings['fmm_tolerance'],
                          settings['leaf'], threads=threads, near=near, tree=tree)
@@ -192,13 +193,14 @@ class _Bound:
         self.n, self.media = oracle.n, media_of(oracle)
 
 
-# ``fast`` stores every translation, ``lean`` regenerates them for each product.
+# ``fast`` stores every translation, ``lean`` regenerates them for each product,
+# and ``compiled`` is ``lean`` with its traversals run by ``native.c``.
 # ``paired`` evaluates the TE and TM near fields in one pass, which holds both
 # operators in memory during the first solve.
 FAST = dict(engine='skeleton', fmm_tolerance=1e-12, leaf=150, inverse_tolerance=1e-8,
-            inverse_dtype=np.complex128, tolerance=3e-15, width=64, paired=True)
+            inverse_dtype=np.complex128, tolerance=3e-15, width=64, paired=True, compiled=False)
 LEAN = dict(FAST, engine='spectral')
-PROFILES = dict(fast=FAST, lean=LEAN)
+PROFILES = dict(fast=FAST, lean=LEAN, compiled=dict(LEAN, compiled=True))
 
 
 @contextmanager

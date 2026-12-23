@@ -11,6 +11,7 @@ import scipy.linalg as la
 from scipy import sparse
 from scipy.sparse.linalg import splu
 
+import native
 from toeplitz import Row
 
 
@@ -92,6 +93,7 @@ class CrossSampler:
     """Products with the off-diagonal blocks of every node at one tree level."""
     def __init__(self, fmm):
         self.fmm = fmm
+        self.programs = {}
         tree = fmm.tree
         self.depth = int(tree.level.max())
 
@@ -156,6 +158,8 @@ class CrossSampler:
         return y
 
     def _product(self, level, x, adjoint):
+        if self.fmm.compiled:
+            return native.level_product(self, level, x, adjoint)
         f = self.fmm
         m = x.shape[1]
         first, second = (f.sizes[1], f.sizes[0]) if not adjoint else (f.sizes[0], f.sizes[1])
@@ -221,7 +225,7 @@ class HODLR:
         rng = np.random.default_rng(seed)
         sampler = CrossSampler(fmm)
         self.blocks = {}
-        self.traversals = 0
+        self.traversals, self.program = 0, None
         guess = 32
         for level in range(sampler.depth-1, -1, -1):
             nodes = [k for k in np.flatnonzero(tree.level == level) if tree.left[k] >= 0]
@@ -313,6 +317,12 @@ class HODLR:
 
     def _sweep(self, z):
         """Apply the inverse built so far to tree-ordered z in place."""
+        if self.fmm.compiled and self.dtype == np.complex128:
+            if self.program is None or self.program[0] != len(self.steps):
+                self.program = len(self.steps), *native.sweep_program(self.leaves, self.steps, self.fmm.pool.workers)
+            _, program, height = self.program
+            program.run(self.fmm.pool, [z, np.empty((height, z.shape[1]), complex)])
+            return
         def leaf(t):
             s, e, factor = t
             z[s:e] = factor.solve(z[s:e])

@@ -93,7 +93,7 @@ def main():
     settings = dict(profile=a.profile)
     for item in a.set:
         key, value = item.split('=')
-        settings[key] = getattr(np, value) if key == 'inverse_dtype' else value if key == 'engine' else value == 'True' if key == 'paired' else (
+        settings[key] = getattr(np, value) if key == 'inverse_dtype' else value if key == 'engine' else value == 'True' if key in ('paired', 'compiled') else (
             int(value) if key in ('leaf', 'width') else float(value))
     report, fields = run(a.geometry, a.frequency, a.method, a.angles, a.threads, a.degree, a.density, a.batch,
                          not a.no_condition, a.compression, settings)
