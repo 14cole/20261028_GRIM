@@ -9,6 +9,8 @@ under ``--refs`` by the first dense run. Without one (too large for dense LU)
 the H-matrix at its default 1e-12 is the reference. Run it on a quiet machine:
 the load average at the start of each run is recorded. ``skeleton@1e-7`` is one
 solve at that tolerance, returned whatever its error estimate.
+``hmatrix-batch64`` is the default backend with 64 instead of 256 angles at a
+time, as the skeleton solver takes at most 128.
 """
 import argparse
 import json

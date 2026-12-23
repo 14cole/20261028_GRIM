@@ -10,6 +10,8 @@ without touching the package.
 Cases are the names of scripts/benchmark_twod_asymmetric.py, or
 ``airfoil:GHZ``, ``foil:GHZ``, ``kite:GHZ``, ``blob:GHZ``, ``trap:GHZ`` ... for
 the same shape at another frequency. ``airfoil`` is the unmodified geometry.
+``layers:GHZ``, ``plates:GHZ`` and ``comb:GHZ`` are crowded scenes of this study
+(``crowded``), 4, 2 and 6 wavelengths long at 1 GHz.
 """
 import argparse
 import importlib.util
@@ -27,9 +29,34 @@ sys.path[:0] = [str(ROOT), str(ROOT/'scripts')]
 LEVELS = (30, 40, 50, 60)
 
 
+def crowded(name):
+    """Scenes with much contour in little space: a body under three coats, eight plates side by side, a comb."""
+    from ghost_backend.geometry.io import build_geometry_snapshot, parse_geometry
+    unit = .299792458
+
+    def box(width, height, y=0.):
+        return np.array([[-width/2, y-height/2], [-width/2, y+height/2], [width/2, y+height/2], [width/2, y-height/2]])
+    if name == 'layers':
+        parts = [('3 0 0 1 0', box(4.3, 1.3)), ('5 0 0 1 2', box(4.2, 1.2)), ('5 0 0 2 3', box(4.1, 1.1)), ('4 0 0 3 0', box(4, 1))]
+    elif name == 'plates':
+        parts = [('2 0 0 0 0', box(2, .02, .06*i)) for i in range(8)]
+    else:
+        teeth = [[.3*i+dx, y] for i in range(20) for dx, y in ((0, .2 if i else 0), (0, 3), (.18, 3), (.18, .2 if i < 19 else 0))]
+        parts = [('2 0 0 0 0', np.array(teeth))]
+    text = 'Title: %s\n\n' % name
+    for i, (properties, points) in enumerate(parts):
+        points = points*unit
+        rows = ['%.12g %.12g %.12g %.12g' % (*a, *b) for a, b in zip(points, np.roll(points, -1, 0))]
+        text += 'Segment: s%d %s\nproperties: %s\n%s\n\n' % (i, properties[0], properties, '\n'.join(rows))
+    text += 'IBCS_Resistances:\n\nDielectrics:\n1 4 -.2 1 0\n2 2.5 -.04 1.3 -.02\n3 3 -.1 1 0\n'
+    return build_geometry_snapshot(*parse_geometry(text))
+
+
 def snapshot(case):
     import benchmark_twod_asymmetric as b
     name, _, value = case.partition(':')
+    if name in ('layers', 'plates', 'comb'):
+        return crowded(name), None, float(value or 1), 'meters'
     if not value:
         return b.geometry(name)
     if name == 'airfoil':

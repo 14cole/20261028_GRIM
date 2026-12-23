@@ -243,6 +243,7 @@ def main():
                            backend=meta['linear_backend'], cpu=round(seconds, 2),
                            estimate_db=[e.get('estimated_error_db') for e in evidence],
                            likely_db=[e.get('likely_error_db') for e in evidence],
+                           norms_db=[e.get('error_from_norms_db') for e in evidence],
                            bound=[e.get('sampled_error_bound') for e in evidence],
                            tolerance=[e.get('tolerance') for e in evidence],
                            solves=[e.get('solves') for e in evidence],

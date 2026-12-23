@@ -2,7 +2,7 @@
 from ghost_backend.execution.options import temporary_directory
 from ghost_backend.execution.options import environment_value
 from ghost_backend.execution.memory_budget import payload_bytes
-import os,tempfile,time
+import math,os,tempfile,time
 import numpy as np
 from ghost_backend.execution.metrics import timed_stage
 
@@ -79,15 +79,16 @@ def planned_forecast(n, d, count, batch, threads, resources, safety=1., floor_gb
     from ghost_backend.execution.memory_budget import current
     from ghost_backend.twod.solver import _solve_memory_limit_gb
     if resources.get('skeleton_storage') and not submission_planning and skeleton_fields.selected():
-        reservation = skeleton_fields.room(current())
-        plan = skeleton_fields.forecast(n, d, count, batch, threads, resources, reservation)
-        if plan['peak_bytes'] <= reservation:
-            return plan
         others = {key: value for key, value in resources.items() if key != 'skeleton_storage'}
         other = planned_forecast(n, d, count, batch, threads, others, safety, floor_gb,
                                  live_residency_bytes=live_residency_bytes)
-        if other['peak_bytes'] >= plan['peak_bytes'] or not other.get('storage_fits', True):
-            return plan
+        # It is there to save memory: with fewer threads if need be, or not at all.
+        reservation = skeleton_fields.room(current())
+        needed = other['peak_bytes'] if other.get('storage_fits', True) else math.inf
+        cap = max(needed, skeleton_fields.SMALL)
+        plan = skeleton_fields.forecast(n, d, count, batch, threads, resources, min(reservation, cap))
+        if plan['peak_bytes'] <= max(needed, min(reservation, cap)):
+            return dict(plan, alternative_peak_bytes=cap)
         return dict(other, skeleton_declined='The skeleton solver needs {:.2f} GiB, the default operator {:.2f} GiB; '
                     '{:.2f} GiB are available.'.format(*(x/GIB for x in (plan['peak_bytes'], other['peak_bytes'], reservation))))
     if (resources.get('hmatrix_pressure_candidate') is not None

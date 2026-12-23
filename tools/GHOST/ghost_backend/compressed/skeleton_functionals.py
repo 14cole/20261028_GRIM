@@ -133,7 +133,7 @@ def _regional(oracle, ids, E, L):
     interfaces, dofs = layout['ifaces'], layout['dof_map']
     gammas = couplings(mesh, layout)
     identity, nn = np.arange(oracle.n), len(mesh.nodes)
-    one, zero = np.ones(ids.shape, complex), np.zeros(ids.shape, complex)
+    everything = ids, E, L
     media = []
     for rid, members in layout['region_ifaces'].items():
         props = layout['region_props'][rid]
@@ -142,19 +142,21 @@ def _regional(oracle, ids, E, L):
         for mi in members:
             f = interfaces[mi]
             rm, rp, nodes = f['r_m'], f['r_p'], np.asarray(f['nodes'])
-            mask = np.asarray(f['mask'])[:, None]
+            mine = np.flatnonzero(f['mask'])        # its panels only: there may be many interfaces
+            ids, E, L = (x[mine] for x in everything)
+            one, zero = np.ones(ids.shape, complex), np.zeros(ids.shape, complex)
 
             def place(offset):
                 full = np.full(nn, -1, int); full[nodes] = offset + np.arange(len(nodes))
-                return np.where(mask, full[ids], -1)
+                return full[ids]
             if rm < 0 or rp < 0:
                 where = place(dofs[mi, 'plus' if rm < 0 else 'minus'][0])
                 nodal = np.zeros(nn, complex); nodal[nodes] = f['robin_alpha']
                 nodal = nodal[ids]
-                element = f['robin_alpha_elements'][:, None]*one
+                element = f['robin_alpha_elements'][mine, None]*one
                 pec = (np.abs(nodal) <= EPS) if pol == 'TM' else np.zeros(ids.shape, bool)
                 # Decided alike for both polarizations: they share their media.
-                split |= two_laws(f, ids)
+                split |= two_laws(f, everything[0])
                 nodal = np.where(np.abs(nodal) > EPS, nodal, 0)
                 base.append((where, E, L, np.where(pec, 1, element), np.where(pec, 0, one)))
                 trace_rows.append((where, E, L, np.where(pec, 1, nodal), np.where(pec, 0, one)))
@@ -167,7 +169,7 @@ def _regional(oracle, ids, E, L):
             single.append((place(dofs[mi, 'minus' if rm == rid else 'plus'][0]), E, L, one, zero))
             if (mi, rid) in gammas:
                 cc = _source_columns(layout, mi, rid, identity, nn)
-                double.append((np.where(mask, cc[ids], -1), E, L, zero, gammas[mi, rid]*one))
+                double.append((cc[ids], E, L, zero, gammas[mi, rid]*one))
         first = Medium(props['k'], bool(props['has_incident']))
         first.rows, first.cols = base, single + ([] if split else double)
         media.append(first.freeze(oracle.n))

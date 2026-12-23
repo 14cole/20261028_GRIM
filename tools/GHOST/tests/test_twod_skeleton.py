@@ -3,6 +3,8 @@ import json
 import os
 from pathlib import Path
 import sys
+import threading
+import time
 from types import SimpleNamespace
 import unittest
 from unittest.mock import patch
@@ -17,6 +19,7 @@ sys.path[:0] = [str(ROOT), str(ROOT/'scripts')]
 from ghost_backend.compressed import skeleton as sk, skeleton_fields
 from ghost_backend.compressed.skeleton_functionals import media_of
 from ghost_backend.execution.options import execution_scope
+from ghost_backend.twod.operators import get_assembly_threads
 from ghost_backend.twod.samples import compact_samples
 from ghost_backend.twod.solver import solve_bistatic_rcs_2d, solve_monostatic_rcs_2d
 
@@ -198,6 +201,42 @@ class LinearAlgebra(unittest.TestCase):
         leaves = [tree.members(c) for c in np.flatnonzero(tree.left < 0)]
         self.assertEqual(sum(np.any((x >= 250) & (x < 400)) for x in leaves), 1)
         self.assertTrue(all(len(x) <= 128 or len(x) == 150 for x in leaves), [len(x) for x in leaves])
+
+
+    def test_price_of_separating_panels(self):
+        rng = np.random.default_rng(5)
+        for n in (1, 40, 200):
+            at, length = rng.random((n, 2)), np.round(10.**rng.uniform(-3, -.5, n), 2)+.01
+            media = [rng.random(n) < .6 for _ in range(3)]
+            price = np.zeros((n, n))
+            for a, b, cost in zip(*sk.facing(at, length, media)):
+                price[a, b] += cost; price[b, a] += cost
+            gap = np.hypot(*(at[:, None]-at).T)
+            larger = np.maximum(length[:, None], length)
+            shared = sum(np.outer(m, m) for m in np.array(media, float))*~np.eye(n, dtype=bool)
+            expected = shared*np.outer(length, length)/np.maximum(gap, .5*larger)**2*(gap <= sk.SIGHT*larger)
+            np.testing.assert_allclose(price, expected, atol=1e-12)
+        self.assertEqual(sk.SIGHT, 8)
+
+    def test_estimate_from_norms_needs_no_sample_of_the_resonator(self):
+        # Ten unknowns with a nearly singular block, none of them sampled.
+        rng = np.random.default_rng(6)
+        n, few = 600, 60
+        a = np.eye(n)+.3*random_matrix(rng, n, n)/n**.5
+        a[-1] = a[-2]+1e-6*a[-1]
+        error, b, c = 1e-13*random_matrix(rng, n, n), random_matrix(rng, n, 5), random_matrix(rng, n, 5)
+        x, z = la.solve(a, b), la.solve(a.T, c)
+        true = np.abs(np.sum(z*(error @ x), 0))
+        self.assertLess(true.max()/np.abs(np.sum(c*x, 0)).max(), 1e-4)      # still first order
+        at = np.sort(rng.choice(n-10, few, replace=False))
+        nothing, size = np.zeros((few, 5)), lambda x: np.linalg.norm(x, axis=0)
+        estimate = sk.Estimate(error[np.ix_(at, at)], np.full((few, 1), n/few), np.ones(few), (5,), n,
+                               np.ones(few, bool), np.linalg.norm(la.inv(a)), 0.)
+        estimate.fields(np.arange(5), x[at], nothing, z[at], nothing, size(x), size(z))
+        self.assertLess(estimate.size.max(), .01*true.max())
+        self.assertTrue(np.all(estimate.whole > .5*true), (estimate.whole, true))
+        self.assertLess(estimate.whole.max(), 30*true.max())
+        self.assertTrue(.5 < estimate.shift/np.linalg.norm(la.solve(a, error)) < 2)
 
 
 class Kernels(unittest.TestCase):
@@ -416,7 +455,7 @@ class Formulations(unittest.TestCase):
         with patch.object(skeleton_fields, 'condition_limit', lambda: np.inf):
             _, meta = solve(case, .75, 'skeleton', 3, condition=True)
         self.assertEqual(meta['linear_backend'], 'cpu_skeleton')
-        self.assertTrue(.5 < meta['condition_est_max']/exact < 10, (meta['condition_est_max'], exact))
+        self.assertTrue(1 < skeleton_fields.DOUBT*meta['condition_est_max']/exact < 10, (meta['condition_est_max'], exact))
 
     def test_condition_estimate(self):
         # A sample can miss the worst unknown, hence the loose lower end.
@@ -439,6 +478,28 @@ class Formulations(unittest.TestCase):
                 ratio = (meta['channel_metadata'][channel]['condition_est_max']
                          / dense['channel_metadata'][channel]['condition_est_max'])
                 self.assertTrue(.3 < ratio < 2.5, (name, channel, ratio))
+
+    def test_norms_from_random_sums(self):
+        # Four random loads and sums over all unknowns, against every unknown and the dense inverse.
+        ratios, real = [], sk.Estimate.fields
+
+        def fields(estimate, at, density, gap, adjoint, output, size, adjoint_size):
+            for exact, sums in ((density, size), (adjoint, adjoint_size)):
+                ratios.append(np.sqrt(np.mean(sums**2)/np.mean(np.sum(np.abs(exact)**2, 0))))
+            real(estimate, at, density, gap, adjoint, output, size, adjoint_size)
+        for name in ('coated conductor', 'layers', 'zones'):
+            change, made = observed(tracers=10**6)
+            case = scene(SCENES[name], IMPEDANCES, DIELECTRICS)
+            with change, patch.object(sk.Estimate, 'fields', fields):
+                solve(case, 1., 'skeleton')
+            solver, every = made[0], np.arange(made[0].n)
+            for index in range(2):
+                row, col = solver.unit[index]
+                use = solver.active[index]
+                dense = (solver._coefficients(every, every, index)/row[:, None]/col)[np.ix_(use, use)]
+                ratios.append(solver.error[index].inverse/np.linalg.norm(la.inv(dense)))
+        self.assertGreater(len(ratios), 12)
+        self.assertTrue(.25 < min(ratios) and max(ratios) < 3, ratios)
 
     def test_memory_plan_covers_the_last_system(self):
         plans, real = [], skeleton_fields.forecast
@@ -570,7 +631,8 @@ class Scenes(unittest.TestCase):
             fields, meta = solve(case, frequency, 'skeleton', angles=angles[0], receivers=angles[1])
             self.assertEqual((meta['linear_backend'], evidence_of(meta)['solves']), ('cpu_skeleton', 1))
             error = error_db(fields, reference)
-            self.assertLess(error.max(), 2e-5)      # up to 11 times the estimate
+            self.assertLess(error.max(), 2e-5)
+            self.assertTrue(np.all(error < 3*np.array(evidence_of(meta)['error_from_norms_db'])))
 
     def test_poor_candidates_are_completed(self):
         # One value and one slope per panel do not determine its moments; no error estimate is needed to see that.
@@ -620,22 +682,51 @@ class Scenes(unittest.TestCase):
         self.assertTrue(len(i) and np.all(np.any([u[i] & u[j] for u in used], axis=0) | panel))
         self.assertTrue(np.all(np.isin(j*solver.n+i, i*solver.n+j)))      # symmetric
 
+    def test_close_panels_medium_by_medium(self):
+        # Two layers thinner than a panel: the conductor and the outer face are close, but share no medium.
+        w = .299792458
+        case = scene([('4 0 0 1 0', box(w, .1*w)), ('5 0 0 2 1', box(1.01*w, .11*w)), ('3 0 0 2 0', box(1.02*w, .12*w))],
+                     (), DIELECTRICS)
+        change, made = observed(leaf=16)
+        with change:
+            solve(case, 1., 'skeleton')
+        s, p = made[0], made[0].panels
+        count = len(p.length)
+        a, b = np.divmod(np.arange(count**2), count)
+        close = (sk._segment_distance(p.p0[a], p.p1[a], p.p0[b], p.p1[b])
+                 < np.maximum(s.extent[a], s.extent[b])).reshape(count, count).astype(float)
+        touch = np.zeros((len(s.media[0]), s.n, count))
+        for media in s.media:
+            for m, medium in enumerate(media):
+                for f in (medium.row, medium.col):
+                    touch[m, np.repeat(np.arange(s.n), np.diff(f['ptr'])), f['elem']] = 1
+        apart = s.leaf_of[:, None] != s.leaf_of
+        by_medium = sum(t @ close @ t.T for t in touch) > 0
+        together = touch.max(0)
+        expected = (by_medium | (together @ together.T > 0)) & apart
+        found = np.zeros((s.n, s.n))
+        np.add.at(found, (np.repeat(np.arange(s.n), np.diff(s.near_ptr)), s.near_j), 1)
+        np.testing.assert_array_equal(found, expected)
+        self.assertGreater(np.sum((together @ close @ together.T > 0) & apart), 1.05*expected.sum())
+
     def test_places_where_panels_meet(self):
         square, third = box(.2, .2), [.3*np.array([np.cos(t), np.sin(t)]) for t in np.deg2rad([90, 210, 330])]
         touching = scene([('2 0 0 0 0', square), ('2 0 0 0 0', square+[.2, .2])])
         star = scene([('5 0 0 1 2', [[0, 0], third[0]], False),
                       ('3 0 0 1 0', [[0, 0], third[1], [-.5, .2], third[0]], False),
                       ('3 0 0 2 0', [third[0], [.5, .2], third[2], [0, 0]], False)], (), DIELECTRICS)
-        for case, place in ((touching, [.1, .1]), (star, [0, 0])):
+        for case, places in ((touching, [[.1, .1]]), (star, [[0, 0], third[0]])):
             change, made = observed()
             with change:
                 solve(case, 1., 'skeleton')
-            there = np.hypot(*(made[0].xy-place).T) < 1e-9
+            away = np.min([np.hypot(*(made[0].xy-place).T) for place in places], axis=0)
+            there = away < 1e-9
             special, junction = made[0]._singular_places()
             self.assertTrue(there.any() and special[there].all())
-            self.assertTrue(junction[there].all() and junction.sum() < 3*there.sum())
-            self.assertTrue(made[0].tracer[there].all())        # with certainty
-            self.assertTrue(np.all(made[0].weight[np.isin(made[0].tracers, np.flatnonzero(there))] == 1))
+            self.assertTrue(junction[there].all() and np.sum(junction & ~there) > 2)     # the panels that meet
+            self.assertLess(away[junction].max(), 1.01*made[0].panels.length.max())
+            self.assertTrue(made[0].tracer[junction].all())     # with certainty
+            self.assertTrue(np.all(made[0].weight[np.isin(made[0].tracers, np.flatnonzero(junction))] == 1))
 
     def test_sample_does_not_alias_with_the_unknowns(self):
         # Traces and fluxes alternate along the tree of a smooth, evenly meshed body.
@@ -675,7 +766,7 @@ class Scenes(unittest.TestCase):
 
     def test_tiny_bodies(self):
         # Within one leaf they are exact, and no cut passes through them.
-        self.check(scene([('3 0 0 1 0', box(1e-5, 1e-5, x)) for x in (0., .4)], (), DIELECTRICS))
+        self.check(scene([('3 0 0 1 0', box(1e-5, 1e-5, x)) for x in (0., .4)], (), DIELECTRICS), limits=dict(condition_est_max=1e9))
 
         def ring(sides, radius):
             turn = -2*np.pi*np.arange(sides)/sides
@@ -708,18 +799,21 @@ class Scenes(unittest.TestCase):
 
 class Acceptance(unittest.TestCase):
     """Which solves are returned, repeated or replaced, with a solver of given error and residual."""
-    def attempts(self, cautious=1e-6, factor=.1, residual=1e-9, rounding=1e-16, limit=None, **environment):
+    def attempts(self, cautious=1e-6, factor=.1, residual=1e-9, rounding=1e-16, limit=None, whole=1e-6, shift=1e-6,
+                 **environment):
         """((tolerance, finer) of every solve, accepted) for a cautious error in dB.
 
-        ``cautious`` and ``residual`` may differ between the polarizations.
+        ``cautious``, ``residual``, ``whole`` (the error from norms in dB) and ``shift``
+        may differ between the polarizations.
         """
-        seen, size = [], 10**(np.broadcast_to(cautious, 2)/20)-1
+        seen, (size, norms) = [], (10**(np.broadcast_to(x, 2)/20)-1 for x in (cautious, whole))
 
         class Stub:
             def __init__(self, *args, tol, finer, **kwargs):
                 seen.append((tol, finer))
                 self.stats, self.condition = dict(elimination_error=1e-16), [1.]
-                self.error = [SimpleNamespace(size=np.full(3, x), factor=factor, bound=1.) for x in size]
+                self.error = [SimpleNamespace(size=np.full(3, x), factor=factor, bound=1., whole=np.full(3, y), shift=z)
+                              for x, y, z in zip(size, norms, np.broadcast_to(shift, 2))]
                 self.residual = [np.full(3, x) for x in np.broadcast_to(residual, 2)]
                 self.stats['elimination_error'] = rounding
                 self.workers = self.batch = 1
@@ -743,6 +837,18 @@ class Acceptance(unittest.TestCase):
         # The corrected estimate would pass, the plain one times ten does not.
         for cautious in (1.01e-5, (1.01e-5, 0), (0, 1.01e-5)):
             self.assertEqual(self.attempts(cautious=cautious), ([(1e-10, 0), (1e-11, 2)], False))
+
+    def test_error_from_norms_decides(self):
+        # A resonator that the sample missed.
+        for whole in (3.4e-5, (3.4e-5, 0), (0, 3.4e-5)):
+            self.assertEqual(self.attempts(whole=whole), ([(1e-10, 0), (1e-11, 2)], False))
+        self.assertEqual(self.attempts(whole=3.3e-5), ([(1e-10, 0)], True))
+
+    def test_change_of_the_inverse_decides(self):
+        # First-order estimates mean nothing beyond.
+        for shift in (.11, (.11, 0), (0, .11), np.nan):
+            self.assertEqual(self.attempts(shift=shift), ([(1e-10, 0), (1e-11, 2)], False))
+        self.assertEqual(self.attempts(shift=.09), ([(1e-10, 0)], True))
 
     def test_residual_decides(self):
         for residual in (5.1e-7, (5.1e-7, 0), (0, 5.1e-7)):
@@ -863,13 +969,17 @@ class Fallback(unittest.TestCase):
             self.assertLess(error_db(fields, self.reference).max(), 1e-7)
 
     def test_sharp_resonances_are_left_to_the_default_operator(self):
-        # Also when nobody asked for the condition number.
-        with patch.object(skeleton_fields, 'RESONANT', 10.):
-            fields, meta = solve('kite3', 1., 'skeleton')
-            self.assertEqual(solve('kite3', 1., 'skeleton', condition=True)[1]['linear_backend'], 'cpu_skeleton')
-        self.assertEqual(meta['linear_backend'], self.default)
-        self.assertTrue(any('Sampled condition number' in x for x in meta['information']), meta['information'])
-        self.assertLess(error_db(fields, self.reference).max(), 1e-8)
+        # The norms are large there; nobody has to ask for a condition number.
+        real = sk.Estimate.fields
+
+        def fields(estimate, at, density, gap, adjoint, output, size, adjoint_size):
+            real(estimate, at, density, gap, adjoint, output, 1e5*size, 1e5*adjoint_size)
+        with patch.object(sk.Estimate, 'fields', fields):
+            for condition in (False, True):
+                fields_, meta = solve('kite3', 1., 'skeleton', condition=condition)
+                self.assertEqual(meta['linear_backend'], self.default)
+                self.assertTrue(any('dB from norms' in x for x in meta['information']), meta['information'])
+                self.assertLess(error_db(fields_, self.reference).max(), 1e-8)
 
     def test_quality_limit_of_one_polarization(self):
         from ghost_backend.twod.solver import (solve_bistatic_rcs_2d_single_polarization,
@@ -915,7 +1025,13 @@ class Fallback(unittest.TestCase):
                      limits=[('condition_est_max', 1.1*exact)])[1]
         self.assertEqual(meta['linear_backend'], usual['linear_backend'])
         self.assertAlmostEqual(meta['condition_est_max']/exact, 1, 6)
-        self.assertTrue(any('Sampled condition number' in x for x in meta['information']), meta['information'])
+        self.assertTrue(any('Estimated condition number' in x for x in meta['information']), meta['information'])
+
+    def test_memory_error(self):
+        # Another operator may need less, and is priced first.
+        def fail(fields):
+            raise MemoryError('Unable to allocate')
+        self.replaced('MemoryError: Unable to allocate', fail)
 
     def test_memory_of_the_machine(self):
         # Less than the reservation once the process has grown; the interpreter counts once.
@@ -934,13 +1050,19 @@ class Fallback(unittest.TestCase):
         with patch.object(skeleton_fields, 'forecast', forecast):
             solve('kite3', 1., 'skeleton')
             usual = plans[0]
-            change, made = observed()
+            assembly = []
+
+            def look(solver):
+                leaf = solver._leaf
+                solver._leaf = lambda c: (assembly.append((solver.workers, get_assembly_threads())), leaf(c))
+            change, made = observed(look)
             self.assertEqual(usual['process_baseline_bytes'], skeleton_fields.BASELINE)
             if usual['workers'] > 1:            # a machine with one core has no thread to spare
                 with change, patch.object(skeleton_fields, 'room', lambda ledger, grown=0: usual['peak_bytes']-1):
                     _, meta = solve('kite3', 1., 'skeleton')
                 self.assertEqual((plans[-1]['workers'], meta['linear_backend']), (usual['workers']-1, 'cpu_skeleton'))
                 self.assertEqual([solver.workers for solver in made], [usual['workers']-1])
+                self.assertEqual(set(assembly), {(usual['workers']-1, 1)})
 
     def test_memory_of_tiny_panels(self):
         # A finely faceted nose: all its panels are neighbours, which only the solver finds out.
@@ -970,6 +1092,44 @@ class Fallback(unittest.TestCase):
             _, meta = solve(case, 1., 'skeleton', threads=1)
         self.assertNotEqual(meta['linear_backend'], 'cpu_skeleton')
         self.assertTrue(any('unknowns beside each other' in x for x in meta['information']), meta['information'])
+
+    def test_memory_of_the_search_for_neighbours(self):
+        # The limit holds for every degree and kind of body.
+        import tracemalloc
+        from ghost_backend.compressed.skeleton_functionals import Unsupported
+        plain, limits = ('2 -30 0 0 0', box(6., .3, 1., -1.)), []       # many panels with fewer unknowns
+        for kind, degree, count, others in (('2 0 0 0 0', 1, 900, []), ('3 0 0 1 0', 3, 250, []), ('3 0 0 1 0', 3, 250, [plain])):
+            made, a = [], np.linspace(-np.pi/2, np.pi/2, count)
+            nose = np.vstack([np.column_stack([-.02*np.cos(a), .02*np.sin(a)]), [[2, .02], [2, -.02]]])*.299792458
+
+            class Stop(Exception):
+                pass
+
+            class Kept(sk.SkeletonSolver):
+                def __init__(self, *args, **kwargs):
+                    made.append((args, kwargs))
+                    raise Stop
+            with patch.object(sk, 'SkeletonSolver', Kept), self.assertRaises(Stop):
+                solve(scene([(kind, nose), *others], (), DIELECTRICS), 1., 'skeleton', degree=degree)
+            (args, kwargs), low, high = made[0], 0, 2**34
+            while high > 1.1*low+1000:
+                middle = (low+high)//2
+                try:
+                    sk.SkeletonSolver(*args, **dict(kwargs, space=middle))
+                    high = middle
+                except Unsupported:
+                    low = middle
+            tracemalloc.start()
+            try:
+                before = tracemalloc.get_traced_memory()[0]
+                sk.SkeletonSolver(*args, **dict(kwargs, space=high))
+                peak = tracemalloc.get_traced_memory()[1]-before
+            finally:
+                tracemalloc.stop()
+            limits.append(high)
+            if not others:
+                self.assertLess(peak, high+2**23)
+        self.assertGreater(limits[2], .8*limits[1])
 
     def test_memory_of_crowded_scenes(self):
         # Plates and layers side by side: many functionals for few unknowns. Two noses share their near unknowns.
@@ -1013,25 +1173,97 @@ class Fallback(unittest.TestCase):
             self.assertTrue(.5 < first/sizes[0] < 2, (first, sizes))
 
     def test_memory_of_sizes_beyond_the_model(self):
-        # Every merge and leaf is priced before it is made.
-        with patch.object(skeleton_fields, 'foreseen', lambda *args: [20]*4):
-            for threads in (1, 2):
-                plans, real = [], skeleton_fields.forecast
+        # Every merge and leaf is priced before it is made; threads wait, or the default operator takes over.
+        real, eliminate, lock = skeleton_fields.forecast, sk.eliminate, threading.Lock()
+        with patch.object(skeleton_fields, 'foreseen', lambda *args: [20]*4), patch.object(skeleton_fields, 'LEAF', 0):
+            need = {}
+            for threads, room in ((1, np.inf), (3, np.inf), (3, 'one'), (3, 'less'), (1, 'less')):
+                plans, busy, crowd, after = [], [0], [], []
+                bytes_ = room if room == np.inf else need[1]+2**20 if room == 'one' else (need[0]+need[1])//2
 
                 def forecast(*args):
                     plans.append(real(*args))
                     return plans[-1]
-                change, made = observed()
-                with change, patch.object(skeleton_fields, 'forecast', forecast):
-                    _, meta = solve('kite3', 1., 'skeleton', threads=threads)
+
+                def counted(*args, **kwargs):
+                    with lock:
+                        busy[0] += 1
+                        crowd.append(busy[0] <= max(made[-1].workers, 1))
+                    time.sleep(.03)
+                    try:
+                        return eliminate(*args, **kwargs)
+                    finally:
+                        with lock:
+                            busy[0] -= 1
+
+                def change(solver):
+                    enter = solver.reduce
+
+                    def reduce():
+                        watch, refused = solver.watch, []
+
+                        def look(level, size):
+                            before = bool(refused)
+                            try:
+                                watch(level, size)
+                                after.append(not before)
+                            except Exception:
+                                refused.append(1)
+                                raise
+                        solver.watch = look
+                        return enter()
+                    solver.reduce = reduce
+                change, made = observed(change)
+                with change, patch.object(skeleton_fields, 'forecast', forecast), patch.object(
+                        skeleton_fields, 'room', lambda ledger, grown=0: bytes_), patch.object(sk, 'eliminate', counted):
+                    fields, meta = solve('kite3', 1., 'skeleton', threads=threads)
+                self.assertLess(error_db(fields, self.reference).max(), 1e-6)
+                self.assertTrue(all(crowd) and all(after))      # nothing starts after a refusal
+                if room == 'less':
+                    self.assertEqual(meta['linear_backend'], self.default)
+                    self.assertTrue(any('functionals' in x for x in meta['information']), meta['information'])
+                    continue
                 self.assertEqual(meta['linear_backend'], 'cpu_skeleton')
                 self.assertGreaterEqual(max(plan['final_system'] for plan in plans), made[0].stats['final'])
                 self.assertGreater(max(plan['peak_bytes'] for plan in plans), plans[0]['peak_bytes'])
-                self.assertEqual({plan['workers'] for plan in plans}, {made[0].workers})
-                with patch.object(skeleton_fields, 'room', lambda ledger, grown=0: plans[0]['peak_bytes']+2**20):
-                    _, meta = solve('kite3', 1., 'skeleton', threads=threads)
-                self.assertNotEqual(meta['linear_backend'], 'cpu_skeleton')
-                self.assertTrue(any('functionals' in x for x in meta['information']), meta['information'])
+                self.assertEqual(made[0].workers, 3 if (threads, room) == (3, np.inf) else 1)
+                if threads == 1:
+                    need = [plans[0]['peak_bytes'], max(plan['peak_bytes'] for plan in plans)]
+
+    def test_what_is_announced(self):
+        # Every leaf, and every merge with its level and the sizes of both clusters.
+        import tracemalloc
+        seen, leaves, merges = [], [], []
+
+        def change(solver):
+            leaf, parent, enter = solver._leaf, solver._parent, solver.reduce
+
+            def joined(c):
+                merges.append((int(solver.tree.level[c]), sum(sum(solver.sizes(x[c])) for x in (solver.tree.left, solver.tree.right))))
+                parent(c)
+
+            def measured(c):
+                count = len(seen)
+                tracemalloc.start()
+                try:
+                    leaf(c)
+                    leaves.append((tracemalloc.get_traced_memory()[1], max(x for _, x in seen[count:])))
+                finally:
+                    tracemalloc.stop()
+
+            def reduce():
+                watch = solver.watch
+                solver.watch = lambda level, size: (seen.append((level, size)), watch(level, size))
+                return enter()
+            solver._leaf, solver._parent, solver.reduce = measured, joined, reduce
+        change, made = observed(change)
+        with change:
+            solve('kite3', 1., 'skeleton', degree=2, threads=1)
+        self.assertEqual([x for x in seen if x[0] is not None], merges+[(0, made[0].stats['final'])])
+        self.assertEqual(sorted({level for level, _ in merges}), list(range(1, made[0].tree.level.max())))
+        self.assertEqual(len(leaves), np.sum(made[0].tree.left < 0))
+        for used, announced in leaves:
+            self.assertLess(used, 1.1*announced)
 
     def test_memory_of_a_repeated_solve(self):
         real, plans = skeleton_fields.forecast, []
@@ -1046,6 +1278,30 @@ class Fallback(unittest.TestCase):
         largest = max(plan['final_system'] for plan in plans)
         self.assertGreater(largest, 1.2*plans[0]['final_system'])
         self.assertGreater(largest, made[1].stats['final'])
+
+    def test_growth_and_sizes_are_passed_on(self):
+        # What the solver itself has taken is not missing, and a repeated solve starts from the sizes met before.
+        from ghost_backend.execution import memory_budget
+        grown, made, real, usage, rss = [], [], skeleton_fields.room, memory_budget.process_memory, [2**27]
+
+        def memory():
+            rss[0] += 2**20
+            return (rss[0], *usage()[1:])
+
+        class Admission(skeleton_fields.Admission):
+            def __init__(self, solver, sizes=(), growth=1.):
+                super().__init__(solver, sizes, growth)
+                made.append((list(sizes), self))
+
+        def room(ledger, growth=0):
+            grown.append(growth)
+            return real(ledger, growth)
+        with patch.object(skeleton_fields, 'room', room), patch.object(skeleton_fields, 'Admission', Admission), patch.object(
+                memory_budget, 'process_memory', memory), patch.object(skeleton_fields, 'foreseen', lambda *args: [20]*4):
+            solve('kite3', 1., 'skeleton', GHOST_SKELETON_TARGET_DB='1e-13')
+        self.assertGreater(max(grown), 2**20)
+        self.assertEqual(made[1][0], made[0][1].joined)
+        self.assertGreater(min(made[1][0][:2]), 100)
 
     def test_memory_admission(self):
         from ghost_backend.compressed.skeleton_functionals import Unsupported
@@ -1076,6 +1332,15 @@ class Fallback(unittest.TestCase):
             with self.assertRaisesRegex(MemoryError, 'refused'):
                 solve('kite3', 1., 'skeleton')
 
+    def test_plan_counts_relations_that_wait(self):
+        # Several levels of about one size: those above hold theirs while the last leaves are made.
+        plan = lambda **storage: skeleton_fields.forecast(5000, 10000, 361, 256, 1, dict(
+            skeleton_storage=storage, basis_width=2), 0)['peak_bytes']
+        wide, last = [1000]+[2000]*6, [1000]*6+[2000]
+        self.assertGreater(plan(joined=wide)-plan(joined=last), 16*.5*4*2000**2)
+        self.assertEqual(plan(joined=wide, kept=2**30)-plan(joined=wide), 2**30)
+        self.assertGreater(plan(joined=wide, threads=4)-plan(joined=wide), 16*2000**2)      # begun by more threads
+
     def test_plans_that_do_not_fit(self):
         # First fewer threads, then the default operator, before a job is refused.
         resources = dict(skeleton_storage=dict(joined=[2000, 1500, 1200, 900]), basis_width=2)
@@ -1089,12 +1354,26 @@ class Fallback(unittest.TestCase):
         self.assertGreater(one['peak_bytes'], 16*4.5*2000**2)
         self.assertGreater(one['peak_bytes'], plan(0, batch=1)['peak_bytes'])
         self.assertEqual(one['peak_bytes']-plan(0, count=256)['peak_bytes'], 4096*(361-256))
-        large = lambda *args: dict(one, peak_bytes=2**60)
-        with patch.object(skeleton_fields, 'forecast', large):
-            fields, meta = solve('kite3', 1., 'skeleton')
-        self.assertEqual(meta['linear_backend'], self.default)
-        self.assertLess(error_db(fields, self.reference).max(), 1e-8)
-        self.assertTrue(any('The skeleton solver needs' in x for x in meta['information']), meta['information'])
+        # A default operator that needs less, or that alone fits a small reservation.
+        for needed, small, room in ((2**60, skeleton_fields.SMALL, 2**62), (2**29, 2**40, 2**28)):
+            with patch.object(skeleton_fields, 'forecast', lambda *args: dict(one, peak_bytes=needed)), patch.object(
+                    skeleton_fields, 'SMALL', small), patch.object(skeleton_fields, 'room', lambda ledger, grown=0: room):
+                fields, meta = solve('kite3', 1., 'skeleton')
+            self.assertEqual(meta['linear_backend'], self.default)
+            self.assertLess(error_db(fields, self.reference).max(), 1e-8)
+            self.assertTrue(any('The skeleton solver needs' in x for x in meta['information']), meta['information'])
+        # Not in earnest below that size.
+        plans = []
+
+        def forecast(*args):
+            plans.append((args[-1], real(*args)))
+            return plans[-1][1]
+        real = skeleton_fields.forecast
+        for small in (0, 2**40):
+            with patch.object(skeleton_fields, 'forecast', forecast), patch.object(skeleton_fields, 'SMALL', small):
+                solve('kite3', 1., 'skeleton')
+        self.assertLess(plans[0][0], 2**30)
+        self.assertGreater(plans[-1][0], 2**30)
 
     def test_checkpoints_know_the_solver(self):
         from ghost_backend.geometry.io import build_geometry_snapshot, parse_geometry

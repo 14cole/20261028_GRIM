@@ -2,8 +2,9 @@
 
     python report.py [--charts]
 
-``results/matrix.jsonl`` and ``results/sweep.jsonl`` (methods skeleton@TOL)
-come from matrix.py, and ``results/random.jsonl`` from fuzz.py.
+``results/matrix.jsonl``, ``results/fine.jsonl`` (1801 angles) and
+``results/sweep.jsonl`` (methods skeleton@TOL) come from matrix.py, and
+``results/random.jsonl`` from fuzz.py.
 """
 import argparse
 import json
@@ -13,10 +14,13 @@ import numpy as np
 
 HERE = Path(__file__).resolve().parent
 RESULTS = HERE/'results'
-NAMES = {'dense': 'Dense LU', 'hmatrix': 'H-matrix (default)', 'hmatrix-loosened': 'H-matrix, loosened',
-         'hmatrix-single': 'H-matrix, single precision', 'skeleton': 'Skeleton'}
-COLORS = {'dense': '#9aa3ad', 'hmatrix': '#f47230', 'hmatrix-loosened': '#00b894', 'hmatrix-single': '#f2a600',
-          'skeleton': '#257de0'}
+NAMES = {'dense': 'Dense LU', 'hmatrix': 'H-matrix (default)', 'hmatrix-batch64': 'H-matrix, 64 angles at a time',
+         'skeleton': 'Skeleton'}
+VARIANTS = {'hmatrix-batch64': 'as it is, 64 angles at a time', 'hmatrix-loosened': 'loosened to 1e-8',
+            'hmatrix-single': 'single precision'}
+COLORS = {'skeleton': '#257de0', 'hmatrix': '#f47230', 'hmatrix-batch64': '#00b894', 'dense': '#6a4ce2'}
+MARKS = {'skeleton': 'o', 'hmatrix': 's', 'hmatrix-batch64': 'D', 'dense': '^'}
+CROWDED = ('layers', 'plates', 'comb')
 INK, SOFT, GRID = '#1f2933', '#5f6b7a', '#e4e8ec'
 
 
@@ -48,28 +52,60 @@ def error(row, key='db_60'):
     return max(v[key] for v in e.values()) if e else None
 
 
+def guard(row):
+    """What the skeleton solver compares with its target: ten times one estimate or three times the other."""
+    largest = lambda key: max(max(v) for v in row[key])
+    return max(10*largest('estimate_db'), 3*largest('norms_db'))
+
+
+def size(row):
+    return next(iter(row.values()))['dofs']
+
+
+def costs(title, data, methods, against):
+    """Peak memory, wall time and error of ``methods``, and how much less the skeleton solver takes than ``against``."""
+    methods = {m: name for m, name in methods.items() if any(m in row for row in data.values())}
+    against = against if against in methods and 'skeleton' in methods else None
+    print('\n### %s\n' % title)
+    print('| case | unknowns | '+' | '.join('%s: MiB / s / dB' % x for x in methods.values())
+          + (' | RAM | time |' if against else ' |'))
+    print('|---|---:|'+'---:|'*(len(methods)+2*bool(against)))
+    for case, row in sorted(data.items(), key=lambda x: size(x[1])):
+        cells = [case, '{:,}'.format(size(row))]
+        for m in methods:
+            r, e = row.get(m), m in row and error(row[m])
+            cells.append('–' if r is None else '{:,.0f} / {:,.0f} / {}'.format(
+                r['peak_mib'], r['seconds'], 'reference' if e is None else '%.0e' % e))
+        if against:
+            ratio = [row[against][k]/row['skeleton'][k] if against in row and 'skeleton' in row else None for k in ('peak_mib', 'seconds')]
+            cells += ['–' if x is None else '%.1f×' % x for x in ratio]
+        print('| '+' | '.join(cells)+' |')
+
+
 def tables():
     data = best(load('matrix.jsonl'))
+    of = lambda threads, inside: {case: row for (case, t), row in data.items()
+                                  if t == threads and inside == (case.split(':')[0] in CROWDED)}
     for threads in sorted({t for _, t in data}, reverse=True):
-        print('\n### %d thread%s\n' % (threads, 's' if threads > 1 else ''))
-        print('| case | unknowns | '+' | '.join('%s: MiB / s / dB' % NAMES[m] for m in NAMES)+' | RAM against default | time against default |')
-        print('|---|---:|'+'---:|'*(len(NAMES)+2))
-        for (case, t), row in sorted(data.items(), key=lambda x: next(iter(x[1].values()))['dofs']):
-            if t != threads:
-                continue
-            cells = []
-            for m in NAMES:
-                r = row.get(m)
-                e = r and error(r)
-                cells.append('–' if r is None else '%.0f / %.0f / %s' % (
-                    r['peak_mib'], r['seconds'], 'reference' if e is None else '%.0e' % e))
-            ratio = [row['hmatrix'][k]/row['skeleton'][k] if 'hmatrix' in row and 'skeleton' in row else np.nan
-                     for k in ('peak_mib', 'seconds')]
-            print('| %s | %d | %s | %.1f× less | %.1f× less |' % (case, next(iter(row.values()))['dofs'], ' | '.join(cells), *ratio))
+        words = '%d thread%s' % (threads, 's' if threads > 1 else '')
+        costs(words, of(threads, False), NAMES, 'hmatrix' if threads > 1 else 'hmatrix-batch64')
+        if of(threads, True):
+            costs('Crowded scenes, '+words, of(threads, True), NAMES, 'hmatrix' if threads > 1 else 'hmatrix-batch64')
+    four = {c: row for c, row in of(4, False).items() if 'hmatrix-loosened' in row}
+    if four:
+        costs('The default backend changed, 4 threads', four, VARIANTS, None)
+    fine = {case: row for (case, _), row in best(load('fine.jsonl')).items()}
+    if fine:
+        costs('1801 angles, 4 threads', fine, dict(NAMES, **VARIANTS), None)
+    plans = [(r['planned_mib']/r['peak_mib'], c, t) for (c, t), row in data.items() for m, r in row.items()
+             if m == 'skeleton' and r.get('planned_mib')]
+    if plans:
+        print('\nPlanned over measured memory of the skeleton solver: %.2f (%s, %d threads) to %.2f (%s, %d threads), median %.2f\n' % (
+            *min(plans), *max(plans), np.median([x[0] for x in plans])))
     print('\n### CPU seconds\n')
     print('| case | threads | '+' | '.join(NAMES.values())+' |')
     print('|---|---:|'+'---:|'*len(NAMES))
-    for (case, t), row in sorted(data.items(), key=lambda x: (-x[0][1], next(iter(x[1].values()))['dofs'])):
+    for (case, t), row in sorted(data.items(), key=lambda x: (-x[0][1], size(x[1]))):
         print('| %s | %d | %s |' % (case, t, ' | '.join('%.0f' % row[m]['cpu_seconds'] if m in row else '–' for m in NAMES)))
     sweep = load_sweep()
     if sweep:
@@ -84,18 +120,19 @@ def tables():
     fuzz = load('random.jsonl')
     if fuzz:
         print('\n### Random problems at default settings\n')
-        print('| family | scenes | compared with dense LU | served by the skeleton solver | median error, dB | 99 % | largest | above 1e-4 dB |')
-        print('|---|---:|---:|---:|---:|---:|---:|---:|')
+        print('| family | scenes | compared with dense LU | served by the skeleton solver | median error, dB | 99 % | largest | above 1e-4 dB | above the estimate |')
+        print('|---|---:|---:|---:|---:|---:|---:|---:|---:|')
         families = {'bodies of all kinds': (0, 10000), 'arrays of small bodies': (10000, 20000),
                     'uneven panels': (20000, 30000), 'walls about one panel thick': (30000, 10**9)}
         rows_of = {name: [r for r in fuzz if low <= r['seed'] < high and r['frequency'] == 1] for name, (low, high) in families.items()}
         rows_of['near a resonance (seed 150)'] = [r for r in fuzz if r['frequency'] != 1]
         for name, rows in rows_of.items():
-            use = [max(r['error_db']) for r in rows if r.get('backend') == 'cpu_skeleton' and 'error_db' in r]
+            served = [r for r in rows if r.get('backend') == 'cpu_skeleton' and 'error_db' in r]
+            use = [max(r['error_db']) for r in served]
             if rows:
-                print('| %s | %d | %d | %d | %.0e | %.0e | %.0e | %d |' % (name, len(rows), sum('error_db' in r for r in rows),
+                print('| %s | %d | %d | %d | %.0e | %.0e | %.0e | %d | %d |' % (name, len(rows), sum('error_db' in r for r in rows),
                       sum(r.get('backend') == 'cpu_skeleton' for r in rows), np.median(use), np.quantile(use, .99), max(use),
-                      sum(e > 1e-4 for e in use)))
+                      sum(e > 1e-4 for e in use), sum(e > max(guard(r), 1e-10) for e, r in zip(use, served))))
 
 
 def style(ax):
@@ -106,26 +143,27 @@ def style(ax):
     ax.set_axisbelow(True)
 
 
-def bars(ax, data, cases, key, title, unit):
-    methods = list(NAMES)
-    height = .155
-    for i, m in enumerate(methods):
-        for j, case in enumerate(cases):
-            r = data[case].get(m)
-            if r is None:
-                continue
-            y = j+(i-2)*(height+.015)
-            ax.barh(y, r[key], height, color=COLORS[m], label=NAMES[m] if case == cases[0] else None)
+def dots(ax, data, cases, key, title, unit):
+    """One line per case and one dot per method: lengths would say nothing on a logarithmic axis."""
+    for j, case in enumerate(cases):
+        found = {m: data[case][m][key] for m in COLORS if m in data[case]}
+        ax.plot([min(found.values()), max(found.values())], [j, j], color=GRID, linewidth=2, zorder=1, solid_capstyle='round')
+        for m, value in found.items():
+            ax.scatter(value, j, s=74, color=COLORS[m], edgecolors='white', linewidths=1.5, zorder=4 if m == 'skeleton' else 3,
+                       marker=MARKS[m], label=NAMES[m])
             if m in ('skeleton', 'hmatrix'):
-                ax.annotate(' {:,.0f}'.format(r[key]), (r[key], y), va='center', fontsize=8, color=INK)
-    ax.set_yticks(range(len(cases)), ['%s\n%s unknowns' % (c, '{:,}'.format(next(iter(data[c].values()))['dofs'])) for c in cases])
+                ax.annotate('{:,.0f}'.format(value), (value, j), xytext=(0, 9 if m == 'skeleton' else -9), textcoords='offset points',
+                            ha='center', va='bottom' if m == 'skeleton' else 'top', fontsize=8, color=INK)
+    ax.set_yticks(range(len(cases)), ['%s   %s unknowns' % (c, '{:,}'.format(size(data[c]))) for c in cases])
     ax.tick_params(axis='y', labelcolor=INK)
-    ax.invert_yaxis()
+    ax.set_ylim(len(cases)-.45, -.6)
     ax.set_xscale('log')
-    ax.xaxis.set_major_formatter(lambda x, _: '{:,.0f}'.format(x))
+    low, high = ax.get_xlim()
+    ticks = [x for d in range(-1, 7) for x in (10**d, 2*10**d, 5*10**d) if low <= x <= high]
+    ax.set_xticks(ticks, ['{:,g}'.format(x) for x in ticks]); ax.minorticks_off()
     ax.grid(axis='x', color=GRID, linewidth=.8)
     ax.set_title(title, loc='left', fontsize=11, color=INK, fontweight='bold')
-    ax.set_xlabel(unit+' (logarithmic)', fontsize=9, color=SOFT)
+    ax.set_xlabel(unit+', logarithmic scale', fontsize=9, color=SOFT)
     style(ax)
 
 
@@ -133,28 +171,29 @@ def charts():
     import matplotlib
     matplotlib.use('Agg')
     import matplotlib.pyplot as plt
-    data = {c: row for (c, t), row in best(load('matrix.jsonl')).items() if t == 4}
+    data = {c: row for (c, t), row in best(load('matrix.jsonl')).items() if t == 4 and c.split(':')[0] not in CROWDED}
     cases = [c for c in sorted(data, key=lambda c: -next(iter(data[c].values()))['dofs']) if 'skeleton' in data[c]]
-    fig, axes = plt.subplots(1, 2, figsize=(12, .74*len(cases)+1.6), sharey=True, constrained_layout=True)
-    bars(axes[0], data, cases, 'peak_mib', 'Peak memory of the process', 'MiB')
-    bars(axes[1], data, cases, 'seconds', 'Wall time, 4 threads', 'seconds')
+    fig, axes = plt.subplots(1, 2, figsize=(12, .5*len(cases)+1.7), sharey=True, constrained_layout=True)
+    dots(axes[0], data, cases, 'peak_mib', 'Peak memory of the process', 'MiB')
+    dots(axes[1], data, cases, 'seconds', 'Wall time, 4 threads', 'seconds')
     handles, labels = axes[0].get_legend_handles_labels()
-    order = [labels.index(NAMES[m]) for m in NAMES if NAMES[m] in labels]
+    order = [labels.index(NAMES[m]) for m in COLORS if NAMES[m] in labels]
     fig.legend([handles[i] for i in order], [labels[i] for i in order], loc='outside upper left', ncols=4, frameon=False, fontsize=9)
     fig.savefig(RESULTS/'cost.png', dpi=160); plt.close(fig)
 
     fuzz = [r for r in load('random.jsonl') if r.get('backend') == 'cpu_skeleton' and 'error_db' in r]
     if fuzz:
         error_ = np.maximum([max(r['error_db']) for r in fuzz], 1e-11)
-        estimate = np.maximum([max(max(v) for v in r['estimate_db']) for r in fuzz], 1e-11)
+        guarded = np.maximum([guard(r) for r in fuzz], 1e-11)
         fig, ax = plt.subplots(figsize=(6.4, 5.2), constrained_layout=True)
-        ax.scatter(estimate, error_, s=16, color=COLORS['skeleton'], alpha=.55, linewidths=0)
-        ax.axhline(1e-4, color=INK, linewidth=1); ax.axvline(1e-5, color=SOFT, linewidth=1, linestyle=(0, (4, 3)))
+        ax.scatter(guarded, error_, s=16, color=COLORS['skeleton'], alpha=.55, linewidths=0)
+        ax.axhline(1e-4, color=INK, linewidth=1); ax.axvline(1e-4, color=SOFT, linewidth=1, linestyle=(0, (4, 3)))
         ax.annotate('target: 1e-4 dB', (1.3e-11, 1.25e-4), fontsize=9, color=INK)
-        ax.annotate('estimate at which\na solve is repeated', (8e-6, 2e-11), fontsize=9, color=SOFT, ha='right')
-        ax.plot([1e-11, 1e-3], [1e-11, 1e-3], color=GRID, linewidth=1, zorder=0)
-        ax.set(xscale='log', yscale='log', xlim=(1e-11, 1e-3), ylim=(1e-11, 1e-3))
-        ax.set_xlabel("solver's own estimate, dB", fontsize=9, color=SOFT); ax.set_ylabel('true error against dense LU, dB', fontsize=9, color=SOFT)
+        ax.annotate('a solve beyond\nis repeated', (8e-5, 2e-11), fontsize=9, color=SOFT, ha='right')
+        ax.plot([1e-11, 1e-3], [1e-11, 1e-3], color=SOFT, linewidth=1, zorder=0)
+        ax.annotate('error = estimate', (3e-10, 4.5e-10), fontsize=9, color=SOFT, rotation=45, rotation_mode='anchor')
+        ax.set(xscale='log', yscale='log', xlim=(1e-11, 1e-3), ylim=(1e-11, 1e-3)); ax.set_aspect('equal')
+        ax.set_xlabel("solver's own estimate with its safety factors, dB", fontsize=9, color=SOFT); ax.set_ylabel('true error against dense LU, dB', fontsize=9, color=SOFT)
         ax.set_title('%d random scenes at default settings' % len(fuzz), loc='left', fontsize=11, color=INK, fontweight='bold')
         ax.grid(color=GRID, linewidth=.6); style(ax)
         fig.savefig(RESULTS/'random.png', dpi=160); plt.close(fig)

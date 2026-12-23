@@ -731,19 +731,29 @@ The far fields come out of the last merge, so neither the matrix, its factors
 nor the densities are stored. Peak RAM is close to that of the largest merge.
 
 The size of a merge depends on where the tree cuts the scene. Separating two
-panels of lengths a and b at distance d costs about ab/d² functionals in every
-medium that both adjoin. Each cut is the cheapest of six directions (four fixed,
-two along the principal axes of the cluster) within 15 % of the median. A coated
-body is therefore cut across its layers, and a stack between two bodies or
-across all of them, whatever its orientation.
+panels of lengths a and b at distance d has a relative price of ab/d² in every
+medium that both adjoin, counted up to eight panel lengths. Each cut is the
+cheapest of six directions (four fixed, two along the principal axes of the
+cluster) within 15 % of the median. A coated body is therefore cut across its
+layers, and a stack between two bodies or across all of them, whatever its
+orientation.
 
 **Error control.** 64 unknowns are kept through all merges, some of them at
-corners, open ends and junctions. The solver compares their coefficients and
-plane-wave moments with exact ones and derives an error estimate for every
-field. It accepts a solve if ten times the largest estimate is within
-`GHOST_SKELETON_TARGET_DB` (default `1e-4` dB, for fields within 60 dB of the
-peak) and the residual is within 5e-7, or half the limit of the quality gate if
-that is smaller, and if no elimination has a backward error above 1e-11.
+corners and open ends, and up to 64 more on the panels at junctions, where more
+than two panels meet. The solver compares their coefficients and plane-wave
+moments with exact ones and derives two error estimates for every field. The
+first uses the solution at these unknowns. The second uses the norms of the
+solution and of its adjoint over all unknowns, which four random loads and four
+random sums carried through all merges provide. A solve is accepted if
+
+* ten times the first and three times the second estimate are within
+  `GHOST_SKELETON_TARGET_DB` (default `1e-4` dB, for fields within 60 dB of the
+  peak),
+* the inverse changes by at most a tenth, by the same norms,
+* the residual is within 5e-7, or half the limit of the quality gate if that is
+  smaller, and
+* no elimination has a backward error above 1e-11.
+
 Otherwise the solve repeats with a tolerance 100 times smaller, but at least
 `1e-11`, and two Gauss points per panel more than that tolerance asks for. With
 the default tolerance that is one repeat.
@@ -753,23 +763,26 @@ has been admitted.
 * The estimate is a sample and not a bound. An error confined to a few
   unknowns can escape it. The two known sources of such errors are bounded
   without the sample: the Gauss order follows the tolerance, and a leaf adds
-  candidate points until they determine every integral over its panels. Close
-  to a sharp resonance a few unknowns can still dominate. There about one
-  sample in twenty was ten times too small, hence the factor of ten. At the
-  sharpest resonances (Q above 1e7) the estimate can miss a shift of the
-  resonance altogether, so a solve with a sampled condition number above 1e7 is
-  left to the default operator even if nobody asked for the number.
+  candidate points until they determine every integral over its panels.
+* A sharp resonator may hold none of the sampled unknowns, and its couplings
+  may dominate the error. The first estimate was 1,200 times too small for one
+  such body with a Q of 3e6. The second one sees it through the norms: it was 16
+  times too large there. On 622 random fields it was at most 2.3 times smaller
+  than an error above 1e-9 dB, and more often a hundred times larger. Sharp
+  resonances are therefore repeated or left to the default operator.
+* In walls about one panel thick around bodies much smaller than a wavelength
+  the first estimate can be 10 to 30 times too small. The second was always
+  larger than the error there.
 * `residual_norm_max` is the sampled residual of the exact equations for the
   represented solution, plus the backward error of the eliminations.
 * `condition_est_max` is sampled too, from sampled entries of the columns of
-  the sampled unknowns and of the same columns of the inverse. Up to 64 unknowns
-  at junctions of three or more contours are always in the sample, because the
-  largest columns of the inverse are usually theirs. The estimate can still miss
-  the worst column, and it can also be two to three times too large. If a
-  requested estimate exceeds the limit of the quality gate, the default operator
-  takes over and computes the exact number. For very small scenes the gate
-  itself compares a rescaled number, so this check is the stricter one.
-  Certified and survey runs use the estimate.
+  the sampled unknowns and of the same columns of the inverse. The unknowns at
+  junctions are always in the sample, because the largest columns of the inverse
+  are usually theirs. The number was 0.25 to 1.7 times the exact one in 37
+  cases. If four times a requested number exceeds the limit of the quality gate,
+  the default operator takes over and computes the exact one. For very small
+  scenes the gate itself compares a rescaled number, so this check is the
+  stricter one. Certified and survey runs use the sampled number.
 * The evidence of a run lists the tolerance, the number of solves, the
   estimates and the skeleton sizes. If the default operator took over, its
   evidence holds the reason as `skeleton_fallback`, and the run reports it as
@@ -787,14 +800,17 @@ operator instead:
   where splitting the body would lose digits
 
 Memory admission uses a rank model for this solver on the compute host. If the
-plan exceeds the reservation, or the memory that is still free, the solve uses
-fewer threads, and then the default operator if only that fits. The plan is
-revised once the tree and the near neighbours of every cluster are known:
-hundreds of tiny panels within one ordinary panel length need more than the
-model foresees. It is also revised before every merge and leaf that turns out
-larger than planned, and before a repeated solve. If the revised plan does not
-fit, the default operator takes over. A submission forecast still prices the
-default operator. Amplitudes are solved at most 128 directions at a time, so memory
+plan exceeds the reservation, the memory that is still free or the plan of the
+default operator, the solve uses fewer threads. If one thread needs more than
+the default operator, or does not fit, the default operator solves the case.
+Small scenes with many parallel surfaces are the usual example: their clusters
+have more skeleton points than unknowns. Plans below 300 MiB are not compared.
+The plan is revised once the tree and the near neighbours of every cluster are
+known: hundreds of tiny panels within one ordinary panel length need more than
+the model foresees. It is also revised before every merge and leaf that turns
+out larger than planned, and before a repeated solve. Threads then wait until
+fewer clusters are under way, and if not even one fits, the default operator
+takes over. A submission forecast still prices the default operator. Amplitudes are solved at most 128 directions at a time, so memory
 hardly depends on the number of angles. See
 [the study](studies/relaxed_backends/README.md) for measurements, limits and
 rejected alternatives.

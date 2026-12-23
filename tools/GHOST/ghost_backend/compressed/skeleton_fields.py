@@ -11,14 +11,17 @@ densities only if the mesh has to be refined.
 Defaults are unchanged.
 
 ``GHOST_SKELETON_TOLERANCE`` (1e-10) is the relative interpolation tolerance.
-The solver estimates its own field error from a sample of true coefficients.
-A solve is accepted if ``SAFETY`` times that is below ``GHOST_SKELETON_TARGET_DB``
-(1e-4 dB, for fields within 60 dB of the peak), its sampled residual passes the
-quality gate of the run and no elimination has a backward error above
-``BACKWARD``. Otherwise it is repeated with more Gauss points and a tolerance
-100 times smaller, down to 1e-11, before the default operator takes over. That
-operator also takes over when the sampled condition number is too large, or when
-only its memory plan fits the reservation. Its evidence says why.
+The solver makes two estimates of its field error from a sample of true
+coefficients: from the solution at the sampled unknowns, and from its norm over
+all unknowns, which a resonator outside the sample cannot escape. A solve is
+accepted if ``SAFETY`` times the first and ``SURE`` times the second are below
+``GHOST_SKELETON_TARGET_DB`` (1e-4 dB, for fields within 60 dB of the peak), its
+sampled residual passes the quality gate of the run and no elimination has a
+backward error above ``BACKWARD``. Otherwise it is repeated with more Gauss
+points and a tolerance 100 times smaller, down to 1e-11, before the default
+operator takes over. That operator also takes over when a requested condition
+number exceeds the limit of the quality gate, and when its memory plan is the
+smaller one. Its evidence says why.
 """
 import functools
 import inspect
@@ -26,7 +29,7 @@ import itertools
 import math
 import threading
 import numpy as np
-from scipy.spatial import cKDTree
+from scipy.spatial import ConvexHull, QhullError, cKDTree
 from ghost_backend.execution.options import environment_value
 from ghost_backend.execution.runtime import ScopedValue
 
@@ -34,7 +37,9 @@ from ghost_backend.execution.runtime import ScopedValue
 SAFETY = 10.        # the estimate is a sample: near a resonance 1 in 20 is ten times too small (see the study)
 RESIDUAL = 5e-7     # half the default limit of the quality gate (residual_norm_max)
 CONDITION = 1e6     # its default limit of the condition number (condition_est_max)
-RESONANT = 1e7      # largest sampled condition number of a solve that did not ask for it
+SURE = 3.           # of the estimate from norms, which was up to 2.3 times too small on 600 random fields
+DOUBT = 4.          # by which the sampled condition number may be too small: it was .25 to 1.7 times the exact one
+SHIFT = .1          # largest relative change of the inverse for which first-order estimates count
 BACKWARD = 1e-11    # largest backward error of an elimination
 TIGHTEST = 1e-11
 BLOCK = 128         # directions solved at a time
@@ -42,6 +47,11 @@ MODEL = 'skeleton_v1'       # of the memory plan
 BASELINE = 128*1024**2      # of the interpreter, part of every memory plan
 PORTS = 60          # sampled and near unknowns of a cluster that the model includes
 DEEPEST = 6         # level of the tree that memory plans look at
+LEAF = 36*1024**2   # bytes of work in a leaf, unless it turns out larger
+SMALL = 300*1024**2 # bytes that nobody has to save: a third of it is the interpreter
+HEAP = 48*1024**2   # bytes that freed arrays leave in the process
+MARGIN = 1.1        # of the work in memory plans over its largest arrays
+MOMENTS = 16*1024   # bytes per node that near pairs of P2 and P3 panels keep in the cache of moments
 # The caller's own quality_thresholds, as given.
 _THRESHOLDS = ScopedValue('ghost_skeleton_quality_thresholds', default=None)
 _DENSITIES = ScopedValue('ghost_skeleton_densities', default=False)
@@ -174,26 +184,30 @@ class SharedSolve:
             return solver, solver.solve()
         try:
             solver, fields = run()
-        except (Unsupported, np.linalg.LinAlgError) as exc:
+        except (Unsupported, np.linalg.LinAlgError, MemoryError) as exc:
             self.reason = '{}: {}'.format(type(exc).__name__, exc)
             return None
         likely, cautious = ([decibels(x*e.size, f) for e, f, x in zip(solver.error, fields, scale)]
                             for scale in ([e.factor for e in solver.error], [1]*len(fields)))
+        whole = [decibels(e.whole, f) for e, f in zip(solver.error, fields)]
         bound = [float(e.bound/max(np.abs(f).max(), 1e-300)) for e, f in zip(solver.error, fields)]
+        shift = max(e.shift for e in solver.error)
         self.residuals, self.condition = solver.residual, solver.condition
-        self.evidence.update(solver.stats, tolerance=tol, solves=self.evidence['solves']+1,
-                             estimated_error_db=cautious, likely_error_db=likely, sampled_error_bound=bound)
-        if not np.all(np.isfinite(fields)) or not np.all(np.isfinite(cautious)):
+        self.evidence.update(solver.stats, tolerance=tol, solves=self.evidence['solves']+1, threads=solver.workers,
+                             estimated_error_db=cautious, error_from_norms_db=whole, likely_error_db=likely,
+                             sampled_error_bound=bound, inverse_change=shift)
+        if not np.all(np.isfinite(fields)) or not np.all(np.isfinite([cautious, whole])):
             self.reason = 'Non-finite fields.'
             return None
         self.stop = False
-        worst, residual, limit = SAFETY*max(cautious), max(r.max() for r in self.residuals), residual_limit()
-        rounding = solver.stats['elimination_error']
-        if worst <= target() and residual <= limit and rounding <= BACKWARD:
+        worst = max(SAFETY*max(cautious), SURE*max(whole))
+        residual, limit, rounding = max(r.max() for r in self.residuals), residual_limit(), solver.stats['elimination_error']
+        if worst <= target() and shift <= SHIFT and residual <= limit and rounding <= BACKWARD:
             return fields
-        self.reason = ('Estimated error {:.1e} dB (times {:g}; target {:g} dB), sampled residual {:.1e} (limit {:g}) and '
-                       'backward error {:.1e} (limit {:g}) at tolerance {:g}.').format(
-                           max(cautious), SAFETY, target(), residual, limit, rounding, BACKWARD, tol)
+        self.reason = ('Estimated error {:.1e} dB from samples (times {:g}) and {:.1e} dB from norms (times {:g}; target {:g} dB), '
+                       'change of the inverse {:.1e} (limit {:g}), sampled residual {:.1e} (limit {:g}) and backward error {:.1e} '
+                       '(limit {:g}) at tolerance {:g}.').format(max(cautious), SAFETY, max(whole), SURE, target(), shift, SHIFT,
+                                                                 residual, limit, rounding, BACKWARD, tol)
         return None
 
 
@@ -251,11 +265,9 @@ class SkeletonOperator:
         fields = self.shared.amplitudes(np.asarray(angles, float), observations)
         if fields is None:
             return None
-        # Beside a sharp resonance the error estimate can miss an error in the frequency
-        # of the resonance, which the condition number multiplies.
-        limit = RESONANT if diagnostics is None else condition_limit()
-        if not max(self.shared.condition) <= limit:
-            self.shared.reason = 'Sampled condition number {:.1e} (limit {:g}).'.format(max(self.shared.condition), limit)
+        if diagnostics is not None and not DOUBT*max(self.shared.condition) <= condition_limit():
+            self.shared.reason = 'Estimated condition number {:.1e} (times {:g}; limit {:g}).'.format(
+                max(self.shared.condition), DOUBT, condition_limit())
             return None
         fields = fields[self.index]
         if diagnostics is not None:
@@ -280,10 +292,13 @@ def foreseen(tree, panels_of, centre, length, media):
     The field that a contour receives from others at distance d(s) has a rank
     of about 1.5 times the integral of max(|k|/pi, 4/d) ds, plus 60, in every
     medium that reaches beyond the cluster (``media``: wavenumber, mask of its
-    panels, multiplicity). In a lossy medium only what lies within the skin
-    counts. Fitted to 67 scenes: 98 % of all counts lie within .45 and 1.65
-    times this. ``PORTS`` more are sampled unknowns and near ones; ``Admission``
-    counts these once they are known.
+    panels, multiplicity). It does not exceed the same integral along a line
+    around the cluster, where of many small bodies only the outer ones count,
+    plus 14 for every contour that the line crosses. In a lossy medium only
+    what lies within the skin counts. Fitted to 67 scenes:
+    98 % of all counts lie within .45 and 1.65 times this. ``PORTS`` more are
+    sampled unknowns and near ones; ``Admission`` counts these once they are
+    known.
     """
     sizes = np.zeros(len(tree))
     for c in np.flatnonzero((tree.level > 0) & (tree.level <= DEEPEST)):
@@ -291,12 +306,34 @@ def foreseen(tree, panels_of, centre, length, media):
         for k, mask, times in media:
             own, others = np.flatnonzero(mask & mine), mask & ~mine
             if len(own) and others.any():
-                gap = cKDTree(centre[others]).query(centre[own])[0]
-                rate = np.maximum(abs(k)/np.pi, 4/np.maximum(gap, .5*length[own]))*(abs(k.imag)*gap < 40)
-                sizes[c] += times*(60+1.5*(rate @ length[own]))
+                kd = cKDTree(centre[others])
+
+                def rank(points, size):
+                    gap, nearest = kd.query(points)
+                    rate = np.maximum(abs(k)/np.pi, 4/np.maximum(gap, .5*size))*(abs(k.imag)*gap < 40)
+                    return rate @ size, np.sum(gap < .51*(size+length[others][nearest]))
+                count, crossed = rank(centre[own], length[own])
+                around = _outline(centre[own], np.median(length[own]))
+                if around is not None:
+                    count = min(count, rank(*around)[0]+14*crossed)
+                sizes[c] += times*(60+1.5*count)
         sizes[c] += PORTS
     pair = np.bincount(np.maximum(tree.parent, 0), sizes, len(tree))
     return [int(pair[(tree.level == level-1) & (tree.left >= 0)].max()) for level in range(1, min(DEEPEST, tree.level.max())+1)]
+
+
+def _outline(points, step):
+    """Points along the convex hull of ``points`` about ``step`` apart, and the lengths that they stand for."""
+    try:
+        hull = points[ConvexHull(points).vertices]
+    except (QhullError, ValueError):            # few points, or all on a line
+        return None
+    ahead = np.roll(hull, -1, 0)-hull
+    side = np.hypot(*ahead.T)
+    count = np.minimum(np.ceil(side/step), 1000).astype(int)
+    of = np.repeat(np.arange(len(hull)), count)
+    at = np.arange(len(of))-np.repeat(np.cumsum(count)-count, count)
+    return hull[of]+ahead[of]*((at+.5)/count[of])[:, None], (side/count)[of]
 
 
 def storage_model(mesh, infos, layout=None):
@@ -350,19 +387,25 @@ def room(ledger, grown=0):
 def forecast(n, d, count, batch, threads, resources, reservation=math.inf):
     """Memory plan of a skeleton solve with as many threads as fit the ``reservation`` (bytes), at least one.
 
-    ``readmit`` prices the default operator if it takes over.
+    ``readmit`` prices the default operator if it takes over. On 17 scenes with
+    1, 2 and 4 threads the plan was 1.08 to 2 times the measured peak. The
+    solve may have begun with more threads, which hold relations while they wait.
     """
-    from ghost_backend.compressed.memory import MIB, retained_overhead
+    from ghost_backend.compressed.memory import retained_overhead
     storage = resources['skeleton_storage']
-    joined, leaf = np.array(storage['joined'], float), max((32+16*(d/n)**2)*MIB, storage.get('leaf', 0))
-    overhead, block = retained_overhead(n, count, resources)+storage.get('kept', 0), min(BLOCK, batch, count)
+    joined, leaf = np.array(storage['joined'], float), max(LEAF, storage.get('leaf', 0))
+    if resources.get('basis_width', 2) > 2:
+        resources = dict(resources, moment_cache_bytes=min(MOMENTS*n, resources.get('moment_cache_bytes', math.inf)))
+    overhead, block = retained_overhead(n, count, resources)+storage.get('kept', 0)+HEAP, min(BLOCK, batch, count)
     for workers in range(max(1, int(threads)), 0, -1):
-        # The last system with a few arrays of right-hand sides, or a merge in every
-        # thread beside the relations that wait for it above. A leaf takes tens of MiB.
+        # The last system with a few arrays of right-hand sides, a leaf in every thread, or
+        # merges beside the relations that wait for them above, and leaves in the other threads.
         at_once = np.minimum(workers, 2.**np.arange(len(joined)))
-        waiting = np.cumsum(.5*at_once*joined**2)-.5*at_once*joined**2
-        work = 16*max((4*joined[0]+5*block+2*64)*joined[0], (5*at_once*joined**2+waiting)[1:].max(initial=0))
-        peak = int(math.ceil(overhead+work+workers*leaf))
+        held = .5*np.minimum(max(workers, storage.get('threads', 0)), 2.**np.arange(len(joined)))*joined**2
+        waiting = np.cumsum(held)-held
+        merges = 16*(5*at_once*joined**2+waiting)+(workers-at_once)*leaf
+        work = max(16*(4*joined[0]+5*block+2*64)*joined[0], merges[1:].max(initial=0), workers*leaf)
+        peak = int(math.ceil(overhead+MARGIN*work))
         if peak <= reservation:
             break
     phases = dict.fromkeys(('assembly', 'factorization', 'solve'), peak)
@@ -379,8 +422,10 @@ class Admission:
     Before anything is assembled, for the real tree and its near unknowns:
     hundreds of tiny panels within one ordinary panel length keep each other as
     ports, which ``storage_model`` cannot foresee. And before every merge and
-    leaf that is larger than planned (``SkeletonSolver.watch``). What does not
-    fit raises ``Unsupported``, and the default operator takes over.
+    leaf that is larger than planned (``SkeletonSolver.watch``). If that fits
+    with fewer threads only, the solver goes on with those. What does not fit
+    at all raises ``Unsupported``, and the default operator takes over, as it
+    does if its plan is the smaller one before the solve starts.
     ``growth`` applies to a solve with a smaller tolerance than the model's;
     ``sizes`` were met in a previous one.
     """
@@ -389,7 +434,8 @@ class Admission:
         from ghost_backend.execution.memory_budget import current, process_memory
         self.ledger, self.state, self.lock = current(), current_state(), threading.Lock()
         self.resources = dict(getattr(self.state, 'current_resources', None) or {})
-        self.workers, self.batch, self.leaf, self.kept = solver.workers, solver.batch, 0, 0
+        self.solver, self.batch, self.leaf, self.kept, self.refusal = solver, solver.batch, LEAF, 0, None
+        self.threads = 0            # that have begun
         plan = (self.ledger.plan if self.ledger is not None else None) or {}
         self.joined, self.resident = list(sizes), process_memory()[0]
         if plan.get('model') != MODEL or not self.resources.get('skeleton_storage'):
@@ -403,33 +449,34 @@ class Admission:
                          (panels.p0+panels.p1)/2, panels.length, media) or [2*solver.n]
         rows = itertools.zip_longest(model, near, sizes, fillvalue=0)
         self.joined = [int(growth*max(a+max(b-PORTS, 0), c)) for a, b, c in rows]
-        self.workers = self.price(near[0] if near else 0)
-        solver.workers, solver.watch = self.workers, self.watch
+        self.price(near[0] if near else 0, math.inf if len(sizes) else plan.get('alternative_peak_bytes', math.inf))
+        self.threads, solver.watch = solver.workers, self.watch
 
-    def price(self, near=0, least=1):
-        """Threads that fit now, no fewer than ``least``; the plan is recorded if it has grown."""
+    def price(self, near=0, cap=math.inf):
+        """Let as many threads go on as fit now, within ``cap`` bytes; the plan is recorded if it has grown."""
         from ghost_backend.compressed.skeleton_functionals import Unsupported
         from ghost_backend.execution.memory_budget import process_memory, record_plan
         plan = self.ledger.plan
-        limit = max(room(self.ledger, max(0, process_memory()[0]-self.resident)), plan['peak_bytes'])
-        storage = dict(joined=self.joined, leaf=self.leaf, kept=self.kept)
+        limit = min(cap, max(room(self.ledger, max(0, process_memory()[0]-self.resident)), plan['peak_bytes']))
+        storage = dict(joined=self.joined, leaf=self.leaf, kept=self.kept, threads=self.threads)
         new = forecast(self.resources['nodes'], self.resources['system_dofs'], max(1, getattr(self.state, 'n_rhs', 256)),
-                       self.batch, self.workers, dict(self.resources, skeleton_storage=storage), limit)
-        if new['peak_bytes'] > limit or new['workers'] < least:
+                       self.batch, self.solver.workers, dict(self.resources, skeleton_storage=storage), limit)
+        if new['peak_bytes'] > limit:
             raise Unsupported('the clusters need {:.2f} GiB ({:.0f} functionals and {} unknowns beside each other at the '
-                              'top); {:.2f} GiB are available'.format(new['peak_bytes']/1024**3, max(self.joined), near,
-                                                                      limit/1024**3))
+                              'top); {:.2f} GiB {}'.format(new['peak_bytes']/1024**3, max(self.joined), near, limit/1024**3,
+                                                           'are enough for the default operator' if limit == cap else 'are available'))
         if new['peak_bytes'] > plan['peak_bytes']:
             record_plan(new)
             self.state.memory_estimates.append(new)
-        return new['workers']
+        self.solver.workers = new['workers']
 
     def watch(self, level, size):
         """Called from any thread before a leaf (``level`` None, bytes) or a merge (ports of both clusters)."""
         with self.lock:
+            if self.refusal is not None:        # the other threads stop as well
+                raise self.refusal
             if level is None:
-                if size <= self.leaf or self.workers*size <= (
-                        self.ledger.plan['peak_bytes']-self.ledger.plan['process_geometry_bytes']):
+                if size <= self.leaf:
                     return
                 self.leaf = size
             else:
@@ -437,7 +484,11 @@ class Admission:
                 if size <= self.joined[level]:
                     return
                 self.joined[level] = size
-            self.price(least=self.workers)
+            try:
+                self.price()
+            except Exception as exc:
+                self.refusal = exc
+                raise
 
 
 def readmit():

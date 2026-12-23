@@ -34,8 +34,10 @@ panels inside that circle, thinned with their distance. The tree is therefore
 eliminated depth first: one path of relations per thread is in memory, and a
 few finished subtrees that wait for the merges above them.
 """
+import contextlib
 import contextvars
 import math
+import threading
 import time
 from collections import deque
 from itertools import islice
@@ -194,8 +196,9 @@ CHUNK = 192
 PIECE = 32
 CLOSE = 3.5         # core lengths to other panels within which every Gauss point may become a skeleton point
 FEW = lambda q: ([1, q-2], [q//2])      # points of the other panels: values, slopes
-NEIGHBOUR = 100     # bytes that the search for close panels takes for each pair
+NEIGHBOUR = 120     # bytes that the search for close panels takes for each pair of the unknowns on them
 SIGHT = 8.          # panel lengths within which the cost of a cut is counted
+PROBES = 4          # random loads and sums of all unknowns
 ROUNDING = 1e-14    # of an interpolated value, relative to the sum of its terms
 WIDTH, FILL = .9, .7
 
@@ -356,6 +359,9 @@ def block(green, p, z, slopes, dipoles):
     return g, -a1*cz if dipoles else None, a1*cp if slopes else None, both
 
 
+NOWHERE = Points.values(np.zeros((PROBES, 2)), np.zeros((PROBES, 2)))       # they are carried like points of a medium
+
+
 class Sketch:
     """Columns of a test matrix, or sparse random sign mixtures of them (norms kept on average)."""
     def __init__(self, total, width):
@@ -382,8 +388,10 @@ def facing(centre, length, used):
     """Panel pairs within SIGHT lengths of the longer one that share a medium, and what it costs to separate them.
 
     The field that a contour receives from another at distance d(s) has a rank
-    of about the integral of ds/d(s), the sum of h_a h_b/d**2 over the pairs of
-    panels. The same sum describes the two sides of a cut through one contour.
+    proportional to the integral of ds/d(s) (7 times that at 1e-10), and so to
+    the sum of h_a h_b/d**2 over the pairs of panels. The same sum describes the
+    two sides of a cut through one contour. The nearest pairs are enough to
+    compare cuts.
     ``used`` holds a mask of the panels of every medium.
     """
     kd, found = cKDTree(centre), []
@@ -558,10 +566,20 @@ class Estimate:
     both. The known sources of those are bounded by construction instead: the
     quadrature just outside the near zone (``gauss_order``) and the moments of
     single panels (``_leaf_points``). Near a sharp resonance a few unknowns
-    can still dominate; that is what ``skeleton_fields.SAFETY`` is for.
+    can still dominate; ``skeleton_fields.SAFETY`` and ``whole`` are for that.
+
+    ``whole`` does not depend on what x and z are at the tracers. Errors dA
+    without order have a norm of about their Frobenius norm over the root of
+    the ``n`` unknowns (``spread``), and change a field by up to that times
+    |x| |z|. The norms come from random sums over all unknowns, so a resonator
+    without any tracer counts too. It is usually too large. ``spread`` times the Frobenius norm of the
+    ``inverse`` is about its relative change (``shift``): first-order estimates
+    hold while that is small. ``active`` leaves out the columns of pinned unknowns.
     """
-    def __init__(self, error, weight, scale, shape):
-        self.error, self.w = error, weight
+    def __init__(self, error, weight, scale, shape, n, active, inverse, rounding):
+        self.error, self.w, self.n, self.inverse = error, weight, n, inverse
+        self.spread = math.sqrt(np.sum((weight*weight.T*_square(error))[:, active])/n)+rounding
+        self.shift, self.whole = self.spread*inverse, np.empty(shape, np.float32)
         norm = math.sqrt(np.sum(weight[:, 0]*scale**2))
         self.norm = norm if norm > 0 else 1
         self.size, self.residual = np.empty(shape, np.float32), np.empty(shape[0])
@@ -575,8 +593,10 @@ class Estimate:
         floor = np.sum(w*(square(self.error) @ (w*square(density))), 0)
         self.residual[at] = np.sqrt(np.maximum(raw-noise, 0)+floor)/self.norm
 
-    def fields(self, at, density, gap, adjoint, output):
-        """The fields ``at``: one receiver per angle, or all pairs."""
+    def fields(self, at, density, gap, adjoint, output, size, adjoint_size):
+        """The fields ``at``: one receiver per angle, or all pairs. The sizes are norms over all unknowns."""
+        pair, rms = np.multiply if self.size.ndim == 1 else np.outer, lambda x: np.sqrt(np.sum(self.w*_square(x), 0)/self.n)
+        self.whole[at] = pair(self.spread*size+rms(gap), adjoint_size)+pair(size, rms(output))
         w, square = self.w, _square
         rule = 'ia,ia->a' if self.size.ndim == 1 else 'ia,ir->ar'
 
@@ -612,16 +632,17 @@ class SkeletonSolver:
     ``batch`` directions solved at a time
     ``space`` bytes that the lists of close panels may take
 
-    ``watch(level, size)`` is called before the clusters of a level are joined, with
-    the size of the pair, and with level None and a number of bytes for a leaf. It
-    may raise ``Unsupported``.
+    ``watch(level, size)`` is called before two clusters are joined, with their size
+    and the level of the cluster that they make (0: the last system), and with level
+    None and a number of bytes before a leaf. It may raise ``Unsupported``, or lower
+    ``workers``: threads take turns then until fewer clusters are under way.
     """
     ALPHA = 1.7
 
     def __init__(self, oracle, xy, angles, receive=None, tol=1e-10, leaf=128, order=None, near=1., top=2,
                  blunt=.25, tracers=64, finer=0, workers=1, batch=128, checkpoint=None, space=math.inf):
         self.checkpoint = checkpoint or (lambda: None)
-        self.watch = lambda level, size: None
+        self.watch, self.turn, self.under_way = (lambda level, size: None), threading.Condition(), 0
         self.oracle, self.sources = oracle, list(getattr(oracle, 'oracles', [oracle]))
         self.n, self.tol, self.top, self.workers, self.batch = oracle.n, tol, top, workers, batch
         self.identity = np.arange(self.n)
@@ -661,7 +682,7 @@ class SkeletonSolver:
             self.centre[c] = (lo+hi)/2
             self.radius[c] = np.hypot(*(q-self.centre[c]).T).max()+h.max()
         self._sizes_supported(self.slowest)
-        self.points = [[None]*count for _ in waves]
+        self.points = [[None]*count for _ in range(len(waves)+1)]       # the last one: probes
         self.ports, self.near, self.relation = [None]*count, {}, {}
         # Tracers: a systematic sample of the unknowns along the tree, kept as ports up
         # to the top. A part follows panel length, as the many unknowns of a graded
@@ -722,11 +743,11 @@ class SkeletonSolver:
             gap, which = cKDTree(nodes[special]).query(self.xy)
             out = gap <= 1.01*short[special][which]
         if (meeting > 2).any():
-            on = cKDTree(nodes[meeting > 2]).query(self.xy)[0] <= 1e-9*span
-        for media in self.media:            # pinned unknowns act on nothing
-            active = sum(np.diff(m.row['ptr'])+np.diff(m.col['ptr']) for m in media) > 0
-            out, on = out & active, on & active
-        return out, on
+            gap, which = cKDTree(nodes[meeting > 2]).query(self.xy)
+            on = gap <= 1.01*short[meeting > 2][which]
+        # Pinned unknowns act on nothing and are zero.
+        self.active = np.array([sum(np.diff(m.row['ptr'])+np.diff(m.col['ptr']) for m in media) > 0 for media in self.media])
+        return out & self.active.all(0), on & self.active.all(0)
 
     # ---- near coupling ----------------------------------------------------
     def _near_pairs(self, near, leaf, space):
@@ -736,6 +757,12 @@ class SkeletonSolver:
         centre = (p.p0+p.p1)/2
         kd = cKDTree(centre)
         reach = .5*p.length+near*self.extent+.5*p.length.max()
+        # Panels and unknowns, medium by medium: a coating couples its two faces only.
+        every = [tuple(np.concatenate(x) for x in zip(*(
+                    (np.repeat(np.arange(self.n), np.diff(f['ptr'])), f['elem'])
+                    for media in self.media for f in (media[m].row, media[m].col)))) for m in range(len(self.media[0]))]
+        dof, elem = np.divmod(np.unique(np.concatenate([d*ne+e for d, e in every])), ne)
+        own = np.maximum(np.bincount(elem, 1/np.bincount(dof, minlength=self.n)[dof], ne), 1)   # unknowns of a panel
         found, count = [], 0
         for start in range(0, ne, CHUNK):       # far more candidates than pairs beside a fine stretch
             part = np.arange(start, min(start+CHUNK, ne))
@@ -743,23 +770,19 @@ class SkeletonSolver:
             a = part[a]
             keep = _segment_distance(p.p0[a], p.p1[a], p.p0[b], p.p1[b]) < near*np.maximum(self.extent[a], self.extent[b])
             found.append((a[keep].astype(np.int32), b[keep].astype(np.int32)))
-            count += len(found[-1][0])
+            count += own[found[-1][0]] @ own[found[-1][1]]
             if NEIGHBOUR*count > space:
                 raise Unsupported('there is no room for the list of panels beside each other')
         a, b = (np.concatenate(x) for x in zip(*found))
-        # Panels -> unknowns, medium by medium: a coating couples its two faces only.
         from scipy.sparse import coo_matrix
         e = coo_matrix((np.ones(len(a), np.float32), (a, b)), shape=(ne, ne)).tocsr()
         a = b = found = None
         e = e+e.T
-        every, used, pairs = [], [], csr_matrix((self.n, self.n), dtype=np.float32)
-        for m in range(len(self.media[0])):
-            touch = [(np.repeat(np.arange(self.n), np.diff(f['ptr'])), f['elem'])
-                     for media in self.media for f in (media[m].row, media[m].col)]
-            dof, elem = (np.concatenate(x) for x in zip(*touch))
-            t = coo_matrix((np.ones(len(dof), np.float32), (dof, elem)), shape=(self.n, ne)).tocsr()
+        pairs = csr_matrix((self.n, self.n), dtype=np.float32)
+        for of in every:
+            t = coo_matrix((np.ones(len(of[0]), np.float32), of), shape=(self.n, ne)).tocsr()
             pairs = pairs+t @ e @ t.T
-            every.append((dof, elem)); used.append(np.bincount(elem, minlength=ne) > 0)
+        used = [np.bincount(of[1], minlength=ne) > 0 for of in every]
         dof, elem = (np.concatenate(x) for x in zip(*every))
         e, t = None, coo_matrix((np.ones(len(dof), np.float32), (dof, elem)), shape=(self.n, ne)).tocsr()
         pairs = (pairs+t @ t.T).tocoo()         # those on one panel share its local terms
@@ -1082,7 +1105,7 @@ class SkeletonSolver:
             held, moment = len(keep_u)+len(keep_n), len(own)*nl*(2 if slopes else 1)
             width = max(width, held//2)
             sketch = Sketch(total, width)
-            self.watch(None, 26*(held+moment)*sketch.width+32*1024**2)
+            self._announce(None, 34*(held+moment)*sketch.width+16*1024**2)
             for u, un in responses():
                 part = [u[keep_u], moments(u)]
                 if slopes:
@@ -1158,10 +1181,12 @@ class SkeletonSolver:
                         e[np.ix_(i, j)] = np.where(keep[np.ix_(at[i], j)], gap, 0)
                 corrections.append(e)
             self.near[c] = (ports, outside, corrections)
-        skeleton = [self._leaf_points(m, c, dofs) for m in range(len(self.points))]
+        skeleton = [self._leaf_points(m, c, dofs) for m in range(len(self.green))]
         for m, x in enumerate(skeleton):
             self.points[m][c] = Points.join([]) if x is None else x[0]
+        self.points[-1][c] = NOWHERE
         off = np.r_[0, np.cumsum(self.sizes(c))]
+        random = np.random.default_rng([self.n, c])
         result, traced = [], []
         self.traced[c] = dofs[self.tracer[dofs]], traced
         for index, b in enumerate(true):
@@ -1188,6 +1213,8 @@ class SkeletonSolver:
             u /= row[:, None]; v /= col[:, None]
             u[at, off[-2]+i] = 1
             v[at, off[-2]+i] = 1
+            for x in (u, v):
+                x[:, off[-3]:off[-2]] = random.choice([-1., 1.], (n, PROBES))
             held = self.tracer[dofs]
             traced.append((u[held].copy(), v[held].copy()))
             g, h = np.zeros((n+r, n), complex, order='F'), np.zeros((n+r, 2*r), complex, order='F')
@@ -1222,6 +1249,8 @@ class SkeletonSolver:
 
     def _parent_points(self, m, c, own):
         tree = self.tree
+        if m == len(self.green):                    # the probes of both children add up
+            return NOWHERE, np.vstack([np.eye(PROBES)]*2), np.arange(PROBES)
         both = Points.join([self.points[m][tree.left[c]], self.points[m][tree.right[c]]])
         if not len(both):
             return both, np.zeros((0, 0)), np.empty(0, int)
@@ -1255,8 +1284,8 @@ class SkeletonSolver:
     def _parent(self, c):
         tree = self.tree
         a, b = tree.left[c], tree.right[c]
-        self.watch(int(tree.level[c])+1, sum(self.sizes(a))+sum(self.sizes(b)))
-        built = [self._parent_points(m, c, self._own(m, c)) for m in range(len(self.points))]
+        self._announce(int(tree.level[c]), sum(self.sizes(a))+sum(self.sizes(b)))
+        built = [self._parent_points(m, c, self._own(m, c) if m < len(self.green) else None) for m in range(len(self.points))]
         ports = self._ports(c, np.r_[self.ports[a], self.ports[b]])
         sa, sb = self.sizes(a), self.sizes(b)
         sc = [len(x[0]) for x in built]+[len(ports)]
@@ -1333,7 +1362,7 @@ class SkeletonSolver:
         sa, sb = self.sizes(a), self.sizes(b)
         oa, ob = np.r_[0, np.cumsum(sa)], np.r_[0, np.cumsum(sb)]
         return Blocks((oa[-1], ob[-1]), [(slice(oa[m], oa[m+1]), slice(ob[m], ob[m+1]), coupling(
-            self.green[m], self.points[m][a], self.points[m][b])) for m in range(len(self.points)) if sa[m] and sb[m]])
+            self.green[m], self.points[m][a], self.points[m][b])) for m in range(len(self.green)) if sa[m] and sb[m]])
 
     def _near_blocks(self, index, a, b, plain):
         """(K_ab, K_ba): the point coupling is symmetric, near corrections are not."""
@@ -1370,7 +1399,8 @@ class SkeletonSolver:
         """Run tasks on a thread pool with one BLAS thread each: the matrices are small."""
         self.checkpoint()
         if self.workers < 2 or len(items) < 2:
-            with single_thread_blas():
+            # One worker may be all that the memory allows: the coefficients need some in every thread.
+            with single_thread_blas(), cpu_allocation_scope(1) if self.workers < 2 else contextlib.nullcontext():
                 for x in items:
                     yield task(x)
                     self.checkpoint()
@@ -1396,18 +1426,38 @@ class SkeletonSolver:
                 for job in pending:
                     job.cancel()
 
+    def _announce(self, level, size):
+        """Tell ``watch`` about a cluster before it takes memory; wait if too many are under way."""
+        self.watch(level, size)
+        with self.turn:
+            if self.under_way <= self.workers:
+                return
+            self.under_way -= 1
+            self.turn.notify_all()
+            self.turn.wait_for(lambda: self.under_way < self.workers)
+            self.under_way += 1
+        self.watch(level, size)         # another thread may have been refused
+
+    def _make(self, c):
+        """One leaf or merge, in its turn."""
+        with self.turn:
+            self.turn.wait_for(lambda: self.under_way < self.workers)
+            self.under_way += 1
+        clock, leaf = time.perf_counter(), self.tree.left[c] < 0
+        try:
+            (self._leaf if leaf else self._parent)(c)
+        finally:
+            with self.turn:
+                self.under_way -= 1
+                self.turn.notify_all()
+        self.log.append(('leaf' if leaf else str(self.tree.level[c]), sum(self.sizes(c)), time.perf_counter()-clock))
+
     def _subtree(self, c):
         """Eliminate a cluster depth first."""
-        tree, clock = self.tree, time.perf_counter()
-        if tree.left[c] < 0:
-            self._leaf(c)
-            kind = 'leaf'
-        else:
-            self._subtree(tree.left[c])
-            self._subtree(tree.right[c])
-            clock, kind = time.perf_counter(), str(tree.level[c])
-            self._parent(c)
-        self.log.append((kind, sum(self.sizes(c)), time.perf_counter()-clock))
+        if self.tree.left[c] >= 0:
+            self._subtree(self.tree.left[c])
+            self._subtree(self.tree.right[c])
+        self._make(c)
 
     def reduce(self):
         """Eliminate everything below the cut; ``relation`` keeps the clusters of the cut."""
@@ -1420,13 +1470,8 @@ class SkeletonSolver:
             front = [x for c in front for x in ((tree.left[c], tree.right[c]) if tree.left[c] >= 0 else (c,))]
         for _ in self._each(self._subtree, front):
             pass
-
-        def join(c):
-            clock = time.perf_counter()
-            self._parent(c)
-            self.log.append((str(tree.level[c]), sum(self.sizes(c)), time.perf_counter()-clock))
         for level in reversed(above):
-            for _ in self._each(join, level):
+            for _ in self._each(self._make, level):
                 pass
         for kind in dict.fromkeys(x[0] for x in self.log):
             mine = [x for x in self.log if x[0] == kind]
@@ -1508,8 +1553,22 @@ class SkeletonSolver:
                 mine = np.flatnonzero((place >= part.start) & (place < part.stop))
                 unit[part.start:part.stop, mine] = -f[:, place[mine]-part.start]
             unit = solution(unit)
+            # The solutions for random loads of all unknowns, and random sums over them (``probed``).
+            probes = np.concatenate([off[i+1]-len(self.ports[c])-PROBES+np.arange(PROBES) for i, c in enumerate(cut)])
+            asked = np.empty((n, PROBES), complex, order='F')
+            for part, f, at in zip(parts, fields, probes[::PROBES]):
+                asked[part] = -f[:, at-part.start:at-part.start+PROBES]
+            asked = solution(asked)
+
+            def probed(x):
+                return x[probes].reshape(len(cut), PROBES, -1).sum(0)
+
+            def norm(x):
+                return np.sqrt(np.mean(_square(x), axis=0))
             loads, receiving, scale = self._loads(index)
-            estimate = Estimate(self.mismatch[index], self.weight, scale, shape)
+            sums = probed(asked)
+            estimate = Estimate(self.mismatch[index], self.weight, scale, shape, self.n, self.active[index, self.tracers],
+                                math.sqrt(np.mean(_square(sums))), max(self.rounding))
             alike = self.monostatic and all(m.incident == m.radiates for m in media)
             for here in angles:
                 self.checkpoint()
@@ -1525,11 +1584,15 @@ class SkeletonSolver:
                     at = here if self.monostatic else (here, there)
                     out[index][at] = np.einsum('pa,pa->a', psi, q) if self.monostatic else q.T @ psi
                     estimate.fields(at, density, gap, (unit.T @ psi)[by],
-                                    seen(1, psi)-self._plane(receiving, self.receive[there]))
+                                    seen(1, psi)-self._plane(receiving, self.receive[there]), norm(probed(q)), norm(asked.T @ psi))
             self.error.append(estimate)
             # The equations solved differ from the true ones and are solved with rounding.
             self.residual.append(estimate.residual+max(self.rounding))
+            # Beside a sharp resonance one direction makes up the inverse, whether or not a tracer is on it.
             self.condition.append(self._condition(index, unit[place[by]][:, by]))
+            sizes = la.svdvals(sums, check_finite=False)
+            if sizes[1] < .1*sizes[0]:
+                self.condition[-1] = max(self.condition[-1], self.column[index].sum(0).max()*sizes[0]/PROBES)
         self.stats['seconds']['final'] = time.perf_counter()-clock
         self.stats['elimination_error'] = max(self.rounding)
         return out
