@@ -1,0 +1,12 @@
+{
+  "id": "G2D-0074",
+  "revision": 1,
+  "sequence": 3,
+  "actor": "cloud",
+  "expected": "17537ebb3649554300109fabe5bfbbc9cc82093293d08762040e19b0229c1439",
+  "state": "completed",
+  "at": "2026-12-23T16:49:41Z",
+  "summary": "Linux study complete. Wins on 16/16 P2/P3 pairs. P1 down 2.1% overall, foil up 2.3%. Peak RSS flat. No tolerance or forecast change.",
+  "evidence": "https://github.com/14cole/20261028_GRIM/blob/68b74f4f73242d082846f272544cca79debfbda2/benchmarks/ghost-2d-native-p23/README.md",
+  "next": "Prioritize independent review of shared-panel integration. Repeat on native Windows before a release decision. RC1 and main stay frozen."
+}

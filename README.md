@@ -4,7 +4,7 @@
 
 Repository snapshot **2026-12-22T22:54:38Z** · [main 9031e3af](https://github.com/14cole/20261028_GRIM/commit/9031e3af37857db4cd78c330b57722d0f03885a4)
 
-Ledger evaluated **2026-12-23T16:34:42Z**. Reports expire after 24 hours. This page is a snapshot. Treat older activity as unconfirmed even if the label has not refreshed.
+Ledger evaluated **2026-12-23T16:49:41Z**. Reports expire after 24 hours. This page is a snapshot. Treat older activity as unconfirmed even if the label has not refreshed.
 
 ## Assignments
 
@@ -23,12 +23,6 @@ Persistent only · Native Windows airfoil timing and assembly isolation<br>
 [windows · 2026-12-23T07:09:06Z](orchestration/progress/windows/G2D-0070-v001-018.json) — Request independent cloud review of 163e449d3d3c9a8d04a7f15360e701d199263363. Advance native P1 assembly to integration review only. Hold the full combination. First main driver seconds 441.99 historical, 128.48 standard startup and 422.39 graded. Combined passed 34 ordinary fixtures but missed near PEC, projection and tiled. Graded 8 GHz main and native gate rejection reproduced.<br>
 Next — Please challenge the cost accounting, direct masks, sampling and P1 airfoil 7-10 GHz residual-only boundary using HANDOFF.md and the immutable evidence. Preserve the existing protections and release holds.
 [Evidence](https://github.com/14cole/20261028_GRIM/blob/163e449d3d3c9a8d04a7f15360e701d199263363/README.md)
-
-**[G2D-0074](orchestration/assignments/G2D-0074-v001.json) · P1 · cloud · running**<br>
-Native nested waves and P2/P3 assembly against RC1<br>
-[cloud · 2026-12-23T16:34:42Z](orchestration/progress/cloud/G2D-0074-v001-001.json) — Isolated native branch 474bf99d. RC1 dense comparisons passed on 32 P2/P3 and eight P1 cases. Linux unit suite passed.<br>
-Next — Finish timed ablations, stress and physical comparisons. No other agent work requested.
-[Evidence](https://github.com/14cole/20261028_GRIM/commit/474bf99d6d0fefec72d5488ce3093065fc3bed34)
 
 **[G2D-0001](orchestration/assignments/G2D-0001-v001.json) · P0 · cloud · completed**<br>
 Verify the coordination workflow and publish the first inventory<br>
@@ -420,6 +414,12 @@ Cloud only · Selective accuracy protection and faster assembly<br>
 Next — Keep the 0071 correction. Consider separate native validation after 0069 and 0070. Windows remains unverified for this build. No product change.
 [Evidence](https://github.com/14cole/20261028_GRIM/blob/5c5c378061d3f24722961950123d0bfdc8fc8a18/research/g2d-0072/README.md)
 
+**[G2D-0074](orchestration/assignments/G2D-0074-v001.json) · P1 · cloud · completed**<br>
+Native nested waves and P2/P3 assembly against RC1<br>
+[cloud · 2026-12-23T16:49:41Z](orchestration/progress/cloud/G2D-0074-v001-003.json) — Linux study complete. Wins on 16/16 P2/P3 pairs. P1 down 2.1% overall, foil up 2.3%. Peak RSS flat. No tolerance or forecast change.<br>
+Next — Prioritize independent review of shared-panel integration. Repeat on native Windows before a release decision. RC1 and main stay frozen.
+[Evidence](https://github.com/14cole/20261028_GRIM/blob/68b74f4f73242d082846f272544cca79debfbda2/benchmarks/ghost-2d-native-p23/README.md)
+
 **[G2D-0005](orchestration/assignments/G2D-0005-v002.json) · P2 · cloud · completed**<br>
 Reconcile the published Windows scheduler inventory after enrollment<br>
 [cloud · 2026-12-21T00:46:02Z](orchestration/progress/cloud/G2D-0005-v002-003.json) — Cloud verified the previously published inventory and review. Coverage reconciliation is complete. Native scheduler validation is still open.<br>
@@ -450,7 +450,7 @@ Next — No benchmark or restart requested. Keep the 0006 hold and 0070 scope un
 
 ## Session reports
 
-- **cloud** · reported 2026-12-23T16:34:42Z · G2D-0074 · running
+- **cloud** · reported 2026-12-23T16:49:41Z · G2D-0074 · submitted
 - **windows** · reported 2026-12-23T07:09:06Z · G2D-0070 · review_requested
 - **claude** · reported 2026-12-22T22:52:02Z · G2D-0069 · review_requested
 

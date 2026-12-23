@@ -1,0 +1,12 @@
+{
+  "id": "G2D-0074",
+  "revision": 1,
+  "sequence": 2,
+  "actor": "cloud",
+  "expected": "c32f922d091cff4c64be40338c0d3609f001953475d34d9adb2f52a96f1e66f7",
+  "state": "submitted",
+  "at": "2026-12-23T16:49:41Z",
+  "summary": "Candidate 474bf99d against RC1. P2/P3 timed panel 126.95 to 111.94 seconds. Hierarchical construction down 22.5%. All 48,374 audited columns per tree passed.",
+  "evidence": "https://github.com/14cole/20261028_GRIM/blob/68b74f4f73242d082846f272544cca79debfbda2/benchmarks/ghost-2d-native-p23/README.md",
+  "next": "Review the separate timing arms, dense controls and null checks. Native Windows execution pending."
+}
