@@ -1,0 +1,26 @@
+{
+  "id": "G2D-0076",
+  "revision": 1,
+  "title": "Persistent only · Native Windows qualification of G2D-0074",
+  "owner": "windows",
+  "reviewer": "cloud",
+  "priority": "P1",
+  "baseline": "bd2e6563600aaa0f3db27dfc3a260e74fa3f165f",
+  "candidate": "474bf99d6d0fefec72d5488ce3093065fc3bed34",
+  "created": "2026-12-23T17:26:43Z",
+  "supersedes": null,
+  "objective": "Measure desktop benefit, stability and peak memory of the candidate against RC1 on native Windows. Separate wave-only and endpoint-only contributions.",
+  "hypothesis": "Higher order near integration should benefit common material families. Aggregate P1 benefit may be within noise and deserves a separate decision.",
+  "scope": "Persistent only. Native Windows in isolated worktrees. Start only when free. No installations, system changes, network services or concurrent timed jobs. Preserve the prior 0070 submission. Exclude the Cloud P1 study. Acknowledge your own task token on the board before work. Keep all other branches, evidence, sessions, defaults and gates untouched.",
+  "protected": "Fresh disposable work only. No edits to main, product defaults, thresholds, holds on PR 79 or 0006, other roles, PRs, existing evidence or active processes. No installs or new services. Retain all failures.",
+  "experiments": "Verify manifests, loaded DLLs and actual kernel use. Run unit tests, compatibility and cancellation probes, RC1 dense audits on identical mesh with all 361 angles, both channels, P1-P3 across eight material families including high contrast and narrow gaps. Adapt POSIX harness locally for Windows. Time in alternating fresh pairs at 1 and 4 threads, at least 3 repeats on pivotal cases. Include dense controls, slower P1 foil and changed coefficient counts. Compare combined vs RC1 first, then isolate wave and endpoint calls. Include larger controls within unchanged commit limits. Report activation, fallback, memory, timings and variation. Save resumable checkpoints.",
+  "acceptance": "Preserve physical and equilibrated backward errors of at most 1e-12, complex field discrepancy of at most 1e-10 of each channel peak, quality and resource checks. Report every stock and new miss. Separate sampled from full-row evidence. No default changes.",
+  "metrics": "Fresh paired elapsed and stage times, memory peaks, retained bytes, ranks, queries, retries, full-angle VV and HH, same-mesh dense error, convergence or series, reciprocity as applicable, memory guards and reproducibility.",
+  "dependencies": [
+    "G2D-0074"
+  ],
+  "completion": "Provide a verified compact Windows report, raw-data checksums, reproduction details, counterexamples and independent recommendations. Publish only sanitized new evidence through the board.",
+  "evidence": "https://github.com/14cole/20261028_GRIM/blob/68b74f4f73242d082846f272544cca79debfbda2/benchmarks/ghost-2d-native-p23/README.md",
+  "review": "Use independent evidence and your own role. Submit immutable findings for Cloud review. No merge, deployment or assignment of further work.",
+  "recommendation": "Report separate retain, revise or drop recommendations for the wave and endpoint changes, including limitations and failed runs."
+}

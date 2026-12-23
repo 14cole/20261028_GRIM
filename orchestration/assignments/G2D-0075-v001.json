@@ -1,0 +1,26 @@
+{
+  "id": "G2D-0075",
+  "revision": 1,
+  "title": "Opus only · Independent mathematics and code review of G2D-0074",
+  "owner": "claude",
+  "reviewer": "cloud",
+  "priority": "P1",
+  "baseline": "bd2e6563600aaa0f3db27dfc3a260e74fa3f165f",
+  "candidate": "474bf99d6d0fefec72d5488ce3093065fc3bed34",
+  "created": "2026-12-23T17:26:43Z",
+  "supersedes": null,
+  "objective": "Evaluate the nested regular waves and polynomial endpoint quadrature against frozen RC1. Prioritize physical accuracy and numerical safety.",
+  "hypothesis": "The separated radial sums preserve the discrete rule within the existing limits. The wave recurrence preserves normalizations even across scaling boundaries.",
+  "scope": "Opus only. Prefix reports with Opus. Independent Linux checkout, separate audit publication. Fable has no role here. Exclude the new Cloud P1 study. Acknowledge your own task token on the board before work. Keep all other branches, evidence, sessions, defaults and gates untouched.",
+  "protected": "Fresh disposable work only. No edits to main, product defaults, thresholds, holds on PR 79 or 0006, other roles, PRs, existing evidence or active processes. No installs or new services. Retain all failures.",
+  "experiments": "Independently derive the two kernels. Check orientation, derivative signs, truncation and cancellation near the cutoff, passive complex k, skinny or nearly coincident panels, acute and split fallbacks, 64 and 128 rescaling, FMA, ABI bounds, unsupported library, memory and cancellation. Reproduce selected stock cases and design new asymmetric P1-P3 cases across conductors, cards, nested, coated, lossy and magnetic transmission. Compare to RC1 dense all rows, series or converged references and physical invariants. Review alternate order timings and try to falsify the claimed speedups.",
+  "acceptance": "Preserve physical and equilibrated backward errors of at most 1e-12, complex field discrepancy of at most 1e-10 of each channel peak, quality and resource checks. Report every stock and new miss. Separate sampled from full-row evidence. No default changes.",
+  "metrics": "Fresh paired elapsed and stage times, memory peaks, retained bytes, ranks, queries, retries, full-angle VV and HH, same-mesh dense error, convergence or series, reciprocity as applicable, memory guards and reproducibility.",
+  "dependencies": [
+    "G2D-0074"
+  ],
+  "completion": "Return a severity-ranked report with reproductions, unknowns, clean and adversarial outcomes, exact revisions, scope and separate release decisions.",
+  "evidence": "https://github.com/14cole/20261028_GRIM/blob/68b74f4f73242d082846f272544cca79debfbda2/benchmarks/ghost-2d-native-p23/README.md",
+  "review": "Use independent evidence and your own role. Submit immutable findings for Cloud review. No merge, deployment or assignment of further work.",
+  "recommendation": "Report separate retain, revise or drop recommendations for the wave and endpoint changes, including limitations and failed runs."
+}
