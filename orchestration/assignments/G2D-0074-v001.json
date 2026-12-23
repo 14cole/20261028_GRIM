@@ -1,0 +1,26 @@
+{
+  "id": "G2D-0074",
+  "revision": 1,
+  "title": "Native nested waves and P2/P3 assembly against RC1",
+  "owner": "cloud",
+  "reviewer": "none",
+  "priority": "P1",
+  "baseline": "bd2e6563600aaa0f3db27dfc3a260e74fa3f165f",
+  "candidate": "474bf99d6d0fefec72d5488ce3093065fc3bed34",
+  "created": "2026-12-23T16:34:42Z",
+  "supersedes": null,
+  "objective": "Measure native C construction and higher-order assembly in isolation and together on the same input meshes as RC1.",
+  "hypothesis": "Fusing regular waves reduces hierarchy overhead. Reusing radial quadrature moments should cut repeated shared-endpoint kernel evaluations on polynomial elements.",
+  "scope": "Cloud Linux research only. Keep RC1 frozen. No changes to main, accuracy limits, user options, active assignments or other sessions.",
+  "protected": "Fresh disposable work only. No edits to main, product defaults, thresholds, holds on PR 79 or 0006, other roles, PRs, existing evidence or active processes. No installs or new services. Retain all failures.",
+  "experiments": "Reverse-order fresh processes, separate wave and endpoint kernels, eight asymmetric geometry and material families, all-angle VV/HH against RC1 dense, high contrast, bistatic reciprocity, energy balance and a converging cylindrical series.",
+  "acceptance": "Preserve physical and equilibrated backward errors of at most 1e-12, complex field discrepancy of at most 1e-10 of each channel peak, quality and resource checks. Report every stock and new miss. Separate sampled from full-row evidence. No default changes.",
+  "metrics": "Fresh paired elapsed and stage times, memory peaks, retained bytes, ranks, queries, retries, full-angle VV and HH, same-mesh dense error, convergence or series, reciprocity as applicable, memory guards and reproducibility.",
+  "dependencies": [
+    "G2D-0073"
+  ],
+  "completion": "Record gains, slowdowns, correctness failures, limitations and rollback. Keep candidate separate pending independent review and Windows validation.",
+  "evidence": "https://github.com/14cole/20261028_GRIM/commit/474bf99d6d0fefec72d5488ce3093065fc3bed34",
+  "review": "Cloud evidence only. Windows performance and independent numerical replication required before release.",
+  "recommendation": "Retain RC1 for comparison. No merge or rollout."
+}
