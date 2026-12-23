@@ -20,6 +20,7 @@ from ghost_backend.linalg.onenorm import onenormest
 
 import krylov
 from fmm import FMM, Pool, Tree, near_rows, SEPARATION
+from compact import Compact
 from precondition import HODLR
 from systems import media_of
 
@@ -38,8 +39,11 @@ class FMMFactor:
         self.checkpoint = checkpoint or runtime.checkpoint
         settings = operator.settings
         started = time.perf_counter()
-        self.inverse = timed_stage('factorization')(HODLR)(
-            operator, settings['inverse_tolerance'], settings['inverse_dtype'])
+        if settings['regenerated'] is not None:
+            release_free_heap()
+        kind = HODLR if settings['regenerated'] is None else Compact
+        self.inverse = timed_stage('factorization')(kind)(operator, settings['inverse_tolerance'], *(
+            (settings['inverse_dtype'],) if kind is HODLR else (settings['regenerated'], settings['single'])))
         release_free_heap()
         self.event = dict(unknowns=operator.n, factorizations=1, rhs_batches=0, max_rhs_columns=0,
                           max_backward_error=0., max_relative_residual=0., passes=0, products=0,
@@ -194,13 +198,18 @@ class _Bound:
 
 
 # ``fast`` stores every translation, ``lean`` regenerates them for each product,
-# and ``compiled`` is ``lean`` with its traversals run by ``native.c``.
+# and ``compiled`` is ``lean`` with its traversals run by ``native.c``. ``compact``
+# builds the inverse with ``compact.py`` (used when ``regenerated`` is a number), and
+# ``smallest`` also lets the FMM regenerate its largest level.
 # ``paired`` evaluates the TE and TM near fields in one pass, which holds both
 # operators in memory during the first solve.
 FAST = dict(engine='skeleton', fmm_tolerance=1e-12, leaf=150, inverse_tolerance=1e-8,
-            inverse_dtype=np.complex128, tolerance=3e-15, width=64, paired=True, compiled=False)
+            inverse_dtype=np.complex128, tolerance=3e-15, width=64, paired=True, compiled=False,
+            regenerated=None, single=False)
 LEAN = dict(FAST, engine='spectral')
-PROFILES = dict(fast=FAST, lean=LEAN, compiled=dict(LEAN, compiled=True))
+PROFILES = dict(fast=FAST, lean=LEAN, compiled=dict(LEAN, compiled=True),
+                compact=dict(LEAN, compiled=True, regenerated=0),
+                smallest=dict(LEAN, compiled=True, regenerated=1))
 
 
 @contextmanager

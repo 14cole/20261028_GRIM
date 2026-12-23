@@ -111,10 +111,10 @@ class Program:
         return [(kind, rows, cols, int(transposed), stride, 0, source, source_row, target, target_row,
                  block.ctypes.data, 0, 0, 0, sign)]
 
-    def solve(self, lu, source, source_row, target, target_row):
+    def solve(self, lu, source, source_row, target, target_row, transposed=False):
         self.keep.append(lu)
         n = len(lu.lu)
-        return [(SOLVE, n, n, 0, n, 0, source, source_row, target, target_row, lu.lu.ctypes.data, 0, 0,
+        return [(SOLVE, n, n, int(transposed), n, 0, source, source_row, target, target_row, lu.lu.ctypes.data, 0, 0,
                  lu.permutation.ctypes.data, 0)]
 
     def add(self, tasks):
@@ -219,34 +219,37 @@ def product(f, x, transposed=False):
 def level_product(sampler, level, x, adjoint):
     """One tree level's off-diagonal blocks times x, or their adjoint."""
     f = sampler.fmm
-    if sampler.programs.get('level') != level:
-        sampler.programs = dict(level=level)
-    if adjoint not in sampler.programs:
+    if (level, adjoint) not in sampler.programs:
         near = [(a, s, block) for a, _, s, _, block in sampler.near[level]]
-        sampler.programs[adjoint] = _traversal(f, sampler.far[level], near, adjoint, level+1)
-    y = _traverse(f, sampler.programs[adjoint], np.conj(x) if adjoint else x, adjoint)
+        sampler.programs[level, adjoint] = _traversal(f, sampler.far[level], near, adjoint, level+1)
+    y = _traverse(f, sampler.programs[level, adjoint], np.conj(x) if adjoint else x, adjoint)
     return np.conj(y, out=y) if adjoint else y
 
 
-def sweep_program(leaves, steps, workers):
-    """The hierarchical inverse: buffer 0 is solved in place, buffer 1 is workspace."""
+def sweep_program(leaves, steps, workers, transposed=False):
+    """The hierarchical inverse, or its transpose: buffer 0 is solved in place, buffer 1 is workspace."""
     program, height = Program(), 1
-    program.add([program.solve(lu, 0, s, 0, s) for s, _, lu in leaves])
-    for step in steps:
+    local = [program.solve(lu, 0, s, 0, s, transposed) for s, _, lu in leaves]
+    if not transposed:
+        program.add(local)
+    for step in steps[::-1] if transposed else steps:
         cuts = workers if len(step) < workers else 1
-        gather, solve, update, at = [], [], [], 0
         slices = lambda rows: [(rows*k//cuts, rows*(k+1)//cuts) for k in range(cuts) if rows*k//cuts < rows*(k+1)//cuts]
+        gather, solve, update, at = [], [], [], 0
         for a, m, b, ul, ur, vl, vr, core in step:
-            p, q = ul.shape[1], ur.shape[1]
-            gather += [program.matrix(vr[i:j], 0, m, 1, at+i, 0) for i, j in slices(p)]
-            gather += [program.matrix(vl[i:j], 0, a, 1, at+p+i, 0) for i, j in slices(q)]
-            solve.append(program.solve(core, 1, at, 1, at))
-            update += [program.matrix(ul[i:j], 1, at, 0, a+i, -1) for i, j in slices(m-a)]
-            update += [program.matrix(ur[i:j], 1, at+p, 0, m+i, -1) for i, j in slices(b-m)]
-            at += p+q
+            p = ul.shape[1]
+            # (what gathers coefficients, from which rows), (what spreads them, to which rows)
+            pairs = (((ul.T, a), (vr.T, m)), ((ur.T, m), (vl.T, a))) if transposed else (((vr, m), (ul, a)), ((vl, a), (ur, m)))
+            for offset, ((left, source), (right, target)) in zip((at, at+p), pairs):
+                gather += [program.matrix(left[i:j], 0, source, 1, offset+i, 0) for i, j in slices(left.shape[0])]
+                update += [program.matrix(right[i:j], 1, offset, 0, target+i, -1) for i, j in slices(right.shape[0])]
+            solve.append(program.solve(core, 1, at, 1, at, transposed))
+            at += len(core.lu)
         for tasks in (gather, solve, update):
             program.add(tasks)
         height = max(height, at)
+    if transposed:
+        program.add(local)
     return program.finish(), height
 
 

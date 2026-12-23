@@ -12,6 +12,7 @@ import scipy.linalg as la
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from systems import capture, dense_matrix, study_scope
+from compact import Compact
 import krylov
 import native
 import pipeline
@@ -125,6 +126,14 @@ class Compiled(unittest.TestCase):
                     self.assertLess(error(compiled, python), 1e-7)
                     # Equally good approximate inverses, whatever the tolerance achieves here.
                     self.assertLess(error(a @ compiled, x), 1.01*error(a @ python, x))
+                    f.compiled = True
+                    for regenerated, single, limit in ((0, False, 3*error(a @ python, x)), (0, True, 1e-2),
+                                                       (1, False, 3*error(a @ python, x)), (2, True, 1e-2)):
+                        with self.subTest(regenerated=regenerated, single=single):
+                            compact = Compact(f, 1e-8, regenerated, single)
+                            self.assertLess(compact.bytes, inverse.bytes*1.02)
+                            self.assertLess(error(a @ compact(x), x), limit)
+                            self.assertLess(error(a.conj().T @ compact.adjoint(x), x), 1e-2)
 
     def test_portable_build_loads(self):
         self.assertTrue(native.build(portable=True).exists())
@@ -152,7 +161,7 @@ class Groupings(unittest.TestCase):
 class WholeSweep(unittest.TestCase):
     def test_production_gate_and_dense_fields(self):
         _, wanted = pipeline.run('kite', .8, 'dense', 40)
-        for profile in ('fast', 'lean', 'compiled'):
+        for profile in ('fast', 'lean', 'compiled', 'compact', 'smallest'):
             with self.subTest(profile):
                 report, fields = pipeline.run('kite', .8, 'fmm', 40, settings=dict(profile=profile, leaf=60))
                 self.assertTrue(report['gate'])

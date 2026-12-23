@@ -210,6 +210,13 @@ static void operate(const Op *o, Work *w, Z **buffers, int m, Gemm gemm, Trsm tr
         const Z one = {1., 0.};
         Z *t = need(w, &w->a, (size_t)rows*m);
         if (!t) return;
+        if (o->transposed) {               /* target = (P^T L U)^-T source */
+            memcpy(t, x, sizeof(Z)*(size_t)rows*m);
+            trsm("R", "U", "N", "N", &m, &rows, &one, (const Z*)o->a, &stride, t, &m);
+            trsm("R", "L", "N", "U", &m, &rows, &one, (const Z*)o->a, &stride, t, &m);
+            for (int i = 0; i < rows; i++) memcpy(y+(size_t)o->permutation[i]*m, t+(size_t)i*m, sizeof(Z)*m);
+            return;
+        }
         for (int i = 0; i < rows; i++) memcpy(t+(size_t)i*m, x+(size_t)o->permutation[i]*m, sizeof(Z)*m);
         trsm("R", "L", "T", "U", &m, &rows, &one, (const Z*)o->a, &stride, t, &m);
         trsm("R", "U", "T", "N", &m, &rows, &one, (const Z*)o->a, &stride, t, &m);
