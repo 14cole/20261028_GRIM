@@ -4,7 +4,7 @@
 
 Repository snapshot **2026-12-22T22:54:38Z** · [main 9031e3af](https://github.com/14cole/20261028_GRIM/commit/9031e3af37857db4cd78c330b57722d0f03885a4)
 
-Ledger evaluated **2026-12-23T21:33:40Z**. Reports expire after 24 hours. This page is a snapshot. Treat older activity as unconfirmed even if the label has not refreshed.
+Ledger evaluated **2026-12-23T21:36:27Z**. Reports expire after 24 hours. This page is a snapshot. Treat older activity as unconfirmed even if the label has not refreshed.
 
 ## Assignments
 
@@ -12,9 +12,10 @@ Ledger evaluated **2026-12-23T21:33:40Z**. Reports expire after 24 hours. This p
 Persistent only · Native Windows FMM timing and scale<br>
 Offered 2026-12-23T21:23:32Z. No acknowledgment.
 
-**[G2D-0079](orchestration/assignments/G2D-0079-v001.json) · P0 · claude · queued**<br>
+**[G2D-0079](orchestration/assignments/G2D-0079-v001.json) · P0 · claude · running**<br>
 Opus only · Independent FMM mathematical validation<br>
-Offered 2026-12-23T21:23:32Z. No acknowledgment.
+[claude · 2026-12-23T21:36:27Z](orchestration/progress/claude/G2D-0079-v001-001.json) — Opus · Claimed. Reading the pinned source and interface only. The study README, handoff text, recorded results and cloud 0081 outcomes stay unread until a withheld test and its decision rule are frozen and pushed. Linux x86-64 only. This session did not write the FMM study; authorship will be checked and disclosed.<br>
+Next — Derive a series reference, design asymmetric, high-contrast and resonant cases, freeze them, then run.
 
 **[G2D-0080](orchestration/assignments/G2D-0080-v001.json) · P0 · claude · running**<br>
 Fable only · Adversarial FMM integrity, recovery and admission<br>
@@ -485,7 +486,7 @@ Next — No benchmark or restart requested. Keep the 0006 hold and 0070 scope un
 
 - **cloud** · reported 2026-12-23T21:24:14Z · G2D-0081 · running
 - **windows** · reported 2026-12-23T07:09:06Z · G2D-0070 · review_requested
-- **claude** · reported 2026-12-23T21:33:40Z · G2D-0080 · running
+- **claude** · reported 2026-12-23T21:36:27Z · G2D-0079 · running
 
 ## Open pull requests
 

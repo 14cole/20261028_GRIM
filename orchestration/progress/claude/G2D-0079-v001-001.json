@@ -1,0 +1,12 @@
+{
+  "id": "G2D-0079",
+  "revision": 1,
+  "sequence": 1,
+  "actor": "claude",
+  "expected": "78172d1a55d8b70f5cb380a67647ddd3834be6235bc386f74ad748788e750e57",
+  "state": "running",
+  "at": "2026-12-23T21:36:27Z",
+  "summary": "Opus · Claimed. Reading the pinned source and interface only. The study README, handoff text, recorded results and cloud 0081 outcomes stay unread until a withheld test and its decision rule are frozen and pushed. Linux x86-64 only. This session did not write the FMM study; authorship will be checked and disclosed.",
+  "evidence": "-",
+  "next": "Derive a series reference, design asymmetric, high-contrast and resonant cases, freeze them, then run."
+}
