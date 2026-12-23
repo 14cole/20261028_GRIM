@@ -51,6 +51,7 @@ from PySide6.QtWidgets import (
 from GRIM_Backend.datasets.constants import C0
 from GRIM_Backend.datasets.grid import RcsGrid
 from GRIM_Backend.datasets.operations import operation_recorded_here
+from GRIM_Backend.datasets.periodic_azimuth import azimuth_period, in_interval
 from GRIM_Backend.datasets.coordinates import wedge_to_conic_geometry_deg
 from GRIM_Backend.io.loaders import (
     SUPPORTED_EXTENSIONS,
@@ -2914,10 +2915,12 @@ class DatasetOpsMixin:
                         "polarizations": selected_pols,
                     }
 
-                    def retained(axis_values, bounds, stride):
+                    def retained(axis_values, bounds, stride, period=None):
                         values = np.asarray(axis_values, dtype=float)
                         if bounds is None:
                             count = values.size
+                        elif period is not None:
+                            count = np.count_nonzero(in_interval(values, *bounds, period, tol=1.0e-6))
                         else:
                             lo, hi = sorted(map(float, bounds))
                             # Match RcsGrid.axis_crop's native-axis tolerance
@@ -2929,10 +2932,11 @@ class DatasetOpsMixin:
                                     & (values <= hi + 1.0e-6)
                                 )
                             )
-                        return (count + int(stride) - 1) // int(stride)
+                        return (int(count) + int(stride) - 1) // int(stride)
 
                     shape = (
-                        retained(dataset.azimuths, native_az_range, kwargs["azimuth_stride"]),
+                        retained(dataset.azimuths, native_az_range, kwargs["azimuth_stride"],
+                                 azimuth_period(dataset)),
                         retained(dataset.elevations, native_el_range, kwargs["elevation_stride"]),
                         retained(dataset.frequencies, native_freq_range, kwargs["frequency_stride"]),
                         len(selected_pols) if selected_pols else len(dataset.polarizations),

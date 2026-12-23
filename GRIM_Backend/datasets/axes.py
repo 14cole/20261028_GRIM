@@ -15,6 +15,7 @@ from GRIM_Backend.datasets.result_storage import (
 from GRIM_Backend.datasets.operations import dataset_operation
 from GRIM_Backend.datasets.memory import _bounded_grid_selections
 from GRIM_Backend.datasets.parallel_blocks import map_tiles, scaled_cells
+from GRIM_Backend.datasets.periodic_azimuth import azimuth_period, in_interval, interval_order, interval_width
 
 from GRIM_Backend.datasets.constants import (
     C0,
@@ -168,7 +169,7 @@ class GridAxesMixin:
             # response samples instead and leave the frequency issue to Audit.
             if np.all(old > 0.0):
                 shape = samples["rcs"].shape if raw_in_samples else np.shape(extra["rcs_amp_real"])
-                field = allocate_result(shape, np.complex128)
+                field = allocate_result(shape, self.complex_dtype)
                 k = 2.0 * np.pi * self._frequency_value_to_hz(old) / C0
                 normalization = 1.0 / (2.0 * np.sqrt(k))
                 for selection in _bounded_grid_selections(shape, _RESULT_BLOCK_CELLS):
@@ -594,19 +595,19 @@ class GridAxesMixin:
                 )
             if complex_interp is not None:
                 complex_interp = self._interp_complex_axis(
-                    complex_interp, old, new, axis, phase_steps=phase_steps
+                    complex_interp, old, new, axis, phase_steps=phase_steps, dtype=self.complex_dtype
                 )
         if not steps:
             if complex_interp is not None:
-                complex_interp = copy_result(complex_interp)
+                complex_interp = copy_result(complex_interp, dtype=self.complex_dtype)
             if power_interp is not None:
                 power_interp = copy_result(power_interp)
         if complex_storage:
             samples = {"rcs": complex_interp}
         else:
-            phase_interp = allocate_result(power_interp.shape, np.float64, fill=np.nan)
-            power_interp = (power_interp if power_interp.dtype == np.float64
-                            else copy_result(power_interp, dtype=np.float64))
+            phase_interp = allocate_result(power_interp.shape, self.real_dtype, fill=np.nan)
+            power_interp = (power_interp if power_interp.dtype == self.real_dtype
+                            else copy_result(power_interp, dtype=self.real_dtype))
             if complex_interp is not None:
                 _merge_interpolated_phase(power_interp, phase_interp, complex_interp)
             samples = {"rcs_power": power_interp, "rcs_phase": phase_interp}
@@ -647,9 +648,9 @@ class GridAxesMixin:
             raise ValueError(f"{name} axis must be strictly increasing for interp")
 
     @staticmethod
-    def _interp_complex_axis(data, x_old, x_new, axis, phase_steps=None):
+    def _interp_complex_axis(data, x_old, x_new, axis, phase_steps=None, dtype=None):
         from GRIM_Backend.datasets.grid import RcsGrid
-        return RcsGrid._interp_linear_axis(data, x_old, x_new, axis, phase_steps=phase_steps)
+        return RcsGrid._interp_linear_axis(data, x_old, x_new, axis, phase_steps=phase_steps, dtype=dtype)
 
     @staticmethod
     def _interp_real_axis(data, x_old, x_new, axis):
@@ -675,7 +676,7 @@ class GridAxesMixin:
         return np.where(exact, old[nearest], new), exact
 
     @staticmethod
-    def _interp_linear_axis(data, x_old, x_new, axis, phase_steps=None):
+    def _interp_linear_axis(data, x_old, x_new, axis, phase_steps=None, dtype=None):
         """Vectorized adjacent-bin interpolation; NaNs remain local.
 
         Linear I/Q interpolation between samples whose phase differs by
@@ -704,7 +705,7 @@ class GridAxesMixin:
         )
         output_shape = list(data.shape)
         output_shape[axis] = len(x_new)
-        output = allocate_result(output_shape, data.dtype)
+        output = allocate_result(output_shape, data.dtype if dtype is None else dtype)
         interpolated = left != right
 
         quality = phase_steps is not None and np.iscomplexobj(np.empty(0, dtype=data.dtype))
@@ -800,9 +801,9 @@ class GridAxesMixin:
             power_interp = self._interp_real_axis(
                 self.power, old_axes[axis_idx], new_arr, axis_idx
             )
-            power_interp = (power_interp if power_interp.dtype == np.float64
-                            else copy_result(power_interp, dtype=np.float64))
-            phase_interp = allocate_result(power_interp.shape, np.float64, fill=np.nan)
+            power_interp = (power_interp if power_interp.dtype == self.real_dtype
+                            else copy_result(power_interp, dtype=self.real_dtype))
+            phase_interp = allocate_result(power_interp.shape, self.real_dtype, fill=np.nan)
         # Unknown phase cannot produce usable complex interpolation. Retained
         # raw amplitudes still take precedence even when rcs_phase is unknown.
         has_phase = self.phase_coverage() != "none"
@@ -810,7 +811,7 @@ class GridAxesMixin:
         if has_phase or self._complete_authoritative_raw_arrays() is not None:
             complex_interp = self._interp_complex_axis(
                 _NormalizedField(self),
-                old_axes[axis_idx], new_arr, axis_idx, phase_steps=phase_steps,
+                old_axes[axis_idx], new_arr, axis_idx, phase_steps=phase_steps, dtype=self.complex_dtype,
             )
             if not complex_storage:
                 _merge_interpolated_phase(power_interp, phase_interp, complex_interp)
@@ -1163,7 +1164,12 @@ class GridAxesMixin:
         frequency_max=None,
         tol=1e-6,
     ):
-        """Return a grid cropped by explicit axis values and/or numeric ranges."""
+        """Return a grid cropped by explicit axis values and/or numeric ranges.
+
+        An azimuth range runs from its first bound up to its second, through
+        the seam when the second is lower (350 to 10 keeps 350-360 and 0-10).
+        Selected samples keep their stored coordinates and order.
+        """
 
         return self._axis_crop_selected(
             azimuths=azimuths, elevations=elevations, frequencies=frequencies,
@@ -1213,7 +1219,22 @@ class GridAxesMixin:
         elevation_range = _resolve_range(elevation_range, elevation_min, elevation_max)
         frequency_range = _resolve_range(frequency_range, frequency_min, frequency_max)
 
-        def _axis_indices(axis_arr, axis_values, axis_range, axis_name, axis_tol):
+        try:
+            period = azimuth_period(self)
+        except ValueError:
+            period = None  # unknown angular unit: compare stored coordinates
+
+        def _azimuth_range_indices(indices, bounds, stride):
+            """Samples in a periodic interval; strides count from its start."""
+            values = np.asarray(self.azimuths, dtype=float)[indices]
+            order, _angles = interval_order(values, *bounds, period, tol=tol)
+            if stride > 1 and np.any(np.diff(order) < 0) and interval_width(*bounds, period) < period:
+                kept = np.sort(order[::stride])
+            else:
+                kept = np.flatnonzero(in_interval(values, *bounds, period, tol=tol))[::stride]
+            return [indices[position] for position in kept]
+
+        def _axis_indices(axis_arr, axis_values, axis_range, axis_name, axis_tol, stride=1):
             all_indices = list(range(len(axis_arr)))
             values = self._as_list(axis_values)
             if values is not None:
@@ -1232,6 +1253,11 @@ class GridAxesMixin:
                     lo = float(lo)
                 if hi is not None:
                     hi = float(hi)
+                if axis_name == "azimuth" and period is not None and lo is not None and hi is not None:
+                    indices = _azimuth_range_indices(indices, (lo, hi), stride)
+                    if not indices:
+                        raise ValueError("azimuth crop produced no samples")
+                    return indices
                 if lo is not None and hi is not None and lo > hi:
                     lo, hi = hi, lo
 
@@ -1246,14 +1272,12 @@ class GridAxesMixin:
 
             if not indices:
                 raise ValueError(f"{axis_name} crop produced no samples")
-            return indices
+            return indices[::stride]
 
-        az_idx = _axis_indices(self.azimuths, azimuths, azimuth_range, "azimuth", tol)
-        el_idx = _axis_indices(self.elevations, elevations, elevation_range, "elevation", tol)
-        f_idx = _axis_indices(self.frequencies, frequencies, frequency_range, "frequency", tol)
+        az_idx = _axis_indices(self.azimuths, azimuths, azimuth_range, "azimuth", tol, strides[0])
+        el_idx = _axis_indices(self.elevations, elevations, elevation_range, "elevation", tol, strides[1])
+        f_idx = _axis_indices(self.frequencies, frequencies, frequency_range, "frequency", tol, strides[2])
         p_idx = _axis_indices(self.polarizations, polarizations, None, "polarization", 0.0)
-        az_idx, el_idx, f_idx = (indices[::stride] for indices, stride in
-                                 zip((az_idx, el_idx, f_idx), strides))
         selection = np.ix_(az_idx, el_idx, f_idx, p_idx)
 
         return self._new_grid(

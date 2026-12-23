@@ -18,7 +18,9 @@ from GRIM_Backend.datasets.result_storage import allocate_result, result_blocks
 _SINC_RADIUS = 16
 _SINC_STEPS = 4096
 _delay = np.linspace(0., 1., _SINC_STEPS + 1)[:, None] - np.arange(1-_SINC_RADIUS, _SINC_RADIUS+1)
-_SINC_TABLE = (np.sinc(_delay) * np.i0(6. * np.sqrt(np.maximum(0., 1.-(_delay/_SINC_RADIUS)**2))) / np.i0(6.)).astype(np.float32)
+_SINC_TABLE = np.sinc(_delay) * np.i0(6. * np.sqrt(np.maximum(0., 1.-(_delay/_SINC_RADIUS)**2))) / np.i0(6.)
+# One contiguous row per tap, with unit sum over the taps at every delay.
+_SINC_TABLE = (_SINC_TABLE / _SINC_TABLE.sum(axis=1)[:, None]).T.astype(np.float32, order="C")
 _SINC_TABLE.flags.writeable = False
 del _delay
 _PLAN_BYTES = 8 * 1024**2 - _SINC_TABLE.nbytes
@@ -69,6 +71,11 @@ def interpolate_pair(field, coverage, coordinates):
     """Apply one geometry plan to a complex numerator and positive coverage."""
     n = field.shape[0]
     base, t, valid, interior = _plan(coordinates, n)
+    # Flat positions advance by one row per tap; stencils that would leave the
+    # array are clipped here and rejected by the completeness tests below.
+    columns = field.shape[1]
+    first = base.astype(np.intp) * columns + np.arange(columns)
+    samples, observed = np.ravel(field), np.ravel(coverage)
     fully_observed = bool(np.all(coverage == 1))
     take = lambda a, j: np.take_along_axis(a, j, axis=0)
     f0, f1 = take(field, base), take(field, base + 1)
@@ -94,21 +101,24 @@ def interpolate_pair(field, coverage, coordinates):
     radius = _SINC_RADIUS
     complete = valid & (base >= radius - 1) & (base + radius < n)
     if np.any(complete):
-        numerator = np.zeros_like(out)
-        denominator = np.zeros_like(t)
+        correction = np.zeros_like(out)
         table_position = t * _SINC_STEPS
-        table_index = np.minimum(table_position.astype(np.int32), _SINC_STEPS-1)
-        mix = table_position - table_index
-        for offset in range(1 - radius, radius + 1):
-            index = np.clip(base + offset, 0, n - 1)
+        table_index = np.minimum(table_position.astype(np.intp), _SINC_STEPS-1)
+        mix = (table_position - table_index).astype(np.float32)
+        for tap, offset in enumerate(range(1 - radius, radius + 1)):
+            index = first + offset * columns
             if not fully_observed:
-                complete &= take(coverage, index) == 1
-            tap = offset + radius - 1
-            k0 = _SINC_TABLE[table_index, tap]
-            kernel = (k0 + (_SINC_TABLE[table_index+1, tap] - k0) * mix).astype(np.float32)
-            numerator += (take(field, index) - f0) * kernel
-            denominator += kernel
-        out[complete] = (f0 + numerator / denominator)[complete]
+                complete &= np.take(observed, index, mode="clip") == 1
+            k0 = np.take(_SINC_TABLE[tap], table_index)
+            kernel = np.take(_SINC_TABLE[tap], table_index + 1)
+            kernel -= k0
+            kernel *= mix
+            kernel += k0
+            sample = np.take(samples, index, mode="clip")
+            sample -= f0
+            sample *= kernel
+            correction += sample
+        out[complete] = (f0 + correction)[complete]
         weight[complete] = 1
     out[~valid] = 0
     weight[~valid] = 0
@@ -183,9 +193,13 @@ def resample_pair(source, field, coverage, target, *, axis, support, cancel_chec
     return np.moveaxis(out, 0, axis), np.moveaxis(weight, 0, axis)
 
 
-def cartesian_pair(field, coverage, theta, frequency, axes, *, block_size=128, cancel_check=None):
-    """Two Cartesian passes; share coordinate construction across both arrays."""
-    q, axis_q, v = axes
+def keystone_pair(field, coverage, theta, frequency, q, *, block_size=128, cancel_check=None):
+    """Align cross-range spatial frequency at every frequency (keystone).
+
+    Each frequency column is resampled in azimuth so that k sin(psi) lands on
+    the same grid ``q`` (in units of the mean wavenumber). ``theta`` must be
+    uniform. Samples outside the measured aperture get zero field and coverage.
+    """
     theta, frequency = np.asarray(theta), np.asarray(frequency)
     psi = theta - theta.mean()
     fc = frequency.mean()
@@ -202,6 +216,16 @@ def cartesian_pair(field, coverage, theta, frequency, axes, *, block_size=128, c
         f[np.abs(arg) > 1] = 0
         w[np.abs(arg) > 1] = 0
         az_field[:, start:end], az_weight[:, start:end] = f, w
+    return az_field, az_weight
+
+
+def cartesian_pair(field, coverage, theta, frequency, axes, *, block_size=128, cancel_check=None):
+    """Keystone in azimuth, then resample each row to a common range frequency."""
+    q, axis_q, v = axes
+    frequency = np.asarray(frequency)
+    fc = frequency.mean()
+    az_field, az_weight = keystone_pair(field, coverage, theta, frequency, q,
+        block_size=block_size, cancel_check=cancel_check)
     out = allocate_result(field.shape, field.dtype)
     weight = allocate_result(coverage.shape, coverage.dtype)
     u = fc * q

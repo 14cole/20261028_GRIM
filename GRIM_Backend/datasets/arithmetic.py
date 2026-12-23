@@ -676,12 +676,12 @@ class GridArithmeticMixin:
 
 
         output_dtype = np.result_type(
-            self.power.dtype, other.power.dtype, np.float64
+            self.power.dtype, other.power.dtype
         )
         output_power = allocate_result(self.shape, output_dtype, fill=np.nan)
         for selection in _bounded_grid_selections(self.shape, _COHERENT_OPERATION_BLOCK_CELLS):
-            numerator = np.asarray(self.power[selection], dtype=output_dtype)
-            denominator = np.asarray(other.power[selection], dtype=output_dtype)
+            numerator = np.asarray(self.power[selection], dtype=np.float64)
+            denominator = np.asarray(other.power[selection], dtype=np.float64)
             valid = np.isfinite(numerator) & np.isfinite(denominator) & (denominator > 0.0)
             block = output_power[selection]
             with np.errstate(over="ignore", divide="ignore", invalid="ignore"):
@@ -722,6 +722,9 @@ class GridArithmeticMixin:
         Percentiles select an observed value using the empirical inverse CDF
         (nearest rank) by default. Set ``interpolate`` to true for linear
         interpolation; other statistics, including median, are unaffected.
+
+        A direction stored twice, such as 0 and 360 degrees, counts once in an
+        azimuth reduction; the repeat only fills cells the first sample lacks.
         """
         axis_map = {"azimuth": 0, "elevation": 1, "frequency": 2, "polarization": 3}
         axis_alias = {

@@ -28,6 +28,7 @@ from .isar_mode import (
     _ifft,
 )
 from GRIM_Backend.isar.interpolation import resample_pair
+from GRIM_Backend.datasets.periodic_azimuth import separation
 from GRIM_Backend.isar.geometry import angular_bands, pool_image_peaks, attach_block_peak_probe
 
 
@@ -279,7 +280,7 @@ def render(self) -> None:
             self.status.showMessage("Aperture center/width must be finite and width positive.")
             return
         degrees = _angle_values_to_degrees(reference, 'azimuth', reference.azimuths[az_indices])
-        az_indices = [i for i, distance in zip(az_indices, abs((degrees-center+180) % 360-180)) if distance <= width/2+1e-9]
+        az_indices = [i for i, distance in zip(az_indices, abs(separation(degrees, center))) if distance <= width/2+1e-9]
     if not az_indices:
         self.status.showMessage("Select one or more azimuths to plot.")
         return

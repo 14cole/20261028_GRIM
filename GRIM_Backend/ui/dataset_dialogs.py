@@ -180,6 +180,8 @@ class CropDialog(QDialog):
         self._rb_ranges.toggled.connect(range_group.setEnabled)
 
         note = QLabel(
+            "Azimuth runs from Minimum up to Maximum. A Maximum below Minimum passes "
+            "through ±180°/360°: 350 to 10 keeps the 20° around north. "
             "Stride selects existing samples; it does not filter or invent values. "
             "Use Regrid when a specific coordinate grid is required."
         )

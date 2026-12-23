@@ -46,6 +46,8 @@ become zero, and existing unknown pixels remain unknown. A reduced preview does
 not reduce the cut's numerical resolution. The source dataset is unchanged.
 The preview preserves the strongest pixel in each display block and uses the
 source plot's color limits and palette. Preview preparation runs in the background.
+Pixels keep the levels of the plotted image, so a cut reads the same dB as its
+source. Include and Exclude add up to the source image exactly.
 The source and drawn boundary stay selected after finishing a cut; choose the
 new result in the image list to inspect or save it. Boundaries are remembered per
 image and shape while the dialog remains open.
@@ -354,8 +356,9 @@ samples inside each band combination, separately for every elevation and
 polarization. Each combination creates a separate new dataset. Its coordinates
 are the original samples inside the bounds, with the statistic repeated across
 the reduced axes; exact requested bounds are also retained in metadata.
-No boundary samples are invented. Explicit bands include both boundaries,
-and azimuth bands can wrap across the seam. Empty bands are reported as skipped.
+No boundary samples are invented. Explicit bands include both boundaries.
+Azimuth bands follow the [azimuth rule](#azimuth-ranges-and-the-seam). Empty bands
+are reported as skipped.
 
 Right-click **Sector Stats**, or choose **Sector Stats → Box settings…**, to
 define **Boxes**. Each row contains a box name, azimuth Start/Stop and frequency
@@ -371,7 +374,9 @@ inside that box, independently of the Plot Settings frequency selection.
 Elevation and polarization selections still apply. Both boundaries are included,
 boxes may overlap, and a stop azimuth below the start wraps through the seam
 (for example, 170 to -170 degrees). Equal frequency bounds select one frequency.
-Boxes with no acquired samples are reported as skipped.
+Boxes with no acquired samples are reported as skipped. A direction stored twice,
+such as 0 and 360 degrees, counts once. Large selections are prepared in the
+background, and there is no cell limit.
 
 Choose Mean, Median, Min, Max, or Percentile. Each box combines its azimuth and
 frequency samples into one linear-power population per elevation/polarization.
@@ -491,8 +496,11 @@ frame conversion. Mixed physical quantities or log conventions are rejected.
 The selected reference grid is preserved: unmatched cells, nonfinite values,
 and nonpositive powers are gray, never silently filled or floored. An absent
 fixed coordinate, ambiguous match, or wholly unpaired slice stops the plot.
-Only the selected 2-D slice is gathered, with a two-million-cell limit checked
-before gathering. Delta Map always compares logarithmic levels; use RF Compare
+Only the selected 2-D slice is gathered, in the background when it is large. A
+slice with more than two million cells, or more than 2,048 samples on one axis,
+is drawn as blocks that each show their largest |A - B| with its sign. Hover
+values, the paired-cell count and the automatic color limits use every native
+cell. Delta Map always compares logarithmic levels; use RF Compare
 for phase comparisons. Each colored box represents a sampled coordinate pair,
 not an average over its drawn area.
 
@@ -590,7 +598,8 @@ statistics workflow. It asks for the percentile (90 by default), computes
 it across all azimuths on linear power, and repeats that value at every original
 azimuth. Each frequency, elevation and polarization combination has its own
 percentile. All original coordinate arrays are preserved. Coherent phase is
-undefined, and the original datasets are unchanged.
+undefined, and the original datasets are unchanged. Statistics across azimuth
+count a direction stored twice, such as 0 and 360 degrees, once.
 
 Both **Percentile** and **Stats** offer **Interpolate between percentile samples**.
 It is unchecked by default, using the nearest-rank percentile: select the
@@ -691,7 +700,8 @@ legacy `aperture_mode="auto"` policy (composite above 20 degrees); request
 select `reconstruction="backprojection"`. Every composite sublook
 respects a 10-degree angular bound, including acquisitions whose angular density
 changes. Regular strided angular selections form a band; disconnected physical
-sectors form separate images. An isolated sector produces an actionable error.
+sectors form separate images. Sectors that meet at 0/360 or ±180 degrees are one
+aperture and form one image. An isolated sector produces an actionable error.
 Composite grid size is configurable from 32 to 4096 pixels per side. Scene bounds
 crop the retained result but do not reduce the full coherent FFT or add resolution.
 Frequency-band controls display the dataset's own units and acquired bounds.
@@ -704,9 +714,10 @@ measurements; zooming or spatial cropping does not change the angular aperture.
 
 Backprojection uses the native measured angles and frequencies, skips nonfinite
 samples, and counts a duplicated closing revolution endpoint once. It preserves
-complex phase and normalizes by the actual weighted coherent gain. Uniform
-frequency sweeps use 32-times oversampled range profiles with cubic interpolation;
-irregular frequency sweeps use a bounded direct complex sum and can be slower.
+complex phase and normalizes by the actual weighted coherent gain. The sum over
+all samples is calculated with a nonuniform FFT, which agrees with the direct sum
+to about one part in ten million of the peak. Uneven frequency or angle spacing
+takes no longer than even spacing.
 The optional azimuth interpolation grid is not used by backprojection. At a
 full circle the angular weights are uniform, avoiding an arbitrary seam taper;
 the chosen frequency window still applies. Sectors use both selected windows.
@@ -724,8 +735,7 @@ metrics or alias-free imagery. Real scattering can change with aspect and can
 interfere under full-aperture coherent summation.
 
 Backprojection retains complex images for scientific export, recipe replay, and
-spatial Mask Cut datasets. It does not supply the Fast/Accurate PFA inverse needed
-to reconstruct radar phase history from a mask cut.
+spatial Mask Cut datasets.
 
 Headless formation (`form_isar` in the scripting API) reports physical ranges,
 sampling/curvature warnings, coverage/gaps, nominal resolution, and windowed
@@ -745,8 +755,9 @@ measurement weight; GRIM reports their count, size, unsupported fraction, and
 resulting phase coverage. It never turns a large unmeasured sector into
 fully-observed synthetic samples. An excessive expansion stops with guidance to
 form contiguous bands separately.
-Accurate PFA shares interpolation geometry between the complex numerator and
-coverage. Fully observed cubic stencils retain cubic interpolation; stencils
+Fast and Accurate PFA share interpolation geometry between the complex numerator
+and coverage. Fully observed stencils use windowed-sinc interpolation, or a local
+polynomial on nonuniform axes; stencils
 touching missing data use the same positive linear weights for both arrays.
 This preserves the coherent gain of an origin point under missing support.
 
@@ -856,6 +867,15 @@ caches, and the additional formation allowance. This is not a total process-RSS
 cap; the application, raw source arrays and plotting also consume memory.
 
 ### Crop / Slice and Regrid
+
+<a id="azimuth-ranges-and-the-seam"></a>
+**Azimuth ranges and the seam.** Crop, statistics, Sector Stats, RF Compare, CDF
+sectors and ISAR share one rule. A range runs from start up to stop, so 350 to 10,
+or -10 to 10 on a 0–359 axis, passes through the seam. A difference between two
+angles is the shortest way round. A direction stored twice, such as 0 and 360
+degrees, counts once: its first sample is used, and the repeat only fills cells
+that the first one is missing. Stored coordinates and their order never change.
+An axis longer than one turn is selected by its stored coordinates.
 
 **Crop / Slice** creates an exact subset without interpolation. It can use the
 values selected in the parameter lists or inclusive numeric ranges, optionally

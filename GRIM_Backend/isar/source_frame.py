@@ -109,6 +109,8 @@ def processing_params(params):
     result = dict(params, dataset=_ImagingView(params["dataset"], frame))
     if params.get("az_center_deg") is not None:
         result["az_center_deg"] = 270. - params["az_center_deg"]
+    if params.get("band_centers"):
+        result["band_centers"] = [None if center is None else 270. - center for center in params["band_centers"]]
     if params.get("az_target_deg") is not None:
         result["az_target_deg"] = np.sort(270. - np.asarray(params["az_target_deg"]))
     return result

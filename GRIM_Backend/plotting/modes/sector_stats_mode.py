@@ -3,18 +3,23 @@
 Each dataset/frequency (or frequency band)/elevation cut becomes flat segments, one
 per sector, on the same azimuth axis as Azimuth (Rect). Statistics use linear
 power (a mean of dB values is not a mean level), including valid zero-power
-samples. Every statistic is kept for Copy Sector Table; logarithmic zero
-is represented by negative infinity, separately from missing data (NaN).
+samples. A direction stored twice, such as 0 and 360, counts once. Every
+statistic is kept for Copy Sector Table; logarithmic zero is represented by
+negative infinity, separately from missing data (NaN).
 """
 
 from __future__ import annotations
 
-import warnings
+from dataclasses import dataclass
+from typing import Any
 
 import numpy as np
 
 from . import common
+from GRIM_Backend.datasets.periodic_azimuth import repeated_directions
+from GRIM_Backend.datasets.reduction_workspace import rank_in_place, workspace_array
 from GRIM_Backend.datasets.statistics_boxes import box_specs, normalize_boxes
+from GRIM_Backend.plotting.requests import PlotPlan, PlotRequest, check_cancel
 
 STATISTICS = (
     ("mean", "Mean"),
@@ -25,24 +30,72 @@ STATISTICS = (
 )
 
 
-def _sector_linear_statistics(
-    linear, members, percentile: float, interpolate: bool = False
-) -> dict[str, float]:
-    values = linear[members]
-    values = values[np.isfinite(values) & (values >= 0.0)]
-    if values.size == 0:
-        return {"count": 0, "mean": np.nan, "median": np.nan, "max": np.nan,
-                "min": np.nan, "percentile": np.nan}
-    return {
-        "count": int(values.size),
-        "mean": float(np.mean(values)),
-        "median": float(np.median(values)),
-        "max": float(np.max(values)),
-        "min": float(np.min(values)),
-        "percentile": float(np.percentile(
-            values, percentile, method="linear" if interpolate else "inverted_cdf"
-        )),
-    }
+STATISTIC_KEYS = ("mean", "median", "max", "min", "percentile")
+
+
+@dataclass(frozen=True)
+class SectorCut:
+    """One box on one dataset, polarization and elevation, by native index."""
+    name: str
+    dataset: Any
+    azimuths: np.ndarray
+    azimuth_indices: np.ndarray
+    elevation_index: int
+    frequency_indices: np.ndarray
+    polarization_index: int
+    bounds: tuple
+    sector: common.Sector
+    box_name: str
+
+
+def _linear_power(cut, azimuth_indices):
+    # Stored rcs_power is already linear. rcs_to_linear clamps negative real
+    # inputs to zero, which would make invalid samples indistinguishable from
+    # valid physical zeros here.
+    power = np.asarray(cut.dataset.power[np.ix_(
+        azimuth_indices, [cut.elevation_index], cut.frequency_indices, [cut.polarization_index])],
+        dtype=float).reshape(len(azimuth_indices), len(cut.frequency_indices))
+    return power, np.isfinite(power) & (power >= 0.0)
+
+
+def cut_statistics(cut, percentile: float, interpolate: bool = False, cancel=None) -> dict[str, float]:
+    """Exact statistics of one cut; a large population stays in the working folder."""
+    width = len(cut.frequency_indices)
+    values = workspace_array(len(cut.azimuth_indices) * width, float)
+    first_sample = dict(zip(*repeated_directions(cut.azimuths, cut.sector.period)))
+    count, rows = 0, max(1, common.REDUCTION_BLOCK_CELLS // width)
+    for start in range(0, len(cut.azimuth_indices), rows):
+        check_cancel(cancel)
+        power, valid = _linear_power(cut, cut.azimuth_indices[start:start + rows])
+        for repeat in range(start, start + len(power)):
+            if repeat in first_sample:
+                valid[repeat - start] &= ~_linear_power(
+                    cut, cut.azimuth_indices[[first_sample[repeat]]])[1][0]
+        block = power[valid]
+        values[count:count + block.size] = block
+        count += block.size
+    values = values[:count]
+    if not count:
+        return dict(dict.fromkeys(STATISTIC_KEYS, np.nan), count=0)
+    result = dict(count=count, mean=float(np.mean(values)),
+                  max=float(np.max(values)), min=float(np.min(values)))
+    check_cancel(cancel)
+    result["median"] = float(rank_in_place(values, "median"))
+    check_cancel(cancel)
+    result["percentile"] = float(rank_in_place(values, "percentile", percentile, interpolate=interpolate))
+    return result
+
+
+def prepare(cuts, statistic, percentile, interpolate=False, *, linear=False, max_series=None, cancel=None):
+    """``([(cut, statistics)], omitted)``, up to ``max_series`` cuts with a drawable level."""
+    prepared, drawn = [], 0
+    for position, cut in enumerate(cuts):
+        if max_series is not None and drawn >= max_series:
+            return prepared, len(cuts) - position
+        stats = cut_statistics(cut, percentile, interpolate, cancel)
+        prepared.append((cut, stats))
+        drawn += bool(np.isfinite(stats[statistic]) and (linear or stats[statistic] > 0.0))
+    return prepared, 0
 
 
 def statistic_tag(statistic: str, percentile: float, interpolate: bool = False) -> str:
@@ -97,10 +150,7 @@ def render(self) -> None:
         for spec in box_specs(boxes):
             start, stop = common.convert_axis_values(
                 spec['azimuth_band'], 'azimuth', 'deg', self._plot_axis_unit(reference, 'azimuth'))
-            if spec['azimuth_modular']:
-                sectors.append(common.parse_sectors(f'{start:.17g}:{stop:.17g}', az_values, period=period)[0])
-            else:
-                sectors.append(common.Sector(start, stop - start, period, modular=False))
+            sectors.append(common.parse_sectors(f'{start:.17g}:{stop:.17g}', az_values, period=period)[0])
     except ValueError as exc:
         self.status.showMessage(f"Sector Stats blocked: {exc}.")
         return
@@ -122,44 +172,42 @@ def render(self) -> None:
     if not plans:
         self._show_plot_status("No compatible one-to-one coordinates for the selected plot.")
         return
-    band_plans = []
-    peak_cells = total_cells = series_count = 0
-    try:
-        for name, dataset, selection in plans:
-            az_indices, elev_indices, freq_indices, _ = selection
-            hz = common.convert_axis_values(dataset.frequencies[freq_indices], 'frequency',
-                                            common.axis_unit(dataset, 'frequency'), 'Hz')
-            groups = []
-            azimuths = self._plot_axis_values(reference, dataset, 'azimuth', dataset.azimuths[az_indices])
-            for box, sector in zip(boxes, sectors):
-                lo, hi = box['frequency_band']
-                eps = max(abs(lo), abs(hi), 1.) * 1e-12
-                offsets = np.flatnonzero((hz >= lo - eps) & (hz <= hi + eps))
-                if not len(offsets) or not sector.contains(azimuths).any():
-                    skipped.append(f"{name} | {box['name']} (no samples inside box)")
-                    continue
-                groups.append((offsets, (lo, hi), [sector], box['name']))
-            populated = []
-            for offsets, bounds, group_sectors, box_name in groups:
-                if not len(offsets):
-                    skipped.append(f"{name} | frequency band {bounds[0]:g}–{bounds[1]:g} Hz (no selected samples)")
-                    continue
-                group_az_indices = np.asarray(az_indices)
-                group_az_indices = group_az_indices[group_sectors[0].contains(azimuths)]
-                populated.append((group_az_indices, np.asarray(freq_indices)[offsets],
-                                  bounds, group_sectors, box_name))
-                cells = len(group_az_indices) * len(offsets)
-                peak_cells = max(peak_cells, cells)
-                total_cells += cells * len(elev_indices) * len(group_sectors)
-                series_count += len(elev_indices)
-            band_plans.append((name, dataset, selection, populated))
-        common.validate_synchronous_plot_workload(
-            operation="Sector frequency-band statistics", peak_slice_cells=peak_cells,
-            total_cells=total_cells,
-        )
-    except ValueError as exc:
-        self._show_plot_status(f"Sector Stats blocked: {exc}.")
-        return
+    cuts, cells = [], 0
+    for name, dataset, (az_indices, elev_indices, freq_indices, pol_indices) in plans:
+        az_indices, freq_indices = np.asarray(az_indices), np.asarray(freq_indices)
+        hz = common.convert_axis_values(dataset.frequencies[freq_indices], 'frequency',
+                                        common.axis_unit(dataset, 'frequency'), 'Hz')
+        azimuths = self._plot_axis_values(reference, dataset, 'azimuth', dataset.azimuths[az_indices])
+        for box, sector in zip(boxes, sectors):
+            lo, hi = box['frequency_band']
+            eps = max(abs(lo), abs(hi), 1.) * 1e-12
+            offsets = np.flatnonzero((hz >= lo - eps) & (hz <= hi + eps))
+            members = np.flatnonzero(sector.contains(azimuths))
+            if not len(offsets) or not len(members):
+                skipped.append(f"{name} | {box['name']} (no samples inside box)")
+                continue
+            cuts.extend(SectorCut(name, dataset, azimuths[members], az_indices[members], int(elev_idx),
+                                  freq_indices[offsets], int(pol_indices[0]), (lo, hi), sector, box['name'])
+                        for elev_idx in elev_indices)
+            cells += len(members) * len(offsets) * len(elev_indices)
+
+    linear = self._plot_scale_is_linear()
+    request = PlotRequest("sector_stats", reference, tuple(PlotPlan(*plan) for plan in plans),
+                          scale=self._plot_scale_mode(),
+                          options=dict(statistic=statistic, percentile=percentile, interpolate=interpolate))
+
+    def publish(result):
+        _display(self, *result, series_count=len(cuts), box_count=len(sectors), skipped=skipped,
+                 datasets=datasets, reference=reference, az_values=az_values, **request.options)
+
+    return self._submit_plot_preparation(
+        request, lambda cancel: prepare(cuts, statistic, percentile, interpolate, linear=linear,
+                                        max_series=common.MAX_LINE_SERIES, cancel=cancel),
+        publish, cells=cells)
+
+
+def _display(self, prepared, omitted, *, series_count, box_count, skipped, datasets, reference,
+             az_values, statistic, percentile, interpolate):
     self._configure_line_budget(series_count)
     if not self._prepare_line_plot_axes("sector_stats", "rectilinear", reference, datasets):
         return
@@ -178,99 +226,63 @@ def render(self) -> None:
     table = []
     row_units = []
     rendered = 0
-    omitted = 0
     zero_levels = 0
     frequency_references = []
     row_box_names = []
-    for name, dataset, selection, groups in band_plans:
-        native_unit = self._display_unit([(name, dataset)])
-        az_indices, elev_indices, freq_indices, pol_indices = selection
-        pol_value = dataset.polarizations[pol_indices[0]]
-        for az_indices, group_indices, bounds, group_sectors, box_name in groups:
-            azimuths = self._plot_axis_values(reference, dataset, "azimuth", dataset.azimuths[az_indices])
-            memberships = [sector.contains(azimuths) for sector in group_sectors]
-            # dBke needs a reference frequency even after reducing frequency.
-            # Use the mean of the acquired frequencies and retain it in tables.
-            native_frequency = float(np.mean(dataset.frequencies[group_indices]))
-            frequency = float(self._plot_axis_values(
-                reference, dataset, "frequency", [native_frequency])[0])
-            limits = (self._plot_axis_values(reference, dataset, "frequency",
-                      dataset.frequencies[group_indices]) if bounds is None else
-                      common.convert_axis_values(bounds, "frequency", "Hz", freq_unit))
-            frequency_label = f"{np.min(limits):.12g}–{np.max(limits):.12g}"
-            for elev_idx in elev_indices:
-                if rendered >= common.MAX_LINE_SERIES:
-                    omitted += 1
-                    continue
-                elevation = float(self._plot_axis_values(
-                    reference, dataset, "elevation", [float(dataset.elevations[elev_idx])])[0])
-                # Stored rcs_power is already linear. rcs_to_linear clamps
-                # negative real inputs to zero, which would make invalid
-                # samples indistinguishable from valid physical zeros here.
-                linear = np.asarray(
-                    dataset.power[np.ix_(az_indices, [elev_idx], group_indices, [pol_indices[0]])],
-                    dtype=float,
-                ).reshape(len(az_indices), len(group_indices))
-                x_points, y_points = [], []
-                for sector, members in zip(group_sectors, memberships):
-                    with warnings.catch_warnings():
-                        warnings.simplefilter("ignore", category=RuntimeWarning)
-                        stats = _sector_linear_statistics(linear, members, percentile, interpolate)
-                    keys = ("mean", "median", "max", "min", "percentile")
-                    values = np.asarray([stats[key] for key in keys])
-                    if not self._plot_scale_is_linear():
-                        # The shared line-display helper omits zero. Tables
-                        # must instead distinguish log(0)=-inf from missing
-                        # statistics, and retain the complete population.
-                        values = dataset.linear_to_default_db(
-                            values, frequency_value=native_frequency, eps=0.0
-                        )
-                        if any(stats[key] == 0.0 for key in keys):
-                            self._note_plot_render(
-                                "Zero-power statistics are retained as -inf in the sector table."
-                            )
-                    shown = {key: float(value) for key, value in zip(keys, values)}
-                    table.append((
-                        name, str(pol_value), frequency_label,
-                        elevation, sector.label(),
-                        stats["count"], shown["mean"], shown["median"], shown["min"],
-                        shown["max"], shown["percentile"],
-                    ))
-                    row_units.append(native_unit)
-                    row_box_names.append(box_name)
-                    frequency_references.append(frequency)
-                    level = shown[statistic]
-                    if np.isneginf(level):
-                        zero_levels += 1
-                    if not np.isfinite(level):
-                        continue
-                    for first, last in sector.display_pieces(low, high):
-                        x_points += [first, last, np.nan]
-                        y_points += [level, level, np.nan]
-                if not x_points:
-                    continue
-                label = (
-                    f"{name} | Pol {pol_value}, Freq {frequency_label} {freq_unit}, "
-                    f"{elev_name} {elevation:.12g} {elev_unit}, sector {tag}"
-                )
-                if box_name:
-                    label = f'{box_name} | {label}'
-                if native_unit.lower() == "dbke":
-                    label += f", dBke ref {frequency:.12g} {freq_unit}"
-                trace_key = (
-                    "sector", statistic, percentile,
-                    interpolate if statistic == "percentile" else None,
-                    tuple((s.start, s.width) for s in group_sectors), box_name,
-                    tuple(float(v) for v in dataset.azimuths[az_indices]),
-                    bounds, tuple(float(v) for v in dataset.frequencies[group_indices]),
-                    float(dataset.elevations[elev_idx]), str(pol_value),
-                )
-                self._plot_bounded_line(
-                    self.plot_ax, np.asarray(x_points), np.asarray(y_points),
-                    label=label, dataset=dataset, trace_key=trace_key,
-                    linewidth=2.5, solid_capstyle="butt",
-                )
-                rendered += 1
+    for cut, stats in prepared:
+        dataset, sector = cut.dataset, cut.sector
+        native_unit = self._display_unit([(cut.name, dataset)])
+        pol_value = dataset.polarizations[cut.polarization_index]
+        # dBke needs a reference frequency even after reducing frequency.
+        # Use the mean of the acquired frequencies and retain it in tables.
+        native_frequency = float(np.mean(dataset.frequencies[cut.frequency_indices]))
+        frequency = float(self._plot_axis_values(reference, dataset, "frequency", [native_frequency])[0])
+        limits = common.convert_axis_values(cut.bounds, "frequency", "Hz", freq_unit)
+        frequency_label = f"{np.min(limits):.12g}–{np.max(limits):.12g}"
+        elevation = float(self._plot_axis_values(
+            reference, dataset, "elevation", [float(dataset.elevations[cut.elevation_index])])[0])
+        values = np.asarray([stats[key] for key in STATISTIC_KEYS])
+        if not self._plot_scale_is_linear():
+            # The shared line-display helper omits zero. Tables must instead
+            # distinguish log(0)=-inf from missing statistics, and retain the
+            # complete population.
+            if np.any(values == 0.0):
+                self._note_plot_render("Zero-power statistics are retained as -inf in the sector table.")
+            values = dataset.linear_to_default_db(values, frequency_value=native_frequency, eps=0.0)
+        shown = {key: float(value) for key, value in zip(STATISTIC_KEYS, values)}
+        table.append((
+            cut.name, str(pol_value), frequency_label, elevation, sector.label(), stats["count"],
+            shown["mean"], shown["median"], shown["min"], shown["max"], shown["percentile"],
+        ))
+        row_units.append(native_unit)
+        row_box_names.append(cut.box_name)
+        frequency_references.append(frequency)
+        level = shown[statistic]
+        zero_levels += bool(np.isneginf(level))
+        pieces = sector.display_pieces(low, high) if np.isfinite(level) else ()
+        if not pieces:
+            continue
+        label = (
+            f"{cut.box_name} | {cut.name} | Pol {pol_value}, Freq {frequency_label} {freq_unit}, "
+            f"{elev_name} {elevation:.12g} {elev_unit}, sector {tag}"
+        )
+        if native_unit.lower() == "dbke":
+            label += f", dBke ref {frequency:.12g} {freq_unit}"
+        trace_key = (
+            "sector", statistic, percentile,
+            interpolate if statistic == "percentile" else None,
+            (sector.start, sector.width), cut.box_name,
+            tuple(float(v) for v in dataset.azimuths[cut.azimuth_indices]),
+            cut.bounds, tuple(float(v) for v in dataset.frequencies[cut.frequency_indices]),
+            float(dataset.elevations[cut.elevation_index]), str(pol_value),
+        )
+        self._plot_bounded_line(
+            self.plot_ax, np.asarray([x for first, last in pieces for x in (first, last, np.nan)]),
+            np.asarray([y for _piece in pieces for y in (level, level, np.nan)]),
+            label=label, dataset=dataset, trace_key=trace_key,
+            linewidth=2.5, solid_capstyle="butt",
+        )
+        rendered += 1
 
     self.plot_figure._grim_sector_table = {
         "unit": unit,
@@ -317,7 +329,7 @@ def render(self) -> None:
     self.spin_plot_xmin.blockSignals(False)
     self.spin_plot_xmax.blockSignals(False)
     self._apply_plot_limits()
-    status = f"Sector statistics ({len(sectors)} boxes, {tag}) plot updated."
+    status = f"Sector statistics ({box_count} boxes, {tag}) plot updated."
     if skipped:
         status = f"{status[:-1]} Skipped: {', '.join(skipped)}."
     self._show_plot_status(status)

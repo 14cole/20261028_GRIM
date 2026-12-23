@@ -4,6 +4,8 @@ from dataclasses import dataclass
 
 import numpy as np
 
+from GRIM_Backend.datasets import periodic_azimuth
+
 from . import common
 
 
@@ -180,8 +182,11 @@ def _magnitude_component_score(left, right) -> tuple[float, float, float, float]
     return float(score), linear_ccc, log_ccc, nrmse
 
 
-def rf_agreement_statistics(x, left_power, right_power) -> RFAgreementStatistics:
+def rf_agreement_statistics(x, left_power, right_power, *, period=None) -> RFAgreementStatistics:
     """Compute an RF-aware agreement summary for one selected sweep.
+
+    ``period`` is one turn in the units of ``x`` for an azimuth sweep; the
+    peak shift is then the shortest way round.
 
     Inputs must already be one-to-one coordinate matched. Statistics are
     always evaluated on physical linear power, independent of the plot scale.
@@ -228,7 +233,9 @@ def rf_agreement_statistics(x, left_power, right_power) -> RFAgreementStatistics
         np.percentile([sector.score for sector in sectors], 25.0)
     )
     score = 0.75 * component_score + 0.25 * lower_quartile_sector
-    peak_offset = float(x[int(np.argmax(left))] - x[int(np.argmax(right))])
+    peaks = float(x[int(np.argmax(left))]), float(x[int(np.argmax(right))])
+    peak_offset = peaks[0] - peaks[1] if period is None else float(
+        periodic_azimuth.separation(*peaks, period))
     return RFAgreementStatistics(
         score=float(np.clip(score, 0.0, 100.0)),
         linear_ccc=linear_ccc,
@@ -309,12 +316,8 @@ def _determine_sweep_axis(azimuths, elevations, frequencies) -> str | None:
 
 def _azimuth_sector(start: float, stop: float, period: float) -> common.Sector:
     """A start-to-end sector, advancing across the seam when end < start."""
-    width = stop - start
-    if width < 0.0:
-        width %= period
-        if width == 0.0:
-            width = period
-    return common.Sector(start, width, period, stop_value=stop)
+    return common.Sector(
+        start, periodic_azimuth.interval_width(start, stop, period), period, stop_value=stop)
 
 
 def _sector_sample_order(values, sector, *, tolerance):
@@ -325,17 +328,8 @@ def _sector_sample_order(values, sector, *, tolerance):
     or inventing a sample, so its statistical weight is the same as any
     other measured direction.
     """
-    values = np.asarray(values, dtype=float)
-    offsets = np.mod(values - sector.start, sector.period)
-    offsets = np.where(offsets >= sector.period - tolerance, 0.0, offsets)
-    selected = np.flatnonzero(
-        np.isfinite(values) & (offsets <= sector.width + tolerance)
-    )
-    ordered = selected[np.argsort(offsets[selected], kind="stable")]
-    if ordered.size:
-        distinct = np.r_[True, np.diff(offsets[ordered]) > tolerance]
-        ordered = ordered[distinct]
-    return ordered, sector.start + offsets[ordered]
+    return periodic_azimuth.interval_order(
+        values, sector.start, sector.start + sector.width, sector.period, tol=tolerance)
 
 
 def _comparison_azimuth_sector(self, reference, selected_azimuths):
@@ -771,6 +765,7 @@ def render(self) -> None:
                 statistic_x,
                 analysis_a[left_indices][statistic_indices],
                 analysis_b[right_indices][statistic_indices],
+                period=None if statistics_sector is None else statistics_sector.period,
             )
             axis_unit = self._plot_axis_unit(reference, sweep_axis)
             strong_return_agreement = 100.0 * float(

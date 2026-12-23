@@ -8,7 +8,13 @@ from __future__ import annotations
 import numpy as np
 from .modes import common
 from GRIM_Backend.datasets.memory import _bounded_grid_selections
+from GRIM_Backend.datasets.periodic_azimuth import azimuth_period, repeated_directions
 from GRIM_Backend.datasets.reduction_workspace import workspace_array, BLOCK_CELLS
+
+
+# A weighted population up to this size sorts through an index in RAM, about
+# 40 bytes per sample. Larger ones sort records in place in a disk mapping.
+INDEXED_SORT_CELLS = 4_000_000
 
 
 def _cancel(cancel):
@@ -54,24 +60,40 @@ def quadrature_weights(coordinates):
     return weights[inverse] / counts[inverse]
 
 
-def population(dataset, selection, *, scale="dbsm", weighting="samples", cancel=None):
+def population(dataset, selection, *, scale="dbsm", weighting="samples", azimuth_arc=False, cancel=None):
+    """Sorted levels and weights, counting each azimuth direction once.
+
+    A closed revolution stores its opening direction twice. Without azimuth
+    weights the repeat is left out wherever the first sample is valid. With
+    them both ends keep their half weight, which measures the full circle; an
+    ``azimuth_arc`` (part of a circle) instead shares one direction's weight.
+    """
     ai, ei, fi, pi = selection
     pi = int(np.asarray(pi).ravel()[0])
     selected_axes = {"samples": (), "azimuth": (0,), "frequency": (2,),
                      "azimuth_frequency": (0, 2), "all_axes": (0, 1, 2)}[weighting]
-    coords = (np.asarray(dataset.azimuths)[ai], np.asarray(dataset.elevations)[ei], np.asarray(dataset.frequencies)[fi])
+    coords = [np.asarray(dataset.azimuths)[ai], np.asarray(dataset.elevations)[ei], np.asarray(dataset.frequencies)[fi]]
+    repeats, firsts = repeated_directions(coords[0], azimuth_period(dataset))
+    if len(repeats) and 0 in selected_axes and azimuth_arc:
+        coords[0] = coords[0].copy()
+        coords[0][repeats] = coords[0][firsts]
+    once = () if 0 in selected_axes else tuple(zip(repeats, firsts))
     # Each axis is normalized to prevent unit-dependent numerical overflow.
-    ws = [quadrature_weights(v) if i in selected_axes else np.full(len(v), 1. / len(v))
+    ws = [quadrature_weights(v) if i in selected_axes else np.full(len(v), 1. / (len(v) - (len(once) if i == 0 else 0)))
           for i, v in enumerate(coords)]
     shape = (len(ai), len(ei), len(fi))
     selected = int(np.prod(shape))
-    # Ordinals preserve stable ordering of equal levels without an O(N)
-    # argsort index or a second whole-population gather. Large workspaces are
-    # private mappings; quicksort needs only bounded stack space.
+    # Equal levels stay in selection order. Ordinals do that in place, without
+    # an O(N) argsort index or a second whole-population gather. Large
+    # workspaces are private mappings; quicksort needs only bounded stack space.
+    indexed = weighting != "samples" and selected <= INDEXED_SORT_CELLS
     records = (workspace_array(selected, np.dtype([("value", "f8"), ("ordinal", "i8"), ("weight", "f8")]))
-               if weighting != "samples" else None)
-    sample_values = workspace_array(selected, np.float64) if records is None else records["value"]
-    count = zero_count = 0
+               if weighting != "samples" and not indexed else None)
+    if indexed:
+        levels = np.full(shape, np.nan)
+    else:
+        sample_values = workspace_array(selected, np.float64) if records is None else records["value"]
+    count = zero_count = repeated_count = 0
     coverage = zero_weight = 0.
     indices = tuple(np.asarray(v) for v in (ai, ei, fi))
     for block in _bounded_grid_selections(shape, BLOCK_CELLS):
@@ -79,6 +101,13 @@ def population(dataset, selection, *, scale="dbsm", weighting="samples", cancel=
         selected_indices = tuple(v[part] for v, part in zip(indices, block))
         power = np.asarray(dataset.power[np.ix_(*selected_indices, [pi])][..., 0], dtype=float)
         valid = np.isfinite(power) & (power >= 0.)
+        for repeat, first in once:
+            row = repeat - block[0].start
+            if 0 <= row < len(valid):
+                opening = np.asarray(dataset.power[np.ix_([ai[first]], *selected_indices[1:], [pi])][0, ..., 0])
+                duplicate = np.isfinite(opening) & (opening >= 0.)
+                valid[row] &= ~duplicate
+                repeated_count += int(np.count_nonzero(duplicate))
         zero = valid & (power == 0.)
         if scale == "linear":
             display = power
@@ -92,7 +121,10 @@ def population(dataset, selection, *, scale="dbsm", weighting="samples", cancel=
         grid_weights = ws[0][block[0]][:, None, None] * ws[1][block[1]][None, :, None] * ws[2][block[2]][None, None, :]
         values, weights = display[included], grid_weights[included]
         stop = count + values.size
-        sample_values[count:stop] = values
+        if indexed:
+            levels[block] = np.where(included, display, np.nan)
+        else:
+            sample_values[count:stop] = values
         # Traversal uses C-order contiguous logical tiles. Compute native
         # flattened order explicitly for shapes split on more than one axis.
         if records is not None:
@@ -106,7 +138,12 @@ def population(dataset, selection, *, scale="dbsm", weighting="samples", cancel=
         coverage += float(np.sum(weights))
         zero_weight += float(np.sum(grid_weights[zero & included]))
     _cancel(cancel)
-    if records is None:
+    if indexed:
+        order = np.argsort(levels, axis=None, kind="stable")[:count]  # NaN sorts last
+        values = levels.ravel()[order]
+        del levels
+        weights = (ws[0][:, None, None] * ws[1][None, :, None] * ws[2][None, None, :]).ravel()[order]
+    elif records is None:
         values = sample_values[:count]
         values.sort(kind="quicksort")
         weights = np.broadcast_to(ws[0][0] * ws[1][0] * ws[2][0], (count,))
@@ -115,6 +152,7 @@ def population(dataset, selection, *, scale="dbsm", weighting="samples", cancel=
         records.sort(order=("value", "ordinal"), kind="quicksort")
         values, weights = records["value"], records["weight"]
     _cancel(cancel)
+    selected -= repeated_count
     counts = dict(selected=selected, valid=count, zero=zero_count, excluded=selected-count)
     return {"values": values, "weights": weights, "counts": counts,
             "coverage": coverage, "zero_weight": zero_weight}
@@ -131,7 +169,9 @@ def groups(dataset, reference, selection, config, *, azimuths, frequencies):
         az_deg = common.convert_axis_values(az, "azimuth", common.axis_unit(reference, "azimuth"), "deg")
         selected_deg = common.convert_axis_values(azimuths, "azimuth", common.axis_unit(reference, "azimuth"), "deg")
         origin = float(np.min(selected_deg))
-        ag = np.floor((az_deg - origin) / config["sector_width_deg"] + 1e-10).astype(int)
+        # Closing 360 is the direction of 0 and belongs to its sector.
+        turn = np.mod(az_deg - origin + 360e-9, 360.) - 360e-9
+        ag = np.floor(turn / config["sector_width_deg"] + 1e-10).astype(int)
     if grouping in {"band", "band_sector"}:
         lo, hi = float(np.min(frequencies)), float(np.max(frequencies))
         edges = np.linspace(lo, hi, config["band_count"] + 1)
@@ -148,7 +188,8 @@ def groups(dataset, reference, selection, config, *, azimuths, frequencies):
 
 
 def prepare_curve(name, dataset, selection, group, config, *, scale, cancel=None):
-    pop = population(dataset, selection, scale=scale, weighting=config["weighting"], cancel=cancel)
+    arc = config["grouping"] in {"sector", "band_sector"} and config["sector_width_deg"] < 360.
+    pop = population(dataset, selection, scale=scale, weighting=config["weighting"], azimuth_arc=arc, cancel=cancel)
     values, weights = pop["values"], pop["weights"]
     if not len(values) or pop["coverage"] <= 0:
         return None

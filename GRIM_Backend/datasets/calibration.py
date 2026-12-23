@@ -379,7 +379,7 @@ class GridCalibrationMixin:
                 "phase/magnitude-only or all-zero standards cannot be used)"
             )
 
-        output_amp = allocate_result(self.shape, np.complex128)
+        output_amp = allocate_result(self.shape, self.complex_dtype)
         correction_for_dut = np.broadcast_to(correction, self.shape)
         overflowed_complex_count = overflowed_power_count = usable_count = 0
         dut_known_count = 0
@@ -396,7 +396,7 @@ class GridCalibrationMixin:
             finite_output = np.isfinite(block)
             overflowed_complex_count += int(np.count_nonzero(candidate & ~finite_output))
             valid_output = candidate & finite_output
-            power = np.full(block.shape, np.nan, dtype=np.float64)
+            power = np.full(block.shape, np.nan, dtype=self.real_dtype)
             with np.errstate(over="ignore", invalid="ignore"):
                 power[valid_output] = np.abs(block[valid_output]) ** 2
             overflowed_power = valid_output & ~np.isfinite(power)
