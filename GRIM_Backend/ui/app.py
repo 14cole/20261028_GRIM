@@ -2193,7 +2193,11 @@ class GrimCutWindow(PlotWorkspaceMixin, DatasetOpsMixin, PlotOpsMixin, QMainWind
         catalog = self._dataset_catalog()
         workspace = getattr(self, "ppt_workspace", None)
         if workspace is not None:
-            workspace.set_dataset_catalog(catalog)
+            if self.main_tabs.currentWidget() is workspace:
+                workspace.set_dataset_catalog(catalog)
+            else:
+                # Opening the PPT tab sends the catalog again.
+                workspace.release_stale_datasets(catalog)
         feature_panel = getattr(self, "_feature_assembly_panel", None)
         set_feature_catalog = getattr(
             feature_panel, "set_loaded_dataset_catalog", None

@@ -221,6 +221,23 @@ def geometry_for_layout(layout: LayoutKind) -> SlideGeometry:
     raise ValueError(f"Unsupported slide layout: {layout!r}")
 
 
+def _multi_plot_axes_top(plot: "PlotSpec", height_points: float) -> float:
+    """Top of the axes that keeps a small panel's title below the slide legend.
+
+    The slide legend intentionally overlaps the top of the first plot row. A
+    two-line title, or a polar title raised by its 0 degree tick label, needs
+    more headroom than an ordinary one-line title to stay clear of it.
+    """
+
+    geometry = azimuth_3x2_geometry()
+    overlap = geometry.master_legend.bottom - geometry.plot_frames[0].top
+    needed = overlap + 2.0 + 11.5 * (plot.title.count("\n") + 1) + 5.0
+    if plot.kind == "azimuth_polar":
+        needed += 13.0
+    default = 0.82 if plot.kind == "azimuth_polar" else 0.84
+    return max(0.5, min(default, 1.0 - needed / height_points))
+
+
 @dataclass(frozen=True)
 class PlotSeries:
     """One line to render into an individual plot PNG."""
@@ -837,13 +854,19 @@ def render_plot_png(
     FigureCanvasAgg(figure)
     if plot.kind == "azimuth_polar":
         axes = figure.add_subplot(111, projection="polar")
-        figure.subplots_adjust(left=0.13, right=0.87, bottom=0.15, top=0.82)
+        figure.subplots_adjust(
+            left=0.13, right=0.87, bottom=0.15,
+            top=_multi_plot_axes_top(plot, height_points),
+        )
     else:
         axes = figure.add_subplot(111)
         if width_points / height_points > 1.7:
             figure.subplots_adjust(left=0.10, right=0.975, bottom=0.145, top=0.89)
         else:
-            figure.subplots_adjust(left=0.17, right=0.97, bottom=0.20, top=0.84)
+            figure.subplots_adjust(
+                left=0.17, right=0.97, bottom=0.20,
+                top=_multi_plot_axes_top(plot, height_points),
+            )
     axes.set_facecolor(style.axes_background)
     axes.tick_params(colors=style.text, labelsize=7.5 if width_points < 400 else 10)
     for spine in axes.spines.values():

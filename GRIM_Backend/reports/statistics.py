@@ -19,6 +19,39 @@ STATISTICAL_KINDS = frozenset({"cdf", "exceedance", "sector_stats"})
 DISTRIBUTION_KINDS = frozenset({"cdf", "exceedance"})
 
 
+def azimuth_coverage_warnings(datasets, *, tol=1e-6):
+    """Report overlays with directions outside the azimuth range common to all.
+
+    Statistics use only azimuths common to every overlay. Axes stored as
+    -180..180 and 0..360 share just 0..180, which would otherwise shrink the
+    population without any visible sign.
+    """
+    selected = cuts._coerce_named_grids(datasets)
+    available = cuts.get_plot_availability(selected, tol=tol, evaluate_phase=False)
+    if not available.azimuths:
+        return ()
+    period = 360. if available.azimuth_unit == "deg" else 2. * math.pi
+    low, high = min(available.azimuths) - tol, max(available.azimuths) + tol
+    low_deg, high_deg = cuts._convert_angles(
+        [min(available.azimuths), max(available.azimuths)], available.azimuth_unit, "deg")
+    partial = []
+    for item in selected:
+        values = np.asarray(item.grid.azimuths, dtype=float)
+        covered = np.zeros(values.shape, dtype=bool)
+        for turn in (-period, 0., period):
+            covered |= (values + turn >= low) & (values + turn <= high)
+        lost = int(np.count_nonzero(~covered))
+        if lost:
+            partial.append(f"{lost} of {values.size} samples from {item.name!r}")
+    if not partial:
+        return ()
+    listed = ", ".join(partial[:3]) + (f" and {len(partial) - 3} more" if len(partial) > 3 else "")
+    return (
+        f"Statistics cover only {low_deg:g} to {high_deg:g} deg, the azimuth range every "
+        f"dataset shares. Left out: {listed}. If the datasets use different azimuth "
+        "conventions (-180 to 180 and 0 to 360), apply Wrap in the Plotting tab first.",)
+
+
 def build_statistical_specs(datasets, *, frequencies, elevation, polarization,
                             kind="cdf", sector_width_deg=30., statistic="mean",
                             percentile=90., show_legend=True, tol=1e-6):
@@ -127,7 +160,8 @@ def build_statistical_specs(datasets, *, frequencies, elevation, polarization,
                         draw_style="steps-pre" if kind == "exceedance" else "steps-post"))
             frequency_ghz = cuts._convert_frequencies([frequency], available.frequency_unit, "GHz")[0]
             title = f"{frequency_ghz:g} GHz | Elevation {elevation_deg:g} deg | {pol}"
-            note = []
+            # The population is not visible on a level axis, so state it.
+            note = [f"{len(azimuths)} common azimuths, {low:g} to {high:g} deg."]
             if has_zero:
                 note.append("Zero power retained at −∞ dB." if kind in DISTRIBUTION_KINDS else "Zero-valued sectors: −∞ dB (not drawn).")
             if has_invalid:
@@ -140,5 +174,5 @@ def build_statistical_specs(datasets, *, frequencies, elevation, polarization,
                 y_label=distribution.y_label(config) if distribution_kind else cuts._quantity_axis_label(selected, "magnitude", available),
                 series=tuple(series), x_limits=limits if distribution_kind else (float(low), float(high)),
                 y_limits=(0., 100.) if distribution_kind else None,
-                show_legend=bool(show_legend), note="\n".join(note)))
+                show_legend=bool(show_legend), note=" ".join(note)))
     return tuple(result)
