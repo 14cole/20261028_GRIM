@@ -29,6 +29,7 @@ def _apply_feature_library_contracts(
         _prepared_line_response_physics_sha256,
         _prepared_point_response_physics_sha256,
         _validate_point_requested_support,
+        point_sampling_advisory,
         _vehicle_radar_directions,
         feature_response_content_sha256,
         load_feature_library_manifest,
@@ -70,6 +71,7 @@ def _apply_feature_library_contracts(
         line_coefficients: 'dict[str, tuple[Any, ...]]' = {}
         line_payloads: 'dict[str, Any]' = {}
         line_slants: 'dict[str, tuple[float, bool]]' = {}
+        point_reads: 'dict[str, tuple[Any, float, float]]' = {}
         for placement, record in zip(placements, records):
             if cancel_check is not None and cancel_check():
                 raise InterruptedError("Feature placement validation canceled.")
@@ -233,10 +235,14 @@ def _apply_feature_library_contracts(
                 elif actual:
                     record["response_settings_match_library_validation"] = True
             if feature_kind == "point":
-                point_support = _validate_point_requested_support(
+                point_support, seen = _validate_point_requested_support(
                     placement, directions, frequencies, dataset_id=dataset_id
                 )
                 record.update(point_support)
+                if seen is not None:
+                    _, low, high = point_reads.get(dataset_id, (None, *seen))
+                    point_reads[dataset_id] = (
+                        placement["pattern"], min(low, seen[0]), max(high, seen[1]))
                 if point_support["illuminated_requested_look_count"] == 0:
                     unilluminated["point"].append(str(record['placement_id']))
             if manifest is not None:
@@ -450,6 +456,10 @@ def _apply_feature_library_contracts(
         for dataset_id, (slant, corrected) in line_slants.items():
             warnings.extend(line_slant_advisories(
                 line_payloads[dataset_id], dataset_id, frequencies, slant, corrected))
+        for dataset_id, (pattern, *elevations) in point_reads.items():
+            advisory = point_sampling_advisory(pattern, dataset_id, frequencies, elevations)
+            if advisory is not None:
+                warnings.append(advisory)
 
     point_ids = {str(record["placement_id"]) for record in point_records}
     line_ids = {str(record["line_id"]) for record in line_records}

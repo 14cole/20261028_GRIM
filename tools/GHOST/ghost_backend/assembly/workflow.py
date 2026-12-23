@@ -65,6 +65,7 @@ from ghost_backend.geometry.frames import (
 )
 from ghost_backend.assembly.line_expansion import (
     C0,
+    EDGE_ON,
     GRAZING_TAPER_DEG,
     PSI_HH_DEG,
     PSI_VV_DEG,
@@ -3242,7 +3243,7 @@ def _line_applicability_metrics(
                     raise InterruptedError("Line applicability validation canceled.")
                 sl = slice(piece_start, piece_start+256)
                 normal_projection = looks @ sampled_normals[sl].T
-                lit = normal_projection > 0.0
+                lit = normal_projection > EDGE_ON
                 lit_any |= np.any(lit, axis=1)
                 if not np.any(lit):
                     continue
@@ -3468,8 +3469,12 @@ def _validate_point_requested_support(
     requested_frequencies: 'np.ndarray',
     *,
     dataset_id: 'str',
-) -> 'dict[str, int]':
-    """Preflight exact point frequency and lit-elevation support."""
+) -> "tuple[dict[str, int], Optional[tuple[float, float]]]":
+    """Preflight exact point frequency and lit-elevation support.
+
+    Returns the look counts and the range of pattern elevations that lit looks
+    read, or None for the range when no look is lit.
+    """
 
     pattern = placement["pattern"]
     try:
@@ -3501,7 +3506,7 @@ def _validate_point_requested_support(
     queried_elevation = np.degrees(np.arcsin(np.clip(
         local_directions[:, 2], -1.0, 1.0
     )))
-    lit = (radar_directions @ normal > 0.0 if placement.get("one_sided", True)
+    lit = (radar_directions @ normal > EDGE_ON if placement.get("one_sided", True)
            else np.ones(len(radar_directions), dtype=bool))
     outside = lit & (
         (queried_elevation < elevations[0] - 1.0e-9)
@@ -3515,10 +3520,44 @@ def _validate_point_requested_support(
             f"needs {float(np.min(queried)):g}..{float(np.max(queried)):g} deg "
             "over requested looks included by the point-sidedness setting."
         )
+    seen = queried_elevation[lit]
     return {
         "requested_look_count": int(len(radar_directions)),
         "illuminated_requested_look_count": int(np.count_nonzero(lit)),
-    }
+    }, (None if not len(seen) else (float(seen.min()), float(seen.max())))
+
+
+def point_sampling_advisory(pattern, dataset_id, frequencies, elevation_range):
+    """Warn when a point response is stored too coarsely to interpolate, or None."""
+
+    from ghost_backend.assembly.fields import POINT_PATTERN_ERROR_LIMIT, point_pattern_sampling
+
+    limit = POINT_PATTERN_ERROR_LIMIT
+    worst, error = None, -1.0
+    for frequency in frequencies:
+        found = point_pattern_sampling(pattern, float(frequency), elevation_range)
+        total = found["azimuth_error"] + (found["elevation_error"] or 0.0)
+        if total > error:
+            worst, error, at = found, total, float(frequency)
+    if worst is None:
+        return None
+    label = f"Point response {dataset_id!r}"
+    if error <= limit:
+        if worst["elevation_error"] is not None:
+            return None
+        return (f"{label}: only two elevations are stored, {worst['elevation_step_deg']:g} deg "
+                "apart, so the field between them is a guess. Store more elevations.")
+    steps = [(worst[axis + "_step_deg"], axis) for axis in ("azimuth", "elevation")
+             if (worst[axis + "_error"] or 0.0) > 0.2 * error]
+    stored = " and ".join(f"{step:.3g} deg in {axis}" for step, axis in steps)
+    message = (f"{label}: its stored angles are too far apart at {at:g} GHz ({stored}). "
+               "Between them the interpolated field can be off by ")
+    if error > 0.4:
+        return message + "40% of its peak or more. Solve it again with much smaller steps."
+    finer = " and ".join(f"{step * math.sqrt(limit / error):.2g} deg in {axis}"
+                         for step, axis in steps)
+    return message + (f"about {100 * error:.0f}% of its peak. Steps of about {finer} "
+                      f"would keep that near {100 * limit:g}%.")
 
 
 def _point_segment_distance(point: 'np.ndarray', segment: 'np.ndarray') -> 'float':

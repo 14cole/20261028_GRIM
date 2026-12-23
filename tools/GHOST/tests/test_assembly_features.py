@@ -236,6 +236,159 @@ class BuildFiles(Files):
         return load(plan.features_only_output_path)
 
 
+class AzimuthNumbering(BuildFiles):
+    """A body may number its azimuths over any one turn."""
+
+    def test_grid_rule(self):
+        for good in ([0.0, 360.0], np.arange(-180.0, 181.0, 5.0), [350.0, 10.0], [90.0, 270.0, 449.0]):
+            self.assertEqual(len(fields.validate_radar_grid(good, [0.0])[0]), len(good))
+        for bad in ([], [np.nan], [10.0, 10.0], [-180.0, 180.0, 0.0, 180.0], [-10.0, 20.0, 350.0, 351.0],
+                    [0.0, 400.0]):
+            with self.assertRaisesRegex(ValueError, "within one turn"):
+                fields.validate_radar_grid(bad, [0.0])
+
+    def test_edge_on_looks_do_not_depend_on_the_numbering(self):
+        # Many of these looks lie exactly in a face, where look . normal is only
+        # a rounding error. It must not switch the feature on.
+        pattern = PointSampling().pattern(15.0, 15.0)
+        seam = self.line["delta"]
+        azimuths, elevations = np.arange(-360.0, 1.0, 15.0), [-30.0, 0.0, 20.0, 45.0]
+        for normal in ([1.0, 0, 0], [0, 1.0, 0], [0, 0, 1.0], [0.6, 0.8, 0]):
+            normal = np.array(normal)
+            along = np.cross(normal, [0.3, -0.5, 0.8])
+            other = np.cross(along, normal) / np.linalg.norm(along)
+            segment = np.array([[[0.0, 0, 0], 0.2 * along]])
+            features = dict(
+                point=lambda looks: fields.point_scatterer_amplitude(
+                    pattern, [0.1, 0.2, 0.3], normal, looks, 10.0, roll_ref=along),
+                line=lambda looks: expand_perimeter(
+                    segment, seam, lambda p: np.tile(normal, (len(p), 1)), looks, GHZ,
+                    grazing_taper_deg=0.0),
+                corner=lambda looks: fields.corner_amplitude(segment[0], normal, other, 0.2, looks, GHZ))
+            for attitude in ((0, 0, 0), (20, 0, 0), (0, 0, 30), (0, 10, 0)):
+                turned = [fields.radar_frame_basis(azimuths + turn, elevations, *attitude)[0]
+                          for turn in (0.0, 360.0, 720.0)]
+                for name, feature in features.items():
+                    with self.subTest(name, normal=normal, attitude=attitude):
+                        first, *rest = (np.stack([feature(looks)[key] for key in ("F_vv", "F_hh", "F_vh")])
+                                        for looks in turned)
+                        self.assertGreater(np.abs(first).max(), 0.0)
+                        for again in rest:
+                            np.testing.assert_allclose(again, first, atol=1e-9 * np.abs(first).max())
+
+    def test_signed_and_unsigned_bodies_build_the_same_vehicle(self):
+        looks = np.arange(0.0, 361.0, 30.0)
+        plain = self.body("plain.grim", looks)
+
+        def renumber(payload):
+            order = np.r_[6:12, 0:7]                       # 180..330, then 0..180
+            for key, value in payload.items():
+                if np.ndim(value) == 4:
+                    payload[key] = value[order]
+            payload["azimuths"] = np.arange(-180.0, 181.0, 30.0)
+
+        signed = self.rewrite(plain, "signed.grim", renumber)
+        built = {}
+        for name, body in (("plain", plain), ("signed", signed)):
+            plan = self.plan(body, name + "_vehicle.grim", nose_azimuth_deg=20.0)
+            workflow.execute_feature_assembly(plan)
+            built[name] = load(plan.output_path)
+            added = amplitude(load(plan.features_only_output_path))
+            self.assertGreater(np.abs(added).max(), 1e-4)
+        np.testing.assert_array_equal(built["signed"]["azimuths"], np.arange(-180.0, 181.0, 30.0))
+        np.testing.assert_allclose(amplitude(built["signed"]),
+                                   amplitude(built["plain"])[np.r_[6:12, 0:7]], atol=1e-12)
+
+        # Study samples may use either numbering; the output keeps the body's.
+        plan = self.plan(signed, "study.grim", nose_azimuth_deg=20.0, study_azimuths_deg=(30.0, 210.0, 330.0))
+        workflow.execute_feature_assembly(plan)
+        study = load(plan.output_path)
+        np.testing.assert_array_equal(study["azimuths"], [-150.0, -30.0, 30.0])
+        np.testing.assert_allclose(amplitude(study), amplitude(built["plain"])[[7, 11, 1]], atol=1e-12)
+        with self.assertRaisesRegex(ValueError, "95 is not stored .*-180 to 180"):
+            self.plan(signed, study_azimuths_deg=(30.0, 95.0))
+
+
+class PointSampling(BuildFiles):
+    """A point response that is too coarse to interpolate must say so."""
+
+    def pattern(self, step_az, step_el, radius=0.02, frequency=10.0):
+        """Two point scatterers with a fixed symmetric polarization tensor."""
+        az = np.arange(0.0, 360.0 + step_az / 2, step_az)
+        el = np.arange(0.0, 90.0 + step_el / 2, step_el)
+        a, e = np.meshgrid(np.radians(az), np.radians(el), indexing="ij")
+        look = np.stack([np.cos(e) * np.cos(a), np.cos(e) * np.sin(a), np.sin(e)], axis=-1)
+        look[:, -1] = [0.0, 0.0, 1.0]                      # one look, one basis
+        v, h = (part.reshape(look.shape) for part in fields._pol_unit_vectors(look.reshape(-1, 3)))
+        tensor = np.array([[1.0, 0.3, 0.2], [0.3, 0.8, -0.1], [0.2, -0.1, 0.6]])
+        k = 2.0 * np.pi * frequency * 1e9 / C0
+        phase = np.exp(2j * k * radius * look[..., 0]) + 0.7j * np.exp(2j * k * radius * look[..., 2])
+        amp = np.stack([np.einsum("...i,ij,...j", p, tensor, q) * phase
+                        for p, q in ((v, v), (h, h), (v, h))], axis=-1)[:, :, None]
+        return fields.prepare_point_pattern(dict(
+            azimuths=az, elevations=el, frequencies=[frequency], polarizations=["VV", "HH", "VH"],
+            amp=0.01 * amp, time_convention="exp(+jwt)", **fields.point_pattern_convention_metadata()))
+
+    def test_estimate_bounds_the_real_interpolation_error(self):
+        looks = np.random.default_rng(1).normal(size=(4000, 3))
+        looks[:, 2] = np.abs(looks[:, 2])
+
+        def placed(pattern):
+            return np.stack(list(fields.point_scatterer_amplitude(
+                pattern, np.zeros(3), [0, 0, 1.0], looks, 10.0, roll_ref=[1.0, 0, 0]).values()))
+
+        exact = placed(self.pattern(0.5, 0.5))
+        for steps in ((1.0, 1.0), (5.0, 5.0), (6.0, 1.0), (1.0, 6.0)):
+            with self.subTest(steps=steps):
+                coarse = self.pattern(*steps)
+                found = fields.point_pattern_sampling(coarse, 10.0, (0.0, 90.0))
+                estimate = found["azimuth_error"] + found["elevation_error"]
+                real = np.abs(placed(coarse) - exact).max() / np.abs(exact).max()
+                self.assertGreater(estimate, 0.8 * real)
+                self.assertLess(estimate, 3.0 * real + 1e-3)
+                worse = "azimuth_error" if steps[0] > steps[1] else "elevation_error"
+                if steps[0] != steps[1]:
+                    self.assertGreater(found[worse], 0.8 * estimate)
+        # Looks that stay on a stored elevation are not interpolated in elevation.
+        self.assertEqual(fields.point_pattern_sampling(coarse, 10.0, (0.0, 0.0))["elevation_error"], 0.0)
+
+    def test_advisory(self):
+        def advisory(steps, elevations=(0.0, 90.0), **options):
+            return workflow.point_sampling_advisory(
+                self.pattern(*steps, **options), "cavity", [10.0], elevations)
+
+        self.assertIsNone(advisory((2.0, 2.0)))
+        self.assertRegex(advisory((10.0, 1.0)), r"'cavity'.* at 10 GHz \(10 deg in azimuth\).* near 5%")
+        self.assertRegex(advisory((15.0, 15.0), radius=0.06), "40% of its peak or more")
+        self.assertRegex(advisory((1.0, 90.0)), "only two elevations are stored")
+        self.assertIsNone(advisory((1.0, 90.0), (0.0, 0.0)))
+
+    def test_validation_reports_a_coarse_response_once(self):
+        with open(self.dir / "points.csv", "w") as stream:
+            stream.write("placement_id,dataset_id,x,y,z,nx,ny,nz,roll_x,roll_y,roll_z\n"
+                         "p1,cavity,0,0.1,0.1,0,0,1,0,1,0\np2,cavity,0,0.3,0.1,0,0,1,0,1,0\n")
+        for step, count in ((20.0, 1), (2.0, 0)):
+            response = self.dir / f"cavity{step:g}.grim"
+            pattern = self.pattern(step, step if step < 10 else 15.0, radius=0.05, frequency=GHZ)
+            _save_grim_npz(dict(
+                azimuths=pattern.azimuths, elevations=pattern.elevations, frequencies=pattern.frequencies,
+                polarizations=np.array(["VV", "HH", "VH"]),
+                rcs_amp_real=pattern.amplitude.real, rcs_amp_imag=pattern.amplitude.imag,
+                rcs_power=(4.0 * np.pi * np.abs(pattern.amplitude) ** 2).astype(np.float32),
+                rcs_phase=np.angle(pattern.amplitude).astype(np.float32), amplitude_version=2,
+                raw_complex_amplitude_preserved=True, rcs_domain="power_phase", power_domain="linear_rcs",
+                source_path="", history="test", time_convention="exp(+jwt)",
+                units=json.dumps(dict(azimuth="deg", elevation="deg", frequency="GHz",
+                                      rcs_log_unit="dBsm", rcs_linear_quantity="sigma_3d")),
+                **fields.point_pattern_convention_metadata()), str(response))
+            plan = self.plan(self.body("body.grim", np.arange(-180.0, 181.0, 45.0)),
+                             line_locations_csv=None, line_datasets={},
+                             point_locations_csv=str(self.dir / "points.csv"),
+                             point_datasets={"cavity": str(response)})
+            coarse = [text for text in plan.validation_warnings if "too far apart" in text]
+            self.assertEqual(len(coarse), count, coarse)
+
+
 class FullBuild(BuildFiles):
     def test_nose_azimuth_places_features_in_the_body_frame(self):
         nose_first = np.arange(0.0, 360.0, 45.0)

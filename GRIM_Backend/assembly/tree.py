@@ -2891,7 +2891,7 @@ class BuildDialog(QDialog):
             "(no extrapolation)."
         )
         self._radio_strict = QRadioButton(
-            "Strict — require every part to share exactly the same axes (error if any differs)."
+            "Strict — require every part to hold exactly the same samples (error if any differs)."
         )
         self._radio_strict.setChecked(True)
         self._btn_group.addButton(self._radio_intersect, 0)
@@ -3108,6 +3108,128 @@ def _alias_reciprocal_cross_pols(grids, names=None) -> tuple[list, list[str]]:
     ]
 
 
+def _nearest_rows(axis, wanted) -> tuple[np.ndarray, np.ndarray]:
+    """The row of ``axis`` closest to each wanted value, and how far off it is."""
+
+    order = np.argsort(axis, kind="stable")
+    ordered = axis[order]
+    right = np.clip(np.searchsorted(ordered, wanted), 0, len(ordered) - 1)
+    left = np.maximum(right - 1, 0)
+    miss_left, miss_right = np.abs(ordered[left] - wanted), np.abs(ordered[right] - wanted)
+    return order[np.where(miss_left <= miss_right, left, right)], np.minimum(miss_left, miss_right)
+
+
+def _same_look_rows(axis, wanted, turn, tolerance) -> np.ndarray:
+    """The row of ``axis`` holding each wanted azimuth, or -1.
+
+    An equal label wins over the same look numbered a turn away.
+    """
+
+    rows, miss = _nearest_rows(axis, wanted)
+    folded = np.mod(axis, turn)
+    circle = np.concatenate([folded, folded - turn, folded + turn])
+    around, around_miss = _nearest_rows(circle, np.mod(wanted, turn))
+    rows = np.where(miss <= tolerance, rows, around % len(axis))
+    return np.where(np.minimum(miss, around_miss) <= tolerance, rows, -1)
+
+
+def _with_azimuth_rows(grid, rows, azimuths):
+    """The stored samples of ``rows`` under equivalent azimuth labels."""
+
+    from GRIM_Backend.datasets.result_storage import select_result
+
+    rows = np.asarray(rows, dtype=np.intp)
+    return grid._new_grid(
+        np.asarray(azimuths, dtype=float),
+        grid.elevations,
+        grid.frequencies,
+        grid.polarizations,
+        **grid._sample_kwargs(rows),
+        rcs_domain="power_phase",
+        extra=grid._exact_transform_extra(
+            lambda value: select_result(value, rows),
+            coordinate_change="match-azimuth-turn",
+            line_expansion_looks=(azimuths, grid.elevations),
+        ),
+        _adopt_clean_arrays=True,
+    )
+
+
+def _match_azimuth_turns(grids, names, axis_mode: str) -> tuple[list, list[str]]:
+    """Number every input's azimuths as the first input does.
+
+    -170 and 190 degrees are one look. Comparing the labels alone would drop
+    half of a -180 to 180 sweep beside a 0 to 360 one, or refuse the pair.
+    Inputs that already agree are returned unchanged. Where a closed sweep
+    stores one look at both ends, the sample with the equal label is used.
+    """
+
+    from GRIM_Backend.datasets.constants import _ANGLE_UNITS
+
+    grids, notes = list(grids), []
+    names = list(names) if names is not None else [
+        f"input {index}" for index in range(1, len(grids) + 1)
+    ]
+    unit = grids[0]._supported_unit("azimuth", _ANGLE_UNITS, "deg")
+    turn = 2.0 * np.pi if unit == "rad" else 360.0
+    tolerance = turn * 1.0e-6 / 360.0
+    for index, grid in enumerate(grids[1:], 1):
+        target = np.asarray(grids[0].azimuths, dtype=float)
+        own = np.asarray(grid.azimuths, dtype=float)
+        if (
+            not len(own) or not len(target)
+            or grid._supported_unit("azimuth", _ANGLE_UNITS, "deg") != unit
+        ):
+            continue
+        if axis_mode == "interp":
+            if own.min() <= target.min() + tolerance and own.max() >= target.max() - tolerance:
+                continue
+            # Repeat the sweep on every turn that reaches the target, but never
+            # interpolate over a gap wider than those the sweep itself has.
+            ordered = np.argsort(own, kind="stable")
+            step = float(np.max(np.diff(own[ordered]), initial=0.0))
+            first = int(np.floor((target.min() - own.max()) / turn))
+            last = int(np.ceil((target.max() - own.min()) / turn))
+            labels = np.concatenate([own[ordered] + n * turn for n in range(first, last + 1)])
+            rows = np.tile(ordered, last - first + 1)
+            order = np.argsort(labels, kind="stable")
+            labels, rows = labels[order], rows[order]
+            keep = np.diff(labels, prepend=-np.inf) > tolerance
+            keep &= (labels >= target.min() - step - tolerance) & (labels <= target.max() + step + tolerance)
+            labels, rows = labels[keep], rows[keep]
+            if not len(labels):
+                continue
+            at = np.clip(np.searchsorted(labels, target), 1, max(len(labels) - 1, 1))
+            low, high = labels[at - 1], labels[np.minimum(at, len(labels) - 1)]
+            covered = np.minimum(np.abs(target - low), np.abs(target - high)) <= tolerance
+            covered |= (target > low) & (target < high) & (high - low <= step + tolerance)
+            plain = (target >= own.min() - tolerance) & (target <= own.max() + tolerance)
+            if covered.sum() <= plain.sum():
+                continue
+            if not covered.all():
+                grids[0] = _with_azimuth_rows(grids[0], np.flatnonzero(covered), target[covered])
+            grids[index] = _with_azimuth_rows(_power_only_grid(grid), rows, labels)
+        else:
+            rows = _same_look_rows(own, target, turn, tolerance)
+            hit = rows >= 0
+            moved = bool(np.any(np.abs(own[rows[hit]] - target[hit]) > tolerance))
+            if axis_mode == "strict":
+                # Only a closing look stored at both ends may differ in count.
+                if not (moved or len(own) != len(target)) or not (
+                    hit.all() and np.all(_same_look_rows(target, own, turn, tolerance) >= 0)
+                ):
+                    continue
+            elif not moved:
+                continue
+            grids[index] = _with_azimuth_rows(grid, rows[hit], target[hit])
+        notes.append(
+            f"'{names[index]}' numbers azimuth from {own.min():g} to {own.max():g} {unit} and "
+            f"'{names[0]}' from {target.min():g} to {target.max():g}; the same looks were "
+            "matched a full turn apart"
+        )
+    return grids, notes
+
+
 def _interp_target_axes(grids) -> tuple:
     """For interp mode: target axes = the first grid's values restricted to the
     common axis range across all grids, plus the categorical intersection of
@@ -3258,7 +3380,8 @@ def _align_grids_for_assembly(
 ) -> list:
     """Align every grid in `grids` to a shared set of axes per `axis_mode`.
 
-    strict: validate every grid has identical axes; no resampling.
+    strict: validate every grid has identical axes; no resampling. Azimuths may
+            be numbered a full turn apart, as -180 to 180 and 0 to 360 are.
     intersect: take the pairwise intersection of every axis; no interpolation.
     interp: build a common grid clipped to the overlapping range and resample
             power-only contributors. Coherent Field + interpolation is refused
@@ -3283,6 +3406,10 @@ def _align_grids_for_assembly(
             "Use Strict for identical sampling or Intersect for shared exact "
             "axis values; coherent fields are never resampled."
         )
+    if axis_mode in ("strict", "intersect", "interp"):
+        grids, turn_notes = _match_azimuth_turns(grids, names, axis_mode)
+        if notes is not None:
+            notes.extend(turn_notes)
     ref = grids[0]
     if axis_mode == "strict":
         for g in grids[1:]:
@@ -4062,7 +4189,9 @@ def build_assembly_grid(
     retention = []
     if axis_mode == "intersect":
         kept = [
-            (name, int(aligned_grid.power.size), int(source.power.size))
+            # A closing look stored once can serve both ends of another sweep.
+            (name, min(int(aligned_grid.power.size), int(source.power.size)),
+             int(source.power.size))
             for name, source, aligned_grid in zip(
                 names_in_order, grids_in_order, aligned
             )

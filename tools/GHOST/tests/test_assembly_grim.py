@@ -53,11 +53,11 @@ class Node:
     def checkState(self, _column): return tree.Qt.Checked
 
 
-def build(*grids, mode=None, names="abc"):
+def build(*grids, mode=None, names="abc", axis_mode="strict"):
     report = []
     root = Node("vehicle", children=[
         Node(name, grid, mode=mode) for name, grid in zip(names, grids)])
-    grid, _history = tree.build_assembly_grid(root, axis_mode="strict", report=report)
+    grid, _history = tree.build_assembly_grid(root, axis_mode=axis_mode, report=report)
     return grid, " ".join(report)
 
 
@@ -106,7 +106,76 @@ class FieldAddition(unittest.TestCase):
         self.assertNotIn("VH/HV", report)
 
 
+class AzimuthTurns(unittest.TestCase):
+    """The same looks numbered -180 to 180 and 0 to 360 must be added together."""
+
+    def part(self, azimuths, unit="deg", power_only=False):
+        azimuths = np.asarray(azimuths, float)
+        angle = np.radians(azimuths)
+        field = np.stack([(2.0 + np.sin(angle)) * np.exp(1j * angle), np.cos(angle) + 0j], axis=-1)
+        return RcsGrid(azimuths if unit == "deg" else angle, [0.0, 10.0], [9.0], ["VV", "HH"],
+                       rcs=np.stack([field, 2 * field], axis=1)[:, :, None],
+                       units=dict(UNITS, azimuth=unit))
+
+    def test_full_turns_match_whatever_the_numbering(self):
+        turns = [np.arange(0.0, 361.0, 10.0), np.arange(0.0, 360.0, 10.0),
+                 np.arange(-180.0, 181.0, 10.0), np.arange(-180.0, 180.0, 10.0)]
+        for unit in ("deg", "rad"):
+            for first in turns:
+                for second in turns:
+                    a, b, own = self.part(first, unit), self.part(second, unit), self.part(first, unit)
+                    before = np.array(b.rcs)
+                    for axis_mode in ("strict", "intersect"):
+                        if axis_mode == "strict" and first is second:
+                            continue
+                        with self.subTest(unit=unit, first=first[[0, -1]], second=second[[0, -1]], mode=axis_mode):
+                            total, report = build(a, b, axis_mode=axis_mode)
+                            np.testing.assert_array_equal(total.azimuths, own.azimuths)
+                            np.testing.assert_allclose(total.rcs, 2 * own.rcs, atol=1e-6)
+                            if first[0] != second[0]:
+                                self.assertIn("matched a full turn apart", report)
+                    np.testing.assert_array_equal(b.rcs, before)
+                    total, _report = build(a, b, axis_mode="interp", mode=tree._MODE_INCOH)
+                    np.testing.assert_array_equal(total.azimuths, own.azimuths)
+                    np.testing.assert_allclose(total.power, 2 * own.power, rtol=1e-5, atol=1e-9)
+
+    def test_sector_across_the_seam(self):
+        whole, sector = self.part(np.arange(0.0, 360.0, 10.0)), self.part(np.arange(-30.0, 31.0, 10.0))
+        looks = [0, 10, 20, 30, 330, 340, 350]
+        with self.assertRaisesRegex(ValueError, "shape|azimuth"):
+            build(whole, sector)
+        total, report = build(whole, sector, axis_mode="intersect")
+        np.testing.assert_array_equal(total.azimuths, looks)
+        np.testing.assert_allclose(total.rcs, 2 * self.part(looks).rcs, atol=1e-6)
+        self.assertIn("'a' 28 of 144 samples kept; 'b' 28 of 28", report)
+        # The 300 degrees the sector never covered are left out, not filled in.
+        total, _report = build(whole, sector, axis_mode="interp", mode=tree._MODE_INCOH)
+        np.testing.assert_array_equal(total.azimuths, looks)
+        np.testing.assert_allclose(total.power, 2 * self.part(looks).power, rtol=1e-5)
+
+    def test_shared_numbering_is_left_alone(self):
+        a, b = self.part(np.arange(-30.0, 31.0, 10.0)), self.part(np.arange(0.0, 61.0, 10.0))
+        for axis_mode in ("intersect", "interp"):
+            matched, notes = tree._match_azimuth_turns([a, b], None, axis_mode)
+            self.assertIs(matched[0], a)
+            self.assertIs(matched[1], b)
+            self.assertEqual(notes, [])
+
+
 class SavedFiles(BuildFiles):
+    def test_saved_body_and_delta_with_different_azimuth_numbering(self):
+        looks = np.arange(0.0, 360.0, 30.0)
+        plan = self.plan(self.body("body.grim", looks), nose_azimuth_deg=0.0)
+        workflow.execute_feature_assembly(plan)
+        signed = self.dir / "signed.grim"
+        RcsGrid.load(str(plan.features_only_output_path)).wrap_azimuth("-180_180").save(str(signed))
+        body, delta = RcsGrid.load(str(self.dir / "body.grim")), RcsGrid.load(str(signed))
+        self.assertEqual(delta.azimuths.min(), -180.0)
+        for axis_mode in ("strict", "intersect"):
+            total, _report = build(body, delta, axis_mode=axis_mode)
+            np.testing.assert_array_equal(total.azimuths, looks)
+            np.testing.assert_allclose(total.rcs, RcsGrid.load(str(plan.output_path)).rcs, atol=1e-9)
+
     def test_conic_body_plus_feature_delta_equals_the_built_vehicle(self):
         body = self.rewrite(self.body("body.grim", [0.0, 60.0]), "conic.grim", as_conic)
         plan = self.plan(body, nose_azimuth_deg=0.0)

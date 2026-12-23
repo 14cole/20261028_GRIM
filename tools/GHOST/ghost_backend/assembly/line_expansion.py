@@ -14,6 +14,9 @@ C0 = 299792458.0
 
 
 GRAZING_TAPER_DEG = 10.0
+# A face counts as lit when look . normal exceeds this. An exactly edge-on look
+# gives a rounding error of either sign there, which must not light the feature.
+EDGE_ON = 1e-9
 
 
 _LINE_BATCH_MIN_DIRECTIONS = 16
@@ -914,7 +917,7 @@ def expand_perimeter(segments: 'np.ndarray',
         d_n = n_hat @ d
         d_b = b_hat @ d
         d_path = path_t_hat @ d
-        lit = d_n > 0.0
+        lit = d_n > EDGE_ON
         if not np.any(lit):
             if progress_callback is not None:
                 progress_callback(i + 1, len(dirs))
@@ -988,7 +991,7 @@ def expand_perimeter(segments: 'np.ndarray',
         d_n = n_hat @ batch_dirs.T
         d_b = b_hat @ batch_dirs.T
         d_path = path_t_hat @ batch_dirs.T
-        lit = d_n > 0.0
+        lit = d_n > EDGE_ON
 
         if not np.any(lit):
             for local_index, direction_index in enumerate(

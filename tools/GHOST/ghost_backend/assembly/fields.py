@@ -17,6 +17,7 @@ import numpy as np
 from ghost_backend.geometry.io import material_sidecar_paths
 from ghost_backend.assembly.line_expansion import (
     C0,
+    EDGE_ON,
     GRAZING_TAPER_DEG,
     PSI_HH_DEG,
     PSI_VV_DEG,
@@ -639,9 +640,19 @@ def exact_assembly_subset(payload, radar_grid):
         requested = np.asarray(grid[requested_key], float)
         if requested.ndim != 1 or not len(requested) or not np.all(np.isfinite(requested)) or np.any(np.diff(requested) <= 0):
             raise ValueError(f"Study {requested_key} must be a nonempty, strictly increasing list.")
-        positions = np.searchsorted(source, requested)
-        if np.any(positions >= len(source)) or not np.allclose(source[np.minimum(positions, len(source)-1)], requested, rtol=0, atol=1e-10):
-            raise ValueError(f"Study {requested_key} must use stored body-grid samples; interpolation is not supported.")
+        positions = np.zeros(len(requested), dtype=int)
+        found = np.zeros(len(requested), dtype=bool)
+        # The body may number the same azimuth a turn away: 350 is -10.
+        for turn in ((0.0, -360.0, 360.0) if key == "azimuths" else (0.0,)):
+            nearest = np.minimum(np.searchsorted(source, requested + turn - 1e-10), len(source) - 1)
+            stored = ~found & (np.abs(source[nearest] - requested - turn) <= 1e-10)
+            positions[stored], found[stored] = nearest[stored], True
+        if not np.all(found):
+            raise ValueError(
+                f"Study {requested_key} must use stored body-grid samples; interpolation is not "
+                f"supported. {requested[~found][0]:g} is not stored (the body covers "
+                f"{source[0]:g} to {source[-1]:g}).")
+        positions = np.unique(positions)
         indices.append(positions)
         grid[requested_key] = source[positions]
     if all(np.array_equal(index, np.arange(size)) for index, size in zip(indices, shape)):
@@ -2555,7 +2566,7 @@ def corner_amplitude(fold, n_wing, n_body, face_width: 'float',
 
     across = dirs - (dirs @ fhat)[:, None] * fhat
     across_norm = np.linalg.norm(across, axis=1)
-    used = ((dirs @ nw > 0.0) & (dirs @ nb > 0.0)
+    used = ((dirs @ nw > EDGE_ON) & (dirs @ nb > EDGE_ON)
             & (across @ bisector >= across_norm * math.cos(
                 math.radians(retro_halfwidth_deg)) - 1e-12))
     if occluder is not None:
@@ -2837,6 +2848,77 @@ def prepare_point_pattern(pattern, *, declared_coherent_delta=False,
     )
 
 
+def _point_pattern_tables(az, el, amp, idx, j):
+    """The (azimuth, elevation) table interpolated for each channel at frequency j.
+
+    A pole row is stored in fixed local x/y; here it is turned into the
+    theta/phi basis of its neighbors.
+    """
+    tables = {ch: np.array(amp[:, :, j, idx[ch]], copy=True) for ch in ("VV", "HH", "VH")}
+    phi = np.deg2rad(az)
+    c, s = np.cos(phi), np.sin(phi)
+    for pole in np.flatnonzero(np.isclose(np.abs(el), 90., rtol=0., atol=1e-9)):
+        sign = 1. if el[pole] > 0 else -1.
+        vv, hh, vh = (amp[0, pole, j, idx[ch]] for ch in ("VV", "HH", "VH"))
+        tables["VV"][:, pole] = c*c*vv + s*s*hh + 2*c*s*vh
+        tables["HH"][:, pole] = s*s*vv + c*c*hh - 2*c*s*vh
+        tables["VH"][:, pole] = sign*((hh-vv)*c*s + vh*(c*c-s*s))
+    return tables
+
+
+# Worst interpolation error accepted without a warning, as a part of the peak.
+POINT_PATTERN_ERROR_LIMIT = 0.05
+
+
+def _linear_interpolation_error(axis, values):
+    """Estimated worst linear-interpolation error beside each interior sample.
+
+    Each sample is predicted from its two neighbors. That miss measures the
+    curvature, and so the largest miss inside the wider adjoining interval.
+    ``values`` varies along ``axis`` in its first dimension.
+    """
+    before, after = np.diff(axis)[:-1], np.diff(axis)[1:]
+    each = (slice(None),) + (None,) * (values.ndim - 1)
+    miss = np.abs(values[1:-1] - (values[:-2]*after[each] + values[2:]*before[each])
+                  / (before + after)[each])
+    return miss * (np.maximum(before, after)**2 / (4.0*before*after))[each]
+
+
+def point_pattern_sampling(pattern, frequency_ghz, elevation_range_deg):
+    """Estimate how well a point pattern's stored angles carry interpolation.
+
+    Only elevations in ``elevation_range_deg`` count, since the others are never
+    read. Returns the worst azimuth and elevation errors as parts of the peak
+    field, with the steps they come from. ``elevation_error`` is None when only
+    two elevations are stored, because their spacing cannot be judged. Variation
+    that repeats exactly at every sample cannot be seen in the samples at all.
+    """
+    az, el, fr, amp, idx = _load_pattern(pattern)
+    j = int(np.argmin(np.abs(fr - float(frequency_ghz))))
+    first = max(0, int(np.searchsorted(el, elevation_range_deg[0] + 1e-9, "right")) - 1)
+    last = min(len(el) - 1, int(np.searchsorted(el, elevation_range_deg[1] - 1e-9, "left")))
+    first, last = min(first, last), max(first, last)
+    tables = np.stack(list(_point_pattern_tables(az, el, amp, idx, j).values()), axis=-1)
+    peak = float(np.abs(tables[:, first:last + 1]).max())
+    result = dict(azimuth_error=0.0, azimuth_step_deg=float(np.max(np.diff(az))),
+                  elevation_error=0.0, elevation_step_deg=0.0)
+    if peak == 0.0:
+        return result
+    # Azimuth is a closed circle, so its two end samples have neighbors too.
+    circle = np.concatenate([[az[-2] - 360.0], az])
+    around = np.concatenate([tables[-2:-1], tables])[:, first:last + 1]
+    result["azimuth_error"] = float(_linear_interpolation_error(circle, around).max()) / peak
+    if last > first:
+        result["elevation_step_deg"] = float(np.max(np.diff(el[first:last + 1])))
+        if len(el) < 3:
+            result["elevation_error"] = None
+        else:
+            miss = _linear_interpolation_error(el, np.moveaxis(tables, 1, 0))
+            used = slice(max(first - 1, 0), max(last, 1))
+            result["elevation_error"] = float(miss[used].max()) / peak
+    return result
+
+
 def point_scatterer_amplitude(pattern, location, aperture_normal, directions,
                               frequency_ghz, roll_ref=None,
                               tol_ghz: 'float' = 1e-6, occluder=None,
@@ -2891,16 +2973,7 @@ def point_scatterer_amplitude(pattern, location, aperture_normal, directions,
     if interp is None:
 
 
-        tables = {ch: np.array(amp[:, :, j, idx[ch]], copy=True)
-                  for ch in ("VV", "HH", "VH")}
-        for pole in np.flatnonzero(np.isclose(np.abs(el), 90., rtol=0., atol=1e-9)):
-            phi = np.deg2rad(az)
-            c, s = np.cos(phi), np.sin(phi)
-            sign = 1. if el[pole] > 0 else -1.
-            vv, hh, vh = (amp[0, pole, j, idx[ch]] for ch in ("VV", "HH", "VH"))
-            tables["VV"][:, pole] = c*c*vv + s*s*hh + 2*c*s*vh
-            tables["HH"][:, pole] = s*s*vv + c*c*hh - 2*c*s*vh
-            tables["VH"][:, pole] = sign*((hh-vv)*c*s + vh*(c*c-s*s))
+        tables = _point_pattern_tables(az, el, amp, idx, j)
         def _mk(ch):
             if ch not in idx:
                 return None
@@ -2994,7 +3067,7 @@ def point_scatterer_amplitude(pattern, location, aperture_normal, directions,
     e_vv, e_hh = _pol_unit_vectors(dirs)
     F = {c: np.zeros(len(dirs), complex) for c in ("F_vv", "F_hh", "F_vh")}
 
-    lit = ((dirs @ zc) > 0.0 if one_sided else np.ones(len(dirs), dtype=bool))
+    lit = ((dirs @ zc) > EDGE_ON if one_sided else np.ones(len(dirs), dtype=bool))
     if not np.any(lit):
         return F
     dc = dirs @ R
@@ -3959,23 +4032,23 @@ def _direction(az_deg: 'float', el_deg: 'float') -> 'np.ndarray':
 
 
 def validate_radar_grid(azimuths_deg, elevations_deg):
-    """Return a finite, unique physical radar azimuth/elevation grid."""
+    """Return a finite radar grid of different looks, within one azimuth turn.
+
+    Any numbering of the turn is accepted, such as 0 to 360 or -180 to 180. A
+    closed sweep may store its first look again at the end.
+    """
 
     azimuths = [float(value) for value in azimuths_deg]
     elevations = [float(value) for value in elevations_deg]
-    if (
-        not azimuths
-        or not all(
-            math.isfinite(value) and 0.0 <= value <= 360.0
-            for value in azimuths
-        )
-        or len(set(azimuths)) != len(azimuths)
-        or len({round(value % 360.0, 12) for value in azimuths})
-        != len(azimuths)
-    ):
+    finite = bool(azimuths) and all(math.isfinite(value) for value in azimuths)
+    turn = max(azimuths) - min(azimuths) if finite else math.inf
+    looks = {round(value % 360.0, 9) % 360.0 for value in azimuths} if finite else ()
+    closed = abs(turn - 360.0) <= 1e-9
+    if turn > 360.0 + 1e-9 or len(looks) + closed != len(azimuths):
         raise ValueError(
-            "AZIMUTHS_DEG must be physically unique finite values in [0, "
-            "360]; do not include both 0 and 360."
+            "AZIMUTHS_DEG must be finite and different, within one turn, such "
+            "as 0 to 360 or -180 to 180. Only the two ends of a full turn may "
+            "be the same look."
         )
     if (
         not elevations

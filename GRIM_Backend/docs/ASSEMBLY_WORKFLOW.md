@@ -49,6 +49,10 @@ left side.
 | Azimuth 0 is at the nose (GRIM and GHOST grids) | 0, or blank |
 | SENTRi, CST, or another theta/phi solver run in the CAD axes | 90, because phi starts at CAD +x |
 
+The body may number azimuth over any one turn, such as 0 to 360 or -180 to 180,
+and may repeat its first look at the end. The result keeps the body's numbering.
+Study azimuths can be entered in either numbering.
+
 When the field is blank and the file does not record the value, Assembly uses 0
 and says so in the build warnings.
 
@@ -98,6 +102,17 @@ defines local +Z, and the projected roll reference defines local +X.
 **Add to vehicle** validates the geometry syntax, assigns unique stable IDs,
 preserves existing features, and maps the selected response automatically.
 Repeating a name creates a separate group without overwriting the earlier one.
+
+A one-sided feature contributes only to looks above its own skin. A look exactly
+edge-on to it counts as not lit, so a feature facing straight up adds nothing to a
+cut at elevation 0; use a small positive elevation there.
+
+Between stored angles the response is interpolated linearly, so its
+azimuth and elevation steps must follow its lobes and phase. Validation estimates
+the worst error from the stored samples, over the elevations the placements use,
+and warns above 5% of the peak with the step sizes to aim for. A response whose
+steps are far too coarse can still look smooth in its samples, so confirm new
+responses against a finer solve.
 
 For example, one fastener response can be placed 20 times along a straight row
 by entering its first position, count 20, and the spacing vector. Rings,

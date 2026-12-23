@@ -1117,7 +1117,8 @@ the dB difference between total and body. The optional right-hand axis shows
 that total-minus-body dB comparison separately. Cuts are streamed on a worker with
 bounded archive reads. Use the plot toolbar to save a figure. Advanced tree
 builds likewise run on a cancellable worker with a capacity check. Their
-default is Strict axes. Intersect keeps only exact shared samples and the build
+default is Strict axes. Every mode matches the same azimuths numbered a turn apart,
+such as -180 to 180 and 0 to 360. Intersect keeps only exact shared samples and the build
 summary states "N of M samples kept" for each input; a lone `HV` label is
 matched to a lone `VH` label (reciprocity) and the alias is recorded, while an
 input holding both cross-pols is matched exactly. Interpolate is only for
