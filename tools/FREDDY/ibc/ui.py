@@ -247,7 +247,10 @@ use the nominal three-column CSV when assigning an IBC in GHOST.</p>
 ASCII table, label its columns, and select input/output units (including Hz,
 kHz, MHz and GHz). Add constant columns for missing values. Preview the
 conversion and save a new file. For a material input, use the five labels above,
-frequency output in Hz, and comma-separated output.</p>
+frequency output in Hz, and comma-separated output. Check <b>Flip sign</b> for
+eps_imag and mu_imag if the source lists loss as positive values.</p>
+<p><b>File &gt; Material Data Tools:</b> check whether ε/μ data obey causality, fit
+Debye/Lorentz terms, or extract ε/μ from two-port S-parameters.</p>
 
 <h3>Material variables</h3>
 <table cellspacing="6" cellpadding="4">
@@ -1009,6 +1012,20 @@ class ImpedanceGui(ProjectStateMixin, AnalysisWorkflowMixin, InverseResultsMixin
         dialog.exec()
         dialog.deleteLater()
 
+    def _open_material_tools(self) -> None:
+        try:
+            from .material_tools import MaterialToolsDialog
+        except ImportError as exc:
+            messagebox.showerror("Material Data Tools", f"SciPy and Matplotlib are required: {exc}")
+            return
+        explorer = self.material_explorer
+        dialog = MaterialToolsDialog(
+            self, sources=explorer.tables(), colors=self._colors,
+            on_saved=explorer.add_saved,
+        )
+        dialog.exec()
+        dialog.deleteLater()
+
     def _build_ui(self) -> None:
 
         # Global actions live in a menu bar (File / View) rather than an
@@ -1025,6 +1042,9 @@ class ImpedanceGui(ProjectStateMixin, AnalysisWorkflowMixin, InverseResultsMixin
         self.file_converter_action = QAction("File Converter…", self)
         self.file_converter_action.triggered.connect(self._open_file_converter)
         file_menu.addAction(self.file_converter_action)
+        self.material_tools_action = QAction("Material Data Tools…", self)
+        self.material_tools_action.triggered.connect(self._open_material_tools)
+        file_menu.addAction(self.material_tools_action)
         self.view_menu = menubar.addMenu("View")
         self.dark_mode_action = QAction("Dark mode", self)
         self.dark_mode_action.setCheckable(True)
@@ -1092,6 +1112,7 @@ class ImpedanceGui(ProjectStateMixin, AnalysisWorkflowMixin, InverseResultsMixin
             presets=BUILTIN_MATERIAL_PRESETS,
             stack_source_provider=self._material_explorer_stack_sources,
             mix_source_provider=self._material_explorer_mix_sources,
+            open_tools=self._open_material_tools,
         )
         _add_mode("Material Explorer", self.material_explorer)
 

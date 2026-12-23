@@ -256,7 +256,8 @@ def _validate_medium(eps: complex, mu: complex, context: str) -> None:
             raise ValueError(
                 f"{context} {label} has gain-sign imaginary part "
                 f"{value.imag:g}. FREDDY and the RCS solvers use e^(+jωt), "
-                "so passive media require signed imaginary parts <= 0."
+                "so passive media require signed imaginary parts <= 0. If the data "
+                "list loss as positive values, use File Converter with Flip sign."
             )
 
 

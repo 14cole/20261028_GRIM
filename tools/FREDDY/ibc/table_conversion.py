@@ -47,6 +47,7 @@ class ColumnMapping:
     constant: str = ""
     input_unit: str = "As written"
     output_unit: str = "As written"
+    negate: bool = False
 
 
 def number(text):
@@ -164,12 +165,16 @@ def converted_rows(path, options, columns, expected_names=None):
             result = {}
             for column in columns:
                 raw = column.constant if column.source is None else row[column.source]
-                if column.input_unit == "As written":
+                if column.input_unit == "As written" and not column.negate:
                     value = raw
                 else:
                     try:
-                        value = number(raw) * (UNIT_FACTORS[column.input_unit][1] /
-                                               UNIT_FACTORS[column.output_unit][1])
+                        value = number(raw)
+                        if column.input_unit != "As written":
+                            value *= (UNIT_FACTORS[column.input_unit][1] /
+                                      UNIT_FACTORS[column.output_unit][1])
+                        if column.negate:
+                            value = 0.0 - value  # keeps zero positive
                     except (ValueError, OverflowError) as exc:
                         raise ValueError(f"Line {line_no}, {column.name}: invalid number {raw!r}.") from exc
                     if not math.isfinite(value):

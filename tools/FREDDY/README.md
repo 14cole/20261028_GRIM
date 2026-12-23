@@ -23,7 +23,8 @@ constant for every row, and select its input/output units. Uncheck unwanted
 columns. Frequency conversion supports Hz, kHz, MHz, GHz, and THz in both
 directions; angles support degrees/radians, with length, time and impedance
 units also available. **As written** preserves a column without conversion.
-No frequency unit is inferred from the size of a number.
+No frequency unit is inferred from the size of a number. **Flip sign**
+multiplies a column by −1.
 
 Use **Preview conversion**, then **Convert and save…** to write a new table.
 Converted headers include units, such as `frequency_ghz`. All rows are checked
@@ -32,7 +33,9 @@ The source cannot be used as the destination. For a FREDDY material file,
 label columns `frequency`, `eps_real`, `eps_imag`, `mu_real`, `mu_imag`, choose
 Hz output for frequency, and select comma output. Missing relative permeability
 columns can be constants `1` and `0`. The resulting header is
-`frequency_hz,eps_real,eps_imag,mu_real,mu_imag`.
+`frequency_hz,eps_real,eps_imag,mu_real,mu_imag`. FREDDY rejects positive
+imaginary parts as gain. If the source lists loss as positive numbers, check
+**Flip sign** for `eps_imag` and `mu_imag`.
 
 ## Launch
 
@@ -152,6 +155,86 @@ the FREDDY material schema and therefore are not guessed by the explorer.
 Curves above 5,000 stored rows use display-only extrema-preserving decimation;
 the complete values remain available in the raw table.
 
+## Material data tools
+
+Open **File → Material Data Tools…**, or **Check, fit, or extract...** in
+Material Explorer. Materials loaded in the explorer are listed there, the
+selected ones first. Nothing is written until you save, and saved files are
+added to the explorer. These tools need SciPy.
+
+### Causality check
+
+In a passive, causal material the loss determines how ε′ and μ′ vary with
+frequency (the Kramers-Kronig relation). The check runs whenever you select a
+material and reports the difference between the measured real part and the
+closest one that the measured loss allows.
+
+Measurements cover one band, but the relation needs the loss at every frequency.
+FREDDY therefore treats the loss outside the band as unknown and picks the
+non-negative amount that fits best. A failure means that no passive, causal
+material has these values. A pass is weaker evidence: a wrong thickness that only
+scales ε still passes. The levels are:
+
+| Result | Difference relative to \|ε\| or \|μ\| |
+| --- | --- |
+| Consistent | up to 2% rms and 6% at any row |
+| Small mismatch | up to 5% rms and 15% at any row |
+| Failure | above that |
+
+At least five frequencies are needed. A resonance narrower than the frequency
+step also shows a mismatch, because its loss peak is not resolved.
+
+### Debye and Lorentz fits
+
+A fit describes ε and μ separately as a constant plus terms:
+
+```text
+ε(f) = ε∞ + Σ Δε / (1 + j f/fr) + Σ Δε f0² / (f0² − f² + j f w) − j σ/(2π f ε0)
+```
+
+Debye terms (relaxation frequency `fr`) describe broad relaxation. Lorentz terms
+(resonance `f0`, full width `w`) describe resonances. All strengths, widths and
+the optional conductivity are non-negative and ε∞ is at least 1, so every fit is
+passive and causal. **Automatic** adds up to four terms until the relative rms
+error reaches the target, and stops when more terms no longer help.
+
+Use a fit to smooth noisy data, to fill gaps, or to describe a material with a few
+numbers. **Save fit** writes the data frequencies or any start, stop and step. A
+fit can be evaluated outside the measured band, but there it is only a guess, and
+the save message says so. Terms whose frequency lies outside the data are marked
+as poorly determined.
+
+### ε and μ from S-parameters
+
+Open a two-port Touchstone file (`.s2p`, or version 2 `.ts`), or a CSV with a
+frequency column that names its unit and `s11_real,s11_imag,s21_real,s21_imag`.
+`_db,_deg` and `_mag,_deg` pairs also work, and S12 and S22 are optional. Then
+enter:
+
+- the sample thickness, and the empty distance from each calibrated reference
+  plane to the sample;
+- the TE10 cutoff frequency for a rectangular waveguide, or none for free space
+  or coax. The cutoff in GHz is 149.896 ÷ guide width in mm; WR-90 is 6.557;
+- whether to extract **ε and μ** (Nicolson-Ross-Weir) or **ε only, with μ = 1**.
+
+Nicolson-Ross-Weir loses accuracy near a half wave in a low-loss sample, where
+S11 vanishes. For a nonmagnetic sample choose μ = 1, which fits S11 and S21
+together and stays accurate there. The shaded range shows how far each value
+moves for the assumed S-parameter error, and **Leave out rows above** drops rows
+with a larger relative error from saved data. It does not include thickness
+error: 1% in thickness changes ε·μ by about 2%.
+
+A sample thicker than a half wave has several possible phase branches. FREDDY
+picks the one whose phase delay and group delay agree, and says when another
+branch fits almost as well. Enter the branch yourself in that case, or measure a
+thinner sample. The frequency step must be fine enough that the phase changes by
+less than 180° between rows.
+
+Results use `e^(+jωt)`, like Touchstone files. If the S21 phase rises with
+frequency, the file uses `e^(−iωt)`: select that option. Noise can make a
+low-loss sample look like a source; saving sets those values to zero loss and
+reports how many and how large they were.
+
 ## Portable project files
 
 FREDDY JSON projects store layer materials, Material Mix files, and output
@@ -182,7 +265,8 @@ files are rejected. See the [shared file format](../GHOST/MATERIAL_CSV_FORMAT.md
 
 Exports use Hz; input frequency units are converted explicitly. FREDDY and GHOST use the `e^(+j omega t)` convention, so a
 passive lossy material has negative imaginary permittivity and permeability.
-Positive imaginary values are rejected as active/gain media. Frequencies must
+Positive imaginary values are rejected as active/gain media; use **Flip sign** in
+the File Converter for data that list loss as positive. Frequencies must
 be positive and unique; interpolation is linear in the real and imaginary
 property components and extrapolation is not performed.
 
@@ -637,5 +721,5 @@ data before treating the result as a manufactured-material specification.
 From `tools/FREDDY`, run `python -m unittest discover -s tests -v`. The suite
 checks the solver against an independent field-matching solution, the mixing
 rules against exact laminates and bounds, Inverse Design and the thickness and tolerance
-studies against stack-by-stack answers, and exported impedance files through
-GHOST's own reader.
+studies against stack-by-stack answers, exported impedance files through GHOST's
+own reader, and the material data tools against known materials.
