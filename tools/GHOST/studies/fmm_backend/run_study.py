@@ -8,9 +8,10 @@
     python studies/fmm_backend/run_study.py tables         # print saved results
 
 Records are appended to ``--results`` (default ``results.jsonl`` beside this
-file); a measurement that is already there is skipped unless ``--again`` is given. Fields are compared with
-the first backend of each group: Dense, or Compressed where Dense is not run.
-Those reference fields go to a temporary folder.
+file); a measurement that its section already holds is skipped unless ``--again``
+is given. Fields are compared with the first backend of each group: Dense, or
+Compressed where Dense is not run. Those reference fields go to a temporary
+folder.
 """
 import argparse
 import json
@@ -77,9 +78,10 @@ def execute(jobs, repeats, again):
     for repeat in range(repeats):
         counts = {}
         for record in load():
-            counts.setdefault(record['command'], set()).add(record.get('run', 0))
+            # Each section keeps its own runs, so its comparisons stay back-to-back.
+            counts.setdefault((record['section'], record['command']), set()).add(record.get('run', 0))
         for job in jobs:
-            done = len(counts.get(key(job), ()))
+            done = len(counts.get((job['section'], key(job)), ()))
             if done > repeat and not again:
                 continue
             command = [sys.executable, str(HERE/job['command'][0]), *job['command'][1:]]
@@ -115,14 +117,15 @@ def brief(r):
 
 
 def best(records):
-    """Fastest repeat of each command, with the worst field error of them all."""
+    """Fastest repeat of each command in a section, with the worst field error of them all."""
     groups = {}
     for r in records:
-        identity = (r['command'], r.get('method'), r.get('inverse'), r.get('width'), r.get('engine'), r.get('fmm_tolerance'))
+        identity = (r['section'], r['command'], r.get('method', r['label'].split()[0]), r.get('inverse'), r.get('width'), r.get('engine'), r.get('fmm_tolerance'))
         groups.setdefault(identity, []).append(r)
     chosen = []
     for group in groups.values():
-        fastest = dict(min(group, key=lambda r: r.get('seconds', 1e99)), repeats=len(group),
+        failed = sum('failed' in r for r in group)
+        fastest = dict(min(group, key=lambda r: r.get('seconds', 1e99)), repeats='{}{}'.format(len(group), ' ({} failed)'.format(failed) if failed else ''),
                        against=next((r['against'] for r in group if r.get('against')), 'dense'))
         errors = [r['field_error'] for r in group if r.get('field_error') is not None]
         fastest['field_error'] = np.max(errors, axis=0).tolist() if errors else []
