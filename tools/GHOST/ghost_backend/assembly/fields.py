@@ -56,7 +56,10 @@ _BYTES_PER_GIB = 1024 ** 3
 
 _ASSEMBLY_BYTES_PER_GRID_CELL = 320
 _ASSEMBLY_BYTES_PER_LOOK = 512
-_ASSEMBLY_BVH_WORK_BYTES_PER_TRIANGLE = 192
+_ASSEMBLY_BVH_WORK_BYTES_PER_TRIANGLE = 320
+_ASSEMBLY_SHADOW_WORK_BYTES = 48 * 1024 ** 2
+# Shadow edges crossing one line, per look: about four stored intervals.
+_ASSEMBLY_SHADOW_BYTES_PER_LINE_LOOK = 96
 _ASSEMBLY_FIXED_MEMORY_BYTES = 64 * 1024 ** 2
 _ASSEMBLY_FIXED_SCRATCH_BYTES = 32 * 1024 ** 2
 _ASSEMBLY_SCRATCH_MARGIN = 1.10
@@ -2557,8 +2560,12 @@ def corner_amplitude(fold, n_wing, n_body, face_width: 'float',
                 math.radians(retro_halfwidth_deg)) - 1e-12))
     if occluder is not None:
         middle = r_c + 0.25 * face_width * (t_wing + t_body)
-        for i in np.flatnonzero(used):
-            used[i] = bool(occluder.visible(middle[None, :], dirs[i])[0])
+        tested = np.flatnonzero(used)
+        if callable(getattr(occluder, "visible_many", None)):
+            used[tested] = occluder.visible_many(middle[None, :], dirs[tested])[:, 0]
+        else:
+            for i in tested:
+                used[i] = bool(occluder.visible(middle[None, :], dirs[i])[0])
     if np.any(used):
         d = dirs[used]
         e_vv, e_hh = (basis[used] for basis in _pol_unit_vectors(dirs))
@@ -3564,9 +3571,9 @@ def _reusable_line_shadow_inputs(
                     "was provided."
                 )
         (
-            _starts,
-            _path_tangents,
-            _piece_lengths,
+            starts,
+            path_tangents,
+            piece_lengths,
             midpoints,
             sampled_normals,
             _frame_tangents,
@@ -3587,7 +3594,9 @@ def _reusable_line_shadow_inputs(
         label = str(placement.get("line_id", "")).strip() or str(
             placement_index
         )
-        prepared.append((origins, sampled_normals, label))
+        starts = starts + (origins - midpoints)
+        prepared.append((origins, sampled_normals, label,
+                         starts, starts + path_tangents * piece_lengths[:, None]))
     _check_cancel(cancel_check)
     return tuple(prepared)
 
@@ -3600,16 +3609,12 @@ def _precompute_line_shadow_visibility(
     cancel_check=None,
     progress_callback=None,
 ):
-    """Return packed piece/look visibility masks for cacheable line placements.
+    """Return each cacheable line's visibility from every look, for all frequencies.
 
-    Occluder uses its packed query. Integrations exposing only visible are queried one
-    look at a time.
+    Occluder traces whole pieces, so partly shadowed ones keep their visible
+    parts. Integrations without that query are asked for piece midpoints.
     """
 
-    # Native triangle shadows integrate intervals, cached by geometry and look.
-    # A midpoint bit mask would discard partially visible pieces.
-    if callable(getattr(occluder, "visible_line_intervals", None)):
-        return tuple(None for _ in prepared_inputs)
     dirs = np.atleast_2d(np.asarray(directions, dtype=float))
     if dirs.ndim != 2 or dirs.shape[1] != 3 or len(dirs) == 0:
         raise ValueError("directions must have shape (n, 3).")
@@ -3633,7 +3638,7 @@ def _precompute_line_shadow_visibility(
             result.append(None)
             continue
         _check_cancel(cancel_check)
-        origins, normals, label = item
+        origins, normals, label, starts, ends = item
         origins = np.asarray(origins, dtype=float)
         normals = np.asarray(normals, dtype=float)
         if (
@@ -3662,7 +3667,12 @@ def _precompute_line_shadow_visibility(
                     f"Preparing reusable line {_label} body-shadow visibility",
                 )
 
-        if callable(getattr(occluder, "visible_many_packed", None)):
+        if callable(getattr(occluder, "visible_lines", None)):
+            visibility = occluder.visible_lines(
+                starts, ends, dirs, facing_normals=normals,
+                cancel_check=cancel_check, progress_callback=line_progress,
+            )
+        elif callable(getattr(occluder, "visible_many_packed", None)):
             visibility = occluder.visible_many_packed(
                 origins,
                 dirs,
@@ -5173,7 +5183,8 @@ def estimate_feature_assembly_capacity(
         + snapshot_bytes
         + 2 * base_extra_bytes
         + response_cache_bytes
-        + (16 * 1024**2 if placements and callable(getattr(occluder, "visible_line_intervals", None)) else 0)
+        + (0 if occluder is None else _ASSEMBLY_SHADOW_WORK_BYTES
+           + _ASSEMBLY_SHADOW_BYTES_PER_LINE_LOOK * len(placements) * look_count)
     )
 
     component_archive_bytes = core_archive_bytes + 1024 ** 2

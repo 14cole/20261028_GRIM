@@ -7,6 +7,7 @@ from typing import Callable, Dict, List, Optional, Sequence, Tuple
 
 import numpy as np
 
+from ghost_backend.geometry.line_visibility import LineVisibility
 from ghost_backend.geometry.occlusion import PackedVisibility, visible_query_adapter
 
 C0 = 299792458.0
@@ -816,49 +817,49 @@ def expand_perimeter(segments: 'np.ndarray',
     dirs = dirs / direction_norm[:, None]
     e_vv, e_hh = _pol_unit_vectors(dirs)
 
-    interval_query = getattr(occluder, "visible_line_intervals", None)
-    exact_shadow = callable(interval_query)
-    if exact_shadow:
-        visibility_offset = visibility_origins - r_mid
-        visibility_starts = r0 + visibility_offset
-        visibility_ends = visibility_starts + path_t_hat*dL[:, None]
+    line_shadow = _shadow_visibility if isinstance(_shadow_visibility, LineVisibility) else None
+    if line_shadow is None and callable(getattr(occluder, "visible_lines", None)):
+        shadow_starts = r0 + (visibility_origins - r_mid)
+        line_shadow = occluder.visible_lines(
+            shadow_starts, shadow_starts + path_t_hat * dL[:, None], dirs,
+            facing_normals=n_hat, cancel_check=cancel_check)
 
-    def visible_phase(direction, full_phase, lit):
-        # Unlit pieces have zero weight, so only the lit ones are traced.
-        traced = np.flatnonzero(lit)
-        rows, lo, hi = interval_query(visibility_starts[traced], visibility_ends[traced],
-                                      direction, cancel_check=cancel_check)
-        if (len(rows) == len(traced) and np.array_equal(rows, np.arange(len(traced)))
-                and np.all(lo == 0) and np.all(hi == 1)):
-            return full_phase
-        rows = traced[rows]
-        lengths = (hi-lo)*dL[rows]
-        centers = (lo+hi)*0.5*dL[rows]
-        beta = 2*k*(path_t_hat[rows]@direction)
-        values = (np.exp(2j*k*(r0[rows]@direction)) * lengths
-                  * np.exp(1j*beta*centers) * np.sinc(beta*lengths/(2*math.pi)))
-        phase = np.zeros(len(r0), complex)
-        np.add.at(phase, rows, values)
+    def visible_phase(phase, start, stop):
+        """Keep the visible part of every piece's integral, for looks start to stop."""
+        whole, piece, column, low, high = line_shadow.looks(start, stop)
+        phase = np.where(whole, phase, 0.0)
+        if len(piece):
+            look = dirs[start + column]
+            length = (high - low) * dL[piece]
+            centre = 0.5 * (low + high) * dL[piece]
+            beta = 2.0 * k * np.sum(path_t_hat[piece] * look, axis=1)
+            np.add.at(phase, (piece, column), (
+                np.exp(2j * k * np.sum(r0[piece] * look, axis=1)) * length
+                * np.exp(1j * beta * centre) * np.sinc(beta * length / (2.0 * math.pi))))
         return phase
+
     packed_shadow = None
     dense_shadow = None
-    if _shadow_visibility is not None and not exact_shadow:
-        if isinstance(_shadow_visibility, PackedVisibility):
-            packed_shadow = _shadow_visibility
-            visibility_shape = packed_shadow.shape
-        else:
-            dense_shadow = np.asarray(_shadow_visibility, dtype=bool)
-            visibility_shape = dense_shadow.shape
-        expected_shape = (len(visibility_origins), len(dirs))
-        if visibility_shape != expected_shape:
-            raise ValueError(
-                "precomputed line visibility must have shape "
-                "(n_solver_pieces, n_directions); expected "
-                f"{expected_shape}, got {visibility_shape}."
-            )
+    if line_shadow is not None:
+        visibility_shape = line_shadow.shape
+    elif isinstance(_shadow_visibility, PackedVisibility):
+        packed_shadow = _shadow_visibility
+        visibility_shape = packed_shadow.shape
+    elif _shadow_visibility is not None:
+        dense_shadow = np.asarray(_shadow_visibility, dtype=bool)
+        visibility_shape = dense_shadow.shape
+    else:
+        visibility_shape = None
+    expected_shape = (len(visibility_origins), len(dirs))
+    if visibility_shape not in (None, expected_shape):
+        raise ValueError(
+            "precomputed line visibility must have shape "
+            "(n_solver_pieces, n_directions); expected "
+            f"{expected_shape}, got {visibility_shape}."
+        )
     visible_query = (
         visible_query_adapter(occluder)
-        if occluder is not None and _shadow_visibility is None and not exact_shadow
+        if occluder is not None and visibility_shape is None
         else None
     )
 
@@ -941,8 +942,8 @@ def expand_perimeter(segments: 'np.ndarray',
         x = 0.5 * beta * dL
         phase = (np.exp(2j * k * (r0 @ d)) * dL
                  * np.exp(1j * x) * np.sinc(x / math.pi))
-        if exact_shadow:
-            phase = visible_phase(d, phase, lit)
+        if line_shadow is not None:
+            phase = visible_phase(phase[:, None], i, i + 1)[:, 0]
         e_tm_local, e_te_local = _transverse_seam_basis(
             frame_t_hat, b_hat, d
         )
@@ -1031,11 +1032,8 @@ def expand_perimeter(segments: 'np.ndarray',
             * np.exp(1j * x)
             * np.sinc(x / math.pi)
         )
-        if exact_shadow:
-            for local_index, direction in enumerate(batch_dirs):
-                if np.any(lit[:, local_index]):
-                    phase[:, local_index] = visible_phase(
-                        direction, phase[:, local_index], lit[:, local_index])
+        if line_shadow is not None:
+            phase = visible_phase(phase, batch_start, batch_stop)
         tm_v, te_v, tm_h, te_h = _transverse_seam_projections_many(
             frame_t_hat,
             b_hat,

@@ -5,6 +5,7 @@ from pathlib import Path
 import struct
 import tempfile
 import unittest
+from unittest import mock
 
 import numpy as np
 
@@ -17,6 +18,7 @@ from ghost_backend.assembly.line_expansion import (
 from ghost_backend.data_tools.cem_tools.native_samples import decode_native_samples
 from ghost_backend.geometry.line_visibility import skin_height_along_pieces
 from ghost_backend.geometry.occlusion import Occluder
+from ghost_backend.geometry import triangle_tree
 from ghost_backend.geometry.surface import TriangleSurface
 from ghost_backend.io.grim import _save_grim_npz
 
@@ -514,8 +516,10 @@ class LineShadows(Files):
             if not lit.any():
                 continue
             mine = np.zeros((len(length), count), bool)
-            for row, low, high in zip(*occluder.visible_line_intervals(
-                    start + offset, start + offset + tangent * length[:, None], look)):
+            whole, rows, _, lows, highs = occluder.visible_lines(
+                start + offset, start + offset + tangent * length[:, None], look).looks(0, 1)
+            mine[whole[:, 0]] = True
+            for row, low, high in zip(rows, lows, highs):
                 mine[row] |= (share >= low) & (share <= high)
             mine = mine.ravel()[lit]
             expected = np.asarray(occluder.visible(skin[lit], look), bool)
@@ -602,6 +606,143 @@ class LineShadows(Files):
             [0, 0, 0], [1.0, 0, 0], [n, n], at, points, facets, [0.0, 0.6, 1.0])
         np.testing.assert_allclose(high, [0.02, height(0.6)], atol=1e-12)
         np.testing.assert_allclose(low, [height(0.0), height(1.0)], atol=1e-12)
+
+    def test_visibility_is_traced_once_for_every_frequency(self):
+        body = revolved([[0, 1.0], [0.3, 1.0], [0.3, -1.0], [0, -1.0]])
+        fin = np.array([[[0.25, 0.02, -0.2], [0.7, 0.02, -0.2], [0.7, 0.02, 0.3]],
+                        [[0.25, 0.02, -0.2], [0.7, 0.02, 0.3], [0.25, 0.02, 0.3]]])
+        angle = np.radians(np.arange(-35.0, 51.0, 5.0))
+        ring = np.column_stack([np.cos(angle), np.sin(angle), 0 * angle])
+        placement = self.prepare(body, 0.3 * ring, ring)
+        frequencies, angles = [9.0, 9.5, 10.0], np.arange(0.0, 181.0, 5.0)
+        table = 0.02 * np.exp(0.4j * np.radians(angles))[:, None] * np.ones(3)
+        write_line_response(self.dir / "wide.grim", angles, frequencies, table, 0.5 * table)
+        placement["delta"] = str(self.dir / "wide.grim")
+        occluder = Occluder(np.concatenate([body, fin]))
+        grid = dict(bor_result=None, placements=[placement],
+                    azimuths_deg=np.arange(0.0, 360.0, 7.0), elevations_deg=[-20.0, 30.0])
+
+        def field(name, chosen, **options):
+            path = fields.export_radar_grim(str(self.dir / name), frequencies_ghz=chosen,
+                                            **grid, **options)
+            return amplitude(load(path))
+
+        with mock.patch.object(Occluder, "visible_lines", autospec=True,
+                               side_effect=Occluder.visible_lines) as traced:
+            together = field("all.grim", frequencies, occluder=occluder)
+            self.assertEqual(traced.call_count, 1)
+        for i, frequency in enumerate(frequencies):
+            np.testing.assert_allclose(
+                together[:, :, i], field(f"{i}.grim", [frequency], occluder=occluder)[:, :, 0],
+                atol=1e-15)
+        self.assertGreater(np.abs(together - field("free.grim", frequencies)).max(),
+                           0.05 * np.abs(together).max())
+
+
+def scattered_triangles(count=400, seed=2):
+    """Disconnected triangles from tiny to long and thin, plus a coplanar quad."""
+    rng = np.random.default_rng(seed)
+    size = rng.lognormal(-2.0, 1.0, size=(count, 1, 1))
+    shape = rng.normal(size=(count, 3, 3)) * np.array([1.0, 0.2, 3.0])
+    corner = np.array([[2.0, 2.0, 0.0], [3.0, 2.0, 0.0], [3.0, 3.0, 0.0], [2.0, 3.0, 0.0]])
+    return np.concatenate([rng.normal(size=(count, 1, 3)) + size * shape,
+                           corner[[[0, 1, 2], [0, 2, 3]]]])
+
+
+class SurfaceSearch(unittest.TestCase):
+    """The box tree must give the answers of testing every triangle."""
+
+    def small_blocks(self):
+        """Force every way the searches split their work."""
+        return (mock.patch.object(triangle_tree, "_QUERY_BLOCK", 7),
+                mock.patch.object(triangle_tree, "_PAIR_LIMIT", 40),
+                mock.patch.object(Occluder, "_RAY_BLOCK", 50),
+                mock.patch.object(Occluder, "_PAIR_BLOCK", 11))
+
+    def test_nearest_equals_testing_every_triangle(self):
+        triangles, rng = scattered_triangles(), np.random.default_rng(4)
+        surface = TriangleSurface(triangles)
+        points = np.concatenate([
+            rng.normal(size=(40, 3)), triangles[:20, 0], 30.0 * rng.normal(size=(5, 3)),
+            [[2.5, 2.5, 0.0], [2.5, 2.5, 1.0]]])
+        squared = np.stack([surface._closest_on_triangles(point, triangles)[0] for point in points])
+        distance, closest, normal, facet = surface.nearest(points)
+        np.testing.assert_allclose(distance, np.sqrt(squared.min(axis=1)), rtol=1e-12, atol=1e-13)
+        np.testing.assert_array_equal(facet, squared.argmin(axis=1))
+        np.testing.assert_allclose(np.linalg.norm(closest - points, axis=1), distance, atol=1e-12)
+        np.testing.assert_array_equal(normal, surface.face_normals[facet])
+        patches = self.small_blocks()
+        with patches[0], patches[1]:
+            for whole, split in zip((distance, closest, normal, facet), surface.nearest(points)):
+                np.testing.assert_array_equal(whole, split)
+        self.assertEqual(surface.nearest(np.empty((0, 3)))[1].shape, (0, 3))
+
+    def test_shared_edge_takes_the_face_nearest_the_hint(self):
+        surface = TriangleSurface(box())
+        edge = np.tile([[0.2, 0.1, 0.1]], (2, 1))       # where +x meets +z
+        _, _, normal, _ = surface.nearest(edge, normal_hints=[[1.0, 0, 0.2], [0.2, 0, 5.0]])
+        np.testing.assert_allclose(normal, [[1.0, 0, 0], [0, 0, 1.0]], atol=1e-12)
+
+    def test_long_thin_facets_do_not_draw_in_the_whole_mesh(self):
+        body = revolved([[0, 4.0], [0.3, 4.0], [0.3, 0.0], [0, 0.0]])
+        angle = np.linspace(0.0, 2.0 * np.pi, 500)
+        points = np.column_stack([0.3 * np.cos(angle), 0.3 * np.sin(angle), 0 * angle + 1.0])
+        surface, tested = TriangleSurface(body), []
+        test = TriangleSurface._closest_on_triangles
+        with mock.patch.object(TriangleSurface, "_closest_on_triangles", staticmethod(
+                lambda point, tris: tested.append(len(tris)) or test(point, tris))):
+            surface.nearest(points)
+        self.assertLess(sum(tested), 12 * len(points))
+
+    def test_shadows_equal_testing_every_triangle(self):
+        triangles, rng = scattered_triangles(120), np.random.default_rng(6)
+        occluder = Occluder(triangles)
+        starts = rng.normal(size=(30, 3))
+        ends = starts + 0.6 * rng.normal(size=(30, 3))
+        looks = np.concatenate([rng.normal(size=(12, 3)), np.eye(3), -np.eye(3)])
+        looks /= np.linalg.norm(looks, axis=1)[:, None]
+
+        normal = np.cross(triangles[:, 1] - triangles[:, 0], triangles[:, 2] - triangles[:, 0])
+
+        def blocked(origin, look):
+            """Meet each plane, then check which side of every edge that is."""
+            facing = np.flatnonzero(np.abs(normal @ look) > 1e-12)
+            corner, n = triangles[facing], normal[facing]
+            distance = np.sum((corner[:, 0] - origin) * n, axis=1) / (n @ look)
+            meet = (origin + distance[:, None] * look)[:, None]
+            side = np.sum(np.cross(np.roll(corner, -1, axis=1) - corner, meet - corner)
+                          * n[:, None], axis=2)
+            return bool(np.any(np.all(side > 0, axis=1) & (distance > occluder.bias)))
+
+        lines = occluder.visible_lines(starts, ends, looks)
+        whole, piece, look, low, high = lines.looks(0, len(looks))
+        self.assertEqual(lines.shape, (30, len(looks)))
+        self.assertTrue(np.all(high > low))
+        self.assertGreater(len(piece), 50)
+        for at in (0.03, 0.31, 0.64, 0.97):
+            here = starts + at * (ends - starts)
+            expected = np.array([[not blocked(point, look) for look in looks] for point in here])
+            traced = whole.copy()
+            inside = (low < at) & (at < high)
+            traced[piece[inside], look[inside]] = True
+            np.testing.assert_array_equal(traced, expected)
+            np.testing.assert_array_equal(occluder.visible_many(here, looks), expected.T)
+            facing = rng.normal(size=here.shape)
+            np.testing.assert_array_equal(
+                occluder.visible_many_packed(here, looks, facing_normals=facing).to_dense(),
+                expected & (facing @ looks.T > 0))
+        patches, seen = self.small_blocks(), []
+        with patches[0], patches[1], patches[2], patches[3]:
+            split = occluder.visible_lines(
+                starts, ends, looks, progress_callback=lambda *step: seen.append(step))
+        self.assertEqual(seen[-1], (len(looks), len(looks)))
+        self.assertGreater(len(seen), 5)
+        parts = [split.looks(i, i + 1) for i in range(len(looks))]
+        np.testing.assert_array_equal(np.hstack([part[0] for part in parts]), whole)
+        for column, values in ((1, piece), (3, low), (4, high)):
+            np.testing.assert_array_equal(np.concatenate([part[column] for part in parts]), values)
+        with self.assertRaises(InterruptedError):
+            occluder.visible_lines(starts, ends, looks, cancel_check=lambda: True)
 
 
 if __name__ == "__main__":
