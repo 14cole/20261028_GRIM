@@ -1,0 +1,3 @@
+rc/ghost_backend/twod/assembly/native/libghost_far.so 1024 far calls and 512 mapped writes identical
+wave/ghost_backend/twod/assembly/native/libghost_far.so 1024 far calls and 512 mapped writes identical
+logs/scalar.so 1024 far calls and 512 mapped writes identical

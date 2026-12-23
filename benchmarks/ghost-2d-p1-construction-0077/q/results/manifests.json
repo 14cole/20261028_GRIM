@@ -1,0 +1,66 @@
+[
+  {
+    "target": "Linux x86-64",
+    "library": "libghost_table.so",
+    "sha256": "b8bb1a4af83f3208a0d6ab5a116d0a4125a165a9b90018efcbfc1631939b7fa3",
+    "source_sha256": "a17488f440f356795c4cfa7ed40431677e401bab918ada66ded4da8c6e3c1725",
+    "exports": 1,
+    "bytes": 15096
+  },
+  {
+    "target": "Linux x86-64",
+    "library": "libghost_far.so",
+    "sha256": "9be42db91ac2bf6ecfb10f7c9c8e658204d50a4f483c1cf6d8d4b50fc0a20173",
+    "source_sha256": "d56ca73ba3d1960808a873113b3aba69b8bf3317bb239017af6a5bd45b9b4b2e",
+    "exports": 5,
+    "bytes": 106392
+  },
+  {
+    "target": "Linux x86-64",
+    "library": "libghost_near.so",
+    "sha256": "4736f556d9d0bb08ea2585d2a127ff66546f1754b91d52e684e7f3f31113a6ea",
+    "source_sha256": "5b1b203f4b63c6d2870bf31560eebe31bccf4cac583bdf341ec7306bb478d523",
+    "exports": 13,
+    "bytes": 90376
+  },
+  {
+    "target": "Linux x86-64",
+    "library": "bor_stream_kernel.linux-x86_64.so",
+    "sha256": "cf05635e0dad323d065befe0d29c2a86f400835d968f686593bf3ace1801d287",
+    "source_sha256": "abd752ec1fb93bd501b390abbd723411c0b59d368ab0e460b4c3547d593556da",
+    "exports": 13,
+    "bytes": 91688
+  },
+  {
+    "target": "Windows x64",
+    "library": "ghost_table.dll",
+    "sha256": "cf6144a802fac9787ed58b797069b8b97176cf192584c2e088e92a80d7ca628a",
+    "source_sha256": "a17488f440f356795c4cfa7ed40431677e401bab918ada66ded4da8c6e3c1725",
+    "exports": 1,
+    "bytes": 24871
+  },
+  {
+    "target": "Windows x64",
+    "library": "ghost_far.dll",
+    "sha256": "eece1d4a5e23ce72b870e630a7eb0807355a05dbfea7e6732f4a16e4b2283e08",
+    "source_sha256": "d56ca73ba3d1960808a873113b3aba69b8bf3317bb239017af6a5bd45b9b4b2e",
+    "exports": 5,
+    "bytes": 70144
+  },
+  {
+    "target": "Windows x64",
+    "library": "ghost_near.dll",
+    "sha256": "08f2437e237f7a203f7aa3f95e47080125fac19b996585b44fd96376495a5631",
+    "source_sha256": "5b1b203f4b63c6d2870bf31560eebe31bccf4cac583bdf341ec7306bb478d523",
+    "exports": 13,
+    "bytes": 70144
+  },
+  {
+    "target": "Windows x64",
+    "library": "bor_stream_kernel.windows-amd64.dll",
+    "sha256": "f3668662feb457c341b8fc41d44b733659615e6ec010f9298f9a004f0c9ca07b",
+    "source_sha256": "abd752ec1fb93bd501b390abbd723411c0b59d368ab0e460b4c3547d593556da",
+    "exports": 13,
+    "bytes": 448835
+  }
+]

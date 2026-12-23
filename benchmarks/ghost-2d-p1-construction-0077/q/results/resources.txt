@@ -1,0 +1,5 @@
+{"scenario": "plan", "entered": 0, "callbacks": 0, "reservations": 0, "error": "MemoryError", "reason": "The multi_region 2-D solve requires an estimated 0.24 GiB, but 5.84 GiB is currently available; the safe allocation limit is 0.01 GiB. Planned system: 1808 DOFs across 3 region(s)."}
+GHOST/ghost_backend/compressed/runtime.py:598: RuntimeWarning: GHOST switched from hierarchical to tiled compression. Runtime and peak memory may increase. MemoryError: Hierarchical operator exceeded its retained-storage cap.
+  admission=admit_tile_fallback(oracle,xy,reason)
+{"scenario": "reserve", "entered": 3, "callbacks": 0, "reservations": 3, "returned": "cpu_compressed", "peak": 1.2048322822553097e-13}
+{"scenario": "cancel", "entered": 1, "callbacks": 1, "reservations": 0, "error": "KeyboardInterrupt", "reason": "injected checkpoint"}
