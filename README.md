@@ -4,9 +4,27 @@
 
 Repository snapshot **2026-12-22T22:54:38Z** · [main 9031e3af](https://github.com/14cole/20261028_GRIM/commit/9031e3af37857db4cd78c330b57722d0f03885a4)
 
-Ledger evaluated **2026-12-23T17:56:16Z**. Reports expire after 24 hours. This page is a snapshot. Treat older activity as unconfirmed even if the label has not refreshed.
+Ledger evaluated **2026-12-23T21:24:14Z**. Reports expire after 24 hours. This page is a snapshot. Treat older activity as unconfirmed even if the label has not refreshed.
 
 ## Assignments
+
+**[G2D-0078](orchestration/assignments/G2D-0078-v001.json) · P0 · windows · queued**<br>
+Persistent only · Native Windows FMM timing and scale<br>
+Offered 2026-12-23T21:23:32Z. No acknowledgment.
+
+**[G2D-0079](orchestration/assignments/G2D-0079-v001.json) · P0 · claude · queued**<br>
+Opus only · Independent FMM mathematical validation<br>
+Offered 2026-12-23T21:23:32Z. No acknowledgment.
+
+**[G2D-0080](orchestration/assignments/G2D-0080-v001.json) · P0 · claude · queued**<br>
+Fable only · Adversarial FMM integrity, recovery and admission<br>
+Offered 2026-12-23T21:23:32Z. No acknowledgment.
+
+**[G2D-0081](orchestration/assignments/G2D-0081-v001.json) · P0 · cloud · running**<br>
+Cloud only · FMM inverse cost and dispatch feasibility<br>
+[cloud · 2026-12-23T21:24:14Z](orchestration/progress/cloud/G2D-0081-v001-001.json) — Cloud · Fresh-process compact FMM tolerance comparisons in progress across asymmetric shapes, polarization and material families.<br>
+Next — Compare to direct dense fields, rotate timed order and evaluate GMRES cost.
+[Evidence](https://github.com/14cole/20261028_GRIM/commit/ba9151305a7654bb00d8151a2aea79af7ff46068)
 
 **[G2D-0006](orchestration/assignments/G2D-0006-v001.json) · P1 · windows · STALE / blocked**<br>
 Validate PR 79 on native Windows under real CPU and memory limits<br>
@@ -464,7 +482,7 @@ Next — No benchmark or restart requested. Keep the 0006 hold and 0070 scope un
 
 ## Session reports
 
-- **cloud** · reported 2026-12-23T17:56:16Z · G2D-0077 · submitted
+- **cloud** · reported 2026-12-23T21:24:14Z · G2D-0081 · running
 - **windows** · reported 2026-12-23T07:09:06Z · G2D-0070 · review_requested
 - **claude** · reported 2026-12-22T22:52:02Z · G2D-0069 · review_requested
 

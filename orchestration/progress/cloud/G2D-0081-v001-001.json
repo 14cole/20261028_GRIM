@@ -1,0 +1,12 @@
+{
+  "id": "G2D-0081",
+  "revision": 1,
+  "sequence": 1,
+  "actor": "cloud",
+  "expected": "dbd07f02fb61e9203ef76397bdfb03962f090067a734df313cb05ff7364aeeaa",
+  "state": "running",
+  "at": "2026-12-23T21:24:14Z",
+  "summary": "Cloud · Fresh-process compact FMM tolerance comparisons in progress across asymmetric shapes, polarization and material families.",
+  "evidence": "https://github.com/14cole/20261028_GRIM/commit/ba9151305a7654bb00d8151a2aea79af7ff46068",
+  "next": "Compare to direct dense fields, rotate timed order and evaluate GMRES cost."
+}
