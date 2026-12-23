@@ -15,7 +15,8 @@ from matplotlib.widgets import SpanSelector
 from GRIM_Backend.plotting.engineering_tools import finite_runs, measure_trace, linear_power_summary
 from GRIM_Backend.plotting.modes.common import NativeSamples, decimate_line, singleton_line_markers
 from GRIM_Backend.ui.engineering_analysis import (
-    EngineeringAnalysisDialog, ResultTable, _number, _trace_sort_order, _with_run_breaks,
+    _MEAN_NOTE, EngineeringAnalysisDialog, ResultTable, _number, _statistic_rows, _trace_sort_order,
+    _with_run_breaks, _x_axis_label,
 )
 from GRIM_Backend.ui.iq_analysis import IQControls, render_iq, prepare_iq
 from GRIM_Backend.execution.plot_jobs import PlotJobRunner
@@ -832,7 +833,7 @@ class InlineEngineeringAnalysis(EngineeringAnalysisPresenter, QWidget):
             values = reader(line) if callable(reader) else (line.get_xdata(), line.get_ydata())
             x, y = np.array(values[0], dtype=float, copy=True), np.array(values[1], dtype=float, copy=True)
             if line.axes.name == "polar": x = np.rad2deg(x)
-            label, x_label, y_label = line.get_label(), line.axes.get_xlabel(), line.axes.get_ylabel()
+            label, x_label, y_label = line.get_label(), _x_axis_label(line.axes), line.axes.get_ylabel()
             if line.axes.name == "polar": x_label = "Azimuth (deg)"
             note_text = "Statistics and peak drop use the trace's displayed ordinate unit. "
             note_text += ("Native samples unavailable; results use displayed samples." if
@@ -842,7 +843,10 @@ class InlineEngineeringAnalysis(EngineeringAnalysisPresenter, QWidget):
         if order is not None:
             x, y = x[order], y[order]
         result = measure_trace(x, y, region=self._region(), level=self.crossing_level.value(),
-                               drop=self.peak_drop.value(), maximum_gap=self._maximum_gap())
+                               drop=self.peak_drop.value(), maximum_gap=self._maximum_gap(),
+                               x_label=x_label, y_label=y_label)
+        if source is not None and "mean_of_db" in result:
+            note_text += _MEAN_NOTE
         if power_summary is not None:
             result["power_summary"] = power_summary
         self._remove_overlays()
@@ -911,12 +915,7 @@ class InlineEngineeringAnalysis(EngineeringAnalysisPresenter, QWidget):
         for name in ("peak", "minimum"):
             point = result.get(name)
             rows.append((name.capitalize(), f"x={point['x']:.9g}; value={point['y']:.9g}" if point else "not defined", f"{x_label}; {y_label}"))
-        for name in ("mean", "median", "std", "peak_to_peak"):
-            if power_summary is not None and name in {"mean", "median"}:
-                continue
-            title = {"std": "Displayed standard deviation", "peak_to_peak": "Displayed peak to peak"}.get(
-                name, name.replace("_", " ").capitalize())
-            rows.append((title, _number(result.get(name)), f"displayed {y_label}"))
+        rows.extend(_statistic_rows(result, y_label, native_cut=power_summary is not None))
         for index, crossing in enumerate(result["crossings"], 1):
             rows.append((f"Level crossing {index}", _number(crossing), x_label))
         width = result["bandwidth"]

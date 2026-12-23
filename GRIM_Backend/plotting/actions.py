@@ -1161,6 +1161,15 @@ class PlotOpsMixin(PlotMarkersMixin, PlotSliderMixin, DatasetPlotStyleMixin):
             frequency_value=frequency_value, eps=0.0,
         )
 
+    def _mark_zero_power(self, display, power):
+        """Give zero power its level of -inf dB on a logarithmic trace.
+
+        Both draw as a gap, but NaN means missing: Measure averages the zero.
+        """
+        if self._button_checked(self.btn_phase) or self._plot_scale_is_linear():
+            return display
+        return np.where(np.asarray(power) == 0.0, -np.inf, display)
+
     def _display_unit(self, datasets) -> str:
         """Unit string for the current display quantity."""
         if self._button_checked(self.btn_phase):

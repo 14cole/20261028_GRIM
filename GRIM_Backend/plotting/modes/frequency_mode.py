@@ -93,7 +93,7 @@ def render(self) -> None:
         phase=self._button_checked(self.btn_phase), scale=self._plot_scale_mode(),
         options=dict(config, pbp=pbp_active),
         selectors={"azimuth": az_values, "frequency": freq_values},
-        max_series=None if pbp_active else common.MAX_LINE_SERIES, preserve_zeros=pbp_active)
+        max_series=None if pbp_active else common.MAX_LINE_SERIES, preserve_zeros=True)
 
     def publish(result):
         if not self._prepare_line_plot_axes(

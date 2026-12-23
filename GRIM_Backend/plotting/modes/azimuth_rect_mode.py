@@ -48,7 +48,7 @@ def _series(self, reference, dataset, name, selection, polarization):
                 f"{elev_name} {elevation:.12g} {elev_unit}"
             )
             trace_key = (selected_azimuths, native_elevation, native_frequency, str(pol_value))
-            yield az_values, np.asarray(display), label, trace_key
+            yield az_values, self._mark_zero_power(np.asarray(display), raw), label, trace_key
 
 
 def _plan_series(self, reference, datasets, az_values, elev_values, freq_values, polarization):

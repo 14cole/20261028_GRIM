@@ -331,8 +331,12 @@ produce different scores even when the reduction domain is the same.
 Native-cut measurements report mean and median in physical linear units
 (m² for 3-D RCS, m for 2-D width), including valid zero returns. Displayed
 standard deviation, peak-to-peak spread, crossings, and peak-drop widths retain
-their displayed-unit meaning. Measurements of an arbitrary existing trace
-still describe that trace's ordinate. Polarization-ratio medians average
+their displayed-unit meaning. When a plotted trace is in dB, **Mean** is the
+average linear power converted back to that dB unit, and includes zero returns.
+A dBke frequency sweep averages the frequency-normalized powers it plots.
+**Mean of dB** is the plain average of the plotted levels; nulls pull it below
+the average power. Other statistics of a trace, and the mean of a linear or
+phase trace, describe its ordinate. Polarization-ratio medians average
 linear power ratios before conversion to dB. RF Compare retains its combined
 linear-power and dB-pattern agreement formula.
 
@@ -870,7 +874,7 @@ cap; the application, raw source arrays and plotting also consume memory.
 
 <a id="azimuth-ranges-and-the-seam"></a>
 **Azimuth ranges and the seam.** Crop, statistics, Sector Stats, RF Compare, CDF
-sectors and ISAR share one rule. A range runs from start up to stop, so 350 to 10,
+sectors, Measure means and ISAR share one rule. A range runs from start up to stop, so 350 to 10,
 or -10 to 10 on a 0–359 axis, passes through the seam. A difference between two
 angles is the shortest way round. A direction stored twice, such as 0 and 360
 degrees, counts once: its first sample is used, and the repeat only fills cells
