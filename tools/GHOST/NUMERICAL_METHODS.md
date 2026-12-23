@@ -888,6 +888,42 @@ Those residual rotations have no convention-based justification.
 
 These rotations convert the stored coefficient convention. Finite-end diffraction, curvature, and coupling between the body and the feature can still affect the accuracy of a local line model.
 
+### Slanted looks
+
+For a look tilted by `tau` out of the plane across a straight line, the transverse
+wavenumber is `k*cos(tau)`. For an infinitely long bare PEC feature the 3-D field
+separates into the two 2-D problems at that wavenumber, so the line coefficient is
+the 2-D coefficient at `f*cos(tau)`:
+
+```text
+F(f, tau, phi) = B(f*cos(tau), phi) * line_integral / (4*pi)
+```
+
+`slant_correction` applies this to each line piece, interpolating the complex
+coefficient linearly over the response file's own frequencies. Slants that need a
+frequency below the first stored one keep the first stored one. Inside a dielectric
+the transverse wavenumber is not `k*cos(tau)*sqrt(eps*mu)`, and TM and TE couple, so
+the relation is not exact with materials. Wing sections have the equivalent
+`OBLIQUE` option, which solves the section again at the reduced frequencies.
+
+### Corner double bounce
+
+`corner_amplitude` reflects the incident wave off one flat PEC face and integrates
+the physical-optics current it excites on the part of the other face it reaches,
+for both senses. For a square corner of face width `a` and fold length `L`, at
+`phi` off the bisector:
+
+```text
+|F| = sqrt(2)*a*L*(cos(phi) - |sin(phi)|)/lambda
+```
+
+A corner that is not square adds the phase `2*k*cos(psi)*cos(alpha)*t` across the
+second face, with `alpha` the interior angle and `psi` the look angle from the
+first face. Certified 2-D solves of PEC corners with faces of 3 to 10 wavelengths
+agree with this plus the faces' single bounce within about 2 dB, for corners up to
+5 degrees off square and looks within 25 degrees of the bisector. Edge diffraction,
+third bounces, and face curvature are not included.
+
 ### Conversion and historical compatibility
 
 `SeamCoefficients.convention` defaults to `native_2d_B`. Native 2-D file loaders

@@ -17,6 +17,7 @@ if (_ROOT / "GRIM_Backend").is_dir() and str(_ROOT) not in sys.path:
 try:
     from PySide6.QtWidgets import QApplication
     from GRIM_Backend.assembly import tree
+    from GRIM_Backend.assembly.headless import run_recipe
     from GRIM_Backend.assembly.model import (
         FEATURE_RECIPE_VERSION, FeatureAssemblyFormModel, coerce_feature_workflow,
     )
@@ -167,7 +168,8 @@ class SavedFiles(BuildFiles):
             base_grim=str(body), output_grim=str(self.dir / "vehicle.grim"),
             coordinate_units="meters", surface_mesh=str(self.dir / "box.stl"),
             surface_units="meters", line_locations_csv=str(self.dir / "lines.csv"),
-            line_datasets={"seam": str(self.dir / "seam.grim")}, nose_azimuth_deg=90.0)
+            line_datasets={"seam": str(self.dir / "seam.grim")}, nose_azimuth_deg=90.0,
+            line_response_settings={"seam": {"slant_correction": True}})
         path = write_feature_assembly_recipe(
             values, self.dir / "study.assembly.json", name="study", variant="a")
         model = FeatureAssemblyFormModel(read_feature_assembly_recipe(path).values)
@@ -177,14 +179,39 @@ class SavedFiles(BuildFiles):
         self.assertEqual(model.prepare_preview(service).radar_grid["axis_az_deg"], 90.0)
         model.values.nose_azimuth_deg = 0.0
         self.assertNotEqual(model._semantic_signature(), before)
+        self.assertIs(model.values.line_response_settings["seam"]["slant_correction"], True)
+        # The same recipe builds without the tab.
+        run_recipe(path, acknowledge_warnings=True)
+        built = amplitude(load(self.dir / "vehicle.grim"))
+        self.assertGreater(np.abs(built - amplitude(load(body))).max(), 1e-4)
         text = Path(path).read_text(encoding="utf-8")
         old = self.dir / "old.assembly.json"
         old.write_text(text.replace('"nose_azimuth_deg": 90.0,', "").replace(
             f'"version": {FEATURE_RECIPE_VERSION}', '"version": 7'), encoding="utf-8")
         self.assertIsNone(read_feature_assembly_recipe(old).values.nose_azimuth_deg)
 
+    def test_unattended_run_reports_an_unmapped_line(self):
+        path = write_feature_assembly_recipe(FeatureAssemblyValues(
+            base_grim=str(self.body("body.grim", [0.0])), output_grim=str(self.dir / "v.grim"),
+            coordinate_units="meters", surface_mesh=str(self.dir / "box.stl"),
+            surface_units="meters", line_locations_csv=str(self.dir / "lines.csv")),
+            self.dir / "study.assembly.json", name="study", variant="a")
+        with self.assertRaisesRegex(ValueError, "seam"):
+            run_recipe(path)
+
 
 class Panel(unittest.TestCase):
+    def test_slant_correction_checkbox(self):
+        from GRIM_Backend.assembly.panel import _ResponseModelDialog
+
+        QApplication.instance() or QApplication([])
+        for stored in (False, True):
+            dialog = _ResponseModelDialog("line", "gap", {"slant_correction": stored})
+            self.assertIs(dialog.settings()["slant_correction"], stored)
+            dialog.slant_correction.setChecked(not stored)
+            self.assertIs(dialog.settings()["slant_correction"], not stored)
+            dialog.deleteLater()
+
     def test_nose_azimuth_field(self):
         from GRIM_Backend.assembly.panel import FeatureAssemblyPanel
 

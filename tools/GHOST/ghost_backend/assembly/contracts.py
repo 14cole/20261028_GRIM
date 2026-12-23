@@ -32,6 +32,7 @@ def _apply_feature_library_contracts(
         _vehicle_radar_directions,
         feature_response_content_sha256,
         load_feature_library_manifest,
+        line_slant_advisories,
         load_seam_from_grim,
         math,
         np,
@@ -67,6 +68,8 @@ def _apply_feature_library_contracts(
         response_content_identities: 'dict[str, str]' = {}
         response_frequency_bounds: 'dict[str, tuple[float, float]]' = {}
         line_coefficients: 'dict[str, tuple[Any, ...]]' = {}
+        line_payloads: 'dict[str, Any]' = {}
+        line_slants: 'dict[str, tuple[float, bool]]' = {}
         for placement, record in zip(placements, records):
             if cancel_check is not None and cancel_check():
                 raise InterruptedError("Feature placement validation canceled.")
@@ -176,7 +179,7 @@ def _apply_feature_library_contracts(
                         warnings.append(message)
 
                 if feature_kind == "line":
-                    response_payload = _load_grim(dataset)
+                    response_payload = line_payloads[dataset_id] = _load_grim(dataset)
                     response_frequencies = np.asarray(
                         response_payload["frequencies"], dtype=float
                     )
@@ -289,6 +292,11 @@ def _apply_feature_library_contracts(
                         "estimated_min_along_line_normal_turn_radius_m"
                     ] = None
                 record.update(public_metrics)
+                line_slants[dataset_id] = (
+                    max(line_slants.get(dataset_id, (0.0, False))[0],
+                        float(metrics["maximum_requested_conical_incidence_deg"])),
+                    bool(placement.get("slant_correction", False)),
+                )
                 if metrics["illuminated_requested_look_count"] == 0:
                     unilluminated["line"].append(str(record['line_id']))
                 for coefficient, cut_range in zip(
@@ -439,6 +447,9 @@ def _apply_feature_library_contracts(
                         placement["perimeter"], dtype=float
                     )
                 footprint_components.append(footprint)
+        for dataset_id, (slant, corrected) in line_slants.items():
+            warnings.extend(line_slant_advisories(
+                line_payloads[dataset_id], dataset_id, frequencies, slant, corrected))
 
     point_ids = {str(record["placement_id"]) for record in point_records}
     line_ids = {str(record["line_id"]) for record in line_records}

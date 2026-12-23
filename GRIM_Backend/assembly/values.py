@@ -11,6 +11,7 @@ LINE_RESPONSE_DEFAULTS = {
     "psi_tm_deg": 180.0,
     "psi_te_deg": 0.0,
     "grazing_taper_deg": 10.0,
+    "slant_correction": False,
 }
 
 LEGACY_LINE_RESPONSE_DEFAULTS = {
@@ -34,6 +35,11 @@ def normalize_response_settings(value: Any, kind: str) -> dict[str, dict[str, An
         else:
             normalized = {}
             for key, default in LINE_RESPONSE_DEFAULTS.items():
+                if isinstance(default, bool):
+                    normalized[key] = settings.get(key, default)
+                    if not isinstance(normalized[key], bool):
+                        raise ValueError(f"Line response {dataset_id}: {key} must be true or false.")
+                    continue
                 try:
                     number = float(settings.get(key, default))
                 except (TypeError, ValueError) as exc:

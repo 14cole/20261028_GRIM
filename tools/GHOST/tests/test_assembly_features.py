@@ -39,11 +39,16 @@ def amplitude(payload):
 def write_seam(path, frequency=GHZ):
     """A 2-D gap response whose TE and TM differ and vary with angle."""
     angles = np.arange(0.0, 181.0, 5.0)
-    frequencies = np.array([frequency])
-    field = np.empty((len(angles), 1, 1, 2), complex)
-    field[:, 0, 0, 0] = 0.01 * (1.0 + 0.5 * np.cos(np.radians(angles)))
-    field[:, 0, 0, 1] = 0.02j * np.exp(0.4j * np.radians(angles))
-    k = 2.0 * np.pi * frequencies * 1e9 / C0
+    write_line_response(path, angles, [frequency],
+                        0.02j * np.exp(0.4j * np.radians(angles))[:, None],
+                        0.01 * (1.0 + 0.5 * np.cos(np.radians(angles)))[:, None])
+
+
+def write_line_response(path, angles, frequencies, tm, te):
+    """Native 2-D coefficients, (angle, frequency), as a GHOST .grim."""
+    angles, frequencies = np.asarray(angles, float), np.asarray(frequencies, float)
+    field = np.stack([te, tm], axis=-1).astype(complex)[:, None]
+    k = (2.0 * np.pi * frequencies * 1e9 / C0)[None, None, :, None]
     _save_grim_npz(dict(
         azimuths=angles, elevations=np.array([0.0]), frequencies=frequencies,
         polarizations=np.array(["VV", "HH"]),
@@ -85,6 +90,14 @@ def write_lines(path, rows):
         writer = csv.writer(stream)
         writer.writerow(LINE_HEADER)
         writer.writerows(rows)
+
+
+def plate_strip(width, angles, frequency):
+    """Physical-optics strip: native 2-D (TM, TE) coefficients, (angle, frequency)."""
+    phi = np.radians(np.asarray(angles, float))[:, None]
+    k = 2.0 * np.pi * np.asarray(frequency, float)[None, :] * 1e9 / C0
+    line = -2j * k * width * np.sin(phi) * np.sinc(k * width * np.cos(phi) / np.pi)
+    return -line, line
 
 
 class Files(unittest.TestCase):
@@ -261,6 +274,38 @@ class FullBuild(BuildFiles):
         self.assertFalse(any("this build uses" in text for text in self.plan(
             self.dir / "one.grim", "two.grim", nose_azimuth_deg=90.0, **more).validation_warnings))
 
+    def test_slant_correction_reaches_the_saved_vehicle(self):
+        # A small gap scales as frequency squared, so a look slanted by tau
+        # returns cos(tau)^2 of the uncorrected field.
+        angles, stored = np.arange(0.0, 181.0, 5.0), np.arange(1.0, 3.01, 0.05)
+        small = 0.01 * np.ones((len(angles), 1)) * (stored[None, :] / GHZ) ** 2
+        write_line_response(self.dir / "small.grim", angles, stored, small, 2.0 * small)
+        write_lines(self.dir / "one.csv", [
+            ["top", "small", 1, 0.0, -0.05, 0.1, 0.0, 0.05, 0.1, 0, 0, 1, 0, 0, 1]])
+        body = self.body("body.grim", [20.0, 45.0, 90.0], elevations=(30.0,))
+        built, plans = {}, {}
+        for corrected in (False, True):
+            plans[corrected] = self.plan(
+                body, f"slant_{corrected}.grim", nose_azimuth_deg=0.0,
+                line_locations_csv=str(self.dir / "one.csv"),
+                line_datasets={"small": str(self.dir / "small.grim")},
+                line_response_settings={"small": {"slant_correction": corrected}})
+            built[corrected] = amplitude(self.features(plans[corrected]))[:, 0, 0]
+        along = np.cos(np.radians(30.0)) * np.cos(np.radians([20.0, 45.0, 90.0]))
+        self.assertGreater(np.abs(built[False]).min(axis=0)[0], 0.0)
+        np.testing.assert_allclose(
+            built[True], built[False] * (1.0 - along ** 2)[:, None],
+            atol=2e-3 * np.abs(built[False]).max())
+        advice = [" ".join(plans[key].validation_warnings) for key in (False, True)]
+        self.assertIn("Turn on slant correction", advice[0])
+        self.assertNotIn("Turn on slant correction", advice[1])
+        record = json.loads(str(load(plans[True].output_path)["feature_provenance_json"]))
+        self.assertIn('"slant_correction": true', json.dumps(record))
+        sample = ContributionInspector().evaluate(plans[True], GHZ, 45.0, 30.0)
+        np.testing.assert_allclose(sample["fields"].sum(axis=0), built[True][1], atol=1e-12)
+        with self.assertRaisesRegex(ValueError, "slant_correction must be True or False"):
+            self.plan(body, line_response_settings={"seam": {"slant_correction": 1}})
+
     def test_inspector_matches_the_saved_vehicle_for_a_conic_body(self):
         body = self.rewrite(self.body("body.grim", [0.0, 60.0]), "conic.grim", as_conic)
         plan = self.plan(body, nose_azimuth_deg=0.0)
@@ -269,6 +314,153 @@ class FullBuild(BuildFiles):
         sample = ContributionInspector().evaluate(plan, GHZ, 60.0, 20.0)
         saved = amplitude(load(plan.output_path))[1, 2, 0]
         np.testing.assert_allclose(sample["body"] + sample["fields"].sum(axis=0), saved, atol=1e-12)
+
+
+class SlantedLooks(Files):
+    """A strip along a line must match the same plate's 3-D physical optics."""
+
+    WIDTH, LENGTH = 0.03, 0.01
+
+    def plate(self, frequency, looks):
+        k = 2.0 * np.pi * frequency * 1e9 / C0
+        area = self.WIDTH * self.LENGTH
+        return (-1j * k / (2.0 * np.pi) * area * looks[:, 2]
+                * np.sinc(k * self.WIDTH * looks[:, 1] / np.pi)
+                * np.sinc(k * self.LENGTH * looks[:, 0] / np.pi))
+
+    def test_slanted_strip_equals_the_flat_plate(self):
+        angles, stored = np.arange(0.0, 181.0, 1.0), np.arange(1.0, 10.01, 0.25)
+        path = self.dir / "strip.grim"
+        write_line_response(path, angles, stored, *plate_strip(self.WIDTH, angles, stored))
+        ends = np.array([[[-self.LENGTH / 2, 0, 0], [self.LENGTH / 2, 0, 0]]])
+        up = np.broadcast_to([0.0, 0.0, 1.0], (1, 2, 3))
+        slant, turn = (part.ravel() for part in np.radians(np.meshgrid(
+            [0.0, 15.0, 30.0, 45.0, 60.0], [35.0, 60.0, 90.0, 110.0], indexing="ij")))
+        looks = np.column_stack([np.sin(slant), np.cos(slant) * np.cos(turn),
+                                 np.cos(slant) * np.sin(turn)])
+        truth = self.plate(10.0, looks)
+        errors = {}
+        for corrected in (False, True):
+            seam = fields.load_seam_from_grim(str(path), 10.0, slant_correction=corrected)
+            one, many = (expand_perimeter(
+                ends, seam, None, looks, segment_normals=up, grazing_taper_deg=0.0,
+                _look_batch_size=size) for size in (1, 8))
+            for key in one:
+                np.testing.assert_allclose(one[key], many[key], atol=1e-15)
+            # A flat PEC plate returns the same VV and HH, and no cross-pol.
+            np.testing.assert_allclose(np.abs(one["F_vh"]), 0.0, atol=1e-9)
+            np.testing.assert_allclose(one["F_vv"], one["F_hh"], atol=1e-9)
+            errors[corrected] = np.abs(one["F_vv"] - truth) / np.abs(truth).max()
+            flat = np.sin(slant) == 0.0
+            np.testing.assert_allclose(one["F_vv"][flat], truth[flat],
+                                       atol=1e-3 * np.abs(truth).max())
+        self.assertLess(errors[True].max(), 5e-3)
+        self.assertGreater(errors[False].max(), 0.1)
+
+    def test_slant_tables_at_and_beyond_the_stored_band(self):
+        angles, stored = np.arange(0.0, 181.0, 30.0), np.array([4.0, 6.0, 10.0])
+        tm = (1.0 + 1j) * stored[None, :] ** 2 * np.sin(np.radians(angles))[:, None]
+        path = self.dir / "gap.grim"
+        write_line_response(path, angles, stored[::1], tm, 2.0 * tm)
+        seam = fields.load_seam_from_grim(str(path), 10.0, slant_correction=True, delta_sign=-1.0)
+        got, _ = seam.sample(np.full(5, 90.0), np.array([1.0, 0.8, 0.6, 0.4, 0.1]))
+        np.testing.assert_allclose(got / -(1.0 + 1j), [100.0, 68.0, 36.0, 16.0, 16.0], rtol=1e-12)
+        np.testing.assert_allclose(seam.as_electric_line().sample(90.0, 0.6)[0], (1 + 1j) * 36.0)
+        plain = fields.load_seam_from_grim(str(path), 10.0)
+        np.testing.assert_array_equal(plain.sample(45.0, 0.5), plain.sample(45.0))
+
+    def test_advice(self):
+        angles, stored = np.arange(0.0, 181.0, 30.0), np.array([4.0, 5.0, 6.0, 8.0, 10.0])
+        small = np.ones((7, 1)) * stored[None, :] ** 2 + 0j
+
+        def advice(slant, enabled, requested=(10.0,), table=small, axis=stored):
+            path = self.dir / "gap.grim"
+            write_line_response(path, angles, axis, table, table)
+            return " ".join(fields.line_slant_advisories(
+                fields._load_grim(str(path)), "gap", requested, slant, enabled))
+
+        self.assertIn("about 12.0 dB too strong at 60 deg", advice(80.0, False))
+        self.assertEqual(advice(10.0, False), "")
+        self.assertEqual(advice(80.0, False, table=np.ones_like(small)), "")
+        self.assertIn("neither estimated nor corrected",
+                      advice(50.0, False, table=small[:, :1], axis=[10.0]))
+        self.assertEqual(advice(80.0, True), "")
+        self.assertIn("at 5 GHz the slant correction stops at 37 deg",
+                      advice(80.0, True, requested=(5.0, 10.0)))
+        self.assertIn("finer frequency step", advice(
+            60.0, True, table=np.ones((7, 1)) * np.exp(1.2j * stored)[None, :]))
+
+
+class Corners(unittest.TestCase):
+    """Wing-root double bounce against certified 2-D solves and its own limits."""
+
+    # Certified GHOST solves of a two-face PEC corner, |field| in dB relative to
+    # the square-corner peak: (interior angle, face width in wavelengths) ->
+    # {degrees off the bisector: (TM, TE)}.
+    SOLVED = {
+        (90.0, 10.0): {0: (-0.7, -0.4), 10: (-1.7, -1.4), 20: (-4.7, -4.4)},
+        (92.0, 10.0): {0: (-3.5, -2.8), 10: (-4.9, -4.3), 20: (-6.7, -5.3)},
+        (95.0, 5.0): {0: (-5.1, -3.9), 10: (-6.2, -5.4), 20: (-8.2, -6.5)},
+        (85.0, 5.0): {0: (-7.1, -7.9), 10: (-5.8, -7.1), 20: (-5.2, -7.4)},
+    }
+
+    def corner(self, alpha, width, off, length=2.0, twist=0.0, **options):
+        """Fields of a corner whose fold is turned by ``twist`` about the look."""
+        wavelength = C0 / 10e9
+        look = np.array([1.0, 0.0, 0.0])
+        fold = np.array([0.0, np.sin(twist), np.cos(twist)])
+        side = np.cross(fold, look)
+        bisector = np.cos(off) * look + np.sin(off) * side
+        across = np.cross(fold, bisector)
+        half = np.radians(alpha) / 2.0
+        normals = [np.sin(half) * bisector + sign * np.cos(half) * across for sign in (1, -1)]
+        centre = np.array([0.2, -0.1, 0.3])
+        ends = centre + np.outer([-0.5, 0.5], fold) * length * wavelength
+        field = fields.corner_amplitude(ends, *normals, width * wavelength, look[None], 10.0, **options)
+        peak = np.sqrt(2.0) * width * length * wavelength
+        return field, peak, np.exp(4j * np.pi / wavelength * centre[0])
+
+    def test_matches_certified_solves(self):
+        for (alpha, width), looks in self.SOLVED.items():
+            for off, solved in looks.items():
+                for sign in (1, -1):
+                    field, peak, _ = self.corner(alpha, width, np.radians(sign * off))
+                    # Fold along V: TM is VV and TE is HH.
+                    model = [20 * np.log10(abs(field[key][0]) / peak) for key in ("F_vv", "F_hh")]
+                    np.testing.assert_allclose(model, solved, atol=2.7, err_msg=f"{alpha} {off}")
+
+    def test_square_corner_closed_form(self):
+        for off in (0.0, 0.2, -0.5, 0.75):
+            for twist in (0.0, 0.4, np.pi / 4, np.pi / 2):
+                field, peak, place = self.corner(90.0, 6.0, off, twist=twist)
+                ideal = 1j * peak * (np.cos(off) - abs(np.sin(off))) * place
+                np.testing.assert_allclose(field["F_vv"][0], ideal * np.cos(2 * twist), atol=1e-12)
+                np.testing.assert_allclose(field["F_hh"][0], -ideal * np.cos(2 * twist), atol=1e-12)
+                np.testing.assert_allclose(abs(field["F_vh"][0]),
+                                           abs(ideal * np.sin(2 * twist)), atol=1e-12)
+                self.assertNotIn("warning", field)
+
+    def test_limits_and_warnings(self):
+        self.assertIn("20 deg off square", self.corner(110.0, 4.0, 0.0)[0]["warning"])
+        flat = self.corner(180.0, 4.0, 0.0)[0]
+        self.assertEqual(flat["F_vv"][0], 0.0)
+        self.assertIn("one plane", flat["warning"])
+        self.assertEqual(self.corner(90.0, 4.0, 0.3, retro_halfwidth_deg=10.0)[0]["F_vv"][0], 0.0)
+        self.assertNotEqual(self.corner(90.0, 4.0, 0.3)[0]["F_vv"][0], 0.0)
+        with self.assertRaisesRegex(ValueError, "perpendicular to the fold"):
+            fields.corner_amplitude([[0, 0, 0], [0, 0, 1.0]], [0, 0.1, 1.0], [1.0, 0, 0], 0.1,
+                                    [[1.0, 1.0, 0.0]], 10.0)
+
+    def test_root_line_slightly_inside_the_body_is_still_seen(self):
+        occluder = Occluder(revolved([[0, 1.0], [0.3, 1.0], [0.3, -1.0], [0, -1.0]]))
+        for depth in (0.0, 1e-6, 1e-4):
+            root = 0.3 - depth
+            field = [fields.corner_amplitude(
+                [[root, 0, -0.2], [root, 0, 0.2]], [0, 1.0, 0], [1.0, 0, 0], 0.1,
+                [[1.0, 1.0, 0.0], [0.2, 1.0, 0.0]], 10.0, occluder=item)["F_vv"]
+                for item in (occluder, None)]
+            np.testing.assert_array_equal(field[0], field[1])
+            self.assertGreater(abs(field[0][0]), 0.1)
 
 
 def revolved(profile, frequency=10.0):

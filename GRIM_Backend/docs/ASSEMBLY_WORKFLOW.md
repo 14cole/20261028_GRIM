@@ -124,6 +124,19 @@ The line response supplies coherent feature-minus-skin TE/TM coefficients. Its
 expansion follows the entered path; choosing a full-body or point response does
 not make it a valid line response. Backend validation still checks compatibility.
 
+A line response is solved for looks square to the line. For a look slanted along
+the line, a small feature returns less than that: a gap much narrower than a
+wavelength reads about 2.5 dB too strong at 30 degrees of slant and 12 dB at 60.
+**Correct slanted looks**, in the response's model settings, reads the response at
+frequency × cos(slant) instead.
+
+- Use it for bare-metal features, where it is exact for a long line. Leave it off
+  for coated, filled, or dielectric features.
+- The response file needs lower frequencies: half the look frequency covers slants
+  to 60 degrees. The build warns when the file runs out.
+- It is off by default, because response files do not say whether a feature is bare
+  metal. The build warns when it would matter and estimates the error.
+
 Vertex positions use the vehicle's shared placement units. Normal vectors are
 unitless. Duplicate consecutive vertices, invalid directions, and degenerate
 frames are rejected before the feature is added. Curved surfaces need enough
@@ -183,3 +196,10 @@ survive removal of transient drafts. Input response and imported placement files
 remain referenced sources; copy those referenced files too when moving the
 assembly to another machine. Distinct saved variants keep independent placement
 copies and output names.
+
+A saved recipe also runs without the GUI, with the same checks:
+
+```powershell
+python -m GRIM_Backend.assembly.headless validate vehicle.assembly.json
+python -m GRIM_Backend.assembly.headless run vehicle.assembly.json
+```

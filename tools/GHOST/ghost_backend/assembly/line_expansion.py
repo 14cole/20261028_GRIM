@@ -50,6 +50,13 @@ class SeamCoefficients:
 
     ``phi_deg`` is the 2D coming-from angle in the cut frame (90 deg = normal
     incidence on the outward face).  ``dA_tm``/``dA_te`` are complex.
+
+    The optional ``slant_*`` arrays hold the same response at ascending
+    frequencies that end at ``frequency_ghz`` (rows) over ``phi_deg``
+    (columns). A look slanted by tau out of the plane across the line is then
+    read at frequency*cos(tau), the exact transverse problem for a long bare
+    PEC feature. Slants past the lowest stored frequency keep that frequency.
+    The relation is not exact where the feature or its host has materials.
     """
 
     frequency_ghz: 'float'
@@ -58,6 +65,9 @@ class SeamCoefficients:
     dA_te: 'np.ndarray'
     label: 'str' = ""
     convention: 'str' = NATIVE_2D_B
+    slant_frequencies_ghz: 'Optional[np.ndarray]' = None
+    slant_tm: 'Optional[np.ndarray]' = None
+    slant_te: 'Optional[np.ndarray]' = None
 
     def __post_init__(self) -> 'None':
         line_phase_mapping(self.convention)
@@ -91,6 +101,22 @@ class SeamCoefficients:
             raise ValueError(
                 "SeamCoefficients: phi angles must be unique after sorting."
             )
+        if self.slant_frequencies_ghz is None:
+            if self.slant_tm is not None or self.slant_te is not None:
+                raise ValueError("SeamCoefficients: slant tables need slant_frequencies_ghz.")
+            return
+        slant = np.asarray(self.slant_frequencies_ghz, dtype=float)
+        shape = (slant.size, self.phi_deg.size)
+        tables = [np.asarray(value, dtype=complex) for value in (self.slant_tm, self.slant_te)]
+        if (slant.ndim != 1 or not slant.size or any(table.shape != shape for table in tables)
+                or not np.all(np.isfinite(slant)) or slant[0] <= 0.0
+                or np.any(np.diff(slant) <= 0.0) or abs(slant[-1] - self.frequency_ghz) > 1e-6
+                or not all(np.all(np.isfinite(table)) for table in tables)):
+            raise ValueError(
+                "SeamCoefficients: slant tables must be finite, one row per "
+                "ascending frequency ending at frequency_ghz.")
+        self.slant_frequencies_ghz = slant
+        self.slant_tm, self.slant_te = (table[:, order] for table in tables)
 
     def as_electric_line(self):
         """Convert native B once; normalization remains integral/(4*pi).
@@ -101,12 +127,17 @@ class SeamCoefficients:
         if self.convention == ELECTRIC_LINE:
             return self
         return SeamCoefficients(self.frequency_ghz, self.phi_deg,
-                                -self.dA_tm, self.dA_te, self.label, ELECTRIC_LINE)
+                                -self.dA_tm, self.dA_te, self.label, ELECTRIC_LINE,
+                                self.slant_frequencies_ghz,
+                                None if self.slant_tm is None else -self.slant_tm,
+                                self.slant_te)
 
-    def sample(self, phi_deg: 'np.ndarray') -> 'Tuple[np.ndarray, np.ndarray]':
+    def sample(self, phi_deg: 'np.ndarray', cos_slant: 'Optional[np.ndarray]' = None
+               ) -> 'Tuple[np.ndarray, np.ndarray]':
         """Interpolate on the COMPLEX coefficient (never on |A| and phase).
 
-        Queries outside the tabulated support raise.  A missing characterized
+        ``cos_slant`` is the cosine of each look's slant out of the plane across
+        the line; it matters only with slant tables. Queries outside the tabulated support raise.  A missing characterized
         incidence direction is not a physical zero.
         """
         q = np.asarray(phi_deg, dtype=float)
@@ -133,9 +164,24 @@ class SeamCoefficients:
         # that so an on-node query is bit-for-bit the stored coefficient.
         on_node = q == phi[upper]
 
-        def _blend(src):
-            base = src[lower]
-            return np.where(on_node, src[upper], base + weight * (src[upper] - base))
+        def _blend(src, *row):
+            base, top = src[(*row, lower)], src[(*row, upper)]
+            return np.where(on_node, top, base + weight * (top - base))
+
+        if cos_slant is not None and self.slant_frequencies_ghz is not None:
+            stored = self.slant_frequencies_ghz
+            wanted = np.clip(self.frequency_ghz * np.asarray(cos_slant, dtype=float),
+                             stored[0], stored[-1])
+            above = np.clip(np.searchsorted(stored, wanted), 0, len(stored) - 1)
+            below = np.maximum(above - 1, 0)
+            gap = np.where(above > below, stored[above] - stored[below], 1.0)
+            share = np.where(above > below, (stored[above] - wanted) / gap, 0.0)
+            result = []
+            for table in (self.slant_tm, self.slant_te):
+                near = _blend(table, above)
+                result.append(np.where(
+                    share == 0.0, near, near + share * (_blend(table, below) - near)))
+            return tuple(result)
 
         return (
             _blend(self.dA_tm.real) + 1j * _blend(self.dA_tm.imag),
@@ -709,6 +755,7 @@ def expand_perimeter(segments: 'np.ndarray',
     phase_tm, phase_te = line_phase_mapping(coefficients.convention, psi_tm_deg, psi_te_deg)
     cal_tm = np.exp(1j * math.radians(phase_tm))
     cal_te = np.exp(1j * math.radians(phase_te))
+    slanted = coefficients.slant_frequencies_ghz is not None
 
     max_piece_wavelengths = float(max_piece_wavelengths)
     if (not math.isfinite(max_piece_wavelengths)
@@ -874,7 +921,8 @@ def expand_perimeter(segments: 'np.ndarray',
         phi = np.degrees(np.arctan2(d_n, d_b))
         a_tm = np.zeros(len(phi), dtype=complex)
         a_te = np.zeros(len(phi), dtype=complex)
-        a_tm[lit], a_te[lit] = coefficients.sample(phi[lit])
+        a_tm[lit], a_te[lit] = coefficients.sample(
+            phi[lit], np.hypot(d_n[lit], d_b[lit]) if slanted else None)
         a_tm = a_tm * cal_tm
         a_te = a_te * cal_te
 
@@ -959,7 +1007,8 @@ def expand_perimeter(segments: 'np.ndarray',
         a_tm = np.zeros(phi.shape, dtype=complex)
         a_te = np.zeros(phi.shape, dtype=complex)
         if np.any(lit):
-            a_tm[lit], a_te[lit] = coefficients.sample(phi[lit])
+            a_tm[lit], a_te[lit] = coefficients.sample(
+                phi[lit], np.hypot(d_n[lit], d_b[lit]) if slanted else None)
         a_tm *= cal_tm
         a_te *= cal_te
 

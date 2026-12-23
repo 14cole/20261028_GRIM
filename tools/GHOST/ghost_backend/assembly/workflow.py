@@ -38,6 +38,7 @@ from ghost_backend.assembly.fields import (
     add_features_to_monostatic_grim,
     feature_only_output_path,
     exact_assembly_subset,
+    line_slant_advisories,
     load_seam_from_grim,
     load_body_profile_grim,
     load_body_requested_radar_grid,
@@ -3856,7 +3857,8 @@ def _normalized_response_settings(settings, *, kind):
     if not isinstance(settings, Mapping):
         raise TypeError(f"{kind}_response_settings must map dataset IDs to settings.")
     defaults = (dict(psi_tm_deg=float(PSI_HH_DEG), psi_te_deg=float(PSI_VV_DEG),
-                     grazing_taper_deg=float(GRAZING_TAPER_DEG))
+                     grazing_taper_deg=float(GRAZING_TAPER_DEG),
+                     slant_correction=False)
                 if kind == "line" else dict(one_sided=True))
     result = {}
     for dataset_id, values in settings.items():
@@ -3868,7 +3870,12 @@ def _normalized_response_settings(settings, *, kind):
         clean = dict(defaults)
         clean.update(values)
         if kind == "line":
+            if not isinstance(clean["slant_correction"], (bool, np.bool_)):
+                raise ValueError(f"{dataset_id!r} slant_correction must be True or False.")
+            clean["slant_correction"] = bool(clean["slant_correction"])
             for key, value in clean.items():
+                if key == "slant_correction":
+                    continue
                 if isinstance(value, (bool, np.bool_)):
                     raise ValueError(f"{dataset_id!r} {key} must be finite degrees.")
                 try:
@@ -3894,7 +3901,8 @@ def _apply_response_settings(request, placements):
     for kind, items, records, configured, defaults in (
         ("line", placements.lines, placements.line_records, request.line_response_settings,
          dict(psi_tm_deg=float(PSI_HH_DEG), psi_te_deg=float(PSI_VV_DEG),
-              grazing_taper_deg=float(GRAZING_TAPER_DEG))),
+              grazing_taper_deg=float(GRAZING_TAPER_DEG),
+              slant_correction=False)),
         ("point", placements.points, placements.point_records, request.point_response_settings,
          dict(one_sided=True)),
     ):

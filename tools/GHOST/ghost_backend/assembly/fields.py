@@ -1084,7 +1084,7 @@ def make_delta_grim(clean: 'PathOrList', featured: 'PathOrList', out_path: 'str'
     return os.path.abspath(_save_grim_npz(payload, out))
 
 
-def _coeffs_from_tables(tab, frequency_ghz, tol_ghz, label):
+def _coeffs_from_tables(tab, frequency_ghz, tol_ghz, label, slant_correction=False):
     _require_complete_2d_channels(tab["tables"], label)
     fr = tab["frequencies"]
     j = int(np.argmin(np.abs(fr - float(frequency_ghz))))
@@ -1094,11 +1094,19 @@ def _coeffs_from_tables(tab, frequency_ghz, tol_ghz, label):
     phi = tab["azimuths"]
     a_tm = tab["tables"]["TM"][:, j]
     a_te = tab["tables"]["TE"][:, j]
-    return SeamCoefficients(float(fr[j]), phi, a_tm, a_te, label=label)
+    slant = {}
+    if slant_correction:
+        # Lower stored frequencies, then this one, for looks slanted along the line.
+        rows = [i for i in np.argsort(fr) if fr[i] < fr[j]] + [j]
+        slant = dict(slant_frequencies_ghz=fr[rows],
+                     slant_tm=tab["tables"]["TM"][:, rows].T,
+                     slant_te=tab["tables"]["TE"][:, rows].T)
+    return SeamCoefficients(float(fr[j]), phi, a_tm, a_te, label=label, **slant)
 
 
 def load_coefficients_from_grim(paths: 'PathOrList', frequency_ghz: 'float',
-                                tol_ghz: 'float' = 1e-6) -> 'SeamCoefficients':
+                                tol_ghz: 'float' = 1e-6, *,
+                                slant_correction: 'bool' = False) -> 'SeamCoefficients':
     """Load a FULL-OBJECT coefficient (a wing/fin airfoil 2D solve) from plain
     2D monostatic .grim export(s) -- the wing analog of load_seam_from_grim
     (which is for differential deltas).  Accepts one multi-pol file or a list
@@ -1110,7 +1118,7 @@ def load_coefficients_from_grim(paths: 'PathOrList', frequency_ghz: 'float',
     for path, grim in zip(source_paths, grims):
         _require_2d_source_semantics(grim, f"coefficient {path}")
     return _coeffs_from_tables(_amp_tables(grims), frequency_ghz, tol_ghz,
-                               os.path.basename(str(paths)))
+                               os.path.basename(str(paths)), slant_correction)
 
 
 def _signed_seam(coefficients: 'SeamCoefficients', delta_sign: 'float'
@@ -1128,6 +1136,9 @@ def _signed_seam(coefficients: 'SeamCoefficients', delta_sign: 'float'
         -coefficients.dA_te,
         label=coefficients.label,
         convention=coefficients.convention,
+        slant_frequencies_ghz=coefficients.slant_frequencies_ghz,
+        slant_tm=None if coefficients.slant_tm is None else -coefficients.slant_tm,
+        slant_te=None if coefficients.slant_te is None else -coefficients.slant_te,
     )
 
 
@@ -1135,6 +1146,7 @@ def load_seam_from_grim(path: 'str', frequency_ghz: 'float',
                         tol_ghz: 'float' = 1e-6, *,
                         declared_coherent_delta: 'bool' = False,
                         delta_sign: 'float' = 1.0,
+                        slant_correction: 'bool' = False,
                         _grim_payload=None) -> 'SeamCoefficients':
     """Load a 2-D seam response at one frequency into a SeamCoefficients.
 
@@ -1142,6 +1154,8 @@ def load_seam_from_grim(path: 'str', frequency_ghz: 'float',
     accepted; no delta tag or attestation is needed. ``declared_coherent_delta``
     is deprecated and ignored. Both physical channels are required.  HH is the
     accepted alias for TM and VV is the accepted alias for TE.
+    ``slant_correction`` also keeps the file's lower frequencies, which
+    ``expand_perimeter`` then uses for looks slanted along the line.
     """
     del declared_coherent_delta  # deprecated, ignored
     g = _load_grim(path) if _grim_payload is None else _grim_payload
@@ -1166,9 +1180,77 @@ def load_seam_from_grim(path: 'str', frequency_ghz: 'float',
     if not np.allclose(scale, expected, rtol=1.0e-14, atol=0.0):
         raise ValueError(f"{path}: a seam delta must use sigma_2d normalization.")
     coefficients = _coeffs_from_tables(
-        _amp_tables([g]), frequency_ghz, tol_ghz, os.path.basename(path)
+        _amp_tables([g]), frequency_ghz, tol_ghz, os.path.basename(path),
+        slant_correction,
     )
     return _signed_seam(coefficients, delta_sign)
+
+
+# Slant advice looks no further than this from broadside: beyond it a long line
+# returns little, and response files rarely hold the low frequencies needed.
+_SLANT_ADVICE_DEG = 60.0
+
+
+def line_slant_advisories(payload, dataset_id, requested_ghz, maximum_slant_deg,
+                          enabled):
+    """Say what slanted looks do to one line response in this build.
+
+    ``payload`` is the loaded 2-D response and ``maximum_slant_deg`` the largest
+    lit slant out of the plane across any line that uses it.
+    """
+    slant = min(float(maximum_slant_deg), _SLANT_ADVICE_DEG)
+    if slant < 15.0:
+        return []
+    tab = _amp_tables([dict(payload)])
+    order = np.argsort(tab["frequencies"])
+    stored = np.asarray(tab["frequencies"], dtype=float)[order]
+    tables = [np.asarray(table)[:, order] for table in tab["tables"].values()]
+    requested = np.unique(np.asarray(requested_ghz, dtype=float))
+    # How far each requested frequency can be corrected with the stored ones.
+    limits = np.degrees(np.arccos(np.clip(stored[0] / requested, 0.0, 1.0)))
+    name = f"Line response {dataset_id!r}"
+    if enabled:
+        messages = []
+        if limits[0] < slant - 1.0:
+            messages.append(
+                f"{name}: looks reach {maximum_slant_deg:.0f} deg from broadside, but at "
+                f"{requested[0]:g} GHz the slant correction stops at {limits[0]:.0f} deg "
+                f"because the file starts at {stored[0]:g} GHz. Larger slants keep the "
+                f"correction for {limits[0]:.0f} deg. Data down to "
+                f"{requested[0] * math.cos(math.radians(slant)):.3g} GHz would cover "
+                f"{slant:.0f} deg.")
+        low = np.searchsorted(stored, requested[0] * math.cos(math.radians(slant)), "right") - 1
+        for i in range(max(low, 0), int(np.searchsorted(stored, requested[-1], "right")) - 1):
+            if any(np.linalg.norm(table[:, i + 1] - table[:, i])
+                   > max(np.linalg.norm(table[:, i + 1]), np.linalg.norm(table[:, i]))
+                   for table in tables):
+                messages.append(
+                    f"{name}: the slant correction interpolates between {stored[i]:g} and "
+                    f"{stored[i + 1]:g} GHz, where the response turns by more than about "
+                    "60 deg. Use a finer frequency step.")
+                break
+        return messages
+    index = int(np.argmax(limits))
+    angle = min(slant, float(limits[index]))
+    if angle < 1.0:
+        return [f"{name}: looks reach {maximum_slant_deg:.0f} deg from broadside to the "
+                "line, where a small bare-metal feature reads too strong. The file holds "
+                "no lower frequency, so this can be neither estimated nor corrected."]
+    lower = requested[index] * math.cos(math.radians(angle))
+    change = 0.0
+    for table in tables:
+        full, reduced = (
+            np.sqrt(np.mean([np.interp(frequency, stored, np.abs(row)) ** 2 for row in table]))
+            for frequency in (requested[index], lower))
+        if full > 0.0 and reduced > 0.0:
+            ratio = 20.0 * math.log10(full / reduced)
+            change = ratio if abs(ratio) > abs(change) else change
+    if abs(change) < 1.0:
+        return []
+    return [f"{name}: looks reach {maximum_slant_deg:.0f} deg from broadside to the line and "
+            f"slant correction is off. If the feature is bare metal, it reads about "
+            f"{abs(change):.1f} dB too {'strong' if change > 0 else 'weak'} at {angle:.0f} "
+            "deg. Turn on slant correction in its response model for bare-metal features."]
 
 
 def tag_as_delta(path: 'str', *, source_2d_grim: 'Optional[str]' = None) -> 'str':
@@ -2316,65 +2398,60 @@ def load_body_grim(
             for kf, f in enumerate(np.asarray(g["frequencies"], dtype=float))}
 
 
+# Corners further off square than this carry a warning: their double bounce is
+# weak enough that the returns this model leaves out are no longer small.
+_CORNER_SQUARE_LIMIT_DEG = 5.0
+
+
 def corner_amplitude(fold, n_wing, n_body, face_width: 'float',
                      directions: 'np.ndarray', frequency_ghz: 'float',
                      internal_phase_deg: 'float' = 0.0,
-                     retro_halfwidth_deg: 'float' = 45.0,
+                     retro_halfwidth_deg: 'float' = 180.0,
                      occluder=None) -> 'Dict[str, np.ndarray]':
-    """PO-level estimate of the wing-body dihedral double-bounce.
+    """Physical-optics double bounce of a wing-body corner.
 
     The line-expansion sum is SINGLE-bounce: body and wing scatter in isolation
-    and their fields add.  The corner where a wing meets the body is a
-    DOUBLE-bounce (body -> wing -> radar) that exists in neither isolated solve.
-    This adds it as a corner-reflector term, right-angle or canted.
+    and their fields add.  The corner where a wing meets the body adds a
+    DOUBLE-bounce (body -> wing -> radar and the reverse) that exists in neither
+    isolated solve.
 
-    Physics captured:
-      * magnitude: the standard dihedral peak sigma_0 = 8 pi a^2 b^2 / lambda^2
-        (b = fold length, a = ``face_width`` = effective double-bounce height),
-        with a sinc^2 aperture ALONG the fold and a broad cos^2 retroreflective
-        lobe PERPENDICULAR to it (the defining dihedral pattern);
-      * polarization: the EXACT ideal-dihedral Jones matrix diag(1,-1) in the
-        fold-aligned basis -> co-pol (with a V/H sign flip) when the fold lies
-        along the radar V or H, PURE cross-pol when the fold is at 45 deg;
-      * placement phase exp(2jk d.r_center) from the fold midpoint;
-      * NON-RIGHT dihedral (canted / dihedral / anhedral wing root).  With
-        interior angle alpha = 90 + eps the outward normals give
-        eps = asin(n_wing . n_body) and delta = |eps| is the deviation from
-        square.  Two reflections rotate a ray by 2 alpha, so the double bounce
-        leaves the corner deflected 2 delta off the incidence reversal instead of
-        retroreflecting; the lobe center is therefore rotated by 2 eps about the
-        fold axis.  BOTH bounce senses exist (body->wing and wing->body deflect
-        oppositely, +2 eps and -2 eps about n_wing x n_body), so the lobe is a
-        symmetric PAIR and the perpendicular-plane response is the cos^2
-        envelope of the two -- at eps = 0 the pair collapses back onto the
-        bisector and this is exactly the right-dihedral lobe.  The peak is then
-        rolled off by cos^2(2 eps): unity at eps = 0, monotone, and vanishing at
-        delta = 45 deg, where the corner has opened into a single plane (or shut
-        into a cusp) and no double bounce survives.
+    Each sense reflects the incident plane wave off the first flat PEC face and
+    integrates the physical-optics current it excites over the part of the
+    second face that the reflected rays reach. With d the look direction, d1 its
+    image in the first face, t the distance from the fold up the second face,
+    T the reached width and L the fold length:
 
-    ESTIMATE caveats (this is not a rigorous solve): the internal double-bounce
-    constant phase is not tracked (``internal_phase_deg``, default 0) so the
-    corner's phase relative to the single-bounce terms is rough -- prefer
-    ``mode="hybrid"`` (power-add to the body) over full coherent.  The body is
-    treated as locally flat at the root; a real curved body reduces the return.
-    The non-right model is a screening HEURISTIC: the 2 delta deflection is a
-    BISTATIC ray-geometry statement (the exit beam misses the radar by 2 delta at
-    EVERY look angle in the perpendicular plane), so the rigorous monostatic
-    answer is two shifted plate lobes whose aperture mismatch attenuates the
-    return roughly like sinc^2(k a sin 2 delta) -- tens of dB within a few
-    degrees of square for an electrically large face, far sharper than the
-    cos^2(2 eps) used here. The smooth cos^2 rolloff keeps the term monotone but
-    is not a guaranteed upper or lower bound; it says "the modeled corner stops
-    pointing energy back at you and points it 2 delta away", not "this is the
-    exact canted-dihedral pattern". Corners more than ~20 deg off square carry a
-    warning.
+        F = -(j k / 4 pi) e_rx . (2 n2 x H1) L sinc(k L d.f)
+            * integral_0^T exp(j k (d + d1).t2 t) dt * exp(2 j k d.r_fold)
+
+    This gives, without further assumptions:
+      * a square-corner peak sigma_0 = 8 pi a^2 L^2 / lambda^2, falling as
+        (cos phi - |sin phi|)^2 at phi off the bisector;
+      * the rolloff of a corner that is not square: the two reflections miss the
+        radar by twice the angle error, and the width integral carries that
+        phase, so wide faces fall faster;
+      * the ideal-dihedral polarization: co-pol with opposite signs along and
+        across the fold, pure cross-pol with the fold at 45 deg;
+      * the absolute phase, so the corner can be added coherently.
+
+    Certified 2-D solves of two-face PEC corners (faces of 3 to 10 wavelengths,
+    looks within 25 deg of the bisector) agree with this plus the faces' own
+    single bounce within about 2 dB up to 5 deg off square. Further off square
+    the double bounce fades, and edge diffraction and third bounces, which are
+    NOT modeled, are comparable with it; the result then carries a warning. The
+    faces are flat, so a curved body returns less than this.
 
     ``fold``       (2,3) endpoints or (n,2,3) segments of the root/fold line.
     ``n_wing``     outward wing face normal (3,).
     ``n_body``     outward body face normal at the root (3,).
-    ``face_width`` effective face width a (m): how far the double bounce reaches
-                   up the wing / along the body -- e.g. min(wing height, body
-                   extent).  The single biggest modeling knob.
+    ``face_width`` width a (m) of both faces, measured from the fold: how far
+                   the double bounce reaches up the wing / along the body, e.g.
+                   min(wing height, body extent).  The biggest modeling knob.
+    ``internal_phase_deg`` extra phase on top of the physical one above.
+    ``retro_halfwidth_deg`` optional cutoff: looks further than this from the
+                   bisector, in the plane across the fold, get no corner term.
+    Shadowing is tested from the middle of the reflecting region rather than
+    the fold itself, which lies on the body surface.
     Returns {"F_vv","F_hh","F_vh"} complex over directions (sigma = 4pi|F|^2).
     """
     fold = np.asarray(fold, dtype=float)
@@ -2411,6 +2488,14 @@ def corner_amplitude(fold, n_wing, n_body, face_width: 'float',
             raise ValueError(f"{label} must be a finite 3-vector.")
         if float(np.linalg.norm(normal)) <= 1e-12:
             raise ValueError(f"{label} must be nonzero.")
+    # The faces contain the fold, so only the normals' parts across it count.
+    nw = nw / np.linalg.norm(nw)
+    nb = nb / np.linalg.norm(nb)
+    along_fold = math.degrees(math.asin(min(1.0, max(abs(nw @ fhat), abs(nb @ fhat)))))
+    nw, nb = nw - (nw @ fhat) * fhat, nb - (nb @ fhat) * fhat
+    if min(np.linalg.norm(nw), np.linalg.norm(nb)) <= 0.5:
+        raise ValueError(
+            "corner face normals must be perpendicular to the fold line.")
     nw = nw / np.linalg.norm(nw)
     nb = nb / np.linalg.norm(nb)
     face_width = float(face_width)
@@ -2429,39 +2514,15 @@ def corner_amplitude(fold, n_wing, n_body, face_width: 'float',
     if not math.isfinite(internal_phase_deg):
         raise ValueError("corner internal_phase_deg must be finite.")
 
-
-    dot_n = float(np.clip(nw @ nb, -1.0, 1.0))
-    eps = math.asin(dot_n)
-    delta = abs(eps)
-
-
-    roll = max(math.cos(2.0 * eps), 0.0) ** 2
-    two_eps = 2.0 * eps
-
-
-    cr = np.cross(nw, nb)
-    ncr = float(np.linalg.norm(cr))
-    ahat = cr / ncr if ncr > 1e-9 else fhat
-    warn = None
-    if abs(dot_n) > 0.34:
-        warn = (f"dihedral {math.degrees(delta):.0f} deg off square -- double-bounce "
-                f"lobe deflected ~{math.degrees(2*delta):.0f} deg off the bisector and "
-                f"peak attenuated {10*math.log10(max(roll, 1e-12)):+.1f} dB; "
-                f"deflected/attenuated PO estimate.")
-    bhat = nw + nb
-    bhat_norm = float(np.linalg.norm(bhat))
-    if bhat_norm <= 1e-12:
+    bisector = nw + nb
+    bisector_norm = float(np.linalg.norm(bisector))
+    if bisector_norm <= 1e-12:
         raise ValueError(
             "corner face normals are antiparallel, so the bisector is "
             "undefined.")
-    bhat = bhat / bhat_norm
+    bisector = bisector / bisector_norm
 
     k = 2.0 * math.pi * frequency_ghz * 1e9 / C0
-    lam = C0 / (frequency_ghz * 1e9)
-    sigma0 = 8.0 * math.pi * face_width ** 2 * Lf ** 2 / lam ** 2
-    retro = math.radians(retro_halfwidth_deg)
-    intph = math.radians(internal_phase_deg)
-
     dirs = np.atleast_2d(np.asarray(directions, float))
     if (dirs.ndim != 2 or dirs.shape[1:] != (3,) or len(dirs) == 0
             or not np.all(np.isfinite(dirs))):
@@ -2471,52 +2532,73 @@ def corner_amplitude(fold, n_wing, n_body, face_width: 'float',
     if np.any(dir_norm <= 1e-12):
         raise ValueError("corner directions contain a zero vector.")
     dirs = dirs / dir_norm[:, None]
-    e_vv, e_hh = _pol_unit_vectors(dirs)
     F = {c: np.zeros(len(dirs), complex) for c in ("F_vv", "F_hh", "F_vh")}
+    warnings = []
+    if along_fold > _CORNER_SQUARE_LIMIT_DEG + 1e-9:
+        warnings.append(
+            f"a face normal is {along_fold:.0f} deg from perpendicular to the fold "
+            "line; only its part across the fold was used.")
 
-    for i, d in enumerate(dirs):
-        if (d @ nw) <= 0.0 or (d @ nb) <= 0.0:
-            continue
-        if occluder is not None and not bool(occluder.visible(r_c[None, :], d)[0]):
-            continue
-        df = float(d @ fhat)
-        x = k * Lf * df
-        sinc_fold = float(np.sinc(x / math.pi))
-        a_fold = sinc_fold ** 2
-        d_perp = d - df * fhat
-        npn = float(np.linalg.norm(d_perp))
-        if npn < 1e-9:
-            continue
-        dhat_perp = d_perp / npn
-        phi = math.acos(np.clip(dhat_perp @ bhat, -1.0, 1.0))
-        if two_eps != 0.0:
+    # Each face runs from the fold toward the side the other face looks at.
+    # The interior angle is 90 deg + asin(n_wing . n_body).
+    cos_alpha = -float(np.clip(nw @ nb, -1.0, 1.0))
+    sin_alpha = math.sqrt(max(0.0, 1.0 - cos_alpha ** 2))
+    if sin_alpha <= 1e-9:
+        warnings.append("the corner faces lie in one plane, so there is no double bounce.")
+        F["warning"] = " ".join(warnings)
+        return F
+    t_wing = (nb + cos_alpha * nw) / sin_alpha
+    t_body = (nw + cos_alpha * nb) / sin_alpha
 
+    across = dirs - (dirs @ fhat)[:, None] * fhat
+    across_norm = np.linalg.norm(across, axis=1)
+    used = ((dirs @ nw > 0.0) & (dirs @ nb > 0.0)
+            & (across @ bisector >= across_norm * math.cos(
+                math.radians(retro_halfwidth_deg)) - 1e-12))
+    if occluder is not None:
+        middle = r_c + 0.25 * face_width * (t_wing + t_body)
+        for i in np.flatnonzero(used):
+            used[i] = bool(occluder.visible(middle[None, :], dirs[i])[0])
+    if np.any(used):
+        d = dirs[used]
+        e_vv, e_hh = (basis[used] for basis in _pol_unit_vectors(dirs))
+        # Backscatter matrix [receive, transmit] over (V, H).
+        matrix = np.zeros((len(d), 2, 2), complex)
+        for n1, t1, n2, t2 in ((nw, t_wing, nb, t_body), (nb, t_body, nw, t_wing)):
+            d_n1, d_t1 = d @ n1, d @ t1
+            image = d - 2.0 * d_n1[:, None] * n1
+            # Rays that leave the first face within face_width of the fold
+            # reach the second face out to face_width * d_n1 / closing.
+            closing = d_n1 * cos_alpha + d_t1 * sin_alpha
+            hits = (closing > 0.0) & (image @ n2 > 0.0)
+            reached = np.zeros(len(d))
+            reached[hits] = face_width * np.minimum(1.0, d_n1[hits] / closing[hits])
+            slope = k * ((d + image) @ t2)
+            width_integral = (reached * np.exp(0.5j * slope * reached)
+                              * np.sinc(slope * reached / (2.0 * math.pi)))
+            for column, e in enumerate((e_vv, e_hh)):
+                h = np.cross(e, d)                      # incident wave travels -d
+                h = h - 2.0 * (h @ n1)[:, None] * n1    # after the PEC reflection
+                current = 2.0 * np.cross(n2, h)
+                for row, receive in enumerate((e_vv, e_hh)):
+                    matrix[:, row, column] += (
+                        np.sum(receive * current, axis=1) * width_integral)
+        common = (-1j * k / (4.0 * math.pi) * Lf
+                  * np.sinc(k * Lf * (d @ fhat) / math.pi)
+                  * np.exp(2j * k * (d @ r_c) + 1j * math.radians(internal_phase_deg)))
+        F["F_vv"][used] = common * matrix[:, 0, 0]
+        F["F_hh"][used] = common * matrix[:, 1, 1]
+        # Physical optics is reciprocal only on average over the two senses.
+        F["F_vh"][used] = 0.5 * common * (matrix[:, 0, 1] + matrix[:, 1, 0])
 
-            phi_s = phi if float(np.cross(bhat, dhat_perp) @ ahat) >= 0.0 else -phi
-            phi = min(abs(phi_s - two_eps), abs(phi_s + two_eps))
-        if phi > retro:
-            continue
-        a_perp = math.cos(phi) ** 2
-        m = math.sqrt(max(sigma0 * a_fold * a_perp * roll, 0.0) / (4.0 * math.pi))
-
-        phat = fhat - df * d
-        if np.linalg.norm(phat) < 1e-9:
-            continue
-        phat = phat / np.linalg.norm(phat)
-        qhat = np.cross(d, phat)
-        R = np.array([[phat @ e_vv[i], phat @ e_hh[i]],
-                      [qhat @ e_vv[i], qhat @ e_hh[i]]])
-        Svh = R.T @ np.array([[1.0, 0.0], [0.0, -1.0]]) @ R
-
-
-        fold_sign = 0.0 if sinc_fold == 0.0 else math.copysign(1.0, sinc_fold)
-        s = (fold_sign * m * np.exp(2j * k * float(d @ r_c))
-             * np.exp(1j * intph))
-        F["F_vv"][i] = s * Svh[0, 0]
-        F["F_hh"][i] = s * Svh[1, 1]
-        F["F_vh"][i] = s * Svh[0, 1]
-    if warn:
-        F["warning"] = warn
+    off_square = math.degrees(math.asin(max(-1.0, min(1.0, -cos_alpha))))
+    if abs(off_square) > _CORNER_SQUARE_LIMIT_DEG + 1e-9:
+        warnings.append(
+            f"the corner opens to {90.0 + off_square:.0f} deg, {abs(off_square):.0f} "
+            "deg off square. Its double bounce is weak, and the edge diffraction "
+            "and third bounces that are not modeled may be as strong.")
+    if warnings:
+        F["warning"] = " ".join(warnings)
     return F
 
 
@@ -3175,6 +3257,7 @@ def sum_features(bor_result: 'Dict[str, Any]',
                        "psi_tm_deg": <optional per-feature TM phase correction>,
                        "psi_te_deg": <optional per-feature TE phase correction>,
                        "grazing_taper_deg": <optional taper; 0 disables it>,
+                       "slant_correction": <optional; see SeamCoefficients>,
                        "normal_fn": <optional callable overriding the body one>}
                     ``segment_normals`` is mutually exclusive with ``normal``
                     and ``normal_fn`` and is interpolated along each segment.
@@ -3270,7 +3353,9 @@ def sum_features(bor_result: 'Dict[str, Any]',
         if isinstance(coef, SeamCoefficients):
             pass
         elif isinstance(coef, (list, tuple)):
-            coef = load_coefficients_from_grim(coef, frequency_ghz)
+            coef = load_coefficients_from_grim(
+                coef, frequency_ghz,
+                slant_correction=bool(pl.get("slant_correction", False)))
         else:
 
 
@@ -3281,9 +3366,12 @@ def sum_features(bor_result: 'Dict[str, Any]',
                 coef = load_seam_from_grim(
                     str(coef), frequency_ghz,
                     delta_sign=float(pl.get("delta_sign", 1.0)),
+                    slant_correction=bool(pl.get("slant_correction", False)),
                 )
             elif kind in ("object", "full", "coefficient"):
-                coef = load_coefficients_from_grim(str(coef), frequency_ghz)
+                coef = load_coefficients_from_grim(
+                    str(coef), frequency_ghz,
+                    slant_correction=bool(pl.get("slant_correction", False)))
             else:
                 raise ValueError(f"placement kind={kind!r}; use 'delta' or 'object'.")
         per = pl["perimeter"]
@@ -3324,7 +3412,7 @@ def sum_features(bor_result: 'Dict[str, Any]',
         cf = corner_amplitude(cn["fold"], cn["n_wing"], cn["n_body"],
                               float(cn["face_width"]), dirs, frequency_ghz,
                               internal_phase_deg=float(cn.get("internal_phase_deg", 0.0)),
-                              retro_halfwidth_deg=float(cn.get("retro_halfwidth_deg", 45.0)),
+                              retro_halfwidth_deg=float(cn.get("retro_halfwidth_deg", 180.0)),
                               occluder=occluder)
         if "warning" in cf:
             warnings.append(cf.pop("warning"))
@@ -3642,12 +3730,14 @@ def _prepared_line_placements_at_frequency(
             cache_key = (
                 source,
                 float(placement.get("delta_sign", 1.0)),
+                bool(placement.get("slant_correction", False)),
             )
             if cache_key not in coefficient_cache:
                 coefficient_cache[cache_key] = load_seam_from_grim(
                     source,
                     float(frequency_ghz),
                     delta_sign=cache_key[1],
+                    slant_correction=cache_key[2],
                     _grim_payload=payload_cache[source],
                 )
             resolved = dict(placement)
@@ -5624,6 +5714,7 @@ def add_features_to_monostatic_grim(
             "psi_te_deg": placement_phase(item)[1],
             "coefficient_convention": getattr(item.get("delta"), "convention", NATIVE_2D_B),
             "grazing_taper_deg": float(item.get("grazing_taper_deg", GRAZING_TAPER_DEG)),
+            "slant_correction": bool(item.get("slant_correction", False)),
         }
         for index, item in enumerate(placements)
     ]
