@@ -31,7 +31,8 @@ def load(name):
 
 
 def load_sweep():
-    return [dict(r, tolerance=float(r['label'].split('@')[1])) for r in load('sweep.jsonl') if not r.get('failure')]
+    return [dict(r, tolerance=float(r['label'].split('@')[1])) for r in load('sweep.jsonl')
+            if '@' in r['label'] and not r.get('failure')]
 
 
 def best(rows):
@@ -116,7 +117,7 @@ def tables():
     if sweep:
         tolerances = sorted({r['tolerance'] for r in sweep}, reverse=True)
         for title, value in (('Largest error in dB within 60 dB of the peak', lambda r: '%.0e' % error(r)),
-                             ('Peak MiB', lambda r: '%.0f' % r['peak_mib'])):
+                             ('Peak MiB', lambda r: '%.0f' % r['peak_mib']), ('Seconds', lambda r: '%.0f' % r['seconds'])):
             print('\n### %s, by tolerance\n' % title)
             print('| case | '+' | '.join('%.0e' % t for t in tolerances)+' |'); print('|---|'+'---:|'*len(tolerances))
             for case in dict.fromkeys(r['case'] for r in sweep):
@@ -211,19 +212,21 @@ def charts():
     sweep = load_sweep()
     if sweep:
         names = list(dict.fromkeys(r['case'] for r in sweep))
-        fig, axes = plt.subplots(1, 2, figsize=(11, 4.4), constrained_layout=True)
+        fig, axes = plt.subplots(1, 3, figsize=(13, 4.2), constrained_layout=True)
         for case in names:
             rows = sorted((r for r in sweep if r['case'] == case), key=lambda r: r['tolerance'])
             x = [r['tolerance'] for r in rows]
-            for ax, y in zip(axes, ([error(r) for r in rows], [r['peak_mib'] for r in rows])):
+            for ax, y in zip(axes, ([error(r) for r in rows], [r['peak_mib'] for r in rows], [r['seconds'] for r in rows])):
                 ax.plot(x, y, color=COLORS['skeleton'], linewidth=1.6, alpha=.75, marker='o', markersize=4)
-            axes[1].annotate(' '+case, (x[0], rows[0]['peak_mib']), fontsize=8, color=INK, va='center')
-        for ax, title in zip(axes, ('Largest error, dB (one line per case)', 'Peak memory, MiB (one thread)')):
+            for ax, key in zip(axes[1:], ('peak_mib', 'seconds')):
+                ax.annotate(' '+case, (x[0], rows[0][key]), fontsize=8, color=INK, va='center')
+        for ax, title in zip(axes, ('Largest error, dB (one line per case)', 'Peak memory, MiB (one thread)', 'Wall time, s (one thread)')):
             ax.set_xscale('log'); ax.invert_xaxis(); ax.grid(color=GRID, linewidth=.6); style(ax)
             ax.set_title(title, loc='left', fontsize=11, color=INK, fontweight='bold'); ax.set_xlabel('interpolation tolerance', fontsize=9, color=SOFT)
         axes[0].set_yscale('log'); axes[0].axhline(1e-4, color=INK, linewidth=1)
         axes[0].annotate('target', (1e-4, 1.3e-4), fontsize=9, color=INK)
-        axes[1].set_ylim(0); axes[1].set_xlim(right=2e-12)
+        for ax in axes[1:]:
+            ax.set_ylim(0); ax.set_xlim(right=1e-12)
         fig.savefig(RESULTS/'tolerance.png', dpi=160); plt.close(fig)
 
 
