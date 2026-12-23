@@ -9,9 +9,11 @@ import time
 import weakref
 
 import numpy as np
+from scipy.ndimage import affine_transform
 
 from . import common
 from GRIM_Backend.datasets.periodic_azimuth import unwrap as _unwrap_degrees
+from GRIM_Backend.datasets.parallel_blocks import run_tiles, scaled_cells
 from GRIM_Backend.isar.geometry import aperture_bands, aperture_indices, angular_sublooks
 from GRIM_Backend.isar.interpolation import cartesian_pair, keystone_pair, plan_cache_bytes, resample_pair
 from GRIM_Backend.isar.quality import (
@@ -1378,7 +1380,7 @@ def _compute_band(
                 np.conjugate(rcs_slice[block], out=rcs_slice[block])
         del tile, valid
         if not any_valid:
-            return "ISAR imaging requires phase-aware samples; selected data has no finite complex phase history."
+            return _NO_PHASE_HISTORY
         if _cancel_requested(cancel_check):
             return "ISAR computation superseded."
 
@@ -1723,6 +1725,8 @@ def _compute_band(
 # size, sampling, and reconstruction. Wide coherent images use backprojection.
 _COMPOSITE_SPAN_DEG = 20.0
 _COMPOSITE_SUB_DEG = 10.0
+_NO_PHASE_HISTORY = ("ISAR imaging requires phase-aware samples; selected data has no finite "
+                     "complex phase history.")
 
 
 def _bounded_uniform_azimuth_grid(
@@ -1914,15 +1918,16 @@ def _composite_geometry(dataset, band_az_indices, freq_hz, unit_scale, *, recon,
         chunks = angular_sublooks(idx_sorted, physical_az, maximum_span=_COMPOSITE_SUB_DEG)
     except ValueError as exc:
         return f"Wide-aperture composite: {exc}"
-    chunk_specs: list[tuple[list[int], float]] = []
+    chunk_specs: list[tuple[list[int], np.ndarray]] = []
     body_half = np.zeros(2)
     pixel_pitch = float("inf")
     for raw_chunk in chunks:
         if _cancel_requested(cancel_check):
             return "ISAR computation superseded."
         chunk = [int(value) for value in raw_chunk]
-        if len(chunk) < 2:
-            continue
+        # Continuous angles: a full-circle look may run through the seam.
+        chunk_az = physical_az[chunk]
+        chunk_az = chunk_az[0] + np.mod(chunk_az - chunk_az[0], 360.0)
         try:
             x_axis, y_axis = _predict_sublook_scene_axes(
                 dataset,
@@ -1931,20 +1936,17 @@ def _composite_geometry(dataset, band_az_indices, freq_hz, unit_scale, *, recon,
                 unit_scale,
                 reconstruction=recon,
                 elevation_deg=elevation_deg,
-                az_center_deg=az_center_deg,
+                az_center_deg=float(np.mean(chunk_az)),
             )
         except ValueError as exc:
             return f"Wide-aperture composite preflight failed: {exc}"
-        chunk_az = az_all[chunk]
-        if az_center_deg is not None:
-            chunk_az = _unwrap_degrees(chunk_az, az_center_deg)
         center = np.deg2rad(float(np.mean(chunk_az)))
         ct, st = abs(np.cos(center)), abs(np.sin(center))
         hx, hy = float(np.max(abs(x_axis))), float(np.max(abs(y_axis)))
         body_half = np.maximum(body_half, [ct*hx + st*hy, st*hx + ct*hy])
         pixel_pitch = min(pixel_pitch, abs(float(x_axis[1]-x_axis[0])),
                           abs(float(y_axis[1]-y_axis[0])))
-        chunk_specs.append((chunk, center))
+        chunk_specs.append((chunk, chunk_az))
     if not chunk_specs or not np.isfinite(pixel_pitch):
         return "Wide-aperture composite: no sub-aperture had ≥2 azimuth samples."
 
@@ -1956,7 +1958,32 @@ def _composite_geometry(dataset, band_az_indices, freq_hz, unit_scale, *, recon,
         body_half = np.minimum(body_half, np.asarray(half) * unit_scale)
     pitch = min(pixel_pitch, 2 * min(body_half) / max(int(composite_side)-1, 1))
     counts = [2 * int(np.ceil(h / pitch)) + 1 for h in body_half]
-    return idx_sorted, az_sorted, physical_az, chunk_specs, half, body_half, pitch, counts
+    return idx_sorted, az_sorted, chunk_specs, half, body_half, pitch, counts
+
+
+def _max_rotated_look(comp, x_axis, y_axis, look, theta_c):
+    """Raise ``comp`` to one look, sampled bilinearly on the body-frame grid.
+
+    Unknown body-grid cells are not measured zero returns. fmax keeps a
+    previous contributing look when this look is unavailable, while an
+    unknown-only cell stays NaN through display, artifacts, and ROI stats.
+    """
+    # body (x, y) -> this look's rotated-frame (cross-range, range) pixel
+    rotation = np.array([[np.cos(theta_c), -np.sin(theta_c)], [np.sin(theta_c), np.cos(theta_c)]])
+    first = np.array([look["x_range"][0], look["y_range"][0]])
+    per_pixel = np.array([look["x_range"][1], look["y_range"][1]]) - first
+    pitch = np.array([x_axis[1] - x_axis[0], y_axis[1] - y_axis[0]])
+    # Each tile owns its rows; together the tiles share one scratch batch.
+    count = max(1, scaled_cells(BATCH_BYTES // 8) // comp.shape[1])
+
+    def update(start):
+        rows = comp[start:start + count]
+        corner = rotation @ [x_axis[start], y_axis[0]]
+        np.fmax(rows, affine_transform(
+            look["magnitude"], rotation * pitch / per_pixel[:, None], (corner - first) / per_pixel,
+            output_shape=rows.shape, output=np.float32, order=1, cval=np.nan, prefilter=False), out=rows)
+
+    run_tiles(update, range(0, comp.shape[0], count))
 
 
 def _compute_band_composite(
@@ -1987,7 +2014,7 @@ def _compute_band_composite(
         cancel_check=cancel_check)
     if isinstance(geometry, str):
         return geometry
-    idx_sorted, az_sorted, physical_az, chunk_specs, half, body_half, pitch, counts = geometry
+    idx_sorted, az_sorted, chunk_specs, half, body_half, pitch, counts = geometry
     full_source_token = _selected_data_token(
         dataset,
         idx_sorted,
@@ -2016,32 +2043,36 @@ def _compute_band_composite(
     az_largest_gap = 0.0
     fr_largest_gap = 0.0
     phase_coverage = 1.0
-    processed_looks = 0
+    used_looks = []
     look_diagnostics = []
 
     # Form, rotate, and discard one sublook at a time. Only the final
     # float32 composite and bounded interpolation scratch remain resident.
-    for chunk, theta_c in chunk_specs:
+    for number, (chunk, chunk_az) in enumerate(chunk_specs, 1):
+        center_deg = float(np.mean(chunk_az))
+        theta_c = np.deg2rad(center_deg)
         if progress is not None:
-            progress(f"Forming composite look {processed_looks + 1}/{len(chunk_specs)}")
+            progress(f"Forming composite look {number}/{len(chunk_specs)}")
         if _cancel_requested(cancel_check):
             return "ISAR computation superseded."
         r = _compute_band(
             dataset, window_name, chunk, freq_indices_sorted, elev_idx, pol_idx,
             freq_hz, df, unit_scale,
             az_target_deg=None, recon=recon,
-            az_center_deg=az_center_deg, elevation_deg=elevation_deg,
+            az_center_deg=center_deg, elevation_deg=elevation_deg,
             retain_complex=False,
             resident_bytes=resident_bytes + composite_bytes,
             cancel_check=cancel_check,
         )
+        if r == _NO_PHASE_HISTORY:
+            continue  # an unmeasured gap; other looks still cover the scene
         if isinstance(r, str):
             return r
-        processed_looks += 1
+        used_looks.append((chunk, chunk_az))
         look_half = None if half is None else (
             abs(np.cos(theta_c))*half[0] + abs(np.sin(theta_c))*half[1],
             abs(np.sin(theta_c))*half[0] + abs(np.cos(theta_c))*half[1])
-        look_plan = plan_isar(physical_az[chunk], freq_hz, elevation_degrees=elevation_deg,
+        look_plan = plan_isar(chunk_az, freq_hz, elevation_degrees=elevation_deg,
             scene_half_extent_m=look_half, reconstruction=recon, mode='coherent')
         look_diagnostics.append({"sampling": r.get("sampling", {}), "psf": r.get("psf", {}),
             "phase_coverage": r.get("phase_coverage", 0.),
@@ -2058,42 +2089,13 @@ def _compute_band_composite(
 
         if _cancel_requested(cancel_check):
             return "ISAR computation superseded."
-        mag = np.asarray(r["magnitude"], dtype=np.float32)
-        xa, ya = r["x_range"], r["y_range"]
-        dx = float(xa[1] - xa[0])
-        dy = float(ya[1] - ya[0])
-        ct, st = float(np.cos(theta_c)), float(np.sin(theta_c))
-        for block in result_blocks(comp.shape, maximum_cells=BATCH_BYTES // 80):
-            xq = axis[block[0], None].astype(np.float64)
-            yq = y_axis[None, block[1]].astype(np.float64)
-            # body (x, y) -> this look's rotated-frame (cross-range, range)
-            fx = (xq * ct - yq * st - float(xa[0])) / dx
-            fy = (xq * st + yq * ct - float(ya[0])) / dy
-            if _cancel_requested(cancel_check):
-                return "ISAR computation superseded."
-            ix = np.floor(fx).astype(np.int32)
-            iy = np.floor(fy).astype(np.int32)
-            valid = (ix >= 0) & (ix < mag.shape[0] - 1) & (iy >= 0) & (iy < mag.shape[1] - 1)
-            wx = (fx - ix).astype(np.float32)
-            wy = (fy - iy).astype(np.float32)
-            np.clip(ix, 0, mag.shape[0] - 2, out=ix)
-            np.clip(iy, 0, mag.shape[1] - 2, out=iy)
-            val = (
-                mag[ix, iy] * (1 - wx) * (1 - wy)
-                + mag[ix + 1, iy] * wx * (1 - wy)
-                + mag[ix, iy + 1] * (1 - wx) * wy
-                + mag[ix + 1, iy + 1] * wx * wy
-            )
-            # Unknown body-grid cells are not measured zero returns. fmax keeps a
-            # previous contributing look when this look is unavailable, while an
-            # unknown-only cell stays NaN through display, artifacts, and ROI stats.
-            val[~valid] = np.nan
-            np.fmax(comp[block], val, out=comp[block])
-            del fx, fy, ix, iy, valid, wx, wy, val
-        del r, mag
+        _max_rotated_look(comp, axis, y_axis, r, theta_c)
+        del r
         if _cancel_requested(cancel_check):
             return "ISAR computation superseded."
 
+    if not used_looks:
+        return _NO_PHASE_HISTORY
     result = {
         "az_values": az_sorted,
         "magnitude": comp,
@@ -2109,14 +2111,14 @@ def _compute_band_composite(
         "freq_largest_gap": fr_largest_gap,
         "phase_coverage": phase_coverage,
         "source_selection_digest": full_source_token.hex(),
-        "composite": processed_looks,
+        "composite": len(used_looks),
         "composite_streamed": True,
         "composite_grid": {"extent": "union_of_rotated_sublook_coverage",
             "shape": counts, "pixel_pitch_limit": pitch, "origin_sampled": True},
         "composite_sublooks": [
-            {"source_indices": chunk, "center_degrees": float(np.rad2deg(center)),
-             "span_degrees": float(np.ptp(physical_az[chunk])), "sample_count": len(chunk)}
-            for chunk, center in chunk_specs
+            {"source_indices": chunk, "center_degrees": float(np.mean(chunk_az)),
+             "span_degrees": float(np.ptp(chunk_az)), "sample_count": len(chunk)}
+            for chunk, chunk_az in used_looks
         ],
         "composite_aggregation": "maximum_magnitude",
         "magnitude_missing_value": "nan_outside_sublook_coverage",
@@ -2127,6 +2129,10 @@ def _compute_band_composite(
             "cross_range_basis": [1., 0., 0.], "range_basis": [0., 1., 0.], "coordinate_signs": [1, 1]},
         "psf": {"definition": "nonlinear max-look composite; use individual sublook PSF diagnostics"},
     }
+    unmeasured = len(chunk_specs) - len(used_looks)
+    if unmeasured:
+        result["isar_metadata_notes"] = [
+            f"{unmeasured} of {len(chunk_specs)} composite looks had no measured phase and were left out"]
     if retain_complex:
         result["complex_image_unavailable_reason"] = (
             "wide-aperture max-look composite is incoherent and has no "
@@ -2346,7 +2352,7 @@ def _compute_bands(params: dict):
             str(value) for value in params.get("isar_contract_assumptions", ())
         )
         result["isar_metadata_notes"] = list(dict.fromkeys(
-            params.get("isar_metadata_notes", ())))
+            [*params.get("isar_metadata_notes", ()), *result.get("isar_metadata_notes", ())]))
         result["isar_contract_user_assumed"] = bool(
             contract_assumptions or result["isar_metadata_notes"])
         result["isar_contract_undeclared_fields"] = list(contract_assumptions)

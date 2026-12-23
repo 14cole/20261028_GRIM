@@ -703,9 +703,15 @@ legacy `aperture_mode="auto"` policy (composite above 20 degrees); request
 `aperture_mode="coherent"` for full-circle coherent formation, or explicitly
 select `reconstruction="backprojection"`. Every composite sublook
 respects a 10-degree angular bound, including acquisitions whose angular density
-changes. Regular strided angular selections form a band; disconnected physical
-sectors form separate images. Sectors that meet at 0/360 or ±180 degrees are one
-aperture and form one image. An isolated sector produces an actionable error.
+changes. Consecutive looks overlap by at least 75%, or as far as the azimuth
+spacing allows: the taper fades each look to zero at its ends, so a broadside
+flash between two looks that only touched would almost disappear. With Hanning,
+a flash at least 3 degrees wide reads within about 1 dB wherever it falls, away
+from the ends of the selected sector. A full-circle selection has no ends; its
+looks continue through 0/360. Regular strided angular selections form a band;
+disconnected physical sectors form separate images. Sectors that meet at 0/360
+or ±180 degrees are one aperture and form one image. An isolated sector produces
+an actionable error.
 Composite grid size is configurable from 32 to 4096 pixels per side. Scene bounds
 crop the retained result but do not reduce the full coherent FFT or add resolution.
 Frequency-band controls display the dataset's own units and acquired bounds.

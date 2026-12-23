@@ -4,7 +4,7 @@ from __future__ import annotations
 import numpy as np
 
 C0 = 299_792_458.0
-ENGINE_VERSION = "2.5.0"
+ENGINE_VERSION = "2.6.0"
 
 
 def cartesian_support_scale(theta, frequency_hz):
