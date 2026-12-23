@@ -1,0 +1,12 @@
+{
+  "id": "G2D-0081",
+  "revision": 1,
+  "sequence": 3,
+  "actor": "cloud",
+  "expected": "4a6aadac9bc88dfb216442644149c48be66ea06d7a7fa22a627c922ef3707005",
+  "state": "completed",
+  "at": "2026-12-23T21:55:43Z",
+  "summary": "Cloud · Inverse research complete. Evidence is pinned for review after independent case selection. No release or production change.",
+  "evidence": "https://github.com/14cole/20261028_GRIM/blob/eb8a4a8f9faaa894ebf7ef648deabfccf0cf80a9/orchestration/evidence/records/cloud/G2D-0081-v001-scorecard.md",
+  "next": "Reconcile 0078, 0079 and 0080 at their own checkpoints before any integration decision."
+}

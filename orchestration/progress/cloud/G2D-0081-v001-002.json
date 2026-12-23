@@ -1,0 +1,12 @@
+{
+  "id": "G2D-0081",
+  "revision": 1,
+  "sequence": 2,
+  "actor": "cloud",
+  "expected": "3165c0fdb6ae65ba62db123f3b242ef9112b1480e26520a196f841bb71534cbd",
+  "state": "submitted",
+  "at": "2026-12-23T21:55:43Z",
+  "summary": "Cloud · Independent FMM comparisons submitted. Includes a same-mesh 17984-unknown direct reference, all-row checks on smaller systems, analytic convergence and failures.",
+  "evidence": "https://github.com/14cole/20261028_GRIM/blob/eb8a4a8f9faaa894ebf7ef648deabfccf0cf80a9/orchestration/evidence/records/cloud/G2D-0081-v001-scorecard.md",
+  "next": "Check pinned results and keep independent assignments separate."
+}

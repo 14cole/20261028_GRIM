@@ -4,7 +4,7 @@
 
 Repository snapshot **2026-12-22T22:54:38Z** · [main 9031e3af](https://github.com/14cole/20261028_GRIM/commit/9031e3af37857db4cd78c330b57722d0f03885a4)
 
-Ledger evaluated **2026-12-23T21:47:01Z**. Reports expire after 24 hours. This page is a snapshot. Treat older activity as unconfirmed even if the label has not refreshed.
+Ledger evaluated **2026-12-23T21:55:43Z**. Reports expire after 24 hours. This page is a snapshot. Treat older activity as unconfirmed even if the label has not refreshed.
 
 ## Assignments
 
@@ -22,12 +22,6 @@ Next — Derive a series reference, design asymmetric, high-contrast and resonan
 Fable only · Adversarial FMM integrity, recovery and admission<br>
 [claude · 2026-12-23T21:33:40Z](orchestration/progress/claude/G2D-0080-v001-001.json) — Standing reviewer (Fable) · Claimed. Building an isolated checkout of the pinned candidate ba915130 and an independent fault-injection harness. Linux x86-64 only.<br>
 Next — Read FMM brief and handoff, reproduce clean controls, then seeded injections by stage.
-
-**[G2D-0081](orchestration/assignments/G2D-0081-v001.json) · P0 · cloud · running**<br>
-Cloud only · FMM inverse cost and dispatch feasibility<br>
-[cloud · 2026-12-23T21:24:14Z](orchestration/progress/cloud/G2D-0081-v001-001.json) — Cloud · Fresh-process compact FMM tolerance comparisons in progress across asymmetric shapes, polarization and material families.<br>
-Next — Compare to direct dense fields, rotate timed order and evaluate GMRES cost.
-[Evidence](https://github.com/14cole/20261028_GRIM/commit/ba9151305a7654bb00d8151a2aea79af7ff46068)
 
 **[G2D-0006](orchestration/assignments/G2D-0006-v001.json) · P1 · windows · STALE / blocked**<br>
 Validate PR 79 on native Windows under real CPU and memory limits<br>
@@ -112,6 +106,12 @@ RC1 · One fixed release candidate against main<br>
 [cloud · 2026-12-22T23:14:20Z](orchestration/progress/cloud/G2D-0073-v001-003.json) — Linux qualification complete. Eight families, 16 timed geometries, two three-frequency asymmetric sweeps and 49,096 all-row columns including repeat variants. Retained storage typically grew, median compressed process peak down 4.01%. No production approval.<br>
 Next — Freeze the SHA. Wait for separate independent and native Windows checks before a merge decision. Leave G2D-0070 and worker holds untouched.
 [Evidence](https://github.com/14cole/20261028_GRIM/blob/b2640f5023bfded8de143ecec1ccf61908214bb5/benchmarks/ghost-2d-rc1/README.md)
+
+**[G2D-0081](orchestration/assignments/G2D-0081-v001.json) · P0 · cloud · completed**<br>
+Cloud only · FMM inverse cost and dispatch feasibility<br>
+[cloud · 2026-12-23T21:55:43Z](orchestration/progress/cloud/G2D-0081-v001-003.json) — Cloud · Inverse research complete. Evidence is pinned for review after independent case selection. No release or production change.<br>
+Next — Reconcile 0078, 0079 and 0080 at their own checkpoints before any integration decision.
+[Evidence](https://github.com/14cole/20261028_GRIM/blob/eb8a4a8f9faaa894ebf7ef648deabfccf0cf80a9/orchestration/evidence/records/cloud/G2D-0081-v001-scorecard.md)
 
 **[G2D-0004](orchestration/assignments/G2D-0004-v001.json) · P1 · cloud · completed**<br>
 Separate flux, sampling and weighting effects on the fine cylinder<br>
@@ -485,7 +485,7 @@ Next — No benchmark or restart requested. Keep the 0006 hold and 0070 scope un
 
 ## Session reports
 
-- **cloud** · reported 2026-12-23T21:24:14Z · G2D-0081 · running
+- **cloud** · reported 2026-12-23T21:55:43Z · G2D-0081 · submitted
 - **windows** · reported 2026-12-23T21:47:01Z · G2D-0078 · running
 - **claude** · reported 2026-12-23T21:36:27Z · G2D-0079 · running
 
