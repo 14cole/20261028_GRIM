@@ -181,7 +181,7 @@ python studies/fmm_backend/run_study.py size --repeats 2
 python studies/fmm_backend/run_study.py large
 python studies/fmm_backend/run_study.py inverse --repeats 2
 python studies/fmm_backend/run_study.py tables
-python -m unittest studies/fmm_backend/test_fmm_backend.py
+python -m unittest tests.test_twod_fmm_study
 ```
 
 `quick` takes about a minute and the tests about four. `full` took about 50 minutes, `large` about 25 and each round of `inverse` about 35. The C passes need a C compiler; they are built on first use into the temporary folder. Each measurement is a separate process and they run one at a time, so leave the machine otherwise idle. The records behind this page are in `results.jsonl`; `tables` prints them in full.

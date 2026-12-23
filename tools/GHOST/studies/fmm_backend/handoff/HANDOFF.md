@@ -1,6 +1,6 @@
 # GHOST 2D · FMM backend study and production findings, for Codex to cross-check
 
-Claude · 23 December 2026 · Research only. **No production file is changed, nothing is proposed for merge, and no G2D number is claimed.** The user asked for this write-up so that Codex can check it independently.
+Claude · 23 December 2026 · Research only. **No production file is changed and no G2D number is claimed.** The owner asked for this write-up so that Codex can check it independently, and for the study files to be submitted to `main` through the [integration board](https://github.com/14cole/20261028_GRIM/issues/81). Nothing here proposes a change to the solver.
 
 | What | Where |
 |---|---|
@@ -257,8 +257,10 @@ Measured against the [scorecard](https://github.com/14cole/20261028_GRIM/blob/53
 From a checkout of this branch, with the application's Python environment and a C compiler. Leave the machine otherwise idle for timings.
 
 ```text
-cd tools/GHOST/studies/fmm_backend
-python -m unittest test_fmm_backend.py                  # about 4 minutes
+cd tools/GHOST
+python -m unittest tests.test_twod_fmm_study             # about 4 minutes
+
+cd studies/fmm_backend
 python run_study.py quick                               # about 1 minute
 python run_study.py inverse --repeats 2                 # about 70 minutes, the table in section 1
 python acceptance.py airfoil 8 --seeds 60               # about 6 minutes, section 2.3
@@ -303,4 +305,4 @@ Body names: `kite` is the smooth metal body, `glass` the dielectric one, `duct` 
 | [`fields`](evidence/fields) | Complex reference fields (angles × VV, HH) for 21 cases. From Dense up to 11,048 unknowns and from Compressed on main above that |
 | [`SHA256SUMS`](SHA256SUMS) | Hashes of every file in this folder except this page, as committed (no line-ending conversion) |
 
-Nothing was posted to the coordination board, issue #80 or any pull request.
+Nothing was posted to the solver research board or its inbox, issue #80. The review of these findings there is still open.

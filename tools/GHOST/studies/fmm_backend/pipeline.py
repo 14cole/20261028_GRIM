@@ -9,12 +9,15 @@ import argparse
 import json
 import os
 from pathlib import Path
-import resource
 import sys
 import time
 from unittest.mock import patch
 
 import numpy as np
+try:
+    import resource
+except ImportError:            # Windows
+    resource = None
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from systems import geometry
@@ -26,6 +29,9 @@ import backend
 
 
 def peak_mib():
+    if resource is None:
+        import psutil
+        return psutil.Process().memory_info().peak_wset/2**20
     return resource.getrusage(resource.RUSAGE_SELF).ru_maxrss/1024
 
 

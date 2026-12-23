@@ -1,8 +1,9 @@
-"""Fast checks of the FMM study code (about a minute).
+"""Checks of the FMM study in studies/fmm_backend (about four minutes, partly skipped without a C compiler).
 
-    python -m unittest studies/fmm_backend/test_fmm_backend.py
+    python -m unittest tests.test_twod_fmm_study      # from the GHOST folder
 """
 from concurrent.futures import ThreadPoolExecutor
+import os
 from pathlib import Path
 import sys
 import unittest
@@ -10,7 +11,7 @@ import unittest
 import numpy as np
 import scipy.linalg as la
 
-sys.path.insert(0, str(Path(__file__).resolve().parent))
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]/'studies'/'fmm_backend'))
 from systems import capture, dense_matrix, study_scope
 from compact import Compact
 import krylov
@@ -19,6 +20,9 @@ import pipeline
 from fmm import FMM
 from precondition import CrossSampler, HODLR, LU
 from toeplitz import Row, Toeplitz
+
+
+COMPILER = native._find_compiler(os.environ.get('CC')) is not None
 
 
 def noise(rng, *shape):
@@ -95,6 +99,7 @@ class Operators(unittest.TestCase):
         self.check('duct', .5, 'TE', degree=3)
 
 
+@unittest.skipUnless(COMPILER, 'Needs a C compiler.')
 class Compiled(unittest.TestCase):
     """native.c against exact matrices and against the Python traversals."""
     def test_products_levels_and_inverse(self):
@@ -161,7 +166,7 @@ class Groupings(unittest.TestCase):
 class WholeSweep(unittest.TestCase):
     def test_production_gate_and_dense_fields(self):
         _, wanted = pipeline.run('kite', .8, 'dense', 40)
-        for profile in ('fast', 'lean', 'compiled', 'compact', 'smallest'):
+        for profile in ('fast', 'lean')+('compiled', 'compact', 'smallest')*COMPILER:
             with self.subTest(profile):
                 report, fields = pipeline.run('kite', .8, 'fmm', 40, settings=dict(profile=profile, leaf=60))
                 self.assertTrue(report['gate'])
