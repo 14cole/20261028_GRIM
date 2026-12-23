@@ -1,4 +1,4 @@
-"""Array evaluation of inverse-design grids for PEC-backed reflection.
+"""Array evaluation of inverse-design and thickness grids for PEC reflection.
 
 Neighbouring grid designs share their lower layers. Each block evaluates those
 layers once and broadcasts them under every choice above, instead of cascading
@@ -89,8 +89,23 @@ class InverseGridKernel:
             power = ((reflected.real**2 + reflected.imag**2)
                      / (incident.real**2 + incident.imag**2))
         if not np.all(np.isfinite(power)):
-            raise ValueError('Inverse design produced nonfinite reflection.')
+            raise ValueError('A design in the grid produced nonfinite reflection.')
         return 10.0 * np.log10(np.maximum(power, 1e-30))
+
+    def block_reflection(self, index, check_stop):
+        """Return the block's first design and dB reflection for ``index``'s block.
+
+        The array is (design, condition, tolerance case, frequency), with
+        conditions ordered by polarization and then angle.
+        """
+        start, values = self._block(index)
+        designs = int(np.prod([len(v) for v in values]))
+        loss_db = np.empty((designs, len(self.conditions), len(self.scales), self.nf))
+        for condition, (z0, terms_by_scale) in enumerate(self.conditions):
+            for case, ((thickness_scale, _e, _m), terms) in enumerate(zip(self.scales, terms_by_scale)):
+                check_stop()
+                loss_db[:, condition, case] = self._reflection_db(z0, terms, thickness_scale, values)
+        return start, loss_db
 
     def score(self, index, score_mode, requirement_db, stop_requested):
         """Return score rows from ``index`` to the end of its block.
