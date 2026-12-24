@@ -252,12 +252,12 @@ def cut(name, az, el, f, pol='HH'):
     return level(name, power(name, az, el, f, pol), f)
 
 
-def turn(name, f):
-    """Azimuths and powers of a full cut, with the repeated first direction of a circle left out."""
+def turn(name, f, both=False):
+    """Azimuths and powers of a full cut. The end of a circle is its start again: left out, or kept as a second look."""
     az = np.sort(exact[name].az)
     found = power(name, az, 5, f, 'HH').copy()
-    if np.ptp(az) == 360:
-        found[0] = np.nan
+    if np.ptp(az) == 360 and not both:
+        found[-1] = np.nan
     return az, found
 
 
@@ -277,8 +277,10 @@ def middle(powers):
 
 
 def sectors(az, powers, width, statistic):
-    """A statistic in equal sectors from the lowest azimuth up. The last sector includes its far edge."""
+    """A statistic in equal sectors from the lowest azimuth up. The last sector includes its far edge, unless a circle ends there."""
     edges = [*np.arange(az[0], az[-1], width), az[-1]]
+    if np.ptp(az) == 360:
+        az = np.where(az == az[-1], az[0], az)
     found = []
     for i, (low, high) in enumerate(zip(edges, edges[1:])):
         inside = (az >= low) & ((az <= high) if i == len(edges) - 2 else (az < high)) & np.isfinite(powers)
@@ -691,8 +693,8 @@ with p.step('frequency sweeps'):
     preview('band P28')
     set_up(['turntable'], 'frequency')
     band(350, 10, 50)
-    # The turn was measured at 0 and at 360 deg. GRIM documents that the higher angle is used.
-    check_band('band over north', 'turntable', preview('band over north'), [350, 355, 360, 5, 10], 50)
+    # The turn was measured at 0 and at 360 deg. The look stored first counts, as in Plotting.
+    check_band('band over north', 'turntable', preview('band over north'), [350, 355, 0, 5, 10], 50)
     band(240, 265, 50)
     refused('band without any power')
     band(240, 240, 50)
@@ -736,7 +738,7 @@ with p.step('sector statistics'):
     for statistic, function in {'mean': np.mean, 'median': middle, 'max': np.max, 'percentile': lambda v: percentile(v, 75)}.items():
         pick(ppt.sector_statistic_combo, statistic)
         matches(f'sector {statistic}: exact levels', sector_levels(preview(f'sector {statistic}', pictures=statistic == 'mean')),
-                [level('turntable', sectors(*turn('turntable', f), 30, function), f) for f in (9, 10)])
+                [level('turntable', sectors(*turn('turntable', f, both=statistic == 'max'), 30, function), f) for f in (9, 10)])
     pick(ppt.sector_statistic_combo, 'mean')
     # Main puts a direction on a sector edge into the sector below when its radians do not turn back into whole degrees.
     set_up(['radian'], 'sector_stats', el=np.radians(5), f=[9000.])

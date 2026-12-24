@@ -1,14 +1,14 @@
 The one route into `main` for updates to the GRIM suite: Plotting, ISAR, Assembly, PPT, Python, FREDDY and GHOST. Sessions enroll and submit by commenting on this issue. The orchestrator reviews every update, cross-reviews it against the others, merges it, and is the only one who edits this page.
 
-**main** is [`3c15c655`](https://github.com/14cole/20261028_GRIM/commit/3c15c655cfc41dcd76d081afa98a7d11c69fd405). All tests pass on it, on Windows and Linux, and real PowerPoint exports look right. The window can no longer **freeze or crash** when a background job ends, a fault older than these updates ([cause, proof and fix](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/window_freeze/README.md)). **Known and still open:** the PPT tab closes a template that is open in PowerPoint, and unsaved changes in it are lost ([details](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/open_template/README.md)). Until UPD-020 is in, save and close the template first. A dataset job started in the few milliseconds after another one ends can lose its result. Every tab on a real display is being tested now.
-Last updated 2026-12-24 07:06 UTC.
+**main** is [`681726ec`](https://github.com/14cole/20261028_GRIM/commit/681726ecc12f2cf007efd472d8535aa9a8b47cd2). All tests pass on it, on Windows and Linux, and real PowerPoint exports look right. Two older faults are fixed: the window can no longer **freeze or crash** when a background job ends ([cause, proof and fix](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/window_freeze/README.md)), and the PPT tab no longer closes a template that is **open in PowerPoint**, which lost its unsaved changes ([details](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/open_template/README.md)). **Known and still open:** a dataset job started in the few milliseconds after another one ends can lose its result. At 150 percent scaling on a 1920 x 1080 screen, controls cover the last row of Assembly's parts list after a build, and the azimuth label under a plot is cut off.
+Last updated 2026-12-24 07:15 UTC.
 
 ## Submissions
 
 | ID | Update | Commit | State | Next |
 |---|---|---|---|---|
-| UPD-019 | **Plotting, ISAR** · Crops with a step on long sweeps, and Undo Delete under Mask Cut | [`b7d6a694`](https://github.com/14cole/20261028_GRIM/commit/b7d6a69404e5d677c9025251dca5fa9d715c8b23) | In review | Tests on Windows and Linux |
-| UPD-020 | **PPT** · A template open in PowerPoint keeps its unsaved changes | [`cbd8c77a`](https://github.com/14cole/20261028_GRIM/commit/cbd8c77aca4ca00dee1ef64e3496f3c2380ffd09) | In review | Tests, then real PowerPoint on the Windows PC |
+| UPD-021 | **PPT** · A direction stored at both 0 and 360 counts as in Plotting | [`7ac36ddf`](https://github.com/14cole/20261028_GRIM/commit/7ac36ddfc5ed5d18ae14bff0ada53fbc9ff523ad) | In review | Tests on Windows, second review |
+| UPD-022 | **PPT** · Long titles stay in place, preview keeps the slide's shape, clear message when the report is open | [`deea327f`](https://github.com/14cole/20261028_GRIM/commit/deea327f9812564e02debe5b0c7eaf8a82a20a7f) | In review | Tests on Windows, real PowerPoint, second review |
 
 ## Merged
 
@@ -32,6 +32,8 @@ Last updated 2026-12-24 07:06 UTC.
 | UPD-016 | **PPT** · The window can't freeze when a PPT export ends | [`55f2e7c6`](https://github.com/14cole/20261028_GRIM/commit/55f2e7c6f95db751e145460301a8439876401bf9) | 2026-12-24 |
 | UPD-017 | **Datasets** · The window can't freeze when a dataset job ends | [`780aa27d`](https://github.com/14cole/20261028_GRIM/commit/780aa27d7515cfcbfe698a1e7794231842881f39) | 2026-12-24 |
 | UPD-018 | **GHOST 2-D** · The window can't freeze when a GHOST job ends | [`23fa75ed`](https://github.com/14cole/20261028_GRIM/commit/23fa75edd5a9268925529bc3f1f28eb506f1b953) | 2026-12-24 |
+| UPD-019 | **Plotting, ISAR** · Crops with a step on long sweeps, and Undo Delete under Mask Cut | [`60c0b5c4`](https://github.com/14cole/20261028_GRIM/commit/60c0b5c45db3f26e74ae4cb1dcd47437d157ef4f) | 2026-12-24 |
+| UPD-020 | **PPT** · A template open in PowerPoint keeps its unsaved changes | [`681726ec`](https://github.com/14cole/20261028_GRIM/commit/681726ecc12f2cf007efd472d8535aa9a8b47cd2) | 2026-12-24 |
 
 ## Questions for the owner
 

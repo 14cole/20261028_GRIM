@@ -3,11 +3,11 @@
   "owner": "14cole",
   "issue": 81,
   "orchestrator": "session_01YC27BySNZF5STHbhBWsmgS",
-  "updated": "2026-12-24 07:06 UTC",
-  "published": "bef88f5e03dcb66ec741f5348751906f57c98b5cfc10405a91b2ba2fc3caa35f",
+  "updated": "2026-12-24 07:15 UTC",
+  "published": "3c6fe429f31a068f3fd865bbb0717997b150e789fc78c1ee231c264c8fc92adf",
   "main": {
-    "sha": "3c15c655cfc41dcd76d081afa98a7d11c69fd405",
-    "checks": "All tests pass on it, on Windows and Linux, and real PowerPoint exports look right. The window can no longer **freeze or crash** when a background job ends, a fault older than these updates ([cause, proof and fix](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/window_freeze/README.md)). **Known and still open:** the PPT tab closes a template that is open in PowerPoint, and unsaved changes in it are lost ([details](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/open_template/README.md)). Until UPD-020 is in, save and close the template first. A dataset job started in the few milliseconds after another one ends can lose its result. Every tab on a real display is being tested now."
+    "sha": "681726ecc12f2cf007efd472d8535aa9a8b47cd2",
+    "checks": "All tests pass on it, on Windows and Linux, and real PowerPoint exports look right. Two older faults are fixed: the window can no longer **freeze or crash** when a background job ends ([cause, proof and fix](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/window_freeze/README.md)), and the PPT tab no longer closes a template that is **open in PowerPoint**, which lost its unsaved changes ([details](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/open_template/README.md)). **Known and still open:** a dataset job started in the few milliseconds after another one ends can lose its result. At 150 percent scaling on a 1920 x 1080 screen, controls cover the last row of Assembly's parts list after a build, and the azimuth label under a plot is cut off."
   },
   "owner_questions": [
     "May the Plotting session fix the dataset job that can lose its result? It asks this in its own session and has a tried fix. The orchestrator recommends yes."
@@ -318,10 +318,12 @@
       "title": "Crops with a step on long sweeps, and Undo Delete under Mask Cut",
       "branch": "claude/great-wozniak-0th2pz",
       "sha": "b7d6a69404e5d677c9025251dca5fa9d715c8b23",
-      "state": "In review",
-      "next": "Tests on Windows and Linux",
+      "state": "Merged",
+      "next": "",
       "comment": 8024052246,
-      "base": "3c15c655cfc41dcd76d081afa98a7d11c69fd405"
+      "base": "3c15c655cfc41dcd76d081afa98a7d11c69fd405",
+      "merge": "60c0b5c45db3f26e74ae4cb1dcd47437d157ef4f",
+      "merged_on": "2026-12-24"
     },
     {
       "id": "UPD-020",
@@ -330,10 +332,36 @@
       "title": "A template open in PowerPoint keeps its unsaved changes",
       "branch": "claude/friendly-knuth-08ztft",
       "sha": "cbd8c77aca4ca00dee1ef64e3496f3c2380ffd09",
-      "state": "In review",
-      "next": "Tests, then real PowerPoint on the Windows PC",
+      "state": "Merged",
+      "next": "",
       "comment": 8024237438,
+      "base": "3c15c655cfc41dcd76d081afa98a7d11c69fd405",
+      "merge": "681726ecc12f2cf007efd472d8535aa9a8b47cd2",
+      "merged_on": "2026-12-24"
+    },
+    {
+      "id": "UPD-021",
+      "area": "PPT",
+      "session": "PPT tab, session_01YC27C1qqFzfQfMrMZYAsyS",
+      "title": "A direction stored at both 0 and 360 counts as in Plotting",
+      "branch": "claude/friendly-knuth-08ztft",
+      "sha": "7ac36ddfc5ed5d18ae14bff0ada53fbc9ff523ad",
+      "state": "In review",
+      "next": "Tests on Windows, second review",
+      "comment": 8024494265,
       "base": "3c15c655cfc41dcd76d081afa98a7d11c69fd405"
+    },
+    {
+      "id": "UPD-022",
+      "area": "PPT",
+      "session": "PPT tab, session_01YC27C1qqFzfQfMrMZYAsyS",
+      "title": "Long titles stay in place, preview keeps the slide's shape, clear message when the report is open",
+      "branch": "claude/friendly-knuth-08ztft",
+      "sha": "deea327f9812564e02debe5b0c7eaf8a82a20a7f",
+      "state": "In review",
+      "next": "Tests on Windows, real PowerPoint, second review",
+      "comment": 8024608112,
+      "base": "cbd8c77aca4ca00dee1ef64e3496f3c2380ffd09"
     }
   ],
   "waiting": [
@@ -384,7 +412,11 @@
     8024052246,
     8024202239,
     8024202615,
-    8024237438
+    8024237438,
+    8024437641,
+    8024438054,
+    8024494265,
+    8024608112
   ],
   "owner_decisions": [
     "UPD-002: FREDDY refuses oblique TE through a magnetic directional layer and explains why (2026-12-23).",
