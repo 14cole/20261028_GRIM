@@ -28,17 +28,17 @@ class GeometryChecks(unittest.TestCase):
         angles = list(range(0, 360, 45))
         # Complex monostatic samples at 0.5 GHz, from 0 to 180 degrees in
         # 45-degree steps. These are regression references, renewed when the
-        # corner panels changed from halves to fifths of their neighbours.
-        # Against two converged meshes (P2 and P3, 4300 unknowns, apart by
-        # 7e-6) the largest error fell from 1.5e-4 to 7.2e-5 in VV and from
-        # 1.6e-4 to 2.4e-5 in HH.
+        # corner panels changed from halves to fifths of their neighbours,
+        # except where the coating ends on metal. Against two converged meshes
+        # (P2 and P3, 4600 unknowns, apart by 2.5e-6) the largest error fell
+        # from 1.5e-4 to 7.1e-5 in VV and from 1.6e-4 to 1.4e-4 in HH.
         expected = {
-            'VV': [-.233039085635362-.187360983226346j, -2.467823178040438+.636263815126763j,
-                   3.784572079996069-7.007409713404664j, 1.652744359683787+2.268434501636195j,
-                   -.239698350421202+.187427461877318j],
-            'HH': [1.959336660318778+.114770735171938j, 2.403055022510824-.029732681102046j,
-                   1.179820599972282+5.881464894443854j, -.912174360948165-2.429365953889500j,
-                   1.961907286074495+.030405067202070j],
+            'VV': [-.233039061882297-.187360951023091j, -2.467823002107527+.636264386237336j,
+                   3.784571889281592-7.007410198141531j, 1.652744280263877+2.268434451339588j,
+                   -.239698235875880+.187427409952930j],
+            'HH': [1.959332072778336+.114774874574451j, 2.403065414887282-.029740683281924j,
+                   1.179784926488286+5.881414412711496j, -.912233516135067-2.429278979439397j,
+                   1.961828083657981+.030312486471493j],
         }
         opts = dict(factorization='dense', basis_order=1, angle_batch_size=3,
                     mesh_strategy='global', assembly_threads=1, blas_threads=1)
@@ -72,12 +72,12 @@ class GeometryChecks(unittest.TestCase):
         self.assertTrue(result['metadata']['quality_gate']['passed'])
         # Global N=-10 at the two axial aspects and broadside, renewed with the
         # P1 values above. The largest error over the P1 test's angles fell from
-        # 2.9e-5 to 8.6e-6 in VV and from 1.0e-4 to 7.1e-5 in HH.
+        # 2.9e-5 to 8.8e-6 in VV and stayed at 1.1e-4 in HH.
         expected = {
-            'VV': [-.233036822797620-.187361728153846j, 3.784542920426185-7.007462641784874j,
-                   -.239696714807653+.187427425883778j],
-            'HH': [1.959349170717430+.114765829392309j, 1.179810785831925+5.881439263798343j,
-                   1.961870634941696+.030365949825939j],
+            'VV': [-.233036822138195-.187361728805480j, 3.784542934708730-7.007462611987662j,
+                   -.239696715166264+.187427426197238j],
+            'HH': [1.959347231832993+.114766624298550j, 1.179805192307722+5.881419082278954j,
+                   1.961855854435015+.030327508460534j],
         }
         for ch in CHANNELS:
             a = amplitudes(result, ch)

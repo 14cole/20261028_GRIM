@@ -786,12 +786,25 @@ JUNCTION_GRADING_LEVELS = 4
 # wavelength. 0.25 and 0.15 were within 0.06 of these factors; 0.1 was worse
 # for P1 and P2.
 JUNCTION_GRADING_RATIO = 0.2
-# A sheet that ends on a dielectric interface keeps halving: the three-mesh
-# study of sensitive contacts extrapolates over whole numbers of halvings.
-SHEET_CONTACT_GRADING_RATIO = 0.5
+# Halving stays at two contacts with a dielectric. A sheet that ends on an
+# interface: the three-mesh study of sensitive contacts extrapolates over whole
+# numbers of halvings. And an opaque conductor where two media meet, such as the
+# end of a layer: smaller panels there gain nothing with P1 and raised the
+# condition number of strongly magnetic layers up to 20 times, over the limit of
+# the quality gate.
+CONTACT_GRADING_RATIO = 0.5
 # The hp elements are several times longer than the P1 panels, and take one
-# more level at every graded end.
+# more level at every graded end. Where media meet on a conductor they do gain:
+# they take fifths, but the innermost one is at most this many halvings smaller
+# than halving would leave it. On six layered bodies the error fell to 0.004 to
+# 0.24 times that of the older stretching. The highest condition number of a
+# layer's end was 1.5e5 on 120 bodies, against 1e6 and more without this limit.
 HP_EXTRA_GRADING_LEVELS = 1
+HP_LAYER_END_EXTRA_HALVINGS = 3
+# A tapered impedance is sampled once per panel, at its centre. Each fifth takes
+# this many panels there, or a law that starts near zero changes too much within
+# one of them.
+TAPER_PANELS_PER_LEVEL = 3
 JUNCTION_GRADING_CONTRAST = 4.0
 # Fixed levels only shrink the first-order term. With the ratio 0.5 (innermost
 # panel h/16), on the PEC|75-20j circle the TM error ratio per doubling decays 4.1, 3.5, 2.4,
@@ -908,8 +921,11 @@ def _boundary_condition_junctions(segments, meters_scale: 'float', materials,
     return junctions
 
 
-def _grade_toward_junctions(pts, junctions, wavelength=None, extra_levels=0):
-    """Split the end panels of a primitive geometrically toward junction vertices."""
+def _grade_toward_junctions(pts, junctions, wavelength=None, extra_levels=0, per_level=1):
+    """Split the end panels of a primitive geometrically toward junction vertices.
+
+    ``per_level`` panels share each level.
+    """
 
     pts = [np.asarray(point, dtype=float) for point in pts]
     if len(pts) < 2 or not junctions:
@@ -926,7 +942,7 @@ def _grade_toward_junctions(pts, junctions, wavelength=None, extra_levels=0):
 
     def fractions(first, second):
         levels = _junction_grading_levels(float(np.linalg.norm(second - first)), wavelength, extra_levels)
-        return [JUNCTION_GRADING_RATIO ** level for level in range(levels, 0, -1)]
+        return [JUNCTION_GRADING_RATIO ** (step / per_level) for step in range(levels * per_level, 0, -1)]
     if at_start:
         pts = [pts[0]] + [pts[0] + (pts[1] - pts[0]) * f for f in fractions(pts[0], pts[1])] + pts[1:]
     if at_end:
@@ -982,9 +998,11 @@ _SHARP_EXPONENT_SAMPLES = 512
 
 
 class _SharpVertices(dict):
-    """Welded vertex key -> (exponent nu, coarsest end panel s, sensitive contact, sheet on a dielectric).
+    """Welded vertex key -> (exponent nu, coarsest end panel s, sensitive contact, kind of contact).
 
-    Queried with ``at(point)``. ``smooth_at(point)`` tells the vertices of
+    The kind is 'sheet' where a sheet meets a dielectric, 'layer' where two or
+    more media meet on an opaque conductor, and '' elsewhere. Queried with
+    ``at(point)``. ``smooth_at(point)`` tells the vertices of
     conductors and sheets alone where the field is not singular at all, such as
     the inner corners of a cavity.
     """
@@ -1233,7 +1251,12 @@ def _sharp_vertices(edges, materials, frequencies_ghz) -> '_SharpVertices':
                             exponent = min(exponent, screen)
                     nu = min(nu, exponent)
         if nu < SHARP_GRADING_MAX_EXPONENT - 1.0e-9:
-            result[key] = (nu, scale, sensitive, 1 in types and _has_dielectric_interface(types))
+            kind = ''
+            if 1 in types and _has_dielectric_interface(types):
+                kind = 'sheet'
+            elif any(walled and len({m for _, m in run}) > 1 for walled, run in arcs):
+                kind = 'layer'
+            result[key] = (nu, scale, sensitive, kind)
         elif nu > 1.0 - 1.0e-6 and not _has_dielectric_interface(types):
             result.smooth.add(key)
     return result
@@ -1244,14 +1267,18 @@ def _outgoing(edge, at_start: 'bool') -> 'np.ndarray':
     return (p1 - p0) / length if at_start else (p0 - p1) / length
 
 
-def _grade_primitive_ends(pts, junctions, sharp, wavelength=None, contact_coarsening=0, extra_levels=0):
-    """Junction grading plus sharp-vertex grading of one primitive's end panels."""
+def _grade_primitive_ends(pts, junctions, sharp, wavelength=None, contact_coarsening=0, extra_levels=0,
+                          per_level=1):
+    """Junction grading plus sharp-vertex grading of one primitive's end panels.
+
+    ``extra_levels`` is for the hp elements, ``per_level`` for tapered impedances.
+    """
 
     pts = [np.asarray(point, dtype=float) for point in pts]
     start_sharp = sharp.at(pts[0]) if sharp else None
     end_sharp = sharp.at(pts[-1]) if sharp else None
     if start_sharp is None and end_sharp is None:
-        return _grade_toward_junctions(pts, junctions, wavelength, extra_levels) if junctions else pts
+        return _grade_toward_junctions(pts, junctions, wavelength, extra_levels, per_level) if junctions else pts
     if isinstance(junctions, _JunctionVertices):
         start_j, end_j = junctions.at(pts[0]), junctions.at(pts[-1])
     else:
@@ -1259,15 +1286,22 @@ def _grade_primitive_ends(pts, junctions, sharp, wavelength=None, contact_coarse
         end_j = bool(junctions) and _linear_node_snap_key(pts[-1]) in junctions
 
     def ratio(vertex):
-        return SHEET_CONTACT_GRADING_RATIO if vertex is not None and vertex[3] else JUNCTION_GRADING_RATIO
+        halved = vertex is not None and (vertex[3] == 'sheet' or vertex[3] == 'layer' and not extra_levels)
+        return CONTACT_GRADING_RATIO if halved else JUNCTION_GRADING_RATIO
 
     def levels(junction, vertex, end_panel):
-        count = _junction_grading_levels(end_panel, wavelength, extra_levels) if junction else 0
-        if vertex is not None:
-            nu, scale, sensitive, _ = vertex
-            count = max(count, _sharp_grading_levels(nu, end_panel, scale, wavelength, sensitive,
-                                                     contact_coarsening, ratio(vertex), extra_levels))
-        return count
+        def count(ratio, extra):
+            number = _junction_grading_levels(end_panel, wavelength, extra) if junction else 0
+            if vertex is not None:
+                nu, scale, sensitive, _ = vertex
+                number = max(number, _sharp_grading_levels(nu, end_panel, scale, wavelength, sensitive,
+                                                           contact_coarsening, ratio, extra))
+            return number
+        number = count(ratio(vertex), extra_levels)
+        if vertex is not None and vertex[3] == 'layer' and extra_levels:
+            smallest = 0.5 ** (count(CONTACT_GRADING_RATIO, 0) + HP_LAYER_END_EXTRA_HALVINGS)
+            number = min(number, _grading_level_limit(1.0, smallest, JUNCTION_GRADING_RATIO))
+        return number
     if len(pts) == 2 and (start_j or start_sharp is not None) and (end_j or end_sharp is not None):
         # One panel graded at both ends is halved first, as at junctions; a
         # primitive too short to need levels from either half stays whole.
@@ -1279,12 +1313,15 @@ def _grade_primitive_ends(pts, junctions, sharp, wavelength=None, contact_coarse
     else:
         first = levels(start_j, start_sharp, float(np.linalg.norm(pts[1] - pts[0])))
         last = levels(end_j, end_sharp, float(np.linalg.norm(pts[-1] - pts[-2])))
+
+    def fractions(vertex, count):
+        # halves are fine enough for a tapered impedance as they are
+        split = 1 if ratio(vertex) == CONTACT_GRADING_RATIO else per_level
+        return [ratio(vertex) ** (step / split) for step in range(count * split, 0, -1)]
     if first:
-        pts = [pts[0]] + [pts[0] + (pts[1] - pts[0]) * ratio(start_sharp) ** level
-                          for level in range(first, 0, -1)] + pts[1:]
+        pts = [pts[0]] + [pts[0] + (pts[1] - pts[0]) * f for f in fractions(start_sharp, first)] + pts[1:]
     if last:
-        pts = pts[:-1] + [pts[-1] + (pts[-2] - pts[-1]) * ratio(end_sharp) ** level
-                          for level in range(1, last + 1)] + [pts[-1]]
+        pts = pts[:-1] + [pts[-1] + (pts[-2] - pts[-1]) * f for f in reversed(fractions(end_sharp, last))] + [pts[-1]]
     return pts
 
 # A wavelength-controlled primitive may exceed the target panel length by this
@@ -2497,7 +2534,7 @@ def _build_panels(
         # long) and where a sheet meets a dielectric. At the inner corners of a
         # conductor the field is smooth, and stretching only lengthens the other
         # elements: it raised the error of a 2 m cavity at 6 GHz from 5e-6 to 1e-4.
-        for key in [key for key, vertex in sharp.items() if vertex[3]]:
+        for key in [key for key, vertex in sharp.items() if vertex[3] == 'sheet']:
             del sharp[key]
         protected = protected_vertices(geometry_snapshot, meters_scale, lambda point: (
             sharp.at(point) is not None or sharp.smooth_at(point) or junctions.at(point)))
@@ -2583,7 +2620,8 @@ def _build_panels(
                 pts = _discretize_primitive(p0, p1, count)
             if junctions or sharp:
                 pts = _grade_primitive_ends(pts, junctions, sharp, wavelength, contact_coarsening,
-                                            HP_EXTRA_GRADING_LEVELS if hp else 0)
+                                            HP_EXTRA_GRADING_LEVELS if hp else 0,
+                                            TAPER_PANELS_PER_LEVEL if law_library.is_tapered_impedance(ibc_flag) else 1)
                 count = len(pts) - 1
             if len(panels) + count > panel_limit:
                 raise ValueError('Discretization exceeds the configured panel limit.')
