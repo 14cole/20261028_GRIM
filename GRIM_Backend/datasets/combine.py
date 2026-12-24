@@ -173,7 +173,8 @@ class GridCombineMixin:
         grids = cls._ensure_grids(grids)
         if len(grids) > np.iinfo(np.uint32).max:
             raise ValueError("too many input grids for stitch contributor counts")
-        grids = match_cross_pol_signs(grids, side_by_side=True)
+        inputs = match_cross_pol_signs(grids, side_by_side=True)
+        sources, grids = grids, [item.labels for item in inputs]
         ref = grids[0]
 
         convention_fields = (
@@ -233,7 +234,7 @@ class GridCombineMixin:
 
         expected_shapes = []
         coherent_missing_phase_count = 0
-        for input_index, grid in enumerate(grids, start=1):
+        for input_index, grid in enumerate(sources, start=1):
             input_phase_wrap = str(
                 (grid.units or {}).get("phase_wrap", "")
             ).strip()
@@ -357,19 +358,19 @@ class GridCombineMixin:
         # Validate each raw-pair contract once, then reconstruct only bounded
         # slices. Raw fields may carry precision absent from display storage.
         field_readers = [
-            grid._bounded_complex_slice_reader(include_authority=True)
-            for grid in grids
+            item.reader(include_authority=True)
+            for item in inputs
         ]
         field_storage_dtypes = [dtype for _reader, dtype, _raw in field_readers]
         if policy in {"power-mean", "coherent-mean"}:
             output_dtype = np.result_type(
-                *[grid.power.dtype for grid in grids],
+                *[grid.power.dtype for grid in sources],
                 *field_storage_dtypes,
                 np.float64,
             )
         else:
             output_dtype = np.result_type(
-                *[grid.power.dtype for grid in grids],
+                *[grid.power.dtype for grid in sources],
                 *field_storage_dtypes,
             )
         itemsize = np.dtype(output_dtype).itemsize
@@ -427,14 +428,10 @@ class GridCombineMixin:
                     )
             mapped_indices.append(indices)
 
-        for grid, indices, (field_reader, _dtype, authoritative) in zip(
-            grids, mapped_indices, field_readers
+        for item, indices, (field_reader, _dtype, authoritative) in zip(
+            inputs, mapped_indices, field_readers
         ):
             az_idx, el_idx, f_idx, p_idx = indices
-            # Derived components: each block slice below reads only that
-            # block of the stored field.
-            incoming_power = grid.power
-            incoming_phase = grid.phase
             pol_block = max(1, min(len(p_idx), _JOIN_MERGE_BLOCK_CELLS))
             freq_block = max(
                 1, min(len(f_idx), _JOIN_MERGE_BLOCK_CELLS // pol_block)
@@ -469,7 +466,8 @@ class GridCombineMixin:
                                 slice(p_start, p_stop),
                             )
                             # One sample read for both components.
-                            block_power, block_phase = grid.power_phase_slice(source)
+                            block_power, block_phase = item.grid.power_phase_slice(source)
+                            block_phase = item.turned_phase(block_phase, source)
                             valid = np.isfinite(block_power)
                             incoming_field = None
                             if policy == "coherent-mean" or authoritative:
@@ -839,7 +837,8 @@ class GridCombineMixin:
         grids = cls._ensure_grids(grids)
         if overlap not in {"error", "first", "last"}:
             raise ValueError("overlap must be 'error', 'first', or 'last'")
-        grids = match_cross_pol_signs(grids, side_by_side=True)
+        inputs = match_cross_pol_signs(grids, side_by_side=True)
+        sources, grids = grids, [item.labels for item in inputs]
         ref = grids[0]
 
         def canonical_json_scalar(value):
@@ -1055,10 +1054,10 @@ class GridCombineMixin:
                 _adopt_clean_arrays=_ADOPT_CLEAN_ARRAYS_TOKEN,
             )
 
-        complex_domain = cls._complex_join_domain(grids)
+        complex_domain = cls._complex_join_domain(sources)
         if complex_domain is not None:
             joined = cls._join_complex_fields(
-                grids, shape, complex_domain, aligned_indices,
+                inputs, shape, complex_domain, aligned_indices,
                 overlap=overlap, max_output_bytes=max_output_bytes,
             )
             return finish({},
@@ -1066,7 +1065,7 @@ class GridCombineMixin:
 
         raw_inputs = []
         preserve_raw_amplitude = True
-        for grid in grids:
+        for grid in sources:
             raw_real = grid.extra.get("rcs_amp_real")
             raw_imag = grid.extra.get("rcs_amp_imag")
             if raw_real is None or raw_imag is None:
@@ -1098,7 +1097,7 @@ class GridCombineMixin:
         if not preserve_raw_amplitude:
             raw_inputs = []
 
-        out_dtype = np.result_type(*[g.power.dtype for g in grids])
+        out_dtype = np.result_type(*[g.power.dtype for g in sources])
         cell_count = 1
         for dimension in shape:
             cell_count *= int(dimension)
@@ -1132,7 +1131,8 @@ class GridCombineMixin:
             if preserve_raw_amplitude else None
         )
 
-        for grid_index, grid in enumerate(grids):
+        for grid_index, item in enumerate(inputs):
+            grid = item.grid
             az_idx, el_idx, f_idx, p_idx = aligned_indices(grid)
 
             # Derived components: each block slice below reads only that
@@ -1178,15 +1178,18 @@ class GridCombineMixin:
                                 slice(p_start, p_stop),
                             )
                             block_power = incoming_power[block_selection]
-                            block_phase = incoming_phase[block_selection]
+                            block_phase = item.turned_phase(
+                                incoming_phase[block_selection], block_selection)
                             if preserve_raw_amplitude:
                                 incoming_raw_real, incoming_raw_imag = raw_inputs[
                                     grid_index
                                 ]
                                 existing_raw_real = joined_raw_real[target]
                                 existing_raw_imag = joined_raw_imag[target]
-                                block_raw_real = incoming_raw_real[block_selection]
-                                block_raw_imag = incoming_raw_imag[block_selection]
+                                block_raw_real, block_raw_imag = (
+                                    item.turned(values[block_selection], block_selection)
+                                    for values in (incoming_raw_real, incoming_raw_imag)
+                                )
 
                             both = np.isfinite(existing_power) & np.isfinite(block_power)
                             power_conflict = both & ~np.isclose(
@@ -1318,7 +1321,7 @@ class GridCombineMixin:
         return domains.pop() if len(domains) == 1 else None
 
     @classmethod
-    def _join_complex_fields(cls, grids, shape, domain, aligned_indices, *,
+    def _join_complex_fields(cls, inputs, shape, domain, aligned_indices, *,
                              overlap, max_output_bytes):
         """Merge canonical complex inputs into one field without power/phase.
 
@@ -1331,7 +1334,7 @@ class GridCombineMixin:
         """
         # Raw solver fields keep their stored precision: crop, flip and the
         # other exact rearrangements do, so a crop-then-join must as well.
-        out_dtype = np.result_type(*[grid._complex.dtype for grid in grids])
+        out_dtype = np.result_type(*[item.grid._complex.dtype for item in inputs])
         itemsize = np.dtype(out_dtype).itemsize
         cell_count = 1
         for dimension in shape:
@@ -1348,14 +1351,14 @@ class GridCombineMixin:
             )
         joined = allocate_result(shape, out_dtype, fill=np.nan + 1j * np.nan)
 
-        for grid in grids:
-            az_idx, el_idx, f_idx, p_idx = aligned_indices(grid)
+        for item in inputs:
+            az_idx, el_idx, f_idx, p_idx = aligned_indices(item.grid)
             if domain == "raw_field":
-                def read_block(selection, field=grid._complex):
-                    return field[selection]
+                def read_block(selection, item=item):
+                    return item.turned(item.grid._complex[selection], selection)
             else:
                 # The rcs_slice samples, legacy arrays validated once per input.
-                read_block = grid._bounded_complex_slice_reader()[0]
+                read_block = item.reader()[0]
             pol_block = max(1, min(len(p_idx), _JOIN_MERGE_BLOCK_CELLS))
             freq_block = max(1, min(len(f_idx), _JOIN_MERGE_BLOCK_CELLS // pol_block))
             remaining = max(1, _JOIN_MERGE_BLOCK_CELLS // (pol_block * freq_block))

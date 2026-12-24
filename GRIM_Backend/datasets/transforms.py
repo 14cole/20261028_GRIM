@@ -552,7 +552,7 @@ def coherent_divide(
         operation="coherent division",
         labels=("numerator", "denominator"),
     )
-    numerator, denominator = match_cross_pol_signs((numerator, denominator))
+    _, matched = match_cross_pol_signs((numerator, denominator))
     shape = tuple(int(value) for value in numerator.power.shape)
     raw_response = (
         numerator._complete_authoritative_raw_arrays() is not None
@@ -577,7 +577,8 @@ def coherent_divide(
     result_field = allocate_result(shape, complex_dtype)
     # Validate legacy arrays once per input, not once per tile.
     read_numerator, _dtype = numerator._bounded_complex_slice_reader()
-    read_denominator, _dtype = denominator._bounded_complex_slice_reader()
+    read_denominator, _dtype = matched.reader()
+    denominator = matched.labels
 
     working_bytes_per_cell = (
         3 * complex_dtype.itemsize + real_dtype.itemsize + 3
