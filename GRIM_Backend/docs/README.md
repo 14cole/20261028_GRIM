@@ -1354,7 +1354,10 @@ their named layouts. Only styling or graphics placed on the master/layout are
 inherited. When a named custom layout supplies a title placeholder, GRIM fills
 that placeholder without replacing its master typography or placement, and
 only reduces the font size of a title that would overflow it;
-layouts without one use the documented GRIM title rectangle. Legend and plot
+layouts without one use the documented GRIM title rectangle. Keep the title
+placeholder above 1.05 in from the top of the slide, where GRIM's legend and
+plots begin. The title boxes of PowerPoint's own designs often reach lower, and
+**Check PowerPoint and template** tells you if yours does. Legend and plot
 rectangles retain their fixed coordinates. Report any desired coordinate
 changes after tuning the examples.
 
