@@ -1,7 +1,9 @@
-"""Check that the window, not the job's own thread, deletes a finished dataset job.
+"""Check how a dataset job ends.
 
-A job that deletes itself in its own thread can freeze GRIM. The freeze needs
-bad timing, so this checks the thread instead of waiting for one.
+The window, not the job's own thread, must delete it: a job that deletes itself
+in its own thread can freeze GRIM. The freeze needs bad timing, so this checks
+the thread instead of waiting for one. Until the window has cleared the job
+away, no other job may start, or it would be cleared away in its place.
 """
 import os
 from pathlib import Path
@@ -21,7 +23,7 @@ from GRIM_Backend.datasets.grid import RcsGrid
 from GRIM_Backend.ui.app import GrimCutWindow
 
 
-class JobDeletion(unittest.TestCase):
+class JobTestCase(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.app = QApplication.instance() or QApplication([])
@@ -33,6 +35,63 @@ class JobDeletion(unittest.TestCase):
         self.window = GrimCutWindow(settings=QSettings(str(self.folder / "grim.ini"), QSettings.IniFormat))
         self.addCleanup(self.window.deleteLater)
         self.addCleanup(self.window._dispose_native_plot_snapshots)
+
+    def wait(self):
+        deadline = time.monotonic() + 20.0
+        while self.window._background_worker is not None or self.window._background_job_active():
+            self.assertLess(time.monotonic(), deadline, "the job did not end")
+            self.app.processEvents()
+            time.sleep(0.002)
+        self.app.processEvents()
+
+    def save_dataset(self):
+        path = self.folder / "opened.grim"
+        RcsGrid(np.arange(5.0), [0.0], [10.0], ["HH"], rcs=np.ones((5, 1, 1, 1), complex),
+                units={"azimuth": "deg", "elevation": "deg", "frequency": "GHz"}).save(str(path))
+        return str(path)
+
+
+class NextJob(JobTestCase):
+    def end_the_thread_of_a_job(self):
+        """Stop where the thread has ended and the window has not noticed yet."""
+        results = []
+        self.assertTrue(self.window._start_background_callable("First", lambda: "first", results.append))
+        thread = self.window._background_worker_thread
+        thread.quit()
+        self.assertTrue(thread.wait(20_000))
+        return results
+
+    def test_an_operation_waits_until_the_last_job_is_cleared_away(self):
+        results = self.end_the_thread_of_a_job()
+        self.assertFalse(self.window._start_background_callable("Second", lambda: "second", results.append))
+        self.assertIn("First is still running", self.window.status.currentMessage())
+        self.wait()
+        self.assertEqual(results, ["first"])
+        self.assertTrue(self.window._start_background_callable("Second", lambda: "second", results.append))
+        self.wait()
+        self.assertEqual(results, ["first", "second"])
+
+    def test_a_file_dropped_at_that_moment_opens_afterwards(self):
+        self.end_the_thread_of_a_job()
+        self.window._handle_files_dropped([self.save_dataset()])
+        self.wait()
+        self.assertEqual(self.window.table.rowCount(), 1)
+
+    def test_a_thread_that_cannot_start_leaves_the_window_usable(self):
+        with patch("GRIM_Backend.ui.dataset_actions.QThread.start"):
+            self.assertFalse(self.window._start_background_callable("Job", lambda: 1, self.fail))
+        self.assertFalse(self.window._background_job_active())
+        self.assertFalse(self.window.dataset_job_progress.isVisibleTo(self.window))
+        self.assertIn("Job could not start", self.window.status.currentMessage())
+        results = []
+        self.assertTrue(self.window._start_background_callable("Job", lambda: 7, results.append))
+        self.wait()
+        self.assertEqual(results, [7])
+
+
+class JobDeletion(JobTestCase):
+    def setUp(self):
+        super().setUp()
         self.started, self.deleted_by = [], []
         start = self.window._try_start_background_job
 
@@ -47,12 +106,7 @@ class JobDeletion(unittest.TestCase):
         self.addCleanup(watch.stop)
 
     def finish(self):
-        deadline = time.monotonic() + 20.0
-        while self.window._background_worker is not None or self.window._background_job_active():
-            self.assertLess(time.monotonic(), deadline, "the job did not end")
-            self.app.processEvents()
-            time.sleep(0.002)
-        self.app.processEvents()
+        self.wait()
         self.assertEqual(len(self.started), 1)
         self.assertEqual(self.deleted_by, [threading.get_ident()])
 
@@ -77,10 +131,7 @@ class JobDeletion(unittest.TestCase):
         self.finish()
 
     def test_opening_a_file(self):
-        path = self.folder / "opened.grim"
-        RcsGrid(np.arange(5.0), [0.0], [10.0], ["HH"], rcs=np.ones((5, 1, 1, 1), complex),
-                units={"azimuth": "deg", "elevation": "deg", "frequency": "GHz"}).save(str(path))
-        self.window._handle_files_dropped([str(path)])
+        self.window._handle_files_dropped([self.save_dataset()])
         self.finish()
         self.assertEqual(self.window.table.rowCount(), 1)
 
