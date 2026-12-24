@@ -26,6 +26,7 @@ class ProjectStateMixin:
             "f_step": self.f_step_var.get(),
             "backing": self.backing_var.get(),
             "output": self.output_var.get(),
+            "ibc_refine_rows": self.ibc_refine_rows_var.get(),
             "ibc_batch_layer": self.ibc_batch_layer_var.get(),
             "ibc_batch_start": self.ibc_batch_start_var.get(),
             "ibc_batch_stop": self.ibc_batch_stop_var.get(),
@@ -269,6 +270,7 @@ class ProjectStateMixin:
             "mix_unc_mu_pct": self.mix_unc_mu_pct_var,
         }
         bool_vars: dict[str, BooleanVar] = {
+            "ibc_refine_rows": self.ibc_refine_rows_var,
             "uncertainty": self.uncertainty_var,
             "angle_uncertainty": self.angle_uncertainty_var,
             "thk_uncertainty": self.thk_uncertainty_var,

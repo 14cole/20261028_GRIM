@@ -13,6 +13,7 @@ from .compute import (
     compute_stack_impedance_many,
     validate_sweep_coverage,
 )
+from .impedance_rows import MAX_ADDED_ROWS, RefinedRows, refine_impedance_rows
 from .io import write_impedance_batch
 from .sweep_admission import frequency_sweep_count
 
@@ -207,8 +208,14 @@ def export_pec_ibc_thickness_batch(
     *,
     max_total_points: int = MAX_IBC_BATCH_TOTAL_POINTS,
     on_result=None,
+    refine_rows: bool = True,
 ) -> int:
-    """Stage one computed CSV at a time, then atomically publish the batch."""
+    """Stage one computed CSV at a time, then atomically publish the batch.
+
+    With ``refine_rows`` each file also gets the rows its own resonances need
+    for linear interpolation, within the shared ``max_total_points`` budget.
+    ``on_result(item, rows)`` receives the exported ``RefinedRows``.
+    """
 
     if not items:
         raise ValueError("IBC thickness batch is empty.")
@@ -241,27 +248,35 @@ def export_pec_ibc_thickness_batch(
             )
 
     def outputs():
-        for item in items:
+        spare = max_total_points - len(items) * len(frequencies_ghz)
+        for done, item in enumerate(items):
             if item.thickness_in <= 0:
                 raise ValueError("Every IBC batch thickness must be > 0 in.")
             stack = list(loaded_layers)
             stack[layer_index] = replace(
                 selected, thickness_m=item.thickness_in * INCH_TO_M
             )
-            impedance = compute_stack_impedance_many(
-                frequencies_ghz, stack, "pec"
-            )
+            def solve(frequencies):
+                return compute_stack_impedance_many(frequencies, stack, "pec")
+            if refine_rows:
+                result = refine_impedance_rows(
+                    frequencies_ghz, solve,
+                    max_added=min(MAX_ADDED_ROWS, spare // (len(items) - done)))
+                spare -= result.added
+            else:
+                result = RefinedRows(list(frequencies_ghz), list(solve(frequencies_ghz)),
+                                     list(range(len(frequencies_ghz))), 0., 0., 0)
             if on_result is not None:
-                on_result(item, impedance)
+                on_result(item, result)
             rows = [
                 (frequency, value.real, value.imag)
-                for frequency, value in zip(frequencies_ghz, impedance)
+                for frequency, value in zip(result.frequencies, result.impedance)
             ]
             yield item.path, rows
             # The downstream writer has staged this file before resuming the
             # generator. Release the computed vector and row table before the
             # next stack solve starts so adjacent outputs never overlap in RAM.
-            del impedance, rows, stack
+            del result, rows, stack
 
     # The shared writer consumes this generator one file at a time. No
     # destination is published until every thickness has computed and staged;

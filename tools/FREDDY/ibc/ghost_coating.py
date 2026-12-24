@@ -7,6 +7,7 @@ from __future__ import annotations
 import cmath
 import math
 from itertools import islice
+from .impedance_rows import refine_impedance_rows
 from .compute import (C0, compute_stack_impedance_many, compute_angle_metrics_many,
                       ambient_wave_impedance, validate_incidence_angle)
 
@@ -68,14 +69,19 @@ def assess_scalar_coating(frequencies, layers, angles=(0., 15., 30., 45., 60., 7
         if not all(math.isfinite(v) for v in errors):
             raise ValueError("Nonfinite midpoint reflection; refine the frequency grid.")
         midpoint_error = max(errors)
+    exported = refine_impedance_rows(
+        frequencies, lambda f: compute_stack_impedance_many(f, layers, "pec"))
     thickness = sum(layer.thickness_m for layer in layers if not layer.is_sheet)
     report = dict(schema="freddy.ghost.scalar-coating-check.v1", backing="pec",
                 frequency_range_ghz=[frequencies[0],frequencies[-1]], frequency_count=len(frequencies),
                 thickness_m=thickness, reference_surface="outer air/coating interface",
                 free_space_k0d_max=2*math.pi*frequencies[-1]*1e9*thickness/C0,
                 angles=rows, midpoint_absolute_reflection_error_max=midpoint_error,
+                requested_rows_reflection_error_max=exported.before,
+                export_added_rows=exported.added,
+                export_rows_reflection_error_max=exported.after,
                 finite_body_accuracy_certified=False,
-                interpretation="Planar local scalar-IBC assessment only. Does not certify finite-body RCS, curvature, edges, creeping waves, or coupling. Midpoint checks do not exclude unresolved narrow resonances.")
+                interpretation="Planar local scalar-IBC assessment only. Does not certify finite-body RCS, curvature, edges, creeping waves, or coupling. Checks between CSV rows do not exclude unresolved narrow resonances.")
     if include_details:
         report.update(frequencies_ghz=frequencies, sample_angles_deg=angles,
                       error_grids={pol: [list(row) for row in zip(*columns)] for pol, columns in error_columns.items()})
@@ -95,9 +101,11 @@ def coating_report_text(report):
         lines.append(f"{row['angle_deg']:g} / {row['polarization']}: "
                      f"{row['max_absolute_complex_reflection_error']:.4g}; "
                      f"{phase_text}; {row['worst_frequency_ghz']:g} GHz")
-    midpoint = report["midpoint_absolute_reflection_error_max"]
-    if midpoint is not None:
-        lines.append(f"\nCSV midpoint interpolation check, max |delta Gamma| at normal incidence: {midpoint:.4g}.")
+    if report["frequency_count"] > 1:
+        lines.append("\nLinear interpolation between CSV rows, max |delta Gamma| at normal incidence: "
+                     f"{report['requested_rows_reflection_error_max']:.4g} with the requested frequencies; "
+                     f"{report['export_rows_reflection_error_max']:.4g} with the {report['export_added_rows']:,} "
+                     "row(s) that the export adds.")
     lines.extend(["Phase and magnitude errors exclude samples below |Gamma|=1e-6.",
                   "|delta Gamma| is an absolute complex-field difference, not an RCS percent error.",
                   "", report["interpretation"]])

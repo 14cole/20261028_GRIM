@@ -116,6 +116,7 @@ Opening a project clears results. Save plot exports the displayed figure; solver
         ('batch', 'Workflow · export several IBCs', workflow('IBC Batch', [
             'Use Impedance to set the shared frequency sweep and build the stack. Select one bulk layer in IBC Batch.',
             'Set its thickness start/stop/step and unit (in or mm), an output folder, and filename settings. Review the preview count and endpoints.',
+            'Keep Add frequency rows checked so each file stays accurate between rows when GHOST interpolates near a coating resonance. The requested rows are never changed.',
             'Choose Export IBC batch. Existing outputs are listed for replacement confirmation; successful publication produces a nominal broadside PEC-backed IBC per thickness.',
             'Compare reflection, bandwidth, resistance, or reactance in Results. Select a row or thickness, then Use selected IBC for GHOST for the file you intend to attach.'
         ], '<p>The files differ by one layer’s nominal thickness. They are not angle-specific IBCs or tolerance envelopes. Selecting a batch for export does not choose one output automatically for GHOST. A file changed after export must be re-exported before the verified handoff.</p>')),

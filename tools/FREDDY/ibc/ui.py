@@ -569,6 +569,8 @@ from .inverse_results import InverseResultsMixin
 from .analysis_workflow import AnalysisWorkflowMixin, stack_description, tolerance_description
 from .analysis_data import (SweepResult, grid_metrics, impedance_result, reflection_from_impedance,
                             extra_polarization, file_digest, expected_ibc_digest)
+from .impedance_rows import ROW_TOLERANCE, refine_impedance_rows
+from .inverse_performance import band_performance
 
 
 from .project_state import ProjectStateMixin
@@ -596,6 +598,19 @@ def _output_row(
     browse.clicked.connect(browse_cb)
     row_layout.addWidget(browse)
     return row
+
+
+def _refine_rows_check(var: BooleanVar) -> QCheckBox:
+    check = QCheckBox("Add frequency rows where interpolation would change the reflection")
+    check.setToolTip(
+        "GHOST interpolates impedance linearly between CSV rows, which fails "
+        "near a coating resonance. Your requested rows are always kept; rows "
+        "are added only where the interpolated normal-incidence reflection "
+        f"coefficient would be off by more than {ROW_TOLERANCE:g}. "
+        "Applies to PEC-backed exports."
+    )
+    bind_check_box(var, check)
+    return check
 
 
 def _uncertainty_group(enabled_var, t_var, eps_var, mu_var, sync_cb):
@@ -657,6 +672,8 @@ class ImpedanceGui(ProjectStateMixin, AnalysisWorkflowMixin, InverseResultsMixin
         # collapsing a coating onto a Type 2 RCS body.
         self.backing_var = StringVar("pec")
         self.output_var = StringVar("impedance_out.csv")
+        # Shared by Impedance and IBC Batch, like the frequency grid above.
+        self.ibc_refine_rows_var = BooleanVar(True)
         # Nominal IBC batch: one PEC-backed broadside solver CSV per selected-
         # layer thickness. The frequency grid is deliberately shared with the
         # single Impedance mode above.
@@ -1270,6 +1287,10 @@ class ImpedanceGui(ProjectStateMixin, AnalysisWorkflowMixin, InverseResultsMixin
             "not a general one-sided IBC for a closed transmitting body."
         )
         imp_freq_grid.addWidget(self.backing_combo, 1, 1, 1, 3, Qt.AlignLeft)
+        refine_check = _refine_rows_check(self.ibc_refine_rows_var)
+        self.backing_var.valueChanged.connect(
+            lambda value: refine_check.setEnabled(str(value).strip().lower() == "pec"))
+        imp_freq_grid.addWidget(refine_check, 2, 0, 1, 6, Qt.AlignLeft)
         imp_freq_grid.setColumnStretch(5, 1)
         imp_layout.addWidget(imp_freq_group)
 
@@ -1331,6 +1352,8 @@ class ImpedanceGui(ProjectStateMixin, AnalysisWorkflowMixin, InverseResultsMixin
         ibc_batch_freq_grid.addWidget(_entry(self.f_stop_var, 10), 0, 3, Qt.AlignLeft)
         ibc_batch_freq_grid.addWidget(QLabel("Step"), 0, 4, Qt.AlignLeft)
         ibc_batch_freq_grid.addWidget(_entry(self.f_step_var, 10), 0, 5, Qt.AlignLeft)
+        ibc_batch_freq_grid.addWidget(
+            _refine_rows_check(self.ibc_refine_rows_var), 1, 0, 1, 6, Qt.AlignLeft)
         ibc_batch_freq_grid.setColumnStretch(5, 1)
         ibc_batch_layout.addWidget(ibc_batch_freq_group)
 
@@ -1414,6 +1437,7 @@ class ImpedanceGui(ProjectStateMixin, AnalysisWorkflowMixin, InverseResultsMixin
             self.ibc_batch_unit_var,
             self.ibc_batch_output_dir_var,
             self.ibc_batch_prefix_var,
+            self.ibc_refine_rows_var,
         ):
             batch_var.valueChanged.connect(
                 lambda _value: self._refresh_ibc_batch_preview()
@@ -2409,26 +2433,10 @@ class ImpedanceGui(ProjectStateMixin, AnalysisWorkflowMixin, InverseResultsMixin
         mean = sum(values) / len(values)
         return mean, min(values), max(values)
 
-    def _max_contiguous_bandwidth(
-        self,
-        freqs: list[float],
-        values: list[float],
-        threshold: float,
-    ) -> float:
-        if len(freqs) < 2:
-            return 0.0
-        best = 0.0
-        run_start: int | None = None
-        for i, v in enumerate(values):
-            if v <= threshold:
-                if run_start is None:
-                    run_start = i
-            elif run_start is not None:
-                best = max(best, freqs[i - 1] - freqs[run_start])
-                run_start = None
-        if run_start is not None:
-            best = max(best, freqs[-1] - freqs[run_start])
-        return max(best, 0.0)
+    @staticmethod
+    def _widest_band(freqs: list[float], values: list[float], threshold: float) -> float:
+        """Widest passing band in GHz, interpolated as in the Results panel."""
+        return band_performance(freqs, values, threshold, continuous=True).widest_ghz or 0.0
 
     def _summarize_angle_run(
         self,
@@ -2441,18 +2449,15 @@ class ImpedanceGui(ProjectStateMixin, AnalysisWorkflowMixin, InverseResultsMixin
         metal = out["metal_loss_db"]
         air = out["air_loss_db"]
         ins = out["insertion_loss_db"]
-        phase = out["metal_phase_deg"]
         metal_abs = out["metal_absorption_db"]
 
         all_metal = [v for row in metal for v in row]
         all_air = [v for row in air for v in row]
         all_ins = [v for row in ins for v in row]
-        all_phase = [v for row in phase for v in row]
         all_metal_abs = [v for row in metal_abs for v in row]
         metal_mean, metal_min, metal_max = self._stats(all_metal)
         air_mean, air_min, air_max = self._stats(all_air)
         ins_mean, ins_min, ins_max = self._stats(all_ins)
-        phase_mean, phase_min, phase_max = self._stats(all_phase)
         abs_mean, abs_min, abs_max = self._stats(all_metal_abs)
 
         band_threshold = -10.0
@@ -2460,7 +2465,7 @@ class ImpedanceGui(ProjectStateMixin, AnalysisWorkflowMixin, InverseResultsMixin
         best_bw_angle = angles[0]
         for j, a in enumerate(angles):
             row = [metal[i][j] for i in range(len(freqs))]
-            bw = self._max_contiguous_bandwidth(freqs, row, band_threshold)
+            bw = self._widest_band(freqs, row, band_threshold)
             if bw > best_bw:
                 best_bw = bw
                 best_bw_angle = a
@@ -2482,7 +2487,6 @@ class ImpedanceGui(ProjectStateMixin, AnalysisWorkflowMixin, InverseResultsMixin
             f"PEC absorbed power dB mean/min/max: {abs_mean:.3f} / {abs_min:.3f} / {abs_max:.3f}\n"
             f"Air reflection |Γ| dB mean/min/max: {air_mean:.3f} / {air_min:.3f} / {air_max:.3f}\n"
             f"Transmission |S21| dB mean/min/max: {ins_mean:.3f} / {ins_min:.3f} / {ins_max:.3f}\n"
-            f"PEC reflection phase deg mean/min/max: {phase_mean:.3f} / {phase_min:.3f} / {phase_max:.3f}\n"
             f"Best average PEC reflection angle: {best_angle:.2f} deg ({best_angle_score:.3f} dB)\n"
             f"Max contiguous bandwidth with PEC reflection <= {band_threshold:.0f} dB: "
             f"{best_bw:.3f} GHz @ {best_bw_angle:.2f} deg"
@@ -2520,7 +2524,7 @@ class ImpedanceGui(ProjectStateMixin, AnalysisWorkflowMixin, InverseResultsMixin
             if score < best_t_score:
                 best_t_score = score
                 best_t = t_in
-            bw = self._max_contiguous_bandwidth(freqs, column, band_threshold)
+            bw = self._widest_band(freqs, column, band_threshold)
             if bw > best_bw:
                 best_bw = bw
                 best_bw_t = t_in
@@ -2557,9 +2561,8 @@ class ImpedanceGui(ProjectStateMixin, AnalysisWorkflowMixin, InverseResultsMixin
         metal_mean, metal_min, metal_max = self._stats(metal)
         air_mean, air_min, air_max = self._stats(air)
         ins_mean, ins_min, ins_max = self._stats(ins)
-        phase_mean, phase_min, phase_max = self._stats(phase)
         abs_mean, abs_min, abs_max = self._stats(metal_abs)
-        bw10 = self._max_contiguous_bandwidth(sweep, metal, -10.0)
+        bw10 = self._widest_band(sweep, metal, -10.0)
         unc_state = "ON" if uncertainty_enabled else "OFF"
         return (
             f"Mode: frequency sweep ({wave_pol.upper()}, backing={backing}) | Uncertainty: {unc_state}\n"
@@ -2568,7 +2571,7 @@ class ImpedanceGui(ProjectStateMixin, AnalysisWorkflowMixin, InverseResultsMixin
             f"PEC absorbed power dB mean/min/max: {abs_mean:.3f} / {abs_min:.3f} / {abs_max:.3f}\n"
             f"Air reflection |Γ| dB mean/min/max: {air_mean:.3f} / {air_min:.3f} / {air_max:.3f}\n"
             f"Transmission |S21| dB mean/min/max: {ins_mean:.3f} / {ins_min:.3f} / {ins_max:.3f}\n"
-            f"PEC reflection phase deg mean/min/max: {phase_mean:.3f} / {phase_min:.3f} / {phase_max:.3f}\n"
+            f"PEC reflection phase at {sweep[0]:g} / {sweep[-1]:g} GHz: {phase[0]:.1f} / {phase[-1]:.1f} deg (within ±180)\n"
             f"Contiguous bandwidth with PEC reflection <= -10 dB at 0 deg: {bw10:.3f} GHz"
         )
 
@@ -2827,7 +2830,9 @@ class ImpedanceGui(ProjectStateMixin, AnalysisWorkflowMixin, InverseResultsMixin
             self.ibc_batch_preview_label.setText(
                 f"Preflight: {len(plan)} nominal PEC-backed IBC file(s), "
                 f"{frequency_count:,} frequency points each "
-                f"({total_points:,} total rows) — {filenames}"
+                f"({total_points:,} total rows"
+                + (", plus any rows added near resonances" if self.ibc_refine_rows_var.get() else "")
+                + f") — {filenames}"
             )
             if self.ibc_batch_export_btn is not None:
                 self.ibc_batch_export_btn.setText(
@@ -3382,6 +3387,7 @@ class ImpedanceGui(ProjectStateMixin, AnalysisWorkflowMixin, InverseResultsMixin
         sweep: list[float],
         wave_pol: str,
         capture: dict | None = None,
+        refine_rows: bool = False,
     ) -> tuple[int, str]:
         validate_analysis_grid(len(sweep), layer_count=len(loaded_layers),
                                uncertainty=uncertainty.enabled, label="Impedance")
@@ -3394,8 +3400,19 @@ class ImpedanceGui(ProjectStateMixin, AnalysisWorkflowMixin, InverseResultsMixin
                     raise ValueError(f"Layer {i}: anisotropic layer is missing a 90 deg table.")
                 validate_sweep_coverage(sweep, layer.table_90deg, f"layer {i} 90 deg")
 
-        z_nom = compute_stack_impedance_many(sweep, loaded_layers, backing)
+        requested = sweep
+        rows_note = None
+        if refine_rows and backing == "pec":
+            refined = refine_impedance_rows(
+                requested, lambda f: compute_stack_impedance_many(f, loaded_layers, backing))
+            sweep, z_nom, rows_note = refined.frequencies, refined.impedance, refined.note()
+            validate_analysis_grid(len(sweep), layer_count=len(loaded_layers),
+                                   uncertainty=uncertainty.enabled, label="Impedance")
+        else:
+            z_nom = compute_stack_impedance_many(sweep, loaded_layers, backing)
         if capture is not None:
+            capture['frequencies'] = list(sweep)
+            capture['rows_note'] = rows_note
             capture['nominal'] = list(z_nom)
             capture['cases'] = [list(z_nom)]
         scales = build_uncertainty_scales(uncertainty)
@@ -3444,13 +3461,17 @@ class ImpedanceGui(ProjectStateMixin, AnalysisWorkflowMixin, InverseResultsMixin
             uncertainty_note=uncertainty_note,
         )
 
+        # Averages use the requested, evenly spaced sweep: added rows cluster
+        # around resonances and would weight the mean toward them.
         summary = self._summarize_frequency_run(
-            sweep,
+            requested,
             loaded_layers,
             wave_pol,
             envelope_enabled,
             backing,
         )
+        if rows_note:
+            summary += f"\n{rows_note}"
         if uncertainty_path is not None:
             summary += f"\nUncertainty report: {uncertainty_path}"
             summary += f"\n{uncertainty_note}"
@@ -5160,17 +5181,26 @@ class ImpedanceGui(ProjectStateMixin, AnalysisWorkflowMixin, InverseResultsMixin
             # previous unrelated nominal export cannot be attached afterward.
             self.nominal_artifact_cleared.emit()
 
+        refine_rows = self.ibc_refine_rows_var.get()
+
         def worker() -> dict[str, object]:
             loaded_layers = self._load_layers(layer_snapshot)
             import numpy as np
+            # Results compare every file on the shared requested sweep; each
+            # CSV can hold extra rows near its own resonances.
             impedance = np.empty((len(frequencies), len(plan)), dtype=complex)
+            added = [0] * len(plan)
+            unresolved = [0] * len(plan)
             indices = {item.path: i for i, item in enumerate(plan)}
             expected_hashes = [''] * len(plan)
-            def capture(item, values):
-                impedance[:, indices[item.path]] = values
-                expected_hashes[indices[item.path]] = expected_ibc_digest(frequencies, values)
+            def capture(item, rows):
+                index = indices[item.path]
+                impedance[:, index] = np.asarray(rows.impedance)[rows.requested]
+                added[index], unresolved[index] = rows.added, rows.unresolved
+                expected_hashes[index] = expected_ibc_digest(rows.frequencies, rows.impedance)
             count = export_pec_ibc_thickness_batch(
-                plan, loaded_layers, layer_index, frequencies, on_result=capture
+                plan, loaded_layers, layer_index, frequencies, on_result=capture,
+                refine_rows=refine_rows,
             )
             if any(file_digest(item.path) != expected_hashes[i] for i, item in enumerate(plan)):
                 raise ValueError('An exported IBC changed during publication. Re-export before comparing or attaching it.')
@@ -5180,8 +5210,8 @@ class ImpedanceGui(ProjectStateMixin, AnalysisWorkflowMixin, InverseResultsMixin
                 {'TE': {'metal_loss_db': reflection_from_impedance(impedance)}},
                 impedance=impedance, files=[item.path.resolve() for item in plan],
                 file_hashes=expected_hashes, layers=stack_description(layer_snapshot))
-            analysis.summary = f'Exported {count} IBC files to {plan[0].path.parent.resolve()}. Each contains {len(frequencies)} frequency points.\nOnly the selected layer thickness was varied.'
-            return {"count": count, "frequency_count": len(frequencies), "analysis": analysis}
+            return {"count": count, "frequency_count": len(frequencies), "analysis": analysis,
+                    "added": added, "unresolved": unresolved}
 
         def on_success(result: dict[str, object]) -> None:
             # A multi-file batch has no single honest "current" artifact for
@@ -5203,9 +5233,23 @@ class ImpedanceGui(ProjectStateMixin, AnalysisWorkflowMixin, InverseResultsMixin
             detail = first if len(plan) == 1 else f"{first}\nthrough\n{last}"
             message = (
                 f"Wrote {int(result['count'])} nominal PEC-backed IBC CSV(s), "
-                f"each with {int(result['frequency_count'])} frequency points, to:\n"
+                f"each with {int(result['frequency_count'])} requested frequency points, to:\n"
                 f"{folder}\n\n{detail}"
+                "\n\nOnly the selected layer thickness was varied."
             )
+            if any(result['added']):
+                message += (
+                    f"\nAdded up to {max(result['added']):,} rows per file "
+                    f"({sum(result['added']):,} in total) where linear interpolation of "
+                    "the impedance would have changed the reflection. The plots use "
+                    "the requested frequencies."
+                )
+            if any(result['unresolved']):
+                message += (
+                    f"\n{sum(1 for n in result['unresolved'] if n)} file(s) keep an interval "
+                    f"with a reflection-coefficient error above {ROW_TOLERANCE:g}: a very sharp "
+                    "resonance or the row limit. Solve at frequencies listed in the file there."
+                )
             if len(plan) > 1:
                 message += (
                     "\n\nNo one batch file was auto-selected for GHOST; choose "
@@ -5273,6 +5317,7 @@ class ImpedanceGui(ProjectStateMixin, AnalysisWorkflowMixin, InverseResultsMixin
                                    uncertainty=uncertainty.enabled, label="Impedance")
             freqs = make_frequency_sweep(f_start, f_stop, f_step)
             backing = normalize_backing(self.backing_var.get())
+            refine_rows = self.ibc_refine_rows_var.get()
         except Exception as exc:
             messagebox.showerror("Error", str(exc))
             return
@@ -5299,13 +5344,16 @@ class ImpedanceGui(ProjectStateMixin, AnalysisWorkflowMixin, InverseResultsMixin
                 freqs,
                 wave_pol,
                 capture=capture,
+                refine_rows=refine_rows,
             )
-            metrics = compute_angle_metrics_many(freqs, 0., loaded_layers, wave_pol)
-            analysis = impedance_result(freqs, capture, metrics, backing,
+            exported = capture['frequencies']
+            metrics = compute_angle_metrics_many(exported, 0., loaded_layers, wave_pol)
+            analysis = impedance_result(exported, capture, metrics, backing,
                 f'Impedance · {backing.upper()} backing · normal incidence · {freqs[0]:g}–{freqs[-1]:g} GHz · {tolerance_description(uncertainty)}')
             analysis.summary = summary + f'\nExport: {output_path.resolve()}'
             analysis.layers = stack_description(layer_snapshot)
-            return {"count": n, "summary": summary, "analysis": analysis}
+            return {"count": n, "summary": summary, "analysis": analysis,
+                    "rows_note": capture['rows_note']}
 
         def on_success(result: dict[str, object]) -> None:
             self._show_analysis_result('Impedance', result['analysis'])
@@ -5326,6 +5374,8 @@ class ImpedanceGui(ProjectStateMixin, AnalysisWorkflowMixin, InverseResultsMixin
                     f"Wrote {int(result['count'])} nominal solver-compatible "
                     f"frequency points to:\n{output_path}"
                 )
+                if result["rows_note"]:
+                    message += f"\n\n{result['rows_note']}"
             else:
                 message = (
                     f"Wrote {int(result['count'])} nominal free-space-backed "
