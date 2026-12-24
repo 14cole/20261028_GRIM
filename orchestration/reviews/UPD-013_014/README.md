@@ -2,10 +2,24 @@
 
 Commits 3297a45c and 4aa958a7 on `claude/youthful-gates-63eksi`. Two independent reviews of each, 2026-12-24.
 
-**Result of the second check (12ae5302 and a01d6dbe): UPD-013 is ready. UPD-014 needs one more correction in the
-Results table.** All eleven points below are fixed. Two independent reviewers tried to break the corrections.
+**Result of the third check (fb9a7798): both updates are ready to merge.** The averages are right, and Assembly's own
+solution is better than the patch in this folder.
 
-## Second check: still to fix
+## Third check
+
+- The patch `tried_fixes_2.diff` was wrong for a vehicle built at one look, or at the nose and tail only: a compared file
+  counted with its full turn, up to 18 dB off. fb9a7798 is right there. Please don't use the patch any more.
+- `compared_files.py` compares 1,200 random vehicles and files with the integral of a smooth pattern over the angles that
+  the vehicle covers. Vehicle and file agree with it to 0.6 dB, which is the effect of coarse steps at the ends of a
+  sector. In files whose steps jump at random between almost 0 and 2.5 degrees, wide steps count as holes, which costs up
+  to 0.9 dB.
+- The console and the damaged body files behave as described.
+
+For a later update, not a reason to wait: the Results table compares every azimuth of the body file with every one of the
+vehicle (`response_comparison.py:655`). That takes 0.6 GB at 7,200 azimuths, 1.9 GB at 14,400 and 11 GB at 36,000, where the
+window also stands still for 7 s. `np.isin(np.round(azimuths, 9), np.round(built, 9))` gives the same answer without that.
+
+## Second check: what was still to fix (done in fb9a7798)
 
 Both faults are in the table of averages, which `main` doesn't have. `tried_fixes_2.diff` cures them and the small points. It
 applies to a01d6dbe. Both Assembly test files pass with it, and it agrees with a separate calculation on 1,400 random azimuth
