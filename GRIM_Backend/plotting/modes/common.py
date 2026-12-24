@@ -1183,10 +1183,8 @@ class Sector:
         values = np.asarray(values, dtype=float)
         eps = periodic_azimuth.tolerance(self.period)
         if self.modular:
-            stop = self.start + self.width
-            if self.stop_value is not None and self.stop_value < self.start:
-                stop = self.stop_value
-            return periodic_azimuth.in_interval(values, self.start, stop, self.period, closed=self.closed)
+            return periodic_azimuth.in_interval(
+                values, self.start, self.start + self.width, self.period, closed=self.closed)
         offset = values - self.start
         offset = np.where(offset >= -eps, offset, np.inf)
         if self.closed:

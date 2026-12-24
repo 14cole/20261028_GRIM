@@ -6,7 +6,7 @@ import json
 import numpy as np
 
 from GRIM_Backend.datasets.result_storage import (
-    allocate_result, copy_result, resident_result_bytes,
+    allocate_result, copy_result, keeps_precision, resident_result_bytes,
 )
 
 from GRIM_Backend.datasets.operations import dataset_operation, operation_effective_parameters
@@ -687,12 +687,12 @@ class GridArithmeticMixin:
                 with np.errstate(over="ignore", divide="ignore", invalid="ignore"):
                     np.divide(numerator, denominator, out=ratio, where=valid)
                 ratio[~np.isfinite(ratio)] = np.nan
-                if np.any(ratio > np.finfo(dtype).max):
+                if not keeps_precision(ratio, dtype):
                     return None
                 output[selection] = ratio
             return output
 
-        # Single precision ends at 385 dB; a deep null can exceed that.
+        # Single precision covers -379 to 385 dB; a deep null can exceed that.
         output_power = divide(np.result_type(self.power.dtype, other.power.dtype))
         if output_power is None:
             output_power = divide(np.float64)

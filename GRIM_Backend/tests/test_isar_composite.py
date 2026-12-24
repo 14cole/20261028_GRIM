@@ -109,7 +109,7 @@ class Gaps(unittest.TestCase):
         band = composite(self.circle, samples, **options)
         self.assertAlmostEqual(self.far_db(band), self.expected_far_db, delta=0.5)
         self.assertAlmostEqual(level_db(band), 0.0, delta=0.2)
-        self.assertEqual(len(band["isar_metadata_notes"]), notes)
+        self.assertEqual(len(band.get("isar_metadata_notes", ())), notes)
         np.testing.assert_allclose(band["az_values"][[0, -1]], self.circle[[0, -1]])
         used = {index for look in band["composite_sublooks"] for index in look["source_indices"]}
         self.assertFalse(used & set(np.flatnonzero(missing)))
@@ -120,11 +120,35 @@ class Gaps(unittest.TestCase):
         for first, width in ((50.0, 8.0), (51.0, 15.0), (52.5, 30.0), (350.0, 9.0)):
             with self.subTest(first=first, width=width):
                 band = self.check((self.circle >= first) & (self.circle < first + width))
-                self.assertRegex(band["isar_metadata_notes"][0], f"^{2 * width:g} of 721 selected azimuths have no")
+                self.assertRegex(band["isar_metadata_notes"][0], f"^{2 * width:g} of 721 selected azimuths have little or no phase")
 
     def test_a_single_sample_between_two_gaps_is_left_out(self):
         missing = (self.circle >= 50.0) & (self.circle < 80.0) & (self.circle != 65.0)
         self.check(missing)
+
+    def test_a_short_stretch_between_gaps_is_left_out(self):
+        for name, missing, stranded in (
+            ("two small gaps", np.isin(self.circle, [100.0, 100.5, 102.5, 103.0]), 3),
+            ("two gaps of 3 degrees", (abs(self.circle - 101.5) < 1.6) | (abs(self.circle - 107.5) < 1.6), 5),
+            ("at the seam", np.isin(self.circle, [358.5, 359.0, 1.5, 2.0]), 4),
+        ):
+            with self.subTest(name):
+                band = self.check(missing)
+                self.assertIn(f"and so were {stranded} on short stretches", band["isar_metadata_notes"][0])
+        # What is narrow because it was selected so stays.
+        sector = np.arange(0.0, 4.1, 0.5)
+        self.assertEqual(composite(sector, field(sector, FREQUENCY, ((*POINT, 1.0),)))["composite"], 1)
+
+    def test_an_edge_frequency_shared_by_two_bands_is_no_look(self):
+        missing = (self.circle >= 100.0) & (self.circle < 130.0)
+        samples = field(self.circle, FREQUENCY, ((*POINT, 1.0),))
+        samples[np.ix_(missing, np.arange(1, len(FREQUENCY)))] = np.nan
+        for reconstruction in ("fast", "accurate"):
+            with self.subTest(reconstruction):
+                band = form_isar(dataset(self.circle, FREQUENCY, samples=samples), reconstruction=reconstruction,
+                                 aperture_mode="composite", scene_half_extent_m=(0.6, 0.6), composite_side=256)[0][0]
+                self.assertLess(self.far_db(band), -35.0)
+                self.assertIn("60 of 721", band["isar_metadata_notes"][0])
 
     def test_a_flash_at_the_seam_keeps_its_level(self):
         samples = flash(self.circle, 0.0)

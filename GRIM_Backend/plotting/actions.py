@@ -402,6 +402,12 @@ class PlotOpsMixin(PlotMarkersMixin, PlotSliderMixin, DatasetPlotStyleMixin):
             # Every plotted dataset was deselected or deleted. Keep the plot
             # type, outlines, measurements and markers, so selecting a dataset
             # draws them again.
+            mask, panel = getattr(self, "_mask_cut_panel", None), getattr(self, "inline_analysis", None)
+            if (mask is not None and mask.isVisible()) or getattr(panel, "_image_measurement_active", False):
+                # An unfinished boundary or ruler belongs to the image under it.
+                self.status.showMessage(
+                    "No dataset is selected. The image stays while Mask Cut or Measure is open.")
+                return
             self._clear_plot(keep_annotations=True)
             self.plot_canvas.draw_idle()
             return
@@ -1041,6 +1047,10 @@ class PlotOpsMixin(PlotMarkersMixin, PlotSliderMixin, DatasetPlotStyleMixin):
             panel.deactivate()
         self.plot_figure._grim_independent_y = False
         self.plot_figure._grim_independent_x = False
+        # An analysis plot recognizes its own hidden markers by this signature.
+        self.plot_figure._grim_blanked_signature = (
+            getattr(self.plot_figure, "_grim_engineering_signature", None)
+            or getattr(self.plot_figure, "_grim_blanked_signature", None)) if keep_annotations else None
         self.plot_figure._grim_engineering_signature = None
         self.plot_figure._grim_iq_held = None
         # Clear starts a blank canvas independent of the previous plot's layout.
@@ -1286,6 +1296,7 @@ class PlotOpsMixin(PlotMarkersMixin, PlotSliderMixin, DatasetPlotStyleMixin):
             self.plot_figure._grim_independent_y = False
             self.plot_figure._grim_independent_x = False
             self.plot_figure._grim_engineering_signature = None
+            self.plot_figure._grim_blanked_signature = None
             self.plot_figure._grim_iq_held = None
         else:
             self._set_compare_sector_controls_visible(False)

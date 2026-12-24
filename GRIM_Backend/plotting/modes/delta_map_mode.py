@@ -256,7 +256,7 @@ def render(self):
     controls.setVisible(True)
 
     def blocked(message):
-        self._clear_plot()
+        self._clear_plot(keep_annotations=True)
         controls.show()
         self.hover_readout.setText("No Delta Map for the current selection.")
         self.status.showMessage(f"Delta Map: {message}")

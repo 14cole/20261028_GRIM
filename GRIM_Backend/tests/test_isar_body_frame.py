@@ -9,7 +9,7 @@ import numpy as np
 
 from GRIM_Backend.datasets.constants import SENTRI_FAR_FIELD_METADATA
 from GRIM_Backend.datasets.grid import RcsGrid
-from GRIM_Backend.datasets.transforms import crop_dataset, regrid_axis, time_gate, translate_phase_center
+from GRIM_Backend.datasets.transforms import crop_dataset, flip_phase, regrid_axis, time_gate, translate_phase_center
 from GRIM_Backend.io.csv import load_flat_csv, write_flat_csv
 from GRIM_Backend.isar import source_frame
 from GRIM_Backend.isar.geometry import image_axis_labels
@@ -132,6 +132,31 @@ class BodyFrame(PositionChecks):
         shifted = self.moved().shift_azimuth(30.0)
         self.assertNear(peak(image(shifted, aperture_mode="composite"))[0],
                         np.array([[np.cos(np.pi / 6), -0.5], [0.5, np.cos(np.pi / 6)]]) @ (0.20, 0.07))
+
+        flipped = translate_phase_center(self.moved(), x_m=0.1, y_m=0.0, z_m=0.0)
+        for name, result in (("flipped", flip_phase(flipped)),
+                             ("shifted and moved again", translate_phase_center(shifted, x_m=0.1, y_m=0.0, z_m=0.0))):
+            with self.subTest(name):
+                self.assertNotIn("total_offset_m", json.loads(result.extra["phase_center_translation_json"]))
+
+    def test_swapped_angles_are_not_the_body_axes(self):
+        grid = translate_phase_center(dataset(FULL_CIRCLE[:3], point_field(FULL_CIRCLE[:3])), x_m=0.1, y_m=0.0, z_m=0.0)
+        self.assertIsNone(source_frame.source_frame(grid.swap_elevation_azimuth()))
+
+    def test_a_sum_with_another_declaration_of_the_same_frame(self):
+        moved = self.moved()
+        with tempfile.TemporaryDirectory() as folder:
+            path = Path(folder) / "moved.csv"
+            write_flat_csv(moved, path, include_phase=True)
+            table = load_flat_csv(path, RcsGrid, None)
+        body = dataset(FULL_CIRCLE, point_field(FULL_CIRCLE, point=(0.20, 0.07)), SENTRI_FAR_FIELD_METADATA)
+        for name, other in (("table without a time convention", table), ("declared vehicle frame", body)):
+            for order, result in (("moved first", moved.coherent_add(other)), ("moved second", other.coherent_add(moved))):
+                with self.subTest(name, order=order):
+                    self.assertNear(peak(image(result, aperture_mode="composite"))[0], (0.20, 0.07))
+        opposite = translate_phase_center(dataset(
+            FULL_CIRCLE, point_field(FULL_CIRCLE).conj(), {"time_convention": "exp(-jwt)"}), x_m=0.1, y_m=0.05, z_m=0.0)
+        self.assertIsNone(RcsGrid._shared_phase_center_translation([moved, opposite]))
 
     def test_one_input_without_the_frame_declares_none(self):
         plain = dataset(FULL_CIRCLE, point_field(FULL_CIRCLE))

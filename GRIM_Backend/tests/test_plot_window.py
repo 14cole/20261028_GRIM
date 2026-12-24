@@ -4,6 +4,7 @@ import os
 from pathlib import Path
 import tempfile
 import time
+from types import SimpleNamespace
 import unittest
 from unittest.mock import patch
 import warnings
@@ -70,6 +71,7 @@ class WindowTestCase(unittest.TestCase):
             timer = getattr(window, "_autoplot_timer", None)
             return not (timer is not None and timer.isActive()
                         or getattr(window, "_ordinary_plot_pending", False)
+                        or window.inline_analysis is not None and window.inline_analysis._analysis_runner.busy
                         or window._background_job_active())
         for _ in range(3):
             self.app.processEvents()
@@ -228,6 +230,59 @@ class PlottedDatasets(WindowTestCase):
             self.click("clear")
             clear.assert_called_once()
         self.assertEqual(self.window._plot_marker_list(), [])
+
+    def test_markers_survive_on_plots_that_need_more_than_a_dataset(self):
+        for control, rows, sweep in (("compare", (0, 1), "az"), ("phase_analysis", (0,), "freq"),
+                                     ("polarization", (0,), "freq")):
+            with self.subTest(control):
+                self.click("clear")
+                self.select(*rows)
+                for name in ("az", "freq"):
+                    axis = getattr(self.window, f"list_{name}")
+                    axis.selectAll() if name == sweep else axis.select_rows([0], clear=True)
+                self.settle()
+                self.click(control)
+                self.window._add_plot_marker(self.window._marker_lines()[0], 1)
+                self.select()
+                self.assertEqual([m["text"] for m in self.window._plot_marker_list()], [None])
+                self.select(rows[0])
+                self.assertEqual(len(self.window._plot_marker_list()), 1)
+                self.select(*rows)
+                marker, = self.window._plot_marker_list()
+                self.assertIn(marker["text"].axes, self.window.plot_figure.axes)
+                # Another kind of plot still drops them.
+                self.click("waterfall")
+                self.assertEqual(self.window._plot_marker_list(), [])
+
+    def test_delta_map_keeps_outlines_while_it_waits_for_two_datasets(self):
+        overlays = self.window.spatial_overlays
+        self.window.list_freq.selectAll()
+        with patch.object(overlays, "clear", wraps=overlays.clear) as clear:
+            self.window._plot_delta_map()
+            self.select()
+            self.select(0)
+            self.assertIn("exactly two datasets", self.window.status.currentMessage())
+            clear.assert_not_called()
+
+    def test_an_open_image_tool_keeps_its_image(self):
+        self.window.list_freq.selectAll()
+        self.select(0)
+        self.window._plot_az_vs_range()
+        self.settle()
+        image = self.window.plot_ax
+        self.click("measure")
+        self.assertTrue(self.window.inline_analysis._image_measurement_active)
+        self.select()
+        self.assertIs(self.window.plot_ax, image)
+        self.assertTrue(self.window.inline_analysis._image_measurement_active)
+        self.assertIn("image stays", self.window.status.currentMessage())
+        self.window.inline_analysis.deactivate()
+        with patch.object(self.window, "_mask_cut_panel", SimpleNamespace(isVisible=lambda: True), create=True):
+            self.window._do_autoplot()
+            self.assertIs(self.window.plot_ax, image)
+        self.window._mask_cut_panel = None
+        self.window._do_autoplot()
+        self.assertIsNot(self.window.plot_ax, image)
 
     def test_clearing_the_selection_clears_the_plot_and_keeps_its_type(self):
         self.select()

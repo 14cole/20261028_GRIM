@@ -76,5 +76,16 @@ class PhaseAgreement(unittest.TestCase):
         self.assertLess(self.score(unrelated), 3.0)
 
 
+class Sector(unittest.TestCase):
+    def test_the_first_of_two_closing_looks_counts(self):
+        azimuth = np.arange(0.0, 361.0)
+        for start, stop in ((350.0, 10.0), (300.0, 60.0), (-10.0, 10.0), (0.0, 360.0)):
+            with self.subTest(start=start, stop=stop):
+                order, _angles = compare_mode._sector_sample_order(
+                    azimuth, compare_mode._azimuth_sector(start, stop, 360.0), tolerance=1e-6)
+                self.assertIn(0, order)
+                self.assertNotIn(360, order)
+
+
 if __name__ == "__main__":
     unittest.main()

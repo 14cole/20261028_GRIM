@@ -12,7 +12,7 @@ import numpy as np
 from scipy.ndimage import affine_transform
 
 from . import common
-from GRIM_Backend.datasets.periodic_azimuth import distinct_directions, unwrap as _unwrap_degrees
+from GRIM_Backend.datasets.periodic_azimuth import repeated_directions, unwrap as _unwrap_degrees
 from GRIM_Backend.datasets.parallel_blocks import run_tiles, scaled_cells
 from GRIM_Backend.isar.geometry import angular_bands, aperture_bands, aperture_indices, angular_sublooks
 from GRIM_Backend.isar.interpolation import cartesian_pair, keystone_pair, plan_cache_bytes, resample_pair
@@ -1986,30 +1986,61 @@ def _max_rotated_look(comp, x_axis, y_axis, look, theta_c):
     run_tiles(update, range(0, comp.shape[0], count))
 
 
-def _azimuths_with_phase(dataset, azimuth_indices, degrees, frequency_indices, elevation_index,
-                         polarization_index, *, cancel_check=None):
-    """The azimuths that hold a complex sample in the band, or None if cancelled.
-
-    ``degrees`` are their angles. A single sample stranded between azimuths
-    without data cannot form a look, so it is left out as well.
-    """
+def _band_samples_per_azimuth(dataset, azimuth_indices, frequency_indices, elevation_index,
+                              polarization_index, *, cancel_check=None):
+    """Count the complex samples each azimuth holds in the band, or None if cancelled."""
     ids, frequencies = np.asarray(azimuth_indices), np.asarray(frequency_indices)
-    present = np.zeros(len(ids), dtype=bool)
+    held = np.zeros(len(ids), dtype=np.int64)
     for block in result_blocks((len(ids), len(frequencies))):
         if _cancel_requested(cancel_check):
             return None
         tile = dataset.rcs_slice(np.ix_(
             ids[block[0]], [elevation_index], frequencies[block[1]], [polarization_index]))[:, 0, :, 0]
-        present[block[0]] |= np.any(np.isfinite(tile), axis=1)
-    if not present.all() and present.any():
-        try:
-            sectors = angular_bands(np.flatnonzero(present), degrees)
-        except ValueError:
-            sectors = ()  # repeated angles: the look planner explains them
-        for sector in sectors:
-            if len(sector) == 1:
-                present[sector] = False
-    return ids[present].tolist()
+        held[block[0]] += np.count_nonzero(np.isfinite(tile), axis=1)
+    return held
+
+
+def _composite_azimuths(held, degrees):
+    """``(positions, center, empty, stranded)``: the azimuths that form a composite.
+
+    A look with little data gives a coarse image. At full level, it would
+    cover the fine images of all others in the maximum. Two rules leave it out:
+
+    * An azimuth with fewer than half the samples of the fullest one counts as
+      empty. At a gap in one of two joined bands, only their shared edge
+      frequency holds a sample.
+    * Within a selected sector, a stretch between empty azimuths must span half
+      a look, or half the longest stretch if that is shorter.
+
+    ``held`` counts the samples of each azimuth and ``degrees`` increase. When
+    azimuths are left out of a whole turn, ``center`` puts its cut into a gap.
+    ``empty`` and ``stranded`` count the azimuths left out by each rule.
+    """
+    usable = held >= max(1, held.max(initial=0) / 2)
+    everything = np.arange(len(held))
+    if usable.all() or not usable.any():
+        return everything[usable], None, int(np.count_nonzero(~usable)), 0
+    center, order, empty = None, everything, int(np.count_nonzero(~usable))
+    if degrees[-1] - degrees[0] <= 360. + 1e-6:
+        center = _center_opposite_gap(degrees[usable])
+        if center is not None:
+            # Of 0 and 360, keep the one with data, or the first.
+            repeats, firsts = repeated_directions(degrees, every_turn=True)
+            order = np.setdiff1d(everything, np.where(usable[firsts], repeats, firsts))
+            degrees = _unwrap_degrees(degrees, center)
+            order = order[np.argsort(degrees[order])]
+    stranded = np.count_nonzero(usable[order])
+    try:
+        for sector in angular_bands(order, degrees):
+            stretches = angular_bands([i for i in sector if usable[i]], degrees)
+            spans = [degrees[stretch[-1]] - degrees[stretch[0]] for stretch in stretches]
+            for stretch, span in zip(stretches, spans):
+                if span < min(_COMPOSITE_SUB_DEG, max(spans)) / 2:
+                    usable[stretch] = False
+    except ValueError:
+        pass  # repeated angles: the look planner explains them
+    positions = np.sort(order[usable[order]])
+    return positions, center, empty, int(stranded - len(positions))
 
 
 def _center_opposite_gap(degrees):
@@ -2046,28 +2077,25 @@ def _compute_band_composite(
 ):
     """Stream a qualitative max-look composite of coherent narrow looks.
 
-    Azimuths stored without any phase in this band are left out before the
-    looks are formed. As empty rows they would cut the taper of every look
-    that spans them, which smears each point across the image.
+    Azimuths stored without phase in this band are left out before the looks
+    are formed. As empty rows they would cut the taper of every look that
+    spans them, which smears each point across the image.
     """
     az_values = _angle_values_to_degrees(dataset, "azimuth", np.asarray(dataset.azimuths)[band_az_indices])
     if az_center_deg is not None:
         az_values = _unwrap_degrees(az_values, az_center_deg)
     order = np.argsort(az_values)
     band_az_indices, az_values = [band_az_indices[i] for i in order], az_values[order]
-    measured = _azimuths_with_phase(dataset, band_az_indices, az_values, freq_indices_sorted,
-                                    elev_idx, pol_idx, cancel_check=cancel_check)
-    if measured is None:
+    held = _band_samples_per_azimuth(dataset, band_az_indices, freq_indices_sorted,
+                                     elev_idx, pol_idx, cancel_check=cancel_check)
+    if held is None:
         return "ISAR computation superseded."
-    if not measured:
+    if not held.any():
         return _NO_PHASE_HISTORY
-    unmeasured = len(band_az_indices) - len(measured)
-    if unmeasured and az_values[-1] - az_values[0] <= 360. + 1e-6:
-        degrees = az_values[np.isin(band_az_indices, measured)]
-        center = _center_opposite_gap(degrees)
-        if center is not None:
-            az_center_deg = center
-            measured = [measured[i] for i in distinct_directions(degrees, every_turn=True)]
+    positions, center, empty, stranded = _composite_azimuths(held, az_values)
+    measured = [band_az_indices[i] for i in positions]
+    if center is not None:
+        az_center_deg = center
     geometry = _composite_geometry(dataset, measured, freq_hz, unit_scale,
         recon=recon, elevation_deg=elevation_deg, az_center_deg=az_center_deg,
         composite_side=composite_side, scene_half_extent_m=scene_half_extent_m,
@@ -2183,10 +2211,12 @@ def _compute_band_composite(
             "cross_range_basis": [1., 0., 0.], "range_basis": [0., 1., 0.], "coordinate_signs": [1, 1]},
         "psf": {"definition": "nonlinear max-look composite; use individual sublook PSF diagnostics"},
     }
-    if unmeasured:
+    if empty:
         result["isar_metadata_notes"] = [
-            f"{unmeasured} of {len(band_az_indices)} selected azimuths have no usable phase in this band "
-            "and were left out of the composite"]
+            f"{empty} of {len(band_az_indices)} selected azimuths have little or no phase in this band "
+            "and were left out of the composite" + (
+                f", and so were {stranded} on short stretches between them, which would only give a coarse image"
+                if stranded else "")]
     if retain_complex:
         result["complex_image_unavailable_reason"] = (
             "wide-aperture max-look composite is incoherent and has no "

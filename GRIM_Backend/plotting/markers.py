@@ -254,6 +254,10 @@ class PlotMarkersMixin:
         markers = getattr(self, "_plot_markers", None)
         if not markers:
             return
+        if not any(ax.has_data() for ax in self.plot_figure.axes):
+            # Still blank: Compare, for example, waits for its second dataset.
+            self._hide_plot_markers()
+            return
         kept = []
         for marker in markers:
             self._detach_marker(marker)

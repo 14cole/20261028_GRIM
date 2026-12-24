@@ -49,30 +49,44 @@ def interval_width(start, stop, period=360.) -> float:
 def in_interval(values, start, stop, period=360., *, closed=True, tol=None, by_position=False):
     """Mask the angles whose direction lies from ``start`` up to ``stop``.
 
-    The closing repeat of a revolution is a second copy of one direction. For
-    0 to 10, a stored 0 is selected and a stored 360 is not.
+    Both samples of a repeated direction are selected: 0 to 10 has 0 and 360.
+    Whoever reduces them counts the direction once.
 
     A crop cuts out a stretch of the sweep. With ``by_position``, increasing
-    bounds on an axis longer than one turn select stored coordinates, so 370
-    to 380 does not also return 10 to 20.
+    bounds leave out ``copies_outside``, and on an axis longer than one turn
+    they select stored coordinates, so 370 to 380 does not also return 10 to 20.
     """
     values = np.asarray(values, float)
     tol = tolerance(period) if tol is None else tol
     finite = np.isfinite(values)
-    before_stop = (lambda offset, width: offset <= width + tol) if closed else (
-        lambda offset, width: offset < width - tol)
-    literal = finite & (values >= start - tol) & before_stop(values - start, stop - start)
     if by_position and start <= stop and finite.any() and np.ptp(values[finite]) > period + tol:
-        return literal
+        return finite & _from_start_to_stop(values - start, stop - start, closed, tol)
     width = interval_width(start, stop, period)
     if width >= period:
         return finite
-    selected = finite & before_stop(np.mod(values - start + tol, period) - tol, width)
-    if start <= stop:
-        repeats, firsts = _pairs(values, period, tol)
-        selected[repeats[literal[firsts] & ~literal[repeats]]] = False
-        selected[firsts[literal[repeats] & ~literal[firsts]]] = False
+    selected = finite & _from_start_to_stop(np.mod(values - start + tol, period) - tol, width, closed, tol)
+    if by_position:
+        selected[copies_outside(values, start, stop, period, closed=closed, tol=tol)] = False
     return selected
+
+
+def _from_start_to_stop(offsets, width, closed, tol):
+    return (offsets >= -tol) & (offsets <= width + tol if closed else offsets < width - tol)
+
+
+def copies_outside(values, start, stop, period=360., *, closed=True, tol=None):
+    """Positions whose repeated direction is stored inside increasing bounds, but they are not.
+
+    For 0 to 10 this is a stored 360: it lies in that direction, far from the
+    stretch between the bounds.
+    """
+    values = np.asarray(values, float)
+    tol = tolerance(period) if tol is None else tol
+    repeats, firsts = _pairs(values, period, tol)
+    if stop < start:
+        return repeats[:0]
+    inside = _from_start_to_stop(values - start, stop - start, closed, tol)
+    return np.r_[repeats[inside[firsts] & ~inside[repeats]], firsts[inside[repeats] & ~inside[firsts]]]
 
 
 def _pairs(values, period, tol=None, every_turn=False):
@@ -128,8 +142,8 @@ def repeat_note(dataset, azimuths=slice(None), elevations=slice(None), frequenci
                 polarizations=slice(None)) -> str:
     """Say when a direction stored twice holds two levels, otherwise ``""``.
 
-    Selections are indices. Levels more than 40 dB below the strongest sample
-    of the two looks are treated as equal, and so are 0.1 dB.
+    Selections are indices. In each polarization, levels more than 40 dB below
+    the strongest sample of the two looks count as equal, and so do 0.1 dB.
     """
     try:
         period = azimuth_period(dataset)
@@ -140,13 +154,14 @@ def repeat_note(dataset, azimuths=slice(None), elevations=slice(None), frequenci
               zip(dataset.shape[1:], (elevations, frequencies, polarizations))]
     worst, pair = 0.1, None
     for repeat, first in zip(*repeated_directions(np.asarray(dataset.azimuths, float)[rows], period)):
-        power = np.asarray(dataset.power[np.ix_(rows[[first, repeat]], *others)], float)
-        power = power[:, np.all(np.isfinite(power) & (power >= 0.), axis=0)]
-        if power.size and power.max() > 0.:
-            level = 10. * np.log10(np.maximum(power, 1e-4 * power.max()))
-            difference = float(np.max(np.abs(level[1] - level[0])))
-            if difference > worst:
-                worst, pair = difference, dataset.azimuths[rows[[first, repeat]]]
+        for polarization in others[2]:
+            power = np.asarray(dataset.power[np.ix_(rows[[first, repeat]], *others[:2], [polarization])], float)
+            power = power[:, np.all(np.isfinite(power) & (power >= 0.), axis=0)]
+            if power.size and power.max() > 0.:
+                level = 10. * np.log10(np.maximum(power, 1e-4 * power.max()))
+                difference = float(np.max(np.abs(level[1] - level[0])))
+                if difference > worst:
+                    worst, pair = difference, dataset.azimuths[rows[[first, repeat]]]
     if pair is None:
         return ""
     unit = str((dataset.units or {}).get("azimuth", "deg"))
@@ -163,7 +178,8 @@ def range_text(start, stop, looks, unit="deg") -> str:
 def interval_order(values, start, stop, period=360., *, tol=None, by_position=False):
     """Selected positions in travel order from ``start``, each direction once.
 
-    Also returns their angles continued through the seam from ``start``.
+    The sample stored first stands for its direction. Also returns their
+    angles continued through the seam from ``start``.
     """
     values = np.asarray(values, float)
     tol = tolerance(period) if tol is None else tol
@@ -171,5 +187,6 @@ def interval_order(values, start, stop, period=360., *, tol=None, by_position=Fa
     offsets = np.maximum(np.mod(values[selected] - start + tol, period) - tol, 0.)
     order = np.argsort(offsets, kind='stable')
     if order.size:
-        order = order[np.r_[True, np.diff(offsets[order]) > tol]]
+        # Rounding decides which copy of a direction sorts first, so take the lowest position.
+        order = np.minimum.reduceat(order, np.flatnonzero(np.r_[True, np.diff(offsets[order]) > tol]))
     return selected[order], start + offsets[order]

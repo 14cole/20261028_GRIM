@@ -30,6 +30,8 @@ def compact_metadata(mapping):
     result = {}
     for key in keys:
         value = (mapping or {}).get(key)
+        if isinstance(value, np.ndarray) and value.ndim == 0:
+            value = value.item()  # a saved file returns its texts this way
         if value is None or isinstance(value, (str, bool, int, float)):
             if key in (mapping or {}):
                 result[key] = value

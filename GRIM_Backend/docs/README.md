@@ -87,6 +87,8 @@ and the active view's Settings button aligned on the right. Hold and trace marke
 background. Parameter lists use plain row highlights without an additional
 colored selection marker. With **Auto Plot** on, selecting, deselecting, or
 deleting datasets redraws the plot, and it is blank while no dataset is selected.
+Outlines and markers return with the next plot. While Mask Cut or an image ruler
+is open, the image stays.
 
 Dataset Operations has a **BETA** group containing **Wedge → Conic**,
 **Phase Center…**, **Time Gate…**, **El→Az360**, **Range Cal**, **Decimate…**,
@@ -719,7 +721,10 @@ a flash at least 3 degrees wide reads within about 1 dB wherever it falls, away
 from the ends of the selected sector. A full-circle selection has no ends; its
 looks continue through 0/360. Azimuths stored without phase in the chosen band
 are left out before the looks are formed, with a note; the looks beside such a
-gap end at it. Regular strided angular selections form a band;
+gap end at it. An azimuth with less than half the samples of the fullest one
+counts as empty, for example where one of two joined bands has a gap. A stretch
+between two gaps is left out when it spans less than 5 degrees and less than half
+of the longest stretch: its coarse image would cover the others. Regular strided angular selections form a band;
 disconnected physical sectors form separate images. Sectors that meet at 0/360
 or ±180 degrees are one aperture and form one image. An isolated sector produces
 an actionable error.
@@ -897,15 +902,17 @@ or -10 to 10 on a 0–359 axis, passes through the seam. A difference between tw
 angles is the shortest way round. A direction stored twice, such as 0 and 360
 degrees, counts once: its first sample is used, and the repeat only fills cells
 that the first one is missing. Maximum and minimum use both samples, and GRIM
-says when the two differ by more than 0.1 dB. An axis longer than one turn passes
-directions again, and there every look counts. Stored coordinates and their order
-never change.
+says when the two differ by more than 0.1 dB. This holds for a sector as well:
+0 to 10 also uses a look stored at 360. An axis longer than one turn passes
+directions again, and there every look counts. RF Compare always uses the first
+look of each direction. Stored coordinates and their order never change.
 
 Crop follows the same rule: 90 to −90 keeps the rear half of a −180 to 180 sweep,
 and −90 to 90 keeps the front. The status line, the history, and the result of a
 recorded action show the sector and the number of looks, and `crop_dataset` warns
-when the bounds decrease. On an axis longer than one turn, increasing crop bounds
-select stored coordinates.
+when the bounds decrease. Increasing bounds cut out one stretch: 0 to 10 leaves
+out a look stored at 360, and on an axis longer than one turn they select stored
+coordinates.
 
 **Crop / Slice** creates an exact subset without interpolation. It can use the
 values selected in the parameter lists or inclusive numeric ranges, optionally

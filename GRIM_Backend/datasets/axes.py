@@ -15,7 +15,7 @@ from GRIM_Backend.datasets.result_storage import (
 from GRIM_Backend.datasets.operations import dataset_operation, operation_effective_parameters
 from GRIM_Backend.datasets.memory import _bounded_grid_selections
 from GRIM_Backend.datasets.parallel_blocks import map_tiles, scaled_cells
-from GRIM_Backend.datasets.periodic_azimuth import azimuth_period, in_interval, interval_order, interval_width, range_text
+from GRIM_Backend.datasets.periodic_azimuth import azimuth_period, in_interval, interval_order, interval_width, range_text, repeated_directions
 
 from GRIM_Backend.datasets.constants import (
     C0,
@@ -1231,6 +1231,9 @@ class GridAxesMixin:
             order, _angles = interval_order(values, *bounds, period, tol=tol, by_position=True)
             if stride > 1 and np.any(np.diff(order) < 0) and interval_width(*bounds, period) < period:
                 kept = np.sort(order[::stride])
+                if np.ptp(values) > period + tol:  # a longer sweep passes a direction again
+                    repeats, firsts = repeated_directions(values, period, every_turn=True)
+                    kept = np.union1d(kept, repeats[np.isin(firsts, kept)])
             else:
                 kept = np.flatnonzero(in_interval(values, *bounds, period, tol=tol, by_position=True))[::stride]
             if len(kept):

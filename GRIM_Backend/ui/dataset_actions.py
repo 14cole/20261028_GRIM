@@ -315,15 +315,15 @@ def _format_bytes(value: int) -> str:
     return f"{size:.1f} TiB"
 
 
-def _compact_item_summary(items, *, limit: int = 5) -> str:
+def _compact_item_summary(items, *, limit: int = 5, separator: str = ", ") -> str:
     """Keep status-bar text bounded while still reporting the total count."""
 
     values = [str(item) for item in items]
     shown = values[: max(0, int(limit))]
-    text = ", ".join(shown)
+    text = separator.join(shown)
     remaining = len(values) - len(shown)
     if remaining:
-        text += f", …and {remaining} more"
+        text += f"{separator}…and {remaining} more"
     return text
 
 
@@ -336,7 +336,8 @@ def _result_notes(results, *, limit: int = 3) -> str:
         return ""
     if len(texts) == 1:
         return f" {texts.pop().rstrip('.')}."
-    return " " + _compact_item_summary((f"{name}: {text}" for name, text in noted if text), limit=limit).rstrip(".") + "."
+    return " " + _compact_item_summary((f"{name}: {text.rstrip('.')}" for name, text in noted if text),
+                                       limit=limit, separator=" | ") + "."
 
 
 def _append_provenance(existing: object, event: object) -> str:

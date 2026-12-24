@@ -8,7 +8,7 @@ from GRIM_Backend.datasets import periodic_azimuth as rule
 from GRIM_Backend.datasets.grid import RcsGrid
 from GRIM_Backend.datasets.operations import operation_notes
 from GRIM_Backend.datasets.statistics_bands import band_statistics_dataset
-from GRIM_Backend.datasets.transforms import crop_dataset
+from GRIM_Backend.datasets.transforms import crop_dataset, offset_db
 from GRIM_Backend.plotting import distribution_analysis, engineering_tools, sweep_analysis
 from GRIM_Backend.plotting.modes import common, sector_stats_mode
 from GRIM_Backend.plotting.modes.compare_mode import rf_agreement_statistics
@@ -24,14 +24,33 @@ def dataset(azimuth, power, unit="deg"):
 
 
 class Rule(unittest.TestCase):
-    def test_intervals(self):
+    def test_intervals_of_a_crop(self):
         degrees = np.arange(0.0, 361.0)
         for start, stop, expected in (
             (350, 10, [*range(0, 11), *range(350, 361)]), (-10, 10, [*range(0, 11), *range(350, 360)]),
             (0, 10, range(0, 11)), (350, 360, range(350, 361)), (0, 360, range(0, 361)), (10, 350, range(10, 351)),
         ):
             with self.subTest(start=start, stop=stop):
-                np.testing.assert_array_equal(degrees[rule.in_interval(degrees, start, stop)], list(expected))
+                np.testing.assert_array_equal(
+                    degrees[rule.in_interval(degrees, start, stop, by_position=True)], list(expected))
+
+    def test_a_sector_holds_both_samples_of_a_repeated_direction(self):
+        for degrees in (np.arange(0.0, 361.0), np.arange(-180.0, 181.0)):
+            for start, stop in ((-10, 10), (350, 10), (0, 10), (170, 190), (-180, -170), (170, 180)):
+                with self.subTest(first=degrees[0], start=start, stop=stop):
+                    offsets = (degrees - start) % 360.0
+                    np.testing.assert_array_equal(
+                        rule.in_interval(degrees, start, stop), offsets <= (stop - start) % 360.0)
+
+    def test_the_first_sample_stands_for_a_direction(self):
+        degrees = np.arange(0.0, 361.0)
+        for start, stop in ((350.0, 10.0), (300.0, 60.0), (-10.0, 10.0), (0.0, 10.0), (0.1, 360.1)):
+            with self.subTest(start=start, stop=stop):
+                order, angles = rule.interval_order(degrees, start, stop)
+                self.assertIn(0, order)
+                self.assertNotIn(360, order)
+                self.assertTrue(np.all(np.diff(angles) > 0.5))
+                np.testing.assert_allclose((angles - degrees[order]) % 360.0 % 360.0, 0.0, atol=1e-9)
 
     def test_repeats_and_differences(self):
         repeats, firsts = rule.repeated_directions(np.arange(0.0, 361.0))
@@ -73,6 +92,13 @@ class Crop(unittest.TestCase):
     def test_a_longer_sweep_is_cropped_by_position(self):
         cropped = crop_dataset(dataset(np.arange(0.0, 721.0), np.ones(721)), azimuth_range=(370.0, 380.0))
         np.testing.assert_array_equal(cropped.azimuths, np.arange(370.0, 381.0))
+
+    def test_a_step_through_the_seam_keeps_every_pass(self):
+        grid = dataset(np.arange(-1.0, 362.0), np.ones(363))
+        with warnings.catch_warnings():
+            warnings.simplefilter("ignore")
+            cropped = crop_dataset(grid, azimuth_range=(349.0, 11.0), azimuth_stride=2)
+        np.testing.assert_array_equal(cropped.azimuths, [*range(-1, 12, 2), *range(349, 362, 2)])
 
     def test_the_result_says_which_side_it_kept(self):
         grid = dataset(np.arange(-180.0, 181.0), np.ones(361))
@@ -154,6 +180,32 @@ class Statistics(unittest.TestCase):
         return sector_stats_mode.cut_statistics(sector_stats_mode.SectorCut(
             "run", grid, grid.azimuths[members], members, 0, np.array([0]), 0, (10e9, 10e9), sector, "box"), 90.0)
 
+    def test_a_sector_uses_the_closing_look(self):
+        grid = dataset(np.arange(0.0, 361.0), np.r_[np.full(360, 0.01), 2.0])
+        missing = dataset(np.arange(0.0, 361.0), np.r_[np.nan, np.full(359, 0.01), 2.0])
+        for start, stop, looks in ((-10.0, 10.0, 21), (350.0, 10.0, 21), (0.0, 10.0, 11)):
+            with self.subTest(start=start, stop=stop):
+                filled = (2.0 + 0.01 * (looks - 1)) / looks
+                peak, mean, instead = (
+                    band_statistics_dataset(data, statistic=name, azimuth_band=(start, stop))
+                    for data, name in ((grid, "max"), (grid, "mean"), (missing, "mean")))
+                for result, expected in ((peak, 2.0), (mean, 0.01), (instead, filled)):
+                    np.testing.assert_allclose(result.power, expected, rtol=1e-9)
+                for result in (peak, mean):
+                    self.assertRegex(" ".join(operation_notes(result)), "Azimuths 0 and 360 deg are one direction")
+                if start < stop:  # the result covers the stretch between the bounds
+                    self.assertNotIn(360.0, peak.azimuths)
+                table = self.sector(grid, start, stop)
+                self.assertEqual((table["max"], table["count"]), (2.0, looks))
+                self.assertAlmostEqual(table["mean"], 0.01)
+                self.assertAlmostEqual(self.sector(missing, start, stop)["mean"], filled)
+
+    def test_a_difference_in_a_weak_channel_is_reported(self):
+        power = np.tile([1.0, 1.0e-6], (361, 1))
+        power[360, 1] = 2.0e-6
+        grid = RcsGrid(np.arange(0.0, 361.0), [0.0], [10.0], ["HH", "HV"], rcs_power=power[:, None, None, :])
+        self.assertRegex(rule.repeat_note(grid), "differ by up to 3 dB")
+
     def test_two_different_closing_looks(self):
         for closing, extreme in ((2.0, "max"), (0.001, "min")):
             with self.subTest(extreme):
@@ -187,8 +239,16 @@ class Ratio(unittest.TestCase):
     def test_a_ratio_beyond_single_precision_is_kept(self):
         numerator, null = (RcsGrid([0.0, 1.0], [0.0], [10.0], ["VV"], rcs_power=np.float32(power).reshape(2, 1, 1, 1))
                            for power in ([1.0, 1.0], [1.0, 1.0e-40]))
-        ratio = 10.0 * np.log10(numerator.arithmetic_db_subtract(null).power.ravel())
-        np.testing.assert_allclose(ratio, [0.0, 400.0], atol=1.0e-3)
+        for first, second, expected in ((numerator, null, 400.0), (null, numerator, -400.0)):
+            ratio = first.arithmetic_db_subtract(second)
+            np.testing.assert_allclose(10.0 * np.log10(ratio.power.ravel()), [0.0, expected], atol=1.0e-3)
+
+    def test_an_offset_beyond_single_precision_is_kept(self):
+        for level, offset in ((1.0e38, 20.0), (1.0e-37, -20.0)):
+            grid = RcsGrid([0.0, 1.0], [0.0], [10.0], ["VV"], rcs_power=np.float32([1.0, level]).reshape(2, 1, 1, 1))
+            np.testing.assert_allclose(offset_db(grid, offset).power.ravel(),
+                                       np.array([1.0, level]) * 10.0 ** (offset / 10.0), rtol=1.0e-6)
+            self.assertEqual(offset_db(grid, 1.0).power.dtype, np.float32)
 
 
 if __name__ == "__main__":
