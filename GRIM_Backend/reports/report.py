@@ -51,6 +51,11 @@ MSO_TEXT_ORIENTATION_HORIZONTAL = 1
 PP_ALIGN_LEFT = 1
 PP_ALIGN_CENTER = 2
 PP_ALIGN_RIGHT = 3
+PP_AUTO_SIZE_NONE = 0
+PP_AUTO_SIZE_SHAPE_TO_FIT_TEXT = 1
+MSO_ANCHOR_TOP = 1
+MSO_ANCHOR_MIDDLE = 3
+MSO_ANCHOR_BOTTOM = 4
 DEFAULT_AZIMUTH_TEMPLATE_LAYOUT = "GRIM Azimuth 3x2"
 DEFAULT_FREQUENCY_TEMPLATE_LAYOUT = "GRIM Frequency Sweep"
 
@@ -1317,13 +1322,17 @@ class PowerPointComBridge:
                     break
                 time.sleep(0.1)
 
-    def preflight_template(self, template_path: Path, selectors: Sequence[str]) -> None:
-        """Resolve actual PowerPoint master/layout names on GRIM's own copy."""
+    def preflight_template(self, template_path: Path, selectors: Sequence[str]) -> list[str]:
+        """Resolve actual PowerPoint master/layout names on GRIM's own copy.
+
+        Returns a hint for each layout whose title GRIM's pictures would cover.
+        """
 
         with self._template_copy(template_path) as copy:
-            self._check_layouts(copy, selectors)
+            return self._check_layouts(copy, selectors)
 
-    def _check_layouts(self, template_path: Path, selectors: Sequence[str]) -> None:
+    def _check_layouts(self, template_path: Path, selectors: Sequence[str]) -> list[str]:
+        hints: list[str] = []
         application = presentation = None
         initialized = False
         try:
@@ -1331,7 +1340,11 @@ class PowerPointComBridge:
             presentation = self._open_presentation(application, template_path)
             for selector in selectors:
                 if str(selector).strip():
-                    self._find_custom_layout(presentation, str(selector).strip())
+                    layout = self._find_custom_layout(presentation, str(selector).strip())
+                    hint = self._covered_title_hint(presentation, layout, str(selector).strip())
+                    if hint and hint not in hints:
+                        hints.append(hint)
+            return hints
         finally:
             try:
                 if presentation is not None:
@@ -1530,6 +1543,41 @@ class PowerPointComBridge:
         return shape
 
     @staticmethod
+    def _keep_shape_size(shape: Any) -> None:
+        """Stop a shape from growing with its text, over the page's edge and plots."""
+
+        try:
+            if int(shape.TextFrame.AutoSize) == PP_AUTO_SIZE_SHAPE_TO_FIT_TEXT:
+                shape.TextFrame.AutoSize = PP_AUTO_SIZE_NONE
+        except Exception:
+            pass
+
+    @staticmethod
+    def _covered_title_hint(presentation: Any, layout: Any, name: str) -> str:
+        """Say so if a layout's title reaches under GRIM's legend and plots."""
+
+        try:
+            title = layout.Shapes.Title
+            left, top = float(title.Left), float(title.Top)
+            right, bottom = left + float(title.Width), top + float(title.Height)
+            x_scale = float(presentation.PageSetup.SlideWidth) / SLIDE_WIDTH_POINTS
+            y_scale = float(presentation.PageSetup.SlideHeight) / SLIDE_HEIGHT_POINTS
+        except Exception:
+            return ""  # no title placeholder: GRIM adds its own title
+        geometry = azimuth_3x2_geometry()
+        legend = geometry.master_legend
+        first = legend.top * y_scale
+        last = max(frame.bottom for frame in geometry.plot_frames) * y_scale
+        beside = right <= legend.left * x_scale or left >= legend.right * x_scale
+        if beside or bottom <= first + 1.0 or top >= last:
+            return ""
+        return (
+            f"In the layout {name}, GRIM's legend and plots would cover part of the title box: "
+            f"they start {first / POINTS_PER_INCH:.2f} in from the top, and the box reaches down to "
+            f"{bottom / POINTS_PER_INCH:.2f} in. Move the box up or reduce its height in the template."
+        )
+
+    @staticmethod
     def _shrink_to_placeholder(shape: Any, smallest: float = 8.0) -> None:
         """Reduce the font until PowerPoint measures the text inside its shape.
 
@@ -1539,7 +1587,15 @@ class PowerPointComBridge:
 
         try:
             frame, text = shape.TextFrame, shape.TextFrame.TextRange
-            room = float(shape.Height) - float(frame.MarginTop) - float(frame.MarginBottom)
+            above, below = float(frame.MarginTop), float(frame.MarginBottom)
+            # Text may run into the margins, but not out of the shape. How much
+            # of them it can use depends on where the text is anchored.
+            unused = {
+                MSO_ANCHOR_TOP: above,
+                MSO_ANCHOR_MIDDLE: abs(above - below),
+                MSO_ANCHOR_BOTTOM: below,
+            }.get(int(frame.VerticalAnchor), above + below)
+            room = float(shape.Height) - unused
             size = float(text.Font.Size)
             while float(text.BoundHeight) > room + 0.5 and size > smallest:
                 size = max(smallest, size - 1.0)
@@ -1570,6 +1626,7 @@ class PowerPointComBridge:
         if use_layout_placeholder:
             try:
                 title_shape = slide.Shapes.Title
+                cls._keep_shape_size(title_shape)
                 title_shape.TextFrame.TextRange.Text = str(text)
             except Exception:
                 # Some custom layouts intentionally omit a title placeholder;
@@ -1846,17 +1903,23 @@ def _publish_report(staging: Path, output: Path) -> None:
         _when_released(lambda: os.replace(staging, output))
     except PermissionError as exc:
         try:
-            # GRIM can delete its own new file unless another program holds it.
+            # GRIM can delete its own new file unless another program holds it
+            # or the folder doesn't allow it.
             staging.unlink()
-        except PermissionError:
-            pass
+        except PermissionError as refusal:
+            # Windows: 5 is access denied, 32 and 33 are files in use.
+            denied = getattr(refusal, "winerror", None) == 5
         else:
             if os.path.exists(output):
                 raise _output_is_held(output) from exc
             raise
+        reason = (
+            f"new files in {output.parent} can't be renamed or deleted. Choose another folder."
+            if denied else
+            "another program, such as a virus scanner, is holding the new file. Export it again."
+        )
         raise RuntimeError(
-            f"{output.name} could not be saved, because another program, such as a virus "
-            "scanner, is holding the new file. Export it again."
+            f"{output.name} could not be saved, because {reason}"
             + (" The old report is unchanged." if os.path.exists(output) else "")
         ) from exc
 

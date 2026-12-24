@@ -733,6 +733,9 @@ class PlotOpsMixin(PlotMarkersMixin, PlotSliderMixin, DatasetPlotStyleMixin):
         else:
             labels = [f"{value:g}" for value in labels_values]
         ax.set_thetagrids(tick_degrees, labels=labels)
+        # Matplotlib places the y label without regard to these labels, so it
+        # would lie across the one at the left. Longer labels need more room.
+        ax.yaxis.labelpad = 15 + 3 * max(map(len, labels), default=0)
 
     def _apply_polar_zero_direction(self) -> None:
         axes = self.plot_axes or [self.plot_ax]
@@ -1321,9 +1324,9 @@ class PlotOpsMixin(PlotMarkersMixin, PlotSliderMixin, DatasetPlotStyleMixin):
         if self.last_plot_mode not in ('isar_image', 'isar_composite') and getattr(self.plot_figure, '_grim_isar_layout', False):
             self.plot_figure.set_layout_engine(None)
             self.plot_figure._grim_isar_layout = False
-        if self.last_plot_mode not in ("frequency", "elevation_sweep", "cdf") and getattr(
-            self.plot_figure, "_grim_analysis_constrained_layout", False
-        ):
+        if self.last_plot_mode not in (
+            "azimuth_rect", "azimuth_polar", "frequency", "elevation_sweep", "cdf", "sector_stats", "compare"
+        ) and getattr(self.plot_figure, "_grim_analysis_constrained_layout", False):
             self.plot_figure.set_layout_engine(None)
             self.plot_figure._grim_analysis_constrained_layout = False
         selection_notice = getattr(self, "_pending_parameter_selection_notice", None)
@@ -1969,8 +1972,6 @@ class PlotOpsMixin(PlotMarkersMixin, PlotSliderMixin, DatasetPlotStyleMixin):
                 "canvas": event.canvas,
                 "x0": float(x0),
                 "y0": float(y0),
-                "xlim0": (float(xmin), float(xmax)),
-                "ylim0": (float(ymin), float(ymax)),
             }
             return
         if button is not MouseButton.LEFT:
@@ -2042,12 +2043,14 @@ class PlotOpsMixin(PlotMarkersMixin, PlotSliderMixin, DatasetPlotStyleMixin):
             if x1 is None or y1 is None or not np.isfinite(x1) or not np.isfinite(y1):
                 return
 
+            # The mouse is read with the axes as the last step left them, so
+            # this is the way that is still missing, not the whole way.
             dx = float(x1) - float(pan_drag["x0"])
             dy = float(y1) - float(pan_drag["y0"])
-            xmin0, xmax0 = pan_drag["xlim0"]
-            ymin0, ymax0 = pan_drag["ylim0"]
-            ax.set_xlim(float(xmin0) - dx, float(xmax0) - dx)
-            ax.set_ylim(float(ymin0) - dy, float(ymax0) - dy)
+            xmin, xmax = ax.get_xlim()
+            ymin, ymax = ax.get_ylim()
+            ax.set_xlim(float(xmin) - dx, float(xmax) - dx)
+            ax.set_ylim(float(ymin) - dy, float(ymax) - dy)
             event.canvas.draw_idle()
             return
 
@@ -2724,10 +2727,9 @@ class PlotOpsMixin(PlotMarkersMixin, PlotSliderMixin, DatasetPlotStyleMixin):
                 pass
         legend.set_visible(True)
         legend.set_zorder(1000)
-        try:
-            legend.set_in_layout(True)
-        except AttributeError:
-            pass
+        # The legend lies over a plot that fills the canvas. If the layout made
+        # room for one larger than the axes, only a strip of the plot would stay.
+        legend.set_in_layout(not getattr(self.plot_figure, "_grim_analysis_constrained_layout", False))
         for text in legend.get_texts():
             text.set_color(self._current_plot_text())
         frame = legend.get_frame()

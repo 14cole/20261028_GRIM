@@ -384,8 +384,6 @@ def _prepare_panel(request, plan, frequency_plan, index, cancel, batch_bytes):
     from .isar_mode import _window_array
     dataset = plan.dataset
     flip_y = bool(request.options.get("flip_y", False))
-    from GRIM_Backend.isar.source_frame import is_ghost_frame
-    native_ghost = is_ghost_frame(dataset)
     metadata_notes = []
     time_sign = _range_convention(dataset, flip_y=flip_y, notes=metadata_notes)
     if dataset.phase_coverage() == "none":
@@ -414,7 +412,7 @@ def _prepare_panel(request, plan, frequency_plan, index, cancel, batch_bytes):
             check_cancel(cancel)
             history = dataset.rcs_slice(np.ix_(azimuth[first:first + rows], elevation,
                                                frequency, polarization))[:, 0, :, 0]
-            if (time_sign == "-jwt") != native_ghost:
+            if time_sign == "-jwt":
                 np.conjugate(history, out=history)
             _, uniform, weights, _ = _prepare_uniform_frequency_history(freq_hz, history, plan=frequency_plan)
             image, usable = _form_range_image(uniform, weights, window, n_fft=n_fft)
@@ -445,7 +443,7 @@ def _prepare_panel(request, plan, frequency_plan, index, cancel, batch_bytes):
             missing_profile_count=missing_profiles,
             metadata_notes=metadata_notes,
             time_convention_conjugated=time_sign == "-jwt",
-            source_coordinate_convention="ghost_native_slant" if native_ghost else "canonical_slant",
+            source_coordinate_convention="canonical_slant",
             range_scalloping_loss_db=scalloping_loss)
 
 

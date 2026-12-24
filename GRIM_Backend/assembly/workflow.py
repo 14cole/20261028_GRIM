@@ -61,15 +61,17 @@ class MappingWorkflowMixin:
             self._library_progress.setLabelText(f'Searched {count:,} files…')
 
     def _library_scan_done(self, payload):
-        from PySide6.QtWidgets import QDialog, QVBoxLayout, QLabel, QTableWidget, QTableWidgetItem, QComboBox, QDialogButtonBox
+        from PySide6.QtWidgets import QDialog, QVBoxLayout, QLabel, QTableWidget, QTableWidgetItem, QDialogButtonBox
+        from GRIM_Backend.ui.no_wheel import NoWheelComboBox
         worker, result, error = payload
         if worker is not getattr(self, '_library_scan', None):
             return
         self._library_scan = None
+        canceled = worker.cancel.is_set()  # Closing the progress window sets it too.
         self._library_progress.close()
         self._library_progress.deleteLater()
         self._library_progress = None
-        if worker.cancel.is_set():
+        if canceled:
             return
         if error:
             self.catalog_notice.emit(error)
@@ -91,7 +93,7 @@ class MappingWorkflowMixin:
         choices = {}
         for i,key in enumerate(keys):
             table.setItem(i,0,QTableWidgetItem(key))
-            combo = QComboBox()
+            combo = NoWheelComboBox()
             combo.addItem('Leave unmapped', '')
             for path in [unique[key]] if key in unique else ambiguous[key]:
                 combo.addItem(path,path)
@@ -197,7 +199,7 @@ class AssemblyWorkflowMixin:
         if page is not None:
             self.show_part(*page)
         if widget is None:
-            self.wing_page.focus_first_gap()
+            self._focus_wing_gap()
         else:
             self._scroll_to(widget)
             if widget is self.coordinate_units:
@@ -206,21 +208,42 @@ class AssemblyWorkflowMixin:
     def _scroll_to(self, widget):
         """Open the sections around a control, bring it into view and focus it."""
 
-        from PySide6.QtWidgets import QAbstractButton, QScrollArea, QWidget
+        from PySide6.QtWidgets import QWidget
         # A path picker's text field takes the focus; an item view's edit is a method.
         editor = getattr(widget, 'edit', None)
         if isinstance(editor, QWidget):
             widget = editor
-        parent = widget.parentWidget()
+        self._reveal(widget)
+        widget.setFocus()
+
+    def _focus_wing_gap(self):
+        self.wing_page.focus_first_gap()
+        self._reveal(self.wing_page.table)
+
+    def _reveal(self, widget):
+        """Open the sections around a control and scroll every area around it there."""
+
+        from PySide6.QtCore import QCoreApplication, QEvent
+        from PySide6.QtWidgets import QAbstractButton, QAbstractItemView, QScrollArea
+        areas, parent = [], widget.parentWidget()
         while parent:
             header = getattr(parent, 'header', None)
             if isinstance(header, QAbstractButton) and hasattr(parent, 'body'):
                 header.setChecked(True)
             if isinstance(parent, QScrollArea):
-                parent.ensureWidgetVisible(widget)
-                break
+                areas.append(parent)
             parent = parent.parentWidget()
-        widget.setFocus()
+        # What was just opened gets its place now, not after this call.
+        QCoreApplication.sendPostedEvents(None, QEvent.LayoutRequest.value)
+        # Of a table, the current cell counts. Qt's ensureWidgetVisible does the same, but is
+        # content with a field as soon as its text cursor is in view.
+        place = widget.rect()
+        if isinstance(widget, QAbstractItemView) and widget.currentIndex().isValid():
+            place = widget.visualRect(widget.currentIndex()).translated(widget.viewport().pos())
+        for area in areas:
+            middle, port = widget.mapTo(area.widget(), place.center()), area.viewport()
+            area.ensureVisible(middle.x(), middle.y(), min(place.width() + 4, port.width()) // 2,
+                               min(place.height() + 100, port.height()) // 2)
 
     def _fix_next_requirement(self):
         if self._next_requirement:

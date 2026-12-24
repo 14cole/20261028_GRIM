@@ -38,7 +38,8 @@ def response_axes(path):
     for axis in axes[:3]:
         if not np.all(np.isfinite(axis.astype(float))) or np.any(np.diff(axis.astype(float)) <= 0):
             raise ValueError("Comparison angular and frequency axes must be finite and increasing.")
-    return axes
+    # Looks are compared after rounding, which single precision is too coarse for.
+    return (axes[0].astype(float), *axes[1:])
 
 
 _CUT_CACHE = OrderedDict()
@@ -652,7 +653,7 @@ class ResponseComparison(QWidget):
             azimuths = np.asarray(az, float)
             if key == BODY:
                 # The body file may hold more azimuths than the vehicle was built at.
-                built = np.isclose(azimuths[:, None], np.asarray(result["axes"][0], float), rtol=0, atol=1e-9).any(axis=1)
+                built = np.isin(np.round(azimuths, 9), np.round(result["axes"][0], 9))
                 azimuths, db = azimuths[built], db[built]
             rows[key] = dict(key=key, label=label, azimuths=azimuths, db=db, removed=None)
         parts = []

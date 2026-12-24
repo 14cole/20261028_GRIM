@@ -11,12 +11,15 @@ import warnings
 
 os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 
-from matplotlib.backend_bases import MouseEvent
+from matplotlib.backend_bases import KeyEvent, MouseEvent
+from matplotlib.image import imread
 import numpy as np
 from PySide6.QtCore import QItemSelectionModel, QSettings, Qt
 from PySide6.QtWidgets import QApplication, QDialog, QMessageBox
 
 from GRIM_Backend.datasets.grid import RcsGrid
+from GRIM_Backend.isar.source_frame import GHOST_FRAME
+from GRIM_Backend.plotting.image_analysis import compare_records, records_from_figure
 from GRIM_Backend.ui.app import GrimCutWindow
 from GRIM_Backend.ui.sweep_export import SweepExporter
 
@@ -309,6 +312,150 @@ class PlottedDatasets(WindowTestCase):
         self.select(2)
         self.assertEqual(self.levels(), [-30.0])
 
+    def assertLabelsFit(self):
+        self.window.plot_canvas.draw()
+        renderer, whole = self.window.plot_canvas.get_renderer(), self.window.plot_figure.bbox
+        labels = [label for ax in self.window.plot_figure.axes
+                  for label in (ax.xaxis.label, ax.yaxis.label, ax.title) if label.get_text()]
+        self.assertGreaterEqual(len(labels), 2)
+        for label in labels:
+            box = label.get_window_extent(renderer)
+            self.assertGreaterEqual(min(box.x0, box.y0, whole.x1 - box.x1, whole.y1 - box.y1), 0)
+
+    def test_axis_labels_fit_into_a_low_plot(self):
+        self.window.plot_figure.set_dpi(100)
+        self.window.analysis_controls.set_sector_settings(boxes=[
+            {"name": "Front", "azimuth_band": (-5.0, 5.0), "frequency_band": (7e9, 10e9)}])
+        for control, before in (("azimuth_rect", "phase_analysis"), ("sector_stats", "phase_analysis"),
+                                ("sector_stats", "azimuth_rect"), ("azimuth_polar", "phase_analysis"),
+                                ("azimuth_polar", "waterfall"), ("compare", "phase_analysis"),
+                                ("compare", "azimuth_polar")):
+            self.window.resize(1900, 1000)
+            self.click(before)
+            self.click(control)
+            for size in ((1900, 1000), (1366, 705), (1280, 673)):
+                with self.subTest(control, before=before, size=size):
+                    self.window.resize(*size)
+                    self.settle()
+                    self.assertLabelsFit()
+
+    def test_delta_map_after_waterfall(self):
+        self.window.list_freq.selectAll()
+        limits = []
+        for before in ("azimuth_rect", "waterfall"):
+            self.click(before)
+            self.click("delta_map")
+            self.assertIn("Delta Map updated", self.window.status.currentMessage())
+            self.window.plot_canvas.draw()
+            limits.append([ax.get_window_extent().bounds for ax in self.window.plot_figure.axes])
+        self.assertEqual(len(limits[0]), 2)  # The map and its color bar.
+        np.testing.assert_allclose(limits[1], limits[0], atol=1.0)
+        self.click("waterfall")
+        self.assertIn("Waterfall updated", self.window.status.currentMessage())
+
+    def test_downrange_images_of_ghost_and_other_files_agree(self):
+        window = self.window
+        azimuth, frequency = np.arange(-6.0, 7.0), np.linspace(8.0, 12.0, 41)
+        path = 0.3 * np.cos(np.radians(azimuth))[:, None]
+        field = np.exp(4j * np.pi * 1e9 / 299_792_458.0 * frequency * path)[:, None, :, None]
+        units = {"azimuth": "deg", "elevation": "deg", "frequency": "GHz"}
+        for name, extra in (("ghost", {"imaging_coordinate_convention": GHOST_FRAME}), ("other", {})):
+            self.add(RcsGrid(azimuth, [0.0], frequency, ["VV"], rcs=field.copy(), units=units, extra=extra), name)
+        window._show_plot_workspace("isar")
+        self.select(window.table.rowCount() - 2, window.table.rowCount() - 1)
+        for listing in (window.list_az, window.list_freq, window.list_pol, window.list_elev):
+            listing.selectAll()
+        self.settle()
+        window._plot_controls_by_tab["isar"]["az_vs_range"].click()
+        self.settle()
+        ghost, other = records_from_figure(window)
+        for record in (ghost, other):
+            nearest = record.y[np.nanargmax(np.asarray(record.values)[:, 6])]
+            self.assertAlmostEqual(nearest, -0.3 / 0.0254, delta=0.5, msg=record.name)
+        np.testing.assert_allclose(compare_records(ghost, other)["difference"], 0.0, atol=1e-6)
+
+    def test_the_grabbed_point_follows_the_mouse(self):
+        window, canvas = self.window, self.window.plot_canvas
+        window.plot_figure.set_dpi(100)
+        window.resize(1300, 880)
+        window.list_freq.selectAll()
+        window.btn_pan.setChecked(True)
+        for control in ("azimuth_rect", "frequency", "waterfall", "compare"):
+            if control == "compare":
+                window.list_freq.select_rows([0], clear=True)
+            self.click(control)
+            canvas.draw()
+            ax = window.plot_ax if control != "waterfall" else window.plot_figure.axes[0]
+            for step in ((0.03, 0.0), (-0.02, 0.05)):
+                with self.subTest(control, step=step):
+                    # Parts of the plot: beyond its edge Pan stops, and it can be very low.
+                    step = np.multiply(step, ax.get_window_extent().size)
+                    pixel = np.mean(ax.get_window_extent().get_points(), axis=0)
+                    grabbed = ax.transData.inverted().transform(pixel)
+                    size = np.ptp(ax.get_xlim()), np.ptp(ax.get_ylim())
+                    canvas.callbacks.process(
+                        "button_press_event", MouseEvent("button_press_event", canvas, *pixel, button=1))
+                    for number in range(6):
+                        pixel = pixel + step
+                        canvas.callbacks.process("motion_notify_event", MouseEvent("motion_notify_event", canvas, *pixel))
+                        # Now, because other tick labels can move the plot in the next picture.
+                        self.assertLess(np.abs(ax.transData.transform(grabbed) - pixel).max(), 0.01)
+                        if number % 2:
+                            canvas.draw()
+                    view = np.array([ax.get_xlim(), ax.get_ylim()])
+                    np.testing.assert_allclose(np.ptp(view, axis=1), size, rtol=1e-3)
+                    canvas.callbacks.process(
+                        "button_release_event", MouseEvent("button_release_event", canvas, *pixel, button=1))
+                    self.settle()
+                    np.testing.assert_allclose(([*ax.get_xlim()], [*ax.get_ylim()]), view, atol=0.002 * min(size))
+
+    def test_the_polar_level_label_is_clear_of_the_angles(self):
+        window = self.window
+        window.plot_figure.set_dpi(100)
+        window.resize(1300, 880)
+        self.click("azimuth_polar")
+        for step in (0.0, 22.5, 10.0):
+            window.spin_plot_xstep.setValue(step)
+            for direction in range(window.combo_polar_zero.count()):
+                window.combo_polar_zero.setCurrentIndex(direction)
+                with self.subTest(step=step, direction=window.combo_polar_zero.currentText()):
+                    self.settle()
+                    self.assertLabelsFit()
+                    ax = window.plot_ax
+                    label = ax.yaxis.label.get_window_extent()
+                    angles = [text for text in ax.get_xticklabels() if text.get_text()]
+                    self.assertGreaterEqual(len(angles), 8)
+                    self.assertEqual([text.get_text() for text in angles if label.overlaps(text.get_window_extent())], [])
+
+    def test_a_large_legend_does_not_squeeze_the_plot(self):
+        window, frequency = self.window, np.linspace(8.0, 12.0, 41)
+        window.plot_figure.set_dpi(100)
+        window.resize(1300, 880)
+        for name in ("many curves", "a long name " * 12):
+            self.add(RcsGrid(np.arange(-10.0, 11.0), [0.0], frequency, ["HH"],
+                             rcs=np.ones((21, 1, 41, 1), complex),
+                             units={"azimuth": "deg", "elevation": "deg", "frequency": "GHz"}), name)
+        for row, curves in ((3, 24), (4, 1)):
+            with self.subTest(curves=curves):
+                self.select(row)
+                window.list_az.selectAll()
+                window.list_freq.select_rows(range(curves), clear=True)
+                self.settle()
+                self.click("azimuth_rect")
+                self.assertLabelsFit()
+                whole, axes = window.plot_figure.bbox, window.plot_ax.get_window_extent()
+                legend = window.plot_ax.get_legend().get_window_extent()
+                self.assertTrue(legend.height > axes.height or legend.width > axes.width)
+                self.assertGreater(axes.height, 0.7 * whole.height)
+                self.assertGreater(axes.width, 0.7 * whole.width)
+                # The file is drawn at 200 dpi and shows the whole legend.
+                path = self.folder / f"{curves}.png"
+                with patch("GRIM_Backend.ui.dataset_actions.QFileDialog.getSaveFileName", return_value=(str(path), "")):
+                    window._export_plot()
+                height, width = imread(path).shape[:2]
+                self.assertGreaterEqual(height, 2 * legend.height)
+                self.assertGreaterEqual(width, 2 * legend.width)
+
     def test_hold_and_manual_plots_do_not_change(self):
         self.set_auto_plot(False)
         self.toggle(1 - self.active_row())
@@ -359,6 +506,12 @@ class PhaseAnalysisClicks(WindowTestCase):
                 path = np.column_stack(curve.get_data())
                 np.testing.assert_allclose(path[np.isfinite(path[:, 0])], points)
                 self.assertLess(curve.get_zorder(), min(c.get_zorder() for c in ax.collections))
+                # These views can't show a single dataset less, so nothing is removed.
+                shown = [*ax.lines, *ax.collections, ax.get_legend()]
+                canvas = self.window.plot_canvas
+                canvas.callbacks.process("key_press_event", KeyEvent("key_press_event", canvas, "delete"))
+                self.assertIn("I/Q views always show", self.window.status.currentMessage())
+                self.assertEqual([*ax.lines, *ax.collections, ax.get_legend()], shown)
                 legend = ax.get_legend()
                 if legend is not None:
                     self.press(0, 0)

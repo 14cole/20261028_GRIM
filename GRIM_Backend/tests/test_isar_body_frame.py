@@ -15,7 +15,9 @@ from GRIM_Backend.isar import source_frame
 from GRIM_Backend.isar.geometry import image_axis_labels
 from GRIM_Backend.isar.mask_geometry import load_mask, save_mask
 from GRIM_Backend.isar.masking import image_from_band
+from GRIM_Backend.plotting.modes.az_vs_range_mode import prepare_azimuth_range
 from GRIM_Backend.plotting.modes.isar_mode import form_isar
+from GRIM_Backend.plotting.requests import PlotPlan, PlotRequest
 
 GHOST_ROOT = Path(__file__).resolve().parents[2] / "tools" / "GHOST"
 C0 = 299_792_458.0
@@ -195,6 +197,57 @@ class BodyFrame(PositionChecks):
             np.testing.assert_allclose(load_mask(path, masks[0])[0][:4], square, atol=1e-12)
             with self.assertRaisesRegex(ValueError, "different body X/Y frame"):
                 load_mask(path, masks[1])
+
+
+class DownRange(PositionChecks):
+    """Down-range is positive away from the radar, whatever kind of file holds the data."""
+
+    def downrange(self, grid, **options):
+        """Range of the peak in Azimuth vs. Downrange, at the azimuth in the middle."""
+        selection = np.arange(len(grid.azimuths)), [0], np.arange(len(grid.frequencies)), [0]
+        request = PlotRequest("az_vs_range", grid, (PlotPlan("file", grid, selection),),
+                              options=dict({"window": "Hanning", "unit_scale": 1.0}, **options))
+        panel = prepare_azimuth_range(request).items[0]
+        return panel["range_axis"][panel["display"][len(grid.azimuths) // 2].argmax()]
+
+    def test_a_point_is_on_the_same_side_in_every_plot_and_in_the_time_gate(self):
+        azimuth = np.arange(-6.0, 6.1, 0.5)
+        toward = point_field(azimuth, point=(0.3, 0.0))
+        solver = {"complex_field_domain": "2d_layer_potential_bare_integral_amplitude_B",
+                  "phase_reference": "origin=(0,0), convention=exp(+jwt)"}
+        reverse = {"time_convention": "exp(-jwt)"}
+        for name, field, extra in (
+                ("undeclared", toward, {}), ("vehicle", toward, SENTRI_FAR_FIELD_METADATA), ("bor", toward, BOR),
+                ("ghost 2d", toward, GHOST_2D), ("ghost 2d by its field", toward, solver),
+                ("exp(-jwt)", toward.conj(), reverse), ("ghost 2d, exp(-jwt)", toward.conj(), {**GHOST_2D, **reverse})):
+            with self.subTest(name):
+                grid = dataset(azimuth, field, extra)
+                self.assertEqual(source_frame.is_ghost_frame(grid), name.startswith("ghost"))
+                self.assertNear(self.downrange(grid), -0.3)
+                self.assertNear(self.downrange(grid, flip_y=True), 0.3)
+                self.assertNear(peak(image(grid))[0], (0.0, -0.3))
+                near, far = (np.nanmean(time_gate(grid, start_m=start, stop_m=start + 0.4).power) for start in (-0.5, 0.1))
+                self.assertGreater(near, 0.5)
+                self.assertLess(far, 0.01)
+
+    def test_a_cylinder_from_the_ghost_solver(self):
+        sys.path.insert(0, str(GHOST_ROOT))
+        self.addCleanup(sys.path.remove, str(GHOST_ROOT))
+        from ghost_backend.geometry.io import build_geometry_snapshot, parse_geometry
+        from ghost_backend.io.grim import export_result_to_grim
+        from ghost_backend.twod.solver import solve_monostatic_rcs_2d
+        angle = -2.0 * np.pi * np.arange(24) / 24
+        corners = np.column_stack((0.3 + 0.01 * np.cos(angle), 0.01 * np.sin(angle)))
+        lines = [" ".join(f"{value:.12g}" for value in (*a, *b)) for a, b in zip(corners, np.roll(corners, -1, axis=0))]
+        geometry = build_geometry_snapshot(*parse_geometry("\n".join(
+            ["Title: cylinder", "Segment: metal", "properties: 2 1 0 0 0", *lines, "IBCS_Resistances:", "", "Dielectrics:", ""])))
+        for middle, expected in ((0.0, -0.31), (180.0, 0.29)):
+            with self.subTest(azimuth=middle), tempfile.TemporaryDirectory() as folder:
+                result = solve_monostatic_rcs_2d(geometry, (FREQUENCY[::2] / 1.0e9).tolist(),
+                                                 [middle - 1.0, middle, middle + 1.0], geometry_units="meters")
+                grid = RcsGrid.load(export_result_to_grim(result, str(Path(folder) / "cylinder.grim"))[0])
+                self.assertTrue(source_frame.is_ghost_frame(grid))
+                self.assertNear(self.downrange(grid), expected)
 
 
 class AssemblyExport(PositionChecks):

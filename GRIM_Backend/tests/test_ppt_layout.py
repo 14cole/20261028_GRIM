@@ -53,6 +53,31 @@ class PlotTitleTests(unittest.TestCase):
         self.assertLessEqual(title.x1, width)
 
 
+class Placeholder:
+    """A title placeholder 850 points wide, with PowerPoint's text measurements."""
+
+    MarginTop = MarginBottom = 3.6
+    Text = ""
+
+    def __init__(self, height, size, anchor=3, auto_size=-2):
+        self.TextFrame = self.TextRange = self
+        self.Font = SimpleNamespace(Size=size)
+        self.height, self.VerticalAnchor, self.AutoSize = height, anchor, auto_size
+
+    @property
+    def BoundHeight(self):
+        return 1.2 * self.Font.Size * np.ceil(0.55 * self.Font.Size * len(self.Text) / 850.0)
+
+    @property
+    def Height(self):
+        return max(self.height, self.BoundHeight + 7.2) if self.AutoSize == 1 else self.height
+
+    @property
+    def text_top(self):
+        spare = self.Height - self.BoundHeight
+        return {1: self.MarginTop, 3: spare / 2, 4: spare - self.MarginBottom}[self.VerticalAnchor]
+
+
 class SlideTitleTests(unittest.TestCase):
     box = report.azimuth_3x2_geometry().title
 
@@ -72,28 +97,33 @@ class SlideTitleTests(unittest.TestCase):
                 self.assertLessEqual(max(report._text_width(line, size, "Arial") for line in lines.split("\n")),
                                      self.box.width)
 
+    def fill_placeholder(self, text, **settings):
+        shape = Placeholder(**settings)
+        filled = report.PowerPointComBridge._add_or_fill_title(
+            SimpleNamespace(Shapes=SimpleNamespace(Title=shape)), self.box, text,
+            use_layout_placeholder=True, size=21.0, color=0)
+        self.assertIs(filled, shape)
+        return shape
+
     def test_a_team_template_title_shrinks_only_when_it_overflows(self):
-        class Text:
-            """PowerPoint's measurement: 28 point text that wraps in an 850 point box."""
-            Text, Font = "", SimpleNamespace(Size=28.0)
+        for auto_size in (-2, 0, 1):        # shrink on overflow, nothing, and grow with the text
+            for length, resized in ((40, False), (105, True), (155, True), (255, True)):
+                with self.subTest(auto_size=auto_size, length=length):
+                    shape = self.fill_placeholder("x" * length, height=57.2, size=28.0, auto_size=auto_size)
+                    self.assertEqual(shape.Font.Size < 28.0, resized)
+                    self.assertGreaterEqual(shape.Font.Size, 8.0)
+                    self.assertEqual(shape.Height, 57.2)
+                    self.assertLessEqual(shape.BoundHeight, 57.7)
+                    self.assertEqual(shape.AutoSize, -2 if auto_size == -2 else 0)
 
-            @property
-            def BoundHeight(self):
-                return 1.2 * self.Font.Size * np.ceil(0.55 * self.Font.Size * len(self.Text) / 850.0)
-
-        for length, resized in ((40, False), (105, True), (155, True), (255, True)):
-            text = Text()
-            text.Font = SimpleNamespace(Size=28.0)
-            shape = SimpleNamespace(Height=57.2, TextFrame=SimpleNamespace(
-                MarginTop=3.6, MarginBottom=3.6, TextRange=text))
-            filled = report.PowerPointComBridge._add_or_fill_title(
-                SimpleNamespace(Shapes=SimpleNamespace(Title=shape)), self.box, "x" * length,
-                use_layout_placeholder=True, size=21.0, color=0)
-            with self.subTest(length=length):
-                self.assertIs(filled, shape)
-                self.assertEqual(text.Font.Size < 28.0, resized)
-                self.assertGreaterEqual(text.Font.Size, 8.0)
-                self.assertLessEqual(text.BoundHeight, 50.5)
+    def test_one_line_that_fits_its_low_placeholder_keeps_its_size(self):
+        # 21 point text is 25.2 points high; the margins leave only 20.4 of 27.6.
+        for anchor, size in ((3, 21.0), (1, 20.0), (4, 20.0)):      # middle, top, bottom
+            with self.subTest(anchor=anchor):
+                shape = self.fill_placeholder("RCS", height=27.6, size=21.0, anchor=anchor)
+                self.assertEqual(shape.Font.Size, size)
+                self.assertGreaterEqual(shape.text_top, -0.5)
+                self.assertLessEqual(shape.text_top + shape.BoundHeight, 27.6 + 0.5)
 
     def test_a_title_that_cannot_be_measured_is_kept_once(self):
         shape = SimpleNamespace(TextFrame=SimpleNamespace(TextRange=SimpleNamespace()))
@@ -262,6 +292,21 @@ class HeldReportTests(unittest.TestCase):
         with patch.object(report.os, "replace", side_effect=PermissionError(13, "Access is denied")), \
                 patch.object(Path, "unlink", unlink):
             self.export(r"report\.pptx could not be saved.*holding the new file.*old report is unchanged")
+
+    def test_a_folder_that_forbids_renaming_is_named(self):
+        def unlink(path, *args, **options):
+            raise refusal
+
+        for code, message in ((5, "can't be renamed or deleted. Choose another folder."),
+                              (32, "is holding the new file. Export it again.")):
+            refusal = PermissionError(13, "Refused")
+            refusal.winerror = code
+            with self.subTest(code=code), self.assertRaises(RuntimeError) as caught, \
+                    patch.object(report.os, "replace", side_effect=refusal), patch.object(Path, "unlink", unlink):
+                report.export_powerpoint_report(self.plan, self.output, writer=SimpleNamespace(write=self.write))
+            self.assertIn(message, str(caught.exception))
+            self.assertEqual(str(self.output.parent) in str(caught.exception), code == 5)
+            self.assertIn("The old report is unchanged.", str(caught.exception))
 
     def test_a_file_that_is_released_in_a_moment_is_waited_for(self):
         replace, refusals = os.replace, [1, 2, 3]

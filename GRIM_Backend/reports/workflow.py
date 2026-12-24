@@ -375,9 +375,10 @@ class ReportWorkflowMixin:
                     from GRIM_Backend.datasets.result_storage import configured_working_folder
                     from GRIM_Backend.reports.report import PowerPointComBridge
                     bridge=PowerPointComBridge(temporary_parent=configured_working_folder())
-                    if path: bridge.preflight_template(Path(path),layouts)
+                    hints=[]
+                    if path: hints=bridge.preflight_template(Path(path),layouts)
                     else: bridge.preflight()
-                    worker.done.emit('PowerPoint is available. '+result)
+                    worker.done.emit(' '.join(['PowerPoint is available.',result,*hints]))
                 except Exception as exc: worker.done.emit('PowerPoint export unavailable: '+str(exc)+' PNG image export remains available.')
         self._active_export_operation = 'PowerPoint availability check'
         self._set_busy(True)

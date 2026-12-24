@@ -12,6 +12,7 @@ import sys
 import tempfile
 import threading
 import time
+import tracemalloc
 import unittest
 from unittest import mock
 
@@ -22,8 +23,12 @@ _ROOT = Path(__file__).resolve().parents[3]
 if (_ROOT / "GRIM_Backend").is_dir() and str(_ROOT) not in sys.path:
     sys.path.append(str(_ROOT))
 try:
-    from PySide6.QtCore import QObject, Qt
-    from PySide6.QtWidgets import QApplication, QMessageBox
+    from PySide6.QtCore import QObject, QPoint, QPointF, QRect, Qt
+    from PySide6.QtGui import QWheelEvent
+    from PySide6.QtWidgets import (
+        QAbstractButton, QAbstractSpinBox, QApplication, QComboBox, QDialog, QFileDialog, QMessageBox,
+        QPushButton, QWidget,
+    )
     from GRIM_Backend.assembly import (
         headless, interference, panel as panel_module, placement_editor, response_comparison, tree,
     )
@@ -36,7 +41,7 @@ try:
         read_feature_assembly_recipe, write_feature_assembly_recipe,
     )
     from GRIM_Backend.assembly.response_comparison import (
-        WHOLE, ResponseComparison, range_statistics, within_angles,
+        BODY, WHOLE, ResponseComparison, range_statistics, within_angles,
     )
     from GRIM_Backend.assembly.values import FeatureAssemblyValues
     from GRIM_Backend.assembly.wings import (
@@ -632,6 +637,22 @@ class RangeStatistics(unittest.TestCase):
         self.assertAlmostEqual(other, vehicle, delta=0.2)
         self.assertIsNone(averages(np.array([0.0]), np.array([10.0, 20.0]))[1])
 
+    def test_the_body_row_of_a_fine_sweep_takes_little_memory(self):
+        app = QApplication.instance() or QApplication([])
+        page = ResponseComparison()
+        self.addCleanup(app.processEvents)
+        self.addCleanup(page.deleteLater)
+        stored = np.arange(14_400) / 40.0
+        built = stored[::2]
+        page._last_result = dict(axes=(built, None, None, None), errors=[], curves=[
+            (WHOLE, "Whole vehicle", built, np.zeros(7_200)), (BODY, "Body", stored, np.arange(14_400) % 2 * 10.0)])
+        tracemalloc.start()
+        self.addCleanup(tracemalloc.stop)
+        page._collect(True)
+        self.assertLess(tracemalloc.get_traced_memory()[1], 50e6)
+        np.testing.assert_array_equal(page._rows[1]["azimuths"], built)
+        self.assertAlmostEqual(page._rows[1]["statistics"]["average"], 0.0)
+
     def test_unknown_and_empty_samples(self):
         azimuths, power = np.arange(4.0), np.array([np.nan, 1.0, 3.0, 0.0])
         found = range_statistics(azimuths, power, np.ones(4, bool))
@@ -795,8 +816,6 @@ class ScenePicking(unittest.TestCase):
         canvas.fit_visible()
         np.testing.assert_allclose(canvas._limits(), fitted)
         # A trackpad also reports pixels; those are not steps of a wheel.
-        from PySide6.QtCore import QPoint, QPointF
-        from PySide6.QtGui import QWheelEvent
         middle = QPointF(canvas.rect().center())
         QApplication.sendEvent(canvas, QWheelEvent(
             middle, QPointF(canvas.mapToGlobal(middle)), QPoint(0, 60), QPoint(0, 120),
@@ -1072,6 +1091,205 @@ class PanelGuidance(BuildFiles):
         self.assertTrue(self.panel.clear_all())
         self.assertEqual(list(self.parts()), [("body", "")])
 
+    def test_a_low_window_scrolls_the_parts_and_covers_nothing(self):
+        panel = self.panel
+        self.body_and_mesh()
+        for name in ("Main wing", "Fin", "Tail"):
+            self.add_wing(name)
+        self.workspace.show()
+        for lines in (0, 3, 8):  # what a build reports takes room from the parts
+            panel.status_label.setText("Saved.\n" * lines)
+            panel.status_label.setVisible(bool(lines))
+            self.workspace.resize(1100, 1)
+            self.wait()
+            shown = [panel.parts_table, panel.add_part_button, panel.part_pages, panel.next_step_bar,
+                     panel.output_picker, panel.build_button]
+            places = [QRect(widget.mapTo(panel, QPoint()), widget.size()) for widget in shown]
+            area = panel.parts_area.viewport()
+            seen = QRect(area.mapTo(panel, QPoint()), area.size())
+            self.assertGreaterEqual(places[0].height(), 100)
+            self.assertGreaterEqual(places[2].height(), 150)
+            for upper, lower in zip(places, places[1:3]):
+                self.assertLess(upper.bottom(), lower.top())
+            for upper, lower in zip([seen, *places[3:]], places[3:]):
+                self.assertLess(upper.bottom(), lower.top())
+            self.assertLess(places[-1].bottom(), panel.height())
+        # "Show me" brings what is missing into view.
+        panel.wing_page.table.item(0, 1).setText("")
+        panel.parts_area.verticalScrollBar().setValue(0)
+        panel._go_to_requirement("Wing: Tail")
+        self.wait()
+        table = panel.wing_page.table
+        cell = table.viewport().mapTo(area, table.visualItemRect(table.item(0, 1)).center())
+        self.assertTrue(area.rect().contains(cell), cell)
+
+    def stretch_font(self, percent):
+        """Wider letters, as other systems have them."""
+        font = self.app.font()
+        self.addCleanup(self.app.setFont, self.app.font())
+        font.setStretch(percent)
+        self.app.setFont(font)
+        self.wait()
+
+    def test_a_long_text_hides_no_button(self):
+        for percent in (100, 200):
+            with self.subTest(font=percent):
+                self.stretch_font(percent)
+                self.check_buttons_beside_long_texts()
+
+    def check_buttons_beside_long_texts(self):
+        panel = self.panel
+        self.assertTrue(panel.clear_all())
+        self.workspace.show()
+        self.workspace.resize(1100, 700)
+        self.body_and_mesh()
+        for name in ("", "Left outer wing of the second configuration, with a rather long name " * 2):
+            if name:
+                self.add_wing(name)
+            self.assertEqual(panel.add_part_hint.isVisible(), len(self.parts()) < 3)
+            for button in (panel.add_part_button, panel.review_button, panel.remove_part_button):
+                self.assertEqual(button.visibleRegion().boundingRect(), button.rect(), button.text())
+            table = panel.parts_table
+            mark = table.viewport().mapTo(panel, table.visualItemRect(table.item(0, 4)).topRight())
+            self.assertLess(mark.x(), panel.width())
+            self.assertEqual(panel.parts_area.horizontalScrollBar().maximum(), 0)
+
+    def test_show_me_opens_a_closed_section_at_the_field(self):
+        panel = self.panel
+        self.workspace.show()
+        self.workspace.resize(1100, 1)
+        self.body_and_mesh()
+        for label, field in (("Frequencies and angles", panel.study_fields["study_frequencies_ghz"]),
+                             ("Advanced settings valid", panel.shadow_bias),
+                             ("Reviewed solve ↔ mesh binding", panel.check_surface_binding_button),
+                             ("Surface mesh", panel.surface_picker.edit)):
+            for section in panel.findChildren(QWidget):
+                if isinstance(getattr(section, "header", None), QAbstractButton) and hasattr(section, "body"):
+                    section.header.setChecked(False)
+            for area in (panel.parts_area, *panel._part_scrolls.values()):
+                area.verticalScrollBar().setValue(0)
+            panel.show_part("body")
+            self.wait()
+            panel._go_to_requirement(label)
+            self.wait()
+            self.assertEqual(field.visibleRegion().boundingRect(), field.rect(), label)
+            # Also when only an edge of the field is cut off. A long message leaves less room.
+            panel.status_label.setText("Saved.\n" * 8)
+            panel.status_label.setVisible(True)
+            self.wait()
+            page = panel.part_pages.currentWidget()
+            top = field.mapTo(page.widget(), QPoint()).y()
+            for hidden in (top + 4, top + field.height() - 4 - page.viewport().height()):
+                page.verticalScrollBar().setValue(hidden)
+                panel._go_to_requirement(label)
+                self.wait()
+                self.assertEqual(field.visibleRegion().boundingRect(), field.rect(), label)
+
+    def test_show_me_finds_the_empty_cell_of_a_long_wing(self):
+        panel = self.panel
+        self.workspace.show()
+        self.workspace.resize(1100, 1)
+        self.body_and_mesh()
+        (self.dir / "wing.geo").write_text(WING_GEO)
+        panel.add_wing([str(self.dir / "wing.geo")] * 9)
+        table = panel.wing_page.table
+        for row in range(9):
+            table.item(row, 1).setText("0.22, -0.02, 0")
+            table.item(row, 2).setText("0.4, -0.05, 0")
+        for row in (0, 8):
+            table.item(row, 1).setText("")
+            panel.show_part("body")
+            for area in (panel.parts_area, *panel._part_scrolls.values()):
+                area.verticalScrollBar().setValue(0)
+            self.wait()
+            panel._go_to_requirement("Wing: Wing")
+            self.wait()
+            cell = table.visualItemRect(table.item(row, 1))
+            seen = table.viewport().visibleRegion().boundingRect() & cell
+            self.assertEqual(seen.height(), cell.height(), row)
+            table.item(row, 1).setText("0.22, -0.02, 0")
+
+    def test_single_precision_azimuths_keep_every_angle_of_the_body(self):
+        def single(data):  # a sector in steps of 0.1 degree with one strong look
+            data["azimuths"] = (100.0 + 0.1 * np.arange(1, 101)).astype(np.float32)
+            data["rcs_amp_real"] = np.full(data["rcs_amp_real"].shape, 0.01)
+            data["rcs_amp_real"][0] = 1.0
+            data["rcs_amp_imag"] = np.zeros(data["rcs_amp_real"].shape)
+            data["rcs_power"] = (4.0 * np.pi * data["rcs_amp_real"] ** 2).astype(np.float32)
+            data["rcs_phase"] = np.zeros(data["rcs_amp_real"].shape, np.float32)
+
+        panel = self.panel
+        self.pick(panel.base_picker, self.rewrite(
+            self.body("double.grim", np.arange(100.0)), "single.grim", single))
+        self.pick(panel.surface_picker, self.dir / "box.stl")
+        self.units(panel.surface_units)
+        self.units(panel.coordinate_units)
+        panel.build_button.click()
+        self.wait()
+        body = next(row for row in self.results._rows if row["key"] == BODY)
+        self.assertEqual(len(body["azimuths"]), 100)
+        self.assertAlmostEqual(body["statistics"]["peak"], 10.0 * np.log10(4.0 * np.pi), places=3)
+        self.assertAlmostEqual(body["statistics"]["average"],
+                               10.0 * np.log10(4.0 * np.pi * (1.0 + 99e-4) / 100.0), delta=0.05)
+
+    def test_files_found_in_a_library_folder_are_offered(self):
+        panel = self.panel
+        library = self.dir / "library"
+        library.mkdir()
+        self.pick(panel.line_csv_picker, self.dir / "lines.csv")
+        mapping = panel.line_mapping
+        found = library / "seam.grim"
+        shutil.move(self.dir / "seam.grim", found)
+        offered = []
+
+        def answer(dialog):
+            offered.append([box.itemText(i) for box in dialog.findChildren(QComboBox) for i in range(box.count())])
+            return QDialog.Accepted
+
+        for cancel in (True, False):
+            mapping.set_path("seam", "")
+            with mock.patch.object(QFileDialog, "getExistingDirectory", return_value=str(library)), \
+                    mock.patch.object(QDialog, "exec", answer):
+                mapping.suggest_folder_button.click()
+                if cancel:
+                    mapping._library_progress.findChild(QPushButton).click()
+                self.wait(lambda: mapping._library_scan)
+            self.assertEqual(offered, [] if cancel else [["Leave unmapped", str(found.resolve())]])
+            self.assertEqual(mapping.mapping(), {"seam": "" if cancel else str(found.resolve())})
+
+    def test_the_mouse_wheel_changes_no_setting(self):
+        from GRIM_Backend.assembly.feature_composer import AddFeatureDialog
+        from GRIM_Backend.assembly.panel import _ResponseModelDialog
+        self.add_wing()
+        dialogs = [AddFeatureDialog("point", dataset_choices={"ball": "ball.grim"}),
+                   _ResponseModelDialog("point", "ball", {}), _ResponseModelDialog("line", "seam", {})]
+        for dialog in dialogs:
+            self.addCleanup(dialog.deleteLater)
+        fields = [field for owner in (self.panel, *dialogs) for kind in (QComboBox, QAbstractSpinBox)
+                  for field in owner.findChildren(kind)]
+        self.assertGreater(len(fields), 10)
+        for field in fields:
+            for turn in (-120, 120):
+                before = field.currentText() if isinstance(field, QComboBox) else field.value()
+                self.app.sendEvent(field, QWheelEvent(
+                    QPointF(5, 5), field.mapToGlobal(QPointF(5, 5)), QPoint(), QPoint(0, turn),
+                    Qt.NoButton, Qt.NoModifier, Qt.NoScrollPhase, False))
+                after = field.currentText() if isinstance(field, QComboBox) else field.value()
+                self.assertEqual(after, before, field.toolTip())
+
+    def test_a_wing_without_sections_gets_one_from_the_parts_list(self):
+        page = self.add_wing("Fin")
+        page.table.selectRow(0)
+        page.remove_section_button.click()
+        self.assertEqual(self.parts()["wing", "Fin"][1], "Choose file…")
+        chosen = str(self.dir / "wing.geo")
+        for paths in ([], [chosen]):  # canceled first
+            with mock.patch("GRIM_Backend.assembly.wing_page.QFileDialog.getOpenFileNames", return_value=(paths, "")):
+                self.panel._browse_selected_part()
+            sections = self.panel.model.values.wings[0]["sections"]
+            self.assertEqual([section["geometry"] for section in sections], paths)
+        self.assertEqual(self.parts()["wing", "Fin"][1], "wing.geo")
+
     def test_wings_alone_ask_for_frequencies_and_angles(self):
         panel = self.panel
         self.add_wing()
@@ -1309,7 +1527,6 @@ class PanelGuidance(BuildFiles):
 
     def click(self, point, twice=False):
         """Click a point of the vehicle in the 3-D view, as Qt reports it."""
-        from PySide6.QtCore import QPoint
         from PySide6.QtTest import QTest
         from GRIM_Backend.assembly.scene_picking import on_screen
         canvas, ratio = self.canvas, self.canvas.device_pixel_ratio

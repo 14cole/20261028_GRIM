@@ -86,13 +86,9 @@ def _node_dof(layout, mi, rid, node):
     return offset + int(np.searchsorted(interface['nodes'], node))
 
 
-def _absorbing_coating(layout, closed):
+def _lossy_coating(layout, closed):
     """Return the bounded lossy PEC coating region, or None for other layouts."""
     if len(closed) != 2 or not all(closed):
-        return None
-    from ghost_backend.execution.options import coating_potential
-    mode = coating_potential()
-    if mode == 'standard':
         return None
     interfaces = layout['ifaces']
     conductors = [i for i in interfaces if min(i['r_m'], i['r_p']) < 0]
@@ -113,12 +109,24 @@ def _absorbing_coating(layout, closed):
     k = coat['k']
     if not (np.isfinite(k) and k.real > 0 and k.imag < 0):
         return None
-    # Preserve the stronger screen for changing both faces. A lossy core's
-    # complementary Robin problem can resonate below that threshold.
-    if mode == 'absorbing' and -k.imag < k.real / (2*np.pi):
-        return None
     if any(not np.isfinite(v) or v.real <= 0 or v.imag > 0 for v in (coat['eps'], coat['mu'])):
         return None
+    return rid
+
+
+def _absorbing_coating(layout, closed):
+    """Return the lossy coating whose potential the selected mode changes, or None."""
+    from ghost_backend.execution.options import coating_potential
+    mode = coating_potential()
+    if mode == 'standard':
+        return None
+    rid = _lossy_coating(layout, closed)
+    if rid is not None and mode == 'absorbing':
+        # Preserve the stronger screen for changing both faces. A lossy core's
+        # complementary Robin problem can resonate below that threshold.
+        k = layout['region_props'][rid]['k']
+        if -k.imag < k.real / (2*np.pi):
+            return None
     return rid
 
 
@@ -137,6 +145,10 @@ def couplings(mesh, layout):
     if absorbing is not None:
         from ghost_backend.execution.options import coating_potential
         core_only = coating_potential() == 'core'
+        if core_only:
+            layout['core_potential'] = True
+    elif _lossy_coating(layout, closed) is not None:
+        layout['core_potential_available'] = True
     result = {}
     for rid, indices in layout['region_ifaces'].items():
         if not all(closed[mi] for mi in indices):
@@ -489,12 +501,20 @@ def exterior_double_density(mesh, layout):
 # condition 2.8e3 (former equation 3.4e3 with the same balance, 5.6e3 without).
 # A diagonal scaling cannot remove a genuine near-null vector; the former
 # equation at the partial coating's resonance keeps its large estimate.
+#
+# Thin or strongly magnetic coatings around a whole metal core have the same
+# imbalance (1 mm ferrite on a 200 x 80 mm box, 1 GHz: 8.0e6 against 1.0e5),
+# but the standard potential is not balanced there. It has false resonances in
+# a lossy coating, and next to one the balance would lower the estimate below
+# the limit while the field is off by up to 5 percent of its peak. The core
+# potential has no such resonance (NUMERICAL_METHODS.md, "Experimental
+# potentials for a closed PEC coating"), so only its estimate is balanced.
 CONDITION_BALANCE_ITERATIONS = 50
 
 
 def condition_balance_blocks(layout):
     """Contiguous DOF block starts for the balanced condition estimate, or None."""
-    if not layout.get('combined_junctions'):
+    if not layout.get('combined_junctions') and 'core_potential' not in layout:
         return None
     return np.asarray(sorted(offset for offset, _ in layout['dof_map'].values()), int)
 

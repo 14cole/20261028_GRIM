@@ -78,7 +78,8 @@ class DenseFactor:
                                    if row_max is not None else None)
         blocks = diagnostics.pop('condition_balance_blocks', None) if diagnostics is not None else None
         if blocks is not None and self._condition_scaling is not None:
-            # Union-closed combined exteriors only (formulations.combined_regions).
+            # Union-closed combined exteriors and the core coating potential
+            # (formulations.combined_regions).
             from ghost_backend.twod.formulations.combined_regions import balanced_condition_scaling
             self._condition_scaling = balanced_condition_scaling(self.a, self._condition_scaling, blocks)
             diagnostics['condition_scaling'] = 'row_column_max_then_block_sinkhorn'

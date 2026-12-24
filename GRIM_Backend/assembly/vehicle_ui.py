@@ -46,7 +46,8 @@ class VehicleAssemblyUiMixin:
     # ---- building ----------------------------------------------------------
 
     def _build_vehicle_header(self, outer):
-        from PySide6.QtWidgets import QComboBox, QHBoxLayout, QLabel, QMenu, QPushButton
+        from PySide6.QtWidgets import QHBoxLayout, QLabel, QMenu, QPushButton
+        from GRIM_Backend.ui.no_wheel import NoWheelComboBox
         from .model import UNIT_CHOICES
 
         row = QHBoxLayout()
@@ -54,7 +55,7 @@ class VehicleAssemblyUiMixin:
         self.vehicle_title.setObjectName("featurePanelIntro")
         row.addWidget(self.vehicle_title, 1)
         units_label = QLabel("Units", self)
-        self.coordinate_units = QComboBox(self)
+        self.coordinate_units = NoWheelComboBox(self)
         self.coordinate_units.addItem("Choose…", "")
         for label, value in UNIT_CHOICES:
             self.coordinate_units.addItem(label, value)
@@ -107,6 +108,26 @@ class VehicleAssemblyUiMixin:
                     pass  # A half-typed form must not block starting again.
         self.clear_all()
 
+    def _build_parts_area(self, outer):
+        """A layout for the parts list and the settings, which scroll together in a low window."""
+
+        from PySide6.QtWidgets import QFrame, QScrollArea, QSizePolicy, QVBoxLayout, QWidget
+
+        area = self.parts_area = QScrollArea(self)
+        area.setObjectName("featureReviewScroll")
+        area.setFrameShape(QFrame.NoFrame)
+        area.setWidgetResizable(True)
+        content = QWidget(area)
+        content.setObjectName("featureAssemblyContent")
+        # As wide as the panel: a long name or hint is cut off, not the buttons beside it.
+        content.setSizePolicy(QSizePolicy.Ignored, QSizePolicy.Preferred)
+        layout = QVBoxLayout(content)
+        layout.setContentsMargins(0, 0, 0, 0)
+        layout.setSpacing(outer.spacing())
+        area.setWidget(content)
+        outer.addWidget(area, 1)
+        return layout
+
     def _build_parts_list(self, outer):
         from PySide6.QtCore import QSize, Qt
         from PySide6.QtWidgets import (
@@ -155,6 +176,7 @@ class VehicleAssemblyUiMixin:
         row.addWidget(self.add_part_button)
         self.add_part_hint = QLabel("Body · Wing or fin · Points or lines from a CSV", self)
         self.add_part_hint.setObjectName("featureHint")
+        self.add_part_hint.setMinimumWidth(1)  # in a narrow panel it gives way before the buttons do
         row.addWidget(self.add_part_hint)
         row.addStretch(1)
         self.review_button = QPushButton("Checks and options", self)
@@ -190,6 +212,7 @@ class VehicleAssemblyUiMixin:
         row.addWidget(self.remove_part_button)
         card_layout.addLayout(row)
         self.part_pages = QStackedWidget(card)
+        self.part_pages.setMinimumHeight(150)  # a few rows; below that the parts area scrolls
         self._part_scrolls, layouts = {}, {}
         for kind in ("body", "wing", "point", "line", "review"):
             scroll = QScrollArea(self.part_pages)
@@ -213,8 +236,9 @@ class VehicleAssemblyUiMixin:
         """Settings of one point or line feature; returns the More options section."""
 
         from PySide6.QtWidgets import (
-            QComboBox, QFormLayout, QHBoxLayout, QLabel, QPushButton, QWidget,
+            QFormLayout, QHBoxLayout, QLabel, QPushButton, QWidget,
         )
+        from GRIM_Backend.ui.no_wheel import NoWheelComboBox
 
         page = layout.parentWidget()
         host = QWidget(page)
@@ -242,7 +266,7 @@ class VehicleAssemblyUiMixin:
         row.addWidget(edit)
         form.addRow("Placement:", row)
         if kind == "point":
-            model = QComboBox(host)
+            model = NoWheelComboBox(host)
             model.addItem("Outside the skin only", True)
             model.addItem("Every direction in the file", False)
             model.setToolTip(
@@ -649,7 +673,7 @@ class VehicleAssemblyUiMixin:
             self, "Choose the wing's 2-D section file (one per section)", "", GEO_FILTER)
         if paths:
             self.add_wing(paths)
-            self.wing_page.focus_first_gap()
+            self._focus_wing_gap()
 
     def add_wing(self, section_files, name="Wing"):
         """Add a wing with one section per file; return its unique name."""
