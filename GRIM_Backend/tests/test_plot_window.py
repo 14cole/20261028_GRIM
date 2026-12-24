@@ -363,8 +363,10 @@ class PlottedDatasets(WindowTestCase):
             self.click(control)
             canvas.draw()
             ax = window.plot_ax if control != "waterfall" else window.plot_figure.axes[0]
-            for step in ((15, 0), (-12, 8)):
+            for step in ((0.03, 0.0), (-0.02, 0.05)):
                 with self.subTest(control, step=step):
+                    # Parts of the plot: beyond its edge Pan stops, and it can be very low.
+                    step = np.multiply(step, ax.get_window_extent().size)
                     pixel = np.mean(ax.get_window_extent().get_points(), axis=0)
                     grabbed = ax.transData.inverted().transform(pixel)
                     size = np.ptp(ax.get_xlim()), np.ptp(ax.get_ylim())
@@ -373,14 +375,16 @@ class PlottedDatasets(WindowTestCase):
                     for number in range(6):
                         pixel = pixel + step
                         canvas.callbacks.process("motion_notify_event", MouseEvent("motion_notify_event", canvas, *pixel))
+                        # Now, because other tick labels can move the plot in the next picture.
+                        self.assertLess(np.abs(ax.transData.transform(grabbed) - pixel).max(), 0.01)
                         if number % 2:
                             canvas.draw()
+                    view = np.array([ax.get_xlim(), ax.get_ylim()])
+                    np.testing.assert_allclose(np.ptp(view, axis=1), size, rtol=1e-3)
                     canvas.callbacks.process(
                         "button_release_event", MouseEvent("button_release_event", canvas, *pixel, button=1))
                     self.settle()
-                    canvas.draw()
-                    self.assertLess(np.abs(ax.transData.transform(grabbed) - pixel).max(), 1.0)
-                    np.testing.assert_allclose((np.ptp(ax.get_xlim()), np.ptp(ax.get_ylim())), size, rtol=1e-3)
+                    np.testing.assert_allclose(([*ax.get_xlim()], [*ax.get_ylim()]), view, atol=0.002 * min(size))
 
     def test_the_polar_level_label_is_clear_of_the_angles(self):
         window = self.window
