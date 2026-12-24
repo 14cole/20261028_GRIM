@@ -45,7 +45,7 @@ from GRIM_Backend.reports.report import (
     render_plot_png,
 )
 from GRIM_Backend.reports.statistics import (
-    DISTRIBUTION_KINDS, STATISTICAL_KINDS, azimuth_coverage_warnings,
+    DISTRIBUTION_KINDS, STATISTICAL_KINDS, azimuth_coverage_warnings, level_samples,
     build_statistical_specs,
 )
 
@@ -180,14 +180,19 @@ def _automatic_scale_warnings(plots: Sequence[PlotSpec]) -> tuple[str, ...]:
 
     hidden = total = 0
     lowest = math.inf
+    counted = "plotted samples"
     for plot in plots:
-        # Distributions draw level along x, between two tail points.
+        # Distributions draw level along x.
         distribution = plot.kind in DISTRIBUTION_KINDS
         limits = plot.x_limits if distribution else plot.y_limits
         for series in plot.series:
-            values = np.asarray(
-                series.x[1:-1] if distribution else series.y, dtype=float
-            )
+            if distribution:
+                values, counted = level_samples(plot, series), "samples"
+            elif plot.kind == "sector_stats":
+                # Each sector is drawn as two end points and a break.
+                values, counted = np.asarray(series.y[::3], dtype=float), "sectors"
+            else:
+                values = np.asarray(series.y, dtype=float)
             values = values[np.isfinite(values)]
             below = values[values < limits[0]] if limits else values[:0]
             total += values.size
@@ -197,7 +202,7 @@ def _automatic_scale_warnings(plots: Sequence[PlotSpec]) -> tuple[str, ...]:
     if not hidden:
         return ()
     return (
-        f"The automatic dB scale leaves out {hidden} of {total} plotted samples "
+        f"The automatic dB scale leaves out {hidden} of {total} {counted} "
         f"more than {_NUMERICAL_NULL_DROP_DB:g} dB below their curve's median "
         f"(lowest {lowest:.0f} dB). Use a fixed scale on that axis to show them.",
     )
@@ -214,7 +219,7 @@ def _distribution_level_limits(plot: PlotSpec) -> tuple[float, float] | None:
     high = -math.inf
     clipped = False
     for series in plot.series:
-        levels = np.asarray(series.x[1:-1], dtype=float)
+        levels = level_samples(plot, series)
         levels = levels[np.isfinite(levels)]
         if not levels.size:
             continue
@@ -1838,6 +1843,23 @@ if GUI_AVAILABLE:
             self._wanted_frequencies = hidden + self._display_axis_values(
                 self.selected_frequencies(), unit, "frequency"
             )
+            # A choice made here replaces any earlier fallback.
+            self._note_left_out_frequencies(hidden)
+            self._update_selection_notice()
+
+        def _note_left_out_frequencies(self, missing: Sequence[float]) -> None:
+            """Name chosen frequencies that the current overlay cannot show."""
+
+            if not missing:
+                self._selection_notices.pop("frequencies", None)
+                return
+            listed = ", ".join(_format_number(value) for value in missing[:4])
+            more = ", …" if len(missing) > 4 else ""
+            self._selection_notices["frequencies"] = (
+                f"{len(missing)} of {len(self._wanted_frequencies or ())} chosen "
+                "frequencies are not in every selected dataset and are left out: "
+                f"{listed}{more} GHz."
+            )
 
         @Slot()
         def _remember_band_mode(self, *_args: Any) -> None:
@@ -2022,11 +2044,28 @@ if GUI_AVAILABLE:
             target = preferred if wanted is None else wanted
             if values and target is not None:
                 matches = self._match_axis_values(values, unit, family, (target,))
+                turned = (False,) * len(values)
+                if family == "azimuth" and not any(matches):
+                    # The same direction can be stored one turn away.
+                    turned = self._match_axis_values(
+                        values, unit, family, (target - 360.0, target + 360.0)
+                    )
                 if any(matches):
                     index = matches.index(True)
+                elif any(turned):
+                    index = turned.index(True)
+                    if wanted is not None:
+                        shown = self._display_axis_values(values, unit, family)
+                        self._selection_notices[family] = (
+                            f"Azimuth {_format_number(wanted)} deg is written as "
+                            f"{_format_number(shown[index])} deg on these datasets' axis."
+                        )
                 elif wanted is not None:
                     shown = np.asarray(self._display_axis_values(values, unit, family))
-                    index = int(np.argmin(np.abs(shown - wanted)))
+                    distance = np.abs(shown - wanted)
+                    if family == "azimuth":
+                        distance = np.abs(np.mod(shown - wanted + 180.0, 360.0) - 180.0)
+                    index = int(np.argmin(distance))
                     self._selection_notices[family] = (
                         f"{family.capitalize()} {_format_number(wanted)} deg is not in "
                         f"every selected dataset. Using {_format_number(shown[index])} deg."
@@ -2123,8 +2162,11 @@ if GUI_AVAILABLE:
                     shown = self._display_axis_values(
                         (axis_min, axis_max), unit_text, "azimuth"
                     )
-                    fitted, notice = _fit_azimuth_band(self._wanted_band, shown)
                     native = self._display_axis_values((1.0,), unit_text, "azimuth")[0]
+                    spacing = np.diff(np.unique(np.asarray(numeric))) * native
+                    fitted, notice = _fit_azimuth_band(
+                        self._wanted_band, shown, step=float(np.median(spacing))
+                    )
                     low, high = (value / native for value in fitted)
                     if notice:
                         self._selection_notices["band"] = notice
@@ -2177,12 +2219,7 @@ if GUI_AVAILABLE:
                         f"dataset. Using the first {sum(checks)} common frequencies."
                     )
                 elif missing:
-                    listed = ", ".join(_format_number(value) for value in missing[:4])
-                    more = ", …" if len(missing) > 4 else ""
-                    self._selection_notices["frequencies"] = (
-                        f"{len(missing)} of {len(wanted)} chosen frequencies are not in "
-                        f"every selected dataset and are left out: {listed}{more} GHz."
-                    )
+                    self._note_left_out_frequencies(missing)
             self.frequency_list.blockSignals(True)
             self.frequency_list.clear()
             for index, value in enumerate(values):
@@ -3296,13 +3333,18 @@ def _physical_angle_sample_count(
 
 
 def _fit_azimuth_band(
-    band: tuple[float, float], axis: tuple[float, float], *, tol: float = 1.0e-6
+    band: tuple[float, float],
+    axis: tuple[float, float],
+    *,
+    step: float = 0.0,
+    tol: float = 1.0e-6,
 ) -> tuple[tuple[float, float], str]:
     """Place a chosen sector (degrees) on another stored azimuth range.
 
     An endpoint moves by whole turns when that expresses the same direction.
     Otherwise it moves inward to the nearest stored direction, and the returned
     notice says so. A sector with no overlap falls back to the full range.
+    ``step`` is the axis spacing, which tells a full circle from a partial one.
     """
 
     low, high = band
@@ -3336,6 +3378,13 @@ def _fit_azimuth_band(
         return (new_low, new_high), (
             f"Azimuth band {wanted} is only partly in every selected dataset. "
             f"Using {placed}."
+        )
+    if new_low > new_high and 360.0 - (axis_high - axis_low) > 1.5 * step + tol:
+        # Both ends fit, but the band runs through directions beyond the axis.
+        return (new_low, new_high), (
+            f"Azimuth band {wanted} is only partly in every selected dataset. "
+            f"Directions outside {_format_number(axis_low)} to "
+            f"{_format_number(axis_high)} deg are left out."
         )
     if abs(new_low - low) > 1.0 or abs(new_high - high) > 1.0:
         return (new_low, new_high), (

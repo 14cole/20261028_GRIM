@@ -250,6 +250,8 @@ class PlotSeries:
     line_style: str = "-"
     line_width: float = 1.5
     draw_style: str = "default"
+    # Samples behind a distribution curve, whose points are distinct levels.
+    sample_count: int | None = None
 
     @classmethod
     def from_values(
@@ -1004,6 +1006,8 @@ def render_plot_png(
             color=style.text,
             fontsize=8 if width_points < 400 else 11,
             fontfamily=style.font_family,
+            # Leave room for a second line of notes below the label.
+            labelpad=1 if "\n" in plot.note else None,
         )
     axes.set_ylabel(
         plot.y_label,
@@ -1018,7 +1022,7 @@ def render_plot_png(
     if plot.note:
         # Keep population qualifications outside the data area so they do
         # not cover the low-probability part of a CDF or a low sector score.
-        figure.text(figure.subplotpars.left, 0.015, plot.note,
+        figure.text(figure.subplotpars.left, 0.005 if "\n" in plot.note else 0.015, plot.note,
                     fontsize=6 if width_points < 400 else 9, color=style.text,
                     fontfamily=style.font_family, va="bottom")
     labels = [series.label for series in plot.series if series.label]

@@ -1184,8 +1184,9 @@ HH plots in the same report instead of requiring a second export:
   Zero power remains in the population at negative infinity dB; invalid
   samples are excluded and noted on the panel. Frequencies are not pooled.
   Each statistical panel states its number of common azimuths and their range.
-  GRIM warns when a dataset has directions outside that range. For example,
-  -180 to 180 and 0 to 360 axes share only 0 to 180; apply **Wrap** in
+  GRIM warns when a dataset has directions the others lack, and counts them.
+  Different steps and partial sweeps cause this. So do different conventions:
+  -180 to 180 and 0 to 360 axes share only 0 to 180, so apply **Wrap** in
   Plotting first to compare the full circle.
 - **Azimuth sector statistics**: summarize those common directions in
   equal-width sectors starting at the common azimuth minimum. Choose mean
