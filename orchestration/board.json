@@ -275,6 +275,18 @@
       "alone": true,
       "merge": "780aa27d7515cfcbfe698a1e7794231842881f39",
       "merged_on": "2026-12-24"
+    },
+    {
+      "id": "UPD-018",
+      "area": "GHOST 2-D",
+      "session": "FMM investigation, session_01YC27Bx1cWBrmtz5zuRtV9n",
+      "title": "The window can't freeze when a GHOST job ends",
+      "branch": "claude/elegant-johnson-glw64q",
+      "sha": "6f30aa29b7167028574a3bf7a4e60d389b3e318a",
+      "state": "Submitted",
+      "next": "Checks",
+      "comment": 8023110833,
+      "base": "55f2e7c6f95db751e145460301a8439876401bf9"
     }
   ],
   "waiting": [
@@ -317,7 +329,8 @@
     8021725809,
     8021910586,
     8022482150,
-    8022935793
+    8022935793,
+    8023110833
   ],
   "owner_decisions": [
     "UPD-002: FREDDY refuses oblique TE through a magnetic directional layer and explains why (2026-12-23).",
