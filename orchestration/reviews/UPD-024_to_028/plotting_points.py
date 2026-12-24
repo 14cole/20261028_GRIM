@@ -106,6 +106,8 @@ line = next(a for a in window.plot_ax.lines if getattr(a, '_grim_dataset_key', N
 before = len(window.plot_ax.lines)
 window._remove_plot_dataset(line._grim_dataset_key)
 print('Azimuth (Rect) after it, Delete:', before, 'curves, then', len(window.plot_ax.lines), '| status:', window.status.currentMessage())
+window.hide()  # Windows reports a crash when the process ends with a window still open
+app.processEvents()
 sys.stdout.flush()
 import os
 os._exit(0)

@@ -443,7 +443,7 @@
       "branch": "claude/youthful-gates-63eksi",
       "sha": "d1b4a7cdd433bae5e3f34af2bb78e5c8cfe9e7a3",
       "state": "In review",
-      "next": "Good on Linux and Windows. Merged together with the Plotting updates",
+      "next": "Good; the last run of all tests on exactly this combination",
       "comment": 8038477359,
       "base": "3c15c655cfc41dcd76d081afa98a7d11c69fd405"
     },
@@ -509,7 +509,7 @@
       "branch": "claude/great-wozniak-0th2pz",
       "sha": "3f9a3bd9dd63cc4f7449a7b2fb351df1fd5ead7f",
       "state": "In review",
-      "next": "Good. Waits for the test of UPD-036, then all five are merged together",
+      "next": "Good; the last run of all tests on exactly this combination",
       "comment": 8038305611,
       "base": "664eb9c1bb713f7096876ce806b8a9309183c20c"
     },
@@ -521,7 +521,7 @@
       "branch": "claude/great-wozniak-0th2pz",
       "sha": "28af6c4dae12dd4062106845af53790ba23fc983",
       "state": "In review",
-      "next": "Good. Waits for the test of UPD-036, then all five are merged together",
+      "next": "Good; the last run of all tests on exactly this combination",
       "comment": 8038306407,
       "base": "664eb9c1bb713f7096876ce806b8a9309183c20c"
     },
@@ -533,7 +533,7 @@
       "branch": "claude/great-wozniak-0th2pz",
       "sha": "0dbe3eccb8552534e283734d4f99efac0ff16704",
       "state": "In review",
-      "next": "Good. Waits for the test of UPD-036, then all five are merged together",
+      "next": "Good; the last run of all tests on exactly this combination",
       "comment": 8038601004,
       "base": "664eb9c1bb713f7096876ce806b8a9309183c20c"
     },
@@ -543,10 +543,10 @@
       "session": "Plotting tab, session_01YC27Bxm8eTarVBMckuqH9H",
       "title": "Pan: the plot follows the mouse",
       "branch": "claude/great-wozniak-0th2pz",
-      "sha": "9d70606de2a41ed5bb8c4ac215a7018426d1f6f6",
-      "state": "Changes requested",
-      "next": "The code is right; its new test fails with the small test display of Windows, a tried version is at the session",
-      "comment": 8038307180,
+      "sha": "c80eeb427004a1dd1a52b4f535a9578194594cb1",
+      "state": "In review",
+      "next": "Good; the last run of all tests on exactly this combination",
+      "comment": 8039473224,
       "base": "664eb9c1bb713f7096876ce806b8a9309183c20c"
     },
     {
@@ -557,7 +557,7 @@
       "branch": "claude/great-wozniak-0th2pz",
       "sha": "c3a9ab63d47e792bf1b8540f5c041a0967129729",
       "state": "In review",
-      "next": "Good. Waits for the test of UPD-036, then all five are merged together",
+      "next": "Good; the last run of all tests on exactly this combination",
       "comment": 8038717593,
       "base": "664eb9c1bb713f7096876ce806b8a9309183c20c"
     }
@@ -635,7 +635,8 @@
     8038477359,
     8038601004,
     8038617797,
-    8038717593
+    8038717593,
+    8039473224
   ],
   "owner_decisions": [
     "UPD-002: FREDDY refuses oblique TE through a magnetic directional layer and explains why (2026-12-23).",

@@ -1,10 +1,12 @@
 {
- "suite": {"include": []},
+ "suite": {"include": [
+  {"version": "UPD-028,UPD-033,UPD-034,UPD-035,UPD-037,UPD-036", "part": "tests"},
+  {"version": "UPD-028,UPD-033,UPD-034,UPD-035,UPD-037,UPD-036", "part": "probes"}
+ ]},
  "ghost": {"version": []},
- "random": {"version": []},
+ "random": {"version": ["UPD-028,UPD-033,UPD-034,UPD-035,UPD-037,UPD-036"], "seed": [121, 122]},
  "scripts": [
-  {"version": "UPD-028,UPD-033,UPD-034,UPD-036,UPD-035,UPD-037", "script": "UPD-024_to_028/plotting_points.py"},
-  {"version": "UPD-028", "script": "UPD-024_to_028/plotting_points.py"}
+  {"version": "UPD-028,UPD-033,UPD-034,UPD-035,UPD-037,UPD-036", "script": "UPD-024_to_028/plotting_points.py"}
  ],
  "only": ""
 }
