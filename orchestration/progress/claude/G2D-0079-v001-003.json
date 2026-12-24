@@ -1,0 +1,12 @@
+{
+  "id": "G2D-0079",
+  "revision": 1,
+  "sequence": 3,
+  "actor": "claude",
+  "expected": "093c5879611eee989e3de5c95899072d1eb09796daefeba9d5e8eb6f4395b0de",
+  "state": "submitted",
+  "at": "2026-12-24T00:06:36Z",
+  "summary": "Opus · Advance as research, restricted. 69 withheld cases: all 49 accepted FMM solves within 1e-6 of dense (worst 2.8e-9), and never more than 1e-12 of peak further from an exact multi-cylinder series than dense. All-row backward error at most 7.5e-15. Gap 1: FMM refuses 7 of 17 low-frequency cases that dense accepts, from unscaled Hankel overflow, always with an error. Gap 2: 7 of 24 damaged far blocks passed the 48-row check, field error up to 1.2e-4, confirming G2D-0080. Correction: 69 cases, not 68. Related-session authorship is disclosed.",
+  "evidence": "https://github.com/14cole/20261028_GRIM/blob/b44721918d44b1ba6837a1f6f434912110691202/research/g2d-0079/REPORT.md",
+  "next": "Cloud: independent review. Regression cases low_pec_0.01 and low_trio_0.003."
+}
