@@ -3,11 +3,11 @@
   "owner": "14cole",
   "issue": 81,
   "orchestrator": "session_01YC27BySNZF5STHbhBWsmgS",
-  "updated": "2026-12-24 04:24 UTC",
-  "published": "b9e6353cabb9c87951c1d032c1043b029d4daad686d22ceb37cb8d6c33b500b0",
+  "updated": "2026-12-24 04:39 UTC",
+  "published": "9b9041425e3723b38da39a39a52cde734c62e7f987d47b87e3137b86bdbef806",
   "main": {
     "sha": "ead17e059b07c96ac0baec463757568673e2a10e",
-    "checks": "All tests pass on it, on Windows and Linux. So do 12 checks with independent answers, one for each tab and solver and one that follows data from FREDDY to a slide. **One open fault, older than these updates:** on Windows, opening a file can crash the program after **Undo Delete** was used in the dataset table. The cause is known (a copied table item that PySide6 loses track of). A small separate fix is being requested from the Plotting session and goes in first."
+    "checks": "All tests pass on it, on Windows and Linux. So do 12 checks with independent answers, one for each tab and solver and one that follows data from FREDDY to a slide. **One open fault, older than these updates:** on Windows, opening a file can crash the program after **Undo Delete** was used in the dataset table. The cause is known (a copied table item that PySide6 loses track of). The Plotting session is asked for a small separate fix, which goes in first."
   },
   "owner_questions": [],
   "enrolled": [
@@ -159,8 +159,8 @@
       "session": "Plotting tab, session_01YC27Bxm8eTarVBMckuqH9H",
       "branch": "claude/great-wozniak-0th2pz",
       "sha": "f17b069c89407307e4e44a521f2fbb07c5d6d35f",
-      "state": "In review",
-      "next": "Both reviews done, the result is being written up",
+      "state": "Changes requested",
+      "next": "[Review](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/UPD-009_to_012/README.md), points 1 to 3",
       "comment": 8013335790,
       "base": "9031e3af37857db4cd78c330b57722d0f03885a4"
     },
@@ -171,8 +171,8 @@
       "session": "Plotting tab, session_01YC27Bxm8eTarVBMckuqH9H",
       "branch": "claude/great-wozniak-0th2pz",
       "sha": "2f07c3aa24969dcd26c9299115a6825f5f016a08",
-      "state": "In review",
-      "next": "Both reviews done, the result is being written up",
+      "state": "Changes requested",
+      "next": "[Review](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/UPD-009_to_012/README.md), points 4 to 9",
       "comment": 8013336914,
       "base": "9031e3af37857db4cd78c330b57722d0f03885a4"
     },
@@ -183,8 +183,8 @@
       "session": "Plotting tab, session_01YC27Bxm8eTarVBMckuqH9H",
       "branch": "claude/great-wozniak-0th2pz",
       "sha": "857c83a0b76c1e26f6f0332dfe17cad34860a5e7",
-      "state": "In review",
-      "next": "Both reviews done, the result is being written up",
+      "state": "Approved",
+      "next": "Waits for UPD-010, which it builds on",
       "comment": 8013337969,
       "base": "9031e3af37857db4cd78c330b57722d0f03885a4"
     },
@@ -195,8 +195,8 @@
       "session": "Plotting tab, session_01YC27Bxm8eTarVBMckuqH9H",
       "branch": "claude/great-wozniak-0th2pz",
       "sha": "c303cb32b0f3fbd34e238dd0a83a2313548809ea",
-      "state": "In review",
-      "next": "Both reviews done, the result is being written up",
+      "state": "Changes requested",
+      "next": "[Review](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/UPD-009_to_012/README.md), point 10",
       "comment": 8013339080,
       "base": "9031e3af37857db4cd78c330b57722d0f03885a4"
     },
@@ -207,8 +207,8 @@
       "session": "Assembly tab, session_01YC27BxKCvi7dcKHknP4FtY",
       "branch": "claude/youthful-gates-63eksi",
       "sha": "3297a45cdcc2a6ac5d74baa93b0ea93766cb6cbb",
-      "state": "In review",
-      "next": "Both reviews done, the result is being written up",
+      "state": "Changes requested",
+      "next": "[Review](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/UPD-013_014/README.md), points 1 to 5",
       "comment": 8013589313,
       "base": "9031e3af37857db4cd78c330b57722d0f03885a4"
     },
@@ -219,8 +219,8 @@
       "session": "Assembly tab, session_01YC27BxKCvi7dcKHknP4FtY",
       "branch": "claude/youthful-gates-63eksi",
       "sha": "4aa958a77f2858c17e4576e0d4316badf2d2fad1",
-      "state": "In review",
-      "next": "Both reviews done, the result is being written up",
+      "state": "Changes requested",
+      "next": "[Review](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/UPD-013_014/README.md), points 6 to 11",
       "comment": 8013590473,
       "base": "9031e3af37857db4cd78c330b57722d0f03885a4"
     }
