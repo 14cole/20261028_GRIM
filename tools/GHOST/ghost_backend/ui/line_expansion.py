@@ -641,7 +641,8 @@ class LineExpansionTab(QWidget):
         worker.error.connect(self._set_status)
         for signal in (worker.finished, worker.canceled, worker.error):
             signal.connect(thread.quit)
-            signal.connect(worker.deleteLater)
+        # _on_thread_finished drops the worker, so the window deletes it.
+        # A worker that deletes itself in its own thread can deadlock both.
         thread.finished.connect(thread.deleteLater)
         thread.finished.connect(self._on_thread_finished)
         self._thread, self._worker = thread, worker
