@@ -1,15 +1,10 @@
 {
- "suite": {
-  "include": [
-   {"version": "UPD-056", "part": "tests"},
-   {"version": "UPD-056", "part": "probes"}
-  ]
- },
+ "suite": {"include": []},
  "ghost": {"version": []},
- "random": {"version": ["UPD-056"], "seed": [3, 4]},
+ "random": {"version": []},
  "scripts": [
-  {"version": "UPD-056", "script": "UPD-056/late_image.py"},
-  {"version": "UPD-056", "script": "UPD-054/tick_steps.py"}
+  {"version": "commit:fd109791", "script": "FMM_direct/other_bodies.py"},
+  {"version": "commit:fd109791", "script": "FMM_direct/speed_automatic.py"}
  ],
  "only": ""
 }
