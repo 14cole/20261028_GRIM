@@ -28,7 +28,8 @@ def cross_pol_labels(grid) -> list[str]:
     ]
 
 
-def _direction(basis) -> str | None:
+def basis_v_direction(basis) -> str | None:
+    """The V direction of a stored basis text: "up", "down", or None if it is not recognized."""
     text = " ".join(str(basis or "").split()).casefold()
     if text == CONIC_VH_BASIS_CONVENTION.casefold():
         return "up"
@@ -37,7 +38,7 @@ def _direction(basis) -> str | None:
 
 def v_direction(grid) -> str | None:
     """"up", "down", or None without a recognized declaration."""
-    return _direction(grid._declared_scalar_metadata("polarization_basis"))
+    return basis_v_direction(grid._declared_scalar_metadata("polarization_basis"))
 
 
 def with_polarization_basis(grid, basis):
@@ -108,7 +109,7 @@ def _source_basis(grid) -> str | None:
     if declared:
         return declared
     recorded = grid._coherent_source_convention_values("polarization_basis")
-    return recorded[0] if len({_direction(value) for value in recorded}) == 1 else None
+    return recorded[0] if len({basis_v_direction(value) for value in recorded}) == 1 else None
 
 
 def cross_pol_sign_notes(grids, names=None) -> list[str]:
@@ -117,7 +118,7 @@ def cross_pol_sign_notes(grids, names=None) -> list[str]:
     names = ([f"'{name}'" for name in names] if names is not None
              else [f"input {index}" for index in range(1, len(grids) + 1)])
     first, opposite, undeclared = opposite_v_directions(
-        grids, [_direction(_source_basis(grid)) for grid in grids])
+        grids, [basis_v_direction(_source_basis(grid)) for grid in grids])
     notes = []
     if opposite:
         several = len(opposite) > 1
@@ -147,7 +148,7 @@ def match_cross_pol_signs(grids) -> list:
     grids = list(grids)
     bases = [_source_basis(grid) for grid in grids]
     first, opposite, _undeclared = opposite_v_directions(
-        grids, [_direction(basis) for basis in bases])
+        grids, [basis_v_direction(basis) for basis in bases])
     notes = cross_pol_sign_notes(grids)
     if notes:
         operation_remark(cross_pol_sign="; ".join(notes))

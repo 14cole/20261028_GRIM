@@ -830,7 +830,9 @@ mismatched image frames, normalization, acquisition, or declared
 phase/calibration conventions, reports
 A-minus-B image intensity in dB, and resamples only **linear intensity** onto
 the physical overlap when explicitly allowed. A polarization basis declared by
-only one of the images is an assumption, which the result's `notes` state.
+only one of the images is an assumption, which the result's `notes` state. Bases
+that differ only in the direction of V are compared, because the sign of VH/HV
+does not change the image intensity.
 
 The scripting API also keeps the ISAR recipe functions (`recipe_from_params`,
 `save_recipe`, `load_recipe`, `recipe_arguments`). A non-executable
@@ -979,8 +981,9 @@ opposite signs. Join, Merge, **Coherent +**, **−** and **÷** and **Support Re
 therefore bring all inputs to the basis of the first one that declares it, as
 Assembly does. The status line names the files whose VH/HV sign was changed, and
 the result's history records it. A file without a declared basis, such as an
-imported SENTRi file, is never changed: beside a conic file the status line asks
-you to check the sign of its VH/HV.
+imported CST or Xpatch file, is never changed: beside a conic file the status line
+asks you to check the sign of its VH/HV. This also applies to SENTRi data saved as
+`.grim` before GRIM recorded the basis; import the SENTRi table again to correct it.
 
 The native-axis tolerance defaults to `1e-6`; selected datasets must use the
 same storage units. The chosen tolerance is retained in history and recorded
@@ -1605,9 +1608,11 @@ looser numeric-text reader.
 SENTRi exports use `exp(+jwt)`, reference the global coordinate origin, and
 remove the outgoing `exp(-jkr)/r` factor. Incoming propagation is opposite the
 outward look direction, with unchanged theta/phi polarization vectors. The
-importer records these field conventions for Assembly without conjugating
-phase or changing polarization signs. Stored RCS remains `sigma_3d`; Assembly
-recovers physical amplitude as `sqrt(sigma_3d / (4*pi)) * exp(j*phase)`.
+importer records these field conventions, including the polarization basis
+(`earth V/H`: V is the theta vector, toward decreasing elevation, and H the phi
+vector), without conjugating phase or changing polarization signs. Stored RCS
+remains `sigma_3d`; Assembly recovers physical amplitude as
+`sqrt(sigma_3d / (4*pi)) * exp(j*phase)`.
 Existing saved imports carrying the recognized SENTRi source, phase, and
 polarization mappings can supply missing field declarations during Assembly
 without rewriting the input file. Convention annotations are advisory in the

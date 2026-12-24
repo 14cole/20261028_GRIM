@@ -1,9 +1,12 @@
 """Check that files that store V in opposite directions are combined with the right VH and HV."""
+from pathlib import Path
+import tempfile
 import unittest
 from unittest.mock import patch
 
 import numpy as np
 
+from GRIM_Backend.assembly.tree import _match_cross_pol_signs
 from GRIM_Backend.datasets.constants import CONIC_VH_BASIS_CONVENTION as UP
 from GRIM_Backend.datasets.grid import RcsGrid
 from GRIM_Backend.datasets.transforms import coherent_divide, join_datasets, stitch_datasets
@@ -92,6 +95,67 @@ class DatasetFunctions(unittest.TestCase):
             opposite = grid(UP).coherent_subtract(total)
             np.testing.assert_allclose(opposite.rcs, -FIELD * SIGN, atol=1e-6)
             np.testing.assert_allclose(opposite.coherent_add(grid(DOWN)).rcs, 0.0, atol=1e-6)
+
+
+class SentriImport(unittest.TestCase):
+    """One tilted wire, solved with SENTRi and measured on a turntable, in the vectors of each."""
+    CHANNELS = ("VV", "HH", "VH", "HV")
+    WIRE, PLACE = np.array([0.6, 0.48, 0.64]), np.array([0.02, -0.01, 0.03])
+
+    def scattered(self, look, v, h, frequency):
+        k = 2.0 * np.pi * frequency * 1e9 / 299_792_458.0
+        along = {"V": v @ self.WIRE, "H": h @ self.WIRE}
+        return {name: along[name[0]] * along[name[1]] * np.exp(2j * k * (look @ self.PLACE)) for name in self.CHANNELS}
+
+    def solved(self, folder):
+        columns = {"pp": "HH", "tt": "VV", "pt": "HV", "tp": "VH"}  # scattered, then incident
+        lines = ["freq_MHz,theta_deg,phi_deg," + ",".join(
+            f"rcs_{pair}_dBsm,efield_phase_{pair}_deg" for pair in columns)]
+        for frequency in (9.0, 10.0):
+            for phi in range(0, 180, 10):
+                sin, cos = np.sin(np.deg2rad(phi)), np.cos(np.deg2rad(phi))
+                field = self.scattered(np.array([cos, sin, 0.0]), np.array([0.0, 0.0, -1.0]),  # theta vector at 90 degrees
+                                       np.array([-sin, cos, 0.0]), frequency)
+                cells = [1000.0 * frequency, 90.0, phi]
+                for name in columns.values():
+                    cells += [20.0 * np.log10(abs(field[name])), np.degrees(np.angle(field[name]))]
+                lines.append(",".join(repr(float(cell)) for cell in cells))
+        table = Path(folder, "wire.csv")
+        table.write_text("\n".join(lines) + "\n")
+        return RcsGrid.read_SENTRi(str(table)).convert_sentri_elevation_to_grim()
+
+    def measured(self):
+        turn, frequencies = np.arange(0.0, 360.0, 10.0), np.array([9.0, 10.0])
+        field = np.empty((len(turn), 1, 2, 4), complex)
+        for i, angle in enumerate(np.deg2rad(turn)):
+            for j, frequency in enumerate(frequencies):
+                sample = self.scattered(np.array([np.cos(angle), -np.sin(angle), 0.0]), np.array([0.0, 0.0, 1.0]),
+                                        np.array([np.sin(angle), np.cos(angle), 0.0]), frequency)
+                field[i, 0, j] = [sample[name] for name in self.CHANNELS]
+        conic = RcsGrid(turn, [0.0], frequencies, list(self.CHANNELS), rcs=field,
+                        units={"azimuth": "deg", "elevation": "deg", "frequency": "GHz"}).convert_wedge_to_conic()
+        return conic.axis_crop(azimuths=np.arange(0.0, 180.0, 10.0))
+
+    def test_it_agrees_with_a_conic_measurement(self):
+        with tempfile.TemporaryDirectory() as folder:
+            solved = self.solved(folder)
+            solved.save(str(Path(folder, "wire.grim")))
+            reopened = RcsGrid.load(str(Path(folder, "wire.grim")))
+        measured = self.measured()
+        order = [[str(name) for name in solved.polarizations].index(name) for name in self.CHANNELS]
+        np.testing.assert_allclose(measured.azimuths, solved.azimuths)
+        np.testing.assert_allclose(measured.rcs, solved.rcs[..., order] * SIGN, atol=1e-6)
+        self.assertGreater(np.abs(measured.rcs[..., 2]).max(), 0.3)
+        for grid_ in (solved, reopened):
+            self.assertEqual(grid_._declared_scalar_metadata("polarization_basis"), DOWN)
+            grid_ = grid_.axis_crop(polarizations=list(self.CHANNELS))
+            for first, second in ((measured, grid_), (grid_, measured)):
+                difference = first.coherent_subtract(second)
+                np.testing.assert_allclose(difference.rcs, 0.0, atol=1e-6)
+                self.assertIn(CHANGED, difference.history)
+                (one, two), notes = _match_cross_pol_signs((first, second), ("first", "second"))
+                np.testing.assert_allclose(one.coherent_subtract(two).rcs, 0.0, atol=1e-6)
+                self.assertEqual(len(notes), 1)
 
 
 class DatasetsTab(WindowTestCase):
