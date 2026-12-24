@@ -6,11 +6,12 @@ import json
 import numpy as np
 
 from GRIM_Backend.datasets.result_storage import (
-    allocate_result, copy_result, resident_result_bytes,
+    allocate_result, copy_result, keeps_precision, resident_result_bytes,
 )
 
-from GRIM_Backend.datasets.operations import dataset_operation
+from GRIM_Backend.datasets.operations import dataset_operation, operation_effective_parameters
 from GRIM_Backend.datasets.parallel_blocks import run_tiles, scaled_cells
+from GRIM_Backend.datasets.periodic_azimuth import repeat_note
 
 from GRIM_Backend.datasets.audit import _physical_grid_content_sha256, _support_reference_qa
 from GRIM_Backend.datasets.constants import _COHERENT_OPERATION_BLOCK_CELLS
@@ -675,18 +676,26 @@ class GridArithmeticMixin:
             )
 
 
-        output_dtype = np.result_type(
-            self.power.dtype, other.power.dtype, np.float64
-        )
-        output_power = allocate_result(self.shape, output_dtype, fill=np.nan)
-        for selection in _bounded_grid_selections(self.shape, _COHERENT_OPERATION_BLOCK_CELLS):
-            numerator = np.asarray(self.power[selection], dtype=output_dtype)
-            denominator = np.asarray(other.power[selection], dtype=output_dtype)
-            valid = np.isfinite(numerator) & np.isfinite(denominator) & (denominator > 0.0)
-            block = output_power[selection]
-            with np.errstate(over="ignore", divide="ignore", invalid="ignore"):
-                np.divide(numerator, denominator, out=block, where=valid)
-            block[~np.isfinite(block)] = np.nan
+        def divide(dtype):
+            """Return the ratios, or None when one needs a wider type."""
+            output = allocate_result(self.shape, dtype, fill=np.nan)
+            for selection in _bounded_grid_selections(self.shape, _COHERENT_OPERATION_BLOCK_CELLS):
+                numerator = np.asarray(self.power[selection], dtype=np.float64)
+                denominator = np.asarray(other.power[selection], dtype=np.float64)
+                valid = np.isfinite(numerator) & np.isfinite(denominator) & (denominator > 0.0)
+                ratio = np.full(valid.shape, np.nan)
+                with np.errstate(over="ignore", divide="ignore", invalid="ignore"):
+                    np.divide(numerator, denominator, out=ratio, where=valid)
+                ratio[~np.isfinite(ratio)] = np.nan
+                if not keeps_precision(ratio, dtype):
+                    return None
+                output[selection] = ratio
+            return output
+
+        # Single precision covers -379 to 385 dB; a deep null can exceed that.
+        output_power = divide(np.result_type(self.power.dtype, other.power.dtype))
+        if output_power is None:
+            output_power = divide(np.float64)
         ratio_units = dict(self.units)
         ratio_units["rcs_log_unit"] = "dB"
         ratio_units["rcs_linear_quantity"] = "power_ratio"
@@ -722,6 +731,11 @@ class GridArithmeticMixin:
         Percentiles select an observed value using the empirical inverse CDF
         (nearest rank) by default. Set ``interpolate`` to true for linear
         interpolation; other statistics, including median, are unaffected.
+
+        A direction stored twice, such as 0 and 360 degrees, counts once in an
+        azimuth reduction; the repeat only fills cells the first sample lacks.
+        Minimum and maximum use both samples. When the two differ, the history
+        and ``statistics_reduction_json`` say so.
         """
         axis_map = {"azimuth": 0, "elevation": 1, "frequency": 2, "polarization": 3}
         axis_alias = {
@@ -786,6 +800,10 @@ class GridArithmeticMixin:
             raise ValueError(
                 "statistic must be mean, median, min, max, std, percentile, or pXX (for percentile XX)"
             )
+        repeated = repeat_note(self) if 0 in reduce_axes else ""
+        if repeated:
+            for operation in ("statistics_dataset", "band_statistics_dataset"):
+                operation_effective_parameters(operation, repeated_azimuth=repeated)
         from .reduction_workspace import reduce_dataset
         reduced = reduce_dataset(
             self, domain, reduce_axes, stat_key, percentile, interpolate=interpolate
@@ -855,6 +873,7 @@ class GridArithmeticMixin:
                 "interpolate": bool(interpolate) if stat_key == "percentile" else None,
                 "domain": domain,
                 "reduced_axes": [axis_names[index] for index in reduce_axes],
+                **({"repeated_azimuth": repeated} if repeated else {}),
                 "broadcast_reduced": bool(broadcast_reduced),
                 "coordinate_semantics": (
                     "original coordinates with repeated aggregate value"

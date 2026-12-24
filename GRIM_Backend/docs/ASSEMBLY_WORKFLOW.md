@@ -1,68 +1,161 @@
 # Vehicle assembly
 
-The Assembly tab builds a coherent vehicle approximation from a body response,
-localized point responses, and line responses expanded along paths. Its primary
-workflow is **Body → add features → Calculate & save**. The four pages organize
-the inputs; visiting every page is not a prerequisite for a calculation.
+The Assembly tab adds up the responses of a vehicle's parts, with their phase, to
+estimate the whole vehicle. The parts are a body, wings and fins, small features
+at points (fasteners, antennas) and features along lines (gaps, seams).
+
+**Add the parts → follow the message → Build vehicle.**
 
 ## Main layout
 
-- **Vehicle summary** stays visible: selected body, included point count, and
-  included path count. A next-action message identifies the blocking input.
-- **Coordinates** declares the shared placement units. There is no guessed
-  default. The first Add dialog can establish these units for the vehicle.
-- **Body / Points / Line features / Build** keep common tasks directly accessible.
-- **3-D placement** stays beside the controls. Geometry preview updates after
-  placement edits; response comparison becomes available after a build.
-- **Save result** and **Calculate & save** stay at the bottom of every page.
-  Selecting a body suggests an output filename that the user can change.
-- **Recipe** opens naming, variants, save, and load. **More tools**
-  contains optional manual placement editors and wing/fin section expansion.
-- **Clear all** starts an empty assembly, resetting inputs, mappings, settings,
-  preview, and analysis results. Source files and saved outputs are kept. Finish
-  an active calculation or close the placement editor before clearing.
+- **The parts list** holds the whole vehicle, one row per part: its color in the
+  3-D view, how many are placed, its response file, and ✓ or ● when something is
+  still missing. Rest the pointer on ● to read what. Untick **Use** to leave a
+  part out.
+- **Click a part**, in the list or in the 3-D view, to see only its settings below
+  the list. **Remove** is there too. **More options** holds what most vehicles
+  never need.
+- **+ Add part** adds a body, a wing or fin, or the points or lines of a CSV.
+  **Points by hand** and **Line by hand** are for a few placements without a CSV.
+- **The message** above **Save as** says how many things are left and names the
+  next one. **Show me** goes there.
+- **Build vehicle** checks everything, adds the parts and saves the result. It
+  stays in the same place whichever part is open.
+- **Units**, at the top, are those of every position on the vehicle: point and
+  line CSVs and wing roots and tips. There is no guessed default. The 3-D view
+  uses the same units until you pick others under **Display**.
+- **File** starts, opens and saves vehicles. **New vehicle** empties the tab.
+  Source files and saved results are kept, and unsaved work is kept as a draft
+  that **File → Resume a draft** brings back.
+- **Checks and options** holds the placement results, what can change the
+  result, a smaller set of frequencies and angles, single placements, and
+  tolerances.
+- **The 3-D view** redraws after each change, and says what it is waiting for
+  when it is empty. **Results** and **Interference** fill in after a build. See
+  [3-D view](#3-d-view).
+- **Results** draws the vehicle's RCS along azimuth, and lists the peak, average
+  and median of the vehicle and of each part over the angles you choose. See
+  [Results](#results).
 
-Both feature pages start with CSV import: **Import point CSV** or **Import line
-CSV**. Coordinates and orientations come from the file; GRIM discovers the
-feature types and presents their response mappings automatically. No coordinate
-or vertex table is required. Optional manual editors are under **More tools →
-Manual placement (optional)**.
+CAD axes are +x right, +y nose, +z up.
+
+## 3-D view
+
+| Do this | To |
+| --- | --- |
+| Click a part | Select it in the parts list and see its settings |
+| Double-click a part | Also zoom to it: one point, one line, or the wing on that side |
+| Rest the pointer on a part | Read its name, and which point or line it is |
+| Drag, or drag with the right button | Rotate, or zoom |
+| Scroll | Zoom about the pointer |
+| **Fit**, or double-click the body | See the whole vehicle again |
+
+The selected part has an outline: white on a dark theme, dark on a light one. The
+body has none. Points and lines are drawn over surfaces and wings over the body,
+also when they are behind it, and a click selects what is drawn on top. A zoomed
+view stays as it is while you change the vehicle. A fitted one keeps fitting.
 
 ## Body
 
-Choose a clean-body `.grim` file or an already loaded, saved response.
+Choose the clean body's `.grim` file or an already loaded, saved response. Its
+frequencies and angles are the ones the vehicle gets.
 
 | Input | What happens |
 | --- | --- |
 | BoR response with an embedded profile | Uses the embedded geometry for preview and placement checks. No separate mesh selection is required. |
-| Normal coherent 3-D GRIM response | Uses its existing frequency and angle grid. The geometry section opens to request the matching STL/facet mesh for feature placement checks or shadowing. |
-| Body without enabled features | Can calculate a body-only baseline. |
+| Normal coherent 3-D GRIM response | Uses its existing frequency and angle grid. Choose the matching STL/facet mesh when there are points or lines to check against the skin, or when the body should hide parts behind it. |
+| Body without other parts | Builds the body alone, as a baseline. |
+| No body, only wings | Enter the frequencies and angles under **Checks and options**. |
+
+**Nose azimuth** is the azimuth in the body file at which the radar sees the
+nose (CAD +y). It places point, line, and wing features at the right azimuth and
+does not change the body data. Azimuth must increase from the nose toward the
+left side.
+
+| Body data | Nose azimuth |
+| --- | --- |
+| BoR response with an embedded profile | Leave blank; the file records it. |
+| Azimuth 0 is at the nose (GRIM and GHOST grids) | 0, or blank |
+| SENTRi, CST, or another theta/phi solver run in the CAD axes | 90, because phi starts at CAD +x |
+
+The body may number azimuth over any one turn, such as 0 to 360 or -180 to 180,
+and may repeat its first look at the end. The result keeps the body's numbering.
+Study azimuths can be entered in either numbering.
+
+When the field is blank and the file does not record the value, Assembly uses 0
+and lists that among the things to check. Entering 0 confirms it.
+
+Files store V in one of two opposite directions: GHOST, SENTRi, and Assembly
+point it down, and GRIM's conic conversion points it up. A body that declares the
+conic basis is converted when features are added, and Field + inputs that declare
+opposite directions are matched before they are added. VH and HV change sign; VV
+and HH do not. A file that declares no basis is used as stored. A body with VV and
+HH only can take wings; points and lines need VH or HV as well.
 
 Mesh units are independent of placement units. A surface mesh supplies geometry;
 it is not a replacement for the body's electromagnetic response. Existing
 metadata, registration, and optional strict-library validation remain active.
 
-The Body page contains only the body response and its geometry. Import point
-placements on **Points** and line placements on **Line features**.
+**The body hides parts behind it** leaves out a point, line or wing where the body
+blocks the view. It is switched on when a mesh or a BoR body is chosen.
+
+## Wings and fins
+
+**+ Add part → Wing or fin** asks for the wing's 2-D cross-section, a `.geo`
+drawing as used by the 2-D solver. Several files make a wing of several sections,
+for example where its shape changes. For each section enter:
+
+- **Root** and **Tip**: where it starts and ends, in the vehicle's units.
+- **Faces**: the way the top of the drawing points, such as up for a wing or right
+  for a fin, or three numbers. The line below says where the drawing's right side
+  then faces, so you can check that the leading edge is at the right end.
+
+Draw the section with its origin on the line from root to tip. The section files
+have their own units. **Also on the other side** adds the mirror image, x → −x.
+
+Building solves each section in 2-D and stretches it in a straight line from root
+to tip. One bounce is counted. Wing tips and the join with the body are left out,
+and wings do not hide other parts. Seen exactly along its span, a wing can stand out
+from the looks beside it by many dB. That look is weak, and the real tip, which is
+left out, decides it.
+
+There is no angle step to choose. A section's response can only turn so fast with
+angle, by its size and the frequency, so Assembly solves just enough looks to
+follow it everywhere. A step stored in an older vehicle file is not used.
+
+Under **More options**:
+
+- **Correct slanted looks** is for bare-metal sections, as for line features.
+- **Corner estimates** add the double bounce between wing and body, from physical
+  optics. Both faces are taken as flat bare metal, so a curved body returns less.
+  They are good to about 3 dB for a corner near square. The wider the faces, the
+  closer to square it must be: within 5 degrees for faces 6 wavelengths wide, 2
+  degrees for 15. The build warns beyond that.
+
+Solved sections are kept while GRIM is open, so building again is quicker.
 
 ## Point features
 
-**Import point CSV** is the primary action. Choose the vehicle's placement CSV,
-declare its coordinate units, and assign a response file to each `dataset_id`.
-One CSV can contain many feature types and placements; repeated fasteners share
-the same `dataset_id` and response. Import reads positions and orientations
-directly, so no manual coordinate entry is required. The CSV details section
-opens after selection and includes a guide and a blank template. Choosing a
-different point CSV replaces the current point list; line placements are kept.
+**+ Add part → Points from CSV** reads positions and directions from the vehicle's
+placement CSV. One CSV can hold many kinds of feature: each `dataset_id` becomes one
+part, and repeated fasteners share one `dataset_id` and one response file.
 
-The existing point CSV header is:
+A blank response is filled in when exactly one `.grim` file is named after the
+`dataset_id`, beside the CSV or among the loaded datasets. The tab names the files
+it filled in, so check them.
+
+When the vehicle already has points, GRIM asks whether to add the new ones to them
+or use them instead. Adding keeps the responses and choices already made, treats
+a `dataset_id` used by both files as one part, and renames a placement ID that is
+already taken. Neither CSV is changed. Lines work the same way.
+
+The point CSV header is:
 
 ```csv
 placement_id,dataset_id,x,y,z,nx,ny,nz,roll_x,roll_y,roll_z
 ```
 
-**More tools → Manual placement → Add point feature manually** opens an optional
-dialog containing:
+**+ Add part → Points by hand** opens a dialog containing:
 
 1. A naming shortcut: Fastener, Inlet, Antenna, or Other point feature.
 2. A descriptive group name and a response file, optionally reused from an
@@ -79,30 +172,57 @@ defines local +Z, and the projected roll reference defines local +X.
 preserves existing features, and maps the selected response automatically.
 Repeating a name creates a separate group without overwriting the earlier one.
 
+A one-sided feature contributes only to looks above its own skin. A look exactly
+edge-on to it counts as not lit, so a feature facing straight up adds nothing to a
+cut at elevation 0; use a small positive elevation there.
+
+Between stored angles the response is interpolated linearly, so its
+azimuth and elevation steps must follow its lobes and phase. Validation estimates
+the worst error from the stored samples, over the elevations the placements use,
+and warns above 5% of the peak with the step sizes to aim for. A response whose
+steps are far too coarse can still look smooth in its samples, so confirm new
+responses against a finer solve.
+
 For example, one fastener response can be placed 20 times along a straight row
 by entering its first position, count 20, and the spacing vector. Rings,
 distribution along a path, and surface projection remain available in
-the optional **Edit selected point placements** tool.
+the placement table, opened by **Edit…** on the part.
 
 ## Line features
 
-**Import line CSV** reads the paths, ordered segment endpoints, and outward
-normals from a file. Choose its coordinate units and map each `dataset_id` to a
-line response. No vertices need to be typed or recreated in the GUI. Choosing
-another line CSV replaces the line list while preserving point placements.
+**+ Add part → Lines from CSV** reads the paths, their segment ends and outward
+normals. Each `dataset_id` becomes one part with one line response.
 
-The line CSV guide and template are under **CSV details / response mappings**.
-Rows for each `line_id` stay together, with `segment_index` beginning at 1 and
-consecutive segments meeting head-to-tail. A closed perimeter is represented by
-its final segment ending at the first segment's start.
+The line CSV guide and template are under **More options** of any line. Rows for
+each `line_id` stay together, with `segment_index` beginning at 1 and consecutive
+segments meeting head-to-tail. A closed perimeter is represented by its final
+segment ending at the first segment's start.
 
-For occasional manual work, **More tools → Manual placement → Add line path
-manually** pairs a response with vertices entered in a table. Its **Close loop**
-option adds the final segment back to the first vertex.
+**+ Add part → Line by hand** pairs a response with vertices entered in a table.
+Its **Close loop** option adds the final segment back to the first vertex.
 
 The line response supplies coherent feature-minus-skin TE/TM coefficients. Its
 expansion follows the entered path; choosing a full-body or point response does
 not make it a valid line response. Backend validation still checks compatibility.
+
+A line response is solved for looks square to the line. For a look slanted along
+the line, a small feature returns less than that: a gap much narrower than a
+wavelength reads about 2.5 dB too strong at 30 degrees of slant and 12 dB at 60.
+**Correct slanted looks**, behind the **Response model** button, reads the response at
+frequency × cos(slant) instead.
+
+- Use it for bare-metal features, where it is exact for a long line. Leave it off
+  for coated, filled, or dielectric features.
+- The response file needs lower frequencies: half the look frequency covers slants
+  to 60 degrees. The build warns when the file runs out.
+- It is off by default, because response files do not say whether a feature is bare
+  metal. The build warns when it would matter and estimates the error.
+
+Between stored cut angles a line response is interpolated linearly too. Validation
+makes the same check as for point responses, over the cut angles the lines use, and
+warns above 5% of the peak with the step to aim for. Solve the feature at the 2-D
+origin: an offset turns the phase faster with angle and needs a finer step. The
+same limit applies, that steps far too coarse can look smooth in the samples.
 
 Vertex positions use the vehicle's shared placement units. Normal vectors are
 unitless. Duplicate consecutive vertices, invalid directions, and degenerate
@@ -112,45 +232,80 @@ placement tolerances.
 
 ## Managing the vehicle
 
-Each feature page lists **Use / Feature / Placed / Response**. This is a summary
-of imported groups and their responses, not a coordinate-entry table. The count
-shows included versus total placements when a group is partially excluded.
+- **Use** leaves a part out of the vehicle without removing it. **Choose which…**
+  on a point or line part does the same for single placements.
+- **Edit…** opens the table of placements, with patterns, surface helpers and undo.
+- Double-click a part to choose its file.
+- **Remove** takes the part out of the vehicle. Its files are kept.
 
-- **Use** includes or excludes the complete group from the calculation.
-- Optional **More tools → Manual placement → Edit selected … placements** opens
-  the geometry editor for detailed row changes, patterns, surface helpers, and undo.
-- **Change response** changes the selected group's response without re-entering
-  its geometry. Double-clicking a feature opens the same response selection.
-- **Remove** removes that group's placements and mapping from the current
-  vehicle. It leaves imported placement source files intact.
-- **Build → Feature selection** provides individual-instance membership for
-  finer comparisons.
+**Combine datasets → Show** affects display only. It never silently removes a
+response from the vehicle. Any change to a part or a setting clears the previous
+check.
 
-The 3-D **Layers → Show** control affects display only. It never silently removes
-a response from the calculation. Changing membership, geometry, mappings, or
-physical settings invalidates previous validation.
+## Building
 
-## Build and review
+**Build vehicle** checks the placements against the body, then writes the result
+and a second file, `…_features_only.grim`, that holds everything added to the body.
+Canceling keeps the existing file.
 
-**Calculate & save** performs the existing validation and then writes the
-assembled response. Geometry preview and a separate validation pass are
-available on Build, but are not mandatory extra clicks in the normal workflow.
-Required release warnings stop automatic publication and remain visible for
-review. Informational advisories are recorded without adding a required step.
-Cancellation preserves the existing guarantee against publishing partial data.
+What the build has to say comes in two groups, both under **Checks and options**
+and both saved with the result:
 
-The Build page contains actionable readiness checks, per-instance placement
-results, optional study subsets, membership, and advanced tolerances. Frequency
-and angle subsets use stored body samples; they do not introduce interpolation.
-The existing coherent summation, response comparison, and feature-only output
-remain the calculation path.
+- **Things that can change the result**, such as an assumed nose direction or a
+  response stored too coarsely. The bar at the bottom turns amber and counts them,
+  and **Show me** opens the list. The result is saved all the same. Each message
+  says what would settle it.
+- **Notes for the record**, such as a response without a library record. They need
+  nothing from you and stay folded.
+
+Two cases ask you to accept the list before building: a very large build, and the
+strict profiles.
+
+**Checks and options** also has:
+
+- the result of each placement check. Click a row to find it in the view;
+- **Frequencies and angles**: blank uses everything in the body file. Enter stored
+  values as a list (`1, 2, 3`) or as `start:stop:step` to use less. Nothing is
+  interpolated;
+- **Redraw** and **Check placements**, which repeat one step without building.
 
 This is an approximation assembled from independent responses. It does not add
 a full-vehicle solver for mutual coupling, multiple scattering, diffraction, or
-creeping waves. The GUI improvements do not relax the response contracts or
-change the electromagnetic calculations.
+creeping waves.
+
+## Results
+
+The page opens after each build. It shows one frequency, elevation and
+polarization at a time.
+
+- **Angles** sets what the table counts: all angles, 45 degrees either side of the
+  nose, a side or the tail, or a range you type. A range may run through 0. The
+  plot shades it.
+- **The table** has the whole vehicle first, then its parts from the highest average
+  to the lowest. Tick a part to draw it, in the color it has in the parts list.
+- **If removed** says how many dB the vehicle's average changes when that part is
+  left out, and is what a build without it would give. Parts add up as waves and can
+  cancel each other, so a plus sign is possible: the vehicle returns more without
+  that part.
+- **Show the change from the body alone** draws how much the added parts raise or
+  lower the RCS at each angle.
+- **Compare with a saved result** adds another vehicle's file to the plot and table.
+- Point at the plot to read every curve at one angle.
+
+Averages and medians are taken in m², then written in dBsm. Only the angles in the
+result count, so a narrow peak between two of them is missed, and a stretch without
+stored angles has no weight. The body is listed at the angles the vehicle was built
+at, also when its own file holds more. With all angles, a compared file that has every
+angle of the vehicle counts at just those, and any other file counts wherever the
+vehicle's angles reach. "none" means that the part returns nothing at
+those angles, for example because the body hides it.
 
 ## Files and repeatability
+
+**File → Save** writes the vehicle as an `.assembly.json` recipe: its parts, wings
+included, files, choices and settings. Recipes from earlier versions still open.
+**Save a variant** starts a copy under another name, and **Name and file changes**
+sets the names and lists input files that changed since the recipe was saved.
 
 Authored features are stored in managed placement CSVs using the same schemas
 as imported and headless workflows. Each add/remove operation stages a new
@@ -163,3 +318,10 @@ survive removal of transient drafts. Input response and imported placement files
 remain referenced sources; copy those referenced files too when moving the
 assembly to another machine. Distinct saved variants keep independent placement
 copies and output names.
+
+A saved recipe also runs without the GUI, with the same checks:
+
+```powershell
+python -m GRIM_Backend.assembly.headless validate vehicle.assembly.json
+python -m GRIM_Backend.assembly.headless run vehicle.assembly.json
+```

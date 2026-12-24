@@ -401,7 +401,6 @@ class PlacementEditor(QDialog):
             self._worker.failed.connect(self.status.setText)
             self._worker.done.connect(self._thread.quit)
             self._worker.failed.connect(self._thread.quit)
-            self._thread.finished.connect(self._worker.deleteLater)
             self._thread.finished.connect(self._projection_finished)
             self.table.setEnabled(False)
             for button in self.buttons.values():
@@ -420,7 +419,7 @@ class PlacementEditor(QDialog):
 
     def _projection_finished(self):
         self._thread.deleteLater()
-        self._thread = None
+        self._thread = self._worker = None
         self.table.setEnabled(True)
         for button in self.buttons.values():
             button.setEnabled(True)

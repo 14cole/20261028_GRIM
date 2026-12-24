@@ -35,6 +35,7 @@ from PySide6.QtWidgets import (
     QWidget,
 )
 
+from GRIM_Backend.datasets.constants import CONIC_VH_BASIS_CONVENTION
 from GRIM_Backend.io.loaders import is_supported_path
 
 # MIME sent FROM the Datasets table TO the tree (single loaded dataset)
@@ -529,7 +530,7 @@ def _assembly_response_physics_sha256(grid) -> str:
         )
         if canonical not in {"VV", "HH", "VH"}:
             raise ValueError(
-                "clean Assembly base response physics digest requires exactly "
+                "clean Assembly base response physics digest takes only "
                 "VV, HH, and reciprocal VH/HV channels"
             )
         if canonical in channel_indices:
@@ -537,12 +538,12 @@ def _assembly_response_physics_sha256(grid) -> str:
                 f"duplicate polarization alias for {canonical} in Assembly base"
             )
         channel_indices[canonical] = index
-    if set(channel_indices) != {"VV", "HH", "VH"}:
+    if not {"VV", "HH"} <= set(channel_indices):
         raise ValueError(
-            "clean Assembly base response physics digest requires exactly VV, "
-            "HH, and reciprocal VH/HV channels"
+            "clean Assembly base response physics digest requires VV and HH"
         )
-    channels = ["VV", "HH", "VH"]
+    # A body without cross-pol can take wings, so its digest leaves VH out.
+    channels = [name for name in ("VV", "HH", "VH") if name in channel_indices]
     order = [channel_indices[channel] for channel in channels]
 
     real = (grid.extra or {}).get("rcs_amp_real")
@@ -558,7 +559,11 @@ def _assembly_response_physics_sha256(grid) -> str:
         raise ValueError(
             "clean body raw amplitude arrays do not match its response grid"
         )
-    amplitude = np.asarray(real + 1j * imag, dtype=np.complex128)[..., order]
+    # Assemble by parts: ``real + 1j * imag`` turns a stored -0.0 into 0.0 and
+    # changes the digest of an unchanged file.
+    amplitude = np.empty(real.shape, dtype=np.complex128)
+    amplitude.real, amplitude.imag = real, imag
+    amplitude = amplitude[..., order]
 
     digest = hashlib.sha256()
     digest.update(b"ghost.assembly-base-response-physics-v1\0")
@@ -2657,7 +2662,6 @@ class AssemblyTreePanel(QWidget):
         worker.progress.connect(bridge.update_progress)
         worker.finished.connect(bridge.complete)
         worker.finished.connect(thread.quit)
-        worker.finished.connect(worker.deleteLater)
         thread.finished.connect(event_loop.quit)
         self._save_in_progress = True
         try:
@@ -2746,7 +2750,6 @@ class AssemblyTreePanel(QWidget):
         self._build_thread.started.connect(self._build_worker.run)
         self._build_worker.finished.connect(self._build_completed)
         self._build_worker.finished.connect(self._build_thread.quit)
-        self._build_thread.finished.connect(self._build_worker.deleteLater)
         self._build_thread.finished.connect(self._build_stopped)
         self.tree.setEnabled(False)
         self._build_dialog.show()
@@ -2800,7 +2803,7 @@ class AssemblyTreePanel(QWidget):
         self._build_dialog.deleteLater()
         self.tree.setEnabled(True)
         self._build_thread.deleteLater()
-        self._build_thread = None
+        self._build_thread = self._build_worker = None
 
     def _notify(self, text: str) -> None:
         # Surface a transient error through the main window's status bar if
@@ -2883,10 +2886,10 @@ class BuildDialog(QDialog):
         )
         self._radio_interp = QRadioButton(
             "Interpolate — power-only builds; resample onto a common grid "
-            "(no extrapolation)."
+            "(nothing beyond a part's range or in a hole of its sweep)."
         )
         self._radio_strict = QRadioButton(
-            "Strict — require every part to share exactly the same axes (error if any differs)."
+            "Strict — require every part to hold exactly the same samples (error if any differs)."
         )
         self._radio_strict.setChecked(True)
         self._btn_group.addButton(self._radio_intersect, 0)
@@ -2965,6 +2968,98 @@ def _relabel_polarizations(grid, polarizations):
     )
 
 
+# V/H bases with the same H but opposite V directions. GHOST, SENTRi and the
+# Assembly builder store V toward decreasing elevation; GRIM's conic conversion
+# stores it toward increasing elevation. VV and HH agree, VH and HV differ in sign.
+_V_DOWN_BASES = frozenset({"earth v/h", "radar earth-frame v/h", "vv/hh/vh"})
+
+
+def _v_direction(grid) -> str | None:
+    basis = _declared_extra_scalar(grid, "polarization_basis")
+    if basis is None:
+        return None
+    text = str(_canonical_metadata_value("polarization_basis", str(basis)))
+    if text == CONIC_VH_BASIS_CONVENTION.casefold():
+        return "up"
+    return "down" if text in _V_DOWN_BASES else None
+
+
+def _with_polarization_basis(grid, basis):
+    """The same field in the V/H basis whose V points the other way."""
+
+    cross = [
+        index for index, label in enumerate(np.asarray(grid.polarizations).ravel())
+        if str(label).strip().upper() in _CROSS_POL_LABELS
+    ]
+    samples = grid._sample_kwargs()
+    extra = grid._exact_transform_extra(preserve_all=True)
+    for values in (
+        samples.get("rcs"), extra.get("rcs_amp_real"), extra.get("rcs_amp_imag")
+    ):
+        if values is not None:
+            for index in cross:
+                np.negative(values[..., index], out=values[..., index])
+    phase = samples.get("rcs_phase")
+    if phase is not None:
+        for index in cross:
+            turned = phase[..., index]
+            phase[..., index] = np.where(turned > 0, turned - np.pi, turned + np.pi)
+    units = copy.deepcopy(grid.units or {})
+    if "polarization_basis" in units:
+        units["polarization_basis"] = basis
+    extra["polarization_basis"] = basis
+    return grid._new_grid(
+        grid.azimuths,
+        grid.elevations,
+        grid.frequencies,
+        grid.polarizations,
+        **samples,
+        rcs_domain="power_phase",
+        units=units,
+        extra=extra,
+        _adopt_clean_arrays=True,
+    )
+
+
+def _match_cross_pol_signs(grids, names) -> tuple[list, list[str]]:
+    """Bring Field + inputs that declare opposite V directions to one basis.
+
+    Inputs are converted to the basis of the first one that declares it. An
+    undeclared basis is never guessed; it is reported when it matters.
+    """
+
+    grids = list(grids)
+    directions = [_v_direction(grid) for grid in grids]
+    has_cross = [bool(_cross_pol_labels(grid)) for grid in grids]
+    if "up" not in directions or sum(has_cross) < 2:
+        return grids, []
+    notes = []
+    first = next(index for index, value in enumerate(directions) if value)
+    target = str(_declared_extra_scalar(grids[first], "polarization_basis"))
+    for index, direction in enumerate(directions):
+        if direction is None or direction == directions[first]:
+            continue
+        grids[index] = _with_polarization_basis(grids[index], target)
+        notes.append(
+            f"'{names[index]}' stores V in the opposite direction from "
+            f"'{names[first]}'; the sign of its VH/HV was changed before "
+            "adding (VV and HH are unaffected)"
+        )
+    unknown = [
+        f"'{names[index]}'" for index, direction in enumerate(directions)
+        if direction is None and has_cross[index]
+    ]
+    if unknown:
+        notes.append(
+            "no recognized V/H basis is stored in " + ", ".join(unknown)
+            + ", and another Field + input uses GRIM's conic basis (V toward "
+            "increasing elevation); if the unlabeled data stores V toward "
+            "decreasing elevation, as GHOST and SENTRi do, its VH/HV is added "
+            "with the wrong sign"
+        )
+    return grids, notes
+
+
 def _alias_reciprocal_cross_pols(grids, names=None) -> tuple[list, list[str]]:
     """Match HV and VH as one monostatic cross-pol channel (reciprocity).
 
@@ -3011,30 +3106,219 @@ def _alias_reciprocal_cross_pols(grids, names=None) -> tuple[list, list[str]]:
     ]
 
 
-def _interp_target_axes(grids) -> tuple:
-    """For interp mode: target axes = the first grid's values restricted to the
-    common axis range across all grids, plus the categorical intersection of
-    polarizations. This keeps every output sample within every part's support
-    so RcsGrid.align_to('interp') never has to extrapolate.
+def _nearest_rows(axis, wanted) -> tuple[np.ndarray, np.ndarray]:
+    """The row of ``axis`` closest to each wanted value, and how far off it is."""
+
+    order = np.argsort(axis, kind="stable")
+    ordered = axis[order]
+    right = np.clip(np.searchsorted(ordered, wanted), 0, len(ordered) - 1)
+    left = np.maximum(right - 1, 0)
+    miss_left, miss_right = np.abs(ordered[left] - wanted), np.abs(ordered[right] - wanted)
+    return order[np.where(miss_left <= miss_right, left, right)], np.minimum(miss_left, miss_right)
+
+
+def _same_look_rows(axis, wanted, turn, tolerance) -> np.ndarray:
+    """The row of ``axis`` holding each wanted azimuth, or -1.
+
+    An equal label wins over the same look numbered a turn away.
+    """
+
+    rows, miss = _nearest_rows(axis, wanted)
+    folded = np.mod(axis, turn)
+    circle = np.concatenate([folded, folded - turn, folded + turn])
+    around, around_miss = _nearest_rows(circle, np.mod(wanted, turn))
+    rows = np.where(miss <= tolerance, rows, around % len(axis))
+    return np.where(np.minimum(miss, around_miss) <= tolerance, rows, -1)
+
+
+def _with_azimuth_rows(grid, rows, azimuths):
+    """The stored samples of ``rows`` under equivalent azimuth labels."""
+
+    from GRIM_Backend.datasets.result_storage import select_result
+
+    rows = np.asarray(rows, dtype=np.intp)
+    return grid._new_grid(
+        np.asarray(azimuths, dtype=float),
+        grid.elevations,
+        grid.frequencies,
+        grid.polarizations,
+        **grid._sample_kwargs(rows),
+        rcs_domain="power_phase",
+        extra=grid._exact_transform_extra(
+            lambda value: select_result(value, rows),
+            coordinate_change="match-azimuth-turn",
+            line_expansion_looks=(azimuths, grid.elevations),
+        ),
+        _adopt_clean_arrays=True,
+    )
+
+
+# A gap this many times wider than the steps around it is a hole in a sweep: one
+# missing sample is interpolated across, two or more are not.
+_HOLE_STEPS = 2.5
+
+
+def _sweep_holes(ordered) -> np.ndarray:
+    """Which intervals of an increasing axis are holes, not a coarse step.
+
+    The two steps on either side set the scale, so a sweep may change from fine
+    to coarse. Two of them must be comparable: with one, a lone sample between
+    two holes would make each hole look usual beside the other. An end step is
+    taken to go on once past the end, so two coarse steps there are enough and
+    two samples alone are never a hole.
+    """
+
+    steps = np.diff(ordered)
+    around = np.concatenate([[0.0], steps[:1], steps, steps[-1:], [0.0]])
+    beside = np.stack([around[:-4], around[1:-3], around[3:-1], around[4:]])
+    return steps > _HOLE_STEPS * np.sort(beside, axis=0)[-2]
+
+
+def _covered_by_sweep(axis, wanted, tolerance, widest=np.inf) -> np.ndarray:
+    """Which wanted values lie on a sample or between two that belong together.
+
+    ``widest`` is the largest gap to interpolate across; holes never are.
+    """
+
+    ordered = np.sort(axis)
+    if len(ordered) < 2:
+        return np.abs(wanted - ordered[0]) <= tolerance
+    right = np.clip(np.searchsorted(ordered, wanted), 1, len(ordered) - 1)
+    low, high = ordered[right - 1], ordered[right]
+    joined = ~_sweep_holes(ordered)[right - 1] & (high - low <= widest)
+    return (
+        (np.minimum(np.abs(wanted - low), np.abs(wanted - high)) <= tolerance)
+        | (joined & (wanted > low) & (wanted < high))
+    )
+
+
+def _match_azimuth_turns(grids, names, axis_mode: str) -> tuple[list, list[str]]:
+    """Number every input's azimuths as the first input does.
+
+    -170 and 190 degrees are one look. Comparing the labels alone would drop
+    half of a -180 to 180 sweep beside a 0 to 360 one, or refuse the pair.
+    Inputs that already agree are returned unchanged. Where a closed sweep
+    stores one look at both ends, the sample with the equal label is used.
+    """
+
+    from GRIM_Backend.datasets.constants import _ANGLE_UNITS
+
+    grids, notes = list(grids), []
+    names = list(names) if names is not None else [
+        f"input {index}" for index in range(1, len(grids) + 1)
+    ]
+    unit = grids[0]._supported_unit("azimuth", _ANGLE_UNITS, "deg")
+    turn = 2.0 * np.pi if unit == "rad" else 360.0
+    tolerance = turn * 1.0e-6 / 360.0
+    for index, grid in enumerate(grids[1:], 1):
+        target = np.asarray(grids[0].azimuths, dtype=float)
+        own = np.asarray(grid.azimuths, dtype=float)
+        if (
+            not len(own) or not len(target)
+            or grid._supported_unit("azimuth", _ANGLE_UNITS, "deg") != unit
+        ):
+            continue
+        if axis_mode == "interp":
+            if own.min() <= target.min() + tolerance and own.max() >= target.max() - tolerance:
+                continue
+            # Repeat the sweep on every turn that reaches the target, but never
+            # interpolate over a gap wider than the steps the sweep itself has.
+            ordered = np.argsort(own, kind="stable")
+            step = float(np.max(
+                np.diff(own[ordered])[~_sweep_holes(own[ordered])], initial=0.0))
+            first = int(np.floor((target.min() - own.max()) / turn))
+            last = int(np.ceil((target.max() - own.min()) / turn))
+            labels = np.concatenate([own[ordered] + n * turn for n in range(first, last + 1)])
+            rows = np.tile(ordered, last - first + 1)
+            order = np.argsort(labels, kind="stable")
+            labels, rows = labels[order], rows[order]
+            keep = np.diff(labels, prepend=-np.inf) > tolerance
+            labels, rows = labels[keep], rows[keep]
+            covered = _covered_by_sweep(labels, target, tolerance, step + tolerance)
+            if covered.sum() <= _covered_by_sweep(own, target, tolerance).sum():
+                continue
+            # Three steps past each end keep the steps beside the last gap in view.
+            keep = labels >= target.min() - 3 * step - tolerance
+            keep &= labels <= target.max() + 3 * step + tolerance
+            labels, rows = labels[keep], rows[keep]
+            if not covered.all():
+                grids[0] = _with_azimuth_rows(grids[0], np.flatnonzero(covered), target[covered])
+            grids[index] = _with_azimuth_rows(_power_only_grid(grid), rows, labels)
+        else:
+            rows = _same_look_rows(own, target, turn, tolerance)
+            hit = rows >= 0
+            moved = bool(np.any(np.abs(own[rows[hit]] - target[hit]) > tolerance))
+            if axis_mode == "strict":
+                # Only a closing look stored at both ends may differ in count.
+                if not (moved or len(own) != len(target)) or not (
+                    hit.all() and np.all(_same_look_rows(target, own, turn, tolerance) >= 0)
+                ):
+                    continue
+            elif not moved:
+                continue
+            grids[index] = _with_azimuth_rows(grid, rows[hit], target[hit])
+        notes.append(
+            f"'{names[index]}' numbers azimuth from {own.min():g} to {own.max():g} {unit} and "
+            f"'{names[0]}' from {target.min():g} to {target.max():g}; the same looks were "
+            "matched a full turn apart"
+        )
+    return grids, notes
+
+
+def _interp_target_axes(grids, wanted=None, names=None) -> tuple:
+    """For interp mode: target axes = the first grid's values that every grid
+    covers, plus the categorical intersection of polarizations. A value outside
+    a part's range, or in a hole of its sweep, is left out. This keeps every
+    output sample within every part's support so RcsGrid.align_to('interp')
+    never has to extrapolate or invent samples.
+
+    Returns the four axes and a list of notes on what was left out. ``wanted``
+    maps an axis name to the first input's own values where those were cut
+    before this call.
     """
     ref = grids[0]
+    names = list(names) if names is not None else [
+        f"input {index}" for index in range(1, len(grids) + 1)
+    ]
+    notes = []
 
-    def _clipped(axis_name: str) -> np.ndarray:
+    def _clipped(axis_name: str, label: str) -> np.ndarray:
         ref_axis = np.asarray(getattr(ref, axis_name), dtype=float)
         if ref_axis.size == 0:
             return ref_axis
-        lo = max(np.asarray(getattr(g, axis_name), dtype=float).min() for g in grids)
-        hi = min(np.asarray(getattr(g, axis_name), dtype=float).max() for g in grids)
+        own = [np.asarray(getattr(g, axis_name), dtype=float) for g in grids]
+        lo = max(axis.min() for axis in own)
+        hi = min(axis.max() for axis in own)
         mask = (ref_axis >= lo - 1e-9) & (ref_axis <= hi + 1e-9)
+        asked = np.asarray((wanted or {}).get(axis_name, ref_axis), dtype=float)
+        limits = []
+        for name, axis in zip(names[1:], own[1:]):
+            ordered = np.sort(axis)
+            tolerance = 1.0e-9 * max(1.0, float(np.abs(ordered[[0, -1]]).max()))
+            mask &= _covered_by_sweep(ordered, ref_axis, tolerance)
+            if asked.min() < ordered[0] - tolerance or asked.max() > ordered[-1] + tolerance:
+                limits.append(f"'{name}' covers {ordered[0]:g} to {ordered[-1]:g}")
+            for at in np.flatnonzero(_sweep_holes(ordered)):
+                low, high = ordered[at], ordered[at + 1]
+                if np.any((asked > low + tolerance) & (asked < high - tolerance)):
+                    limits.append(f"'{name}' has none between {low:g} and {high:g}")
         # Values admitted by the round-off tolerance must still be placed
         # strictly inside every source grid's support before align_to().
-        return np.unique(np.clip(ref_axis[mask], lo, hi))
+        kept = np.unique(np.clip(ref_axis[mask], lo, hi))
+        if len(kept) < len(asked):
+            more = f"; and {len(limits) - 3} more" if len(limits) > 3 else ""
+            notes.append(
+                f"Interpolate kept {len(kept)} of {len(asked)} {label} values of "
+                f"'{names[0]}'; the others are not covered by every input"
+                + (f" ({'; '.join(limits[:3])}{more})" if limits else "")
+            )
+        return kept
 
-    az = _clipped("azimuths")
-    el = _clipped("elevations")
-    f = _clipped("frequencies")
+    az = _clipped("azimuths", "azimuth")
+    el = _clipped("elevations", "elevation")
+    f = _clipped("frequencies", "frequency")
     pol = _intersect_categorical_axes([g.polarizations for g in grids])
-    return az, el, f, pol
+    return (az, el, f, pol), notes
 
 
 def _axes_only_grid(az, el, f, pol, reference=None):
@@ -3161,11 +3445,13 @@ def _align_grids_for_assembly(
 ) -> list:
     """Align every grid in `grids` to a shared set of axes per `axis_mode`.
 
-    strict: validate every grid has identical axes; no resampling.
+    strict: validate every grid has identical axes; no resampling. Azimuths may
+            be numbered a full turn apart, as -180 to 180 and 0 to 360 are.
     intersect: take the pairwise intersection of every axis; no interpolation.
-    interp: build a common grid clipped to the overlapping range and resample
-            power-only contributors. Coherent Field + interpolation is refused
-            because it can change field phase/amplitude relationships.
+    interp: build a common grid clipped to what every part covers, leaving out
+            holes in a part's own sweep, and resample power-only contributors.
+            Coherent Field + interpolation is refused because it can change
+            field phase/amplitude relationships.
 
     For intersect and interp a lone HV label is matched to a lone VH label
     (reciprocity); ``notes`` receives a line describing any such alias.
@@ -3186,6 +3472,11 @@ def _align_grids_for_assembly(
             "Use Strict for identical sampling or Intersect for shared exact "
             "axis values; coherent fields are never resampled."
         )
+    wanted = {"azimuths": grids[0].azimuths}
+    if axis_mode in ("strict", "intersect", "interp"):
+        grids, turn_notes = _match_azimuth_turns(grids, names, axis_mode)
+        if notes is not None:
+            notes.extend(turn_notes)
     ref = grids[0]
     if axis_mode == "strict":
         for g in grids[1:]:
@@ -3215,11 +3506,14 @@ def _align_grids_for_assembly(
         ]
 
     if axis_mode == "interp":
-        az, el, f, pol = _interp_target_axes(grids)
+        (az, el, f, pol), cover_notes = _interp_target_axes(grids, wanted, names)
         if az.size == 0 or el.size == 0 or f.size == 0 or pol.size == 0:
-            raise ValueError(
-                "interp: parts have no overlapping axis range across all parts"
-            )
+            raise ValueError("; ".join(
+                ["interp: parts have no overlapping axis range across all parts"]
+                + cover_notes
+            ))
+        if notes is not None:
+            notes.extend(cover_notes)
         target = _axes_only_grid(az, el, f, pol, ref)
         # Numeric interpolation requires identical categorical axes. Subset
         # and reorder polarization first without discarding the source numeric
@@ -3904,12 +4198,19 @@ def build_assembly_grid(
         metadata_attested=bool(coherent_metadata_attested),
         names=names_in_order[:len(coh)],
     )
+    # Bodies are identified by their stored samples, so do this before any
+    # cross-pol sign is changed.
+    body_occupancy = _assert_no_shared_body_totals(grids_in_order)
+    source_coh, sign_notes = _match_cross_pol_signs(
+        source_coh, names_in_order[:len(coh)]
+    )
+    grids_in_order[:len(coh)] = source_coh
+    advisories.extend(sign_notes)
     advisories.extend(
         issue
         for grid in source_coh[1:]
         for issue in source_coh[0]._assert_coherent_metadata_compatible(grid)
     )
-    body_occupancy = _assert_no_shared_body_totals(grids_in_order)
     component_signatures = _assert_no_duplicate_feature_components(
         grids_in_order
     )
@@ -3958,7 +4259,9 @@ def build_assembly_grid(
     retention = []
     if axis_mode == "intersect":
         kept = [
-            (name, int(aligned_grid.power.size), int(source.power.size))
+            # A closing look stored once can serve both ends of another sweep.
+            (name, min(int(aligned_grid.power.size), int(source.power.size)),
+             int(source.power.size))
             for name, source, aligned_grid in zip(
                 names_in_order, grids_in_order, aligned
             )

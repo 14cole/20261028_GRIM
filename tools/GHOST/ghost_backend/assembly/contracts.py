@@ -1,6 +1,8 @@
 """Feature library identities, applicability checks, and contracts."""
 from typing import Any, Callable, Mapping, Optional, Sequence
 
+from ghost_backend.assembly.workload import RecordNote
+
 def _apply_feature_library_contracts(
     *,
     line_placements: 'Sequence[Mapping[str, Any]]',
@@ -29,9 +31,12 @@ def _apply_feature_library_contracts(
         _prepared_line_response_physics_sha256,
         _prepared_point_response_physics_sha256,
         _validate_point_requested_support,
+        point_sampling_advisory,
         _vehicle_radar_directions,
         feature_response_content_sha256,
         load_feature_library_manifest,
+        line_sampling_advisory,
+        line_slant_advisories,
         load_seam_from_grim,
         math,
         np,
@@ -47,6 +52,7 @@ def _apply_feature_library_contracts(
     seen_components: 'dict[str, tuple[str, str]]' = {}
     footprint_components: 'list[dict[str, Any]]' = []
     unilluminated = {"point": [], "line": []}
+    unrecorded: 'list[str]' = []
 
     def applicability_issue(message):
         if require_manifests:
@@ -67,6 +73,10 @@ def _apply_feature_library_contracts(
         response_content_identities: 'dict[str, str]' = {}
         response_frequency_bounds: 'dict[str, tuple[float, float]]' = {}
         line_coefficients: 'dict[str, tuple[Any, ...]]' = {}
+        line_payloads: 'dict[str, Any]' = {}
+        line_slants: 'dict[str, tuple[float, bool]]' = {}
+        line_reads: 'dict[str, dict[float, tuple[Any, float, float]]]' = {}
+        point_reads: 'dict[str, tuple[Any, float, float]]' = {}
         for placement, record in zip(placements, records):
             if cancel_check is not None and cancel_check():
                 raise InterruptedError("Feature placement validation canceled.")
@@ -98,6 +108,7 @@ def _apply_feature_library_contracts(
             dataset = str(dataset_value)
             contract_key = f"{feature_kind}:{dataset_id}"
             if dataset_id not in manifests:
+                unusable_record = False
                 try:
                     manifest, sources = load_feature_library_manifest(
                         dataset, dataset_id=dataset_id, feature_kind=feature_kind
@@ -105,8 +116,10 @@ def _apply_feature_library_contracts(
                 except (ValueError, TypeError, KeyError, OSError) as exc:
                     if require_manifests:
                         raise
-                    manifest, sources = None, []
-                    warnings.append(f"Metadata advisory for {feature_kind} {dataset_id!r}: {exc}; response samples remain usable.")
+                    manifest, sources, unusable_record = None, [], True
+                    warnings.append(
+                        f"The library record of {dataset_id!r} could not be used ({exc}). "
+                        "Its response is used without it.")
                 advisory_manifest = manifest if not require_manifests else None
                 for source in sources:
                     if source.get("absent") == "true" and "path" in source:
@@ -132,16 +145,13 @@ def _apply_feature_library_contracts(
                             dataset_digest
                         )
                 if manifest is None:
-                    description = "has an advisory" if advisory_manifest is not None else "has no"
-                    message = (
-                        f"{feature_kind} dataset {dataset_id!r} {description} "
-                        "feature-library manifest; phase/frame are accepted "
-                        "through the selected dataset role; host/curvature/"
-                        "footprint annotations are advisory."
-                    )
                     if require_manifests:
-                        raise ValueError(message)
-                    warnings.append(message)
+                        raise ValueError(
+                            f"{feature_kind} dataset {dataset_id!r} has no "
+                            "feature-library manifest, which the strict profile requires."
+                        )
+                    if not unusable_record:
+                        unrecorded.append(dataset_id)
                     contracts[contract_key] = {
                         "status": "metadata_advisory",
                         "dataset": dataset,
@@ -159,7 +169,7 @@ def _apply_feature_library_contracts(
                         )
                         if require_manifests:
                             raise ValueError(message)
-                        warnings.append(message)
+                        warnings.append(RecordNote(message))
                     contracts[contract_key] = {
                         "status": manifest["validation"]["status"],
                         "dataset": dataset,
@@ -173,10 +183,10 @@ def _apply_feature_library_contracts(
                         )
                         if require_manifests:
                             raise ValueError(message)
-                        warnings.append(message)
+                        warnings.append(RecordNote(message))
 
                 if feature_kind == "line":
-                    response_payload = _load_grim(dataset)
+                    response_payload = line_payloads[dataset_id] = _load_grim(dataset)
                     response_frequencies = np.asarray(
                         response_payload["frequencies"], dtype=float
                     )
@@ -230,10 +240,14 @@ def _apply_feature_library_contracts(
                 elif actual:
                     record["response_settings_match_library_validation"] = True
             if feature_kind == "point":
-                point_support = _validate_point_requested_support(
+                point_support, seen = _validate_point_requested_support(
                     placement, directions, frequencies, dataset_id=dataset_id
                 )
                 record.update(point_support)
+                if seen is not None:
+                    _, low, high = point_reads.get(dataset_id, (None, *seen))
+                    point_reads[dataset_id] = (
+                        placement["pattern"], min(low, seen[0]), max(high, seen[1]))
                 if point_support["illuminated_requested_look_count"] == 0:
                     unilluminated["point"].append(str(record['placement_id']))
             if manifest is not None:
@@ -289,6 +303,11 @@ def _apply_feature_library_contracts(
                         "estimated_min_along_line_normal_turn_radius_m"
                     ] = None
                 record.update(public_metrics)
+                line_slants[dataset_id] = (
+                    max(line_slants.get(dataset_id, (0.0, False))[0],
+                        float(metrics["maximum_requested_conical_incidence_deg"])),
+                    bool(placement.get("slant_correction", False)),
+                )
                 if metrics["illuminated_requested_look_count"] == 0:
                     unilluminated["line"].append(str(record['line_id']))
                 for coefficient, cut_range in zip(
@@ -314,6 +333,11 @@ def _apply_feature_library_contracts(
                             "over lit requested looks. Extend the coupon sweep "
                             "or change the requested/installed envelope."
                         )
+                    reads = line_reads.setdefault(dataset_id, {})
+                    _, low, high = reads.get(
+                        coefficient.frequency_ghz, (None, cut_min, cut_max))
+                    reads[coefficient.frequency_ghz] = (
+                        coefficient, min(low, cut_min), max(high, cut_max))
                 if manifest is not None:
                     applicability = manifest["applicability"]
                     conical_limit = applicability[
@@ -439,6 +463,17 @@ def _apply_feature_library_contracts(
                         placement["perimeter"], dtype=float
                     )
                 footprint_components.append(footprint)
+        for dataset_id, (slant, corrected) in line_slants.items():
+            warnings.extend(line_slant_advisories(
+                line_payloads[dataset_id], dataset_id, frequencies, slant, corrected))
+        for dataset_id, reads in line_reads.items():
+            advisory = line_sampling_advisory(dataset_id, reads.values())
+            if advisory is not None:
+                warnings.append(advisory)
+        for dataset_id, (pattern, *elevations) in point_reads.items():
+            advisory = point_sampling_advisory(pattern, dataset_id, frequencies, elevations)
+            if advisory is not None:
+                warnings.append(advisory)
 
     point_ids = {str(record["placement_id"]) for record in point_records}
     line_ids = {str(record["line_id"]) for record in line_records}
@@ -480,8 +515,16 @@ def _apply_feature_library_contracts(
         if identifiers:
             sample = ", ".join(identifiers[:5]) + (", \u2026" if len(identifiers) > 5 else "")
             warnings.append(
-                f"{len(identifiers)} {kind} placement(s) have zero illuminated requested looks "
-                f"and contribute zero on this radar grid ({sample}). "
-                "Review normals and look coverage; the placement QA lists every affected instance."
+                f"{len(identifiers)} {kind} placement{'s are' if len(identifiers) > 1 else ' is'} "
+                f"lit at none of the vehicle's looks and add{'' if len(identifiers) > 1 else 's'} "
+                f"nothing ({sample}). Check which way {'they face' if len(identifiers) > 1 else 'it faces'}, "
+                "and whether the angles include looks from that side."
             )
+    if unrecorded:
+        several = len(unrecorded) > 1
+        names = ", ".join(unrecorded[:8]) + (", \u2026" if len(unrecorded) > 8 else "")
+        warnings.append(RecordNote(
+            f"No library record was found for {names}. {'Their' if several else 'Its'} phase "
+            "origin, axes and range of use are taken from the response "
+            f"file{'s' if several else ''} as chosen."))
     return contracts, warnings, source_hashes, absent_source_paths

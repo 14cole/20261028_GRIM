@@ -4,12 +4,18 @@ from dataclasses import dataclass
 
 import numpy as np
 
+from GRIM_Backend.datasets import periodic_azimuth
+
 from . import common
 
 
 _SWEEP_PRIORITY = ("azimuth", "elevation", "frequency")
 _MAX_COMPARISON_SECTORS = 6
 _MIN_SAMPLES_PER_SECTOR = 3
+# Concordance divides the error by how much the traces vary, so on a nearly
+# constant pair (sphere, calibration cylinder) any error scores zero. Judge
+# errors against at least this much pattern variation instead.
+_REFERENCE_VARIATION_DB = 3.0
 
 
 @dataclass(frozen=True)
@@ -34,6 +40,10 @@ class RFAgreementStatistics:
     global component is 45% linear CCC, 30% log CCC, and 25% normalized-error
     agreement. The final index is 75% global and 25% the lower quartile of
     contiguous sector scores.
+
+    Both CCCs judge errors against at least ``_REFERENCE_VARIATION_DB`` of
+    pattern variation. Patterns that vary more than that keep the standard
+    CCC; flatter ones score by their level error instead of collapsing to zero.
     """
 
     score: float
@@ -67,12 +77,17 @@ class PhaseAgreementStatistics:
         return min(self.sectors, key=lambda sector: sector.score)
 
 
-def _lin_concordance(left, right) -> float:
+def _lin_concordance(left, right, *, minimum_variation=0.0) -> float:
     """Return Lin's concordance correlation coefficient.
 
     Unlike Pearson correlation, CCC penalizes both gain and offset errors. A
     pair of equal constant traces is defined as perfect concordance; unequal
     constant traces have zero concordance.
+
+    CCC is one minus the mean squared error over its expected value for
+    unrelated traces. ``minimum_variation`` (a standard deviation in the units
+    of the inputs) bounds that expected value from below. The result is the
+    standard CCC whenever the traces vary by more than the bound.
     """
 
     left = np.asarray(left, dtype=float)
@@ -91,6 +106,10 @@ def _lin_concordance(left, right) -> float:
     var_left = float(np.mean(centered_left ** 2))
     var_right = float(np.mean(centered_right ** 2))
     denominator = var_left + var_right + (mean_left - mean_right) ** 2
+    floor = 2.0 * (float(minimum_variation) / scale) ** 2
+    if denominator < floor:
+        squared_error = float(np.mean((left - right) ** 2))
+        return float(np.clip(1.0 - squared_error / floor, -1.0, 1.0))
     if denominator == 0.0:
         return 1.0 if np.array_equal(left, right) else 0.0
     covariance = float(np.mean(centered_left * centered_right))
@@ -139,9 +158,17 @@ def _sector_slices(sample_count: int) -> tuple[slice, ...]:
 
 
 def _magnitude_component_score(left, right) -> tuple[float, float, float, float]:
-    linear_ccc = _lin_concordance(left, right)
+    # The same reference variation in linear power, relative to the pooled RMS.
+    peak = max(float(np.max(left)), float(np.max(right)))
+    pooled_rms = peak * float(np.sqrt(np.mean((left / peak) ** 2 + (right / peak) ** 2) / 2.0))
+    linear_ccc = _lin_concordance(
+        left, right,
+        minimum_variation=_REFERENCE_VARIATION_DB * np.log(10.0) / 10.0 * pooled_rms,
+    )
     left_db, right_db = _power_db_pair(left, right)
-    log_ccc = _lin_concordance(left_db, right_db)
+    log_ccc = _lin_concordance(
+        left_db, right_db, minimum_variation=_REFERENCE_VARIATION_DB
+    )
     nrmse = _linear_nrmse(left, right)
     error_agreement = 0.0 if not np.isfinite(nrmse) else 1.0 - min(
         nrmse / np.sqrt(2.0), 1.0
@@ -155,8 +182,11 @@ def _magnitude_component_score(left, right) -> tuple[float, float, float, float]
     return float(score), linear_ccc, log_ccc, nrmse
 
 
-def rf_agreement_statistics(x, left_power, right_power) -> RFAgreementStatistics:
+def rf_agreement_statistics(x, left_power, right_power, *, period=None) -> RFAgreementStatistics:
     """Compute an RF-aware agreement summary for one selected sweep.
+
+    ``period`` is one turn in the units of ``x`` for an azimuth sweep; the
+    peak shift is then the shortest way round.
 
     Inputs must already be one-to-one coordinate matched. Statistics are
     always evaluated on physical linear power, independent of the plot scale.
@@ -203,7 +233,9 @@ def rf_agreement_statistics(x, left_power, right_power) -> RFAgreementStatistics
         np.percentile([sector.score for sector in sectors], 25.0)
     )
     score = 0.75 * component_score + 0.25 * lower_quartile_sector
-    peak_offset = float(x[int(np.argmax(left))] - x[int(np.argmax(right))])
+    peaks = float(x[int(np.argmax(left))]), float(x[int(np.argmax(right))])
+    peak_offset = peaks[0] - peaks[1] if period is None else float(
+        periodic_azimuth.separation(*peaks, period))
     return RFAgreementStatistics(
         score=float(np.clip(score, 0.0, 100.0)),
         linear_ccc=linear_ccc,
@@ -215,6 +247,11 @@ def rf_agreement_statistics(x, left_power, right_power) -> RFAgreementStatistics
         peak_offset=peak_offset,
         sectors=tuple(sectors),
     )
+
+
+def _phase_alignment_score(phasor_agreement) -> float:
+    """Percentage alignment: 100 in phase, zero for unrelated or opposed phase."""
+    return 100.0 * float(np.clip(phasor_agreement, 0.0, 1.0))
 
 
 def phase_agreement_statistics(
@@ -236,19 +273,19 @@ def phase_agreement_statistics(
     sectors = []
     for sector_slice in _sector_slices(x.size):
         local = radians[sector_slice]
-        local_score = 50.0 * (1.0 + float(np.mean(np.cos(local))))
+        local_score = _phase_alignment_score(np.mean(np.cos(local)))
         sectors.append(
             SectorAgreement(
                 start=float(x[sector_slice.start]),
                 stop=float(x[sector_slice.stop - 1]),
                 sample_count=sector_slice.stop - sector_slice.start,
-                score=float(np.clip(local_score, 0.0, 100.0)),
+                score=local_score,
             )
         )
     lower_quartile_sector = float(
         np.percentile([sector.score for sector in sectors], 25.0)
     )
-    global_score = 50.0 * (1.0 + phasor_agreement)
+    global_score = _phase_alignment_score(phasor_agreement)
     return PhaseAgreementStatistics(
         score=float(
             np.clip(
@@ -279,12 +316,8 @@ def _determine_sweep_axis(azimuths, elevations, frequencies) -> str | None:
 
 def _azimuth_sector(start: float, stop: float, period: float) -> common.Sector:
     """A start-to-end sector, advancing across the seam when end < start."""
-    width = stop - start
-    if width < 0.0:
-        width %= period
-        if width == 0.0:
-            width = period
-    return common.Sector(start, width, period, stop_value=stop)
+    return common.Sector(
+        start, periodic_azimuth.interval_width(start, stop, period), period, stop_value=stop)
 
 
 def _sector_sample_order(values, sector, *, tolerance):
@@ -295,17 +328,8 @@ def _sector_sample_order(values, sector, *, tolerance):
     or inventing a sample, so its statistical weight is the same as any
     other measured direction.
     """
-    values = np.asarray(values, dtype=float)
-    offsets = np.mod(values - sector.start, sector.period)
-    offsets = np.where(offsets >= sector.period - tolerance, 0.0, offsets)
-    selected = np.flatnonzero(
-        np.isfinite(values) & (offsets <= sector.width + tolerance)
-    )
-    ordered = selected[np.argsort(offsets[selected], kind="stable")]
-    if ordered.size:
-        distinct = np.r_[True, np.diff(offsets[ordered]) > tolerance]
-        ordered = ordered[distinct]
-    return ordered, sector.start + offsets[ordered]
+    return periodic_azimuth.interval_order(
+        values, sector.start, sector.start + sector.width, sector.period, tol=tolerance)
 
 
 def _comparison_azimuth_sector(self, reference, selected_azimuths):
@@ -659,11 +683,11 @@ def render(self) -> None:
     self._style_axes(top_ax)
     self._style_axes(residual_ax)
     self._plot_bounded_line(
-        top_ax, x_a, y_a, color="#4fc3f7", linewidth=1.5, label=label_a,
+        top_ax, x_a, self._mark_zero_power(y_a, analysis_a), color="#4fc3f7", linewidth=1.5, label=label_a,
         dataset=datasets[0][1],
     )
     self._plot_bounded_line(
-        top_ax, x_b, y_b, color="#ff8a65", linewidth=1.5,
+        top_ax, x_b, self._mark_zero_power(y_b, analysis_b), color="#ff8a65", linewidth=1.5,
         label=label_b, dataset=datasets[1][1],
     )
     top_ax.set_ylabel(self._display_axis_label(datasets))
@@ -722,7 +746,7 @@ def render(self) -> None:
             statistics = phase_agreement_statistics(
                 statistic_x, left_values[statistic_indices], right_values[statistic_indices]
             )
-            phase_alignment = 50.0 * (1.0 + statistics.phasor_agreement)
+            phase_alignment = _phase_alignment_score(statistics.phasor_agreement)
             top_ax.set_title(
                 f"Overall phase match: {statistics.score:.1f}/100   "
                 f"Average phase alignment: {phase_alignment:.1f}%   "
@@ -741,6 +765,7 @@ def render(self) -> None:
                 statistic_x,
                 analysis_a[left_indices][statistic_indices],
                 analysis_b[right_indices][statistic_indices],
+                period=None if statistics_sector is None else statistics_sector.period,
             )
             axis_unit = self._plot_axis_unit(reference, sweep_axis)
             strong_return_agreement = 100.0 * float(

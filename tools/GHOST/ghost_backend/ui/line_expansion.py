@@ -351,13 +351,16 @@ class LineExpansionTab(QWidget):
         layout.addLayout(form)
 
         corner_help = QLabel(
-            "Corner estimates (optional): a rough physical-optics double "
-            "bounce where a wing meets the body. The fold is the root line; "
-            "the wing and body normals point out of the two faces into the "
+            "Corner estimates (optional): the physical-optics double bounce "
+            "where a wing meets the body. The fold is the root line; the "
+            "wing and body normals point out of the two faces into the "
             "corner; face width is how far the double bounce reaches along "
-            "each face. Same frame and units as the sections. Its phase "
-            "against the other terms is approximate. Corners are hidden by "
-            "the base's BoR body when shadowing is on.",
+            "each face. Same frame and units as the sections. Both faces are "
+            "treated as flat and perfectly conducting, so a curved body "
+            "returns less. Good to about 3 dB for a corner near square: within "
+            "5° for faces 6 wavelengths wide, 2° for 15. The run warns beyond "
+            "that. Corners are hidden by the base's BoR body when shadowing "
+            "is on.",
             self,
         )
         corner_help.setWordWrap(True)

@@ -7,7 +7,7 @@ import math
 
 import numpy as np
 
-from GRIM_Backend.datasets.result_storage import allocate_result, copy_result
+from GRIM_Backend.datasets.result_storage import allocate_result, copy_result, keeps_precision
 
 from GRIM_Backend.datasets.operations import dataset_operation, operation_effective_parameters
 
@@ -136,6 +136,8 @@ def flip_phase(dataset: RcsGrid) -> RcsGrid:
 
     dataset._ensure_legacy_source_current()
     extra = _derived_response_extra(dataset)
+    # The conjugate of moved data is the conjugate moved the other way.
+    dataset._forget_phase_center_offsets(extra)
     dataset._invalidate_assembly_sampling_hash(extra, 'flip-phase')
     # Conjugation changes no amplitude normalization. Keep that declaration
     # while the shared derived-response policy removes stale solver reports.
@@ -504,9 +506,21 @@ def offset_db(dataset: RcsGrid, value_db: float) -> RcsGrid:
             dataset, rcs_power=power, rcs_phase=phase,
             rcs_domain=dataset.rcs_domain, owned=True,
         )
-    power = allocate_result(dataset.shape, np.result_type(dataset.power.dtype, scale))
-    for selection in _bounded_grid_selections(dataset.shape, 262_144):
-        power[selection] = dataset.power[selection] * scale
+
+    def scaled(dtype):
+        """Return the shifted powers, or None when one needs a wider type."""
+        power = allocate_result(dataset.shape, dtype)
+        for selection in _bounded_grid_selections(dataset.shape, 262_144):
+            values = np.asarray(dataset.power[selection], dtype=dtype)
+            normal = values[np.abs(values) >= np.finfo(dtype).tiny].astype(np.float64)
+            if not keeps_precision(normal * scale, dtype):
+                return None
+            power[selection] = values * scale
+        return power
+
+    power = scaled(dataset.power.dtype)
+    if power is None:
+        power = scaled(np.float64)
     return _copy_grid(
         dataset,
         rcs_power=power,
@@ -674,7 +688,7 @@ def convert_extrusion(dataset: RcsGrid, *, to: str, length_m: float) -> RcsGrid:
     units["rcs_log_unit"] = "dBke" if destination == "dbke" else "dBsm"
     units["rcs_linear_quantity"] = quantity
     if dataset.storage_kind == "complex":
-        rcs = allocate_result(dataset.shape, np.complex128)
+        rcs = allocate_result(dataset.shape, dataset.complex_dtype)
         read_field, _dtype = dataset._bounded_complex_slice_reader()
         for selection in _bounded_grid_selections(dataset.shape, 65_536):
             block = rcs[selection]
@@ -695,7 +709,7 @@ def convert_extrusion(dataset: RcsGrid, *, to: str, length_m: float) -> RcsGrid:
             extra=_derived_response_extra(dataset),
             _adopt_clean_arrays=_ADOPT_CLEAN_ARRAYS_TOKEN,
         )
-    power = allocate_result(dataset.shape, np.result_type(dataset.power.dtype, scale.dtype))
+    power = allocate_result(dataset.shape, dataset.power.dtype)
     for selection in _bounded_grid_selections(dataset.shape, 262_144):
         power[selection] = dataset.power[selection] * scale[selection[2]][None, None, :, None]
     return RcsGrid(
@@ -810,7 +824,7 @@ def decimate_axis(
     output_shape = tuple(output_shape)
     coherent = mode_key == "coherent"
     output = allocate_result(
-        output_shape, np.complex128 if coherent else np.float64,
+        output_shape, dataset.complex_dtype if coherent else dataset.power.dtype,
         fill=np.nan + 1j * np.nan if coherent else np.nan,
     )
     output_by_bin = np.moveaxis(output, axis_index, 0)
@@ -1097,11 +1111,9 @@ def medianize_azimuth(
             )
         centers = float(azimuth[0]) + np.arange(int(count_float), dtype=float) * slide
         centers = centers[centers < float(azimuth[0]) + 360.0 - 1.0e-10]
-        source_indices = np.arange(sample_azimuth.size, dtype=np.int64)
         augmented_azimuth = np.concatenate(
             (sample_azimuth - 360.0, sample_azimuth, sample_azimuth + 360.0)
         )
-        augmented_indices = np.tile(source_indices, 3)
         augmented_roundoff = (
             np.tile(sample_roundoff, 3)
             + 2.0 * np.spacing(np.abs(augmented_azimuth))
@@ -1138,7 +1150,7 @@ def medianize_azimuth(
     # Cache each bounded non-azimuth strip once. Adjacent windows share most
     # source samples; rereading a lazy power component for each window repeats
     # I/Q conversion (and disk reads) dozens of times on fine angular grids.
-    from GRIM_Backend.datasets.reduction_workspace import workspace_array
+    from GRIM_Backend.datasets.reduction_workspace import _vectorized_nan_rank, nan_free_median, workspace_array
     from GRIM_Backend.datasets.work_control import checkpoint
     for selection in _bounded_grid_selections(
         dataset.shape[1:], max(1, 262_144 // sample_azimuth.size)
@@ -1158,15 +1170,20 @@ def medianize_azimuth(
                 left, right = _median_window_bounds(
                     augmented_azimuth, augmented_roundoff, center, half, azimuth[0]
                 )
-                samples = np.unique(augmented_indices[left:right])
-                sample_power = strip[samples]
+                # The window is one contiguous run around the circle, holding
+                # each direction once even when it spans the whole turn.
+                count = sample_azimuth.size
+                first, size = left % count, min(right - left, count)
+                sample_power = strip[first:first + size]
+                if first + size > count:
+                    sample_power = np.concatenate((sample_power, strip[:first + size - count]))
             else:
                 left, right = _median_window_bounds(
                     azimuth, sample_roundoff, center, half, azimuth[0]
                 )
                 sample_power = strip[left:right]
             if sample_power.shape[0]:
-                power[(index,) + selection] = np.nanmedian(sample_power, axis=0)
+                power[(index,) + selection] = _vectorized_nan_rank(sample_power, (0,), nan_free_median, ())[0]
         del strip
     output_centers = np.deg2rad(centers) if angle_unit == "rad" else centers
     extra = {}
@@ -1429,7 +1446,7 @@ def time_gate(
     conjugate = _declared_time_sign(dataset) == "-jwt"
     shape = tuple(int(value) for value in dataset.power.shape)
     # Every sweep tile below is written, so no NaN prefill is needed.
-    result_field = allocate_result(shape, np.complex128)
+    result_field = allocate_result(shape, dataset.complex_dtype)
     bytes_per_sweep = _gate_fft_size(shape[2]) * 16 * 3
     # Tiles run concurrently; together they keep the serial work budget.
     sweep_block = scaled_cells(max(1, _GATE_WORK_BYTES // bytes_per_sweep))
@@ -1588,7 +1605,7 @@ def translate_phase_center(
     samples without phase stay without phase.
     """
 
-    from GRIM_Backend.datasets.constants import C0
+    from GRIM_Backend.datasets.constants import C0, COMING_FROM_DIRECTION_CONVENTION
 
     offset = np.asarray([x_m, y_m, z_m], dtype=float)
     if not np.all(np.isfinite(offset)):
@@ -1627,7 +1644,7 @@ def translate_phase_center(
     ) / C0
     sign = 1.0 if _declared_time_sign(dataset) == "-jwt" else -1.0
     shifted_response = allocate_result(
-        power.shape, np.complex128 if complex_storage else np.float64
+        power.shape, dataset.complex_dtype if complex_storage else dataset.real_dtype
     )
     # Validate legacy arrays once, not once per tile.
     read_field = dataset._bounded_complex_slice_reader()[0] if complex_storage else None
@@ -1655,19 +1672,17 @@ def translate_phase_center(
                 dtype=float,
             )
         except (ValueError, KeyError, TypeError):
-            previous = np.zeros(3)
-    total = previous + offset
-    extra["phase_center_translation_json"] = json.dumps(
-        {
-            "schema": "grim.phase-center-translation.v1",
-            "last_offset_m": offset.tolist(),
-            "total_offset_m": total.tolist(),
-            "direction_convention": "coming-from radar u=(cos el cos az, cos el sin az, sin el)",
-            "time_convention": "exp(-jwt)" if sign > 0 else "exp(+jwt)",
-            "source_elevation_convention": convention or "GRIM signed elevation (assumed)",
-        },
-        sort_keys=True,
-    )
+            previous = None  # moved before by an offset that no longer holds
+    record = {
+        "schema": "grim.phase-center-translation.v1",
+        "last_offset_m": offset.tolist(),
+        "direction_convention": COMING_FROM_DIRECTION_CONVENTION,
+        "time_convention": "exp(-jwt)" if sign > 0 else "exp(+jwt)",
+        "source_elevation_convention": convention or "GRIM signed elevation (assumed)",
+    }
+    if previous is not None:
+        record["total_offset_m"] = (previous + offset).tolist()
+    extra["phase_center_translation_json"] = json.dumps(record, sort_keys=True)
     note = f"moved by ({offset[0]:g}, {offset[1]:g}, {offset[2]:g}) m in body axes"
     for container in (units, extra):
         declared = container.get("phase_reference")

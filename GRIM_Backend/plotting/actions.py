@@ -17,6 +17,7 @@ from PySide6.QtWidgets import (
 )
 
 from GRIM_Backend.datasets.grid import RcsGrid
+from GRIM_Backend.datasets.periodic_azimuth import repeat_note
 from GRIM_Backend.plotting.dataset_style import (
     PBP_BAND_KEY,
     DatasetPlotStyleMixin,
@@ -230,12 +231,14 @@ class PlotOpsMixin(PlotMarkersMixin, PlotSliderMixin, DatasetPlotStyleMixin):
         if canceled:
             self.status.showMessage("Pending plot canceled because its inputs changed.")
 
-    def _submit_plot_preparation(self, request, compute, publish, *, cells):
+    def _submit_plot_preparation(self, request, compute, publish, *, cells, record=None):
         """Prepare substantial array work separately from GUI publication.
 
         Small selections stay immediate; this keeps a click on an ordinary
         short cut inexpensive. Tests and non-window callers use the same pure
         service synchronously. Large jobs are coalesced per owning canvas.
+        ``record`` captures the Python recipe when the mode resolves its own
+        datasets or selectors.
         """
         contexts = getattr(self, "_plot_contexts", {})
         context = contexts.get(getattr(self, "_active_plot_tab", None))
@@ -255,7 +258,10 @@ class PlotOpsMixin(PlotMarkersMixin, PlotSliderMixin, DatasetPlotStyleMixin):
         generation = int(getattr(self, "_plot_render_generation", 0))
         tab_key = self._active_plot_tab
         old_recipe = getattr(self, "last_python_plot_spec", None)
-        self._record_python_plot(request.mode, emit=False)
+        if record is None:
+            self._record_python_plot(request.mode, emit=False)
+        else:
+            record()
         recipe = self.last_python_plot_spec
         self.last_python_plot_spec = old_recipe
         self._ordinary_plot_pending = True
@@ -391,6 +397,23 @@ class PlotOpsMixin(PlotMarkersMixin, PlotSliderMixin, DatasetPlotStyleMixin):
 
     def _do_autoplot(self) -> None:
         if self.last_plot_mode is None:
+            return
+        if not self._selected_datasets():
+            # Every plotted dataset was deselected or deleted. Keep the plot
+            # type, outlines, measurements and markers, so selecting a dataset
+            # draws them again.
+            mask, panel = getattr(self, "_mask_cut_panel", None), getattr(self, "inline_analysis", None)
+            if (mask is not None and mask.isVisible()) or getattr(panel, "_image_measurement_active", False):
+                # An unfinished boundary or ruler belongs to the image under it.
+                note = "The image stays while Mask Cut or Measure is open."
+                shown = self.status.currentMessage().removesuffix(note).strip()
+                # After a deletion, keep the line that offers Undo Delete while it holds.
+                if "Undo Delete" not in shown or not getattr(self, "_last_deleted_dataset_rows", ()):
+                    shown = "No dataset is selected."
+                self.status.showMessage(f"{shown} {note}")
+                return
+            self._clear_plot(keep_annotations=True)
+            self.plot_canvas.draw_idle()
             return
         self._render_plot_mode(self.last_plot_mode)
 
@@ -617,7 +640,10 @@ class PlotOpsMixin(PlotMarkersMixin, PlotSliderMixin, DatasetPlotStyleMixin):
                 self._fit_both()
         elif self.last_plot_mode == "sector_stats":
             self._plot_sector_stats()
-            self._fit_y()
+            if getattr(self, "_ordinary_plot_pending", False):
+                self._ordinary_plot_fit = "_fit_y"
+            else:
+                self._fit_y()
         elif self.last_plot_mode == "range_freq":
             self._plot_range_freq()
         elif self.last_plot_mode == "waterfall":
@@ -1011,7 +1037,8 @@ class PlotOpsMixin(PlotMarkersMixin, PlotSliderMixin, DatasetPlotStyleMixin):
         if panel is not None:
             panel.deactivate()
 
-    def _clear_plot(self) -> None:
+    def _clear_plot(self, *, keep_annotations: bool = False) -> None:
+        """Blank the plot. ``keep_annotations`` only hides the user's drawings."""
         self._stop_mask_cut()
         from GRIM_Backend.plotting.modes.cdf_mode import clear_state
         clear_state(self.plot_figure)
@@ -1024,6 +1051,10 @@ class PlotOpsMixin(PlotMarkersMixin, PlotSliderMixin, DatasetPlotStyleMixin):
             panel.deactivate()
         self.plot_figure._grim_independent_y = False
         self.plot_figure._grim_independent_x = False
+        # An analysis plot recognizes its own hidden markers by this signature.
+        self.plot_figure._grim_blanked_signature = (
+            getattr(self.plot_figure, "_grim_engineering_signature", None)
+            or getattr(self.plot_figure, "_grim_blanked_signature", None)) if keep_annotations else None
         self.plot_figure._grim_engineering_signature = None
         self.plot_figure._grim_iq_held = None
         # Clear starts a blank canvas independent of the previous plot's layout.
@@ -1031,11 +1062,14 @@ class PlotOpsMixin(PlotMarkersMixin, PlotSliderMixin, DatasetPlotStyleMixin):
         self.plot_figure._grim_engineering_layout = False
         self._release_native_plot_samples()
         overlays = getattr(self, "spatial_overlays", None)
-        if overlays is not None:
+        if overlays is not None and not keep_annotations:
             overlays.clear()
         if getattr(self, "_active_plot_tab", "plotting") == "plotting":
-            self._plot_selection = None
-            self._clear_plot_markers(redraw=False)
+            if keep_annotations:
+                self._hide_plot_markers()
+            else:
+                self._plot_selection = None
+                self._clear_plot_markers(redraw=False)
         self._set_compare_sector_controls_visible(False)
         controls = getattr(self, "delta_map_controls", None)
         if controls is not None:
@@ -1147,6 +1181,15 @@ class PlotOpsMixin(PlotMarkersMixin, PlotSliderMixin, DatasetPlotStyleMixin):
             frequency_value=frequency_value, eps=0.0,
         )
 
+    def _mark_zero_power(self, display, power):
+        """Give zero power its level of -inf dB on a logarithmic trace.
+
+        Both draw as a gap, but NaN means missing: Measure averages the zero.
+        """
+        if self._button_checked(self.btn_phase) or self._plot_scale_is_linear():
+            return display
+        return np.where(np.asarray(power) == 0.0, -np.inf, display)
+
     def _display_unit(self, datasets) -> str:
         """Unit string for the current display quantity."""
         if self._button_checked(self.btn_phase):
@@ -1257,6 +1300,7 @@ class PlotOpsMixin(PlotMarkersMixin, PlotSliderMixin, DatasetPlotStyleMixin):
             self.plot_figure._grim_independent_y = False
             self.plot_figure._grim_independent_x = False
             self.plot_figure._grim_engineering_signature = None
+            self.plot_figure._grim_blanked_signature = None
             self.plot_figure._grim_iq_held = None
         else:
             self._set_compare_sector_controls_visible(False)
@@ -1297,6 +1341,12 @@ class PlotOpsMixin(PlotMarkersMixin, PlotSliderMixin, DatasetPlotStyleMixin):
             notes = self._plot_render_notes = []
         if note and note not in notes:
             notes.append(note)
+
+    def _note_repeated_azimuth(self, name, dataset, azimuths, elevations, frequencies, polarizations) -> None:
+        """Note a direction stored twice (0 and 360) with two different levels."""
+        note = repeat_note(dataset, azimuths, elevations, frequencies, polarizations)
+        if note:
+            self._note_plot_render(f"{name}: {note}")
 
     def _show_plot_status(self, message: str) -> None:
         self._refresh_display_reduction_notice()
@@ -3405,7 +3455,8 @@ class PlotOpsMixin(PlotMarkersMixin, PlotSliderMixin, DatasetPlotStyleMixin):
             if not controls.sector_boxes():
                 return
         self._set_compare_sector_controls_visible(False)
-        sector_stats_mode.render(self)
+        if sector_stats_mode.render(self):
+            return
         self._capture_successful_python_plot("sector_stats")
         self._restore_plot_markers()
         self._maybe_autoscale()

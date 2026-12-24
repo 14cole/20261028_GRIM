@@ -13,6 +13,8 @@ from PySide6.QtCore import Qt
 from PySide6.QtWidgets import QApplication
 
 from GRIM_Backend.datasets.grid import RcsGrid
+from GRIM_Backend.plotting import distribution_analysis, sweep_analysis
+from GRIM_Backend.reports.plot_data import build_frequency_spec, repeated_look_warnings
 from GRIM_Backend.reports.report import azimuth_3x2_geometry, render_plot_png
 from GRIM_Backend.reports.statistics import (
     azimuth_coverage_warnings, build_statistical_specs, level_samples,
@@ -80,6 +82,125 @@ class CoverageTests(unittest.TestCase):
     def test_uneven_spacing_is_not_called_a_gap(self):
         uneven = np.r_[np.arange(0.0, 10.0, 0.1), np.arange(10.0, 91.0)]
         self.assertEqual(panel("cdf", dataset(uneven)).note, "181 common azimuths, 0 to 90 deg.")
+
+
+class RepeatedDirectionTests(unittest.TestCase):
+    """A direction stored at both 0 and 360 follows the rule the Plotting tab uses."""
+
+    circle = np.arange(0.0, 361.0, 10.0)
+
+    def setUp(self):
+        self.power = 0.01 * (1 + np.random.default_rng(4).random(37))
+        self.power[-1] = 1.0            # the look at 360 differs from the one at 0
+
+    def sectors(self, grid, statistic, percentile=90.0, width=30.0):
+        plot = build_statistical_specs([("D", grid)], frequencies=[10.0], elevation=0.0, polarization="VV",
+                                       kind="sector_stats", sector_width_deg=width, statistic=statistic,
+                                       percentile=percentile)[0]
+        return 10 ** (np.asarray(plot.series[0].y[::3]) / 10), plot
+
+    def test_sectors_count_the_direction_once_where_it_starts(self):
+        for statistic, function in (("mean", np.mean), ("median", np.median), ("max", np.max)):
+            with self.subTest(statistic):
+                got, plot = self.sectors(dataset(self.circle, self.power), statistic)
+                want = [function(self.power[first:first + 3]) for first in range(0, 36, 3)]
+                if statistic == "max":
+                    want[0] = 1.0       # the maximum looks at both
+                np.testing.assert_allclose(got, want, rtol=1e-6)
+                self.assertTrue(plot.note.startswith("36 common azimuths"), plot.note)
+
+    def test_a_closing_repeat_changes_nothing(self):
+        self.power[-1] = self.power[0]
+        for statistic in ("mean", "median", "max", "percentile"):
+            closed, _plot = self.sectors(dataset(self.circle, self.power), statistic)
+            opened, _plot = self.sectors(dataset(self.circle[:-1], self.power[:-1]), statistic)
+            np.testing.assert_allclose(closed, opened, rtol=1e-12)
+
+    def test_the_repeat_fills_a_missing_first_look(self):
+        self.power[0] = np.nan
+        got, plot = self.sectors(dataset(self.circle, self.power), "mean")
+        self.assertAlmostEqual(got[0], np.mean([1.0, *self.power[1:3]]), places=6)
+        self.assertNotIn("Invalid", plot.note)
+        self.power[-1] = np.nan
+        self.assertIn("Invalid", self.sectors(dataset(self.circle, self.power), "mean")[1].note)
+
+    def test_the_first_stored_look_counts(self):
+        # Stored from 360 down to 0, the look at 360 comes first.
+        got, _plot = self.sectors(dataset(self.circle[::-1], self.power[::-1]), "mean")
+        self.assertAlmostEqual(got[0], np.mean([1.0, *self.power[1:3]]), places=6)
+
+    def test_every_look_of_a_longer_sweep_counts(self):
+        sweep = np.arange(0.0, 721.0, 10.0)
+        power = 0.01 * (1 + np.random.default_rng(5).random(73))
+        got, plot = self.sectors(dataset(sweep, power), "mean", width=360.0)
+        np.testing.assert_allclose(got, [power[:36].mean(), power[36:].mean()], rtol=1e-6)
+        self.assertTrue(plot.note.startswith("73 common azimuths"), plot.note)
+
+    def test_radians_give_the_same_sectors_as_degrees(self):
+        degrees = np.arange(-180.0, 181.0)
+        power = 0.01 * (1 + np.random.default_rng(6).random(361))
+        radians = np.radians(degrees)
+        for width in (5.0, 10.0, 30.0):
+            want, _plot = self.sectors(dataset(degrees, power), "mean", width=width)
+            for stored in (radians, radians.astype(np.float32)):
+                with self.subTest(width=width, stored=stored.dtype):
+                    got, _plot = self.sectors(dataset(stored, power, unit="rad"), "mean", width=width)
+                    np.testing.assert_allclose(got, want, rtol=1e-6)
+
+    def test_exceedance_matches_plotting(self):
+        for azimuths, power in ((self.circle, self.power), (self.circle[::-1], self.power[::-1])):
+            grid = dataset(azimuths, power)
+            series = panel("exceedance", grid).series[0]
+            plotted = distribution_analysis.population(grid, (np.arange(37), [0], [0], [0]))
+            self.assertEqual(series.sample_count, 36)
+            np.testing.assert_allclose(np.sort(series.x[1:-1]), plotted["values"], rtol=1e-12)
+
+    def test_azimuth_band_matches_plotting(self):
+        frequencies = (9.0, 10.0)
+        config = dict(mode="percentile", percentile=90.0, interpolate=False)
+        for unit, turn in (("deg", 1.0), ("rad", np.pi / 180)):
+            for azimuths, power in ((self.circle, self.power), (self.circle[::-1], self.power[::-1])):
+                grid = dataset(azimuths * turn, power, frequencies, unit)
+                with self.subTest(unit=unit, first=azimuths[0]):
+                    plot = build_frequency_spec(
+                        [("D", grid)], azimuth=None, elevation=0.0, polarization="VV",
+                        azimuth_band=(340 * turn, 20 * turn), azimuth_percentile=90.0)
+                    inside = np.flatnonzero((azimuths >= 340) | (azimuths <= 20))
+                    _x, want, *_rest = next(iter(sweep_analysis.iter_series(
+                        "D", grid, grid, (inside, [0], np.arange(2), [0]), sweep_axis="frequency", config=config)))
+                    np.testing.assert_allclose(plot.series[0].y, want, rtol=1e-6)
+                    self.assertIn("5 common samples", plot.title)
+
+    def test_a_band_that_ends_at_the_seam_uses_both_looks(self):
+        def level(band, power):
+            plot = build_frequency_spec([("D", dataset(self.circle, power))], azimuth=None, elevation=0.0,
+                                        polarization="VV", azimuth_band=band, azimuth_percentile=100.0)
+            return 10 ** (plot.series[0].y[0] / 10), plot.title
+        got, title = level((340.0, 360.0), self.power)
+        self.assertAlmostEqual(got, max(self.power[34], self.power[35], self.power[0]), places=6)
+        self.assertIn("3 common samples", title)
+        missing = self.power.copy()
+        missing[0] = np.nan
+        self.assertAlmostEqual(level((0.0, 20.0), missing)[0], 1.0, places=6)
+
+    def test_two_different_looks_are_reported(self):
+        def notes(power):
+            return repeated_look_warnings([("D", dataset(self.circle, power))], elevation=0.0,
+                                          polarization="VV", frequencies=[10.0])
+        self.assertIn("Azimuths 0 and 360 deg are one direction but differ", notes(self.power)[0])
+        self.power[-1] = self.power[0]
+        self.assertEqual(notes(self.power), ())
+
+    def test_the_preview_reports_two_different_looks(self):
+        app = QApplication.instance() or QApplication([])
+        tab = PptWorkspace()
+        self.addCleanup(app.processEvents)
+        self.addCleanup(tab.deleteLater)
+        self.addCleanup(tab.dispose)
+        tab.set_dataset_catalog([DatasetCatalogEntry("d", "D", dataset(self.circle, self.power))])
+        tab.plot_type_combo.setCurrentIndex(tab.plot_type_combo.findData("sector_stats"))
+        self.assertTrue(tab.build_preview(), tab.last_error)
+        self.assertIn("one direction but differ", tab.status_label.text())
 
 
 class NoteLayoutTests(unittest.TestCase):

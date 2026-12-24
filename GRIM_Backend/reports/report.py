@@ -20,10 +20,12 @@ import re
 import shutil
 import sys
 import tempfile
+import time
 import uuid
+from contextlib import contextmanager
 from dataclasses import asdict, dataclass, field, replace
 from pathlib import Path
-from typing import Any, Callable, Iterable, Literal, Mapping, Protocol, Sequence
+from typing import Any, Callable, Iterable, Iterator, Literal, Mapping, Protocol, Sequence
 
 try:  # pywin32 is intentionally optional outside live Windows export.
     import pythoncom
@@ -866,6 +868,48 @@ def render_master_legend_png(
     return destination
 
 
+def _text_width(text: str, size: float, family: str) -> float:
+    """Width in points of one line of bold text."""
+
+    from matplotlib.font_manager import FontProperties
+    from matplotlib.textpath import text_to_path
+
+    font = FontProperties(family=family, weight="bold", size=size)
+    return text_to_path.get_text_width_height_descent(text, font, ismath=False)[0]
+
+
+def fit_slide_title(
+    text: str, box: Rect, size: float, *, family: str = "Arial"
+) -> tuple[float, str]:
+    """Return the largest font size that keeps a title in its box, and its lines.
+
+    PowerPoint wraps a long title onto the plots below it. A smaller size keeps
+    it on one line, or on as many lines as the box is high enough for.
+    """
+
+    words = str(text).split()
+    if not words:
+        return float(size), str(text)
+    # Widths grow with the size; 2 % covers PowerPoint's own spacing.
+    widths = [_text_width(word, 100.0, family) / 98.0 for word in words]
+    space = (_text_width("x x", 100.0, family) - _text_width("xx", 100.0, family)) / 98.0
+    fitted = float(size)
+    while True:
+        lines, filled = [[]], 0.0
+        for word, width in zip(words, widths):
+            if lines[-1] and (filled + space + width) * fitted > box.width:
+                lines.append([])
+                filled = 0.0
+            filled += width + (space if lines[-1] else 0.0)
+            lines[-1].append(word)
+        fits = max(widths) * fitted <= box.width and (
+            len(lines) == 1 or 1.2 * fitted * len(lines) <= box.height
+        )
+        if fits or fitted <= 0.2 * size:
+            return fitted, "\n".join(" ".join(line) for line in lines)
+        fitted -= 0.02 * size
+
+
 def _write_figure_png(
     plot: PlotSpec, destination: Path, aspect: float, background: str
 ) -> Path:
@@ -992,10 +1036,15 @@ def render_plot_png(
             )
         else:
             axes.yaxis.set_major_locator(MultipleLocator(plot.y_tick_step))
+    title_size = 9.5 if width_points < 400 else 14.0
+    # The title is centered on the axes; shrink one that would leave the picture.
+    center = (figure.subplotpars.left + figure.subplotpars.right) / 2
+    room = 2 * min(center, 1 - center) * width_points - 6.0
+    needed = max(_text_width(line, title_size, style.font_family) for line in plot.title.split("\n"))
     axes.set_title(
         plot.title,
         color=style.text,
-        fontsize=9.5 if width_points < 400 else 14,
+        fontsize=title_size * min(1.0, room / max(needed, 1.0)),
         fontweight="bold",
         fontfamily=style.font_family,
         pad=5,
@@ -1146,8 +1195,14 @@ def _collection_item(collection: Any, index: int) -> Any:
 class PowerPointComBridge:
     """Write a report without taking ownership of a running PowerPoint app."""
 
-    def __init__(self, application_factory: Callable[[], Any] | None = None) -> None:
+    def __init__(
+        self,
+        application_factory: Callable[[], Any] | None = None,
+        *,
+        temporary_parent: str | os.PathLike[str] | None = None,
+    ) -> None:
         self._application_factory = application_factory
+        self._temporary_parent = temporary_parent
 
     @staticmethod
     def _require_com() -> None:
@@ -1195,13 +1250,54 @@ class PowerPointComBridge:
             if com_initialized and pythoncom is not None:
                 pythoncom.CoUninitialize()
 
+    @contextmanager
+    def _template_copy(self, template_path: Path | None) -> Iterator[Path | None]:
+        """Yield GRIM's own copy of the template, and delete it afterwards.
+
+        Asked to open a file that is open already, PowerPoint returns the
+        presentation the user has open, even with ``Untitled`` and ``ReadOnly``.
+        GRIM would then edit and close that one, and unsaved work would be lost.
+        """
+
+        if template_path is None:
+            yield None
+            return
+        source = Path(template_path)
+        if self._temporary_parent is not None:
+            Path(self._temporary_parent).mkdir(parents=True, exist_ok=True)
+        folder = Path(
+            tempfile.mkdtemp(prefix="grim-ppt-template-", dir=self._temporary_parent)
+        ).resolve()
+        try:
+            copy = folder / f"{uuid.uuid4().hex}{source.suffix}"
+            try:
+                shutil.copyfile(source, copy)
+            except OSError as exc:
+                raise RuntimeError(
+                    f"GRIM could not copy the PowerPoint template {source.name}: "
+                    f"{exc.strerror or exc}"
+                ) from exc
+            yield copy
+        finally:
+            # PowerPoint can hold a file for a moment after closing it.
+            for _attempt in range(20):
+                shutil.rmtree(folder, ignore_errors=True)
+                if not folder.exists():
+                    break
+                time.sleep(0.1)
+
     def preflight_template(self, template_path: Path, selectors: Sequence[str]) -> None:
-        """Resolve actual PowerPoint master/layout names on an owned, read-only copy."""
+        """Resolve actual PowerPoint master/layout names on GRIM's own copy."""
+
+        with self._template_copy(template_path) as copy:
+            self._check_layouts(copy, selectors)
+
+    def _check_layouts(self, template_path: Path, selectors: Sequence[str]) -> None:
         application = presentation = None
         initialized = False
         try:
             application, initialized = self._new_application()
-            presentation = self._open_presentation(application, Path(template_path).resolve())
+            presentation = self._open_presentation(application, template_path)
             for selector in selectors:
                 if str(selector).strip():
                     self._find_custom_layout(presentation, str(selector).strip())
@@ -1475,12 +1571,17 @@ class PowerPointComBridge:
                     int(presentation.Slides.Count) + 1,
                     custom_layout,
                 )
+            title_size, _lines = fit_slide_title(
+                slide_plan.title,
+                geometry.title,
+                SLIDE_TITLE_FONT_SIZE_POINTS * min(x_scale, y_scale),
+            )
             self._add_or_fill_title(
                 slide,
                 geometry.title,
                 slide_plan.title,
                 use_layout_placeholder=custom_layout is not None,
-                size=SLIDE_TITLE_FONT_SIZE_POINTS * min(x_scale, y_scale),
+                size=title_size,
                 color=_office_rgb(23, 32, 51),
             )
             for placement_index, placement in enumerate(slide_plan.plots):
@@ -1555,6 +1656,17 @@ class PowerPointComBridge:
     ) -> None:
         """Create one PPTX and close only the presentation created by GRIM."""
 
+        with self._template_copy(template_path) as copy:
+            self._write(plan, rendered_images, output_path, copy, template_layouts)
+
+    def _write(
+        self,
+        plan: PresentationPlan,
+        rendered_images: Mapping[RenderedImageKey, Path],
+        output_path: Path,
+        template_path: Path | None,
+        template_layouts: TemplateLayoutNames | None,
+    ) -> None:
         application = None
         presentation = None
         com_initialized = False
@@ -1656,6 +1768,13 @@ def _validate_export_paths(
     return output, template
 
 
+def _output_is_held(output: Path) -> RuntimeError:
+    return RuntimeError(
+        f"{output.name} can't be replaced. It is open in PowerPoint or another program, "
+        "or it is read-only. Close it or choose another file name. The old report is unchanged."
+    )
+
+
 def export_powerpoint_report(
     plan: PresentationPlan,
     destination: str | os.PathLike[str],
@@ -1679,20 +1798,29 @@ def export_powerpoint_report(
     """
 
     output, template = _validate_export_paths(destination, template_path)
+    if output.is_file():
+        # Find out before rendering. Opening the file changes nothing in it.
+        try:
+            with open(output, "r+b"):
+                pass
+        except PermissionError as exc:
+            raise _output_is_held(output) from exc
     layout_names = _normalise_template_layouts(template_layouts)
     if layout_names and template is None:
         raise ValueError(
             "Named PowerPoint layouts require a .pptx or .potx template."
         )
-    bridge: PresentationWriter = writer or PowerPointComBridge()
-    preflight = getattr(bridge, "preflight", None)
-    if callable(preflight):
-        preflight()
     temp_parent_path = (
         Path(temporary_parent).expanduser().resolve()
         if temporary_parent is not None
         else None
     )
+    bridge: PresentationWriter = writer or PowerPointComBridge(
+        temporary_parent=temp_parent_path
+    )
+    preflight = getattr(bridge, "preflight", None)
+    if callable(preflight):
+        preflight()
     if temp_parent_path is not None:
         temp_parent_path.mkdir(parents=True, exist_ok=True)
     staging = output.with_name(
@@ -1717,7 +1845,12 @@ def export_powerpoint_report(
             bridge.write(plan, rendered, staging, **write_kwargs)
             if not staging.is_file() or staging.stat().st_size <= 0:
                 raise RuntimeError("PowerPoint did not create a valid staging presentation.")
-            os.replace(staging, output)
+            try:
+                os.replace(staging, output)
+            except PermissionError as exc:
+                if not output.exists():
+                    raise
+                raise _output_is_held(output) from exc
     finally:
         try:
             staging.unlink(missing_ok=True)

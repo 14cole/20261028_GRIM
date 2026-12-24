@@ -1,0 +1,443 @@
+"""Check in the real window that the plot, its labels, and the selection agree."""
+import json
+import os
+from pathlib import Path
+import tempfile
+import time
+from types import SimpleNamespace
+import unittest
+from unittest.mock import patch
+import warnings
+
+os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
+
+import numpy as np
+from PySide6.QtCore import QItemSelectionModel, QSettings, Qt
+from PySide6.QtWidgets import QApplication, QDialog, QMessageBox
+
+from GRIM_Backend.datasets.grid import RcsGrid
+from GRIM_Backend.ui.app import GrimCutWindow
+from GRIM_Backend.ui.sweep_export import SweepExporter
+
+HH_GHZ = (2.0, 3.0, 4.0, 5.0, 6.0)
+VV_GHZ = (8.0, 9.0, 10.0, 11.0, 12.0)
+
+
+def dual_band_dataset():
+    """HH and VV cover different bands. Each level in dB equals its frequency in GHz."""
+    azimuth, frequency = np.arange(-10.0, 11.0), np.array(HH_GHZ + VV_GHZ)
+    field = np.full((len(azimuth), 1, len(frequency), 2), np.nan + 0j)
+    level = np.sqrt(10.0 ** (frequency / 10.0))
+    field[:, 0, :5, 0], field[:, 0, 5:, 1] = level[:5], level[5:]
+    return RcsGrid(azimuth, [0.0], frequency, ["HH", "VV"], rcs=field,
+                   units={"azimuth": "deg", "elevation": "deg", "frequency": "GHz"})
+
+
+def flat_dataset(level_db):
+    return RcsGrid(np.arange(-10.0, 11.0), [0.0], [8.0, 9.0], ["HH"],
+                   rcs=np.full((21, 1, 2, 1), 10.0 ** (level_db / 20.0), complex),
+                   units={"azimuth": "deg", "elevation": "deg", "frequency": "GHz"})
+
+
+class WindowTestCase(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.app = QApplication.instance() or QApplication([])
+
+    def setUp(self):
+        folder = tempfile.TemporaryDirectory()
+        self.addCleanup(folder.cleanup)
+        self.folder = Path(folder.name)
+        self.window = GrimCutWindow(settings=QSettings(str(self.folder / "grim.ini"), QSettings.IniFormat))
+        self.addCleanup(self.window.deleteLater)
+        self.addCleanup(self.window._dispose_native_plot_snapshots)
+        self.window.resize(1400, 900)
+        self.window.show()
+        self.settle()
+
+    def wait(self, condition, seconds=20.0):
+        deadline = time.monotonic() + seconds
+        while time.monotonic() < deadline:
+            self.app.processEvents()
+            if condition():
+                return True
+            time.sleep(0.005)
+        return False
+
+    def settle(self):
+        window = self.window
+
+        def idle():
+            timer = getattr(window, "_autoplot_timer", None)
+            return not (timer is not None and timer.isActive()
+                        or getattr(window, "_ordinary_plot_pending", False)
+                        or window.inline_analysis is not None and window.inline_analysis._analysis_runner.busy
+                        or window._background_job_active())
+        for _ in range(3):
+            self.app.processEvents()
+        self.assertTrue(self.wait(idle), "the window did not become idle")
+        for _ in range(3):
+            self.app.processEvents()
+
+    def add(self, dataset, name):
+        self.window._add_dataset_row(dataset, name, "", file_name=f"{name}.grim")
+
+    def select(self, *rows):
+        table = self.window.table
+        table.clearSelection()
+        for row in rows:
+            table.selectionModel().select(table.model().index(row, 0),
+                                          QItemSelectionModel.Select | QItemSelectionModel.Rows)
+        self.settle()
+
+    def click(self, control):
+        self.window._plot_controls_by_tab["plotting"][control].click()
+        self.settle()
+
+    def set_auto_plot(self, enabled):
+        if self.window.btn_auto_plot.isChecked() != enabled:
+            self.click("auto_plot")
+
+    def levels(self):
+        """Mean plotted level of each dataset curve."""
+        return [round(float(np.nanmean(line.get_ydata())), 6) for line in self.window.plot_ax.lines
+                if getattr(line, "_grim_dataset_key", None) is not None]
+
+
+class SliderCoordinates(WindowTestCase):
+    def setUp(self):
+        super().setUp()
+        self.add(dual_band_dataset(), "dual band")
+        self.select(0)
+        self.window.list_az.selectAll()
+        self.choose_polarization("VV")
+        self.click("azimuth_rect")
+        self.click("slider")
+        self.bar = self.window.plot_slider
+        self.bar.combo_axis.setCurrentIndex(self.bar.combo_axis.findData("frequency"))
+        self.settle()
+
+    def choose_polarization(self, name):
+        listing = self.window.list_pol
+        listing.clearSelection()
+        for row in range(listing.count()):
+            if listing.item(row).text() == name:
+                listing.item(row).setSelected(True)
+        self.settle()
+
+    def assertFollows(self, frequencies):
+        self.assertEqual(self.bar.slider.maximum(), len(frequencies) - 1)
+        for position, frequency in reversed(list(enumerate(frequencies))):
+            self.window._on_plot_slider_moved(position)
+            self.settle()
+            self.assertEqual(self.bar.value_label.text(), f"{frequency:g} GHz")
+            self.assertEqual(self.levels(), [frequency])
+
+    def test_label_and_curve_agree_for_each_polarization(self):
+        self.assertFollows(VV_GHZ)
+        # Both lists hold five rows, so only their coordinates differ.
+        self.choose_polarization("HH")
+        self.assertFollows(HH_GHZ)
+
+    def export(self):
+        exporter = SweepExporter(self.window, self.folder / "sweep", kind="images", seconds=0.1)
+        exporter.start()
+        self.assertTrue(self.wait(lambda: exporter.finished), "the export did not finish")
+        self.settle()
+        return json.loads((self.folder / "sweep" / "manifest.json").read_text(encoding="utf-8"))
+
+    def test_export_records_what_it_drew_and_restores_the_selection(self):
+        self.window.list_freq.select_rows([1], clear=True)
+        self.settle()
+        drawn, capture = [], SweepExporter._capture
+
+        def record(exporter, ok, detail):
+            drawn.append(self.levels())
+            capture(exporter, ok, detail)
+        with patch.object(SweepExporter, "_capture", record):
+            manifest = self.export()
+        self.assertEqual(manifest["status"], "complete", manifest["detail"])
+        self.assertEqual([frame["label"] for frame in manifest["frames"]], [f"{f:g} GHz" for f in VV_GHZ])
+        self.assertEqual(drawn, [[f] for f in VV_GHZ])
+        self.assertEqual([frame["sample_rows"] for frame in manifest["frames"]], [[5], [6], [7], [8], [9]])
+        self.assertEqual(self.window.list_freq.selected_values(), [9.0])
+
+    def test_export_reports_an_unexpected_error_instead_of_waiting(self):
+        with patch.object(self.window, "_on_plot_slider_moved", side_effect=RuntimeError("renderer failed")):
+            manifest = self.export()
+        self.assertEqual(manifest["status"], "failed")
+        self.assertIn("renderer failed", manifest["detail"])
+        self.assertIsNone(self.window._sweep_export)
+
+
+class PlottedDatasets(WindowTestCase):
+    def setUp(self):
+        super().setUp()
+        for level, name in ((-10.0, "A"), (-20.0, "B"), (-30.0, "C")):
+            self.add(flat_dataset(level), name)
+        self.select(0, 1)
+        self.window.list_az.selectAll()
+        self.click("azimuth_rect")
+        self.set_auto_plot(True)
+        self.assertEqual(self.levels(), [-10.0, -20.0])
+
+    def toggle(self, row):
+        """Ctrl-click a row that is not the active one."""
+        table = self.window.table
+        table.selectionModel().select(table.model().index(row, 0),
+                                      QItemSelectionModel.Toggle | QItemSelectionModel.Rows)
+        self.settle()
+
+    def active_row(self):
+        return next(row for row in range(self.window.table.rowCount())
+                    if self.window.table.item(row, 0).data(Qt.UserRole) is self.window.active_dataset)
+
+    def test_auto_plot_follows_added_and_removed_datasets(self):
+        other = 1 - self.active_row()
+        self.toggle(other)
+        self.assertEqual(self.levels(), [(-10.0, -20.0)[1 - other]])
+        self.toggle(2)
+        self.assertCountEqual(self.levels(), [(-10.0, -20.0)[1 - other], -30.0])
+
+    def test_deleted_datasets_leave_the_plot_and_undo_restores_them(self):
+        # Test rows are unsaved, so confirm the question about deleting them.
+        with patch("GRIM_Backend.ui.dataset_actions.QMessageBox.question",
+                   return_value=QMessageBox.StandardButton.Yes):
+            self.window._delete_selected_datasets()
+        self.settle()
+        self.assertEqual(self.window.table.rowCount(), 1)
+        self.assertEqual(self.levels(), [])
+        self.assertIn("Undo Delete", self.window.status.currentMessage())
+        self.window._undo_last_deleted_datasets()
+        self.settle()
+        self.assertEqual(self.levels(), [-10.0])
+
+    def test_annotations_survive_an_empty_selection(self):
+        overlays = self.window.spatial_overlays
+        curve = next(line for line in self.window.plot_ax.lines if line._grim_dataset_key is not None)
+        self.window._add_plot_marker(curve, 5)
+        with patch.object(overlays, "clear", wraps=overlays.clear) as clear:
+            self.select()
+            clear.assert_not_called()
+            self.assertEqual(self.levels(), [])
+            self.assertEqual([m for m in self.window._plot_marker_list() if m["text"] is not None], [])
+            self.select(0, 1)
+            self.assertEqual(self.levels(), [-10.0, -20.0])
+            marker, = self.window._plot_marker_list()
+            self.assertIs(marker["text"].axes, self.window.plot_ax)
+            clear.assert_not_called()
+            # Clear itself still removes everything.
+            self.click("clear")
+            clear.assert_called_once()
+        self.assertEqual(self.window._plot_marker_list(), [])
+
+    def test_markers_survive_on_plots_that_need_more_than_a_dataset(self):
+        for control, rows, sweep in (("compare", (0, 1), "az"), ("phase_analysis", (0,), "freq"),
+                                     ("polarization", (0,), "freq")):
+            with self.subTest(control):
+                self.click("clear")
+                self.select(*rows)
+                for name in ("az", "freq"):
+                    axis = getattr(self.window, f"list_{name}")
+                    axis.selectAll() if name == sweep else axis.select_rows([0], clear=True)
+                self.settle()
+                self.click(control)
+                self.window._add_plot_marker(self.window._marker_lines()[0], 1)
+                self.select()
+                self.assertEqual([m["text"] for m in self.window._plot_marker_list()], [None])
+                self.select(rows[0])
+                self.assertEqual(len(self.window._plot_marker_list()), 1)
+                self.select(*rows)
+                marker, = self.window._plot_marker_list()
+                self.assertIn(marker["text"].axes, self.window.plot_figure.axes)
+                # Another kind of plot still drops them.
+                self.click("waterfall")
+                self.assertEqual(self.window._plot_marker_list(), [])
+
+    def test_delta_map_keeps_outlines_while_it_waits_for_two_datasets(self):
+        overlays = self.window.spatial_overlays
+        self.window.list_freq.selectAll()
+        with patch.object(overlays, "clear", wraps=overlays.clear) as clear:
+            self.window._plot_delta_map()
+            self.select()
+            self.select(0)
+            self.assertIn("exactly two datasets", self.window.status.currentMessage())
+            clear.assert_not_called()
+
+    def measure_an_image(self):
+        self.window.list_freq.selectAll()
+        self.select(0)
+        self.window._plot_az_vs_range()
+        self.settle()
+        self.click("measure")
+        self.assertTrue(self.window.inline_analysis._image_measurement_active)
+        return self.window.plot_ax
+
+    def test_a_deletion_below_an_open_image_tool_still_offers_undo(self):
+        image = self.measure_an_image()
+        with patch("GRIM_Backend.ui.dataset_actions.QMessageBox.question",
+                   return_value=QMessageBox.StandardButton.Yes):
+            self.window._delete_selected_datasets()
+        self.settle()
+        self.assertIs(self.window.plot_ax, image)
+        self.assertRegex(self.window.status.currentMessage(), "Undo Delete can restore this batch. The image stays")
+        self.window._do_autoplot()
+        self.assertEqual(self.window.status.currentMessage().count("The image stays"), 1)
+        self.window._last_deleted_dataset_rows = []  # as Clear Undo history does
+        self.window._do_autoplot()
+        self.assertNotIn("Undo Delete", self.window.status.currentMessage())
+
+    def test_an_open_image_tool_keeps_its_image(self):
+        image = self.measure_an_image()
+        self.select()
+        self.assertIs(self.window.plot_ax, image)
+        self.assertTrue(self.window.inline_analysis._image_measurement_active)
+        self.assertEqual(self.window.status.currentMessage(),
+                         "No dataset is selected. The image stays while Mask Cut or Measure is open.")
+        self.window.inline_analysis.deactivate()
+        with patch.object(self.window, "_mask_cut_panel", SimpleNamespace(isVisible=lambda: True), create=True):
+            self.window._do_autoplot()
+            self.assertIs(self.window.plot_ax, image)
+        self.window._mask_cut_panel = None
+        self.window._do_autoplot()
+        self.assertIsNot(self.window.plot_ax, image)
+
+    def test_clearing_the_selection_clears_the_plot_and_keeps_its_type(self):
+        self.select()
+        self.assertEqual(self.levels(), [])
+        self.select(2)
+        self.assertEqual(self.levels(), [-30.0])
+
+    def test_hold_and_manual_plots_do_not_change(self):
+        self.set_auto_plot(False)
+        self.toggle(1 - self.active_row())
+        self.assertEqual(self.levels(), [-10.0, -20.0])
+        self.set_auto_plot(True)
+        self.click("azimuth_rect")
+        held = self.levels()
+        self.click("hold")
+        self.select()
+        self.assertEqual(self.levels(), held)
+
+
+class Messages(WindowTestCase):
+    """The status line names the sector a crop kept and a 0/360 repeat that differs."""
+
+    def setUp(self):
+        super().setUp()
+        self.set_auto_plot(False)
+        field = np.full((361, 1, 1, 1), 0.1, complex)
+        field[0] = 1.0  # stored as -180 only
+        self.add(RcsGrid(np.arange(-180.0, 181.0), [0.0], [10.0], ["HH"], rcs=field,
+                         units={"azimuth": "deg", "elevation": "deg", "frequency": "GHz"}), "turn")
+        self.select(0)
+
+    def test_crop(self):
+        for bounds, expected in (((-90.0, 90.0), "Azimuth -90 up to 90 deg, 181 looks."),
+                                 ((90.0, -90.0), "Azimuth 90 up to -90 deg through the seam, 182 looks.")):
+            parameters = {"mode": "range", "ranges": {"azimuth": bounds}, "selected_polarizations": False,
+                          "strides": {"azimuth": 1, "elevation": 1, "frequency": 1}}
+            with self.subTest(bounds), patch("GRIM_Backend.ui.dataset_actions.CropDialog") as dialog, \
+                    warnings.catch_warnings():
+                warnings.simplefilter("ignore")
+                dialog.return_value.exec.return_value = QDialog.Accepted
+                dialog.return_value.get_params.return_value = parameters
+                self.select(0)
+                self.window._slice_selected()
+                self.settle()
+                self.assertIn(expected, self.window.status.currentMessage())
+
+    def test_a_repeated_direction_that_differs(self):
+        self.window._create_banded_statistics_datasets(
+            [("turn", self.window.active_dataset)], [{}], statistic="mean", percentile=50.0, axes=("azimuth",),
+            interpolate=False, operation_title="Statistics")
+        self.settle()
+        self.assertIn("Azimuths -180 and 180 deg are one direction but differ by up to 20 dB",
+                      self.window.status.currentMessage())
+        self.select(0)
+        for axis in (self.window.list_az, self.window.list_elev, self.window.list_freq):
+            axis.selectAll()
+        box = {"name": "all", "azimuth_band": [-180.0, 180.0], "frequency_band": [9.0e9, 11.0e9]}
+        self.window.analysis_controls.set_sector_settings(boxes=[box], statistic="mean")
+        self.window._plot_sector_stats()
+        self.settle()
+        self.assertIn("-180 and 180 deg are one direction", " ".join(self.window._plot_render_notes))
+
+
+class LargeSelections(WindowTestCase):
+    """Delta Map and Sector Stats prepare in the background and publish the same result."""
+
+    def setUp(self):
+        super().setUp()
+        azimuth, frequency = np.arange(0.0, 361.0), np.linspace(8.0, 12.0, 41)
+        for name, level in (("A", 2.0), ("B", 1.0)):
+            field = np.full((361, 1, 41, 1), level, complex)
+            field[[0, 360]] *= 10.0  # one strong direction, stored as both 0 and 360
+            self.add(RcsGrid(azimuth, [0.0], frequency, ["HH"], rcs=field,
+                             units={"azimuth": "deg", "elevation": "deg", "frequency": "GHz"}), name)
+        self.select(0, 1)
+        self.set_auto_plot(False)
+        for axis in (self.window.list_az, self.window.list_elev, self.window.list_freq):
+            axis.selectAll()
+        self.window._plot_async_threshold = 1
+
+    def run_in_background(self, plot):
+        plot()
+        self.assertTrue(self.window._ordinary_plot_pending)
+        self.settle()
+        self.assertIn("updated", self.window.status.currentMessage())
+
+    def test_delta_map(self):
+        self.run_in_background(self.window._plot_delta_map)
+        result = self.window.plot_ax._grim_delta_map
+        np.testing.assert_allclose(result.delta_db, 20.0 * np.log10(2.0), atol=1e-9)
+        mode, parameters = self.window.last_python_plot_spec[3:]
+        self.assertEqual((mode, len(parameters["azimuths"]), parameters["polarization"]), ("delta_map", 361, "HH"))
+
+    def test_sector_statistics_through_the_seam(self):
+        box = {"name": "nose", "azimuth_band": [350.0, 10.0], "frequency_band": [8.0e9, 12.0e9]}
+        self.window.analysis_controls.set_sector_settings(boxes=[box], statistic="mean")
+        self.run_in_background(self.window._plot_sector_stats)
+        rows = self.window.plot_figure._grim_sector_table["rows"]
+        self.assertEqual([(row[0], row[5]) for row in rows], [("A", 21 * 41), ("B", 21 * 41)])
+        self.assertAlmostEqual(rows[1][6], 10.0 * np.log10((100.0 + 20.0) / 21.0), places=6)
+
+
+class MeasuredMean(WindowTestCase):
+    """Measure reports the average power of a plotted trace, including zero returns."""
+
+    def setUp(self):
+        super().setUp()
+        self.azimuth = np.arange(0.0, 361.0, 5.0)
+        self.power = 10.0 ** np.random.default_rng(0).uniform(-3.0, 1.0, (73, 1, 2, 1))
+        self.power[10], self.power[72] = 0.0, self.power[0]  # a null, and 0 stored again as 360
+        for name in ("A", "B"):
+            self.add(RcsGrid(self.azimuth, [0.0], [9.0, 10.0], ["HH"], rcs_power=self.power,
+                             units={"azimuth": "deg", "elevation": "deg", "frequency": "GHz"}), name)
+        self.set_auto_plot(False)
+
+    def table(self):
+        cells = self.window.inline_analysis._panels["measure"][2]
+        return {cells.item(row, 0).text(): cells.item(row, 1).text() for row in range(cells.rowCount())}
+
+    def test_every_azimuth_trace(self):
+        average = self.power[:72, 0, 0, 0].mean()
+        for scale, expected in (("dbsm", 10.0 * np.log10(average)), ("linear", average)):
+            box = self.window.combo_plot_scale
+            box.setCurrentIndex(box.findData(scale))
+            for control, rows in (("azimuth_rect", (0,)), ("azimuth_polar", (0,)), ("compare", (0, 1))):
+                with self.subTest(control, scale=scale):
+                    self.select(*rows)
+                    self.window.list_az.selectAll()
+                    self.window.list_freq.clearSelection()
+                    self.window.list_freq.item(0).setSelected(True)
+                    self.click(control)
+                    self.click("measure")
+                    self.window.inline_analysis.refresh_from_selection()
+                    measured = self.table()
+                    self.assertAlmostEqual(float(measured["Mean"]), expected, places=5)
+                    self.assertEqual("Mean of dB" in measured, scale == "dbsm")
+
+
+if __name__ == "__main__":
+    unittest.main()

@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import numpy as np
 from .quality import C0
+from .source_frame import BODY_XY_FRAMES
 
 
 class PolarPointOperator:
@@ -80,7 +81,7 @@ def native_image_residual(image, x_axis, y_axis, contract, azimuth_degrees, freq
     if not len(ix):
         return {"status": "not_computed", "reason": "No retained image support"}
     az, freq = np.asarray(azimuth_degrees), np.asarray(frequency_hz)
-    if contract.get('source_coordinate_convention') == 'ghost_2d_positive_cos_sin_v1':
+    if contract.get('source_coordinate_convention') in BODY_XY_FRAMES:
         az = 270. - az
     total = len(az) * len(freq)
     sample_limit = min(maximum_samples, max(1, maximum_interactions // len(ix)))

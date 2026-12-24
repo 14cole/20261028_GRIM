@@ -50,7 +50,8 @@ from PySide6.QtWidgets import (
 
 from GRIM_Backend.datasets.constants import C0
 from GRIM_Backend.datasets.grid import RcsGrid
-from GRIM_Backend.datasets.operations import operation_recorded_here
+from GRIM_Backend.datasets.operations import operation_notes, operation_recorded_here
+from GRIM_Backend.datasets.periodic_azimuth import azimuth_period, in_interval
 from GRIM_Backend.datasets.coordinates import wedge_to_conic_geometry_deg
 from GRIM_Backend.io.loaders import (
     SUPPORTED_EXTENSIONS,
@@ -314,16 +315,29 @@ def _format_bytes(value: int) -> str:
     return f"{size:.1f} TiB"
 
 
-def _compact_item_summary(items, *, limit: int = 5) -> str:
+def _compact_item_summary(items, *, limit: int = 5, separator: str = ", ") -> str:
     """Keep status-bar text bounded while still reporting the total count."""
 
     values = [str(item) for item in items]
     shown = values[: max(0, int(limit))]
-    text = ", ".join(shown)
+    text = separator.join(shown)
     remaining = len(values) - len(shown)
     if remaining:
-        text += f", …and {remaining} more"
+        text += f"{separator}…and {remaining} more"
     return text
+
+
+def _result_notes(results, *, limit: int = 3) -> str:
+    """Notes of ``(name, dataset)`` results, naming them only where they differ."""
+
+    noted = [(name, "; ".join(operation_notes(dataset))) for name, dataset in results]
+    texts = {text for _name, text in noted}
+    if texts <= {""}:
+        return ""
+    if len(texts) == 1:
+        return f" {texts.pop().rstrip('.')}."
+    return " " + _compact_item_summary((f"{name}: {text.rstrip('.')}" for name, text in noted if text),
+                                       limit=limit, separator=" | ") + "."
 
 
 def _append_provenance(existing: object, event: object) -> str:
@@ -1565,6 +1579,14 @@ class DatasetOpsMixin:
             notify()
 
     def _on_dataset_selection_changed(self) -> None:
+        self._refresh_dataset_selection()
+        # A changed active dataset already schedules this through its lists.
+        # Adding, deselecting, or deleting another dataset must do so as well.
+        autoplot = getattr(self, "_maybe_autoplot", None)
+        if callable(autoplot):
+            autoplot()
+
+    def _refresh_dataset_selection(self) -> None:
         previous_active = getattr(self, "active_dataset", None)
 
         def commit_active_dataset(dataset) -> None:
@@ -2909,10 +2931,13 @@ class DatasetOpsMixin:
                         "polarizations": selected_pols,
                     }
 
-                    def retained(axis_values, bounds, stride):
+                    def retained(axis_values, bounds, stride, period=None):
                         values = np.asarray(axis_values, dtype=float)
                         if bounds is None:
                             count = values.size
+                        elif period is not None:
+                            count = np.count_nonzero(in_interval(
+                                values, *bounds, period, tol=1.0e-6, by_position=True))
                         else:
                             lo, hi = sorted(map(float, bounds))
                             # Match RcsGrid.axis_crop's native-axis tolerance
@@ -2924,10 +2949,11 @@ class DatasetOpsMixin:
                                     & (values <= hi + 1.0e-6)
                                 )
                             )
-                        return (count + int(stride) - 1) // int(stride)
+                        return (int(count) + int(stride) - 1) // int(stride)
 
                     shape = (
-                        retained(dataset.azimuths, native_az_range, kwargs["azimuth_stride"]),
+                        retained(dataset.azimuths, native_az_range, kwargs["azimuth_stride"],
+                                 azimuth_period(dataset)),
                         retained(dataset.elevations, native_el_range, kwargs["elevation_stride"]),
                         retained(dataset.frequencies, native_freq_range, kwargs["frequency_stride"]),
                         len(selected_pols) if selected_pols else len(dataset.polarizations),
@@ -2987,16 +3013,18 @@ class DatasetOpsMixin:
                         comment=f"Crop / Slice {name}",
                     )
             produced = len(results)
+            # Say which side of the circle the bounds kept.
+            sectors = _result_notes((name, result) for _index, name, result, _kwargs in results)
             if produced == 0:
                 self.status.showMessage("Crop / Slice created 0 datasets.")
             elif skipped:
                 self.status.showMessage(
-                    f"Crop / Slice created {produced} dataset(s). Skipped: "
+                    f"Crop / Slice created {produced} dataset(s).{sectors} Skipped: "
                     + _compact_item_summary(skipped)
                 )
             else:
                 self.status.showMessage(
-                    f"Crop / Slice created {produced} dataset(s)."
+                    f"Crop / Slice created {produced} dataset(s).{sectors}"
                 )
 
         if self._start_background_callable("Dataset crop", compute, publish):
@@ -3164,6 +3192,7 @@ class DatasetOpsMixin:
                         'band_statistics_dataset', [references[index]], kwargs=kwargs,
                         comment=f'{operation_title}: {tag}; {label}')
             message = f'{operation_title} created {len(results)} dataset(s).'
+            message += _result_notes((name, result) for _index, name, result, _kwargs, _label in results)
             if skipped:
                 message += ' Skipped: ' + _compact_item_summary(skipped)
             self.status.showMessage(message)
@@ -3294,16 +3323,17 @@ class DatasetOpsMixin:
                         ),
                     )
             produced = len(results)
+            notes = _result_notes((name, result) for _index, name, result in results)
             if produced == 0:
                 self.status.showMessage(f"{operation_title} created 0 datasets.")
             elif skipped:
                 self.status.showMessage(
-                    f"{operation_title} created {produced} dataset(s). Skipped: "
+                    f"{operation_title} created {produced} dataset(s).{notes} Skipped: "
                     + ", ".join(skipped)
                 )
             else:
                 self.status.showMessage(
-                    f"{operation_title} created {produced} dataset(s)."
+                    f"{operation_title} created {produced} dataset(s).{notes}"
                 )
 
         if self._start_background_callable(

@@ -1,14 +1,17 @@
 """Statistical report panels on exact common azimuth samples, without Qt.
 
 Every panel describes one frequency, elevation, and polarization. Overlay
-populations use the same directions, count a periodic seam once, and preserve
-physical zero power separately from invalid samples.
+populations use the same directions, count one stored twice as
+``periodic_azimuth`` does, and preserve physical zero power separately from
+invalid samples.
 """
 from __future__ import annotations
 
 import math
 import numpy as np
 
+from GRIM_Backend.datasets.periodic_azimuth import (
+    azimuth_period, distinct_directions, repeated_directions, tolerance)
 from GRIM_Backend.plotting import distribution_analysis as distribution
 from GRIM_Backend.plotting.sweep_analysis import reduce_power
 from GRIM_Backend.reports import plot_data as cuts
@@ -126,9 +129,14 @@ def build_statistical_specs(datasets, *, frequencies, elevation, polarization,
     band = (min(available.azimuths), max(available.azimuths))
     azimuths = cuts._common_azimuths_in_band(available.azimuths, band,
                                           angle_unit=available.azimuth_unit, tol=tol)
-    if len(azimuths) < 2:
+    period = azimuth_period(selected[0].grid)
+    directions = len(distinct_directions(azimuths, period))
+    if directions < 2:
         raise ValueError("Statistical reports require at least two distinct common azimuth directions.")
-    degrees = cuts._convert_angles(azimuths, available.azimuth_unit, "deg")
+    degrees = np.array(cuts._convert_angles(azimuths, available.azimuth_unit, "deg"), dtype=float)
+    # A closing 360 is the direction of 0 and belongs to the sector starting there.
+    repeats, firsts = repeated_directions(azimuths, period)
+    degrees[repeats] = degrees[firsts]
     low, high = cuts._convert_angles(band, available.azimuth_unit, "deg")
     covered = _azimuth_range_text(
         cuts._convert_angles(available.azimuths, available.azimuth_unit, "deg"))
@@ -140,7 +148,9 @@ def build_statistical_specs(datasets, *, frequencies, elevation, polarization,
             raise ValueError("Choose mean, median, maximum, or percentile sector statistics.")
         if not math.isfinite(float(percentile)) or not 0 <= percentile <= 100:
             raise ValueError("Sector percentile must be between 0 and 100.")
-        edges = np.r_[np.arange(low, high, width), high]
+        # Radians don't turn back into whole degrees, so edges need a tolerance.
+        margin = tolerance(360.)
+        edges = np.r_[np.arange(low, high - margin, width), high]
         config = dict(mode=statistic, percentile=float(percentile), interpolate=False)
         statistic_label = {"mean": "Mean power", "median": "Median power", "max": "Maximum",
                            "percentile": f"P{percentile:g} nearest rank"}[statistic]
@@ -149,24 +159,25 @@ def build_statistical_specs(datasets, *, frequencies, elevation, polarization,
     prepared = []
     for item in selected:
         grid = item.grid
-        ai = cuts._exact_numeric_indices(grid.azimuths, azimuths, tol=tol,
-                                        axis_name="azimuth", dataset_name=item.name)
+        ai = np.asarray(cuts._exact_numeric_indices(grid.azimuths, azimuths, tol=tol,
+                                                   axis_name="azimuth", dataset_name=item.name))
+        stored = np.argsort(ai)  # the first stored look of a direction is the one that counts
         ei = cuts._exact_index(grid.elevations, elevation, tol=tol,
                               axis_name="elevation", dataset_name=item.name)
         fi = cuts._exact_numeric_indices(grid.frequencies, frequencies, tol=tol,
                                         axis_name="frequency", dataset_name=item.name)
-        prepared.append((item, ai, ei, fi))
+        prepared.append((item, ai[stored], degrees[stored], ei, fi))
     result = []
     elevation_deg = cuts._convert_angles([elevation], available.elevation_unit, "deg")[0]
     for pol in polarizations:
         for panel, frequency in enumerate(frequencies):
             series, curves = [], []
             has_zero = has_invalid = False
-            for item, ai, ei, fi in prepared:
+            for item, ai, placed, ei, fi in prepared:
                 grid = item.grid
                 pi = cuts._exact_index(grid.polarizations, pol, tol=0.,
                                       axis_name="polarization", dataset_name=item.name)
-                selection = (np.asarray(ai), np.array([ei]), np.array([fi[panel]]), np.array([pi]))
+                selection = (ai, np.array([ei]), np.array([fi[panel]]), np.array([pi]))
                 if kind in DISTRIBUTION_KINDS:
                     curve = distribution.prepare_curve(item.name, grid, selection,
                         "All selected coordinates", config, scale="dbsm")
@@ -177,14 +188,18 @@ def build_statistical_specs(datasets, *, frequencies, elevation, polarization,
                     has_invalid |= curve["population"]["counts"]["excluded"] > 0
                 else:
                     power = np.asarray(grid.power[np.ix_(*selection)], dtype=float).reshape(-1)
-                    valid = np.isfinite(power) & (power >= 0)
-                    if not np.any(valid):
+                    once = cuts._power_once(power, grid.azimuths[ai], period)
+                    valid = int(np.count_nonzero(np.isfinite(once) & (once >= 0)))
+                    if not valid:
                         raise ValueError(f"Dataset {item.name!r} has no valid statistical samples on this cut.")
-                    has_invalid |= not np.all(valid)
+                    has_invalid |= valid < directions
+                    # Neither look of a direction may hide the strongest one.
+                    looks = power if statistic == "max" else once
                     x, y = [], []
                     for index, (start, stop) in enumerate(zip(edges[:-1], edges[1:])):
-                        members = (degrees >= start) & ((degrees <= stop) if index == len(edges)-2 else (degrees < stop))
-                        values = power[members]
+                        reach = margin if index == len(edges) - 2 else -margin
+                        members = (placed >= start - margin) & (placed < stop + reach)
+                        values = looks[members]
                         if values.size:
                             reduced, _count = reduce_power(values, config)
                             level = float(grid.linear_to_default_db(np.asarray(reduced),
@@ -212,7 +227,7 @@ def build_statistical_specs(datasets, *, frequencies, elevation, polarization,
             frequency_ghz = cuts._convert_frequencies([frequency], available.frequency_unit, "GHz")[0]
             title = f"{frequency_ghz:g} GHz | Elevation {elevation_deg:g} deg | {pol}"
             # The population is not visible on a level axis, so state it.
-            note = [f"{len(azimuths)} common azimuths, {covered}."]
+            note = [f"{directions} common azimuths, {covered}."]
             if has_zero:
                 note.append("Zero power retained at −∞ dB." if kind in DISTRIBUTION_KINDS else "Zero-valued sectors: −∞ dB (not drawn).")
             if has_invalid:

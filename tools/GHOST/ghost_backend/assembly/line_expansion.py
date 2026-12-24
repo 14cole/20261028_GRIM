@@ -7,12 +7,16 @@ from typing import Callable, Dict, List, Optional, Sequence, Tuple
 
 import numpy as np
 
+from ghost_backend.geometry.line_visibility import LineVisibility
 from ghost_backend.geometry.occlusion import PackedVisibility, visible_query_adapter
 
 C0 = 299792458.0
 
 
 GRAZING_TAPER_DEG = 10.0
+# A face counts as lit when look . normal exceeds this. An exactly edge-on look
+# gives a rounding error of either sign there, which must not light the feature.
+EDGE_ON = 1e-9
 
 
 _LINE_BATCH_MIN_DIRECTIONS = 16
@@ -50,6 +54,13 @@ class SeamCoefficients:
 
     ``phi_deg`` is the 2D coming-from angle in the cut frame (90 deg = normal
     incidence on the outward face).  ``dA_tm``/``dA_te`` are complex.
+
+    The optional ``slant_*`` arrays hold the same response at ascending
+    frequencies that end at ``frequency_ghz`` (rows) over ``phi_deg``
+    (columns). A look slanted by tau out of the plane across the line is then
+    read at frequency*cos(tau), the exact transverse problem for a long bare
+    PEC feature. Slants past the lowest stored frequency keep that frequency.
+    The relation is not exact where the feature or its host has materials.
     """
 
     frequency_ghz: 'float'
@@ -58,6 +69,9 @@ class SeamCoefficients:
     dA_te: 'np.ndarray'
     label: 'str' = ""
     convention: 'str' = NATIVE_2D_B
+    slant_frequencies_ghz: 'Optional[np.ndarray]' = None
+    slant_tm: 'Optional[np.ndarray]' = None
+    slant_te: 'Optional[np.ndarray]' = None
 
     def __post_init__(self) -> 'None':
         line_phase_mapping(self.convention)
@@ -91,6 +105,22 @@ class SeamCoefficients:
             raise ValueError(
                 "SeamCoefficients: phi angles must be unique after sorting."
             )
+        if self.slant_frequencies_ghz is None:
+            if self.slant_tm is not None or self.slant_te is not None:
+                raise ValueError("SeamCoefficients: slant tables need slant_frequencies_ghz.")
+            return
+        slant = np.asarray(self.slant_frequencies_ghz, dtype=float)
+        shape = (slant.size, self.phi_deg.size)
+        tables = [np.asarray(value, dtype=complex) for value in (self.slant_tm, self.slant_te)]
+        if (slant.ndim != 1 or not slant.size or any(table.shape != shape for table in tables)
+                or not np.all(np.isfinite(slant)) or slant[0] <= 0.0
+                or np.any(np.diff(slant) <= 0.0) or abs(slant[-1] - self.frequency_ghz) > 1e-6
+                or not all(np.all(np.isfinite(table)) for table in tables)):
+            raise ValueError(
+                "SeamCoefficients: slant tables must be finite, one row per "
+                "ascending frequency ending at frequency_ghz.")
+        self.slant_frequencies_ghz = slant
+        self.slant_tm, self.slant_te = (table[:, order] for table in tables)
 
     def as_electric_line(self):
         """Convert native B once; normalization remains integral/(4*pi).
@@ -101,12 +131,17 @@ class SeamCoefficients:
         if self.convention == ELECTRIC_LINE:
             return self
         return SeamCoefficients(self.frequency_ghz, self.phi_deg,
-                                -self.dA_tm, self.dA_te, self.label, ELECTRIC_LINE)
+                                -self.dA_tm, self.dA_te, self.label, ELECTRIC_LINE,
+                                self.slant_frequencies_ghz,
+                                None if self.slant_tm is None else -self.slant_tm,
+                                self.slant_te)
 
-    def sample(self, phi_deg: 'np.ndarray') -> 'Tuple[np.ndarray, np.ndarray]':
+    def sample(self, phi_deg: 'np.ndarray', cos_slant: 'Optional[np.ndarray]' = None
+               ) -> 'Tuple[np.ndarray, np.ndarray]':
         """Interpolate on the COMPLEX coefficient (never on |A| and phase).
 
-        Queries outside the tabulated support raise.  A missing characterized
+        ``cos_slant`` is the cosine of each look's slant out of the plane across
+        the line; it matters only with slant tables. Queries outside the tabulated support raise.  A missing characterized
         incidence direction is not a physical zero.
         """
         q = np.asarray(phi_deg, dtype=float)
@@ -133,9 +168,24 @@ class SeamCoefficients:
         # that so an on-node query is bit-for-bit the stored coefficient.
         on_node = q == phi[upper]
 
-        def _blend(src):
-            base = src[lower]
-            return np.where(on_node, src[upper], base + weight * (src[upper] - base))
+        def _blend(src, *row):
+            base, top = src[(*row, lower)], src[(*row, upper)]
+            return np.where(on_node, top, base + weight * (top - base))
+
+        if cos_slant is not None and self.slant_frequencies_ghz is not None:
+            stored = self.slant_frequencies_ghz
+            wanted = np.clip(self.frequency_ghz * np.asarray(cos_slant, dtype=float),
+                             stored[0], stored[-1])
+            above = np.clip(np.searchsorted(stored, wanted), 0, len(stored) - 1)
+            below = np.maximum(above - 1, 0)
+            gap = np.where(above > below, stored[above] - stored[below], 1.0)
+            share = np.where(above > below, (stored[above] - wanted) / gap, 0.0)
+            result = []
+            for table in (self.slant_tm, self.slant_te):
+                near = _blend(table, above)
+                result.append(np.where(
+                    share == 0.0, near, near + share * (_blend(table, below) - near)))
+            return tuple(result)
 
         return (
             _blend(self.dA_tm.real) + 1j * _blend(self.dA_tm.imag),
@@ -571,8 +621,11 @@ def _subdivide(segments: 'np.ndarray', max_len: 'float',
 def constant_normal_piece_length(segments, segment_normals):
     """One analytic piece per straight input segment, if its frame is constant.
 
-    This is valid only without spatial visibility masks or occlusion. A bent
-    polyline keeps each input segment; no geometry or phase is approximated.
+    The phase integral and the triangle shadow intervals are exact along a
+    straight piece, so neither needs a finer split. A sampled visibility mask
+    does. With body shadows, the caller must also check that one shadow offset
+    serves the whole segment. A bent polyline keeps each input segment; no
+    geometry or phase is approximated.
     """
     if segment_normals is None:
         return None
@@ -706,6 +759,7 @@ def expand_perimeter(segments: 'np.ndarray',
     phase_tm, phase_te = line_phase_mapping(coefficients.convention, psi_tm_deg, psi_te_deg)
     cal_tm = np.exp(1j * math.radians(phase_tm))
     cal_te = np.exp(1j * math.radians(phase_te))
+    slanted = coefficients.slant_frequencies_ghz is not None
 
     max_piece_wavelengths = float(max_piece_wavelengths)
     if (not math.isfinite(max_piece_wavelengths)
@@ -766,46 +820,49 @@ def expand_perimeter(segments: 'np.ndarray',
     dirs = dirs / direction_norm[:, None]
     e_vv, e_hh = _pol_unit_vectors(dirs)
 
-    interval_query = getattr(occluder, "visible_line_intervals", None)
-    exact_shadow = callable(interval_query)
-    if exact_shadow:
-        visibility_offset = visibility_origins - r_mid
-        visibility_starts = r0 + visibility_offset
-        visibility_ends = visibility_starts + path_t_hat*dL[:, None]
+    line_shadow = _shadow_visibility if isinstance(_shadow_visibility, LineVisibility) else None
+    if line_shadow is None and callable(getattr(occluder, "visible_lines", None)):
+        shadow_starts = r0 + (visibility_origins - r_mid)
+        line_shadow = occluder.visible_lines(
+            shadow_starts, shadow_starts + path_t_hat * dL[:, None], dirs,
+            facing_normals=n_hat, cancel_check=cancel_check)
 
-    def visible_phase(direction, full_phase):
-        rows, lo, hi = interval_query(visibility_starts, visibility_ends, direction,
-                                      cancel_check=cancel_check)
-        if (len(rows) == len(r0) and np.array_equal(rows, np.arange(len(r0)))
-                and np.all(lo == 0) and np.all(hi == 1)):
-            return full_phase
-        lengths = (hi-lo)*dL[rows]
-        centers = (lo+hi)*0.5*dL[rows]
-        beta = 2*k*(path_t_hat[rows]@direction)
-        values = (np.exp(2j*k*(r0[rows]@direction)) * lengths
-                  * np.exp(1j*beta*centers) * np.sinc(beta*lengths/(2*math.pi)))
-        phase = np.zeros(len(r0), complex)
-        np.add.at(phase, rows, values)
+    def visible_phase(phase, start, stop):
+        """Keep the visible part of every piece's integral, for looks start to stop."""
+        whole, piece, column, low, high = line_shadow.looks(start, stop)
+        phase = np.where(whole, phase, 0.0)
+        if len(piece):
+            look = dirs[start + column]
+            length = (high - low) * dL[piece]
+            centre = 0.5 * (low + high) * dL[piece]
+            beta = 2.0 * k * np.sum(path_t_hat[piece] * look, axis=1)
+            np.add.at(phase, (piece, column), (
+                np.exp(2j * k * np.sum(r0[piece] * look, axis=1)) * length
+                * np.exp(1j * beta * centre) * np.sinc(beta * length / (2.0 * math.pi))))
         return phase
+
     packed_shadow = None
     dense_shadow = None
-    if _shadow_visibility is not None and not exact_shadow:
-        if isinstance(_shadow_visibility, PackedVisibility):
-            packed_shadow = _shadow_visibility
-            visibility_shape = packed_shadow.shape
-        else:
-            dense_shadow = np.asarray(_shadow_visibility, dtype=bool)
-            visibility_shape = dense_shadow.shape
-        expected_shape = (len(visibility_origins), len(dirs))
-        if visibility_shape != expected_shape:
-            raise ValueError(
-                "precomputed line visibility must have shape "
-                "(n_solver_pieces, n_directions); expected "
-                f"{expected_shape}, got {visibility_shape}."
-            )
+    if line_shadow is not None:
+        visibility_shape = line_shadow.shape
+    elif isinstance(_shadow_visibility, PackedVisibility):
+        packed_shadow = _shadow_visibility
+        visibility_shape = packed_shadow.shape
+    elif _shadow_visibility is not None:
+        dense_shadow = np.asarray(_shadow_visibility, dtype=bool)
+        visibility_shape = dense_shadow.shape
+    else:
+        visibility_shape = None
+    expected_shape = (len(visibility_origins), len(dirs))
+    if visibility_shape not in (None, expected_shape):
+        raise ValueError(
+            "precomputed line visibility must have shape "
+            "(n_solver_pieces, n_directions); expected "
+            f"{expected_shape}, got {visibility_shape}."
+        )
     visible_query = (
         visible_query_adapter(occluder)
-        if occluder is not None and _shadow_visibility is None and not exact_shadow
+        if occluder is not None and visibility_shape is None
         else None
     )
 
@@ -860,7 +917,7 @@ def expand_perimeter(segments: 'np.ndarray',
         d_n = n_hat @ d
         d_b = b_hat @ d
         d_path = path_t_hat @ d
-        lit = d_n > 0.0
+        lit = d_n > EDGE_ON
         if not np.any(lit):
             if progress_callback is not None:
                 progress_callback(i + 1, len(dirs))
@@ -868,7 +925,8 @@ def expand_perimeter(segments: 'np.ndarray',
         phi = np.degrees(np.arctan2(d_n, d_b))
         a_tm = np.zeros(len(phi), dtype=complex)
         a_te = np.zeros(len(phi), dtype=complex)
-        a_tm[lit], a_te[lit] = coefficients.sample(phi[lit])
+        a_tm[lit], a_te[lit] = coefficients.sample(
+            phi[lit], np.hypot(d_n[lit], d_b[lit]) if slanted else None)
         a_tm = a_tm * cal_tm
         a_te = a_te * cal_te
 
@@ -887,8 +945,8 @@ def expand_perimeter(segments: 'np.ndarray',
         x = 0.5 * beta * dL
         phase = (np.exp(2j * k * (r0 @ d)) * dL
                  * np.exp(1j * x) * np.sinc(x / math.pi))
-        if exact_shadow:
-            phase = visible_phase(d, phase)
+        if line_shadow is not None:
+            phase = visible_phase(phase[:, None], i, i + 1)[:, 0]
         e_tm_local, e_te_local = _transverse_seam_basis(
             frame_t_hat, b_hat, d
         )
@@ -933,7 +991,7 @@ def expand_perimeter(segments: 'np.ndarray',
         d_n = n_hat @ batch_dirs.T
         d_b = b_hat @ batch_dirs.T
         d_path = path_t_hat @ batch_dirs.T
-        lit = d_n > 0.0
+        lit = d_n > EDGE_ON
 
         if not np.any(lit):
             for local_index, direction_index in enumerate(
@@ -953,7 +1011,8 @@ def expand_perimeter(segments: 'np.ndarray',
         a_tm = np.zeros(phi.shape, dtype=complex)
         a_te = np.zeros(phi.shape, dtype=complex)
         if np.any(lit):
-            a_tm[lit], a_te[lit] = coefficients.sample(phi[lit])
+            a_tm[lit], a_te[lit] = coefficients.sample(
+                phi[lit], np.hypot(d_n[lit], d_b[lit]) if slanted else None)
         a_tm *= cal_tm
         a_te *= cal_te
 
@@ -976,10 +1035,8 @@ def expand_perimeter(segments: 'np.ndarray',
             * np.exp(1j * x)
             * np.sinc(x / math.pi)
         )
-        if exact_shadow:
-            for local_index, direction in enumerate(batch_dirs):
-                if np.any(lit[:, local_index]):
-                    phase[:, local_index] = visible_phase(direction, phase[:, local_index])
+        if line_shadow is not None:
+            phase = visible_phase(phase, batch_start, batch_stop)
         tm_v, te_v, tm_h, te_h = _transverse_seam_projections_many(
             frame_t_hat,
             b_hat,

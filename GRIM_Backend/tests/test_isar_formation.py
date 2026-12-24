@@ -1,0 +1,154 @@
+"""Check ISAR image levels against the direct sum over every sample."""
+import unittest
+
+import numpy as np
+
+from GRIM_Backend.datasets.grid import RcsGrid
+from GRIM_Backend.isar.artifact import build_isar_manifest
+from GRIM_Backend.isar.comparison import compare_images, hydrate_band
+from GRIM_Backend.isar.masking import _cut_results, image_from_band
+from GRIM_Backend.plotting.modes.isar_mode import form_isar
+
+C0 = 299_792_458.0
+POINTS = ((0.10, 0.05, 1.0), (-0.12, 0.10, 0.5j), (0.05, -0.15, 0.25))
+
+
+def field(azimuth, frequency, points):
+    """GRIM's undeclared law: exp(-j 2k (x sin a + y cos a))."""
+    a = np.deg2rad(azimuth)[:, None]
+    return sum(level * np.exp(-4j * np.pi / C0 * frequency[None, :] * (x * np.sin(a) + y * np.cos(a)))
+               for x, y, level in points)
+
+
+def dataset(azimuth, frequency, points=POINTS, samples=None):
+    samples = field(azimuth, frequency, points) if samples is None else samples
+    return RcsGrid(azimuth, [0.0], frequency, ["VV"], rcs=samples[:, None, :, None],
+                   units={"azimuth": "deg", "elevation": "deg", "frequency": "Hz"})
+
+
+def image(grid, reconstruction, **options):
+    bands = form_isar(grid, reconstruction=reconstruction, aperture_mode="coherent",
+                      retain_complex=True, **options)[0]
+    assert len(bands) == 1, len(bands)
+    return bands[0]
+
+
+def direct_sum(azimuth, frequency, samples, weights, x, y):
+    k = 4.0 * np.pi / C0 * frequency
+    total = np.zeros((len(x), len(y)), complex)
+    for angle, row in zip(np.deg2rad(azimuth), np.nan_to_num(samples) * weights):
+        total += (np.exp(1j * np.outer(x, k * np.sin(angle))) * row) @ np.exp(1j * np.outer(k * np.cos(angle), y))
+    return total / weights.sum()
+
+
+def peak_db(band):
+    return 20.0 * np.log10(np.nanmax(np.abs(band["complex_image"])))
+
+
+class Backprojection(unittest.TestCase):
+    def check(self, azimuth, frequency, samples, **options):
+        band = image(dataset(azimuth, frequency, samples=samples), "backprojection", **options)
+        across = np.ones(len(azimuth)) if np.ptp(azimuth) > 300.0 else np.hanning(len(azimuth))
+        weights = across[:, None] * np.hanning(len(frequency)) * np.isfinite(samples)
+        look = band["image_contract"]["look_center_degrees"]
+        expected = direct_sum(azimuth - look, frequency, samples, weights, band["x_range"], band["y_range"])
+        self.assertLess(np.abs(band["complex_image"] - expected).max(), 1.0e-6 * np.abs(expected).max())
+
+    def test_every_sweep_matches_the_direct_sum(self):
+        uniform = np.linspace(8.0e9, 12.0e9, 61)
+        rng = np.random.default_rng(0)
+        for jitter in (0.0, 1.0e3, 2.0e7):
+            frequency = uniform.copy()
+            frequency[1:-1] += rng.uniform(-jitter, jitter, 59)
+            for name, azimuth in (("circle", np.arange(0.0, 360.0, 3.0)), ("sector", np.linspace(30.0, 42.0, 41))):
+                with self.subTest(jitter_hz=jitter, aperture=name):
+                    samples = field(azimuth, frequency, POINTS)
+                    samples[3, 5] = np.nan
+                    self.check(azimuth, frequency, samples)
+                    self.check(azimuth, frequency, samples, scene_half_extent_m=(0.2, 0.13))
+
+
+class FastPolarFormat(unittest.TestCase):
+    def test_level_holds_away_from_the_centre(self):
+        azimuth, frequency = np.linspace(-4.0, 4.0, 81), np.linspace(9.0e9, 11.0e9, 81)
+        half_width = C0 / (4.0 * frequency.mean() * np.deg2rad(0.1))
+        for fraction, tolerance in ((0.0, 0.1), (0.5, 0.2), (0.75, 0.4)):
+            grid = dataset(azimuth, frequency, ((fraction * half_width, 0.4, 1.0),))
+            with self.subTest(fraction=fraction):
+                self.assertAlmostEqual(peak_db(image(grid, "fast")), 0.0, delta=tolerance)
+
+
+class MaskCut(unittest.TestCase):
+    def test_cut_images_keep_the_plotted_levels(self):
+        azimuth, frequency = np.linspace(-5.0, 5.0, 51), np.linspace(9.0e9, 11.0e9, 51)
+        grid = dataset(azimuth, frequency, ((0.4, 0.3, 1.0), (-0.4, -0.3, 0.5)))
+        corners = np.array([[0.1, 0.0], [0.8, 0.0], [0.8, 0.6], [0.1, 0.6]])
+        for reconstruction in ("fast", "accurate", "backprojection"):
+            extent = {} if reconstruction == "fast" else {"scene_half_extent_m": (0.8, 0.8)}
+            with self.subTest(reconstruction):
+                source = image_from_band(image(grid, reconstruction, **extent), dict(
+                    dataset=grid, pol_idx=0, elevation_deg=0.0, window_name="Hanning", unit_name="m",
+                    freq_hz=frequency))
+                (kept, kept_radar), (rest, rest_radar) = _cut_results(source, corners, name="cut")
+                self.assertAlmostEqual(20 * np.log10(np.nanmax(kept.magnitude)), 0.0, delta=0.5)
+                self.assertAlmostEqual(20 * np.log10(np.nanmax(rest.magnitude)), -6.0, delta=0.5)
+                np.testing.assert_array_equal(kept.complex_image + rest.complex_image, source.complex_image)
+                np.testing.assert_allclose(kept_radar.rcs + rest_radar.rcs, grid.rcs, atol=1.0e-6)
+
+
+class Comparison(unittest.TestCase):
+    """compare_images states an assumption instead of refusing undeclared data."""
+
+    def formed(self, level, basis=None):
+        azimuth, frequency = np.linspace(-5.0, 5.0, 41), np.linspace(9.0e9, 11.0e9, 41)
+        grid = dataset(azimuth, frequency, ((0.1, 0.05, level),))
+        if basis:
+            grid.units["polarization_basis"] = basis
+        band = image(grid, "fast")
+        manifest = build_isar_manifest(grid, dict(
+            bands=[list(range(41))], freq_indices_sorted=list(range(41)), freq_hz=frequency, elev_idx=0, pol_idx=0,
+            elevation_deg=0.0, recon="fast", window_name="Hanning", unit_name="m", flip_x=False, flip_y=False), [band], 0.0)
+        return manifest, hydrate_band(band, manifest)
+
+    def test_polarization_basis(self):
+        for bases, notes in (((None, None), 0), (("conic", "conic"), 0), ((None, "conic"), 1), (("conic", None), 1)):
+            with self.subTest(bases):
+                result = compare_images(*self.formed(2.0, bases[0]), *self.formed(1.0, bases[1]))
+                self.assertEqual(len(result["notes"]), notes)
+                self.assertAlmostEqual(float(np.nanmedian(result["delta_db"])), 20.0 * np.log10(2.0), places=3)
+        self.assertIn("Only one image declares its polarization basis (conic)", result["notes"][0])
+        with self.assertRaisesRegex(ValueError, "Different declared polarization basis"):
+            compare_images(*self.formed(2.0, "conic"), *self.formed(1.0, "great circle"))
+
+
+class AzimuthSeam(unittest.TestCase):
+    """A sector through 0/360 is the same aperture as one through zero."""
+    frequency = np.linspace(9.0e9, 11.0e9, 41)
+    points = ((0.4, 0.3, 1.0), (-0.4, -0.3, 0.5))
+
+    def setUp(self):
+        self.turn, plain = np.arange(0.0, 360.25, 0.5), np.linspace(-5.0, 5.0, 21)
+        self.grid, self.reference = (dataset(a, self.frequency, self.points) for a in (self.turn, plain))
+        self.sector = np.flatnonzero((self.turn <= 5.0) | (self.turn >= 355.0))
+
+    def test_sector_and_centred_aperture_match_the_plain_sector(self):
+        for reconstruction in ("fast", "accurate", "backprojection"):
+            expected = image(self.reference, reconstruction)["complex_image"]
+            for options in ({}, {"aperture_center_degrees": 0.0}):
+                with self.subTest(reconstruction, **options):
+                    band = image(self.grid, reconstruction, azimuth_indices=self.sector, **options)
+                    self.assertEqual(len(band["az_values"]), 21)
+                    self.assertLess(np.abs(band["complex_image"] - expected).max(), 1e-5 * np.abs(expected).max())
+
+    def test_cut_dataset_is_stored_in_increasing_azimuth(self):
+        band = image(self.grid, "fast", azimuth_indices=self.sector)
+        source = image_from_band(band, dict(dataset=self.grid, pol_idx=0, elevation_deg=0.0,
+                                            window_name="Hanning", unit_name="m", freq_hz=self.frequency))
+        everything = np.array([[-9.0, -9.0], [9.0, -9.0], [9.0, 9.0], [-9.0, 9.0]])
+        radar = _cut_results(source, everything, name="cut")[0][1]
+        self.assertTrue(np.all(np.diff(radar.azimuths) > 0.0))
+        np.testing.assert_allclose(radar.rcs[:, 0, :, 0], field(radar.azimuths, self.frequency, self.points), atol=1e-6)
+
+
+if __name__ == "__main__":
+    unittest.main()

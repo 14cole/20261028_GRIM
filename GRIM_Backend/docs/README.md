@@ -46,6 +46,8 @@ become zero, and existing unknown pixels remain unknown. A reduced preview does
 not reduce the cut's numerical resolution. The source dataset is unchanged.
 The preview preserves the strongest pixel in each display block and uses the
 source plot's color limits and palette. Preview preparation runs in the background.
+Pixels keep the levels of the plotted image, so a cut reads the same dB as its
+source. Include and Exclude add up to the source image exactly.
 The source and drawn boundary stay selected after finishing a cut; choose the
 new result in the image list to inspect or save it. Boundaries are remembered per
 image and shape while the dialog remains open.
@@ -83,7 +85,10 @@ Buttons wrap to fit the available width. Legend, Auto Plot, Auto Scale, Hold,
 and Clear share the **Plot Tools** row with Dataset Operations, Export Plot,
 and the active view's Settings button aligned on the right. Hold and trace markers are disabled for ISAR and Composite; the parameter slider remains available. The selected tab has a filled
 background. Parameter lists use plain row highlights without an additional
-colored selection marker.
+colored selection marker. With **Auto Plot** on, selecting, deselecting, or
+deleting datasets redraws the plot, and it is blank while no dataset is selected.
+Outlines and markers return with the next plot. While Mask Cut or an image ruler
+is open, the image stays.
 
 Dataset Operations has a **BETA** group containing **Wedge → Conic**,
 **Phase Center…**, **Time Gate…**, **El→Az360**, **Range Cal**, **Decimate…**,
@@ -99,9 +104,8 @@ calculations or availability.
 unsaved datasets. **Load → Storage** contains result-storage options and
 storage usage/cleanup; automatic RAM/disk handling remains the default.
 
-The [vehicle assembly guide](ASSEMBLY_WORKFLOW.md) describes the Body, Points,
-Line features, and Build workflow, including direct feature authoring and reusable
-assembly recipes.
+The [vehicle assembly guide](ASSEMBLY_WORKFLOW.md) describes building a vehicle
+from a body, wings, points and lines, and saving it as a reusable recipe.
 
 ## Installation and launch
 
@@ -227,8 +231,14 @@ grim_csv_schema,azimuth,azimuth_unit,elevation,elevation_unit,frequency,
 frequency_unit,polarization,rcs_linear_quantity,rcs_log_unit,
 angular_coordinate_system,great_circle_coordinate_convention,
 angular_roll_deg,angular_tilt_deg,polarization_basis,time_convention,
-phase_reference,phase_wrap,[magnitude column(s)],[phase_deg]
+phase_reference,phase_wrap,[direction_convention,phase_center_offset_m],
+[magnitude column(s)],[phase_deg]
 ```
+
+`direction_convention` and `phase_center_offset_m` (three numbers: total body
+x, y, z offset) are written only for data moved with **Phase Center**. They keep
+the body axes that an ISAR image needs. The simple CSV layout has no metadata
+columns and leaves them out.
 
 The four angular frame columns are kept for schema compatibility only. GRIM
 writes `conic`, a blank convention, and zero roll/tilt, and ignores their
@@ -328,8 +338,12 @@ produce different scores even when the reduction domain is the same.
 Native-cut measurements report mean and median in physical linear units
 (m² for 3-D RCS, m for 2-D width), including valid zero returns. Displayed
 standard deviation, peak-to-peak spread, crossings, and peak-drop widths retain
-their displayed-unit meaning. Measurements of an arbitrary existing trace
-still describe that trace's ordinate. Polarization-ratio medians average
+their displayed-unit meaning. When a plotted trace is in dB, **Mean** is the
+average linear power converted back to that dB unit, and includes zero returns.
+A dBke frequency sweep averages the frequency-normalized powers it plots.
+**Mean of dB** is the plain average of the plotted levels; nulls pull it below
+the average power. Other statistics of a trace, and the mean of a linear or
+phase trace, describe its ordinate. Polarization-ratio medians average
 linear power ratios before conversion to dB. RF Compare retains its combined
 linear-power and dB-pattern agreement formula.
 
@@ -353,8 +367,9 @@ samples inside each band combination, separately for every elevation and
 polarization. Each combination creates a separate new dataset. Its coordinates
 are the original samples inside the bounds, with the statistic repeated across
 the reduced axes; exact requested bounds are also retained in metadata.
-No boundary samples are invented. Explicit bands include both boundaries,
-and azimuth bands can wrap across the seam. Empty bands are reported as skipped.
+No boundary samples are invented. Explicit bands include both boundaries.
+Azimuth bands follow the [azimuth rule](#azimuth-ranges-and-the-seam). Empty bands
+are reported as skipped.
 
 Right-click **Sector Stats**, or choose **Sector Stats → Box settings…**, to
 define **Boxes**. Each row contains a box name, azimuth Start/Stop and frequency
@@ -370,7 +385,9 @@ inside that box, independently of the Plot Settings frequency selection.
 Elevation and polarization selections still apply. Both boundaries are included,
 boxes may overlap, and a stop azimuth below the start wraps through the seam
 (for example, 170 to -170 degrees). Equal frequency bounds select one frequency.
-Boxes with no acquired samples are reported as skipped.
+Boxes with no acquired samples are reported as skipped. A direction stored twice,
+such as 0 and 360 degrees, counts once. Large selections are prepared in the
+background, and there is no cell limit.
 
 Choose Mean, Median, Min, Max, or Percentile. Each box combines its azimuth and
 frequency samples into one linear-power population per elevation/polarization.
@@ -440,13 +457,19 @@ frequency sector per dataset and matches coordinates one-to-one. Its 0–100 RF
 Agreement Index replaces Pearson correlation with agreement measures for strong
 returns, the full pattern, normalized power error, and local-sector agreement.
 The plot presents these as plain-language percentages rather than statistical
-acronyms. It also reports the typical first-minus-second level difference,
+acronyms. The strong-return and full-pattern measures judge errors against the
+pattern's own variation, or against 3 dB when the traces vary less than that.
+Nearly constant responses such as spheres and calibration cylinders therefore
+score by their level error. It also reports the typical first-minus-second level difference,
 average level error, a bound containing 95% of point errors, peak-coordinate
 shift, and the active statistics range. Statistics
 use every common finite sample even when the displayed lines are decimated.
 Phase comparisons are labeled as overall phase match, average phase alignment,
 difference consistency, average phase difference, typical phase error, and the
-weakest sub-sector, with wrap-safe calculations at the ±180° seam. A phase
+weakest sub-sector, with wrap-safe calculations at the ±180° seam. Phase match
+and alignment are 100 for identical phase and zero for unrelated or opposed
+phase. A constant phase offset lowers them as well: 60° gives 50 and 90° gives 0.
+A phase
 comparison with undeclared phase-center/time/basis metadata remains viewable
 for legacy data, but the status message states the physical assumption.
 
@@ -485,8 +508,11 @@ frame conversion. Mixed physical quantities or log conventions are rejected.
 The selected reference grid is preserved: unmatched cells, nonfinite values,
 and nonpositive powers are gray, never silently filled or floored. An absent
 fixed coordinate, ambiguous match, or wholly unpaired slice stops the plot.
-Only the selected 2-D slice is gathered, with a two-million-cell limit checked
-before gathering. Delta Map always compares logarithmic levels; use RF Compare
+Only the selected 2-D slice is gathered, in the background when it is large. A
+slice with more than two million cells, or more than 2,048 samples on one axis,
+is drawn as blocks that each show their largest |A - B| with its sign. Hover
+values, the paired-cell count and the automatic color limits use every native
+cell. Delta Map always compares logarithmic levels; use RF Compare
 for phase comparisons. Each colored box represents a sampled coordinate pair,
 not an average over its drawn area.
 
@@ -504,6 +530,8 @@ is entered in the dataset's frequency units. Azimuth moves an **Aperture width**
 in degrees; Elevation steps individual acquired elevations. Other plots retain
 single-coordinate stepping. The sweep covers the entire available parameter
 list, replaces that axis's selection, and retains the other axis selections.
+Coordinates without data for the selected polarization are not in that list,
+so the slider and sweep export skip them.
 The slider is the single playback system for range images. Its window advance
 selector applies equally to azimuth and frequency:
 
@@ -582,7 +610,9 @@ statistics workflow. It asks for the percentile (90 by default), computes
 it across all azimuths on linear power, and repeats that value at every original
 azimuth. Each frequency, elevation and polarization combination has its own
 percentile. All original coordinate arrays are preserved. Coherent phase is
-undefined, and the original datasets are unchanged.
+undefined, and the original datasets are unchanged. Statistics across azimuth
+count a direction stored twice, such as 0 and 360 degrees, once, and use both
+samples for the maximum and minimum.
 
 Both **Percentile** and **Stats** offer **Interpolate between percentile samples**.
 It is unchecked by default, using the nearest-rank percentile: select the
@@ -636,6 +666,19 @@ mirroring, and the selected flips are honored. Range–Freq also treats ambiguou
 phase declarations as notes, retaining its existing normalization of usable
 range-phase declarations.
 
+ISAR and Composite place scatterers in the body axes a dataset declares: +X
+toward azimuth 0° and +Y toward azimuth 90°, the axes that **Phase Center** uses.
+This applies to GHOST 2-D and BoR fields, Assembly and other vehicle-frame 3-D
+responses, SENTRi files, and any dataset moved with Phase Center. Composite and
+wide-aperture axes are then labeled **Body X → azimuth 0°** and **Body Y →
+azimuth 90°**; narrower sectors keep cross-range and range labels at their
+acquired azimuth. Assembly CAD axes (+x right, +y nose) are the same body turned
+90° when the nose is at azimuth 0°: rotate a CAD overlay by −90° to match. With
+the nose at azimuth N, rotate it by N − 90°. Datasets without such a declaration
+keep the cross-range/down-range frame at azimuth 0°, which assumes the opposite
+azimuth direction; use Flip X or Flip Y if a known scatterer appears mirrored.
+A mask saved on an image with a different body frame is not loaded.
+
 Flip X applies only to ISAR cross-range and is disabled on Az. vs D.R., whose
 horizontal coordinates remain acquired azimuths. Flip Y mirrors the range
 coordinates and image together. For a horizontal scene, ISAR reports horizontal
@@ -670,8 +713,20 @@ legacy `aperture_mode="auto"` policy (composite above 20 degrees); request
 `aperture_mode="coherent"` for full-circle coherent formation, or explicitly
 select `reconstruction="backprojection"`. Every composite sublook
 respects a 10-degree angular bound, including acquisitions whose angular density
-changes. Regular strided angular selections form a band; disconnected physical
-sectors form separate images. An isolated sector produces an actionable error.
+changes. Consecutive looks overlap by at least 75%, or as far as the azimuth
+spacing allows: the taper fades each look to zero at its ends, so a broadside
+flash between two looks that only touched would almost disappear. With Hanning,
+a flash at least 3 degrees wide reads within about 1 dB wherever it falls, away
+from the ends of the selected sector. A full-circle selection has no ends; its
+looks continue through 0/360. Azimuths stored without phase in the chosen band
+are left out before the looks are formed, with a note; the looks beside such a
+gap end at it. An azimuth with less than half the samples of the fullest one
+counts as empty, for example where one of two joined bands has a gap. A stretch
+between two gaps is left out when it spans less than 5 degrees and less than half
+of the longest stretch: its coarse image would cover the others. Regular strided angular selections form a band;
+disconnected physical sectors form separate images. Sectors that meet at 0/360
+or ±180 degrees are one aperture and form one image. An isolated sector produces
+an actionable error.
 Composite grid size is configurable from 32 to 4096 pixels per side. Scene bounds
 crop the retained result but do not reduce the full coherent FFT or add resolution.
 Frequency-band controls display the dataset's own units and acquired bounds.
@@ -684,9 +739,10 @@ measurements; zooming or spatial cropping does not change the angular aperture.
 
 Backprojection uses the native measured angles and frequencies, skips nonfinite
 samples, and counts a duplicated closing revolution endpoint once. It preserves
-complex phase and normalizes by the actual weighted coherent gain. Uniform
-frequency sweeps use 32-times oversampled range profiles with cubic interpolation;
-irregular frequency sweeps use a bounded direct complex sum and can be slower.
+complex phase and normalizes by the actual weighted coherent gain. The sum over
+all samples is calculated with a nonuniform FFT, which agrees with the direct sum
+to about three parts in ten million of the peak. Uneven frequency or angle spacing
+takes no longer than even spacing.
 The optional azimuth interpolation grid is not used by backprojection. At a
 full circle the angular weights are uniform, avoiding an arbitrary seam taper;
 the chosen frequency window still applies. Sectors use both selected windows.
@@ -704,8 +760,7 @@ metrics or alias-free imagery. Real scattering can change with aspect and can
 interfere under full-aperture coherent summation.
 
 Backprojection retains complex images for scientific export, recipe replay, and
-spatial Mask Cut datasets. It does not supply the Fast/Accurate PFA inverse needed
-to reconstruct radar phase history from a mask cut.
+spatial Mask Cut datasets.
 
 Headless formation (`form_isar` in the scripting API) reports physical ranges,
 sampling/curvature warnings, coverage/gaps, nominal resolution, and windowed
@@ -725,8 +780,9 @@ measurement weight; GRIM reports their count, size, unsupported fraction, and
 resulting phase coverage. It never turns a large unmeasured sector into
 fully-observed synthetic samples. An excessive expansion stops with guidance to
 form contiguous bands separately.
-Accurate PFA shares interpolation geometry between the complex numerator and
-coverage. Fully observed cubic stencils retain cubic interpolation; stencils
+Fast and Accurate PFA share interpolation geometry between the complex numerator
+and coverage. Fully observed stencils use windowed-sinc interpolation, or a local
+polynomial on nonuniform axes; stencils
 touching missing data use the same positive linear weights for both arrays.
 This preserves the coherent gain of an origin point under missing support.
 
@@ -761,7 +817,8 @@ Scripts can reload an artifact without its original acquisition using
 mismatched image frames, normalization, acquisition, or declared
 phase/calibration conventions, reports
 A-minus-B image intensity in dB, and resamples only **linear intensity** onto
-the physical overlap when explicitly allowed.
+the physical overlap when explicitly allowed. A polarization basis declared by
+only one of the images is an assumption, which the result's `notes` state.
 
 The scripting API also keeps the ISAR recipe functions (`recipe_from_params`,
 `save_recipe`, `load_recipe`, `recipe_arguments`). A non-executable
@@ -836,6 +893,25 @@ caches, and the additional formation allowance. This is not a total process-RSS
 cap; the application, raw source arrays and plotting also consume memory.
 
 ### Crop / Slice and Regrid
+
+<a id="azimuth-ranges-and-the-seam"></a>
+**Azimuth ranges and the seam.** Crop, statistics, Sector Stats, RF Compare, CDF
+sectors, Measure means, PPT statistics and ISAR share one rule. A range runs from start up to stop, so 350 to 10,
+or -10 to 10 on a 0–359 axis, passes through the seam. A difference between two
+angles is the shortest way round. A direction stored twice, such as 0 and 360
+degrees, counts once: its first sample is used, and the repeat only fills cells
+that the first one is missing. Maximum and minimum use both samples, and GRIM
+says when the two differ by more than 0.1 dB. This holds for a sector as well:
+0 to 10 also uses a look stored at 360. An axis longer than one turn passes
+directions again, and there every look counts. RF Compare always uses the first
+look of each direction. Stored coordinates and their order never change.
+
+Crop follows the same rule: 90 to −90 keeps the rear half of a −180 to 180 sweep,
+and −90 to 90 keeps the front. The status line, the history, and the result of a
+recorded action show the sector and the number of looks, and `crop_dataset` warns
+when the bounds decrease. Increasing bounds cut out one stretch: 0 to 10 leaves
+out a look stored at 360, and on an axis longer than one turn they select stored
+coordinates.
 
 **Crop / Slice** creates an exact subset without interpolation. It can use the
 values selected in the parameter lists or inclusive numeric ranges, optionally
@@ -925,23 +1001,21 @@ Scripts that need the strict behavior can pass `seam_conflict="error"` to
 
 ## Assembly
 
-Assembly presents **Body**, **Point Features**, **Line Features**, and **Review**.
-Choose the body dataset, then use either or both feature tabs to create/edit
-placements or load a CSV and its response datasets. The coordinate-unit choice is shared and can be
-changed from either feature tab. Body geometry opens when a matching mesh is
-needed; mesh options, feature exclusions, and placement tolerances are kept in
-collapsed sections. Review contains the live run checklist, output, and placement QA;
-the checklist updates whenever an input, mapping, option, or validation result
-changes. Whole-response arithmetic and display visibility remain available from
-the **Preview layers** button as an advanced secondary window, so a point or
-line coupon cannot be confused with a complete platform response. The 3-D
-view remains visible beside the workflow and uses the vehicle CAD frame:
-`+x` right, `+y` nose, and `+z` up.
+Assembly holds the vehicle as one list of parts: the body, wings and fins, and the
+point and line features of the placement CSVs. **+ Add part** adds one, clicking a
+part shows its settings, a message names the next thing to fill in, and **Build
+vehicle** checks everything and saves the result. The
+[vehicle assembly guide](ASSEMBLY_WORKFLOW.md) describes each step; this section
+covers the file formats, checks and limits. Whole-response arithmetic and display
+visibility remain available from **Combine datasets** as an advanced secondary
+window, so a point or line coupon cannot be confused with a complete platform
+response. The 3-D view remains visible beside the list and uses the vehicle CAD
+frame: `+x` right, `+y` nose, and `+z` up.
 
 The feature form uses the exact strict CSV contracts used by GHOST's local and
 unattended/HPC feature workflow; the GUI does not translate another format.
 The header is followed directly by data rows—do not add a units row or comment
-row. Choose the shared coordinate units in the form. A single point CSV can
+row. Choose the shared units at the top of the tab. A single point CSV can
 contain all point families and a single line CSV can contain every ordered line
 chain. The form displays an example and can save either blank template:
 
@@ -953,32 +1027,31 @@ placement_id,dataset_id,x,y,z,nx,ny,nz,roll_x,roll_y,roll_z
 line_id,dataset_id,segment_index,x1,y1,z1,x2,y2,z2,n1x,n1y,n1z,n2x,n2y,n2z
 ```
 
-Selecting **Preview geometry** parses those same CSVs and displays their
-locations with the selected STL/facet surface or embedded BoR profile before
-an output path or response mapping is required. It is visual QA only.
-Under **Review → Feature selection**, **Spatial Feature Configuration → Use** presents the clean body,
-point families/placements, and line families/paths as a hierarchy. Unchecking
-a family or instance omits it from preview, physical validation, response
-loading, and build; disabled-only response families do not need a mapping.
+The 3-D view parses those same CSVs and shows their locations with the selected
+STL/facet surface or embedded BoR profile before an output path or response mapping
+is required. It is visual QA only.
+Unticking **Use** on a part, or on a single placement under **Checks and options →
+Single points and lines**, omits it from the view, physical validation, response
+loading, and build; a left-out part does not need a response file.
 This live selection survives a rescan of the same CSV for IDs that still exist,
 while new IDs default enabled and choosing a different CSV resets the choice.
 Use **Find feature** to filter by instance ID, dataset ID, or mapped response;
 filtering never changes membership. **Copy full selection** records the exact
 enabled/disabled configuration even when the on-screen summary is shortened.
-Use the named **Reusable assembly recipe** bar to save the body, CSVs, response
+Use **File → Save** to save the body, wings, CSVs, response
 mappings, tolerances, validation profile, and exact
 membership as one portable
 `.assembly.json` trade-study variant. Paths are stored relative to the recipe
 when possible. Loading a recipe warns when an input is missing or has changed;
 it never silently treats changed bytes as the saved configuration. Loading a
 different recipe or closing GRIM with recipe edits presents **Save / Discard /
-Cancel**, so a trade-study configuration is not silently lost. Current recipes
-use schema version 5. Only the current
-recipe format is accepted. Recipes retain the exact study samples.
-If every feature is unchecked, **Preview geometry** deliberately shows the
+Cancel**, so a trade-study configuration is not silently lost. Recipes are saved
+as version 9; versions 5 to 8 still load. Recipes retain the exact study samples.
+If every part is left out, the view deliberately shows the
 clean body alone. Validation and build also accept this body-only baseline,
 including a body with no placement CSVs. A body-only build needs no mounting
-mesh or host declaration and publishes a zero feature-only sibling.
+mesh or host declaration and publishes a zero feature-only sibling. Wings can also
+be built with no body, on frequencies and angles entered in the form.
 The selected clean-body `.grim` is preflighted before it receives a ready check.
 An embedded BoR response may supply its own preview geometry; an external 3-D
 body with enabled features requires its matching STL/facet mesh. A malformed ZIP or incomplete GRIM
@@ -990,23 +1063,22 @@ frame, and selected mesh units. **Check binding** verifies those exact inputs.
 The adjacent status clearly reports Missing, Unchecked, Stale, Invalid, or
 Current; strict validation remains locked until the current selection has
 been checked. Embedded BoR geometry is self-bound and needs no sidecar.
-**Validate placements** then checks the body skin, supplied normals, and mapping
+**Check placements** then checks the body skin, supplied normals, and mapping
 completeness. The placement-QA table gives every enabled point and line a
-pass/fail-ready record and selects the matching spatial-tree row when clicked.
-Warnings remain prominent rather than disappearing into the log. Mesh QA also
+pass/fail-ready record and selects the matching placement when clicked.
+What can change the result is listed in full and counted in the bar at the bottom;
+routine notes are kept apart under **Notes for the record**. Mesh QA also
 reports open edges, nonmanifold edges, duplicate facets, and inconsistent
 winding; these are warnings because an intentionally open skin can still be a
 valid placement surface, but they deserve review before enabling shadowing.
-**Assemble & save** is locked until every required
-checklist row is ready and the exact current configuration
-has completed Validate placements. It never performs an unreviewed validation
-on the way to publication. Metadata and model advisories are visible but need
+**Build vehicle** is locked until every required input is ready. It runs the same
+placement check first unless the exact current configuration has already passed,
+then goes on to the result. Metadata and model advisories are visible but need
 no waiver in the default profile. Large workload reviews and warnings in an
 explicitly selected strict profile still require acknowledgment of the current
 plan. The action performs the full response
 evaluation and writes the result. Its progress bar covers the
-direction/frequency work, and **Cancel
-assembly** cooperatively stops before publication. A canceled or failed build
+direction/frequency work, and **Cancel** cooperatively stops before publication. A canceled or failed build
 keeps any existing output and removes its temporary artifact. An unchanged
 validated plan is reused at assembly time; any
 path, option, or source-file change invalidates it. Prepared base, surface,
@@ -1022,16 +1094,16 @@ paths, with magenta arrows for supplied outward point/line-endpoint normals.
 Lavender point arrows show the roll reference projected perpendicular to the
 normal—the solver-effective local `+x`/azimuth-zero direction. Arrow lengths
 are normalized and scaled from the non-vector scene extent for display only;
-they do not encode vector magnitude or alter validation. Preview Geometry omits
+they do not encode vector magnitude or alter validation. The view omits
 zero or parallel arrows instead of treating the preview as a validation pass;
-**Validate placements** reports those errors precisely.
+**Check placements** reports those errors precisely.
 For line paths, the preview can additionally draw signed frame arrows: `+t`
 follows the CSV head-to-tail order and `+b = +t × +n` identifies the coupon's
 signed across-gap axis. Reversing line order is therefore a physical change for
 an asymmetric response, not merely a display change.
 
-The viewer's collapsed **View options** controls can show axis ticks in meters,
-inches, or feet without changing the meter-valued CAD data. The body can be
+The viewer's **Display** controls can show axis ticks in meters,
+inches, millimeters, or feet without changing the meter-valued CAD data. The body can be
 drawn as **Solid**, **Solid + edges**, or **Wireframe**, with adjustable
 opacity. **Preview facet detail** limits Matplotlib to 4,000 (Fast), 12,000
 (Balanced), or 30,000 (High) sampled display facets. With **Faster rotation**
@@ -1039,11 +1111,10 @@ enabled, a body temporarily uses the Fast proxy while it is dragged and then
 returns to the selected detail. The status line reports displayed versus
 source facet counts.
 
-Use the always-visible **Preview layers** button to open the tree. Its **Show**
+Use the always-visible **Combine datasets** button to open the tree. Its **Show**
 controls and global **Show All** affect preview artists
 only. They do not include or exclude a feature from the electromagnetic
-assembly; that membership is controlled only by **Spatial Feature
-Configuration → Use**. A body mesh used for shadowing is likewise kept at full
+assembly; that membership is controlled only by **Use** in the parts list. A body mesh used for shadowing is likewise kept at full
 physics resolution even if its display is sampled or decimated. Display units, body
 style, opacity, facet detail, and faster rotation never reinterpret an input
 CSV/STL or modify placement validation, shadowing, or the assembled RCS.
@@ -1067,30 +1138,33 @@ The `.grim` extension identifies a data container, not the physical role of
 its contents. Assembly checks dimensional units, numerical power/phase
 consistency, polarization channels, and radar axes. A 2-D `sigma_2d`
 response cannot be used directly as a 3-D `sigma_3d` body; a suitable 2-D feature
-delta belongs in Line Features for expansion along its placement CSV.
+delta belongs in a line part for expansion along its placement CSV.
 Optional manifests describe each
 response ID to its installed-minus-clean sign, phase origin, local frame, host
 material and optional stack identity, frequency range, footprint, curvature/conical limits,
 and validation case IDs. These annotations are retained in provenance;
 they become requirements only in an explicitly selected strict profile. Placement skin
-distance is displayed in millimeters (stored as meters in recipes); the safe
+distance is displayed in inches (stored as meters in recipes); the safe
 controls cap phase error at 90 degrees and provide a one-click reset to the
 1 mm / 15 degree / 15 degree defaults.
 
 Shadowing is geometric blockage accelerated on the full source mesh; it
 does not add diffraction, creeping waves, or body-feature multiple scattering.
+Line shadow rays start just above the highest skin under each line piece, so a
+faceted curved surface does not hide the line lying on it. A straight segment
+with a constant normal on flat skin is traced once, with exact visible lengths;
+other segments use pieces of at most 1/20 wavelength.
 Assembly is a coherent first-order reduced model. Production confidence still
 requires representative clean/featured full-wave comparisons for each feature
 family and the intended host/material/curvature/aspect envelope.
 
-**Create / edit…** opens the point or line placement table. Add, duplicate,
+**Edit…** opens the point or line placement table. Add, duplicate,
 delete, and undo/redo rows; generate point rows/circles, distribute points by
 arclength along an open or closed path, or replace a line with
 ordered polyline vertices. Repeat the first vertex to close a boundary. Select
 rows for **Derive normals** (coordinates preserved) or **Snap + normals**
-(coordinates explicitly moved). Inspect the changes, save the CSV, then use
-**Preview geometry** and **Validate placements**. Double-click a visible point
-or line in the 3-D view to select it; selecting an editor row focuses its saved
+(coordinates explicitly moved). Inspect the changes and save the CSV. Click a visible point
+or line in the 3-D view to select its row; selecting an editor row focuses its saved
 preview. Unsaved coordinates are refreshed in 3-D after saving and previewing.
 The editor accepts at most 10,000 rows / 16 MiB and keeps bounded undo history.
 
@@ -1100,24 +1174,31 @@ quarter of the active skin tolerance; its azimuthal normal rotation is bounded
 by half the normal tolerance. The validation report records the actual mesh
 and topology. Explicit recipe shadow choices are retained.
 
-Under Review, **Exact stored study samples** accepts comma-separated frequency,
-azimuth, and elevation values; blank retains an entire axis. No interpolation
-is performed. Sampling warnings estimate phase changes caused by translated
-features; finer body/library samples are still required to resolve their
+**Checks and options → Frequencies and angles** accepts frequency, azimuth, and
+elevation values as a list or as `start:stop:step`; blank retains an entire axis. No interpolation
+is performed. A note says which steps would follow every lobe of parts far from
+the origin; finer body/library samples are still required to resolve their
 intrinsic angular or frequency structure.
 
-After saving, **Response comparison** opens body, feature-only, and coherent
-total RCS cuts. Select an exact frequency/elevation/channel, or add saved
-family-only and configuration variants. Feature RCS is `4π|ΔF|²`; it is not
-the dB difference between total and body. The optional right-hand axis shows
-that total-minus-body dB comparison separately. Cuts are streamed on a worker with
-bounded archive reads. Use the plot toolbar to save a figure. Advanced tree
+After saving, **Results** shows the RCS of the whole vehicle and of each part
+along azimuth, at an exact stored frequency, elevation and channel. A table ranks
+the parts by their average over the chosen angles, with peak and median, and says
+how the vehicle's average changes when a part is left out. A part is one wing, or
+all placements that share a response. Averages and medians are taken in m² and
+weighted by angle. The part curves are computed again from the built plan, on a
+worker, and are only shown when body and parts add up to the saved vehicle. The RCS
+of all added parts together is `4π|ΔF|²`; it is not the dB difference between total
+and body, which **Show the change from the body alone** draws instead. Saved results
+can be added for comparison. Use the plot toolbar to save a figure. Advanced tree
 builds likewise run on a cancellable worker with a capacity check. Their
-default is Strict axes. Intersect keeps only exact shared samples and the build
+default is Strict axes. Every mode matches the same azimuths numbered a turn apart,
+such as -180 to 180 and 0 to 360. Intersect keeps only exact shared samples and the build
 summary states "N of M samples kept" for each input; a lone `HV` label is
 matched to a lone `VH` label (reciprocity) and the alias is recorded, while an
 input holding both cross-pols is matched exactly. Interpolate is only for
-Power + children and resamples their power, never their I/Q. Untagged leaves
+Power + children and resamples their power, never their I/Q. It leaves out values
+beyond any input's range or in a hole of its sweep (two or more samples missing
+next to regular steps), and the build summary says how many. Untagged leaves
 default to Power +; a dataset tagged `combine_role=coherent` (including every
 GRIM coherent-subtract delta) defaults to Field +. The build summary also
 flags a Power + leaf that carries complete phase, a Field + contributor whose
@@ -1180,7 +1261,8 @@ HH plots in the same report instead of requiring a second export:
   3×2 layout. CDF shows the percentage of samples at or below each RCS level;
   exceedance shows the percentage at or above it. Both use empirical steps
   and a fixed 0–100% probability axis. Overlays use exact common azimuth
-  directions with equal sample weights, counting the periodic seam once.
+  directions with equal sample weights. A direction stored twice follows the
+  [azimuth rule](#azimuth-ranges-and-the-seam).
   Zero power remains in the population at negative infinity dB; invalid
   samples are excluded and noted on the panel. Frequencies are not pooled.
   Each statistical panel states its number of common azimuths and their range.
@@ -1189,7 +1271,8 @@ HH plots in the same report instead of requiring a second export:
   -180 to 180 and 0 to 360 axes share only 0 to 180, so apply **Wrap** in
   Plotting first to compare the full circle.
 - **Azimuth sector statistics**: summarize those common directions in
-  equal-width sectors starting at the common azimuth minimum. Choose mean
+  equal-width sectors starting at the common azimuth minimum. On a full circle
+  a look stored again at the end belongs to the first sector. Choose mean
   power, median power, maximum, or a nearest-rank percentile, and a sector
   width from 1° to 360°. Each statistic is calculated in linear power before
   conversion to the displayed dB unit. Empty sectors are gaps; zero-valued
@@ -1226,8 +1309,8 @@ Dataset rows can be dragged only to insertion positions; reordering preserves
 every row, check state, and stable dataset identity. Slide footer/page furniture
 is left to the selected PowerPoint master rather than duplicated by GRIM.
 Azimuth-band percentiles are sample-weighted across the finite common stored
-angles; the plot title reports the common sample count. Periodic endpoint
-aliases such as 0°/360° are counted once, and limits outside the dataset's
+angles; the plot title reports the common sample count. A direction stored
+twice, such as 0° and 360°, counts once, and limits outside the dataset's
 stored angular convention are rejected instead of silently reinterpreted.
 
 The report header matches the team slide standard: the title box is 11.82 in ×
@@ -1275,13 +1358,17 @@ rectangles retain their fixed coordinates. Report any desired coordinate
 changes after tuning the examples.
 
 Export writes to a staging file and replaces the requested output only after
-PowerPoint succeeds.
+PowerPoint succeeds. A report that is open in PowerPoint or read-only can't be
+replaced; GRIM says so before it starts. A slide title that is too long for its
+line gets a smaller font, in the preview as well as in the report.
 An existing output requires explicit replacement confirmation. The preview
 shows GRIM content on a white page; a custom template's theme and master
 graphics appear only in the exported PPTX, which should be reviewed before use.
 GRIM will not close while an export is running. Export closes only the temporary
 report presentation created by GRIM; presentations already open in PowerPoint
 and PowerPoint's application-level visibility and alert settings are preserved.
+That includes the template: GRIM works on a temporary copy of the saved file, so
+save your changes to the template before an export that should show them.
 GRIM never issues PowerPoint's application-wide **Quit** command.
 
 To save the report's images separately, select **Build preview**, then

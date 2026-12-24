@@ -20,6 +20,8 @@ from typing import Iterable, Literal, Sequence
 import numpy as np
 
 from GRIM_Backend.datasets.grid import RcsGrid
+from GRIM_Backend.datasets.periodic_azimuth import (
+    azimuth_period, count_once, distinct_directions, repeat_note, repeated_directions)
 from GRIM_Backend.plotting.sweep_analysis import reduce_power
 from GRIM_Backend.reports.report import PlotSeries, PlotSpec
 
@@ -311,24 +313,21 @@ def _exact_numeric_indices(
     values = np.asarray(axis, dtype=float).reshape(-1)
     order = np.argsort(values, kind="stable")
     sorted_values = values[order]
-    resolved: list[int] = []
-    for requested in requested_values:
-        requested = float(requested)
-        left = int(np.searchsorted(sorted_values, requested - tol, side="left"))
-        right = int(np.searchsorted(sorted_values, requested + tol, side="right"))
-        count = right - left
-        if count == 0:
+    wanted = np.asarray(requested_values, dtype=float).reshape(-1)
+    left = np.searchsorted(sorted_values, wanted - tol, side="left")
+    counts = np.searchsorted(sorted_values, wanted + tol, side="right") - left
+    for position in np.flatnonzero(counts != 1)[:1]:
+        requested, count = float(wanted[position]), int(counts[position])
+        if count <= 0:
             raise ValueError(
                 f"{axis_name} value {requested!r} is not present in dataset "
                 f"{dataset_name!r} within tolerance {tol:g}; no interpolation is performed."
             )
-        if count > 1:
-            raise ValueError(
-                f"{axis_name} value {requested!r} is ambiguous in dataset "
-                f"{dataset_name!r}: {count} samples fall within tolerance {tol:g}."
-            )
-        resolved.append(int(order[left]))
-    return np.asarray(resolved, dtype=int)
+        raise ValueError(
+            f"{axis_name} value {requested!r} is ambiguous in dataset "
+            f"{dataset_name!r}: {count} samples fall within tolerance {tol:g}."
+        )
+    return order[left].astype(int)
 
 
 def _numeric_intersection(axis_values: Sequence[np.ndarray], tol: float) -> tuple[float, ...]:
@@ -341,32 +340,16 @@ def _numeric_intersection(axis_values: Sequence[np.ndarray], tol: float) -> tupl
     if any(np.any(~np.isfinite(axis)) for axis in sorted_axes):
         raise ValueError("PowerPoint selector axes must contain only finite values.")
 
-    common: list[float] = []
-    previous_candidate: float | None = None
-    for candidate in sorted_axes[0]:
-        candidate = float(candidate)
-        if (
-            previous_candidate is not None
-            and math.isclose(
-                candidate,
-                previous_candidate,
-                rel_tol=0.0,
-                abs_tol=tol,
-            )
-        ):
-            continue
-        previous_candidate = candidate
-        # Every fixed-axis selector must resolve to exactly one value in every
-        # overlay. searchsorted keeps this O(N log N) rather than repeatedly
-        # scanning each dense axis for every candidate.
-        if all(
-            int(np.searchsorted(axis, candidate + tol, side="right"))
-            - int(np.searchsorted(axis, candidate - tol, side="left"))
-            == 1
-            for axis in sorted_axes
-        ):
-            common.append(candidate)
-    return tuple(common)
+    # Every fixed-axis selector must resolve to exactly one value in every
+    # overlay, its own included, so nearly equal values are left out.
+    candidates = sorted_axes[0]
+    common = np.ones(candidates.size, dtype=bool)
+    for axis in sorted_axes:
+        common &= (
+            np.searchsorted(axis, candidates + tol, side="right")
+            - np.searchsorted(axis, candidates - tol, side="left")
+        ) == 1
+    return tuple(candidates[common].tolist())
 
 
 def _text_intersection(axis_values: Sequence[np.ndarray]) -> tuple[str, ...]:
@@ -975,14 +958,13 @@ def _common_azimuths_in_band(
     angle_unit: str,
     tol: float,
 ) -> tuple[float, ...]:
-    """Return unique common directions in an inclusive, optionally wrapped band.
+    """Return common azimuths in an inclusive, optionally wrapped band, ascending.
 
     Band limits are expressed in the dataset's stored angular convention.  We
     deliberately reject limits outside that convention instead of silently
-    interpreting, for example, 350 degrees on a -180..180 axis.  If the stored
-    axis contains both representations of the periodic seam (0/360 or
-    -180/+180), the numerically greater representation wins so that the same
-    physical direction is never counted twice in a percentile.
+    interpreting, for example, 350 degrees on a -180..180 axis.  A direction
+    stored twice (0/360 or -180/+180) returns both samples if the band covers
+    it; ``periodic_azimuth`` then decides how each statistic uses them.
     """
 
     low, high = band
@@ -1009,23 +991,61 @@ def _common_azimuths_in_band(
         # A descending pair intentionally crosses the periodic azimuth seam;
         # e.g. 170 to -170 selects the narrow aft-looking sector.
         mask = (values >= low - tol) | (values <= high + tol)
-    selected = [float(value) for value in values[mask]]
-    if not selected:
+    period = 360.0 if angle_unit == "deg" else 2.0 * math.pi
+    for repeat, first in zip(*repeated_directions(values, period)):
+        mask[repeat] = mask[first] = mask[repeat] or mask[first]
+    selected = np.sort(values[mask])
+    if not selected.size:
         qualifier = "wrapped " if low > high else ""
         raise ValueError(
             f"The {qualifier}azimuth band [{_format_value(low)}, "
             f"{_format_value(high)}] contains no samples common to every "
             "selected dataset; band selection does not interpolate angles."
         )
+    return tuple(float(value) for value in selected)
 
-    period = 360.0 if angle_unit == "deg" else 2.0 * math.pi
-    ordered = np.sort(np.asarray(selected, dtype=float))
-    # Drop a sample when the same direction is stored again one turn later.
-    # Searching the sorted axis avoids comparing every pair of a dense sweep.
-    repeated = np.searchsorted(ordered, ordered + period + tol, side="right") > (
-        np.searchsorted(ordered, ordered + period - tol, side="left")
-    )
-    return tuple(float(value) for value in ordered[~repeated])
+
+def _power_once(power: np.ndarray, azimuths: np.ndarray, period: float) -> np.ndarray:
+    """Blank the second look of a direction wherever its first look is valid."""
+
+    return count_once(power, azimuths, period,
+                      valid=lambda look: np.isfinite(look) & (look >= 0.0))
+
+
+def repeated_look_warnings(
+    datasets: Sequence[NamedGrid | tuple[str, RcsGrid]],
+    *,
+    elevation: float,
+    polarization: PolarizationSelection,
+    frequencies: Sequence[float] | None = None,
+    azimuth_band: tuple[float, float] | None = None,
+    tol: float = 1.0e-6,
+) -> tuple[str, ...]:
+    """Report datasets whose two looks in one direction, 0 and 360, differ."""
+
+    selected = _coerce_named_grids(datasets)
+    available = get_plot_availability(selected, tol=tol, evaluate_phase=False)
+    azimuths = available.azimuths if azimuth_band is None else _common_azimuths_in_band(
+        available.azimuths, azimuth_band, angle_unit=available.azimuth_unit, tol=tol)
+    polarizations = _requested_polarizations(polarization, available.polarizations)
+    notes = []
+    for item in selected:
+        grid = item.grid
+        find = {"tol": tol, "dataset_name": item.name}
+        note = repeat_note(
+            grid,
+            np.sort(_exact_numeric_indices(grid.azimuths, azimuths, axis_name="azimuth", **find)),
+            [_exact_index(grid.elevations, elevation, axis_name="elevation", **find)],
+            slice(None) if frequencies is None else np.asarray(_exact_numeric_indices(
+                grid.frequencies, frequencies, axis_name="frequency", **find)),
+            [_exact_index(grid.polarizations, value, tol=0.0, axis_name="polarization",
+                          dataset_name=item.name) for value in polarizations],
+        )
+        if note:
+            notes.append(f"{item.name}: {note}")
+    if len(notes) > 3:
+        notes[3:] = [f"The same is true of {len(notes) - 3} more dataset(s)."]
+    return tuple(notes)
 
 
 def _power_percentile_columns(
@@ -1064,8 +1084,8 @@ def build_frequency_spec(
     With no band arguments, the result is the historical exact azimuth cut.
     When ``azimuth_band`` and ``azimuth_percentile`` are supplied, each plotted
     point is that percentile across the identical common stored azimuth
-    samples in the inclusive band.  Periodic seam aliases are counted once,
-    with the numerically greater stored representation taking precedence.
+    samples in the inclusive band.  A direction stored twice counts once: its
+    first stored sample is used, and the repeat only replaces a missing one.
     Magnitude percentiles are sample-weighted and calculated in linear power
     before conversion to the displayed RCS unit. Valid zero power contributes
     to the score. The default selects the nearest-rank sample;
@@ -1100,6 +1120,7 @@ def build_frequency_spec(
             dataset_name="selected overlays",
         )
         selected_band_azimuths: tuple[float, ...] = ()
+        band_directions = 0
     else:
         if azimuth is not None:
             raise ValueError(
@@ -1116,6 +1137,8 @@ def build_frequency_spec(
             angle_unit=native_azimuth_unit,
             tol=tol,
         )
+        band_period = azimuth_period(reference)
+        band_directions = len(distinct_directions(selected_band_azimuths, band_period))
     _exact_index(
         availability.elevations,
         elevation,
@@ -1187,19 +1210,21 @@ def build_frequency_spec(
                 frequency_values=native_frequencies,
             )
         else:
-            azimuth_indices = _exact_numeric_indices(
+            # In stored order, so that the first look of a direction is known.
+            azimuth_indices = np.sort(_exact_numeric_indices(
                 grid.azimuths,
                 selected_band_azimuths,
                 tol=tol,
                 axis_name="azimuth",
                 dataset_name=dataset.name,
-            )
+            ))
             raw_band = np.asarray(
                 source[azimuth_indices, elevation_index, :, polarization_index],
                 dtype=float,
             )[:, order]
             power_score = _power_percentile_columns(
-                raw_band, band_request[1], interpolate=azimuth_interpolate
+                _power_once(raw_band, grid.azimuths[azimuth_indices], band_period),
+                band_request[1], interpolate=azimuth_interpolate
             )
             if not np.any(np.isfinite(power_score)):
                 raise ValueError(
@@ -1230,7 +1255,7 @@ def build_frequency_spec(
             f"P{_format_value(percentile)} across {primary_angle_label} "
             f"[{_format_value(display_band[0])}, {_format_value(display_band[1])}] "
             f"{angle_unit}{wrap_label} "
-            f"({len(selected_band_azimuths)} common samples; linear power, {method_label})"
+            f"({band_directions} common samples; linear power, {method_label})"
         )
         azimuth_id = (
             f"band_{_format_value(display_band[0])}_"

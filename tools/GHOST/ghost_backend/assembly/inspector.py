@@ -33,12 +33,79 @@ def _stored_complex_sample(path, frequency, azimuth, elevation, cancel_check=lam
         _load_grim_sample,
         _canonical_3d_channel_indices,
         _require_linear_quantity,
+        in_assembly_polarization_basis,
     )
-    data = _load_grim_sample(path, frequency, azimuth, elevation, cancel_check)
+    data = in_assembly_polarization_basis(
+        _load_grim_sample(path, frequency, azimuth, elevation, cancel_check), "Inspector body")
     _require_linear_quantity(data, "Inspector body", "sigma_3d")
-    channels, indices = _canonical_3d_channel_indices(data["polarizations"], "Inspector body")
-    sample = np.asarray(data["_amp"][0, 0, 0, indices], complex)
+    channels, indices = _canonical_3d_channel_indices(
+        data["polarizations"], "Inspector body", cross_pol=False)
+    sample = np.asarray(data["_amp"][:, 0, 0, indices], complex)
+    sample = sample if azimuth is None else sample[0]
     return (sample, channels) if return_channels else sample
+
+
+def _in_radar_basis(feature, basis, channels):
+    """One part's field, (look, channel), in the channels of the saved result."""
+    matrix = np.empty((len(basis), 2, 2), complex)
+    matrix[:, 0, 0], matrix[:, 1, 1] = feature["F_vv"], feature["F_hh"]
+    matrix[:, 0, 1] = matrix[:, 1, 0] = feature["F_vh"]
+    radar = np.einsum("nai,nab,nbj->nij", basis, matrix, basis)
+    places = {"VV": (0, 0), "HH": (1, 1), "VH": (0, 1), "HV": (1, 0)}
+    return np.stack([radar[(slice(None), *places[channel])] for channel in channels], axis=-1)
+
+
+def part_cut(plan, frequency, elevation, cancel_check=lambda: False):
+    """Field of the body and of each part at every azimuth of one stored cut.
+
+    A part is one wing, or all placements that share a response. Returns
+    ``azimuths_deg``, the ``channels``, ``body`` and ``parts``, a list of
+    ``(kind, name, field)``. The fields are complex (azimuth, channel) arrays, and
+    the body and parts add up to the saved vehicle. The files behind the plan are
+    read again and not hashed, so compare the sum with the saved result.
+    """
+    from ghost_backend.assembly.expand_wing_sections import _CancelFlag
+    from ghost_backend.assembly.fields import (
+        _prepared_line_placements_at_frequency, radar_frame_basis, sum_features,
+    )
+    from ghost_backend.assembly.wings import bind_wings
+
+    grid = plan.radar_grid
+    azimuths = np.asarray(grid["azimuths_deg"], float)
+    stored, channels = _stored_complex_sample(
+        plan.base_path, frequency, None, elevation, cancel_check, return_channels=True)
+    with np.load(plan.base_path, allow_pickle=False) as base:
+        base_azimuths = np.asarray(base["azimuths"], float)
+    rows = np.searchsorted(base_azimuths, azimuths - 1e-10)
+    if np.any(rows >= len(base_azimuths)) or np.any(np.abs(base_azimuths[rows] - azimuths) > 1e-10):
+        raise ValueError("The body file no longer holds the azimuths of this result.")
+    directions, basis = radar_frame_basis(
+        azimuths, [elevation], grid["axis_az_deg"], grid["axis_el_deg"], grid.get("roll_deg", 0.0))
+    parts, frames = [], {}
+    # Bound to the whole grid, as the build is, then evaluated on this cut.
+    for name, expansion, _warnings in bind_wings(
+            plan.request, grid, abort_event=_CancelFlag([cancel_check])):
+        expansion.directions = directions
+        parts.append(("wing", name, expansion.field(
+            float(frequency), occluder=plan.occluder, cancel_check=cancel_check)))
+    for kind, placements, records, identifier in (
+            ("point", plan.point_placements, plan.point_records, "placement_id"),
+            ("line", plan.line_placements, plan.line_records, "line_id")):
+        dataset = {str(record[identifier]): str(record["dataset_id"]) for record in records}
+        groups = OrderedDict()
+        for placement in placements:
+            groups.setdefault(dataset[str(placement[identifier])], []).append(placement)
+        for name, group in groups.items():
+            lines = (_prepared_line_placements_at_frequency(group, float(frequency), {})
+                     if kind == "line" else ())
+            parts.append((kind, name, sum_features(
+                None, lines, directions, float(frequency), normal_fn=plan.surface_normal_fn,
+                points=group if kind == "point" else (), occluder=plan.occluder,
+                retain_feature_amplitudes=False, cancel_check=cancel_check,
+                _line_frame_cache=frames)["feature_amp_total"]))
+    return dict(azimuths_deg=azimuths, channels=channels, body=stored[rows],
+                parts=[(kind, name, _in_radar_basis(field, basis, channels))
+                       for kind, name, field in parts])
 
 
 class ContributionInspector:
@@ -56,6 +123,8 @@ class ContributionInspector:
             _prepared_line_placements_at_frequency,
             radar_frame_basis,
         )
+        from ghost_backend.assembly.expand_wing_sections import _CancelFlag
+        from ghost_backend.assembly.wings import bind_wings
         if not plan.prepared_plan_sha256 or feature_assembly_plan_sha256(plan) != plan.prepared_plan_sha256:
             raise ValueError("Assembly changed; validate it again before inspecting.")
         for source, expected in plan.prepared_source_sha256.items():
@@ -84,16 +153,18 @@ class ContributionInspector:
                               normal_fn=plan.surface_normal_fn, points=plan.point_placements,
                               occluder=plan.occluder, cancel_check=cancel_check,
                               retain_feature_amplitudes=True)
-        fields = []
-        for feature in result["feature_amps"]:
-            matrix = np.array([[feature["F_vv"][0], feature["F_vh"][0]],
-                               [feature["F_vh"][0], feature["F_hh"][0]]], complex)
-            radar = basis[0].T @ matrix @ basis[0]
-            channel_fields = {"VV": radar[0,0], "HH": radar[1,1],
-                              "VH": radar[0,1], "HV": radar[1,0]}
-            fields.append([channel_fields[channel] for channel in channels])
+        amplitudes, wing_labels = list(result["feature_amps"]), []
+        # Bound to the whole grid, as the build is, then evaluated at one look.
+        for name, expansion, _warnings in bind_wings(
+                plan.request, grid, abort_event=_CancelFlag([cancel_check])):
+            expansion.directions = directions
+            amplitudes.append(expansion.field(
+                float(frequency), occluder=plan.occluder, cancel_check=cancel_check))
+            wing_labels.append("Wing " + name)
+        fields = [_in_radar_basis(feature, basis, channels)[0] for feature in amplitudes]
         labels = (["Line "+str(item.get("line_id", i+1)) for i,item in enumerate(plan.line_placements)] +
-                  ["Point "+str(item.get("placement_id", i+1)) for i,item in enumerate(plan.point_placements)])
+                  ["Point "+str(item.get("placement_id", i+1)) for i,item in enumerate(plan.point_placements)] +
+                  wing_labels)
         output = dict(body=body, fields=np.asarray(fields, complex).reshape(-1, len(channels)),
                       polarizations=channels, labels=labels, key=key)
         for source, expected in plan.prepared_source_sha256.items():

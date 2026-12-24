@@ -160,7 +160,6 @@ class InterferenceInspector(QWidget):
         self._thread.started.connect(self._worker.run)
         self._worker.done.connect(receiver)
         self._worker.done.connect(self._thread.quit)
-        self._thread.finished.connect(self._worker.deleteLater)
         self._thread.finished.connect(self._stopped)
         self.evaluate.setEnabled(False)
         self.family_study.setEnabled(False)
@@ -268,7 +267,7 @@ class InterferenceInspector(QWidget):
 
     def _stopped(self):
         self._thread.deleteLater()
-        self._thread = None
+        self._thread = self._worker = None
         self.evaluate.setEnabled(True)
         self.family_study.setEnabled(True)
 

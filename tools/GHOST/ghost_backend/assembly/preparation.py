@@ -77,8 +77,9 @@ def capture_assembly_sources(request, *, cancel_check=None, progress_callback=No
     coordinate_scale = _required_unit_scale(
         request.coordinate_units,
         label="coordinate_units",
-        used_for="a point or line placement CSV",
-    ) if request.point_locations_csv is not None or request.line_locations_csv is not None else 1.0
+        used_for="a placement CSV or a wing",
+    ) if (request.point_locations_csv is not None or request.line_locations_csv is not None
+          or request.wings) else 1.0
     surface_scale: 'Optional[float]' = None
     if request.surface_mesh is not None:
         surface_scale = _required_unit_scale(
@@ -195,6 +196,8 @@ def prepare_assembly_placements(request, sources: 'AssemblySources', *, embedded
         to_axis_frame,
         validate_normal_tolerance,
     )
+    from ghost_backend.assembly.wings import active_wings
+    wings = active_wings(request)
     skin_limit, wavelength = compute_skin_limit(grid["frequencies_ghz"], skin_tol_m=request.skin_tol_m, skin_phase_tol_deg=request.skin_phase_tol_deg)
     normal_tolerance = validate_normal_tolerance(request.normal_tol_deg)
     auto_shadow_report = None
@@ -216,7 +219,7 @@ def prepare_assembly_placements(request, sources: 'AssemblySources', *, embedded
 
 
         mesh_topology_report = surface.topology_report
-    elif embedded_grid is not None and sources.active_features and request.shadow:
+    elif embedded_grid is not None and (sources.active_features or wings) and request.shadow:
         triangles, auto_shadow_report = bor_shadow_triangles(profile, max_sag_m=skin_limit/4, normal_tolerance_deg=max(normal_tolerance/2, 1e-6))
         surface = TriangleSurface(triangles)
         surface_triangles_cad_m = triangles @ CAD2AXIS
@@ -229,13 +232,10 @@ def prepare_assembly_placements(request, sources: 'AssemblySources', *, embedded
         )
     if request.shadow and sources.active_features and surface is None:
         raise ValueError("shadow=True requires surface_mesh.")
-    if surface is not None and sources.active_features and not request.shadow:
+    if surface is not None and (sources.active_features or wings) and not request.shadow:
         pre_validation_warnings.append(
-            "Geometric body shadowing is OFF while a body mesh is selected. "
-            "Hidden point and line features are not occlusion-tested and can "
-            "contribute at full modeled amplitude whenever they are front-face "
-            "illuminated. Enable body shadowing for vehicle placement work, or "
-            "retain this setting for an intentional no-shadow study."
+            "The body does not hide the parts behind it, because that setting is off. "
+            "Parts on its far side count in full at looks that cannot see them."
         )
     if cancel_check is not None and cancel_check():
         raise InterruptedError("Feature placement validation canceled.")

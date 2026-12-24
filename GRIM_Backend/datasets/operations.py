@@ -48,6 +48,17 @@ def operation_events(grid):
         return []
 
 
+def operation_notes(grid, source=None):
+    """What the engineer should know about the azimuths an operation used.
+
+    Covers the latest operation, or every one since ``source``.
+    """
+    first = -1 if source is None else len(operation_events(source))
+    recorded = (event.get("effective_parameters") for event in operation_events(grid)[first:])
+    return [f"{prefix}{effective[key]}" for effective in recorded if isinstance(effective, dict)
+            for key, prefix in (("azimuth_sector", "Azimuth "), ("repeated_azimuth", "")) if effective.get(key)]
+
+
 def operation_recorded_here(grid):
     """Whether this particular result already owns its core history entry."""
     return getattr(grid, "_operation_recorded_output", None) == id(grid)

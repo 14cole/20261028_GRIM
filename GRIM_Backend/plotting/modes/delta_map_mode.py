@@ -9,12 +9,14 @@ from matplotlib import colormaps
 from matplotlib.colors import Normalize
 
 from . import common
+from GRIM_Backend.datasets.reduction_workspace import workspace_array
 from GRIM_Backend.plotting.image_grid import axis_support, image_grid, native_sample_width
+from GRIM_Backend.plotting.requests import PlotRequest, check_cancel
 
 
 AXES = ("azimuth", "elevation", "frequency")
 AXIS_ATTRIBUTES = {"azimuth": "azimuths", "elevation": "elevations", "frequency": "frequencies"}
-MAX_DELTA_CELLS = common.MAX_IMAGE_CELLS
+PLANE_RAM_BYTES = 64 * 1024**2  # larger planes map to the working folder
 MAX_CELL_LABELS = 200
 
 
@@ -37,9 +39,30 @@ class DeltaMap:
     x_width: float = 1.
     y_width: float = 1.
 
-    @property
+    @cached_property
     def valid_count(self):
         return int(np.count_nonzero(np.isfinite(self.delta_db)))
+
+    @cached_property
+    def peak(self):
+        """Largest finite |A - B|, or NaN without paired samples."""
+        limits = common.finite_data_limits([self.delta_db])
+        return max(abs(limits[0]), abs(limits[1])) if limits else np.nan
+
+    @property
+    def reduced(self):
+        return common.image_requires_decimation(self.x.size, self.y.size)
+
+    @cached_property
+    def display(self):
+        """Cell edges and drawn values; a large slice keeps each block's largest |A - B|."""
+        return self.display_grid()
+
+    def display_grid(self, cancel=None):
+        columns, rows = common._bounded_image_shape(
+            self.x.size, self.y.size, max_side=common.MAX_IMAGE_SIDE, max_cells=common.MAX_IMAGE_CELLS)
+        return image_grid(self.x, self.y, self.delta_db, x_width=self.x_width, y_width=self.y_width,
+                          target_shape=(rows, columns), signed=True, cancel=cancel)
 
     @cached_property
     def x_support(self):
@@ -71,7 +94,8 @@ def _matches(reference, dataset, axis, requested):
 
 
 def prepare(datasets, *, reference, selections, polarization,
-            x_axis="azimuth", y_axis="frequency"):
+            x_axis="azimuth", y_axis="frequency", cancel=None):
+    """Matched native levels, their difference and its display grid, without Qt."""
     if len(datasets) != 2:
         raise ValueError("Delta Map requires exactly two datasets")
     if x_axis not in AXES or y_axis not in AXES or x_axis == y_axis:
@@ -87,10 +111,7 @@ def prepare(datasets, *, reference, selections, polarization,
     if coordinates[fixed_axis].size != 1:
         raise ValueError(f"Delta Map requires exactly one fixed {fixed_axis} value")
     x, y = coordinates[x_axis], coordinates[y_axis]
-    if int(x.size) * int(y.size) > MAX_DELTA_CELLS:
-        raise ValueError(
-            f"Delta Map is limited to {MAX_DELTA_CELLS:,} cells; reduce the axis selections"
-        )
+    shape = (y.size, x.size)
     levels = []
     for name, dataset in datasets:
         pol = np.flatnonzero(np.asarray(dataset.polarizations) == polarization)
@@ -99,21 +120,25 @@ def prepare(datasets, *, reference, selections, polarization,
         matched = {axis: _matches(reference, dataset, axis, coordinates[axis]) for axis in AXES}
         if matched[fixed_axis][1].size != 1:
             raise ValueError(f"{name}: no matching fixed {fixed_axis} sample")
-        plane = np.full((y.size, x.size), np.nan)
+        plane = workspace_array(shape, float, ram_limit_bytes=PLANE_RAM_BYTES)
+        plane[:] = np.nan
         xp, xi = matched[x_axis]
         yp, yi = matched[y_axis]
-        if xp.size and yp.size:
+        rows = max(1, common.REDUCTION_BLOCK_CELLS // max(1, xp.size))
+        for start in range(0, yp.size if xp.size else 0, rows):
+            check_cancel(cancel)
+            block = yi[start:start + rows]
             # Two broadcast index vectors plus scalar fixed/polarization indices
             # gather only the selected 2-D plane, regardless of storage axis order.
             key = [None, None, None, int(pol[0])]
             key[AXES.index(x_axis)] = xi[None, :]
-            key[AXES.index(y_axis)] = yi[:, None]
+            key[AXES.index(y_axis)] = block[:, None]
             key[AXES.index(fixed_axis)] = int(matched[fixed_axis][1][0])
             power = np.asarray(dataset.power[tuple(key)], dtype=float)
             if x_axis == "frequency":
                 frequency = np.asarray(dataset.frequencies)[xi][None, :]
             elif y_axis == "frequency":
-                frequency = np.asarray(dataset.frequencies)[yi][:, None]
+                frequency = np.asarray(dataset.frequencies)[block][:, None]
             else:
                 frequency = float(dataset.frequencies[key[2]])
             # No artificial floor: zeros, negatives, and absent values do not
@@ -121,12 +146,10 @@ def prepare(datasets, *, reference, selections, polarization,
             with np.errstate(divide="ignore", invalid="ignore", over="ignore"):
                 db = dataset.linear_to_default_db(power, frequency_value=frequency, eps=0.0)
             db = np.where(np.isfinite(power) & (power > 0) & np.isfinite(db), db, np.nan)
-            plane[np.ix_(yp, xp)] = db
+            plane[np.ix_(yp[start:start + rows], xp)] = db
         levels.append(plane)
-    delta = levels[0] - levels[1]
-    if not np.any(np.isfinite(delta)):
-        raise ValueError("No paired finite positive samples for the selected Delta Map slice")
-    return DeltaMap(x, y, levels[0], levels[1], delta, x_axis, y_axis,
+    delta = np.subtract(*levels, out=workspace_array(shape, float, ram_limit_bytes=PLANE_RAM_BYTES))
+    result = DeltaMap(x, y, levels[0], levels[1], delta, x_axis, y_axis,
                     fixed_axis, float(coordinates[fixed_axis][0]), str(polarization),
                     tuple(str(name) for name, _ in datasets),
                     str(datasets[0][1].default_log_unit()),
@@ -134,6 +157,12 @@ def prepare(datasets, *, reference, selections, polarization,
                     {axis: common.axis_unit(reference, axis) for axis in AXES},
                     native_sample_width(reference, reference, x_axis),
                     native_sample_width(reference, reference, y_axis))
+    if not result.valid_count:
+        raise ValueError("No paired finite positive samples for the selected Delta Map slice")
+    check_cancel(cancel)
+    result.peak  # measured here so that drawing never scans the native slice
+    result.display = result.display_grid(None if cancel is None else lambda: check_cancel(cancel))
+    return result
 
 
 def cell_edges(values):
@@ -180,24 +209,25 @@ def set_colormap(mesh, name):
 def draw(figure, axes, result, *, limit=None, show_values=False, show_colorbar=True, colormap="turbo"):
     """Render real coordinate cells with symmetric limits around zero."""
     if limit is None:
-        limit = max(float(np.nanmax(np.abs(result.delta_db))), 0.1)
+        limit = max(float(result.peak), 0.1)
     limit = float(limit)
     if not np.isfinite(limit) or limit <= 0:
         raise ValueError("Delta color limit must be finite and greater than zero")
     cmap = colormaps[colormap].with_extremes(bad="#888888")
-    xe, ye, display = image_grid(result.x, result.y, result.delta_db,
-                                x_width=result.x_width, y_width=result.y_width)
+    xe, ye, display = result.display
     mesh = axes.pcolormesh(xe, ye,
                           np.ma.masked_invalid(display), shading="flat",
                           cmap=cmap, norm=Normalize(-limit, limit), rasterized=True)
     mesh._grim_rectilinear_data = (xe, ye, np.ma.masked_invalid(display))
+    mesh._grim_display_reduced = result.reduced
     axes.grid(False)
     axes.set_xlabel(f"{result.axis_names[result.x_axis]} ({result.axis_units[result.x_axis]})")
     axes.set_ylabel(f"{result.axis_names[result.y_axis]} ({result.axis_units[result.y_axis]})")
     name = result.axis_names[result.fixed_axis]
     axes.set_title(f"Delta Map: A - B (dB) | {name} {result.fixed_value:g} "
                    f"{result.axis_units[result.fixed_axis]} | {result.polarization}\n"
-                   f"{result.valid_count:,}/{result.delta_db.size:,} paired cells; gray = unavailable",
+                   f"{result.valid_count:,}/{result.delta_db.size:,} paired cells; gray = unavailable"
+                   + ("; each pixel = largest |A - B| in its block" if result.reduced else ""),
                    fontsize=10)
     axes._grim_delta_map = result
     axes.format_coord = lambda x, y: cell_text(result, x, y) or ""
@@ -212,7 +242,7 @@ def draw(figure, axes, result, *, limit=None, show_values=False, show_colorbar=T
     set_colormap(mesh, colormap)
     colorbar = None
     if show_colorbar:
-        extends = "both" if np.any(np.abs(result.delta_db[np.isfinite(result.delta_db)]) > limit) else "neither"
+        extends = "both" if result.peak > limit else "neither"
         colorbar = figure.colorbar(mesh, ax=axes, extend=extends)
         colorbar.set_label("A - B (dB)")
     return mesh, colorbar
@@ -226,7 +256,7 @@ def render(self):
     controls.setVisible(True)
 
     def blocked(message):
-        self._clear_plot()
+        self._clear_plot(keep_annotations=True)
         controls.show()
         self.hover_readout.setText("No Delta Map for the current selection.")
         self.status.showMessage(f"Delta Map: {message}")
@@ -255,12 +285,36 @@ def render(self):
     if controls.reversed:
         datasets = list(reversed(datasets))
     options = controls.options()
-    try:
-        result = prepare(datasets, reference=reference, selections=selections,
-                         polarization=pol, x_axis=options["x_axis"], y_axis=options["y_axis"])
-    except ValueError as exc:
-        blocked(str(exc))
-        return
+
+    def compute(cancel):
+        try:
+            return prepare(datasets, reference=reference, selections=selections, polarization=pol,
+                           x_axis=options["x_axis"], y_axis=options["y_axis"], cancel=cancel)
+        except ValueError as exc:
+            return exc
+
+    def record():
+        self._record_python_plot("delta_map", datasets_override=datasets, resolved={
+            "azimuths": list(selections["azimuth"]), "elevations": list(selections["elevation"]),
+            "frequencies": list(selections["frequency"]), "polarization": pol,
+            "phase": False, "scale": "dbsm", "delta_options": options,
+            "show_colorbar": self.chk_colorbar.isChecked(),
+        }, emit=False)
+
+    def publish(result):
+        if isinstance(result, ValueError):
+            blocked(str(result))
+            return
+        _display(self, result, options)
+        record()
+
+    cells = len(selections[options["x_axis"]]) * len(selections[options["y_axis"]])
+    return self._submit_plot_preparation(
+        PlotRequest("delta_map", reference, ()), compute, publish, cells=cells, record=record)
+
+
+def _display(self, result, options):
+    controls = self.delta_map_controls
     self._remove_colorbar()
     self._release_native_plot_samples()
     self.plot_figure.clear()
@@ -297,9 +351,4 @@ def render(self):
     self.plot_canvas.draw_idle()
     note = " Cell labels are hidden above 200 cells." if options["show_values"] and result.delta_db.size > MAX_CELL_LABELS else ""
     self.status.showMessage(f"Delta Map updated: {result.valid_count:,}/{result.delta_db.size:,} paired cells; A - B in dB.{note}")
-    self._record_python_plot("delta_map", datasets_override=datasets, resolved={
-        "azimuths": list(selections["azimuth"]), "elevations": list(selections["elevation"]),
-        "frequencies": list(selections["frequency"]), "polarization": pol,
-        "phase": False, "scale": "dbsm", "delta_options": options,
-        "show_colorbar": self.chk_colorbar.isChecked(),
-    }, emit=False)
+    self._refresh_display_reduction_notice()

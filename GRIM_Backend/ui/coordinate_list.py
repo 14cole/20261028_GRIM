@@ -220,7 +220,10 @@ class CoordinateListView(QListView):
         return -1 if item is None else int(item._row)
 
     def selected_rows(self):
-        return sorted(index.row() for index in self.selectionModel().selectedIndexes())
+        # Every row is selectable, so the ranges hold the selection. Listing the
+        # indexes instead asks the model for the flags of each row.
+        return sorted({row for block in self.selectionModel().selection()
+                       for row in range(block.top(), block.bottom() + 1)})
 
     def selectedItems(self):
         return [CoordinateItem(self, row) for row in self.selected_rows()]

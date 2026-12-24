@@ -17,6 +17,7 @@ from dataclasses import dataclass, field
 
 import numpy as np
 
+from GRIM_Backend.datasets import periodic_azimuth
 from GRIM_Backend.datasets.result_storage import configure_working_folder, working_folder
 
 
@@ -29,8 +30,6 @@ MAX_WATERFALL_PANELS = 24
 MAX_IMAGE_SIDE = 2_048
 MAX_IMAGE_CELLS = 2_000_000
 MAX_TOTAL_IMAGE_CELLS = 8_000_000
-MAX_SYNC_SLICE_CELLS = 4_000_000
-MAX_SYNC_TOTAL_CELLS = 16_000_000
 MAX_EXPLICIT_TICKS = 200
 
 
@@ -117,7 +116,6 @@ class NativeSamples:
                 check = x[max(0, start - 1):stop]
                 result.x_monotonic = result.x_monotonic and bool(
                     np.all(np.isfinite(check)) and np.all(np.diff(check) >= 0))
-            result.values.flush()
         except Exception:
             result.close()
             raise
@@ -1011,34 +1009,6 @@ def validate_aggregate_image_cells(
     )
 
 
-def validate_synchronous_plot_workload(
-    *,
-    operation: str,
-    peak_slice_cells: int,
-    total_cells: int,
-    max_slice_cells: int = MAX_SYNC_SLICE_CELLS,
-    max_total_cells: int = MAX_SYNC_TOTAL_CELLS,
-) -> None:
-    """Bound NumPy work that still executes on the Qt GUI thread.
-
-    These renderers use advanced indexing and exact medians, both of which can
-    allocate several temporaries per source cell.  The preflight is deliberately
-    expressed in cells rather than guessed bytes so it remains conservative for
-    either float or complex datasets.
-    """
-
-    peak_slice_cells = int(peak_slice_cells)
-    total_cells = int(total_cells)
-    if peak_slice_cells <= int(max_slice_cells) and total_cells <= int(max_total_cells):
-        return
-    raise ValueError(
-        f"{operation} selection requires a {peak_slice_cells:,}-cell working slice "
-        f"and {total_cells:,} total source cells (limits {int(max_slice_cells):,} "
-        f"and {int(max_total_cells):,}); crop/slice the dataset or select fewer "
-        "axis values before plotting"
-    )
-
-
 def finite_data_limits(arrays) -> tuple[float, float] | None:
     """Return global finite limits without concatenating display arrays."""
 
@@ -1058,17 +1028,19 @@ def finite_data_limits(arrays) -> tuple[float, float] | None:
     return lower, upper
 
 
-def block_max_image(values, row_starts, column_starts, *, cancel=None):
+def block_max_image(values, row_starts, column_starts, *, cancel=None, signed=False):
     """Exact block maxima with scratch space independent of native image size.
 
     A reduction over one complete axis can itself allocate a nearly native-size
     intermediate for a long, narrow image. Reduce bounded tiles into the final
     blocks instead. NaNs are ignored only when the block has a valid sample.
+    ``signed`` keeps the value farthest from zero, for differences.
     """
     values = np.asarray(values)
     rows, columns = values.shape
     row_starts, column_starts = np.asarray(row_starts), np.asarray(column_starts)
     output = np.full((len(row_starts), len(column_starts)), np.nan)
+    lowest = np.full_like(output, np.nan) if signed else None
     width = min(columns, max(1, int(np.sqrt(REDUCTION_BLOCK_CELLS))))
     height = max(1, REDUCTION_BLOCK_CELLS // max(1, width))
     for first_row in range(0, rows, height):
@@ -1086,7 +1058,10 @@ def block_max_image(values, row_starts, column_starts, *, cancel=None):
             tile = values[first_row:stop_row, first_column:stop_column]
             reduced = np.fmax.reduceat(np.fmax.reduceat(tile, local_rows, axis=0), local_columns, axis=1)
             np.fmax(output[ri:rj, ci:cj], reduced, out=output[ri:rj, ci:cj])
-    return output
+            if signed:
+                reduced = np.fmin.reduceat(np.fmin.reduceat(tile, local_rows, axis=0), local_columns, axis=1)
+                np.fmin(lowest[ri:rj, ci:cj], reduced, out=lowest[ri:rj, ci:cj])
+    return output if lowest is None else np.where(output >= -lowest, output, lowest)
 
 
 def decimate_image(x_values, y_values, image, *, max_side=None, max_cells=None, cancel=None):
@@ -1206,14 +1181,12 @@ class Sector:
 
     def contains(self, values) -> np.ndarray:
         values = np.asarray(values, dtype=float)
-        eps = 1.0e-9 * self.period
+        eps = periodic_azimuth.tolerance(self.period)
         if self.modular:
-            if self.width >= self.period - eps:
-                return np.isfinite(values)
-            offset = np.mod(values - self.start + eps, self.period) - eps
-        else:
-            offset = values - self.start
-            offset = np.where(offset >= -eps, offset, np.inf)
+            return periodic_azimuth.in_interval(
+                values, self.start, self.start + self.width, self.period, closed=self.closed)
+        offset = values - self.start
+        offset = np.where(offset >= -eps, offset, np.inf)
         if self.closed:
             return offset <= self.width + eps
         return offset < self.width - eps
@@ -1297,15 +1270,8 @@ def parse_sectors(text: str, selected, *, period: float = 360.0) -> list[Sector]
         start, stop = (number(value) for value in bounds)
         if start == stop:
             raise ValueError(f"sector {part!r} is empty")
-        width = float(np.mod(stop - start, period))
-        # Unit conversion can leave a full revolution just above or below an
-        # exact multiple of the period. Keep that a full sector, not a sliver.
-        eps = 1.0e-9 * period
-        full_turn = abs(stop - start) >= period - eps and (
-            width <= eps or period - width <= eps
-        )
         sectors.append(Sector(
-            start, period if full_turn else width, period, stop_value=stop,
+            start, periodic_azimuth.interval_width(start, stop, period), period, stop_value=stop,
         ))
     if len(sectors) > MAX_SECTORS:
         raise ValueError(f"{len(sectors)} sectors requested (limit {MAX_SECTORS})")
