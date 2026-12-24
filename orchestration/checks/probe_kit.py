@@ -44,7 +44,7 @@ class Probe:
         self.tree = pathlib.Path(sys.argv[1]).resolve()
         self.out = pathlib.Path(sys.argv[2]).resolve()
         self.out.mkdir(parents=True, exist_ok=True)
-        self.work = pathlib.Path(tempfile.mkdtemp(prefix=f'probe-{name}-'))
+        self.work = pathlib.Path(tempfile.mkdtemp(prefix=f'probe-{name}-')).resolve()     # Windows may shorten it
         self.numbers, self.texts, self.checks = {}, {}, {}
         self.problems, self.dialogs, self.seconds = [], [], {}
         self.warned = set()

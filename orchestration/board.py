@@ -4,6 +4,7 @@
   board.py inbox            list enrollments and submissions not handled yet
   board.py take ID [TITLE]  record one comment: an enrollment, or a submission
                             after checking its commit against GitHub
+  board.py revise UPD ID    the same for a comment that replaces an update's commit
   board.py handled ID...    mark other comment IDs as handled
   board.py render           write BOARD.md from board.json
   board.py publish          render, then update the issue
@@ -117,7 +118,7 @@ def heading(body):
     return plain(re.sub(r'^\w+ (\d+ of \d+): ', r'\1: ', match.group(1)), 140) if match else ''
 
 
-def take(state, number, title):
+def take(state, number, title, revises=None):
     repo = state['repo']
     comment = json.loads(gh(f'repos/{repo}/issues/comments/{number}'))
     if comment['user']['login'] != state['owner'] or not comment['issue_url'].endswith(f"/issues/{state['issue']}"):
@@ -139,11 +140,18 @@ def take(state, number, title):
         if not on_branch:
             raise SystemExit(f'{sha} is not on {branch}')
         who = next((e for e in state['enrolled'] if e['branch'] == branch), None)
-        ident = f"UPD-{len(state['submissions']) + 1:03d}"
-        state['submissions'].append({
-            'id': ident, 'area': who['area'] if who else '?', 'title': title or heading(comment['body']) or plain(data['What changes for the user'], 120),
-            'session': who['session'] if who else '?', 'branch': branch, 'sha': sha, 'state': 'Submitted',
-            'next': 'Checks', 'comment': number, 'base': gap['merge_base_commit']['sha']})
+        now = {'branch': branch, 'sha': sha, 'state': 'Submitted', 'next': 'Checks', 'comment': number,
+               'base': gap['merge_base_commit']['sha']}
+        if revises:
+            ident, entry = revises, next(e for e in state['submissions'] if e['id'] == revises)
+            if entry['branch'] != branch or entry['state'] == 'Merged':
+                raise SystemExit(f"{revises} is {entry['state']!r} on {entry['branch']}")
+            entry.update(now)
+        else:
+            ident = f"UPD-{len(state['submissions']) + 1:03d}"
+            state['submissions'].append({
+                'id': ident, 'area': who['area'] if who else '?', 'session': who['session'] if who else '?',
+                'title': title or heading(comment['body']) or plain(data['What changes for the user'], 120), **now})
         state['waiting'] = [w for w in state['waiting'] if w['branch'] != branch]
         print(ident, branch, sha, f"starts from {gap['merge_base_commit']['sha'][:8]}, {gap['ahead_by']} commits, "
               f"{gap['behind_by']} behind main", '' if head == sha else f'| branch has moved on to {head[:8]}',
@@ -180,6 +188,8 @@ def main(argv):
         return inbox(state)
     if command == 'take':
         return take(state, int(argv[1]), ' '.join(argv[2:]))
+    if command == 'revise':
+        return take(state, int(argv[2]), '', argv[1])
     if command == 'handled':
         state['handled_comments'] = sorted(set(state['handled_comments']) | {int(x) for x in argv[1:]})
         return save(state)

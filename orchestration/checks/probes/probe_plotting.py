@@ -11,6 +11,7 @@ from probe_kit import Probe, point_targets
 import csv
 import json
 import re
+import time
 import numpy as np
 
 p = Probe('plotting')
@@ -970,11 +971,17 @@ with p.step('markers'):
     switch('markers', False)
 
 # --- stepping through a parameter -----------------------------------------------------------------
-def slide(steps=1):
-    """Press Next on the parameter slider and wait for each plot."""
+def slide(steps=1, repaint=False):
+    """Press Next on the parameter slider and wait for each plot, then a moment as a person does.
+
+    A repaint within 40 ms after the click puts the slider back on main, so the click is lost."""
     bar, known = w.plot_slider, len(p.problems)
     for _ in range(steps):
+        quiet = time.time() + .15
+        p.pump(lambda: time.time() > quiet)
         bar.btn_next.click()
+        if repaint:
+            w.plot_canvas.draw()
         p.pump(lambda: len(p.problems) > known or not (
             bar._debounce.isActive() or getattr(w, '_slider_request', None)), what='the slider')
 
@@ -1023,6 +1030,10 @@ with p.step('parameter slider and sweep export'):
     record('cut three slider steps on')
     p.text('slider three steps on', bar.value_label.text())
     agree('the slider draws the next samples', curves()[0][1], db(power(TARGETS[CLEAR, EL0, F10 + 3, VV])))
+    slide(repaint=True)
+    p.value('slider rows moved by a click with a repaint right after it', w.list_freq.row(w.list_freq.selectedItems()[0]) - F10 - 3)
+    choose(f=float(F[F10 + 3]))
+    press('azimuth_rect')
     done = export_sweep(40)
     p.text('sweep export', ' '.join(str(done[key]) for key in ('status', 'plot_mode', 'axis', 'unit', 'datasets')))
     p.text('sweep export frames', frames(done))
