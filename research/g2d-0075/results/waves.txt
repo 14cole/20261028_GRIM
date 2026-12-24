@@ -1,0 +1,9 @@
+waves cases 510 native used 510
+  native error worst ['2.68e-14 m=260 |x|=60 turn=0', '2.50e-14 m=62 |x|=60 turn=0', '1.17e-14 m=2 |x|=25 turn=0']
+  python error worst ['2.68e-14 m=260 |x|=60 turn=0', '2.50e-14 m=62 |x|=60 turn=0', '1.17e-14 m=2 |x|=25 turn=0']
+  native-python worst ['0.00e+00 m=1 |x|=1e-09 turn=0', '0.00e+00 m=1 |x|=1e-09 turn=-0.02', '0.00e+00 m=1 |x|=1e-09 turn=-0.4']
+  native worse than twice python by >1e-15: 0
+
+real	0m36.782s
+user	0m30.156s
+sys	0m0.052s

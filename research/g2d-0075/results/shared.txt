@@ -1,0 +1,6 @@
+shared routes {'native': 611, 'graded': 288, 'refused': 1}
+  S native worst [('3.0e-15', 'angle 3.1 ratio 2.6 order 64 kr 4.78e-06 arg -0.80'), ('2.3e-15', 'angle 3.1 ratio 0.34 order 64 kr 2.75e-06 arg 0.00'), ('2.3e-15', 'angle 3.1 ratio 1.1 order 36 kr 2 arg -0.01')] median 4.2e-16
+  S python worst [('6.6e-16', 'angle 3.1 ratio 1.2 order 64 kr 0.000668 arg -1.55'), ('6.4e-16', 'angle 1.2 ratio 0.77 order 20 kr 2 arg 0.00'), ('6.0e-16', 'angle 3.1 ratio 1 order 20 kr 2 arg 0.00')] median 2.0e-16
+  D native worst [('2.0e-15', 'angle 0.88 ratio 0.92 order 64 kr 0.474 arg -0.01'), ('1.4e-15', 'angle 0.74 ratio 1.1 order 36 kr 2 arg -1.55'), ('1.3e-15', 'angle 1.6 ratio 0.43 order 36 kr 0.15 arg -1.55')] median 9.8e-18
+  D python worst [('4.7e-16', 'angle 1 ratio 0.73 order 36 kr 2 arg -1.55'), ('3.7e-16', 'angle 1.8 ratio 2.7 order 12 kr 2 arg -0.01'), ('3.4e-16', 'angle 1.9 ratio 2.6 order 64 kr 3.45e-05 arg 0.00')] median 6.1e-18
+  native worse than 3x python and >1e-13: S 0 D 0

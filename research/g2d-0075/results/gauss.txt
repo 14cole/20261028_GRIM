@@ -1,0 +1,5 @@
+gauss 60 random contractions: worst error relative to summed magnitudes 1.48e-15
+
+real	0m1.161s
+user	0m1.060s
+sys	0m0.047s
