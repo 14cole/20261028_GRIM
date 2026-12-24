@@ -1,6 +1,12 @@
 {
- "suite": {"version": ["main"], "part": ["probes"], "seconds": [420], "limit": [1500],
-           "kinds": ["sum,sum,sum,sum,sum,sum", "image,image,image,image,image,image", "open,open,open,open,open,open"]},
+ "suite": {"include": [
+  {"version": "main+window_freeze/tried_fix.diff", "part": "probes", "only": "freeze", "seconds": 420, "limit": 1500, "kinds": "open,open,open,open,open,open"},
+  {"version": "main+window_freeze/tried_fix.diff", "part": "probes", "only": "freeze", "seconds": 421, "limit": 1500, "kinds": "open,open,open,sum,sum,sum"},
+  {"version": "main+window_freeze/tried_fix.diff", "part": "probes", "only": "freeze", "seconds": 422, "limit": 1500, "kinds": "sum,sum,sum,image,image,image"},
+  {"version": "main", "part": "probes", "only": "freeze", "seconds": 423, "limit": 1500, "kinds": "open,open,open,sum,sum,sum"},
+  {"version": "main+window_freeze/tried_fix.diff", "part": "tests"},
+  {"version": "main+window_freeze/tried_fix.diff", "part": "probes"}
+ ]},
  "ghost": {"version": []},
- "only": "freeze"
+ "only": ""
 }
