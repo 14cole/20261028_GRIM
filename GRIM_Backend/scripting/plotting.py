@@ -495,6 +495,9 @@ def plot_datasets(
         axes = figure.add_subplot(111, projection="polar")
         axes.set_theta_zero_location(str(polar_zero))
         axes.set_theta_direction(-1)
+        # Matplotlib places the y label without regard to the angle labels, so
+        # it would lie across the one at the left, such as "270°".
+        axes.yaxis.labelpad = 27
     else:
         axes = figure.add_subplot(111)
 
