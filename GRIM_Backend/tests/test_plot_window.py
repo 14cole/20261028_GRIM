@@ -264,18 +264,31 @@ class PlottedDatasets(WindowTestCase):
             self.assertIn("exactly two datasets", self.window.status.currentMessage())
             clear.assert_not_called()
 
-    def test_an_open_image_tool_keeps_its_image(self):
+    def measure_an_image(self):
         self.window.list_freq.selectAll()
         self.select(0)
         self.window._plot_az_vs_range()
         self.settle()
-        image = self.window.plot_ax
         self.click("measure")
         self.assertTrue(self.window.inline_analysis._image_measurement_active)
+        return self.window.plot_ax
+
+    def test_a_deletion_below_an_open_image_tool_still_offers_undo(self):
+        image = self.measure_an_image()
+        with patch("GRIM_Backend.ui.dataset_actions.QMessageBox.question",
+                   return_value=QMessageBox.StandardButton.Yes):
+            self.window._delete_selected_datasets()
+        self.settle()
+        self.assertIs(self.window.plot_ax, image)
+        self.assertRegex(self.window.status.currentMessage(), "Undo Delete can restore this batch. The image stays")
+
+    def test_an_open_image_tool_keeps_its_image(self):
+        image = self.measure_an_image()
         self.select()
         self.assertIs(self.window.plot_ax, image)
         self.assertTrue(self.window.inline_analysis._image_measurement_active)
-        self.assertIn("image stays", self.window.status.currentMessage())
+        self.assertEqual(self.window.status.currentMessage(),
+                         "No dataset is selected. The image stays while Mask Cut or Measure is open.")
         self.window.inline_analysis.deactivate()
         with patch.object(self.window, "_mask_cut_panel", SimpleNamespace(isVisible=lambda: True), create=True):
             self.window._do_autoplot()
