@@ -6,7 +6,7 @@
   "updated": "2026-12-24 04:06 UTC",
   "published": "d35177d9cab4301f23d2bac6ab846cf1178b11c466254bd3c2f9fbf41eae32b3",
   "main": {
-    "sha": "796aa27a4aee2dd3b2f901f3d8c57a939ded6651",
+    "sha": "78f655b8348e8ab0686d5c30be6f4fd4e7a34bc3",
     "checks": "All tests pass on it, on Windows and Linux. So do 11 checks with independent answers, one for each tab and solver and one that follows data from FREDDY to a slide. **One open fault, older than these updates:** on Windows the program sometimes crashes while it opens a file (3 of 24 runs of the PPT check). The cause is being traced."
   },
   "owner_questions": [],
@@ -54,10 +54,10 @@
       "title": "Kept selections, coverage and scale warnings, faster refresh, mixed decks, Plotting figures on slides",
       "session": "PPT tab, session_01YC27C1qqFzfQfMrMZYAsyS",
       "branch": "claude/friendly-knuth-08ztft",
-      "sha": "3284cd3e55ab790ad7b243f24c4a4539bd0297a5",
-      "state": "Changes requested",
-      "next": "One fault to fix first and four corrections. [Review](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/UPD-001/README.md)",
-      "comment": 8013249841,
+      "sha": "6b00a8f09ea90ea185be3a0e955318f9278eeb07",
+      "state": "In review",
+      "next": "Corrections received. Checking them, then the merge",
+      "comment": 8020122878,
       "base": "9031e3af37857db4cd78c330b57722d0f03885a4"
     },
     {
@@ -143,10 +143,12 @@
       "session": "FMM investigation, session_01YC27Bx1cWBrmtz5zuRtV9n",
       "branch": "claude/elegant-johnson-glw64q",
       "sha": "7cf798eba3e334b7acb67c44aceeca4dbbc2cbf1",
-      "state": "In review",
-      "next": "Corrections accepted. Last tests, then the merge",
+      "state": "Merged",
+      "next": "",
       "comment": 8019746131,
-      "base": "9031e3af37857db4cd78c330b57722d0f03885a4"
+      "base": "9031e3af37857db4cd78c330b57722d0f03885a4",
+      "merge": "78f655b8348e8ab0686d5c30be6f4fd4e7a34bc3",
+      "merged_on": "2026-12-24"
     },
     {
       "id": "UPD-009",
@@ -252,7 +254,8 @@
     8013589313,
     8013590473,
     8019746131,
-    8019771845
+    8019771845,
+    8020122878
   ],
   "owner_decisions": [
     "UPD-002: FREDDY refuses oblique TE through a magnetic directional layer and explains why (2026-12-23).",
