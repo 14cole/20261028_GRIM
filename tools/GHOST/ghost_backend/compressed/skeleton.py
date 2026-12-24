@@ -710,10 +710,11 @@ class SkeletonSolver:
         # Tracers: a systematic sample of the unknowns, kept as ports up to the top.
         # It goes through one kind after the other, each along the tree, so that all
         # kinds and places have their part: the largest columns of the inverse may all
-        # belong to one kind and a short stretch. A part follows panel length, as the
-        # many unknowns of a graded corner carry little of the field; another looks at
-        # the corners, ends and junctions, where the solution and the conditioning
-        # are at their worst.
+        # belong to one kind and a short stretch. Every kind starts elsewhere, lest the
+        # trace and the flux of the same places be taken. A part follows panel length,
+        # as the many unknowns of a graded corner carry little of the field; another
+        # looks at the corners, ends and junctions, where the solution and the
+        # conditioning are at their worst.
         # Up to ``tracers`` unknowns at junctions of three or more panels and pinned ends of
         # sheets are in the sample with certainty: the largest columns of the inverse,
         # which the condition number needs, are there.
@@ -729,7 +730,8 @@ class SkeletonSolver:
             share[~free] = 1
             if free.any():
                 share[free] *= max(count-np.sum(~free), 0)/share[free].sum()
-        ordered = tree.order[np.argsort(self._kinds()[tree.order], kind='stable')]
+        kinds = self._kinds()[tree.order]
+        ordered = np.concatenate([np.roll(tree.order[kinds == k], round(.618*k*self.n/count)) for k in range(kinds.max()+1)])
         reached = np.cumsum(np.minimum(share, 1)[ordered])
         picks = np.unique(np.searchsorted(reached, np.arange(count)+.5).clip(max=self.n-1))
         self.tracers = np.sort(ordered[picks])
@@ -784,11 +786,8 @@ class SkeletonSolver:
 
     def _crowded_places(self, most=16):
         """Up to ``most`` unknowns with far more others within a panel length than usual."""
-        longest = np.zeros(self.n)
-        for f in (f for media in self.media for m in media for f in (m.row, m.col)):
-            np.maximum.at(longest, np.repeat(self.identity, np.diff(f['ptr'])), self.panels.length[f['elem']])
         kd = cKDTree(self.xy)
-        beside = sum(kd.query_ball_point(self.xy, x*longest, return_length=True) for x in (.25, .5, .75, 1.))
+        beside = sum(kd.query_ball_point(self.xy, x*self.longest, return_length=True) for x in (.25, .5, .75, 1.))
         beside *= self.active.all(0)
         found = np.argsort(-beside, kind='stable')[:most]
         return found[beside[found] > 2.5*np.median(beside)]
@@ -834,6 +833,8 @@ class SkeletonSolver:
         shortest = np.full(self.n, np.inf)
         np.minimum.at(shortest, dof, p.length[elem])
         shortest[np.isinf(shortest)] = p.length.max()
+        self.longest = np.zeros(self.n)
+        np.maximum.at(self.longest, dof, p.length[elem])
         self.length = np.bincount(dof, p.length[elem], self.n).astype(float)     # integers if there are none
         self.length[self.length == 0] = p.length.min()
         first = np.zeros(ne, np.int32); first[elem] = dof        # one unknown of every panel

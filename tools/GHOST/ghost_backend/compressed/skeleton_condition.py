@@ -99,7 +99,7 @@ class ConditionNumber:
         stand for far too many, so those within a panel length stand for no more than there are.
         """
         solver, mine = self.solver, self.solver.tracers
-        xy, reach, weight = solver.xy, solver.length[mine], solver.weight
+        xy, reach, weight = solver.xy, solver.longest[mine], solver.weight
         close = np.hypot(*(xy[mine][:, None]-xy[mine]).transpose(2, 0, 1)) <= reach
         np.fill_diagonal(close, False)
         there = np.array([cKDTree(xy[start:start+size]).query_ball_point(xy[mine], reach, return_length=True)
