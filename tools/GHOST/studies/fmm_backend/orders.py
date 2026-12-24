@@ -6,7 +6,9 @@
 The first mesh is the reference. The grading factor multiplies the number of times that GHOST divides the
 panels next to a sharp corner. The ratio is GHOST's own, a fifth, unless given. Both are patched in for this
 process only. Prints one JSON line per mesh. ``orders.jsonl`` holds the study's results. Those without a
-``ratio`` were measured while GHOST halved the panels: they need a ratio of .5 now.
+``ratio`` were measured while GHOST halved the panels: they need a ratio of .5 now. In those with
+``layer_ends``, panels halve where a coating ends on metal, as GHOST does now whatever the ratio. The
+airfoil's other rows with a ratio of .2 come from commit 434a634e, which used the ratio there too.
 """
 import json
 import math

@@ -4,7 +4,7 @@ A second round of the [FMM study](README.md): what makes it faster, more accurat
 
 ## Answer
 
-**Yes, a lot more.** At about 20,000 unknowns the new `direct` version is 3.0 to 5.3 times faster than Compressed. It needs 55–56% less memory on the metal, dielectric and cavity bodies, and 25% less on the coated airfoil.
+**Yes, a lot more.** At about 20,000 unknowns the new `direct` version is 3.0 to 5.3 times faster than Compressed. It needs 55–56% less memory on the metal, dielectric and cavity bodies, and 22% less on the coated airfoil.
 
 - It also beats Dense from about 4,000 unknowns, and roughly ties with it at 2,300.
 - **It now checks every near-field coefficient, hands over what it cannot solve, and keeps to GHOST's memory limits** ([safeguards](#safeguards)). None of the 398 faults I planted gave a wrong field.
@@ -23,10 +23,10 @@ A second round of the [FMM study](README.md): what makes it faster, more accurat
 | Open cavity, 32 GHz | 19,925 | too large | 181.3 s, 2,541 MiB | not run | **42.4 s, 1,154 MiB** |
 | Metal, 32 GHz | 20,316 | too large | 226.8 s, 2,996 MiB | 84.5 s, 1,783 MiB | **49.0 s, 1,315 MiB** |
 | Dielectric, 16 GHz | 21,488 | too large | 215.5 s, 3,174 MiB | 86.1 s, 1,881 MiB | **41.0 s, 1,407 MiB** |
-| Coated airfoil, 8 GHz | 22,794 | too large | 142.0 s, 2,004 MiB¹ | 86.4 s, 2,032 MiB | **47.9 s, 1,500 MiB** |
+| Coated airfoil, 8 GHz | 22,794 | too large | 143.7 s, 1,957 MiB | 86.4 s, 2,032 MiB | **47.6 s, 1,523 MiB** |
 | Metal, 64 GHz | 40,202 | too large | not run | not run | **141.3 s, 3,736 MiB** |
 
-*Before* is the best version from the first round (`compact`), measured in an earlier session. *Now* is the `direct` profile with all of its checks on. ¹ GHOST refuses this mesh since its corner panels were changed, see the [warning](#a-warning-the-new-corner-panels-are-not-ready). This time is with the old panels.
+*Before* is the best version from the first round (`compact`), measured in an earlier session. *Now* is the `direct` profile with all of its checks on. The airfoil at 1.5 GHz was measured before the [corner panels were revised](#the-corner-panels-after-their-review), which left the number of unknowns as it was. At 8 GHz, Compressed and *Now* are the faster of two runs. The other runs were 18% and 13% slower.
 
 The coated airfoil at 4,604 unknowns is the one case where `direct` needs more memory than Compressed.
 
@@ -92,7 +92,7 @@ This also turned up a leak in the study: the first polarization's matrices staye
 
 These use GHOST's existing quadratic (P2) and cubic (P3) elements, so they help Dense and Compressed as well. Errors are against a much finer cubic mesh, as a share of the peak field. The dB column is the worst single angle, nulls included.
 
-**P2 at 5 panels per wavelength now also works on sharp-edged bodies.** GHOST's new corner panels, each a fifth of its neighbour, made the difference. They are on this branch, but [not ready for `main`](#a-warning-the-new-corner-panels-are-not-ready).
+**P2 at 5 panels per wavelength now also works on sharp-edged bodies.** GHOST's new corner panels, each a fifth of its neighbour, made the difference. They are on this branch, and [submitted for `main`](#the-corner-panels-after-their-review).
 
 | Body | Elements, per wavelength | Unknowns | Largest error, old → new corners | Worst angle, old → new corners |
 |---|---|---|---|---|
@@ -100,14 +100,14 @@ These use GHOST's existing quadratic (P2) and cubic (P3) elements, so they help 
 | | **P2, 5** | **3,164** | 1.1e-3 → 1.0e-3 | 0.150 → 0.049 dB |
 | | P2, 7 | 4,404 | 3e-4 → 2.1e-4 | 0.095 → 0.012 dB |
 | | P3, 4 | 3,810 | 8.1e-5 → 3.3e-5 | 0.082 → 0.008 dB |
-| Coated airfoil, 3 GHz | P1, 20 | 8,666 | 6.1e-6 → 7.0e-6 | 0.0005 → 0.0005 dB |
-| | **P2, 5** | **5,006** | 6.2e-6 → 2.2e-6 | 0.0010 → 0.0008 dB |
-| | P2, 7 | 6,502 | not run → 7.1e-7 | not run → 0.0001 dB |
-| | P3, 4 | 6,154 | 4.7e-6 → 1.2e-6 | 0.0008 → 0.0007 dB |
+| Coated airfoil, 3 GHz | P1, 20 | 8,666 | 6.1e-6 → 5.8e-6 | 0.0005 → 0.0006 dB |
+| | **P2, 5** | **5,006** | 6.2e-6 → 6.3e-6 | 0.0010 → 0.0008 dB |
+| | P2, 7 | 6,502 | 5.6e-6 → 5.7e-6 | 0.0005 → 0.0005 dB |
+| | P3, 4 | 6,154 | 4.7e-6 → 4.7e-6 | 0.0008 → 0.0007 dB |
 
 - **On the cavity, P2 at 5 has the worst angle of P1 at 20 with half the unknowns.** Its largest error is 1.6 times higher. P2 at 7 is about three times better than P1 in both, with 29% fewer unknowns.
-- **On the airfoil, P2 at 5 is three times more accurate than P1 at 20**, with 42% fewer unknowns.
-- **P3 at 4 is the most accurate choice here**: 20 times better than P1 on the cavity with 39% fewer unknowns, and 6 times on the airfoil with 29% fewer.
+- **On the airfoil, P2 at 5 is as accurate as P1 at 20**, with 42% fewer unknowns. The new corner panels change nothing there. The end of the coating on the metal sets the error, and fixed meshes [still halve their panels](../corner_grading/README.md#where-a-layer-ends-on-metal) at such a place. With fifths there, P2 at 5 reached 2.2e-6 and P3 at 4 1.2e-6, but the condition number rose too far. The automatic mode has a middle way. Fixed meshes could get it too if the mesher knew the element order.
+- **P3 at 4 is the most accurate choice here**: 20 times better than P1 on the cavity with 39% fewer unknowns, and slightly better on the airfoil with 29% fewer.
 - The reference meshes are P3 at 12 with deeper corner panels. A second one, with the other ratio, agrees to 3e-7 on the cavity and to 8e-8 on the airfoil.
 
 Smooth bodies have no corner panels, so nothing changed there:
@@ -130,9 +130,9 @@ Smooth bodies have no corner panels, so nothing changed there:
 | Open cavity, 32 GHz | P1, 20 | 19,925 | 181.3 s, 2,541 MiB | 42.4 s, 1,154 MiB |
 |  | P2, 5 | 10,004 | 81.8 s, 1,273 MiB | 24.0 s, 879 MiB |
 |  | P3, 4 | 12,021 | 94.1 s, 1,881 MiB | 29.9 s, 939 MiB |
-| Coated airfoil, 8 GHz | P1, 20 | 22,794 | 142.0 s, 2,004 MiB¹ | 47.9 s, 1,500 MiB |
-|  | P2, 5 | 11,566 | 53.0 s, 1,044 MiB | 26.9 s, 946 MiB |
-|  | P3, 4 | 14,824 | 82.1 s, 1,254 MiB | 28.8 s, 1,110 MiB |
+| Coated airfoil, 8 GHz | P1, 20 | 22,794 | 143.7 s, 1,957 MiB | 47.6 s, 1,523 MiB |
+|  | P2, 5 | 11,566 | 58.6 s, 1,045 MiB | 28.0 s, 948 MiB |
+|  | P3, 4 | 14,824 | 86.0 s, 1,214 MiB | 31.8 s, 1,109 MiB |
 
 Smooth bodies, measured before the second near-field evaluation was added, which now costs the FMM 1–2 s more:
 
@@ -147,30 +147,25 @@ Smooth bodies, measured before the second near-field evaluation was added, which
 
 \* The first run took 232.5 s and 2,015 MiB, with 105 s spent on the inverse. I did not look into why.
 
-¹ GHOST refuses this mesh with the new corner panels, see the [warning](#a-warning-the-new-corner-panels-are-not-ready). This time is with the old ones.
+The airfoil rows are the faster of two runs. The other runs were 9 to 18% slower, for both solvers alike.
 
-- **P2 at 5 is the cheapest choice for both backends.** It halves the unknowns. Compressed gets 1.7 to 2.7 times faster with 45–50% less memory, the FMM up to 1.8 times faster with 19–37% less.
+- **P2 at 5 is the cheapest choice for both backends.** It halves the unknowns. Compressed gets 1.7 to 2.7 times faster with 45–50% less memory, the FMM up to 1.8 times faster with 19–38% less.
 - **With P2, the FMM is 2.0 to 3.4 times faster than Compressed** on these four bodies, and uses 9–31% less memory. Its memory advantage is larger with P1, because the size of its inverse follows the electrical size of the body and hardly the number of unknowns.
-- **P3 at 4 costs 7–25% more FMM time than P2** and 7–23% more memory, and is far more accurate.
+- **P3 at 4 costs 7–25% more FMM time than P2** and 7–23% more memory. It is far more accurate on every body but the coated airfoil.
 - **This needs no new code.** GHOST's window already offers the polynomial order and the panels per wavelength.
 
-### A warning: the new corner panels are not ready
+### The corner panels after their review
 
-**With them, GHOST's own Compressed refuses the stock airfoil at 8 and 10 GHz with its usual linear elements.** Next to the corner where the metal meets the magnetic coating, the innermost panel gets so small that the condition number passes GHOST's limit of 1e6. GHOST's Dense or Compressed, P1 at 20:
+The first version of the new corner panels also used fifths where metal meets a coating. The smallest panel got so small there that GHOST's own Compressed refused the stock airfoil at 8 and 10 GHz with its usual linear elements. The [review of the change](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/UPD-032/README.md) found the same weakness on other bodies.
 
-| Airfoil | Unknowns | Old corners | New corners |
-|---|---|---|---|
-| 0.5 GHz | 1,710 | 1.4e4 | 2.1e4 |
-| 2 GHz | 5,788 | 2.7e4 | 1.2e5 |
-| 3 GHz | 8,666 | 3.5e4 | 1.3e5 |
-| 5 GHz | 14,346 | not run | 6.0e5 |
-| 8 GHz | 22,794 | 7.8e4 | **1.2e6, refused** |
-| 10 GHz | – | not run | **1.7e6, refused** |
+**The revision repairs this, and is [submitted for `main`](https://github.com/14cole/20261028_GRIM/issues/81#issuecomment-8043736385).** [Corner grading](../corner_grading/README.md#where-a-layer-ends-on-metal) describes it. Condition numbers of the airfoil with P1 at 20; GHOST's limit is 1e6:
 
-- **The fields themselves are right.** Fine cubic meshes at 3 GHz are refused as well (2.7e6), yet they agree with the old corner panels to 8e-8 when the condition number is not computed.
-- **The FMM did solve it at 8 GHz**, because its estimate scales the matrix differently and gives 4.8e5. That is luck, not an advantage: at 3 GHz it refuses the same fine mesh as Compressed.
-- **A limit on the smallest panel repairs this body.** With at least 1e-5 m instead of 1e-7 m, the condition number is back at 7.7e4 at 8 GHz and 2.3e4 at 1.5 GHz. At 1.5 GHz the largest error stays at 3.2e-6, against 1.0e-5 with the old panels. One body is not enough to choose a limit.
-- The [review of the change](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/UPD-032/README.md) found the same weakness independently, on other bodies, and asks for a revision.
+| Airfoil | Unknowns | Old corners | First version | Now |
+|---|---|---|---|---|
+| 8 GHz | 22,794 | 7.8e4 | 1.2e6, refused | 7.8e4 |
+| 10 GHz | 28,466 | 9.3e4 | 1.7e6, refused | 9.3e4 |
+
+**The FMM's own estimate is another number**, because it scales the matrix differently: 1.4e5 at 8 GHz now. It accepted the first version there, with 4.8e5. This is a point for the [review of the FMM](handoff/DIRECT.md).
 
 ## Sweeps over frequency
 
@@ -224,7 +219,7 @@ Not tried: a graphics card, because this machine has none.
 
 Only the first has led to a change.
 
-1. **Corner panels shrank too slowly**, for every element order. A change is on this branch: see [corner grading](../corner_grading/README.md). It is not ready yet.
+1. **Corner panels shrank too slowly**, for every element order. The change is on this branch and submitted for `main`: see [corner grading](../corner_grading/README.md).
 2. **The junction integrals run one element at a time in Python** (`_segment_green`, called from `combined_regions.py`). On the airfoil at 8 GHz they take 2.7 s per polarization. A vectorised version in `quadrature.py` takes 0.07 s and agrees to 6e-15.
 3. **P2 and P3 coefficients are accurate to about 4e-11**, against 1e-13 or better for most P1 ones. The fields here did not suffer, but it limits how strictly any backend can be checked.
 4. **On very small elements, the junction integrals lose digits.** GHOST never lets a distance fall below 1e-12 m. Where two elements of about 1.5e-6 m touch, that shifts one coefficient by up to 1e-7 (P1) or 1e-6 (P3) of the row's size. It is harmless: in the cases checked with Dense, the fields moved by 4e-13 of the peak at most.
@@ -232,7 +227,7 @@ Only the first has led to a change.
 ## Recommendation
 
 1. **`direct` is the candidate for `main`**, as the operator inside Compressed, above about 4,000 unknowns. With P1 it is clearly better than Compressed in both time and memory on every large body tried. Next comes an [independent review](handoff/DIRECT.md), then a Windows run, shipped libraries and the full validation suite.
-2. **Do not merge the new corner panels as they are.** They are more accurate, but they need a limit where metal meets a magnetic layer.
+2. **The new corner panels are submitted for `main`**, revised after a review. They help every backend.
 3. **P2 at 5 panels per wavelength is worth trying today**, without any code change. It makes Compressed 1.7 to 2.7 times faster with about half the memory. On sharp-edged bodies it needs P2 at 7 until the corner panels are changed in `main`.
 4. **For sweeps over many frequencies, run them side by side with one core each**, as far as memory allows.
 

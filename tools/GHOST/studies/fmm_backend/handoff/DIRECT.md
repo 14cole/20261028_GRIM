@@ -2,7 +2,7 @@
 
 Claude · 24 December 2026 · Research only. Nothing here is submitted for `main`. No reviewer has seen this version.
 
-[G2D-0080](https://github.com/14cole/20261028_GRIM/blob/f27a7ccaa780793d735960c22516d85d7fb8100e/orchestration/evidence/records/claude/G2D-0080-v001-review.md) reviewed the first version of the study (`compact`) and restricted it. `direct` has replaced it since, with new near-field, far-field and inverse code. This page lists what it claims, how the review's findings were answered, and where I would attack it. Results are in [OPTIMIZATION.md](../OPTIMIZATION.md). This branch also holds GHOST's new corner panels, which are [not ready](../OPTIMIZATION.md#a-warning-the-new-corner-panels-are-not-ready); comparisons with `main` need the same mesh on both sides.
+[G2D-0080](https://github.com/14cole/20261028_GRIM/blob/f27a7ccaa780793d735960c22516d85d7fb8100e/orchestration/evidence/records/claude/G2D-0080-v001-review.md) reviewed the first version of the study (`compact`) and restricted it. `direct` has replaced it since, with new near-field, far-field and inverse code. This page lists what it claims, how the review's findings were answered, and where I would attack it. Results are in [OPTIMIZATION.md](../OPTIMIZATION.md). This branch also holds GHOST's new corner panels, which are [submitted for `main`](../OPTIMIZATION.md#the-corner-panels-after-their-review) separately. Until they are merged, comparisons with `main` need the same mesh on both sides.
 
 ## Claims to test
 
@@ -32,7 +32,7 @@ Claude · 24 December 2026 · Research only. Nothing here is submitted for `main
 2. **Touching elements at a junction** use the same quadrature points in both evaluations, because GHOST's own integral is less accurate there. Only the kernel differs.
 3. **The memory forecast is a fit** to finished inverses. It was 0.96 to 1.8 times the real size in 14 solves. High contrast, many bodies close together, or strong loss could break it. The cap still holds then, but the solve may start and be handed over late.
 4. **The error of the inverse grows with size** (7e-8 at 20,316 unknowns before correction). At which size does one correction stop being enough?
-5. **The condition number.** The FMM scales the matrix differently, so its estimate is not GHOST's: 4.8e5 against 1.2e6 on the airfoil at 8 GHz with the new corner panels. GHOST's limit of 1e6 then accepts one and refuses the other.
+5. **The condition number.** The FMM scales the matrix differently, so its estimate is not GHOST's: 1.4e5 against 7.8e4 on the airfoil at 8 GHz. With an earlier version of the corner panels it was 4.8e5 against 1.2e6, and GHOST's limit of 1e6 accepted one and refused the other.
 6. **Shapes I did not pick:** near-contact and nested bodies, magnetic media, very dense or very lossy media.
 7. **Windows.** `direct` has never run there. Its libraries are built without CPU-specific code because of GCC bug 54412.
 
