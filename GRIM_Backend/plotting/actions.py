@@ -1743,6 +1743,26 @@ class PlotOpsMixin(PlotMarkersMixin, PlotSliderMixin, DatasetPlotStyleMixin):
         axes = self.plot_axes or [self.plot_ax]
         return [ax for ax in axes if ax is not None]
 
+    def _panel_fit_limits(self):
+        """The limits of its own that each panel fits, and the widest range of them all.
+
+        None where one range is right for every panel. The limit boxes hold the
+        widest range while the panels are fitted; any other one is for all panels.
+        """
+        if (getattr(self.plot_figure, "_grim_independent_x", False)
+                or getattr(self.plot_figure, "_grim_independent_y", False)):
+            return None
+        axes = self.plot_axes or [self.plot_ax]
+        own = [getattr(ax, "_grim_data_limits", None) for ax in axes]
+        if len(axes) < 2 or any(limits is None for limits in own):
+            return None
+        x_low, x_high, y_low, y_high = np.transpose(own)
+        return dict(zip(axes, own)), ((x_low.min(), x_high.max()), (y_low.min(), y_high.max()))
+
+    @staticmethod
+    def _same_range(first, second) -> bool:
+        return bool(np.allclose(first, second, rtol=0.0, atol=1e-9 * abs(second[1] - second[0])))
+
     def _sync_plot_limit_spins_from_axes(
         self,
         ax,
@@ -1755,6 +1775,7 @@ class PlotOpsMixin(PlotMarkersMixin, PlotSliderMixin, DatasetPlotStyleMixin):
         if (getattr(self.plot_figure, "_grim_independent_y", False)
                 or getattr(self.plot_figure, "_grim_independent_x", False)):
             self.plot_figure._grim_limit_axes = ax
+        fit = self._panel_fit_limits()
 
         if sync_x:
             if ax.name == "polar":
@@ -1764,6 +1785,8 @@ class PlotOpsMixin(PlotMarkersMixin, PlotSliderMixin, DatasetPlotStyleMixin):
                 )
             else:
                 xmin, xmax = ax.get_xlim()
+                if fit is not None and ax in fit[0] and self._same_range((xmin, xmax), fit[0][ax][:2]):
+                    xmin, xmax = fit[1][0]
             if np.isfinite(xmin) and np.isfinite(xmax):
                 self.spin_plot_xmin.blockSignals(True)
                 self.spin_plot_xmax.blockSignals(True)
@@ -1774,6 +1797,8 @@ class PlotOpsMixin(PlotMarkersMixin, PlotSliderMixin, DatasetPlotStyleMixin):
 
         if sync_y:
             ymin, ymax = ax.get_ylim()
+            if fit is not None and ax in fit[0] and self._same_range((ymin, ymax), fit[0][ax][2:]):
+                ymin, ymax = fit[1][1]
             if np.isfinite(ymin) and np.isfinite(ymax):
                 self.spin_plot_ymin.blockSignals(True)
                 self.spin_plot_ymax.blockSignals(True)
@@ -2165,7 +2190,12 @@ class PlotOpsMixin(PlotMarkersMixin, PlotSliderMixin, DatasetPlotStyleMixin):
         y_axis = getattr(self.plot_figure, "_grim_limit_axes", self.plot_ax)
         if y_axis not in axes:
             y_axis = self.plot_ax
+        fit = self._panel_fit_limits()
+        x_limits, y_limits = (xmin, xmax), (ymin, ymax)
         for ax in axes:
+            if fit is not None:
+                xmin, xmax = fit[0][ax][:2] if self._same_range(x_limits, fit[1][0]) else x_limits
+                ymin, ymax = fit[0][ax][2:] if self._same_range(y_limits, fit[1][1]) else y_limits
             ax.set_autoscale_on(False)
             if ax.name == "polar":
                 # Always show the full polar grid; the x limits only choose
