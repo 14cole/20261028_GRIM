@@ -2,6 +2,7 @@
 
     coated_boxes.py CHECKOUT           condition number of one linear mesh, 20 panels per wavelength
     coated_boxes.py CHECKOUT --error   refused cases: error relative to the peak, against meshes graded by hand (cubic and quadratic elements)
+    coated_boxes.py CHECKOUT --raised  refused cases solved as the app does, two meshes compared, but with a limit of 1e9
 """
 import json
 import os
@@ -32,8 +33,33 @@ def run(parts, dielectric, f, order, angles, **options):
             dict(condition=meta['condition_est_max'], residual=meta['residual_norm_max'], n=meta['dense_largest_system']))
 
 
+def raised(parts, dielectric, f, strategy):
+    from ghost_backend.execution.options import execution_scope
+    from ghost_backend.geometry.io import build_geometry_snapshot, parse_geometry
+    from ghost_backend.runs.setup import DEFAULT_QUALITY
+    from ghost_backend.twod.solver import solve_monostatic_rcs_2d_certified
+    with execution_scope(dict(factorization='dense', assembly_threads=1, blas_threads=1, rhs_compression='off', mesh_strategy=strategy), limit_blas=True):
+        result = solve_monostatic_rcs_2d_certified(build_geometry_snapshot(*parse_geometry(text(parts, dielectric))), [f], ANGLES, geometry_units='meters',
+                                                   material_base_dir='.', quality_thresholds=dict(DEFAULT_QUALITY, condition_est_max=1e9))
+    meta = result['metadata']
+    return (np.array([[complex(r['rcs_amp_real'], r['rcs_amp_imag']) for r in result['co_solved_samples'][pol]] for pol in ('VV', 'HH')]),
+            f'agree {meta["mesh_convergence_certified"]}, condition {meta["condition_est_max"]:.1e}, {meta["dense_largest_system"]} unknowns')
+
+
 def worker(error):
     for case in json.loads(sys.stdin.read()):
+        if '--raised' in sys.argv:
+            name, d, f = case
+            parts, lines = coated(.1, .04, d * 1e-3), []
+            true, _ = run(by_hand(parts, MATERIALS[name], f, 10, .2), MATERIALS[name], f, 3, ANGLES, mesh_grading=False, enforce_mesh_density=False)
+            for strategy in ('global', 'adaptive'):
+                field, note = raised(parts, MATERIALS[name], f, strategy)
+                off = (np.abs(field - true).max(1) / np.abs(true).max(1)).tolist()
+                strong = np.abs(true) > .01 * np.abs(true).max(1, keepdims=True)
+                lines.append(f'{"linear pair" if strategy == "global" else "automatic":11s} error VV {off[0]:.1e} HH {off[1]:.1e}, '
+                             f'{np.abs(20 * np.log10(np.abs(field) / np.abs(true)))[strong].max():.3f} dB within 40 dB of the peak, two meshes {note}')
+            print('ONE ' + json.dumps(dict(case=case, lines=lines)), flush=True)
+            continue
         name, d, f = case
         parts, started = coated(.1, .04, d * 1e-3), time.time()
         field, one = run(parts, MATERIALS[name], f, 1, ANGLES if error else [0.])
@@ -47,10 +73,11 @@ def worker(error):
 
 
 def main():
-    tree, error = os.path.abspath(sys.argv[1]), '--error' in sys.argv
-    cases, workers, found = REFUSED if error else SCAN, [], {}
+    tree, extra = os.path.abspath(sys.argv[1]), sys.argv[2:]
+    error = '--error' in extra
+    cases, workers, found = REFUSED if extra else SCAN, [], {}
     for part in range(4):
-        w = subprocess.Popen([sys.executable, '-W', 'ignore', os.path.abspath(__file__), '--worker', *(['--error'] if error else [])], text=True, stdin=subprocess.PIPE,
+        w = subprocess.Popen([sys.executable, '-W', 'ignore', os.path.abspath(__file__), '--worker', *extra], text=True, stdin=subprocess.PIPE,
                              stdout=subprocess.PIPE, env=dict(os.environ, PYTHONPATH=os.pathsep.join((tree, os.path.join(tree, 'tools', 'GHOST')))))
         w.stdin.write(json.dumps(cases[part::4])), w.stdin.close()
         workers.append(w)
@@ -58,6 +85,9 @@ def main():
         found[tuple(one['case'])] = one
     for case in cases:
         one = found[case]
+        if 'lines' in one:
+            print(f'{case[0]} {case[1]} mm {case[2]:g} GHz', *one['lines'], sep='\n   ')
+            continue
         print(f'{case[0]:21s} {case[1]} mm {case[2]:4g} GHz: condition {one["condition"]:.1e}{" REFUSED" if one["condition"] > 1e6 else ""}, residual {one["residual"]:.0e}, {one["n"]} unknowns'
               + (f', error VV {one["error"][0]:.1e} HH {one["error"][1]:.1e}; references {one["apart"]:.0e} apart, their condition {one["fine"]:.0e}' if error else ''))
 

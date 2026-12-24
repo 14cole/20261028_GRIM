@@ -32,7 +32,12 @@ The steps toward the corners are not the reason: without them the condition numb
 
 A round metal cylinder with a coating has an exact solution (`coated_cylinder.py`). GHOST meets it within 0.0005 dB, also where the condition number is above the limit.
 
+## With a higher limit
+
+The same six boxes solved as the app does, linear and automatic, with a limit of 1e9 (`coated_boxes.py --raised`): all twelve runs pass GHOST's own comparison of two meshes. Their error is at most 7e-4 of the peak, and at most
+0.06 dB within 40 dB of it. Their condition numbers are 1.1e6 to 3.4e6.
+
 ## Suggestion
 
-Raise the limit for solves in double precision, or judge the product of condition number and remaining error. The compressed and the mixed-precision solver need their own check, because a high condition number costs them more.
-This changes a default of the solver, so the owner decides.
+Raise the limit for solves in double precision, or judge the product of condition number and remaining error. The comparison of two meshes stays. The compressed and the mixed-precision solver need their own check, because a high
+condition number costs them more. This changes a default of the solver, so the owner decides.
