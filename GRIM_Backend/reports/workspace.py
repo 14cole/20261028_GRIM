@@ -49,6 +49,7 @@ from GRIM_Backend.reports.report import (
     plan_frequency_slides,
     render_master_legend_png,
     render_plot_png,
+    wrap_text,
 )
 from GRIM_Backend.reports.statistics import (
     DISTRIBUTION_KINDS, STATISTICAL_KINDS, azimuth_coverage_warnings, level_samples,
@@ -390,7 +391,7 @@ if GUI_AVAILABLE:
             # What a resize moves: axes with their frames, the title, messages.
             self._frames: list[tuple[Any, Rect]] = []
             self._heading: Any = None
-            self._messages: list[tuple[Any, float]] = []
+            self._messages: list[tuple[Any, float, str]] = []
             super().__init__(self.figure)
             self.setParent(parent)
             self.setMinimumSize(520, 293)
@@ -447,9 +448,14 @@ if GUI_AVAILABLE:
                     (left + box.left) / width,
                     1.0 - (top + box.top + 0.52 * box.height) / height,
                 ))
-            # Messages are for reading here, so they keep their size on screen.
-            for text, size in self._messages:
-                text.set_fontsize(size * 90.0 * self.device_pixel_ratio / self.figure.dpi)
+            # Messages are for reading here, so they keep their size on screen
+            # and break where the page ends.
+            for text, size, words in self._messages:
+                size *= 90.0 * self.device_pixel_ratio / self.figure.dpi
+                text.set_fontsize(size)
+                text.set_text(wrap_text(
+                    words, 0.92 * SLIDE_WIDTH_POINTS, size, weight=text.get_fontweight()
+                ))
             self.draw_idle()
 
         def show_feedback(self, heading: str, detail: str = "") -> None:
@@ -463,7 +469,8 @@ if GUI_AVAILABLE:
                 color="#172033",
                 fontweight="bold",
                 family="Arial",
-            ), 18.0))
+                parse_math=False,
+            ), 18.0, str(heading)))
             if detail:
                 self._messages.append((slide.text(
                     0.5,
@@ -472,9 +479,10 @@ if GUI_AVAILABLE:
                     ha="center",
                     va="top",
                     color="#59687c",
+                    fontweight="normal",
                     family="Arial",
-                    wrap=True,
-                ), 10.0))
+                    parse_math=False,
+                ), 10.0, str(detail)))
             self._lay_out()
 
         def render_slide(

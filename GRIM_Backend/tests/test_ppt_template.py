@@ -213,6 +213,24 @@ class OpenTemplateTests(unittest.TestCase):
         self.assertEqual(self.office.opened, [])
         self.assert_nothing_left_behind(self.scratch)
 
+    def test_full_disk_names_the_folder(self):
+        with patch.object(report.shutil, "copyfile", side_effect=OSError(28, "No space left on device")):
+            self.run_job(self.tab.export_report)
+        self.assertIn(f"Team template.pptx to {self.scratch}: No space left on device", self.tab.last_error)
+
+    def test_cleaning_up_cannot_lose_a_finished_report(self):
+        exists = Path.exists
+
+        def unreachable(path, *args, **options):
+            if "template-" in path.name:
+                raise OSError(59, "An unexpected network error occurred")
+            return exists(path, *args, **options)
+
+        with patch.object(Path, "exists", unreachable):
+            self.run_job(self.tab.export_report)
+        self.assertIn("PowerPoint report saved", self.tab.status_label.text())
+        self.assertTrue(self.output.is_file())
+
     def test_copy_that_powerpoint_releases_late(self):
         remove, tries = shutil.rmtree, []
 

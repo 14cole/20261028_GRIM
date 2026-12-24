@@ -72,6 +72,37 @@ class SlideTitleTests(unittest.TestCase):
                 self.assertLessEqual(max(report._text_width(line, size, "Arial") for line in lines.split("\n")),
                                      self.box.width)
 
+    def test_a_team_template_title_shrinks_only_when_it_overflows(self):
+        class Text:
+            """PowerPoint's measurement: 28 point text that wraps in an 850 point box."""
+            Text, Font = "", SimpleNamespace(Size=28.0)
+
+            @property
+            def BoundHeight(self):
+                return 1.2 * self.Font.Size * np.ceil(0.55 * self.Font.Size * len(self.Text) / 850.0)
+
+        for length, resized in ((40, False), (105, True), (155, True), (255, True)):
+            text = Text()
+            text.Font = SimpleNamespace(Size=28.0)
+            shape = SimpleNamespace(Height=57.2, TextFrame=SimpleNamespace(
+                MarginTop=3.6, MarginBottom=3.6, TextRange=text))
+            filled = report.PowerPointComBridge._add_or_fill_title(
+                SimpleNamespace(Shapes=SimpleNamespace(Title=shape)), self.box, "x" * length,
+                use_layout_placeholder=True, size=21.0, color=0)
+            with self.subTest(length=length):
+                self.assertIs(filled, shape)
+                self.assertEqual(text.Font.Size < 28.0, resized)
+                self.assertGreaterEqual(text.Font.Size, 8.0)
+                self.assertLessEqual(text.BoundHeight, 50.5)
+
+    def test_a_title_that_cannot_be_measured_is_kept_once(self):
+        shape = SimpleNamespace(TextFrame=SimpleNamespace(TextRange=SimpleNamespace()))
+        filled = report.PowerPointComBridge._add_or_fill_title(
+            SimpleNamespace(Shapes=SimpleNamespace(Title=shape)), self.box, "RCS",
+            use_layout_placeholder=True, size=21.0, color=0)
+        self.assertIs(filled, shape)        # and no second title in a text box
+        self.assertEqual(shape.TextFrame.TextRange.Text, "RCS")
+
     def test_a_long_word_does_not_hang(self):
         size, _lines = report.fit_slide_title("x" * 500, self.box, 21.0)
         self.assertGreater(size, 0)
@@ -167,6 +198,23 @@ class PreviewTests(unittest.TestCase):
         self.assertAlmostEqual(*heights, delta=2)
 
 
+    def test_a_long_message_stays_on_the_page(self):
+        canvas = self.tab.preview_canvas
+        message = "PowerPoint export unavailable. " + WORDS * 4
+        for size in ((1700, 420), (520, 700), (1200, 675)):
+            canvas.show_feedback("Slide preview needs attention", message)
+            canvas.resize(*size)
+            self.app.processEvents()
+            canvas.draw()
+            page = canvas.figure.axes[0].get_window_extent()
+            with self.subTest(size=size):
+                for text in canvas.figure.axes[0].texts:
+                    shown = text.get_window_extent()
+                    self.assertGreaterEqual(shown.x0, page.x0)
+                    self.assertLessEqual(shown.x1, page.x1)
+                self.assertEqual(text.get_text().split(), message.split())
+
+
 class HeldReportTests(unittest.TestCase):
     """The old report is open in PowerPoint, so Windows does not let GRIM replace it."""
 
@@ -176,16 +224,19 @@ class HeldReportTests(unittest.TestCase):
         self.output = Path(folder.name).resolve() / "report.pptx"
         self.output.write_bytes(b"old report")
         self.written = []
+        waiting = patch.object(report.time, "sleep")
+        waiting.start()
+        self.addCleanup(waiting.stop)
         self.plan = report.plan_frequency_slides([a_plot()])
 
     def write(self, plan, images, output, **options):
         self.written.append(output)
         output.write_bytes(b"new report")
 
-    def export(self):
+    def export(self, message=r"report\.pptx can't be replaced.*open in PowerPoint.*read-only"):
         with self.assertRaises(RuntimeError) as caught:
             report.export_powerpoint_report(self.plan, self.output, writer=SimpleNamespace(write=self.write))
-        self.assertRegex(str(caught.exception), r"report\.pptx can't be replaced.*open in PowerPoint.*read-only")
+        self.assertRegex(str(caught.exception), message)
         self.assertEqual(self.output.read_bytes(), b"old report")
         self.assertEqual(list(self.output.parent.iterdir()), [self.output])
 
@@ -198,6 +249,32 @@ class HeldReportTests(unittest.TestCase):
         with patch.object(report.os, "replace", side_effect=PermissionError(13, "Access is denied")):
             self.export()
         self.assertEqual(len(self.written), 1)
+
+    def test_a_new_file_held_by_a_scanner_is_not_blamed_on_the_old_report(self):
+        remove, held = Path.unlink, [True]
+
+        def unlink(path, *args, **options):
+            if held:                    # the scanner lets go after the first try
+                held.pop()
+                raise PermissionError(13, "Access is denied")
+            remove(path, *args, **options)
+
+        with patch.object(report.os, "replace", side_effect=PermissionError(13, "Access is denied")), \
+                patch.object(Path, "unlink", unlink):
+            self.export(r"report\.pptx could not be saved.*holding the new file.*old report is unchanged")
+
+    def test_a_file_that_is_released_in_a_moment_is_waited_for(self):
+        replace, refusals = os.replace, [1, 2, 3]
+
+        def busy(*paths):
+            if refusals:
+                refusals.pop()
+                raise PermissionError(13, "Access is denied")
+            replace(*paths)
+
+        with patch.object(report.os, "replace", busy):
+            report.export_powerpoint_report(self.plan, self.output, writer=SimpleNamespace(write=self.write))
+        self.assertEqual(self.output.read_bytes(), b"new report")
 
     def test_a_free_report_is_replaced(self):
         report.export_powerpoint_report(self.plan, self.output, writer=SimpleNamespace(write=self.write))

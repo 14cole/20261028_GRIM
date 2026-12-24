@@ -868,14 +868,52 @@ def render_master_legend_png(
     return destination
 
 
-def _text_width(text: str, size: float, family: str) -> float:
-    """Width in points of one line of bold text."""
+def _text_width(text: str, size: float, family: str, weight: str = "bold") -> float:
+    """Width in points of one line of text."""
 
     from matplotlib.font_manager import FontProperties
     from matplotlib.textpath import text_to_path
 
-    font = FontProperties(family=family, weight="bold", size=size)
+    font = FontProperties(family=family, weight=weight, size=size)
     return text_to_path.get_text_width_height_descent(text, font, ismath=False)[0]
+
+
+def _word_widths(
+    words: Sequence[str], family: str, weight: str = "bold"
+) -> tuple[list[float], float]:
+    """Widths of words and of a space at 1 point, with 2 % for other renderers."""
+
+    widths = [_text_width(word, 100.0, family, weight) / 98.0 for word in words]
+    space = (_text_width("x x", 100.0, family, weight)
+             - _text_width("xx", 100.0, family, weight)) / 98.0
+    return widths, space
+
+
+def _break_lines(
+    words: Sequence[str], widths: Sequence[float], space: float, limit: float
+) -> list[str]:
+    """Fill lines up to ``limit`` with whole words."""
+
+    lines: list[list[str]] = [[]]
+    filled = 0.0
+    for word, width in zip(words, widths):
+        if lines[-1] and filled + space + width > limit:
+            lines.append([])
+        filled = filled + space + width if lines[-1] else width
+        lines[-1].append(word)
+    return [" ".join(line) for line in lines]
+
+
+def wrap_text(
+    text: str, width: float, size: float, *, family: str = "Arial", weight: str = "normal"
+) -> str:
+    """Break text into lines no wider than ``width`` points."""
+
+    wrapped: list[str] = []
+    for paragraph in str(text).split("\n"):
+        words = paragraph.split()
+        wrapped += _break_lines(words, *_word_widths(words, family, weight), width / size)
+    return "\n".join(wrapped)
 
 
 def fit_slide_title(
@@ -890,23 +928,15 @@ def fit_slide_title(
     words = str(text).split()
     if not words:
         return float(size), str(text)
-    # Widths grow with the size; 2 % covers PowerPoint's own spacing.
-    widths = [_text_width(word, 100.0, family) / 98.0 for word in words]
-    space = (_text_width("x x", 100.0, family) - _text_width("xx", 100.0, family)) / 98.0
+    widths, space = _word_widths(words, family)
     fitted = float(size)
     while True:
-        lines, filled = [[]], 0.0
-        for word, width in zip(words, widths):
-            if lines[-1] and (filled + space + width) * fitted > box.width:
-                lines.append([])
-                filled = 0.0
-            filled += width + (space if lines[-1] else 0.0)
-            lines[-1].append(word)
+        lines = _break_lines(words, widths, space, box.width / fitted)
         fits = max(widths) * fitted <= box.width and (
             len(lines) == 1 or 1.2 * fitted * len(lines) <= box.height
         )
         if fits or fitted <= 0.2 * size:
-            return fitted, "\n".join(" ".join(line) for line in lines)
+            return fitted, "\n".join(lines)
         fitted -= 0.02 * size
 
 
@@ -1274,15 +1304,16 @@ class PowerPointComBridge:
                 shutil.copyfile(source, copy)
             except OSError as exc:
                 raise RuntimeError(
-                    f"GRIM could not copy the PowerPoint template {source.name}: "
-                    f"{exc.strerror or exc}"
+                    f"GRIM could not copy the PowerPoint template {source.name} "
+                    f"to {folder.parent}: {exc.strerror or exc}"
                 ) from exc
             yield copy
         finally:
-            # PowerPoint can hold a file for a moment after closing it.
+            # PowerPoint can hold a file for a moment after closing it. Nothing
+            # here may raise, or a finished report would be thrown away.
             for _attempt in range(20):
                 shutil.rmtree(folder, ignore_errors=True)
-                if not folder.exists():
+                if not os.path.exists(folder):
                     break
                 time.sleep(0.1)
 
@@ -1498,6 +1529,24 @@ class PowerPointComBridge:
         text_range.ParagraphFormat.Alignment = alignment
         return shape
 
+    @staticmethod
+    def _shrink_to_placeholder(shape: Any, smallest: float = 8.0) -> None:
+        """Reduce the font until PowerPoint measures the text inside its shape.
+
+        PowerPoint applies "shrink text on overflow" only while somebody types,
+        so an exported title would run over the legend and plots.
+        """
+
+        try:
+            frame, text = shape.TextFrame, shape.TextFrame.TextRange
+            room = float(shape.Height) - float(frame.MarginTop) - float(frame.MarginBottom)
+            size = float(text.Font.Size)
+            while float(text.BoundHeight) > room + 0.5 and size > smallest:
+                size = max(smallest, size - 1.0)
+                text.Font.Size = size
+        except Exception:
+            pass  # the title is there; only its size could not be adjusted
+
     @classmethod
     def _add_or_fill_title(
         cls,
@@ -1513,7 +1562,8 @@ class PowerPointComBridge:
 
         PowerPoint exposes the inherited title through ``Shapes.Title``.  A
         text-only assignment preserves the layout/master font, color,
-        alignment, margins, and position.  Layouts without a title placeholder
+        alignment, margins, and position; only a title that overflows its
+        placeholder gets a smaller size.  Layouts without a title placeholder
         retain GRIM's deterministic fallback textbox geometry.
         """
 
@@ -1521,11 +1571,13 @@ class PowerPointComBridge:
             try:
                 title_shape = slide.Shapes.Title
                 title_shape.TextFrame.TextRange.Text = str(text)
-                return title_shape
             except Exception:
                 # Some custom layouts intentionally omit a title placeholder;
                 # late-bound COM raises when Shapes.Title is unavailable.
                 pass
+            else:
+                cls._shrink_to_placeholder(title_shape)
+                return title_shape
         return cls._add_text(
             slide,
             box,
@@ -1768,11 +1820,45 @@ def _validate_export_paths(
     return output, template
 
 
+def _when_released(action: Callable[[], Any], attempts: int = 10) -> Any:
+    """Retry for a second: programs hold a file for a moment after closing it."""
+
+    for attempt in range(attempts):
+        try:
+            return action()
+        except PermissionError:
+            if attempt == attempts - 1:
+                raise
+            time.sleep(0.1)
+
+
 def _output_is_held(output: Path) -> RuntimeError:
     return RuntimeError(
         f"{output.name} can't be replaced. It is open in PowerPoint or another program, "
         "or it is read-only. Close it or choose another file name. The old report is unchanged."
     )
+
+
+def _publish_report(staging: Path, output: Path) -> None:
+    """Move the finished report into place, or say which of the two files is held."""
+
+    try:
+        _when_released(lambda: os.replace(staging, output))
+    except PermissionError as exc:
+        try:
+            # GRIM can delete its own new file unless another program holds it.
+            staging.unlink()
+        except PermissionError:
+            pass
+        else:
+            if os.path.exists(output):
+                raise _output_is_held(output) from exc
+            raise
+        raise RuntimeError(
+            f"{output.name} could not be saved, because another program, such as a virus "
+            "scanner, is holding the new file. Export it again."
+            + (" The old report is unchanged." if os.path.exists(output) else "")
+        ) from exc
 
 
 def export_powerpoint_report(
@@ -1801,8 +1887,7 @@ def export_powerpoint_report(
     if output.is_file():
         # Find out before rendering. Opening the file changes nothing in it.
         try:
-            with open(output, "r+b"):
-                pass
+            _when_released(lambda: open(output, "r+b").close())
         except PermissionError as exc:
             raise _output_is_held(output) from exc
     layout_names = _normalise_template_layouts(template_layouts)
@@ -1830,6 +1915,7 @@ def export_powerpoint_report(
         with tempfile.TemporaryDirectory(
             prefix="grim-ppt-",
             dir=str(temp_parent_path) if temp_parent_path is not None else None,
+            ignore_cleanup_errors=True,
         ) as temporary_directory:
             rendered = render_plan_images(
                 plan,
@@ -1845,12 +1931,7 @@ def export_powerpoint_report(
             bridge.write(plan, rendered, staging, **write_kwargs)
             if not staging.is_file() or staging.stat().st_size <= 0:
                 raise RuntimeError("PowerPoint did not create a valid staging presentation.")
-            try:
-                os.replace(staging, output)
-            except PermissionError as exc:
-                if not output.exists():
-                    raise
-                raise _output_is_held(output) from exc
+            _publish_report(staging, output)
     finally:
         try:
             staging.unlink(missing_ok=True)
