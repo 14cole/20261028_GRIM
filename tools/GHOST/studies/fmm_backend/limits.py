@@ -21,10 +21,10 @@ from fmm import SEPARATION, Tree
 from integrity import CHUNK
 
 MIB = 1 << 20
-SUPPORTED = 'multi_region', 'single_dielectric'         # formulations that may have an FMM operator
 # Skeleton rank of a cluster, for each density at a point: a constant plus so much per electrical radius.
 # The two halves of a body need about half as much. A wave counts as absorbed at 1e-10 of its size.
 RANK, HALF, ABSORBED = (60., 1.2), .5, 23.
+CROSSOVER = 4500            # unknowns of the largest first mesh from which Automatic takes the FMM instead of Dense
 
 
 def tree_of(coordinates, radius, settings):
@@ -102,7 +102,27 @@ def forecast(coordinates, radius, waves, settings):
     return dict(method='fmm_model', operator_bytes=int(operator), operator_allowance_bytes=int(operator),
                 inverse_bytes=int(inverse), inverse_peak_bytes=int(peak), assembly_workspace_bytes=int(workspace),
                 assembly_sample_workspace_bytes=0, adaptive_sample_growth_admitted=False,
-                coefficients=2*near//16, inverse_rank=int(rank))
+                coefficients=2*near//16, retained_entries=int(operator)//16, inverse_rank=int(rank))
+
+
+def rank_forecast(original, result, budget, diagnostics=None):
+    """GHOST's Automatic choice, with the FMM before Dense from ``CROSSOVER`` unknowns where both fit.
+
+    GHOST itself prefers Dense below 10,000 unknowns. That was measured with its own Compressed operator.
+    """
+    decision = {}
+    ranked = original(result, budget, diagnostics=decision)
+    largest = max(result['meshes'], key=lambda row: row['unknowns']) if result.get('meshes') else {}
+    model = (largest.get('resources') or {}).get('hmatrix_storage') or {}
+    if (result.get('automatic_policy') and model.get('method') == 'fmm_model' and largest['unknowns'] >= CROSSOVER
+            and ranked[0] == 'dense' and 'compressed' in ranked):
+        ranked = ['compressed', *(mode for mode in ranked if mode != 'compressed')]
+        decision.update(selected='compressed', preferred='compressed', dense_limit=CROSSOVER,
+                        preference_changed_winner=decision.get('cost_winner') != 'compressed')
+    if diagnostics is not None:
+        diagnostics.clear()
+        diagnostics.update(decision)
+    return ranked
 
 
 def admit(oracle):

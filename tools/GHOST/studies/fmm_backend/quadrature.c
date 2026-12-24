@@ -32,7 +32,9 @@
 typedef struct {double re, im;} Z;
 typedef double V8 __attribute__((vector_size(64)));      /* the compiler splits these where it must */
 
-enum {TERMS = 18, SHORT = 13, DEGREE = 15, ORDERS = 17, POINTS = 16, WIDTH = 4, LANES = 8, SPAN = 2};
+enum {TERMS = 18, SHORT = 13, DEGREE = 15, WIDTH = 4, LANES = 8, SPAN = 2};
+enum {POINTS = 24, USUAL = 16, REFUSED = USUAL+1};     /* longest rule, longest one for a part that can be split, its failure */
+#define LONGEST 6.0                                     /* largest |k| r of the full series: two elements in line of |k| L = 3 */
 
 typedef struct {
     double k_re, k_im;
@@ -60,7 +62,7 @@ typedef struct {
     const double *p0, *p1, *normal, *length;     /* elements */
     const double *polynomial;                    /* basis function x ascending power */
     const double *slope;                         /* the same for its derivative */
-    const double *nodes, *weights;               /* Gauss rules, ORDERS x POINTS */
+    const double *nodes, *weights;               /* Gauss rules, by order x POINTS */
     const double *log_nodes, *log_weights;       /* the same for the weight -ln x */
     const Medium *medium;
     const Reach *reach;
@@ -239,14 +241,14 @@ static int order_for(const Job *j, const Medium *m, double length, double gap)
 {
     const double reach = asinh(2*gap/length), phase = .25*hypot(m->k_re, m->k_im)*length;
     double q = .5*(j->tolerance/reach+j->width);
-    if (!(q < POINTS)) return ORDERS;
+    if (!(q < USUAL)) return REFUSED;
     int n = (int)ceil(q);
     if (n < 2) n = 2;
-    for (; n < ORDERS; n++) {          /* the oscillation: phase^p/p! with p = 2n-width+1 */
+    for (; n < REFUSED; n++) {         /* the oscillation: phase^p/p! with p = 2n-width+1 */
         const double p = 2*n-j->width+1;
-        if (p*log(phase)-lgamma(p+1) < -j->tolerance) return n+j->extra < ORDERS ? n+(int)j->extra : ORDERS;
+        if (p*log(phase)-lgamma(p+1) < -j->tolerance) return n+j->extra < REFUSED ? n+(int)j->extra : REFUSED;
     }
-    return ORDERS;
+    return REFUSED;
 }
 
 static int bisect(const Job *j, const Medium *m, const Panel *e, const Panel *f, double s0, double s1,
@@ -254,12 +256,12 @@ static int bisect(const Job *j, const Medium *m, const Panel *e, const Panel *f,
 {
     const double gap = separation(e, f, s0, s1, t0, t1), le = s1*e->length, lf = t1*f->length;
     const int qe = order_for(j, m, le, gap), qf = order_for(j, m, lf, gap);
-    if (qe < ORDERS && qf < ORDERS) {
+    if (qe < REFUSED && qf < REFUSED) {
         apply_tensor(j, m, e, f, qe, qf, s0, s1, t0, t1, o);
         return 0;
     }
     if (depth > 60) return 1;
-    if (qe >= ORDERS && (qf < ORDERS || le >= lf))
+    if (qe >= REFUSED && (qf < REFUSED || le >= lf))
         return bisect(j, m, e, f, s0, .5*s1, t0, t1, o, depth+1) || bisect(j, m, e, f, s0+.5*s1, .5*s1, t0, t1, o, depth+1);
     return bisect(j, m, e, f, s0, s1, t0, .5*t1, o, depth+1) || bisect(j, m, e, f, s0, s1, t0+.5*t1, .5*t1, o, depth+1);
 }
@@ -290,7 +292,7 @@ static int itself(const Job *j, const Medium *m, const Panel *e, Pair *o)
 {
     const int width = (int)j->width, inner = 5;
     const double l = log(e->length), *x = j->nodes+inner*POINTS, *w = j->weights+inner*POINTS;
-    if (e->length > 3*m->near) return 1;
+    if (e->length*hypot(m->k_re, m->k_im) > LONGEST) return 1;
     const int q = smooth_order(j, m, e->length);
     for (int part = 0; part < 2; part++) for (int i = 0; i < q; i++) {
         const double u = (part ? j->log_nodes : j->nodes)[q*POINTS+i], c = part ? -j->log_weights[q*POINTS+i] : j->weights[q*POINTS+i];
@@ -322,7 +324,7 @@ static int wedge(const Job *j, const Medium *m, const Panel *e, const Panel *f, 
     const double zr = (ratio*cosine-h0-.5*h1)/(.5*h1), zi = ratio*sine/(.5*h1);
     const double far = hypot(zr+1, zi)+hypot(zr-1, zi), reach = log(.5*far+sqrt(fmax(0, .25*far*far-1)));
     const int q = (int)ceil(.5*(j->tolerance/reach+width))+1+(int)j->extra, n = smooth_order(j, m, e->length+f->length);
-    if (!(j->tolerance/reach < 2*(POINTS-j->extra)-width-2)) {
+    if (!(j->tolerance/reach < 2*(USUAL-j->extra)-width-2)) {
         if (depth > 60) return 1;
         return wedge(j, m, e, f, es, fs, half, h0, .5*h1, o, depth+1) || wedge(j, m, e, f, es, fs, half, h0+.5*h1, .5*h1, o, depth+1);
     }
@@ -330,7 +332,7 @@ static int wedge(const Job *j, const Medium *m, const Panel *e, const Panel *f, 
         const double eta = h0+h1*j->nodes[q*POINTS+g], ce = h1*j->weights[q*POINTS+g];
         const double se = half ? eta : 1, te = half ? 1 : eta;
         const double dx = se*ux-te*vx, dy = se*uy-te*vy, size = hypot(dx, dy), l = log(size);
-        if (size > 3*m->near) return 1;
+        if (size*hypot(m->k_re, m->k_im) > LONGEST) return 1;
         const double ky = dx*f->nx+dy*f->ny, kx = -(dx*e->nx+dy*e->ny);
         for (int part = 0; part < 2; part++) for (int i = 0; i < n; i++) {
             const double rho = (part ? j->log_nodes : j->nodes)[n*POINTS+i], c = ce*(part ? -j->log_weights[n*POINTS+i] : j->weights[n*POINTS+i]);
@@ -386,7 +388,7 @@ static int integrate(const Job *j, const Medium *m, const Panel *e, const Panel 
                               : bisect(j, m, e, f, 0, 1, 0, 1, o, 0);
         } else {
             const int qe = order_for(j, m, e->length, gap), qf = order_for(j, m, f->length, gap);
-            failed = qe >= ORDERS || qf >= ORDERS ? bisect(j, m, e, f, 0, 1, 0, 1, o, 0)
+            failed = qe >= REFUSED || qf >= REFUSED ? bisect(j, m, e, f, 0, 1, 0, 1, o, 0)
                                                   : (apply_tensor(j, m, e, f, qe, qf, 0, 1, 0, 1, o), 0);
         }
     }

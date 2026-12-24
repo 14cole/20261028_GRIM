@@ -27,9 +27,11 @@ import krylov
 import limits
 import native
 import pipeline
+import systems
 from fmm import FMM, Pool
 from ghost_backend.execution.errors import OperatorIntegrityError
-from ghost_backend.execution.options import integrity_tile_retry
+from ghost_backend.execution.options import execution_scope, integrity_tile_retry
+from ghost_backend.twod.solver import solve_monostatic_rcs_2d_certified
 from precondition import CrossSampler, HODLR, LU
 from quadrature import Quadrature
 from skeleton import Skeleton
@@ -229,6 +231,52 @@ class Compiled(unittest.TestCase):
                 self.assertLess(errors[0], 1e-2)
                 self.assertLess(errors[1], 1e-6)
 
+    def test_every_formulation(self):
+        # Limits are GHOST's own accuracy for the element order. Films take linear elements only.
+        for name, polarizations, degrees in (
+                ('tapered card', 'TE TM', (1, 3)), ('open impedance', 'TM', (1, 2)), ('open metal', 'TM', (3,)),
+                ('card and metal', 'TE TM', (1, 2)), ('card on glass', 'TE TM', (1, 2)), ('film', 'TM', (1,)),
+                ('tapered body', 'TE TM', (1, 3)), ('corner jump', 'TE TM', (1, 2)), ('lossy square', 'TE', (2,))):
+            for degree in degrees:
+                for polarization in polarizations.split():
+                    with self.subTest(name=name, degree=degree, polarization=polarization), study_scope(degree=degree):
+                        system = capture(name, 1., polarization, degree=degree, density=20 if degree == 1 else 6)
+                        with backend.installed('direct', leaf=40):
+                            f, reason = backend.runtime.hierarchical(system.oracle, system.coordinates)
+                        self.assertIsInstance(f, backend.FMMOperator, reason)
+                        self.assertTrue(f.m2l)
+                        a, scales, x = dense_matrix(system), f.scales(), np.eye(system.n, dtype=complex)
+                        limit = 1e-12 if degree == 1 else 2e-10
+                        size = scales.row[:, None]*scales.column*scales.scaled_norm
+                        self.assertLess((abs(f @ x-a)/size).sum(1).max(), limit)
+                        self.assertLess((abs(f.adjoint(x).conj().T-a)/size).sum(1).max(), limit)
+
+    def test_dropped_columns_change_no_solution(self):
+        for name in ('tapered card', 'card on glass'):
+            with self.subTest(name), study_scope():
+                system = capture(name, .5, 'TE')
+                rows, fixed = np.arange(system.n), systems.pinned(system.oracle)
+                self.assertTrue(len(fixed))
+                whole, less = system.oracle.get(rows, rows), dense_matrix(system)
+                self.assertTrue((whole[:, fixed] != less[:, fixed]).any())
+                b = system.rhs(np.arange(0., 360., 30.))
+                x = la.solve(whole, b)
+                self.assertLess(error(la.solve(less, b), x), 1e-10)
+                self.assertEqual(abs(x[fixed]).max(), 0.)
+
+    def test_long_elements_of_the_automatic_mode(self):
+        # Up to |k| L = 3. Two in line reach |k| r = 6, beyond the switch between series and table.
+        for name, frequency, degree in (('duct', 4., 2), ('duct', 2., 3), ('card on glass', 2., 3), ('coated square', 2., 2)):
+            with self.subTest(name=name), study_scope(degree=degree, mesh_strategy='local'):
+                system = capture(name, frequency, 'TE', degree=degree, coarsening=8)
+                longest = max(abs(m.k) for m in system.media)*max(e.length for e in system.oracle.mesh.elements)
+                self.assertGreater(longest, 2.4)
+                with backend.installed('direct', leaf=60) as events:
+                    f, reason = backend.runtime.hierarchical(system.oracle, system.coordinates)
+                self.assertIsInstance(f, backend.FMMOperator, reason)
+                self.assertEqual(events.handed_over, [])
+                self.assertLess(f.near_error, .1*integrity.NEAR_LIMIT)
+
     def test_checksum_and_sizes(self):
         rng = np.random.default_rng(6)
         words = rng.integers(0, 256, 1003).astype('u1')
@@ -406,6 +454,21 @@ class SelfCheck(unittest.TestCase):
                 check()
 
     @unittest.skipUnless(COMPILER, 'Needs a C compiler.')
+    def test_a_mistake_at_one_joint_is_found(self):
+        # Without its second part, the operator is wrong by 1e-6 in the two rows where metal meets the impedance.
+        regional = systems._regional_media
+        with study_scope(degree=2):
+            system = capture('corner jump', 1., 'TE', degree=2, density=6)
+            self.assertEqual(len(systems.special(system.oracle, system.coordinates)), 2)
+            for media, count in ((regional, 0), (lambda oracle: regional(oracle)[:1], 1)):
+                for seed in range(5):
+                    with patch.object(systems, '_regional_media', media), warnings.catch_warnings(), \
+                            backend.installed('direct', leaf=40, seed=seed) as events:
+                        warnings.simplefilter('ignore')
+                        backend.runtime.hierarchical(system.oracle, system.coordinates)
+                    self.assertEqual(len(events.handed_over), count)
+
+    @unittest.skipUnless(COMPILER, 'Needs a C compiler.')
     def test_a_wrong_rule_does_not_pass_both_evaluations(self):
         _, reference = pipeline.run('kite', .8, 'dense', 361)
         for kind in ('Gauss weight', 'kernel table'):
@@ -454,18 +517,33 @@ class Limits(unittest.TestCase):
         _, wanted = pipeline.run(name, frequency, 'dense', 40)
         self.assertLess((abs(fields-wanted).max(0)/abs(wanted).max(0)).max(), 1e-10)
 
-    def test_other_formulations_go_to_compressed(self):
-        for name, reason in (('card', 'conductors, coatings and dielectric'), ('corner jump', 'Tapered or zoned')):
-            with self.subTest(name):
-                report, fields = self.sweep(name, 2.)
-                self.assertTrue(report['gate'])
-                self.assertEqual(report['backend'], 'cpu_hmatrix')
-                self.assertTrue(report['handed_over'])
-                for record in report['handed_over']:
-                    self.assertIn(reason, record['reason'])
-                    self.assertIsNone(record['refused'])
-                self.assertEqual(report['switched'], [])            # expected, so not worth a warning
-                self.compare(fields, name, 2.)
+    def test_a_magnetic_film_goes_to_compressed(self):
+        report, fields = self.sweep('film', 1.)
+        self.assertTrue(report['gate'])
+        self.assertEqual([record['refused'] for record in report['handed_over']], [None])     # TE; the FMM takes TM
+        self.assertIn('magnetic contrast', report['handed_over'][0]['reason'])
+        self.assertEqual(len(report['near_error']), 1)
+        self.assertEqual(report['switched'], [])                    # expected, so not worth a warning
+        self.compare(fields, 'film', 1.)
+
+    def test_automatic_takes_the_fmm_from_the_crossover(self):
+        snapshot, folder, units, _ = systems.geometry('kite')
+        options = dict(factorization='automatic', mesh_strategy='adaptive', assembly_threads=4, blas_threads=4)
+        found = {}
+        for crossover, wanted in ((10**6, 'cpu'), (1, 'cpu_fmm')):
+            with patch.dict(os.environ, GHOST_HMATRIX_MIN_UNKNOWNS='1'), execution_scope(options, limit_blas=True), \
+                    patch.object(limits, 'CROSSOVER', crossover), backend.installed('direct', leaf=60) as events:
+                result = solve_monostatic_rcs_2d_certified(snapshot, [1.], np.arange(0., 360., 9.).tolist(),
+                                                           material_base_dir=folder, geometry_units=units)
+            meta = result['metadata']
+            self.assertEqual(meta['linear_backend'], wanted)
+            self.assertEqual(events.handed_over, [])
+            choice = meta['backend_selection']
+            self.assertEqual(choice['selected'], 'dense' if wanted == 'cpu' else 'compressed')
+            self.assertEqual(choice['ranking']['selected'], choice['selected'])
+            self.assertIn(str(crossover) if crossover == 1 else '10,000', choice['reason'].replace('10000', '10,000'))
+            found[wanted] = np.array([s['rcs_amp_real']+1j*s['rcs_amp_imag'] for s in result['samples']])
+        self.assertLess(error(found['cpu_fmm'], found['cpu']), 1e-9)
 
     def test_small_systems_and_retries_stay_with_ghost(self):
         with study_scope():
@@ -558,6 +636,16 @@ class WholeSweep(unittest.TestCase):
                 self.assertEqual(report['handed_over'], [])
                 if profile in ('quick', 'direct'):
                     self.assertLess(max(report['near_error']), .1*integrity.NEAR_LIMIT)
+
+    @unittest.skipUnless(COMPILER, 'Needs a C compiler.')
+    def test_sheets_and_varying_impedances(self):
+        for name in ('tapered card', 'card and metal', 'card on glass', 'tapered body'):
+            with self.subTest(name=name):
+                _, wanted = pipeline.run(name, 1., 'dense', 40)
+                report, fields = pipeline.run(name, 1., 'fmm', 40, settings=dict(profile='direct', leaf=60))
+                self.assertTrue(report['gate'])
+                self.assertEqual((report['backend'], report['handed_over']), ('cpu_fmm', []))
+                self.assertLess((abs(fields-wanted).max(0)/abs(wanted).max(0)).max(), 1e-10)
 
     @unittest.skipUnless(COMPILER, 'Needs a C compiler.')
     def test_higher_order_sweeps(self):

@@ -6,6 +6,7 @@ the quality gate are GHOST's own, so timings and fields compare directly with
 the Dense and Compressed backends. Nothing outside this folder changes.
 """
 from contextlib import contextmanager
+from functools import partial
 import time
 from types import SimpleNamespace
 import warnings
@@ -15,6 +16,7 @@ import numpy as np
 from scipy.sparse.linalg import LinearOperator
 
 from ghost_backend.compressed import hmatrix, memory, runtime
+from ghost_backend.execution import selection
 from ghost_backend.execution.memory import release_free_heap
 from ghost_backend.execution.metrics import timed_stage
 from ghost_backend.execution.options import current_options, integrity_tile_retry
@@ -32,7 +34,7 @@ from integrity import COARSE, Seal, Stamps, compare, recheck
 from precondition import HODLR
 from quadrature import Quadrature, Unsupported
 from skeleton import Skeleton
-from systems import media_of
+from systems import exact, media_of
 
 BACKWARD_ERROR_LIMIT = 1e-12
 CONDITION_PROBE_LIMIT = 1e-9
@@ -82,8 +84,8 @@ class FMMFactor:
         else:                       # the study's first check: 48 rows, the same ones every time
             rng = np.random.default_rng(7)
             self.sample = np.sort(rng.choice(operator.n, min(SAMPLE_ROWS, operator.n), replace=False))
-            self.exact = np.concatenate([operator.system.oracle.get(self.sample, np.arange(
-                start, min(operator.n, start+8192))) for start in range(0, operator.n, 8192)], axis=1)
+            self.exact = np.concatenate([exact(operator.system.oracle, self.sample, np.arange(
+                start, min(operator.n, start+8192)))[0] for start in range(0, operator.n, 8192)], axis=1)
         if diagnostics is not None:
             self._condition()
 
@@ -294,19 +296,18 @@ def installed(profile='fast', **changes):
     if unknown:
         raise ValueError('Unknown FMM settings: '+', '.join(sorted(unknown)))
     settings, events = {**PROFILES[profile], **changes}, Records()
-    original, original_storage = runtime.hierarchical, memory.hmatrix_storage
+    original, original_storage, original_rank = runtime.hierarchical, memory.hmatrix_storage, selection.rank_forecast
 
     def hierarchical(oracle, xy):
         if integrity_tile_retry.get() or not runtime.hierarchical_selected(oracle.n):
             return original(oracle, xy)
         sources = getattr(oracle, 'oracles', None)
         try:
-            for source in sources or (oracle,):
-                media_of(source)
+            waves = {tuple(m.k for m in media_of(source)) for source in sources or (oracle,)}
         except NotImplementedError as error:
             return hand_over(oracle, xy, str(error))
-        if sources and not settings['paired']:
-            return None, 'The FMM study assembles polarizations separately.'
+        if sources and (not settings['paired'] or len(waves) > 1):
+            return None, 'The FMM study assembles these polarizations separately.'
         try:
             load_libraries(settings)
             return assemble(oracle, sources or (oracle,), xy), None
@@ -324,10 +325,11 @@ def installed(profile='fast', **changes):
 
     def storage(mesh, infos, formulation, system_dofs, layout=None, pressure_candidate=False):
         model = original_storage(mesh, infos, formulation, system_dofs, layout, pressure_candidate)
-        if model is None or formulation not in limits.SUPPORTED:
+        if model is None:
             return model
-        from ghost_backend.twod.formulations.regions import dof_coordinates
-        xy = runtime.coordinates(mesh, system_dofs) if layout is None else dof_coordinates(mesh, layout)
+        from ghost_backend.twod.formulations import regions, sheet_dielectric
+        xy = (sheet_dielectric.coordinates(mesh, sheet_dielectric.body_nodes(mesh)) if formulation == 'sheet_dielectric' else
+              runtime.coordinates(mesh, system_dofs) if layout is None else regions.dof_coordinates(mesh, layout))
         waves = {complex(k) for info in infos for k in (info.k_plus, info.k_minus) if k is not None}
         kept = {k: v for k, v in model.items() if k.startswith(('medium', 'attenuation', 'rank_model'))}
         return dict(kept, compressed=model, **limits.forecast(
@@ -374,6 +376,8 @@ def installed(profile='fast', **changes):
         return found if len(found) > 1 else found[0]
 
     # Only the direct inverse has a forecast of its own. The others are planned as GHOST's operator.
+    planned = settings['skeleton']
     with patch.object(runtime, 'hierarchical', hierarchical), \
-            patch.object(memory, 'hmatrix_storage', storage if settings['skeleton'] else original_storage):
+            patch.object(memory, 'hmatrix_storage', storage if planned else original_storage), \
+            patch.object(selection, 'rank_forecast', partial(limits.rank_forecast, original_rank) if planned else original_rank):
         yield events

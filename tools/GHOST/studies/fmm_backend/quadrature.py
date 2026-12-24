@@ -20,9 +20,9 @@ from ghost_backend.compressed.regional_coefficients import PreparedOracle
 from ghost_backend.twod.basis import coefficients, values
 from ghost_backend.twod.formulations.combined_regions import _JUNCTION_GAUSS, fused_outputs
 from ghost_backend.twod.operators import NODE_SNAP_TOLERANCE, _green_2d_array
-from systems import media_of
+from systems import media_of, pinned
 
-TERMS, DEGREE, ORDERS, POINTS, SPAN = 18, 15, 17, 16, 2
+TERMS, DEGREE, POINTS, SPAN = 18, 15, 24, 2
 SWITCH = 2.                     # |k| r below which the logarithmic series replaces the table
 DENSITY = 2.                    # intervals of the table per unit of |k| r
 # The second evaluation of the near field: one more point, the elements of each pair swapped, and another table.
@@ -57,8 +57,8 @@ def _library():
 @lru_cache(None)
 def _rules():
     """Gauss rules on [0, 1] by order, for the weights 1 and -ln x."""
-    x, w, y, v = np.zeros((4, ORDERS, POINTS))
-    for n in range(1, ORDERS):
+    x, w, y, v = np.zeros((4, POINTS+1, POINTS))
+    for n in range(1, POINTS+1):
         nodes, weights = np.polynomial.legendre.leggauss(n)
         x[n, :n], w[n, :n] = (nodes+1)/2, weights/2
     # Lanczos on a finely graded discrete form of the weight (Golub and Welsch).
@@ -75,7 +75,7 @@ def _rules():
                 q = q-(q @ b)*b
         beta[i] = np.linalg.norm(q)
         basis.append(q/beta[i])
-    for n in range(1, ORDERS):
+    for n in range(1, POINTS+1):
         nodes, vectors = np.linalg.eigh(np.diag(alpha[:n])+np.diag(beta[:n-1], 1)+np.diag(beta[:n-1], -1))
         y[n, :n], v[n, :n] = nodes, m.sum()*vectors[0]**2
     return x, w, y, v
@@ -188,10 +188,33 @@ def local_terms(oracle, layout=None):
             return oracle.jumps
         rows, columns, values = (np.concatenate(p) for p in zip(*recorder.parts))
         return (oracle.jumps+sparse.coo_matrix((values, (rows, columns)), oracle.jumps.shape)).tocsr()
-    if getattr(oracle, 'kind', None) == 'dielectric':
-        half = .5*oracle.mass
-        return sparse.bmat([[half, None], [.5j*oracle.k0*oracle.mass, oracle.factor*half]]).tocsr()
+    kind, mass = getattr(oracle, 'kind', None), oracle.mass
+    if kind == 'dielectric':
+        half = .5*mass
+        return sparse.bmat([[half, None], [.5j*oracle.k0*mass, oracle.factor*half]]).tocsr()
+    if kind == 'robin':
+        return (sparse.diags(np.where(oracle.pec_nodes, 0., -.5)) @ mass).tocsr().astype(complex)
+    if kind == 'thin':
+        return mass.tocsr().astype(complex)
+    if kind == 'sheet':
+        return _pin(-oracle.weighted, pinned(oracle))
+    if kind == 'sheet_dielectric':
+        mixed = oracle.mixed
+        solid, body = sparse.diags((mixed.region >= 0).astype(float)), mixed.body
+        jump, ratio = .5*(mass @ solid), np.array([c[2] for c in mixed.components])[mixed.region[body]]
+        # A sheet has one equation: its trace in TM, its flux in TE. On a body the flux rows come second.
+        top = sparse.diags(np.where(mixed.derivative[:mixed.nn], mixed.eta, 1.)) @ jump-mixed.sheet_mass
+        blocks = [[top, None], [mixed.eta*jump[body]-mixed.sheet_mass[body], sparse.diags(.5*ratio) @ mass[body][:, body]]]
+        scaled = sparse.diags(mixed.row_scale) @ sparse.bmat(blocks) @ sparse.diags(mixed.col_scale)
+        return _pin(scaled, pinned(oracle), mixed.row_scale*mixed.col_scale)
     raise Unsupported(type(oracle).__name__)
+
+
+def _pin(matrix, fixed, size=None):
+    """The rows and columns ``fixed`` replaced by those of the identity (times ``size``)."""
+    mark = np.isin(np.arange(matrix.shape[0]), fixed)
+    keep = sparse.diags(np.where(mark, 0., 1.))
+    return (keep @ matrix @ keep+sparse.diags(np.where(mark, 1. if size is None else size, 0.))).tocsr().astype(complex)
 
 
 def _functions(maps):

@@ -5,13 +5,16 @@
              before the inverse is built and before each solution is released.
 ``compare``  the built operator against GHOST's exact coefficients:
 
-             * one random row of every leaf (more where a leaf needs them to test
-               every medium), against its whole near field and a few columns of
-               every cluster it interacts with. That reaches every near block and
-               every translation.
-             * at least 48 whole rows and 48 whole columns, spread over the body.
+             * at least 48 whole rows, in different leaves as far as there are, and
+               48 whole columns, in groups of three neighbours spread over the body.
                Rows are added until every leaf's source map is seen from outside,
                and columns until every leaf's test map is.
+             * one random row of every other leaf (more where a leaf needs them to
+               test every medium), against its whole near field and a few columns of
+               every cluster it interacts with. With the whole rows, that reaches
+               every near block and every translation.
+             * the same for up to 24 rows at free ends, junctions and changes of the
+               impedance. They have terms of their own, which random rows would miss.
 
              The rows and columns are drawn afresh for each operator.
 ``recheck``  every near coefficient against a second evaluation. ``compare`` sees a
@@ -33,11 +36,14 @@ from numpy.lib.array_utils import byte_bounds
 from ghost_backend.execution.errors import OperatorIntegrityError
 
 import native
+from systems import exact as exact_blocks, special
 from toeplitz import Column, Row, Toeplitz
 
 SAMPLES = 48                # whole rows and whole columns
 FEW = 4                     # columns compared per medium and interacting cluster
 SEEN = 2                    # whole rows (columns) that must reach each leaf's source (test) map
+PATCH = 3                   # neighbouring whole columns
+SPECIAL = 24                # rows at free ends, junctions and changes of the impedance (all, if there are no more)
 GROUP = 16                  # neighbouring leaves share an oracle call, which has a fixed cost
 WIDTH = 64                  # rows or columns per FMM product
 LARGE = 8192                # bytes from which the compiled checksum pays
@@ -242,10 +248,26 @@ class _Medium:
         return found
 
 
-def _spread(n, rng):
-    """One position from each of ``SAMPLES`` equal parts."""
-    edges = np.linspace(0, n, min(SAMPLES, n)+1).astype(int)
+def _spread(n, rng, count=SAMPLES):
+    """One position from each of ``count`` equal parts."""
+    edges = np.linspace(0, n, min(count, n)+1).astype(int)
     return rng.integers(edges[:-1], edges[1:])
+
+
+def _by_leaf(tree, leaves, rng):
+    """``SAMPLES`` positions in as many different leaves as there are, spread over the body."""
+    chosen = leaves[_spread(len(leaves), rng)]
+    positions = rng.integers(tree.start[chosen], tree.stop[chosen])
+    more = min(SAMPLES, len(tree.order))-len(positions)
+    if more > 0:
+        positions = np.r_[positions, rng.choice(np.setdiff1d(np.arange(len(tree.order)), positions), more, replace=False)]
+    return positions
+
+
+def _patches(n, rng):
+    """``SAMPLES`` positions in groups of ``PATCH`` neighbours. They share elements, which is what GHOST's integrals cost."""
+    first = _spread(n, rng, SAMPLES//PATCH)
+    return np.unique(np.minimum(first[:, None]+np.arange(PATCH), n-1))
 
 
 def _top_up(positions, media, leaves, links, mask, rng):
@@ -262,11 +284,6 @@ def _top_up(positions, media, leaves, links, mask, rng):
                 pool = np.setdiff1d(np.concatenate([s+np.flatnonzero(useful[s:e]) for s, e in ranges]), positions)
                 positions += [int(p) for p in rng.choice(pool, min(SEEN-have, len(pool)), replace=False)]
     return np.sort(np.array(positions))
-
-
-def _exact(oracle, rows, columns, sides):
-    value = oracle.get_with_error(rows, columns)
-    return [v[0] for v in value] if isinstance(value, list) else [value[0]]*sides
 
 
 def _unit(n, ids):
@@ -294,8 +311,10 @@ def compare(operators, oracle, seed=None, enforce=True):
     order, sides = tree.order, len(operators)
     media = [[_Medium(f, *s) for s in f.media_slices] for f in operators]
     every = [m for side in media for m in side]
-    rows = order[_top_up(_spread(n, rng), every, 'sources', 'reverse', 'tests', rng)]
-    columns = order[_top_up(_spread(n, rng), every, 'targets', 'links', 'radiates', rng)]
+    leaves = np.flatnonzero(tree.left < 0)
+    leaves = leaves[np.argsort(tree.start[leaves])]
+    drawn = _top_up(_by_leaf(tree, leaves, rng), every, 'sources', 'reverse', 'tests', rng)
+    rows, columns = order[drawn], order[_top_up(_patches(n, rng), every, 'targets', 'links', 'radiates', rng)]
 
     # Whole rows and columns, in pieces that keep neighbours together.
     pieces = [order[s:s+PIECE] for s in range(0, n, PIECE)]
@@ -303,15 +322,27 @@ def compare(operators, oracle, seed=None, enforce=True):
     tall = [np.empty((n, len(columns)), complex) for _ in operators]
 
     def fill(across, piece):
-        values = _exact(oracle, rows, piece, sides) if across else _exact(oracle, piece, columns, sides)
+        values = exact_blocks(oracle, rows, piece) if across else exact_blocks(oracle, piece, columns)
         for target, value in zip(whole if across else tall, values):
             target[(slice(None), piece) if across else piece] = value
     # Python work dominates these calls, so threads would only slow each other down.
     for piece in pieces:
         fill(True, piece); fill(False, piece)
 
-    # One row per leaf, or more where a single row does not test every medium.
-    leaves, picks = np.flatnonzero(tree.left < 0), {}
+    # One row of every other leaf, or more where a single row does not test every medium.
+    def covered(leaf):
+        """Whether the whole rows already hold one that tests each medium which the leaf tests."""
+        inside = drawn[(drawn >= tree.start[leaf]) & (drawn < tree.stop[leaf])]
+        return len(inside) and all(m.tests[inside].any() or not m.tests[tree.start[leaf]:tree.stop[leaf]].any() for m in every)
+    odd = np.unique(np.concatenate([special(source, first.coordinates) for source in getattr(oracle, 'oracles', (oracle,))
+                                    if hasattr(source, 'mesh')] or [np.empty(0, int)]).astype(int))
+    if len(odd) > SPECIAL:
+        odd = rng.choice(odd, SPECIAL, replace=False)
+    position = np.empty(n, int)
+    position[order] = np.arange(n)
+    odd = np.setdiff1d(position[odd], drawn)
+    odd_in = {leaf: [int(p) for p in odd if tree.start[leaf] <= p < tree.stop[leaf]] for leaf in leaves}
+    partial, picks = [leaf for leaf in leaves if odd_in[leaf] or not covered(leaf)], {}
     near = {a: ranges for a, ranges, _ in first.near}
 
     def pick(i, m, b):
@@ -322,11 +353,11 @@ def compare(operators, oracle, seed=None, enforce=True):
             picks[i, b] = rng.choice(useful, min(FEW, len(useful)), replace=False)
         return picks[i, b]
     groups = []
-    for g in range(0, len(leaves), GROUP):
+    for g in range(0, len(partial), GROUP):
         chosen, wanted = [], np.zeros(n, bool)
-        for leaf in leaves[g:g+GROUP]:
+        for leaf in partial[g:g+GROUP]:
             s, e = int(tree.start[leaf]), int(tree.stop[leaf])
-            mine = []
+            mine = list(odd_in[leaf])
             for m in every:
                 testing = s+np.flatnonzero(m.tests[s:e])
                 if len(testing) and not m.tests[mine].any():
@@ -341,7 +372,7 @@ def compare(operators, oracle, seed=None, enforce=True):
             for s, e in near.get(leaf, ()):
                 wanted[s:e] = True
         groups.append((order[chosen], np.flatnonzero(wanted)))
-    blocks = [_exact(oracle, chosen, order[across], sides) for chosen, across in groups]
+    blocks = [exact_blocks(oracle, chosen, order[across]) for chosen, across in groups]
 
     for side, f in enumerate(operators):
         scales, exact = f.scales(), whole[side]

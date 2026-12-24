@@ -35,6 +35,7 @@ from ghost_backend.twod.assembly.kernels import KernelTable, Rejected
 from ghost_backend.twod.basis import values as basis_values
 
 import native
+from systems import exact
 from toeplitz import FFT_MINIMUM, Row, Toeplitz
 
 SEPARATION = 0.8
@@ -429,10 +430,8 @@ def near_rows(oracle, tree, pool, limit=(16*1024**2)//24, stamp=lambda block: bl
                 merged.append([s, e])
         cols = np.concatenate([tree.order[s:e] for s, e in merged])
         step = max(1, limit//len(rows))
-        parts = [oracle.get_with_error(rows, cols[i:i+step]) for i in range(0, len(cols), step)]
-        if isinstance(parts[0], list):       # a TE/TM pair shares its kernel pass
-            return a, merged, [stamp(np.concatenate([p[j][0] for p in parts], axis=1)) for j in range(2)]
-        return a, merged, [stamp(np.concatenate([p[0] for p in parts], axis=1))]
+        parts = [exact(oracle, rows, cols[i:i+step]) for i in range(0, len(cols), step)]
+        return a, merged, [stamp(np.concatenate(side, axis=1)) for side in zip(*parts)]     # a TE/TM pair shares its kernel pass
     return pool.map(fetch, tree.near)
 
 
