@@ -129,7 +129,7 @@ def take(state, number, title, revises=None):
                  'doing': plain(data['Working on']), 'comment': number}
         state['enrolled'] = [e for e in state['enrolled'] if e['branch'] != entry['branch']] + [entry]
         print('enrolled', entry['session'], 'on', entry['branch'])
-    elif kind == 'SUBMIT':
+    elif kind == 'SUBMIT' or (kind == 'REVISE' and revises):
         branch, sha = data['Branch'].split()[0].strip('`'), re.search(r'\b[0-9a-f]{40}\b', data['Commit'].lower())
         if not sha:
             raise SystemExit(f"no full 40-character commit ID in {data['Commit']!r}")
@@ -157,7 +157,7 @@ def take(state, number, title, revises=None):
               f"{gap['behind_by']} behind main", '' if head == sha else f'| branch has moved on to {head[:8]}',
               '' if who else '| session has not enrolled')
     else:
-        raise SystemExit(f'neither ENROLL nor SUBMIT: {kind!r}')
+        raise SystemExit(f'neither ENROLL nor SUBMIT, nor REVISE with an update named: {kind!r}')
     state['handled_comments'] = sorted(set(state['handled_comments']) | {number})
     save(state)
 

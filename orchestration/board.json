@@ -226,10 +226,10 @@
       "title": "2 of 2: build the vehicle from one parts list, with wings, ranked results and a clickable 3-D view",
       "session": "Assembly tab, session_01YC27BxKCvi7dcKHknP4FtY",
       "branch": "claude/youthful-gates-63eksi",
-      "sha": "a01d6dbe41a40ed643fbc44650406f6144f9c000",
-      "state": "Changes requested",
-      "next": "Two faults in the averages of the Results table, with a tried patch",
-      "comment": "8022482150",
+      "sha": "fb9a7798877c766701f9b94b94a687bc36b56770",
+      "state": "Submitted",
+      "next": "Averages now right in 1,200 random cases. Running on Windows",
+      "comment": 8022935793,
       "base": "9031e3af37857db4cd78c330b57722d0f03885a4"
     },
     {
@@ -316,7 +316,8 @@
     8021655445,
     8021725809,
     8021910586,
-    8022482150
+    8022482150,
+    8022935793
   ],
   "owner_decisions": [
     "UPD-002: FREDDY refuses oblique TE through a magnetic directional layer and explains why (2026-12-23).",

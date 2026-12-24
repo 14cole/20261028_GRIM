@@ -1,9 +1,8 @@
 {
  "suite": {"include": [
-  {"version": "all+UPD-009_to_012/tried_fixes_2.diff+UPD-013_014/tried_fixes_2.diff", "part": "tests"},
-  {"version": "all+UPD-009_to_012/tried_fixes_2.diff+UPD-013_014/tried_fixes_2.diff", "part": "probes"},
-  {"version": "all+UPD-009_to_012/tried_fixes_2.diff+UPD-013_014/tried_fixes_2.diff", "part": "probes", "only": "freeze", "seconds": 420, "limit": 1500, "kinds": "open,open,open,sum,sum,sum"}
+  {"version": "UPD-013,UPD-014", "part": "tests"},
+  {"version": "UPD-013,UPD-014", "part": "probes"}
  ]},
- "ghost": {"version": []},
+ "ghost": {"version": ["UPD-013,UPD-014"]},
  "only": ""
 }
