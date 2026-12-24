@@ -351,10 +351,12 @@ class SavedFiles(BuildFiles):
         for renamed in (False, True):
             if renamed:
                 rows.write_text(rows.read_text().replace("side", "flank"))
-            said = io.StringIO()
-            with contextlib.redirect_stdout(said):
-                headless.main(["--quiet", "validate", str(path)])
-            self.assertEqual("stale line exclusion(s): side" in said.getvalue(), renamed, said.getvalue())
+            for command in (["validate"], ["--json", "validate"], ["run"], ["--json", "run"]):
+                said = io.StringIO()
+                with contextlib.redirect_stdout(said):
+                    status = headless.main(["--quiet", *command, str(path)] + ["--acknowledge-warnings"] * ("run" in command))
+                self.assertEqual(status, 0)
+                self.assertEqual("stale line exclusion(s): side" in said.getvalue(), renamed, command)
 
 
 class Panel(unittest.TestCase):

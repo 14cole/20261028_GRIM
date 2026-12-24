@@ -288,6 +288,8 @@ def main(argv: Sequence[str] | None = None) -> int:
                 ),
                 "reused_validated_plan": bool(dispatch.reused_validated_plan),
                 "plan_sha256": prepared.plan_sha256,
+                "source_warnings": list(prepared.source_warnings),
+                "validation_warnings": list(prepared.validation_warnings),
             }, indent=2))
         else:
             _emit(prepared)
