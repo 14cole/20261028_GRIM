@@ -1340,9 +1340,12 @@ class PlotOpsMixin(PlotMarkersMixin, PlotSliderMixin, DatasetPlotStyleMixin):
         if self.last_plot_mode != "delta_map" and getattr(self.plot_figure, "_grim_delta_layout", False):
             self.plot_figure.set_layout_engine(None)
             self.plot_figure._grim_delta_layout = False
-        if self.last_plot_mode not in ('isar_image', 'isar_composite') and getattr(self.plot_figure, '_grim_isar_layout', False):
-            self.plot_figure.set_layout_engine(None)
-            self.plot_figure._grim_isar_layout = False
+        if self.last_plot_mode not in ('isar_image', 'isar_composite'):
+            if getattr(self, "_active_plot_tab", None) == "isar":
+                self._cancel_isar_image()
+            if getattr(self.plot_figure, '_grim_isar_layout', False):
+                self.plot_figure.set_layout_engine(None)
+                self.plot_figure._grim_isar_layout = False
         if self.last_plot_mode not in (
             "azimuth_rect", "azimuth_polar", "frequency", "elevation_sweep", "cdf", "sector_stats", "compare"
         ) and getattr(self.plot_figure, "_grim_analysis_constrained_layout", False):
@@ -2321,6 +2324,15 @@ class PlotOpsMixin(PlotMarkersMixin, PlotSliderMixin, DatasetPlotStyleMixin):
         self._last_isar_completed_view_revision = None
         self._last_isar_figure_token = None
 
+    def _cancel_isar_image(self) -> None:
+        """Another plot takes the ISAR canvas: drop the image being computed, and one that waits."""
+        pending = getattr(self, "_isar_pending", None) or {}
+        self._isar_pending = None
+        for event in (getattr(self, "_isar_cancel_event", None), pending.get("_cancel_event")):
+            if event is not None:
+                event.set()
+        self._invalidate_isar_figure()
+
     def _invalidate_isar_result(self) -> None:
         """Invalidate source/settings-bound ISAR state immediately.
 
@@ -2429,8 +2441,12 @@ class PlotOpsMixin(PlotMarkersMixin, PlotSliderMixin, DatasetPlotStyleMixin):
         pending = getattr(self, "_isar_pending", None)
         self._isar_pending = None
         ok = not isinstance(result, str)
-        superseded = pending is not None and params.get("_cancel_event") is not None \
-            and params["_cancel_event"].is_set()
+        # A newer plot on this canvas also says in the status line what is shown.
+        replaced = (params.get("figure_token") is self.plot_figure
+                    and params.get("plot_mode", "isar_image") != self.last_plot_mode)
+        superseded = replaced or (
+            pending is not None and params.get("_cancel_event") is not None
+            and params["_cancel_event"].is_set())
         if superseded:
             ok = False
         elif not ok:
@@ -3541,7 +3557,8 @@ class PlotOpsMixin(PlotMarkersMixin, PlotSliderMixin, DatasetPlotStyleMixin):
         return top_ax, res_ax
 
     def _on_isar_progress(self, params, detail):
-        if params.get("isar_input_revision") == getattr(self, "_isar_input_revision", 0):
+        if (params.get("isar_input_revision") == getattr(self, "_isar_input_revision", 0)
+                and not params["_cancel_event"].is_set()):
             self.status.showMessage("ISAR: " + detail)
 
     def _isar_control_changed(self, context, widget):

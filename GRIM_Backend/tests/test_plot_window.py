@@ -3,6 +3,7 @@ import json
 import os
 from pathlib import Path
 import tempfile
+import threading
 import time
 from types import SimpleNamespace
 import unittest
@@ -20,6 +21,7 @@ from PySide6.QtWidgets import QApplication, QDialog, QMessageBox
 from GRIM_Backend.datasets.grid import RcsGrid
 from GRIM_Backend.isar.source_frame import GHOST_FRAME
 from GRIM_Backend.plotting.image_analysis import compare_records, records_from_figure
+from GRIM_Backend.plotting.modes import isar_mode
 from GRIM_Backend.ui.app import GrimCutWindow
 from GRIM_Backend.ui.sweep_export import SweepExporter
 
@@ -211,6 +213,92 @@ class AxisNumbers(WindowTestCase):
                     plot()
                     self.assertEqual(own, numbers())
                     self.assertEqual(len(own), 1 if shared or name == "range_freq" else 2)
+
+
+class LateIsarImage(WindowTestCase):
+    """An ISAR image that is still being computed never replaces a newer plot in the ISAR tab."""
+
+    def setUp(self):
+        super().setUp()
+        self.set_auto_plot(False)
+        azimuth, frequency = np.arange(-20.0, 21.0), np.linspace(8.0, 12.0, 21)
+        turn = 40.0 * np.radians(azimuth)[:, None, None, None] * frequency[:, None]
+        self.add(RcsGrid(azimuth, [0.0], frequency, ["HH"], rcs=np.exp(1j * turn) + 0.5,
+                         units={"azimuth": "deg", "elevation": "deg", "frequency": "GHz"}), "a")
+        self.select(0)
+        window = self.window
+        window._show_isar_workspace()
+        self.settle()
+        for listing in (window.list_az, window.list_freq, window.list_pol, window.list_elev):
+            listing.selectAll()
+        self.settle()
+        # Hold every ISAR computation back until the test lets it go on.
+        self.go, self.started, compute = threading.Event(), [], isar_mode.compute_selection
+        self.addCleanup(self.go.set)
+        self.heed_cancel = True
+
+        def held(params):
+            self.started.append(params["plot_mode"])
+            params["progress"]("computing")
+            self.go.wait(20.0)
+            params["progress"]("nearly done")
+            return compute(params if self.heed_cancel else {**params, "cancel_check": None})
+        patcher = patch.object(isar_mode, "compute_selection", held)
+        patcher.start()
+        self.addCleanup(patcher.stop)
+
+    def press(self, name):
+        """Press a plot button and return without waiting for an ISAR image."""
+        self.window._plot_controls_by_tab["isar"][name].click()
+        for _ in range(5):
+            self.app.processEvents()
+
+    def shown(self):
+        window = self.window
+        return (window.last_plot_mode, window.plot_ax.get_xlabel(), window.plot_ax.get_ylabel(),
+                window.plot_figure._suptitle and window.plot_figure._suptitle.get_text(),
+                window.plot_ax.get_xlim(), window.plot_ax.get_ylim(), window.status.currentMessage())
+
+    def test_the_newer_plot_stays(self):
+        window = self.window
+        for images in (["isar_image"], ["isar_composite"], ["isar_image", "isar_composite"]):
+            for heed_cancel in (True, False):
+                with self.subTest(images=images, heed_cancel=heed_cancel):
+                    self.heed_cancel = heed_cancel
+                    self.go.clear()
+                    self.started.clear()
+                    for name in images:
+                        self.press(name)
+                    self.assertTrue(window._isar_busy)
+                    self.press("az_vs_range")
+                    newer = self.shown()
+                    self.assertEqual(newer[0], "az_vs_range")
+                    self.assertIn("Azimuth", newer[1])
+                    recipe = window.last_python_plot_spec
+                    self.go.set()
+                    self.settle()
+                    self.assertFalse(window._isar_busy)
+                    self.assertEqual(self.shown(), newer)
+                    self.assertIs(window.last_python_plot_spec, recipe)
+                    self.assertEqual(self.started, images[:1])  # One that waited is not even begun.
+
+    def test_an_image_asked_for_again_is_drawn(self):
+        window = self.window
+        for last in ("isar_image", "isar_composite"):
+            with self.subTest(last):
+                self.go.clear()
+                self.press("isar_image")
+                self.press("az_vs_range")
+                self.press(last)
+                self.go.set()
+                self.settle()
+                self.assertEqual(window.last_plot_mode, last)
+                self.assertIn("Cross-Range", window.plot_ax.get_xlabel())
+                self.assertTrue(window._isar_figure_is_current())
+                self.press("az_vs_range")
+                self.settle()
+                self.assertIn("Azimuth", window.plot_ax.get_xlabel())
+                self.assertFalse(window._isar_figure_is_current())
 
 
 class SliderCoordinates(WindowTestCase):
