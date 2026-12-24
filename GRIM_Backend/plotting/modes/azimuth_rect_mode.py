@@ -106,6 +106,9 @@ def render(self) -> None:
         datasets,
     ):
         return
+    # Fixed margins are a share of the height, too small for the labels of a low plot.
+    self.plot_figure.set_layout_engine("constrained")
+    self.plot_figure._grim_analysis_constrained_layout = True
 
     rendered = 0
     omitted = 0

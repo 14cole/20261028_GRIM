@@ -309,6 +309,20 @@ class PlottedDatasets(WindowTestCase):
         self.select(2)
         self.assertEqual(self.levels(), [-30.0])
 
+    def test_axis_labels_fit_into_a_low_plot(self):
+        window = self.window
+        window.plot_figure.set_dpi(100)
+        for size in ((1900, 1000), (1366, 705), (1280, 673)):
+            with self.subTest(size=size):
+                window.resize(*size)
+                self.settle()
+                window.plot_canvas.draw()
+                renderer, whole = window.plot_canvas.get_renderer(), window.plot_figure.bbox
+                for axis in (window.plot_ax.xaxis, window.plot_ax.yaxis):
+                    self.assertTrue(axis.label.get_text())
+                    box = axis.label.get_window_extent(renderer)
+                    self.assertGreaterEqual(min(box.x0, box.y0, whole.x1 - box.x1, whole.y1 - box.y1), 0)
+
     def test_hold_and_manual_plots_do_not_change(self):
         self.set_auto_plot(False)
         self.toggle(1 - self.active_row())
