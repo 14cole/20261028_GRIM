@@ -294,12 +294,6 @@ class MeshShape:
         # A closed skin drawn once from each side has become two alike.
         keep = _drawn_once(corner)
         triangles, corner = triangles[keep], corner[keep]
-        # The same triangle seen from the other side, or -1.
-        number = _same_corners(corner)[0]
-        order = np.argsort(number, kind="stable")
-        twin = np.flatnonzero(np.diff(number[order]) == 0)
-        self.twin = np.full(len(corner), -1)
-        self.twin[order[twin]], self.twin[order[twin + 1]] = order[twin + 1], order[twin]
         self.triangles = triangles
         self.area_normals = 0.5 * np.cross(
             triangles[:, 1] - triangles[:, 0], triangles[:, 2] - triangles[:, 0])
@@ -510,13 +504,13 @@ class _Bounces:
     current that it excites radiates to the radar, and the tube goes on from there.
     """
 
-    def __init__(self, shape, occluder, lift, limit):
+    def __init__(self, shape, occluder, lift, limit, cancel_check=None):
         self.shape, self.occluder, self.lift, self.limit = shape, occluder, lift, limit
         rest = np.flatnonzero(~shape.free & (shape.area > 0.0))
         longest = max(shape.extent / _TUBES_ACROSS,
                       math.sqrt(4.0 * shape.area[rest].sum() / _MAX_TUBES))
         corners, owner = _split(shape.triangles[rest], rest, longest)
-        joint = self._at_joint(corners, shape.normals[owner])
+        joint = self._at_joint(corners, shape.normals[owner], cancel_check)
         fine, fine_owner = _split(corners[joint], owner[joint], longest / _FINER_AT_JOINTS)
         self.corners = np.concatenate([corners[~joint], fine])
         self.owner = np.concatenate([owner[~joint], fine_owner])
@@ -530,14 +524,14 @@ class _Bounces:
             np.roll(triangles, 1, axis=1) - np.roll(triangles, -1, axis=1)
         ) / np.where(shape.area > 0.0, 2.0 * shape.area, np.inf)[:, None, None]
 
-    def _at_joint(self, corners, normals):
+    def _at_joint(self, corners, normals, cancel_check):
         """Which pieces another surface rises from, or cuts through."""
         from ghost_backend.geometry.surface import TriangleSurface
 
         triangles, middle = self.shape.triangles, corners.mean(axis=1)
         radius = np.linalg.norm(corners - middle[:, None], axis=2).max(axis=1)
         found = np.zeros(len(corners), bool)
-        for piece, face in self.occluder.triangles_near(middle, radius):
+        for piece, face in self.occluder.triangles_near(middle, radius, cancel_check):
             height = np.einsum("nij,nj->ni", triangles[face] - middle[piece, None], normals[piece])
             rises = height.max(axis=1) > 0.25 * radius[piece]
             piece, face = piece[rises], face[rises]
@@ -620,9 +614,6 @@ class _Bounces:
         hit, reach = self.occluder.nearest(
             tubes.point[on] + self.lift * normals[face[on]], ray[on],
             self.occluder.bias, cancel_check)
-        # Of a sheet drawn with both sides, the one that the ray comes from.
-        behind = (hit >= 0) & (self.shape.twin[hit] >= 0) & (dot(ray[on], normals[hit]) > 0.0)
-        hit = np.where(behind, self.shape.twin[hit], hit)
         # Skin that is met from inside stops the tube.
         kept = np.flatnonzero((hit >= 0) & (dot(ray[on], normals[hit]) < -1e-6))
         on, face, reach = on[kept], hit[kept], reach[kept]
@@ -679,7 +670,8 @@ class _Bounces:
 def _roots_within(c0, c1, c2, limit):
     """How many roots of c0 + c1*t + c2*t**2 lie between 0 and ``limit``."""
     with np.errstate(divide="ignore", invalid="ignore", over="ignore"):
-        root = np.sqrt(c1 * c1 - 4.0 * c2 * c0)
+        # The roots are real. Rounding must not lose two foci that lie at one place.
+        root = np.sqrt(np.maximum(c1 * c1 - 4.0 * c2 * c0, 0.0))
         half = -0.5 * (c1 + np.copysign(root, c1))
         found = np.stack([half / c2, c0 / half])
         return ((found > 0.0) & (found < limit)).sum(axis=0).astype(float)
@@ -688,7 +680,7 @@ def _roots_within(c0, c1, c2, limit):
 class MeshBody:
     """The estimate of one mesh over a fixed set of looks."""
 
-    def __init__(self, shape, occluder=None, *, bounces=MAX_BOUNCES):
+    def __init__(self, shape, occluder=None, *, bounces=MAX_BOUNCES, cancel_check=None):
         from ghost_backend.geometry.occlusion import Occluder
 
         self.shape = shape
@@ -711,7 +703,7 @@ class MeshBody:
         self._traced = middle[self._chosen] + self._lift * shape.normals[
             owner[len(free):]][self._chosen]
 
-        self._bounces = _Bounces(shape, self._occluder, self._lift, bounces - 1)
+        self._bounces = _Bounces(shape, self._occluder, self._lift, bounces - 1, cancel_check)
         ends, faces = shape.edges, shape.edge_faces
         pieces = np.where(shape.free[faces].all(axis=1), 1, np.maximum(1, np.ceil(
             np.linalg.norm(ends[:, 1] - ends[:, 0], axis=1) / longest))).astype(int)
@@ -732,7 +724,7 @@ class MeshBody:
         # Clear of a rounding too small to matter, which would hide its own edge.
         lift = self._lift + 2.0 * shape.strayed[faces[edge]].max(axis=1)
         self._edge_seen_from = self._edge_middle + lift[:, None] * out
-        self._occluder.prepare_acceleration()
+        self._occluder.prepare_acceleration(cancel_check)
 
     def _grouped(self, middle, normals, size):
         """Which traced point speaks for each piece: itself, or a near one like it."""
@@ -943,7 +935,7 @@ def estimate_body_from_mesh(mesh, *, units, output_grim, frequencies_ghz, azimut
         guided = coated_skin.guided_wave_warning(impedance, frequencies, shape.extent)
         warnings += [guided] if guided else []
     report(3, "Finding which parts can hide others")
-    body = MeshBody(shape)
+    body = MeshBody(shape, cancel_check=cancel_check)
     directions, basis = radar_frame_basis(azimuths, elevations)
     field = body.fields(
         directions, frequencies, impedance=impedance, cancel_check=cancel_check,

@@ -412,7 +412,10 @@ class Occluder:
         return clear
 
     def nearest(self, origins, directions, minimum_t, cancel_check=None):
-        """First triangle that each ray meets (-1 for none), and the distance to it."""
+        """First triangle that each ray meets (-1 for none), and the distance to it.
+
+        Of the two sides of a sheet, which lie at one place, the one that faces the ray.
+        """
         self.prepare_acceleration(cancel_check)
         tree, corner, edge1, edge2, normal = self._mesh
         first, reach = np.full(len(origins), -1), np.full(len(origins), np.inf)
@@ -429,8 +432,13 @@ class Occluder:
             v = dot(self._cross_rows(offset, edge1[face]), ray) * inverse
             hit = np.flatnonzero(usable & (distance > minimum_t) & (u >= -1e-9)
                                  & (v >= -1e-9) & (u + v <= 1.0 + 1e-9))
-            query, face, distance = query[hit], face[hit], distance[hit]
+            query, face, distance, behind = query[hit], face[hit], distance[hit], facing[hit] < 0.0
             order = np.lexsort((distance, query))
+            begin = np.flatnonzero(np.diff(query[order], prepend=-1))
+            closest = np.repeat(distance[order[begin]], np.diff(begin, append=len(order)))
+            # The rounded coordinates of an STL file part the sides by some 1e-7.
+            order = order[distance[order] <= closest + 1e-6 * self.diag]
+            order = order[np.lexsort((distance[order], behind[order], query[order]))]
             order = order[np.diff(query[order], prepend=-1) > 0]
             first[query[order]], reach[query[order]] = face[order], distance[order]
         return first, reach

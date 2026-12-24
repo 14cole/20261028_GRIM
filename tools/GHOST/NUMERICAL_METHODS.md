@@ -1158,13 +1158,15 @@ moment-method solution (EFIE, 5 to 8 unknown edges per wavelength) for the other
 | Fuselage with swept wings and fin, 4 and 7 wavelengths long | Side, 30 degrees above | 14 dB | 4.1 dB |
 
 On that last body VH stayed 5 to 15 dB low. Rays do not describe what is narrower than about
-a wavelength: a body with a groove 0.2 wavelengths wide and deep read up to 7 dB low nose-on,
-so a groove belongs in a line feature. Creeping and traveling waves, and the
-diffraction of concave edges and of reflected rays at edges are not included. The file is
-marked in `component_provenance_json` with the mesh's hash and units, the number of bounces, the
-name and hash of the coating file,
-the warnings, and a hash of the response. While that hash fits, the nose is known to be at azimuth 0, and an assembly with
-the same mesh refuses a wing part that the mesh contains.
+a wavelength: a body with a groove 0.2 wavelengths wide and deep read up to 7 dB low
+nose-on, so a groove belongs in a line feature. Six bounces are too few for a deep duct: one
+2.4 wavelengths wide and 2.5 widths deep read 9 to 10 dB low at 45 to 75 degrees off its
+axis, and thirty bounces halved that. Creeping and traveling waves, and the diffraction of
+concave edges and of reflected rays at edges are not included. The file is marked in
+`component_provenance_json` with the mesh's hash and units, the number of bounces, the name
+and hash of the coating file, the warnings, and a hash of the response. While that hash
+fits, the nose is known to be at azimuth 0, and an assembly with the same mesh refuses a
+wing part that the mesh contains.
 
 ### Conversion and historical compatibility
 

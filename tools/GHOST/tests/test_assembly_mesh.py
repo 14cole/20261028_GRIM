@@ -395,6 +395,36 @@ class EstimateBounces(unittest.TestCase):
             wanted = wanted or strong
             self.assertAlmostEqual(strong, wanted, places=6)
 
+    def test_the_back_of_a_sheet_may_have_other_triangles(self):
+        """A tilted corner of sheets, away from the origin, with the coordinates of an STL file."""
+        turn, _ = np.linalg.qr(np.random.default_rng(2).normal(size=(3, 3)))
+        turn *= np.linalg.det(turn)
+        stored = lambda mesh: (mesh @ turn.T + [6.0, 3.0, -5.0]).astype(np.float32).astype(float)
+        far, away = np.array([0.5, 0.0, 0.0]), np.array([0.0, 0.5, 0.0])
+
+        def corner(cuts):
+            up, part = np.array([0.0, 0.0, 0.5]), 1.0 / cuts
+            return np.concatenate([
+                plate(i * part * one + j * part * two, part * one, part * two)
+                for one, two in ((up, far), (away, up)) for i in range(cuts) for j in range(cuts)])
+
+        inner, looks = corner(1), toward([89.0, 90.0, 91.0], [20.0, 45.0, 65.0]) @ turn.T
+        wanted = MeshBody(MeshShape(stored(inner))).fields(looks, [6.0])[:, 0, :2]
+        self.assertGreater(level(wanted), 5.0)
+        for cuts in (1, 3):
+            sheets = np.concatenate([stored(inner), stored(corner(cuts)[:, [1, 0, 2]])])
+            found = MeshBody(MeshShape(sheets)).fields(looks, [6.0])[:, 0, :2]
+            self.assertLess(level(found - wanted) - level(wanted), -20.0)
+
+    def test_both_foci_at_one_place(self):
+        """Each focus turns the phase; rounding must not make two of them vanish."""
+        place = np.random.default_rng(5).uniform(0.1, 3.0, 4000)
+        size = np.random.default_rng(6).uniform(0.01, 1.0, 4000)
+        found = mesh_estimate._roots_within(size, -2.0 * size / place, size / place ** 2, 2.0)
+        self.assertGreater(np.count_nonzero(4.0 * size * size / place ** 2
+                                            > (2.0 * size / place) ** 2), 100)
+        np.testing.assert_array_equal(found, np.where(place < 2.0, 2.0, 0.0))
+
     def test_a_wing_may_overlap_the_body(self):
         """A wing drawn into the body returns the same as one that ends on its skin."""
         looks = np.concatenate([toward(np.arange(10.0, 171.0, 20.0), turn) for turn in (45.0, 65.0)])
@@ -633,6 +663,11 @@ class EstimateFile(shared.BuildFiles):
         with self.assertRaisesRegex(ValueError, "resistance_ohm"):
             self.estimate("refused.grim", coating=table)
         self.assertFalse((self.dir / "refused.grim").exists())
+
+    def test_cancel_while_the_body_is_prepared(self):
+        shape = MeshShape(np.concatenate([box((0.4, 1.0, 0.4)), slab(0.1, 0.7, 0.3, 0.02)]))
+        with self.assertRaises(InterruptedError):
+            MeshBody(shape, cancel_check=lambda: True)
 
     def test_cancel_keeps_the_old_file(self):
         made = self.estimate()

@@ -124,7 +124,8 @@ the average level differs by:
 | Round body: within 30 degrees of a pointed, curved nose | 3 to 10 dB too low |
 | The same, body pointed at both ends | Up to 30 dB too low |
 | Into a corner, such as wing and fuselage | Up to about 4 dB |
-| Into a hollow tail, 2 to 4 wavelengths wide | Up to about 5 dB |
+| Into a hollow tail, 2 to 4 wavelengths wide and about as deep | Up to about 5 dB |
+| Into a duct 2.5 to 5 times as deep as wide | 4 to 13 dB too low |
 
 Single looks differ more, above all in the dips between peaks. The cross-polarized
 return (VH, HV) of a small aircraft shape came out 5 to 15 dB low, so do not rely on it.
@@ -156,10 +157,13 @@ These are left out, so the real return is higher where they matter:
 The mesh must be the whole outer skin, closed, and fine enough that flat triangles
 follow the curved skin. The tab says up to which frequency it is, and whether it has
 holes, under the response file. A fin without thickness needs both of its sides drawn.
+Join parts that share a flat outer face into one solid before the export: skin that lies
+in one plane twice counts twice, up to 6 dB for that face.
 
 Following the bounces takes most of the time. A mesh of 11,000 triangles needs about a
 minute for 360 looks at two frequencies on four cores, and one of 125,000 about three
-times as long. A coating adds about half.
+times as long. A coating adds about half. Wings that are drawn as long thin triangles from
+root to tip take 5 to 16 times as long as the same skin in short triangles.
 
 A wing, fin or store that the mesh contains is part of the estimate. Adding that wing
 as a part as well would count it twice, so the build stops and says so. To use its 2-D
