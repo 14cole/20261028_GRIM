@@ -164,10 +164,13 @@ def iter_series(name, dataset, reference, selection, *, sweep_axis, config=None,
                         values = np.where(valid, block[0], np.nan)
                     counts = valid.astype(int)
                 else:
-                    block = count_once(block, az_native, period, valid=(
+                    reduce = reduce_phase if phase else reduce_power
+                    once = count_once(block, az_native, period, valid=(
                         (lambda row: np.isfinite(row) & (row != 0)) if phase
                         else (lambda row: np.isfinite(row) & (row >= 0.))))
-                    values, counts = reduce_phase(block, config) if phase else reduce_power(block, config)
+                    values, counts = reduce(once, config)
+                    if config["mode"] == "max" and once is not block:
+                        values = reduce(block, config)[0]  # neither copy may hide the strongest look
                 reduced[start:stop], count[start:stop] = values, counts
             if individual:
                 description = f"{'Az' if az_name == 'Azimuth' else az_name} {az_display[az_position]:.6g} {az_unit}"

@@ -64,9 +64,11 @@ def cut_statistics(cut, percentile: float, interpolate: bool = False, cancel=Non
     values = workspace_array(len(cut.azimuth_indices) * width, float)
     first_sample = dict(zip(*repeated_directions(cut.azimuths, cut.sector.period)))
     count, rows = 0, max(1, common.REDUCTION_BLOCK_CELLS // width)
+    low, high = np.inf, -np.inf  # over every look, including a repeated direction
     for start in range(0, len(cut.azimuth_indices), rows):
         check_cancel(cancel)
         power, valid = _linear_power(cut, cut.azimuth_indices[start:start + rows])
+        low, high = np.min(power, where=valid, initial=low), np.max(power, where=valid, initial=high)
         for repeat in range(start, start + len(power)):
             if repeat in first_sample:
                 valid[repeat - start] &= ~_linear_power(
@@ -77,8 +79,7 @@ def cut_statistics(cut, percentile: float, interpolate: bool = False, cancel=Non
     values = values[:count]
     if not count:
         return dict(dict.fromkeys(STATISTIC_KEYS, np.nan), count=0)
-    result = dict(count=count, mean=float(np.mean(values)),
-                  max=float(np.max(values)), min=float(np.min(values)))
+    result = dict(count=count, mean=float(np.mean(values)), max=float(high), min=float(low))
     check_cancel(cancel)
     result["median"] = float(rank_in_place(values, "median"))
     check_cancel(cancel)
@@ -231,6 +232,8 @@ def _display(self, prepared, omitted, *, series_count, box_count, skipped, datas
     row_box_names = []
     for cut, stats in prepared:
         dataset, sector = cut.dataset, cut.sector
+        self._note_repeated_azimuth(cut.name, dataset, cut.azimuth_indices, [cut.elevation_index],
+                                    cut.frequency_indices, [cut.polarization_index])
         native_unit = self._display_unit([(cut.name, dataset)])
         pol_value = dataset.polarizations[cut.polarization_index]
         # dBke needs a reference frequency even after reducing frequency.

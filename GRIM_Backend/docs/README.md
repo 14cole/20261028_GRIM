@@ -87,6 +87,8 @@ and the active view's Settings button aligned on the right. Hold and trace marke
 background. Parameter lists use plain row highlights without an additional
 colored selection marker. With **Auto Plot** on, selecting, deselecting, or
 deleting datasets redraws the plot, and it is blank while no dataset is selected.
+Outlines and markers return with the next plot. While Mask Cut or an image ruler
+is open, the image stays.
 
 Dataset Operations has a **BETA** group containing **Wedge → Conic**,
 **Phase Center…**, **Time Gate…**, **El→Az360**, **Range Cal**, **Decimate…**,
@@ -230,8 +232,14 @@ grim_csv_schema,azimuth,azimuth_unit,elevation,elevation_unit,frequency,
 frequency_unit,polarization,rcs_linear_quantity,rcs_log_unit,
 angular_coordinate_system,great_circle_coordinate_convention,
 angular_roll_deg,angular_tilt_deg,polarization_basis,time_convention,
-phase_reference,phase_wrap,[magnitude column(s)],[phase_deg]
+phase_reference,phase_wrap,[direction_convention,phase_center_offset_m],
+[magnitude column(s)],[phase_deg]
 ```
+
+`direction_convention` and `phase_center_offset_m` (three numbers: total body
+x, y, z offset) are written only for data moved with **Phase Center**. They keep
+the body axes that an ISAR image needs. The simple CSV layout has no metadata
+columns and leaves them out.
 
 The four angular frame columns are kept for schema compatibility only. GRIM
 writes `conic`, a blank convention, and zero roll/tilt, and ignores their
@@ -461,7 +469,8 @@ Phase comparisons are labeled as overall phase match, average phase alignment,
 difference consistency, average phase difference, typical phase error, and the
 weakest sub-sector, with wrap-safe calculations at the ±180° seam. Phase match
 and alignment are 100 for identical phase and zero for unrelated or opposed
-phase. A phase
+phase. A constant phase offset lowers them as well: 60° gives 50 and 90° gives 0.
+A phase
 comparison with undeclared phase-center/time/basis metadata remains viewable
 for legacy data, but the status message states the physical assumption.
 
@@ -603,7 +612,8 @@ it across all azimuths on linear power, and repeats that value at every original
 azimuth. Each frequency, elevation and polarization combination has its own
 percentile. All original coordinate arrays are preserved. Coherent phase is
 undefined, and the original datasets are unchanged. Statistics across azimuth
-count a direction stored twice, such as 0 and 360 degrees, once.
+count a direction stored twice, such as 0 and 360 degrees, once, and use both
+samples for the maximum and minimum.
 
 Both **Percentile** and **Stats** offer **Interpolate between percentile samples**.
 It is unchecked by default, using the nearest-rank percentile: select the
@@ -664,7 +674,8 @@ responses, SENTRi files, and any dataset moved with Phase Center. Composite and
 wide-aperture axes are then labeled **Body X → azimuth 0°** and **Body Y →
 azimuth 90°**; narrower sectors keep cross-range and range labels at their
 acquired azimuth. Assembly CAD axes (+x right, +y nose) are the same body turned
-90°: rotate a CAD overlay by −90° to match. Datasets without such a declaration
+90° when the nose is at azimuth 0°: rotate a CAD overlay by −90° to match. With
+the nose at azimuth N, rotate it by N − 90°. Datasets without such a declaration
 keep the cross-range/down-range frame at azimuth 0°, which assumes the opposite
 azimuth direction; use Flip X or Flip Y if a known scatterer appears mirrored.
 A mask saved on an image with a different body frame is not loaded.
@@ -703,9 +714,20 @@ legacy `aperture_mode="auto"` policy (composite above 20 degrees); request
 `aperture_mode="coherent"` for full-circle coherent formation, or explicitly
 select `reconstruction="backprojection"`. Every composite sublook
 respects a 10-degree angular bound, including acquisitions whose angular density
-changes. Regular strided angular selections form a band; disconnected physical
-sectors form separate images. Sectors that meet at 0/360 or ±180 degrees are one
-aperture and form one image. An isolated sector produces an actionable error.
+changes. Consecutive looks overlap by at least 75%, or as far as the azimuth
+spacing allows: the taper fades each look to zero at its ends, so a broadside
+flash between two looks that only touched would almost disappear. With Hanning,
+a flash at least 3 degrees wide reads within about 1 dB wherever it falls, away
+from the ends of the selected sector. A full-circle selection has no ends; its
+looks continue through 0/360. Azimuths stored without phase in the chosen band
+are left out before the looks are formed, with a note; the looks beside such a
+gap end at it. An azimuth with less than half the samples of the fullest one
+counts as empty, for example where one of two joined bands has a gap. A stretch
+between two gaps is left out when it spans less than 5 degrees and less than half
+of the longest stretch: its coarse image would cover the others. Regular strided angular selections form a band;
+disconnected physical sectors form separate images. Sectors that meet at 0/360
+or ±180 degrees are one aperture and form one image. An isolated sector produces
+an actionable error.
 Composite grid size is configurable from 32 to 4096 pixels per side. Scene bounds
 crop the retained result but do not reduce the full coherent FFT or add resolution.
 Frequency-band controls display the dataset's own units and acquired bounds.
@@ -720,7 +742,7 @@ Backprojection uses the native measured angles and frequencies, skips nonfinite
 samples, and counts a duplicated closing revolution endpoint once. It preserves
 complex phase and normalizes by the actual weighted coherent gain. The sum over
 all samples is calculated with a nonuniform FFT, which agrees with the direct sum
-to about one part in ten million of the peak. Uneven frequency or angle spacing
+to about three parts in ten million of the peak. Uneven frequency or angle spacing
 takes no longer than even spacing.
 The optional azimuth interpolation grid is not used by backprojection. At a
 full circle the angular weights are uniform, avoiding an arbitrary seam taper;
@@ -796,7 +818,8 @@ Scripts can reload an artifact without its original acquisition using
 mismatched image frames, normalization, acquisition, or declared
 phase/calibration conventions, reports
 A-minus-B image intensity in dB, and resamples only **linear intensity** onto
-the physical overlap when explicitly allowed.
+the physical overlap when explicitly allowed. A polarization basis declared by
+only one of the images is an assumption, which the result's `notes` state.
 
 The scripting API also keeps the ISAR recipe functions (`recipe_from_params`,
 `save_recipe`, `load_recipe`, `recipe_arguments`). A non-executable
@@ -878,8 +901,18 @@ sectors, Measure means and ISAR share one rule. A range runs from start up to st
 or -10 to 10 on a 0–359 axis, passes through the seam. A difference between two
 angles is the shortest way round. A direction stored twice, such as 0 and 360
 degrees, counts once: its first sample is used, and the repeat only fills cells
-that the first one is missing. Stored coordinates and their order never change.
-An axis longer than one turn is selected by its stored coordinates.
+that the first one is missing. Maximum and minimum use both samples, and GRIM
+says when the two differ by more than 0.1 dB. This holds for a sector as well:
+0 to 10 also uses a look stored at 360. An axis longer than one turn passes
+directions again, and there every look counts. RF Compare always uses the first
+look of each direction. Stored coordinates and their order never change.
+
+Crop follows the same rule: 90 to −90 keeps the rear half of a −180 to 180 sweep,
+and −90 to 90 keeps the front. The status line, the history, and the result of a
+recorded action show the sector and the number of looks, and `crop_dataset` warns
+when the bounds decrease. Increasing bounds cut out one stretch: 0 to 10 leaves
+out a look stored at 360, and on an axis longer than one turn they select stored
+coordinates.
 
 **Crop / Slice** creates an exact subset without interpolation. It can use the
 values selected in the parameter lists or inclusive numeric ranges, optionally

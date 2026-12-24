@@ -7,7 +7,7 @@ import math
 
 import numpy as np
 
-from GRIM_Backend.datasets.result_storage import allocate_result, copy_result
+from GRIM_Backend.datasets.result_storage import allocate_result, copy_result, keeps_precision
 
 from GRIM_Backend.datasets.operations import dataset_operation, operation_effective_parameters
 
@@ -136,6 +136,8 @@ def flip_phase(dataset: RcsGrid) -> RcsGrid:
 
     dataset._ensure_legacy_source_current()
     extra = _derived_response_extra(dataset)
+    # The conjugate of moved data is the conjugate moved the other way.
+    dataset._forget_phase_center_offsets(extra)
     dataset._invalidate_assembly_sampling_hash(extra, 'flip-phase')
     # Conjugation changes no amplitude normalization. Keep that declaration
     # while the shared derived-response policy removes stale solver reports.
@@ -504,9 +506,21 @@ def offset_db(dataset: RcsGrid, value_db: float) -> RcsGrid:
             dataset, rcs_power=power, rcs_phase=phase,
             rcs_domain=dataset.rcs_domain, owned=True,
         )
-    power = allocate_result(dataset.shape, np.result_type(dataset.power.dtype, scale))
-    for selection in _bounded_grid_selections(dataset.shape, 262_144):
-        power[selection] = dataset.power[selection] * scale
+
+    def scaled(dtype):
+        """Return the shifted powers, or None when one needs a wider type."""
+        power = allocate_result(dataset.shape, dtype)
+        for selection in _bounded_grid_selections(dataset.shape, 262_144):
+            values = np.asarray(dataset.power[selection], dtype=dtype)
+            normal = values[np.abs(values) >= np.finfo(dtype).tiny].astype(np.float64)
+            if not keeps_precision(normal * scale, dtype):
+                return None
+            power[selection] = values * scale
+        return power
+
+    power = scaled(dataset.power.dtype)
+    if power is None:
+        power = scaled(np.float64)
     return _copy_grid(
         dataset,
         rcs_power=power,
@@ -1658,19 +1672,17 @@ def translate_phase_center(
                 dtype=float,
             )
         except (ValueError, KeyError, TypeError):
-            previous = np.zeros(3)
-    total = previous + offset
-    extra["phase_center_translation_json"] = json.dumps(
-        {
-            "schema": "grim.phase-center-translation.v1",
-            "last_offset_m": offset.tolist(),
-            "total_offset_m": total.tolist(),
-            "direction_convention": COMING_FROM_DIRECTION_CONVENTION,
-            "time_convention": "exp(-jwt)" if sign > 0 else "exp(+jwt)",
-            "source_elevation_convention": convention or "GRIM signed elevation (assumed)",
-        },
-        sort_keys=True,
-    )
+            previous = None  # moved before by an offset that no longer holds
+    record = {
+        "schema": "grim.phase-center-translation.v1",
+        "last_offset_m": offset.tolist(),
+        "direction_convention": COMING_FROM_DIRECTION_CONVENTION,
+        "time_convention": "exp(-jwt)" if sign > 0 else "exp(+jwt)",
+        "source_elevation_convention": convention or "GRIM signed elevation (assumed)",
+    }
+    if previous is not None:
+        record["total_offset_m"] = (previous + offset).tolist()
+    extra["phase_center_translation_json"] = json.dumps(record, sort_keys=True)
     note = f"moved by ({offset[0]:g}, {offset[1]:g}, {offset[2]:g}) m in body axes"
     for container in (units, extra):
         declared = container.get("phase_reference")

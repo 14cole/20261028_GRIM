@@ -12,10 +12,10 @@ from GRIM_Backend.datasets.result_storage import (
     allocate_result, copy_result, take_result, select_result,
 )
 
-from GRIM_Backend.datasets.operations import dataset_operation
+from GRIM_Backend.datasets.operations import dataset_operation, operation_effective_parameters
 from GRIM_Backend.datasets.memory import _bounded_grid_selections
 from GRIM_Backend.datasets.parallel_blocks import map_tiles, scaled_cells
-from GRIM_Backend.datasets.periodic_azimuth import azimuth_period, in_interval, interval_order, interval_width
+from GRIM_Backend.datasets.periodic_azimuth import azimuth_period, in_interval, interval_order, interval_width, range_text, repeated_directions
 
 from GRIM_Backend.datasets.constants import (
     C0,
@@ -1168,7 +1168,8 @@ class GridAxesMixin:
 
         An azimuth range runs from its first bound up to its second, through
         the seam when the second is lower (350 to 10 keeps 350-360 and 0-10).
-        Selected samples keep their stored coordinates and order.
+        That case warns, because swapped bounds keep the other side of the
+        circle. Selected samples keep their stored coordinates and order.
         """
 
         return self._axis_crop_selected(
@@ -1227,11 +1228,21 @@ class GridAxesMixin:
         def _azimuth_range_indices(indices, bounds, stride):
             """Samples in a periodic interval; strides count from its start."""
             values = np.asarray(self.azimuths, dtype=float)[indices]
-            order, _angles = interval_order(values, *bounds, period, tol=tol)
+            order, _angles = interval_order(values, *bounds, period, tol=tol, by_position=True)
             if stride > 1 and np.any(np.diff(order) < 0) and interval_width(*bounds, period) < period:
                 kept = np.sort(order[::stride])
+                if np.ptp(values) > period + tol:  # a longer sweep passes a direction again
+                    repeats, firsts = repeated_directions(values, period, every_turn=True)
+                    kept = np.union1d(kept, repeats[np.isin(firsts, kept)])
             else:
-                kept = np.flatnonzero(in_interval(values, *bounds, period, tol=tol))[::stride]
+                kept = np.flatnonzero(in_interval(values, *bounds, period, tol=tol, by_position=True))[::stride]
+            if len(kept):
+                sector = range_text(*bounds, len(kept), str((self.units or {}).get("azimuth", "deg")))
+                for operation in ("axis_crop", "crop_dataset"):
+                    operation_effective_parameters(operation, azimuth_sector=sector)
+                if bounds[1] < bounds[0]:
+                    warnings.warn(f"Crop kept azimuth {sector}. For the other side of the circle, give the lower bound first.",
+                                  UserWarning, stacklevel=2)
             return [indices[position] for position in kept]
 
         def _axis_indices(axis_arr, axis_values, axis_range, axis_name, axis_tol, stride=1):

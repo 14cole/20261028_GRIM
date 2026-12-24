@@ -14,7 +14,7 @@ def aperture_indices(indices, degrees, center=None):
     """
     if center is None:
         return list(indices)
-    return [indices[i] for i in distinct_directions(np.asarray(degrees, dtype=float)[indices])]
+    return [indices[i] for i in distinct_directions(np.asarray(degrees, dtype=float)[indices], every_turn=True)]
 
 
 def aperture_bands(indices, degrees):
@@ -72,12 +72,18 @@ def angular_bands(indices, degrees, *, gap_factor=2.5):
     return [part.tolist() for part in np.split(ids, cuts)]
 
 
-def angular_sublooks(indices, degrees, *, maximum_span=10.0, overlap=0.0):
-    """Cover each sector with evenly positioned, bounded physical-angle looks.
+def angular_sublooks(indices, degrees, *, maximum_span=10.0, overlap=0.75):
+    """Cover each sector with overlapping looks of at most ``maximum_span`` degrees.
 
-    Distribute leftover angular support across overlapping full-width looks,
-    rather than making a narrow final look with a much broader point response.
-    Requested overlap is a minimum; endpoints remain covered without padding.
+    The aperture taper fades every look to zero at its ends, so a short flash
+    halfway between two looks that only touch would vanish from both. Each
+    look starts on an acquired sample, at most ``1 - overlap`` of a width
+    after the previous one, or at the next sample where sampling is coarser.
+
+    A sector's first and last looks end at its own ends. A full circle has no
+    ends: its looks continue through the seam and use each direction once. A
+    look lists its samples in angle order, so one through the seam reads
+    ..., 359, 0, 1, ...
     """
     if not np.isfinite(maximum_span) or maximum_span <= 0:
         raise ValueError("Sublook width must be finite and positive")
@@ -85,39 +91,33 @@ def angular_sublooks(indices, degrees, *, maximum_span=10.0, overlap=0.0):
         raise ValueError("Sublook overlap must be in [0, 1)")
     angles = np.asarray(degrees, dtype=float)
     looks = []
-    for sector in angular_bands(indices, angles):
-        values = angles[sector]
-        span = float(values[-1] - values[0])
-        travel = max(0.0, span - maximum_span)
-        count = min(len(sector), 1 + int(np.ceil(
-            max(0.0, travel - 1e-10) / (maximum_span * (1.0 - overlap)))))
-        starts = np.linspace(values[0], values[0] + travel, count)
-        covered = np.zeros(len(sector), dtype=bool)
-        sector_looks = []
-        for angle in starts:
-            start = int(np.searchsorted(values, angle - 1e-10, side="left"))
-            stop = int(np.searchsorted(values, angle + maximum_span + 1e-10, side="right"))
-            if stop - start >= 2:
-                chunk = sector[start:stop]
-                if not sector_looks or chunk != sector_looks[-1]:
-                    sector_looks.append(chunk)
-                covered[start:stop] = True
-        # Sparse/nonuniform sectors can place a lone sample between window
-        # endpoints. Include its widest available bounded look without losing
-        # data or rejecting a selection that the previous partition accepted.
-        for index in np.flatnonzero(~covered):
-            if covered[index]:
-                continue
-            start = int(np.searchsorted(values, values[index] - maximum_span - 1e-10))
-            stop = int(np.searchsorted(values, values[start] + maximum_span + 1e-10, side="right"))
-            if stop - start < 2:
-                raise ValueError(
-                    f"Azimuth {values[index]:g}° has no second sample within the "
-                    f"{maximum_span:g}° sublook bound; select a denser angular sector"
-                )
-            sector_looks.append(sector[start:stop])
-            covered[start:stop] = True
-        looks.extend(sorted(sector_looks, key=lambda chunk: angles[chunk[0]]))
+    for band in angular_bands(indices, angles):
+        sector = np.asarray(band)
+        closed = False
+        if np.ptp(angles[sector]) <= 360. + 1e-6:
+            sector = sector[distinct_directions(angles[sector])]
+            joint = np.r_[angles[sector[-4:]], angles[sector[:4]] + 360.]
+            closed = len(angular_bands(range(len(joint)), joint)) == 1
+        values, count = angles[sector], len(sector)
+        if closed:
+            sector, values = np.r_[sector, sector], np.r_[values, values + 360.]
+        near = np.diff(values) <= maximum_span + 1e-10
+        alone = np.flatnonzero(~(np.r_[near, False] | np.r_[closed and near[count - 1], near]))
+        if alone.size:
+            raise ValueError(
+                f"Azimuth {values[alone[0]]:g}° has no second sample within the "
+                f"{maximum_span:g}° sublook bound; select a denser angular sector"
+            )
+        stops = np.searchsorted(values, values + maximum_span + 1e-10, side="right")
+        steps = np.searchsorted(values, values + maximum_span * (1.0 - overlap) + 1e-10, side="right") - 1
+        steps = np.maximum(steps, np.arange(len(values)) + 1)
+        # The last look of an open sector is the full-width one that ends it.
+        last = count - 1 if closed else int(np.searchsorted(values, values[-1] - maximum_span - 1e-10))
+        start = 0
+        while start <= last:
+            if stops[start] - start >= 2:
+                looks.append(sector[start:stops[start]].tolist())
+            start = int(steps[start]) if closed or start == last else min(int(steps[start]), last)
     return looks
 
 

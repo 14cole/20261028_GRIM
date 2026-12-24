@@ -7,7 +7,7 @@ import numpy as np
 from .constants import _ANGLE_UNITS, _FREQUENCY_UNITS
 from .memory import _bounded_grid_selections
 from .operations import dataset_operation
-from .periodic_azimuth import in_interval
+from .periodic_azimuth import copies_outside, in_interval
 from .result_storage import copy_result
 from .work_control import checkpoint
 
@@ -106,6 +106,14 @@ def band_statistics_dataset(dataset, *, statistic='percentile', percentile=90.,
     result = scalar.statistics_dataset(
         statistic=statistic, percentile=percentile, axes=axes,
         domain='magnitude', interpolate=interpolate, broadcast_reduced=True)
+    if azimuth_band is not None and azimuth_modular:
+        # The closing look at 360 counted for a band from 0 to 10. The result
+        # covers the stretch between the bounds, as a crop does.
+        radians = result._supported_unit('azimuth', _ANGLE_UNITS, 'deg') == 'rad'
+        outside = copies_outside(np.rad2deg(result.azimuths) if radians else result.azimuths,
+                                 *map(float, azimuth_band), closed=azimuth_closed)
+        if len(outside):
+            result = result.axis_crop(azimuths=np.delete(result.azimuths, outside))
     result.extra['statistics_bands_json'] = json.dumps({
         'schema': 'grim.statistics-bands.v1',
         'azimuth_bounds_deg': None if azimuth_band is None else list(map(float, azimuth_band)),

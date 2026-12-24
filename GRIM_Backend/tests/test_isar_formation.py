@@ -4,6 +4,8 @@ import unittest
 import numpy as np
 
 from GRIM_Backend.datasets.grid import RcsGrid
+from GRIM_Backend.isar.artifact import build_isar_manifest
+from GRIM_Backend.isar.comparison import compare_images, hydrate_band
 from GRIM_Backend.isar.masking import _cut_results, image_from_band
 from GRIM_Backend.plotting.modes.isar_mode import form_isar
 
@@ -92,6 +94,31 @@ class MaskCut(unittest.TestCase):
                 self.assertAlmostEqual(20 * np.log10(np.nanmax(rest.magnitude)), -6.0, delta=0.5)
                 np.testing.assert_array_equal(kept.complex_image + rest.complex_image, source.complex_image)
                 np.testing.assert_allclose(kept_radar.rcs + rest_radar.rcs, grid.rcs, atol=1.0e-6)
+
+
+class Comparison(unittest.TestCase):
+    """compare_images states an assumption instead of refusing undeclared data."""
+
+    def formed(self, level, basis=None):
+        azimuth, frequency = np.linspace(-5.0, 5.0, 41), np.linspace(9.0e9, 11.0e9, 41)
+        grid = dataset(azimuth, frequency, ((0.1, 0.05, level),))
+        if basis:
+            grid.units["polarization_basis"] = basis
+        band = image(grid, "fast")
+        manifest = build_isar_manifest(grid, dict(
+            bands=[list(range(41))], freq_indices_sorted=list(range(41)), freq_hz=frequency, elev_idx=0, pol_idx=0,
+            elevation_deg=0.0, recon="fast", window_name="Hanning", unit_name="m", flip_x=False, flip_y=False), [band], 0.0)
+        return manifest, hydrate_band(band, manifest)
+
+    def test_polarization_basis(self):
+        for bases, notes in (((None, None), 0), (("conic", "conic"), 0), ((None, "conic"), 1), (("conic", None), 1)):
+            with self.subTest(bases):
+                result = compare_images(*self.formed(2.0, bases[0]), *self.formed(1.0, bases[1]))
+                self.assertEqual(len(result["notes"]), notes)
+                self.assertAlmostEqual(float(np.nanmedian(result["delta_db"])), 20.0 * np.log10(2.0), places=3)
+        self.assertIn("Only one image declares its polarization basis (conic)", result["notes"][0])
+        with self.assertRaisesRegex(ValueError, "Different declared polarization basis"):
+            compare_images(*self.formed(2.0, "conic"), *self.formed(1.0, "great circle"))
 
 
 class AzimuthSeam(unittest.TestCase):

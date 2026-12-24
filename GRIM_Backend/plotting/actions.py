@@ -17,6 +17,7 @@ from PySide6.QtWidgets import (
 )
 
 from GRIM_Backend.datasets.grid import RcsGrid
+from GRIM_Backend.datasets.periodic_azimuth import repeat_note
 from GRIM_Backend.plotting.dataset_style import (
     PBP_BAND_KEY,
     DatasetPlotStyleMixin,
@@ -399,8 +400,15 @@ class PlotOpsMixin(PlotMarkersMixin, PlotSliderMixin, DatasetPlotStyleMixin):
             return
         if not self._selected_datasets():
             # Every plotted dataset was deselected or deleted. Keep the plot
-            # type so selecting a dataset draws it again.
-            self._clear_plot()
+            # type, outlines, measurements and markers, so selecting a dataset
+            # draws them again.
+            mask, panel = getattr(self, "_mask_cut_panel", None), getattr(self, "inline_analysis", None)
+            if (mask is not None and mask.isVisible()) or getattr(panel, "_image_measurement_active", False):
+                # An unfinished boundary or ruler belongs to the image under it.
+                self.status.showMessage(
+                    "No dataset is selected. The image stays while Mask Cut or Measure is open.")
+                return
+            self._clear_plot(keep_annotations=True)
             self.plot_canvas.draw_idle()
             return
         self._render_plot_mode(self.last_plot_mode)
@@ -1025,7 +1033,8 @@ class PlotOpsMixin(PlotMarkersMixin, PlotSliderMixin, DatasetPlotStyleMixin):
         if panel is not None:
             panel.deactivate()
 
-    def _clear_plot(self) -> None:
+    def _clear_plot(self, *, keep_annotations: bool = False) -> None:
+        """Blank the plot. ``keep_annotations`` only hides the user's drawings."""
         self._stop_mask_cut()
         from GRIM_Backend.plotting.modes.cdf_mode import clear_state
         clear_state(self.plot_figure)
@@ -1038,6 +1047,10 @@ class PlotOpsMixin(PlotMarkersMixin, PlotSliderMixin, DatasetPlotStyleMixin):
             panel.deactivate()
         self.plot_figure._grim_independent_y = False
         self.plot_figure._grim_independent_x = False
+        # An analysis plot recognizes its own hidden markers by this signature.
+        self.plot_figure._grim_blanked_signature = (
+            getattr(self.plot_figure, "_grim_engineering_signature", None)
+            or getattr(self.plot_figure, "_grim_blanked_signature", None)) if keep_annotations else None
         self.plot_figure._grim_engineering_signature = None
         self.plot_figure._grim_iq_held = None
         # Clear starts a blank canvas independent of the previous plot's layout.
@@ -1045,11 +1058,14 @@ class PlotOpsMixin(PlotMarkersMixin, PlotSliderMixin, DatasetPlotStyleMixin):
         self.plot_figure._grim_engineering_layout = False
         self._release_native_plot_samples()
         overlays = getattr(self, "spatial_overlays", None)
-        if overlays is not None:
+        if overlays is not None and not keep_annotations:
             overlays.clear()
         if getattr(self, "_active_plot_tab", "plotting") == "plotting":
-            self._plot_selection = None
-            self._clear_plot_markers(redraw=False)
+            if keep_annotations:
+                self._hide_plot_markers()
+            else:
+                self._plot_selection = None
+                self._clear_plot_markers(redraw=False)
         self._set_compare_sector_controls_visible(False)
         controls = getattr(self, "delta_map_controls", None)
         if controls is not None:
@@ -1280,6 +1296,7 @@ class PlotOpsMixin(PlotMarkersMixin, PlotSliderMixin, DatasetPlotStyleMixin):
             self.plot_figure._grim_independent_y = False
             self.plot_figure._grim_independent_x = False
             self.plot_figure._grim_engineering_signature = None
+            self.plot_figure._grim_blanked_signature = None
             self.plot_figure._grim_iq_held = None
         else:
             self._set_compare_sector_controls_visible(False)
@@ -1320,6 +1337,12 @@ class PlotOpsMixin(PlotMarkersMixin, PlotSliderMixin, DatasetPlotStyleMixin):
             notes = self._plot_render_notes = []
         if note and note not in notes:
             notes.append(note)
+
+    def _note_repeated_azimuth(self, name, dataset, azimuths, elevations, frequencies, polarizations) -> None:
+        """Note a direction stored twice (0 and 360) with two different levels."""
+        note = repeat_note(dataset, azimuths, elevations, frequencies, polarizations)
+        if note:
+            self._note_plot_render(f"{name}: {note}")
 
     def _show_plot_status(self, message: str) -> None:
         self._refresh_display_reduction_notice()

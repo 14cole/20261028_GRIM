@@ -1,4 +1,5 @@
 """Check that ISAR places scatterers where the dataset's declared frame puts them."""
+import json
 from pathlib import Path
 import sys
 import tempfile
@@ -8,7 +9,8 @@ import numpy as np
 
 from GRIM_Backend.datasets.constants import SENTRI_FAR_FIELD_METADATA
 from GRIM_Backend.datasets.grid import RcsGrid
-from GRIM_Backend.datasets.transforms import translate_phase_center
+from GRIM_Backend.datasets.transforms import crop_dataset, flip_phase, regrid_axis, time_gate, translate_phase_center
+from GRIM_Backend.io.csv import load_flat_csv, write_flat_csv
 from GRIM_Backend.isar import source_frame
 from GRIM_Backend.isar.geometry import image_axis_labels
 from GRIM_Backend.isar.mask_geometry import load_mask, save_mask
@@ -91,6 +93,80 @@ class BodyFrame(PositionChecks):
             with self.subTest(name):
                 moved = translate_phase_center(dataset(FULL_CIRCLE, field, extra), x_m=0.1, y_m=0.05, z_m=0.0)
                 self.assertNear(peak(image(moved, aperture_mode="composite"))[0], (0.20, 0.07))
+
+    def moved(self, x=0.1, y=0.05, azimuth=FULL_CIRCLE, frequency=slice(None)):
+        grid = dataset(azimuth, point_field(azimuth))
+        grid = grid.axis_crop(frequencies=grid.frequencies[frequency])
+        return translate_phase_center(grid, x_m=x, y_m=y, z_m=0.0)
+
+    def test_later_operations_keep_the_frame_of_moved_data(self):
+        moved = self.moved()
+        results = {
+            "crop": crop_dataset(moved, frequency_range=(8.5, 11.5)),
+            "wrap": moved.wrap_azimuth("-180_180"),
+            "regrid": regrid_axis(moved, "frequency", start=8.0, stop=12.0, step=0.1),
+            "time gate": time_gate(moved, start_m=-0.7, stop_m=0.7),
+            "join": RcsGrid.join_many(self.moved(frequency=slice(0, 21)), self.moved(frequency=slice(21, None))),
+            "stitch": RcsGrid.stitch_many(self.moved(frequency=slice(0, 25)), self.moved(frequency=slice(20, None))),
+            "coherent sum": moved.coherent_add(self.moved()),
+        }
+        for unit, scale in (("deg", 1.0), ("rad", np.pi / 180.0)):
+            with tempfile.TemporaryDirectory() as folder:
+                source = moved if unit == "deg" else moved.convert_axis_units(azimuth="rad")
+                path = Path(folder) / "moved.csv"
+                write_flat_csv(source, path, include_phase=True)
+                results[f"csv {unit}"] = load_flat_csv(path, RcsGrid, None)
+        for name, result in results.items():
+            with self.subTest(name):
+                self.assertNear(peak(image(result, aperture_mode="composite"))[0], (0.20, 0.07))
+                record = json.loads(result.extra["phase_center_translation_json"])
+                np.testing.assert_allclose(record["total_offset_m"], [0.1, 0.05, 0.0])
+
+    def test_offsets_that_no_longer_hold_are_forgotten(self):
+        for name, result in (("other offset", self.moved().coherent_add(self.moved(x=0.2))),
+                             ("shifted", self.moved().shift_azimuth(30.0)),
+                             ("mirrored", self.moved().mirror_about_azimuth(0.0))):
+            with self.subTest(name):
+                self.assertNotIn("total_offset_m", json.loads(result.extra["phase_center_translation_json"]))
+                self.assertEqual(source_frame.source_frame(result), source_frame.VEHICLE_FRAME)
+        shifted = self.moved().shift_azimuth(30.0)
+        self.assertNear(peak(image(shifted, aperture_mode="composite"))[0],
+                        np.array([[np.cos(np.pi / 6), -0.5], [0.5, np.cos(np.pi / 6)]]) @ (0.20, 0.07))
+
+        flipped = translate_phase_center(self.moved(), x_m=0.1, y_m=0.0, z_m=0.0)
+        for name, result in (("flipped", flip_phase(flipped)),
+                             ("shifted and moved again", translate_phase_center(shifted, x_m=0.1, y_m=0.0, z_m=0.0))):
+            with self.subTest(name):
+                self.assertNotIn("total_offset_m", json.loads(result.extra["phase_center_translation_json"]))
+
+    def test_swapped_angles_are_not_the_body_axes(self):
+        grid = translate_phase_center(dataset(FULL_CIRCLE[:3], point_field(FULL_CIRCLE[:3])), x_m=0.1, y_m=0.0, z_m=0.0)
+        self.assertIsNone(source_frame.source_frame(grid.swap_elevation_azimuth()))
+
+    def test_a_sum_with_another_declaration_of_the_same_frame(self):
+        moved = self.moved()
+        with tempfile.TemporaryDirectory() as folder:
+            path = Path(folder) / "moved.csv"
+            write_flat_csv(moved, path, include_phase=True)
+            table = load_flat_csv(path, RcsGrid, None)
+        body = dataset(FULL_CIRCLE, point_field(FULL_CIRCLE, point=(0.20, 0.07)), SENTRI_FAR_FIELD_METADATA)
+        for name, other in (("table without a time convention", table), ("declared vehicle frame", body)):
+            for order, result in (("moved first", moved.coherent_add(other)), ("moved second", other.coherent_add(moved))):
+                with self.subTest(name, order=order):
+                    self.assertNear(peak(image(result, aperture_mode="composite"))[0], (0.20, 0.07))
+        opposite = translate_phase_center(dataset(
+            FULL_CIRCLE, point_field(FULL_CIRCLE).conj(), {"time_convention": "exp(-jwt)"}), x_m=0.1, y_m=0.05, z_m=0.0)
+        self.assertIsNone(RcsGrid._shared_phase_center_translation([moved, opposite]))
+
+    def test_one_input_without_the_frame_declares_none(self):
+        plain = dataset(FULL_CIRCLE, point_field(FULL_CIRCLE))
+        self.assertIsNone(source_frame.source_frame(self.moved().coherent_add(plain)))
+
+    def test_a_table_without_moved_data_keeps_its_columns(self):
+        with tempfile.TemporaryDirectory() as folder:
+            path = Path(folder) / "plain.csv"
+            write_flat_csv(dataset(FULL_CIRCLE[:2], point_field(FULL_CIRCLE[:2])), path, include_phase=True)
+            self.assertNotIn("direction_convention", path.read_text(encoding="utf-8").splitlines()[0])
 
     def test_undeclared_data_keeps_the_existing_frame(self):
         band = image(dataset(FULL_CIRCLE, point_field(FULL_CIRCLE, receding=True)), aperture_mode="composite")

@@ -700,7 +700,9 @@ class InlineEngineeringAnalysis(EngineeringAnalysisPresenter, QWidget):
                 remove = getattr(self.owner, "_remove_colorbar", None)
                 if callable(remove): remove()
                 markers = getattr(self.owner, "_clear_plot_markers", None)
-                if callable(markers) and not same_layout: markers(redraw=False)
+                if (callable(markers) and not same_layout
+                        and getattr(self.figure, "_grim_blanked_signature", None) != signature):
+                    markers(redraw=False)
                 self.figure.set_layout_engine("constrained")
                 self.figure._grim_engineering_layout = True
             self._invalidate_recipe()
@@ -718,6 +720,7 @@ class InlineEngineeringAnalysis(EngineeringAnalysisPresenter, QWidget):
             finally:
                 self._panels[key] = original
             self.figure._grim_engineering_signature = signature
+            self.figure._grim_blanked_signature = None
             data_axes = self._iq_controller.axes if iq else list(self.figure.axes)
             self.figure._grim_independent_y = len(data_axes) > 1
             self.figure._grim_independent_x = iq and len(data_axes) > 1

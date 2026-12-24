@@ -6,6 +6,7 @@ import contextlib
 import csv
 import ctypes
 import io
+import json
 import math
 import os
 import tempfile
@@ -373,6 +374,40 @@ def _declared_grid_metadata(grid, key):
     return declarations[0] if declarations else ""
 
 
+# Written only for data moved with Phase Center. They keep its body axes, which
+# decide the orientation of an ISAR image. Older readers ignore them.
+_PHASE_CENTER_COLUMNS = ("direction_convention", "phase_center_offset_m")
+
+
+def _phase_center_cells(grid):
+    """The two Phase Center column values, or ``()`` for data never moved."""
+    text = _grid_scalar((getattr(grid, "extra", None) or {}).get("phase_center_translation_json"),
+                        "phase_center_translation_json")
+    try:
+        record = json.loads(text) if text else {}
+        convention = str(record.get("direction_convention") or "").strip()
+        offset = " ".join(format(float(value), ".17g") for value in record.get("total_offset_m") or ())
+    except (AttributeError, TypeError, ValueError):
+        return ()
+    return (convention, offset) if convention else ()
+
+
+def _phase_center_record(convention, offset, time_convention):
+    """Rebuild the Phase Center record from its CSV columns."""
+    record = {"schema": "grim.phase-center-translation.v1", "direction_convention": convention}
+    if offset:
+        try:
+            values = [float(value) for value in offset.split()]
+        except ValueError:
+            values = []
+        if len(values) != 3 or not np.all(np.isfinite(values)):
+            raise ValueError("phase_center_offset_m must be three finite numbers in metres, not {!r}".format(offset))
+        record["total_offset_m"] = values
+    if time_convention:
+        record["time_convention"] = time_convention
+    return json.dumps(record, sort_keys=True)
+
+
 def _finite_csv_number(value):
     number = float(value)
     if np.isnan(number):
@@ -560,6 +595,7 @@ def _write_flat_csv_direct(
     polarization_basis = "" if simple else _declared_grid_metadata(grid, "polarization_basis")
     time_convention = "" if simple else _declared_grid_metadata(grid, "time_convention")
     phase_reference = "" if simple else _declared_grid_metadata(grid, "phase_reference")
+    phase_center = () if simple else _phase_center_cells(grid)
     phase_wrap = _canonical_phase_wrap((getattr(grid, "units", {}) or {}).get(
         "phase_wrap", "-180_180"
     ))
@@ -587,7 +623,7 @@ def _write_flat_csv_direct(
         "great_circle_coordinate_convention", "angular_roll_deg",
         "angular_tilt_deg", "polarization_basis", "time_convention",
         "phase_reference", "phase_wrap",
-    ] + magnitude_columns
+    ] + list(_PHASE_CENTER_COLUMNS if phase_center else ()) + magnitude_columns
     if include_phase:
         header.append("phase_deg")
     if simple:
@@ -624,7 +660,7 @@ def _write_flat_csv_direct(
                 labels=[quantity, log_unit, angular_coordinate_system,
                         gc_convention, _finite_csv_number(angular_roll_deg),
                         _finite_csv_number(angular_tilt_deg), polarization_basis,
-                        time_convention, phase_reference, phase_wrap],
+                        time_convention, phase_reference, phase_wrap, *phase_center],
                 **({"simple": True} if simple else {}),
             )
     return path
@@ -926,6 +962,8 @@ def _load_flat_table(source, grid_class, c0, *, _estimate_only=False, declared_u
             "time_convention": set(),
             "phase_reference": set(),
             "phase_wrap": set(),
+            "direction_convention": set(),
+            "phase_center_offset_m": set(),
         }
         record_count = 0
         azimuth_values = set()
@@ -1092,6 +1130,9 @@ def _load_flat_table(source, grid_class, c0, *, _estimate_only=False, declared_u
     phase_wrap = _canonical_phase_wrap(_one_value(
         metadata_sets["phase_wrap"], "phase wrap declarations", default="-180_180"
     ))
+    direction_convention, phase_center_offset = (
+        str(_one_value(metadata_sets[name], label, default="") or "").strip()
+        for name, label in zip(_PHASE_CENTER_COLUMNS, ("direction conventions", "phase-center offsets")))
 
     axis_lengths = (
         len(azimuth_values),
@@ -1232,6 +1273,9 @@ def _load_flat_table(source, grid_class, c0, *, _estimate_only=False, declared_u
     }
     if str(phase_reference or "").strip():
         extra["phase_reference"] = str(phase_reference).strip()
+    if direction_convention:
+        extra["phase_center_translation_json"] = _phase_center_record(
+            direction_convention, phase_center_offset, str(time_convention or "").strip())
     if inferred_frequency:
         extra["frequency_unit_inferred"] = True
         extra["frequency_unit_inference"] = inference_rule

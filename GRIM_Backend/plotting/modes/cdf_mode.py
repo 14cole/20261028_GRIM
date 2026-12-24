@@ -168,6 +168,8 @@ def render(self) -> None:
                               transform=self.plot_ax.transAxes, fontsize=8,
                               color=self._current_plot_text(), va="bottom",
                               bbox={"facecolor": self._current_plot_bg(), "alpha": 0.85, "edgecolor": "none"})
+        for plan in result.request.plans:
+            self._note_repeated_azimuth(plan.name, plan.dataset, *plan.selection)
         if omitted:
             self._note_plot_render(f"Displayed {len(curves)} groups; {omitted} further groups were not evaluated. Narrow the selection to show the rest.")
         if config["weighting"] != "samples":

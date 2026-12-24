@@ -151,6 +151,9 @@ def render(self) -> None:
                 f"elevation, and polarization values.{detail}"
             )
             return
+        if not individual:
+            for plan in result.request.plans:
+                self._note_repeated_azimuth(plan.name, plan.dataset, *plan.selection)
         if omitted:
             self._note_plot_render(
                 f"Displayed {rendered} series; {omitted} further candidate series were not evaluated. "
