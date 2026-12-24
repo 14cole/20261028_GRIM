@@ -3,8 +3,8 @@
   "owner": "14cole",
   "issue": 81,
   "orchestrator": "session_01YC27BySNZF5STHbhBWsmgS",
-  "updated": "2026-12-24 19:47 UTC",
-  "published": "1272161729e94fdffb1cbbe310038b23b8fb6d00469022ead61e290d391a175c",
+  "updated": "2026-12-24 20:15 UTC",
+  "published": "f438c857eac8c7614528186ff8c9e0cb4cdced0489f74f99192a39e43be66a3b",
   "main": {
     "sha": "6a799a2c86cb6906f01aa625840a5d667a6f624e",
     "checks": "All tests pass on it, on Windows and Linux, and real PowerPoint exports look right. Two older faults are fixed: the window can no longer **freeze or crash** when a background job ends ([cause, proof and fix](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/window_freeze/README.md)), and the PPT tab no longer closes a template that is **open in PowerPoint**, which lost its unsaved changes ([details](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/open_template/README.md)). Azimuth vs. Downrange now draws GHOST 2-D files with the same range direction as all other data, so **older pictures of these files look mirrored**. Pan now follows the mouse, and in low windows, such as 1920 x 1080 at 150 percent, axis labels and the last row of Assembly's parts list stay visible. **Known:** GHOST 2-D refuses metal bodies that are coated all around with magnetic absorber as soon as they are a few wavelengths large, although their results are right: GHOST overestimates their condition number ([reason and tried remedy](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/coated_bodies/README.md)). The Plotting session is asked to fix three older faults: ISAR shows more than the samples support, coherent actions in Datasets get VH and HV wrong when two files store V in opposite directions, and a step of the plot slider can be lost ([details](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/plotting_three_points/README.md))."
@@ -630,8 +630,8 @@
       "title": "Assembly, 1 of 2: a wing that the body mesh contains stays visible, and lines no longer fade toward edge-on",
       "branch": "claude/youthful-gates-63eksi",
       "sha": "8024508a570a297ce4d98f9714ff40e26c3baed6",
-      "state": "In review",
-      "next": "Tests pass on Linux and Windows. The findings of the second review are being checked.",
+      "state": "Changes requested",
+      "next": "Right in the main: the new default without a fade agrees with exact solutions. Two points first: an older vehicle loses its fade silently when its line CSV is chosen again, and a wing slightly off its meshed copy still disappears. A tried remedy is ready ([review](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/UPD-042_043/README.md)).",
       "comment": 8044211523,
       "base": "6a799a2c86cb6906f01aa625840a5d667a6f624e"
     },
@@ -642,8 +642,8 @@
       "title": "Assembly, 2 of 2: estimate the body's response from its surface mesh",
       "branch": "claude/youthful-gates-63eksi",
       "sha": "3683bb7d01bd4e696404acce864e00c4f8792647",
-      "state": "In review",
-      "next": "Tests pass on Linux and Windows. The findings of the second review are being checked.",
+      "state": "Changes requested",
+      "next": "Level, phase and polarization agree with full-wave results. Two points first: triangles without a height raise the level by up to 21 dB silently, and near the nose of pointed bodies the estimate is 5 to 10 dB low where the guide promises 3 ([review](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/UPD-042_043/README.md)).",
       "comment": 8044211835,
       "base": "6a799a2c86cb6906f01aa625840a5d667a6f624e"
     },
