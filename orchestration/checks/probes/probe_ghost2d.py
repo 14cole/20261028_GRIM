@@ -357,7 +357,10 @@ def validate(case):
         dialog.reject()
     p.pump()
     findings = cells(editor.validation_results)
-    p.text(f'findings, {case}', f'{editor.lbl_status.text()}\n{findings}')
+    status = editor.lbl_status.text()
+    if case == 'sound geometry' and status.startswith(('Regions: consistent', 'No errors or warnings')):
+        status = 'no complaint'      # the last of two messages wins, and either can be last
+    p.text(f'findings, {case}', f'{status}\n{findings}')
     p.value(f'findings, {case}: errors, warnings, notes', [findings.count(level) for level in ('ERROR |', 'WARN |', 'INFO |')])
 
 

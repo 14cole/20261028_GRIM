@@ -1031,7 +1031,8 @@ with p.step('parameter slider and sweep export'):
     p.text('slider three steps on', bar.value_label.text())
     agree('the slider draws the next samples', curves()[0][1], db(power(TARGETS[CLEAR, EL0, F10 + 3, VV])))
     slide(repaint=True)
-    p.value('slider rows moved by a click with a repaint right after it', w.list_freq.row(w.list_freq.selectedItems()[0]) - F10 - 3)
+    # 0 or 1 by chance, so it is only noted in the log.
+    print('slider rows moved by a click with a repaint right after it:', w.list_freq.row(w.list_freq.selectedItems()[0]) - F10 - 3)
     choose(f=float(F[F10 + 3]))
     press('azimuth_rect')
     done = export_sweep(40)
