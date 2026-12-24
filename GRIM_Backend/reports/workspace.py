@@ -28,6 +28,7 @@ from GRIM_Backend.reports.plot_data import (
     build_elevation_specs,
     build_frequency_specs,
     get_plot_availability,
+    repeated_look_warnings,
 )
 from GRIM_Backend.reports.report import (
     DEFAULT_AZIMUTH_TEMPLATE_LAYOUT,
@@ -2858,6 +2859,9 @@ if GUI_AVAILABLE:
                 )
                 if kind in STATISTICAL_KINDS:
                     self._last_plan_warnings += azimuth_coverage_warnings(datasets)
+                    self._last_plan_warnings += repeated_look_warnings(
+                        datasets, elevation=elevation, polarization=polarization,
+                        frequencies=frequencies)
                 return plan_azimuth_slides(
                     plots,
                     slide_titles=deck_title or default_title,
@@ -2921,6 +2925,10 @@ if GUI_AVAILABLE:
                     fixed_y_limits=fixed_limits,
                     y_tick_step=y_tick_step,
                 )
+                if azimuth_band is not None:
+                    self._last_plan_warnings += repeated_look_warnings(
+                        datasets, elevation=elevation, polarization=polarization,
+                        azimuth_band=azimuth_band)
                 return plan_frequency_slides(
                     plots,
                     slide_titles=deck_title or "RCS Frequency Sweeps",

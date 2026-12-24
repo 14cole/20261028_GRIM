@@ -896,7 +896,7 @@ cap; the application, raw source arrays and plotting also consume memory.
 
 <a id="azimuth-ranges-and-the-seam"></a>
 **Azimuth ranges and the seam.** Crop, statistics, Sector Stats, RF Compare, CDF
-sectors, Measure means and ISAR share one rule. A range runs from start up to stop, so 350 to 10,
+sectors, Measure means, PPT statistics and ISAR share one rule. A range runs from start up to stop, so 350 to 10,
 or -10 to 10 on a 0–359 axis, passes through the seam. A difference between two
 angles is the shortest way round. A direction stored twice, such as 0 and 360
 degrees, counts once: its first sample is used, and the repeat only fills cells
@@ -1261,7 +1261,8 @@ HH plots in the same report instead of requiring a second export:
   3×2 layout. CDF shows the percentage of samples at or below each RCS level;
   exceedance shows the percentage at or above it. Both use empirical steps
   and a fixed 0–100% probability axis. Overlays use exact common azimuth
-  directions with equal sample weights, counting the periodic seam once.
+  directions with equal sample weights. A direction stored twice follows the
+  [azimuth rule](#azimuth-ranges-and-the-seam).
   Zero power remains in the population at negative infinity dB; invalid
   samples are excluded and noted on the panel. Frequencies are not pooled.
   Each statistical panel states its number of common azimuths and their range.
@@ -1270,7 +1271,8 @@ HH plots in the same report instead of requiring a second export:
   -180 to 180 and 0 to 360 axes share only 0 to 180, so apply **Wrap** in
   Plotting first to compare the full circle.
 - **Azimuth sector statistics**: summarize those common directions in
-  equal-width sectors starting at the common azimuth minimum. Choose mean
+  equal-width sectors starting at the common azimuth minimum. On a full circle
+  a look stored again at the end belongs to the first sector. Choose mean
   power, median power, maximum, or a nearest-rank percentile, and a sector
   width from 1° to 360°. Each statistic is calculated in linear power before
   conversion to the displayed dB unit. Empty sectors are gaps; zero-valued
@@ -1307,8 +1309,8 @@ Dataset rows can be dragged only to insertion positions; reordering preserves
 every row, check state, and stable dataset identity. Slide footer/page furniture
 is left to the selected PowerPoint master rather than duplicated by GRIM.
 Azimuth-band percentiles are sample-weighted across the finite common stored
-angles; the plot title reports the common sample count. Periodic endpoint
-aliases such as 0°/360° are counted once, and limits outside the dataset's
+angles; the plot title reports the common sample count. A direction stored
+twice, such as 0° and 360°, counts once, and limits outside the dataset's
 stored angular convention are rejected instead of silently reinterpreted.
 
 The report header matches the team slide standard: the title box is 11.82 in ×
