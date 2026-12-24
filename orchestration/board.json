@@ -3,8 +3,8 @@
   "owner": "14cole",
   "issue": 81,
   "orchestrator": "session_01YC27BySNZF5STHbhBWsmgS",
-  "updated": "2026-12-24 15:29 UTC",
-  "published": "dd9caae475aa7d5c62236caa4f90b8ca741180ce4d6078fa912b3a62bd2c52e2",
+  "updated": "2026-12-24 15:40 UTC",
+  "published": "090c96bc5d340ede2973ae67fa5799f8403499ac8968fa28ea64a21669f93d93",
   "main": {
     "sha": "25c4c1ba3c4177b3a9356ae21d25836f98369a9b",
     "checks": "All tests pass on it, on Windows and Linux, and real PowerPoint exports look right. Two older faults are fixed: the window can no longer **freeze or crash** when a background job ends ([cause, proof and fix](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/window_freeze/README.md)), and the PPT tab no longer closes a template that is **open in PowerPoint**, which lost its unsaved changes ([details](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/open_template/README.md)). **Known, with tried fixes at the sessions:** Pan moves a plot only half as far as the mouse, and in low windows, such as 1920 x 1080 at 150 percent, controls cover the last row of Assembly's parts list (UPD-028) and the azimuth label is cut off (UPD-027)."
@@ -429,7 +429,7 @@
       "branch": "claude/great-wozniak-0th2pz",
       "sha": "1634f2385fd505826a064a8860dc9113350a9144",
       "state": "In review",
-      "next": "Read, all tests on Linux and Windows",
+      "next": "All points solved, Linux passed; Windows tests running",
       "comment": 8034708616,
       "base": "de2b59fddfadd142d05e73654855b5d1a74625f0"
     },
@@ -467,7 +467,7 @@
       "branch": "claude/friendly-knuth-08ztft",
       "sha": "a4e8452aba6fc26c907a9a60728316940bdeccec",
       "state": "In review",
-      "next": "Read, all tests, real PowerPoint",
+      "next": "Linux passed; the Windows PC checks it with real PowerPoint",
       "comment": 8034459027,
       "base": "25c4c1ba3c4177b3a9356ae21d25836f98369a9b"
     },
@@ -479,9 +479,21 @@
       "branch": "claude/great-wozniak-0th2pz",
       "sha": "664eb9c1bb713f7096876ce806b8a9309183c20c",
       "state": "In review",
-      "next": "Read, all tests on Linux and Windows",
+      "next": "Works, Linux passed; Windows tests running",
       "comment": 8034709367,
       "base": "de2b59fddfadd142d05e73654855b5d1a74625f0"
+    },
+    {
+      "id": "UPD-032",
+      "area": "GHOST 2-D",
+      "session": "FMM investigation, session_01YC27Bx1cWBrmtz5zuRtV9n",
+      "title": "Corner meshing: each panel a fifth of its neighbour next to sharp corners, more accurate with the same number of panels",
+      "branch": "claude/elegant-johnson-glw64q",
+      "sha": "1806ba658b0f36e2d0e5ba3a0cee95c011d0182d",
+      "state": "In review",
+      "next": "Changes 2-D results: owner's go-ahead and accuracy are being checked",
+      "comment": 8038105457,
+      "base": "25c4c1ba3c4177b3a9356ae21d25836f98369a9b"
     }
   ],
   "waiting": [
@@ -549,7 +561,8 @@
     8032596683,
     8034459027,
     8034708616,
-    8034709367
+    8034709367,
+    8038105457
   ],
   "owner_decisions": [
     "UPD-002: FREDDY refuses oblique TE through a magnetic directional layer and explains why (2026-12-23).",

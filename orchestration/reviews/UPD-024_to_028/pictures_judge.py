@@ -17,4 +17,9 @@ for number, kind in enumerate(a['names']):
                          for folder, counts in zip((base, new), seen) )
         text += (f'; the usual one differs in {np.mean((first != second).any(axis=-1)):.2%} of the pixels'
                  if first.shape == second.shape else f'; sizes {first.shape} and {second.shape}')
+    files = [folder / f'{number:02d}_export.png' for folder in (base, new)]
+    if all(file.exists() for file in files):
+        first, second = (np.asarray(Image.open(file)).astype(int) for file in files)
+        text += ' | exported file ' + (f'{first.shape[1]} x {first.shape[0]} -> {second.shape[1]} x {second.shape[0]}' if first.shape != second.shape
+                                       else f'differs in {np.mean((first != second).any(axis=-1)):.2%}' if (first != second).any() else 'the same')
     print(f'{"same     " if same else "DIFFERENT"} {kind:32s} {text}')

@@ -3,6 +3,7 @@
     pictures.py OUT_FOLDER [WIDTHxHEIGHT]
 
 Writes OUT_FOLDER/pictures.json with one hash for every pair (plot before, plot), and each different picture once.
+"Export Plot" saves each plot type once as well: NN_export.png.
 """
 import hashlib
 import json
@@ -18,6 +19,7 @@ from PIL import Image
 from PySide6.QtCore import QItemSelectionModel, QSettings
 from PySide6.QtWidgets import QApplication
 from GRIM_Backend.datasets.grid import RcsGrid
+from GRIM_Backend.ui import dataset_actions
 from GRIM_Backend.ui.app import GrimCutWindow
 
 out = Path(sys.argv[1])
@@ -123,6 +125,10 @@ for kind in every_pair(names):
         if (kind, key) not in kept:
             kept[kind, key] = before
             Image.fromarray(picture).save(out / f'{names.index(kind):02d}_{key}.png')
+        file = out / f'{names.index(kind):02d}_export.png'
+        if not file.exists():
+            dataset_actions.QFileDialog.getSaveFileName = lambda *_, file=file: (str(file), 'PNG Files (*.png)')
+            w._export_plot()
     before = kind
 (out / 'pictures.json').write_text(json.dumps(dict(names=names, pairs=pairs, size=size), indent=1, ensure_ascii=False), encoding='utf-8')
 print(f'{len(pairs)} plots in {time.monotonic() - started:.0f} s, {len(kept)} different pictures of {len(names)} plot types')

@@ -1,16 +1,17 @@
 The one route into `main` for updates to the GRIM suite: Plotting, ISAR, Assembly, PPT, Python, FREDDY and GHOST. Sessions enroll and submit by commenting on this issue. The orchestrator reviews every update, cross-reviews it against the others, merges it, and is the only one who edits this page.
 
 **main** is [`25c4c1ba`](https://github.com/14cole/20261028_GRIM/commit/25c4c1ba3c4177b3a9356ae21d25836f98369a9b). All tests pass on it, on Windows and Linux, and real PowerPoint exports look right. Two older faults are fixed: the window can no longer **freeze or crash** when a background job ends ([cause, proof and fix](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/window_freeze/README.md)), and the PPT tab no longer closes a template that is **open in PowerPoint**, which lost its unsaved changes ([details](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/open_template/README.md)). **Known, with tried fixes at the sessions:** Pan moves a plot only half as far as the mouse, and in low windows, such as 1920 x 1080 at 150 percent, controls cover the last row of Assembly's parts list (UPD-028) and the azimuth label is cut off (UPD-027).
-Last updated 2026-12-24 15:29 UTC.
+Last updated 2026-12-24 15:40 UTC.
 
 ## Submissions
 
 | ID | Update | Commit | State | Next |
 |---|---|---|---|---|
-| UPD-027 | **Plotting, ISAR** · Azimuth (Rect): the axis labels fit into a low plot | [`1634f238`](https://github.com/14cole/20261028_GRIM/commit/1634f2385fd505826a064a8860dc9113350a9144) | In review | Read, all tests on Linux and Windows |
+| UPD-027 | **Plotting, ISAR** · Azimuth (Rect): the axis labels fit into a low plot | [`1634f238`](https://github.com/14cole/20261028_GRIM/commit/1634f2385fd505826a064a8860dc9113350a9144) | In review | All points solved, Linux passed; Windows tests running |
 | UPD-028 | **Assembly** · Nothing covers the parts list in a low window, the mouse wheel changes no setting, two smaller fixes | [`a4148dad`](https://github.com/14cole/20261028_GRIM/commit/a4148dad59055b0e8fa736df172fac6be5783bb6) | Changes requested | Assembly: right for users; two of its new tests fail with Windows' offscreen display. A patch of 5 lines is tested on both systems |
-| UPD-030 | **PPT** · Title boxes of team templates: grow-to-fit, low boxes, and a hint when the legend covers them | [`a4e8452a`](https://github.com/14cole/20261028_GRIM/commit/a4e8452aba6fc26c907a9a60728316940bdeccec) | In review | Read, all tests, real PowerPoint |
-| UPD-031 | **Plotting, ISAR** · Delete in the I/Q views says why it removes nothing, and files that get no thread don't block GRIM | [`664eb9c1`](https://github.com/14cole/20261028_GRIM/commit/664eb9c1bb713f7096876ce806b8a9309183c20c) | In review | Read, all tests on Linux and Windows |
+| UPD-030 | **PPT** · Title boxes of team templates: grow-to-fit, low boxes, and a hint when the legend covers them | [`a4e8452a`](https://github.com/14cole/20261028_GRIM/commit/a4e8452aba6fc26c907a9a60728316940bdeccec) | In review | Linux passed; the Windows PC checks it with real PowerPoint |
+| UPD-031 | **Plotting, ISAR** · Delete in the I/Q views says why it removes nothing, and files that get no thread don't block GRIM | [`664eb9c1`](https://github.com/14cole/20261028_GRIM/commit/664eb9c1bb713f7096876ce806b8a9309183c20c) | In review | Works, Linux passed; Windows tests running |
+| UPD-032 | **GHOST 2-D** · Corner meshing: each panel a fifth of its neighbour next to sharp corners, more accurate with the same number of panels | [`1806ba65`](https://github.com/14cole/20261028_GRIM/commit/1806ba658b0f36e2d0e5ba3a0cee95c011d0182d) | In review | Changes 2-D results: owner's go-ahead and accuracy are being checked |
 
 ## Merged
 

@@ -1,10 +1,10 @@
 {
  "suite": {"include": [
-  {"version": "UPD-027,UPD-030,UPD-031", "part": "tests"},
-  {"version": "UPD-027,UPD-030,UPD-031", "part": "probes"}
+  {"version": "UPD-032", "part": "tests"},
+  {"version": "UPD-032", "part": "probes"}
  ]},
- "ghost": {"version": []},
- "random": {"version": ["UPD-027,UPD-030,UPD-031"], "seed": [101, 102]},
+ "ghost": {"version": ["UPD-032"]},
+ "random": {"version": []},
  "scripts": [],
  "only": ""
 }
