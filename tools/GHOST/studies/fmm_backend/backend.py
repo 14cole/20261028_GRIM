@@ -20,10 +20,12 @@ from ghost_backend.execution.options import current_options
 from ghost_backend.linalg.onenorm import onenormest
 
 import krylov
+from farfield import Expansions
 from fmm import FMM, Pool, Tree, near_rows, SEPARATION
 from compact import Compact
 from integrity import Seal, Stamps, compare
 from precondition import HODLR
+from quadrature import Quadrature, Unsupported
 from systems import media_of
 
 BACKWARD_ERROR_LIMIT = 1e-12
@@ -178,13 +180,14 @@ class FMMOperator(FMM):
 
     comparison = _scales = None
 
-    def __init__(self, oracle, coordinates, radius, settings, events, threads, near=None, tree=None, stamps=None):
+    def __init__(self, oracle, coordinates, radius, settings, events, threads, near=None, tree=None, stamps=None,
+                 expansions=None):
         self.settings, self.events, self.coordinates = settings, events, coordinates
         self.stamps = (stamps or Stamps()) if settings['checked'] else None
         self.compiled = settings['compiled']
         self.evidence = {}
         super().__init__(_Bound(oracle, coordinates, radius), settings['engine'], settings['fmm_tolerance'],
-                         settings['leaf'], threads=threads, near=near, tree=tree)
+                         settings['leaf'], threads=threads, near=near, tree=tree, expansions=expansions)
         if self.stamps is not None:
             self.seal, self.stamps = Seal(self, self.stamps), None
 
@@ -235,10 +238,11 @@ class _Bound:
 # ``integrity.py``, and ``seed`` fixes the rows and columns that it draws.
 FAST = dict(engine='skeleton', fmm_tolerance=1e-12, leaf=150, inverse_tolerance=1e-8,
             inverse_dtype=np.complex128, tolerance=3e-15, width=64, paired=True, compiled=False,
-            regenerated=None, single=False, checked=True, seed=None)
+            regenerated=None, single=False, checked=True, seed=None, quadrature=False)
 LEAN = dict(FAST, engine='spectral')
 PROFILES = dict(fast=FAST, lean=LEAN, compiled=dict(LEAN, compiled=True),
                 compact=dict(LEAN, compiled=True, regenerated=0),
+                quick=dict(LEAN, compiled=True, regenerated=0, quadrature=True),
                 smallest=dict(LEAN, compiled=True, regenerated=1))
 
 
@@ -254,33 +258,40 @@ def installed(profile='fast', **changes):
     def hierarchical(oracle, xy):
         threads = int((current_options() or {}).get('assembly_threads') or 1)
         sources = getattr(oracle, 'oracles', None)
-        mesh = sources[0].mesh if sources else oracle.mesh
-        radius = hmatrix.support_radius(mesh, xy)
-        if not sources:
-            operator = FMMOperator(oracle, xy, radius, settings, events, threads)
-            if settings['checked']:
-                compare([operator], oracle, settings['seed'])
-            release_free_heap()
-            return operator, None
-        if not settings['paired']:
+        if sources and not settings['paired']:
             return None, 'The FMM study assembles polarizations separately.'
-        # Both polarizations share one exact near-field pass and one tree.
+        # A pair of polarizations shares one tree, one near-field pass and one set of translations.
         started = time.perf_counter()
+        sources = sources or (oracle,)
+        radius, pool = hmatrix.support_radius(sources[0].mesh, xy), Pool(threads)
         points = len(np.unique(np.round(xy, 12), axis=0))
+        # Coincident densities share points, so keep the leaf in points.
         tree = Tree(xy, radius, int(round(settings['leaf']*max(1., len(xy)/points))), SEPARATION)
         stamps = Stamps()
-        rows = near_rows(oracle, tree, Pool(threads), **dict(stamp=stamps.add) if settings['checked'] else {})
-        shared = time.perf_counter()-started
-        pair = []
+        stamp = stamps.add if settings['checked'] else lambda block: block
+        rows = expansions = None
+        if settings['quadrature']:
+            try:
+                elements = Quadrature(oracle, tree)
+                with pool.team():
+                    rows = elements.near_rows(pool, stamp)
+                    shared = Expansions(elements, settings['fmm_tolerance'])
+                    expansions = shared, shared.leaves(pool, stamp)
+            except Unsupported:                 # GHOST's own coefficients cover everything
+                rows = None
+        rows = near_rows(oracle, tree, pool, stamp=stamp) if rows is None else rows
+        seconds = time.perf_counter()-started
+        found = []
         for side, source in enumerate(sources):
-            pair.append(FMMOperator(source, xy, radius, settings, events, threads, tree=tree,
-                                    near=[(a, m, v[side]) for a, m, v in rows], stamps=stamps))
-            pair[-1].near_seconds += shared/2
-        del rows, stamps
+            found.append(FMMOperator(source, xy, radius, settings, events, threads, tree=tree,
+                                     near=[(a, m, v[side]) for a, m, v in rows], stamps=stamps,
+                                     expansions=(*expansions, side) if expansions else None))
+            found[-1].near_seconds += seconds/len(sources)
+        del rows, stamps, stamp, expansions
         if settings['checked']:
-            compare(pair, oracle, settings['seed'])
+            compare(found, oracle, settings['seed'])
         release_free_heap()
-        return pair, None
+        return found if len(found) > 1 else found[0], None
 
     with patch.object(runtime, 'hierarchical', hierarchical):
         yield events

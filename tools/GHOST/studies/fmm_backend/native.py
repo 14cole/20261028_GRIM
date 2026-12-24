@@ -28,7 +28,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 from ghost_backend.twod.assembly.native.build import _find_compiler, validate_library
 from toeplitz import Column, Row, Toeplitz
 
-SOURCE = Path(__file__).with_name('native.c')
+HERE = Path(__file__).resolve().parent
 OP = np.dtype([(k, 'i8') for k in ('kind', 'rows', 'cols', 'transposed', 'stride', 'length', 'source', 'source_row',
                                    'target', 'target_row', 'a', 'left', 'right', 'permutation', 'sign')])
 DENSE, TOEPLITZ, TOEPLITZ_FFT, SINGLE, SOLVE = range(5)
@@ -55,8 +55,9 @@ def private_folder():
     return folder
 
 
-def build(portable=False, compiler=None):
+def build(portable=None, compiler=None, source='native.c', entry='ghost_fmm_run'):
     """Path of a library for exactly this source, flags and machine."""
+    portable = os.environ.get('GHOST_FMM_PORTABLE') == '1' if portable is None else portable
     compiler = _find_compiler(compiler or os.environ.get('CC'))
     if compiler is None:
         raise RuntimeError('No C compiler is available. Only the fast and lean profiles run without one.')
@@ -65,7 +66,7 @@ def build(portable=False, compiler=None):
     flags = ['-O3', '-std=gnu99', '-fno-math-errno', '-shared', *(['-static'] if windows else ['-fPIC'])]
     if not portable:
         flags.append('-march=native')
-    tag = hashlib.sha256(SOURCE.read_bytes()+' '.join([compiler, platform.node(), *flags]).encode()).hexdigest()[:16]
+    tag = hashlib.sha256((HERE/source).read_bytes()+' '.join([compiler, platform.node(), *flags]).encode()).hexdigest()[:16]
     output = private_folder()/('native-'+tag+('.dll' if windows else '.so'))
     if not output.exists():
         staged = output.with_name('{}.{}{}'.format(output.stem, os.getpid(), output.suffix))
@@ -73,11 +74,11 @@ def build(portable=False, compiler=None):
         if windows:             # MSYS2's gcc finds its own DLLs through PATH, and fails without a message otherwise
             environment['PATH'] = str(Path(compiler).resolve().parent)+os.pathsep+environment.get('PATH', '')
         try:
-            done = subprocess.run([compiler, *flags, str(SOURCE), '-o', str(staged), '-lm'],
+            done = subprocess.run([compiler, *flags, str(HERE/source), '-o', str(staged), '-lm'],
                                   capture_output=True, text=True, env=environment)
             if done.returncode:
-                raise RuntimeError('native.c did not compile:\n'+done.stderr)
-            validate_library(staged, ['ghost_fmm_run'])
+                raise RuntimeError(source+' did not compile:\n'+done.stderr)
+            validate_library(staged, [entry])
             try:
                 os.replace(staged, output)
             except PermissionError:
@@ -98,7 +99,7 @@ def _blas(name):
 
 @lru_cache(None)
 def library():
-    entry = ct.CDLL(str(build(portable=os.environ.get('GHOST_FMM_PORTABLE') == '1'))).ghost_fmm_run
+    entry = ct.CDLL(str(build())).ghost_fmm_run
     p, i = ct.c_void_p, ct.c_int64
     entry.argtypes, entry.restype = [i, p, p, p, p, i, p, p, p], ct.c_int
     return entry, _blas('zgemm'), _blas('ztrsm')
@@ -288,7 +289,8 @@ def main():
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument('--portable', action='store_true'); p.add_argument('--compiler')
     a = p.parse_args()
-    print('Built and load-checked', build(a.portable, a.compiler))
+    for source, entry in (('native.c', 'ghost_fmm_run'), ('quadrature.c', 'nearfield_fill')):
+        print('Built and load-checked', build(a.portable or None, a.compiler, source, entry))
 
 
 if __name__ == '__main__':

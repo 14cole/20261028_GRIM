@@ -444,7 +444,8 @@ class FMM:
     stamps = seal = None        # see integrity.py
 
     def __init__(self, system, engine='skeleton', tolerance=1e-12, leaf=150, separation=SEPARATION,
-                 quadrature=None, threads=4, near=None, tree=None):
+                 quadrature=None, threads=4, near=None, tree=None, expansions=None):
+        """``expansions``: (farfield.Expansions, its leaf matrices, this polarization's number) in place of SciPy's."""
         started = time.perf_counter()
         self.system, self.n = system, system.n
         self.pool = Pool(threads)
@@ -469,7 +470,7 @@ class FMM:
         used = np.isfinite(self.tree.reach)
         gap = float((self.tree.reach-self.tree.disc)[used].min()) if used.any() else np.inf
         longest = max(e.length for e in mesh.elements)
-        self.quadrature = []
+        self.quadrature, self.expansions = [], expansions
         for medium in system.media:
             q = quadrature or points_for(tolerance, len(mesh.elements[0].node_ids)-1, longest/2,
                                          abs(medium.k), gap)
@@ -477,13 +478,15 @@ class FMM:
             before = len(self.up), len(self.down), len(self.m2l)
             self._medium(mesh, medium, engine, tolerance, q, upper)
             self.media_slices.append(tuple(map(slice, before, (len(self.up), len(self.down), len(self.m2l)))))
+        self.expansions = None
         self._schedule()
         self.far_seconds = time.perf_counter()-started
 
     def _stamp(self, block):
         return block if self.stamps is None else self.stamps.add(block)
 
-    def _medium(self, mesh, medium, engine, tolerance, q, upper):
+    def _clusters(self, mesh, medium, engine, tolerance, q, upper):
+        """(states, matrices, translate) of one medium, cluster by cluster."""
         tree = self.tree
         kernel = Kernel(medium.k, upper)
         method = dict(skeleton=Skeleton, multipole=Multipole, spectral=Spectral)[engine](kernel, tolerance)
@@ -518,6 +521,27 @@ class FMM:
             for (side, k), state, matrix in self.pool.map(build, jobs):
                 if state is not None:
                     kept[side][k], matrices[side][k] = state, matrix
+
+        def translate(pairs):
+            def row(pair):
+                parts = [method.translate(kept[0][pair[0]], kept[1][b]) for b in pair[1]]
+                return Row(parts) if engine == 'spectral' else np.concatenate(parts, axis=1)
+            return self.pool.map(row, pairs)
+        return kept, matrices, translate
+
+    def _batches(self, index):
+        """The same from ``farfield.Expansions``, for all clusters together."""
+        shared, leaves, q = self.expansions
+        kept, matrices = ({}, {}), tuple(dict(leaves.get((index, q, side), {})) for side in (0, 1))
+        for side in (0, 1):
+            kept[side].update({k: shared.states[index][side][k] for k in matrices[side]})
+            shared.merges(index, side, kept[side], matrices[side], self._stamp)
+        return kept, matrices, lambda pairs: shared.translations(index, kept, pairs)
+
+    def _medium(self, mesh, medium, engine, tolerance, q, upper):
+        tree = self.tree
+        kept, matrices, translate = (self._batches(len(self.media_slices)) if self.expansions else
+                                     self._clusters(mesh, medium, engine, tolerance, q, upper))
         offsets = [{}, {}]
         for side in (0, 1):
             # Siblings are adjacent, so a parent reads both without copying.
@@ -533,19 +557,19 @@ class FMM:
 
         decay = -complex(medium.k).imag
 
-        def translate(a):
-            if a not in kept[0]:
-                return None
-            sources = [b for b in tree.far[a] if b in kept[1] and decay*(np.linalg.norm(
-                tree.center[a]-tree.center[b])-tree.disc[a]-tree.disc[b]) < 40.]
-            if not sources:
-                return None
-            parts = [method.translate(kept[0][a], kept[1][b]) for b in sources]
-            block = Row(parts) if engine == 'spectral' else np.concatenate(parts, axis=1)
+        pairs = []
+        for a, partners in tree.far.items():
+            sources = [b for b in partners if b in kept[1] and decay*(np.linalg.norm(
+                tree.center[a]-tree.center[b])-tree.disc[a]-tree.disc[b]) < 40.] if a in kept[0] else []
+            if sources:
+                pairs.append((a, sources))
+
+        def keep(item):
+            (a, sources), block = item
             columns = np.concatenate([np.arange(offsets[1][b][0], sum(offsets[1][b])) for b in sources])
             self._stamp(columns)
             return a, offsets[0][a], columns, self._stamp(block), sources
-        self.m2l += [t for t in self.pool.map(translate, tree.far) if t is not None]
+        self.m2l += self.pool.map(keep, zip(pairs, translate(pairs)))
 
     def _transfer(self, offsets, k, matrix):
         tree = self.tree
