@@ -962,8 +962,18 @@ Input order is significant for the priority policies:
   contributors.
 - `coherent-mean` averages usable complex fields. Samples with finite power but
   missing phase are masked individually and counted. Missing or conflicting
-  phase-reference, time-convention, and polarization-basis annotations are
-  recorded as advisories without changing the supplied samples.
+  phase-reference and time-convention annotations are recorded as advisories
+  without changing the supplied samples.
+
+Files can store V in opposite directions: GHOST, SENTRi and Assembly toward
+decreasing elevation (`earth V/H`), **Wedge → Conic** toward increasing elevation
+(`grim_conic_spherical_vh_v1`). VV and HH are the same in both, VH and HV have
+opposite signs. Join, Merge, **Coherent +**, **−** and **÷** and **Support Ref -**
+therefore bring all inputs to the basis of the first one that declares it, as
+Assembly does. The status line names the files whose VH/HV sign was changed, and
+the result's history records it. A file without a declared basis, such as an
+imported SENTRi file, is never changed: beside a conic file the status line asks
+you to check the sign of its VH/HV.
 
 The native-axis tolerance defaults to `1e-6`; selected datasets must use the
 same storage units. The chosen tolerance is retained in history and recorded
@@ -1739,7 +1749,9 @@ the line-expansion placement workflow. When inputs do not declare a phase
 center, time convention, or polarization basis, coherent work uses the
 available complex samples, masks unusable cells, and records missing facts
 without fabricating values. Conflicting convention annotations are also
-advisory; the arithmetic applies no inferred field conversion.
+advisory; the arithmetic applies no inferred field conversion. Only a declared
+V direction opposite to the first input's changes samples: the sign of VH and HV
+(see **Join / Merge**).
 `--attest-coherent-metadata` can record a stronger user statement but is not
 required for normal operations.
 

@@ -65,6 +65,7 @@ from GRIM_Backend.ui.dataset_actions import (
     DATASET_ID_ROLE,
     DATASET_PATH_ROLE,
     DatasetOpsMixin,
+    _cross_pol_note,
 )
 from GRIM_Backend.plotting.actions import PlotOpsMixin
 from GRIM_Backend.reports.figure_capture import PlotFigureSource
@@ -2281,7 +2282,8 @@ class GrimCutWindow(PlotWorkspaceMixin, DatasetOpsMixin, PlotOpsMixin, QMainWind
             return
         history = "Assembly Coherent +: " + ", ".join(name_list)
         self._add_dataset_row(result, branch_name, history, file_name="")
-        self.status.showMessage(f"Assembly coherent sum created: {branch_name}{skip_msg}")
+        note = _cross_pol_note(datasets)
+        self.status.showMessage(f"Assembly coherent sum created: {branch_name}{skip_msg}{'.' if note else ''}{note}")
 
     def _on_platform_built(self, name: str, grid, history: str) -> None:
         """Add a built-platform dataset to the table (signal from BuildDialog)."""

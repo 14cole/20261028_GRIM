@@ -9,6 +9,7 @@ from GRIM_Backend.datasets.result_storage import (
     allocate_result, copy_result, keeps_precision, resident_result_bytes,
 )
 
+from GRIM_Backend.datasets.cross_pol import match_cross_pol_signs
 from GRIM_Backend.datasets.operations import dataset_operation, operation_effective_parameters
 from GRIM_Backend.datasets.parallel_blocks import run_tiles, scaled_cells
 from GRIM_Backend.datasets.periodic_azimuth import repeat_note
@@ -134,6 +135,7 @@ class GridArithmeticMixin:
         self._assert_coherent_time_conventions_agree(
             other, operation="coherent addition"
         )
+        _, other = match_cross_pol_signs((self, other))
         rcs_out = _bounded_sum((self, other), coherent=True)
         usable_count = _finite_complex_count(rcs_out)
         if usable_count == 0:
@@ -201,6 +203,7 @@ class GridArithmeticMixin:
         self._assert_coherent_time_conventions_agree(
             *grids, operation="coherent addition"
         )
+        _, *grids = match_cross_pol_signs((self, *grids))
         total = _bounded_sum((self, *grids), coherent=True)
         usable_count = _finite_complex_count(total)
         if usable_count == 0:
@@ -278,6 +281,7 @@ class GridArithmeticMixin:
             operation="coherent subtraction",
             labels=("minuend", "subtrahend"),
         )
+        _, other = match_cross_pol_signs((self, other))
         def response_precision_upper_bound(grid):
             raw_real = (grid.extra or {}).get("rcs_amp_real")
             raw_imag = (grid.extra or {}).get("rcs_amp_imag")
@@ -448,8 +452,9 @@ class GridArithmeticMixin:
         )
 
 
+        _, matched_support = match_cross_pol_signs((self, support_reference))
         difference = self.coherent_subtract(
-            support_reference,
+            matched_support,
             metadata_attested=bool(metadata_attested),
             maximum_working_bytes=maximum_working_bytes,
         )
@@ -461,7 +466,7 @@ class GridArithmeticMixin:
             or support_reference.source_path
             or "support-only reference"
         )
-        qa = _support_reference_qa(self, support_reference, difference)
+        qa = _support_reference_qa(self, matched_support, difference)
         if int(qa["common_finite_sample_count"]) == 0:
             raise ValueError(
                 "support-referenced difference has no common finite complex "
