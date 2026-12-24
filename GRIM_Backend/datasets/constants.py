@@ -21,6 +21,13 @@ SENTRI_FAR_FIELD_METADATA = {
 }
 
 
+# Body-axis meaning of (azimuth, elevation) wherever GRIM moves or images a
+# phase center: a point p has two-way phase exp(+j 2k u.p) under exp(+jwt).
+COMING_FROM_DIRECTION_CONVENTION = (
+    "coming-from radar u=(cos el cos az, cos el sin az, sin el)"
+)
+
+
 GRIM_GC_CONVENTION = "grim_gc_v1"
 
 

@@ -1,0 +1,231 @@
+"""Check in the real window that the plot, its labels, and the selection agree."""
+import json
+import os
+from pathlib import Path
+import tempfile
+import time
+import unittest
+from unittest.mock import patch
+
+os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
+
+import numpy as np
+from PySide6.QtCore import QItemSelectionModel, QSettings, Qt
+from PySide6.QtWidgets import QApplication, QMessageBox
+
+from GRIM_Backend.datasets.grid import RcsGrid
+from GRIM_Backend.ui.app import GrimCutWindow
+from GRIM_Backend.ui.sweep_export import SweepExporter
+
+HH_GHZ = (2.0, 3.0, 4.0, 5.0, 6.0)
+VV_GHZ = (8.0, 9.0, 10.0, 11.0, 12.0)
+
+
+def dual_band_dataset():
+    """HH and VV cover different bands. Each level in dB equals its frequency in GHz."""
+    azimuth, frequency = np.arange(-10.0, 11.0), np.array(HH_GHZ + VV_GHZ)
+    field = np.full((len(azimuth), 1, len(frequency), 2), np.nan + 0j)
+    level = np.sqrt(10.0 ** (frequency / 10.0))
+    field[:, 0, :5, 0], field[:, 0, 5:, 1] = level[:5], level[5:]
+    return RcsGrid(azimuth, [0.0], frequency, ["HH", "VV"], rcs=field,
+                   units={"azimuth": "deg", "elevation": "deg", "frequency": "GHz"})
+
+
+def flat_dataset(level_db):
+    return RcsGrid(np.arange(-10.0, 11.0), [0.0], [8.0, 9.0], ["HH"],
+                   rcs=np.full((21, 1, 2, 1), 10.0 ** (level_db / 20.0), complex),
+                   units={"azimuth": "deg", "elevation": "deg", "frequency": "GHz"})
+
+
+class WindowTestCase(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.app = QApplication.instance() or QApplication([])
+
+    def setUp(self):
+        folder = tempfile.TemporaryDirectory()
+        self.addCleanup(folder.cleanup)
+        self.folder = Path(folder.name)
+        self.window = GrimCutWindow(settings=QSettings(str(self.folder / "grim.ini"), QSettings.IniFormat))
+        self.addCleanup(self.window.deleteLater)
+        self.addCleanup(self.window._dispose_native_plot_snapshots)
+        self.window.resize(1400, 900)
+        self.window.show()
+        self.settle()
+
+    def wait(self, condition, seconds=20.0):
+        deadline = time.monotonic() + seconds
+        while time.monotonic() < deadline:
+            self.app.processEvents()
+            if condition():
+                return True
+            time.sleep(0.005)
+        return False
+
+    def settle(self):
+        window = self.window
+
+        def idle():
+            timer = getattr(window, "_autoplot_timer", None)
+            return not (timer is not None and timer.isActive()
+                        or getattr(window, "_ordinary_plot_pending", False)
+                        or window._background_job_active())
+        for _ in range(3):
+            self.app.processEvents()
+        self.assertTrue(self.wait(idle), "the window did not become idle")
+        for _ in range(3):
+            self.app.processEvents()
+
+    def add(self, dataset, name):
+        self.window._add_dataset_row(dataset, name, "", file_name=f"{name}.grim")
+
+    def select(self, *rows):
+        table = self.window.table
+        table.clearSelection()
+        for row in rows:
+            table.selectionModel().select(table.model().index(row, 0),
+                                          QItemSelectionModel.Select | QItemSelectionModel.Rows)
+        self.settle()
+
+    def click(self, control):
+        self.window._plot_controls_by_tab["plotting"][control].click()
+        self.settle()
+
+    def set_auto_plot(self, enabled):
+        if self.window.btn_auto_plot.isChecked() != enabled:
+            self.click("auto_plot")
+
+    def levels(self):
+        """Mean plotted level of each dataset curve."""
+        return [round(float(np.nanmean(line.get_ydata())), 6) for line in self.window.plot_ax.lines
+                if getattr(line, "_grim_dataset_key", None) is not None]
+
+
+class SliderCoordinates(WindowTestCase):
+    def setUp(self):
+        super().setUp()
+        self.add(dual_band_dataset(), "dual band")
+        self.select(0)
+        self.window.list_az.selectAll()
+        self.choose_polarization("VV")
+        self.click("azimuth_rect")
+        self.click("slider")
+        self.bar = self.window.plot_slider
+        self.bar.combo_axis.setCurrentIndex(self.bar.combo_axis.findData("frequency"))
+        self.settle()
+
+    def choose_polarization(self, name):
+        listing = self.window.list_pol
+        listing.clearSelection()
+        for row in range(listing.count()):
+            if listing.item(row).text() == name:
+                listing.item(row).setSelected(True)
+        self.settle()
+
+    def assertFollows(self, frequencies):
+        self.assertEqual(self.bar.slider.maximum(), len(frequencies) - 1)
+        for position, frequency in reversed(list(enumerate(frequencies))):
+            self.window._on_plot_slider_moved(position)
+            self.settle()
+            self.assertEqual(self.bar.value_label.text(), f"{frequency:g} GHz")
+            self.assertEqual(self.levels(), [frequency])
+
+    def test_label_and_curve_agree_for_each_polarization(self):
+        self.assertFollows(VV_GHZ)
+        # Both lists hold five rows, so only their coordinates differ.
+        self.choose_polarization("HH")
+        self.assertFollows(HH_GHZ)
+
+    def export(self):
+        exporter = SweepExporter(self.window, self.folder / "sweep", kind="images", seconds=0.1)
+        exporter.start()
+        self.assertTrue(self.wait(lambda: exporter.finished), "the export did not finish")
+        self.settle()
+        return json.loads((self.folder / "sweep" / "manifest.json").read_text(encoding="utf-8"))
+
+    def test_export_records_what_it_drew_and_restores_the_selection(self):
+        self.window.list_freq.select_rows([1], clear=True)
+        self.settle()
+        drawn, capture = [], SweepExporter._capture
+
+        def record(exporter, ok, detail):
+            drawn.append(self.levels())
+            capture(exporter, ok, detail)
+        with patch.object(SweepExporter, "_capture", record):
+            manifest = self.export()
+        self.assertEqual(manifest["status"], "complete", manifest["detail"])
+        self.assertEqual([frame["label"] for frame in manifest["frames"]], [f"{f:g} GHz" for f in VV_GHZ])
+        self.assertEqual(drawn, [[f] for f in VV_GHZ])
+        self.assertEqual([frame["sample_rows"] for frame in manifest["frames"]], [[5], [6], [7], [8], [9]])
+        self.assertEqual(self.window.list_freq.selected_values(), [9.0])
+
+    def test_export_reports_an_unexpected_error_instead_of_waiting(self):
+        with patch.object(self.window, "_on_plot_slider_moved", side_effect=RuntimeError("renderer failed")):
+            manifest = self.export()
+        self.assertEqual(manifest["status"], "failed")
+        self.assertIn("renderer failed", manifest["detail"])
+        self.assertIsNone(self.window._sweep_export)
+
+
+class PlottedDatasets(WindowTestCase):
+    def setUp(self):
+        super().setUp()
+        for level, name in ((-10.0, "A"), (-20.0, "B"), (-30.0, "C")):
+            self.add(flat_dataset(level), name)
+        self.select(0, 1)
+        self.window.list_az.selectAll()
+        self.click("azimuth_rect")
+        self.set_auto_plot(True)
+        self.assertEqual(self.levels(), [-10.0, -20.0])
+
+    def toggle(self, row):
+        """Ctrl-click a row that is not the active one."""
+        table = self.window.table
+        table.selectionModel().select(table.model().index(row, 0),
+                                      QItemSelectionModel.Toggle | QItemSelectionModel.Rows)
+        self.settle()
+
+    def active_row(self):
+        return next(row for row in range(self.window.table.rowCount())
+                    if self.window.table.item(row, 0).data(Qt.UserRole) is self.window.active_dataset)
+
+    def test_auto_plot_follows_added_and_removed_datasets(self):
+        other = 1 - self.active_row()
+        self.toggle(other)
+        self.assertEqual(self.levels(), [(-10.0, -20.0)[1 - other]])
+        self.toggle(2)
+        self.assertCountEqual(self.levels(), [(-10.0, -20.0)[1 - other], -30.0])
+
+    def test_deleted_datasets_leave_the_plot_and_undo_restores_them(self):
+        # Test rows are unsaved, so confirm the question about deleting them.
+        with patch("GRIM_Backend.ui.dataset_actions.QMessageBox.question",
+                   return_value=QMessageBox.StandardButton.Yes):
+            self.window._delete_selected_datasets()
+        self.settle()
+        self.assertEqual(self.window.table.rowCount(), 1)
+        self.assertEqual(self.levels(), [])
+        self.assertIn("Undo Delete", self.window.status.currentMessage())
+        self.window._undo_last_deleted_datasets()
+        self.settle()
+        self.assertEqual(self.levels(), [-10.0])
+
+    def test_clearing_the_selection_clears_the_plot_and_keeps_its_type(self):
+        self.select()
+        self.assertEqual(self.levels(), [])
+        self.select(2)
+        self.assertEqual(self.levels(), [-30.0])
+
+    def test_hold_and_manual_plots_do_not_change(self):
+        self.set_auto_plot(False)
+        self.toggle(1 - self.active_row())
+        self.assertEqual(self.levels(), [-10.0, -20.0])
+        self.set_auto_plot(True)
+        self.click("azimuth_rect")
+        held = self.levels()
+        self.click("hold")
+        self.select()
+        self.assertEqual(self.levels(), held)
+
+
+if __name__ == "__main__":
+    unittest.main()

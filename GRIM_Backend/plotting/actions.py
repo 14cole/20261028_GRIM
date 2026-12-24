@@ -392,6 +392,12 @@ class PlotOpsMixin(PlotMarkersMixin, PlotSliderMixin, DatasetPlotStyleMixin):
     def _do_autoplot(self) -> None:
         if self.last_plot_mode is None:
             return
+        if not self._selected_datasets():
+            # Every plotted dataset was deselected or deleted. Keep the plot
+            # type so selecting a dataset draws it again.
+            self._clear_plot()
+            self.plot_canvas.draw_idle()
+            return
         self._render_plot_mode(self.last_plot_mode)
 
     def _render_plot_mode(self, mode: str | None) -> None:

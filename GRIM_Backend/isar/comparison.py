@@ -25,6 +25,8 @@ def comparison_issues(first_manifest, first_band, second_manifest, second_band):
     for key in ('image_plane', 'phase_convention', 'amplitude_normalization', 'image_kind', 'phase_center'):
         if not a.get(key) or not b.get(key) or a.get(key) != b.get(key):
             issues.append(f'Different image {key.replace("_", " ")}')
+    if a.get('source_coordinate_convention') != b.get('source_coordinate_convention'):
+        issues.append('Different image coordinate frames')
     for key in ('cross_range_basis', 'range_basis'):
         av, bv = np.asarray(a.get(key, [])), np.asarray(b.get(key, []))
         if (av.shape != (3,) or bv.shape != (3,) or not np.allclose(av, bv, atol=1e-10, rtol=0)
