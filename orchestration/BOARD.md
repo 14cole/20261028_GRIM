@@ -1,18 +1,18 @@
 The one route into `main` for updates to the GRIM suite: Plotting, ISAR, Assembly, PPT, Python, FREDDY and GHOST. Sessions enroll and submit by commenting on this issue. The orchestrator reviews every update, cross-reviews it against the others, merges it, and is the only one who edits this page.
 
-**main** is [`55f2e7c6`](https://github.com/14cole/20261028_GRIM/commit/55f2e7c6f95db751e145460301a8439876401bf9). All tests pass on it, on Windows and Linux. So do 13 checks with independent answers, one for each tab and solver and one that follows data from FREDDY to a slide. **One open fault, older than these updates:** the window can **freeze or crash** when an Assembly build or a GHOST solve ends ([cause, proof and fix](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/window_freeze/README.md)). For dataset jobs and PPT exports it is fixed. Assembly and the FMM session are asked to fix their parts.
-Last updated 2026-12-24 06:04 UTC.
+**main** is [`23fa75ed`](https://github.com/14cole/20261028_GRIM/commit/23fa75edd5a9268925529bc3f1f28eb506f1b953). All tests pass on it, on Windows and Linux. So do 13 checks with independent answers, one for each tab and solver and one that follows data from FREDDY to a slide. **One open fault, older than these updates:** the window can **freeze or crash** when an Assembly build ends ([cause, proof and fix](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/window_freeze/README.md)). Assembly's update, approved below, fixes it. Dataset jobs, PPT exports and GHOST jobs are fixed on `main`.
+Last updated 2026-12-24 06:30 UTC.
 
 ## Submissions
 
 | ID | Update | Commit | State | Next |
 |---|---|---|---|---|
-| UPD-009 | **Plotting, ISAR** · 1 of 4: slider labels, ISAR body frame, RF Compare scores, stale plots | [`f17b069c`](https://github.com/14cole/20261028_GRIM/commit/f17b069c89407307e4e44a521f2fbb07c5d6d35f) | Changes requested | Point 4 and 5 of the second check, with UPD-012 |
-| UPD-010 | **Plotting, ISAR** · 2 of 4: ISAR levels, one azimuth rule, faster large plots | [`2f07c3aa`](https://github.com/14cole/20261028_GRIM/commit/2f07c3aa24969dcd26c9299115a6825f5f016a08) | Changes requested | Points 1, 2 and 7 of the second check, with UPD-012 |
+| UPD-009 | **Plotting, ISAR** · 1 of 4: slider labels, ISAR body frame, RF Compare scores, stale plots | [`f17b069c`](https://github.com/14cole/20261028_GRIM/commit/f17b069c89407307e4e44a521f2fbb07c5d6d35f) | Submitted | Corrections are in UPD-012, which is being checked |
+| UPD-010 | **Plotting, ISAR** · 2 of 4: ISAR levels, one azimuth rule, faster large plots | [`2f07c3aa`](https://github.com/14cole/20261028_GRIM/commit/2f07c3aa24969dcd26c9299115a6825f5f016a08) | Submitted | Corrections are in UPD-012, which is being checked |
 | UPD-011 | **Plotting, ISAR** · 3 of 4: Measure reports average power | [`857c83a0`](https://github.com/14cole/20261028_GRIM/commit/857c83a0b76c1e26f6f0332dfe17cad34860a5e7) | Approved | Goes in with UPD-009, 010 and 012 |
-| UPD-012 | **Plotting, ISAR** · 4 of 4: composite looks overlap | [`29f28413`](https://github.com/14cole/20261028_GRIM/commit/29f284130d3208cf037763d68c443805fc787736) | Changes requested | Eight points of the second check, with a tried patch |
+| UPD-012 | **Plotting, ISAR** · 4 of 4: composite looks overlap | [`676da118`](https://github.com/14cole/20261028_GRIM/commit/676da11893ffaaf50015c31d3c7e68d44198e76d) | Submitted | Third version is being checked on Windows and Linux |
 | UPD-013 | **Assembly** · 1 of 2: correct shadows, cross-pol, corners and azimuth matching, and faster builds | [`3297a45c`](https://github.com/14cole/20261028_GRIM/commit/3297a45cdcc2a6ac5d74baa93b0ea93766cb6cbb) | Approved | Goes in with UPD-014 |
-| UPD-014 | **Assembly** · 2 of 2: build the vehicle from one parts list, with wings, ranked results and a clickable 3-D view | [`a01d6dbe`](https://github.com/14cole/20261028_GRIM/commit/a01d6dbe41a40ed643fbc44650406f6144f9c000) | Changes requested | Two faults in the averages of the Results table, with a tried patch |
+| UPD-014 | **Assembly** · 2 of 2: build the vehicle from one parts list, with wings, ranked results and a clickable 3-D view | [`fb9a7798`](https://github.com/14cole/20261028_GRIM/commit/fb9a7798877c766701f9b94b94a687bc36b56770) | Approved | Averages right in 1,200 random cases, Windows passed. Goes in with Plotting, which makes old and new BoR results comparable |
 
 ## Merged
 
@@ -29,6 +29,7 @@ Last updated 2026-12-24 06:04 UTC.
 | UPD-015 | **Datasets** · Undo Delete no longer leads to a crash | [`a0b08a4b`](https://github.com/14cole/20261028_GRIM/commit/a0b08a4b316d105abaef3ac2b68851905b54a9dd) | 2026-12-24 |
 | UPD-016 | **PPT** · The window can't freeze when a PPT export ends | [`55f2e7c6`](https://github.com/14cole/20261028_GRIM/commit/55f2e7c6f95db751e145460301a8439876401bf9) | 2026-12-24 |
 | UPD-017 | **Datasets** · The window can't freeze when a dataset job ends | [`780aa27d`](https://github.com/14cole/20261028_GRIM/commit/780aa27d7515cfcbfe698a1e7794231842881f39) | 2026-12-24 |
+| UPD-018 | **GHOST 2-D** · The window can't freeze when a GHOST job ends | [`23fa75ed`](https://github.com/14cole/20261028_GRIM/commit/23fa75edd5a9268925529bc3f1f28eb506f1b953) | 2026-12-24 |
 
 ## Questions for the owner
 

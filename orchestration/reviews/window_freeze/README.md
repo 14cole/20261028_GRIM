@@ -3,8 +3,8 @@
 Found on 2026-12-24 while checking FREDDY's corrections. No submitted update caused it. "`main`" below means the state
 before the fixes.
 
-**Where it stands:** fixed on `main` for dataset jobs (UPD-017) and PPT exports (UPD-016). Assembly's part comes with its
-open update. The GHOST tab's part is asked for.
+**Where it stands:** fixed on `main` for dataset jobs (UPD-017), PPT exports (UPD-016) and the GHOST tab (UPD-018). Assembly's
+part comes with its open update (UPD-014). The second fault, further down, is still open for dataset jobs and PPT exports.
 
 **What happens.** Right after a job such as opening a file, adding datasets, exporting, building or solving, GRIM sometimes
 stops answering for good, or it ends with an access violation. Unsaved work is lost either way. This is the real application
@@ -37,7 +37,9 @@ d5d82b68. It removes 19 lines and adds 6.
 | GHOST | `ui/line_expansion.py:644`, `ui/solver.py:1831` and `2296` |
 
 `tree.py:2749` and the last three in Assembly delete the object when the thread ends. That didn't freeze in my tests, but it
-takes the same two locks. Job classes that are themselves a `QThread`, as in FREDDY, are not affected.
+takes the same two locks. Job classes that are themselves a `QThread`, as in FREDDY, are not affected. Neither are jobs in
+Qt's thread pool (plots, ISAR, Assembly's library search, the CEM tools): the objects they release only send signals.
+`minimal.py in_pool` ran 6,000 of them without a freeze.
 
 **A second fault in the same places: a job started at the wrong moment.** The Assembly session found it. These tabs ask
 `thread.isRunning()` to decide whether a job is active. Between the end of the thread and the slot that clears it away, the
