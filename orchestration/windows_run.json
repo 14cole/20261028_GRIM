@@ -2,39 +2,27 @@
  "suite": {
   "include": [
    {
-    "version": "UPD-046,UPD-048,UPD-049",
+    "version": "UPD-047",
     "part": "tests"
    },
    {
-    "version": "UPD-046,UPD-048,UPD-049",
-    "part": "probes"
-   },
-   {
-    "version": "main",
+    "version": "UPD-047",
     "part": "probes"
    }
   ]
  },
  "ghost": {
-  "version": []
+  "version": [
+   "UPD-047"
+  ]
  },
  "random": {
-  "version": [
-   "UPD-046,UPD-048,UPD-049"
-  ],
-  "seed": [
-   171,
-   172
-  ]
+  "version": []
  },
  "scripts": [
   {
-   "version": "UPD-046,UPD-048,UPD-049",
-   "script": "plotting_three_points/shown_extent.py"
-  },
-  {
-   "version": "UPD-046,UPD-048,UPD-049",
-   "script": "plotting_three_points/opposite_v.py"
+   "version": "UPD-047",
+   "script": "UPD-047/exact_cylinders.py"
   }
  ],
  "only": ""
