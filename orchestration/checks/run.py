@@ -72,8 +72,9 @@ def main():
     parser.add_argument('--tests', action='store_true')
     parser.add_argument('--probes', action='store_true')
     args = parser.parse_args()
+    sys.stdout.reconfigure(encoding='utf-8', errors='replace')
     tree, out = args.checkout.resolve(), args.output.resolve()
-    jobs, start, bad = jobs_for(tree, out, args), time.time(), []
+    jobs, start, bad, failed = jobs_for(tree, out, args), time.time(), [], []
     if not jobs:
         raise SystemExit('nothing to run')
     with concurrent.futures.ThreadPoolExecutor(args.jobs) as pool:
@@ -83,10 +84,14 @@ def main():
             print(f'{state:12s} {seconds:6.1f} s  {name}  {last[:110] if code else ""}', flush=True)
             if code or not target.exists():
                 bad.append(name)
+                failed.append((name, text))
     summary = {'files': len(jobs), 'failed': bad, 'seconds': round(time.time() - start, 1)}
     name = 'summary-tests.json' if args.tests else 'summary-probes.json' if args.probes else 'summary.json'
     (out / name).write_text(json.dumps(summary, indent=1), encoding='utf-8')
-    print(f"{len(jobs) - len(bad)}/{len(jobs)} files passed in {summary['seconds']} s")
+    # A remote run can only be read through its log, so the reasons belong there too.
+    for name, text in failed:
+        print(f'\n---- {name}\n' + '\n'.join(text.splitlines()[-150:]), flush=True)
+    print(f"\n{len(jobs) - len(bad)}/{len(jobs)} files passed in {summary['seconds']} s")
     return 1 if bad else 0
 
 

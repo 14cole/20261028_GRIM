@@ -1,6 +1,7 @@
 # Checks of submitted updates on the platform the suite is made for.
 # Lives only on the orchestration branch. It runs when orchestration/windows_run.json changes, and that file
-# names the versions and the parts to run. See orchestration/checks/checkout.py for the version names.
+# names the versions and the parts to run, and with "only" single test files. The version names are explained in
+# orchestration/checks/checkout.py.
 name: Orchestration checks on Windows
 on:
   push:
@@ -14,6 +15,7 @@ jobs:
     outputs:
       suite: ${{ steps.read.outputs.suite }}
       ghost: ${{ steps.read.outputs.ghost }}
+      only: ${{ steps.read.outputs.only }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -22,6 +24,7 @@ jobs:
         run: |
           jq -c '"suite=" + (.suite | tojson)' -r orchestration/windows_run.json >> "$GITHUB_OUTPUT"
           jq -c '"ghost=" + (.ghost | tojson)' -r orchestration/windows_run.json >> "$GITHUB_OUTPUT"
+          jq -c '"only=" + (.only // "")' -r orchestration/windows_run.json >> "$GITHUB_OUTPUT"
 
   suite:
     # Python 3.11 and the pinned packages, as requirements.txt describes the supported setup.
@@ -45,7 +48,7 @@ jobs:
           cache-dependency-path: requirements.txt
       - run: python orchestration/checks/checkout.py ../version ${{ matrix.version }}
       - run: python -m pip install --quiet -r ../version/requirements.txt
-      - run: python orchestration/checks/run.py ../version results --${{ matrix.part }}
+      - run: python orchestration/checks/run.py ../version results --${{ matrix.part }} --only=${{ needs.plan.outputs.only }}
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -103,6 +106,7 @@ jobs:
             name=$(basename "$folder"); mkdir -p "all/${name%_*}"; cp -r "$folder"/. "all/${name%_*}/"
           done
           status=0
+          [ -d all/main ] || { echo "main was not run, nothing to compare"; exit 0; }
           for version in all/*; do
             name=$(basename "$version")
             [ "$name" = main ] && continue
