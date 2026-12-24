@@ -3387,7 +3387,9 @@ if GUI_AVAILABLE:
                 style.polish(self.build_button)
 
         def job_is_running(self) -> bool:
-            return bool(self._thread is not None and self._thread.isRunning())
+            # A thread that has ended still counts until _operation_thread_finished has run. That
+            # call would otherwise drop the worker of a job started in between, while it runs.
+            return self._thread is not None
 
         def is_busy(self) -> bool:
             """Return whether discovery, validation, or assembly is active."""
@@ -4470,9 +4472,9 @@ if GUI_AVAILABLE:
             worker.succeeded.connect(thread.quit)
             worker.failed.connect(thread.quit)
             worker.cancelled.connect(thread.quit)
-            worker.succeeded.connect(worker.deleteLater)
-            worker.failed.connect(worker.deleteLater)
-            worker.cancelled.connect(worker.deleteLater)
+            # The window drops the worker once the thread has ended. A worker that deletes
+            # itself in its own thread can freeze GRIM: Qt then holds a connection lock while
+            # PySide waits for Python's lock, which the window may hold.
             thread.finished.connect(thread.deleteLater)
             thread.finished.connect(self._operation_thread_finished)
             self._thread = thread

@@ -504,7 +504,6 @@ class ResponseComparison(QWidget):
         self._thread.started.connect(self._worker.run)
         self._worker.done.connect(self._show)
         self._worker.finished.connect(self._thread.quit)
-        self._thread.finished.connect(self._worker.deleteLater)
         self._thread.finished.connect(self._stopped)
         self.status.setText("Reading the saved result…")
         self._thread.start()
@@ -533,7 +532,7 @@ class ResponseComparison(QWidget):
 
     def _stopped(self):
         self._thread.deleteLater()
-        self._thread = None
+        self._thread = self._worker = None
         if self._pending is not None:
             paths, selection = self._pending
             self._paths = paths

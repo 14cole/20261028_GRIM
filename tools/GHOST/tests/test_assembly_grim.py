@@ -10,6 +10,7 @@ from pathlib import Path
 import shutil
 import sys
 import tempfile
+import threading
 import time
 import unittest
 from unittest import mock
@@ -21,9 +22,11 @@ _ROOT = Path(__file__).resolve().parents[3]
 if (_ROOT / "GRIM_Backend").is_dir() and str(_ROOT) not in sys.path:
     sys.path.append(str(_ROOT))
 try:
-    from PySide6.QtCore import Qt
+    from PySide6.QtCore import QObject, Qt
     from PySide6.QtWidgets import QApplication, QMessageBox
-    from GRIM_Backend.assembly import headless, tree
+    from GRIM_Backend.assembly import (
+        headless, interference, panel as panel_module, placement_editor, response_comparison, tree,
+    )
     from GRIM_Backend.assembly.headless import run_recipe
     from GRIM_Backend.assembly.model import (
         FEATURE_RECIPE_VERSION, FeatureAssemblyFormModel, coerce_feature_workflow,
@@ -781,12 +784,12 @@ class PanelGuidance(BuildFiles):
         self.addCleanup(self.app.processEvents)
         self.addCleanup(self.workspace.deleteLater)
 
-    def wait(self):
+    def wait(self, other_thread=lambda: None):
         end, quiet = time.time() + 30, 0
         while quiet < 30 and time.time() < end:
             self.app.processEvents()
             busy = (self.panel.job_is_running() or self.panel._geometry_preview_timer.isActive()
-                    or self.results._thread is not None)
+                    or self.results._thread is not None or other_thread() is not None)
             quiet = 0 if busy else quiet + 1
             time.sleep(0.005)
 
@@ -1403,6 +1406,62 @@ class PanelGuidance(BuildFiles):
         self.assertIn("Done. Saved", self.next_step)
         self.assertIn("wings' cross-pol is not in", panel.record_notes_label.text())
         self.assertEqual({row[0] for row in self.table()}, {"Whole vehicle", "Body", "Wing", "All added parts"})
+
+    def test_the_window_deletes_every_background_worker(self):
+        # A worker that is deleted in its own thread can freeze the window for good, though rarely.
+        window, deleted = threading.get_ident(), {}
+
+        def watch(worker, thread):
+            name = type(worker).__name__
+            worker.destroyed.connect(
+                lambda: deleted.setdefault(name, set()).add(threading.get_ident()), Qt.DirectConnection)
+            QObject.moveToThread(worker, thread)
+
+        kinds = (panel_module._OperationWorker, response_comparison._CutWorker, interference._InspectorWorker,
+                 placement_editor._SurfaceWorker, tree._AssemblyBuildWorker, tree._AssemblySaveWorker)
+        for kind in kinds:
+            patch = mock.patch.object(kind, "moveToThread", watch, create=True)
+            patch.start()
+            self.addCleanup(patch.stop)
+        self.body_and_mesh()
+        self.pick(self.panel.line_csv_picker, self.dir / "lines.csv")
+        self.units(self.panel.coordinate_units)
+        self.panel.build_button.click()
+        self.wait()
+        inspector = self.workspace.interference_inspector
+        inspector.evaluate.click()
+        self.wait(lambda: inspector._thread)
+        self.panel._edit_placements("line")
+        editor = self.panel._placement_editors["line"]
+        editor.table.selectAll()
+        editor.project(False)
+        self.wait(lambda: editor._thread)
+        self.assertIn("Surface helper complete", editor.status.text())
+        parts = self.workspace.assembly_tree_panel
+        root = parts.tree._make_node("Vehicle", tree._TYPE_ROOT)
+        parts.tree.addTopLevelItem(root)
+        root.addChild(parts.tree._make_leaf("body", RcsGrid.load(str(self.dir / "body.grim"))))
+        parts.tree.setCurrentItem(root)
+        built = []
+        parts.platform_built.connect(lambda *result: built.append(result))
+        with mock.patch.object(tree.BuildDialog, "exec", return_value=tree.QDialog.Accepted):
+            parts._build()
+        self.wait(lambda: parts._build_thread)
+        self.assertEqual(len(built), 1)
+        self.assertTrue(parts._save(self.dir / "tree.asy"))
+        self.assertEqual(deleted, {kind.__name__: {window} for kind in kinds})
+
+    def test_a_job_counts_until_the_window_has_cleared_it(self):
+        # Clearing an ended job drops the worker, which must not be that of a job started in between.
+        self.panel._start_operation("discover", lambda: None)
+        thread = self.panel._thread
+        thread.quit()
+        self.assertTrue(thread.wait(30_000))
+        self.assertTrue(self.panel.job_is_running())
+        with self.assertRaisesRegex(RuntimeError, "already running"):
+            self.panel._start_operation("discover", lambda: None)
+        self.wait()
+        self.assertFalse(self.panel.job_is_running())
 
     def test_display_units_follow_the_placements_until_chosen(self):
         self.assertEqual(self.canvas.display_units, "Inches")
