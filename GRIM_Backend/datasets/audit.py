@@ -83,8 +83,8 @@ def _physical_grid_content_sha256(grid, *, namespace):
 def _support_reference_qa(target_with_support, support_reference, difference):
     """Return unweighted sample diagnostics for an exact complex difference.
 
-    ``support_reference`` comes from ``match_cross_pol_signs``. The sums use common finite samples; complex coherence measures acquisition
-    similarity.
+    ``support_reference`` comes from ``matched_inputs``. The sums use common
+    finite samples; complex coherence measures acquisition similarity.
     """
 
     energy_terms = {

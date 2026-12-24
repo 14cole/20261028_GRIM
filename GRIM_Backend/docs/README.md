@@ -993,6 +993,11 @@ or Xpatch file, is never changed either: beside a conic file the status line ask
 you to check the sign of its VH/HV. This also applies to SENTRi data saved as
 `.grim` before GRIM recorded the basis; import the SENTRi table again to correct it.
 
+Files also store their channels in different orders, such as VV, HH, VH, HV and
+VV, HV, VH, HH. **Coherent +**, **−** and **÷** and **Support Ref -** match them by
+name, and the result has the order of the first file. Each file must have the same
+channels. **Incoherent +** and **−** and **Δ dB** need the same order in all files.
+
 The native-axis tolerance defaults to `1e-6`; selected datasets must use the
 same storage units. The chosen tolerance is retained in history and recorded
 Python commands for strict joins as well as merges. For merge policies, the GUI
@@ -1734,7 +1739,7 @@ A_difference = A_target_plus_support - A_support_only
 ```
 
 The operation requires identical axes, units, physical quantities, and coordinate
-frames; it never interpolates or regrids. Explicit
+frames (only the order of the channels may differ); it never interpolates or regrids. Explicit
 metadata conflicts fail closed, including opposite two-way range-phase signs
 declared through `range_phase_convention`/`phase_law` aliases. Missing
 phase-reference/time/basis/acquisition declarations do not block. GRIM adds the
@@ -1771,7 +1776,8 @@ coherently added directly to a 3-D `sigma_3d` body; it must first go through
 the line-expansion placement workflow. When inputs do not declare a phase
 center, time convention, or polarization basis, coherent work uses the
 available complex samples, masks unusable cells, and records missing facts
-without fabricating values. Conflicting convention annotations are also
+without fabricating values. The channels are matched by name, so their order may
+differ. Conflicting convention annotations are also
 advisory; the arithmetic applies no inferred field conversion. Only a declared
 V direction opposite to the first input's changes samples: the sign of VH and HV
 (see **Join / Merge**).
