@@ -333,6 +333,37 @@ class PlottedDatasets(WindowTestCase):
                     self.settle()
                     self.assertLabelsFit()
 
+    def test_the_grabbed_point_follows_the_mouse(self):
+        window, canvas = self.window, self.window.plot_canvas
+        window.plot_figure.set_dpi(100)
+        window.resize(1300, 880)
+        window.list_freq.selectAll()
+        window.btn_pan.setChecked(True)
+        for control in ("azimuth_rect", "frequency", "waterfall", "compare"):
+            if control == "compare":
+                window.list_freq.select_rows([0], clear=True)
+            self.click(control)
+            canvas.draw()
+            ax = window.plot_ax if control != "waterfall" else window.plot_figure.axes[0]
+            for step in ((15, 0), (-12, 8)):
+                with self.subTest(control, step=step):
+                    pixel = np.mean(ax.get_window_extent().get_points(), axis=0)
+                    grabbed = ax.transData.inverted().transform(pixel)
+                    size = np.ptp(ax.get_xlim()), np.ptp(ax.get_ylim())
+                    canvas.callbacks.process(
+                        "button_press_event", MouseEvent("button_press_event", canvas, *pixel, button=1))
+                    for number in range(6):
+                        pixel = pixel + step
+                        canvas.callbacks.process("motion_notify_event", MouseEvent("motion_notify_event", canvas, *pixel))
+                        if number % 2:
+                            canvas.draw()
+                    canvas.callbacks.process(
+                        "button_release_event", MouseEvent("button_release_event", canvas, *pixel, button=1))
+                    self.settle()
+                    canvas.draw()
+                    self.assertLess(np.abs(ax.transData.transform(grabbed) - pixel).max(), 5.0)
+                    np.testing.assert_allclose((np.ptp(ax.get_xlim()), np.ptp(ax.get_ylim())), size, rtol=1e-3)
+
     def test_a_large_legend_does_not_squeeze_the_plot(self):
         window, frequency = self.window, np.linspace(8.0, 12.0, 41)
         window.plot_figure.set_dpi(100)

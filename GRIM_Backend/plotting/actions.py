@@ -2037,17 +2037,13 @@ class PlotOpsMixin(PlotMarkersMixin, PlotSliderMixin, DatasetPlotStyleMixin):
             ax = pan_drag.get("ax")
             if ax is None or getattr(event, "inaxes", None) is not ax:
                 return
-            x1 = getattr(event, "xdata", None)
-            y1 = getattr(event, "ydata", None)
-            if x1 is None or y1 is None or not np.isfinite(x1) or not np.isfinite(y1):
-                return
-
-            dx = float(x1) - float(pan_drag["x0"])
-            dy = float(y1) - float(pan_drag["y0"])
-            xmin0, xmax0 = pan_drag["xlim0"]
-            ymin0, ymax0 = pan_drag["ylim0"]
-            ax.set_xlim(float(xmin0) - dx, float(xmax0) - dx)
-            ax.set_ylim(float(ymin0) - dy, float(ymax0) - dy)
+            # Bring the grabbed point back under the mouse. The event's own data
+            # coordinates can't tell how far it is: every step moves the axes.
+            x1, y1 = ax.transAxes.inverted().transform((event.x, event.y))
+            width, height = np.diff(pan_drag["xlim0"])[0], np.diff(pan_drag["ylim0"])[0]
+            xmin, ymin = pan_drag["x0"] - x1 * width, pan_drag["y0"] - y1 * height
+            ax.set_xlim(xmin, xmin + width)
+            ax.set_ylim(ymin, ymin + height)
             event.canvas.draw_idle()
             return
 
