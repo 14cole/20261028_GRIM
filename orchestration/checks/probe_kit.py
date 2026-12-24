@@ -130,13 +130,15 @@ class Probe:
         if running is None:
             running = QtWidgets.QApplication(['probe'])
             QtCore.qInstallMessageHandler(self._qt_message)
-            self._watch_jobs(QtCore)
+            if os.environ.get('PROBE_JOBS'):
+                self._watch_jobs(QtCore)
             self._answer_dialogs(QtWidgets)
         return running
 
     def _watch_jobs(self, QtCore):
         """Note which thread destroys each job object. One that deletes itself in its own thread can freeze the
-        window for good, though only once in thousands of jobs (reviews/window_freeze)."""
+        window for good, though only once in thousands of jobs (reviews/window_freeze). Only with PROBE_JOBS=1:
+        the note itself runs Python code while Qt deletes the object, which could cause faults of its own."""
         move, main = QtCore.QObject.moveToThread, threading.get_ident()
 
         def moveToThread(job, thread):

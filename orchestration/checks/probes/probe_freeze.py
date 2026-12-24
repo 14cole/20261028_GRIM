@@ -71,8 +71,8 @@ if len(sys.argv) > 3:                               # one child: CHECKOUT OUTPUT
         done += 1
         print(done, flush=True)
     print(f'finished {done}', flush=True)
-    if p.problems:
-        print(p.problems[:3])
+    for problem in p.problems[:3]:
+        print(problem['where'], problem['error'], problem.get('trace', ''), flush=True)
     probe_kit.leave(1 if p.problems else 0)
 
 import probe_kit

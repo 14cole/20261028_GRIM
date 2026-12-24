@@ -167,9 +167,9 @@
       "session": "Plotting tab, session_01YC27Bxm8eTarVBMckuqH9H",
       "branch": "claude/great-wozniak-0th2pz",
       "sha": "f17b069c89407307e4e44a521f2fbb07c5d6d35f",
-      "state": "Changes requested",
-      "next": "[Review](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/UPD-009_to_012/README.md), points 1 to 3",
-      "comment": 8013335790,
+      "state": "Submitted",
+      "next": "Checking the corrections, which come with UPD-012",
+      "comment": 8021424008,
       "base": "9031e3af37857db4cd78c330b57722d0f03885a4"
     },
     {
@@ -179,9 +179,9 @@
       "session": "Plotting tab, session_01YC27Bxm8eTarVBMckuqH9H",
       "branch": "claude/great-wozniak-0th2pz",
       "sha": "2f07c3aa24969dcd26c9299115a6825f5f016a08",
-      "state": "Changes requested",
-      "next": "[Review](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/UPD-009_to_012/README.md), points 4 to 9",
-      "comment": 8013336914,
+      "state": "Submitted",
+      "next": "Checking the corrections, which come with UPD-012",
+      "comment": 8021424008,
       "base": "9031e3af37857db4cd78c330b57722d0f03885a4"
     },
     {
@@ -192,7 +192,7 @@
       "branch": "claude/great-wozniak-0th2pz",
       "sha": "857c83a0b76c1e26f6f0332dfe17cad34860a5e7",
       "state": "Approved",
-      "next": "Waits for UPD-010, which it builds on",
+      "next": "Goes in with UPD-009 to 012",
       "comment": 8013337969,
       "base": "9031e3af37857db4cd78c330b57722d0f03885a4"
     },
@@ -202,10 +202,10 @@
       "title": "4 of 4: composite looks overlap",
       "session": "Plotting tab, session_01YC27Bxm8eTarVBMckuqH9H",
       "branch": "claude/great-wozniak-0th2pz",
-      "sha": "c303cb32b0f3fbd34e238dd0a83a2313548809ea",
-      "state": "Changes requested",
-      "next": "[Review](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/UPD-009_to_012/README.md), point 10",
-      "comment": 8013339080,
+      "sha": "29f284130d3208cf037763d68c443805fc787736",
+      "state": "Submitted",
+      "next": "Checking the corrections for points 1 to 10",
+      "comment": 8021424008,
       "base": "9031e3af37857db4cd78c330b57722d0f03885a4"
     },
     {
@@ -230,6 +230,18 @@
       "state": "Changes requested",
       "next": "[Review](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/UPD-013_014/README.md), points 6 to 11",
       "comment": 8013590473,
+      "base": "9031e3af37857db4cd78c330b57722d0f03885a4"
+    },
+    {
+      "id": "UPD-015",
+      "area": "Datasets",
+      "session": "Plotting tab, session_01YC27Bxm8eTarVBMckuqH9H",
+      "title": "Undo Delete no longer leads to a crash",
+      "branch": "claude/great-wozniak-0th2pz",
+      "sha": "325debcf6befdcc9b8971b60a64bfe6c5048b8bc",
+      "state": "Submitted",
+      "next": "Checking on Windows and Linux",
+      "comment": 8021643023,
       "base": "9031e3af37857db4cd78c330b57722d0f03885a4"
     }
   ],
@@ -266,7 +278,9 @@
     8019746131,
     8019771845,
     8020122878,
-    8020364800
+    8020364800,
+    8021424008,
+    8021643023
   ],
   "owner_decisions": [
     "UPD-002: FREDDY refuses oblique TE through a magnetic directional layer and explains why (2026-12-23).",

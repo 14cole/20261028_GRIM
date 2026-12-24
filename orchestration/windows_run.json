@@ -1,11 +1,14 @@
 {
  "suite": {"include": [
-  {"version": "main+window_freeze/tried_fix.diff", "part": "probes", "only": "freeze", "seconds": 420, "limit": 1500, "kinds": "open,open,open,open,open,open"},
-  {"version": "main+window_freeze/tried_fix.diff", "part": "probes", "only": "freeze", "seconds": 421, "limit": 1500, "kinds": "open,open,open,sum,sum,sum"},
-  {"version": "main+window_freeze/tried_fix.diff", "part": "probes", "only": "freeze", "seconds": 422, "limit": 1500, "kinds": "sum,sum,sum,image,image,image"},
-  {"version": "main", "part": "probes", "only": "freeze", "seconds": 423, "limit": 1500, "kinds": "open,open,open,sum,sum,sum"},
-  {"version": "main+window_freeze/tried_fix.diff", "part": "tests"},
-  {"version": "main+window_freeze/tried_fix.diff", "part": "probes"}
+  {"version": "UPD-009,UPD-010,UPD-011,UPD-012,UPD-015", "part": "tests"},
+  {"version": "UPD-009,UPD-010,UPD-011,UPD-012,UPD-015", "part": "probes"},
+  {"version": "main+UPD-015/undo_delete_alone.diff", "part": "tests"},
+  {"version": "main+UPD-015/undo_delete_alone.diff", "part": "probes"},
+  {"version": "main", "part": "probes", "only": "freeze", "seconds": 420, "limit": 1500, "kinds": "open,open,open,sum,sum,sum"},
+  {"version": "main", "part": "probes", "only": "freeze", "seconds": 421, "limit": 1500, "kinds": "open,open,open,sum,sum,sum"},
+  {"version": "main+window_freeze/tried_fix.diff", "part": "probes", "only": "freeze", "seconds": 422, "limit": 1500, "kinds": "open,open,open,sum,sum,sum"},
+  {"version": "main+window_freeze/tried_fix.diff", "part": "probes", "only": "freeze", "seconds": 423, "limit": 1500, "kinds": "open,open,open,sum,sum,sum"},
+  {"version": "main+window_freeze/tried_fix.diff", "part": "probes", "only": "freeze", "seconds": 424, "limit": 1500, "kinds": "open,open,sum,sum,image,image"}
  ]},
  "ghost": {"version": []},
  "only": ""
