@@ -3,6 +3,7 @@
 # names the versions and the parts to run, or single combinations under "include", and with "only" single test files. The version names are explained in
 # orchestration/checks/checkout.py. "python", "swap" (packages to install over the pinned ones)
 # "repeat" (rounds), "limit" (seconds for one file), and "seconds" and "kinds" (for probe_freeze.py) are optional.
+# "random" names versions and seeds for random_use.py.
 name: Orchestration checks on Windows
 on:
   push:
@@ -17,6 +18,7 @@ jobs:
       suite: ${{ steps.read.outputs.suite }}
       ghost: ${{ steps.read.outputs.ghost }}
       only: ${{ steps.read.outputs.only }}
+      random: ${{ steps.read.outputs.random }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -26,6 +28,7 @@ jobs:
           jq -c '"suite=" + (.suite | tojson)' -r orchestration/windows_run.json >> "$GITHUB_OUTPUT"
           jq -c '"ghost=" + (.ghost | tojson)' -r orchestration/windows_run.json >> "$GITHUB_OUTPUT"
           jq -c '"only=" + (.only // "")' -r orchestration/windows_run.json >> "$GITHUB_OUTPUT"
+          jq -c '"random=" + ((.random // {"version": []}) | tojson)' -r orchestration/windows_run.json >> "$GITHUB_OUTPUT"
 
   suite:
     # Python 3.11 and the pinned packages, as requirements.txt describes the supported setup.
@@ -90,6 +93,34 @@ jobs:
       - run: Remove-Item -Recurse -Force ../version/GRIM_Backend, ../version/tools/FREDDY
       - run: python -m unittest discover -s tests -v
         working-directory: ../version/tools/GHOST
+
+  random:
+    # The whole application used at random, with real Windows windows instead of the offscreen ones of the other jobs.
+    needs: plan
+    name: ${{ matrix.version }}, random use ${{ matrix.seed }}
+    if: needs.plan.outputs.random != '{"version":[]}'
+    runs-on: windows-2022
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix: ${{ fromJSON(needs.plan.outputs.random) }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+          architecture: x64
+          cache: pip
+          cache-dependency-path: requirements.txt
+      - run: python orchestration/checks/checkout.py ../version ${{ matrix.version }}
+      - run: python -m pip install --quiet -r ../version/requirements.txt
+      - env:
+          QT_QPA_PLATFORM: windows
+          PYTHONIOENCODING: utf-8
+        run: python -W default orchestration/checks/random_use.py ../version results ${{ matrix.seed }} 300
 
   compare:
     needs: [plan, suite]

@@ -1,10 +1,8 @@
 {
  "suite": {"include": [
-  {"version": "all", "part": "tests"},
-  {"version": "all", "part": "probes"},
-  {"version": "UPD-009,UPD-010,UPD-011,UPD-012", "part": "tests"},
-  {"version": "UPD-009,UPD-010,UPD-011,UPD-012", "part": "probes"}
+  {"version": "main", "part": "probes", "only": "shell"}
  ]},
- "ghost": {"version": ["all"]},
+ "ghost": {"version": []},
+ "random": {"version": ["main"], "seed": [31, 32, 33, 34]},
  "only": ""
 }

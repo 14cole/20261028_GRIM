@@ -59,5 +59,6 @@ replay of recorded actions can. `job_gap.py` shows it for dataset jobs and PPT e
   not.
 - `../../checks/probes/probe_freeze.py` repeats dataset jobs in the real application.
 - For a test that needs no luck, connect `worker.destroyed` with `Qt.ConnectionType.DirectConnection` to a function that
-  notes `threading.get_ident()`. It must be the window's thread. On `main` it is the job's for all 16 kinds of job.
+  notes `threading.get_ident()`. It must be the window's thread. Before the fixes it was the job's for all 16 kinds of job.
+  On `main` 3c15c655 it is the window's for all 16. With `PROBE_JOBS=1` the area checks list it.
 - `../../checks/static.py` now reports every update that adds the pattern.
