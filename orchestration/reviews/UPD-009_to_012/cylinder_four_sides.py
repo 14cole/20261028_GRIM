@@ -10,6 +10,8 @@ from pathlib import Path
 
 import numpy as np
 
+HERE = Path(__file__).resolve().parent
+sys.path[1:1] = [str(HERE.parent / 'UPD-024_to_028'), str(HERE.parents[1] / 'checks')]
 import probe_kit  # noqa: F401  (offscreen Qt, paths)
 from GRIM_Backend.datasets.grid import RcsGrid
 from GRIM_Backend.datasets.transforms import time_gate

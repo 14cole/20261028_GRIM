@@ -5,7 +5,14 @@ Every file holds the same field, exp(+j2k X cos(azimuth)); only the declared ori
 Time Gate, which counts metres as positive away from the radar: how much of the point is left between 0.4 and 0.8 m on either side?
 Run it with run.sh.
 """
+import sys
+from pathlib import Path
+
 import numpy as np
+
+HERE = Path(__file__).resolve().parent
+sys.path[1:1] = [str(HERE.parent / 'UPD-024_to_028'), str(HERE.parents[1] / 'checks')]
+import probe_kit
 from window import RcsGrid, UNITS, add, button, choose_rows, open_window, pick, settle
 
 from GRIM_Backend.datasets.constants import SENTRI_FAR_FIELD_METADATA
@@ -58,3 +65,4 @@ for row, name in enumerate(grids):
             line += f' | ISAR: {ax.get_xlabel()} {x[j]:+.2f}, {ax.get_ylabel()} {y[i]:+.2f}'
     kept = [10 * np.log10(np.nanmean(time_gate(grid, start_m=a, stop_m=b).power)) for a, b in ((.4, .8), (-.8, -.4))]
     print(line + f' | Time Gate +0.4 to +0.8 m keeps {kept[0]:.1f} dB, -0.8 to -0.4 m keeps {kept[1]:.1f} dB')
+probe_kit.leave(0)
