@@ -119,6 +119,10 @@ class Comparison(unittest.TestCase):
         self.assertIn("Only one image declares its polarization basis (conic)", result["notes"][0])
         with self.assertRaisesRegex(ValueError, "Different declared polarization basis"):
             compare_images(*self.formed(2.0, "conic"), *self.formed(1.0, "great circle"))
+        # Opposite V directions change only the sign of VH and HV: solved SENTRi data against a conic measurement.
+        result = compare_images(*self.formed(2.0, "earth V/H"), *self.formed(1.0, "grim_conic_spherical_vh_v1"))
+        self.assertEqual(result["notes"], [])
+        self.assertAlmostEqual(float(np.nanmedian(result["delta_db"])), 20.0 * np.log10(2.0), places=3)
 
 
 class AzimuthSeam(unittest.TestCase):

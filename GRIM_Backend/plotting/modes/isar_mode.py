@@ -148,6 +148,25 @@ def _spacing_summary(differences: np.ndarray) -> tuple[float, float, float]:
     return nominal, spread, _ISAR_GAP_FACTOR * nominal
 
 
+def supported_half_extents(azimuth_degrees, frequency_hz, elevation_deg=0.0) -> tuple[float, float]:
+    """Cross-range and range (m) that the acquired samples support at every frequency.
+
+    A point farther out aliases at least at the highest frequencies: it reads
+    too low at its own place and appears again on the other side. Resampling
+    onto a finer grid does not change that, so the acquired steps count here.
+    Missing sectors and bands do not.
+    """
+
+    def step(values):
+        gaps = np.diff(np.unique(np.asarray(values, dtype=float)))
+        _nominal, _spread, gap_limit = _spacing_summary(gaps)
+        return float(np.mean(gaps[gaps <= gap_limit]))
+
+    scale = 299_792_458.0 / (4.0 * abs(float(np.cos(np.deg2rad(elevation_deg)))))
+    return (scale / (float(np.max(frequency_hz)) * np.deg2rad(step(azimuth_degrees))),
+            scale / step(frequency_hz))
+
+
 def _interpolation_support(
     source: np.ndarray,
     target: np.ndarray,
@@ -1583,11 +1602,13 @@ def _compute_band(
     dtheta_eff = float(np.mean(np.diff(theta)))
     bandwidth = float(freq_uniform[-1] - freq_uniform[0])
     fc_eff = float(np.mean(freq_uniform))
+    # The image grid can reach farther than the samples support.
+    cross_support, range_support = supported_half_extents(band_az_values, freq_hz, elevation_deg)
     sampling = {
         "range_resolution": 299_792_458.0 / (2.0 * projection * bandwidth) * unit_scale,
         "cross_resolution": 299_792_458.0 / (2.0 * projection * fc_eff * theta_span) * unit_scale,
-        "range_half_extent": 299_792_458.0 / (4.0 * projection * df_eff) * unit_scale,
-        "cross_half_extent": 299_792_458.0 / (4.0 * projection * fc_eff * dtheta_eff) * unit_scale,
+        "range_half_extent": min(299_792_458.0 / (4.0 * projection * df_eff), range_support) * unit_scale,
+        "cross_half_extent": min(299_792_458.0 / (4.0 * projection * fc_eff * dtheta_eff), cross_support) * unit_scale,
     }
 
     if progress is not None:
@@ -1708,6 +1729,7 @@ def _compute_band(
         "source_selection_digest": source_token.hex(),
         "accurate_pfa": preprocess_mode == "accurate",
         "sampling": sampling,
+        "supported_half_extent": [sampling["cross_half_extent"], sampling["range_half_extent"]],
         "image_contract": contract,
         "psf": psf,
         "spatial_frequency_support": {
@@ -2132,6 +2154,7 @@ def _compute_band_composite(
     fr_largest_gap = 0.0
     phase_coverage = 1.0
     look_diagnostics = []
+    supported = np.zeros(2)
 
     # Form, rotate, and discard one sublook at a time. Only the final
     # float32 composite and bounded interpolation scratch remain resident.
@@ -2153,6 +2176,9 @@ def _compute_band_composite(
         )
         if isinstance(r, str):
             return r
+        cross, down = r["supported_half_extent"]
+        ct, st = abs(np.cos(theta_c)), abs(np.sin(theta_c))
+        supported = np.maximum(supported, [ct * cross + st * down, st * cross + ct * down])
         look_half = None if half is None else (
             abs(np.cos(theta_c))*half[0] + abs(np.sin(theta_c))*half[1],
             abs(np.sin(theta_c))*half[0] + abs(np.cos(theta_c))*half[1])
@@ -2192,6 +2218,7 @@ def _compute_band_composite(
         "az_largest_gap": az_largest_gap,
         "freq_largest_gap": fr_largest_gap,
         "phase_coverage": phase_coverage,
+        "supported_half_extent": [float(value) for value in supported],
         "source_selection_digest": full_source_token.hex(),
         "composite": len(chunk_specs),
         "composite_streamed": True,

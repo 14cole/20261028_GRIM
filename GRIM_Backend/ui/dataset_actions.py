@@ -50,6 +50,7 @@ from PySide6.QtWidgets import (
 
 from GRIM_Backend.datasets.constants import C0
 from GRIM_Backend.datasets.grid import RcsGrid
+from GRIM_Backend.datasets.cross_pol import cross_pol_sign_notes
 from GRIM_Backend.datasets.operations import operation_notes, operation_recorded_here
 from GRIM_Backend.datasets.periodic_azimuth import azimuth_period, in_interval
 from GRIM_Backend.datasets.coordinates import wedge_to_conic_geometry_deg
@@ -335,9 +336,18 @@ def _result_notes(results, *, limit: int = 3) -> str:
     if texts <= {""}:
         return ""
     if len(texts) == 1:
-        return f" {texts.pop().rstrip('.')}."
+        text = texts.pop().rstrip(".")
+        return f" {text[0].upper()}{text[1:]}."
     return " " + _compact_item_summary((f"{name}: {text.rstrip('.')}" for name, text in noted if text),
                                        limit=limit, separator=" | ") + "."
+
+
+def _cross_pol_note(datasets, *, side_by_side=False) -> str:
+    """A sentence for the status line when combined files store V differently."""
+
+    names, grids = zip(*datasets)
+    return "".join(f" {note[0].upper()}{note[1:]}."
+                   for note in cross_pol_sign_notes(grids, names, side_by_side=side_by_side))
 
 
 def _append_provenance(existing: object, event: object) -> str:
@@ -560,6 +570,7 @@ class DatasetOpsMixin:
         self._background_worker_name = ""
         self._pending_join_names: list[str] | None = None
         self._pending_join_references: list[DatasetReference] | None = None
+        self._pending_join_note = ""
         self._pending_join_tolerance = 1.0e-6
         self._pending_range_record: dict[str, object] | None = None
         self._pending_callable_completion = None
@@ -1143,6 +1154,7 @@ class DatasetOpsMixin:
         self._pending_join_names = None
         input_refs = self._pending_join_references
         self._pending_join_references = None
+        note, self._pending_join_note = self._pending_join_note, ""
         tolerance = self._pending_join_tolerance
         self._pending_join_tolerance = 1.0e-6
 
@@ -1175,7 +1187,7 @@ class DatasetOpsMixin:
                 comment="Join datasets on their union axes; reject conflicting overlaps",
             )
         self.status.showMessage(
-            "Join created. Equal or complementary overlaps were merged; "
+            f"Join created.{note} Equal or complementary overlaps were merged; "
             "conflicting finite samples would have stopped the operation."
         )
 
@@ -1194,7 +1206,7 @@ class DatasetOpsMixin:
         self._pending_range_record = None
         raw_results = payload.get("results", [])
         failed = [str(value) for value in payload.get("failed", [])]
-        produced = 0
+        created = []
         for entry in raw_results:
             if not isinstance(entry, dict):
                 failed.append("worker returned a malformed result")
@@ -1253,9 +1265,9 @@ class DatasetOpsMixin:
                         ),
                         comment="Complex range calibration with resolved references",
                     )
-            produced += 1
+            created.append((output_name, dataset))
 
-        message = f"Range Cal created {produced} dataset(s)."
+        message = f"Range Cal created {len(created)} dataset(s).{_result_notes(created)}"
         if failed:
             message += f" Skipped: {', '.join(failed)}"
         self.status.showMessage(message)
@@ -2329,7 +2341,8 @@ class DatasetOpsMixin:
                     ),
                     comment=op_label,
                 )
-            self.status.showMessage(f"{op_label} created: {new_name}")
+            note = _cross_pol_note(datasets) if coherent else ""
+            self.status.showMessage(f"{op_label} created: {new_name}{'.' if note else ''}{note}")
 
         if self._start_background_callable(
             op_label, _calculate_result, _publish_result
@@ -2408,7 +2421,8 @@ class DatasetOpsMixin:
                     ),
                     comment=op_label,
                 )
-            self.status.showMessage(f"{op_label} created: {new_name}")
+            note = _cross_pol_note(datasets) if coherent else ""
+            self.status.showMessage(f"{op_label} created: {new_name}{'.' if note else ''}{note}")
 
         if self._start_background_callable(
             op_label, _calculate_result, _publish_result
@@ -2516,8 +2530,9 @@ class DatasetOpsMixin:
                         "reconstructed free-space target"
                     ),
                 )
+            note = _cross_pol_note(inputs)
             self.status.showMessage(
-                f"Support-referenced difference created: {output_name} (unsaved); "
+                f"Support-referenced difference created: {output_name} (unsaved){'.' if note else ';'}{note} "
                 f"usable {common:,}/{total:,}, masked {excluded:,}, "
                 f"after/before {_metric(qa.get('post_to_pre_energy_db'), suffix=' dB')}, "
                 f"coherence {coherence_text}."
@@ -2684,6 +2699,7 @@ class DatasetOpsMixin:
             if not self._try_start_background_job("Dataset join", worker):
                 return
             self._pending_join_names = names
+            self._pending_join_note = _cross_pol_note(datasets, side_by_side=True)
             self._pending_join_references = self._python_input_references(datasets)
             self._pending_join_tolerance = tolerance
             self.status.showMessage(f"Join... 0/{len(grids)}")
@@ -2739,8 +2755,9 @@ class DatasetOpsMixin:
                     },
                     comment=f"Merge {len(datasets)} overlapping datasets using {policy}",
                 )
+            note = _cross_pol_note(datasets, side_by_side=True)
             self.status.showMessage(
-                f"Overlap merge created 1 dataset from {len(datasets)} operands; "
+                f"Overlap merge created 1 dataset from {len(datasets)} operands{'.' if note else ';'}{note} "
                 f"{overlap:,} overlap cell(s), {conflicting:,} conflict(s) "
                 f"resolved by {policy}, {missing_output:,} missing output cell(s), "
                 f"maximum {max_contributors:,} contributor(s) per cell."
@@ -5509,7 +5526,8 @@ class DatasetOpsMixin:
                     )
 
             produced = len(results)
-            message = f"Wedge→Conic ({mode}) created {produced} dataset(s)."
+            notes = _result_notes((name, result) for _index, name, result, _suffix, _extra in results)
+            message = f"Wedge→Conic ({mode}) created {produced} dataset(s).{notes}"
             if skipped:
                 message += f" Skipped: {_compact_item_summary(skipped)}"
             self.status.showMessage(message)
@@ -6363,7 +6381,8 @@ class DatasetOpsMixin:
                     kwargs={"metadata_attested": True} if attestation else None,
                     comment=f"Coherently divide {name_a} by {name_b}",
                 )
-            self.status.showMessage(f"Coherent ÷ produced: {out_name}")
+            note = _cross_pol_note(datasets)
+            self.status.showMessage(f"Coherent ÷ produced: {out_name}{'.' if note else ''}{note}")
 
         if self._start_background_callable("Coherent ÷", compute, publish):
             self.status.showMessage("Coherent ÷ is running in the background...")

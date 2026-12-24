@@ -143,6 +143,25 @@ class SliderCoordinates(WindowTestCase):
         self.choose_polarization("HH")
         self.assertFollows(HH_GHZ)
 
+    def test_a_step_is_drawn_although_the_plot_is_repainted_first(self):
+        selection = self.window.list_freq.select_rows
+        selection([1], clear=True)
+        self.settle()
+        for name, act, position in (
+                ("next", self.bar.btn_next.click, 2), ("previous", self.bar.btn_prev.click, 1),
+                ("drag", lambda: self.bar.slider.setValue(4), 4),
+                # Rows selected after the step are newer than the step.
+                ("list", lambda: (self.bar.btn_prev.click(), selection([0], clear=True)), 0)):
+            with self.subTest(name):
+                act()
+                self.window.plot_canvas.draw()
+                self.window._refresh_plot_slider()
+                self.assertEqual(self.bar.slider.value(), position)
+                self.assertTrue(self.wait(lambda: not self.bar._debounce.isActive()))
+                self.settle()
+                self.assertEqual(self.levels(), [VV_GHZ[position]])
+                self.assertEqual(self.window.list_freq.selected_values(), [VV_GHZ[position]])
+
     def export(self):
         exporter = SweepExporter(self.window, self.folder / "sweep", kind="images", seconds=0.1)
         exporter.start()

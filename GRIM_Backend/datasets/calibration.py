@@ -7,6 +7,7 @@ import re
 
 import numpy as np
 
+from GRIM_Backend.datasets.cross_pol import basis_v_direction, inputs_with_opposite_v
 from GRIM_Backend.datasets.memory import _bounded_grid_selections
 from GRIM_Backend.datasets.result_storage import allocate_result
 
@@ -55,6 +56,11 @@ class GridCalibrationMixin:
         Bins where the exact standard is zero (for example the cross-pol
         channel of a sphere) carry no information about the system response
         and are masked rather than calibrated to zero.
+
+        The result has the V direction that the DUT declares, or else the
+        measured calibration: the sign of VH and HV is changed when a reference
+        declares the opposite one. If neither of the two declares any, their
+        direction cancels out, and the result has that of the exact reference.
         """
         from GRIM_Backend.datasets.grid import RcsGrid
 
@@ -308,6 +314,19 @@ class GridCalibrationMixin:
 
         measured_pol_index = [measured_pols.index(label) for label in dut_pols]
         exact_pol_index = [exact_pols.index(label) for label in dut_pols]
+        cross_pol = np.array([label in {"VH", "HV"} for label in dut_pols])
+        declared_bases = [
+            grid._declared_scalar_metadata("polarization_basis") for _label, grid in grids
+        ]
+        output_basis = declared_bases[0] or next(
+            filter(basis_v_direction, declared_bases[1:]), "")
+        opposite = ()
+        if cross_pol.any() and any(declared_bases[:2]):
+            _basis, opposite = inputs_with_opposite_v(
+                (self, measured_calibration, exact_reference),
+                ("the DUT", f"'{measured_label or 'measured calibration'}'",
+                 f"'{exact_label or 'exact reference'}'"),
+            )
         # Calibrate reference tiles first, then stream the DUT into its final
         # storage. Singleton angular reference axes broadcast as views, never
         # as a full-size correction or DUT field in RAM.
@@ -340,6 +359,8 @@ class GridCalibrationMixin:
             block = np.full(measured_amp.shape, np.nan + 1j * np.nan, dtype=np.complex128)
             numerator = exact_amp * range_phase[selection[2]][None, None, :, None]
             np.divide(numerator, measured_amp, out=block, where=valid_reference)
+            if len(opposite) == 1:
+                block[..., cross_pol[pol_slice]] *= -1.0
             # A zero exact standard (e.g. sphere cross-pol, plate null) says
             # nothing about 1/H: the measured value there is leakage/clutter.
             # Calibrating with a zero factor would fabricate an exact null in
@@ -579,6 +600,8 @@ class GridCalibrationMixin:
             "stored complex field magnitude=sqrt(sigma_3d); calibrated by "
             "complex substitution"
         )
+        if output_basis:
+            extra["polarization_basis"] = output_basis
         history_entry = (
             f"Range Cal{' re-calibration' if prior_calibration is not None else ''} "
             f"complex substitution: measured={measured_name}; "

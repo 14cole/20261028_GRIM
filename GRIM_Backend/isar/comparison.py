@@ -3,6 +3,8 @@ from __future__ import annotations
 
 import numpy as np
 
+from GRIM_Backend.datasets.cross_pol import basis_v_direction
+
 
 def hydrate_band(band, manifest, index=0):
     """Attach saved diagnostics to numerical arrays without copying image buffers."""
@@ -59,7 +61,8 @@ def comparison_issues(first_manifest, first_band, second_manifest, second_band):
         if _declared(sa, key) != _declared(sb, key):
             issues.append(f'Different declared {key.replace("_", " ")}')
     bases = _polarization_bases(sa, sb)
-    if all(bases) and bases[0] != bases[1]:
+    # Opposite V directions differ only in the sign of VH and HV, which no level shows.
+    if all(bases) and bases[0] != bases[1] and not all(map(basis_v_direction, bases)):
         issues.append('Different declared polarization basis')
     for key in ('rcs_linear_quantity', 'rcs_log_unit'):
         if sa.get('units', {}).get(key) != sb.get('units', {}).get(key):
