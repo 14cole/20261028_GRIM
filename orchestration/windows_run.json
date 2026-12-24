@@ -1,0 +1,8 @@
+{
+ "suite": {
+  "version": ["main", "all", "UPD-001", "UPD-002", "UPD-003", "UPD-004", "UPD-005", "UPD-006", "UPD-007", "UPD-008",
+              "UPD-009", "UPD-010", "UPD-011", "UPD-012", "UPD-013", "UPD-014"],
+  "part": ["tests"]
+ },
+ "ghost": {"version": ["main", "all"]}
+}
