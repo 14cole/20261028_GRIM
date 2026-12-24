@@ -708,6 +708,8 @@ class SectionExpansion:
                     geometry_input_fingerprint(geometry, geometry_units),
                     None if automatic else len(self.angles))
         self.coarse_oblique = False
+        self._outlines = {}
+        self._in_mesh = None
 
     @property
     def step_count(self):
@@ -773,6 +775,7 @@ class SectionExpansion:
 
         total = {key: np.zeros(len(self.directions), dtype=complex)
                  for key in ("F_vv", "F_hh", "F_vh")}
+        in_mesh = self.in_mesh(occluder, cancel_check)
 
         def add(field):
             for key in total:
@@ -794,7 +797,8 @@ class SectionExpansion:
                 ))
             add(_station_field(
                 table_sets, solve_ghz, segment, normals, frequency,
-                self.directions, *self.psi_deg, occluder, cancel_check,
+                self.directions, *self.psi_deg,
+                None if in_mesh is None else in_mesh.for_station(done), cancel_check,
             ))
         for done, corner in enumerate(self.corners, len(self.stations)):
             begin(done, corner["label"])
@@ -821,20 +825,39 @@ class SectionExpansion:
                 found.append(f"{corner['label']}: {note}")
         return found
 
+    def outlines(self):
+        """Every section file's drawn line pieces, ``(n, 2, 2)`` in meters."""
+
+        from ghost_backend.geometry.io import parse_geometry
+
+        for _label, geometry, _segment, _normals in self.stations:
+            if geometry not in self._outlines:
+                _title, drawn, _ibcs, _dielectrics = parse_geometry(
+                    Path(geometry).read_text())
+                self._outlines[geometry] = self.geometry_scale * np.concatenate(
+                    [np.stack((part.x, part.y), axis=-1).reshape(-1, 2, 2) for part in drawn])
+        return self._outlines
+
+    def in_mesh(self, occluder, cancel_check=None):
+        """Which part of the wing the body mesh already contains; None without one."""
+
+        from ghost_backend.assembly.wing_in_mesh import WingInMesh
+
+        if occluder is None:
+            return None
+        if self._in_mesh is None or self._in_mesh.occluder is not occluder:
+            self._in_mesh = WingInMesh(
+                self.stations, self.outlines(), occluder, cancel_check)
+        return self._in_mesh
+
     def surfaces_cad_m(self):
         """Triangles of every station's drawn outline, for display, in CAD meters."""
 
         from ghost_backend.geometry.frames import CAD2AXIS
-        from ghost_backend.geometry.io import parse_geometry
 
-        outlines, triangles = {}, [np.empty((0, 3, 3))]
+        triangles = [np.empty((0, 3, 3))]
         for _label, geometry, segment, normals in self.stations:
-            if geometry not in outlines:
-                _title, drawn, _ibcs, _dielectrics = parse_geometry(
-                    Path(geometry).read_text())
-                outlines[geometry] = self.geometry_scale * np.concatenate(
-                    [np.stack((part.x, part.y), axis=-1).reshape(-1, 2, 2) for part in drawn])
-            outline = outlines[geometry]
+            outline = self.outlines()[geometry]
             span = segment[1] - segment[0]
             root, tip = (
                 end + outline[..., :1] * np.cross(span / np.linalg.norm(span), normal)

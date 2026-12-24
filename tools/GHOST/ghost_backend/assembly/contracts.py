@@ -35,6 +35,7 @@ def _apply_feature_library_contracts(
         _vehicle_radar_directions,
         feature_response_content_sha256,
         load_feature_library_manifest,
+        line_fade_advisory,
         line_sampling_advisory,
         line_slant_advisories,
         load_seam_from_grim,
@@ -76,6 +77,7 @@ def _apply_feature_library_contracts(
         line_payloads: 'dict[str, Any]' = {}
         line_slants: 'dict[str, tuple[float, bool]]' = {}
         line_reads: 'dict[str, dict[float, tuple[Any, float, float]]]' = {}
+        line_fades: 'dict[tuple[str, float], list[np.ndarray]]' = {}
         point_reads: 'dict[str, tuple[Any, float, float]]' = {}
         for placement, record in zip(placements, records):
             if cancel_check is not None and cancel_check():
@@ -308,6 +310,9 @@ def _apply_feature_library_contracts(
                         float(metrics["maximum_requested_conical_incidence_deg"])),
                     bool(placement.get("slant_correction", False)),
                 )
+                line_fades.setdefault(
+                    (dataset_id, float(placement.get("grazing_taper_deg", 0.0))), []
+                ).append(np.asarray(placement["segment_normals"], float).reshape(-1, 3))
                 if metrics["illuminated_requested_look_count"] == 0:
                     unilluminated["line"].append(str(record['line_id']))
                 for coefficient, cut_range in zip(
@@ -466,6 +471,11 @@ def _apply_feature_library_contracts(
         for dataset_id, (slant, corrected) in line_slants.items():
             warnings.extend(line_slant_advisories(
                 line_payloads[dataset_id], dataset_id, frequencies, slant, corrected))
+        for (dataset_id, taper), normals in line_fades.items():
+            advisory = line_fade_advisory(
+                dataset_id, taper, np.concatenate(normals), directions)
+            if advisory is not None:
+                warnings.append(advisory)
         for dataset_id, reads in line_reads.items():
             advisory = line_sampling_advisory(dataset_id, reads.values())
             if advisory is not None:

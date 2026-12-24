@@ -10,13 +10,15 @@ from typing import Any, Mapping
 LINE_RESPONSE_DEFAULTS = {
     "psi_tm_deg": 180.0,
     "psi_te_deg": 0.0,
-    "grazing_taper_deg": 10.0,
+    "grazing_taper_deg": 0.0,
     "slant_correction": False,
 }
 
 LEGACY_LINE_RESPONSE_DEFAULTS = {
     "psi_tm_deg": 166.9, "psi_te_deg": -9.2, "grazing_taper_deg": 10.0,
 }
+# Recipes up to version 9 faded lines over 10 degrees without saying so.
+VERSION_9_LINE_RESPONSE_DEFAULTS = {"grazing_taper_deg": 10.0}
 
 
 def normalize_response_settings(value: Any, kind: str) -> dict[str, dict[str, Any]]:
@@ -47,7 +49,7 @@ def normalize_response_settings(value: Any, kind: str) -> dict[str, dict[str, An
                 if not math.isfinite(number):
                     raise ValueError(f"Line response {dataset_id}: {key} must be a finite number.")
                 if key == "grazing_taper_deg" and number < 0:
-                    raise ValueError(f"Line response {dataset_id}: grazing taper must be nonnegative.")
+                    raise ValueError(f"Line response {dataset_id}: the fade toward edge-on must be nonnegative.")
                 normalized[key] = number
             result[dataset_id] = normalized
     return result

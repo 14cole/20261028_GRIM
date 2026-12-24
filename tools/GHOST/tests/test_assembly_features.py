@@ -247,6 +247,7 @@ class BuildFiles(Files):
 
     def setUp(self):
         super().setUp()
+        (self.dir / "wing.geo").write_text(WING_GEO)
         write_seam(self.dir / "seam.grim")
         write_stl(self.dir / "box.stl", box())
         write_lines(self.dir / "lines.csv", [
@@ -260,6 +261,11 @@ class BuildFiles(Files):
             line_locations_csv=str(self.dir / "lines.csv"),
             line_datasets={"seam": str(self.dir / "seam.grim")}), **options}))
 
+    def wing(self, name="main", root=(0.22, -0.02, 0.0), tip=(0.4, -0.05, 0.0), **options):
+        return {**dict(name=name, sections=[dict(geometry=str(self.dir / "wing.geo"), root=root,
+                                                 tip=tip, normal=(0, 0, 1))],
+                       geometry_units="meters"), **options}
+
     def features(self, plan):
         workflow.execute_feature_assembly(plan)
         return load(plan.features_only_output_path)
@@ -270,13 +276,7 @@ class Wings(BuildFiles):
 
     def setUp(self):
         super().setUp()
-        (self.dir / "wing.geo").write_text(WING_GEO)
         self.base = self.body("body.grim", np.arange(0.0, 360.0, 30.0))
-
-    def wing(self, name="main", root=(0.22, -0.02, 0.0), tip=(0.4, -0.05, 0.0), **options):
-        return {**dict(name=name, sections=[dict(geometry=str(self.dir / "wing.geo"), root=root,
-                                                 tip=tip, normal=(0, 0, 1))],
-                       geometry_units="meters"), **options}
 
     def expand(self, wing, output, **options):
         settings = {"section_angle_step_deg": None, **{
@@ -648,6 +648,25 @@ class PointSampling(BuildFiles):
                              point_datasets={"cavity": str(response)})
             coarse = [text for text in plan.validation_warnings if "too far apart" in text]
             self.assertEqual(len(coarse), count, coarse)
+
+
+class LineFade(BuildFiles):
+    """The optional fade of a line response toward edge-on looks."""
+
+    def test_off_unless_asked_for_and_then_reported(self):
+        body = self.body("body.grim", np.arange(0.0, 360.0, 30.0), (-20.0, 3.0, 40.0))
+        built = {}
+        for name, settings in (("plain", {}), ("faded", {"seam": {"grazing_taper_deg": 10.0}})):
+            plan = self.plan(body, f"{name}.grim", line_response_settings=settings, shadow=False,
+                             enabled_line_ids=("top",))
+            built[name] = amplitude(self.features(plan))[..., :2]
+            told = [text for text in plan.validation_warnings if "weakened" in text]
+            self.assertEqual(len(told), 0 if name == "plain" else 1, told)
+        self.assertRegex(told[0], r"^Line response 'seam' is weakened at 12 of the 24 looks.*10 deg")
+        # 3 degrees above the skin the fade takes 14 dB; high above it takes nothing.
+        ratio = np.abs(built["faded"][:, 1]).max() / np.abs(built["plain"][:, 1]).max()
+        self.assertAlmostEqual(20 * np.log10(ratio), -13.7, delta=0.2)
+        np.testing.assert_allclose(built["faded"][:, 2], built["plain"][:, 2], atol=1e-14)
 
 
 class LineSampling(BuildFiles):
@@ -1107,7 +1126,9 @@ class LineShadows(Files):
         true, traced, wrong = self.visible_against_points(triangles, placement, directions)
         self.assertEqual((true, traced, wrong), (1.0, 1.0, 0.0))
         seam = fields.load_seam_from_grim(str(self.dir / "seam10.grim"), self.GHZ)
-        options = dict(segment_normals=placement["segment_normals"],
+        # Faded toward edge-on: there a facet and the smooth skin it stands for
+        # disagree about which way they face.
+        options = dict(segment_normals=placement["segment_normals"], grazing_taper_deg=10.0,
                        max_piece_length_m=placement["max_piece_length_m"])
         free = expand_perimeter(placement["perimeter"], seam, None, directions, **options)
         shadowed = expand_perimeter(placement["perimeter"], seam, None, directions,

@@ -477,6 +477,26 @@ class WingRecipes(BuildFiles):
         path.write_text(json.dumps(payload))
         self.assertEqual(read_feature_assembly_recipe(path).values.wings, [])
 
+    def test_an_earlier_vehicle_keeps_its_fade_toward_edge_on(self):
+        low = self.body("low.grim", np.arange(0.0, 360.0, 30.0), (3.0,))
+        path = self.save(self.values(base_grim="low.grim", wings=[]))
+        payload = json.loads(path.read_text())
+        self.assertEqual(payload["version"], 10)
+        built = {}
+        for version, stated, wanted in ((10, None, 0.0), (9, None, 10.0), (9, 0.0, 0.0)):
+            payload["version"] = version
+            payload["values"]["line_response_settings"] = (
+                {} if stated is None else {"seam": {"grazing_taper_deg": stated}})
+            path.write_text(json.dumps(payload))
+            settings = read_feature_assembly_recipe(path).values.line_response_settings
+            self.assertEqual(settings.get("seam", {}).get("grazing_taper_deg", 0.0), wanted)
+            plan = run_recipe(path, service=workflow, acknowledge_warnings=True).plan
+            self.assertEqual(
+                any("weakened" in text for text in plan.validation_warnings), wanted > 0.0)
+            built[version, stated] = amplitude(load(plan.output_path)) - amplitude(load(low))
+        np.testing.assert_array_equal(built[9, 0.0], built[10, None])
+        self.assertLess(np.abs(built[9, None]).max(), 0.5 * np.abs(built[10, None]).max())
+
     def test_wings_without_a_body(self):
         values = self.values(base_grim="", surface_mesh="", line_locations_csv="", line_datasets={},
                              study_frequencies_ghz=(1.0, 2.0), study_elevations_deg=(0.0, 20.0))

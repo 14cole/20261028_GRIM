@@ -69,6 +69,8 @@ from ghost_backend.assembly.line_expansion import (
     C0,
     EDGE_ON,
     GRAZING_TAPER_DEG,
+    LEGACY_GRAZING_TAPER_DEG,
+    line_fade_advisory,
     PSI_HH_DEG,
     PSI_VV_DEG,
     constant_normal_piece_length,
@@ -2844,7 +2846,7 @@ def validate_feature_library_manifest(
         )
         taper_value = calibration.get("grazing_taper_deg")
         calibrated_taper = (
-            float(GRAZING_TAPER_DEG)
+            float(LEGACY_GRAZING_TAPER_DEG)
             if calibration_schema == LEGACY_LINE_PHASE_CALIBRATION_SCHEMA
             and taper_value is None
             else _finite_manifest_number(
@@ -3952,7 +3954,8 @@ def bor_shadow_triangles(profile, *, max_sag_m, normal_tolerance_deg):
 
 from ghost_backend.assembly.expand_wing_sections import _CancelFlag
 from ghost_backend.assembly.wings import (
-    active_wings, bind_wings, expand_wing, wing_record, wing_source_files,
+    active_wings, bind_wings, expand_wing, wing_mesh_warnings, wing_record,
+    wing_source_files,
 )
 from ghost_backend.assembly.preparation import (
     capture_assembly_sources,
@@ -4452,6 +4455,13 @@ def prepare_feature_assembly(
                 "skip a real nearby blocker; refine/register the mesh and use "
                 "the smallest supported bias."
             )
+    if bound_wings and placements.surface is not None:
+        blockers = Occluder(placements.surface.triangles) if occluder is None else occluder
+        for (name, expansion, _warnings), record in zip(bound_wings, wing_records):
+            validation_warnings.extend(wing_mesh_warnings(
+                name, expansion, blockers, shadow=occluder is not None,
+                cancel_check=cancel_check))
+            record["already_in_body_mesh"] = bool(expansion.in_mesh(blockers).contained.any())
 
     assembly_workload = _prepared_assembly_workload(
         grid,

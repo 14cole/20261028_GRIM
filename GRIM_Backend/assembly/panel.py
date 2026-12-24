@@ -546,7 +546,7 @@ if GUI_AVAILABLE:
                 self.preset.setMinimumHeight(26)
                 self.preset.addItems(["Native 2-D → 3-D convention", "No phase correction", "Custom", "Legacy empirical correction"])
                 form.addRow("Phase preset:", self.preset)
-                for key, label in (("psi_tm_deg", "TM phase (deg):"), ("psi_te_deg", "TE phase (deg):"), ("grazing_taper_deg", "Grazing taper (deg; 0 = off):")):
+                for key, label in (("psi_tm_deg", "TM phase (deg):"), ("psi_te_deg", "TE phase (deg):"), ("grazing_taper_deg", "Fade toward edge-on (deg; 0 = none):")):
                     field = QLineEdit(str(settings.get(key, LINE_RESPONSE_DEFAULTS[key])), self)
                     field.setMinimumHeight(26)
                     self.fields[key] = field
@@ -569,7 +569,8 @@ if GUI_AVAILABLE:
                     "Native GHOST 2-D B coefficients require TM 180° and TE 0° for 3-D electric fields. "
                     "These are absolute rotations, applied before projection into radar VV/HH. "
                     "No correction is for already-converted coefficients; legacy preserves historical results. "
-                    "The taper adds attenuation near grazing; set 0 to keep the supplied angular response."
+                    "The fade weakens the response when it is seen less than that angle above the skin: "
+                    "by 6 dB halfway and 20 dB at a fifth. Leave it at 0 to use the response as supplied."
                 )
             help_label = QLabel(help_text, self)
             help_label.setWordWrap(True)
@@ -701,8 +702,8 @@ if GUI_AVAILABLE:
                 phase = (values["psi_tm_deg"], values["psi_te_deg"])
                 summary = "Native 2-D → 3-D" if phase == (180, 0) else "Legacy" if phase == (166.9, -9.2) else "No phase offset" if phase == (0, 0) else "Custom phase"
                 taper = values["grazing_taper_deg"]
-                summary += " / taper off" if taper == 0 else f" / {taper:g}°"
-                tooltip = f"TM {phase[0]:g}°, TE {phase[1]:g}°. Grazing taper {taper:g}° (0 = off)."
+                summary += "" if taper == 0 else f" / fades below {taper:g}°"
+                tooltip = f"TM {phase[0]:g}°, TE {phase[1]:g}°. Fade toward edge-on {taper:g}° (0 = none)."
                 if values["slant_correction"]:
                     summary += " / slant"
                 tooltip += f" Slant correction {'on' if values['slant_correction'] else 'off'}."

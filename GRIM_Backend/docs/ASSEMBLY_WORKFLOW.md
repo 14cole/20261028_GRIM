@@ -119,6 +119,11 @@ and wings do not hide other parts. Seen exactly along its span, a wing can stand
 from the looks beside it by many dB. That look is weak, and the real tip, which is
 left out, decides it.
 
+Aircraft meshes often hold the wings already. A wing part placed there is not hidden
+by its own surface in the mesh, while the fuselage and the tail still hide it. The
+build lists such a wing among the things to check, because it counts twice if the body
+response was solved with the wing on.
+
 There is no angle step to choose. A section's response can only turn so fast with
 angle, by its size and the frequency, so Assembly solves just enough looks to
 follow it everywhere. A step stored in an older vehicle file is not used.
@@ -217,6 +222,13 @@ frequency × cos(slant) instead.
   to 60 degrees. The build warns when the file runs out.
 - It is off by default, because response files do not say whether a feature is bare
   metal. The build warns when it would matter and estimates the error.
+
+A line response counts in full at every angle above the skin. Behind **Response model**,
+**Fade toward edge-on** weakens it when it is seen less than that angle above the skin.
+It is 0, meaning none, unless you set it: exact solutions of grooves keep their
+strength down to a few degrees. Earlier versions faded over 10 degrees without saying
+so, which made such grooves 10 to 18 dB too weak. A vehicle saved then keeps its fade,
+and the build says where it matters. Set it to 0 to use the response as supplied.
 
 Between stored cut angles a line response is interpolated linearly too. Validation
 makes the same check as for point responses, over the cut angles the lines use, and

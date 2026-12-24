@@ -317,16 +317,18 @@ class Occluder:
         """Yield ``(query, low, high)``: where triangles block each moving ray.
 
         Query ``i`` is the ray along ``directions[i]`` from ``starts[i] +
-        s*deltas[i]``. A triangle farther than ``minimum_t`` blocks it for
-        ``low < s < high`` within 0 to 1: barycentric coordinates and ray
-        distance are linear in ``s``, so clipping them is exact. ``edge_slack``
-        closes edges for rays that move parallel to them, or not at all.
+        s*deltas[i]``. A triangle farther than ``minimum_t``, one distance or one
+        per query, blocks it for ``low < s < high`` within 0 to 1: barycentric
+        coordinates and ray distance are linear in ``s``, so clipping them is
+        exact. ``edge_slack`` closes edges for rays that move parallel to them,
+        or not at all.
         Queries come out in order, and one query's hits are never split.
         """
         self.prepare_acceleration(cancel_check)
         tree, corner, edge1, edge2, normal = self._mesh
         determinant_tol = 1e-14 * self.diag ** 2
         dot = lambda a, b: np.einsum("ij,ij->i", a, b)
+        minimum_t = np.broadcast_to(np.asarray(minimum_t, float), len(starts))
 
         for queries, triangles in tree.swept(
                 starts, deltas, directions, minimum_t, 4e-9 * self.diag, cancel_check):
@@ -338,7 +340,7 @@ class Occluder:
                 facing = -dot(directions[query], normal[face])
                 usable = np.abs(facing) > determinant_tol
                 inverse = 1.0 / np.where(usable, facing, 1.0)
-                distance = dot(offset, normal[face]) * inverse - minimum_t
+                distance = dot(offset, normal[face]) * inverse - minimum_t[query]
                 distance_step = dot(step, normal[face]) * inverse
                 ahead = np.flatnonzero(
                     usable & (np.maximum(distance, distance + distance_step) > 0.0))

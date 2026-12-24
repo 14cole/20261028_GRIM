@@ -967,7 +967,34 @@ A look slanted along the fold also has cross-pol in the fold's own basis. Physic
 optics gives it for fields across the fold received along it, and zero for the
 reverse, though reciprocity makes the two equal. Full-wave 3-D solves of finite PEC
 corners agree with the first, so both take that value. It fades out over the last
-`GRAZING_TAPER_DEG` before a look is edge-on to a face, as it does in the solves.
+10 degrees (`_CORNER_CROSS_POL_TAPER_DEG`) before a look is edge-on to a face, as it
+does in the solves.
+
+### Fade toward edge-on
+
+A line counts only for looks above its skin. `grazing_taper_deg` can weaken it further
+by `0.5 - 0.5*cos(pi*a/taper)` at `a` degrees above the skin. The default was 10 and is
+now 0. Grooves around a body of revolution, solved exactly with and without the groove,
+keep their VV strength 3 to 5 degrees above the skin, where the 10-degree fade made the
+line model 10 to 18 dB too weak. An assembly that still asks for a fade is told at how
+many looks it takes more than 1 dB. Provenance records that state no value were written
+with 10 and are read that way.
+
+### Wings that the body mesh contains
+
+A wing placed on its own copy in the body mesh lies inside that copy, which would hide
+it from every look. Its section solve already counts how it shades itself. When at least
+75% of a wing's span lies inside the mesh, on either side of the vehicle, its rays
+therefore start to count what they meet only after they leave the drawn wing. The drawn
+wing is each section's outline as a convex 24-sided shape, larger by a quarter of the
+chord along the chord and by half the thickness (at least 3% of the chord) across it,
+carried from root to tip and on into the next section where two sections join. Fuselage,
+tail and other parts beyond it still hide the wing.
+
+A shorter buried length, such as a root run into the fuselage, stays hidden. The build
+reports it from 25% of the span, and reports a meshed wing that reaches past the drawn one.
+For 11 meshes that contain the wing, among them swept, tapered, thicker and longer ones, the
+average level came within 0.6 dB of tracing the wing against a mesh without it.
 
 ### Conversion and historical compatibility
 
@@ -986,9 +1013,10 @@ with `as_electric_line()`, then supply the residual TM/TE rotations. Automatic
 conversion and explicit conversion agree for co-pol and cross-pol fields.
 
 GUI assemblies use the native 180/0 preset. The legacy empirical preset
-remains available. Recipe version 7 introduced these defaults, and version 8
-adds the nose azimuth of the body data. Loading
-version 5 or 6 preserves explicit settings and materializes missing settings
+remains available. Recipe version 7 introduced these defaults, version 8
+adds the nose azimuth of the body data, version 9 the wings, and version 10 sets the
+fade toward edge-on to 0. Versions 5 to 9 keep a fade of 10 degrees where they state none.
+Loading version 5 or 6 preserves explicit settings and materializes missing settings
 as historical 166.9/-9.2, with a visible compatibility notice. Saved output
 provenance records each line's input coefficient convention and applied angles.
 

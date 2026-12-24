@@ -136,8 +136,12 @@ def _uncovered(queries, low, high):
 
 
 def trace_lines(occluder, starts, ends, directions, facing_normals=None,
-                cancel_check=None, progress_callback=None):
-    """Trace every piece from every look; see ``Occluder.visible_lines``."""
+                cancel_check=None, progress_callback=None, clearance=None):
+    """Trace every piece from every look; see ``Occluder.visible_lines``.
+
+    ``clearance(pieces, looks)`` may give, for pairs of piece index and look, the
+    distance along the look within which nothing blocks that piece.
+    """
     starts, ends = np.asarray(starts, float), np.asarray(ends, float)
     directions = np.atleast_2d(np.asarray(directions, float))
     if (starts.ndim != 2 or starts.shape[1] != 3 or ends.shape != starts.shape
@@ -156,8 +160,11 @@ def trace_lines(occluder, starts, ends, directions, facing_normals=None,
         whole = (np.ones((len(looks), len(starts)), dtype=bool) if facing_normals is None
                  else looks @ np.asarray(facing_normals, float).T > 0.0)
         look, piece = np.nonzero(whole)
+        minimum = occluder.bias
+        if clearance is not None:
+            minimum = np.maximum(clearance(piece, looks[look]), minimum)
         for query, low, high in occluder.crossings(
-                starts[piece], deltas[piece], looks[look], occluder.bias, 1e-12, cancel_check):
+                starts[piece], deltas[piece], looks[look], minimum, 1e-12, cancel_check):
             whole[look[query], piece[query]] = False
             if not len(query):
                 continue
