@@ -2,11 +2,11 @@
  "suite": {
   "include": [
    {
-    "version": "UPD-039,UPD-040,UPD-041,UPD-044",
+    "version": "UPD-046,UPD-048,UPD-049",
     "part": "tests"
    },
    {
-    "version": "UPD-039,UPD-040,UPD-041,UPD-044",
+    "version": "UPD-046,UPD-048,UPD-049",
     "part": "probes"
    },
    {
@@ -20,25 +20,21 @@
  },
  "random": {
   "version": [
-   "UPD-039,UPD-040,UPD-041,UPD-044"
+   "UPD-046,UPD-048,UPD-049"
   ],
   "seed": [
-   161,
-   162
+   171,
+   172
   ]
  },
  "scripts": [
   {
-   "version": "UPD-039,UPD-040,UPD-041,UPD-044",
+   "version": "UPD-046,UPD-048,UPD-049",
    "script": "plotting_three_points/shown_extent.py"
   },
   {
-   "version": "UPD-039,UPD-040,UPD-041,UPD-044",
+   "version": "UPD-046,UPD-048,UPD-049",
    "script": "plotting_three_points/opposite_v.py"
-  },
-  {
-   "version": "UPD-039,UPD-040,UPD-041,UPD-044",
-   "script": "plotting_three_points/slider_click.py"
   }
  ],
  "only": ""

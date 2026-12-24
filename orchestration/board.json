@@ -3,11 +3,11 @@
   "owner": "14cole",
   "issue": 81,
   "orchestrator": "session_01YC27BySNZF5STHbhBWsmgS",
-  "updated": "2026-12-24 20:40 UTC",
-  "published": "bc6ada36c30701a21e147e398f10b7bfac32a76efa9f69848ec1dd8ca6f1d4a8",
+  "updated": "2026-12-24 20:59 UTC",
+  "published": "f08c8e2dd2e9a4ad36cd3efeb05c94cf65c0b781b28e920670d2a09b04436f7f",
   "main": {
-    "sha": "6a799a2c86cb6906f01aa625840a5d667a6f624e",
-    "checks": "All tests pass on it, on Windows and Linux, and real PowerPoint exports look right. Two older faults are fixed: the window can no longer **freeze or crash** when a background job ends ([cause, proof and fix](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/window_freeze/README.md)), and the PPT tab no longer closes a template that is **open in PowerPoint**, which lost its unsaved changes ([details](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/open_template/README.md)). Azimuth vs. Downrange now draws GHOST 2-D files with the same range direction as all other data, so **older pictures of these files look mirrored**. Pan now follows the mouse, and in low windows, such as 1920 x 1080 at 150 percent, axis labels and the last row of Assembly's parts list stay visible. **Known:** GHOST 2-D refuses metal bodies that are coated all around with magnetic absorber as soon as they are a few wavelengths large, although their results are right: GHOST overestimates their condition number ([reason and tried remedy](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/coated_bodies/README.md)). The Plotting session is asked to fix three older faults: ISAR shows more than the samples support, coherent actions in Datasets get VH and HV wrong when two files store V in opposite directions, and a step of the plot slider can be lost ([details](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/plotting_three_points/README.md))."
+    "sha": "3723027603e20cdc9a8bfb9ea6ac3006f0aeb3e7",
+    "checks": "All tests pass on it, on Windows and Linux, and real PowerPoint exports look right. Two older faults are fixed: the window can no longer **freeze or crash** when a background job ends ([cause, proof and fix](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/window_freeze/README.md)), and the PPT tab no longer closes a template that is **open in PowerPoint**, which lost its unsaved changes ([details](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/open_template/README.md)). Azimuth vs. Downrange now draws GHOST 2-D files with the same range direction as all other data, so **older pictures of these files look mirrored**. Pan now follows the mouse, and in low windows, such as 1920 x 1080 at 150 percent, axis labels and the last row of Assembly's parts list stay visible. **Known:** GHOST 2-D refuses metal bodies that are coated all around with magnetic absorber as soon as they are a few wavelengths large, although their results are right: GHOST overestimates their condition number (a correction is submitted as UPD-047; [reason and an earlier remedy](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/coated_bodies/README.md)). ISAR now opens at the area that the samples support, VH and HV are right when files store V in opposite directions, and no step of the plot slider is lost ([details](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/plotting_three_points/README.md))."
   },
   "owner_questions": [],
   "enrolled": [
@@ -594,10 +594,12 @@
       "title": "Datasets: files that store V in opposite directions are combined with the right VH and HV",
       "branch": "claude/great-wozniak-0th2pz",
       "sha": "421d8974dea310a3f6147a69e9dbb2336793c67b",
-      "state": "Submitted",
-      "next": "The revision is here. It is being checked with the 13 cases of the review, the tests, and `main`.",
+      "state": "Merged",
+      "next": "",
       "comment": 8045439639,
-      "base": "6a799a2c86cb6906f01aa625840a5d667a6f624e"
+      "base": "6a799a2c86cb6906f01aa625840a5d667a6f624e",
+      "merge": "3723027603e20cdc9a8bfb9ea6ac3006f0aeb3e7",
+      "merged_on": "2026-12-24"
     },
     {
       "id": "UPD-040",
@@ -606,10 +608,12 @@
       "title": "Plot slider: a step is no longer lost when the plot is repainted before it is drawn",
       "branch": "claude/great-wozniak-0th2pz",
       "sha": "ec2fd49e0787d2c7912553bb8b986409be78fe12",
-      "state": "Approved",
-      "next": "Good. It stands on the same branch as UPD-039 and is merged with it.",
+      "state": "Merged",
+      "next": "",
       "comment": 8043891381,
-      "base": "6a799a2c86cb6906f01aa625840a5d667a6f624e"
+      "base": "6a799a2c86cb6906f01aa625840a5d667a6f624e",
+      "merge": "3723027603e20cdc9a8bfb9ea6ac3006f0aeb3e7",
+      "merged_on": "2026-12-24"
     },
     {
       "id": "UPD-041",
@@ -618,10 +622,12 @@
       "title": "ISAR, Composite: the plot shows and states only the area that the samples support",
       "branch": "claude/great-wozniak-0th2pz",
       "sha": "e616c5936e66554ced8f6d5739266dd59223c01d",
-      "state": "Approved",
-      "next": "Good, two small points for later. It stands on the same branch as UPD-039 and is merged with it.",
+      "state": "Merged",
+      "next": "",
       "comment": 8043892061,
-      "base": "6a799a2c86cb6906f01aa625840a5d667a6f624e"
+      "base": "6a799a2c86cb6906f01aa625840a5d667a6f624e",
+      "merge": "3723027603e20cdc9a8bfb9ea6ac3006f0aeb3e7",
+      "merged_on": "2026-12-24"
     },
     {
       "id": "UPD-042",
@@ -654,10 +660,12 @@
       "title": "SENTRi import records the direction of V, so VH/HV beside a conic file get the right sign",
       "branch": "claude/great-wozniak-0th2pz",
       "sha": "45c99c90cfedd1f4e728dc0ff9c91f0ff63da069",
-      "state": "Approved",
-      "next": "Good. It stands on the same branch as UPD-039 and is merged with it.",
+      "state": "Merged",
+      "next": "",
       "comment": 8044426266,
-      "base": "6a799a2c86cb6906f01aa625840a5d667a6f624e"
+      "base": "6a799a2c86cb6906f01aa625840a5d667a6f624e",
+      "merge": "3723027603e20cdc9a8bfb9ea6ac3006f0aeb3e7",
+      "merged_on": "2026-12-24"
     },
     {
       "id": "UPD-045",
@@ -670,6 +678,54 @@
       "next": "It gets its own check with full-wave results. It is merged after UPD-042 and 043, which it builds on.",
       "comment": 8045387236,
       "base": "6a799a2c86cb6906f01aa625840a5d667a6f624e"
+    },
+    {
+      "id": "UPD-046",
+      "area": "Plotting, ISAR",
+      "session": "Plotting tab, session_01YC27Bxm8eTarVBMckuqH9H",
+      "title": "Datasets: files with the opposite V direction no longer need extra memory",
+      "branch": "claude/great-wozniak-0th2pz",
+      "sha": "8e5d26c5df78291a304a5df481970cf70e7991f9",
+      "state": "In review",
+      "next": "Its code is read. The three Plotting updates are tested together on Linux and Windows, and compared with `main` in random operations.",
+      "comment": 8045796982,
+      "base": "421d8974dea310a3f6147a69e9dbb2336793c67b"
+    },
+    {
+      "id": "UPD-047",
+      "area": "GHOST 2-D",
+      "session": "FMM investigation, session_01YC27Bx1cWBrmtz5zuRtV9n",
+      "title": "GHOST 2-D: metal bodies with a lossy coating all around get their result",
+      "branch": "claude/elegant-johnson-glw64q",
+      "sha": "659c435aed9fb9bfe348927c8da97e40a3f9dd11",
+      "state": "In review",
+      "next": "The review checks whether the earlier remedy of the orchestrator really lets wrong results through, and the second solve against exact series.",
+      "comment": 8045898389,
+      "base": "6a799a2c86cb6906f01aa625840a5d667a6f624e"
+    },
+    {
+      "id": "UPD-048",
+      "area": "Plotting, ISAR",
+      "session": "Plotting tab, session_01YC27Bxm8eTarVBMckuqH9H",
+      "title": "ISAR: each panel opens at its own limits, and a loaded mask is always in view",
+      "branch": "claude/great-wozniak-0th2pz",
+      "sha": "70f3c0f55f2019b411d0e28cc92b707a7c19f42a",
+      "state": "In review",
+      "next": "Its code is read. The three Plotting updates are tested together on Linux and Windows, and compared with `main` in random operations.",
+      "comment": 8045956981,
+      "base": "421d8974dea310a3f6147a69e9dbb2336793c67b"
+    },
+    {
+      "id": "UPD-049",
+      "area": "Plotting, ISAR",
+      "session": "Plotting tab, session_01YC27Bxm8eTarVBMckuqH9H",
+      "title": "Datasets: coherent operations match channels by name",
+      "branch": "claude/great-wozniak-0th2pz",
+      "sha": "e20b59ddd12b66a69386c1ddc49971568e0e1371",
+      "state": "In review",
+      "next": "Its code is read. The three Plotting updates are tested together on Linux and Windows, and compared with `main` in random operations.",
+      "comment": 8046024407,
+      "base": "421d8974dea310a3f6147a69e9dbb2336793c67b"
     }
   ],
   "waiting": [
@@ -678,12 +734,6 @@
       "branch": "claude/eloquent-heisenberg-g6ymmw",
       "sha": "ea2ee9244c2ac75d5c38cd6ecf4e5f4460b3582d",
       "overlap": "Changes the 2-D solver, which BoR, Assembly and cluster runs also call"
-    },
-    {
-      "area": "GHOST 2-D, study of the fast multipole method, `direct` version",
-      "branch": "claude/elegant-johnson-glw64q",
-      "sha": "ee910751d825191bde5a21813dad4a80384ef46a",
-      "overlap": "A study, not for `main`. An independent review is requested, and follows after the open submissions"
     }
   ],
   "handled_comments": [
@@ -763,7 +813,11 @@
     8044267030,
     8044426266,
     8045387236,
-    8045439639
+    8045439639,
+    8045796982,
+    8045898389,
+    8045956981,
+    8046024407
   ],
   "owner_decisions": [
     "UPD-002: FREDDY refuses oblique TE through a magnetic directional layer and explains why (2026-12-23).",
