@@ -678,6 +678,8 @@ def render(self) -> None:
 
     self._release_native_plot_samples()
     top_ax, residual_ax = self._ensure_compare_axes()
+    self.plot_figure.set_layout_engine("constrained")
+    self.plot_figure._grim_analysis_constrained_layout = True
     top_ax.clear()
     residual_ax.clear()
     self._style_axes(top_ax)
@@ -781,8 +783,8 @@ def render(self) -> None:
                 f"Power error: {100.0 * statistics.linear_nrmse:.1f}%   "
                 f"Typical level difference (first minus second): "
                 f"{statistics.median_db_delta:+.2f} dB   "
-                f"Average level error: {statistics.mae_db:.2f} dB   "
-                f"95% of points within: {statistics.p95_db:.2f} dB\n"
+                f"Average level error: {statistics.mae_db:.2f} dB\n"
+                f"95% of points within: {statistics.p95_db:.2f} dB   "
                 f"Peak shift: {statistics.peak_offset:+g} {axis_unit}"
                 + (f"   {sector_title}" if sector_title else ""),
                 fontsize=8,
