@@ -879,6 +879,35 @@ class GridMetadataMixin:
     })
 
     _RAW_AMPLITUDE_EXTRA_KEYS = ("rcs_amp_real", "rcs_amp_imag")
+
+    @staticmethod
+    def _shared_phase_center_translation(grids):
+        """The Phase Center record that holds for a result built from ``grids``.
+
+        The record defines the body axes, so every grid must have one with the
+        same angle definition; otherwise the result is ``None``. Offsets that
+        differ are left out.
+        """
+        records = []
+        for grid in grids:
+            try:
+                record = json.loads(str(np.asarray(
+                    grid.extra["phase_center_translation_json"]).reshape(()).item()))
+            except (KeyError, TypeError, ValueError):
+                return None
+            if not isinstance(record, dict) or not record.get("direction_convention"):
+                return None
+            records.append(record)
+        first = records[0]
+        if any(record["direction_convention"] != first["direction_convention"]
+               or canonical_time_convention(record.get("time_convention"))
+               != canonical_time_convention(first.get("time_convention")) for record in records):
+            return None
+        for key in ("last_offset_m", "total_offset_m", "source_elevation_convention"):
+            if any(record.get(key) != first.get(key) for record in records):
+                first.pop(key, None)
+        return json.dumps(first, sort_keys=True)
+
     def _response_independent_extra(self):
         """Preserve ancillary models for transforms; drop response-bound claims.
 
@@ -927,6 +956,7 @@ class GridMetadataMixin:
         allowed.update(self._DERIVED_PROVENANCE_EXTRA_KEYS)
         if include_field_conventions:
             allowed.update(self._FIELD_CONVENTION_EXTRA_KEYS)
+            allowed.add("phase_center_translation_json")
         result = {}
         for key, value in self.extra.items():
             if key not in allowed and not str(key).startswith("sentri_"):
@@ -1125,7 +1155,25 @@ class GridMetadataMixin:
             self._invalidate_assembly_sampling_hash(extra, coordinate_change)
         if not preserve_angular_contract:
             extra.pop("assembly_angular_coordinate_contract", None)
+            self._forget_phase_center_offsets(extra)
         return extra
+
+    @staticmethod
+    def _forget_phase_center_offsets(extra):
+        """Keep the angle definition of moved data whose angles were changed.
+
+        The recorded offsets belong to the axes before the change.
+        """
+        key = "phase_center_translation_json"
+        if key not in extra:
+            return
+        try:
+            record = json.loads(str(np.asarray(extra[key]).reshape(()).item()))
+            for name in ("last_offset_m", "total_offset_m"):
+                record.pop(name, None)
+            extra[key] = json.dumps(record, sort_keys=True)
+        except (TypeError, ValueError, AttributeError):
+            extra.pop(key)
 
     def _derived_response_extra(
         self,
@@ -1214,6 +1262,11 @@ class GridMetadataMixin:
 
 
                     extra.pop(key, None)
+            translation = self._shared_phase_center_translation(sources)
+            if translation is None:
+                extra.pop("phase_center_translation_json", None)
+            else:
+                extra["phase_center_translation_json"] = translation
             if "body_plus_features" in roles:
                 extra["assembly_response_role"] = "body_plus_features"
             elif source_roles and all(

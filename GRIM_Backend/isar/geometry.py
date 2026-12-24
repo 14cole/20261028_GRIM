@@ -14,7 +14,7 @@ def aperture_indices(indices, degrees, center=None):
     """
     if center is None:
         return list(indices)
-    return [indices[i] for i in distinct_directions(np.asarray(degrees, dtype=float)[indices])]
+    return [indices[i] for i in distinct_directions(np.asarray(degrees, dtype=float)[indices], every_turn=True)]
 
 
 def aperture_bands(indices, degrees):

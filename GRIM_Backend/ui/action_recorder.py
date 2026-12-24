@@ -7,6 +7,7 @@ from PySide6.QtWidgets import (
     QPlainTextEdit, QPushButton, QVBoxLayout,
 )
 
+from GRIM_Backend.datasets.operations import operation_notes
 from GRIM_Backend.datasets.work_control import checkpoint, WorkCancelled
 from GRIM_Backend.scripting.action_recipe import ActionCapture, ActionRecipe, step_label
 from GRIM_Backend.ui.dataset_actions import DATASET_ID_ROLE
@@ -308,8 +309,10 @@ class ActionRecorderDialog(QDialog):
             message = f'Created {len(results)} dataset(s); {len(failures)} failed.'
             self.window.status.showMessage(message)
             self.message.setText(message)
-            self.report.setPlainText('\n'.join(failures))
-            self.report.setVisible(bool(failures))
+            notes = [f'{name}: {note}' for index, name, result in results
+                     for note in operation_notes(result, datasets[index][1])]
+            self.report.setPlainText('\n'.join(failures + notes))
+            self.report.setVisible(bool(failures or notes))
             self.show()
             self._update_buttons()
 

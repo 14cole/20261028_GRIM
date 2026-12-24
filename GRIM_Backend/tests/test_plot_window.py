@@ -6,12 +6,13 @@ import tempfile
 import time
 import unittest
 from unittest.mock import patch
+import warnings
 
 os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 
 import numpy as np
 from PySide6.QtCore import QItemSelectionModel, QSettings, Qt
-from PySide6.QtWidgets import QApplication, QMessageBox
+from PySide6.QtWidgets import QApplication, QDialog, QMessageBox
 
 from GRIM_Backend.datasets.grid import RcsGrid
 from GRIM_Backend.ui.app import GrimCutWindow
@@ -209,6 +210,25 @@ class PlottedDatasets(WindowTestCase):
         self.settle()
         self.assertEqual(self.levels(), [-10.0])
 
+    def test_annotations_survive_an_empty_selection(self):
+        overlays = self.window.spatial_overlays
+        curve = next(line for line in self.window.plot_ax.lines if line._grim_dataset_key is not None)
+        self.window._add_plot_marker(curve, 5)
+        with patch.object(overlays, "clear", wraps=overlays.clear) as clear:
+            self.select()
+            clear.assert_not_called()
+            self.assertEqual(self.levels(), [])
+            self.assertEqual([m for m in self.window._plot_marker_list() if m["text"] is not None], [])
+            self.select(0, 1)
+            self.assertEqual(self.levels(), [-10.0, -20.0])
+            marker, = self.window._plot_marker_list()
+            self.assertIs(marker["text"].axes, self.window.plot_ax)
+            clear.assert_not_called()
+            # Clear itself still removes everything.
+            self.click("clear")
+            clear.assert_called_once()
+        self.assertEqual(self.window._plot_marker_list(), [])
+
     def test_clearing_the_selection_clears_the_plot_and_keeps_its_type(self):
         self.select()
         self.assertEqual(self.levels(), [])
@@ -225,6 +245,50 @@ class PlottedDatasets(WindowTestCase):
         self.click("hold")
         self.select()
         self.assertEqual(self.levels(), held)
+
+
+class Messages(WindowTestCase):
+    """The status line names the sector a crop kept and a 0/360 repeat that differs."""
+
+    def setUp(self):
+        super().setUp()
+        self.set_auto_plot(False)
+        field = np.full((361, 1, 1, 1), 0.1, complex)
+        field[0] = 1.0  # stored as -180 only
+        self.add(RcsGrid(np.arange(-180.0, 181.0), [0.0], [10.0], ["HH"], rcs=field,
+                         units={"azimuth": "deg", "elevation": "deg", "frequency": "GHz"}), "turn")
+        self.select(0)
+
+    def test_crop(self):
+        for bounds, expected in (((-90.0, 90.0), "Azimuth -90 up to 90 deg, 181 looks."),
+                                 ((90.0, -90.0), "Azimuth 90 up to -90 deg through the seam, 182 looks.")):
+            parameters = {"mode": "range", "ranges": {"azimuth": bounds}, "selected_polarizations": False,
+                          "strides": {"azimuth": 1, "elevation": 1, "frequency": 1}}
+            with self.subTest(bounds), patch("GRIM_Backend.ui.dataset_actions.CropDialog") as dialog, \
+                    warnings.catch_warnings():
+                warnings.simplefilter("ignore")
+                dialog.return_value.exec.return_value = QDialog.Accepted
+                dialog.return_value.get_params.return_value = parameters
+                self.select(0)
+                self.window._slice_selected()
+                self.settle()
+                self.assertIn(expected, self.window.status.currentMessage())
+
+    def test_a_repeated_direction_that_differs(self):
+        self.window._create_banded_statistics_datasets(
+            [("turn", self.window.active_dataset)], [{}], statistic="mean", percentile=50.0, axes=("azimuth",),
+            interpolate=False, operation_title="Statistics")
+        self.settle()
+        self.assertIn("Azimuths -180 and 180 deg are one direction but differ by up to 20 dB",
+                      self.window.status.currentMessage())
+        self.select(0)
+        for axis in (self.window.list_az, self.window.list_elev, self.window.list_freq):
+            axis.selectAll()
+        box = {"name": "all", "azimuth_band": [-180.0, 180.0], "frequency_band": [9.0e9, 11.0e9]}
+        self.window.analysis_controls.set_sector_settings(boxes=[box], statistic="mean")
+        self.window._plot_sector_stats()
+        self.settle()
+        self.assertIn("-180 and 180 deg are one direction", " ".join(self.window._plot_render_notes))
 
 
 class LargeSelections(WindowTestCase):

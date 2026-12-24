@@ -12,9 +12,9 @@ import numpy as np
 from scipy.ndimage import affine_transform
 
 from . import common
-from GRIM_Backend.datasets.periodic_azimuth import unwrap as _unwrap_degrees
+from GRIM_Backend.datasets.periodic_azimuth import distinct_directions, unwrap as _unwrap_degrees
 from GRIM_Backend.datasets.parallel_blocks import run_tiles, scaled_cells
-from GRIM_Backend.isar.geometry import aperture_bands, aperture_indices, angular_sublooks
+from GRIM_Backend.isar.geometry import angular_bands, aperture_bands, aperture_indices, angular_sublooks
 from GRIM_Backend.isar.interpolation import cartesian_pair, keystone_pair, plan_cache_bytes, resample_pair
 from GRIM_Backend.isar.quality import (
     plan_isar, image_contract, psf_metrics, scene_extents, cartesian_support_scale, ENGINE_VERSION,
@@ -1958,7 +1958,7 @@ def _composite_geometry(dataset, band_az_indices, freq_hz, unit_scale, *, recon,
         body_half = np.minimum(body_half, np.asarray(half) * unit_scale)
     pitch = min(pixel_pitch, 2 * min(body_half) / max(int(composite_side)-1, 1))
     counts = [2 * int(np.ceil(h / pitch)) + 1 for h in body_half]
-    return idx_sorted, az_sorted, chunk_specs, half, body_half, pitch, counts
+    return chunk_specs, half, body_half, pitch, counts
 
 
 def _max_rotated_look(comp, x_axis, y_axis, look, theta_c):
@@ -1986,6 +1986,43 @@ def _max_rotated_look(comp, x_axis, y_axis, look, theta_c):
     run_tiles(update, range(0, comp.shape[0], count))
 
 
+def _azimuths_with_phase(dataset, azimuth_indices, degrees, frequency_indices, elevation_index,
+                         polarization_index, *, cancel_check=None):
+    """The azimuths that hold a complex sample in the band, or None if cancelled.
+
+    ``degrees`` are their angles. A single sample stranded between azimuths
+    without data cannot form a look, so it is left out as well.
+    """
+    ids, frequencies = np.asarray(azimuth_indices), np.asarray(frequency_indices)
+    present = np.zeros(len(ids), dtype=bool)
+    for block in result_blocks((len(ids), len(frequencies))):
+        if _cancel_requested(cancel_check):
+            return None
+        tile = dataset.rcs_slice(np.ix_(
+            ids[block[0]], [elevation_index], frequencies[block[1]], [polarization_index]))[:, 0, :, 0]
+        present[block[0]] |= np.any(np.isfinite(tile), axis=1)
+    if not present.all() and present.any():
+        try:
+            sectors = angular_bands(np.flatnonzero(present), degrees)
+        except ValueError:
+            sectors = ()  # repeated angles: the look planner explains them
+        for sector in sectors:
+            if len(sector) == 1:
+                present[sector] = False
+    return ids[present].tolist()
+
+
+def _center_opposite_gap(degrees):
+    """The center that puts a turn's cut inside its widest gap, or None if it is there.
+
+    A circle with a gap still runs through 0/360, which must not become the
+    end of a sector. ``degrees`` increase and span at most one turn.
+    """
+    gaps = np.diff(degrees, append=degrees[0] + 360.)
+    widest = int(np.argmax(gaps))
+    return None if widest == len(degrees) - 1 else float(degrees[widest] + gaps[widest] / 2 + 180.)
+
+
 def _compute_band_composite(
     dataset,
     window_name: str,
@@ -2007,17 +2044,40 @@ def _compute_band_composite(
     progress=None,
     cancel_check=None,
 ):
-    """Stream a qualitative max-look composite of coherent narrow looks."""
-    geometry = _composite_geometry(dataset, band_az_indices, freq_hz, unit_scale,
+    """Stream a qualitative max-look composite of coherent narrow looks.
+
+    Azimuths stored without any phase in this band are left out before the
+    looks are formed. As empty rows they would cut the taper of every look
+    that spans them, which smears each point across the image.
+    """
+    az_values = _angle_values_to_degrees(dataset, "azimuth", np.asarray(dataset.azimuths)[band_az_indices])
+    if az_center_deg is not None:
+        az_values = _unwrap_degrees(az_values, az_center_deg)
+    order = np.argsort(az_values)
+    band_az_indices, az_values = [band_az_indices[i] for i in order], az_values[order]
+    measured = _azimuths_with_phase(dataset, band_az_indices, az_values, freq_indices_sorted,
+                                    elev_idx, pol_idx, cancel_check=cancel_check)
+    if measured is None:
+        return "ISAR computation superseded."
+    if not measured:
+        return _NO_PHASE_HISTORY
+    unmeasured = len(band_az_indices) - len(measured)
+    if unmeasured and az_values[-1] - az_values[0] <= 360. + 1e-6:
+        degrees = az_values[np.isin(band_az_indices, measured)]
+        center = _center_opposite_gap(degrees)
+        if center is not None:
+            az_center_deg = center
+            measured = [measured[i] for i in distinct_directions(degrees, every_turn=True)]
+    geometry = _composite_geometry(dataset, measured, freq_hz, unit_scale,
         recon=recon, elevation_deg=elevation_deg, az_center_deg=az_center_deg,
         composite_side=composite_side, scene_half_extent_m=scene_half_extent_m,
         cancel_check=cancel_check)
     if isinstance(geometry, str):
         return geometry
-    idx_sorted, az_sorted, chunk_specs, half, body_half, pitch, counts = geometry
+    chunk_specs, half, body_half, pitch, counts = geometry
     full_source_token = _selected_data_token(
         dataset,
-        idx_sorted,
+        band_az_indices,
         elev_idx,
         freq_indices_sorted,
         pol_idx,
@@ -2043,7 +2103,6 @@ def _compute_band_composite(
     az_largest_gap = 0.0
     fr_largest_gap = 0.0
     phase_coverage = 1.0
-    used_looks = []
     look_diagnostics = []
 
     # Form, rotate, and discard one sublook at a time. Only the final
@@ -2064,11 +2123,8 @@ def _compute_band_composite(
             resident_bytes=resident_bytes + composite_bytes,
             cancel_check=cancel_check,
         )
-        if r == _NO_PHASE_HISTORY:
-            continue  # an unmeasured gap; other looks still cover the scene
         if isinstance(r, str):
             return r
-        used_looks.append((chunk, chunk_az))
         look_half = None if half is None else (
             abs(np.cos(theta_c))*half[0] + abs(np.sin(theta_c))*half[1],
             abs(np.sin(theta_c))*half[0] + abs(np.cos(theta_c))*half[1])
@@ -2094,10 +2150,8 @@ def _compute_band_composite(
         if _cancel_requested(cancel_check):
             return "ISAR computation superseded."
 
-    if not used_looks:
-        return _NO_PHASE_HISTORY
     result = {
-        "az_values": az_sorted,
+        "az_values": az_values,
         "magnitude": comp,
         "x_range": axis,
         "y_range": y_axis,
@@ -2111,14 +2165,14 @@ def _compute_band_composite(
         "freq_largest_gap": fr_largest_gap,
         "phase_coverage": phase_coverage,
         "source_selection_digest": full_source_token.hex(),
-        "composite": len(used_looks),
+        "composite": len(chunk_specs),
         "composite_streamed": True,
         "composite_grid": {"extent": "union_of_rotated_sublook_coverage",
             "shape": counts, "pixel_pitch_limit": pitch, "origin_sampled": True},
         "composite_sublooks": [
             {"source_indices": chunk, "center_degrees": float(np.mean(chunk_az)),
              "span_degrees": float(np.ptp(chunk_az)), "sample_count": len(chunk)}
-            for chunk, chunk_az in used_looks
+            for chunk, chunk_az in chunk_specs
         ],
         "composite_aggregation": "maximum_magnitude",
         "magnitude_missing_value": "nan_outside_sublook_coverage",
@@ -2129,10 +2183,10 @@ def _compute_band_composite(
             "cross_range_basis": [1., 0., 0.], "range_basis": [0., 1., 0.], "coordinate_signs": [1, 1]},
         "psf": {"definition": "nonlinear max-look composite; use individual sublook PSF diagnostics"},
     }
-    unmeasured = len(chunk_specs) - len(used_looks)
     if unmeasured:
         result["isar_metadata_notes"] = [
-            f"{unmeasured} of {len(chunk_specs)} composite looks had no measured phase and were left out"]
+            f"{unmeasured} of {len(band_az_indices)} selected azimuths have no usable phase in this band "
+            "and were left out of the composite"]
     if retain_complex:
         result["complex_image_unavailable_reason"] = (
             "wide-aperture max-look composite is incoherent and has no "

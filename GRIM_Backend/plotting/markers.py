@@ -242,6 +242,13 @@ class PlotMarkersMixin:
         if redraw:
             self.plot_canvas.draw_idle()
 
+    def _hide_plot_markers(self) -> None:
+        """Take markers off a blanked plot; the next render restores them."""
+        for marker in self._plot_marker_list():
+            self._detach_marker(marker)
+        self._active_marker = None
+        self._marker_drag = None
+
     def _restore_plot_markers(self) -> None:
         """Re-snap markers onto the re-rendered curves of the same dataset."""
         markers = getattr(self, "_plot_markers", None)

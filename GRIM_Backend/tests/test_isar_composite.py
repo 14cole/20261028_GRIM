@@ -1,6 +1,5 @@
 """Check that Composite reads a flash the same wherever it falls."""
 import unittest
-import warnings
 
 import numpy as np
 
@@ -88,16 +87,61 @@ class Flashes(unittest.TestCase):
         np.testing.assert_allclose((band["x_range"][x], band["y_range"][y]), POINT, atol=0.012)
         self.assertAlmostEqual(level_db(band), 0.0, delta=0.2)
 
-    def test_an_unmeasured_sector_leaves_out_only_its_own_looks(self):
-        samples = flash(self.circle, 0.0)
-        samples[(self.circle > 100.0) & (self.circle < 117.0)] = np.nan
-        with warnings.catch_warnings():
-            warnings.simplefilter("ignore")
-            band = composite(self.circle, samples)
-        self.assertLess(band["composite"], 144)
+
+
+class Gaps(unittest.TestCase):
+    """Azimuths stored without data must act as if they had been left out."""
+
+    circle = np.arange(0.0, 360.1, 0.5)  # 0 and 360 are both stored
+
+    @staticmethod
+    def far_db(band):
+        away = np.hypot(band["x_range"][:, None] - POINT[0], band["y_range"][None] - POINT[1]) > 0.3
+        return 20.0 * np.log10(np.nan_to_num(band["magnitude"])[away].max())
+
+    @classmethod
+    def setUpClass(cls):
+        cls.expected_far_db = cls.far_db(composite(cls.circle, field(cls.circle, FREQUENCY, ((*POINT, 1.0),))))
+
+    def check(self, missing, notes=1, **options):
+        samples = field(self.circle, FREQUENCY, ((*POINT, 1.0),))
+        samples[missing] = np.nan
+        band = composite(self.circle, samples, **options)
+        self.assertAlmostEqual(self.far_db(band), self.expected_far_db, delta=0.5)
+        self.assertAlmostEqual(level_db(band), 0.0, delta=0.2)
+        self.assertEqual(len(band["isar_metadata_notes"]), notes)
+        np.testing.assert_allclose(band["az_values"][[0, -1]], self.circle[[0, -1]])
+        used = {index for look in band["composite_sublooks"] for index in look["source_indices"]}
+        self.assertFalse(used & set(np.flatnonzero(missing)))
         self.assertEqual(band["composite"], len(band["composite_sublooks"]))
-        self.assertIn("no measured phase", band["isar_metadata_notes"][0])
-        self.assertAlmostEqual(level_db(band), level_db(composite(self.circle, flash(self.circle, 0.0))), places=5)
+        return band
+
+    def test_a_point_stays_a_point(self):
+        for first, width in ((50.0, 8.0), (51.0, 15.0), (52.5, 30.0), (350.0, 9.0)):
+            with self.subTest(first=first, width=width):
+                band = self.check((self.circle >= first) & (self.circle < first + width))
+                self.assertRegex(band["isar_metadata_notes"][0], f"^{2 * width:g} of 721 selected azimuths have no")
+
+    def test_a_single_sample_between_two_gaps_is_left_out(self):
+        missing = (self.circle >= 50.0) & (self.circle < 80.0) & (self.circle != 65.0)
+        self.check(missing)
+
+    def test_a_flash_at_the_seam_keeps_its_level(self):
+        samples = flash(self.circle, 0.0)
+        expected = level_db(composite(self.circle, samples))
+        samples[(self.circle > 100.0) & (self.circle < 117.0)] = np.nan
+        self.assertAlmostEqual(level_db(composite(self.circle, samples)), expected, delta=0.7)
+
+    def test_only_samples_in_the_chosen_band_matter(self):
+        samples = field(self.circle, FREQUENCY, ((*POINT, 1.0),))
+        gap = (self.circle >= 50.0) & (self.circle < 80.0)
+        samples[np.ix_(gap, FREQUENCY > 9.6e9)] = np.nan
+        band = composite(self.circle, samples, frequency_indices=np.flatnonzero(FREQUENCY > 9.6e9).tolist())
+        self.assertIn("60 of 721", band["isar_metadata_notes"][0])
+
+    def test_no_data_at_all_is_refused(self):
+        with self.assertRaisesRegex(ValueError, "phase"):
+            composite(self.circle, np.full((len(self.circle), len(FREQUENCY)), np.nan + 0j))
 
 
 if __name__ == "__main__":

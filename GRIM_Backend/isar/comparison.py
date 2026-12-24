@@ -55,16 +55,33 @@ def comparison_issues(first_manifest, first_band, second_manifest, second_band):
     aza, azb = np.asarray(first_band.get('az_values', [])), np.asarray(second_band.get('az_values', []))
     if not aza.size or aza.shape != azb.shape or not np.allclose(aza, azb, rtol=0, atol=1e-8):
         issues.append('Different acquired angular apertures')
-    for key in ('phase_reference', 'polarization_basis', 'amplitude_convention',
-                'complex_field_domain', 'phase_center_xyz_m'):
-        def value(source):
-            return source.get('metadata', {}).get(key, source.get('units', {}).get(key))
-        if value(sa) != value(sb):
+    for key in ('phase_reference', 'amplitude_convention', 'complex_field_domain', 'phase_center_xyz_m'):
+        if _declared(sa, key) != _declared(sb, key):
             issues.append(f'Different declared {key.replace("_", " ")}')
+    bases = _polarization_bases(sa, sb)
+    if all(bases) and bases[0] != bases[1]:
+        issues.append('Different declared polarization basis')
     for key in ('rcs_linear_quantity', 'rcs_log_unit'):
         if sa.get('units', {}).get(key) != sb.get('units', {}).get(key):
             issues.append(f'Different source {key.replace("_", " ")}')
     return list(dict.fromkeys(issues))
+
+
+def _declared(source, key):
+    return source.get('metadata', {}).get(key, source.get('units', {}).get(key))
+
+
+def _polarization_bases(*sources):
+    return [str(_declared(source, 'polarization_basis') or '').strip() for source in sources]
+
+
+def comparison_notes(first_manifest, second_manifest):
+    """Assumptions that do not prevent a comparison but belong with its result."""
+    bases = _polarization_bases(first_manifest.get('source', {}), second_manifest.get('source', {}))
+    if any(bases) and not all(bases):
+        return [f'Only one image declares its polarization basis ({bases[0] or bases[1]}); '
+                'the other is assumed to use the same one']
+    return []
 
 
 def _ordered(band):
@@ -133,6 +150,7 @@ def compare_images(first_manifest, first_band, second_manifest, second_band, *, 
             'resampled': not same, 'resampling': 'linear intensity on A overlap grid' if not same else 'none',
             'units': 'image intensity dB', 'floor_db': -120.,
             'statistics': roi_statistics(delta),
+            'notes': comparison_notes(first_manifest, second_manifest),
             'quality_note': 'Interpret differences with each image coverage and PSF. Calibration provenance remains in the source manifests.'}
 
 

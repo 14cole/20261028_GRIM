@@ -40,14 +40,14 @@ def domain_values(dataset, selection, domain, field_reader=None):
     return values
 
 
-def _population_reader(dataset, domain, axes, field_reader=None):
+def _population_reader(dataset, domain, axes, field_reader=None, *, once=True):
     """Read ``domain_values`` with each azimuth direction counted once.
 
     When azimuth is reduced, a repeated direction (0 and 360) is blanked
-    wherever its first sample is present.
+    wherever its first sample is present. ``once=False`` keeps both samples.
     """
     pairs = ()
-    if 0 in axes:
+    if 0 in axes and once:
         try:
             pairs = tuple(zip(*repeated_directions(dataset.azimuths, azimuth_period(dataset))))
         except ValueError:
@@ -243,7 +243,7 @@ def reduce_dataset(dataset, domain, axes, statistic, percentile=50., *, interpol
     result_dtype = np.asarray(reducer(np.ones(1, dtype=dtype), *args, **kwargs)).dtype
     result = allocate_result(reduced_shape, result_dtype)
     population_size = math.prod(dataset.shape[axis] for axis in axes)
-    read = _population_reader(dataset, domain, axes, field_reader)
+    read = _population_reader(dataset, domain, axes, field_reader, once=statistic not in {"min", "max"})
     # Small populations stay vectorized across independent outputs. Larger
     # ones stream even when the complete reduction produces only one scalar.
     if population_size <= BLOCK_CELLS:

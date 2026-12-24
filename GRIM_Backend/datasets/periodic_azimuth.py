@@ -7,6 +7,9 @@ Azimuth is a direction, so angles one turn apart are the same direction.
 * A difference is the shortest way round.
 * A direction stored twice, such as 0 and 360, counts once. The first stored
   sample is used; the repeat only fills cells that the first one is missing.
+  Maximum and minimum look at both samples, so neither can hide an extreme.
+* An axis longer than one turn is a sweep that passes directions again. Every
+  look counts there.
 
 Stored coordinates are never changed. Values, bounds and ``period`` share one
 unit: 360 for degrees or 2 pi for radians.
@@ -22,7 +25,8 @@ def azimuth_period(dataset) -> float:
 
 
 def tolerance(period: float) -> float:
-    return 1e-9 * period
+    """1e-6 rad in either unit, so a closing 6.283185 rad is one full turn."""
+    return 1e-6 / (2 * np.pi) * period
 
 
 def unwrap(values, center, period=360.):
@@ -42,13 +46,15 @@ def interval_width(start, stop, period=360.) -> float:
     return float(np.mod(stop - start, period))
 
 
-def in_interval(values, start, stop, period=360., *, closed=True, tol=None):
+def in_interval(values, start, stop, period=360., *, closed=True, tol=None, by_position=False):
     """Mask the angles whose direction lies from ``start`` up to ``stop``.
 
     The closing repeat of a revolution is a second copy of one direction. For
-    0 to 10, a stored 0 is selected and a stored 360 is not. An axis longer
-    than one turn holds positions, not directions; increasing bounds then
-    select by coordinate.
+    0 to 10, a stored 0 is selected and a stored 360 is not.
+
+    A crop cuts out a stretch of the sweep. With ``by_position``, increasing
+    bounds on an axis longer than one turn select stored coordinates, so 370
+    to 380 does not also return 10 to 20.
     """
     values = np.asarray(values, float)
     tol = tolerance(period) if tol is None else tol
@@ -56,7 +62,7 @@ def in_interval(values, start, stop, period=360., *, closed=True, tol=None):
     before_stop = (lambda offset, width: offset <= width + tol) if closed else (
         lambda offset, width: offset < width - tol)
     literal = finite & (values >= start - tol) & before_stop(values - start, stop - start)
-    if start <= stop and finite.any() and np.ptp(values[finite]) > period + tol:
+    if by_position and start <= stop and finite.any() and np.ptp(values[finite]) > period + tol:
         return literal
     width = interval_width(start, stop, period)
     if width >= period:
@@ -69,13 +75,14 @@ def in_interval(values, start, stop, period=360., *, closed=True, tol=None):
     return selected
 
 
-def _pairs(values, period, tol=None):
+def _pairs(values, period, tol=None, every_turn=False):
     """Positions of (repeat, first) samples that share one direction."""
     values = np.asarray(values, float)
     tol = tolerance(period) if tol is None else tol
     none = np.empty(0, int), np.empty(0, int)
     positions = np.flatnonzero(np.isfinite(values))
-    if positions.size < 2 or np.ptp(values[positions]) < period - tol:
+    span = np.ptp(values[positions]) if positions.size else 0.
+    if span < period - tol or (span > period + tol and not every_turn):
         return none
     angle = np.mod(values[positions] - values[positions].min() + tol, period)
     order = np.argsort(angle, kind='stable')
@@ -87,14 +94,18 @@ def _pairs(values, period, tol=None):
     return ordered[repeat], first[group][repeat]
 
 
-def repeated_directions(values, period=360.):
-    """``(repeats, firsts)``: positions storing a direction that is stored earlier."""
-    return _pairs(values, period)
+def repeated_directions(values, period=360., *, every_turn=False):
+    """``(repeats, firsts)``: positions storing a direction that is stored earlier.
+
+    An axis longer than one turn has none unless ``every_turn`` asks for them,
+    as an image aperture does: it needs one sample per angle.
+    """
+    return _pairs(values, period, every_turn=every_turn)
 
 
-def distinct_directions(values, period=360.):
+def distinct_directions(values, period=360., *, every_turn=False):
     """Positions of the first sample stored for each direction, in stored order."""
-    return np.setdiff1d(np.arange(len(values)), repeated_directions(values, period)[0])
+    return np.setdiff1d(np.arange(len(values)), repeated_directions(values, period, every_turn=every_turn)[0])
 
 
 def count_once(samples, azimuths, period=360., *, valid=None):
@@ -113,14 +124,50 @@ def count_once(samples, azimuths, period=360., *, valid=None):
     return samples
 
 
-def interval_order(values, start, stop, period=360., *, tol=None):
+def repeat_note(dataset, azimuths=slice(None), elevations=slice(None), frequencies=slice(None),
+                polarizations=slice(None)) -> str:
+    """Say when a direction stored twice holds two levels, otherwise ``""``.
+
+    Selections are indices. Levels more than 40 dB below the strongest sample
+    of the two looks are treated as equal, and so are 0.1 dB.
+    """
+    try:
+        period = azimuth_period(dataset)
+    except ValueError:
+        return ""  # unknown angular unit: no period to compare with
+    rows = np.arange(len(dataset.azimuths))[azimuths]
+    others = [np.arange(size)[chosen] for size, chosen in
+              zip(dataset.shape[1:], (elevations, frequencies, polarizations))]
+    worst, pair = 0.1, None
+    for repeat, first in zip(*repeated_directions(np.asarray(dataset.azimuths, float)[rows], period)):
+        power = np.asarray(dataset.power[np.ix_(rows[[first, repeat]], *others)], float)
+        power = power[:, np.all(np.isfinite(power) & (power >= 0.), axis=0)]
+        if power.size and power.max() > 0.:
+            level = 10. * np.log10(np.maximum(power, 1e-4 * power.max()))
+            difference = float(np.max(np.abs(level[1] - level[0])))
+            if difference > worst:
+                worst, pair = difference, dataset.azimuths[rows[[first, repeat]]]
+    if pair is None:
+        return ""
+    unit = str((dataset.units or {}).get("azimuth", "deg"))
+    return (f"Azimuths {pair[0]:.7g} and {pair[1]:.7g} {unit} are one direction but differ by up to {worst:.2g} dB. "
+            f"Averages and percentiles use {pair[0]:.7g}; maximum and minimum use both.")
+
+
+def range_text(start, stop, looks, unit="deg") -> str:
+    """Describe the looks that an azimuth range kept and the way it runs."""
+    through = " through the seam" if stop < start else ""
+    return f"{start:.7g} up to {stop:.7g} {unit}{through}, {looks} look{'' if looks == 1 else 's'}"
+
+
+def interval_order(values, start, stop, period=360., *, tol=None, by_position=False):
     """Selected positions in travel order from ``start``, each direction once.
 
     Also returns their angles continued through the seam from ``start``.
     """
     values = np.asarray(values, float)
     tol = tolerance(period) if tol is None else tol
-    selected = np.flatnonzero(in_interval(values, start, stop, period, tol=tol))
+    selected = np.flatnonzero(in_interval(values, start, stop, period, tol=tol, by_position=by_position))
     offsets = np.maximum(np.mod(values[selected] - start + tol, period) - tol, 0.)
     order = np.argsort(offsets, kind='stable')
     if order.size:

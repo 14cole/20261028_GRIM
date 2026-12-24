@@ -754,6 +754,9 @@ class GridCombineMixin:
         else:
             base_history = str(ref.history or "").strip()
             output_extra = scalar_convention_extra()
+        translation = ref._shared_phase_center_translation(grids)
+        if translation is not None:
+            output_extra["phase_center_translation_json"] = translation
         if metadata_assumptions:
             output_extra["merge_metadata_assumption_json"] = json.dumps(
                 {
@@ -974,6 +977,9 @@ class GridCombineMixin:
             normalized = {canonicalize(value) for value in nonblank}
             if len(normalized) == 1:
                 preserved_scalar_extra[key] = nonblank[0]
+        translation = ref._shared_phase_center_translation(grids)
+        if translation is not None:
+            preserved_scalar_extra["phase_center_translation_json"] = translation
 
         if len(grids) == 1:
             az_union = np.array(ref.azimuths, copy=True)
