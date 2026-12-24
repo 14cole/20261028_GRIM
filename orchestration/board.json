@@ -3,16 +3,13 @@
   "owner": "14cole",
   "issue": 81,
   "orchestrator": "session_01YC27BySNZF5STHbhBWsmgS",
-  "updated": "2026-12-24 00:31 UTC",
-  "published": "aa9f03436ebe9cb2863dc6b22a7446990c955930b1f53fd04b637edc1f1e6bbd",
+  "updated": "2026-12-24 04:06 UTC",
+  "published": "d35177d9cab4301f23d2bac6ab846cf1178b11c466254bd3c2f9fbf41eae32b3",
   "main": {
-    "sha": "9031e3af37857db4cd78c330b57722d0f03885a4",
-    "checks": "All 21 GHOST test files pass on it, on Windows and Linux. Checks for the other tabs are being built."
+    "sha": "796aa27a4aee2dd3b2f901f3d8c57a939ded6651",
+    "checks": "All tests pass on it, on Windows and Linux. So do 11 checks with independent answers, one for each tab and solver and one that follows data from FREDDY to a slide. **One open fault, older than these updates:** on Windows the program sometimes crashes while it opens a file (3 of 24 runs of the PPT check). The cause is being traced."
   },
-  "owner_questions": [
-    "**UPD-014: may the separate Wing / fin section expansion tool go?** Wings are now parts of the vehicle: drawn, saved and built with it. To add a wing to an existing result, choose that file as the body. The angle step is now chosen automatically and can no longer be typed. Recommended: yes.",
-    "**UPD-013: may GHOST's body-of-revolution solver keep its wider azimuth rule?** It then also accepts −180 to 180. A list that holds both 0 and 360 stores that look twice, so a plain average counts it twice. Recommended: keep it."
-  ],
+  "owner_questions": [],
   "enrolled": [
     {
       "session": "FMM investigation, session_01YC27Bx1cWBrmtz5zuRtV9n",
@@ -58,8 +55,8 @@
       "session": "PPT tab, session_01YC27C1qqFzfQfMrMZYAsyS",
       "branch": "claude/friendly-knuth-08ztft",
       "sha": "3284cd3e55ab790ad7b243f24c4a4539bd0297a5",
-      "state": "In review",
-      "next": "Two independent reviews, then the combined checks",
+      "state": "Changes requested",
+      "next": "One fault to fix first and four corrections. [Review](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/UPD-001/README.md)",
       "comment": 8013249841,
       "base": "9031e3af37857db4cd78c330b57722d0f03885a4"
     },
@@ -70,10 +67,12 @@
       "session": "FREDDY tab, session_01YC27Bz41BujHRkiN8xpFTc",
       "branch": "claude/confident-hypatia-i1019o",
       "sha": "5397bf90cf11b38fc149d122ceeac4fdec7fb3be",
-      "state": "In review",
-      "next": "Two independent reviews, then the combined checks",
+      "state": "Merged",
+      "next": "",
       "comment": 8013266055,
-      "base": "9031e3af37857db4cd78c330b57722d0f03885a4"
+      "base": "9031e3af37857db4cd78c330b57722d0f03885a4",
+      "merge": "21f8d984212e2a8f8858df0ee8497bdce74ca673",
+      "merged_on": "2026-12-24"
     },
     {
       "id": "UPD-003",
@@ -82,10 +81,12 @@
       "session": "FREDDY tab, session_01YC27Bz41BujHRkiN8xpFTc",
       "branch": "claude/confident-hypatia-i1019o",
       "sha": "967752d3bf8aac2272fa887cd2483734db51201a",
-      "state": "In review",
-      "next": "Two independent reviews, then the combined checks",
+      "state": "Merged",
+      "next": "",
       "comment": 8013266833,
-      "base": "9031e3af37857db4cd78c330b57722d0f03885a4"
+      "base": "9031e3af37857db4cd78c330b57722d0f03885a4",
+      "merge": "796aa27a4aee2dd3b2f901f3d8c57a939ded6651",
+      "merged_on": "2026-12-24"
     },
     {
       "id": "UPD-004",
@@ -94,8 +95,8 @@
       "session": "FREDDY tab, session_01YC27Bz41BujHRkiN8xpFTc",
       "branch": "claude/confident-hypatia-i1019o",
       "sha": "a12f4f5204185f8fed06252379e189585cf15cc5",
-      "state": "In review",
-      "next": "Two independent reviews, then the combined checks",
+      "state": "Changes requested",
+      "next": "[Review](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/UPD-002_to_007/README.md), points 4 to 9",
       "comment": 8013267562,
       "base": "9031e3af37857db4cd78c330b57722d0f03885a4"
     },
@@ -106,8 +107,8 @@
       "session": "FREDDY tab, session_01YC27Bz41BujHRkiN8xpFTc",
       "branch": "claude/confident-hypatia-i1019o",
       "sha": "f226873dd84b775d9d8e31a217c0afb3c9ecaa66",
-      "state": "In review",
-      "next": "Two independent reviews, then the combined checks",
+      "state": "Approved",
+      "next": "Waits for UPD-004, which it builds on",
       "comment": 8013268280,
       "base": "9031e3af37857db4cd78c330b57722d0f03885a4"
     },
@@ -118,8 +119,8 @@
       "session": "FREDDY tab, session_01YC27Bz41BujHRkiN8xpFTc",
       "branch": "claude/confident-hypatia-i1019o",
       "sha": "45773a3d4ddb9c10602e2409a3b7e8e01e03356e",
-      "state": "In review",
-      "next": "Two independent reviews, then the combined checks",
+      "state": "Changes requested",
+      "next": "[Review](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/UPD-002_to_007/README.md), points 10 and 11",
       "comment": 8013269075,
       "base": "9031e3af37857db4cd78c330b57722d0f03885a4"
     },
@@ -130,8 +131,8 @@
       "session": "FREDDY tab, session_01YC27Bz41BujHRkiN8xpFTc",
       "branch": "claude/confident-hypatia-i1019o",
       "sha": "47739329bc86ce8fa88a2bacf2b03e07f634eae2",
-      "state": "In review",
-      "next": "Two independent reviews, then the combined checks",
+      "state": "Changes requested",
+      "next": "[Review](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/UPD-002_to_007/README.md), points 1 to 3",
       "comment": 8013269842,
       "base": "9031e3af37857db4cd78c330b57722d0f03885a4"
     },
@@ -141,10 +142,10 @@
       "title": "Fast multipole research study, no application change",
       "session": "FMM investigation, session_01YC27Bx1cWBrmtz5zuRtV9n",
       "branch": "claude/elegant-johnson-glw64q",
-      "sha": "c154fe208aa3afaf7ceaea35c605a61ba2da9705",
+      "sha": "7cf798eba3e334b7acb67c44aceeca4dbbc2cbf1",
       "state": "In review",
-      "next": "Two independent reviews, then the combined checks",
-      "comment": 8013321286,
+      "next": "Corrections accepted. Last tests, then the merge",
+      "comment": 8019746131,
       "base": "9031e3af37857db4cd78c330b57722d0f03885a4"
     },
     {
@@ -155,7 +156,7 @@
       "branch": "claude/great-wozniak-0th2pz",
       "sha": "f17b069c89407307e4e44a521f2fbb07c5d6d35f",
       "state": "In review",
-      "next": "Two independent reviews, then the combined checks",
+      "next": "Both reviews done, the result is being written up",
       "comment": 8013335790,
       "base": "9031e3af37857db4cd78c330b57722d0f03885a4"
     },
@@ -167,7 +168,7 @@
       "branch": "claude/great-wozniak-0th2pz",
       "sha": "2f07c3aa24969dcd26c9299115a6825f5f016a08",
       "state": "In review",
-      "next": "Two independent reviews, then the combined checks",
+      "next": "First review done, second review running",
       "comment": 8013336914,
       "base": "9031e3af37857db4cd78c330b57722d0f03885a4"
     },
@@ -179,7 +180,7 @@
       "branch": "claude/great-wozniak-0th2pz",
       "sha": "857c83a0b76c1e26f6f0332dfe17cad34860a5e7",
       "state": "In review",
-      "next": "Two independent reviews, then the combined checks",
+      "next": "First review done, second review running",
       "comment": 8013337969,
       "base": "9031e3af37857db4cd78c330b57722d0f03885a4"
     },
@@ -191,7 +192,7 @@
       "branch": "claude/great-wozniak-0th2pz",
       "sha": "c303cb32b0f3fbd34e238dd0a83a2313548809ea",
       "state": "In review",
-      "next": "Two independent reviews, then the combined checks",
+      "next": "First review done, second review running",
       "comment": 8013339080,
       "base": "9031e3af37857db4cd78c330b57722d0f03885a4"
     },
@@ -203,7 +204,7 @@
       "branch": "claude/youthful-gates-63eksi",
       "sha": "3297a45cdcc2a6ac5d74baa93b0ea93766cb6cbb",
       "state": "In review",
-      "next": "Two independent reviews, then the owner’s answer above",
+      "next": "First review done, second review running",
       "comment": 8013589313,
       "base": "9031e3af37857db4cd78c330b57722d0f03885a4"
     },
@@ -215,7 +216,7 @@
       "branch": "claude/youthful-gates-63eksi",
       "sha": "4aa958a77f2858c17e4576e0d4316badf2d2fad1",
       "state": "In review",
-      "next": "Two independent reviews, then the owner’s answer above",
+      "next": "First review done, second review running",
       "comment": 8013590473,
       "base": "9031e3af37857db4cd78c330b57722d0f03885a4"
     }
@@ -224,7 +225,7 @@
     {
       "area": "GHOST 2-D, relaxed tolerance",
       "branch": "claude/eloquent-heisenberg-g6ymmw",
-      "sha": "fc91a36ec479f81e18ce95ba9a4b16c010146003",
+      "sha": "ea2ee9244c2ac75d5c38cd6ecf4e5f4460b3582d",
       "overlap": "Changes the 2-D solver, which BoR, Assembly and cluster runs also call"
     }
   ],
@@ -249,11 +250,15 @@
     8013344377,
     8013368319,
     8013589313,
-    8013590473
+    8013590473,
+    8019746131,
+    8019771845
   ],
   "owner_decisions": [
     "UPD-002: FREDDY refuses oblique TE through a magnetic directional layer and explains why (2026-12-23).",
     "UPD-004: impedance exports add the extra frequency rows by default, and a checkbox turns them off (2026-12-23).",
-    "UPD-009: masks drawn on old mirrored vehicle-frame images are refused with a request to redraw them (2026-12-23)."
+    "UPD-009: masks drawn on old mirrored vehicle-frame images are refused with a request to redraw them (2026-12-23).",
+    "UPD-014: the separate Wing / fin section expansion tool goes, because wings are now parts of the vehicle (2026-12-24).",
+    "UPD-013: GHOST's body-of-revolution solver keeps the wider azimuth rule, −180 to 180 as well as 0 to 360 (2026-12-24)."
   ]
 }

@@ -9,6 +9,7 @@ result differs from it, if main has moved, or if an update is not Approved on th
 """
 import datetime
 import pathlib
+import re
 import subprocess
 import sys
 import tempfile
@@ -44,7 +45,8 @@ def main(names, tested, push):
         try:
             for update in updates:
                 git(folder, 'merge-base', '--is-ancestor', update['sha'], f"origin/{update['branch']}")
-                git(folder, 'merge', '--quiet', '--no-ff', '-m', f"Merge {update['id']}, {update['area']}: {update['title']}\n\n"
+                title = re.sub(r'^\d+ of \d+: ', '', update['title'])
+                git(folder, 'merge', '--quiet', '--no-ff', '-m', f"Merge {update['id']}, {update['area']}: {title}\n\n"
                     f"Reviewed on the integration board, #{state['issue']}.\n\n{TRAILERS}", update['sha'])
                 update['merge'] = git(folder, 'rev-parse', 'HEAD')
             tree = git(folder, 'rev-parse', 'HEAD^{tree}')

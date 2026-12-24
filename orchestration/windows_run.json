@@ -1,5 +1,5 @@
 {
- "suite": {"version": ["main", "UPD-012"], "part": ["probes"], "repeat": [12]},
+ "suite": {"version": ["main", "UPD-008"], "part": ["tests", "probes"]},
  "ghost": {"version": []},
- "only": "ppt"
+ "only": ""
 }
