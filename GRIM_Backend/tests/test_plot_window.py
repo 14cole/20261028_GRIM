@@ -108,6 +108,77 @@ class WindowTestCase(unittest.TestCase):
                 if getattr(line, "_grim_dataset_key", None) is not None]
 
 
+class AxisNumbers(WindowTestCase):
+    """Without a tick step an axis chooses its own numbers, also after it had a step."""
+
+    def setUp(self):
+        super().setUp()
+        self.set_auto_plot(False)
+        azimuth, frequency = np.arange(-20.0, 21.0), np.linspace(8.0, 12.0, 21)
+        turn = 40.0 * np.radians(azimuth)[:, None, None, None] * frequency[:, None]
+        for name, part in (("a", 0.5), ("b", 0.8)):
+            self.add(RcsGrid(azimuth, [-1.0, 0.0, 1.0], frequency, ["HH"],
+                             rcs=np.repeat(np.exp(1j * turn) + part, 3, axis=1),
+                             units={"azimuth": "deg", "elevation": "deg", "frequency": "GHz"}), name)
+        self.window.analysis_controls._sector_boxes = [
+            {"name": name, "azimuth_band": band, "frequency_band": (8.0e9, 12.0e9)}
+            for name, band in (("left", (-20.0, 0.0)), ("right", (0.0, 20.0)))]
+
+    def numbers(self):
+        window = self.window
+        self.settle()
+        window.plot_canvas.draw()
+        return [[label.get_text() for label in axis.get_ticklabels()]
+                for ax in window.plot_axes or [window.plot_ax] for axis in (ax.xaxis, ax.yaxis)]
+
+    def test_every_plot(self):
+        window = self.window
+        for name, rows, elevations in (
+                ("azimuth_rect", 2, 1), ("azimuth_polar", 2, 1), ("frequency", 2, 1), ("elevation_sweep", 2, 3),
+                ("cdf", 2, 1), ("sector_stats", 2, 1), ("range_freq", 1, 1), ("compare", 2, 1), ("delta_map", 2, 1),
+                ("waterfall", 1, 1), ("az_vs_range", 1, 1), ("isar_image", 1, 1), ("isar_composite", 1, 1)):
+            with self.subTest(name):
+                self.select(*range(rows))
+                window.list_pol.selectAll()
+                for listing, wanted in (
+                        (window.list_az, 20 if name in ("frequency", "elevation_sweep") else None),
+                        (window.list_freq, 10 if name in ("azimuth_rect", "azimuth_polar", "elevation_sweep",
+                                                          "compare") else None),
+                        (window.list_elev, None if elevations == 3 else 0)):
+                    listing.selectAll()
+                    if wanted is not None:
+                        listing.clearSelection()
+                        listing.item(wanted).setSelected(True)
+                getattr(window, f"_plot_{name}")()
+                self.settle()
+                self.assertEqual(window.last_plot_mode, name)
+                window._fit_both()
+                own = self.numbers()
+
+                def enter_steps():
+                    for axis in "xy":
+                        low, high, step = (getattr(window, f"spin_plot_{axis}{end}") for end in ("min", "max", "step"))
+                        step.setValue((high.value() - low.value()) / 7.3)
+                    self.assertNotEqual(self.numbers(), own)
+
+                enter_steps()
+                window.spin_plot_xstep.setValue(0.0)
+                window.spin_plot_ystep.setValue(0.0)
+                self.assertEqual(self.numbers(), own)
+                enter_steps()
+                window._fit_both()
+                if name == "azimuth_polar":  # Fit leaves the angles alone, so their step stays in its box.
+                    self.assertGreater(window.spin_plot_xstep.value(), 0.0)
+                    window.spin_plot_xstep.setValue(0.0)
+                self.assertEqual((window.spin_plot_xstep.value(), window.spin_plot_ystep.value()), (0.0, 0.0))
+                self.assertEqual(self.numbers(), own)
+                enter_steps()
+                window._fit_x()
+                window._fit_y()
+                window.spin_plot_xstep.setValue(0.0)
+                self.assertEqual(self.numbers(), own)
+
+
 class SliderCoordinates(WindowTestCase):
     def setUp(self):
         super().setUp()
