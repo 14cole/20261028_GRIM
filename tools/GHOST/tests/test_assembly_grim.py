@@ -53,7 +53,7 @@ except ImportError as error:
     raise unittest.SkipTest(f"GRIM with Qt is not available: {error}")
 
 from tests.test_assembly_features import (
-    BuildFiles, amplitude, as_conic, load, write_line_response, write_lines,
+    BuildFiles, amplitude, as_conic, box, load, write_line_response, write_lines, write_stl,
 )
 from ghost_backend.assembly import fields, workflow
 from ghost_backend.assembly.expand_wing_sections import expand_wing_sections
@@ -948,6 +948,106 @@ class PanelGuidance(BuildFiles):
 
     @property
     def canvas(self): return self.workspace.scene_canvas
+
+    def estimate_dialog(self):
+        from GRIM_Backend.assembly.body_estimate import BodyEstimateDialog
+        dialog = BodyEstimateDialog(
+            type(self.panel.surface_picker), parent=self.panel, **self.panel._body_estimate_entries())
+        self.addCleanup(dialog.deleteLater)
+        return dialog
+
+    def test_estimates_the_body_from_its_mesh(self):
+        panel = self.panel
+        self.assertIn("or estimate it from its mesh", self.next_step)
+        dialog = self.estimate_dialog()
+        self.assertEqual([control.text() for control in dialog.axes.values()], ["", "0:359:1", "0"])
+        for fill, wanted in (
+                (lambda: None, "surface mesh"),
+                (lambda: (dialog.mesh.set_path(str(self.dir / "box.stl")),
+                          dialog.mesh.editing_finished.emit()), "units of the mesh"),
+                (lambda: dialog.units.setCurrentIndex(dialog.units.findData("meters")), "Enter the frequencies"),
+                (lambda: dialog.axes["frequencies_ghz"].setText("3, x"), "frequencies cannot be read"),
+                (lambda: dialog.axes["frequencies_ghz"].setText("0"), "above 0 GHz")):
+            fill()
+            dialog.accept()
+            self.assertIn(wanted, dialog.error.text())
+            self.assertEqual(dialog.result(), 0)
+        self.assertEqual(dialog.output.path(), str(self.dir / "box_estimate.grim"))
+        dialog.axes["frequencies_ghz"].setText("3")
+        dialog.axes["azimuths_deg"].setText("0:330:30")
+        dialog.accept()
+        self.assertEqual(dialog.result(), 1)
+        # What was chosen for an earlier body does not carry over.
+        panel.nose_azimuth.setText("90")
+        panel.study_fields["study_frequencies_ghz"].setText("9")
+        panel.start_body_estimate(dialog.settings())
+        self.assertFalse(panel.estimate_body_button.isEnabled())
+        self.assertIn("Estimating the body", self.next_step)
+        self.wait()
+        body = self.dir / "box_estimate.grim"
+        self.assertEqual(panel.base_picker.path(), str(body))
+        self.assertEqual(panel.surface_picker.path(), str(self.dir / "box.stl"))
+        self.assertEqual(panel.surface_units.currentData(), "meters")
+        self.assertTrue(panel.shadow.isChecked())
+        self.assertEqual((panel.nose_azimuth.text(), panel.study_fields["study_frequencies_ghz"].text()), ("", ""))
+        self.assertIn("Estimated the body and saved box_estimate.grim.", panel.status_label.text())
+        self.assertEqual(panel.vehicle_parts()[0].label, "Body (estimate)")
+        self.assertIn("Estimated from the mesh box.stl: bare metal, one bounce. Not a solver result.",
+                      panel.body_response_summary.text())
+        # The next estimate starts from this one's grid, and asks before it replaces a file.
+        dialog = self.estimate_dialog()
+        self.assertEqual([control.text() for control in dialog.axes.values()], ["3", "0:330:30", "0"])
+        self.assertEqual((dialog.mesh.path(), dialog.units.currentData(), dialog.output.path()),
+                         (str(self.dir / "box.stl"), "meters", str(body)))
+        with mock.patch("GRIM_Backend.assembly.body_estimate.QMessageBox.question",
+                        return_value=QMessageBox.StandardButton.No) as asked:
+            dialog.accept()
+        self.assertEqual((asked.call_count, dialog.result()), (1, 0))
+        # The saved vehicle is marked too, here and in Results.
+        panel.build_button.click()
+        self.wait()
+        self.assertIn("Done", self.next_step)
+        self.assertIn("The vehicle is an estimate too", panel.record_notes_label.text())
+        self.assertEqual(self.results._paths[0][1], "Body (estimate)")
+
+    def test_a_wing_in_the_estimated_mesh_stops_the_build(self):
+        panel = self.panel
+        wing = box((0.18, 0.12, 0.016)) + [0.31, -0.035, 0.0]
+        write_stl(self.dir / "winged.stl", np.concatenate([box(), wing]))
+        settings = dict(mesh=str(self.dir / "winged.stl"), units="meters", frequencies_ghz=(3.0,),
+                        azimuths_deg=tuple(np.arange(0.0, 360.0, 30.0)), elevations_deg=(0.0,),
+                        output_grim=str(self.dir / "winged.grim"))
+        panel.start_body_estimate(settings)
+        self.wait()
+        self.assertIn("1 thing to check", panel.status_label.text())
+        self.assertIn("Check: The body has inner corners", panel.body_response_summary.text())
+        self.units(panel.coordinate_units)
+        self.add_wing("Main")
+        panel.build_button.click()
+        self.wait()
+        self.assertRegex(panel.status_label.text(), "'Main' is already in the mesh .* count twice. Untick Use")
+        self.assertFalse(Path(panel.output_picker.path()).exists())
+        self.tick("Main", Qt.Unchecked)
+        panel.build_button.click()
+        self.wait()
+        self.assertTrue(Path(panel.output_picker.path()).exists())
+
+    def test_a_canceled_or_failed_estimate_changes_nothing(self):
+        panel = self.panel
+        settings = dict(mesh=str(self.dir / "box.stl"), units="meters", frequencies_ghz=(3.0,),
+                        azimuths_deg=tuple(np.arange(0.0, 360.0, 0.25)), elevations_deg=(0.0, 10.0, 20.0),
+                        output_grim=str(self.dir / "stopped.grim"))
+        panel.start_body_estimate(settings)
+        panel.cancel_operation_button.click()
+        self.wait()
+        self.assertIn("canceled", panel.status_label.text())
+        self.assertEqual(self.estimate_dialog().settings(), settings)
+        (self.dir / "bad.stl").write_text("not a mesh")
+        panel.start_body_estimate(dict(settings, mesh=str(self.dir / "bad.stl")))
+        self.wait()
+        self.assertIn("bad.stl", panel.status_label.text())
+        self.assertEqual((panel.base_picker.path(), panel.surface_picker.path()), ("", ""))
+        self.assertFalse((self.dir / "stopped.grim").exists())
 
     def test_guides_from_an_empty_tab_to_a_saved_vehicle(self):
         panel = self.panel

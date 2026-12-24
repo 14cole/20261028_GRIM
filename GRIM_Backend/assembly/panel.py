@@ -1318,6 +1318,14 @@ if GUI_AVAILABLE:
                 "Units of the mesh file. They can differ from the vehicle's units."
             )
             body_form.addRow("Response file:", self.base_picker)
+            self.estimate_body_button = QPushButton("Estimate from mesh…", body_group)
+            self.estimate_body_button.setAutoDefault(False)
+            self.estimate_body_button.setToolTip(
+                "Make a response file from the body's surface mesh, when no solver result is "
+                "at hand. Bare metal, one bounce, with sharp edges."
+            )
+            self.estimate_body_button.clicked.connect(self._open_body_estimate)
+            body_form.addRow("", self.estimate_body_button)
             self.body_response_summary = QLabel(body_group)
             self.body_response_summary.setWordWrap(True)
             self.body_response_summary.setTextInteractionFlags(Qt.TextSelectableByMouse)
@@ -3028,7 +3036,8 @@ if GUI_AVAILABLE:
             self.body_response_summary.setText(
                 response_brief(self.body_response_summary.toolTip())
                 if values.base_grim else
-                "The clean body's response, from any solver."
+                "The clean body's response, from any solver. Without one, estimate it "
+                "from its mesh."
                 + (
                     " For wings on their own, leave this out and enter the frequencies "
                     "and angles under Checks and options." if wings_alone else ""
@@ -3252,7 +3261,7 @@ if GUI_AVAILABLE:
             issues = self._open_issues(
                 (service_ready, "GHOST feature backend",
                  "the GHOST backend is unavailable; repair the GRIM installation"),
-                (has_body or wings_alone, "Clean-body response", "choose the body's response file"),
+                (has_body or wings_alone, "Clean-body response", "choose the body's response file, or estimate it from its mesh"),
                 (len(missing_axes) < 3, "Clean-body response",
                  "choose the body's response file, or enter frequencies and angles for wings "
                  "on their own"),
@@ -3409,11 +3418,13 @@ if GUI_AVAILABLE:
         def request_cancel(self) -> None:
             """Request cooperative cancellation of validation or assembly."""
 
-            if self._active_kind not in {"preview", "build"} or self._worker is None:
+            if self._active_kind not in {"preview", "build", "estimate"} or self._worker is None:
                 return
             self._worker.request_cancel()
             self.cancel_operation_button.setEnabled(False)
-            if self._active_kind == "preview":
+            if self._active_kind == "estimate":
+                self.operation_progress.setFormat("Canceling the estimate…")
+            elif self._active_kind == "preview":
                 self.operation_progress.setFormat("Canceling validation safely…")
                 self.status_changed.emit(
                     "Validation cancellation requested. Finishing the current safe "
@@ -4420,6 +4431,8 @@ if GUI_AVAILABLE:
                     self._set_next_step("Building the vehicle…", todo=False)
                 elif self._active_kind == "preview":
                     self._set_next_step("Checking the placements…", todo=False)
+                elif self._active_kind == "estimate":
+                    self._set_next_step("Estimating the body from its mesh…", todo=False)
                 self.scan_button.setEnabled(False)
                 self.input_preview_button.setEnabled(False)
                 self.preview_button.setEnabled(False)
@@ -4427,13 +4440,16 @@ if GUI_AVAILABLE:
                 self.save_recipe_button.setEnabled(False)
                 self._style_build_button()
                 self.operation_progress.setVisible(True)
-                if self._active_kind in {"preview", "build"}:
+                if self._active_kind in {"preview", "build", "estimate"}:
                     self.operation_progress.setRange(0, 100)
                     self.operation_progress.setValue(0)
                     if self._active_kind == "preview":
                         self.operation_progress.setFormat(
                             "0% · Checking Assembly inputs"
                         )
+                        self.cancel_operation_button.setText("Cancel")
+                    elif self._active_kind == "estimate":
+                        self.operation_progress.setFormat("0% · Reading the mesh")
                         self.cancel_operation_button.setText("Cancel")
                     else:
                         self.operation_progress.setFormat("0% · Preparing assembly")
@@ -4488,6 +4504,7 @@ if GUI_AVAILABLE:
                 "binding_write": "Writing and integrity-checking reviewed body binding…",
                 "preview": "Checking the placements…",
                 "build": "Building the vehicle…",
+                "estimate": "Estimating the body from its mesh…",
             }.get(kind)
             if status is not None:
                 self.status_changed.emit(status)
@@ -4495,7 +4512,7 @@ if GUI_AVAILABLE:
 
         @Slot(int, str)
         def _operation_progress(self, percent: int, message: str) -> None:
-            if self._active_kind not in {"preview", "build"}:
+            if self._active_kind not in {"preview", "build", "estimate"}:
                 return
             value = max(0, min(100, int(percent)))
             self.operation_progress.setRange(0, 100)
@@ -4657,6 +4674,8 @@ if GUI_AVAILABLE:
                 self._remember_surface_dimensions(preview_result)
                 self.preview_ready.emit(preview_result)
                 self._update_workflow_readiness()
+            elif kind == "estimate":
+                self._body_estimated(result)
             elif kind == "preview":
                 self._preview_is_current = True
                 self._show_validation_qa(result)

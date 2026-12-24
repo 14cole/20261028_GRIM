@@ -64,6 +64,7 @@ frequencies and angles are the ones the vehicle gets.
 | --- | --- |
 | BoR response with an embedded profile | Uses the embedded geometry for preview and placement checks. No separate mesh selection is required. |
 | Normal coherent 3-D GRIM response | Uses its existing frequency and angle grid. Choose the matching STL/facet mesh when there are points or lines to check against the skin, or when the body should hide parts behind it. |
+| No response yet, but a surface mesh | **Estimate from mesh** makes one; see below. |
 | Body without other parts | Builds the body alone, as a baseline. |
 | No body, only wings | Enter the frequencies and angles under **Checks and options**. |
 
@@ -98,6 +99,43 @@ metadata, registration, and optional strict-library validation remain active.
 
 **The body hides parts behind it** leaves out a point, line or wing where the body
 blocks the view. It is switched on when a mesh or a BoR body is chosen.
+
+### Estimate from mesh
+
+**Estimate from mesh** makes a body response from the surface mesh alone, for a
+first look at a shape that no solver has run yet. Choose the mesh, its units, the
+frequencies and angles, and where to save. The finished file becomes the body's
+response, with the nose at azimuth 0 and the same mesh for placing parts. It is
+marked as an estimate in the parts list, in the results, and in every vehicle built
+from it.
+
+It counts what the bare-metal skin reflects once, which parts of the body hide
+others, and sharp edges, where the skin turns by more than 30 degrees. Against exact
+solutions of bare round bodies, 6 to 20 wavelengths long, the average level differs by:
+
+| Look | Average difference |
+| --- | --- |
+| Side, tail, and between nose and side | Up to about 0.5 dB |
+| Between side and tail | Up to about 2 dB |
+| Within 30 degrees of the nose | Up to about 3 dB |
+
+Single looks differ more, above all in the dips between peaks.
+
+These are left out, so the real return is higher where they matter:
+
+- Bounces between faces: wing against fuselage, tail corners, ducts and inlets.
+- Grooves and gaps. Add those as line features, which use their own 2-D solution.
+- Waves that creep or travel along the skin. They matter most nose-on, and for
+  bodies shorter than about 5 wavelengths.
+- Coatings and anything that is not metal.
+
+The mesh must be the whole outer skin, closed, and fine enough that flat triangles
+follow the curved skin. The tab says up to which frequency it is, and lists holes
+and inner corners under the response file.
+
+A wing, fin or store that the mesh contains is part of the estimate. Adding that wing
+as a part as well would count it twice, so the build stops and says so. To use its 2-D
+sections instead, estimate the body from a mesh without the wing.
 
 ## Wings and fins
 

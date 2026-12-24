@@ -3957,6 +3957,7 @@ from ghost_backend.assembly.wings import (
     active_wings, bind_wings, expand_wing, wing_mesh_warnings, wing_record,
     wing_source_files,
 )
+from ghost_backend.assembly.mesh_estimate import estimate_is_unchanged, mesh_estimate_record
 from ghost_backend.assembly.preparation import (
     capture_assembly_sources,
     prepare_assembly_placements,
@@ -4243,8 +4244,20 @@ def prepare_feature_assembly(
             f"{sources.base.name} already contains sections added by Line Expansion. "
             "Any of these wings that it includes is counted twice."
         )
+    estimate = mesh_estimate_record(base_payload)
+    estimate_unchanged = estimate is not None and estimate_is_unchanged(
+        base_payload, estimate, sources.base.name)
+    if estimate is not None:
+        pre_validation_warnings.append(RecordNote(
+            f"The body response is an estimate from the mesh {estimate.get('mesh')}, not a "
+            "solver result: one bounce on bare metal. The vehicle is an estimate too."))
+    if estimate_unchanged and nose_azimuth is not None and not same_body_angle(
+            "axis_az_deg", nose_azimuth, 0.0):
+        raise ValueError(
+            f"{sources.base.name}: Nose azimuth {nose_azimuth:g} deg does not fit this "
+            "estimate, which has the nose at azimuth 0. Leave Nose azimuth blank.")
     nose_azimuth_source = (
-        "body file" if embedded_grid is not None or recorded is not None
+        "body file" if embedded_grid is not None or recorded is not None or estimate_unchanged
         else "assumed" if nose_azimuth is None
         else "stated"
     )
@@ -4266,6 +4279,25 @@ def prepare_feature_assembly(
 
     _subset_payload, grid = exact_assembly_subset({key: base_payload[key] for key in ("frequencies", "azimuths", "elevations")}, grid)
     del _subset_payload
+
+    estimated_from_this_mesh = False
+    if estimate is not None and sources.surface_path is not None:
+        estimated_from_this_mesh = (
+            estimate.get("mesh_sha256") == sources.prepared_source_sha256[str(sources.surface_path)])
+        if not estimated_from_this_mesh:
+            pre_validation_warnings.append(
+                f"The body response was estimated from another mesh ({estimate.get('mesh')}) than "
+                f"{Path(sources.surface_path).name}. Parts are placed on the chosen mesh. Choose "
+                "the mesh of the estimate, or estimate the body again.")
+        elif sources.surface_scale != scale_for(estimate["mesh_units"]):
+            raise ValueError(
+                f"The body was estimated with its mesh in {estimate['mesh_units']}, but the mesh "
+                f"units are now {request.surface_units}. Use the same units, or estimate the "
+                "body again.")
+    elif estimate is not None and wings_selected:
+        pre_validation_warnings.append(
+            "Choose the mesh that the body was estimated from as its surface mesh. Without it, "
+            "a wing that is already in that mesh is not noticed and counts twice.")
 
     placements = prepare_assembly_placements(
         request, sources, embedded_grid=embedded_grid, grid=grid, profile=profile,
@@ -4329,7 +4361,7 @@ def prepare_feature_assembly(
             }
             if request.require_feature_manifests:
                 raise ValueError(message)
-            if not unfit_binding:
+            if not (unfit_binding or estimated_from_this_mesh):
                 pre_validation_warnings.append(RecordNote(
                     "The body file and its mesh are taken to share units, axes and origin. "
                     "Nothing in the files states it."))
@@ -4461,7 +4493,13 @@ def prepare_feature_assembly(
             validation_warnings.extend(wing_mesh_warnings(
                 name, expansion, blockers, shadow=occluder is not None,
                 cancel_check=cancel_check))
-            record["already_in_body_mesh"] = bool(expansion.in_mesh(blockers).contained.any())
+            contained = bool(expansion.in_mesh(blockers).contained.any())
+            record["already_in_body_mesh"] = contained
+            if contained and estimated_from_this_mesh:
+                raise ValueError(
+                    f"Wing '{name}' is already in the mesh that the body response was estimated "
+                    "from, so it would count twice. Untick Use on the wing. To count its 2-D "
+                    "sections instead, estimate the body from a mesh without this wing.")
 
     assembly_workload = _prepared_assembly_workload(
         grid,

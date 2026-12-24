@@ -565,12 +565,27 @@ from GRIM_Backend.assembly.values import (
 
 
 
+_ESTIMATED = "Estimated from the mesh"
+
+
+def _mesh_estimate_record(value):
+    """What ``ghost_backend.assembly.mesh_estimate`` stored with a body that it estimated."""
+
+    try:
+        record = json.loads(str(value))
+    except ValueError:
+        return None
+    return record if (
+        isinstance(record, dict) and record.get("schema") == "ghost.assembly.mesh-estimate.v1"
+    ) else None
+
+
 @lru_cache(maxsize=64)
 def _response_summary_cached(path, size, modified):
     import numpy as np
     fields = {}
     with zipfile.ZipFile(path) as archive:
-        for key in ("azimuths", "elevations", "frequencies", "polarizations", "units", "phase_reference", "amplitude_convention", "amplitude_version", "complex_field_domain", "time_convention", "feature_library_manifest_json"):
+        for key in ("azimuths", "elevations", "frequencies", "polarizations", "units", "phase_reference", "amplitude_convention", "amplitude_version", "complex_field_domain", "time_convention", "feature_library_manifest_json", "component_provenance_json"):
             try:
                 member = archive.getinfo(key+".npy")
             except KeyError:
@@ -578,6 +593,9 @@ def _response_summary_cached(path, size, modified):
             if member.file_size <= 512*1024:
                 fields[key] = np.load(io.BytesIO(archive.read(member)), allow_pickle=False)
     parts = []
+    estimate = _mesh_estimate_record(fields.get("component_provenance_json"))
+    if estimate is not None:
+        parts.append(f"{_ESTIMATED} {estimate.get('mesh', '')}: bare metal, one bounce. Not a solver result.")
     for key, label, unit in (("frequencies", "Frequency", " GHz"), ("azimuths", "Azimuth", "°"), ("elevations", "Elevation", "°")):
         values = np.asarray(fields.get(key, []), float).ravel()
         if len(values):
@@ -585,6 +603,8 @@ def _response_summary_cached(path, size, modified):
                          f"{label}: {values[0]:g} to {values[-1]:g}{unit} ({len(values):,})")
     channels = np.asarray(fields.get("polarizations", [])).ravel()
     parts.append("Channels: "+", ".join(map(str, channels)))
+    if estimate is not None:
+        parts.extend(f"Check: {text}" for text in estimate.get("warnings", ()))
     parts.append("Phase origin / frame: "+str(fields.get("phase_reference", "missing; validation required")))
     parts.append("Amplitude: "+str(fields.get("amplitude_convention", "missing; validation required")))
     if "amplitude_version" in fields:
@@ -622,6 +642,12 @@ def response_summary(path, *, base_dir=None):
         return summary
     except Exception as exc:
         return "Response summary unavailable: "+str(exc)
+
+
+def is_estimate(path, *, base_dir=None):
+    """Whether a body response was estimated from a mesh, here or in the vehicle it comes from."""
+
+    return bool(path) and response_summary(path, base_dir=base_dir).startswith(_ESTIMATED)
 
 
 def response_brief(summary):

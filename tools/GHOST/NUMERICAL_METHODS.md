@@ -996,6 +996,55 @@ reports it from 25% of the span, and reports a meshed wing that reaches past the
 For 11 meshes that contain the wing, among them swept, tapered, thicker and longer ones, the
 average level came within 0.6 dB of tracing the wing against a mesh without it.
 
+### Body estimate from a mesh
+
+`mesh_estimate.estimate_body_from_mesh` writes a body response from a surface mesh by
+physical optics with shadowing, plus the fringe field of sharp outer edges. With `d` the
+look direction, `N` the outward area vector of a triangle and `<>` the mean over it, the
+skin returns, in the amplitude convention of this package,
+
+```text
+F_vv = F_hh = -j*k/(2*pi) * sum over lit triangles of (N.d) * <exp(2j*k*d.r)>
+```
+
+The mean is evaluated in closed form, so flat faces need no refining. An edge is sharp
+where the outward skin turns by more than `SHARP_EDGE_DEG` = 30 degrees. With `t` its unit
+direction, `b` the angle between `t` and `d`, and `n*pi` the open angle outside the wedge,
+
+```text
+F_vv += 1/(2*pi) * integral [f*(t.v)^2 - g*(t.h)^2] / sin(b)^2 * exp(2j*k*d.r) dl
+F_hh += the same with v and h exchanged
+F_vh += 1/(2*pi) * integral (f + g)*(t.v)*(t.h) / sin(b)^2 * exp(2j*k*d.r) dl
+```
+
+`f` and `g` are Ufimtsev's backscatter coefficients: the diffraction of the wedge for the
+field along and across the edge, less what physical optics holds of it for each lit face.
+At the shadow edge of a face both parts are infinite and their difference is finite, so the
+look is moved by 2e-5 rad there. The angle across the edge is the one in the plane square
+to it, which is exact for an infinite wedge. Edges are the only source of cross-pol.
+
+Neighboring triangles are first turned to face the same side, and every closed part is
+turned outward by its volume. Triangles with the whole body behind their plane are never
+hidden. The others are cut to at most 1/80 of the body size, and each piece is lit when the
+ray from its middle is clear. Beyond 20,000 pieces, near pieces that face alike share a ray.
+Tracing 15 times more points changed the average level of a winged body by at most 0.13 dB.
+
+Largest error of the average level in VV and HH against `solve_monostatic_rcs_bor`, bare
+PEC, over the looks in each range (degrees, 0 is the nose):
+
+| Body | 0-30 | 30-75 | 75-105 | 105-150 | 150-180 |
+| --- | --- | --- | --- | --- | --- |
+| Cylinder, 6 wavelengths long | 0.1 dB | 0.2 dB | 0.3 dB | 0.2 dB | 0.1 dB |
+| Cone-cylinders, 7 to 14 wavelengths | 2.0 dB | 0.3 dB | 0.3 dB | 2.2 dB | 0.2 dB |
+| Pointed ogive body, 10 and 20 wavelengths | 2.8 dB | 0.4 dB | 0.2 dB | 0.9 dB | 0.2 dB |
+
+One bounce is counted. A body with a groove 0.2 wavelengths wide and deep read up to 7 dB
+low nose-on, so a groove belongs in a line feature, and one with an open duct at the tail up
+to 5 dB low. Creeping and traveling waves, coatings and concave edges are not included. The file is marked in
+`component_provenance_json` with the mesh's hash and units, the warnings, and a hash of the
+response. While that hash fits, the nose is known to be at azimuth 0, and an assembly with
+the same mesh refuses a wing part that the mesh contains.
+
 ### Conversion and historical compatibility
 
 `SeamCoefficients.convention` defaults to `native_2d_B`. Native 2-D file loaders
