@@ -1,0 +1,19 @@
+cases 69 | accepted dense 57 fmm 49 compressed 57
+dense accepts, fmm refuses ['fix_sheet', 'low_coat_0.001', 'low_pec_0.0001', 'low_pec_0.01', 'low_solo_0.0001', 'low_trio_0.0001', 'low_trio_0.001', 'low_trio_0.003']
+fmm accepts, dense refuses []
+all refuse ['cavity', 'contrast1000_120', 'contrast100_120', 'contrast400_120', 'loss2000', 'res_a', 'res_b', 'res_b_off', 'res_c', 'res_c_loss', 'res_c_off', 'res_d']
+fmm accepted vs dense: n 49 worst [(2.8441339491841375e-09, 'low_solo_0.001'), (3.688492621631419e-11, 'low_solo_0.01'), (4.937196952987826e-12, 'fix_test_duet_10'), (4.562959570129175e-12, 'null_HH_0')] above 1e-10 1 above 1e-6 0
+  gate off: n 12 [(3.4346013907549263e-09, 'res_d'), (8.00765270934446e-10, 'cavity'), (6.101516152714513e-10, 'res_c')]
+compressed accepted vs dense: n 57 worst [(8.24306040475507e-07, 'low_solo_0.0001'), (8.056904300569474e-08, 'low_trio_0.0001'), (5.733982080094682e-09, 'low_pec_0.0001'), (4.334762724624561e-09, 'fix_skew400')] above 1e-10 20 above 1e-6 0
+  gate off: n 12 [(1.032601407728242e-07, 'res_c'), (5.1598833313835257e-08, 'res_d'), (3.2472561019744353e-09, 'res_c_loss')]
+series compared 37 largest excess of FMM over dense (8.118427805015038e-13, 'low_coat_0.01') dense (0.001790976255282788, 'low_coat_0.001')
+series missing ['gapb_160', 'gapb_40', 'gapc_160', 'gapc_40', 'low_pec_0.0001', 'low_pec_0.01', 'low_trio_0.0001', 'low_trio_0.001', 'low_trio_0.003']
+series uncertainty max (1.3868382231281807e-08, 'null_VV_1')
+reported residual max (5.354486589498252e-12, 'fix_skew400')
+level (-20, 1) samples 30980 max dB 2.463966131705925e-08 low_solo_0.001 max degrees 1.1049770020777042e-07
+level (-40, -20) samples 1029 max dB 2.425322151446319e-10 trio_10ghz max degrees 2.780346800603821e-09
+level (-60, -40) samples 9 max dB 2.296979808986974e-10 fix_pebbles max degrees 2.1364887457543006e-09
+fmm exact zeros 0 non-finite 0
+dense exact zeros 0 non-finite 0
+compressed exact zeros 0 non-finite 0
+repeat identical True threads identical False
