@@ -6,6 +6,7 @@ Existing format-specific metadata and the Python replay recorder remain intact.
 from __future__ import annotations
 
 from contextvars import ContextVar
+import copy
 from functools import wraps
 import hashlib
 import inspect
@@ -22,6 +23,9 @@ import numpy as np
 
 OPERATION_PROVENANCE_KEY = "operation_provenance_json"
 _SCHEMA = "grim.operation-provenance.v1"
+# How Assembly marks a body response that it estimated from a mesh.
+_ESTIMATE_KEY = "component_provenance_json"
+_ESTIMATE_SCHEMA = "ghost.assembly.mesh-estimate."
 _ACTIVE_OPERATION = ContextVar("grim_dataset_operation", default=False)
 _SOURCE_IDENTITIES = weakref.WeakKeyDictionary()
 _IDENTITY_LOCK = Lock()
@@ -190,6 +194,28 @@ def _json_detail(extra, key):
         return None
 
 
+def _is_estimate(extra):
+    record = _json_detail(extra, _ESTIMATE_KEY)
+    return isinstance(record, dict) and str(record.get("schema", "")).startswith(_ESTIMATE_SCHEMA)
+
+
+def keep_estimate_mark(extra, sources):
+    """An estimate stays one: a result has the mark of the first estimate among its inputs."""
+    if not _is_estimate(extra):
+        for source in sources:
+            if _is_estimate(source.extra or {}):
+                extra[_ESTIMATE_KEY] = copy.deepcopy(source.extra[_ESTIMATE_KEY])
+                break
+    return extra
+
+
+def _sample_sources(operation, sources, outputs):
+    """The inputs whose samples are in each output; the others give only their axes."""
+    if operation == "overlap_many" and len(sources) == len(outputs):
+        return [[source] for source in sources]
+    return [sources[:1] if operation == "align_to" else sources for _output in outputs]
+
+
 def _effective_details(result, operation, parameters):
     # Bound defaults describe the public call; method-specific reports carry
     # its normalized values and computed choices (for example compensation
@@ -322,7 +348,10 @@ def dataset_operation(name):
                 result = function(*args, **kwargs)
             finally:
                 _ACTIVE_OPERATION.reset(token)
-            for output in _grids(result):
+            outputs = _grids(result)
+            for output, own in zip(outputs, _sample_sources(name, sources, outputs)):
+                if not any(output is source for source in sources):
+                    output.extra = keep_estimate_mark(dict(output.extra or {}), own)
                 _record(output, sources, name, parameters, source_metadata, active["effective_parameters"])
             return result
         return wrapped
