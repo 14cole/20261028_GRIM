@@ -97,8 +97,8 @@
       "session": "FREDDY tab, session_01YC27Bz41BujHRkiN8xpFTc",
       "branch": "claude/confident-hypatia-i1019o",
       "sha": "a12f4f5204185f8fed06252379e189585cf15cc5",
-      "state": "In review",
-      "next": "Corrections received. Checking them, then the merge",
+      "state": "Approved",
+      "next": "Merge",
       "comment": 8013267562,
       "base": "9031e3af37857db4cd78c330b57722d0f03885a4"
     },
@@ -110,7 +110,7 @@
       "branch": "claude/confident-hypatia-i1019o",
       "sha": "f226873dd84b775d9d8e31a217c0afb3c9ecaa66",
       "state": "Approved",
-      "next": "Waits for the corrections of UPD-004, which it builds on",
+      "next": "Merge",
       "comment": 8013268280,
       "base": "9031e3af37857db4cd78c330b57722d0f03885a4"
     },
@@ -121,8 +121,8 @@
       "session": "FREDDY tab, session_01YC27Bz41BujHRkiN8xpFTc",
       "branch": "claude/confident-hypatia-i1019o",
       "sha": "45773a3d4ddb9c10602e2409a3b7e8e01e03356e",
-      "state": "In review",
-      "next": "Corrections received. Checking them, then the merge",
+      "state": "Approved",
+      "next": "Merge",
       "comment": 8013269075,
       "base": "9031e3af37857db4cd78c330b57722d0f03885a4"
     },
@@ -133,8 +133,8 @@
       "session": "FREDDY tab, session_01YC27Bz41BujHRkiN8xpFTc",
       "branch": "claude/confident-hypatia-i1019o",
       "sha": "918fb384d617cb73e609b3c8b0924351a2ac7a46",
-      "state": "In review",
-      "next": "Corrections received. Checking them, then the merge",
+      "state": "Approved",
+      "next": "Merge",
       "comment": 8020364800,
       "base": "967752d3bf8aac2272fa887cd2483734db51201a"
     },

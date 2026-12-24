@@ -14,9 +14,11 @@ import os
 import pathlib
 import subprocess
 import sys
+import tempfile
 import time
 
 HERE = pathlib.Path(__file__).resolve().parent
+CDB = pathlib.Path(r'C:\Program Files (x86)\Windows Kits\10\Debuggers\x64\cdb.exe')
 # Test folder -> folder its imports are relative to.
 SUITES = {'GRIM_Backend/tests': '.', 'tools/GHOST/tests': 'tools/GHOST', 'tools/FREDDY/tests': 'tools/FREDDY'}
 # Longest first keeps all processors busy to the end.
@@ -45,6 +47,18 @@ def jobs_for(tree, out, args):
     return sorted(jobs, key=lambda j: SLOW.index(j[0]) if j[0] in SLOW else len(SLOW))
 
 
+def native_stacks(pid):
+    """Where every thread of a hanging process stands, below Python too. Needs Windows' own debugger."""
+    if not CDB.exists():
+        return ''
+    env = dict(os.environ, _NT_SYMBOL_PATH='srv*' + tempfile.gettempdir() + r'\symbols*https://msdl.microsoft.com/download/symbols')
+    try:
+        seen = subprocess.run([str(CDB), '-p', str(pid), '-c', '~*k 45;!locks;qd'], env=env, capture_output=True, timeout=240)
+        return seen.stdout.decode('utf-8', 'replace')
+    except subprocess.TimeoutExpired:
+        return 'the debugger took too long'
+
+
 def run(job, limit):
     name, command, cwd, target = job
     target.parent.mkdir(parents=True, exist_ok=True)
@@ -53,12 +67,17 @@ def run(job, limit):
                OPENBLAS_NUM_THREADS='1', MKL_NUM_THREADS='1', OMP_NUM_THREADS='1',
                PYTHONPATH=str(HERE), PYTHONIOENCODING='utf-8')
     start = time.time()
-    try:
-        done = subprocess.run(command, cwd=cwd, env=env, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
-                              timeout=limit)
-        code, text = done.returncode, done.stdout.decode('utf-8', 'replace')
-    except subprocess.TimeoutExpired as slow:
-        code, text = -1, (slow.stdout or b'').decode('utf-8', 'replace') + f'\nstopped after {limit} s'
+    with tempfile.TemporaryFile() as log:
+        child = subprocess.Popen(command, cwd=cwd, env=env, stdout=log, stderr=subprocess.STDOUT)
+        try:
+            code, note = child.wait(limit), ''
+        except subprocess.TimeoutExpired:
+            note = f'\n{native_stacks(child.pid)}\nstopped after {limit} s'
+            child.kill()
+            child.wait()
+            code = -1
+        log.seek(0)
+        text = log.read().decode('utf-8', 'replace') + note
     target.with_suffix('.log').write_text(text, encoding='utf-8')
     return name, code, time.time() - start, text, target
 
@@ -93,7 +112,7 @@ def main():
     (out / name).write_text(json.dumps(summary, indent=1), encoding='utf-8')
     # A remote run can only be read through its log, so the reasons belong there too.
     for name, text in failed:
-        print(f'\n---- {name}\n' + '\n'.join(text.splitlines()[-150:]), flush=True)
+        print(f'\n---- {name}\n' + '\n'.join(text.splitlines()[-300:]), flush=True)
     print(f"\n{len(jobs) - len(bad)}/{len(jobs)} files passed in {summary['seconds']} s")
     return 1 if bad else 0
 

@@ -1,5 +1,5 @@
 {
- "suite": {"version": ["UPD-007"], "part": ["tests", "probes"]},
+ "suite": {"version": ["main", "UPD-007"], "part": ["probes"], "repeat": [100], "limit": [100]},
  "ghost": {"version": []},
- "only": ""
+ "only": "handoff"
 }

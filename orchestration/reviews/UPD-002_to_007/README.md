@@ -1,20 +1,26 @@
 # Review of UPD-002 to UPD-007, FREDDY
 
-Six commits in a row on `claude/confident-hypatia-i1019o`. Two independent reviews of each, 2026-12-24. All tests pass on
-Windows and Linux, and nothing outside FREDDY changes.
+Six commits in a row on `claude/confident-hypatia-i1019o`, and the corrections in 918fb384. Two independent reviews of
+each update, 2026-12-24. **All six are merged into `main`.** Nothing outside FREDDY changes.
 
-| Update | Commit | Result |
+| Update | Commit | First review |
 |---|---|---|
-| UPD-002 Directional TE, series mixing, power check | 5397bf90 | **Merge.** All three corrections match exact solutions; `main` is up to 41% off for series mixing. |
-| UPD-003 Faster inverse design | 967752d3 | **Merge.** Same scores as `main` within 1.2e-13 dB. Point 12 can follow. |
-| UPD-004 Extra impedance rows | a12f4f52 | **Changes requested**, points 4 to 9. The exported numbers are right. |
-| UPD-005 Faster studies | f226873d | Merge, after UPD-004. 160 studies equal, 2,609 cases match an independent solver. |
-| UPD-006 Flake and fibre particles | 45773a3d | **Changes requested**, points 10 and 11. Spheres are unchanged, and the shape formulas are right to 1e-11. |
-| UPD-007 Material Data Tools | 47739329 | **Changes requested**, points 1 to 3. Fits, causality check and Flip sign are right. |
+| UPD-002 Directional TE, series mixing, power check | 5397bf90 | Good. All three corrections match exact solutions; `main` was up to 41% off for series mixing. |
+| UPD-003 Faster inverse design | 967752d3 | Good. Same scores as before within 1.2e-13 dB. |
+| UPD-004 Extra impedance rows | a12f4f52 | Changes requested, points 4 to 9. The exported numbers were right. |
+| UPD-005 Faster studies | f226873d | Good. 160 studies equal, 2,609 cases match an independent solver. |
+| UPD-006 Flake and fibre particles | 45773a3d | Changes requested, points 10 and 11. Spheres are unchanged, and the shape formulas are right to 1e-11. |
+| UPD-007 Material Data Tools | 47739329 | Changes requested, points 1 to 3. Fits, causality check and Flip sign were right. |
+
+**Check of the corrections.** All points are settled; for point 13 the README now explains the limit instead. The four
+scripts below show none of the faults. 90 random stacks were exported before and after: 81 nominal files are identical, the
+9 that used to fail are now written, and all agree with a separate transmission-line calculation to 4e-9 in reflection.
+The tolerance bounds hold the same rows without the added ones. 378 random lossy mixtures are unchanged. All 33 test files
+pass on Windows, and so do the 12 area checks that pass on `main`.
 
 Run a script below with `run.sh CHECKOUT SCRIPT`. Set `PYTHON` to the Python that has the packages.
 
-## To fix before the merge
+## Had to be fixed before the merge
 
 **UPD-007, S-parameter tool** (`s_parameters.py`; its slabs come from a separate field matching)
 
@@ -51,7 +57,7 @@ Run a script below with `run.sh CHECKOUT SCRIPT`. Set `PYTHON` to the Python tha
 11. A recipe search with flat-lying particles and Bruggeman ends with "No physically valid recipe was found…". The preview
    gives the real reason; check it once before the search starts.
 
-## Can follow
+## Smaller points
 
 12. **UPD-003: inverse design stops with an error for stacks of more than about 100 highly conductive layers**, which
    `main` computes (`many_layers.py`). In `inverse_kernel.py` the pair p, q grows with every layer. Divide both by the
