@@ -48,6 +48,8 @@ The preview preserves the strongest pixel in each display block and uses the
 source plot's color limits and palette. Preview preparation runs in the background.
 Pixels keep the levels of the plotted image, so a cut reads the same dB as its
 source. Include and Exclude add up to the source image exactly.
+**Load Mask…** widens the view if the mask lies outside it. A message says if the
+mask reaches beyond the area that the samples support, or beyond the image.
 The source and drawn boundary stay selected after finishing a cut; choose the
 new result in the image list to inspect or save it. Boundaries are remembered per
 image and shape while the dialog remains open.
@@ -714,8 +716,11 @@ frequency `f`, with the azimuth step `da` in radians, and up to `c/(4 df)` in ra
 For **ISAR**, the status line states these limits. The computed image can reach farther, with
 wide bands, **Accurate PFA** or a finer azimuth grid, but a point out there reads
 too low and appears again on the other side. Enter scene bounds or axis limits to
-see it; **Fit Both** returns to the supported area. Backprojection has its own bounds,
-described below. Coherent bounds use the mean-look frame; composite bounds use the
+see it; **Fit Both** returns to the supported area. Panels whose samples have
+different steps each open at their own limits, and the status line states them in
+panel order. The axis limit boxes then hold the widest range; any other value
+entered there, and zooming in one panel, applies to all of them. Backprojection has
+its own bounds, described below. Coherent bounds use the mean-look frame; composite bounds use the
 fixed body frame. Elevation projects the horizontal image plane and cannot
 independently resolve height from one angular cut.
 

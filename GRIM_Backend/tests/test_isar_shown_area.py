@@ -1,13 +1,17 @@
 """Check that ISAR plots show and state no more of the scene than the samples support."""
 import re
+from types import SimpleNamespace
 import unittest
+from unittest.mock import patch
 
 import numpy as np
 from PySide6.QtCore import Qt
 
+from GRIM_Backend.isar.mask_geometry import load_mask, save_mask
 from GRIM_Backend.plotting.modes.isar_mode import form_isar, supported_half_extents
 from GRIM_Backend.scripting.plotting import plot_datasets
 from GRIM_Backend.tests.test_isar_formation import C0, dataset
+from GRIM_Backend.ui.mask_cut import QFileDialog, open_mask_cut
 from test_plot_window import WindowTestCase
 
 POINT = ((0.0, 0.0, 1.0),)
@@ -112,6 +116,82 @@ class ShownArea(WindowTestCase):
                 if button == "isar_image":
                     mesh = self.draw(button, reconstruction, grid_step, scene=(1.1 * supported[0], 1.0))
                     self.assertGreater(mesh.axes.get_xlim()[1], 1.05 * supported[0])
+
+    def plot(self, azimuth, **options):
+        self.set_auto_plot(False)
+        self.add(dataset(azimuth, WIDE_BAND, POINT), "data")
+        self.select(0)
+        for listing in (self.window.list_az, self.window.list_freq, self.window.list_pol, self.window.list_elev):
+            listing.selectAll()
+        return self.draw("isar_image", "accurate", **options)
+
+    def test_each_sector_opens_at_the_limits_of_its_own_steps(self):
+        fine, coarse = np.arange(-10.0, -4.95, 0.1), np.arange(20.0, 40.1, 0.5)
+        self.plot(np.r_[fine, coarse])
+        window = self.window
+        supported = np.array([supported_half_extents(sector, WIDE_BAND) for sector in (fine, coarse)])
+
+        def shown():
+            window.plot_canvas.draw()
+            return np.array([[axes.get_xlim(), axes.get_ylim()] for axes in window.plot_axes])
+
+        def boxes():
+            return [spin.value() for spin in (window.spin_plot_xmin, window.spin_plot_xmax)]
+
+        def assert_fitted():
+            np.testing.assert_allclose(shown(), supported[:, :, None] * [-1.0, 1.0], rtol=0.01)
+            np.testing.assert_allclose(boxes(), supported[0, 0] * np.array([-1.0, 1.0]), rtol=0.01)
+
+        assert_fitted()
+        stated = re.search(r"unambiguous \|x\|≤([\d.]+) / ([\d.]+), \|r\|≤([\d.]+) m \(in panel order\)",
+                           window.status.currentMessage())
+        np.testing.assert_allclose([float(value) for value in stated.groups()], [*supported[:, 0], supported[0, 1]], rtol=0.01)
+        # Another view holds for both panels, however it is chosen; Fit returns from it.
+        window.spin_plot_xmin.setValue(-0.5)
+        np.testing.assert_allclose(shown()[:, 0, 0], -0.5)
+        window._fit_both()
+        assert_fitted()
+        for axes in window.plot_axes:
+            window._on_plot_scroll_zoom(SimpleNamespace(
+                canvas=window.plot_canvas, inaxes=axes, step=1.0, xdata=0.0, ydata=0.0))
+            view = shown()
+            np.testing.assert_allclose(view[0], view[1], rtol=1e-6)
+            window._fit_x()
+            np.testing.assert_allclose(shown()[:, 0, 1], supported[:, 0], rtol=0.01)
+            window._fit_y()
+            assert_fitted()
+        window.spin_plot_xstep.setValue(0.5)
+        self.assertLess(window.plot_axes[1].get_xticks().max(), supported[1, 0])
+        assert_fitted()
+
+    def test_a_loaded_mask_is_shown_and_its_place_stated(self):
+        axes = self.plot(np.linspace(-5.0, 5.0, 101)).axes
+        supported = supported_half_extents(np.linspace(-5.0, 5.0, 101), WIDE_BAND)
+        open_mask_cut(self.window)
+        panel = self.window._mask_cut_panel
+        self.assertTrue(self.wait(panel.load_button.isEnabled))
+        edge = panel.image.x[-1]
+        beyond = "beyond the area that the samples support"
+        widened, partly = "The view was widened to show it.", "Part of it lies outside this image."
+        for left, right, reach, said, unsaid in (
+                (0.2, 0.6, supported[0], (), (beyond, widened, "outside")),
+                (supported[0] + 0.1, supported[0] + 0.4, supported[0] + 0.4, (widened, beyond), ("outside",)),
+                (0.2, edge + 1.0, edge, (widened, partly), (beyond,)),
+                (edge + 1.0, edge + 2.0, supported[0], ("It lies outside this image.",), (beyond, widened, partly))):
+            with self.subTest(left=left, right=right):
+                self.window._fit_both()
+                file = self.folder / "mask.csv"
+                save_mask(file, panel.image, [(left, -0.2), (right, -0.2), (right, 0.2), (left, 0.2)])
+                with patch.object(QFileDialog, "getOpenFileName", return_value=(str(file), "")):
+                    panel.load_button.click()
+                np.testing.assert_allclose(panel.vertices, load_mask(file, panel.image)[0])
+                self.assertTrue(reach * 0.99 <= axes.get_xlim()[1] <= reach * 1.05, axes.get_xlim())
+                self.assertAlmostEqual(axes.get_xlim()[1], self.window.spin_plot_xmax.value())
+                np.testing.assert_allclose([-axes.get_xlim()[0], axes.get_ylim()[1]], supported, rtol=0.01)
+                for text in said:
+                    self.assertIn(text, panel.message.text())
+                for text in unsaid:
+                    self.assertNotIn(text, panel.message.text())
 
 
 if __name__ == "__main__":

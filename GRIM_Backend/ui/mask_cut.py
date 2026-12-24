@@ -335,10 +335,43 @@ class MaskCutPanel(QWidget):
             self._polygon(vertices)
             self._mask_definition = definition
             self.operation.setCurrentIndex(0 if definition['operation'] == 'include' else 1)
-            self._set_message('Mask loaded in physical coordinates. The target origin must match; different grids select different pixel centers.')
+            self._set_message('Mask loaded in physical coordinates. The target origin must match; different grids select different pixel centers.'
+                              + self._show_all_of(vertices))
             self.canvas.draw_idle()
         except (OSError, UnicodeError, ValueError, KeyError, TypeError) as exc:
             self._set_message(f'Could not load mask: {exc}')
+
+    def _show_all_of(self, vertices):
+        """Widen the view to a loaded mask, and say what an engineer should know about its place."""
+        from GRIM_Backend.isar.geometry import axis_edges
+        low, high = np.min(vertices, axis=0), np.max(vertices, axis=0)
+        shown = np.sort([self.ax.get_xlim(), self.ax.get_ylim()])
+        image = np.sort([axis_edges(self.image.x), axis_edges(self.image.y)])
+        usual = getattr(self.ax, "_grim_data_limits", None)
+        usual = image if usual is None else np.sort(np.reshape(usual, (2, 2)))
+
+        def outside(area):
+            return np.any(low < area[:, 0]) or np.any(high > area[:, 1])
+
+        if np.any(high < image[:, 0]) or np.any(low > image[:, 1]):
+            return ' It lies outside this image.'
+        text = ''
+        if outside(shown):
+            # As far as the image reaches, and never narrower than now.
+            margin = 0.02 * (shown[:, 1] - shown[:, 0])
+            wanted = np.clip([low - margin, high + margin], image[:, 0], image[:, 1])
+            left, bottom = np.where(low < shown[:, 0], np.minimum(wanted[0], shown[:, 0]), shown[:, 0])
+            right, top = np.where(high > shown[:, 1], np.maximum(wanted[1], shown[:, 1]), shown[:, 1])
+            self.ax.set_xlim(left, right)
+            self.ax.set_ylim(bottom, top)
+            self.owner._sync_plot_limit_spins_from_axes(self.ax)
+            text += ' The view was widened to show it.'
+        if outside(image):
+            text += ' Part of it lies outside this image.'
+        elif outside(usual):
+            text += (' It reaches beyond the area that the samples support: points out there read too low '
+                     'and appear again on the other side.')
+        return text
 
     def _rectangle(self, first, last):
         if None in (first.xdata, first.ydata, last.xdata, last.ydata):
