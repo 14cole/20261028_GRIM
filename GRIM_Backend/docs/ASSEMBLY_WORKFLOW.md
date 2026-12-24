@@ -109,9 +109,9 @@ response, with the nose at azimuth 0 and the same mesh for placing parts. It is
 marked as an estimate in the parts list, in the results, and in every vehicle built
 from it.
 
-It counts what the bare-metal skin reflects, what bounces between its surfaces, such as
-wing and fuselage, which parts of the body hide others, and sharp edges. An edge is where
-the skin turns by more than 30 degrees, or by more than 10 where it does not go on turning
+It counts what the metal skin reflects, what bounces between its surfaces, such as wing
+and fuselage, which parts of the body hide others, and sharp edges. An edge is where the
+skin turns by more than 30 degrees, or by more than 10 where it does not go on turning
 beside it. Up to six bounces are followed. Against exact solutions of bare metal bodies
 the average level differs by:
 
@@ -129,14 +129,29 @@ the average level differs by:
 Single looks differ more, above all in the dips between peaks. The cross-polarized
 return (VH, HV) of a small aircraft shape came out 5 to 15 dB low, so do not rely on it.
 
+**Coating** takes the surface impedance of a coating on metal, the nominal IBC file that
+FREDDY exports for a material stack. GHOST reads the same file. Leave it blank for bare
+metal. The coating covers the whole body, and the mesh is its outer side, not the metal
+under it. The file must cover the frequencies of the estimate. The same impedance counts at
+every angle, as in GHOST; FREDDY's **Check GHOST coating approximation** says how much that
+changes your stack.
+
+Against exact solutions of coated round bodies the average level differs by up to about 1 dB
+at every look, corners included, and by up to about 4 dB into a hollow tail. Near the nose
+and tail of pointed bodies it came out up to 11 dB too low, as for bare metal. A real absorber
+layer 1.6 mm thick on a body 12 cm wide also came out within 1 dB, and one 6 mm thick within
+about 3 dB. Bare metal would have read 4 to 21 dB too high.
+
 These are left out, so the real return is higher where they matter:
 
 - Grooves and gaps narrower than about a wavelength. Add those as line features, which
   use their own 2-D solution.
 - Waves that creep or travel along the skin. They matter for bodies shorter than about
   5 wavelengths, and near the nose and tail of slender, pointed ones, where they are most
-  of the return. Do not judge the nose-on level of such a body by its estimate.
-- Coatings and anything that is not metal.
+  of the return. Do not judge the nose-on level of such a body by its estimate. A coating
+  that absorbs little holds such a wave too: nose-on looks came out 4 to 25 dB low. The tab
+  says so when your coating does.
+- A coating on a part of the body only, and anything without metal behind it.
 
 The mesh must be the whole outer skin, closed, and fine enough that flat triangles
 follow the curved skin. The tab says up to which frequency it is, and whether it has
@@ -144,7 +159,7 @@ holes, under the response file. A fin without thickness needs both of its sides 
 
 Following the bounces takes most of the time. A mesh of 11,000 triangles needs about a
 minute for 360 looks at two frequencies on four cores, and one of 125,000 about three
-times as long.
+times as long. A coating adds about half.
 
 A wing, fin or store that the mesh contains is part of the estimate. Adding that wing
 as a part as well would count it twice, so the build stops and says so. To use its 2-D

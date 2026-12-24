@@ -155,7 +155,10 @@ class EstimateMark(unittest.TestCase):
             self.assertEqual(self.mark(plain, first, mode=mode)["mesh"], "a.stl")
         self.assertEqual(self.mark(first), json.loads(first.extra[tree.MESH_ESTIMATE_KEY]))
         both = self.mark(first, second, plain)
-        self.assertEqual((both["mesh"], both["warnings"]), ("a.stl, b.stl", ["coarse", "holes"]))
+        self.assertEqual((both["mesh"], both["warnings"], both["coating"]),
+                         ("a.stl, b.stl", ["coarse", "holes"], None))
+        coated = self.grid(mesh="a.stl", coating="ram.csv")
+        self.assertEqual(self.mark(first, coated)["coating"], "ram.csv")
         self.assertNotIn("mesh_sha256", both)
 
 
@@ -1036,6 +1039,45 @@ class PanelGuidance(BuildFiles):
         self.assertIn("The vehicle is an estimate too", panel.record_notes_label.text())
         self.assertEqual(self.results._paths[0][1], "Body (estimate)")
 
+    def test_estimates_a_coated_body(self):
+        panel, coating = self.panel, self.dir / "ram.csv"
+        dialog = self.estimate_dialog()
+        self.assertEqual((dialog.coating.path(), dialog.coating.edit.placeholderText()),
+                         ("", "Blank: bare metal"))
+        dialog.mesh.set_path(str(self.dir / "box.stl"))
+        dialog.mesh.editing_finished.emit()
+        dialog.units.setCurrentIndex(dialog.units.findData("meters"))
+        dialog.axes["frequencies_ghz"].setText("3, 5")
+        dialog.axes["azimuths_deg"].setText("0:330:30")
+        self.assertEqual(dialog.settings()["coating"], "")
+        dialog.coating.set_path(str(coating))
+        for text, wanted in (
+                (None, "The coating file ram.csv was not found"),
+                ("frequency_hz,eps_real\n3e9,4\n", "resistance_ohm"),
+                ("frequency_hz,resistance_ohm,reactance_ohm\n2e9,100,140\n4e9,140,160\n",
+                 "covers 2 to 4 GHz. The estimate needs 3 to 5 GHz")):
+            if text:
+                coating.write_text(text)
+            dialog.accept()
+            self.assertIn(wanted, dialog.error.text())
+            self.assertEqual(dialog.result(), 0)
+        dialog.axes["frequencies_ghz"].setText("3")
+        dialog.accept()
+        self.assertEqual(dialog.result(), 1)
+        panel.start_body_estimate(dialog.settings())
+        self.wait()
+        self.assertIn("Estimated from the mesh box.stl: metal coated as in ram.csv, up to 6 bounces. "
+                      "Not a solver result.", panel.body_response_summary.text())
+        # The next estimate keeps the coating, also after the vehicle is opened again.
+        self.assertEqual(self.estimate_dialog().coating.path(), str(coating))
+        del panel._estimated_with
+        self.assertEqual(self.estimate_dialog().coating.path(), str(coating))
+        coating.unlink()
+        dialog = self.estimate_dialog()
+        self.assertEqual(dialog.coating.path(), "ram.csv")
+        with self.assertRaisesRegex(ValueError, "Choose it again, or clear the field for bare metal"):
+            dialog.settings()
+
     def test_a_wing_in_the_estimated_mesh_stops_the_build(self):
         panel = self.panel
         wing = box((0.18, 0.12, 0.016)) + [0.31, -0.035, 0.0]
@@ -1060,7 +1102,7 @@ class PanelGuidance(BuildFiles):
 
     def test_a_canceled_or_failed_estimate_changes_nothing(self):
         panel = self.panel
-        settings = dict(mesh=str(self.dir / "box.stl"), units="meters", frequencies_ghz=(3.0,),
+        settings = dict(mesh=str(self.dir / "box.stl"), units="meters", coating="", frequencies_ghz=(3.0,),
                         azimuths_deg=tuple(np.arange(0.0, 360.0, 0.25)), elevations_deg=(0.0, 10.0, 20.0),
                         output_grim=str(self.dir / "stopped.grim"))
         panel.start_body_estimate(settings)

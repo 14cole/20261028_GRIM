@@ -29,15 +29,17 @@ def suggested_output(mesh):
 class BodyEstimateDialog(QDialog):
     """Ask for the mesh, the frequencies and angles, and where to save."""
 
-    def __init__(self, path_picker, *, mesh="", units="", axes=None, output="", parent=None):
+    def __init__(self, path_picker, *, mesh="", units="", coating="", axes=None, output="",
+                 parent=None):
         super().__init__(parent)
         self.setWindowTitle("Estimate the body from its mesh")
+        self.setMinimumWidth(560)
         self.resize(560, 0)
         outer = QVBoxLayout(self)
         about = QLabel(
-            "A quick estimate for a bare metal body: what its skin reflects, what bounces between "
-            "its surfaces, which parts hide others, and its sharp edges. It leaves out coatings "
-            "and waves that run along the skin, so it reads too low near the nose and tail of "
+            "A quick estimate for a metal body, bare or coated: what its skin reflects, what "
+            "bounces between its surfaces, which parts hide others, and its sharp edges. It leaves "
+            "out waves that run along the skin, so it reads too low near the nose and tail of "
             "pointed bodies. Use a solver's response when you have one.", self)
         about.setWordWrap(True)
         outer.addWidget(about)
@@ -57,14 +59,25 @@ class BodyEstimateDialog(QDialog):
             self.units.addItem(label, value)
         self.units.setCurrentIndex(max(0, self.units.findData(units)))
         form.addRow("Mesh units:", self.units)
+        self.coating = path_picker(
+            caption="Choose the coating's surface impedance",
+            file_filter="Surface impedance (*.csv);;All files (*)", parent=self)
+        self.coating.edit.setPlaceholderText("Blank: bare metal")
+        self.coating.setToolTip(
+            "Frequency, resistance and reactance of the coating's outer side, with metal behind "
+            "it. FREDDY writes this file for a material stack, and GHOST reads the same one.")
+        self.coating.set_path(coating)
+        form.addRow("Coating:", self.coating)
+        form.addRow("", self._hint(
+            "The IBC file that FREDDY exports for the coating on metal. It covers the whole "
+            "body, and the mesh is its outer side."))
         self.axes = {}
         for key, label, _name in AXES:
             self.axes[key] = QLineEdit((axes or {}).get(key, ""), self)
             form.addRow(label, self.axes[key])
         self.axes["frequencies_ghz"].setPlaceholderText("For example 3, 6, 10 or 2:18:1")
-        note = QLabel("A list (1, 2, 3) or start:stop:step. Azimuth 0 is the nose, 90 the left side.", self)
-        note.setObjectName("featureHint")
-        form.addRow("", note)
+        form.addRow("", self._hint(
+            "A list (1, 2, 3) or start:stop:step. Azimuth 0 is the nose, 90 the left side."))
         self.output = path_picker(caption="Save the estimate", save=True, parent=self,
                                   file_filter="GRIM response (*.grim);;All files (*)")
         self.output.set_path(output or suggested_output(mesh))
@@ -90,6 +103,12 @@ class BodyEstimateDialog(QDialog):
         self.output.button.clicked.connect(
             lambda: setattr(self, "_may_replace", self.output.path()))
 
+    def _hint(self, text):
+        label = QLabel(text, self)
+        label.setObjectName("featureHint")
+        label.setWordWrap(True)
+        return label
+
     def _mesh_changed(self):
         if self.output.path() == self._suggested:
             self._suggested = suggested_output(self.mesh.path())
@@ -102,7 +121,7 @@ class BodyEstimateDialog(QDialog):
             raise ValueError("Choose the body's surface mesh.")
         if not self.units.currentData():
             raise ValueError("Choose the units of the mesh.")
-        found = dict(mesh=str(mesh), units=str(self.units.currentData()))
+        found = dict(mesh=str(mesh), units=str(self.units.currentData()), coating="")
         for key, _label, name in AXES:
             try:
                 found[key] = parse_study_samples(self.axes[key].text())
@@ -112,6 +131,14 @@ class BodyEstimateDialog(QDialog):
                 raise ValueError(f"Enter the {name}.")
         load_ghost_module("ghost_backend.assembly.mesh_estimate").check_estimate_grid(
             *(found[key] for key, _label, _name in AXES))
+        if self.coating.path():
+            coating = Path(self.coating.path()).expanduser()
+            if not coating.is_file():
+                raise ValueError(f"The coating file {coating.name} was not found. Choose it "
+                                 "again, or clear the field for bare metal.")
+            load_ghost_module("ghost_backend.assembly.coated_skin").skin_impedance(
+                coating, found["frequencies_ghz"])
+            found["coating"] = str(coating)
         if not self.output.path():
             raise ValueError("Choose where to save the estimate.")
         output = Path(self.output.path()).expanduser()

@@ -591,9 +591,22 @@ def combined_mesh_estimate(values):
     # What a single mesh or response is recognized by does not hold for the sum.
     whole = {key: value for key, value in records[0].items()
              if key not in ("mesh_sha256", "response_sha256")}
+    names = lambda key: ", ".join(different(str(record.get(key) or "") for record in records if record.get(key)))
     return dict(
-        whole, mesh=", ".join(different(str(record.get("mesh", "")) for record in records)),
+        whole, mesh=names("mesh"), coating=names("coating") or None,
         warnings=different(text for record in records for text in record.get("warnings", ())))
+
+
+def estimate_coating(path):
+    """Name of the coating file that a body was estimated with, or an empty text."""
+
+    import numpy as np
+    try:
+        with np.load(path, allow_pickle=False) as payload:
+            record = _mesh_estimate_record(payload["component_provenance_json"])
+    except (OSError, ValueError, KeyError, zipfile.BadZipFile):
+        return ""
+    return str((record or {}).get("coating") or "")
 
 
 @lru_cache(maxsize=64)
@@ -613,7 +626,9 @@ def _response_summary_cached(path, size, modified):
     if estimate is not None:
         count = estimate.get("bounces", 1)
         bounces = "one bounce" if count == 1 else f"up to {count} bounces"
-        parts.append(f"{_ESTIMATED} {estimate.get('mesh', '')}: bare metal, {bounces}. Not a solver result.")
+        coating = estimate.get("coating")
+        skin = f"metal coated as in {coating}" if coating else "bare metal"
+        parts.append(f"{_ESTIMATED} {estimate.get('mesh', '')}: {skin}, {bounces}. Not a solver result.")
         if estimate.get("limits"):
             parts.append(str(estimate["limits"]))
     for key, label, unit in (("frequencies", "Frequency", " GHz"), ("azimuths", "Azimuth", "°"), ("elevations", "Elevation", "°")):

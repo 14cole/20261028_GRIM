@@ -1054,6 +1054,63 @@ its phase bends by more than 2 rad across the footprint or the slope at which it
 varies by more than half. Doubling the number of pieces changed strong looks of a winged
 body by about 0.3 dB, and its cross-pol, 20 dB and more below them, by a few dB.
 
+#### Coated skin
+
+A coating is its surface impedance over frequency, for its outer side, from the same CSV that
+`IBCS_Resistances` reads. With `z` that impedance over the one of free space, and `c` the
+cosine of the angle of incidence, a field across and one within the plane of incidence
+return, relative to metal,
+
+```text
+a = (1 - z*c) / (1 + z*c)        b = (c - z) / (c + z)
+```
+
+Each triangle returns `b*I + (a-b)*s*s` times its metal value, with `s` the unit direction
+across its plane of incidence. A tube's field is reflected with the same two factors, and
+where it lands both currents radiate, `n x H` and `E x n` of the incident and reflected
+field together. Two square corners of coated plates meet `a1*a2` and `b1*b2` to six digits.
+
+Edges use Maliuzhinets' exact solution of a wedge with the same impedance on both faces. For
+the field along the edge its angle has `sin = 1/z`, for the field across it `sin = z`. His
+function is integrated with `_NODES` = 80 points, within 1e-6 of a calculation with 400. The
+solution holds square to the edge. So the metal wedge is split into its direct part and one
+part for each face, each face's part is multiplied by what that triangle returns at the true
+angle of incidence, less physical optics, and what the exact solution adds to that sum is
+tabulated over wedge angle and look at each frequency. The table is within 0.003 of the exact
+solution for skins that absorb, where a square metal edge returns about 1.
+
+`z` is kept between 1e-4 and 1e4. A layer has another impedance at other angles, which one
+number per frequency leaves out, here as in the solvers. Largest error of the average level in
+VV and HH against `solve_monostatic_rcs_bor` with the same impedance on TYPE 2, at 6 GHz:
+
+| Body | Impedance (ohm) | 0-30 | 30-75 | 75-105 | 105-150 | 150-180 |
+| --- | --- | --- | --- | --- | --- | --- |
+| Cylinder, 6 wavelengths long | 120+150j, 300+80j | 0.1 dB | 0.4 dB | 0.5 dB | 0.4 dB | 0.1 dB |
+| Cone-cylinders, 7 and 14 wavelengths | 120+150j, 300+80j | 1.0 dB | 0.3 dB | 0.4 dB | 0.6 dB | 0.1 dB |
+| Ogive with flat base, 20 wavelengths | 120+150j, 300+80j | 0.5 dB | 0.2 dB | 0.1 dB | 0.4 dB | 0.0 dB |
+| Ogive nose, cylinder, flat base, 12 wavelengths | 120+150j, 300+80j | 7.4 dB | 0.2 dB | 1.0 dB | 0.9 dB | 0.2 dB |
+| The same with a boat tail | 120+150j, 300+80j | 9.6 dB | 0.3 dB | 0.5 dB | 1.0 dB | 0.3 dB |
+| Ogive pointed at both ends, 10 wavelengths | 120+150j, 300+80j | 10.6 dB | 0.6 dB | 0.6 dB | 0.6 dB | 10.6 dB |
+| Cylinder on a disc, square and 10 degrees off | 120+150j, 300+80j | 1.0 dB | 1.0 dB | 0.7 dB | 0.9 dB | 0.1 dB |
+| Hollow tail, half as deep as wide | 120+150j, 300+80j | 0.7 dB | 0.2 dB | 0.2 dB | 1.0 dB | 3.9 dB |
+
+Near the pointed ends the estimate is mostly too low, at exact levels of -47 to -66 dBsm.
+The estimate of the same bodies in bare metal reads up to 28 dB above those levels.
+
+Two real layers on the smaller cone-cylinder, 12 cm wide, were solved with their thickness, as
+TYPE 3 over TYPE 4 at 6 GHz. With 1.6 mm of `eps = 12-1j`, `mu = 1.7-1.3j` the estimate was
+within 1.0 dB in every range, where bare metal read 8 to 21 dB high. With 6 mm of
+`eps = 2.2-1j` it was within 3.3 dB, and bare metal 4 to 17 dB high.
+
+A skin with inductive impedance and little loss holds a wave that travels along it, returns
+from the far end, and is left out. On the cone-cylinder, nose-on looks came out 4 to 7 dB low
+with 0.5+6j ohm, 11 to 17 dB with 2+60j, and 5 to 10 dB with 40+60j, where the wave loses
+13 dB on the way there and back; on the ogive 12 to 26 dB with 2+60j. `guided_wave_warning`
+names the frequencies at which that loss, `2*k*L*|Im sqrt(1 - z^2)|` or the same with `1/z`
+for a capacitive skin, is below 30 dB over the body length `L`.
+
+#### Checks and limits
+
 Neighboring triangles are first turned to face the same side, and every closed part is
 turned outward by its volume. Where a sheet is drawn with both of its sides, each returns,
 and its rim is the edge of a half plane. A strip narrower than 1e-4 of the body size takes
@@ -1102,9 +1159,10 @@ moment-method solution (EFIE, 5 to 8 unknown edges per wavelength) for the other
 
 On that last body VH stayed 5 to 15 dB low. Rays do not describe what is narrower than about
 a wavelength: a body with a groove 0.2 wavelengths wide and deep read up to 7 dB low nose-on,
-so a groove belongs in a line feature. Creeping and traveling waves, coatings, and the
+so a groove belongs in a line feature. Creeping and traveling waves, and the
 diffraction of concave edges and of reflected rays at edges are not included. The file is
-marked in `component_provenance_json` with the mesh's hash and units, the number of bounces,
+marked in `component_provenance_json` with the mesh's hash and units, the number of bounces, the
+name and hash of the coating file,
 the warnings, and a hash of the response. While that hash fits, the nose is known to be at azimuth 0, and an assembly with
 the same mesh refuses a wing part that the mesh contains.
 

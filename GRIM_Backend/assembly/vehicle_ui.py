@@ -652,10 +652,28 @@ class VehicleAssemblyUiMixin:
         if before == chosen:
             return dict(
                 mesh=settings["mesh"], units=settings["units"], output=settings["output_grim"],
+                coating=settings.get("coating", ""),
                 axes={key: format_study_samples(settings[key]) for key, _label, _name in AXES})
         return dict(
-            mesh=chosen[1], axes=self._body_estimate_axes(),
+            mesh=chosen[1], axes=self._body_estimate_axes(), coating=self._body_estimate_coating(),
             units=str(self.surface_units.currentData() or self.coordinate_units.currentData() or ""))
+
+    def _body_estimate_coating(self):
+        """The coating file of the estimate in use; its bare name when it is not found."""
+
+        from .model import _resolved_user_path, estimate_coating
+        if not self.base_picker.path():
+            return ""
+        try:
+            body = _resolved_user_path(self.base_picker.path(), base_dir=self.model.values.base_dir)
+        except (OSError, ValueError):
+            return ""
+        name = estimate_coating(body)
+        for path in (Path(getattr(self, "_estimated_with", "")), body.parent / name,
+                     Path(self.surface_picker.path()).parent / name):
+            if name and path.name == name and path.is_file():
+                return str(path)
+        return name
 
     def _body_estimate_axes(self):
         """What is entered for this vehicle, else what its body file holds, else a waterline cut."""
@@ -703,6 +721,7 @@ class VehicleAssemblyUiMixin:
 
         settings = result["settings"]
         self._unfinished_estimate = None
+        self._estimated_with = settings.get("coating", "")
         self.surface_units.setCurrentIndex(self.surface_units.findData(settings["units"]))
         if self.surface_picker.path() != settings["mesh"]:
             self.surface_picker.set_path(settings["mesh"])

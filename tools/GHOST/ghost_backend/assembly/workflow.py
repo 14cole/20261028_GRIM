@@ -3958,7 +3958,7 @@ from ghost_backend.assembly.wings import (
     wing_source_files,
 )
 from ghost_backend.assembly.mesh_estimate import (
-    bounces_counted, estimate_is_unchanged, mesh_estimate_record,
+    estimate_is_unchanged, mesh_estimate_record, what_is_counted,
 )
 from ghost_backend.assembly.preparation import (
     capture_assembly_sources,
@@ -4252,8 +4252,8 @@ def prepare_feature_assembly(
     if estimate is not None:
         pre_validation_warnings.append(RecordNote(
             f"The body response is an estimate from the mesh {estimate.get('mesh')}, not a "
-            f"solver result: bare metal, {bounces_counted(estimate)}. The vehicle is an "
-            f"estimate too. {estimate.get('limits', '')}".rstrip()))
+            f"solver result: {what_is_counted(estimate)}. The vehicle is an estimate too. "
+            f"{estimate.get('limits', '')}".rstrip()))
     if estimate_unchanged and nose_azimuth is not None and not same_body_angle(
             "axis_az_deg", nose_azimuth, 0.0):
         raise ValueError(

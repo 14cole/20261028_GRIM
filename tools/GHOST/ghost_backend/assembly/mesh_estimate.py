@@ -1,10 +1,11 @@
-"""Estimate a bare-metal body's response from its surface mesh.
+"""Estimate a metal body's response, bare or coated, from its surface mesh.
 
 Each triangle returns its physical-optics field, integrated exactly over the
 triangle, where the radar sees it. Every sharp outer edge adds the part of edge
 diffraction that physical optics leaves out (Ufimtsev's fringe field of the
 wedge). What bounces from face to face, as in corners and ducts, is followed by
-ray tubes. Coatings, and waves that creep along or around the body, are left out.
+ray tubes. A coating on the skin is described by its surface impedance. Waves that
+travel along or creep around the body are left out.
 See "Body estimate from a mesh" in NUMERICAL_METHODS.md.
 
 The result is an ordinary radar-frame body file, marked as an estimate.
@@ -19,6 +20,7 @@ from typing import NamedTuple
 
 import numpy as np
 
+from ghost_backend.assembly import coated_skin
 from ghost_backend.assembly.line_expansion import C0, _pol_unit_vectors
 from ghost_backend.geometry.frames import UNIT_SCALE, to_axis_frame
 
@@ -471,7 +473,7 @@ class _Tubes(NamedTuple):
     steps: np.ndarray       # two sides of its triangular footprint
     ray: np.ndarray         # direction of travel
     turns: np.ndarray       # change of that direction along both sides
-    carried: np.ndarray     # field sent as V and as H
+    carried: np.ndarray     # field sent as V and as H; on a coated skin, per frequency
     path: np.ndarray        # distance traveled
     start: np.ndarray       # cross-section at the start
     focus: np.ndarray       # foci passed
@@ -556,22 +558,23 @@ class _Bounces:
         change -= np.einsum("nsj,nj->ns", change, normal)[:, :, None] * normal[:, None]
         return normal, change
 
-    def field(self, look, k, vertical, horizontal, cancel_check):
+    def field(self, look, k, vertical, horizontal, cancel_check, impedance=None):
         """(received V, H; sent V, H) field of one look for every wavenumber."""
         field = np.zeros((len(k), 2, 2), complex)
         pieces = np.flatnonzero(self.shape.normals[self.owner] @ look > 1e-6)
         corners, point, count = self.corners[pieces], self.middle[pieces], len(pieces)
         steps = corners[:, 1:] - corners[:, :1]
+        sent = np.stack([vertical, horizontal])
         tubes = _Tubes(
             self.owner[pieces], point, steps, np.broadcast_to(-look, point.shape),
             np.zeros_like(steps),
-            np.broadcast_to(np.stack([vertical, horizontal]), (count, 2, 3)),
+            np.broadcast_to(sent, (count, 2, 3) if impedance is None else (count, len(k), 2, 3)),
             -(point @ look), np.abs(self.spread[pieces] @ look), np.zeros(count),
             np.full(count, _HALVINGS))
         for bounce in range(self.limit):
             landed, waiting = [], tubes
             while len(waiting.face):
-                source, tubes, size, bend, fan = self._next(waiting, look, cancel_check)
+                source, tubes, size, bend, fan = self._next(waiting, look, impedance, cancel_check)
                 if bounce == 0 and not landed:
                     # The radar must light the start. Checked for the few that land.
                     lit = self._clear(waiting.point[source], waiting.face[source], look, cancel_check)
@@ -582,7 +585,7 @@ class _Bounces:
                 seen = np.flatnonzero(~split & (self.shape.normals[tubes.face] @ look > 1e-6))
                 seen = seen[self._clear(tubes.point[seen], tubes.face[seen], look, cancel_check)]
                 if len(seen):
-                    self._radiate(field, look, k, (vertical, horizontal),
+                    self._radiate(field, look, k, sent, impedance,
                                   tubes.take(seen), size[seen], cancel_check)
                 landed.append(tubes.take(~split))
                 waiting = waiting.take(source[split]).split()
@@ -597,7 +600,7 @@ class _Bounces:
             point + self.lift * self.shape.normals[face],
             np.broadcast_to(look, point.shape), self.occluder.bias, cancel_check)
 
-    def _next(self, tubes, look, cancel_check):
+    def _next(self, tubes, look, impedance, cancel_check):
         """Reflect tubes and follow them to where they land.
 
         Returns which tubes land, the tubes there, their cross-section, how far the
@@ -623,8 +626,8 @@ class _Bounces:
         # Skin that is met from inside stops the tube.
         kept = np.flatnonzero((hit >= 0) & (dot(ray[on], normals[hit]) < -1e-6))
         on, face, reach = on[kept], hit[kept], reach[kept]
-        tubes, ray, turns, normal, plane = (
-            tubes.take(on), ray[on], turns[on], normal[on], normals[face])
+        tubes, came, ray, turns, normal, plane = (
+            tubes.take(on), tubes.ray[on], ray[on], turns[on], normal[on], normals[face])
         point = tubes.point + reach[:, None] * ray
         # How often the tube crosses itself on the way: each focus turns the phase.
         first, second = tubes.steps[:, 0], tubes.steps[:, 1]
@@ -638,24 +641,30 @@ class _Bounces:
         bend = 0.5 * np.abs(
             np.einsum("nsj,nsj->ns", steps, turns)
             + np.einsum("nsj,nsj->ns", steps, change) * dot(plane, look - ray)[:, None])
-        carried = -tubes.carried + 2.0 * np.einsum(
-            "npj,nj->np", tubes.carried, normal)[:, :, None] * normal[:, None]
+        if impedance is None:
+            carried = -tubes.carried + 2.0 * np.einsum(
+                "npj,nj->np", tubes.carried, normal)[:, :, None] * normal[:, None]
+        else:
+            carried = coated_skin.reflect(tubes.carried, came, normal, impedance)
         return on, tubes._replace(
             face=face, point=point, steps=steps, ray=ray, turns=turns, carried=carried,
             path=tubes.path + reach, focus=tubes.focus + _roots_within(c0, c1, c2, reach),
         ), np.abs(c0 + reach * (c1 + reach * c2)), bend.max(axis=1), np.abs(
             np.einsum("nsj,nj->ns", turns, plane) / facing).max(axis=1)
 
-    def _radiate(self, field, look, k, receive, tubes, size, cancel_check):
+    def _radiate(self, field, look, k, receive, impedance, tubes, size, cancel_check):
         """Physical-optics field of the currents that the tubes excite where they land."""
         plane, ray, carried = self.shape.normals[tubes.face], tubes.ray, tubes.carried
-        toward = np.einsum("npj,nj->np", carried, plane)
         facing = np.einsum("ij,ij->i", ray, plane)
         # A tube that has spread to a larger cross-section carries a weaker field.
         area = np.sqrt(tubes.start * size) / -facing
-        weight = np.stack([(ray @ unit)[:, None] * toward - facing[:, None] * (carried @ unit)
-                           for unit in receive], axis=1)
-        weight = weight * (0.5 * area * 1j ** tubes.focus)[:, None, None]
+        if impedance is None:
+            toward = np.einsum("npj,nj->np", carried, plane)
+            weight = np.stack([(ray @ unit)[:, None] * toward - facing[:, None] * (carried @ unit)
+                               for unit in receive], axis=1)[:, None]
+        else:
+            weight = coated_skin.current_field(carried, ray, plane, impedance, look, receive)
+        weight = weight * (0.5 * area * 1j ** tubes.focus)[:, None, None, None]
         # Phase at the footprint's corners: on the way there, and back to the radar.
         slope = np.einsum("nsj,nj->ns", tubes.steps, look - ray)
         first = tubes.point @ look - tubes.path - slope.sum(axis=1) / 3.0
@@ -663,7 +672,8 @@ class _Bounces:
         for column, wavenumber in enumerate(k):
             _stop_if(cancel_check)
             phase = _phase_integral(*(wavenumber * end for end in ends))
-            field[column] += -1j * wavenumber / (2.0 * math.pi) * np.einsum("nij,n->ij", weight, phase)
+            field[column] += -1j * wavenumber / (2.0 * math.pi) * np.einsum(
+                "nij,n->ij", weight[:, column if impedance is not None else 0], phase)
 
 
 def _roots_within(c0, c1, c2, limit):
@@ -692,6 +702,7 @@ class MeshBody:
         owner = np.concatenate([free, owner])
         self._normals = 0.5 * np.cross(self._corners[:, 1] - self._corners[:, 0],
                                        self._corners[:, 2] - self._corners[:, 0])
+        self._size = np.maximum(np.linalg.norm(self._normals, axis=1), 1e-300)
         # Out by a hair, so that a piece is not hidden by its own triangle.
         self._lift = max(10.0 * self._occluder.bias, 1e-7 * shape.extent)
         middle = cut.mean(axis=1)
@@ -714,6 +725,7 @@ class MeshBody:
         # Into the first face, away from the edge.
         self._edge_in = np.cross(self._edge_up, self._edge_along)
         self._edge_angle = shape.edge_angle[edge]
+        self._edge_faces = shape.normals[faces[edge]]
         self._edge_free = shape.free[faces[edge]].all(axis=1)
         out = self._edge_up + shape.normals[faces[edge, 1]]
         out /= np.maximum(np.linalg.norm(out, axis=1), 1e-9)[:, None]
@@ -736,19 +748,29 @@ class MeshBody:
                 return group.ravel()
             size *= 1.25
 
-    def fields(self, directions, frequencies_ghz, *, cancel_check=None, report=None, workers=None):
-        """Axis-frame (F_vv, F_hh, F_vh) as an array (look, frequency, 3)."""
+    def fields(self, directions, frequencies_ghz, *, impedance=None, cancel_check=None,
+               report=None, workers=None):
+        """Axis-frame (F_vv, F_hh, F_vh) as an array (look, frequency, 3).
+
+        ``impedance`` is that of the skin at each frequency, over that of free space;
+        None is bare metal.
+        """
         from ghost_backend.execution.options import fresh_cpu_budget
 
         looks = np.asarray(directions, float)
         k = 2.0 * math.pi * np.asarray(frequencies_ghz, float) * 1e9 / C0
         result = np.zeros((len(looks), len(k), 3), complex)
         vertical, horizontal = _pol_unit_vectors(looks)
+        coated = None
+        if impedance is not None:
+            impedance = coated_skin.bounded(np.broadcast_to(impedance, k.shape))
+            coated = coated_skin.CoatedEdges(self._edge_angle, impedance, cancel_check)
         tasks = [slice(at, at + _LOOKS_PER_TASK) for at in range(0, len(looks), _LOOKS_PER_TASK)]
 
         def run(part):
             _stop_if(cancel_check)
-            result[part] = self._some(looks[part], k, vertical[part], horizontal[part], cancel_check)
+            result[part] = self._some(
+                looks[part], k, vertical[part], horizontal[part], coated, cancel_check)
 
         workers = fresh_cpu_budget(interactive=True) if workers is None else int(workers)
         with ThreadPoolExecutor(max_workers=max(1, workers)) as pool:
@@ -764,7 +786,7 @@ class MeshBody:
                 raise
         return result
 
-    def _some(self, looks, k, vertical, horizontal, cancel_check):
+    def _some(self, looks, k, vertical, horizontal, coated, cancel_check):
         count = len(looks)
         faced = looks @ self._normals.T
         lit = faced > 0.0
@@ -795,23 +817,40 @@ class MeshBody:
             along_h = self._edge_along[edges] @ horizontal[row]
             slant = self._edge_along[edges] @ look
             transverse = np.maximum(1.0 - slant * slant, 1e-9)
-            electric, magnetic = _fringe(self._edge_angle[edges], across[row, edges])
-            strength = np.stack([
-                electric * along_v ** 2 - magnetic * along_h ** 2,
-                electric * along_h ** 2 - magnetic * along_v ** 2,
-                (electric + magnetic) * along_v * along_h,
-            ]) * self._edge_length[edges] / transverse
+            if coated is None:
+                impedance = None
+                electric, magnetic = _fringe(self._edge_angle[edges], across[row, edges])
+                strength = np.stack([
+                    electric * along_v ** 2 - magnetic * along_h ** 2,
+                    electric * along_h ** 2 - magnetic * along_v ** 2,
+                    (electric + magnetic) * along_v * along_h,
+                ]) * self._edge_length[edges] / transverse
+            else:
+                impedance = coated.impedance
+                cosine = weight / self._size[pieces]
+                sides = coated_skin.plane_of_incidence(
+                    self._normals[pieces], look, vertical[row], horizontal[row])
+                every = coated.strength(
+                    self._edge_angle[edges], across[row, edges], slant, self._edge_faces[edges],
+                    self._edge_along[edges], look, vertical[row], horizontal[row]
+                ) * self._edge_length[edges, None, None]
             edge_path = 2.0 * (self._edge_middle[edges] @ look)
             for column, wavenumber in enumerate(k):
                 _stop_if(cancel_check)
-                skin = -1j * wavenumber / (2.0 * math.pi) * np.sum(
-                    weight * _phase_integral(*(wavenumber * path.T)))
-                field[row, column, :2] = skin
+                returned = weight * _phase_integral(*(wavenumber * path.T))
+                scale = -1j * wavenumber / (2.0 * math.pi)
+                if coated is None:
+                    field[row, column, :2] = scale * np.sum(returned)
+                else:
+                    strength = every[:, column].T
+                    field[row, column] = [scale * np.sum(returned * share) for share in (
+                        coated_skin.facet_return(impedance[column], cosine, *sides))]
                 phase = (np.exp(1j * wavenumber * edge_path)
                          * np.sinc(wavenumber * slant * self._edge_length[edges] / math.pi))
                 field[row, column] += strength @ phase / (2.0 * math.pi)
             if self._bounces.limit > 0:
-                more = self._bounces.field(look, k, vertical[row], horizontal[row], cancel_check)
+                more = self._bounces.field(
+                    look, k, vertical[row], horizontal[row], cancel_check, impedance)
                 field[row, :, 0] += more[:, 0, 0]
                 field[row, :, 1] += more[:, 1, 1]
                 field[row, :, 2] += 0.5 * (more[:, 0, 1] + more[:, 1, 0])
@@ -859,12 +898,14 @@ def check_estimate_grid(frequencies_ghz, azimuths_deg, elevations_deg):
 
 
 def estimate_body_from_mesh(mesh, *, units, output_grim, frequencies_ghz, azimuths_deg,
-                            elevations_deg, flip_normals=False, cancel_check=None,
-                            progress_callback=None):
+                            elevations_deg, coating=None, flip_normals=False,
+                            cancel_check=None, progress_callback=None):
     """Write the estimated response of ``mesh`` as a body file, nose at azimuth 0.
 
-    The mesh is in the CAD frame: +x right, +y nose, +z up. Returns the written
-    path, the warnings and the shape's facts.
+    The mesh is in the CAD frame: +x right, +y nose, +z up. ``coating`` is the surface
+    impedance of the whole skin over frequency, as FREDDY exports it for a stack on metal;
+    the mesh is then the outer side of the coating. Without it the skin is bare metal.
+    Returns the written path, the warnings and the shape's facts.
     """
     from ghost_backend.assembly.fields import (
         _record_metadata_advisory, assembly_response_physics_sha256, export_radar_grim,
@@ -895,11 +936,17 @@ def estimate_body_from_mesh(mesh, *, units, output_grim, frequencies_ghz, azimut
     shape = MeshShape(to_axis_frame(read_surface_mesh(str(source))) * UNIT_SCALE[key],
                       flip_normals=flip_normals)
     warnings = _shape_warnings(shape, frequencies)
+    impedance, counted = None, {"bounces": MAX_BOUNCES}
+    if coating:
+        impedance = coated_skin.bounded(coated_skin.skin_impedance(coating, frequencies))
+        counted.update(coating=Path(coating).name, coating_sha256=sha256_file(str(coating)))
+        guided = coated_skin.guided_wave_warning(impedance, frequencies, shape.extent)
+        warnings += [guided] if guided else []
     report(3, "Finding which parts can hide others")
     body = MeshBody(shape)
     directions, basis = radar_frame_basis(azimuths, elevations)
     field = body.fields(
-        directions, frequencies, cancel_check=cancel_check,
+        directions, frequencies, impedance=impedance, cancel_check=cancel_check,
         report=lambda done, total: report(5 + 90 * done / total, "Estimating the body"))
     scatter = np.empty(field.shape[:2] + (2, 2), complex)
     scatter[..., 0, 0], scatter[..., 1, 1] = field[..., 0], field[..., 1]
@@ -915,7 +962,7 @@ def estimate_body_from_mesh(mesh, *, units, output_grim, frequencies_ghz, azimut
         _saved, payload = export_radar_grim(
             staged, bor_result=None, placements=[], frequencies_ghz=frequencies,
             azimuths_deg=azimuths, elevations_deg=elevations, source_path=source.name,
-            history=f"estimate from the mesh {source.name}: bare metal, up to {MAX_BOUNCES} bounces",
+            history=f"estimate from the mesh {source.name}: {what_is_counted(counted)}",
             cancel_check=cancel_check, _return_payload=True, _save=False)
         amplitude = payload.pop("_amp")
         grid = amplitude.shape[:3]
@@ -926,7 +973,7 @@ def estimate_body_from_mesh(mesh, *, units, output_grim, frequencies_ghz, azimut
         payload["rcs_phase"] = np.angle(amplitude).astype(np.float32)
         _record_metadata_advisory(payload, (
             f"The body response is an estimate from the mesh {source.name}, not a solver "
-            f"result: bare metal, up to {MAX_BOUNCES} bounces."))
+            f"result: {what_is_counted(counted)}."))
         payload[RECORD_KEY] = np.asarray(json.dumps({
             "schema": SCHEMA,
             "mesh": source.name,
@@ -939,9 +986,10 @@ def estimate_body_from_mesh(mesh, *, units, output_grim, frequencies_ghz, azimut
             "nose_azimuth_deg": 0.0,
             "response_sha256": assembly_response_physics_sha256(
                 dict(payload, _amp=amplitude), source.name),
-            "bounces": MAX_BOUNCES,
-            "model_scope": "bare metal; bounces with shadowing; sharp outer edges; no "
-                           "creeping or traveling waves",
+            **counted,
+            "model_scope": ("one surface impedance at every angle" if coating else "bare metal")
+                           + "; bounces with shadowing; sharp outer edges; no creeping or "
+                             "traveling waves",
             "limits": LIMITS,
             "warnings": warnings,
         }, sort_keys=True))
@@ -957,10 +1005,11 @@ def estimate_body_from_mesh(mesh, *, units, output_grim, frequencies_ghz, azimut
             "triangle_count": len(shape.triangles), "sharp_edge_count": len(shape.edges)}
 
 
-def bounces_counted(record):
-    """How many bounces an estimate counts, in words; the first ones counted one."""
-    count = record.get("bounces", 1)
-    return "one bounce" if count == 1 else f"up to {count} bounces"
+def what_is_counted(record):
+    """The skin of an estimate and its bounces, in words; the first ones counted one."""
+    count, coating = record.get("bounces", 1), record.get("coating")
+    return (f"metal coated as in {coating}, " if coating else "bare metal, ") + (
+        "one bounce" if count == 1 else f"up to {count} bounces")
 
 
 def mesh_estimate_record(payload):

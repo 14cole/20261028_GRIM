@@ -4,7 +4,7 @@ import unittest
 
 import numpy as np
 
-from ghost_backend.assembly import fields, mesh_estimate, workflow
+from ghost_backend.assembly import coated_skin, fields, mesh_estimate, workflow
 from ghost_backend.assembly.line_expansion import C0
 from ghost_backend.assembly.mesh_estimate import MeshBody, MeshShape, estimate_body_from_mesh
 from ghost_backend.bor.dispatch import solve_monostatic_rcs_bor
@@ -278,8 +278,10 @@ class EstimateFields(unittest.TestCase):
 
     def test_shallow_edges(self):
         """A crease between flat or straight skin is an edge; the sides of a curve are not."""
-        cone = round_mesh([(0.0, 1.0), (0.1, 0.75), (0.1, -0.5), (0.0, -0.5)], 48)
-        self.assertEqual(len(MeshShape(cone).edges), 96)
+        for sides in (16, 24, 96):
+            shape = MeshShape(round_mesh([(0.0, 0.25), (0.06, 0.1), (0.06, -0.1), (0.0, -0.1)], sides))
+            self.assertEqual(len(shape.edges), 2 * sides)
+            self.assertEqual(np.count_nonzero(shape.edge_angle < np.radians(210.0)), sides)
         # A flat disc with a shallow chamfer around it.
         disc = round_mesh([(0.0, 0.05), (0.4, 0.05), (0.5, 0.01), (0.5, -0.05), (0.0, -0.05)], 40)
         self.assertEqual(len(MeshShape(disc).edges), 120)
@@ -287,6 +289,10 @@ class EstimateFields(unittest.TestCase):
         for sides in (16, 64):
             ogive = round_mesh(np.stack([0.3 * (1.0 - along ** 2), -along], 1), sides)
             self.assertEqual(len(MeshShape(ogive).edges), 0)
+        for steps in (8, 12, 30):
+            turn = np.linspace(0.0, np.pi, steps + 1)
+            ball = round_mesh(np.stack([np.sin(turn), np.cos(turn)], axis=1), 2 * steps)
+            self.assertEqual(len(MeshShape(ball).edges), 0)
 
     def test_what_is_called_too_coarse(self):
         said = lambda profile, sides, ghz=10.0: " ".join(mesh_estimate._shape_warnings(
@@ -414,6 +420,133 @@ class EstimateBounces(unittest.TestCase):
         np.testing.assert_allclose(reach, t.min(axis=1), rtol=1e-9)
 
 
+class EstimateCoating(unittest.TestCase):
+    """A coated skin, described by its surface impedance over that of free space."""
+
+    LOSSY = (120.0 + 150.0j) / coated_skin.ETA0
+
+    @staticmethod
+    def returned(cosine):
+        """What the skin returns across and within the plane of incidence, against metal."""
+        z = EstimateCoating.LOSSY
+        return (1.0 - z * cosine) / (1.0 + z * cosine), (cosine - z) / (cosine + z)
+
+    def test_flat_plate(self):
+        shape = MeshShape(plate((0, 0, 0), (0.5, 0, 0), (0, 0.3, 0)))
+        theta = np.array([0.0, 10.0, 40.0, 70.0])
+        for turn, mixed in ((0.0, 0.0), (90.0, 0.0), (30.0, 1.0)):
+            looks = toward(theta, turn)
+            metal = MeshBody(shape).fields(looks, [2.0, 6.0])[..., 0]
+            found = MeshBody(shape).fields(looks, [2.0, 6.0], impedance=[0.0, self.LOSSY])
+            across, within = self.returned(np.cos(np.radians(theta)))
+            # V lies in the plane of incidence of a plate that faces the axis.
+            np.testing.assert_allclose(found[:, 1, 0], metal[:, 1] * within, atol=1e-9)
+            np.testing.assert_allclose(found[:, 1, 1], metal[:, 1] * across, atol=1e-9)
+            np.testing.assert_allclose(found[:, 1, 2], 0.0, atol=1e-9)
+            np.testing.assert_allclose(found[:, 0, 1], metal[:, 0], rtol=1e-3)
+        # Tilted about the look, the two polarizations mix.
+        tilt = np.radians(30.0)
+        axis = toward([40.0])[0]
+        cross = np.array([[0, -axis[2], axis[1]], [axis[2], 0, -axis[0]], [-axis[1], axis[0], 0]])
+        turned = np.eye(3) + np.sin(tilt) * cross + (1.0 - np.cos(tilt)) * cross @ cross
+        tilted = MeshShape(shape.triangles @ turned.T)
+        metal = MeshBody(tilted).fields(toward([40.0]), [6.0])[0, 0, 0]
+        vv, hh, vh = MeshBody(tilted).fields(toward([40.0]), [6.0], impedance=self.LOSSY)[0, 0] / metal
+        across, within = self.returned(np.cos(np.radians(40.0)))
+        self.assertAlmostEqual(vv, within * 0.75 + across * 0.25, places=9)
+        self.assertAlmostEqual(hh, within * 0.25 + across * 0.75, places=9)
+        self.assertAlmostEqual(abs(vh), abs(across - within) * np.sqrt(3.0) / 4.0, places=9)
+
+    def test_two_plates_in_a_corner(self):
+        """Each bounce returns the closed form of its own angle."""
+        mesh = np.concatenate([plate((0, 0, -0.25), (0, 0, 0.5), (0.8, 0, 0)),
+                               plate((0, 0, -0.25), (0, 0.8, 0), (0, 0, 0.5))])
+        shape = MeshShape(mesh)
+        for turn in (20.0, 45.0):
+            looks = toward([90.0], turn)
+            metal, coated = (MeshBody(shape).fields(looks, [12.0], impedance=skin)[0, 0]
+                             - MeshBody(shape, bounces=1).fields(looks, [12.0], impedance=skin)[0, 0]
+                             for skin in (None, self.LOSSY))
+            one, two = (self.returned(part(np.radians(turn))) for part in (np.sin, np.cos))
+            # V lies along the fold.
+            self.assertAlmostEqual(coated[0] / metal[0], one[0] * two[0], places=6)
+            self.assertAlmostEqual(coated[1] / metal[1], one[1] * two[1], places=6)
+
+    def test_wedge_against_metal_and_against_itself(self):
+        angle = np.radians(290.0)
+        looks = np.radians([4.0, 40.0, 100.0, 145.0, 190.0, 260.0, 287.0])
+        electric, magnetic = coated_skin.wedge_diffraction(angle, looks, [1e4, 1e-4]).T
+        whole = mesh_estimate._fringe(np.full(7, angle), looks)
+        held = (np.where(looks < np.pi, -0.5 * np.tan(looks), 0.0)
+                + np.where(angle - looks < np.pi, -0.5 * np.tan(angle - looks), 0.0))
+        np.testing.assert_allclose(electric, whole[0] - held, atol=5e-3)
+        np.testing.assert_allclose(magnetic, whole[1] + held, atol=5e-3)
+        # The same from either face.
+        skins = [self.LOSSY, 1.0 / self.LOSSY, 0.02 + 0.5j]
+        np.testing.assert_allclose(coated_skin.wedge_diffraction(angle, looks, skins),
+                                   coated_skin.wedge_diffraction(angle, angle - looks, skins), atol=1e-6)
+        # The table that the estimate reads.
+        rng = np.random.default_rng(3)
+        angles = np.radians(rng.uniform(195.0, 355.0, 200))
+        looks = rng.uniform(0.0, 1.0, 200) * angles
+        table = coated_skin.CoatedEdges(angles, np.array([self.LOSSY]))
+        self.assertEqual(len(table.angles), 40)
+        found = table.correction(angles, looks)[:, 0]
+        for row in range(0, 200, 10):
+            direct, first, _, second, _ = coated_skin._edge_parts(angles[row], looks[row:row + 1])
+            one, two = (coated_skin.reflection(self.LOSSY, abs(np.sin(turn)))
+                        for turn in (looks[row], angles[row] - looks[row]))
+            exact = coated_skin.wedge_diffraction(
+                angles[row], looks[row:row + 1], [1.0 / self.LOSSY, self.LOSSY])[0]
+            np.testing.assert_allclose(
+                found[row], [exact[0] - (direct + first * one[0] + second * two[0])[0],
+                             exact[1] - (direct - first * one[1] - second * two[1])[0]], atol=3e-3)
+
+    def test_round_body_against_exact_solutions(self):
+        """VV and HH that solve_monostatic_rcs_bor gives for a coated cone on a cylinder."""
+        aspects = np.array([0, 5, 10, 15, 20, 25, 30, 60, 85, 90, 95, 120, 165, 180], float)
+        exact = {
+            300 + 80j: (
+                [-0.00007 - 0.00091j, 0.00020 - 0.00032j, 0.00020 + 0.00075j, -0.00048 + 0.00040j,
+                 -0.00025 - 0.00015j, -0.00027 + 0.00102j, -0.00146 - 0.00008j, 0.00300 - 0.00295j,
+                 0.00799 - 0.00920j, 0.01757 - 0.02026j, 0.00679 - 0.00816j, 0.00159 - 0.00051j,
+                 -0.00207 + 0.00196j, -0.03013 - 0.02181j],
+                [-0.00007 - 0.00091j, 0.00016 - 0.00078j, 0.00055 - 0.00028j, 0.00028 + 0.00026j,
+                 -0.00016 + 0.00011j, 0.00038 + 0.00011j, -0.00004 + 0.00068j, 0.00092 - 0.00272j,
+                 0.00848 - 0.00538j, 0.01887 - 0.01616j, 0.00684 - 0.00327j, -0.00173 + 0.00162j,
+                 0.00282 - 0.00340j, -0.03013 - 0.02181j]),
+            120 + 150j: (
+                [-0.00157 - 0.00184j, 0.00014 - 0.00126j, 0.00206 + 0.00161j, -0.00081 + 0.00237j,
+                 -0.00190 + 0.00035j, 0.00034 + 0.00287j, -0.00406 + 0.00148j, 0.00846 - 0.01017j,
+                 0.02953 - 0.02471j, 0.06745 - 0.05929j, 0.02439 - 0.02088j, 0.00021 - 0.00065j,
+                 -0.00067 + 0.00158j, -0.09812 - 0.08681j],
+                [-0.00157 - 0.00184j, -0.00089 - 0.00128j, 0.00016 + 0.00023j, -0.00030 + 0.00087j,
+                 -0.00114 + 0.00047j, -0.00062 + 0.00128j, -0.00180 + 0.00025j, 0.00760 - 0.00751j,
+                 0.03355 - 0.02103j, 0.07474 - 0.05685j, 0.02704 - 0.01539j, -0.00088 + 0.00490j,
+                 0.00249 - 0.00592j, -0.09812 - 0.08681j]),
+        }
+        shape = MeshShape(round_mesh([(0.0, 0.25), (0.06, 0.1), (0.06, -0.1), (0.0, -0.1)]))
+        for ohms, columns in exact.items():
+            exactly = np.stack(columns, axis=1)
+            found = MeshBody(shape).fields(
+                toward(aspects), [6.0], impedance=ohms / coated_skin.ETA0)[:, 0, :2]
+            for name, use, within in (("front", aspects <= 30, 1.0), ("rest", aspects > 30, 0.6)):
+                with self.subTest(ohms=ohms, looks=name):
+                    for channel in (0, 1):
+                        self.assertAlmostEqual(
+                            level(found[use, channel]), level(exactly[use, channel]), delta=within)
+            self.assertLess(level(found - exactly) - level(exactly), -18.0)
+
+    def test_what_is_said_about_a_guided_wave(self):
+        band = np.array([2.0, 4.0, 8.0])
+        said = coated_skin.guided_wave_warning(np.array([0.01 + 0.2j, 0.02 + 0.3j, 0.8 + 0.2j]), band, 1.0)
+        self.assertIn("absorbs little at 2 to 4 GHz", said)
+        # The other kind of skin that holds a wave, seen by the electric field.
+        self.assertIn("at 2 GHz", coated_skin.guided_wave_warning(
+            np.array([0.02 - 2.0j]), band[:1], 1.0))
+        self.assertIsNone(coated_skin.guided_wave_warning(np.full(3, self.LOSSY), band, 1.0))
+
+
 class EstimateFile(shared.BuildFiles):
     """The written body file, and how a vehicle uses it."""
 
@@ -436,8 +569,8 @@ class EstimateFile(shared.BuildFiles):
                           record["sharp_edge_count"]), ("box.stl", "meters", 12, 12))
         self.assertTrue(mesh_estimate.estimate_is_unchanged(payload, record))
         # Files from before bounces were counted hold one, and say so.
-        self.assertEqual(mesh_estimate.bounces_counted(record), "up to 6 bounces")
-        self.assertEqual(mesh_estimate.bounces_counted({}), "one bounce")
+        self.assertEqual(mesh_estimate.what_is_counted(record), "bare metal, up to 6 bounces")
+        self.assertEqual(mesh_estimate.what_is_counted({}), "bare metal, one bounce")
         self.assertIn("estimate from the mesh box.stl", str(payload["history"]))
         self.assertIn("not a solver result", fields.metadata_advisories(payload)[0])
         # Nose first: at elevation 0 azimuth 0 sees the front face, azimuth 90 the port side.
@@ -467,6 +600,38 @@ class EstimateFile(shared.BuildFiles):
                               (dict(azimuths_deg=[]), "AZIMUTHS")):
             with self.subTest(changed), self.assertRaisesRegex(ValueError, text):
                 self.estimate("refused.grim", **changed)
+        self.assertFalse((self.dir / "refused.grim").exists())
+
+    def test_a_coated_body(self):
+        table = self.dir / "ram.csv"
+        table.write_text("Frequency (GHz),Resistance (ohm),Reactance (ohm)\n2,100,140\n4,140,160\n")
+        made = self.estimate("coated.grim", coating=table, elevations_deg=[0.0])
+        self.assertEqual(made["warnings"], [])
+        payload = load(made["output"])
+        record = mesh_estimate.mesh_estimate_record(payload)
+        self.assertEqual((record["coating"], len(record["coating_sha256"])), ("ram.csv", 64))
+        self.assertEqual(record["limits"], mesh_estimate.LIMITS)
+        words = "metal coated as in ram.csv, up to 6 bounces"
+        self.assertIn(words, str(payload["history"]))
+        self.assertIn(words, fields.metadata_advisories(payload)[0])
+        # Straight on, all but the edges returns what the impedance halfway between the rows gives.
+        bare = amplitude(load(self.estimate("bare.grim", elevations_deg=[0.0])["output"]))
+        z = (120.0 + 150.0j) / coated_skin.ETA0
+        np.testing.assert_allclose(
+            amplitude(payload)[[0, 3], 0, 0, :2] / bare[[0, 3], 0, 0, :2], (1 - z) / (1 + z), atol=0.08)
+        plan = self.plan(made["output"])
+        self.assertIn(words + ". The vehicle is an estimate too.", " ".join(plan.validation_warnings))
+        # A coating that holds a wave is named, with the frequencies.
+        table.write_text("frequency_hz,resistance_ohm,reactance_ohm\n2e9,0.5,60\n4e9,1,90\n")
+        self.assertIn("The coating absorbs little at 3 GHz", " ".join(
+            self.estimate("thin.grim", coating=table)["warnings"]))
+        for frequencies, text in (([1.0, 3.0], "covers 2 to 4 GHz. The estimate needs 1 to 3 GHz"),
+                                  ([5.0], "covers 2 to 4 GHz. The estimate needs 5 to 5 GHz")):
+            with self.assertRaisesRegex(ValueError, text):
+                self.estimate("refused.grim", coating=table, frequencies_ghz=frequencies)
+        table.write_text("frequency_hz,eps_real,eps_imag,mu_real,mu_imag\n3e9,4,0,1,0\n")
+        with self.assertRaisesRegex(ValueError, "resistance_ohm"):
+            self.estimate("refused.grim", coating=table)
         self.assertFalse((self.dir / "refused.grim").exists())
 
     def test_cancel_keeps_the_old_file(self):
