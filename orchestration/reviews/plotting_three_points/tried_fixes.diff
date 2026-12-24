@@ -1,0 +1,71 @@
+diff --git a/GRIM_Backend/plotting/modes/isar_mode.py b/GRIM_Backend/plotting/modes/isar_mode.py
+index 7f8851f..0ed57ff 100644
+--- a/GRIM_Backend/plotting/modes/isar_mode.py
++++ b/GRIM_Backend/plotting/modes/isar_mode.py
+@@ -148,6 +148,24 @@ def _spacing_summary(differences: np.ndarray) -> tuple[float, float, float]:
+     return nominal, spread, _ISAR_GAP_FACTOR * nominal
+ 
+ 
++def supported_half_extents(azimuth_degrees, frequency_hz, elevation_deg=0.0) -> tuple[float, float]:
++    """Cross-range and range (m) that the acquired samples support at every frequency.
++
++    Farther out a point aliases at the highest frequencies: it reads too low at
++    its own place and appears again on the other side. Resampling onto a finer
++    grid does not change that, so the native steps count. Missing sectors do not.
++    """
++
++    def step(values):
++        gaps = np.diff(np.unique(np.asarray(values, dtype=float)))
++        _nominal, _spread, gap_limit = _spacing_summary(gaps)
++        return float(np.mean(gaps[gaps <= gap_limit]))
++
++    projection = abs(float(np.cos(np.deg2rad(elevation_deg))))
++    return (299_792_458.0 / (4.0 * projection * float(np.max(frequency_hz)) * np.deg2rad(step(azimuth_degrees))),
++            299_792_458.0 / (4.0 * projection * step(frequency_hz)))
++
++
+ def _interpolation_support(
+     source: np.ndarray,
+     target: np.ndarray,
+@@ -2350,6 +2368,10 @@ def _compute_bands(params: dict):
+             return result
+         result["accuracy_plan"] = plan
+         result["resolved_reconstruction"] = recon
++        if recon in ("fft", "accurate") and not result.get("composite"):
++            supported = supported_half_extents(az_band, params["freq_hz"], params.get("elevation_deg", 0.0))
++            for key, limit in zip(("cross_half_extent", "range_half_extent"), supported):
++                result["sampling"][key] = min(result["sampling"][key], limit * params["unit_scale"])
+         result["memory_budget"] = {
+             # Keep the report key readable by older replay/report consumers.
+             "source_power_phase_bytes": _native_sample_bytes(params["dataset"]),
+diff --git a/GRIM_Backend/plotting/modes/isar_render.py b/GRIM_Backend/plotting/modes/isar_render.py
+index 8a3744a..59bffa9 100644
+--- a/GRIM_Backend/plotting/modes/isar_render.py
++++ b/GRIM_Backend/plotting/modes/isar_render.py
+@@ -546,6 +546,12 @@ def display_results(self, params: dict, band_results: list, elapsed: float) -> N
+             ax.set_aspect("equal", adjustable="box")
+         last_mesh = mesh
+         self._isar_meshes.append(mesh)
++        if not br.get("composite") and br.get("accuracy_plan", {}).get("scene_extent_source") != "requested" \
++                and br.get("resolved_reconstruction") in ("fft", "accurate"):
++            # Show the part that the samples support; the image stays whole.
++            x_limit, y_limit = br["sampling"]["cross_half_extent"], br["sampling"]["range_half_extent"]
++            x_min, x_max = max(x_min, -x_limit), min(x_max, x_limit)
++            y_min, y_max = max(y_min, -y_limit), min(y_max, y_limit)
+         overall_x_min = min(overall_x_min, x_min)
+         overall_x_max = max(overall_x_max, x_max)
+         overall_y_min = min(overall_y_min, y_min)
+diff --git a/GRIM_Backend/plotting/slider.py b/GRIM_Backend/plotting/slider.py
+index cb856ca..6743256 100644
+--- a/GRIM_Backend/plotting/slider.py
++++ b/GRIM_Backend/plotting/slider.py
+@@ -171,7 +171,8 @@ class PlotSliderMixin:
+         frames = bar._frames
+         rows = [widget.row(item) for item in widget.selectedItems()] if not band else []
+         current = bar.slider.value()
+-        if not band and rows:
++        # A step that still waits to be drawn is newer than the selected row.
++        if not band and rows and not bar._debounce.isActive():
+             matches = np.flatnonzero(frames.rows == min(rows))
+             current = int(matches[0]) if len(matches) else 0
+         bar.set_positions(bar._labels, current)

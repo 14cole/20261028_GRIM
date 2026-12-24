@@ -196,14 +196,13 @@ within 30 rounds, and all 4 that only deleted ran for more than 500. `undo_delet
 
 ## Already on `main`, for a later update
 
-- Accurate PFA shows more cross-range than the data support: a point reads −2 dB at 4 m, −10 at 4.5 m and −27 at 5 m.
+- Three points are measured again, with causes and remedies, in [plotting_three_points](../plotting_three_points/README.md): ISAR shows
+  more than the samples support, coherent actions in Datasets get cross-pol wrong for opposite V directions, and a slider step can be lost.
 - Solved by UPD-033 and 034: Delta Map right after Waterfall failed, and Compare right after Azimuth/Downrange squashed its
   difference panel.
 - Solved by UPD-038: Azimuth vs. Downrange drew GHOST 2-D data mirrored. A point 0.6 m nearer to the radar than the origin was at
   +23.7 in for a GHOST 2-D file and at -23.7 in for the same field from any other file, as in ISAR and the Time Gate
   (`range_direction.py`, `cylinder_four_sides.py`).
-- A click on the slider is undone when a repaint comes within 40 ms.
-- A coherent sum of data with opposite V directions gives no message.
 
 ## Not checked by anybody
 
