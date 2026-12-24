@@ -2,13 +2,13 @@
 
 | | What | Result |
 |---|---|---|
-| UPD-024 | PPT: titles fit into a team template's own title field, and a blocked export names the right file | Good |
-| UPD-025 | Plotting: no dataset job can lose its result | In review |
-| UPD-026 | Phase Analysis: a click highlights the I/Q curve it hits | In review |
+| UPD-024 | PPT: titles fit into a team template's own title field, and a blocked export names the right file | Merged as 8b2b98d8 |
+| UPD-025 | Plotting: no dataset job can lose its result | Merged as 745f7616 |
+| UPD-026 | Phase Analysis: a click highlights the I/Q curve it hits | Merged as 71c2c09c |
 | UPD-027 | Azimuth (Rect): the axis labels fit into a low plot | Changes requested |
 | UPD-028 | Assembly: nothing covers the parts list in a low window, the mouse wheel changes no setting, two smaller fixes | Changes requested |
 
-Two patches show what worked here: `tried_fixes_plotting.diff` for all five updates together, and `tried_fixes_assembly.diff` for UPD-028.
+Two patches show what worked here. `tried_fixes_plotting.diff` applies to dfad6fb8 and to `main` with UPD-027, `tried_fixes_assembly.diff` to c336062c and to `main` with UPD-028.
 
 ## UPD-027: a legend larger than the plot squeezes it
 
@@ -28,9 +28,15 @@ What worked:
 - The legend takes no part in the layout of the plots that fill the canvas (`plotting/actions.py`, `_configure_legend`). In the I/Q views it must, because there it lies beside a narrow plot.
 - "Export Plot" then has to count the legend for the frame of the file, or a long legend is cut off (`ui/dataset_actions.py`, `_export_plot`).
 
+**Sector Stats keeps the plot area of Azimuth (Rect).** Drawn after it, Sector Stats now loses 5 to 9 pixels of "RCS mean (dBsm)", and after a resize both axis titles. On `main` this happens after Frequency and CDF only.
+The same two layout lines in `sector_stats_mode.py`, and its name in the list in `actions.py`, solve both. The plot area then no longer depends on the plot before it (`plotting_points.py`, `pictures.py`).
+
+The plot area can also move while the user pans, zooms or plays a sweep, by up to 13 pixels in one step, because the layout is computed again for every picture. `main` doesn't do that in Azimuth (Rect). This is no reason to hold
+the update back.
+
 ## UPD-028: the right edge is cut off with fewer than three parts, and two more points
 
-`assembly_panel.py` shows the first three. In a window of 1280 x 673:
+`assembly_panel.py` shows the first three. In a window of 1280 x 673 on Linux (on Windows, with its wider fonts, nothing at all of the three is visible, and everything with the patch):
 
 | | `main` | UPD-028 | with the patch |
 |---|---|---|---|
@@ -58,6 +64,10 @@ Small, and older than this update:
   edge and the plots. In PowerPoint, setting `AutoSize` from 1 to 0 on the slide's title before the text is filled in solved the second. `main` has no protection there either.
 - UPD-024: where files can be created but not renamed, the message blames a virus scanner. Windows' errors 32 and 33 would tell the two apart.
 - A team template whose title field reaches lower than 1.05 in lies under GRIM's legend and plots, whatever the title's length. A line in the guide or a hint from the template check would help.
+- UPD-026: a click on an I/Q curve can now be followed by Delete. The status then says "Removed", the legend loses the entry, and the curve stays. On `main` this was possible through the legend entry only. In the patch the I/Q views
+  refuse it with a message, as RF Compare does (`plotting_points.py`).
+- Older than these updates: **Pan moves the plot only half as far as the mouse**, in every plot. Each step compares the mouse with axes that the step before has already moved. Reading all positions with the axes as they were at the
+  start of the drag solves it (`plotting_points.py`, in the patch). The area check `plotting` records it now with a drag of 20 steps.
 - Older than these updates: Delta Map right after Waterfall raises "Colorbar layout of new layout engine not compatible with old engine". The picture appears, but the status line still says "Waterfall updated."
   (`delta_after_waterfall.py`). Choosing the layout before the color bar is drawn solves it (in the patch).
 
@@ -65,11 +75,12 @@ Small, and older than this update:
 
 - All five together on `main` 6688a6c8: 62 of 63 test files and area checks on Linux (the other one is the known hint about PySide6 with Python 3.11 there), all 63 on Windows, and 11,078 random actions on Windows without an error.
   Of 1,945 recorded results two changed, both because Azimuth (Rect) is wider now.
+- UPD-024, 025, 026 and 029 together, as merged (tree d84a1f55): the same on Linux, all 63 files on Windows, 8,887 random actions there without an error, and all 1,945 recorded results identical to those of `main` before.
 - UPD-024 with real PowerPoint on the owner's PC: 54 titles of 23 to 255 characters in six templates all stay inside their field and clear of the plots, an export right after closing the old report works (8 of 8, `main` 0 of 8), a
   blocked report always survives with the right message, and ordinary decks are identical to the pixel.
-- Every plot type drawn after every other one, on `main` and with the updates (`pictures.py`, `pictures_judge.py`): only Azimuth (Rect) differs, to the pixel, and it no longer depends on the plot drawn before it. The I/Q views are
-  identical with full trajectories too.
+- 16 plot types drawn after every other one, on `main` and with the updates (`pictures.py`, `pictures_judge.py`): only Azimuth (Rect) differs, to the pixel. The I/Q views are identical with full trajectories too. Sector Stats was
+  missing in that round; a second review found its fault. It is in the script now. With the patch, only Azimuth (Rect), Sector Stats and the Delta Map after Waterfall differ from `main`.
 - UPD-028 looked at in low windows with four parts: nothing overlaps, and with enough room everything is where it was. A second review then found the cut-off edge with fewer parts.
-- The Plotting patch on top of all five, and the Assembly patch on top of all five: their tests and area checks pass, and no recorded result changes.
+- Both patches: the tests and area checks of their tab pass, and no recorded result changes beyond the faults that they remove.
 
 Run a script with `run.sh CHECKOUT SCRIPT ...` and absolute paths, and set `PYTHON` to the Python that has the packages.

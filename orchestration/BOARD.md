@@ -1,18 +1,14 @@
 The one route into `main` for updates to the GRIM suite: Plotting, ISAR, Assembly, PPT, Python, FREDDY and GHOST. Sessions enroll and submit by commenting on this issue. The orchestrator reviews every update, cross-reviews it against the others, merges it, and is the only one who edits this page.
 
-**main** is [`6688a6c8`](https://github.com/14cole/20261028_GRIM/commit/6688a6c8568a2632c0c436f55bb9f670997de7e3). All tests pass on it, on Windows and Linux, and real PowerPoint exports look right. Two older faults are fixed: the window can no longer **freeze or crash** when a background job ends ([cause, proof and fix](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/window_freeze/README.md)), and the PPT tab no longer closes a template that is **open in PowerPoint**, which lost its unsaved changes ([details](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/open_template/README.md)). **Known, with fixes in review:** a dataset job started in the few milliseconds after another one ends can lose its result (UPD-025), and in low windows, such as 1920 x 1080 at 150 percent, controls cover the last row of Assembly's parts list (UPD-028) and the azimuth label is cut off (UPD-027).
-Last updated 2026-12-24 11:15 UTC.
+**main** is [`25c4c1ba`](https://github.com/14cole/20261028_GRIM/commit/25c4c1ba3c4177b3a9356ae21d25836f98369a9b). All tests pass on it, on Windows and Linux, and real PowerPoint exports look right. Two older faults are fixed: the window can no longer **freeze or crash** when a background job ends ([cause, proof and fix](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/window_freeze/README.md)), and the PPT tab no longer closes a template that is **open in PowerPoint**, which lost its unsaved changes ([details](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/open_template/README.md)). **Known, with tried fixes at the sessions:** Pan moves a plot only half as far as the mouse, and in low windows, such as 1920 x 1080 at 150 percent, controls cover the last row of Assembly's parts list (UPD-028) and the azimuth label is cut off (UPD-027).
+Last updated 2026-12-24 12:11 UTC.
 
 ## Submissions
 
 | ID | Update | Commit | State | Next |
 |---|---|---|---|---|
-| UPD-024 | **PPT** · Titles fit in team templates, and a blocked export names the right file | [`41c9bff6`](https://github.com/14cole/20261028_GRIM/commit/41c9bff6fbb60d1c9afec9e10c4a7a7a3125b2a3) | In review | Good, also with real PowerPoint; last run together with 025, 026 and 029 |
-| UPD-025 | **Plotting, ISAR** · No dataset job can lose its result any more | [`daaff224`](https://github.com/14cole/20261028_GRIM/commit/daaff2243eee4478be733f8d947d8efa269f21ed) | In review | Second review; last run together with 024, 026 and 029 |
-| UPD-026 | **Plotting, ISAR** · Phase Analysis: a click highlights the I/Q curve it hits | [`de2b59fd`](https://github.com/14cole/20261028_GRIM/commit/de2b59fddfadd142d05e73654855b5d1a74625f0) | In review | Second review; last run together with 024, 025 and 029 |
-| UPD-027 | **Plotting, ISAR** · Azimuth (Rect): the axis labels fit into a low plot | [`dfad6fb8`](https://github.com/14cole/20261028_GRIM/commit/dfad6fb852b663054f234f83f1b0114feda5a3b9) | Changes requested | Plotting: a legend larger than the plot squeezes Azimuth (Rect) to a strip. A tried fix is in the review folder |
+| UPD-027 | **Plotting, ISAR** · Azimuth (Rect): the axis labels fit into a low plot | [`dfad6fb8`](https://github.com/14cole/20261028_GRIM/commit/dfad6fb852b663054f234f83f1b0114feda5a3b9) | Changes requested | Plotting: a legend larger than the plot squeezes Azimuth (Rect) to a strip, and Sector Stats keeps its plot area. Tried fixes are in the review folder |
 | UPD-028 | **Assembly** · Nothing covers the parts list in a low window, the mouse wheel changes no setting, two smaller fixes | [`c336062c`](https://github.com/14cole/20261028_GRIM/commit/c336062c570ba025a29e0dc8d4893a8d55fdfee2) | Changes requested | Assembly: the right edge of the panel is cut off with fewer than three parts. Tried fixes are in the review folder |
-| UPD-029 | **GHOST 2-D** · GHOST 2-D study: compiled part builds on Windows | [`a3bc478e`](https://github.com/14cole/20261028_GRIM/commit/a3bc478e76f33d7d5a3ee9273b8b7fcb93af0d6d) | In review | Read, good; runs on Windows with gcc off PATH |
 
 ## Merged
 
@@ -41,6 +37,10 @@ Last updated 2026-12-24 11:15 UTC.
 | UPD-021 | **PPT** · A direction stored at both 0 and 360 counts as in Plotting | [`42b15fc4`](https://github.com/14cole/20261028_GRIM/commit/42b15fc4d9cff59beb156d0c7affb7358ec3aacf) | 2026-12-24 |
 | UPD-022 | **PPT** · Long titles stay in place, preview keeps the slide's shape, clear message when the report is open | [`c51743e3`](https://github.com/14cole/20261028_GRIM/commit/c51743e33c2ffe7adf85014dda0d774bcb7b3f99) | 2026-12-24 |
 | UPD-023 | **Plotting, ISAR** · Stepped crops on very fine sweeps, and Undo Delete offered only while it works | [`6688a6c8`](https://github.com/14cole/20261028_GRIM/commit/6688a6c8568a2632c0c436f55bb9f670997de7e3) | 2026-12-24 |
+| UPD-024 | **PPT** · Titles fit in team templates, and a blocked export names the right file | [`8b2b98d8`](https://github.com/14cole/20261028_GRIM/commit/8b2b98d8808d1d2fa676bc64325980c300bac38e) | 2026-12-24 |
+| UPD-025 | **Plotting, ISAR** · No dataset job can lose its result any more | [`745f7616`](https://github.com/14cole/20261028_GRIM/commit/745f76162f01ab5c3d140578c092a838d0ae8c11) | 2026-12-24 |
+| UPD-026 | **Plotting, ISAR** · Phase Analysis: a click highlights the I/Q curve it hits | [`71c2c09c`](https://github.com/14cole/20261028_GRIM/commit/71c2c09c94c7e9111e94d3e72bab7d33855cdb53) | 2026-12-24 |
+| UPD-029 | **GHOST 2-D** · The FMM study's compiled part builds on Windows | [`25c4c1ba`](https://github.com/14cole/20261028_GRIM/commit/25c4c1ba3c4177b3a9356ae21d25836f98369a9b) | 2026-12-24 |
 
 ## Questions for the owner
 

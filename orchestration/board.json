@@ -3,11 +3,11 @@
   "owner": "14cole",
   "issue": 81,
   "orchestrator": "session_01YC27BySNZF5STHbhBWsmgS",
-  "updated": "2026-12-24 11:15 UTC",
-  "published": "55af5ffb4b52a94351ace2f5c02d8af47ce23cb7797318fca0f46120b7aaa79e",
+  "updated": "2026-12-24 12:11 UTC",
+  "published": "29e1487542a0ee34b54daf7c2c313ce9fded30f9f6b40de73894d107c4da3ca1",
   "main": {
-    "sha": "6688a6c8568a2632c0c436f55bb9f670997de7e3",
-    "checks": "All tests pass on it, on Windows and Linux, and real PowerPoint exports look right. Two older faults are fixed: the window can no longer **freeze or crash** when a background job ends ([cause, proof and fix](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/window_freeze/README.md)), and the PPT tab no longer closes a template that is **open in PowerPoint**, which lost its unsaved changes ([details](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/open_template/README.md)). **Known, with fixes in review:** a dataset job started in the few milliseconds after another one ends can lose its result (UPD-025), and in low windows, such as 1920 x 1080 at 150 percent, controls cover the last row of Assembly's parts list (UPD-028) and the azimuth label is cut off (UPD-027)."
+    "sha": "25c4c1ba3c4177b3a9356ae21d25836f98369a9b",
+    "checks": "All tests pass on it, on Windows and Linux, and real PowerPoint exports look right. Two older faults are fixed: the window can no longer **freeze or crash** when a background job ends ([cause, proof and fix](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/window_freeze/README.md)), and the PPT tab no longer closes a template that is **open in PowerPoint**, which lost its unsaved changes ([details](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/open_template/README.md)). **Known, with tried fixes at the sessions:** Pan moves a plot only half as far as the mouse, and in low windows, such as 1920 x 1080 at 150 percent, controls cover the last row of Assembly's parts list (UPD-028) and the azimuth label is cut off (UPD-027)."
   },
   "owner_questions": [],
   "enrolled": [
@@ -386,10 +386,12 @@
       "title": "Titles fit in team templates, and a blocked export names the right file",
       "branch": "claude/friendly-knuth-08ztft",
       "sha": "41c9bff6fbb60d1c9afec9e10c4a7a7a3125b2a3",
-      "state": "In review",
-      "next": "Good, also with real PowerPoint; last run together with 025, 026 and 029",
+      "state": "Merged",
+      "next": "",
       "comment": 8025116881,
-      "base": "c51743e33c2ffe7adf85014dda0d774bcb7b3f99"
+      "base": "c51743e33c2ffe7adf85014dda0d774bcb7b3f99",
+      "merge": "8b2b98d8808d1d2fa676bc64325980c300bac38e",
+      "merged_on": "2026-12-24"
     },
     {
       "id": "UPD-025",
@@ -398,10 +400,12 @@
       "title": "No dataset job can lose its result any more",
       "branch": "claude/great-wozniak-0th2pz",
       "sha": "daaff2243eee4478be733f8d947d8efa269f21ed",
-      "state": "In review",
-      "next": "Second review; last run together with 024, 026 and 029",
+      "state": "Merged",
+      "next": "",
       "comment": 8025203374,
-      "base": "681726ecc12f2cf007efd472d8535aa9a8b47cd2"
+      "base": "681726ecc12f2cf007efd472d8535aa9a8b47cd2",
+      "merge": "745f76162f01ab5c3d140578c092a838d0ae8c11",
+      "merged_on": "2026-12-24"
     },
     {
       "id": "UPD-026",
@@ -410,10 +414,12 @@
       "title": "Phase Analysis: a click highlights the I/Q curve it hits",
       "branch": "claude/great-wozniak-0th2pz",
       "sha": "de2b59fddfadd142d05e73654855b5d1a74625f0",
-      "state": "In review",
-      "next": "Second review; last run together with 024, 025 and 029",
+      "state": "Merged",
+      "next": "",
       "comment": 8025204106,
-      "base": "681726ecc12f2cf007efd472d8535aa9a8b47cd2"
+      "base": "681726ecc12f2cf007efd472d8535aa9a8b47cd2",
+      "merge": "71c2c09c94c7e9111e94d3e72bab7d33855cdb53",
+      "merged_on": "2026-12-24"
     },
     {
       "id": "UPD-027",
@@ -423,7 +429,7 @@
       "branch": "claude/great-wozniak-0th2pz",
       "sha": "dfad6fb852b663054f234f83f1b0114feda5a3b9",
       "state": "Changes requested",
-      "next": "Plotting: a legend larger than the plot squeezes Azimuth (Rect) to a strip. A tried fix is in the review folder",
+      "next": "Plotting: a legend larger than the plot squeezes Azimuth (Rect) to a strip, and Sector Stats keeps its plot area. Tried fixes are in the review folder",
       "comment": 8025204792,
       "base": "681726ecc12f2cf007efd472d8535aa9a8b47cd2"
     },
@@ -443,13 +449,15 @@
       "id": "UPD-029",
       "area": "GHOST 2-D",
       "session": "FMM investigation, session_01YC27Bx1cWBrmtz5zuRtV9n",
-      "title": "GHOST 2-D study: compiled part builds on Windows",
+      "title": "The FMM study's compiled part builds on Windows",
       "branch": "claude/elegant-johnson-glw64q",
       "sha": "a3bc478e76f33d7d5a3ee9273b8b7fcb93af0d6d",
-      "state": "In review",
-      "next": "Read, good; runs on Windows with gcc off PATH",
+      "state": "Merged",
+      "next": "",
       "comment": 8029615588,
-      "base": "6688a6c8568a2632c0c436f55bb9f670997de7e3"
+      "base": "6688a6c8568a2632c0c436f55bb9f670997de7e3",
+      "merge": "25c4c1ba3c4177b3a9356ae21d25836f98369a9b",
+      "merged_on": "2026-12-24"
     }
   ],
   "waiting": [

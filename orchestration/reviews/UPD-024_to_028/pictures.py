@@ -71,7 +71,9 @@ def pick(listing, rows):
 ALL_AZ, ALL_F = range(len(az)), range(len(f))
 KINDS = {'azimuth_rect': (ALL_AZ, [0], [0, 8]), 'azimuth_polar': (ALL_AZ, [0], [0, 8]), 'frequency': ([20, 30], [0], ALL_F),
          'elevation_sweep': ([20], range(3), [0, 8]), 'waterfall': (ALL_AZ, [0], ALL_F), 'compare': (ALL_AZ, [0], [8]),
-         'delta_map': (ALL_AZ, [0], ALL_F), 'polarization': (ALL_AZ, [0], [8])}
+         'delta_map': (ALL_AZ, [0], ALL_F), 'polarization': (ALL_AZ, [0], [8]), 'sector_stats': (ALL_AZ, [0], [8])}
+w.analysis_controls.set_sector_settings(boxes=[
+    dict(name=n, azimuth_band=b, frequency_band=(8e9, 12e9)) for n, b in (('Front', (-5., 5.)), ('Side', (10., 18.)))])
 VIEWS = ('Magnitude + phase', 'I/Q trajectory', 'I/Q overlay A / B', 'I/Q difference A − B', 'I/Q phase / delay compensation',
          'I/Q repeated runs', 'Phase residual A − B', 'Frequency phase-slope fit')
 

@@ -6,7 +6,7 @@
 | UPD-020 | PPT: a template that is open in PowerPoint keeps its unsaved changes ([the fault](../open_template/README.md)) | Merged as 681726ec |
 | UPD-021 | PPT: a direction stored at both 0 and 360 counts as in Plotting | Merged as 42b15fc4 |
 | UPD-022 | PPT: titles that fit, a preview in the slide's shape, a clear message when the report can't be replaced | Merged as c51743e3 |
-| UPD-023 | Plotting: corrections to UPD-019: crops with a step on very fine sweeps, Undo Delete offered only while it works | In review |
+| UPD-023 | Plotting: corrections to UPD-019: crops with a step on very fine sweeps, Undo Delete offered only while it works | Merged as 6688a6c8 |
 
 ## What was checked
 
@@ -25,7 +25,7 @@
 - **UPD-023.** 9,000 random crops on both versions: no difference, and all 5,778 that can be judged follow the rule.
 - All of them: tests and area checks on Windows and Linux. UPD-019 to 022 also had an independent second review, which found nothing that should stop them.
 
-## For a later update
+## For a later update (done in UPD-024)
 
 - PPT: in a template with its own title placeholder a title of 155 characters starts above the page and runs under the legend, and the preview doesn't show it.
 - PPT: right after PowerPoint's window is closed, an export over the same report is refused for about half a second. A short wait would hide that.

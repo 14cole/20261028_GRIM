@@ -147,11 +147,12 @@ def view():
     return [w.plot_ax.get_xlim(), w.plot_ax.get_ylim()]
 
 
-def drag(start, end):
+def drag(start, end, steps=1):
     """Drag the left mouse button between two data positions."""
-    (x0, y0), (x1, y1) = w.plot_ax.transData.transform([start, end])
-    for kind, x, y, held in (('button_press_event', x0, y0, MouseButton.LEFT), ('motion_notify_event', x1, y1, None),
-                             ('button_release_event', x1, y1, MouseButton.LEFT)):
+    first, last = w.plot_ax.transData.transform([start, end])
+    moves = [('motion_notify_event', *(first + (last - first) * k / steps), None) for k in range(1, steps + 1)]
+    for kind, x, y, held in (('button_press_event', *first, MouseButton.LEFT), *moves,
+                             ('button_release_event', *last, MouseButton.LEFT)):
         w.plot_canvas.callbacks.process(kind, MouseEvent(kind, w.plot_canvas, x, y, button=held))
     p.pump()
 
@@ -923,6 +924,11 @@ with p.step('limits, fit, zoom and pan'):
     p.check('Pan turns the zoom box off', not w._plot_controls_by_tab['plotting']['zoom_box'].isChecked())
     drag((70., 0.), (80., 2.))
     agree('pan moves the view with the pointer', view(), [[40, 90], [-5, 4]])
+    drag((80., 0.), (70., -2.), steps=20)           # a real drag has many steps; main moves only half as far then
+    p.text('pan in 20 steps', 'the view follows the pointer' if np.allclose(view(), [[50, 100], [-3, 6]], atol=1e-6)
+           else f'the view went to {np.round(view(), 3).tolist()} instead of [[50, 100], [-3, 6]]')
+    for name, number in dict(xmin=40, xmax=90, ymin=-5, ymax=4).items():
+        getattr(w, f'spin_plot_{name}').setValue(number)
     switch('pan', False)
     p.text('hover readout on a cut', hover(60., 1.))
     switch('auto_scale', False)
