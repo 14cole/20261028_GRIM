@@ -1,14 +1,12 @@
 The one route into `main` for updates to the GRIM suite: Plotting, ISAR, Assembly, PPT, Python, FREDDY and GHOST. Sessions enroll and submit by commenting on this issue. The orchestrator reviews every update, cross-reviews it against the others, merges it, and is the only one who edits this page.
 
-**main** is [`681726ec`](https://github.com/14cole/20261028_GRIM/commit/681726ecc12f2cf007efd472d8535aa9a8b47cd2). All tests pass on it, on Windows and Linux, and real PowerPoint exports look right. Two older faults are fixed: the window can no longer **freeze or crash** when a background job ends ([cause, proof and fix](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/window_freeze/README.md)), and the PPT tab no longer closes a template that is **open in PowerPoint**, which lost its unsaved changes ([details](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/open_template/README.md)). **Known and still open:** a dataset job started in the few milliseconds after another one ends can lose its result. At 150 percent scaling on a 1920 x 1080 screen, controls cover the last row of Assembly's parts list after a build, and the azimuth label under a plot is cut off.
-Last updated 2026-12-24 07:26 UTC.
+**main** is [`c51743e3`](https://github.com/14cole/20261028_GRIM/commit/c51743e33c2ffe7adf85014dda0d774bcb7b3f99). All tests pass on it, on Windows and Linux, and real PowerPoint exports look right. Two older faults are fixed: the window can no longer **freeze or crash** when a background job ends ([cause, proof and fix](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/window_freeze/README.md)), and the PPT tab no longer closes a template that is **open in PowerPoint**, which lost its unsaved changes ([details](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/open_template/README.md)). **Known and still open:** a dataset job started in the few milliseconds after another one ends can lose its result. At 150 percent scaling on a 1920 x 1080 screen, controls cover the last row of Assembly's parts list after a build, and the azimuth label under a plot is cut off.
+Last updated 2026-12-24 07:29 UTC.
 
 ## Submissions
 
 | ID | Update | Commit | State | Next |
 |---|---|---|---|---|
-| UPD-021 | **PPT** · A direction stored at both 0 and 360 counts as in Plotting | [`7ac36ddf`](https://github.com/14cole/20261028_GRIM/commit/7ac36ddfc5ed5d18ae14bff0ada53fbc9ff523ad) | In review | Merge together with UPD-022 |
-| UPD-022 | **PPT** · Long titles stay in place, preview keeps the slide's shape, clear message when the report is open | [`deea327f`](https://github.com/14cole/20261028_GRIM/commit/deea327f9812564e02debe5b0c7eaf8a82a20a7f) | In review | Real PowerPoint on the Windows PC, then merge |
 | UPD-023 | **Plotting, ISAR** · Stepped crops on very fine sweeps, and Undo Delete offered only while it works | [`fa541799`](https://github.com/14cole/20261028_GRIM/commit/fa541799c3cc690ac630243ffeb1f187ca4ea92c) | In review | Tests on Windows |
 
 ## Merged
@@ -35,6 +33,8 @@ Last updated 2026-12-24 07:26 UTC.
 | UPD-018 | **GHOST 2-D** · The window can't freeze when a GHOST job ends | [`23fa75ed`](https://github.com/14cole/20261028_GRIM/commit/23fa75edd5a9268925529bc3f1f28eb506f1b953) | 2026-12-24 |
 | UPD-019 | **Plotting, ISAR** · Crops with a step on long sweeps, and Undo Delete under Mask Cut | [`60c0b5c4`](https://github.com/14cole/20261028_GRIM/commit/60c0b5c45db3f26e74ae4cb1dcd47437d157ef4f) | 2026-12-24 |
 | UPD-020 | **PPT** · A template open in PowerPoint keeps its unsaved changes | [`681726ec`](https://github.com/14cole/20261028_GRIM/commit/681726ecc12f2cf007efd472d8535aa9a8b47cd2) | 2026-12-24 |
+| UPD-021 | **PPT** · A direction stored at both 0 and 360 counts as in Plotting | [`42b15fc4`](https://github.com/14cole/20261028_GRIM/commit/42b15fc4d9cff59beb156d0c7affb7358ec3aacf) | 2026-12-24 |
+| UPD-022 | **PPT** · Long titles stay in place, preview keeps the slide's shape, clear message when the report is open | [`c51743e3`](https://github.com/14cole/20261028_GRIM/commit/c51743e33c2ffe7adf85014dda0d774bcb7b3f99) | 2026-12-24 |
 
 ## Questions for the owner
 
