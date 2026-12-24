@@ -1,7 +1,9 @@
 """The same point, stored as GHOST 2-D, Assembly/SENTRi and undeclared data: on which side of the origin is it drawn?
 
 The point lies 0.6 m from the origin toward azimuth 0, so seen from azimuth 0 it is nearer to the radar than the origin.
-Every file holds the same field, exp(+j2k X cos(azimuth)); only the declared origin of the data differs. Run it with run.sh.
+Every file holds the same field, exp(+j2k X cos(azimuth)); only the declared origin of the data differs. The last column asks the
+Time Gate, which counts metres as positive away from the radar: how much of the point is left between 0.4 and 0.8 m on either side?
+Run it with run.sh.
 """
 import numpy as np
 from window import RcsGrid, UNITS, add, button, choose_rows, open_window, pick, settle
@@ -17,6 +19,7 @@ grids = {
     'Assembly or SENTRi': RcsGrid(azimuth, [0.], frequency, ['VV'], rcs=field.copy(), units=dict(UNITS, phase_reference=SENTRI_FAR_FIELD_METADATA['phase_reference'])),
     'undeclared': RcsGrid(azimuth, [0.], frequency, ['VV'], rcs=field.copy(), units=UNITS),
 }
+from GRIM_Backend.datasets.transforms import time_gate
 from GRIM_Backend.isar.source_frame import is_ghost_frame, source_frame
 for name, grid in grids.items():
     print(name, '| frame:', source_frame(grid), '| treated as GHOST:', is_ghost_frame(grid))
@@ -53,4 +56,5 @@ for row, name in enumerate(grids):
         else:
             i, j = np.unravel_index(values.argmax(), values.shape)
             line += f' | ISAR: {ax.get_xlabel()} {x[j]:+.2f}, {ax.get_ylabel()} {y[i]:+.2f}'
-    print(line)
+    kept = [10 * np.log10(np.nanmean(time_gate(grid, start_m=a, stop_m=b).power)) for a, b in ((.4, .8), (-.8, -.4))]
+    print(line + f' | Time Gate +0.4 to +0.8 m keeps {kept[0]:.1f} dB, -0.8 to -0.4 m keeps {kept[1]:.1f} dB')
