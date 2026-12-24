@@ -1,0 +1,100 @@
+diff --git a/GRIM_Backend/assembly/headless.py b/GRIM_Backend/assembly/headless.py
+index ac48f9e2..975be993 100644
+--- a/GRIM_Backend/assembly/headless.py
++++ b/GRIM_Backend/assembly/headless.py
+@@ -239,6 +239,10 @@ def build_parser() -> argparse.ArgumentParser:
+ 
+ def main(argv: Sequence[str] | None = None) -> int:
+     args = build_parser().parse_args(argv)
++    for stream in (sys.stdout, sys.stderr):
++        # A name that the console can't show must not end a run whose file is saved.
++        if hasattr(stream, "reconfigure"):
++            stream.reconfigure(errors="backslashreplace")
+     progress = _progress_printer(args.quiet)
+     try:
+         prepared = prepare_recipe(
+diff --git a/GRIM_Backend/assembly/model.py b/GRIM_Backend/assembly/model.py
+index 53c32841..40e61ed8 100644
+--- a/GRIM_Backend/assembly/model.py
++++ b/GRIM_Backend/assembly/model.py
+@@ -31,6 +31,7 @@ import tempfile
+ import threading
+ from typing import Any, Callable, Iterable, Mapping, Protocol, runtime_checkable
+ import zipfile
++import zlib
+ 
+ # Compatibility imports retain the established module entrypoints.
+ from GRIM_Backend.assembly.recipe import (
+@@ -1029,7 +1030,7 @@ def _preflight_base_grim_zip(
+                 with suppress(ValueError):  # Preparing the build reports an unreadable axis.
+                     polarizations = tuple(map(str, np.load(io.BytesIO(
+                         archive.read(members["polarizations"])), allow_pickle=False).ravel()))
+-    except (OSError, zipfile.BadZipFile, zipfile.LargeZipFile) as exc:
++    except (OSError, EOFError, MemoryError, NotImplementedError, zipfile.BadZipFile, zipfile.LargeZipFile, zlib.error) as exc:
+         return BaseGrimPreflight(
+             False,
+             False,
+diff --git a/GRIM_Backend/assembly/response_comparison.py b/GRIM_Backend/assembly/response_comparison.py
+index e782da3d..4450fc98 100644
+--- a/GRIM_Backend/assembly/response_comparison.py
++++ b/GRIM_Backend/assembly/response_comparison.py
+@@ -16,7 +16,7 @@ from matplotlib.backends.backend_qtagg import FigureCanvasQTAgg, NavigationToolb
+ from matplotlib.colors import to_hex, to_rgb
+ from matplotlib.figure import Figure
+ from matplotlib.ticker import MaxNLocator
+-from GRIM_Backend.assembly.tree import _sweep_holes
++from GRIM_Backend.assembly.tree import _covered_by_sweep, _sweep_holes
+ from GRIM_Backend.assembly.vehicle_ui import part_label
+ from GRIM_Backend.assembly.wings import NO_BODY_NAME
+ from GRIM_Backend.integrations.ghost import load_ghost_module
+@@ -182,10 +182,17 @@ def _angle_weights(azimuths):
+     """
+     if len(azimuths) < 2:
+         return np.ones(len(azimuths))
++    if len(azimuths) > 2 and abs(azimuths[0] + 360. - azimuths[-1]) < 1e-6:
++        # Left in, the repeat would hide a hole beside it.
++        weights = _angle_weights(azimuths[:-1])
++        weights[0] /= 2
++        return np.append(weights, weights[0])
+     # Gap i lies after azimuth i and the last one closes the turn, so each has two on either side.
+     gaps = np.append(np.diff(azimuths), max(azimuths[0] + 360. - azimuths[-1], 0.))
+     around = np.append(0., np.cumsum(np.tile(gaps, 3)))
+     hole = _sweep_holes(around)[len(gaps):2*len(gaps)]
++    # Two looks close together between two gaps are a sector of their own.
++    hole |= gaps > 2.5*np.maximum(np.roll(gaps, 1), np.roll(gaps, -1))
+     # At a hole, the other side counts twice. An azimuth between two holes counts as most do.
+     after = np.where(hole, np.nan, gaps)
+     before = np.roll(after, 1)
+@@ -600,13 +607,19 @@ class ResponseComparison(QWidget):
+         self._update()
+ 
+     def _within(self, azimuths):
+-        """The azimuths that count. With all angles, those that the built vehicle has too."""
++        """The azimuths that count. With all angles, those that the built vehicle's looks cover."""
+         if self.sector.currentData() == "all":
+-            built = np.asarray(self._last_result["axes"][0], float)
+-            same = np.isin(np.round(np.mod(azimuths, 360.), 6) % 360., np.round(np.mod(built, 360.), 6) % 360.)
+-            return same if np.any(same) else within_angles(azimuths, built[0], built[-1])
++            built = np.unique(np.round(np.mod(self._last_result["axes"][0], 360.), 6) % 360.)
++            return _covered_by_sweep(np.concatenate([built - 360., built, built + 360.]), np.mod(azimuths, 360.), 1e-6)
+         return within_angles(azimuths, self.range_from.value(), self.range_to.value())
+ 
++    def _statistics(self, azimuths, power):
++        chosen = self._within(azimuths)
++        if self.sector.currentData() == "all":
++            # Azimuths that never count must not take angle from their neighbours.
++            azimuths, power, chosen = azimuths[chosen], power[chosen], chosen[chosen]
++        return range_statistics(azimuths, power, chosen)
++
+     # Table
+ 
+     def _color(self, key):
+@@ -646,7 +659,7 @@ class ResponseComparison(QWidget):
+                 parts.append(dict(key=key, label=key[1] if key[0] == "wing" else part_label(key[1]),
+                                   azimuths=azimuths, db=_to_db(4*np.pi*np.abs(field)**2), removed=change))
+         for row in (*rows.values(), *parts):
+-            row["statistics"] = range_statistics(row["azimuths"], 10**(row["db"]/10), self._within(row["azimuths"]))
++            row["statistics"] = self._statistics(row["azimuths"], 10**(row["db"]/10))
+ 
+         def strength(row):
+             return -(row["statistics"] or {"average": -np.inf})["average"]

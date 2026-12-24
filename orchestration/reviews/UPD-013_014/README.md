@@ -2,7 +2,53 @@
 
 Commits 3297a45c and 4aa958a7 on `claude/youthful-gates-63eksi`. Two independent reviews of each, 2026-12-24.
 
-**Result: changes requested in both.** The saved fields are right nearly everywhere, and `main` is wrong in most of the
+**Result of the second check (12ae5302 and a01d6dbe): UPD-013 is ready. UPD-014 needs one more correction in the
+Results table.** All eleven points below are fixed. Two independent reviewers tried to break the corrections.
+
+## Second check: still to fix
+
+Both faults are in the table of averages, which `main` doesn't have. `tried_fixes_2.diff` cures them and the small points. It
+applies to a01d6dbe. Both Assembly test files pass with it, and it agrees with a separate calculation on 1,400 random azimuth
+lists.
+
+1. **A compared file with its own azimuths gets a wrong average, up to 4 dB.** The vehicle is built every 5 degrees. The
+   same pattern stored every 0.5 degrees near the nose shows −1.28 dBsm instead of 2.70. 4aa958a7 was right here.
+   `results_averages.py`, part A.
+   - `_within` picks the shared azimuths, but `_angle_weights` still works with the whole file.
+   - Tried: count every look that the built sweep covers (`_covered_by_sweep`), and weigh only those.
+2. **A look stored at -180 and at 180 beside a hole counts for nothing.** With a nose sector plus the tail look, "All
+   angles" shows 0.0 dBsm instead of 6.8. The Tail range stops with `ZeroDivisionError`, and the table keeps the numbers of
+   the range before. Part B.
+   - Tried: work out the weights without the repeat, then share the first weight between the two.
+
+Small, also in the patch:
+
+- Two looks close together between two gaps, such as 10, 11, 60, 61, get unequal weights.
+- A left-out placement whose name the Windows console can't show ends the command line with exit code 1, although the file
+  is saved.
+- Damaged body files can raise `EOFError`, `MemoryError`, `NotImplementedError` or `zlib.error` out of the check before
+  Build. The last two do so on `main` too.
+
+Not asked for: a flat wing seen exactly along its span has no single answer in this model. The looks beside it read −74 dBsm
+in an azimuth cut and −17 dBsm in an elevation cut, and that one look follows the elevation cut. On `main` too. In an azimuth
+cut it shows as a spike of one look at 90 and 270 degrees, which may be worth a line in the help text.
+
+The freeze fix a01d6dbe is right. It also closes a gap that the review had missed: a job started at the wrong moment lost its
+worker while it ran.
+
+## Confirmed in the second check
+
+- Shadowing: 410 random lines on meshes, 60 looks each, against a separate ray tracer. Largest deviation 0.07 dB.
+- Wings: 110 random wings and 15,530 looks against the exact cylinder series, nose-on and tail-on included. Largest deviation
+  0.0084% of the peak.
+- Corners: "about 3 dB" is true for 106 random corners inside the limits. The warning is right in 3,000 of 3,000 cases.
+- Bodies with only VV and HH take a wing, and the vehicle equals body plus wing to 2e-16. Points and lines are still refused.
+- In the real window: 25 steps of building, reopening, cancelling and overwriting. Table, 3-D view and file always matched.
+- The command line names left-out placements in its text and in the JSON.
+
+# First check
+
+The saved fields are right nearly everywhere, and `main` is wrong in most of the
 cases that changed. What has to be fixed first is one line in the shadowing, and the Results page, which can show wrong
 averages without a warning. Points 1, 6, 7 and 10 come with a fix that was already tried: `tried_fixes.diff` applies to
 4aa958a7 (`git apply`), and both Assembly test files and the Assembly area check pass with it.
