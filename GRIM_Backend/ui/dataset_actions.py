@@ -3374,15 +3374,15 @@ class DatasetOpsMixin:
             if answer != buttons.Yes:
                 self.status.showMessage("Delete canceled; unsaved datasets were kept.")
                 return
+        # Keep each row's own items for Undo. PySide6 loses track of a clone()
+        # once Qt deletes it, and a later Qt object can then crash the program.
+        # Rows go one at a time so that selection handlers never see an empty one.
         deleted_rows = []
-        for row in sorted(rows):
-            items = []
-            for column in range(self.table.columnCount()):
-                item = self.table.item(row, column)
-                items.append(item.clone() if item is not None else None)
-            deleted_rows.append((row, items))
         for row in rows:
+            items = [self.table.takeItem(row, column) for column in range(self.table.columnCount())]
             self.table.removeRow(row)
+            deleted_rows.append((row, items))
+        deleted_rows.reverse()
         from GRIM_Backend.plotting.modes.isar_mode import clear_preprocess_cache
         clear_preprocess_cache()
         self._last_deleted_dataset_rows = deleted_rows
