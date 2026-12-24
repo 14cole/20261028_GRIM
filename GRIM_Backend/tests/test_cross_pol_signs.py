@@ -3,6 +3,7 @@ import itertools
 import json
 from pathlib import Path
 import tempfile
+import tracemalloc
 import unittest
 from unittest.mock import patch
 
@@ -74,6 +75,31 @@ class DatasetFunctions(unittest.TestCase):
     def test_two_bands_are_joined_with_one_sign(self):
         joined = join_datasets(grid(DOWN), grid(UP, frequency=FREQUENCY + 3.0))
         np.testing.assert_allclose(joined.rcs, np.concatenate([FIELD, FIELD], axis=2), atol=1e-6)
+
+    def test_no_changed_copies_of_the_files_are_kept(self):
+        def peak(action, basis):
+            inputs = [grid(DOWN, storage=storage), *(grid(basis, storage=storage) for _ in range(5))]
+            tracemalloc.start()
+            try:
+                action(*inputs)
+                return tracemalloc.get_traced_memory()[1]
+            finally:
+                tracemalloc.stop()
+
+        def grid(basis, *, storage):
+            field = np.ones((90, 1, 101, 4), dtype=complex)
+            samples = {"rcs_power": np.abs(field), "rcs_phase": np.where(
+                np.arange(4) == 0, np.nan, 0.0) + np.angle(field)} if storage == "power and phase" else {"rcs": field}
+            return RcsGrid(np.arange(90.0), [0.0], np.linspace(8.0, 12.0, 101), ["VV", "HH", "VH", "HV"], **samples,
+                           extra={"polarization_basis": basis})
+
+        one_file = 90 * 101 * 4 * 16
+        actions = {"add": RcsGrid.coherent_add_many, "join": lambda *inputs: RcsGrid.join_many(*inputs, overlap="last"),
+                   "merge": lambda *inputs: stitch_datasets(*inputs, policy="priority-first")}
+        for storage, (name, action) in itertools.product(("complex", "power and phase"), actions.items()):
+            with self.subTest(name, storage=storage):
+                # Five changed files; the changed block of one file at a time is the size of a file here.
+                self.assertLess(peak(action, UP) - peak(action, DOWN), 2.5 * one_file)
 
     def test_an_undeclared_direction_is_reported_and_never_guessed(self):
         for inputs in ((grid(UP), grid("")), (grid(""), grid(UP)), (grid(UP), grid("unknown"))):

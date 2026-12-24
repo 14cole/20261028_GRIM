@@ -24,9 +24,13 @@ from GRIM_Backend.datasets.memory import (
 
 
 def _bounded_sum(grids, *, coherent=False):
-    """Accumulate in input order, deriving only the current sample block."""
+    """Accumulate in input order, deriving only the current sample block.
+
+    A coherent sum takes the inputs from ``match_cross_pol_signs``.
+    """
     if coherent:
-        readers_and_types = [grid._bounded_complex_slice_reader() for grid in grids]
+        inputs, grids = grids, [item.grid for item in grids]
+        readers_and_types = [item.reader() for item in inputs]
         readers = [reader for reader, _dtype in readers_and_types]
         dtype = np.result_type(*(np.result_type(dtype, np.complex64)
                                  for _reader, dtype in readers_and_types))
@@ -56,9 +60,9 @@ def _bounded_sum(grids, *, coherent=False):
     def add_tile(selection):
         if stores is not None and coherent:
             block = result[selection]
-            np.add(stores[0][selection], stores[1][selection], out=block)
-            for store in stores[2:]:
-                np.add(block, store[selection], out=block)
+            np.add(stores[0][selection], inputs[1].turned(stores[1][selection], selection), out=block)
+            for item, store in zip(inputs[2:], stores[2:]):
+                np.add(block, item.turned(store[selection], selection), out=block)
             block[~np.isfinite(block.real) | ~np.isfinite(block.imag)] = np.nan + 1j * np.nan
             return
         if stores is not None:
@@ -135,8 +139,9 @@ class GridArithmeticMixin:
         self._assert_coherent_time_conventions_agree(
             other, operation="coherent addition"
         )
-        _, other = match_cross_pol_signs((self, other))
-        rcs_out = _bounded_sum((self, other), coherent=True)
+        inputs = match_cross_pol_signs((self, other))
+        other = inputs[1].labels
+        rcs_out = _bounded_sum(inputs, coherent=True)
         usable_count = _finite_complex_count(rcs_out)
         if usable_count == 0:
             raise ValueError(
@@ -203,8 +208,9 @@ class GridArithmeticMixin:
         self._assert_coherent_time_conventions_agree(
             *grids, operation="coherent addition"
         )
-        _, *grids = match_cross_pol_signs((self, *grids))
-        total = _bounded_sum((self, *grids), coherent=True)
+        inputs = match_cross_pol_signs((self, *grids))
+        grids = [item.labels for item in inputs[1:]]
+        total = _bounded_sum(inputs, coherent=True)
         usable_count = _finite_complex_count(total)
         if usable_count == 0:
             raise ValueError(
@@ -281,7 +287,7 @@ class GridArithmeticMixin:
             operation="coherent subtraction",
             labels=("minuend", "subtrahend"),
         )
-        _, other = match_cross_pol_signs((self, other))
+        _, matched = match_cross_pol_signs((self, other))
         def response_precision_upper_bound(grid):
             raw_real = (grid.extra or {}).get("rcs_amp_real")
             raw_imag = (grid.extra or {}).get("rcs_amp_imag")
@@ -338,7 +344,8 @@ class GridArithmeticMixin:
 
 
         read_left, _left_reader_dtype = self._bounded_complex_slice_reader()
-        read_right, _right_reader_dtype = other._bounded_complex_slice_reader()
+        read_right, _right_reader_dtype = matched.reader()
+        other = matched.labels
         field_out = allocate_result(self.power.shape, complex_dtype)
         usable_count = 0
         for selection in _bounded_grid_selections(
@@ -454,7 +461,7 @@ class GridArithmeticMixin:
 
         _, matched_support = match_cross_pol_signs((self, support_reference))
         difference = self.coherent_subtract(
-            matched_support,
+            support_reference,
             metadata_attested=bool(metadata_attested),
             maximum_working_bytes=maximum_working_bytes,
         )

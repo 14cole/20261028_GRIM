@@ -46,13 +46,22 @@ def canonical_basis(basis) -> str:
     return basis_v_direction(basis) or " ".join(str(basis or "").split()).casefold()
 
 
+def _cross_pol_indices(grid) -> list[int]:
+    return [index for index, label in enumerate(np.asarray(grid.polarizations).ravel())
+            if str(label).strip().upper() in _CROSS_POL_LABELS]
+
+
+def _declare_basis(grid, basis, extra) -> tuple[dict, dict]:
+    units = copy.deepcopy(grid.units or {})
+    if "polarization_basis" in units:
+        units["polarization_basis"] = basis
+    return units, {**extra, "polarization_basis": basis}
+
+
 def with_polarization_basis(grid, basis):
     """The same field in the V/H basis whose V points the other way."""
 
-    cross = [
-        index for index, label in enumerate(np.asarray(grid.polarizations).ravel())
-        if str(label).strip().upper() in _CROSS_POL_LABELS
-    ]
+    cross = _cross_pol_indices(grid)
     samples = grid._sample_kwargs()
     extra = grid._exact_transform_extra(preserve_all=True)
     for values in (
@@ -66,10 +75,7 @@ def with_polarization_basis(grid, basis):
         for index in cross:
             turned = phase[..., index]
             phase[..., index] = np.where(turned > 0, turned - np.pi, turned + np.pi)
-    units = copy.deepcopy(grid.units or {})
-    if "polarization_basis" in units:
-        units["polarization_basis"] = basis
-    extra["polarization_basis"] = basis
+    units, extra = _declare_basis(grid, basis, extra)
     return grid._new_grid(
         grid.azimuths,
         grid.elevations,
@@ -175,19 +181,66 @@ def inputs_with_opposite_v(grids, names=None, *, side_by_side=False) -> tuple[st
     return (None if first is None else bases[first]), opposite
 
 
-def match_cross_pol_signs(grids, *, side_by_side=False) -> list:
-    """Bring inputs that declare opposite V directions to the first one's basis."""
+class MatchedInput:
+    """An input of an operation, read block by block in the V direction of the result.
+
+    ``grid`` is the input itself. ``labels`` is what the metadata of the result
+    derive from: the input, or a grid that declares the changed basis and has
+    no samples. The sign of VH and HV is changed in each block that is read, so
+    a changed copy of the whole input is never in memory.
+    """
+
+    def __init__(self, grid, basis=None):
+        self.grid = self.labels = grid
+        self._turned = np.zeros(len(grid.polarizations), dtype=bool)
+        if basis is not None:
+            self.labels = _labels_with_basis(grid, basis)
+            self._turned[_cross_pol_indices(grid)] = True
+
+    def turned(self, values, selection):
+        """One block of the field, or of its real or imaginary part, with the sign changed."""
+        channels = self._turned[selection[3]]
+        if channels.any():
+            values = np.array(values)  # not in place: it may be a view of the input
+            values[..., channels] = -values[..., channels]
+        return values
+
+    def turned_phase(self, phase, selection):
+        channels = self._turned[selection[3]]
+        if channels.any():
+            phase = np.array(phase)
+            turned = phase[..., channels]
+            phase[..., channels] = np.where(turned > 0, turned - np.pi, turned + np.pi)
+        return phase
+
+    def reader(self, **options):
+        """The input's bounded complex reader, with the sign changed."""
+        read, *properties = self.grid._bounded_complex_slice_reader(**options)
+        return (lambda selection: self.turned(read(selection), selection), *properties)
+
+
+def _labels_with_basis(grid, basis):
+    units, extra = _declare_basis(grid, basis, {
+        key: value for key, value in (grid.extra or {}).items()
+        if key not in grid._RAW_AMPLITUDE_EXTRA_KEYS})
+    if _CONVENTIONS in extra:
+        # It lists what the inputs declared; the samples no longer have that.
+        record = json.loads(str(np.asarray(extra[_CONVENTIONS]).reshape(()).item()))
+        if "polarization_basis" in record.get("declared_values", {}):
+            record["declared_values"]["polarization_basis"] = [basis]
+            extra[_CONVENTIONS] = json.dumps(
+                record, sort_keys=True, separators=(",", ":"), allow_nan=False)
+    return grid._new_grid(
+        grid.azimuths, grid.elevations, grid.frequencies, grid.polarizations,
+        np.broadcast_to(np.complex64(complex(np.nan, np.nan)), grid.shape),
+        units=units, extra=extra, _adopt_clean_arrays=True,
+    )
+
+
+def match_cross_pol_signs(grids, *, side_by_side=False) -> list[MatchedInput]:
+    """Read inputs that declare opposite V directions in the first one's basis."""
 
     grids = list(grids)
     basis, opposite = inputs_with_opposite_v(grids, side_by_side=side_by_side)
-    for index in opposite:
-        changed = with_polarization_basis(grids[index], basis)
-        if _CONVENTIONS in changed.extra:
-            # It lists what the inputs declared; the samples no longer have that.
-            record = json.loads(str(np.asarray(changed.extra[_CONVENTIONS]).reshape(()).item()))
-            if "polarization_basis" in record.get("declared_values", {}):
-                record["declared_values"]["polarization_basis"] = [basis]
-                changed.extra[_CONVENTIONS] = json.dumps(
-                    record, sort_keys=True, separators=(",", ":"), allow_nan=False)
-        grids[index] = changed
-    return grids
+    return [MatchedInput(grid, basis if index in opposite else None)
+            for index, grid in enumerate(grids)]
