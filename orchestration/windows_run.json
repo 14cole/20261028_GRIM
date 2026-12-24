@@ -1,5 +1,6 @@
 {
- "suite": {"version": ["main", "UPD-007"], "part": ["probes"], "repeat": [100], "limit": [100]},
+ "suite": {"version": ["main"], "part": ["probes"], "seconds": [420], "limit": [1500],
+           "kinds": ["sum,sum,sum,sum,sum,sum", "image,image,image,image,image,image", "open,open,open,open,open,open"]},
  "ghost": {"version": []},
- "only": "handoff"
+ "only": "freeze"
 }
