@@ -1,14 +1,14 @@
 The one route into `main` for updates to the GRIM suite: Plotting, ISAR, Assembly, PPT, Python, FREDDY and GHOST. Sessions enroll and submit by commenting on this issue. The orchestrator reviews every update, cross-reviews it against the others, merges it, and is the only one who edits this page.
 
 **main** is [`25c4c1ba`](https://github.com/14cole/20261028_GRIM/commit/25c4c1ba3c4177b3a9356ae21d25836f98369a9b). All tests pass on it, on Windows and Linux, and real PowerPoint exports look right. Two older faults are fixed: the window can no longer **freeze or crash** when a background job ends ([cause, proof and fix](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/window_freeze/README.md)), and the PPT tab no longer closes a template that is **open in PowerPoint**, which lost its unsaved changes ([details](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/open_template/README.md)). **Known, with tried fixes at the sessions:** Pan moves a plot only half as far as the mouse, and in low windows, such as 1920 x 1080 at 150 percent, controls cover the last row of Assembly's parts list (UPD-028) and the azimuth label is cut off (UPD-027).
-Last updated 2026-12-24 12:11 UTC.
+Last updated 2026-12-24 13:24 UTC.
 
 ## Submissions
 
 | ID | Update | Commit | State | Next |
 |---|---|---|---|---|
 | UPD-027 | **Plotting, ISAR** · Azimuth (Rect): the axis labels fit into a low plot | [`dfad6fb8`](https://github.com/14cole/20261028_GRIM/commit/dfad6fb852b663054f234f83f1b0114feda5a3b9) | Changes requested | Plotting: a legend larger than the plot squeezes Azimuth (Rect) to a strip, and Sector Stats keeps its plot area. Tried fixes are in the review folder |
-| UPD-028 | **Assembly** · Nothing covers the parts list in a low window, the mouse wheel changes no setting, two smaller fixes | [`c336062c`](https://github.com/14cole/20261028_GRIM/commit/c336062c570ba025a29e0dc8d4893a8d55fdfee2) | Changes requested | Assembly: the right edge of the panel is cut off with fewer than three parts. Tried fixes are in the review folder |
+| UPD-028 | **Assembly** · Nothing covers the parts list in a low window, the mouse wheel changes no setting, two smaller fixes | [`a4148dad`](https://github.com/14cole/20261028_GRIM/commit/a4148dad59055b0e8fa736df172fac6be5783bb6) | Submitted | Checks |
 
 ## Merged
 

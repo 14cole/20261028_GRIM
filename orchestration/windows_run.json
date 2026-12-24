@@ -1,16 +1,14 @@
 {
  "suite": {"include": [
-  {"version": "UPD-024,UPD-025,UPD-026,UPD-029", "part": "tests"},
-  {"version": "UPD-024,UPD-025,UPD-026,UPD-029", "part": "probes"}
+  {"version": "UPD-028", "part": "tests"},
+  {"version": "UPD-028", "part": "probes"}
  ]},
- "ghost": {"version": ["UPD-029"]},
- "random": {"version": ["UPD-024,UPD-025,UPD-026,UPD-029"], "seed": [81, 82]},
+ "ghost": {"version": []},
+ "random": {"version": ["UPD-028"], "seed": [91, 92]},
  "scripts": [
-  {"version": "main", "script": "UPD-029/gcc_off_path.py"},
-  {"version": "UPD-029", "script": "UPD-029/gcc_off_path.py"},
-  {"version": "main", "script": "UPD-024_to_028/assembly_panel.py"},
   {"version": "UPD-028", "script": "UPD-024_to_028/assembly_panel.py"},
-  {"version": "UPD-028+UPD-024_to_028/tried_fixes_assembly.diff", "script": "UPD-024_to_028/assembly_panel.py"}
+  {"version": "UPD-028", "script": "UPD-024_to_028/library_folder.py"},
+  {"version": "main", "script": "UPD-024_to_028/library_folder.py"}
  ],
  "only": ""
 }

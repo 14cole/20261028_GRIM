@@ -34,7 +34,7 @@ from GRIM_Backend.ui.app import GrimCutWindow
 
 
 class Vehicle:
-    def __init__(self, azimuths=np.arange(0., 360., 30.), wings=0, change=None, name='changed'):
+    def __init__(self, azimuths=np.arange(0., 360., 30.), wings=0, change=None, name='changed', wing='Wing'):
         self.window = GrimCutWindow()
         self.window.resize(*map(int, size.split('x')))
         self.window.show()
@@ -54,7 +54,7 @@ class Vehicle:
             self.wait()
         for number in range(wings):
             (files.dir / 'wing.geo').write_text(WING_GEO)
-            panel.add_wing([str(files.dir / 'wing.geo')], f'Wing {number + 1}')
+            panel.add_wing([str(files.dir / 'wing.geo')], f'{wing} {number + 1}')
             page = panel.wing_page
             page.geometry_units.setCurrentIndex(page.geometry_units.findData('meters'))
             page.table.item(0, 1).setText('0.22, -0.02, 0')
@@ -87,6 +87,9 @@ def edge(vehicle, what):
 
 vehicle = Vehicle()
 edge(vehicle, 'body only')
+vehicle.window.hide()
+vehicle = Vehicle(wings=1, wing='Wing with a name that is much longer than the panel is wide, as some names are')
+edge(vehicle, 'body and a wing with a long name')
 for wings in (1, 3):
     vehicle.window.hide()
     vehicle = Vehicle(wings=wings)
