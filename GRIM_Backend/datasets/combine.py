@@ -11,7 +11,7 @@ from GRIM_Backend.datasets.result_storage import (
     allocate_result, copy_result, select_result, resident_result_bytes, result_storage_mode,
 )
 
-from GRIM_Backend.datasets.cross_pol import match_cross_pol_signs
+from GRIM_Backend.datasets.cross_pol import canonical_basis, match_cross_pol_signs
 from GRIM_Backend.datasets.operations import dataset_operation
 
 from GRIM_Backend.datasets.constants import _ADOPT_CLEAN_ARRAYS_TOKEN, _JOIN_MERGE_BLOCK_CELLS
@@ -173,7 +173,7 @@ class GridCombineMixin:
         grids = cls._ensure_grids(grids)
         if len(grids) > np.iinfo(np.uint32).max:
             raise ValueError("too many input grids for stitch contributor counts")
-        grids = match_cross_pol_signs(grids)
+        grids = match_cross_pol_signs(grids, side_by_side=True)
         ref = grids[0]
 
         convention_fields = (
@@ -190,7 +190,7 @@ class GridCombineMixin:
             (
                 "polarization_basis",
                 "polarization bases",
-                lambda value: " ".join(value.split()).casefold(),
+                canonical_basis,
             ),
         )
 
@@ -839,7 +839,7 @@ class GridCombineMixin:
         grids = cls._ensure_grids(grids)
         if overlap not in {"error", "first", "last"}:
             raise ValueError("overlap must be 'error', 'first', or 'last'")
-        grids = match_cross_pol_signs(grids)
+        grids = match_cross_pol_signs(grids, side_by_side=True)
         ref = grids[0]
 
         def canonical_json_scalar(value):
@@ -868,7 +868,7 @@ class GridCombineMixin:
             (
                 "polarization_basis",
                 "polarization bases",
-                lambda value: " ".join(value.split()).casefold(),
+                canonical_basis,
             ),
             (
                 "amplitude_convention",

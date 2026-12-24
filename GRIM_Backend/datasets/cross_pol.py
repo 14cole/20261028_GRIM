@@ -41,6 +41,11 @@ def v_direction(grid) -> str | None:
     return basis_v_direction(grid._declared_scalar_metadata("polarization_basis"))
 
 
+def canonical_basis(basis) -> str:
+    """Equal for texts that word the same basis differently."""
+    return basis_v_direction(basis) or " ".join(str(basis or "").split()).casefold()
+
+
 def with_polarization_basis(grid, basis):
     """The same field in the V/H basis whose V points the other way."""
 
@@ -78,15 +83,26 @@ def with_polarization_basis(grid, basis):
     )
 
 
-def opposite_v_directions(grids, directions) -> tuple[int | None, list[int], list[int]]:
+def _has_signed_cross_pol(grid) -> bool:
+    """Whether VH or HV shows the V direction: not in a ratio, where it cancels, nor without phase."""
+    return (bool(cross_pol_labels(grid)) and grid.linear_quantity() != "power_ratio"
+            and grid.phase_coverage() != "none")
+
+
+def opposite_v_directions(grids, directions, *, side_by_side=False) -> tuple[int | None, list[int], list[int]]:
     """The first input that declares V, those opposite to it, and undeclared ones.
 
     Undeclared inputs count only where they matter: beside data with V toward
-    increasing elevation. Nothing is reported unless two inputs hold cross-pol.
+    increasing elevation. Nothing is reported unless two inputs hold cross-pol
+    samples whose sign shows the direction of V. ``side_by_side`` is for results
+    that keep the channels of all inputs under the first one's basis: one such
+    input is enough.
     """
 
-    has_cross = [bool(cross_pol_labels(grid)) for grid in grids]
-    if "up" not in directions or sum(has_cross) < 2:
+    if "up" not in directions:
+        return None, [], []
+    has_cross = [_has_signed_cross_pol(grid) for grid in grids]
+    if sum(has_cross) < (1 if side_by_side else 2):
         return None, [], []
     first = next(index for index, value in enumerate(directions) if value)
     return (
@@ -112,13 +128,9 @@ def _source_basis(grid) -> str | None:
     return recorded[0] if len({basis_v_direction(value) for value in recorded}) == 1 else None
 
 
-def cross_pol_sign_notes(grids, names=None) -> list[str]:
-    """What combining these datasets does about opposite V directions."""
-
-    names = ([f"'{name}'" for name in names] if names is not None
-             else [f"input {index}" for index in range(1, len(grids) + 1)])
-    first, opposite, undeclared = opposite_v_directions(
-        grids, [basis_v_direction(_source_basis(grid)) for grid in grids])
+def _sign_notes(grids, names, first, opposite, undeclared) -> list[str]:
+    names = names or [f"input {index}" for index in range(1, len(grids) + 1)]
+    opposite = [index for index in opposite if _has_signed_cross_pol(grids[index])]
     notes = []
     if opposite:
         several = len(opposite) > 1
@@ -138,27 +150,43 @@ def cross_pol_sign_notes(grids, names=None) -> list[str]:
     return notes
 
 
-def match_cross_pol_signs(grids) -> list:
-    """Bring inputs that declare opposite V directions to the first one's basis.
+def cross_pol_sign_notes(grids, names=None, *, side_by_side=False) -> list[str]:
+    """What combining these datasets does about opposite V directions."""
 
-    Called by the operations that combine complex samples. The change, and an
-    undeclared basis that may need one, are recorded with the operation.
+    names = None if names is None else [f"'{name}'" for name in names]
+    directions = [basis_v_direction(_source_basis(grid)) for grid in grids]
+    return _sign_notes(grids, names, *opposite_v_directions(
+        grids, directions, side_by_side=side_by_side))
+
+
+def inputs_with_opposite_v(grids, names=None, *, side_by_side=False) -> tuple[str | None, list[int]]:
+    """The basis that a result of these inputs has, and the inputs with V opposite to it.
+
+    An operation that calls this has to change the sign of their VH and HV. The
+    change, and an undeclared basis that may need one, are recorded with it.
     """
 
-    grids = list(grids)
     bases = [_source_basis(grid) for grid in grids]
-    first, opposite, _undeclared = opposite_v_directions(
-        grids, [basis_v_direction(basis) for basis in bases])
-    notes = cross_pol_sign_notes(grids)
+    first, opposite, undeclared = opposite_v_directions(
+        grids, [basis_v_direction(basis) for basis in bases], side_by_side=side_by_side)
+    notes = _sign_notes(grids, names, first, opposite, undeclared)
     if notes:
         operation_remark(cross_pol_sign="; ".join(notes))
+    return (None if first is None else bases[first]), opposite
+
+
+def match_cross_pol_signs(grids, *, side_by_side=False) -> list:
+    """Bring inputs that declare opposite V directions to the first one's basis."""
+
+    grids = list(grids)
+    basis, opposite = inputs_with_opposite_v(grids, side_by_side=side_by_side)
     for index in opposite:
-        changed = with_polarization_basis(grids[index], bases[first])
+        changed = with_polarization_basis(grids[index], basis)
         if _CONVENTIONS in changed.extra:
             # It lists what the inputs declared; the samples no longer have that.
             record = json.loads(str(np.asarray(changed.extra[_CONVENTIONS]).reshape(()).item()))
             if "polarization_basis" in record.get("declared_values", {}):
-                record["declared_values"]["polarization_basis"] = [bases[first]]
+                record["declared_values"]["polarization_basis"] = [basis]
                 changed.extra[_CONVENTIONS] = json.dumps(
                     record, sort_keys=True, separators=(",", ":"), allow_nan=False)
         grids[index] = changed

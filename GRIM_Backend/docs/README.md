@@ -979,10 +979,13 @@ decreasing elevation (`earth V/H`), **Wedge → Conic** toward increasing elevat
 (`grim_conic_spherical_vh_v1`). VV and HH are the same in both, VH and HV have
 opposite signs. Join, Merge, **Coherent +**, **−** and **÷** and **Support Ref -**
 therefore bring all inputs to the basis of the first one that declares it, as
-Assembly does. The status line names the files whose VH/HV sign was changed, and
-the result's history records it. A file without a declared basis, such as an
-imported CST or Xpatch file, is never changed: beside a conic file the status line
-asks you to check the sign of its VH/HV. This also applies to SENTRi data saved as
+Assembly does. **Range Cal** brings both references to the basis of the DUT, and
+**Wedge → Conic** a file that already declares the opposite direction to its own.
+The status line names the files whose VH/HV sign was changed, and the result's
+history records it. The direction cancels out in a ratio of two fields, so its VH
+and HV are never changed. A file without a declared basis, such as an imported CST
+or Xpatch file, is never changed either: beside a conic file the status line asks
+you to check the sign of its VH/HV. This also applies to SENTRi data saved as
 `.grim` before GRIM recorded the basis; import the SENTRi table again to correct it.
 
 The native-axis tolerance defaults to `1e-6`; selected datasets must use the
@@ -1698,7 +1701,10 @@ still fail. The calculation runs in GRIM's dataset
 worker so large sweeps do not block the GUI, and GRIM will not close while it is
 active. Selecting the measured and exact roles expresses the calibration intent.
 Unavailable acquisition or phase-center metadata is recorded as assumed rather
-than requiring a checkbox. Recalibration is allowed and retains the prior Range
+than requiring a checkbox. The result has the V direction that the DUT declares, or
+else the measured calibration, and the sign of VH/HV is changed if a reference
+declares the opposite one. If neither of the two declares any, their direction
+cancels out, and the result declares that of the exact reference. Recalibration is allowed and retains the prior Range
 Cal record in provenance.
 
 The exact response is supplied as a dataset so a cylinder, sphere, dihedral,

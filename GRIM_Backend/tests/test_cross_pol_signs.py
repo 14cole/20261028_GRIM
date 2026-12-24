@@ -1,4 +1,6 @@
 """Check that files that store V in opposite directions are combined with the right VH and HV."""
+import itertools
+import json
 from pathlib import Path
 import tempfile
 import unittest
@@ -9,6 +11,7 @@ import numpy as np
 from GRIM_Backend.assembly.tree import _match_cross_pol_signs
 from GRIM_Backend.datasets.constants import CONIC_VH_BASIS_CONVENTION as UP
 from GRIM_Backend.datasets.grid import RcsGrid
+from GRIM_Backend.datasets.operations import operation_notes
 from GRIM_Backend.datasets.transforms import coherent_divide, join_datasets, stitch_datasets
 from GRIM_Backend.ui import dataset_actions
 from test_plot_window import WindowTestCase
@@ -95,6 +98,83 @@ class DatasetFunctions(unittest.TestCase):
             opposite = grid(UP).coherent_subtract(total)
             np.testing.assert_allclose(opposite.rcs, -FIELD * SIGN, atol=1e-6)
             np.testing.assert_allclose(opposite.coherent_add(grid(DOWN)).rcs, 0.0, atol=1e-6)
+
+
+class LaterSteps(unittest.TestCase):
+    """A result declares the direction that its VH and HV really have, so the next step is right as well."""
+    CHANNELS, TURN = ["VV", "HH", "VH", "HV"], np.arange(0.0, 360.0, 30.0)
+
+    def file(self, seed, basis, *, polarizations=CHANNELS, storage="complex", elevations=(0.0,)):
+        field = np.random.default_rng(seed).normal(size=(12, len(elevations), 3, 4, 2)) @ [1.0, 1.0j]
+        field = (field * (SIGN if basis == UP else 1.0))[..., [self.CHANNELS.index(name) for name in polarizations]]
+        return RcsGrid(self.TURN, elevations, FREQUENCY, polarizations, extra={"polarization_basis": basis},
+                       **({"rcs": field} if storage == "complex" else {"rcs_power": np.abs(field) ** 2}),
+                       units={"azimuth": "deg", "elevation": "deg", "frequency": "GHz"})
+
+    def assertSameField(self, result, seed_or_files):
+        """The difference to the same field is 0, whichever way that field stores V."""
+        others = ([self.file(seed_or_files, basis) for basis in (UP, DOWN)] if isinstance(seed_or_files, int)
+                  else seed_or_files)
+        for other in others:
+            left = result.axis_crop(polarizations=self.CHANNELS)
+            np.testing.assert_allclose(left.coherent_subtract(other).rcs, 0.0, atol=1e-5)
+
+    def test_channels_put_side_by_side(self):
+        actions = {"join": join_datasets, **{policy: lambda a, b, policy=policy: stitch_datasets(a, b, policy=policy)
+                                             for policy in ("priority-first", "power-mean", "coherent-mean")}}
+        for bases in itertools.product((UP, DOWN, "VV/HH/VH"), repeat=2):
+            for split in ((["VV", "HH"], ["VH", "HV"]), (["VH", "HV"], ["VV", "HH"]), (["HH", "VH"], ["VV", "HV"]),
+                          (["VV", "HH"], self.CHANNELS)):
+                inputs = [self.file(1, basis, polarizations=names) for basis, names in zip(bases, split)]
+                for name, action in actions.items():
+                    if name == "power-mean" and split[1] is self.CHANNELS:
+                        continue  # it keeps no phase where both have a sample
+                    with self.subTest(name, bases=bases, split=split):
+                        self.assertSameField(action(*inputs), 1)
+
+    def test_a_ratio_has_no_direction(self):
+        ratios = [coherent_divide(self.file(1, first), self.file(2, second)) for first, second in
+                  itertools.product((UP, DOWN), repeat=2)]
+        for first, second in itertools.product(ratios, repeat=2):
+            self.assertSameField(first, [second])
+
+    def test_range_cal_gives_the_direction_of_the_dut(self):
+        expected, fingerprints = None, {}
+        for bases in itertools.product((UP, DOWN), repeat=3):
+            inputs = [self.file(seed, basis) for seed, basis in enumerate(bases, start=1)]
+            result = inputs[0].range_calibrate(*inputs[1:], 0.4, measured_label="disc", exact_label="theory")
+            expected = expected or result
+            with self.subTest(bases):
+                self.assertSameField(result, [expected])
+                self.assertEqual(result._declared_scalar_metadata("polarization_basis"), bases[0])
+                self.assertEqual(bool(operation_notes(result)), len(set(bases)) > 1)
+                # The record names the files that were chosen, not changed copies of them.
+                record = json.loads(result.extra["range_calibration_json"])
+                for role, basis in zip(("measured_calibration", "exact_reference"), bases[1:]):
+                    fingerprint = record[f"{role}_content_sha256"]
+                    self.assertEqual(fingerprints.setdefault((role, basis), fingerprint), fingerprint)
+
+    def test_range_cal_of_undeclared_measurements_gives_the_direction_of_the_theory(self):
+        def undeclared(seed):
+            return RcsGrid(self.TURN, [0.0], FREQUENCY, self.CHANNELS, rcs=self.file(seed, UP).rcs,
+                           units=self.file(seed, UP).units)
+        # The same turntable, whose V points up, measured the wing and the disc.
+        conic = [undeclared(1).range_calibrate(undeclared(2), self.file(3, theory), 0.0).convert_wedge_to_conic()
+                 for theory in (UP, DOWN)]
+        np.testing.assert_allclose(conic[0].rcs, conic[1].rcs, atol=1e-5)
+        self.assertEqual([len(operation_notes(item)) for item in conic], [0, 1])
+
+    def test_wedge_to_conic_changes_a_file_that_declares_the_other_direction(self):
+        for elevations in ((0.0,), (-20.0, 0.0, 20.0)):
+            conic = [self.file(1, basis, elevations=elevations).convert_wedge_to_conic() for basis in (UP, DOWN)]
+            np.testing.assert_allclose(conic[0].rcs, conic[1].rcs, atol=1e-6)
+            self.assertEqual([len(operation_notes(item)) for item in conic], [0, 1])
+
+    def test_files_without_phase_have_no_sign(self):
+        one, two = (self.file(1, basis, storage="power") for basis in (UP, DOWN))
+        for joined in (join_datasets(one, two), join_datasets(one, one)):
+            self.assertEqual(operation_notes(joined), [])
+            np.testing.assert_allclose(joined.power, one.power)
 
 
 class SentriImport(unittest.TestCase):
@@ -191,6 +271,38 @@ class DatasetsTab(WindowTestCase):
                 self.assertEqual(self.window.table.rowCount(), count + 1)
                 self.assertIn(f"'{changed}' stores V in the opposite direction from 'body'; {CHANGED}",
                               self.window.status.currentMessage())
+
+    def test_range_cal_and_wedge_to_conic_say_it_as_well(self):
+        steps = LaterSteps()
+        for seed, name, basis in ((1, "wing", UP), (2, "disc", UP), (3, "theory", DOWN)):
+            self.add(steps.file(seed, basis), name)
+
+        class Answers:
+            params = {}
+
+            def __init__(self, entries=(), parent=None):
+                roles = dict(zip(("measured", "exact"), entries))
+                self.params = {"mode": "regrid", "assume_missing_cross_pol_zero": False, "range_offset_m": 0.0, **roles}
+
+            def exec(self):
+                return dataset_actions.QDialog.Accepted
+
+            def get_params(self):
+                return self.params
+
+            def deleteLater(self):
+                pass
+
+        with patch.object(dataset_actions, "RangeCalibrationDialog", Answers), patch.object(
+                dataset_actions, "WedgeConicDialog", Answers):
+            for button, row, message in (
+                    ("btn_range_cal", 0, f"'theory' stores V in the opposite direction from the DUT; {CHANGED}"),
+                    ("btn_wedge_to_conic", 2, f"The input declares V toward decreasing elevation; {CHANGED}")):
+                with self.subTest(button):
+                    self.select(row)
+                    getattr(self.window, button).click()
+                    self.settle()
+                    self.assertIn(message, self.window.status.currentMessage())
 
 
 if __name__ == "__main__":
