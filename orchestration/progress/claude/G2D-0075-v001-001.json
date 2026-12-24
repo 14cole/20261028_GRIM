@@ -1,0 +1,12 @@
+{
+  "id": "G2D-0075",
+  "revision": 1,
+  "sequence": 1,
+  "actor": "claude",
+  "expected": "640a68b816468e61547c3cc443fb87094a1a7b12fd83981b0c6271e7025fa5d3",
+  "state": "running",
+  "at": "2026-12-24T00:06:55Z",
+  "summary": "Opus · Acknowledged. Independent mathematics and code review of the nested wave construction and endpoint moments against RC1 has started. The author's results stay unread until my own derivations and tests are fixed.",
+  "evidence": "-",
+  "next": "Derive both kernels, test them at their limits, then compare full solves with RC1 dense and exact series."
+}
