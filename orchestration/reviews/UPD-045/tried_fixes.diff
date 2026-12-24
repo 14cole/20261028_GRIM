@@ -1,0 +1,106 @@
+diff --git a/tools/GHOST/ghost_backend/assembly/mesh_estimate.py b/tools/GHOST/ghost_backend/assembly/mesh_estimate.py
+index 3c1ed3e9..54de485c 100644
+--- a/tools/GHOST/ghost_backend/assembly/mesh_estimate.py
++++ b/tools/GHOST/ghost_backend/assembly/mesh_estimate.py
+@@ -154,8 +154,11 @@ class MeshShape:
+         corner = _welded(triangles, self.extent)
+         keep = ((corner[:, 0] != corner[:, 1]) & (corner[:, 1] != corner[:, 2])
+                 & (corner[:, 2] != corner[:, 0]))
++        # A triangle that is there twice counts once; the two sides of a sheet stay.
++        from_least = (corner.argmin(axis=1)[:, None] + np.arange(3)) % 3
+         single = np.zeros(len(triangles), bool)
+-        single[np.unique(np.sort(corner, axis=1), axis=0, return_index=True)[1]] = True
++        single[np.unique(np.take_along_axis(corner, from_least, axis=1), axis=0,
++                         return_index=True)[1]] = True
+         keep &= single
+         if not keep.any():
+             raise ValueError("The mesh holds no triangles.")
+@@ -335,13 +338,13 @@ class _Bounces:
+     current that it excites radiates to the radar, and the tube goes on from there.
+     """
+ 
+-    def __init__(self, shape, occluder, lift, limit):
++    def __init__(self, shape, occluder, lift, limit, cancel_check=None):
+         self.shape, self.occluder, self.lift, self.limit = shape, occluder, lift, limit
+         rest = np.flatnonzero(~shape.free)
+         longest = max(shape.extent / _TUBES_ACROSS,
+                       math.sqrt(4.0 * shape.area[rest].sum() / _MAX_TUBES))
+         corners, owner = _split(shape.triangles[rest], rest, longest)
+-        joint = self._at_joint(corners, shape.normals[owner])
++        joint = self._at_joint(corners, shape.normals[owner], cancel_check)
+         fine, fine_owner = _split(corners[joint], owner[joint], longest / _FINER_AT_JOINTS)
+         self.corners = np.concatenate([corners[~joint], fine])
+         self.owner = np.concatenate([owner[~joint], fine_owner])
+@@ -355,14 +358,14 @@ class _Bounces:
+             np.roll(triangles, 1, axis=1) - np.roll(triangles, -1, axis=1)
+         ) / (2.0 * shape.area)[:, None, None]
+ 
+-    def _at_joint(self, corners, normals):
++    def _at_joint(self, corners, normals, cancel_check):
+         """Which pieces another surface rises from, or cuts through."""
+         from ghost_backend.geometry.surface import TriangleSurface
+ 
+         triangles, middle = self.shape.triangles, corners.mean(axis=1)
+         radius = np.linalg.norm(corners - middle[:, None], axis=2).max(axis=1)
+         found = np.zeros(len(corners), bool)
+-        for piece, face in self.occluder.triangles_near(middle, radius):
++        for piece, face in self.occluder.triangles_near(middle, radius, cancel_check):
+             height = np.einsum("nij,nj->ni", triangles[face] - middle[piece, None], normals[piece])
+             rises = height.max(axis=1) > 0.25 * radius[piece]
+             piece, face = piece[rises], face[rises]
+@@ -492,7 +495,8 @@ class _Bounces:
+ def _roots_within(c0, c1, c2, limit):
+     """How many roots of c0 + c1*t + c2*t**2 lie between 0 and ``limit``."""
+     with np.errstate(divide="ignore", invalid="ignore", over="ignore"):
+-        root = np.sqrt(c1 * c1 - 4.0 * c2 * c0)
++        # Two foci at one place: rounding must not make them vanish.
++        root = np.sqrt(np.maximum(c1 * c1 - 4.0 * c2 * c0, 0.0))
+         half = -0.5 * (c1 + np.copysign(root, c1))
+         found = np.stack([half / c2, c0 / half])
+         return ((found > 0.0) & (found < limit)).sum(axis=0).astype(float)
+@@ -501,7 +505,7 @@ def _roots_within(c0, c1, c2, limit):
+ class MeshBody:
+     """The estimate of one mesh over a fixed set of looks."""
+ 
+-    def __init__(self, shape, occluder=None, *, bounces=MAX_BOUNCES):
++    def __init__(self, shape, occluder=None, *, bounces=MAX_BOUNCES, cancel_check=None):
+         from ghost_backend.geometry.occlusion import Occluder
+ 
+         self.shape = shape
+@@ -523,7 +527,7 @@ class MeshBody:
+         self._traced = middle[self._chosen] + self._lift * shape.normals[
+             owner[len(free):]][self._chosen]
+ 
+-        self._bounces = _Bounces(shape, self._occluder, self._lift, bounces - 1)
++        self._bounces = _Bounces(shape, self._occluder, self._lift, bounces - 1, cancel_check)
+         ends, faces = shape.edges, shape.edge_faces
+         pieces = np.where(shape.free[faces].all(axis=1), 1, np.maximum(1, np.ceil(
+             np.linalg.norm(ends[:, 1] - ends[:, 0], axis=1) / longest))).astype(int)
+@@ -720,7 +724,7 @@ def estimate_body_from_mesh(mesh, *, units, output_grim, frequencies_ghz, azimut
+                       flip_normals=flip_normals)
+     warnings = _shape_warnings(shape, frequencies)
+     report(3, "Finding which parts can hide others")
+-    body = MeshBody(shape)
++    body = MeshBody(shape, cancel_check=cancel_check)
+     directions, basis = radar_frame_basis(azimuths, elevations)
+     field = body.fields(
+         directions, frequencies, cancel_check=cancel_check,
+diff --git a/tools/GHOST/ghost_backend/geometry/occlusion.py b/tools/GHOST/ghost_backend/geometry/occlusion.py
+index 17d0b374..cec31275 100644
+--- a/tools/GHOST/ghost_backend/geometry/occlusion.py
++++ b/tools/GHOST/ghost_backend/geometry/occlusion.py
+@@ -429,8 +429,13 @@ class Occluder:
+             v = dot(self._cross_rows(offset, edge1[face]), ray) * inverse
+             hit = np.flatnonzero(usable & (distance > minimum_t) & (u >= -1e-9)
+                                  & (v >= -1e-9) & (u + v <= 1.0 + 1e-9))
+-            query, face, distance = query[hit], face[hit], distance[hit]
++            query, face, distance, behind = query[hit], face[hit], distance[hit], facing[hit] < 0.0
+             order = np.lexsort((distance, query))
++            start = np.flatnonzero(np.diff(query[order], prepend=-1))
++            nearest = np.repeat(distance[order[start]], np.diff(start, append=len(order)))
++            # Both sides of a sheet are equally far: the one that faces the ray is met.
++            order = order[distance[order] <= nearest + 1e-9 * self.diag]
++            order = order[np.lexsort((behind[order], query[order]))]
+             order = order[np.diff(query[order], prepend=-1) > 0]
+             first[query[order]], reach[query[order]] = face[order], distance[order]
+         return first, reach

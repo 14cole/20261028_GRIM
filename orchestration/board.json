@@ -3,10 +3,10 @@
   "owner": "14cole",
   "issue": 81,
   "orchestrator": "session_01YC27BySNZF5STHbhBWsmgS",
-  "updated": "2026-12-24 21:35 UTC",
-  "published": "bb3264dc1e1a0ef1641097046ed351b4de887cbae2d0597361611bea73ec23fe",
+  "updated": "2026-12-24 21:56 UTC",
+  "published": "9df3d3886f3ba5360867b9b7a95069ba2415bfc85d5dc2eb4def32ac7fcb99fb",
   "main": {
-    "sha": "f3939311d4d9332f0dd3d7a6b0d7062c05ed05f7",
+    "sha": "0386e2d8ff3d503985d89c0f3e69ab49b32dbee7",
     "checks": "All tests pass on it, on Windows and Linux, and real PowerPoint exports look right. Two older faults are fixed: the window can no longer **freeze or crash** when a background job ends ([cause, proof and fix](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/window_freeze/README.md)), and the PPT tab no longer closes a template that is **open in PowerPoint**, which lost its unsaved changes ([details](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/open_template/README.md)). Azimuth vs. Downrange now draws GHOST 2-D files with the same range direction as all other data, so **older pictures of these files look mirrored**. Pan now follows the mouse, and in low windows, such as 1920 x 1080 at 150 percent, axis labels and the last row of Assembly's parts list stay visible. GHOST 2-D now gives a result for metal bodies that are **coated all around with a lossy absorber**, which it used to refuse as soon as they were a few wavelengths large ([review](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/UPD-047/README.md)). ISAR now opens at the area that the samples support, VH and HV are right when files store V in opposite directions, and no step of the plot slider is lost ([details](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/plotting_three_points/README.md))."
   },
   "owner_questions": [],
@@ -674,8 +674,8 @@
       "title": "Assembly, 3 of 3: the body estimate also counts what bounces between surfaces",
       "branch": "claude/youthful-gates-63eksi",
       "sha": "0d5cb7228c7f6d520e5067c3c9d098d0f43b3d95",
-      "state": "In review",
-      "next": "It gets its own check with full-wave results. It is merged after UPD-042 and 043, which it builds on.",
+      "state": "Changes requested",
+      "next": "Right in the main: the level into corners is within about 3 dB of my full-wave results, before it was up to 23 dB low. Three faults first: sheets drawn on both sides lose a side, two foci at one place count as none, and Cancel answers late. A tried remedy is ready ([review](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/UPD-045/README.md)).",
       "comment": 8045387236,
       "base": "6a799a2c86cb6906f01aa625840a5d667a6f624e"
     },
@@ -756,10 +756,12 @@
       "title": "ISAR: the axis numbers of a narrow panel no longer run into each other",
       "branch": "claude/great-wozniak-0th2pz",
       "sha": "957a6a475d558bdb7973d0021504acc546c9e968",
-      "state": "Submitted",
-      "next": "Checks",
+      "state": "Merged",
+      "next": "",
       "comment": 8047042718,
-      "base": "e20b59ddd12b66a69386c1ddc49971568e0e1371"
+      "base": "e20b59ddd12b66a69386c1ddc49971568e0e1371",
+      "merge": "97b9fb7675d3212f029376ceed201f5588005d18",
+      "merged_on": "2026-12-24"
     },
     {
       "id": "UPD-052",
@@ -768,10 +770,12 @@
       "title": "Datasets: results of an estimated body stay marked as an estimate",
       "branch": "claude/great-wozniak-0th2pz",
       "sha": "920e177baf8aee5be2c813849f92cf2c067b11e7",
-      "state": "Submitted",
-      "next": "Checks",
+      "state": "Merged",
+      "next": "",
       "comment": 8047043002,
-      "base": "e20b59ddd12b66a69386c1ddc49971568e0e1371"
+      "base": "e20b59ddd12b66a69386c1ddc49971568e0e1371",
+      "merge": "0386e2d8ff3d503985d89c0f3e69ab49b32dbee7",
+      "merged_on": "2026-12-24"
     }
   ],
   "waiting": [
