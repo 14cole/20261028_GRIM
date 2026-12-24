@@ -215,9 +215,9 @@
       "session": "Assembly tab, session_01YC27BxKCvi7dcKHknP4FtY",
       "branch": "claude/youthful-gates-63eksi",
       "sha": "3297a45cdcc2a6ac5d74baa93b0ea93766cb6cbb",
-      "state": "Changes requested",
-      "next": "[Review](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/UPD-013_014/README.md), points 1 to 5",
-      "comment": 8013589313,
+      "state": "Submitted",
+      "next": "Checking the corrections, which come with UPD-014",
+      "comment": 8021655445,
       "base": "9031e3af37857db4cd78c330b57722d0f03885a4"
     },
     {
@@ -226,10 +226,10 @@
       "title": "2 of 2: build the vehicle from one parts list, with wings, ranked results and a clickable 3-D view",
       "session": "Assembly tab, session_01YC27BxKCvi7dcKHknP4FtY",
       "branch": "claude/youthful-gates-63eksi",
-      "sha": "4aa958a77f2858c17e4576e0d4316badf2d2fad1",
-      "state": "Changes requested",
-      "next": "[Review](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/UPD-013_014/README.md), points 6 to 11",
-      "comment": 8013590473,
+      "sha": "12ae53020d5f5276813b8ea76de57fc49ec38335",
+      "state": "Submitted",
+      "next": "Checking the corrections for points 1 to 11",
+      "comment": 8021655445,
       "base": "9031e3af37857db4cd78c330b57722d0f03885a4"
     },
     {
@@ -242,7 +242,33 @@
       "state": "Submitted",
       "next": "Checking on Windows and Linux",
       "comment": 8021643023,
-      "base": "9031e3af37857db4cd78c330b57722d0f03885a4"
+      "base": "9031e3af37857db4cd78c330b57722d0f03885a4",
+      "alone": true
+    },
+    {
+      "id": "UPD-016",
+      "area": "PPT",
+      "session": "PPT tab, session_01YC27C1qqFzfQfMrMZYAsyS",
+      "title": "The window can't freeze when a PPT export ends",
+      "branch": "claude/friendly-knuth-08ztft",
+      "sha": "381903597544158a596a814a115c798cebacd38c",
+      "state": "Submitted",
+      "next": "Checking on Windows and Linux",
+      "comment": 8021725809,
+      "base": "d5d82b68afb711f99cde955ddc565a934ed362c7"
+    },
+    {
+      "id": "UPD-017",
+      "area": "Datasets",
+      "session": "Plotting tab, session_01YC27Bxm8eTarVBMckuqH9H",
+      "title": "The window can't freeze when a dataset job ends",
+      "branch": "claude/great-wozniak-0th2pz",
+      "sha": "3ad8354aa07143b7867ed03f0fd2ec38ddfbf9b7",
+      "state": "Submitted",
+      "next": "Checking on Windows and Linux",
+      "comment": 8021910586,
+      "base": "9031e3af37857db4cd78c330b57722d0f03885a4",
+      "alone": true
     }
   ],
   "waiting": [
@@ -280,7 +306,10 @@
     8020122878,
     8020364800,
     8021424008,
-    8021643023
+    8021643023,
+    8021655445,
+    8021725809,
+    8021910586
   ],
   "owner_decisions": [
     "UPD-002: FREDDY refuses oblique TE through a magnetic directional layer and explains why (2026-12-23).",

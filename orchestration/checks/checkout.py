@@ -26,6 +26,15 @@ def wanted(board, what):
     return [known[name] for name in what.split(',')]
 
 
+def alone(git, sha):
+    """Put a single commit on top of the current version and go back. Returns the new commit, ready to be merged."""
+    here = subprocess.run([*git, 'rev-parse', 'HEAD'], check=True, stdout=subprocess.PIPE, text=True).stdout.strip()
+    subprocess.run([*git, 'cherry-pick', '-x', sha], check=True, stdout=subprocess.DEVNULL)
+    taken = subprocess.run([*git, 'rev-parse', 'HEAD'], check=True, stdout=subprocess.PIPE, text=True).stdout.strip()
+    subprocess.run([*git, 'reset', '--quiet', '--hard', here], check=True)
+    return taken
+
+
 def main(folder, what):
     what, *patches = what.split('+')
     board = json.loads((HERE.parent / 'board.json').read_text(encoding='utf-8'))
@@ -33,8 +42,9 @@ def main(folder, what):
     subprocess.run([*git, 'worktree', 'add', '--detach', str(folder), board['main']['sha']], check=True)
     git[2] = str(folder)
     for update in wanted(board, what):
-        print(f"merging {update['id']} {update['sha']}", flush=True)
-        subprocess.run([*git, 'merge', '--quiet', '--no-ff', '-m', update['id'], update['sha']], check=True)
+        print(f"merging {update['id']} {update['sha']}{' alone' if update.get('alone') else ''}", flush=True)
+        sha = alone(git, update['sha']) if update.get('alone') else update['sha']
+        subprocess.run([*git, 'merge', '--quiet', '--no-ff', '-m', update['id'], sha], check=True)
     for patch in patches:
         print(f'applying {patch}', flush=True)
         # Taken from the commit and applied to the index, so that Windows' line-ending conversion plays no part.

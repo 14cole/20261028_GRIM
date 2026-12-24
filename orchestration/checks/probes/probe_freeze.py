@@ -30,7 +30,8 @@ if len(sys.argv) > 3:                               # one child: CHECKOUT OUTPUT
     for name in ('first', 'second', 'third'):
         RcsGrid(az, el, f, ['VV', 'HH', 'VH'], rcs=probe_kit.point_targets(az, el, f, ['VV', 'HH', 'VH'])).save(
             str(p.work / f'{name}.grim'))
-    table, idle = window.table, lambda: not window._background_job_active() and window._background_worker is None
+    # Asked the other way round, _background_job_active() can meet a thread object that Qt has just deleted.
+    table, idle = window.table, lambda: window._background_worker is None and not window._background_job_active()
 
     def wait(until):
         """Let the window work as in real use, where it reacts to a finished job at once. Polling hides the freeze."""

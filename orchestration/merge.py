@@ -6,6 +6,7 @@
 
 TESTED_TREE is the tree checkout.py printed for the version that passed the checks. Nothing is pushed if the
 result differs from it, if main has moved, or if an update is not Approved on the board. Never forces.
+An update marked "alone" on the board is one commit, taken without the ones below it on its branch.
 """
 import datetime
 import pathlib
@@ -45,9 +46,15 @@ def main(names, tested, push):
         try:
             for update in updates:
                 git(folder, 'merge-base', '--is-ancestor', update['sha'], f"origin/{update['branch']}")
+                sha = update['sha']
+                if update.get('alone'):
+                    here = git(folder, 'rev-parse', 'HEAD')
+                    git(folder, 'cherry-pick', '-x', sha)
+                    sha = git(folder, 'rev-parse', 'HEAD')
+                    git(folder, 'reset', '--quiet', '--hard', here)
                 title = re.sub(r'^\d+ of \d+: ', '', update['title'])
                 git(folder, 'merge', '--quiet', '--no-ff', '-m', f"Merge {update['id']}, {update['area']}: {title}\n\n"
-                    f"Reviewed on the integration board, #{state['issue']}.\n\n{TRAILERS}", update['sha'])
+                    f"Reviewed on the integration board, #{state['issue']}.\n\n{TRAILERS}", sha)
                 update['merge'] = git(folder, 'rev-parse', 'HEAD')
             tree = git(folder, 'rev-parse', 'HEAD^{tree}')
             print(git(folder, '--no-pager', 'log', '--first-parent', '--format=%h %s', f'{before}..HEAD'))
