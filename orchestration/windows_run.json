@@ -1,14 +1,9 @@
 {
- "suite": {"include": [
-  {"version": "UPD-028", "part": "tests"},
-  {"version": "UPD-028", "part": "probes"}
- ]},
+ "suite": {"include": []},
  "ghost": {"version": []},
- "random": {"version": ["UPD-028"], "seed": [91, 92]},
+ "random": {"version": []},
  "scripts": [
-  {"version": "UPD-028", "script": "UPD-024_to_028/assembly_panel.py"},
-  {"version": "UPD-028", "script": "UPD-024_to_028/library_folder.py"},
-  {"version": "main", "script": "UPD-024_to_028/library_folder.py"}
+  {"version": "UPD-028", "script": "UPD-024_to_028/panel_sizes.py"}
  ],
  "only": ""
 }

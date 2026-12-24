@@ -35,6 +35,7 @@ jobs:
   suite:
     # Python 3.11 and the pinned packages, as requirements.txt describes the supported setup.
     needs: plan
+    if: needs.plan.outputs.suite != '{"include":[]}'
     name: ${{ matrix.version }}, ${{ matrix.part }} ${{ matrix.python }} ${{ matrix.swap }} ${{ matrix.kinds }}
     runs-on: windows-2022
     timeout-minutes: 45
@@ -155,7 +156,7 @@ jobs:
 
   compare:
     needs: [plan, suite]
-    if: always()
+    if: always() && needs.suite.result != 'skipped'
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
