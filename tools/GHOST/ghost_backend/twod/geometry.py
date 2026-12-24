@@ -1004,13 +1004,16 @@ class _SharpVertices(dict):
     more media meet on an opaque conductor, and '' elsewhere. Queried with
     ``at(point)``. ``smooth_at(point)`` tells the vertices of
     conductors and sheets alone where the field is not singular at all, such as
-    the inner corners of a cavity.
+    the inner corners of a cavity. ``layer_ends`` holds the 'layer' contacts
+    that need no grading of their own, with the exponent 1, such as the square
+    end of a layer on flat metal.
     """
 
     def __init__(self, items=(), welder: 'Optional[_NodeWelder]' = None) -> 'None':
         super().__init__(items)
         self.welder = welder
         self.smooth = set()
+        self.layer_ends = {}
 
     def smooth_at(self, point) -> 'bool':
         return bool(self.smooth) and self.welder.lookup(point) in self.smooth
@@ -1020,6 +1023,13 @@ class _SharpVertices(dict):
             return None
         key = self.welder.lookup(point)
         return None if key is None else self.get(key)
+
+    def graded_at(self, point, junction: 'bool'):
+        """``at(point)``; where the impedance jumps (``junction``) also a layer's end without a singularity of its own."""
+        vertex = self.at(point)
+        if vertex is None and junction and self.layer_ends:
+            vertex = self.layer_ends.get(self.welder.lookup(point))
+        return vertex
 
 
 def _sector_transfer(nu: 'np.ndarray', sectors) -> 'np.ndarray':
@@ -1250,13 +1260,15 @@ def _sharp_vertices(edges, materials, frequencies_ghz) -> '_SharpVertices':
                             sensitive = True
                             exponent = min(exponent, screen)
                     nu = min(nu, exponent)
+        kind = ''
+        if 1 in types and _has_dielectric_interface(types):
+            kind = 'sheet'
+        elif any(walled and len({m for _, m in run}) > 1 for walled, run in arcs):
+            kind = 'layer'
         if nu < SHARP_GRADING_MAX_EXPONENT - 1.0e-9:
-            kind = ''
-            if 1 in types and _has_dielectric_interface(types):
-                kind = 'sheet'
-            elif any(walled and len({m for _, m in run}) > 1 for walled, run in arcs):
-                kind = 'layer'
             result[key] = (nu, scale, sensitive, kind)
+        elif kind == 'layer':
+            result.layer_ends[key] = (1.0, scale, False, kind)
         elif nu > 1.0 - 1.0e-6 and not _has_dielectric_interface(types):
             result.smooth.add(key)
     return result
@@ -1275,15 +1287,14 @@ def _grade_primitive_ends(pts, junctions, sharp, wavelength=None, contact_coarse
     """
 
     pts = [np.asarray(point, dtype=float) for point in pts]
-    start_sharp = sharp.at(pts[0]) if sharp else None
-    end_sharp = sharp.at(pts[-1]) if sharp else None
-    if start_sharp is None and end_sharp is None:
-        return _grade_toward_junctions(pts, junctions, wavelength, extra_levels, per_level) if junctions else pts
     if isinstance(junctions, _JunctionVertices):
         start_j, end_j = junctions.at(pts[0]), junctions.at(pts[-1])
     else:
         start_j = bool(junctions) and _linear_node_snap_key(pts[0]) in junctions
         end_j = bool(junctions) and _linear_node_snap_key(pts[-1]) in junctions
+    start_sharp, end_sharp = sharp.graded_at(pts[0], start_j), sharp.graded_at(pts[-1], end_j)
+    if start_sharp is None and end_sharp is None:
+        return _grade_toward_junctions(pts, junctions, wavelength, extra_levels, per_level) if junctions else pts
 
     def ratio(vertex):
         halved = vertex is not None and (vertex[3] == 'sheet' or vertex[3] == 'layer' and not extra_levels)
