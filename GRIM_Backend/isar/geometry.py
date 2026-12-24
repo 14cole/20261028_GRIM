@@ -3,6 +3,40 @@ from __future__ import annotations
 
 import numpy as np
 
+from GRIM_Backend.datasets.periodic_azimuth import distinct_directions, unwrap
+
+
+def aperture_indices(indices, degrees, center=None):
+    """Selected samples for one aperture, each look direction once.
+
+    The aperture is continuous through the seam, so 0 and 360 would otherwise
+    be two samples at one angle. The first stored sample is kept.
+    """
+    if center is None:
+        return list(indices)
+    return [indices[i] for i in distinct_directions(np.asarray(degrees, dtype=float)[indices])]
+
+
+def aperture_bands(indices, degrees):
+    """``angular_bands`` closed across the seam, with each band's center.
+
+    Sectors ending at 360 (or 180) and starting at 0 (or -180) are one
+    aperture. Its center selects the continuous angle branch; other bands need
+    none and return ``None``.
+    """
+    bands = angular_bands(indices, degrees)
+    centers = [None] * len(bands)
+    angles = np.asarray(degrees, dtype=float)
+    if len(bands) < 2 or angles[bands[-1][-1]] - angles[bands[0][0]] > 360. + 1e-6:
+        return bands, centers
+    joined = aperture_indices(bands[0] + bands[-1], angles, 0.)
+    middle = (angles[bands[-1][0]] + angles[bands[0][-1]] + 360.) / 2
+    values = unwrap(angles[joined], middle)
+    if len(angular_bands(range(len(joined)), values)) > 1:
+        return bands, centers
+    order = np.argsort(values)
+    return bands[1:-1] + [[joined[i] for i in order]], centers[1:-1] + [float(np.mean(values))]
+
 
 def angular_bands(indices, degrees, *, gap_factor=2.5):
     """Group selected samples by angular support, preserving regular strides.

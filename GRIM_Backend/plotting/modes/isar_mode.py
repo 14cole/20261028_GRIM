@@ -11,8 +11,9 @@ import weakref
 import numpy as np
 
 from . import common
-from GRIM_Backend.isar.geometry import angular_bands, angular_sublooks
-from GRIM_Backend.isar.interpolation import cartesian_pair, plan_cache_bytes, resample_pair
+from GRIM_Backend.datasets.periodic_azimuth import unwrap as _unwrap_degrees
+from GRIM_Backend.isar.geometry import aperture_bands, aperture_indices, angular_sublooks
+from GRIM_Backend.isar.interpolation import cartesian_pair, keystone_pair, plan_cache_bytes, resample_pair
 from GRIM_Backend.isar.quality import (
     plan_isar, image_contract, psf_metrics, scene_extents, cartesian_support_scale, ENGINE_VERSION,
     aperture_mode as normalize_aperture_mode,
@@ -272,12 +273,6 @@ def _uniform_resample_plan(
     return {"target": target, "support": support, "info": info}
 
 
-def _unwrap_degrees(values: np.ndarray, center_deg: float) -> np.ndarray:
-    """Return angles on the continuous branch centered on ``center_deg``."""
-    values = np.asarray(values, dtype=float)
-    return center_deg + np.mod(values - center_deg + 180.0, 360.0) - 180.0
-
-
 
 
 def _window_array(name: str, n: int) -> np.ndarray:
@@ -473,55 +468,6 @@ def _scene_axes(
         * (c0 / (2.0 * max(f_c, 1.0) * projection)) * unit_scale
     )
     return x_range, y_range
-
-
-def _pfa_regrid_azimuth(
-    S: np.ndarray,
-    theta: np.ndarray,
-    freq_hz: np.ndarray,
-    target_q: np.ndarray | None = None,
-    *,
-    cancel_check=None,
-) -> np.ndarray:
-    """Keystone / polar-format regrid: per frequency row, resample the azimuth
-    axis so the cross-range wavenumber k_x = 2·k_n·sin(ψ) (ψ measured from the
-    aperture center) lands on the SAME uniform grid at every frequency.
-
-    Without this, the decoupled Fourier model is only exact at the band
-    center: at 20% fractional bandwidth the k_x mismatch reaches ~10%, which
-    smears a point scatterer over several pixels no matter how good the
-    solver is. With it, the separable Fourier model matches
-    the physics to second order (residual: range curvature, O(ψ²)).
-
-    Rows lose a sliver at the ends where k_n < k̄ shrinks the source support;
-    those samples zero-fill (standard PFA behavior). This sector implementation
-    is used below 90° total aperture; wider coherent apertures use backprojection.
-    The cutoff is an implementation policy, not a sine-monotonicity limit.
-    """
-    theta = np.asarray(theta, dtype=float)
-    psi = theta - float(np.mean(theta))
-    if target_q is None:
-        target_q = psi
-    else:
-        target_q = np.asarray(target_q, dtype=float)
-    k_ratio = np.asarray(freq_hz, dtype=float) / max(float(np.mean(freq_hz)), 1.0)
-    sin_psi = np.sin(psi)
-    out = allocate_result(S.shape, S.dtype)
-    for n in range(S.shape[1]):
-        if n % 16 == 0 and _cancel_requested(cancel_check):
-            raise InterruptedError("ISAR computation superseded")
-        src = k_ratio[n] * sin_psi
-        row = S[:, n]
-        if np.iscomplexobj(row):
-            out[:, n] = (
-                np.interp(target_q, src, row.real, left=0.0, right=0.0)
-                + 1j * np.interp(target_q, src, row.imag, left=0.0, right=0.0)
-            )
-        else:
-            out[:, n] = np.interp(target_q, src, row, left=0.0, right=0.0)
-    if _cancel_requested(cancel_check):
-        raise InterruptedError("ISAR computation superseded")
-    return out
 
 
 def _cartesian_pfa_axes(
@@ -1565,11 +1511,12 @@ def _compute_band(
                         cancel_check=cancel_check,
                     )
                 else:
-                    rcs_slice = _pfa_regrid_azimuth(
-                        rcs_slice, theta, freq_uniform, cancel_check=cancel_check
-                    )
-                    weights = _pfa_regrid_azimuth(
-                        weights, theta, freq_uniform, cancel_check=cancel_check
+                    # Without the keystone, a 20% bandwidth smears an
+                    # off-center point over several pixels. Range curvature,
+                    # O(psi^2), remains; Accurate PFA removes it as well.
+                    rcs_slice, weights = keystone_pair(
+                        rcs_slice, weights, theta, freq_uniform,
+                        theta - np.mean(theta), cancel_check=cancel_check,
                     )
             except InterruptedError:
                 return "ISAR computation superseded."
@@ -1765,7 +1712,7 @@ def _compute_band(
             "u_min_hz": contract["spatial_frequency_origin_hz"][0],
             "u_max_hz": float(np.mean(freq_uniform) * (theta[-1] - np.mean(theta))),
             "v_min_hz": float(freq_uniform[0]), "v_max_hz": float(freq_uniform[-1]),
-            "coverage_interpolation": "windowed_sinc_on_complete_stencils_cubic_at_edges_positive_linear_near_holes" if preprocess_mode == "accurate" else "positive_linear",
+            "coverage_interpolation": "windowed_sinc_on_complete_stencils_cubic_at_edges_positive_linear_near_holes",
         },
         **({"complex_image": complex_image} if retain_complex else {}),
         **({"mask_inverse": inverse_context} if inverse_context is not None else {}),
@@ -2240,7 +2187,12 @@ def _compute_bands(params: dict):
     if isinstance(composite_side, bool) or int(composite_side) != composite_side or composite_side < 32:
         return "Composite grid side must be an integer of at least 32."
     progress = params.get("progress")
-    for band_az_indices in params["bands"]:
+    centers = params.get("band_centers") or [None] * len(params["bands"])
+    for band_az_indices, band_center in zip(params["bands"], centers):
+        if band_center is not None:  # this sector crosses the azimuth seam
+            params = dict(params, az_center_deg=band_center)
+        elif params.get("band_centers"):
+            params = dict(params, az_center_deg=None)
         if _cancel_requested(cancel_check):
             return "ISAR computation superseded."
         resident_bytes = _result_array_bytes(band_results)
@@ -2533,6 +2485,8 @@ def form_isar(
         if not np.isfinite(aperture_center_degrees):
             raise ValueError("aperture_center_degrees must be finite")
 
+    azimuth_degrees = _angle_values_to_degrees(dataset, "azimuth", dataset.azimuths)
+    az_indices = aperture_indices(az_indices, azimuth_degrees, aperture_center_degrees)
     azimuth_target = _validated_azimuth_target(
         dataset,
         az_indices,
@@ -2541,9 +2495,9 @@ def form_isar(
     )
 
     if aperture_center_degrees is not None or azimuth_target_degrees is not None:
-        bands = [az_indices]
+        bands, band_centers = [az_indices], None
     else:
-        bands = angular_bands(az_indices, _angle_values_to_degrees(dataset, "azimuth", dataset.azimuths))
+        bands, band_centers = aperture_bands(az_indices, azimuth_degrees)
         if any(len(b) < 2 for b in bands):
             raise ValueError("An isolated azimuth sector has fewer than two samples; select a contiguous angular sector")
     result = compute_bands({
@@ -2562,6 +2516,7 @@ def form_isar(
         "unit_scale": unit_scale,
         "az_target_deg": azimuth_target,
         "az_center_deg": aperture_center_degrees,
+        "band_centers": band_centers,
         "window_name": window_name,
         "recon": recon_key,
         "flip_x": bool(flip_x),

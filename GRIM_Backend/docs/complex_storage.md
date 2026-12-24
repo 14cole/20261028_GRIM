@@ -18,8 +18,9 @@ Complex64 rounds each sample to about -144 dB relative to its own field
 (2**-24), roughly -149 dB rms relative to a typical body response. A coherent
 difference such as featured minus clean therefore stays accurate to about
 -30 dB relative to the residual when the residual is up to about 100 dB below
-the body. Long chains of complex64-preserving operations (shift, offset,
-flip, divide) add roughly 3 dB of rounding noise per doubling of the chain
+the body. Every operation calculates in double precision and stores its result
+at the precision of its input. Long chains of operations on complex64 data
+(shift, offset, flip, divide, regrid, align, gate) add roughly 3 dB of rounding noise per doubling of the chain
 length. Store noise-free solver data as complex128 when deltas more than
 about 110 dB below the body matter. Statistics and CSV export compute in
 double precision regardless of storage.

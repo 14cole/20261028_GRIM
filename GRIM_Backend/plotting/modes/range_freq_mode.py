@@ -15,6 +15,7 @@ import numpy as np
 from GRIM_Backend.datasets.constants import C0
 from GRIM_Backend.datasets.phase_conventions import plot_phase_conventions
 from GRIM_Backend.datasets.result_storage import allocate_result, operation_result_storage, result_blocks
+from GRIM_Backend.isar.quality import _profile_metrics
 from GRIM_Backend.plotting.requests import PlotPlan, PlotRequest, PlotResult, check_cancel
 
 from . import common
@@ -135,6 +136,15 @@ def range_frequency_map(sweeps, frequencies_hz, *, width: int, window: str,
     return ranges, starts, power
 
 
+def range_resolution_m(frequencies_hz, width, window):
+    """Half-power width of the windowed range response, in metres.
+
+    ``c / 2B`` ignores the taper, which widens the response by about 1.3 to 2.1 times.
+    """
+    return _profile_metrics(_window_array(window, width),
+                            float(np.mean(np.diff(frequencies_hz))), 1.0, 1.0)["power_fwhm"]
+
+
 def _uniform_problem(frequencies_hz) -> str:
     if frequencies_hz.size < 8:
         return "needs at least 8 selected frequencies"
@@ -199,7 +209,7 @@ def prepare_range_frequency(request, cancel=None):
                 selected_band = common.values_for_display(request.reference, dataset, "frequency", native[[0, -1]])
                 panel = dict(name=plan.name, pol=str(dataset.polarizations[plan.selection[3][0]]),
                     sweeps=sweeps.complete_count, x=x_display, y=y_display, image=image,
-                    resolution=C0 / (2.0 * float(np.mean(np.diff(frequencies_hz))) * width) * scale,
+                    resolution=range_resolution_m(frequencies_hz, width, window) * scale,
                     width=width, count=native.size, selected_band=selected_band, snapshot=None,
                     phase_normalization=dict(time_sign=sweeps.time_sign,
                         range_phase_sign=sweeps.range_phase_sign, conjugated=sweeps.conjugate))
@@ -337,7 +347,7 @@ def _display_panels(self, panels, skipped, datasets, reference, unit):
             f"{panel['name']} | Pol {panel['pol']}, mean of {panel['sweeps']} sweeps\n"
             f"Selected {band_low:g}–{band_high:g} {common.axis_unit(reference, 'frequency')} | "
             f"{band_label} "
-            f"({panel['resolution']:.3g} {unit} resolution)",
+            f"({panel['resolution']:.3g} {unit} −3 dB range resolution)",
             color=self._current_plot_text(), fontsize=9,
         )
         frequency_label = self._plot_axis_label(reference, "frequency")

@@ -3,6 +3,9 @@
 Arrays use (cross-range, down-range) order, independent of display resolution.
 Native fitting avoids trying to undo tapered, interpolated display images.
 Include is a spatial forward projection; Exclude retains the fit residual.
+A cut image keeps the pixels of the plotted image, so its levels match the plot.
+The fitted coefficients only build the radar samples: they are not an image,
+because one scatterer is shared among many coefficients.
 """
 from __future__ import annotations
 
@@ -260,14 +263,16 @@ def _project_backprojection_image(image, cancel=None):
 
 
 def _prepare_native_cut(source, cancel=None):
-    """Invert the native forward model, then independently verify every sample."""
+    """Invert the native forward model, then independently verify every sample.
+
+    ``complex_image`` of the result holds least-squares coefficients for
+    ``_project_backprojection_image``, not image levels.
+    """
     from scipy.sparse.linalg import lsmr
     from .mask_operator import MaskPolarOperator
     context = source.inverse
     if context is None or 'native_samples' not in context:
         raise ValueError('Replot ISAR to retain the native samples required for a reproducible cut.')
-    if 'native_fit' in context:
-        return source
     measured = np.asarray(context['native_samples'], complex)
     valid = np.isfinite(measured)
     signs = source.metadata.get('contract', {}).get('coordinate_signs', [1, 1])
@@ -285,10 +290,7 @@ def _prepare_native_cut(source, cancel=None):
     solved = lsmr(op, rhs, atol=1e-8, btol=1e-4, conlim=1e6, maxiter=300)
     _check(cancel)
     coefficients = solved[0].reshape(source.magnitude.shape)*amplitude
-    metadata = deepcopy(source.metadata)
-    metadata['contract'].update(spatial_frequency_origin_hz=[0., 0.], spatial_frequency_step_hz=None,
-                                amplitude_normalization='native_sample_fit_point_coefficients')
-    fitted = replace(source, complex_image=coefficients, magnitude=abs(coefficients), metadata=metadata)
+    fitted = replace(source, complex_image=coefficients)
     predicted = _project_backprojection_image(fitted, cancel)
     residual = float(np.linalg.norm((predicted[valid]-measured[valid])/(amplitude or 1.)) /
                      max(np.linalg.norm(measured[valid]/(amplitude or 1.)), np.finfo(float).tiny))
@@ -316,7 +318,12 @@ def _radar_dataset(image, output):
     extra['data_origin'] = 'ISAR mask reconstructed phase history'
     extra.pop('source_path', None)
     history = context['history'] + '\nMask Cut: ' + image.name + '. ' + note
-    return RcsGrid(context['azimuths'], context['elevations'], context['frequencies'],
+    azimuths, steps = np.asarray(context['azimuths']), np.diff(context['azimuths'])
+    if np.any(steps > 0) and np.any(steps < 0):
+        # An aperture through the azimuth seam is formed as 355..360, 0..5.
+        order = np.argsort(azimuths, kind='stable')
+        azimuths, output = azimuths[order], output[order]
+    return RcsGrid(azimuths, context['elevations'], context['frequencies'],
                    context['polarizations'], rcs=output[:, None, :, None],
                    units=dict(context['units']), extra=extra, history=history)
 
@@ -389,9 +396,9 @@ def _cut_results(source, vertices, *, name, cancel=None, mask_definition=None):
     results = []
     for include, suffix, samples in ((True, 'include', inside), (False, 'exclude', outside)):
         _check(cancel)
-        result = cut_image(fitted, vertices, include=include, name=f'{name}_{suffix}', cancel=cancel)
+        result = cut_image(source, vertices, include=include, name=f'{name}_{suffix}', cancel=cancel)
         result.metadata['mask_definition'] = deepcopy(with_operation(definition, include))
-        result.inverse = dict(result.inverse, native_cut_samples=samples)
+        result.inverse = dict(fitted.inverse, native_cut_samples=samples)
         results.append((result, _radar_dataset(result, samples)))
     return results
 

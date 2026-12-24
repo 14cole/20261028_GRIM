@@ -77,8 +77,8 @@ class SectorStatisticsDialog(QDialog):
         help_text = QLabel(
             'Each box uses all acquired frequencies within its own bounds, regardless of the '
             'Plot Settings frequency selection. Both boundaries are included; boxes may overlap. '
-            'Increasing azimuth bounds use the entered coordinates (0 and 360 remain distinct); '
-            'azimuth stop below start wraps through the seam. Equal frequency bounds select a single frequency. '
+            'Azimuth runs from start up to stop; a stop below start wraps through the seam. '
+            '0° and 360° are one direction and count once. Equal frequency bounds select a single frequency. '
             'Add box starts with the full available ranges (or selected azimuth range when checked). '
             'CSV files store complete boxes in degrees and Hz.')
         help_text.setWordWrap(True)

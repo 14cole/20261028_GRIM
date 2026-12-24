@@ -227,5 +227,44 @@ class PlottedDatasets(WindowTestCase):
         self.assertEqual(self.levels(), held)
 
 
+class LargeSelections(WindowTestCase):
+    """Delta Map and Sector Stats prepare in the background and publish the same result."""
+
+    def setUp(self):
+        super().setUp()
+        azimuth, frequency = np.arange(0.0, 361.0), np.linspace(8.0, 12.0, 41)
+        for name, level in (("A", 2.0), ("B", 1.0)):
+            field = np.full((361, 1, 41, 1), level, complex)
+            field[[0, 360]] *= 10.0  # one strong direction, stored as both 0 and 360
+            self.add(RcsGrid(azimuth, [0.0], frequency, ["HH"], rcs=field,
+                             units={"azimuth": "deg", "elevation": "deg", "frequency": "GHz"}), name)
+        self.select(0, 1)
+        self.set_auto_plot(False)
+        for axis in (self.window.list_az, self.window.list_elev, self.window.list_freq):
+            axis.selectAll()
+        self.window._plot_async_threshold = 1
+
+    def run_in_background(self, plot):
+        plot()
+        self.assertTrue(self.window._ordinary_plot_pending)
+        self.settle()
+        self.assertIn("updated", self.window.status.currentMessage())
+
+    def test_delta_map(self):
+        self.run_in_background(self.window._plot_delta_map)
+        result = self.window.plot_ax._grim_delta_map
+        np.testing.assert_allclose(result.delta_db, 20.0 * np.log10(2.0), atol=1e-9)
+        mode, parameters = self.window.last_python_plot_spec[3:]
+        self.assertEqual((mode, len(parameters["azimuths"]), parameters["polarization"]), ("delta_map", 361, "HH"))
+
+    def test_sector_statistics_through_the_seam(self):
+        box = {"name": "nose", "azimuth_band": [350.0, 10.0], "frequency_band": [8.0e9, 12.0e9]}
+        self.window.analysis_controls.set_sector_settings(boxes=[box], statistic="mean")
+        self.run_in_background(self.window._plot_sector_stats)
+        rows = self.window.plot_figure._grim_sector_table["rows"]
+        self.assertEqual([(row[0], row[5]) for row in rows], [("A", 21 * 41), ("B", 21 * 41)])
+        self.assertAlmostEqual(rows[1][6], 10.0 * np.log10((100.0 + 20.0) / 21.0), places=6)
+
+
 if __name__ == "__main__":
     unittest.main()

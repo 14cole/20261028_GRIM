@@ -4,8 +4,9 @@ from __future__ import annotations
 import numpy as np
 from . import common
 from . import isar_mode as computation
+from GRIM_Backend.datasets.periodic_azimuth import separation
 from GRIM_Backend.isar.geometry import (
-    angular_bands, angular_sublooks, image_extent, draw_image, attach_block_peak_probe,
+    aperture_bands, aperture_indices, angular_sublooks, image_extent, draw_image, attach_block_peak_probe,
     image_axis_labels,
 )
 from GRIM_Backend.isar.quality import reconstruction_advisories
@@ -144,6 +145,8 @@ def _prepare(self, dataset, selection, reference, options, *, composite=False) -
         self.status.showMessage("Select one or more azimuths/aspects to plot.")
         return
 
+    azimuth_degrees = computation._angle_values_to_degrees(dataset, "azimuth", dataset.azimuths)
+
     # Optional aperture window (the scrub workflow): keep only selected
     # azimuths within ±width/2 of the center look angle, with 0/360 wrap.
     ap_widget = getattr(self, "chk_isar_aperture", None)
@@ -154,14 +157,9 @@ def _prepare(self, dataset, selection, reference, options, *, composite=False) -
         if not np.isfinite(ap_center) or not np.isfinite(ap_width) or ap_width <= 0.0:
             self.status.showMessage("ISAR aperture: center/width must be finite and width positive.")
             return
-        az_arr = computation._angle_values_to_degrees(
-            dataset,
-            "azimuth",
-            np.asarray(dataset.azimuths, dtype=float)[az_indices],
-        )
-        dist = np.abs(np.mod(az_arr - ap_center + 180.0, 360.0) - 180.0)
-        keep = dist <= ap_width / 2.0 + 1e-9
-        az_indices = [i for i, k in zip(az_indices, keep) if k]
+        keep = np.abs(separation(azimuth_degrees[az_indices], ap_center)) <= ap_width / 2.0 + 1e-9
+        az_indices = aperture_indices(
+            [i for i, k in zip(az_indices, keep) if k], azimuth_degrees, ap_center)
         az_center_deg = ap_center
         if len(az_indices) < 2:
             self.status.showMessage(
@@ -246,10 +244,10 @@ def _prepare(self, dataset, selection, reference, options, *, composite=False) -
         # Explicit resample collapses the multi-band view into a single image —
         # and circular aperture mode must keep a 0°/360° crossing coherent.
         bands: list[list[int]] = [az_indices] if len(az_indices) >= 2 else []
+        band_centers = [az_center_deg] * len(bands)
     else:
         try:
-            bands = angular_bands(az_indices, computation._angle_values_to_degrees(
-                dataset, "azimuth", dataset.azimuths))
+            bands, band_centers = aperture_bands(az_indices, azimuth_degrees)
         except ValueError as exc:
             self.status.showMessage(f"ISAR selection: {exc}")
             return
@@ -303,14 +301,10 @@ def _prepare(self, dataset, selection, reference, options, *, composite=False) -
     estimated_resident = 0
     estimated_peak = 0
     total_display_cells = 0
-    for band in bands:
-        band_degrees = computation._angle_values_to_degrees(
-            dataset,
-            "azimuth",
-            np.asarray(dataset.azimuths, dtype=float)[band],
-        )
-        if az_center_deg is not None:
-            band_degrees = computation._unwrap_degrees(band_degrees, az_center_deg)
+    for band, band_center in zip(bands, band_centers):
+        band_degrees = azimuth_degrees[band]
+        if band_center is not None:
+            band_degrees = computation._unwrap_degrees(band_degrees, band_center)
         band_span = float(np.max(band_degrees) - np.min(band_degrees))
         if use_composite(band_span):
             try:
@@ -320,7 +314,7 @@ def _prepare(self, dataset, selection, reference, options, *, composite=False) -
                 return
             sublook_count = max(map(len, looks))
             from GRIM_Backend.isar.source_frame import processing_params
-            processing = processing_params(dict(dataset=dataset, az_center_deg=az_center_deg))
+            processing = processing_params(dict(dataset=dataset, az_center_deg=band_center))
             grid_plan = computation._composite_geometry(processing['dataset'], band, freq_hz, unit_scale,
                 recon="accurate" if recon in {"auto", "backprojection"} else recon,
                 elevation_deg=elevation_deg, az_center_deg=processing.get('az_center_deg'),
@@ -340,7 +334,7 @@ def _prepare(self, dataset, selection, reference, options, *, composite=False) -
                 with computation.compute_memory_policy(options["memory_limit_bytes"],
                         allow_exceed=options.get("memory_allow_exceed", False)):
                     axes = geometry(band_degrees, freq_hz, elevation_deg,
-                        options.get("scene_half_extent_m"), az_center_deg)[4]
+                        options.get("scene_half_extent_m"), band_center)[4]
             except ValueError as exc:
                 self.status.showMessage(f"ISAR planning: {exc}")
                 return
@@ -400,6 +394,7 @@ def _prepare(self, dataset, selection, reference, options, *, composite=False) -
         "unit_name": unit_name,
         "az_target_deg": az_target_deg,
         "az_center_deg": az_center_deg,
+        "band_centers": band_centers,
         "window_name": str(self.combo_isar_window.currentText()),
         "recon": recon,
         "flip_x": flip_x,
@@ -410,12 +405,12 @@ def _prepare(self, dataset, selection, reference, options, *, composite=False) -
     # Validate geometry and sampling before starting the worker. Wide coherent
     # selections resolve to backprojection in the shared planner.
     try:
-        for band in bands:
-            az = computation._angle_values_to_degrees(dataset, "azimuth", dataset.azimuths[band])
-            if az_center_deg is not None:
-                az = computation._unwrap_degrees(az, az_center_deg)
+        for band, band_center in zip(bands, band_centers):
+            az = azimuth_degrees[band]
+            if band_center is not None:
+                az = computation._unwrap_degrees(az, band_center)
             computation.plan_isar(az, freq_hz, elevation_degrees=elevation_deg,
-                scene_half_extent_m=options.get("scene_half_extent_m"), reconstruction=recon, mode=image_mode, look_center_degrees=az_center_deg)
+                scene_half_extent_m=options.get("scene_half_extent_m"), reconstruction=recon, mode=image_mode, look_center_degrees=band_center)
     except ValueError as exc:
         self.status.showMessage(f"ISAR planning: {exc}")
         return
@@ -536,6 +531,8 @@ def display_results(self, params: dict, band_results: list, elapsed: float) -> N
             captured = {key: value for key, value in panel_params.items()
                         if not key.startswith('_') and key not in ('figure_token', 'cancel_check', 'progress')}
             captured['bands'] = [list(panel_params['bands'][panel_band_index])]
+            if panel_params.get('band_centers'):
+                captured['band_centers'] = [panel_params['band_centers'][panel_band_index]]
             name = f"{'Composite' if br.get('composite') else 'ISAR'} {br['az_values'][0]:g}°–{br['az_values'][-1]:g}°"
             mesh._grim_mask_source = MaskImageRequest(name, captured,
                 source_digest=br.get('source_selection_digest'),

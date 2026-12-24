@@ -230,12 +230,14 @@ class PlotOpsMixin(PlotMarkersMixin, PlotSliderMixin, DatasetPlotStyleMixin):
         if canceled:
             self.status.showMessage("Pending plot canceled because its inputs changed.")
 
-    def _submit_plot_preparation(self, request, compute, publish, *, cells):
+    def _submit_plot_preparation(self, request, compute, publish, *, cells, record=None):
         """Prepare substantial array work separately from GUI publication.
 
         Small selections stay immediate; this keeps a click on an ordinary
         short cut inexpensive. Tests and non-window callers use the same pure
         service synchronously. Large jobs are coalesced per owning canvas.
+        ``record`` captures the Python recipe when the mode resolves its own
+        datasets or selectors.
         """
         contexts = getattr(self, "_plot_contexts", {})
         context = contexts.get(getattr(self, "_active_plot_tab", None))
@@ -255,7 +257,10 @@ class PlotOpsMixin(PlotMarkersMixin, PlotSliderMixin, DatasetPlotStyleMixin):
         generation = int(getattr(self, "_plot_render_generation", 0))
         tab_key = self._active_plot_tab
         old_recipe = getattr(self, "last_python_plot_spec", None)
-        self._record_python_plot(request.mode, emit=False)
+        if record is None:
+            self._record_python_plot(request.mode, emit=False)
+        else:
+            record()
         recipe = self.last_python_plot_spec
         self.last_python_plot_spec = old_recipe
         self._ordinary_plot_pending = True
@@ -623,7 +628,10 @@ class PlotOpsMixin(PlotMarkersMixin, PlotSliderMixin, DatasetPlotStyleMixin):
                 self._fit_both()
         elif self.last_plot_mode == "sector_stats":
             self._plot_sector_stats()
-            self._fit_y()
+            if getattr(self, "_ordinary_plot_pending", False):
+                self._ordinary_plot_fit = "_fit_y"
+            else:
+                self._fit_y()
         elif self.last_plot_mode == "range_freq":
             self._plot_range_freq()
         elif self.last_plot_mode == "waterfall":
@@ -3411,7 +3419,8 @@ class PlotOpsMixin(PlotMarkersMixin, PlotSliderMixin, DatasetPlotStyleMixin):
             if not controls.sector_boxes():
                 return
         self._set_compare_sector_controls_visible(False)
-        sector_stats_mode.render(self)
+        if sector_stats_mode.render(self):
+            return
         self._capture_successful_python_plot("sector_stats")
         self._restore_plot_markers()
         self._maybe_autoscale()

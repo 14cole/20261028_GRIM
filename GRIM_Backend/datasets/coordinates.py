@@ -360,7 +360,7 @@ class GridCoordinatesMixin:
         target_lat = np.array(tau_sorted, copy=True)
         output_shape = (target_lon.size, target_lat.size,
                         self.frequencies.size, self.polarizations.size)
-        conic_channels = allocate_result(output_shape, np.complex128)
+        conic_channels = allocate_result(output_shape, self.complex_dtype)
         supported_count = 0
         frequency_width = min(32, len(self.frequencies))
         for frequency_start in range(0, len(self.frequencies), frequency_width):
