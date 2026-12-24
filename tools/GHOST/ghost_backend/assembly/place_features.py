@@ -51,6 +51,11 @@ STUDY_FREQUENCIES_GHZ = None      # e.g. (1.0, 2.0); exact stored samples only
 STUDY_AZIMUTHS_DEG = None
 STUDY_ELEVATIONS_DEG = None
 
+# Azimuth in the body file at which the radar sees the nose (CAD +y). None means
+# azimuth 0, or the attitude the file records. A solver that used the CAD axes
+# and measured azimuth from +x, as SENTRi's phi does, needs 90.
+NOSE_AZIMUTH_DEG = None
+
 # Required for a non-BoR base. Production also requires the canonical
 # <surface>.assembly.json binding made by create_feature_manifest.py after the
 # exact base/surface/units/frame registration is reviewed. A surface may also
@@ -263,6 +268,7 @@ def main():
         study_frequencies_ghz=STUDY_FREQUENCIES_GHZ,
         study_azimuths_deg=STUDY_AZIMUTHS_DEG,
         study_elevations_deg=STUDY_ELEVATIONS_DEG,
+        nose_azimuth_deg=NOSE_AZIMUTH_DEG,
         surface_mesh=SURFACE_MESH,
         surface_units=SURFACE_UNITS,
         flip_surface_normals=FLIP_SURFACE_NORMALS,

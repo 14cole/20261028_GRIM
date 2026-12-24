@@ -142,8 +142,8 @@ the BoR solver options and local/HPC driver configurations.
 
 In the Solver tab, select **BoR** under **Model**. Under **Sweep**, enter the
 radar **Azimuth** and **Elevation** using **List** or **Range** for each.
-Elevations range from -90 to +90 degrees; azimuths range from 0 to 360 degrees
-without including both 0 and 360. The body axis is horizontal with its nose
+Elevations range from -90 to +90 degrees; azimuths may cover any one turn, such as
+0 to 360 or -180 to 180 degrees. The body axis is horizontal with its nose
 toward azimuth 0. Elevation defaults to 0 for a single horizontal cut.
 The setup check reports the output grid size. The solve computes all unique
 body aspects needed by that grid, then exports one monostatic `.grim` with

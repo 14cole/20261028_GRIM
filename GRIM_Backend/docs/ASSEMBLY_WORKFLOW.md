@@ -38,6 +38,30 @@ Choose a clean-body `.grim` file or an already loaded, saved response.
 | Normal coherent 3-D GRIM response | Uses its existing frequency and angle grid. The geometry section opens to request the matching STL/facet mesh for feature placement checks or shadowing. |
 | Body without enabled features | Can calculate a body-only baseline. |
 
+**Nose azimuth** is the azimuth in the body file at which the radar sees the
+nose (CAD +y). It places point, line, and wing features at the right azimuth and
+does not change the body data. Azimuth must increase from the nose toward the
+left side.
+
+| Body data | Nose azimuth |
+| --- | --- |
+| BoR response with an embedded profile | Leave blank; the file records it. |
+| Azimuth 0 is at the nose (GRIM and GHOST grids) | 0, or blank |
+| SENTRi, CST, or another theta/phi solver run in the CAD axes | 90, because phi starts at CAD +x |
+
+The body may number azimuth over any one turn, such as 0 to 360 or -180 to 180,
+and may repeat its first look at the end. The result keeps the body's numbering.
+Study azimuths can be entered in either numbering.
+
+When the field is blank and the file does not record the value, Assembly uses 0
+and says so in the build warnings.
+
+Files store V in one of two opposite directions: GHOST, SENTRi, and Assembly
+point it down, and GRIM's conic conversion points it up. A body that declares the
+conic basis is converted when features are added, and Field + inputs that declare
+opposite directions are matched before they are added. VH and HV change sign; VV
+and HH do not. A file that declares no basis is used as stored.
+
 Mesh units are independent of placement units. A surface mesh supplies geometry;
 it is not a replacement for the body's electromagnetic response. Existing
 metadata, registration, and optional strict-library validation remain active.
@@ -79,6 +103,17 @@ defines local +Z, and the projected roll reference defines local +X.
 preserves existing features, and maps the selected response automatically.
 Repeating a name creates a separate group without overwriting the earlier one.
 
+A one-sided feature contributes only to looks above its own skin. A look exactly
+edge-on to it counts as not lit, so a feature facing straight up adds nothing to a
+cut at elevation 0; use a small positive elevation there.
+
+Between stored angles the response is interpolated linearly, so its
+azimuth and elevation steps must follow its lobes and phase. Validation estimates
+the worst error from the stored samples, over the elevations the placements use,
+and warns above 5% of the peak with the step sizes to aim for. A response whose
+steps are far too coarse can still look smooth in its samples, so confirm new
+responses against a finer solve.
+
 For example, one fastener response can be placed 20 times along a straight row
 by entering its first position, count 20, and the spacing vector. Rings,
 distribution along a path, and surface projection remain available in
@@ -103,6 +138,25 @@ option adds the final segment back to the first vertex.
 The line response supplies coherent feature-minus-skin TE/TM coefficients. Its
 expansion follows the entered path; choosing a full-body or point response does
 not make it a valid line response. Backend validation still checks compatibility.
+
+A line response is solved for looks square to the line. For a look slanted along
+the line, a small feature returns less than that: a gap much narrower than a
+wavelength reads about 2.5 dB too strong at 30 degrees of slant and 12 dB at 60.
+**Correct slanted looks**, in the response's model settings, reads the response at
+frequency × cos(slant) instead.
+
+- Use it for bare-metal features, where it is exact for a long line. Leave it off
+  for coated, filled, or dielectric features.
+- The response file needs lower frequencies: half the look frequency covers slants
+  to 60 degrees. The build warns when the file runs out.
+- It is off by default, because response files do not say whether a feature is bare
+  metal. The build warns when it would matter and estimates the error.
+
+Between stored cut angles a line response is interpolated linearly too. Validation
+makes the same check as for point responses, over the cut angles the lines use, and
+warns above 5% of the peak with the step to aim for. Solve the feature at the 2-D
+origin: an offset turns the phase faster with angle and needs a finer step. The
+same limit applies, that steps far too coarse can look smooth in the samples.
 
 Vertex positions use the vehicle's shared placement units. Normal vectors are
 unitless. Duplicate consecutive vertices, invalid directions, and degenerate
@@ -163,3 +217,10 @@ survive removal of transient drafts. Input response and imported placement files
 remain referenced sources; copy those referenced files too when moving the
 assembly to another machine. Distinct saved variants keep independent placement
 copies and output names.
+
+A saved recipe also runs without the GUI, with the same checks:
+
+```powershell
+python -m GRIM_Backend.assembly.headless validate vehicle.assembly.json
+python -m GRIM_Backend.assembly.headless run vehicle.assembly.json
+```

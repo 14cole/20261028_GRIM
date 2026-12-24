@@ -1,0 +1,994 @@
+"""Assembly placement checks: cross-pol sign, nose azimuth and line shadows."""
+import csv
+import json
+from pathlib import Path
+import struct
+import tempfile
+import unittest
+from unittest import mock
+
+import numpy as np
+
+from ghost_backend.assembly import fields, workflow
+from ghost_backend.assembly.expand_wing_sections import _load_base
+from ghost_backend.assembly.inspector import ContributionInspector
+from ghost_backend.assembly.line_expansion import (
+    C0, SeamCoefficients, expand_perimeter, prepare_perimeter_frame,
+)
+from ghost_backend.data_tools.cem_tools.native_samples import decode_native_samples
+from ghost_backend.geometry.line_visibility import skin_height_along_pieces
+from ghost_backend.geometry.occlusion import Occluder
+from ghost_backend.geometry import triangle_tree
+from ghost_backend.geometry.surface import TriangleSurface
+from ghost_backend.io.grim import _save_grim_npz
+
+GHZ = 3.0
+LINE_HEADER = (
+    "line_id,dataset_id,segment_index,x1,y1,z1,x2,y2,z2,"
+    "n1x,n1y,n1z,n2x,n2y,n2z").split(",")
+CONIC = "grim_conic_spherical_vh_v1"
+
+
+def load(path):
+    with np.load(path, allow_pickle=False) as data:
+        return decode_native_samples({key: data[key] for key in data.files}, label=str(path))
+
+
+def amplitude(payload):
+    return payload["rcs_amp_real"] + 1j * payload["rcs_amp_imag"]
+
+
+def write_seam(path, frequency=GHZ):
+    """A 2-D gap response whose TE and TM differ and vary with angle."""
+    angles = np.arange(0.0, 181.0, 5.0)
+    write_line_response(path, angles, [frequency],
+                        0.02j * np.exp(0.4j * np.radians(angles))[:, None],
+                        0.01 * (1.0 + 0.5 * np.cos(np.radians(angles)))[:, None])
+
+
+def write_line_response(path, angles, frequencies, tm, te):
+    """Native 2-D coefficients, (angle, frequency), as a GHOST .grim."""
+    angles, frequencies = np.asarray(angles, float), np.asarray(frequencies, float)
+    field = np.stack([te, tm], axis=-1).astype(complex)[:, None]
+    k = (2.0 * np.pi * frequencies * 1e9 / C0)[None, None, :, None]
+    _save_grim_npz(dict(
+        azimuths=angles, elevations=np.array([0.0]), frequencies=frequencies,
+        polarizations=np.array(["VV", "HH"]),
+        rcs_amp_real=field.real, rcs_amp_imag=field.imag,
+        rcs_power=(np.abs(field) ** 2 / (4.0 * k)).astype(np.float32),
+        rcs_phase=np.angle(field).astype(np.float32),
+        time_convention="exp(+jwt)", amplitude_version=2,
+        complex_field_domain=fields.PHYSICAL_2D_FIELD_DOMAIN,
+        phase_reference=fields.PHYSICAL_2D_PHASE_REFERENCE,
+        amplitude_convention=fields.PHYSICAL_2D_AMPLITUDE_CONVENTION,
+        raw_complex_amplitude_preserved=True, rcs_domain="power_phase",
+        power_domain="linear_rcs", source_path="", history="test",
+        units=json.dumps(dict(azimuth="deg", elevation="deg", frequency="GHz",
+                              rcs_log_unit="dBsm", rcs_linear_quantity="sigma_2d")),
+    ), str(path))
+
+
+def box(size=(0.4, 1.0, 0.2)):
+    """Closed CAD box centred on the origin, outward normals."""
+    x, y, z = np.asarray(size) / 2.0
+    corner = np.array([[-x, -y, -z], [x, -y, -z], [x, y, -z], [-x, y, -z],
+                       [-x, -y, z], [x, -y, z], [x, y, z], [-x, y, z]])
+    quads = [(0, 3, 2, 1), (4, 5, 6, 7), (0, 1, 5, 4), (2, 3, 7, 6), (1, 2, 6, 5), (0, 4, 7, 3)]
+    return np.array([corner[list(part)] for a, b, c, d in quads
+                     for part in ((a, b, c), (a, c, d))])
+
+
+def write_stl(path, triangles):
+    with open(path, "wb") as stream:
+        stream.write(b"\0" * 80 + struct.pack("<I", len(triangles)))
+        for triangle in triangles:
+            normal = np.cross(triangle[1] - triangle[0], triangle[2] - triangle[0])
+            normal /= np.linalg.norm(normal)
+            stream.write(np.concatenate([normal, triangle.ravel()]).astype("<f4").tobytes() + b"\0\0")
+
+
+def write_lines(path, rows):
+    with open(path, "w", newline="") as stream:
+        writer = csv.writer(stream)
+        writer.writerow(LINE_HEADER)
+        writer.writerows(rows)
+
+
+def plate_strip(width, angles, frequency):
+    """Physical-optics strip: native 2-D (TM, TE) coefficients, (angle, frequency)."""
+    phi = np.radians(np.asarray(angles, float))[:, None]
+    k = 2.0 * np.pi * np.asarray(frequency, float)[None, :] * 1e9 / C0
+    line = -2j * k * width * np.sin(phi) * np.sinc(k * width * np.cos(phi) / np.pi)
+    return -line, line
+
+
+class Files(unittest.TestCase):
+    def setUp(self):
+        folder = tempfile.TemporaryDirectory(ignore_cleanup_errors=True)
+        self.addCleanup(folder.cleanup)
+        self.dir = Path(folder.name)
+        phi = np.arange(0.0, 181.0, 5.0)
+        seam = SeamCoefficients(GHZ, phi, 0.3 * np.sin(np.radians(phi)) + 0.1j,
+                                0.5 * np.ones(len(phi)) + 0j)
+        segment = np.array([[[0.0, 0.0, 0.0], [0.08, 0.05, 0.10]]])
+        tangent = segment[0, 1] / np.linalg.norm(segment[0, 1])
+        normal = np.array([0.2, 0.7, 0.7])
+        self.line = dict(delta=seam, perimeter=segment, normal=normal - (normal @ tangent) * tangent)
+
+    def body(self, name, azimuths, elevations=(-20.0, 0.0, 20.0)):
+        """A coherent 3-D body response with real cross-pol and no geometry."""
+        path = self.dir / name
+        fields.export_radar_grim(
+            str(path), bor_result=None, placements=[self.line], frequencies_ghz=[GHZ],
+            azimuths_deg=list(azimuths), elevations_deg=list(elevations))
+        return path
+
+    def rewrite(self, source, name, change):
+        payload = load(source)
+        change(payload)
+        path = self.dir / name
+        _save_grim_npz(payload, str(path))
+        return path
+
+
+def as_conic(payload):
+    """The same field written the way GRIM's conic conversion stores it."""
+    field = amplitude(payload)
+    cross = [i for i, name in enumerate(payload["polarizations"]) if str(name) in ("VH", "HV")]
+    field[..., cross] *= -1
+    payload["rcs_amp_real"], payload["rcs_amp_imag"] = field.real, field.imag
+    payload["rcs_phase"] = np.angle(field).astype(np.float32)
+    payload["polarization_basis"] = np.asarray(CONIC)
+
+
+class CrossPolSign(Files):
+    def setUp(self):
+        super().setUp()
+        self.grid = dict(frequencies_ghz=[GHZ], azimuths_deg=list(np.arange(0.0, 81.0, 20.0)),
+                         elevations_deg=[-20.0, 0.0, 20.0],
+                         axis_az_deg=0.0, axis_el_deg=0.0, roll_deg=0.0)
+        self.native = self.body("native.grim", self.grid["azimuths_deg"])
+
+    def build(self, body, name):
+        fields.add_features_to_monostatic_grim(
+            str(body), str(self.dir / name), placements=[self.line],
+            radar_grid=dict(self.grid), declared_coherent_base=True)
+        return load(self.dir / name)
+
+    def test_both_bases_give_the_same_vehicle(self):
+        conic = self.rewrite(self.native, "conic.grim", as_conic)
+        expected = 2.0 * amplitude(load(self.native))
+        self.assertGreater(np.abs(expected[..., 2]).max(), 1e-3)
+        for body in (self.native, conic):
+            result = self.build(body, "out_" + body.name)
+            np.testing.assert_allclose(amplitude(result), expected, atol=1e-12)
+            self.assertEqual(str(result["polarization_basis"]), "earth V/H")
+        self.assertIn("VH and HV changed sign", str(result["metadata_advisories_json"]))
+
+    def test_basis_stated_only_in_units_and_both_cross_channels(self):
+        def four_channels(payload):
+            for key in ("rcs_amp_real", "rcs_amp_imag", "rcs_power", "rcs_phase"):
+                payload[key] = np.concatenate([payload[key], payload[key][..., 2:]], axis=-1)
+            payload["polarizations"] = np.array(["VV", "HH", "VH", "HV"])
+            for key in ("polarization_alias_primary", "polarization_aliases_json"):
+                payload.pop(key, None)
+            as_conic(payload)
+            payload.pop("polarization_basis")
+            units = json.loads(str(payload["units"]))
+            payload["units"] = np.asarray(json.dumps(dict(units, polarization_basis=CONIC)))
+
+        body = self.rewrite(self.native, "four.grim", four_channels)
+        result = self.build(body, "out.grim")
+        expected = 2.0 * amplitude(load(self.native))[..., [0, 1, 2, 2]]
+        np.testing.assert_allclose(amplitude(result), expected, atol=1e-12)
+        self.assertEqual(json.loads(str(result["units"]))["polarization_basis"], "earth V/H")
+
+    def test_power_and_phase_only_body(self):
+        def phase_only(payload):
+            as_conic(payload)
+            for key in ("rcs_amp_real", "rcs_amp_imag", "raw_complex_amplitude_preserved"):
+                payload.pop(key)
+
+        body = self.rewrite(self.native, "phase.grim", phase_only)
+        expected = 2.0 * amplitude(load(self.native))
+        np.testing.assert_allclose(amplitude(self.build(body, "out.grim")), expected, atol=1e-6)
+
+    def test_body_is_identified_by_its_stored_samples(self):
+        conic = self.rewrite(self.native, "conic.grim", as_conic)
+        result = self.build(conic, "out.grim")
+        self.assertEqual(str(result["assembly_base_response_sha256"]),
+                         fields.assembly_response_physics_sha256(load(conic)))
+
+    def test_wing_expansion_loads_the_same_field(self):
+        conic = self.rewrite(self.native, "conic.grim", as_conic)
+        _, native, _ = _load_base(str(self.native))
+        payload, converted, _ = _load_base(str(conic))
+        np.testing.assert_array_equal(native, converted)
+        np.testing.assert_array_equal(amplitude(payload), converted)
+        self.assertEqual(str(payload["polarization_basis"]), "earth V/H")
+
+    def test_untagged_body_is_not_converted(self):
+        body = self.rewrite(self.native, "bare.grim", lambda p: p.pop("polarization_basis"))
+        payload = fields._load_grim(str(body))
+        self.assertIs(fields.in_assembly_polarization_basis(payload, "body"), payload)
+
+
+class BuildFiles(Files):
+    """Inputs for the tab's own path: request, validated plan, saved vehicle."""
+
+    def setUp(self):
+        super().setUp()
+        write_seam(self.dir / "seam.grim")
+        write_stl(self.dir / "box.stl", box())
+        write_lines(self.dir / "lines.csv", [
+            ["top", "seam", 1, 0.05, -0.2, 0.1, 0.05, 0.3, 0.1, 0, 0, 1, 0, 0, 1],
+            ["side", "seam", 1, -0.2, 0.1, -0.05, -0.2, 0.3, 0.05, -1, 0, 0, -1, 0, 0]])
+
+    def plan(self, body, name="vehicle.grim", **options):
+        return workflow.prepare_feature_assembly(workflow.FeatureAssemblyRequest(**{**dict(
+            base_grim=str(body), output_grim=str(self.dir / name), coordinate_units="meters",
+            surface_mesh=str(self.dir / "box.stl"), surface_units="meters", shadow=True,
+            line_locations_csv=str(self.dir / "lines.csv"),
+            line_datasets={"seam": str(self.dir / "seam.grim")}), **options}))
+
+    def features(self, plan):
+        workflow.execute_feature_assembly(plan)
+        return load(plan.features_only_output_path)
+
+
+class AzimuthNumbering(BuildFiles):
+    """A body may number its azimuths over any one turn."""
+
+    def test_grid_rule(self):
+        for good in ([0.0, 360.0], np.arange(-180.0, 181.0, 5.0), [350.0, 10.0], [90.0, 270.0, 449.0]):
+            self.assertEqual(len(fields.validate_radar_grid(good, [0.0])[0]), len(good))
+        for bad in ([], [np.nan], [10.0, 10.0], [-180.0, 180.0, 0.0, 180.0], [-10.0, 20.0, 350.0, 351.0],
+                    [0.0, 400.0]):
+            with self.assertRaisesRegex(ValueError, "within one turn"):
+                fields.validate_radar_grid(bad, [0.0])
+
+    def test_edge_on_looks_do_not_depend_on_the_numbering(self):
+        # Many of these looks lie exactly in a face, where look . normal is only
+        # a rounding error. It must not switch the feature on.
+        pattern = PointSampling().pattern(15.0, 15.0)
+        seam = self.line["delta"]
+        azimuths, elevations = np.arange(-360.0, 1.0, 15.0), [-30.0, 0.0, 20.0, 45.0]
+        for normal in ([1.0, 0, 0], [0, 1.0, 0], [0, 0, 1.0], [0.6, 0.8, 0]):
+            normal = np.array(normal)
+            along = np.cross(normal, [0.3, -0.5, 0.8])
+            other = np.cross(along, normal) / np.linalg.norm(along)
+            segment = np.array([[[0.0, 0, 0], 0.2 * along]])
+            features = dict(
+                point=lambda looks: fields.point_scatterer_amplitude(
+                    pattern, [0.1, 0.2, 0.3], normal, looks, 10.0, roll_ref=along),
+                line=lambda looks: expand_perimeter(
+                    segment, seam, lambda p: np.tile(normal, (len(p), 1)), looks, GHZ,
+                    grazing_taper_deg=0.0),
+                corner=lambda looks: fields.corner_amplitude(segment[0], normal, other, 0.2, looks, GHZ))
+            for attitude in ((0, 0, 0), (20, 0, 0), (0, 0, 30), (0, 10, 0)):
+                turned = [fields.radar_frame_basis(azimuths + turn, elevations, *attitude)[0]
+                          for turn in (0.0, 360.0, 720.0)]
+                for name, feature in features.items():
+                    with self.subTest(name, normal=normal, attitude=attitude):
+                        first, *rest = (np.stack([feature(looks)[key] for key in ("F_vv", "F_hh", "F_vh")])
+                                        for looks in turned)
+                        self.assertGreater(np.abs(first).max(), 0.0)
+                        for again in rest:
+                            np.testing.assert_allclose(again, first, atol=1e-9 * np.abs(first).max())
+
+    def test_signed_and_unsigned_bodies_build_the_same_vehicle(self):
+        looks = np.arange(0.0, 361.0, 30.0)
+        plain = self.body("plain.grim", looks)
+
+        def renumber(payload):
+            order = np.r_[6:12, 0:7]                       # 180..330, then 0..180
+            for key, value in payload.items():
+                if np.ndim(value) == 4:
+                    payload[key] = value[order]
+            payload["azimuths"] = np.arange(-180.0, 181.0, 30.0)
+
+        signed = self.rewrite(plain, "signed.grim", renumber)
+        built = {}
+        for name, body in (("plain", plain), ("signed", signed)):
+            plan = self.plan(body, name + "_vehicle.grim", nose_azimuth_deg=20.0)
+            workflow.execute_feature_assembly(plan)
+            built[name] = load(plan.output_path)
+            added = amplitude(load(plan.features_only_output_path))
+            self.assertGreater(np.abs(added).max(), 1e-4)
+        np.testing.assert_array_equal(built["signed"]["azimuths"], np.arange(-180.0, 181.0, 30.0))
+        np.testing.assert_allclose(amplitude(built["signed"]),
+                                   amplitude(built["plain"])[np.r_[6:12, 0:7]], atol=1e-12)
+
+        # Study samples may use either numbering; the output keeps the body's.
+        plan = self.plan(signed, "study.grim", nose_azimuth_deg=20.0, study_azimuths_deg=(30.0, 210.0, 330.0))
+        workflow.execute_feature_assembly(plan)
+        study = load(plan.output_path)
+        np.testing.assert_array_equal(study["azimuths"], [-150.0, -30.0, 30.0])
+        np.testing.assert_allclose(amplitude(study), amplitude(built["plain"])[[7, 11, 1]], atol=1e-12)
+        with self.assertRaisesRegex(ValueError, "95 is not stored .*-180 to 180"):
+            self.plan(signed, study_azimuths_deg=(30.0, 95.0))
+
+
+class PointSampling(BuildFiles):
+    """A point response that is too coarse to interpolate must say so."""
+
+    def pattern(self, step_az, step_el, radius=0.02, frequency=10.0):
+        """Two point scatterers with a fixed symmetric polarization tensor."""
+        az = np.arange(0.0, 360.0 + step_az / 2, step_az)
+        el = np.arange(0.0, 90.0 + step_el / 2, step_el)
+        a, e = np.meshgrid(np.radians(az), np.radians(el), indexing="ij")
+        look = np.stack([np.cos(e) * np.cos(a), np.cos(e) * np.sin(a), np.sin(e)], axis=-1)
+        look[:, -1] = [0.0, 0.0, 1.0]                      # one look, one basis
+        v, h = (part.reshape(look.shape) for part in fields._pol_unit_vectors(look.reshape(-1, 3)))
+        tensor = np.array([[1.0, 0.3, 0.2], [0.3, 0.8, -0.1], [0.2, -0.1, 0.6]])
+        k = 2.0 * np.pi * frequency * 1e9 / C0
+        phase = np.exp(2j * k * radius * look[..., 0]) + 0.7j * np.exp(2j * k * radius * look[..., 2])
+        amp = np.stack([np.einsum("...i,ij,...j", p, tensor, q) * phase
+                        for p, q in ((v, v), (h, h), (v, h))], axis=-1)[:, :, None]
+        return fields.prepare_point_pattern(dict(
+            azimuths=az, elevations=el, frequencies=[frequency], polarizations=["VV", "HH", "VH"],
+            amp=0.01 * amp, time_convention="exp(+jwt)", **fields.point_pattern_convention_metadata()))
+
+    def test_estimate_bounds_the_real_interpolation_error(self):
+        looks = np.random.default_rng(1).normal(size=(4000, 3))
+        looks[:, 2] = np.abs(looks[:, 2])
+
+        def placed(pattern):
+            return np.stack(list(fields.point_scatterer_amplitude(
+                pattern, np.zeros(3), [0, 0, 1.0], looks, 10.0, roll_ref=[1.0, 0, 0]).values()))
+
+        exact = placed(self.pattern(0.5, 0.5))
+        for steps in ((1.0, 1.0), (5.0, 5.0), (6.0, 1.0), (1.0, 6.0)):
+            with self.subTest(steps=steps):
+                coarse = self.pattern(*steps)
+                found = fields.point_pattern_sampling(coarse, 10.0, (0.0, 90.0))
+                estimate = found["azimuth_error"] + found["elevation_error"]
+                real = np.abs(placed(coarse) - exact).max() / np.abs(exact).max()
+                self.assertGreater(estimate, 0.8 * real)
+                self.assertLess(estimate, 3.0 * real + 1e-3)
+                worse = "azimuth_error" if steps[0] > steps[1] else "elevation_error"
+                if steps[0] != steps[1]:
+                    self.assertGreater(found[worse], 0.8 * estimate)
+        # Looks that stay on a stored elevation are not interpolated in elevation.
+        self.assertEqual(fields.point_pattern_sampling(coarse, 10.0, (0.0, 0.0))["elevation_error"], 0.0)
+
+    def test_advisory(self):
+        def advisory(steps, elevations=(0.0, 90.0), **options):
+            return workflow.point_sampling_advisory(
+                self.pattern(*steps, **options), "cavity", [10.0], elevations)
+
+        self.assertIsNone(advisory((2.0, 2.0)))
+        self.assertRegex(advisory((10.0, 1.0)), r"'cavity'.* at 10 GHz \(10 deg in azimuth\).* near 5%")
+        self.assertRegex(advisory((15.0, 15.0), radius=0.06), "25% of its peak or more")
+        self.assertRegex(advisory((1.0, 90.0)), "only two elevations are stored")
+        self.assertIsNone(advisory((1.0, 90.0), (0.0, 0.0)))
+
+    def test_validation_reports_a_coarse_response_once(self):
+        with open(self.dir / "points.csv", "w") as stream:
+            stream.write("placement_id,dataset_id,x,y,z,nx,ny,nz,roll_x,roll_y,roll_z\n"
+                         "p1,cavity,0,0.1,0.1,0,0,1,0,1,0\np2,cavity,0,0.3,0.1,0,0,1,0,1,0\n")
+        for step, count in ((20.0, 1), (2.0, 0)):
+            response = self.dir / f"cavity{step:g}.grim"
+            pattern = self.pattern(step, step if step < 10 else 15.0, radius=0.05, frequency=GHZ)
+            _save_grim_npz(dict(
+                azimuths=pattern.azimuths, elevations=pattern.elevations, frequencies=pattern.frequencies,
+                polarizations=np.array(["VV", "HH", "VH"]),
+                rcs_amp_real=pattern.amplitude.real, rcs_amp_imag=pattern.amplitude.imag,
+                rcs_power=(4.0 * np.pi * np.abs(pattern.amplitude) ** 2).astype(np.float32),
+                rcs_phase=np.angle(pattern.amplitude).astype(np.float32), amplitude_version=2,
+                raw_complex_amplitude_preserved=True, rcs_domain="power_phase", power_domain="linear_rcs",
+                source_path="", history="test", time_convention="exp(+jwt)",
+                units=json.dumps(dict(azimuth="deg", elevation="deg", frequency="GHz",
+                                      rcs_log_unit="dBsm", rcs_linear_quantity="sigma_3d")),
+                **fields.point_pattern_convention_metadata()), str(response))
+            plan = self.plan(self.body("body.grim", np.arange(-180.0, 181.0, 45.0)),
+                             line_locations_csv=None, line_datasets={},
+                             point_locations_csv=str(self.dir / "points.csv"),
+                             point_datasets={"cavity": str(response)})
+            coarse = [text for text in plan.validation_warnings if "too far apart" in text]
+            self.assertEqual(len(coarse), count, coarse)
+
+
+class LineSampling(BuildFiles):
+    """A line response that is too coarse to interpolate must say so."""
+
+    def strip(self, step, width=0.06, offset=0.0):
+        """A flat strip, solved ``offset`` metres away from the 2-D origin."""
+        angles = np.arange(0.0, 180.0 + step / 2, step)
+        turn = np.exp(4j * np.pi * GHZ * 1e9 / C0 * offset * np.cos(np.radians(angles)))
+        tm, te = (part[:, 0] * turn for part in plate_strip(width, angles, np.array([GHZ])))
+        return SeamCoefficients(GHZ, angles, tm, 0.4 * te)
+
+    def test_estimate_follows_the_real_interpolation_error(self):
+        for offset, read in ((0.0, (0.0, 180.0)), (0.05, (0.0, 180.0)), (0.05, (20.0, 60.0))):
+            exact, looks = self.strip(0.02, offset=offset), np.linspace(*read, 3001)
+            wanted = exact.sample(looks)
+            for step in (1.0, 2.0, 5.0, 10.0):
+                with self.subTest(offset=offset, read=read, step=step):
+                    coarse = self.strip(step, offset=offset)
+                    used = (coarse.phi_deg >= read[0]) & (coarse.phi_deg <= read[1])
+                    peak = np.abs(coarse.dA_tm[used]).max()
+                    real = max(np.abs(a - b).max() for a, b in zip(coarse.sample(looks), wanted)) / peak
+                    estimate, found_step = fields.line_response_sampling(coarse, read)
+                    self.assertAlmostEqual(found_step, step)
+                    self.assertLess(real, 0.3)
+                    self.assertGreater(estimate, 0.75 * real)
+                    self.assertLess(estimate, 2.0 * real + 1e-3)
+
+    def test_only_the_angles_that_are_read_count(self):
+        # Fine where the lines look, one wide gap elsewhere.
+        angles = np.concatenate([[0.0], np.arange(60.0, 121.0, 1.0), [180.0]])
+        whole = self.strip(1.0)
+        response = SeamCoefficients(GHZ, angles, *whole.sample(angles))
+        self.assertIsNone(workflow.line_sampling_advisory("gap", [(response, 60.0, 120.0)]))
+        self.assertIn("(60 deg in cut angle)",
+                      workflow.line_sampling_advisory("gap", [(response, 50.0, 120.0)]))
+        self.assertIsNone(workflow.line_sampling_advisory("gap", []))
+
+    def test_validation_reports_a_coarse_response_once(self):
+        body = self.body("body.grim", np.arange(0.0, 360.0, 45.0))
+        for step, count in ((20.0, 1), (2.0, 0)):
+            response = self.strip(step, offset=0.05)
+            write_line_response(self.dir / "seam.grim", response.phi_deg, [GHZ],
+                                response.dA_tm[:, None], response.dA_te[:, None])
+            coarse = [text for text in self.plan(body).validation_warnings if "too far apart" in text]
+            self.assertEqual(len(coarse), count, coarse)
+            for text in coarse:
+                self.assertRegex(text, r"^Line response 'seam'.*20 deg in cut angle")
+
+
+class FullBuild(BuildFiles):
+    def test_nose_azimuth_places_features_in_the_body_frame(self):
+        nose_first = np.arange(0.0, 360.0, 45.0)
+        reference = self.features(self.plan(self.body("nose.grim", nose_first), "a.grim"))
+        # The same looks, counted from CAD +x as SENTRi's phi: the nose is at 90.
+        turned = self.features(self.plan(
+            self.body("phi.grim", nose_first), "b.grim", nose_azimuth_deg=90.0))
+        shifted = np.roll(amplitude(reference), 2, axis=0)
+        self.assertGreater(np.abs(shifted).max(), 1e-4)
+        np.testing.assert_allclose(amplitude(turned), shifted, atol=1e-12)
+        self.assertGreater(np.abs(amplitude(reference) - shifted).max(), 1e-4)
+
+    def test_nose_azimuth_is_reported_until_it_is_stated(self):
+        body = self.body("body.grim", [0.0, 90.0])
+        self.assertTrue(any("azimuth 0 is taken as the nose" in text
+                            for text in self.plan(body).validation_warnings))
+        self.assertFalse(any("nose" in text.lower()
+                             for text in self.plan(body, nose_azimuth_deg=0.0).validation_warnings))
+        for source in ("SENTRi compact MHz RCS table", "CST wide theta/phi table"):
+            solver = self.dir / "solver.grim"
+            with np.load(body, allow_pickle=False) as data, open(solver, "wb") as stream:
+                np.savez(stream, source_format=source,
+                         elevation_coordinate_convention="grim_elevation_waterline_zero_top_positive",
+                         **{key: data[key] for key in data.files})
+            self.assertTrue(any("set Nose azimuth to 90" in text
+                                for text in self.plan(solver).validation_warnings), source)
+        with self.assertRaisesRegex(ValueError, "Nose azimuth"):
+            self.plan(body, nose_azimuth_deg=float("nan"))
+
+    def test_second_batch_reports_a_different_nose_azimuth(self):
+        first = self.plan(self.body("body.grim", [0.0, 90.0]), "one.grim", nose_azimuth_deg=90.0)
+        workflow.execute_feature_assembly(first)
+        write_lines(self.dir / "more.csv", [
+            ["rear", "seam", 1, -0.1, -0.5, 0.0, 0.1, -0.5, 0.0, 0, -1, 0, 0, -1, 0]])
+        more = dict(line_locations_csv=str(self.dir / "more.csv"))
+        self.assertTrue(any("at azimuth 90 deg, and this build uses 0" in text for text in
+                            self.plan(self.dir / "one.grim", "two.grim", **more).validation_warnings))
+        self.assertFalse(any("this build uses" in text for text in self.plan(
+            self.dir / "one.grim", "two.grim", nose_azimuth_deg=90.0, **more).validation_warnings))
+
+    def test_slant_correction_reaches_the_saved_vehicle(self):
+        # A small gap scales as frequency squared, so a look slanted by tau
+        # returns cos(tau)^2 of the uncorrected field.
+        angles, stored = np.arange(0.0, 181.0, 5.0), np.arange(1.0, 3.01, 0.05)
+        small = 0.01 * np.ones((len(angles), 1)) * (stored[None, :] / GHZ) ** 2
+        write_line_response(self.dir / "small.grim", angles, stored, small, 2.0 * small)
+        write_lines(self.dir / "one.csv", [
+            ["top", "small", 1, 0.0, -0.05, 0.1, 0.0, 0.05, 0.1, 0, 0, 1, 0, 0, 1]])
+        body = self.body("body.grim", [20.0, 45.0, 90.0], elevations=(30.0,))
+        built, plans = {}, {}
+        for corrected in (False, True):
+            plans[corrected] = self.plan(
+                body, f"slant_{corrected}.grim", nose_azimuth_deg=0.0,
+                line_locations_csv=str(self.dir / "one.csv"),
+                line_datasets={"small": str(self.dir / "small.grim")},
+                line_response_settings={"small": {"slant_correction": corrected}})
+            built[corrected] = amplitude(self.features(plans[corrected]))[:, 0, 0]
+        along = np.cos(np.radians(30.0)) * np.cos(np.radians([20.0, 45.0, 90.0]))
+        self.assertGreater(np.abs(built[False]).min(axis=0)[0], 0.0)
+        np.testing.assert_allclose(
+            built[True], built[False] * (1.0 - along ** 2)[:, None],
+            atol=2e-3 * np.abs(built[False]).max())
+        advice = [" ".join(plans[key].validation_warnings) for key in (False, True)]
+        self.assertIn("Turn on slant correction", advice[0])
+        self.assertNotIn("Turn on slant correction", advice[1])
+        record = json.loads(str(load(plans[True].output_path)["feature_provenance_json"]))
+        self.assertIn('"slant_correction": true', json.dumps(record))
+        sample = ContributionInspector().evaluate(plans[True], GHZ, 45.0, 30.0)
+        np.testing.assert_allclose(sample["fields"].sum(axis=0), built[True][1], atol=1e-12)
+        with self.assertRaisesRegex(ValueError, "slant_correction must be True or False"):
+            self.plan(body, line_response_settings={"seam": {"slant_correction": 1}})
+
+    def test_inspector_matches_the_saved_vehicle_for_a_conic_body(self):
+        body = self.rewrite(self.body("body.grim", [0.0, 60.0]), "conic.grim", as_conic)
+        plan = self.plan(body, nose_azimuth_deg=0.0)
+        self.assertTrue(any("VH and HV changed sign" in text for text in plan.validation_warnings))
+        workflow.execute_feature_assembly(plan)
+        sample = ContributionInspector().evaluate(plan, GHZ, 60.0, 20.0)
+        saved = amplitude(load(plan.output_path))[1, 2, 0]
+        np.testing.assert_allclose(sample["body"] + sample["fields"].sum(axis=0), saved, atol=1e-12)
+
+
+class SlantedLooks(Files):
+    """A strip along a line must match the same plate's 3-D physical optics."""
+
+    WIDTH, LENGTH = 0.03, 0.01
+
+    def plate(self, frequency, looks):
+        k = 2.0 * np.pi * frequency * 1e9 / C0
+        area = self.WIDTH * self.LENGTH
+        return (-1j * k / (2.0 * np.pi) * area * looks[:, 2]
+                * np.sinc(k * self.WIDTH * looks[:, 1] / np.pi)
+                * np.sinc(k * self.LENGTH * looks[:, 0] / np.pi))
+
+    def test_slanted_strip_equals_the_flat_plate(self):
+        angles, stored = np.arange(0.0, 181.0, 1.0), np.arange(1.0, 10.01, 0.25)
+        path = self.dir / "strip.grim"
+        write_line_response(path, angles, stored, *plate_strip(self.WIDTH, angles, stored))
+        ends = np.array([[[-self.LENGTH / 2, 0, 0], [self.LENGTH / 2, 0, 0]]])
+        up = np.broadcast_to([0.0, 0.0, 1.0], (1, 2, 3))
+        slant, turn = (part.ravel() for part in np.radians(np.meshgrid(
+            [0.0, 15.0, 30.0, 45.0, 60.0], [35.0, 60.0, 90.0, 110.0], indexing="ij")))
+        looks = np.column_stack([np.sin(slant), np.cos(slant) * np.cos(turn),
+                                 np.cos(slant) * np.sin(turn)])
+        truth = self.plate(10.0, looks)
+        errors = {}
+        for corrected in (False, True):
+            seam = fields.load_seam_from_grim(str(path), 10.0, slant_correction=corrected)
+            one, many = (expand_perimeter(
+                ends, seam, None, looks, segment_normals=up, grazing_taper_deg=0.0,
+                _look_batch_size=size) for size in (1, 8))
+            for key in one:
+                np.testing.assert_allclose(one[key], many[key], atol=1e-15)
+            # A flat PEC plate returns the same VV and HH, and no cross-pol.
+            np.testing.assert_allclose(np.abs(one["F_vh"]), 0.0, atol=1e-9)
+            np.testing.assert_allclose(one["F_vv"], one["F_hh"], atol=1e-9)
+            errors[corrected] = np.abs(one["F_vv"] - truth) / np.abs(truth).max()
+            flat = np.sin(slant) == 0.0
+            np.testing.assert_allclose(one["F_vv"][flat], truth[flat],
+                                       atol=1e-3 * np.abs(truth).max())
+        self.assertLess(errors[True].max(), 5e-3)
+        self.assertGreater(errors[False].max(), 0.1)
+
+    def test_slant_tables_at_and_beyond_the_stored_band(self):
+        angles, stored = np.arange(0.0, 181.0, 30.0), np.array([4.0, 6.0, 10.0])
+        tm = (1.0 + 1j) * stored[None, :] ** 2 * np.sin(np.radians(angles))[:, None]
+        path = self.dir / "gap.grim"
+        write_line_response(path, angles, stored[::1], tm, 2.0 * tm)
+        seam = fields.load_seam_from_grim(str(path), 10.0, slant_correction=True, delta_sign=-1.0)
+        got, _ = seam.sample(np.full(5, 90.0), np.array([1.0, 0.8, 0.6, 0.4, 0.1]))
+        np.testing.assert_allclose(got / -(1.0 + 1j), [100.0, 68.0, 36.0, 16.0, 16.0], rtol=1e-12)
+        np.testing.assert_allclose(seam.as_electric_line().sample(90.0, 0.6)[0], (1 + 1j) * 36.0)
+        plain = fields.load_seam_from_grim(str(path), 10.0)
+        np.testing.assert_array_equal(plain.sample(45.0, 0.5), plain.sample(45.0))
+
+    def test_advice(self):
+        angles, stored = np.arange(0.0, 181.0, 30.0), np.array([4.0, 5.0, 6.0, 8.0, 10.0])
+        small = np.ones((7, 1)) * stored[None, :] ** 2 + 0j
+
+        def advice(slant, enabled, requested=(10.0,), table=small, axis=stored):
+            path = self.dir / "gap.grim"
+            write_line_response(path, angles, axis, table, table)
+            return " ".join(fields.line_slant_advisories(
+                fields._load_grim(str(path)), "gap", requested, slant, enabled))
+
+        self.assertIn("about 12.0 dB too strong at 60 deg", advice(80.0, False))
+        self.assertEqual(advice(10.0, False), "")
+        self.assertEqual(advice(80.0, False, table=np.ones_like(small)), "")
+        self.assertIn("neither estimated nor corrected",
+                      advice(50.0, False, table=small[:, :1], axis=[10.0]))
+        self.assertEqual(advice(80.0, True), "")
+        self.assertIn("at 5 GHz the slant correction stops at 37 deg",
+                      advice(80.0, True, requested=(5.0, 10.0)))
+        self.assertIn("finer frequency step", advice(
+            60.0, True, table=np.ones((7, 1)) * np.exp(1.2j * stored)[None, :]))
+
+
+class Corners(unittest.TestCase):
+    """Wing-root double bounce against certified 2-D solves and its own limits."""
+
+    # Certified GHOST solves of a two-face PEC corner, |field| in dB relative to
+    # the square-corner peak: (interior angle, face width in wavelengths) ->
+    # {degrees off the bisector: (TM, TE)}.
+    SOLVED = {
+        (90.0, 10.0): {0: (-0.7, -0.4), 10: (-1.7, -1.4), 20: (-4.7, -4.4)},
+        (92.0, 10.0): {0: (-3.5, -2.8), 10: (-4.9, -4.3), 20: (-6.7, -5.3)},
+        (95.0, 5.0): {0: (-5.1, -3.9), 10: (-6.2, -5.4), 20: (-8.2, -6.5)},
+        (85.0, 5.0): {0: (-7.1, -7.9), 10: (-5.8, -7.1), 20: (-5.2, -7.4)},
+    }
+
+    def corner(self, alpha, width, off, length=2.0, twist=0.0, **options):
+        """Fields of a corner whose fold is turned by ``twist`` about the look."""
+        wavelength = C0 / 10e9
+        look = np.array([1.0, 0.0, 0.0])
+        fold = np.array([0.0, np.sin(twist), np.cos(twist)])
+        side = np.cross(fold, look)
+        bisector = np.cos(off) * look + np.sin(off) * side
+        across = np.cross(fold, bisector)
+        half = np.radians(alpha) / 2.0
+        normals = [np.sin(half) * bisector + sign * np.cos(half) * across for sign in (1, -1)]
+        centre = np.array([0.2, -0.1, 0.3])
+        ends = centre + np.outer([-0.5, 0.5], fold) * length * wavelength
+        field = fields.corner_amplitude(ends, *normals, width * wavelength, look[None], 10.0, **options)
+        peak = np.sqrt(2.0) * width * length * wavelength
+        return field, peak, np.exp(4j * np.pi / wavelength * centre[0])
+
+    def test_matches_certified_solves(self):
+        for (alpha, width), looks in self.SOLVED.items():
+            for off, solved in looks.items():
+                for sign in (1, -1):
+                    field, peak, _ = self.corner(alpha, width, np.radians(sign * off))
+                    # Fold along V: TM is VV and TE is HH.
+                    model = [20 * np.log10(abs(field[key][0]) / peak) for key in ("F_vv", "F_hh")]
+                    np.testing.assert_allclose(model, solved, atol=2.7, err_msg=f"{alpha} {off}")
+
+    def test_square_corner_closed_form(self):
+        for off in (0.0, 0.2, -0.5, 0.75):
+            for twist in (0.0, 0.4, np.pi / 4, np.pi / 2):
+                field, peak, place = self.corner(90.0, 6.0, off, twist=twist)
+                ideal = 1j * peak * (np.cos(off) - abs(np.sin(off))) * place
+                np.testing.assert_allclose(field["F_vv"][0], ideal * np.cos(2 * twist), atol=1e-12)
+                np.testing.assert_allclose(field["F_hh"][0], -ideal * np.cos(2 * twist), atol=1e-12)
+                np.testing.assert_allclose(abs(field["F_vh"][0]),
+                                           abs(ideal * np.sin(2 * twist)), atol=1e-12)
+                self.assertNotIn("warning", field)
+
+    # Full-wave 3-D solves of a square PEC corner, faces 2 by 3 wavelengths, less
+    # each face alone: slant along the fold -> the field across the fold received
+    # along it, 5, 15, 25 and 35 deg above one face, in wavelengths.
+    SLANTED = {
+        3: (-0.038 + 0.262j, -0.132 + 0.432j, -0.095 + 0.456j, 0.100 + 0.215j),
+        6: (-0.032 + 0.309j, -0.129 + 0.511j, -0.090 + 0.547j, 0.107 + 0.250j),
+        15: (-0.020 - 0.320j, 0.027 - 0.560j, 0.033 - 0.553j, -0.092 - 0.169j),
+        25: (0.133 + 0.334j, 0.034 + 0.591j, -0.016 + 0.319j, 0.176 - 0.029j),
+    }
+
+    def slanted(self, above, slant, turn=np.eye(3)):
+        """(along, across, mixed) fields in the fold's own basis, in wavelengths."""
+        above, slant = np.radians(np.atleast_1d(above).astype(float)), np.radians(slant)
+        looks = np.stack([np.cos(slant) * np.cos(above), np.cos(slant) * np.sin(above),
+                          np.full(above.shape, np.sin(slant))], axis=-1) @ turn.T
+        x, y, fold = turn.T
+        wavelength = C0 / 10e9
+        field = fields.corner_amplitude(np.outer([-1.5, 1.5], fold) * wavelength, y, x,
+                                        2 * wavelength, looks, 10.0)
+        along = fold - (looks @ fold)[:, None] * looks
+        along /= np.linalg.norm(along, axis=1)[:, None]
+        basis = np.stack([along, np.cross(looks, along)], axis=1)
+        stored = np.stack(fields._pol_unit_vectors(looks), axis=1)
+        rotate = np.einsum("nij,nkj->nik", basis, stored)
+        matrix = np.array([[field["F_vv"], field["F_vh"]], [field["F_vh"], field["F_hh"]]])
+        matrix = np.einsum("nij,jkn,nlk->nil", rotate, matrix, rotate)
+        return matrix[:, 0, 0], matrix[:, 1, 1], matrix[:, 0, 1]
+
+    def test_slanted_cross_pol_matches_3d_solves(self):
+        solved = np.array(list(self.SLANTED.values()))
+        model = np.array([self.slanted([5, 15, 25, 35], slant)[2] / (C0 / 10e9) for slant in self.SLANTED])
+        # Averaging the two directions of physical optics would miss by 0.55 here.
+        self.assertLess(np.linalg.norm(model - solved), 0.4 * np.linalg.norm(solved))
+        # It fades out toward a look that is edge-on to a face, without a step.
+        close = np.abs(self.slanted([0.0, 0.01, 1.0, 45.0, 89.0, 89.99, 90.0], 6.0)[2]) / (C0 / 10e9)
+        self.assertLess(close.max(), 0.02)
+
+    def test_fields_do_not_depend_on_how_the_corner_is_turned(self):
+        turn, _ = np.linalg.qr(np.random.default_rng(5).normal(size=(3, 3)))
+        turn *= np.linalg.det(turn)
+        for slant in (0.0, 6.0, 20.0):
+            level, turned = (self.slanted([5, 30, 60, 85], slant, way) for way in (np.eye(3), turn))
+            np.testing.assert_allclose(turned, level, atol=1e-12)
+
+    def test_limits_and_warnings(self):
+        self.assertIn("20 deg off square", self.corner(110.0, 4.0, 0.0)[0]["warning"])
+        flat = self.corner(180.0, 4.0, 0.0)[0]
+        self.assertEqual(flat["F_vv"][0], 0.0)
+        self.assertIn("one plane", flat["warning"])
+        self.assertEqual(self.corner(90.0, 4.0, 0.3, retro_halfwidth_deg=10.0)[0]["F_vv"][0], 0.0)
+        self.assertNotEqual(self.corner(90.0, 4.0, 0.3)[0]["F_vv"][0], 0.0)
+        with self.assertRaisesRegex(ValueError, "perpendicular to the fold"):
+            fields.corner_amplitude([[0, 0, 0], [0, 0, 1.0]], [0, 0.1, 1.0], [1.0, 0, 0], 0.1,
+                                    [[1.0, 1.0, 0.0]], 10.0)
+
+    def test_root_line_slightly_inside_the_body_is_still_seen(self):
+        occluder = Occluder(revolved([[0, 1.0], [0.3, 1.0], [0.3, -1.0], [0, -1.0]]))
+        for depth in (0.0, 1e-6, 1e-4):
+            root = 0.3 - depth
+            field = [fields.corner_amplitude(
+                [[root, 0, -0.2], [root, 0, 0.2]], [0, 1.0, 0], [1.0, 0, 0], 0.1,
+                [[1.0, 1.0, 0.0], [0.2, 1.0, 0.0]], 10.0, occluder=item)["F_vv"]
+                for item in (occluder, None)]
+            np.testing.assert_array_equal(field[0], field[1])
+            self.assertGreater(abs(field[0][0]), 0.1)
+
+
+def revolved(profile, frequency=10.0):
+    triangles, _ = workflow.bor_shadow_triangles(
+        np.asarray(profile, float), max_sag_m=C0 / (frequency * 1e9) / 16.0, normal_tolerance_deg=3.0)
+    return triangles
+
+
+def looks(elevations=(-50.0, -5.0, 20.0, 60.0), step=45.0):
+    return fields.radar_frame_basis(np.arange(0.0, 360.0, step), elevations)[0]
+
+
+class LineShadows(Files):
+    """Line pieces on curved, faceted skin must not be shadowed by their own facet."""
+
+    GHZ = 10.0
+
+    def prepare(self, triangles, points, normals):
+        points, normals = np.asarray(points, float), np.asarray(normals, float)
+        write_seam(self.dir / "seam10.grim", self.GHZ)
+        write_lines(self.dir / "path.csv", [
+            ["path", "seam", i + 1, *points[i][[1, 2, 0]], *points[i + 1][[1, 2, 0]],
+             *normals[i][[1, 2, 0]], *normals[i + 1][[1, 2, 0]]]
+            for i in range(len(points) - 1)])
+        placements, _ = workflow.prepare_line_placements(
+            None, TriangleSurface(triangles), coordinate_scale=1.0, skin_limit_m=1e-3,
+            wavelength_m=C0 / (self.GHZ * 1e9), normal_tolerance_deg=15.0,
+            locations_csv=str(self.dir / "path.csv"),
+            datasets={"seam": str(self.dir / "seam10.grim")}, base_dir=str(self.dir),
+            prepare_shadow_origins=True)
+        return placements[0]
+
+    def visible_against_points(self, triangles, placement, directions):
+        """(true, traced, mismatched) share of lit length; truth is point by point."""
+        surface, occluder = TriangleSurface(triangles), Occluder(triangles)
+        start, tangent, length, middle, normal, _ = prepare_perimeter_frame(
+            placement["perimeter"], placement["max_piece_length_m"],
+            segment_normals=placement["segment_normals"])
+        count = max(1, int(np.ceil(200 / len(length))))
+        share = (np.arange(count) + 0.5) / count
+        points = (start[:, None] + tangent[:, None] * length[:, None, None]
+                  * share[None, :, None]).reshape(-1, 3)
+        owner = np.repeat(np.arange(len(length)), count)
+        _, skin, facets, _ = surface.nearest(points, normal_hints=normal[owner])
+        skin = skin + 1e-7 * facets
+        offset = placement["shadow_points"] - middle
+        weight = length[owner] / count
+        true = traced = wrong = total = 0.0
+        for look in directions:
+            lit = (normal @ look > np.sin(np.radians(4.0)))[owner]
+            if not lit.any():
+                continue
+            mine = np.zeros((len(length), count), bool)
+            whole, rows, _, lows, highs = occluder.visible_lines(
+                start + offset, start + offset + tangent * length[:, None], look).looks(0, 1)
+            mine[whole[:, 0]] = True
+            for row, low, high in zip(rows, lows, highs):
+                mine[row] |= (share >= low) & (share <= high)
+            mine = mine.ravel()[lit]
+            expected = np.asarray(occluder.visible(skin[lit], look), bool)
+            total += weight[lit].sum()
+            true += weight[lit][expected].sum()
+            traced += weight[lit][mine].sum()
+            wrong += weight[lit][mine != expected].sum()
+        return true / total, traced / total, wrong / total
+
+    def test_ring_on_a_cylinder_is_fully_visible(self):
+        triangles = revolved([[0, 1.0], [0.3, 1.0], [0.3, -1.0], [0, -1.0]])
+        angle = np.linspace(0.0, np.pi / 2, 19)
+        ring = np.column_stack([np.cos(angle), np.sin(angle), 0 * angle])
+        placement = self.prepare(triangles, 0.3 * ring, ring)
+        directions = looks()
+        true, traced, wrong = self.visible_against_points(triangles, placement, directions)
+        self.assertEqual((true, traced, wrong), (1.0, 1.0, 0.0))
+        seam = fields.load_seam_from_grim(str(self.dir / "seam10.grim"), self.GHZ)
+        options = dict(segment_normals=placement["segment_normals"],
+                       max_piece_length_m=placement["max_piece_length_m"])
+        free = expand_perimeter(placement["perimeter"], seam, None, directions, **options)
+        shadowed = expand_perimeter(placement["perimeter"], seam, None, directions,
+                                    occluder=Occluder(triangles),
+                                    shadow_points=placement["shadow_points"], **options)
+        for key in free:
+            np.testing.assert_allclose(shadowed[key], free[key], atol=2e-2 * np.abs(free[key]).max())
+
+    def test_curved_meridian_with_a_fin_matches_point_tracing(self):
+        # Concave flare then convex shoulder, so both skin curvatures are used.
+        along = np.linspace(0.0, 2.0, 81)
+        radius = lambda at: 0.2 + 0.1 * (1.0 - np.cos(np.pi * at / 2.0))
+        body = revolved(np.vstack([[[0, 1.0]], np.column_stack([radius(along), 1.0 - along]),
+                                   [[0, -1.0]]]))
+        fin = np.array([[[0.18, 0.03, -0.4], [0.8, 0.03, -0.4], [0.8, 0.03, 0.4]],
+                        [[0.18, 0.03, -0.4], [0.8, 0.03, 0.4], [0.18, 0.03, 0.4]]])
+        at = np.linspace(0.3, 1.7, 41)
+        slope = 0.05 * np.pi * np.sin(np.pi * at / 2.0)
+        normal = np.column_stack([np.ones_like(at), 0 * at, slope])
+        normal /= np.linalg.norm(normal, axis=1)[:, None]
+        placement = self.prepare(body, np.column_stack([radius(at), 0 * at, 1.0 - at]), normal)
+        true, traced, wrong = self.visible_against_points(
+            np.concatenate([body, fin]), placement, looks(step=30.0))
+        self.assertLess(true, 0.95)
+        self.assertGreater(true, 0.5)
+        self.assertLess(wrong, 2e-3)
+
+    def test_straight_line_is_traced_once_with_the_same_result(self):
+        triangles = np.concatenate([
+            revolved([[0, 1.0], [0.3, 1.0], [0.3, -1.0], [0, -1.0]]),
+            np.array([[[0.25, 0.02, -0.2], [0.7, 0.02, -0.2], [0.7, 0.02, 0.3]],
+                      [[0.25, 0.02, -0.2], [0.7, 0.02, 0.3], [0.25, 0.02, 0.3]]])])
+        normal = np.array([1.0, 0.0, 0.0])
+        placement = self.prepare(triangles, [[0.3, 0, 0.8], [0.3, 0, -0.8]], [normal, normal])
+        self.assertEqual(len(placement["shadow_points"]), 1)
+        seam = fields.load_seam_from_grim(str(self.dir / "seam10.grim"), self.GHZ)
+        directions, occluder = looks(), Occluder(triangles)
+        options = dict(segment_normals=placement["segment_normals"], occluder=occluder)
+        whole = expand_perimeter(placement["perimeter"], seam, None, directions,
+                                 max_piece_length_m=placement["max_piece_length_m"],
+                                 shadow_points=placement["shadow_points"], **options)
+        fine = 0.05 * C0 / (self.GHZ * 1e9)
+        middle = prepare_perimeter_frame(placement["perimeter"], fine,
+                                         segment_normals=placement["segment_normals"])[3]
+        lift = placement["shadow_points"][0] - placement["perimeter"][0].mean(axis=0)
+        split = expand_perimeter(placement["perimeter"], seam, None, directions,
+                                 max_piece_length_m=fine, shadow_points=middle + lift, **options)
+        free = expand_perimeter(placement["perimeter"], seam, None, directions,
+                                segment_normals=placement["segment_normals"])
+        for key in whole:
+            scale = np.abs(free[key]).max()
+            np.testing.assert_allclose(whole[key], split[key], atol=1e-9 * scale)
+        self.assertGreater(np.abs(whole["F_vv"] - free["F_vv"]).max(), 0.05 * np.abs(free["F_vv"]).max())
+
+    def test_skin_height_finds_a_ridge_between_samples(self):
+        # Two facets meet 0.02 above the line at 0.4, away from every sample.
+        n = np.array([0.0, 0.0, 1.0])
+        height = lambda at: 0.02 - 0.05 * np.abs(at - 0.4)
+        at = np.linspace(0.0, 1.0, 5) ** 1.3
+        points = np.column_stack([at, 0 * at, height(at)])
+        rising, falling = np.array([-0.05, 0, 1.0]), np.array([0.05, 0, 1.0])
+        facets = np.where((at < 0.4)[:, None], rising, falling)
+        facets /= np.linalg.norm(facets, axis=1)[:, None]
+        high, low = skin_height_along_pieces(
+            [0, 0, 0], [1.0, 0, 0], [n, n], at, points, facets, [0.0, 0.6, 1.0])
+        np.testing.assert_allclose(high, [0.02, height(0.6)], atol=1e-12)
+        np.testing.assert_allclose(low, [height(0.0), height(1.0)], atol=1e-12)
+
+    def test_visibility_is_traced_once_for_every_frequency(self):
+        body = revolved([[0, 1.0], [0.3, 1.0], [0.3, -1.0], [0, -1.0]])
+        fin = np.array([[[0.25, 0.02, -0.2], [0.7, 0.02, -0.2], [0.7, 0.02, 0.3]],
+                        [[0.25, 0.02, -0.2], [0.7, 0.02, 0.3], [0.25, 0.02, 0.3]]])
+        angle = np.radians(np.arange(-35.0, 51.0, 5.0))
+        ring = np.column_stack([np.cos(angle), np.sin(angle), 0 * angle])
+        placement = self.prepare(body, 0.3 * ring, ring)
+        frequencies, angles = [9.0, 9.5, 10.0], np.arange(0.0, 181.0, 5.0)
+        table = 0.02 * np.exp(0.4j * np.radians(angles))[:, None] * np.ones(3)
+        write_line_response(self.dir / "wide.grim", angles, frequencies, table, 0.5 * table)
+        placement["delta"] = str(self.dir / "wide.grim")
+        occluder = Occluder(np.concatenate([body, fin]))
+        grid = dict(bor_result=None, placements=[placement],
+                    azimuths_deg=np.arange(0.0, 360.0, 7.0), elevations_deg=[-20.0, 30.0])
+
+        def field(name, chosen, **options):
+            path = fields.export_radar_grim(str(self.dir / name), frequencies_ghz=chosen,
+                                            **grid, **options)
+            return amplitude(load(path))
+
+        with mock.patch.object(Occluder, "visible_lines", autospec=True,
+                               side_effect=Occluder.visible_lines) as traced:
+            together = field("all.grim", frequencies, occluder=occluder)
+            self.assertEqual(traced.call_count, 1)
+        for i, frequency in enumerate(frequencies):
+            np.testing.assert_allclose(
+                together[:, :, i], field(f"{i}.grim", [frequency], occluder=occluder)[:, :, 0],
+                atol=1e-15)
+        self.assertGreater(np.abs(together - field("free.grim", frequencies)).max(),
+                           0.05 * np.abs(together).max())
+
+
+def scattered_triangles(count=400, seed=2):
+    """Disconnected triangles from tiny to long and thin, plus a coplanar quad."""
+    rng = np.random.default_rng(seed)
+    size = rng.lognormal(-2.0, 1.0, size=(count, 1, 1))
+    shape = rng.normal(size=(count, 3, 3)) * np.array([1.0, 0.2, 3.0])
+    corner = np.array([[2.0, 2.0, 0.0], [3.0, 2.0, 0.0], [3.0, 3.0, 0.0], [2.0, 3.0, 0.0]])
+    return np.concatenate([rng.normal(size=(count, 1, 3)) + size * shape,
+                           corner[[[0, 1, 2], [0, 2, 3]]]])
+
+
+class SurfaceSearch(unittest.TestCase):
+    """The box tree must give the answers of testing every triangle."""
+
+    def small_blocks(self):
+        """Force every way the searches split their work."""
+        return (mock.patch.object(triangle_tree, "_QUERY_BLOCK", 7),
+                mock.patch.object(triangle_tree, "_PAIR_LIMIT", 40),
+                mock.patch.object(Occluder, "_RAY_BLOCK", 50),
+                mock.patch.object(Occluder, "_PAIR_BLOCK", 11))
+
+    def test_nearest_equals_testing_every_triangle(self):
+        triangles, rng = scattered_triangles(), np.random.default_rng(4)
+        surface = TriangleSurface(triangles)
+        points = np.concatenate([
+            rng.normal(size=(40, 3)), triangles[:20, 0], 30.0 * rng.normal(size=(5, 3)),
+            [[2.5, 2.5, 0.0], [2.5, 2.5, 1.0]]])
+        squared = np.stack([surface._closest_on_triangles(point, triangles)[0] for point in points])
+        distance, closest, normal, facet = surface.nearest(points)
+        np.testing.assert_allclose(distance, np.sqrt(squared.min(axis=1)), rtol=1e-12, atol=1e-13)
+        np.testing.assert_array_equal(facet, squared.argmin(axis=1))
+        np.testing.assert_allclose(np.linalg.norm(closest - points, axis=1), distance, atol=1e-12)
+        np.testing.assert_array_equal(normal, surface.face_normals[facet])
+        patches = self.small_blocks()
+        with patches[0], patches[1]:
+            for whole, split in zip((distance, closest, normal, facet), surface.nearest(points)):
+                np.testing.assert_array_equal(whole, split)
+        self.assertEqual(surface.nearest(np.empty((0, 3)))[1].shape, (0, 3))
+
+    def test_shared_edge_takes_the_face_nearest_the_hint(self):
+        surface = TriangleSurface(box())
+        edge = np.tile([[0.2, 0.1, 0.1]], (2, 1))       # where +x meets +z
+        _, _, normal, _ = surface.nearest(edge, normal_hints=[[1.0, 0, 0.2], [0.2, 0, 5.0]])
+        np.testing.assert_allclose(normal, [[1.0, 0, 0], [0, 0, 1.0]], atol=1e-12)
+
+    def test_long_thin_facets_do_not_draw_in_the_whole_mesh(self):
+        body = revolved([[0, 4.0], [0.3, 4.0], [0.3, 0.0], [0, 0.0]])
+        angle = np.linspace(0.0, 2.0 * np.pi, 500)
+        points = np.column_stack([0.3 * np.cos(angle), 0.3 * np.sin(angle), 0 * angle + 1.0])
+        surface, tested = TriangleSurface(body), []
+        test = TriangleSurface._closest_on_triangles
+        with mock.patch.object(TriangleSurface, "_closest_on_triangles", staticmethod(
+                lambda point, tris: tested.append(len(tris)) or test(point, tris))):
+            surface.nearest(points)
+        self.assertLess(sum(tested), 12 * len(points))
+
+    def test_shadows_equal_testing_every_triangle(self):
+        triangles, rng = scattered_triangles(120), np.random.default_rng(6)
+        occluder = Occluder(triangles)
+        starts = rng.normal(size=(30, 3))
+        ends = starts + 0.6 * rng.normal(size=(30, 3))
+        looks = np.concatenate([rng.normal(size=(12, 3)), np.eye(3), -np.eye(3)])
+        looks /= np.linalg.norm(looks, axis=1)[:, None]
+
+        normal = np.cross(triangles[:, 1] - triangles[:, 0], triangles[:, 2] - triangles[:, 0])
+
+        def blocked(origin, look):
+            """Meet each plane, then check which side of every edge that is."""
+            facing = np.flatnonzero(np.abs(normal @ look) > 1e-12)
+            corner, n = triangles[facing], normal[facing]
+            distance = np.sum((corner[:, 0] - origin) * n, axis=1) / (n @ look)
+            meet = (origin + distance[:, None] * look)[:, None]
+            side = np.sum(np.cross(np.roll(corner, -1, axis=1) - corner, meet - corner)
+                          * n[:, None], axis=2)
+            return bool(np.any(np.all(side > 0, axis=1) & (distance > occluder.bias)))
+
+        lines = occluder.visible_lines(starts, ends, looks)
+        whole, piece, look, low, high = lines.looks(0, len(looks))
+        self.assertEqual(lines.shape, (30, len(looks)))
+        self.assertTrue(np.all(high > low))
+        self.assertGreater(len(piece), 50)
+        for at in (0.03, 0.31, 0.64, 0.97):
+            here = starts + at * (ends - starts)
+            expected = np.array([[not blocked(point, look) for look in looks] for point in here])
+            traced = whole.copy()
+            inside = (low < at) & (at < high)
+            traced[piece[inside], look[inside]] = True
+            np.testing.assert_array_equal(traced, expected)
+            np.testing.assert_array_equal(occluder.visible_many(here, looks), expected.T)
+            facing = rng.normal(size=here.shape)
+            np.testing.assert_array_equal(
+                occluder.visible_many_packed(here, looks, facing_normals=facing).to_dense(),
+                expected & (facing @ looks.T > 0))
+        patches, seen = self.small_blocks(), []
+        with patches[0], patches[1], patches[2], patches[3]:
+            split = occluder.visible_lines(
+                starts, ends, looks, progress_callback=lambda *step: seen.append(step))
+        self.assertEqual(seen[-1], (len(looks), len(looks)))
+        self.assertGreater(len(seen), 5)
+        parts = [split.looks(i, i + 1) for i in range(len(looks))]
+        np.testing.assert_array_equal(np.hstack([part[0] for part in parts]), whole)
+        for column, values in ((1, piece), (3, low), (4, high)):
+            np.testing.assert_array_equal(np.concatenate([part[column] for part in parts]), values)
+        with self.assertRaises(InterruptedError):
+            occluder.visible_lines(starts, ends, looks, cancel_check=lambda: True)
+
+
+if __name__ == "__main__":
+    unittest.main()

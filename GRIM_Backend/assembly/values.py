@@ -11,6 +11,7 @@ LINE_RESPONSE_DEFAULTS = {
     "psi_tm_deg": 180.0,
     "psi_te_deg": 0.0,
     "grazing_taper_deg": 10.0,
+    "slant_correction": False,
 }
 
 LEGACY_LINE_RESPONSE_DEFAULTS = {
@@ -34,6 +35,11 @@ def normalize_response_settings(value: Any, kind: str) -> dict[str, dict[str, An
         else:
             normalized = {}
             for key, default in LINE_RESPONSE_DEFAULTS.items():
+                if isinstance(default, bool):
+                    normalized[key] = settings.get(key, default)
+                    if not isinstance(normalized[key], bool):
+                        raise ValueError(f"Line response {dataset_id}: {key} must be true or false.")
+                    continue
                 try:
                     number = float(settings.get(key, default))
                 except (TypeError, ValueError) as exc:
@@ -45,6 +51,19 @@ def normalize_response_settings(value: Any, kind: str) -> dict[str, dict[str, An
                 normalized[key] = number
             result[dataset_id] = normalized
     return result
+
+
+def parse_nose_azimuth(value: Any) -> float | None:
+    """Blank, or the body azimuth in degrees at which the radar sees the nose."""
+    if value is None or (isinstance(value, str) and not value.strip()):
+        return None
+    try:
+        angle = math.nan if isinstance(value, bool) else float(value)
+    except (TypeError, ValueError):
+        angle = math.nan
+    if not math.isfinite(angle) or abs(angle) > 360.0:
+        raise ValueError("Nose azimuth must be blank or a number from -360 to 360 degrees.")
+    return angle
 
 
 @dataclass
@@ -72,6 +91,9 @@ class FeatureAssemblyValues:
     study_frequencies_ghz: tuple[float, ...] | None = None
     study_azimuths_deg: tuple[float, ...] | None = None
     study_elevations_deg: tuple[float, ...] | None = None
+    # Azimuth in the body data at which the radar sees the nose. None means
+    # azimuth 0, or the attitude the body file records.
+    nose_azimuth_deg: float | None = None
     base_dir: str | None = None
     point_datasets: dict[str, str] = field(default_factory=dict)
     line_datasets: dict[str, str] = field(default_factory=dict)

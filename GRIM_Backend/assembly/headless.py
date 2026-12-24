@@ -80,6 +80,9 @@ def prepare_recipe(
     adapter = coerce_feature_workflow(
         load_service(backend_path) if service is None else service
     )
+    if loaded.values.point_locations_csv or loaded.values.line_locations_csv:
+        # The tab reads the placement CSVs when it loads a recipe.
+        model.discover_dataset_ids(adapter)
     model.validate()
     plan = model.prepare_preview(
         adapter,

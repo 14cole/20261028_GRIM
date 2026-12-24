@@ -1,14 +1,14 @@
 #!/usr/bin/env python3
 """Self-contained STL body-shadowing (geometric occlusion) for feature placement."""
 
-import math
 import inspect
 import struct
 import threading
-from collections import OrderedDict
 from typing import Callable, Optional
 
 import numpy as np
+
+from ghost_backend.geometry.triangle_tree import TriangleTree
 
 
 def _immutable_array(values):
@@ -190,17 +190,15 @@ class PackedVisibility:
 
 
 class Occluder:
-    """Test triangle-mesh shadowing with a lazily constructed BVH.
+    """Test triangle-mesh shadowing with a lazily built box tree.
 
-    Bounding boxes include the leaf test barycentric tolerance. Candidate triangles use
-    the exact ray/triangle visibility test.
+    Points and straight line pieces share one ray/triangle test. The tree only
+    discards triangles whose slightly widened box no ray reaches.
     """
 
-
-    _LEAF_TRIANGLES = 256
-    # Rays per block in the batched leaf test; bounds the rays x triangles x 3
-    # working set to a few MB regardless of how many points are placed.
-    _LEAF_RAY_CHUNK = 512
+    # Rays traced together, and ray/triangle pairs tested together.
+    _RAY_BLOCK = 32768
+    _PAIR_BLOCK = 16384
 
     def __init__(self, triangles: 'np.ndarray', scale: 'float' = 1.0,
                  bias: 'Optional[float]' = None):
@@ -235,16 +233,8 @@ class Occluder:
                       ))
         if not np.isfinite(self._bias) or self._bias < 0.0:
             raise ValueError("occlusion bias must be finite and non-negative.")
-        self._bvh_lock = threading.Lock()
-        self._line_visibility_cache = OrderedDict()
-        self._line_visibility_bytes = 0
-        self._bvh_ready = False
-        self._bvh_base = 0
-        self._bvh_lo = None
-        self._bvh_hi = None
-        self._tri_edge1 = None
-        self._tri_edge2 = None
-        self._bvh_box = ()
+        self._lock = threading.Lock()
+        self._mesh = None
 
     @property
     def tris(self) -> 'np.ndarray':
@@ -261,35 +251,20 @@ class Occluder:
     def execution_snapshot(self) -> 'Occluder':
         """Return isolated execution state sharing only immutable geometry.
 
-        Triangle coordinates are backed by ``bytes`` and a completed BVH is
-        published with read-only arrays, so those large buffers are safe to
-        share.  Scalar state and the lock remain private to the snapshot: even
-        a caller that mutates a reviewed object's private bias from a progress
-        callback cannot alter the in-flight visibility calculation.
+        Triangle coordinates are backed by ``bytes``, so they are safe to share.
+        Scalar state and the lock remain private to the snapshot: even a caller
+        that mutates a reviewed object's private bias from a progress callback
+        cannot alter the in-flight visibility calculation.
         """
 
         clone = object.__new__(type(self))
-        with self._bvh_lock:
-            clone._tris = self._tris
-            clone.diag = float(self.diag)
-            clone.median_edge = float(self.median_edge)
-            clone._bias = float(self._bias)
-            clone._bvh_ready = bool(self._bvh_ready)
-            clone._bvh_base = int(self._bvh_base)
-            clone._bvh_lo = self._bvh_lo
-            clone._bvh_hi = self._bvh_hi
-            clone._bvh_box = self._bvh_box
-            clone._tri_edge1 = self._tri_edge1
-            clone._tri_edge2 = self._tri_edge2
-        clone._bvh_lock = threading.Lock()
-        clone._line_visibility_cache = OrderedDict()
-        clone._line_visibility_bytes = 0
+        clone._tris = self._tris
+        clone.diag = float(self.diag)
+        clone.median_edge = float(self.median_edge)
+        clone._bias = float(self._bias)
+        clone._mesh = self._mesh
+        clone._lock = threading.Lock()
         return clone
-
-    def visible_line_intervals(self, starts, ends, direction, *, cancel_check=None):
-        """Return exact visible parameter intervals, with a bounded geometry cache."""
-        from ghost_backend.geometry.line_visibility import visible_intervals
-        return visible_intervals(self, starts, ends, direction, cancel_check)
 
     @classmethod
     def from_stl(cls, path: 'str', units: 'str' = "meters", bias: 'Optional[float]' = None):
@@ -306,159 +281,29 @@ class Occluder:
         return cls(read_stl(path), scale=scale, bias=bias)
 
     @staticmethod
-    def _morton_codes(centres: 'np.ndarray') -> 'np.ndarray':
-        """Return 30-bit Morton codes used only to make spatial BVH leaves.
-
-        Morton ordering is inexpensive, deterministic, and avoids retaining a
-        large centroid tree.  It is not part of the physical answer; the BVH
-        still performs exact AABB and triangle intersection tests.
-        """
-        lo = centres.min(axis=0)
-        span = centres.max(axis=0) - lo
-        safe_span = np.where(span > 0.0, span, 1.0)
-        q = np.floor(np.clip((centres - lo) / safe_span, 0.0, 1.0)
-                     * 1023.0).astype(np.uint64)
-
-        def _spread(v):
-            v = v & np.uint64(0x3ff)
-            v = (v | (v << np.uint64(16))) & np.uint64(0x30000ff)
-            v = (v | (v << np.uint64(8))) & np.uint64(0x300f00f)
-            v = (v | (v << np.uint64(4))) & np.uint64(0x30c30c3)
-            v = (v | (v << np.uint64(2))) & np.uint64(0x9249249)
-            return v
-
-        return _spread(q[:, 0]) | (_spread(q[:, 1]) << np.uint64(1)) \
-            | (_spread(q[:, 2]) << np.uint64(2))
-
-    @staticmethod
     def _cancelled(cancel_check: 'Optional[Callable[[], bool]]') -> bool:
         return bool(cancel_check is not None and cancel_check())
 
     def prepare_acceleration(
             self,
             cancel_check: 'Optional[Callable[[], bool]]' = None) -> None:
-        """Build the immutable BVH, if needed.
+        """Build the box tree, if needed.
 
         This method is safe to call more than once and from competing worker
-        threads.  Callers may provide a cooperative cancellation predicate;
-        cancellation never publishes a partial index.
+        threads.  Cancellation never publishes a partial tree.
         """
-        if self._bvh_ready:
-            return
-        with self._bvh_lock:
-            if self._bvh_ready:
-                return
-            if self._cancelled(cancel_check):
-                raise InterruptedError("Body-shadow acceleration build canceled.")
-
-            centres = self.tris.mean(axis=1)
-            order = np.argsort(self._morton_codes(centres), kind="mergesort")
-            del centres
-            if self._cancelled(cancel_check):
-                raise InterruptedError("Body-shadow acceleration build canceled.")
-
-
-            ordered = self.tris[order]
-            leaf_size = int(self._LEAF_TRIANGLES)
-            n_triangles = len(ordered)
-            n_leaves = int(math.ceil(n_triangles / leaf_size))
-            base = 1 << max(0, (n_leaves - 1).bit_length())
-            bvh_lo = np.full((2 * base, 3), np.inf, dtype=float)
-            bvh_hi = np.full((2 * base, 3), -np.inf, dtype=float)
-
-            starts = np.arange(0, n_triangles, leaf_size, dtype=np.intp)
-            tri_lo = ordered.min(axis=1)
-            tri_hi = ordered.max(axis=1)
-            bvh_lo[base:base + n_leaves] = np.minimum.reduceat(tri_lo, starts)
-            bvh_hi[base:base + n_leaves] = np.maximum.reduceat(tri_hi, starts)
-            del tri_lo, tri_hi
-
-            level = base // 2
-            while level:
-                nodes = np.arange(level, 2 * level, dtype=np.intp)
-                bvh_lo[nodes] = np.minimum(bvh_lo[2 * nodes],
-                                           bvh_lo[2 * nodes + 1])
-                bvh_hi[nodes] = np.maximum(bvh_hi[2 * nodes],
-                                           bvh_hi[2 * nodes + 1])
-                level //= 2
-            if self._cancelled(cancel_check):
-                raise InterruptedError("Body-shadow acceleration build canceled.")
-
-
-            self._tris = _immutable_array(ordered)
-            self._tri_edge1 = _immutable_array(ordered[:, 1] - ordered[:, 0])
-            self._tri_edge2 = _immutable_array(ordered[:, 2] - ordered[:, 0])
-            self._bvh_base = base
-
-
-            self._bvh_lo = _immutable_array(bvh_lo)
-            self._bvh_hi = _immutable_array(bvh_hi)
-            # Plain-float mirror for the per-ray slab test; see _aabb_entry.
-            self._bvh_box = [
-                (float(lo[0]), float(lo[1]), float(lo[2]),
-                 float(hi[0]), float(hi[1]), float(hi[2]))
-                for lo, hi in zip(bvh_lo, bvh_hi)
-            ]
-            self._bvh_ready = True
-
-    @property
-    def acceleration_info(self) -> 'dict':
-        """Small diagnostic summary suitable for logs and support bundles."""
-        n_triangles = int(len(self.tris))
-        return {
-            "kind": "morton_bvh",
-            "ready": bool(self._bvh_ready),
-            "triangle_count": n_triangles,
-            "leaf_triangles": int(self._LEAF_TRIANGLES),
-            "leaf_count": int(math.ceil(n_triangles / self._LEAF_TRIANGLES)),
-            "node_slots": int(2 * self._bvh_base) if self._bvh_ready else 0,
-        }
-
-    def _aabb_entry(self, node: int, origin, direction, minimum_t: float,
-                    boxes=None) -> 'Optional[float]':
-        """Slab test for one node.
-
-        ``origin``/``direction``/``boxes`` are plain Python floats and tuples
-        on the hot path: this runs once per node per ray, where pulling three
-        NumPy scalars out of an array costs more than the arithmetic.
-        """
-
-        coordinate_tol = 4e-9 * self.diag
-        box = (self._bvh_box if boxes is None else boxes)[node]
-        near = -math.inf
-        far = math.inf
-        for axis in range(3):
-            lo = box[axis] - coordinate_tol
-            hi = box[axis + 3] + coordinate_tol
-            if lo > hi:
-                return None
-            component = direction[axis]
-            origin_axis = origin[axis]
-            if abs(component) <= 1e-15:
-                if origin_axis < lo or origin_axis > hi:
-                    return None
-                continue
-            t0 = (lo - origin_axis) / component
-            t1 = (hi - origin_axis) / component
-            if t0 > t1:
-                t0, t1 = t1, t0
-            if t0 > near:
-                near = t0
-            if t1 < far:
-                far = t1
-            if far < (near if near > minimum_t else minimum_t):
-                return None
-        return near if near > minimum_t else minimum_t
+        if self._cancelled(cancel_check):
+            raise InterruptedError("Body-shadow acceleration build canceled.")
+        with self._lock:
+            if self._mesh is None:
+                corner = self.tris[:, 0]
+                edge1, edge2 = self.tris[:, 1] - corner, self.tris[:, 2] - corner
+                self._mesh = (TriangleTree(self.tris), corner, edge1, edge2,
+                              self._cross_rows(edge1, edge2))
 
     @staticmethod
     def _cross_rows(a: 'np.ndarray', b: 'np.ndarray') -> 'np.ndarray':
-        """np.cross for (...,3) row stacks, without its per-call axis overhead.
-
-        np.cross spends ~10 us per call in moveaxis/normalize_axis_tuple
-        regardless of how few rows it is given, and the BVH calls it once per
-        leaf per ray.  The arithmetic below is the same textbook formula, so
-        the values are unchanged.
-        """
+        """np.cross for (...,3) row stacks, without its per-call axis overhead."""
         a0, a1, a2 = a[..., 0], a[..., 1], a[..., 2]
         b0, b1, b2 = b[..., 0], b[..., 1], b[..., 2]
         out = np.empty(np.broadcast(a, b).shape, dtype=np.result_type(a, b))
@@ -467,217 +312,67 @@ class Occluder:
         out[..., 2] = a0 * b1 - a1 * b0
         return out
 
-    def _leaf_direction_terms(self, leaf: int, direction: 'np.ndarray',
-                              cache: 'Optional[dict]'):
-        """Leaf terms that depend on the look direction but not the ray origin.
+    def crossings(self, starts, deltas, directions, minimum_t, edge_slack,
+                  cancel_check=None):
+        """Yield ``(query, low, high)``: where triangles block each moving ray.
 
-        Every point in one `visible` call shares a direction, so h, the
-        determinant and its reciprocal are computed once per leaf instead of
-        once per leaf per ray.
+        Query ``i`` is the ray along ``directions[i]`` from ``starts[i] +
+        s*deltas[i]``. A triangle farther than ``minimum_t`` blocks it for
+        ``low < s < high`` within 0 to 1: barycentric coordinates and ray
+        distance are linear in ``s``, so clipping them is exact. ``edge_slack``
+        closes edges for rays that move parallel to them, or not at all.
+        Queries come out in order, and one query's hits are never split.
         """
-        entry = None if cache is None else cache.get(leaf)
-        if entry is not None:
-            return entry
-        leaf_index = leaf - self._bvh_base
-        start = leaf_index * self._LEAF_TRIANGLES
-        stop = min(start + self._LEAF_TRIANGLES, len(self.tris))
-        if start >= stop:
-            entry = None
-        else:
-            tri0 = self.tris[start:stop, 0]
-            edge1 = self._tri_edge1[start:stop]
-            edge2 = self._tri_edge2[start:stop]
-            h = self._cross_rows(direction[None, :], edge2)
-            determinant = np.einsum("ij,ij->i", edge1, h)
-            determinant_tol = 1e-14 * (self.diag ** 2)
-            valid = np.abs(determinant) > determinant_tol
-            if not np.any(valid):
-                entry = None
-            else:
-                inverse = np.zeros_like(determinant)
-                inverse[valid] = 1.0 / determinant[valid]
-                entry = (tri0, edge1, edge2, h, inverse, valid)
-        if cache is not None:
-            cache[leaf] = entry
-        return entry
+        self.prepare_acceleration(cancel_check)
+        tree, corner, edge1, edge2, normal = self._mesh
+        determinant_tol = 1e-14 * self.diag ** 2
+        dot = lambda a, b: np.einsum("ij,ij->i", a, b)
 
-    def _leaf_hit(self, leaf: int, origin: 'np.ndarray',
-                  direction: 'np.ndarray', minimum_t: float,
-                  cache: 'Optional[dict]' = None) -> bool:
-        terms = self._leaf_direction_terms(leaf, direction, cache)
-        if terms is None:
-            return False
-        tri0, edge1, edge2, h, inverse, det_valid = terms
-        valid = det_valid.copy()
-        s = origin[None, :] - tri0
-        u = inverse * np.einsum("ij,ij->i", s, h)
-        valid &= (u >= -1e-9) & (u <= 1.0 + 1e-9)
-        if not np.any(valid):
-            return False
-        q = self._cross_rows(s, edge1)
-        v = inverse * (q @ direction)
-        valid &= (v >= -1e-9) & ((u + v) <= 1.0 + 1e-9)
-        if not np.any(valid):
-            return False
-        distance = inverse * np.einsum("ij,ij->i", edge2, q)
-        return bool(np.any(valid & (distance > minimum_t)))
+        for queries, triangles in tree.swept(
+                starts, deltas, directions, minimum_t, 4e-9 * self.diag, cancel_check):
+            hits = []
+            for at in range(0, len(queries), self._PAIR_BLOCK):
+                query = queries[at:at + self._PAIR_BLOCK]
+                face = triangles[at:at + self._PAIR_BLOCK]
+                offset, step = starts[query] - corner[face], deltas[query]
+                facing = -dot(directions[query], normal[face])
+                usable = np.abs(facing) > determinant_tol
+                inverse = 1.0 / np.where(usable, facing, 1.0)
+                distance = dot(offset, normal[face]) * inverse - minimum_t
+                distance_step = dot(step, normal[face]) * inverse
+                ahead = np.flatnonzero(
+                    usable & (np.maximum(distance, distance + distance_step) > 0.0))
+                query, face, inverse = query[ahead], face[ahead], inverse[ahead]
+                offset, step, ray = offset[ahead], step[ahead], directions[query]
+                h = self._cross_rows(ray, edge2[face])
+                u, u_step = dot(offset, h) * inverse, dot(step, h) * inverse
+                v = dot(self._cross_rows(offset, edge1[face]), ray) * inverse
+                v_step = dot(self._cross_rows(step, edge1[face]), ray) * inverse
+                low, high = np.zeros(len(query)), np.ones(len(query))
+                hit = np.ones(len(query), dtype=bool)
+                for value, slope, strict in (
+                        (u, u_step, False), (v, v_step, False), (1 - u - v, -u_step - v_step, False),
+                        (distance[ahead], distance_step[ahead], True)):
+                    still = slope == 0.0
+                    hit &= ~still | (value > 0.0 if strict else value >= -edge_slack)
+                    with np.errstate(over="ignore"):
+                        crossing = -value / np.where(still, 1.0, slope)
+                    low = np.where(slope > 0.0, np.maximum(low, crossing), low)
+                    high = np.where(slope < 0.0, np.minimum(high, crossing), high)
+                hit &= high > low
+                hits.append((query[hit], low[hit], high[hit]))
+            yield tuple(np.concatenate(column) for column in zip(*hits))
 
-    def _aabb_mask(self, node: int, origins: 'np.ndarray', direction,
-                   minimum_t: float, boxes, coordinate_tol: float) -> 'np.ndarray':
-        """Slab test for one node against many origins sharing a direction.
+    def visible_lines(self, starts, ends, directions, *, facing_normals=None,
+                      cancel_check=None, progress_callback=None):
+        """Which parts of straight line pieces are visible from each look.
 
-        The direction is common, so the per-axis t0/t1 swap is decided once by
-        its sign rather than per ray, and the running near/far bounds are the
-        same sequential maxima the scalar test forms.
+        Pairs with ``direction.normal <= 0`` are left out as not visible when
+        ``facing_normals`` is given. Returns a :class:`LineVisibility`.
         """
-
-        box = boxes[node]
-        count = len(origins)
-        near = np.full(count, -np.inf)
-        far = np.full(count, np.inf)
-        alive = np.ones(count, dtype=bool)
-        for axis in range(3):
-            lo = box[axis] - coordinate_tol
-            hi = box[axis + 3] + coordinate_tol
-            if lo > hi:
-                return np.zeros(count, dtype=bool)
-            component = direction[axis]
-            origin_axis = origins[:, axis]
-            if abs(component) <= 1e-15:
-                alive &= (origin_axis >= lo) & (origin_axis <= hi)
-                continue
-            t0 = (lo - origin_axis) / component
-            t1 = (hi - origin_axis) / component
-            if component < 0.0:
-                t0, t1 = t1, t0
-            np.maximum(near, t0, out=near)
-            np.minimum(far, t1, out=far)
-        return alive & (far >= np.maximum(near, minimum_t))
-
-    def _leaf_hit_many(self, leaf: int, origins: 'np.ndarray',
-                       direction: 'np.ndarray', minimum_t: float,
-                       cache: 'Optional[dict]') -> 'np.ndarray':
-        """Moeller-Trumbore for many origins against one leaf, one direction."""
-
-        terms = self._leaf_direction_terms(leaf, direction, cache)
-        count = len(origins)
-        if terms is None:
-            return np.zeros(count, dtype=bool)
-        tri0, edge1, edge2, h, inverse, det_valid = terms
-        hit = np.zeros(count, dtype=bool)
-        # Bound the (rays x triangles x 3) working set.
-        chunk = max(1, self._LEAF_RAY_CHUNK)
-        for start in range(0, count, chunk):
-            block = origins[start:start + chunk]
-            s = block[:, None, :] - tri0[None, :, :]
-            u = inverse[None, :] * np.einsum("rtj,tj->rt", s, h)
-            valid = det_valid[None, :] & (u >= -1e-9) & (u <= 1.0 + 1e-9)
-            if not valid.any():
-                continue
-            q = self._cross_rows(s, edge1[None, :, :])
-            v = inverse[None, :] * (q @ direction)
-            valid &= (v >= -1e-9) & ((u + v) <= 1.0 + 1e-9)
-            if not valid.any():
-                continue
-            distance = inverse[None, :] * np.einsum("tj,rtj->rt", edge2, q)
-            hit[start:start + chunk] = np.any(
-                valid & (distance > minimum_t), axis=1
-            )
-        return hit
-
-    def _rays_hit_mesh(self, origins: 'np.ndarray', direction: 'np.ndarray',
-                       minimum_t: float,
-                       cancel_check: 'Optional[Callable[[], bool]]' = None
-                       ) -> 'np.ndarray':
-        """Blocked-ness of many origins along one shared direction.
-
-        One BVH walk carries the surviving ray set at each node instead of one
-        walk per ray.  A ray that has already hit is dropped, and the answer is
-        a per-ray "any triangle hit", so visiting order does not affect it.
-        """
-
-        boxes = self._bvh_box
-        coordinate_tol = 4e-9 * self.diag
-        direction_floats = (
-            float(direction[0]), float(direction[1]), float(direction[2])
-        )
-        count = len(origins)
-        blocked = np.zeros(count, dtype=bool)
-        root = np.flatnonzero(
-            self._aabb_mask(1, origins, direction_floats, minimum_t, boxes,
-                            coordinate_tol)
-        )
-        if not root.size:
-            return blocked
-        leaf_cache: 'dict' = {}
-        stack = [(1, root)]
-        visited = 0
-        while stack:
-            node, active = stack.pop()
-            visited += 1
-            if visited % 64 == 0 and self._cancelled(cancel_check):
-                raise InterruptedError("Body-shadow query canceled.")
-            active = active[~blocked[active]]
-            if not active.size:
-                continue
-            if node >= self._bvh_base:
-                struck = self._leaf_hit_many(
-                    node, origins[active], direction, minimum_t, leaf_cache
-                )
-                if struck.any():
-                    blocked[active[struck]] = True
-                continue
-            for child in (2 * node + 1, 2 * node):
-                mask = self._aabb_mask(
-                    child, origins[active], direction_floats, minimum_t,
-                    boxes, coordinate_tol,
-                )
-                if mask.any():
-                    stack.append((child, active[mask]))
-        return blocked
-
-    def _ray_hits_mesh(self, origin: 'np.ndarray', direction: 'np.ndarray',
-                       minimum_t: float,
-                       cancel_check: 'Optional[Callable[[], bool]]' = None,
-                       leaf_cache: 'Optional[dict]' = None,
-                       origin_floats=None, direction_floats=None) -> bool:
-        boxes = self._bvh_box
-        o = origin_floats if origin_floats is not None else (
-            float(origin[0]), float(origin[1]), float(origin[2]))
-        dv = direction_floats if direction_floats is not None else (
-            float(direction[0]), float(direction[1]), float(direction[2]))
-        root_entry = self._aabb_entry(1, o, dv, minimum_t, boxes)
-        if root_entry is None:
-            return False
-        stack = [(1, root_entry)]
-        visited = 0
-        while stack:
-            node, _entry = stack.pop()
-            visited += 1
-            if visited % 256 == 0 and self._cancelled(cancel_check):
-                raise InterruptedError("Body-shadow query canceled.")
-            if node >= self._bvh_base:
-                if self._leaf_hit(node, origin, direction, minimum_t,
-                                  leaf_cache):
-                    return True
-                continue
-            left = 2 * node
-            right = left + 1
-            left_entry = self._aabb_entry(left, o, dv, minimum_t, boxes)
-            right_entry = self._aabb_entry(right, o, dv, minimum_t, boxes)
-
-            if left_entry is None:
-                if right_entry is not None:
-                    stack.append((right, right_entry))
-            elif right_entry is None:
-                stack.append((left, left_entry))
-            elif left_entry <= right_entry:
-                stack.append((right, right_entry))
-                stack.append((left, left_entry))
-            else:
-                stack.append((left, left_entry))
-                stack.append((right, right_entry))
-        return False
+        from ghost_backend.geometry.line_visibility import trace_lines
+        return trace_lines(self, starts, ends, directions, facing_normals,
+                           cancel_check, progress_callback)
 
     def visible(self, points: 'np.ndarray', direction: 'np.ndarray',
                 bias: 'Optional[float]' = None, *,
@@ -704,35 +399,25 @@ class Occluder:
             raise ValueError("occlusion bias must be finite and non-negative.")
         if len(pts) == 0:
             return np.ones(0, dtype=bool)
-        self.prepare_acceleration(cancel_check=cancel_check)
-        # Every point here shares one direction, so one BVH walk carries the
-        # whole point set and the direction-only leaf terms are built once.
-        return ~self._rays_hit_mesh(
-            np.ascontiguousarray(pts), d, e, cancel_check=cancel_check
-        )
+        return self._rays_clear(pts, np.broadcast_to(d, pts.shape), e, cancel_check)
+
+    def _rays_clear(self, origins, directions, minimum_t, cancel_check):
+        """True for each ray, given one direction per origin, that meets no triangle."""
+        clear = np.ones(len(origins), dtype=bool)
+        for query, _low, _high in self.crossings(
+                origins, np.zeros_like(origins), directions, minimum_t, 1e-9, cancel_check):
+            clear[query] = False
+        return clear
 
     def visible_many(self, points: 'np.ndarray', directions: 'np.ndarray',
                      bias: 'Optional[float]' = None, *,
                      cancel_check: 'Optional[Callable[[], bool]]' = None,
                      progress_callback: 'Optional[Callable[[int, int], None]]' = None
                      ) -> 'np.ndarray':
-        """Return a ``(n_directions, n_points)`` visibility matrix.
-
-        This convenience API centralizes progress and cancellation for worker
-        jobs without allocating any triangle-by-ray intermediate arrays.
-        """
-        dirs = np.atleast_2d(np.asarray(directions, dtype=float))
-        if dirs.ndim != 2 or dirs.shape[1] != 3:
-            raise ValueError("directions must have shape (n, 3) or (3,).")
-        result = np.empty((len(dirs), len(np.atleast_2d(points))), dtype=bool)
-        for index, direction in enumerate(dirs):
-            if self._cancelled(cancel_check):
-                raise InterruptedError("Body-shadow query canceled.")
-            result[index] = self.visible(
-                points, direction, bias=bias, cancel_check=cancel_check)
-            if progress_callback is not None:
-                progress_callback(index + 1, len(dirs))
-        return result
+        """Return a ``(n_directions, n_points)`` visibility matrix."""
+        return self.visible_many_packed(
+            points, directions, bias, cancel_check=cancel_check,
+            progress_callback=progress_callback).to_dense().T
 
     def visible_many_packed(
             self,
@@ -746,10 +431,9 @@ class Occluder:
             ) -> 'PackedVisibility':
         """Trace and pack point/look visibility in bounded direction batches.
 
-        The result is point-major and occupies one bit per pair, constructed
-        one direction at a time. When ``facing_normals`` is supplied, pairs
-        with ``direction.normal <= 0`` remain False without entering the
-        BVH/ray-triangle path. This matches the point-scatterer's strict
+        The result is point-major and occupies one bit per pair. When
+        ``facing_normals`` is supplied, pairs with ``direction.normal <= 0``
+        remain False without being traced. This matches the point-scatterer's strict
         front-face gate and avoids tracing work whose field contribution is
         known to be zero.
         """
@@ -798,29 +482,19 @@ class Occluder:
         packed = np.zeros(
             (len(pts), (len(dirs) + 7) // 8), dtype=np.uint8
         )
-        all_indices = np.arange(len(pts), dtype=np.intp)
-        for direction_index, direction in enumerate(dirs):
-            if self._cancelled(cancel_check):
-                raise InterruptedError("Body-shadow query canceled.")
-            active = (
-                all_indices
-                if normals is None
-                else np.flatnonzero((normals @ direction) > 0.0)
-            )
-            if active.size:
-                visible = self.visible(
-                    pts[active],
-                    direction,
-                    bias=query_bias,
-                    cancel_check=cancel_check,
-                )
-                visible_points = active[np.asarray(visible, dtype=bool)]
-                if visible_points.size:
-                    packed[visible_points, direction_index // 8] |= np.uint8(
-                        1 << (direction_index % 8)
-                    )
+        # Whole bytes of looks at a time.
+        block = 8 * max(1, self._RAY_BLOCK // (8 * max(1, len(pts))))
+        for start in range(0, len(dirs), block):
+            looks = dirs[start:start + block]
+            seen = (np.ones((len(pts), len(looks)), dtype=bool)
+                    if normals is None else normals @ looks.T > 0.0)
+            point, look = np.nonzero(seen)
+            seen[point, look] = self._rays_clear(
+                pts[point], looks[look], query_bias, cancel_check)
+            packed[:, start // 8:(start + block) // 8] = np.packbits(
+                seen, axis=1, bitorder="little")
             if progress_callback is not None:
-                progress_callback(direction_index + 1, len(dirs))
+                progress_callback(min(start + block, len(dirs)), len(dirs))
         if self._cancelled(cancel_check):
             raise InterruptedError("Body-shadow query canceled.")
         return PackedVisibility(

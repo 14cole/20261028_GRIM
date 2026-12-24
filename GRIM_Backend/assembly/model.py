@@ -70,7 +70,7 @@ UNIT_ABBREVIATIONS = {
 FEATURE_SELECTION_DISPLAY_ID_LIMIT = 8
 
 FEATURE_RECIPE_SCHEMA = "grim.feature-assembly-recipe"
-FEATURE_RECIPE_VERSION = 7
+FEATURE_RECIPE_VERSION = 8
 FEATURE_RECIPE_SUFFIX = ".assembly.json"
 # Hash normal placement/library inputs while keeping recipe saves responsive for
 # very large vehicle meshes and clean-body response files. Large inputs still
@@ -526,6 +526,7 @@ from GRIM_Backend.assembly.values import (
     FeatureAssemblyValues,
     LoadedFeatureAssemblyRecipe,
     normalize_response_settings,
+    parse_nose_azimuth,
 )
 
 
@@ -2263,6 +2264,7 @@ class FeatureAssemblyFormModel:
                 "Normal tolerance must be less than 90 degrees so inward-facing "
                 "feature frames cannot pass validation."
             )
+        parse_nose_azimuth(values.nose_azimuth_deg)
         if values.shadow_bias_m is not None:
             _require_finite_nonnegative(values.shadow_bias_m, "Shadow bias")
         if values.require_body_mesh_certification and (
@@ -2287,6 +2289,7 @@ class FeatureAssemblyFormModel:
         line_settings = normalize_response_settings(values.line_response_settings, "line")
         return adapter.request_factory(
             **{key: getattr(values, key) for key in ("study_frequencies_ghz", "study_azimuths_deg", "study_elevations_deg")},
+            nose_azimuth_deg=parse_nose_azimuth(values.nose_azimuth_deg),
             base_grim=_clean_path(values.base_grim),
             output_grim=_clean_path(values.output_grim),
             coordinate_units=values.coordinate_units,
@@ -2350,6 +2353,7 @@ class FeatureAssemblyFormModel:
         return (
             path_signature(values.base_grim),
             values.study_frequencies_ghz, values.study_azimuths_deg, values.study_elevations_deg,
+            values.nose_azimuth_deg,
             path_signature(values.output_grim, output=True),
             values.coordinate_units,
             path_signature(values.surface_mesh),

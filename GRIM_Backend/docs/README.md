@@ -1156,6 +1156,10 @@ controls cap phase error at 90 degrees and provide a one-click reset to the
 
 Shadowing is geometric blockage accelerated on the full source mesh; it
 does not add diffraction, creeping waves, or body-feature multiple scattering.
+Line shadow rays start just above the highest skin under each line piece, so a
+faceted curved surface does not hide the line lying on it. A straight segment
+with a constant normal on flat skin is traced once, with exact visible lengths;
+other segments use pieces of at most 1/20 wavelength.
 Assembly is a coherent first-order reduced model. Production confidence still
 requires representative clean/featured full-wave comparisons for each feature
 family and the intended host/material/curvature/aspect envelope.
@@ -1190,11 +1194,14 @@ the dB difference between total and body. The optional right-hand axis shows
 that total-minus-body dB comparison separately. Cuts are streamed on a worker with
 bounded archive reads. Use the plot toolbar to save a figure. Advanced tree
 builds likewise run on a cancellable worker with a capacity check. Their
-default is Strict axes. Intersect keeps only exact shared samples and the build
+default is Strict axes. Every mode matches the same azimuths numbered a turn apart,
+such as -180 to 180 and 0 to 360. Intersect keeps only exact shared samples and the build
 summary states "N of M samples kept" for each input; a lone `HV` label is
 matched to a lone `VH` label (reciprocity) and the alias is recorded, while an
 input holding both cross-pols is matched exactly. Interpolate is only for
-Power + children and resamples their power, never their I/Q. Untagged leaves
+Power + children and resamples their power, never their I/Q. It leaves out values
+beyond any input's range or in a hole of its sweep (two or more samples missing
+next to regular steps), and the build summary says how many. Untagged leaves
 default to Power +; a dataset tagged `combine_role=coherent` (including every
 GRIM coherent-subtract delta) defaults to Field +. The build summary also
 flags a Power + leaf that carries complete phase, a Field + contributor whose

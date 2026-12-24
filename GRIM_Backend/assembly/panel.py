@@ -127,7 +127,7 @@ from GRIM_Backend.assembly.model import (
 )
 from GRIM_Backend.assembly.vehicle_builder import VehicleBuilderMixin
 from GRIM_Backend.assembly.vehicle_ui import VehicleAssemblyUiMixin
-from GRIM_Backend.assembly.values import LINE_RESPONSE_DEFAULTS, normalize_response_settings
+from GRIM_Backend.assembly.values import LINE_RESPONSE_DEFAULTS, normalize_response_settings, parse_nose_azimuth
 
 
 _GUI_IMPORT_ERROR: Exception | None = None
@@ -526,7 +526,7 @@ if GUI_AVAILABLE:
             super().__init__(parent)
             self.kind = kind
             self.setWindowTitle(f"Response model · {dataset_id}")
-            self.resize(460, 310 if kind == "line" else 220)
+            self.resize(460, 340 if kind == "line" else 220)
             layout = QVBoxLayout(self)
             form = QFormLayout()
             layout.addLayout(form)
@@ -555,6 +555,15 @@ if GUI_AVAILABLE:
                     form.addRow(label, field)
                     if key != "grazing_taper_deg":
                         field.textEdited.connect(lambda _text: self.preset.setCurrentIndex(2))
+                self.slant_correction = QCheckBox("Correct slanted looks (bare-metal features)", self)
+                self.slant_correction.setChecked(bool(settings.get("slant_correction", False)))
+                self.slant_correction.setToolTip(
+                    "For a look slanted along the line, read the response at frequency × "
+                    "cos(slant). Exact for a long bare-metal feature; not for coated, "
+                    "filled or dielectric ones. The response file must hold lower "
+                    "frequencies: half the look frequency covers slants to 60°."
+                )
+                form.addRow("Slant:", self.slant_correction)
                 phase = tuple(float(self.fields[key].text()) for key in ("psi_tm_deg", "psi_te_deg"))
                 self.preset.setCurrentIndex(0 if phase == (180, 0) else 3 if phase == (166.9, -9.2) else 1 if phase == (0, 0) else 2)
                 self.preset.currentIndexChanged.connect(self._apply_preset)
@@ -583,7 +592,8 @@ if GUI_AVAILABLE:
 
         def settings(self):
             raw = ({"one_sided": bool(self.sidedness.currentData())} if self.kind == "point"
-                   else {key: field.text() for key, field in self.fields.items()})
+                   else {**{key: field.text() for key, field in self.fields.items()},
+                         "slant_correction": self.slant_correction.isChecked()})
             return normalize_response_settings({"response": raw}, self.kind)["response"]
 
         def _accept_settings(self):
@@ -695,6 +705,9 @@ if GUI_AVAILABLE:
                 taper = values["grazing_taper_deg"]
                 summary += " / taper off" if taper == 0 else f" / {taper:g}°"
                 tooltip = f"TM {phase[0]:g}°, TE {phase[1]:g}°. Grazing taper {taper:g}° (0 = off)."
+                if values["slant_correction"]:
+                    summary += " / slant"
+                tooltip += f" Slant correction {'on' if values['slant_correction'] else 'off'}."
             self._model_buttons[dataset_id].setText(summary + "…")
             self._model_buttons[dataset_id].setToolTip(tooltip)
 
@@ -1405,6 +1418,19 @@ if GUI_AVAILABLE:
             self.body_response_summary.setWordWrap(True)
             self.body_response_summary.setTextInteractionFlags(Qt.TextSelectableByMouse)
             body_form.addRow(self.body_response_summary)
+            self.nose_azimuth = QLineEdit(body_group)
+            self.nose_azimuth.setPlaceholderText("Blank: as recorded, else 0")
+            self.nose_azimuth.setToolTip(
+                "Azimuth in the body data at which the radar sees the nose "
+                "(CAD +y). It places point, line and wing features at the right "
+                "azimuth; the body data itself is not changed.\n"
+                "0: azimuth starts at the nose (GRIM and GHOST).\n"
+                "90: azimuth is phi measured from CAD +x, the usual case for "
+                "SENTRi and other solvers run in the CAD axes.\n"
+                "Azimuth must increase from the nose toward the left side. "
+                "Leave this blank for a BoR body; its file records the value."
+            )
+            body_form.addRow("Nose azimuth (deg):", self.nose_azimuth)
             body_geometry = QWidget(body_content)
             geometry_form = QFormLayout(body_geometry)
             geometry_form.setRowWrapPolicy(QFormLayout.RowWrapPolicy.WrapLongRows)
@@ -1763,13 +1789,14 @@ if GUI_AVAILABLE:
             wing_form.addRow("Output dataset:", self.wing_output_picker)
             wing_layout.addWidget(wing_form_host)
             wing_corner_help = QLabel(
-                "Corner estimates (optional): a rough physical-optics double "
-                "bounce where a wing meets the body. The fold is the root "
-                "line; the wing and body normals point out of the two faces "
-                "into the corner; face width is how far the double bounce "
-                "reaches along each face. Same frame and units as the "
-                "sections; the mirror option mirrors corners too. Its phase "
-                "against the other terms is approximate.",
+                "Corner estimates (optional): the physical-optics double bounce "
+                "where a wing meets the body. The fold is the root line; the "
+                "wing and body normals point out of the two faces into the "
+                "corner; face width is how far the double bounce reaches along "
+                "each face. Same frame and units as the sections; the mirror "
+                "option mirrors corners too. Both faces are treated as flat and "
+                "perfectly conducting, so a curved body returns less. Most "
+                "reliable within 5° of square.",
                 wing_page,
             )
             wing_corner_help.setWordWrap(True)
@@ -2270,6 +2297,7 @@ if GUI_AVAILABLE:
             self.phase_tol.valueChanged.connect(self._mark_preview_stale)
             self.normal_tol.valueChanged.connect(self._mark_preview_stale)
             self.shadow_bias.editingFinished.connect(self._mark_preview_stale)
+            self.nose_azimuth.editingFinished.connect(self._mark_preview_stale)
             self.validation_profile.currentIndexChanged.connect(
                 self._validation_profile_changed
             )
@@ -2643,6 +2671,9 @@ if GUI_AVAILABLE:
                 self.surface_units.setCurrentIndex(surface_index)
                 self.flip_normals.setChecked(values.flip_surface_normals)
                 self.shadow.setChecked(values.shadow)
+                self.nose_azimuth.setText(
+                    "" if values.nose_azimuth_deg is None else format(values.nose_azimuth_deg, ".17g")
+                )
                 for key, control in self.study_fields.items():
                     selected = getattr(values, key)
                     control.setText("" if selected is None else ", ".join(map(str, selected)))
@@ -3256,6 +3287,9 @@ if GUI_AVAILABLE:
             self.effective_physics_label.setText(
                 "Effective settings — "
                 f"body shadowing: {shadow_state}; mesh normals: {normals_state}; "
+                "nose azimuth: "
+                + ("not set" if values.nose_azimuth_deg is None else f"{values.nose_azimuth_deg:g}°")
+                + "; "
                 f"skin distance ≤ {values.skin_tol_m / UNIT_SCALE_M['inches']:.6g} in; "
                 f"two-way phase error ≤ {values.skin_phase_tol_deg:.4g}°; "
                 f"normal mismatch ≤ {values.normal_tol_deg:.4g}°."
@@ -3400,6 +3434,11 @@ if GUI_AVAILABLE:
                     settings_ready = math.isfinite(bias_value) and bias_value >= 0.0
                 except ValueError:
                     settings_ready = False
+            try:
+                parse_nose_azimuth(self.nose_azimuth.text())
+                nose_ready = True
+            except ValueError:
+                nose_ready = False
             self.build_summary_label.setVisible(
                 has_placements and (point_current or line_current)
             )
@@ -3415,6 +3454,7 @@ if GUI_AVAILABLE:
                     surface_units_ready,
                     binding_status.ready or not has_enabled_features,
                     settings_ready,
+                    nose_ready,
                 )
             )
             validation_current = bool(
@@ -3452,6 +3492,8 @@ if GUI_AVAILABLE:
                 checks.append((validation_current, "body mesh certificate"))
             if not settings_ready:
                 checks.append((False, "advanced settings"))
+            if not nose_ready:
+                checks.append((False, "nose azimuth"))
             checks.append((output_ready, "output"))
             self.readiness_label.setText(
                 "   ".join(("✓" if ok else "○") + " " + label for ok, label in checks)
@@ -3467,6 +3509,7 @@ if GUI_AVAILABLE:
                         (
                             ("GHOST feature backend", service_ready, True),
                             ("Clean-body response", body_ready, True),
+                            ("Nose azimuth valid", nose_ready, True),
                             (
                                 "Surface mesh",
                                 surface_ready,
@@ -4060,6 +4103,7 @@ if GUI_AVAILABLE:
             values.surface_units = str(self.surface_units.currentData())
             values.flip_surface_normals = self.flip_normals.isChecked()
             values.shadow = self.shadow.isChecked()
+            values.nose_azimuth_deg = parse_nose_azimuth(self.nose_azimuth.text())
             bias = self.shadow_bias.text().strip()
             try:
                 values.shadow_bias_m = None if not bias else float(bias) * UNIT_SCALE_M["inches"]
@@ -4601,6 +4645,10 @@ if GUI_AVAILABLE:
                     coordinate_units=units,
                     geometry_units=str(self.wing_geometry_units.currentData()),
                     body_grim=self.base_picker.path() or None,
+                    axis_az_deg=(
+                        parse_nose_azimuth(self.nose_azimuth.text())
+                        if self.base_picker.path() else None
+                    ),
                     mirror=self.wing_mirror.isChecked(),
                     section_angle_step_deg=self.wing_angle_step.value(),
                     shadow=self.wing_shadow.isChecked(),

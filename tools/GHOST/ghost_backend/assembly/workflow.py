@@ -33,14 +33,19 @@ from ghost_backend.assembly.fields import (
     _direction,
     _load_grim,
     _validate_declared_coherent_base,
+    declares_v_up_basis,
+    polarization_conversion_note,
     add_features_to_monostatic_grim,
     feature_only_output_path,
     exact_assembly_subset,
+    line_slant_advisories,
     load_seam_from_grim,
     load_body_profile_grim,
     load_body_requested_radar_grid,
     check_line_expansion_attitude,
     recorded_line_expansion_attitude,
+    same_body_angle,
+    _optional_scalar_text,
     _LEGACY_EXPANSION_ATTITUDE_WARNING,
     preflight_feature_assembly_capacity,
     prepare_point_pattern,
@@ -60,6 +65,7 @@ from ghost_backend.geometry.frames import (
 )
 from ghost_backend.assembly.line_expansion import (
     C0,
+    EDGE_ON,
     GRAZING_TAPER_DEG,
     PSI_HH_DEG,
     PSI_VV_DEG,
@@ -69,6 +75,7 @@ from ghost_backend.assembly.line_expansion import (
     surface_of_revolution_normal,
 )
 from ghost_backend.io.naming import parse_variation
+from ghost_backend.geometry.line_visibility import skin_height_along_pieces
 from ghost_backend.geometry.occlusion import Occluder
 from ghost_backend.geometry.surface import TriangleSurface, read_surface_mesh
 from ghost_backend.execution.provenance import sha256_file
@@ -182,6 +189,10 @@ class FeatureAssemblyRequest:
     study_frequencies_ghz: 'Optional[tuple[float, ...]]' = None
     study_azimuths_deg: 'Optional[tuple[float, ...]]' = None
     study_elevations_deg: 'Optional[tuple[float, ...]]' = None
+
+    # Azimuth, in the external body's own data, at which the radar sees the
+    # nose (CAD +y). None means azimuth 0, or the attitude the file records.
+    nose_azimuth_deg: 'Optional[float]' = None
 
     # Per-response controls; omitted settings preserve existing recipe results.
     line_response_settings: 'Mapping[str, Mapping[str, Any]]' = field(default_factory=dict)
@@ -1495,6 +1506,71 @@ def _require_known_dataset_ids(
         )
 
 
+# Shadow origins sit this far above the highest skin under their line piece.
+_SHADOW_CLEARANCE_WAVELENGTHS = 1.0e-6
+# A whole straight segment is traced as one piece while its single shadow offset
+# stays this close to the skin everywhere along it.
+_SHADOW_OFFSET_SPREAD_WAVELENGTHS = 0.01
+
+
+def _line_shadow_origins(
+    perimeter,
+    segment_normals,
+    sample_counts,
+    skin_points,
+    skin_normals,
+    *,
+    fine_length_m,
+    analytic_length_m,
+    wavelength_m,
+):
+    """Choose solver pieces and the skin-clearing shadow origin of each one.
+
+    ``skin_points``/``skin_normals`` hold the nearest skin at the validation
+    samples: first ``count + 1`` evenly spaced points per segment, then the
+    ``count`` points midway between them. The physical phase keeps the authored
+    coordinates; only the shadow rays start from the returned points.
+    """
+
+    counts = np.asarray(sample_counts, dtype=int)
+    closed_start = np.concatenate([[0], np.cumsum(counts + 1)])
+    open_start = closed_start[-1] + np.concatenate([[0], np.cumsum(counts)])
+    clearance = _SHADOW_CLEARANCE_WAVELENGTHS * wavelength_m
+
+    def origins(maximum_length):
+        _starts, _tangents, lengths, midpoints, normals, _frame = prepare_perimeter_frame(
+            perimeter, maximum_length, segment_normals=segment_normals
+        )
+        highest, lowest = np.empty(len(midpoints)), np.empty(len(midpoints))
+        first = 0
+        for index, (start, end) in enumerate(perimeter):
+            count = int(counts[index])
+            order = np.empty(2 * count + 1, dtype=int)
+            order[::2] = closed_start[index] + np.arange(count + 1)
+            order[1::2] = open_start[index] + np.arange(count)
+            pieces = max(1, int(math.ceil(
+                float(np.linalg.norm(end - start)) / maximum_length)))
+            rows = slice(first, first + pieces)
+            highest[rows], lowest[rows] = skin_height_along_pieces(
+                start, end, normals[rows],
+                np.linspace(0.0, 1.0, 2 * count + 1),
+                skin_points[order], skin_normals[order],
+                np.linspace(0.0, 1.0, pieces + 1),
+            )
+            first += pieces
+        if first != len(midpoints):
+            raise RuntimeError("line shadow pieces do not match the solver pieces.")
+        points = midpoints + (highest + clearance)[:, None] * normals
+        points.setflags(write=False)
+        return points, float(np.max(highest - lowest))
+
+    if analytic_length_m is not None:
+        points, spread = origins(analytic_length_m)
+        if spread <= _SHADOW_OFFSET_SPREAD_WAVELENGTHS * wavelength_m:
+            return analytic_length_m, points
+    return fine_length_m, origins(fine_length_m)[0]
+
+
 def prepare_line_placements(
     profile: 'Optional[np.ndarray]',
     surface: 'Optional[TriangleSurface]',
@@ -1709,23 +1785,6 @@ def prepare_line_placements(
                 "supply the outward normal at the added vertex."
             )
         supplied /= supplied_magnitudes[:, None]
-        solver_midpoints = None
-        solver_normals = None
-        if prepare_shadow_origins:
-
-
-            (
-                _solver_starts,
-                _solver_path_tangents,
-                _solver_piece_lengths,
-                solver_midpoints,
-                solver_normals,
-                _solver_frame_tangents,
-            ) = prepare_perimeter_frame(
-                perimeter,
-                maximum_solver_piece_m,
-                segment_normals=segment_normals,
-            )
         shadow_points = None
         if surface is None:
             surface_distances = surface_of_revolution_distance(
@@ -1758,14 +1817,6 @@ def prepare_line_placements(
                 )
             distance_hints /= distance_hint_magnitudes[:, None]
             hint_groups.extend((distance_hints, supplied))
-            reuse_normal_registrations = bool(
-                prepare_shadow_origins
-                and len(solver_midpoints) == len(normal_points)
-                and np.array_equal(solver_midpoints, normal_points)
-            )
-            if prepare_shadow_origins and not reuse_normal_registrations:
-                query_groups.append(solver_midpoints)
-                hint_groups.append(solver_normals)
             query_points = np.concatenate(query_groups)
             query_hints = np.concatenate(hint_groups)
             (
@@ -1782,18 +1833,7 @@ def prepare_line_placements(
             ):
                 raise ValueError("surface distance query returned invalid values.")
             offset = float(np.max(surface_distances[:len(distance_points)]))
-            normal_end = len(distance_points) + len(normal_points)
-            derived = query_normals[len(distance_points):normal_end]
-            if prepare_shadow_origins:
-                registered = (
-                    nearest_points[len(distance_points):normal_end]
-                    if reuse_normal_registrations
-                    else nearest_points[normal_end:]
-                )
-                shadow_points = np.array(
-                    registered, dtype=float, copy=True
-                )
-                shadow_points.setflags(write=False)
+            derived = query_normals[len(distance_points):]
         if offset > limit:
             raise ValueError(
                 f"{coordinates}: line_id {line_id!r} is {offset / .0254:.6g} in "
@@ -1831,10 +1871,20 @@ def prepare_line_placements(
                 f"fraction {normal_parameters[flat_index]:.5g}."
             )
 
-        if not prepare_shadow_origins:
-            analytic_length = constant_normal_piece_length(perimeter, segment_normals)
-            if analytic_length is not None:
-                maximum_solver_piece_m = analytic_length
+        analytic_length = constant_normal_piece_length(perimeter, segment_normals)
+        if prepare_shadow_origins and surface is not None:
+            maximum_solver_piece_m, shadow_points = _line_shadow_origins(
+                perimeter,
+                segment_normals,
+                validation_piece_counts,
+                nearest_points,
+                query_normals,
+                fine_length_m=maximum_solver_piece_m,
+                analytic_length_m=analytic_length,
+                wavelength_m=wavelength,
+            )
+        elif analytic_length is not None and not prepare_shadow_origins:
+            maximum_solver_piece_m = analytic_length
         placements.append({
             "delta": str(dataset),
             "perimeter": perimeter,
@@ -3193,7 +3243,7 @@ def _line_applicability_metrics(
                     raise InterruptedError("Line applicability validation canceled.")
                 sl = slice(piece_start, piece_start+256)
                 normal_projection = looks @ sampled_normals[sl].T
-                lit = normal_projection > 0.0
+                lit = normal_projection > EDGE_ON
                 lit_any |= np.any(lit, axis=1)
                 if not np.any(lit):
                     continue
@@ -3419,8 +3469,12 @@ def _validate_point_requested_support(
     requested_frequencies: 'np.ndarray',
     *,
     dataset_id: 'str',
-) -> 'dict[str, int]':
-    """Preflight exact point frequency and lit-elevation support."""
+) -> "tuple[dict[str, int], Optional[tuple[float, float]]]":
+    """Preflight exact point frequency and lit-elevation support.
+
+    Returns the look counts and the range of pattern elevations that lit looks
+    read, or None for the range when no look is lit.
+    """
 
     pattern = placement["pattern"]
     try:
@@ -3452,7 +3506,7 @@ def _validate_point_requested_support(
     queried_elevation = np.degrees(np.arcsin(np.clip(
         local_directions[:, 2], -1.0, 1.0
     )))
-    lit = (radar_directions @ normal > 0.0 if placement.get("one_sided", True)
+    lit = (radar_directions @ normal > EDGE_ON if placement.get("one_sided", True)
            else np.ones(len(radar_directions), dtype=bool))
     outside = lit & (
         (queried_elevation < elevations[0] - 1.0e-9)
@@ -3466,10 +3520,68 @@ def _validate_point_requested_support(
             f"needs {float(np.min(queried)):g}..{float(np.max(queried)):g} deg "
             "over requested looks included by the point-sidedness setting."
         )
+    seen = queried_elevation[lit]
     return {
         "requested_look_count": int(len(radar_directions)),
         "illuminated_requested_look_count": int(np.count_nonzero(lit)),
-    }
+    }, (None if not len(seen) else (float(seen.min()), float(seen.max())))
+
+
+def point_sampling_advisory(pattern, dataset_id, frequencies, elevation_range):
+    """Warn when a point response is stored too coarsely to interpolate, or None."""
+
+    from ghost_backend.assembly.fields import SAMPLING_ERROR_LIMIT, point_pattern_sampling
+
+    worst, error = None, -1.0
+    for frequency in frequencies:
+        found = point_pattern_sampling(pattern, float(frequency), elevation_range)
+        total = found["azimuth_error"] + (found["elevation_error"] or 0.0)
+        if total > error:
+            worst, error, at = found, total, float(frequency)
+    if worst is None:
+        return None
+    label = f"Point response {dataset_id!r}"
+    if error <= SAMPLING_ERROR_LIMIT:
+        if worst["elevation_error"] is not None:
+            return None
+        return (f"{label}: only two elevations are stored, {worst['elevation_step_deg']:g} deg "
+                "apart, so the field between them is a guess. Store more elevations.")
+    steps = [(worst[axis + "_step_deg"], axis) for axis in ("azimuth", "elevation")
+             if (worst[axis + "_error"] or 0.0) > 0.2 * error]
+    return _coarse_response_message(label, at, error, steps)
+
+
+def line_sampling_advisory(dataset_id, reads):
+    """Warn when a line response is stored too coarsely to interpolate, or None.
+
+    ``reads`` holds one (coefficients, lowest cut angle, highest cut angle) for
+    each requested frequency at which a line using the response is lit.
+    """
+
+    from ghost_backend.assembly.fields import SAMPLING_ERROR_LIMIT, line_response_sampling
+
+    found = [(*line_response_sampling(coefficients, angles), float(coefficients.frequency_ghz))
+             for coefficients, *angles in reads]
+    error, step, at = max(found, default=(0.0, 0.0, 0.0))
+    if error <= SAMPLING_ERROR_LIMIT:
+        return None
+    return _coarse_response_message(f"Line response {dataset_id!r}", at, error, [(step, "cut angle")])
+
+
+def _coarse_response_message(label, frequency_ghz, error, steps):
+    """Say how far off interpolation can be, and which steps would cure it."""
+
+    from ghost_backend.assembly.fields import SAMPLING_ERROR_LIMIT as limit
+
+    stored = " and ".join(f"{step:.3g} deg in {axis}" for step, axis in steps)
+    message = (f"{label}: its stored angles are too far apart at {frequency_ghz:g} GHz ({stored}). "
+               "Between them the interpolated field can be off by ")
+    if error > 0.25:                                # the estimate reads low from here on
+        return message + "25% of its peak or more. Solve it again with much smaller steps."
+    finer = " and ".join(f"{step * math.sqrt(limit / error):.2g} deg in {axis}"
+                         for step, axis in steps)
+    return message + (f"about {100 * error:.0f}% of its peak. Steps of about {finer} "
+                      f"would keep that near {100 * limit:g}%.")
 
 
 def _point_segment_distance(point: 'np.ndarray', segment: 'np.ndarray') -> 'float':
@@ -3808,7 +3920,8 @@ def _normalized_response_settings(settings, *, kind):
     if not isinstance(settings, Mapping):
         raise TypeError(f"{kind}_response_settings must map dataset IDs to settings.")
     defaults = (dict(psi_tm_deg=float(PSI_HH_DEG), psi_te_deg=float(PSI_VV_DEG),
-                     grazing_taper_deg=float(GRAZING_TAPER_DEG))
+                     grazing_taper_deg=float(GRAZING_TAPER_DEG),
+                     slant_correction=False)
                 if kind == "line" else dict(one_sided=True))
     result = {}
     for dataset_id, values in settings.items():
@@ -3820,7 +3933,12 @@ def _normalized_response_settings(settings, *, kind):
         clean = dict(defaults)
         clean.update(values)
         if kind == "line":
+            if not isinstance(clean["slant_correction"], (bool, np.bool_)):
+                raise ValueError(f"{dataset_id!r} slant_correction must be True or False.")
+            clean["slant_correction"] = bool(clean["slant_correction"])
             for key, value in clean.items():
+                if key == "slant_correction":
+                    continue
                 if isinstance(value, (bool, np.bool_)):
                     raise ValueError(f"{dataset_id!r} {key} must be finite degrees.")
                 try:
@@ -3846,7 +3964,8 @@ def _apply_response_settings(request, placements):
     for kind, items, records, configured, defaults in (
         ("line", placements.lines, placements.line_records, request.line_response_settings,
          dict(psi_tm_deg=float(PSI_HH_DEG), psi_te_deg=float(PSI_VV_DEG),
-              grazing_taper_deg=float(GRAZING_TAPER_DEG))),
+              grazing_taper_deg=float(GRAZING_TAPER_DEG),
+              slant_correction=False)),
         ("point", placements.points, placements.point_records, request.point_response_settings,
          dict(one_sided=True)),
     ):
@@ -3857,6 +3976,61 @@ def _apply_response_settings(request, placements):
             record["response_settings"] = dict(controls)
             effective[kind][dataset_id] = controls
     return effective
+
+
+def _requested_nose_azimuth(value):
+    if value is None:
+        return None
+    if isinstance(value, bool):
+        raise ValueError("Nose azimuth must be a number of degrees.")
+    angle = float(value)
+    if not math.isfinite(angle) or abs(angle) > 360.0:
+        raise ValueError("Nose azimuth must be between -360 and 360 degrees.")
+    return angle
+
+
+def _nose_azimuth_advisories(base_payload, records, label, *, requested, used,
+                             frame_reviewed):
+    """Say what the feature azimuth rests on when the body file cannot.
+
+    ``frame_reviewed`` means a reviewed binding ties this body file to the mesh.
+    """
+
+    advisories = []
+    earlier = set()
+    for record in records:
+        try:
+            earlier.add(float(record["vehicle_attitude_deg"]["axis_az_deg"]))
+        except (KeyError, TypeError, ValueError):
+            continue
+    changed = sorted(angle for angle in earlier
+                     if not same_body_angle("axis_az_deg", angle, used))
+    if changed:
+        advisories.append(
+            f"{label}: features already in this file were placed with the nose at "
+            f"azimuth {', '.join(f'{angle:g}' for angle in changed)} deg, and this "
+            f"build uses {used:g} deg. Set Nose azimuth to the same value unless "
+            "the file's azimuths were changed since."
+        )
+    if requested is not None:
+        return advisories
+    source = _optional_scalar_text(base_payload, "source_format", label) or ""
+    if any(name in source.casefold() for name in ("sentri", "theta/phi")):
+        advisories.append(
+            f"{label}: this response came from a theta/phi solver table ({source}), "
+            "whose azimuth is phi measured from the solver's +x axis, but no nose "
+            "azimuth was set, so azimuth 0 is taken as the nose (CAD +y). If the "
+            "solver model used the CAD axes, the "
+            "features are 90 deg out of place: set Nose azimuth to 90. Enter 0 to "
+            "confirm the present setting."
+        )
+    elif not changed and not frame_reviewed:
+        advisories.append(
+            f"{label}: azimuth 0 is taken as the nose (CAD +y), with azimuth "
+            "increasing toward the left side. The file does not state this; set "
+            "Nose azimuth if its azimuth starts elsewhere."
+        )
+    return advisories
 
 
 def prepare_feature_assembly(
@@ -3914,7 +4088,10 @@ def prepare_feature_assembly(
     )
 
     embedded_grid = load_body_requested_radar_grid(str(sources.base))
+    nose_azimuth = _requested_nose_azimuth(request.nose_azimuth_deg)
     pre_validation_warnings: 'list[str]' = []
+    if declares_v_up_basis(base_payload, sources.base.name):
+        pre_validation_warnings.append(polarization_conversion_note(sources.base.name))
     pre_absent_paths: 'set[str]' = set()
     surface_geometry_contract: 'dict[str, Any]' = {
         "schema": "ghost.assembly-surface-geometry-binding.v1",
@@ -3925,6 +4102,14 @@ def prepare_feature_assembly(
         profile = load_body_profile_grim(
             str(sources.base), require_feature_surface=bool(sources.active_features))
         grid = dict(embedded_grid)
+        if nose_azimuth is not None and not same_body_angle(
+            "axis_az_deg", nose_azimuth, grid["axis_az_deg"]
+        ):
+            raise ValueError(
+                f"{sources.base.name}: Nose azimuth {nose_azimuth:g} deg conflicts "
+                f"with the BoR body's own record ({float(grid['axis_az_deg']):g} "
+                "deg). Leave Nose azimuth blank for this body."
+            )
         base_grid_contract = {
             "schema": "ghost.assembly-base-grid-contract.v1",
             "status": "embedded_body_model",
@@ -3936,7 +4121,9 @@ def prepare_feature_assembly(
         }
     else:
         external_attitude = {
-            "axis_az_deg": float(AXIS_AZ_DEG),
+            "axis_az_deg": (
+                float(AXIS_AZ_DEG) if nose_azimuth is None else nose_azimuth
+            ),
             "axis_el_deg": float(AXIS_EL_DEG),
             "roll_deg": float(ROLL_DEG),
         }
@@ -3956,6 +4143,8 @@ def prepare_feature_assembly(
         if embedded_grid is None:
             # Zero-valued module defaults request the base field's orientation.
             configured = {key: value for key, value in external_attitude.items() if value != 0.0}
+            if nose_azimuth is not None:
+                configured["axis_az_deg"] = nose_azimuth
             check_line_expansion_attitude(angles, configured, sources.base)
         grid.update(angles)
         assumed = sorted(key for key, source in origins.items() if source == "assumed")
@@ -3966,6 +4155,11 @@ def prepare_feature_assembly(
             )
     elif "line_expansion_provenance_json" in base_payload and sources.active_features:
         pre_validation_warnings.append(_LEGACY_EXPANSION_ATTITUDE_WARNING)
+    nose_azimuth_source = (
+        "body file" if embedded_grid is not None or recorded is not None
+        else "assumed" if nose_azimuth is None
+        else "stated"
+    )
     if embedded_grid is None:
         base_grid_contract = validate_assembly_base_grid_metadata(
             base_payload,
@@ -4057,6 +4251,15 @@ def prepare_feature_assembly(
             host_minimum_radius_m=request.host_minimum_radius_m,
         )
     )
+    if nose_azimuth_source != "body file" and sources.active_features:
+        pre_validation_warnings.extend(_nose_azimuth_advisories(
+            base_payload, existing_feature_records, sources.base.name,
+            requested=nose_azimuth, used=float(grid["axis_az_deg"]),
+            frame_reviewed=(
+                placements.surface_geometry_contract.get("status")
+                == "reviewed_exact_file_binding"
+            ),
+        ))
     validation_warnings = pre_validation_warnings + list(contract_warnings)
     validation_warnings.extend(assembly_sampling_warnings(grid, placements.lines, placements.points))
     manifest_absent_paths.update(pre_absent_paths)
@@ -4240,6 +4443,7 @@ def prepare_feature_assembly(
         "surface_units": (
             None if sources.surface_path is None else request.surface_units
         ),
+        "nose_azimuth_source": nose_azimuth_source,
         "surface_normals_flipped": bool(request.flip_surface_normals),
         "surface_mesh_topology": (
             None
@@ -4253,8 +4457,10 @@ def prepare_feature_assembly(
         "shadow_visibility_origin": (
             None
             if occluder is None
-            else "nearest validated point on selected body surface; authored "
-                 "CSV coordinates remain the coherent phase locations"
+            else "points: nearest validated point on the selected body surface; "
+                 "lines: each piece shifted along its normal until it just clears "
+                 "that surface; authored CSV coordinates remain the coherent "
+                 "phase locations"
         ),
         "maximum_shadow_registration_offset_m": (
             None

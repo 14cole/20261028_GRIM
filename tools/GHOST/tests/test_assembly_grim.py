@@ -1,0 +1,360 @@
+"""GRIM side of the Assembly tab: Field + cross-pol sign and the nose setting.
+
+Skipped where GRIM or Qt is not installed beside GHOST.
+"""
+import os
+from pathlib import Path
+import sys
+import tempfile
+import unittest
+
+import numpy as np
+
+os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
+_ROOT = Path(__file__).resolve().parents[3]
+if (_ROOT / "GRIM_Backend").is_dir() and str(_ROOT) not in sys.path:
+    sys.path.append(str(_ROOT))
+try:
+    from PySide6.QtWidgets import QApplication
+    from GRIM_Backend.assembly import tree
+    from GRIM_Backend.assembly.headless import run_recipe
+    from GRIM_Backend.assembly.model import (
+        FEATURE_RECIPE_VERSION, FeatureAssemblyFormModel, coerce_feature_workflow,
+    )
+    from GRIM_Backend.assembly.recipe import (
+        read_feature_assembly_recipe, write_feature_assembly_recipe,
+    )
+    from GRIM_Backend.assembly.values import FeatureAssemblyValues
+    from GRIM_Backend.datasets.grid import RcsGrid
+except ImportError as error:
+    raise unittest.SkipTest(f"GRIM with Qt is not available: {error}")
+
+from tests.test_assembly_features import BuildFiles, amplitude, as_conic, load
+from ghost_backend.assembly import fields, workflow
+
+UNITS = dict(azimuth="deg", elevation="deg", frequency="GHz",
+             rcs_linear_quantity="sigma_3d", rcs_log_unit="dBsm")
+UP, DOWN = "grim_conic_spherical_vh_v1", "earth V/H"
+
+
+class Node:
+    """The parts of a tree item that a build reads."""
+
+    def __init__(self, name, grid=None, children=(), mode=None):
+        self.name, self.children = name, list(children)
+        self.values = {tree._ROLE_TYPE: tree._TYPE_LEAF if grid is not None else tree._TYPE_ROOT,
+                       tree._ROLE_GRID: grid, tree._ROLE_MODE: mode or tree._MODE_COH}
+
+    def text(self, _column): return self.name
+    def data(self, _column, role): return self.values.get(role)
+    def childCount(self): return len(self.children)
+    def child(self, index): return self.children[index]
+    def parent(self): return None
+    def checkState(self, _column): return tree.Qt.Checked
+
+
+def build(*grids, mode=None, names="abc", axis_mode="strict"):
+    report = []
+    root = Node("vehicle", children=[
+        Node(name, grid, mode=mode) for name, grid in zip(names, grids)])
+    grid, _history = tree.build_assembly_grid(root, axis_mode=axis_mode, report=report)
+    return grid, " ".join(report)
+
+
+class FieldAddition(unittest.TestCase):
+    def setUp(self):
+        rng = np.random.default_rng(4)
+        self.field = rng.normal(size=(3, 2, 2, 4)) + 1j * rng.normal(size=(3, 2, 2, 4))
+        self.sign = np.array([1, 1, -1, -1])
+
+    def grid(self, field, basis, *, in_units=False, storage="complex"):
+        samples = (dict(rcs=field) if storage == "complex"
+                   else dict(rcs_power=np.abs(field) ** 2, rcs_phase=np.angle(field)))
+        tag = {} if basis is None else {"polarization_basis": basis}
+        return RcsGrid(np.arange(3.0), np.arange(2.0), np.array([9.0, 10.0]),
+                       np.array(["VV", "HH", "VH", "HV"]), **samples,
+                       units={**UNITS, **(tag if in_units else {})}, extra={} if in_units else tag)
+
+    def test_opposite_v_directions_are_matched_before_adding(self):
+        for storage in ("complex", "power_phase"):
+            for in_units in (False, True):
+                with self.subTest(storage=storage, in_units=in_units):
+                    down = self.grid(self.field, DOWN)
+                    up = self.grid(self.field * self.sign, UP, in_units=in_units, storage=storage)
+                    before = np.array(up.rcs)
+                    total, report = build(down, up)
+                    np.testing.assert_allclose(total.rcs, 2 * self.field, rtol=1e-6)
+                    self.assertEqual(total._declared_scalar_metadata("polarization_basis"), DOWN)
+                    np.testing.assert_array_equal(up.rcs, before)
+                    self.assertIn("sign of its VH/HV was changed", report)
+                    self.assertNotIn("different polarization bases", report)
+                    # The first input sets the basis of the result.
+                    total, _ = build(up, down)
+                    np.testing.assert_allclose(total.rcs, 2 * self.field * self.sign, rtol=1e-6)
+                    self.assertEqual(total._declared_scalar_metadata("polarization_basis"), UP)
+
+    def test_matching_undeclared_and_power_inputs_keep_their_samples(self):
+        up = self.grid(self.field, UP)
+        total, report = build(up, up)
+        np.testing.assert_allclose(total.rcs, 2 * self.field)
+        self.assertNotIn("VH/HV", report)
+        total, report = build(up, self.grid(self.field, None))
+        np.testing.assert_allclose(total.rcs, 2 * self.field)
+        self.assertIn("no recognized V/H basis is stored in 'b'", report)
+        total, report = build(self.grid(self.field, DOWN), up, mode=tree._MODE_INCOH)
+        np.testing.assert_allclose(total.power, 2 * np.abs(self.field) ** 2)
+        self.assertNotIn("VH/HV", report)
+
+
+class AzimuthTurns(unittest.TestCase):
+    """The same looks numbered -180 to 180 and 0 to 360 must be added together."""
+
+    def part(self, azimuths, unit="deg", power_only=False):
+        azimuths = np.asarray(azimuths, float)
+        angle = np.radians(azimuths)
+        field = np.stack([(2.0 + np.sin(angle)) * np.exp(1j * angle), np.cos(angle) + 0j], axis=-1)
+        return RcsGrid(azimuths if unit == "deg" else angle, [0.0, 10.0], [9.0], ["VV", "HH"],
+                       rcs=np.stack([field, 2 * field], axis=1)[:, :, None],
+                       units=dict(UNITS, azimuth=unit))
+
+    def test_full_turns_match_whatever_the_numbering(self):
+        turns = [np.arange(0.0, 361.0, 10.0), np.arange(0.0, 360.0, 10.0),
+                 np.arange(-180.0, 181.0, 10.0), np.arange(-180.0, 180.0, 10.0)]
+        for unit in ("deg", "rad"):
+            for first in turns:
+                for second in turns:
+                    a, b, own = self.part(first, unit), self.part(second, unit), self.part(first, unit)
+                    before = np.array(b.rcs)
+                    for axis_mode in ("strict", "intersect"):
+                        if axis_mode == "strict" and first is second:
+                            continue
+                        with self.subTest(unit=unit, first=first[[0, -1]], second=second[[0, -1]], mode=axis_mode):
+                            total, report = build(a, b, axis_mode=axis_mode)
+                            np.testing.assert_array_equal(total.azimuths, own.azimuths)
+                            np.testing.assert_allclose(total.rcs, 2 * own.rcs, atol=1e-6)
+                            if first[0] != second[0]:
+                                self.assertIn("matched a full turn apart", report)
+                    np.testing.assert_array_equal(b.rcs, before)
+                    total, _report = build(a, b, axis_mode="interp", mode=tree._MODE_INCOH)
+                    np.testing.assert_array_equal(total.azimuths, own.azimuths)
+                    np.testing.assert_allclose(total.power, 2 * own.power, rtol=1e-5, atol=1e-9)
+
+    def test_sector_across_the_seam(self):
+        whole, sector = self.part(np.arange(0.0, 360.0, 10.0)), self.part(np.arange(-30.0, 31.0, 10.0))
+        looks = [0, 10, 20, 30, 330, 340, 350]
+        with self.assertRaisesRegex(ValueError, "shape|azimuth"):
+            build(whole, sector)
+        total, report = build(whole, sector, axis_mode="intersect")
+        np.testing.assert_array_equal(total.azimuths, looks)
+        np.testing.assert_allclose(total.rcs, 2 * self.part(looks).rcs, atol=1e-6)
+        self.assertIn("'a' 28 of 144 samples kept; 'b' 28 of 28", report)
+        # The 300 degrees the sector never covered are left out, not filled in,
+        # also when the sector is stored in two pieces.
+        for part in (sector, self.part(looks)):
+            for first in (whole, self.part(np.arange(0.0, 361.0, 10.0)), self.part(np.arange(-180.0, 181.0, 10.0))):
+                total, report = build(first, part, axis_mode="interp", mode=tree._MODE_INCOH)
+                self.assertEqual({float(look) % 360 for look in total.azimuths}, set(looks))
+                np.testing.assert_allclose(total.power, 2 * self.part(total.azimuths).power, rtol=1e-5)
+                self.assertRegex(report, rf"kept {len(total.azimuths)} of {len(first.azimuths)} azimuth values "
+                                         r"of 'a'.*'b' (has none between 30 and 330|covers -30 to 30)")
+
+    def test_shared_numbering_is_left_alone(self):
+        a, b = self.part(np.arange(-30.0, 31.0, 10.0)), self.part(np.arange(0.0, 61.0, 10.0))
+        for axis_mode in ("intersect", "interp"):
+            matched, notes = tree._match_azimuth_turns([a, b], None, axis_mode)
+            self.assertIs(matched[0], a)
+            self.assertIs(matched[1], b)
+            self.assertEqual(notes, [])
+
+
+class SweepHoles(unittest.TestCase):
+    """Interpolate must not invent samples inside a hole of a part's own sweep."""
+
+    def part(self, azimuths=(0.0, 1.0), elevations=(0.0,), frequencies=(9.0,)):
+        power = 1.0 + np.add.outer(np.add.outer(np.asarray(azimuths, float), elevations), frequencies)
+        return RcsGrid(azimuths, elevations, frequencies, ["VV"], rcs_power=power[..., None],
+                       rcs_phase=np.full(power.shape + (1,), np.nan), rcs=None,
+                       rcs_domain="power_phase", units=UNITS)
+
+    def kept(self, axis, wanted, stored):
+        first, second = self.part(**{axis: wanted}), self.part(**{axis: stored})
+        total, report = build(first, second, axis_mode="interp", mode=tree._MODE_INCOH)
+        values = np.asarray(getattr(total, axis))
+        np.testing.assert_allclose(total.power, 2 * self.part(**{axis: values}).power, rtol=1e-5)
+        return list(values), report
+
+    def test_holes_are_left_out_on_every_axis(self):
+        wanted, stored = np.arange(0.0, 13.0), [0.0, 1.0, 2.0, 3.0, 9.0, 10.0, 11.0, 12.0]
+        for axis, label in (("azimuths", "azimuth"), ("elevations", "elevation"), ("frequencies", "frequency")):
+            with self.subTest(axis=axis):
+                shift = 1.0 if axis == "frequencies" else 0.0
+                values, report = self.kept(axis, wanted + shift, np.add(stored, shift))
+                self.assertEqual(values, list(np.add(stored, shift)))
+                self.assertIn(f"kept 8 of 13 {label} values of 'a'", report)
+                self.assertIn(f"'b' has none between {3 + shift:g} and {9 + shift:g}", report)
+
+    def test_a_coarse_step_is_not_a_hole(self):
+        wanted = np.arange(0.0, 41.0)
+        for stored in (np.arange(0.0, 41.0, 10.0),                             # evenly coarse
+                       np.append(np.arange(0.0, 10.0, 0.5), [10.0, 20.0, 30.0, 40.0]),  # fine, then coarse
+                       np.delete(wanted, 7),                                   # one sample missing
+                       [0.0, 40.0]):                                           # nothing to judge by
+            values, report = self.kept("azimuths", wanted, stored)
+            self.assertEqual(values, list(wanted))
+            self.assertNotIn("Interpolate kept", report)
+        for missing in ([7, 8], [*range(7, 15), *range(16, 27)]):    # one hole; a lone sample between two
+            stored = np.delete(wanted, missing)
+            values, _report = self.kept("azimuths", wanted, stored)
+            self.assertEqual(values, list(stored))
+
+    def test_nothing_left_names_the_hole(self):
+        with self.assertRaisesRegex(ValueError, "no overlapping.*'b' has none between 2 and 20"):
+            build(self.part([5.0, 6.0, 7.0]), self.part([0.0, 1.0, 2.0, 20.0, 21.0, 22.0]),
+                  axis_mode="interp", mode=tree._MODE_INCOH)
+
+
+class SavedFiles(BuildFiles):
+    def test_saved_body_and_delta_with_different_azimuth_numbering(self):
+        looks = np.arange(0.0, 360.0, 30.0)
+        plan = self.plan(self.body("body.grim", looks), nose_azimuth_deg=0.0)
+        workflow.execute_feature_assembly(plan)
+        signed = self.dir / "signed.grim"
+        RcsGrid.load(str(plan.features_only_output_path)).wrap_azimuth("-180_180").save(str(signed))
+        body, delta = RcsGrid.load(str(self.dir / "body.grim")), RcsGrid.load(str(signed))
+        self.assertEqual(delta.azimuths.min(), -180.0)
+        for axis_mode in ("strict", "intersect"):
+            total, _report = build(body, delta, axis_mode=axis_mode)
+            np.testing.assert_array_equal(total.azimuths, looks)
+            np.testing.assert_allclose(total.rcs, RcsGrid.load(str(plan.output_path)).rcs, atol=1e-9)
+
+    def test_conic_body_plus_feature_delta_equals_the_built_vehicle(self):
+        body = self.rewrite(self.body("body.grim", [0.0, 60.0]), "conic.grim", as_conic)
+        plan = self.plan(body, nose_azimuth_deg=0.0)
+        workflow.execute_feature_assembly(plan)
+        stored = {name: RcsGrid.load(str(path)) for name, path in (
+            ("body", body), ("delta", plan.features_only_output_path), ("vehicle", plan.output_path))}
+        total, report = build(stored["delta"], stored["body"], names=("delta", "body"))
+        np.testing.assert_allclose(total.rcs, stored["vehicle"].rcs, atol=1e-9)
+        self.assertIn("'body' stores V in the opposite direction", report)
+        # The tree still recognizes the body from its stored samples.
+        self.assertEqual(tree._assembly_response_physics_sha256(stored["body"]),
+                         tree._declared_base_response_hash(stored["delta"]))
+
+    def test_imported_sentri_table_lines_up_at_nose_azimuth_90(self):
+        # One body field, written as GRIM looks and as a SENTRi theta/phi table
+        # solved in the CAD axes: phi = azimuth + 90.
+        native = load(self.body("native.grim", np.arange(0.0, 360.0, 45.0)))
+        field = amplitude(native)
+        table = self.dir / "body.csv"
+        with open(table, "w") as stream:
+            stream.write("freq_MHz,theta_deg,phi_deg," + ",".join(
+                f"rcs_{pair}_dBsm,efield_phase_{pair}_deg" for pair in ("pp", "tt", "pt", "tp")) + "\n")
+            for i, azimuth in enumerate(native["azimuths"]):
+                for j, elevation in enumerate(native["elevations"]):
+                    vv, hh, vh = field[i, j, 0]
+                    cells = [3000.0, 90.0 - elevation, (azimuth + 90.0) % 360.0]
+                    for value in (hh, vv, vh, vh):
+                        cells += [10 * np.log10(max(4 * np.pi * abs(value) ** 2, 1e-30)),
+                                  np.degrees(np.angle(value))]
+                    stream.write(",".join(repr(float(cell)) for cell in cells) + "\n")
+        body = self.dir / "sentri.grim"
+        RcsGrid.read_SENTRi(str(table)).convert_sentri_elevation_to_grim().save(str(body))
+
+        advice = "set Nose azimuth to 90"
+        self.assertTrue(any(advice in text for text in self.plan(body).validation_warnings))
+        plan = self.plan(body, nose_azimuth_deg=90.0)
+        self.assertFalse(any(advice in text for text in plan.validation_warnings))
+
+        stored = load(body)
+        fields.add_features_to_monostatic_grim(
+            str(body), str(self.dir / "sum.grim"), placements=[self.line],
+            radar_grid=dict(frequencies_ghz=list(stored["frequencies"]),
+                            azimuths_deg=list(stored["azimuths"]),
+                            elevations_deg=list(stored["elevations"]),
+                            axis_az_deg=90.0, axis_el_deg=0.0, roll_deg=0.0),
+            declared_coherent_base=True)
+        total = load(self.dir / "sum.grim")
+        order = [list(total["polarizations"]).index(name) for name in ("VV", "HH", "VH", "HV")]
+        # The table's azimuths are wrapped, so match each look by its phi.
+        rows = [int(np.argmin(np.abs((total["azimuths"] - azimuth - 90.0 + 180.0) % 360.0 - 180.0)))
+                for azimuth in native["azimuths"]]
+        np.testing.assert_allclose(amplitude(total)[rows][..., order],
+                                   2.0 * field[..., [0, 1, 2, 2]], atol=1e-6)
+        self.assertGreater(np.abs(field[..., 2]).max(), 1e-3)
+
+    def test_recipe_carries_the_nose_azimuth(self):
+        body = self.body("body.grim", [0.0, 90.0])
+        values = FeatureAssemblyValues(
+            base_grim=str(body), output_grim=str(self.dir / "vehicle.grim"),
+            coordinate_units="meters", surface_mesh=str(self.dir / "box.stl"),
+            surface_units="meters", line_locations_csv=str(self.dir / "lines.csv"),
+            line_datasets={"seam": str(self.dir / "seam.grim")}, nose_azimuth_deg=90.0,
+            line_response_settings={"seam": {"slant_correction": True}})
+        path = write_feature_assembly_recipe(
+            values, self.dir / "study.assembly.json", name="study", variant="a")
+        model = FeatureAssemblyFormModel(read_feature_assembly_recipe(path).values)
+        service = coerce_feature_workflow(workflow)
+        model.update_dataset_requirements(model.query_dataset_ids(service))
+        before = model._semantic_signature()
+        self.assertEqual(model.prepare_preview(service).radar_grid["axis_az_deg"], 90.0)
+        model.values.nose_azimuth_deg = 0.0
+        self.assertNotEqual(model._semantic_signature(), before)
+        self.assertIs(model.values.line_response_settings["seam"]["slant_correction"], True)
+        # The same recipe builds without the tab.
+        run_recipe(path, acknowledge_warnings=True)
+        built = amplitude(load(self.dir / "vehicle.grim"))
+        self.assertGreater(np.abs(built - amplitude(load(body))).max(), 1e-4)
+        text = Path(path).read_text(encoding="utf-8")
+        old = self.dir / "old.assembly.json"
+        old.write_text(text.replace('"nose_azimuth_deg": 90.0,', "").replace(
+            f'"version": {FEATURE_RECIPE_VERSION}', '"version": 7'), encoding="utf-8")
+        self.assertIsNone(read_feature_assembly_recipe(old).values.nose_azimuth_deg)
+
+    def test_unattended_run_reports_an_unmapped_line(self):
+        path = write_feature_assembly_recipe(FeatureAssemblyValues(
+            base_grim=str(self.body("body.grim", [0.0])), output_grim=str(self.dir / "v.grim"),
+            coordinate_units="meters", surface_mesh=str(self.dir / "box.stl"),
+            surface_units="meters", line_locations_csv=str(self.dir / "lines.csv")),
+            self.dir / "study.assembly.json", name="study", variant="a")
+        with self.assertRaisesRegex(ValueError, "seam"):
+            run_recipe(path)
+
+
+class Panel(unittest.TestCase):
+    def test_slant_correction_checkbox(self):
+        from GRIM_Backend.assembly.panel import _ResponseModelDialog
+
+        QApplication.instance() or QApplication([])
+        for stored in (False, True):
+            dialog = _ResponseModelDialog("line", "gap", {"slant_correction": stored})
+            self.assertIs(dialog.settings()["slant_correction"], stored)
+            dialog.slant_correction.setChecked(not stored)
+            self.assertIs(dialog.settings()["slant_correction"], not stored)
+            dialog.deleteLater()
+
+    def test_nose_azimuth_field(self):
+        from GRIM_Backend.assembly.panel import FeatureAssemblyPanel
+
+        app = QApplication.instance() or QApplication([])
+        panel = FeatureAssemblyPanel()
+        self.addCleanup(app.processEvents)
+        self.addCleanup(panel.deleteLater)
+        panel._pull_values()
+        self.assertIsNone(panel.model.values.nose_azimuth_deg)
+        panel.nose_azimuth.setText("90")
+        panel._pull_values()
+        self.assertEqual(panel.model.values.nose_azimuth_deg, 90.0)
+        with tempfile.TemporaryDirectory() as folder:
+            panel.recipe_name_edit.setText("study")
+            panel.recipe_variant_edit.setText("a")
+            path = panel.save_recipe_path(Path(folder) / "study.assembly.json")
+            panel.nose_azimuth.setText("0")
+            panel.load_recipe_path(path, refresh=False)
+        self.assertEqual(panel.nose_azimuth.text(), "90")
+        panel.nose_azimuth.setText("north")
+        with self.assertRaisesRegex(ValueError, "Nose azimuth"):
+            panel._pull_values()
+
+
+if __name__ == "__main__":
+    unittest.main()

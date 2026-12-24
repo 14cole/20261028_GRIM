@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
 """Triangulated platform surfaces for feature placement and shadowing."""
 
-import math
 from pathlib import Path
-from typing import Tuple
 
 import numpy as np
+
+from ghost_backend.geometry.triangle_tree import TriangleTree
 
 
 def _mesh_extent(triangles):
@@ -137,7 +137,7 @@ def _closest_on_segments(point, starts, ends):
 class TriangleSurface:
     """Exact closest-point/face-normal queries on a triangle surface."""
 
-    def __init__(self, triangles, *, flip_normals=False, triangle_chunk=32768):
+    def __init__(self, triangles, *, flip_normals=False):
         self.triangles = np.asarray(triangles, dtype=float)
         if self.triangles.ndim != 3 or self.triangles.shape[1:] != (3, 3):
             raise ValueError("triangles must have shape (n, 3, 3).")
@@ -154,20 +154,10 @@ class TriangleSurface:
             raise ValueError("triangle surface contains a degenerate triangle.")
         sign = -1.0 if bool(flip_normals) else 1.0
         self.face_normals = sign * raw / magnitude[:, None]
-        self.triangle_chunk = max(1, int(triangle_chunk))
         self.centroids = np.mean(self.triangles, axis=1)
-        self.centroid_radius = np.max(
-            np.linalg.norm(
-                self.triangles - self.centroids[:, None, :], axis=2
-            ),
-            axis=1,
-        )
-        self.max_centroid_radius = float(np.max(self.centroid_radius))
-        try:
-            from scipy.spatial import cKDTree
-            self._centroid_tree = cKDTree(self.centroids)
-        except ImportError:
-            self._centroid_tree = None
+        from scipy.spatial import cKDTree
+        self._centroid_tree = cKDTree(self.centroids)
+        self._box_tree = TriangleTree(self.triangles)
         self._topology_report = None
 
     @property
@@ -217,7 +207,16 @@ class TriangleSurface:
         return distance, closest
 
     def nearest(self, points, *, normal_hints=None):
-        """Exact bounded batches of point/triangle queries, including normal ties."""
+        """Return distance, closest point, wound face normal, and facet index.
+
+        A point on a shared mesh edge has two or more equally valid incident
+        face normals.  ``normal_hints`` may provide one nonzero vector per
+        query; among faces tied at the exact closest distance, the returned
+        face is the one whose wound normal best aligns with that hint, then the
+        nearest one, then the lowest index.  This keeps a line or point
+        feature's explicitly supplied outward frame from being rejected merely
+        because triangle storage order owned the tie.
+        """
         query = np.atleast_2d(np.asarray(points, dtype=float))
         if query.ndim != 2 or query.shape[1] != 3 or not np.all(np.isfinite(query)):
             raise ValueError("surface query points must have shape (n,3) and be finite.")
@@ -233,156 +232,41 @@ class TriangleSurface:
         distances = np.empty(len(query))
         nearest = np.empty_like(query)
         indices = np.empty(len(query), dtype=int)
-        small = len(self.triangles) <= 32
-        batch_size = 1024 if small else 64
-        for start in range(0, len(query), batch_size):
-            batch = query[start:start + batch_size]
-            bh = None if hints is None else hints[start:start + len(batch)]
-            if small:
-                candidates = [np.arange(len(self.triangles))] * len(batch)
-            elif self._centroid_tree is not None:
-                _, seeds = self._centroid_tree.query(batch)
-                seed_squared, _ = self._closest_on_triangles(batch, self.triangles[seeds])
-                radii = np.sqrt(seed_squared) + self.max_centroid_radius
-                radii += 32*np.finfo(float).eps*np.maximum.reduce([
-                    np.ones(len(batch)), radii, np.linalg.norm(batch, axis=1)])
-                counts = self._centroid_tree.query_ball_point(batch, radii, return_length=True)
-                if np.sum(counts) > 65536:
-                    result = self._nearest_scalar(batch, normal_hints=bh)
-                    distances[start:start+len(batch)], nearest[start:start+len(batch)], _, indices[start:start+len(batch)] = result
-                    continue
-                candidates = self._centroid_tree.query_ball_point(batch, radii)
-            else:
-                result = self._nearest_scalar(batch, normal_hints=bh)
-                distances[start:start+len(batch)], nearest[start:start+len(batch)], _, indices[start:start+len(batch)] = result
-                continue
-            counts = np.asarray([len(row) for row in candidates], dtype=int)
-            triangle_ids = np.concatenate(candidates).astype(int, copy=False)
-            owners = np.repeat(np.arange(len(batch)), counts)
-            squared, closest = self._closest_on_triangles(batch[owners], self.triangles[triangle_ids])
-            minimum = np.minimum.reduceat(squared, np.r_[0, np.cumsum(counts)[:-1]])
-            if bh is None:
+        if not len(query):
+            return distances, nearest, self.face_normals[indices], indices
+
+        # Faces this close to the closest one count as tied with it.
+        tie = 256.0 * np.finfo(float).eps * np.maximum(
+            max(1.0, self.extent), np.linalg.norm(query, axis=1))
+        # The triangle with the nearest centroid bounds the distance tightly.
+        seeds = self._centroid_tree.query(query)[1]
+        bound = np.concatenate([
+            self._closest_on_triangles(query[part], self.triangles[seeds[part]])[0]
+            for part in self._parts(len(query))])
+        limits = (np.sqrt(bound) + 2.0 * tie) * (1.0 + 1e-12)
+        for owners, triangle_ids in self._box_tree.within(query, limits):
+            squared, closest = (np.concatenate(pieces) for pieces in zip(*(
+                self._closest_on_triangles(query[owners[part]], self.triangles[triangle_ids[part]])
+                for part in self._parts(len(owners)))))
+            first = np.flatnonzero(np.diff(owners, prepend=-1))
+            points_here = owners[first]
+            minimum = np.minimum.reduceat(squared, first)
+            if hints is None:
                 alignment = np.zeros(len(owners))
             else:
-                tolerance = 256*np.finfo(float).eps*np.maximum.reduce([
-                    np.ones(len(batch)), np.full(len(batch), self.extent), np.linalg.norm(batch, axis=1)])
-                eligible = squared <= minimum[owners] + tolerance[owners]**2
-                alignment = np.einsum('ij,ij->i', self.face_normals[triangle_ids], bh[owners])
-                alignment = np.where(eligible, alignment, -np.inf)
-            # Largest normal alignment, then exact distance and stable face ID.
-            order = np.lexsort((triangle_ids, squared, -alignment, owners))
-            chosen = order[np.r_[0, np.cumsum(counts)[:-1]]]
-            distances[start:start+len(batch)] = np.sqrt(minimum)
-            nearest[start:start+len(batch)] = closest[chosen]
-            indices[start:start+len(batch)] = triangle_ids[chosen]
+                alignment = np.einsum("ij,ij->i", self.face_normals[triangle_ids], hints[owners])
+                nearest_squared = np.repeat(minimum, np.diff(first, append=len(owners)))
+                alignment[squared > nearest_squared + tie[owners] ** 2] = -np.inf
+            chosen = np.lexsort((triangle_ids, squared, -alignment, owners))[first]
+            distances[points_here] = np.sqrt(minimum)
+            nearest[points_here] = closest[chosen]
+            indices[points_here] = triangle_ids[chosen]
         return distances, nearest, self.face_normals[indices], indices
 
-    def _nearest_scalar(
-        self, points, *, normal_hints=None
-    ) -> Tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray]:
-        """Return distance, closest point, wound face normal, and facet index.
-
-        A point on a shared mesh edge has two or more equally valid incident
-        face normals.  ``normal_hints`` may provide one nonzero vector per
-        query; among faces tied at the exact closest distance, the returned
-        face is the one whose wound normal best aligns with that hint.  This
-        keeps a line or point feature's explicitly supplied outward frame from
-        being rejected merely because triangle storage order owned the tie.
-        The closest-distance result remains unchanged.
-        """
-        query = np.atleast_2d(np.asarray(points, dtype=float))
-        if query.shape[1] != 3 or not np.all(np.isfinite(query)):
-            raise ValueError("surface query points must have shape (n,3) and be finite.")
-        hints = None
-        if normal_hints is not None:
-            hints = np.atleast_2d(np.asarray(normal_hints, dtype=float))
-            if hints.shape != query.shape or not np.all(np.isfinite(hints)):
-                raise ValueError(
-                    "normal_hints must contain one finite 3-vector per point."
-                )
-            hint_magnitude = np.linalg.norm(hints, axis=1)
-            if np.any(hint_magnitude <= 1.0e-12):
-                raise ValueError("normal_hints contains a zero-length vector.")
-            hints = hints / hint_magnitude[:, None]
-        best_distance_squared = np.full(len(query), np.inf)
-        best_point = np.empty_like(query)
-        best_index = np.full(len(query), -1, dtype=int)
-
-        for point_index, point in enumerate(query):
-            if self._centroid_tree is None:
-                possible = np.arange(len(self.triangles), dtype=int)
-            else:
-                _centroid_distance, seed_index = self._centroid_tree.query(point)
-                seed_distance, _seed_point = self._closest_on_triangles(
-                    point, self.triangles[[int(seed_index)]]
-                )
-
-
-                radius = math.sqrt(float(seed_distance[0])) + self.max_centroid_radius
-                radius += 32.0 * np.finfo(float).eps * max(
-                    1.0, radius, float(np.linalg.norm(point))
-                )
-                possible = np.asarray(
-                    self._centroid_tree.query_ball_point(point, radius), dtype=int
-                )
-            tied = []
-
-
-            tie_distance = 256.0 * np.finfo(float).eps * max(
-                1.0, self.extent, float(np.linalg.norm(point))
-            )
-            tie_distance_squared = tie_distance * tie_distance
-            for start in range(0, len(possible), self.triangle_chunk):
-                indices = possible[start:start + self.triangle_chunk]
-                triangle_distance, closest = self._closest_on_triangles(
-                    point, self.triangles[indices]
-                )
-                local_triangle = int(np.argmin(triangle_distance))
-                distance = float(triangle_distance[local_triangle])
-                if hints is None:
-                    if distance < best_distance_squared[point_index]:
-                        best_distance_squared[point_index] = distance
-                        best_index[point_index] = int(indices[local_triangle])
-                        best_point[point_index] = closest[local_triangle]
-                    continue
-
-                if distance < best_distance_squared[point_index]:
-                    best_distance_squared[point_index] = distance
-                tied = [
-                    candidate for candidate in tied
-                    if candidate[0]
-                    <= best_distance_squared[point_index] + tie_distance_squared
-                ]
-                tied_indices = np.flatnonzero(
-                    triangle_distance
-                    <= best_distance_squared[point_index] + tie_distance_squared
-                )
-                for local_index in tied_indices:
-                    facet_index = int(indices[int(local_index)])
-                    tied.append((
-                        float(triangle_distance[int(local_index)]),
-                        facet_index,
-                        closest[int(local_index)],
-                        float(self.face_normals[facet_index] @ hints[point_index]),
-                    ))
-
-            if hints is not None:
-
-
-                _distance, facet_index, closest_point, _alignment = max(
-                    tied, key=lambda candidate: (
-                        candidate[3], -candidate[0], -candidate[1]
-                    )
-                )
-                best_index[point_index] = facet_index
-                best_point[point_index] = closest_point
-
-        return (
-            np.sqrt(best_distance_squared),
-            best_point,
-            self.face_normals[best_index],
-            best_index,
-        )
+    @staticmethod
+    def _parts(count, size=16384):
+        """Slices small enough for the exact test to stay in the CPU cache."""
+        return [slice(start, start + size) for start in range(0, count, size)]
 
     def distance(self, points):
         return self.nearest(points)[0]

@@ -262,6 +262,7 @@ class VehicleBuilderMixin:
             self.flip_normals.setChecked(False)
             self.shadow.setChecked(False)
             self.shadow_bias.clear()
+            self.nose_azimuth.clear()
             self.skin_tol.setValue(values.skin_tol_m / UNIT_SCALE_M["inches"])
             self.phase_tol.setValue(values.skin_phase_tol_deg)
             self.normal_tol.setValue(values.normal_tol_deg)

@@ -33,8 +33,10 @@ def _stored_complex_sample(path, frequency, azimuth, elevation, cancel_check=lam
         _load_grim_sample,
         _canonical_3d_channel_indices,
         _require_linear_quantity,
+        in_assembly_polarization_basis,
     )
-    data = _load_grim_sample(path, frequency, azimuth, elevation, cancel_check)
+    data = in_assembly_polarization_basis(
+        _load_grim_sample(path, frequency, azimuth, elevation, cancel_check), "Inspector body")
     _require_linear_quantity(data, "Inspector body", "sigma_3d")
     channels, indices = _canonical_3d_channel_indices(data["polarizations"], "Inspector body")
     sample = np.asarray(data["_amp"][0, 0, 0, indices], complex)

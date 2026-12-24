@@ -47,8 +47,8 @@ body blocks from the radar (line of sight from the span line itself).
 OBLIQUE replaces the broadside section response by the solve at the reduced
 frequency f*cos(tilt), which is the exact transverse problem for a PEC section
 of infinite length; it is not valid for coated or dielectric sections.
-CORNERS adds a physical-optics estimate of the wing-root double bounce whose
-phase against the other terms is rough.
+CORNERS adds the physical-optics double bounce of the wing root, treating both
+faces as flat and perfectly conducting.
 PSI_TM_DEG / PSI_TE_DEG convert native version-2 B to 3-D electric fields
 (TM 180, TE 0 degrees). Explicit settings remain absolute coefficient rotations.
 This convention conversion does not remove finite-span or wing-body model error.
@@ -614,7 +614,9 @@ def _station_field(table_sets, solve_ghz, segment, normals, frequency_ghz,
 def _load_base(path):
     """Payload, complex field and channel indices of a coherent radar-frame GRIM."""
 
-    from ghost_backend.assembly.fields import RADAR_COMPONENT_FIELD_DOMAIN
+    from ghost_backend.assembly.fields import (
+        RADAR_COMPONENT_FIELD_DOMAIN, in_assembly_polarization_basis,
+    )
 
     with np.load(path, allow_pickle=False) as stored:
         # Read only the axes first: an oversized base is refused before its
@@ -663,6 +665,9 @@ def _load_base(path):
             f"{path}: field shape {amp.shape} does not match its "
             f"azimuth/elevation/frequency/polarization axes {expected}."
         )
+    payload["_amp"] = amp
+    payload = in_assembly_polarization_basis(payload, os.path.basename(str(path)))
+    amp = np.asarray(payload.pop("_amp"))
     channels = {}
     for name, aliases in (("vv", ("VV",)), ("hh", ("HH",)), ("vh", ("VH", "HV"))):
         for alias in aliases:
@@ -724,7 +729,8 @@ def expand_wing_sections(
     """
 
     from ghost_backend.assembly.fields import (
-        corner_amplitude, export_radar_grim, radar_frame_basis,
+        corner_amplitude, export_radar_grim, polarization_conversion_note,
+        radar_frame_basis,
     )
     from ghost_backend.io.grim import _save_grim_npz
 
@@ -789,6 +795,9 @@ def expand_wing_sections(
                 "dataset is chosen; the sections are added on its own grid."
             )
         base_payload, base_amp, channels = _load_base(body_path)
+        note = polarization_conversion_note(os.path.basename(body_path))
+        if note in str(base_payload.get("metadata_advisories_json", "")):
+            warnings.append(note)
         frequencies = [float(f) for f in base_payload["frequencies"]]
         azimuths = [float(a) for a in base_payload["azimuths"]]
         elevations = [float(e) for e in base_payload["elevations"]]
@@ -1019,7 +1028,7 @@ def expand_wing_sections(
                     corner["fold"], corner["n_wing"], corner["n_body"],
                     corner["face_width"], directions, frequency,
                     internal_phase_deg=corner.get("internal_phase_deg", 0.0),
-                    retro_halfwidth_deg=corner.get("retro_halfwidth_deg", 45.0),
+                    retro_halfwidth_deg=corner.get("retro_halfwidth_deg", 180.0),
                     occluder=occluder,
                 )
                 note = field.pop("warning", None)
@@ -1052,6 +1061,7 @@ def expand_wing_sections(
             "base": os.path.basename(body_path),
             "stations": descriptions,
             "corner_estimate_count": len(corner_entries),
+            "corner_model": "physical_optics_double_bounce" if corner_entries else None,
             "phase_mapping_deg": {"TM": float(psi_tm_deg), "TE": float(psi_te_deg)},
             "body_attitude_deg": attitude,
             "body_attitude_source": attitude_source,
