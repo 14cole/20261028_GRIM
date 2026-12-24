@@ -387,7 +387,6 @@ class ReportWorkflowMixin:
         self._thread.started.connect(self._worker.run)
         self._worker.done.connect(self._set_status)
         self._worker.done.connect(self._thread.quit)
-        self._worker.done.connect(self._worker.deleteLater)
         self._thread.finished.connect(self._thread.deleteLater)
         self._thread.finished.connect(self._export_thread_finished)
         self._thread.start()
