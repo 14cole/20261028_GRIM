@@ -59,15 +59,8 @@ def manufacturing_case_count(configs, setup, mode):
             1 + 2*p + (2**p if p <= 8 else 2) + setup['samples'])
 
 
-def _reflection_only(freqs, angle, layers, pol, *, prepared_properties, return_arrays):
-    """Skip the seven metrics that manufacturing scores and verification ignore."""
-    return {'metal_loss_db': compute_metal_loss_db_many(freqs, angle, layers, pol,
-                                                       prepared_properties=prepared_properties)}
-
-
 def manufacturing_response(layers, freqs, angles, pol, params, stop_requested):
-    return PreparedStudy(layers, freqs, angles, inverse_polarizations(pol), params, stop_requested,
-                         _reflection_only)
+    return PreparedStudy(layers, freqs, angles, inverse_polarizations(pol), params, stop_requested)
 
 
 def score_manufacturing(layers, freqs, angles, pol, params, scenarios, mode, target, stop_requested):

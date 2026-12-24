@@ -5,7 +5,7 @@ from unittest.mock import patch
 
 import numpy as np
 
-from ibc import inverse_kernel, robust_design
+from ibc import inverse_kernel, robust_design, tolerance_analysis
 from ibc.compute import InverseCandidate, LayerConfig, UncertaintyConfig
 from ibc.design_search import InverseSearchRequest, run_inverse_search, score_inverse_candidate
 from ibc.inverse_grid import DesignGrid
@@ -154,7 +154,9 @@ class VerificationWorkload(unittest.TestCase):
                         computed.append(len(frequencies))
                         return real(frequencies, *args, **kwargs)
 
-                    with patch.object(robust_design, 'compute_metal_loss_db_many', counted):
+                    # Per-layer trials are solved by PreparedStudy, scale cases here.
+                    with patch.object(robust_design, 'compute_metal_loss_db_many', counted), \
+                            patch.object(tolerance_analysis, 'compute_metal_loss_db_many', counted):
                         self.verify(layers, uncertainty, continuous=continuous)
                     params = robust_design.parameters_from_layers(layers) if name == 'per layer' else []
                     setup = validate_robust_setup(self.SETUP)
@@ -166,6 +168,7 @@ class VerificationWorkload(unittest.TestCase):
 
     def test_limit_applies_before_any_response(self):
         with patch.object(robust_design, 'MAX_VERIFICATION_POINTS', 100), \
+                patch.object(tolerance_analysis, 'compute_metal_loss_db_many', side_effect=AssertionError), \
                 patch.object(robust_design, 'compute_metal_loss_db_many', side_effect=AssertionError):
             with self.assertRaisesRegex(ValueError, 'the limit is 100'):
                 self.verify([bulk(3 - 0.2j)], OFF)

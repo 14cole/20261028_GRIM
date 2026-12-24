@@ -14,7 +14,8 @@ from pathlib import Path
 
 import numpy as np
 
-from .compute import (INCH_TO_M, prepare_layer_properties_many, compute_angle_metrics_many,
+from .compute import (INCH_TO_M, prepare_layer_properties_many, prepare_layer_wave_terms_many,
+                      compute_metal_loss_db_many,
                       validate_sweep_coverage, make_frequency_sweep, make_sweep)
 from .io import MATERIAL_SINGULAR_TOL
 from .sweep_admission import validate_grid
@@ -23,6 +24,11 @@ from .tolerance_config import PARAMETERS, layer_parameters, validate_setup, vali
 
 from .tolerance_config import StopToleranceAnalysis
 from .requirements import REQUIREMENT_TOL_DB, requirement_margin
+
+
+# Bound on cached nominal wave terms; larger studies recompute them per trial.
+WAVE_CACHE_BYTES = 64 * 1024 * 1024
+_WAVE_TERM_BYTES = 64  # four complex values per layer and operating point
 
 
 def effective_material_hash(layers, properties):
@@ -123,8 +129,16 @@ def sampled_deviations(parameters, samples, seed, batch_size=64):
 
 
 class PreparedStudy:
+    """PEC reflection of one stack under repeated small changes.
+
+    Material interpolation is done once, and so are the wave terms of every
+    layer whose material stays nominal. ``compute_metrics`` optionally replaces
+    the reflection solver; it receives the arguments of
+    ``compute_angle_metrics_many`` and returns a ``metal_loss_db`` entry.
+    """
+
     def __init__(self, layers, frequencies, angles, polarizations, parameters,
-                 stop_requested=lambda: False, compute_metrics=compute_angle_metrics_many):
+                 stop_requested=lambda: False, compute_metrics=None):
         validate_grid(len(frequencies), len(angles), label="Sensitivity",
                       metric_count=2, retained_grids=2 * len(polarizations),
                       layer_count=len(layers),
@@ -139,6 +153,9 @@ class PreparedStudy:
                     validate_sweep_coverage(frequencies, layer.table_90deg, 'Sensitivity directional material')
         self.properties = [None if p is None else tuple(np.asarray(v, dtype=complex) for v in p)
                            for p in prepare_layer_properties_many(frequencies, layers)]
+        self._waves = {}
+        self._cache_waves = (_WAVE_TERM_BYTES * len(frequencies) * len(angles) * len(polarizations)
+                             * len(layers) <= WAVE_CACHE_BYTES)
         self.widths = []
         for p in parameters:
             layer = layers[p.layer]
@@ -173,9 +190,27 @@ class PreparedStudy:
                 if np.any(closest <= MATERIAL_SINGULAR_TOL):
                     raise ValueError(f'Layer {i+1}: {name} tolerance support includes a singular medium; reduce its bounds.')
 
+    def wave_terms(self, pol, angle, changed=()):
+        """Prepared terms for nominal materials, except ``changed`` layers.
+
+        ``changed`` maps a layer index to its property arrays. Thickness and
+        sheet resistance are not part of the terms, so they may differ freely.
+        """
+        terms = self._waves.get((pol, angle))
+        if terms is None:
+            terms = prepare_layer_wave_terms_many(self.freqs, angle, self.layers, pol,
+                                                  prepared_properties=self.properties)
+            if self._cache_waves:
+                self._waves[pol, angle] = terms
+        if changed:
+            terms = list(terms)
+            for i, props in changed.items():
+                terms[i], = prepare_layer_wave_terms_many(
+                    self.freqs, angle, [self.layers[i]], pol, prepared_properties=[props])
+        return terms
+
     def response(self, deviations):
         layers = [replace(layer) for layer in self.layers]
-        props = list(self.properties)
         changed = {}
         for p, width, delta in zip(self.params, self.widths, deviations):
             if delta == 0:
@@ -187,19 +222,24 @@ class PreparedStudy:
                 layers[p.layer].sheet_resistance += shift
             else:
                 if p.layer not in changed:
-                    changed[p.layer] = [v.copy() for v in props[p.layer]]
+                    changed[p.layer] = [v.copy() for v in self.properties[p.layer]]
                 component = changed[p.layer][0 if p.key.startswith('eps') else 1]
                 if p.key.endswith('real'): component.real += shift
                 else: component.imag += shift
-        for i, values in changed.items():
-            props[i] = values
+        props = [changed.get(i, values) for i, values in enumerate(self.properties)]
         response = np.empty((len(self.pols), len(self.angles), len(self.freqs)))
         for pi, pol in enumerate(self.pols):
             for ai, angle in enumerate(self.angles):
                 if self.stop_requested():
                     raise StopToleranceAnalysis()
-                response[pi, ai] = self.compute_metrics(self.freqs, angle, layers, pol,
-                                                       prepared_properties=props, return_arrays=True)['metal_loss_db']
+                if self.compute_metrics is None:
+                    response[pi, ai] = compute_metal_loss_db_many(
+                        self.freqs, angle, layers, pol, prepared_properties=props,
+                        prepared_wave_terms=self.wave_terms(pol, angle, changed))
+                else:
+                    response[pi, ai] = self.compute_metrics(
+                        self.freqs, angle, layers, pol,
+                        prepared_properties=props, return_arrays=True)['metal_loss_db']
         if not np.all(np.isfinite(response)):
             raise ValueError('A tolerance trial produced non-finite reflection.')
         return response
@@ -223,7 +263,7 @@ def crossing_brackets(offsets, margins):
 
 
 def run_tolerance_study(layers, layer_configs, setup, *, stop_requested=lambda: False,
-                        progress=lambda *_: None, compute_metrics=compute_angle_metrics_many):
+                        progress=lambda *_: None, compute_metrics=None):
     setup = validate_setup(setup)
     params = parameters_from_layers(layer_configs)
     freqs, angles, pols = study_grid(setup)
