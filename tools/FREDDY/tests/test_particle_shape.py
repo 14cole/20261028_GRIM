@@ -4,9 +4,9 @@ import unittest
 
 import numpy as np
 
-from ibc.compute import (MIX_RULES, MaterialTable, MixComponent, combine_mix,
+from ibc.compute import (MIX_RULES, MaterialTable, MixComponent, UncertaintyConfig, combine_mix,
                          mix_material_tables, mix_model_advisories)
-from ibc.design_search import build_mix_display
+from ibc.design_search import MixSearchRequest, build_mix_display, run_mix_search
 from ibc.particle_shape import (FIBRE, FLAKE, IN_PLANE, RANDOM, SPHERES, ParticleShape, bruggeman,
                                 component_shape, depolarization_factor, maxwell_garnett, shape_fields)
 
@@ -102,6 +102,30 @@ class Bruggeman(unittest.TestCase):
                 got = one(bruggeman, (host, filler), [1 - f, f], shapes)
                 self.assertLess(abs(got - inside[0]), 1e-7*abs(got))
 
+    def test_lossless_metal_like_filler_is_the_limit_of_small_loss(self):
+        """Real roots then sit exactly on the edge of the allowed half-plane."""
+        self.assertLess(abs(one(bruggeman, (2.436, -39.29), [0.847, 0.153], [SPHERES, ParticleShape(FLAKE, 77.7)])
+                            - (-0.204814 - 2.152691j)), 2e-3)
+        rng, worst = np.random.default_rng(1), 0.0
+        for _ in range(300):
+            host, filler, f = rng.uniform(1, 10), -10**rng.uniform(0, 2), rng.uniform(0.02, 0.98)
+            shape = ParticleShape(FLAKE if rng.random() < 0.5 else FIBRE, 10**rng.uniform(0.3, 3))
+            terms = [(share*w, n, z) for z, share, s in ((host, 1 - f, SPHERES), (filler - 1e-9j*abs(filler), f, shape))
+                     for w, n in s.factors()]
+            poly = np.zeros(1, complex)
+            for i, (share, _n, z) in enumerate(terms):
+                product = share*np.array([-1, z])
+                for j, (_s, n, other) in enumerate(terms):
+                    if j != i:
+                        product = np.polymul(product, [1 - n, n*other])
+                poly = np.polyadd(poly, product)
+            roots = np.roots(poly)
+            inside = roots[roots.imag < 0]
+            if len(inside) == 1:
+                got = one(bruggeman, (host, filler), [1 - f, f], [SPHERES, shape])
+                worst = max(worst, abs(got - inside[0])/abs(inside[0]))
+        self.assertLess(worst, 1e-3)
+
     def test_conducting_flakes_connect_at_the_analytic_threshold(self):
         flakes = ParticleShape(FLAKE, 50)
         mean = sum(w/n for w, n in flakes.factors())
@@ -166,6 +190,24 @@ class Recipes(unittest.TestCase):
             build_mix_display(flat, 'maxwell-garnett', 0.05, [2.0, 10.0, 18.0], performance=performance)
         display = build_mix_display(flat, 'maxwell-garnett', 0.05, [2.0, 10.0, 18.0])
         self.assertEqual(display['shapes'], ['Material 2: flakes 40:1, in the layer plane'])
+        self.assertTrue(display['normal_incidence_only'])
+        random = build_mix_display(self.components(ParticleShape(FLAKE, 40)), 'bruggeman', 0.05, [2.0, 10.0])
+        self.assertFalse(random['normal_incidence_only'])
+
+    def test_search_names_the_reason_when_no_recipe_can_work(self):
+        def component(name, **shape):
+            return dict(file=name, parts=50.0, min=0.0, max=100.0, density=0.0, units='volume_percent', **shape)
+        request = MixSearchRequest(
+            uncertainty_cfg=UncertaintyConfig(False, 0, 0, 0),
+            comp_snapshot=[component('a'), component('b', shape=FLAKE, aspect=40.0, orientation=IN_PLANE)],
+            target_freqs=[2.0, 10.0], rule_norm='bruggeman', property_mode=True, performance_mode=False,
+            target=dict(freqs=[2.0, 10.0], eps=[5 + 0j]*2, mu=[2 + 0j]*2, w_eps=1.0, w_mu=1.0), thickness_in=0.05,
+            performance_config=None, score_mode='worst', search_seed=1, lower=[0.0, 0.0], upper=[1.0, 1.0],
+            max_evals=20, top_n=3, refine=False, prop_desc='', target_desc='', numpy_available=True)
+        scored = []
+        with self.assertRaisesRegex(ValueError, 'Maxwell-Garnett or random'):
+            run_mix_search(request, read_table=lambda path: table(3), progress=lambda *args: scored.append(args))
+        self.assertEqual(scored, [])
 
     def test_recipe_fields_round_trip(self):
         self.assertEqual(component_shape({}), SPHERES)

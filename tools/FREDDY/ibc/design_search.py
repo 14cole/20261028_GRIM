@@ -6,7 +6,7 @@ the caller supplies cancellation, progress, and optional evaluation adapters.
 from __future__ import annotations
 
 from .mix_analysis import build_mix_display, check_aligned_angles, evaluate_mix_performance
-from .particle_shape import component_shape
+from .particle_shape import BRUGGEMAN_ALIGNED, component_shape
 from dataclasses import dataclass
 try:
     import numpy as np
@@ -23,6 +23,7 @@ from .compute import (
     InverseCandidate,
     LayerConfig,
     LoadedLayer,
+    MIX_RULE_BRUGGEMAN,
     MIX_RULE_LABELS,
     MaterialTable,
     MixCandidate,
@@ -588,6 +589,10 @@ def run_mix_search(request: MixSearchRequest, *, evaluate_performance=evaluate_m
 
     def fraction_key(values):
         return tuple(round(value, 10) for value in values)
+
+    if rule_norm == MIX_RULE_BRUGGEMAN and any(shape.in_plane for shape in shapes):
+        # Every recipe would fail for this reason, and the search only counts failures.
+        raise ValueError(BRUGGEMAN_ALIGNED)
 
     def proposals():
         # Bound duplicate bookkeeping and score immediately; a large requested

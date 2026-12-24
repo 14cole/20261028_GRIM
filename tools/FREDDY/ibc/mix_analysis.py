@@ -173,6 +173,8 @@ def build_mix_display(
         "advisories": mix_model_advisories(rule, fractions, shapes),
         "shapes": [f"{names[i]}: {shape.label()}"
                    for i, shape in shaped_components(rule, fractions, shapes)],
+        "normal_incidence_only": any(
+            shape.in_plane for _i, shape in shaped_components(rule, fractions, shapes)),
         "comparison_frequency": midpoint,
         "model_comparison": comparison,
     }

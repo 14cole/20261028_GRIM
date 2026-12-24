@@ -1,7 +1,7 @@
 """Run-owned plot data and metrics, independent of editable GUI controls."""
 from __future__ import annotations
 
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 import hashlib
 from pathlib import Path
 
@@ -27,6 +27,8 @@ class SweepResult:
     files: list = field(default_factory=list)
     file_hashes: list = field(default_factory=list)
     summary: str = ''
+    notice: str = ''  # shown with the plots, not only in Run details
+    bounded: SweepResult | None = None  # the rows with tolerance bounds, when only some have them
     layers: list = field(default_factory=list)
 
 
@@ -45,21 +47,28 @@ def reflection_from_impedance(impedance):
 
 
 def impedance_result(frequencies, capture, metrics, backing, context):
+    """Results for the exported rows, with tolerance bounds when calculated.
+
+    Rows added for interpolation have no bounds. The bounded rows are then a
+    second result in ``bounded``.
+    """
     import numpy as np
-    nominal = np.asarray(capture['nominal'], dtype=complex)
-    cases = np.asarray(capture['cases'], dtype=complex)
-    reflection = reflection_from_impedance(cases)
+    nominal = np.asarray(capture['nominal'], dtype=complex)[:, None]
+    grids = {key: np.asarray(value)[:, None] for key, value in metrics.items()}
+    result = SweepResult(list(frequencies), [0.], 'Normal incidence', context, {'TE': grids},
+                         backing=backing, impedance=nominal)
+    if 'impedance_bounds' not in capture:
+        return result
+    rows, part = capture['rows'], result
+    if len(rows) < len(result.frequencies):
+        part = result.bounded = replace(
+            result, frequencies=[result.frequencies[i] for i in rows], impedance=nominal[rows],
+            metrics={'TE': {key: grid[rows] for key, grid in grids.items()}})
     key = 'metal_loss_db' if backing == 'pec' else 'air_loss_db'
-    reflection_low, reflection_high = capture.get('reflection_bounds',
-                                                  (reflection.min(axis=0), reflection.max(axis=0)))
-    lower = {key: np.asarray(reflection_low)[:, None]}
-    upper = {key: np.asarray(reflection_high)[:, None]}
-    return SweepResult(list(frequencies), [0.], 'Normal incidence', context,
-                       {'TE': {k: np.asarray(v)[:, None] for k, v in metrics.items()}},
-                       backing=backing, lower={'TE': lower}, upper={'TE': upper},
-                       impedance=nominal[:, None], impedance_bounds=capture.get('impedance_bounds', {
-                           'real_min': cases.real.min(axis=0), 'real_max': cases.real.max(axis=0),
-                           'imag_min': cases.imag.min(axis=0), 'imag_max': cases.imag.max(axis=0)}))
+    low, high = capture['reflection_bounds']
+    part.lower, part.upper = {'TE': {key: low[:, None]}}, {'TE': {key: high[:, None]}}
+    part.impedance_bounds = capture['impedance_bounds']
+    return result
 
 
 def extra_polarization(compute_grid, uncertainty):

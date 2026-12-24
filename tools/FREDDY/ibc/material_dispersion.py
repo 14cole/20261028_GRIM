@@ -26,6 +26,8 @@ EPSILON, MU = 'epsilon', 'mu'
 SYMBOLS = {EPSILON: 'ε', MU: 'μ'}
 FLOORS = {EPSILON: 1.0, MU: 0.0}  # smallest passive high-frequency value
 CONSISTENT, BORDERLINE, INCONSISTENT = 'consistent', 'borderline', 'inconsistent'
+UNDECIDED = 'undecided'  # a mismatch that a too coarse frequency step can explain
+COARSE_BEND = 0.1  # distance of a row from the line between its neighbours, relative to the largest value
 MIN_ROWS = 5
 
 DEBYE, LORENTZ, MIXED = 'debye', 'lorentz', 'mixed'
@@ -44,6 +46,11 @@ def _arrays(freq_ghz, values):
 
 # --- Causality ---------------------------------------------------------------
 
+def _percent(ratio):
+    value = round(100*ratio, 4)
+    return f'{value:.2g}%' if value < 99.5 else f'{value:.0f}%'
+
+
 @dataclass(frozen=True)
 class CausalityCheck:
     """``expected_real`` is the closest real part that the loss allows."""
@@ -54,6 +61,7 @@ class CausalityCheck:
     mismatch: np.ndarray  # |measured - expected| / |value|
     gain_rows: int
     verdict: str
+    bend: float = 0.0  # largest distance of a row from the line between its neighbours, relative to the largest value
 
     @property
     def rms(self) -> float:
@@ -67,12 +75,16 @@ class CausalityCheck:
     def text(self) -> str:
         name = SYMBOLS[self.quantity]
         worst, at = self.worst
-        numbers = f'{100*self.rms:.2g}% rms, {100*worst:.2g}% at {at:g} GHz'
+        numbers = f'{_percent(self.rms)} rms, {_percent(worst)} at {at:g} GHz'
         if self.verdict == CONSISTENT:
             lead = f'{name}: consistent with a passive, causal material ({numbers}).'
         elif self.verdict == BORDERLINE:
             lead = (f'{name}: small mismatch ({numbers}). Typical of measurement error, or of a resonance '
                     'narrower than the frequency step.')
+        elif self.verdict == UNDECIDED:
+            lead = (f'{name}: cannot tell ({numbers}). One row lies {_percent(self.bend)} of the largest value '
+                    'away from the line between its neighbours, so the frequency step may be too coarse to show a '
+                    'resonance. Use a finer step, or check the rows for errors.')
         elif self.rms <= 0.05:
             lead = (f'{name}: rows near {at:g} GHz do not fit the rest ({numbers}). Check them for errors, '
                     'noise, or a resonance narrower than the frequency step.')
@@ -124,6 +136,7 @@ def check_causality(freq_ghz, values, quantity=EPSILON) -> CausalityCheck:
     """Compare the real part with the closest one that the loss allows."""
     f, z = _arrays(freq_ghz, values)
     gain_rows = int(np.sum(z.imag > 1e-9*np.abs(z)))
+    bend = float(np.max(np.abs(z[1:-1] - (z[:-2] + z[2:])/2))/max(float(np.max(np.abs(z))), 1e-300))
     low, high = _outside_nodes(f)
     nodes, loss = np.concatenate((low, f, high)), -z.imag
     inside = slice(low.size, low.size + f.size)
@@ -147,7 +160,9 @@ def check_causality(freq_ghz, values, quantity=EPSILON) -> CausalityCheck:
     rms, worst = math.sqrt(np.mean(mismatch**2)), mismatch.max()
     verdict = (INCONSISTENT if rms > 0.05 or worst > 0.15 else
                BORDERLINE if rms > 0.02 or worst > 0.06 else CONSISTENT)
-    return CausalityCheck(quantity, f, expected, mismatch, gain_rows, verdict)
+    if verdict == INCONSISTENT and rms > 0.05 and bend > COARSE_BEND:
+        verdict = UNDECIDED
+    return CausalityCheck(quantity, f, expected, mismatch, gain_rows, verdict, bend)
 
 
 # --- Debye / Lorentz ---------------------------------------------------------
@@ -183,6 +198,7 @@ class DispersionFit:
     worst: float
     worst_ghz: float
     band: tuple[float, float] = field(default=(0.0, 0.0))
+    loss_error: float = 0.0  # rms error of the imaginary part, relative to its own rms
 
     def __call__(self, freq_ghz) -> np.ndarray:
         f = np.asarray(freq_ghz, dtype=float)
@@ -198,7 +214,8 @@ class DispersionFit:
 
     def text(self) -> str:
         name = SYMBOLS[self.quantity]
-        lines = [f'{name}: fit error {100*self.rms:.2g}% rms, {100*self.worst:.2g}% at {self.worst_ghz:g} GHz',
+        lines = [f'{name}: fit error {_percent(self.rms)} rms, {_percent(self.worst)} at {self.worst_ghz:g} GHz; '
+                 f'loss alone {_percent(self.loss_error)} rms',
                  f'  {name}∞ = {self.constant:.6g}']
         for i, term in enumerate(self.terms, 1):
             if term.kind == DEBYE:
@@ -212,6 +229,9 @@ class DispersionFit:
             lines.append(line)
         if self.conduction:
             lines.append(f'  Conductivity = {self.conductivity:.4g} S/m')
+        if self.loss_error > 0.2:
+            lines.append('  The loss is fitted poorly. If it matters, lower the fit error target or choose more '
+                         'terms.')
         return '\n'.join(lines)
 
 
@@ -348,8 +368,10 @@ def fit_dispersion(freq_ghz, values, quantity=EPSILON, *, kind=MIXED, count=None
                         float(amounts[1]*f[0]) if conduction else 0.0, 0.0, 0.0, 0.0, (float(f[0]), float(f[-1])))
     miss = np.abs(fit(f) - z)/np.maximum(np.abs(z), 1e-6)
     i = int(np.argmax(miss))
+    loss = float(np.linalg.norm(z.imag))
+    loss_error = float(np.linalg.norm(fit(f).imag - z.imag))/loss if loss > 0 else 0.0
     return DispersionFit(quantity, fit.constant, terms, fit.conduction, float(np.sqrt(np.mean(miss**2))),
-                         float(miss[i]), float(f[i]), fit.band)
+                         float(miss[i]), float(f[i]), fit.band, loss_error)
 
 
 def fitted_table(eps_fit: DispersionFit, mu_fit: DispersionFit, freq_ghz) -> MaterialTable:

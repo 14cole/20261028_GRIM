@@ -98,6 +98,18 @@ class BlockKernel(unittest.TestCase):
         self.assertAlmostEqual(rows[0, 0], 10.0, places=9)
 
 
+class LongStacks(unittest.TestCase):
+    def test_many_conductive_layers_match_the_cascade_solver(self):
+        for name, repeated in (('sheet', LayerConfig(0.0, False, '', '', 0.0, is_sheet=True, sheet_resistance=1.0)),
+                               ('foil', bulk(1 - 1e8j))):
+            for pairs in (1, 2, 60, 400):  # 400 pairs overflowed without rescaling
+                with self.subTest(name, pairs=pairs):
+                    layers = [bulk(4 - 0.1j, count=3), *[repeated, bulk(3 - 0.05j)]*pairs]
+                    _, _, rows = search(request(layers))
+                    _, _, expected = search(request(layers, vectorised=False))
+                    np.testing.assert_allclose(rows, expected, rtol=0, atol=1e-9)
+
+
 class RequirementRoundOff(unittest.TestCase):
     """A lossless PEC-backed stack reflects 0 dB, plus or minus rounding."""
     TOLERANCES = {'thickness': {'bound': 5.0}, 'eps_real': {'bound': 5.0}}

@@ -180,9 +180,11 @@ scales ε still passes. The levels are:
 | Consistent | up to 2% rms and 6% at any row |
 | Small mismatch | up to 5% rms and 15% at any row |
 | Failure | above that |
+| Cannot tell | above 5% rms, but the rows are too far apart to follow the curve |
 
 At least five frequencies are needed. A resonance narrower than the frequency
-step also shows a mismatch, because its loss peak is not resolved.
+step also shows a mismatch, because its loss peak is not resolved. Use a finer
+step when the check cannot tell.
 
 ### Debye and Lorentz fits
 
@@ -196,7 +198,9 @@ Debye terms (relaxation frequency `fr`) describe broad relaxation. Lorentz terms
 (resonance `f0`, full width `w`) describe resonances. All strengths, widths and
 the optional conductivity are non-negative and ε∞ is at least 1, so every fit is
 passive and causal. **Automatic** adds up to four terms until the relative rms
-error reaches the target, and stops when more terms no longer help.
+error reaches the target, and stops when more terms no longer help. That error is
+relative to |ε| or |μ|, so in a low-loss material it says little about the loss.
+The report therefore gives the error of the loss alone as well.
 
 Use a fit to smooth noisy data, to fill gaps, or to describe a material with a few
 numbers. **Save fit** writes the data frequencies or any start, stop and step. A
@@ -230,10 +234,18 @@ branch fits almost as well. Enter the branch yourself in that case, or measure a
 thinner sample. The frequency step must be fine enough that the phase changes by
 less than 180° between rows.
 
-Results use `e^(+jωt)`, like Touchstone files. If the S21 phase rises with
-frequency, the file uses `e^(−iωt)`: select that option. Noise can make a
-low-loss sample look like a source; saving sets those values to zero loss and
-reports how many and how large they were.
+Results use `e^(+jωt)`, like Touchstone files. FREDDY notes when the phase
+through the sample rises with frequency. That is correct near a strong resonance,
+for example in a magnetic absorber. In any other sample it means that the file
+uses `e^(−iωt)` (select that option) or that the thickness or distances are wrong.
+
+FREDDY also notes rows that show gain, which a passive sample cannot have. Gain
+above the assumed S-parameter error usually means a wrong phase branch,
+thickness or time convention. Smaller gain is normal noise in a low-loss sample;
+saving sets it to zero loss and reports how many values and how large they were.
+
+S12 and S22 columns that hold only zeros, as in a one-way measurement, are left
+out of the average. A note says so, and another appears when S12 and S21 differ.
 
 ## Portable project files
 
@@ -289,13 +301,14 @@ sampled every 0.5 GHz can be off by more than 1 in reflection coefficient. By
 default, PEC-backed Impedance and IBC Batch exports therefore add rows where
 the interpolated normal-incidence reflection coefficient would differ from the
 stack by more than 0.01. The requested rows are always kept unchanged, smooth
-absorbers usually gain no rows, and the result message states how many rows
-were added and the error before and after. Clear **Add frequency rows where
+absorbers usually gain no rows, and a note above the Results plots states how
+many rows were added and the error before and after. Clear **Add frequency rows where
 interpolation would change the reflection** to export only the requested rows.
 Each interval is tested at seven points, so an extremely narrow resonance far
 inside a coarse step can still be missed. An unresolved interval (a nearly
-lossless resonance or the 20,000-row limit) is reported. Impedance plots and the
-uncertainty file use the exported rows; summary averages use the requested ones.
+lossless resonance or the 20,000-row limit) is reported there too. Impedance
+plots, bandwidths and extremes use the exported rows. Averages and tolerance
+bounds use the requested ones.
 
 Uncertainty envelope estimates are written to a separate `_uncertainty.csv` analysis file
 so the nominal file remains directly readable by GHOST. The seed envelope is the
@@ -304,7 +317,9 @@ plus 9 evenly spaced points along each scale axis across `[-δ, +δ]` (the other
 two scales nominal). Impedance exports and plots additionally refine sampled
 axis extrema and susceptance zero crossings at each frequency. This catches
 narrow impedance resonances between seed points; resistance, reactance and
-reflection extrema are searched on both sides. Refinement is capped at 1,024
+reflection extrema are searched on both sides. If the tolerance range includes an
+infinite impedance, no bounds exist: the nominal file is still written and a note
+gives the reason. Refinement is capped at 1,024
 additional evaluations per frequency; the report identifies incomplete searches.
 One scale per axis applies to all layers together (fully correlated).
 Off-axis interior extrema and unbracketed resonances can still be missed:
@@ -637,7 +652,8 @@ grid order, making identical runs reproducible without a random seed.
 - The two-axis files do not measure out-of-plane properties. Directional layers
   therefore support oblique incidence only for TE, and only when both files have
   permeability within 0.02 of 1 at the requested frequencies. Normal incidence
-  is unrestricted.
+  is unrestricted. A permeability tolerance scales every direction of such a
+  layer alike, including the out-of-plane one that was not measured.
 - Air-backed impedance is a planar analysis result, not generally a valid
   one-sided boundary condition for a closed transmitting body.
 - Effective-medium rules are morphology-dependent approximations. The GUI

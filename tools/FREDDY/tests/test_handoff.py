@@ -65,6 +65,17 @@ class RefinedRows(unittest.TestCase):
         self.assertEqual(refine_impedance_rows(SWEEP, solver(layers)).frequencies, SWEEP)
         self.assertEqual(refine_impedance_rows([5.0], solver(layers)).frequencies, [5.0])
 
+    def test_long_sweeps_are_solved_in_parts(self):
+        frequencies = make_frequency_sweep(2, 18, 0.0002)
+        sizes, solve = [], solver([slab(8 - 2j, 1.5 - 0.5j, 0.09)])
+
+        def counted(f):
+            sizes.append(len(f))
+            return solve(f)
+        rows = refine_impedance_rows(frequencies, counted)  # one call was above the solver's memory limit
+        self.assertEqual(rows.frequencies, frequencies)
+        self.assertLessEqual(max(sizes), len(frequencies))
+
     def test_row_limit_splits_the_worst_intervals_and_reports_the_rest(self):
         layers = [slab(4 - 0.01j, inches=2)]
         rows = refine_impedance_rows(SWEEP, solver(layers), max_added=5)
@@ -140,6 +151,9 @@ class Exports(unittest.TestCase):
         self.assertLessEqual(report['export_rows_reflection_error_max'], ROW_TOLERANCE)
         self.assertGreater(report['export_added_rows'], 0)
         self.assertIn('row(s) that the export adds', coating_report_text(report))
+        off = assess_scalar_coating(SWEEP, self.layers, angles=(0.0,), refine_rows=False)
+        self.assertIn('adding rows is switched off', coating_report_text(off))
+        self.assertNotIn('that the export adds', coating_report_text(off))
 
 
 if __name__ == '__main__':

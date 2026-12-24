@@ -25,6 +25,11 @@ from .table_conversion import TableOptions, number, suggest_column, table_rows
 
 FREQUENCY_TO_GHZ = {'hz': 1e-9, 'khz': 1e-6, 'mhz': 1e-3, 'ghz': 1.0, 'thz': 1e3}
 MAX_BRANCH = 200
+NOT_MEASURED = 1e-6  # -120 dB, below any network analyser
+UNEVEN = 0.05  # largest |difference| expected between the two directions
+RISING = ('The phase through the sample rises with frequency. Near a strong magnetic or dielectric resonance that is '
+          'correct. Otherwise the file uses the other time convention (change the e^(−iωt) option), or the thickness '
+          'or distances are wrong. Compare ε and μ with rough expected values before using them.')
 CSV_HELP = ('An S-parameter CSV needs a frequency column with its unit (such as frequency_ghz) and '
             'S11 and S21 as s11_real, s11_imag, or s11_db, s11_deg, or s11_mag, s11_deg. '
             'S12 and S22 are optional. File Converter can rename columns.')
@@ -248,6 +253,17 @@ def extract(data: SParameters, setup: SampleSetup) -> Extraction:
     k0, kc, beta0 = _wavenumbers(f, setup.cutoff_ghz)
     notes = []
     s = {name: getattr(data, name) for name in ('s11', 's21', 's12', 's22')}
+    if setup.average:
+        empty = [name for name in ('s12', 's22') if s[name] is not None and np.max(np.abs(s[name])) <= NOT_MEASURED]
+        if empty:
+            notes.append(f'{" and ".join(name.upper() for name in empty)} hold only zeros, as in a one-way '
+                         'measurement, and were left out of the average.')
+            s.update(dict.fromkeys(empty))
+        if s['s12'] is not None:
+            uneven = float(np.max(np.abs(s['s12'] - s['s21'])))
+            if uneven > UNEVEN:
+                notes.append(f'S12 and S21 differ by up to {uneven:.2g}. A passive sample without magnetic bias gives '
+                             'equal values: check the calibration, or clear “Average both directions” to use S21 only.')
     if setup.conjugate:
         s = {name: None if value is None else np.conj(value) for name, value in s.items()}
     # Remove the empty lengths between the reference planes and the sample.
@@ -256,7 +272,7 @@ def extract(data: SParameters, setup: SampleSetup) -> Extraction:
     if setup.average and s['s22'] is not None:
         s22 = s['s22']*np.exp(2j*beta0*setup.gap2_m)
         uneven = float(np.max(np.abs(s22 - s11)))
-        if uneven > 0.05:
+        if uneven > UNEVEN:
             notes.append(f'S11 and S22 differ by up to {uneven:.2g} after moving the reference planes. A flat, '
                          'uniform sample gives equal values: check the two distances and the sample.')
         s11 = (s11 + s22)/2
@@ -273,8 +289,7 @@ def extract(data: SParameters, setup: SampleSetup) -> Extraction:
     phase = np.unwrap(np.angle(through))
     steps = np.abs(np.diff(phase))
     if steps.size and np.median(np.diff(phase)) > 0:
-        raise ValueError('The phase through the sample rises with frequency. Check the thickness and '
-                         'distances, or select the e^(-iωt) option if the file uses that convention.')
+        notes.append(RISING)
     if steps.size and steps.max() > 2.0:
         notes.append(f'The phase changes by up to {math.degrees(steps.max()):.0f}° between rows. Above 180° the '
                      'result is wrong: use a finer frequency step.')
@@ -313,6 +328,16 @@ def extract(data: SParameters, setup: SampleSetup) -> Extraction:
             notes.append(f'With μ = 1 the S-parameters are missed by up to {miss[i]:.2g} (at {f[i]:g} GHz). The sample '
                          'may be magnetic, or its thickness or position may be wrong.')
     result = Extraction(f, eps, mu, spread_eps, spread_mu, branch, ())
+    gain = (eps.imag > 1e-6*np.abs(eps)) | (mu.imag > 1e-6*np.abs(mu))
+    if gain.any():
+        clear = (eps.imag > spread_eps) | (mu.imag > spread_mu)
+        rows = f'{int(gain.sum())} of {f.size} rows show gain (a positive imaginary ε or μ)'
+        if np.any(gain & clear):
+            notes.append(f'{rows}, which a passive sample cannot have, by more than the assumed S-parameter error '
+                         'explains. The phase branch, thickness, distances or time convention is probably wrong.')
+        else:
+            notes.append(f'{rows}, within the assumed S-parameter error. Noise in a low-loss sample does this, and '
+                         'saving sets that loss to 0. In a thick or resonant sample, also try another phase branch.')
     weak = result.relative_error > 0.1
     if weak.any():
         notes.append(f'{int(weak.sum())} of {f.size} rows change by more than 10% for an S-parameter error of '

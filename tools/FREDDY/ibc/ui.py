@@ -572,7 +572,7 @@ from .inverse_results import InverseResultsMixin
 from .analysis_workflow import AnalysisWorkflowMixin, stack_description, tolerance_description
 from .analysis_data import (SweepResult, grid_metrics, impedance_result, reflection_from_impedance,
                             extra_polarization, file_digest, expected_ibc_digest)
-from .impedance_rows import ROW_TOLERANCE, refine_impedance_rows
+from .impedance_rows import MAX_ADDED_ROWS, ROW_TOLERANCE, refine_impedance_rows
 from .particle_shape import component_shape, shape_fields
 from .inverse_performance import band_performance
 
@@ -2573,22 +2573,34 @@ class ImpedanceGui(ProjectStateMixin, AnalysisWorkflowMixin, InverseResultsMixin
         wave_pol: str,
         uncertainty_enabled: bool,
         backing: str,
+        requested: list[int] | None = None,
     ) -> str:
+        """Describe a sweep. ``requested`` marks the rows that were not added."""
         metrics = compute_angle_metrics_many(sweep, 0.0, loaded_layers, wave_pol)
         metal = metrics["metal_loss_db"]
         air = metrics["air_loss_db"]
         ins = metrics["insertion_loss_db"]
         phase = metrics["metal_phase_deg"]
         metal_abs = metrics["metal_absorption_db"]
-        metal_mean, metal_min, metal_max = self._stats(metal)
-        air_mean, air_min, air_max = self._stats(air)
-        ins_mean, ins_min, ins_max = self._stats(ins)
-        abs_mean, abs_min, abs_max = self._stats(metal_abs)
+        points = f"Points: {len(sweep)}"
+        if requested is None or len(requested) == len(sweep):
+            requested = range(len(sweep))
+        else:
+            points += (f" ({len(requested)} requested). Means use the requested rows, because "
+                       "added rows crowd around resonances; everything else uses all rows.")
+
+        def stats(values: list[float]) -> tuple[float, float, float]:
+            return self._stats([values[i] for i in requested])[0], min(values), max(values)
+
+        metal_mean, metal_min, metal_max = stats(metal)
+        air_mean, air_min, air_max = stats(air)
+        ins_mean, ins_min, ins_max = stats(ins)
+        abs_mean, abs_min, abs_max = stats(metal_abs)
         bw10 = self._widest_band(sweep, metal, -10.0)
         unc_state = "ON" if uncertainty_enabled else "OFF"
         return (
             f"Mode: frequency sweep ({wave_pol.upper()}, backing={backing}) | Uncertainty: {unc_state}\n"
-            f"Points: {len(sweep)}\n"
+            f"{points}\n"
             f"PEC reflection |Γ| dB mean/min/max: {metal_mean:.3f} / {metal_min:.3f} / {metal_max:.3f}\n"
             f"PEC absorbed power dB mean/min/max: {abs_mean:.3f} / {abs_min:.3f} / {abs_max:.3f}\n"
             f"Air reflection |Γ| dB mean/min/max: {air_mean:.3f} / {air_min:.3f} / {air_max:.3f}\n"
@@ -3423,20 +3435,30 @@ class ImpedanceGui(ProjectStateMixin, AnalysisWorkflowMixin, InverseResultsMixin
                 validate_sweep_coverage(sweep, layer.table_90deg, f"layer {i} 90 deg")
 
         requested = sweep
+        requested_rows = list(range(len(requested)))
         rows_note = None
+        notices = []
         if refine_rows and backing == "pec":
+            def fits(added: int) -> bool:
+                try:
+                    validate_analysis_grid(len(requested) + added, layer_count=len(loaded_layers),
+                                           uncertainty=uncertainty.enabled, label="Impedance")
+                except ValueError:
+                    return False
+                return True
+
+            spare = MAX_ADDED_ROWS
+            while spare and not fits(spare):  # never refuse an export for its added rows
+                spare //= 2
             refined = refine_impedance_rows(
-                requested, lambda f: compute_stack_impedance_many(f, loaded_layers, backing))
+                requested, lambda f: compute_stack_impedance_many(f, loaded_layers, backing),
+                max_added=spare)
             sweep, z_nom, rows_note = refined.frequencies, refined.impedance, refined.note()
-            validate_analysis_grid(len(sweep), layer_count=len(loaded_layers),
-                                   uncertainty=uncertainty.enabled, label="Impedance")
+            requested_rows = refined.requested
+            if refined.added or refined.unresolved:
+                notices.append(rows_note)
         else:
             z_nom = compute_stack_impedance_many(sweep, loaded_layers, backing)
-        if capture is not None:
-            capture['frequencies'] = list(sweep)
-            capture['rows_note'] = rows_note
-            capture['nominal'] = list(z_nom)
-            capture['cases'] = [list(z_nom)]
         scales = build_uncertainty_scales(uncertainty)
         envelope_enabled = uncertainty.enabled and len(scales) > 1
 
@@ -3449,19 +3471,37 @@ class ImpedanceGui(ProjectStateMixin, AnalysisWorkflowMixin, InverseResultsMixin
         uncertainty_path: Path | None = None
         uncertainty_rows = None
         uncertainty_note = None
+        envelope = None
         if envelope_enabled:
+            # Bounds are for the requested rows. Added rows sit beside a
+            # resonance, where the tolerance range often holds an infinite
+            # impedance, and each costs hundreds of solves.
             from .uncertainty import impedance_envelope
-            envelope = impedance_envelope(sweep, loaded_layers, backing, uncertainty, nominal=z_nom)
+            z_requested = [z_nom[i] for i in requested_rows]
+            report_path = uncertainty_report_path(output_path)
+            try:
+                envelope = impedance_envelope(
+                    requested, loaded_layers, backing, uncertainty, nominal=z_requested)
+            except ValueError as exc:
+                # The nominal export does not depend on the tolerance range.
+                uncertainty_note = f"No tolerance bounds or uncertainty report: {exc}"
+                if report_path.exists():
+                    uncertainty_note += f" {report_path.name} is from an earlier export."
+                notices.append(uncertainty_note)
+        if envelope is not None:
             uncertainty_note = envelope['note']
-            if capture is not None:
-                capture.update(envelope)
-            zr_nom = [z.real for z in z_nom]
-            zi_nom = [z.imag for z in z_nom]
+            if len(sweep) > len(requested):
+                text = (f"Tolerance bounds cover the {len(requested):,} requested frequencies, "
+                        "not the added rows.")
+                uncertainty_note += "\n" + text
+                notices.append(text)
+            zr_nom = [z.real for z in z_requested]
+            zi_nom = [z.imag for z in z_requested]
             bounds = envelope['impedance_bounds']
             zr_min, zr_max = bounds['real_min'], bounds['real_max']
             zi_min, zi_max = bounds['imag_min'], bounds['imag_max']
 
-            uncertainty_path = uncertainty_report_path(output_path)
+            uncertainty_path = report_path
             uncertainty_rows = [
                 (
                     f_ghz,
@@ -3472,7 +3512,7 @@ class ImpedanceGui(ProjectStateMixin, AnalysisWorkflowMixin, InverseResultsMixin
                     zi_min[i],
                     zi_max[i],
                 )
-                for i, f_ghz in enumerate(sweep)
+                for i, f_ghz in enumerate(requested)
             ]
         write_impedance_bundle(
             output_path,
@@ -3482,20 +3522,24 @@ class ImpedanceGui(ProjectStateMixin, AnalysisWorkflowMixin, InverseResultsMixin
             backing=backing,
             uncertainty_note=uncertainty_note,
         )
+        if capture is not None:
+            capture.update(envelope or {}, frequencies=list(sweep), nominal=list(z_nom),
+                           rows=requested_rows, notice="\n".join(notices),
+                           report=uncertainty_path)
 
-        # Averages use the requested, evenly spaced sweep: added rows cluster
-        # around resonances and would weight the mean toward them.
         summary = self._summarize_frequency_run(
-            requested,
+            sweep,
             loaded_layers,
             wave_pol,
-            envelope_enabled,
+            envelope is not None,
             backing,
+            requested_rows,
         )
         if rows_note:
             summary += f"\n{rows_note}"
         if uncertainty_path is not None:
             summary += f"\nUncertainty report: {uncertainty_path}"
+        if uncertainty_note:
             summary += f"\n{uncertainty_note}"
         return len(sweep), summary
 
@@ -4734,7 +4778,8 @@ class ImpedanceGui(ProjectStateMixin, AnalysisWorkflowMixin, InverseResultsMixin
                 f"{i:02d}: {score_text} | vol=[{frac_text}]{wt_text}"
             )
 
-    def _current_mix_material(self) -> tuple[MaterialTable, float, str]:
+    def _current_mix_material(self) -> tuple[MaterialTable, float, str, str]:
+        """Return the table, thickness, label and any limit that a CSV cannot record."""
         if self.mix_candidates:
             idx = 0
             if self.mix_results_list is not None and self.mix_results_list.currentRow() >= 0:
@@ -4756,11 +4801,14 @@ class ImpedanceGui(ProjectStateMixin, AnalysisWorkflowMixin, InverseResultsMixin
             [complex(re, im) for re, im in zip(display["eps_re"], display["eps_im"])],
             [complex(re, im) for re, im in zip(display["mu_re"], display["mu_im"])],
         )
-        return table, float(display["thickness_in"]), label
+        limit = ("\n\nIts particles lie in the layer plane, so these properties hold at "
+                 "normal incidence only. The CSV and layer do not record this: results "
+                 "at other angles would be wrong.") if display["normal_incidence_only"] else ""
+        return table, float(display["thickness_in"]), label, limit
 
     def _export_mix_material(self) -> None:
         try:
-            table, _thickness, label = self._current_mix_material()
+            table, _thickness, label, limit = self._current_mix_material()
         except Exception as exc:
             messagebox.showerror("Material Mix", str(exc))
             return
@@ -4777,11 +4825,11 @@ class ImpedanceGui(ProjectStateMixin, AnalysisWorkflowMixin, InverseResultsMixin
         except Exception as exc:
             messagebox.showerror("Material Mix", str(exc))
             return
-        messagebox.showinfo("Material Mix", f"Exported {label} to:\n{path_str}")
+        messagebox.showinfo("Material Mix", f"Exported {label} to:\n{path_str}{limit}")
 
     def _apply_mix_as_layer(self) -> None:
         try:
-            table, thickness_in, label = self._current_mix_material()
+            table, thickness_in, label, limit = self._current_mix_material()
         except Exception as exc:
             messagebox.showerror("Material Mix", str(exc))
             return
@@ -4812,7 +4860,7 @@ class ImpedanceGui(ProjectStateMixin, AnalysisWorkflowMixin, InverseResultsMixin
             return
         messagebox.showinfo(
             "Material Mix",
-            f"Saved {label} and added it as a new layer:\n{path_str}",
+            f"Saved {label} and added it as a new layer:\n{path_str}{limit}",
         )
 
     def _draw_mix_placeholder(self, text: str) -> None:
@@ -5263,16 +5311,17 @@ class ImpedanceGui(ProjectStateMixin, AnalysisWorkflowMixin, InverseResultsMixin
                 f"{folder}\n\n{detail}"
                 "\n\nOnly the selected layer thickness was varied."
             )
+            notices = []
             if any(result['added']):
-                message += (
-                    f"\nAdded up to {max(result['added']):,} rows per file "
+                notices.append(
+                    f"Added up to {max(result['added']):,} rows per file "
                     f"({sum(result['added']):,} in total) where linear interpolation of "
                     "the impedance would have changed the reflection. The plots use "
                     "the requested frequencies."
                 )
             if any(result['unresolved']):
-                message += (
-                    f"\n{sum(1 for n in result['unresolved'] if n)} file(s) keep an interval "
+                notices.append(
+                    f"{sum(1 for n in result['unresolved'] if n)} file(s) keep an interval "
                     f"with a reflection-coefficient error above {ROW_TOLERANCE:g}: a very sharp "
                     "resonance or the row limit. Solve at frequencies listed in the file there."
                 )
@@ -5281,7 +5330,8 @@ class ImpedanceGui(ProjectStateMixin, AnalysisWorkflowMixin, InverseResultsMixin
                     "\n\nNo one batch file was auto-selected for GHOST; choose "
                     "the thickness-specific CSV you want to attach."
                 )
-            result['analysis'].summary = message
+            result['analysis'].notice = "\n".join(notices)
+            result['analysis'].summary = "\n".join([message, *notices])
             self._show_analysis_result('IBC Batch', result['analysis'])
 
         self._run_background_task(
@@ -5303,8 +5353,11 @@ class ImpedanceGui(ProjectStateMixin, AnalysisWorkflowMixin, InverseResultsMixin
             return
         from .ghost_coating import assess_scalar_coating, coating_report_text
 
+        refine_rows = self.ibc_refine_rows_var.get()
+
         def worker():
-            return assess_scalar_coating(frequencies, self._load_layers(snapshot), include_details=True)
+            return assess_scalar_coating(frequencies, self._load_layers(snapshot),
+                                         include_details=True, refine_rows=refine_rows)
 
         def on_success(report):
             context = f'GHOST coating check · PEC · {frequencies[0]:g}–{frequencies[-1]:g} GHz · TE and TM'
@@ -5378,8 +5431,11 @@ class ImpedanceGui(ProjectStateMixin, AnalysisWorkflowMixin, InverseResultsMixin
                 f'Impedance · {backing.upper()} backing · normal incidence · {freqs[0]:g}–{freqs[-1]:g} GHz · {tolerance_description(uncertainty)}')
             analysis.summary = summary + f'\nExport: {output_path.resolve()}'
             analysis.layers = stack_description(layer_snapshot)
+            analysis.notice = capture['notice']
+            if analysis.bounded is not None:
+                analysis.bounded.layers = analysis.layers
             return {"count": n, "summary": summary, "analysis": analysis,
-                    "rows_note": capture['rows_note']}
+                    "report": capture['report']}
 
         def on_success(result: dict[str, object]) -> None:
             self._show_analysis_result('Impedance', result['analysis'])
@@ -5400,8 +5456,6 @@ class ImpedanceGui(ProjectStateMixin, AnalysisWorkflowMixin, InverseResultsMixin
                     f"Wrote {int(result['count'])} nominal solver-compatible "
                     f"frequency points to:\n{output_path}"
                 )
-                if result["rows_note"]:
-                    message += f"\n\n{result['rows_note']}"
             else:
                 message = (
                     f"Wrote {int(result['count'])} nominal free-space-backed "
@@ -5409,10 +5463,10 @@ class ImpedanceGui(ProjectStateMixin, AnalysisWorkflowMixin, InverseResultsMixin
                     "free_space_backed_* header, so GHOST and other IBC "
                     "loaders refuse it."
                 )
-            if uncertainty_has_bounds:
+            if result["report"] is not None:
                 message += (
                     "\n\nUncertainty bounds were written separately to:\n"
-                    f"{uncertainty_report_path(output_path)}"
+                    f"{result['report']}"
                 )
             if backing == "air":
                 messagebox.showwarning(

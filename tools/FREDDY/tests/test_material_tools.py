@@ -9,7 +9,7 @@ import numpy as np
 
 from ibc.compute import INCH_TO_M, ConstantMaterial, LoadedLayer, compute_angle_metrics_many
 from ibc.io import read_material_table, write_material_table
-from ibc.material_dispersion import (BORDERLINE, CONSISTENT, DEBYE, INCONSISTENT, LORENTZ, MU, check_causality,
+from ibc.material_dispersion import (BORDERLINE, CONSISTENT, DEBYE, INCONSISTENT, LORENTZ, MU, UNDECIDED, check_causality,
                                      fit_dispersion, fitted_table)
 from ibc.s_parameters import SampleSetup, SParameters, extract, read_s_parameters, sample_response
 from ibc.table_conversion import ColumnMapping, TableOptions, converted_rows, export_table
@@ -77,6 +77,15 @@ class Causality(unittest.TestCase):
     def test_undersampled_resonance_is_borderline(self):
         self.assertEqual(check_causality(F, 3 + lorentz(F, 0.3, 7, 0.15)).verdict, BORDERLINE)
 
+    def test_coarse_table_is_not_called_impossible(self):
+        f = np.linspace(2, 18, 9)
+        check = check_causality(f, 2.5 + lorentz(f, 1.5, 9, 0.5))
+        self.assertGreater(check.rms, 0.05)
+        self.assertEqual(check.verdict, UNDECIDED)
+        self.assertIn('Use a finer step', check.text())
+        self.assertNotIn('no passive', check.text())
+        self.assertNotIn('e+', check.text())
+
     def test_long_files_use_every_loss_row(self):
         f = np.linspace(2, 18, 6001)
         check = check_causality(f, 2.5 + lorentz(f, 0.5, 9, 0.02))
@@ -104,6 +113,16 @@ class Fits(unittest.TestCase):
                     self.assertEqual([t.kind for t in fit.terms], [DEBYE])
                     got = fit.constant, fit.terms[0].strength, fit.terms[0].frequency
                     np.testing.assert_allclose(got, expected, rtol=1e-6)
+
+    def test_missed_loss_is_reported(self):
+        z = 3*(1 - 0.002j*np.sqrt(F/10))
+        fit = fit_dispersion(F, z)
+        self.assertLess(fit.rms, 0.01)
+        self.assertGreater(fit.loss_error, 0.5)
+        self.assertIn('loss is fitted poorly', fit.text())
+        better = fit_dispersion(F, z, count=2)
+        self.assertLess(better.loss_error, 0.2)
+        self.assertNotIn('fitted poorly', better.text())
 
     def test_several_terms_are_recovered(self):
         fit = fit_dispersion(F, 2.5 + debye(F, 6, 3) + lorentz(F, 0.7, 13, 2))
@@ -192,7 +211,8 @@ class SParameterExtraction(unittest.TestCase):
         self.assertGreater(np.abs(full.eps - eps).max(), 0.1)
         self.assertLess(np.abs(fixed.eps - eps).max(), 0.05)
         self.assertTrue(any('half wave' in note for note in full.notes))
-        self.assertEqual(fixed.notes, ())
+        # Noise may push the small loss below zero; no other warning belongs here.
+        self.assertTrue(all('within the assumed S-parameter error' in note for note in fixed.notes), fixed.notes)
 
     def test_error_estimate_covers_the_actual_error(self):
         eps, d = 4 - 0.4j, 3e-3
@@ -205,10 +225,43 @@ class SParameterExtraction(unittest.TestCase):
     def test_time_convention(self):
         data = self.data(F, 4 - 0.4j, 1, 5e-3)
         other = SParameters(F, *(np.conj(x) for x in (data.s11, data.s21, data.s12, data.s22)))
-        with self.assertRaisesRegex(ValueError, 'iωt'):
-            extract(other, SampleSetup(5e-3))
+        self.assertTrue(any('iωt' in note for note in extract(other, SampleSetup(5e-3)).notes))
         got = extract(other, SampleSetup(5e-3, conjugate=True))
         np.testing.assert_allclose(got.eps, 4 - 0.4j, rtol=1e-9)
+        self.assertFalse(any('iωt' in note or 'gain' in note for note in got.notes))
+
+    def test_resonant_absorber_has_a_rising_phase_and_is_extracted(self):
+        f, d = np.linspace(8, 12, 81), 1e-3
+        mu = 1 + lorentz(f, 0.8, 9, 2)
+        data = self.data(f, 10 - 0.3j, mu, d)
+        got = extract(data, SampleSetup(d))
+        np.testing.assert_allclose(got.mu, mu, rtol=1e-9)
+        self.assertTrue(any('phase through the sample rises' in note for note in got.notes))
+        self.assertFalse(any('gain' in note for note in got.notes))
+        wrong = extract(data, SampleSetup(d, conjugate=True))
+        self.assertTrue(any('passive sample cannot have' in note for note in wrong.notes))
+
+    def test_one_way_files_ignore_the_empty_columns(self):
+        eps, d, zeros = 1.08 - 0.002j, 5e-3, np.zeros(F.size, complex)
+        data = self.data(F, eps, 1, d)
+        for s12, s22, named in ((zeros, zeros, 'S12 and S22 hold'), (zeros, data.s22, 'S12 hold'),
+                                (data.s12, zeros, 'S22 hold')):
+            got = extract(SParameters(F, data.s11, data.s21, s12, s22), SampleSetup(d))
+            np.testing.assert_allclose(got.eps, eps, rtol=1e-6)
+            self.assertEqual(len(got.notes), 1)
+            self.assertIn(named, got.notes[0])
+        uneven = extract(SParameters(F, data.s11, data.s21, 0.8*data.s21, data.s22), SampleSetup(d))
+        self.assertTrue(any('S12 and S21 differ' in note for note in uneven.notes))
+
+    def test_gain_is_reported_with_the_result(self):
+        d, mu = 1.2e-2, 1 + lorentz(F, 2, 6, 2.5)  # thick and resonant: the automatic branch is wrong
+        data = self.data(F, 8 - 0.4j, mu, d)
+        for branch, gain in ((None, True), (0, False)):
+            got = extract(data, SampleSetup(d, branch=branch))
+            self.assertEqual(any('passive sample cannot have' in note for note in got.notes), gain)
+            self.assertEqual(np.allclose(got.mu, mu), not gain)
+        noisy = extract(self.data(F, 2.2 - 0.0002j, 1, 4e-3, noise=0.002), SampleSetup(4e-3))
+        self.assertTrue(any('within the assumed S-parameter error' in note for note in noisy.notes))
 
     def test_wrong_setups_are_pointed_out(self):
         shifted = extract(self.data(F, 4 - 0.4j, 1.5, 3e-3, gap1=2e-3), SampleSetup(3e-3))

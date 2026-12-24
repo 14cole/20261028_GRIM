@@ -22,6 +22,9 @@ except ImportError:  # the scalar solver in compute.py runs without NumPy
 SPHERE, FLAKE, FIBRE = 'sphere', 'flake', 'fibre'
 RANDOM, IN_PLANE = 'random', 'in-plane'
 MAX_ASPECT = 10_000.0
+TRACE_LOSS = 1e-9  # relative loss that stands for the limit of zero loss
+BRUGGEMAN_ALIGNED = ('Bruggeman cannot use particles aligned in the layer plane: the surrounding mixture would be '
+                     'directional. Choose Maxwell-Garnett or random orientation.')
 
 
 def depolarization_factor(ratio: float) -> float:
@@ -151,35 +154,50 @@ def bruggeman(columns, fractions, shapes) -> np.ndarray:
     Solves sum f_i (z_i - e) <1/(e + N (z_i - e))> = 0. Among its several roots
     the physical one has a phase between those of the constituents, so the
     iteration never leaves that half-plane.
+
+    With no loss at all and one negative constituent, real roots lie exactly on
+    the edge of the half-plane. The physical root is then the limit of
+    vanishing loss, so TRACE_LOSS is added to those samples.
     """
     if any(shape.in_plane for shape in shapes):
-        raise ValueError('Bruggeman cannot use particles aligned in the layer plane: the surrounding '
-                         'mixture would be directional. Choose Maxwell-Garnett or random orientation.')
+        raise ValueError(BRUGGEMAN_ALIGNED)
     columns = _validated(columns, fractions, shapes)
     present = [(z, fraction, shape) for z, fraction, shape in zip(columns, fractions, shapes) if fraction > 0]
     values = np.stack([z for z, _fraction, _shape in present])
-    phase = np.angle(values)
-    phase = np.where(phase > 1e-9, phase - 2*math.pi, phase)  # passive: -180 to 0 degrees
+
+    def passive_phase():  # -180 to 0 degrees
+        phase = np.angle(values)
+        return np.where(phase > 1e-9, phase - 2*math.pi, phase)
+
+    phase = passive_phase()
+    edge = np.ptp(phase, axis=0) > math.pi - 10*TRACE_LOSS
+    if edge.any():
+        values = np.where(edge, values - 1j*TRACE_LOSS*np.abs(values), values)
+        present = [(z, fraction, shape) for z, (_z, fraction, shape) in zip(values, present)]
+        phase = passive_phase()
     middle = np.exp(-0.5j*(phase.min(axis=0) + phase.max(axis=0)))
     shares = [fraction for _z, fraction, _shape in present]
     with np.errstate(all='ignore'):
         # The series mean comes first: with lossless constituents Newton steps
         # from there cannot overshoot. The others only serve samples it misses.
         seeds = (1/sum(f/z for f, z in zip(shares, values)), sum(f*z for f, z in zip(shares, values)),
-                 np.abs(values).max(axis=0)*np.conj(middle), *values)
+                 np.abs(values).max(axis=0)*np.conj(middle),
+                 np.exp(np.log(np.abs(values)).mean(axis=0))*np.conj(middle), *values)
         result = np.full(values.shape[1], complex(math.nan, math.nan))
+        # A false root at the edge is only about TRACE_LOSS outside the half-plane.
+        tolerance = np.where(edge, 1e-4*TRACE_LOSS, 1e-8)
         missing = np.arange(result.size)
         for seed in seeds:
             terms = [(fraction*weight, factor, z[missing]) for z, fraction, shape in present
                      for weight, factor in shape.factors()]
-            result[missing] = _bruggeman_root(terms, seed[missing], middle[missing])
+            result[missing] = _bruggeman_root(terms, seed[missing], middle[missing], tolerance[missing])
             missing = np.flatnonzero(np.isnan(result))
             if not missing.size:
                 return result
     raise ValueError('Bruggeman solver did not converge to a passive physical root.')
 
 
-def _bruggeman_root(terms, value, middle):
+def _bruggeman_root(terms, value, middle, tolerance):
     """Iterate one seed; return NaN where it does not reach the physical root."""
     def balance(value):
         """Return the residual, its derivative and the fixed-point update."""
@@ -204,5 +222,5 @@ def _bruggeman_root(terms, value, middle):
         if not np.any(moved):
             break
         residual, slope, fixed = trial if np.all(good) else balance(value)
-    reached = (np.abs(balance(value)[0]) <= 1e-8) & ((value*middle).real > 0)
+    reached = (np.abs(balance(value)[0]) <= tolerance) & ((value*middle).real > 0)
     return np.where(np.isfinite(value) & reached, value, complex(math.nan, math.nan))

@@ -12,7 +12,7 @@ from .compute import (C0, compute_stack_impedance_many, compute_angle_metrics_ma
                       ambient_wave_impedance, validate_incidence_angle)
 
 
-def assess_scalar_coating(frequencies, layers, angles=(0., 15., 30., 45., 60., 75., 85.), *, include_details=False):
+def assess_scalar_coating(frequencies, layers, angles=(0., 15., 30., 45., 60., 75., 85.), *, include_details=False, refine_rows=True):
     # A generator is allowed, but must not be exhausted without a bound before
     # the existing sample-product check. At least two polarizations are used.
     frequencies = list(islice(frequencies, 100001))
@@ -77,6 +77,7 @@ def assess_scalar_coating(frequencies, layers, angles=(0., 15., 30., 45., 60., 7
                 thickness_m=thickness, reference_surface="outer air/coating interface",
                 free_space_k0d_max=2*math.pi*frequencies[-1]*1e9*thickness/C0,
                 angles=rows, midpoint_absolute_reflection_error_max=midpoint_error,
+                export_adds_rows=bool(refine_rows),
                 requested_rows_reflection_error_max=exported.before,
                 export_added_rows=exported.added,
                 export_rows_reflection_error_max=exported.after,
@@ -102,10 +103,16 @@ def coating_report_text(report):
                      f"{row['max_absolute_complex_reflection_error']:.4g}; "
                      f"{phase_text}; {row['worst_frequency_ghz']:g} GHz")
     if report["frequency_count"] > 1:
-        lines.append("\nLinear interpolation between CSV rows, max |delta Gamma| at normal incidence: "
-                     f"{report['requested_rows_reflection_error_max']:.4g} with the requested frequencies; "
-                     f"{report['export_rows_reflection_error_max']:.4g} with the {report['export_added_rows']:,} "
-                     "row(s) that the export adds.")
+        text = ("\nLinear interpolation between CSV rows, max |delta Gamma| at normal incidence: "
+                f"{report['requested_rows_reflection_error_max']:.4g} with the requested frequencies")
+        rows, after = report["export_added_rows"], report["export_rows_reflection_error_max"]
+        if not report["export_adds_rows"]:
+            text += ", which is all the export writes while adding rows is switched off"
+            if rows:
+                text += f". Adding {rows:,} row(s) would give {after:.4g}"
+        elif rows:
+            text += f"; {after:.4g} with the {rows:,} row(s) that the export adds"
+        lines.append(text + ".")
     lines.extend(["Phase and magnitude errors exclude samples below |Gamma|=1e-6.",
                   "|delta Gamma| is an absolute complex-field difference, not an RCS percent error.",
                   "", report["interpretation"]])
