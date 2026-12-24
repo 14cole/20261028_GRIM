@@ -49,14 +49,15 @@ def operation_events(grid):
 
 
 def operation_notes(grid, source=None):
-    """What the engineer should know about the azimuths an operation used.
+    """What the engineer should know about the samples an operation used.
 
     Covers the latest operation, or every one since ``source``.
     """
     first = -1 if source is None else len(operation_events(source))
     recorded = (event.get("effective_parameters") for event in operation_events(grid)[first:])
     return [f"{prefix}{effective[key]}" for effective in recorded if isinstance(effective, dict)
-            for key, prefix in (("azimuth_sector", "Azimuth "), ("repeated_azimuth", "")) if effective.get(key)]
+            for key, prefix in (("azimuth_sector", "Azimuth "), ("repeated_azimuth", ""), ("cross_pol_sign", ""))
+            if effective.get(key)]
 
 
 def operation_recorded_here(grid):
@@ -231,6 +232,15 @@ def operation_effective_parameters(operation, **parameters):
     """
     active = _ACTIVE_OPERATION.get()
     if active and active["operation"] == operation:
+        active["effective_parameters"].update({
+            key: _parameter(value) for key, value in parameters.items()
+        })
+
+
+def operation_remark(**parameters):
+    """Record a computed choice with whichever public operation is running."""
+    active = _ACTIVE_OPERATION.get()
+    if active:
         active["effective_parameters"].update({
             key: _parameter(value) for key, value in parameters.items()
         })

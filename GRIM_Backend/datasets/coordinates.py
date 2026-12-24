@@ -10,7 +10,8 @@ from GRIM_Backend.datasets.result_storage import (
     allocate_result, take_result,
 )
 
-from GRIM_Backend.datasets.operations import dataset_operation
+from GRIM_Backend.datasets.cross_pol import cross_pol_labels, v_direction, with_polarization_basis
+from GRIM_Backend.datasets.operations import dataset_operation, operation_remark
 from GRIM_Backend.datasets.memory import _bounded_grid_selections
 
 from GRIM_Backend.datasets.constants import (
@@ -257,6 +258,9 @@ class GridCoordinatesMixin:
         waterline conic cut: only its mechanical azimuth convention is changed,
         preserving all samples without needing phase or additional channels.
         Both paths require a complete turntable revolution.
+
+        The conic V points toward increasing elevation. Data that declares the
+        opposite direction gets the sign of its VH and HV changed first.
         """
         from GRIM_Backend.datasets.grid import RcsGrid
 
@@ -315,6 +319,13 @@ class GridCoordinatesMixin:
                 "Wedge-to-Conic normal-azimuth conversion requires a complete "
                 "turntable revolution without a large unmeasured angular gap"
             )
+
+        if v_direction(self) == "down":
+            if cross_pol_labels(self) and self.phase_coverage() != "none":
+                operation_remark(cross_pol_sign=(
+                    "the input declares V toward decreasing elevation; the sign of "
+                    "its VH/HV was changed (VV and HH are unaffected)"))
+            self = with_polarization_basis(self, CONIC_VH_BASIS_CONVENTION)
 
         if waterline_only:
             return self._convert_wedge_waterline_to_conic(

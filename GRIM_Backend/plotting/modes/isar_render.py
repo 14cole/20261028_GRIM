@@ -6,7 +6,7 @@ from . import common
 from . import isar_mode as computation
 from GRIM_Backend.datasets.periodic_azimuth import separation
 from GRIM_Backend.isar.geometry import (
-    aperture_bands, aperture_indices, angular_sublooks, image_extent, draw_image, attach_block_peak_probe,
+    aperture_bands, aperture_indices, angular_sublooks, shown_extent, draw_image, attach_block_peak_probe,
     image_axis_labels,
 )
 from GRIM_Backend.isar.quality import reconstruction_advisories
@@ -424,6 +424,14 @@ def _prepare(self, dataset, selection, reference, options, *, composite=False) -
     params["_display_cells"] = total_display_cells
     return params
 
+def _panel_values(values) -> str:
+    """One number if it holds for every panel, otherwise one per panel or their span."""
+    texts = [f"{value:.3g}" for value in values]
+    if len(set(texts)) == 1:
+        return texts[0]
+    return " / ".join(texts) if len(texts) <= 4 else f"{min(values):.3g} to {max(values):.3g}"
+
+
 def display_results(self, params: dict, band_results: list, elapsed: float) -> None:
     """GUI-thread half two: draw the computed band images. Runs from the
     mixin's worker-finished slot; everything Qt/matplotlib happens here."""
@@ -507,7 +515,7 @@ def display_results(self, params: dict, band_results: list, elapsed: float) -> N
     for band_index, (ax, br) in enumerate(zip(active_axes, band_results)):
         panel_params = br.get("_panel_params", params)
         panel_band_index = br.get("_panel_band_index", band_index)
-        x_min, x_max, y_min, y_max = image_extent(br)
+        x_min, x_max, y_min, y_max = shown_extent(br)
         # imshow on a uniform grid is several times faster than pcolormesh
         # for big arrays (1601-frequency datasets feel laggy with pcolormesh).
         from GRIM_Backend.plotting.adaptive_image import draw_adaptive_image
@@ -558,6 +566,16 @@ def display_results(self, params: dict, band_results: list, elapsed: float) -> N
                          f"{panel_dataset.polarizations[panel_params['pol_idx']]} | "
                          f"{common.angular_axis_name(panel_dataset, 'elevation')} {panel_params['elevation_deg']:g}°\n" + title)
             ax.set_title(title, color=self._current_plot_text())
+
+    # Each panel opens at what its own samples support, and Fit returns to that
+    # view. Panels that differ by a pixel or so share the widest limits.
+    own_limits = np.array([shown_extent(br) for br in band_results], dtype=float).reshape(n_bands, 2, 2)
+    widest = np.array([[overall_x_min, overall_x_max], [overall_y_min, overall_y_max]])
+    alike = np.all(np.abs(own_limits - widest) <= 0.02 * np.ptp(widest, axis=1)[:, None], axis=(0, 2))
+    own_limits[:, alike] = widest[alike]
+    for ax, limits in zip(active_axes, own_limits):
+        ax._grim_data_limits = tuple(map(float, limits.ravel()))
+        ax.margins(0.0)
 
     elev_value = float(params["elevation_deg"])
     elev_name = common.angular_axis_name(dataset, "elevation")
@@ -757,16 +775,18 @@ def display_results(self, params: dict, band_results: list, elapsed: float) -> N
             "peak-preserving display decimation applied; narrow the aperture/band "
             "for full display resolution"
         )
-    if band_results:
-        sampling = band_results[0].get("sampling", {})
-        if sampling:
-            extent_label = "conservative sampling bounds" if "backprojection" in resolved else "unambiguous"
-            notes.append(
-                f"nominal resolution Δx≈{sampling['cross_resolution']:.3g} {unit_name}, "
-                f"Δr≈{sampling['range_resolution']:.3g} {unit_name}; "
-                f"{extent_label} |x|≤{sampling['cross_half_extent']:.3g}, "
-                f"|r|≤{sampling['range_half_extent']:.3g} {unit_name}"
-            )
+    samplings = [br["sampling"] for br in band_results if br.get("sampling")]
+    if samplings:
+        extent_label = "conservative sampling bounds" if "backprojection" in resolved else "unambiguous"
+        values = {key: _panel_values([sampling[key] for sampling in samplings]) for key in (
+            "cross_resolution", "range_resolution", "cross_half_extent", "range_half_extent")}
+        notes.append(
+            f"nominal resolution Δx≈{values['cross_resolution']} {unit_name}, "
+            f"Δr≈{values['range_resolution']} {unit_name}; "
+            f"{extent_label} |x|≤{values['cross_half_extent']}, "
+            f"|r|≤{values['range_half_extent']} {unit_name}"
+            + (" (in panel order)" if any("/" in value for value in values.values()) else "")
+        )
     # Keep these at the front of the status so they are visible on small windows.
     advisories = reconstruction_advisories(band_results)
     if hasattr(self.status, 'setToolTip'):

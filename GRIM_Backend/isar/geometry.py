@@ -177,6 +177,16 @@ def image_extent(band):
     return [*axis_edges(band["x_range"]), *axis_edges(band["y_range"])]
 
 
+def shown_extent(band):
+    """The part to show: all of an entered scene, otherwise what the samples support."""
+    extent = image_extent(band)
+    supported = band.get("supported_half_extent")
+    if supported is None or band.get("accuracy_plan", {}).get("scene_extent_source") == "requested":
+        return extent
+    x, y = map(float, supported)
+    return [max(extent[0], -x), min(extent[1], x), max(extent[2], -y), min(extent[3], y)]
+
+
 def reduced_axis_edges(axis, max_side):
     """Actual edges of max-pooled cells, including a partial final block."""
     axis = np.asarray(axis, float)

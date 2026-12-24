@@ -9,6 +9,7 @@ import numpy as np
 
 from GRIM_Backend.datasets.result_storage import allocate_result, copy_result, keeps_precision
 
+from GRIM_Backend.datasets.cross_pol import matched_inputs
 from GRIM_Backend.datasets.operations import dataset_operation, operation_effective_parameters
 
 from GRIM_Backend.datasets.grid import RcsGrid
@@ -536,7 +537,10 @@ def coherent_divide(
     *,
     metadata_attested: bool = False,
 ) -> RcsGrid:
-    """Complex element-wise division using the GUI's finite/nonzero policy."""
+    """Complex element-wise division using the GUI's finite/nonzero policy.
+
+    The channels are matched by name; the result has the order of the numerator.
+    """
 
     if not isinstance(metadata_attested, (bool, np.bool_)):
         raise TypeError("metadata_attested must be True or False")
@@ -551,6 +555,7 @@ def coherent_divide(
         operation="coherent division",
         labels=("numerator", "denominator"),
     )
+    _, matched = matched_inputs((numerator, denominator))
     shape = tuple(int(value) for value in numerator.power.shape)
     raw_response = (
         numerator._complete_authoritative_raw_arrays() is not None
@@ -575,7 +580,8 @@ def coherent_divide(
     result_field = allocate_result(shape, complex_dtype)
     # Validate legacy arrays once per input, not once per tile.
     read_numerator, _dtype = numerator._bounded_complex_slice_reader()
-    read_denominator, _dtype = denominator._bounded_complex_slice_reader()
+    read_denominator, _dtype = matched.reader()
+    denominator = matched.labels
 
     working_bytes_per_cell = (
         3 * complex_dtype.itemsize + real_dtype.itemsize + 3

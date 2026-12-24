@@ -169,11 +169,15 @@ class PlotSliderMixin:
 
     def _sync_slider_position(self, bar, widget, band):
         frames = bar._frames
-        rows = [widget.row(item) for item in widget.selectedItems()] if not band else []
+        rows = sorted(widget.row(item) for item in widget.selectedItems()) if not band else []
         current = bar.slider.value()
-        if not band and rows:
+        # A step that waits to be drawn is newer than the rows it started from,
+        # unless other rows have been selected since.
+        waiting = bar._debounce.isActive() and rows == getattr(bar, "_drawn_rows", None)
+        if not band and rows and not waiting:
             matches = np.flatnonzero(frames.rows == min(rows))
             current = int(matches[0]) if len(matches) else 0
+        bar._drawn_rows = rows
         bar.set_positions(bar._labels, current)
 
     def _on_plot_slider_moved(self, row: int) -> None:
@@ -208,7 +212,8 @@ class PlotSliderMixin:
         blocked = widget.blockSignals(True)
         try:
             widget.clearSelection()
-            for index in frames.selection(row):
+            bar._drawn_rows = sorted(map(int, frames.selection(row)))
+            for index in bar._drawn_rows:
                 widget.item(index).setSelected(True)
             widget.scrollToItem(widget.item(frames.selection(row)[0]))
         finally:

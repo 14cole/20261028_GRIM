@@ -13,6 +13,9 @@ SENTRI_FAR_FIELD_METADATA = {
     "amplitude_convention": "F physical far-field amplitude; sigma_3d=4*pi*|F|^2",
     "complex_field_domain": "coherent_radar_frame_far_field_amplitude",
     "time_convention": "exp(+jwt)",
+    # V is theta-hat, which points toward decreasing elevation, and H is phi-hat:
+    # the basis of GHOST and Assembly, so with their text (see cross_pol.py).
+    "polarization_basis": "earth V/H",
     "sentri_far_field_reference": (
         "SENTRi export: exp(+jwt); global coordinate origin; "
         "outgoing exp(-jkr)/r removed; incident propagation opposite look; "

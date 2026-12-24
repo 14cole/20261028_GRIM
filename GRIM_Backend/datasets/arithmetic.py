@@ -9,6 +9,7 @@ from GRIM_Backend.datasets.result_storage import (
     allocate_result, copy_result, keeps_precision, resident_result_bytes,
 )
 
+from GRIM_Backend.datasets.cross_pol import matched_inputs
 from GRIM_Backend.datasets.operations import dataset_operation, operation_effective_parameters
 from GRIM_Backend.datasets.parallel_blocks import run_tiles, scaled_cells
 from GRIM_Backend.datasets.periodic_azimuth import repeat_note
@@ -23,9 +24,13 @@ from GRIM_Backend.datasets.memory import (
 
 
 def _bounded_sum(grids, *, coherent=False):
-    """Accumulate in input order, deriving only the current sample block."""
+    """Accumulate in input order, deriving only the current sample block.
+
+    A coherent sum takes the inputs from ``matched_inputs``.
+    """
     if coherent:
-        readers_and_types = [grid._bounded_complex_slice_reader() for grid in grids]
+        inputs, grids = grids, [item.grid for item in grids]
+        readers_and_types = [item.reader() for item in inputs]
         readers = [reader for reader, _dtype in readers_and_types]
         dtype = np.result_type(*(np.result_type(dtype, np.complex64)
                                  for _reader, dtype in readers_and_types))
@@ -43,8 +48,8 @@ def _bounded_sum(grids, *, coherent=False):
     # For power sums the same stores give |field|**2 exactly as power_slice
     # derives it (re*re + im*im in the field's real precision).
     store_dtype = dtype if coherent else (np.complex128 if dtype == np.float64 else np.complex64)
-    stores = ([grid._complex for grid in grids]
-              if all(_plain_complex_store(grid, store_dtype) for grid in grids) else None)
+    plain = all(_plain_complex_store(grid, store_dtype) for grid in grids)
+    stores = [grid._complex for grid in grids] if plain and not coherent else None
 
     def squared_magnitude(field, out=None):
         with np.errstate(over="ignore", invalid="ignore"):
@@ -53,11 +58,11 @@ def _bounded_sum(grids, *, coherent=False):
         return power
 
     def add_tile(selection):
-        if stores is not None and coherent:
+        if plain and coherent:
             block = result[selection]
-            np.add(stores[0][selection], stores[1][selection], out=block)
-            for store in stores[2:]:
-                np.add(block, store[selection], out=block)
+            np.add(inputs[0].stored(selection), inputs[1].stored(selection), out=block)
+            for item in inputs[2:]:
+                np.add(block, item.stored(selection), out=block)
             block[~np.isfinite(block.real) | ~np.isfinite(block.imag)] = np.nan + 1j * np.nan
             return
         if stores is not None:
@@ -117,7 +122,8 @@ class GridArithmeticMixin:
         Use when phases are aligned and you want field-level addition.
 
         Args:
-            other: Another RcsGrid with identical axes.
+            other: Another RcsGrid with identical axes. The channels may be in
+                another order; the result has that of this grid.
             metadata_attested: Record a user attestation when supplied.
                 Missing or conflicting conventions are advisory, except opposite
                 declared time conventions, which are refused.
@@ -134,7 +140,9 @@ class GridArithmeticMixin:
         self._assert_coherent_time_conventions_agree(
             other, operation="coherent addition"
         )
-        rcs_out = _bounded_sum((self, other), coherent=True)
+        inputs = matched_inputs((self, other))
+        other = inputs[1].labels
+        rcs_out = _bounded_sum(inputs, coherent=True)
         usable_count = _finite_complex_count(rcs_out)
         if usable_count == 0:
             raise ValueError(
@@ -181,7 +189,8 @@ class GridArithmeticMixin:
         Use when phases are aligned and you want field-level addition.
 
         Args:
-            *grids: One or more RcsGrid instances.
+            *grids: One or more RcsGrid instances with identical axes. The channels
+                may be in another order; the result has that of this grid.
             metadata_attested: Record a user attestation when supplied.
                 Missing or conflicting conventions are advisory, except opposite
                 declared time conventions, which are refused.
@@ -201,7 +210,9 @@ class GridArithmeticMixin:
         self._assert_coherent_time_conventions_agree(
             *grids, operation="coherent addition"
         )
-        total = _bounded_sum((self, *grids), coherent=True)
+        inputs = matched_inputs((self, *grids))
+        grids = [item.labels for item in inputs[1:]]
+        total = _bounded_sum(inputs, coherent=True)
         usable_count = _finite_complex_count(total)
         if usable_count == 0:
             raise ValueError(
@@ -254,7 +265,8 @@ class GridArithmeticMixin:
         Use when phases are aligned and you want field-level subtraction.
 
         Args:
-            other: Another RcsGrid with identical axes.
+            other: Another RcsGrid with identical axes. The channels may be in
+                another order; the result has that of this grid.
             metadata_attested: Record a user attestation when supplied.
                 Missing or conflicting conventions are advisory, except opposite
                 declared time conventions, which are refused.
@@ -278,6 +290,7 @@ class GridArithmeticMixin:
             operation="coherent subtraction",
             labels=("minuend", "subtrahend"),
         )
+        _, matched = matched_inputs((self, other))
         def response_precision_upper_bound(grid):
             raw_real = (grid.extra or {}).get("rcs_amp_real")
             raw_imag = (grid.extra or {}).get("rcs_amp_imag")
@@ -334,7 +347,8 @@ class GridArithmeticMixin:
 
 
         read_left, _left_reader_dtype = self._bounded_complex_slice_reader()
-        read_right, _right_reader_dtype = other._bounded_complex_slice_reader()
+        read_right, _right_reader_dtype = matched.reader()
+        other = matched.labels
         field_out = allocate_result(self.power.shape, complex_dtype)
         usable_count = 0
         for selection in _bounded_grid_selections(
@@ -447,7 +461,6 @@ class GridArithmeticMixin:
             self._assert_support_reference_metadata_compatible(support_reference)
         )
 
-
         difference = self.coherent_subtract(
             support_reference,
             metadata_attested=bool(metadata_attested),
@@ -461,7 +474,8 @@ class GridArithmeticMixin:
             or support_reference.source_path
             or "support-only reference"
         )
-        qa = _support_reference_qa(self, support_reference, difference)
+        _, matched_support = matched_inputs((self, support_reference))
+        qa = _support_reference_qa(self, matched_support, difference)
         if int(qa["common_finite_sample_count"]) == 0:
             raise ValueError(
                 "support-referenced difference has no common finite complex "

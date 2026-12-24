@@ -121,6 +121,34 @@ class CornerGradingTests(unittest.TestCase):
         self.assertLess(fifths[0], halves[0]/1.6)
         self.assertGreaterEqual(fifths[0], halves[0]/8*(1-1e-9))
 
+    def test_panels_halve_where_a_layer_ends_at_a_jump_of_the_impedance(self):
+        # The square end of a layer on flat metal has no singularity of its own.
+        # The impedance beside it is graded, and fifths gave no result (1.4e6).
+        body = snapshot([('2 -20 20 0 0', [(0, 0), (.01, 0)]), ('4 -20 0 1 0', [(.01, 0), (.03, 0)]),
+                         ('2 -20 20 0 0', [(.03, 0), (.04, 0)]), ('2 -20 0 0 0', [(.04, 0), (.04, -.01), (0, -.01), (0, 0)]),
+                         ('3 -20 0 1 0', [(.01, 0), (.01, .005), (.03, .005), (.03, 0)])], ABSORBER, '20 constant 200 0 0 0')
+        levels, mesh = geometry.JUNCTION_GRADING_LEVELS, panels(body, 3.)
+        for a, b in (((.01, 0), (0, 0)), ((.01, 0), (.03, 0)), ((.03, 0), (.04, 0)), ((.03, 0), (.03, .005))):
+            side = lengths(mesh, a, b)
+            np.testing.assert_allclose(side[:levels]/side[0], [1, *2**np.arange(levels-1)], rtol=1e-6)
+        # The metal corners beside it keep their fifths, and so does a jump without a layer.
+        self.assertAlmostEqual(lengths(mesh, (0, 0), (.01, 0))[1]/lengths(mesh, (0, 0), (.01, 0))[0], 4, 6)
+        bare = snapshot([('2 -20 20 0 0', [(0, 0), (.02, 0)]), ('2 -20 0 0 0', [(.02, 0), (.04, 0), (.04, -.01), (0, -.01), (0, 0)])],
+                        ibcs='20 constant 200 0 0 0')
+        jump = lengths(panels(bare, 3.), (.02, 0), (.04, 0))
+        self.assertAlmostEqual(jump[1]/jump[0], 4, 6)
+        # The automatic elements take fifths, down to an eighth of what halving leaves.
+        hp = lengths(panels(body, 12., _2d_hp_coarsening=8., _2d_hp_refinements={}), (.01, 0), (.03, 0))
+        self.assertAlmostEqual(hp[1]/hp[0], 4, 6)
+        self.assertAlmostEqual(hp[len(hp)//2]/hp[0], 5**3, 5)               # 2**(4+3) = 128 is the limit
+        for strategy in ('global', 'adaptive'):
+            with self.subTest(strategy), execution_scope(dict(
+                    factorization='dense', mesh_strategy=strategy, assembly_threads=1, blas_threads=1)):
+                meta = solve_monostatic_rcs_2d_certified(
+                    body, [3.], [0., 75., 200.], geometry_units='meters', material_base_dir='.')['metadata']
+                self.assertTrue(meta['mesh_convergence_certified'])
+                self.assertLess(meta['condition_est_max'], 2e5)
+
     def test_absorber_wedges_on_metal_keep_their_result(self):
         # With fifths down to 0.1 micrometres at the ends of the wedges, 2.5 GHz gave no
         # result (condition number 1.03e6) and 4 GHz fell back to linear panels.

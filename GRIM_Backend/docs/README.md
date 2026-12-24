@@ -48,6 +48,8 @@ The preview preserves the strongest pixel in each display block and uses the
 source plot's color limits and palette. Preview preparation runs in the background.
 Pixels keep the levels of the plotted image, so a cut reads the same dB as its
 source. Include and Exclude add up to the source image exactly.
+**Load Mask…** widens the view if the mask lies outside it. A message says if the
+mask reaches beyond the area that the samples support, or beyond the image.
 The source and drawn boundary stay selected after finishing a cut; choose the
 new result in the image list to inspect or save it. Boundaries are remembered per
 image and shape while the dialog remains open.
@@ -708,7 +710,17 @@ interpolation, distinguishing native phase increments from Fast PFA
 range-curvature error, and records that plan with the result. Passing a
 sampling check is not a guarantee of interpolation accuracy; upsampling cannot
 recover missing measurements. Without entered bounds, the plan uses nominal
-periodic scene limits and labels that assumption. Coherent bounds use the mean-look frame; composite bounds use the
+periodic scene limits and labels that assumption. The plot then shows only the
+area that the samples support: up to `c/(4 f da)` in cross-range at the highest
+frequency `f`, with the azimuth step `da` in radians, and up to `c/(4 df)` in range.
+For **ISAR**, the status line states these limits. The computed image can reach farther, with
+wide bands, **Accurate PFA** or a finer azimuth grid, but a point out there reads
+too low and appears again on the other side. Enter scene bounds or axis limits to
+see it; **Fit Both** returns to the supported area. Panels whose samples have
+different steps each open at their own limits, and the status line states them in
+panel order. The axis limit boxes then hold the widest range; any other value
+entered there, and zooming in one panel, applies to all of them. Backprojection has
+its own bounds, described below. Coherent bounds use the mean-look frame; composite bounds use the
 fixed body frame. Elevation projects the horizontal image plane and cannot
 independently resolve height from one angular cut.
 
@@ -823,7 +835,9 @@ mismatched image frames, normalization, acquisition, or declared
 phase/calibration conventions, reports
 A-minus-B image intensity in dB, and resamples only **linear intensity** onto
 the physical overlap when explicitly allowed. A polarization basis declared by
-only one of the images is an assumption, which the result's `notes` state.
+only one of the images is an assumption, which the result's `notes` state. Bases
+that differ only in the direction of V are compared, because the sign of VH/HV
+does not change the image intensity.
 
 The scripting API also keeps the ISAR recipe functions (`recipe_from_params`,
 `save_recipe`, `load_recipe`, `recipe_arguments`). A non-executable
@@ -962,8 +976,27 @@ Input order is significant for the priority policies:
   contributors.
 - `coherent-mean` averages usable complex fields. Samples with finite power but
   missing phase are masked individually and counted. Missing or conflicting
-  phase-reference, time-convention, and polarization-basis annotations are
-  recorded as advisories without changing the supplied samples.
+  phase-reference and time-convention annotations are recorded as advisories
+  without changing the supplied samples.
+
+Files can store V in opposite directions: GHOST, SENTRi and Assembly toward
+decreasing elevation (`earth V/H`), **Wedge → Conic** toward increasing elevation
+(`grim_conic_spherical_vh_v1`). VV and HH are the same in both, VH and HV have
+opposite signs. Join, Merge, **Coherent +**, **−** and **÷** and **Support Ref -**
+therefore bring all inputs to the basis of the first one that declares it, as
+Assembly does. **Range Cal** brings both references to the basis of the DUT, and
+**Wedge → Conic** a file that already declares the opposite direction to its own.
+The status line names the files whose VH/HV sign was changed, and the result's
+history records it. The direction cancels out in a ratio of two fields, so its VH
+and HV are never changed. A file without a declared basis, such as an imported CST
+or Xpatch file, is never changed either: beside a conic file the status line asks
+you to check the sign of its VH/HV. This also applies to SENTRi data saved as
+`.grim` before GRIM recorded the basis; import the SENTRi table again to correct it.
+
+Files also store their channels in different orders, such as VV, HH, VH, HV and
+VV, HV, VH, HH. **Coherent +**, **−** and **÷** and **Support Ref -** match them by
+name, and the result has the order of the first file. Each file must have the same
+channels. **Incoherent +** and **−** and **Δ dB** need the same order in all files.
 
 The native-axis tolerance defaults to `1e-6`; selected datasets must use the
 same storage units. The chosen tolerance is retained in history and recorded
@@ -1588,9 +1621,11 @@ looser numeric-text reader.
 SENTRi exports use `exp(+jwt)`, reference the global coordinate origin, and
 remove the outgoing `exp(-jkr)/r` factor. Incoming propagation is opposite the
 outward look direction, with unchanged theta/phi polarization vectors. The
-importer records these field conventions for Assembly without conjugating
-phase or changing polarization signs. Stored RCS remains `sigma_3d`; Assembly
-recovers physical amplitude as `sqrt(sigma_3d / (4*pi)) * exp(j*phase)`.
+importer records these field conventions, including the polarization basis
+(`earth V/H`: V is the theta vector, toward decreasing elevation, and H the phi
+vector), without conjugating phase or changing polarization signs. Stored RCS
+remains `sigma_3d`; Assembly recovers physical amplitude as
+`sqrt(sigma_3d / (4*pi)) * exp(j*phase)`.
 Existing saved imports carrying the recognized SENTRi source, phase, and
 polarization mappings can supply missing field declarations during Assembly
 without rewriting the input file. Convention annotations are advisory in the
@@ -1676,7 +1711,10 @@ still fail. The calculation runs in GRIM's dataset
 worker so large sweeps do not block the GUI, and GRIM will not close while it is
 active. Selecting the measured and exact roles expresses the calibration intent.
 Unavailable acquisition or phase-center metadata is recorded as assumed rather
-than requiring a checkbox. Recalibration is allowed and retains the prior Range
+than requiring a checkbox. The result has the V direction that the DUT declares, or
+else the measured calibration, and the sign of VH/HV is changed if a reference
+declares the opposite one. If neither of the two declares any, their direction
+cancels out, and the result declares that of the exact reference. Recalibration is allowed and retains the prior Range
 Cal record in provenance.
 
 The exact response is supplied as a dataset so a cylinder, sphere, dihedral,
@@ -1701,7 +1739,7 @@ A_difference = A_target_plus_support - A_support_only
 ```
 
 The operation requires identical axes, units, physical quantities, and coordinate
-frames; it never interpolates or regrids. Explicit
+frames (only the order of the channels may differ); it never interpolates or regrids. Explicit
 metadata conflicts fail closed, including opposite two-way range-phase signs
 declared through `range_phase_convention`/`phase_law` aliases. Missing
 phase-reference/time/basis/acquisition declarations do not block. GRIM adds the
@@ -1738,8 +1776,11 @@ coherently added directly to a 3-D `sigma_3d` body; it must first go through
 the line-expansion placement workflow. When inputs do not declare a phase
 center, time convention, or polarization basis, coherent work uses the
 available complex samples, masks unusable cells, and records missing facts
-without fabricating values. Conflicting convention annotations are also
-advisory; the arithmetic applies no inferred field conversion.
+without fabricating values. The channels are matched by name, so their order may
+differ. Conflicting convention annotations are also
+advisory; the arithmetic applies no inferred field conversion. Only a declared
+V direction opposite to the first input's changes samples: the sign of VH and HV
+(see **Join / Merge**).
 `--attest-coherent-metadata` can record a stronger user statement but is not
 required for normal operations.
 
