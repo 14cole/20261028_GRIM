@@ -1,10 +1,10 @@
 {
- "suite": {"include": []},
- "ghost": {"version": []},
- "random": {"version": []},
- "scripts": [
-  {"version": "UPD-038", "script": "UPD-009_to_012/cylinder_four_sides.py"},
-  {"version": "UPD-038", "script": "UPD-009_to_012/range_direction.py"}
- ],
- "only": "", "again": 1
+ "suite": {"include": [
+  {"version": "UPD-032", "part": "tests"},
+  {"version": "UPD-032", "part": "probes"}
+ ]},
+ "ghost": {"version": ["UPD-032"]},
+ "random": {"version": ["UPD-032"], "seed": [141, 142]},
+ "scripts": [],
+ "only": ""
 }

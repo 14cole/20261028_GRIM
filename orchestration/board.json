@@ -3,8 +3,8 @@
   "owner": "14cole",
   "issue": 81,
   "orchestrator": "session_01YC27BySNZF5STHbhBWsmgS",
-  "updated": "2026-12-24 19:02 UTC",
-  "published": "f46452a5c41fd64d305a78faf91c67b2e08a5ee7298bfacabbe2d84ff2a3e088",
+  "updated": "2026-12-24 19:18 UTC",
+  "published": "e22cf454bf0ef75568c43dc30753565bba01a50d4ebc9167a3c240ff2c630bdc",
   "main": {
     "sha": "6a799a2c86cb6906f01aa625840a5d667a6f624e",
     "checks": "All tests pass on it, on Windows and Linux, and real PowerPoint exports look right. Two older faults are fixed: the window can no longer **freeze or crash** when a background job ends ([cause, proof and fix](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/window_freeze/README.md)), and the PPT tab no longer closes a template that is **open in PowerPoint**, which lost its unsaved changes ([details](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/open_template/README.md)). Azimuth vs. Downrange now draws GHOST 2-D files with the same range direction as all other data, so **older pictures of these files look mirrored**. Pan now follows the mouse, and in low windows, such as 1920 x 1080 at 150 percent, axis labels and the last row of Assembly's parts list stay visible. **Known:** GHOST 2-D refuses metal bodies that are coated all around with magnetic absorber as soon as they are a few wavelengths large, although their results are right: GHOST overestimates their condition number ([reason and tried remedy](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/coated_bodies/README.md)). The Plotting session is asked to fix three older faults: ISAR shows more than the samples support, coherent actions in Datasets get VH and HV wrong when two files store V in opposite directions, and a step of the plot slider can be lost ([details](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/plotting_three_points/README.md))."
@@ -497,10 +497,10 @@
       "session": "FMM investigation, session_01YC27Bx1cWBrmtz5zuRtV9n",
       "title": "Corner meshing: each panel a fifth of its neighbour next to sharp corners, more accurate with the same number of panels",
       "branch": "claude/elegant-johnson-glw64q",
-      "sha": "1806ba658b0f36e2d0e5ba3a0cee95c011d0182d",
-      "state": "Changes requested",
-      "next": "Results get closer to the truth, confirmed independently. Two places need another look: metal next to magnetic layers (one body gets no result any more) and linear tapers ([review and a tried patch](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/UPD-032/README.md))",
-      "comment": 8038105457,
+      "sha": "f675aa629188148143e0ab4bf909ca3d0ac8fdb8",
+      "state": "In review",
+      "next": "The revision solves both points: no body that `main` solves is refused any more, and tapers are now better than on `main`. The full Linux and Windows runs are in progress",
+      "comment": 8043736385,
       "base": "25c4c1ba3c4177b3a9356ae21d25836f98369a9b"
     },
     {
@@ -663,7 +663,8 @@
     8038617797,
     8038717593,
     8039473224,
-    8042248443
+    8042248443,
+    8043736385
   ],
   "owner_decisions": [
     "UPD-002: FREDDY refuses oblique TE through a magnetic directional layer and explains why (2026-12-23).",
