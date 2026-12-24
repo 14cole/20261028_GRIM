@@ -1,10 +1,13 @@
 """Time and peak memory of the FMM study's `direct` version against GHOST's Compressed solver, on large bodies that its author didn't pick.
 
-    speed.py CHECKOUT [BODY,BODY [THREADS [SCALE]]]
+    speed.py CHECKOUT [BODY,BODY [THREADS [SCALE [automatic]]]]
 
 Every solve runs in a fresh process: one frequency, 361 angles, both polarizations, linear elements with 20 panels per wavelength, the
 condition number included as in the app. The coated wing is solved with the `core` potential, as in `main` since UPD-047. SCALE multiplies the size of the bodies (usually 0.5: 2,000 to 12,000 unknowns, about ten minutes
 with 4 threads). The fields of both have to agree.
+
+With `automatic` both run as the app does by default: adaptive meshes with higher-order elements, two of which have to agree, and GHOST chooses the
+method itself. Compared are GHOST as it is, and GHOST with the study's version among its choices.
 """
 import json
 import os
@@ -58,7 +61,7 @@ def bodies(scale):
     }
 
 
-def one(tree, name, method, threads, scale):
+def one(tree, name, method, threads, scale, automatic):
     sys.path[:0] = [tree, os.path.join(tree, 'tools', 'GHOST'), os.path.join(tree, 'tools', 'GHOST', 'studies', 'fmm_backend')]
     import contacts
     import backend
@@ -67,9 +70,10 @@ def one(tree, name, method, threads, scale):
     from ghost_backend.execution.options import execution_scope
     from ghost_backend.geometry.io import build_geometry_snapshot, parse_geometry
     from ghost_backend.twod.samples import compact_samples
-    from ghost_backend.twod.solver import solve_monostatic_rcs_2d
-    os.environ.update(GHOST_2D_MIRROR_LU='0', GHOST_HMATRIX_MIN_UNKNOWNS='1')
-    if name == 'coated wing':           # with the usual potential both methods refuse it for its condition number
+    from ghost_backend.twod.solver import solve_monostatic_rcs_2d, solve_monostatic_rcs_2d_certified
+    if not automatic:
+        os.environ.update(GHOST_2D_MIRROR_LU='0', GHOST_HMATRIX_MIN_UNKNOWNS='1')
+    if name == 'coated wing' and not automatic:           # with the usual potential both methods refuse it for its condition number
         os.environ['GHOST_2D_COATING_POTENTIAL'] = 'core'
     snapshot = build_geometry_snapshot(*parse_geometry(contacts.text(*bodies(scale)[name])))
     options = dict(basis_order=1, mesh_strategy='global', factorization='compressed', assembly_threads=threads, blas_threads=threads, rhs_compression='auto')
@@ -78,12 +82,21 @@ def one(tree, name, method, threads, scale):
         import native
         native.library()
     before, started = pipeline.peak_mib(), time.perf_counter()
-    with execution_scope(options, limit_blas=True), compact_samples(), backend.installed('direct') as events:
-        if method == 'fmm':
-            solved = solve_monostatic_rcs_2d(snapshot, [F], [float(a) for a in range(361)], geometry_units='meters', material_base_dir='.', compute_condition_number=True)
-        else:
-            with patch.object(backend.runtime, 'hierarchical', pipeline.ORIGINAL):
+    if automatic:
+        run = lambda: solve_monostatic_rcs_2d_certified(snapshot, [F], [float(a) for a in range(361)], geometry_units='meters', material_base_dir='.')
+        with execution_scope(dict(factorization='automatic', mesh_strategy='adaptive', assembly_threads=threads, blas_threads=threads), limit_blas=True):
+            if method == 'fmm':
+                with backend.installed('direct') as events:
+                    solved = run()
+            else:
+                events, solved = backend.Records(), run()
+    else:
+        with execution_scope(options, limit_blas=True), compact_samples(), backend.installed('direct') as events:
+            if method == 'fmm':
                 solved = solve_monostatic_rcs_2d(snapshot, [F], [float(a) for a in range(361)], geometry_units='meters', material_base_dir='.', compute_condition_number=True)
+            else:
+                with patch.object(backend.runtime, 'hierarchical', pipeline.ORIGINAL):
+                    solved = solve_monostatic_rcs_2d(snapshot, [F], [float(a) for a in range(361)], geometry_units='meters', material_base_dir='.', compute_condition_number=True)
     seconds, meta = time.perf_counter() - started, solved['metadata']
     field = [[s['rcs_amp_real'], s['rcs_amp_imag']] for s in solved['samples']]
     print('ONE ' + json.dumps(dict(seconds=seconds, before=before, peak=pipeline.peak_mib(), n=meta['dense_largest_system'], condition=meta.get('condition_est_max'), backend=str(meta['linear_backend'])[:50],
@@ -92,12 +105,14 @@ def one(tree, name, method, threads, scale):
 
 def main():
     tree, rest = os.path.abspath(sys.argv[1]), sys.argv[2:]
+    automatic = 'automatic' in rest
+    rest = [value for value in rest if value != 'automatic']
     names = rest[0].split(',') if rest and rest[0] else list(bodies(1.))
     threads, scale, good = int(rest[1]) if len(rest) > 1 else 4, float(rest[2]) if len(rest) > 2 else .5, True
     for name in names:
         found = {}
         for method in ('fmm', 'compressed'):
-            done = subprocess.run([sys.executable, '-W', 'ignore', os.path.abspath(__file__), '--one', tree, name, method, str(threads), str(scale)], stdout=subprocess.PIPE,
+            done = subprocess.run([sys.executable, '-W', 'ignore', os.path.abspath(__file__), '--one', tree, name, method, str(threads), str(scale), str(int(automatic))], stdout=subprocess.PIPE,
                                   stderr=subprocess.PIPE, text=True)
             line = next((l for l in done.stdout.splitlines() if l.startswith('ONE ')), None)
             if line is None:
@@ -105,7 +120,7 @@ def main():
                 good = False
                 continue
             r = found[method] = json.loads(line[4:])
-            print(f'{name:12s} {method:10s} {r["n"]:6d} unknowns {r["seconds"]:7.1f} s, peak memory {r["peak"]:6.0f} MiB ({r["before"]:.0f} before), condition {r["condition"]:.1e}, accepted {r["gate"]}'
+            print(f'{name:12s} {method if not automatic else {"fmm": "with FMM", "compressed": "as it is"}[method]:10s} {r["n"]:6d} unknowns {r["seconds"]:7.1f} s, peak memory {r["peak"]:6.0f} MiB ({r["before"]:.0f} before), condition {r["condition"]:.1e}, accepted {r["gate"]}, {r["backend"]}'
                   + (f', handed over: {r["handed"]}' if r['handed'] else ''), flush=True)
         if len(found) == 2:
             a, b = (np.array(found[m]['field']) @ [1, 1j] for m in ('fmm', 'compressed'))
@@ -118,6 +133,6 @@ def main():
 
 if __name__ == '__main__':
     if sys.argv[1] == '--one':
-        one(sys.argv[2], sys.argv[3], sys.argv[4], int(sys.argv[5]), float(sys.argv[6]))
+        one(sys.argv[2], sys.argv[3], sys.argv[4], int(sys.argv[5]), float(sys.argv[6]), bool(int(sys.argv[7])))
     else:
         main()

@@ -3,11 +3,11 @@
   "owner": "14cole",
   "issue": 81,
   "orchestrator": "session_01YC27BySNZF5STHbhBWsmgS",
-  "updated": "2026-12-24 22:46 UTC",
-  "published": "3ceddc8f975467d1ebbf816e7b6114f399fac734cc1c1a2220188d5584187ed5",
+  "updated": "2026-12-24 22:50 UTC",
+  "published": "942ae2c0017bfb18fabd6f686aa8225853b8d5c16076a59d16b44f80e2ba54df",
   "main": {
-    "sha": "799d017839e9c235c6334bdc3736a6e37629902f",
-    "checks": "All tests pass on it, on Windows and Linux, and real PowerPoint exports look right. Two older faults are fixed: the window can no longer **freeze or crash** when a background job ends ([cause, proof and fix](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/window_freeze/README.md)), and the PPT tab no longer closes a template that is **open in PowerPoint**, which lost its unsaved changes ([details](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/open_template/README.md)). Azimuth vs. Downrange now draws GHOST 2-D files with the same range direction as all other data, so **older pictures of these files look mirrored**. Pan now follows the mouse, and in low windows, such as 1920 x 1080 at 150 percent, axis labels and the last row of Assembly's parts list stay visible. GHOST 2-D now gives a result for metal bodies that are **coated all around with a lossy absorber**, which it used to refuse as soon as they were a few wavelengths large ([review](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/UPD-047/README.md)). ISAR now opens at the area that the samples support, VH and HV are right when files store V in opposite directions, and no step of the plot slider is lost ([details](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/plotting_three_points/README.md)). Next to **sharp corners and open ends** GHOST 2-D now uses a finer mesh with about the same number of unknowns, so its results change slightly, by up to 0.4 percent of the peak in the examples, toward the converged solution ([review](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/UPD-032/README.md))."
+    "sha": "8622e73db8e0a9a01149adeec1b0f1b1a09afe29",
+    "checks": "All tests pass on it, on Windows and Linux, and real PowerPoint exports look right. Two older faults are fixed: the window can no longer **freeze or crash** when a background job ends ([cause, proof and fix](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/window_freeze/README.md)), and the PPT tab no longer closes a template that is **open in PowerPoint**, which lost its unsaved changes ([details](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/open_template/README.md)). Azimuth vs. Downrange now draws GHOST 2-D files with the same range direction as all other data, so **older pictures of these files look mirrored**. Pan now follows the mouse, and in low windows, such as 1920 x 1080 at 150 percent, axis labels and the last row of Assembly's parts list stay visible. GHOST 2-D now gives a result for metal bodies that are **coated all around with a lossy absorber**, which it used to refuse as soon as they were a few wavelengths large ([review](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/UPD-047/README.md)). ISAR now opens at the area that the samples support, VH and HV are right when files store V in opposite directions, an ISAR image that comes late no longer replaces a newer plot, and no step of the plot slider is lost ([details](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/plotting_three_points/README.md)). Next to **sharp corners and open ends** GHOST 2-D now uses a finer mesh with about the same number of unknowns, so its results change slightly, by up to 0.4 percent of the peak in the examples, toward the converged solution ([review](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/UPD-032/README.md))."
   },
   "owner_questions": [],
   "enrolled": [
@@ -826,10 +826,12 @@
       "title": "ISAR tab: a late ISAR image no longer replaces a newer plot",
       "branch": "claude/great-wozniak-0th2pz",
       "sha": "0135e9539bcafa1c1254228997cb134ff501c9d7",
-      "state": "In review",
-      "next": "The change is right: with it the picture was always that of the last button, without it wrong in 6 of 25 rounds ([review](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/UPD-056/README.md)). The full test on Linux and Windows is running.",
+      "state": "Merged",
+      "next": "",
       "comment": 8048327842,
-      "base": "920e177baf8aee5be2c813849f92cf2c067b11e7"
+      "base": "920e177baf8aee5be2c813849f92cf2c067b11e7",
+      "merge": "8622e73db8e0a9a01149adeec1b0f1b1a09afe29",
+      "merged_on": "2026-12-24"
     }
   ],
   "waiting": [

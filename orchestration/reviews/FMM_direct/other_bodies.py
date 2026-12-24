@@ -104,7 +104,47 @@ def sheet(r, w):
     return [('1 -20 20 0 0', [(0, 0), (w * r.uniform(1, 4), w * r.uniform(-1, 1))]), (METAL, circle(.5 * w, -w))], GLASS + '|20 constant 200 -50 0 0'
 
 
-KINDS = close_pair, close_plates, swarm, shell, nested, cavity, needle, contrast, foam, far_away, sheet
+def law(r, index=20):
+    """A random impedance: constant, or varying along the part."""
+    a, b = (10 ** r.uniform(0, 3.2) * np.exp(1j * r.uniform(-1.4, 1.4)) for _ in range(2))
+    kind = ('constant', 'linear', 'cosine', 'exp')[r.integers(4)]
+    a, b = (abs(a) + 1, abs(b) + 1) if kind == 'exp' else (a, b)          # a geometric taper stays real here
+    return f'{index} {kind} {a.real:.6g} {a.imag:.6g} {b.real:.6g} {b.imag:.6g}' if kind != 'constant' else f'{index} constant {a.real:.6g} {a.imag:.6g} 0 0'
+
+
+def bow(r, w, length, x=0., y=0., n=24):
+    """A curved open line that starts at (x, y)."""
+    s, turn, bend = np.linspace(0, 1, n), r.uniform(0, 2 * np.pi), r.uniform(-.4, .4)
+    along, across = length * w * s, length * w * bend * s * (1 - s)
+    return [(x + a * np.cos(turn) - b * np.sin(turn), y + a * np.sin(turn) + b * np.cos(turn)) for a, b in zip(along, across)]
+
+
+def cards(r, w):
+    """One to four cards of varying impedance, apart from each other or crossing over at a distance."""
+    count = r.integers(1, 5)
+    return [(f'1 -20 {20 + i} 0 0', bow(r, w, 10 ** r.uniform(-.5, .8), 3 * i * w, 0)) for i in range(count)], GLASS + '|' + '\n'.join(law(r, 20 + i) for i in range(count))
+
+
+def film(r, w):
+    """A sheet given by a material and a thickness."""
+    return [('1 -20 20 0 0', bow(r, w, 10 ** r.uniform(-.3, .8))), (METAL, circle(.5 * w, 0, 8 * w))][:r.integers(1, 3)], GLASS + f'|20 thin_dielectric {w * 10 ** r.uniform(-3, -1.5):.6g} 1'
+
+
+def touching_card(r, w):
+    """A card that starts on a block of glass. (GHOST itself refuses open metal, and cards that start on metal, in one polarization.)"""
+    a, b = w * r.uniform(.5, 2, 2)
+    card = [(a, b), (a + w * r.uniform(.3, 3), b + w * r.uniform(0, 2))]
+    return [(OUTLINE, box(0, 0, a, b)), ('1 -20 20 0 0', card)], GLASS + '|' + law(r)
+
+
+def skins(r, w):
+    """A closed body, every side with another impedance."""
+    a, b = w * r.uniform(.4, 3, 2)
+    corners = box(0, 0, a, b)
+    return [((METAL if r.random() < .25 else f'2 -20 {20 + i} 0 0'), [corners[i], corners[i + 1]]) for i in range(4)], GLASS + '|' + '\n'.join(law(r, 20 + i) for i in range(4))
+
+
+KINDS = close_pair, close_plates, swarm, shell, nested, cavity, needle, contrast, foam, far_away, sheet, cards, film, touching_card, skins
 
 
 def bodies(seed, each):
