@@ -1,5 +1,5 @@
 diff --git a/GRIM_Backend/assembly/panel.py b/GRIM_Backend/assembly/panel.py
-index b221bd2..bb751a1 100644
+index cc0f705..1f70fa7 100644
 --- a/GRIM_Backend/assembly/panel.py
 +++ b/GRIM_Backend/assembly/panel.py
 @@ -3618,9 +3618,13 @@ if GUI_AVAILABLE:
@@ -29,10 +29,10 @@ index b221bd2..bb751a1 100644
              values.skin_phase_tol_deg = self.phase_tol.value()
              values.normal_tol_deg = self.normal_tol.value()
 diff --git a/tools/GHOST/ghost_backend/assembly/mesh_estimate.py b/tools/GHOST/ghost_backend/assembly/mesh_estimate.py
-index da49e53..4be17f2 100644
+index 3c1ed3e..2799d7a 100644
 --- a/tools/GHOST/ghost_backend/assembly/mesh_estimate.py
 +++ b/tools/GHOST/ghost_backend/assembly/mesh_estimate.py
-@@ -27,6 +27,8 @@ RECORD_KEY = "component_provenance_json"
+@@ -28,6 +28,8 @@ RECORD_KEY = "component_provenance_json"
  
  # Neighbors that turn by more than this meet in an edge; less is a curved skin.
  SHARP_EDGE_DEG = 30.0
@@ -41,7 +41,7 @@ index da49e53..4be17f2 100644
  # Pieces the skin is cut into where another part of the body may hide it, per
  # body size, and how many of them are traced.
  _PIECES_ACROSS = 80
-@@ -145,10 +147,11 @@ class MeshShape:
+@@ -194,10 +196,11 @@ class MeshShape:
          face, other = first // 3, second // 3
          head, tail = triangles[face, first % 3], triangles[face, (first % 3 + 1) % 3]
          length = np.linalg.norm(tail - head, axis=1)
@@ -53,9 +53,9 @@ index da49e53..4be17f2 100644
 +        inner = np.einsum("ij,ij->i", np.cross(
 +            self.normals[face], self.normals[other]), tail - head) < 0.0
          sharp = turn > math.radians(SHARP_EDGE_DEG)
-         self.inner_corner_length = float(length[sharp & inner].sum())
          # How far flat facets stray from the curved skin they stand for.
-@@ -175,6 +178,29 @@ class MeshShape:
+         self.sag = np.zeros(len(triangles))
+@@ -226,6 +229,29 @@ class MeshShape:
          self.free = ahead <= np.einsum(
              "ij,ij->i", self.normals, triangles[:, 0]) + 1e-5 * self.extent
  
@@ -85,6 +85,24 @@ index da49e53..4be17f2 100644
      def coarse_above_ghz(self, share=0.05):
          """Frequency above which the facets of ``share`` of the skin are too flat."""
          order = np.argsort(self.sag)[::-1]
+@@ -337,7 +363,7 @@ class _Bounces:
+ 
+     def __init__(self, shape, occluder, lift, limit):
+         self.shape, self.occluder, self.lift, self.limit = shape, occluder, lift, limit
+-        rest = np.flatnonzero(~shape.free)
++        rest = np.flatnonzero(~shape.free & (shape.area > 0.0))
+         longest = max(shape.extent / _TUBES_ACROSS,
+                       math.sqrt(4.0 * shape.area[rest].sum() / _MAX_TUBES))
+         corners, owner = _split(shape.triangles[rest], rest, longest)
+@@ -353,7 +379,7 @@ class _Bounces:
+         self.gradient = np.cross(
+             shape.normals[:, None],
+             np.roll(triangles, 1, axis=1) - np.roll(triangles, -1, axis=1)
+-        ) / (2.0 * shape.area)[:, None, None]
++        ) / np.where(shape.area > 0.0, 2.0 * shape.area, np.inf)[:, None, None]
+ 
+     def _at_joint(self, corners, normals):
+         """Which pieces another surface rises from, or cuts through."""
 diff --git a/tools/GHOST/ghost_backend/assembly/wing_in_mesh.py b/tools/GHOST/ghost_backend/assembly/wing_in_mesh.py
 index 94e25ca..b438bd0 100644
 --- a/tools/GHOST/ghost_backend/assembly/wing_in_mesh.py

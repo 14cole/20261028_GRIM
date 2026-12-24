@@ -3,8 +3,8 @@
   "owner": "14cole",
   "issue": 81,
   "orchestrator": "session_01YC27BySNZF5STHbhBWsmgS",
-  "updated": "2026-12-24 20:15 UTC",
-  "published": "f438c857eac8c7614528186ff8c9e0cb4cdced0489f74f99192a39e43be66a3b",
+  "updated": "2026-12-24 20:40 UTC",
+  "published": "bc6ada36c30701a21e147e398f10b7bfac32a76efa9f69848ec1dd8ca6f1d4a8",
   "main": {
     "sha": "6a799a2c86cb6906f01aa625840a5d667a6f624e",
     "checks": "All tests pass on it, on Windows and Linux, and real PowerPoint exports look right. Two older faults are fixed: the window can no longer **freeze or crash** when a background job ends ([cause, proof and fix](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/window_freeze/README.md)), and the PPT tab no longer closes a template that is **open in PowerPoint**, which lost its unsaved changes ([details](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/open_template/README.md)). Azimuth vs. Downrange now draws GHOST 2-D files with the same range direction as all other data, so **older pictures of these files look mirrored**. Pan now follows the mouse, and in low windows, such as 1920 x 1080 at 150 percent, axis labels and the last row of Assembly's parts list stay visible. **Known:** GHOST 2-D refuses metal bodies that are coated all around with magnetic absorber as soon as they are a few wavelengths large, although their results are right: GHOST overestimates their condition number ([reason and tried remedy](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/coated_bodies/README.md)). The Plotting session is asked to fix three older faults: ISAR shows more than the samples support, coherent actions in Datasets get VH and HV wrong when two files store V in opposite directions, and a step of the plot slider can be lost ([details](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/plotting_three_points/README.md))."
@@ -593,10 +593,10 @@
       "session": "Plotting tab, session_01YC27Bxm8eTarVBMckuqH9H",
       "title": "Datasets: files that store V in opposite directions are combined with the right VH and HV",
       "branch": "claude/great-wozniak-0th2pz",
-      "sha": "65e8d55db429080f9ae850a5901e73ad863b03cf",
-      "state": "Changes requested",
-      "next": "The usual cases are right now. After a Join, a Merge, a ratio or Range Cal of files with opposite V, the next step can still give wrong VH/HV. A tried remedy is ready ([review](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/UPD-039_to_044/README.md)).",
-      "comment": 8043890657,
+      "sha": "421d8974dea310a3f6147a69e9dbb2336793c67b",
+      "state": "Submitted",
+      "next": "The revision is here. It is being checked with the 13 cases of the review, the tests, and `main`.",
+      "comment": 8045439639,
       "base": "6a799a2c86cb6906f01aa625840a5d667a6f624e"
     },
     {
@@ -657,6 +657,18 @@
       "state": "Approved",
       "next": "Good. It stands on the same branch as UPD-039 and is merged with it.",
       "comment": 8044426266,
+      "base": "6a799a2c86cb6906f01aa625840a5d667a6f624e"
+    },
+    {
+      "id": "UPD-045",
+      "area": "Assembly",
+      "session": "Assembly tab, session_01YC27BxKCvi7dcKHknP4FtY",
+      "title": "Assembly, 3 of 3: the body estimate also counts what bounces between surfaces",
+      "branch": "claude/youthful-gates-63eksi",
+      "sha": "0d5cb7228c7f6d520e5067c3c9d098d0f43b3d95",
+      "state": "In review",
+      "next": "It gets its own check with full-wave results. It is merged after UPD-042 and 043, which it builds on.",
+      "comment": 8045387236,
       "base": "6a799a2c86cb6906f01aa625840a5d667a6f624e"
     }
   ],
@@ -748,8 +760,10 @@
     8043892061,
     8044211523,
     8044211835,
+    8044267030,
     8044426266,
-    8044267030
+    8045387236,
+    8045439639
   ],
   "owner_decisions": [
     "UPD-002: FREDDY refuses oblique TE through a magnetic directional layer and explains why (2026-12-23).",

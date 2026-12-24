@@ -27,8 +27,8 @@ Checked with solutions of my own, not with GRIM's:
 
 ## To correct before merging
 
-The first three have a tried remedy in `tried_fixes.diff`. It applies to `3683bb7d`, and every test passes with it.
-Each point has a check that takes 10 to 25 seconds and ends with `ALL RIGHT` or the number of wrong cases.
+The first three have a tried remedy in `tried_fixes.diff`. It applies to `0d5cb722`, the commit of UPD-045 on the same branch, where all four points are unchanged. On that commit the assembly tests pass with it, and on `3683bb7d` every test does.
+Each point has a check that takes 10 to 50 seconds and ends with `ALL RIGHT` or the number of wrong cases.
 
 ### 1. An older vehicle changes its result when its line CSV is chosen again
 
@@ -44,7 +44,7 @@ Choosing a CSV first empties the response table (`panel.py`, `_placement_csv_cha
 
 `estimate_cases.py CHECKOUT`
 
-CAD programs write such triangles where a corner lies on another face's side. Their direction is rounding noise or zero, which reads as a turn of 90 degrees on every side.
+CAD programs write such triangles where a corner lies on another face's side. Their direction is rounding noise or zero, which reads as a sharp edge on every side. In UPD-045 their area is also a divisor (`_Bounces.gradient`, "invalid value encountered in divide").
 
 A flat box of 0.4 x 0.2 x 1 m, 10 GHz, 30 to 75 degrees from its end, average against the same box without them:
 
