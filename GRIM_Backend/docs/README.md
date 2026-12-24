@@ -685,6 +685,11 @@ coordinates and image together. For a horizontal scene, ISAR reports horizontal
 range at nonzero elevation; Az. vs D.R. reports line-of-sight range. Both retain
 the dataset's phase-reference origin.
 
+Down-range on Az. vs D.R. is positive away from the radar, as in the Time Gate: a
+scatterer nearer to the radar than the phase-reference origin has a negative
+range. This includes GHOST 2-D files, which earlier versions drew the other way
+round. If you turned on Flip Y to correct them, turn it off.
+
 Fast PFA is the interactive narrow-look path; Accurate Cartesian PFA removes
 the remaining range-curvature approximation for supported apertures. Both are
 coherent Fourier methods; Recommended selects between them using the scene
