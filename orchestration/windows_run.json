@@ -1,10 +1,14 @@
 {
  "suite": {"include": [
-  {"version": "UPD-032", "part": "tests"},
-  {"version": "UPD-032", "part": "probes"}
+  {"version": "UPD-039,UPD-040,UPD-041,UPD-044,UPD-042,UPD-043", "part": "tests"},
+  {"version": "UPD-039,UPD-040,UPD-041,UPD-044,UPD-042,UPD-043", "part": "probes"}
  ]},
- "ghost": {"version": ["UPD-032"]},
- "random": {"version": ["UPD-032"], "seed": [141, 142]},
- "scripts": [],
+ "ghost": {"version": ["UPD-039,UPD-040,UPD-041,UPD-044,UPD-042,UPD-043"]},
+ "random": {"version": ["UPD-039,UPD-040,UPD-041,UPD-044,UPD-042,UPD-043"], "seed": [151, 152]},
+ "scripts": [
+  {"version": "UPD-039,UPD-040,UPD-041,UPD-044,UPD-042,UPD-043", "script": "plotting_three_points/shown_extent.py"},
+  {"version": "UPD-039,UPD-040,UPD-041,UPD-044,UPD-042,UPD-043", "script": "plotting_three_points/opposite_v.py"},
+  {"version": "UPD-039,UPD-040,UPD-041,UPD-044,UPD-042,UPD-043", "script": "plotting_three_points/slider_click.py"}
+ ],
  "only": ""
 }
