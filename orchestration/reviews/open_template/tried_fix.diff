@@ -1,0 +1,77 @@
+diff --git a/GRIM_Backend/reports/report.py b/GRIM_Backend/reports/report.py
+index a4771200..afb01a18 100644
+--- a/GRIM_Backend/reports/report.py
++++ b/GRIM_Backend/reports/report.py
+@@ -21,6 +21,7 @@ import shutil
+ import sys
+ import tempfile
+ import uuid
++from contextlib import contextmanager
+ from dataclasses import asdict, dataclass, field, replace
+ from pathlib import Path
+ from typing import Any, Callable, Iterable, Literal, Mapping, Protocol, Sequence
+@@ -1195,8 +1196,32 @@ class PowerPointComBridge:
+             if com_initialized and pythoncom is not None:
+                 pythoncom.CoUninitialize()
+ 
++    @staticmethod
++    @contextmanager
++    def _own_copy(template_path: Path | None):
++        """Yield a copy of the template that only GRIM opens.
++
++        PowerPoint returns the presentation the user has open when it is asked
++        to open the same file again. GRIM would then edit and close that one,
++        and the user's unsaved changes would be lost.
++        """
++
++        if template_path is None:
++            yield None
++            return
++        template_path = Path(template_path)
++        # PowerPoint can hold the file for a moment after the presentation closes.
++        with tempfile.TemporaryDirectory(prefix="grim-ppt-template-", ignore_cleanup_errors=True) as folder:
++            copy = Path(folder).resolve() / f"{uuid.uuid4().hex}{template_path.suffix}"
++            shutil.copyfile(template_path, copy)
++            yield copy
++
+     def preflight_template(self, template_path: Path, selectors: Sequence[str]) -> None:
+         """Resolve actual PowerPoint master/layout names on an owned, read-only copy."""
++        with self._own_copy(template_path) as copy:
++            self._check_template(copy, selectors)
++
++    def _check_template(self, template_path: Path, selectors: Sequence[str]) -> None:
+         application = presentation = None
+         initialized = False
+         try:
+@@ -1555,6 +1580,17 @@ class PowerPointComBridge:
+     ) -> None:
+         """Create one PPTX and close only the presentation created by GRIM."""
+ 
++        with self._own_copy(template_path) as copy:
++            self._write(plan, rendered_images, output_path, copy, template_layouts)
++
++    def _write(
++        self,
++        plan: PresentationPlan,
++        rendered_images: Mapping[RenderedImageKey, Path],
++        output_path: Path,
++        template_path: Path | None,
++        template_layouts: TemplateLayoutNames | None,
++    ) -> None:
+         application = None
+         presentation = None
+         com_initialized = False
+diff --git a/GRIM_Backend/reports/workspace.py b/GRIM_Backend/reports/workspace.py
+index f73ed189..a4470b07 100644
+--- a/GRIM_Backend/reports/workspace.py
++++ b/GRIM_Backend/reports/workspace.py
+@@ -906,7 +906,8 @@ if GUI_AVAILABLE:
+             self.plot_type_combo.setCurrentIndex(index)
+ 
+         def job_is_running(self) -> bool:
+-            return bool(self._thread is not None and self._thread.isRunning())
++            # Until _export_thread_finished has run, which drops the job it finds.
++            return self._thread is not None
+ 
+         def busy_operation(self) -> str | None:
+             return self._active_export_operation if self.job_is_running() else None

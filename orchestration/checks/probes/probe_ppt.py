@@ -99,8 +99,8 @@ class Slides(Items):
 
 
 class Deck:
-    def __init__(self, office, name, page, designs=(), seeds=0):
-        self.office, self.name, self.Saved = office, name, 0
+    def __init__(self, office, name, page, designs=(), seeds=0, path=None):
+        self.office, self.name, self.Saved, self.path = office, name, 0, path
         self.PageSetup = Bag(SlideWidth=page[0], SlideHeight=page[1])
         self.Designs, self.Slides = Items(designs), Slides()
         for _ in range(seeds):
@@ -114,6 +114,7 @@ class Deck:
         page = [self.PageSetup.SlideWidth, self.PageSetup.SlideHeight]
         slides = [Bag(layout=s.layout, shapes=[shape.plain() for shape in s.Shapes]) for s in self.Slides]
         pathlib.Path(path).write_bytes(pickle.dumps(Bag(page=page, slides=slides)))
+        self.path = pathlib.Path(path)
 
     def Close(self):
         self.office.calls.append(f'Close {self.name}, Saved={self.Saved}')
@@ -131,8 +132,12 @@ class Presentations(Items):
         return self[-1]
 
     def Open(self, path, ReadOnly, Untitled, WithWindow):
-        name = pathlib.Path(path).name
+        path = pathlib.Path(path)
+        name = path.name if path == pathlib.Path(ppt.template_edit.text()).resolve() else 'a copy'
         self.office.calls.append(f'Open {name} ReadOnly={ReadOnly} Untitled={Untitled} WithWindow={WithWindow}')
+        for deck in self:       # The real one returns a presentation that is open already, whatever the other arguments say.
+            if deck.path == path:
+                return deck
         self.append(Deck(self.office, name, *read_template(path)))
         return self[-1]
 
@@ -959,6 +964,27 @@ with p.step('PowerPoint report on a team template'):
     click(ppt.build_preview_button)
     check_powerpoint('check for a layout name used twice')
     export('layout name used twice', reports / 'never.pptx')
+
+with p.step('the template is open in PowerPoint'):
+    # The user edits the template and hasn't saved. Neither the check nor a report may touch that window.
+    team = (p.work / 'Team.pptx').resolve()
+    ppt.template_edit.setText(str(team))
+    ppt.frequency_layout_edit.setText('Team sweep')
+    click(ppt.build_preview_button)
+    mine = Deck(office, "the user's template", *read_template(team), path=team)
+    mine.Slides[0].Shapes.AddTextbox(1, 100, 100, 200, 30)
+    before = [len(slide.Shapes) for slide in mine.Slides]
+    for name, act in (('check', lambda: check_powerpoint('check with an open template')),
+                      ('report', lambda: export('report on an open template', reports / 'open.pptx'))):
+        office.Presentations.append(mine)
+        act()
+        p.check(f'open template, {name}: it stays open with the unsaved changes', mine in office.Presentations
+                and [len(slide.Shapes) for slide in mine.Slides] == before and mine.path == team and not mine.Saved)
+        while mine in office.Presentations:
+            office.Presentations.remove(mine)
+    p.check('open template: the report is complete', [len(slide.shapes) for slide in pickle.loads((reports / 'open.pptx').read_bytes()).slides] == [3],
+            [len(slide.shapes) for slide in pickle.loads((reports / 'open.pptx').read_bytes()).slides])
+    ppt.template_edit.setText(str(p.work / 'Twice.pptx'))
 
 with p.step('replacing a report'):
     set_up(['baseline'], 'azimuth_rect')
