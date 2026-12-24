@@ -570,6 +570,7 @@ from .analysis_workflow import AnalysisWorkflowMixin, stack_description, toleran
 from .analysis_data import (SweepResult, grid_metrics, impedance_result, reflection_from_impedance,
                             extra_polarization, file_digest, expected_ibc_digest)
 from .impedance_rows import ROW_TOLERANCE, refine_impedance_rows
+from .particle_shape import component_shape, shape_fields
 from .inverse_performance import band_performance
 
 
@@ -4178,7 +4179,7 @@ class ImpedanceGui(ProjectStateMixin, AnalysisWorkflowMixin, InverseResultsMixin
             raise ValueError("Recipe amount and density must be >= 0.")
         if not (0 <= result["min"] <= result["max"] <= 100):
             raise ValueError("Inverse volume bounds must satisfy 0 <= min <= max <= 100%.")
-        return result
+        return {**result, **shape_fields(component_shape(raw))}
 
     def _refresh_mix_components_list(self) -> None:
         if self.mix_list is None:
@@ -4196,12 +4197,15 @@ class ImpedanceGui(ProjectStateMixin, AnalysisWorkflowMixin, InverseResultsMixin
             name = Path(str(c.get("file", ""))).name or str(c.get("file", ""))
             density = float(c.get("density", 0.0))
             density_text = f" | ρ={density:g} g/cc" if density > 0 else ""
-            role = "HOST | " if rule == "maxwell-garnett" and i == 1 else ""
+            host = rule == "maxwell-garnett" and i == 1
+            role = "HOST | " if host else ""
+            shape = component_shape(c)
+            shape_text = "" if shape.spherical or host else f" | {shape.label()}"
             self.mix_list.addItem(
                 f"{i}. {role}{name} | recipe {frac:.1f} vol% "
                 f"(amount {parts:g}) | inverse bounds "
                 f"{float(c.get('min', 0.0)):g}–{float(c.get('max', 100.0)):g} vol%"
-                f"{density_text}"
+                f"{shape_text}{density_text}"
             )
         if 0 <= row < len(self.mix_components):
             self.mix_list.setCurrentRow(row)
@@ -4445,7 +4449,7 @@ class ImpedanceGui(ProjectStateMixin, AnalysisWorkflowMixin, InverseResultsMixin
                 else None
             )
             components = [
-                MixComponent(table=c["table"], parts=float(c["parts"])) for c in loaded
+                MixComponent(c["table"], float(c["parts"]), component_shape(c)) for c in loaded
             ]
             if sum(c.parts for c in components) <= 0:
                 raise ValueError("At least one component must have parts > 0 for a preview.")
@@ -4491,8 +4495,9 @@ class ImpedanceGui(ProjectStateMixin, AnalysisWorkflowMixin, InverseResultsMixin
         density_text = f" | blend density ≈ {density:.4g} g/cc" if density else ""
         model = MIX_RULE_LABELS.get(display.get("model"), str(display.get("model", "")))
         notes = " ".join(display.get("advisories", []))
+        shapes = "".join(f"\nParticles: {text}" for text in display.get("shapes", []))
         summary = (
-            f"Selected model: {model}\nVolume recipe: {recipe}{weight_text}{density_text}\n"
+            f"Selected model: {model}\nVolume recipe: {recipe}{weight_text}{density_text}{shapes}\n"
             f"Applicability: {notes}"
         )
         performance = display.get("performance")

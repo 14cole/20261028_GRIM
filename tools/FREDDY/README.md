@@ -573,6 +573,36 @@ The Material Mix tab supports three related jobs:
   reflection, absorption, or transmission requirement across a frequency and
   incidence-angle grid.
 
+### Particle shape
+
+Each material in a recipe can be **Spheres or irregular grains** (the default),
+**Flakes**, or **Fibres**, set in its component dialog. Shape matters most for
+high-contrast fillers: a thin iron flake raises permeability far more than the
+same volume of iron spheres, because the demagnetizing field along its face is
+small. Particles are modelled as spheroids.
+
+- **Aspect ratio** is the long dimension divided by the short one: diameter ÷
+  thickness for a flake, length ÷ diameter for a fibre.
+- **Random** orientation gives an isotropic material and works with Bruggeman
+  and Maxwell-Garnett.
+- **In the layer plane** describes flakes or fibres that lie flat, with fibres
+  at random azimuth. It needs Maxwell-Garnett. The layer is then directional and
+  FREDDY computes only its in-plane properties, so performance targets are
+  limited to normal incidence. An exported CSV does not record this limit.
+- The Maxwell-Garnett host (material 1) is continuous, so its shape is unused.
+  Looyenga, Lichtenecker and the Wiener rules have no particles and ignore it.
+
+Enter the particles' own ε and μ. Data measured on a filled composite already
+include shape and loading. The model does not add eddy currents or resonance
+inside a particle, so conducting particles must be thinner than about a skin
+depth, and every dimension must be small against the wavelength in the mixture.
+Long conducting fibres often break the second condition. Randomly oriented
+flakes start to overlap near a volume fraction of 1.5 ÷ aspect ratio, and fibres
+near 1.5 ÷ aspect ratio squared. The advisory reports when a recipe is above that
+level, where contacts and clusters make any mixing rule qualitative.
+
+### Search and export
+
 Recipe samples are evaluated as they are generated; at most 100 candidates are
 retained for comparison. Fixed bounds defining one recipe evaluate it once.
 The setup shows the sample budget plus up to 300 additional refinement
@@ -606,6 +636,6 @@ data before treating the result as a manufactured-material specification.
 
 From `tools/FREDDY`, run `python -m unittest discover -s tests -v`. The suite
 checks the solver against an independent field-matching solution, the mixing
-rules against exact laminates, Inverse Design and the thickness and tolerance
+rules against exact laminates and bounds, Inverse Design and the thickness and tolerance
 studies against stack-by-stack answers, and exported impedance files through
 GHOST's own reader.

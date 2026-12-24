@@ -14,6 +14,9 @@ from .ui_controls import (
     messagebox,
 )
 from .compute import LayerConfig
+from .particle_shape import (
+    FIBRE, FLAKE, IN_PLANE, RANDOM, SPHERE, ParticleShape, component_shape, shape_fields,
+)
 from .io import read_material_table, constant_material_from_layer, CONSTANT_VALUE_FIELDS
 try:
     from PySide6.QtCore import QObject, QPointF, QRectF, Qt, QTimer, Signal
@@ -452,6 +455,10 @@ class SheetDialog(QDialog):
         except Exception as exc:
             messagebox.showerror("Invalid Sheet", str(exc), parent=self)
 
+PARTICLE_SHAPE_LABELS = {SPHERE: "Spheres or irregular grains", FLAKE: "Flakes", FIBRE: "Fibres"}
+PARTICLE_ORIENTATION_LABELS = {RANDOM: "Random", IN_PLANE: "In the layer plane"}
+
+
 class MixComponentDialog(QDialog):
     """Dialog for adding or editing one component of a material blend."""
 
@@ -481,6 +488,10 @@ class MixComponentDialog(QDialog):
         self.max_var = StringVar(f"{float(init.get('max', 3.0)):g}")
         init_density = float(init.get("density", 0.0))
         self.density_var = StringVar(f"{init_density:g}" if init_density > 0 else "")
+        shape = component_shape(init)
+        self.shape_var = StringVar(PARTICLE_SHAPE_LABELS[shape.kind])
+        self.aspect_var = StringVar(f"{shape.aspect:g}" if shape.kind != SPHERE else "10")
+        self.orientation_var = StringVar(PARTICLE_ORIENTATION_LABELS[shape.orientation])
         self.preset_var = StringVar("")
 
         grid = QGridLayout()
@@ -524,26 +535,53 @@ class MixComponentDialog(QDialog):
         bind_line_edit(self.density_var, density_edit)
         grid.addWidget(density_edit, 4, 1)
 
+        grid.addWidget(QLabel("Particle shape"), 5, 0, Qt.AlignLeft)
+        self.shape_combo = make_combo(
+            tuple(PARTICLE_SHAPE_LABELS.values()), self.shape_var, width=220,
+            on_change=self._sync_shape_state)
+        self.shape_combo.setToolTip(
+            "Used by Bruggeman and Maxwell-Garnett. The continuous Maxwell-Garnett "
+            "host (material 1) has no particle shape."
+        )
+        grid.addWidget(self.shape_combo, 5, 1)
+        grid.addWidget(QLabel("Aspect ratio (long ÷ short)"), 6, 0, Qt.AlignLeft)
+        self.aspect_edit = QLineEdit()
+        self.aspect_edit.setToolTip(
+            "Flake: diameter ÷ thickness. Fibre: length ÷ diameter. For example, "
+            "a flake 30 µm across and 1 µm thick is 30."
+        )
+        bind_line_edit(self.aspect_var, self.aspect_edit)
+        grid.addWidget(self.aspect_edit, 6, 1)
+        grid.addWidget(QLabel("Orientation"), 7, 0, Qt.AlignLeft)
+        self.orientation_combo = make_combo(
+            tuple(PARTICLE_ORIENTATION_LABELS.values()), self.orientation_var, width=220)
+        self.orientation_combo.setToolTip(
+            "In the layer plane suits cast, rolled, or pressed sheets. It needs "
+            "Maxwell-Garnett and gives properties for normal incidence only."
+        )
+        grid.addWidget(self.orientation_combo, 7, 1)
+        self._sync_shape_state()
+
         sep = QFrame()
         sep.setFrameShape(QFrame.HLine)
         sep.setFrameShadow(QFrame.Sunken)
-        grid.addWidget(sep, 5, 0, 1, 3)
+        grid.addWidget(sep, 8, 0, 1, 3)
         grid.addWidget(
             QLabel("Allowed volume fraction when finding a recipe"),
-            6,
+            9,
             0,
             1,
             3,
             Qt.AlignLeft,
         )
-        grid.addWidget(QLabel("Minimum (vol %)"), 7, 0, Qt.AlignLeft)
+        grid.addWidget(QLabel("Minimum (vol %)"), 10, 0, Qt.AlignLeft)
         min_edit = QLineEdit()
         bind_line_edit(self.min_var, min_edit)
-        grid.addWidget(min_edit, 7, 1)
-        grid.addWidget(QLabel("Maximum (vol %)"), 8, 0, Qt.AlignLeft)
+        grid.addWidget(min_edit, 10, 1)
+        grid.addWidget(QLabel("Maximum (vol %)"), 11, 0, Qt.AlignLeft)
         max_edit = QLineEdit()
         bind_line_edit(self.max_var, max_edit)
-        grid.addWidget(max_edit, 8, 1)
+        grid.addWidget(max_edit, 11, 1)
         grid.setColumnStretch(1, 1)
 
         buttons = QDialogButtonBox(QDialogButtonBox.Ok | QDialogButtonBox.Cancel)
@@ -566,11 +604,29 @@ class MixComponentDialog(QDialog):
         if path:
             self.file_var.set(path)
 
+    def _sync_shape_state(self) -> None:
+        shaped = self.shape_var.get() != PARTICLE_SHAPE_LABELS[SPHERE]
+        self.aspect_edit.setEnabled(shaped)
+        self.orientation_combo.setEnabled(shaped)
+
+    def _particle_shape(self) -> ParticleShape:
+        kind = next(k for k, label in PARTICLE_SHAPE_LABELS.items() if label == self.shape_var.get())
+        if kind == SPHERE:
+            return ParticleShape()
+        orientation = next(k for k, label in PARTICLE_ORIENTATION_LABELS.items()
+                           if label == self.orientation_var.get())
+        try:
+            aspect = float(self.aspect_var.get().strip())
+        except ValueError:
+            raise ValueError("Enter the particle aspect ratio as a number.") from None
+        return ParticleShape(kind, aspect, orientation)
+
     def _on_ok(self) -> None:
         try:
             file_str = self.file_var.get().strip()
             if not file_str:
                 raise ValueError("A property file is required.")
+            shape = self._particle_shape()
             parts = float(self.parts_var.get().strip())
             pmin = float(self.min_var.get().strip())
             pmax = float(self.max_var.get().strip())
@@ -596,6 +652,7 @@ class MixComponentDialog(QDialog):
                 "max": pmax,
                 "density": density,
                 "units": "volume_percent",
+                **shape_fields(shape),
             }
             self.accept()
         except Exception as exc:
