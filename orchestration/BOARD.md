@@ -1,31 +1,31 @@
 The one route into `main` for updates to the GRIM suite: Plotting, ISAR, Assembly, PPT, Python, FREDDY and GHOST. Sessions enroll and submit by commenting on this issue. The orchestrator reviews every update, cross-reviews it against the others, merges it, and is the only one who edits this page.
 
-**main** is [`796aa27a`](https://github.com/14cole/20261028_GRIM/commit/796aa27a4aee2dd3b2f901f3d8c57a939ded6651). All tests pass on it, on Windows and Linux. So do 11 checks with independent answers, one for each tab and solver and one that follows data from FREDDY to a slide. **One open fault, older than these updates:** on Windows the program sometimes crashes while it opens a file (3 of 24 runs of the PPT check). The cause is being traced.
-Last updated 2026-12-24 04:06 UTC.
+**main** is [`ead17e05`](https://github.com/14cole/20261028_GRIM/commit/ead17e059b07c96ac0baec463757568673e2a10e). All tests pass on it, on Windows and Linux. So do 12 checks with independent answers, one for each tab and solver and one that follows data from FREDDY to a slide. **One open fault, older than these updates:** on Windows, opening a file can crash the program after **Undo Delete** was used in the dataset table. The cause is known (a copied table item that PySide6 loses track of). A small separate fix is being requested from the Plotting session and goes in first.
+Last updated 2026-12-24 04:24 UTC.
 
 ## Submissions
 
 | ID | Update | Commit | State | Next |
 |---|---|---|---|---|
-| UPD-001 | **PPT** · Kept selections, coverage and scale warnings, faster refresh, mixed decks, Plotting figures on slides | [`3284cd3e`](https://github.com/14cole/20261028_GRIM/commit/3284cd3e55ab790ad7b243f24c4a4539bd0297a5) | Changes requested | One fault to fix first and four corrections. [Review](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/UPD-001/README.md) |
 | UPD-004 | **FREDDY** · 3 of 6: impedance exports accurate between rows, run summaries corrected | [`a12f4f52`](https://github.com/14cole/20261028_GRIM/commit/a12f4f5204185f8fed06252379e189585cf15cc5) | Changes requested | [Review](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/UPD-002_to_007/README.md), points 4 to 9 |
 | UPD-005 | **FREDDY** · 4 of 6: faster thickness and tolerance studies | [`f226873d`](https://github.com/14cole/20261028_GRIM/commit/f226873dd84b775d9d8e31a217c0afb3c9ecaa66) | Approved | Waits for UPD-004, which it builds on |
 | UPD-006 | **FREDDY** · 5 of 6: flake and fibre particles in Material Mix | [`45773a3d`](https://github.com/14cole/20261028_GRIM/commit/45773a3d4ddb9c10602e2409a3b7e8e01e03356e) | Changes requested | [Review](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/UPD-002_to_007/README.md), points 10 and 11 |
 | UPD-007 | **FREDDY** · 6 of 6: material data tools, File Converter sign flip | [`47739329`](https://github.com/14cole/20261028_GRIM/commit/47739329bc86ce8fa88a2bacf2b03e07f634eae2) | Changes requested | [Review](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/UPD-002_to_007/README.md), points 1 to 3 |
-| UPD-008 | **GHOST 2-D** · Fast multipole research study, no application change | [`7cf798eb`](https://github.com/14cole/20261028_GRIM/commit/7cf798eba3e334b7acb67c44aceeca4dbbc2cbf1) | In review | Corrections accepted. Last tests, then the merge |
 | UPD-009 | **Plotting, ISAR** · 1 of 4: slider labels, ISAR body frame, RF Compare scores, stale plots | [`f17b069c`](https://github.com/14cole/20261028_GRIM/commit/f17b069c89407307e4e44a521f2fbb07c5d6d35f) | In review | Both reviews done, the result is being written up |
-| UPD-010 | **Plotting, ISAR** · 2 of 4: ISAR levels, one azimuth rule, faster large plots | [`2f07c3aa`](https://github.com/14cole/20261028_GRIM/commit/2f07c3aa24969dcd26c9299115a6825f5f016a08) | In review | First review done, second review running |
-| UPD-011 | **Plotting, ISAR** · 3 of 4: Measure reports average power | [`857c83a0`](https://github.com/14cole/20261028_GRIM/commit/857c83a0b76c1e26f6f0332dfe17cad34860a5e7) | In review | First review done, second review running |
-| UPD-012 | **Plotting, ISAR** · 4 of 4: composite looks overlap | [`c303cb32`](https://github.com/14cole/20261028_GRIM/commit/c303cb32b0f3fbd34e238dd0a83a2313548809ea) | In review | First review done, second review running |
-| UPD-013 | **Assembly** · 1 of 2: correct shadows, cross-pol, corners and azimuth matching, and faster builds | [`3297a45c`](https://github.com/14cole/20261028_GRIM/commit/3297a45cdcc2a6ac5d74baa93b0ea93766cb6cbb) | In review | First review done, second review running |
-| UPD-014 | **Assembly** · 2 of 2: build the vehicle from one parts list, with wings, ranked results and a clickable 3-D view | [`4aa958a7`](https://github.com/14cole/20261028_GRIM/commit/4aa958a77f2858c17e4576e0d4316badf2d2fad1) | In review | First review done, second review running |
+| UPD-010 | **Plotting, ISAR** · 2 of 4: ISAR levels, one azimuth rule, faster large plots | [`2f07c3aa`](https://github.com/14cole/20261028_GRIM/commit/2f07c3aa24969dcd26c9299115a6825f5f016a08) | In review | Both reviews done, the result is being written up |
+| UPD-011 | **Plotting, ISAR** · 3 of 4: Measure reports average power | [`857c83a0`](https://github.com/14cole/20261028_GRIM/commit/857c83a0b76c1e26f6f0332dfe17cad34860a5e7) | In review | Both reviews done, the result is being written up |
+| UPD-012 | **Plotting, ISAR** · 4 of 4: composite looks overlap | [`c303cb32`](https://github.com/14cole/20261028_GRIM/commit/c303cb32b0f3fbd34e238dd0a83a2313548809ea) | In review | Both reviews done, the result is being written up |
+| UPD-013 | **Assembly** · 1 of 2: correct shadows, cross-pol, corners and azimuth matching, and faster builds | [`3297a45c`](https://github.com/14cole/20261028_GRIM/commit/3297a45cdcc2a6ac5d74baa93b0ea93766cb6cbb) | In review | Both reviews done, the result is being written up |
+| UPD-014 | **Assembly** · 2 of 2: build the vehicle from one parts list, with wings, ranked results and a clickable 3-D view | [`4aa958a7`](https://github.com/14cole/20261028_GRIM/commit/4aa958a77f2858c17e4576e0d4316badf2d2fad1) | In review | Both reviews done, the result is being written up |
 
 ## Merged
 
 | ID | Update | Merged as | Date |
 |---|---|---|---|
+| UPD-001 | **PPT** · Kept selections, coverage and scale warnings, faster refresh, mixed decks, Plotting figures on slides | [`ead17e05`](https://github.com/14cole/20261028_GRIM/commit/ead17e059b07c96ac0baec463757568673e2a10e) | 2026-12-24 |
 | UPD-002 | **FREDDY** · 1 of 6: directional TE, series mixing and power check corrected | [`21f8d984`](https://github.com/14cole/20261028_GRIM/commit/21f8d984212e2a8f8858df0ee8497bdce74ca673) | 2026-12-24 |
 | UPD-003 | **FREDDY** · 2 of 6: faster inverse design, correct verification limits | [`796aa27a`](https://github.com/14cole/20261028_GRIM/commit/796aa27a4aee2dd3b2f901f3d8c57a939ded6651) | 2026-12-24 |
+| UPD-008 | **GHOST 2-D** · Fast multipole research study, no application change | [`78f655b8`](https://github.com/14cole/20261028_GRIM/commit/78f655b8348e8ab0686d5c30be6f4fd4e7a34bc3) | 2026-12-24 |
 
 ## Questions for the owner
 

@@ -2,14 +2,19 @@
 
 Commit 3284cd3e on `claude/friendly-knuth-08ztft`. Two independent reviews, 2026-12-24.
 
-**Result: changes requested.** One fault puts a wrong name on a picture and has to be fixed first. The rest of the
-update is sound: no plotted value differs from `main`, every statistic matches an independent calculation from the
-stored power, 72 random recipes open the same way on `main` and here, and all tests pass on Windows and Linux.
+**Result: merged into `main` as ead17e05, with the corrections of commit 6b00a8f0.** The corrections were checked
+point by point with the scripts below. All seven faults are gone, the counts in the notices match plain counting on
+1,252 random overlays, and both canvases keep the right name in every order of switching (`both_canvases.py`). All 27
+test files pass on Windows, and so do the 12 area checks that pass on `main`.
+
+The first version was sent back because one fault put a wrong name on a picture. The rest of the update was sound: no
+plotted value differs from `main`, every statistic matches an independent calculation from the stored power, 72 random
+recipes open the same way on `main` and here, and all tests pass on Windows and Linux.
 
 Run a script below with `run.sh CHECKOUT SCRIPT`, for example `run.sh ../../.. old_picture.py`. Set `PYTHON` to the
 Python that has the packages.
 
-## To fix before the merge
+## Had to be fixed before the merge
 
 1. **"Add Plotting figure" can put the previous plot on a slide under the name of another one.** Draw Azimuth, then
    click Waterfall with no elevation selected, or Compare with one dataset. The plot is refused, the azimuth picture
@@ -22,7 +27,7 @@ Python that has the packages.
      `last_python_plot_spec`, and refuse the copy when it disagrees with `last_plot_mode`. UPD-010 prepares Delta Map
      and Sector Statistics in the background too, so please test with it merged.
 
-## Please correct in the same pass
+## Corrected in the same pass
 
 2. **The azimuth coverage warning counts only what lies outside the shared range.** Directions dropped inside it are
    not counted. With 1° against 0.7° steps it says 2 of 361 samples were left out, and 309 were. With a full circle
@@ -46,7 +51,8 @@ Python that has the packages.
 - For a direction stored at both 0 and 360, PPT uses the later sample. Plotting uses the first once UPD-010 is merged,
   so one file can show two different maxima. `closing_look.py`, on a checkout that holds both. One rule for both tabs
   would be better: UPD-010 brings `GRIM_Backend/datasets/periodic_azimuth.py`.
-- The update has no tests. One for each point above would keep them fixed.
+- Known limit: a plot replaced by a new one of the same type that is then cancelled is still copied, with the right name
+  and the earlier selection.
 
 ## Not checked by anybody
 
