@@ -708,7 +708,14 @@ interpolation, distinguishing native phase increments from Fast PFA
 range-curvature error, and records that plan with the result. Passing a
 sampling check is not a guarantee of interpolation accuracy; upsampling cannot
 recover missing measurements. Without entered bounds, the plan uses nominal
-periodic scene limits and labels that assumption. Coherent bounds use the mean-look frame; composite bounds use the
+periodic scene limits and labels that assumption. The plot then shows only the
+area that the samples support: up to `c/(4 f da)` in cross-range at the highest
+frequency `f`, with the azimuth step `da` in radians, and up to `c/(4 df)` in range.
+For **ISAR**, the status line states these limits. The computed image can reach farther, with
+wide bands, **Accurate PFA** or a finer azimuth grid, but a point out there reads
+too low and appears again on the other side. Enter scene bounds or axis limits to
+see it; **Fit Both** returns to the supported area. Backprojection has its own bounds,
+described below. Coherent bounds use the mean-look frame; composite bounds use the
 fixed body frame. Elevation projects the horizontal image plane and cannot
 independently resolve height from one angular cut.
 

@@ -6,7 +6,7 @@ from . import common
 from . import isar_mode as computation
 from GRIM_Backend.datasets.periodic_azimuth import separation
 from GRIM_Backend.isar.geometry import (
-    aperture_bands, aperture_indices, angular_sublooks, image_extent, draw_image, attach_block_peak_probe,
+    aperture_bands, aperture_indices, angular_sublooks, shown_extent, draw_image, attach_block_peak_probe,
     image_axis_labels,
 )
 from GRIM_Backend.isar.quality import reconstruction_advisories
@@ -507,7 +507,7 @@ def display_results(self, params: dict, band_results: list, elapsed: float) -> N
     for band_index, (ax, br) in enumerate(zip(active_axes, band_results)):
         panel_params = br.get("_panel_params", params)
         panel_band_index = br.get("_panel_band_index", band_index)
-        x_min, x_max, y_min, y_max = image_extent(br)
+        x_min, x_max, y_min, y_max = shown_extent(br)
         # imshow on a uniform grid is several times faster than pcolormesh
         # for big arrays (1601-frequency datasets feel laggy with pcolormesh).
         from GRIM_Backend.plotting.adaptive_image import draw_adaptive_image
@@ -558,6 +558,11 @@ def display_results(self, params: dict, band_results: list, elapsed: float) -> N
                          f"{panel_dataset.polarizations[panel_params['pol_idx']]} | "
                          f"{common.angular_axis_name(panel_dataset, 'elevation')} {panel_params['elevation_deg']:g}°\n" + title)
             ax.set_title(title, color=self._current_plot_text())
+
+    for ax in active_axes:
+        # Fit returns to this view, however far the preview was zoomed in.
+        ax._grim_data_limits = (overall_x_min, overall_x_max, overall_y_min, overall_y_max)
+        ax.margins(0.0)
 
     elev_value = float(params["elevation_deg"])
     elev_name = common.angular_axis_name(dataset, "elevation")
