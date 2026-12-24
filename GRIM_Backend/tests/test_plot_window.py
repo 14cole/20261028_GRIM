@@ -12,6 +12,7 @@ import warnings
 os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 
 from matplotlib.backend_bases import MouseEvent
+from matplotlib.image import imread
 import numpy as np
 from PySide6.QtCore import QItemSelectionModel, QSettings, Qt
 from PySide6.QtWidgets import QApplication, QDialog, QMessageBox
@@ -308,6 +309,58 @@ class PlottedDatasets(WindowTestCase):
         self.assertEqual(self.levels(), [])
         self.select(2)
         self.assertEqual(self.levels(), [-30.0])
+
+    def assertLabelsFit(self):
+        self.window.plot_canvas.draw()
+        renderer, whole = self.window.plot_canvas.get_renderer(), self.window.plot_figure.bbox
+        for axis in (self.window.plot_ax.xaxis, self.window.plot_ax.yaxis):
+            self.assertTrue(axis.label.get_text())
+            box = axis.label.get_window_extent(renderer)
+            self.assertGreaterEqual(min(box.x0, box.y0, whole.x1 - box.x1, whole.y1 - box.y1), 0)
+
+    def test_axis_labels_fit_into_a_low_plot(self):
+        self.window.plot_figure.set_dpi(100)
+        self.window.analysis_controls.set_sector_settings(boxes=[
+            {"name": "Front", "azimuth_band": (-5.0, 5.0), "frequency_band": (7e9, 10e9)}])
+        for control, before in (("azimuth_rect", "azimuth_polar"), ("sector_stats", "azimuth_polar"),
+                                ("sector_stats", "azimuth_rect")):
+            self.window.resize(1900, 1000)
+            self.click(before)
+            self.click(control)
+            for size in ((1900, 1000), (1366, 705), (1280, 673)):
+                with self.subTest(control, before=before, size=size):
+                    self.window.resize(*size)
+                    self.settle()
+                    self.assertLabelsFit()
+
+    def test_a_large_legend_does_not_squeeze_the_plot(self):
+        window, frequency = self.window, np.linspace(8.0, 12.0, 41)
+        window.plot_figure.set_dpi(100)
+        window.resize(1300, 880)
+        for name in ("many curves", "a long name " * 12):
+            self.add(RcsGrid(np.arange(-10.0, 11.0), [0.0], frequency, ["HH"],
+                             rcs=np.ones((21, 1, 41, 1), complex),
+                             units={"azimuth": "deg", "elevation": "deg", "frequency": "GHz"}), name)
+        for row, curves in ((3, 24), (4, 1)):
+            with self.subTest(curves=curves):
+                self.select(row)
+                window.list_az.selectAll()
+                window.list_freq.select_rows(range(curves), clear=True)
+                self.settle()
+                self.click("azimuth_rect")
+                self.assertLabelsFit()
+                whole, axes = window.plot_figure.bbox, window.plot_ax.get_window_extent()
+                legend = window.plot_ax.get_legend().get_window_extent()
+                self.assertTrue(legend.height > axes.height or legend.width > axes.width)
+                self.assertGreater(axes.height, 0.7 * whole.height)
+                self.assertGreater(axes.width, 0.7 * whole.width)
+                # The file is drawn at 200 dpi and shows the whole legend.
+                path = self.folder / f"{curves}.png"
+                with patch("GRIM_Backend.ui.dataset_actions.QFileDialog.getSaveFileName", return_value=(str(path), "")):
+                    window._export_plot()
+                height, width = imread(path).shape[:2]
+                self.assertGreaterEqual(height, 2 * legend.height)
+                self.assertGreaterEqual(width, 2 * legend.width)
 
     def test_hold_and_manual_plots_do_not_change(self):
         self.set_auto_plot(False)

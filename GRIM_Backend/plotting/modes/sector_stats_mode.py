@@ -212,6 +212,8 @@ def _display(self, prepared, omitted, *, series_count, box_count, skipped, datas
     self._configure_line_budget(series_count)
     if not self._prepare_line_plot_axes("sector_stats", "rectilinear", reference, datasets):
         return
+    self.plot_figure.set_layout_engine("constrained")
+    self.plot_figure._grim_analysis_constrained_layout = True
     previous_zero_note = getattr(self.plot_ax, "_grim_sector_zero_note", None)
     if previous_zero_note is not None:
         if previous_zero_note in self.plot_ax.texts:
