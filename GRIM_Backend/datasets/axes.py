@@ -1229,10 +1229,14 @@ class GridAxesMixin:
             """Samples in a periodic interval; strides count from its start."""
             values = np.asarray(self.azimuths, dtype=float)[indices]
             kept = np.flatnonzero(in_interval(values, *bounds, period, tol=tol, by_position=True))
-            order, _angles = interval_order(values, *bounds, period, tol=tol, by_position=True)
-            if stride > 1 and interval_width(*bounds, period) < period and not np.array_equal(order, kept):
+            if stride > 1 and len(kept) and interval_width(*bounds, period) < period:
+                extent = np.ptp(values)
+                if extent < period - tol:  # no direction repeats, however close the looks are
+                    order = kept[np.argsort(np.mod(values[kept] - bounds[0] + tol, period), kind="stable")]
+                else:
+                    order, _angles = interval_order(values, *bounds, period, tol=tol, by_position=True)
                 chosen = np.sort(order[::stride])
-                if np.ptp(values) > period + tol:  # each pass of a longer sweep keeps the same directions
+                if extent > period + tol:  # each pass of a longer sweep keeps the same directions
                     repeats, firsts = repeated_directions(values[kept], period, every_turn=True)
                     chosen = np.union1d(chosen, kept[repeats[np.isin(kept[firsts], chosen)]])
                 kept = chosen

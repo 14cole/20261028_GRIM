@@ -112,6 +112,14 @@ class Crop(unittest.TestCase):
                 every, some = (crop_dataset(grid, azimuth_range=bounds, azimuth_stride=step).azimuths for step in (1, 2))
                 np.testing.assert_array_equal(some, every[every % 2 == 0])
 
+    def test_a_step_on_a_very_fine_sweep(self):
+        fine = np.arange(2001) * 1e-6
+        for name, azimuth in (("rising", fine), ("falling", fine[::-1])):
+            with self.subTest(name):
+                grid = dataset(azimuth, np.ones(len(azimuth)), "rad")
+                cropped = crop_dataset(grid, azimuth_range=(-0.1, 0.1), azimuth_stride=10)
+                np.testing.assert_array_equal(cropped.azimuths, azimuth[::10])
+
     def test_the_result_says_which_side_it_kept(self):
         grid = dataset(np.arange(-180.0, 181.0), np.ones(361))
         front = "Azimuth -90 up to 90 deg, 181 looks"

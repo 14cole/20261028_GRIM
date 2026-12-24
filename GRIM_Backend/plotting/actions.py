@@ -405,10 +405,12 @@ class PlotOpsMixin(PlotMarkersMixin, PlotSliderMixin, DatasetPlotStyleMixin):
             mask, panel = getattr(self, "_mask_cut_panel", None), getattr(self, "inline_analysis", None)
             if (mask is not None and mask.isVisible()) or getattr(panel, "_image_measurement_active", False):
                 # An unfinished boundary or ruler belongs to the image under it.
-                shown, note = self.status.currentMessage(), "The image stays while Mask Cut or Measure is open."
-                if note not in shown:
-                    # After a deletion, keep the line that offers Undo Delete.
-                    self.status.showMessage(f"{shown if 'Undo Delete' in shown else 'No dataset is selected.'} {note}")
+                note = "The image stays while Mask Cut or Measure is open."
+                shown = self.status.currentMessage().removesuffix(note).strip()
+                # After a deletion, keep the line that offers Undo Delete while it holds.
+                if "Undo Delete" not in shown or not getattr(self, "_last_deleted_dataset_rows", ()):
+                    shown = "No dataset is selected."
+                self.status.showMessage(f"{shown} {note}")
                 return
             self._clear_plot(keep_annotations=True)
             self.plot_canvas.draw_idle()

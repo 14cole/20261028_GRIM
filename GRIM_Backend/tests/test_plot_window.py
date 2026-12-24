@@ -281,6 +281,11 @@ class PlottedDatasets(WindowTestCase):
         self.settle()
         self.assertIs(self.window.plot_ax, image)
         self.assertRegex(self.window.status.currentMessage(), "Undo Delete can restore this batch. The image stays")
+        self.window._do_autoplot()
+        self.assertEqual(self.window.status.currentMessage().count("The image stays"), 1)
+        self.window._last_deleted_dataset_rows = []  # as Clear Undo history does
+        self.window._do_autoplot()
+        self.assertNotIn("Undo Delete", self.window.status.currentMessage())
 
     def test_an_open_image_tool_keeps_its_image(self):
         image = self.measure_an_image()
