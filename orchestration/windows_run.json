@@ -1,32 +1,21 @@
 {
  "suite": {
-  "include": [
-   {
-    "version": "UPD-050",
-    "part": "tests"
-   },
-   {
-    "version": "UPD-050",
-    "part": "probes"
-   }
-  ]
+  "include": []
  },
  "ghost": {
   "version": []
  },
  "random": {
-  "version": [
-   "UPD-050"
-  ],
-  "seed": [
-   181,
-   182
-  ]
+  "version": []
  },
  "scripts": [
   {
-   "version": "UPD-050",
-   "script": "UPD-039_to_044/cross_pol_chains.py"
+   "version": "commit:ee910751",
+   "script": "FMM_direct/other_bodies.py"
+  },
+  {
+   "version": "commit:ee910751",
+   "script": "FMM_direct/speed.py"
   }
  ],
  "only": ""

@@ -131,7 +131,7 @@ jobs:
     name: ${{ matrix.run.version }}, ${{ matrix.run.script }}
     if: needs.plan.outputs.scripts != '[]'
     runs-on: windows-2022
-    timeout-minutes: 15
+    timeout-minutes: 40
     strategy:
       fail-fast: false
       matrix:

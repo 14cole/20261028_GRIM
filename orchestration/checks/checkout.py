@@ -5,6 +5,7 @@
     python checkout.py FOLDER all                   main with every open update merged, in board order
     python checkout.py FOLDER UPD-001,UPD-004       main with these updates merged, in this order
     python checkout.py FOLDER main+a/b.diff         any of these with the committed patch reviews/a/b.diff
+    python checkout.py FOLDER commit:ee910751       exactly this commit, for a study that isn't meant for main
 
 Merges happen only in FOLDER, a detached git worktree. No branch changes.
 """
@@ -18,7 +19,7 @@ CLOSED = ('merged', 'withdrawn', 'replaced', 'returned', 'on hold')
 
 
 def wanted(board, what):
-    if what == 'main':
+    if what == 'main' or what.startswith('commit:'):
         return []
     if what == 'all':
         return [s for s in board['submissions'] if not s['state'].lower().startswith(CLOSED)]
@@ -39,7 +40,7 @@ def main(folder, what):
     what, *patches = what.split('+')
     board = json.loads((HERE.parent / 'board.json').read_text(encoding='utf-8'))
     git = ['git', '-C', str(HERE), '-c', 'user.name=Orchestrator', '-c', 'user.email=orchestrator@example.com']
-    subprocess.run([*git, 'worktree', 'add', '--detach', str(folder), board['main']['sha']], check=True)
+    subprocess.run([*git, 'worktree', 'add', '--detach', str(folder), what[7:] if what.startswith('commit:') else board['main']['sha']], check=True)
     git[2] = str(folder)
     for update in wanted(board, what):
         print(f"merging {update['id']} {update['sha']}{' alone' if update.get('alone') else ''}", flush=True)
