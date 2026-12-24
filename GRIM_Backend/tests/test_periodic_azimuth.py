@@ -141,7 +141,7 @@ class Statistics(unittest.TestCase):
     def test_a_sector_through_the_seam_of_a_longer_sweep(self):
         azimuth = np.arange(-1.0, 362.0)
         grid = dataset(azimuth, np.where((azimuth % 360.0) <= 10.0, 1.0, 0.01))
-        inside = rule.in_interval(azimuth, -10.0, 10.0)
+        inside = (azimuth % 360.0 <= 10.0) | (azimuth % 360.0 >= 350.0)
         expected = float(grid.power[inside].mean())
         reduced = band_statistics_dataset(grid, statistic="mean", azimuth_band=(-10.0, 10.0))
         self.assertAlmostEqual(float(reduced.power[0, 0, 0, 0]), expected, places=9)
