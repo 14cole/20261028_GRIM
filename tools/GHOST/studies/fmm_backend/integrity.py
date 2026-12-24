@@ -18,6 +18,7 @@ near coefficient that GHOST's oracle returns wrong in the first place, unless it
 lies in a row or column drawn here and comes out right the second time.
 """
 import bisect
+from functools import lru_cache
 import time
 import zlib
 
@@ -26,6 +27,7 @@ from numpy.lib.array_utils import byte_bounds
 
 from ghost_backend.execution.errors import OperatorIntegrityError
 
+import native
 from toeplitz import Column, Row, Toeplitz
 
 SAMPLES = 48                # whole rows and whole columns
@@ -33,22 +35,41 @@ FEW = 4                     # columns compared per medium and interacting cluste
 SEEN = 2                    # whole rows (columns) that must reach each leaf's source (test) map
 GROUP = 16                  # neighbouring leaves share an oracle call, which has a fixed cost
 WIDTH = 64                  # rows or columns per FMM product
+LARGE = 8192                # bytes from which the compiled checksum pays
 PIECE = 8192                # unknowns per oracle call for whole rows and columns
 # Limits for a row's errors over the norm. The sum is what GHOST limits for Compressed. The
 # root-sum-square is what rounding with random signs amounts to, so it can be far stricter.
 SUM_LIMIT, SQUARE_LIMIT = 1e-11, 2e-12
+# GHOST integrates quadratic and cubic elements to about 4e-11 of a row's largest coefficient,
+# and ``quadrature.c`` to 1e-13. Comparing the two needs limits this many times wider.
+COARSE = 50.
 
 
 # -- checksums ----------------------------------------------------------------------
 def crc(array, start=0):
-    """CRC-32 of an array's contents, whatever its memory layout."""
+    """Checksum of an array's contents, whatever its memory layout.
+
+    CRC-32, or ``native.digest`` for large arrays where a compiler is available.
+    """
     if array.flags.c_contiguous or not array.size:
-        return zlib.crc32(array, start)
+        return _sum(array, start)
     if array.flags.f_contiguous:
-        return zlib.crc32(array.T, start)
+        return _sum(array.T, start)
     for part in array if array.ndim > 1 else (array,):
-        start = zlib.crc32(np.ascontiguousarray(part), start)
+        start = _sum(np.ascontiguousarray(part), start)
     return start
+
+
+def _sum(array, start):
+    return zlib.crc32(array, start) if array.nbytes < LARGE or not _compiled() else native.digest(array, start)
+
+
+@lru_cache(None)
+def _compiled():
+    try:
+        return bool(native.library())
+    except (OSError, RuntimeError):
+        return False
 
 
 def arrays(block):
@@ -205,8 +226,9 @@ def _unit(n, ids):
 
 
 def acceptable(comparison):
-    return (comparison['row_error'] <= SUM_LIMIT and comparison['row_error_scaled'] <= SUM_LIMIT
-            and comparison['row_noise'] <= SQUARE_LIMIT and comparison['row_noise_scaled'] <= SQUARE_LIMIT)
+    slack = comparison.get('slack', 1.)
+    return (comparison['row_error'] <= SUM_LIMIT*slack and comparison['row_error_scaled'] <= SUM_LIMIT*slack
+            and comparison['row_noise'] <= SQUARE_LIMIT*slack and comparison['row_noise_scaled'] <= SQUARE_LIMIT*slack)
 
 
 def compare(operators, oracle, seed=None, enforce=True):
@@ -309,7 +331,7 @@ def compare(operators, oracle, seed=None, enforce=True):
                    scales.row[:, None], scales.column[part])
         f.sample, f.exact = rows, exact
         f.comparison = dict(seed=seed, rows=len(rows), columns=len(columns), leaves=len(leaves),
-                            leaf_rows=sum(len(g[0]) for g in groups), **worst)
+                            leaf_rows=sum(len(g[0]) for g in groups), slack=getattr(f, 'slack', 1.), **worst)
     seconds = time.perf_counter()-started
     for f in operators:
         c = f.comparison

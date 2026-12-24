@@ -21,8 +21,8 @@ class LU:
     LAPACK's getrs wrapper in SciPy shifts the pivot array in place during each
     call, so threads that share one factor through ``lu_solve`` corrupt memory.
     """
-    def __init__(self, matrix):
-        lu, swaps = la.lu_factor(matrix, check_finite=False)
+    def __init__(self, matrix, overwrite=False):
+        lu, swaps = la.lu_factor(matrix, overwrite, check_finite=False)
         self.lu = np.asfortranarray(lu)
         self.permutation = np.arange(len(lu))
         for i, j in enumerate(swaps):

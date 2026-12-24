@@ -152,7 +152,8 @@ def refined(a, b, precondition, tolerance=1e-10, steps=12, measure=None, adjoint
     m = b.shape[1]
     report = Report(iterations=[1]*m, vectors=m)
     x = inverse(b)
-    residual = b-product(x)
+    residual = product(x)
+    np.subtract(b, residual, out=residual)
     report.products += m; report.passes += 1
     error = measure(x, residual, np.arange(m))
     active, slow = np.flatnonzero(~(error <= tolerance)), []
@@ -160,13 +161,19 @@ def refined(a, b, precondition, tolerance=1e-10, steps=12, measure=None, adjoint
     for _ in range(steps):
         if not len(active):
             break
-        trial = x[:, active]+inverse(residual[:, active])
-        now = b[:, active]-product(trial)
+        every = slice(None) if len(active) == m else active     # a slice needs no copies
+        trial = inverse(residual[:, every])
+        trial += x[:, every]
+        now = product(trial)
+        np.subtract(b[:, every], now, out=now)
         report.products += len(active); report.passes += 1
         size = measure(trial, now, active)
         better = size < error
-        x[:, active[better]] = trial[:, better]
-        residual[:, active[better]] = now[:, better]
+        if better.all() and len(active) == m:
+            x, residual = trial, now
+        else:
+            x[:, active[better]] = trial[:, better]
+            residual[:, active[better]] = now[:, better]
         for c in active:
             report.iterations[c] += 1
         done = better & (size <= tolerance)

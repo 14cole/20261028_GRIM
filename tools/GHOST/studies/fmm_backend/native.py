@@ -19,6 +19,7 @@ import stat
 import subprocess
 import sys
 import tempfile
+import threading
 
 import numpy as np
 from scipy import fft
@@ -31,7 +32,7 @@ from toeplitz import Column, Row, Toeplitz
 HERE = Path(__file__).resolve().parent
 OP = np.dtype([(k, 'i8') for k in ('kind', 'rows', 'cols', 'transposed', 'stride', 'length', 'source', 'source_row',
                                    'target', 'target_row', 'a', 'left', 'right', 'permutation', 'sign')])
-DENSE, TOEPLITZ, TOEPLITZ_FFT, SINGLE, SOLVE = range(5)
+DENSE, TOEPLITZ, TOEPLITZ_FFT, SINGLE, SOLVE, GATHER, SCATTER, ZERO = range(8)
 
 
 def private_folder():
@@ -89,20 +90,50 @@ def build(portable=None, compiler=None, source='native.c', entry='ghost_fmm_run'
     return output
 
 
-def _blas(name):
-    """Address of the BLAS routine that SciPy itself uses."""
-    capsule, api = cython_blas.__pyx_capi__[name], ct.pythonapi
+def _address(name, module=cython_blas):
+    """Address of the BLAS (or LAPACK) routine that SciPy itself uses."""
+    capsule, api = module.__pyx_capi__[name], ct.pythonapi
     api.PyCapsule_GetName.restype, api.PyCapsule_GetName.argtypes = ct.c_char_p, [ct.py_object]
     api.PyCapsule_GetPointer.restype, api.PyCapsule_GetPointer.argtypes = ct.c_void_p, [ct.py_object, ct.c_char_p]
     return api.PyCapsule_GetPointer(capsule, api.PyCapsule_GetName(capsule))
 
 
-@lru_cache(None)
 def library():
-    entry = ct.CDLL(str(build())).ghost_fmm_run
+    """The compiled entry points; the lock keeps threads from building the file side by side."""
+    with _BUILDING:
+        return _library()
+
+
+_BUILDING = threading.Lock()
+
+
+@lru_cache(None)
+def _library():
+    shared = ct.CDLL(str(build()))
     p, i = ct.c_void_p, ct.c_int64
-    entry.argtypes, entry.restype = [i, p, p, p, p, i, p, p, p], ct.c_int
-    return entry, _blas('zgemm'), _blas('ztrsm')
+    shared.ghost_fmm_run.argtypes, shared.ghost_fmm_run.restype = [i, p, p, p, p, i, i, i, p, p, p], ct.c_int
+    shared.ghost_fmm_sizes.argtypes, shared.ghost_fmm_sizes.restype = [p, p, p, p, i, i, p], None
+    shared.ghost_fmm_digest.argtypes, shared.ghost_fmm_digest.restype = [p, i, ct.c_uint64], ct.c_uint64
+    return shared, _address('zgemm'), _address('ztrsm')
+
+
+def digest(array, start=0):
+    """Checksum of a contiguous array."""
+    return library()[0].ghost_fmm_digest(array.ctypes.data, array.nbytes, start)
+
+
+def sizes(pool, x, r, row, column):
+    """Per angle, the largest |x|, |x| column, |r| and |r| / row."""
+    n, m = x.shape
+    x, r = (np.ascontiguousarray(a, complex) for a in (x, r))
+    assert row.dtype == column.dtype == float and row.flags.c_contiguous and column.flags.c_contiguous
+    entry, edges = library()[0].ghost_fmm_sizes, np.linspace(0, n, 4*pool.workers+1).astype(int).tolist()
+
+    def part(i):
+        s, e, out = edges[i], edges[i+1], np.zeros((4, m))
+        entry(x.ctypes.data+16*m*s, r.ctypes.data+16*m*s, row.ctypes.data+8*s, column.ctypes.data+8*s, e-s, m, out.ctypes.data)
+        return out
+    return np.sqrt(np.max(pool.map(part, range(len(edges)-1)), axis=0))
 
 
 class Program:
@@ -147,6 +178,19 @@ class Program:
         return [(SOLVE, n, n, int(transposed), n, 0, source, source_row, target, target_row, lu.lu.ctypes.data, 0, 0,
                  lu.permutation.ctypes.data, 0)]
 
+    def gather(self, ids, source, target, target_row):
+        """target[target_row:] = source[ids]."""
+        self.keep.append(ids)
+        return [(GATHER, len(ids), 1, 0, 0, 0, source, 0, target, target_row, 0, 0, 0, ids.ctypes.data, 0)]
+
+    def scatter(self, ids, source, source_row, target):
+        """target[ids] = source[source_row:]."""
+        self.keep.append(ids)
+        return [(SCATTER, len(ids), 1, 0, 0, 0, source, source_row, target, 0, 0, 0, 0, ids.ctypes.data, 0)]
+
+    def zero(self, target, target_row, rows):
+        return [(ZERO, rows, 1, 0, 0, 0, 0, 0, target, target_row, 0, 0, 0, 0, 0)]
+
     def add(self, tasks):
         """One phase; its tasks must write disjoint rows. Costly tasks go first."""
         cost = lambda ops: sum(o[1]*o[2] if o[0] != TOEPLITZ_FFT else 40*(o[1]+o[2]) for o in ops)
@@ -167,14 +211,18 @@ class Program:
         del self.phases
         return self
 
-    def run(self, pool, buffers):
-        """Run on the pool's threads; each BLAS call stays on its own thread."""
-        entry, gemm, trsm = library()
+    def run(self, pool, buffers, own=0):
+        """Run on the pool's threads; each BLAS call stays on its own thread.
+
+        The number after the last buffer stands for ``own`` rows that each thread has to itself.
+        """
+        shared, gemm, trsm = library()
+        entry = shared.ghost_fmm_run
         addresses = (ct.c_void_p*len(buffers))(*(b.ctypes.data for b in buffers))
         assert all(b.flags.c_contiguous and b.dtype == np.complex128 for b in buffers)
         counters = np.zeros(2*len(self.phase), 'i8')
         call = lambda _=0: entry(len(self.phase)-1, self.phase.ctypes.data, self.task.ctypes.data, self.ops.ctypes.data,
-                                 addresses, buffers[0].shape[1], counters.ctypes.data, gemm, trsm)
+                                 addresses, len(buffers), own, buffers[0].shape[1], counters.ctypes.data, gemm, trsm)
         with pool.team():
             failed = list(pool.executor.map(call, range(pool.workers))) if pool.executor else [call()]
         if any(failed):
@@ -289,7 +337,7 @@ def main():
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument('--portable', action='store_true'); p.add_argument('--compiler')
     a = p.parse_args()
-    for source, entry in (('native.c', 'ghost_fmm_run'), ('quadrature.c', 'nearfield_fill')):
+    for source, entry in (('native.c', 'ghost_fmm_run'), ('quadrature.c', 'nearfield_fill'), ('skeleton.c', 'skeleton_eliminate')):
         print('Built and load-checked', build(a.portable or None, a.compiler, source, entry))
 
 

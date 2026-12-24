@@ -28,7 +28,7 @@ typedef void (*Gemm)(const char*, const char*, const int*, const int*, const int
 typedef void (*Trsm)(const char*, const char*, const char*, const char*, const int*, const int*,
                      const Z*, const Z*, const int*, Z*, const int*);
 
-enum {DENSE, TOEPLITZ, TOEPLITZ_FFT, SINGLE, SOLVE};
+enum {DENSE, TOEPLITZ, TOEPLITZ_FFT, SINGLE, SOLVE, GATHER, SCATTER, ZERO};
 
 typedef struct {
     int64_t kind, rows, cols, transposed, stride, length, source, source_row, target, target_row;
@@ -206,6 +206,12 @@ static void operate(const Op *o, Work *w, Z **buffers, int m, Gemm gemm, Trsm tr
             for (int i = 0; i < across; i++) {d[i].re = g[i].re; d[i].im = g[i].im;}
         }
         multiply(gemm, m, rows, cols, t, across, (int)o->transposed, x, y, (int)o->sign);
+    } else if (o->kind == GATHER) {        /* listed rows of the source, to consecutive ones */
+        for (int i = 0; i < rows; i++) memcpy(y+(size_t)i*m, x+(size_t)o->permutation[i]*m, sizeof(Z)*m);
+    } else if (o->kind == ZERO) {
+        memset(y, 0, sizeof(Z)*(size_t)rows*m);
+    } else if (o->kind == SCATTER) {
+        for (int i = 0; i < rows; i++) memcpy(y+(size_t)o->permutation[i]*m, x+(size_t)i*m, sizeof(Z)*m);
     } else {                               /* target = (P^T L U)^-1 source, possibly in place */
         const Z one = {1., 0.};
         Z *t = need(w, &w->a, (size_t)rows*m);
@@ -224,12 +230,18 @@ static void operate(const Op *o, Work *w, Z **buffers, int m, Gemm gemm, Trsm tr
     }
 }
 
-/* counters holds two zeros per phase: tasks taken and tasks completed. Returns 1 on a failed allocation. */
+enum {BUFFERS = 8};
+
+/* counters holds two zeros per phase: tasks taken and tasks completed. The buffer after the
+ * last shared one is private to each thread and has ``own`` rows. Returns 1 on a failed allocation. */
 int ghost_fmm_run(int64_t phases, const int64_t *phase, const int64_t *task, const Op *ops,
-                  void **buffers, int64_t angles, int64_t *counters, void *gemm, void *trsm)
+                  void **shared, int64_t count_shared, int64_t own, int64_t angles, int64_t *counters, void *gemm, void *trsm)
 {
     Work w;
+    void *buffers[BUFFERS] = {0};
     memset(&w, 0, sizeof w);
+    for (int64_t i = 0; i < count_shared && i < BUFFERS-1; i++) buffers[i] = shared[i];
+    if (own && !(buffers[count_shared] = malloc(sizeof(Z)*(size_t)(own*angles)))) w.failed = 1;
     for (int64_t p = 0; p < phases; p++) {
         const int64_t count = phase[p+1]-phase[p];
         int64_t *taken = counters+2*p, *complete = taken+1, i;
@@ -241,6 +253,39 @@ int ghost_fmm_run(int64_t phases, const int64_t *phase, const int64_t *task, con
         }
         while (__atomic_load_n(complete, __ATOMIC_ACQUIRE) < count) YIELD();
     }
+    free(own ? buffers[count_shared] : 0);
     free(w.a.p); free(w.b.p); free(w.c.p); free(w.twiddle.p);
     return w.failed;
+}
+
+/* Largest squared magnitudes in each angle's column of x and r (n x angles), plain and scaled:
+ * out holds |x|, |x| column, |r| and |r| / row, one row each. NaN propagates. */
+void ghost_fmm_sizes(const Z *x, const Z *r, const double *row, const double *column, int64_t n, int64_t angles, double *out)
+{
+    double *restrict xs = out, *restrict xw = out+angles, *restrict rs = out+2*angles, *restrict rw = out+3*angles;
+    for (int64_t i = 0; i < n; i++, x += angles, r += angles) {
+        const double w = column[i]*column[i], v = 1/(row[i]*row[i]);
+        for (int64_t k = 0; k < angles; k++) {
+            const double a = x[k].re*x[k].re+x[k].im*x[k].im, b = r[k].re*r[k].re+r[k].im*r[k].im;
+            xs[k] = a > xs[k] || a != a ? a : xs[k]; xw[k] = a*w > xw[k] || a*w != a*w ? a*w : xw[k];
+            rs[k] = b > rs[k] || b != b ? b : rs[k]; rw[k] = b*v > rw[k] || b*v != b*v ? b*v : rw[k];
+        }
+    }
+}
+
+/* Checksum at the speed of memory. Each step maps the state one-to-one, so a change to any one
+ * word always changes the result; several changes cancel with a chance of about 2^-64. */
+uint64_t ghost_fmm_digest(const uint8_t *p, int64_t bytes, uint64_t start)
+{
+    enum {LANES = 32};
+    uint64_t h[LANES], w[LANES];
+    for (int i = 0; i < LANES; i++) h[i] = start+0x9e3779b97f4a7c15ULL*(uint64_t)(i+1);
+    for (; bytes > 0; p += sizeof w, bytes -= (int64_t)sizeof w) {
+        if (bytes < (int64_t)sizeof w) {memset(w, 0, sizeof w); memcpy(w, p, (size_t)bytes);}
+        else memcpy(w, p, sizeof w);
+        for (int i = 0; i < LANES; i++) {h[i] += w[i]; h[i] ^= h[i] << 13; h[i] ^= h[i] >> 7; h[i] ^= h[i] << 17;}
+    }
+    uint64_t all = start;
+    for (int i = 0; i < LANES; i++) {all = (all^h[i])*0xbf58476d1ce4e5b9ULL; all ^= all >> 29;}
+    return all;
 }

@@ -236,10 +236,7 @@ class Multipole:
         self.kernel, self.k, self.tolerance = kernel, kernel.k, tolerance
 
     def _scale(self, p, radius):
-        m = abs(np.arange(-p, p+1))
-        z = max(abs(self.k)*radius, 1e-300)
-        log = np.where(m > z, m*np.log(z/2)-special.gammaln(m+1), 0.)
-        return np.exp(np.minimum(log, 0.))
+        return FMM.expansion_scale(self.k, p, radius)
 
     def _modes(self, atoms, center, p, sign):
         """(a + b dn) J_m(k rho) exp(sign i m theta), m = -p..p, one row per mode."""
@@ -314,9 +311,16 @@ class Spectral(Multipole):
 
 
 class Tree(ClusterTree):
-    """GHOST's bisection tree with enclosing circles and a two-sided separation test."""
-    def __init__(self, coordinates, radius, leaf, separation):
+    """GHOST's bisection tree with enclosing circles and a two-sided separation test.
+
+    ``even`` puts every leaf on one level and pairs clusters of equal level only, as
+    ``skeleton.py`` needs. ``adjacent`` then lists each cluster's unseparated partners.
+    """
+    def __init__(self, coordinates, radius, leaf, separation, even=False):
+        if even:
+            leaf = -(-len(coordinates)//2**max(0, math.ceil(math.log2(len(coordinates)/leaf))))
         super().__init__(coordinates, radius, leaf)
+        self.adjacent = {} if even else None
         xy, pad = coordinates[self.order], radius[self.order]
         count = len(self.start)
         self.center, self.disc = np.empty((count, 2)), np.empty(count)
@@ -338,8 +342,12 @@ class Tree(ClusterTree):
                 self.far.setdefault(a, []).append(b)
                 continue
             la_, lb = self.left[a] < 0, self.left[b] < 0
+            if even:
+                self.adjacent.setdefault(int(a), []).append(int(b))
             if la_ and lb:
                 self.near.setdefault(a, []).append(b)
+            elif even:
+                pending += [(i, j) for i in (self.left[a], self.right[a]) for j in (self.left[b], self.right[b])]
             elif lb or (not la_ and self.disc[a] >= self.disc[b]):
                 pending += [(self.left[a], b), (self.right[a], b)]
             else:
@@ -570,6 +578,14 @@ class FMM:
             self._stamp(columns)
             return a, offsets[0][a], columns, self._stamp(block), sources
         self.m2l += self.pool.map(keep, zip(pairs, translate(pairs)))
+
+    @staticmethod
+    def expansion_scale(k, p, radius):
+        """Divisors of the modes -p..p of a disc: about the size of J_m(k radius)."""
+        m = abs(np.arange(-p, p+1))
+        z = max(abs(k)*radius, 1e-300)
+        log = np.where(m > z, m*np.log(z/2)-special.gammaln(m+1), 0.)
+        return np.exp(np.minimum(log, 0.))
 
     def _transfer(self, offsets, k, matrix):
         tree = self.tree

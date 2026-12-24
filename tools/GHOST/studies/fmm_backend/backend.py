@@ -20,12 +20,14 @@ from ghost_backend.execution.options import current_options
 from ghost_backend.linalg.onenorm import onenormest
 
 import krylov
+import native
 from farfield import Expansions
 from fmm import FMM, Pool, Tree, near_rows, SEPARATION
 from compact import Compact
-from integrity import Seal, Stamps, compare
+from integrity import COARSE, Seal, Stamps, compare
 from precondition import HODLR
 from quadrature import Quadrature, Unsupported
+from skeleton import Skeleton
 from systems import media_of
 
 BACKWARD_ERROR_LIMIT = 1e-12
@@ -50,9 +52,10 @@ class FMMFactor:
         started = time.perf_counter()
         if settings['regenerated'] is not None:
             release_free_heap()
-        kind = HODLR if settings['regenerated'] is None else Compact
+        kind = Skeleton if settings['skeleton'] else HODLR if settings['regenerated'] is None else Compact
         self.inverse = timed_stage('factorization')(kind)(operator, settings['inverse_tolerance'], *(
-            (settings['inverse_dtype'],) if kind is HODLR else (settings['regenerated'], settings['single'])))
+            () if kind is Skeleton else (settings['inverse_dtype'],) if kind is HODLR else
+            (settings['regenerated'], settings['single'])))
         release_free_heap()
         self.event = dict(unknowns=operator.n, factorizations=1, rhs_batches=0, max_rhs_columns=0,
                           max_backward_error=0., max_relative_residual=0., passes=0, products=0,
@@ -84,12 +87,17 @@ class FMMFactor:
         row, column = (self.row, self.column) if not adjoint else (self.column, self.row)
         size, scaled = np.max(abs(b), axis=0), np.max(abs(b)/row[:, None], axis=0)
 
+        def compiled(x, r, ids):
+            x, scaled_x, r, scaled_r = native.sizes(self.a.pool, x, r, row, column)
+            return np.maximum(r/np.maximum(self.matrix_inf*x+size[ids], 1e-300),
+                              scaled_r/np.maximum(self.scaled_inf*scaled_x+scaled[ids], 1e-300))
+
         def measure(x, r, ids):
             x, r = abs(x), abs(r)
             plain = r.max(0)/np.maximum(self.matrix_inf*x.max(0)+size[ids], 1e-300)
             return np.maximum(plain, (r/row[:, None]).max(0)/np.maximum(
                 self.scaled_inf*(x*column[:, None]).max(0)+scaled[ids], 1e-300))
-        return measure
+        return compiled if self.a.compiled else measure
 
     def _solve(self, b, tolerance, adjoint=False):
         x, report = krylov.refined(self.a, b, self.inverse, tolerance, measure=self._measure(b, adjoint),
@@ -170,7 +178,7 @@ class FMMFactor:
         exact = np.max(abs(self.exact @ x-b[self.sample]), axis=0)/denominator
         self.event['max_sampled_backward_error'] = max(
             self.event['max_sampled_backward_error'], float(exact.max()))
-        return np.maximum(self._measure(b)(x, residual, np.arange(b.shape[1])), exact), exact
+        return np.maximum(self._measure(b)(x, residual, np.arange(b.shape[1])), exact/self.a.slack), exact
 
 
 class FMMOperator(FMM):
@@ -179,6 +187,7 @@ class FMMOperator(FMM):
     flat_products = False
 
     comparison = _scales = None
+    slack = 1.                  # see integrity.COARSE
 
     def __init__(self, oracle, coordinates, radius, settings, events, threads, near=None, tree=None, stamps=None,
                  expansions=None):
@@ -238,11 +247,13 @@ class _Bound:
 # ``integrity.py``, and ``seed`` fixes the rows and columns that it draws.
 FAST = dict(engine='skeleton', fmm_tolerance=1e-12, leaf=150, inverse_tolerance=1e-8,
             inverse_dtype=np.complex128, tolerance=3e-15, width=64, paired=True, compiled=False,
-            regenerated=None, single=False, checked=True, seed=None, quadrature=False)
+            regenerated=None, single=False, checked=True, seed=None, quadrature=False, skeleton=False)
 LEAN = dict(FAST, engine='spectral')
 PROFILES = dict(fast=FAST, lean=LEAN, compiled=dict(LEAN, compiled=True),
                 compact=dict(LEAN, compiled=True, regenerated=0),
                 quick=dict(LEAN, compiled=True, regenerated=0, quadrature=True),
+                direct=dict(LEAN, compiled=True, regenerated=0, quadrature=True, skeleton=True, leaf=90,
+                            inverse_tolerance=1e-10, paired=False),
                 smallest=dict(LEAN, compiled=True, regenerated=1))
 
 
@@ -266,10 +277,11 @@ def installed(profile='fast', **changes):
         radius, pool = hmatrix.support_radius(sources[0].mesh, xy), Pool(threads)
         points = len(np.unique(np.round(xy, 12), axis=0))
         # Coincident densities share points, so keep the leaf in points.
-        tree = Tree(xy, radius, int(round(settings['leaf']*max(1., len(xy)/points))), SEPARATION)
+        tree = Tree(xy, radius, int(round(settings['leaf']*max(1., len(xy)/points))), SEPARATION,
+                    settings['skeleton'])
         stamps = Stamps()
         stamp = stamps.add if settings['checked'] else lambda block: block
-        rows = expansions = None
+        rows, expansions, slack = None, None, 1.
         if settings['quadrature']:
             try:
                 elements = Quadrature(oracle, tree)
@@ -277,6 +289,7 @@ def installed(profile='fast', **changes):
                     rows = elements.near_rows(pool, stamp)
                     shared = Expansions(elements, settings['fmm_tolerance'])
                     expansions = shared, shared.leaves(pool, stamp)
+                slack = 1. if elements.width == 2 else COARSE
             except Unsupported:                 # GHOST's own coefficients cover everything
                 rows = None
         rows = near_rows(oracle, tree, pool, stamp=stamp) if rows is None else rows
@@ -287,6 +300,7 @@ def installed(profile='fast', **changes):
                                      near=[(a, m, v[side]) for a, m, v in rows], stamps=stamps,
                                      expansions=(*expansions, side) if expansions else None))
             found[-1].near_seconds += seconds/len(sources)
+            found[-1].slack = slack
         del rows, stamps, stamp, expansions
         if settings['checked']:
             compare(found, oracle, settings['seed'])
