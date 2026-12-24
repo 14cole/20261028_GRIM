@@ -3,8 +3,8 @@
   "owner": "14cole",
   "issue": 81,
   "orchestrator": "session_01YC27BySNZF5STHbhBWsmgS",
-  "updated": "2026-12-24 05:38 UTC",
-  "published": "fa02d9dca9cf8e3abdd37cb0396b33811a5e926e80a9fe79ed5a2740c03539f8",
+  "updated": "2026-12-24 06:04 UTC",
+  "published": "7ccd05c88092e0b6061562356b86ce3cafdb8c9032a58e6c778aecc8d8c957d3",
   "main": {
     "sha": "55f2e7c6f95db751e145460301a8439876401bf9",
     "checks": "All tests pass on it, on Windows and Linux. So do 13 checks with independent answers, one for each tab and solver and one that follows data from FREDDY to a slide. **One open fault, older than these updates:** the window can **freeze or crash** when an Assembly build or a GHOST solve ends ([cause, proof and fix](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/window_freeze/README.md)). For dataset jobs and PPT exports it is fixed. Assembly and the FMM session are asked to fix their parts."
@@ -167,8 +167,8 @@
       "session": "Plotting tab, session_01YC27Bxm8eTarVBMckuqH9H",
       "branch": "claude/great-wozniak-0th2pz",
       "sha": "f17b069c89407307e4e44a521f2fbb07c5d6d35f",
-      "state": "Submitted",
-      "next": "Checking the corrections, which come with UPD-012",
+      "state": "Changes requested",
+      "next": "Point 4 and 5 of the second check, with UPD-012",
       "comment": 8021424008,
       "base": "9031e3af37857db4cd78c330b57722d0f03885a4"
     },
@@ -179,8 +179,8 @@
       "session": "Plotting tab, session_01YC27Bxm8eTarVBMckuqH9H",
       "branch": "claude/great-wozniak-0th2pz",
       "sha": "2f07c3aa24969dcd26c9299115a6825f5f016a08",
-      "state": "Submitted",
-      "next": "Checking the corrections, which come with UPD-012",
+      "state": "Changes requested",
+      "next": "Points 1, 2 and 7 of the second check, with UPD-012",
       "comment": 8021424008,
       "base": "9031e3af37857db4cd78c330b57722d0f03885a4"
     },
@@ -192,7 +192,7 @@
       "branch": "claude/great-wozniak-0th2pz",
       "sha": "857c83a0b76c1e26f6f0332dfe17cad34860a5e7",
       "state": "Approved",
-      "next": "Goes in with UPD-009 to 012",
+      "next": "Goes in with UPD-009, 010 and 012",
       "comment": 8013337969,
       "base": "9031e3af37857db4cd78c330b57722d0f03885a4"
     },
@@ -203,8 +203,8 @@
       "session": "Plotting tab, session_01YC27Bxm8eTarVBMckuqH9H",
       "branch": "claude/great-wozniak-0th2pz",
       "sha": "29f284130d3208cf037763d68c443805fc787736",
-      "state": "Submitted",
-      "next": "Checking the corrections for points 1 to 10",
+      "state": "Changes requested",
+      "next": "Eight points of the second check, with a tried patch",
       "comment": 8021424008,
       "base": "9031e3af37857db4cd78c330b57722d0f03885a4"
     },
@@ -215,8 +215,8 @@
       "session": "Assembly tab, session_01YC27BxKCvi7dcKHknP4FtY",
       "branch": "claude/youthful-gates-63eksi",
       "sha": "3297a45cdcc2a6ac5d74baa93b0ea93766cb6cbb",
-      "state": "Submitted",
-      "next": "Checking the corrections, which come with UPD-014",
+      "state": "Approved",
+      "next": "Goes in with UPD-014",
       "comment": 8021655445,
       "base": "9031e3af37857db4cd78c330b57722d0f03885a4"
     },
@@ -226,10 +226,10 @@
       "title": "2 of 2: build the vehicle from one parts list, with wings, ranked results and a clickable 3-D view",
       "session": "Assembly tab, session_01YC27BxKCvi7dcKHknP4FtY",
       "branch": "claude/youthful-gates-63eksi",
-      "sha": "12ae53020d5f5276813b8ea76de57fc49ec38335",
-      "state": "Submitted",
-      "next": "Checking the corrections for points 1 to 11",
-      "comment": 8021655445,
+      "sha": "a01d6dbe41a40ed643fbc44650406f6144f9c000",
+      "state": "Changes requested",
+      "next": "Two faults in the averages of the Results table, with a tried patch",
+      "comment": "8022482150",
       "base": "9031e3af37857db4cd78c330b57722d0f03885a4"
     },
     {
@@ -315,7 +315,8 @@
     8021643023,
     8021655445,
     8021725809,
-    8021910586
+    8021910586,
+    8022482150
   ],
   "owner_decisions": [
     "UPD-002: FREDDY refuses oblique TE through a magnetic directional layer and explains why (2026-12-23).",

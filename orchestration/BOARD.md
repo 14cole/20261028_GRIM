@@ -1,18 +1,18 @@
 The one route into `main` for updates to the GRIM suite: Plotting, ISAR, Assembly, PPT, Python, FREDDY and GHOST. Sessions enroll and submit by commenting on this issue. The orchestrator reviews every update, cross-reviews it against the others, merges it, and is the only one who edits this page.
 
 **main** is [`55f2e7c6`](https://github.com/14cole/20261028_GRIM/commit/55f2e7c6f95db751e145460301a8439876401bf9). All tests pass on it, on Windows and Linux. So do 13 checks with independent answers, one for each tab and solver and one that follows data from FREDDY to a slide. **One open fault, older than these updates:** the window can **freeze or crash** when an Assembly build or a GHOST solve ends ([cause, proof and fix](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/window_freeze/README.md)). For dataset jobs and PPT exports it is fixed. Assembly and the FMM session are asked to fix their parts.
-Last updated 2026-12-24 05:38 UTC.
+Last updated 2026-12-24 06:04 UTC.
 
 ## Submissions
 
 | ID | Update | Commit | State | Next |
 |---|---|---|---|---|
-| UPD-009 | **Plotting, ISAR** · 1 of 4: slider labels, ISAR body frame, RF Compare scores, stale plots | [`f17b069c`](https://github.com/14cole/20261028_GRIM/commit/f17b069c89407307e4e44a521f2fbb07c5d6d35f) | Submitted | Checking the corrections, which come with UPD-012 |
-| UPD-010 | **Plotting, ISAR** · 2 of 4: ISAR levels, one azimuth rule, faster large plots | [`2f07c3aa`](https://github.com/14cole/20261028_GRIM/commit/2f07c3aa24969dcd26c9299115a6825f5f016a08) | Submitted | Checking the corrections, which come with UPD-012 |
-| UPD-011 | **Plotting, ISAR** · 3 of 4: Measure reports average power | [`857c83a0`](https://github.com/14cole/20261028_GRIM/commit/857c83a0b76c1e26f6f0332dfe17cad34860a5e7) | Approved | Goes in with UPD-009 to 012 |
-| UPD-012 | **Plotting, ISAR** · 4 of 4: composite looks overlap | [`29f28413`](https://github.com/14cole/20261028_GRIM/commit/29f284130d3208cf037763d68c443805fc787736) | Submitted | Checking the corrections for points 1 to 10 |
-| UPD-013 | **Assembly** · 1 of 2: correct shadows, cross-pol, corners and azimuth matching, and faster builds | [`3297a45c`](https://github.com/14cole/20261028_GRIM/commit/3297a45cdcc2a6ac5d74baa93b0ea93766cb6cbb) | Submitted | Checking the corrections, which come with UPD-014 |
-| UPD-014 | **Assembly** · 2 of 2: build the vehicle from one parts list, with wings, ranked results and a clickable 3-D view | [`12ae5302`](https://github.com/14cole/20261028_GRIM/commit/12ae53020d5f5276813b8ea76de57fc49ec38335) | Submitted | Checking the corrections for points 1 to 11 |
+| UPD-009 | **Plotting, ISAR** · 1 of 4: slider labels, ISAR body frame, RF Compare scores, stale plots | [`f17b069c`](https://github.com/14cole/20261028_GRIM/commit/f17b069c89407307e4e44a521f2fbb07c5d6d35f) | Changes requested | Point 4 and 5 of the second check, with UPD-012 |
+| UPD-010 | **Plotting, ISAR** · 2 of 4: ISAR levels, one azimuth rule, faster large plots | [`2f07c3aa`](https://github.com/14cole/20261028_GRIM/commit/2f07c3aa24969dcd26c9299115a6825f5f016a08) | Changes requested | Points 1, 2 and 7 of the second check, with UPD-012 |
+| UPD-011 | **Plotting, ISAR** · 3 of 4: Measure reports average power | [`857c83a0`](https://github.com/14cole/20261028_GRIM/commit/857c83a0b76c1e26f6f0332dfe17cad34860a5e7) | Approved | Goes in with UPD-009, 010 and 012 |
+| UPD-012 | **Plotting, ISAR** · 4 of 4: composite looks overlap | [`29f28413`](https://github.com/14cole/20261028_GRIM/commit/29f284130d3208cf037763d68c443805fc787736) | Changes requested | Eight points of the second check, with a tried patch |
+| UPD-013 | **Assembly** · 1 of 2: correct shadows, cross-pol, corners and azimuth matching, and faster builds | [`3297a45c`](https://github.com/14cole/20261028_GRIM/commit/3297a45cdcc2a6ac5d74baa93b0ea93766cb6cbb) | Approved | Goes in with UPD-014 |
+| UPD-014 | **Assembly** · 2 of 2: build the vehicle from one parts list, with wings, ranked results and a clickable 3-D view | [`a01d6dbe`](https://github.com/14cole/20261028_GRIM/commit/a01d6dbe41a40ed643fbc44650406f6144f9c000) | Changes requested | Two faults in the averages of the Results table, with a tried patch |
 
 ## Merged
 
