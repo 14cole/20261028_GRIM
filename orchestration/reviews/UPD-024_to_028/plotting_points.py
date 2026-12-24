@@ -7,7 +7,7 @@ import numpy as np
 from matplotlib.backend_bases import KeyEvent, MouseEvent
 from window import RcsGrid, UNITS, add, app, button, choose_rows, open_window, settle
 
-size = tuple(map(int, (sys.argv[1] if len(sys.argv) > 1 else '1280x673').split('x')))
+size = tuple(map(int, next((a for a in sys.argv[1:] if a.replace('x', '').isdigit()), '1280x673').split('x')))
 window = open_window(*size, 100)
 canvas = window.plot_canvas
 if button(window, 'auto_plot').isChecked():

@@ -1,0 +1,30 @@
+--- a/GRIM_Backend/tests/test_plot_window.py
++++ b/GRIM_Backend/tests/test_plot_window.py
+@@ -363,8 +363,10 @@
+             self.click(control)
+             canvas.draw()
+             ax = window.plot_ax if control != "waterfall" else window.plot_figure.axes[0]
+-            for step in ((15, 0), (-12, 8)):
++            for step in ((0.03, 0.0), (-0.02, 0.05)):
+                 with self.subTest(control, step=step):
++                    # Parts of the plot: beyond its edge Pan stops, and it can be very low.
++                    step = np.multiply(step, ax.get_window_extent().size)
+                     pixel = np.mean(ax.get_window_extent().get_points(), axis=0)
+                     grabbed = ax.transData.inverted().transform(pixel)
+                     size = np.ptp(ax.get_xlim()), np.ptp(ax.get_ylim())
+@@ -373,13 +375,12 @@
+                     for number in range(6):
+                         pixel = pixel + step
+                         canvas.callbacks.process("motion_notify_event", MouseEvent("motion_notify_event", canvas, *pixel))
++                        # Now, because other tick labels can move the plot in the next picture.
++                        self.assertLess(np.abs(ax.transData.transform(grabbed) - pixel).max(), 0.01)
+                         if number % 2:
+                             canvas.draw()
+                     canvas.callbacks.process(
+                         "button_release_event", MouseEvent("button_release_event", canvas, *pixel, button=1))
+-                    self.settle()
+-                    canvas.draw()
+-                    self.assertLess(np.abs(ax.transData.transform(grabbed) - pixel).max(), 1.0)
+                     np.testing.assert_allclose((np.ptp(ax.get_xlim()), np.ptp(ax.get_ylim())), size, rtol=1e-3)
+ 
+     def test_the_polar_level_label_is_clear_of_the_angles(self):

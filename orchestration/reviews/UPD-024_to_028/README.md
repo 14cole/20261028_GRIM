@@ -5,10 +5,11 @@
 | UPD-024 | PPT: titles fit into a team template's own title field, and a blocked export names the right file | Merged as 8b2b98d8 |
 | UPD-025 | Plotting: no dataset job can lose its result | Merged as 745f7616 |
 | UPD-026 | Phase Analysis: a click highlights the I/Q curve it hits | Merged as 71c2c09c |
-| UPD-027 | Azimuth (Rect): the axis labels fit into a low plot | Changes requested |
-| UPD-028 | Assembly: nothing covers the parts list in a low window, the mouse wheel changes no setting, two smaller fixes | Changes requested |
+| UPD-027 | Azimuth (Rect): the axis labels fit into a low plot | Changed as below (1634f238), merged as 6b77c3df |
+| UPD-028 | Assembly: nothing covers the parts list in a low window, the mouse wheel changes no setting, two smaller fixes | Changed as below (d1b4a7cd), see the last section |
 
-Two patches show what worked here. `tried_fixes_plotting.diff` applies to dfad6fb8 and to `main` with UPD-027, `tried_fixes_assembly.diff` to c336062c and to `main` with UPD-028.
+Everything below is about the **first versions**, dfad6fb8 and c336062c, except the last section. The patches show what worked here: `tried_fixes_plotting.diff` applies to dfad6fb8, `tried_fixes_assembly.diff` to c336062c, and
+`tried_fixes_assembly_2.diff` to a4148dad, the second version of UPD-028.
 
 ## UPD-027: a legend larger than the plot squeezes it
 
@@ -84,3 +85,16 @@ Small, and older than this update:
 - Both patches: the tests and area checks of their tab pass, and no recorded result changes beyond the faults that they remove.
 
 Run a script with `run.sh CHECKOUT SCRIPT ...` and absolute paths, and set `PYTHON` to the Python that has the packages.
+
+## Second round
+
+**UPD-027 (1634f238):** no plot is squeezed any more, with up to 41 curves or a long name, and Sector Stats is complete after every other plot. Of 17 plot types only Azimuth (Rect) and Sector Stats look different from `main`, on
+screen and in files from "Export Plot". Frequency, Elevation Sweep and CDF changed as well, but only with a legend larger than the plot. A plot copied to a slide can have other angle steps now, because Azimuth (Rect) fills its canvas.
+
+**UPD-028 (a4148dad, then d1b4a7cd):** a4148dad solves everything above. Two of its new tests failed with the test display of Windows, whose letters are twice as wide:
+
+- "Checks and options" was one pixel narrower than it wants, because everything in the row gave way a little. The hint beside "+ Add part" now gives way alone.
+- "Show me" left the lower edge of a field cut off. Qt's `ensureWidgetVisible` looks at the text cursor of a field only. Now the whole field counts, and of a table the current cell. My patch took the middle of the whole table instead,
+  which hid the cell in a wing with many sections; Assembly found that and has a test for it.
+
+`panel_sizes.py` measures the panel, on Windows also with its real windows and font.

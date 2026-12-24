@@ -1,17 +1,18 @@
 The one route into `main` for updates to the GRIM suite: Plotting, ISAR, Assembly, PPT, Python, FREDDY and GHOST. Sessions enroll and submit by commenting on this issue. The orchestrator reviews every update, cross-reviews it against the others, merges it, and is the only one who edits this page.
 
-**main** is [`25c4c1ba`](https://github.com/14cole/20261028_GRIM/commit/25c4c1ba3c4177b3a9356ae21d25836f98369a9b). All tests pass on it, on Windows and Linux, and real PowerPoint exports look right. Two older faults are fixed: the window can no longer **freeze or crash** when a background job ends ([cause, proof and fix](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/window_freeze/README.md)), and the PPT tab no longer closes a template that is **open in PowerPoint**, which lost its unsaved changes ([details](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/open_template/README.md)). **Known, with tried fixes at the sessions:** Pan moves a plot only half as far as the mouse, and in low windows, such as 1920 x 1080 at 150 percent, controls cover the last row of Assembly's parts list (UPD-028) and the azimuth label is cut off (UPD-027).
-Last updated 2026-12-24 15:40 UTC.
+**main** is [`66387054`](https://github.com/14cole/20261028_GRIM/commit/663870547fb10b1c3b76e1ffee4c0f75c5a9cebd). All tests pass on it, on Windows and Linux, and real PowerPoint exports look right. Two older faults are fixed: the window can no longer **freeze or crash** when a background job ends ([cause, proof and fix](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/window_freeze/README.md)), and the PPT tab no longer closes a template that is **open in PowerPoint**, which lost its unsaved changes ([details](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/open_template/README.md)). **Known, with tried fixes at the sessions:** Pan moves a plot only half as far as the mouse, and in low windows, such as 1920 x 1080 at 150 percent, controls cover the last row of Assembly's parts list (UPD-028) and the azimuth label is cut off (UPD-027).
+Last updated 2026-12-24 16:02 UTC.
 
 ## Submissions
 
 | ID | Update | Commit | State | Next |
 |---|---|---|---|---|
-| UPD-027 | **Plotting, ISAR** · Azimuth (Rect): the axis labels fit into a low plot | [`1634f238`](https://github.com/14cole/20261028_GRIM/commit/1634f2385fd505826a064a8860dc9113350a9144) | In review | All points solved, Linux passed; Windows tests running |
-| UPD-028 | **Assembly** · Nothing covers the parts list in a low window, the mouse wheel changes no setting, two smaller fixes | [`a4148dad`](https://github.com/14cole/20261028_GRIM/commit/a4148dad59055b0e8fa736df172fac6be5783bb6) | Changes requested | Assembly: right for users; two of its new tests fail with Windows' offscreen display. A patch of 5 lines is tested on both systems |
-| UPD-030 | **PPT** · Title boxes of team templates: grow-to-fit, low boxes, and a hint when the legend covers them | [`a4e8452a`](https://github.com/14cole/20261028_GRIM/commit/a4e8452aba6fc26c907a9a60728316940bdeccec) | In review | Linux passed; the Windows PC checks it with real PowerPoint |
-| UPD-031 | **Plotting, ISAR** · Delete in the I/Q views says why it removes nothing, and files that get no thread don't block GRIM | [`664eb9c1`](https://github.com/14cole/20261028_GRIM/commit/664eb9c1bb713f7096876ce806b8a9309183c20c) | In review | Works, Linux passed; Windows tests running |
-| UPD-032 | **GHOST 2-D** · Corner meshing: each panel a fifth of its neighbour next to sharp corners, more accurate with the same number of panels | [`1806ba65`](https://github.com/14cole/20261028_GRIM/commit/1806ba658b0f36e2d0e5ba3a0cee95c011d0182d) | In review | Changes 2-D results: owner's go-ahead and accuracy are being checked |
+| UPD-028 | **Assembly** · Nothing covers the parts list in a low window, the mouse wheel changes no setting, two smaller fixes | [`d1b4a7cd`](https://github.com/14cole/20261028_GRIM/commit/d1b4a7cdd433bae5e3f34af2bb78e5c8cfe9e7a3) | In review | Read, all tests on Linux and Windows |
+| UPD-032 | **GHOST 2-D** · Corner meshing: each panel a fifth of its neighbour next to sharp corners, more accurate with the same number of panels | [`1806ba65`](https://github.com/14cole/20261028_GRIM/commit/1806ba658b0f36e2d0e5ba3a0cee95c011d0182d) | In review | Owner agreed. Closer to the truth almost everywhere, but three times the error for linear tapers: a correction is being tried |
+| UPD-033 | **Plotting, ISAR** · Delta Map right after Waterfall raises no error | [`3f9a3bd9`](https://github.com/14cole/20261028_GRIM/commit/3f9a3bd9dd63cc4f7449a7b2fb351df1fd5ead7f) | In review | Read, all tests on Linux and Windows |
+| UPD-034 | **Plotting, ISAR** · Azimuth (Polar) and RF Compare: the axis labels fit into a low plot | [`28af6c4d`](https://github.com/14cole/20261028_GRIM/commit/28af6c4dae12dd4062106845af53790ba23fc983) | In review | Read, all tests on Linux and Windows |
+| UPD-035 | **Plotting, ISAR** · Azimuth (Polar): the level label no longer covers an angle | [`0dbe3ecc`](https://github.com/14cole/20261028_GRIM/commit/0dbe3eccb8552534e283734d4f99efac0ff16704) | In review | Read, all tests on Linux and Windows |
+| UPD-036 | **Plotting, ISAR** · Pan: the plot follows the mouse | [`9d70606d`](https://github.com/14cole/20261028_GRIM/commit/9d70606de2a41ed5bb8c4ac215a7018426d1f6f6) | In review | Read, all tests on Linux and Windows |
 
 ## Merged
 
@@ -43,7 +44,10 @@ Last updated 2026-12-24 15:40 UTC.
 | UPD-024 | **PPT** · Titles fit in team templates, and a blocked export names the right file | [`8b2b98d8`](https://github.com/14cole/20261028_GRIM/commit/8b2b98d8808d1d2fa676bc64325980c300bac38e) | 2026-12-24 |
 | UPD-025 | **Plotting, ISAR** · No dataset job can lose its result any more | [`745f7616`](https://github.com/14cole/20261028_GRIM/commit/745f76162f01ab5c3d140578c092a838d0ae8c11) | 2026-12-24 |
 | UPD-026 | **Plotting, ISAR** · Phase Analysis: a click highlights the I/Q curve it hits | [`71c2c09c`](https://github.com/14cole/20261028_GRIM/commit/71c2c09c94c7e9111e94d3e72bab7d33855cdb53) | 2026-12-24 |
+| UPD-027 | **Plotting, ISAR** · Azimuth (Rect): the axis labels fit into a low plot | [`6b77c3df`](https://github.com/14cole/20261028_GRIM/commit/6b77c3df5421b1455f3f7b165eb94be0b464907a) | 2026-12-24 |
 | UPD-029 | **GHOST 2-D** · The FMM study's compiled part builds on Windows | [`25c4c1ba`](https://github.com/14cole/20261028_GRIM/commit/25c4c1ba3c4177b3a9356ae21d25836f98369a9b) | 2026-12-24 |
+| UPD-030 | **PPT** · Title boxes of team templates: grow-to-fit, low boxes, and a hint when the legend covers them | [`9c71f7db`](https://github.com/14cole/20261028_GRIM/commit/9c71f7db26971831dde524f0cffd0a5171048682) | 2026-12-24 |
+| UPD-031 | **Plotting, ISAR** · Delete in the I/Q views says why it removes nothing, and files that get no thread don't block GRIM | [`66387054`](https://github.com/14cole/20261028_GRIM/commit/663870547fb10b1c3b76e1ffee4c0f75c5a9cebd) | 2026-12-24 |
 
 ## Questions for the owner
 

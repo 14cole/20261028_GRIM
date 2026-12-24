@@ -1,9 +1,9 @@
 """Every example geometry of GHOST: which mesh rule is closer to the limit that fine meshes of both versions share?
 
-    material_examples.py MAIN CHANGED [NAME_PART ...]
+    material_examples.py MAIN CHANGED [NAME_PART ...]        GHZ=1 (as the files say), UNITS=meters
 
-Truth: cubic elements, 16 per wavelength, solved with both checkouts; `truth apart` is how far the two are from each other.
-Errors are relative to the peak over 24 angles, for VV and HH.
+Truth: cubic elements, 40 per wavelength, solved with both checkouts; `truth apart` is how far the two are from each other.
+Collapsed thin layers allow linear elements only: 200 per wavelength. Tapered impedances converge too slowly for that, see tapers.py. Errors are relative to the peak over 24 angles, for VV and HH.
 """
 import json
 import os
@@ -16,7 +16,7 @@ os.environ.setdefault('OPENBLAS_NUM_THREADS', '1')
 import numpy as np
 
 ANGLES = list(np.arange(0., 360., 15.) + 2.)
-MODES = ('p1 as in the file', 'automatic', 'p3@16')
+MODES = ('p1 as in the file', 'automatic', 'p3@40')
 
 
 def worker(tree, jobs):
@@ -54,10 +54,10 @@ def main():
     folder = 'tools/GHOST/ghost_backend/geometry/geometries/material_examples'
     paths = sorted(f'{folder}/{p.name}' for p in Path(trees[0], folder).glob('*.geo'))
     paths = [p for p in paths if not parts or any(part in p for part in parts)]
-    f, units = float(os.environ.get('GHZ', 3)), os.environ.get('UNITS', 'inches')
+    f, units = float(os.environ.get('GHZ', 1)), os.environ.get('UNITS', 'meters')
     found = {}
     for tree in trees:
-        jobs = [(p, f, units, mode) for p in paths for mode in MODES]
+        jobs = [(p, f, units, 'p1@200' if mode == MODES[-1] and 'thin' in p else mode) for p in paths for mode in MODES]
         env = dict(os.environ, PYTHONPATH=os.pathsep.join((tree, os.path.join(tree, 'tools', 'GHOST'))))
         workers = [subprocess.Popen([sys.executable, '-W', 'ignore', os.path.abspath(__file__), '--worker', tree], env=env, text=True,
                                     stdin=subprocess.PIPE, stdout=subprocess.PIPE) for _ in range(2)]
@@ -70,6 +70,8 @@ def main():
                     found[tree, one['path'], one['mode']] = one
     ratios = {mode: [] for mode in MODES[:2]}
     for path in paths:
+        for tree in trees:
+            found.setdefault((tree, path, MODES[-1]), found.get((tree, path, 'p1@200')))
         get = lambda tree, mode: np.array(found[tree, path, mode]['fields']) @ [1, 1j]
         name = Path(path).stem
         broken = [f'{mode} {"main" if tree == trees[0] else "changed"}: {found[tree, path, mode]["failed"]}' for tree in trees for mode in MODES
@@ -77,7 +79,7 @@ def main():
         if broken:
             print(name, '| FAILED', ' | '.join(broken))
             continue
-        old, new = (get(tree, 'p3@16') for tree in trees)
+        old, new = (get(tree, MODES[-1]) for tree in trees)
         peak = np.abs(new).max(1)
         apart = (np.abs(old - new).max(1) / peak)
         text = f'{name:28s} truth apart {apart.max():.0e}'

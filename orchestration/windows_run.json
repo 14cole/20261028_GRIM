@@ -1,14 +1,12 @@
 {
  "suite": {"include": [
-  {"version": "UPD-028,UPD-033,UPD-034,UPD-036,UPD-035", "part": "tests"},
-  {"version": "UPD-028,UPD-033,UPD-034,UPD-036,UPD-035", "part": "probes"}
+  {"version": "UPD-028,UPD-033,UPD-034,UPD-036,UPD-035,UPD-037+UPD-030_to_037/pan_test.diff", "part": "tests", "only": "test_plot_window,test_script_plots"}
  ]},
  "ghost": {"version": []},
- "random": {"version": ["UPD-028,UPD-033,UPD-034,UPD-036,UPD-035"], "seed": [111, 112]},
+ "random": {"version": []},
  "scripts": [
-  {"version": "UPD-028,UPD-033,UPD-034,UPD-036,UPD-035", "script": "UPD-024_to_028/assembly_panel.py"},
-  {"version": "UPD-028,UPD-033,UPD-034,UPD-036,UPD-035", "script": "UPD-024_to_028/panel_sizes.py"},
-  {"version": "UPD-028,UPD-033,UPD-034,UPD-036,UPD-035", "script": "UPD-024_to_028/plotting_points.py"}
+  {"version": "UPD-028,UPD-033,UPD-034,UPD-036,UPD-035,UPD-037", "script": "UPD-024_to_028/plotting_points.py"},
+  {"version": "UPD-028,UPD-033,UPD-034,UPD-036,UPD-035,UPD-037", "script": "UPD-024_to_028/delta_after_waterfall.py"}
  ],
  "only": ""
 }
