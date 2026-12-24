@@ -574,11 +574,14 @@ class DatasetOpsMixin:
         self._session_declared_units: dict[str, str] = {}
 
     def _background_job_active(self) -> bool:
+        """Whether a job runs or the window has yet to clear it away.
+
+        The thread ends a moment before ``_on_background_thread_finished``
+        runs. A job started in between would be cleared away in its place.
+        """
         self._ensure_background_worker_state()
-        thread = self._background_worker_thread
-        return bool(getattr(self, "_table_mapping_active", False)) or (
-            isinstance(thread, QThread) and thread.isRunning()
-        )
+        return (bool(getattr(self, "_table_mapping_active", False))
+                or self._background_worker_thread is not None)
 
     def _set_background_progress(
         self,
@@ -667,8 +670,8 @@ class DatasetOpsMixin:
         # deletes itself in its own thread can freeze GRIM: Qt then holds a
         # connection lock while PySide waits for Python's lock, which the
         # window may hold while it waits for the connection lock.
-        thread.finished.connect(thread.deleteLater)
         thread.finished.connect(self._on_background_thread_finished)
+        thread.finished.connect(thread.deleteLater)
 
         self._background_worker_thread = thread
         self._background_worker = worker
@@ -682,7 +685,25 @@ class DatasetOpsMixin:
             )
         self._update_dataset_action_states(force_busy=True)
         thread.start()
+        if not (thread.isRunning() or thread.isFinished()):
+            # The system refused another thread, so no signal will end this job.
+            self._release_background_job()
+            thread.deleteLater()
+            self._update_dataset_action_states()
+            self.status.showMessage(f"{job_name} could not start: the system allows no further thread.")
+            return False
         return True
+
+    def _release_background_job(self) -> None:
+        """Forget the current job, so that the next one can start."""
+        self._background_worker_thread = None
+        self._background_worker = None
+        self._background_worker_name = ""
+        self._clear_background_progress()
+        cancel_button = getattr(self, "btn_dataset_cancel", None)
+        if cancel_button is not None:
+            cancel_button.setVisible(False)
+            cancel_button.setEnabled(True)
 
     def _cancel_background_job(self) -> None:
         """Request a cooperative stop at the next safe worker boundary."""
@@ -819,14 +840,7 @@ class DatasetOpsMixin:
 
     def _on_background_thread_finished(self) -> None:
         completed_import = bool(self._active_import_keys)
-        self._background_worker_thread = None
-        self._background_worker = None
-        self._background_worker_name = ""
-        self._clear_background_progress()
-        cancel_button = getattr(self, "btn_dataset_cancel", None)
-        if cancel_button is not None:
-            cancel_button.setVisible(False)
-            cancel_button.setEnabled(True)
+        self._release_background_job()
         # Each step runs even when an earlier one fails, so a single error can
         # no longer leave the dataset buttons disabled or the queue stalled.
         try:
