@@ -23,9 +23,10 @@ import integrity
 import krylov
 import native
 import pipeline
-from fmm import FMM
+from fmm import FMM, Pool
 from ghost_backend.execution.errors import OperatorIntegrityError
 from precondition import CrossSampler, HODLR, LU
+from skeleton import Skeleton
 from toeplitz import Row, Toeplitz
 
 
@@ -182,8 +183,63 @@ class Compiled(unittest.TestCase):
                             self.assertLess(error(a @ compact(x), x), limit)
                             self.assertLess(error(a.conj().T @ compact.adjoint(x), x), 1e-2)
 
-    def test_portable_build_loads(self):
-        self.assertTrue(native.build(portable=True).exists())
+    def test_portable_builds_load(self):
+        for source, entry in native.SOURCES:
+            self.assertTrue(native.build(portable=True, source=source, entry=entry).exists())
+
+    def operator(self, name, frequency, polarization, degree, profile):
+        """The operator that a sweep with this profile would use, and GHOST's own matrix in tree order."""
+        system = capture(name, frequency, polarization, degree=degree)
+        with backend.installed(profile, leaf=60, checked=False):
+            f, reason = backend.runtime.hierarchical(system.oracle, system.coordinates)
+        self.assertIsNone(reason)
+        a = dense_matrix(system)
+        return f, a, a[np.ix_(f.order, f.order)]
+
+    def test_quadrature_expansions_and_direct_inverse(self):
+        rng = np.random.default_rng(5)
+        # GHOST's own quadrature sets the wider limits: against a finer rule, the compiled one stays below 5e-14.
+        for name, frequency, polarization, degree, limit in (('kite', .8, 'TE', 1, 2e-13), ('glass', .5, 'TM', 1, 2e-13),
+                ('duct', .7, 'TE', 2, 2e-10), ('duct', .5, 'TM', 3, 2e-10), ('airfoil', .4, 'TE', 1, 1e-11)):
+            with self.subTest(name=name, degree=degree), study_scope(degree=degree):
+                f, a, ordered = self.operator(name, frequency, polarization, degree, 'direct')
+                self.assertIsNotNone(f.tree.adjacent)
+                for k, ranges, block in f.near:
+                    exact = np.concatenate([ordered[f.tree.start[k]:f.tree.stop[k], s:e] for s, e in ranges], axis=1)
+                    self.assertLess((abs(block-exact).max(1)/abs(exact).max(1)).max(), limit)
+                x = noise(rng, f.n, 5)
+                self.assertLess(error(f @ x, a @ x), max(1e-11, limit))
+                self.assertLess(error(f.adjoint(x), a.conj().T @ x), max(1e-11, limit))
+                scales = f.scales()
+                b = x*scales.row[:, None]
+                errors = []
+                for tolerance in (1e-6, 1e-10):
+                    inverse = Skeleton(f, tolerance)
+                    errors.append(la.norm((f @ inverse(b)-b)/scales.row[:, None])/la.norm(x))
+                    # <A^-1 b, y> = <b, A^-H y> holds exactly for the pair, however loose the inverse.
+                    y = noise(rng, f.n, 5)
+                    self.assertLess(abs(np.vdot(y, inverse(b))-np.vdot(inverse.adjoint(y), b)),
+                                    1e-10*la.norm(y)*la.norm(inverse(b)))
+                self.assertLess(errors[0], 1e-2)
+                self.assertLess(errors[1], 1e-6)
+
+    def test_checksum_and_sizes(self):
+        rng = np.random.default_rng(6)
+        words = rng.integers(0, 256, 1003).astype('u1')
+        found = {native.digest(words)}
+        for i in range(len(words)):
+            words[i] ^= 1; found.add(native.digest(words)); words[i] ^= 1
+        self.assertEqual(len(found), len(words)+1)
+        self.assertEqual(integrity.crc(words), integrity.crc(words.copy()))
+        large = rng.random((40, 50))
+        self.assertEqual(integrity.crc(large), integrity.crc(large.copy()))
+        self.assertEqual(integrity.crc(large.T), integrity.crc(large))
+        pool, (row, column) = Pool(3), rng.random((2, 200))+.1
+        x, r = noise(rng, 2, 200, 7)
+        exact = [abs(x).max(0), (abs(x)*column[:, None]).max(0), abs(r).max(0), (abs(r)/row[:, None]).max(0)]
+        np.testing.assert_allclose(native.sizes(pool, x, r, row, column), exact, rtol=1e-14)
+        r[3, 2] = np.nan            # a broken product must not look small
+        self.assertTrue(np.isnan(native.sizes(pool, x, r, row, column)[2:, 2]).all())
 
 
 class Groupings(unittest.TestCase):
@@ -328,12 +384,22 @@ class SelfCheck(unittest.TestCase):
 class WholeSweep(unittest.TestCase):
     def test_production_gate_and_dense_fields(self):
         _, wanted = pipeline.run('kite', .8, 'dense', 40)
-        for profile in ('fast', 'lean')+('compiled', 'compact', 'smallest')*COMPILER:
+        for profile in ('fast', 'lean')+('compiled', 'compact', 'quick', 'direct', 'smallest')*COMPILER:
             with self.subTest(profile):
                 report, fields = pipeline.run('kite', .8, 'fmm', 40, settings=dict(profile=profile, leaf=60))
                 self.assertTrue(report['gate'])
                 self.assertEqual(report['backend'], 'cpu_fmm')
                 self.assertLess((abs(fields-wanted).max(0)/abs(wanted).max(0)).max(), 1e-10)
+
+    @unittest.skipUnless(COMPILER, 'Needs a C compiler.')
+    def test_higher_order_sweeps(self):
+        for name, degree in (('duct', 2), ('glass', 3)):
+            with self.subTest(name=name, degree=degree):
+                _, wanted = pipeline.run(name, .4, 'dense', 40, degree=degree, density=7)
+                report, fields = pipeline.run(name, .4, 'fmm', 40, degree=degree, density=7,
+                                              settings=dict(profile='direct', leaf=60))
+                self.assertTrue(report['gate'])
+                self.assertLess((abs(fields-wanted).max(0)/abs(wanted).max(0)).max(), 1e-9)
 
 
 if __name__ == '__main__':

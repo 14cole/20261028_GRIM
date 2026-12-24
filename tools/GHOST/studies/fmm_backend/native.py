@@ -56,6 +56,9 @@ def private_folder():
     return folder
 
 
+SOURCES = ('native.c', 'ghost_fmm_run'), ('quadrature.c', 'nearfield_fill'), ('skeleton.c', 'skeleton_eliminate')
+
+
 def build(portable=None, compiler=None, source='native.c', entry='ghost_fmm_run'):
     """Path of a library for exactly this source, flags and machine."""
     portable = os.environ.get('GHOST_FMM_PORTABLE') == '1' if portable is None else portable
@@ -65,7 +68,9 @@ def build(portable=None, compiler=None, source='native.c', entry='ghost_fmm_run'
     windows = platform.system() == 'Windows'
     # No fast-math. Contraction only affects the short FFT and scaling loops.
     flags = ['-O3', '-std=gnu99', '-fno-math-errno', '-shared', *(['-static'] if windows else ['-fPIC'])]
-    if not portable:
+    # GCC for 64-bit Windows keeps 32- and 64-byte vectors on a stack aligned to 16 bytes, and
+    # then faults (GCC bug 54412). Without CPU-specific code there are no such vectors.
+    if not portable and not windows:
         flags.append('-march=native')
     tag = hashlib.sha256((HERE/source).read_bytes()+' '.join([compiler, platform.node(), *flags]).encode()).hexdigest()[:16]
     output = private_folder()/('native-'+tag+('.dll' if windows else '.so'))
@@ -337,7 +342,7 @@ def main():
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument('--portable', action='store_true'); p.add_argument('--compiler')
     a = p.parse_args()
-    for source, entry in (('native.c', 'ghost_fmm_run'), ('quadrature.c', 'nearfield_fill'), ('skeleton.c', 'skeleton_eliminate')):
+    for source, entry in SOURCES:
         print('Built and load-checked', build(a.portable or None, a.compiler, source, entry))
 
 

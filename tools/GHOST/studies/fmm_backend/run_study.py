@@ -6,6 +6,8 @@
     python studies/fmm_backend/run_study.py large --results new.jsonl       # about 25 minutes, compiled FMM
     python studies/fmm_backend/run_study.py inverse --results new.jsonl     # about 35 minutes, smaller inverses
     python studies/fmm_backend/run_study.py check --results new.jsonl       # about 15 minutes, cost of the self-check
+    python studies/fmm_backend/run_study.py direct --results new.jsonl      # about 30 minutes, the direct solver
+    python studies/fmm_backend/run_study.py order --results new.jsonl       # about 15 minutes, higher-order elements
     python studies/fmm_backend/run_study.py angles --repeats 3 --results new.jsonl
 
 Records are appended to ``--results``. The default is ``results.jsonl`` beside
@@ -30,7 +32,7 @@ from native import private_folder
 RESULTS = HERE/'results.jsonl'
 METHODS = {'dense': ('dense',), 'compressed': ('compressed',),
            'fmm stored': ('fmm', '--profile', 'fast'), 'fmm lean': ('fmm', '--profile', 'lean'),
-           **{'fmm '+p: ('fmm', '--profile', p) for p in ('compiled', 'compact', 'smallest')},
+           **{'fmm '+p: ('fmm', '--profile', p) for p in ('compiled', 'compact', 'quick', 'direct', 'smallest')},
            'fmm compact, first check': ('fmm', '--profile', 'compact', '--set', 'checked=False')}
 PYTHON = ('dense', 'compressed', 'fmm stored', 'fmm lean')
 
@@ -50,6 +52,7 @@ def strategies(section, study, geometry, frequency, polarization, *extra):
 LARGE = ('compressed', 'fmm stored', 'fmm lean')
 SMALLER = ('fmm compact', 'fmm smallest')
 COMPILED = ('dense', 'compressed', 'fmm lean', 'fmm compiled')
+DIRECT = ('dense', 'compressed', 'fmm compact', 'fmm quick', 'fmm direct')
 SECTIONS = dict(
     quick=sweep('size', 'kite', 3) + strategies('concurrency', 'concurrency', 'kite', 1, 'TE', '--angles', 181),
     concurrency=strategies('concurrency', 'concurrency', 'kite', 3, 'TE')
@@ -68,6 +71,12 @@ SECTIONS = dict(
                 'inverse', *case, methods=('compressed', 'fmm compiled', *SMALLER))],
     check=[job for case in (('kite', 3), ('airfoil', 1.5), ('kite', 32), ('glass', 16), ('airfoil', 8))
            for job in sweep('check', *case, methods=('fmm compact, first check', 'fmm compact'))],
+    direct=[job for case in (('kite', 3), ('kite', 10), ('duct', 12), ('glass', 4), ('airfoil', 1.5))
+            for job in sweep('direct', *case, methods=DIRECT)]
+           + [job for case in (('kite', 32), ('glass', 16), ('airfoil', 8)) for job in sweep('direct', *case, methods=DIRECT[1:])]
+           + sweep('direct', 'kite', 64, methods=DIRECT[-1:]),
+    order=[job for case in (('kite', 32), ('glass', 16), ('airfoil', 8)) for degree, density in ((2, 5), (3, 4))
+           for job in sweep('order', *case, methods=(DIRECT[1], DIRECT[-1]), degree=degree, density=density)],
     degree=sweep('degree', 'kite', 6, degree=2, density=10) + sweep('degree', 'kite', 6, degree=3, density=7))
 
 
@@ -192,7 +201,7 @@ def main():
     RESULTS = a.results.resolve()
     skipped = total = 0
     if a.section != 'tables':
-        skipped, total = execute([j for name, jobs in SECTIONS.items() if name not in ('quick', 'large', 'inverse', 'check') for j in jobs]
+        skipped, total = execute([j for name, jobs in SECTIONS.items() if name not in ('quick', 'large', 'inverse', 'check', 'direct', 'order') for j in jobs]
                 if a.section == 'full' else SECTIONS[a.section], a.repeats, a.again)
     tables()
     if skipped:
