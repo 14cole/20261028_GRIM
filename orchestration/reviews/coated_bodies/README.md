@@ -54,6 +54,8 @@ against false resonances:
 Only the estimate changes, no field. Solved as the app does with today's limit, all eleven bodies of `limit_check.py --sound` are certified, with the same errors as without a limit (at most 1.1e-3 of the peak), also with the compressed and the
 mixed-precision solver.
 
+Together with the finer corners of UPD-032 (with both remedies from its review) all eleven are certified as well. Then the errors of the seven coated boxes are 2 to 56 times smaller than on `main`.
+
 With the patch 20 of the 21 files with 2-D tests pass. `test_cylinder_convergence_and_condition` compares two of these numbers and wants the experimental potential to be 5 times better than the standard one. With the balance both numbers are lower
 and the factor is 4.6 instead of 15, so this test needs a new factor.
 
