@@ -298,6 +298,9 @@ class WingPage(QWidget):
     def _choose_section_file(self, row, column):
         if column != 0:
             return
+        if not self.table.rowCount():  # a wing without sections, from the parts list
+            self._add_sections()
+            return
         path, _ = QFileDialog.getOpenFileName(
             self, "Choose the 2-D section file", self.table.item(row, 0).data(Qt.UserRole), GEO_FILTER)
         if path:

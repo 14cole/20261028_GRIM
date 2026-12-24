@@ -12,6 +12,7 @@ import sys
 import tempfile
 import threading
 import time
+import tracemalloc
 import unittest
 from unittest import mock
 
@@ -36,7 +37,7 @@ try:
         read_feature_assembly_recipe, write_feature_assembly_recipe,
     )
     from GRIM_Backend.assembly.response_comparison import (
-        WHOLE, ResponseComparison, range_statistics, within_angles,
+        BODY, WHOLE, ResponseComparison, range_statistics, within_angles,
     )
     from GRIM_Backend.assembly.values import FeatureAssemblyValues
     from GRIM_Backend.assembly.wings import (
@@ -632,6 +633,22 @@ class RangeStatistics(unittest.TestCase):
         self.assertAlmostEqual(other, vehicle, delta=0.2)
         self.assertIsNone(averages(np.array([0.0]), np.array([10.0, 20.0]))[1])
 
+    def test_the_body_row_of_a_fine_sweep_takes_little_memory(self):
+        app = QApplication.instance() or QApplication([])
+        page = ResponseComparison()
+        self.addCleanup(app.processEvents)
+        self.addCleanup(page.deleteLater)
+        stored = np.arange(14_400) / 40.0
+        built = stored[::2]
+        page._last_result = dict(axes=(built, None, None, None), errors=[], curves=[
+            (WHOLE, "Whole vehicle", built, np.zeros(7_200)), (BODY, "Body", stored, np.arange(14_400) % 2 * 10.0)])
+        tracemalloc.start()
+        self.addCleanup(tracemalloc.stop)
+        page._collect(True)
+        self.assertLess(tracemalloc.get_traced_memory()[1], 50e6)
+        np.testing.assert_array_equal(page._rows[1]["azimuths"], built)
+        self.assertAlmostEqual(page._rows[1]["statistics"]["average"], 0.0)
+
     def test_unknown_and_empty_samples(self):
         azimuths, power = np.arange(4.0), np.array([np.nan, 1.0, 3.0, 0.0])
         found = range_statistics(azimuths, power, np.ones(4, bool))
@@ -1071,6 +1088,19 @@ class PanelGuidance(BuildFiles):
         self.assertIn("already named", self.panel.status_label.text())
         self.assertTrue(self.panel.clear_all())
         self.assertEqual(list(self.parts()), [("body", "")])
+
+    def test_a_wing_without_sections_gets_one_from_the_parts_list(self):
+        page = self.add_wing("Fin")
+        page.table.selectRow(0)
+        page.remove_section_button.click()
+        self.assertEqual(self.parts()["wing", "Fin"][1], "Choose file…")
+        chosen = str(self.dir / "wing.geo")
+        for paths in ([], [chosen]):  # canceled first
+            with mock.patch("GRIM_Backend.assembly.wing_page.QFileDialog.getOpenFileNames", return_value=(paths, "")):
+                self.panel._browse_selected_part()
+            sections = self.panel.model.values.wings[0]["sections"]
+            self.assertEqual([section["geometry"] for section in sections], paths)
+        self.assertEqual(self.parts()["wing", "Fin"][1], "wing.geo")
 
     def test_wings_alone_ask_for_frequencies_and_angles(self):
         panel = self.panel

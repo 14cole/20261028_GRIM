@@ -652,7 +652,7 @@ class ResponseComparison(QWidget):
             azimuths = np.asarray(az, float)
             if key == BODY:
                 # The body file may hold more azimuths than the vehicle was built at.
-                built = np.isclose(azimuths[:, None], np.asarray(result["axes"][0], float), rtol=0, atol=1e-9).any(axis=1)
+                built = np.isin(np.round(azimuths, 9), np.round(result["axes"][0], 9))
                 azimuths, db = azimuths[built], db[built]
             rows[key] = dict(key=key, label=label, azimuths=azimuths, db=db, removed=None)
         parts = []
