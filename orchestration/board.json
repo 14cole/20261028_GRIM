@@ -97,8 +97,8 @@
       "session": "FREDDY tab, session_01YC27Bz41BujHRkiN8xpFTc",
       "branch": "claude/confident-hypatia-i1019o",
       "sha": "a12f4f5204185f8fed06252379e189585cf15cc5",
-      "state": "Changes requested",
-      "next": "[Review](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/UPD-002_to_007/README.md), points 4 to 9",
+      "state": "In review",
+      "next": "Corrections received. Checking them, then the merge",
       "comment": 8013267562,
       "base": "9031e3af37857db4cd78c330b57722d0f03885a4"
     },
@@ -110,7 +110,7 @@
       "branch": "claude/confident-hypatia-i1019o",
       "sha": "f226873dd84b775d9d8e31a217c0afb3c9ecaa66",
       "state": "Approved",
-      "next": "Waits for UPD-004, which it builds on",
+      "next": "Waits for the corrections of UPD-004, which it builds on",
       "comment": 8013268280,
       "base": "9031e3af37857db4cd78c330b57722d0f03885a4"
     },
@@ -121,8 +121,8 @@
       "session": "FREDDY tab, session_01YC27Bz41BujHRkiN8xpFTc",
       "branch": "claude/confident-hypatia-i1019o",
       "sha": "45773a3d4ddb9c10602e2409a3b7e8e01e03356e",
-      "state": "Changes requested",
-      "next": "[Review](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/UPD-002_to_007/README.md), points 10 and 11",
+      "state": "In review",
+      "next": "Corrections received. Checking them, then the merge",
       "comment": 8013269075,
       "base": "9031e3af37857db4cd78c330b57722d0f03885a4"
     },
@@ -132,11 +132,11 @@
       "title": "6 of 6: material data tools, File Converter sign flip",
       "session": "FREDDY tab, session_01YC27Bz41BujHRkiN8xpFTc",
       "branch": "claude/confident-hypatia-i1019o",
-      "sha": "47739329bc86ce8fa88a2bacf2b03e07f634eae2",
-      "state": "Changes requested",
-      "next": "[Review](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/UPD-002_to_007/README.md), points 1 to 3",
-      "comment": 8013269842,
-      "base": "9031e3af37857db4cd78c330b57722d0f03885a4"
+      "sha": "918fb384d617cb73e609b3c8b0924351a2ac7a46",
+      "state": "In review",
+      "next": "Corrections received. Checking them, then the merge",
+      "comment": 8020364800,
+      "base": "967752d3bf8aac2272fa887cd2483734db51201a"
     },
     {
       "id": "UPD-008",
@@ -257,7 +257,8 @@
     8013590473,
     8019746131,
     8019771845,
-    8020122878
+    8020122878,
+    8020364800
   ],
   "owner_decisions": [
     "UPD-002: FREDDY refuses oblique TE through a magnetic directional layer and explains why (2026-12-23).",

@@ -1,5 +1,5 @@
 {
- "suite": {"version": ["UPD-001"], "part": ["tests", "probes"]},
+ "suite": {"version": ["UPD-007"], "part": ["tests", "probes"]},
  "ghost": {"version": []},
  "only": ""
 }

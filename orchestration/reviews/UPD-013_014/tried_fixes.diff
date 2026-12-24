@@ -1,0 +1,61 @@
+diff --git a/GRIM_Backend/assembly/response_comparison.py b/GRIM_Backend/assembly/response_comparison.py
+index 198ccf6f..f48ba4b1 100644
+--- a/GRIM_Backend/assembly/response_comparison.py
++++ b/GRIM_Backend/assembly/response_comparison.py
+@@ -185,6 +185,10 @@ def _angle_weights(azimuths):
+     around = -1e-9 <= closing <= 1.5*gaps.max()
+     before = np.concatenate(([max(closing, 0.) if around else gaps[0]], gaps))
+     after = np.concatenate((gaps, [max(closing, 0.) if around else gaps[-1]]))
++    # A gap wider than those on both sides of it is a hole: nothing is stored there.
++    wide = 1.5*np.maximum(np.r_[before[0], gaps[:-1]], np.r_[gaps[1:], after[-1]])
++    for index in np.flatnonzero(gaps > wide):
++        after[index], before[index + 1] = before[index], after[index + 1]
+     return (before + after)/2
+ 
+ 
+@@ -597,7 +601,8 @@ class ResponseComparison(QWidget):
+ 
+     def _within(self, azimuths):
+         if self.sector.currentData() == "all":
+-            return np.ones(len(azimuths), dtype=bool)
++            built = np.asarray(self._last_result["axes"][0], float)
++            return np.isclose(np.asarray(azimuths, float)[:, None], built, rtol=0, atol=1e-9).any(axis=1)
+         return within_angles(azimuths, self.range_from.value(), self.range_to.value())
+ 
+     # Table
+diff --git a/tools/GHOST/ghost_backend/assembly/expand_wing_sections.py b/tools/GHOST/ghost_backend/assembly/expand_wing_sections.py
+index 4d4fab92..4f707b87 100644
+--- a/tools/GHOST/ghost_backend/assembly/expand_wing_sections.py
++++ b/tools/GHOST/ghost_backend/assembly/expand_wing_sections.py
+@@ -649,6 +649,18 @@ def _station_field(table_sets, solve_ghz, segment, normals, frequency_ghz,
+             )
+             for key in total:
+                 total[key][used] += weight[used] * field[key]
++    moved = np.any(looks != directions, axis=1)
++    if np.any(moved):
++        # Tipping a nose-on look turns its V and H. Turn the field back.
++        from ghost_backend.assembly.line_expansion import _pol_unit_vectors
++        old, new = (np.stack(_pol_unit_vectors(d[moved]), axis=1) for d in (looks, directions))
++        turn = np.einsum("nai,nbi->nab", old, new)
++        matrix = np.empty((len(turn), 2, 2), complex)
++        matrix[:, 0, 0], matrix[:, 1, 1] = total["F_vv"][moved], total["F_hh"][moved]
++        matrix[:, 0, 1] = matrix[:, 1, 0] = total["F_vh"][moved]
++        matrix = np.einsum("nai,nab,nbj->nij", turn, matrix, turn)
++        total["F_vv"][moved], total["F_hh"][moved] = matrix[:, 0, 0], matrix[:, 1, 1]
++        total["F_vh"][moved] = matrix[:, 0, 1]
+     return total
+ 
+ 
+diff --git a/tools/GHOST/ghost_backend/geometry/line_visibility.py b/tools/GHOST/ghost_backend/geometry/line_visibility.py
+index d507bfee..1c53d7b7 100644
+--- a/tools/GHOST/ghost_backend/geometry/line_visibility.py
++++ b/tools/GHOST/ghost_backend/geometry/line_visibility.py
+@@ -59,7 +59,7 @@ def skin_height_along_pieces(starts, ends, normals, parameters, skin_points,
+     ridge = (first < 0.0) & (last > 0.0)
+     # Convex skin lies under both planes; a valley follows the higher one.
+     share = np.where(ridge, first / np.where(ridge, first - last, 1.0), 0.0)
+-    crest = a_low + share * (a_high - a_low)
++    crest = np.maximum(a_low + share * (a_high - a_low), np.maximum(a_low, b_high))
+     top = np.where(ridge, crest, np.maximum(np.maximum(a_low, b_low),
+                                             np.maximum(a_high, b_high)))
+     # Where the planes do not cross inside the interval, each is trusted only
