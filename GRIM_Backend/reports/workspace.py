@@ -3179,8 +3179,8 @@ if GUI_AVAILABLE:
             worker.failed.connect(self._export_failed)
             worker.succeeded.connect(thread.quit)
             worker.failed.connect(thread.quit)
-            worker.succeeded.connect(worker.deleteLater)
-            worker.failed.connect(worker.deleteLater)
+            # _export_thread_finished drops the worker, so the window deletes it.
+            # A worker that deletes itself in its own thread can deadlock both.
             thread.finished.connect(thread.deleteLater)
             thread.finished.connect(self._export_thread_finished)
             self._thread = thread
