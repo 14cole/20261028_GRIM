@@ -39,6 +39,18 @@ d5d82b68. It removes 19 lines and adds 6.
 `tree.py:2749` and the last three in Assembly delete the object when the thread ends. That didn't freeze in my tests, but it
 takes the same two locks. Job classes that are themselves a `QThread`, as in FREDDY, are not affected.
 
+**A second fault in the same places: a job started at the wrong moment.** The Assembly session found it. These tabs ask
+`thread.isRunning()` to decide whether a job is active. Between the end of the thread and the slot that clears it away, the
+answer is already no. A job started then takes the place of the old one, and the slot drops the new one while it runs. In
+the Datasets table its result never arrives, and GRIM counts itself as idle. A person hardly ever meets that moment, the
+replay of recorded actions can. `job_gap.py` shows it for dataset jobs and PPT exports
+(`../UPD-009_to_012/run.sh CHECKOUT ../window_freeze/job_gap.py`).
+
+- Fix: count a job until the slot has run, `return self._thread is not None`.
+- Places: `ui/dataset_actions.py:564`, `reports/workspace.py:909`, and Assembly, which has it in a01d6dbe. GHOST gives every
+  run a number and is not affected. FREDDY hands the question to its own workspace.
+- For dataset jobs this also ends the "Internal C++ object (QThread) already deleted" messages of the action recorder.
+
 **Checks**
 
 - `python minimal.py as_now` is a tiny program without GRIM. It freezes within seconds. `python minimal.py in_window` does

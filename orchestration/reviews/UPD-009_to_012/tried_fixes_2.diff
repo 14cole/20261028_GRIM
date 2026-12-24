@@ -1,0 +1,320 @@
+diff --git a/GRIM_Backend/datasets/metadata.py b/GRIM_Backend/datasets/metadata.py
+index 3a7013ef..fe74c2c4 100644
+--- a/GRIM_Backend/datasets/metadata.py
++++ b/GRIM_Backend/datasets/metadata.py
+@@ -885,28 +885,43 @@ class GridMetadataMixin:
+         """The Phase Center record that holds for a result built from ``grids``.
+ 
+         The record defines the body axes, so every grid must have one with the
+-        same angle definition; otherwise the result is ``None``. Offsets that
+-        differ are left out.
++        same angle definition, or declare the vehicle frame itself; otherwise
++        the result is ``None``. A time convention that one of them leaves out
++        contradicts nothing. Offsets that differ are left out.
+         """
+-        records = []
++        from GRIM_Backend.datasets.phase_conventions import declared_time_sign
++        from GRIM_Backend.isar.source_frame import VEHICLE_FRAME, source_frame
++        records, conventions, signs = [], set(), set()
+         for grid in grids:
+             try:
+                 record = json.loads(str(np.asarray(
+                     grid.extra["phase_center_translation_json"]).reshape(()).item()))
+             except (KeyError, TypeError, ValueError):
+-                return None
++                record = None
+             if not isinstance(record, dict) or not record.get("direction_convention"):
+-                return None
++                if source_frame(grid) != VEHICLE_FRAME:
++                    return None
++                record = {}
++            else:
++                conventions.add(record["direction_convention"])
+             records.append(record)
+-        first = records[0]
+-        if any(record["direction_convention"] != first["direction_convention"]
+-               or canonical_time_convention(record.get("time_convention"))
+-               != canonical_time_convention(first.get("time_convention")) for record in records):
++            try:
++                signs.add(declared_time_sign(grid))
++            except ValueError:
++                return None
++            time = canonical_time_convention(record.get("time_convention"))
++            if time:
++                signs.add(time)
++        if len(conventions) != 1 or len(signs - {None}) > 1:
+             return None
++        shared = dict(next(record for record in records if record))
+         for key in ("last_offset_m", "total_offset_m", "source_elevation_convention"):
+-            if any(record.get(key) != first.get(key) for record in records):
+-                first.pop(key, None)
+-        return json.dumps(first, sort_keys=True)
++            if any(record.get(key) != shared.get(key) for record in records):
++                shared.pop(key, None)
++        for record in records:
++            if record.get("time_convention"):
++                shared.setdefault("time_convention", record["time_convention"])
++        return json.dumps(shared, sort_keys=True)
+ 
+     def _response_independent_extra(self):
+         """Preserve ancillary models for transforms; drop response-bound claims.
+@@ -1156,6 +1171,9 @@ class GridMetadataMixin:
+         if not preserve_angular_contract:
+             extra.pop("assembly_angular_coordinate_contract", None)
+             self._forget_phase_center_offsets(extra)
++        if coordinate_change == "swap-elevation-azimuth":
++            # The swapped angles no longer describe the body axes of the move.
++            extra.pop("phase_center_translation_json", None)
+         return extra
+ 
+     @staticmethod
+diff --git a/GRIM_Backend/datasets/periodic_azimuth.py b/GRIM_Backend/datasets/periodic_azimuth.py
+index 7c4b4f28..8f19c9d2 100644
+--- a/GRIM_Backend/datasets/periodic_azimuth.py
++++ b/GRIM_Backend/datasets/periodic_azimuth.py
+@@ -49,12 +49,12 @@ def interval_width(start, stop, period=360.) -> float:
+ def in_interval(values, start, stop, period=360., *, closed=True, tol=None, by_position=False):
+     """Mask the angles whose direction lies from ``start`` up to ``stop``.
+ 
+-    The closing repeat of a revolution is a second copy of one direction. For
+-    0 to 10, a stored 0 is selected and a stored 360 is not.
++    A stored 0 and a stored 360 are both in 0 to 10; the callers count the
++    direction once.
+ 
+     A crop cuts out a stretch of the sweep. With ``by_position``, increasing
+-    bounds on an axis longer than one turn select stored coordinates, so 370
+-    to 380 does not also return 10 to 20.
++    bounds leave out the closing repeat, and on an axis longer than one turn
++    they select stored coordinates, so 370 to 380 does not also return 10 to 20.
+     """
+     values = np.asarray(values, float)
+     tol = tolerance(period) if tol is None else tol
+@@ -68,7 +68,7 @@ def in_interval(values, start, stop, period=360., *, closed=True, tol=None, by_p
+     if width >= period:
+         return finite
+     selected = finite & before_stop(np.mod(values - start + tol, period) - tol, width)
+-    if start <= stop:
++    if by_position and start <= stop:
+         repeats, firsts = _pairs(values, period, tol)
+         selected[repeats[literal[firsts] & ~literal[repeats]]] = False
+         selected[firsts[literal[repeats] & ~literal[firsts]]] = False
+@@ -171,5 +171,6 @@ def interval_order(values, start, stop, period=360., *, tol=None, by_position=Fa
+     offsets = np.maximum(np.mod(values[selected] - start + tol, period) - tol, 0.)
+     order = np.argsort(offsets, kind='stable')
+     if order.size:
+-        order = order[np.r_[True, np.diff(offsets[order]) > tol]]
++        # Rounding decides which copy of a direction sorts first; keep the one stored first.
++        order = np.minimum.reduceat(order, np.flatnonzero(np.r_[True, np.diff(offsets[order]) > tol]))
+     return selected[order], start + offsets[order]
+diff --git a/GRIM_Backend/datasets/transforms.py b/GRIM_Backend/datasets/transforms.py
+index fdab1d90..64e6646e 100644
+--- a/GRIM_Backend/datasets/transforms.py
++++ b/GRIM_Backend/datasets/transforms.py
+@@ -136,6 +136,8 @@ def flip_phase(dataset: RcsGrid) -> RcsGrid:
+ 
+     dataset._ensure_legacy_source_current()
+     extra = _derived_response_extra(dataset)
++    # Conjugation turns a recorded move around, so its offsets no longer hold.
++    dataset._forget_phase_center_offsets(extra)
+     dataset._invalidate_assembly_sampling_hash(extra, 'flip-phase')
+     # Conjugation changes no amplitude normalization. Keep that declaration
+     # while the shared derived-response policy removes stale solver reports.
+@@ -1658,19 +1660,17 @@ def translate_phase_center(
+                 dtype=float,
+             )
+         except (ValueError, KeyError, TypeError):
+-            previous = np.zeros(3)
+-    total = previous + offset
+-    extra["phase_center_translation_json"] = json.dumps(
+-        {
+-            "schema": "grim.phase-center-translation.v1",
+-            "last_offset_m": offset.tolist(),
+-            "total_offset_m": total.tolist(),
+-            "direction_convention": COMING_FROM_DIRECTION_CONVENTION,
+-            "time_convention": "exp(-jwt)" if sign > 0 else "exp(+jwt)",
+-            "source_elevation_convention": convention or "GRIM signed elevation (assumed)",
+-        },
+-        sort_keys=True,
+-    )
++            previous = None  # moved before, but the earlier offset no longer holds
++    record = {
++        "schema": "grim.phase-center-translation.v1",
++        "last_offset_m": offset.tolist(),
++        "direction_convention": COMING_FROM_DIRECTION_CONVENTION,
++        "time_convention": "exp(-jwt)" if sign > 0 else "exp(+jwt)",
++        "source_elevation_convention": convention or "GRIM signed elevation (assumed)",
++    }
++    if previous is not None:
++        record["total_offset_m"] = (previous + offset).tolist()
++    extra["phase_center_translation_json"] = json.dumps(record, sort_keys=True)
+     note = f"moved by ({offset[0]:g}, {offset[1]:g}, {offset[2]:g}) m in body axes"
+     for container in (units, extra):
+         declared = container.get("phase_reference")
+diff --git a/GRIM_Backend/plotting/actions.py b/GRIM_Backend/plotting/actions.py
+index 0ca27415..75059ff2 100644
+--- a/GRIM_Backend/plotting/actions.py
++++ b/GRIM_Backend/plotting/actions.py
+@@ -402,6 +402,13 @@ class PlotOpsMixin(PlotMarkersMixin, PlotSliderMixin, DatasetPlotStyleMixin):
+             # Every plotted dataset was deselected or deleted. Keep the plot
+             # type, outlines, measurements and markers, so selecting a dataset
+             # draws them again.
++            mask = getattr(self, "_mask_cut_panel", None)
++            panel = getattr(self, "inline_analysis", None)
++            if (mask is not None and mask.isVisible()) or (
++                    panel is not None and panel._image_measurement_active):
++                # A boundary or ruler belongs to the image it was drawn on.
++                self.status.showMessage("No dataset selected. The image stays while Mask Cut or Measure is open.")
++                return
+             self._clear_plot(keep_annotations=True)
+             self.plot_canvas.draw_idle()
+             return
+diff --git a/GRIM_Backend/plotting/image_analysis.py b/GRIM_Backend/plotting/image_analysis.py
+index ddf4608f..0ac0a781 100644
+--- a/GRIM_Backend/plotting/image_analysis.py
++++ b/GRIM_Backend/plotting/image_analysis.py
+@@ -30,6 +30,8 @@ def compact_metadata(mapping):
+     result = {}
+     for key in keys:
+         value = (mapping or {}).get(key)
++        if isinstance(value, np.ndarray) and value.ndim == 0:
++            value = value.item()  # as a saved file returns its texts
+         if value is None or isinstance(value, (str, bool, int, float)):
+             if key in (mapping or {}):
+                 result[key] = value
+diff --git a/GRIM_Backend/plotting/markers.py b/GRIM_Backend/plotting/markers.py
+index 44af9439..9182cc66 100644
+--- a/GRIM_Backend/plotting/markers.py
++++ b/GRIM_Backend/plotting/markers.py
+@@ -254,6 +254,11 @@ class PlotMarkersMixin:
+         markers = getattr(self, "_plot_markers", None)
+         if not markers:
+             return
++        if not self._marker_lines():
++            # Nothing is drawn yet, for example while Compare waits for its
++            # second dataset. Keep the markers for the next plot.
++            self._hide_plot_markers()
++            return
+         kept = []
+         for marker in markers:
+             self._detach_marker(marker)
+diff --git a/GRIM_Backend/plotting/modes/delta_map_mode.py b/GRIM_Backend/plotting/modes/delta_map_mode.py
+index deb26ea0..7cab48e3 100644
+--- a/GRIM_Backend/plotting/modes/delta_map_mode.py
++++ b/GRIM_Backend/plotting/modes/delta_map_mode.py
+@@ -256,7 +256,7 @@ def render(self):
+     controls.setVisible(True)
+ 
+     def blocked(message):
+-        self._clear_plot()
++        self._clear_plot(keep_annotations=True)
+         controls.show()
+         self.hover_readout.setText("No Delta Map for the current selection.")
+         self.status.showMessage(f"Delta Map: {message}")
+diff --git a/GRIM_Backend/plotting/modes/isar_mode.py b/GRIM_Backend/plotting/modes/isar_mode.py
+index 89077998..e9805ed1 100644
+--- a/GRIM_Backend/plotting/modes/isar_mode.py
++++ b/GRIM_Backend/plotting/modes/isar_mode.py
+@@ -1988,27 +1988,37 @@ def _max_rotated_look(comp, x_axis, y_axis, look, theta_c):
+ 
+ def _azimuths_with_phase(dataset, azimuth_indices, degrees, frequency_indices, elevation_index,
+                          polarization_index, *, cancel_check=None):
+-    """The azimuths that hold a complex sample in the band, or None if cancelled.
++    """The azimuths that hold enough of the band to image, or None if cancelled.
+ 
+-    ``degrees`` are their angles. A single sample stranded between azimuths
+-    without data cannot form a look, so it is left out as well.
++    ``degrees`` are their angles. An azimuth with less than half the samples of
++    the fullest one, such as the edge frequency that two joined bands share,
++    counts as empty. A short stretch between azimuths without data would form
++    an image so coarse that it covers the others, so it is left out as well.
+     """
+     ids, frequencies = np.asarray(azimuth_indices), np.asarray(frequency_indices)
+-    present = np.zeros(len(ids), dtype=bool)
++    held = np.zeros(len(ids), dtype=int)
+     for block in result_blocks((len(ids), len(frequencies))):
+         if _cancel_requested(cancel_check):
+             return None
+         tile = dataset.rcs_slice(np.ix_(
+             ids[block[0]], [elevation_index], frequencies[block[1]], [polarization_index]))[:, 0, :, 0]
+-        present[block[0]] |= np.any(np.isfinite(tile), axis=1)
++        held[block[0]] += np.count_nonzero(np.isfinite(tile), axis=1)
++    present = held >= max(1, held.max(initial=0) / 2)
+     if not present.all() and present.any():
+         try:
+-            sectors = angular_bands(np.flatnonzero(present), degrees)
++            selected = angular_bands(np.arange(len(ids)), degrees)
+         except ValueError:
+-            sectors = ()  # repeated angles: the look planner explains them
+-        for sector in sectors:
+-            if len(sector) == 1:
+-                present[sector] = False
++            selected = ()  # repeated angles: the look planner explains them
++        turn = np.ptp(degrees) >= 360. - 2 * np.median(np.diff(degrees)) if len(ids) > 1 else False
++        for sector in selected:
++            kept = [i for i in sector if present[i]]
++            pieces = angular_bands(kept, degrees) if kept else []
++            spans = [degrees[piece[-1]] - degrees[piece[0]] for piece in pieces]
++            if len(selected) == 1 and turn and len(pieces) > 1 and present[0] and present[-1]:
++                spans[0] = spans[-1] = spans[0] + spans[-1]  # one stretch through the seam
++            for piece, span in zip(pieces, spans):
++                if len(piece) == 1 or span < min(5., max(spans) / 2):
++                    present[piece] = False
+     return ids[present].tolist()
+ 
+ 
+diff --git a/GRIM_Backend/tests/test_periodic_azimuth.py b/GRIM_Backend/tests/test_periodic_azimuth.py
+index 28b49f48..06201da8 100644
+--- a/GRIM_Backend/tests/test_periodic_azimuth.py
++++ b/GRIM_Backend/tests/test_periodic_azimuth.py
+@@ -31,7 +31,7 @@ class Rule(unittest.TestCase):
+             (0, 10, range(0, 11)), (350, 360, range(350, 361)), (0, 360, range(0, 361)), (10, 350, range(10, 351)),
+         ):
+             with self.subTest(start=start, stop=stop):
+-                np.testing.assert_array_equal(degrees[rule.in_interval(degrees, start, stop)], list(expected))
++                np.testing.assert_array_equal(degrees[rule.in_interval(degrees, start, stop, by_position=True)], list(expected))
+ 
+     def test_repeats_and_differences(self):
+         repeats, firsts = rule.repeated_directions(np.arange(0.0, 361.0))
+diff --git a/GRIM_Backend/ui/dataset_actions.py b/GRIM_Backend/ui/dataset_actions.py
+index f173e749..31f3f10b 100644
+--- a/GRIM_Backend/ui/dataset_actions.py
++++ b/GRIM_Backend/ui/dataset_actions.py
+@@ -574,10 +574,11 @@ class DatasetOpsMixin:
+ 
+     def _background_job_active(self) -> bool:
+         self._ensure_background_worker_state()
+-        thread = self._background_worker_thread
+-        return bool(getattr(self, "_table_mapping_active", False)) or (
+-            isinstance(thread, QThread) and thread.isRunning()
+-        )
++        # A thread that has ended still counts until _on_background_thread_finished
++        # has run. That call would otherwise drop the worker of a job started in
++        # between, and its result would be lost.
++        return (bool(getattr(self, "_table_mapping_active", False))
++                or self._background_worker_thread is not None)
+ 
+     def _set_background_progress(
+         self,
+@@ -666,8 +667,8 @@ class DatasetOpsMixin:
+         # deletes itself in its own thread can freeze GRIM: Qt then holds a
+         # connection lock while PySide waits for Python's lock, which the
+         # window may hold while it waits for the connection lock.
+-        thread.finished.connect(thread.deleteLater)
+         thread.finished.connect(self._on_background_thread_finished)
++        thread.finished.connect(thread.deleteLater)
+ 
+         self._background_worker_thread = thread
+         self._background_worker = worker
+diff --git a/GRIM_Backend/ui/inline_engineering_analysis.py b/GRIM_Backend/ui/inline_engineering_analysis.py
+index fa51295b..148289c2 100644
+--- a/GRIM_Backend/ui/inline_engineering_analysis.py
++++ b/GRIM_Backend/ui/inline_engineering_analysis.py
+@@ -700,7 +700,7 @@ class InlineEngineeringAnalysis(EngineeringAnalysisPresenter, QWidget):
+                 remove = getattr(self.owner, "_remove_colorbar", None)
+                 if callable(remove): remove()
+                 markers = getattr(self.owner, "_clear_plot_markers", None)
+-                if callable(markers) and not same_layout: markers(redraw=False)
++                if callable(markers) and not same_layout and getattr(self.figure, "_grim_engineering_signature", None) is not None: markers(redraw=False)
+                 self.figure.set_layout_engine("constrained")
+                 self.figure._grim_engineering_layout = True
+             self._invalidate_recipe()

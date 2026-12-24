@@ -52,6 +52,8 @@ with p.step('load a dataset'):
     window._handle_files_dropped([str(path)])
     p.pump(lambda: window.table.rowCount() > before, what='the dataset to appear in the table')
     p.value('rows added', window.table.rowCount() - before)
+    # The window may refuse to close until it has cleared the finished load away.
+    p.pump(lambda: window._background_worker is None, what='the load to end')
 with p.step('close'):
     window.close()
     p.pump()
