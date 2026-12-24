@@ -1,10 +1,10 @@
 {
  "suite": {"include": [
-  {"version": "UPD-028+UPD-024_to_028/tried_fixes_assembly_2.diff", "part": "tests", "only": "test_assembly_grim,test_assembly_features"},
-  {"version": "UPD-028+UPD-024_to_028/tried_fixes_assembly_2.diff", "part": "probes", "only": "assembly,handoff"}
+  {"version": "UPD-027,UPD-030,UPD-031", "part": "tests"},
+  {"version": "UPD-027,UPD-030,UPD-031", "part": "probes"}
  ]},
  "ghost": {"version": []},
- "random": {"version": []},
+ "random": {"version": ["UPD-027,UPD-030,UPD-031"], "seed": [101, 102]},
  "scripts": [],
  "only": ""
 }
