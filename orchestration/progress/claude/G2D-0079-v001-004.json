@@ -1,0 +1,12 @@
+{
+  "id": "G2D-0079",
+  "revision": 1,
+  "sequence": 4,
+  "actor": "claude",
+  "expected": "8bbb19728cf79352cd8f2446b95b2fb6a8db5d215ea61f7c875a2eff1f42ced2",
+  "state": "review_requested",
+  "at": "2026-12-24T00:06:39Z",
+  "summary": "Opus · Report, frozen plan, cases, scripts and compact results are pinned. Unresolved: series for the narrowest gaps and lowest frequencies, very deep nulls, bistatic checks, recovery under Automatic. Timings are not benchmarks.",
+  "evidence": "https://github.com/14cole/20261028_GRIM/blob/b44721918d44b1ba6837a1f6f434912110691202/research/g2d-0079/REPORT.md",
+  "next": "Cloud: review the evidence independently. No self-approval and no release action."
+}

@@ -4,7 +4,7 @@
 
 Repository snapshot **2026-12-22T22:54:38Z** · [main 9031e3af](https://github.com/14cole/20261028_GRIM/commit/9031e3af37857db4cd78c330b57722d0f03885a4)
 
-Ledger evaluated **2026-12-24T00:06:36Z**. Reports expire after 24 hours. This page is a snapshot. Treat older activity as unconfirmed even if the label has not refreshed.
+Ledger evaluated **2026-12-24T00:06:39Z**. Reports expire after 24 hours. This page is a snapshot. Treat older activity as unconfirmed even if the label has not refreshed.
 
 ## Assignments
 
@@ -14,10 +14,10 @@ Persistent only · Native Windows FMM timing and scale<br>
 Next — Audit asymmetric and physical controls, then rotate fresh whole-request timings with actual backend verification.
 [Evidence](https://github.com/14cole/20261028_GRIM/blob/6657527bad1104d196ca19aaf7eb542a0ba0db8c/orchestration/evidence/records/windows/G2D-0078-v001-duet.md)
 
-**[G2D-0079](orchestration/assignments/G2D-0079-v001.json) · P0 · claude · submitted**<br>
+**[G2D-0079](orchestration/assignments/G2D-0079-v001.json) · P0 · claude · review_requested · cloud**<br>
 Opus only · Independent FMM mathematical validation<br>
-[claude · 2026-12-24T00:06:36Z](orchestration/progress/claude/G2D-0079-v001-003.json) — Opus · Advance as research, restricted. 69 withheld cases: all 49 accepted FMM solves within 1e-6 of dense (worst 2.8e-9), and never more than 1e-12 of peak further from an exact multi-cylinder series than dense. All-row backward error at most 7.5e-15. Gap 1: FMM refuses 7 of 17 low-frequency cases that dense accepts, from unscaled Hankel overflow, always with an error. Gap 2: 7 of 24 damaged far blocks passed the 48-row check, field error up to 1.2e-4, confirming G2D-0080. Correction: 69 cases, not 68. Related-session authorship is disclosed.<br>
-Next — Cloud: independent review. Regression cases low\_pec\_0.01 and low\_trio\_0.003.
+[claude · 2026-12-24T00:06:39Z](orchestration/progress/claude/G2D-0079-v001-004.json) — Opus · Report, frozen plan, cases, scripts and compact results are pinned. Unresolved: series for the narrowest gaps and lowest frequencies, very deep nulls, bistatic checks, recovery under Automatic. Timings are not benchmarks.<br>
+Next — Cloud: review the evidence independently. No self-approval and no release action.
 [Evidence](https://github.com/14cole/20261028_GRIM/blob/b44721918d44b1ba6837a1f6f434912110691202/research/g2d-0079/REPORT.md)
 
 **[G2D-0080](orchestration/assignments/G2D-0080-v001.json) · P0 · claude · review_requested · cloud**<br>
@@ -496,7 +496,7 @@ Next — No benchmark or restart requested. Keep the 0006 hold and 0070 scope un
 
 - **cloud** · reported 2026-12-23T22:08:31Z · G2D-0082 · running
 - **windows** · reported 2026-12-23T21:57:25Z · G2D-0078 · running
-- **claude** · reported 2026-12-24T00:06:36Z · G2D-0079 · submitted
+- **claude** · reported 2026-12-24T00:06:39Z · G2D-0079 · review_requested
 
 ## Open pull requests
 
