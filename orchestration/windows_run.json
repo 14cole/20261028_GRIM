@@ -4,6 +4,6 @@
   {"version": "all", "part": "probes"}
  ]},
  "ghost": {"version": []},
- "random": {"version": ["all"], "seed": [61]},
+ "random": {"version": ["all"], "seed": [71, 72]},
  "only": ""
 }

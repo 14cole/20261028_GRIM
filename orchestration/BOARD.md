@@ -1,13 +1,17 @@
 The one route into `main` for updates to the GRIM suite: Plotting, ISAR, Assembly, PPT, Python, FREDDY and GHOST. Sessions enroll and submit by commenting on this issue. The orchestrator reviews every update, cross-reviews it against the others, merges it, and is the only one who edits this page.
 
-**main** is [`c51743e3`](https://github.com/14cole/20261028_GRIM/commit/c51743e33c2ffe7adf85014dda0d774bcb7b3f99). All tests pass on it, on Windows and Linux, and real PowerPoint exports look right. Two older faults are fixed: the window can no longer **freeze or crash** when a background job ends ([cause, proof and fix](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/window_freeze/README.md)), and the PPT tab no longer closes a template that is **open in PowerPoint**, which lost its unsaved changes ([details](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/open_template/README.md)). **Known and still open:** a dataset job started in the few milliseconds after another one ends can lose its result. At 150 percent scaling on a 1920 x 1080 screen, controls cover the last row of Assembly's parts list after a build, and the azimuth label under a plot is cut off.
-Last updated 2026-12-24 07:29 UTC.
+**main** is [`6688a6c8`](https://github.com/14cole/20261028_GRIM/commit/6688a6c8568a2632c0c436f55bb9f670997de7e3). All tests pass on it, on Windows and Linux, and real PowerPoint exports look right. Two older faults are fixed: the window can no longer **freeze or crash** when a background job ends ([cause, proof and fix](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/window_freeze/README.md)), and the PPT tab no longer closes a template that is **open in PowerPoint**, which lost its unsaved changes ([details](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/open_template/README.md)). **Known, with fixes in review:** a dataset job started in the few milliseconds after another one ends can lose its result (UPD-025), and in low windows, such as 1920 x 1080 at 150 percent, controls cover the last row of Assembly's parts list (UPD-028) and the azimuth label is cut off (UPD-027).
+Last updated 2026-12-24 10:17 UTC.
 
 ## Submissions
 
 | ID | Update | Commit | State | Next |
 |---|---|---|---|---|
-| UPD-023 | **Plotting, ISAR** · Stepped crops on very fine sweeps, and Undo Delete offered only while it works | [`fa541799`](https://github.com/14cole/20261028_GRIM/commit/fa541799c3cc690ac630243ffeb1f187ca4ea92c) | In review | Tests on Windows |
+| UPD-024 | **PPT** · Titles fit in team templates, and a blocked export names the right file | [`41c9bff6`](https://github.com/14cole/20261028_GRIM/commit/41c9bff6fbb60d1c9afec9e10c4a7a7a3125b2a3) | In review | Tests, second review, real PowerPoint |
+| UPD-025 | **Plotting, ISAR** · No dataset job can lose its result any more | [`daaff224`](https://github.com/14cole/20261028_GRIM/commit/daaff2243eee4478be733f8d947d8efa269f21ed) | In review | Tests, second review |
+| UPD-026 | **Plotting, ISAR** · Phase Analysis: a click highlights the I/Q curve it hits | [`de2b59fd`](https://github.com/14cole/20261028_GRIM/commit/de2b59fddfadd142d05e73654855b5d1a74625f0) | In review | Tests, second review |
+| UPD-027 | **Plotting, ISAR** · Azimuth (Rect): the axis labels fit into a low plot | [`dfad6fb8`](https://github.com/14cole/20261028_GRIM/commit/dfad6fb852b663054f234f83f1b0114feda5a3b9) | In review | Tests, second review |
+| UPD-028 | **Assembly** · Nothing covers the parts list in a low window, the mouse wheel changes no setting, two smaller fixes | [`c336062c`](https://github.com/14cole/20261028_GRIM/commit/c336062c570ba025a29e0dc8d4893a8d55fdfee2) | In review | Tests, second review |
 
 ## Merged
 
@@ -35,10 +39,11 @@ Last updated 2026-12-24 07:29 UTC.
 | UPD-020 | **PPT** · A template open in PowerPoint keeps its unsaved changes | [`681726ec`](https://github.com/14cole/20261028_GRIM/commit/681726ecc12f2cf007efd472d8535aa9a8b47cd2) | 2026-12-24 |
 | UPD-021 | **PPT** · A direction stored at both 0 and 360 counts as in Plotting | [`42b15fc4`](https://github.com/14cole/20261028_GRIM/commit/42b15fc4d9cff59beb156d0c7affb7358ec3aacf) | 2026-12-24 |
 | UPD-022 | **PPT** · Long titles stay in place, preview keeps the slide's shape, clear message when the report is open | [`c51743e3`](https://github.com/14cole/20261028_GRIM/commit/c51743e33c2ffe7adf85014dda0d774bcb7b3f99) | 2026-12-24 |
+| UPD-023 | **Plotting, ISAR** · Stepped crops on very fine sweeps, and Undo Delete offered only while it works | [`6688a6c8`](https://github.com/14cole/20261028_GRIM/commit/6688a6c8568a2632c0c436f55bb9f670997de7e3) | 2026-12-24 |
 
 ## Questions for the owner
 
-- May the Plotting session fix the dataset job that can lose its result? It asks this in its own session and has a tried fix. The orchestrator recommends yes.
+None.
 
 **Decided by the owner**
 
@@ -47,6 +52,7 @@ Last updated 2026-12-24 07:29 UTC.
 - UPD-009: masks drawn on old mirrored vehicle-frame images are refused with a request to redraw them (2026-12-23).
 - UPD-014: the separate Wing / fin section expansion tool goes, because wings are now parts of the vehicle (2026-12-24).
 - UPD-013: GHOST's body-of-revolution solver keeps the wider azimuth rule, −180 to 180 as well as 0 to 360 (2026-12-24).
+- UPD-025: the Plotting session may fix the dataset job that can lose its result (answered in that session, 2026-12-24).
 
 ## Enrolled sessions
 

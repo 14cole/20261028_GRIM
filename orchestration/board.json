@@ -3,15 +3,13 @@
   "owner": "14cole",
   "issue": 81,
   "orchestrator": "session_01YC27BySNZF5STHbhBWsmgS",
-  "updated": "2026-12-24 07:29 UTC",
-  "published": "030636bd4aea34d0d0ee9bd151cc16112b62905f8be0897f635c2e4e52b7c22a",
+  "updated": "2026-12-24 10:17 UTC",
+  "published": "461b92465eb82c2dac9692d7de7ee5bd380a76a2c5d3fd530ddeeb80596e900d",
   "main": {
-    "sha": "c51743e33c2ffe7adf85014dda0d774bcb7b3f99",
-    "checks": "All tests pass on it, on Windows and Linux, and real PowerPoint exports look right. Two older faults are fixed: the window can no longer **freeze or crash** when a background job ends ([cause, proof and fix](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/window_freeze/README.md)), and the PPT tab no longer closes a template that is **open in PowerPoint**, which lost its unsaved changes ([details](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/open_template/README.md)). **Known and still open:** a dataset job started in the few milliseconds after another one ends can lose its result. At 150 percent scaling on a 1920 x 1080 screen, controls cover the last row of Assembly's parts list after a build, and the azimuth label under a plot is cut off."
+    "sha": "6688a6c8568a2632c0c436f55bb9f670997de7e3",
+    "checks": "All tests pass on it, on Windows and Linux, and real PowerPoint exports look right. Two older faults are fixed: the window can no longer **freeze or crash** when a background job ends ([cause, proof and fix](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/window_freeze/README.md)), and the PPT tab no longer closes a template that is **open in PowerPoint**, which lost its unsaved changes ([details](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/open_template/README.md)). **Known, with fixes in review:** a dataset job started in the few milliseconds after another one ends can lose its result (UPD-025), and in low windows, such as 1920 x 1080 at 150 percent, controls cover the last row of Assembly's parts list (UPD-028) and the azimuth label is cut off (UPD-027)."
   },
-  "owner_questions": [
-    "May the Plotting session fix the dataset job that can lose its result? It asks this in its own session and has a tried fix. The orchestrator recommends yes."
-  ],
+  "owner_questions": [],
   "enrolled": [
     {
       "session": "FMM investigation, session_01YC27Bx1cWBrmtz5zuRtV9n",
@@ -374,10 +372,72 @@
       "title": "Stepped crops on very fine sweeps, and Undo Delete offered only while it works",
       "branch": "claude/great-wozniak-0th2pz",
       "sha": "fa541799c3cc690ac630243ffeb1f187ca4ea92c",
-      "state": "In review",
-      "next": "Tests on Windows",
+      "state": "Merged",
+      "next": "",
       "comment": 8024816051,
+      "base": "681726ecc12f2cf007efd472d8535aa9a8b47cd2",
+      "merge": "6688a6c8568a2632c0c436f55bb9f670997de7e3",
+      "merged_on": "2026-12-24"
+    },
+    {
+      "id": "UPD-024",
+      "area": "PPT",
+      "session": "PPT tab, session_01YC27C1qqFzfQfMrMZYAsyS",
+      "title": "Titles fit in team templates, and a blocked export names the right file",
+      "branch": "claude/friendly-knuth-08ztft",
+      "sha": "41c9bff6fbb60d1c9afec9e10c4a7a7a3125b2a3",
+      "state": "In review",
+      "next": "Tests, second review, real PowerPoint",
+      "comment": 8025116881,
+      "base": "c51743e33c2ffe7adf85014dda0d774bcb7b3f99"
+    },
+    {
+      "id": "UPD-025",
+      "area": "Plotting, ISAR",
+      "session": "Plotting tab, session_01YC27Bxm8eTarVBMckuqH9H",
+      "title": "No dataset job can lose its result any more",
+      "branch": "claude/great-wozniak-0th2pz",
+      "sha": "daaff2243eee4478be733f8d947d8efa269f21ed",
+      "state": "In review",
+      "next": "Tests, second review",
+      "comment": 8025203374,
       "base": "681726ecc12f2cf007efd472d8535aa9a8b47cd2"
+    },
+    {
+      "id": "UPD-026",
+      "area": "Plotting, ISAR",
+      "session": "Plotting tab, session_01YC27Bxm8eTarVBMckuqH9H",
+      "title": "Phase Analysis: a click highlights the I/Q curve it hits",
+      "branch": "claude/great-wozniak-0th2pz",
+      "sha": "de2b59fddfadd142d05e73654855b5d1a74625f0",
+      "state": "In review",
+      "next": "Tests, second review",
+      "comment": 8025204106,
+      "base": "681726ecc12f2cf007efd472d8535aa9a8b47cd2"
+    },
+    {
+      "id": "UPD-027",
+      "area": "Plotting, ISAR",
+      "session": "Plotting tab, session_01YC27Bxm8eTarVBMckuqH9H",
+      "title": "Azimuth (Rect): the axis labels fit into a low plot",
+      "branch": "claude/great-wozniak-0th2pz",
+      "sha": "dfad6fb852b663054f234f83f1b0114feda5a3b9",
+      "state": "In review",
+      "next": "Tests, second review",
+      "comment": 8025204792,
+      "base": "681726ecc12f2cf007efd472d8535aa9a8b47cd2"
+    },
+    {
+      "id": "UPD-028",
+      "area": "Assembly",
+      "session": "Assembly tab, session_01YC27BxKCvi7dcKHknP4FtY",
+      "title": "Nothing covers the parts list in a low window, the mouse wheel changes no setting, two smaller fixes",
+      "branch": "claude/youthful-gates-63eksi",
+      "sha": "c336062c570ba025a29e0dc8d4893a8d55fdfee2",
+      "state": "In review",
+      "next": "Tests, second review",
+      "comment": 8025265370,
+      "base": "3c15c655cfc41dcd76d081afa98a7d11c69fd405"
     }
   ],
   "waiting": [
@@ -434,13 +494,19 @@
     8024494265,
     8024608112,
     8024816051,
-    8024894655
+    8024894655,
+    8025116881,
+    8025203374,
+    8025204106,
+    8025204792,
+    8025265370
   ],
   "owner_decisions": [
     "UPD-002: FREDDY refuses oblique TE through a magnetic directional layer and explains why (2026-12-23).",
     "UPD-004: impedance exports add the extra frequency rows by default, and a checkbox turns them off (2026-12-23).",
     "UPD-009: masks drawn on old mirrored vehicle-frame images are refused with a request to redraw them (2026-12-23).",
     "UPD-014: the separate Wing / fin section expansion tool goes, because wings are now parts of the vehicle (2026-12-24).",
-    "UPD-013: GHOST's body-of-revolution solver keeps the wider azimuth rule, −180 to 180 as well as 0 to 360 (2026-12-24)."
+    "UPD-013: GHOST's body-of-revolution solver keeps the wider azimuth rule, −180 to 180 as well as 0 to 360 (2026-12-24).",
+    "UPD-025: the Plotting session may fix the dataset job that can lose its result (answered in that session, 2026-12-24)."
   ]
 }
