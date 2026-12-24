@@ -6,7 +6,7 @@ the quality gate are GHOST's own, so timings and fields compare directly with
 the Dense and Compressed backends. Nothing outside this folder changes.
 """
 from contextlib import contextmanager
-from functools import partial
+from functools import partial, wraps
 import time
 from types import SimpleNamespace
 import warnings
@@ -42,6 +42,15 @@ REFINEMENT_FLOOR = 1e-13
 SAMPLE_ROWS = 48
 
 
+def _with_one_team(method):
+    """Look up the BLAS libraries and limit their threads once, not for every product inside."""
+    @wraps(method)
+    def call(self, *arguments):
+        with self.a.pool.team():
+            return method(self, *arguments)
+    return call
+
+
 class FMMFactor:
     """The part of GHOST's factor interface that the field solve uses."""
     buffered_fields = False
@@ -57,12 +66,12 @@ class FMMFactor:
                 compare([operator], operator.system.oracle, settings['seed'])
         started = time.perf_counter()
         if settings['regenerated'] is not None:
-            release_free_heap()
+            native.trim()
         kind = Skeleton if settings['skeleton'] else HODLR if settings['regenerated'] is None else Compact
         self.inverse = timed_stage('factorization')(kind)(operator, settings['inverse_tolerance'], *(
             (limits.Allowance(operator.bytes),) if kind is Skeleton else (settings['inverse_dtype'],) if kind is HODLR else
             (settings['regenerated'], settings['single'])))
-        release_free_heap()
+        native.trim()
         self.event = dict(unknowns=operator.n, factorizations=1, rhs_batches=0, max_rhs_columns=0,
                           max_backward_error=0., max_relative_residual=0., passes=0, products=0,
                           iterations=0, gmres_columns=0, operator_bytes=operator.bytes, storage=operator.storage(),
@@ -118,6 +127,7 @@ class FMMFactor:
         return x, report
 
     @timed_stage('condition_estimation')
+    @_with_one_team
     def _condition(self):
         """Equilibrated 1-norm condition, as for the other backends."""
         operator, row, column = self.a, self.row, self.column
@@ -144,6 +154,7 @@ class FMMFactor:
             condition_method='equilibrated_1norm_fmm_refined_inverse'+('' if starts is None else '_block_balanced'))
 
     @timed_stage('linear_solve')
+    @_with_one_team
     def solve(self, rhs):
         import ghost_backend.twod.solver as rcs
         b = np.asarray(rhs, complex)
@@ -372,11 +383,13 @@ def installed(profile='fast', **changes):
                 with pool.team():
                     recheck(found, Quadrature(oracle, tree, second=True), pool)
             compare(found, oracle, settings['seed'])
-        release_free_heap()
+        native.trim()
         return found if len(found) > 1 else found[0]
 
     # Only the direct inverse has a forecast of its own. The others are planned as GHOST's operator.
     planned = settings['skeleton']
+    if planned:
+        limits.share_one_heap()
     with patch.object(runtime, 'hierarchical', hierarchical), \
             patch.object(memory, 'hmatrix_storage', storage if planned else original_storage), \
             patch.object(selection, 'rank_forecast', partial(limits.rank_forecast, original_rank) if planned else original_rank):

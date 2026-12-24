@@ -19,16 +19,18 @@ near field, blocks between separated ones from its translations, and everything 
 cluster's neighbours acts through its expansions, which stand in for a proxy surface.
 """
 import ctypes as ct
+from contextlib import nullcontext
 from functools import lru_cache
+import threading
 import weakref
 
 import numpy as np
+from scipy import fft
 import scipy.linalg as la
 from scipy.linalg import cython_lapack
 
 import native
 from farfield import hankel
-from ghost_backend.execution.memory import _malloc_trim, release_free_heap
 from precondition import LU
 
 OVERSAMPLING = 16           # random combinations beyond the expected rank
@@ -98,16 +100,16 @@ class Skeleton:
         self.levels, self.programs, self.share, self.height = [], {}, .5, 0
         self.random = np.random.default_rng(1).standard_normal((1 << 18, 2)).view(complex)[:, 0]
         self._read()
-        trim = _malloc_trim() or (lambda _: None)
         for level in range(len(fmm.levels)-1, 0, -1):
             clusters = [int(k) for k in fmm.levels[level]]
             steps = dict(zip(clusters, self._eliminate(clusters)))
-            trim(0)
+            native.trim()
             self.levels.append([steps[k] for k in clusters])
             parents = [int(k) for k in fmm.levels[level-1]]
             self.allowance(sum(s.nbytes for level in self.levels for s in level), self._next(parents, steps))
-            self._merge(parents, steps)
-            trim(0)             # each level's matrices differ in size, so the allocator reuses little
+            with self.fmm.pool.team() if len(parents) >= self.fmm.pool.workers else nullcontext():
+                self._merge(parents, steps)
+            native.trim()       # each level's matrices differ in size, so the allocator reuses little
         root = int(fmm.levels[0][0])
         self.root = self.rows[root], self.unknowns[root], LU(self.diagonal[root], True)
         self.rank = max((max(len(s.kept_rows), len(s.kept_sources)) for level in self.levels for s in level), default=0)
@@ -116,7 +118,7 @@ class Skeleton:
         for name in ('blocks', 'diagonal', 'rows', 'columns', 'unknowns', 'radiation', 'expansions', 'far', 'transfers',
                      'position', 'random', 'allowance'):
             delattr(self, name)
-        release_free_heap()
+        native.trim()
 
     def _run(self, count, entry, *arguments):
         """Many small tasks share the threads. A few large ones leave them to LAPACK."""
@@ -256,7 +258,7 @@ class Skeleton:
         # take() keeps the rows contiguous, which indexing does not promise.
         reduced = {key: {k: e.take(self.position[k][key[1]], 1) for k, e in table.items()} for key, table in self.expansions.items()}
         self.expansions = {}        # only the kept columns are needed from here on
-        tasks, factors, keep, transforms = [], [], [], []
+        tasks, factors, keep, transforms, lock = [], [], [], {}, threading.Lock()
 
         def factor(left, part, right):
             g = np.ascontiguousarray(part.g)
@@ -264,27 +266,33 @@ class Skeleton:
             return (*((0, 0) if left is None else (left.ctypes.data, left.shape[1])), right.ctypes.data, right.shape[1],
                     *part.shape, g.ctypes.data, part.left.ctypes.data, part.right.ctypes.data)
 
+        def large(target, left, part, right):
+            """target += left.T @ part @ right by FFT, later and together with the other products of ``right``."""
+            transforms.setdefault((id(right), id(part.right)), (right, []))[1].append((target, left, part))
+
         def transform(item):
-            """The large translations, by FFT. Only one product per thread is in memory."""
-            target, products = item
-            for left, part, right in products:
-                moved = part @ right
-                target += moved if left is None else left.T @ moved
+            """Only one spectrum and one product per thread are in memory."""
+            right, products = item
+            n = fft.next_fast_len(max(sum(part.shape) for _, _, part in products)-1)
+            spectrum = products[0][2].radiated(right, n)
+            for target, left, part in products:
+                moved = part.received(spectrum, n)
+                moved = moved if left is None else left.T @ moved
+                with lock:              # another medium may add to the same block
+                    target += moved
 
         def coupling(target, a, b):
             """target = A[kept equations of a, kept sources of b]"""
             (ra, _), (_, cb), near, first = self.position[a], self.position[b], self.blocks.get((a, b)), len(factors)
             if near is None:
-                target, products = target[:len(ra), :len(cb)], []
+                target = target[:len(ra), :len(cb)]
                 for i, table in self.far.items():
                     if (a, b) in table:
                         item = reduced[i, 0][a], table[a, b], reduced[i, 1][b]
                         if item[1].spectral and target.size:
-                            products.append(item)
+                            large(target, *item)
                         else:
                             factors.append(factor(*item))
-                if products:
-                    transforms.append((target, products))
             source = (0, 0) if near is None else (near.ctypes.data, near.strides[0]//16)
             tasks.append((target.ctypes.data, target.strides[0]//16, len(ra), len(cb), *source, ra.ctypes.data, cb.ctypes.data,
                           first, len(factors)))
@@ -314,7 +322,7 @@ class Skeleton:
                     if c in below:
                         x, part, first = below[c], next(parts), len(factors)
                         if part.spectral and x.shape[1]:
-                            transforms.append((e[:, at:at+x.shape[1]], [(None, part, x)]))
+                            large(e[:, at:at+x.shape[1]], None, part, x)
                         else:
                             factors.append(factor(None, part, x))
                             tasks.append((e.ctypes.data+16*at, e.shape[1], e.shape[0], x.shape[1], 0, 0, 0, 0, first, first+1))
@@ -323,7 +331,7 @@ class Skeleton:
         cost = lambda t: t[2]*t[3]+sum(factors[i][4]*(factors[i][5]+t[3]) for i in range(t[8], t[9]))
         tasks, factors = np.array(sorted(tasks, key=cost, reverse=True), BLOCK), np.array(factors or [(0,)*9], FACTOR)
         with f.pool.team():
-            f.pool.map(transform, transforms)
+            f.pool.map(transform, sorted(transforms.values(), key=lambda item: -len(item[1])*item[0].size))
         library, blas = _library()
         self._run(len(tasks), library.skeleton_blocks, tasks.ctypes.data, len(tasks), factors.ctypes.data, blas.ctypes.data)
 

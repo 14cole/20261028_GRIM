@@ -92,7 +92,7 @@ def arrays(block):
         inner = [arrays(p) for p in block.parts]
         return [a for part, _ in inner for a in part], (type(block).__name__, *(m for _, m in inner))
     if isinstance(block, Toeplitz):
-        return [block.g, block.left, block.right], (block.shape, block.spectral)
+        return [block.g, block.left, block.right], (block.shape, block.spectral, block.shared)
     return [block], (block.shape, block.dtype.str)
 
 

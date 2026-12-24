@@ -9,23 +9,24 @@ These classes imitate the few ndarray operations that the traversals use.
 import numpy as np
 from scipy import fft
 
-FFT_MINIMUM = 160
+FFT_MINIMUM = 160           # smaller matrices are multiplied out
+SHARED_MINIMUM = 96         # the same where translations share their transforms (native.Program.translations)
 
 
 class Toeplitz:
     """T[j, i] = left[j] * g[i - j + rows - 1] * right[i]."""
-    def __init__(self, generator, rows, cols, left, right, spectral):
-        self.g, self.left, self.right, self.spectral = generator, left, right, spectral
+    def __init__(self, generator, rows, cols, left, right, spectral, shared=False):
+        self.g, self.left, self.right, self.spectral, self.shared = generator, left, right, spectral, shared
         self.shape = rows, cols
         self.size = rows*cols if not spectral else 40*(rows+cols)
         self.nbytes = generator.nbytes
 
     @property
     def T(self):
-        return Toeplitz(self.g[::-1], self.shape[1], self.shape[0], self.right, self.left, self.spectral)
+        return Toeplitz(self.g[::-1], self.shape[1], self.shape[0], self.right, self.left, self.spectral, self.shared)
 
     def conj(self):
-        return Toeplitz(self.g.conj(), *self.shape, self.left, self.right, self.spectral)
+        return Toeplitz(self.g.conj(), *self.shape, self.left, self.right, self.spectral, self.shared)
 
     def dense(self):
         rows, cols = self.shape
@@ -38,15 +39,24 @@ class Toeplitz:
         if not self.spectral:
             return self.dense() @ x
         n = fft.next_fast_len(rows+cols-1)
-        # Correlation: the symbol is the conjugate-sign transform of g about lag 0.
+        return self.received(self.radiated(x, n), n)
+
+    def radiated(self, x, n):
+        """What ``x`` contributes to every matrix with this one's right scaling, as transforms of length ``n``."""
+        return fft.fft((x*self.right[:, None]).T, n, axis=1, overwrite_x=True)
+
+    def received(self, spectrum, n):
+        return (fft.ifft(spectrum*self.symbol(n), axis=1, norm='forward', overwrite_x=True)[:, :self.shape[0]]*self.left).T
+
+    def symbol(self, n):
+        """The spectrum that acts between a transform of length ``n`` and the unscaled one back."""
+        rows, cols = self.shape
+        # Correlation: the conjugate-sign transform of g about lag 0.
         symbol = np.zeros(n, complex)
         symbol[:cols] = self.g[rows-1:]
         if rows > 1:
             symbol[n-rows+1:] = self.g[:rows-1]
-        symbol = fft.ifft(symbol, norm='forward', overwrite_x=True)
-        spectrum = fft.fft((x*self.right[:, None]).T, n, axis=1, overwrite_x=True)
-        spectrum *= symbol
-        return (fft.ifft(spectrum, axis=1, overwrite_x=True)[:, :rows]*self.left).T
+        return fft.ifft(symbol, overwrite_x=True)
 
 
 class Row:

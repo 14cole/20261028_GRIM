@@ -36,7 +36,7 @@ from ghost_backend.twod.basis import values as basis_values
 
 import native
 from systems import exact
-from toeplitz import FFT_MINIMUM, Row, Toeplitz
+from toeplitz import FFT_MINIMUM, SHARED_MINIMUM, Row, Toeplitz
 
 SEPARATION = 0.8
 
@@ -308,7 +308,8 @@ class Spectral(Multipole):
         middle = abs(g[target.p+source.p])
         safe = max(abs(g[0]), abs(g[-1])) <= middle*max(10., .05*self.tolerance/2e-16)
         rows, cols = len(target), len(source)
-        return Toeplitz(g, rows, cols, target.scale, source.scale, bool(safe and min(rows, cols) >= FFT_MINIMUM))
+        size = min(rows, cols) if safe else 0
+        return Toeplitz(g, rows, cols, target.scale, source.scale, size >= FFT_MINIMUM, size >= SHARED_MINIMUM)
 
 
 class Tree(ClusterTree):
@@ -456,7 +457,7 @@ class FMM:
         started = time.perf_counter()
         self.system, self.n = system, system.n
         self.pool = Pool(threads)
-        self.programs = {}
+        self.programs, self.spectra = {}, {}
         points = np.unique(np.round(system.coordinates, 12), axis=0)
         # Coincident densities share points, so keep the leaf in points.
         self.leaf = int(round(leaf*max(1., self.n/len(points))))
@@ -633,6 +634,8 @@ class FMM:
 
     def apply(self, x):
         """A @ x in the solver's ordering."""
+        if self.compiled:
+            return native.product(self, x, order=self.order)
         result = np.empty((self.n, x.shape[1]), np.result_type(x.dtype, np.complex64))
         result[self.order] = self.apply_ordered(x[self.order])
         return result
@@ -683,10 +686,8 @@ class FMM:
         """A^H @ x in the solver's ordering (condition estimates only)."""
         if self.compiled:
             x = np.conj(np.asarray(x))
-            y = native.product(self, x[self.order].reshape(self.n, -1), transposed=True)
-            result = np.empty_like(y)
-            result[self.order] = y.conj()
-            return result.reshape(x.shape)
+            y = native.product(self, x.reshape(self.n, -1), True, self.order)
+            return np.conj(y, out=y).reshape(x.shape)
         x = np.conj(np.asarray(x))
         vector = x.ndim == 1
         x = np.ascontiguousarray((x[:, None] if vector else x)[self.order])

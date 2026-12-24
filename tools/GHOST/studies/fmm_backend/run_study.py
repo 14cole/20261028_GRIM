@@ -10,6 +10,8 @@
     python studies/fmm_backend/run_study.py order --results new.jsonl       # about 15 minutes, higher-order elements
     python studies/fmm_backend/run_study.py twice --results new.jsonl       # about 20 minutes, with the complete self-check
     python studies/fmm_backend/run_study.py corners --results new.jsonl     # about 20 minutes, order with the new corner panels
+    python studies/fmm_backend/run_study.py automatic --results new.jsonl   # about 25 minutes, GHOST's default mode
+    python studies/fmm_backend/run_study.py leaner --results new.jsonl      # about 10 minutes, ``twice`` with less memory
     python studies/fmm_backend/run_study.py angles --repeats 3 --results new.jsonl
 
 Records are appended to ``--results``. The default is ``results.jsonl`` beside
@@ -36,6 +38,8 @@ METHODS = {'dense': ('dense',), 'compressed': ('compressed',),
            'fmm stored': ('fmm', '--profile', 'fast'), 'fmm lean': ('fmm', '--profile', 'lean'),
            **{'fmm '+p: ('fmm', '--profile', p) for p in ('compiled', 'compact', 'quick', 'direct', 'smallest')},
            'fmm compact, first check': ('fmm', '--profile', 'compact', '--set', 'checked=False')}
+AUTOMATIC = {'automatic': ('automatic', '--automatic'), 'fmm direct, automatic': ('fmm', '--profile', 'direct', '--automatic')}
+METHODS.update(AUTOMATIC)
 PYTHON = ('dense', 'compressed', 'fmm stored', 'fmm lean')
 
 
@@ -83,6 +87,16 @@ SECTIONS = dict(
     # Since GHOST's corner panels shrink by a fifth, and ``direct`` evaluates its near field twice.
     corners=[job for case in (('duct', 32), ('airfoil', 8)) for degree, density in ((1, 20), (2, 5), (3, 4))
              for job in sweep('corners', *case, methods=CHOICE, degree=degree, density=density)],
+    # GHOST's window by default: certified, on long quadratic and cubic elements.
+    automatic=[job for case in (('kite', 10), ('kite', 12), ('kite', 16), ('kite', 32), ('airfoil', 3), ('airfoil', 5), ('airfoil', 8),
+                                ('glass', 8), ('glass', 16), ('duct', 12), ('duct', 32), ('tapered body', 100), ('card and metal', 40),
+                                ('card and metal', 100), ('card on glass', 20))
+               for job in sweep('automatic', *case, methods=tuple(AUTOMATIC), batch=256)],
+    # ``twice`` again after the products learned to share transforms and threads one heap.
+    leaner=[job for case in (('kite', 3), ('airfoil', 1.5), ('glass', 4), ('kite', 10), ('duct', 12))
+            for job in sweep('leaner', *case, methods=('dense', *CHOICE))]
+           + [job for case in (('duct', 32), ('kite', 32), ('glass', 16), ('airfoil', 8), ('kite', 64))
+              for job in sweep('leaner', *case, methods=CHOICE[1:])],
     twice=[job for case in (('kite', 3), ('airfoil', 1.5), ('glass', 4), ('kite', 10), ('duct', 12))
            for job in sweep('twice', *case, methods=('dense', *CHOICE))]
           + [job for case in (('kite', 32), ('glass', 16)) for job in sweep('twice', *case, methods=CHOICE)]
@@ -211,7 +225,7 @@ def main():
     RESULTS = a.results.resolve()
     skipped = total = 0
     if a.section != 'tables':
-        skipped, total = execute([j for name, jobs in SECTIONS.items() if name not in ('quick', 'large', 'inverse', 'check', 'direct', 'order', 'corners', 'twice') for j in jobs]
+        skipped, total = execute([j for name, jobs in SECTIONS.items() if name not in ('quick', 'large', 'inverse', 'check', 'direct', 'order', 'corners', 'twice', 'automatic', 'leaner') for j in jobs]
                 if a.section == 'full' else SECTIONS[a.section], a.repeats, a.again)
     tables()
     if skipped:

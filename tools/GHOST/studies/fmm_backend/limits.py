@@ -8,6 +8,7 @@ inverse come from a fit to finished ones.
 ``Allowance`` holds an operator and its inverse to GHOST's cap while they are built, and
 ``admit`` prices GHOST's own operator before it takes over from the FMM.
 """
+import ctypes
 import math
 from types import SimpleNamespace
 
@@ -24,7 +25,8 @@ MIB = 1 << 20
 # Skeleton rank of a cluster, for each density at a point: a constant plus so much per electrical radius.
 # The two halves of a body need about half as much. A wave counts as absorbed at 1e-10 of its size.
 RANK, HALF, ABSORBED = (60., 1.2), .5, 23.
-CROSSOVER = 4500            # unknowns of the largest first mesh from which Automatic takes the FMM instead of Dense
+M_ARENA_MAX = -8            # of glibc's malloc.h
+CROSSOVER = 5000            # unknowns of the largest first mesh from which Automatic takes the FMM instead of Dense
 
 
 def tree_of(coordinates, radius, settings):
@@ -48,6 +50,22 @@ class Allowance:
         if coming:
             with memory_budget.construction_allocation(coming, 'FMM operator'):
                 pass
+
+
+def share_one_heap():
+    """Have the C library serve every thread from one heap, for the rest of this process.
+
+    glibc gives each thread a heap of its own, and ``malloc_trim``, with which GHOST returns freed memory
+    between stages, leaves the free end of those heaps in memory. A solve starts several groups of threads,
+    so a hundred MiB and more stay behind. The one common heap is trimmed completely, and with blocks as
+    large as these its lock costs no time. Other C libraries, Windows' included, are left alone.
+    """
+    try:
+        library = ctypes.CDLL(None)
+        library.gnu_get_libc_version
+        return bool(library.mallopt(M_ARENA_MAX, 1))
+    except (AttributeError, OSError, TypeError):
+        return False
 
 
 def near_bytes(tree):

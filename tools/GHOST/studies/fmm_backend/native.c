@@ -28,18 +28,19 @@ typedef void (*Gemm)(const char*, const char*, const int*, const int*, const int
 typedef void (*Trsm)(const char*, const char*, const char*, const char*, const int*, const int*,
                      const Z*, const Z*, const int*, Z*, const int*);
 
-enum {DENSE, TOEPLITZ, TOEPLITZ_FFT, SINGLE, SOLVE, GATHER, SCATTER, ZERO};
+enum {DENSE, TOEPLITZ, TOEPLITZ_FFT, SINGLE, SOLVE, GATHER, SCATTER, ZERO, FORWARD, ABSORB, BACKWARD};
 
 typedef struct {
     int64_t kind, rows, cols, transposed, stride, length, source, source_row, target, target_row;
-    const void *a;            /* matrix, Toeplitz generator or LU factor */
+    const void *a;            /* matrix, Toeplitz generator, spectrum of one, or LU factor */
     const double *left, *right;
     const int64_t *permutation;
     int64_t sign;             /* target = matrix*source (0), += (1) or -= (-1) */
 } Op;
 
 typedef struct {Z *p; size_t n;} Buffer;
-typedef struct {Buffer a, b, c, twiddle; int length; int failed;} Work;
+enum {LENGTHS = 4, TOGETHER = 16};         /* tables of roots kept per thread; angles per transform, so that it stays in cache */
+typedef struct {Buffer a, b, c, twiddle[LENGTHS]; int length[LENGTHS], next, failed;} Work;
 
 static Z *need(Work *w, Buffer *b, size_t n)
 {
@@ -138,42 +139,106 @@ static void transform(int n, int m, Z *x, Z *spare, double sign, const Z *twiddl
     if (in != x) memcpy(x, in, sizeof(Z)*(size_t)n*m);
 }
 
-/* T[j,i] = left[j]*g[i-j+rows-1]*right[i], as a circular correlation. */
+/* exp(-2 pi i j/n) for j < n */
+static const Z *roots(Work *w, int n)
+{
+    int slot = 0;
+    while (slot < LENGTHS && w->length[slot] != n) slot++;
+    if (slot == LENGTHS) {
+        slot = w->next; w->next = (slot+1)%LENGTHS;
+        Z *t = need(w, &w->twiddle[slot], (size_t)n);
+        if (!t) return 0;
+        for (int i = 0; i < n; i++) {
+            const double angle = -2*3.14159265358979323846*i/n;
+            t[i].re = cos(angle); t[i].im = sin(angle);
+        }
+        w->length[slot] = n;
+    }
+    return w->twiddle[slot].p;
+}
+
+/* A Toeplitz matrix T[j,i] = left[j]*g[i-j+rows-1]*right[i] acts as a circular correlation of length n:
+ * transform the source, multiply by the matrix's spectrum, transform back. TOGETHER angles at a time. */
+static void outward(const Op *o, Work *w, int m, int first, int part, const Z *x, Z *t)
+{
+    const int cols = (int)o->cols, n = (int)o->length;
+    for (int i = 0; i < cols; i++) {
+        const double f = o->right[i]; const Z *restrict q = x+(size_t)i*m+first; Z *restrict d = t+(size_t)i*part;
+        for (int k = 0; k < part; k++) {d[k].re = f*q[k].re; d[k].im = f*q[k].im;}
+    }
+    memset(t+(size_t)cols*part, 0, sizeof(Z)*(size_t)(n-cols)*part);
+    transform(n, part, t, w->b.p, -1., roots(w, n));
+}
+
+static void inward(const Op *o, Work *w, int m, int first, int part, Z *t, Z *y)
+{
+    const int rows = (int)o->rows, n = (int)o->length;
+    transform(n, part, t, w->b.p, 1., roots(w, n));
+    for (int j = 0; j < rows; j++) {
+        const double f = o->left[j]; const Z *restrict q = t+(size_t)j*part; Z *restrict d = y+(size_t)j*m+first;
+        for (int k = 0; k < part; k++) {d[k].re += f*q[k].re; d[k].im += f*q[k].im;}
+    }
+}
+
+static int prepared(Work *w, int n)
+{
+    return roots(w, n) && need(w, &w->b, (size_t)n*TOGETHER);
+}
+
+#define SLICES(first, part) for (int first = 0, part; first < m && (part = m-first < TOGETHER ? m-first : TOGETHER); first += part)
+
+/* The translations of one tree level share their transforms: each source is transformed once (FORWARD),
+ * each pair costs one product with its spectrum (ABSORB), and each target is transformed back once
+ * (BACKWARD). A cluster's spectrum has n rows and keeps each slice of angles together. */
+static void forward(const Op *o, Work *w, int m, const Z *x, Z *y)
+{
+    if (prepared(w, (int)o->length)) SLICES(s, part) outward(o, w, m, s, part, x, y+(size_t)o->length*s);
+}
+
+static void absorb(const Op *o, int m, const Z *x, Z *y)
+{
+    const int n = (int)o->length;
+    const Z *spectrum = (const Z*)o->a;     /* the transposed matrix has the same one, read backward */
+    SLICES(s, part) {
+        const Z *from = x+(size_t)n*s; Z *to = y+(size_t)n*s;
+        for (int i = 0; i < n; i++) {
+            const Z *f = spectrum+(o->transposed && i ? n-i : i);
+            const double c = f->re, h = f->im;
+            const Z *restrict q = from+(size_t)i*part; Z *restrict d = to+(size_t)i*part;
+            for (int k = 0; k < part; k++) {
+                const double r = q[k].re, v = q[k].im;
+                d[k].re += r*c-v*h; d[k].im += r*h+v*c;
+            }
+        }
+    }
+}
+
+static void backward(const Op *o, Work *w, int m, Z *x, Z *y)
+{
+    if (prepared(w, (int)o->length)) SLICES(s, part) inward(o, w, m, s, part, x+(size_t)o->length*s, y);
+}
+
+/* One Toeplitz matrix on its own. */
 static void correlate(const Op *o, Work *w, int m, const Z *x, Z *y)
 {
     const int rows = (int)o->rows, cols = (int)o->cols, n = (int)o->length;
     const Z *g = (const Z*)o->a;
-    Z *t = need(w, &w->a, (size_t)n*m), *spare = need(w, &w->b, (size_t)n*m), *symbol = need(w, &w->c, 2*(size_t)n);
-    Z *twiddle = need(w, &w->twiddle, (size_t)n);
-    if (w->failed) return;
-    if (w->length != n) {
-        for (int i = 0; i < n; i++) {
-            const double angle = -2*3.14159265358979323846*i/n;
-            twiddle[i].re = cos(angle); twiddle[i].im = sin(angle);
-        }
-        w->length = n;
-    }
+    Z *t = need(w, &w->a, (size_t)n*TOGETHER), *symbol = need(w, &w->c, 2*(size_t)n);
+    if (w->failed || !prepared(w, n)) return;
     memset(symbol, 0, sizeof(Z)*n);
     memcpy(symbol, g+rows-1, sizeof(Z)*cols);
     if (rows > 1) memcpy(symbol+n-rows+1, g, sizeof(Z)*(rows-1));
-    transform(n, 1, symbol, symbol+n, 1., twiddle);
-    for (int i = 0; i < cols; i++) {
-        const double f = o->right[i]; const Z *restrict q = x+(size_t)i*m; Z *restrict d = t+(size_t)i*m;
-        for (int k = 0; k < m; k++) {d[k].re = f*q[k].re; d[k].im = f*q[k].im;}
-    }
-    memset(t+(size_t)cols*m, 0, sizeof(Z)*(size_t)(n-cols)*m);
-    transform(n, m, t, spare, -1., twiddle);
-    for (int i = 0; i < n; i++) {
-        const double c = symbol[i].re/n, s = symbol[i].im/n; Z *restrict d = t+(size_t)i*m;
-        for (int k = 0; k < m; k++) {
-            const double r = d[k].re, q = d[k].im;
-            d[k].re = r*c-q*s; d[k].im = r*s+q*c;
+    transform(n, 1, symbol, symbol+n, 1., roots(w, n));
+    SLICES(s, part) {
+        outward(o, w, m, s, part, x, t);
+        for (int i = 0; i < n; i++) {
+            const double c = symbol[i].re/n, h = symbol[i].im/n; Z *restrict d = t+(size_t)i*part;
+            for (int k = 0; k < part; k++) {
+                const double r = d[k].re, q = d[k].im;
+                d[k].re = r*c-q*h; d[k].im = r*h+q*c;
+            }
         }
-    }
-    transform(n, m, t, spare, 1., twiddle);
-    for (int j = 0; j < rows; j++) {
-        const double f = o->left[j]; const Z *restrict q = t+(size_t)j*m; Z *restrict d = y+(size_t)j*m;
-        for (int k = 0; k < m; k++) {d[k].re += f*q[k].re; d[k].im += f*q[k].im;}
+        inward(o, w, m, s, part, t, y);
     }
 }
 
@@ -186,6 +251,12 @@ static void operate(const Op *o, Work *w, Z **buffers, int m, Gemm gemm, Trsm tr
         multiply(gemm, m, rows, cols, (const Z*)o->a, stride, (int)o->transposed, x, y, (int)o->sign);
     } else if (o->kind == TOEPLITZ_FFT) {
         correlate(o, w, m, x, y);
+    } else if (o->kind == FORWARD) {
+        forward(o, w, m, x, y);
+    } else if (o->kind == ABSORB) {
+        absorb(o, m, x, y);
+    } else if (o->kind == BACKWARD) {
+        backward(o, w, m, (Z*)x, y);       /* the spectrum is used up */
     } else if (o->kind == TOEPLITZ) {
         Z *t = need(w, &w->a, (size_t)rows*cols);
         if (!t) return;
@@ -254,7 +325,8 @@ int ghost_fmm_run(int64_t phases, const int64_t *phase, const int64_t *task, con
         while (__atomic_load_n(complete, __ATOMIC_ACQUIRE) < count) YIELD();
     }
     free(own ? buffers[count_shared] : 0);
-    free(w.a.p); free(w.b.p); free(w.c.p); free(w.twiddle.p);
+    free(w.a.p); free(w.b.p); free(w.c.p);
+    for (int i = 0; i < LENGTHS; i++) free(w.twiddle[i].p);
     return w.failed;
 }
 

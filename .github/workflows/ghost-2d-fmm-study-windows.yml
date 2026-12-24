@@ -1,0 +1,62 @@
+# Runs the FMM study (tools/GHOST/studies/fmm_backend) on Windows. For the study's own branch only.
+name: GHOST 2D FMM study on Windows
+on:
+  push:
+    branches: [claude/elegant-johnson-glw64q]
+    paths:
+      - 'tools/GHOST/studies/fmm_backend/*.py'
+      - 'tools/GHOST/studies/fmm_backend/*.c'
+      - 'tools/GHOST/tests/test_twod_fmm_study.py'
+      - '.github/workflows/ghost-2d-fmm-study-windows.yml'
+permissions:
+  contents: read
+concurrency:
+  group: ghost-2d-fmm-study-windows
+  cancel-in-progress: true
+jobs:
+  study:
+    runs-on: windows-2022
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [tests, solves]
+    defaults:
+      run:
+        working-directory: tools/GHOST
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout: tools/GHOST
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+          architecture: x64
+      - name: Install solver dependencies
+        run: python -m pip install numpy==2.4.6 scipy==1.17.1 psutil==7.2.2
+      - name: Build the study's libraries
+        working-directory: tools/GHOST/studies/fmm_backend
+        run: |
+          @'
+          import subprocess, native
+          compiler = native._find_compiler()
+          print(subprocess.run([compiler, '--version'], capture_output=True, text=True).stdout.splitlines()[0])
+          for source, entry in native.SOURCES:
+              print(source, native.build(source=source, entry=entry).stat().st_size, 'bytes')
+          '@ | python -
+      - name: The study's tests
+        if: matrix.part == 'tests'
+        run: python -m unittest -v tests.test_twod_fmm_study
+      - name: GHOST's default mode, with its own choice of backend and with the FMM
+        if: matrix.part == 'solves'
+        working-directory: tools/GHOST/studies/fmm_backend
+        run: |
+          $failed = 0
+          foreach ($case in @('kite', '10'), @('airfoil', '3'), @('glass', '8'), @('duct', '12'), @('card and metal', '40')) {
+            python pipeline.py $case[0] $case[1] automatic --automatic --angles 361 --save own.npz
+            if ($LASTEXITCODE -ne 0) { $failed = 1 }
+            python pipeline.py $case[0] $case[1] fmm --profile direct --automatic --angles 361 --reference own.npz
+            if ($LASTEXITCODE -ne 0) { $failed = 1 }
+          }
+          exit $failed

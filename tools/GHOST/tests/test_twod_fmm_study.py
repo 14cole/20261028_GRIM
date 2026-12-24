@@ -191,6 +191,35 @@ class Compiled(unittest.TestCase):
                             self.assertLess(error(a @ compact(x), x), limit)
                             self.assertLess(error(a.conj().T @ compact.adjoint(x), x), 1e-2)
 
+    def test_translations_that_share_transforms(self):
+        # Two groups of clusters, of which each source meets several targets, 37 angles in uneven slices.
+        rng, blocks, x_rows, y_rows = np.random.default_rng(4), [], 0, 0
+        matrix = np.zeros((400, 400), complex)
+        for group, (rows, cols) in enumerate((((31, 40, 25), (40, 33)), ((9, 12), (12, 12, 5)))):
+            left, right = [rng.random(n)+.1 for n in rows], [rng.random(n)+.1 for n in cols]
+            tops, starts = y_rows+np.r_[0, np.cumsum(rows)], x_rows+np.r_[0, np.cumsum(cols)]
+            y_rows, x_rows = int(tops[-1]), int(starts[-1])
+            for a, i in enumerate(rows):
+                for b, j in enumerate(cols):
+                    if (a+b) % 3 < 2:
+                        t = Toeplitz(noise(rng, i+j-1), i, j, left[a], right[b], True, True)
+                        blocks.append((group, t, 0, int(starts[b]), 1, int(tops[a])))
+                        matrix[tops[a]:tops[a]+i, starts[b]:starts[b]+j] = t.dense()
+        matrix, stored = matrix[:y_rows, :x_rows], {}
+        for transposed in (False, True):
+            wanted = matrix.T if transposed else matrix
+            program = native.Program()
+            ends = [(g, t, s, column, d, row) if not transposed else (g, t, s, row, d, column) for g, t, s, column, d, row in blocks]
+            rounds, spectra, own = program.translations(ends, transposed, stored, 2, 3)
+            for forward, tasks in rounds:
+                program.add(forward)
+                program.add_by_target([], tasks)
+            x = noise(rng, wanted.shape[1], 37)
+            y = np.zeros((len(wanted), 37), complex)
+            program.finish().run(Pool(3), [x, y, np.empty((spectra, 37), complex)], own)
+            self.assertLess(error(y, wanted @ x), 1e-14)
+        self.assertEqual(len(stored), len(blocks))
+
     def test_portable_builds_load(self):
         for source, entry in native.SOURCES:
             self.assertTrue(native.build(portable=True, source=source, entry=entry).exists())

@@ -9,7 +9,7 @@ import numpy as np
 from scipy import special
 
 from fmm import Expansion, Multipole, order_for, points_for
-from toeplitz import FFT_MINIMUM, Row, Toeplitz
+from toeplitz import FFT_MINIMUM, SHARED_MINIMUM, Row, Toeplitz
 
 BATCH = 256
 
@@ -135,7 +135,7 @@ class Expansions:
             for b in partners:
                 g, rows, cols = found[a, b], len(tests[a]), len(sources[b])
                 # See fmm.Spectral.translate: an FFT spreads the largest coefficient's rounding over every mode.
-                safe = min(rows, cols) >= FFT_MINIMUM and max(abs(g[0]), abs(g[-1])) <= abs(g[len(g)//2])*limit
-                parts.append(Toeplitz(g, rows, cols, tests[a].scale, sources[b].scale, bool(safe)))
+                size = min(rows, cols) if max(abs(g[0]), abs(g[-1])) <= abs(g[len(g)//2])*limit else 0
+                parts.append(Toeplitz(g, rows, cols, tests[a].scale, sources[b].scale, size >= FFT_MINIMUM, size >= SHARED_MINIMUM))
             result.append(Row(parts))
         return result
