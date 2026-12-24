@@ -1321,9 +1321,9 @@ class PlotOpsMixin(PlotMarkersMixin, PlotSliderMixin, DatasetPlotStyleMixin):
         if self.last_plot_mode not in ('isar_image', 'isar_composite') and getattr(self.plot_figure, '_grim_isar_layout', False):
             self.plot_figure.set_layout_engine(None)
             self.plot_figure._grim_isar_layout = False
-        if self.last_plot_mode not in ("azimuth_rect", "frequency", "elevation_sweep", "cdf") and getattr(
-            self.plot_figure, "_grim_analysis_constrained_layout", False
-        ):
+        if self.last_plot_mode not in (
+            "azimuth_rect", "frequency", "elevation_sweep", "cdf", "sector_stats"
+        ) and getattr(self.plot_figure, "_grim_analysis_constrained_layout", False):
             self.plot_figure.set_layout_engine(None)
             self.plot_figure._grim_analysis_constrained_layout = False
         selection_notice = getattr(self, "_pending_parameter_selection_notice", None)
@@ -2724,10 +2724,9 @@ class PlotOpsMixin(PlotMarkersMixin, PlotSliderMixin, DatasetPlotStyleMixin):
                 pass
         legend.set_visible(True)
         legend.set_zorder(1000)
-        try:
-            legend.set_in_layout(True)
-        except AttributeError:
-            pass
+        # The legend lies over a plot that fills the canvas. If the layout made
+        # room for one larger than the axes, only a strip of the plot would stay.
+        legend.set_in_layout(not getattr(self.plot_figure, "_grim_analysis_constrained_layout", False))
         for text in legend.get_texts():
             text.set_color(self._current_plot_text())
         frame = legend.get_frame()

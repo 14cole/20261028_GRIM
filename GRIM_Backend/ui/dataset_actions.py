@@ -3750,7 +3750,14 @@ class DatasetOpsMixin:
                 path = f"{path}.pdf"
             else:
                 path = f"{path}.png"
-        self.plot_figure.savefig(path, dpi=200, bbox_inches="tight")
+        # A legend can reach beyond the axes without a part in the layout. The
+        # file shows all of it, beside everything it would show by itself.
+        axes = [ax for ax in self.plot_figure.axes if ax.get_visible()]
+        shown = [artist for ax in axes for artist in ax.get_default_bbox_extra_artists()]
+        shown += [artist for artist in self.plot_figure.get_children()
+                  if artist not in self.plot_figure.axes and artist.get_visible() and artist.get_in_layout()]
+        shown += [legend for ax in axes if (legend := ax.get_legend()) is not None and legend.get_visible()]
+        self.plot_figure.savefig(path, dpi=200, bbox_inches="tight", bbox_extra_artists=shown)
         recorder = getattr(self, "python_recorder", None)
         if recorder is not None:
             emit_plot = getattr(self, "_emit_last_successful_python_plot", None)
