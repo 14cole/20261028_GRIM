@@ -3,8 +3,8 @@
   "owner": "14cole",
   "issue": 81,
   "orchestrator": "session_01YC27BySNZF5STHbhBWsmgS",
-  "updated": "2026-12-24 22:16 UTC",
-  "published": "863eca8eca70694d0769ee647e529d3555fb3fe199d9cf2e853820d78e389fad",
+  "updated": "2026-12-24 22:24 UTC",
+  "published": "88ebc595362346813bdb77d44b7b4188542d14dc9f2f1ce352e8d5258112202b",
   "main": {
     "sha": "0386e2d8ff3d503985d89c0f3e69ab49b32dbee7",
     "checks": "All tests pass on it, on Windows and Linux, and real PowerPoint exports look right. Two older faults are fixed: the window can no longer **freeze or crash** when a background job ends ([cause, proof and fix](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/window_freeze/README.md)), and the PPT tab no longer closes a template that is **open in PowerPoint**, which lost its unsaved changes ([details](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/open_template/README.md)). Azimuth vs. Downrange now draws GHOST 2-D files with the same range direction as all other data, so **older pictures of these files look mirrored**. Pan now follows the mouse, and in low windows, such as 1920 x 1080 at 150 percent, axis labels and the last row of Assembly's parts list stay visible. GHOST 2-D now gives a result for metal bodies that are **coated all around with a lossy absorber**, which it used to refuse as soon as they were a few wavelengths large ([review](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/UPD-047/README.md)). ISAR now opens at the area that the samples support, VH and HV are right when files store V in opposite directions, and no step of the plot slider is lost ([details](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/plotting_three_points/README.md))."
@@ -637,7 +637,7 @@
       "branch": "claude/youthful-gates-63eksi",
       "sha": "2446c8b87a8223538a00755372698076ef167780",
       "state": "In review",
-      "next": "The revision arrived. I check it against my own scripts and exact solutions. It merges together with UPD-045.",
+      "next": "The revision is right: my scripts for the first review all pass, on Windows too. It merges together with UPD-045, which has three points left.",
       "comment": 8047570352,
       "base": "6a799a2c86cb6906f01aa625840a5d667a6f624e"
     },
@@ -649,7 +649,7 @@
       "branch": "claude/youthful-gates-63eksi",
       "sha": "2446c8b87a8223538a00755372698076ef167780",
       "state": "In review",
-      "next": "The revision arrived. I check it against my own scripts and exact solutions. It merges together with UPD-045.",
+      "next": "The revision is right: my scripts for the first review all pass, on Windows too. It merges together with UPD-045, which has three points left.",
       "comment": 8047570352,
       "base": "6a799a2c86cb6906f01aa625840a5d667a6f624e"
     },
@@ -674,8 +674,8 @@
       "title": "Assembly, 3 of 3: the body estimate also counts what bounces between surfaces",
       "branch": "claude/youthful-gates-63eksi",
       "sha": "2446c8b87a8223538a00755372698076ef167780",
-      "state": "In review",
-      "next": "The revision was sent before [my review of the bounces](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/UPD-045/README.md) with its three points arrived, so I first check which of them are left.",
+      "state": "Changes requested",
+      "next": "Three points left after the revision: sheets with other triangles on the back, two foci at one place, and a late Cancel. A tried patch fits the newest commit ([review](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/UPD-045/README.md)).",
       "comment": 8047570352,
       "base": "6a799a2c86cb6906f01aa625840a5d667a6f624e"
     },
@@ -784,8 +784,8 @@
       "title": "Assembly: \"Estimate from mesh\" for a coated body",
       "branch": "claude/youthful-gates-63eksi",
       "sha": "e429884f3d9fc253b152e0b3a62373c2a909cf1e",
-      "state": "In review",
-      "next": "Builds on UPD-042, 043 and 045. A first run on Windows covers all four. Then an independent review of the coated edges and reflections.",
+      "state": "Changes requested",
+      "next": "The physics is right: 48 coated prisms with corners are within 1.1 dB of the exact solution, coated round bodies mostly within 0.5 dB. One fault first: a body without any edge gives no result. A tried patch is ready ([review](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/UPD-053/README.md)).",
       "comment": 8047570602,
       "base": "6a799a2c86cb6906f01aa625840a5d667a6f624e"
     },

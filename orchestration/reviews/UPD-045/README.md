@@ -2,6 +2,9 @@
 
 **Right in the main, and a clear gain.** Against a full-wave solver that shares nothing with GRIM, the level into corners comes from up to 23 dB too low to within about 3 dB. Three faults need a correction first, all with a tried remedy in [`tried_fixes.diff`](tried_fixes.diff). The guide needs four sentences more.
 
+**After the revision `2446c8b8`** (sent before this review arrived): the shallow ridges are right now, and so are sheets with the same triangles on both sides. Still open are sheets with other triangles on the back, the double foci and Cancel. [`../UPD-053/tried_fixes.diff`](../UPD-053/tried_fixes.diff) has the remedies for the newest
+commit `e429884f`; with it `bounce_cases.py CHECKOUT dish,sheets,ridge,cancel` ends with ALL RIGHT.
+
 ## Against a full-wave solution
 
 `corner_bodies.py CHECKOUT` compares closed metal bodies of 2 to 5 wavelengths, turned to a skew position, with my own solver (`../UPD-042_043/full_wave_box.py`). Error of the average level for looks into the corner, VV/HH/VH:
