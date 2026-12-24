@@ -141,5 +141,7 @@ def system_key(mesh, infos, kind, obs_order, src_order):
                    complex(i.k_plus), complex(i.eps_minus), complex(i.eps_plus),
                    complex(i.mu_minus), complex(i.mu_plus), complex(i.robin_impedance)) for i in infos)
     from ghost_backend.execution.dense_memory import assembly_tile_setting
+    from ghost_backend.execution.options import coating_potential
     from ghost_backend.twod.operators import _ASSEMBLY_TILE
-    return kind, mesh_key(mesh), media, int(obs_order), int(src_order), assembly_tile_setting(_ASSEMBLY_TILE)
+    return (kind, mesh_key(mesh), media, int(obs_order), int(src_order), assembly_tile_setting(_ASSEMBLY_TILE),
+            coating_potential())

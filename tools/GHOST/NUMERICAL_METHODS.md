@@ -680,6 +680,37 @@ Open interfaces, impedance backings and nested dielectric shells retain
 their existing representation. The same meshing, compression and
 acceptance criteria apply in all modes.
 
+#### Second solve after a condition refusal
+
+In `standard` mode, GHOST repeats a solve with the `core` potential when
+the condition limit is the only failed check and the layout meets the
+conditions above. This applies per frequency to certified, survey and
+bistatic runs. A result that the standard potential gives is never
+replaced. The limits stay the same for the second solve.
+`core_coating_retry` records the first refusal, and the run report says
+that the core potential gave the result. An explicit
+`GHOST_2D_COATING_POTENTIAL` is used without a second solve.
+
+There are two reasons for such a refusal:
+
+- The standard potential has a false resonance at or near the frequency.
+  Its field can then be wrong.
+- The coating is thin or strongly magnetic. The unknowns of the coating
+  and the outer region then differ in scale, and the row and column
+  scaling of the estimate does not remove that. For 1 mm of ferrite on a
+  200 x 80 mm metal box at 1 GHz the estimate is 8.0e6. A block balance
+  as for a partial coating gives 1.0e5, and the field error is 3e-4.
+
+The balanced estimate cannot tell the two apart for the standard
+potential. In 57 runs beside false resonances of coated circular
+cylinders, fields that were off by up to 5 percent of the peak had
+balanced estimates below 1e6. The standard potential therefore keeps the
+estimate without the balance. With the second solve, all 57 runs had
+errors below 1e-3 of the peak under the unchanged limit.
+The `core` potential has no false resonance in a lossy coating, and its
+estimate is balanced. The `absorbing` potential also changes the outer
+face, where the argument above does not hold, so it is not balanced.
+
 ### Experimental joint sheet and dielectric assembly
 
 `GHOST_HMATRIX_SHEET_PAIR` controls sharing for adjacent monostatic TE
@@ -1010,6 +1041,8 @@ remain necessary for both choices.
 The published mesh certificate reports the change between the compared solutions. It establishes agreement at the configured tolerances for those meshes and fields. It does not bound the error against an exact field, particularly at narrow gaps, corners or deep nulls. When a refinement ratio r is available, `estimated_published_error` uses the first-order estimate `delta/(r - 1)`. The comparison gates use the measured change.
 
 The condition gate for combined-coupling formulations accounts for the low-frequency growth of the estimate. It compares the condition estimate multiplied by `max(1e-6, min(1, k_max*L))`, where L is the half-diagonal of the mesh bounding box and k_max is the largest included region wavenumber. The raw estimate is reported as `condition_est_max`. The compared value is reported as `condition_est_gate_value`.
+
+The estimate uses the system after row and column scaling. For partial coatings and for the `core` potential of a closed metal coating it is also balanced between the unknown blocks of the interface sides. All other systems are not balanced. A closed coating that the limit refuses is solved again with the `core` potential (see "Second solve after a condition refusal").
 
 A reference mesh frequency can only maintain or refine the discretization:
 the single-frequency path now includes both the solve and reference frequencies
