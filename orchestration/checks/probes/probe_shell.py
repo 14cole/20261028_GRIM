@@ -1,6 +1,28 @@
-"""Main window: every tab opens, the theme can change, and the window closes."""
+"""Main window: every tab opens, a dataset loads, and the application closes without an error."""
 from probe_kit import Probe, point_targets
+import subprocess
+import sys
+
 import numpy as np
+
+# The application started the way the launcher does it. Once it runs, every tab is opened and the window closed.
+AS_A_USER = '''
+import runpy, sys
+from PySide6 import QtCore, QtWidgets
+run = QtWidgets.QApplication.exec
+def visit():
+    window = next(w for w in QtWidgets.QApplication.topLevelWidgets() if type(w).__name__ == 'GrimCutWindow')
+    for i in range(window.main_tabs.count()):
+        window.main_tabs.setCurrentIndex(i)
+        QtWidgets.QApplication.processEvents()
+    QtCore.QTimer.singleShot(500, window.close)
+def started(*_):
+    QtCore.QTimer.singleShot(0, visit)
+    return run()
+QtWidgets.QApplication.exec = started
+sys.argv = [sys.argv[1]]
+runpy.run_path(sys.argv[0], run_name='__main__')
+'''
 
 p = Probe('shell')
 with p.step('start'):
@@ -34,4 +56,10 @@ with p.step('close'):
     window.close()
     p.pump()
     p.check('window closed', not window.isVisible())
+with p.step('start and close as a user does'):
+    done = subprocess.run([sys.executable, '-c', AS_A_USER, str(p.tree / 'GRIM_Backend' / 'run_gui.py')],
+                          stdout=subprocess.PIPE, stderr=subprocess.STDOUT, timeout=120)
+    said = done.stdout.decode('utf-8', 'replace')[-1500:]
+    p.check('the application closes without an error', done.returncode == 0,
+            f'exit code {done.returncode & 0xffffffff:#x}: {said}' if done.returncode else '')
 p.finish()

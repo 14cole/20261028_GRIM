@@ -236,7 +236,19 @@ class Probe:
         sys.stdout.flush()
         os.chdir(self.out)
         shutil.rmtree(self.work, ignore_errors=True)
-        os._exit(1 if self.problems else 0)
+        leave(1 if self.problems else 0)
+
+
+def leave(code):
+    """End at once. On Windows os._exit still runs the clean-up of every loaded library, which can crash after
+    the results are written. probe_shell checks separately that the application itself closes cleanly."""
+    if sys.platform == 'win32':
+        import ctypes
+        kernel = ctypes.WinDLL('kernel32')
+        kernel.GetCurrentProcess.restype = ctypes.c_void_p
+        kernel.TerminateProcess.argtypes = [ctypes.c_void_p, ctypes.c_uint]
+        kernel.TerminateProcess(kernel.GetCurrentProcess(), code)
+    os._exit(code)
 
 
 def point_targets(az, el, f_ghz, pols=('VV', 'HH')):
