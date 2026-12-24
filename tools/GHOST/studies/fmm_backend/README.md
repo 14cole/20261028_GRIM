@@ -243,7 +243,7 @@ python -m unittest tests.test_twod_fmm_study
 | `compact.py` | The leaner inverse, with optional regenerated levels |
 | `native.c`, `native.py` | Compiled passes and their builder |
 | `quadrature.*`, `farfield.py`, `skeleton.*` | The second round: near field in C, batched far-field setup, direct inverse |
-| `orders.*`, `frequencies.*` | The second round: element order and corner grading, frequency sweeps |
+| `orders.*`, `frequencies.*` | The second round: element order and corner grading, frequency sweeps. [Corner grading](../corner_grading/README.md) has its own study |
 | `krylov.py` | Ways to solve many angles |
 | `backend.py` | Adapter that runs the FMM through GHOST's normal entry point |
 | `integrity.py` | The self-check: checksums, and the comparison with exact coefficients |

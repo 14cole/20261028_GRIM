@@ -109,7 +109,7 @@ GHOST already shrinks the panels next to a sharp corner. How far is set by a rul
 | | P3, 4 | as today | 6,154 | 5e-6 | 0.0008 dB |
 | | | three times | 6,406 | 1e-6 | 0.0006 dB |
 
-**For about 4% more unknowns at most, the worst angle on the cavity improves 3 to 50 times.** Those angles are nulls: measured against the peak, the cavity's error improves only 1.1 to 3 times. On the airfoil that error improves 5 to 9 times. The effect does not depend on the FMM. It was tried on two bodies only.
+**For about 4% more unknowns at most, the worst angle on the cavity improves 3 to 50 times.** Those angles are nulls: measured against the peak, the cavity's error improves only 1.1 to 3 times. On the airfoil that error improves 5 to 9 times. The effect does not depend on the FMM. It was tried on two bodies only here. **A wider study followed: [corner grading](../corner_grading/README.md).** It found a better way than more depth: smaller corner panels, a fifth of their neighbour instead of a half, at the same number of unknowns.
 
 The reference meshes for those two bodies have deeper grading themselves, which could favour it. So I repeated the cavity with Dense and a second reference: P3 at 16 with today's grading, 15,006 unknowns. The result holds. The worst angle still improves from 0.088 to 0.035 dB for P1, and from 0.069 to 0.011 dB for P3. The two references differ from each other by 0.012 dB, so nothing smaller can be judged with the second one.
 
@@ -167,7 +167,7 @@ None of this is changed.
 ## Recommendation
 
 1. **`direct` is the candidate for `main`**, as the operator inside Compressed, above about 4,000 unknowns. It is the first version that is clearly better than Compressed in both time and memory on every large body tried with P1. It is not ready yet: it needs an independent review, a fallback for unsupported formulations, forecasts and limits, shipped libraries, a Windows run and the full validation suite.
-2. **Deeper corner grading is the best small change**, and separate from the FMM. It helps every backend. It needs a wider mesh-convergence study first, with more corner angles, materials and impedances.
+2. **Better corner grading is the best small change**, and separate from the FMM. It helps every backend. The wider study with more corner angles, materials and impedances is done: see [corner grading](../corner_grading/README.md) for the change it recommends.
 3. **P2 at 5 panels per wavelength is worth trying today**, without any code change. On the metal body it makes Compressed 2.5 times faster with 45% less memory. Sharp-edged bodies need a denser mesh until the grading is changed.
 4. **For sweeps over many frequencies, run them side by side with one core each**, as far as memory allows.
 
