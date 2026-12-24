@@ -1,0 +1,26 @@
+diff --git a/GRIM_Backend/assembly/wing_page.py b/GRIM_Backend/assembly/wing_page.py
+index 89cde397..6a8d025c 100644
+--- a/GRIM_Backend/assembly/wing_page.py
++++ b/GRIM_Backend/assembly/wing_page.py
+@@ -298,6 +298,9 @@ class WingPage(QWidget):
+     def _choose_section_file(self, row, column):
+         if column != 0:
+             return
++        if not self.table.rowCount():  # "Choose file…" in the parts list, for a wing without sections
++            self._add_sections()
++            return
+         path, _ = QFileDialog.getOpenFileName(
+             self, "Choose the 2-D section file", self.table.item(row, 0).data(Qt.UserRole), GEO_FILTER)
+         if path:
+diff --git a/GRIM_Backend/ui/iq_analysis.py b/GRIM_Backend/ui/iq_analysis.py
+index 7cda7561..8e9987c5 100644
+--- a/GRIM_Backend/ui/iq_analysis.py
++++ b/GRIM_Backend/ui/iq_analysis.py
+@@ -376,6 +376,7 @@ class IQController:
+                         if item["label"].startswith(name + " |")), None)
+         register = getattr(self.owner, "_register_dataset_line", None)
+         if dataset is not None and callable(register): register(line, dataset)
++        elif callable(getattr(self.owner, "_register_plot_line", None)): self.owner._register_plot_line(line, ("iq", item["label"]))
+         else: line._grim_dataset_key = ("iq", item["label"])
+         line._grim_trace_key = ("iq", self.mode, item["label"], component, self.scaling,
+                                 json.dumps(item.get("fixed_coordinates", {}), sort_keys=True))
