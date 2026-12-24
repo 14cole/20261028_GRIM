@@ -1,0 +1,60 @@
+diff --git a/tools/GHOST/ghost_backend/twod/geometry.py b/tools/GHOST/ghost_backend/twod/geometry.py
+index 973f5ea1..739bbee4 100644
+--- a/tools/GHOST/ghost_backend/twod/geometry.py
++++ b/tools/GHOST/ghost_backend/twod/geometry.py
+@@ -1011,6 +1011,7 @@ class _SharpVertices(dict):
+         super().__init__(items)
+         self.welder = welder
+         self.smooth = set()
++        self.layer_ends = {}
+ 
+     def smooth_at(self, point) -> 'bool':
+         return bool(self.smooth) and self.welder.lookup(point) in self.smooth
+@@ -1250,13 +1251,16 @@ def _sharp_vertices(edges, materials, frequencies_ghz) -> '_SharpVertices':
+                             sensitive = True
+                             exponent = min(exponent, screen)
+                     nu = min(nu, exponent)
++        kind = ''
++        if 1 in types and _has_dielectric_interface(types):
++            kind = 'sheet'
++        elif any(walled and len({m for _, m in run}) > 1 for walled, run in arcs):
++            kind = 'layer'
+         if nu < SHARP_GRADING_MAX_EXPONENT - 1.0e-9:
+-            kind = ''
+-            if 1 in types and _has_dielectric_interface(types):
+-                kind = 'sheet'
+-            elif any(walled and len({m for _, m in run}) > 1 for walled, run in arcs):
+-                kind = 'layer'
+             result[key] = (nu, scale, sensitive, kind)
++        elif kind == 'layer':
++            # Not singular by itself, such as a square end on flat metal. A jump of the impedance there is graded.
++            result.layer_ends[key] = (1.0, scale, False, kind)
+         elif nu > 1.0 - 1.0e-6 and not _has_dielectric_interface(types):
+             result.smooth.add(key)
+     return result
+@@ -1275,16 +1279,21 @@ def _grade_primitive_ends(pts, junctions, sharp, wavelength=None, contact_coarse
+     """
+ 
+     pts = [np.asarray(point, dtype=float) for point in pts]
+-    start_sharp = sharp.at(pts[0]) if sharp else None
+-    end_sharp = sharp.at(pts[-1]) if sharp else None
+-    if start_sharp is None and end_sharp is None:
+-        return _grade_toward_junctions(pts, junctions, wavelength, extra_levels, per_level) if junctions else pts
+     if isinstance(junctions, _JunctionVertices):
+         start_j, end_j = junctions.at(pts[0]), junctions.at(pts[-1])
+     else:
+         start_j = bool(junctions) and _linear_node_snap_key(pts[0]) in junctions
+         end_j = bool(junctions) and _linear_node_snap_key(pts[-1]) in junctions
+ 
++    def vertex_at(point, junction):
++        vertex = sharp.at(point) if sharp else None
++        if vertex is None and junction and getattr(sharp, 'layer_ends', None):
++            vertex = sharp.layer_ends.get(sharp.welder.lookup(point))
++        return vertex
++    start_sharp, end_sharp = vertex_at(pts[0], start_j), vertex_at(pts[-1], end_j)
++    if start_sharp is None and end_sharp is None:
++        return _grade_toward_junctions(pts, junctions, wavelength, extra_levels, per_level) if junctions else pts
++
+     def ratio(vertex):
+         halved = vertex is not None and (vertex[3] == 'sheet' or vertex[3] == 'layer' and not extra_levels)
+         return CONTACT_GRADING_RATIO if halved else JUNCTION_GRADING_RATIO

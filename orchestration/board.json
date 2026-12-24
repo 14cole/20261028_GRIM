@@ -3,8 +3,8 @@
   "owner": "14cole",
   "issue": 81,
   "orchestrator": "session_01YC27BySNZF5STHbhBWsmgS",
-  "updated": "2026-12-24 19:18 UTC",
-  "published": "e22cf454bf0ef75568c43dc30753565bba01a50d4ebc9167a3c240ff2c630bdc",
+  "updated": "2026-12-24 19:47 UTC",
+  "published": "1272161729e94fdffb1cbbe310038b23b8fb6d00469022ead61e290d391a175c",
   "main": {
     "sha": "6a799a2c86cb6906f01aa625840a5d667a6f624e",
     "checks": "All tests pass on it, on Windows and Linux, and real PowerPoint exports look right. Two older faults are fixed: the window can no longer **freeze or crash** when a background job ends ([cause, proof and fix](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/window_freeze/README.md)), and the PPT tab no longer closes a template that is **open in PowerPoint**, which lost its unsaved changes ([details](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/open_template/README.md)). Azimuth vs. Downrange now draws GHOST 2-D files with the same range direction as all other data, so **older pictures of these files look mirrored**. Pan now follows the mouse, and in low windows, such as 1920 x 1080 at 150 percent, axis labels and the last row of Assembly's parts list stay visible. **Known:** GHOST 2-D refuses metal bodies that are coated all around with magnetic absorber as soon as they are a few wavelengths large, although their results are right: GHOST overestimates their condition number ([reason and tried remedy](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/coated_bodies/README.md)). The Plotting session is asked to fix three older faults: ISAR shows more than the samples support, coherent actions in Datasets get VH and HV wrong when two files store V in opposite directions, and a step of the plot slider can be lost ([details](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/plotting_three_points/README.md))."
@@ -15,7 +15,7 @@
       "session": "FMM investigation, session_01YC27Bx1cWBrmtz5zuRtV9n",
       "area": "GHOST 2-D",
       "branch": "claude/elegant-johnson-glw64q",
-      "doing": "A finished research study of a fast multipole (FMM) backend for the 2-D solver, with findings about the current Compressed solver and RC1. Adds study files only.",
+      "doing": "The 2-D solver: corner meshing, condition estimate of coated bodies, and the study of the fast multipole method (FMM), which stays a study until the owner chooses a version for `main`.",
       "comment": 8013187535
     },
     {
@@ -498,8 +498,8 @@
       "title": "Corner meshing: each panel a fifth of its neighbour next to sharp corners, more accurate with the same number of panels",
       "branch": "claude/elegant-johnson-glw64q",
       "sha": "f675aa629188148143e0ab4bf909ca3d0ac8fdb8",
-      "state": "In review",
-      "next": "The revision solves both points: no body that `main` solves is refused any more, and tapers are now better than on `main`. The full Linux and Windows runs are in progress",
+      "state": "Changes requested",
+      "next": "Both points are solved, and the rest is ready. One kind of body is left that `main` solves and the update refuses: a layer that ends where the impedance of the metal beside it changes ([details and a tried patch](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/UPD-032/README.md))",
       "comment": 8043736385,
       "base": "25c4c1ba3c4177b3a9356ae21d25836f98369a9b"
     },
@@ -586,6 +586,78 @@
       "base": "0ad6f8c3a194cfa315043cd97b6eebb134ab7a3d",
       "merge": "6a799a2c86cb6906f01aa625840a5d667a6f624e",
       "merged_on": "2026-12-24"
+    },
+    {
+      "id": "UPD-039",
+      "area": "Plotting, ISAR",
+      "session": "Plotting tab, session_01YC27Bxm8eTarVBMckuqH9H",
+      "title": "Datasets: files that store V in opposite directions are combined with the right VH and HV",
+      "branch": "claude/great-wozniak-0th2pz",
+      "sha": "65e8d55db429080f9ae850a5901e73ad863b03cf",
+      "state": "In review",
+      "next": "Checks and review are running",
+      "comment": 8043890657,
+      "base": "6a799a2c86cb6906f01aa625840a5d667a6f624e"
+    },
+    {
+      "id": "UPD-040",
+      "area": "Plotting, ISAR",
+      "session": "Plotting tab, session_01YC27Bxm8eTarVBMckuqH9H",
+      "title": "Plot slider: a step is no longer lost when the plot is repainted before it is drawn",
+      "branch": "claude/great-wozniak-0th2pz",
+      "sha": "ec2fd49e0787d2c7912553bb8b986409be78fe12",
+      "state": "In review",
+      "next": "Checks and review are running",
+      "comment": 8043891381,
+      "base": "6a799a2c86cb6906f01aa625840a5d667a6f624e"
+    },
+    {
+      "id": "UPD-041",
+      "area": "Plotting, ISAR",
+      "session": "Plotting tab, session_01YC27Bxm8eTarVBMckuqH9H",
+      "title": "ISAR, Composite: the plot shows and states only the area that the samples support",
+      "branch": "claude/great-wozniak-0th2pz",
+      "sha": "e616c5936e66554ced8f6d5739266dd59223c01d",
+      "state": "In review",
+      "next": "Checks and review are running",
+      "comment": 8043892061,
+      "base": "6a799a2c86cb6906f01aa625840a5d667a6f624e"
+    },
+    {
+      "id": "UPD-042",
+      "area": "Assembly",
+      "session": "Assembly tab, session_01YC27BxKCvi7dcKHknP4FtY",
+      "title": "Assembly, 1 of 2: a wing that the body mesh contains stays visible, and lines no longer fade toward edge-on",
+      "branch": "claude/youthful-gates-63eksi",
+      "sha": "8024508a570a297ce4d98f9714ff40e26c3baed6",
+      "state": "In review",
+      "next": "Checks and review are running",
+      "comment": 8044211523,
+      "base": "6a799a2c86cb6906f01aa625840a5d667a6f624e"
+    },
+    {
+      "id": "UPD-043",
+      "area": "Assembly",
+      "session": "Assembly tab, session_01YC27BxKCvi7dcKHknP4FtY",
+      "title": "Assembly, 2 of 2: estimate the body's response from its surface mesh",
+      "branch": "claude/youthful-gates-63eksi",
+      "sha": "3683bb7d01bd4e696404acce864e00c4f8792647",
+      "state": "In review",
+      "next": "Checks and review are running",
+      "comment": 8044211835,
+      "base": "6a799a2c86cb6906f01aa625840a5d667a6f624e"
+    },
+    {
+      "id": "UPD-044",
+      "area": "Plotting, ISAR",
+      "session": "Plotting tab, session_01YC27Bxm8eTarVBMckuqH9H",
+      "title": "SENTRi import records the direction of V, so VH/HV beside a conic file get the right sign",
+      "branch": "claude/great-wozniak-0th2pz",
+      "sha": "45c99c90cfedd1f4e728dc0ff9c91f0ff63da069",
+      "state": "In review",
+      "next": "Checks and review are running",
+      "comment": 8044426266,
+      "base": "6a799a2c86cb6906f01aa625840a5d667a6f624e"
     }
   ],
   "waiting": [
@@ -594,6 +666,12 @@
       "branch": "claude/eloquent-heisenberg-g6ymmw",
       "sha": "ea2ee9244c2ac75d5c38cd6ecf4e5f4460b3582d",
       "overlap": "Changes the 2-D solver, which BoR, Assembly and cluster runs also call"
+    },
+    {
+      "area": "GHOST 2-D, study of the fast multipole method, `direct` version",
+      "branch": "claude/elegant-johnson-glw64q",
+      "sha": "ee910751d825191bde5a21813dad4a80384ef46a",
+      "overlap": "A study, not for `main`. An independent review is requested, and follows after the open submissions"
     }
   ],
   "handled_comments": [
@@ -664,7 +742,14 @@
     8038717593,
     8039473224,
     8042248443,
-    8043736385
+    8043736385,
+    8043890657,
+    8043891381,
+    8043892061,
+    8044211523,
+    8044211835,
+    8044426266,
+    8044267030
   ],
   "owner_decisions": [
     "UPD-002: FREDDY refuses oblique TE through a magnetic directional layer and explains why (2026-12-23).",
@@ -674,6 +759,8 @@
     "UPD-013: GHOST's body-of-revolution solver keeps the wider azimuth rule, −180 to 180 as well as 0 to 360 (2026-12-24).",
     "UPD-025: the Plotting session may fix the dataset job that can lose its result (answered in that session, 2026-12-24).",
     "GHOST 2-D: the limit of 1e6 for the condition number may be raised, so that bodies coated with magnetic absorber get their result (2026-12-24). Not needed so far: the number itself is overestimated, and the limit stops wrong results elsewhere.",
-    "Plotting: Azimuth vs. Downrange may turn the range axis of GHOST 2-D files, so that it agrees with all other data, with ISAR and with the Time Gate (2026-12-24)."
+    "Plotting: Azimuth vs. Downrange may turn the range axis of GHOST 2-D files, so that it agrees with all other data, with ISAR and with the Time Gate (2026-12-24).",
+    "Plotting: the three older faults (ISAR limits, opposite V directions, slider step) get fixed (2026-12-24).",
+    "Everything goes on this board. The earlier GHOST 2-D board, issue 80, is retired (2026-12-24)."
   ]
 }

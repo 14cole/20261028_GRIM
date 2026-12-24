@@ -3,8 +3,29 @@
 Next to a sharp corner, an open end or a jump of the impedance, each panel is now a fifth of its neighbour instead of half. Every 2-D result on such a body changes a little.
 The owner agreed to the change on 2026-12-24; the answers are in the record of the session that submitted it.
 
-**Result: the gain is real, and two places need another look first:** metal that meets a magnetic layer, and tapered impedances. `tried_fixes.diff` (applies to 1806ba65) solves both. With it the metal bodies below keep
-their full gain.
+**Result: the gain is real. The revision `f675aa62` solves both points of the first review; one kind of body is left** (next section). The sections after it are the first review, of `1806ba65`.
+
+## The revision f675aa62
+
+- **Metal that meets a layer: solved, and better than my patch.** Every body of `contacts.py` that `main` solves gets its result, and the automatic mode is 3 to 230 times more accurate there than on `main`, except on the box coated
+  all around with lossy absorber, where VV gets slightly worse (6.3e-5 to 9.3e-5) and HH better (4.5e-5 to 1.7e-5).
+- **Tapers: solved.** Over the 19 bodies of `tapers.py` the error is 0.43 times that of `main` on average, at most 1.01 times. Of 200 short cards 11 are refused instead of 38, none that `main` solves.
+- Everything else has the same mesh as in `1806ba65`: compared on 180 cases, among them all example files, each with linear and with higher-order elements.
+- Linux: 65 of 66 files, the other one is the known hint about PySide6 with Python 3.11. Windows: all. Recorded results: 2,291 identical, 37 changed by at most 0.4 percent of the peak.
+
+**Left: a layer that ends where the impedance of the metal beside it changes.** `more_layers.py` tries 13 kinds of bodies with random sizes and materials. With the revision, 7 of 32 bodies of two kinds get no result, although `main`
+solves them. The other 172 bodies, of 11 kinds, are fine. A simple example at 3 GHz: a metal slab of 40 x 10 mm, on it a layer of 5 mm from 10 to 30 mm (eps 5-0.1j, mu 5-1j), and 200 ohm on the metal left and right of it:
+
+| | `main` | f675aa62 | with `layer_end_jump.diff` |
+|---|---|---|---|
+| Condition number | 4.3e4 | **no result**, 1.4e6 | 5.2e4 |
+
+The reason: a square end of a layer on flat metal has no singularity of its own, so `_sharp_vertices` does not mark it as a layer's end. The jump of the impedance is then graded by fifths, also with linear panels. My first patch
+had the same gap.
+
+`layer_end_jump.diff` (applies to f675aa62) remembers these ends and treats a jump there as a layer's end. All 32 bodies are solved, with the condition numbers of `main`, and so are 81 others of all kinds. The meshes of the 180 cases stay
+the same, and the tests of the corner meshing pass. Against hand-graded cubic elements the error on 17 of these bodies is 0.03 to 1.08 times that of `main`. Fifths would be up to 20 times better still, but there the condition limit stands in
+the way, also with the corrected estimate for coated bodies.
 
 ## Closer to the truth? An independent solution says yes
 

@@ -88,7 +88,7 @@ def by_hand(parts, dielectric, f, per_wavelength, ratio, smallest=1e-7):
     index = {row.split()[0]: abs((complex(*map(float, row.split()[1:3])) * complex(*map(float, row.split()[3:5]))) ** .5) for row in dielectric.split('\n')}
     drawn = []
     for properties, points in parts:
-        kind, _, _, *media = properties.split()
+        kind, _, law, *media = properties.split()
         step = C0 / f / max(index.get(m, 1) for m in media) / per_wavelength
         path = []
         for a, b in zip(np.asarray(points[:-1], float), np.asarray(points[1:], float)):
@@ -99,7 +99,7 @@ def by_hand(parts, dielectric, f, per_wavelength, ratio, smallest=1e-7):
             low, high = ladder[-1], length - ladder[-1]
             count = max(1, int(np.ceil((high - low) / step)))
             path += [tuple(a + (b - a) * t / length) for t in (*ladder, *(low + (high - low) * i / count for i in range(1, count)), *(length - d for d in ladder[:0:-1]))]
-        drawn.append((' '.join((kind, '1', '0', *media)), path + [tuple(points[-1])]))
+        drawn.append((' '.join((kind, '1', law, *media)), path + [tuple(points[-1])]))
     return drawn
 
 

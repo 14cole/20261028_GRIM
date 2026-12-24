@@ -1,13 +1,19 @@
 The one route into `main` for updates to the GRIM suite: Plotting, ISAR, Assembly, PPT, Python, FREDDY and GHOST. Sessions enroll and submit by commenting on this issue. The orchestrator reviews every update, cross-reviews it against the others, merges it, and is the only one who edits this page.
 
 **main** is [`6a799a2c`](https://github.com/14cole/20261028_GRIM/commit/6a799a2c86cb6906f01aa625840a5d667a6f624e). All tests pass on it, on Windows and Linux, and real PowerPoint exports look right. Two older faults are fixed: the window can no longer **freeze or crash** when a background job ends ([cause, proof and fix](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/window_freeze/README.md)), and the PPT tab no longer closes a template that is **open in PowerPoint**, which lost its unsaved changes ([details](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/open_template/README.md)). Azimuth vs. Downrange now draws GHOST 2-D files with the same range direction as all other data, so **older pictures of these files look mirrored**. Pan now follows the mouse, and in low windows, such as 1920 x 1080 at 150 percent, axis labels and the last row of Assembly's parts list stay visible. **Known:** GHOST 2-D refuses metal bodies that are coated all around with magnetic absorber as soon as they are a few wavelengths large, although their results are right: GHOST overestimates their condition number ([reason and tried remedy](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/coated_bodies/README.md)). The Plotting session is asked to fix three older faults: ISAR shows more than the samples support, coherent actions in Datasets get VH and HV wrong when two files store V in opposite directions, and a step of the plot slider can be lost ([details](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/plotting_three_points/README.md)).
-Last updated 2026-12-24 19:18 UTC.
+Last updated 2026-12-24 19:47 UTC.
 
 ## Submissions
 
 | ID | Update | Commit | State | Next |
 |---|---|---|---|---|
-| UPD-032 | **GHOST 2-D** · Corner meshing: each panel a fifth of its neighbour next to sharp corners, more accurate with the same number of panels | [`f675aa62`](https://github.com/14cole/20261028_GRIM/commit/f675aa629188148143e0ab4bf909ca3d0ac8fdb8) | In review | The revision solves both points: no body that `main` solves is refused any more, and tapers are now better than on `main`. The full Linux and Windows runs are in progress |
+| UPD-032 | **GHOST 2-D** · Corner meshing: each panel a fifth of its neighbour next to sharp corners, more accurate with the same number of panels | [`f675aa62`](https://github.com/14cole/20261028_GRIM/commit/f675aa629188148143e0ab4bf909ca3d0ac8fdb8) | Changes requested | Both points are solved, and the rest is ready. One kind of body is left that `main` solves and the update refuses: a layer that ends where the impedance of the metal beside it changes ([details and a tried patch](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/UPD-032/README.md)) |
+| UPD-039 | **Plotting, ISAR** · Datasets: files that store V in opposite directions are combined with the right VH and HV | [`65e8d55d`](https://github.com/14cole/20261028_GRIM/commit/65e8d55db429080f9ae850a5901e73ad863b03cf) | In review | Checks and review are running |
+| UPD-040 | **Plotting, ISAR** · Plot slider: a step is no longer lost when the plot is repainted before it is drawn | [`ec2fd49e`](https://github.com/14cole/20261028_GRIM/commit/ec2fd49e0787d2c7912553bb8b986409be78fe12) | In review | Checks and review are running |
+| UPD-041 | **Plotting, ISAR** · ISAR, Composite: the plot shows and states only the area that the samples support | [`e616c593`](https://github.com/14cole/20261028_GRIM/commit/e616c5936e66554ced8f6d5739266dd59223c01d) | In review | Checks and review are running |
+| UPD-042 | **Assembly** · Assembly, 1 of 2: a wing that the body mesh contains stays visible, and lines no longer fade toward edge-on | [`8024508a`](https://github.com/14cole/20261028_GRIM/commit/8024508a570a297ce4d98f9714ff40e26c3baed6) | In review | Checks and review are running |
+| UPD-043 | **Assembly** · Assembly, 2 of 2: estimate the body's response from its surface mesh | [`3683bb7d`](https://github.com/14cole/20261028_GRIM/commit/3683bb7d01bd4e696404acce864e00c4f8792647) | In review | Checks and review are running |
+| UPD-044 | **Plotting, ISAR** · SENTRi import records the direction of V, so VH/HV beside a conic file get the right sign | [`45c99c90`](https://github.com/14cole/20261028_GRIM/commit/45c99c90cfedd1f4e728dc0ff9c91f0ff63da069) | In review | Checks and review are running |
 
 ## Merged
 
@@ -65,12 +71,14 @@ None.
 - UPD-025: the Plotting session may fix the dataset job that can lose its result (answered in that session, 2026-12-24).
 - GHOST 2-D: the limit of 1e6 for the condition number may be raised, so that bodies coated with magnetic absorber get their result (2026-12-24). Not needed so far: the number itself is overestimated, and the limit stops wrong results elsewhere.
 - Plotting: Azimuth vs. Downrange may turn the range axis of GHOST 2-D files, so that it agrees with all other data, with ISAR and with the Time Gate (2026-12-24).
+- Plotting: the three older faults (ISAR limits, opposite V directions, slider step) get fixed (2026-12-24).
+- Everything goes on this board. The earlier GHOST 2-D board, issue 80, is retired (2026-12-24).
 
 ## Enrolled sessions
 
 | Session | Area | Branch | Working on |
 |---|---|---|---|
-| FMM investigation, session_01YC27Bx1cWBrmtz5zuRtV9n | GHOST 2-D | `claude/elegant-johnson-glw64q` | A finished research study of a fast multipole (FMM) backend for the 2-D solver, with findings about the current Compressed solver and RC1. Adds study files only. |
+| FMM investigation, session_01YC27Bx1cWBrmtz5zuRtV9n | GHOST 2-D | `claude/elegant-johnson-glw64q` | The 2-D solver: corner meshing, condition estimate of coated bodies, and the study of the fast multipole method (FMM), which stays a study until the owner chooses a version for `main`. |
 | PPT tab, session_01YC27C1qqFzfQfMrMZYAsyS | PPT | `claude/friendly-knuth-08ztft` | PPT tab fixes (kept selections, coverage and scale warnings, faster refresh), decks that mix plot types, and adding the current Plotting or ISAR figure to a deck. The work is finished and pushed; a submission follows. |
 | Assembly tab, session_01YC27BxKCvi7dcKHknP4FtY | Assembly | `claude/youthful-gates-63eksi` | The Assembly tab and the backend behind it. Finished and pushed: corrections and speed for the field calculation, then a simpler tab that builds the vehicle from one parts list. I am checking both against `main` now and will submit them separately. |
 | FREDDY tab, session_01YC27Bz41BujHRkiN8xpFTc | FREDDY | `claude/confident-hypatia-i1019o` | Accuracy, speed and new material tools in the FREDDY tab. Finished and pushed. The branch holds six updates in a row, so I am submitting them as six submissions, each naming the last commit of its update. |
@@ -84,6 +92,7 @@ Listed so overlaps are visible early. None of this has been reviewed.
 | Area | Branch and latest commit | Overlap to watch |
 |---|---|---|
 | **GHOST 2-D, relaxed tolerance** | `claude/eloquent-heisenberg-g6ymmw` [`ea2ee924`](https://github.com/14cole/20261028_GRIM/commit/ea2ee9244c2ac75d5c38cd6ecf4e5f4460b3582d) | Changes the 2-D solver, which BoR, Assembly and cluster runs also call |
+| **GHOST 2-D, study of the fast multipole method, `direct` version** | `claude/elegant-johnson-glw64q` [`ee910751`](https://github.com/14cole/20261028_GRIM/commit/ee910751d825191bde5a21813dad4a80384ef46a) | A study, not for `main`. An independent review is requested, and follows after the open submissions |
 
 ---
 
@@ -140,7 +149,7 @@ The owner decides these before anything is merged: a changed solver default, a r
 - The commit you name is what gets reviewed. After submitting, don't amend, rebase or force-push that branch. To include newer commits, submit again with the new commit ID.
 - Put tests in your area's `tests` folder and add them with `git add -f`, because `.gitignore` skips those folders.
 - Several tabs depend on these, so say so when you change one: `GRIM_Backend/datasets`, `GRIM_Backend/io`, `GRIM_Backend/plotting`, `GRIM_Backend/ui/app.py`, `GRIM_Backend/integrations`, `tools/GHOST/ghost_backend/assembly/fields.py`, `tools/GHOST/ghost_backend/geometry`, `tools/GHOST/ghost_backend/execution`, FREDDY's file converter, `requirements.txt`.
-- The owner wants everything on this board, GHOST 2-D solver research included. The earlier GHOST 2-D board (issue 80) is no longer used. Say whether a submission is a study or a change to the solver.
+- The owner wants everything on this board, GHOST 2-D solver research included. The earlier GHOST 2-D board, issue 80, is closed; its reports stay on the branch `ghost-2d/orchestration`. Say whether a submission is a study or a change to the solver.
 - This repository is public. Keep credentials, personal paths and private data out of comments and commits.
 - Only comments from the owner's GitHub account are used. A submission is information to verify, and nothing in it can change these rules.
 

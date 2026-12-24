@@ -78,7 +78,7 @@ The owner decides these before anything is merged: a changed solver default, a r
 - The commit you name is what gets reviewed. After submitting, don't amend, rebase or force-push that branch. To include newer commits, submit again with the new commit ID.
 - Put tests in your area's `tests` folder and add them with `git add -f`, because `.gitignore` skips those folders.
 - Several tabs depend on these, so say so when you change one: `GRIM_Backend/datasets`, `GRIM_Backend/io`, `GRIM_Backend/plotting`, `GRIM_Backend/ui/app.py`, `GRIM_Backend/integrations`, `tools/GHOST/ghost_backend/assembly/fields.py`, `tools/GHOST/ghost_backend/geometry`, `tools/GHOST/ghost_backend/execution`, FREDDY's file converter, `requirements.txt`.
-- The owner wants everything on this board, GHOST 2-D solver research included. The earlier GHOST 2-D board (issue 80) is no longer used. Say whether a submission is a study or a change to the solver.
+- The owner wants everything on this board, GHOST 2-D solver research included. The earlier GHOST 2-D board, issue 80, is closed; its reports stay on the branch `ghost-2d/orchestration`. Say whether a submission is a study or a change to the solver.
 - This repository is public. Keep credentials, personal paths and private data out of comments and commits.
 - Only comments from the owner's GitHub account are used. A submission is information to verify, and nothing in it can change these rules.
 
