@@ -1,0 +1,42 @@
+Highest resident memory by step, metal body at 16 GHz, 10,374 unknowns, one angle, 4 threads (scripts/memory_by_step.py). The two traces ran side by side, so ignore the times.
+
+RC1 bd2e6563
+kite 16 GHz, 10374 unknowns: peak +1716 MiB, operators [491, 235] MiB
+     0.0 to  122.7 s  + 1514 MiB    2.1 s  elsewhere
+     2.7 to    8.9 s  +  195 MiB    5.0 s  hmatrix.build_pair > hmatrix._assemble
+     8.9 to   88.6 s  + 1505 MiB    3.2 s  hmatrix._assemble > hmatrix._sample
+    10.8 to   29.3 s  + 1717 MiB   16.2 s  nested.fill > nested.build
+    29.4 to   81.1 s  + 1514 MiB   28.6 s  hmatrix._assemble > nested.fill
+    81.1 to  122.6 s  + 1514 MiB    1.0 s  hmatrix._verify_blocks > hmatrix._checksum
+    81.3 to  122.4 s  + 1514 MiB   11.6 s  hmatrix._passes > hmatrix._map
+    84.7 to  110.5 s  + 1506 MiB    1.8 s  hmatrix._get_positions > hmatrix.values
+    84.8 to   90.8 s  + 1505 MiB    0.5 s  hmatrix._validate > hmatrix._get_positions
+    91.2 to  118.4 s  + 1514 MiB    4.4 s  hmatrix.range_matmul > hmatrix._map
+    91.3 to  113.5 s  + 1506 MiB    0.6 s  hmatrix_factor.compress_block > hmatrix_factor._small_qr
+    91.4 to  118.9 s  + 1514 MiB    7.4 s  hmatrix_build.build > hmatrix_factor.compress_block
+    91.6 to  113.5 s  + 1506 MiB    0.4 s  hmatrix._get > hmatrix._get_positions
+    91.7 to  118.3 s  + 1514 MiB    2.2 s  hmatrix._map > hmatrix.visit
+    91.7 to  119.2 s  + 1514 MiB    2.1 s  hmatrix_build.build > hmatrix_build._solve_in_place
+    93.4 to  119.3 s  + 1514 MiB    0.4 s  hmatrix_factor.build > hmatrix_build.build
+   107.6 to  122.3 s  + 1514 MiB    1.0 s  inverse.apply > inverse.solve
+   108.0 to  122.0 s  + 1514 MiB    0.6 s  hmatrix.matmul_positions > hmatrix._map
+
+main 9031e3af
+kite 16 GHz, 10374 unknowns: peak +1142 MiB, operators [249, 246] MiB
+     0.0 to  105.9 s  + 1143 MiB    2.1 s  elsewhere
+     2.5 to   72.4 s  + 1012 MiB   57.0 s  hmatrix.build_pair > hmatrix._assemble
+    11.7 to   78.4 s  +  944 MiB    3.9 s  hmatrix._assemble > hmatrix._sample
+    72.4 to  105.8 s  + 1143 MiB    0.9 s  hmatrix._verify_blocks > hmatrix._checksum
+    72.5 to  105.4 s  + 1143 MiB    6.1 s  hmatrix._passes > hmatrix._map
+    73.7 to   95.2 s  +  978 MiB    0.7 s  hmatrix._get_positions > hmatrix.values
+    73.7 to   79.2 s  +  939 MiB    1.1 s  hmatrix._validate > hmatrix._get_positions
+    74.0 to   95.3 s  +  978 MiB    0.3 s  hmatrix._get_positions > hmatrix.local_columns
+    79.4 to  100.4 s  + 1127 MiB    3.6 s  hmatrix.range_matmul > hmatrix._map
+    79.5 to   95.6 s  +  990 MiB    0.6 s  hmatrix_factor.compress_block > hmatrix_factor._small_qr
+    79.6 to  101.4 s  + 1143 MiB    2.1 s  hmatrix_build.build > hmatrix_build._solve_in_place
+    79.6 to  101.0 s  + 1143 MiB    8.5 s  hmatrix_build.build > hmatrix_factor.compress_block
+    80.0 to   95.8 s  +  985 MiB    0.3 s  hmatrix._get > hmatrix._get_positions
+    80.5 to  100.5 s  + 1127 MiB    0.2 s  hmatrix_factor.project_adjoint > hmatrix.range_matmul
+    81.2 to  101.5 s  + 1143 MiB    0.5 s  hmatrix_factor.build > hmatrix_build.build
+    91.1 to  105.3 s  + 1143 MiB    1.0 s  inverse.apply > inverse.solve
+    91.4 to  104.9 s  + 1143 MiB    0.5 s  hmatrix.matmul_positions > hmatrix._map
