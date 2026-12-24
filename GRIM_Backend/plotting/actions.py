@@ -733,6 +733,9 @@ class PlotOpsMixin(PlotMarkersMixin, PlotSliderMixin, DatasetPlotStyleMixin):
         else:
             labels = [f"{value:g}" for value in labels_values]
         ax.set_thetagrids(tick_degrees, labels=labels)
+        # Matplotlib places the y label without regard to these labels, so it
+        # would lie across the one at the left. Longer labels need more room.
+        ax.yaxis.labelpad = 15 + 3 * max(map(len, labels), default=0)
 
     def _apply_polar_zero_direction(self) -> None:
         axes = self.plot_axes or [self.plot_ax]
@@ -1969,8 +1972,6 @@ class PlotOpsMixin(PlotMarkersMixin, PlotSliderMixin, DatasetPlotStyleMixin):
                 "canvas": event.canvas,
                 "x0": float(x0),
                 "y0": float(y0),
-                "xlim0": (float(xmin), float(xmax)),
-                "ylim0": (float(ymin), float(ymax)),
             }
             return
         if button is not MouseButton.LEFT:
@@ -2037,13 +2038,19 @@ class PlotOpsMixin(PlotMarkersMixin, PlotSliderMixin, DatasetPlotStyleMixin):
             ax = pan_drag.get("ax")
             if ax is None or getattr(event, "inaxes", None) is not ax:
                 return
-            # Bring the grabbed point back under the mouse. The event's own data
-            # coordinates can't tell how far it is: every step moves the axes.
-            x1, y1 = ax.transAxes.inverted().transform((event.x, event.y))
-            width, height = np.diff(pan_drag["xlim0"])[0], np.diff(pan_drag["ylim0"])[0]
-            xmin, ymin = pan_drag["x0"] - x1 * width, pan_drag["y0"] - y1 * height
-            ax.set_xlim(xmin, xmin + width)
-            ax.set_ylim(ymin, ymin + height)
+            x1 = getattr(event, "xdata", None)
+            y1 = getattr(event, "ydata", None)
+            if x1 is None or y1 is None or not np.isfinite(x1) or not np.isfinite(y1):
+                return
+
+            # The mouse is read with the axes as the last step left them, so
+            # this is the way that is still missing, not the whole way.
+            dx = float(x1) - float(pan_drag["x0"])
+            dy = float(y1) - float(pan_drag["y0"])
+            xmin, xmax = ax.get_xlim()
+            ymin, ymax = ax.get_ylim()
+            ax.set_xlim(float(xmin) - dx, float(xmax) - dx)
+            ax.set_ylim(float(ymin) - dy, float(ymax) - dy)
             event.canvas.draw_idle()
             return
 
