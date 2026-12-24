@@ -66,7 +66,7 @@ class Presentation:
         self.PageSetup = SimpleNamespace(SlideWidth=960.0, SlideHeight=540.0)
         self.Slides = Slides()
         self.Slides.extend(Slide(self.Slides, name) for name in ("example 1", "example 2"))
-        layouts = Items(SimpleNamespace(Name=name) for name in office.layouts)
+        layouts = Items(SimpleNamespace(Name=name, Shapes=SimpleNamespace(**office.title)) for name in office.layouts)
         master = SimpleNamespace(Name="GRIM Report Master", CustomLayouts=layouts)
         self.Designs = Items([SimpleNamespace(Name="Design", SlideMaster=master)])
 
@@ -97,6 +97,7 @@ class Presentations(Items):
 
 class PowerPoint:
     layouts = ("GRIM Azimuth 3x2", "GRIM Frequency Sweep")
+    title = {}      # the layouts have no title placeholder
 
     def __init__(self):
         self.opened, self.file_was_there, self.fault = [], [], ""
@@ -171,6 +172,20 @@ class OpenTemplateTests(unittest.TestCase):
         self.assertIn("PowerPoint is available.", self.tab.status_label.text())
         self.assert_users_template_is_untouched()
         self.assert_copy_was_used(self.scratch)
+
+    def test_check_tells_if_the_plots_would_cover_the_title(self):
+        # Left, top, width and height in points. GRIM's legend starts at 75.6.
+        for name, place, covered in (("above", (36, 10, 888, 64), False), ("Office Theme", (66, 28.75, 828, 104.4), True),
+                                     ("below the plots", (36, 510, 888, 25), False), ("at the side", (0, 20, 50, 500), False)):
+            self.office.title = {"Title": SimpleNamespace(**dict(zip(("Left", "Top", "Width", "Height"), place)))}
+            with self.subTest(name):
+                self.run_job(self.tab._check_presentation)
+                shown = self.tab.status_label.text()
+                self.assertIn("PowerPoint is available.", shown)
+                self.assertEqual("would cover part of the title box" in shown, covered, shown)
+        self.office.title = {"Title": SimpleNamespace(Left=66, Top=28.75, Width=828, Height=104.4)}
+        self.run_job(self.tab._check_presentation)
+        self.assertIn("start 1.05 in from the top, and the box reaches down to 1.85 in", self.tab.status_label.text())
 
     def test_check_that_finds_a_fault(self):
         self.office.layouts = ()
