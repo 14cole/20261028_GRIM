@@ -1,7 +1,8 @@
 # Checks of submitted updates on the platform the suite is made for.
 # Lives only on the orchestration branch. It runs when orchestration/windows_run.json changes, and that file
 # names the versions and the parts to run, and with "only" single test files. The version names are explained in
-# orchestration/checks/checkout.py. "python" and "swap" (packages to install over the pinned ones) are optional.
+# orchestration/checks/checkout.py. "python", "swap" (packages to install over the pinned ones)
+# and "repeat" (rounds) are optional.
 name: Orchestration checks on Windows
 on:
   push:
@@ -50,7 +51,7 @@ jobs:
       - run: python -m pip install --quiet -r ../version/requirements.txt
       - if: matrix.swap
         run: python -m pip install --quiet ${{ matrix.swap }}
-      - run: python orchestration/checks/run.py ../version results --${{ matrix.part }} --only=${{ needs.plan.outputs.only }}
+      - run: python orchestration/checks/run.py ../version results --${{ matrix.part }} --only=${{ needs.plan.outputs.only }} --repeat ${{ matrix.repeat || 1 }}
       - uses: actions/upload-artifact@v4
         if: always()
         with:

@@ -1,10 +1,11 @@
 #!/usr/bin/env python3
 """Run every test file and every probe against a checkout.
 
-    python run.py CHECKOUT OUTPUT_FOLDER [--jobs 4] [--only NAME,...] [--tests | --probes]
+    python run.py CHECKOUT OUTPUT_FOLDER [--jobs 4] [--only NAME,...] [--repeat N] [--tests | --probes]
 
 Each file runs in its own process, several at once. Results go to
-OUTPUT_FOLDER/tests/*.json and OUTPUT_FOLDER/probes/*.{json,npz}.
+OUTPUT_FOLDER/tests/*.json and OUTPUT_FOLDER/probes/*.{json,npz}, and those of a second and later round to
+OUTPUT_FOLDER/round2 and so on.
 """
 import argparse
 import concurrent.futures
@@ -69,12 +70,14 @@ def main():
     parser.add_argument('--jobs', type=int, default=os.cpu_count())
     parser.add_argument('--limit', type=int, default=900)
     parser.add_argument('--only', default='')
+    parser.add_argument('--repeat', type=int, default=1, help='rounds, to catch a fault that comes and goes')
     parser.add_argument('--tests', action='store_true')
     parser.add_argument('--probes', action='store_true')
     args = parser.parse_args()
     sys.stdout.reconfigure(encoding='utf-8', errors='replace')
     tree, out = args.checkout.resolve(), args.output.resolve()
-    jobs, start, bad, failed = jobs_for(tree, out, args), time.time(), [], []
+    jobs = [job for n in range(args.repeat) for job in jobs_for(tree, out / f'round{n + 1}' if n else out, args)]
+    start, bad, failed = time.time(), [], []
     if not jobs:
         raise SystemExit('nothing to run')
     with concurrent.futures.ThreadPoolExecutor(args.jobs) as pool:

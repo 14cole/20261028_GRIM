@@ -1,5 +1,5 @@
 {
- "suite": {"version": ["main"], "part": ["probes"], "python": ["3.11", "3.12"], "swap": ["", "PySide6==6.11.3", "PySide6==6.12.1"]},
+ "suite": {"version": ["main", "UPD-012"], "part": ["probes"], "repeat": [12]},
  "ghost": {"version": []},
- "only": "environment"
+ "only": "ppt"
 }
