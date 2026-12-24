@@ -1112,12 +1112,14 @@ for a capacitive skin, is below 30 dB over the body length `L`.
 #### Checks and limits
 
 Neighboring triangles are first turned to face the same side, and every closed part is
-turned outward by its volume. Where a sheet is drawn with both of its sides, each returns,
-and its rim is the edge of a half plane. A strip narrower than 1e-4 of the body size takes
-the normal of the skin along its long side: CAD programs write triangles with next to no
-height, whose own normal is rounding noise, and a rounding that small is a sharp edge. The
-mesh is called too coarse where the turn goes on from facet to facet by up to 50 degrees
-and their distance from the circle through them reaches 1/16 wavelength on 5% of the skin;
+turned outward by its volume. A build does the same with its surface mesh (`outside` in
+`geometry/orientation.py`), so that both take the same side of the skin as the outer
+one. Where a sheet is drawn with both of its sides, each returns, and its rim is the
+edge of a half plane. A strip narrower than 1e-4 of the body size takes the normal of
+the skin along its long side: CAD programs write triangles with next to no height, whose
+own normal is rounding noise, and a rounding that small is a sharp edge. The mesh is
+called too coarse where the turn goes on from facet to facet by up to 50 degrees and
+their distance from the circle through them reaches 1/16 wavelength on 5% of the skin;
 facets that the body really has cannot be told apart from that.
 
 Triangles with the whole body behind their plane are never hidden. The others are cut to at

@@ -135,6 +135,10 @@ class TriangleSurface:
     CAD programs write triangles without area where a corner lies on another face's
     side. They have no direction and add no surface, so ``triangles`` leaves them out.
     The topology report counts them, because they join the sides of their neighbors.
+
+    Closed pieces that are drawn inside out are turned, so their normals point outward.
+    ``flip_normals`` is for open pieces, which cannot tell which side is out.
+    ``turned_count`` is the number of triangles that no longer face the way they were drawn.
     """
 
     def __init__(self, triangles, *, flip_normals=False):
@@ -143,6 +147,11 @@ class TriangleSurface:
             raise ValueError("triangles must have shape (n, 3, 3).")
         if len(self.triangles) == 0 or not np.all(np.isfinite(self.triangles)):
             raise ValueError("triangle surface must be finite and nonempty.")
+        turn = self._turned_outward(self.triangles, bool(flip_normals))
+        self.turned_count = int(np.count_nonzero(turn))
+        if turn.any():
+            self.triangles = self.triangles.copy()
+            self.triangles[turn] = self.triangles[turn][:, ::-1]
         raw = np.cross(
             self.triangles[:, 1] - self.triangles[:, 0],
             self.triangles[:, 2] - self.triangles[:, 0],
@@ -156,13 +165,40 @@ class TriangleSurface:
             raise ValueError("No triangle of the surface has an area.")
         if not solid.all():
             self.triangles, raw, magnitude = self.triangles[solid], raw[solid], magnitude[solid]
-        sign = -1.0 if bool(flip_normals) else 1.0
-        self.face_normals = sign * raw / magnitude[:, None]
+        self.face_normals = raw / magnitude[:, None]
         self.centroids = np.mean(self.triangles, axis=1)
         from scipy.spatial import cKDTree
         self._centroid_tree = cKDTree(self.centroids)
         self._box_tree = TriangleTree(self.triangles)
         self._topology_report = None
+
+    @staticmethod
+    def _turned_outward(triangles, flip):
+        """Which triangles to turn for normals that point outward."""
+        from ghost_backend.geometry.orientation import outside, same_corners, welded
+
+        turn = np.full(len(triangles), flip)
+        size = float(np.ptp(triangles.reshape(-1, 3), axis=0).max())
+        corner = welded(triangles, size)
+        sliver = ((corner[:, 0] == corner[:, 1]) | (corner[:, 1] == corner[:, 2])
+                  | (corner[:, 2] == corner[:, 0]))
+        whole = np.flatnonzero(~sliver)
+        if not len(whole):
+            return turn
+        # What is drawn twice turns with the first one of its kind.
+        number, way = same_corners(corner[whole])
+        first, kind = np.unique(2 * number + way, return_index=True, return_inverse=True)[1:]
+        once = whole[first]
+        try:
+            found = outside(triangles[once], corner[once], flip_open=flip)
+        except ValueError:          # no side is out: leave it as drawn, for the report
+            return turn
+        turn[whole] = found.turn[kind.ravel()]
+        # Slivers thinner than the joining distance turn with a neighbor.
+        near = np.full(corner.max() + 1, flip)
+        near[corner[whole]] = turn[whole][:, None]
+        turn[sliver] = near[corner[sliver, 0]]
+        return turn
 
     @property
     def topology_report(self):

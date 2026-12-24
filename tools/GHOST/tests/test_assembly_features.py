@@ -271,6 +271,81 @@ class BuildFiles(Files):
         return load(plan.features_only_output_path)
 
 
+class SurfaceOutside(BuildFiles):
+    """A build counts the outer side of the body mesh, however its triangles are drawn."""
+
+    def setUp(self):
+        super().setUp()
+        self.base = self.body("body.grim", np.arange(0.0, 360.0, 30.0))
+        self.pod = 0.3 * box() + [0.6, 0.0, 0.0]        # a closed piece beside the body
+        self.top = self.pod[..., 2].max()
+        self.seam_on_the_pod()
+
+    def seam_on_the_pod(self, up=1):
+        write_lines(self.dir / "lines.csv", [
+            ["pod", "seam", 1, 0.6, -0.05, self.top, 0.6, 0.05, self.top, 0, 0, up, 0, 0, up]])
+
+    def built(self, pod, **options):
+        write_stl(self.dir / "box.stl", np.concatenate([box(), pod]))
+        plan = self.plan(self.base, **options)
+        return amplitude(self.features(plan)), plan
+
+    def said(self, plan):
+        return [text for text in map(str, plan.validation_warnings)
+                if "triangles of the surface mesh" in text or "orientation" in text or "wind" in text
+                or "wound" in text]
+
+    def test_closed_pieces_are_turned_outward(self):
+        clean, plan = self.built(self.pod)
+        self.assertGreater(np.abs(clean).max(), 0.0)
+        self.assertEqual(self.said(plan), [])
+        one = self.pod.copy()
+        one[3] = one[3, ::-1]
+        for name, pod, flip, turned in (
+                ("a reversed piece", self.pod[:, ::-1], False, 12),
+                ("one reversed triangle", one, False, 1),
+                ("a piece drawn twice", np.concatenate([self.pod[:, ::-1]] * 2), False, 24),
+                ("all of it reversed, and flipped", self.pod[:, ::-1], True, 12),
+                ("flipped for nothing", self.pod, True, 0)):
+            with self.subTest(name):
+                found, plan = self.built(pod, flip_surface_normals=flip)
+                np.testing.assert_allclose(found, clean, atol=1e-12)
+                notes = self.said(plan)
+                self.assertEqual(len(notes), bool(turned), notes)
+                if turned:
+                    self.assertTrue(notes[0].startswith(f"{turned} of the "), notes)
+                    self.assertIn(notes[0], plan.record_notes)       # nothing to check
+
+    def test_an_open_piece_goes_by_its_drawing(self):
+        clean, _plan = self.built(self.pod)
+        below = self.pod[..., 2].max(axis=1) < self.top - 1e-9
+        hole = self.pod[~below]                          # its bottom is open
+        self.assertLess(len(hole), len(self.pod))
+        np.testing.assert_allclose(self.built(hole)[0], clean, atol=1e-3)
+        with self.assertRaisesRegex(ValueError, "not an outward skin normal"):
+            self.built(hole[:, ::-1])
+        found, _plan = self.built(hole[:, ::-1], flip_surface_normals=True)
+        np.testing.assert_allclose(found, clean, atol=1e-3)
+
+    def test_slivers_turn_with_their_neighbors(self):
+        """A sliver thinner than the distance at which corners are joined."""
+        cut = box()
+        a, b, c = cut[0]
+        near = a + 1e-7 * (b - a)
+        cut = np.concatenate([[[a, near, c], [near, b, c]], cut[1:]])
+        whole = TriangleSurface(cut)
+        self.assertEqual((len(whole.triangles), whole.turned_count), (13, 0))
+        turned = TriangleSurface(cut[:, ::-1])
+        self.assertEqual(turned.turned_count, 13)
+        np.testing.assert_allclose(turned.face_normals, whole.face_normals, atol=1e-7)
+
+    def test_a_normal_that_points_into_the_body_is_refused(self):
+        self.seam_on_the_pod(up=-1)
+        for pod in (self.pod, self.pod[:, ::-1]):
+            with self.assertRaisesRegex(ValueError, "not an outward skin normal"):
+                self.built(pod)
+
+
 class Wings(BuildFiles):
     """Wings added by the same plan as the points and lines."""
 

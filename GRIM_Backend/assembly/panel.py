@@ -1366,7 +1366,8 @@ if GUI_AVAILABLE:
             body_form.setRowWrapPolicy(QFormLayout.RowWrapPolicy.WrapLongRows)
             self.body_more_section.addWidget(body_more)
             self.flip_normals.setToolTip(
-                "For a mesh whose triangles face inward."
+                "For a mesh with holes whose triangles face inward. Closed pieces are "
+                "turned the right way on their own."
             )
             body_form.addRow(self.flip_normals)
             binding_box = QWidget(body_group)

@@ -23,6 +23,9 @@ import numpy as np
 from ghost_backend.assembly import coated_skin
 from ghost_backend.assembly.line_expansion import C0, _pol_unit_vectors
 from ghost_backend.geometry.frames import UNIT_SCALE, to_axis_frame
+from ghost_backend.geometry.orientation import (
+    drawn_once, neighbors, outside, welded,
+)
 
 SCHEMA = "ghost.assembly.mesh-estimate.v1"
 # One of the keys every GRIM writer keeps, so the assembled vehicle carries it too.
@@ -64,89 +67,9 @@ _MAX_FAN = 0.5
 _HALVINGS = 3
 
 
-def _welded(triangles, extent):
-    """Vertex number of every corner, with vertices closer than 1e-6 extents joined."""
-    from scipy.sparse import coo_matrix
-    from scipy.sparse.csgraph import connected_components
-    from scipy.spatial import cKDTree
-
-    points, corner = np.unique(triangles.reshape(-1, 3), axis=0, return_inverse=True)
-    pairs = cKDTree(points).query_pairs(1e-6 * extent, output_type="ndarray")
-    if len(pairs):
-        links = coo_matrix((np.ones(len(pairs)), pairs.T), shape=(len(points),) * 2)
-        corner = connected_components(links, directed=False)[1][corner.ravel()]
-    return corner.reshape(-1, 3)
-
-
 def _stop_if(cancel_check):
     if cancel_check is not None and cancel_check():
         raise InterruptedError("Mesh estimate canceled; existing file kept.")
-
-
-def _same_corners(corner):
-    """A number for each set of three corners, and which way round a triangle takes them."""
-    number = np.unique(np.sort(corner, axis=1), axis=0, return_inverse=True)[1].ravel()
-    return number, np.count_nonzero(corner < corner[:, [1, 2, 0]], axis=1) == 2
-
-
-def _drawn_once(corner):
-    """The first of all triangles with the same corners and the same outer side."""
-    number, way = _same_corners(corner)
-    first = np.zeros(len(corner), bool)
-    first[np.unique(2 * number + way, return_index=True)[1]] = True
-    return first
-
-
-def _neighbors(corner):
-    """Triangle sides that meet in pairs, and those that meet nothing.
-
-    A side is numbered 3 * triangle + its first corner. Where a sheet is drawn with both
-    of its sides, four meet, and each side of the sheet goes on in itself.
-    """
-    begin, end = corner.ravel(), corner[:, [1, 2, 0]].ravel()
-    low, high = np.minimum(begin, end), np.maximum(begin, end)
-    order = np.lexsort((high, low))
-    start = np.flatnonzero(np.diff(low[order], prepend=-1) | np.diff(high[order], prepend=-1))
-    count = np.diff(start, append=len(order))
-    pair = start[count == 2]
-    first, second = order[pair], order[pair + 1]
-    four = order[start[count == 4][:, None] + np.arange(4)]
-    if len(four):
-        number = _same_corners(corner)[0][four // 3]
-        by = np.lexsort((begin[four], number), axis=1)
-        four, number = (np.take_along_axis(value, by, axis=1) for value in (four, number))
-        ways = begin[four]
-        four = four[(number[:, 0] == number[:, 1]) & (number[:, 2] == number[:, 3])
-                    & (ways[:, 0] != ways[:, 1]) & (ways[:, 2] != ways[:, 3])]
-        first = np.concatenate([first, four[:, 0], four[:, 1]])
-        second = np.concatenate([second, four[:, 3], four[:, 2]])
-    return first, second, begin[first] != begin[second], order[start[count == 1]]
-
-
-def _facing_alike(corner):
-    """Which triangles to turn so that neighbors face the same side, and the part of each."""
-    from scipy.sparse import coo_matrix
-    from scipy.sparse.csgraph import connected_components
-
-    count = len(corner)
-    first, second, alike, _open = _neighbors(corner)
-    first, second = first // 3, second // 3
-    # Every triangle stands here twice, as drawn and turned (+ count).
-    turned = np.where(alike, 0, count)
-    rows = np.concatenate([first, first + count])
-    columns = np.concatenate([second + turned, second + count - turned])
-    label = connected_components(
-        coo_matrix((np.ones(len(rows)), (rows, columns)), shape=(2 * count,) * 2),
-        directed=False)[1]
-    drawn, other = label[:count], label[count:]
-    if np.any(drawn == other):
-        raise ValueError("The outside of the mesh is unclear: following the skin around leads "
-                         "to its inside. Repair the mesh, or export it again as a solid.")
-    part = np.unique(np.minimum(drawn, other), return_inverse=True)[1].ravel()
-    turn = drawn > other
-    # Keep the way most triangles of a part are drawn.
-    most = np.bincount(part, np.where(turn, 1.0, -1.0)) > 0.0
-    return turn ^ most[part], part
 
 
 def _above(turn, limit_deg):
@@ -262,37 +185,22 @@ class MeshShape:
         self.extent = float(np.ptp(triangles.reshape(-1, 3), axis=0).max())
         if self.extent <= 0.0:
             raise ValueError("The mesh has no size.")
-        corner = _welded(triangles, self.extent)
+        corner = welded(triangles, self.extent)
         keep = ((corner[:, 0] != corner[:, 1]) & (corner[:, 1] != corner[:, 2])
-                & (corner[:, 2] != corner[:, 0])) & _drawn_once(corner)
+                & (corner[:, 2] != corner[:, 0])) & drawn_once(corner)
         if not keep.any():
             raise ValueError("The mesh holds no triangles.")
         triangles, corner = triangles[keep], corner[keep]
 
-        def turned(which):
-            triangles[which] = triangles[which][:, ::-1]
-            corner[which] = corner[which][:, ::-1]
-
-        turn, part = _facing_alike(corner)
-        turned(turn ^ bool(flip_normals))
-        spread = np.cross(triangles[:, 1] - triangles[:, 0], triangles[:, 2] - triangles[:, 0])
-        size = np.linalg.norm(spread, axis=1)
-        weight = np.bincount(part, size)
-        center = np.stack([np.bincount(part, size * triangles.mean(axis=1)[:, axis]) / weight
-                           for axis in range(3)], axis=1)
-        volume = np.bincount(part, np.einsum(
-            "ij,ij->i", triangles[:, 0] - center[part], spread)) / 6.0
-        rest = np.linalg.norm([np.bincount(part, spread[:, axis]) for axis in range(3)], axis=0)
-        loose = rest > 1e-6 * weight
-        first, second, _alike, alone = _neighbors(corner)
-        loose[part[alone // 3]] = True
+        found = outside(triangles, corner, flip_open=flip_normals)
+        triangles[found.turn] = triangles[found.turn][:, ::-1]
+        corner[found.turn] = corner[found.turn][:, ::-1]
         # A closed part says itself which side is out. An open one is only reported.
-        turned(((volume < 0.0) & ~loose)[part])
-        self.part_count, self.open_part_count = len(loose), int(loose.sum())
+        self.part_count, self.open_part_count = len(found.open), int(found.open.sum())
         self.inward_open_parts = int(np.count_nonzero(
-            loose & (volume < -0.01 * (0.5 * weight) ** 1.5)))
+            found.open & (found.volume < -0.01 * found.area ** 1.5)))
         # A closed skin drawn once from each side has become two alike.
-        keep = _drawn_once(corner)
+        keep = drawn_once(corner)
         triangles, corner = triangles[keep], corner[keep]
         self.triangles = triangles
         self.area_normals = 0.5 * np.cross(
@@ -301,7 +209,7 @@ class MeshShape:
         self.normals = self.area_normals / np.maximum(self.area, 1e-300)[:, None]
 
         # Turn of the skin across every shared side, and whether it bulges out there.
-        first, second, alike, _alone = _neighbors(corner)
+        first, second, alike, _alone = neighbors(corner)
         face, other = first // 3, second // 3
         head, tail = triangles[face, first % 3], triangles[face, (first % 3 + 1) % 3]
         length = np.linalg.norm(tail - head, axis=1)

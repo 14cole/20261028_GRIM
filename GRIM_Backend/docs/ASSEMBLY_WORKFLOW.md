@@ -97,6 +97,11 @@ Mesh units are independent of placement units. A surface mesh supplies geometry;
 it is not a replacement for the body's electromagnetic response. Existing
 metadata, registration, and optional strict-library validation remain active.
 
+Pieces of the mesh that are drawn inside out, such as a mirrored wing in a CAD export,
+are turned the right way for the checks, and a note for the record says so. Only a mesh
+with holes cannot tell which side is out: if a build refuses its normals, turn on **Flip
+mesh normals** under **More options**.
+
 **The body hides parts behind it** leaves out a point, line or wing where the body
 blocks the view. It is switched on when a mesh or a BoR body is chosen.
 

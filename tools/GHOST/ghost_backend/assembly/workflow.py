@@ -1384,8 +1384,8 @@ def _validate_bor_surface_agreement(
         raise ValueError(
             "Selected BoR surface mesh has inward or incompatible face "
             f"orientation (minimum analytic-normal alignment "
-            f"{minimum_alignment:.6g}). Toggle Flip normals only when the "
-            "entire mesh is consistently inward; mixed winding must be repaired."
+            f"{minimum_alignment:.6g}). Closed pieces are turned outward already; "
+            "Flip mesh normals is for a mesh with holes that is consistently inward."
         )
 
     maximum_coverage_error = None
@@ -4427,23 +4427,14 @@ def prepare_feature_assembly(
             strict_mesh_errors.append("non-manifold edges")
         if placements.mesh_topology_report.inconsistent_winding_edge_count:
             strict_mesh_errors.append("mixed face winding")
-        normals_flipped = bool(request.flip_surface_normals)
-        outward_components = int(
-            placements.mesh_topology_report.outward_closed_component_count
-        )
-        inward_components = int(
-            placements.mesh_topology_report.inward_closed_component_count
-        )
-        if outward_components and inward_components:
-            strict_mesh_errors.append("mixed closed-component orientation")
-        elif inward_components and not normals_flipped:
-            strict_mesh_errors.append(
-                "globally inward closed mesh without Flip normals"
-            )
-        elif outward_components and normals_flipped:
-            strict_mesh_errors.append(
-                "outward closed mesh made inward by Flip normals"
-            )
+        # The report describes the mesh as it is used, after pieces of it were turned.
+        turned = 0 if placements.surface is None else placements.surface.turned_count
+        if turned:
+            validation_warnings.append(RecordNote(
+                f"{turned:,} of the {placements.mesh_topology_report.triangle_count:,} triangles of "
+                "the surface mesh faced inward. They were turned, so that its outer side counts."))
+        if placements.mesh_topology_report.inward_closed_component_count:
+            strict_mesh_errors.append("closed pieces that face inward")
         if request.shadow and placements.mesh_topology_report.boundary_edge_count:
             strict_mesh_errors.append("open boundaries with body shadow enabled")
         if request.require_feature_manifests and strict_mesh_errors:
@@ -4456,7 +4447,6 @@ def prepare_feature_assembly(
         validation_warnings.extend(
             placements.mesh_topology_report.messages(
                 shadow_requested=bool(request.shadow),
-                normals_flipped=normals_flipped,
             )
         )
     for source, digest in manifest_source_hashes.items():
@@ -4600,6 +4590,8 @@ def prepare_feature_assembly(
         ),
         "nose_azimuth_source": nose_azimuth_source,
         "surface_normals_flipped": bool(request.flip_surface_normals),
+        "surface_triangles_turned_outward": (
+            0 if placements.surface is None else placements.surface.turned_count),
         "surface_mesh_topology": (
             None
             if placements.mesh_topology_report is None
