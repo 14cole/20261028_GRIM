@@ -109,7 +109,9 @@ of the same matrix, are both within 3.2e-9. Dense is therefore not a safe refere
 `test_duet_20` has 17,984 unknowns. Dense for both channels together was refused by GHOST's memory admission, so I solved one channel per process with admission still on.
 
 - **VV:** FMM and Dense differ by 1.5e-11 of the peak.
-- **HH:** pending.
+- **HH:** they differ by 7.8e-13.
+
+G2D-0081 reports 1.7e-11 and 1.1e-11 for the same case. I have not traced why the HH values differ. Both are far inside the limit. The result is in `results/test_duet_20.json`.
 
 ## Reference and mesh checks
 
