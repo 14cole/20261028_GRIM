@@ -3,11 +3,11 @@
   "owner": "14cole",
   "issue": 81,
   "orchestrator": "session_01YC27BySNZF5STHbhBWsmgS",
-  "updated": "2026-12-24 04:39 UTC",
-  "published": "9b9041425e3723b38da39a39a52cde734c62e7f987d47b87e3137b86bdbef806",
+  "updated": "2026-12-24 05:14 UTC",
+  "published": "b1efe8dbc3c54fcc143da06cb4e4549655e98c7f12786a3ad4747b1dbc45ebf5",
   "main": {
     "sha": "d5d82b68afb711f99cde955ddc565a934ed362c7",
-    "checks": "All tests pass on it, on Windows and Linux. So do 12 checks with independent answers, one for each tab and solver and one that follows data from FREDDY to a slide. **One open fault, older than these updates:** on Windows, opening a file can crash the program after **Undo Delete** was used in the dataset table. The cause is known (a copied table item that PySide6 loses track of). The Plotting session is asked for a small separate fix, which goes in first."
+    "checks": "All tests pass on it, on Windows and Linux. So do 12 checks with independent answers, one for each tab and solver and one that follows data from FREDDY to a slide. **Two open faults, both older than these updates:** on Windows, opening a file can crash the program after **Undo Delete** was used in the dataset table. And the window can **freeze** when a background job ends ([cause, proof and fix](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/window_freeze/README.md)). Plotting, Assembly and PPT are asked to fix their parts. The GHOST tab has no session yet."
   },
   "owner_questions": [],
   "enrolled": [

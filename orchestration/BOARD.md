@@ -1,16 +1,12 @@
 The one route into `main` for updates to the GRIM suite: Plotting, ISAR, Assembly, PPT, Python, FREDDY and GHOST. Sessions enroll and submit by commenting on this issue. The orchestrator reviews every update, cross-reviews it against the others, merges it, and is the only one who edits this page.
 
-**main** is [`ead17e05`](https://github.com/14cole/20261028_GRIM/commit/ead17e059b07c96ac0baec463757568673e2a10e). All tests pass on it, on Windows and Linux. So do 12 checks with independent answers, one for each tab and solver and one that follows data from FREDDY to a slide. **One open fault, older than these updates:** on Windows, opening a file can crash the program after **Undo Delete** was used in the dataset table. The cause is known (a copied table item that PySide6 loses track of). The Plotting session is asked for a small separate fix, which goes in first.
-Last updated 2026-12-24 04:39 UTC.
+**main** is [`d5d82b68`](https://github.com/14cole/20261028_GRIM/commit/d5d82b68afb711f99cde955ddc565a934ed362c7). All tests pass on it, on Windows and Linux. So do 12 checks with independent answers, one for each tab and solver and one that follows data from FREDDY to a slide. **Two open faults, both older than these updates:** on Windows, opening a file can crash the program after **Undo Delete** was used in the dataset table. And the window can **freeze** when a background job ends ([cause, proof and fix](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/window_freeze/README.md)). Plotting, Assembly and PPT are asked to fix their parts. The GHOST tab has no session yet.
+Last updated 2026-12-24 05:14 UTC.
 
 ## Submissions
 
 | ID | Update | Commit | State | Next |
 |---|---|---|---|---|
-| UPD-004 | **FREDDY** · 3 of 6: impedance exports accurate between rows, run summaries corrected | [`a12f4f52`](https://github.com/14cole/20261028_GRIM/commit/a12f4f5204185f8fed06252379e189585cf15cc5) | In review | Corrections received. Checking them, then the merge |
-| UPD-005 | **FREDDY** · 4 of 6: faster thickness and tolerance studies | [`f226873d`](https://github.com/14cole/20261028_GRIM/commit/f226873dd84b775d9d8e31a217c0afb3c9ecaa66) | Approved | Waits for the corrections of UPD-004, which it builds on |
-| UPD-006 | **FREDDY** · 5 of 6: flake and fibre particles in Material Mix | [`45773a3d`](https://github.com/14cole/20261028_GRIM/commit/45773a3d4ddb9c10602e2409a3b7e8e01e03356e) | In review | Corrections received. Checking them, then the merge |
-| UPD-007 | **FREDDY** · 6 of 6: material data tools, File Converter sign flip | [`918fb384`](https://github.com/14cole/20261028_GRIM/commit/918fb384d617cb73e609b3c8b0924351a2ac7a46) | In review | Corrections received. Checking them, then the merge |
 | UPD-009 | **Plotting, ISAR** · 1 of 4: slider labels, ISAR body frame, RF Compare scores, stale plots | [`f17b069c`](https://github.com/14cole/20261028_GRIM/commit/f17b069c89407307e4e44a521f2fbb07c5d6d35f) | Changes requested | [Review](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/UPD-009_to_012/README.md), points 1 to 3 |
 | UPD-010 | **Plotting, ISAR** · 2 of 4: ISAR levels, one azimuth rule, faster large plots | [`2f07c3aa`](https://github.com/14cole/20261028_GRIM/commit/2f07c3aa24969dcd26c9299115a6825f5f016a08) | Changes requested | [Review](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/UPD-009_to_012/README.md), points 4 to 9 |
 | UPD-011 | **Plotting, ISAR** · 3 of 4: Measure reports average power | [`857c83a0`](https://github.com/14cole/20261028_GRIM/commit/857c83a0b76c1e26f6f0332dfe17cad34860a5e7) | Approved | Waits for UPD-010, which it builds on |
@@ -25,6 +21,10 @@ Last updated 2026-12-24 04:39 UTC.
 | UPD-001 | **PPT** · Kept selections, coverage and scale warnings, faster refresh, mixed decks, Plotting figures on slides | [`ead17e05`](https://github.com/14cole/20261028_GRIM/commit/ead17e059b07c96ac0baec463757568673e2a10e) | 2026-12-24 |
 | UPD-002 | **FREDDY** · 1 of 6: directional TE, series mixing and power check corrected | [`21f8d984`](https://github.com/14cole/20261028_GRIM/commit/21f8d984212e2a8f8858df0ee8497bdce74ca673) | 2026-12-24 |
 | UPD-003 | **FREDDY** · 2 of 6: faster inverse design, correct verification limits | [`796aa27a`](https://github.com/14cole/20261028_GRIM/commit/796aa27a4aee2dd3b2f901f3d8c57a939ded6651) | 2026-12-24 |
+| UPD-004 | **FREDDY** · 3 of 6: impedance exports accurate between rows, run summaries corrected | [`0776ff7b`](https://github.com/14cole/20261028_GRIM/commit/0776ff7bbf9767bfa508b2be97103658eb22d247) | 2026-12-24 |
+| UPD-005 | **FREDDY** · 4 of 6: faster thickness and tolerance studies | [`06bd1037`](https://github.com/14cole/20261028_GRIM/commit/06bd1037798daa3c130dcf73af83300ddbd17763) | 2026-12-24 |
+| UPD-006 | **FREDDY** · 5 of 6: flake and fibre particles in Material Mix | [`6b0c237c`](https://github.com/14cole/20261028_GRIM/commit/6b0c237cf8b4cb39acc1b881ecb57fbad0f7d444) | 2026-12-24 |
+| UPD-007 | **FREDDY** · 6 of 6: material data tools, File Converter sign flip | [`d5d82b68`](https://github.com/14cole/20261028_GRIM/commit/d5d82b68afb711f99cde955ddc565a934ed362c7) | 2026-12-24 |
 | UPD-008 | **GHOST 2-D** · Fast multipole research study, no application change | [`78f655b8`](https://github.com/14cole/20261028_GRIM/commit/78f655b8348e8ab0686d5c30be6f4fd4e7a34bc3) | 2026-12-24 |
 
 ## Questions for the owner
