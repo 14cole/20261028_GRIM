@@ -1,8 +1,13 @@
 --- a/tools/GHOST/ghost_backend/twod/geometry.py
 +++ b/tools/GHOST/ghost_backend/twod/geometry.py
-@@ -789,6 +789,10 @@
+@@ -787,8 +787,14 @@
+ # for P1 and P2.
+ JUNCTION_GRADING_RATIO = 0.2
  # A sheet that ends on a dielectric interface keeps halving: the three-mesh
- # study of sensitive contacts extrapolates over whole numbers of halvings.
+-# study of sensitive contacts extrapolates over whole numbers of halvings.
++# study of sensitive contacts extrapolates over whole numbers of halvings. So
++# does metal that meets one: with strongly magnetic layers the smaller panels
++# raised the condition number beyond the limit of the quality gate.
  SHEET_CONTACT_GRADING_RATIO = 0.5
 +# A tapered impedance is sampled once per panel, at its centre. Between graded
 +# points it gets this many panels, or a law that starts near zero next to PEC
@@ -11,7 +16,7 @@
  # The hp elements are several times longer than the P1 panels, and take one
  # more level at every graded end.
  HP_EXTRA_GRADING_LEVELS = 1
-@@ -908,7 +912,7 @@
+@@ -908,7 +914,7 @@
      return junctions
  
  
@@ -20,7 +25,7 @@
      """Split the end panels of a primitive geometrically toward junction vertices."""
  
      pts = [np.asarray(point, dtype=float) for point in pts]
-@@ -926,7 +930,7 @@
+@@ -926,7 +932,7 @@
  
      def fractions(first, second):
          levels = _junction_grading_levels(float(np.linalg.norm(second - first)), wavelength, extra_levels)
@@ -29,7 +34,16 @@
      if at_start:
          pts = [pts[0]] + [pts[0] + (pts[1] - pts[0]) * f for f in fractions(pts[0], pts[1])] + pts[1:]
      if at_end:
-@@ -1244,14 +1248,14 @@
+@@ -1233,7 +1239,7 @@
+                             exponent = min(exponent, screen)
+                     nu = min(nu, exponent)
+         if nu < SHARP_GRADING_MAX_EXPONENT - 1.0e-9:
+-            result[key] = (nu, scale, sensitive, 1 in types and _has_dielectric_interface(types))
++            result[key] = (nu, scale, sensitive, any(t in (1, 2, 4) for t in types) and _has_dielectric_interface(types))
+         elif nu > 1.0 - 1.0e-6 and not _has_dielectric_interface(types):
+             result.smooth.add(key)
+     return result
+@@ -1244,14 +1250,14 @@
      return (p1 - p0) / length if at_start else (p0 - p1) / length
  
  
@@ -46,7 +60,7 @@
      if isinstance(junctions, _JunctionVertices):
          start_j, end_j = junctions.at(pts[0]), junctions.at(pts[-1])
      else:
-@@ -1280,11 +1284,11 @@
+@@ -1280,11 +1286,11 @@
          first = levels(start_j, start_sharp, float(np.linalg.norm(pts[1] - pts[0])))
          last = levels(end_j, end_sharp, float(np.linalg.norm(pts[-1] - pts[-2])))
      if first:
@@ -62,7 +76,7 @@
      return pts
  
  # A wavelength-controlled primitive may exceed the target panel length by this
-@@ -2583,7 +2587,8 @@
+@@ -2583,7 +2589,8 @@
                  pts = _discretize_primitive(p0, p1, count)
              if junctions or sharp:
                  pts = _grade_primitive_ends(pts, junctions, sharp, wavelength, contact_coarsening,

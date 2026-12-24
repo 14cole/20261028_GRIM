@@ -6,7 +6,7 @@
 | UPD-025 | Plotting: no dataset job can lose its result | Merged as 745f7616 |
 | UPD-026 | Phase Analysis: a click highlights the I/Q curve it hits | Merged as 71c2c09c |
 | UPD-027 | Azimuth (Rect): the axis labels fit into a low plot | Changed as below (1634f238), merged as 6b77c3df |
-| UPD-028 | Assembly: nothing covers the parts list in a low window, the mouse wheel changes no setting, two smaller fixes | Changed as below (d1b4a7cd), see the last section |
+| UPD-028 | Assembly: nothing covers the parts list in a low window, the mouse wheel changes no setting, two smaller fixes | Changed as below (d1b4a7cd), merged as b338ad5f |
 
 Everything below is about the **first versions**, dfad6fb8 and c336062c, except the last section. The patches show what worked here: `tried_fixes_plotting.diff` applies to dfad6fb8, `tried_fixes_assembly.diff` to c336062c, and
 `tried_fixes_assembly_2.diff` to a4148dad, the second version of UPD-028.

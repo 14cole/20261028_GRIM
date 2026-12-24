@@ -3,6 +3,7 @@
     run.sh CHECKOUT plotting_points.py [WIDTHxHEIGHT]
 """
 import sys
+from pathlib import Path
 import numpy as np
 from matplotlib.backend_bases import KeyEvent, MouseEvent
 from window import RcsGrid, UNITS, add, app, button, choose_rows, open_window, settle
@@ -106,8 +107,7 @@ line = next(a for a in window.plot_ax.lines if getattr(a, '_grim_dataset_key', N
 before = len(window.plot_ax.lines)
 window._remove_plot_dataset(line._grim_dataset_key)
 print('Azimuth (Rect) after it, Delete:', before, 'curves, then', len(window.plot_ax.lines), '| status:', window.status.currentMessage())
-window.hide()  # Windows reports a crash when the process ends with a window still open
-app.processEvents()
 sys.stdout.flush()
-import os
-os._exit(0)
+sys.path.append(str(Path(__file__).resolve().parents[2] / 'checks'))
+from probe_kit import leave
+leave(0)

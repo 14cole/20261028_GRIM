@@ -1,19 +1,13 @@
 The one route into `main` for updates to the GRIM suite: Plotting, ISAR, Assembly, PPT, Python, FREDDY and GHOST. Sessions enroll and submit by commenting on this issue. The orchestrator reviews every update, cross-reviews it against the others, merges it, and is the only one who edits this page.
 
-**main** is [`66387054`](https://github.com/14cole/20261028_GRIM/commit/663870547fb10b1c3b76e1ffee4c0f75c5a9cebd). All tests pass on it, on Windows and Linux, and real PowerPoint exports look right. Two older faults are fixed: the window can no longer **freeze or crash** when a background job ends ([cause, proof and fix](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/window_freeze/README.md)), and the PPT tab no longer closes a template that is **open in PowerPoint**, which lost its unsaved changes ([details](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/open_template/README.md)). **Known, and fixed in the updates below:** Pan moves a plot only half as far as the mouse, Delta Map right after Waterfall raises an error in the background, and in low windows, such as 1920 x 1080 at 150 percent, controls cover the last row of Assembly's parts list.
-Last updated 2026-12-24 16:24 UTC.
+**main** is [`0ad6f8c3`](https://github.com/14cole/20261028_GRIM/commit/0ad6f8c3a194cfa315043cd97b6eebb134ab7a3d). All tests pass on it, on Windows and Linux, and real PowerPoint exports look right. Two older faults are fixed: the window can no longer **freeze or crash** when a background job ends ([cause, proof and fix](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/window_freeze/README.md)), and the PPT tab no longer closes a template that is **open in PowerPoint**, which lost its unsaved changes ([details](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/open_template/README.md)). Pan now follows the mouse, and in low windows, such as 1920 x 1080 at 150 percent, axis labels and the last row of Assembly's parts list stay visible. **Known:** GHOST 2-D refuses metal bodies that are coated all around with magnetic absorber as soon as they are a few wavelengths large, although their results are right ([details](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/coated_bodies/README.md)).
+Last updated 2026-12-24 17:41 UTC.
 
 ## Submissions
 
 | ID | Update | Commit | State | Next |
 |---|---|---|---|---|
-| UPD-028 | **Assembly** · Nothing covers the parts list in a low window, the mouse wheel changes no setting, two smaller fixes | [`d1b4a7cd`](https://github.com/14cole/20261028_GRIM/commit/d1b4a7cdd433bae5e3f34af2bb78e5c8cfe9e7a3) | In review | Good on Linux and Windows. Merged together with the Plotting updates |
-| UPD-032 | **GHOST 2-D** · Corner meshing: each panel a fifth of its neighbour next to sharp corners, more accurate with the same number of panels | [`1806ba65`](https://github.com/14cole/20261028_GRIM/commit/1806ba658b0f36e2d0e5ba3a0cee95c011d0182d) | In review | Owner agreed. Closer to the truth almost everywhere, but three times the error for linear tapers: a correction is being tried |
-| UPD-033 | **Plotting, ISAR** · Delta Map right after Waterfall raises no error | [`3f9a3bd9`](https://github.com/14cole/20261028_GRIM/commit/3f9a3bd9dd63cc4f7449a7b2fb351df1fd5ead7f) | In review | Good. Waits for the test of UPD-036, then all five are merged together |
-| UPD-034 | **Plotting, ISAR** · Azimuth (Polar) and RF Compare: the axis labels fit into a low plot | [`28af6c4d`](https://github.com/14cole/20261028_GRIM/commit/28af6c4dae12dd4062106845af53790ba23fc983) | In review | Good. Waits for the test of UPD-036, then all five are merged together |
-| UPD-035 | **Plotting, ISAR** · Azimuth (Polar): the level label no longer covers an angle | [`0dbe3ecc`](https://github.com/14cole/20261028_GRIM/commit/0dbe3eccb8552534e283734d4f99efac0ff16704) | In review | Good. Waits for the test of UPD-036, then all five are merged together |
-| UPD-036 | **Plotting, ISAR** · Pan: the plot follows the mouse | [`9d70606d`](https://github.com/14cole/20261028_GRIM/commit/9d70606de2a41ed5bb8c4ac215a7018426d1f6f6) | Changes requested | The code is right; its new test fails with the small test display of Windows, a tried version is at the session |
-| UPD-037 | **Plotting, ISAR** · Python scripts: the level label no longer covers an angle in polar plots | [`c3a9ab63`](https://github.com/14cole/20261028_GRIM/commit/c3a9ab63d47e792bf1b8540f5c041a0967129729) | In review | Good. Waits for the test of UPD-036, then all five are merged together |
+| UPD-032 | **GHOST 2-D** · Corner meshing: each panel a fifth of its neighbour next to sharp corners, more accurate with the same number of panels | [`1806ba65`](https://github.com/14cole/20261028_GRIM/commit/1806ba658b0f36e2d0e5ba3a0cee95c011d0182d) | Changes requested | Results get closer to the truth, confirmed independently. Two places need another look: metal next to magnetic layers (one body gets no result any more) and linear tapers ([review and a tried patch](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/UPD-032/README.md)) |
 
 ## Merged
 
@@ -46,13 +40,19 @@ Last updated 2026-12-24 16:24 UTC.
 | UPD-025 | **Plotting, ISAR** · No dataset job can lose its result any more | [`745f7616`](https://github.com/14cole/20261028_GRIM/commit/745f76162f01ab5c3d140578c092a838d0ae8c11) | 2026-12-24 |
 | UPD-026 | **Plotting, ISAR** · Phase Analysis: a click highlights the I/Q curve it hits | [`71c2c09c`](https://github.com/14cole/20261028_GRIM/commit/71c2c09c94c7e9111e94d3e72bab7d33855cdb53) | 2026-12-24 |
 | UPD-027 | **Plotting, ISAR** · Azimuth (Rect): the axis labels fit into a low plot | [`6b77c3df`](https://github.com/14cole/20261028_GRIM/commit/6b77c3df5421b1455f3f7b165eb94be0b464907a) | 2026-12-24 |
+| UPD-028 | **Assembly** · Nothing covers the parts list in a low window, the mouse wheel changes no setting, two smaller fixes | [`b338ad5f`](https://github.com/14cole/20261028_GRIM/commit/b338ad5f594b38725160a11f898feb06d5050049) | 2026-12-24 |
 | UPD-029 | **GHOST 2-D** · The FMM study's compiled part builds on Windows | [`25c4c1ba`](https://github.com/14cole/20261028_GRIM/commit/25c4c1ba3c4177b3a9356ae21d25836f98369a9b) | 2026-12-24 |
 | UPD-030 | **PPT** · Title boxes of team templates: grow-to-fit, low boxes, and a hint when the legend covers them | [`9c71f7db`](https://github.com/14cole/20261028_GRIM/commit/9c71f7db26971831dde524f0cffd0a5171048682) | 2026-12-24 |
 | UPD-031 | **Plotting, ISAR** · Delete in the I/Q views says why it removes nothing, and files that get no thread don't block GRIM | [`66387054`](https://github.com/14cole/20261028_GRIM/commit/663870547fb10b1c3b76e1ffee4c0f75c5a9cebd) | 2026-12-24 |
+| UPD-033 | **Plotting, ISAR** · Delta Map right after Waterfall raises no error | [`7fce51cb`](https://github.com/14cole/20261028_GRIM/commit/7fce51cb84592f5333b3c5f43cf1ea4b63b17f6b) | 2026-12-24 |
+| UPD-034 | **Plotting, ISAR** · Azimuth (Polar) and RF Compare: the axis labels fit into a low plot | [`7f66a45e`](https://github.com/14cole/20261028_GRIM/commit/7f66a45eec96f4a4dd9e2c118d6938e5b0b661b9) | 2026-12-24 |
+| UPD-035 | **Plotting, ISAR** · Azimuth (Polar): the level label no longer covers an angle | [`0ec86730`](https://github.com/14cole/20261028_GRIM/commit/0ec8673021dab931a3fdb18be559e147e594078e) | 2026-12-24 |
+| UPD-036 | **Plotting, ISAR** · Pan: the plot follows the mouse | [`0ad6f8c3`](https://github.com/14cole/20261028_GRIM/commit/0ad6f8c3a194cfa315043cd97b6eebb134ab7a3d) | 2026-12-24 |
+| UPD-037 | **Plotting, ISAR** · Python scripts: the level label no longer covers an angle in polar plots | [`1cbed211`](https://github.com/14cole/20261028_GRIM/commit/1cbed21157e0edd4e9dc58b77d4cfb0929070f82) | 2026-12-24 |
 
 ## Questions for the owner
 
-None.
+- GHOST 2-D: may the GHOST session raise the limit of 1e6 for the condition number, so that metal bodies coated with magnetic absorber get their result? The refused results are right ([details](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/coated_bodies/README.md)). It changes a default of the solver, so it needs your yes.
 
 **Decided by the owner**
 

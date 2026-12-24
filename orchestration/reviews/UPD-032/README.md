@@ -3,6 +3,9 @@
 Next to a sharp corner, an open end or a jump of the impedance, each panel is now a fifth of its neighbour instead of half. Every 2-D result on such a body changes a little.
 The owner agreed to the change on 2026-12-24; the answers are in the record of the session that submitted it.
 
+**Result: the gain is real, and two places need another look first:** metal that meets a magnetic layer, and tapered impedances. `tried_fixes.diff` (applies to 1806ba65) solves both. With it the metal bodies below keep
+their full gain.
+
 ## Closer to the truth? An independent solution says yes
 
 `metal_reference.py` solves metal polygons without any code of GHOST: another integral equation, of the second kind, on nodes that crowd at every corner. It meets the exact round cylinder, satisfies reciprocity to 1e-10 and
@@ -25,18 +28,44 @@ As a side result, GHOST itself agrees with a solution that shares nothing with i
 GHOST's example geometries at their natural size (`material_examples.py`, in metres at 1 GHz, against cubic elements at 40 per wavelength): the error is halved on average, and by six for two dielectrics side by side. Impedance
 coatings are better in VV and slightly worse in HH, by at most 3e-4 of the peak.
 
+## Metal that meets a dielectric or magnetic layer
+
+The smaller panels raise the condition number where a layer ends on metal: an absorber wedge, a flush layer, a trailing edge of absorber. GHOST refuses more than 1e6. The second review found this, and `contacts.py` confirms it.
+Condition number and unknowns in the automatic mode:
+
+| | `main` | UPD-032 | with `tried_fixes.diff` |
+|---|---|---|---|
+| Six absorber wedges on metal, mu 5-1j, 3 GHz | 3.9e3, 1,912 | **no result**: 1.06e6, also with the linear pair | 4.4e3, 1,900 |
+| Ferrite layer, 6 mm, 0.5 GHz | 1.7e3, 394 | 2.6e5, **falls back** to 1,103 linear unknowns | 2.8e3, 415 |
+| Trailing edge of ferrite, 0.8 GHz | 8.0e3, 904 | 9.9e5, **falls back** to 2,529, 19 s instead of 4 | 7.6e3, 931 |
+| Trailing edge of lossy absorber, 3 GHz | 4.5e3, 736 | 9.7e5, 751 | 4.6e3, 754 |
+| Iron-filled layer, 6 mm, 3 GHz | 1.5e3, 478 | 8.5e5, 556 | 2.4e3, 487 |
+| Trailing edge of glass, 4 GHz | 4.5e3, 460 | 8.3e4, 442 | 4.4e3, 508 |
+
+In the second review 11 of 75 layered cases lost the higher-order elements that `main` accepts, all with |mu| of 5 or more, or eps 10. The submission names at most 7.9e4 on fixed meshes; the linear pair reaches 9.9e5 here.
+
+The patch halves the panels there, as `main` does and as UPD-032 already does for sheets. It gives up a part of the gain at these contacts: the largest error of the iron-filled layer is 2.0e-4 of the peak on `main`,
+5e-7 with UPD-032 and 1.5e-4 with the patch. A ratio in between, or a limit for the smallest panel, may keep more of it.
+
+Without such a contact there is no problem. For a metal box coated all around with lossy absorber the error falls from 1.8e-4 to 5.9e-5 with linear panels. Where two dielectrics meet, HH gets up to three times worse, but stays
+within 2e-5 of the peak.
+
+`main` itself refuses many coated bodies, although their results are right. That is a separate point: [coated bodies](../coated_bodies/README.md).
+
 ## Tapered impedances
 
 A tapered law is sampled once per panel, at its centre. Next to a corner the first panels now span a factor of five of a law that starts near zero, instead of two. `tapers.py`, automatic mode:
 
-| | `main` | UPD-032 | with `tried_fix_tapers.diff` |
+| | `main` | UPD-032 | with `tried_fixes.diff` |
 |---|---|---|---|
-| Metal plate, 16 wavelengths, whose rear third goes linearly from 0.1 to 377 ohm: HH error | 1.3e-4 | **3.8e-4** | 1.5e-4 |
-| The same, largest error within 40 dB of the peak | 0.040 dB | **0.134 dB** | 0.049 dB |
-| The same plate, 4 wavelengths: HH error | 5.5e-4 | **1.6e-3** | 6.4e-4 |
-| Card of 10 wavelengths, 0.1 to 1500 ohm: HH / VV error | 1.4e-4 / 1.5e-4 | 2.3e-4 / 8.0e-5 | 1.1e-4 / 2.5e-5 |
-| Card of 1 wavelength, 0.1 to 1000 ohm: HH / VV error | 5.2e-3 / 8.9e-4 | 7.1e-3 / 5.6e-4 | 3.3e-3 / 3.5e-4 |
+| Metal plate of 4 wavelengths, whose rear third goes linearly from 0.1 to 377 ohm: HH error | 5.5e-4, 0.14 dB | **1.6e-3, 0.35 dB** | 6.4e-4, 0.16 dB |
+| The same plate, 16 wavelengths: HH error | 1.3e-4, 0.04 dB | **3.8e-4, 0.13 dB** | 1.5e-4, 0.05 dB |
+| Card of 1 wavelength, 0.1 to 1000 ohm: HH error | 5.2e-3, 0.24 dB | **7.1e-3, 0.51 dB** | 3.3e-3, 0.15 dB |
+| Card of 10 wavelengths, 0.1 to 1500 ohm: HH error | 1.4e-4, 0.02 dB | 2.3e-4, 0.03 dB | 1.1e-4, 0.02 dB |
+| VV error of these four | 1.1e-4, 3.1e-5, 8.9e-4, 1.5e-4 | 6.5e-5, 1.4e-5, 5.6e-4, 8.0e-5 | 6.2e-5, 1.4e-5, 3.5e-4, 2.5e-5 |
 | Certified runs refused, 200 cards of 0.02 to 3 wavelengths | 38 | 16 | 11 |
+
+The first number is relative to the peak, the second the largest error in dB within 40 dB of the peak.
 
 With constant impedances on the same shapes the error falls to a third, so the taper is the reason. Exponential tapers are fine. The patch puts two panels into each step, on tapered segments only, and costs 8 to 12 unknowns.
 
@@ -44,3 +73,7 @@ With constant impedances on the same shapes the error falls to a third, so the t
 
 - Linux: 64 of 65 test files and area checks (the other one is the known hint about PySide6 with Python 3.11 there), 589 tests, 9 of them new. Windows: all, also the GHOST folder alone.
 - Recorded results: 2,290 identical, 37 changed, by at most 0.35 percent of the peak (the examples with a taper).
+- With `tried_fixes.diff`, 24 of 25 test files of the 2-D solver pass. The stored airfoil values in `test_twod_geometries` need renewing once more, because that body has such contacts.
+
+The second review also compared 15 shapes of its own with two hand-graded references: error 0.65 of `main` for the certified linear pair and 0.50 for the automatic mode, no new steps in frequency sweeps, bodies of revolution
+identical to the bit. A saw with 30 teeth needs 1,245 unknowns instead of 675; that is fine.

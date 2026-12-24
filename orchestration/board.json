@@ -3,13 +3,15 @@
   "owner": "14cole",
   "issue": 81,
   "orchestrator": "session_01YC27BySNZF5STHbhBWsmgS",
-  "updated": "2026-12-24 16:24 UTC",
-  "published": "0fdb273169ce44821b8ed81d20c358e65d48fbc94fc08f64a8ce08f45a47229e",
+  "updated": "2026-12-24 17:41 UTC",
+  "published": "1215999541bcdb14bd86dd4d7f74fe19eb21719fafe5b6f0a8b7d61ecfa04ca1",
   "main": {
-    "sha": "663870547fb10b1c3b76e1ffee4c0f75c5a9cebd",
-    "checks": "All tests pass on it, on Windows and Linux, and real PowerPoint exports look right. Two older faults are fixed: the window can no longer **freeze or crash** when a background job ends ([cause, proof and fix](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/window_freeze/README.md)), and the PPT tab no longer closes a template that is **open in PowerPoint**, which lost its unsaved changes ([details](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/open_template/README.md)). **Known, and fixed in the updates below:** Pan moves a plot only half as far as the mouse, Delta Map right after Waterfall raises an error in the background, and in low windows, such as 1920 x 1080 at 150 percent, controls cover the last row of Assembly's parts list."
+    "sha": "0ad6f8c3a194cfa315043cd97b6eebb134ab7a3d",
+    "checks": "All tests pass on it, on Windows and Linux, and real PowerPoint exports look right. Two older faults are fixed: the window can no longer **freeze or crash** when a background job ends ([cause, proof and fix](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/window_freeze/README.md)), and the PPT tab no longer closes a template that is **open in PowerPoint**, which lost its unsaved changes ([details](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/open_template/README.md)). Pan now follows the mouse, and in low windows, such as 1920 x 1080 at 150 percent, axis labels and the last row of Assembly's parts list stay visible. **Known:** GHOST 2-D refuses metal bodies that are coated all around with magnetic absorber as soon as they are a few wavelengths large, although their results are right ([details](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/coated_bodies/README.md))."
   },
-  "owner_questions": [],
+  "owner_questions": [
+    "GHOST 2-D: may the GHOST session raise the limit of 1e6 for the condition number, so that metal bodies coated with magnetic absorber get their result? The refused results are right ([details](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/coated_bodies/README.md)). It changes a default of the solver, so it needs your yes."
+  ],
   "enrolled": [
     {
       "session": "FMM investigation, session_01YC27Bx1cWBrmtz5zuRtV9n",
@@ -442,10 +444,12 @@
       "title": "Nothing covers the parts list in a low window, the mouse wheel changes no setting, two smaller fixes",
       "branch": "claude/youthful-gates-63eksi",
       "sha": "d1b4a7cdd433bae5e3f34af2bb78e5c8cfe9e7a3",
-      "state": "In review",
-      "next": "Good; the last run of all tests on exactly this combination",
+      "state": "Merged",
+      "next": "",
       "comment": 8038477359,
-      "base": "3c15c655cfc41dcd76d081afa98a7d11c69fd405"
+      "base": "3c15c655cfc41dcd76d081afa98a7d11c69fd405",
+      "merge": "b338ad5f594b38725160a11f898feb06d5050049",
+      "merged_on": "2026-12-24"
     },
     {
       "id": "UPD-029",
@@ -496,8 +500,8 @@
       "title": "Corner meshing: each panel a fifth of its neighbour next to sharp corners, more accurate with the same number of panels",
       "branch": "claude/elegant-johnson-glw64q",
       "sha": "1806ba658b0f36e2d0e5ba3a0cee95c011d0182d",
-      "state": "In review",
-      "next": "Owner agreed. Closer to the truth almost everywhere, but three times the error for linear tapers: a correction is being tried",
+      "state": "Changes requested",
+      "next": "Results get closer to the truth, confirmed independently. Two places need another look: metal next to magnetic layers (one body gets no result any more) and linear tapers ([review and a tried patch](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/UPD-032/README.md))",
       "comment": 8038105457,
       "base": "25c4c1ba3c4177b3a9356ae21d25836f98369a9b"
     },
@@ -508,10 +512,12 @@
       "title": "Delta Map right after Waterfall raises no error",
       "branch": "claude/great-wozniak-0th2pz",
       "sha": "3f9a3bd9dd63cc4f7449a7b2fb351df1fd5ead7f",
-      "state": "In review",
-      "next": "Good; the last run of all tests on exactly this combination",
+      "state": "Merged",
+      "next": "",
       "comment": 8038305611,
-      "base": "664eb9c1bb713f7096876ce806b8a9309183c20c"
+      "base": "664eb9c1bb713f7096876ce806b8a9309183c20c",
+      "merge": "7fce51cb84592f5333b3c5f43cf1ea4b63b17f6b",
+      "merged_on": "2026-12-24"
     },
     {
       "id": "UPD-034",
@@ -520,10 +526,12 @@
       "title": "Azimuth (Polar) and RF Compare: the axis labels fit into a low plot",
       "branch": "claude/great-wozniak-0th2pz",
       "sha": "28af6c4dae12dd4062106845af53790ba23fc983",
-      "state": "In review",
-      "next": "Good; the last run of all tests on exactly this combination",
+      "state": "Merged",
+      "next": "",
       "comment": 8038306407,
-      "base": "664eb9c1bb713f7096876ce806b8a9309183c20c"
+      "base": "664eb9c1bb713f7096876ce806b8a9309183c20c",
+      "merge": "7f66a45eec96f4a4dd9e2c118d6938e5b0b661b9",
+      "merged_on": "2026-12-24"
     },
     {
       "id": "UPD-035",
@@ -532,10 +540,12 @@
       "title": "Azimuth (Polar): the level label no longer covers an angle",
       "branch": "claude/great-wozniak-0th2pz",
       "sha": "0dbe3eccb8552534e283734d4f99efac0ff16704",
-      "state": "In review",
-      "next": "Good; the last run of all tests on exactly this combination",
+      "state": "Merged",
+      "next": "",
       "comment": 8038601004,
-      "base": "664eb9c1bb713f7096876ce806b8a9309183c20c"
+      "base": "664eb9c1bb713f7096876ce806b8a9309183c20c",
+      "merge": "0ec8673021dab931a3fdb18be559e147e594078e",
+      "merged_on": "2026-12-24"
     },
     {
       "id": "UPD-036",
@@ -544,10 +554,12 @@
       "title": "Pan: the plot follows the mouse",
       "branch": "claude/great-wozniak-0th2pz",
       "sha": "c80eeb427004a1dd1a52b4f535a9578194594cb1",
-      "state": "In review",
-      "next": "Good; the last run of all tests on exactly this combination",
+      "state": "Merged",
+      "next": "",
       "comment": 8039473224,
-      "base": "664eb9c1bb713f7096876ce806b8a9309183c20c"
+      "base": "664eb9c1bb713f7096876ce806b8a9309183c20c",
+      "merge": "0ad6f8c3a194cfa315043cd97b6eebb134ab7a3d",
+      "merged_on": "2026-12-24"
     },
     {
       "id": "UPD-037",
@@ -556,10 +568,12 @@
       "title": "Python scripts: the level label no longer covers an angle in polar plots",
       "branch": "claude/great-wozniak-0th2pz",
       "sha": "c3a9ab63d47e792bf1b8540f5c041a0967129729",
-      "state": "In review",
-      "next": "Good; the last run of all tests on exactly this combination",
+      "state": "Merged",
+      "next": "",
       "comment": 8038717593,
-      "base": "664eb9c1bb713f7096876ce806b8a9309183c20c"
+      "base": "664eb9c1bb713f7096876ce806b8a9309183c20c",
+      "merge": "1cbed21157e0edd4e9dc58b77d4cfb0929070f82",
+      "merged_on": "2026-12-24"
     }
   ],
   "waiting": [
