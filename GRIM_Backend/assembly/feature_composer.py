@@ -148,11 +148,12 @@ _GUI_IMPORT_ERROR = None
 try:
     from PySide6.QtCore import Qt
     from PySide6.QtWidgets import (
-        QAbstractItemView, QCheckBox, QComboBox, QDialog, QDialogButtonBox,
+        QAbstractItemView, QCheckBox, QDialog, QDialogButtonBox,
         QFileDialog, QFormLayout, QGroupBox, QHBoxLayout, QHeaderView, QLabel,
-        QLineEdit, QPushButton, QScrollArea, QSpinBox, QTableWidget,
+        QLineEdit, QPushButton, QScrollArea, QTableWidget,
         QTableWidgetItem, QVBoxLayout, QWidget,
     )
+    from GRIM_Backend.ui.no_wheel import NoWheelComboBox, NoWheelSpinBox
 except (ImportError, RuntimeError) as exc:  # Qt-free row authoring remains available.
     _GUI_IMPORT_ERROR = exc
 
@@ -197,7 +198,7 @@ if GUI_AVAILABLE:
             response_group = QGroupBox("1  Response")
             response_group.setObjectName("featureStepCard")
             form = QFormLayout(response_group)
-            self.feature_type = QComboBox()
+            self.feature_type = NoWheelComboBox()
             self.feature_type.addItems(["Fastener", "Inlet", "Antenna", "Other point feature"])
             if kind == "point":
                 form.addRow("Feature type", self.feature_type)
@@ -205,7 +206,7 @@ if GUI_AVAILABLE:
             self.name_edit = QLineEdit(self._last_preset_name)
             self.name_edit.setPlaceholderText("For example: upper fuselage fasteners")
             form.addRow("Group name", self.name_edit)
-            self.response_choice = QComboBox()
+            self.response_choice = NoWheelComboBox()
             self.response_choice.addItem("Choose a file…", "")
             for identifier, path in (dataset_choices or {}).items():
                 self.response_choice.addItem(str(identifier), str(path))
@@ -237,7 +238,7 @@ if GUI_AVAILABLE:
             coordinates.setWordWrap(True)
             geometry.addWidget(coordinates)
             units_row = QFormLayout()
-            self.units_combo = QComboBox()
+            self.units_combo = NoWheelComboBox()
             self.units_combo.addItem("Choose placement units…", "")
             for label, value in UNIT_CHOICES:
                 self.units_combo.addItem(label, value)
@@ -301,7 +302,7 @@ if GUI_AVAILABLE:
             layout.addWidget(orientation)
             repeat_group = QGroupBox("Repeat in a straight row")
             repeat = QFormLayout(repeat_group)
-            self.count_spin = QSpinBox()
+            self.count_spin = NoWheelSpinBox()
             self.count_spin.setRange(1, MAX_FEATURE_ROWS)
             self.count_spin.setValue(1)
             repeat.addRow("Number of features", self.count_spin)
