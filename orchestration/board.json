@@ -3,13 +3,16 @@
   "owner": "14cole",
   "issue": 81,
   "orchestrator": "session_01YC27BySNZF5STHbhBWsmgS",
-  "updated": "2026-12-23 23:56 UTC",
-  "published": "6892a3f2126d41f44631653a0d53501c819f36c4377cccb98fafc46496f97391",
+  "updated": "2026-12-24 00:31 UTC",
+  "published": "aa9f03436ebe9cb2863dc6b22a7446990c955930b1f53fd04b637edc1f1e6bbd",
   "main": {
     "sha": "9031e3af37857db4cd78c330b57722d0f03885a4",
-    "checks": "All 21 GHOST test files pass on it. Checks for the other tabs are being built."
+    "checks": "All 21 GHOST test files pass on it, on Windows and Linux. Checks for the other tabs are being built."
   },
-  "owner_questions": [],
+  "owner_questions": [
+    "**UPD-014: may the separate Wing / fin section expansion tool go?** Wings are now parts of the vehicle: drawn, saved and built with it. To add a wing to an existing result, choose that file as the body. The angle step is now chosen automatically and can no longer be typed. Recommended: yes.",
+    "**UPD-013: may GHOST's body-of-revolution solver keep its wider azimuth rule?** It then also accepts −180 to 180. A list that holds both 0 and 360 stores that look twice, so a plain average counts it twice. Recommended: keep it."
+  ],
   "enrolled": [
     {
       "session": "FMM investigation, session_01YC27Bx1cWBrmtz5zuRtV9n",
@@ -200,7 +203,7 @@
       "branch": "claude/youthful-gates-63eksi",
       "sha": "3297a45cdcc2a6ac5d74baa93b0ea93766cb6cbb",
       "state": "In review",
-      "next": "Two independent reviews, then the combined checks",
+      "next": "Two independent reviews, then the owner’s answer above",
       "comment": 8013589313,
       "base": "9031e3af37857db4cd78c330b57722d0f03885a4"
     },
@@ -212,7 +215,7 @@
       "branch": "claude/youthful-gates-63eksi",
       "sha": "4aa958a77f2858c17e4576e0d4316badf2d2fad1",
       "state": "In review",
-      "next": "Two independent reviews, then the combined checks",
+      "next": "Two independent reviews, then the owner’s answer above",
       "comment": 8013590473,
       "base": "9031e3af37857db4cd78c330b57722d0f03885a4"
     }
