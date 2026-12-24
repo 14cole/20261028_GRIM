@@ -781,13 +781,15 @@ class GridMetadataMixin:
         *,
         coherent=False,
         coherent_metadata_attested=False,
+        channels_by_name=False,
         _scan_phase_samples=True,
     ):
         """Validate another grid for element-wise operations.
 
-        Use before coherent/incoherent add/subtract operations. Coherent ones
-        match the channels by name (``matched_inputs``), so for them the order
-        of the same channels may differ.
+        Use before coherent/incoherent add/subtract operations. The order of
+        the same channels may differ for coherent operations and with
+        ``channels_by_name``; these have to read their inputs through
+        ``matched_inputs`` or ``power_inputs``.
 
         Args:
             other: Another RcsGrid instance.
@@ -808,7 +810,8 @@ class GridMetadataMixin:
         if not np.array_equal(self.frequencies, other.frequencies):
             raise ValueError("frequency axis mismatch")
         same_channels = np.array_equal(self.polarizations, other.polarizations) or (
-            coherent and set(self.polarizations.tolist()) == set(other.polarizations.tolist()))
+            (coherent or channels_by_name)
+            and set(self.polarizations.tolist()) == set(other.polarizations.tolist()))
         if not same_channels:
             raise ValueError("polarization axis mismatch")
         self._assert_physical_metadata_compatible(other)

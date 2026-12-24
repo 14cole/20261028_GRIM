@@ -994,9 +994,9 @@ you to check the sign of its VH/HV. This also applies to SENTRi data saved as
 `.grim` before GRIM recorded the basis; import the SENTRi table again to correct it.
 
 Files also store their channels in different orders, such as VV, HH, VH, HV and
-VV, HV, VH, HH. **Coherent +**, **−** and **÷** and **Support Ref -** match them by
-name, and the result has the order of the first file. Each file must have the same
-channels. **Incoherent +** and **−** and **Δ dB** need the same order in all files.
+VV, HV, VH, HH. **Coherent +**, **−** and **÷**, **Support Ref -**, **Incoherent +**
+and **−** and **Δ dB** match them by name, and the result has the order of the first
+file. Each file must have the same channels.
 
 The native-axis tolerance defaults to `1e-6`; selected datasets must use the
 same storage units. The chosen tolerance is retained in history and recorded

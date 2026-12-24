@@ -213,6 +213,10 @@ class MatchedInput:
         """One block of the stored complex samples, in whatever normalization they have."""
         return self.turned(self.grid._complex[self._own(selection)], selection)
 
+    def power(self, selection):
+        """One block of linear power, which has no V direction."""
+        return self.grid.power_slice(self._own(selection))
+
     def turned(self, values, selection):
         """One block of the field, or of its real or imaginary part, with the sign changed."""
         channels = self._turned[selection[3]]
@@ -265,3 +269,9 @@ def matched_inputs(grids, *, side_by_side=False) -> list[MatchedInput]:
     channels = None if side_by_side else grids[0].polarizations
     return [MatchedInput(grid, basis if index in opposite else None, channels)
             for index, grid in enumerate(grids)]
+
+
+def power_inputs(grids) -> list[MatchedInput]:
+    """Read the power of all inputs channel by channel in the order of the first one."""
+
+    return [MatchedInput(grid, channels=grids[0].polarizations) for grid in grids]
