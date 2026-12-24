@@ -18,6 +18,8 @@ from PySide6.QtCore import QItemSelectionModel, QSettings, Qt
 from PySide6.QtWidgets import QApplication, QDialog, QMessageBox
 
 from GRIM_Backend.datasets.grid import RcsGrid
+from GRIM_Backend.isar.source_frame import GHOST_FRAME
+from GRIM_Backend.plotting.image_analysis import compare_records, records_from_figure
 from GRIM_Backend.ui.app import GrimCutWindow
 from GRIM_Backend.ui.sweep_export import SweepExporter
 
@@ -350,6 +352,27 @@ class PlottedDatasets(WindowTestCase):
         np.testing.assert_allclose(limits[1], limits[0], atol=1.0)
         self.click("waterfall")
         self.assertIn("Waterfall updated", self.window.status.currentMessage())
+
+    def test_downrange_images_of_ghost_and_other_files_agree(self):
+        window = self.window
+        azimuth, frequency = np.arange(-6.0, 7.0), np.linspace(8.0, 12.0, 41)
+        path = 0.3 * np.cos(np.radians(azimuth))[:, None]
+        field = np.exp(4j * np.pi * 1e9 / 299_792_458.0 * frequency * path)[:, None, :, None]
+        units = {"azimuth": "deg", "elevation": "deg", "frequency": "GHz"}
+        for name, extra in (("ghost", {"imaging_coordinate_convention": GHOST_FRAME}), ("other", {})):
+            self.add(RcsGrid(azimuth, [0.0], frequency, ["VV"], rcs=field.copy(), units=units, extra=extra), name)
+        window._show_plot_workspace("isar")
+        self.select(window.table.rowCount() - 2, window.table.rowCount() - 1)
+        for listing in (window.list_az, window.list_freq, window.list_pol, window.list_elev):
+            listing.selectAll()
+        self.settle()
+        window._plot_controls_by_tab["isar"]["az_vs_range"].click()
+        self.settle()
+        ghost, other = records_from_figure(window)
+        for record in (ghost, other):
+            nearest = record.y[np.nanargmax(np.asarray(record.values)[:, 6])]
+            self.assertAlmostEqual(nearest, -0.3 / 0.0254, delta=0.5, msg=record.name)
+        np.testing.assert_allclose(compare_records(ghost, other)["difference"], 0.0, atol=1e-6)
 
     def test_the_grabbed_point_follows_the_mouse(self):
         window, canvas = self.window, self.window.plot_canvas
