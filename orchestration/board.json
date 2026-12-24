@@ -3,8 +3,8 @@
   "owner": "14cole",
   "issue": 81,
   "orchestrator": "session_01YC27BySNZF5STHbhBWsmgS",
-  "updated": "2026-12-24 07:15 UTC",
-  "published": "3c6fe429f31a068f3fd865bbb0717997b150e789fc78c1ee231c264c8fc92adf",
+  "updated": "2026-12-24 07:26 UTC",
+  "published": "ec4fee7f3655c4b947ac0b138c64de63ddb0b1f2c38f9804a17111161b1a7c7b",
   "main": {
     "sha": "681726ecc12f2cf007efd472d8535aa9a8b47cd2",
     "checks": "All tests pass on it, on Windows and Linux, and real PowerPoint exports look right. Two older faults are fixed: the window can no longer **freeze or crash** when a background job ends ([cause, proof and fix](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/window_freeze/README.md)), and the PPT tab no longer closes a template that is **open in PowerPoint**, which lost its unsaved changes ([details](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/open_template/README.md)). **Known and still open:** a dataset job started in the few milliseconds after another one ends can lose its result. At 150 percent scaling on a 1920 x 1080 screen, controls cover the last row of Assembly's parts list after a build, and the azimuth label under a plot is cut off."
@@ -347,7 +347,7 @@
       "branch": "claude/friendly-knuth-08ztft",
       "sha": "7ac36ddfc5ed5d18ae14bff0ada53fbc9ff523ad",
       "state": "In review",
-      "next": "Tests on Windows, second review",
+      "next": "Merge together with UPD-022",
       "comment": 8024494265,
       "base": "3c15c655cfc41dcd76d081afa98a7d11c69fd405"
     },
@@ -359,9 +359,21 @@
       "branch": "claude/friendly-knuth-08ztft",
       "sha": "deea327f9812564e02debe5b0c7eaf8a82a20a7f",
       "state": "In review",
-      "next": "Tests on Windows, real PowerPoint, second review",
+      "next": "Real PowerPoint on the Windows PC, then merge",
       "comment": 8024608112,
       "base": "cbd8c77aca4ca00dee1ef64e3496f3c2380ffd09"
+    },
+    {
+      "id": "UPD-023",
+      "area": "Plotting, ISAR",
+      "session": "Plotting tab, session_01YC27Bxm8eTarVBMckuqH9H",
+      "title": "Stepped crops on very fine sweeps, and Undo Delete offered only while it works",
+      "branch": "claude/great-wozniak-0th2pz",
+      "sha": "fa541799c3cc690ac630243ffeb1f187ca4ea92c",
+      "state": "In review",
+      "next": "Tests on Windows",
+      "comment": 8024816051,
+      "base": "681726ecc12f2cf007efd472d8535aa9a8b47cd2"
     }
   ],
   "waiting": [
@@ -416,7 +428,8 @@
     8024437641,
     8024438054,
     8024494265,
-    8024608112
+    8024608112,
+    8024816051
   ],
   "owner_decisions": [
     "UPD-002: FREDDY refuses oblique TE through a magnetic directional layer and explains why (2026-12-23).",
