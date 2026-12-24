@@ -28,7 +28,8 @@ class PlotFigureSource:
     def choices(self):
         """Return ``(canvas key, menu label)`` for every canvas with a plot."""
         return tuple(
-            (key, _mode_label(context.last_plot_mode))
+            (key, _mode_label(context.last_plot_mode)
+             + ("" if _shows_last_plot(context) else " (not drawn)"))
             for key in _CANVASES
             if (context := self._window._plot_contexts.get(key)) is not None
             and _has_plot(context)
@@ -40,9 +41,13 @@ class PlotFigureSource:
         if not _has_plot(context):
             raise ValueError("That canvas has no plot. Draw one first.")
         mode = str(context.last_plot_mode)
+        if mode.startswith("isar_") and getattr(window, "_isar_busy", False):
+            raise ValueError("The ISAR image is still being computed. Wait for it to finish.")
+        if not _shows_last_plot(context):
+            raise ValueError(
+                f"The last plot chosen, {_mode_label(mode)}, was not drawn, so the canvas "
+                "still shows an older plot. Draw it in the Plotting tab first.")
         if mode.startswith("isar_"):
-            if getattr(window, "_isar_busy", False):
-                raise ValueError("The ISAR image is still being computed. Wait for it to finish.")
             if (getattr(window, "_last_isar_completed_view_revision", None)
                     != getattr(window, "_isar_view_revision", 0)
                     or getattr(window, "_last_isar_figure_token", None) is not context.plot_figure):
@@ -61,6 +66,21 @@ def _mode_label(mode):
     known = PLOT_MODES.get(str(mode))
     return _LABELS.get(str(mode)) or (
         known.label if known else str(mode).replace("_", " ").capitalize())
+
+
+def _shows_last_plot(context):
+    """Return whether the canvas shows ``last_plot_mode``.
+
+    That name changes at the click, so it can belong to a plot that was refused
+    or cancelled while an older picture stays. The plot recipe is replaced only
+    once a plot is drawn. Phase, polarization, and measurement plots clear the
+    recipe and mark their axes instead.
+    """
+    mode, spec = str(context.last_plot_mode), context.last_python_plot_spec
+    if spec:
+        return mode == (spec[3] if spec[0] == "supported" else spec[1])
+    return mode.startswith("engineering_") and any(
+        getattr(axes, "_grim_engineering_axis", False) for axes in context.plot_figure.axes)
 
 
 def _has_plot(context):

@@ -1242,7 +1242,9 @@ settings and add the next section, then drag sections to reorder them, select
 and **Remove** them, or double-click one to show it. **Add Plotting figure**
 adds the figure last drawn in the Plotting tab, such as a waterfall, delta map,
 range plot, or ISAR image, as one full-size slide. It is redrawn at slide size
-on a white page; a plot background chosen under **Plot Colors** is kept.
+on a white page; a plot background chosen under **Plot Colors** is kept. If the
+last plot chosen was refused or interrupted, the canvas still shows an older
+one, so GRIM asks for it to be drawn first instead of copying the wrong plot.
 **Preview deck** shows every section, and both exports write what the preview
 shows. **Build Preview** returns to the current settings without changing the
 deck. Sections are finished slides: each keeps the data, title, and vertical
