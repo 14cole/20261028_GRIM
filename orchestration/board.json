@@ -3,11 +3,11 @@
   "owner": "14cole",
   "issue": 81,
   "orchestrator": "session_01YC27BySNZF5STHbhBWsmgS",
-  "updated": "2026-12-24 16:02 UTC",
-  "published": "70b8ca51c8685af27d392c9e19a9e3a7e88cf26d34b9a77d3025e94a0670ba75",
+  "updated": "2026-12-24 16:24 UTC",
+  "published": "0fdb273169ce44821b8ed81d20c358e65d48fbc94fc08f64a8ce08f45a47229e",
   "main": {
     "sha": "663870547fb10b1c3b76e1ffee4c0f75c5a9cebd",
-    "checks": "All tests pass on it, on Windows and Linux, and real PowerPoint exports look right. Two older faults are fixed: the window can no longer **freeze or crash** when a background job ends ([cause, proof and fix](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/window_freeze/README.md)), and the PPT tab no longer closes a template that is **open in PowerPoint**, which lost its unsaved changes ([details](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/open_template/README.md)). **Known, with tried fixes at the sessions:** Pan moves a plot only half as far as the mouse, and in low windows, such as 1920 x 1080 at 150 percent, controls cover the last row of Assembly's parts list (UPD-028) and the azimuth label is cut off (UPD-027)."
+    "checks": "All tests pass on it, on Windows and Linux, and real PowerPoint exports look right. Two older faults are fixed: the window can no longer **freeze or crash** when a background job ends ([cause, proof and fix](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/window_freeze/README.md)), and the PPT tab no longer closes a template that is **open in PowerPoint**, which lost its unsaved changes ([details](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/open_template/README.md)). **Known, and fixed in the updates below:** Pan moves a plot only half as far as the mouse, Delta Map right after Waterfall raises an error in the background, and in low windows, such as 1920 x 1080 at 150 percent, controls cover the last row of Assembly's parts list."
   },
   "owner_questions": [],
   "enrolled": [
@@ -443,7 +443,7 @@
       "branch": "claude/youthful-gates-63eksi",
       "sha": "d1b4a7cdd433bae5e3f34af2bb78e5c8cfe9e7a3",
       "state": "In review",
-      "next": "Read, all tests on Linux and Windows",
+      "next": "Good on Linux and Windows. Merged together with the Plotting updates",
       "comment": 8038477359,
       "base": "3c15c655cfc41dcd76d081afa98a7d11c69fd405"
     },
@@ -509,7 +509,7 @@
       "branch": "claude/great-wozniak-0th2pz",
       "sha": "3f9a3bd9dd63cc4f7449a7b2fb351df1fd5ead7f",
       "state": "In review",
-      "next": "Read, all tests on Linux and Windows",
+      "next": "Good. Waits for the test of UPD-036, then all five are merged together",
       "comment": 8038305611,
       "base": "664eb9c1bb713f7096876ce806b8a9309183c20c"
     },
@@ -521,7 +521,7 @@
       "branch": "claude/great-wozniak-0th2pz",
       "sha": "28af6c4dae12dd4062106845af53790ba23fc983",
       "state": "In review",
-      "next": "Read, all tests on Linux and Windows",
+      "next": "Good. Waits for the test of UPD-036, then all five are merged together",
       "comment": 8038306407,
       "base": "664eb9c1bb713f7096876ce806b8a9309183c20c"
     },
@@ -533,7 +533,7 @@
       "branch": "claude/great-wozniak-0th2pz",
       "sha": "0dbe3eccb8552534e283734d4f99efac0ff16704",
       "state": "In review",
-      "next": "Read, all tests on Linux and Windows",
+      "next": "Good. Waits for the test of UPD-036, then all five are merged together",
       "comment": 8038601004,
       "base": "664eb9c1bb713f7096876ce806b8a9309183c20c"
     },
@@ -544,8 +544,8 @@
       "title": "Pan: the plot follows the mouse",
       "branch": "claude/great-wozniak-0th2pz",
       "sha": "9d70606de2a41ed5bb8c4ac215a7018426d1f6f6",
-      "state": "In review",
-      "next": "Read, all tests on Linux and Windows",
+      "state": "Changes requested",
+      "next": "The code is right; its new test fails with the small test display of Windows, a tried version is at the session",
       "comment": 8038307180,
       "base": "664eb9c1bb713f7096876ce806b8a9309183c20c"
     },
@@ -556,8 +556,8 @@
       "title": "Python scripts: the level label no longer covers an angle in polar plots",
       "branch": "claude/great-wozniak-0th2pz",
       "sha": "c3a9ab63d47e792bf1b8540f5c041a0967129729",
-      "state": "Submitted",
-      "next": "Checks",
+      "state": "In review",
+      "next": "Good. Waits for the test of UPD-036, then all five are merged together",
       "comment": 8038717593,
       "base": "664eb9c1bb713f7096876ce806b8a9309183c20c"
     }

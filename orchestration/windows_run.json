@@ -1,12 +1,10 @@
 {
- "suite": {"include": [
-  {"version": "UPD-028,UPD-033,UPD-034,UPD-036,UPD-035,UPD-037+UPD-030_to_037/pan_test.diff", "part": "tests", "only": "test_plot_window,test_script_plots"}
- ]},
+ "suite": {"include": []},
  "ghost": {"version": []},
  "random": {"version": []},
  "scripts": [
   {"version": "UPD-028,UPD-033,UPD-034,UPD-036,UPD-035,UPD-037", "script": "UPD-024_to_028/plotting_points.py"},
-  {"version": "UPD-028,UPD-033,UPD-034,UPD-036,UPD-035,UPD-037", "script": "UPD-024_to_028/delta_after_waterfall.py"}
+  {"version": "UPD-028", "script": "UPD-024_to_028/plotting_points.py"}
  ],
  "only": ""
 }

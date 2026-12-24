@@ -1,9 +1,11 @@
 """The real window without a display, with one or more small datasets, for the scripts of this folder."""
+import faulthandler
 import os
 import tempfile
 import time
 from pathlib import Path
 
+faulthandler.enable()
 os.environ.setdefault('QT_QPA_PLATFORM', 'offscreen')
 import numpy as np
 from PySide6.QtCore import QItemSelectionModel, QSettings

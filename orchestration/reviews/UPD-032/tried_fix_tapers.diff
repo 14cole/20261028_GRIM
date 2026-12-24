@@ -1,0 +1,74 @@
+--- a/tools/GHOST/ghost_backend/twod/geometry.py
++++ b/tools/GHOST/ghost_backend/twod/geometry.py
+@@ -789,6 +789,10 @@
+ # A sheet that ends on a dielectric interface keeps halving: the three-mesh
+ # study of sensitive contacts extrapolates over whole numbers of halvings.
+ SHEET_CONTACT_GRADING_RATIO = 0.5
++# A tapered impedance is sampled once per panel, at its centre. Between graded
++# points it gets this many panels, or a law that starts near zero next to PEC
++# changes too much within one of them.
++TAPER_PANELS_PER_LEVEL = 2
+ # The hp elements are several times longer than the P1 panels, and take one
+ # more level at every graded end.
+ HP_EXTRA_GRADING_LEVELS = 1
+@@ -908,7 +912,7 @@
+     return junctions
+ 
+ 
+-def _grade_toward_junctions(pts, junctions, wavelength=None, extra_levels=0):
++def _grade_toward_junctions(pts, junctions, wavelength=None, extra_levels=0, per_level=1):
+     """Split the end panels of a primitive geometrically toward junction vertices."""
+ 
+     pts = [np.asarray(point, dtype=float) for point in pts]
+@@ -926,7 +930,7 @@
+ 
+     def fractions(first, second):
+         levels = _junction_grading_levels(float(np.linalg.norm(second - first)), wavelength, extra_levels)
+-        return [JUNCTION_GRADING_RATIO ** level for level in range(levels, 0, -1)]
++        return [JUNCTION_GRADING_RATIO ** (step / per_level) for step in range(levels * per_level, 0, -1)]
+     if at_start:
+         pts = [pts[0]] + [pts[0] + (pts[1] - pts[0]) * f for f in fractions(pts[0], pts[1])] + pts[1:]
+     if at_end:
+@@ -1244,14 +1248,14 @@
+     return (p1 - p0) / length if at_start else (p0 - p1) / length
+ 
+ 
+-def _grade_primitive_ends(pts, junctions, sharp, wavelength=None, contact_coarsening=0, extra_levels=0):
++def _grade_primitive_ends(pts, junctions, sharp, wavelength=None, contact_coarsening=0, extra_levels=0, per_level=1):
+     """Junction grading plus sharp-vertex grading of one primitive's end panels."""
+ 
+     pts = [np.asarray(point, dtype=float) for point in pts]
+     start_sharp = sharp.at(pts[0]) if sharp else None
+     end_sharp = sharp.at(pts[-1]) if sharp else None
+     if start_sharp is None and end_sharp is None:
+-        return _grade_toward_junctions(pts, junctions, wavelength, extra_levels) if junctions else pts
++        return _grade_toward_junctions(pts, junctions, wavelength, extra_levels, per_level) if junctions else pts
+     if isinstance(junctions, _JunctionVertices):
+         start_j, end_j = junctions.at(pts[0]), junctions.at(pts[-1])
+     else:
+@@ -1280,11 +1284,11 @@
+         first = levels(start_j, start_sharp, float(np.linalg.norm(pts[1] - pts[0])))
+         last = levels(end_j, end_sharp, float(np.linalg.norm(pts[-1] - pts[-2])))
+     if first:
+-        pts = [pts[0]] + [pts[0] + (pts[1] - pts[0]) * ratio(start_sharp) ** level
+-                          for level in range(first, 0, -1)] + pts[1:]
++        pts = [pts[0]] + [pts[0] + (pts[1] - pts[0]) * ratio(start_sharp) ** (step / per_level)
++                          for step in range(first * per_level, 0, -1)] + pts[1:]
+     if last:
+-        pts = pts[:-1] + [pts[-1] + (pts[-2] - pts[-1]) * ratio(end_sharp) ** level
+-                          for level in range(1, last + 1)] + [pts[-1]]
++        pts = pts[:-1] + [pts[-1] + (pts[-2] - pts[-1]) * ratio(end_sharp) ** (step / per_level)
++                          for step in range(1, last * per_level + 1)] + [pts[-1]]
+     return pts
+ 
+ # A wavelength-controlled primitive may exceed the target panel length by this
+@@ -2583,7 +2587,8 @@
+                 pts = _discretize_primitive(p0, p1, count)
+             if junctions or sharp:
+                 pts = _grade_primitive_ends(pts, junctions, sharp, wavelength, contact_coarsening,
+-                                            HP_EXTRA_GRADING_LEVELS if hp else 0)
++                                            HP_EXTRA_GRADING_LEVELS if hp else 0,
++                                            TAPER_PANELS_PER_LEVEL if materials.is_tapered_impedance(ibc_flag) else 1)
+                 count = len(pts) - 1
+             if len(panels) + count > panel_limit:
+                 raise ValueError('Discretization exceeds the configured panel limit.')

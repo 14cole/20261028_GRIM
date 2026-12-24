@@ -1,4 +1,4 @@
-"""Azimuth (Rect) and Frequency with more and more curves: does the plot keep its size, on screen and in the saved file?
+"""Azimuth (Rect), Azimuth (Polar) and Frequency with more and more curves: does the plot keep its size, on screen and in the saved file?
 
     many_curves.py [WIDTHxHEIGHT] [DPI] [NAME OF THE DATASET]
 """
@@ -18,7 +18,7 @@ add(w, *noise(name))
 if button(w, 'auto_plot').isChecked():
     button(w, 'auto_plot').click()
 choose_rows(w, 0)
-for kind, curves, along in (('azimuth_rect', w.list_freq, w.list_az), ('frequency', w.list_az, w.list_freq)):
+for kind, curves, along in (('azimuth_rect', w.list_freq, w.list_az), ('azimuth_polar', w.list_freq, w.list_az), ('frequency', w.list_az, w.list_freq)):
     for count in (1, 8, 16, 24, 41):
         along.selectAll()
         pick(curves, range(count)), pick(w.list_elev, [0]), pick(w.list_pol, [0])
@@ -31,7 +31,7 @@ for kind, curves, along in (('azimuth_rect', w.list_freq, w.list_az), ('frequenc
         saved = str(work / f'{kind}_{count}.png')
         with patch.object(QFileDialog, 'getSaveFileName', staticmethod(lambda *_, **__: (saved, ''))):
             w._export_plot()
-        bad = '  <-- SQUEEZED' if box.height < .5 * whole.height or box.width < .5 * whole.width else ''
+        bad = '  <-- SQUEEZED' if box.height < .5 * whole.height or box.width < .5 * whole.width and ax.name != 'polar' else ''
         print(f'{kind:12s} {count:2d} curves: axes {box.width:4.0f} x {box.height:3.0f} of {whole.width:.0f} x {whole.height:.0f}, '
               f'legend {legend.width:4.0f} x {legend.height:4.0f}, saved file {Image.open(saved).size}{bad}')
 sys.stdout.flush()
