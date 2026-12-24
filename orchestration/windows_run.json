@@ -6,5 +6,5 @@
   {"version": "UPD-038", "script": "UPD-009_to_012/cylinder_four_sides.py"},
   {"version": "UPD-038", "script": "UPD-009_to_012/range_direction.py"}
  ],
- "only": ""
+ "only": "", "again": 1
 }

@@ -265,6 +265,9 @@ class Probe:
 def leave(code):
     """End at once. On Windows os._exit still runs the clean-up of every loaded library, which can crash after
     the results are written. probe_shell checks separately that the application itself closes cleanly."""
+    for stream in (sys.stdout, sys.stderr):  # what was printed is lost otherwise
+        if stream:
+            stream.flush()
     if sys.platform == 'win32':
         import ctypes
         kernel = ctypes.WinDLL('kernel32')

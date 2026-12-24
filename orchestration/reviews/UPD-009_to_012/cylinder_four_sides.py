@@ -53,4 +53,4 @@ for side, expected in EXPECTED.items():
         line += ' WRONG' if bad else ''
     print(line)
 print('all right' if not wrong else f'{wrong} of 8 wrong')
-probe_kit.leave(0)
+probe_kit.leave(1 if wrong else 0)
