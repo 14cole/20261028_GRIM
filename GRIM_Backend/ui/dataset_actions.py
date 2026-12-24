@@ -18,7 +18,7 @@ from concurrent.futures import ThreadPoolExecutor, as_completed
 
 import numpy as np
 
-from PySide6.QtCore import QItemSelectionModel, QObject, QThread, Qt, Signal
+from PySide6.QtCore import QItemSelectionModel, QObject, QThread, QTimer, Qt, Signal
 from PySide6.QtGui import QBrush, QColor
 from PySide6.QtWidgets import (
     QAbstractItemView,
@@ -1279,9 +1279,30 @@ class DatasetOpsMixin:
         self._active_import_keys = {_target_path_key(path) for path in paths}
         if not self._try_start_background_job("Dataset loading", worker):
             self._active_import_keys.clear()
+            if not (self._background_job_active() or bool(getattr(self, "_isar_busy", False))):
+                # The system refused a thread, so no other job will empty the queue.
+                QTimer.singleShot(1000, self._retry_queued_imports)
             return False
         self.status.showMessage(f"Loading datasets... 0/{len(tasks)}")
         return True
+
+    def _retry_queued_imports(self) -> None:
+        """Open the queued files, or give them up so that GRIM can be closed."""
+        if (
+            self._start_next_pending_import_batch()
+            or self._background_job_active()
+            or bool(getattr(self, "_isar_busy", False))
+            or not self._pending_import_batches
+        ):
+            return
+        names = [os.path.basename(path) for paths, _ignored in self._pending_import_batches for path in paths]
+        self._pending_import_batches.clear()
+        self._queued_import_options.clear()
+        self._queued_import_keys.clear()
+        self.status.showMessage(
+            f"Could not open {_compact_item_summary(names, limit=5)}: the system allows "
+            "no further thread. Close other programs and open the files again."
+        )
 
     def _handle_files_dropped(self, paths: list[str], *, load_options=None) -> None:
         self._queue_dataset_import(paths, load_options, new_cycle=True)
