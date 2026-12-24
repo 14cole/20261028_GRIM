@@ -16,11 +16,12 @@ import math
 import os
 from pathlib import Path
 import tempfile
+import time
 from typing import NamedTuple
 
 import numpy as np
 
-from ghost_backend.assembly import coated_skin
+from ghost_backend.assembly import coated_skin, estimate_advice as advice
 from ghost_backend.assembly.line_expansion import C0, _pol_unit_vectors
 from ghost_backend.geometry.frames import UNIT_SCALE, to_axis_frame
 from ghost_backend.geometry.orientation import (
@@ -783,6 +784,20 @@ def _shape_warnings(shape, frequencies_ghz):
     return found
 
 
+def _step_warning(shape, frequencies_ghz, azimuths_deg, elevations_deg):
+    """What a sweep over azimuth loses when its steps are wider than the lobes of the body."""
+    # The axis frame has the nose along z and the right side along y.
+    lobe = advice.azimuth_lobe_deg(
+        advice.horizontal_width(shape.triangles[..., [1, 2]]), frequencies_ghz, elevations_deg)
+    step = advice.sweep_step_deg(azimuths_deg)
+    if not advice.is_too_coarse(step, lobe):
+        return []
+    return [f"The azimuth steps of {step:.3g}\u00b0 are too coarse for this body at "
+            f"{float(np.max(frequencies_ghz)):g} GHz. Peaks between them are missed, and averages "
+            f"over angle can be off by several dB. Use steps of "
+            f"{advice.advised_step_deg(lobe):g}\u00b0 or finer."]
+
+
 def check_estimate_grid(frequencies_ghz, azimuths_deg, elevations_deg):
     """The three axes as arrays; ValueError says what is wrong with them."""
     from ghost_backend.assembly.expand_wing_sections import _check_grid_size
@@ -835,7 +850,8 @@ def estimate_body_from_mesh(mesh, *, units, output_grim, frequencies_ghz, azimut
     digest = sha256_file(str(source))
     shape = MeshShape(to_axis_frame(read_surface_mesh(str(source))) * UNIT_SCALE[key],
                       flip_normals=flip_normals)
-    warnings = _shape_warnings(shape, frequencies)
+    warnings = (_shape_warnings(shape, frequencies)
+                + _step_warning(shape, frequencies, azimuths, elevations))
     impedance, counted = None, {"bounces": MAX_BOUNCES}
     if coating:
         impedance = coated_skin.bounded(coated_skin.skin_impedance(coating, frequencies))
@@ -845,9 +861,16 @@ def estimate_body_from_mesh(mesh, *, units, output_grim, frequencies_ghz, azimut
     report(3, "Finding which parts can hide others")
     body = MeshBody(shape, cancel_check=cancel_check)
     directions, basis = radar_frame_basis(azimuths, elevations)
-    field = body.fields(
-        directions, frequencies, impedance=impedance, cancel_check=cancel_check,
-        report=lambda done, total: report(5 + 90 * done / total, "Estimating the body"))
+    begun = time.monotonic()
+
+    def estimated(done, total):
+        spent = time.monotonic() - begun
+        left = spent * (total - done) / done
+        report(5 + 90 * done / total, "Estimating the body" + (
+            f", {advice.in_words(left)} left" if spent > 5.0 else ""))
+
+    field = body.fields(directions, frequencies, impedance=impedance,
+                        cancel_check=cancel_check, report=estimated)
     scatter = np.empty(field.shape[:2] + (2, 2), complex)
     scatter[..., 0, 0], scatter[..., 1, 1] = field[..., 0], field[..., 1]
     scatter[..., 0, 1] = scatter[..., 1, 0] = field[..., 2]

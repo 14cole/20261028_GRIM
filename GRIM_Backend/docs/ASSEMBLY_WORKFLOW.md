@@ -165,10 +165,17 @@ holes, under the response file. A fin without thickness needs both of its sides 
 Join parts that share a flat outer face into one solid before the export: skin that lies
 in one plane twice counts twice, up to 6 dB for that face.
 
-Following the bounces takes most of the time. A mesh of 11,000 triangles needs about a
-minute for 360 looks at two frequencies on four cores, and one of 125,000 about three
-times as long. A coating adds about half. Wings that are drawn as long thin triangles from
-root to tip take 5 to 16 times as long as the same skin in short triangles.
+The window reads the mesh while you fill in the rest, and helps with two things:
+
+- **How fine the azimuth steps must be.** A wide body at a high frequency has narrow
+  lobes: at 3 GHz, one 6 m across needs steps of 0.4°. Coarser steps miss peaks, and from
+  about one and a half times the width of a lobe, averages over angle go wrong too, by
+  several dB. **Use 0.4°** enters the step and keeps your range. If you estimate with steps
+  that are too coarse, the response file says so. A few single looks need no step.
+- **How long it takes.** It tries some looks on your computer, so its time is usually
+  good to a fifth. Following the bounces takes most of it. Wings that are drawn as long
+  thin triangles from root to tip take 5 to 16 times as long as the same skin in short
+  triangles. While the estimate runs, the bar shows the time that is left.
 
 A wing, fin or store that the mesh contains is part of the estimate. Adding that wing
 as a part as well would count it twice, so the build stops and says so. To use its 2-D

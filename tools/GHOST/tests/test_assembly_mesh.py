@@ -1,14 +1,18 @@
 """Body meshes in Assembly: a wing that is already in the mesh, and the estimate from a mesh."""
 import os
+import tempfile
 import unittest
+from unittest import mock
 
 import numpy as np
 
-from ghost_backend.assembly import coated_skin, fields, mesh_estimate, workflow
+from ghost_backend.assembly import (
+    coated_skin, estimate_advice, fields, mesh_estimate, workflow,
+)
 from ghost_backend.assembly.line_expansion import C0
 from ghost_backend.assembly.mesh_estimate import MeshBody, MeshShape, estimate_body_from_mesh
 from ghost_backend.bor.dispatch import solve_monostatic_rcs_bor
-from ghost_backend.geometry.frames import CAD2AXIS
+from ghost_backend.geometry.frames import CAD2AXIS, to_axis_frame
 from ghost_backend.runs.inputs import load_geometry_snapshot
 from tests import test_assembly_features as shared
 from tests.test_assembly_features import amplitude, box, load, write_stl
@@ -577,6 +581,76 @@ class EstimateCoating(unittest.TestCase):
         self.assertIsNone(coated_skin.guided_wave_warning(np.full(3, self.LOSSY), band, 1.0))
 
 
+class EstimateAdvice(unittest.TestCase):
+    """The angle steps and the run time that the dialog tells."""
+
+    def test_the_advised_step_follows_the_lobes(self):
+        """Averages over 60 degrees of a box 41 wavelengths long, from any first look."""
+        body, size = 2.0 * box(), (0.8, 2.0)
+        width = estimate_advice.horizontal_width(body)
+        self.assertAlmostEqual(width, np.hypot(*size), delta=0.002 * width)
+        lobe = estimate_advice.azimuth_lobe_deg(width, [3.0, 6.0])
+        self.assertAlmostEqual(lobe, np.degrees(C0 / 6e9 / (2.0 * width)), delta=1e-9)
+        estimate, finer = MeshBody(MeshShape(to_axis_frame(body)), bounces=1), 4
+
+        def error(step):
+            looks = toward(np.arange(60.0, 120.0, step / finer), 90.0)
+            power = np.abs(estimate.fields(looks, [6.0])[:, 0, :2]) ** 2
+            found = [10.0 * np.log10(power[first::finer].mean(axis=0) / power.mean(axis=0))
+                     for first in range(finer)]
+            return np.abs(found).max()
+
+        self.assertLess(error(estimate_advice.advised_step_deg(lobe)), 0.5)
+        self.assertLess(error(lobe), 0.7)
+        self.assertGreater(error(2.0 * lobe), 2.0)
+        self.assertFalse(estimate_advice.is_too_coarse(lobe, lobe))
+        self.assertTrue(estimate_advice.is_too_coarse(2.0 * lobe, lobe))
+
+    def test_the_advised_step_is_round(self):
+        for lobe in np.geomspace(0.002, 40.0, 97):
+            step = estimate_advice.advised_step_deg(lobe)
+            self.assertLessEqual(step, lobe)
+            self.assertGreaterEqual(step, 0.66 * min(5.0, lobe))
+            self.assertAlmostEqual(360.0 / step, round(360.0 / step), delta=1e-6)
+        self.assertEqual(estimate_advice.advised_step_deg(0.4), 0.4)
+
+    def test_lobes_widen_toward_straight_above(self):
+        lobe = lambda *elevations: estimate_advice.azimuth_lobe_deg(3.0, [10.0], elevations)
+        self.assertAlmostEqual(lobe(60.0), 2.0 * lobe(0.0))
+        self.assertEqual(lobe(-60.0, 0.0, 60.0), lobe(0.0))
+        self.assertEqual(lobe(90.0), np.inf)
+        self.assertEqual(estimate_advice.advised_step_deg(lobe(90.0)), 5.0)
+        # Single looks are no sweep.
+        self.assertEqual(estimate_advice.sweep_step_deg([0.0, 90.0, 180.0]), 0.0)
+        self.assertEqual(estimate_advice.sweep_step_deg([*range(0, 20, 2), 90.0]), 2.0)
+
+    def test_the_run_time(self):
+        words = estimate_advice.in_words
+        self.assertEqual([words(s) for s in (3, 32, 89, 91, 3500, 6000, 40000)],
+                         ["a few seconds", "30 seconds", "90 seconds", "2 minutes", "58 minutes",
+                          "1.7 hours", "11 hours"])
+        speed = estimate_advice.measured_speed(box())
+        self.assertGreater(speed.look, 0.0)
+        self.assertGreater(speed.seconds(400, 9), speed.seconds(200, 9))
+        with self.assertRaises(InterruptedError):
+            estimate_advice.measured_speed(box(), cancel_check=lambda: True)
+        # The progress tells the time left, once it is known.
+        clock, said = iter(np.arange(0.0, 1e4, 6.0)), []
+        body = mock.Mock(fields=lambda directions, frequencies, report, **_: (
+            [report(done, 4) for done in (1, 2, 3, 4)],
+            np.zeros((len(directions), len(frequencies), 3), complex))[1])
+        with tempfile.TemporaryDirectory() as folder, mock.patch.object(
+                mesh_estimate, "MeshBody", return_value=body), mock.patch.object(
+                mesh_estimate.time, "monotonic", lambda: next(clock)):
+            write_stl(os.path.join(folder, "box.stl"), box())
+            estimate_body_from_mesh(
+                os.path.join(folder, "box.stl"), units="m", frequencies_ghz=[3.0],
+                azimuths_deg=[0.0], elevations_deg=[0.0],
+                output_grim=os.path.join(folder, "x.grim"),
+                progress_callback=lambda done, total, text: said.append(text))
+        self.assertIn("Estimating the body, 20 seconds left", said)
+
+
 class EstimateFile(shared.BuildFiles):
     """The written body file, and how a vehicle uses it."""
 
@@ -586,6 +660,11 @@ class EstimateFile(shared.BuildFiles):
     def estimate(self, name="estimate.grim", mesh="box.stl", **options):
         return estimate_body_from_mesh(self.dir / mesh, **{
             **self.GRID, "units": "meters", "output_grim": self.dir / name, **options})
+
+    @staticmethod
+    def checks(made):
+        """What there is to check, apart from the wide steps of the grid above."""
+        return [text for text in made["warnings"] if "azimuth steps of 30" not in text]
 
     def test_the_file_is_a_marked_body(self):
         seen = []
@@ -614,7 +693,10 @@ class EstimateFile(shared.BuildFiles):
         np.testing.assert_allclose(amplitude(load(other["output"])), amplitude(payload), atol=1e-6)
 
     def test_warnings_and_refusals(self):
-        self.assertEqual(len(self.estimate()["warnings"]), 0)
+        (wide,) = self.estimate()["warnings"]
+        self.assertRegex(wide, r"steps of 30\u00b0 are too coarse for this body at 3 GHz.*steps of 2.5\u00b0")
+        self.assertEqual(self.estimate(azimuths_deg=[0.0, 30.0, 60.0])["warnings"], [])
+        self.assertEqual(self.estimate(azimuths_deg=np.arange(0.0, 30.0, 2.5))["warnings"], [])
         said = " ".join(self.estimate(frequencies_ghz=[1.0])["warnings"])
         self.assertIn("only 3.3 wavelengths long at 1 GHz", said)
         write_stl(self.dir / "open.stl", box()[:-1])
@@ -636,7 +718,7 @@ class EstimateFile(shared.BuildFiles):
         table = self.dir / "ram.csv"
         table.write_text("Frequency (GHz),Resistance (ohm),Reactance (ohm)\n2,100,140\n4,140,160\n")
         made = self.estimate("coated.grim", coating=table, elevations_deg=[0.0])
-        self.assertEqual(made["warnings"], [])
+        self.assertEqual(self.checks(made), [])
         payload = load(made["output"])
         record = mesh_estimate.mesh_estimate_record(payload)
         self.assertEqual((record["coating"], len(record["coating_sha256"])), ("ram.csv", 64))
@@ -693,7 +775,7 @@ class EstimateFile(shared.BuildFiles):
         write_stl(self.dir / "cad.stl", np.concatenate(
             [box()[1:], [[a, middle, c], [middle, b, c], [a, b, middle], [a, b, b]]]))
         body = self.estimate(mesh="cad.stl")
-        self.assertEqual(body["warnings"], [])
+        self.assertEqual(self.checks(body), [])
         plan = self.plan(body["output"], surface_mesh=str(self.dir / "cad.stl"))
         self.assertFalse([text for text in plan.validation_warnings if "boundary" in text])
         other = self.plan(self.estimate("plain.grim")["output"], "other.grim")

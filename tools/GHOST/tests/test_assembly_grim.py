@@ -1039,6 +1039,48 @@ class PanelGuidance(BuildFiles):
         self.assertIn("The vehicle is an estimate too", panel.record_notes_label.text())
         self.assertEqual(self.results._paths[0][1], "Body (estimate)")
 
+    def test_the_estimate_advises_the_angle_step_and_tells_the_time(self):
+        dialog = self.estimate_dialog()
+        azimuths, button = dialog.axes["azimuths_deg"], dialog.use_step
+        dialog.show()
+        self.addCleanup(dialog.reject)
+        self.assertEqual((dialog.advice.text(), button.isVisible(), dialog.run_time.text()), ("", False, ""))
+        dialog.mesh.set_path(str(self.dir / "box.stl"))
+        dialog.mesh.editing_finished.emit()
+        survey = dialog._survey
+        deadline = time.monotonic() + 30.0
+        while (dialog._look.isActive() or survey.running()) and time.monotonic() < deadline:
+            self.app.processEvents()
+        self.assertEqual(survey.problem, "")
+        dialog.axes["frequencies_ghz"].setText("1, 20")
+        self.assertEqual(dialog.advice.text(), "")          # its size is not known yet
+        self.assertRegex(dialog.run_time.text(), r"Takes about .* for 360 looks\.")
+        dialog.units.setCurrentIndex(dialog.units.findData("meters"))
+        # The box is 1.08 m from corner to corner, so its lobes are 0.4 degrees wide.
+        self.assertRegex(dialog.advice.text(), r"1\.08 m across: at 20 GHz, steps of 1\u00b0 miss peaks")
+        self.assertEqual(button.text(), "Use 0.3\u00b0")
+        for before, after in (("0:359:1", "0:359.7:0.3"), ("", "0:359.7:0.3"), ("0:360:1", "0:359.7:0.3"),
+                              ("-180:179:1", "-180:179.7:0.3"), ("-45:45:1", "-45:45:0.3")):
+            with self.subTest(before):
+                azimuths.setText(before)
+                self.assertTrue(button.isVisible())
+                button.click()
+                self.assertEqual(azimuths.text(), after)
+                self.assertFalse(button.isVisible())
+                self.assertIn("steps of 0.3\u00b0 or finer follow every lobe", dialog.advice.text())
+        # A few single looks are no sweep, and finer steps than needed stay.
+        for text in ("0, 90, 180", "0:10:0.1"):
+            azimuths.setText(text)
+            self.assertFalse(button.isVisible())
+        # A file that is no mesh says so at once.
+        (self.dir / "text.stl").write_text("no mesh")
+        dialog.mesh.set_path(str(self.dir / "text.stl"))
+        dialog.mesh.editing_finished.emit()
+        while (dialog._look.isActive() or dialog._survey.running()) and time.monotonic() < deadline:
+            self.app.processEvents()
+        self.assertIn("The mesh cannot be used. ", dialog.advice.text())
+        self.assertEqual((button.isVisible(), dialog.run_time.text()), (False, ""))
+
     def test_estimates_a_coated_body(self):
         panel, coating = self.panel, self.dir / "ram.csv"
         dialog = self.estimate_dialog()
@@ -1087,8 +1129,10 @@ class PanelGuidance(BuildFiles):
                         output_grim=str(self.dir / "winged.grim"))
         panel.start_body_estimate(settings)
         self.wait()
-        self.assertIn("1 thing to check", panel.status_label.text())
-        self.assertIn("Check: The body is only 3.3 wavelengths long at 1 GHz.", panel.body_response_summary.text())
+        self.assertIn("2 things to check", panel.status_label.text())
+        for said in ("Check: The body is only 3.3 wavelengths long at 1 GHz.",
+                     "Check: The azimuth steps of 30\u00b0 are too coarse for this body at 3 GHz."):
+            self.assertIn(said, panel.body_response_summary.text())
         self.units(panel.coordinate_units)
         self.add_wing("Main")
         panel.build_button.click()

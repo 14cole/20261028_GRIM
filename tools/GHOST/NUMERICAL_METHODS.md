@@ -1170,6 +1170,26 @@ and hash of the coating file, the warnings, and a hash of the response. While th
 fits, the nose is known to be at azimuth 0, and an assembly with the same mesh refuses a
 wing part that the mesh contains.
 
+#### Azimuth steps and run time
+
+A body that is `D` wide from above, at elevation `el`, has no lobe over azimuth narrower than
+`wavelength / (2*D*cos(el))` radians, and steps up to that hold the whole pattern of its field.
+`estimate_advice.py` advises the largest round step within it, at the highest frequency.
+Averages over 40 to 90 degrees of a box, two cone-cylinders and a winged body, 30 to 71
+wavelengths wide, were compared with those of steps four times finer than the lobe, from
+every first look:
+
+| Step, in lobes | Largest error of the average level |
+| --- | --- |
+| 1 | 0.9 dB |
+| 1.5 | 4.5 dB |
+| 2 | 17 dB, where the looks miss the flash of a flat side |
+
+A sweep of eight or more azimuths with steps above 1.5 lobes is therefore named among the
+warnings. The run time is that of a few looks around the mesh, tried with 1 and 17
+frequencies on all the processors that the estimate gets. Against runs that took 40 to 430 ms
+per look it was good to 13%.
+
 ### Conversion and historical compatibility
 
 `SeamCoefficients.convention` defaults to `native_2d_B`. Native 2-D file loaders
