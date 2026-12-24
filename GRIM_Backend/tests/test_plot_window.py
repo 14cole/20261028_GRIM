@@ -11,6 +11,7 @@ import warnings
 
 os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 
+from matplotlib.backend_bases import MouseEvent
 import numpy as np
 from PySide6.QtCore import QItemSelectionModel, QSettings, Qt
 from PySide6.QtWidgets import QApplication, QDialog, QMessageBox
@@ -318,6 +319,52 @@ class PlottedDatasets(WindowTestCase):
         self.click("hold")
         self.select()
         self.assertEqual(self.levels(), held)
+
+
+class PhaseAnalysisClicks(WindowTestCase):
+    def setUp(self):
+        super().setUp()
+        frequency = np.linspace(8.0, 12.0, 21)
+        for name, level in (("A", 1.0), ("B", 0.6)):
+            field = level * np.exp(1j * frequency * (1.0 + level))
+            self.add(RcsGrid([0.0], [0.0], frequency, ["HH"], rcs=field.reshape(1, 1, -1, 1),
+                             units={"azimuth": "deg", "elevation": "deg", "frequency": "GHz"}), name)
+        self.select(0, 1)
+        self.window.list_freq.selectAll()
+        self.errors = []
+        self.window.plot_canvas.callbacks.exception_handler = self.errors.append
+        self.click("phase_analysis")
+
+    def press(self, *pixel):
+        """Click, then return the highlighted lines."""
+        canvas = self.window.plot_canvas
+        for name in ("button_press_event", "button_release_event"):
+            canvas.callbacks.process(name, MouseEvent(name, canvas, *pixel, button=1))
+        self.assertEqual(self.errors, [])
+        return [line for line in self.window.plot_figure.axes[0].lines if line.get_path_effects()]
+
+    def test_a_click_highlights_the_curve_it_hits(self):
+        views = self.window.inline_analysis.phase_view
+        for view in ("I/Q trajectory", "I/Q overlay A / B", "I/Q difference A − B", "I/Q phase / delay compensation"):
+            with self.subTest(view):
+                views.setCurrentIndex(views.findText(view))
+                self.settle()
+                ax = self.window.plot_figure.axes[0]
+                self.window.plot_canvas.draw()
+                points = next(np.asarray(c.get_offsets()) for c in ax.collections if len(c.get_offsets()) == 21)
+                self.assertEqual(self.press(0, 0), [])
+                # The legend covers the upper right.
+                highlighted = self.press(*ax.transData.transform(points[np.argmin(points.sum(axis=1))]))
+                curve, = [line for line in highlighted if len(line.get_xdata())]
+                path = np.column_stack(curve.get_data())
+                np.testing.assert_allclose(path[np.isfinite(path[:, 0])], points)
+                self.assertLess(curve.get_zorder(), min(c.get_zorder() for c in ax.collections))
+                legend = ax.get_legend()
+                if legend is not None:
+                    self.press(0, 0)
+                    self.window.plot_canvas.draw()
+                    box = legend.get_texts()[0].get_window_extent()
+                    self.assertIn(curve, self.press((box.x0 + box.x1) / 2, (box.y0 + box.y1) / 2))
 
 
 class Messages(WindowTestCase):
