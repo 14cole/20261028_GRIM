@@ -2,7 +2,7 @@
 
 A study of GHOST's 2-D meshes at sharp corners. The rules are replaced inside the study's own process only.
 
-**Status: GHOST now uses the result.** The section [What GHOST does now](#what-ghost-does-now) describes the change and its validation. The other sections were written before the change, so "today" there means the older grading.
+**Status: GHOST now uses the result**, with other rules [where a layer ends on metal](#where-a-layer-ends-on-metal) and on [tapered impedances](#tapered-impedances). The section [What GHOST does now](#what-ghost-does-now) describes the change and its validation. The other sections were written before the change, so "today" there means the older grading.
 
 ## Answer
 
@@ -98,6 +98,7 @@ The mesher (`ghost_backend/twod/geometry.py`) follows the recommendation, with o
 - **The older stretching stays where the corner rule adds nothing but the field is not smooth.** None of the study's larger shapes had such a place. Seen from an element of 17 mm, the end of a 5 mm dielectric plate looks regular, so nothing was refined there and the worst angle rose from 0.005 to 0.084 dB. Bends of 16 to 20 degrees, on polygons of 18 and 22 sides, went from 2e-5 to 1.5e-4. With the stretching kept, both are as before.
 - **It goes at the inner corners of metal bodies.** The field is smooth there, and stretching only lengthens the elements elsewhere. On the 2 m cavity at 6 GHz it gave an error of 1.1e-4; without it, 4.8e-6.
 - **Sheets that end on a dielectric still halve**, or stretch in the automatic mode, and bodies of revolution are unchanged. So is every mesh with the grading option off.
+- **Two more places have rules of their own**, described below: the end of a layer on metal, and tapered impedances.
 
 Errors of the application's own meshes, before and after, against the same references:
 
@@ -115,9 +116,57 @@ The last row was not used to choose anything. All of these runs stay certified, 
 - **Some cases get worse, from a very low error.** In the automatic mode the strip and a 2 mm metal plate go from about 6e-6 to 6e-5, with about half the unknowns; the octagon goes from 2e-5 to 3e-5 and one dielectric example from 2e-5 to 4e-5. With linear panels, metal plates of 1 mm or less and a 5 mm dielectric plate go from about 2e-4 to 3e-4. On the metal plates a small corner error used to cancel part of the smooth one.
 - **Thin dielectric plates were a weak spot of linear panels before, and still are.** At 1 GHz and 20 panels per wavelength, a 1 mm plate of permittivity 3 has an error of 5e-3, up to 0.5 dB. Its mesh has no graded corner, so this change does not affect it.
 
+### Where a layer ends on metal
+
+The first version took fifths there too, down to 0.1 micrometres. The [review of that version](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/UPD-032/README.md) found that this raises the condition number where the layer is strongly magnetic, up to GHOST's limit of 1e6. Some bodies lost their higher-order elements, and one got no result.
+
+- **Linear panels halve there, as before.** Fifths gain nothing with them.
+- **The elements of the automatic mode take fifths**, but the smallest one is at least an eighth of what halving would leave.
+
+Largest error of the automatic mode on the review's bodies, against its cubic meshes graded by hand, and the condition number:
+
+| Body | Before | First version | Now |
+|---|---|---|---|
+| Six absorber wedges, mu 5-1j, 3 GHz | 8.7e-5, 3.9e3 | **no result** | 1.8e-6, 4.9e4 |
+| Ferrite layer, 0.5 GHz | 6.2e-4, 1.7e3 | 4.5e-5, 2.6e5, linear | 2.7e-6, 5.7e4 |
+| Iron-filled layer, 3 GHz | 2.0e-4, 1.5e3 | 4.7e-7, 8.5e5 | 2.4e-6, 3.2e4 |
+| Trailing edge of ferrite, 0.8 GHz | 3.0e-5, 8.0e3 | 9.1e-6, 9.9e5, linear | 2.0e-6, 8.0e4 |
+| Trailing edge of lossy absorber, 3 GHz | 5.1e-5, 4.5e3 | 1.2e-6, 9.7e5 | 3.3e-6, 3.2e4 |
+| Trailing edge of glass, 4 GHz | 6.6e-5, 4.5e3 | 1.6e-5, 8.3e4 | 1.6e-5, 1.4e4 |
+
+*Linear* means that the automatic mode fell back to linear panels. The two references agree to 6e-6 or better.
+
+`layers.py` runs the automatic mode on 120 more bodies of eight materials:
+
+| | Before | First version | Now |
+|---|---|---|---|
+| Solved with higher-order elements | 33 | 26 | 33 |
+| Solved with linear panels | 86 | 91 | 86 |
+| No result | 1 | 3 | 1 |
+| Highest condition number at a layer's end | 6e4 | 1e6 | 1.5e5 |
+
+No body is worse off than before. The one without a result is a metal box in ferrite, which GHOST also refused before. Its condition number does not come from the corners.
+
+GHOST's coated airfoil has such ends as well. The first version was refused at 8 and 10 GHz with linear panels (condition numbers 1.2e6 and 1.7e6). Now it is solved, with 7.8e4 and 9.3e4, the same as before the change. In the automatic mode it has 4.8e4 and 5.6e4.
+
+**With fixed quadratic or cubic elements, such an end is as accurate as before and no better.** The mesher does not know their order, so they halve like linear panels.
+
+### Tapered impedances
+
+GHOST samples a tapered law once per panel, at its centre. Next to a corner, a fifth spans a large part of a law that starts near zero. **Three panels now share each fifth there.** Error in HH of a certified run, and the worst angle within 40 dB of the peak:
+
+| Body | Before | First version | Two panels | **Three panels, now** |
+|---|---|---|---|---|
+| Metal plate, 4 wavelengths, rear third from 0.1 to 377 ohm | 5.5e-4, 0.139 dB | 1.6e-3, 0.349 dB | 6.4e-4, 0.160 dB | 4.7e-4, 0.126 dB |
+| The same, 16 wavelengths | 1.3e-4, 0.040 dB | 3.8e-4, 0.134 dB | 1.5e-4, 0.049 dB | 1.1e-4, 0.033 dB |
+| Card, 1 wavelength, 0.1 to 1000 ohm | 5.2e-3, 0.237 dB | 7.1e-3, 0.509 dB | 3.3e-3, 0.147 dB | 2.3e-3, 0.172 dB |
+| Card, 10 wavelengths, 0.1 to 1500 ohm | 1.4e-4, 0.020 dB | 2.3e-4, 0.033 dB | 1.1e-4, 0.015 dB | 8.2e-5, 0.011 dB |
+
+Over 13 of the review's tapered bodies, the certified error is 0.33 (VV) and 0.74 (HH) times the earlier one on average, and at most 1.01 times. It costs 8 more unknowns at each graded end of a taper. Of the review's 200 cards of 0.02 to 3 wavelengths, GHOST refused 38 before, 16 with the first version and 11 now, and none that it solved before.
+
 ## Not covered
 
-Accuracy of sheet and dielectric contacts, bodies of revolution, tapered impedances, thin layers, bistatic runs, and corners of 160 degrees or flatter, which GHOST does not grade today. An 18-sided metal polygon has an error of about 2e-4 at these densities with any rule. All runs were on Linux.
+Accuracy of sheet contacts, bodies of revolution, thin layers, bistatic runs, and corners of 160 degrees or flatter, which GHOST does not grade today. An 18-sided metal polygon has an error of about 2e-4 at these densities with any rule. All runs were on Linux.
 
 ## Files
 
@@ -126,6 +175,7 @@ Accuracy of sheet and dielectric contacts, bodies of revolution, tapered impedan
 | `corners.py` | Shapes, rules and fixed meshes |
 | `certified.py` | Certified runs, linear and automatic, against the true error. Commit fbbb329e, on the branch `claude/elegant-johnson-glw64q`, has the version that ran the older automatic mode |
 | `strip.py` | The exact strip |
+| `layers.py`, `layers.jsonl` | The automatic mode on 120 layered bodies, for one or more checkouts |
 | `fixed.jsonl`, `certified.jsonl` | The results above; `set` names the pass, `adopted` is the application after the change |
 
 ```
@@ -133,5 +183,6 @@ cd tools/GHOST
 python studies/corner_grading/corners.py --all                # 2 minutes, 4 processes
 python studies/corner_grading/certified.py                    # 1 minute
 python studies/corner_grading/strip.py
+python studies/corner_grading/layers.py CHECKOUT ...          # 1 minute each, 4 processes
 python -m unittest tests.test_twod_corner_study tests.test_twod_corner_grading     # 10 seconds
 ```

@@ -1,6 +1,7 @@
 """Panels toward corners, open ends and junctions: the ratio, its floor and what must keep halving."""
 import math
 import unittest
+from unittest.mock import patch
 
 import numpy as np
 
@@ -10,9 +11,10 @@ from ghost_backend.geometry.io import build_geometry_snapshot, parse_geometry
 from ghost_backend.twod import geometry
 from ghost_backend.twod.adaptive_geometry import panel_parameters, protected_vertices
 from ghost_backend.twod.preparation import prepare_geometry
-from ghost_backend.twod.solver import segment_wavelengths
+from ghost_backend.twod.solver import segment_wavelengths, solve_monostatic_rcs_2d, solve_monostatic_rcs_2d_certified
 
 GLASS = '1 3 0 1 0'
+ABSORBER = '1 5 -0.1 5 -1'
 
 
 def snapshot(rows, dielectrics='', ibcs=''):
@@ -96,6 +98,74 @@ class CornerGradingTests(unittest.TestCase):
         # The free corners of the same blocks shrink by the new ratio.
         top = lengths(panels(bridge), (0, .2), (-.2, .2))
         self.assertAlmostEqual((top[0]+top[1])/top[0], 5, 6)
+
+    def test_panels_halve_where_a_layer_ends_on_metal(self):
+        # Two media meet at the ends of the layer. A metal corner inside one
+        # medium, and the layer's own corners, shrink by fifths.
+        w, d = .3, .02
+        layer = snapshot([('3 -20 0 1 0', [(0, 0), (0, d), (w, d), (w, 0)]), ('4 -20 0 1 0', [(0, 0), (w, 0)]),
+                          ('2 -20 0 0 0', [(w, 0), (w, -.05), (0, -.05), (0, 0)])], ABSORBER)
+        for a, b in (((0, 0), (w, 0)), ((w, 0), (w, -.05)), ((0, 0), (0, d))):
+            np.testing.assert_allclose(lengths(panels(layer), a, b)[:3]/lengths(panels(layer), a, b)[0], (1, 1, 2), rtol=1e-6)
+        for a, b in (((w, -.05), (0, -.05)), ((0, d), (w, d))):
+            self.assertAlmostEqual(lengths(panels(layer), a, b)[1]/lengths(panels(layer), a, b)[0], 4, 6)
+        coated = snapshot([('3 -20 0 1 0', loop(.3, .2)), ('4 -20 0 1 0', loop(.2, .1))], ABSORBER)
+        inner = lengths(panels(coated), (-.1, .05), (.1, .05))
+        self.assertAlmostEqual(inner[1]/inner[0], 4, 6)
+        # The automatic elements take fifths there, down to an eighth of what halving leaves.
+        settings = dict(_2d_hp_coarsening=8., _2d_hp_refinements={})
+        fifths = lengths(panels(layer, 4., **settings), (0, 0), (w, 0))
+        with patch.object(geometry, 'JUNCTION_GRADING_RATIO', .5), patch.object(geometry, 'HP_EXTRA_GRADING_LEVELS', 0):
+            halves = lengths(panels(layer, 4., **settings), (0, 0), (w, 0))
+        self.assertAlmostEqual(fifths[1]/fifths[0], 4, 6)
+        self.assertLess(fifths[0], halves[0]/1.6)
+        self.assertGreaterEqual(fifths[0], halves[0]/8*(1-1e-9))
+
+    def test_absorber_wedges_on_metal_keep_their_result(self):
+        # With fifths down to 0.1 micrometres at the ends of the wedges, 2.5 GHz gave no
+        # result (condition number 1.03e6) and 4 GHz fell back to linear panels.
+        w, height, base = .09, .0375, .0075
+        teeth = [(0, 0), (0, base)]
+        for x in (0, .03, .06):
+            teeth += [(x+.015, base+height), (x+.03, base)]
+        body = snapshot([('3 -20 0 1 0', [*teeth, (w, 0)]), ('4 -20 0 1 0', [(0, 0), (w, 0)]),
+                         ('2 -20 0 0 0', [(w, 0), (w, -base), (0, -base), (0, 0)])], ABSORBER)
+        for frequency, higher in ((2.5, False), (4., True)):
+            with self.subTest(frequency), execution_scope(dict(
+                    factorization='dense', mesh_strategy='adaptive', assembly_threads=1, blas_threads=1)):
+                meta = solve_monostatic_rcs_2d_certified(
+                    body, [frequency], [0., 75., 200.], geometry_units='meters', material_base_dir='.')['metadata']
+                self.assertTrue(meta['mesh_convergence_certified'])
+                self.assertEqual(meta['adaptive_mesh']['used'], higher)
+                self.assertLess(meta['condition_est_max'], 2e5)
+
+    def test_a_taper_is_sampled_as_finely_as_with_halves(self):
+        # The rear third of a metal plate goes from 0.1 to 377 ohm.
+        x, c, h, laws = 2*geometry.C0/1e9, 2*geometry.C0/3e9, .005, '20 linear 0.1 0 377 0\n21 constant 377 0 0 0\n22 linear 377 0 0.1 0'
+        plate = snapshot([('2 -20 0 0 0', [(c, -h), (-x, -h), (-x, h), (c, h)]), ('2 -20 20 0 0', [(c, h), (x, h)]),
+                          ('2 -20 21 0 0', [(x, h), (x, -h)]), ('2 -20 22 0 0', [(x, -h), (c, -h)])], ibcs=laws)
+        taper, metal = lengths(panels(plate), (c, h), (x, h)), lengths(panels(plate), (-x, h), (c, h))
+        np.testing.assert_allclose(taper[1:6]/taper[:5], [5**(1/3)-1, *[5**(1/3)]*4], rtol=1e-6)
+        self.assertAlmostEqual(metal[-2]/metal[-1], 4, 6)
+
+        def field(degree=1, density=20, **changes):
+            body = snapshot([(f'2 -{density} 0 0 0', [(c, -h), (-x, -h), (-x, h), (c, h)]), (f'2 -{density} 20 0 0', [(c, h), (x, h)]),
+                             (f'2 -{density} 21 0 0', [(x, h), (x, -h)]), (f'2 -{density} 22 0 0', [(x, -h), (c, -h)])], ibcs=laws)
+            with patch.multiple(geometry, **dict(dict(TAPER_PANELS_PER_LEVEL=3), **changes)), execution_scope(dict(
+                    factorization='dense', basis_order=degree, mesh_strategy='global', assembly_threads=1, blas_threads=1)):
+                result = solve_monostatic_rcs_2d(body, [1.], np.arange(.5, 180, 6).tolist(), geometry_units='meters', material_base_dir='.')
+            return np.array([complex(s['rcs_amp_real'], s['rcs_amp_imag']) for s in result['co_solved_samples']['HH']])
+        fine = field(density=160)
+        error, halves, fifths = (abs(field(**k)-fine).max() for k in (
+            {}, dict(JUNCTION_GRADING_RATIO=.5, TAPER_PANELS_PER_LEVEL=1), dict(TAPER_PANELS_PER_LEVEL=1)))
+        self.assertLess(error, halves)
+        self.assertGreater(fifths, 2*halves)
+
+    def test_a_taper_is_meshed_without_a_material_library(self):
+        card = snapshot([('1 -20 20 0 0', [(0, 0), (.6, 0)])], ibcs='20 linear 0.1 0 1000 0')
+        with execution_scope(dict(mesh_grading=True)):
+            bare = geometry._build_panels(card, 1., geometry.C0/1e9, frequencies_ghz=[1.])
+        self.assertEqual([p.length for p in bare], [p.length for p in panels(card)])
 
     def test_automatic_elements_take_one_more_level(self):
         square = snapshot([('2 -20 0 0 0', loop(3., 3.))])
