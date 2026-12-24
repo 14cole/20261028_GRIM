@@ -999,7 +999,8 @@ average level came within 0.6 dB of tracing the wing against a mesh without it.
 ### Body estimate from a mesh
 
 `mesh_estimate.estimate_body_from_mesh` writes a body response from a surface mesh by
-physical optics with shadowing, plus the fringe field of sharp outer edges. With `d` the
+physical optics with shadowing, plus the fringe field of sharp outer edges and what bounces
+from surface to surface. With `d` the
 look direction, `N` the outward area vector of a triangle and `<>` the mean over it, the
 skin returns, in the amplitude convention of this package,
 
@@ -1021,7 +1022,28 @@ F_vh += 1/(2*pi) * integral (f + g)*(t.v)*(t.h) / sin(b)^2 * exp(2j*k*d.r) dl
 field along and across the edge, less what physical optics holds of it for each lit face.
 At the shadow edge of a face both parts are infinite and their difference is finite, so the
 look is moved by 2e-5 rad there. The angle across the edge is the one in the plane square
-to it, which is exact for an infinite wedge. Edges are the only source of cross-pol.
+to it, which is exact for an infinite wedge.
+
+Up to `MAX_BOUNCES` = 6 reflections are followed. Every lit piece of the skin sends on a
+tube of rays: its middle ray, two sides, and how the ray turns along them, which the
+curvature of the skin sets. Curvature comes from normals averaged at each vertex, except
+across sharp edges. A metal surface turns the field into `E_r = 2*(n.E)*n - E`. Where the
+tube lands, with cross-section `A`, on a face with outward normal `N` that the radar sees,
+the current it excites adds, for each receive polarization `p` and path length `s`,
+
+```text
+F_p += -j*k/(2*pi) * a/2 * [(u.p)*(N.E) - (u.N)*(E.p)] * <exp(j*k*(d.r - s))> * j^m
+a    = sqrt(A0*A) / |u.N|
+```
+
+with `u` the direction of travel and `A0` the cross-section at the start, so that a tube
+that spreads carries a weaker field, and `m` the number of foci passed. The mean over the
+footprint is the closed form above. VH and HV, which physical optics gives unequal values,
+are averaged. Pieces are at most 1/40 of the body size, and 1/160 where another surface
+rises from the piece or cuts through it. A tube is split into four, up to three times, while
+its phase bends by more than 2 rad across the footprint or the slope at which it lands
+varies by more than half. Doubling the number of pieces changed strong looks of a winged
+body by about 0.3 dB, and its cross-pol, 20 dB and more below them, by a few dB.
 
 Neighboring triangles are first turned to face the same side, and every closed part is
 turned outward by its volume. Triangles with the whole body behind their plane are never
@@ -1038,11 +1060,28 @@ PEC, over the looks in each range (degrees, 0 is the nose):
 | Cone-cylinders, 7 to 14 wavelengths | 2.0 dB | 0.3 dB | 0.3 dB | 2.2 dB | 0.2 dB |
 | Pointed ogive body, 10 and 20 wavelengths | 2.8 dB | 0.4 dB | 0.2 dB | 0.9 dB | 0.2 dB |
 
-One bounce is counted. A body with a groove 0.2 wavelengths wide and deep read up to 7 dB
-low nose-on, so a groove belongs in a line feature, and one with an open duct at the tail up
-to 5 dB low. Creeping and traveling waves, coatings and concave edges are not included. The file is marked in
-`component_provenance_json` with the mesh's hash and units, the warnings, and a hash of the
-response. While that hash fits, the nose is known to be at azimuth 0, and an assembly with
+Closed forms for square corners at broadside, 16 wavelengths wide, are met within 0.05 dB:
+`8*pi*(a*b)^2/lambda^2` for two plates and `12*pi*a^4/lambda^2` for three. Largest error of
+the average level in VV and HH for looks into the corner or opening, with one bounce and
+with all, against `solve_monostatic_rcs_bor` for the round bodies and a separate 3-D
+moment-method solution (EFIE, 5 to 8 unknown edges per wavelength) for the others:
+
+| Body | Looks | One bounce | All |
+| --- | --- | --- | --- |
+| Two plates, 3 wavelengths wide, at 60, 80, 90 and 100 degrees | Square to the fold | 20 dB | 2.8 dB |
+| Three square plates, 2 and 3 wavelengths wide | 0, 20 and 35 degrees above one plate | 43 dB | 2.6 dB |
+| Cylinder on a disc, 3 and 6 wavelengths high | 10-85 | 21 dB | 1.6 dB |
+| The same, 10 degrees off square | 10-85 | 11 dB | 2.9 dB |
+| Hollow tail, 1.8 and 3.6 wavelengths wide, half as deep | 105-170 | 14 dB | 3.5 dB |
+| The same, 1.7 times as deep as wide | 105-170 | 17 dB | 4.8 dB |
+| Fuselage with swept wings and fin, 4 and 7 wavelengths long | Side, 30 degrees above | 14 dB | 4.1 dB |
+
+On that last body VH stayed 5 to 15 dB low. Rays do not describe what is narrower than about
+a wavelength: a body with a groove 0.2 wavelengths wide and deep read up to 7 dB low nose-on,
+so a groove belongs in a line feature. Creeping and traveling waves, coatings, and the
+diffraction of concave edges and of reflected rays at edges are not included. The file is
+marked in `component_provenance_json` with the mesh's hash and units, the number of bounces,
+the warnings, and a hash of the response. While that hash fits, the nose is known to be at azimuth 0, and an assembly with
 the same mesh refuses a wing part that the mesh contains.
 
 ### Conversion and historical compatibility

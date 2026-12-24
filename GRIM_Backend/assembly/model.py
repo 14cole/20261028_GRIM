@@ -595,7 +595,9 @@ def _response_summary_cached(path, size, modified):
     parts = []
     estimate = _mesh_estimate_record(fields.get("component_provenance_json"))
     if estimate is not None:
-        parts.append(f"{_ESTIMATED} {estimate.get('mesh', '')}: bare metal, one bounce. Not a solver result.")
+        count = estimate.get("bounces", 1)
+        bounces = "one bounce" if count == 1 else f"up to {count} bounces"
+        parts.append(f"{_ESTIMATED} {estimate.get('mesh', '')}: bare metal, {bounces}. Not a solver result.")
     for key, label, unit in (("frequencies", "Frequency", " GHz"), ("azimuths", "Azimuth", "°"), ("elevations", "Elevation", "°")):
         values = np.asarray(fields.get(key, []), float).ravel()
         if len(values):

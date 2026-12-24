@@ -1322,7 +1322,7 @@ if GUI_AVAILABLE:
             self.estimate_body_button.setAutoDefault(False)
             self.estimate_body_button.setToolTip(
                 "Make a response file from the body's surface mesh, when no solver result is "
-                "at hand. Bare metal, one bounce, with sharp edges."
+                "at hand. Bare metal, with sharp edges and bounces between surfaces."
             )
             self.estimate_body_button.clicked.connect(self._open_body_estimate)
             body_form.addRow("", self.estimate_body_button)

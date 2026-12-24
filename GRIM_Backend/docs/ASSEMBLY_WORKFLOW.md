@@ -109,29 +109,37 @@ response, with the nose at azimuth 0 and the same mesh for placing parts. It is
 marked as an estimate in the parts list, in the results, and in every vehicle built
 from it.
 
-It counts what the bare-metal skin reflects once, which parts of the body hide
-others, and sharp edges, where the skin turns by more than 30 degrees. Against exact
-solutions of bare round bodies, 6 to 20 wavelengths long, the average level differs by:
+It counts what the bare-metal skin reflects, what bounces between its surfaces, such as
+wing and fuselage, which parts of the body hide others, and sharp edges, where the skin
+turns by more than 30 degrees. Up to six bounces are followed. Against exact solutions of
+bare metal bodies the average level differs by:
 
 | Look | Average difference |
 | --- | --- |
-| Side, tail, and between nose and side | Up to about 0.5 dB |
-| Between side and tail | Up to about 2 dB |
-| Within 30 degrees of the nose | Up to about 3 dB |
+| Round body: side, tail, and between nose and side | Up to about 0.5 dB |
+| Round body: between side and tail | Up to about 2 dB |
+| Round body: within 30 degrees of the nose | Up to about 3 dB |
+| Into a corner, such as wing and fuselage | Up to about 4 dB |
+| Into a hollow tail, 2 to 4 wavelengths wide | Up to about 5 dB |
 
-Single looks differ more, above all in the dips between peaks.
+Single looks differ more, above all in the dips between peaks. The cross-polarized
+return (VH, HV) of a small aircraft shape came out 5 to 15 dB low, so do not rely on it.
 
 These are left out, so the real return is higher where they matter:
 
-- Bounces between faces: wing against fuselage, tail corners, ducts and inlets.
-- Grooves and gaps. Add those as line features, which use their own 2-D solution.
+- Grooves and gaps narrower than about a wavelength. Add those as line features, which
+  use their own 2-D solution.
 - Waves that creep or travel along the skin. They matter most nose-on, and for
   bodies shorter than about 5 wavelengths.
 - Coatings and anything that is not metal.
 
 The mesh must be the whole outer skin, closed, and fine enough that flat triangles
-follow the curved skin. The tab says up to which frequency it is, and lists holes
-and inner corners under the response file.
+follow the curved skin. The tab says up to which frequency it is, and whether it has
+holes, under the response file.
+
+Following the bounces takes most of the time. A mesh of 11,000 triangles needs about a
+minute for 360 looks at two frequencies on four cores, and one of 125,000 about three
+times as long.
 
 A wing, fin or store that the mesh contains is part of the estimate. Adding that wing
 as a part as well would count it twice, so the build stops and says so. To use its 2-D

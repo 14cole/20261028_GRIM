@@ -190,7 +190,8 @@ class EstimateFields(unittest.TestCase):
             with self.subTest(name):
                 np.testing.assert_allclose(
                     MeshBody(MeshShape(other)).fields(looks, [3.0]), wanted,
-                    atol=1e-3 if name == "rounded" else 1e-9)
+                    # Rounding moves which rays just miss an edge.
+                    atol=5e-3 if name == "rounded" else 1e-9)
         shape = MeshShape(mesh[:-1])
         self.assertEqual((shape.open_part_count, shape.inward_open_parts), (1, 0))
         self.assertEqual(MeshShape(mesh[:-1, ::-1]).inward_open_parts, 1)
@@ -207,6 +208,102 @@ class EstimateFields(unittest.TestCase):
             MeshShape(moebius)
         with self.assertRaisesRegex(ValueError, "no triangles"):
             MeshShape(np.zeros((0, 3, 3)))
+
+
+def plate(corner, along, up):
+    """A flat plate as two triangles; it faces ``along`` x ``up``."""
+    corner, along, up = (np.array(part, float) for part in (corner, along, up))
+    return np.array([[corner, corner + along, corner + along + up],
+                     [corner, corner + along + up, corner + up]])
+
+
+class EstimateBounces(unittest.TestCase):
+    """What bounces from face to face, against closed forms and exact solutions."""
+
+    def test_two_plates_in_a_corner(self):
+        wide, long, frequency = 0.8, 0.5, 6.0
+        mesh = np.concatenate([plate((0, 0, -long / 2), (0, 0, long), (wide, 0, 0)),
+                               plate((0, 0, -long / 2), (0, wide, 0), (0, 0, long))])
+        look = toward([90.0], 45.0)
+        vv, hh, vh = MeshBody(MeshShape(mesh)).fields(look, [frequency])[0, 0]
+        # 8 pi (area of one plate)^2 / wavelength^2, with VV and HH of opposite sign.
+        peak = np.sqrt(2.0) * wide * long * frequency * 1e9 / C0
+        self.assertAlmostEqual(vv / hh, -1.0, delta=0.04)
+        self.assertAlmostEqual(abs(vv) / peak, 1.0, delta=0.01)
+        self.assertLess(abs(vh), 0.02 * peak)
+        # Turned by 45 degrees about the look, the corner returns cross-pol only.
+        x, y, z = look[0]
+        cross = np.array([[0.0, -z, y], [z, 0.0, -x], [-y, x, 0.0]])
+        turn = np.eye(3) + np.sqrt(0.5) * cross + (1.0 - np.sqrt(0.5)) * cross @ cross
+        vv, hh, vh = np.abs(MeshBody(MeshShape(mesh @ turn.T)).fields(look, [frequency])[0, 0])
+        self.assertLess(max(vv, hh), 0.02 * peak)
+        self.assertAlmostEqual(vh / peak, 1.0, delta=0.01)
+
+    def test_three_plates_in_a_corner(self):
+        side, x, y, z = 0.8, *(0.8 * np.eye(3))
+        shape = MeshShape(np.concatenate([plate((0, 0, 0), *pair) for pair in ((x, y), (y, z), (z, x))]))
+        look = np.ones((1, 3)) / np.sqrt(3.0)
+        # 12 pi side^4 / wavelength^2, all of it after the third bounce.
+        peak = np.sqrt(3.0) * side ** 2 * 6e9 / C0
+        vv, hh, vh = MeshBody(shape).fields(look, [6.0])[0, 0]
+        self.assertAlmostEqual(vv / hh, 1.0, delta=0.01)
+        self.assertAlmostEqual(abs(vv) / peak, 1.0, delta=0.01)
+        self.assertLess(abs(vh), 0.01 * peak)
+        self.assertLess(np.abs(MeshBody(shape, bounces=2).fields(look, [6.0])).max(), 0.01 * peak)
+
+    def test_round_corners_against_exact_solutions(self):
+        """VV and HH that solve_monostatic_rcs_bor gives for these bare metal bodies."""
+        cases = {
+            # A cylinder that stands on a disc: the tubes widen on the round side.
+            "corner": ([(0, 0.3), (0.1, 0.3), (0.1, 0), (0.3, 0), (0.3, -0.05), (0, -0.05)],
+                       3.0, np.arange(20.0, 81.0, 10.0),
+                       [-0.1468 + 0.2857j, -0.1886 - 0.2140j, 0.2781 - 0.0717j, 0.1327 + 0.1718j,
+                        -0.1356 + 0.1092j, -0.0300 + 0.0272j, -0.0939 - 0.0149j],
+                       [0.1012 - 0.2262j, 0.0887 + 0.2659j, -0.2477 + 0.1318j, -0.0679 - 0.2049j,
+                        0.0767 - 0.1281j, 0.1393 + 0.0140j, 0.0007 + 0.0502j], 1.2, -12.0),
+            # A hollow tail: the tubes pass through a focus.
+            "hollow": ([(0, 0.35), (0.1, 0.1), (0.1, -0.4), (0.09, -0.4), (0.09, -0.3), (0, -0.3)],
+                       6.0, np.arange(120.0, 166.0, 5.0),
+                       [-0.0185 + 0.0038j, -0.0145 - 0.0314j, -0.0252 - 0.0646j, -0.0153 - 0.1316j,
+                        -0.0473 - 0.1550j, -0.1418 - 0.1431j, -0.1686 + 0.0314j, 0.0146 + 0.1295j,
+                        0.0826 - 0.0377j, -0.0465 - 0.0600j],
+                       [-0.0170 + 0.0921j, -0.0897 + 0.0500j, -0.1530 + 0.0294j, -0.2000 + 0.0537j,
+                        -0.1341 + 0.1476j, 0.0401 + 0.1320j, 0.1409 + 0.0107j, -0.0537 - 0.1863j,
+                        -0.0820 + 0.1125j, 0.1381 - 0.0648j], 3.0, -6.0),
+        }
+        for name, (profile, frequency, aspects, vv, hh, within, apart) in cases.items():
+            with self.subTest(name):
+                exact, shape = np.stack([vv, hh], axis=1), MeshShape(round_mesh(profile))
+                found = MeshBody(shape).fields(toward(aspects), [frequency])[:, 0, :2]
+                for channel in (0, 1):
+                    self.assertAlmostEqual(level(found[:, channel]), level(exact[:, channel]), delta=within)
+                self.assertLess(level(found - exact) - level(exact), apart)
+                once = MeshBody(shape, bounces=1).fields(toward(aspects), [frequency])[:, 0, :2]
+                self.assertLess(level(once) - level(exact), -10.0)
+
+    def test_a_wing_may_overlap_the_body(self):
+        """A wing drawn into the body returns the same as one that ends on its skin."""
+        looks = np.concatenate([toward(np.arange(10.0, 171.0, 20.0), turn) for turn in (45.0, 65.0)])
+        body = box((0.4, 1.0, 0.4))
+        apart, drawn_in = (
+            MeshBody(MeshShape(np.concatenate([body, slab(start, 0.7, 0.3, 0.02)]))).fields(looks, [3.0])
+            for start in (0.2, 0.0))
+        self.assertLess(level(drawn_in - apart) - level(apart), -28.0)
+
+    def test_first_triangle_that_a_ray_meets(self):
+        from ghost_backend.geometry.occlusion import Occluder
+        rng = np.random.default_rng(7)
+        mesh = rng.uniform(-1.0, 1.0, (300, 1, 3)) + rng.uniform(-0.3, 0.3, (300, 3, 3))
+        start, ray = rng.uniform(-1.5, 1.5, (400, 3)), rng.normal(size=(400, 3))
+        ray /= np.linalg.norm(ray, axis=1)[:, None]
+        found, reach = Occluder(mesh).nearest(start, ray, 1e-9)
+        a, b, c = np.moveaxis(mesh, 1, 0)
+        system = np.stack(np.broadcast_arrays((b - a)[None], (c - a)[None], -ray[:, None]), axis=-1)
+        u, v, t = np.moveaxis(np.linalg.solve(system, (start[:, None] - a)[..., None])[..., 0], -1, 0)
+        t = np.where((u >= 0) & (v >= 0) & (u + v <= 1) & (t > 0), t, np.inf)
+        self.assertTrue(100 < np.count_nonzero(found >= 0) < 400)
+        np.testing.assert_array_equal(found, np.where(np.isfinite(t.min(axis=1)), t.argmin(axis=1), -1))
+        np.testing.assert_allclose(reach, t.min(axis=1), rtol=1e-9)
 
 
 class EstimateFile(shared.BuildFiles):
@@ -230,6 +327,9 @@ class EstimateFile(shared.BuildFiles):
         self.assertEqual((record["mesh"], record["mesh_units"], record["triangle_count"],
                           record["sharp_edge_count"]), ("box.stl", "meters", 12, 12))
         self.assertTrue(mesh_estimate.estimate_is_unchanged(payload, record))
+        # Files from before bounces were counted hold one, and say so.
+        self.assertEqual(mesh_estimate.bounces_counted(record), "up to 6 bounces")
+        self.assertEqual(mesh_estimate.bounces_counted({}), "one bounce")
         self.assertIn("estimate from the mesh box.stl", str(payload["history"]))
         self.assertIn("not a solver result", fields.metadata_advisories(payload)[0])
         # Nose first: at elevation 0 azimuth 0 sees the front face, azimuth 90 the port side.
@@ -254,8 +354,6 @@ class EstimateFile(shared.BuildFiles):
             [(0.0, 0.5), (0.2, 0.499), (0.2, -0.499), (0.0, -0.5)], 16) @ CAD2AXIS)
         self.assertRegex(" ".join(self.estimate(mesh="round.stl", frequencies_ghz=[12.0])["warnings"]),
                          r"too coarse for 12 GHz.*good to about 4\.\d GHz")
-        write_stl(self.dir / "winged.stl", np.concatenate([box(), slab(0.2, 0.6, 0.12, 0.016)]))
-        self.assertIn("inner corners", " ".join(self.estimate(mesh="winged.stl")["warnings"]))
         for changed, text in ((dict(units=""), "units"), (dict(frequencies_ghz=[]), "frequencies"),
                               (dict(frequencies_ghz=[3.0, 2.0]), "low to high"),
                               (dict(azimuths_deg=[]), "AZIMUTHS")):

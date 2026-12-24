@@ -411,6 +411,35 @@ class Occluder:
             clear[query] = False
         return clear
 
+    def nearest(self, origins, directions, minimum_t, cancel_check=None):
+        """First triangle that each ray meets (-1 for none), and the distance to it."""
+        self.prepare_acceleration(cancel_check)
+        tree, corner, edge1, edge2, normal = self._mesh
+        first, reach = np.full(len(origins), -1), np.full(len(origins), np.inf)
+        dot = lambda a, b: np.einsum("ij,ij->i", a, b)
+        for query, face in tree.swept(
+                origins, np.zeros_like(origins), directions,
+                np.full(len(origins), float(minimum_t)), 4e-9 * self.diag, cancel_check):
+            offset, ray = origins[query] - corner[face], directions[query]
+            facing = -dot(ray, normal[face])
+            usable = np.abs(facing) > 1e-14 * self.diag ** 2
+            inverse = 1.0 / np.where(usable, facing, 1.0)
+            distance = dot(offset, normal[face]) * inverse
+            u = dot(offset, self._cross_rows(ray, edge2[face])) * inverse
+            v = dot(self._cross_rows(offset, edge1[face]), ray) * inverse
+            hit = np.flatnonzero(usable & (distance > minimum_t) & (u >= -1e-9)
+                                 & (v >= -1e-9) & (u + v <= 1.0 + 1e-9))
+            query, face, distance = query[hit], face[hit], distance[hit]
+            order = np.lexsort((distance, query))
+            order = order[np.diff(query[order], prepend=-1) > 0]
+            first[query[order]], reach[query[order]] = face[order], distance[order]
+        return first, reach
+
+    def triangles_near(self, points, limits, cancel_check=None):
+        """Yield (point, triangle) pairs whose boxes lie within each point's limit."""
+        self.prepare_acceleration(cancel_check)
+        return self._mesh[0].within(points, limits, cancel_check)
+
     def visible_many(self, points: 'np.ndarray', directions: 'np.ndarray',
                      bias: 'Optional[float]' = None, *,
                      cancel_check: 'Optional[Callable[[], bool]]' = None,

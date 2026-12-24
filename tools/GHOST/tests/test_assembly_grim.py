@@ -992,7 +992,7 @@ class PanelGuidance(BuildFiles):
         self.assertEqual((panel.nose_azimuth.text(), panel.study_fields["study_frequencies_ghz"].text()), ("", ""))
         self.assertIn("Estimated the body and saved box_estimate.grim.", panel.status_label.text())
         self.assertEqual(panel.vehicle_parts()[0].label, "Body (estimate)")
-        self.assertIn("Estimated from the mesh box.stl: bare metal, one bounce. Not a solver result.",
+        self.assertIn("Estimated from the mesh box.stl: bare metal, up to 6 bounces. Not a solver result.",
                       panel.body_response_summary.text())
         # The next estimate starts from this one's grid, and asks before it replaces a file.
         dialog = self.estimate_dialog()
@@ -1014,13 +1014,13 @@ class PanelGuidance(BuildFiles):
         panel = self.panel
         wing = box((0.18, 0.12, 0.016)) + [0.31, -0.035, 0.0]
         write_stl(self.dir / "winged.stl", np.concatenate([box(), wing]))
-        settings = dict(mesh=str(self.dir / "winged.stl"), units="meters", frequencies_ghz=(3.0,),
+        settings = dict(mesh=str(self.dir / "winged.stl"), units="meters", frequencies_ghz=(1.0, 3.0),
                         azimuths_deg=tuple(np.arange(0.0, 360.0, 30.0)), elevations_deg=(0.0,),
                         output_grim=str(self.dir / "winged.grim"))
         panel.start_body_estimate(settings)
         self.wait()
         self.assertIn("1 thing to check", panel.status_label.text())
-        self.assertIn("Check: The body has inner corners", panel.body_response_summary.text())
+        self.assertIn("Check: The body is only 3.3 wavelengths long at 1 GHz.", panel.body_response_summary.text())
         self.units(panel.coordinate_units)
         self.add_wing("Main")
         panel.build_button.click()
