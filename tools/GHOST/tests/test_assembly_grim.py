@@ -23,8 +23,9 @@ _ROOT = Path(__file__).resolve().parents[3]
 if (_ROOT / "GRIM_Backend").is_dir() and str(_ROOT) not in sys.path:
     sys.path.append(str(_ROOT))
 try:
-    from PySide6.QtCore import QObject, Qt
-    from PySide6.QtWidgets import QApplication, QMessageBox
+    from PySide6.QtCore import QObject, QPoint, QPointF, QRect, Qt
+    from PySide6.QtGui import QWheelEvent
+    from PySide6.QtWidgets import QAbstractSpinBox, QApplication, QComboBox, QMessageBox
     from GRIM_Backend.assembly import (
         headless, interference, panel as panel_module, placement_editor, response_comparison, tree,
     )
@@ -812,8 +813,6 @@ class ScenePicking(unittest.TestCase):
         canvas.fit_visible()
         np.testing.assert_allclose(canvas._limits(), fitted)
         # A trackpad also reports pixels; those are not steps of a wheel.
-        from PySide6.QtCore import QPoint, QPointF
-        from PySide6.QtGui import QWheelEvent
         middle = QPointF(canvas.rect().center())
         QApplication.sendEvent(canvas, QWheelEvent(
             middle, QPointF(canvas.mapToGlobal(middle)), QPoint(0, 60), QPoint(0, 120),
@@ -1089,6 +1088,55 @@ class PanelGuidance(BuildFiles):
         self.assertTrue(self.panel.clear_all())
         self.assertEqual(list(self.parts()), [("body", "")])
 
+    def test_a_low_window_scrolls_the_parts_and_covers_nothing(self):
+        panel = self.panel
+        self.body_and_mesh()
+        for name in ("Main wing", "Fin", "Tail"):
+            self.add_wing(name)
+        self.workspace.show()
+        for lines in (0, 3, 8):  # what a build reports takes room from the parts
+            panel.status_label.setText("Saved.\n" * lines)
+            panel.status_label.setVisible(bool(lines))
+            self.workspace.resize(1100, 1)
+            self.wait()
+            shown = [panel.parts_table, panel.add_part_button, panel.part_pages, panel.next_step_bar,
+                     panel.output_picker, panel.build_button]
+            places = [QRect(widget.mapTo(panel, QPoint()), widget.size()) for widget in shown]
+            area = panel.parts_area.viewport()
+            seen = QRect(area.mapTo(panel, QPoint()), area.size())
+            self.assertGreaterEqual(places[0].height(), 100)
+            self.assertGreaterEqual(places[2].height(), 150)
+            for upper, lower in zip(places, places[1:3]):
+                self.assertLess(upper.bottom(), lower.top())
+            for upper, lower in zip([seen, *places[3:]], places[3:]):
+                self.assertLess(upper.bottom(), lower.top())
+            self.assertLess(places[-1].bottom(), panel.height())
+        # "Show me" brings what is missing into view.
+        panel.wing_page.table.item(0, 1).setText("")
+        panel.parts_area.verticalScrollBar().setValue(0)
+        panel._go_to_requirement("Wing: Tail")
+        self.wait()
+        table = panel.wing_page.table
+        cell = table.viewport().mapTo(area, table.visualItemRect(table.item(0, 1)).center())
+        self.assertTrue(area.rect().contains(cell), cell)
+
+    def test_the_mouse_wheel_changes_no_setting(self):
+        from GRIM_Backend.assembly.feature_composer import AddFeatureDialog
+        self.add_wing()
+        dialog = AddFeatureDialog("point", dataset_choices={"ball": "ball.grim"})
+        self.addCleanup(dialog.deleteLater)
+        fields = [field for owner in (self.panel, dialog) for kind in (QComboBox, QAbstractSpinBox)
+                  for field in owner.findChildren(kind)]
+        self.assertGreater(len(fields), 10)
+        for field in fields:
+            for turn in (-120, 120):
+                before = field.currentText() if isinstance(field, QComboBox) else field.value()
+                self.app.sendEvent(field, QWheelEvent(
+                    QPointF(5, 5), field.mapToGlobal(QPointF(5, 5)), QPoint(), QPoint(0, turn),
+                    Qt.NoButton, Qt.NoModifier, Qt.NoScrollPhase, False))
+                after = field.currentText() if isinstance(field, QComboBox) else field.value()
+                self.assertEqual(after, before, field.toolTip())
+
     def test_a_wing_without_sections_gets_one_from_the_parts_list(self):
         page = self.add_wing("Fin")
         page.table.selectRow(0)
@@ -1339,7 +1387,6 @@ class PanelGuidance(BuildFiles):
 
     def click(self, point, twice=False):
         """Click a point of the vehicle in the 3-D view, as Qt reports it."""
-        from PySide6.QtCore import QPoint
         from PySide6.QtTest import QTest
         from GRIM_Backend.assembly.scene_picking import on_screen
         canvas, ratio = self.canvas, self.canvas.device_pixel_ratio

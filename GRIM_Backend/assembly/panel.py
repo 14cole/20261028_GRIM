@@ -140,7 +140,6 @@ try:  # Keep the model importable on headless/minimal installations.
         QApplication,
         QCheckBox,
         QComboBox,
-        QDoubleSpinBox,
         QDialog,
         QDialogButtonBox,
         QFileDialog,
@@ -163,6 +162,7 @@ try:  # Keep the model importable on headless/minimal installations.
         QVBoxLayout,
         QWidget,
     )
+    from GRIM_Backend.ui.no_wheel import NoWheelComboBox, NoWheelDoubleSpinBox
 except (ImportError, RuntimeError) as exc:  # pragma: no cover - environment-specific
     _GUI_IMPORT_ERROR = exc
 
@@ -1260,8 +1260,9 @@ if GUI_AVAILABLE:
             recipe_close.rejected.connect(self.recipe_dialog.hide)
             recipe_dialog_layout.addWidget(recipe_close)
 
-            self._build_parts_list(outer)
-            pages = self._build_part_card(outer)
+            parts = self._build_parts_area(outer)
+            self._build_parts_list(parts)
+            pages = self._build_part_card(parts)
             body_content_layout, review_content_layout = pages["body"], pages["review"]
             body_content = body_content_layout.parentWidget()
             review_content = review_content_layout.parentWidget()
@@ -1296,7 +1297,7 @@ if GUI_AVAILABLE:
                 file_filter="GRIM response (*.grim);;All files (*)",
                 save=True,
             )
-            self.surface_units = QComboBox(body_group)
+            self.surface_units = NoWheelComboBox(body_group)
             self.surface_units.addItem("Choose…", "")
             for label, value in UNIT_CHOICES:
                 self.surface_units.addItem(label, value)
@@ -1630,7 +1631,7 @@ if GUI_AVAILABLE:
             advanced_form = QFormLayout(advanced)
             advanced_form.setContentsMargins(8, 8, 8, 8)
             advanced_form.setRowWrapPolicy(QFormLayout.RowWrapPolicy.WrapLongRows)
-            self.skin_tol = QDoubleSpinBox(advanced)
+            self.skin_tol = NoWheelDoubleSpinBox(advanced)
             self.skin_tol.setDecimals(12)
             # Round down at the displayed precision to stay within the 0.1 m
             # physical limit when the maximum is converted back to SI.
@@ -1642,7 +1643,7 @@ if GUI_AVAILABLE:
                 "Maximum accepted distance from a feature to the host skin. This "
                 "control is displayed in inches."
             )
-            self.phase_tol = QDoubleSpinBox(advanced)
+            self.phase_tol = NoWheelDoubleSpinBox(advanced)
             self.phase_tol.setDecimals(1)
             self.phase_tol.setRange(0.1, 90.0)
             self.phase_tol.setSingleStep(1.0)
@@ -1652,7 +1653,7 @@ if GUI_AVAILABLE:
                 "Maximum two-way phase error used to derive a frequency-aware "
                 "skin-distance limit. Values above 90° are intentionally blocked."
             )
-            self.normal_tol = QDoubleSpinBox(advanced)
+            self.normal_tol = NoWheelDoubleSpinBox(advanced)
             self.normal_tol.setDecimals(1)
             self.normal_tol.setRange(0.1, 89.9)
             self.normal_tol.setSingleStep(1.0)
@@ -1660,7 +1661,7 @@ if GUI_AVAILABLE:
             self.normal_tol.setSuffix("°")
             self.shadow_bias = QLineEdit(advanced)
             self.shadow_bias.setPlaceholderText("Auto (recommended)")
-            self.validation_profile = QComboBox(advanced)
+            self.validation_profile = NoWheelComboBox(advanced)
             for (
                 label,
                 key,

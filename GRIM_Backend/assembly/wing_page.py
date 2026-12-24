@@ -8,10 +8,12 @@ import numpy as np
 from PySide6.QtCore import Qt, Signal
 from PySide6.QtGui import QColor
 from PySide6.QtWidgets import (
-    QAbstractItemView, QCheckBox, QComboBox, QFileDialog, QFormLayout,
+    QAbstractItemView, QCheckBox, QFileDialog, QFormLayout,
     QHBoxLayout, QHeaderView, QLabel, QLineEdit, QPushButton, QTableWidget,
     QTableWidgetItem, QVBoxLayout, QWidget,
 )
+
+from GRIM_Backend.ui.no_wheel import NoWheelComboBox
 
 from .wings import CORNER_VECTORS, DIRECTIONS, format_vector, parse_vector
 
@@ -81,7 +83,7 @@ class WingPage(QWidget):
 
         form = QFormLayout()
         form.setRowWrapPolicy(QFormLayout.WrapLongRows)
-        self.geometry_units = QComboBox(self)
+        self.geometry_units = NoWheelComboBox(self)
         for label, value in (("Inches", "inches"), ("Meters", "meters")):
             self.geometry_units.addItem(label, value)
         self.geometry_units.setToolTip("Units of the coordinates inside the section files.")
@@ -190,7 +192,7 @@ class WingPage(QWidget):
         self.table.setItem(row, 0, item)
         self.table.setItem(row, 1, QTableWidgetItem(format_vector(section["root"])))
         self.table.setItem(row, 2, QTableWidgetItem(format_vector(section["tip"])))
-        faces = QComboBox(self.table)
+        faces = NoWheelComboBox(self.table)
         faces.setEditable(True)
         faces.addItems(tuple(DIRECTIONS))
         faces.setCurrentText(format_vector(section["normal"], direction=True))

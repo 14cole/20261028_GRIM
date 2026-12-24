@@ -197,7 +197,7 @@ class AssemblyWorkflowMixin:
         if page is not None:
             self.show_part(*page)
         if widget is None:
-            self.wing_page.focus_first_gap()
+            self._focus_wing_gap()
         else:
             self._scroll_to(widget)
             if widget is self.coordinate_units:
@@ -206,11 +206,20 @@ class AssemblyWorkflowMixin:
     def _scroll_to(self, widget):
         """Open the sections around a control, bring it into view and focus it."""
 
-        from PySide6.QtWidgets import QAbstractButton, QScrollArea, QWidget
+        from PySide6.QtWidgets import QWidget
         # A path picker's text field takes the focus; an item view's edit is a method.
         editor = getattr(widget, 'edit', None)
         if isinstance(editor, QWidget):
             widget = editor
+        self._reveal(widget)
+        widget.setFocus()
+
+    def _focus_wing_gap(self):
+        self.wing_page.focus_first_gap()
+        self._reveal(self.wing_page.table)
+
+    def _reveal(self, widget):
+        from PySide6.QtWidgets import QAbstractButton, QScrollArea
         parent = widget.parentWidget()
         while parent:
             header = getattr(parent, 'header', None)
@@ -218,9 +227,7 @@ class AssemblyWorkflowMixin:
                 header.setChecked(True)
             if isinstance(parent, QScrollArea):
                 parent.ensureWidgetVisible(widget)
-                break
             parent = parent.parentWidget()
-        widget.setFocus()
 
     def _fix_next_requirement(self):
         if self._next_requirement:
