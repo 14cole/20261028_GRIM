@@ -151,6 +151,13 @@ def flakes(tree, paths):
     return rows
 
 
+def self_deleting(text):
+    """Job objects that delete themselves in the thread they run in. That can freeze the window for good: Qt holds a
+    connection lock there while PySide waits for Python's lock, which the window may hold (reviews/window_freeze)."""
+    moved = set(re.findall(r'([\w.]+)\.moveToThread\(', text))
+    return collections.Counter(name for name in re.findall(r'\.connect\(([\w.]+)\.deleteLater\)', text) if name in moved)
+
+
 def called(node):
     """Name of the function that a call uses."""
     return node.func.attr if isinstance(node.func, ast.Attribute) else getattr(node.func, 'id', '')
@@ -244,6 +251,8 @@ def compare(base, cand, pool):
                 continue
             if '/tests/' in path:
                 continue
+            for name, times in (self_deleting(text) - self_deleting(was)).items():
+                bad(path, f'{name} deletes itself in its own thread, which can freeze the window ({times} times)')
             known = {ast.unparse(node) for node in openings(was)}
             for node in openings(text):
                 if ast.unparse(node) in known:

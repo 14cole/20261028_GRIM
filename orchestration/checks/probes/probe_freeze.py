@@ -24,7 +24,7 @@ if len(sys.argv) > 3:                               # one child: CHECKOUT OUTPUT
     import numpy as np
     p = probe_kit.Probe(f'freeze-{kind}', limit=3600)
     window = p.window()
-    from PySide6.QtCore import QItemSelectionModel
+    from PySide6.QtCore import QEventLoop, QItemSelectionModel, QTimer
     from GRIM_Backend.datasets.grid import RcsGrid
     az, el, f = np.arange(-15, 16, 1.5), np.array([30.]), np.linspace(8, 11, 13)
     for name in ('first', 'second', 'third'):
@@ -32,10 +32,17 @@ if len(sys.argv) > 3:                               # one child: CHECKOUT OUTPUT
             str(p.work / f'{name}.grim'))
     table, idle = window.table, lambda: not window._background_job_active() and window._background_worker is None
 
+    def wait(until):
+        """Let the window work as in real use, where it reacts to a finished job at once. Polling hides the freeze."""
+        loop, look = QEventLoop(), QTimer()
+        look.timeout.connect(lambda: until() and loop.quit())
+        look.start(20)
+        loop.exec()
+
     def load(*names):
         rows = table.rowCount()
         window._handle_files_dropped([str(p.work / f'{name}.grim') for name in names])
-        p.pump(lambda: table.rowCount() == rows + len(names) and idle(), what='the files to open')
+        wait(lambda: table.rowCount() == rows + len(names) and idle())
 
     def select(*rows):
         table.clearSelection()
@@ -53,11 +60,11 @@ if len(sys.argv) > 3:                               # one child: CHECKOUT OUTPUT
             select(0)
             window._activate_plot_tab('isar')
             window._plot_controls_by_tab['isar']['isar_image'].click()
-            p.pump(lambda: not getattr(window, '_isar_busy', False), what='the image')
+            wait(lambda: not getattr(window, '_isar_busy', False))
         rows = table.rowCount()
         select(rows - 2, rows - 1)
         window.btn_coherent_add.click()
-        p.pump(lambda: idle() and table.rowCount() == rows + 1, what='the sum')
+        wait(lambda: idle() and table.rowCount() == rows + 1)
         select(*range(2, rows + 1))
         window.btn_dataset_delete.click()
         p.pump()

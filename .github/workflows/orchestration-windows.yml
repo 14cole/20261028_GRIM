@@ -1,6 +1,6 @@
 # Checks of submitted updates on the platform the suite is made for.
 # Lives only on the orchestration branch. It runs when orchestration/windows_run.json changes, and that file
-# names the versions and the parts to run, and with "only" single test files. The version names are explained in
+# names the versions and the parts to run, or single combinations under "include", and with "only" single test files. The version names are explained in
 # orchestration/checks/checkout.py. "python", "swap" (packages to install over the pinned ones)
 # "repeat" (rounds), "limit" (seconds for one file), and "seconds" and "kinds" (for probe_freeze.py) are optional.
 name: Orchestration checks on Windows
@@ -54,11 +54,11 @@ jobs:
       - env:
           PROBE_SECONDS: ${{ matrix.seconds || 40 }}
           PROBE_KINDS: ${{ matrix.kinds }}
-        run: python orchestration/checks/run.py ../version results --${{ matrix.part }} --only=${{ needs.plan.outputs.only }} --repeat ${{ matrix.repeat || 1 }} --limit ${{ matrix.limit || 900 }}
+        run: python orchestration/checks/run.py ../version results --${{ matrix.part }} --only=${{ matrix.only || needs.plan.outputs.only }} --repeat ${{ matrix.repeat || 1 }} --limit ${{ matrix.limit || 900 }}
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: ${{ matrix.version }}${{ matrix.python }}${{ matrix.swap }}_${{ matrix.part }}${{ matrix.kinds }}
+          name: ${{ matrix.part }}_${{ strategy.job-index }}
           path: results
           retention-days: 14
 

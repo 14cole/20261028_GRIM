@@ -48,6 +48,7 @@ class Probe:
         self.numbers, self.texts, self.checks = {}, {}, {}
         self.problems, self.dialogs, self.seconds = [], [], {}
         self.warned = set()
+        self.jobs = {}                       # class of a job object -> what destroyed it
         self.files = collections.deque()     # answers for file dialogs, in order
         self.inputs = collections.deque()    # answers for QInputDialog, in order
         self.answer_yes = True               # answer for yes/no questions
@@ -129,8 +130,24 @@ class Probe:
         if running is None:
             running = QtWidgets.QApplication(['probe'])
             QtCore.qInstallMessageHandler(self._qt_message)
+            self._watch_jobs(QtCore)
             self._answer_dialogs(QtWidgets)
         return running
+
+    def _watch_jobs(self, QtCore):
+        """Note which thread destroys each job object. One that deletes itself in its own thread can freeze the
+        window for good, though only once in thousands of jobs (reviews/window_freeze)."""
+        move, main = QtCore.QObject.moveToThread, threading.get_ident()
+
+        def moveToThread(job, thread):
+            kind = type(job).__name__
+            self.jobs.setdefault(kind, set())
+            job.destroyed.connect(lambda: self.jobs[kind].add(
+                'the window' if threading.get_ident() == main else 'its own thread'),
+                QtCore.Qt.ConnectionType.DirectConnection)
+            return move(job, thread)
+
+        QtCore.QObject.moveToThread = moveToThread
 
     def window(self):
         """GRIM's main window with settings kept in the probe's own folder."""
@@ -223,6 +240,9 @@ class Probe:
     def finish(self):
         """Write the results and leave with 0 when nothing went wrong."""
         faulthandler.cancel_dump_traceback_later()
+        if self.jobs:
+            self.text('job objects are destroyed by', '\n'.join(
+                f"{kind}: {' or '.join(sorted(by)) or 'nothing yet'}" for kind, by in sorted(self.jobs.items())))
         np.savez_compressed(self.out / f'{self.name}.npz', **self.numbers)
         (self.out / f'{self.name}.json').write_text(json.dumps({
             'probe': self.name, 'seconds': round(time.time() - self.started, 1), 'steps': self.seconds,

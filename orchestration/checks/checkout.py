@@ -4,6 +4,7 @@
     python checkout.py FOLDER main                  main as the board records it
     python checkout.py FOLDER all                   main with every open update merged, in board order
     python checkout.py FOLDER UPD-001,UPD-004       main with these updates merged, in this order
+    python checkout.py FOLDER main+a/b.diff         any of these with the committed patch reviews/a/b.diff
 
 Merges happen only in FOLDER, a detached git worktree. No branch changes.
 """
@@ -26,6 +27,7 @@ def wanted(board, what):
 
 
 def main(folder, what):
+    what, *patches = what.split('+')
     board = json.loads((HERE.parent / 'board.json').read_text(encoding='utf-8'))
     git = ['git', '-C', str(HERE), '-c', 'user.name=Orchestrator', '-c', 'user.email=orchestrator@example.com']
     subprocess.run([*git, 'worktree', 'add', '--detach', str(folder), board['main']['sha']], check=True)
@@ -33,6 +35,14 @@ def main(folder, what):
     for update in wanted(board, what):
         print(f"merging {update['id']} {update['sha']}", flush=True)
         subprocess.run([*git, 'merge', '--quiet', '--no-ff', '-m', update['id'], update['sha']], check=True)
+    for patch in patches:
+        print(f'applying {patch}', flush=True)
+        # Taken from the commit and applied to the index, so that Windows' line-ending conversion plays no part.
+        text = subprocess.run(['git', '-C', str(HERE), 'show', f'HEAD:orchestration/reviews/{patch}'], check=True,
+                              stdout=subprocess.PIPE).stdout
+        subprocess.run([*git, 'apply', '--cached', '--whitespace=nowarn', '-'], input=text, check=True)
+        subprocess.run([*git, 'commit', '--quiet', '-m', patch], check=True)
+        subprocess.run([*git, 'reset', '--quiet', '--hard'], check=True)
     subprocess.run([*git, '--no-pager', 'log', '-1', '--format=tree %T'], check=True)
 
 

@@ -1,0 +1,177 @@
+diff --git a/GRIM_Backend/assembly/interference.py b/GRIM_Backend/assembly/interference.py
+index 11dffed7..486d1720 100644
+--- a/GRIM_Backend/assembly/interference.py
++++ b/GRIM_Backend/assembly/interference.py
+@@ -160,7 +160,6 @@ class InterferenceInspector(QWidget):
+         self._thread.started.connect(self._worker.run)
+         self._worker.done.connect(receiver)
+         self._worker.done.connect(self._thread.quit)
+-        self._thread.finished.connect(self._worker.deleteLater)
+         self._thread.finished.connect(self._stopped)
+         self.evaluate.setEnabled(False)
+         self.family_study.setEnabled(False)
+@@ -267,6 +266,7 @@ class InterferenceInspector(QWidget):
+         self.total.setText(f"Evaluated sample: {frequency:g} GHz, az {azimuth:g}, el {elevation:g} deg, {self.polarization.currentText()}. Preview total: {sigma:.6g} m2 ({db:.4g} dBsm). Phase and gain sensitivity are undefined at zero gain. Contributions are cached within 16 MiB; choose a new sample and press Inspect to evaluate it.")
+ 
+     def _stopped(self):
++        self._worker = None
+         self._thread.deleteLater()
+         self._thread = None
+         self.evaluate.setEnabled(True)
+diff --git a/GRIM_Backend/assembly/panel.py b/GRIM_Backend/assembly/panel.py
+index 544862b3..1404d017 100644
+--- a/GRIM_Backend/assembly/panel.py
++++ b/GRIM_Backend/assembly/panel.py
+@@ -4844,9 +4844,6 @@ if GUI_AVAILABLE:
+             worker.succeeded.connect(thread.quit)
+             worker.failed.connect(thread.quit)
+             worker.cancelled.connect(thread.quit)
+-            worker.succeeded.connect(worker.deleteLater)
+-            worker.failed.connect(worker.deleteLater)
+-            worker.cancelled.connect(worker.deleteLater)
+             thread.finished.connect(thread.deleteLater)
+             thread.finished.connect(self._operation_thread_finished)
+             self._thread = thread
+diff --git a/GRIM_Backend/assembly/placement_editor.py b/GRIM_Backend/assembly/placement_editor.py
+index 36e90c7f..14913d8f 100644
+--- a/GRIM_Backend/assembly/placement_editor.py
++++ b/GRIM_Backend/assembly/placement_editor.py
+@@ -401,7 +401,6 @@ class PlacementEditor(QDialog):
+             self._worker.failed.connect(self.status.setText)
+             self._worker.done.connect(self._thread.quit)
+             self._worker.failed.connect(self._thread.quit)
+-            self._thread.finished.connect(self._worker.deleteLater)
+             self._thread.finished.connect(self._projection_finished)
+             self.table.setEnabled(False)
+             for button in self.buttons.values():
+@@ -419,6 +418,7 @@ class PlacementEditor(QDialog):
+             self._run(apply)
+ 
+     def _projection_finished(self):
++        self._worker = None
+         self._thread.deleteLater()
+         self._thread = None
+         self.table.setEnabled(True)
+diff --git a/GRIM_Backend/assembly/response_comparison.py b/GRIM_Backend/assembly/response_comparison.py
+index 514f7691..b164aaff 100644
+--- a/GRIM_Backend/assembly/response_comparison.py
++++ b/GRIM_Backend/assembly/response_comparison.py
+@@ -271,7 +271,6 @@ class ResponseComparison(QWidget):
+         self._thread.started.connect(self._worker.run)
+         self._worker.done.connect(self._show)
+         self._worker.done.connect(self._thread.quit)
+-        self._thread.finished.connect(self._worker.deleteLater)
+         self._thread.finished.connect(self._stopped)
+         self.status.setText("Reading exact response cut…")
+         self._thread.start()
+@@ -319,6 +318,7 @@ class ResponseComparison(QWidget):
+             self._show(self._last_result)
+ 
+     def _stopped(self):
++        self._worker = None
+         self._thread.deleteLater()
+         self._thread = None
+         if self._pending is not None:
+diff --git a/GRIM_Backend/assembly/tree.py b/GRIM_Backend/assembly/tree.py
+index 9b99edba..9bd1d41d 100644
+--- a/GRIM_Backend/assembly/tree.py
++++ b/GRIM_Backend/assembly/tree.py
+@@ -2657,7 +2657,6 @@ class AssemblyTreePanel(QWidget):
+         worker.progress.connect(bridge.update_progress)
+         worker.finished.connect(bridge.complete)
+         worker.finished.connect(thread.quit)
+-        worker.finished.connect(worker.deleteLater)
+         thread.finished.connect(event_loop.quit)
+         self._save_in_progress = True
+         try:
+@@ -2746,7 +2745,6 @@ class AssemblyTreePanel(QWidget):
+         self._build_thread.started.connect(self._build_worker.run)
+         self._build_worker.finished.connect(self._build_completed)
+         self._build_worker.finished.connect(self._build_thread.quit)
+-        self._build_thread.finished.connect(self._build_worker.deleteLater)
+         self._build_thread.finished.connect(self._build_stopped)
+         self.tree.setEnabled(False)
+         self._build_dialog.show()
+@@ -2799,6 +2797,7 @@ class AssemblyTreePanel(QWidget):
+         self._build_dialog.close()
+         self._build_dialog.deleteLater()
+         self.tree.setEnabled(True)
++        self._build_worker = None
+         self._build_thread.deleteLater()
+         self._build_thread = None
+ 
+diff --git a/GRIM_Backend/reports/workflow.py b/GRIM_Backend/reports/workflow.py
+index a19575d3..afc1c4f5 100644
+--- a/GRIM_Backend/reports/workflow.py
++++ b/GRIM_Backend/reports/workflow.py
+@@ -387,7 +387,6 @@ class ReportWorkflowMixin:
+         self._thread.started.connect(self._worker.run)
+         self._worker.done.connect(self._set_status)
+         self._worker.done.connect(self._thread.quit)
+-        self._worker.done.connect(self._worker.deleteLater)
+         self._thread.finished.connect(self._thread.deleteLater)
+         self._thread.finished.connect(self._export_thread_finished)
+         self._thread.start()
+diff --git a/GRIM_Backend/reports/workspace.py b/GRIM_Backend/reports/workspace.py
+index 4defe9b1..277e0224 100644
+--- a/GRIM_Backend/reports/workspace.py
++++ b/GRIM_Backend/reports/workspace.py
+@@ -3179,8 +3179,6 @@ if GUI_AVAILABLE:
+             worker.failed.connect(self._export_failed)
+             worker.succeeded.connect(thread.quit)
+             worker.failed.connect(thread.quit)
+-            worker.succeeded.connect(worker.deleteLater)
+-            worker.failed.connect(worker.deleteLater)
+             thread.finished.connect(thread.deleteLater)
+             thread.finished.connect(self._export_thread_finished)
+             self._thread = thread
+diff --git a/GRIM_Backend/ui/dataset_actions.py b/GRIM_Backend/ui/dataset_actions.py
+index 73aecb54..cb055fb9 100644
+--- a/GRIM_Backend/ui/dataset_actions.py
++++ b/GRIM_Backend/ui/dataset_actions.py
+@@ -649,7 +649,8 @@ class DatasetOpsMixin:
+         worker.moveToThread(thread)
+         thread.started.connect(worker.run)
+         worker.finished.connect(thread.quit)
+-        worker.finished.connect(worker.deleteLater)
++        # The window drops the worker after the thread has ended. Deleting it in its own thread can freeze GRIM: Qt
++        # then holds a connection lock while PySide waits for Python's lock, which the window may hold.
+         thread.finished.connect(thread.deleteLater)
+         thread.finished.connect(self._on_background_thread_finished)
+ 
+diff --git a/tools/GHOST/ghost_backend/ui/line_expansion.py b/tools/GHOST/ghost_backend/ui/line_expansion.py
+index f4600d09..5d517fda 100644
+--- a/tools/GHOST/ghost_backend/ui/line_expansion.py
++++ b/tools/GHOST/ghost_backend/ui/line_expansion.py
+@@ -641,7 +641,6 @@ class LineExpansionTab(QWidget):
+         worker.error.connect(self._set_status)
+         for signal in (worker.finished, worker.canceled, worker.error):
+             signal.connect(thread.quit)
+-            signal.connect(worker.deleteLater)
+         thread.finished.connect(thread.deleteLater)
+         thread.finished.connect(self._on_thread_finished)
+         self._thread, self._worker = thread, worker
+diff --git a/tools/GHOST/ghost_backend/ui/solver.py b/tools/GHOST/ghost_backend/ui/solver.py
+index 6338cea7..ea0961bb 100644
+--- a/tools/GHOST/ghost_backend/ui/solver.py
++++ b/tools/GHOST/ghost_backend/ui/solver.py
+@@ -1828,9 +1828,6 @@ class SolverTab(RunSetupMixin, QWidget):
+         worker.finished.connect(thread.quit)
+         worker.canceled.connect(thread.quit)
+         worker.error.connect(thread.quit)
+-        worker.finished.connect(worker.deleteLater)
+-        worker.canceled.connect(worker.deleteLater)
+-        worker.error.connect(worker.deleteLater)
+         thread.finished.connect(thread.deleteLater)
+         thread.finished.connect(
+             lambda completed_run_id=run_id: self._on_density_thread_finished(
+@@ -2293,9 +2290,6 @@ class SolverTab(RunSetupMixin, QWidget):
+         worker.finished.connect(thread.quit)
+         worker.canceled.connect(thread.quit)
+         worker.error.connect(thread.quit)
+-        worker.finished.connect(worker.deleteLater)
+-        worker.canceled.connect(worker.deleteLater)
+-        worker.error.connect(worker.deleteLater)
+         thread.finished.connect(thread.deleteLater)
+         thread.finished.connect(
+             lambda completed_run_id=run_id: self._on_solver_thread_finished(

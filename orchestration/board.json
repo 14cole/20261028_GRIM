@@ -6,7 +6,7 @@
   "updated": "2026-12-24 04:39 UTC",
   "published": "9b9041425e3723b38da39a39a52cde734c62e7f987d47b87e3137b86bdbef806",
   "main": {
-    "sha": "ead17e059b07c96ac0baec463757568673e2a10e",
+    "sha": "d5d82b68afb711f99cde955ddc565a934ed362c7",
     "checks": "All tests pass on it, on Windows and Linux. So do 12 checks with independent answers, one for each tab and solver and one that follows data from FREDDY to a slide. **One open fault, older than these updates:** on Windows, opening a file can crash the program after **Undo Delete** was used in the dataset table. The cause is known (a copied table item that PySide6 loses track of). The Plotting session is asked for a small separate fix, which goes in first."
   },
   "owner_questions": [],
@@ -97,10 +97,12 @@
       "session": "FREDDY tab, session_01YC27Bz41BujHRkiN8xpFTc",
       "branch": "claude/confident-hypatia-i1019o",
       "sha": "a12f4f5204185f8fed06252379e189585cf15cc5",
-      "state": "Approved",
-      "next": "Merge",
+      "state": "Merged",
+      "next": "",
       "comment": 8013267562,
-      "base": "9031e3af37857db4cd78c330b57722d0f03885a4"
+      "base": "9031e3af37857db4cd78c330b57722d0f03885a4",
+      "merge": "0776ff7bbf9767bfa508b2be97103658eb22d247",
+      "merged_on": "2026-12-24"
     },
     {
       "id": "UPD-005",
@@ -109,10 +111,12 @@
       "session": "FREDDY tab, session_01YC27Bz41BujHRkiN8xpFTc",
       "branch": "claude/confident-hypatia-i1019o",
       "sha": "f226873dd84b775d9d8e31a217c0afb3c9ecaa66",
-      "state": "Approved",
-      "next": "Merge",
+      "state": "Merged",
+      "next": "",
       "comment": 8013268280,
-      "base": "9031e3af37857db4cd78c330b57722d0f03885a4"
+      "base": "9031e3af37857db4cd78c330b57722d0f03885a4",
+      "merge": "06bd1037798daa3c130dcf73af83300ddbd17763",
+      "merged_on": "2026-12-24"
     },
     {
       "id": "UPD-006",
@@ -121,10 +125,12 @@
       "session": "FREDDY tab, session_01YC27Bz41BujHRkiN8xpFTc",
       "branch": "claude/confident-hypatia-i1019o",
       "sha": "45773a3d4ddb9c10602e2409a3b7e8e01e03356e",
-      "state": "Approved",
-      "next": "Merge",
+      "state": "Merged",
+      "next": "",
       "comment": 8013269075,
-      "base": "9031e3af37857db4cd78c330b57722d0f03885a4"
+      "base": "9031e3af37857db4cd78c330b57722d0f03885a4",
+      "merge": "6b0c237cf8b4cb39acc1b881ecb57fbad0f7d444",
+      "merged_on": "2026-12-24"
     },
     {
       "id": "UPD-007",
@@ -133,10 +139,12 @@
       "session": "FREDDY tab, session_01YC27Bz41BujHRkiN8xpFTc",
       "branch": "claude/confident-hypatia-i1019o",
       "sha": "918fb384d617cb73e609b3c8b0924351a2ac7a46",
-      "state": "Approved",
-      "next": "Merge",
+      "state": "Merged",
+      "next": "",
       "comment": 8020364800,
-      "base": "967752d3bf8aac2272fa887cd2483734db51201a"
+      "base": "967752d3bf8aac2272fa887cd2483734db51201a",
+      "merge": "d5d82b68afb711f99cde955ddc565a934ed362c7",
+      "merged_on": "2026-12-24"
     },
     {
       "id": "UPD-008",
