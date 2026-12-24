@@ -66,6 +66,9 @@ _FINER_AT_JOINTS = 4
 _MAX_BEND = 2.0
 _MAX_FAN = 0.5
 _HALVINGS = 3
+# On a coated skin every tube carries a field for each frequency. So many of them at
+# most are followed at once by each worker, which keeps it to about 100 MB.
+_MAX_CARRIED = 100_000
 
 
 def _stop_if(cancel_check):
@@ -465,6 +468,14 @@ class _Bounces:
         """(received V, H; sent V, H) field of one look for every wavenumber."""
         field = np.zeros((len(k), 2, 2), complex)
         pieces = np.flatnonzero(self.shape.normals[self.owner] @ look > 1e-6)
+        at_once = max(1, len(pieces) if impedance is None else _MAX_CARRIED // len(k))
+        for at in range(0, len(pieces), at_once):
+            self._follow(field, pieces[at:at + at_once], look, k, vertical, horizontal,
+                         cancel_check, impedance)
+        return field
+
+    def _follow(self, field, pieces, look, k, vertical, horizontal, cancel_check, impedance):
+        """Add what the tubes from these pieces return to ``field``."""
         corners, point, count = self.corners[pieces], self.middle[pieces], len(pieces)
         steps = corners[:, 1:] - corners[:, :1]
         sent = np.stack([vertical, horizontal])
@@ -495,7 +506,6 @@ class _Bounces:
             if not landed:
                 break
             tubes = _joined(landed)
-        return field
 
     def _clear(self, point, face, look, cancel_check):
         """Whether the radar sees these points of the skin."""

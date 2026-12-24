@@ -208,6 +208,8 @@ class CoatedEdges:
 
     def correction(self, angle, look):
         """What the exact wedge adds to the sum of the parts: (edge, frequency, 2)."""
+        if not len(angle):          # a ball or a flat plate has no edges to look up
+            return np.zeros((0,) + self.table.shape[2:], complex)
         row = np.clip(np.interp(angle, self.angles, np.arange(len(self.angles))),
                       0.0, len(self.angles) - 1.0)
         low = np.minimum(row.astype(int), max(0, len(self.angles) - 2))

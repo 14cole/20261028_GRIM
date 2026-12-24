@@ -505,6 +505,25 @@ class EstimateCoating(unittest.TestCase):
             # V lies along the fold.
             self.assertAlmostEqual(coated[0] / metal[0], one[0] * two[0], places=6)
             self.assertAlmostEqual(coated[1] / metal[1], one[1] * two[1], places=6)
+        # Many frequencies are followed in batches, with the same result.
+        found, frequencies = [], np.linspace(4.0, 12.0, 30)
+        for most in (mesh_estimate._MAX_CARRIED, 3000):
+            with (mock.patch.object(mesh_estimate, "_MAX_CARRIED", most),
+                  mock.patch.object(mesh_estimate._Bounces, "_follow", autospec=True,
+                                    side_effect=mesh_estimate._Bounces._follow) as follow):
+                found.append(MeshBody(shape).fields(looks, frequencies, impedance=self.LOSSY))
+            self.assertLessEqual(max(len(call.args[2]) for call in follow.call_args_list) * 30, most)
+        self.assertGreater(follow.call_count, 5)
+        np.testing.assert_allclose(*found, atol=1e-12 * np.abs(found[0]).max())
+
+    def test_a_ball_without_any_edge(self):
+        turn = np.linspace(0.0, np.pi, 61)
+        shape = MeshShape(round_mesh(np.column_stack([0.3 * np.sin(turn), -0.3 * np.cos(turn)])))
+        self.assertEqual(len(shape.edges), 0)
+        metal, coated = (MeshBody(shape).fields(toward([50.0]), [6.0], impedance=skin)[0, 0]
+                         for skin in (None, self.LOSSY))
+        # The spot that returns is met straight on.
+        np.testing.assert_allclose(coated[:2] / metal[:2], self.returned(1.0)[0], atol=0.02)
 
     def test_wedge_against_metal_and_against_itself(self):
         angle = np.radians(290.0)
