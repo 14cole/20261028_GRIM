@@ -18,6 +18,7 @@ import tempfile
 import numpy as np
 from matplotlib.path import Path
 
+from GRIM_Backend.datasets.operations import keep_estimate_mark
 from GRIM_Backend.datasets.result_storage import allocate_result, operation_result_storage, result_blocks
 from GRIM_Backend.plotting.requests import PlotCancelled
 
@@ -88,7 +89,7 @@ def reconstruction_extra(dataset):
         if key in (dataset.extra or {}):
             extra[key] = deepcopy(dataset.extra[key])
     dataset._invalidate_assembly_sampling_hash(extra, "ISAR Mask Cut reconstruction")
-    return extra
+    return keep_estimate_mark(extra, (dataset,))
 
 
 def image_from_band(band, params):
