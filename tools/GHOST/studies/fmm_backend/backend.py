@@ -7,6 +7,7 @@ the Dense and Compressed backends. Nothing outside this folder changes.
 """
 from contextlib import contextmanager
 import time
+from types import SimpleNamespace
 from unittest.mock import patch
 
 import numpy as np
@@ -21,6 +22,7 @@ from ghost_backend.linalg.onenorm import onenormest
 import krylov
 from fmm import FMM, Pool, Tree, near_rows, SEPARATION
 from compact import Compact
+from integrity import Seal, Stamps, compare
 from precondition import HODLR
 from systems import media_of
 
@@ -38,6 +40,11 @@ class FMMFactor:
         self.a, self.diagnostics, self.label = operator, diagnostics, label
         self.checkpoint = checkpoint or runtime.checkpoint
         settings = operator.settings
+        if settings['checked']:
+            # The seal comes first: a comparison cannot vouch for data that has changed since.
+            operator.seal.verify('before its inverse was built')
+            if operator.comparison is None:
+                compare([operator], operator.system.oracle, settings['seed'])
         started = time.perf_counter()
         if settings['regenerated'] is not None:
             release_free_heap()
@@ -51,31 +58,22 @@ class FMMFactor:
                           inverse_bytes=self.inverse.bytes, inverse_rank=self.inverse.rank,
                           ranks=operator.ranks(), inverse_seconds=time.perf_counter()-started,
                           near_seconds=operator.near_seconds, far_seconds=operator.far_seconds,
-                          solve_seconds=0., max_sampled_backward_error=0., krylov_vectors=0)
+                          solve_seconds=0., max_sampled_backward_error=0., krylov_vectors=0,
+                          comparison=operator.comparison)
         if evidence is not None:
             evidence.append(self.event)
         operator.events.append(self.event)
         self.relative_residual = np.empty(0)
-        # Near coefficients alone bound both norms from below, which can only
-        # overstate a backward error. The equilibrated norm matters when trace
-        # and flux rows differ by orders of magnitude.
-        order, tree = operator.order, operator.tree
-        self.near = [(order[tree.start[k]:tree.stop[k]], np.concatenate([order[s:e] for s, e in ranges]), block)
-                     for k, ranges, block in operator.near]
-        self.row, self.column = np.empty(operator.n), np.zeros(operator.n)
-        self.matrix_inf = self.scaled_inf = 0.
-        for i, j, block in self.near:
-            magnitude = abs(block)
-            self.matrix_inf = max(self.matrix_inf, float(magnitude.sum(1).max()))
-            self.row[i] = magnitude.max(1)
-            self.column[j] = np.maximum(self.column[j], (magnitude/self.row[i, None]).max(0))
-        for i, j, block in self.near:
-            self.scaled_inf = max(self.scaled_inf, float(
-                ((abs(block)/self.column[j]).sum(1)/self.row[i]).max()))
-        rng = np.random.default_rng(7)
-        self.sample = np.sort(rng.choice(operator.n, min(SAMPLE_ROWS, operator.n), replace=False))
-        self.exact = np.concatenate([operator.system.oracle.get(self.sample, np.arange(
-            start, min(operator.n, start+8192))) for start in range(0, operator.n, 8192)], axis=1)
+        scales = operator.scales()
+        self.near, self.row, self.column = scales.near, scales.row, scales.column
+        self.matrix_inf, self.scaled_inf = scales.norm, scales.scaled_norm
+        if settings['checked']:
+            self.sample, self.exact = operator.sample, operator.exact
+        else:                       # the study's first check: 48 rows, the same ones every time
+            rng = np.random.default_rng(7)
+            self.sample = np.sort(rng.choice(operator.n, min(SAMPLE_ROWS, operator.n), replace=False))
+            self.exact = np.concatenate([operator.system.oracle.get(self.sample, np.arange(
+                start, min(operator.n, start+8192))) for start in range(0, operator.n, 8192)], axis=1)
         if diagnostics is not None:
             self._condition()
 
@@ -145,6 +143,9 @@ class FMMFactor:
         errors, _ = self.reconstruction_errors(x, b, residual)
         if not errors.max() <= BACKWARD_ERROR_LIMIT:
             raise np.linalg.LinAlgError('The FMM solution failed the exact-row check.')
+        if self.a.seal is not None:
+            self.a.seal.verify('before this solution was released')
+            self.event['seal_seconds'] = self.a.seal.seconds
         self.relative_residual = np.linalg.norm(residual, axis=0)/np.maximum(np.linalg.norm(b, axis=0), 1e-300)
         self.event['rhs_batches'] += 1
         self.event['max_rhs_columns'] = max(self.event['max_rhs_columns'], b.shape[1])
@@ -175,12 +176,40 @@ class FMMOperator(FMM):
     reserved_partner_bytes = 0
     flat_products = False
 
-    def __init__(self, oracle, coordinates, radius, settings, events, threads, near=None, tree=None):
+    comparison = _scales = None
+
+    def __init__(self, oracle, coordinates, radius, settings, events, threads, near=None, tree=None, stamps=None):
         self.settings, self.events, self.coordinates = settings, events, coordinates
+        self.stamps = (stamps or Stamps()) if settings['checked'] else None
         self.compiled = settings['compiled']
         self.evidence = {}
         super().__init__(_Bound(oracle, coordinates, radius), settings['engine'], settings['fmm_tolerance'],
                          settings['leaf'], threads=threads, near=near, tree=tree)
+        if self.stamps is not None:
+            self.seal, self.stamps = Seal(self, self.stamps), None
+
+    def scales(self):
+        """Row and column scales, both norms, and the near blocks in the solver's ordering.
+
+        Near coefficients alone bound both norms from below, which can only
+        overstate a backward error. The equilibrated norm matters when trace and
+        flux rows differ by orders of magnitude.
+        """
+        if self._scales is None:
+            order, tree = self.order, self.tree
+            near = [(order[tree.start[k]:tree.stop[k]], np.concatenate([order[s:e] for s, e in ranges]), block)
+                    for k, ranges, block in self.near]
+            row, column = np.empty(self.n), np.zeros(self.n)
+            norm = scaled = 0.
+            for i, j, block in near:
+                magnitude = abs(block)
+                norm = max(norm, float(magnitude.sum(1).max()))
+                row[i] = magnitude.max(1)
+                column[j] = np.maximum(column[j], (magnitude/row[i, None]).max(0))
+            for i, j, block in near:
+                scaled = max(scaled, float(((abs(block)/column[j]).sum(1)/row[i]).max()))
+            self._scales = SimpleNamespace(near=near, row=row, column=column, norm=norm, scaled_norm=scaled)
+        return self._scales
 
     def load(self):
         return self
@@ -202,10 +231,11 @@ class _Bound:
 # builds the inverse with ``compact.py`` (used when ``regenerated`` is a number), and
 # ``smallest`` also lets the FMM regenerate its largest level.
 # ``paired`` evaluates the TE and TM near fields in one pass, which holds both
-# operators in memory during the first solve.
+# operators in memory during the first solve. ``checked`` turns on the self-check of
+# ``integrity.py``, and ``seed`` fixes the rows and columns that it draws.
 FAST = dict(engine='skeleton', fmm_tolerance=1e-12, leaf=150, inverse_tolerance=1e-8,
             inverse_dtype=np.complex128, tolerance=3e-15, width=64, paired=True, compiled=False,
-            regenerated=None, single=False)
+            regenerated=None, single=False, checked=True, seed=None)
 LEAN = dict(FAST, engine='spectral')
 PROFILES = dict(fast=FAST, lean=LEAN, compiled=dict(LEAN, compiled=True),
                 compact=dict(LEAN, compiled=True, regenerated=0),
@@ -228,6 +258,8 @@ def installed(profile='fast', **changes):
         radius = hmatrix.support_radius(mesh, xy)
         if not sources:
             operator = FMMOperator(oracle, xy, radius, settings, events, threads)
+            if settings['checked']:
+                compare([operator], oracle, settings['seed'])
             release_free_heap()
             return operator, None
         if not settings['paired']:
@@ -236,14 +268,17 @@ def installed(profile='fast', **changes):
         started = time.perf_counter()
         points = len(np.unique(np.round(xy, 12), axis=0))
         tree = Tree(xy, radius, int(round(settings['leaf']*max(1., len(xy)/points))), SEPARATION)
-        rows = near_rows(oracle, tree, Pool(threads))
+        stamps = Stamps()
+        rows = near_rows(oracle, tree, Pool(threads), **dict(stamp=stamps.add) if settings['checked'] else {})
         shared = time.perf_counter()-started
         pair = []
         for side, source in enumerate(sources):
             pair.append(FMMOperator(source, xy, radius, settings, events, threads, tree=tree,
-                                    near=[(a, m, v[side]) for a, m, v in rows]))
+                                    near=[(a, m, v[side]) for a, m, v in rows], stamps=stamps))
             pair[-1].near_seconds += shared/2
-        del rows
+        del rows, stamps
+        if settings['checked']:
+            compare(pair, oracle, settings['seed'])
         release_free_heap()
         return pair, None
 

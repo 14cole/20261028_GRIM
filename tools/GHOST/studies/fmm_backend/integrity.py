@@ -1,0 +1,320 @@
+"""The FMM's self-check: was the operator built right, and is it still the same?
+
+``Seal``     a checksum of every array and index the products read. Each array is
+             stamped by the worker that builds it. The factor verifies the seal
+             before the inverse is built and before each solution is released.
+``compare``  the built operator against GHOST's exact coefficients:
+
+             * one random row of every leaf (more where a leaf needs them to test
+               every medium), against its whole near field and a few columns of
+               every cluster it interacts with. That reaches every near block and
+               every translation.
+             * at least 48 whole rows and 48 whole columns, spread over the body.
+               Rows are added until every leaf's source map is seen from outside,
+               and columns until every leaf's test map is.
+
+The rows and columns are drawn afresh for each operator. What stays unseen is a
+near coefficient that GHOST's oracle returns wrong in the first place, unless it
+lies in a row or column drawn here and comes out right the second time.
+"""
+import bisect
+import time
+import zlib
+
+import numpy as np
+from numpy.lib.array_utils import byte_bounds
+
+from ghost_backend.execution.errors import OperatorIntegrityError
+
+from toeplitz import Column, Row, Toeplitz
+
+SAMPLES = 48                # whole rows and whole columns
+FEW = 4                     # columns compared per medium and interacting cluster
+SEEN = 2                    # whole rows (columns) that must reach each leaf's source (test) map
+GROUP = 16                  # neighbouring leaves share an oracle call, which has a fixed cost
+WIDTH = 64                  # rows or columns per FMM product
+PIECE = 8192                # unknowns per oracle call for whole rows and columns
+# Limits for a row's errors over the norm. The sum is what GHOST limits for Compressed. The
+# root-sum-square is what rounding with random signs amounts to, so it can be far stricter.
+SUM_LIMIT, SQUARE_LIMIT = 1e-11, 2e-12
+
+
+# -- checksums ----------------------------------------------------------------------
+def crc(array, start=0):
+    """CRC-32 of an array's contents, whatever its memory layout."""
+    if array.flags.c_contiguous or not array.size:
+        return zlib.crc32(array, start)
+    if array.flags.f_contiguous:
+        return zlib.crc32(array.T, start)
+    for part in array if array.ndim > 1 else (array,):
+        start = zlib.crc32(np.ascontiguousarray(part), start)
+    return start
+
+
+def arrays(block):
+    """The arrays behind a stored block, and everything else that defines it."""
+    if isinstance(block, (Row, Column)):
+        inner = [arrays(p) for p in block.parts]
+        return [a for part, _ in inner for a in part], (type(block).__name__, *(m for _, m in inner))
+    if isinstance(block, Toeplitz):
+        return [block.g, block.left, block.right], (block.shape, block.spectral)
+    return [block], (block.shape, block.dtype.str)
+
+
+class Stamps:
+    """Checksums taken by the workers, right after they build an array."""
+    def __init__(self):
+        self.known = {}
+
+    def add(self, block):
+        for a in arrays(block)[0]:
+            self.known[id(a)] = a, crc(a)      # holding the array keeps its id unique
+        return block
+
+
+class Seal:
+    def __init__(self, operator, stamps=None):
+        self.operator, self.seconds = operator, 0.
+        self.records = self._measure({} if stamps is None else stamps.known)
+
+    def _parts(self):
+        """(name, layout, arrays) of everything a product reads."""
+        f, tree = self.operator, self.operator.tree
+        yield 'tree', (), [tree.order, tree.start, tree.stop, tree.left, tree.right, tree.parent]
+        for a, ranges, block in f.near:
+            found, layout = arrays(block)
+            yield 'near block of leaf {}'.format(a), (ranges, layout), found
+        for name, table in (('source map', f.up), ('test map', f.down)):
+            for i, (level, offset, span, matrix, k) in enumerate(table):
+                found, layout = arrays(matrix)
+                yield '{} {} of cluster {}'.format(name, i, k), (level, offset, span, layout), found
+        for i, (a, offset, columns, block, sources) in enumerate(f.m2l):
+            found, layout = arrays(block)
+            yield 'translations {} into cluster {}'.format(i, a), (offset, list(sources), layout), [columns, *found]
+        for transposed, program in list(f.programs.items()):
+            yield self._program(transposed), (), [program.phase, program.task, program.ops, *program.copies]
+
+    @staticmethod
+    def _program(transposed):
+        return 'compiled {} product'.format('transposed' if transposed else 'forward')
+
+    def _measure(self, known=None):
+        started = time.perf_counter()
+        parts, shared = list(self._parts()), {}
+        chunks, load = [[]], 0
+        for name, layout, found in parts:
+            for a in found:
+                if id(a) in shared:
+                    continue
+                shared[id(a)] = known[id(a)][1] if known and id(a) in known else None
+                if shared[id(a)] is None:
+                    if load > 8 << 20:
+                        chunks.append([]); load = 0
+                    chunks[-1].append(a); load += a.nbytes+4096
+        for chunk, values in zip(chunks, self.operator.pool.map(lambda c: [crc(a) for a in c], chunks)):
+            shared.update(zip(map(id, chunk), values))
+        records = {name: zlib.crc32(repr((layout, [shared[id(a)] for a in found])).encode()) for name, layout, found in parts}
+        self.seconds += time.perf_counter()-started
+        return records
+
+    def program(self, transposed):
+        """Seal a compiled product when it is built, with the copies that only it reads."""
+        started = time.perf_counter()
+        program = self.operator.programs[transposed]
+        spans = sorted(byte_bounds(a) for name, _, found in self._parts() if not name.startswith('compiled') for a in found if a.size)
+        lows, reach, high = [s[0] for s in spans], [], 0
+        for s in spans:
+            high = max(high, s[1]); reach.append(high)
+
+        def stored(a):
+            low, high = byte_bounds(a)
+            i = bisect.bisect_right(lows, low)-1
+            return i >= 0 and reach[i] >= high
+        program.copies = [a for a in program.keep if a.size and not stored(a)]
+        found = [program.phase, program.task, program.ops, *program.copies]
+        self.records[self._program(transposed)] = zlib.crc32(repr(((), [crc(a) for a in found])).encode())
+        self.seconds += time.perf_counter()-started
+
+    def verify(self, stage):
+        now = self._measure()
+        changed = [k for k in {**self.records, **now} if self.records.get(k) != now.get(k)]
+        if changed:
+            raise OperatorIntegrityError('The FMM operator changed {}: {}{}.'.format(
+                stage, changed[0], '' if len(changed) == 1 else ' and {} more'.format(len(changed)-1)))
+
+
+# -- comparison with exact coefficients ---------------------------------------------
+class _Medium:
+    """Which unknowns radiate into one medium, which test it, and which clusters interact in it."""
+    def __init__(self, f, up, down, translations):
+        tree = f.tree
+        self.radiates, self.tests = np.zeros(f.n, bool), np.zeros(f.n, bool)
+        self.sources, self.targets = {}, {}          # leaf -> has a map in this medium
+        for table, mask, leaves in ((f.up[up], self.radiates, self.sources), (f.down[down], self.tests, self.targets)):
+            for _, _, (s, e, leaf), matrix, k in table:
+                if leaf:
+                    mask[s:e] = abs(matrix).max(0) > 0
+                    leaves[k] = True
+        self.links = {t[0]: list(t[4]) for t in f.m2l[translations]}
+        self.reverse = {}
+        for a, sources in self.links.items():
+            for b in sources:
+                self.reverse.setdefault(b, []).append(a)
+        self.tree = tree
+
+    def seen_by(self, links, leaf):
+        """Tree-ordered ranges of the unknowns that a leaf meets through the FMM."""
+        found, k = [], leaf
+        while k >= 0:
+            found += [(int(self.tree.start[b]), int(self.tree.stop[b])) for b in links.get(k, ())]
+            k = int(self.tree.parent[k])
+        return found
+
+
+def _spread(n, rng):
+    """One position from each of ``SAMPLES`` equal parts."""
+    edges = np.linspace(0, n, min(SAMPLES, n)+1).astype(int)
+    return rng.integers(edges[:-1], edges[1:])
+
+
+def _top_up(positions, media, leaves, links, mask, rng):
+    """Add positions until every leaf's map is reached by ``SEEN`` of them (or by all there are)."""
+    positions = list(dict.fromkeys(int(p) for p in positions))
+    for m in media:
+        useful = getattr(m, mask)
+        count = np.r_[0, np.cumsum(useful)]
+        for leaf in getattr(m, leaves):
+            ranges = m.seen_by(getattr(m, links), leaf)
+            total = sum(int(count[e]-count[s]) for s, e in ranges)
+            have = sum(1 for p in positions if useful[p] and any(s <= p < e for s, e in ranges))
+            if have < min(SEEN, total):
+                pool = np.setdiff1d(np.concatenate([s+np.flatnonzero(useful[s:e]) for s, e in ranges]), positions)
+                positions += [int(p) for p in rng.choice(pool, min(SEEN-have, len(pool)), replace=False)]
+    return np.sort(np.array(positions))
+
+
+def _exact(oracle, rows, columns, sides):
+    value = oracle.get_with_error(rows, columns)
+    return [v[0] for v in value] if isinstance(value, list) else [value[0]]*sides
+
+
+def _unit(n, ids):
+    e = np.zeros((n, len(ids)), complex)
+    e[ids, np.arange(len(ids))] = 1.
+    return e
+
+
+def acceptable(comparison):
+    return (comparison['row_error'] <= SUM_LIMIT and comparison['row_error_scaled'] <= SUM_LIMIT
+            and comparison['row_noise'] <= SQUARE_LIMIT and comparison['row_noise_scaled'] <= SQUARE_LIMIT)
+
+
+def compare(operators, oracle, seed=None, enforce=True):
+    """Compare operators that share a tree with ``oracle`` (one oracle, or the TE/TM pair).
+
+    Gives each operator its ``sample`` and ``exact`` rows, which later test the
+    solutions, and its ``comparison`` record. Raises LinAlgError on a mismatch.
+    """
+    started = time.perf_counter()
+    seed = int(np.random.SeedSequence().entropy % 2**63) if seed is None else int(seed)
+    rng, first = np.random.default_rng(seed), operators[0]
+    n, tree = first.n, first.tree
+    order, sides = tree.order, len(operators)
+    media = [[_Medium(f, *s) for s in f.media_slices] for f in operators]
+    every = [m for side in media for m in side]
+    rows = order[_top_up(_spread(n, rng), every, 'sources', 'reverse', 'tests', rng)]
+    columns = order[_top_up(_spread(n, rng), every, 'targets', 'links', 'radiates', rng)]
+
+    # Whole rows and columns, in pieces that keep neighbours together.
+    pieces = [order[s:s+PIECE] for s in range(0, n, PIECE)]
+    whole = [np.empty((len(rows), n), complex) for _ in operators]
+    tall = [np.empty((n, len(columns)), complex) for _ in operators]
+
+    def fill(across, piece):
+        values = _exact(oracle, rows, piece, sides) if across else _exact(oracle, piece, columns, sides)
+        for target, value in zip(whole if across else tall, values):
+            target[(slice(None), piece) if across else piece] = value
+    # Python work dominates these calls, so threads would only slow each other down.
+    for piece in pieces:
+        fill(True, piece); fill(False, piece)
+
+    # One row per leaf, or more where a single row does not test every medium.
+    leaves, picks = np.flatnonzero(tree.left < 0), {}
+    near = {a: ranges for a, ranges, _ in first.near}
+
+    def pick(i, m, b):
+        """A few columns of cluster ``b`` that radiate into medium ``m``."""
+        if (i, b) not in picks:
+            s, e = int(tree.start[b]), int(tree.stop[b])
+            useful = s+np.flatnonzero(m.radiates[s:e])
+            picks[i, b] = rng.choice(useful, min(FEW, len(useful)), replace=False)
+        return picks[i, b]
+    groups = []
+    for g in range(0, len(leaves), GROUP):
+        chosen, wanted = [], np.zeros(n, bool)
+        for leaf in leaves[g:g+GROUP]:
+            s, e = int(tree.start[leaf]), int(tree.stop[leaf])
+            mine = []
+            for m in every:
+                testing = s+np.flatnonzero(m.tests[s:e])
+                if len(testing) and not m.tests[mine].any():
+                    mine.append(int(rng.choice(testing)))
+            chosen += mine or [int(rng.integers(s, e))]
+            for i, m in enumerate(every):
+                k = int(leaf)
+                while k >= 0:
+                    for b in m.links.get(k, ()):
+                        wanted[pick(i, m, b)] = True
+                    k = int(tree.parent[k])
+            for s, e in near.get(leaf, ()):
+                wanted[s:e] = True
+        groups.append((order[chosen], np.flatnonzero(wanted)))
+    blocks = [_exact(oracle, chosen, order[across], sides) for chosen, across in groups]
+
+    for side, f in enumerate(operators):
+        scales, exact = f.scales(), whole[side]
+        # Whole rows bound both norms from below more closely than near blocks alone.
+        size = abs(exact)
+        norm = max(scales.norm, float(size.sum(1).max()))
+        scaled_norm = max(scales.scaled_norm, float(((size/scales.column).sum(1)/scales.row[rows]).max()))
+        worst = dict(row_error=0., row_error_scaled=0., row_noise=0., row_noise_scaled=0.)
+
+        def record(error, row_scale, column_scale, total=True):
+            """Largest sum and root-sum-square of the errors seen in a row, as they are and equilibrated.
+
+            Nothing is scaled up from a sample to the whole row. A few harmless coefficients
+            stand out by a factor of 1,000, so scaling would reject good operators at random.
+            """
+            for suffix, e, size in (('', error, norm), ('_scaled', error/column_scale/row_scale, scaled_norm)):
+                for name, value in (('row_error', e.sum(1).max() if total else 0.), ('row_noise', np.sqrt((e*e).sum(1).max()))):
+                    # Unlike max(), np.maximum keeps a NaN, so that it fails the limits below.
+                    worst[name+suffix] = float(np.maximum(worst[name+suffix], value/size))
+        # Neighbouring leaves share one product: their rows are added with random signs, so
+        # an error in any of them shows in the sum at its full size. So does the rounding of
+        # all of them, which only the root-sum-square leaves small.
+        mixed = np.zeros((n, len(groups)), complex)
+        signs = [rng.choice((-1., 1.), len(chosen))/scales.row[chosen] for chosen, _ in groups]
+        for j, ((chosen, _), sign) in enumerate(zip(groups, signs)):
+            mixed[chosen, j] = sign
+        probes = np.concatenate((_unit(n, rows), mixed), axis=1)
+        found = np.concatenate([f.adjoint(probes[:, s:s+WIDTH]).conj() for s in range(0, probes.shape[1], WIDTH)], axis=1)
+        record(abs(found[:, :len(rows)].T-exact), scales.row[rows][:, None], scales.column)
+        for j, ((chosen, across), sign, value) in enumerate(zip(groups, signs, blocks)):
+            largest = scales.row[chosen].max()
+            error = abs(found[order[across], len(rows)+j]-sign @ value[side])*largest
+            record(error[None], largest, scales.column[order[across]], total=False)
+        for start in range(0, len(columns), WIDTH):
+            part = columns[start:start+WIDTH]
+            record(abs(f @ _unit(n, part)-tall[side][:, start:start+WIDTH]),
+                   scales.row[:, None], scales.column[part])
+        f.sample, f.exact = rows, exact
+        f.comparison = dict(seed=seed, rows=len(rows), columns=len(columns), leaves=len(leaves),
+                            leaf_rows=sum(len(g[0]) for g in groups), **worst)
+    seconds = time.perf_counter()-started
+    for f in operators:
+        c = f.comparison
+        c['seconds'] = seconds/sides
+        if enforce and not acceptable(c):
+            raise np.linalg.LinAlgError(
+                'The FMM operator does not match the exact coefficients. Largest row error {row_error:.1e} ({row_error_scaled:.1e} '
+                'equilibrated), root-sum-square {row_noise:.1e} ({row_noise_scaled:.1e}), seed {seed}.'.format(**c))

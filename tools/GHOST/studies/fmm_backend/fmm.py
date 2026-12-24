@@ -408,7 +408,7 @@ class Pool:
         list(self.executor.map(work, sorted(chunks, key=len)))
 
 
-def near_rows(oracle, tree, pool, limit=(16*1024**2)//24):
+def near_rows(oracle, tree, pool, limit=(16*1024**2)//24, stamp=lambda block: block):
     """Exact near coefficients of every leaf from GHOST's oracle."""
     def fetch(a):
         rows = tree.order[tree.start[a]:tree.stop[a]]
@@ -423,8 +423,8 @@ def near_rows(oracle, tree, pool, limit=(16*1024**2)//24):
         step = max(1, limit//len(rows))
         parts = [oracle.get_with_error(rows, cols[i:i+step]) for i in range(0, len(cols), step)]
         if isinstance(parts[0], list):       # a TE/TM pair shares its kernel pass
-            return a, merged, [np.concatenate([p[j][0] for p in parts], axis=1) for j in range(2)]
-        return a, merged, [np.concatenate([p[0] for p in parts], axis=1)]
+            return a, merged, [stamp(np.concatenate([p[j][0] for p in parts], axis=1)) for j in range(2)]
+        return a, merged, [stamp(np.concatenate([p[0] for p in parts], axis=1))]
     return pool.map(fetch, tree.near)
 
 
@@ -441,6 +441,7 @@ class FMM:
     # A second, flattened copy of the operator speeds up lone vectors only.
     flat_products = True
     compiled = False            # run the traversals in native.c
+    stamps = seal = None        # see integrity.py
 
     def __init__(self, system, engine='skeleton', tolerance=1e-12, leaf=150, separation=SEPARATION,
                  quadrature=None, threads=4, near=None, tree=None):
@@ -454,7 +455,7 @@ class FMM:
         self.tree = tree if tree is not None else Tree(system.coordinates, system.radius, self.leaf, separation)
         self.order = self.tree.order
         self.near = near if near is not None else [
-            (a, m, v[0]) for a, m, v in near_rows(system.oracle, self.tree, self.pool)]
+            (a, m, v[0]) for a, m, v in near_rows(system.oracle, self.tree, self.pool, stamp=self._stamp)]
         self.near_seconds = time.perf_counter()-started
         started = time.perf_counter()
         mesh = system.oracle.mesh
@@ -462,6 +463,7 @@ class FMM:
         self.flat_products = self.flat_products and engine != 'spectral'
         self.up, self.down, self.m2l, self.offsets = [], [], [], []
         self.sizes = [0, 0]
+        self.media_slices = []
         upper = float(np.linalg.norm(np.ptp(system.coordinates, axis=0)))*1.6+1e-9
         self.levels = [np.flatnonzero(self.tree.level == d) for d in range(self.tree.level.max()+1)]
         used = np.isfinite(self.tree.reach)
@@ -472,9 +474,14 @@ class FMM:
             q = quadrature or points_for(tolerance, len(mesh.elements[0].node_ids)-1, longest/2,
                                          abs(medium.k), gap)
             self.quadrature.append(q)
+            before = len(self.up), len(self.down), len(self.m2l)
             self._medium(mesh, medium, engine, tolerance, q, upper)
+            self.media_slices.append(tuple(map(slice, before, (len(self.up), len(self.down), len(self.m2l)))))
         self._schedule()
         self.far_seconds = time.perf_counter()-started
+
+    def _stamp(self, block):
+        return block if self.stamps is None else self.stamps.add(block)
 
     def _medium(self, mesh, medium, engine, tolerance, q, upper):
         tree = self.tree
@@ -498,7 +505,7 @@ class FMM:
                         state, matrix = method.leaf(atoms, center, radius, reach, side == 0)
                     else:
                         state, matrix = method.basis(atoms, center, radius, reach, side == 0)
-                    return job, state, matrix @ strength
+                    return job, state, self._stamp(matrix @ strength)
                 children = [kept[side].get(c) for c in (tree.left[k], tree.right[k])]
                 present = [c for c in children if c is not None]
                 if not present:
@@ -507,7 +514,7 @@ class FMM:
                     state, matrix = method.merge(present, center, radius, reach, side == 0)
                 else:
                     state, matrix = method.basis(Atoms.join(present), center, radius, reach, side == 0)
-                return job, state, matrix
+                return job, state, self._stamp(matrix)
             for (side, k), state, matrix in self.pool.map(build, jobs):
                 if state is not None:
                     kept[side][k], matrices[side][k] = state, matrix
@@ -536,7 +543,8 @@ class FMM:
             parts = [method.translate(kept[0][a], kept[1][b]) for b in sources]
             block = Row(parts) if engine == 'spectral' else np.concatenate(parts, axis=1)
             columns = np.concatenate([np.arange(offsets[1][b][0], sum(offsets[1][b])) for b in sources])
-            return a, offsets[0][a], columns, block, sources
+            self._stamp(columns)
+            return a, offsets[0][a], columns, self._stamp(block), sources
         self.m2l += [t for t in self.pool.map(translate, tree.far) if t is not None]
 
     def _transfer(self, offsets, k, matrix):

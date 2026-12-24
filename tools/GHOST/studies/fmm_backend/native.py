@@ -101,6 +101,7 @@ class Program:
     """Phases of independent tasks over numbered buffers."""
     def __init__(self):
         self.phases, self.keep = [], []
+        self.copies = []            # kept arrays that are not the operator's own (integrity.py)
 
     def matrix(self, block, source, source_row, target, target_row, sign=1):
         """Operations for target += block @ source."""
@@ -234,6 +235,8 @@ def product(f, x, transposed=False):
                     near.append((row, s, block[:, column:column+stop-s]))
                     column += stop-s; s = stop
         f.programs[transposed] = _traversal(f, [t[1:4] for t in f.m2l], near, transposed)
+        if f.seal is not None:
+            f.seal.program(transposed)
     return _traverse(f, f.programs[transposed], x, transposed)
 
 

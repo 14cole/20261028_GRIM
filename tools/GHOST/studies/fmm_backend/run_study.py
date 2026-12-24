@@ -5,6 +5,7 @@
     python studies/fmm_backend/run_study.py full --results new.jsonl        # about 50 minutes
     python studies/fmm_backend/run_study.py large --results new.jsonl       # about 25 minutes, compiled FMM
     python studies/fmm_backend/run_study.py inverse --results new.jsonl     # about 35 minutes, smaller inverses
+    python studies/fmm_backend/run_study.py check --results new.jsonl       # about 15 minutes, cost of the self-check
     python studies/fmm_backend/run_study.py angles --repeats 3 --results new.jsonl
 
 Records are appended to ``--results``. The default is ``results.jsonl`` beside
@@ -29,7 +30,8 @@ from native import private_folder
 RESULTS = HERE/'results.jsonl'
 METHODS = {'dense': ('dense',), 'compressed': ('compressed',),
            'fmm stored': ('fmm', '--profile', 'fast'), 'fmm lean': ('fmm', '--profile', 'lean'),
-           **{'fmm '+p: ('fmm', '--profile', p) for p in ('compiled', 'compact', 'smallest')}}
+           **{'fmm '+p: ('fmm', '--profile', p) for p in ('compiled', 'compact', 'smallest')},
+           'fmm compact, first check': ('fmm', '--profile', 'compact', '--set', 'checked=False')}
 PYTHON = ('dense', 'compressed', 'fmm stored', 'fmm lean')
 
 
@@ -64,6 +66,8 @@ SECTIONS = dict(
     inverse=sweep('inverse', 'kite', 32, methods=('compressed', 'fmm compiled', *SMALLER))
             + [job for case in (('glass', 16), ('airfoil', 8)) for job in sweep(
                 'inverse', *case, methods=('compressed', 'fmm compiled', *SMALLER))],
+    check=[job for case in (('kite', 3), ('airfoil', 1.5), ('kite', 32), ('glass', 16), ('airfoil', 8))
+           for job in sweep('check', *case, methods=('fmm compact, first check', 'fmm compact'))],
     degree=sweep('degree', 'kite', 6, degree=2, density=10) + sweep('degree', 'kite', 6, degree=3, density=7))
 
 
@@ -188,7 +192,7 @@ def main():
     RESULTS = a.results.resolve()
     skipped = total = 0
     if a.section != 'tables':
-        skipped, total = execute([j for name, jobs in SECTIONS.items() if name not in ('quick', 'large', 'inverse') for j in jobs]
+        skipped, total = execute([j for name, jobs in SECTIONS.items() if name not in ('quick', 'large', 'inverse', 'check') for j in jobs]
                 if a.section == 'full' else SECTIONS[a.section], a.repeats, a.again)
     tables()
     if skipped:

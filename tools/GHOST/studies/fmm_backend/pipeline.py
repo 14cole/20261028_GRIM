@@ -76,7 +76,8 @@ def run(name, frequency, method, count, threads=4, degree=1, density=20, batch=2
                       **{k: [e[k] for e in events] for k in (
                           'near_seconds', 'far_seconds', 'inverse_seconds', 'solve_seconds', 'iterations', 'passes',
                           'products', 'gmres_columns', 'krylov_vectors', 'inverse_rank', 'ranks',
-                          'max_backward_error', 'max_sampled_backward_error')})
+                          'max_backward_error', 'max_sampled_backward_error', 'comparison')},
+                      seal_seconds=[e.get('seal_seconds') for e in events])
     if not report['gate']:
         report['gate_detail'] = str(meta['quality_gate'])[:600]
     return report, fields
@@ -99,8 +100,8 @@ def main():
     settings = dict(profile=a.profile)
     for item in a.set:
         key, value = item.split('=')
-        settings[key] = getattr(np, value) if key == 'inverse_dtype' else value if key == 'engine' else value == 'True' if key in ('paired', 'compiled', 'single') else (
-            int(value) if key in ('leaf', 'width', 'regenerated') else float(value))
+        settings[key] = getattr(np, value) if key == 'inverse_dtype' else value if key == 'engine' else value == 'True' if key in ('paired', 'compiled', 'single', 'checked') else (
+            int(value) if key in ('leaf', 'width', 'regenerated', 'seed') else float(value))
     report, fields = run(a.geometry, a.frequency, a.method, a.angles, a.threads, a.degree, a.density, a.batch,
                          not a.no_condition, a.compression, settings)
     report['profile'], report['settings'] = a.profile if a.method == 'fmm' else '', a.set

@@ -1,8 +1,9 @@
-"""Checks of the FMM study in studies/fmm_backend (about four minutes, partly skipped without a C compiler).
+"""Checks of the FMM study in studies/fmm_backend (about three minutes, partly skipped without a C compiler).
 
     python -m unittest tests.test_twod_fmm_study      # from the GHOST folder
 """
 from concurrent.futures import ThreadPoolExecutor
+from contextlib import contextmanager
 import os
 from pathlib import Path
 import sys
@@ -15,11 +16,15 @@ import scipy.linalg as la
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]/'studies'/'fmm_backend'))
 from systems import capture, dense_matrix, study_scope
+import backend
 from compact import Compact
+import faults
+import integrity
 import krylov
 import native
 import pipeline
 from fmm import FMM
+from ghost_backend.execution.errors import OperatorIntegrityError
 from precondition import CrossSampler, HODLR, LU
 from toeplitz import Row, Toeplitz
 
@@ -198,6 +203,126 @@ class Groupings(unittest.TestCase):
                     x, report = solve(a, b, inverse, 1e-10)[:2]
                     self.assertTrue(report.converged)
                     self.assertLess(la.norm(x-exact), 1e-7*la.norm(exact))
+
+
+class Exact:
+    """An oracle that looks coefficients up, so that a comparison takes milliseconds."""
+    def __init__(self, matrix):
+        self.matrix = matrix
+
+    def get_with_error(self, rows, columns):
+        return self.matrix[np.ix_(rows, columns)], None
+
+
+@contextmanager
+def nudged(array, place):
+    """The smallest possible change of one value, for the length of a ``with`` block."""
+    before = array[place].copy()
+    array[place] = np.nextafter(before.real, np.inf) if array.dtype.kind in 'fc' else before+1
+    try:
+        yield
+    finally:
+        array[place] = before
+
+
+class SelfCheck(unittest.TestCase):
+    """integrity.py on operators that are intact, built wrong, or changed later."""
+    @staticmethod
+    def operator(name, frequency, polarization, profile, leaf=60):
+        with study_scope():
+            system = capture(name, frequency, polarization)
+            settings = dict(backend.PROFILES[profile], leaf=leaf)
+            return (backend.FMMOperator(system.oracle, system.coordinates, system.radius, settings, [], 4),
+                    Exact(dense_matrix(system)))
+
+    @classmethod
+    def setUpClass(cls):
+        # One medium with cylindrical waves, and three media with skeletons.
+        cls.built = [cls.operator('kite', .8, 'TE', 'lean'), cls.operator('airfoil', .4, 'TM', 'fast')]
+
+    @classmethod
+    def tearDownClass(cls):
+        del cls.built
+
+    def cases(self):
+        for f, exact in self.built:
+            with self.subTest(unknowns=f.n, engine=f.engine), study_scope():
+                yield f, exact
+
+    @staticmethod
+    def true_error(f, exact):
+        """Largest row error over the norm, from every coefficient."""
+        error, size, scales = abs(f @ np.eye(f.n, dtype=complex)-exact.matrix), abs(exact.matrix), f.scales()
+        weight = 1/scales.column/scales.row[:, None]
+        return max(error.sum(1).max()/size.sum(1).max(), (error*weight).sum(1).max()/(size*weight).sum(1).max())
+
+    def test_intact_operators_pass_whatever_is_drawn(self):
+        for f, exact in self.cases():
+            for seed in range(20):
+                integrity.compare([f], exact, seed)
+                record = f.comparison
+                self.assertLess(max(record['row_error'], record['row_error_scaled']), .1*integrity.SUM_LIMIT)
+                self.assertLess(max(record['row_noise'], record['row_noise_scaled']), .1*integrity.SQUARE_LIMIT)
+            f.seal.verify('in this test')
+
+    def test_every_stored_block_is_compared(self):
+        for f, exact in self.cases():
+            missed = total = 0
+            for kind in ('near', 'source map', 'test map', 'translation'):
+                for i, block in enumerate(faults.every(f, kind)):
+                    intact, total = block.copy(), total+1
+                    block *= 1.001
+                    integrity.compare([f], exact, i, enforce=False)
+                    if integrity.acceptable(f.comparison):
+                        # Only blocks that hardly contribute may pass, such as maps that
+                        # no translation uses because the coating absorbs the waves.
+                        self.assertNotEqual(kind, 'near')
+                        self.assertLess(self.true_error(f, exact), integrity.SUM_LIMIT, '{} {}'.format(kind, i))
+                        missed += 1
+                    block[...] = intact
+            self.assertLessEqual(missed, 0 if len(f.media_slices) == 1 else .15*total)
+
+    def test_a_value_that_is_not_finite_is_refused(self):
+        for f, exact in self.cases():
+            block = faults.every(f, 'near')[3]
+            before, block[2, 1] = block[2, 1], np.nan
+            f._scales = None                       # as in a new operator
+            with self.assertRaises(np.linalg.LinAlgError):
+                integrity.compare([f], exact, 0)
+            block[2, 1], f._scales = before, None
+
+    def test_any_later_change_breaks_the_seal(self):
+        for f, _ in self.cases():
+            arrays = [a for _, _, found in f.seal._parts() for a in found if a.size]
+            self.assertGreater(len(arrays), 100)
+            rng = np.random.default_rng(3)
+            for a in arrays:
+                with nudged(a, np.unravel_index(rng.integers(a.size), a.shape)), self.assertRaises(OperatorIntegrityError):
+                    f.seal.verify('in this test')
+            f.seal.verify('in this test')
+
+    @unittest.skipUnless(COMPILER, 'Needs a C compiler.')
+    def test_compiled_products_are_sealed_with_their_private_copies(self):
+        f, _ = self.operator('kite', .8, 'TE', 'compiled')
+        with study_scope():
+            f @ np.ones((f.n, 2), complex)
+            f.adjoint(np.ones((f.n, 2), complex))
+            for program in f.programs.values():
+                self.assertTrue(program.copies)
+                for a in (*program.copies, program.ops['source_row']):
+                    with nudged(a, (0,)*a.ndim), self.assertRaisesRegex(OperatorIntegrityError, 'compiled'):
+                        f.seal.verify('in this test')
+            f.seal.verify('in this test')
+
+    def test_a_change_during_the_solve_stops_the_sweep(self):
+        _, reference = pipeline.run('kite', .8, 'dense', 361)
+        for stage, by in (('built', 'LinAlgError'), ('later', 'OperatorIntegrityError'), ('solving', 'OperatorIntegrityError')):
+            with self.subTest(stage):
+                kind = 'test map' if stage == 'built' else 'near'
+                fault = faults.Fault(stage, kind, 'whole' if stage == 'built' else 'coefficient', 1e-3, 1)
+                result = faults.trial(('kite', .8), fault, 'new', reference, 'lean', 4)
+                self.assertTrue(fault.done)
+                self.assertEqual((result['outcome'], result.get('by')), ('stopped', by))
 
 
 class WholeSweep(unittest.TestCase):

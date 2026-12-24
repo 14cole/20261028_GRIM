@@ -18,7 +18,7 @@ Labels used below: **new** means I found no earlier record of it in the reposito
 - An FMM with a sampled inverse and compiled angle passes solved three bodies of 20,000–23,000 unknowns, 361 angles each, **1.6–3.1 times faster than Compressed on main**. Peak memory was 40–46% lower on the metal and dielectric bodies and no lower on the coated airfoil.
 - It holds up against the exact matrix on every row for three bodies up to 11,048 unknowns. Fields agree with a refined dense solution to 7e-14 of the peak.
 - This is screening evidence from a few smooth shapes on one Linux machine. It does not meet the project's bar for adoption (section 4).
-- **Reviewed since, and not cleared for use.** [G2D-0080](https://github.com/14cole/20261028_GRIM/blob/f27a7ccaa780793d735960c22516d85d7fb8100e/orchestration/evidence/records/claude/G2D-0080-v001-review.md) concluded: "Restrict. Do not integrate the FMM path with its present acceptance check." An error in the FMM operator that misses the 48 checked rows can be reported as a pass.
+- **Reviewed since, and not cleared for use.** [G2D-0080](https://github.com/14cole/20261028_GRIM/blob/f27a7ccaa780793d735960c22516d85d7fb8100e/orchestration/evidence/records/claude/G2D-0080-v001-review.md) concluded: "Restrict. Do not integrate the FMM path with its present acceptance check." An error in the FMM operator that missed the 48 checked rows could be reported as a pass. The study now has a [stronger self-check](../README.md#the-self-check) that stops those faults. It has not been reviewed.
 
 **On production code**
 
@@ -242,7 +242,7 @@ Measured against the [scorecard](https://github.com/14cole/20261028_GRIM/blob/53
 - **Backend:** Compressed was requested explicitly, through a direct library call. Automatic was not timed. The study therefore used the library's 2,048 MiB tile cap, not the app's automatic one. That setting does not change the hierarchical runs timed here.
 - **Condition number:** the FMM's estimate uses near-field scaling, so it differs from GHOST's (113,111 against 77,772 on the airfoil at 8 GHz). It must not feed the existing condition gate as it stands.
 - **Memory admission:** the FMM is not in GHOST's forecasts or limits.
-- **In-run accuracy check:** each FMM solution is checked on 48 exact rows. It does not notice a fault confined to the other rows: G2D-0080 found none of 128. The study's [README](../README.md#what-the-48-exact-rows-catch) says what it does and does not catch. The all-row audit in section 1 covers three bodies, not every run.
+- **In-run accuracy check:** the runs in section 1 used the first check, 48 fixed exact rows, which G2D-0080 showed to be too weak. The current one also compares every stored block with exact coefficients and seals it with a checksum. The study's [README](../README.md#the-self-check) says what it catches, what it still misses and what it costs. The all-row audit in section 1 covers three bodies, not every run.
 
 ## 5. Please try to break these
 
@@ -252,6 +252,7 @@ Measured against the [scorecard](https://github.com/14cole/20261028_GRIM/blob/53
 4. **Asymmetric, nested and near-contact bodies.** The inverse's ranks grow with electrical size and with close surfaces. I expect the refinement to need more steps there, and I have not measured how many.
 5. **High contrast.** All media here have moderate contrast. The cylindrical-wave form may lose digits for very lossy or very dense media.
 6. **Seeds.** The FMM's inverse sampling uses fixed seeds. Do other seeds change the step counts or the accuracy?
+7. **The new self-check** ([`integrity.py`](../integrity.py)). Can you damage an operator so that the fields are wrong and the check stays silent? [`faults.py`](../faults.py) has the faults I tried. The one known gap is a wrong near coefficient that comes from GHOST's own oracle. Does a sound operator, on shapes I did not pick, come close to the two limits?
 
 ## 6. Reproduce
 
@@ -259,12 +260,14 @@ From a checkout of this branch, with the application's Python environment and a 
 
 ```text
 cd tools/GHOST
-python -m unittest tests.test_twod_fmm_study             # about 4 minutes
+python -m unittest tests.test_twod_fmm_study             # about 3 minutes
 
 cd studies/fmm_backend
 python run_study.py tables                              # the saved results behind section 1
 python run_study.py quick --results new.jsonl           # about 1 minute
 python run_study.py inverse --repeats 2 --results new.jsonl    # about 70 minutes, the table in section 1
+python faults.py --table faults.jsonl                   # faults against the first and the new self-check
+python faults.py kite 1 --seeds 0 --results new.jsonl   # about 8 minutes, 49 faults and both checks
 python acceptance.py airfoil 8 --seeds 60               # about 6 minutes, section 2.3
 python pipeline.py kite 32 fmm --profile compact --angles 361 --batch 64    # one case
 
@@ -290,7 +293,8 @@ Body names: `kite` is the smooth metal body, `glass` the dielectric one, `duct` 
 
 | Evidence | Contents |
 |---|---|
-| [`results.jsonl`](../results.jsonl) | All 242 study runs, failures included. `run_study.py tables` prints them |
+| [`results.jsonl`](../results.jsonl) | All 252 study runs, failures included. `run_study.py tables` prints them |
+| [`faults.jsonl`](../faults.jsonl), [`faults-g2d-0080.jsonl`](../faults-g2d-0080.jsonl) | Faults against the self-check: my own, and those of G2D-0080's harness on the new check |
 | [`all-rows.jsonl`](evidence/all-rows.jsonl) | FMM against the exact matrix: operator, backward and field errors (section 1) |
 | [`c-against-python.jsonl`](evidence/c-against-python.jsonl) | Whole solves with C and with Python angle passes, back to back |
 | [`inverse-variants.csv`](evidence/inverse-variants.csv) | 32 measurements of smaller inverses. Copied by hand from the script's printed output |
