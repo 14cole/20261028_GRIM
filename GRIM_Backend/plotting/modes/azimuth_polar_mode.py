@@ -50,6 +50,8 @@ def render(self) -> None:
         datasets,
     ):
         return
+    self.plot_figure.set_layout_engine("constrained")
+    self.plot_figure._grim_analysis_constrained_layout = True
 
     rendered = 0
     omitted = 0

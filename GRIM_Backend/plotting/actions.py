@@ -1322,7 +1322,7 @@ class PlotOpsMixin(PlotMarkersMixin, PlotSliderMixin, DatasetPlotStyleMixin):
             self.plot_figure.set_layout_engine(None)
             self.plot_figure._grim_isar_layout = False
         if self.last_plot_mode not in (
-            "azimuth_rect", "frequency", "elevation_sweep", "cdf", "sector_stats"
+            "azimuth_rect", "azimuth_polar", "frequency", "elevation_sweep", "cdf", "sector_stats", "compare"
         ) and getattr(self.plot_figure, "_grim_analysis_constrained_layout", False):
             self.plot_figure.set_layout_engine(None)
             self.plot_figure._grim_analysis_constrained_layout = False

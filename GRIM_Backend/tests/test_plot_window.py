@@ -313,17 +313,21 @@ class PlottedDatasets(WindowTestCase):
     def assertLabelsFit(self):
         self.window.plot_canvas.draw()
         renderer, whole = self.window.plot_canvas.get_renderer(), self.window.plot_figure.bbox
-        for axis in (self.window.plot_ax.xaxis, self.window.plot_ax.yaxis):
-            self.assertTrue(axis.label.get_text())
-            box = axis.label.get_window_extent(renderer)
+        labels = [label for ax in self.window.plot_figure.axes
+                  for label in (ax.xaxis.label, ax.yaxis.label, ax.title) if label.get_text()]
+        self.assertGreaterEqual(len(labels), 2)
+        for label in labels:
+            box = label.get_window_extent(renderer)
             self.assertGreaterEqual(min(box.x0, box.y0, whole.x1 - box.x1, whole.y1 - box.y1), 0)
 
     def test_axis_labels_fit_into_a_low_plot(self):
         self.window.plot_figure.set_dpi(100)
         self.window.analysis_controls.set_sector_settings(boxes=[
             {"name": "Front", "azimuth_band": (-5.0, 5.0), "frequency_band": (7e9, 10e9)}])
-        for control, before in (("azimuth_rect", "azimuth_polar"), ("sector_stats", "azimuth_polar"),
-                                ("sector_stats", "azimuth_rect")):
+        for control, before in (("azimuth_rect", "phase_analysis"), ("sector_stats", "phase_analysis"),
+                                ("sector_stats", "azimuth_rect"), ("azimuth_polar", "phase_analysis"),
+                                ("azimuth_polar", "waterfall"), ("compare", "phase_analysis"),
+                                ("compare", "azimuth_polar")):
             self.window.resize(1900, 1000)
             self.click(before)
             self.click(control)
