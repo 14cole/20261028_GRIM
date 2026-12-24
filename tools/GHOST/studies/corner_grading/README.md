@@ -56,7 +56,7 @@ Error relative to today, same unknowns:
 | | Cubic, 4 | 0.0012 → 0.0002 dB | 7.1e-6 → 1.4e-6 |
 | Smooth kite, 6 GHz | all | no change | no change |
 
-On a large body most of the error near the peak comes from the smooth surfaces, and grading cannot change that. The gain is then at the weak angles. Compressed and the FMM candidate `direct` solve these meshes as well as today's: on the cavity both agree with Dense to 3e-12 or better, with at most 3 MiB more memory per polarization for each stored part.
+On a large body most of the error near the peak comes from the smooth surfaces, and grading cannot change that. The gain is then at the weak angles. Compressed solves these meshes as well as today's: on the cavity it agrees with Dense to 3e-12 or better, with at most 3 MiB more memory per polarization for each stored part.
 
 ## The automatic mode
 
@@ -124,7 +124,7 @@ Accuracy of sheet and dielectric contacts, bodies of revolution, tapered impedan
 | File | Contents |
 |---|---|
 | `corners.py` | Shapes, rules and fixed meshes |
-| `certified.py` | Certified runs, linear and automatic, against the true error. Commit fbbb329e has the version that ran the older automatic mode |
+| `certified.py` | Certified runs, linear and automatic, against the true error. Commit fbbb329e, on the branch `claude/elegant-johnson-glw64q`, has the version that ran the older automatic mode |
 | `strip.py` | The exact strip |
 | `fixed.jsonl`, `certified.jsonl` | The results above; `set` names the pass, `adopted` is the application after the change |
 

@@ -8,8 +8,8 @@ linear meshes. The reference is a cubic mesh of twelve panels per wavelength gra
 When ``certified.jsonl`` was measured, ``automatic`` stretched its elements weakly toward every corner
 and junction, and ``exponent`` was the same mode with the corner rule of the fixed meshes. GHOST has
 since adopted ``exponent`` with ``plus1:0.2``: that is ``automatic`` with the rule ``now``. Commit
-fbbb329e still runs both. Under any other rule ``automatic`` grades with that rule alone, without the
-extra element, so ``today`` is not the older mode either.
+fbbb329e, on the branch claude/elegant-johnson-glw64q, still runs both. Under any other rule ``automatic``
+grades with that rule alone, without the extra element, so ``today`` is not the older mode either.
 """
 import argparse
 from concurrent.futures import ProcessPoolExecutor
