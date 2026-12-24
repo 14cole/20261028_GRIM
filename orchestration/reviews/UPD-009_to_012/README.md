@@ -1,16 +1,36 @@
 # Review of UPD-009 to UPD-012, Plotting
 
-Commits f17b069c, 2f07c3aa, 857c83a0, c303cb32 and the corrections 54bb04ed and 29f28413 on `claude/great-wozniak-0th2pz`.
-Two independent reviews of each at first, then four of the corrections, 2026-12-24.
+Commits f17b069c, 2f07c3aa, 857c83a0, c303cb32 and the corrections 54bb04ed, 29f28413 and 676da118 on
+`claude/great-wozniak-0th2pz`. Two independent reviews of each at first, then four of the corrections, 2026-12-24.
 
-**Result of the second check (29f28413): another round is needed.** Of the ten points of the first check, 3
-to 6, 8 and 9 are fixed. Points 1, 2, 7 and 10 are fixed for the cases described there, but five things now behave worse than
-on `main`, and two corrections don't cover every case.
+**Result of the third check (676da118): merged.** Points 1 to 7 of the second check and the small ones are right. Point 8 is a
+fault of its own on `main` and comes separately, if the owner agrees.
 
 Run a script with `run.sh CHECKOUT SCRIPT`, for example `run.sh ../../.. long_sweep.py`. Set `PYTHON` to the Python that
 has the packages. Each takes seconds and prints the right answer beside the shown one.
 
-## Second check: still to fix
+## Third check
+
+- Every script in this folder prints the right values on 676da118. All tests and area checks pass on Windows and Linux, alone
+  and with everything else. No test was weakened.
+- Sector statistics agree with a plain loop in 10,022 random cases, except 28 on sweeps longer than one turn, where the chosen
+  looks span exactly 360 degrees. There the closing look counts once, as the update says.
+- 90 random composites with gaps and 120 chains of dataset operations show no new deviation. `separate_sectors.py`: a sector
+  with little data forms an image of its own and doesn't touch the others.
+- 3,500 random crops are right, except for the rare cases below.
+- `delete_open.py`: deleting the dataset while a Mask Cut boundary or the ruler is open works as on `main`.
+- 14 windows were used at random for 50 seconds each, about 15,000 actions in all tabs (`../../checks/random_use.py`): no error.
+
+For a later update, small:
+
+- A crop with a step on a sweep that is longer than one turn (`crop_in_pieces.py`). Stored in pieces and not in rising order,
+  170 to 190 also returns looks at 530 to 540. Tried and right: in `_azimuth_range_indices`, `axes.py`, add only repeats that
+  `in_interval` selects. With two passes through 0, the second pass can keep the odd degrees where the first keeps the even.
+- With Mask Cut open, deleting the dataset hides the line "Undo Delete can restore this batch" behind the new line about the
+  image that stays.
+- A look stored at 0 and at 360: the PPT tab keeps the one at 360, Plotting the first. It matters only when the two differ.
+
+## Second check: what was still to fix (done in 676da118, except point 8)
 
 `tried_fixes_2.diff` cures all of them, together with the small points marked "in the patch". It applies to 3ad8354a. With
 it, all test files and area checks of the Plotting tab pass on Linux, and the numbers below come out right. `test_undo_delete`

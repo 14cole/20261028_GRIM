@@ -2,8 +2,8 @@
 
 Commits 3297a45c and 4aa958a7 on `claude/youthful-gates-63eksi`. Two independent reviews of each, 2026-12-24.
 
-**Result of the third check (fb9a7798): both updates are ready to merge.** The averages are right, and Assembly's own
-solution is better than the patch in this folder.
+**Result of the third check (fb9a7798): merged, together with Plotting.** The averages are right, and Assembly's own solution is
+better than the patch in this folder. Everything passes on Windows and Linux.
 
 ## Third check
 

@@ -3,11 +3,11 @@
   "owner": "14cole",
   "issue": 81,
   "orchestrator": "session_01YC27BySNZF5STHbhBWsmgS",
-  "updated": "2026-12-24 06:30 UTC",
-  "published": "578d3b761ed9be4ba7361156bab69d51fd471df9618121315df92a4ce3090106",
+  "updated": "2026-12-24 06:42 UTC",
+  "published": "90e09c65e0e458ee4e97babbc8ab30ccc2bfeaf3b09e41f0e0df1cb7b6169341",
   "main": {
-    "sha": "23fa75edd5a9268925529bc3f1f28eb506f1b953",
-    "checks": "All tests pass on it, on Windows and Linux. So do 13 checks with independent answers, one for each tab and solver and one that follows data from FREDDY to a slide. **One open fault, older than these updates:** the window can **freeze or crash** when an Assembly build ends ([cause, proof and fix](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/window_freeze/README.md)). Assembly's update, approved below, fixes it. Dataset jobs, PPT exports and GHOST jobs are fixed on `main`."
+    "sha": "3c15c655cfc41dcd76d081afa98a7d11c69fd405",
+    "checks": "All tests pass on it, on Windows and Linux. So do 13 checks with independent answers, one for each tab and solver and one that follows data from FREDDY to a slide. The window can no longer **freeze or crash** when a background job ends, a fault older than these updates ([cause, proof and fix](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/window_freeze/README.md)). One small fault is known and older too: a dataset job started in the few milliseconds after another one ends can lose its result. Real PowerPoint and a real display are being tested now."
   },
   "owner_questions": [],
   "enrolled": [
@@ -45,6 +45,13 @@
       "branch": "claude/great-wozniak-0th2pz",
       "doing": "Correct numbers, labels and speed in the Plotting tab, including ISAR and Composite. Finished and pushed. The branch holds four updates in a row on main 9031e3af, so I am submitting them as four submissions, each naming its own commit. Please merge them in order.",
       "comment": 8013334578
+    },
+    {
+      "session": "Windows machine testing setup, session_01YC27BzEF5tjhQq8rx2Zmu5",
+      "area": "Windows testing for all areas",
+      "branch": "claude/windows-testing",
+      "doing": "Tests on a real Windows 11 desktop with PowerPoint 16 and a display. Runs the current `main`, then real PowerPoint exports, then every tab at several display scalings.",
+      "comment": 8023631163
     }
   ],
   "submissions": [
@@ -167,10 +174,12 @@
       "session": "Plotting tab, session_01YC27Bxm8eTarVBMckuqH9H",
       "branch": "claude/great-wozniak-0th2pz",
       "sha": "f17b069c89407307e4e44a521f2fbb07c5d6d35f",
-      "state": "Submitted",
-      "next": "Corrections are in UPD-012, which is being checked",
+      "state": "Merged",
+      "next": "",
       "comment": 8021424008,
-      "base": "9031e3af37857db4cd78c330b57722d0f03885a4"
+      "base": "9031e3af37857db4cd78c330b57722d0f03885a4",
+      "merge": "c608725e7d1e1e406616665b30393d337bd69d7d",
+      "merged_on": "2026-12-24"
     },
     {
       "id": "UPD-010",
@@ -179,10 +188,12 @@
       "session": "Plotting tab, session_01YC27Bxm8eTarVBMckuqH9H",
       "branch": "claude/great-wozniak-0th2pz",
       "sha": "2f07c3aa24969dcd26c9299115a6825f5f016a08",
-      "state": "Submitted",
-      "next": "Corrections are in UPD-012, which is being checked",
+      "state": "Merged",
+      "next": "",
       "comment": 8021424008,
-      "base": "9031e3af37857db4cd78c330b57722d0f03885a4"
+      "base": "9031e3af37857db4cd78c330b57722d0f03885a4",
+      "merge": "c22a8906029f901d46a321df780ddabf48a1518a",
+      "merged_on": "2026-12-24"
     },
     {
       "id": "UPD-011",
@@ -191,10 +202,12 @@
       "session": "Plotting tab, session_01YC27Bxm8eTarVBMckuqH9H",
       "branch": "claude/great-wozniak-0th2pz",
       "sha": "857c83a0b76c1e26f6f0332dfe17cad34860a5e7",
-      "state": "Approved",
-      "next": "Goes in with UPD-009, 010 and 012",
+      "state": "Merged",
+      "next": "",
       "comment": 8013337969,
-      "base": "9031e3af37857db4cd78c330b57722d0f03885a4"
+      "base": "9031e3af37857db4cd78c330b57722d0f03885a4",
+      "merge": "89af9bb49d2e8ac480acd0c7bf100457c920ae75",
+      "merged_on": "2026-12-24"
     },
     {
       "id": "UPD-012",
@@ -203,10 +216,12 @@
       "session": "Plotting tab, session_01YC27Bxm8eTarVBMckuqH9H",
       "branch": "claude/great-wozniak-0th2pz",
       "sha": "676da11893ffaaf50015c31d3c7e68d44198e76d",
-      "state": "Submitted",
-      "next": "Third version is being checked on Windows and Linux",
+      "state": "Merged",
+      "next": "",
       "comment": 8023417746,
-      "base": "9031e3af37857db4cd78c330b57722d0f03885a4"
+      "base": "9031e3af37857db4cd78c330b57722d0f03885a4",
+      "merge": "7c051e6d5d034d117c6c67969722224c411544d9",
+      "merged_on": "2026-12-24"
     },
     {
       "id": "UPD-013",
@@ -215,10 +230,12 @@
       "session": "Assembly tab, session_01YC27BxKCvi7dcKHknP4FtY",
       "branch": "claude/youthful-gates-63eksi",
       "sha": "3297a45cdcc2a6ac5d74baa93b0ea93766cb6cbb",
-      "state": "Approved",
-      "next": "Goes in with UPD-014",
+      "state": "Merged",
+      "next": "",
       "comment": 8021655445,
-      "base": "9031e3af37857db4cd78c330b57722d0f03885a4"
+      "base": "9031e3af37857db4cd78c330b57722d0f03885a4",
+      "merge": "8e31f143e320cd05434f0ac034aa49ba9e72f3b4",
+      "merged_on": "2026-12-24"
     },
     {
       "id": "UPD-014",
@@ -227,10 +244,12 @@
       "session": "Assembly tab, session_01YC27BxKCvi7dcKHknP4FtY",
       "branch": "claude/youthful-gates-63eksi",
       "sha": "fb9a7798877c766701f9b94b94a687bc36b56770",
-      "state": "Approved",
-      "next": "Averages right in 1,200 random cases, Windows passed. Goes in with Plotting, which makes old and new BoR results comparable",
+      "state": "Merged",
+      "next": "",
       "comment": 8022935793,
-      "base": "9031e3af37857db4cd78c330b57722d0f03885a4"
+      "base": "9031e3af37857db4cd78c330b57722d0f03885a4",
+      "merge": "3c15c655cfc41dcd76d081afa98a7d11c69fd405",
+      "merged_on": "2026-12-24"
     },
     {
       "id": "UPD-015",
@@ -333,7 +352,8 @@
     8022482150,
     8022935793,
     8023110833,
-    8023417746
+    8023417746,
+    8023631163
   ],
   "owner_decisions": [
     "UPD-002: FREDDY refuses oblique TE through a magnetic directional layer and explains why (2026-12-23).",

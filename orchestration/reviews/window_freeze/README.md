@@ -3,8 +3,8 @@
 Found on 2026-12-24 while checking FREDDY's corrections. No submitted update caused it. "`main`" below means the state
 before the fixes.
 
-**Where it stands:** fixed on `main` for dataset jobs (UPD-017), PPT exports (UPD-016) and the GHOST tab (UPD-018). Assembly's
-part comes with its open update (UPD-014). The second fault, further down, is still open for dataset jobs and PPT exports.
+**Where it stands:** fixed on `main` in every tab, with UPD-014 to UPD-018. The second fault, further down, is fixed for
+Assembly. It is still open for dataset jobs and PPT exports.
 
 **What happens.** Right after a job such as opening a file, adding datasets, exporting, building or solving, GRIM sometimes
 stops answering for good, or it ends with an access violation. Unsaved work is lost either way. This is the real application
