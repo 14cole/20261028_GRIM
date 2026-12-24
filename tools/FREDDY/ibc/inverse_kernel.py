@@ -19,6 +19,9 @@ BLOCK_SAMPLES = 65_536
 # recovery saves when there are many angles or tolerance cases.
 BLOCK_RESPONSES = 4_000_000
 _MIN_BLOCK_DESIGNS = 64
+# Layers between rescaling p and q. Each conductive layer or sheet multiplies
+# them by up to about 1e9, so long stacks would overflow without it.
+_RESCALE_LAYERS = 4
 
 
 class InverseGridKernel:
@@ -73,7 +76,8 @@ class InverseGridKernel:
         # vanishing q at a quarter-wave resonance.
         p = np.zeros((1, self.nf), dtype=complex)
         q = np.ones((1, self.nf), dtype=complex)
-        for kind, term, value in zip(reversed(self.grid.kinds), reversed(terms), reversed(values)):
+        layers = zip(reversed(self.grid.kinds), reversed(terms), reversed(values))
+        for done, (kind, term, value) in enumerate(layers, start=1):
             # (choices, 1, frequency) against (1, designs below, frequency)
             if kind == 'rs':
                 q = p * (z0 / value)[:, None] + q
@@ -84,6 +88,9 @@ class InverseGridKernel:
                 a, b, c = a[:, None], (b / z0)[:, None], (c * z0)[:, None]
                 p, q = a * p + b * q, c * p + a * q
             p, q = p.reshape(-1, self.nf), q.reshape(-1, self.nf)
+            if done % _RESCALE_LAYERS == 0:  # only p/q matters
+                size = np.maximum(np.abs(p), np.abs(q))
+                p, q = p / size, q / size
         reflected, incident = p - q, p + q
         with np.errstate(divide='ignore', invalid='ignore'):
             power = ((reflected.real**2 + reflected.imag**2)

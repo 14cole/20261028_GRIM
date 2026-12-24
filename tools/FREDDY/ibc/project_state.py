@@ -316,6 +316,9 @@ class ProjectStateMixin:
                                    restored_controls['inv_requirement_db'])
         restored_bools = {key: self._coerce_bool(controls[key])
                           for key in bool_vars if key in controls}
+        # Projects saved before this option existed get its default, not
+        # whatever the previous project left in the box.
+        restored_bools.setdefault('ibc_refine_rows', True)
 
         mixes = state.get("mixes", {})
         mix_components: list[dict] = []

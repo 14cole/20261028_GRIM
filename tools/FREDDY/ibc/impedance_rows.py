@@ -81,6 +81,17 @@ def refine_impedance_rows(frequencies, solve, *, tolerance=ROW_TOLERANCE,
     if f.size == 1:
         return RefinedRows(f.tolist(), z.tolist(), [0], 0., 0., 0)
 
+    # The solver limits the size of one call, and it accepted the requested
+    # sweep, so no later call is longer.
+    chunk = max(f.size, 512)
+
+    def exact_at(points):
+        parts = []
+        for start in range(0, points.size, chunk):
+            check_stop()
+            parts.append(np.asarray(solve(points[start:start + chunk].tolist()), dtype=complex))
+        return np.concatenate(parts)
+
     u = np.arange(1, PROBES + 1) / (PROBES + 1)
     middle = PROBES // 2
     all_f, all_z = [f], [z]
@@ -88,9 +99,8 @@ def refine_impedance_rows(frequencies, solve, *, tolerance=ROW_TOLERANCE,
     budget = max(0, int(max_added))
     before, settled, unresolved = None, 0., 0
     while lo.size:
-        check_stop()
         points = lo[:, None] + (hi - lo)[:, None] * u
-        exact = np.asarray(solve(points.ravel().tolist()), dtype=complex).reshape(points.shape)
+        exact = exact_at(points.ravel()).reshape(points.shape)
         line = z_lo[:, None] + (z_hi - z_lo)[:, None] * u
         error = np.abs(_reflection(line) - _reflection(exact)).max(axis=1)
         if before is None:

@@ -677,6 +677,7 @@ if QT_AVAILABLE:
             presets: Mapping[str, PathLike] | None = None,
             stack_source_provider: Callable[[], Iterable[SourceRequest]] | None = None,
             mix_source_provider: Callable[[], Iterable[SourceRequest]] | None = None,
+            open_tools: Callable[[], None] | None = None,
             parent: QWidget | None = None,
         ) -> None:
             super().__init__(parent)
@@ -751,6 +752,15 @@ if QT_AVAILABLE:
             self.clear_button = QPushButton("Clear")
             self.clear_button.clicked.connect(self._clear)
             manage_row.addWidget(self.clear_button)
+            self.tools_button = QPushButton("Check, fit, or extract...")
+            self.tools_button.setToolTip(
+                "Check causality, fit Debye/Lorentz terms, or extract \u03b5 and \u03bc "
+                "from S-parameters."
+            )
+            self.tools_button.setEnabled(open_tools is not None)
+            if open_tools is not None:
+                self.tools_button.clicked.connect(lambda: open_tools())
+            manage_row.addWidget(self.tools_button)
             manage_row.addStretch(1)
             self.status_label = QLabel("No materials loaded.")
             self.status_label.setObjectName("ExplorerStatus")
@@ -957,6 +967,19 @@ if QT_AVAILABLE:
                 if key:
                     keys.add(str(key))
             return keys
+
+        def add_saved(self, path: PathLike) -> None:
+            """Show a file that FREDDY just wrote, rereading it if already loaded."""
+            _added, duplicates, _errors = self.add_requests([path])
+            if duplicates:
+                self._reload_selected()
+
+        def tables(self) -> list[tuple[str, MaterialTable]]:
+            """Loaded materials, the selected ones first."""
+            selected = self._selected_keys()
+            labels = self._display_labels()
+            ordered = sorted(self.model.sources, key=lambda s: s.key not in selected)
+            return [(labels[source.key], source.table) for source in ordered]
 
         def _reload_selected(self) -> None:
             selected = self._selected_keys()

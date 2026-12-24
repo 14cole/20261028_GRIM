@@ -5,7 +5,7 @@ from pathlib import Path
 
 from PySide6.QtCore import Qt, QThread
 from PySide6.QtWidgets import (
-    QAbstractItemView, QComboBox, QDialog, QFileDialog,
+    QAbstractItemView, QCheckBox, QComboBox, QDialog, QFileDialog,
     QHBoxLayout, QHeaderView, QLabel, QLineEdit, QPushButton, QSpinBox,
     QTableWidget, QTableWidgetItem, QVBoxLayout, QWidget,
 )
@@ -91,9 +91,11 @@ class FileConverterDialog(QDialog):
         self.preview.setMinimumHeight(110)
         controls_layout.addWidget(self.preview, 1)
         controls_layout.addWidget(QLabel("Output columns · select a source column or a constant"))
-        self.mapping = QTableWidget(0, 5)
-        self.mapping.setHorizontalHeaderLabels(("Use / Variable", "Source column", "Constant value",
-                                                "Input unit", "Output unit"))
+        headers = ("Use / Variable", "Source column", "Constant value", "Input unit", "Output unit")
+        if not importing:  # an RCS import has no signed quantity to flip
+            headers += ("Flip sign",)
+        self.mapping = QTableWidget(0, len(headers))
+        self.mapping.setHorizontalHeaderLabels(headers)
         self.mapping.horizontalHeader().setSectionResizeMode(QHeaderView.Stretch)
         self.mapping.setMinimumHeight(180)
         controls_layout.addWidget(self.mapping, 2)
@@ -241,6 +243,11 @@ class FileConverterDialog(QDialog):
             if units and len(units) == 1:
                 combo.setEnabled(False)
             self.mapping.setCellWidget(row, col, combo)
+        if not self.importing:
+            flip = QCheckBox("× −1")
+            flip.setToolTip("Multiply every value by −1. Use it for eps_imag and mu_imag when the source "
+                            "lists loss as positive numbers; FREDDY and GHOST need negative loss.")
+            self.mapping.setCellWidget(row, 5, flip)
 
     def snapshot(self):
         if self.options() != self.preview_options or self.path_edit.text().strip() != self.preview_path:
@@ -250,9 +257,10 @@ class FileConverterDialog(QDialog):
             item = self.mapping.item(row, 0)
             if item.checkState() != Qt.Checked:
                 continue
+            flip = self.mapping.cellWidget(row, 5)
             columns.append(ColumnMapping(item.text().strip(), self.mapping.cellWidget(row, 1).currentData(),
                 self.mapping.cellWidget(row, 2).text(), self.mapping.cellWidget(row, 3).currentText(),
-                self.mapping.cellWidget(row, 4).currentText()))
+                self.mapping.cellWidget(row, 4).currentText(), flip is not None and flip.isChecked()))
         validate_mapping(columns, len(self.names))
         return self.preview_path, self.preview_options, tuple(columns), tuple(self.names)
 
