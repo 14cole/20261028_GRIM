@@ -16,7 +16,7 @@ from unittest.mock import patch
 os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 
 import numpy as np
-from PySide6.QtCore import QSettings, Qt
+from PySide6.QtCore import QSettings, Qt, QThread
 from PySide6.QtWidgets import QApplication
 
 from GRIM_Backend.datasets.grid import RcsGrid
@@ -87,6 +87,36 @@ class NextJob(JobTestCase):
         self.assertTrue(self.window._start_background_callable("Job", lambda: 7, results.append))
         self.wait()
         self.assertEqual(results, [7])
+
+    def drop_file_without_a_thread(self, refused):
+        """The system refuses the first ``refused`` threads."""
+        start, calls = QThread.start, []
+
+        def limited(thread, *arguments):
+            calls.append(thread)
+            if len(calls) > refused:
+                start(thread, *arguments)
+        with patch("GRIM_Backend.ui.dataset_actions.QThread.start", limited):
+            self.window._handle_files_dropped([self.save_dataset()])
+            self.assertEqual(len(self.window._pending_import_batches), 1)
+            deadline = time.monotonic() + 20.0
+            while self.window._pending_import_batches:
+                self.assertLess(time.monotonic(), deadline, "the file stays in the queue")
+                self.app.processEvents()
+                time.sleep(0.002)
+            self.wait()
+
+    def test_a_file_opens_when_its_thread_can_start_a_second_later(self):
+        self.drop_file_without_a_thread(1)
+        self.assertEqual(self.window.table.rowCount(), 1)
+
+    def test_a_file_that_gets_no_thread_leaves_the_window_usable(self):
+        self.drop_file_without_a_thread(2)
+        self.assertEqual(self.window.table.rowCount(), 0)
+        self.assertIn("Could not open opened.grim", self.window.status.currentMessage())
+        self.window._handle_files_dropped([str(self.folder / "opened.grim")])
+        self.wait()
+        self.assertEqual(self.window.table.rowCount(), 1)
 
 
 class JobDeletion(JobTestCase):

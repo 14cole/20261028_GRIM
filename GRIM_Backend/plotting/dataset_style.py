@@ -312,6 +312,11 @@ class DatasetPlotStyleMixin:
                 "RF Compare always shows its two datasets together; select a "
                 "different pair and plot again."
             )
+        if getattr(getattr(self, "inline_analysis", None), "_iq_controller", None) is not None:
+            return (
+                "The I/Q views always show their datasets together; select "
+                "other datasets and click Update."
+            )
         return None
 
     def _remove_plot_dataset(self, key) -> bool:

@@ -11,7 +11,7 @@ import warnings
 
 os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 
-from matplotlib.backend_bases import MouseEvent
+from matplotlib.backend_bases import KeyEvent, MouseEvent
 from matplotlib.image import imread
 import numpy as np
 from PySide6.QtCore import QItemSelectionModel, QSettings, Qt
@@ -412,6 +412,12 @@ class PhaseAnalysisClicks(WindowTestCase):
                 path = np.column_stack(curve.get_data())
                 np.testing.assert_allclose(path[np.isfinite(path[:, 0])], points)
                 self.assertLess(curve.get_zorder(), min(c.get_zorder() for c in ax.collections))
+                # These views can't show a single dataset less, so nothing is removed.
+                shown = [*ax.lines, *ax.collections, ax.get_legend()]
+                canvas = self.window.plot_canvas
+                canvas.callbacks.process("key_press_event", KeyEvent("key_press_event", canvas, "delete"))
+                self.assertIn("I/Q views always show", self.window.status.currentMessage())
+                self.assertEqual([*ax.lines, *ax.collections, ax.get_legend()], shown)
                 legend = ax.get_legend()
                 if legend is not None:
                     self.press(0, 0)
