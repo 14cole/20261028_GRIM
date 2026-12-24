@@ -19,7 +19,7 @@ has the packages. Each takes seconds and prints the right answer beside the show
   with little data forms an image of its own and doesn't touch the others.
 - 3,500 random crops are right, except for the rare cases below.
 - `delete_open.py`: deleting the dataset while a Mask Cut boundary or the ruler is open works as on `main`.
-- 14 windows were used at random for 50 seconds each, about 15,000 actions in all tabs (`../../checks/random_use.py`): no error.
+- Random use of all tabs in four windows, about 4,600 actions (`../../checks/random_use.py`): no error.
 
 For a later update, small:
 
