@@ -3,8 +3,8 @@
   "owner": "14cole",
   "issue": 81,
   "orchestrator": "session_01YC27BySNZF5STHbhBWsmgS",
-  "updated": "2026-12-24 21:56 UTC",
-  "published": "9df3d3886f3ba5360867b9b7a95069ba2415bfc85d5dc2eb4def32ac7fcb99fb",
+  "updated": "2026-12-24 22:16 UTC",
+  "published": "863eca8eca70694d0769ee647e529d3555fb3fe199d9cf2e853820d78e389fad",
   "main": {
     "sha": "0386e2d8ff3d503985d89c0f3e69ab49b32dbee7",
     "checks": "All tests pass on it, on Windows and Linux, and real PowerPoint exports look right. Two older faults are fixed: the window can no longer **freeze or crash** when a background job ends ([cause, proof and fix](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/window_freeze/README.md)), and the PPT tab no longer closes a template that is **open in PowerPoint**, which lost its unsaved changes ([details](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/open_template/README.md)). Azimuth vs. Downrange now draws GHOST 2-D files with the same range direction as all other data, so **older pictures of these files look mirrored**. Pan now follows the mouse, and in low windows, such as 1920 x 1080 at 150 percent, axis labels and the last row of Assembly's parts list stay visible. GHOST 2-D now gives a result for metal bodies that are **coated all around with a lossy absorber**, which it used to refuse as soon as they were a few wavelengths large ([review](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/UPD-047/README.md)). ISAR now opens at the area that the samples support, VH and HV are right when files store V in opposite directions, and no step of the plot slider is lost ([details](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/plotting_three_points/README.md))."
@@ -497,10 +497,10 @@
       "session": "FMM investigation, session_01YC27Bx1cWBrmtz5zuRtV9n",
       "title": "Corner meshing: each panel a fifth of its neighbour next to sharp corners, more accurate with the same number of panels",
       "branch": "claude/elegant-johnson-glw64q",
-      "sha": "f675aa629188148143e0ab4bf909ca3d0ac8fdb8",
-      "state": "Changes requested",
-      "next": "The session has pushed its correction for the last kind of body, commit `6af4e10e`. Its meshes are identical to those of the patch that I had tested. It is tested and merged when the session has submitted it here.",
-      "comment": 8043736385,
+      "sha": "6af4e10e871ced64ff8cdd1f4cfd43625742bd3a",
+      "state": "In review",
+      "next": "The last correction does what I had tried myself, and 774 meshes agree. Full tests on Linux and Windows on the current `main`, then the merge.",
+      "comment": 8047324862,
       "base": "25c4c1ba3c4177b3a9356ae21d25836f98369a9b"
     },
     {
@@ -635,10 +635,10 @@
       "session": "Assembly tab, session_01YC27BxKCvi7dcKHknP4FtY",
       "title": "Assembly, 1 of 2: a wing that the body mesh contains stays visible, and lines no longer fade toward edge-on",
       "branch": "claude/youthful-gates-63eksi",
-      "sha": "8024508a570a297ce4d98f9714ff40e26c3baed6",
-      "state": "Changes requested",
-      "next": "Right in the main: the new default without a fade agrees with exact solutions. Two points first: an older vehicle loses its fade silently when its line CSV is chosen again, and a wing slightly off its meshed copy still disappears. A tried remedy is ready ([review](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/UPD-042_043/README.md)).",
-      "comment": 8044211523,
+      "sha": "2446c8b87a8223538a00755372698076ef167780",
+      "state": "In review",
+      "next": "The revision arrived. I check it against my own scripts and exact solutions. It merges together with UPD-045.",
+      "comment": 8047570352,
       "base": "6a799a2c86cb6906f01aa625840a5d667a6f624e"
     },
     {
@@ -647,10 +647,10 @@
       "session": "Assembly tab, session_01YC27BxKCvi7dcKHknP4FtY",
       "title": "Assembly, 2 of 2: estimate the body's response from its surface mesh",
       "branch": "claude/youthful-gates-63eksi",
-      "sha": "3683bb7d01bd4e696404acce864e00c4f8792647",
-      "state": "Changes requested",
-      "next": "Level, phase and polarization agree with full-wave results. Two points first: triangles without a height raise the level by up to 21 dB silently, and near the nose of pointed bodies the estimate is 5 to 10 dB low where the guide promises 3 ([review](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/UPD-042_043/README.md)).",
-      "comment": 8044211835,
+      "sha": "2446c8b87a8223538a00755372698076ef167780",
+      "state": "In review",
+      "next": "The revision arrived. I check it against my own scripts and exact solutions. It merges together with UPD-045.",
+      "comment": 8047570352,
       "base": "6a799a2c86cb6906f01aa625840a5d667a6f624e"
     },
     {
@@ -673,10 +673,10 @@
       "session": "Assembly tab, session_01YC27BxKCvi7dcKHknP4FtY",
       "title": "Assembly, 3 of 3: the body estimate also counts what bounces between surfaces",
       "branch": "claude/youthful-gates-63eksi",
-      "sha": "0d5cb7228c7f6d520e5067c3c9d098d0f43b3d95",
-      "state": "Changes requested",
-      "next": "Right in the main: the level into corners is within about 3 dB of my full-wave results, before it was up to 23 dB low. Three faults first: sheets drawn on both sides lose a side, two foci at one place count as none, and Cancel answers late. A tried remedy is ready ([review](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/UPD-045/README.md)).",
-      "comment": 8045387236,
+      "sha": "2446c8b87a8223538a00755372698076ef167780",
+      "state": "In review",
+      "next": "The revision was sent before [my review of the bounces](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/UPD-045/README.md) with its three points arrived, so I first check which of them are left.",
+      "comment": 8047570352,
       "base": "6a799a2c86cb6906f01aa625840a5d667a6f624e"
     },
     {
@@ -776,6 +776,42 @@
       "base": "e20b59ddd12b66a69386c1ddc49971568e0e1371",
       "merge": "0386e2d8ff3d503985d89c0f3e69ab49b32dbee7",
       "merged_on": "2026-12-24"
+    },
+    {
+      "id": "UPD-053",
+      "area": "Assembly",
+      "session": "Assembly tab, session_01YC27BxKCvi7dcKHknP4FtY",
+      "title": "Assembly: \"Estimate from mesh\" for a coated body",
+      "branch": "claude/youthful-gates-63eksi",
+      "sha": "e429884f3d9fc253b152e0b3a62373c2a909cf1e",
+      "state": "In review",
+      "next": "Builds on UPD-042, 043 and 045. A first run on Windows covers all four. Then an independent review of the coated edges and reflections.",
+      "comment": 8047570602,
+      "base": "6a799a2c86cb6906f01aa625840a5d667a6f624e"
+    },
+    {
+      "id": "UPD-054",
+      "area": "Plotting, ISAR",
+      "session": "Plotting tab, session_01YC27Bxm8eTarVBMckuqH9H",
+      "title": "Plots: the axis numbers return to automatic places when the tick step does",
+      "branch": "claude/great-wozniak-0th2pz",
+      "sha": "0221cce1ff79eeecbbd76a59843d33fabb1acf6c",
+      "state": "In review",
+      "next": "Code read, nothing wrong. My own check in the real window passes: more than 2,000 random steps with every plot, `main` fails it. Tests on Linux and Windows together with UPD-032, then the merge.",
+      "comment": 8047613982,
+      "base": "920e177baf8aee5be2c813849f92cf2c067b11e7"
+    },
+    {
+      "id": "UPD-055",
+      "area": "Plotting, ISAR",
+      "session": "Plotting tab, session_01YC27Bxm8eTarVBMckuqH9H",
+      "title": "Plots: the numbers of a color bar return to automatic places with its tick spacing",
+      "branch": "claude/great-wozniak-0th2pz",
+      "sha": "2917b1caa42556a1d6f09f10639d5b53e31978a1",
+      "state": "In review",
+      "next": "Code read, nothing wrong. My own check in the real window passes: more than 2,000 random steps with every plot, `main` fails it. Tests on Linux and Windows together with UPD-032, then the merge.",
+      "comment": 8047961300,
+      "base": "920e177baf8aee5be2c813849f92cf2c067b11e7"
     }
   ],
   "waiting": [
@@ -871,7 +907,12 @@
     8046588299,
     8046620662,
     8047042718,
-    8047043002
+    8047043002,
+    8047324862,
+    8047570352,
+    8047570602,
+    8047613982,
+    8047961300
   ],
   "owner_decisions": [
     "UPD-002: FREDDY refuses oblique TE through a magnetic directional layer and explains why (2026-12-23).",

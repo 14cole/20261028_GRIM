@@ -3,7 +3,7 @@
     speed.py CHECKOUT [BODY,BODY [THREADS [SCALE]]]
 
 Every solve runs in a fresh process: one frequency, 361 angles, both polarizations, linear elements with 20 panels per wavelength, the
-condition number included as in the app. SCALE multiplies the size of the bodies (usually 0.5: 2,000 to 12,000 unknowns, about ten minutes
+condition number included as in the app. The coated wing is solved with the `core` potential, as in `main` since UPD-047. SCALE multiplies the size of the bodies (usually 0.5: 2,000 to 12,000 unknowns, about ten minutes
 with 4 threads). The fields of both have to agree.
 """
 import json
@@ -69,6 +69,8 @@ def one(tree, name, method, threads, scale):
     from ghost_backend.twod.samples import compact_samples
     from ghost_backend.twod.solver import solve_monostatic_rcs_2d
     os.environ.update(GHOST_2D_MIRROR_LU='0', GHOST_HMATRIX_MIN_UNKNOWNS='1')
+    if name == 'coated wing':           # with the usual potential both methods refuse it for its condition number
+        os.environ['GHOST_2D_COATING_POTENTIAL'] = 'core'
     snapshot = build_geometry_snapshot(*parse_geometry(contacts.text(*bodies(scale)[name])))
     options = dict(basis_order=1, mesh_strategy='global', factorization='compressed', assembly_threads=threads, blas_threads=threads, rhs_compression='auto')
     if method == 'fmm':

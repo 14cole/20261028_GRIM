@@ -2,35 +2,62 @@
  "suite": {
   "include": [
    {
-    "version": "UPD-051,UPD-052",
+    "version": "UPD-032,UPD-054,UPD-055",
     "part": "tests"
    },
    {
-    "version": "UPD-051,UPD-052",
+    "version": "UPD-032,UPD-054,UPD-055",
+    "part": "probes"
+   },
+   {
+    "version": "UPD-053",
+    "part": "tests"
+   },
+   {
+    "version": "UPD-053",
     "part": "probes"
    }
   ]
  },
  "ghost": {
-  "version": []
+  "version": [
+   "UPD-032,UPD-054,UPD-055",
+   "UPD-053"
+  ]
  },
  "random": {
   "version": [
-   "UPD-051,UPD-052"
+   "UPD-032,UPD-054,UPD-055"
   ],
   "seed": [
-   191,
-   192
+   1,
+   2
   ]
  },
  "scripts": [
   {
-   "version": "UPD-051,UPD-052",
-   "script": "UPD-051_052/axis_numbers.py"
+   "version": "UPD-032,UPD-054,UPD-055",
+   "script": "UPD-054/tick_steps.py"
   },
   {
-   "version": "UPD-051,UPD-052",
-   "script": "UPD-051_052/estimate_mark.py"
+   "version": "UPD-032,UPD-054,UPD-055",
+   "script": "UPD-032/contacts.py"
+  },
+  {
+   "version": "UPD-053",
+   "script": "UPD-042_043/old_vehicle.py"
+  },
+  {
+   "version": "UPD-053",
+   "script": "UPD-042_043/estimate_cases.py"
+  },
+  {
+   "version": "UPD-053",
+   "script": "UPD-042_043/wing_places.py"
+  },
+  {
+   "version": "UPD-053",
+   "script": "UPD-045/bounce_cases.py"
   }
  ],
  "only": ""
