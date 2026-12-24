@@ -197,12 +197,11 @@ within 30 rounds, and all 4 that only deleted ran for more than 500. `undo_delet
 ## Already on `main`, for a later update
 
 - Accurate PFA shows more cross-range than the data support: a point reads −2 dB at 4 m, −10 at 4.5 m and −27 at 5 m.
-- **Azimuth vs. Downrange draws GHOST 2-D data mirrored.** A point 0.6 m nearer to the radar than the origin is drawn at +23.7 in
-  for a GHOST 2-D file, and at -23.7 in for the same field from Assembly, SENTRi or an undeclared file. ISAR draws all three on the
-  same side. The Time Gate has all three at -23.7 in: keeping 0.4 to 0.8 m around the place where the plot shows the GHOST point
-  removes it (`range_direction.py`; `az_vs_range_mode.py`, the line with `native_ghost`). The owner agreed to turn it (2026-12-24).
 - Solved by UPD-033 and 034: Delta Map right after Waterfall failed, and Compare right after Azimuth/Downrange squashed its
   difference panel.
+- Solved by UPD-038: Azimuth vs. Downrange drew GHOST 2-D data mirrored. A point 0.6 m nearer to the radar than the origin was at
+  +23.7 in for a GHOST 2-D file and at -23.7 in for the same field from any other file, as in ISAR and the Time Gate
+  (`range_direction.py`, `cylinder_four_sides.py`).
 - A click on the slider is undone when a repaint comes within 40 ms.
 - A coherent sum of data with opposite V directions gives no message.
 
