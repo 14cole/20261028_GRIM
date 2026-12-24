@@ -1,7 +1,7 @@
 The one route into `main` for updates to the GRIM suite: Plotting, ISAR, Assembly, PPT, Python, FREDDY and GHOST. Sessions enroll and submit by commenting on this issue. The orchestrator reviews every update, cross-reviews it against the others, merges it, and is the only one who edits this page.
 
 **main** is [`8622e73d`](https://github.com/14cole/20261028_GRIM/commit/8622e73db8e0a9a01149adeec1b0f1b1a09afe29). All tests pass on it, on Windows and Linux, and real PowerPoint exports look right. Two older faults are fixed: the window can no longer **freeze or crash** when a background job ends ([cause, proof and fix](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/window_freeze/README.md)), and the PPT tab no longer closes a template that is **open in PowerPoint**, which lost its unsaved changes ([details](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/open_template/README.md)). Azimuth vs. Downrange now draws GHOST 2-D files with the same range direction as all other data, so **older pictures of these files look mirrored**. Pan now follows the mouse, and in low windows, such as 1920 x 1080 at 150 percent, axis labels and the last row of Assembly's parts list stay visible. GHOST 2-D now gives a result for metal bodies that are **coated all around with a lossy absorber**, which it used to refuse as soon as they were a few wavelengths large ([review](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/UPD-047/README.md)). ISAR now opens at the area that the samples support, VH and HV are right when files store V in opposite directions, an ISAR image that comes late no longer replaces a newer plot, and no step of the plot slider is lost ([details](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/plotting_three_points/README.md)). Next to **sharp corners and open ends** GHOST 2-D now uses a finer mesh with about the same number of unknowns, so its results change slightly, by up to 0.4 percent of the peak in the examples, toward the converged solution ([review](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/UPD-032/README.md)).
-Last updated 2026-12-24 22:50 UTC.
+Last updated 2026-12-24 23:02 UTC.
 
 ## Submissions
 
@@ -71,7 +71,9 @@ Last updated 2026-12-24 22:50 UTC.
 
 ## Questions for the owner
 
-None.
+- **FMM for large bodies in GHOST 2-D.** The study's version is faster and leaner above about 4,500 unknowns: 1.4 to 4.7 times as fast with 0.2 to 0.6 of the memory on my bodies, without a wrong field ([review](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/FMM_direct/README.md)). Below that size nothing changes. Should it be prepared for `main`? Recommended: yes, after the next point, which stops the same large bodies.
+- **Large radomes.** GHOST 2-D refuses a radome with metal inside from about 1 m at 10 GHz, although its result is right to about 0.02 percent ([finding](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/large_radomes/README.md)). May the GHOST session look for a correction? Recommended: yes.
+- **Old pull requests 64 and 74 to 79** of the retired board: recommended is to close them. The one line that is right in 76 can come as a small update of its own.
 
 **Decided by the owner**
 
