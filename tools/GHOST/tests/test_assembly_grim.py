@@ -1123,8 +1123,23 @@ class PanelGuidance(BuildFiles):
         cell = table.viewport().mapTo(area, table.visualItemRect(table.item(0, 1)).center())
         self.assertTrue(area.rect().contains(cell), cell)
 
+    def stretch_font(self, percent):
+        """Wider letters, as other systems have them."""
+        font = self.app.font()
+        self.addCleanup(self.app.setFont, self.app.font())
+        font.setStretch(percent)
+        self.app.setFont(font)
+        self.wait()
+
     def test_a_long_text_hides_no_button(self):
+        for percent in (100, 200):
+            with self.subTest(font=percent):
+                self.stretch_font(percent)
+                self.check_buttons_beside_long_texts()
+
+    def check_buttons_beside_long_texts(self):
         panel = self.panel
+        self.assertTrue(panel.clear_all())
         self.workspace.show()
         self.workspace.resize(1100, 700)
         self.body_and_mesh()
@@ -1157,7 +1172,42 @@ class PanelGuidance(BuildFiles):
             self.wait()
             panel._go_to_requirement(label)
             self.wait()
-            self.assertEqual(field.visibleRegion().boundingRect().height(), field.height(), label)
+            self.assertEqual(field.visibleRegion().boundingRect(), field.rect(), label)
+            # Also when only an edge of the field is cut off. A long message leaves less room.
+            panel.status_label.setText("Saved.\n" * 8)
+            panel.status_label.setVisible(True)
+            self.wait()
+            page = panel.part_pages.currentWidget()
+            top = field.mapTo(page.widget(), QPoint()).y()
+            for hidden in (top + 4, top + field.height() - 4 - page.viewport().height()):
+                page.verticalScrollBar().setValue(hidden)
+                panel._go_to_requirement(label)
+                self.wait()
+                self.assertEqual(field.visibleRegion().boundingRect(), field.rect(), label)
+
+    def test_show_me_finds_the_empty_cell_of_a_long_wing(self):
+        panel = self.panel
+        self.workspace.show()
+        self.workspace.resize(1100, 1)
+        self.body_and_mesh()
+        (self.dir / "wing.geo").write_text(WING_GEO)
+        panel.add_wing([str(self.dir / "wing.geo")] * 9)
+        table = panel.wing_page.table
+        for row in range(9):
+            table.item(row, 1).setText("0.22, -0.02, 0")
+            table.item(row, 2).setText("0.4, -0.05, 0")
+        for row in (0, 8):
+            table.item(row, 1).setText("")
+            panel.show_part("body")
+            for area in (panel.parts_area, *panel._part_scrolls.values()):
+                area.verticalScrollBar().setValue(0)
+            self.wait()
+            panel._go_to_requirement("Wing: Wing")
+            self.wait()
+            cell = table.visualItemRect(table.item(row, 1))
+            seen = table.viewport().visibleRegion().boundingRect() & cell
+            self.assertEqual(seen.height(), cell.height(), row)
+            table.item(row, 1).setText("0.22, -0.02, 0")
 
     def test_single_precision_azimuths_keep_every_angle_of_the_body(self):
         def single(data):  # a sector in steps of 0.1 degree with one strong look

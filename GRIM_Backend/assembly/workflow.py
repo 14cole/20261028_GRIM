@@ -224,7 +224,7 @@ class AssemblyWorkflowMixin:
         """Open the sections around a control and scroll every area around it there."""
 
         from PySide6.QtCore import QCoreApplication, QEvent
-        from PySide6.QtWidgets import QAbstractButton, QScrollArea
+        from PySide6.QtWidgets import QAbstractButton, QAbstractItemView, QScrollArea
         areas, parent = [], widget.parentWidget()
         while parent:
             header = getattr(parent, 'header', None)
@@ -235,8 +235,15 @@ class AssemblyWorkflowMixin:
             parent = parent.parentWidget()
         # What was just opened gets its place now, not after this call.
         QCoreApplication.sendPostedEvents(None, QEvent.LayoutRequest.value)
+        # Of a table, the current cell counts. Qt's ensureWidgetVisible does the same, but is
+        # content with a field as soon as its text cursor is in view.
+        place = widget.rect()
+        if isinstance(widget, QAbstractItemView) and widget.currentIndex().isValid():
+            place = widget.visualRect(widget.currentIndex()).translated(widget.viewport().pos())
         for area in areas:
-            area.ensureWidgetVisible(widget)
+            middle, port = widget.mapTo(area.widget(), place.center()), area.viewport()
+            area.ensureVisible(middle.x(), middle.y(), min(place.width() + 4, port.width()) // 2,
+                               min(place.height() + 100, port.height()) // 2)
 
     def _fix_next_requirement(self):
         if self._next_requirement:

@@ -176,6 +176,7 @@ class VehicleAssemblyUiMixin:
         row.addWidget(self.add_part_button)
         self.add_part_hint = QLabel("Body · Wing or fin · Points or lines from a CSV", self)
         self.add_part_hint.setObjectName("featureHint")
+        self.add_part_hint.setMinimumWidth(1)  # in a narrow panel it gives way before the buttons do
         row.addWidget(self.add_part_hint)
         row.addStretch(1)
         self.review_button = QPushButton("Checks and options", self)
