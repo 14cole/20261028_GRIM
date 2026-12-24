@@ -382,6 +382,24 @@ class PlottedDatasets(WindowTestCase):
                     self.assertLess(np.abs(ax.transData.transform(grabbed) - pixel).max(), 1.0)
                     np.testing.assert_allclose((np.ptp(ax.get_xlim()), np.ptp(ax.get_ylim())), size, rtol=1e-3)
 
+    def test_the_polar_level_label_is_clear_of_the_angles(self):
+        window = self.window
+        window.plot_figure.set_dpi(100)
+        window.resize(1300, 880)
+        self.click("azimuth_polar")
+        for step in (0.0, 22.5, 10.0):
+            window.spin_plot_xstep.setValue(step)
+            for direction in range(window.combo_polar_zero.count()):
+                window.combo_polar_zero.setCurrentIndex(direction)
+                with self.subTest(step=step, direction=window.combo_polar_zero.currentText()):
+                    self.settle()
+                    self.assertLabelsFit()
+                    ax = window.plot_ax
+                    label = ax.yaxis.label.get_window_extent()
+                    angles = [text for text in ax.get_xticklabels() if text.get_text()]
+                    self.assertGreaterEqual(len(angles), 8)
+                    self.assertEqual([text.get_text() for text in angles if label.overlaps(text.get_window_extent())], [])
+
     def test_a_large_legend_does_not_squeeze_the_plot(self):
         window, frequency = self.window, np.linspace(8.0, 12.0, 41)
         window.plot_figure.set_dpi(100)

@@ -733,6 +733,9 @@ class PlotOpsMixin(PlotMarkersMixin, PlotSliderMixin, DatasetPlotStyleMixin):
         else:
             labels = [f"{value:g}" for value in labels_values]
         ax.set_thetagrids(tick_degrees, labels=labels)
+        # Matplotlib places the y label without regard to these labels, so it
+        # would lie across the one at the left. Longer labels need more room.
+        ax.yaxis.labelpad = 15 + 3 * max(map(len, labels), default=0)
 
     def _apply_polar_zero_direction(self) -> None:
         axes = self.plot_axes or [self.plot_ax]
