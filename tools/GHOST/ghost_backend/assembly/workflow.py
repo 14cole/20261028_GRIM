@@ -18,6 +18,7 @@ import numpy as np
 
 from ghost_backend.assembly.workload import (
     WORKLOAD_REVIEW_WARNING_PREFIX,
+    RecordNote,
     estimate_assembly_workload,
     warnings_require_workload_acknowledgement,
     workload_review_warning,
@@ -35,6 +36,7 @@ from ghost_backend.assembly.fields import (
     _validate_declared_coherent_base,
     declares_v_up_basis,
     polarization_conversion_note,
+    two_bases_note,
     add_features_to_monostatic_grim,
     feature_only_output_path,
     exact_assembly_subset,
@@ -198,6 +200,9 @@ class FeatureAssemblyRequest:
     line_response_settings: 'Mapping[str, Mapping[str, Any]]' = field(default_factory=dict)
     point_response_settings: 'Mapping[str, Mapping[str, Any]]' = field(default_factory=dict)
 
+    # Wings and fins expanded from 2-D sections; see ghost_backend.assembly.wings.
+    wings: 'tuple[Mapping[str, Any], ...]' = ()
+
 
 @dataclass(frozen=True)
 class FeatureDatasetRequirements:
@@ -238,6 +243,9 @@ class FeaturePreviewGeometry:
 
 
     point_placement_ids: 'dict[str, tuple[str, ...]]' = field(default_factory=dict)
+
+
+    wing_surfaces_cad_m: 'dict[str, np.ndarray]' = field(default_factory=dict)
 
 
 @dataclass(frozen=True)
@@ -287,6 +295,10 @@ class FeatureInputPreview:
     def point_placement_ids(self) -> 'dict[str, tuple[str, ...]]':
         return self.preview_geometry.point_placement_ids
 
+    @property
+    def wing_surfaces_cad_m(self) -> 'dict[str, np.ndarray]':
+        return self.preview_geometry.wing_surfaces_cad_m
+
 
 @dataclass(frozen=True)
 class FeatureAssemblyPlan:
@@ -316,6 +328,8 @@ class FeatureAssemblyPlan:
 
 
     validation_warnings: 'tuple[str, ...]' = ()
+    # Those of validation_warnings that ask for nothing and change nothing.
+    record_notes: 'tuple[str, ...]' = ()
 
 
     prepared_absent_paths: 'tuple[str, ...]' = ()
@@ -362,6 +376,10 @@ class FeatureAssemblyPlan:
     @property
     def point_placement_ids(self) -> 'dict[str, tuple[str, ...]]':
         return self.preview_geometry.point_placement_ids
+
+    @property
+    def wing_surfaces_cad_m(self) -> 'dict[str, np.ndarray]':
+        return self.preview_geometry.wing_surfaces_cad_m
 
     @property
     def preview_stage(self) -> 'str':
@@ -580,6 +598,15 @@ def _reject_output_aliases(
                     f"{output_label} must differ from every selected Assembly "
                     f"input; it aliases the {role}: {source}"
                 )
+    for wing in request.wings:
+        for section in wing.get("sections", ()):
+            source = resolve_path(section["geometry"], base_dir=request.base_dir)
+            for output_label, candidate in outputs:
+                if _paths_alias(candidate, source):
+                    raise ValueError(
+                        f"{output_label} must differ from every selected Assembly "
+                        f"input; it aliases a wing section: {source}"
+                    )
 
 
 def _csv_rows(path: 'Path', *, label: 'str') -> 'list[tuple[list[str], int]]':
@@ -1045,6 +1072,7 @@ def prepare_feature_input_preview(
     enabled_point_placement_ids: 'Optional[Sequence[str]]' = None,
     enabled_line_ids: 'Optional[Sequence[str]]' = None,
     base_dir: 'Optional[PathValue]' = None,
+    wings: 'Sequence[Mapping[str, Any]]' = (),
 ) -> 'FeatureInputPreview':
     """Prepare an input-only CAD preview without response-dataset mappings.
 
@@ -1054,9 +1082,9 @@ def prepare_feature_input_preview(
     metadata, or coherent compatibility have passed.
     """
 
-    if not any((base_grim, surface_mesh, point_locations_csv, line_locations_csv)):
+    if not any((base_grim, surface_mesh, point_locations_csv, line_locations_csv, wings)):
         raise ValueError(
-            "Select a base GRIM, STL/facet mesh, or placement CSV to preview."
+            "Select a base GRIM, STL/facet mesh, placement CSV or wing to preview."
         )
 
     surface_scale: 'Optional[float]' = None
@@ -1185,6 +1213,12 @@ def prepare_feature_input_preview(
         point_placement_ids={
             dataset_id: tuple(placement_ids)
             for dataset_id, placement_ids in point_id_groups.items()
+        },
+        wing_surfaces_cad_m={
+            str(wing["name"]): expand_wing(
+                wing, coordinate_units=coordinate_units, base_dir=base_dir
+            ).surfaces_cad_m()
+            for wing in wings if wing.get("enabled", True)
         },
     )
     return FeatureInputPreview(
@@ -3153,28 +3187,35 @@ def load_feature_library_manifest(
     return normalized[0], sources
 
 
-def assembly_sampling_warnings(radar_grid, lines, points):
-    """Conservative phase-step diagnostics; not a body-model convergence claim."""
+def assembly_sampling_warnings(radar_grid, lines, points, wings=()):
+    """At most one note: the steps that would follow every lobe between looks.
+
+    ``wings`` holds the (root, tip) segments of the wings in meters. Parts far from
+    the origin turn the phase fastest. The bound is conservative
+    and says nothing about how finely the body or a feature response was solved.
+    """
     extent = max([float(np.linalg.norm(p["location"])) for p in points]
-                 + [float(np.max(np.linalg.norm(p["perimeter"], axis=-1))) for p in lines] + [0.])
+                 + [float(np.max(np.linalg.norm(p["perimeter"], axis=-1))) for p in lines]
+                 + [float(np.max(np.linalg.norm(segment, axis=-1))) for segment in wings] + [0.])
     if extent == 0:
         return []
     frequency = np.asarray(radar_grid["frequencies_ghz"], float)
-    wavelength = C0/(float(np.max(frequency))*1e9)
-    warnings = []
-    for key in ("azimuths_deg", "elevations_deg"):
+    # Steps that move the two-way phase of a part at that distance by half a turn.
+    angle_step = math.degrees(C0/(float(np.max(frequency))*1e9)/(4*extent))
+    finer = []
+    for key, axis, limit, unit in (("azimuths_deg", "azimuth", angle_step, "\u00b0"),
+                                   ("elevations_deg", "elevation", angle_step, "\u00b0"),
+                                   ("frequencies_ghz", "frequency", C0/(4*extent)/1e9, " GHz")):
         values = np.asarray(radar_grid[key], float)
-        if len(values) < 2:
-            continue
-        step = np.deg2rad(np.max(np.diff(values)))
-        phase_degrees = 720*extent*min(float(step), 2.)/wavelength
-        if phase_degrees > 180:
-            warnings.append(f"Sampling: {key} spacing permits up to {phase_degrees:.0f} deg translated-feature phase change between stored looks (conservative bound). Narrow lobes/nulls may be missed; use a finer body/library grid and check convergence. This diagnostic does not bound body scattering or intrinsic feature angular variation.")
-    if len(frequency) > 1:
-        phase_degrees = 720*extent*float(np.max(np.diff(frequency)))*1e9/C0
-        if phase_degrees > 180:
-            warnings.append(f"Sampling: frequency spacing permits up to {phase_degrees:.0f} deg translated-feature phase change. Refine stored frequency samples before interpreting broadband structure; this diagnostic does not certify intrinsic spectral variation.")
-    return warnings
+        if len(values) > 1 and float(np.max(np.diff(values))) > limit:
+            finer.append(f"{limit:.2g}{unit} in {axis}")
+    if not finer:
+        return []
+    return [RecordNote(
+        "The result holds the chosen frequencies and angles and nothing between them. The "
+        f"pattern of parts {extent:.3g} m from the origin has lobes narrower than that spacing, "
+        "so peaks and nulls can be missed. Following every lobe would take steps of "
+        + " and ".join(finer) + ".")]
 
 
 def _vehicle_radar_directions(radar_grid: 'Mapping[str, Any]') -> 'np.ndarray':
@@ -3794,19 +3835,19 @@ def validate_installed_host(manifest, *, material, stack_id="", minimum_radius_m
             message = f"{label}: declare installed host {key} to match characterized {expected!r}."
             if required:
                 raise ValueError(message)
-            warnings.append(message)
+            warnings.append(RecordNote(message))
     bound = manifest.get("applicability", {}).get("minimum_principal_radius_m")
     if minimum_radius_m is not None:
         minimum_radius_m = float(minimum_radius_m)
         if not math.isfinite(minimum_radius_m) or minimum_radius_m < 0:
             raise ValueError("Installed host minimum radius must be finite and nonnegative.")
     if bound is None:
-        warnings.append(f"{label}: library has no principal-curvature envelope over the feature footprint. Along-line normal checks do not certify transverse or point-footprint curvature.")
+        warnings.append(RecordNote(f"{label}: library has no principal-curvature envelope over the feature footprint. Along-line normal checks do not certify transverse or point-footprint curvature."))
     elif minimum_radius_m is None:
         message = f"{label}: declare the minimum principal radius over every installed feature footprint; library requires at least {float(bound):g} m."
         if required:
             raise ValueError(message)
-        warnings.append(message)
+        warnings.append(RecordNote(message))
     elif minimum_radius_m < float(bound):
         message = f"{label}: installed minimum principal radius {minimum_radius_m:g} m is below library limit {float(bound):g} m."
         if required:
@@ -3909,6 +3950,10 @@ def bor_shadow_triangles(profile, *, max_sag_m, normal_tolerance_deg):
     return triangles[valid], {"azimuth_sector_count": count, "maximum_radial_sag_m": radius*(1-math.cos(math.pi/count)), "source": "authoritative embedded BoR profile"}
 
 
+from ghost_backend.assembly.expand_wing_sections import _CancelFlag
+from ghost_backend.assembly.wings import (
+    active_wings, bind_wings, expand_wing, wing_record, wing_source_files,
+)
 from ghost_backend.assembly.preparation import (
     capture_assembly_sources,
     prepare_assembly_placements,
@@ -3989,6 +4034,30 @@ def _requested_nose_azimuth(value):
     return angle
 
 
+_BASE_FIELD_CONVENTIONS = {
+    "phase_reference": "phase origin",
+    "amplitude_convention": "amplitude convention",
+    "complex_field_domain": "kind of field",
+    "angular_coordinate_system": "angle convention",
+}
+
+
+def _unstated_base_metadata(keys):
+    """What the body file leaves unsaid; only its field conventions can matter."""
+
+    messages = []
+    unsaid = [name for key, name in _BASE_FIELD_CONVENTIONS.items() if key in keys]
+    if unsaid:
+        messages.append(
+            f"The body file does not state its {', '.join(unsaid)}. It is used as if it "
+            "followed Assembly's own conventions, without conversion. If its solver used "
+            "others, the parts are added in the wrong place or with the wrong phase.")
+    if any(key not in _BASE_FIELD_CONVENTIONS for key in keys):
+        messages.append(RecordNote(
+            "The body file does not state all its units. They are taken as degrees, GHz and dBsm."))
+    return messages
+
+
 def _nose_azimuth_advisories(base_payload, records, label, *, requested, used,
                              frame_reviewed):
     """Say what the feature azimuth rests on when the body file cannot.
@@ -4027,8 +4096,9 @@ def _nose_azimuth_advisories(base_payload, records, label, *, requested, used,
     elif not changed and not frame_reviewed:
         advisories.append(
             f"{label}: azimuth 0 is taken as the nose (CAD +y), with azimuth "
-            "increasing toward the left side. The file does not state this; set "
-            "Nose azimuth if its azimuth starts elsewhere."
+            "increasing toward the left side. The file does not state this. If it is "
+            "right, enter 0 as the body's Nose azimuth to confirm it. If not, enter the "
+            "azimuth of the nose."
         )
     return advisories
 
@@ -4045,6 +4115,7 @@ def prepare_feature_assembly(
         line_response_settings=_normalized_response_settings(request.line_response_settings, kind="line"),
         point_response_settings=_normalized_response_settings(request.point_response_settings, kind="point"))
     sources = capture_assembly_sources(request, cancel_check=cancel_check, progress_callback=progress_callback)
+    wings_selected = active_wings(request)
 
 
     with np.load(str(sources.base), allow_pickle=False) as archive:
@@ -4078,10 +4149,10 @@ def prepare_feature_assembly(
         str(sources.base),
         allow_legacy_metadata=request.allow_legacy_base_metadata,
     )
-    _canonical_3d_channel_indices(
+    body_channels, _order = _canonical_3d_channel_indices(
         validated_base_payload["polarizations"],
         str(sources.base),
-        require_all=True,
+        cross_pol=bool(sources.active_features),
     )
     coherent_base_missing_metadata = tuple(
         validated_base_payload.get(_LEGACY_BASE_ASSUMPTIONS_KEY, ())
@@ -4091,7 +4162,15 @@ def prepare_feature_assembly(
     nose_azimuth = _requested_nose_azimuth(request.nose_azimuth_deg)
     pre_validation_warnings: 'list[str]' = []
     if declares_v_up_basis(base_payload, sources.base.name):
-        pre_validation_warnings.append(polarization_conversion_note(sources.base.name))
+        pre_validation_warnings.append(
+            RecordNote(polarization_conversion_note(sources.base.name)))
+    opposite_bases = two_bases_note(base_payload, sources.base.name)
+    if opposite_bases:
+        pre_validation_warnings.append(opposite_bases)
+    if wings_selected and "VH" not in body_channels:
+        pre_validation_warnings.append(RecordNote(
+            f"{sources.base.name} holds VV and HH only, so the wings' cross-pol is not in "
+            "the saved vehicle. The parts-only file keeps it."))
     pre_absent_paths: 'set[str]' = set()
     surface_geometry_contract: 'dict[str, Any]' = {
         "schema": "ghost.assembly-surface-geometry-binding.v1",
@@ -4100,7 +4179,8 @@ def prepare_feature_assembly(
     profile: 'Optional[np.ndarray]' = None
     if embedded_grid is not None:
         profile = load_body_profile_grim(
-            str(sources.base), require_feature_surface=bool(sources.active_features))
+            str(sources.base), require_feature_surface=bool(
+                sources.active_features or (wings_selected and request.shadow)))
         grid = dict(embedded_grid)
         if nose_azimuth is not None and not same_body_angle(
             "axis_az_deg", nose_azimuth, grid["axis_az_deg"]
@@ -4153,8 +4233,13 @@ def prepare_feature_assembly(
                 "The base's body attitude was an assumption in Line Expansion ("
                 + ", ".join(assumed) + "). Features are placed at the same assumed attitude."
             )
-    elif "line_expansion_provenance_json" in base_payload and sources.active_features:
+    elif "line_expansion_provenance_json" in base_payload and (sources.active_features or wings_selected):
         pre_validation_warnings.append(_LEGACY_EXPANSION_ATTITUDE_WARNING)
+    if "line_expansion_provenance_json" in base_payload and wings_selected:
+        pre_validation_warnings.append(
+            f"{sources.base.name} already contains sections added by Line Expansion. "
+            "Any of these wings that it includes is counted twice."
+        )
     nose_azimuth_source = (
         "body file" if embedded_grid is not None or recorded is not None
         else "assumed" if nose_azimuth is None
@@ -4186,8 +4271,29 @@ def prepare_feature_assembly(
     )
     response_settings = _apply_response_settings(request, placements)
 
+    bound_wings = bind_wings(request, grid)
+    wing_records = []
+    for wing, (name, expansion, wing_warnings) in zip(wings_selected, bound_wings):
+        pre_validation_warnings.extend(wing_warnings)
+        wing_records.append(wing_record(name, wing, expansion))
+        for source in wing_source_files(expansion):
+            digest = sha256_file(source)
+            sources.prepared_source_sha256[source] = digest
+            sources.prepared_input_sources[f"wing section {Path(source).name}"] = {
+                "path": source, "sha256": digest}
+    if bound_wings and request.shadow and placements.surface is None:
+        pre_validation_warnings.append(
+            "The body file holds no shape and no surface mesh is chosen, so the body does "
+            "not shadow the wings. Choose the body's surface mesh to include that."
+        )
+    if bound_wings and request.require_feature_manifests:
+        pre_validation_warnings.append(
+            "Wings are an approximation without validation evidence in a response library."
+        )
+
     if embedded_grid is None and (placements.lines or placements.points):
         surface_digest = sources.prepared_source_sha256[str(sources.surface_path)]
+        unfit_binding = False
         try:
             binding, binding_path, binding_digest = load_surface_binding(
                 sources.base,
@@ -4200,7 +4306,10 @@ def prepare_feature_assembly(
             if request.require_feature_manifests:
                 raise
             binding, binding_path, binding_digest = None, surface_binding_path(sources.surface_path), None
-            pre_validation_warnings.append(f"Surface metadata advisory: {exc}; registration is assumed from the selected body and mesh.")
+            unfit_binding = True
+            pre_validation_warnings.append(
+                f"The record that ties the mesh to the body file does not fit them ({exc}). They "
+                "are taken to share units, axes and origin; check the pair again.")
         if binding is None:
             message = (
                 f"{sources.base.name}: external body fields do not embed geometry, so "
@@ -4217,7 +4326,10 @@ def prepare_feature_assembly(
             }
             if request.require_feature_manifests:
                 raise ValueError(message)
-            pre_validation_warnings.append("Surface metadata advisory: selected body and mesh are assumed to share units, frame, and origin; no registration certificate is required.")
+            if not unfit_binding:
+                pre_validation_warnings.append(RecordNote(
+                    "The body file and its mesh are taken to share units, axes and origin. "
+                    "Nothing in the files states it."))
         else:
             if request.require_feature_manifests:
                 sources.prepared_source_sha256[str(binding_path)] = str(binding_digest)
@@ -4251,7 +4363,7 @@ def prepare_feature_assembly(
             host_minimum_radius_m=request.host_minimum_radius_m,
         )
     )
-    if nose_azimuth_source != "body file" and sources.active_features:
+    if nose_azimuth_source != "body file" and (sources.active_features or wings_selected):
         pre_validation_warnings.extend(_nose_azimuth_advisories(
             base_payload, existing_feature_records, sources.base.name,
             requested=nose_azimuth, used=float(grid["axis_az_deg"]),
@@ -4261,25 +4373,14 @@ def prepare_feature_assembly(
             ),
         ))
     validation_warnings = pre_validation_warnings + list(contract_warnings)
-    validation_warnings.extend(assembly_sampling_warnings(grid, placements.lines, placements.points))
+    validation_warnings.extend(assembly_sampling_warnings(
+        grid, placements.lines, placements.points,
+        [station[2] for _name, expansion, _warnings in bound_wings for station in expansion.stations]))
     manifest_absent_paths.update(pre_absent_paths)
     if progress_callback is not None:
         progress_callback(88, 100, "Checking feature-library applicability")
-    if coherent_base_missing_metadata:
-        validation_warnings.append(
-            "Metadata advisory: clean-body convention fields are unspecified: "
-            f"{list(coherent_base_missing_metadata)}; the selected body role "
-            "supplies the Assembly frame. No field conversion was applied."
-        )
-    grid_missing_metadata = list(
-        base_grid_contract.get("legacy_missing_metadata", ())
-    )
-    if grid_missing_metadata:
-        validation_warnings.append(
-            "Clean-body angular/grid metadata is missing "
-            f"{grid_missing_metadata}; the selected body role supplies those "
-            "semantics as a recorded assumption."
-        )
+    validation_warnings.extend(_unstated_base_metadata(
+        (*coherent_base_missing_metadata, *base_grid_contract.get("legacy_missing_metadata", ()))))
     if placements.mesh_topology_report is not None:
         strict_mesh_errors = []
         if placements.mesh_topology_report.duplicate_triangle_count:
@@ -4335,7 +4436,7 @@ def prepare_feature_assembly(
     )
     occluder = None
     maximum_shadow_registration_offset = 0.0
-    if request.shadow and sources.active_features:
+    if request.shadow and (sources.active_features or wings_selected) and placements.surface is not None:
         occluder = Occluder(placements.surface.triangles, bias=request.shadow_bias_m)
         maximum_shadow_registration_offset = max(
             [float(record.get("max_skin_offset_m", 0.0)) for record in placements.line_records]
@@ -4429,6 +4530,9 @@ def prepare_feature_assembly(
             dataset_id: tuple(placement_ids)
             for dataset_id, placement_ids in placements.point_preview_ids.items()
         },
+        wing_surfaces_cad_m={
+            name: expansion.surfaces_cad_m() for name, expansion, _warnings in bound_wings
+        },
     )
     provenance = {
         "request_schema": FEATURE_ASSEMBLY_REQUEST_SCHEMA,
@@ -4509,7 +4613,7 @@ def prepare_feature_assembly(
         ),
         "body_mesh_certification": body_mesh_certification,
         "feature_library_contracts": feature_library_contracts,
-        "validation_warnings": list(validation_warnings),
+        "validation_warnings": [str(text) for text in validation_warnings],
         "model_scope": {
             "body_feature_mutual_coupling": False,
             "multiple_scattering": False,
@@ -4523,6 +4627,7 @@ def prepare_feature_assembly(
             for role, source in sources.prepared_input_sources.items()
         },
         "placements": placements.line_records + placements.point_records,
+        "wings": wing_records,
     }
     for record in placements.line_records + placements.point_records:
         dataset = record.get("dataset")
@@ -4614,7 +4719,9 @@ def prepare_feature_assembly(
         skin_limit_m=float(placements.skin_limit),
         highest_frequency_wavelength_m=float(placements.wavelength),
         feature_provenance=provenance,
-        validation_warnings=tuple(validation_warnings),
+        validation_warnings=tuple(str(text) for text in validation_warnings),
+        record_notes=tuple(
+            str(text) for text in validation_warnings if isinstance(text, RecordNote)),
         prepared_source_sha256=sources.prepared_source_sha256,
         prepared_absent_paths=tuple(sorted(manifest_absent_paths)),
         prepared_output_sha256=sources.prepared_output_sha256,
@@ -4688,6 +4795,7 @@ def _execution_plan_snapshot(plan: 'FeatureAssemblyPlan') -> 'FeatureAssemblyPla
         line_datasets=dict(plan.request.line_datasets),
         line_response_settings=copy.deepcopy(plan.request.line_response_settings),
         point_response_settings=copy.deepcopy(plan.request.point_response_settings),
+        wings=copy.deepcopy(plan.request.wings),
     )
     occluder = (
         None
@@ -4798,6 +4906,10 @@ def execute_feature_assembly(
         str(execution_plan.output_path),
         placements=execution_plan.line_placements,
         points=execution_plan.point_placements,
+        wings=[expansion for _name, expansion, _warnings in bind_wings(
+            execution_plan.request, execution_plan.radar_grid,
+            abort_event=None if cancel_check is None else _CancelFlag([cancel_check]),
+        )],
         radar_grid=execution_plan.radar_grid,
         surface_normal_fn=execution_plan.surface_normal_fn,
         occluder=execution_plan.occluder,

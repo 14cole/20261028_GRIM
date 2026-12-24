@@ -906,6 +906,37 @@ the transverse wavenumber is not `k*cos(tau)*sqrt(eps*mu)`, and TM and TE couple
 the relation is not exact with materials. Wing sections have the equivalent
 `OBLIQUE` option, which solves the section again at the reduced frequencies.
 
+A feature assembly can carry its wings (`FeatureAssemblyRequest.wings`). Each
+wing is expanded with the same section solves and span integral as Line
+Expansion, and its field joins the placed features before the one publication,
+so the feature-only file holds everything added to the body. Without shadowing
+the result equals expanding each wing onto the finished features. Body
+shadowing uses the assembly's own surface: the chosen mesh, or the embedded
+profile revolved to a quarter of the skin tolerance. Wings do not shadow the
+body, the features or each other.
+
+### Section angles
+
+The backscatter of a section that lies within a radius `r` of its drawing origin
+is a Fourier series in the look angle,
+
+```text
+F(phi) = sum over |n| <= N of c_n * exp(j*n*phi),   N ~ 2*k*r
+```
+
+whatever its material: beyond `2*k*r` the orders vanish within a few times
+`(2*k*r)^(1/3)`. More than `2*N` even looks around the turn therefore hold the
+whole response. A wing without a `section_angle_step_deg` is solved at
+`2*(2*k*r + 6*(2*k*r)^(1/3) + 4)` looks, rounded up to a multiple of four, and the
+series is then read 32 times finer before the linear reading that placement uses.
+Against new solves at angles between the solved ones, for bare metal, coated,
+thin-layer, magnetic, dielectric, impedance and open-cavity sections, the largest
+difference was 6e-4 of the peak. `r` is the largest distance of a drawn point from
+the origin, so drawing a section far from its origin only adds looks.
+
+With a given step, as in the Line Expansion window, the solved looks are read
+linearly, and the run reports a step too coarse for the section.
+
 ### Corner double bounce
 
 `corner_amplitude` reflects the incident wave off one flat PEC face and integrates
@@ -919,10 +950,18 @@ for both senses. For a square corner of face width `a` and fold length `L`, at
 
 A corner that is not square adds the phase `2*k*cos(psi)*cos(alpha)*t` across the
 second face, with `alpha` the interior angle and `psi` the look angle from the
-first face. Certified 2-D solves of PEC corners with faces of 3 to 10 wavelengths
-agree with this plus the faces' single bounce within about 2 dB, for corners up to
-5 degrees off square and looks within 25 degrees of the bisector. Edge diffraction,
-third bounces, and face curvature are not included.
+first face. 2-D solves of PEC corners with faces of 2 to 20 wavelengths, for looks
+within 25 degrees of the bisector, agree with this plus the faces' single bounce
+within about 3 dB up to two limits:
+
+- the corner is at most 5 degrees off square;
+- face width in wavelengths times `sin(2*error)` is at most 1.1, with `error` the
+  angle off square: 6 wavelengths at 5 degrees, 15 at 2 degrees.
+
+Beyond either, the double bounce fades (along the bisector it is zero at 1.41), and
+the edge diffraction and third bounces that are not included are as strong as what
+is left. Errors of 10 dB and more are then common, and the result carries a warning.
+Face curvature is not included either.
 
 A look slanted along the fold also has cross-pol in the fold's own basis. Physical
 optics gives it for fields across the fold received along it, and zero for the

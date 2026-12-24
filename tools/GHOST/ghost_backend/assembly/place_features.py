@@ -291,13 +291,13 @@ def main():
         plan = prepare_feature_assembly(request)
     except (FileNotFoundError, ValueError, RuntimeError) as exc:
         raise SystemExit(str(exc)) from exc
-    if plan.validation_warnings:
-        print(
-            f"Validation completed with {len(plan.validation_warnings)} "
-            "warning(s):"
-        )
-        for index, warning in enumerate(plan.validation_warnings, start=1):
-            print(f"  {index}. {warning}")
+    checks = [text for text in plan.validation_warnings if text not in plan.record_notes]
+    for title, messages in (("What can change the result", checks),
+                            ("Notes for the record", plan.record_notes)):
+        if messages:
+            print(f"{title} ({len(messages)}):")
+            for index, message in enumerate(messages, start=1):
+                print(f"  {index}. {message}")
     from ghost_backend.assembly.workload import warnings_require_workload_acknowledgement
     review_required = bool(plan.validation_warnings) and (
         require_manifests or require_body_certification

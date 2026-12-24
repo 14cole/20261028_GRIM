@@ -530,7 +530,7 @@ def _assembly_response_physics_sha256(grid) -> str:
         )
         if canonical not in {"VV", "HH", "VH"}:
             raise ValueError(
-                "clean Assembly base response physics digest requires exactly "
+                "clean Assembly base response physics digest takes only "
                 "VV, HH, and reciprocal VH/HV channels"
             )
         if canonical in channel_indices:
@@ -538,12 +538,12 @@ def _assembly_response_physics_sha256(grid) -> str:
                 f"duplicate polarization alias for {canonical} in Assembly base"
             )
         channel_indices[canonical] = index
-    if set(channel_indices) != {"VV", "HH", "VH"}:
+    if not {"VV", "HH"} <= set(channel_indices):
         raise ValueError(
-            "clean Assembly base response physics digest requires exactly VV, "
-            "HH, and reciprocal VH/HV channels"
+            "clean Assembly base response physics digest requires VV and HH"
         )
-    channels = ["VV", "HH", "VH"]
+    # A body without cross-pol can take wings, so its digest leaves VH out.
+    channels = [name for name in ("VV", "HH", "VH") if name in channel_indices]
     order = [channel_indices[channel] for channel in channels]
 
     real = (grid.extra or {}).get("rcs_amp_real")
@@ -2662,7 +2662,6 @@ class AssemblyTreePanel(QWidget):
         worker.progress.connect(bridge.update_progress)
         worker.finished.connect(bridge.complete)
         worker.finished.connect(thread.quit)
-        worker.finished.connect(worker.deleteLater)
         thread.finished.connect(event_loop.quit)
         self._save_in_progress = True
         try:
@@ -2751,7 +2750,6 @@ class AssemblyTreePanel(QWidget):
         self._build_thread.started.connect(self._build_worker.run)
         self._build_worker.finished.connect(self._build_completed)
         self._build_worker.finished.connect(self._build_thread.quit)
-        self._build_thread.finished.connect(self._build_worker.deleteLater)
         self._build_thread.finished.connect(self._build_stopped)
         self.tree.setEnabled(False)
         self._build_dialog.show()
@@ -2805,7 +2803,7 @@ class AssemblyTreePanel(QWidget):
         self._build_dialog.deleteLater()
         self.tree.setEnabled(True)
         self._build_thread.deleteLater()
-        self._build_thread = None
+        self._build_thread = self._build_worker = None
 
     def _notify(self, text: str) -> None:
         # Surface a transient error through the main window's status bar if

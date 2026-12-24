@@ -19,6 +19,7 @@ from .model import (
     FeatureAssemblyFormModel, LINE_PLACEMENT_COLUMNS, POINT_PLACEMENT_COLUMNS,
     UNIT_SCALE_M, _resolved_user_path, coerce_feature_workflow,
 )
+from .vehicle_ui import _short_list, part_label
 
 MAX_AUTHORED_ROWS = 10_000
 MAX_SOURCE_BYTES = 16 * 1024 * 1024
@@ -149,6 +150,30 @@ def prepare_vehicle_feature(values, definition, *, directory, service):
                        instance_count=len({row[0] for row in added}))
 
 
+def prepare_added_placements(values, kind, path, *, directory, service):
+    """Stage the rows of another placement CSV after the current ones.
+
+    A dataset_id used by both files stays one part. Placement IDs that are
+    already taken get a new suffix. Neither file is changed.
+    """
+    kind = _kind(kind)
+    previous = _read_rows(values, kind)
+    other = copy.copy(values)
+    setattr(other, f"{kind}_locations_csv", str(path))
+    added = _read_rows(other, kind)
+    if not added:
+        raise ValueError(f"{Path(path).name} holds no {kind}s.")
+    used, translated = {row[0] for row in previous}, {}
+    taken = used | {row[0] for row in added}
+    for row in added:
+        if row[0] in used and (kind == "point" or row[0] not in translated):
+            translated[row[0]] = _unique_name(row[0], taken)
+            taken.add(translated[row[0]])
+        row[0] = translated.get(row[0], row[0])
+    return _stage_rows(values, kind, previous + added, directory=directory, service=service,
+                       dataset_id=added[0][1], instance_count=len({row[0] for row in added}))
+
+
 def prepare_vehicle_feature_removal(values, kind, dataset_id, *, directory, service):
     """Remove a whole response family from a newly staged placement document."""
     kind = _kind(kind)
@@ -209,7 +234,7 @@ class VehicleBuilderMixin:
         # A finished thread may still have queued results awaiting delivery.
         # Wait until the normal completion handler has released it as well.
         if self._thread is not None:
-            self.status_changed.emit("Wait for the current Assembly operation before clearing.")
+            self.status_changed.emit("Wait for the current operation before starting a new vehicle.")
             return False
         try:
             self._ensure_vehicle_editable()
@@ -230,11 +255,11 @@ class VehicleBuilderMixin:
                 if progress is not None:
                     progress.close()
 
-        # Do not pull/validate the old form: Clear all must also recover from
+        # Do not pull/validate the old form: starting again must also recover from
         # malformed entries. Suppress intermediate signals and preview jobs.
-        sections = (self.body_geometry_section, self.feature_selection_section,
+        sections = (self.body_more_section, self.wing_page.more_section, self.feature_selection_section,
                     self.advanced_section, self.readiness_section, self.study_section,
-                    self.model_scope_section, self.preview_guide)
+                    self.model_scope_section, self.record_notes_section, self.preview_guide)
         # Block only stable controls: mapping-row children are deleted while
         # clearing their tables and must not be retained by QSignalBlocker.
         controls_to_block = (
@@ -244,8 +269,7 @@ class VehicleBuilderMixin:
             self.spatial_feature_filter, self.spatial_feature_tree,
             self.recipe_name_edit, self.recipe_variant_edit,
             self.validation_warning_ack, self.point_format_button,
-            self.line_format_button, self.workflow_tabs,
-            self.wing_table, self.wing_corner_table,
+            self.line_format_button, self.parts_table,
             *(section.header for section in sections),
             *(controls["advanced"].header for controls in self.vehicle_feature_controls.values()),
         )
@@ -255,7 +279,7 @@ class VehicleBuilderMixin:
             values = FeatureAssemblyValues()
             self.model = FeatureAssemblyFormModel(values)
             for picker in (self.base_picker, self.surface_picker, self.output_picker,
-                           self.point_csv_picker, self.line_csv_picker, self.wing_output_picker):
+                           self.point_csv_picker, self.line_csv_picker):
                 picker.set_path("")
             self.coordinate_units.setCurrentIndex(self.coordinate_units.findData(""))
             self.surface_units.setCurrentIndex(self.surface_units.findData(""))
@@ -267,19 +291,11 @@ class VehicleBuilderMixin:
             self.phase_tol.setValue(values.skin_phase_tol_deg)
             self.normal_tol.setValue(values.normal_tol_deg)
             self._set_validation_profile_from_values(values)
-            for control in (*self.study_fields.values(), *self.wing_grid_fields.values()):
+            for control in self.study_fields.values():
                 control.clear()
             self.point_mapping.set_dataset_ids(())
             self.line_mapping.set_dataset_ids(())
             self.spatial_feature_filter.clear()
-            self.wing_table.setRowCount(0)
-            self.wing_corner_table.setRowCount(0)
-            self.wing_geometry_units.setCurrentIndex(0)
-            self.wing_angle_step.setValue(0.5)
-            self.wing_mirror.setChecked(False)
-            self.wing_oblique.setChecked(False)
-            self.wing_shadow.setChecked(True)
-            self.wing_use_as_body.setChecked(False)
             self._recipe_path = None
             self._recipe_dirty = False
             self._recipe_source_warnings = ()
@@ -296,11 +312,14 @@ class VehicleBuilderMixin:
             self._surface_binding_error = ""
             self._surface_dimensions_key = None
             self._surface_dimensions_text = ""
-            self._geometry_needed = False
             self._current_work_estimate = AssemblyWorkEstimate(available=False)
             self.membership_notice.clear()
             self.membership_notice.hide()
-            self._clear_validation_qa("Choose a body response to begin.")
+            self._clear_validation_qa("Not checked yet.")
+            self._saved_output = ""
+            self._keep_status = False
+            self._match_kinds.clear()
+            self._name_matched.clear()
             self.point_format_button.setChecked(False)
             self.line_format_button.setChecked(False)
             self._toggle_schema_help("point", False)
@@ -311,9 +330,7 @@ class VehicleBuilderMixin:
             for controls in self.vehicle_feature_controls.values():
                 controls["advanced"].header.setChecked(False)
                 controls["advanced"]._sync(False)
-                controls["signature"] = None
-            self.workflow_tabs.setCurrentIndex(0)
-            self.workflow_tabs.setTabVisible(4, False)
+            self._selected_part = ("body", "")
             self.operation_progress.setValue(0)
             self.operation_progress.hide()
             self.cancel_operation_button.hide()
@@ -325,14 +342,14 @@ class VehicleBuilderMixin:
         self._update_recipe_status()
         self._update_workflow_readiness()
         self.assembly_cleared.emit()
-        self.status_changed.emit("Assembly cleared. Choose a body response to begin.")
+        self.status_changed.emit("")
         return True
 
     def _ensure_vehicle_editable(self):
         if self.job_is_running():
-            raise ValueError("Wait for the current Assembly operation before editing features.")
+            raise ValueError("Wait for the current operation before changing parts.")
         if getattr(self, "_placement_editors", {}):
-            raise ValueError("Apply or close the open placement editor before editing feature families.")
+            raise ValueError("Apply or close the open placement editor before changing parts.")
 
     def _add_vehicle_feature(self, kind):
         from PySide6.QtWidgets import QDialog
@@ -369,18 +386,25 @@ class VehicleBuilderMixin:
         edit = prepare_vehicle_feature(self.model.values, definition,
             directory=self._draft_path.parent, service=self._service)
         self._adopt_vehicle_edit(edit, definition["kind"])
-        self.workflow_tabs.setCurrentIndex(1 if definition["kind"] == "point" else 2)
-        controls = getattr(self, "vehicle_feature_controls", {}).get(definition["kind"], {})
-        table = controls.get("table")
-        if table is not None:
-            from PySide6.QtCore import Qt
-            for row in range(table.rowCount()):
-                item = table.item(row, 1)
-                if item is not None and (item.text() == edit.dataset_id or item.data(Qt.UserRole) == edit.dataset_id):
-                    table.selectRow(row)
-                    break
-        self.status_changed.emit(f"Added {edit.dataset_id}: {edit.instance_count} placement(s), with its response assigned.")
+        self.show_part(definition["kind"], edit.dataset_id)
+        word = definition["kind"] if edit.instance_count == 1 else definition["kind"] + "s"
+        self._announce(f"Added {part_label(edit.dataset_id)}: {edit.instance_count} {word}.")
         return edit.dataset_id
+
+    def add_placement_csv(self, kind, path):
+        """Add another CSV's placements to the ones this vehicle already has."""
+        self._ensure_vehicle_editable()
+        self._pull_values()
+        edit = prepare_added_placements(self.model.values, kind, path,
+            directory=self._draft_path.parent, service=self._service)
+        self._adopt_vehicle_edit(edit, kind)
+        self._match_kinds.add(kind)
+        matched = self._match_responses_by_name(beside=str(path))
+        self.show_part(kind, edit.dataset_id)
+        word = kind if edit.instance_count == 1 else kind + "s"
+        self._announce(
+            f"Added {edit.instance_count} {word} from {Path(path).name}."
+            + (f" Filled in by file name: {_short_list(matched)}. Check that they are right." if matched else ""))
 
     def remove_vehicle_feature(self, kind, dataset_id):
         self._ensure_vehicle_editable()
@@ -388,7 +412,7 @@ class VehicleBuilderMixin:
         edit = prepare_vehicle_feature_removal(self.model.values, kind, dataset_id,
             directory=self._draft_path.parent, service=self._service)
         self._adopt_vehicle_edit(edit, kind)
-        self.status_changed.emit(f"Removed {dataset_id} and its {edit.instance_count} placement(s) from this vehicle.")
+        self._announce(f"Removed {part_label(dataset_id)} from this vehicle. The CSV itself is not changed.")
 
     def recipe_values_with_vehicle_placements(self, recipe_target):
         return portable_vehicle_values(self.model.values, recipe_target,

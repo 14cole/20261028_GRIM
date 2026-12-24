@@ -69,8 +69,8 @@ import numpy as np
 
 from ghost_backend.assembly.fields import same_body_angle
 from ghost_backend.assembly.line_expansion import (
-    C0, PSI_HH_DEG, PSI_VV_DEG, SeamCoefficients, coefficients_from_2d,
-    expand_perimeter,
+    C0, PSI_HH_DEG, PSI_VV_DEG, SeamCoefficients, _pol_unit_vectors,
+    coefficients_from_2d, expand_perimeter,
 )
 from ghost_backend.geometry.frames import UNIT_SCALE, to_axis_frame
 
@@ -114,6 +114,8 @@ OUTPUT_GRIM = "ghost_backend/results/wing_sections/body_with_wing.grim"
 # Angular step of each 2-D section solve over the full 0..360 deg cut. Must
 # divide 180. The complex amplitude is interpolated linearly between samples,
 # so the step has to resolve its phase; a warning is issued when it does not.
+# None = solve as many angles as the section's size needs and rebuild the
+# response between them.
 SECTION_ANGLE_STEP_DEG = 0.5
 
 # Hide span-line pieces behind the base's embedded BoR body.
@@ -156,6 +158,11 @@ _SPLIT_PLANE_TILT = 1.0e-6
 # Largest two-way phase change, in radians, allowed between neighboring
 # samples of a section response (in angle, and in reduced frequency).
 _SAMPLE_PHASE_RAD = 0.5
+
+# An automatic section response is rebuilt this many times finer than it was
+# solved. The two-way phase then moves by at most pi / 32 between neighbors, so
+# reading it linearly is within 0.13% of the peak.
+_REBUILT_PER_SOLVED = 32
 
 _MIRROR_AXIS = np.array([1.0, -1.0, 1.0])  # CAD x is axis-frame y
 
@@ -496,39 +503,73 @@ def _section_angles(step_deg):
     return np.arange(2 * int(round(count))) * step
 
 
-def _half_space_tables(geometry_path, solve_ghz, look_ghz, angles,
-                       geometry_units, solver_kwargs, cache):
+def _automatic_angle_count(solve_ghz, radius_m):
+    """Evenly spaced looks that hold everything in a section's response.
+
+    The backscatter of an object inside a circle of radius r is a Fourier series
+    in the look angle. Its orders end near 2 k r and vanish within a few times
+    (2 k r)^(1/3) beyond, whatever the object is made of.
+    """
+
+    orders = 4.0 * math.pi * float(solve_ghz) * 1e9 / C0 * radius_m
+    highest = orders + 6.0 * orders ** (1.0 / 3.0) + 4.0
+    return 4 * int(math.ceil((highest + 1.0) / 2.0))
+
+
+def _rebuilt(samples, factor):
+    """The Fourier series through ``samples`` of one turn, ``factor`` times finer."""
+
+    count = len(samples)
+    half = count // 2
+    series = np.fft.fft(samples)
+    finer = np.zeros(count * factor, dtype=complex)
+    finer[:half], finer[1 - half:] = series[:half], series[half + 1:]
+    finer[half] = finer[-half] = 0.5 * series[half]
+    return factor * np.fft.ifft(finer)
+
+
+def _half_space_tables(geometry_path, solve_ghz, look_ghz, angles, radius_m,
+                       geometry_units, solver_kwargs, cache, identity):
     """(+normal side, -normal side) coefficient tables of one section solve.
 
     The section is solved at ``solve_ghz``; the tables are labeled with
     ``look_ghz``, the radar frequency they are expanded at. The two differ
-    only for the oblique-incidence correction.
+    only for the oblique-incidence correction. ``angles`` None solves as many
+    as the section's reach ``radius_m`` needs and rebuilds the response between
+    them. ``identity`` stands for the geometry, its units and the angle step in
+    ``cache``.
     """
 
-    key = (geometry_path, round(float(solve_ghz), 9), float(look_ghz))
-    if key in cache:
-        return cache[key]
-    from ghost_backend.runs.inputs import load_geometry_snapshot
+    automatic = angles is None
+    if automatic:
+        count = _automatic_angle_count(solve_ghz, radius_m)
+        angles = np.arange(count) * (360.0 / count)
+    key = (identity, round(float(solve_ghz), 9))
+    if key not in cache:
+        from ghost_backend.runs.inputs import load_geometry_snapshot
 
-    snapshot, material_base = load_geometry_snapshot(geometry_path, {})
-    full = coefficients_from_2d(
-        snapshot, float(solve_ghz), angles.tolist(),
-        geometry_units=geometry_units, material_base_dir=material_base,
-        label=Path(geometry_path).stem,
-        solver_kwargs=dict(solver_kwargs or {}),
-    )
+        snapshot, material_base = load_geometry_snapshot(geometry_path, {})
+        cache[key] = coefficients_from_2d(
+            snapshot, float(solve_ghz), angles.tolist(),
+            geometry_units=geometry_units, material_base_dir=material_base,
+            label=Path(geometry_path).stem,
+            solver_kwargs=dict(solver_kwargs or {}),
+        )
+    full = cache[key]
+    tm, te = full.dA_tm, full.dA_te
+    if automatic:
+        tm, te = (_rebuilt(values, _REBUILT_PER_SOLVED) for values in (tm, te))
+        angles = np.arange(len(tm)) * (360.0 / len(tm))
     half = len(angles) // 2
     upper = np.arange(half + 1)
     # On the -normal side the placement frame is rotated by 180 deg about the
     # span, so its local angle phi' reads the section at phi' + 180 deg.
     lower = (upper + half) % len(angles)
-    tables = tuple(
-        SeamCoefficients(float(look_ghz), angles[upper], full.dA_tm[index],
-                         full.dA_te[index], label=full.label, convention=full.convention)
+    return tuple(
+        SeamCoefficients(float(look_ghz), angles[upper], tm[index], te[index],
+                         label=full.label, convention=full.convention)
         for index in (upper, lower)
     )
-    cache[key] = tables
-    return tables
 
 
 def _reduced_frequencies(look_ghz, cos_min, radius_m, max_solves):
@@ -561,7 +602,7 @@ def _station_field(table_sets, solve_ghz, segment, normals, frequency_ghz,
     its transverse frequency f*cos(tilt).
     """
 
-    looks = directions.copy()
+    looks, in_plane = directions.copy(), np.zeros(len(directions), bool)
     if np.allclose(normals[0], normals[1], rtol=0.0, atol=1e-12):
         # With a turning normal the split plane differs piece by piece, so
         # only isolated short pieces can sit in it; a constant frame needs
@@ -608,7 +649,218 @@ def _station_field(table_sets, solve_ghz, segment, normals, frequency_ghz,
             )
             for key in total:
                 total[key][used] += weight[used] * field[key]
+    if np.any(in_plane):
+        # V and H turn quickly near the body axis, so even this small tip can
+        # turn them by up to 90 deg. Give the field back in the look's own V and H.
+        tipped, stated = (np.stack(_pol_unit_vectors(d[in_plane]), axis=1)
+                          for d in (looks, directions))
+        turn = np.einsum("nai,nbi->nab", tipped, stated)
+        field = np.empty((len(turn), 2, 2), dtype=complex)
+        field[:, 0, 0], field[:, 1, 1] = total["F_vv"][in_plane], total["F_hh"][in_plane]
+        field[:, 0, 1] = field[:, 1, 0] = total["F_vh"][in_plane]
+        field = np.einsum("nai,nab,nbj->nij", turn, field, turn)
+        total["F_vv"][in_plane], total["F_hh"][in_plane] = field[:, 0, 0], field[:, 1, 1]
+        total["F_vh"][in_plane] = field[:, 0, 1]
     return total
+
+
+class SectionExpansion:
+    """The checked sections and corner estimates of one wing.
+
+    Geometry is checked on construction. :meth:`on_grid` binds it to the looks
+    and frequencies of one result, and :meth:`field` then returns the field it
+    adds there. ``section_angle_step_deg`` None solves as many section angles as
+    each section and frequency need. ``solved`` may be a mapping shared between
+    expansions, so that an unchanged section is not solved again.
+    """
+
+    def __init__(self, sections, *, coordinate_units, geometry_units, mirror=False,
+                 corners=(), section_angle_step_deg=0.5, section_solver_kwargs=None,
+                 oblique=False, oblique_max_tilt_deg=60.0, oblique_max_solves=24,
+                 psi_tm_deg=PSI_HH_DEG, psi_te_deg=PSI_VV_DEG, base_dir=None,
+                 solved=None):
+        base_dir = PROJECT_ROOT if base_dir is None else base_dir
+        self.stations = _stations(sections, coordinate_units, bool(mirror), base_dir)
+        self.corners = _corners(corners, coordinate_units, bool(mirror))
+        automatic = section_angle_step_deg is None
+        self.angles = None if automatic else _section_angles(section_angle_step_deg)
+        self.geometry_units = geometry_units
+        self.geometry_scale = _unit_scale(geometry_units, "Section geometry units")
+        self.step_deg = None if automatic else float(section_angle_step_deg)
+        self.max_tilt_deg = float(oblique_max_tilt_deg)
+        self.oblique = bool(oblique)
+        if self.oblique and not 0.0 < self.max_tilt_deg < 90.0:
+            raise ValueError("The oblique tilt limit must be between 0 and 90 deg.")
+        self.max_solves = oblique_max_solves
+        self.solver_kwargs = section_solver_kwargs
+        self.psi_deg = (float(psi_tm_deg), float(psi_te_deg))
+        self._solved = {} if solved is None else solved
+        self._identity = {}
+        for _label, geometry, _segment, _normals in self.stations:
+            if geometry in self._identity:
+                continue
+            if solved is None:
+                self._identity[geometry] = geometry
+            else:
+                from ghost_backend.assembly.fields import geometry_input_fingerprint
+
+                self._identity[geometry] = (
+                    geometry_input_fingerprint(geometry, geometry_units),
+                    None if automatic else len(self.angles))
+        self.coarse_oblique = False
+
+    @property
+    def step_count(self):
+        """Progress steps of one frequency."""
+
+        return len(self.stations) + len(self.corners)
+
+    def on_grid(self, frequencies_ghz, directions):
+        """Bind to a result's looks; return the warnings that follow from them."""
+
+        self.directions, self.descriptions = directions, []
+        warnings = []
+        step_rad = math.radians(self.step_deg or 0.0)
+        k_max = 2.0 * math.pi * max(frequencies_ghz) * 1e9 / C0
+        self._radius = {}
+        cos_min = 1.0
+        for label, geometry, segment, normals in self.stations:
+            span = segment[1] - segment[0]
+            length = float(np.linalg.norm(span))
+            x_axis = np.cross(span / length, normals[0])
+            turn = math.degrees(math.acos(min(1.0, float(normals[0] @ normals[1]))))
+            self.descriptions.append(
+                f"{label}: {Path(geometry).name}, span {length:.4g} m, "
+                f"2-D +x = {np.round(x_axis, 4).tolist()}, "
+                f"2-D +y = {np.round(normals[0], 4).tolist()} at the start "
+                f"(axis frame)"
+                + (f", frame turns {turn:.3g} deg along it" if turn > 1e-6 else "")
+            )
+            if self.oblique:
+                tilt_cos = np.sqrt(np.clip(
+                    1.0 - (directions @ (span / length)) ** 2, 0.0, 1.0
+                ))
+                cos_min = min(cos_min, float(np.min(tilt_cos)))
+            if geometry in self._radius:
+                continue
+            radius, has_materials = _section_geometry_facts(geometry, self.geometry_scale)
+            self._radius[geometry] = radius
+            if radius > 0.0 and 2.0 * k_max * radius * step_rad > _SAMPLE_PHASE_RAD:
+                suggested = math.degrees(_SAMPLE_PHASE_RAD / (2.0 * k_max * radius))
+                warnings.append(
+                    f"A {self.step_deg:g} deg section angle step "
+                    f"under-samples {Path(geometry).name} at "
+                    f"{max(frequencies_ghz):g} GHz (it reaches {radius:.3g} m from its "
+                    f"origin); use {suggested:.2g} deg or finer."
+                )
+            if self.oblique and has_materials:
+                warnings.append(
+                    f"{Path(geometry).name} defines materials; the oblique "
+                    "correction is exact only for PEC sections."
+                )
+        if self.oblique:
+            cos_min = max(cos_min, math.cos(math.radians(self.max_tilt_deg)))
+        self._cos_min = cos_min
+        return warnings
+
+    def field(self, frequency, *, occluder=None, cancel_check=None, report=None):
+        """Axis-frame F_vv/F_hh/F_vh of the whole wing at one frequency."""
+
+        def begin(done, message):
+            _raise_if_canceled(cancel_check)
+            if report is not None:
+                report(done, f"{frequency:g} GHz - {message}")
+
+        total = {key: np.zeros(len(self.directions), dtype=complex)
+                 for key in ("F_vv", "F_hh", "F_vh")}
+
+        def add(field):
+            for key in total:
+                total[key] += field[key]
+
+        for done, (label, geometry, segment, normals) in enumerate(self.stations):
+            _raise_if_canceled(cancel_check)
+            solve_ghz, capped = _reduced_frequencies(
+                frequency, self._cos_min, self._radius[geometry], self.max_solves)
+            self.coarse_oblique = self.coarse_oblique or capped
+            table_sets = []
+            for solve_index, value in enumerate(solve_ghz):
+                begin(done, label + (f", solve {solve_index + 1}/{len(solve_ghz)}"
+                                     if len(solve_ghz) > 1 else ""))
+                table_sets.append(_half_space_tables(
+                    geometry, value, frequency, self.angles, self._radius[geometry],
+                    self.geometry_units, self.solver_kwargs, self._solved,
+                    self._identity[geometry],
+                ))
+            add(_station_field(
+                table_sets, solve_ghz, segment, normals, frequency,
+                self.directions, *self.psi_deg, occluder, cancel_check,
+            ))
+        for done, corner in enumerate(self.corners, len(self.stations)):
+            begin(done, corner["label"])
+            add(_corner_field(corner, self.directions, frequency, occluder))
+        return total
+
+    def oblique_solves_limited(self, frequency):
+        """Whether the solve limit spaces the correction too coarsely here."""
+
+        return self.oblique and any(
+            _reduced_frequencies(frequency, self._cos_min, radius, self.max_solves)[1]
+            for radius in self._radius.values())
+
+    def corner_warnings(self, frequency):
+        """What the corner model says about each estimate at one frequency.
+
+        A corner that is fine at one frequency is fine at every lower one.
+        """
+
+        found = []
+        for corner in self.corners:
+            note = _corner_field(corner, self.directions[:1], frequency, None).get("warning")
+            if note:
+                found.append(f"{corner['label']}: {note}")
+        return found
+
+    def surfaces_cad_m(self):
+        """Triangles of every station's drawn outline, for display, in CAD meters."""
+
+        from ghost_backend.geometry.frames import CAD2AXIS
+        from ghost_backend.geometry.io import parse_geometry
+
+        outlines, triangles = {}, [np.empty((0, 3, 3))]
+        for _label, geometry, segment, normals in self.stations:
+            if geometry not in outlines:
+                _title, drawn, _ibcs, _dielectrics = parse_geometry(
+                    Path(geometry).read_text())
+                outlines[geometry] = self.geometry_scale * np.concatenate(
+                    [np.stack((part.x, part.y), axis=-1).reshape(-1, 2, 2) for part in drawn])
+            outline = outlines[geometry]
+            span = segment[1] - segment[0]
+            root, tip = (
+                end + outline[..., :1] * np.cross(span / np.linalg.norm(span), normal)
+                + outline[..., 1:] * normal
+                for end, normal in zip(segment, normals)
+            )
+            triangles += [np.stack((root[:, 0], tip[:, 0], tip[:, 1]), axis=1),
+                          np.stack((root[:, 0], tip[:, 1], root[:, 1]), axis=1)]
+        return np.concatenate(triangles) @ CAD2AXIS
+
+
+def _corner_field(corner, directions, frequency, occluder):
+    from ghost_backend.assembly.fields import corner_amplitude
+
+    return corner_amplitude(
+        corner["fold"], corner["n_wing"], corner["n_body"],
+        corner["face_width"], directions, frequency,
+        internal_phase_deg=corner.get("internal_phase_deg", 0.0),
+        retro_halfwidth_deg=corner.get("retro_halfwidth_deg", 180.0),
+        occluder=occluder,
+    )
+
+
+def _raise_if_canceled(cancel_check):
+    if cancel_check is not None and cancel_check():
+        raise InterruptedError("Line expansion canceled; existing output kept.")
 
 
 def _load_base(path):
@@ -729,8 +981,8 @@ def expand_wing_sections(
     """
 
     from ghost_backend.assembly.fields import (
-        corner_amplitude, export_radar_grim, polarization_conversion_note,
-        radar_frame_basis,
+        export_radar_grim, metadata_advisories, polarization_conversion_note,
+        radar_frame_basis, two_bases_note,
     )
     from ghost_backend.io.grim import _save_grim_npz
 
@@ -755,10 +1007,6 @@ def expand_wing_sections(
         section_solver_kwargs = dict(section_solver_kwargs or {}, abort_event=combined)
     cancel_check = canceled if combined is not None else None
 
-    def check_cancel():
-        if canceled():
-            raise InterruptedError("Line expansion canceled; existing output kept.")
-
     def resolve(value):
         path = Path(str(value).strip())
         return path if path.is_absolute() else Path(base_dir) / path
@@ -766,13 +1014,13 @@ def expand_wing_sections(
     base_dir = PROJECT_ROOT if base_dir is None else base_dir
     if not str(output_grim or "").strip():
         raise ValueError("Choose an output .grim path.")
-    stations = _stations(sections, coordinate_units, bool(mirror), base_dir)
-    corner_entries = _corners(corners, coordinate_units, bool(mirror))
-    angles = _section_angles(section_angle_step_deg)
-    geometry_scale = _unit_scale(geometry_units, "Section geometry units")
-    max_tilt = float(oblique_max_tilt_deg)
-    if oblique and not 0.0 < max_tilt < 90.0:
-        raise ValueError("The oblique tilt limit must be between 0 and 90 deg.")
+    expansion = SectionExpansion(
+        sections, coordinate_units=coordinate_units, geometry_units=geometry_units,
+        mirror=mirror, corners=corners, section_angle_step_deg=section_angle_step_deg,
+        section_solver_kwargs=section_solver_kwargs, oblique=oblique,
+        oblique_max_tilt_deg=oblique_max_tilt_deg, oblique_max_solves=oblique_max_solves,
+        psi_tm_deg=psi_tm_deg, psi_te_deg=psi_te_deg, base_dir=base_dir,
+    )
 
     destination = str(resolve(output_grim))
     if not destination.lower().endswith(".grim"):
@@ -795,9 +1043,10 @@ def expand_wing_sections(
                 "dataset is chosen; the sections are added on its own grid."
             )
         base_payload, base_amp, channels = _load_base(body_path)
-        note = polarization_conversion_note(os.path.basename(body_path))
-        if note in str(base_payload.get("metadata_advisories_json", "")):
-            warnings.append(note)
+        recorded, body_name = metadata_advisories(base_payload), os.path.basename(body_path)
+        warnings.extend(note for note in (
+            polarization_conversion_note(body_name), two_bases_note(base_payload, body_name))
+            if note in recorded)
         frequencies = [float(f) for f in base_payload["frequencies"]]
         azimuths = [float(a) for a in base_payload["azimuths"]]
         elevations = [float(e) for e in base_payload["elevations"]]
@@ -868,48 +1117,7 @@ def expand_wing_sections(
         )
     directions, basis = radar_frame_basis(azimuths, elevations, **attitude)
 
-    descriptions = []
-    step_rad = math.radians(float(section_angle_step_deg))
-    k_max = 2.0 * math.pi * max(frequencies) * 1e9 / C0
-    facts = {}
-    cos_min = 1.0
-    for label, geometry, segment, normals in stations:
-        span = segment[1] - segment[0]
-        length = float(np.linalg.norm(span))
-        x_axis = np.cross(span / length, normals[0])
-        turn = math.degrees(math.acos(min(1.0, float(normals[0] @ normals[1]))))
-        descriptions.append(
-            f"{label}: {Path(geometry).name}, span {length:.4g} m, "
-            f"2-D +x = {np.round(x_axis, 4).tolist()}, "
-            f"2-D +y = {np.round(normals[0], 4).tolist()} at the start "
-            f"(axis frame)"
-            + (f", frame turns {turn:.3g} deg along it" if turn > 1e-6 else "")
-        )
-        if oblique:
-            tilt_cos = np.sqrt(np.clip(
-                1.0 - (directions @ (span / length)) ** 2, 0.0, 1.0
-            ))
-            cos_min = min(cos_min, float(np.min(tilt_cos)))
-        if geometry in facts:
-            continue
-        radius, has_materials = facts[geometry] = _section_geometry_facts(
-            geometry, geometry_scale
-        )
-        if radius > 0.0 and 2.0 * k_max * radius * step_rad > _SAMPLE_PHASE_RAD:
-            suggested = math.degrees(_SAMPLE_PHASE_RAD / (2.0 * k_max * radius))
-            warnings.append(
-                f"A {float(section_angle_step_deg):g} deg section angle step "
-                f"under-samples {Path(geometry).name} at "
-                f"{max(frequencies):g} GHz (it reaches {radius:.3g} m from its "
-                f"origin); use {suggested:.2g} deg or finer."
-            )
-        if oblique and has_materials:
-            warnings.append(
-                f"{Path(geometry).name} defines materials; the oblique "
-                "correction is exact only for PEC sections."
-            )
-    if oblique:
-        cos_min = max(cos_min, math.cos(math.radians(max_tilt)))
+    warnings.extend(expansion.on_grid(frequencies, directions))
 
     occluder = None
     if shadow and base_payload is not None and (
@@ -951,14 +1159,14 @@ def expand_wing_sections(
     )
     os.close(handle)
     history = (
-        f"line expansion: {len(stations)} 2-D section station(s), "
-        f"{len(corner_entries)} corner estimate(s), "
+        f"line expansion: {len(expansion.stations)} 2-D section station(s), "
+        f"{len(expansion.corners)} corner estimate(s), "
         f"psi_tm={float(psi_tm_deg):g} psi_te={float(psi_te_deg):g}, "
         f"shadow={'on' if occluder is not None else 'off'}, "
         f"oblique={'on' if oblique else 'off'}"
     )
     try:
-        check_cancel()
+        _raise_if_canceled(cancel_check)
         if base_payload is None:
             # A zero field in the standard radar-frame layout carries every
             # convention tag the GRIM readers expect.
@@ -977,65 +1185,19 @@ def expand_wing_sections(
                 (previous + " | " + history).strip(" |")
             )
         shape = (len(azimuths), len(elevations))
-        cache = {}
-        total_steps = len(frequencies) * (len(stations) + len(corner_entries))
-        done = 0
-        coarse_oblique = False
+        total_steps = len(frequencies) * expansion.step_count
         for index, frequency in enumerate(frequencies):
+            field = expansion.field(
+                frequency, occluder=occluder, cancel_check=cancel_check,
+                report=None if progress_callback is None else (
+                    lambda done, message, before=index * expansion.step_count:
+                    progress_callback(before + done, total_steps, message)),
+            )
+            if index == 0:
+                warnings.extend(expansion.corner_warnings(max(frequencies)))
             scatter = np.zeros((len(directions), 2, 2), dtype=complex)
-
-            def add(field):
-                scatter[:, 0, 0] += field["F_vv"]
-                scatter[:, 1, 1] += field["F_hh"]
-                scatter[:, 0, 1] += field["F_vh"]
-                scatter[:, 1, 0] += field["F_vh"]
-
-            for label, geometry, segment, normals in stations:
-                check_cancel()
-                solve_ghz, capped = _reduced_frequencies(
-                    frequency, cos_min if oblique else 1.0,
-                    facts[geometry][0], oblique_max_solves,
-                )
-                coarse_oblique = coarse_oblique or capped
-                table_sets = []
-                for solve_index, value in enumerate(solve_ghz):
-                    check_cancel()
-                    if progress_callback is not None:
-                        progress_callback(
-                            done, total_steps,
-                            f"{frequency:g} GHz - {label}"
-                            + (f", solve {solve_index + 1}/{len(solve_ghz)}"
-                               if len(solve_ghz) > 1 else ""),
-                        )
-                    table_sets.append(_half_space_tables(
-                        geometry, value, frequency, angles, geometry_units,
-                        section_solver_kwargs, cache,
-                    ))
-                add(_station_field(
-                    table_sets, solve_ghz, segment, normals, frequency,
-                    directions, float(psi_tm_deg), float(psi_te_deg),
-                    occluder, cancel_check,
-                ))
-                done += 1
-            for corner in corner_entries:
-                check_cancel()
-                if progress_callback is not None:
-                    progress_callback(
-                        done, total_steps,
-                        f"{frequency:g} GHz - {corner['label']}",
-                    )
-                field = corner_amplitude(
-                    corner["fold"], corner["n_wing"], corner["n_body"],
-                    corner["face_width"], directions, frequency,
-                    internal_phase_deg=corner.get("internal_phase_deg", 0.0),
-                    retro_halfwidth_deg=corner.get("retro_halfwidth_deg", 180.0),
-                    occluder=occluder,
-                )
-                note = field.pop("warning", None)
-                if note and index == 0:
-                    warnings.append(f"{corner['label']}: {note}")
-                add(field)
-                done += 1
+            scatter[:, 0, 0], scatter[:, 1, 1] = field["F_vv"], field["F_hh"]
+            scatter[:, 0, 1] = scatter[:, 1, 0] = field["F_vh"]
             radar = np.einsum("nai,nab,nbj->nij", basis, scatter, basis)
             amp[:, :, index, channels["vv"]] += radar[:, 0, 0].reshape(shape)
             amp[:, :, index, channels["hh"]] += radar[:, 1, 1].reshape(shape)
@@ -1043,8 +1205,8 @@ def expand_wing_sections(
                 amp[:, :, index, channels["vh"]] += radar[:, 0, 1].reshape(shape)
             if "hv" in channels:
                 amp[:, :, index, channels["hv"]] += radar[:, 1, 0].reshape(shape)
-        check_cancel()
-        if coarse_oblique:
+        _raise_if_canceled(cancel_check)
+        if expansion.coarse_oblique:
             warnings.append(
                 f"The oblique correction was limited to {int(oblique_max_solves)} "
                 "solves per section and frequency, which is coarser than the "
@@ -1059,9 +1221,9 @@ def expand_wing_sections(
         payload["line_expansion_provenance_json"] = np.asarray(json.dumps({
             "schema": "ghost.assembly.line-expansion.v1",
             "base": os.path.basename(body_path),
-            "stations": descriptions,
-            "corner_estimate_count": len(corner_entries),
-            "corner_model": "physical_optics_double_bounce" if corner_entries else None,
+            "stations": expansion.descriptions,
+            "corner_estimate_count": len(expansion.corners),
+            "corner_model": "physical_optics_double_bounce" if expansion.corners else None,
             "phase_mapping_deg": {"TM": float(psi_tm_deg), "TE": float(psi_te_deg)},
             "body_attitude_deg": attitude,
             "body_attitude_source": attitude_source,
@@ -1098,7 +1260,7 @@ def expand_wing_sections(
                 # The gate saw the cancel; a second poll may no longer show it.
                 raise InterruptedError("Line expansion canceled; existing output kept.")
         else:
-            check_cancel()
+            _raise_if_canceled(cancel_check)
         os.replace(staged, destination)
     finally:
         if os.path.exists(staged):
@@ -1107,7 +1269,7 @@ def expand_wing_sections(
         progress_callback(1, 1, "Line expansion saved")
     return {
         "output": os.path.abspath(destination),
-        "stations": descriptions,
+        "stations": expansion.descriptions,
         "warnings": warnings,
     }
 

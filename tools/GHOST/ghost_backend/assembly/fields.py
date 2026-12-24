@@ -315,6 +315,7 @@ def _decode_grim_fields(d, path):
 def _load_grim_sample(path, frequency, azimuth, elevation, cancel_check=lambda: False):
     """Decode one exact sample without allocating the full response arrays.
 
+    ``azimuth`` None reads every stored azimuth of that elevation and frequency.
     Numeric field gaps are streamed in chunks of at most 256 KiB, for both C
     and Fortran storage. Field normalization and consistency checks are the
     same as the Assembly whole-grid loader. The sealed plan validates the
@@ -340,11 +341,16 @@ def _load_grim_sample(path, frequency, azimuth, elevation, cancel_check=lambda: 
     original_shape = tuple(len(axis) for axis in axes.values()) + (len(pols),)
     fixed = []
     for key, value in zip(axes, (azimuth, elevation, frequency)):
+        if value is None:
+            fixed.append(np.arange(len(axes[key])))
+            continue
         match = np.flatnonzero(np.isclose(axes[key], value, rtol=0, atol=1e-10))
         if len(match) != 1:
             raise ValueError("Inspector requires an exact stored body azimuth/elevation/frequency sample.")
-        fixed.append(int(match[0]))
+        fixed.append(match)
         d[key] = axes[key][match]
+    wanted = np.ix_(*fixed, np.arange(len(pols)))
+    result_shape = tuple(len(index) for index in fixed) + (len(pols),)
     with zipfile.ZipFile(path) as archive:
         for field in fields:
             check_cancelled()
@@ -359,21 +365,23 @@ def _load_grim_sample(path, frequency, azimuth, elevation, cancel_check=lambda: 
                 if shape != original_shape or dtype.kind not in allowed:
                     raise ValueError(f"Body {field} array does not match its numeric axes.")
                 start = stream.tell()
-                positions = [(start + int(np.ravel_multi_index(tuple(fixed) + (channel,), shape,
-                              order="F" if fortran else "C")) * dtype.itemsize, channel)
-                             for channel in range(len(pols))]
-                values = np.empty(len(pols), dtype=dtype if field == "rcs_complex" else float)
-                for offset, channel in sorted(positions):
+                positions = np.ravel_multi_index(
+                    np.broadcast_arrays(*wanted), shape, order="F" if fortran else "C").ravel()
+                order = np.argsort(positions)
+                values = np.empty(len(positions), dtype=dtype if field == "rcs_complex" else float)
+                # Neighbors in the file are read together.
+                for run in np.split(order, np.flatnonzero(np.diff(positions[order]) != 1) + 1):
                     check_cancelled()
+                    offset = start + int(positions[run[0]]) * dtype.itemsize
                     while stream.tell() < offset:
                         check_cancelled()
                         if not stream.read(min(262144, offset - stream.tell())):
                             raise ValueError("Truncated body response.")
-                    raw = stream.read(dtype.itemsize)
-                    if len(raw) != dtype.itemsize:
+                    raw = stream.read(len(run) * dtype.itemsize)
+                    if len(raw) != len(run) * dtype.itemsize:
                         raise ValueError("Truncated body response.")
-                    values[channel] = np.frombuffer(raw, dtype=dtype, count=1)[0]
-                d[field] = values.reshape(1, 1, 1, -1)
+                    values[run] = np.frombuffer(raw, dtype=dtype)
+                d[field] = values.reshape(result_shape)
     check_cancelled()
     return _decode_grim_fields(d, path)
 
@@ -436,6 +444,16 @@ def declares_v_up_basis(metadata, label):
     return (basis or _units_polarization_basis(metadata, label)) == V_UP_POLARIZATION_BASIS
 
 
+def two_bases_note(payload, label):
+    """What to know about a body that states two opposite V/H bases, or ""."""
+    if (declares_v_up_basis(payload, label)
+            or _units_polarization_basis(payload, label) != V_UP_POLARIZATION_BASIS):
+        return ""
+    return (f"{label}: states two V/H bases with opposite V directions; its "
+            "polarization_basis tag was used, so the sign of VH and HV is "
+            "unverified. Rebuild it from its sources if cross-pol matters.")
+
+
 def in_assembly_polarization_basis(payload, label):
     """Return a body payload whose cross-pol sign matches Assembly's V/H basis.
 
@@ -444,13 +462,10 @@ def in_assembly_polarization_basis(payload, label):
     returned unchanged, including untagged ones: nothing is guessed.
     """
     if not declares_v_up_basis(payload, label):
-        if _units_polarization_basis(payload, label) == V_UP_POLARIZATION_BASIS:
+        note = two_bases_note(payload, label)
+        if note:
             payload = dict(payload)
-            _record_metadata_advisory(
-                payload,
-                f"{label}: states two V/H bases with opposite V directions; its "
-                "polarization_basis tag was used, so the sign of VH and HV is "
-                "unverified. Rebuild it from its sources if cross-pol matters.")
+            _record_metadata_advisory(payload, note)
         return payload
     result = dict(payload)
     cross = [index for index, value in enumerate(np.asarray(payload["polarizations"]).ravel())
@@ -513,13 +528,16 @@ def require_current_2d_amplitude(metadata, label):
             _record_metadata_advisory(metadata, f"{label}: amplitude_version={version!r}; using supplied complex samples without a solver-version correction.")
 
 
-def _record_metadata_advisory(metadata, message):
+def metadata_advisories(metadata):
     try:
         entries = json.loads(str(np.asarray(metadata.get("metadata_advisories_json", "[]")).item()))
-        if not isinstance(entries, list):
-            entries = []
     except (ValueError, TypeError):
         entries = []
+    return entries if isinstance(entries, list) else []
+
+
+def _record_metadata_advisory(metadata, message):
+    entries = metadata_advisories(metadata)
     if message not in entries:
         entries.append(message)
     metadata["metadata_advisories_json"] = np.asarray(json.dumps(entries))
@@ -1248,23 +1266,26 @@ def line_slant_advisories(payload, dataset_id, requested_ghz, maximum_slant_deg,
     angle = min(slant, float(limits[index]))
     if angle < 1.0:
         return [f"{name}: looks reach {maximum_slant_deg:.0f} deg from broadside to the "
-                "line, where a small bare-metal feature reads too strong. The file holds "
-                "no lower frequency, so this can be neither estimated nor corrected."]
+                "line, where a small bare-metal feature reads too strong. The file holds no "
+                "lower frequency to tell by how much, or to correct it. Solving the feature down "
+                f"to {requested[0] * math.cos(math.radians(slant)):.3g} GHz would allow both."]
     lower = requested[index] * math.cos(math.radians(angle))
-    change = 0.0
-    for table in tables:
+    change, channel = 0.0, ""
+    for key, table in zip(tab["tables"], tables):
         full, reduced = (
             np.sqrt(np.mean([np.interp(frequency, stored, np.abs(row)) ** 2 for row in table]))
             for frequency in (requested[index], lower))
         if full > 0.0 and reduced > 0.0:
             ratio = 20.0 * math.log10(full / reduced)
-            change = ratio if abs(ratio) > abs(change) else change
+            if abs(ratio) > abs(change):
+                change, channel = ratio, key
     if abs(change) < 1.0:
         return []
     return [f"{name}: looks reach {maximum_slant_deg:.0f} deg from broadside to the line and "
-            f"slant correction is off. If the feature is bare metal, it reads about "
+            f"are not corrected for that. If the feature is bare metal, it reads about "
             f"{abs(change):.1f} dB too {'strong' if change > 0 else 'weak'} at {angle:.0f} "
-            "deg. Turn on slant correction in its response model for bare-metal features."]
+            f"deg in {channel}, where the error is largest, and Correct slanted looks under "
+            "its Response model should be on."]
 
 
 def tag_as_delta(path: 'str', *, source_2d_grim: 'Optional[str]' = None) -> 'str':
@@ -2415,6 +2436,10 @@ def load_body_grim(
 # Corners further off square than this carry a warning: their double bounce is
 # weak enough that the returns this model leaves out are no longer small.
 _CORNER_SQUARE_LIMIT_DEG = 5.0
+# So does a corner whose face width in wavelengths times sin(2 * angle error) is
+# larger than this. At 1.41 the two edges of the reflected beam cancel along the
+# bisector, and the returns this model leaves out are all that remains.
+_CORNER_BEAM_LIMIT = 1.1
 
 
 def corner_amplitude(fold, n_wing, n_body, face_width: 'float',
@@ -2454,12 +2479,14 @@ def corner_amplitude(fold, n_wing, n_body, face_width: 'float',
     equal. 3-D solves of finite corners agree with the first in both places,
     fading out over the last degrees before a look is edge-on to a face.
 
-    Certified 2-D solves of two-face PEC corners (faces of 3 to 10 wavelengths,
-    looks within 25 deg of the bisector) agree with this plus the faces' own
-    single bounce within about 2 dB up to 5 deg off square. Further off square
-    the double bounce fades, and edge diffraction and third bounces, which are
-    NOT modeled, are comparable with it; the result then carries a warning. The
-    faces are flat, so a curved body returns less than this.
+    2-D solves of two-face PEC corners (faces of 2 to 20 wavelengths, looks
+    within 25 deg of the bisector) agree with this plus the faces' own single
+    bounce within about 3 dB, for corners up to 5 deg off square whose face width
+    in wavelengths times sin(2 * angle error) stays below 1.1. That is 6
+    wavelengths at 5 deg and 15 at 2 deg. Beyond either limit the double bounce
+    fades, and edge diffraction and third bounces, which are NOT modeled, are
+    comparable with it: errors of 10 dB and more are common, and the result
+    carries a warning. The faces are flat, so a curved body returns less.
 
     ``fold``       (2,3) endpoints or (n,2,3) segments of the root/fold line.
     ``n_wing``     outward wing face normal (3,).
@@ -2542,7 +2569,8 @@ def corner_amplitude(fold, n_wing, n_body, face_width: 'float',
             "undefined.")
     bisector = bisector / bisector_norm
 
-    k = 2.0 * math.pi * frequency_ghz * 1e9 / C0
+    wavelength = C0 / (frequency_ghz * 1e9)
+    k = 2.0 * math.pi / wavelength
     dirs = np.atleast_2d(np.asarray(directions, float))
     if (dirs.ndim != 2 or dirs.shape[1:] != (3,) or len(dirs) == 0
             or not np.all(np.isfinite(dirs))):
@@ -2629,6 +2657,14 @@ def corner_amplitude(fold, n_wing, n_body, face_width: 'float',
             f"the corner opens to {90.0 + off_square:.0f} deg, {abs(off_square):.0f} "
             "deg off square. Its double bounce is weak, and the edge diffraction "
             "and third bounces that are not modeled may be as strong.")
+    elif (face_width / wavelength * abs(math.sin(2.0 * math.radians(off_square)))
+          > _CORNER_BEAM_LIMIT):
+        warnings.append(
+            f"at {frequency_ghz:g} GHz its faces are {face_width / wavelength:.0f} "
+            f"wavelengths wide, too wide for a corner {abs(off_square):.2g} deg off "
+            "square: most of the double bounce cancels, and the edge diffraction and "
+            "third bounces that are not modeled may be as strong. Errors of 10 dB and "
+            "more are possible.")
     if warnings:
         F["warning"] = " ".join(warnings)
     return F
@@ -3602,7 +3638,7 @@ def sum_features(bor_result: 'Dict[str, Any]',
         _component_progress(f"Placed point {point_label}", 0, 1)
 
     if component_total == 0:
-        _report_progress(progress_callback, 1, 1, "No placed features")
+        _report_progress(progress_callback, 1, 1, "Body")
 
     _check_cancel(cancel_check)
     combined_features = [feature_total] if stream_features else feats
@@ -4261,6 +4297,7 @@ def export_radar_grim(out_path: 'str', *,
                       psi_te_deg: 'Optional[float]' = None,
                       corners: 'Sequence[Dict[str, Any]]' = (),
                       points: 'Sequence[Dict[str, Any]]' = (),
+                      wings=(),
                       occluder=None,
                       source_path: 'str' = "", history: 'str' = "",
                       assembly_response_role: 'str' = "",
@@ -4343,8 +4380,11 @@ def export_radar_grim(out_path: 'str', *,
     point_shadow_start = 0
     line_shadow_start = point_shadow_weight
     shadow_progress_offset = point_shadow_weight + line_shadow_weight
+    # A wing's 2-D section solves usually outweigh the placed features.
+    wing_weight = 4 * frequency_weight if wings else 0
+    step_weight = frequency_weight + wing_weight
     field_progress_total = max(
-        1, (len(freqs) * frequency_weight) + shadow_progress_offset
+        1, (len(freqs) * step_weight) + shadow_progress_offset
     )
     point_visibility = None
     if has_point_shadow:
@@ -4437,7 +4477,7 @@ def export_radar_grim(out_path: 'str', *,
             ))
             _report_progress(
                 progress_callback,
-                shadow_progress_offset + _fi * frequency_weight + local,
+                shadow_progress_offset + _fi * step_weight + local,
                 field_progress_total,
                 f"{_f:g} GHz - {message}",
             )
@@ -4457,6 +4497,19 @@ def export_radar_grim(out_path: 'str', *,
         S[:, 1, 1] = res["amp_hh"]
         S[:, 0, 1] = res["amp_vh"]
         S[:, 1, 0] = res["amp_vh"]
+        for wi, wing in enumerate(wings):
+            def wing_progress(done, message, *, _start=(
+                    shadow_progress_offset + fi * step_weight + frequency_weight),
+                    _wi=wi, _steps=wing.step_count):
+                fraction = (_wi + done / max(1, _steps)) / len(wings)
+                _report_progress(progress_callback, _start + int(wing_weight * fraction),
+                                 field_progress_total, message)
+            field = wing.field(float(f), occluder=occluder,
+                               cancel_check=cancel_check, report=wing_progress)
+            S[:, 0, 0] += field["F_vv"]
+            S[:, 1, 1] += field["F_hh"]
+            S[:, 0, 1] += field["F_vh"]
+            S[:, 1, 0] += field["F_vh"]
         Sr = np.einsum("nai,nab,nbj->nij", Mf, S, Mf)
         vv = Sr[:, 0, 0].reshape(len(az), len(el))
         hh = Sr[:, 1, 1].reshape(len(az), len(el))
@@ -4466,7 +4519,7 @@ def export_radar_grim(out_path: 'str', *,
         amp[:, :, fi, 2] = vh
         _report_progress(
             progress_callback,
-            shadow_progress_offset + (fi + 1) * frequency_weight,
+            shadow_progress_offset + (fi + 1) * step_weight,
             field_progress_total,
             f"Completed {float(f):g} GHz",
         )
@@ -4840,8 +4893,9 @@ def _validate_declared_coherent_base(
     return candidate
 
 
-def _canonical_3d_channel_indices(polarizations, label, *, require_all=True):
+def _canonical_3d_channel_indices(polarizations, label, *, cross_pol=True):
     """Return radar order, retaining both measured cross-pols when present.
+    VV and HH are required, and VH or HV too unless ``cross_pol`` is False.
 
     A single HV channel represents reciprocal VH as before. Four-channel
     solver exports carry independent HV/VH samples, neither of which may be
@@ -4867,15 +4921,13 @@ def _canonical_3d_channel_indices(polarizations, label, *, require_all=True):
                 f"{label}: duplicate polarization alias for {canonical}."
             )
         indices[canonical] = index
-    required = {"VV", "HH", "VH"}
-    if require_all and not required.issubset(indices):
+    required = {"VV", "HH", "VH"} if cross_pol else {"VV", "HH"}
+    if not required.issubset(indices):
         raise ValueError(
-            f"{label}: require VV, HH, and VH/HV; got "
+            f"{label}: require {'VV, HH, and VH/HV' if cross_pol else 'VV and HH'}; got "
             f"{[str(value) for value in np.asarray(polarizations).ravel()]}."
         )
     channels = [channel for channel in ("VV", "HH", "VH", "HV") if channel in indices]
-    if not channels:
-        raise ValueError(f"{label}: no usable radar polarization channels.")
     return channels, [indices[channel] for channel in channels]
 
 
@@ -4885,7 +4937,7 @@ def assembly_response_physics_sha256(
     """Hash one physical radar response independent of ZIP packaging/history."""
 
     channels, order = _canonical_3d_channel_indices(
-        payload["polarizations"], label, require_all=True
+        payload["polarizations"], label, cross_pol=False
     )
     amplitude = payload.get("_amp")
     if amplitude is None:
@@ -5617,6 +5669,7 @@ def add_features_to_monostatic_grim(
     placements: 'Sequence[Dict[str, Any]]' = (),
     points: 'Sequence[Dict[str, Any]]' = (),
     corners: 'Sequence[Dict[str, Any]]' = (),
+    wings=(),
     occluder=None,
     radar_grid: 'Optional[Dict[str, Any]]' = None,
     surface_normal_fn=None,
@@ -5804,7 +5857,7 @@ def add_features_to_monostatic_grim(
         angles, _ = recorded
         check_line_expansion_attitude(angles, radar_grid or {}, label)
         grid.update(angles)
-    elif "line_expansion_provenance_json" in base_payload and (placements or points or corners):
+    elif "line_expansion_provenance_json" in base_payload and (placements or points or corners or wings):
         _record_metadata_advisory(validated_base, _LEGACY_EXPANSION_ATTITUDE_WARNING)
     base_payload, grid = exact_assembly_subset(base_payload, grid)
     validated_base, _ = exact_assembly_subset(validated_base, grid)
@@ -5821,7 +5874,8 @@ def add_features_to_monostatic_grim(
 
         load_body_grim(base)
         profile = load_body_profile_grim(
-            base, require_feature_surface=bool(placements or points or corners))
+            base, require_feature_surface=bool(
+                placements or points or corners or (wings and occluder is not None)))
 
     def placement_phase(item):
         convention = getattr(item.get("delta"), "convention", NATIVE_2D_B)
@@ -5855,6 +5909,7 @@ def add_features_to_monostatic_grim(
         "line_feature_count": int(len(placements)),
         "compact_feature_count": int(len(points)),
         "corner_estimate_count": int(len(corners)),
+        "wing_count": int(len(wings)),
         "line_phase_mapping_deg": {
             "TM": uniform_line_setting("psi_tm_deg", default_tm),
             "TE": uniform_line_setting("psi_te_deg", default_te),
@@ -5987,6 +6042,7 @@ def add_features_to_monostatic_grim(
             placements=placements,
             points=points,
             corners=corners,
+            wings=wings,
             generatrix=profile,
             normal_fn=surface_normal_fn,
             occluder=occluder,
@@ -6018,7 +6074,8 @@ def add_features_to_monostatic_grim(
                     "grid."
                 )
         base_channels, base_order = _canonical_3d_channel_indices(
-            base_payload["polarizations"], label, require_all=True
+            base_payload["polarizations"], label,
+            cross_pol=bool(placements or points or corners)
         )
         component_channels, component_order = _canonical_3d_channel_indices(
             component["polarizations"], "placed feature field"

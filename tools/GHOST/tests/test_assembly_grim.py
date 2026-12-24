@@ -2,11 +2,18 @@
 
 Skipped where GRIM or Qt is not installed beside GHOST.
 """
+import contextlib
+import io
+import json
 import os
 from pathlib import Path
+import shutil
 import sys
 import tempfile
+import threading
+import time
 import unittest
+from unittest import mock
 
 import numpy as np
 
@@ -15,25 +22,41 @@ _ROOT = Path(__file__).resolve().parents[3]
 if (_ROOT / "GRIM_Backend").is_dir() and str(_ROOT) not in sys.path:
     sys.path.append(str(_ROOT))
 try:
-    from PySide6.QtWidgets import QApplication
-    from GRIM_Backend.assembly import tree
+    from PySide6.QtCore import QObject, Qt
+    from PySide6.QtWidgets import QApplication, QMessageBox
+    from GRIM_Backend.assembly import (
+        headless, interference, panel as panel_module, placement_editor, response_comparison, tree,
+    )
     from GRIM_Backend.assembly.headless import run_recipe
     from GRIM_Backend.assembly.model import (
         FEATURE_RECIPE_VERSION, FeatureAssemblyFormModel, coerce_feature_workflow,
+        format_study_samples, parse_study_samples, preflight_base_grim,
     )
     from GRIM_Backend.assembly.recipe import (
         read_feature_assembly_recipe, write_feature_assembly_recipe,
     )
+    from GRIM_Backend.assembly.response_comparison import (
+        WHOLE, ResponseComparison, range_statistics, within_angles,
+    )
     from GRIM_Backend.assembly.values import FeatureAssemblyValues
+    from GRIM_Backend.assembly.wings import (
+        format_vector, normalize_wings, parse_vector, wing_problem,
+    )
+    from GRIM_Backend.assembly.workspace import feature_preview_group_id
     from GRIM_Backend.datasets.grid import RcsGrid
 except ImportError as error:
     raise unittest.SkipTest(f"GRIM with Qt is not available: {error}")
 
-from tests.test_assembly_features import BuildFiles, amplitude, as_conic, load
+from tests.test_assembly_features import (
+    BuildFiles, amplitude, as_conic, load, write_line_response, write_lines,
+)
 from ghost_backend.assembly import fields, workflow
+from ghost_backend.assembly.expand_wing_sections import expand_wing_sections
 
 UNITS = dict(azimuth="deg", elevation="deg", frequency="GHz",
              rcs_linear_quantity="sigma_3d", rcs_log_unit="dBsm")
+WING_GEO = ("title: w\nsegment: loop\nproperties: 2 -20 0 0 0\n"
+            "-0.06 0 0 0.008\n0 0.008 0.06 0\n0.06 0 0 -0.008\n0 -0.008 -0.06 0\n")
 UP, DOWN = "grim_conic_spherical_vh_v1", "earth V/H"
 
 
@@ -319,6 +342,56 @@ class SavedFiles(BuildFiles):
         with self.assertRaisesRegex(ValueError, "seam"):
             run_recipe(path)
 
+    def test_a_console_that_lacks_a_letter_does_not_end_a_run(self):
+        self.body("body.grim", [0.0])
+        (self.dir / "lines.csv").write_text(
+            (self.dir / "lines.csv").read_text(encoding="utf-8").replace("side", "fl\u00fcgel \u03bb"), encoding="utf-8")
+        path = write_feature_assembly_recipe(FeatureAssemblyValues(
+            base_grim=str(self.dir / "body.grim"), output_grim=str(self.dir / "v.grim"),
+            coordinate_units="meters", surface_mesh=str(self.dir / "box.stl"), surface_units="meters",
+            line_locations_csv=str(self.dir / "lines.csv"),
+            line_datasets={"seam": str(self.dir / "seam.grim")}, excluded_line_ids={"other \u03bb"}),
+            self.dir / "study.assembly.json", name="study", variant="a")
+        console = io.TextIOWrapper(io.BytesIO(), encoding="cp1252", write_through=True)
+        with contextlib.redirect_stdout(console):
+            status = headless.main(["--quiet", "run", str(path), "--acknowledge-warnings"])
+        self.assertEqual(status, 0)
+        self.assertIn(rb"stale line exclusion(s): other \u03bb", console.buffer.getvalue())
+        self.assertTrue((self.dir / "v.grim").is_file())
+
+    def test_a_damaged_body_file_is_reported(self):
+        whole = Path(self.body("body.grim", [0.0])).read_bytes()
+        name = whole.index(b"azimuths.npy")
+        start = name + len(b"azimuths.npy") + int.from_bytes(whole[name - 2:name], "little")
+        listed = whole.rindex(b"azimuths.npy") - 46
+        for number, (place, damage) in enumerate((
+                (start, b"\xff" * 20),  # samples that can't be unpacked
+                (listed + 10, b"\x63\x00"))):  # packed in a way that Python doesn't know
+            with self.subTest(place=place):
+                path = self.dir / f"damaged{number}.grim"
+                path.write_bytes(whole[:place] + damage + whole[place + len(damage):])
+                found = preflight_base_grim(str(path))
+                self.assertIn("Invalid GRIM container", found.summary)
+
+    def test_a_command_line_run_names_a_part_that_is_built_again(self):
+        self.body("body.grim", [0.0])
+        path = write_feature_assembly_recipe(FeatureAssemblyValues(
+            base_grim=str(self.dir / "body.grim"), output_grim=str(self.dir / "v.grim"),
+            coordinate_units="meters", surface_mesh=str(self.dir / "box.stl"), surface_units="meters",
+            line_locations_csv=str(self.dir / "lines.csv"),
+            line_datasets={"seam": str(self.dir / "seam.grim")}, excluded_line_ids={"side"}),
+            self.dir / "study.assembly.json", name="study", variant="a")
+        rows = self.dir / "lines.csv"
+        for renamed in (False, True):
+            if renamed:
+                rows.write_text(rows.read_text().replace("side", "flank"))
+            for command in (["validate"], ["--json", "validate"], ["run"], ["--json", "run"]):
+                said = io.StringIO()
+                with contextlib.redirect_stdout(said):
+                    status = headless.main(["--quiet", *command, str(path)] + ["--acknowledge-warnings"] * ("run" in command))
+                self.assertEqual(status, 0)
+                self.assertEqual("stale line exclusion(s): side" in said.getvalue(), renamed, command)
+
 
 class Panel(unittest.TestCase):
     def test_slant_correction_checkbox(self):
@@ -354,6 +427,1127 @@ class Panel(unittest.TestCase):
         panel.nose_azimuth.setText("north")
         with self.assertRaisesRegex(ValueError, "Nose azimuth"):
             panel._pull_values()
+
+
+class WingRecipes(BuildFiles):
+    """Wings travel in the recipe and run without the GUI."""
+
+    def setUp(self):
+        super().setUp()
+        (self.dir / "wing.geo").write_text(WING_GEO)
+        self.wing = dict(name="Main wing", mirror=True, geometry_units="meters",
+                         sections=[dict(geometry="wing.geo", root=[0.22, -0.02, 0], tip=[0.4, -0.05, 0],
+                                        normal=[0, 0, 1])])
+        self.base = self.body("body.grim", np.arange(0.0, 360.0, 30.0))
+
+    def values(self, **options):
+        return FeatureAssemblyValues(**{**dict(
+            base_dir=str(self.dir), base_grim="body.grim", output_grim="out.grim",
+            coordinate_units="meters", surface_mesh="box.stl", surface_units="meters", shadow=True,
+            line_locations_csv="lines.csv", line_datasets={"seam": "seam.grim"},
+            wings=normalize_wings([self.wing])), **options})
+
+    def save(self, values, name="study.assembly.json"):
+        return write_feature_assembly_recipe(values, self.dir / name, name="study", variant="a")
+
+    def test_recipe_builds_body_features_and_wings_together(self):
+        path = self.save(self.values())
+        loaded = read_feature_assembly_recipe(path)
+        self.assertEqual(loaded.source_warnings, ())
+        self.assertEqual(loaded.values.wings[0]["sections"][0]["geometry"], str(self.dir / "wing.geo"))
+        built = run_recipe(path, service=workflow)
+        plan = self.plan(self.base, "direct.grim", wings=[self.wing], base_dir=str(self.dir))
+        workflow.execute_feature_assembly(plan)
+        np.testing.assert_array_equal(amplitude(load(built.output_path)),
+                                      amplitude(load(plan.output_path)))
+        # A recipe that holds its own angle step loads, and the step is picked anyway.
+        payload = json.loads(path.read_text())
+        self.assertNotIn("section_angle_step_deg", payload["values"]["wings"][0])
+        payload["values"]["wings"][0]["section_angle_step_deg"] = 60.0
+        path.write_text(json.dumps(payload))
+        self.assertEqual(read_feature_assembly_recipe(path).values.wings, loaded.values.wings)
+        # A recipe from before wings still loads.
+        payload["version"] = 8
+        del payload["values"]["wings"]
+        path.write_text(json.dumps(payload))
+        self.assertEqual(read_feature_assembly_recipe(path).values.wings, [])
+
+    def test_wings_without_a_body(self):
+        values = self.values(base_grim="", surface_mesh="", line_locations_csv="", line_datasets={},
+                             study_frequencies_ghz=(1.0, 2.0), study_elevations_deg=(0.0, 20.0))
+        with self.assertRaisesRegex(ValueError, "Enter azimuths"):
+            FeatureAssemblyFormModel(values).validate()
+        values.study_azimuths_deg = (0.0, 30.0, 90.0)
+        built = run_recipe(self.save(values), service=workflow)
+        # The coarse grid is noted; nothing needs a check.
+        self.assertEqual(built.plan.validation_warnings, built.plan.record_notes)
+        self.assertRegex(" ".join(built.plan.record_notes), "0.403 m from the origin")
+        expand_wing_sections(
+            self.wing["sections"], output_grim=str(self.dir / "apart.grim"), coordinate_units="meters",
+            geometry_units="meters", mirror=True, section_angle_step_deg=None, base_dir=str(self.dir),
+            frequencies_ghz=[1.0, 2.0], azimuths_deg=[0.0, 30.0, 90.0], elevations_deg=[0.0, 20.0])
+        np.testing.assert_allclose(amplitude(load(built.output_path)),
+                                   amplitude(load(self.dir / "apart.grim")), atol=1e-12)
+
+    def test_what_a_wing_still_needs(self):
+        wing = normalize_wings([dict(name="Fin")])[0]
+        self.assertIn("add a section to Fin", wing_problem(wing))
+        wing["sections"] = [dict(geometry=str(self.dir / "wing.geo"), root=None, tip=None, normal=None)]
+        self.assertIn("starts and ends", wing_problem(wing))
+        wing["sections"][0].update(root=[0, 0, 0], tip=parse_vector("4, 0 1.5"))
+        self.assertIn("faces", wing_problem(wing))
+        wing["sections"][0]["normal"] = parse_vector("Up")
+        self.assertEqual(wing_problem(wing), "")
+        self.assertEqual(format_vector([0.0, 0.0, 1.0], direction=True), "up")
+        with self.assertRaisesRegex(ValueError, "three numbers"):
+            parse_vector("4, 0")
+        with self.assertRaisesRegex(ValueError, "Two wings"):
+            normalize_wings([dict(name="Fin"), dict(name="fin")])
+
+    def test_only_a_new_output_name_keeps_the_checked_plan(self):
+        values = self.values()
+        model = FeatureAssemblyFormModel(values)
+        model.discover_dataset_ids(workflow)
+        model.prepare_preview(workflow)
+        values.output_grim = "renamed.grim"
+        self.assertTrue(model.validated_plan_is_current(workflow, verify_sources=True))
+        for name, changed in (("surface_mesh", "other.stl"), ("wings", []), ("nose_azimuth_deg", 5.0)):
+            before = getattr(values, name)
+            setattr(values, name, changed)
+            self.assertFalse(model.validated_plan_is_current(workflow), name)
+            setattr(values, name, before)
+        model.assemble_validated(workflow)
+        self.assertTrue((self.dir / "renamed.grim").is_file())
+
+    def test_study_samples(self):
+        for text, expected in (("", None), ("1, 2.5 4", (1.0, 2.5, 4.0)), ("0:1:0.25", (0, 0.25, 0.5, 0.75, 1.0))):
+            samples = parse_study_samples(text)
+            self.assertEqual(samples, expected)
+            self.assertEqual(parse_study_samples(format_study_samples(samples)), samples)
+        self.assertEqual(format_study_samples(parse_study_samples("0:359:1")), "0:359:1")
+        for bad in ("3:1:1", "0:1:0", "0:1", "a:b:c"):
+            with self.assertRaises(ValueError):
+                parse_study_samples(bad)
+
+
+def decibels(power):
+    return 10 * np.log10(power)
+
+
+class RangeStatistics(unittest.TestCase):
+    """The numbers of the Results table."""
+
+    def check(self, found, power, peak_azimuth):
+        self.assertAlmostEqual(found["average"], decibels(np.mean(power)))
+        self.assertAlmostEqual(found["median"], decibels(np.median(power)))
+        self.assertAlmostEqual(found["peak"], decibels(np.max(power)))
+        self.assertEqual(found["peak_azimuth"], peak_azimuth)
+
+    def test_even_grids_give_the_plain_average_and_median(self):
+        azimuths = np.arange(0.0, 360.0, 10.0)
+        power = np.random.default_rng(3).lognormal(size=len(azimuths))
+        power[5] = 90.0
+        self.check(range_statistics(azimuths, power, np.ones(36, bool)), power, 50.0)
+        # The end of a turn stored twice counts once.
+        closed = np.append(azimuths, 360.0), np.append(power, power[0])
+        self.check(range_statistics(*closed, np.ones(37, bool)), power, 50.0)
+        # A part of the turn, through 360 as well, with an odd and an even count.
+        for start, stop, count in ((20.0, 60.0, 5), (315.0, 45.0, 9), (330.0, 45.0, 8), (-45.0, 45.0, 9)):
+            chosen = within_angles(azimuths, start, stop)
+            self.assertEqual(chosen.sum(), count)
+            found = range_statistics(azimuths, power, chosen)
+            self.assertAlmostEqual(found["average"], decibels(np.mean(power[chosen])))
+            self.assertAlmostEqual(found["median"], decibels(np.median(power[chosen])))
+        self.assertTrue(within_angles(azimuths, 0.0, 360.0).all())
+        self.assertEqual(within_angles(azimuths, 20.0, 20.0).sum(), 1)
+
+    def test_uneven_grids_are_weighted_by_angle(self):
+        # 1 m2 from 0 to 10, 3 m2 from 10 to 30, the first part stored finely.
+        azimuths = np.concatenate((np.arange(0.5, 10.0), [15.0, 25.0]))
+        power = np.where(azimuths < 10.0, 1.0, 3.0)
+        found = range_statistics(azimuths, power, np.ones(12, bool))
+        self.assertGreater(found["average"], decibels(2.0))
+        self.assertAlmostEqual(found["median"], decibels(3.0))
+        self.assertAlmostEqual(decibels(np.median(power)), 0.0)
+
+    def test_a_hole_does_not_count(self):
+        # Sectors stored evenly give the plain average, wherever they lie on the turn.
+        sectors = [((0, 60), (300, 355)), ((0, 60), (190, 240)), ((40, 80), (200, 260)), ((0, 90),),
+                   ((10, 20), (90, 100), (200, 210), (300, 310))]
+        for spans in sectors:
+            for turn in (0.0, 180.0):
+                with self.subTest(spans=spans, turn=turn):
+                    azimuths = np.concatenate([np.arange(low, high + 1, 5.0) for low, high in spans])
+                    azimuths = np.sort((azimuths + turn) % 360.0)
+                    power = np.random.default_rng(5).lognormal(size=len(azimuths))
+                    found = range_statistics(azimuths, power, np.ones(len(azimuths), bool))
+                    self.assertAlmostEqual(found["average"], decibels(np.mean(power)))
+                    self.assertAlmostEqual(found["median"], decibels(np.median(power)))
+        # One azimuth on its own counts as much as one of the sector.
+        azimuths, power = np.append(np.arange(0.0, 31.0, 5.0), 180.0), np.append(np.ones(7), 9.0)
+        self.assertAlmostEqual(range_statistics(azimuths, power, np.ones(8, bool))["average"], decibels(2.0))
+
+    def test_a_look_stored_twice_beside_a_hole(self):
+        # A nose sector and the tail look, stored at -180 and at 180 or only once.
+        nose = np.arange(-60.0, 61.0, 5.0)
+        for tail in ([-180.0], [180.0], [-180.0, 180.0]):
+            azimuths = np.sort(np.append(nose, tail))
+            power = np.where(np.abs(azimuths) == 180.0, 100.0, 1.0)
+            found = range_statistics(azimuths, power, np.ones(len(azimuths), bool))
+            self.assertAlmostEqual(found["average"], decibels((25.0 + 100.0) / 26.0))
+            found = range_statistics(azimuths, power, within_angles(azimuths, 135.0, 225.0))
+            self.assertAlmostEqual(found["average"], 20.0)
+        # Two looks close together are a sector of their own.
+        azimuths, power = np.array([10.0, 11.0, 60.0, 61.0]), np.array([1.0, 2.0, 3.0, 6.0])
+        self.check(range_statistics(azimuths, power, np.ones(4, bool)), power, 61.0)
+
+    def test_a_compared_file_counts_where_the_vehicle_was_built(self):
+        app = QApplication.instance() or QApplication([])
+        page = ResponseComparison()
+        self.addCleanup(app.processEvents)
+        self.addCleanup(page.deleteLater)
+
+        def averages(built, stored):
+            curves = [(WHOLE, "Whole vehicle", built, decibels(pattern(built))),
+                      (("variant", "other"), "other", stored, decibels(pattern(stored)))]
+            page._last_result = dict(axes=(built, None, None, None), curves=curves, errors=[])
+            page._collect(True)
+            return [row["statistics"] and row["statistics"]["average"] for row in page._rows]
+
+        def pattern(azimuths):
+            return 10.0 * np.cos(np.radians(azimuths) / 2.0) ** 20 + 0.1
+
+        turn, fine = np.arange(0.0, 360.0, 5.0), np.arange(-180.0, 181.0)
+        near_the_nose = np.unique(np.concatenate((turn, np.arange(0.0, 30.0, 0.5), np.arange(330.0, 360.0, 0.5))))
+        # The same pattern with other azimuths gives the same average.
+        for built, stored in ((turn, near_the_nose), (turn, fine), (np.arange(0.0, 61.0, 5.0), fine),
+                              (np.array([0.0]), fine), (np.array([0.0, 180.0]), fine)):
+            vehicle, other = averages(built, stored)
+            self.assertAlmostEqual(other, vehicle)
+        for step in (0.7, 7.0):
+            vehicle, other = averages(turn, np.arange(0.0, 360.0, step))
+            self.assertAlmostEqual(other, vehicle, delta=0.01)
+        # Looks where the vehicle has none do not count, whatever they hold.
+        vehicle, other = averages(np.arange(90.0, 121.0, 5.0), np.arange(0.0, 360.0, 0.7))
+        self.assertAlmostEqual(other, vehicle, delta=0.2)
+        self.assertIsNone(averages(np.array([0.0]), np.array([10.0, 20.0]))[1])
+
+    def test_unknown_and_empty_samples(self):
+        azimuths, power = np.arange(4.0), np.array([np.nan, 1.0, 3.0, 0.0])
+        found = range_statistics(azimuths, power, np.ones(4, bool))
+        self.assertAlmostEqual(found["average"], decibels(4.0 / 3.0))
+        self.assertIsNone(range_statistics(azimuths, power, np.zeros(4, bool)))
+        nothing = range_statistics(azimuths, np.zeros(4), np.ones(4, bool))
+        self.assertEqual((nothing["peak"], nothing["average"]), (-np.inf, -np.inf))
+
+    def test_the_strongest_parts_of_each_cut_are_drawn(self):
+        app = QApplication.instance() or QApplication([])
+        page = ResponseComparison()
+        self.addCleanup(app.processEvents)
+        self.addCleanup(page.deleteLater)
+        azimuths = np.arange(0.0, 360.0, 45.0)
+
+        def show(**strengths):
+            fields = [(("point", name), np.full(8, value, complex)) for name, value in strengths.items()]
+            power = 4 * np.pi * np.abs(sum(field for _key, field in fields)) ** 2
+            page._show(dict(
+                axes=(azimuths, np.zeros(1), np.ones(1), np.array(["VV"])), selected=(1.0, 0.0, "VV"),
+                curves=[(WHOLE, "Whole vehicle", azimuths, decibels(power))], errors=[],
+                shares=dict(azimuths=azimuths, fields=fields, known=None)))
+            return [row["label"] for row in page._rows[1:]], {row["label"] for row in page._rows[1:] if row["shown"]}
+
+        self.assertEqual(show(a=4, b=3, c=2, d=1), (["a", "b", "c", "d"], {"a", "b", "c"}))
+        self.assertEqual(show(a=1, b=2, c=3, d=4), (["d", "c", "b", "a"], {"b", "c", "d"}))
+        # A tick set by hand stays, whatever the strengths.
+        page.table.item(4, 0).setCheckState(Qt.Checked)
+        page.table.item(1, 0).setCheckState(Qt.Unchecked)
+        self.assertEqual(show(a=1, b=2, c=3, d=4)[1], {"a", "b", "c"})
+        self.assertEqual(show(a=1, b=4, c=2, d=5)[1], {"a", "b", "c"})
+
+
+def slab(low, high):
+    """The top and bottom of a box, as triangles."""
+    (x0, y0, z0), (x1, y1, z1) = low, high
+    faces = [[[x0, y0, z], [x1, y0, z], [x1, y1, z], [x0, y1, z]] for z in (z0, z1)]
+    return np.array([[face[k] for k in corners] for face in faces for corners in ((0, 1, 2), (0, 2, 3))], float)
+
+
+class ScenePicking(unittest.TestCase):
+    """What a click in the 3-D view is on."""
+
+    def test_the_front_triangle_under_the_pointer(self):
+        from GRIM_Backend.assembly.scene_picking import surface_depth
+        near = [[0, 0, 1.0], [10, 0, 1.0], [0, 10, 3.0]]
+        far = [[0, 0, 5.0], [10, 0, 5.0], [0, 10, 5.0]]
+        edge_on = [[0, 0, 0.0], [5, 5, 0.0], [10, 10, 0.0]]
+        for order in ([near, far, edge_on], [far, edge_on, near], [near[::-1], far]):
+            self.assertAlmostEqual(surface_depth(order, (2, 5)), 2.0)
+        self.assertIsNone(surface_depth([near, far], (8, 8)))
+        # Beside a corner counts only where the drawing leaves triangles out.
+        self.assertIsNone(surface_depth([near], (12, 0)))
+        self.assertEqual(surface_depth([near], (12, 0), gap=3.0), 1.0)
+        self.assertIsNone(surface_depth([near], (14, 0), gap=3.0))
+
+    def test_distance_to_a_path(self):
+        from GRIM_Backend.assembly.scene_picking import path_distance
+        path = [[0, 0, 0], [10, 0, 0], [10, 10, 0]]
+        for pointer, distance in (((5, 3), 3), ((13, 5), 3), ((-3, -4), 5), ((10, 0), 0)):
+            self.assertAlmostEqual(path_distance(path, np.array(pointer, float)), distance)
+        self.assertAlmostEqual(path_distance([[1, 1, 0], [1, 1, 0]], np.array([4.0, 5.0])), 5)
+
+    def test_outline_keeps_open_and_sharp_edges(self):
+        from GRIM_Backend.assembly.scene_picking import outline
+
+        def edges(triangles):
+            return {tuple(sorted(map(tuple, np.round(edge, 6)))) for edge in outline(triangles)}
+
+        a, b, c, d = (0.0, 0.0, 0.0), (1.0, 0.0, 0.0), (1.0, 1.0, 0.0), (0.0, 1.0, 0.0)
+        rim = {tuple(sorted(edge)) for edge in ((a, b), (b, c), (c, d), (d, a))}
+        # The diagonal of a flat square goes, whichever way round its corners are.
+        self.assertEqual(edges([(a, b, c), (a, c, d)]), rim)
+        self.assertEqual(edges([(a, b, c), (d, c, a)]), rim)
+        # A thin trailing edge stays: its faces turn back on themselves.
+        above, below = (0.5, 1.0, 0.02), (0.5, 1.0, -0.02)
+        for wedge in ([(a, b, above), (a, b, below)], [(a, b, above), (b, a, below)]):
+            self.assertIn((a, b), edges(wedge))
+        self.assertEqual(len(outline([(a, a, b)])), 0)
+
+    def scene(self, **parts):
+        """A shown workspace with a drawn plan, and pick(point) at a 3-D point."""
+        from types import SimpleNamespace
+        from GRIM_Backend.assembly.scene_picking import on_screen
+        from GRIM_Backend.assembly.workspace import AssemblyWorkspace
+        app = QApplication.instance() or QApplication([])
+        workspace = AssemblyWorkspace()
+        self.addCleanup(app.processEvents)
+        self.addCleanup(workspace.deleteLater)
+        plan = dict(surface_triangles_cad_m=slab((-0.2, -1, -0.1), (0.2, 1, 0.1)), body_profile_rho_z_m=None,
+                    point_locations_cad_m={}, line_paths_cad_m={}, point_placement_ids={},
+                    wing_surfaces_cad_m={}, preview_stage="input")
+        workspace.load_feature_preview(SimpleNamespace(**{**plan, **parts}))
+        canvas = workspace.scene_canvas
+
+        def pick(point, offset=0.0):
+            x, y, _depth = on_screen(canvas.axes, [point])[0]
+            return workspace._part_at(x + offset, y)
+        return workspace, canvas, pick
+
+    def test_what_is_drawn_on_top_is_picked(self):
+        lower, upper = slab((0.3, -0.3, 0), (1, 0.3, 0.01)), slab((0.3, -0.3, 0.6), (1, 0.3, 0.61))
+        across = slab((-1, 0.7, -0.5), (1, 0.8, -0.49))  # passes below the body
+        workspace, canvas, pick = self.scene(
+            wing_surfaces_cad_m={"Lower": lower, "Upper": upper, "Across": across},
+            point_locations_cad_m={"rivet": np.array([[0.6, 0, 0.61], [0.0, 0.3, 0.1]])},
+            point_placement_ids={"rivet": ("r1", "r2")},
+            line_paths_cad_m={"gap": {"left": np.array([[-0.1, -0.9, 0.1], [-0.1, 0.0, 0.1]]),
+                                      "right": np.array([[0.1, -0.9, 0.1], [0.1, 0.0, 0.1]])}})
+        for orthographic in (True, False):
+            canvas.set_projection_mode(orthographic)
+            for elevation, front in ((85, "Upper"), (-85, "Lower")):
+                canvas.axes.view_init(elev=elevation, azim=-90)
+                self.assertEqual(pick([0.8, 0.1, 0.61 if elevation > 0 else 0.0]), ("wing", front, ""))
+                self.assertEqual(pick([0.6, 0, 0.61]), ("point", "rivet", "r1"))
+                self.assertEqual(pick([0.0, 0.3, 0.1]), ("point", "rivet", "r2"))
+                self.assertEqual(pick([0.1, -0.7, 0.1]), ("line", "gap", "right"))
+                self.assertEqual(pick([0.0, -0.8, 0.1]), ("body", "", ""))
+                # Wings are drawn over the body from every side.
+                self.assertEqual(pick([0.0, 0.75, -0.495]), ("wing", "Across", ""))
+                self.assertIsNone(pick([0.9, 0.9, 0.0]))
+        # A click may miss a point by a few pixels, and a hidden part is not there.
+        canvas.axes.view_init(elev=85, azim=-90)
+        reach = 8.0 * canvas.device_pixel_ratio
+        self.assertEqual(pick([0.0, 0.3, 0.1], 0.9 * reach)[0], "point")
+        self.assertEqual(pick([0.0, 0.3, 0.1], 1.1 * reach)[0], "body")
+        workspace.set_group_visible("feature-assembly/wings/Upper", False)
+        self.assertEqual(pick([0.8, 0.1, 0.01]), ("wing", "Lower", ""))
+
+    def test_the_wheel_zooms_about_the_pointer(self):
+        from matplotlib.backend_bases import MouseEvent
+        from GRIM_Backend.assembly.scene_picking import on_screen
+        _workspace, canvas, _pick = self.scene()
+
+        def turn(steps, pointer):
+            canvas.callbacks.process("scroll_event", MouseEvent("scroll_event", canvas, *pointer, step=steps))
+
+        spot = np.mean(canvas._limits(), axis=1) + [0.15, -0.6, 0.0]
+        fitted = canvas._limits()
+        for orthographic in (True, False):
+            canvas.set_projection_mode(orthographic)
+            x, y, _depth = on_screen(canvas.axes, [spot])[0]
+            before = canvas._limits()
+            turn(2, (x, y))
+            now = canvas._limits()
+            np.testing.assert_allclose(np.ptp(now, axis=1), 0.85**2 * np.ptp(before, axis=1), rtol=1e-9)
+            if orthographic:  # there, depth does not move a spot on the screen
+                # (the event itself carries whole pixels)
+                np.testing.assert_allclose(on_screen(canvas.axes, [spot])[0, :2], [x, y], atol=0.5)
+            turn(-2, (x, y))
+            np.testing.assert_allclose(canvas._limits(), before, atol=1e-9)
+        # It stops before the view turns into nothing.
+        for steps, low, high in ((4, 1e-5, 1e-2), (-4, 10, 200)):
+            for _ in range(60):
+                turn(steps, (x, y))
+            self.assertTrue(low < np.ptp(canvas._limits()[1]) < high)
+        # From too far out, for a vehicle that has become smaller, it still gets back.
+        canvas.fit_bounds([[-500, -500, -500], [500, 500, 500]])
+        turn(1, (x, y))
+        self.assertLess(np.ptp(canvas._limits()[1]), 900 * 1.12)
+        canvas.fit_visible()
+        np.testing.assert_allclose(canvas._limits(), fitted)
+        # A trackpad also reports pixels; those are not steps of a wheel.
+        from PySide6.QtCore import QPoint, QPointF
+        from PySide6.QtGui import QWheelEvent
+        middle = QPointF(canvas.rect().center())
+        QApplication.sendEvent(canvas, QWheelEvent(
+            middle, QPointF(canvas.mapToGlobal(middle)), QPoint(0, 60), QPoint(0, 120),
+            Qt.NoButton, Qt.NoModifier, Qt.NoScrollPhase, False))
+        np.testing.assert_allclose(np.ptp(canvas._limits(), axis=1), 0.85 * np.ptp(fitted, axis=1))
+
+    def test_a_drag_simplifies_a_large_body_and_a_click_does_not(self):
+        from matplotlib.backend_bases import MouseEvent
+        z = np.linspace(-1, 1, 101)
+        profile = np.column_stack((0.3 * np.sqrt(1 - z**2), z))
+        _workspace, canvas, _pick = self.scene(
+            surface_triangles_cad_m=None, body_profile_rho_z_m=profile,
+            wing_surfaces_cad_m={"Wing": slab((0.3, -0.3, 0), (1, 0.3, 0.01))})
+        body, clicks = canvas.model.group("feature-assembly/body"), []
+        full = body.display_count
+        self.assertGreater(full, 4000)
+        canvas.clicked.connect(lambda *click: clicks.append(click))
+        middle = np.floor((canvas.axes.bbox.min + canvas.axes.bbox.max) / 2)
+
+        def mouse(kind, moved=0, **options):
+            canvas.callbacks.process(kind, MouseEvent(kind, canvas, middle[0] + moved, middle[1], **options))
+
+        mouse("button_press_event", button=1)
+        mouse("motion_notify_event", 2)
+        self.assertEqual(body.display_count, full)
+        mouse("button_release_event", 2, button=1)
+        self.assertEqual(clicks, [(*middle, False)])
+        mouse("button_press_event", button=1)
+        mouse("motion_notify_event", 40)
+        self.assertEqual(body.display_count, 4000)
+        # Swapping the body in and out leaves the wings on top.
+        drawn = sorted(canvas.axes.collections, key=lambda artist: artist.zorder)
+        self.assertEqual([artist.get_label() for artist in drawn], ["BoR body", "Wing"])
+        mouse("button_release_event", 40, button=1)
+        self.assertEqual((body.display_count, len(clicks)), (full, 1))
+        # The release after a double click is not another click, nor is the right button.
+        mouse("button_press_event", button=1, dblclick=True)
+        mouse("button_release_event", button=1)
+        mouse("button_press_event", button=3)
+        mouse("button_release_event", button=3)
+        self.assertEqual(clicks[1:], [(*middle, True)])
+
+
+class PanelGuidance(BuildFiles):
+    """What the tab says and draws while a vehicle is being put together."""
+
+    def setUp(self):
+        super().setUp()
+        from GRIM_Backend.assembly.panel import FeatureAssemblyPanel
+        from GRIM_Backend.assembly.workspace import AssemblyWorkspace
+
+        self.app = QApplication.instance() or QApplication([])
+        self.workspace, self.panel = AssemblyWorkspace(), FeatureAssemblyPanel()
+        self.workspace.set_feature_controls(self.panel)
+        self.panel.set_service(workflow)
+        self.panel._draft_path = self.dir / "drafts" / "vehicle.assembly.json"
+        self.panel.preview_ready.connect(self.workspace.load_feature_preview)
+        self.panel.preview_stale.connect(self.workspace.mark_preview_stale)
+        self.results = self.workspace.response_comparison
+        self.panel.comparison_ready.connect(self.results.set_outputs)
+        self.addCleanup(self.app.processEvents)
+        self.addCleanup(self.workspace.deleteLater)
+
+    def wait(self, other_thread=lambda: None):
+        end, quiet = time.time() + 30, 0
+        while quiet < 30 and time.time() < end:
+            self.app.processEvents()
+            busy = (self.panel.job_is_running() or self.panel._geometry_preview_timer.isActive()
+                    or self.results._thread is not None or other_thread() is not None)
+            quiet = 0 if busy else quiet + 1
+            time.sleep(0.005)
+
+    def pick(self, picker, path):
+        picker.set_path(str(path))
+        picker.editing_finished.emit()
+        self.wait()
+
+    def units(self, combo, units="meters"):
+        combo.setCurrentIndex(combo.findData(units))
+        self.wait()
+
+    def body_and_mesh(self):
+        self.pick(self.panel.base_picker, self.body("body.grim", np.arange(0.0, 360.0, 30.0)))
+        self.pick(self.panel.surface_picker, self.dir / "box.stl")
+        self.units(self.panel.surface_units)
+
+    def add_wing(self, name="Wing"):
+        """Add a wing and type in its place; return its page."""
+        (self.dir / "wing.geo").write_text(WING_GEO)
+        self.panel.add_wing([str(self.dir / "wing.geo")], name)
+        page = self.panel.wing_page
+        page.geometry_units.setCurrentIndex(page.geometry_units.findData("meters"))
+        page.table.item(0, 1).setText("0.22, -0.02, 0")
+        page.table.item(0, 2).setText("0.4, -0.05, 0")
+        self.wait()
+        return page
+
+    def parts(self):
+        """{(kind, name): (placed, response, used, problem)} as listed."""
+        return {part.key: (part.placed, part.response, part.used, part.problem)
+                for part in self.panel.vehicle_parts()}
+
+    def tick(self, name, state):
+        row = [part.name for part in self.panel.vehicle_parts()].index(name)
+        self.panel.parts_table.item(row, 0).setCheckState(state)
+        self.wait()
+
+    @property
+    def next_step(self): return self.panel.next_step_label.text()
+
+    @property
+    def canvas(self): return self.workspace.scene_canvas
+
+    def test_guides_from_an_empty_tab_to_a_saved_vehicle(self):
+        panel = self.panel
+        self.assertIn("choose the body's response file", self.next_step)
+        self.assertIn("Choose a body", self.canvas.feedback_text)
+        self.pick(panel.base_picker, self.body("body.grim", np.arange(0.0, 360.0, 30.0)))
+        self.assertIn("saves the body alone", self.next_step)
+        self.assertIn("surface mesh", self.canvas.feedback_text)
+        # The seam response sits beside the CSV under the CSV's own name for it.
+        self.pick(panel.line_csv_picker, self.dir / "lines.csv")
+        self.assertEqual(panel.line_mapping.mapping(), {"seam": str(self.dir / "seam.grim")})
+        self.assertIn("seam.grim", panel.status_label.text())
+        self.assertRegex(self.next_step, "2 things left.*surface mesh")
+        self.assertEqual(self.parts()["line", "seam"], ("2 lines", "seam.grim", 2, ""))
+        self.assertIn("2 lines", self.canvas.feedback_text)
+        self.units(panel.coordinate_units)
+        self.assertEqual(self.canvas.display_units, "Meters")
+        self.assertEqual(self.canvas.preview_stage, "input")
+        self.pick(panel.surface_picker, self.dir / "box.stl")
+        self.assertIn("units of the surface mesh", self.next_step)
+        self.units(panel.surface_units)
+        self.assertEqual(self.next_step, "Ready to build.")
+        self.assertTrue(panel.next_step_action.isHidden())
+        # A setting that moves nothing leaves the drawing in place.
+        drawn = set(self.workspace.scene_model.group_ids)
+        panel.normal_tol.setValue(panel.normal_tol.value() + 1.0)
+        self.assertEqual(self.canvas.preview_stage, "input")
+        self.assertEqual(set(self.workspace.scene_model.group_ids), drawn)
+        panel.build_button.click()
+        self.wait()
+        self.assertTrue((self.dir / "body_features.grim").is_file())
+        self.assertIn("Saved body_features.grim", self.next_step)
+        # What can change the result is offered; the rest waits in its own section.
+        self.assertIn("2 things to check", self.next_step)
+        self.assertTrue(panel.next_step_bar.property("todo"))
+        self.assertTrue(panel.validation_warning_ack.isHidden())
+        panel.next_step_action.click()
+        self.assertEqual(panel._selected_part, ("review", ""))
+        listed = panel.validation_warning_label.text()
+        self.assertIn("azimuth 0 is taken as the nose", listed)
+        self.assertIn("lower frequency", listed)
+        self.assertNotIn("No library record", listed)
+        self.assertIn("No library record was found for seam", panel.record_notes_label.text())
+        self.assertFalse(panel.record_notes_section.isHidden())
+        self.assertFalse(panel.record_notes_section.header.isChecked())
+        # Stating the nose settles that one. Without the seam nothing is left.
+        panel.nose_azimuth.setText("0")
+        panel.nose_azimuth.editingFinished.emit()
+        self.wait()
+        self.assertTrue(panel.validation_warning_label.isHidden())
+        with mock.patch.object(QMessageBox, "question", return_value=QMessageBox.Yes):
+            panel.build_button.click()
+            self.wait()
+            self.assertIn("1 thing to check", self.next_step)
+            self.tick("seam", Qt.Unchecked)
+            panel.build_button.click()
+            self.wait()
+        self.assertRegex(self.next_step, "^Done. Saved body_features.grim. Change anything")
+        self.assertFalse(panel.next_step_bar.property("todo"))
+        self.assertTrue(panel.next_step_action.isHidden())
+        self.assertTrue(panel.validation_warning_label.isHidden())
+        self.tick("seam", Qt.Checked)
+        panel.line_mapping.set_path("seam", "")
+        self.assertIn("choose a response file for seam", self.next_step)
+        panel.next_step_action.click()
+        self.assertEqual(panel._selected_part, ("line", "seam"))
+        self.assertEqual(self.parts()["line", "seam"][3], "choose its response file")
+
+    def test_names_fill_in_only_blank_responses_with_one_match(self):
+        panel = self.panel
+        write_lines(self.dir / "two.csv", [
+            ["a", "gap", 1, 0.05, -0.2, 0.1, 0.05, 0.3, 0.1, 0, 0, 1, 0, 0, 1],
+            ["b", "seam", 1, -0.2, 0.1, -0.05, -0.2, 0.3, 0.05, -1, 0, 0, -1, 0, 0]])
+        other = self.dir / "elsewhere"
+        other.mkdir()
+        shutil.copy(self.dir / "seam.grim", other / "seam.grim")
+        panel.set_loaded_dataset_catalog([{"dataset_id": "1", "name": "seam", "path": str(other / "seam.grim")}])
+        self.pick(panel.line_csv_picker, self.dir / "two.csv")
+        self.assertEqual(panel.line_mapping.missing_ids(), ("gap", "seam"))
+        # A later read never fills a choice the user has left blank.
+        shutil.copy(self.dir / "seam.grim", self.dir / "gap.grim")
+        panel.refresh_dataset_ids()
+        self.wait()
+        self.assertEqual(panel.line_mapping.missing_ids(), ("gap", "seam"))
+        panel.line_mapping.set_path("seam", str(other / "seam.grim"))
+        panel.refresh_dataset_ids()
+        self.wait()
+        self.assertEqual(panel.line_mapping.mapping(), {"gap": "", "seam": str(other / "seam.grim")})
+        # With one file of that name left, choosing a CSV fills it in.
+        panel.set_loaded_dataset_catalog([])
+        self.pick(panel.line_csv_picker, self.dir / "lines.csv")
+        self.assertEqual(panel.line_mapping.mapping(), {"seam": str(self.dir / "seam.grim")})
+
+    def test_a_wing_is_one_part_of_the_vehicle(self):
+        panel = self.panel
+        self.body_and_mesh()
+        self.units(panel.coordinate_units)
+        (self.dir / "wing.geo").write_text(WING_GEO)
+        panel.add_wing([str(self.dir / "wing.geo")], "Main wing")
+        self.wait()
+        self.assertIn("starts and ends", self.next_step)
+        self.assertIn("starts and ends", self.parts()["wing", "Main wing"][3])
+        page = self.add_wing("Main wing")  # a second one gets its own name
+        self.assertEqual(panel._selected_part, ("wing", "Main wing 2"))
+        panel.show_part("wing", "Main wing")
+        panel._remove_selected_part()
+        self.wait()
+        self.assertEqual(self.next_step, "Ready to build.")
+        page.mirror.setChecked(True)
+        self.wait()
+        self.assertEqual(self.parts()["wing", "Main wing 2"], ("2", "wing.geo", 2, ""))
+        self.assertIn("right side faces aft", page.orientation_label.text())
+        # The 3-D view shows it in the color of its row.
+        group = feature_preview_group_id("wings", "Main wing 2")
+        self.assertIn(group, self.workspace.scene_model.group_ids)
+        self.assertEqual(self.workspace._part_color("wing", "Main wing 2"),
+                         panel.part_color("wing", "Main wing 2"))
+        # Building adds it to the body exactly as a direct build does.
+        panel.build_button.click()
+        self.wait()
+        self.assertIn("Saved body_features.grim", self.next_step)
+        plan = self.plan(str(self.dir / "body.grim"), "direct.grim",
+                         wings=panel.model.values.wings, line_locations_csv=None, line_datasets={})
+        workflow.execute_feature_assembly(plan)
+        np.testing.assert_array_equal(amplitude(load(self.dir / "body_features.grim")),
+                                      amplitude(load(plan.output_path)))
+        # Left out, it is neither drawn nor built.
+        self.tick("Main wing 2", Qt.Unchecked)
+        self.assertEqual(panel.model.active_wings(), [])
+        self.assertNotIn(group, self.workspace.scene_model.group_ids)
+        self.assertIn("saves the body alone", self.next_step)
+
+    def test_wing_page_keeps_what_is_typed(self):
+        page = self.add_wing("Fin")
+        wing = lambda: self.panel.model.values.wings[0]
+        self.assertEqual(wing()["sections"][0]["root"], [0.22, -0.02, 0.0])
+        page.table.item(0, 1).setText("0.22, oops")
+        self.assertIsNone(wing()["sections"][0]["root"])
+        self.assertEqual(page.table.item(0, 1).text(), "0.22, oops")
+        self.assertIn("three numbers", page.table.item(0, 1).toolTip())
+        self.assertIn("three numbers", self.panel.status_label.text())
+        page.table.item(0, 1).setText("0.22 0 0")
+        self.assertEqual(wing()["sections"][0]["root"], [0.22, 0.0, 0.0])
+        page.table.cellWidget(0, 3).setCurrentText("0, 1, 1")
+        page.table.cellWidget(0, 3).lineEdit().editingFinished.emit()
+        self.assertEqual(wing()["sections"][0]["normal"], [0.0, 1.0, 1.0])
+        page.add_corner_button.click()
+        self.wait()
+        self.assertIn("corner estimate 1 of Fin", self.parts()["wing", "Fin"][3])
+        page.corner_table.selectRow(0)
+        page.remove_corner_button.click()
+        page.name_edit.setText("Rudder")
+        page.name_edit.editingFinished.emit()
+        self.assertEqual(self.panel._selected_part, ("wing", "Rudder"))
+        self.panel.add_wing([str(self.dir / "wing.geo")], "Fin")
+        page.name_edit.setText("rudder")  # taken
+        page.name_edit.editingFinished.emit()
+        self.assertEqual([wing["name"] for wing in self.panel.model.values.wings], ["Rudder", "Fin"])
+        self.assertEqual(page.name_edit.text(), "Fin")
+        self.assertIn("already named", self.panel.status_label.text())
+        self.assertTrue(self.panel.clear_all())
+        self.assertEqual(list(self.parts()), [("body", "")])
+
+    def test_wings_alone_ask_for_frequencies_and_angles(self):
+        panel = self.panel
+        self.add_wing()
+        self.units(panel.coordinate_units)
+        self.assertIn("or enter frequencies and angles", self.next_step)
+        for (key, field), text in zip(panel.study_fields.items(), ("1, 2", "", "0")):
+            field.setText(text)
+            field.editingFinished.emit()
+        self.assertIn("enter the azimuths", self.next_step)
+        panel.next_step_action.click()
+        self.assertEqual(panel._selected_part, ("review", ""))
+        self.assertTrue(panel.study_section.header.isChecked())
+        panel.study_fields["study_azimuths_deg"].setText("0:90:30")
+        panel.study_fields["study_azimuths_deg"].editingFinished.emit()
+        self.pick(panel.output_picker, self.dir / "alone.grim")
+        panel.build_button.click()
+        self.wait()
+        self.assertIn("Saved alone.grim", self.next_step)
+        self.assertEqual(self.parts()["body", ""], ("", "none", None, ""))
+
+        # There is no body to list, or to compare with.
+        self.assertEqual([row[0] for row in self.table()], ["Whole vehicle", "Wing", "All added parts"])
+        self.assertFalse(self.results.show_difference.isEnabled())
+
+    def table(self):
+        """The Results table as text."""
+        table = self.results.table
+        return [[table.item(row, column).text() for column in range(table.columnCount())]
+                for row in range(table.rowCount())]
+
+    def test_results_rank_the_parts_over_the_chosen_angles(self):
+        panel, results = self.panel, self.results
+        self.body_and_mesh()
+        self.pick(panel.line_csv_picker, self.dir / "lines.csv")
+        self.units(panel.coordinate_units)
+        self.add_wing("Main wing")
+        results.ready.connect(lambda: shown.append(True))
+        shown = []
+        with mock.patch.object(QMessageBox, "question", return_value=QMessageBox.Yes):
+            panel.build_button.click()
+            self.wait()
+            built = load(self.dir / "body_features.grim")
+            self.assertEqual(len(shown), 1)
+            self.assertIs(self.workspace.viewer_tabs.currentWidget(), results)
+            rows = {row[0]: row[1:] for row in self.table()}
+            self.assertEqual([row[0] for row in self.table()][0], "Whole vehicle")
+            self.assertEqual(set(rows), {"Whole vehicle", "Body", "Main wing", "seam", "All added parts"})
+            # Another cut and the angles around the nose, by azimuth 0 as nothing else is stated.
+            results.elevation.setCurrentIndex(results.elevation.findData(20.0))
+            self.wait()
+            results.polarization.setCurrentIndex(results.polarization.findData("HH"))
+            self.wait()
+            self.assertEqual([results.sector.itemText(i).split(",")[0] for i in range(results.sector.count())],
+                             ["All angles", "Nose", "Left side", "Tail", "Right side", "Custom"])
+            results.sector.setCurrentIndex(4)
+            self.assertEqual((results.range_from.value(), results.range_to.value()), (225.0, 315.0))
+            results.sector.setCurrentIndex(1)
+            self.assertEqual((results.range_from.value(), results.range_to.value()), (315.0, 45.0))
+            chosen = np.isin(built["azimuths"], (330.0, 0.0, 30.0))
+            cut = (chosen, list(built["elevations"]).index(20.0), 0, list(built["polarizations"]).index("HH"))
+            sigma = lambda path: 4 * np.pi * np.abs(amplitude(load(path))[cut]) ** 2
+            vehicle = sigma(self.dir / "body_features.grim")
+            rows = {row[0]: row[1:] for row in self.table()}
+            self.assertEqual([rows["Whole vehicle"][index] for index in (0, 2, 3)],
+                             [f"{decibels(value):.1f}" for value in (vehicle.max(), vehicle.mean(), np.median(vehicle))])
+            body = sigma(self.dir / "body.grim").mean()
+            self.assertEqual(rows["Body"][2], f"{decibels(body):.1f}")
+            averages = [float(row[3]) for row in self.table()[1:-1]]
+            self.assertEqual(averages, sorted(averages, reverse=True))
+            # What the table says of a part left out is what building without it gives.
+            self.assertAlmostEqual(float(rows["All added parts"][4]), decibels(body / vehicle.mean()), delta=0.051)
+            said = {}
+            for name, sector, angles in (("Main wing", 1, (330.0, 0.0, 30.0)), ("seam", 2, (60.0, 90.0, 120.0))):
+                results.sector.setCurrentIndex(sector)
+                cut = (np.isin(built["azimuths"], angles), *cut[1:])
+                said[name] = (next(row for row in self.table() if row[0] == name)[5], cut,
+                              sigma(self.dir / "body_features.grim").mean())
+            for name, (change, cut, whole) in said.items():
+                self.tick(name, Qt.Unchecked)
+                panel.build_button.click()
+                self.wait()
+                self.assertNotIn(name, [row[0] for row in self.table()])
+                self.tick(name, Qt.Checked)
+                left = sigma(self.dir / "body_features.grim").mean()
+                if name == "seam":  # the body hides the wing from here
+                    self.assertEqual((change, left), ("none left", 0.0))
+                else:
+                    self.assertLess(float(change), -3.0)
+                    self.assertAlmostEqual(float(change), decibels(left / whole), delta=0.051)
+            # The body is listed at the angles that the vehicle was built at.
+            results.sector.setCurrentIndex(0)
+            panel.study_fields["study_azimuths_deg"].setText("240:330:30")
+            panel.study_fields["study_azimuths_deg"].editingFinished.emit()
+            self.wait()
+            panel.build_button.click()
+            self.wait()
+            results.elevation.setCurrentIndex(results.elevation.findData(20.0))
+            self.wait()
+            body = load(self.dir / "body.grim")
+            self.assertEqual(results.polarization.currentText(), "VV")
+            quarter = 4 * np.pi * np.abs(amplitude(body)[8:12, cut[1], 0, 0]) ** 2
+            self.assertGreater(quarter.min(), 0.0)
+            body = next(row for row in self.table() if row[0] == "Body")
+            self.assertEqual([body[index] for index in (1, 3, 4)], [
+                f"{decibels(value):.1f}" for value in (quarter.max(), quarter.mean(), np.median(quarter))])
+        # Typing a range leaves the named ones; a range without angles says so.
+        results.range_from.setValue(31.0)
+        results.range_to.setValue(59.0)
+        self.assertEqual(results.sector.currentText(), "Custom")
+        self.assertEqual(self.table()[0][1], "–")
+        self.assertIn("no angle within this range", results.status.text())
+
+        self.assertTrue(panel.clear_all())
+        self.assertEqual(self.table(), [])
+        self.assertIn("Build the vehicle", results.status.text())
+
+    def test_results_plot_follows_the_ticks_and_the_theme(self):
+        from GRIM_Backend.ui.palette import APPLICATION_PALETTES
+        from matplotlib.backend_bases import MouseEvent
+        from matplotlib.colors import to_hex
+
+        panel, results = self.panel, self.results
+        self.body_and_mesh()
+        self.pick(panel.line_csv_picker, self.dir / "lines.csv")
+        self.units(panel.coordinate_units)
+        self.add_wing("Main wing")
+        panel.build_button.click()
+        self.wait()
+        drawn = lambda: {line.get_label(): line for line in results.axes.lines if line.get_label()[0] != "_"}
+        self.assertEqual(set(drawn()), {"Whole vehicle", "Body", "Main wing", "seam"})
+        names = [row[0] for row in self.table()]
+        results.table.item(names.index("Body"), 0).setCheckState(Qt.Unchecked)
+        self.assertEqual(set(drawn()), {"Whole vehicle", "Main wing", "seam"})
+        results.polarization.setCurrentIndex(1)  # the choice stays for another cut
+        self.wait()
+        self.assertEqual(set(drawn()), {"Whole vehicle", "Main wing", "seam"})
+        for name in ("Dark", "Windows Classic"):
+            palette = APPLICATION_PALETTES[name]
+            self.workspace.apply_application_palette(palette)
+            self.assertEqual(to_hex(results.figure.get_facecolor()), palette["panel_bg"])
+            self.assertEqual(to_hex(results.axes.yaxis.label.get_color()), palette["text"])
+            icon = results.toolbar.actions()[0].icon().pixmap(24, 24).toImage()
+            inks = {icon.pixelColor(x, y).name() for x in range(icon.width()) for y in range(icon.height())
+                    if icon.pixelColor(x, y).alpha() == 255}
+            self.assertEqual(inks, {palette["text"]})
+        # On the dark theme a part has exactly the color of the list.
+        self.workspace.apply_application_palette(APPLICATION_PALETTES["Dark"])
+        self.assertEqual(to_hex(drawn()["Main wing"].get_color()), panel.part_color("wing", "Main wing"))
+        # The pointer reads every drawn curve at the nearest stored angle.
+        line = drawn()["Main wing"]
+        x, y = results.axes.transData.transform((242.0, sum(results.axes.get_ylim()) / 2))
+        results._pointer_moved(MouseEvent("motion_notify_event", results.canvas, x, y))
+        index = list(line.get_xdata()).index(240.0)
+        self.assertIn("<b>240°</b>", results._readout.text())
+        self.assertIn(f"<b>{line.get_ydata()[index]:.1f}</b> Main wing", results._readout.text())
+        # The change from the body has one scale of its own.
+        body = next(row for row in results._rows if row["key"][0] == "body")["db"]
+        whole = drawn()["Whole vehicle"].get_ydata()
+        results.show_difference.setChecked(True)
+        self.assertEqual(set(drawn()), {"Whole vehicle"})
+        known = np.isfinite(body)
+        np.testing.assert_allclose(drawn()["Whole vehicle"].get_ydata()[known], (whole - body)[known], atol=1e-9)
+        self.assertEqual(len(results.figure.axes), 1)
+        results.show_difference.setChecked(False)
+        # Another result joins in, also one that is named like a curve of this one.
+        names = [row[0] for row in self.table()]
+        shutil.copy(self.dir / "body.grim", self.dir / "Whole vehicle.grim")
+        for _again in range(2):
+            with mock.patch("GRIM_Backend.assembly.response_comparison.QFileDialog.getOpenFileName",
+                            return_value=(str(self.dir / "Whole vehicle.grim"), "")):
+                results.add_variant()
+            self.wait()
+        rows = self.table()
+        self.assertEqual([row[0] for row in rows], [*names, "Whole vehicle"])
+        self.assertEqual(rows[-1][1:5], next(row for row in rows if row[0] == "Body")[1:5])
+        self.assertNotEqual(rows[-1][1:5], rows[0][1:5])
+        # Shares that no longer add up to the saved file are not shown.
+        seam, other = load(self.dir / "seam.grim"), 0.5 * np.ones((37, 1))
+        write_line_response(self.dir / "seam.grim", seam["azimuths"], seam["frequencies"], other, other)
+        results.elevation.setCurrentIndex(results.elevation.findData(20.0))
+        self.wait()
+        self.assertIn("has changed since it was built", results.status.text())
+        self.assertEqual({row[0] for row in self.table()}, {"Whole vehicle", "Body", "All added parts"})
+
+    def test_a_second_csv_joins_the_first(self):
+        panel = self.panel
+        self.body_and_mesh()
+        self.units(panel.coordinate_units)
+        self.pick(panel.line_csv_picker, self.dir / "lines.csv")
+        first = [row[0] for row in panel.model.line_instances]
+        self.assertIn("seam.grim", panel.status_label.text())
+        self.assertEqual(self.canvas.preview_stage, "input")  # the message outlives the redraw
+        panel.model.set_feature_instance_enabled("line", first[0], False)
+        more = self.dir / "more"
+        more.mkdir()
+        shutil.copy(self.dir / "seam.grim", more / "gap.grim")
+        write_lines(more / "more.csv", [
+            [first[0], "seam", 1, 0.0, -0.2, 0.1, 0.0, 0.1, 0.1, 0, 0, 1, 0, 0, 1],
+            [first[0], "seam", 2, 0.0, 0.1, 0.1, 0.0, 0.3, 0.1, 0, 0, 1, 0, 0, 1],
+            ["other", "gap", 1, -0.05, -0.2, 0.1, -0.05, 0.3, 0.1, 0, 0, 1, 0, 0, 1]])
+        before = (self.dir / "lines.csv").read_bytes(), (more / "more.csv").read_bytes()
+        panel.add_placement_csv("line", str(more / "more.csv"))
+        self.wait()
+        self.assertEqual([row[0] for row in panel.model.line_instances],
+                         [*first, f"{first[0]}_2", "other"])
+        self.assertEqual(panel.model.values.excluded_line_ids, {first[0]})
+        self.assertEqual(self.parts()["line", "seam"][0], f"{len(first)} of {len(first) + 1} lines")
+        self.assertEqual(self.parts()["line", "gap"], ("1 line", "gap.grim", 2, ""))
+        self.assertIn("gap.grim", panel.status_label.text())
+        self.assertEqual(before, ((self.dir / "lines.csv").read_bytes(), (more / "more.csv").read_bytes()))
+        self.assertEqual(self.next_step, "Ready to build.")
+        self.tick("gap", Qt.Unchecked)
+        self.assertEqual(self.parts()["line", "gap"][2], 0)
+        panel.show_part("line", "gap")
+        panel._remove_selected_part()
+        self.wait()
+        self.assertNotIn(("line", "gap"), self.parts())
+
+    def test_nothing_changes_while_the_vehicle_is_built(self):
+        panel = self.panel
+        self.body_and_mesh()
+        self.units(panel.coordinate_units)
+        self.pick(panel.line_csv_picker, self.dir / "lines.csv")
+        panel.build_button.click()
+        self.assertTrue(panel.job_is_running())
+        self.assertIn("Building", self.next_step)
+        for control in (panel.build_button, panel.add_part_button, panel.remove_part_button):
+            self.assertFalse(control.isEnabled())
+        self.assertTrue(panel.parts_table.isEnabled())
+        panel.parts_table.item(1, 0).setCheckState(Qt.Unchecked)
+        self.assertEqual(self.parts()["line", "seam"][2], 2)
+        self.wait()
+        self.assertIn("Saved body_features.grim", self.next_step)
+        self.assertTrue(panel.add_part_button.isEnabled())
+
+    def click(self, point, twice=False):
+        """Click a point of the vehicle in the 3-D view, as Qt reports it."""
+        from PySide6.QtCore import QPoint
+        from PySide6.QtTest import QTest
+        from GRIM_Backend.assembly.scene_picking import on_screen
+        canvas, ratio = self.canvas, self.canvas.device_pixel_ratio
+        x, y, _depth = on_screen(canvas.axes, [point])[0]
+        spot = QPoint(round(x / ratio), round((canvas.figure.bbox.height - y) / ratio))
+        QTest.mouseClick(canvas, Qt.LeftButton, Qt.NoModifier, spot)
+        if twice:
+            QTest.mouseDClick(canvas, Qt.LeftButton, Qt.NoModifier, spot)
+            QTest.mouseRelease(canvas, Qt.LeftButton, Qt.NoModifier, spot)
+        self.app.processEvents()
+        return self.panel._selected_part
+
+    def test_a_click_in_the_view_selects_the_part(self):
+        panel, canvas, scene = self.panel, self.canvas, self.workspace.scene_model
+        self.workspace.feature_instance_picked.connect(panel.select_feature_instance)
+        panel.feature_instance_selected.connect(self.workspace.focus_feature_instance)
+        self.workspace.resize(1500, 900)
+        self.workspace.show()
+        self.body_and_mesh()
+        self.units(panel.coordinate_units)
+        self.pick(panel.line_csv_picker, self.dir / "lines.csv")
+        page = self.add_wing("Main wing")
+        page.mirror.setChecked(True)
+        self.wait()
+        self.add_wing("Tail")
+        page.table.item(0, 1).setText("0.22, -0.4, 0")
+        page.table.item(0, 2).setText("0.4, -0.45, 0")
+        self.wait()
+        wing = scene.group("feature-assembly/wings/Main%20wing").geometry
+        tail = scene.group("feature-assembly/wings/Tail").geometry
+        seam = scene.group("feature-assembly/lines/seam").geometry
+
+        def marked():
+            return canvas._marked_group if canvas._mark_artist is not None else None
+
+        self.assertEqual(marked(), "feature-assembly/wings/Tail")  # as the parts list has it
+        self.assertEqual(self.click(seam[0].mean(axis=0)), ("line", "seam"))
+        self.assertEqual(marked(), "feature-assembly/lines/seam")
+        self.assertEqual(panel.part_title.text(), "seam")
+        limits = canvas._limits()
+        middles = wing.mean(axis=1)
+        right, left = middles[np.argmax(middles[:, 0])], middles[np.argmin(middles[:, 0])]
+        self.assertEqual(self.click(right), ("wing", "Main wing"))
+        self.assertEqual(page.name_edit.text(), "Main wing")
+        self.assertEqual(marked(), "feature-assembly/wings/Main%20wing")
+        # A place without a part changes nothing, and one click never moves the view.
+        self.assertEqual(self.click(canvas._limits()[:, 1]), ("wing", "Main wing"))
+        np.testing.assert_allclose(canvas._limits(), limits)
+
+        # A value that is still being typed goes to its own wing.
+        page.name_edit.setFocus()
+        page.name_edit.setText("Front wing")
+        page.name_edit.setModified(True)
+        self.assertEqual(self.click(tail.reshape(-1, 3).mean(axis=0)), ("wing", "Tail"))
+        self.wait()
+        self.assertEqual([record["name"] for record in panel.model.values.wings], ["Front wing", "Tail"])
+        self.assertEqual(marked(), "feature-assembly/wings/Tail")
+
+        # A double click zooms to the side that was clicked, and an edit keeps the zoom.
+        for side, sign in ((right, 1), (left, -1)):
+            self.workspace.fit_visible()
+            self.assertEqual(self.click(side, twice=True), ("wing", "Front wing"))
+            zoomed = canvas._limits()
+            self.assertLess(np.ptp(zoomed[0]), 0.7 * np.ptp(limits[0]))
+            self.assertGreater(sign * zoomed[0].mean(), 0.2)
+        reach = scene.group("feature-assembly/wings/Front%20wing").bounds_m[1, 0]
+        page.table.item(0, 2).setText("0.42, -0.05, 0")
+        self.wait()
+        np.testing.assert_allclose(canvas._limits(), zoomed)
+        self.assertGreater(scene.group("feature-assembly/wings/Front%20wing").bounds_m[1, 0], reach + 0.01)
+        self.workspace.fit_visible()
+        fitted = canvas._limits()
+        page.table.item(0, 2).setText("0.52, -0.05, 0")
+        self.wait()
+        self.assertGreater(np.ptp(canvas._limits()[0]), np.ptp(fitted[0]))  # a fitted view keeps fitting
+
+        # One line of a part: a double click marks and frames it.
+        self.workspace.fit_visible()
+        self.click(seam[1].mean(axis=0), twice=True)
+        self.assertIn("feature-assembly/selection", scene.group_ids)
+        self.assertIn("Zoomed to line", self.workspace.lbl_status.text())
+        panel.show_part("wing", "Tail")
+        self.assertNotIn("feature-assembly/selection", scene.group_ids)
+        # The body and the checks have no outline.
+        for part in (("body", ""), ("review", "")):
+            panel.show_part(*part)
+            self.assertIsNone(marked())
+        # A part that is drawn but was just removed is not selected.
+        panel.pick_part("wing", "gone")
+        self.assertEqual(panel._selected_part, ("review", ""))
+
+    def test_the_view_names_the_part_under_a_resting_pointer(self):
+        from GRIM_Backend.assembly.scene_picking import on_screen
+        self.body_and_mesh()
+        self.units(self.panel.coordinate_units)
+        self.pick(self.panel.line_csv_picker, self.dir / "lines.csv")
+        seam = self.workspace.scene_model.group("feature-assembly/lines/seam").geometry
+        names = [self.canvas.describe_at(*on_screen(self.canvas.axes, [path.mean(axis=0)])[0, :2]) for path in seam]
+        self.assertEqual(len(set(names)), len(seam))
+        self.assertTrue(all(name.startswith("seam: ") for name in names), names)
+        self.assertEqual(self.canvas.describe_at(1.0, 1.0), "")
+        # The body's name shows in the tooltip itself, and the view's own help beside it.
+        from PySide6.QtCore import QEvent, QPoint
+        from PySide6.QtGui import QHelpEvent
+        from PySide6.QtWidgets import QToolTip
+        self.workspace.show()
+        self.app.processEvents()
+        x, y, _depth = on_screen(self.canvas.axes, [[0.0, 0.0, 0.0]])[0] / self.canvas.device_pixel_ratio
+        for spot, text in ((QPoint(int(x), int(self.canvas.height() - y)), "Body"), (QPoint(2, 2), "Drag to rotate")):
+            self.app.sendEvent(self.canvas, QHelpEvent(QEvent.ToolTip, spot, self.canvas.mapToGlobal(spot)))
+            self.assertTrue(QToolTip.text().startswith(text), QToolTip.text())
+
+    def test_opening_a_vehicle_shows_all_of_it(self):
+        self.body_and_mesh()
+        fitted = self.canvas._limits()
+        saved = self.dir / "vehicle.assembly.json"
+        self.panel.save_recipe_path(saved)
+        self.canvas.fit_bounds([[0, 0, 0], [0.1, 0.1, 0.1]])
+        self.panel.load_recipe_path(saved)
+        self.wait()
+        np.testing.assert_allclose(self.canvas._limits(), fitted)
+
+    def test_opening_a_vehicle_leaves_the_last_one_behind(self):
+        self.body_and_mesh()
+        saved = self.dir / "second.assembly.json"
+        self.pick(self.panel.output_picker, self.dir / "second.grim")
+        self.panel.save_recipe_path(saved)
+        self.pick(self.panel.output_picker, self.dir / "first.grim")
+        with mock.patch.object(QMessageBox, "question", return_value=QMessageBox.Yes):
+            for _again in range(2):  # Building the same vehicle twice replaces it.
+                self.panel.build_button.click()
+                self.wait()
+                self.assertIn("Saved first.grim", self.next_step)
+                self.assertNotIn("changed", self.panel.status_label.text())
+        self.assertIs(self.workspace.viewer_tabs.currentWidget(), self.results)
+        self.assertTrue(self.table())
+        self.panel.load_recipe_path(saved)
+        self.wait()
+        self.assertEqual(self.table(), [])
+        self.assertIs(self.workspace.viewer_tabs.currentWidget(), self.canvas)
+        self.panel.preview_button.click()
+        self.wait()
+        self.assertRegex(self.next_step, "^Placements checked")
+        self.assertFalse((self.dir / "second.grim").exists())
+
+    def test_a_body_without_cross_pol_is_said_before_the_build(self):
+        panel = self.panel
+        for channels, says in ((["VV"], "It also needs HH"), (["VV", "HH"], "saves the body alone")):
+            def keep(payload):
+                for key in ("rcs_amp_real", "rcs_amp_imag", "rcs_power", "rcs_phase"):
+                    payload[key] = payload[key][..., :len(channels)]
+                payload["polarizations"] = np.array(channels)
+                for key in ("polarization_alias_primary", "polarization_aliases_json"):
+                    payload.pop(key, None)
+
+            name = "_".join(channels) + ".grim"
+            self.pick(panel.base_picker, self.rewrite(self.body("body.grim", [0.0, 90.0]), name, keep))
+            self.assertIn(says, self.next_step)
+        self.pick(panel.surface_picker, self.dir / "box.stl")
+        self.units(panel.surface_units)
+        self.pick(panel.line_csv_picker, self.dir / "lines.csv")
+        self.units(panel.coordinate_units)
+        self.assertIn("the body file holds only VV, HH. Points and lines also need VH or HV", self.next_step)
+        self.tick("seam", Qt.Unchecked)
+        self.add_wing()
+        self.assertEqual(self.next_step, "Ready to build.")
+        with mock.patch.object(QMessageBox, "question", return_value=QMessageBox.Yes):
+            panel.build_button.click()
+            self.wait()
+        self.assertIn("Done. Saved", self.next_step)
+        self.assertIn("wings' cross-pol is not in", panel.record_notes_label.text())
+        self.assertEqual({row[0] for row in self.table()}, {"Whole vehicle", "Body", "Wing", "All added parts"})
+
+    def test_the_window_deletes_every_background_worker(self):
+        # A worker that is deleted in its own thread can freeze the window for good, though rarely.
+        window, deleted = threading.get_ident(), {}
+
+        def watch(worker, thread):
+            name = type(worker).__name__
+            worker.destroyed.connect(
+                lambda: deleted.setdefault(name, set()).add(threading.get_ident()), Qt.DirectConnection)
+            QObject.moveToThread(worker, thread)
+
+        kinds = (panel_module._OperationWorker, response_comparison._CutWorker, interference._InspectorWorker,
+                 placement_editor._SurfaceWorker, tree._AssemblyBuildWorker, tree._AssemblySaveWorker)
+        for kind in kinds:
+            patch = mock.patch.object(kind, "moveToThread", watch, create=True)
+            patch.start()
+            self.addCleanup(patch.stop)
+        self.body_and_mesh()
+        self.pick(self.panel.line_csv_picker, self.dir / "lines.csv")
+        self.units(self.panel.coordinate_units)
+        self.panel.build_button.click()
+        self.wait()
+        inspector = self.workspace.interference_inspector
+        inspector.evaluate.click()
+        self.wait(lambda: inspector._thread)
+        self.panel._edit_placements("line")
+        editor = self.panel._placement_editors["line"]
+        editor.table.selectAll()
+        editor.project(False)
+        self.wait(lambda: editor._thread)
+        self.assertIn("Surface helper complete", editor.status.text())
+        parts = self.workspace.assembly_tree_panel
+        root = parts.tree._make_node("Vehicle", tree._TYPE_ROOT)
+        parts.tree.addTopLevelItem(root)
+        root.addChild(parts.tree._make_leaf("body", RcsGrid.load(str(self.dir / "body.grim"))))
+        parts.tree.setCurrentItem(root)
+        built = []
+        parts.platform_built.connect(lambda *result: built.append(result))
+        with mock.patch.object(tree.BuildDialog, "exec", return_value=tree.QDialog.Accepted):
+            parts._build()
+        self.wait(lambda: parts._build_thread)
+        self.assertEqual(len(built), 1)
+        self.assertTrue(parts._save(self.dir / "tree.asy"))
+        self.assertEqual(deleted, {kind.__name__: {window} for kind in kinds})
+
+    def test_a_job_counts_until_the_window_has_cleared_it(self):
+        # Clearing an ended job drops the worker, which must not be that of a job started in between.
+        self.panel._start_operation("discover", lambda: None)
+        thread = self.panel._thread
+        thread.quit()
+        self.assertTrue(thread.wait(30_000))
+        self.assertTrue(self.panel.job_is_running())
+        with self.assertRaisesRegex(RuntimeError, "already running"):
+            self.panel._start_operation("discover", lambda: None)
+        self.wait()
+        self.assertFalse(self.panel.job_is_running())
+
+    def test_display_units_follow_the_placements_until_chosen(self):
+        self.assertEqual(self.canvas.display_units, "Inches")
+        self.units(self.panel.coordinate_units, "millimeters")
+        self.assertEqual(self.canvas.display_units, "Millimeters")
+        combo = self.workspace.cmb_display_units
+        combo.setCurrentIndex(combo.findData("Feet"))
+        combo.activated.emit(combo.currentIndex())
+        self.units(self.panel.coordinate_units, "meters")
+        self.assertEqual(self.canvas.display_units, "Feet")
 
 
 if __name__ == "__main__":

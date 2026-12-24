@@ -357,8 +357,10 @@ class LineExpansionTab(QWidget):
             "corner; face width is how far the double bounce reaches along "
             "each face. Same frame and units as the sections. Both faces are "
             "treated as flat and perfectly conducting, so a curved body "
-            "returns less. Most reliable within 5° of square. Corners are "
-            "hidden by the base's BoR body when shadowing is on.",
+            "returns less. Good to about 3 dB for a corner near square: within "
+            "5° for faces 6 wavelengths wide, 2° for 15. The run warns beyond "
+            "that. Corners are hidden by the base's BoR body when shadowing "
+            "is on.",
             self,
         )
         corner_help.setWordWrap(True)
