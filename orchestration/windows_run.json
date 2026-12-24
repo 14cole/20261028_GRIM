@@ -1,9 +1,10 @@
 {
- "suite": {"include": []},
+ "suite": {"include": [
+  {"version": "UPD-028+UPD-024_to_028/tried_fixes_assembly_2.diff", "part": "tests", "only": "test_assembly_grim,test_assembly_features"},
+  {"version": "UPD-028+UPD-024_to_028/tried_fixes_assembly_2.diff", "part": "probes", "only": "assembly,handoff"}
+ ]},
  "ghost": {"version": []},
  "random": {"version": []},
- "scripts": [
-  {"version": "UPD-028", "script": "UPD-024_to_028/panel_sizes.py"}
- ],
+ "scripts": [],
  "only": ""
 }

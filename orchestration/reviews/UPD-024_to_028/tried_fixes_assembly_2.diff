@@ -1,0 +1,28 @@
+diff --git a/GRIM_Backend/assembly/vehicle_ui.py b/GRIM_Backend/assembly/vehicle_ui.py
+index 3accb9fb..6ff8e1d4 100644
+--- a/GRIM_Backend/assembly/vehicle_ui.py
++++ b/GRIM_Backend/assembly/vehicle_ui.py
+@@ -176,6 +176,7 @@ class VehicleAssemblyUiMixin:
+         row.addWidget(self.add_part_button)
+         self.add_part_hint = QLabel("Body · Wing or fin · Points or lines from a CSV", self)
+         self.add_part_hint.setObjectName("featureHint")
++        self.add_part_hint.setMinimumWidth(1)  # In a narrow panel it gives way before the buttons do.
+         row.addWidget(self.add_part_hint)
+         row.addStretch(1)
+         self.review_button = QPushButton("Checks and options", self)
+diff --git a/GRIM_Backend/assembly/workflow.py b/GRIM_Backend/assembly/workflow.py
+index 8ef4f683..86c163ef 100644
+--- a/GRIM_Backend/assembly/workflow.py
++++ b/GRIM_Backend/assembly/workflow.py
+@@ -236,7 +236,10 @@ class AssemblyWorkflowMixin:
+         # What was just opened gets its place now, not after this call.
+         QCoreApplication.sendPostedEvents(None, QEvent.LayoutRequest.value)
+         for area in areas:
+-            area.ensureWidgetVisible(widget)
++            # Qt's ensureWidgetVisible is content when the text cursor of a field is in view.
++            port, middle = area.viewport(), widget.mapTo(area.widget(), widget.rect().center())
++            area.ensureVisible(middle.x(), middle.y(), min(widget.width() + 16, port.width()) // 2,
++                               min(widget.height() + 16, port.height()) // 2)
+ 
+     def _fix_next_requirement(self):
+         if self._next_requirement:
