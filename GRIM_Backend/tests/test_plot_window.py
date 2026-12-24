@@ -266,5 +266,41 @@ class LargeSelections(WindowTestCase):
         self.assertAlmostEqual(rows[1][6], 10.0 * np.log10((100.0 + 20.0) / 21.0), places=6)
 
 
+class MeasuredMean(WindowTestCase):
+    """Measure reports the average power of a plotted trace, including zero returns."""
+
+    def setUp(self):
+        super().setUp()
+        self.azimuth = np.arange(0.0, 361.0, 5.0)
+        self.power = 10.0 ** np.random.default_rng(0).uniform(-3.0, 1.0, (73, 1, 2, 1))
+        self.power[10], self.power[72] = 0.0, self.power[0]  # a null, and 0 stored again as 360
+        for name in ("A", "B"):
+            self.add(RcsGrid(self.azimuth, [0.0], [9.0, 10.0], ["HH"], rcs_power=self.power,
+                             units={"azimuth": "deg", "elevation": "deg", "frequency": "GHz"}), name)
+        self.set_auto_plot(False)
+
+    def table(self):
+        cells = self.window.inline_analysis._panels["measure"][2]
+        return {cells.item(row, 0).text(): cells.item(row, 1).text() for row in range(cells.rowCount())}
+
+    def test_every_azimuth_trace(self):
+        average = self.power[:72, 0, 0, 0].mean()
+        for scale, expected in (("dbsm", 10.0 * np.log10(average)), ("linear", average)):
+            box = self.window.combo_plot_scale
+            box.setCurrentIndex(box.findData(scale))
+            for control, rows in (("azimuth_rect", (0,)), ("azimuth_polar", (0,)), ("compare", (0, 1))):
+                with self.subTest(control, scale=scale):
+                    self.select(*rows)
+                    self.window.list_az.selectAll()
+                    self.window.list_freq.clearSelection()
+                    self.window.list_freq.item(0).setSelected(True)
+                    self.click(control)
+                    self.click("measure")
+                    self.window.inline_analysis.refresh_from_selection()
+                    measured = self.table()
+                    self.assertAlmostEqual(float(measured["Mean"]), expected, places=5)
+                    self.assertEqual("Mean of dB" in measured, scale == "dbsm")
+
+
 if __name__ == "__main__":
     unittest.main()

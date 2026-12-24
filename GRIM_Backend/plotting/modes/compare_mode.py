@@ -683,11 +683,11 @@ def render(self) -> None:
     self._style_axes(top_ax)
     self._style_axes(residual_ax)
     self._plot_bounded_line(
-        top_ax, x_a, y_a, color="#4fc3f7", linewidth=1.5, label=label_a,
+        top_ax, x_a, self._mark_zero_power(y_a, analysis_a), color="#4fc3f7", linewidth=1.5, label=label_a,
         dataset=datasets[0][1],
     )
     self._plot_bounded_line(
-        top_ax, x_b, y_b, color="#ff8a65", linewidth=1.5,
+        top_ax, x_b, self._mark_zero_power(y_b, analysis_b), color="#ff8a65", linewidth=1.5,
         label=label_b, dataset=datasets[1][1],
     )
     top_ax.set_ylabel(self._display_axis_label(datasets))

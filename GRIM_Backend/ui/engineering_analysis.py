@@ -69,6 +69,27 @@ def _trace_sort_order(x):
     return None if np.array_equal(order, np.arange(len(x))) else order
 
 
+_MEAN_NOTE = (" Mean averages linear power, counts zero returns, and is shown in dB. "
+              "Mean of dB averages the plotted levels, so nulls pull it below the average power.")
+
+
+def _x_axis_label(axes):
+    """The axis label, which stacked plots show only on the bottom axes."""
+    shared = axes.get_shared_x_axes().get_siblings(axes)
+    return next((each.get_xlabel() for each in (axes, *shared) if each.get_xlabel()), "")
+
+
+def _statistic_rows(result, y_label, *, native_cut=False):
+    """Table rows for a trace. A native cut lists its own mean and median in linear units."""
+    displayed = f"displayed {y_label}"
+    mean_unit = f"{y_label}; average linear power" if "mean_of_db" in result else displayed
+    rows = [] if native_cut else [("Mean", "mean", mean_unit), ("Mean of dB", "mean_of_db", displayed),
+                                  ("Median", "median", displayed)]
+    rows += [("Displayed standard deviation", "std", displayed), ("Displayed peak to peak", "peak_to_peak", displayed)]
+    return [(title, _number(result.get(name)), unit) for title, name, unit in rows
+            if name != "mean_of_db" or name in result]
+
+
 class CompactNumberSpin(QDoubleSpinBox):
     """Show meaningful digits without filling RF controls with trailing zeroes."""
 
@@ -519,9 +540,9 @@ class EngineeringAnalysisDialog(EngineeringAnalysisPresenter, QDialog):
             values = reader(line) if callable(reader) else (line.get_xdata(), line.get_ydata())
             x, y = np.array(values[0], dtype=float, copy=True), np.array(values[1], dtype=float, copy=True)
             if getattr(line.axes, "name", "") == "polar": x = np.rad2deg(x)
-            label, x_label, y_label = line.get_label(), line.axes.get_xlabel(), line.axes.get_ylabel()
+            label, x_label, y_label = line.get_label(), _x_axis_label(line.axes), line.axes.get_ylabel()
             if getattr(line.axes, "name", "") == "polar": x_label = "Azimuth (deg)"
-            note_text = "Current trace snapshot; statistics and peak drop use the displayed ordinate unit."
+            note_text = "Current trace snapshot. Statistics and peak drop use the displayed ordinate unit."
             if getattr(line, "_grim_native_probe_unavailable", False):
                 note_text += " Native samples unavailable: these results describe only the displayed samples."
             else: note_text += " Measurements use native trace samples, including those omitted from the overview."
@@ -529,7 +550,10 @@ class EngineeringAnalysisDialog(EngineeringAnalysisPresenter, QDialog):
         if order is not None:
             x, y = x[order], y[order]
         result = measure_trace(x, y, region=self._region(), level=self.crossing_level.value(),
-                               drop=self.peak_drop.value(), maximum_gap=self._maximum_gap())
+                               drop=self.peak_drop.value(), maximum_gap=self._maximum_gap(),
+                               x_label=x_label, y_label=y_label)
+        if line is not None and "mean_of_db" in result:
+            note_text += _MEAN_NOTE
         if power_summary is not None:
             result["power_summary"] = power_summary
         self._measurement = (x, y, result, line, order)
@@ -556,12 +580,7 @@ class EngineeringAnalysisDialog(EngineeringAnalysisPresenter, QDialog):
         for name in ("peak", "minimum"):
             if name in result:
                 rows.append((name.capitalize(), _number(result[name]["y"]), f"{y_label} at {_number(result[name]['x'])} {x_label}"))
-        for name in ("mean", "median", "std", "peak_to_peak"):
-            if power_summary is not None and name in {"mean", "median"}:
-                continue
-            title = {"std": "Displayed standard deviation", "peak_to_peak": "Displayed peak to peak"}.get(
-                name, name.replace("_", " ").capitalize())
-            if name in result: rows.append((title, _number(result[name]), f"displayed {y_label}"))
+        rows.extend(_statistic_rows(result, y_label, native_cut=power_summary is not None))
         for index, crossing in enumerate(result["crossings"], 1): rows.append((f"Level crossing {index}", _number(crossing), x_label))
         if result["bandwidth"]:
             width = result["bandwidth"]

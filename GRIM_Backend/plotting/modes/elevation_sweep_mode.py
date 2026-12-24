@@ -86,7 +86,7 @@ def render(self) -> None:
         tuple(PlotPlan(name, dataset, (az, el, fr, pol)) for name, dataset, fr, az, el, pol in plans),
         phase=self._button_checked(self.btn_phase), scale=self._plot_scale_mode(),
         options=config, selectors={"azimuth": az_values, "frequency": freq_values},
-        max_series=common.MAX_LINE_SERIES)
+        max_series=common.MAX_LINE_SERIES, preserve_zeros=True)
 
     def publish(result):
         if not self._prepare_line_plot_axes(
