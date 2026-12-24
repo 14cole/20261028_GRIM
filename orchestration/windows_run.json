@@ -1,21 +1,36 @@
 {
  "suite": {
-  "include": []
+  "include": [
+   {
+    "version": "UPD-051,UPD-052",
+    "part": "tests"
+   },
+   {
+    "version": "UPD-051,UPD-052",
+    "part": "probes"
+   }
+  ]
  },
  "ghost": {
   "version": []
  },
  "random": {
-  "version": []
+  "version": [
+   "UPD-051,UPD-052"
+  ],
+  "seed": [
+   191,
+   192
+  ]
  },
  "scripts": [
   {
-   "version": "commit:ee910751",
-   "script": "FMM_direct/other_bodies.py"
+   "version": "UPD-051,UPD-052",
+   "script": "UPD-051_052/axis_numbers.py"
   },
   {
-   "version": "commit:ee910751",
-   "script": "FMM_direct/speed.py"
+   "version": "UPD-051,UPD-052",
+   "script": "UPD-051_052/estimate_mark.py"
   }
  ],
  "only": ""

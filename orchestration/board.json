@@ -6,7 +6,7 @@
   "updated": "2026-12-24 21:35 UTC",
   "published": "bb3264dc1e1a0ef1641097046ed351b4de887cbae2d0597361611bea73ec23fe",
   "main": {
-    "sha": "574ce3e1ee7ffa4c8ad8802d2539481bd4d1a343",
+    "sha": "f3939311d4d9332f0dd3d7a6b0d7062c05ed05f7",
     "checks": "All tests pass on it, on Windows and Linux, and real PowerPoint exports look right. Two older faults are fixed: the window can no longer **freeze or crash** when a background job ends ([cause, proof and fix](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/window_freeze/README.md)), and the PPT tab no longer closes a template that is **open in PowerPoint**, which lost its unsaved changes ([details](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/open_template/README.md)). Azimuth vs. Downrange now draws GHOST 2-D files with the same range direction as all other data, so **older pictures of these files look mirrored**. Pan now follows the mouse, and in low windows, such as 1920 x 1080 at 150 percent, axis labels and the last row of Assembly's parts list stay visible. GHOST 2-D now gives a result for metal bodies that are **coated all around with a lossy absorber**, which it used to refuse as soon as they were a few wavelengths large ([review](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/UPD-047/README.md)). ISAR now opens at the area that the samples support, VH and HV are right when files store V in opposite directions, and no step of the plot slider is lost ([details](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/plotting_three_points/README.md))."
   },
   "owner_questions": [],
@@ -742,9 +742,35 @@
       "title": "Datasets: Incoherent +, Incoherent − and Δ dB match channels by name",
       "branch": "claude/great-wozniak-0th2pz",
       "sha": "c6c676ee0c7a906957e3fd7564ff67c067d08d61",
-      "state": "In review",
-      "next": "1,400 random operations agree with main on files put in order by hand. The full tests on Linux and Windows follow.",
+      "state": "Merged",
+      "next": "",
       "comment": 8046588299,
+      "base": "e20b59ddd12b66a69386c1ddc49971568e0e1371",
+      "merge": "f3939311d4d9332f0dd3d7a6b0d7062c05ed05f7",
+      "merged_on": "2026-12-24"
+    },
+    {
+      "id": "UPD-051",
+      "area": "Plotting, ISAR",
+      "session": "Plotting tab, session_01YC27Bxm8eTarVBMckuqH9H",
+      "title": "ISAR: the axis numbers of a narrow panel no longer run into each other",
+      "branch": "claude/great-wozniak-0th2pz",
+      "sha": "957a6a475d558bdb7973d0021504acc546c9e968",
+      "state": "Submitted",
+      "next": "Checks",
+      "comment": 8047042718,
+      "base": "e20b59ddd12b66a69386c1ddc49971568e0e1371"
+    },
+    {
+      "id": "UPD-052",
+      "area": "Plotting, ISAR",
+      "session": "Plotting tab, session_01YC27Bxm8eTarVBMckuqH9H",
+      "title": "Datasets: results of an estimated body stay marked as an estimate",
+      "branch": "claude/great-wozniak-0th2pz",
+      "sha": "920e177baf8aee5be2c813849f92cf2c067b11e7",
+      "state": "Submitted",
+      "next": "Checks",
+      "comment": 8047043002,
       "base": "e20b59ddd12b66a69386c1ddc49971568e0e1371"
     }
   ],
@@ -839,7 +865,9 @@
     8045956981,
     8046024407,
     8046588299,
-    8046620662
+    8046620662,
+    8047042718,
+    8047043002
   ],
   "owner_decisions": [
     "UPD-002: FREDDY refuses oblique TE through a magnetic directional layer and explains why (2026-12-23).",
