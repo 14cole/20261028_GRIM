@@ -164,10 +164,11 @@ def prepare_added_placements(values, kind, path, *, directory, service):
     if not added:
         raise ValueError(f"{Path(path).name} holds no {kind}s.")
     used, translated = {row[0] for row in previous}, {}
+    taken = used | {row[0] for row in added}
     for row in added:
         if row[0] in used and (kind == "point" or row[0] not in translated):
-            translated[row[0]] = _unique_name(row[0], used | {r[0] for r in added})
-            used.add(translated[row[0]])
+            translated[row[0]] = _unique_name(row[0], taken)
+            taken.add(translated[row[0]])
         row[0] = translated.get(row[0], row[0])
     return _stage_rows(values, kind, previous + added, directory=directory, service=service,
                        dataset_id=added[0][1], instance_count=len({row[0] for row in added}))

@@ -117,7 +117,9 @@ def prepare_recipe(
         model=model,
         service=adapter,
         plan=plan,
-        source_warnings=tuple(loaded.source_warnings or ()),
+        # A placement left out by a name that the CSV no longer has is built again.
+        source_warnings=(*(loaded.source_warnings or ()),
+                         *getattr(model, "membership_advisories", ())),
         validation_warnings=warnings,
         review_required=review and bool(warnings),
         # A strict profile asks for everything to be read and accepted.
@@ -163,7 +165,7 @@ def run_recipe(
     )
 
 
-def _emit(prepared: PreparedRecipe, *, stream=sys.stdout) -> None:
+def _emit(prepared: PreparedRecipe, *, stream=None) -> None:
     print(f"recipe   : {prepared.recipe_path}", file=stream)
     print(f"name     : {prepared.name} / {prepared.variant}", file=stream)
     print(f"output   : {prepared.model.values.output_grim}", file=stream)

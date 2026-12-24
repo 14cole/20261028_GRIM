@@ -530,7 +530,7 @@ def _assembly_response_physics_sha256(grid) -> str:
         )
         if canonical not in {"VV", "HH", "VH"}:
             raise ValueError(
-                "clean Assembly base response physics digest requires exactly "
+                "clean Assembly base response physics digest takes only "
                 "VV, HH, and reciprocal VH/HV channels"
             )
         if canonical in channel_indices:
@@ -538,12 +538,12 @@ def _assembly_response_physics_sha256(grid) -> str:
                 f"duplicate polarization alias for {canonical} in Assembly base"
             )
         channel_indices[canonical] = index
-    if set(channel_indices) != {"VV", "HH", "VH"}:
+    if not {"VV", "HH"} <= set(channel_indices):
         raise ValueError(
-            "clean Assembly base response physics digest requires exactly VV, "
-            "HH, and reciprocal VH/HV channels"
+            "clean Assembly base response physics digest requires VV and HH"
         )
-    channels = ["VV", "HH", "VH"]
+    # A body without cross-pol can take wings, so its digest leaves VH out.
+    channels = [name for name in ("VV", "HH", "VH") if name in channel_indices]
     order = [channel_indices[channel] for channel in channels]
 
     real = (grid.extra or {}).get("rcs_amp_real")

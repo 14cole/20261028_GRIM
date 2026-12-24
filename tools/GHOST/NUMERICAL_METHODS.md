@@ -950,10 +950,18 @@ for both senses. For a square corner of face width `a` and fold length `L`, at
 
 A corner that is not square adds the phase `2*k*cos(psi)*cos(alpha)*t` across the
 second face, with `alpha` the interior angle and `psi` the look angle from the
-first face. Certified 2-D solves of PEC corners with faces of 3 to 10 wavelengths
-agree with this plus the faces' single bounce within about 2 dB, for corners up to
-5 degrees off square and looks within 25 degrees of the bisector. Edge diffraction,
-third bounces, and face curvature are not included.
+first face. 2-D solves of PEC corners with faces of 2 to 20 wavelengths, for looks
+within 25 degrees of the bisector, agree with this plus the faces' single bounce
+within about 3 dB up to two limits:
+
+- the corner is at most 5 degrees off square;
+- face width in wavelengths times `sin(2*error)` is at most 1.1, with `error` the
+  angle off square: 6 wavelengths at 5 degrees, 15 at 2 degrees.
+
+Beyond either, the double bounce fades (along the bisector it is zero at 1.41), and
+the edge diffraction and third bounces that are not included are as strong as what
+is left. Errors of 10 dB and more are then common, and the result carries a warning.
+Face curvature is not included either.
 
 A look slanted along the fold also has cross-pol in the fold's own basis. Physical
 optics gives it for fields across the fold received along it, and zero for the

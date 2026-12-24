@@ -16,6 +16,7 @@ from matplotlib.backends.backend_qtagg import FigureCanvasQTAgg, NavigationToolb
 from matplotlib.colors import to_hex, to_rgb
 from matplotlib.figure import Figure
 from matplotlib.ticker import MaxNLocator
+from GRIM_Backend.assembly.tree import _sweep_holes
 from GRIM_Backend.assembly.vehicle_ui import part_label
 from GRIM_Backend.assembly.wings import NO_BODY_NAME
 from GRIM_Backend.integrations.ghost import load_ghost_module
@@ -174,18 +175,22 @@ def _read_response_cut(path, *, frequency, elevation, polarization, cancel_check
 
 
 def _angle_weights(azimuths):
-    """How much of the turn each stored azimuth stands for.
+    """How much of the turn each stored azimuth stands for: half the gap on either side.
 
     Equal on an even grid. The two ends of a full turn stored twice share one weight.
+    Holes, where nothing is stored, and what lies beyond a sector stand for nothing.
     """
     if len(azimuths) < 2:
         return np.ones(len(azimuths))
-    gaps = np.diff(azimuths)
-    closing = azimuths[0] + 360. - azimuths[-1]
-    around = -1e-9 <= closing <= 1.5*gaps.max()
-    before = np.concatenate(([max(closing, 0.) if around else gaps[0]], gaps))
-    after = np.concatenate((gaps, [max(closing, 0.) if around else gaps[-1]]))
-    return (before + after)/2
+    # Gap i lies after azimuth i and the last one closes the turn, so each has two on either side.
+    gaps = np.append(np.diff(azimuths), max(azimuths[0] + 360. - azimuths[-1], 0.))
+    around = np.append(0., np.cumsum(np.tile(gaps, 3)))
+    hole = _sweep_holes(around)[len(gaps):2*len(gaps)]
+    # At a hole, the other side counts twice. An azimuth between two holes counts as most do.
+    after = np.where(hole, np.nan, gaps)
+    before = np.roll(after, 1)
+    after, before = np.where(hole, before, after), np.where(np.roll(hole, 1), after, before)
+    return np.where(np.isnan(after), np.median(gaps[~hole]), (before + after)/2)
 
 
 def within_angles(azimuths, start, stop):
@@ -596,8 +601,11 @@ class ResponseComparison(QWidget):
         self._update()
 
     def _within(self, azimuths):
+        """The azimuths that count. With all angles, those that the built vehicle has too."""
         if self.sector.currentData() == "all":
-            return np.ones(len(azimuths), dtype=bool)
+            built = np.asarray(self._last_result["axes"][0], float)
+            same = np.isin(np.round(np.mod(azimuths, 360.), 6) % 360., np.round(np.mod(built, 360.), 6) % 360.)
+            return same if np.any(same) else within_angles(azimuths, built[0], built[-1])
         return within_angles(azimuths, self.range_from.value(), self.range_to.value())
 
     # Table
@@ -613,8 +621,14 @@ class ResponseComparison(QWidget):
     def _collect(self, new_cut):
         """One row per curve: the whole vehicle, its parts from strong to weak, the rest."""
         result = self._last_result or {"curves": [], "errors": []}
-        rows = {key: dict(key=key, label=label, azimuths=np.asarray(az, float), db=db, removed=None)
-                for key, label, az, db in result["curves"]}
+        rows = {}
+        for key, label, az, db in result["curves"]:
+            azimuths = np.asarray(az, float)
+            if key == BODY:
+                # The body file may hold more azimuths than the vehicle was built at.
+                built = np.isclose(azimuths[:, None], np.asarray(result["axes"][0], float), rtol=0, atol=1e-9).any(axis=1)
+                azimuths, db = azimuths[built], db[built]
+            rows[key] = dict(key=key, label=label, azimuths=azimuths, db=db, removed=None)
         parts = []
         shares = result.get("shares")
         if shares:

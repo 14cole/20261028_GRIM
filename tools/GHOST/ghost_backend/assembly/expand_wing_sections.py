@@ -69,8 +69,8 @@ import numpy as np
 
 from ghost_backend.assembly.fields import same_body_angle
 from ghost_backend.assembly.line_expansion import (
-    C0, PSI_HH_DEG, PSI_VV_DEG, SeamCoefficients, coefficients_from_2d,
-    expand_perimeter,
+    C0, PSI_HH_DEG, PSI_VV_DEG, SeamCoefficients, _pol_unit_vectors,
+    coefficients_from_2d, expand_perimeter,
 )
 from ghost_backend.geometry.frames import UNIT_SCALE, to_axis_frame
 
@@ -602,7 +602,7 @@ def _station_field(table_sets, solve_ghz, segment, normals, frequency_ghz,
     its transverse frequency f*cos(tilt).
     """
 
-    looks = directions.copy()
+    looks, in_plane = directions.copy(), np.zeros(len(directions), bool)
     if np.allclose(normals[0], normals[1], rtol=0.0, atol=1e-12):
         # With a turning normal the split plane differs piece by piece, so
         # only isolated short pieces can sit in it; a constant frame needs
@@ -649,6 +649,18 @@ def _station_field(table_sets, solve_ghz, segment, normals, frequency_ghz,
             )
             for key in total:
                 total[key][used] += weight[used] * field[key]
+    if np.any(in_plane):
+        # V and H turn quickly near the body axis, so even this small tip can
+        # turn them by up to 90 deg. Give the field back in the look's own V and H.
+        tipped, stated = (np.stack(_pol_unit_vectors(d[in_plane]), axis=1)
+                          for d in (looks, directions))
+        turn = np.einsum("nai,nbi->nab", tipped, stated)
+        field = np.empty((len(turn), 2, 2), dtype=complex)
+        field[:, 0, 0], field[:, 1, 1] = total["F_vv"][in_plane], total["F_hh"][in_plane]
+        field[:, 0, 1] = field[:, 1, 0] = total["F_vh"][in_plane]
+        field = np.einsum("nai,nab,nbj->nij", turn, field, turn)
+        total["F_vv"][in_plane], total["F_hh"][in_plane] = field[:, 0, 0], field[:, 1, 1]
+        total["F_vh"][in_plane] = field[:, 0, 1]
     return total
 
 
@@ -797,7 +809,10 @@ class SectionExpansion:
             for radius in self._radius.values())
 
     def corner_warnings(self, frequency):
-        """What the corner model says about each estimate's own geometry."""
+        """What the corner model says about each estimate at one frequency.
+
+        A corner that is fine at one frequency is fine at every lower one.
+        """
 
         found = []
         for corner in self.corners:
@@ -966,7 +981,8 @@ def expand_wing_sections(
     """
 
     from ghost_backend.assembly.fields import (
-        export_radar_grim, polarization_conversion_note, radar_frame_basis,
+        export_radar_grim, metadata_advisories, polarization_conversion_note,
+        radar_frame_basis, two_bases_note,
     )
     from ghost_backend.io.grim import _save_grim_npz
 
@@ -1027,9 +1043,10 @@ def expand_wing_sections(
                 "dataset is chosen; the sections are added on its own grid."
             )
         base_payload, base_amp, channels = _load_base(body_path)
-        note = polarization_conversion_note(os.path.basename(body_path))
-        if note in str(base_payload.get("metadata_advisories_json", "")):
-            warnings.append(note)
+        recorded, body_name = metadata_advisories(base_payload), os.path.basename(body_path)
+        warnings.extend(note for note in (
+            polarization_conversion_note(body_name), two_bases_note(base_payload, body_name))
+            if note in recorded)
         frequencies = [float(f) for f in base_payload["frequencies"]]
         azimuths = [float(a) for a in base_payload["azimuths"]]
         elevations = [float(e) for e in base_payload["elevations"]]
@@ -1177,7 +1194,7 @@ def expand_wing_sections(
                     progress_callback(before + done, total_steps, message)),
             )
             if index == 0:
-                warnings.extend(expansion.corner_warnings(frequency))
+                warnings.extend(expansion.corner_warnings(max(frequencies)))
             scatter = np.zeros((len(directions), 2, 2), dtype=complex)
             scatter[:, 0, 0], scatter[:, 1, 1] = field["F_vv"], field["F_hh"]
             scatter[:, 0, 1] = scatter[:, 1, 0] = field["F_vh"]

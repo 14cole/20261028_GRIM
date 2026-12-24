@@ -89,7 +89,8 @@ Files store V in one of two opposite directions: GHOST, SENTRi, and Assembly
 point it down, and GRIM's conic conversion points it up. A body that declares the
 conic basis is converted when features are added, and Field + inputs that declare
 opposite directions are matched before they are added. VH and HV change sign; VV
-and HH do not. A file that declares no basis is used as stored.
+and HH do not. A file that declares no basis is used as stored. A body with VV and
+HH only can take wings; points and lines need VH or HV as well.
 
 Mesh units are independent of placement units. A surface mesh supplies geometry;
 it is not a replacement for the body's electromagnetic response. Existing
@@ -125,6 +126,9 @@ Under **More options**:
 - **Correct slanted looks** is for bare-metal sections, as for line features.
 - **Corner estimates** add the double bounce between wing and body, from physical
   optics. Both faces are taken as flat bare metal, so a curved body returns less.
+  They are good to about 3 dB for a corner near square. The wider the faces, the
+  closer to square it must be: within 5 degrees for faces 6 wavelengths wide, 2
+  degrees for 15. The build warns beyond that.
 
 Solved sections are kept while GRIM is open, so building again is quicker.
 
@@ -287,8 +291,10 @@ polarization at a time.
 - Point at the plot to read every curve at one angle.
 
 Averages and medians are taken in m², then written in dBsm. Only the angles in the
-result count, so a narrow peak between two of them is missed. "none" means that the
-part returns nothing at those angles, for example because the body hides it.
+result count, so a narrow peak between two of them is missed, and a stretch without
+stored angles has no weight. The body is listed at the angles the vehicle was built
+at, also when its own file holds more. "none" means that the part returns nothing at
+those angles, for example because the body hides it.
 
 ## Files and repeatability
 

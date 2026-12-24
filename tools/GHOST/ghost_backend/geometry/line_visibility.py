@@ -57,9 +57,10 @@ def skin_height_along_pieces(starts, ends, normals, parameters, skin_points,
     b_low, b_high = plane_height(left + 1)
     first, last = a_low - b_low, a_high - b_high
     ridge = (first < 0.0) & (last > 0.0)
-    # Convex skin lies under both planes; a valley follows the higher one.
+    # Convex skin lies under both planes: it peaks where they cross, or at an end
+    # where the skin falls away from it. A valley follows the higher plane.
     share = np.where(ridge, first / np.where(ridge, first - last, 1.0), 0.0)
-    crest = a_low + share * (a_high - a_low)
+    crest = np.maximum(a_low + share * (a_high - a_low), np.maximum(a_low, b_high))
     top = np.where(ridge, crest, np.maximum(np.maximum(a_low, b_low),
                                             np.maximum(a_high, b_high)))
     # Where the planes do not cross inside the interval, each is trusted only

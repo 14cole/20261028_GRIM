@@ -2,6 +2,8 @@
 
 Skipped where GRIM or Qt is not installed beside GHOST.
 """
+import contextlib
+import io
 import json
 import os
 from pathlib import Path
@@ -21,7 +23,7 @@ if (_ROOT / "GRIM_Backend").is_dir() and str(_ROOT) not in sys.path:
 try:
     from PySide6.QtCore import Qt
     from PySide6.QtWidgets import QApplication, QMessageBox
-    from GRIM_Backend.assembly import tree
+    from GRIM_Backend.assembly import headless, tree
     from GRIM_Backend.assembly.headless import run_recipe
     from GRIM_Backend.assembly.model import (
         FEATURE_RECIPE_VERSION, FeatureAssemblyFormModel, coerce_feature_workflow,
@@ -337,6 +339,23 @@ class SavedFiles(BuildFiles):
         with self.assertRaisesRegex(ValueError, "seam"):
             run_recipe(path)
 
+    def test_a_command_line_run_names_a_part_that_is_built_again(self):
+        self.body("body.grim", [0.0])
+        path = write_feature_assembly_recipe(FeatureAssemblyValues(
+            base_grim=str(self.dir / "body.grim"), output_grim=str(self.dir / "v.grim"),
+            coordinate_units="meters", surface_mesh=str(self.dir / "box.stl"), surface_units="meters",
+            line_locations_csv=str(self.dir / "lines.csv"),
+            line_datasets={"seam": str(self.dir / "seam.grim")}, excluded_line_ids={"side"}),
+            self.dir / "study.assembly.json", name="study", variant="a")
+        rows = self.dir / "lines.csv"
+        for renamed in (False, True):
+            if renamed:
+                rows.write_text(rows.read_text().replace("side", "flank"))
+            said = io.StringIO()
+            with contextlib.redirect_stdout(said):
+                headless.main(["--quiet", "validate", str(path)])
+            self.assertEqual("stale line exclusion(s): side" in said.getvalue(), renamed, said.getvalue())
+
 
 class Panel(unittest.TestCase):
     def test_slant_correction_checkbox(self):
@@ -514,6 +533,23 @@ class RangeStatistics(unittest.TestCase):
         self.assertGreater(found["average"], decibels(2.0))
         self.assertAlmostEqual(found["median"], decibels(3.0))
         self.assertAlmostEqual(decibels(np.median(power)), 0.0)
+
+    def test_a_hole_does_not_count(self):
+        # Sectors stored evenly give the plain average, wherever they lie on the turn.
+        sectors = [((0, 60), (300, 355)), ((0, 60), (190, 240)), ((40, 80), (200, 260)), ((0, 90),),
+                   ((10, 20), (90, 100), (200, 210), (300, 310))]
+        for spans in sectors:
+            for turn in (0.0, 180.0):
+                with self.subTest(spans=spans, turn=turn):
+                    azimuths = np.concatenate([np.arange(low, high + 1, 5.0) for low, high in spans])
+                    azimuths = np.sort((azimuths + turn) % 360.0)
+                    power = np.random.default_rng(5).lognormal(size=len(azimuths))
+                    found = range_statistics(azimuths, power, np.ones(len(azimuths), bool))
+                    self.assertAlmostEqual(found["average"], decibels(np.mean(power)))
+                    self.assertAlmostEqual(found["median"], decibels(np.median(power)))
+        # One azimuth on its own counts as much as one of the sector.
+        azimuths, power = np.append(np.arange(0.0, 31.0, 5.0), 180.0), np.append(np.ones(7), 9.0)
+        self.assertAlmostEqual(range_statistics(azimuths, power, np.ones(8, bool))["average"], decibels(2.0))
 
     def test_unknown_and_empty_samples(self):
         azimuths, power = np.arange(4.0), np.array([np.nan, 1.0, 3.0, 0.0])
@@ -1044,6 +1080,22 @@ class PanelGuidance(BuildFiles):
                 else:
                     self.assertLess(float(change), -3.0)
                     self.assertAlmostEqual(float(change), decibels(left / whole), delta=0.051)
+            # The body is listed at the angles that the vehicle was built at.
+            results.sector.setCurrentIndex(0)
+            panel.study_fields["study_azimuths_deg"].setText("240:330:30")
+            panel.study_fields["study_azimuths_deg"].editingFinished.emit()
+            self.wait()
+            panel.build_button.click()
+            self.wait()
+            results.elevation.setCurrentIndex(results.elevation.findData(20.0))
+            self.wait()
+            body = load(self.dir / "body.grim")
+            self.assertEqual(results.polarization.currentText(), "VV")
+            quarter = 4 * np.pi * np.abs(amplitude(body)[8:12, cut[1], 0, 0]) ** 2
+            self.assertGreater(quarter.min(), 0.0)
+            body = next(row for row in self.table() if row[0] == "Body")
+            self.assertEqual([body[index] for index in (1, 3, 4)], [
+                f"{decibels(value):.1f}" for value in (quarter.max(), quarter.mean(), np.median(quarter))])
         # Typing a range leaves the named ones; a range without angles says so.
         results.range_from.setValue(31.0)
         results.range_to.setValue(59.0)
@@ -1298,6 +1350,57 @@ class PanelGuidance(BuildFiles):
         self.panel.load_recipe_path(saved)
         self.wait()
         np.testing.assert_allclose(self.canvas._limits(), fitted)
+
+    def test_opening_a_vehicle_leaves_the_last_one_behind(self):
+        self.body_and_mesh()
+        saved = self.dir / "second.assembly.json"
+        self.pick(self.panel.output_picker, self.dir / "second.grim")
+        self.panel.save_recipe_path(saved)
+        self.pick(self.panel.output_picker, self.dir / "first.grim")
+        with mock.patch.object(QMessageBox, "question", return_value=QMessageBox.Yes):
+            for _again in range(2):  # Building the same vehicle twice replaces it.
+                self.panel.build_button.click()
+                self.wait()
+                self.assertIn("Saved first.grim", self.next_step)
+                self.assertNotIn("changed", self.panel.status_label.text())
+        self.assertIs(self.workspace.viewer_tabs.currentWidget(), self.results)
+        self.assertTrue(self.table())
+        self.panel.load_recipe_path(saved)
+        self.wait()
+        self.assertEqual(self.table(), [])
+        self.assertIs(self.workspace.viewer_tabs.currentWidget(), self.canvas)
+        self.panel.preview_button.click()
+        self.wait()
+        self.assertRegex(self.next_step, "^Placements checked")
+        self.assertFalse((self.dir / "second.grim").exists())
+
+    def test_a_body_without_cross_pol_is_said_before_the_build(self):
+        panel = self.panel
+        for channels, says in ((["VV"], "It also needs HH"), (["VV", "HH"], "saves the body alone")):
+            def keep(payload):
+                for key in ("rcs_amp_real", "rcs_amp_imag", "rcs_power", "rcs_phase"):
+                    payload[key] = payload[key][..., :len(channels)]
+                payload["polarizations"] = np.array(channels)
+                for key in ("polarization_alias_primary", "polarization_aliases_json"):
+                    payload.pop(key, None)
+
+            name = "_".join(channels) + ".grim"
+            self.pick(panel.base_picker, self.rewrite(self.body("body.grim", [0.0, 90.0]), name, keep))
+            self.assertIn(says, self.next_step)
+        self.pick(panel.surface_picker, self.dir / "box.stl")
+        self.units(panel.surface_units)
+        self.pick(panel.line_csv_picker, self.dir / "lines.csv")
+        self.units(panel.coordinate_units)
+        self.assertIn("the body file holds only VV, HH. Points and lines also need VH or HV", self.next_step)
+        self.tick("seam", Qt.Unchecked)
+        self.add_wing()
+        self.assertEqual(self.next_step, "Ready to build.")
+        with mock.patch.object(QMessageBox, "question", return_value=QMessageBox.Yes):
+            panel.build_button.click()
+            self.wait()
+        self.assertIn("Done. Saved", self.next_step)
+        self.assertIn("wings' cross-pol is not in", panel.record_notes_label.text())
+        self.assertEqual({row[0] for row in self.table()}, {"Whole vehicle", "Body", "Wing", "All added parts"})
 
     def test_display_units_follow_the_placements_until_chosen(self):
         self.assertEqual(self.canvas.display_units, "Inches")

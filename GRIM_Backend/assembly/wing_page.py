@@ -103,8 +103,10 @@ class WingPage(QWidget):
             "Corner estimates: the double bounce where the wing meets the body, by physical "
             "optics. The fold is the root line; the two normals point out of the wing and the "
             "body, into the corner; the width is how far the bounce reaches along each face. "
-            "Both faces are taken as flat bare metal, so a curved body returns less. Best "
-            "within 5° of square.", more)
+            "Both faces are taken as flat bare metal, so a curved body returns less. Good to "
+            "about 3 dB for a corner near square. The wider the faces, the closer to square "
+            "it must be: within 5° for 6 wavelengths, 2° for 15. The build warns beyond "
+            "that.", more)
         note.setWordWrap(True)
         note.setObjectName("featureHint")
         more.addWidget(note)

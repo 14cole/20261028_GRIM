@@ -2804,6 +2804,14 @@ if GUI_AVAILABLE:
                 "The view updates as you work."
             )
 
+        def _show_opened_vehicle(self) -> None:
+            """Drop the previous vehicle's results; its geometry is replaced when read."""
+
+            self.response_comparison.clear_outputs()
+            self.interference_inspector.clear_results()
+            self.viewer_tabs.setCurrentWidget(self.scene_canvas)
+            self.fit_visible()
+
         @staticmethod
         def _feature_plan_geometry(plan: object):
             """Read only the prepared CAD-meter preview contract from a plan."""
@@ -3505,7 +3513,7 @@ if GUI_AVAILABLE:
                 ("preview_hint", self._show_preview_hint),
                 ("checks_stale", self._on_checks_stale),
                 ("part_selected", self._mark_selected_part),
-                ("vehicle_opened", self.fit_visible),
+                ("vehicle_opened", self._show_opened_vehicle),
             ):
                 source = getattr(widget, signal, None)
                 if source is not None and callable(getattr(source, "connect", None)):

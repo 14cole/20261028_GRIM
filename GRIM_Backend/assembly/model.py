@@ -16,6 +16,7 @@ from the coherent physical assembly.
 from __future__ import annotations
 
 import ast
+from contextlib import suppress
 from dataclasses import dataclass, field
 from functools import lru_cache
 import hashlib
@@ -640,6 +641,20 @@ class BaseGrimPreflight:
     azimuth_count: int = 0
     elevation_count: int = 0
     frequency_count: int = 0
+    polarizations: tuple[str, ...] = ()
+
+    def channel_problem(self, *, placed: bool) -> str:
+        """What the stored channels lack: VV and HH, and VH or HV below points or lines."""
+
+        held = {value.strip().upper() for value in self.polarizations}
+        missing = [name for name, needed, labels in (
+            ("VV", True, {"VV", "V", "VERTICAL"}), ("HH", True, {"HH", "H", "HORIZONTAL"}),
+            ("VH or HV", placed, {"VH", "HV"})) if needed and not held & labels]
+        if not self.polarizations or not missing:
+            return ""
+        return (f"the body file holds only {', '.join(self.polarizations)}. "
+                + ("Points and lines also need " if placed else "It also needs ")
+                + ", ".join(missing))
 
 
 @dataclass(frozen=True)
@@ -1008,6 +1023,12 @@ def _preflight_base_grim_zip(
                 for key in ("azimuths", "elevations", "frequencies")
                 if key in members
             }
+            polarizations: tuple[str, ...] = ()
+            if "polarizations" in members and archive.getinfo(members["polarizations"]).file_size <= 65536:
+                import numpy as np
+                with suppress(ValueError):  # Preparing the build reports an unreadable axis.
+                    polarizations = tuple(map(str, np.load(io.BytesIO(
+                        archive.read(members["polarizations"])), allow_pickle=False).ravel()))
     except (OSError, zipfile.BadZipFile, zipfile.LargeZipFile) as exc:
         return BaseGrimPreflight(
             False,
@@ -1078,6 +1099,7 @@ def _preflight_base_grim_zip(
         azimuth_count=int(axis_counts.get("azimuths", 0)),
         elevation_count=int(axis_counts.get("elevations", 0)),
         frequency_count=int(axis_counts.get("frequencies", 0)),
+        polarizations=polarizations,
     )
 
 

@@ -2390,6 +2390,7 @@ if GUI_AVAILABLE:
                 self._recipe_path = loaded.path
                 self._recipe_dirty = False
                 self._recipe_source_warnings = loaded.source_warnings
+                self._saved_output = ""
                 self._preview_is_current = False
                 self._validated_plan_current = False
                 self._validation_warning_count = 0
@@ -3050,6 +3051,8 @@ if GUI_AVAILABLE:
                     and has_placements
                 )
             )
+            channel_problem = (
+                base_preflight.channel_problem(placed=has_enabled_features) if body_ready else "")
             placement_files_ready = (
                 (not point_selected or existing_file(values.point_locations_csv))
                 and (not line_selected or existing_file(values.line_locations_csv))
@@ -3156,6 +3159,7 @@ if GUI_AVAILABLE:
                 (
                     service_ready,
                     body_ready or (wings_alone and not missing_axes),
+                    not channel_problem,
                     not wing_problems,
                     scans_current,
                     response_files_ready,
@@ -3191,7 +3195,7 @@ if GUI_AVAILABLE:
                         "Body",
                         (
                             ("GHOST feature backend", service_ready, True),
-                            ("Clean-body response", body_ready, not wings_alone),
+                            ("Clean-body response", body_ready and not channel_problem, not wings_alone),
                             ("Frequencies and angles", not missing_axes, wings_alone),
                             ("Nose azimuth valid", nose_ready, True),
                             (
@@ -3254,6 +3258,7 @@ if GUI_AVAILABLE:
                 (not missing_axes or len(missing_axes) == 3, "Frequencies and angles",
                  "enter the " + " and ".join(missing_axes)),
                 (body_ready or not has_body, "Clean-body response", base_preflight.summary),
+                (not channel_problem, "Clean-body response", channel_problem),
                 (nose_ready, "Nose azimuth valid",
                  "enter the nose azimuth as a number, or leave it blank"),
                 (surface_ready, "Surface mesh",
@@ -4272,9 +4277,11 @@ if GUI_AVAILABLE:
             except Exception as exc:
                 self._show_error(str(exc))
                 return
-            if current and self._validated_plan_current:
+            if current and self._validated_plan_current and not self._saved_output:
                 self.assemble_and_save()
             else:
+                # The last check did not see the files that the last build saved.
+                self._saved_output = ""
                 self._calculate_pending = True
                 self.validate_and_preview()
                 if self._thread is None:

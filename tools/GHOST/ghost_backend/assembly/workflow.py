@@ -36,6 +36,7 @@ from ghost_backend.assembly.fields import (
     _validate_declared_coherent_base,
     declares_v_up_basis,
     polarization_conversion_note,
+    two_bases_note,
     add_features_to_monostatic_grim,
     feature_only_output_path,
     exact_assembly_subset,
@@ -4148,10 +4149,10 @@ def prepare_feature_assembly(
         str(sources.base),
         allow_legacy_metadata=request.allow_legacy_base_metadata,
     )
-    _canonical_3d_channel_indices(
+    body_channels, _order = _canonical_3d_channel_indices(
         validated_base_payload["polarizations"],
         str(sources.base),
-        require_all=True,
+        cross_pol=bool(sources.active_features),
     )
     coherent_base_missing_metadata = tuple(
         validated_base_payload.get(_LEGACY_BASE_ASSUMPTIONS_KEY, ())
@@ -4163,6 +4164,13 @@ def prepare_feature_assembly(
     if declares_v_up_basis(base_payload, sources.base.name):
         pre_validation_warnings.append(
             RecordNote(polarization_conversion_note(sources.base.name)))
+    opposite_bases = two_bases_note(base_payload, sources.base.name)
+    if opposite_bases:
+        pre_validation_warnings.append(opposite_bases)
+    if wings_selected and "VH" not in body_channels:
+        pre_validation_warnings.append(RecordNote(
+            f"{sources.base.name} holds VV and HH only, so the wings' cross-pol is not in "
+            "the saved vehicle. The parts-only file keeps it."))
     pre_absent_paths: 'set[str]' = set()
     surface_geometry_contract: 'dict[str, Any]' = {
         "schema": "ghost.assembly-surface-geometry-binding.v1",
