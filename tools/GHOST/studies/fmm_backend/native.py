@@ -69,13 +69,20 @@ def build(portable=False, compiler=None):
     output = private_folder()/('native-'+tag+('.dll' if windows else '.so'))
     if not output.exists():
         staged = output.with_name('{}.{}{}'.format(output.stem, os.getpid(), output.suffix))
+        environment = dict(os.environ)
+        if windows:             # MSYS2's gcc finds its own DLLs through PATH, and fails without a message otherwise
+            environment['PATH'] = str(Path(compiler).resolve().parent)+os.pathsep+environment.get('PATH', '')
         try:
             done = subprocess.run([compiler, *flags, str(SOURCE), '-o', str(staged), '-lm'],
-                                  capture_output=True, text=True)
+                                  capture_output=True, text=True, env=environment)
             if done.returncode:
                 raise RuntimeError('native.c did not compile:\n'+done.stderr)
             validate_library(staged, ['ghost_fmm_run'])
-            os.replace(staged, output)
+            try:
+                os.replace(staged, output)
+            except PermissionError:
+                if not output.exists():     # Windows: another process has built and loaded the same library
+                    raise
         finally:
             staged.unlink(missing_ok=True)
     return output
