@@ -1,0 +1,314 @@
+"""Use the whole application at random and report every error that reaches the user or the console.
+
+    python random_use.py CHECKOUT OUT [SEED] [SECONDS]
+
+Buttons, lists, combo boxes, number fields, menus, plots and dialogs of every tab, with small real files. Errors
+are grouped by the line of GRIM that raised them, each with the last actions before it. An error that appears
+here need not come from a submitted update, so run the same on main as well. Not part of run.py, because two runs
+never do the same: jobs end at different moments.
+"""
+import collections
+import os
+import random
+import sys
+import time
+import traceback
+
+os.environ.setdefault('QT_QPA_PLATFORM', 'offscreen')
+os.environ.setdefault('MPLBACKEND', 'Agg')
+import numpy as np
+from probe_kit import Probe, leave, point_targets
+
+seed = int(sys.argv[3]) if len(sys.argv) > 3 else 1
+seconds = float(sys.argv[4]) if len(sys.argv) > 4 else 60.
+rng = random.Random(seed)
+p = Probe(f'random_{seed}', paths=('tools/GHOST',), limit=seconds * 2 + 90)
+w = p.window()
+
+from PySide6 import QtCore, QtGui, QtWidgets
+from PySide6.QtTest import QTest
+from shiboken6 import isValid
+from GRIM_Backend.datasets.grid import RcsGrid
+
+UNITS = dict(azimuth='deg', elevation='deg', frequency='GHz')
+NEVER = ('quit', 'exit', 'close grim')
+app = p.app()
+recent, found, done = collections.deque(maxlen=8), {}, collections.Counter()
+
+
+def files():
+    """Small files of every kind the tabs can open."""
+    made = []
+    for name, az, f in (('sector', np.arange(-20, 20.5, 1.), np.linspace(8, 12, 17)), ('turn', np.arange(0, 361., 5.), np.linspace(8, 12, 9)),
+                        ('other band', np.arange(-20, 20.5, 1.), np.linspace(13, 15, 9)), ('one look', np.array([0.]), np.array([10.]))):
+        el = np.array([0., 5.])
+        grid = RcsGrid(az, el, f, ['VV', 'HH'], rcs=point_targets(az, el, f), units=UNITS)
+        grid.save(str(p.work / f'{name}.grim'))
+        made.append(p.work / f'{name}.grim')
+    grid = RcsGrid(az := np.arange(0, 360, 10.), [0.], [9., 10.], ['VV'], rcs_power=np.ones((len(az), 1, 2, 1)), units=UNITS)
+    grid.save(str(p.work / 'power only.grim'))
+    (p.work / 'broken.grim').write_bytes(b'not a dataset')
+    (p.work / 'table.csv').write_text('frequency_ghz,er_real,er_imag,mu_real,mu_imag\n8,4,-0.1,1,0\n12,4,-0.2,1,0\n', encoding='utf-8')
+    (p.work / 'points.csv').write_text('name,x,y,z\nA,0.1,0,0\nB,0,0.1,0\n', encoding='utf-8')
+    return made + [p.work / name for name in ('power only.grim', 'broken.grim', 'table.csv', 'points.csv')]
+
+
+def note(text):
+    recent.append(text)
+    done[text.split(':')[0]] += 1
+
+
+def caught(where, kind, value, tb):
+    """Group by the deepest line that belongs to GRIM."""
+    lines = [f for f in traceback.extract_tb(tb) if str(p.tree) in os.path.abspath(f.filename)]
+    at = f'{os.path.relpath(lines[-1].filename, p.tree)}:{lines[-1].lineno} {lines[-1].name}' if lines else where
+    entry = found.setdefault((at, kind.__name__), dict(count=0, text=p._mask(str(value))[:300], actions=list(recent),
+                                                       trace=p._mask(''.join(traceback.format_exception(kind, value, tb)))[-2500:]))
+    entry['count'] += 1
+
+
+p._uncaught = caught
+sys.excepthook = lambda *error: caught('uncaught', *error)
+
+# --- dialogs and menus answered at random -------------------------------------------------------------------------
+data = files()
+fresh = iter(range(10 ** 6))
+dialogs, asks = QtWidgets.QFileDialog, QtWidgets.QInputDialog
+
+
+def existing(*_, **__):
+    return str(rng.choice(data)), ''
+
+
+def several(*_, **__):
+    return [str(one) for one in rng.sample(data, rng.randint(1, 3))], ''
+
+
+def target(parent=None, caption='', start='', *rest, **named):
+    if rng.random() < .2:
+        return '', ''
+    ending = os.path.splitext(str(start))[1] or rng.choice(['.grim', '.csv', '.png', '.json'])
+    return str(p.work / f'saved {next(fresh)}{ending}'), ''
+
+
+dialogs.getOpenFileName, dialogs.getOpenFileNames = staticmethod(existing), staticmethod(several)
+dialogs.getSaveFileName = staticmethod(target)
+dialogs.getExistingDirectory = staticmethod(lambda *_, **__: str(p.work) if rng.random() < .8 else '')
+asks.getText = staticmethod(lambda *_, **__: (rng.choice(['A', 'new name', '', '3', 'ü λ']), rng.random() < .8))
+asks.getInt = staticmethod(lambda *_, **__: (rng.randint(1, 5), rng.random() < .8))
+asks.getDouble = staticmethod(lambda *_, **__: (rng.uniform(-5, 5), rng.random() < .8))
+asks.getItem = staticmethod(lambda parent=None, title='', label='', items=(), *_, **__: (rng.choice(list(items) or ['']), rng.random() < .8))
+QtWidgets.QColorDialog.getColor = staticmethod(lambda *_, **__: QtGui.QColor(rng.randint(0, 255), 90, 120))
+QtGui.QDesktopServices.openUrl = staticmethod(lambda *_: True)
+boxes = QtWidgets.QMessageBox
+boxes.question = staticmethod(lambda *_, **__: rng.choice([boxes.StandardButton.Yes, boxes.StandardButton.No]))
+depth = 0
+
+
+def run_dialog(dialog, *_):
+    """A few actions inside, then accept or reject."""
+    global depth
+    if isinstance(dialog, boxes) or depth > 1:
+        shown = dialog.buttons() if isinstance(dialog, boxes) else []
+        if shown:
+            chosen = rng.choice(shown)
+            dialog.clickedButton = lambda: chosen
+        return rng.choice([1, 0]) if not isinstance(dialog, boxes) else int(rng.choice([boxes.StandardButton.Yes, boxes.StandardButton.No]).value)
+    note(f'dialog: {type(dialog).__name__} "{dialog.windowTitle()}"')
+    depth += 1
+    try:
+        dialog.setModal(False)
+        dialog.show()
+        settle(3)
+        for _ in range(rng.randint(0, 4)):
+            act(dialog)
+            if not dialog.isVisible():
+                return QtWidgets.QDialog.result(dialog)      # some dialogs keep their answer in an attribute of that name
+        (dialog.accept if rng.random() < .7 else dialog.reject)()
+        settle(3)
+        if dialog.isVisible():
+            dialog.reject()
+        return QtWidgets.QDialog.result(dialog)
+    finally:
+        depth -= 1
+
+
+def answer_menu():
+    """Choose from an open menu. PySide always runs Qt's own QMenu.exec, so a timer does it from inside."""
+    menu = app.activePopupWidget()
+    if not isinstance(menu, QtWidgets.QMenu):
+        if menu is not None:
+            menu.close()
+        return
+    actions = [a for a in menu.actions() if a.isEnabled() and a.isVisible() and not a.isSeparator() and a.text().replace('&', '').lower() not in NEVER]
+    if not actions or rng.random() < .15:
+        menu.close()
+        return
+    chosen = rng.choice(actions)
+    note(f'menu: {chosen.text()}')
+    if chosen.menu():
+        menu.setActiveAction(chosen)       # opens the menu below it, which the next call answers
+    else:
+        QTest.mouseClick(menu, QtCore.Qt.MouseButton.LeftButton, QtCore.Qt.KeyboardModifier.NoModifier, menu.actionGeometry(chosen).center())
+
+
+QtWidgets.QDialog.exec = run_dialog
+boxes.exec = run_dialog
+
+
+# --- one random action --------------------------------------------------------------------------------------------
+def settle(rounds=6):
+    for _ in range(rounds):
+        app.processEvents()
+        time.sleep(.002)
+
+
+def label(widget):
+    text = getattr(widget, 'text', lambda: '')()
+    return f'{type(widget).__name__} "{(text or widget.toolTip() or widget.objectName() or "").splitlines()[0][:50] if (text or widget.toolTip() or widget.objectName()) else ""}"'
+
+
+window_of = QtWidgets.QWidget.window       # some dialogs have an attribute of that name
+
+
+def usable(root, kind):
+    return [x for x in root.findChildren(kind) if x.isVisibleTo(root) and x.isEnabled() and window_of(x) is window_of(root)]
+
+
+def press(root):
+    buttons = [b for b in usable(root, QtWidgets.QAbstractButton) if b.text().replace('&', '').strip().lower() not in NEVER]
+    if buttons:
+        one = rng.choice(buttons)
+        note(f'button: {label(one)}')
+        one.click()
+
+
+def pick(root):
+    boxes_ = [b for b in usable(root, QtWidgets.QComboBox) if b.count() > 1]
+    if boxes_:
+        one = rng.choice(boxes_)
+        index = rng.randrange(one.count())
+        note(f'combo box: {one.objectName() or type(one).__name__} to "{one.itemText(index)[:40]}"')
+        one.setCurrentIndex(index)
+        one.activated.emit(index)
+
+
+def rows(root):
+    views = [v for v in usable(root, QtWidgets.QAbstractItemView) if v.model() is not None and v.model().rowCount(v.rootIndex()) and not isinstance(v, QtWidgets.QHeaderView)]
+    if not views:
+        return
+    view = rng.choice(views)
+    index = view.model().index(rng.randrange(view.model().rowCount(view.rootIndex())), rng.randrange(1 if isinstance(view.model(), QtCore.QAbstractListModel) else max(1, view.model().columnCount(view.rootIndex()))))
+    spot = view.visualRect(index).center()
+    if not view.viewport().rect().contains(spot):
+        view.scrollTo(index)
+        spot = view.visualRect(index).center()
+    kind = rng.choice(['click'] * 6 + ['double click', 'menu', 'empty space', 'all'])
+    note(f'list: {kind} in {view.objectName() or type(view).__name__} row {index.row()}')
+    keys = rng.choice([QtCore.Qt.KeyboardModifier.NoModifier] * 3 + [QtCore.Qt.KeyboardModifier.ControlModifier, QtCore.Qt.KeyboardModifier.ShiftModifier])
+    if kind == 'all':
+        view.selectAll()
+    elif kind == 'empty space':
+        QTest.mouseClick(view.viewport(), QtCore.Qt.MouseButton.LeftButton, keys, QtCore.QPoint(5, view.viewport().height() - 4))
+    elif kind == 'menu':
+        view.customContextMenuRequested.emit(spot)
+    elif kind == 'double click':
+        QTest.mouseDClick(view.viewport(), QtCore.Qt.MouseButton.LeftButton, keys, spot)
+    else:
+        QTest.mouseClick(view.viewport(), QtCore.Qt.MouseButton.LeftButton, keys, spot)
+
+
+def number(root):
+    spins = usable(root, (QtWidgets.QDoubleSpinBox)) + usable(root, QtWidgets.QSpinBox) + usable(root, QtWidgets.QSlider)
+    if spins:
+        one = rng.choice(spins)
+        low, high = max(one.minimum(), -400), min(one.maximum(), 400)
+        value = rng.uniform(low, high) if isinstance(one, QtWidgets.QDoubleSpinBox) else rng.randint(int(low), max(int(low), int(high)))
+        note(f'number: {one.objectName() or type(one).__name__} to {value:.4g}')
+        one.setValue(value)
+
+
+def words(root):
+    fields = [x for x in usable(root, QtWidgets.QLineEdit) if not x.isReadOnly() and not isinstance(x.parent(), QtWidgets.QAbstractSpinBox)]
+    if fields:
+        one = rng.choice(fields)
+        text = rng.choice(['', '0', '10', '-10 to 10', '8, 10, 12', '1e9', 'abc', '350:10', 'VV', '0.5', str(rng.choice(data)), 'ü'])
+        note(f'text: "{text}" in {one.objectName() or one.placeholderText()[:40] or type(one).__name__}')
+        one.setText(text)
+        one.textEdited.emit(text)
+        one.editingFinished.emit()
+
+
+def plot(root):
+    canvases = [c for c in root.findChildren(QtWidgets.QWidget) if hasattr(c, 'mpl_connect') and c.isVisibleTo(root)]
+    if canvases:
+        one = rng.choice(canvases)
+        place = lambda: QtCore.QPoint(rng.randrange(max(1, one.width())), rng.randrange(max(1, one.height())))
+        start, stop = place(), place()
+        button = rng.choice([QtCore.Qt.MouseButton.LeftButton] * 3 + [QtCore.Qt.MouseButton.RightButton])
+        note(f'plot: drag with the {button.name[:-6].lower()} button')
+        QTest.mousePress(one, button, QtCore.Qt.KeyboardModifier.NoModifier, start)
+        QTest.mouseMove(one, stop)
+        settle(2)
+        QTest.mouseRelease(one, button, QtCore.Qt.KeyboardModifier.NoModifier, rng.choice([start, stop]))
+
+
+def tab(root):
+    bars = [t for t in usable(root, QtWidgets.QTabWidget) if t.count() > 1]
+    if bars:
+        one = rng.choice(bars)
+        index = rng.randrange(one.count())
+        note(f'tab: {one.tabText(index)}')
+        one.setCurrentIndex(index)
+
+
+def drop(root):
+    some = [str(x) for x in rng.sample(data, rng.randint(1, 3))]
+    note(f'drop: {[os.path.basename(x) for x in some]}')
+    w._handle_files_dropped(some)
+
+
+def key(root):
+    keys = rng.choice([QtCore.Qt.Key.Key_Delete, QtCore.Qt.Key.Key_Escape, QtCore.Qt.Key.Key_Right, QtCore.Qt.Key.Key_Return])
+    note(f'key: {keys.name}')
+    QTest.keyClick(app.focusWidget() or w, keys)
+
+
+def act(root):
+    rng.choices((press, pick, rows, number, words, plot, tab, drop, key), (30, 12, 26, 8, 8, 10, 4 if root is w else 0, 2 if root is w else 0, 3))[0](root)
+
+
+main_tabs = w.main_tabs
+menus = QtCore.QTimer()
+menus.timeout.connect(answer_menu)
+menus.start(15)
+end = time.time() + seconds
+w._handle_files_dropped([str(x) for x in data[:4]])
+steps = 0
+while time.time() < end:
+    if steps % 40 == 0:
+        if steps % 400 == 0 and w.table.rowCount() < 3:
+            w._handle_files_dropped([str(x) for x in data[:4]])
+        main_tabs.setCurrentIndex(rng.randrange(main_tabs.count()))
+        note(f'tab: {main_tabs.tabText(main_tabs.currentIndex())}')
+    try:
+        for dialog in [x for x in app.topLevelWidgets() if isinstance(x, QtWidgets.QDialog) and x.isVisible()]:
+            act(dialog)
+            if rng.random() < .2 and isValid(dialog):
+                dialog.close()
+        act(w)
+    except Exception:
+        caught('direct call', *sys.exc_info())
+    settle(rng.choice([1, 3, 10]))
+    steps += 1
+
+print(f'{p.name}: {steps} actions in {seconds:.0f} s, {len(found)} different errors, {len(p.warned)} kinds of warning')
+print('   ' + ', '.join(f'{k} {n}' for k, n in done.most_common()))
+for (at, kind), entry in sorted(found.items(), key=lambda item: -item[1]['count']):
+    print(f"\n{entry['count']}x {kind} at {at}\n   {entry['text']}\n   before it: " + ' > '.join(entry['actions']))
+with open(p.out / f'{p.name}.txt', 'w', encoding='utf-8') as log:
+    for (at, kind), entry in found.items():
+        log.write(f"==== {entry['count']}x {kind} at {at}\n{entry['trace']}\nbefore it: {entry['actions']}\n\n")
+    log.write('\n'.join(sorted(p.warned)))
+sys.stdout.flush()
+leave(1 if found else 0)

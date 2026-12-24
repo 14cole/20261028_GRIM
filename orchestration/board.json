@@ -202,10 +202,10 @@
       "title": "4 of 4: composite looks overlap",
       "session": "Plotting tab, session_01YC27Bxm8eTarVBMckuqH9H",
       "branch": "claude/great-wozniak-0th2pz",
-      "sha": "29f284130d3208cf037763d68c443805fc787736",
-      "state": "Changes requested",
-      "next": "Eight points of the second check, with a tried patch",
-      "comment": 8021424008,
+      "sha": "676da11893ffaaf50015c31d3c7e68d44198e76d",
+      "state": "Submitted",
+      "next": "Checks",
+      "comment": 8023417746,
       "base": "9031e3af37857db4cd78c330b57722d0f03885a4"
     },
     {
@@ -330,7 +330,8 @@
     8021910586,
     8022482150,
     8022935793,
-    8023110833
+    8023110833,
+    8023417746
   ],
   "owner_decisions": [
     "UPD-002: FREDDY refuses oblique TE through a magnetic directional layer and explains why (2026-12-23).",

@@ -1,10 +1,10 @@
 {
  "suite": {"include": [
-  {"version": "UPD-018,UPD-013,UPD-014", "part": "tests"},
-  {"version": "UPD-018,UPD-013,UPD-014", "part": "probes"},
-  {"version": "UPD-018", "part": "tests"},
-  {"version": "UPD-018", "part": "probes"}
+  {"version": "all", "part": "tests"},
+  {"version": "all", "part": "probes"},
+  {"version": "UPD-009,UPD-010,UPD-011,UPD-012", "part": "tests"},
+  {"version": "UPD-009,UPD-010,UPD-011,UPD-012", "part": "probes"}
  ]},
- "ghost": {"version": ["UPD-018", "UPD-018,UPD-013,UPD-014"]},
+ "ghost": {"version": ["all"]},
  "only": ""
 }

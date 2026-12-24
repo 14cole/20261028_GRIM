@@ -5,6 +5,7 @@
 KIND    as_now         the job object deletes itself in its own thread, as on main
         at_thread_end  the same, when the thread ends (four places in the Assembly tab)
         in_window      the window drops the job object after the thread has ended
+        in_pool        a job in Qt's thread pool, as the library search and the CEM tools use it
 """
 import os
 import subprocess
@@ -34,6 +35,15 @@ class Worker(QtCore.QObject):
         self.finished.emit({})
 
 
+class PoolJob(QtCore.QRunnable):
+    def __init__(self):
+        super().__init__()
+        self.signals = Worker()
+
+    def run(self):
+        self.signals.finished.emit({})
+
+
 class Window(QtCore.QObject):
     def __init__(self):
         super().__init__()
@@ -43,6 +53,12 @@ class Window(QtCore.QObject):
         self.jobs += 1
         if self.jobs % 10 == 0:
             print(self.jobs, flush=True)
+        if KIND == 'in_pool':
+            job = PoolJob()
+            job.signals.finished.connect(self.publish)
+            job.signals.finished.connect(self.over, QtCore.Qt.ConnectionType.QueuedConnection)
+            QtCore.QThreadPool.globalInstance().start(job)
+            return
         self.thread_, self.worker = QtCore.QThread(self), Worker()
         self.worker.moveToThread(self.thread_)
         self.worker.finished.connect(self.publish)
