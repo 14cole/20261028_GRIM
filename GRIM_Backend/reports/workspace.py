@@ -35,10 +35,15 @@ from GRIM_Backend.reports.report import (
     DEFAULT_FREQUENCY_TEMPLATE_LAYOUT,
     PlotSpec,
     PresentationPlan,
+    POINTS_PER_INCH,
+    Rect,
+    SLIDE_HEIGHT_POINTS,
     SLIDE_TITLE_FONT_SIZE_POINTS,
+    SLIDE_WIDTH_POINTS,
     SlidePlan,
     export_powerpoint_report,
     export_report_images,
+    fit_slide_title,
     geometry_for_layout,
     plan_azimuth_slides,
     plan_frequency_slides,
@@ -368,11 +373,24 @@ if GUI_AVAILABLE:
 
 
     class _SlidePreviewCanvas(FigureCanvas):
-        """White 16:9 slide canvas driven by the exact export geometry."""
+        """White 16:9 slide canvas driven by the exact export geometry.
+
+        The page always has the slide's own size in inches. Resizing changes
+        the figure's resolution, so text and pictures keep their proportions.
+        """
+
+        _BORDER = 0.018
 
         def __init__(self, parent: QWidget | None = None) -> None:
-            self.figure = Figure(figsize=(13.3333333333, 7.5), dpi=90)
+            across = POINTS_PER_INCH * (1.0 - 2.0 * self._BORDER)
+            self.figure = Figure(
+                figsize=(SLIDE_WIDTH_POINTS / across, SLIDE_HEIGHT_POINTS / across), dpi=90
+            )
             self.figure.subplots_adjust(left=0, right=1, bottom=0, top=1)
+            # What a resize moves: axes with their frames, the title, messages.
+            self._frames: list[tuple[Any, Rect]] = []
+            self._heading: Any = None
+            self._messages: list[tuple[Any, float]] = []
             super().__init__(self.figure)
             self.setParent(parent)
             self.setMinimumSize(520, 293)
@@ -385,7 +403,11 @@ if GUI_AVAILABLE:
         def _blank_slide(self) -> Any:
             self.figure.clear()
             self.figure.patch.set_facecolor("#e7edf5")
-            slide = self.figure.add_axes((0.018, 0.018, 0.964, 0.964))
+            slide = self.figure.add_axes((0.0, 0.0, 1.0, 1.0))
+            self._frames = [
+                (slide, Rect(0.0, 0.0, SLIDE_WIDTH_POINTS, SLIDE_HEIGHT_POINTS))
+            ]
+            self._heading, self._messages = None, []
             slide.set_facecolor("#ffffff")
             slide.set_xticks(())
             slide.set_yticks(())
@@ -396,32 +418,64 @@ if GUI_AVAILABLE:
             slide.set_ylim(0.0, 1.0)
             return slide
 
+        def resizeEvent(self, event: Any) -> None:
+            page = 1.0 - 2.0 * self._BORDER
+            size = event.size()
+            resolution = page * POINTS_PER_INCH * min(
+                size.width() / SLIDE_WIDTH_POINTS, size.height() / SLIDE_HEIGHT_POINTS
+            )
+            self.figure.set_dpi(max(resolution, 1.0) * self.device_pixel_ratio)
+            super().resizeEvent(event)
+            self._lay_out()
+
+        def _lay_out(self) -> None:
+            """Center the page in the figure and place everything on it."""
+
+            width, height = self.figure.get_size_inches() * POINTS_PER_INCH
+            left = (width - SLIDE_WIDTH_POINTS) / 2
+            top = (height - SLIDE_HEIGHT_POINTS) / 2
+            for axes, frame in self._frames:
+                axes.set_position((
+                    (left + frame.left) / width,
+                    1.0 - (top + frame.bottom) / height,
+                    frame.width / width,
+                    frame.height / height,
+                ))
+            if self._heading is not None:
+                heading, box = self._heading
+                heading.set_position((
+                    (left + box.left) / width,
+                    1.0 - (top + box.top + 0.52 * box.height) / height,
+                ))
+            # Messages are for reading here, so they keep their size on screen.
+            for text, size in self._messages:
+                text.set_fontsize(size * 90.0 * self.device_pixel_ratio / self.figure.dpi)
+            self.draw_idle()
+
         def show_feedback(self, heading: str, detail: str = "") -> None:
             slide = self._blank_slide()
-            slide.text(
+            self._messages.append((slide.text(
                 0.5,
                 0.54,
                 str(heading),
                 ha="center",
                 va="center",
                 color="#172033",
-                fontsize=18,
                 fontweight="bold",
                 family="Arial",
-            )
+            ), 18.0))
             if detail:
-                slide.text(
+                self._messages.append((slide.text(
                     0.5,
                     0.45,
                     str(detail),
                     ha="center",
                     va="top",
                     color="#59687c",
-                    fontsize=10,
                     family="Arial",
                     wrap=True,
-                )
-            self.draw_idle()
+                ), 10.0))
+            self._lay_out()
 
         def render_slide(
             self,
@@ -435,30 +489,21 @@ if GUI_AVAILABLE:
 
             self._blank_slide()
             geometry = geometry_for_layout(slide_plan.layout)
-            # The actual white page occupies 96.4% of the figure with a small
-            # application-background border around it.
-            page_left, page_bottom, page_width, page_height = 0.018, 0.018, 0.964, 0.964
-
-            def x_position(value: float) -> float:
-                return page_left + page_width * value / geometry.width
-
-            def y_position_from_top(value: float) -> float:
-                return page_bottom + page_height * (1.0 - value / geometry.height)
-
-            title_center_y = slide_plan_title_y = (
-                geometry.title.top + 0.52 * geometry.title.height
+            title_size, title = fit_slide_title(
+                slide_plan.title, geometry.title, SLIDE_TITLE_FONT_SIZE_POINTS
             )
-            self.figure.text(
-                x_position(geometry.title.left),
-                y_position_from_top(title_center_y),
-                slide_plan.title,
+            self._heading = (self.figure.text(
+                0.0,
+                0.0,
+                title,
                 ha="left",
                 va="center",
                 color="#172033",
-                fontsize=SLIDE_TITLE_FONT_SIZE_POINTS,
+                fontsize=title_size,
                 fontweight="bold",
                 family="Arial",
-            )
+                parse_math=False,
+            ), geometry.title)
             output_directory.mkdir(parents=True, exist_ok=True)
             for placement_index, placement in enumerate(slide_plan.plots):
                 image_path = output_directory / (
@@ -473,15 +518,8 @@ if GUI_AVAILABLE:
                         height_points=placement.frame.height,
                         dpi=120,
                     )
-                frame = placement.frame
-                axes = self.figure.add_axes(
-                    (
-                        x_position(frame.left),
-                        y_position_from_top(frame.bottom),
-                        page_width * frame.width / geometry.width,
-                        page_height * frame.height / geometry.height,
-                    )
-                )
+                axes = self.figure.add_axes((0.0, 0.0, 1.0, 1.0))
+                self._frames.append((axes, placement.frame))
                 axes.imshow(imread(image_path), aspect="auto")
                 axes.set_axis_off()
             # The master legend intentionally overlaps the top of the plot
@@ -500,22 +538,16 @@ if GUI_AVAILABLE:
                         height_points=geometry.master_legend.height,
                         dpi=120,
                     )
-                legend = geometry.master_legend
                 legend_axes = self.figure.add_axes(
-                    (
-                        x_position(legend.left),
-                        y_position_from_top(legend.bottom),
-                        page_width * legend.width / geometry.width,
-                        page_height * legend.height / geometry.height,
-                    ),
-                    label="GRIM master legend",
+                    (0.0, 0.0, 1.0, 1.0), label="GRIM master legend"
                 )
+                self._frames.append((legend_axes, geometry.master_legend))
                 legend_axes.set_zorder(100.0)
                 legend_axes.set_facecolor("none")
                 legend_axes.patch.set_alpha(0.0)
                 legend_axes.imshow(imread(legend_path), aspect="auto")
                 legend_axes.set_axis_off()
-            self.draw_idle()
+            self._lay_out()
 
 
     class _DatasetOrderListWidget(QListWidget):

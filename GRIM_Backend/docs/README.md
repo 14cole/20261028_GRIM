@@ -1358,7 +1358,9 @@ rectangles retain their fixed coordinates. Report any desired coordinate
 changes after tuning the examples.
 
 Export writes to a staging file and replaces the requested output only after
-PowerPoint succeeds.
+PowerPoint succeeds. A report that is open in PowerPoint or read-only can't be
+replaced; GRIM says so before it starts. A slide title that is too long for its
+line gets a smaller font, in the preview as well as in the report.
 An existing output requires explicit replacement confirmation. The preview
 shows GRIM content on a white page; a custom template's theme and master
 graphics appear only in the exported PPTX, which should be reviewed before use.
