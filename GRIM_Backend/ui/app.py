@@ -67,6 +67,7 @@ from GRIM_Backend.ui.dataset_actions import (
     DatasetOpsMixin,
 )
 from GRIM_Backend.plotting.actions import PlotOpsMixin
+from GRIM_Backend.reports.figure_capture import PlotFigureSource
 from GRIM_Backend.reports.workspace import DatasetCatalogEntry, PptWorkspace
 from GRIM_Backend.plotting.models import PlotContext
 from GRIM_Backend.plotting.session import plot_context_facade
@@ -734,6 +735,7 @@ class GrimCutWindow(PlotWorkspaceMixin, DatasetOpsMixin, PlotOpsMixin, QMainWind
             self,
             selected_ids_provider=self._selected_dataset_ids_for_ppt,
             current_plot_provider=self._current_plot_setup_for_ppt,
+            figure_source=PlotFigureSource(self),
         )
         # One canonical Assembly workspace replaces the two independent,
         # hidden trees that used to live inside the Plotting and ISAR views.
@@ -2193,7 +2195,11 @@ class GrimCutWindow(PlotWorkspaceMixin, DatasetOpsMixin, PlotOpsMixin, QMainWind
         catalog = self._dataset_catalog()
         workspace = getattr(self, "ppt_workspace", None)
         if workspace is not None:
-            workspace.set_dataset_catalog(catalog)
+            if self.main_tabs.currentWidget() is workspace:
+                workspace.set_dataset_catalog(catalog)
+            else:
+                # Opening the PPT tab sends the catalog again.
+                workspace.release_stale_datasets(catalog)
         feature_panel = getattr(self, "_feature_assembly_panel", None)
         set_feature_catalog = getattr(
             feature_panel, "set_loaded_dataset_catalog", None

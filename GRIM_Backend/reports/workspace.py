@@ -19,6 +19,8 @@ from datetime import datetime
 from pathlib import Path
 from typing import Any, Callable, Iterable, Mapping, Sequence
 
+import numpy as np
+
 from GRIM_Backend.reports.plot_data import (
     DUAL_COPOLARIZATION,
     NamedGrid,
@@ -43,12 +45,16 @@ from GRIM_Backend.reports.report import (
     render_plot_png,
 )
 from GRIM_Backend.reports.statistics import (
-    DISTRIBUTION_KINDS, STATISTICAL_KINDS, build_statistical_specs,
+    DISTRIBUTION_KINDS, STATISTICAL_KINDS, azimuth_coverage_warnings, level_samples,
+    build_statistical_specs,
 )
 
 
 _INITIAL_AZIMUTH_FREQUENCY_COUNT = 6
 _MAX_AZIMUTH_REPORT_FREQUENCIES = 60
+# Interference nulls sit within roughly 40 dB of a curve's median. A level this
+# much lower is a numerically zero field, not a feature worth scaling to.
+_NUMERICAL_NULL_DROP_DB = 60.0
 DEFAULT_POWERPOINT_TEMPLATE = (
     Path(__file__).resolve().parent / "templates" / "GRIM_Report_Template.pptx"
 )
@@ -143,11 +149,15 @@ def _finite_common_y_limits(plots: Sequence[PlotSpec]) -> tuple[float, float]:
     high = -math.inf
     for plot in plots:
         for series in plot.series:
-            for value in series.y:
-                number = float(value)
-                if math.isfinite(number):
-                    low = min(low, number)
-                    high = max(high, number)
+            values = np.asarray(series.y, dtype=float)
+            values = values[np.isfinite(values)]
+            if not values.size:
+                continue
+            # One numerically zero field sample (-280 dBsm, say) must not
+            # flatten every curve in the report.
+            floor = float(np.median(values)) - _NUMERICAL_NULL_DROP_DB
+            low = min(low, float(np.min(values[values >= floor])))
+            high = max(high, float(np.max(values)))
     if not math.isfinite(low) or not math.isfinite(high):
         raise ValueError("The selected cuts contain no finite magnitude samples.")
     if math.isclose(low, high, rel_tol=0.0, abs_tol=1.0e-12):
@@ -163,6 +173,63 @@ def _finite_common_y_limits(plots: Sequence[PlotSpec]) -> tuple[float, float]:
     if rounded_high <= rounded_low:
         rounded_high = rounded_low + step
     return float(rounded_low), float(rounded_high)
+
+
+def _automatic_scale_warnings(plots: Sequence[PlotSpec]) -> tuple[str, ...]:
+    """Disclose samples left below an automatic dB scale."""
+
+    hidden = total = 0
+    lowest = math.inf
+    counted = "plotted samples"
+    for plot in plots:
+        # Distributions draw level along x.
+        distribution = plot.kind in DISTRIBUTION_KINDS
+        limits = plot.x_limits if distribution else plot.y_limits
+        for series in plot.series:
+            if distribution:
+                values, counted = level_samples(plot, series), "samples"
+            elif plot.kind == "sector_stats":
+                # Each sector is drawn as two end points and a break.
+                values, counted = np.asarray(series.y[::3], dtype=float), "sectors"
+            else:
+                values = np.asarray(series.y, dtype=float)
+            values = values[np.isfinite(values)]
+            below = values[values < limits[0]] if limits else values[:0]
+            total += values.size
+            hidden += below.size
+            if below.size:
+                lowest = min(lowest, float(np.min(below)))
+    if not hidden:
+        return ()
+    return (
+        f"The automatic dB scale leaves out {hidden} of {total} {counted} "
+        f"more than {_NUMERICAL_NULL_DROP_DB:g} dB below their curve's median "
+        f"(lowest {lowest:.0f} dB). Use a fixed scale on that axis to show them.",
+    )
+
+
+def _distribution_level_limits(plot: PlotSpec) -> tuple[float, float] | None:
+    """Keep numerical nulls from flattening a distribution's level axis.
+
+    Percentages still count every sample. ``None`` keeps the usual automatic
+    axis when the panel has no such null.
+    """
+
+    low = math.inf
+    high = -math.inf
+    clipped = False
+    for series in plot.series:
+        levels = level_samples(plot, series)
+        levels = levels[np.isfinite(levels)]
+        if not levels.size:
+            continue
+        kept = levels[levels >= float(np.median(levels)) - _NUMERICAL_NULL_DROP_DB]
+        clipped = clipped or kept.size < levels.size
+        low = min(low, float(np.min(kept)))
+        high = max(high, float(np.max(kept)))
+    if not clipped:
+        return None
+    return 5.0 * math.floor((low - 1.0) / 5.0), 5.0 * math.ceil((high + 1.0) / 5.0)
 
 
 def _with_shared_y_limits(
@@ -555,9 +622,10 @@ if GUI_AVAILABLE:
                 self.order_changed.emit()
 
 
+    from GRIM_Backend.reports.deck import ReportDeckMixin
     from GRIM_Backend.reports.workflow import ReportWorkflowMixin
 
-    class PptWorkspace(ReportWorkflowMixin, QWidget):
+    class PptWorkspace(ReportDeckMixin, ReportWorkflowMixin, QWidget):
         """Top-level GRIM workspace for uniform, previewed PPTX reports."""
 
         report_exported = Signal(str)
@@ -573,6 +641,7 @@ if GUI_AVAILABLE:
             image_exporter: Callable[..., Any] = export_report_images,
             selected_ids_provider: Callable[[], Iterable[str]] | None = None,
             current_plot_provider: Callable[[], dict] | None = None,
+            figure_source: Any = None,
         ) -> None:
             super().__init__(parent)
             self._exporter = exporter
@@ -581,10 +650,18 @@ if GUI_AVAILABLE:
             self._last_images_directory = ""
             self._selected_ids_provider = selected_ids_provider
             self._current_plot_provider = current_plot_provider
+            self._figure_source = figure_source
             self._catalog: dict[str, DatasetCatalogEntry] = {}
             self._availability: Any = None
             self._syncing = False
-            self._frequency_choices_initialized = False
+            # Cuts the user chose, in degrees/GHz, kept while the selected
+            # datasets cannot supply them so they return when they can.
+            # ``None``/missing means the control still follows its default.
+            self._wanted_cuts: dict[str, Any] = {}
+            self._wanted_frequencies: tuple[float, ...] | None = None
+            self._wanted_band: tuple[float, float] | None = None
+            self._wants_band_mode = False
+            self._selection_notices: dict[str, str] = {}
             self._azimuth_band_axis_signature: tuple[str, tuple[float, ...]] | None = None
             self._azimuth_band_available = False
             self._preview_plan: PresentationPlan | None = None
@@ -651,12 +728,31 @@ if GUI_AVAILABLE:
                 raise ValueError("PPT dataset_id values must be unique.")
             old_order = self.dataset_ids_in_order()
             old_checked = set(self.selected_dataset_ids())
-            had_catalog = bool(self._catalog)
+            old_catalog = self._catalog
+            had_catalog = bool(old_order)
             order = [dataset_id for dataset_id in old_order if dataset_id in incoming]
             order.extend(
                 entry.dataset_id for entry in values if entry.dataset_id not in order
             )
             self._catalog = incoming
+            self._deck_changed()
+
+            def same(dataset_id: str) -> bool:
+                before, after = old_catalog.get(dataset_id), incoming.get(dataset_id)
+                return (
+                    before is not None
+                    and after is not None
+                    and before.grid is after.grid
+                    and before.name == after.name
+                )
+
+            if tuple(order) == old_order and all(
+                same(key) and old_catalog[key].source == incoming[key].source
+                for key in order
+            ):
+                # The shell resends its catalog whenever this tab opens. An
+                # unchanged catalog must not discard a reviewed preview.
+                return
             self._syncing = True
             self.dataset_list.blockSignals(True)
             self.dataset_list.clear()
@@ -699,7 +795,33 @@ if GUI_AVAILABLE:
             }
             self._series_line_colors = {key:value for key,value in self._series_line_colors.items() if key in incoming}
             self._refresh_series_style_datasets()
+            selected = self.selected_dataset_ids()
+            if selected == tuple(key for key in old_order if key in old_checked) and all(
+                same(key) for key in selected
+            ):
+                # Only datasets outside this report changed.
+                self._update_dataset_summary()
+                return
             self._dataset_selection_changed()
+
+        def release_stale_datasets(self, entries: Iterable[Any]) -> None:
+            """Drop grids that are no longer loaded without refreshing controls.
+
+            The shell calls this while another tab is showing. Matching axes
+            for a tab nobody is looking at slowed every dataset load, but the
+            report must not keep a deleted dataset's samples in memory. The
+            next :meth:`set_dataset_catalog` performs the actual refresh.
+            """
+
+            live = {
+                entry.dataset_id: entry.grid
+                for entry in (_coerce_catalog_entry(value) for value in entries)
+            }
+            self._catalog = {
+                dataset_id: entry
+                for dataset_id, entry in self._catalog.items()
+                if live.get(dataset_id) is entry.grid
+            }
 
         def dataset_ids_in_order(self) -> tuple[str, ...]:
             return tuple(
@@ -751,19 +873,31 @@ if GUI_AVAILABLE:
 
         def select_frequencies(self, frequencies: Iterable[Any]) -> None:
             wanted = tuple(frequencies)
+            unit = str(getattr(self._availability, "frequency_unit", "GHz"))
+            self._wanted_frequencies = self._display_axis_values(
+                wanted, unit, "frequency"
+            )
+            self._selection_notices.pop("frequencies", None)
+            matches = self._match_axis_values(
+                self._listed_frequencies(), unit, "frequency", self._wanted_frequencies
+            )
             self._syncing = True
             self.frequency_list.blockSignals(True)
-            for index in range(self.frequency_list.count()):
+            for index, checked in enumerate(matches):
                 item = self.frequency_list.item(index)
-                raw = item.data(_AXIS_VALUE_ROLE)
-                checked = any(_axis_values_equal(raw, target) for target in wanted)
                 item.setCheckState(
                     Qt.CheckState.Checked if checked else Qt.CheckState.Unchecked
                 )
             self.frequency_list.blockSignals(False)
             self._syncing = False
-            self._frequency_choices_initialized = True
+            self._update_selection_notice()
             self._mark_preview_stale()
+
+        def _listed_frequencies(self) -> tuple[float, ...]:
+            return tuple(
+                self.frequency_list.item(index).data(_AXIS_VALUE_ROLE)
+                for index in range(self.frequency_list.count())
+            )
 
         def set_plot_kind(self, kind: str) -> None:
             index = self.plot_type_combo.findData(str(kind))
@@ -848,6 +982,12 @@ if GUI_AVAILABLE:
             self.dataset_summary_label = QLabel("No datasets loaded.", dataset_group)
             self.dataset_summary_label.setWordWrap(True)
             dataset_layout.addWidget(self.dataset_summary_label)
+            self.selection_notice_label = QLabel("", dataset_group)
+            self.selection_notice_label.setObjectName("pptSelectionNotice")
+            self.selection_notice_label.setStyleSheet("font-weight: 600;")
+            self.selection_notice_label.setWordWrap(True)
+            self.selection_notice_label.setVisible(False)
+            dataset_layout.addWidget(self.selection_notice_label)
             controls.addWidget(dataset_group)
 
             plot_group = QGroupBox("2  Plot definition", self.controls_content)
@@ -1126,7 +1266,8 @@ if GUI_AVAILABLE:
             )
             self.y_data_bounds_button.setToolTip(
                 "Build the selected cuts in memory and choose a shared readable "
-                "vertical range from every finite plotted value."
+                "vertical range. Samples more than 60 dB below their curve's "
+                "median (numerical nulls) do not stretch it."
             )
             fixed_scale_layout.addWidget(self.y_data_bounds_button, 2, 0, 1, 3)
             scale_form.addRow("Fixed vertical", self.fixed_scale_widget)
@@ -1267,6 +1408,7 @@ if GUI_AVAILABLE:
             self.template_options_widget.setVisible(False)
             deck_layout.addWidget(self.template_options_widget)
             controls.addWidget(deck_group)
+            self._build_deck_controls(controls, _DatasetOrderListWidget)
             self._build_report_workflow(controls)
 
             controls.addStretch(1)
@@ -1321,6 +1463,7 @@ if GUI_AVAILABLE:
             )
             self.export_images_button.setEnabled(False)
             action_bar.addWidget(self.build_preview_button)
+            self._build_deck_actions(action_bar)
             action_bar.addWidget(self.export_images_button)
             action_bar.addWidget(self.export_button)
             outer.addLayout(action_bar)
@@ -1361,6 +1504,7 @@ if GUI_AVAILABLE:
             return spin
 
         def _connect_signals(self) -> None:
+            self._connect_deck_signals()
             self.dataset_list.itemChanged.connect(self._dataset_selection_changed)
             self.dataset_list.order_changed.connect(self._dataset_selection_changed)
             self.use_selected_button.clicked.connect(self._use_main_selection)
@@ -1371,7 +1515,24 @@ if GUI_AVAILABLE:
             self.plot_type_combo.currentIndexChanged.connect(
                 self._update_plot_type_controls
             )
+            self.frequency_list.itemChanged.connect(self._remember_frequencies)
             self.frequency_list.itemChanged.connect(self._mark_preview_stale)
+            for family, combo in self._cut_combos().items():
+                # ``activated`` also reports choosing the value already shown,
+                # which accepts a substituted cut.
+                combo.currentIndexChanged.connect(
+                    lambda _index, name=family: self._remember_cut(name)
+                )
+                combo.activated.connect(
+                    lambda _index, name=family: self._remember_cut(name)
+                )
+            for spin in (self.azimuth_band_min_spin, self.azimuth_band_max_spin):
+                spin.valueChanged.connect(self._remember_band)
+            for signal in (
+                self.frequency_azimuth_mode_combo.currentIndexChanged,
+                self.frequency_azimuth_mode_combo.activated,
+            ):
+                signal.connect(self._remember_band_mode)
             self.all_frequencies_button.clicked.connect(self._select_first_frequencies)
             self.no_frequencies_button.clicked.connect(
                 lambda: self.select_frequencies(())
@@ -1478,6 +1639,19 @@ if GUI_AVAILABLE:
                 self.frequency_azimuth_mode_combo.setCurrentIndex(exact_index)
                 self.frequency_azimuth_mode_combo.blockSignals(False)
                 self._control_changed()
+            elif (
+                self._azimuth_band_available
+                and self._wants_band_mode
+                and self.frequency_azimuth_mode_combo.currentData() != "band"
+            ):
+                self.frequency_azimuth_mode_combo.setCurrentIndex(band_index)
+            if self._wants_band_mode and not self._azimuth_band_available:
+                self._selection_notices["band_mode"] = (
+                    f"Azimuth band mode is not available. {reason} "
+                    "Using the exact azimuth cut."
+                )
+            else:
+                self._selection_notices.pop("band_mode", None)
 
         def _update_template_controls(self, *_args: Any) -> None:
             enabled = bool(self.template_edit.text().strip())
@@ -1627,24 +1801,146 @@ if GUI_AVAILABLE:
                 NamedGrid(entry.name, entry.grid) for entry in self._selected_entries()
             )
 
-        def _refresh_availability(self) -> None:
-            selected = self._selected_entries()
+        def _cut_combos(self) -> dict[str, QComboBox]:
+            return {
+                "elevation": self.elevation_combo,
+                "azimuth": self.azimuth_combo,
+                "polarization": self.polarization_combo,
+            }
+
+        def _remember_cut(self, family: str) -> None:
+            """Record a cut picked by the user or a recipe, not a fallback."""
+
+            value = self._cut_combos()[family].currentData()
+            if value is None or self._availability is None:
+                return
+            if family != "polarization":
+                unit = str(getattr(self._availability, f"{family}_unit"))
+                value = self._display_axis_values((value,), unit, family)[0]
+            self._wanted_cuts[family] = value
+            self._selection_notices.pop(family, None)
+            self._update_selection_notice()
+
+        @Slot()
+        def _remember_frequencies(self, *_args: Any) -> None:
+            if self._syncing or self._availability is None:
+                return
+            unit = str(self._availability.frequency_unit)
+            listed = self._display_axis_values(
+                self._listed_frequencies(), unit, "frequency"
+            )
+            # Chosen frequencies hidden by the current overlay stay chosen.
+            hidden = tuple(
+                value
+                for value, shown in zip(
+                    self._wanted_frequencies or (),
+                    self._match_axis_values(
+                        self._wanted_frequencies or (), "GHz", "frequency", listed
+                    ),
+                )
+                if not shown
+            )
+            self._wanted_frequencies = hidden + self._display_axis_values(
+                self.selected_frequencies(), unit, "frequency"
+            )
+            # A choice made here replaces any earlier fallback.
+            self._note_left_out_frequencies(hidden)
+            self._update_selection_notice()
+
+        def _note_left_out_frequencies(self, missing: Sequence[float]) -> None:
+            """Name chosen frequencies that the current overlay cannot show."""
+
+            if not missing:
+                self._selection_notices.pop("frequencies", None)
+                return
+            listed = ", ".join(_format_number(value) for value in missing[:4])
+            more = ", …" if len(missing) > 4 else ""
+            self._selection_notices["frequencies"] = (
+                f"{len(missing)} of {len(self._wanted_frequencies or ())} chosen "
+                "frequencies are not in every selected dataset and are left out: "
+                f"{listed}{more} GHz."
+            )
+
+        @Slot()
+        def _remember_band_mode(self, *_args: Any) -> None:
+            self._wants_band_mode = (
+                self.frequency_azimuth_mode_combo.currentData() == "band"
+            )
+            self._selection_notices.pop("band_mode", None)
+
+        @Slot()
+        def _remember_band(self, *_args: Any) -> None:
+            if self._availability is None:
+                return
+            low, high = (
+                self.azimuth_band_min_spin.value(),
+                self.azimuth_band_max_spin.value(),
+            )
+            full = (
+                self.azimuth_band_min_spin.minimum(),
+                self.azimuth_band_max_spin.maximum(),
+            )
+            self._wanted_band = (
+                None
+                if (low, high) == full
+                else self._display_axis_values(
+                    (low, high), str(self._availability.azimuth_unit), "azimuth"
+                )
+            )
+            self._selection_notices.pop("band", None)
+            self._update_selection_notice()
+
+        def _active_selection_notices(self) -> tuple[str, ...]:
+            """Return substitutions that affect the current plot type."""
+
+            kind = str(self.plot_type_combo.currentData() or "")
+            band = self.frequency_azimuth_mode_combo.currentData() == "band"
+            relevant = {
+                "polarization": True,
+                "elevation": kind != "elevation",
+                "azimuth": kind == "elevation" or (kind == "frequency" and not band),
+                "band": kind == "frequency" and band,
+                "band_mode": kind == "frequency" and self._availability is not None,
+                "frequencies": kind != "frequency",
+            }
+            return tuple(
+                text
+                for key, text in self._selection_notices.items()
+                if relevant.get(key, True)
+            )
+
+        def _update_selection_notice(self) -> None:
+            text = "\n".join(self._active_selection_notices())
+            self.selection_notice_label.setText(text)
+            self.selection_notice_label.setVisible(bool(text))
+
+        def _update_dataset_summary(self) -> None:
             total = len(self._catalog)
             self.dataset_summary_label.setText(
-                f"{len(selected)} of {total} loaded dataset(s) selected."
+                f"{len(self._selected_entries())} of {total} loaded dataset(s) selected."
                 if total
                 else "No datasets loaded. Drop or open data in GRIM first."
             )
+
+        def _refresh_availability(self) -> None:
+            self._selection_notices = {
+                key: text for key, text in self._selection_notices.items() if key == "band"
+            }
+            self._refresh_selectors()
+            self._update_selection_notice()
+
+        def _refresh_selectors(self) -> None:
+            selected = self._selected_entries()
+            self._update_dataset_summary()
             if not selected:
                 self._availability = None
-                self._frequency_choices_initialized = False
                 self._azimuth_band_axis_signature = None
                 self._set_azimuth_band_available(
                     False,
                     reason="Load a dataset with at least two common azimuth samples.",
                 )
-                self._set_axis_combo(self.elevation_combo, (), "")
-                self._set_axis_combo(self.azimuth_combo, (), "")
+                self._set_axis_combo("elevation", (), "")
+                self._set_axis_combo("azimuth", (), "")
                 self._set_polarization_combo(())
                 self._set_frequency_choices((), "")
                 return
@@ -1663,8 +1959,8 @@ if GUI_AVAILABLE:
                 self.dataset_summary_label.setText(
                     f"Selected datasets are not plot-compatible: {exc}"
                 )
-                self._set_axis_combo(self.elevation_combo, (), "")
-                self._set_axis_combo(self.azimuth_combo, (), "")
+                self._set_axis_combo("elevation", (), "")
+                self._set_axis_combo("azimuth", (), "")
                 self._set_polarization_combo(())
                 self._set_frequency_choices((), "")
                 return
@@ -1679,13 +1975,13 @@ if GUI_AVAILABLE:
             elevation_unit = str(getattr(availability, "elevation_unit", angle_unit))
             frequency_unit = str(getattr(availability, "frequency_unit", "GHz"))
             self._set_axis_combo(
-                self.elevation_combo,
+                "elevation",
                 tuple(availability.elevations),
                 elevation_unit,
                 preferred=0.0,
             )
             self._set_axis_combo(
-                self.azimuth_combo,
+                "azimuth",
                 tuple(availability.azimuths),
                 angle_unit,
                 preferred=0.0,
@@ -1704,24 +2000,77 @@ if GUI_AVAILABLE:
             for spin in (self.y_min_spin, self.y_max_spin, self.y_step_spin):
                 spin.setSuffix(rcs_suffix)
 
+        @classmethod
+        def _match_axis_values(
+            cls,
+            values: Sequence[Any],
+            unit: str,
+            family: str,
+            targets: Sequence[float],
+        ) -> tuple[bool, ...]:
+            """Report which native values equal any target given in deg/GHz."""
+
+            if not values or not targets:
+                return (False,) * len(values)
+            shown = np.asarray(cls._display_axis_values(values, unit, family))
+            wanted = np.sort(np.asarray(targets, dtype=float))
+            # Overlays match stored axes within 1e-6 native units, so a cut can
+            # move that far when a different dataset supplies the shared axis.
+            native = abs(cls._display_axis_values((1.0,), unit, family)[0])
+            tolerance = np.maximum(
+                1.0e-6 * native, 1.0e-8 * np.maximum(1.0, np.abs(shown))
+            )
+            return tuple(
+                bool(found)
+                for found in np.searchsorted(wanted, shown + tolerance, side="right")
+                > np.searchsorted(wanted, shown - tolerance, side="left")
+            )
+
         def _set_axis_combo(
             self,
-            combo: QComboBox,
+            family: str,
             values: Sequence[Any],
             unit: str,
             *,
-            preferred: Any = None,
+            preferred: float | None = None,
         ) -> None:
-            current = combo.currentData()
+            combo = self._cut_combos()[family]
             combo.blockSignals(True)
             combo.clear()
             for value in values:
                 combo.addItem(_format_axis_value(value, unit), _plain_scalar(value))
-            target = current if current is not None else preferred
-            target_index = _find_combo_value(combo, target)
-            if target_index < 0 and combo.count():
-                target_index = 0
-            combo.setCurrentIndex(target_index)
+            index = 0 if values else -1
+            wanted = self._wanted_cuts.get(family)
+            target = preferred if wanted is None else wanted
+            if values and target is not None:
+                matches = self._match_axis_values(values, unit, family, (target,))
+                turned = (False,) * len(values)
+                if family == "azimuth" and not any(matches):
+                    # The same direction can be stored one turn away.
+                    turned = self._match_axis_values(
+                        values, unit, family, (target - 360.0, target + 360.0)
+                    )
+                if any(matches):
+                    index = matches.index(True)
+                elif any(turned):
+                    index = turned.index(True)
+                    if wanted is not None:
+                        shown = self._display_axis_values(values, unit, family)
+                        self._selection_notices[family] = (
+                            f"Azimuth {_format_number(wanted)} deg is written as "
+                            f"{_format_number(shown[index])} deg on these datasets' axis."
+                        )
+                elif wanted is not None:
+                    shown = np.asarray(self._display_axis_values(values, unit, family))
+                    distance = np.abs(shown - wanted)
+                    if family == "azimuth":
+                        distance = np.abs(np.mod(shown - wanted + 180.0, 360.0) - 180.0)
+                    index = int(np.argmin(distance))
+                    self._selection_notices[family] = (
+                        f"{family.capitalize()} {_format_number(wanted)} deg is not in "
+                        f"every selected dataset. Using {_format_number(shown[index])} deg."
+                    )
+            combo.setCurrentIndex(index)
             combo.blockSignals(False)
 
         def _set_polarization_combo(
@@ -1730,7 +2079,7 @@ if GUI_AVAILABLE:
             *,
             preferred: Any = None,
         ) -> None:
-            current = self.polarization_combo.currentData()
+            wanted = self._wanted_cuts.get("polarization")
             available = tuple(str(value) for value in values)
             copolar = tuple(
                 value for value in available if value in {"VV", "HH"}
@@ -1751,10 +2100,16 @@ if GUI_AVAILABLE:
             self.polarization_combo.clear()
             for value in ordered:
                 self.polarization_combo.addItem(value, value)
-            target = current if current is not None else preferred
-            target_index = self.polarization_combo.findData(target)
+            target_index = self.polarization_combo.findData(
+                preferred if wanted is None else wanted
+            )
             if target_index < 0 and self.polarization_combo.count():
                 target_index = 0
+                if wanted is not None:
+                    self._selection_notices["polarization"] = (
+                        f"Polarization {wanted} is not in every selected dataset. "
+                        f"Using {ordered[0]}."
+                    )
             self.polarization_combo.setCurrentIndex(target_index)
             self.polarization_combo.blockSignals(False)
 
@@ -1798,13 +2153,27 @@ if GUI_AVAILABLE:
             )
             for widget in widgets:
                 widget.blockSignals(True)
+            self._selection_notices.pop("band", None)
             try:
                 axis_min = min(numeric)
                 axis_max = max(numeric)
+                low, high = axis_min, axis_max
+                if self._wanted_band is not None:
+                    shown = self._display_axis_values(
+                        (axis_min, axis_max), unit_text, "azimuth"
+                    )
+                    native = self._display_axis_values((1.0,), unit_text, "azimuth")[0]
+                    spacing = np.diff(np.unique(np.asarray(numeric))) * native
+                    fitted, notice = _fit_azimuth_band(
+                        self._wanted_band, shown, step=float(np.median(spacing))
+                    )
+                    low, high = (value / native for value in fitted)
+                    if notice:
+                        self._selection_notices["band"] = notice
                 for widget in widgets:
                     widget.setRange(axis_min, axis_max)
-                self.azimuth_band_min_spin.setValue(axis_min)
-                self.azimuth_band_max_spin.setValue(axis_max)
+                self.azimuth_band_min_spin.setValue(low)
+                self.azimuth_band_max_spin.setValue(high)
                 ordered = sorted(set(numeric))
                 if len(ordered) > 1:
                     positive_steps = [
@@ -1824,8 +2193,33 @@ if GUI_AVAILABLE:
         def _set_frequency_choices(
             self, values: Sequence[Any], unit: str
         ) -> None:
-            old_values = self.selected_frequencies()
-            initialized = self._frequency_choices_initialized
+            wanted = self._wanted_frequencies
+            if wanted is None or not values:
+                checks = tuple(
+                    index < _INITIAL_AZIMUTH_FREQUENCY_COUNT
+                    for index in range(len(values))
+                )
+            else:
+                checks = self._match_axis_values(values, unit, "frequency", wanted)
+                shown = self._display_axis_values(values, unit, "frequency")
+                missing = tuple(
+                    value
+                    for value, found in zip(
+                        wanted, self._match_axis_values(wanted, "GHz", "frequency", shown)
+                    )
+                    if not found
+                )
+                if wanted and not any(checks):
+                    checks = tuple(
+                        index < _INITIAL_AZIMUTH_FREQUENCY_COUNT
+                        for index in range(len(values))
+                    )
+                    self._selection_notices["frequencies"] = (
+                        "None of the chosen frequencies are in every selected "
+                        f"dataset. Using the first {sum(checks)} common frequencies."
+                    )
+                elif missing:
+                    self._note_left_out_frequencies(missing)
             self.frequency_list.blockSignals(True)
             self.frequency_list.clear()
             for index, value in enumerate(values):
@@ -1833,18 +2227,11 @@ if GUI_AVAILABLE:
                 item = QListWidgetItem(_format_frequency_value(raw, unit))
                 item.setData(_AXIS_VALUE_ROLE, raw)
                 item.setFlags(item.flags() | Qt.ItemFlag.ItemIsUserCheckable)
-                checked = (
-                    any(_axis_values_equal(raw, old) for old in old_values)
-                    if initialized
-                    else index < _INITIAL_AZIMUTH_FREQUENCY_COUNT
-                )
                 item.setCheckState(
-                    Qt.CheckState.Checked if checked else Qt.CheckState.Unchecked
+                    Qt.CheckState.Checked if checks[index] else Qt.CheckState.Unchecked
                 )
                 self.frequency_list.addItem(item)
             self.frequency_list.blockSignals(False)
-            if values:
-                self._frequency_choices_initialized = True
 
         @staticmethod
         def _display_axis_values(
@@ -2146,10 +2533,15 @@ if GUI_AVAILABLE:
             self.fixed_scale_widget.setVisible(
                 self.scale_mode_combo.currentData() == "fixed" and not distribution_kind
             )
+            self._update_selection_notice()
             self._mark_preview_stale()
 
         @Slot()
         def _mark_preview_stale(self, *_args: Any) -> None:
+            if self._preview_is_deck:
+                # Deck sections are finished slides, so settings for the next
+                # section do not change them.
+                return
             self.axis_warning_label.clear()
             self.axis_warning_label.setVisible(False)
             if self._syncing or not self._preview_is_current:
@@ -2341,7 +2733,11 @@ if GUI_AVAILABLE:
             values = tuple(
                 replace(
                     plot,
-                    x_limits=x_limits,
+                    x_limits=(
+                        _distribution_level_limits(plot)
+                        if x_limits is None and plot.kind in DISTRIBUTION_KINDS
+                        else x_limits
+                    ),
                     x_tick_step=x_tick_step,
                     y_tick_step=y_tick_step,
                 )
@@ -2354,6 +2750,12 @@ if GUI_AVAILABLE:
                 y_limits=fixed_y_limits,
                 y_step=y_tick_step,
             )
+            if any(
+                x_limits is None if plot.kind in DISTRIBUTION_KINDS
+                else fixed_y_limits is None
+                for plot in values
+            ):
+                self._last_plan_warnings += _automatic_scale_warnings(values)
             return values
 
         def _build_plan(self) -> PresentationPlan:
@@ -2452,6 +2854,8 @@ if GUI_AVAILABLE:
                     fixed_y_limits=fixed_limits,
                     y_tick_step=y_tick_step,
                 )
+                if kind in STATISTICAL_KINDS:
+                    self._last_plan_warnings += azimuth_coverage_warnings(datasets)
                 return plan_azimuth_slides(
                     plots,
                     slide_titles=deck_title or default_title,
@@ -2540,47 +2944,74 @@ if GUI_AVAILABLE:
                 return False
             self._last_plan_warnings = ()
             try:
-                plan = self._build_plan()
-                self._preview_plan = plan
-                self._preview_is_current = True
-                self._clear_preview_assets()
-                self._preview_generation += 1
-                self._current_slide_index = 0
-                self._render_current_slide()
+                self._show_plan(self._build_plan(), 0, deck=False)
             except Exception as exc:
-                self._preview_plan = None
-                self._preview_is_current = False
-                self.export_button.setEnabled(False)
-                self.export_images_button.setEnabled(False)
-                self._show_error(str(exc))
-                self.preview_canvas.show_feedback(
-                    "Preview could not be built", str(exc)
-                )
-                self.page_label.setText("Preview error")
-                self.axis_warning_label.clear()
-                self.axis_warning_label.setVisible(False)
-                self._update_navigation()
+                self._preview_failed(exc)
                 return False
+            self._show_preview_message()
+            return True
+
+        def _show_plan(
+            self, plan: PresentationPlan, slide_index: int, *, deck: bool
+        ) -> None:
+            self._preview_plan = plan
+            self._preview_is_deck = deck
+            self._preview_is_current = True
+            self._clear_preview_assets()
+            self._preview_generation += 1
+            self._current_slide_index = slide_index
+            self._render_current_slide()
             self.export_button.setEnabled(True)
             self.export_images_button.setEnabled(True)
+            self._update_deck_controls()
+
+        def _discard_preview(self, heading: str, detail: str) -> None:
+            self._preview_plan = None
+            self._preview_is_deck = False
+            self._preview_is_current = False
+            self.export_button.setEnabled(False)
+            self.export_images_button.setEnabled(False)
+            self.preview_canvas.show_feedback(heading, detail)
+            self.page_label.setText("No preview")
+            self.axis_warning_label.clear()
+            self.axis_warning_label.setVisible(False)
+            self._update_navigation()
+            self._update_deck_controls()
+
+        def _preview_failed(self, exc: Exception) -> None:
+            self._discard_preview("Preview could not be built", str(exc))
+            self.page_label.setText("Preview error")
+            self._show_error(str(exc))
+
+        def _show_preview_message(self) -> None:
+            """State what the preview holds and anything it leaves out."""
+
+            plan = self._preview_plan
             self._last_error = ""
+            subject = "Deck preview" if self._preview_is_deck else "Preview"
             message = (
-                f"Preview ready: {len(plan.slides)} slide(s), "
+                f"{subject} ready: {len(plan.slides)} slide(s), "
                 f"{plan.plot_count} plot(s). Review each page, then export "
                 "PowerPoint or PNG images."
             )
-            if self._last_plan_warnings:
-                warning_text = "\n".join(
-                    f"• {warning}" for warning in self._last_plan_warnings
-                )
+            if self._preview_is_deck:
+                warnings = self._deck_warnings()
+            else:
+                warnings = self._active_selection_notices() + self._last_plan_warnings
+                if self._deck:
+                    message += (
+                        " This preview is not part of the deck. Add it to the deck, "
+                        "or choose Preview deck to export the deck."
+                    )
+            if warnings:
+                warning_text = "\n".join(f"• {warning}" for warning in warnings)
                 self.axis_warning_label.setText(warning_text)
                 self.axis_warning_label.setVisible(True)
-                message += " Axis warning: " + " ".join(self._last_plan_warnings)
+                message += " Warning: " + " ".join(warnings)
             else:
                 self.axis_warning_label.clear()
                 self.axis_warning_label.setVisible(False)
             self._set_status(message)
-            return True
 
         def _render_current_slide(self) -> None:
             if self._preview_plan is None:
@@ -2596,7 +3027,8 @@ if GUI_AVAILABLE:
                 generation=self._preview_generation,
             )
             self.page_label.setText(
-                f"Slide {self._current_slide_index + 1} of {slide_count}"
+                f"{'Deck slide' if self._preview_is_deck else 'Slide'} "
+                f"{self._current_slide_index + 1} of {slide_count}"
             )
             self._update_navigation()
 
@@ -2786,6 +3218,7 @@ if GUI_AVAILABLE:
 
         def _set_busy(self, busy: bool) -> None:
             self.controls_content.setEnabled(not busy)
+            self._update_deck_controls()
             self.build_preview_button.setEnabled(not busy)
             self.export_button.setEnabled(not busy and self._preview_is_current)
             self.export_images_button.setEnabled(not busy and self._preview_is_current)
@@ -2889,19 +3322,75 @@ def _physical_angle_sample_count(
         if unit_name in {"deg", "degree", "degrees"}
         else None
     )
-    unique: list[float] = []
-    for raw_value in values:
-        value = float(raw_value)
-        if period is not None:
-            value %= period
-            if math.isclose(value, period, rel_tol=0.0, abs_tol=tol):
-                value = 0.0
-        if not any(
-            math.isclose(value, existing, rel_tol=0.0, abs_tol=tol)
-            for existing in unique
-        ):
-            unique.append(value)
-    return len(unique)
+    angles = np.asarray(values, dtype=float).reshape(-1)
+    if not angles.size:
+        return 0
+    if period is not None:
+        angles = np.mod(angles, period)
+        angles[angles >= period - tol] = 0.0
+    # Sorted neighbors are enough; comparing every pair froze dense sweeps.
+    return 1 + int(np.count_nonzero(np.diff(np.sort(angles)) > tol))
+
+
+def _fit_azimuth_band(
+    band: tuple[float, float],
+    axis: tuple[float, float],
+    *,
+    step: float = 0.0,
+    tol: float = 1.0e-6,
+) -> tuple[tuple[float, float], str]:
+    """Place a chosen sector (degrees) on another stored azimuth range.
+
+    An endpoint moves by whole turns when that expresses the same direction.
+    Otherwise it moves inward to the nearest stored direction, and the returned
+    notice says so. A sector with no overlap falls back to the full range.
+    ``step`` is the axis spacing, which tells a full circle from a partial one.
+    """
+
+    low, high = band
+    axis_low, axis_high = axis
+    if high - low >= 360.0 - tol:
+        return axis, ""
+    wanted = f"{_format_number(low)} to {_format_number(high)} deg"
+
+    def place(value: float) -> float | None:
+        for turn in (0.0, 360.0, -360.0):
+            if axis_low - tol <= value + turn <= axis_high + tol:
+                return min(max(value + turn, axis_low), axis_high)
+        return None
+
+    new_low, new_high = place(low), place(high)
+    clipped = new_low is None or new_high is None
+    if new_low is None:
+        new_low = axis_low
+    if new_high is None:
+        new_high = axis_high
+    lost = (new_low - low) % 360.0 % (360.0 - tol) + (high - new_high) % 360.0 % (
+        360.0 - tol
+    )
+    if new_low == new_high or lost > (high - low) % 360.0 + tol:
+        return axis, (
+            f"Azimuth band {wanted} is outside the selected datasets' common range. "
+            f"Using {_format_number(axis_low)} to {_format_number(axis_high)} deg."
+        )
+    placed = f"{_format_number(new_low)} to {_format_number(new_high)} deg"
+    if clipped:
+        return (new_low, new_high), (
+            f"Azimuth band {wanted} is only partly in every selected dataset. "
+            f"Using {placed}."
+        )
+    if new_low > new_high and 360.0 - (axis_high - axis_low) > 1.5 * step + tol:
+        # Both ends fit, but the band runs through directions beyond the axis.
+        return (new_low, new_high), (
+            f"Azimuth band {wanted} is only partly in every selected dataset. "
+            f"Directions outside {_format_number(axis_low)} to "
+            f"{_format_number(axis_high)} deg are left out."
+        )
+    if abs(new_low - low) > 1.0 or abs(new_high - high) > 1.0:
+        return (new_low, new_high), (
+            f"Azimuth band {wanted} is written as {placed} on these datasets' axis."
+        )
+    return (new_low, new_high), ""
 
 
 def _axis_values_equal(left: Any, right: Any, tolerance: float = 1.0e-8) -> bool:

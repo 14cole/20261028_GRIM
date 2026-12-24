@@ -1019,26 +1019,13 @@ def _common_azimuths_in_band(
         )
 
     period = 360.0 if angle_unit == "deg" else 2.0 * math.pi
-    unique: list[float] = []
-    for value in selected:
-        alias_index = next(
-            (
-                index
-                for index, existing in enumerate(unique)
-                if math.isclose(
-                    abs(value - existing),
-                    period,
-                    rel_tol=0.0,
-                    abs_tol=tol,
-                )
-            ),
-            None,
-        )
-        if alias_index is None:
-            unique.append(value)
-        elif value > unique[alias_index]:
-            unique[alias_index] = value
-    return tuple(unique)
+    ordered = np.sort(np.asarray(selected, dtype=float))
+    # Drop a sample when the same direction is stored again one turn later.
+    # Searching the sorted axis avoids comparing every pair of a dense sweep.
+    repeated = np.searchsorted(ordered, ordered + period + tol, side="right") > (
+        np.searchsorted(ordered, ordered + period - tol, side="left")
+    )
+    return tuple(float(value) for value in ordered[~repeated])
 
 
 def _power_percentile_columns(

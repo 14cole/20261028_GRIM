@@ -1147,6 +1147,13 @@ so report overlays can be reordered or changed without changing an active plot
 or dataset-operation selection. **Use main selection** provides an explicit
 one-click handoff when that is desired.
 
+GRIM remembers the elevation, azimuth, polarization, azimuth band, and
+frequencies you choose. If the checked datasets do not share one of them, a
+notice below the dataset list and in the preview warning names what is missing
+and what is used instead. The original choice returns when the datasets
+support it again. The tab matches dataset axes only while it is open, and
+leaving and returning keeps the preview unless a dataset in the report changed.
+
 Choose a common polarization and elevation, then one of these fixed layouts.
 When both co-polar channels are common, **VV and HH** creates separate VV and
 HH plots in the same report instead of requiring a second export:
@@ -1176,6 +1183,11 @@ HH plots in the same report instead of requiring a second export:
   directions with equal sample weights, counting the periodic seam once.
   Zero power remains in the population at negative infinity dB; invalid
   samples are excluded and noted on the panel. Frequencies are not pooled.
+  Each statistical panel states its number of common azimuths and their range.
+  GRIM warns when a dataset has directions the others lack, and counts them.
+  Different steps and partial sweeps cause this. So do different conventions:
+  -180 to 180 and 0 to 360 axes share only 0 to 180, so apply **Wrap** in
+  Plotting first to compare the full circle.
 - **Azimuth sector statistics**: summarize those common directions in
   equal-width sectors starting at the common azimuth minimum. Choose mean
   power, median power, maximum, or a nearest-rank percentile, and a sector
@@ -1200,7 +1212,10 @@ containing only 2-D data uses **Scattering Width (dBke)**.
 Zero-power percentile results are retained numerically as negative infinity
 in dB and are omitted from the finite plotting area.
 **Shared automatic** vertical scaling is the default and is
-calculated once across the complete report. Either axis can instead use one
+calculated once across the complete report. Samples more than 60 dB below
+their curve's median, such as numerically zero fields, do not stretch it; the
+same rule applies to an automatic distribution level axis. A preview warning
+gives their count and lowest level, and a fixed scale can show them. Either axis can instead use one
 fixed minimum, maximum, and major-tick step across every plot. Horizontal
 settings are retained separately for azimuth, elevation, frequency, and
 distribution levels. Distribution probability axes stay at 0–100%, and
@@ -1218,8 +1233,24 @@ stored angular convention are rejected instead of silently reinterpreted.
 The report header matches the team slide standard: the title box is 11.82 in ×
 0.36 in at X=0.76 in, Y=0.42 in. Plot rows begin at X=0.47 in, Y=1.09 in. The
 master legend begins at X=0.76 in, Y=1.05 in and is explicitly layered above
-the slightly overlapping plot images. The same title and header alignment is
+the slightly overlapping plot images. Titles inside the plot images are placed
+below that legend. The same title and header alignment is
 used for frequency-sweep slides.
+
+To put several plot types in one report, build a **deck**. **Add to deck** keeps
+the current plots as a section under the current slide title. Change the
+settings and add the next section, then drag sections to reorder them, select
+and **Remove** them, or double-click one to show it. **Add Plotting figure**
+adds the figure last drawn in the Plotting tab, such as a waterfall, delta map,
+range plot, or ISAR image, as one full-size slide. It is redrawn at slide size
+on a white page; a plot background chosen under **Plot Colors** is kept. If the
+last plot chosen was refused or interrupted, the canvas still shows an older
+one, so GRIM asks for it to be drawn first instead of copying the wrong plot.
+**Preview deck** shows every section, and both exports write what the preview
+shows. **Build Preview** returns to the current settings without changing the
+deck. Sections are finished slides: each keeps the data, title, and vertical
+scale it was added with, and is marked if its datasets later change. Recipes
+store the current settings, not the deck, and closing GRIM discards it.
 
 **Build Preview** renders the real 16:9 slide geometry used by export. Review
 pages with Previous/Next, choose either a fresh blank deck or a widescreen 16:9

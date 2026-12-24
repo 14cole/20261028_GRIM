@@ -12,6 +12,7 @@ it when needed.  It closes only the temporary report presentation it creates.
 
 from __future__ import annotations
 
+import io
 import math
 import json
 import os
@@ -20,7 +21,7 @@ import shutil
 import sys
 import tempfile
 import uuid
-from dataclasses import asdict, dataclass, replace
+from dataclasses import asdict, dataclass, field, replace
 from pathlib import Path
 from typing import Any, Callable, Iterable, Literal, Mapping, Protocol, Sequence
 
@@ -51,7 +52,7 @@ PP_ALIGN_RIGHT = 3
 DEFAULT_AZIMUTH_TEMPLATE_LAYOUT = "GRIM Azimuth 3x2"
 DEFAULT_FREQUENCY_TEMPLATE_LAYOUT = "GRIM Frequency Sweep"
 
-PlotKind = Literal["azimuth_rect", "azimuth_polar", "elevation", "frequency", "cdf", "exceedance", "sector_stats"]
+PlotKind = Literal["azimuth_rect", "azimuth_polar", "elevation", "frequency", "cdf", "exceedance", "sector_stats", "figure"]
 LayoutKind = Literal["azimuth_3x2", "frequency_single"]
 RenderedImageKey = tuple[int, int]
 TemplateLayoutNames = Mapping[LayoutKind, str]
@@ -221,6 +222,23 @@ def geometry_for_layout(layout: LayoutKind) -> SlideGeometry:
     raise ValueError(f"Unsupported slide layout: {layout!r}")
 
 
+def _multi_plot_axes_top(plot: "PlotSpec", height_points: float) -> float:
+    """Top of the axes that keeps a small panel's title below the slide legend.
+
+    The slide legend intentionally overlaps the top of the first plot row. A
+    two-line title, or a polar title raised by its 0 degree tick label, needs
+    more headroom than an ordinary one-line title to stay clear of it.
+    """
+
+    geometry = azimuth_3x2_geometry()
+    overlap = geometry.master_legend.bottom - geometry.plot_frames[0].top
+    needed = overlap + 2.0 + 11.5 * (plot.title.count("\n") + 1) + 5.0
+    if plot.kind == "azimuth_polar":
+        needed += 13.0
+    default = 0.82 if plot.kind == "azimuth_polar" else 0.84
+    return max(0.5, min(default, 1.0 - needed / height_points))
+
+
 @dataclass(frozen=True)
 class PlotSeries:
     """One line to render into an individual plot PNG."""
@@ -232,6 +250,8 @@ class PlotSeries:
     line_style: str = "-"
     line_width: float = 1.5
     draw_style: str = "default"
+    # Samples behind a distribution curve, whose points are distinct levels.
+    sample_count: int | None = None
 
     @classmethod
     def from_values(
@@ -308,13 +328,20 @@ class PlotSpec:
     show_grid: bool = True
     show_legend: bool = True
     note: str = ""
+    # A finished Plotting or ISAR canvas (kind "figure") instead of data series.
+    image_png: bytes = field(default=b"", repr=False)
 
     def __post_init__(self) -> None:
         if not self.plot_id.strip():
             raise ValueError("Every plot needs a stable, non-empty plot_id.")
-        if self.kind not in ("azimuth_rect", "azimuth_polar", "elevation", "frequency", "cdf", "exceedance", "sector_stats"):
+        if self.kind not in ("azimuth_rect", "azimuth_polar", "elevation", "frequency", "cdf", "exceedance", "sector_stats", "figure"):
             raise ValueError(f"Unsupported report plot kind: {self.kind!r}")
-        if not self.series:
+        if self.kind == "figure":
+            if self.series or not self.image_png.startswith(b"\x89PNG\r\n\x1a\n"):
+                raise ValueError(f"Figure {self.plot_id!r} needs one PNG image and no data series.")
+        elif self.image_png:
+            raise ValueError(f"Plot {self.plot_id!r} cannot hold both an image and data series.")
+        elif not self.series:
             raise ValueError(f"Plot {self.plot_id!r} has no data series.")
         for name, limits in (("x", self.x_limits), ("y", self.y_limits)):
             if limits is None:
@@ -613,6 +640,39 @@ def plan_frequency_slides(
     return PresentationPlan(slides)
 
 
+def plan_figure_slide(
+    plot: PlotSpec, *, slide_title: str, footer: str = ""
+) -> PresentationPlan:
+    """Place one captured canvas on its own full-size slide."""
+
+    if plot.kind != "figure":
+        raise ValueError("Figure slides can contain only captured figures.")
+    frame = frequency_single_geometry().plot_frames[0]
+    return PresentationPlan((
+        SlidePlan(
+            title=str(slide_title),
+            footer=str(footer),
+            layout="frequency_single",
+            plots=(PlotPlacement(plot, frame, 0, 0, 0),),
+        ),
+    ))
+
+
+def prefix_plot_ids(plan: PresentationPlan, prefix: str) -> PresentationPlan:
+    """Return a copy whose plot IDs stay unique beside other deck sections."""
+
+    return PresentationPlan(tuple(
+        replace(slide, plots=tuple(
+            replace(
+                placement,
+                plot=replace(placement.plot, plot_id=f"{prefix}{placement.plot.plot_id}"),
+            )
+            for placement in slide.plots
+        ))
+        for slide in plan.slides
+    ))
+
+
 def combine_plans(*plans: PresentationPlan) -> PresentationPlan:
     """Combine independently planned sections in the supplied order."""
 
@@ -806,6 +866,28 @@ def render_master_legend_png(
     return destination
 
 
+def _write_figure_png(
+    plot: PlotSpec, destination: Path, aspect: float, background: str
+) -> Path:
+    """Write a captured canvas at its own resolution, padded to its frame."""
+
+    from PIL import Image
+
+    with Image.open(io.BytesIO(plot.image_png)) as image:
+        width, height = image.size
+        if math.isclose(width / height, aspect, rel_tol=0.01):
+            destination.write_bytes(plot.image_png)
+            return destination
+        # Pad instead of stretching: the frame's shape is fixed on the slide.
+        size = (max(width, round(height * aspect)), max(height, round(width / aspect)))
+        page = Image.new("RGB", size, background)
+        page.paste(
+            image.convert("RGB"), ((size[0] - width) // 2, (size[1] - height) // 2)
+        )
+        page.save(destination, format="PNG")
+    return destination
+
+
 def render_plot_png(
     plot: PlotSpec,
     output_path: str | os.PathLike[str],
@@ -829,6 +911,10 @@ def render_plot_png(
 
     destination = Path(output_path).expanduser().resolve()
     destination.parent.mkdir(parents=True, exist_ok=True)
+    if plot.kind == "figure":
+        return _write_figure_png(
+            plot, destination, width_points / height_points, style.background
+        )
     figure = Figure(
         figsize=(width_points / POINTS_PER_INCH, height_points / POINTS_PER_INCH),
         dpi=dpi,
@@ -837,13 +923,19 @@ def render_plot_png(
     FigureCanvasAgg(figure)
     if plot.kind == "azimuth_polar":
         axes = figure.add_subplot(111, projection="polar")
-        figure.subplots_adjust(left=0.13, right=0.87, bottom=0.15, top=0.82)
+        figure.subplots_adjust(
+            left=0.13, right=0.87, bottom=0.15,
+            top=_multi_plot_axes_top(plot, height_points),
+        )
     else:
         axes = figure.add_subplot(111)
         if width_points / height_points > 1.7:
             figure.subplots_adjust(left=0.10, right=0.975, bottom=0.145, top=0.89)
         else:
-            figure.subplots_adjust(left=0.17, right=0.97, bottom=0.20, top=0.84)
+            figure.subplots_adjust(
+                left=0.17, right=0.97, bottom=0.20,
+                top=_multi_plot_axes_top(plot, height_points),
+            )
     axes.set_facecolor(style.axes_background)
     axes.tick_params(colors=style.text, labelsize=7.5 if width_points < 400 else 10)
     for spine in axes.spines.values():
@@ -914,6 +1006,8 @@ def render_plot_png(
             color=style.text,
             fontsize=8 if width_points < 400 else 11,
             fontfamily=style.font_family,
+            # Leave room for a second line of notes below the label.
+            labelpad=1 if "\n" in plot.note else None,
         )
     axes.set_ylabel(
         plot.y_label,
@@ -928,7 +1022,7 @@ def render_plot_png(
     if plot.note:
         # Keep population qualifications outside the data area so they do
         # not cover the low-probability part of a CDF or a low sector score.
-        figure.text(figure.subplotpars.left, 0.015, plot.note,
+        figure.text(figure.subplotpars.left, 0.005 if "\n" in plot.note else 0.015, plot.note,
                     fontsize=6 if width_points < 400 else 9, color=style.text,
                     fontfamily=style.font_family, va="bottom")
     labels = [series.label for series in plot.series if series.label]
@@ -1685,7 +1779,8 @@ def export_report_images(
     _check_image_export_destination(output)
     kinds = {'azimuth_rect': 'Azimuth rectangular', 'azimuth_polar': 'Azimuth polar',
              'elevation': 'Elevation', 'frequency': 'Frequency',
-             'cdf': 'CDF', 'exceedance': 'Exceedance', 'sector_stats': 'Sector statistics'}
+             'cdf': 'CDF', 'exceedance': 'Exceedance', 'sector_stats': 'Sector statistics',
+             'figure': 'Figure'}
     folders = [f'{index + 1:03d} {_image_export_name(slide.title, limit=36)}'
                for index, slide in enumerate(plan.slides)]
     names = [[f'{index + 1:02d} {kinds[placement.plot.kind]} - '
@@ -1802,8 +1897,10 @@ __all__ = [
     "frequency_single_geometry",
     "geometry_for_layout",
     "plan_azimuth_slides",
+    "plan_figure_slide",
     "plan_frequency_slides",
     "polar_degree_ticks",
+    "prefix_plot_ids",
     "render_plan_images",
     "render_master_legend_png",
     "render_plot_png",

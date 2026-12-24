@@ -193,6 +193,8 @@ class ReportWorkflowMixin:
         previous = self.capture_report_setup()
         previous_axes = copy.deepcopy(self._x_axis_settings)
         previous_customized = set(self._x_axis_customized)
+        previous_wanted = (dict(self._wanted_cuts), self._wanted_frequencies, self._wanted_band,
+                           self._wants_band_mode)
         value = copy.deepcopy(raw)
         # Version-1 recipes created before statistical panels retain their
         # behavior while receiving the new controls' deterministic defaults.
@@ -259,6 +261,9 @@ class ReportWorkflowMixin:
             self._build_plan()
         except Exception:
             self._install_report_setup(previous,strict=False)
+            (self._wanted_cuts, self._wanted_frequencies, self._wanted_band,
+             self._wants_band_mode) = previous_wanted
+            self._refresh_availability()
             self._x_axis_settings = previous_axes
             self._x_axis_customized = previous_customized
             raise
@@ -318,6 +323,10 @@ class ReportWorkflowMixin:
             if strict and key.startswith('azimuth_band_') and combos['frequency_azimuth_mode_combo']=='band' and not widget.minimum() <= x <= widget.maximum():
                 raise ValueError('Saved azimuth band extends outside the current dataset coverage.')
             widget.setValue(x)
+        # Values that already matched emit no change signal; record them too.
+        for family in self._cut_combos(): self._remember_cut(family)
+        self._remember_band_mode()
+        self._remember_band()
         for key,x in value['texts'].items(): getattr(self,key).setText(x)
         for key,x in value['checks'].items(): getattr(self,key).setChecked(x)
         self._series_line_widths=dict(value['line_widths'])
@@ -354,7 +363,9 @@ class ReportWorkflowMixin:
         if self.job_is_running(): return
         from PySide6.QtCore import QObject, QThread, Signal, Slot
         path=self.template_edit.text().strip()
-        layouts=[self.frequency_layout_edit.text()] if self.plot_type_combo.currentData()=='frequency' else [self.azimuth_layout_edit.text()]
+        if self._preview_is_deck: families={slide.layout for slide in self._preview_plan.slides}
+        else: families={'frequency_single' if self.plot_type_combo.currentData()=='frequency' else 'azimuth_3x2'}
+        layouts=[edit.text() for family,edit in (('azimuth_3x2',self.azimuth_layout_edit),('frequency_single',self.frequency_layout_edit)) if family in families]
         class Worker(QObject):
             done=Signal(str)
             @Slot()
