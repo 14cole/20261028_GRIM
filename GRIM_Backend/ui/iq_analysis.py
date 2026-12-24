@@ -291,18 +291,19 @@ class IQController:
         ax, field, x = self.iq_axes, item["field"], item["x"]
         style = "solid" if index % 2 == 0 else "dashed"
         marker = "o" if index % 2 == 0 else "^"
-        # An invisible full trace retains valid bounds for the app's relim/autoscale.
-        bounded = field[item["valid"]]
-        if len(bounded):
-            proxy, = ax.plot([bounded.real.min(), bounded.real.max()], [bounded.imag.min(), bounded.imag.max()],
-                            alpha=0, label="_iq_bounds")
+        display_runs = _overview_runs(item["runs"], field)
+        if display_runs:
+            # The drawn curve is a collection. An invisible line along it retains valid
+            # bounds for the app's relim/autoscale, takes the clicks, and shows their
+            # highlight below the colors.
+            path = np.concatenate([np.append(field[run], complex(np.nan, np.nan)) for run in display_runs])
+            proxy, = ax.plot(path.real, path.imag, alpha=0, zorder=-9.5, label="_iq_bounds")
             native = np.where(item["valid"], field, complex(np.nan, np.nan))
             proxy._grim_native_samples = NativeSamples.curve(native.real, native.imag)
             proxy._grim_display_reduced = True
             self._register_marker_line(proxy, item, "iq")
         arrows = 0
         display_points, display_coords, start_points, end_points, segments, segment_coords = [], [], [], [], [], []
-        display_runs = _overview_runs(item["runs"], field)
         if sum(len(run) for run in display_runs) < np.count_nonzero(item["valid"]):
             self._notes.append("The trajectory overview is reduced while preserving component extrema and gaps. Cursor lookup and exported values use all native samples.")
         for number, run in enumerate(display_runs):
@@ -374,8 +375,12 @@ class IQController:
         """Retain the existing Markers tool for collection-based trajectories."""
         dataset = next((dataset for name, dataset in getattr(self.panel, "_datasets", [])
                         if item["label"].startswith(name + " |")), None)
+        # Registered under this key, a curve, its legend entry and its linked panels highlight together.
+        line._grim_trace_key = ("iq", self.mode, item["label"])
         register = getattr(self.owner, "_register_dataset_line", None)
+        register_other = getattr(self.owner, "_register_plot_line", None)
         if dataset is not None and callable(register): register(line, dataset)
+        elif callable(register_other): register_other(line, ("iq", item["label"]))  # A − B is no dataset
         else: line._grim_dataset_key = ("iq", item["label"])
         line._grim_trace_key = ("iq", self.mode, item["label"], component, self.scaling,
                                 json.dumps(item.get("fixed_coordinates", {}), sort_keys=True))
