@@ -6,6 +6,8 @@ An experiment, not a supported backend. It asks whether the fast multipole metho
 
 ## Answer
 
+**Not cleared for use.** The research board's review, [G2D-0080](https://github.com/14cole/20261028_GRIM/blob/f27a7ccaa780793d735960c22516d85d7fb8100e/orchestration/evidence/records/claude/G2D-0080-v001-review.md), concluded: "Restrict. Do not integrate the FMM path with its present acceptance check." The results below hold when the operator is built correctly. The study's own check does not notice an error confined to rows it does not check ([what the check catches](#what-the-48-exact-rows-catch)).
+
 **Yes, for problems above roughly 4,000–8,000 unknowns, depending on the body.** Solving the angles together works, but only with a good approximate inverse. On its own, FMM with concurrent angles stays slow, and its iteration history uses more memory than the FMM saves. With an approximate inverse built from the FMM's own pieces, every angle converges in 2–6 correction steps, 64 angles at a time.
 
 The best version runs its angle passes in C and builds a leaner inverse. 361 angles, both polarizations, 4 threads. Memory is the peak added by the whole solve.
@@ -24,7 +26,7 @@ FMM times are the faster of two runs. Compressed was run once on the first two b
 - **Below about 4,000 unknowns, Dense is faster.**
 - **The gain comes from setup, not from the angles.** Compressed solves each extra angle about as fast.
 
-All 81 FMM runs of the whole solver passed GHOST's quality gate.
+All 81 FMM runs of the whole solver passed GHOST's quality gate. That alone does not prove a field is right, because the gate cannot see an error in the FMM operator.
 
 ## The design that worked
 
@@ -34,7 +36,16 @@ All 81 FMM runs of the whole solver passed GHOST's quality gate.
 4. Right-hand sides are solved in blocks of 64 by iterative refinement, until they meet GHOST's plain and equilibrated backward errors. No iteration history is kept.
 5. Mesh, right-hand sides, right-hand-side compression, projection and the quality gate are GHOST's own.
 
-Every solution is also checked against 48 exact matrix rows, so an error in the FMM itself cannot pass unnoticed as a small residual.
+Every solution is also checked against 48 exact matrix rows. They are drawn once with a fixed seed, so a given problem is always checked on the same rows.
+
+### What the 48 exact rows catch
+
+- **Caught:** an error that reaches one of those rows. In G2D-0080 all 24 ordering and traversal faults were caught, by this check or because the solve stopped converging. Faults on a checked row were caught from a relative change of 1e-11 upward.
+- **Not caught:** an error confined to the other rows. G2D-0080 placed 128 such faults, and the check found none. The solve then passes the quality gate, because its residual is measured with the same faulty operator.
+- **How bad it can be:** on a metal notch with 1,744 unknowns, G2D-0080 changed one near coefficient on an unchecked row by a factor of 1.001. The VV field was wrong by 1.1e-4 of its peak and the run still passed. Doubling the coefficient made it 4e-2, and that passed too.
+- **How likely a single bad row is to be checked:** 48 in the number of unknowns. That is 2.8% at 1,744 unknowns and 0.2% at 22,794.
+
+GHOST's own Compressed operator catches a coefficient that changes after assembly, by checksum. The FMM has no such check. [G2D-0079](https://github.com/14cole/20261028_GRIM/blob/b44721918d44b1ba6837a1f6f434912110691202/research/g2d-0079/REPORT.md) found the same gap with damaged far blocks: 7 of 24 passed. No undamaged problem gave a silently wrong field in either review.
 
 ## Compiled passes and smaller inverses
 
@@ -149,7 +160,8 @@ One polarization, 361 angles, stored form. Loosening the FMM and the stopping ru
 - Fields were compared with Dense, or with Compressed above about 11,000 unknowns. Three bodies up to 11,048 unknowns were later checked on every matrix row, and their fields agree with a refined dense solution to 7e-14 or better. No new mesh-convergence or measured-data checks were made.
 - Times come from one 4-core machine and are the faster of two runs unless marked as single. Repeats differed by up to about 40%, and the machine's speed drifted between sessions, so compare times within a table rather than between tables, and treat small gaps as ties.
 - One smooth metal shape was used for the size study. The dielectric and coated bodies were tested at three sizes each and the cavity at one.
-- `native.c` compiles for Windows without warnings and needs only system libraries, but it has not been run there.
+- All runs reported here were made on Linux. The board later compiled and ran the study on Windows for one case of 17,984 unknowns, and its fields agreed with Dense to 1.2e-11 ([G2D-0078](https://github.com/14cole/20261028_GRIM/blob/73724a9bbb9d0891df3ed951a99fd39c50985cd1/orchestration/evidence/records/windows/G2D-0078-v001-duet.md)).
+- Some low-frequency problems that Dense solves are refused with an error: 7 of 17 in G2D-0079. The translations overflow when far boxes are very close in wavelengths.
 - The stored inverse still grows roughly with the square of the electrical size. `smallest` halves it but does not change that growth.
 - The condition estimate uses near-field scaling, so it is close to GHOST's value but not identical: 113,111 against 77,772 on the largest coated airfoil.
 - Tapered or zoned impedances, resistive sheets and other formulations not listed above are not supported here. They raise an error.
@@ -157,15 +169,16 @@ One polarization, 361 angles, stored form. Loosening the FMM and the stopping ru
 ## Recommendation
 
 1. **Do not add plain FMM as a separate backend.** Without the inverse it is slower than what GHOST already has.
-2. **Use the compiled FMM with the `compact` inverse as the operator inside Compressed**, above roughly 4,000–8,000 unknowns. This study does exactly that: it replaces the operator and inverse, and everything around them stays the same.
+2. **Once the gaps found by G2D-0080 are closed, use the compiled FMM with the `compact` inverse as the operator inside Compressed**, above roughly 4,000–8,000 unknowns. This study does exactly that, without closing them: it replaces the operator and inverse, and everything around them stays the same.
 3. **Use `smallest` only when memory would otherwise run out.**
 4. **Compare against RC1, not only today's main.** On the coated airfoil RC1 already removes the random rejection. On the large metal and dielectric bodies it currently needs more time and memory than main. The [hand-off](handoff/HANDOFF.md) has the measurements.
 5. **To save memory on coated bodies, work on the near field.** Keeping only one polarization in memory at a time, as Compressed already does, is the natural first step. It was not tried here.
 
-Before production, the C library needs:
+Before production, it needs:
 
+- a check that reaches every stored block, and the other steps that [G2D-0080](https://github.com/14cole/20261028_GRIM/blob/f27a7ccaa780793d735960c22516d85d7fb8100e/orchestration/evidence/records/claude/G2D-0080-v001-review.md) lists;
 - the remaining formulations, or a clean fallback to today's operator for them;
-- a run on Windows, and shipped libraries listed in GHOST's `NATIVE_LIBRARIES` manifests like the existing kernels;
+- shipped libraries listed in GHOST's `NATIVE_LIBRARIES` manifests like the existing kernels;
 - its memory use added to GHOST's forecasts and limits;
 - GHOST's full validation suite run against it.
 
@@ -176,15 +189,15 @@ Before production, the C library needs:
 From the GHOST folder, with the application's Python environment:
 
 ```text
-python studies/fmm_backend/run_study.py quick
-python studies/fmm_backend/run_study.py size --repeats 2
-python studies/fmm_backend/run_study.py large
-python studies/fmm_backend/run_study.py inverse --repeats 2
 python studies/fmm_backend/run_study.py tables
+python studies/fmm_backend/run_study.py quick --results new.jsonl
+python studies/fmm_backend/run_study.py size --repeats 2 --results new.jsonl
+python studies/fmm_backend/run_study.py large --results new.jsonl
+python studies/fmm_backend/run_study.py inverse --repeats 2 --results new.jsonl
 python -m unittest tests.test_twod_fmm_study
 ```
 
-`quick` takes about a minute and the tests about four. `full` took about 50 minutes, `large` about 25 and each round of `inverse` about 35. The C passes need a C compiler; they are built on first use into the temporary folder. Each measurement is a separate process and they run one at a time, so leave the machine otherwise idle. The records behind this page are in `results.jsonl`; `tables` prints them in full.
+`tables` prints the saved results behind this page, from `results.jsonl`. The others measure again and add to `new.jsonl`. Without `--results` they skip whatever `results.jsonl` already holds and add any missing run to it. `quick` takes about a minute and the tests about four. `full` took about 50 minutes, `large` about 25 and each round of `inverse` about 35. The C passes need a C compiler; they are built on first use into a temporary folder that only your account can write to. Each measurement is a separate process and they run one at a time, so leave the machine otherwise idle.
 
 | File | Contents |
 |---|---|

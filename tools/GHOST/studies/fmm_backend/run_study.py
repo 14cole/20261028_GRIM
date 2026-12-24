@@ -1,28 +1,31 @@
 """Run the FMM study; every measurement is a fresh process, one at a time.
 
-    python studies/fmm_backend/run_study.py quick          # about a minute
-    python studies/fmm_backend/run_study.py full           # about 50 minutes
-    python studies/fmm_backend/run_study.py large          # about 25 minutes, compiled FMM
-    python studies/fmm_backend/run_study.py inverse        # about 35 minutes, smaller inverses
-    python studies/fmm_backend/run_study.py angles --repeats 3
-    python studies/fmm_backend/run_study.py tables         # print saved results
+    python studies/fmm_backend/run_study.py tables                          # print the saved results
+    python studies/fmm_backend/run_study.py quick --results new.jsonl       # about a minute
+    python studies/fmm_backend/run_study.py full --results new.jsonl        # about 50 minutes
+    python studies/fmm_backend/run_study.py large --results new.jsonl       # about 25 minutes, compiled FMM
+    python studies/fmm_backend/run_study.py inverse --results new.jsonl     # about 35 minutes, smaller inverses
+    python studies/fmm_backend/run_study.py angles --repeats 3 --results new.jsonl
 
-Records are appended to ``--results`` (default ``results.jsonl`` beside this
-file); a measurement that its section already holds is skipped unless ``--again``
-is given. Fields are compared with the first backend of each group: Dense, or
-Compressed where Dense is not run. Those reference fields go to a temporary
-folder.
+Records are appended to ``--results``. The default is ``results.jsonl`` beside
+this file, which holds the study's own results. A measurement that its section
+already holds is skipped unless ``--again`` is given, so name a new file to
+measure again. Fields are compared with the first backend of each group: Dense,
+or Compressed where Dense is not run. Those reference fields go to a private
+temporary folder.
 """
 import argparse
 import json
 from pathlib import Path
 import subprocess
 import sys
-import tempfile
 
 import numpy as np
 
 HERE = Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE))
+from native import private_folder
+
 RESULTS = HERE/'results.jsonl'
 METHODS = {'dense': ('dense',), 'compressed': ('compressed',),
            'fmm stored': ('fmm', '--profile', 'fast'), 'fmm lean': ('fmm', '--profile', 'lean'),
@@ -73,8 +76,7 @@ def load():
 
 
 def execute(jobs, repeats, again):
-    folder = Path(tempfile.gettempdir())/'ghost_fmm_study'
-    folder.mkdir(exist_ok=True)
+    folder, skipped = private_folder(), 0
     for repeat in range(repeats):
         counts = {}
         for record in load():
@@ -83,6 +85,7 @@ def execute(jobs, repeats, again):
         for job in jobs:
             done = len(counts.get((job['section'], key(job)), ()))
             if done > repeat and not again:
+                skipped += 1
                 continue
             command = [sys.executable, str(HERE/job['command'][0]), *job['command'][1:]]
             if 'reference' in job:
@@ -104,6 +107,7 @@ def execute(jobs, repeats, again):
                                   command=key(job), run=done, against=job.get('against'))
                     out.write(json.dumps(record)+'\n')
                     print('  ', brief(record), flush=True)
+    return skipped, repeats*len(jobs)
 
 
 def brief(r):
@@ -182,10 +186,14 @@ def main():
     p.add_argument('--results', type=Path, default=RESULTS)
     a = p.parse_args()
     RESULTS = a.results.resolve()
+    skipped = total = 0
     if a.section != 'tables':
-        execute([j for name, jobs in SECTIONS.items() if name not in ('quick', 'large', 'inverse') for j in jobs]
+        skipped, total = execute([j for name, jobs in SECTIONS.items() if name not in ('quick', 'large', 'inverse') for j in jobs]
                 if a.section == 'full' else SECTIONS[a.section], a.repeats, a.again)
     tables()
+    if skipped:
+        print('\nSaved numbers: {} of {} measurements were not run, because {} already holds them. '
+              'Use --results NEWFILE to measure them again.'.format(skipped, total, RESULTS.name))
 
 
 if __name__ == '__main__':

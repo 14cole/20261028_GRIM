@@ -6,7 +6,9 @@ from concurrent.futures import ThreadPoolExecutor
 import os
 from pathlib import Path
 import sys
+import tempfile
 import unittest
+from unittest.mock import patch
 
 import numpy as np
 import scipy.linalg as la
@@ -61,6 +63,41 @@ class SharedFactors(unittest.TestCase):
         with ThreadPoolExecutor(4) as pool:
             worst = max(pool.map(lambda _: abs(factor.solve(b)-x).max(), range(400)))
         self.assertLess(worst, 1e-12)
+
+
+@unittest.skipIf(os.name == 'nt', 'Windows normally gives each account its own temporary folder.')
+class PrivateFolder(unittest.TestCase):
+    """The compiled library is only loaded from a folder that no other account can write to."""
+    def setUp(self):
+        holder = tempfile.TemporaryDirectory()
+        self.addCleanup(holder.cleanup)
+        self.temp = Path(holder.name)
+        redirect = patch.object(native.tempfile, 'gettempdir', lambda: holder.name)
+        redirect.start()
+        self.addCleanup(redirect.stop)
+        self.expected = self.temp/'ghost_fmm_study-{}'.format(os.getuid())
+
+    def test_created_for_this_user_and_reused(self):
+        self.assertEqual(native.private_folder(), self.expected)
+        self.assertEqual(self.expected.stat().st_mode & 0o777, 0o700)
+        self.assertEqual(native.private_folder(), self.expected)
+
+    def test_refuses_a_folder_that_others_could_have_prepared(self):
+        self.expected.mkdir()
+        self.expected.chmod(0o777)
+        with self.assertRaisesRegex(RuntimeError, 'not a private folder'):
+            native.private_folder()
+        self.expected.rmdir()
+        (self.temp/'elsewhere').mkdir(mode=0o700)
+        self.expected.symlink_to(self.temp/'elsewhere')
+        with self.assertRaisesRegex(RuntimeError, 'not a private folder'):
+            native.private_folder()
+        self.expected.unlink()
+        # A folder that this account made, seen from another one.
+        me = os.getuid()
+        (self.temp/'ghost_fmm_study-{}'.format(me+1)).mkdir(mode=0o700)
+        with patch.object(native.os, 'getuid', lambda: me+1), self.assertRaisesRegex(RuntimeError, 'not a private folder'):
+            native.private_folder()
 
 
 class Operators(unittest.TestCase):

@@ -3,9 +3,10 @@
     python studies/fmm_backend/native.py             # build and load-check
     python studies/fmm_backend/native.py --portable  # no CPU-specific code
 
-The library goes to a temporary folder, never into the checkout. ``Program``
-turns the FMM's and the inverse's blocks into a flat list of operations that
-point at the arrays Python already holds, so nothing is copied.
+The library goes to a temporary folder that only the current user can write to,
+never into the checkout. ``Program`` turns the FMM's and the inverse's blocks
+into a flat list of operations that point at the arrays Python already holds, so
+nothing is copied.
 """
 import argparse
 import ctypes as ct
@@ -14,6 +15,7 @@ import hashlib
 import os
 from pathlib import Path
 import platform
+import stat
 import subprocess
 import sys
 import tempfile
@@ -32,20 +34,39 @@ OP = np.dtype([(k, 'i8') for k in ('kind', 'rows', 'cols', 'transposed', 'stride
 DENSE, TOEPLITZ, TOEPLITZ_FFT, SINGLE, SOLVE = range(5)
 
 
+def private_folder():
+    """This user's own folder for files that a later run loads.
+
+    Its name can be guessed, so on a shared temporary folder another account could
+    create it first. Anything but a real folder that only this user can reach is refused.
+    """
+    if os.name == 'nt':             # Windows normally gives each account its own
+        folder = Path(tempfile.gettempdir())/'ghost_fmm_study'
+        folder.mkdir(exist_ok=True)
+        return folder
+    folder = Path(tempfile.gettempdir())/'ghost_fmm_study-{}'.format(os.getuid())
+    try:
+        folder.mkdir(mode=0o700)
+    except FileExistsError:
+        pass
+    found = folder.lstat()
+    if not stat.S_ISDIR(found.st_mode) or found.st_uid != os.getuid() or found.st_mode & 0o077:
+        raise RuntimeError('{} is not a private folder of this user. Remove it, or set TMPDIR to another folder.'.format(folder))
+    return folder
+
+
 def build(portable=False, compiler=None):
     """Path of a library for exactly this source, flags and machine."""
     compiler = _find_compiler(compiler or os.environ.get('CC'))
     if compiler is None:
-        raise RuntimeError('No C compiler is available; the Python traversals remain usable.')
+        raise RuntimeError('No C compiler is available. Only the fast and lean profiles run without one.')
     windows = platform.system() == 'Windows'
     # No fast-math. Contraction only affects the short FFT and scaling loops.
     flags = ['-O3', '-std=gnu99', '-fno-math-errno', '-shared', *(['-static'] if windows else ['-fPIC'])]
     if not portable:
         flags.append('-march=native')
     tag = hashlib.sha256(SOURCE.read_bytes()+' '.join([compiler, platform.node(), *flags]).encode()).hexdigest()[:16]
-    folder = Path(tempfile.gettempdir())/'ghost_fmm_study'
-    folder.mkdir(exist_ok=True)
-    output = folder/('native-'+tag+('.dll' if windows else '.so'))
+    output = private_folder()/('native-'+tag+('.dll' if windows else '.so'))
     if not output.exists():
         staged = output.with_name('{}.{}{}'.format(output.stem, os.getpid(), output.suffix))
         try:

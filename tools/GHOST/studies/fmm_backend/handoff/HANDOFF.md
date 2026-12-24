@@ -18,6 +18,7 @@ Labels used below: **new** means I found no earlier record of it in the reposito
 - An FMM with a sampled inverse and compiled angle passes solved three bodies of 20,000–23,000 unknowns, 361 angles each, **1.6–3.1 times faster than Compressed on main**. Peak memory was 40–46% lower on the metal and dielectric bodies and no lower on the coated airfoil.
 - It holds up against the exact matrix on every row for three bodies up to 11,048 unknowns. Fields agree with a refined dense solution to 7e-14 of the peak.
 - This is screening evidence from a few smooth shapes on one Linux machine. It does not meet the project's bar for adoption (section 4).
+- **Reviewed since, and not cleared for use.** [G2D-0080](https://github.com/14cole/20261028_GRIM/blob/f27a7ccaa780793d735960c22516d85d7fb8100e/orchestration/evidence/records/claude/G2D-0080-v001-review.md) concluded: "Restrict. Do not integrate the FMM path with its present acceptance check." An error in the FMM operator that misses the 48 checked rows can be reported as a pass.
 
 **On production code**
 
@@ -241,7 +242,7 @@ Measured against the [scorecard](https://github.com/14cole/20261028_GRIM/blob/53
 - **Backend:** Compressed was requested explicitly, through a direct library call. Automatic was not timed. The study therefore used the library's 2,048 MiB tile cap, not the app's automatic one. That setting does not change the hierarchical runs timed here.
 - **Condition number:** the FMM's estimate uses near-field scaling, so it differs from GHOST's (113,111 against 77,772 on the airfoil at 8 GHz). It must not feed the existing condition gate as it stands.
 - **Memory admission:** the FMM is not in GHOST's forecasts or limits.
-- **In-run accuracy check:** each FMM solution is checked on 48 exact rows. Like Compressed's sample, that can miss a fault confined to a few rows. The all-row audit in section 1 covers three bodies, not every run.
+- **In-run accuracy check:** each FMM solution is checked on 48 exact rows. It does not notice a fault confined to the other rows: G2D-0080 found none of 128. The study's [README](../README.md#what-the-48-exact-rows-catch) says what it does and does not catch. The all-row audit in section 1 covers three bodies, not every run.
 
 ## 5. Please try to break these
 
@@ -261,8 +262,9 @@ cd tools/GHOST
 python -m unittest tests.test_twod_fmm_study             # about 4 minutes
 
 cd studies/fmm_backend
-python run_study.py quick                               # about 1 minute
-python run_study.py inverse --repeats 2                 # about 70 minutes, the table in section 1
+python run_study.py tables                              # the saved results behind section 1
+python run_study.py quick --results new.jsonl           # about 1 minute
+python run_study.py inverse --repeats 2 --results new.jsonl    # about 70 minutes, the table in section 1
 python acceptance.py airfoil 8 --seeds 60               # about 6 minutes, section 2.3
 python pipeline.py kite 32 fmm --profile compact --angles 361 --batch 64    # one case
 
@@ -305,4 +307,4 @@ Body names: `kite` is the smooth metal body, `glass` the dielectric one, `duct` 
 | [`fields`](evidence/fields) | Complex reference fields (angles × VV, HH) for 21 cases. From Dense up to 11,048 unknowns and from Compressed on main above that |
 | [`SHA256SUMS`](SHA256SUMS) | Hashes of every file in this folder except this page, as committed (no line-ending conversion) |
 
-Nothing was posted to the solver research board or its inbox, issue #80. The review of these findings there is still open.
+I posted nothing to the solver research board or its inbox, issue #80. The board has since reviewed the FMM study in G2D-0078 to G2D-0080. I found no review there of the production findings in section 2.
