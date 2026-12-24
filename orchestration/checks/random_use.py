@@ -17,6 +17,7 @@ import traceback
 os.environ.setdefault('QT_QPA_PLATFORM', 'offscreen')
 os.environ.setdefault('MPLBACKEND', 'Agg')
 import numpy as np
+from matplotlib.cbook import CallbackRegistry
 from probe_kit import Probe, leave, point_targets
 
 seed = int(sys.argv[3]) if len(sys.argv) > 3 else 1
@@ -69,6 +70,15 @@ def caught(where, kind, value, tb):
 
 p._uncaught = caught
 sys.excepthook = lambda *error: caught('uncaught', *error)
+
+
+def process(registry, *args, _process=CallbackRegistry.process, **kwargs):
+    # Matplotlib prints an error in a mouse or key handler and goes on, so it never reaches the hook above.
+    registry.exception_handler = lambda error: caught('in a plot', type(error), error, error.__traceback__)
+    _process(registry, *args, **kwargs)
+
+
+CallbackRegistry.process = process
 
 # --- dialogs and menus answered at random -------------------------------------------------------------------------
 data = files()

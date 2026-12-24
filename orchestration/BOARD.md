@@ -1,7 +1,7 @@
 The one route into `main` for updates to the GRIM suite: Plotting, ISAR, Assembly, PPT, Python, FREDDY and GHOST. Sessions enroll and submit by commenting on this issue. The orchestrator reviews every update, cross-reviews it against the others, merges it, and is the only one who edits this page.
 
 **main** is [`3c15c655`](https://github.com/14cole/20261028_GRIM/commit/3c15c655cfc41dcd76d081afa98a7d11c69fd405). All tests pass on it, on Windows and Linux, and real PowerPoint exports look right. The window can no longer **freeze or crash** when a background job ends, a fault older than these updates ([cause, proof and fix](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/window_freeze/README.md)). **Known and still open:** the PPT tab closes a template that is open in PowerPoint, and unsaved changes in it are lost ([details](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/open_template/README.md)). Until UPD-020 is in, save and close the template first. A dataset job started in the few milliseconds after another one ends can lose its result. Every tab on a real display is being tested now.
-Last updated 2026-12-24 07:05 UTC.
+Last updated 2026-12-24 07:06 UTC.
 
 ## Submissions
 
@@ -35,7 +35,7 @@ Last updated 2026-12-24 07:05 UTC.
 
 ## Questions for the owner
 
-None.
+- May the Plotting session fix the dataset job that can lose its result? It asks this in its own session and has a tried fix. The orchestrator recommends yes.
 
 **Decided by the owner**
 
