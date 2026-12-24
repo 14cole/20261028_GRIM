@@ -19,6 +19,7 @@ Labels used below: **new** means I found no earlier record of it in the reposito
 - It holds up against the exact matrix on every row for three bodies up to 11,048 unknowns. Fields agree with a refined dense solution to 7e-14 of the peak.
 - This is screening evidence from a few smooth shapes on one Linux machine. It does not meet the project's bar for adoption (section 4).
 - **Reviewed since, and not cleared for use.** [G2D-0080](https://github.com/14cole/20261028_GRIM/blob/f27a7ccaa780793d735960c22516d85d7fb8100e/orchestration/evidence/records/claude/G2D-0080-v001-review.md) concluded: "Restrict. Do not integrate the FMM path with its present acceptance check." An error in the FMM operator that missed the 48 checked rows could be reported as a pass. The study now has a [stronger self-check](../README.md#the-self-check) that stops those faults. It has not been reviewed.
+- **Improved since.** A [second round](../OPTIMIZATION.md) has a faster and leaner version, and three more findings in production code. The numbers on this page are from the first round.
 
 **On production code**
 

@@ -208,17 +208,17 @@ def trial(case, fault, check, reference, profile, threads, seed=0, method='fmm')
     return dict(outcome='delivered', gate=bool(report['gate']), field_error=error, unknowns=report['unknowns'])
 
 
-def study(name, frequency, seeds, profile, threads, out):
+def study(name, frequency, seeds, profile, threads, out, checks=('old', 'new')):
     case = name, frequency
     _, reference = pipeline.run(*case, 'dense', 361, threads=threads, compression='off')
     jobs = [('built', *b, s) for b in BUILT for s in (SIZES if b[1] not in ('columns swapped', 'shifted') else (1.,))]
     jobs += [('later', *b, s) for b in LATER for s in ((1e-9, 1e-3) if b[1] != 'shifted' else (1.,))]
     jobs += [('solving', kind, 'coefficient', 1e-3) for kind in ('near', 'test map', 'translation')]
-    for check in ('old', 'new'):
+    for check in checks:
         out(dict(geometry=name, frequency=frequency, stage='none', check=check, **trial(case, None, check, reference, profile, threads)))
     for stage, kind, how, size in jobs:
         for seed in seeds:
-            for check in ('old', 'new'):
+            for check in checks:
                 fault = Fault(stage, kind, how, size, seed)
                 result = trial(case, fault, check, reference, profile, threads, seed)
                 out(dict(geometry=name, frequency=frequency, stage=stage, kind=kind, how=how, size=size, seed=seed,
@@ -264,6 +264,7 @@ def main():
     p.add_argument('--seeds', type=int, nargs='+', default=[0, 1, 2, 3]); p.add_argument('--profile', default='compact')
     p.add_argument('--threads', type=int, default=4); p.add_argument('--results', type=Path)
     p.add_argument('--table', type=Path); p.add_argument('--oracle', action='store_true')
+    p.add_argument('--checks', nargs='+', choices=('old', 'new'), default=['old', 'new'])
     a = p.parse_args()
     if a.table:
         table([json.loads(l) for l in a.table.read_text().splitlines()])
@@ -275,7 +276,10 @@ def main():
         if a.results:
             with a.results.open('a') as f:
                 f.write(json.dumps(record)+'\n')
-    (oracle_study if a.oracle else study)(a.geometry, a.frequency, a.seeds, a.profile, a.threads, out)
+    if a.oracle:
+        oracle_study(a.geometry, a.frequency, a.seeds, a.profile, a.threads, out)
+    else:
+        study(a.geometry, a.frequency, a.seeds, a.profile, a.threads, out, a.checks)
     table(records)
 
 

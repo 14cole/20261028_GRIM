@@ -8,9 +8,11 @@ An experiment, not a supported backend. It asks whether the fast multipole metho
 
 **Not cleared for use.** The research board's review, [G2D-0080](https://github.com/14cole/20261028_GRIM/blob/f27a7ccaa780793d735960c22516d85d7fb8100e/orchestration/evidence/records/claude/G2D-0080-v001-review.md), concluded: "Restrict. Do not integrate the FMM path with its present acceptance check." The study has since gained a [stronger self-check](#the-self-check), which stops all 128 seeded faults that the first one missed in that review. The new check has not been reviewed, and the review's other points are still open.
 
+**A second round made it much faster.** [Getting more out of the FMM](OPTIMIZATION.md) has the current best version, `direct`, with its measurements, higher-order elements and frequency sweeps. This page describes the first round, which led there.
+
 **Yes, for problems above roughly 4,000–8,000 unknowns, depending on the body.** Solving the angles together works, but only with a good approximate inverse. On its own, FMM with concurrent angles stays slow, and its iteration history uses more memory than the FMM saves. With an approximate inverse built from the FMM's own pieces, every angle converges in 2–6 correction steps, 64 angles at a time.
 
-The best version runs its angle passes in C and builds a leaner inverse. 361 angles, both polarizations, 4 threads. Memory is the peak added by the whole solve.
+The best version of this round runs its angle passes in C and builds a leaner inverse. 361 angles, both polarizations, 4 threads. Memory is the peak added by the whole solve.
 
 | Case | Unknowns | Compressed | FMM, C | FMM, C, `compact` inverse | FMM, C, `smallest` inverse |
 |---|---|---|---|---|---|
@@ -201,10 +203,10 @@ One polarization, 361 angles, stored form. Loosening the FMM and the stopping ru
 ## Recommendation
 
 1. **Do not add plain FMM as a separate backend.** Without the inverse it is slower than what GHOST already has.
-2. **Once the remaining gaps found by G2D-0080 are closed, use the compiled FMM with the `compact` inverse as the operator inside Compressed**, above roughly 4,000–8,000 unknowns. This study does exactly that, without closing all of them: it replaces the operator and inverse, and everything around them stays the same.
+2. **Once the remaining gaps found by G2D-0080 are closed, use the compiled FMM as the operator inside Compressed**, with the `direct` inverse of the [second round](OPTIMIZATION.md) and above roughly 4,000–8,000 unknowns. This study does exactly that, without closing all of them: it replaces the operator and inverse, and everything around them stays the same.
 3. **Use `smallest` only when memory would otherwise run out.**
 4. **Compare against RC1, not only today's main.** On the coated airfoil RC1 already removes the random rejection. On the large metal and dielectric bodies it currently needs more time and memory than main. The [hand-off](handoff/HANDOFF.md) has the measurements.
-5. **To save memory on coated bodies, work on the near field.** Keeping only one polarization in memory at a time, as Compressed already does, is the natural first step. It was not tried here.
+5. **To save memory on coated bodies, keep only one polarization in memory at a time**, as Compressed already does. The second round does this.
 
 Before production, it needs:
 
@@ -226,11 +228,13 @@ python studies/fmm_backend/run_study.py quick --results new.jsonl
 python studies/fmm_backend/run_study.py size --repeats 2 --results new.jsonl
 python studies/fmm_backend/run_study.py large --results new.jsonl
 python studies/fmm_backend/run_study.py inverse --repeats 2 --results new.jsonl
+python studies/fmm_backend/run_study.py direct --results new.jsonl
+python studies/fmm_backend/run_study.py order --results new.jsonl
 python studies/fmm_backend/faults.py --table studies/fmm_backend/faults.jsonl
 python -m unittest tests.test_twod_fmm_study
 ```
 
-`tables` prints the saved results behind this page, from `results.jsonl`. The others measure again and add to `new.jsonl`. Without `--results` they skip whatever `results.jsonl` already holds and add any missing run to it. `quick` takes about a minute and the tests about three. `full` took about 50 minutes, `large` about 25 and each round of `inverse` about 35. The C passes need a C compiler; they are built on first use into a temporary folder that only your account can write to. Each measurement is a separate process and they run one at a time, so leave the machine otherwise idle.
+`tables` prints the saved results behind this page, from `results.jsonl`. The others measure again and add to `new.jsonl`. Without `--results` they skip whatever `results.jsonl` already holds and add any missing run to it. `quick` takes about a minute and the tests several. `full` took about 50 minutes, `large` about 25 and each round of `inverse` about 35. The C passes need a C compiler; they are built on first use into a temporary folder that only your account can write to. Each measurement is a separate process and they run one at a time, so leave the machine otherwise idle.
 
 | File | Contents |
 |---|---|
@@ -238,6 +242,8 @@ python -m unittest tests.test_twod_fmm_study
 | `precondition.py` | Approximate inverses |
 | `compact.py` | The leaner inverse, with optional regenerated levels |
 | `native.c`, `native.py` | Compiled passes and their builder |
+| `quadrature.*`, `farfield.py`, `skeleton.*` | The second round: near field in C, batched far-field setup, direct inverse |
+| `orders.*`, `frequencies.*` | The second round: element order and corner grading, frequency sweeps |
 | `krylov.py` | Ways to solve many angles |
 | `backend.py` | Adapter that runs the FMM through GHOST's normal entry point |
 | `integrity.py` | The self-check: checksums, and the comparison with exact coefficients |
