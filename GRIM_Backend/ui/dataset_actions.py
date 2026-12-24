@@ -662,7 +662,10 @@ class DatasetOpsMixin:
         worker.moveToThread(thread)
         thread.started.connect(worker.run)
         worker.finished.connect(thread.quit)
-        worker.finished.connect(worker.deleteLater)
+        # The window drops the worker once the thread has ended. A worker that
+        # deletes itself in its own thread can freeze GRIM: Qt then holds a
+        # connection lock while PySide waits for Python's lock, which the
+        # window may hold while it waits for the connection lock.
         thread.finished.connect(thread.deleteLater)
         thread.finished.connect(self._on_background_thread_finished)
 
