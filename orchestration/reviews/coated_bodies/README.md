@@ -1,5 +1,7 @@
 # Coated bodies that GHOST 2-D refuses
 
+> **The remedy proposed below, `balanced_estimate.diff`, is not safe.** Beside some false resonances it lets a wrong field through, 3 % of the peak off. The GHOST session found this, and I confirmed it with exact solutions. UPD-047 solves such bodies in another way: [review](../UPD-047/README.md).
+
 **On `main`, a metal body coated all around with magnetic absorber gets no result as soon as it is a few wavelengths large. The refused results are right: the condition number itself is overestimated.** This is not caused by any
 update of this board. The remedy is to correct the estimate and to keep the limit, because the limit does stop wrong results elsewhere.
 

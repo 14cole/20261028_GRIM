@@ -3,11 +3,11 @@
   "owner": "14cole",
   "issue": 81,
   "orchestrator": "session_01YC27BySNZF5STHbhBWsmgS",
-  "updated": "2026-12-24 21:13 UTC",
-  "published": "d33d8159ae9f82eaee24f8be5aaac0bee4d5edd3de1680841ff488ced4c3e33e",
+  "updated": "2026-12-24 21:35 UTC",
+  "published": "bb3264dc1e1a0ef1641097046ed351b4de887cbae2d0597361611bea73ec23fe",
   "main": {
-    "sha": "99e565fa04fcecfd6118a484542e3fca483c11e2",
-    "checks": "All tests pass on it, on Windows and Linux, and real PowerPoint exports look right. Two older faults are fixed: the window can no longer **freeze or crash** when a background job ends ([cause, proof and fix](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/window_freeze/README.md)), and the PPT tab no longer closes a template that is **open in PowerPoint**, which lost its unsaved changes ([details](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/open_template/README.md)). Azimuth vs. Downrange now draws GHOST 2-D files with the same range direction as all other data, so **older pictures of these files look mirrored**. Pan now follows the mouse, and in low windows, such as 1920 x 1080 at 150 percent, axis labels and the last row of Assembly's parts list stay visible. **Known:** GHOST 2-D refuses metal bodies that are coated all around with magnetic absorber as soon as they are a few wavelengths large, although their results are right: GHOST overestimates their condition number (a correction is submitted as UPD-047; [reason and an earlier remedy](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/coated_bodies/README.md)). ISAR now opens at the area that the samples support, VH and HV are right when files store V in opposite directions, and no step of the plot slider is lost ([details](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/plotting_three_points/README.md))."
+    "sha": "574ce3e1ee7ffa4c8ad8802d2539481bd4d1a343",
+    "checks": "All tests pass on it, on Windows and Linux, and real PowerPoint exports look right. Two older faults are fixed: the window can no longer **freeze or crash** when a background job ends ([cause, proof and fix](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/window_freeze/README.md)), and the PPT tab no longer closes a template that is **open in PowerPoint**, which lost its unsaved changes ([details](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/open_template/README.md)). Azimuth vs. Downrange now draws GHOST 2-D files with the same range direction as all other data, so **older pictures of these files look mirrored**. Pan now follows the mouse, and in low windows, such as 1920 x 1080 at 150 percent, axis labels and the last row of Assembly's parts list stay visible. GHOST 2-D now gives a result for metal bodies that are **coated all around with a lossy absorber**, which it used to refuse as soon as they were a few wavelengths large ([review](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/UPD-047/README.md)). ISAR now opens at the area that the samples support, VH and HV are right when files store V in opposite directions, and no step of the plot slider is lost ([details](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/plotting_three_points/README.md))."
   },
   "owner_questions": [],
   "enrolled": [
@@ -499,7 +499,7 @@
       "branch": "claude/elegant-johnson-glw64q",
       "sha": "f675aa629188148143e0ab4bf909ca3d0ac8fdb8",
       "state": "Changes requested",
-      "next": "Both points are solved, and the rest is ready. One kind of body is left that `main` solves and the update refuses: a layer that ends where the impedance of the metal beside it changes ([details and a tried patch](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/UPD-032/README.md))",
+      "next": "The session has pushed its correction for the last kind of body, commit `6af4e10e`. Its meshes are identical to those of the patch that I had tested. It is tested and merged when the session has submitted it here.",
       "comment": 8043736385,
       "base": "25c4c1ba3c4177b3a9356ae21d25836f98369a9b"
     },
@@ -700,10 +700,12 @@
       "title": "GHOST 2-D: metal bodies with a lossy coating all around get their result",
       "branch": "claude/elegant-johnson-glw64q",
       "sha": "659c435aed9fb9bfe348927c8da97e40a3f9dd11",
-      "state": "In review",
-      "next": "The review checks whether the earlier remedy of the orchestrator really lets wrong results through, and the second solve against exact series.",
+      "state": "Merged",
+      "next": "",
       "comment": 8045898389,
-      "base": "6a799a2c86cb6906f01aa625840a5d667a6f624e"
+      "base": "6a799a2c86cb6906f01aa625840a5d667a6f624e",
+      "merge": "574ce3e1ee7ffa4c8ad8802d2539481bd4d1a343",
+      "merged_on": "2026-12-24"
     },
     {
       "id": "UPD-048",
@@ -732,6 +734,18 @@
       "base": "421d8974dea310a3f6147a69e9dbb2336793c67b",
       "merge": "99e565fa04fcecfd6118a484542e3fca483c11e2",
       "merged_on": "2026-12-24"
+    },
+    {
+      "id": "UPD-050",
+      "area": "Plotting, ISAR",
+      "session": "Plotting tab, session_01YC27Bxm8eTarVBMckuqH9H",
+      "title": "Datasets: Incoherent +, Incoherent − and Δ dB match channels by name",
+      "branch": "claude/great-wozniak-0th2pz",
+      "sha": "c6c676ee0c7a906957e3fd7564ff67c067d08d61",
+      "state": "In review",
+      "next": "1,400 random operations agree with main on files put in order by hand. The full tests on Linux and Windows follow.",
+      "comment": 8046588299,
+      "base": "e20b59ddd12b66a69386c1ddc49971568e0e1371"
     }
   ],
   "waiting": [
@@ -823,7 +837,9 @@
     8045796982,
     8045898389,
     8045956981,
-    8046024407
+    8046024407,
+    8046588299,
+    8046620662
   ],
   "owner_decisions": [
     "UPD-002: FREDDY refuses oblique TE through a magnetic directional layer and explains why (2026-12-23).",

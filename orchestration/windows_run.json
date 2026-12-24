@@ -2,27 +2,31 @@
  "suite": {
   "include": [
    {
-    "version": "UPD-047",
+    "version": "UPD-050",
     "part": "tests"
    },
    {
-    "version": "UPD-047",
+    "version": "UPD-050",
     "part": "probes"
    }
   ]
  },
  "ghost": {
-  "version": [
-   "UPD-047"
-  ]
+  "version": []
  },
  "random": {
-  "version": []
+  "version": [
+   "UPD-050"
+  ],
+  "seed": [
+   181,
+   182
+  ]
  },
  "scripts": [
   {
-   "version": "UPD-047",
-   "script": "UPD-047/exact_cylinders.py"
+   "version": "UPD-050",
+   "script": "UPD-039_to_044/cross_pol_chains.py"
   }
  ],
  "only": ""
