@@ -1,6 +1,6 @@
 """full.py SPEC ARM OUT: one normal strict request, recording every solution column, every right-hand side and, for Dense, the exact matrix.
 G79_SRC selects the RC1 or candidate tree. Counts how often each new kernel answered or declined."""
-import sys,json
+import sys,json,os
 from unittest.mock import patch
 import solve,numpy as np,time,resource,hashlib
 from solve import solver,spec,arm,out,build,request
@@ -21,8 +21,8 @@ except ImportError:pass
 for p in ctx:p.start()
 doc=dict(name=spec['name'],arm=arm);t=time.time()
 try:
-    y,m,_=request(build(spec),spec['ghz'],np.arange(361.),arm,1,8.,spec.get('degree',1),True);np.save(str(out)+'.npy',y)
-    doc.update(status='accepted',n=m['dense_largest_system'],condition=m['condition_est_max'],residual=m['residual_norm_max'],backend=m['linear_backend'],sha=hashlib.sha256(y.tobytes()).hexdigest()[:16])
+    y,m,_=request(build(spec),spec['ghz'],np.arange(361.),arm,1,8.,spec.get('degree',1),os.environ.get('STRICT','1')=='1');np.save(str(out)+'.npy',y)
+    doc.update(status='accepted' if m['quality_gate']['passed'] else 'gate off',n=m['dense_largest_system'],condition=m['condition_est_max'],residual=m['residual_norm_max'],backend=m['linear_backend'],sha=hashlib.sha256(y.tobytes()).hexdigest()[:16])
     for i,r in enumerate(rec):
         np.savez(f'{out}-{i}.npz',x=np.hstack(r['x']),b=np.hstack(r['b']))
         if r['A'] is not None:np.save(f'{out}-{i}-A.npy',r['A'])

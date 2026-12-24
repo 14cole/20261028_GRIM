@@ -1,0 +1,8 @@
+{"mode": "cancel at kernel call 60", "result": "Solve canceled by user.", "kernel_calls_after": 0, "seconds_after_request": 0.002}
+{"after": "cancel", "accepted": true}
+{"mode": "cancel at kernel call 700", "result": "Solve canceled by user.", "kernel_calls_after": 18, "seconds_after_request": 0.072}
+{"after": "cancel", "accepted": true}
+{"mode": "cancel at kernel call 1", "result": "Solve canceled by user.", "kernel_calls_after": 0, "seconds_after_request": 0.003}
+{"after": "cancel", "accepted": true}
+{"mode": "cancel at kernel call 400", "result": "Solve canceled by user.", "kernel_calls_after": 14, "seconds_after_request": 0.062}
+{"after": "cancel", "accepted": true}

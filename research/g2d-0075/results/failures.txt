@@ -1,0 +1,6 @@
+{"mode": "plain", "case": "trio_p2", "accepted": true, "residual": 1.171626855556386e-13}
+{"mode": "off", "case": "trio_p2", "accepted": true, "residual": 1.1695465093286268e-13}
+{"mode": "missing", "case": "trio_p2", "accepted": true, "residual": 1.1695465093286268e-13}
+{"mode": "missing", "case": "shard_p3", "accepted": true, "residual": 1.1962418972299422e-12}
+{"mode": "plain", "case": "shard_p3", "accepted": true, "residual": 1.1254739437122873e-12}
+{"mode": "off", "case": "shard_p3", "accepted": true, "residual": 1.1962418972299422e-12}
