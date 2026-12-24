@@ -1,6 +1,8 @@
 # Corner grading for linear, quadratic and cubic elements
 
-A study of GHOST's 2-D meshes at sharp corners. No application code is changed: the rules are replaced inside the study's own process only.
+A study of GHOST's 2-D meshes at sharp corners. The rules are replaced inside the study's own process only.
+
+**Status: GHOST now uses the result.** The section [What GHOST does now](#what-ghost-does-now) describes the change and its validation. The other sections were written before the change, so "today" there means the older grading.
 
 ## Answer
 
@@ -87,23 +89,49 @@ Every certified result was well inside GHOST's limits. The certificate also repo
 2. **Then let the automatic mode use the corner rule**, with one more element at each corner end.
 3. Both change every mesh with corners, and so every stored result on such bodies by about the size of today's error. They need the full validation suite and an independent review.
 
+## What GHOST does now
+
+The mesher (`ghost_backend/twod/geometry.py`) follows the recommendation, with one correction to the automatic mode that the validation made necessary.
+
+- **Each corner panel is a fifth of its neighbour**, with the same number of panels. The smallest panel stays at 1e-7 m or more, counted in steps of the ratio.
+- **The elements of the automatic mode follow the same rule**, with one more element at each graded end.
+- **The older stretching stays where the corner rule adds nothing but the field is not smooth.** None of the study's larger shapes had such a place. Seen from an element of 17 mm, the end of a 5 mm dielectric plate looks regular, so nothing was refined there and the worst angle rose from 0.005 to 0.084 dB. Bends of 16 to 20 degrees, on polygons of 18 and 22 sides, went from 2e-5 to 1.5e-4. With the stretching kept, both are as before.
+- **It goes at the inner corners of metal bodies.** The field is smooth there, and stretching only lengthens the elements elsewhere. On the 2 m cavity at 6 GHz it gave an error of 1.1e-4; without it, 4.8e-6.
+- **Sheets that end on a dielectric still halve**, or stretch in the automatic mode, and bodies of revolution are unchanged. So is every mesh with the grading option off.
+
+Errors of the application's own meshes, before and after, against the same references:
+
+| Case | Error | Largest error | Worst angle within 40 dB of the peak |
+|---|---|---|---|
+| Linear, 20 per wavelength, 18 shapes | 0.51 × | 8.3e-4 → 3.3e-4 | 0.108 → 0.043 dB |
+| Quadratic, 5 | 0.34 × | 1.7e-3 → 4.6e-4 | 0.174 → 0.049 dB |
+| Cubic, 4 | 0.09 × | 8.8e-4 → 2.3e-4 | 0.129 → 0.025 dB |
+| Automatic mode, 14 shapes of the study | 0.17 × | 3.2e-4 → 5.7e-5 | 0.091 → 0.014 dB |
+| Automatic mode, 14 thin or coated shapes | 0.44 × | 4.7e-4 → 3.8e-4 | 0.020 → 0.008 dB |
+| Automatic mode, 9 example geometries and 16 random polygons | 0.22 × | 9.2e-4 → 1.1e-4 | 0.193 → 0.035 dB |
+
+The last row was not used to choose anything. All of these runs stay certified, with 4% fewer unknowns on average in the first two automatic rows and about 9% more in the last. Times are about the same.
+
+- **Some cases get worse, from a very low error.** In the automatic mode the strip and a 2 mm metal plate go from about 6e-6 to 6e-5, with about half the unknowns; the octagon goes from 2e-5 to 3e-5 and one dielectric example from 2e-5 to 4e-5. With linear panels, metal plates of 1 mm or less and a 5 mm dielectric plate go from about 2e-4 to 3e-4. On the metal plates a small corner error used to cancel part of the smooth one.
+- **Thin dielectric plates were a weak spot of linear panels before, and still are.** At 1 GHz and 20 panels per wavelength, a 1 mm plate of permittivity 3 has an error of 5e-3, up to 0.5 dB. Its mesh has no graded corner, so this change does not affect it.
+
 ## Not covered
 
-Sheet and dielectric contacts, bodies of revolution, tapered impedances, thin layers, bistatic runs, and corners of 160 degrees or flatter, which GHOST does not grade today. An 18-sided metal polygon has an error of about 2e-4 at these densities with any rule. All runs were on Linux.
+Accuracy of sheet and dielectric contacts, bodies of revolution, tapered impedances, thin layers, bistatic runs, and corners of 160 degrees or flatter, which GHOST does not grade today. An 18-sided metal polygon has an error of about 2e-4 at these densities with any rule. All runs were on Linux.
 
 ## Files
 
 | File | Contents |
 |---|---|
 | `corners.py` | Shapes, rules and fixed meshes |
-| `certified.py` | Certified runs, linear and automatic, against the true error |
+| `certified.py` | Certified runs, linear and automatic, against the true error. Commit fbbb329e has the version that ran the older automatic mode |
 | `strip.py` | The exact strip |
-| `fixed.jsonl`, `certified.jsonl` | The results above; `set` names the pass |
+| `fixed.jsonl`, `certified.jsonl` | The results above; `set` names the pass, `adopted` is the application after the change |
 
 ```
 cd tools/GHOST
 python studies/corner_grading/corners.py --all                # 2 minutes, 4 processes
 python studies/corner_grading/certified.py                    # 1 minute
 python studies/corner_grading/strip.py
-python -m unittest tests.test_twod_corner_study               # 5 seconds
+python -m unittest tests.test_twod_corner_study tests.test_twod_corner_grading     # 10 seconds
 ```

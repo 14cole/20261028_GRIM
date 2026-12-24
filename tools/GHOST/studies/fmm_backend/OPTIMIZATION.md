@@ -93,6 +93,8 @@ These use GHOST's existing quadratic (P2) and cubic (P3) elements, so they would
 
 ### Corner grading is the bottleneck
 
+*GHOST has since changed its corner panels, following the [wider study](../corner_grading/README.md). The numbers in this file were measured before that, with panels that halve toward a corner.*
+
 GHOST already shrinks the panels next to a sharp corner. How far is set by a rule that matches P1's own error (`_sharp_grading_levels` in `twod/geometry.py`), and P2 and P3 use the same depth. I multiplied that depth, in this study's process only:
 
 | Body | Elements, per wavelength | Depth | Unknowns | Largest error | Worst angle |

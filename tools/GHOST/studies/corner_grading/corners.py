@@ -9,10 +9,12 @@ Every solve uses the Dense backend, 180 angles and both polarizations. The rules
 inside this process only. Two reference meshes, cubic and quadratic, show how far the reference itself
 can be trusted. No application code imports this file.
 
-Rules: ``off``; ``today``; ``xN`` (GHOST's number of halvings, times N); ``order`` (as deep as the
-element order needs, see ``order_levels``); ``deep`` (``order`` and six more halvings, for references).
-``rule:R`` shrinks each panel by the ratio R instead of 0.5, down to the same smallest panel.
-``same:R`` and ``plusN:R`` add as many panels as GHOST does today, or N more at each end, with the ratio R.
+Rules: ``now`` (GHOST's own grading, unchanged); ``today`` (GHOST's grading while the study ran: the same
+number of panels, each half of its neighbour); ``off``; ``xN`` (the halvings of ``today``, times N);
+``order`` (as deep as the element order needs, see ``order_levels``); ``deep`` (``order`` and six more
+halvings, for references). ``rule:R`` shrinks each panel by the ratio R instead of 0.5, down to the same
+smallest panel. ``same:R`` and ``plusN:R`` add as many panels as ``today``, or N more at each end, with
+the ratio R. GHOST has since adopted ``same:0.2``, and ``plus1:0.2`` for the elements of the automatic mode.
 """
 import argparse
 from concurrent.futures import ProcessPoolExecutor
@@ -119,6 +121,8 @@ SHAPES = {
     # dielectric
     'glass square': (_text([('3 -20 0 1 0', _box(.4), True)], '', GLASS), 'dielectric square, permittivity 3'),
     'dense square': (_text([('3 -20 0 1 0', _box(.25), True)], '', DENSE_GLASS), 'dielectric square, permittivity 10'),
+    'thin glass': (_text([('3 -20 0 1 0', [(-.3, -.0025), (-.3, .0025), (.3, .0025), (.3, -.0025)], True)], '', GLASS),
+                   'dielectric plate, 600 by 5 mm, permittivity 3'),
     'glass wedge': (_text([('3 -20 0 1 0', _wedge(30, .9), True)], '', GLASS), 'dielectric, 30 degree tip'),
     'coated square': (_text([('3 -20 0 1 0', _box(.45), True), ('4 -20 0 1 0', _box(.4), True)], '', LAYER), 'metal square, 50 mm coating'),
     'shell': (_text([('3 -20 0 1 0', _box(.4), True), ('5 -20 0 1 2', _box(.2), True)], '', '1 2.2 -0.01 1 0\n2 6.0 -0.1 1 0'),
@@ -150,6 +154,8 @@ def nested(*contexts):
 
 
 def installed(rule, degree):
+    if rule == 'now':
+        return nested()
     name, _, ratio = rule.partition(':')
     ratio = float(ratio or .5)
     step = -math.log2(ratio)
@@ -167,13 +173,13 @@ def installed(rule, degree):
             halvings = float(name[1:])*today
         return max(0, math.ceil(min(halvings, room)/step-1e-9))
 
-    def sharp(nu, end_panel, scale, wavelength, sensitive=False, coarsening=0):
+    def sharp(nu, end_panel, scale, wavelength, sensitive=False, coarsening=0, ratio=None, extra=0):
         if sensitive:
             raise NotImplementedError('Sheet and dielectric contacts have their own three-mesh study.')
         today = TODAY(nu, end_panel, scale, wavelength, sensitive, coarsening)
         return count(today, max(today, order_levels(degree, nu, end_panel, scale, wavelength)), end_panel)
 
-    def junction(end_panel, wavelength):
+    def junction(end_panel, wavelength, extra=0):
         today = JUNCTION(end_panel, wavelength)
         return count(today, max(today, order_levels(degree, .5, end_panel, end_panel, wavelength)), end_panel)
     return patch.multiple(geometry, _sharp_grading_levels=sharp, _junction_grading_levels=junction, JUNCTION_GRADING_RATIO=ratio)
@@ -256,7 +262,7 @@ def main():
     p.add_argument('shapes', nargs='*'); p.add_argument('--all', action='store_true')
     p.add_argument('--frequencies', type=float, nargs='+', default=[1.])
     p.add_argument('--meshes', nargs='+', default=['1,20', '2,5', '3,4'])
-    p.add_argument('--rules', nargs='+', default=['today', 'same:0.2', 'plus1:0.2'])
+    p.add_argument('--rules', nargs='+', default=['today', 'now', 'plus1:0.2'])
     p.add_argument('--references', nargs='+', default=['3,12,deep', '2,24,deep'])
     p.add_argument('--condition', action='store_true')
     p.add_argument('--processes', type=int, default=4)

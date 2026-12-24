@@ -4,7 +4,8 @@
 
 The first mesh is the reference. The grading factor multiplies the number of times that GHOST halves the
 panels next to a sharp corner. It is patched in for this process only. Prints one JSON line per mesh.
-``orders.jsonl`` holds the study's results.
+``orders.jsonl`` holds the study's results. They were measured while each corner panel was half of its
+neighbour, so this script keeps that ratio; GHOST now uses a fifth.
 """
 import json
 import math
@@ -21,6 +22,7 @@ def main():
     body, frequency, meshes = sys.argv[1], float(sys.argv[2]), sys.argv[3:]
     levels, factor, reference = geometry._sharp_grading_levels, 1., None
     geometry._sharp_grading_levels = lambda *a, **k: math.ceil(factor*levels(*a, **k))
+    geometry.JUNCTION_GRADING_RATIO = .5
     for mesh in meshes:
         degree, density, factor = (kind(v) for kind, v in zip((int, int, float), mesh.split(',')))
         started = time.perf_counter()
