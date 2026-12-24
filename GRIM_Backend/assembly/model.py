@@ -31,6 +31,7 @@ import tempfile
 import threading
 from typing import Any, Callable, Iterable, Mapping, Protocol, runtime_checkable
 import zipfile
+import zlib
 
 # Compatibility imports retain the established module entrypoints.
 from GRIM_Backend.assembly.recipe import (
@@ -1029,7 +1030,7 @@ def _preflight_base_grim_zip(
                 with suppress(ValueError):  # Preparing the build reports an unreadable axis.
                     polarizations = tuple(map(str, np.load(io.BytesIO(
                         archive.read(members["polarizations"])), allow_pickle=False).ravel()))
-    except (OSError, zipfile.BadZipFile, zipfile.LargeZipFile) as exc:
+    except (OSError, EOFError, MemoryError, NotImplementedError, zipfile.BadZipFile, zipfile.LargeZipFile, zlib.error) as exc:
         return BaseGrimPreflight(
             False,
             False,

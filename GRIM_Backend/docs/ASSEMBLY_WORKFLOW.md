@@ -115,7 +115,9 @@ have their own units. **Also on the other side** adds the mirror image, x → �
 
 Building solves each section in 2-D and stretches it in a straight line from root
 to tip. One bounce is counted. Wing tips and the join with the body are left out,
-and wings do not hide other parts.
+and wings do not hide other parts. Seen exactly along its span, a wing can stand out
+from the looks beside it by many dB. That look is weak, and the real tip, which is
+left out, decides it.
 
 There is no angle step to choose. A section's response can only turn so fast with
 angle, by its size and the frequency, so Assembly solves just enough looks to
@@ -293,7 +295,9 @@ polarization at a time.
 Averages and medians are taken in m², then written in dBsm. Only the angles in the
 result count, so a narrow peak between two of them is missed, and a stretch without
 stored angles has no weight. The body is listed at the angles the vehicle was built
-at, also when its own file holds more. "none" means that the part returns nothing at
+at, also when its own file holds more. With all angles, a compared file that has every
+angle of the vehicle counts at just those, and any other file counts wherever the
+vehicle's angles reach. "none" means that the part returns nothing at
 those angles, for example because the body hides it.
 
 ## Files and repeatability

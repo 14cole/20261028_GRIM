@@ -30,7 +30,7 @@ try:
     from GRIM_Backend.assembly.headless import run_recipe
     from GRIM_Backend.assembly.model import (
         FEATURE_RECIPE_VERSION, FeatureAssemblyFormModel, coerce_feature_workflow,
-        format_study_samples, parse_study_samples,
+        format_study_samples, parse_study_samples, preflight_base_grim,
     )
     from GRIM_Backend.assembly.recipe import (
         read_feature_assembly_recipe, write_feature_assembly_recipe,
@@ -342,6 +342,37 @@ class SavedFiles(BuildFiles):
         with self.assertRaisesRegex(ValueError, "seam"):
             run_recipe(path)
 
+    def test_a_console_that_lacks_a_letter_does_not_end_a_run(self):
+        self.body("body.grim", [0.0])
+        (self.dir / "lines.csv").write_text(
+            (self.dir / "lines.csv").read_text(encoding="utf-8").replace("side", "fl\u00fcgel \u03bb"), encoding="utf-8")
+        path = write_feature_assembly_recipe(FeatureAssemblyValues(
+            base_grim=str(self.dir / "body.grim"), output_grim=str(self.dir / "v.grim"),
+            coordinate_units="meters", surface_mesh=str(self.dir / "box.stl"), surface_units="meters",
+            line_locations_csv=str(self.dir / "lines.csv"),
+            line_datasets={"seam": str(self.dir / "seam.grim")}, excluded_line_ids={"other \u03bb"}),
+            self.dir / "study.assembly.json", name="study", variant="a")
+        console = io.TextIOWrapper(io.BytesIO(), encoding="cp1252", write_through=True)
+        with contextlib.redirect_stdout(console):
+            status = headless.main(["--quiet", "run", str(path), "--acknowledge-warnings"])
+        self.assertEqual(status, 0)
+        self.assertIn(rb"stale line exclusion(s): other \u03bb", console.buffer.getvalue())
+        self.assertTrue((self.dir / "v.grim").is_file())
+
+    def test_a_damaged_body_file_is_reported(self):
+        whole = Path(self.body("body.grim", [0.0])).read_bytes()
+        name = whole.index(b"azimuths.npy")
+        start = name + len(b"azimuths.npy") + int.from_bytes(whole[name - 2:name], "little")
+        listed = whole.rindex(b"azimuths.npy") - 46
+        for number, (place, damage) in enumerate((
+                (start, b"\xff" * 20),  # samples that can't be unpacked
+                (listed + 10, b"\x63\x00"))):  # packed in a way that Python doesn't know
+            with self.subTest(place=place):
+                path = self.dir / f"damaged{number}.grim"
+                path.write_bytes(whole[:place] + damage + whole[place + len(damage):])
+                found = preflight_base_grim(str(path))
+                self.assertIn("Invalid GRIM container", found.summary)
+
     def test_a_command_line_run_names_a_part_that_is_built_again(self):
         self.body("body.grim", [0.0])
         path = write_feature_assembly_recipe(FeatureAssemblyValues(
@@ -555,6 +586,51 @@ class RangeStatistics(unittest.TestCase):
         # One azimuth on its own counts as much as one of the sector.
         azimuths, power = np.append(np.arange(0.0, 31.0, 5.0), 180.0), np.append(np.ones(7), 9.0)
         self.assertAlmostEqual(range_statistics(azimuths, power, np.ones(8, bool))["average"], decibels(2.0))
+
+    def test_a_look_stored_twice_beside_a_hole(self):
+        # A nose sector and the tail look, stored at -180 and at 180 or only once.
+        nose = np.arange(-60.0, 61.0, 5.0)
+        for tail in ([-180.0], [180.0], [-180.0, 180.0]):
+            azimuths = np.sort(np.append(nose, tail))
+            power = np.where(np.abs(azimuths) == 180.0, 100.0, 1.0)
+            found = range_statistics(azimuths, power, np.ones(len(azimuths), bool))
+            self.assertAlmostEqual(found["average"], decibels((25.0 + 100.0) / 26.0))
+            found = range_statistics(azimuths, power, within_angles(azimuths, 135.0, 225.0))
+            self.assertAlmostEqual(found["average"], 20.0)
+        # Two looks close together are a sector of their own.
+        azimuths, power = np.array([10.0, 11.0, 60.0, 61.0]), np.array([1.0, 2.0, 3.0, 6.0])
+        self.check(range_statistics(azimuths, power, np.ones(4, bool)), power, 61.0)
+
+    def test_a_compared_file_counts_where_the_vehicle_was_built(self):
+        app = QApplication.instance() or QApplication([])
+        page = ResponseComparison()
+        self.addCleanup(app.processEvents)
+        self.addCleanup(page.deleteLater)
+
+        def averages(built, stored):
+            curves = [(WHOLE, "Whole vehicle", built, decibels(pattern(built))),
+                      (("variant", "other"), "other", stored, decibels(pattern(stored)))]
+            page._last_result = dict(axes=(built, None, None, None), curves=curves, errors=[])
+            page._collect(True)
+            return [row["statistics"] and row["statistics"]["average"] for row in page._rows]
+
+        def pattern(azimuths):
+            return 10.0 * np.cos(np.radians(azimuths) / 2.0) ** 20 + 0.1
+
+        turn, fine = np.arange(0.0, 360.0, 5.0), np.arange(-180.0, 181.0)
+        near_the_nose = np.unique(np.concatenate((turn, np.arange(0.0, 30.0, 0.5), np.arange(330.0, 360.0, 0.5))))
+        # The same pattern with other azimuths gives the same average.
+        for built, stored in ((turn, near_the_nose), (turn, fine), (np.arange(0.0, 61.0, 5.0), fine),
+                              (np.array([0.0]), fine), (np.array([0.0, 180.0]), fine)):
+            vehicle, other = averages(built, stored)
+            self.assertAlmostEqual(other, vehicle)
+        for step in (0.7, 7.0):
+            vehicle, other = averages(turn, np.arange(0.0, 360.0, step))
+            self.assertAlmostEqual(other, vehicle, delta=0.01)
+        # Looks where the vehicle has none do not count, whatever they hold.
+        vehicle, other = averages(np.arange(90.0, 121.0, 5.0), np.arange(0.0, 360.0, 0.7))
+        self.assertAlmostEqual(other, vehicle, delta=0.2)
+        self.assertIsNone(averages(np.array([0.0]), np.array([10.0, 20.0]))[1])
 
     def test_unknown_and_empty_samples(self):
         azimuths, power = np.arange(4.0), np.array([np.nan, 1.0, 3.0, 0.0])

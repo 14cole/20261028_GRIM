@@ -16,7 +16,7 @@ from matplotlib.backends.backend_qtagg import FigureCanvasQTAgg, NavigationToolb
 from matplotlib.colors import to_hex, to_rgb
 from matplotlib.figure import Figure
 from matplotlib.ticker import MaxNLocator
-from GRIM_Backend.assembly.tree import _sweep_holes
+from GRIM_Backend.assembly.tree import _HOLE_STEPS, _sweep_holes
 from GRIM_Backend.assembly.vehicle_ui import part_label
 from GRIM_Backend.assembly.wings import NO_BODY_NAME
 from GRIM_Backend.integrations.ghost import load_ghost_module
@@ -174,23 +174,45 @@ def _read_response_cut(path, *, frequency, elevation, polarization, cancel_check
     return az, db
 
 
+def _look(azimuths):
+    """Azimuths as looks: -180 and 180 are the same one."""
+    return np.round(np.mod(azimuths, 360.), 6) % 360.
+
+
+def _around(azimuths):
+    """The looks in order around the turn, the gap after each, and which gaps are holes."""
+    looks = np.unique(_look(azimuths))
+    gaps = np.diff(looks, append=looks[0] + 360.)
+    # Three turns, so that each gap has two on either side.
+    hole = _sweep_holes(np.append(0., np.cumsum(np.tile(gaps, 3))))[len(gaps):2*len(gaps)]
+    # Two looks close together between wide gaps are a sector too, and half a turn is never a step.
+    beside = np.maximum(np.roll(gaps, 1), np.roll(gaps, -1))
+    return looks, gaps, hole | (gaps > _HOLE_STEPS*beside) | (gaps >= 180.)
+
+
+def _covered(built, azimuths):
+    """Which azimuths lie in the parts of the turn that the built azimuths cover."""
+    looks, _gaps, hole = _around(built)
+    wanted = _look(azimuths)
+    # Before the first look comes the gap after the last one.
+    return ~hole[np.searchsorted(looks, wanted, side="right") - 1] | np.isin(wanted, looks)
+
+
 def _angle_weights(azimuths):
     """How much of the turn each stored azimuth stands for: half the gap on either side.
 
-    Equal on an even grid. The two ends of a full turn stored twice share one weight.
+    Equal on an even grid. A look that is stored twice, as at -180 and 180, shares one weight.
     Holes, where nothing is stored, and what lies beyond a sector stand for nothing.
     """
-    if len(azimuths) < 2:
-        return np.ones(len(azimuths))
-    # Gap i lies after azimuth i and the last one closes the turn, so each has two on either side.
-    gaps = np.append(np.diff(azimuths), max(azimuths[0] + 360. - azimuths[-1], 0.))
-    around = np.append(0., np.cumsum(np.tile(gaps, 3)))
-    hole = _sweep_holes(around)[len(gaps):2*len(gaps)]
-    # At a hole, the other side counts twice. An azimuth between two holes counts as most do.
+    looks, gaps, hole = _around(azimuths)
+    # At a hole, the other side counts twice. A look between two holes counts as most do.
     after = np.where(hole, np.nan, gaps)
     before = np.roll(after, 1)
     after, before = np.where(hole, before, after), np.where(np.roll(hole, 1), after, before)
-    return np.where(np.isnan(after), np.median(gaps[~hole]), (before + after)/2)
+    usual = 1. if hole.all() else np.median(gaps[~hole])
+    weights = np.where(np.isnan(after), usual, (before + after)/2)
+    place = np.searchsorted(looks, _look(azimuths))
+    return (weights/np.bincount(place))[place]
 
 
 def within_angles(azimuths, start, stop):
@@ -219,9 +241,9 @@ def range_statistics(azimuths, power, chosen):
     order = np.argsort(values)
     running = np.cumsum(weights[order])
     half = running[-1]/2
-    middle = int(np.searchsorted(running, half*(1 - 1e-9)))
+    middle = int(np.searchsorted(running, half*(1 - 1e-6)))
     median = values[order[middle]]
-    if abs(running[middle] - half) <= 1e-9*half and middle + 1 < len(order):
+    if abs(running[middle] - half) <= 1e-6*half and middle + 1 < len(order):
         median = (median + values[order[middle + 1]])/2
     peak = int(np.argmax(values))
     return {"peak": float(_to_db(values[peak])), "peak_azimuth": float(angles[peak]),
@@ -599,13 +621,18 @@ class ResponseComparison(QWidget):
         self.sector.blockSignals(blocked)
         self._update()
 
-    def _within(self, azimuths):
-        """The azimuths that count. With all angles, those that the built vehicle has too."""
-        if self.sector.currentData() == "all":
-            built = np.asarray(self._last_result["axes"][0], float)
-            same = np.isin(np.round(np.mod(azimuths, 360.), 6) % 360., np.round(np.mod(built, 360.), 6) % 360.)
-            return same if np.any(same) else within_angles(azimuths, built[0], built[-1])
-        return within_angles(azimuths, self.range_from.value(), self.range_to.value())
+    def _statistics(self, azimuths, power):
+        """Peak, average and median over the chosen range, or over what the built vehicle covers.
+
+        With all angles, a file that has every azimuth of the vehicle counts at just those.
+        """
+        if self.sector.currentData() != "all":
+            return range_statistics(azimuths, power, within_angles(azimuths, self.range_from.value(), self.range_to.value()))
+        built, own = _look(self._last_result["axes"][0]), _look(azimuths)
+        same = np.all(np.isin(built, own))
+        # Left out before the weights are worked out: the others must not take angle from their neighbors.
+        chosen = np.isin(own, built) if same else _covered(built, own)
+        return range_statistics(azimuths[chosen], power[chosen], np.ones(np.count_nonzero(chosen), dtype=bool))
 
     # Table
 
@@ -633,20 +660,19 @@ class ResponseComparison(QWidget):
         if shares:
             total = sum(field for _key, field in shares["fields"])
             azimuths = shares["azimuths"]
-            chosen = self._within(azimuths)
-            whole = range_statistics(azimuths, np.abs(total)**2, chosen)
+            whole = self._statistics(azimuths, np.abs(total)**2)
             for key, field in shares["fields"]:
-                left = range_statistics(azimuths, np.abs(total - field)**2, chosen)
+                left = self._statistics(azimuths, np.abs(total - field)**2)
                 change = left["average"] - whole["average"] if whole and np.isfinite(whole["average"]) else None
                 if key == BODY:
                     if ADDED in rows and change is not None:
-                        alone = range_statistics(azimuths, np.abs(field)**2, chosen)
+                        alone = self._statistics(azimuths, np.abs(field)**2)
                         rows[ADDED]["removed"] = alone["average"] - whole["average"]
                     continue
                 parts.append(dict(key=key, label=key[1] if key[0] == "wing" else part_label(key[1]),
                                   azimuths=azimuths, db=_to_db(4*np.pi*np.abs(field)**2), removed=change))
         for row in (*rows.values(), *parts):
-            row["statistics"] = range_statistics(row["azimuths"], 10**(row["db"]/10), self._within(row["azimuths"]))
+            row["statistics"] = self._statistics(row["azimuths"], 10**(row["db"]/10))
 
         def strength(row):
             return -(row["statistics"] or {"average": -np.inf})["average"]

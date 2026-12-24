@@ -239,6 +239,10 @@ def build_parser() -> argparse.ArgumentParser:
 
 def main(argv: Sequence[str] | None = None) -> int:
     args = build_parser().parse_args(argv)
+    for stream in (sys.stdout, sys.stderr):
+        # A name that the console can't show must not end a run whose file is saved.
+        if hasattr(stream, "reconfigure"):
+            stream.reconfigure(errors="backslashreplace")
     progress = _progress_printer(args.quiet)
     try:
         prepared = prepare_recipe(
