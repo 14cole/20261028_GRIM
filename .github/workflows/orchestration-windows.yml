@@ -3,7 +3,7 @@
 # names the versions and the parts to run, or single combinations under "include", and with "only" single test files. The version names are explained in
 # orchestration/checks/checkout.py. "python", "swap" (packages to install over the pinned ones)
 # "repeat" (rounds), "limit" (seconds for one file), and "seconds" and "kinds" (for probe_freeze.py) are optional.
-# "random" names versions and seeds for random_use.py.
+# "random" names versions and seeds for random_use.py. "scripts" lists single review scripts, as version and script below reviews/.
 name: Orchestration checks on Windows
 on:
   push:
@@ -19,6 +19,7 @@ jobs:
       ghost: ${{ steps.read.outputs.ghost }}
       only: ${{ steps.read.outputs.only }}
       random: ${{ steps.read.outputs.random }}
+      scripts: ${{ steps.read.outputs.scripts }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -29,6 +30,7 @@ jobs:
           jq -c '"ghost=" + (.ghost | tojson)' -r orchestration/windows_run.json >> "$GITHUB_OUTPUT"
           jq -c '"only=" + (.only // "")' -r orchestration/windows_run.json >> "$GITHUB_OUTPUT"
           jq -c '"random=" + ((.random // {"version": []}) | tojson)' -r orchestration/windows_run.json >> "$GITHUB_OUTPUT"
+          jq -c '"scripts=" + ((.scripts // []) | tojson)' -r orchestration/windows_run.json >> "$GITHUB_OUTPUT"
 
   suite:
     # Python 3.11 and the pinned packages, as requirements.txt describes the supported setup.
@@ -121,6 +123,35 @@ jobs:
           QT_QPA_PLATFORM: windows
           PYTHONIOENCODING: utf-8
         run: python -W default orchestration/checks/random_use.py ../version results ${{ matrix.seed }} 300
+
+  script:
+    # One script of a review, with the checkout as its first argument. It only prints; a person reads the result.
+    needs: plan
+    name: ${{ matrix.run.version }}, ${{ matrix.run.script }}
+    if: needs.plan.outputs.scripts != '[]'
+    runs-on: windows-2022
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        run: ${{ fromJSON(needs.plan.outputs.scripts) }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+          architecture: x64
+          cache: pip
+          cache-dependency-path: requirements.txt
+      - run: python orchestration/checks/checkout.py ../version ${{ matrix.run.version }}
+      - run: python -m pip install --quiet -r ../version/requirements.txt
+      - env:
+          PYTHONIOENCODING: utf-8
+          PYTHONPATH: ${{ github.workspace }}/../version;${{ github.workspace }}/../version/tools/GHOST
+        run: python orchestration/reviews/${{ matrix.run.script }} ../version
 
   compare:
     needs: [plan, suite]

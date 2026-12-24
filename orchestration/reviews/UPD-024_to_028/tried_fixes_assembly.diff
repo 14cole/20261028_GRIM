@@ -1,0 +1,88 @@
+diff --git a/GRIM_Backend/assembly/panel.py b/GRIM_Backend/assembly/panel.py
+index 0cd9a00e..2f7dfd21 100644
+--- a/GRIM_Backend/assembly/panel.py
++++ b/GRIM_Backend/assembly/panel.py
+@@ -531,7 +531,7 @@ if GUI_AVAILABLE:
+             layout.addLayout(form)
+             self.fields = {}
+             if kind == "point":
+-                self.sidedness = QComboBox(self)
++                self.sidedness = NoWheelComboBox(self)
+                 self.sidedness.addItem("Front only (flush aperture)", True)
+                 self.sidedness.addItem("Full supplied pattern", False)
+                 self.sidedness.setCurrentIndex(0 if settings.get("one_sided", True) else 1)
+@@ -543,7 +543,7 @@ if GUI_AVAILABLE:
+                     "and can still block either pattern."
+                 )
+             else:
+-                self.preset = QComboBox(self)
++                self.preset = NoWheelComboBox(self)
+                 self.preset.setMinimumHeight(26)
+                 self.preset.addItems(["Native 2-D → 3-D convention", "No phase correction", "Custom", "Legacy empirical correction"])
+                 form.addRow("Phase preset:", self.preset)
+diff --git a/GRIM_Backend/assembly/response_comparison.py b/GRIM_Backend/assembly/response_comparison.py
+index f68fcade..3a12fa63 100644
+--- a/GRIM_Backend/assembly/response_comparison.py
++++ b/GRIM_Backend/assembly/response_comparison.py
+@@ -652,7 +652,7 @@ class ResponseComparison(QWidget):
+             azimuths = np.asarray(az, float)
+             if key == BODY:
+                 # The body file may hold more azimuths than the vehicle was built at.
+-                built = np.isin(np.round(azimuths, 9), np.round(result["axes"][0], 9))
++                built = np.isin(np.round(azimuths, 9), np.round(np.asarray(result["axes"][0], float), 9))
+                 azimuths, db = azimuths[built], db[built]
+             rows[key] = dict(key=key, label=label, azimuths=azimuths, db=db, removed=None)
+         parts = []
+diff --git a/GRIM_Backend/assembly/vehicle_ui.py b/GRIM_Backend/assembly/vehicle_ui.py
+index a58ae7e7..0d4fd30a 100644
+--- a/GRIM_Backend/assembly/vehicle_ui.py
++++ b/GRIM_Backend/assembly/vehicle_ui.py
+@@ -174,6 +174,8 @@ class VehicleAssemblyUiMixin:
+         row.addWidget(self.add_part_button)
+         self.add_part_hint = QLabel("Body · Wing or fin · Points or lines from a CSV", self)
+         self.add_part_hint.setObjectName("featureHint")
++        # It may be cut off. At its full width the parts area would hide its right edge in a narrow panel.
++        self.add_part_hint.setMinimumWidth(1)
+         row.addWidget(self.add_part_hint)
+         row.addStretch(1)
+         self.review_button = QPushButton("Checks and options", self)
+diff --git a/GRIM_Backend/assembly/workflow.py b/GRIM_Backend/assembly/workflow.py
+index 2cd446d9..e401f90b 100644
+--- a/GRIM_Backend/assembly/workflow.py
++++ b/GRIM_Backend/assembly/workflow.py
+@@ -66,10 +66,11 @@ class MappingWorkflowMixin:
+         if worker is not getattr(self, '_library_scan', None):
+             return
+         self._library_scan = None
++        canceled = worker.cancel.is_set()  # Closing the progress window counts as a cancel, too.
+         self._library_progress.close()
+         self._library_progress.deleteLater()
+         self._library_progress = None
+-        if worker.cancel.is_set():
++        if canceled:
+             return
+         if error:
+             self.catalog_notice.emit(error)
+@@ -219,15 +220,20 @@ class AssemblyWorkflowMixin:
+         self._reveal(self.wing_page.table)
+ 
+     def _reveal(self, widget):
++        from PySide6.QtCore import QCoreApplication, QEvent
+         from PySide6.QtWidgets import QAbstractButton, QScrollArea
+-        parent = widget.parentWidget()
++        areas, parent = [], widget.parentWidget()
+         while parent:
+             header = getattr(parent, 'header', None)
+             if isinstance(header, QAbstractButton) and hasattr(parent, 'body'):
+                 header.setChecked(True)
+             if isinstance(parent, QScrollArea):
+-                parent.ensureWidgetVisible(widget)
++                areas.append(parent)
+             parent = parent.parentWidget()
++        # A page or section that has just been opened gets its size and place now, not after this call.
++        QCoreApplication.sendPostedEvents(None, QEvent.LayoutRequest.value)
++        for area in areas:
++            area.ensureWidgetVisible(widget)
+ 
+     def _fix_next_requirement(self):
+         if self._next_requirement:

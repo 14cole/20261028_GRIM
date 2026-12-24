@@ -1,0 +1,78 @@
+diff --git a/GRIM_Backend/plotting/actions.py b/GRIM_Backend/plotting/actions.py
+index 9ccdde71..9b5f96f8 100644
+--- a/GRIM_Backend/plotting/actions.py
++++ b/GRIM_Backend/plotting/actions.py
+@@ -2724,10 +2724,8 @@ class PlotOpsMixin(PlotMarkersMixin, PlotSliderMixin, DatasetPlotStyleMixin):
+                 pass
+         legend.set_visible(True)
+         legend.set_zorder(1000)
+-        try:
+-            legend.set_in_layout(True)
+-        except AttributeError:
+-            pass
++        # These plots fill the canvas. A legend larger than the axes would squeeze them to a strip.
++        legend.set_in_layout(not getattr(self.plot_figure, "_grim_analysis_constrained_layout", False))
+         for text in legend.get_texts():
+             text.set_color(self._current_plot_text())
+         frame = legend.get_frame()
+diff --git a/GRIM_Backend/plotting/modes/delta_map_mode.py b/GRIM_Backend/plotting/modes/delta_map_mode.py
+index 7cab48e3..e2a225c9 100644
+--- a/GRIM_Backend/plotting/modes/delta_map_mode.py
++++ b/GRIM_Backend/plotting/modes/delta_map_mode.py
+@@ -318,6 +318,9 @@ def _display(self, result, options):
+     self._remove_colorbar()
+     self._release_native_plot_samples()
+     self.plot_figure.clear()
++    # Before the color bar exists: one made under the Waterfall layout refuses another layout.
++    self.plot_figure.set_layout_engine("tight", rect=(0, 0.07, 1, 1))
++    self.plot_figure._grim_delta_layout = True
+     self.plot_ax = self.plot_figure.add_subplot(111)
+     self.plot_axes = None
+     self.plot_figure.set_facecolor(self._current_plot_bg())
+@@ -333,8 +336,6 @@ def _display(self, result, options):
+     if colorbar is not None:
+         colorbar.set_label("A - B (dB)", color=self._current_plot_text())
+         colorbar.ax.tick_params(colors=self._current_plot_text())
+-    self.plot_figure.set_layout_engine("tight", rect=(0, 0.07, 1, 1))
+-    self.plot_figure._grim_delta_layout = True
+     # Reset physical axis bounds on this new slice; later zoom/pan stays local.
+     xe, ye, _ = mesh._grim_rectilinear_data
+     for widget, value in ((self.spin_plot_xmin, xe[0]),
+diff --git a/GRIM_Backend/ui/dataset_actions.py b/GRIM_Backend/ui/dataset_actions.py
+index 5de7a32c..10a4e3b1 100644
+--- a/GRIM_Backend/ui/dataset_actions.py
++++ b/GRIM_Backend/ui/dataset_actions.py
+@@ -18,7 +18,7 @@ from concurrent.futures import ThreadPoolExecutor, as_completed
+ 
+ import numpy as np
+ 
+-from PySide6.QtCore import QItemSelectionModel, QObject, QThread, Qt, Signal
++from PySide6.QtCore import QItemSelectionModel, QObject, QThread, QTimer, Qt, Signal
+ from PySide6.QtGui import QBrush, QColor
+ from PySide6.QtWidgets import (
+     QAbstractItemView,
+@@ -691,6 +691,9 @@ class DatasetOpsMixin:
+             thread.deleteLater()
+             self._update_dataset_action_states()
+             self.status.showMessage(f"{job_name} could not start: the system allows no further thread.")
++            if isinstance(worker, _DatasetLoadWorker):
++                # The files return to the queue, which otherwise only the end of another job empties.
++                QTimer.singleShot(1000, self._start_next_pending_import_batch)
+             return False
+         return True
+ 
+@@ -3750,7 +3753,13 @@ class DatasetOpsMixin:
+                 path = f"{path}.pdf"
+             else:
+                 path = f"{path}.png"
+-        self.plot_figure.savefig(path, dpi=200, bbox_inches="tight")
++        # A legend can be larger than its axes. It has no part in the layout, but the file shows all of it.
++        shown = [artist for ax in self.plot_figure.axes for artist in ax.get_default_bbox_extra_artists()]
++        shown += [artist for artist in self.plot_figure.get_children()
++                  if artist not in self.plot_figure.axes and artist.get_visible() and artist.get_in_layout()]
++        shown += [legend for ax in self.plot_figure.axes
++                  if (legend := ax.get_legend()) is not None and legend.get_visible()]
++        self.plot_figure.savefig(path, dpi=200, bbox_inches="tight", bbox_extra_artists=shown)
+         recorder = getattr(self, "python_recorder", None)
+         if recorder is not None:
+             emit_plot = getattr(self, "_emit_last_successful_python_plot", None)
