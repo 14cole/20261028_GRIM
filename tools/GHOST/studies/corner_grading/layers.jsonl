@@ -1,0 +1,360 @@
+{"version": "before", "name": "layer, mu 5-1j, 0.02 thick, size 1", "n": 323, "condition": 9428.183097635534, "result": "linear"}
+{"version": "before", "name": "layer, mu 5-1j, 0.06 thick, size 1", "n": 359, "condition": 27046.561666589896, "result": "linear"}
+{"version": "before", "name": "wedges, mu 5-1j, 0.03 thick, size 1", "n": 819, "condition": 53837.85180089978, "result": "linear"}
+{"version": "before", "name": "trailing_edge, mu 5-1j, 0.03 thick, size 1", "n": 386, "condition": 23837.259030453934, "result": "linear"}
+{"version": "before", "name": "strip, mu 5-1j, 0.02 thick, size 1", "n": 427, "condition": 7194.661003897763, "result": "linear"}
+{"version": "before", "name": "strip, mu 5-1j, 0.06 thick, size 1", "n": 459, "condition": 9509.031301947398, "result": "linear"}
+{"version": "before", "name": "coated, mu 5-1j, 0.03 thick, size 1", "n": 642, "condition": 18320.981174742978, "result": "linear"}
+{"version": "before", "name": "half_coated, mu 5-1j, 0.02 thick, size 1", "n": 464, "condition": 6109.729354328801, "result": "linear"}
+{"version": "before", "name": "half_coated, mu 5-1j, 0.06 thick, size 1", "n": 546, "condition": 7859.34000710805, "result": "linear"}
+{"version": "before", "name": "layer, ferrite, 0.02 thick, size 1", "n": 908, "condition": 30386.111554933406, "result": "linear"}
+{"version": "before", "name": "layer, ferrite, 0.06 thick, size 1", "n": 986, "condition": 39033.755790549134, "result": "linear"}
+{"version": "before", "name": "wedges, ferrite, 0.03 thick, size 1", "n": 850, "condition": 2895.9779401334654, "result": "higher order"}
+{"version": "before", "name": "trailing_edge, ferrite, 0.03 thick, size 1", "n": 388, "condition": 4334.185483830215, "result": "higher order"}
+{"version": "before", "name": "strip, ferrite, 0.02 thick, size 1", "n": 460, "condition": 5042.658776196733, "result": "higher order"}
+{"version": "before", "name": "strip, ferrite, 0.06 thick, size 1", "n": 496, "condition": 5109.738631229383, "result": "higher order"}
+{"version": "before", "name": "coated, ferrite, 0.03 thick, size 1", "n": 684, "condition": 864826.0298891085, "result": "higher order"}
+{"version": "before", "name": "half_coated, ferrite, 0.02 thick, size 1", "n": 484, "condition": 1978.8932896326733, "result": "higher order"}
+{"version": "before", "name": "half_coated, ferrite, 0.06 thick, size 1", "n": 568, "condition": 3415.9230715885196, "result": "higher order"}
+{"version": "before", "name": "layer, iron, 0.02 thick, size 1", "n": 342, "condition": 5420.1058061795375, "result": "linear"}
+{"version": "before", "name": "layer, iron, 0.06 thick, size 1", "n": 366, "condition": 9770.078521662894, "result": "linear"}
+{"version": "before", "name": "wedges, iron, 0.03 thick, size 1", "n": 847, "condition": 16893.491805403093, "result": "linear"}
+{"version": "before", "name": "trailing_edge, iron, 0.03 thick, size 1", "n": 398, "condition": 12116.491422853867, "result": "linear"}
+{"version": "before", "name": "strip, iron, 0.02 thick, size 1", "n": 454, "condition": 10419.880059474774, "result": "linear"}
+{"version": "before", "name": "strip, iron, 0.06 thick, size 1", "n": 478, "condition": 12965.058200212696, "result": "linear"}
+{"version": "before", "name": "coated, iron, 0.03 thick, size 1", "n": 668, "condition": 26868.27377168138, "result": "linear"}
+{"version": "before", "name": "half_coated, iron, 0.02 thick, size 1", "n": 488, "condition": 7726.024789512597, "result": "linear"}
+{"version": "before", "name": "half_coated, iron, 0.06 thick, size 1", "n": 562, "condition": 9860.410999352884, "result": "linear"}
+{"version": "before", "name": "layer, eps 10, 0.02 thick, size 1", "n": 218, "condition": 3565.173775711219, "result": "linear"}
+{"version": "before", "name": "layer, eps 10, 0.06 thick, size 1", "n": 230, "condition": 5165.263636390084, "result": "linear"}
+{"version": "before", "name": "wedges, eps 10, 0.03 thick, size 1", "n": 526, "condition": 11725.827613591175, "result": "linear"}
+{"version": "before", "name": "trailing_edge, eps 10, 0.03 thick, size 1", "n": 247, "condition": 3216.5342383390457, "result": "linear"}
+{"version": "before", "name": "strip, eps 10, 0.02 thick, size 1", "n": 288, "condition": 7038.345422236669, "result": "linear"}
+{"version": "before", "name": "strip, eps 10, 0.06 thick, size 1", "n": 300, "condition": 8395.322089885005, "result": "linear"}
+{"version": "before", "name": "coated, eps 10, 0.03 thick, size 1", "n": 424, "condition": 4029.8882908457945, "result": "linear"}
+{"version": "before", "name": "half_coated, eps 10, 0.02 thick, size 1", "n": 316, "condition": 6412.628601150044, "result": "linear"}
+{"version": "before", "name": "half_coated, eps 10, 0.06 thick, size 1", "n": 362, "condition": 7614.849698750593, "result": "linear"}
+{"version": "before", "name": "layer, glass, 0.02 thick, size 1", "n": 146, "condition": 2043.131315000869, "result": "linear"}
+{"version": "before", "name": "layer, glass, 0.06 thick, size 1", "n": 158, "condition": 3030.207755772178, "result": "linear"}
+{"version": "before", "name": "wedges, glass, 0.03 thick, size 1", "n": 336, "condition": 5938.842656896648, "result": "linear"}
+{"version": "before", "name": "trailing_edge, glass, 0.03 thick, size 1", "n": 161, "condition": 2301.7562489059837, "result": "linear"}
+{"version": "before", "name": "strip, glass, 0.02 thick, size 1", "n": 185, "condition": 3348.1297285691226, "result": "linear"}
+{"version": "before", "name": "strip, glass, 0.06 thick, size 1", "n": 197, "condition": 4102.9844850616055, "result": "linear"}
+{"version": "before", "name": "coated, glass, 0.03 thick, size 1", "n": 270, "condition": 1105.4862491631459, "result": "linear"}
+{"version": "before", "name": "half_coated, glass, 0.02 thick, size 1", "n": 200, "condition": 2980.539277674562, "result": "linear"}
+{"version": "before", "name": "half_coated, glass, 0.06 thick, size 1", "n": 234, "condition": 3708.68906994594, "result": "linear"}
+{"version": "before", "name": "layer, mu 10-3j, 0.02 thick, size 1", "n": 362, "condition": 12745.562438541518, "result": "linear"}
+{"version": "before", "name": "layer, mu 10-3j, 0.06 thick, size 1", "n": 386, "condition": 25824.72507147547, "result": "linear"}
+{"version": "before", "name": "wedges, mu 10-3j, 0.03 thick, size 1", "n": 906, "condition": 55522.887769787405, "result": "linear"}
+{"version": "before", "name": "trailing_edge, mu 10-3j, 0.03 thick, size 1", "n": 423, "condition": 31930.907481152586, "result": "linear"}
+{"version": "before", "name": "strip, mu 10-3j, 0.02 thick, size 1", "n": 470, "condition": 6060.966854568465, "result": "linear"}
+{"version": "before", "name": "strip, mu 10-3j, 0.06 thick, size 1", "n": 496, "condition": 7782.586777263853, "result": "linear"}
+{"version": "before", "name": "coated, mu 10-3j, 0.03 thick, size 1", "n": 702, "condition": 27684.706027621265, "result": "linear"}
+{"version": "before", "name": "half_coated, mu 10-3j, 0.02 thick, size 1", "n": 514, "condition": 5088.153869515003, "result": "linear"}
+{"version": "before", "name": "half_coated, mu 10-3j, 0.06 thick, size 1", "n": 590, "condition": 6439.9691744826, "result": "linear"}
+{"version": "before", "name": "layer, eps 30, 0.02 thick, size 1", "n": 339, "condition": 7031.17244901746, "result": "linear"}
+{"version": "before", "name": "layer, eps 30, 0.06 thick, size 1", "n": 363, "condition": 7880.851024009985, "result": "linear"}
+{"version": "before", "name": "wedges, eps 30, 0.03 thick, size 1", "n": 888, "condition": 20481.544774027912, "result": "linear"}
+{"version": "before", "name": "trailing_edge, eps 30, 0.03 thick, size 1", "n": 403, "condition": 6493.303170012413, "result": "linear"}
+{"version": "before", "name": "strip, eps 30, 0.02 thick, size 1", "n": 464, "condition": 15444.740913934926, "result": "linear"}
+{"version": "before", "name": "strip, eps 30, 0.06 thick, size 1", "n": 490, "condition": 17401.378635437177, "result": "linear"}
+{"version": "before", "name": "coated, eps 30, 0.03 thick, size 1", "n": 690, "condition": 29544.776261321385, "result": "linear"}
+{"version": "before", "name": "half_coated, eps 30, 0.02 thick, size 1", "n": 500, "condition": 12239.135508422749, "result": "linear"}
+{"version": "before", "name": "half_coated, eps 30, 0.06 thick, size 1", "n": 576, "condition": 14468.747653297214, "result": "linear"}
+{"version": "before", "name": "layer, mu 2, 0.02 thick, size 1", "n": 146, "condition": 2487.2901580731673, "result": "linear"}
+{"version": "before", "name": "layer, mu 2, 0.06 thick, size 1", "n": 166, "condition": 5437.967106941994, "result": "linear"}
+{"version": "before", "name": "wedges, mu 2, 0.03 thick, size 1", "n": 324, "condition": 10153.170484822655, "result": "linear"}
+{"version": "before", "name": "trailing_edge, mu 2, 0.03 thick, size 1", "n": 169, "condition": 4176.549237054866, "result": "linear"}
+{"version": "before", "name": "strip, mu 2, 0.02 thick, size 1", "n": 181, "condition": 2217.14514819934, "result": "linear"}
+{"version": "before", "name": "strip, mu 2, 0.06 thick, size 1", "n": 197, "condition": 3544.1416829971513, "result": "linear"}
+{"version": "before", "name": "coated, mu 2, 0.03 thick, size 1", "n": 270, "condition": 1250.5888538251836, "result": "linear"}
+{"version": "before", "name": "half_coated, mu 2, 0.02 thick, size 1", "n": 196, "condition": 2159.3015528931196, "result": "linear"}
+{"version": "before", "name": "half_coated, mu 2, 0.06 thick, size 1", "n": 234, "condition": 3268.413528027305, "result": "linear"}
+{"version": "before", "name": "layer, mu 5-1j, 0.02 thick, size 3", "n": 860, "condition": 32588.063933959726, "result": "linear"}
+{"version": "before", "name": "wedges, mu 5-1j, 0.03 thick, size 3", "n": 820, "condition": 2175.2783936240803, "result": "higher order"}
+{"version": "before", "name": "trailing_edge, mu 5-1j, 0.03 thick, size 3", "n": 376, "condition": 2219.976157719712, "result": "higher order"}
+{"version": "before", "name": "strip, mu 5-1j, 0.02 thick, size 3", "n": 424, "condition": 2361.3595713369696, "result": "higher order"}
+{"version": "before", "name": "coated, mu 5-1j, 0.03 thick, size 3", "n": 750, "condition": 171264.50195308, "result": "higher order"}
+{"version": "before", "name": "half_coated, mu 5-1j, 0.02 thick, size 3", "n": 436, "condition": 1523.6366769326162, "result": "higher order"}
+{"version": "before", "name": "layer, ferrite, 0.02 thick, size 3", "n": 928, "condition": 3406.352948675586, "result": "higher order"}
+{"version": "before", "name": "wedges, ferrite, 0.03 thick, size 3", "n": 2548, "condition": 6401.138581259905, "result": "higher order"}
+{"version": "before", "name": "trailing_edge, ferrite, 0.03 thick, size 3", "n": 1150, "condition": 11377.619914964158, "result": "higher order"}
+{"version": "before", "name": "strip, ferrite, 0.02 thick, size 3", "n": 1354, "condition": 15819.522154943475, "result": "higher order"}
+{"version": "before", "name": "coated, ferrite, 0.03 thick, size 3", "result": "none", "failed": "Quality gate failed: condition_est_max=1.5325e+06 exceeds limit 1e+06 Earlier adaptive attempt (coarsening 4): Quality g"}
+{"version": "before", "name": "half_coated, ferrite, 0.02 thick, size 3", "n": 1420, "condition": 8281.44110054815, "result": "higher order"}
+{"version": "before", "name": "layer, iron, 0.02 thick, size 3", "n": 892, "condition": 10747.692538242856, "result": "linear"}
+{"version": "before", "name": "wedges, iron, 0.03 thick, size 3", "n": 820, "condition": 1975.2965484744586, "result": "higher order"}
+{"version": "before", "name": "trailing_edge, iron, 0.03 thick, size 3", "n": 376, "condition": 2190.7500160100208, "result": "higher order"}
+{"version": "before", "name": "strip, iron, 0.02 thick, size 3", "n": 436, "condition": 2612.145845784781, "result": "higher order"}
+{"version": "before", "name": "coated, iron, 0.03 thick, size 3", "n": 684, "condition": 309472.15117147344, "result": "higher order"}
+{"version": "before", "name": "half_coated, iron, 0.02 thick, size 3", "n": 484, "condition": 2049.864972125864, "result": "higher order"}
+{"version": "before", "name": "layer, eps 10, 0.02 thick, size 3", "n": 542, "condition": 8333.263553953559, "result": "linear"}
+{"version": "before", "name": "wedges, eps 10, 0.03 thick, size 3", "n": 532, "condition": 3879.14604015697, "result": "higher order"}
+{"version": "before", "name": "trailing_edge, eps 10, 0.03 thick, size 3", "n": 655, "condition": 8082.6208554952555, "result": "linear"}
+{"version": "before", "name": "strip, eps 10, 0.02 thick, size 3", "n": 767, "condition": 16318.682048867671, "result": "linear"}
+{"version": "before", "name": "coated, eps 10, 0.03 thick, size 3", "n": 1150, "condition": 78903.42866931787, "result": "linear"}
+{"version": "before", "name": "half_coated, eps 10, 0.02 thick, size 3", "n": 808, "condition": 14590.474159754578, "result": "linear"}
+{"version": "before", "name": "layer, glass, 0.02 thick, size 3", "n": 354, "condition": 4808.735430088921, "result": "linear"}
+{"version": "before", "name": "wedges, glass, 0.03 thick, size 3", "n": 912, "condition": 10455.954215162601, "result": "linear"}
+{"version": "before", "name": "trailing_edge, glass, 0.03 thick, size 3", "n": 427, "condition": 4284.860626075104, "result": "linear"}
+{"version": "before", "name": "strip, glass, 0.02 thick, size 3", "n": 490, "condition": 7496.23489819387, "result": "linear"}
+{"version": "before", "name": "coated, glass, 0.03 thick, size 3", "n": 736, "condition": 12514.363268804105, "result": "linear"}
+{"version": "before", "name": "half_coated, glass, 0.02 thick, size 3", "n": 522, "condition": 6991.918804133903, "result": "linear"}
+{"version": "before", "name": "layer, mu 10-3j, 0.02 thick, size 3", "n": 947, "condition": 32414.197439354084, "result": "linear"}
+{"version": "before", "name": "wedges, mu 10-3j, 0.03 thick, size 3", "n": 862, "condition": 2538.314012148593, "result": "higher order"}
+{"version": "before", "name": "trailing_edge, mu 10-3j, 0.03 thick, size 3", "n": 400, "condition": 3253.4759641730384, "result": "higher order"}
+{"version": "before", "name": "strip, mu 10-3j, 0.02 thick, size 3", "n": 466, "condition": 2872.2557499582044, "result": "higher order"}
+{"version": "before", "name": "coated, mu 10-3j, 0.03 thick, size 3", "n": 864, "condition": 226458.00647254908, "result": "higher order"}
+{"version": "before", "name": "half_coated, mu 10-3j, 0.02 thick, size 3", "n": 496, "condition": 1429.199377965475, "result": "higher order"}
+{"version": "before", "name": "layer, eps 30, 0.02 thick, size 3", "n": 908, "condition": 11900.105580124124, "result": "linear"}
+{"version": "before", "name": "wedges, eps 30, 0.03 thick, size 3", "n": 850, "condition": 3985.0082673156758, "result": "higher order"}
+{"version": "before", "name": "trailing_edge, eps 30, 0.03 thick, size 3", "n": 457, "condition": 5260.682804922322, "result": "higher order"}
+{"version": "before", "name": "strip, eps 30, 0.02 thick, size 3", "n": 466, "condition": 4518.436277997, "result": "higher order"}
+{"version": "before", "name": "coated, eps 30, 0.03 thick, size 3", "n": 708, "condition": 114349.7354370878, "result": "higher order"}
+{"version": "before", "name": "half_coated, eps 30, 0.02 thick, size 3", "n": 484, "condition": 3177.871474900013, "result": "higher order"}
+{"version": "before", "name": "layer, mu 2, 0.02 thick, size 3", "n": 362, "condition": 8067.398113299324, "result": "linear"}
+{"version": "before", "name": "wedges, mu 2, 0.03 thick, size 3", "n": 900, "condition": 19233.876584801044, "result": "linear"}
+{"version": "before", "name": "trailing_edge, mu 2, 0.03 thick, size 3", "n": 435, "condition": 8310.365484860062, "result": "linear"}
+{"version": "before", "name": "strip, mu 2, 0.02 thick, size 3", "n": 493, "condition": 6449.425962922465, "result": "linear"}
+{"version": "before", "name": "coated, mu 2, 0.03 thick, size 3", "n": 736, "condition": 10602.209446037532, "result": "linear"}
+{"version": "before", "name": "half_coated, mu 2, 0.02 thick, size 3", "n": 522, "condition": 6056.926854300897, "result": "linear"}
+{"version": "first version", "name": "layer, mu 5-1j, 0.02 thick, size 1", "n": 323, "condition": 105350.32628510188, "result": "linear"}
+{"version": "first version", "name": "layer, mu 5-1j, 0.06 thick, size 1", "n": 359, "condition": 521426.4003723043, "result": "linear"}
+{"version": "first version", "name": "wedges, mu 5-1j, 0.03 thick, size 1", "result": "none", "failed": "Quality gate failed: condition_est_max=1.04228e+06 exceeds limit 1e+06"}
+{"version": "first version", "name": "trailing_edge, mu 5-1j, 0.03 thick, size 1", "n": 386, "condition": 443688.46623750246, "result": "linear"}
+{"version": "first version", "name": "strip, mu 5-1j, 0.02 thick, size 1", "n": 427, "condition": 7605.940133562401, "result": "linear"}
+{"version": "first version", "name": "strip, mu 5-1j, 0.06 thick, size 1", "n": 459, "condition": 9535.057495632487, "result": "linear"}
+{"version": "first version", "name": "coated, mu 5-1j, 0.03 thick, size 1", "n": 642, "condition": 18310.005932818905, "result": "linear"}
+{"version": "first version", "name": "half_coated, mu 5-1j, 0.02 thick, size 1", "n": 464, "condition": 6626.224514981394, "result": "linear"}
+{"version": "first version", "name": "half_coated, mu 5-1j, 0.06 thick, size 1", "n": 546, "condition": 8154.258164875291, "result": "linear"}
+{"version": "first version", "name": "layer, ferrite, 0.02 thick, size 1", "n": 908, "condition": 571676.1984496894, "result": "linear"}
+{"version": "first version", "name": "layer, ferrite, 0.06 thick, size 1", "n": 986, "condition": 781599.6763617756, "result": "linear"}
+{"version": "first version", "name": "wedges, ferrite, 0.03 thick, size 1", "n": 2407, "condition": 941950.2201887055, "result": "linear"}
+{"version": "first version", "name": "trailing_edge, ferrite, 0.03 thick, size 1", "n": 1101, "condition": 968590.2828818042, "result": "linear"}
+{"version": "first version", "name": "strip, ferrite, 0.02 thick, size 1", "n": 520, "condition": 6527.627867112726, "result": "higher order"}
+{"version": "first version", "name": "strip, ferrite, 0.06 thick, size 1", "n": 556, "condition": 7614.258495340586, "result": "higher order"}
+{"version": "first version", "name": "coated, ferrite, 0.03 thick, size 1", "n": 696, "condition": 585687.4050085165, "result": "higher order"}
+{"version": "first version", "name": "half_coated, ferrite, 0.02 thick, size 1", "n": 574, "condition": 4494.020092440396, "result": "higher order"}
+{"version": "first version", "name": "half_coated, ferrite, 0.06 thick, size 1", "n": 652, "condition": 6605.983723926022, "result": "higher order"}
+{"version": "first version", "name": "layer, iron, 0.02 thick, size 1", "n": 342, "condition": 40940.75580095372, "result": "linear"}
+{"version": "first version", "name": "layer, iron, 0.06 thick, size 1", "n": 366, "condition": 72972.43777243077, "result": "linear"}
+{"version": "first version", "name": "wedges, iron, 0.03 thick, size 1", "n": 847, "condition": 96346.03463194253, "result": "linear"}
+{"version": "first version", "name": "trailing_edge, iron, 0.03 thick, size 1", "n": 398, "condition": 90675.9054511479, "result": "linear"}
+{"version": "first version", "name": "strip, iron, 0.02 thick, size 1", "n": 454, "condition": 10540.13942027322, "result": "linear"}
+{"version": "first version", "name": "strip, iron, 0.06 thick, size 1", "n": 478, "condition": 12973.714292915609, "result": "linear"}
+{"version": "first version", "name": "coated, iron, 0.03 thick, size 1", "n": 668, "condition": 26623.83651432072, "result": "linear"}
+{"version": "first version", "name": "half_coated, iron, 0.02 thick, size 1", "n": 488, "condition": 7905.567815325635, "result": "linear"}
+{"version": "first version", "name": "half_coated, iron, 0.06 thick, size 1", "n": 562, "condition": 10153.756001146914, "result": "linear"}
+{"version": "first version", "name": "layer, eps 10, 0.02 thick, size 1", "n": 218, "condition": 9446.454493607134, "result": "linear"}
+{"version": "first version", "name": "layer, eps 10, 0.06 thick, size 1", "n": 230, "condition": 15876.54757592245, "result": "linear"}
+{"version": "first version", "name": "wedges, eps 10, 0.03 thick, size 1", "n": 526, "condition": 36406.983298081504, "result": "linear"}
+{"version": "first version", "name": "trailing_edge, eps 10, 0.03 thick, size 1", "n": 247, "condition": 8086.021182758185, "result": "linear"}
+{"version": "first version", "name": "strip, eps 10, 0.02 thick, size 1", "n": 288, "condition": 7524.167728783081, "result": "linear"}
+{"version": "first version", "name": "strip, eps 10, 0.06 thick, size 1", "n": 300, "condition": 8414.15962223916, "result": "linear"}
+{"version": "first version", "name": "coated, eps 10, 0.03 thick, size 1", "n": 424, "condition": 3984.254094351941, "result": "linear"}
+{"version": "first version", "name": "half_coated, eps 10, 0.02 thick, size 1", "n": 316, "condition": 6323.351546531904, "result": "linear"}
+{"version": "first version", "name": "half_coated, eps 10, 0.06 thick, size 1", "n": 362, "condition": 7851.702259905745, "result": "linear"}
+{"version": "first version", "name": "layer, glass, 0.02 thick, size 1", "n": 146, "condition": 5598.152894165324, "result": "linear"}
+{"version": "first version", "name": "layer, glass, 0.06 thick, size 1", "n": 158, "condition": 9150.271144278558, "result": "linear"}
+{"version": "first version", "name": "wedges, glass, 0.03 thick, size 1", "n": 336, "condition": 18439.131677939367, "result": "linear"}
+{"version": "first version", "name": "trailing_edge, glass, 0.03 thick, size 1", "n": 161, "condition": 6037.80621604742, "result": "linear"}
+{"version": "first version", "name": "strip, glass, 0.02 thick, size 1", "n": 185, "condition": 3282.972842774336, "result": "linear"}
+{"version": "first version", "name": "strip, glass, 0.06 thick, size 1", "n": 197, "condition": 4090.771295866466, "result": "linear"}
+{"version": "first version", "name": "coated, glass, 0.03 thick, size 1", "n": 270, "condition": 1095.1022595062855, "result": "linear"}
+{"version": "first version", "name": "half_coated, glass, 0.02 thick, size 1", "n": 200, "condition": 2952.350592753706, "result": "linear"}
+{"version": "first version", "name": "half_coated, glass, 0.06 thick, size 1", "n": 234, "condition": 3814.9121239579044, "result": "linear"}
+{"version": "first version", "name": "layer, mu 10-3j, 0.02 thick, size 1", "n": 362, "condition": 260811.4493924417, "result": "linear"}
+{"version": "first version", "name": "layer, mu 10-3j, 0.06 thick, size 1", "n": 386, "condition": 510937.35954698647, "result": "linear"}
+{"version": "first version", "name": "wedges, mu 10-3j, 0.03 thick, size 1", "n": 906, "condition": 938162.8788625868, "result": "linear"}
+{"version": "first version", "name": "trailing_edge, mu 10-3j, 0.03 thick, size 1", "n": 423, "condition": 606276.3618612356, "result": "linear"}
+{"version": "first version", "name": "strip, mu 10-3j, 0.02 thick, size 1", "n": 470, "condition": 6129.6295821680515, "result": "linear"}
+{"version": "first version", "name": "strip, mu 10-3j, 0.06 thick, size 1", "n": 496, "condition": 7809.642354991524, "result": "linear"}
+{"version": "first version", "name": "coated, mu 10-3j, 0.03 thick, size 1", "n": 702, "condition": 27659.67110431516, "result": "linear"}
+{"version": "first version", "name": "half_coated, mu 10-3j, 0.02 thick, size 1", "n": 514, "condition": 5237.115673147009, "result": "linear"}
+{"version": "first version", "name": "half_coated, mu 10-3j, 0.06 thick, size 1", "n": 590, "condition": 6725.3096397466725, "result": "linear"}
+{"version": "first version", "name": "layer, eps 30, 0.02 thick, size 1", "n": 339, "condition": 13528.114264690363, "result": "linear"}
+{"version": "first version", "name": "layer, eps 30, 0.06 thick, size 1", "n": 363, "condition": 24276.261342929723, "result": "linear"}
+{"version": "first version", "name": "wedges, eps 30, 0.03 thick, size 1", "n": 888, "condition": 61562.10161643792, "result": "linear"}
+{"version": "first version", "name": "trailing_edge, eps 30, 0.03 thick, size 1", "n": 403, "condition": 19695.671160801325, "result": "linear"}
+{"version": "first version", "name": "strip, eps 30, 0.02 thick, size 1", "n": 464, "condition": 15599.036101075473, "result": "linear"}
+{"version": "first version", "name": "strip, eps 30, 0.06 thick, size 1", "n": 490, "condition": 17422.918212876568, "result": "linear"}
+{"version": "first version", "name": "coated, eps 30, 0.03 thick, size 1", "n": 690, "condition": 29258.017301801738, "result": "linear"}
+{"version": "first version", "name": "half_coated, eps 30, 0.02 thick, size 1", "n": 500, "condition": 12482.217742753639, "result": "linear"}
+{"version": "first version", "name": "half_coated, eps 30, 0.06 thick, size 1", "n": 576, "condition": 14829.540297079164, "result": "linear"}
+{"version": "first version", "name": "layer, mu 2, 0.02 thick, size 1", "n": 146, "condition": 10848.686669121496, "result": "linear"}
+{"version": "first version", "name": "layer, mu 2, 0.06 thick, size 1", "n": 166, "condition": 40943.5755018969, "result": "linear"}
+{"version": "first version", "name": "wedges, mu 2, 0.03 thick, size 1", "n": 324, "condition": 79459.04649538608, "result": "linear"}
+{"version": "first version", "name": "trailing_edge, mu 2, 0.03 thick, size 1", "n": 169, "condition": 30383.370629070974, "result": "linear"}
+{"version": "first version", "name": "strip, mu 2, 0.02 thick, size 1", "n": 181, "condition": 2437.987268740968, "result": "linear"}
+{"version": "first version", "name": "strip, mu 2, 0.06 thick, size 1", "n": 197, "condition": 3533.554961929206, "result": "linear"}
+{"version": "first version", "name": "coated, mu 2, 0.03 thick, size 1", "n": 270, "condition": 1240.2908122182494, "result": "linear"}
+{"version": "first version", "name": "half_coated, mu 2, 0.02 thick, size 1", "n": 196, "condition": 2508.6995561380486, "result": "linear"}
+{"version": "first version", "name": "half_coated, mu 2, 0.06 thick, size 1", "n": 234, "condition": 3385.0352356270187, "result": "linear"}
+{"version": "first version", "name": "layer, mu 5-1j, 0.02 thick, size 3", "n": 860, "condition": 693168.8101108831, "result": "linear"}
+{"version": "first version", "name": "wedges, mu 5-1j, 0.03 thick, size 3", "n": 946, "condition": 931177.6395733717, "result": "higher order"}
+{"version": "first version", "name": "trailing_edge, mu 5-1j, 0.03 thick, size 3", "n": 442, "condition": 829564.490963101, "result": "higher order"}
+{"version": "first version", "name": "strip, mu 5-1j, 0.02 thick, size 3", "n": 484, "condition": 3677.4818056806857, "result": "higher order"}
+{"version": "first version", "name": "coated, mu 5-1j, 0.03 thick, size 3", "n": 678, "condition": 133455.22028336284, "result": "higher order"}
+{"version": "first version", "name": "half_coated, mu 5-1j, 0.02 thick, size 3", "n": 538, "condition": 3546.8512390248166, "result": "higher order"}
+{"version": "first version", "name": "layer, ferrite, 0.02 thick, size 3", "n": 2587, "condition": 802493.3052971287, "result": "linear"}
+{"version": "first version", "name": "wedges, ferrite, 0.03 thick, size 3", "result": "none", "failed": "Quality gate failed: condition_est_max=1.40037e+06 exceeds limit 1e+06 Earlier adaptive attempt (coarsening 4): Quality "}
+{"version": "first version", "name": "trailing_edge, ferrite, 0.03 thick, size 3", "n": 3166, "condition": 982988.0138971595, "result": "linear"}
+{"version": "first version", "name": "strip, ferrite, 0.02 thick, size 3", "n": 1231, "condition": 11931.001163957157, "result": "higher order"}
+{"version": "first version", "name": "coated, ferrite, 0.03 thick, size 3", "result": "none", "failed": "Quality gate failed: condition_est_max=1.52289e+06 exceeds limit 1e+06 Earlier adaptive attempt (coarsening 4): Quality "}
+{"version": "first version", "name": "half_coated, ferrite, 0.02 thick, size 3", "n": 1270, "condition": 9761.351076216106, "result": "higher order"}
+{"version": "first version", "name": "layer, iron, 0.02 thick, size 3", "n": 892, "condition": 81355.87285382715, "result": "linear"}
+{"version": "first version", "name": "wedges, iron, 0.03 thick, size 3", "n": 952, "condition": 265447.03413626045, "result": "higher order"}
+{"version": "first version", "name": "trailing_edge, iron, 0.03 thick, size 3", "n": 442, "condition": 213123.49473255203, "result": "higher order"}
+{"version": "first version", "name": "strip, iron, 0.02 thick, size 3", "n": 502, "condition": 5470.553454257092, "result": "higher order"}
+{"version": "first version", "name": "coated, iron, 0.03 thick, size 3", "n": 690, "condition": 201384.12003981642, "result": "higher order"}
+{"version": "first version", "name": "half_coated, iron, 0.02 thick, size 3", "n": 568, "condition": 4647.901361499381, "result": "higher order"}
+{"version": "first version", "name": "layer, eps 10, 0.02 thick, size 3", "n": 542, "condition": 25809.817543835492, "result": "linear"}
+{"version": "first version", "name": "wedges, eps 10, 0.03 thick, size 3", "n": 937, "condition": 367377.16972265067, "result": "higher order"}
+{"version": "first version", "name": "trailing_edge, eps 10, 0.03 thick, size 3", "n": 655, "condition": 18545.556454917547, "result": "linear"}
+{"version": "first version", "name": "strip, eps 10, 0.02 thick, size 3", "n": 767, "condition": 16325.825738735155, "result": "linear"}
+{"version": "first version", "name": "coated, eps 10, 0.03 thick, size 3", "n": 1150, "condition": 78388.56526926009, "result": "linear"}
+{"version": "first version", "name": "half_coated, eps 10, 0.02 thick, size 3", "n": 808, "condition": 14789.805138504773, "result": "linear"}
+{"version": "first version", "name": "layer, glass, 0.02 thick, size 3", "n": 354, "condition": 14893.647021820268, "result": "linear"}
+{"version": "first version", "name": "wedges, glass, 0.03 thick, size 3", "n": 912, "condition": 32714.854843947192, "result": "linear"}
+{"version": "first version", "name": "trailing_edge, glass, 0.03 thick, size 3", "n": 427, "condition": 12490.002614793184, "result": "linear"}
+{"version": "first version", "name": "strip, glass, 0.02 thick, size 3", "n": 490, "condition": 7480.786363202966, "result": "linear"}
+{"version": "first version", "name": "coated, glass, 0.03 thick, size 3", "n": 736, "condition": 12445.77788049239, "result": "linear"}
+{"version": "first version", "name": "half_coated, glass, 0.02 thick, size 3", "n": 522, "condition": 7077.854258651584, "result": "linear"}
+{"version": "first version", "name": "layer, mu 10-3j, 0.02 thick, size 3", "n": 947, "condition": 679271.6973775722, "result": "linear"}
+{"version": "first version", "name": "wedges, mu 10-3j, 0.03 thick, size 3", "n": 2489, "condition": 730532.6943707404, "result": "linear"}
+{"version": "first version", "name": "trailing_edge, mu 10-3j, 0.03 thick, size 3", "n": 1138, "condition": 674167.5967643389, "result": "linear"}
+{"version": "first version", "name": "strip, mu 10-3j, 0.02 thick, size 3", "n": 529, "condition": 3526.8634375770366, "result": "higher order"}
+{"version": "first version", "name": "coated, mu 10-3j, 0.03 thick, size 3", "n": 1038, "condition": 199036.4927056017, "result": "higher order"}
+{"version": "first version", "name": "half_coated, mu 10-3j, 0.02 thick, size 3", "n": 592, "condition": 2773.039805277889, "result": "higher order"}
+{"version": "first version", "name": "layer, eps 30, 0.02 thick, size 3", "n": 908, "condition": 35665.18891233151, "result": "linear"}
+{"version": "first version", "name": "wedges, eps 30, 0.03 thick, size 3", "n": 1036, "condition": 151262.67518189526, "result": "higher order"}
+{"version": "first version", "name": "trailing_edge, eps 30, 0.03 thick, size 3", "n": 433, "condition": 93199.67828427824, "result": "higher order"}
+{"version": "first version", "name": "strip, eps 30, 0.02 thick, size 3", "n": 526, "condition": 7838.549595072587, "result": "higher order"}
+{"version": "first version", "name": "coated, eps 30, 0.03 thick, size 3", "n": 708, "condition": 76738.73691425423, "result": "higher order"}
+{"version": "first version", "name": "half_coated, eps 30, 0.02 thick, size 3", "n": 580, "condition": 6747.04530043151, "result": "higher order"}
+{"version": "first version", "name": "layer, mu 2, 0.02 thick, size 3", "n": 362, "condition": 62595.94197009301, "result": "linear"}
+{"version": "first version", "name": "wedges, mu 2, 0.03 thick, size 3", "n": 900, "condition": 151108.57644813953, "result": "linear"}
+{"version": "first version", "name": "trailing_edge, mu 2, 0.03 thick, size 3", "n": 435, "condition": 60912.706612484784, "result": "linear"}
+{"version": "first version", "name": "strip, mu 2, 0.02 thick, size 3", "n": 493, "condition": 6435.058121455107, "result": "linear"}
+{"version": "first version", "name": "coated, mu 2, 0.03 thick, size 3", "n": 736, "condition": 10546.811476809564, "result": "linear"}
+{"version": "first version", "name": "half_coated, mu 2, 0.02 thick, size 3", "n": 522, "condition": 6144.794380777198, "result": "linear"}
+{"version": "now", "name": "layer, mu 5-1j, 0.02 thick, size 1", "n": 323, "condition": 9389.34032183547, "result": "linear"}
+{"version": "now", "name": "layer, mu 5-1j, 0.06 thick, size 1", "n": 359, "condition": 27039.664660106173, "result": "linear"}
+{"version": "now", "name": "wedges, mu 5-1j, 0.03 thick, size 1", "n": 819, "condition": 53814.36234857062, "result": "linear"}
+{"version": "now", "name": "trailing_edge, mu 5-1j, 0.03 thick, size 1", "n": 386, "condition": 23622.563097888797, "result": "linear"}
+{"version": "now", "name": "strip, mu 5-1j, 0.02 thick, size 1", "n": 427, "condition": 7605.940133562401, "result": "linear"}
+{"version": "now", "name": "strip, mu 5-1j, 0.06 thick, size 1", "n": 459, "condition": 9535.057495632487, "result": "linear"}
+{"version": "now", "name": "coated, mu 5-1j, 0.03 thick, size 1", "n": 642, "condition": 18310.005932818905, "result": "linear"}
+{"version": "now", "name": "half_coated, mu 5-1j, 0.02 thick, size 1", "n": 464, "condition": 6626.224514981394, "result": "linear"}
+{"version": "now", "name": "half_coated, mu 5-1j, 0.06 thick, size 1", "n": 546, "condition": 8154.258164875291, "result": "linear"}
+{"version": "now", "name": "layer, ferrite, 0.02 thick, size 1", "n": 908, "condition": 29326.655682290693, "result": "linear"}
+{"version": "now", "name": "layer, ferrite, 0.06 thick, size 1", "n": 986, "condition": 38734.72021245867, "result": "linear"}
+{"version": "now", "name": "wedges, ferrite, 0.03 thick, size 1", "n": 1000, "condition": 129227.33388144383, "result": "higher order"}
+{"version": "now", "name": "trailing_edge, ferrite, 0.03 thick, size 1", "n": 433, "condition": 83972.31934345109, "result": "higher order"}
+{"version": "now", "name": "strip, ferrite, 0.02 thick, size 1", "n": 520, "condition": 6527.627867112726, "result": "higher order"}
+{"version": "now", "name": "strip, ferrite, 0.06 thick, size 1", "n": 556, "condition": 7614.258495340586, "result": "higher order"}
+{"version": "now", "name": "coated, ferrite, 0.03 thick, size 1", "n": 696, "condition": 585687.4050085165, "result": "higher order"}
+{"version": "now", "name": "half_coated, ferrite, 0.02 thick, size 1", "n": 574, "condition": 4494.020092440396, "result": "higher order"}
+{"version": "now", "name": "half_coated, ferrite, 0.06 thick, size 1", "n": 652, "condition": 6605.983723926022, "result": "higher order"}
+{"version": "now", "name": "layer, iron, 0.02 thick, size 1", "n": 342, "condition": 5578.554950980641, "result": "linear"}
+{"version": "now", "name": "layer, iron, 0.06 thick, size 1", "n": 366, "condition": 9717.623237024733, "result": "linear"}
+{"version": "now", "name": "wedges, iron, 0.03 thick, size 1", "n": 847, "condition": 16847.86492086161, "result": "linear"}
+{"version": "now", "name": "trailing_edge, iron, 0.03 thick, size 1", "n": 398, "condition": 12097.657540522861, "result": "linear"}
+{"version": "now", "name": "strip, iron, 0.02 thick, size 1", "n": 454, "condition": 10540.13942027322, "result": "linear"}
+{"version": "now", "name": "strip, iron, 0.06 thick, size 1", "n": 478, "condition": 12973.714292915609, "result": "linear"}
+{"version": "now", "name": "coated, iron, 0.03 thick, size 1", "n": 668, "condition": 26623.83651432072, "result": "linear"}
+{"version": "now", "name": "half_coated, iron, 0.02 thick, size 1", "n": 488, "condition": 7905.567815325635, "result": "linear"}
+{"version": "now", "name": "half_coated, iron, 0.06 thick, size 1", "n": 562, "condition": 10153.756001146914, "result": "linear"}
+{"version": "now", "name": "layer, eps 10, 0.02 thick, size 1", "n": 218, "condition": 3526.672789803364, "result": "linear"}
+{"version": "now", "name": "layer, eps 10, 0.06 thick, size 1", "n": 230, "condition": 5166.903280383259, "result": "linear"}
+{"version": "now", "name": "wedges, eps 10, 0.03 thick, size 1", "n": 526, "condition": 11712.673698717157, "result": "linear"}
+{"version": "now", "name": "trailing_edge, eps 10, 0.03 thick, size 1", "n": 247, "condition": 3322.079511463042, "result": "linear"}
+{"version": "now", "name": "strip, eps 10, 0.02 thick, size 1", "n": 288, "condition": 7524.167728783081, "result": "linear"}
+{"version": "now", "name": "strip, eps 10, 0.06 thick, size 1", "n": 300, "condition": 8414.15962223916, "result": "linear"}
+{"version": "now", "name": "coated, eps 10, 0.03 thick, size 1", "n": 424, "condition": 3984.254094351941, "result": "linear"}
+{"version": "now", "name": "half_coated, eps 10, 0.02 thick, size 1", "n": 316, "condition": 6323.351546531904, "result": "linear"}
+{"version": "now", "name": "half_coated, eps 10, 0.06 thick, size 1", "n": 362, "condition": 7851.702259905745, "result": "linear"}
+{"version": "now", "name": "layer, glass, 0.02 thick, size 1", "n": 146, "condition": 2022.7595263766002, "result": "linear"}
+{"version": "now", "name": "layer, glass, 0.06 thick, size 1", "n": 158, "condition": 3027.9721496771563, "result": "linear"}
+{"version": "now", "name": "wedges, glass, 0.03 thick, size 1", "n": 336, "condition": 5925.0380426977545, "result": "linear"}
+{"version": "now", "name": "trailing_edge, glass, 0.03 thick, size 1", "n": 161, "condition": 2301.050990403916, "result": "linear"}
+{"version": "now", "name": "strip, glass, 0.02 thick, size 1", "n": 185, "condition": 3282.972842774336, "result": "linear"}
+{"version": "now", "name": "strip, glass, 0.06 thick, size 1", "n": 197, "condition": 4090.771295866466, "result": "linear"}
+{"version": "now", "name": "coated, glass, 0.03 thick, size 1", "n": 270, "condition": 1095.1022595062855, "result": "linear"}
+{"version": "now", "name": "half_coated, glass, 0.02 thick, size 1", "n": 200, "condition": 2952.350592753706, "result": "linear"}
+{"version": "now", "name": "half_coated, glass, 0.06 thick, size 1", "n": 234, "condition": 3814.9121239579044, "result": "linear"}
+{"version": "now", "name": "layer, mu 10-3j, 0.02 thick, size 1", "n": 362, "condition": 12945.173024157953, "result": "linear"}
+{"version": "now", "name": "layer, mu 10-3j, 0.06 thick, size 1", "n": 386, "condition": 25821.107393563732, "result": "linear"}
+{"version": "now", "name": "wedges, mu 10-3j, 0.03 thick, size 1", "n": 906, "condition": 55202.22599353031, "result": "linear"}
+{"version": "now", "name": "trailing_edge, mu 10-3j, 0.03 thick, size 1", "n": 423, "condition": 31684.560955635745, "result": "linear"}
+{"version": "now", "name": "strip, mu 10-3j, 0.02 thick, size 1", "n": 470, "condition": 6129.6295821680515, "result": "linear"}
+{"version": "now", "name": "strip, mu 10-3j, 0.06 thick, size 1", "n": 496, "condition": 7809.642354991524, "result": "linear"}
+{"version": "now", "name": "coated, mu 10-3j, 0.03 thick, size 1", "n": 702, "condition": 27659.67110431516, "result": "linear"}
+{"version": "now", "name": "half_coated, mu 10-3j, 0.02 thick, size 1", "n": 514, "condition": 5237.115673147009, "result": "linear"}
+{"version": "now", "name": "half_coated, mu 10-3j, 0.06 thick, size 1", "n": 590, "condition": 6725.3096397466725, "result": "linear"}
+{"version": "now", "name": "layer, eps 30, 0.02 thick, size 1", "n": 339, "condition": 7029.010347646316, "result": "linear"}
+{"version": "now", "name": "layer, eps 30, 0.06 thick, size 1", "n": 363, "condition": 7878.022161406712, "result": "linear"}
+{"version": "now", "name": "wedges, eps 30, 0.03 thick, size 1", "n": 888, "condition": 20345.124393720253, "result": "linear"}
+{"version": "now", "name": "trailing_edge, eps 30, 0.03 thick, size 1", "n": 403, "condition": 6482.3588124991475, "result": "linear"}
+{"version": "now", "name": "strip, eps 30, 0.02 thick, size 1", "n": 464, "condition": 15599.036101075473, "result": "linear"}
+{"version": "now", "name": "strip, eps 30, 0.06 thick, size 1", "n": 490, "condition": 17422.918212876568, "result": "linear"}
+{"version": "now", "name": "coated, eps 30, 0.03 thick, size 1", "n": 690, "condition": 29258.017301801738, "result": "linear"}
+{"version": "now", "name": "half_coated, eps 30, 0.02 thick, size 1", "n": 500, "condition": 12482.217742753639, "result": "linear"}
+{"version": "now", "name": "half_coated, eps 30, 0.06 thick, size 1", "n": 576, "condition": 14829.540297079164, "result": "linear"}
+{"version": "now", "name": "layer, mu 2, 0.02 thick, size 1", "n": 146, "condition": 2518.505721218692, "result": "linear"}
+{"version": "now", "name": "layer, mu 2, 0.06 thick, size 1", "n": 166, "condition": 5423.750345437874, "result": "linear"}
+{"version": "now", "name": "wedges, mu 2, 0.03 thick, size 1", "n": 324, "condition": 10153.129015432278, "result": "linear"}
+{"version": "now", "name": "trailing_edge, mu 2, 0.03 thick, size 1", "n": 169, "condition": 4176.579151956478, "result": "linear"}
+{"version": "now", "name": "strip, mu 2, 0.02 thick, size 1", "n": 181, "condition": 2437.987268740968, "result": "linear"}
+{"version": "now", "name": "strip, mu 2, 0.06 thick, size 1", "n": 197, "condition": 3533.554961929206, "result": "linear"}
+{"version": "now", "name": "coated, mu 2, 0.03 thick, size 1", "n": 270, "condition": 1240.2908122182494, "result": "linear"}
+{"version": "now", "name": "half_coated, mu 2, 0.02 thick, size 1", "n": 196, "condition": 2508.6995561380486, "result": "linear"}
+{"version": "now", "name": "half_coated, mu 2, 0.06 thick, size 1", "n": 234, "condition": 3385.0352356270187, "result": "linear"}
+{"version": "now", "name": "layer, mu 5-1j, 0.02 thick, size 3", "n": 860, "condition": 32571.816512445235, "result": "linear"}
+{"version": "now", "name": "wedges, mu 5-1j, 0.03 thick, size 3", "n": 898, "condition": 38319.47969734153, "result": "higher order"}
+{"version": "now", "name": "trailing_edge, mu 5-1j, 0.03 thick, size 3", "n": 394, "condition": 26731.19766466219, "result": "higher order"}
+{"version": "now", "name": "strip, mu 5-1j, 0.02 thick, size 3", "n": 484, "condition": 3677.4818056806857, "result": "higher order"}
+{"version": "now", "name": "coated, mu 5-1j, 0.03 thick, size 3", "n": 678, "condition": 133455.22028336284, "result": "higher order"}
+{"version": "now", "name": "half_coated, mu 5-1j, 0.02 thick, size 3", "n": 538, "condition": 3546.8512390248166, "result": "higher order"}
+{"version": "now", "name": "layer, ferrite, 0.02 thick, size 3", "n": 832, "condition": 109502.17782129151, "result": "higher order"}
+{"version": "now", "name": "wedges, ferrite, 0.03 thick, size 3", "n": 2284, "condition": 153801.22596438832, "result": "higher order"}
+{"version": "now", "name": "trailing_edge, ferrite, 0.03 thick, size 3", "n": 946, "condition": 81207.03042106301, "result": "higher order"}
+{"version": "now", "name": "strip, ferrite, 0.02 thick, size 3", "n": 1231, "condition": 11931.001163957157, "result": "higher order"}
+{"version": "now", "name": "coated, ferrite, 0.03 thick, size 3", "result": "none", "failed": "Quality gate failed: condition_est_max=1.52289e+06 exceeds limit 1e+06 Earlier adaptive attempt (coarsening 4): Quality "}
+{"version": "now", "name": "half_coated, ferrite, 0.02 thick, size 3", "n": 1270, "condition": 9761.351076216106, "result": "higher order"}
+{"version": "now", "name": "layer, iron, 0.02 thick, size 3", "n": 892, "condition": 10686.418544712222, "result": "linear"}
+{"version": "now", "name": "wedges, iron, 0.03 thick, size 3", "n": 904, "condition": 10365.655914521547, "result": "higher order"}
+{"version": "now", "name": "trailing_edge, iron, 0.03 thick, size 3", "n": 394, "condition": 8131.265156913299, "result": "higher order"}
+{"version": "now", "name": "strip, iron, 0.02 thick, size 3", "n": 502, "condition": 5470.553454257092, "result": "higher order"}
+{"version": "now", "name": "coated, iron, 0.03 thick, size 3", "n": 690, "condition": 201384.12003981642, "result": "higher order"}
+{"version": "now", "name": "half_coated, iron, 0.02 thick, size 3", "n": 568, "condition": 4647.901361499381, "result": "higher order"}
+{"version": "now", "name": "layer, eps 10, 0.02 thick, size 3", "n": 542, "condition": 8330.746652104604, "result": "linear"}
+{"version": "now", "name": "wedges, eps 10, 0.03 thick, size 3", "n": 853, "condition": 68761.38486865544, "result": "higher order"}
+{"version": "now", "name": "trailing_edge, eps 10, 0.03 thick, size 3", "n": 655, "condition": 7626.464056418113, "result": "linear"}
+{"version": "now", "name": "strip, eps 10, 0.02 thick, size 3", "n": 767, "condition": 16325.825738735155, "result": "linear"}
+{"version": "now", "name": "coated, eps 10, 0.03 thick, size 3", "n": 1150, "condition": 78388.56526926009, "result": "linear"}
+{"version": "now", "name": "half_coated, eps 10, 0.02 thick, size 3", "n": 808, "condition": 14789.805138504773, "result": "linear"}
+{"version": "now", "name": "layer, glass, 0.02 thick, size 3", "n": 354, "condition": 4805.71965782602, "result": "linear"}
+{"version": "now", "name": "wedges, glass, 0.03 thick, size 3", "n": 912, "condition": 10459.077780954442, "result": "linear"}
+{"version": "now", "name": "trailing_edge, glass, 0.03 thick, size 3", "n": 427, "condition": 4285.353637725033, "result": "linear"}
+{"version": "now", "name": "strip, glass, 0.02 thick, size 3", "n": 490, "condition": 7480.786363202966, "result": "linear"}
+{"version": "now", "name": "coated, glass, 0.03 thick, size 3", "n": 736, "condition": 12445.77788049239, "result": "linear"}
+{"version": "now", "name": "half_coated, glass, 0.02 thick, size 3", "n": 522, "condition": 7077.854258651584, "result": "linear"}
+{"version": "now", "name": "layer, mu 10-3j, 0.02 thick, size 3", "n": 947, "condition": 32219.307496875575, "result": "linear"}
+{"version": "now", "name": "wedges, mu 10-3j, 0.03 thick, size 3", "n": 982, "condition": 61989.15192107496, "result": "higher order"}
+{"version": "now", "name": "trailing_edge, mu 10-3j, 0.03 thick, size 3", "n": 427, "condition": 64715.59866942379, "result": "higher order"}
+{"version": "now", "name": "strip, mu 10-3j, 0.02 thick, size 3", "n": 529, "condition": 3526.8634375770366, "result": "higher order"}
+{"version": "now", "name": "coated, mu 10-3j, 0.03 thick, size 3", "n": 1038, "condition": 199036.4927056017, "result": "higher order"}
+{"version": "now", "name": "half_coated, mu 10-3j, 0.02 thick, size 3", "n": 592, "condition": 2773.039805277889, "result": "higher order"}
+{"version": "now", "name": "layer, eps 30, 0.02 thick, size 3", "n": 908, "condition": 11896.78193357633, "result": "linear"}
+{"version": "now", "name": "wedges, eps 30, 0.03 thick, size 3", "n": 1012, "condition": 30545.031246345872, "result": "higher order"}
+{"version": "now", "name": "trailing_edge, eps 30, 0.03 thick, size 3", "n": 409, "condition": 16347.824316893386, "result": "higher order"}
+{"version": "now", "name": "strip, eps 30, 0.02 thick, size 3", "n": 526, "condition": 7838.549595072587, "result": "higher order"}
+{"version": "now", "name": "coated, eps 30, 0.03 thick, size 3", "n": 708, "condition": 76738.73691425423, "result": "higher order"}
+{"version": "now", "name": "half_coated, eps 30, 0.02 thick, size 3", "n": 580, "condition": 6747.04530043151, "result": "higher order"}
+{"version": "now", "name": "layer, mu 2, 0.02 thick, size 3", "n": 362, "condition": 8063.7019599562145, "result": "linear"}
+{"version": "now", "name": "wedges, mu 2, 0.03 thick, size 3", "n": 900, "condition": 19233.715578811625, "result": "linear"}
+{"version": "now", "name": "trailing_edge, mu 2, 0.03 thick, size 3", "n": 435, "condition": 8310.33825233756, "result": "linear"}
+{"version": "now", "name": "strip, mu 2, 0.02 thick, size 3", "n": 493, "condition": 6435.058121455107, "result": "linear"}
+{"version": "now", "name": "coated, mu 2, 0.03 thick, size 3", "n": 736, "condition": 10546.811476809564, "result": "linear"}
+{"version": "now", "name": "half_coated, mu 2, 0.02 thick, size 3", "n": 522, "condition": 6144.794380777198, "result": "linear"}

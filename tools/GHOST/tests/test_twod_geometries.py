@@ -26,15 +26,19 @@ class GeometryChecks(unittest.TestCase):
         # three-way junctions. Use the file's native N=-20 mesh in inches.
         snap, directory = load_geometry_snapshot(str(ROOT/'ghost_backend/airfoil.geo'), {})
         angles = list(range(0, 360, 45))
-        # Complex monostatic samples from 6a1e8a5 at 0.5 GHz, from 0 to
-        # 180 degrees in 45-degree steps. These are regression references.
+        # Complex monostatic samples at 0.5 GHz, from 0 to 180 degrees in
+        # 45-degree steps. These are regression references, renewed when the
+        # corner panels changed from halves to fifths of their neighbours,
+        # except where the coating ends on metal. Against two converged meshes
+        # (P2 and P3, 4600 unknowns, apart by 2.5e-6) the largest error fell
+        # from 1.5e-4 to 7.1e-5 in VV and from 1.6e-4 to 1.4e-4 in HH.
         expected = {
-            'VV': [-.233040292370205-.187360752292760j, -2.467852828300824+.636192717331854j,
-                   3.784605579314191-7.007348612037753j, 1.652745488630727+2.268432758849551j,
-                   -.239699230544850+.187427165342046j],
-            'HH': [1.959330205051118+.114772380458968j, 2.403068362589011-.029743819033625j,
-                   1.179781362920762+5.881399619767063j, -.912251575872133-2.429263832242840j,
-                   1.961815869065602+.030288116334952j],
+            'VV': [-.233039061882297-.187360951023091j, -2.467823002107527+.636264386237336j,
+                   3.784571889281592-7.007410198141531j, 1.652744280263877+2.268434451339588j,
+                   -.239698235875880+.187427409952930j],
+            'HH': [1.959332072778336+.114774874574451j, 2.403065414887282-.029740683281924j,
+                   1.179784926488286+5.881414412711496j, -.912233516135067-2.429278979439397j,
+                   1.961828083657981+.030312486471493j],
         }
         opts = dict(factorization='dense', basis_order=1, angle_batch_size=3,
                     mesh_strategy='global', assembly_threads=1, blas_threads=1)
@@ -66,12 +70,14 @@ class GeometryChecks(unittest.TestCase):
             result = solve_monostatic_rcs_2d(snap, [.5], angles, material_base_dir=directory,
                                               compute_condition_number=True)
         self.assertTrue(result['metadata']['quality_gate']['passed'])
-        # 6a1e8a5 with global N=-10 at the two axial aspects and broadside.
+        # Global N=-10 at the two axial aspects and broadside, renewed with the
+        # P1 values above. The largest error over the P1 test's angles fell from
+        # 2.9e-5 to 8.8e-6 in VV and stayed at 1.1e-4 in HH.
         expected = {
-            'VV': [-.233037060565858-.187361669660608j, 3.784551345889743-7.007446781407421j,
-                   -.239697039924668+.187427412224925j],
-            'HH': [1.959346591942369+.114765397877729j, 1.179805554154818+5.881419418014361j,
-                   1.961856244091696+.030328692829172j],
+            'VV': [-.233036822138195-.187361728805480j, 3.784542934708730-7.007462611987662j,
+                   -.239696715166264+.187427426197238j],
+            'HH': [1.959347231832993+.114766624298550j, 1.179805192307722+5.881419082278954j,
+                   1.961855854435015+.030327508460534j],
         }
         for ch in CHANNELS:
             a = amplitudes(result, ch)

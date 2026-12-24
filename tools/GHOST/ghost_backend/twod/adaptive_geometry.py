@@ -31,15 +31,17 @@ class ProtectedVertices(set):
         return key is not None and key in self
 
 
-def protected_vertices(snapshot, scale):
+def protected_vertices(snapshot, scale, settled=None):
     """Protect geometric corners, open ends and junctions, including imports.
 
+    ``settled(point)`` leaves out the vertices that need no stretched elements.
     Endpoints are welded like mesh nodes: two copies of one vertex that
     straddle a 1e-9 m rounding boundary are one vertex, not two open ends.
     """
     from ghost_backend.twod.geometry import _NodeWelder
     welder = _NodeWelder()
     incident = {}
+    points = {}
     for segment in snapshot.get('segments', []):
         for pair in segment.get('point_pairs', []):
             a = np.array([float(pair['x1']), float(pair['y1'])]) * scale
@@ -47,11 +49,14 @@ def protected_vertices(snapshot, scale):
             direction = b-a
             length = np.linalg.norm(direction)
             if length <= 0: continue
-            incident.setdefault(welder.key(a), []).append(direction/length)
-            incident.setdefault(welder.key(b), []).append(-direction/length)
+            for point, outgoing in ((a, direction/length), (b, -direction/length)):
+                key = welder.key(point)
+                points.setdefault(key, point)
+                incident.setdefault(key, []).append(outgoing)
     cosine = -math.cos(math.radians(15.))
     return ProtectedVertices((key for key, directions in incident.items()
-                              if len(directions) != 2 or np.dot(*directions) > cosine), welder)
+                              if (len(directions) != 2 or np.dot(*directions) > cosine)
+                              and not (settled and settled(points[key]))), welder)
 
 
 def panel_parameters(snapshot, segment, a, b, base_count, fixed_count, refinement, protected,
