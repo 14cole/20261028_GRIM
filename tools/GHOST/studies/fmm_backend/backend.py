@@ -8,23 +8,27 @@ the Dense and Compressed backends. Nothing outside this folder changes.
 from contextlib import contextmanager
 import time
 from types import SimpleNamespace
+import warnings
 from unittest.mock import patch
 
 import numpy as np
 from scipy.sparse.linalg import LinearOperator
 
-from ghost_backend.compressed import hmatrix, runtime
+from ghost_backend.compressed import hmatrix, memory, runtime
 from ghost_backend.execution.memory import release_free_heap
 from ghost_backend.execution.metrics import timed_stage
-from ghost_backend.execution.options import current_options
+from ghost_backend.execution.options import current_options, integrity_tile_retry
 from ghost_backend.linalg.onenorm import onenormest
 
 import krylov
+import limits
 import native
+import quadrature
+import skeleton
 from farfield import Expansions
-from fmm import FMM, Pool, Tree, near_rows, SEPARATION
+from fmm import FMM, Pool, near_rows
 from compact import Compact
-from integrity import COARSE, Seal, Stamps, compare
+from integrity import COARSE, Seal, Stamps, compare, recheck
 from precondition import HODLR
 from quadrature import Quadrature, Unsupported
 from skeleton import Skeleton
@@ -54,7 +58,7 @@ class FMMFactor:
             release_free_heap()
         kind = Skeleton if settings['skeleton'] else HODLR if settings['regenerated'] is None else Compact
         self.inverse = timed_stage('factorization')(kind)(operator, settings['inverse_tolerance'], *(
-            () if kind is Skeleton else (settings['inverse_dtype'],) if kind is HODLR else
+            (limits.Allowance(operator.bytes),) if kind is Skeleton else (settings['inverse_dtype'],) if kind is HODLR else
             (settings['regenerated'], settings['single'])))
         release_free_heap()
         self.event = dict(unknowns=operator.n, factorizations=1, rhs_batches=0, max_rhs_columns=0,
@@ -64,7 +68,8 @@ class FMMFactor:
                           ranks=operator.ranks(), inverse_seconds=time.perf_counter()-started,
                           near_seconds=operator.near_seconds, far_seconds=operator.far_seconds,
                           solve_seconds=0., max_sampled_backward_error=0., krylov_vectors=0,
-                          comparison=operator.comparison)
+                          comparison=operator.comparison, near_error=operator.near_error,
+                          near_check_seconds=operator.near_check_seconds)
         if evidence is not None:
             evidence.append(self.event)
         operator.events.append(self.event)
@@ -186,7 +191,8 @@ class FMMOperator(FMM):
     reserved_partner_bytes = 0
     flat_products = False
 
-    comparison = _scales = None
+    comparison = _scales = near_error = None
+    near_check_seconds = 0.
     slack = 1.                  # see integrity.COARSE
 
     def __init__(self, oracle, coordinates, radius, settings, events, threads, near=None, tree=None, stamps=None,
@@ -257,41 +263,97 @@ PROFILES = dict(fast=FAST, lean=LEAN, compiled=dict(LEAN, compiled=True),
                 smallest=dict(LEAN, compiled=True, regenerated=1))
 
 
+def load_libraries(settings):
+    """Build and load what a solve needs, so that a missing compiler shows before any work is done."""
+    try:
+        for wanted, load in ((settings['compiled'], native.library), (settings['quadrature'], quadrature._library),
+                             (settings['skeleton'], skeleton._library)):
+            if wanted:
+                load()
+    except (OSError, RuntimeError) as error:
+        raise Unsupported('The compiled FMM passes are not available. {}'.format(error)) from error
+
+
+class Records(list):
+    """One record per factorization. ``handed_over`` lists the systems that GHOST's own operator solved instead."""
+    def __init__(self):
+        super().__init__()
+        self.handed_over = []
+
+
 @contextmanager
 def installed(profile='fast', **changes):
-    """GHOST's Compressed backend with FMM operators; yields the solve records."""
+    """GHOST's Compressed backend with FMM operators; yields the solve records.
+
+    GHOST's own operator takes every system below its hierarchical threshold, every
+    formulation that the study does not cover, and every operator that failed its
+    self-check or did not fit into memory while it was assembled. It takes all of
+    them where the compiled libraries cannot be built or loaded.
+    """
     unknown = set(changes)-set(FAST)
     if unknown:
         raise ValueError('Unknown FMM settings: '+', '.join(sorted(unknown)))
-    settings, events = {**PROFILES[profile], **changes}, []
+    settings, events = {**PROFILES[profile], **changes}, Records()
+    original, original_storage = runtime.hierarchical, memory.hmatrix_storage
 
-    @timed_stage('fmm_assembly')
     def hierarchical(oracle, xy):
-        threads = int((current_options() or {}).get('assembly_threads') or 1)
+        if integrity_tile_retry.get() or not runtime.hierarchical_selected(oracle.n):
+            return original(oracle, xy)
         sources = getattr(oracle, 'oracles', None)
+        try:
+            for source in sources or (oracle,):
+                media_of(source)
+        except NotImplementedError as error:
+            return hand_over(oracle, xy, str(error))
         if sources and not settings['paired']:
             return None, 'The FMM study assembles polarizations separately.'
+        try:
+            load_libraries(settings)
+            return assemble(oracle, sources or (oracle,), xy), None
+        except (Unsupported, np.linalg.LinAlgError, MemoryError) as error:
+            reason = '{}: {}'.format(type(error).__name__, error)
+        # Outside the handler, so that the error no longer holds the unfinished operator.
+        warnings.warn('GHOST switched from the FMM to Compressed. '+reason, RuntimeWarning, stacklevel=2)
+        release_free_heap()
+        return hand_over(oracle, xy, reason)
+
+    def hand_over(oracle, xy, reason):
+        refused = limits.admit(oracle)
+        events.handed_over.append(dict(reason=reason, unknowns=oracle.n, refused=refused))
+        return original(oracle, xy) if refused is None else (None, refused)
+
+    def storage(mesh, infos, formulation, system_dofs, layout=None, pressure_candidate=False):
+        model = original_storage(mesh, infos, formulation, system_dofs, layout, pressure_candidate)
+        if model is None or formulation not in limits.SUPPORTED:
+            return model
+        from ghost_backend.twod.formulations.regions import dof_coordinates
+        xy = runtime.coordinates(mesh, system_dofs) if layout is None else dof_coordinates(mesh, layout)
+        waves = {complex(k) for info in infos for k in (info.k_plus, info.k_minus) if k is not None}
+        kept = {k: v for k, v in model.items() if k.startswith(('medium', 'attenuation', 'rank_model'))}
+        return dict(kept, compressed=model, **limits.forecast(
+            xy, hmatrix.support_radius(mesh, xy), sorted(waves, key=abs), settings))
+
+    @timed_stage('fmm_assembly')
+    def assemble(oracle, sources, xy):
+        threads = int((current_options() or {}).get('assembly_threads') or 1)
+        release_free_heap()             # what the other polarization's solve no longer uses
         # A pair of polarizations shares one tree, one near-field pass and one set of translations.
-        started = time.perf_counter()
-        sources = sources or (oracle,)
+        started, allowance = time.perf_counter(), limits.Allowance()
         radius, pool = hmatrix.support_radius(sources[0].mesh, xy), Pool(threads)
-        points = len(np.unique(np.round(xy, 12), axis=0))
-        # Coincident densities share points, so keep the leaf in points.
-        tree = Tree(xy, radius, int(round(settings['leaf']*max(1., len(xy)/points))), SEPARATION,
-                    settings['skeleton'])
+        tree, _ = limits.tree_of(xy, radius, settings)
+        near = len(sources)*limits.near_bytes(tree)
+        allowance(near, near)
         stamps = Stamps()
         stamp = stamps.add if settings['checked'] else lambda block: block
-        rows, expansions, slack = None, None, 1.
+        rows, expansions, slack, elements = None, None, 1., None
         if settings['quadrature']:
-            try:
-                elements = Quadrature(oracle, tree)
-                with pool.team():
-                    rows = elements.near_rows(pool, stamp)
-                    shared = Expansions(elements, settings['fmm_tolerance'])
-                    expansions = shared, shared.leaves(pool, stamp)
-                slack = 1. if elements.width == 2 else COARSE
-            except Unsupported:                 # GHOST's own coefficients cover everything
-                rows = None
+            elements = Quadrature(oracle, tree)
+            with pool.team():
+                rows = elements.near_rows(pool, stamp)
+                runtime.checkpoint()
+                shared = Expansions(elements, settings['fmm_tolerance'])
+                expansions = shared, shared.leaves(pool, stamp)
+            slack = 1. if elements.width == 2 else COARSE
         rows = near_rows(oracle, tree, pool, stamp=stamp) if rows is None else rows
         seconds = time.perf_counter()-started
         found = []
@@ -302,10 +364,16 @@ def installed(profile='fast', **changes):
             found[-1].near_seconds += seconds/len(sources)
             found[-1].slack = slack
         del rows, stamps, stamp, expansions
+        allowance(sum(f.bytes for f in found))
         if settings['checked']:
+            if elements is not None:
+                with pool.team():
+                    recheck(found, Quadrature(oracle, tree, second=True), pool)
             compare(found, oracle, settings['seed'])
         release_free_heap()
-        return found if len(found) > 1 else found[0], None
+        return found if len(found) > 1 else found[0]
 
-    with patch.object(runtime, 'hierarchical', hierarchical):
+    # Only the direct inverse has a forecast of its own. The others are planned as GHOST's operator.
+    with patch.object(runtime, 'hierarchical', hierarchical), \
+            patch.object(memory, 'hmatrix_storage', storage if settings['skeleton'] else original_storage):
         yield events

@@ -2,6 +2,7 @@
 
     python studies/fmm_backend/faults.py kite 1 --seeds 0 1 2 3 --results new.jsonl
     python studies/fmm_backend/faults.py kite 1 --oracle --results new.jsonl
+    python studies/fmm_backend/faults.py kite 1 --rules --results new.jsonl
     python studies/fmm_backend/faults.py --table new.jsonl
 
 Each fault is one whole solve per check: ``old`` is the study's first check (48
@@ -10,6 +11,11 @@ with Dense on the same mesh. ``built`` faults happen before a block gets its
 checksum, as a construction error would. ``later`` faults happen after assembly,
 ``solving`` ones between two batches of angles. ``--oracle`` makes GHOST's own
 coefficient code return one wrong value once, for the FMM and for Compressed.
+``--rules`` damages what the study's own quadrature computes with, the same way in
+both of its evaluations.
+
+``stopped`` ended the solve. ``replaced`` means that the operator was refused and
+GHOST's Compressed solved the system in its place. ``delivered`` was not noticed.
 """
 import argparse
 import json
@@ -25,6 +31,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import pipeline
 import backend
 import integrity
+import quadrature
 from ghost_backend.compressed.coefficients import PairedNativeOracle
 from ghost_backend.compressed.regional_coefficients import PairedOracle
 from toeplitz import Row, Toeplitz
@@ -180,6 +187,47 @@ class OracleFault:
         return [wrap(PairedOracle), wrap(PairedNativeOracle)]
 
 
+RULES = ('Gauss weight', 'logarithmic weight', 'kernel table', 'kernel series', 'too few points')
+
+
+class RuleFault:
+    """A wrong constant in ``quadrature.py`` that every coefficient sees, in both evaluations."""
+    def __init__(self, kind, size, seed):
+        self.kind, self.size, self.done = kind, size, False
+        self.rng = np.random.default_rng([seed, 11])
+        self.draw = self.rng.random(3)
+
+    def hooks(self):
+        rules, medium, rows = quadrature._rules(), quadrature._medium, quadrature.Quadrature.near_rows
+
+        def damaged_rules():
+            found = [a.copy() for a in rules]
+            order = 3+int(self.draw[0]*10)                  # the orders that most pairs use
+            weights = found[1 if self.kind == 'Gauss weight' else 3][order]
+            weights[int(self.draw[1]*order)] *= 1+self.size
+            self.done = True
+            return found
+
+        def damaged_medium(*a, **k):
+            record, table = medium(*a, **k)
+            if self.kind == 'kernel series':
+                record['abcd'[int(self.draw[0]*4)]][int(self.draw[1]*3)] *= 1+self.size
+            else:                                           # one interval, near where the table begins
+                first = int(np.flatnonzero(abs(table).max((1, 2)))[0])
+                table[first+int(self.draw[0]*min(20, len(table)-first))] *= 1+self.size
+            self.done = True
+            return record, table
+
+        def coarse(this, pool, stamp=lambda block: block, tolerance=1e-14, leaves=None):
+            self.done = True
+            return rows(this, pool, stamp, max(tolerance, self.size), leaves)
+        if self.kind.endswith('weight'):
+            return [patch.object(quadrature, '_rules', damaged_rules)]
+        if self.kind.startswith('kernel'):
+            return [patch.object(quadrature, '_medium', damaged_medium)]
+        return [patch.object(quadrature.Quadrature, 'near_rows', coarse)]
+
+
 def first_check(operators, oracle, seed=None):
     """What the study did before integrity.py: 48 rows, always the same ones."""
     for f in operators:
@@ -205,7 +253,13 @@ def trial(case, fault, check, reference, profile, threads, seed=0, method='fmm')
         for p in reversed(patches):
             p.stop()
     error = float((abs(fields-reference).max(0)/abs(reference).max(0)).max())
-    return dict(outcome='delivered', gate=bool(report['gate']), field_error=error, unknowns=report['unknowns'])
+    result = dict(outcome='delivered', gate=bool(report['gate']), field_error=error, unknowns=report['unknowns'])
+    replaced = report.get('handed_over')
+    if replaced:
+        result.update(outcome='replaced', by=replaced[0]['reason'].split(':')[0], message=replaced[0]['reason'][:160])
+    if method == 'fmm':
+        result['near_error'] = max((e for e in report['near_error'] if e is not None), default=None)
+    return result
 
 
 def study(name, frequency, seeds, profile, threads, out, checks=('old', 'new')):
@@ -237,6 +291,18 @@ def oracle_study(name, frequency, seeds, profile, threads, out):
                          seed=seed, check='new', applied=fault.done, **result))
 
 
+def rule_study(name, frequency, seeds, profile, threads, out):
+    case = name, frequency
+    _, reference = pipeline.run(*case, 'dense', 361, threads=threads, compression='off')
+    for kind in RULES:
+        for size in SIZES:
+            for seed in seeds if kind != 'too few points' else seeds[:1]:
+                fault = RuleFault(kind, size, seed)
+                result = trial(case, fault, 'new', reference, profile, threads, seed)
+                out(dict(geometry=name, frequency=frequency, stage='rules', kind=kind, how='constant', size=size,
+                         seed=seed, check='new', applied=fault.done, **result))
+
+
 def table(records):
     """How many faults were caught, and what happened to the fields when one was not."""
     groups = {}
@@ -264,6 +330,7 @@ def main():
     p.add_argument('--seeds', type=int, nargs='+', default=[0, 1, 2, 3]); p.add_argument('--profile', default='compact')
     p.add_argument('--threads', type=int, default=4); p.add_argument('--results', type=Path)
     p.add_argument('--table', type=Path); p.add_argument('--oracle', action='store_true')
+    p.add_argument('--rules', action='store_true')
     p.add_argument('--checks', nargs='+', choices=('old', 'new'), default=['old', 'new'])
     a = p.parse_args()
     if a.table:
@@ -276,8 +343,8 @@ def main():
         if a.results:
             with a.results.open('a') as f:
                 f.write(json.dumps(record)+'\n')
-    if a.oracle:
-        oracle_study(a.geometry, a.frequency, a.seeds, a.profile, a.threads, out)
+    if a.oracle or a.rules:
+        (oracle_study if a.oracle else rule_study)(a.geometry, a.frequency, a.seeds, a.profile, a.threads, out)
     else:
         study(a.geometry, a.frequency, a.seeds, a.profile, a.threads, out, a.checks)
     table(records)

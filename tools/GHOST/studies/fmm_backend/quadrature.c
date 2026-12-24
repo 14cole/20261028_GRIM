@@ -68,6 +68,8 @@ typedef struct {
     void *const *target;                         /* task x polarization x (direct, transposed) */
     const int64_t *stride;
     double tolerance;                            /* -ln of the relative quadrature error */
+    int64_t extra;                               /* Gauss points beyond those that the tolerance asks for */
+    int64_t swapped;                             /* integrate each pair of elements in the opposite order */
 } Job;
 
 typedef struct {double s[WIDTH][WIDTH][2], k[WIDTH][WIDTH][2], t[WIDTH][WIDTH][2], w[WIDTH][WIDTH][2];} Pair;
@@ -164,6 +166,8 @@ static inline __attribute__((always_inline)) void tensor(
     double s0, double s1, double t0, double t1, Pair *o, const int width)
 {
     const double *xe = j->nodes+qe*POINTS, *we = j->weights+qe*POINTS;
+    /* From one start to the other first: near a sharp corner the elements are far smaller than their coordinates. */
+    const double ox = e->x-f->x, oy = e->y-f->y;
     for (int start = 0; start < qf; start += LANES) {
         const double *xf = j->nodes+qf*POINTS+start, *wf = j->weights+qf*POINTS+start;
         const int count = qf-start < LANES ? qf-start : LANES;
@@ -176,13 +180,13 @@ static inline __attribute__((always_inline)) void tensor(
             for (int i = width-2; i >= 0; i--) {v = v*t+p[i]; w = w*t+d[i];}
             vf[b] = v*c*f->length; df[b] = w*c;
         }
-        const V8 fx = f->x+t*f->ex, fy = f->y+t*f->ey;
+        const V8 fx = t*f->ex, fy = t*f->ey;
         for (int a = 0; a < width; a++) for (int z = 0; z < 8; z++) sum[a][z] = all(0);
         for (int g = 0; g < qe; g++) {
             const double s = s0+s1*xe[g], w = we[g]*s1;
             double ve[WIDTH], de[WIDTH];
             basis(j->polynomial, width, s, ve); basis(j->slope, width, s, de);
-            const V8 dx = e->x+s*e->ex-fx, dy = e->y+s*e->ey-fy, square_ = dx*dx+dy*dy;
+            const V8 dx = ox+s*e->ex-fx, dy = oy+s*e->ey-fy, square_ = dx*dx+dy*dy;
             V8 r, v[4];
             for (int h = 0; h < LANES; h++) r[h] = sqrt(square_[h]);
             kernels(m, r, v);
@@ -240,7 +244,7 @@ static int order_for(const Job *j, const Medium *m, double length, double gap)
     if (n < 2) n = 2;
     for (; n < ORDERS; n++) {          /* the oscillation: phase^p/p! with p = 2n-width+1 */
         const double p = 2*n-j->width+1;
-        if (p*log(phase)-lgamma(p+1) < -j->tolerance) return n;
+        if (p*log(phase)-lgamma(p+1) < -j->tolerance) return n+j->extra < ORDERS ? n+(int)j->extra : ORDERS;
     }
     return ORDERS;
 }
@@ -266,8 +270,8 @@ static int smooth_order(const Job *j, const Medium *m, double size)
     const double phase = .5*hypot(m->k_re, m->k_im)*size;
     for (int n = (int)j->width+2; n < POINTS; n++) {
         const double p = 2*n-2*j->width-1;               /* the power that the functions and rho leave */
-        if (p*log(phase)-2*lgamma(.5*p+1) < -j->tolerance) return n;      /* terms (phase^2)^l/l!^2 */
-    }
+        if (p*log(phase)-2*lgamma(.5*p+1) < -j->tolerance) return n+(int)j->extra < POINTS ? n+(int)j->extra : POINTS;
+    }                                                    /* terms (phase^2)^l/l!^2 */
     return POINTS;
 }
 
@@ -317,8 +321,8 @@ static int wedge(const Job *j, const Medium *m, const Panel *e, const Panel *f, 
     const double cosine = (ux*vx+uy*vy)/(e->length*f->length), sine = sqrt(fmax(0, 1-cosine*cosine));
     const double zr = (ratio*cosine-h0-.5*h1)/(.5*h1), zi = ratio*sine/(.5*h1);
     const double far = hypot(zr+1, zi)+hypot(zr-1, zi), reach = log(.5*far+sqrt(fmax(0, .25*far*far-1)));
-    const int q = (int)ceil(.5*(j->tolerance/reach+width))+1, n = smooth_order(j, m, e->length+f->length);
-    if (!(j->tolerance/reach < 2*POINTS-width-2)) {
+    const int q = (int)ceil(.5*(j->tolerance/reach+width))+1+(int)j->extra, n = smooth_order(j, m, e->length+f->length);
+    if (!(j->tolerance/reach < 2*(POINTS-j->extra)-width-2)) {
         if (depth > 60) return 1;
         return wedge(j, m, e, f, es, fs, half, h0, .5*h1, o, depth+1) || wedge(j, m, e, f, es, fs, half, h0+.5*h1, .5*h1, o, depth+1);
     }
@@ -463,11 +467,12 @@ int nearfield_fill(const Job *j, int64_t *next)
                 const Panel e = panel(j, r->element[s]);
                 for (int64_t t = rows == columns ? s : r->start[columns]; t < r->start[columns+1]; t++) {
                     const Panel f = panel(j, r->element[t]);
-                    const int found = integrate(j, j->medium+m, &e, &f, r->element[s] == r->element[t], &p);
+                    const int swapped = (int)j->swapped, found = integrate(
+                        j, j->medium+m, swapped ? &f : &e, swapped ? &e : &f, r->element[s] == r->element[t], &p);
                     if (found == 1) {status = 1; break;}
                     if (found) continue;
-                    gather(j, &p, r->function+s*width, r->function+t*width, &o, 0);
-                    if (rows == columns && s != t) gather(j, &p, r->function+t*width, r->function+s*width, &o, 1);
+                    gather(j, &p, r->function+s*width, r->function+t*width, &o, swapped);
+                    if (rows == columns && s != t) gather(j, &p, r->function+t*width, r->function+s*width, &o, !swapped);
                 }
             }
             for (int64_t q = 0; q < j->polarizations && !status; q++) for (int side = 0; side < (rows == columns ? 1 : 2); side++) {

@@ -8,6 +8,8 @@
     python studies/fmm_backend/run_study.py check --results new.jsonl       # about 15 minutes, cost of the self-check
     python studies/fmm_backend/run_study.py direct --results new.jsonl      # about 30 minutes, the direct solver
     python studies/fmm_backend/run_study.py order --results new.jsonl       # about 15 minutes, higher-order elements
+    python studies/fmm_backend/run_study.py twice --results new.jsonl       # about 20 minutes, with the complete self-check
+    python studies/fmm_backend/run_study.py corners --results new.jsonl     # about 20 minutes, order with the new corner panels
     python studies/fmm_backend/run_study.py angles --repeats 3 --results new.jsonl
 
 Records are appended to ``--results``. The default is ``results.jsonl`` beside
@@ -53,6 +55,7 @@ LARGE = ('compressed', 'fmm stored', 'fmm lean')
 SMALLER = ('fmm compact', 'fmm smallest')
 COMPILED = ('dense', 'compressed', 'fmm lean', 'fmm compiled')
 DIRECT = ('dense', 'compressed', 'fmm compact', 'fmm quick', 'fmm direct')
+CHOICE = ('compressed', 'fmm direct')
 SECTIONS = dict(
     quick=sweep('size', 'kite', 3) + strategies('concurrency', 'concurrency', 'kite', 1, 'TE', '--angles', 181),
     concurrency=strategies('concurrency', 'concurrency', 'kite', 3, 'TE')
@@ -77,6 +80,13 @@ SECTIONS = dict(
            + sweep('direct', 'kite', 64, methods=DIRECT[-1:]),
     order=[job for case in (('kite', 32), ('glass', 16), ('airfoil', 8)) for degree, density in ((2, 5), (3, 4))
            for job in sweep('order', *case, methods=(DIRECT[1], DIRECT[-1]), degree=degree, density=density)],
+    # Since GHOST's corner panels shrink by a fifth, and ``direct`` evaluates its near field twice.
+    corners=[job for case in (('duct', 32), ('airfoil', 8)) for degree, density in ((1, 20), (2, 5), (3, 4))
+             for job in sweep('corners', *case, methods=CHOICE, degree=degree, density=density)],
+    twice=[job for case in (('kite', 3), ('airfoil', 1.5), ('glass', 4), ('kite', 10), ('duct', 12))
+           for job in sweep('twice', *case, methods=('dense', *CHOICE))]
+          + [job for case in (('kite', 32), ('glass', 16)) for job in sweep('twice', *case, methods=CHOICE)]
+          + sweep('twice', 'kite', 64, methods=CHOICE[1:]),
     degree=sweep('degree', 'kite', 6, degree=2, density=10) + sweep('degree', 'kite', 6, degree=3, density=7))
 
 
@@ -201,7 +211,7 @@ def main():
     RESULTS = a.results.resolve()
     skipped = total = 0
     if a.section != 'tables':
-        skipped, total = execute([j for name, jobs in SECTIONS.items() if name not in ('quick', 'large', 'inverse', 'check', 'direct', 'order') for j in jobs]
+        skipped, total = execute([j for name, jobs in SECTIONS.items() if name not in ('quick', 'large', 'inverse', 'check', 'direct', 'order', 'corners', 'twice') for j in jobs]
                 if a.section == 'full' else SECTIONS[a.section], a.repeats, a.again)
     tables()
     if skipped:

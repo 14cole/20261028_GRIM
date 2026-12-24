@@ -82,13 +82,14 @@ class _Step:
 
     @property
     def nbytes(self):
-        return sum(getattr(self, name).nbytes for name in self.__slots__[:-1])
+        return sum(getattr(self, name).nbytes for name in self.__slots__[:-1] if getattr(self, name) is not None)
 
 
 class Skeleton:
     """Approximate inverse of a compiled FMM operator on an even tree (see ``fmm.Tree``)."""
-    def __init__(self, fmm, tolerance=1e-10):
-        self.fmm, self.tolerance = fmm, tolerance
+    def __init__(self, fmm, tolerance=1e-10, allowance=None):
+        """``allowance(kept, coming)`` may stop the build: see ``limits.Allowance``."""
+        self.fmm, self.tolerance, self.allowance = fmm, tolerance, allowance or (lambda kept, coming: None)
         tree = fmm.tree
         if tree.adjacent is None:
             raise ValueError('Skeletonization needs an even tree.')
@@ -103,7 +104,9 @@ class Skeleton:
             steps = dict(zip(clusters, self._eliminate(clusters)))
             trim(0)
             self.levels.append([steps[k] for k in clusters])
-            self._merge([int(k) for k in fmm.levels[level-1]], steps)
+            parents = [int(k) for k in fmm.levels[level-1]]
+            self.allowance(sum(s.nbytes for level in self.levels for s in level), self._next(parents, steps))
+            self._merge(parents, steps)
             trim(0)             # each level's matrices differ in size, so the allocator reuses little
         root = int(fmm.levels[0][0])
         self.root = self.rows[root], self.unknowns[root], LU(self.diagonal[root], True)
@@ -111,7 +114,7 @@ class Skeleton:
         self.bytes = sum(s.nbytes for level in self.levels for s in level)+sum(x.nbytes for x in self.root)
         # Only the solve's own data outlives the build.
         for name in ('blocks', 'diagonal', 'rows', 'columns', 'unknowns', 'radiation', 'expansions', 'far', 'transfers',
-                     'position', 'random'):
+                     'position', 'random', 'allowance'):
             delattr(self, name)
         release_free_heap()
 
@@ -238,6 +241,13 @@ class Skeleton:
             self.position[k] = sr, sc
             steps.append(s)
         return steps
+
+    def _next(self, parents, steps):
+        """Bytes of the coefficients between neighbours that ``_merge`` allocates."""
+        tree = self.fmm.tree
+        rows, columns = ({k: sum(len(getattr(steps[c], name)) for c in (int(tree.left[k]), int(tree.right[k]))) for k in parents}
+                         for name in ('kept_rows', 'kept_sources'))
+        return 16*sum(rows[a]*columns[b] for a in parents for b in tree.adjacent[a])
 
     def _merge(self, parents, steps):
         """Active sets, blocks and expansions of the next level."""

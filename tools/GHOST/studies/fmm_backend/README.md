@@ -1,12 +1,12 @@
 # Fast multipole backend study
 
-**Reviewing this?** Start with the [hand-off for Codex](handoff/HANDOFF.md). It covers the findings in production code, what the project already knew, and what is still unproven.
+**Reviewing this?** Start with [what to review in `direct`](handoff/DIRECT.md), the current version. The older [hand-off for Codex](handoff/HANDOFF.md) covers the first round and the findings in production code.
 
 An experiment, not a supported backend. It asks whether the fast multipole method (FMM) can give the 2-D solver its low memory use without the usual penalty when many angles are requested. No application code imports this folder, and nothing outside it changes.
 
 ## Answer
 
-**Not cleared for use.** The research board's review, [G2D-0080](https://github.com/14cole/20261028_GRIM/blob/f27a7ccaa780793d735960c22516d85d7fb8100e/orchestration/evidence/records/claude/G2D-0080-v001-review.md), concluded: "Restrict. Do not integrate the FMM path with its present acceptance check." The study has since gained a [stronger self-check](#the-self-check), which stops all 128 seeded faults that the first one missed in that review. The new check has not been reviewed, and the review's other points are still open.
+**Not cleared for use.** The research board's review, [G2D-0080](https://github.com/14cole/20261028_GRIM/blob/f27a7ccaa780793d735960c22516d85d7fb8100e/orchestration/evidence/records/claude/G2D-0080-v001-review.md), concluded: "Restrict. Do not integrate the FMM path with its present acceptance check." The study has since gained a [stronger self-check](#the-self-check), which stops all 128 seeded faults that the first one missed in that review. The current version, `direct`, also answers most of the review's other points. Nobody has reviewed it yet.
 
 **A second round made it much faster.** [Getting more out of the FMM](OPTIMIZATION.md) has the current best version, `direct`, with its measurements, higher-order elements and frequency sweeps. This page describes the first round, which led there.
 
@@ -67,7 +67,7 @@ A mismatch stops the solve with an error. If a stored array has changed, Automat
 
 The 22 faults in the second row that neither stopped the solve nor spoiled it moved the fields by 8e-12 or less. A test also changes every stored block of two small operators in turn, by 0.1%. Each one is caught unless the operator's error stays below the check's own limit of 1e-11.
 
-**Still not caught: a wrong value from GHOST's own coefficient code.** The third row shows it. The check gets its exact coefficients from the same code, so it sees a single wrong near coefficient only if that lies in a row or column it drew and comes out differently the second time. This is not special to the FMM. When that code returned one wrong value once, Compressed stopped none of 12 runs and the FMM 3 of 12, with fields wrong by up to 3e-2 of the peak in both. Computing the near field twice would catch values that come out wrong once. It is not built in.
+**Still not caught: a wrong value from GHOST's own coefficient code.** The third row shows it. The check gets its exact coefficients from the same code, so it sees a single wrong near coefficient only if that lies in a row or column it drew and comes out differently the second time. This is about the version of this page. [`direct`](OPTIMIZATION.md#safeguards) computes its near field twice and catches such a value. It is not special to the FMM. When that code returned one wrong value once, Compressed stopped none of 12 runs and the FMM 3 of 12, with fields wrong by up to 3e-2 of the peak in both.
 
 **What it costs.** 6–12% of the whole solve, and at most about 100 MiB of peak memory. 361 angles, both polarizations, `compact` inverse, single runs:
 
@@ -195,25 +195,24 @@ One polarization, 361 angles, stored form. Loosening the FMM and the stopping ru
 - Times come from one 4-core machine and are the faster of two runs unless marked as single. Repeats differed by up to about 40%, and the machine's speed drifted between sessions, so compare times within a table rather than between tables, and treat small gaps as ties.
 - One smooth metal shape was used for the size study. The dielectric and coated bodies were tested at three sizes each and the cavity at one.
 - All runs reported here were made on Linux. The board later compiled and ran the study on Windows for one case of 17,984 unknowns, and its fields agreed with Dense to 1.2e-11 ([G2D-0078](https://github.com/14cole/20261028_GRIM/blob/73724a9bbb9d0891df3ed951a99fd39c50985cd1/orchestration/evidence/records/windows/G2D-0078-v001-duet.md)).
-- Some low-frequency problems that Dense solves are refused with an error: 7 of 17 in G2D-0079. The translations overflow when far boxes are very close in wavelengths.
+- Some low-frequency problems that Dense solves were refused with an error: 7 of 17 in G2D-0079. The translations overflow when far boxes are very close in wavelengths. GHOST's Compressed takes over in such cases now.
 - The stored inverse still grows roughly with the square of the electrical size. `smallest` halves it but does not change that growth.
 - The condition estimate uses near-field scaling, so it is close to GHOST's value but not identical: 113,111 against 77,772 on the largest coated airfoil.
-- Tapered or zoned impedances, resistive sheets and other formulations not listed above are not supported here. They raise an error.
+- Tapered or zoned impedances, resistive sheets and other formulations not listed above are not supported here. GHOST's Compressed solves them instead.
 
 ## Recommendation
 
 1. **Do not add plain FMM as a separate backend.** Without the inverse it is slower than what GHOST already has.
-2. **Once the remaining gaps found by G2D-0080 are closed, use the compiled FMM as the operator inside Compressed**, with the `direct` inverse of the [second round](OPTIMIZATION.md) and above roughly 4,000–8,000 unknowns. This study does exactly that, without closing all of them: it replaces the operator and inverse, and everything around them stays the same.
+2. **Once the remaining gaps found by G2D-0080 are closed, use the compiled FMM as the operator inside Compressed**, with the `direct` inverse of the [second round](OPTIMIZATION.md) and above roughly 4,000–8,000 unknowns. This study does exactly that: it replaces the operator and inverse, and everything around them stays the same.
 3. **Use `smallest` only when memory would otherwise run out.**
 4. **Compare against RC1, not only today's main.** On the coated airfoil RC1 already removes the random rejection. On the large metal and dielectric bodies it currently needs more time and memory than main. The [hand-off](handoff/HANDOFF.md) has the measurements.
 5. **To save memory on coated bodies, keep only one polarization in memory at a time**, as Compressed already does. The second round does this.
 
 Before production, it needs:
 
-- an independent review of the new self-check, and the other steps that [G2D-0080](https://github.com/14cole/20261028_GRIM/blob/f27a7ccaa780793d735960c22516d85d7fb8100e/orchestration/evidence/records/claude/G2D-0080-v001-review.md) lists;
-- the remaining formulations, or a clean fallback to today's operator for them;
+- an independent review, and the other steps that [G2D-0080](https://github.com/14cole/20261028_GRIM/blob/f27a7ccaa780793d735960c22516d85d7fb8100e/orchestration/evidence/records/claude/G2D-0080-v001-review.md) lists;
+- a run on Windows, where `direct` has not been tried;
 - shipped libraries listed in GHOST's `NATIVE_LIBRARIES` manifests like the existing kernels;
-- its memory use added to GHOST's forecasts and limits;
 - GHOST's full validation suite run against it.
 
 **A caution for threaded code:** SciPy's `lu_solve` briefly edits the pivot array it is given. Two threads sharing one factorization can corrupt memory, and that crashed an early version of this study. `precondition.LU` avoids it, and a test covers it.
@@ -230,6 +229,8 @@ python studies/fmm_backend/run_study.py large --results new.jsonl
 python studies/fmm_backend/run_study.py inverse --repeats 2 --results new.jsonl
 python studies/fmm_backend/run_study.py direct --results new.jsonl
 python studies/fmm_backend/run_study.py order --results new.jsonl
+python studies/fmm_backend/run_study.py twice --results new.jsonl
+python studies/fmm_backend/run_study.py corners --results new.jsonl
 python studies/fmm_backend/faults.py --table studies/fmm_backend/faults.jsonl
 python -m unittest tests.test_twod_fmm_study
 ```
@@ -246,8 +247,9 @@ python -m unittest tests.test_twod_fmm_study
 | `orders.*`, `frequencies.*` | The second round: element order and corner grading, frequency sweeps. [Corner grading](../corner_grading/README.md) has its own study |
 | `krylov.py` | Ways to solve many angles |
 | `backend.py` | Adapter that runs the FMM through GHOST's normal entry point |
-| `integrity.py` | The self-check: checksums, and the comparison with exact coefficients |
-| `faults.py`, `faults.jsonl` | Damages the operator on purpose, and what happened |
+| `integrity.py` | The self-check: checksums, the comparison with exact coefficients, and the second evaluation of the near field |
+| `limits.py` | Memory forecast for `direct`, GHOST's limits while it is built, and what is handed to Compressed |
+| `faults.py`, `faults.jsonl`, `faults-direct.jsonl` | Damages the operator on purpose, and what happened |
 | `faults-g2d-0080.jsonl` | What the new check did with the faults of the review's own harness |
 | `systems.py` | Test shapes and captured systems |
 | `acceptance.py` | Repeats GHOST's random check of a Compressed matrix |

@@ -19,7 +19,7 @@ Labels used below: **new** means I found no earlier record of it in the reposito
 - It holds up against the exact matrix on every row for three bodies up to 11,048 unknowns. Fields agree with a refined dense solution to 7e-14 of the peak.
 - This is screening evidence from a few smooth shapes on one Linux machine. It does not meet the project's bar for adoption (section 4).
 - **Reviewed since, and not cleared for use.** [G2D-0080](https://github.com/14cole/20261028_GRIM/blob/f27a7ccaa780793d735960c22516d85d7fb8100e/orchestration/evidence/records/claude/G2D-0080-v001-review.md) concluded: "Restrict. Do not integrate the FMM path with its present acceptance check." An error in the FMM operator that missed the 48 checked rows could be reported as a pass. The study now has a [stronger self-check](../README.md#the-self-check) that stops those faults. It has not been reviewed.
-- **Improved since.** A [second round](../OPTIMIZATION.md) has a faster and leaner version, and three more findings in production code. The numbers on this page are from the first round.
+- **Improved since.** A [second round](../OPTIMIZATION.md) has a faster and leaner version, `direct`, and more findings in production code. The numbers on this page are from the first round. **To review the current version, start with [DIRECT.md](DIRECT.md).**
 
 **On production code**
 
@@ -239,10 +239,10 @@ Measured against the [scorecard](https://github.com/14cole/20261028_GRIM/blob/53
 - **Repetition:** one or two runs per case, not three alternating pairs. The only alternating main and RC1 runs are the two pairs at 10,374 unknowns. Repeats differed by up to about 40% and the machine's speed drifted between sessions.
 - **Angles:** the timing runs use 361 evenly spaced angles that leave out the repeated 360° endpoint, and batches of 64 rather than GHOST's 256.
 - **Platform:** one Linux container with 4 cores (Intel Xeon 2.80 GHz, AVX-512) and 16 GB, Python 3.13.18, NumPy 2.4.6, SciPy 1.17.1, gcc 13.3. Nothing ran on Windows. `native.c` compiles there without warnings and imports only system libraries.
-- **Formulations:** conductors, uniform impedance, coatings and dielectrics. Tapered or zoned impedances and resistive sheets raise an error.
+- **Formulations:** conductors, uniform impedance, coatings and dielectrics. Tapered or zoned impedances and resistive sheets go to Compressed.
 - **Backend:** Compressed was requested explicitly, through a direct library call. Automatic was not timed. The study therefore used the library's 2,048 MiB tile cap, not the app's automatic one. That setting does not change the hierarchical runs timed here.
 - **Condition number:** the FMM's estimate uses near-field scaling, so it differs from GHOST's (113,111 against 77,772 on the airfoil at 8 GHz). It must not feed the existing condition gate as it stands.
-- **Memory admission:** the FMM is not in GHOST's forecasts or limits.
+- **Memory admission:** the versions on this page are not in GHOST's forecasts or limits. `direct` is.
 - **In-run accuracy check:** the runs in section 1 used the first check, 48 fixed exact rows, which G2D-0080 showed to be too weak. The current one also compares every stored block with exact coefficients and seals it with a checksum. The study's [README](../README.md#the-self-check) says what it catches, what it still misses and what it costs. The all-row audit in section 1 covers three bodies, not every run.
 
 ## 5. Please try to break these
@@ -253,7 +253,7 @@ Measured against the [scorecard](https://github.com/14cole/20261028_GRIM/blob/53
 4. **Asymmetric, nested and near-contact bodies.** The inverse's ranks grow with electrical size and with close surfaces. I expect the refinement to need more steps there, and I have not measured how many.
 5. **High contrast.** All media here have moderate contrast. The cylindrical-wave form may lose digits for very lossy or very dense media.
 6. **Seeds.** The FMM's inverse sampling uses fixed seeds. Do other seeds change the step counts or the accuracy?
-7. **The new self-check** ([`integrity.py`](../integrity.py)). Can you damage an operator so that the fields are wrong and the check stays silent? [`faults.py`](../faults.py) has the faults I tried. The one known gap is a wrong near coefficient that comes from GHOST's own oracle. Does a sound operator, on shapes I did not pick, come close to the two limits?
+7. **The new self-check** ([`integrity.py`](../integrity.py)). Can you damage an operator so that the fields are wrong and the check stays silent? [`faults.py`](../faults.py) has the faults I tried. The one known gap is a wrong near coefficient that comes from GHOST's own oracle. `direct` computes its near field itself, twice, and closes it. Does a sound operator, on shapes I did not pick, come close to the two limits?
 
 ## 6. Reproduce
 
@@ -261,7 +261,7 @@ From a checkout of this branch, with the application's Python environment and a 
 
 ```text
 cd tools/GHOST
-python -m unittest tests.test_twod_fmm_study             # about 3 minutes
+python -m unittest tests.test_twod_fmm_study             # several minutes
 
 cd studies/fmm_backend
 python run_study.py tables                              # the saved results behind section 1
@@ -294,7 +294,7 @@ Body names: `kite` is the smooth metal body, `glass` the dielectric one, `duct` 
 
 | Evidence | Contents |
 |---|---|
-| [`results.jsonl`](../results.jsonl) | All 252 study runs, failures included. `run_study.py tables` prints them |
+| [`results.jsonl`](../results.jsonl) | All study runs, failures included. `run_study.py tables` prints them |
 | [`faults.jsonl`](../faults.jsonl), [`faults-g2d-0080.jsonl`](../faults-g2d-0080.jsonl) | Faults against the self-check: my own, and those of G2D-0080's harness on the new check |
 | [`all-rows.jsonl`](evidence/all-rows.jsonl) | FMM against the exact matrix: operator, backward and field errors (section 1) |
 | [`c-against-python.jsonl`](evidence/c-against-python.jsonl) | Whole solves with C and with Python angle passes, back to back |

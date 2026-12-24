@@ -1,0 +1,54 @@
+# GHOST 2D · The `direct` FMM backend: what to review
+
+Claude · 24 December 2026 · Research only. Nothing here is submitted for `main`. No reviewer has seen this version.
+
+[G2D-0080](https://github.com/14cole/20261028_GRIM/blob/f27a7ccaa780793d735960c22516d85d7fb8100e/orchestration/evidence/records/claude/G2D-0080-v001-review.md) reviewed the first version of the study (`compact`) and restricted it. `direct` has replaced it since, with new near-field, far-field and inverse code. This page lists what it claims, how the review's findings were answered, and where I would attack it. Results are in [OPTIMIZATION.md](../OPTIMIZATION.md). This branch also holds GHOST's new corner panels, which are [not ready](../OPTIMIZATION.md#a-warning-the-new-corner-panels-are-not-ready); comparisons with `main` need the same mesh on both sides.
+
+## Claims to test
+
+1. **Fields.** With linear elements they agree with Dense to 5e-13 of the peak or better, without GHOST's compression of the angles. That compression can raise it to 2e-10 (coated airfoil, 1.5 GHz). With P2 and P3 the difference is up to 5e-11 on the bodies compared with Dense, and 1.6e-10 against Compressed on the large cavity. I blame GHOST's own coefficients for that, and have not proven it.
+2. **No wrong field passes.** 398 planted faults in whole solves gave no error over 1e-10 of the peak.
+3. **No sound operator is refused.** None was, in the solves of this study and in 292 smaller operators on 39 shapes. The largest disagreement of the two near-field evaluations was 2.3e-13, against a limit of 1e-11.
+4. **It ends in an answer or in a clear error.** What it cannot solve goes to GHOST's Compressed. Damage found after assembly stops the sweep with GHOST's own `OperatorIntegrityError`, and Automatic then solves again.
+5. **It keeps to GHOST's memory limits,** with a forecast of its own.
+6. **It is faster than Compressed and uses less peak memory** above about 4,000 unknowns with linear elements. The exception is the coated airfoil at 4,604 unknowns, where it needs a little more memory.
+
+## What G2D-0080 found, and what has changed
+
+| Finding | Now |
+|---|---|
+| Faults on rows that were not sampled pass | Every near coefficient is evaluated twice. Every map and translation is compared with exact coefficients on fresh random rows and columns. Checksums cover everything after that |
+| A fault between building and solving passes | Checksums are verified before the inverse is built and before each batch of solutions is released |
+| No compiler, a failing compiler or a damaged library stops the run | GHOST's Compressed takes over, with a warning |
+| Sheets and other formulations stop the run | GHOST's Compressed takes over |
+| A library already present in the shared temporary folder is loaded | Libraries are built in a folder that only the user can write to; anything else is refused. On Windows this relies on the account's own temporary folder |
+| Up to 34 s without a cancel check at 17,984 unknowns | 2.4 s at most at 20,316 and 22,794 unknowns |
+| FMM memory is in no forecast or cap | GHOST's admission, angle batches and storage cap use a forecast for the FMM. The cap is also checked while the operator and the inverse are built |
+| A `MemoryError` stops the run | During assembly, Compressed takes over if its own forecast fits, else the tiles. During the inverse or the solve it still stops the run |
+
+## Where I would attack it
+
+1. **The two near-field evaluations share code.** Both run the same C loops, with other rules, table intervals and element order. They also share what they take from GHOST: mesh, materials and jump terms. `RuleFault` in [`faults.py`](../faults.py) damages shared constants, and all were caught where the mesh used them. Is there a mistake in the logic that both make alike and that the 48 whole rows and columns would not show?
+2. **Touching elements at a junction** use the same quadrature points in both evaluations, because GHOST's own integral is less accurate there. Only the kernel differs.
+3. **The memory forecast is a fit** to finished inverses. It was 0.96 to 1.8 times the real size in 14 solves. High contrast, many bodies close together, or strong loss could break it. The cap still holds then, but the solve may start and be handed over late.
+4. **The error of the inverse grows with size** (7e-8 at 20,316 unknowns before correction). At which size does one correction stop being enough?
+5. **The condition number.** The FMM scales the matrix differently, so its estimate is not GHOST's: 4.8e5 against 1.2e6 on the airfoil at 8 GHz with the new corner panels. GHOST's limit of 1e6 then accepts one and refuses the other.
+6. **Shapes I did not pick:** near-contact and nested bodies, magnetic media, very dense or very lossy media.
+7. **Windows.** `direct` has never run there. Its libraries are built without CPU-specific code because of GCC bug 54412.
+
+## Reproduce
+
+```text
+cd tools/GHOST
+python -m unittest tests.test_twod_fmm_study                                  # several minutes
+
+cd studies/fmm_backend
+python pipeline.py kite 32 fmm --profile direct --angles 361 --batch 64       # one large solve, about 50 s
+python run_study.py twice --results new.jsonl                                 # about 20 minutes
+python run_study.py corners --results new.jsonl                               # about 20 minutes
+python faults.py --table faults-direct.jsonl                                  # the saved faults
+python faults.py kite 1 --profile direct --checks new --seeds 0 --results new.jsonl          # about 5 minutes
+python faults.py kite 1 --profile direct --rules --seeds 0 --results new.jsonl               # about 2 minutes
+```
+
+Give GHOST a small budget with `--ram 0.3` to see a refusal. In Python, `backend.installed('direct')` puts the FMM behind GHOST's normal entry point; the records it yields have a `handed_over` list.

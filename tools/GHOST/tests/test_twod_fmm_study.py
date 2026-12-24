@@ -4,12 +4,15 @@
 """
 from concurrent.futures import ThreadPoolExecutor
 from contextlib import contextmanager
+import gc
 import os
 from pathlib import Path
 import sys
 import tempfile
 import unittest
 from unittest.mock import patch
+import warnings
+import weakref
 
 import numpy as np
 import scipy.linalg as la
@@ -21,11 +24,14 @@ from compact import Compact
 import faults
 import integrity
 import krylov
+import limits
 import native
 import pipeline
 from fmm import FMM, Pool
 from ghost_backend.execution.errors import OperatorIntegrityError
+from ghost_backend.execution.options import integrity_tile_retry
 from precondition import CrossSampler, HODLR, LU
+from quadrature import Quadrature
 from skeleton import Skeleton
 from toeplitz import Row, Toeplitz
 
@@ -370,15 +376,174 @@ class SelfCheck(unittest.TestCase):
                         f.seal.verify('in this test')
             f.seal.verify('in this test')
 
-    def test_a_change_during_the_solve_stops_the_sweep(self):
+    @unittest.skipUnless(COMPILER, 'Needs a C compiler.')
+    def test_every_near_coefficient_is_evaluated_twice(self):
+        rng = np.random.default_rng(9)
+        for name, frequency, polarization, degree in (('kite', .8, 'TE', 1), ('glass', .5, 'TM', 1), ('duct', .5, 'TE', 3),
+                                                      ('airfoil', .4, 'TM', 2), ('knife', 1., 'TE', 2)):
+            with self.subTest(name=name, degree=degree), study_scope(degree=degree):
+                system = capture(name, frequency, polarization, degree=degree, density=20 if degree == 1 else 5)
+                with backend.installed('direct', leaf=60, checked=False):
+                    f, _ = backend.runtime.hierarchical(system.oracle, system.coordinates)
+
+                def check():
+                    f._scales = None                    # as in a new operator
+                    integrity.recheck([f], Quadrature(system.oracle, f.tree, second=True), f.pool)
+                check()
+                self.assertLess(f.near_error, .1*integrity.NEAR_LIMIT)
+                scales = f.scales()
+                row, column = scales.row[f.order], scales.column[f.order]
+                for trial in range(12):
+                    k, ranges, block = f.near[rng.integers(len(f.near))]
+                    i, j = (int(rng.integers(n)) for n in block.shape)
+                    size = row[f.tree.start[k]+i]*column[np.concatenate([np.arange(s, e) for s, e in ranges])[j]]
+                    before = block[i, j]
+                    # From one part in 1e10 of its row and column, up to a value that is not finite.
+                    block[i, j] = np.nan if trial == 11 else before+size*10.**-(trial % 11)
+                    with self.assertRaisesRegex(np.linalg.LinAlgError, 'second evaluation'):
+                        check()
+                    block[i, j] = before
+                check()
+
+    @unittest.skipUnless(COMPILER, 'Needs a C compiler.')
+    def test_a_wrong_rule_does_not_pass_both_evaluations(self):
         _, reference = pipeline.run('kite', .8, 'dense', 361)
-        for stage, by in (('built', 'LinAlgError'), ('later', 'OperatorIntegrityError'), ('solving', 'OperatorIntegrityError')):
+        for kind in ('Gauss weight', 'kernel table'):
+            with self.subTest(kind):
+                fault = faults.RuleFault(kind, 1e-6, 0)
+                result = faults.trial(('kite', .8), fault, 'new', reference, 'direct', 4)
+                self.assertTrue(fault.done)
+                self.assertEqual((result['outcome'], result.get('by')), ('replaced', 'LinAlgError'))
+                self.assertLess(result['field_error'], faults.HARM)
+
+    def test_an_operator_is_freed_with_its_last_use(self):
+        gc.disable()
+        try:
+            f, _ = self.operator('kite', .5, 'TM', 'lean')
+            alive = weakref.ref(f)
+            del f
+            self.assertIsNone(alive())
+        finally:
+            gc.enable()
+
+    def test_a_damaged_operator_is_replaced_or_stops_the_sweep(self):
+        _, reference = pipeline.run('kite', .8, 'dense', 361)
+        for stage, outcome, by in (('built', 'replaced', 'LinAlgError'), ('later', 'stopped', 'OperatorIntegrityError'),
+                                   ('solving', 'stopped', 'OperatorIntegrityError')):
             with self.subTest(stage):
                 kind = 'test map' if stage == 'built' else 'near'
                 fault = faults.Fault(stage, kind, 'whole' if stage == 'built' else 'coefficient', 1e-3, 1)
                 result = faults.trial(('kite', .8), fault, 'new', reference, 'lean', 4)
                 self.assertTrue(fault.done)
-                self.assertEqual((result['outcome'], result.get('by')), ('stopped', by))
+                self.assertEqual((result['outcome'], result.get('by')), (outcome, by))
+                self.assertLess(result.get('field_error', 0), faults.HARM)
+
+
+@unittest.skipUnless(COMPILER, 'Needs a C compiler.')
+class Limits(unittest.TestCase):
+    """What the FMM leaves to GHOST's own operator, and what it may take from memory."""
+    @staticmethod
+    def sweep(name='kite', frequency=.8, **options):
+        with warnings.catch_warnings(record=True) as caught:
+            warnings.simplefilter('always')
+            report, fields = pipeline.run(name, frequency, 'fmm', 40, settings=dict(profile='direct'), **options)
+        report['switched'] = [str(w.message) for w in caught if 'from the FMM' in str(w.message)]
+        return report, fields
+
+    def compare(self, fields, name='kite', frequency=.8):
+        _, wanted = pipeline.run(name, frequency, 'dense', 40)
+        self.assertLess((abs(fields-wanted).max(0)/abs(wanted).max(0)).max(), 1e-10)
+
+    def test_other_formulations_go_to_compressed(self):
+        for name, reason in (('card', 'conductors, coatings and dielectric'), ('corner jump', 'Tapered or zoned')):
+            with self.subTest(name):
+                report, fields = self.sweep(name, 2.)
+                self.assertTrue(report['gate'])
+                self.assertEqual(report['backend'], 'cpu_hmatrix')
+                self.assertTrue(report['handed_over'])
+                for record in report['handed_over']:
+                    self.assertIn(reason, record['reason'])
+                    self.assertIsNone(record['refused'])
+                self.assertEqual(report['switched'], [])            # expected, so not worth a warning
+                self.compare(fields, name, 2.)
+
+    def test_small_systems_and_retries_stay_with_ghost(self):
+        with study_scope():
+            system = capture('kite', .5, 'TE')
+            with backend.installed('direct') as events:
+                with integrity_tile_retry.override('damaged before'):
+                    self.assertEqual(backend.runtime.hierarchical(system.oracle, system.coordinates), (None, 'damaged before'))
+                with patch.dict(os.environ, GHOST_HMATRIX_MIN_UNKNOWNS='100000'):
+                    self.assertEqual(backend.runtime.hierarchical(system.oracle, system.coordinates), (None, None))
+            self.assertEqual(events.handed_over, [])
+
+    def test_a_failed_assembly_is_replaced(self):
+        failing = patch.object(backend, 'recheck', side_effect=np.linalg.LinAlgError('planted'))
+        with failing:
+            report, fields = self.sweep()
+        self.assertEqual({r['reason'] for r in report['handed_over']}, {'LinAlgError: planted'})
+        self.assertTrue(report['switched'])
+        self.compare(fields)
+        # The same where GHOST's own hierarchical operator would not fit either: its tiles take over.
+        price = backend.runtime.planned_forecast
+
+        def dear(n, d, count, batch, threads, resources, *a, **k):
+            plan = price(n, d, count, batch, threads, resources, *a, **k)
+            if (resources.get('hmatrix_storage') or {}).get('method') == 'hmatrix_model':
+                plan = dict(plan, peak_bytes=1 << 60)
+            return plan
+        with failing, patch.object(backend.runtime, 'planned_forecast', dear):
+            report, fields = self.sweep()
+        self.assertTrue(all('Compressed needs' in r['refused'] for r in report['handed_over']))
+        self.compare(fields)
+
+    def test_without_a_compiler_ghosts_operator_takes_over(self):
+        with tempfile.TemporaryDirectory() as folder:
+            damaged = Path(folder)/'native.so'
+            damaged.write_bytes(b'not a library')
+            for failure in (patch.object(native, '_find_compiler', lambda *a: None),
+                            patch.object(native, 'build', lambda *a, **k: damaged)):
+                for load in (native._library, backend.quadrature._library, backend.skeleton._library):
+                    load.cache_clear()
+                with failure:
+                    report, fields = self.sweep()
+                self.assertEqual(report['backend'], 'cpu_hmatrix')
+                self.assertTrue(report['handed_over'])
+                for record in report['handed_over']:
+                    self.assertIn('passes are not available', record['reason'])
+                self.assertTrue(report['switched'])
+                self.compare(fields)
+
+    def test_ghosts_limits_hold(self):
+        with self.assertRaisesRegex(MemoryError, 'estimated'):          # refused before anything is assembled
+            self.sweep(ram_budget_gib=.15)
+        with patch.object(limits.runtime, 'hmatrix_storage_budget', lambda: 1 << 20):
+            report, fields = self.sweep()                               # the near field alone is larger
+        self.assertIn('more than the 1 MiB', report['handed_over'][0]['reason'])
+        self.compare(fields)
+        with study_scope():
+            system = capture('kite', .8, 'TE')
+            with backend.installed('direct', leaf=60, checked=False):
+                f, _ = backend.runtime.hierarchical(system.oracle, system.coordinates)
+            whole = Skeleton(f, 1e-10).bytes
+            allowance = limits.Allowance(f.bytes)
+            Skeleton(f, 1e-10, allowance)
+            allowance.limit = f.bytes+whole//2
+            with self.assertRaisesRegex(MemoryError, 'more than'):
+                Skeleton(f, 1e-10, allowance)
+
+    def test_forecast_covers_the_operator_and_its_inverse(self):
+        for name, frequency, degree in (('kite', 2., 1), ('duct', 1., 3), ('glass', 1., 1), ('airfoil', .5, 2)):
+            with self.subTest(name=name), study_scope(degree=degree):
+                system = capture(name, frequency, 'TM', degree=degree, density=20 if degree == 1 else 5)
+                with backend.installed('direct', checked=False):
+                    f, _ = backend.runtime.hierarchical(system.oracle, system.coordinates)
+                model = limits.forecast(system.coordinates, system.radius, [m.k for m in system.media], backend.PROFILES['direct'])
+                near = f.storage()['near']
+                self.assertEqual(limits.near_bytes(f.tree), near)
+                for forecast, actual in ((model['operator_bytes'], f.bytes), (model['inverse_bytes'], Skeleton(f).bytes)):
+                    self.assertGreater(forecast, .9*actual)
+                    self.assertLess(forecast, 2.5*actual)
 
 
 class WholeSweep(unittest.TestCase):
@@ -390,6 +555,9 @@ class WholeSweep(unittest.TestCase):
                 self.assertTrue(report['gate'])
                 self.assertEqual(report['backend'], 'cpu_fmm')
                 self.assertLess((abs(fields-wanted).max(0)/abs(wanted).max(0)).max(), 1e-10)
+                self.assertEqual(report['handed_over'], [])
+                if profile in ('quick', 'direct'):
+                    self.assertLess(max(report['near_error']), .1*integrity.NEAR_LIMIT)
 
     @unittest.skipUnless(COMPILER, 'Needs a C compiler.')
     def test_higher_order_sweeps(self):

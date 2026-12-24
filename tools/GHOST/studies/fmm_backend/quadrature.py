@@ -5,6 +5,8 @@ leaf's exact rows, for one polarization or a TE/TM pair. ``Quadrature.expansions
 matrices from a leaf's unknowns to its outgoing modes, and from incoming modes to its rows.
 GHOST's oracle stays the reference: ``integrity.compare`` holds the finished operator
 against it in every solve, and ``test_twod_fmm_study.py`` compares every coefficient.
+``Quadrature(..., second=True)`` evaluates the same rows by other points and another
+kernel table, which ``integrity.recheck`` compares with every stored coefficient.
 """
 import ctypes as ct
 from functools import lru_cache
@@ -22,6 +24,9 @@ from systems import media_of
 
 TERMS, DEGREE, ORDERS, POINTS, SPAN = 18, 15, 17, 16, 2
 SWITCH = 2.                     # |k| r below which the logarithmic series replaces the table
+DENSITY = 2.                    # intervals of the table per unit of |k| r
+# The second evaluation of the near field: one more point, the elements of each pair swapped, and another table.
+SECOND, SECOND_TABLE = dict(extra=1, swapped=1), dict(switch=1.6, density=2.7)
 CUT = 40.                       # nepers after which a medium's coefficients are dropped, as in the far field
 
 ELEMENTS = ('p0', 'p1', 'normal', 'length', 'polynomial', 'slope', 'nodes', 'weights', 'log_nodes', 'log_weights')
@@ -30,7 +35,7 @@ MEDIUM = np.dtype([(n, 'f8') for n in ('k_re', 'k_im', 'near', 'inverse', 'cut')
 ITEM = np.dtype([('function', 'i8'), ('row', 'i8'), ('weight', 'c16')])
 REACH = np.dtype([(n, 'i8') for n in ('start', 'element', 'function', 'functions')]+[('items', 'i8', 8), ('item', 'i8', 8)])
 JOB = np.dtype([(n, 'i8') for n in ('width', 'media', 'polarizations', 'tasks', *ELEMENTS,
-                                    'medium', 'reach', 'task', 'target', 'stride')]+[('tolerance', 'f8')])
+                                    'medium', 'reach', 'task', 'target', 'stride')]+[('tolerance', 'f8'), ('extra', 'i8'), ('swapped', 'i8')])
 
 
 class Unsupported(ValueError):
@@ -92,18 +97,18 @@ def _series(k, near):
     return [np.stack((v.real, v.imag), axis=-1) for v in (a, b, c, d)]
 
 
-def _medium(k, reach):
+def _medium(k, reach, switch=SWITCH, density=DENSITY):
     """One MEDIUM record and its table of (G, h/r) up to ``reach`` metres."""
     k, size = complex(k), abs(k)
     record = np.zeros((), MEDIUM)
-    record['k_re'], record['k_im'], record['near'], record['inverse'] = k.real, k.imag, SWITCH/size, 2*size
+    record['k_re'], record['k_im'], record['near'], record['inverse'] = k.real, k.imag, switch/size, density*size
     record['cut'] = CUT/-k.imag if k.imag < 0 else np.inf
-    record['intervals'] = count = max(int(2*SWITCH), int(2*size*min(reach, 1.1*record['cut'])))+2
-    for name, value in zip('abcd', _series(k, SWITCH/size)):
+    record['intervals'] = count = max(int(density*switch), int(density*size*min(reach, 1.1*record['cut'])))+2
+    for name, value in zip('abcd', _series(k, switch/size)):
         record[name] = value
-    first = int(2*SWITCH)                                  # intervals before the switch are never read
+    first = int(density*switch)                            # intervals before the switch are never read
     nodes = np.cos(math.pi*(np.arange(DEGREE+1)+.5)/(DEGREE+1))
-    r = (np.arange(first, count)[:, None]+(1+nodes)*SPAN/2)/(2*size)
+    r = (np.arange(first, count)[:, None]+(1+nodes)*SPAN/2)/(density*size)
     values = np.stack((.25j*special.hankel2(0, k*r), .25j*k*special.hankel2(1, k*r)/r), axis=-1)
     fit = np.linalg.solve(np.vander(nodes, increasing=True), np.moveaxis(values, 0, -1).reshape(DEGREE+1, -1))
     fit = np.moveaxis(fit.reshape(DEGREE+1, 2, -1), 2, 0)
@@ -112,10 +117,12 @@ def _medium(k, reach):
     return record, table
 
 
-def _segment_greens(elements, point, k, degree):
+def _segment_greens(elements, point, k, degree, second=False):
     """int G(point, y) dphi/ds dy over every element: ``combined_regions._segment_green`` for all of them at once.
 
     An element two lengths away and short against the wavelength needs 8 points in place of 32.
+    ``second`` uses other points, except on an element that touches the point. There GHOST's kernel
+    takes 1e-12 m for any smaller distance, so other points would differ by up to 1e-6.
     """
     p0, p1 = (np.array([getattr(e, n) for e in elements], float) for n in ('p0', 'p1'))
     edge, length = p1-p0, np.linalg.norm(p1-p0, axis=1)
@@ -128,12 +135,12 @@ def _segment_greens(elements, point, k, degree):
     result = np.empty((len(elements), degree+1), complex)
     for group in np.unique(pieces):
         count, ids = group, np.flatnonzero(pieces == group)
-        rule = _JUNCTION_GAUSS if count else np.polynomial.legendre.leggauss(8)
+        rule = _JUNCTION_GAUSS if count else np.polynomial.legendre.leggauss(8+second)
         x, w = (rule[0]+1)/2, rule[1]/2
         if count < 0:                       # the logarithm at an end is removed by t = u^4
             t, w = x**4 if count == -1 else 1-x**4, w*4*x**3
         else:
-            count = max(count, 1)
+            count = max(count, 1)+(second and count > 0)
             t, w = ((np.arange(count)[:, None]+x)/count).ravel(), np.tile(w/count, count)
         shape = values(t, degree, derivative=True)
         for part in np.array_split(ids, len(ids)//20000+1):
@@ -142,11 +149,10 @@ def _segment_greens(elements, point, k, degree):
     return result
 
 
-def prepare_junctions(oracles):
+def prepare_junctions(layouts, mesh, second=False):
     """Fill GHOST's own cache of junction integrals, which it otherwise builds one element at a time."""
     known = {}
-    for oracle in oracles:
-        layout, mesh = oracle.layout, oracle.mesh
+    for layout in layouts:
         cache = layout.setdefault('combined_junction_green', {})
         for rid, junctions in layout.get('combined_junctions', {}).items():
             k = layout['region_props'][rid]['k']
@@ -157,7 +163,7 @@ def prepare_junctions(oracles):
                     point = np.asarray(junction['point'], float)
                     key = complex(k), mi, *point
                     if key not in known:
-                        known[key] = _segment_greens(elements, point, k, degree)
+                        known[key] = _segment_greens(elements, point, k, degree, second)
                     # dphi/ds of the second hat function is 1/length: GHOST keeps that one value for P1
                     cache.setdefault((rid, mi, index), known[key] if degree > 1 else known[key][:, 1])
 
@@ -173,11 +179,11 @@ class _Recorder:
         self.parts.append([np.broadcast_to(a, np.shape(index[0])).ravel() for a in (*index, values)])
 
 
-def local_terms(oracle):
+def local_terms(oracle, layout=None):
     """The part that needs no double integral: jumps, and end terms of W at junctions."""
     if isinstance(oracle, PreparedOracle):
         recorder = _Recorder()
-        fused_outputs(recorder, oracle.mesh, oracle.layout)
+        fused_outputs(recorder, oracle.mesh, oracle.layout if layout is None else layout)
         if not recorder.parts:
             return oracle.jumps
         rows, columns, values = (np.concatenate(p) for p in zip(*recorder.parts))
@@ -266,8 +272,13 @@ def _slabs(shapes, count):
 
 
 class Quadrature:
-    """The elements of a mesh, and which unknowns of which leaf each of them serves."""
-    def __init__(self, oracle, tree):
+    """The elements of a mesh, and which unknowns of which leaf each of them serves.
+
+    With ``second`` nothing but GHOST's oracle is shared with an earlier object, and the
+    integrals use other points (all but some at junctions, see ``_segment_greens``).
+    """
+    def __init__(self, oracle, tree, second=False):
+        self.second = second
         self.oracles = getattr(oracle, 'oracles', (oracle,))
         self.tree, self.n = tree, oracle.n
         mesh = self.oracles[0].mesh
@@ -284,7 +295,7 @@ class Quadrature:
         leaf_of, position = np.repeat(np.arange(len(self.leaves)), self.stop-self.start), np.empty(self.n, int)
         position[tree.order] = np.arange(self.n)
         self.width = width = len(mesh.elements[0].node_ids)
-        self.keep = []
+        self.keep, self.local = [], None
         self.reach = np.stack([_reach([getattr(m[i], side) for m in self.media for side in ('trace', 'flux', 'charge', 'dipole')],
                                       position, leaf_of, self.start, width, self.keep) for i in range(len(first))])
         # Whether each leaf has rows (columns) in a medium: medium x polarization x (test, source) x leaf
@@ -305,17 +316,27 @@ class Quadrature:
         self.job['width'], self.job['media'], self.job['polarizations'] = width, len(first), len(self.oracles)
 
     def _tables(self, distance):
-        records, tables = zip(*(_medium(m.k, distance) for m in self.media[0]))
+        records, tables = zip(*(_medium(m.k, distance, **SECOND_TABLE if self.second else {}) for m in self.media[0]))
         for record, table in zip(records, tables):
             record['table'] = table.ctypes.data
         return np.stack(records), tables
 
-    def near_rows(self, pool, stamp=lambda block: block, tolerance=1e-14):
-        """[(leaf, column ranges, one block per polarization)], like ``fmm.near_rows``."""
-        tree, index, leaves, count = self.tree, self.index, self.leaves, len(self.oracles)
+    def _local(self):
+        """``local_terms`` of every polarization, in tree order."""
+        oracles, layouts = self.oracles, [None]*len(self.oracles)
+        if all(isinstance(o, PreparedOracle) for o in oracles):
+            layouts = [dict(o.layout, combined_junction_green={}, combined_sparse_mass={}) if self.second else o.layout
+                       for o in oracles]
+            prepare_junctions(layouts, oracles[0].mesh, self.second)
+        order = self.tree.order
+        return [local_terms(o, layout)[order, :][:, order].tocsr() for o, layout in zip(oracles, layouts)]
+
+    def near_rows(self, pool, stamp=lambda block: block, tolerance=1e-14, leaves=None):
+        """[(leaf, column ranges, one block per polarization)], like ``fmm.near_rows``, or only those of ``leaves``."""
+        tree, index, count = self.tree, self.index, len(self.oracles)
         # Each leaf's near columns, merged where they adjoin.
         result, offsets = [], {}
-        for a in tree.near:
+        for a in tree.near if leaves is None else leaves:
             merged, column = [], 0
             for b in sorted(tree.near[a], key=lambda b: tree.start[b]):
                 s, e = int(tree.start[b]), int(tree.stop[b])
@@ -339,16 +360,18 @@ class Quadrature:
                         target[i, q, side] = block.ctypes.data+16*column
                         stride[i, q, side] = block.shape[1]
         pairs = np.array(tasks, 'i8').reshape(-1, 2)
-        center, radius = tree.center[leaves], tree.disc[leaves]
+        center, radius = tree.center[self.leaves], tree.disc[self.leaves]
         far = (np.linalg.norm(center[pairs[:, 0]]-center[pairs[:, 1]], axis=1)+radius[pairs].sum(1)).max()+2*self.longest
         medium, tables = self._tables(far)
         job = _address(self.job.copy(), medium=medium, task=pairs, target=target, stride=stride)
         job['tasks'], job['tolerance'] = len(tasks), -math.log(tolerance)
+        if self.second:
+            job['extra'], job['swapped'] = SECOND['extra'], SECOND['swapped']
         _run(pool, _library().nearfield_fill, job)
 
-        if all(isinstance(o, PreparedOracle) for o in self.oracles):
-            prepare_junctions(self.oracles)
-        ordered = [local_terms(o)[tree.order, :][:, tree.order].tocsr() for o in self.oracles]
+        if self.local is None:
+            self.local = self._local()
+        ordered = self.local
 
         def finish(item):
             a, merged, blocks = item

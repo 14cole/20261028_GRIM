@@ -13,13 +13,18 @@
                Rows are added until every leaf's source map is seen from outside,
                and columns until every leaf's test map is.
 
-The rows and columns are drawn afresh for each operator. What stays unseen is a
-near coefficient that GHOST's oracle returns wrong in the first place, unless it
-lies in a row or column drawn here and comes out right the second time.
+             The rows and columns are drawn afresh for each operator.
+``recheck``  every near coefficient against a second evaluation. ``compare`` sees a
+             single wrong one only if it lies in a row or column that it drew. This
+             needs the study's own quadrature; without it that gap stays open.
+
+What none of them can see is a fault in what both evaluations take from GHOST's
+oracle: the mesh, the materials and the jump terms.
 """
 import bisect
 from functools import lru_cache
 import time
+import weakref
 import zlib
 
 import numpy as np
@@ -43,6 +48,9 @@ SUM_LIMIT, SQUARE_LIMIT = 1e-11, 2e-12
 # GHOST integrates quadratic and cubic elements to about 4e-11 of a row's largest coefficient,
 # and ``quadrature.c`` to 1e-13. Comparing the two needs limits this many times wider.
 COARSE = 50.
+# Both evaluations of ``quadrature.c`` agree to 3e-13 of a row's and column's scale, on every shape tried.
+NEAR_LIMIT = 1e-11
+CHUNK = 24 << 20            # bytes of near rows evaluated again at a time
 
 
 # -- checksums ----------------------------------------------------------------------
@@ -95,8 +103,13 @@ class Stamps:
 
 class Seal:
     def __init__(self, operator, stamps=None):
-        self.operator, self.seconds = operator, 0.
+        # The operator owns its seal. A strong reference back would keep both in memory after their last use.
+        self._operator, self.seconds = weakref.ref(operator), 0.
         self.records = self._measure({} if stamps is None else stamps.known)
+
+    @property
+    def operator(self):
+        return self._operator()
 
     def _parts(self):
         """(name, layout, arrays) of everything a product reads."""
@@ -162,6 +175,43 @@ class Seal:
         if changed:
             raise OperatorIntegrityError('The FMM operator changed {}: {}{}.'.format(
                 stage, changed[0], '' if len(changed) == 1 else ' and {} more'.format(len(changed)-1)))
+
+
+# -- a second evaluation of the near field ------------------------------------------
+def recheck(operators, elements, pool, enforce=True):
+    """Compare every stored near coefficient with ``elements``, a ``Quadrature`` of its own.
+
+    The operators share a tree. The largest difference counts, relative to the scales of its
+    row and column. A few leaves are evaluated at a time, so little memory is added.
+    """
+    started, tree = time.perf_counter(), operators[0].tree
+    # The scales, brought to the order of the tree. They come from the stored blocks: a
+    # coefficient that is far too large hides nothing but itself, and it stands out.
+    scales = [(s.row[tree.order], s.column[tree.order]) for s in (f.scales() for f in operators)]
+    stored = {a: (ranges, [f.near[i][2] for f in operators]) for i, (a, ranges, _) in enumerate(operators[0].near)}
+    leaves, worst = sorted(stored, key=lambda a: tree.start[a]), np.zeros(len(operators))
+
+    def difference(item):
+        a, ranges, blocks = item
+        known, mine = stored[a]
+        if known != ranges:
+            return np.full(len(operators), np.inf)
+        s, e, found = int(tree.start[a]), int(tree.stop[a]), []
+        for block, value, (row, column) in zip(mine, blocks, scales):
+            size = abs(block-value)/row[s:e, None]
+            size /= np.concatenate([column[p:q] for p, q in ranges])
+            found.append(size.max())
+        return np.array(found)
+    bytes_ = np.cumsum([sum(b.nbytes for b in stored[a][1]) for a in leaves])
+    for part in np.split(leaves, np.searchsorted(bytes_, np.arange(CHUNK, bytes_[-1], CHUNK))):
+        for found in pool.map(difference, elements.near_rows(pool, leaves=part)) if len(part) else ():
+            worst = np.maximum(worst, found)            # keeps a NaN, which fails the limit below
+    seconds = (time.perf_counter()-started)/len(operators)
+    for f, value in zip(operators, worst):
+        f.near_error, f.near_check_seconds = float(value), seconds
+        if enforce and not value <= NEAR_LIMIT:
+            raise np.linalg.LinAlgError('A near coefficient of the FMM operator differs from its second evaluation '
+                                        'by {:.1e} of its row and column.'.format(value))
 
 
 # -- comparison with exact coefficients ---------------------------------------------

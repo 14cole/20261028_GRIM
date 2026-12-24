@@ -2,7 +2,9 @@
 
 A study of GHOST's 2-D meshes at sharp corners. The rules are replaced inside the study's own process only.
 
-**Status: GHOST now uses the result.** The section [What GHOST does now](#what-ghost-does-now) describes the change and its validation. The other sections were written before the change, so "today" there means the older grading.
+**Status: changes requested.** The change is on this branch, not in `main`. Its [review](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/UPD-032/README.md) confirms the better accuracy and found two weak spots: metal that meets a magnetic layer, where the condition number can pass GHOST's limit, and tapered impedances. GHOST's stock airfoil is affected as well: it is refused [at 8 and 10 GHz](../fmm_backend/OPTIMIZATION.md#a-warning-the-new-corner-panels-are-not-ready). Below, "GHOST now" means this branch.
+
+The section [What GHOST does now](#what-ghost-does-now) describes the change and its validation. The other sections were written before the change, so "today" there means the older grading.
 
 ## Answer
 

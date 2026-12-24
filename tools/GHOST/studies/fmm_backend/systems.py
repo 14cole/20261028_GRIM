@@ -73,7 +73,18 @@ def geometry(name):
     if name == 'airfoil':
         snapshot, directory = load_geometry_snapshot(str(ROOT/'ghost_backend/airfoil.geo'), {})
         return snapshot, directory, 'inches', 5.9*.0254
+    corners = _corner_study()
+    if name in corners.SHAPES:          # its sharp bodies, sheets and tapered impedances
+        return (*corners.load(name), 1.)
     raise ValueError('Unknown study geometry: ' + name)
+
+
+def _corner_study():
+    folder = str(Path(__file__).resolve().parents[1]/'corner_grading')
+    if folder not in sys.path:
+        sys.path.append(folder)
+    import corners
+    return corners
 
 
 class _Captured(Exception):
