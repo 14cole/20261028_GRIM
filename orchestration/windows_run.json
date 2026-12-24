@@ -1,10 +1,14 @@
 {
  "suite": {"include": [
-  {"version": "UPD-032", "part": "tests"},
-  {"version": "UPD-032", "part": "probes"}
+  {"version": "UPD-028,UPD-033,UPD-034,UPD-036,UPD-035", "part": "tests"},
+  {"version": "UPD-028,UPD-033,UPD-034,UPD-036,UPD-035", "part": "probes"}
  ]},
- "ghost": {"version": ["UPD-032"]},
- "random": {"version": []},
- "scripts": [],
+ "ghost": {"version": []},
+ "random": {"version": ["UPD-028,UPD-033,UPD-034,UPD-036,UPD-035"], "seed": [111, 112]},
+ "scripts": [
+  {"version": "UPD-028,UPD-033,UPD-034,UPD-036,UPD-035", "script": "UPD-024_to_028/assembly_panel.py"},
+  {"version": "UPD-028,UPD-033,UPD-034,UPD-036,UPD-035", "script": "UPD-024_to_028/panel_sizes.py"},
+  {"version": "UPD-028,UPD-033,UPD-034,UPD-036,UPD-035", "script": "UPD-024_to_028/plotting_points.py"}
+ ],
  "only": ""
 }

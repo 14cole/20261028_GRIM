@@ -103,7 +103,7 @@ def parse(body):
     kind = words[0].split()[0].upper().strip(':') if words and words[0] else ''
     found, key = {}, None
     for line in lines[1:] if words else []:
-        match = re.match(r'\s*\**(' + '|'.join(map(re.escape, KEYS)) + r')\**\s*:\**\s*(.*)', line)
+        match = re.match(r'\s*\**(' + '|'.join(map(re.escape, KEYS)) + r')s?\**\s*:\**\s*(.*)', line)
         if match:
             key = match.group(1)
             found[key] = match.group(2)
@@ -130,10 +130,11 @@ def take(state, number, title, revises=None):
         state['enrolled'] = [e for e in state['enrolled'] if e['branch'] != entry['branch']] + [entry]
         print('enrolled', entry['session'], 'on', entry['branch'])
     elif kind == 'SUBMIT' or (kind == 'REVISE' and revises):
-        branch, sha = data['Branch'].split()[0].strip('`'), re.search(r'\b[0-9a-f]{40}\b', data['Commit'].lower())
+        # Of several commits on the line itself, the last one holds them all.
+        branch, sha = data['Branch'].split()[0].strip('`'), re.findall(r'\b[0-9a-f]{40}\b', data['Commit'].splitlines()[0].lower())
         if not sha:
             raise SystemExit(f"no full 40-character commit ID in {data['Commit']!r}")
-        sha = sha.group()
+        sha = sha[-1]
         head = json.loads(gh(f'repos/{repo}/branches/{branch}'))['commit']['sha']
         on_branch = json.loads(gh(f'repos/{repo}/compare/{sha}...{head}'))['status'] in ('identical', 'ahead')
         gap = json.loads(gh(f'repos/{repo}/compare/main...{sha}'))
