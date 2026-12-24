@@ -1,7 +1,7 @@
 # Checks of submitted updates on the platform the suite is made for.
 # Lives only on the orchestration branch. It runs when orchestration/windows_run.json changes, and that file
 # names the versions and the parts to run, and with "only" single test files. The version names are explained in
-# orchestration/checks/checkout.py.
+# orchestration/checks/checkout.py. "python" and "swap" (packages to install over the pinned ones) are optional.
 name: Orchestration checks on Windows
 on:
   push:
@@ -29,7 +29,7 @@ jobs:
   suite:
     # Python 3.11 and the pinned packages, as requirements.txt describes the supported setup.
     needs: plan
-    name: ${{ matrix.version }}, ${{ matrix.part }}
+    name: ${{ matrix.version }}, ${{ matrix.part }} ${{ matrix.python }} ${{ matrix.swap }}
     runs-on: windows-2022
     timeout-minutes: 45
     strategy:
@@ -42,17 +42,19 @@ jobs:
           persist-credentials: false
       - uses: actions/setup-python@v5
         with:
-          python-version: '3.11'
+          python-version: ${{ matrix.python || '3.11' }}
           architecture: x64
           cache: pip
           cache-dependency-path: requirements.txt
       - run: python orchestration/checks/checkout.py ../version ${{ matrix.version }}
       - run: python -m pip install --quiet -r ../version/requirements.txt
+      - if: matrix.swap
+        run: python -m pip install --quiet ${{ matrix.swap }}
       - run: python orchestration/checks/run.py ../version results --${{ matrix.part }} --only=${{ needs.plan.outputs.only }}
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: ${{ matrix.version }}_${{ matrix.part }}
+          name: ${{ matrix.version }}${{ matrix.python }}${{ matrix.swap }}_${{ matrix.part }}
           path: results
           retention-days: 14
 
