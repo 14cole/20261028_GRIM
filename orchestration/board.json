@@ -3,11 +3,11 @@
   "owner": "14cole",
   "issue": 81,
   "orchestrator": "session_01YC27BySNZF5STHbhBWsmgS",
-  "updated": "2026-12-24 05:14 UTC",
-  "published": "b1efe8dbc3c54fcc143da06cb4e4549655e98c7f12786a3ad4747b1dbc45ebf5",
+  "updated": "2026-12-24 05:38 UTC",
+  "published": "fa02d9dca9cf8e3abdd37cb0396b33811a5e926e80a9fe79ed5a2740c03539f8",
   "main": {
-    "sha": "d5d82b68afb711f99cde955ddc565a934ed362c7",
-    "checks": "All tests pass on it, on Windows and Linux. So do 12 checks with independent answers, one for each tab and solver and one that follows data from FREDDY to a slide. **Two open faults, both older than these updates:** on Windows, opening a file can crash the program after **Undo Delete** was used in the dataset table. And the window can **freeze** when a background job ends ([cause, proof and fix](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/window_freeze/README.md)). Plotting, Assembly and PPT are asked to fix their parts. The GHOST tab has no session yet."
+    "sha": "55f2e7c6f95db751e145460301a8439876401bf9",
+    "checks": "All tests pass on it, on Windows and Linux. So do 13 checks with independent answers, one for each tab and solver and one that follows data from FREDDY to a slide. **One open fault, older than these updates:** the window can **freeze or crash** when an Assembly build or a GHOST solve ends ([cause, proof and fix](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/window_freeze/README.md)). For dataset jobs and PPT exports it is fixed. Assembly and the FMM session are asked to fix their parts."
   },
   "owner_questions": [],
   "enrolled": [
@@ -239,11 +239,13 @@
       "title": "Undo Delete no longer leads to a crash",
       "branch": "claude/great-wozniak-0th2pz",
       "sha": "325debcf6befdcc9b8971b60a64bfe6c5048b8bc",
-      "state": "Submitted",
-      "next": "Checking on Windows and Linux",
+      "state": "Merged",
+      "next": "",
       "comment": 8021643023,
       "base": "9031e3af37857db4cd78c330b57722d0f03885a4",
-      "alone": true
+      "alone": true,
+      "merge": "a0b08a4b316d105abaef3ac2b68851905b54a9dd",
+      "merged_on": "2026-12-24"
     },
     {
       "id": "UPD-016",
@@ -252,10 +254,12 @@
       "title": "The window can't freeze when a PPT export ends",
       "branch": "claude/friendly-knuth-08ztft",
       "sha": "381903597544158a596a814a115c798cebacd38c",
-      "state": "Submitted",
-      "next": "Checking on Windows and Linux",
+      "state": "Merged",
+      "next": "",
       "comment": 8021725809,
-      "base": "d5d82b68afb711f99cde955ddc565a934ed362c7"
+      "base": "d5d82b68afb711f99cde955ddc565a934ed362c7",
+      "merge": "55f2e7c6f95db751e145460301a8439876401bf9",
+      "merged_on": "2026-12-24"
     },
     {
       "id": "UPD-017",
@@ -264,11 +268,13 @@
       "title": "The window can't freeze when a dataset job ends",
       "branch": "claude/great-wozniak-0th2pz",
       "sha": "3ad8354aa07143b7867ed03f0fd2ec38ddfbf9b7",
-      "state": "Submitted",
-      "next": "Checking on Windows and Linux",
+      "state": "Merged",
+      "next": "",
       "comment": 8021910586,
       "base": "9031e3af37857db4cd78c330b57722d0f03885a4",
-      "alone": true
+      "alone": true,
+      "merge": "780aa27d7515cfcbfe698a1e7794231842881f39",
+      "merged_on": "2026-12-24"
     }
   ],
   "waiting": [

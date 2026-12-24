@@ -70,3 +70,8 @@ Run a script below with `run.sh CHECKOUT SCRIPT`. Set `PYTHON` to the Python tha
 ## Not checked by anybody
 
 Real measured S-parameter files.
+
+## A freeze during these checks
+
+The hand-off check stopped answering once on Windows, then passed 100 of 100 times, on `main` and with these updates. The
+cause is older than FREDDY's updates and sits in the main window: see [`../window_freeze/README.md`](../window_freeze/README.md).

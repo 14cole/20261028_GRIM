@@ -1,16 +1,20 @@
-# The window can freeze for good when a background job ends
+# The window can freeze or crash when a background job ends
 
-Found on 2026-12-24 while checking FREDDY's corrections. It is on `main`, and no submitted update caused it.
+Found on 2026-12-24 while checking FREDDY's corrections. No submitted update caused it. "`main`" below means the state
+before the fixes.
 
-**What happens.** GRIM sometimes stops answering right after a job such as opening a file, adding datasets, exporting,
-building or solving. It never recovers, so unsaved work is lost. In the real application on Windows, 7 of 18 test windows
-froze within seven minutes:
+**Where it stands:** fixed on `main` for dataset jobs (UPD-017) and PPT exports (UPD-016). Assembly's part comes with its
+open update. The GHOST tab's part is asked for.
 
-| Repeated work | Windows frozen | After |
-|---|---|---|
-| Open a file, add it, delete both | 6 of 6 | 217 to 1,519 rounds |
-| Add two datasets, delete the result | 1 of 6 | 23 rounds |
-| The same with an ISAR image in between | 0 of 6 | |
+**What happens.** Right after a job such as opening a file, adding datasets, exporting, building or solving, GRIM sometimes
+stops answering for good, or it ends with an access violation. Unsaved work is lost either way. This is the real application
+on Windows, where each window repeated small jobs for seven minutes:
+
+| Repeated work | `main`: frozen | `main`: crashed | `main`: finished | With the fix |
+|---|---|---|---|---|
+| Open a file, add it, delete both | 8 of 12 windows | 4 | 0 | 22 of 22 finished |
+| Add two datasets, delete the result | 6 of 12 | 0 | 6 | 19 of 19 finished |
+| The same with an ISAR image in between | 0 of 6 | 0 | 6 | 7 of 7 finished |
 
 **Why.** The job object deletes itself in the thread it ran in: `worker.finished.connect(worker.deleteLater)`. While Qt
 deletes an object, it holds one of the 131 locks that all signal connections share, and notifies the connected `QThread`
