@@ -20,10 +20,12 @@ import re
 import shutil
 import sys
 import tempfile
+import time
 import uuid
+from contextlib import contextmanager
 from dataclasses import asdict, dataclass, field, replace
 from pathlib import Path
-from typing import Any, Callable, Iterable, Literal, Mapping, Protocol, Sequence
+from typing import Any, Callable, Iterable, Iterator, Literal, Mapping, Protocol, Sequence
 
 try:  # pywin32 is intentionally optional outside live Windows export.
     import pythoncom
@@ -1146,8 +1148,14 @@ def _collection_item(collection: Any, index: int) -> Any:
 class PowerPointComBridge:
     """Write a report without taking ownership of a running PowerPoint app."""
 
-    def __init__(self, application_factory: Callable[[], Any] | None = None) -> None:
+    def __init__(
+        self,
+        application_factory: Callable[[], Any] | None = None,
+        *,
+        temporary_parent: str | os.PathLike[str] | None = None,
+    ) -> None:
         self._application_factory = application_factory
+        self._temporary_parent = temporary_parent
 
     @staticmethod
     def _require_com() -> None:
@@ -1195,13 +1203,54 @@ class PowerPointComBridge:
             if com_initialized and pythoncom is not None:
                 pythoncom.CoUninitialize()
 
+    @contextmanager
+    def _template_copy(self, template_path: Path | None) -> Iterator[Path | None]:
+        """Yield GRIM's own copy of the template, and delete it afterwards.
+
+        Asked to open a file that is open already, PowerPoint returns the
+        presentation the user has open, even with ``Untitled`` and ``ReadOnly``.
+        GRIM would then edit and close that one, and unsaved work would be lost.
+        """
+
+        if template_path is None:
+            yield None
+            return
+        source = Path(template_path)
+        if self._temporary_parent is not None:
+            Path(self._temporary_parent).mkdir(parents=True, exist_ok=True)
+        folder = Path(
+            tempfile.mkdtemp(prefix="grim-ppt-template-", dir=self._temporary_parent)
+        ).resolve()
+        try:
+            copy = folder / f"{uuid.uuid4().hex}{source.suffix}"
+            try:
+                shutil.copyfile(source, copy)
+            except OSError as exc:
+                raise RuntimeError(
+                    f"GRIM could not copy the PowerPoint template {source.name}: "
+                    f"{exc.strerror or exc}"
+                ) from exc
+            yield copy
+        finally:
+            # PowerPoint can hold a file for a moment after closing it.
+            for _attempt in range(20):
+                shutil.rmtree(folder, ignore_errors=True)
+                if not folder.exists():
+                    break
+                time.sleep(0.1)
+
     def preflight_template(self, template_path: Path, selectors: Sequence[str]) -> None:
-        """Resolve actual PowerPoint master/layout names on an owned, read-only copy."""
+        """Resolve actual PowerPoint master/layout names on GRIM's own copy."""
+
+        with self._template_copy(template_path) as copy:
+            self._check_layouts(copy, selectors)
+
+    def _check_layouts(self, template_path: Path, selectors: Sequence[str]) -> None:
         application = presentation = None
         initialized = False
         try:
             application, initialized = self._new_application()
-            presentation = self._open_presentation(application, Path(template_path).resolve())
+            presentation = self._open_presentation(application, template_path)
             for selector in selectors:
                 if str(selector).strip():
                     self._find_custom_layout(presentation, str(selector).strip())
@@ -1555,6 +1604,17 @@ class PowerPointComBridge:
     ) -> None:
         """Create one PPTX and close only the presentation created by GRIM."""
 
+        with self._template_copy(template_path) as copy:
+            self._write(plan, rendered_images, output_path, copy, template_layouts)
+
+    def _write(
+        self,
+        plan: PresentationPlan,
+        rendered_images: Mapping[RenderedImageKey, Path],
+        output_path: Path,
+        template_path: Path | None,
+        template_layouts: TemplateLayoutNames | None,
+    ) -> None:
         application = None
         presentation = None
         com_initialized = False
@@ -1684,15 +1744,17 @@ def export_powerpoint_report(
         raise ValueError(
             "Named PowerPoint layouts require a .pptx or .potx template."
         )
-    bridge: PresentationWriter = writer or PowerPointComBridge()
-    preflight = getattr(bridge, "preflight", None)
-    if callable(preflight):
-        preflight()
     temp_parent_path = (
         Path(temporary_parent).expanduser().resolve()
         if temporary_parent is not None
         else None
     )
+    bridge: PresentationWriter = writer or PowerPointComBridge(
+        temporary_parent=temp_parent_path
+    )
+    preflight = getattr(bridge, "preflight", None)
+    if callable(preflight):
+        preflight()
     if temp_parent_path is not None:
         temp_parent_path.mkdir(parents=True, exist_ok=True)
     staging = output.with_name(

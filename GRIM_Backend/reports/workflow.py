@@ -372,8 +372,9 @@ class ReportWorkflowMixin:
             def run(worker):
                 try:
                     result=inspect_template(path,layouts)
+                    from GRIM_Backend.datasets.result_storage import configured_working_folder
                     from GRIM_Backend.reports.report import PowerPointComBridge
-                    bridge=PowerPointComBridge()
+                    bridge=PowerPointComBridge(temporary_parent=configured_working_folder())
                     if path: bridge.preflight_template(Path(path),layouts)
                     else: bridge.preflight()
                     worker.done.emit('PowerPoint is available. '+result)

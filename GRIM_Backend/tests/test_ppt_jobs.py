@@ -69,6 +69,23 @@ class JobObjectTests(unittest.TestCase):
         self.assertIsNone(worker(), "the job object must not outlive its job")
         self.assertTrue(self.tab.export_button.isEnabled())
 
+    def test_job_counts_as_running_until_the_window_has_cleared_it(self):
+        self.fail_job = False
+        self.tab.output_edit.setText(os.path.join(self.folder, "report.pptx"))
+        self.assertTrue(self.tab.export_report())
+        self.may_finish.set()
+        self.tab._thread.quit()
+        self.assertTrue(self.tab._thread.wait(10000))
+        # The thread has ended, but the window has not yet handled that.
+        self.assertTrue(self.tab.job_is_running())
+        self.assertFalse(self.tab.export_report())
+        self.assertIn("already running", self.tab.last_error)
+        deadline = time.monotonic() + 10.0
+        while self.tab.job_is_running() and time.monotonic() < deadline:
+            self.app.processEvents()
+        self.assertFalse(self.tab.job_is_running())
+        self.assertEqual(len(self.ran_in), 1)
+
     def test_powerpoint_export(self):
         self.tab.output_edit.setText(os.path.join(self.folder, "report.pptx"))
         self.check(self.tab.export_report)

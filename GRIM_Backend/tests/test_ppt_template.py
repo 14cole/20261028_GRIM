@@ -1,0 +1,233 @@
+"""Check that GRIM leaves a template alone that is open in PowerPoint.
+
+Asked to open a file that is open already, PowerPoint returns the presentation
+the user has open, whatever the other arguments say. The stand-in below does
+the same, so it shows whether GRIM edits, saves or closes the user's work.
+"""
+import os
+from pathlib import Path
+import shutil
+import tempfile
+import time
+from types import SimpleNamespace
+import unittest
+from unittest.mock import patch
+
+os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
+
+import numpy as np
+from PySide6.QtWidgets import QApplication
+
+from GRIM_Backend.datasets import result_storage
+from GRIM_Backend.datasets.grid import RcsGrid
+from GRIM_Backend.reports import report
+from GRIM_Backend.reports.workspace import (
+    DEFAULT_POWERPOINT_TEMPLATE, DatasetCatalogEntry, PptWorkspace)
+
+
+class Items(list):
+    """A PowerPoint collection, which counts from 1."""
+
+    @property
+    def Count(self):
+        return len(self)
+
+    def Item(self, index):
+        return self[index - 1]
+
+
+class Slide:
+    def __init__(self, slides, name):
+        self.slides, self.name, self.Shapes = slides, name, self
+        self.Title = self.shape()
+
+    @staticmethod
+    def shape(*_place):
+        text = SimpleNamespace(Font=SimpleNamespace(Color=SimpleNamespace()), ParagraphFormat=SimpleNamespace())
+        return SimpleNamespace(TextFrame=SimpleNamespace(TextRange=text), ZOrder=lambda order: None)
+
+    AddTextbox = AddPicture = shape
+
+    def Delete(self):
+        self.slides.remove(self)
+
+
+class Slides(Items):
+    def Add(self, index, layout):
+        self.insert(index - 1, Slide(self, "report"))
+        return self[index - 1]
+
+    AddSlide = Add
+
+
+class Presentation:
+    def __init__(self, office, path):
+        self.office, self.path, self.Saved = office, path, 0
+        self.PageSetup = SimpleNamespace(SlideWidth=960.0, SlideHeight=540.0)
+        self.Slides = Slides()
+        self.Slides.extend(Slide(self.Slides, name) for name in ("example 1", "example 2"))
+        layouts = Items(SimpleNamespace(Name=name) for name in office.layouts)
+        master = SimpleNamespace(Name="GRIM Report Master", CustomLayouts=layouts)
+        self.Designs = Items([SimpleNamespace(Name="Design", SlideMaster=master)])
+
+    def SaveAs(self, path, _kind):
+        if self.office.fault:
+            raise OSError(self.office.fault)
+        Path(path).write_text(" ".join(slide.name for slide in self.Slides), encoding="utf-8")
+
+    def Close(self):
+        self.office.file_was_there.append(self.path.is_file())
+        self.office.Presentations.remove(self)
+
+
+class Presentations(Items):
+    def __init__(self, office):
+        super().__init__()
+        self.office = office
+
+    def Open(self, path, **_options):
+        path = Path(path)
+        self.office.opened.append(path)
+        for presentation in self:
+            if os.path.samefile(presentation.path, path):
+                return presentation
+        self.append(Presentation(self.office, path))
+        return self[-1]
+
+
+class PowerPoint:
+    layouts = ("GRIM Azimuth 3x2", "GRIM Frequency Sweep")
+
+    def __init__(self):
+        self.opened, self.file_was_there, self.fault = [], [], ""
+        self.Presentations = Presentations(self)
+
+
+class OpenTemplateTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.app = QApplication.instance() or QApplication([])
+
+    def setUp(self):
+        folder = tempfile.TemporaryDirectory()
+        self.addCleanup(folder.cleanup)
+        self.folder = Path(folder.name).resolve()
+        self.scratch = self.folder / "scratch"
+        self.scratch.mkdir()
+        self.template = self.folder / "Team template.pptx"
+        shutil.copyfile(DEFAULT_POWERPOINT_TEMPLATE, self.template)
+        self.before = self.template.read_bytes()
+        self.output = self.folder / "report.pptx"
+        self.office = PowerPoint()
+        for change in (patch.object(tempfile, "tempdir", str(self.scratch)),
+                       patch.object(result_storage, "_WORKING_FOLDER", None),
+                       patch.object(report.PowerPointComBridge, "_new_application", lambda bridge: (self.office, False))):
+            change.start()
+            self.addCleanup(change.stop)
+        # The user has the template open and has added a slide without saving.
+        self.users = self.office.Presentations.Open(self.template)
+        self.users.Slides.append(Slide(self.users.Slides, "unsaved work"))
+        self.office.opened.clear()
+        self.tab = PptWorkspace()
+        self.addCleanup(self.tab.deleteLater)
+        self.addCleanup(self.tab.dispose)
+        azimuths = np.arange(-10.0, 11.0)
+        self.tab.set_dataset_catalog([DatasetCatalogEntry("a", "A", RcsGrid(
+            azimuths, [0.0], [10.0], ["VV"], rcs_power=np.full((21, 1, 1, 1), 0.01)))])
+        self.tab.template_edit.setText(str(self.template))
+        self.tab.output_edit.setText(str(self.output))
+        self.assertTrue(self.tab.build_preview(), self.tab.last_error)
+
+    def run_job(self, start):
+        self.scratch_before = set(self.scratch.iterdir())   # the preview's images
+        start()
+        self.assertTrue(self.tab.job_is_running(), self.tab.last_error)
+        deadline = time.monotonic() + 30.0
+        while self.tab.job_is_running() and time.monotonic() < deadline:
+            self.app.processEvents()
+            time.sleep(0.001)
+        self.assertFalse(self.tab.job_is_running(), "the job did not end")
+
+    def assert_users_template_is_untouched(self):
+        self.assertEqual(list(self.office.Presentations), [self.users],
+                         "only the user's presentation may stay open, and it must")
+        self.assertEqual([slide.name for slide in self.users.Slides], ["example 1", "example 2", "unsaved work"])
+        self.assertEqual(self.users.Saved, 0, "PowerPoint must still ask the user to save")
+        self.assertEqual(self.template.read_bytes(), self.before)
+
+    def assert_copy_was_used(self, parent):
+        self.assertEqual(len(self.office.opened), 1)
+        copy = self.office.opened[0]
+        self.assertTrue(copy.is_relative_to(parent), copy)
+        self.assertEqual(copy.suffix, self.template.suffix)
+        self.assertEqual(self.office.file_was_there, [True], "the copy must stay until PowerPoint has closed it")
+        self.assert_nothing_left_behind(parent)
+
+    def assert_nothing_left_behind(self, parent):
+        self.assertEqual(set(parent.iterdir()) - self.scratch_before, set(), "GRIM must delete its copy")
+
+    def test_check(self):
+        self.run_job(self.tab._check_presentation)
+        self.assertIn("PowerPoint is available.", self.tab.status_label.text())
+        self.assert_users_template_is_untouched()
+        self.assert_copy_was_used(self.scratch)
+
+    def test_check_that_finds_a_fault(self):
+        self.office.layouts = ()
+        self.run_job(self.tab._check_presentation)
+        self.assertIn("PowerPoint export unavailable", self.tab.status_label.text())
+        self.assert_users_template_is_untouched()
+        self.assert_copy_was_used(self.scratch)
+
+    def test_export(self):
+        self.run_job(self.tab.export_report)
+        self.assertIn("PowerPoint report saved", self.tab.status_label.text())
+        self.assertEqual(self.output.read_text(encoding="utf-8"), "report", "the report has only GRIM's slide")
+        self.assert_users_template_is_untouched()
+        self.assert_copy_was_used(self.scratch)
+
+    def test_failed_export(self):
+        self.office.fault = "The disk is full."
+        self.run_job(self.tab.export_report)
+        self.assertIn("The disk is full.", self.tab.last_error)
+        self.assertFalse(self.output.exists())
+        self.assert_users_template_is_untouched()
+        self.assert_copy_was_used(self.scratch)
+
+    def test_copy_follows_the_working_folder(self):
+        for start in (self.tab._check_presentation, self.tab.export_report):
+            with self.subTest(start.__name__):
+                self.office.opened.clear()
+                self.office.file_was_there.clear()
+                chosen = self.folder / start.__name__
+                with patch.object(result_storage, "_WORKING_FOLDER", str(chosen)):
+                    self.run_job(start)
+                self.assert_users_template_is_untouched()
+                self.assert_copy_was_used(chosen)
+
+    def test_unreadable_template(self):
+        with patch.object(report.shutil, "copyfile", side_effect=PermissionError(13, "Permission denied")):
+            self.run_job(self.tab.export_report)
+        self.assertIn("Team template.pptx", self.tab.last_error)
+        self.assertIn("Permission denied", self.tab.last_error)
+        self.assertEqual(self.office.opened, [])
+        self.assert_nothing_left_behind(self.scratch)
+
+    def test_copy_that_powerpoint_releases_late(self):
+        remove, tries = shutil.rmtree, []
+
+        def held(path, *args, **options):
+            if "template" in Path(path).name:
+                tries.append(path)
+                if len(tries) < 3:
+                    return
+            remove(path, *args, **options)
+
+        with patch.object(report.shutil, "rmtree", held):
+            self.run_job(self.tab._check_presentation)
+        self.assertEqual(len(tries), 3)
+        self.assert_copy_was_used(self.scratch)
+
+
+if __name__ == "__main__":
+    unittest.main()
