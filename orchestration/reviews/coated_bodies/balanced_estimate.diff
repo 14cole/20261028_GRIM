@@ -1,0 +1,16 @@
+diff --git a/tools/GHOST/ghost_backend/twod/formulations/combined_regions.py b/tools/GHOST/ghost_backend/twod/formulations/combined_regions.py
+index 35ea817..2b706d2 100644
+--- a/tools/GHOST/ghost_backend/twod/formulations/combined_regions.py
++++ b/tools/GHOST/ghost_backend/twod/formulations/combined_regions.py
+@@ -494,7 +494,10 @@ CONDITION_BALANCE_ITERATIONS = 50
+ 
+ def condition_balance_blocks(layout):
+     """Contiguous DOF block starts for the balanced condition estimate, or None."""
+-    if not layout.get('combined_junctions'):
++    couplings = layout.get('combined_couplings') or {}
++    protected = couplings and all((mi, rid) in couplings
++                                  for rid, indices in layout['region_ifaces'].items() for mi in indices)
++    if not layout.get('combined_junctions') and not protected:
+         return None
+     return np.asarray(sorted(offset for offset, _ in layout['dof_map'].values()), int)
+ 

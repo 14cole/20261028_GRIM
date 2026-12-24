@@ -1,12 +1,13 @@
 {
  "suite": {"include": [
-  {"version": "UPD-028,UPD-033,UPD-034,UPD-035,UPD-037,UPD-036", "part": "tests"},
-  {"version": "UPD-028,UPD-033,UPD-034,UPD-035,UPD-037,UPD-036", "part": "probes"}
+  {"version": "UPD-038", "part": "tests"},
+  {"version": "UPD-038", "part": "probes"}
  ]},
  "ghost": {"version": []},
- "random": {"version": ["UPD-028,UPD-033,UPD-034,UPD-035,UPD-037,UPD-036"], "seed": [121, 122]},
+ "random": {"version": ["UPD-038"], "seed": [131, 132]},
  "scripts": [
-  {"version": "UPD-028,UPD-033,UPD-034,UPD-035,UPD-037,UPD-036", "script": "UPD-024_to_028/plotting_points.py"}
+  {"version": "UPD-038", "script": "UPD-009_to_012/cylinder_four_sides.py"},
+  {"version": "UPD-038", "script": "UPD-009_to_012/range_direction.py"}
  ],
  "only": ""
 }

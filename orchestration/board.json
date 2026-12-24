@@ -3,11 +3,11 @@
   "owner": "14cole",
   "issue": 81,
   "orchestrator": "session_01YC27BySNZF5STHbhBWsmgS",
-  "updated": "2026-12-24 17:55 UTC",
-  "published": "4be599542d2ffdbf956a9da14eef24b76c26a1b44548151075b23ae8fb39e44c",
+  "updated": "2026-12-24 18:23 UTC",
+  "published": "db0ea0bf31b7badee5e130146dce1ec2339422c4cb33f600a4930e4226a15b8c",
   "main": {
     "sha": "0ad6f8c3a194cfa315043cd97b6eebb134ab7a3d",
-    "checks": "All tests pass on it, on Windows and Linux, and real PowerPoint exports look right. Two older faults are fixed: the window can no longer **freeze or crash** when a background job ends ([cause, proof and fix](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/window_freeze/README.md)), and the PPT tab no longer closes a template that is **open in PowerPoint**, which lost its unsaved changes ([details](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/open_template/README.md)). Pan now follows the mouse, and in low windows, such as 1920 x 1080 at 150 percent, axis labels and the last row of Assembly's parts list stay visible. **Known:** GHOST 2-D refuses metal bodies that are coated all around with magnetic absorber as soon as they are a few wavelengths large, although their results are right ([details](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/coated_bodies/README.md)). Azimuth vs. Downrange draws GHOST 2-D data mirrored compared with all other data, with ISAR and with the Time Gate ([this and three smaller points](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/UPD-009_to_012/README.md#already-on-main-for-a-later-update))."
+    "checks": "All tests pass on it, on Windows and Linux, and real PowerPoint exports look right. Two older faults are fixed: the window can no longer **freeze or crash** when a background job ends ([cause, proof and fix](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/window_freeze/README.md)), and the PPT tab no longer closes a template that is **open in PowerPoint**, which lost its unsaved changes ([details](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/open_template/README.md)). Pan now follows the mouse, and in low windows, such as 1920 x 1080 at 150 percent, axis labels and the last row of Assembly's parts list stay visible. **Known:** GHOST 2-D refuses metal bodies that are coated all around with magnetic absorber as soon as they are a few wavelengths large, although their results are right: GHOST overestimates their condition number ([reason and tried remedy](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/coated_bodies/README.md)). Azimuth vs. Downrange draws GHOST 2-D data mirrored compared with all other data, with ISAR and with the Time Gate ([this and three smaller points](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/UPD-009_to_012/README.md#already-on-main-for-a-later-update))."
   },
   "owner_questions": [],
   "enrolled": [
@@ -572,6 +572,18 @@
       "base": "664eb9c1bb713f7096876ce806b8a9309183c20c",
       "merge": "1cbed21157e0edd4e9dc58b77d4cfb0929070f82",
       "merged_on": "2026-12-24"
+    },
+    {
+      "id": "UPD-038",
+      "area": "Plotting, ISAR",
+      "session": "Plotting tab, session_01YC27Bxm8eTarVBMckuqH9H",
+      "title": "Azimuth vs. Downrange: GHOST 2-D files get the range direction of all other data",
+      "branch": "claude/great-wozniak-0th2pz",
+      "sha": "a983783bb8d1ab5259211dcdece3d782d08045fc",
+      "state": "In review",
+      "next": "Checks on Linux and Windows",
+      "comment": 8042248443,
+      "base": "0ad6f8c3a194cfa315043cd97b6eebb134ab7a3d"
     }
   ],
   "waiting": [
@@ -648,7 +660,8 @@
     8038601004,
     8038617797,
     8038717593,
-    8039473224
+    8039473224,
+    8042248443
   ],
   "owner_decisions": [
     "UPD-002: FREDDY refuses oblique TE through a magnetic directional layer and explains why (2026-12-23).",
@@ -657,7 +670,7 @@
     "UPD-014: the separate Wing / fin section expansion tool goes, because wings are now parts of the vehicle (2026-12-24).",
     "UPD-013: GHOST's body-of-revolution solver keeps the wider azimuth rule, −180 to 180 as well as 0 to 360 (2026-12-24).",
     "UPD-025: the Plotting session may fix the dataset job that can lose its result (answered in that session, 2026-12-24).",
-    "GHOST 2-D: the limit of 1e6 for the condition number may be raised, so that bodies coated with magnetic absorber get their result (2026-12-24).",
+    "GHOST 2-D: the limit of 1e6 for the condition number may be raised, so that bodies coated with magnetic absorber get their result (2026-12-24). Not needed so far: the number itself is overestimated, and the limit stops wrong results elsewhere.",
     "Plotting: Azimuth vs. Downrange may turn the range axis of GHOST 2-D files, so that it agrees with all other data, with ISAR and with the Time Gate (2026-12-24)."
   ]
 }
