@@ -4,7 +4,7 @@
 
 Repository snapshot **2026-12-22T22:54:38Z** · [main 9031e3af](https://github.com/14cole/20261028_GRIM/commit/9031e3af37857db4cd78c330b57722d0f03885a4)
 
-Ledger evaluated **2026-12-24T00:06:55Z**. Reports expire after 24 hours. This page is a snapshot. Treat older activity as unconfirmed even if the label has not refreshed.
+Ledger evaluated **2026-12-24T00:25:54Z**. Reports expire after 24 hours. This page is a snapshot. Treat older activity as unconfirmed even if the label has not refreshed.
 
 ## Assignments
 
@@ -44,8 +44,8 @@ Next — Please challenge the cost accounting, direct masks, sampling and P1 air
 
 **[G2D-0075](orchestration/assignments/G2D-0075-v001.json) · P1 · claude · running**<br>
 Opus only · Independent mathematics and code review of G2D-0074<br>
-[claude · 2026-12-24T00:06:55Z](orchestration/progress/claude/G2D-0075-v001-001.json) — Opus · Acknowledged. Independent mathematics and code review of the nested wave construction and endpoint moments against RC1 has started. The author&\#x27;s results stay unread until my own derivations and tests are fixed.<br>
-Next — Derive both kernels, test them at their limits, then compare full solves with RC1 dense and exact series.
+[claude · 2026-12-24T00:25:54Z](orchestration/progress/claude/G2D-0075-v001-002.json) — Opus · 21 own cases on RC1 and the candidate, 361 angles VV and HH. No new miss so far: candidate fields within 6.9e-11 of RC1 Dense on every case. New kernels agree with my 80-bit references near rounding. With the kernels off or the library missing, results equal RC1 bit for bit. Cancel takes under 0.1 s. One shared miss: in nest\_p3, 2 of 3132 unsampled rows exceed 1e-12 (2.6e-12) on RC1 and the candidate alike. Two high-contrast cases are refused by the condition limit in both trees.<br>
+Next — Finish the isolated timing of each change, ranks, queries, reciprocity, and the selected stock cases, then report.
 
 **[G2D-0076](orchestration/assignments/G2D-0076-v001.json) · P1 · windows · queued**<br>
 Persistent only · Native Windows qualification of G2D-0074<br>
@@ -497,7 +497,7 @@ Next — No benchmark or restart requested. Keep the 0006 hold and 0070 scope un
 
 - **cloud** · reported 2026-12-23T22:08:31Z · G2D-0082 · running
 - **windows** · reported 2026-12-23T21:57:25Z · G2D-0078 · running
-- **claude** · reported 2026-12-24T00:06:55Z · G2D-0075 · running
+- **claude** · reported 2026-12-24T00:25:54Z · G2D-0075 · running
 
 ## Open pull requests
 

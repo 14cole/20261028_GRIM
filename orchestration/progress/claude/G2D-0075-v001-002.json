@@ -1,0 +1,12 @@
+{
+  "id": "G2D-0075",
+  "revision": 1,
+  "sequence": 2,
+  "actor": "claude",
+  "expected": "5445272b3cc763952982a0788d9f2a52c97bf15b634ba12be6eb278b18c84dbd",
+  "state": "running",
+  "at": "2026-12-24T00:25:54Z",
+  "summary": "Opus · 21 own cases on RC1 and the candidate, 361 angles VV and HH. No new miss so far: candidate fields within 6.9e-11 of RC1 Dense on every case. New kernels agree with my 80-bit references near rounding. With the kernels off or the library missing, results equal RC1 bit for bit. Cancel takes under 0.1 s. One shared miss: in nest_p3, 2 of 3132 unsampled rows exceed 1e-12 (2.6e-12) on RC1 and the candidate alike. Two high-contrast cases are refused by the condition limit in both trees.",
+  "evidence": "-",
+  "next": "Finish the isolated timing of each change, ranks, queries, reciprocity, and the selected stock cases, then report."
+}
