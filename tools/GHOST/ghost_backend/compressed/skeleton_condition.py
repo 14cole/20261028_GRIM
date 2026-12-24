@@ -95,16 +95,18 @@ class ConditionNumber:
     def _weights(self):
         """How many unknowns every tracer (row) stands for in the column of |A^-1| of every tracer.
 
-        The inverse has a sharp peak around the unknown of the column. A tracer in it would
-        stand for far too many, so those within a panel length share the unknowns there.
+        The inverse has a sharp peak around the unknown of the column. A tracer in it could
+        stand for far too many, so those within a panel length stand for no more than there are.
         """
         solver, mine = self.solver, self.solver.tracers
         xy, reach, weight = solver.xy, solver.length[mine], solver.weight
         close = np.hypot(*(xy[mine][:, None]-xy[mine]).transpose(2, 0, 1)) <= reach
+        np.fill_diagonal(close, False)
         there = np.array([cKDTree(xy[start:start+size]).query_ball_point(xy[mine], reach, return_length=True)
                           for start, size in zip(self.starts, self.sizes)])
-        share = (there/np.maximum(self._sums(mine, close), 1))[self.block[mine]]
-        out = np.where(close, np.minimum(share, weight), weight)
+        there[self.block[mine], np.arange(len(mine))] -= 1      # itself
+        known = self._sums(mine, close*weight)
+        out = weight*np.where(close, np.minimum(there/np.where(known > 0, known, 1), 1)[self.block[mine]], 1)
         np.fill_diagonal(out, 1)
         return out
 
@@ -145,11 +147,10 @@ class ConditionNumber:
         size = self._size(np.arange(self.n), top)
         norm = (cols[block[top]]*(rows[block] @ size)/size.max(0)).max()
 
-        single = len(self.sizes) == 1
-        weight = np.where(np.eye(len(mine), dtype=bool), 1, solver.weight) if single else self._weights()
+        weight = self._weights()
         row, col = solver.unit[self.index][:, mine]
         scaled = weight*np.abs(inverse)*(largest[tracers]/col)[:, None]*(self.row[mine]/row)
-        if single:
+        if len(self.sizes) == 1:
             square = np.abs(inverse)**2
             known, guess = square.sum(0), (weight*square).sum(0)
             found = np.maximum(np.mean(np.abs(sums)**2, axis=0), known)

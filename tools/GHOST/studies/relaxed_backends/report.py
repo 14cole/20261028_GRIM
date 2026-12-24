@@ -216,7 +216,7 @@ def families(title, fuzz):
     print('|---|---:|---:|---:|---:|---:|---:|---:|---:|')
     seeds = {'bodies of all kinds': (0, 10000), 'arrays of small bodies': (10000, 20000), 'uneven panels': (20000, 30000),
              'walls about one panel thick': (30000, 40000), 'weak foam tubes and tiny bodies': (40000, 50000),
-             'fine beside coarse panels': (50000, 10**9)}
+             'fine beside coarse panels': (50000, 60000), 'coarse P2 and P3 meshes': (60000, 10**9)}
     rows_of = {name: [r for r in fuzz if low <= r['seed'] < high and r['frequency'] == 1] for name, (low, high) in seeds.items()}
     rows_of['near a resonance (seed 150)'] = [r for r in fuzz if r['frequency'] != 1]
     for name, rows in rows_of.items():

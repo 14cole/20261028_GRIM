@@ -707,12 +707,13 @@ class SkeletonSolver:
         self._sizes_supported(self.slowest)
         self.points = [[None]*count for _ in range(len(waves)+1)]       # the last one: probes
         self.ports, self.near, self.relation = [None]*count, {}, {}
-        # Tracers: a systematic sample of the unknowns along the tree, kept as ports up
-        # to the top. A part follows panel length, as the many unknowns of a graded
-        # corner carry little of the field; another looks at the corners, ends and
-        # junctions, where the solution and the conditioning are at their worst.
-        # The order is shuffled locally: traces and fluxes alternate along the tree,
-        # and a regular step could pick one kind only.
+        # Tracers: a systematic sample of the unknowns, kept as ports up to the top.
+        # It goes through one kind after the other, each along the tree, so that all
+        # kinds and places have their part: the largest columns of the inverse may all
+        # belong to one kind and a short stretch. A part follows panel length, as the
+        # many unknowns of a graded corner carry little of the field; another looks at
+        # the corners, ends and junctions, where the solution and the conditioning
+        # are at their worst.
         # Up to ``tracers`` unknowns at junctions of three or more panels and pinned ends of
         # sheets are in the sample with certainty: the largest columns of the inverse,
         # which the condition number needs, are there.
@@ -728,10 +729,10 @@ class SkeletonSolver:
             share[~free] = 1
             if free.any():
                 share[free] *= max(count-np.sum(~free), 0)/share[free].sum()
-        shuffled = tree.order[np.argsort(np.arange(self.n)+np.random.default_rng(self.n).random(self.n)*2*self.n/max(count, 1))]
-        reached = np.cumsum(np.minimum(share, 1)[shuffled])
+        ordered = tree.order[np.argsort(self._kinds()[tree.order], kind='stable')]
+        reached = np.cumsum(np.minimum(share, 1)[ordered])
         picks = np.unique(np.searchsorted(reached, np.arange(count)+.5).clip(max=self.n-1))
-        self.tracers = np.sort(shuffled[picks])
+        self.tracers = np.sort(ordered[picks])
         count = len(self.tracers)
         self.weight = 1/share[self.tracers][:, None]
         self.tracer = np.zeros(self.n, bool); self.tracer[self.tracers] = True
@@ -742,6 +743,14 @@ class SkeletonSolver:
         self.unit = [np.ones((2, self.n)) for _ in self.sources]
         self.stats = dict(near_coefficients=0, ports={}, final=0, seconds={})
         self.rounding = []          # backward errors of the eliminations
+
+    def _kinds(self):
+        """A number for every unknown: its kind is the media it acts in, as trace or flux, and the count of its panels."""
+        rows = [self.active]
+        for f in (f for media in self.media for m in media for f in (m.row, m.col)):
+            owner = np.repeat(self.identity, np.diff(f['ptr']))
+            rows.append([np.bincount(owner, x, self.n) for x in (None, f['a'] != 0, f['b'] != 0)])
+        return np.unique(np.vstack(rows), axis=1, return_inverse=True)[1].ravel()
 
     def _singular_places(self):
         """Masks of the active unknowns beside corners, open ends and junctions of the panels, and of those on junctions."""
@@ -782,7 +791,7 @@ class SkeletonSolver:
         beside = sum(kd.query_ball_point(self.xy, x*longest, return_length=True) for x in (.25, .5, .75, 1.))
         beside *= self.active.all(0)
         found = np.argsort(-beside, kind='stable')[:most]
-        return found[beside[found] > 4*np.median(beside)]
+        return found[beside[found] > 2.5*np.median(beside)]
 
     # ---- near coupling ----------------------------------------------------
     def _near_pairs(self, near, leaf, space):

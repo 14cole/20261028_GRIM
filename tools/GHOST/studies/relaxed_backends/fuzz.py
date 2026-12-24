@@ -12,8 +12,10 @@ bodies instead, some beside a larger one, seeds from 20000 on bodies whose
 sides have stretches of panels up to 40 times shorter than their neighbours,
 seeds from 30000 on skins, shells, slots and bars about one panel thick,
 seeds from 40000 on scatterers so weak that rounding counts: thin foam tubes and
-tiny bodies, and seeds from 50000 on bodies close together whose panels differ
-in length up to a few hundred times, where the condition number is the worst.
+tiny bodies, seeds from 50000 on bodies close together whose panels differ
+in length up to a few hundred times, where the condition number is the worst,
+and seeds from 60000 on coats, shells and other bodies on the coarse meshes of
+P2 or P3 elements that the default workflow begins with.
 ``--frequency`` solves the scene at another frequency than the 1 GHz it is
 drawn for. ``--any-condition`` lifts the limit of the condition number, so that
 the skeleton solver keeps the scenes with large ones. Scenes that ``--out``
@@ -61,8 +63,16 @@ def widened(points, distance):
     return np.array(out)
 
 
+def coarsening(seed):
+    """How many times longer the panels are than those of the usual mesh, or None for that mesh."""
+    return None if seed < 60000 else float(np.random.default_rng([seed, 1]).choice([4, 8]))
+
+
 def geometry(seed):
-    """(.geo text, description) of one random problem."""
+    """(.geo text, description, degree of the elements) of one random problem."""
+    if seed >= 60000 and seed % 2:
+        text, words, _ = geometry(seed-60000)
+        return text, words, 2+seed//2 % 2
     rng = np.random.default_rng(seed)
     segments, impedances, dielectrics, words = [], [], [], []
 
@@ -80,7 +90,20 @@ def geometry(seed):
         impedances.append('%d constant %.6g %.6g 0 0' % (flag, 10**rng.uniform(-1, 3), rng.uniform(-200, 200)))
         return flag
 
-    if seed >= 50000:
+    if seed >= 60000:
+        # Up to four contours, one inside the other.
+        layers, size = int(rng.integers(1, 4)), rng.uniform(.3, 5., 2)*[1., rng.choice([1., .3])]
+        gaps, core = 10**rng.uniform(-2., -.3, layers), rng.choice(['conductor', 'dielectric', 'air'])
+        flags = [dielectric() for _ in range(layers+(core == 'dielectric'))]
+        if core == 'air':
+            flags.append(len(dielectrics)+1); dielectrics.append('%d 1 0 1 0' % flags[-1])
+        for i in range(layers+1):
+            corners = np.array([[-1, -1], [-1, 1], [1, 1], [1, -1]])*(size/2+gaps[i:].sum())
+            properties = ('3 0 0 %d 0' % flags[0] if i == 0 else
+                          '4 0 0 %d 0' % flags[-1] if i == layers and core == 'conductor' else '5 0 0 %d %d' % (flags[i-1], flags[i]))
+            segments.append(('s%d' % i, int(properties[0]), properties, rows(corners*WAVELENGTH)))
+        words.append('%s of %.1f by %.1f in layers of %s' % (core, *size, ' '.join('%.3f' % x for x in gaps)))
+    elif seed >= 50000:
         # A loose grid of bodies of all sizes; coarse panels face many short ones.
         kind = rng.choice(['conductor', 'impedance', 'dielectric'], p=[.7, .15, .15])
         properties = {'conductor': '2 %d 0 0 0', 'impedance': '2 %%d %d 0 0' % impedance() if kind == 'impedance' else '',
@@ -227,16 +250,18 @@ def geometry(seed):
     for name, kind, properties, body in segments:
         text += 'Segment: %s %d\nproperties: %s\n%s\n\n' % (name, kind, properties, body)
     text += 'IBCS_Resistances:\n%s\n\nDielectrics:\n%s\n' % ('\n'.join(impedances), '\n'.join(dielectrics))
-    return text, '; '.join(words), int(rng.choice([1, 1, 1, 2, 3]))
+    return text, '; '.join(words), 2+seed//2 % 2 if seed >= 60000 else int(rng.choice([1, 1, 1, 2, 3]))
 
 
-def solve(path, method, degree, receivers=None, frequency=FREQUENCY, limits=None):
+def solve(path, method, degree, receivers=None, frequency=FREQUENCY, limits=None, coarser=None):
     from ghost_backend.execution.options import execution_scope
     from ghost_backend.runs.inputs import load_geometry_snapshot
     from ghost_backend.twod.samples import compact_samples
     from ghost_backend.twod.solver import solve_bistatic_rcs_2d, solve_monostatic_rcs_2d
     snapshot, directory = load_geometry_snapshot(str(path), {})
-    options = dict(basis_order=degree, mesh_strategy='global', assembly_threads=1, blas_threads=1,
+    if coarser:
+        snapshot = dict(snapshot, _2d_hp_coarsening=coarser, _2d_hp_refinements={})
+    options = dict(basis_order=degree, mesh_strategy='adaptive' if coarser else 'global', assembly_threads=1, blas_threads=1,
                    factorization='dense' if method == 'dense' else 'compressed', angle_batch_size=64,
                    rhs_compression='auto', dense_residual_storage='memory')
     os.environ['GHOST_COMPRESSED_FORMAT'] = 'skeleton' if method == 'skeleton' else 'hmatrix'
@@ -288,10 +313,10 @@ def main():
             path = Path(folder)/'fuzz.geo'
             path.write_text(text)
             family = seed//10000
-            receivers = (np.arange(0., 360., 1.).tolist() if family == 4 else None if seed % 4 else
+            receivers = (np.arange(0., 360., 1.).tolist() if family == 4 else None if seed % 4 or family == 6 else
                          np.arange(0., 360., 5.).tolist() if family == 3 else [0., 33., 90., 187.])
             try:
-                fields, meta, seconds = solve(path, 'skeleton', degree, receivers, a.frequency, limits)
+                fields, meta, seconds = solve(path, 'skeleton', degree, receivers, a.frequency, limits, coarsening(seed))
                 evidence = [f['compressed'] for f in meta.get('compressed_factors') or []]
                 row.update(bistatic=receivers is not None, dofs=meta['dense_largest_system'],
                            backend=meta['linear_backend'], cpu=round(seconds, 2),
@@ -304,7 +329,8 @@ def main():
                            quality=quality(meta),
                            fallback=[e.get('skeleton_fallback') for e in evidence if e.get('skeleton_fallback')])
                 if row['dofs'] <= a.max_dofs:
-                    reference, meta, row['dense_cpu'] = solve(path, 'dense', degree, receivers, a.frequency, limits)
+                    reference, meta, row['dense_cpu'] = solve(path, 'dense', degree, receivers, a.frequency, limits,
+                                                              coarsening(seed))
                     row['dense_quality'] = quality(meta)
                     row['error_db'] = [decibels(np.abs(f-r), r) for f, r in zip(fields.T, reference.T)]
                     row['error_peak'] = [float(np.abs(f-r).max()/max(np.abs(r).max(), 1e-300))

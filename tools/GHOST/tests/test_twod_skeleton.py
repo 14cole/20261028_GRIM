@@ -58,18 +58,23 @@ def snapshot_of(case):
 
 
 def solve(case, frequency, method, degree=1, receivers=None, condition=False, threads=2, angles=None, strict=False,
-          limits=None, options=(), **environment):
-    """(fields [angle, polarization] or [angle, receiver, polarization], metadata). ``case`` is a name or a scene."""
+          limits=None, options=(), coarser=None, **environment):
+    """(fields [angle, polarization] or [angle, receiver, polarization], metadata). ``case`` is a name or a scene.
+
+    ``coarser``: panels that many times longer than usual, as the default workflow has them for P2 and P3."""
     if '\n' in case:
         snapshot, directory, units = snapshot_of(case), None, 'meters'
     else:
         from benchmark_twod_asymmetric import geometry
         snapshot, directory, _, units = geometry(case)
+    if coarser:
+        snapshot = dict(snapshot, _2d_hp_coarsening=float(coarser), _2d_hp_refinements={})
+        options = dict(options, mesh_strategy='adaptive')
     angles = ANGLES if angles is None else angles
     frequencies = [frequency] if np.isscalar(frequency) else frequency
-    options = dict(basis_order=degree, mesh_strategy='global', assembly_threads=threads, blas_threads=1,
-                   factorization='dense' if method == 'dense' else 'compressed', angle_batch_size=48,
-                   rhs_compression='auto', dense_residual_storage='memory', **dict(options))
+    options = dict(dict(basis_order=degree, mesh_strategy='global', assembly_threads=threads, blas_threads=1,
+                        factorization='dense' if method == 'dense' else 'compressed', angle_batch_size=48,
+                        rhs_compression='auto', dense_residual_storage='memory'), **dict(options))
     environment = dict({'GHOST_2D_MIRROR_LU': '0'}, **environment)
     if method == 'skeleton':
         environment['GHOST_COMPRESSED_FORMAT'] = 'skeleton'
@@ -603,6 +608,33 @@ class Formulations(unittest.TestCase):
             solve('kite3', 1., 'skeleton')
         self.assertEqual(len(made[0]._crowded_places()), 0)     # none where the panels are alike
 
+    def test_condition_on_coarse_meshes(self):
+        # P3 elements on long panels. Under three coats the largest columns of the inverse belong to the outer fluxes
+        # inside the panels, a tenth of the unknowns. No tracer was among them, and the number was five times too small.
+        coats = scene([(p, box(w, w-3)*.299792458) for p, w in (
+            ('3 0 0 1 0', 4.3), ('5 0 0 1 2', 4.2), ('5 0 0 2 3', 4.1), ('4 0 0 3 0', 4.))], (),
+            ['1 4 -.2 1 0', '2 2.5 -.04 1.3 -.02', '3 3 -.1 1 0'])
+        for case, frequency, coarser in ((coats, 1., 4), ('kite3', 1.5, None)):
+            exact = solve(case, frequency, 'dense', 3, condition=True, coarser=coarser)[1]['channel_metadata']
+            change, made = observed()
+            with change, patch.object(skeleton_fields, 'condition_limit', lambda: np.inf):
+                meta = solve(case, frequency, 'skeleton', 3, condition=True, coarser=coarser)[1]
+            self.assertEqual(meta['linear_backend'], 'cpu_skeleton')
+            for channel in ('VV', 'HH'):
+                ratio = meta['channel_metadata'][channel]['condition_est_max']/exact[channel]['condition_est_max']
+                self.assertTrue(.4 < ratio < 2.5, (frequency, channel, ratio))
+            solver, mine = made[0], made[0].tracers
+            kinds = solver._kinds()
+            count = np.bincount(kinds[mine], minlength=kinds.max()+1)
+            self.assertEqual(len(count), 2 if case == 'kite3' else 14)
+            self.assertGreater((count/np.bincount(kinds)).min(), .4*len(mine)/solver.n)
+            # The tracers around the unknown of a column stand for no more unknowns than there are.
+            weight = solver.numbers[0]._weights()
+            away = np.hypot(*(solver.xy[mine][:, None]-solver.xy[mine]).transpose(2, 0, 1))
+            every = np.hypot(*(solver.xy[:, None]-solver.xy[mine]).transpose(2, 0, 1))
+            around = np.sum(np.where(away <= solver.length[mine], weight, 0), axis=0)
+            self.assertTrue(np.all(around <= np.sum(every <= solver.length[mine], axis=0)+1e-9))
+
     def test_condition_of_a_coated_airfoil(self):
         # Eight blocks of 2 to 700 unknowns whose coefficients differ by many orders. The largest entry of a column
         # can lie in a block across the coat, beyond the leaf and its neighbours, and tracers of two blocks can meet
@@ -887,6 +919,7 @@ class Scenes(unittest.TestCase):
             solve(case, 1., 'skeleton')
         share = np.mean(made[0].tracers < made[0].n//2)
         self.assertTrue(.3 < share < .7, share)
+        self.assertLess(abs(np.diff(np.bincount(made[0]._kinds()[made[0].tracers]))[0]), 3)
 
     def test_edge_on_sheets(self):
         # No load at all at 0 and 180 degrees; the gate must still pass.
