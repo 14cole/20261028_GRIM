@@ -4,6 +4,8 @@ GHOST, SENTRi and the Assembly builder store V toward decreasing elevation;
 GRIM's conic conversion stores it toward increasing elevation. H is the same in
 both, so VV and HH agree, and VH and HV have opposite signs. Two such datasets
 must be brought to one direction before their samples are combined.
+Operations that combine samples channel by channel also match the channels of
+their inputs by name here, because files store them in different orders.
 """
 from __future__ import annotations
 
@@ -182,20 +184,34 @@ def inputs_with_opposite_v(grids, names=None, *, side_by_side=False) -> tuple[st
 
 
 class MatchedInput:
-    """An input of an operation, read block by block in the V direction of the result.
+    """An input of an operation, read block by block the way its result stores samples.
 
     ``grid`` is the input itself. ``labels`` is what the metadata of the result
     derive from: the input, or a grid that declares the changed basis and has
-    no samples. The sign of VH and HV is changed in each block that is read, so
+    no samples. With ``channels``, blocks have the channels in that order. The
+    sign of VH and HV and the order are changed in each block that is read, so
     a changed copy of the whole input is never in memory.
     """
 
-    def __init__(self, grid, basis=None):
+    def __init__(self, grid, basis=None, channels=None):
         self.grid = self.labels = grid
         self._turned = np.zeros(len(grid.polarizations), dtype=bool)
+        self._order = None
         if basis is not None:
             self.labels = _labels_with_basis(grid, basis)
             self._turned[_cross_pol_indices(grid)] = True
+        if channels is not None and not np.array_equal(channels, grid.polarizations):
+            own = grid.polarizations.tolist()
+            self._order = np.array([own.index(channel) for channel in channels])
+            self._turned = self._turned[self._order]
+
+    def _own(self, selection):
+        """Where the input itself stores a block of the result."""
+        return selection if self._order is None else (*selection[:3], self._order[selection[3]])
+
+    def stored(self, selection):
+        """One block of the stored complex samples, in whatever normalization they have."""
+        return self.turned(self.grid._complex[self._own(selection)], selection)
 
     def turned(self, values, selection):
         """One block of the field, or of its real or imaginary part, with the sign changed."""
@@ -214,9 +230,9 @@ class MatchedInput:
         return phase
 
     def reader(self, **options):
-        """The input's bounded complex reader, with the sign changed."""
+        """The input's bounded complex reader, with the sign and the channel order changed."""
         read, *properties = self.grid._bounded_complex_slice_reader(**options)
-        return (lambda selection: self.turned(read(selection), selection), *properties)
+        return (lambda selection: self.turned(read(self._own(selection)), selection), *properties)
 
 
 def _labels_with_basis(grid, basis):
@@ -237,10 +253,15 @@ def _labels_with_basis(grid, basis):
     )
 
 
-def match_cross_pol_signs(grids, *, side_by_side=False) -> list[MatchedInput]:
-    """Read inputs that declare opposite V directions in the first one's basis."""
+def matched_inputs(grids, *, side_by_side=False) -> list[MatchedInput]:
+    """Read all inputs in one V direction, and channel by channel in the order of the first one.
+
+    With ``side_by_side`` the operation places the channels itself, and every
+    input is read in its own order.
+    """
 
     grids = list(grids)
     basis, opposite = inputs_with_opposite_v(grids, side_by_side=side_by_side)
-    return [MatchedInput(grid, basis if index in opposite else None)
+    channels = None if side_by_side else grids[0].polarizations
+    return [MatchedInput(grid, basis if index in opposite else None, channels)
             for index, grid in enumerate(grids)]

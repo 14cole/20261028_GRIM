@@ -11,7 +11,7 @@ from GRIM_Backend.datasets.result_storage import (
     allocate_result, copy_result, select_result, resident_result_bytes, result_storage_mode,
 )
 
-from GRIM_Backend.datasets.cross_pol import canonical_basis, match_cross_pol_signs
+from GRIM_Backend.datasets.cross_pol import canonical_basis, matched_inputs
 from GRIM_Backend.datasets.operations import dataset_operation
 
 from GRIM_Backend.datasets.constants import _ADOPT_CLEAN_ARRAYS_TOKEN, _JOIN_MERGE_BLOCK_CELLS
@@ -173,7 +173,7 @@ class GridCombineMixin:
         grids = cls._ensure_grids(grids)
         if len(grids) > np.iinfo(np.uint32).max:
             raise ValueError("too many input grids for stitch contributor counts")
-        inputs = match_cross_pol_signs(grids, side_by_side=True)
+        inputs = matched_inputs(grids, side_by_side=True)
         sources, grids = grids, [item.labels for item in inputs]
         ref = grids[0]
 
@@ -837,7 +837,7 @@ class GridCombineMixin:
         grids = cls._ensure_grids(grids)
         if overlap not in {"error", "first", "last"}:
             raise ValueError("overlap must be 'error', 'first', or 'last'")
-        inputs = match_cross_pol_signs(grids, side_by_side=True)
+        inputs = matched_inputs(grids, side_by_side=True)
         sources, grids = grids, [item.labels for item in inputs]
         ref = grids[0]
 
@@ -1354,8 +1354,7 @@ class GridCombineMixin:
         for item in inputs:
             az_idx, el_idx, f_idx, p_idx = aligned_indices(item.grid)
             if domain == "raw_field":
-                def read_block(selection, item=item):
-                    return item.turned(item.grid._complex[selection], selection)
+                read_block = item.stored
             else:
                 # The rcs_slice samples, legacy arrays validated once per input.
                 read_block = item.reader()[0]
