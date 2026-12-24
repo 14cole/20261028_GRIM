@@ -906,7 +906,8 @@ if GUI_AVAILABLE:
             self.plot_type_combo.setCurrentIndex(index)
 
         def job_is_running(self) -> bool:
-            return bool(self._thread is not None and self._thread.isRunning())
+            # A job ends when the window has cleared it, not when its thread does.
+            return self._thread is not None
 
         def busy_operation(self) -> str | None:
             return self._active_export_operation if self.job_is_running() else None
@@ -1375,7 +1376,8 @@ if GUI_AVAILABLE:
             self.template_edit.setPlaceholderText("Optional .pptx or .potx template")
             self.template_edit.setToolTip(
                 "Optional widescreen 16:9 .pptx or .potx. GRIM clears example "
-                "slides but retains themes, masters, graphics, and named layouts."
+                "slides but retains themes, masters, graphics, and named layouts. "
+                "A template that is open in PowerPoint is used as last saved."
             )
             if DEFAULT_POWERPOINT_TEMPLATE.is_file():
                 self.template_edit.setText(str(DEFAULT_POWERPOINT_TEMPLATE))

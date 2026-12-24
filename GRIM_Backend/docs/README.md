@@ -1363,6 +1363,8 @@ graphics appear only in the exported PPTX, which should be reviewed before use.
 GRIM will not close while an export is running. Export closes only the temporary
 report presentation created by GRIM; presentations already open in PowerPoint
 and PowerPoint's application-level visibility and alert settings are preserved.
+That includes the template: GRIM works on a temporary copy of the saved file, so
+save your changes to the template before an export that should show them.
 GRIM never issues PowerPoint's application-wide **Quit** command.
 
 To save the report's images separately, select **Build preview**, then
