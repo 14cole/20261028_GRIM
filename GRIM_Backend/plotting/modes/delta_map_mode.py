@@ -318,6 +318,9 @@ def _display(self, result, options):
     self._remove_colorbar()
     self._release_native_plot_samples()
     self.plot_figure.clear()
+    # A color bar made under the layout of Waterfall would refuse this one.
+    self.plot_figure.set_layout_engine("tight", rect=(0, 0.07, 1, 1))
+    self.plot_figure._grim_delta_layout = True
     self.plot_ax = self.plot_figure.add_subplot(111)
     self.plot_axes = None
     self.plot_figure.set_facecolor(self._current_plot_bg())
@@ -333,8 +336,6 @@ def _display(self, result, options):
     if colorbar is not None:
         colorbar.set_label("A - B (dB)", color=self._current_plot_text())
         colorbar.ax.tick_params(colors=self._current_plot_text())
-    self.plot_figure.set_layout_engine("tight", rect=(0, 0.07, 1, 1))
-    self.plot_figure._grim_delta_layout = True
     # Reset physical axis bounds on this new slice; later zoom/pan stays local.
     xe, ye, _ = mesh._grim_rectilinear_data
     for widget, value in ((self.spin_plot_xmin, xe[0]),

@@ -333,6 +333,20 @@ class PlottedDatasets(WindowTestCase):
                     self.settle()
                     self.assertLabelsFit()
 
+    def test_delta_map_after_waterfall(self):
+        self.window.list_freq.selectAll()
+        limits = []
+        for before in ("azimuth_rect", "waterfall"):
+            self.click(before)
+            self.click("delta_map")
+            self.assertIn("Delta Map updated", self.window.status.currentMessage())
+            self.window.plot_canvas.draw()
+            limits.append([ax.get_window_extent().bounds for ax in self.window.plot_figure.axes])
+        self.assertEqual(len(limits[0]), 2)  # The map and its color bar.
+        np.testing.assert_allclose(limits[1], limits[0], atol=1.0)
+        self.click("waterfall")
+        self.assertIn("Waterfall updated", self.window.status.currentMessage())
+
     def test_the_grabbed_point_follows_the_mouse(self):
         window, canvas = self.window, self.window.plot_canvas
         window.plot_figure.set_dpi(100)
