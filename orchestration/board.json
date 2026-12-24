@@ -3,11 +3,11 @@
   "owner": "14cole",
   "issue": 81,
   "orchestrator": "session_01YC27BySNZF5STHbhBWsmgS",
-  "updated": "2026-12-24 22:24 UTC",
-  "published": "88ebc595362346813bdb77d44b7b4188542d14dc9f2f1ce352e8d5258112202b",
+  "updated": "2026-12-24 22:46 UTC",
+  "published": "3ceddc8f975467d1ebbf816e7b6114f399fac734cc1c1a2220188d5584187ed5",
   "main": {
-    "sha": "0386e2d8ff3d503985d89c0f3e69ab49b32dbee7",
-    "checks": "All tests pass on it, on Windows and Linux, and real PowerPoint exports look right. Two older faults are fixed: the window can no longer **freeze or crash** when a background job ends ([cause, proof and fix](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/window_freeze/README.md)), and the PPT tab no longer closes a template that is **open in PowerPoint**, which lost its unsaved changes ([details](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/open_template/README.md)). Azimuth vs. Downrange now draws GHOST 2-D files with the same range direction as all other data, so **older pictures of these files look mirrored**. Pan now follows the mouse, and in low windows, such as 1920 x 1080 at 150 percent, axis labels and the last row of Assembly's parts list stay visible. GHOST 2-D now gives a result for metal bodies that are **coated all around with a lossy absorber**, which it used to refuse as soon as they were a few wavelengths large ([review](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/UPD-047/README.md)). ISAR now opens at the area that the samples support, VH and HV are right when files store V in opposite directions, and no step of the plot slider is lost ([details](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/plotting_three_points/README.md))."
+    "sha": "799d017839e9c235c6334bdc3736a6e37629902f",
+    "checks": "All tests pass on it, on Windows and Linux, and real PowerPoint exports look right. Two older faults are fixed: the window can no longer **freeze or crash** when a background job ends ([cause, proof and fix](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/window_freeze/README.md)), and the PPT tab no longer closes a template that is **open in PowerPoint**, which lost its unsaved changes ([details](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/open_template/README.md)). Azimuth vs. Downrange now draws GHOST 2-D files with the same range direction as all other data, so **older pictures of these files look mirrored**. Pan now follows the mouse, and in low windows, such as 1920 x 1080 at 150 percent, axis labels and the last row of Assembly's parts list stay visible. GHOST 2-D now gives a result for metal bodies that are **coated all around with a lossy absorber**, which it used to refuse as soon as they were a few wavelengths large ([review](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/UPD-047/README.md)). ISAR now opens at the area that the samples support, VH and HV are right when files store V in opposite directions, and no step of the plot slider is lost ([details](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/plotting_three_points/README.md)). Next to **sharp corners and open ends** GHOST 2-D now uses a finer mesh with about the same number of unknowns, so its results change slightly, by up to 0.4 percent of the peak in the examples, toward the converged solution ([review](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/UPD-032/README.md))."
   },
   "owner_questions": [],
   "enrolled": [
@@ -498,10 +498,12 @@
       "title": "Corner meshing: each panel a fifth of its neighbour next to sharp corners, more accurate with the same number of panels",
       "branch": "claude/elegant-johnson-glw64q",
       "sha": "6af4e10e871ced64ff8cdd1f4cfd43625742bd3a",
-      "state": "In review",
-      "next": "The last correction does what I had tried myself, and 774 meshes agree. Full tests on Linux and Windows on the current `main`, then the merge.",
+      "state": "Merged",
+      "next": "",
       "comment": 8047324862,
-      "base": "25c4c1ba3c4177b3a9356ae21d25836f98369a9b"
+      "base": "25c4c1ba3c4177b3a9356ae21d25836f98369a9b",
+      "merge": "1540be3301d552df0e6a648e5c9984f812459e45",
+      "merged_on": "2026-12-24"
     },
     {
       "id": "UPD-033",
@@ -796,10 +798,12 @@
       "title": "Plots: the axis numbers return to automatic places when the tick step does",
       "branch": "claude/great-wozniak-0th2pz",
       "sha": "0221cce1ff79eeecbbd76a59843d33fabb1acf6c",
-      "state": "In review",
-      "next": "Code read, nothing wrong. My own check in the real window passes: more than 2,000 random steps with every plot, `main` fails it. Tests on Linux and Windows together with UPD-032, then the merge.",
+      "state": "Merged",
+      "next": "",
       "comment": 8047613982,
-      "base": "920e177baf8aee5be2c813849f92cf2c067b11e7"
+      "base": "920e177baf8aee5be2c813849f92cf2c067b11e7",
+      "merge": "2273f503da8b31a93773a03180841dc20f6a4ff5",
+      "merged_on": "2026-12-24"
     },
     {
       "id": "UPD-055",
@@ -808,9 +812,23 @@
       "title": "Plots: the numbers of a color bar return to automatic places with its tick spacing",
       "branch": "claude/great-wozniak-0th2pz",
       "sha": "2917b1caa42556a1d6f09f10639d5b53e31978a1",
-      "state": "In review",
-      "next": "Code read, nothing wrong. My own check in the real window passes: more than 2,000 random steps with every plot, `main` fails it. Tests on Linux and Windows together with UPD-032, then the merge.",
+      "state": "Merged",
+      "next": "",
       "comment": 8047961300,
+      "base": "920e177baf8aee5be2c813849f92cf2c067b11e7",
+      "merge": "799d017839e9c235c6334bdc3736a6e37629902f",
+      "merged_on": "2026-12-24"
+    },
+    {
+      "id": "UPD-056",
+      "area": "Plotting, ISAR",
+      "session": "Plotting tab, session_01YC27Bxm8eTarVBMckuqH9H",
+      "title": "ISAR tab: a late ISAR image no longer replaces a newer plot",
+      "branch": "claude/great-wozniak-0th2pz",
+      "sha": "0135e9539bcafa1c1254228997cb134ff501c9d7",
+      "state": "In review",
+      "next": "The change is right: with it the picture was always that of the last button, without it wrong in 6 of 25 rounds ([review](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/UPD-056/README.md)). The full test on Linux and Windows is running.",
+      "comment": 8048327842,
       "base": "920e177baf8aee5be2c813849f92cf2c067b11e7"
     }
   ],
@@ -912,7 +930,8 @@
     8047570352,
     8047570602,
     8047613982,
-    8047961300
+    8047961300,
+    8048327842
   ],
   "owner_decisions": [
     "UPD-002: FREDDY refuses oblique TE through a magnetic directional layer and explains why (2026-12-23).",

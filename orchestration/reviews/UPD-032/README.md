@@ -3,7 +3,13 @@
 Next to a sharp corner, an open end or a jump of the impedance, each panel is now a fifth of its neighbour instead of half. Every 2-D result on such a body changes a little.
 The owner agreed to the change on 2026-12-24; the answers are in the record of the session that submitted it.
 
-**Result: the gain is real. The revision `f675aa62` solves both points of the first review; one kind of body is left** (next section). The sections after it are the first review, of `1806ba65`.
+**Result: merged on 2026-12-24, as `6af4e10e`.** The gain is real, and every body that `main` solved still gets its result. The sections after the next one are the earlier reviews, of `f675aa62` and `1806ba65`.
+
+## The merged version 6af4e10e
+
+- **A layer that ends where the impedance beside it changes: solved.** Its meshes are the same as with my tried patch in all 774 cases that I compared. On the merged tree `more_layers.py` with 16 such bodies refuses none, with the condition numbers of `main` and errors of 0.03 to 0.97 times those of `main`.
+- **All tests** pass on the merged tree, 70 of 70 files on Linux and on Windows, GHOST's own tests on Windows as well. `contacts.py` gives the same picture on Windows.
+- **Recorded results:** 2,292 as before, 37 changed by at most 0.4 percent of the peak, all of them 2-D bodies with corners or open ends and one field of a wing built from them. Two tests hold new reference values for this reason. The new ones are closer to converged meshes.
 
 ## The revision f675aa62
 
