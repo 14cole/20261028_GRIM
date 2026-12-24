@@ -3,11 +3,11 @@
   "owner": "14cole",
   "issue": 81,
   "orchestrator": "session_01YC27BySNZF5STHbhBWsmgS",
-  "updated": "2026-12-24 06:42 UTC",
-  "published": "90e09c65e0e458ee4e97babbc8ab30ccc2bfeaf3b09e41f0e0df1cb7b6169341",
+  "updated": "2026-12-24 07:05 UTC",
+  "published": "70f393d152f958f74560e410eb68b22a2cb2bf8acc56159bd98fad82f26ec27c",
   "main": {
     "sha": "3c15c655cfc41dcd76d081afa98a7d11c69fd405",
-    "checks": "All tests pass on it, on Windows and Linux. So do 13 checks with independent answers, one for each tab and solver and one that follows data from FREDDY to a slide. The window can no longer **freeze or crash** when a background job ends, a fault older than these updates ([cause, proof and fix](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/window_freeze/README.md)). One small fault is known and older too: a dataset job started in the few milliseconds after another one ends can lose its result. Real PowerPoint and a real display are being tested now."
+    "checks": "All tests pass on it, on Windows and Linux, and real PowerPoint exports look right. The window can no longer **freeze or crash** when a background job ends, a fault older than these updates ([cause, proof and fix](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/window_freeze/README.md)). **Known and still open:** the PPT tab closes a template that is open in PowerPoint, and unsaved changes in it are lost ([details](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/open_template/README.md)). Until UPD-020 is in, save and close the template first. A dataset job started in the few milliseconds after another one ends can lose its result. Every tab on a real display is being tested now."
   },
   "owner_questions": [],
   "enrolled": [
@@ -308,6 +308,30 @@
       "base": "55f2e7c6f95db751e145460301a8439876401bf9",
       "merge": "23fa75edd5a9268925529bc3f1f28eb506f1b953",
       "merged_on": "2026-12-24"
+    },
+    {
+      "id": "UPD-019",
+      "area": "Plotting, ISAR",
+      "session": "Plotting tab, session_01YC27Bxm8eTarVBMckuqH9H",
+      "title": "Crops with a step on long sweeps, and Undo Delete under Mask Cut",
+      "branch": "claude/great-wozniak-0th2pz",
+      "sha": "b7d6a69404e5d677c9025251dca5fa9d715c8b23",
+      "state": "In review",
+      "next": "Tests on Windows and Linux",
+      "comment": 8024052246,
+      "base": "3c15c655cfc41dcd76d081afa98a7d11c69fd405"
+    },
+    {
+      "id": "UPD-020",
+      "area": "PPT",
+      "session": "PPT tab, session_01YC27C1qqFzfQfMrMZYAsyS",
+      "title": "A template open in PowerPoint keeps its unsaved changes",
+      "branch": "claude/friendly-knuth-08ztft",
+      "sha": "cbd8c77aca4ca00dee1ef64e3496f3c2380ffd09",
+      "state": "In review",
+      "next": "Tests, then real PowerPoint on the Windows PC",
+      "comment": 8024237438,
+      "base": "3c15c655cfc41dcd76d081afa98a7d11c69fd405"
     }
   ],
   "waiting": [
@@ -353,7 +377,12 @@
     8022935793,
     8023110833,
     8023417746,
-    8023631163
+    8023631163,
+    8024021530,
+    8024052246,
+    8024202239,
+    8024202615,
+    8024237438
   ],
   "owner_decisions": [
     "UPD-002: FREDDY refuses oblique TE through a magnetic directional layer and explains why (2026-12-23).",

@@ -1,11 +1,14 @@
 The one route into `main` for updates to the GRIM suite: Plotting, ISAR, Assembly, PPT, Python, FREDDY and GHOST. Sessions enroll and submit by commenting on this issue. The orchestrator reviews every update, cross-reviews it against the others, merges it, and is the only one who edits this page.
 
-**main** is [`3c15c655`](https://github.com/14cole/20261028_GRIM/commit/3c15c655cfc41dcd76d081afa98a7d11c69fd405). All tests pass on it, on Windows and Linux. So do 13 checks with independent answers, one for each tab and solver and one that follows data from FREDDY to a slide. The window can no longer **freeze or crash** when a background job ends, a fault older than these updates ([cause, proof and fix](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/window_freeze/README.md)). One small fault is known and older too: a dataset job started in the few milliseconds after another one ends can lose its result. Real PowerPoint and a real display are being tested now.
-Last updated 2026-12-24 06:42 UTC.
+**main** is [`3c15c655`](https://github.com/14cole/20261028_GRIM/commit/3c15c655cfc41dcd76d081afa98a7d11c69fd405). All tests pass on it, on Windows and Linux, and real PowerPoint exports look right. The window can no longer **freeze or crash** when a background job ends, a fault older than these updates ([cause, proof and fix](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/window_freeze/README.md)). **Known and still open:** the PPT tab closes a template that is open in PowerPoint, and unsaved changes in it are lost ([details](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/open_template/README.md)). Until UPD-020 is in, save and close the template first. A dataset job started in the few milliseconds after another one ends can lose its result. Every tab on a real display is being tested now.
+Last updated 2026-12-24 07:05 UTC.
 
 ## Submissions
 
-None in progress.
+| ID | Update | Commit | State | Next |
+|---|---|---|---|---|
+| UPD-019 | **Plotting, ISAR** · Crops with a step on long sweeps, and Undo Delete under Mask Cut | [`b7d6a694`](https://github.com/14cole/20261028_GRIM/commit/b7d6a69404e5d677c9025251dca5fa9d715c8b23) | In review | Tests on Windows and Linux |
+| UPD-020 | **PPT** · A template open in PowerPoint keeps its unsaved changes | [`cbd8c77a`](https://github.com/14cole/20261028_GRIM/commit/cbd8c77aca4ca00dee1ef64e3496f3c2380ffd09) | In review | Tests, then real PowerPoint on the Windows PC |
 
 ## Merged
 

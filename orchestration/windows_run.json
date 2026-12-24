@@ -1,8 +1,9 @@
 {
  "suite": {"include": [
-  {"version": "main", "part": "probes", "only": "shell"}
+  {"version": "all", "part": "tests"},
+  {"version": "all", "part": "probes"}
  ]},
  "ghost": {"version": []},
- "random": {"version": ["main"], "seed": [31, 32, 33, 34]},
+ "random": {"version": ["all"], "seed": [41, 42]},
  "only": ""
 }
