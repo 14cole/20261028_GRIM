@@ -1228,14 +1228,16 @@ class GridAxesMixin:
         def _azimuth_range_indices(indices, bounds, stride):
             """Samples in a periodic interval; strides count from its start."""
             values = np.asarray(self.azimuths, dtype=float)[indices]
+            kept = np.flatnonzero(in_interval(values, *bounds, period, tol=tol, by_position=True))
             order, _angles = interval_order(values, *bounds, period, tol=tol, by_position=True)
-            if stride > 1 and np.any(np.diff(order) < 0) and interval_width(*bounds, period) < period:
-                kept = np.sort(order[::stride])
-                if np.ptp(values) > period + tol:  # a longer sweep passes a direction again
-                    repeats, firsts = repeated_directions(values, period, every_turn=True)
-                    kept = np.union1d(kept, repeats[np.isin(firsts, kept)])
+            if stride > 1 and interval_width(*bounds, period) < period and not np.array_equal(order, kept):
+                chosen = np.sort(order[::stride])
+                if np.ptp(values) > period + tol:  # each pass of a longer sweep keeps the same directions
+                    repeats, firsts = repeated_directions(values[kept], period, every_turn=True)
+                    chosen = np.union1d(chosen, kept[repeats[np.isin(kept[firsts], chosen)]])
+                kept = chosen
             else:
-                kept = np.flatnonzero(in_interval(values, *bounds, period, tol=tol, by_position=True))[::stride]
+                kept = kept[::stride]
             if len(kept):
                 sector = range_text(*bounds, len(kept), str((self.units or {}).get("azimuth", "deg")))
                 for operation in ("axis_crop", "crop_dataset"):
