@@ -4,12 +4,14 @@ from types import SimpleNamespace
 import unittest
 from unittest.mock import patch
 
+from matplotlib.ticker import AutoLocator
 import numpy as np
 from PySide6.QtCore import Qt
 
 from GRIM_Backend.isar.mask_geometry import load_mask, save_mask
 from GRIM_Backend.plotting.modes.isar_mode import form_isar, supported_half_extents
 from GRIM_Backend.scripting.plotting import plot_datasets
+from GRIM_Backend.plotting.spaced_ticks import space_ticks
 from GRIM_Backend.tests.test_isar_formation import C0, dataset
 from GRIM_Backend.ui.mask_cut import QFileDialog, open_mask_cut
 from test_plot_window import WindowTestCase
@@ -163,6 +165,39 @@ class ShownArea(WindowTestCase):
         window.spin_plot_xstep.setValue(0.5)
         self.assertLess(window.plot_axes[1].get_xticks().max(), supported[1, 0])
         assert_fitted()
+
+    def assert_numbers_apart(self, axes):
+        for axis in (axes.xaxis, axes.yaxis):
+            low, high = sorted(axis.get_view_interval())
+            extents = [label.get_window_extent() for place, label in zip(axis.get_majorticklocs(), axis.get_ticklabels())
+                       if low <= place <= high]
+            self.assertTrue(extents)
+            ends = sorted((box.x0, box.x1) if axis is axes.xaxis else (box.y0, box.y1) for box in extents)
+            self.assertTrue(all(left[1] < right[0] for left, right in zip(ends, ends[1:])), ends)
+
+    def test_the_numbers_of_a_narrow_panel_stay_apart(self):
+        azimuth = np.r_[np.arange(-10.0, -4.95, 0.1), np.arange(20.0, 40.1, 0.5)]
+        for size in ((1500, 900), (1100, 700)):
+            self.window.resize(*size)
+            self.settle()
+            self.plot(azimuth)
+            for view in (None, (-0.31, 0.17), (-30.0, 30.0)):
+                with self.subTest(size=size, view=view):
+                    self.window._fit_both()
+                    if view is not None:
+                        self.window.spin_plot_ymin.setValue(view[0])
+                        self.window.spin_plot_ymax.setValue(view[1])
+                    self.window.plot_canvas.draw()
+                    for axes in self.window.plot_axes:
+                        self.assert_numbers_apart(axes)
+        # A wide axis keeps the numbers that Matplotlib chooses.
+        automatic = AutoLocator()
+        wide = self.window.plot_axes[0].figure.add_axes([0.0, 0.0, 1.0, 1.0])
+        self.addCleanup(wide.remove)
+        space_ticks(wide)
+        wide.set(xlim=(-3.0, 3.0))
+        automatic.set_axis(wide.xaxis)
+        np.testing.assert_array_equal(wide.xaxis.get_major_locator()(), automatic())
 
     def test_a_loaded_mask_is_shown_and_its_place_stated(self):
         axes = self.plot(np.linspace(-5.0, 5.0, 101)).axes
