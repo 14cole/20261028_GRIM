@@ -197,9 +197,11 @@ within 30 rounds, and all 4 that only deleted ran for more than 500. `undo_delet
 ## Already on `main`, for a later update
 
 - Accurate PFA shows more cross-range than the data support: a point reads −2 dB at 4 m, −10 at 4.5 m and −27 at 5 m.
-- GHOST 2-D data has opposite range directions in Azimuth vs. Downrange and in ISAR (`az_vs_range_mode.py:387`).
-- Delta Map right after Waterfall, Range/Frequency, Azimuth/Downrange or Compare fails with "Colorbar layout of new layout
-  engine not compatible with old engine". Compare right after Azimuth/Downrange squashes the difference panel.
+- **Azimuth vs. Downrange draws GHOST 2-D data mirrored.** A point 0.6 m nearer to the radar than the origin is drawn at +23.7 in
+  for a GHOST 2-D file, and at -23.7 in for the same field from Assembly, SENTRi or an undeclared file. ISAR draws all three on the
+  same side (`range_direction.py`; `az_vs_range_mode.py`, the line with `native_ghost`).
+- Solved by UPD-033 and 034: Delta Map right after Waterfall failed, and Compare right after Azimuth/Downrange squashed its
+  difference panel.
 - A click on the slider is undone when a repaint comes within 40 ms.
 - A coherent sum of data with opposite V directions gives no message.
 
