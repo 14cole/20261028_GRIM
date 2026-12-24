@@ -379,7 +379,7 @@ class PlottedDatasets(WindowTestCase):
                         "button_release_event", MouseEvent("button_release_event", canvas, *pixel, button=1))
                     self.settle()
                     canvas.draw()
-                    self.assertLess(np.abs(ax.transData.transform(grabbed) - pixel).max(), 5.0)
+                    self.assertLess(np.abs(ax.transData.transform(grabbed) - pixel).max(), 1.0)
                     np.testing.assert_allclose((np.ptp(ax.get_xlim()), np.ptp(ax.get_ylim())), size, rtol=1e-3)
 
     def test_a_large_legend_does_not_squeeze_the_plot(self):
