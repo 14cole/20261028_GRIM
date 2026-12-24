@@ -110,15 +110,19 @@ marked as an estimate in the parts list, in the results, and in every vehicle bu
 from it.
 
 It counts what the bare-metal skin reflects, what bounces between its surfaces, such as
-wing and fuselage, which parts of the body hide others, and sharp edges, where the skin
-turns by more than 30 degrees. Up to six bounces are followed. Against exact solutions of
-bare metal bodies the average level differs by:
+wing and fuselage, which parts of the body hide others, and sharp edges. An edge is where
+the skin turns by more than 30 degrees, or by more than 10 where it does not go on turning
+beside it. Up to six bounces are followed. Against exact solutions of bare metal bodies
+the average level differs by:
 
 | Look | Average difference |
 | --- | --- |
-| Round body: side, tail, and between nose and side | Up to about 0.5 dB |
-| Round body: between side and tail | Up to about 2 dB |
-| Round body: within 30 degrees of the nose | Up to about 3 dB |
+| Round body: side and flat tail | Up to about 0.5 dB |
+| Round body: between nose and side | Up to about 1.5 dB |
+| Round body: between side and tail | Up to about 2.5 dB |
+| Round body: within 30 degrees of a conical nose | Up to about 2 dB |
+| Round body: within 30 degrees of a pointed, curved nose | 3 to 10 dB too low |
+| The same, body pointed at both ends | Up to 30 dB too low |
 | Into a corner, such as wing and fuselage | Up to about 4 dB |
 | Into a hollow tail, 2 to 4 wavelengths wide | Up to about 5 dB |
 
@@ -129,13 +133,14 @@ These are left out, so the real return is higher where they matter:
 
 - Grooves and gaps narrower than about a wavelength. Add those as line features, which
   use their own 2-D solution.
-- Waves that creep or travel along the skin. They matter most nose-on, and for
-  bodies shorter than about 5 wavelengths.
+- Waves that creep or travel along the skin. They matter for bodies shorter than about
+  5 wavelengths, and near the nose and tail of slender, pointed ones, where they are most
+  of the return. Do not judge the nose-on level of such a body by its estimate.
 - Coatings and anything that is not metal.
 
 The mesh must be the whole outer skin, closed, and fine enough that flat triangles
 follow the curved skin. The tab says up to which frequency it is, and whether it has
-holes, under the response file.
+holes, under the response file. A fin without thickness needs both of its sides drawn.
 
 Following the bounces takes most of the time. A mesh of 11,000 triangles needs about a
 minute for 360 looks at two frequencies on four cores, and one of 125,000 about three

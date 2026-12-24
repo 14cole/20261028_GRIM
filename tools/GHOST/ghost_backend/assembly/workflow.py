@@ -4253,7 +4253,7 @@ def prepare_feature_assembly(
         pre_validation_warnings.append(RecordNote(
             f"The body response is an estimate from the mesh {estimate.get('mesh')}, not a "
             f"solver result: bare metal, {bounces_counted(estimate)}. The vehicle is an "
-            "estimate too."))
+            f"estimate too. {estimate.get('limits', '')}".rstrip()))
     if estimate_unchanged and nose_azimuth is not None and not same_body_angle(
             "axis_az_deg", nose_azimuth, 0.0):
         raise ValueError(

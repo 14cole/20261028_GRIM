@@ -26,8 +26,20 @@ SCHEMA = "ghost.assembly.mesh-estimate.v1"
 # One of the keys every GRIM writer keeps, so the assembled vehicle carries it too.
 RECORD_KEY = "component_provenance_json"
 
-# Neighbors that turn by more than this meet in an edge; less is a curved skin.
+# Said wherever an estimate is shown.
+LIMITS = ("Near the nose and tail of a pointed body the real return can be 5 to 10 dB higher, "
+          "and far higher where both ends are pointed.")
+
+# Neighbors that turn by more than this meet in an edge. From the smaller angle on they
+# do where the skin beside them does not keep turning; else they stand for a curve.
 SHARP_EDGE_DEG = 30.0
+CREASE_DEG = 10.0
+# Up to this turn from facet to facet a round body may be meant, drawn with few sides.
+_ROUND_DEG = 50.0
+# A strip of the skin narrower than this share of the body size takes the direction of
+# the skin beside it. CAD exports write triangles with next to no height, whose own
+# direction is rounding noise, and a rounding this small is a sharp edge to the radar.
+_NARROW_STRIP = 1e-4
 # Pieces the skin is cut into where another part of the body may hide it, per
 # body size, and how many of them are traced.
 _PIECES_ACROSS = 80
@@ -64,10 +76,30 @@ def _welded(triangles, extent):
     return corner.reshape(-1, 3)
 
 
+def _stop_if(cancel_check):
+    if cancel_check is not None and cancel_check():
+        raise InterruptedError("Mesh estimate canceled; existing file kept.")
+
+
+def _same_corners(corner):
+    """A number for each set of three corners, and which way round a triangle takes them."""
+    number = np.unique(np.sort(corner, axis=1), axis=0, return_inverse=True)[1].ravel()
+    return number, np.count_nonzero(corner < corner[:, [1, 2, 0]], axis=1) == 2
+
+
+def _drawn_once(corner):
+    """The first of all triangles with the same corners and the same outer side."""
+    number, way = _same_corners(corner)
+    first = np.zeros(len(corner), bool)
+    first[np.unique(2 * number + way, return_index=True)[1]] = True
+    return first
+
+
 def _neighbors(corner):
     """Triangle sides that meet in pairs, and those that meet nothing.
 
-    A side is numbered 3 * triangle + its first corner.
+    A side is numbered 3 * triangle + its first corner. Where a sheet is drawn with both
+    of its sides, four meet, and each side of the sheet goes on in itself.
     """
     begin, end = corner.ravel(), corner[:, [1, 2, 0]].ravel()
     low, high = np.minimum(begin, end), np.maximum(begin, end)
@@ -76,6 +108,16 @@ def _neighbors(corner):
     count = np.diff(start, append=len(order))
     pair = start[count == 2]
     first, second = order[pair], order[pair + 1]
+    four = order[start[count == 4][:, None] + np.arange(4)]
+    if len(four):
+        number = _same_corners(corner)[0][four // 3]
+        by = np.lexsort((begin[four], number), axis=1)
+        four, number = (np.take_along_axis(value, by, axis=1) for value in (four, number))
+        ways = begin[four]
+        four = four[(number[:, 0] == number[:, 1]) & (number[:, 2] == number[:, 3])
+                    & (ways[:, 0] != ways[:, 1]) & (ways[:, 2] != ways[:, 3])]
+        first = np.concatenate([first, four[:, 0], four[:, 1]])
+        second = np.concatenate([second, four[:, 3], four[:, 2]])
     return first, second, begin[first] != begin[second], order[start[count == 1]]
 
 
@@ -103,6 +145,73 @@ def _facing_alike(corner):
     # Keep the way most triangles of a part are drawn.
     most = np.bincount(part, np.where(turn, 1.0, -1.0)) > 0.0
     return turn ^ most[part], part
+
+
+def _above(turn, limit_deg):
+    """Whether turns exceed a limit. Rounding must not decide for a turn right at it."""
+    return turn > math.radians(limit_deg) + 1e-5
+
+
+def _single_bends(turn, along, corners, face, other, least_deg, most_deg):
+    """Sides that turn by ``least_deg`` to ``most_deg`` with skin beside them that does not.
+
+    A crease is one; the sides of a curve drawn with flat triangles are not: there the turn
+    goes on, by a quarter as much or more about the same direction, at the next line of
+    sides. ``turn``, unit direction ``along`` and vertex numbers ``corners`` belong to the
+    sides between ``face`` and ``other``. Turns above ``most_deg`` end the skin.
+    """
+    from scipy.sparse import coo_matrix
+    from scipy.sparse.csgraph import connected_components
+
+    def groups(one, two, size):
+        links = coo_matrix((np.ones(len(one)), (one, two)), shape=(size, size))
+        return connected_components(links, directed=False)[1]
+
+    found = _above(turn, least_deg) & ~_above(turn, most_deg)
+    if not found.any():
+        return found
+    flat = turn < math.radians(0.1 * least_deg)
+    patch = groups(face[flat], other[flat], int(max(face.max(), other.max())) + 1)
+    # The bent sides around each flat patch, one patch after the other.
+    bent = np.flatnonzero(~flat & ~_above(turn, most_deg))
+    side = np.concatenate([bent, bent])
+    owner = np.concatenate([patch[face[bent]], patch[other[bent]]])
+    order = np.argsort(owner, kind="stable")
+    side, owner = side[order], owner[order]
+    # Sides that follow each other around the patch without a corner are one line.
+    entry = np.tile(np.arange(len(side)), 2)
+    vertex = corners[side].T.ravel()
+    leaving = np.concatenate([along[side], -along[side]])
+    order = np.lexsort((vertex, owner[entry]))
+    one, two = order[:-1], order[1:]
+    follows = ((owner[entry[one]] == owner[entry[two]]) & (vertex[one] == vertex[two])
+               & (np.einsum("ij,ij->i", leaving[one], leaving[two]) < -0.85))
+    one, two = entry[one], entry[two]
+    line = groups(one[follows], two[follows], len(side))
+    order = np.lexsort((line, owner))
+    side, owner, line = side[order], owner[order], line[order]
+    begin = np.flatnonzero(np.diff(line, prepend=-1))
+    count = np.diff(begin, append=len(line))
+    # Of a long line, a hundred sides or so speak for all.
+    rank = np.arange(len(line)) - np.repeat(begin, count)
+    speaks = np.flatnonzero(rank % (np.repeat(count, count) // 100 + 1) == 0)
+    begin = np.flatnonzero(np.diff(owner[speaks], prepend=-1))
+    count = np.diff(begin, append=len(speaks))
+    spot = np.zeros(len(patch), int)
+    spot[owner[speaks[begin]]] = np.arange(len(begin))
+    # Compare each side with those of the other lines around the same patch.
+    own = np.flatnonzero(found[side])
+    many = count[spot[owner[own]]]
+    for some in np.split(np.arange(len(own)), np.flatnonzero(
+            np.diff(np.cumsum(many) // 1_000_000)) + 1):
+        size = many[some]
+        mine = np.repeat(own[some], size)
+        near = speaks[np.arange(size.sum()) - np.repeat(np.cumsum(size) - size, size)
+                      + np.repeat(begin[spot[owner[own[some]]]], size)]
+        alike = np.abs(np.einsum("ij,ij->i", along[side[mine]], along[side[near]]))
+        goes_on = (line[mine] != line[near]) & (turn[side[near]] * alike > 0.25 * turn[side[mine]])
+        found[side[mine[goes_on]]] = False
+    return found
 
 
 def _corner_normals(corner, triangles, normals, area, smooth):
@@ -153,10 +262,7 @@ class MeshShape:
             raise ValueError("The mesh has no size.")
         corner = _welded(triangles, self.extent)
         keep = ((corner[:, 0] != corner[:, 1]) & (corner[:, 1] != corner[:, 2])
-                & (corner[:, 2] != corner[:, 0]))
-        single = np.zeros(len(triangles), bool)
-        single[np.unique(np.sort(corner, axis=1), axis=0, return_index=True)[1]] = True
-        keep &= single
+                & (corner[:, 2] != corner[:, 0])) & _drawn_once(corner)
         if not keep.any():
             raise ValueError("The mesh holds no triangles.")
         triangles, corner = triangles[keep], corner[keep]
@@ -183,6 +289,15 @@ class MeshShape:
         self.part_count, self.open_part_count = len(loose), int(loose.sum())
         self.inward_open_parts = int(np.count_nonzero(
             loose & (volume < -0.01 * (0.5 * weight) ** 1.5)))
+        # A closed skin drawn once from each side has become two alike.
+        keep = _drawn_once(corner)
+        triangles, corner = triangles[keep], corner[keep]
+        # The same triangle seen from the other side, or -1.
+        number = _same_corners(corner)[0]
+        order = np.argsort(number, kind="stable")
+        twin = np.flatnonzero(np.diff(number[order]) == 0)
+        self.twin = np.full(len(corner), -1)
+        self.twin[order[twin]], self.twin[order[twin + 1]] = order[twin + 1], order[twin]
         self.triangles = triangles
         self.area_normals = 0.5 * np.cross(
             triangles[:, 1] - triangles[:, 0], triangles[:, 2] - triangles[:, 0])
@@ -194,17 +309,26 @@ class MeshShape:
         face, other = first // 3, second // 3
         head, tail = triangles[face, first % 3], triangles[face, (first % 3 + 1) % 3]
         length = np.linalg.norm(tail - head, axis=1)
-        third = triangles[other, (second % 3 + 2) % 3]
+        self._straighten(face, other, length)
         turn = np.arccos(np.clip(np.einsum(
             "ij,ij->i", self.normals[face], self.normals[other]), -1.0, 1.0))
-        inner = np.einsum("ij,ij->i", third - head, self.normals[face]) > 0.0
-        sharp = turn > math.radians(SHARP_EDGE_DEG)
-        # How far flat facets stray from the curved skin they stand for.
-        self.sag = np.zeros(len(triangles))
+        inner = np.einsum("ij,ij->i", np.cross(
+            self.normals[face], self.normals[other]), tail - head) < 0.0
+        sides = (turn, (tail - head) / length[:, None],
+                 np.stack([corner[face, first % 3], corner[face, (first % 3 + 1) % 3]], axis=1),
+                 face, other)
+        sharp = _above(turn, SHARP_EDGE_DEG)
+        sharp |= _single_bends(*sides, CREASE_DEG, SHARP_EDGE_DEG)
         smooth = ~sharp
-        for side in (face, other):
-            np.maximum.at(self.sag, side[smooth],
-                          (2.0 * self.area[side] / length * turn / 8.0)[smooth])
+        # How far flat facets stray from the curved skin that they may stand for. A
+        # facet much wider than the next one is a wall beside a rounding.
+        self.sag = np.zeros(len(triangles))
+        curved = ~_above(turn, _ROUND_DEG) & ~_single_bends(*sides, 1.0, _ROUND_DEG)
+        width = 2.0 * self.area[np.stack([face, other])] / length
+        narrow = width.min(axis=0)
+        for side, wide in zip((face, other), width):
+            part = curved & (wide <= 3.0 * narrow)
+            np.maximum.at(self.sag, side[part], (narrow * turn / 8.0)[part])
         outer = sharp & ~inner
         self.edges = np.stack([head[outer], tail[outer]], axis=1)
         self.edge_faces = np.stack([face[outer], other[outer]], axis=1)
@@ -213,18 +337,67 @@ class MeshShape:
         self.corner_normals = _corner_normals(
             corner, triangles, self.normals, self.area, (first[joined], second[joined]))
 
-        # A triangle with the whole body behind its plane is never hidden.
-        corners = triangles.reshape(-1, 3)
+        self.free = self._never_hidden(np.unique(corner, return_index=True)[1])
+
+    def _never_hidden(self, vertices):
+        """Which triangles have the whole body, its different corners, behind their plane."""
+        from scipy.spatial import ConvexHull, QhullError, cKDTree
+
+        corners = self.triangles.reshape(-1, 3)[vertices]
+        middle = 0.5 * (corners.min(axis=0) + corners.max(axis=0))
+        corners = corners - middle
+        limit = 1e-5 * self.extent + np.einsum(
+            "ij,ij->i", self.normals, self.triangles[:, 0] - middle)
+        free = np.zeros(len(limit), bool)
         try:
-            from scipy.spatial import ConvexHull, QhullError
-            corners = corners[ConvexHull(corners).vertices]
-        except QhullError:
-            corners = np.unique(corners, axis=0)
-        ahead = np.concatenate([
-            (self.normals[at:at + 2048] @ corners.T).max(axis=1)
-            for at in range(0, len(triangles), 2048)])
-        self.free = ahead <= np.einsum(
-            "ij,ij->i", self.normals, triangles[:, 0]) + 1e-5 * self.extent
+            hull = ConvexHull(corners)
+            corners = corners[hull.vertices]
+            # The face of the hull that looks most alike bounds the body for most of them.
+            faces, face = np.unique(
+                np.round(hull.equations[:, :3], 7), axis=0, return_inverse=True)
+            height = np.full(len(faces), -np.inf)
+            np.maximum.at(height, face.ravel(), -hull.equations[:, 3])
+            tilt, face = cKDTree(faces).query(self.normals)
+            free = tilt * self.extent + height[face] <= limit
+        except QhullError:                              # a flat sheet has no hull
+            pass
+        # A few outer points rule out most others. The rest are tried with all.
+        left = np.flatnonzero(~free)
+        for points in (corners[::len(corners) // 200 + 1], corners):
+            ahead = [(self.normals[some] @ points.T).max(axis=1)
+                     for some in np.split(left, range(2048, len(left), 2048))]
+            left = left[np.concatenate(ahead) <= limit[left]]
+        free[left] = True
+        return free
+
+    def _straighten(self, face, other, length):
+        """Give narrow strips of the skin the normal of the skin beside them.
+
+        ``face`` and ``other`` share sides of these lengths. The normal comes across a
+        long side of the triangle, never across the narrow end of the strip, and from no
+        farther than the width of such a strip.
+        """
+        longest = np.linalg.norm(
+            self.triangles - self.triangles[:, [1, 2, 0]], axis=2).max(axis=1)
+        height, limit = 2.0 * self.area / longest, _NARROW_STRIP * self.extent
+        open_ = height < limit
+        mine, theirs = np.concatenate([face, other]), np.concatenate([other, face])
+        length = np.tile(length, 2)
+        across = np.flatnonzero(open_[mine] & (length > 0.3 * longest[mine]))
+        # The longest side has the last word.
+        across = across[np.argsort(length[across], kind="stable")]
+        mine, theirs = mine[across], theirs[across]
+        # How far across the strip each normal has come; two triangles make up its width.
+        self.strayed = np.zeros(len(height))
+        while True:
+            reached = self.strayed[theirs] + 0.5 * height[mine]
+            taken = open_[mine] & ~open_[theirs] & (reached <= limit)
+            if not taken.any():
+                return
+            strip = mine[taken]
+            self.normals[strip] = self.normals[theirs[taken]]
+            self.strayed[strip] = reached[taken]
+            open_[strip] = False
 
     def coarse_above_ghz(self, share=0.05):
         """Frequency above which the facets of ``share`` of the skin are too flat."""
@@ -337,7 +510,7 @@ class _Bounces:
 
     def __init__(self, shape, occluder, lift, limit):
         self.shape, self.occluder, self.lift, self.limit = shape, occluder, lift, limit
-        rest = np.flatnonzero(~shape.free)
+        rest = np.flatnonzero(~shape.free & (shape.area > 0.0))
         longest = max(shape.extent / _TUBES_ACROSS,
                       math.sqrt(4.0 * shape.area[rest].sum() / _MAX_TUBES))
         corners, owner = _split(shape.triangles[rest], rest, longest)
@@ -353,7 +526,7 @@ class _Bounces:
         self.gradient = np.cross(
             shape.normals[:, None],
             np.roll(triangles, 1, axis=1) - np.roll(triangles, -1, axis=1)
-        ) / (2.0 * shape.area)[:, None, None]
+        ) / np.where(shape.area > 0.0, 2.0 * shape.area, np.inf)[:, None, None]
 
     def _at_joint(self, corners, normals):
         """Which pieces another surface rises from, or cuts through."""
@@ -410,7 +583,7 @@ class _Bounces:
                 seen = seen[self._clear(tubes.point[seen], tubes.face[seen], look, cancel_check)]
                 if len(seen):
                     self._radiate(field, look, k, (vertical, horizontal),
-                                  tubes.take(seen), size[seen])
+                                  tubes.take(seen), size[seen], cancel_check)
                 landed.append(tubes.take(~split))
                 waiting = waiting.take(source[split]).split()
             if not landed:
@@ -444,6 +617,9 @@ class _Bounces:
         hit, reach = self.occluder.nearest(
             tubes.point[on] + self.lift * normals[face[on]], ray[on],
             self.occluder.bias, cancel_check)
+        # Of a sheet drawn with both sides, the one that the ray comes from.
+        behind = (hit >= 0) & (self.shape.twin[hit] >= 0) & (dot(ray[on], normals[hit]) > 0.0)
+        hit = np.where(behind, self.shape.twin[hit], hit)
         # Skin that is met from inside stops the tube.
         kept = np.flatnonzero((hit >= 0) & (dot(ray[on], normals[hit]) < -1e-6))
         on, face, reach = on[kept], hit[kept], reach[kept]
@@ -470,7 +646,7 @@ class _Bounces:
         ), np.abs(c0 + reach * (c1 + reach * c2)), bend.max(axis=1), np.abs(
             np.einsum("nsj,nj->ns", turns, plane) / facing).max(axis=1)
 
-    def _radiate(self, field, look, k, receive, tubes, size):
+    def _radiate(self, field, look, k, receive, tubes, size, cancel_check):
         """Physical-optics field of the currents that the tubes excite where they land."""
         plane, ray, carried = self.shape.normals[tubes.face], tubes.ray, tubes.carried
         toward = np.einsum("npj,nj->np", carried, plane)
@@ -485,6 +661,7 @@ class _Bounces:
         first = tubes.point @ look - tubes.path - slope.sum(axis=1) / 3.0
         ends = (first, first + slope[:, 0], first + slope[:, 1])
         for column, wavenumber in enumerate(k):
+            _stop_if(cancel_check)
             phase = _phase_integral(*(wavenumber * end for end in ends))
             field[column] += -1j * wavenumber / (2.0 * math.pi) * np.einsum("nij,n->ij", weight, phase)
 
@@ -540,7 +717,9 @@ class MeshBody:
         self._edge_free = shape.free[faces[edge]].all(axis=1)
         out = self._edge_up + shape.normals[faces[edge, 1]]
         out /= np.maximum(np.linalg.norm(out, axis=1), 1e-9)[:, None]
-        self._edge_seen_from = self._edge_middle + self._lift * out
+        # Clear of a rounding too small to matter, which would hide its own edge.
+        lift = self._lift + 2.0 * shape.strayed[faces[edge]].max(axis=1)
+        self._edge_seen_from = self._edge_middle + lift[:, None] * out
         self._occluder.prepare_acceleration()
 
     def _grouped(self, middle, normals, size):
@@ -567,12 +746,8 @@ class MeshBody:
         vertical, horizontal = _pol_unit_vectors(looks)
         tasks = [slice(at, at + _LOOKS_PER_TASK) for at in range(0, len(looks), _LOOKS_PER_TASK)]
 
-        def canceled():
-            return cancel_check is not None and cancel_check()
-
         def run(part):
-            if canceled():
-                raise InterruptedError("Mesh estimate canceled; existing file kept.")
+            _stop_if(cancel_check)
             result[part] = self._some(looks[part], k, vertical[part], horizontal[part], cancel_check)
 
         workers = fresh_cpu_budget(interactive=True) if workers is None else int(workers)
@@ -628,6 +803,7 @@ class MeshBody:
             ]) * self._edge_length[edges] / transverse
             edge_path = 2.0 * (self._edge_middle[edges] @ look)
             for column, wavenumber in enumerate(k):
+                _stop_if(cancel_check)
                 skin = -1j * wavenumber / (2.0 * math.pi) * np.sum(
                     weight * _phase_integral(*(wavenumber * path.T)))
                 field[row, column, :2] = skin
@@ -654,8 +830,9 @@ def _shape_warnings(shape, frequencies_ghz):
     limit = shape.coarse_above_ghz()
     if high > limit:
         found.append(
-            f"The mesh is too coarse for {high:g} GHz: flat triangles stand for curved skin. It "
-            f"is good to about {limit:.2g} GHz. Export it with a finer tolerance.")
+            f"Where the flat triangles stand for a round shape, the mesh is too coarse for "
+            f"{high:g} GHz: it is good to about {limit:.2g} GHz, and needs a finer tolerance. "
+            "Facets that the body really has need none.")
     if shape.inward_open_parts:
         found.append(
             "The mesh has holes and its triangles seem to face inward, so the wrong side would "
@@ -698,8 +875,7 @@ def estimate_body_from_mesh(mesh, *, units, output_grim, frequencies_ghz, azimut
     from ghost_backend.io.grim import _save_grim_npz
 
     def report(done, message):
-        if cancel_check is not None and cancel_check():
-            raise InterruptedError("Mesh estimate canceled; existing file kept.")
+        _stop_if(cancel_check)
         if progress_callback is not None:
             progress_callback(int(done), 100, message)
 
@@ -759,12 +935,14 @@ def estimate_body_from_mesh(mesh, *, units, output_grim, frequencies_ghz, azimut
             "triangle_count": len(shape.triangles),
             "sharp_edge_count": len(shape.edges),
             "sharp_edge_deg": SHARP_EDGE_DEG,
+            "crease_deg": CREASE_DEG,
             "nose_azimuth_deg": 0.0,
             "response_sha256": assembly_response_physics_sha256(
                 dict(payload, _amp=amplitude), source.name),
             "bounces": MAX_BOUNCES,
             "model_scope": "bare metal; bounces with shadowing; sharp outer edges; no "
                            "creeping or traveling waves",
+            "limits": LIMITS,
             "warnings": warnings,
         }, sort_keys=True))
         _save_grim_npz(payload, staged)

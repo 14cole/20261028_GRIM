@@ -566,6 +566,7 @@ from GRIM_Backend.assembly.values import (
 
 
 _ESTIMATED = "Estimated from the mesh"
+MESH_ESTIMATE_KEY = "component_provenance_json"
 
 
 def _mesh_estimate_record(value):
@@ -580,12 +581,27 @@ def _mesh_estimate_record(value):
     ) else None
 
 
+def combined_mesh_estimate(values):
+    """The mark of a sum of responses with these marks: None when it holds no estimate."""
+
+    records = [record for record in map(_mesh_estimate_record, values) if record is not None]
+    if len(records) < 2:
+        return records[0] if records else None
+    different = lambda texts: list(dict.fromkeys(texts))
+    # What a single mesh or response is recognized by does not hold for the sum.
+    whole = {key: value for key, value in records[0].items()
+             if key not in ("mesh_sha256", "response_sha256")}
+    return dict(
+        whole, mesh=", ".join(different(str(record.get("mesh", "")) for record in records)),
+        warnings=different(text for record in records for text in record.get("warnings", ())))
+
+
 @lru_cache(maxsize=64)
 def _response_summary_cached(path, size, modified):
     import numpy as np
     fields = {}
     with zipfile.ZipFile(path) as archive:
-        for key in ("azimuths", "elevations", "frequencies", "polarizations", "units", "phase_reference", "amplitude_convention", "amplitude_version", "complex_field_domain", "time_convention", "feature_library_manifest_json", "component_provenance_json"):
+        for key in ("azimuths", "elevations", "frequencies", "polarizations", "units", "phase_reference", "amplitude_convention", "amplitude_version", "complex_field_domain", "time_convention", "feature_library_manifest_json", MESH_ESTIMATE_KEY):
             try:
                 member = archive.getinfo(key+".npy")
             except KeyError:
@@ -593,11 +609,13 @@ def _response_summary_cached(path, size, modified):
             if member.file_size <= 512*1024:
                 fields[key] = np.load(io.BytesIO(archive.read(member)), allow_pickle=False)
     parts = []
-    estimate = _mesh_estimate_record(fields.get("component_provenance_json"))
+    estimate = _mesh_estimate_record(fields.get(MESH_ESTIMATE_KEY))
     if estimate is not None:
         count = estimate.get("bounces", 1)
         bounces = "one bounce" if count == 1 else f"up to {count} bounces"
         parts.append(f"{_ESTIMATED} {estimate.get('mesh', '')}: bare metal, {bounces}. Not a solver result.")
+        if estimate.get("limits"):
+            parts.append(str(estimate["limits"]))
     for key, label, unit in (("frequencies", "Frequency", " GHz"), ("azimuths", "Azimuth", "°"), ("elevations", "Elevation", "°")):
         values = np.asarray(fields.get(key, []), float).ravel()
         if len(values):

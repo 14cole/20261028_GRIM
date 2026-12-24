@@ -102,12 +102,7 @@ def read_facet(path: str) -> np.ndarray:
             f"{path}:{extra_number}: data follows the declared facet count."
         )
 
-    result = np.asarray(triangles, dtype=float)
-    cross = np.cross(result[:, 1] - result[:, 0], result[:, 2] - result[:, 0])
-    scale = _mesh_extent(result)
-    if np.any(np.linalg.norm(cross, axis=1) <= 1e-14 * scale * scale):
-        raise ValueError(f"{path}: mesh contains a degenerate triangle.")
-    return result
+    return np.asarray(triangles, dtype=float)
 
 
 def read_surface_mesh(path: str) -> np.ndarray:
@@ -135,7 +130,12 @@ def _closest_on_segments(point, starts, ends):
 
 
 class TriangleSurface:
-    """Exact closest-point/face-normal queries on a triangle surface."""
+    """Exact closest-point/face-normal queries on a triangle surface.
+
+    CAD programs write triangles without area where a corner lies on another face's
+    side. They have no direction and add no surface, so ``triangles`` leaves them out.
+    The topology report counts them, because they join the sides of their neighbors.
+    """
 
     def __init__(self, triangles, *, flip_normals=False):
         self.triangles = np.asarray(triangles, dtype=float)
@@ -150,8 +150,12 @@ class TriangleSurface:
         magnitude = np.linalg.norm(raw, axis=1)
         extent = _mesh_extent(self.triangles)
         self.extent = float(extent)
-        if np.any(magnitude <= 1e-14 * extent * extent):
-            raise ValueError("triangle surface contains a degenerate triangle.")
+        self._drawn = self.triangles
+        solid = magnitude > 1e-14 * extent * extent
+        if not solid.any():
+            raise ValueError("No triangle of the surface has an area.")
+        if not solid.all():
+            self.triangles, raw, magnitude = self.triangles[solid], raw[solid], magnitude[solid]
         sign = -1.0 if bool(flip_normals) else 1.0
         self.face_normals = sign * raw / magnitude[:, None]
         self.centroids = np.mean(self.triangles, axis=1)
@@ -165,7 +169,12 @@ class TriangleSurface:
         """Lazily reconstruct edge topology for placement/shadow QA."""
         if self._topology_report is None:
             from ghost_backend.geometry.quality import audit_triangle_topology
-            self._topology_report = audit_triangle_topology(self.triangles)
+            drawn = self._drawn
+            if len(drawn) > len(self.triangles):
+                # Two corners in one place leave a line, which joins nothing.
+                shortest = np.linalg.norm(drawn - drawn[:, [1, 2, 0]], axis=2).min(axis=1)
+                drawn = drawn[shortest > 2e-9 * self.extent]
+            self._topology_report = audit_triangle_topology(drawn)
         return self._topology_report
 
     @staticmethod

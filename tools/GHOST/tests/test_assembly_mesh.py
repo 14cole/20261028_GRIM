@@ -21,6 +21,16 @@ def slab(x0, x1, chord, thick, sweep=0.0):
     return np.stack([x, unit[..., 1] * chord - sweep * (x - x0), unit[..., 2] * thick], axis=-1)
 
 
+def prism(outline, start, stop):
+    """A closed solid with this (y, z) outline, convex, between two places along x."""
+    ends = [np.insert(outline, 0, at, axis=1) for at in (start, stop)]
+    after = np.roll(np.arange(len(outline)), -1)
+    caps = [np.stack([np.broadcast_to(end[0], (len(outline) - 2, 3)), end[1:-1], end[2:]], 1)
+            for end in ends]
+    return np.concatenate([np.stack([ends[0], ends[0][after], ends[1][after]], 1),
+                           np.stack([ends[0], ends[1][after], ends[1]], 1), *caps])
+
+
 def level(field):
     return 10.0 * np.log10(4.0 * np.pi * np.mean(np.abs(field) ** 2) + 1e-30)
 
@@ -76,6 +86,19 @@ class WingInMesh(shared.BuildFiles):
         # The other wing, on the far side, does not count as this one.
         _field, said, _plan = self.built("other_side", slab(-0.6, -0.2, 0.12, 0.016))
         self.assertNotIn("already in the body mesh", said)
+        # Nor does a body all around it, as when inches are taken for meters.
+        _field, said, _plan = self.built("inches", coordinate_units="inches")
+        self.assertNotIn("already in the body mesh", said)
+        self.assertIn("100% of wing 'main' lies inside the body and adds nothing", said)
+
+    def test_a_meshed_wing_slightly_off_its_place(self):
+        truth = level(self.built("without")[0])
+        outline = np.array([(0.06, 0.0), (0.0, 0.008), (-0.06, 0.0), (0.0, -0.008)])
+        for up in (0.0045, 0.0075):
+            with self.subTest(up):
+                found, said, _plan = self.built(f"up{up}", prism(outline + [0.0, up], 0.2, 0.6))
+                self.assertIn("Wing 'main' is already in the body mesh.", said)
+                self.assertAlmostEqual(level(found), truth, delta=0.5)
 
 
 def round_mesh(profile, sides=64):
@@ -192,6 +215,9 @@ class EstimateFields(unittest.TestCase):
                     MeshBody(MeshShape(other)).fields(looks, [3.0]), wanted,
                     # Rounding moves which rays just miss an edge.
                     atol=5e-3 if name == "rounded" else 1e-9)
+        both = MeshShape(np.concatenate([mesh, mesh[:, ::-1]]))
+        self.assertEqual(len(both.triangles), len(mesh))
+        np.testing.assert_allclose(MeshBody(both).fields(looks, [3.0]), wanted, atol=1e-9)
         shape = MeshShape(mesh[:-1])
         self.assertEqual((shape.open_part_count, shape.inward_open_parts), (1, 0))
         self.assertEqual(MeshShape(mesh[:-1, ::-1]).inward_open_parts, 1)
@@ -208,6 +234,71 @@ class EstimateFields(unittest.TestCase):
             MeshShape(moebius)
         with self.assertRaisesRegex(ValueError, "no triangles"):
             MeshShape(np.zeros((0, 3, 3)))
+
+
+    def test_triangles_without_height(self):
+        """CAD programs write them where a corner lies on another face's side."""
+        looks, mesh = toward(np.arange(5.0, 90.0, 7.0), 25.0), box((0.4, 1.0, 0.2))
+        wanted = MeshBody(MeshShape(mesh)).fields(looks, [10.0])
+        a, b, c = mesh[0]
+        for height in (0.0, 1e-7, 1e-5):
+            with self.subTest(height):
+                middle = 0.5 * (a + b) + [0.0, height, height]
+                shape = MeshShape(np.concatenate(
+                    [mesh[1:], [[a, middle, c], [middle, b, c], [a, b, middle]]]))
+                self.assertEqual(mesh_estimate._shape_warnings(shape, np.array([10.0])), [])
+                np.testing.assert_allclose(
+                    MeshBody(shape).fields(looks, [10.0]), wanted, atol=1e-3)
+        # To the radar a tiny rounding is the sharp edge that it replaces.
+        turn = np.radians(np.arange(0.0, 91.0, 15.0))[:, None]
+        for radius, edges in ((3e-5, 1), (0.02, 0)):
+            arc = np.hstack([np.cos(turn), np.sin(turn)]) * radius - radius
+            corners = np.vstack([[[-0.2, 0.0], [-0.2, -0.2], [0.0, -0.2]], arc])
+            shape = MeshShape(prism(corners, -0.5, 0.5))
+            along = shape.edges[:, 1] - shape.edges[:, 0]
+            near = np.hypot(*shape.edges.mean(axis=1)[:, 1:].T) < 0.05
+            self.assertEqual(np.count_nonzero(near & (np.abs(along[:, 0]) > 0.9)), edges)
+
+    def test_sheets_drawn_with_both_sides(self):
+        """A fin without thickness returns from either side, at any fineness, as a plate does."""
+        looks, fields_ = toward(np.arange(5.0, 180.0, 13.0), 70.0), []
+        for steps in (1, 5):
+            at = np.linspace(0.0, 1.0, steps + 1)
+            sheet = np.concatenate([plate((0.3 * x, 0.0, 0.4 * z), (0.3 / steps, 0.0, 0.0),
+                                          (0.0, 0.0, 0.4 / steps)) for x in at[:-1] for z in at[:-1]])
+            shape = MeshShape(np.concatenate([sheet, sheet[:, ::-1]]))
+            self.assertEqual((shape.open_part_count, len(shape.edges)), (0, 4 * steps))
+            np.testing.assert_allclose(shape.edge_angle, 2.0 * np.pi)
+            fields_.append(MeshBody(shape).fields(np.concatenate([looks, looks * [1, -1, 1]]), [5.0]))
+        np.testing.assert_allclose(fields_[0], fields_[1], atol=1e-9)
+        ahead, behind = np.split(fields_[0], 2)
+        np.testing.assert_allclose(np.abs(ahead), np.abs(behind), atol=1e-9)
+        broad = MeshBody(shape).fields(np.array([[0.0, 1.0, 0.0], [0.0, -1.0, 0.0]]), [5.0])
+        np.testing.assert_allclose(np.abs(broad[:, 0, 0]), 0.3 * 0.4 * 5e9 / C0, rtol=1e-3)
+
+    def test_shallow_edges(self):
+        """A crease between flat or straight skin is an edge; the sides of a curve are not."""
+        cone = round_mesh([(0.0, 1.0), (0.1, 0.75), (0.1, -0.5), (0.0, -0.5)], 48)
+        self.assertEqual(len(MeshShape(cone).edges), 96)
+        # A flat disc with a shallow chamfer around it.
+        disc = round_mesh([(0.0, 0.05), (0.4, 0.05), (0.5, 0.01), (0.5, -0.05), (0.0, -0.05)], 40)
+        self.assertEqual(len(MeshShape(disc).edges), 120)
+        along = np.linspace(-1.0, 1.0, 13)
+        for sides in (16, 64):
+            ogive = round_mesh(np.stack([0.3 * (1.0 - along ** 2), -along], 1), sides)
+            self.assertEqual(len(MeshShape(ogive).edges), 0)
+
+    def test_what_is_called_too_coarse(self):
+        said = lambda profile, sides, ghz=10.0: " ".join(mesh_estimate._shape_warnings(
+            MeshShape(round_mesh(profile, sides)), np.array([ghz])))
+        barrel = [(0.0, 0.5), (0.06, 0.5), (0.06, -0.5), (0.0, -0.5)]
+        for sides in (8, 10, 12):       # one that is not round has edges there, and no more to say
+            self.assertIn("Facets that the body really has need none", said(barrel, sides))
+        self.assertEqual(said(barrel, 96), "")
+        # Cones and creases drawn exactly need no finer mesh.
+        self.assertEqual(said([(0.0, 0.5), (0.06, 0.25), (0.06, -0.5), (0.0, -0.5)], 96), "")
+        wing = prism([(-0.5, 0.0), (0.0, 0.03), (0.5, 0.0), (0.0, -0.03)], 0.0, 2.0)
+        self.assertEqual(MeshShape(wing).coarse_above_ghz(), np.inf)
 
 
 def plate(corner, along, up):
@@ -280,6 +371,23 @@ class EstimateBounces(unittest.TestCase):
                 self.assertLess(level(found - exact) - level(exact), apart)
                 once = MeshBody(shape, bounces=1).fields(toward(aspects), [frequency])[:, 0, :2]
                 self.assertLess(level(once) - level(exact), -10.0)
+
+    def test_a_corner_of_sheets_drawn_with_both_sides(self):
+        """The same as one drawn with its inner sides alone, whichever side comes first."""
+        inner = np.concatenate([plate((0, 0, 0), (0.5, 0, 0), (0, 0, 0.5)),
+                                plate((0, 0, 0), (0, 0, 0.5), (0, 0.5, 0))])
+        inner = np.where(inner == 0.0, 0.0, inner)
+        look = np.array([[1.0, 1.0, 0.0]]) / np.sqrt(2.0)
+        wanted = 0.0
+        for order in (inner, inner[:, ::-1]):
+            sheets = np.concatenate([order, order[:, ::-1]])
+            found = MeshBody(MeshShape(sheets)).fields(look, [6.0])
+            one = MeshBody(MeshShape(sheets), bounces=1).fields(look, [6.0])
+            strong = np.abs(found - one)[0, 0, 0]
+            # Two plates return like a flat one as wide as their opening.
+            self.assertAlmostEqual(strong, 0.5 * 0.5 * np.sqrt(2.0) * 6e9 / C0, delta=0.4)
+            wanted = wanted or strong
+            self.assertAlmostEqual(strong, wanted, places=6)
 
     def test_a_wing_may_overlap_the_body(self):
         """A wing drawn into the body returns the same as one that ends on its skin."""
@@ -371,12 +479,33 @@ class EstimateFile(shared.BuildFiles):
         self.assertEqual((self.dir / "estimate.grim").read_bytes(), before)
         self.assertEqual(made["output"], str(self.dir / "estimate.grim"))
         self.assertEqual([path.name for path in self.dir.glob(".*")], [])
+        # Many frequencies do not delay it: it is asked for at each one of a look.
+        asked = []
+        body = MeshBody(MeshShape(box()), bounces=1)
+        with self.assertRaises(InterruptedError):
+            body.fields(toward(45.0), np.linspace(1.0, 3.0, 200), workers=1,
+                        cancel_check=lambda: asked.append(1) or len(asked) > 20)
+        self.assertEqual(len(asked), 21)
+
+    def test_a_mesh_with_triangles_that_have_no_area(self):
+        a, b, c = box()[0]
+        middle = 0.5 * (a + b)
+        write_stl(self.dir / "cad.stl", np.concatenate(
+            [box()[1:], [[a, middle, c], [middle, b, c], [a, b, middle], [a, b, b]]]))
+        body = self.estimate(mesh="cad.stl")
+        self.assertEqual(body["warnings"], [])
+        plan = self.plan(body["output"], surface_mesh=str(self.dir / "cad.stl"))
+        self.assertFalse([text for text in plan.validation_warnings if "boundary" in text])
+        other = self.plan(self.estimate("plain.grim")["output"], "other.grim")
+        np.testing.assert_allclose(amplitude(self.features(plan)), amplitude(self.features(other)),
+                                   atol=1e-9)
 
     def test_a_vehicle_on_an_estimated_body(self):
         body = self.estimate()["output"]
         plan = self.plan(body)
         said = " ".join(plan.validation_warnings)
         self.assertIn("is an estimate from the mesh box.stl", said)
+        self.assertIn(mesh_estimate.LIMITS, said)
         self.assertNotIn("azimuth 0 is taken as the nose", said)
         self.assertNotIn("Nothing in the files states it", said)
         workflow.execute_feature_assembly(plan)

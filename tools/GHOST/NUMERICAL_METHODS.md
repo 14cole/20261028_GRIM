@@ -983,13 +983,19 @@ with 10 and are read that way.
 ### Wings that the body mesh contains
 
 A wing placed on its own copy in the body mesh lies inside that copy, which would hide
-it from every look. Its section solve already counts how it shades itself. When at least
-75% of a wing's span lies inside the mesh, on either side of the vehicle, its rays
-therefore start to count what they meet only after they leave the drawn wing. The drawn
-wing is each section's outline as a convex 24-sided shape, larger by a quarter of the
-chord along the chord and by half the thickness (at least 3% of the chord) across it,
-carried from root to tip and on into the next section where two sections join. Fuselage,
-tail and other parts beyond it still hide the wing.
+it from every look. Its section solve already counts how it shades itself. The rays of a
+wing that the mesh holds therefore start to count what they meet only after they leave the
+drawn wing. The drawn wing is each section's outline as a convex 24-sided shape, larger by
+a quarter of the chord along the chord and by half the thickness (at least 3% of the chord)
+across it, carried from root to tip and on into the next section where two sections join.
+Fuselage, tail and other parts beyond it still hide the wing.
+
+The mesh holds the wing where a ray square to the span line meets a surface within the
+drawn wing and nothing beyond it. On either side of the vehicle, that must be so over half
+of the span that is outside the body, and over a tenth of the whole. A copy up to about
+half a thickness off its place is recognized, and a body all around the wing is not taken
+for one. A meshed wing without thickness that lies exactly on the span line is not
+recognized.
 
 A shorter buried length, such as a root run into the fuselage, stays hidden. The build
 reports it from 25% of the span, and reports a meshed wing that reaches past the drawn one.
@@ -1009,7 +1015,10 @@ F_vv = F_hh = -j*k/(2*pi) * sum over lit triangles of (N.d) * <exp(2j*k*d.r)>
 ```
 
 The mean is evaluated in closed form, so flat faces need no refining. An edge is sharp
-where the outward skin turns by more than `SHARP_EDGE_DEG` = 30 degrees. With `t` its unit
+where the outward skin turns by more than `SHARP_EDGE_DEG` = 30 degrees. A turn of more than
+`CREASE_DEG` = 10 degrees is one too, unless the skin goes on turning: at another side of the
+flat patch beside it, by a quarter as much or more about the same direction. Sides that
+follow each other around a patch without a corner count as one. With `t` its unit
 direction, `b` the angle between `t` and `d`, and `n*pi` the open angle outside the wedge,
 
 ```text
@@ -1046,10 +1055,18 @@ varies by more than half. Doubling the number of pieces changed strong looks of 
 body by about 0.3 dB, and its cross-pol, 20 dB and more below them, by a few dB.
 
 Neighboring triangles are first turned to face the same side, and every closed part is
-turned outward by its volume. Triangles with the whole body behind their plane are never
-hidden. The others are cut to at most 1/80 of the body size, and each piece is lit when the
-ray from its middle is clear. Beyond 20,000 pieces, near pieces that face alike share a ray.
-Tracing 15 times more points changed the average level of a winged body by at most 0.13 dB.
+turned outward by its volume. Where a sheet is drawn with both of its sides, each returns,
+and its rim is the edge of a half plane. A strip narrower than 1e-4 of the body size takes
+the normal of the skin along its long side: CAD programs write triangles with next to no
+height, whose own normal is rounding noise, and a rounding that small is a sharp edge. The
+mesh is called too coarse where the turn goes on from facet to facet by up to 50 degrees
+and their distance from the circle through them reaches 1/16 wavelength on 5% of the skin;
+facets that the body really has cannot be told apart from that.
+
+Triangles with the whole body behind their plane are never hidden. The others are cut to at
+most 1/80 of the body size, and each piece is lit when the ray from its middle is clear.
+Beyond 20,000 pieces, near pieces that face alike share a ray. Tracing 15 times more points
+changed the average level of a winged body by at most 0.13 dB.
 
 Largest error of the average level in VV and HH against `solve_monostatic_rcs_bor`, bare
 PEC, over the looks in each range (degrees, 0 is the nose):
@@ -1057,8 +1074,15 @@ PEC, over the looks in each range (degrees, 0 is the nose):
 | Body | 0-30 | 30-75 | 75-105 | 105-150 | 150-180 |
 | --- | --- | --- | --- | --- | --- |
 | Cylinder, 6 wavelengths long | 0.1 dB | 0.2 dB | 0.3 dB | 0.2 dB | 0.1 dB |
-| Cone-cylinders, 7 to 14 wavelengths | 2.0 dB | 0.3 dB | 0.3 dB | 2.2 dB | 0.2 dB |
-| Pointed ogive body, 10 and 20 wavelengths | 2.8 dB | 0.4 dB | 0.2 dB | 0.9 dB | 0.2 dB |
+| Cone-cylinders, 7 to 14 wavelengths | 1.7 dB | 0.3 dB | 0.3 dB | 2.1 dB | 0.2 dB |
+| Ogive with flat base, 10 and 20 wavelengths | 2.8 dB | 0.4 dB | 0.2 dB | 0.7 dB | 0.2 dB |
+| Ogive nose, cylinder, flat base, 12 wavelengths | 5.7 dB | 1.1 dB | 0.6 dB | 2.4 dB | 0.3 dB |
+| The same with a boat tail | 10.0 dB | 1.2 dB | 0.4 dB | 2.4 dB | 0.8 dB |
+| Ogive pointed at both ends, 10 wavelengths | 29 dB | 1.4 dB | 0.2 dB | 1.4 dB | 29 dB |
+
+Near the ends of the last three the estimate is always too low. What returns there is the
+wave that runs along the skin to the far end and back, strongest in VV. The estimate leaves
+it out, and says so wherever it is shown.
 
 Closed forms for square corners at broadside, 16 wavelengths wide, are met within 0.05 dB:
 `8*pi*(a*b)^2/lambda^2` for two plates and `12*pi*a^4/lambda^2` for three. Largest error of

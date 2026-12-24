@@ -14,8 +14,10 @@ import numpy as np
 
 from ghost_backend.geometry.line_visibility import trace_lines
 
-# Share of a wing's span that must lie inside the mesh to call the wing its own.
-_CONTAINED = 0.75
+# Share of a wing's span outside the body where the mesh must hold a surface of
+# this wing to call the wing its own, and the least share of the whole span.
+_CONTAINED = 0.5
+_LEAST_OWN = 0.1
 # How far the meshed wing may differ from the drawn section and still be taken as
 # the same wing: along the chord, and across it relative to the thickness.
 _CHORD_SLACK = 0.25
@@ -89,17 +91,19 @@ class WingInMesh:
         self._sections = [sections[path] for _l, path, _s, _n in stations]
         self._side = np.array([label.endswith("(mirror)") for label, *_rest in stations])
         self._next = self._joined()
-        buried = self._buried_share(cancel_check)
-        weight = self._length
         self.contained = np.zeros(len(stations), bool)
+        hidden, deep, own = self._shares(cancel_check)
+        weight = self._length
         for side in np.unique(self._side):
             mine = self._side == side
-            if weight[mine] @ buried[mine] >= _CONTAINED * weight[mine].sum():
+            whole, held = weight[mine].sum(), weight[mine] @ own[mine]
+            outside = whole - weight[mine] @ deep[mine]
+            if held >= max(_CONTAINED * outside, _LEAST_OWN * whole):
                 self.contained |= mine
         loose = ~self.contained
         # Share of the wing that is inside the mesh without being the mesh's own.
         self.buried_share = float(
-            weight[loose] @ buried[loose] / weight.sum()) if loose.any() else 0.0
+            weight[loose] @ hidden[loose] / weight.sum()) if loose.any() else 0.0
 
     def _joined(self):
         """Station and end that continue each station's root [0] and tip [1]."""
@@ -127,17 +131,38 @@ class WingInMesh:
         return (axis[:, None] + offsets[None, :, :1] * x_axis[:, None]
                 + offsets[None, :, 1:] * y_axis[:, None])
 
-    def _buried_share(self, cancel_check):
+    def _shares(self, cancel_check):
+        """Shares of each station: hidden from all round, deep inside the body, and its own.
+
+        The mesh holds the wing itself where it has a surface within the drawn section, with
+        the slack, and nothing beyond it in the same direction. A place is hidden where the
+        span line, from which the looks are traced, or most of the section meets the mesh all
+        round; hidden without being the wing's own is deep inside the body.
+        """
         looks = _all_round()
+        turns = np.radians(np.arange(16) * 22.5 + 5.0)
         count = max(3, int(math.ceil(_SAMPLES / len(self._length))))
         share = (np.arange(count) + 0.5) / count
-        result = []
+        shares = []
         for station, section in enumerate(self._sections):
-            points = self._points(station, share, section.middle)
+            points = self._points(
+                station, share, np.concatenate([np.zeros((1, 2)), section.middle]))
             hidden = ~self.occluder.visible_many(
                 points.reshape(-1, 3), looks, cancel_check=cancel_check).any(axis=0)
-            result.append(np.mean(2 * hidden.reshape(count, -1).sum(axis=1) > points.shape[1]))
-        return np.array(result)
+            hidden = hidden.reshape(count, -1)
+            inside = hidden[:, 0] | (2 * hidden[:, 1:].sum(axis=1) > len(section.middle))
+            x_axis, y_axis = self._frame(station, share)
+            rays = (np.cos(turns)[None, :, None] * x_axis[:, None]
+                    + np.sin(turns)[None, :, None] * y_axis[:, None])
+            starts = np.broadcast_to(points[:, :1], rays.shape).reshape(-1, 3)
+            rays = rays.reshape(-1, 3)
+            clear = self.clearance(
+                station, np.repeat(share * self._length[station], len(turns)), rays)
+            near, far = (self.occluder._rays_clear(starts, rays, distance, cancel_check)
+                         for distance in (self.occluder.bias, clear))
+            mine = (far & ~near).reshape(count, -1).any(axis=1)
+            shares.append([np.mean(inside), np.mean(inside & ~mine), np.mean(mine)])
+        return np.array(shares).T
 
     def clearance(self, station, along, looks):
         """How far each look runs inside the wing, from ``along`` its span line."""

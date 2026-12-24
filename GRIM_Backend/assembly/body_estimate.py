@@ -37,7 +37,8 @@ class BodyEstimateDialog(QDialog):
         about = QLabel(
             "A quick estimate for a bare metal body: what its skin reflects, what bounces between "
             "its surfaces, which parts hide others, and its sharp edges. It leaves out coatings "
-            "and waves that creep along the skin. Use a solver's response when you have one.", self)
+            "and waves that run along the skin, so it reads too low near the nose and tail of "
+            "pointed bodies. Use a solver's response when you have one.", self)
         about.setWordWrap(True)
         outer.addWidget(about)
         form = QFormLayout()

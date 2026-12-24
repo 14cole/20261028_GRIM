@@ -134,6 +134,31 @@ class FieldAddition(unittest.TestCase):
         self.assertNotIn("VH/HV", report)
 
 
+class EstimateMark(unittest.TestCase):
+    """A sum in the tree says so when it holds a body that was estimated from a mesh."""
+
+    def grid(self, **record):
+        extra = {} if not record else {tree.MESH_ESTIMATE_KEY: json.dumps(
+            {"schema": "ghost.assembly.mesh-estimate.v1", "bounces": 6, "warnings": [], **record})}
+        return RcsGrid([0.0, 1.0], [0.0], [3.0], ["VV"], rcs=np.ones((2, 1, 1, 1), complex),
+                       units=dict(UNITS), extra=extra)
+
+    def mark(self, *grids, **options):
+        return json.loads(str(build(*grids, **options)[0].extra.get(tree.MESH_ESTIMATE_KEY, "null")))
+
+    def test_it_stays_with_a_sum(self):
+        plain = self.grid()
+        first = self.grid(mesh="a.stl", mesh_sha256="1" * 64, warnings=["coarse"])
+        second = self.grid(mesh="b.stl", mesh_sha256="2" * 64, warnings=["coarse", "holes"])
+        self.assertIsNone(self.mark(plain, plain))
+        for mode in (tree._MODE_COH, tree._MODE_INCOH):
+            self.assertEqual(self.mark(plain, first, mode=mode)["mesh"], "a.stl")
+        self.assertEqual(self.mark(first), json.loads(first.extra[tree.MESH_ESTIMATE_KEY]))
+        both = self.mark(first, second, plain)
+        self.assertEqual((both["mesh"], both["warnings"]), ("a.stl, b.stl", ["coarse", "holes"]))
+        self.assertNotIn("mesh_sha256", both)
+
+
 class AzimuthTurns(unittest.TestCase):
     """The same looks numbered -180 to 180 and 0 to 360 must be added together."""
 
@@ -992,7 +1017,8 @@ class PanelGuidance(BuildFiles):
         self.assertEqual((panel.nose_azimuth.text(), panel.study_fields["study_frequencies_ghz"].text()), ("", ""))
         self.assertIn("Estimated the body and saved box_estimate.grim.", panel.status_label.text())
         self.assertEqual(panel.vehicle_parts()[0].label, "Body (estimate)")
-        self.assertIn("Estimated from the mesh box.stl: bare metal, up to 6 bounces. Not a solver result.",
+        self.assertIn("Estimated from the mesh box.stl: bare metal, up to 6 bounces. Not a solver result.\n"
+                      "Near the nose and tail of a pointed body the real return can be 5 to 10 dB higher",
                       panel.body_response_summary.text())
         # The next estimate starts from this one's grid, and asks before it replaces a file.
         dialog = self.estimate_dialog()
@@ -1048,6 +1074,46 @@ class PanelGuidance(BuildFiles):
         self.assertIn("bad.stl", panel.status_label.text())
         self.assertEqual((panel.base_picker.path(), panel.surface_picker.path()), ("", ""))
         self.assertFalse((self.dir / "stopped.grim").exists())
+
+    def test_closing_cancels_an_estimate(self):
+        panel = self.panel
+        panel.start_body_estimate(dict(
+            mesh=str(self.dir / "box.stl"), units="meters", frequencies_ghz=(3.0,),
+            azimuths_deg=tuple(np.arange(0.0, 360.0, 0.25)), elevations_deg=(0.0, 10.0, 20.0),
+            output_grim=str(self.dir / "stopped.grim")))
+        # The main window cancels what it takes for a build, and says so.
+        self.assertEqual(panel.busy_operation(), "build")
+        self.assertFalse(panel.request_close())
+        self.wait()
+        self.assertIn("canceled", panel.status_label.text())
+        self.assertFalse((self.dir / "stopped.grim").exists())
+
+    def test_a_line_csv_chosen_again_keeps_its_settings(self):
+        """A vehicle from before version 10 states its fade nowhere else."""
+        panel = self.panel
+        self.body_and_mesh()
+        self.units(panel.coordinate_units)
+        self.pick(panel.line_csv_picker, self.dir / "lines.csv")
+        saved = {}
+        for name, version in (("older", 9), ("newer", 10)):
+            path = write_feature_assembly_recipe(
+                panel.model.values, self.dir / f"{name}.assembly.json", name="study", variant="a")
+            payload = json.loads(path.read_text())
+            payload["version"], payload["values"]["line_response_settings"] = version, {}
+            path.write_text(json.dumps(payload))
+            saved[name] = path
+        fade = lambda: panel.model.values.line_response_settings.get("seam", {}).get("grazing_taper_deg", 0.0)
+        panel.load_recipe_path(saved["older"])
+        self.wait()
+        self.assertEqual(fade(), 10.0)
+        (self.dir / "moved").mkdir()
+        (self.dir / "moved" / "lines.csv").write_bytes((self.dir / "lines.csv").read_bytes())
+        self.pick(panel.line_csv_picker, self.dir / "moved" / "lines.csv")
+        self.assertEqual(fade(), 10.0)
+        self.assertEqual(panel.line_mapping.response_settings()["seam"]["grazing_taper_deg"], 10.0)
+        panel.load_recipe_path(saved["newer"])
+        self.wait()
+        self.assertEqual(fade(), 0.0)
 
     def test_guides_from_an_empty_tab_to_a_saved_vehicle(self):
         panel = self.panel

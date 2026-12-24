@@ -2324,7 +2324,7 @@ if GUI_AVAILABLE:
                 if editor.isVisible() or editor._thread is not None:
                     return False
             if self.is_busy():
-                if self._active_kind in {"preview", "build"}:
+                if self._active_kind in {"preview", "build", "estimate"}:
                     self.request_cancel()
                 else:
                     self.status_changed.emit(
@@ -3407,7 +3407,8 @@ if GUI_AVAILABLE:
             return self.job_is_running()
 
         def busy_operation(self) -> str:
-            return str(self._active_kind)
+            # The main window cancels a build when it is closed. An estimate can be canceled too.
+            return "build" if self._active_kind == "estimate" else str(self._active_kind)
 
         def can_close(self) -> bool:
             """Closing is safe after any active worker reaches a safe boundary."""
@@ -3618,9 +3619,13 @@ if GUI_AVAILABLE:
             self.model.clear_feature_selection(kind)
             self._placement_csv_changed(kind)
 
+        def _pull_response_settings(self, values) -> None:
+            """Settings of names that are missing for now stay: a CSV that is chosen again empties the table first."""
+            values.point_response_settings = {**values.point_response_settings, **self.point_mapping.response_settings()}
+            values.line_response_settings = {**values.line_response_settings, **self.line_mapping.response_settings()}
+
         def _response_settings_changed(self) -> None:
-            self.model.values.point_response_settings = self.point_mapping.response_settings()
-            self.model.values.line_response_settings = self.line_mapping.response_settings()
+            self._pull_response_settings(self.model.values)
             self._mark_checks_stale()
 
         def _mapping_changed(self) -> None:
@@ -3861,8 +3866,7 @@ if GUI_AVAILABLE:
             values.line_locations_csv = self.line_csv_picker.path()
             values.point_datasets = self.point_mapping.mapping()
             values.line_datasets = self.line_mapping.mapping()
-            values.point_response_settings = self.point_mapping.response_settings()
-            values.line_response_settings = self.line_mapping.response_settings()
+            self._pull_response_settings(values)
             values.skin_tol_m = self.skin_tol.value() * UNIT_SCALE_M["inches"]
             values.skin_phase_tol_deg = self.phase_tol.value()
             values.normal_tol_deg = self.normal_tol.value()
