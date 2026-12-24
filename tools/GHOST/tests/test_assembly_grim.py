@@ -25,7 +25,10 @@ if (_ROOT / "GRIM_Backend").is_dir() and str(_ROOT) not in sys.path:
 try:
     from PySide6.QtCore import QObject, QPoint, QPointF, QRect, Qt
     from PySide6.QtGui import QWheelEvent
-    from PySide6.QtWidgets import QAbstractSpinBox, QApplication, QComboBox, QMessageBox
+    from PySide6.QtWidgets import (
+        QAbstractButton, QAbstractSpinBox, QApplication, QComboBox, QDialog, QFileDialog, QMessageBox,
+        QPushButton, QWidget,
+    )
     from GRIM_Backend.assembly import (
         headless, interference, panel as panel_module, placement_editor, response_comparison, tree,
     )
@@ -1120,12 +1123,99 @@ class PanelGuidance(BuildFiles):
         cell = table.viewport().mapTo(area, table.visualItemRect(table.item(0, 1)).center())
         self.assertTrue(area.rect().contains(cell), cell)
 
+    def test_a_long_text_hides_no_button(self):
+        panel = self.panel
+        self.workspace.show()
+        self.workspace.resize(1100, 700)
+        self.body_and_mesh()
+        for name in ("", "Left outer wing of the second configuration, with a rather long name " * 2):
+            if name:
+                self.add_wing(name)
+            self.assertEqual(panel.add_part_hint.isVisible(), len(self.parts()) < 3)
+            for button in (panel.add_part_button, panel.review_button, panel.remove_part_button):
+                self.assertEqual(button.visibleRegion().boundingRect(), button.rect(), button.text())
+            table = panel.parts_table
+            mark = table.viewport().mapTo(panel, table.visualItemRect(table.item(0, 4)).topRight())
+            self.assertLess(mark.x(), panel.width())
+            self.assertEqual(panel.parts_area.horizontalScrollBar().maximum(), 0)
+
+    def test_show_me_opens_a_closed_section_at_the_field(self):
+        panel = self.panel
+        self.workspace.show()
+        self.workspace.resize(1100, 1)
+        self.body_and_mesh()
+        for label, field in (("Frequencies and angles", panel.study_fields["study_frequencies_ghz"]),
+                             ("Advanced settings valid", panel.shadow_bias),
+                             ("Reviewed solve ↔ mesh binding", panel.check_surface_binding_button),
+                             ("Surface mesh", panel.surface_picker.edit)):
+            for section in panel.findChildren(QWidget):
+                if isinstance(getattr(section, "header", None), QAbstractButton) and hasattr(section, "body"):
+                    section.header.setChecked(False)
+            for area in (panel.parts_area, *panel._part_scrolls.values()):
+                area.verticalScrollBar().setValue(0)
+            panel.show_part("body")
+            self.wait()
+            panel._go_to_requirement(label)
+            self.wait()
+            self.assertEqual(field.visibleRegion().boundingRect().height(), field.height(), label)
+
+    def test_single_precision_azimuths_keep_every_angle_of_the_body(self):
+        def single(data):  # a sector in steps of 0.1 degree with one strong look
+            data["azimuths"] = (100.0 + 0.1 * np.arange(1, 101)).astype(np.float32)
+            data["rcs_amp_real"] = np.full(data["rcs_amp_real"].shape, 0.01)
+            data["rcs_amp_real"][0] = 1.0
+            data["rcs_amp_imag"] = np.zeros(data["rcs_amp_real"].shape)
+            data["rcs_power"] = (4.0 * np.pi * data["rcs_amp_real"] ** 2).astype(np.float32)
+            data["rcs_phase"] = np.zeros(data["rcs_amp_real"].shape, np.float32)
+
+        panel = self.panel
+        self.pick(panel.base_picker, self.rewrite(
+            self.body("double.grim", np.arange(100.0)), "single.grim", single))
+        self.pick(panel.surface_picker, self.dir / "box.stl")
+        self.units(panel.surface_units)
+        self.units(panel.coordinate_units)
+        panel.build_button.click()
+        self.wait()
+        body = next(row for row in self.results._rows if row["key"] == BODY)
+        self.assertEqual(len(body["azimuths"]), 100)
+        self.assertAlmostEqual(body["statistics"]["peak"], 10.0 * np.log10(4.0 * np.pi), places=3)
+        self.assertAlmostEqual(body["statistics"]["average"],
+                               10.0 * np.log10(4.0 * np.pi * (1.0 + 99e-4) / 100.0), delta=0.05)
+
+    def test_files_found_in_a_library_folder_are_offered(self):
+        panel = self.panel
+        library = self.dir / "library"
+        library.mkdir()
+        self.pick(panel.line_csv_picker, self.dir / "lines.csv")
+        mapping = panel.line_mapping
+        found = library / "seam.grim"
+        shutil.move(self.dir / "seam.grim", found)
+        offered = []
+
+        def answer(dialog):
+            offered.append([box.itemText(i) for box in dialog.findChildren(QComboBox) for i in range(box.count())])
+            return QDialog.Accepted
+
+        for cancel in (True, False):
+            mapping.set_path("seam", "")
+            with mock.patch.object(QFileDialog, "getExistingDirectory", return_value=str(library)), \
+                    mock.patch.object(QDialog, "exec", answer):
+                mapping.suggest_folder_button.click()
+                if cancel:
+                    mapping._library_progress.findChild(QPushButton).click()
+                self.wait(lambda: mapping._library_scan)
+            self.assertEqual(offered, [] if cancel else [["Leave unmapped", str(found.resolve())]])
+            self.assertEqual(mapping.mapping(), {"seam": "" if cancel else str(found.resolve())})
+
     def test_the_mouse_wheel_changes_no_setting(self):
         from GRIM_Backend.assembly.feature_composer import AddFeatureDialog
+        from GRIM_Backend.assembly.panel import _ResponseModelDialog
         self.add_wing()
-        dialog = AddFeatureDialog("point", dataset_choices={"ball": "ball.grim"})
-        self.addCleanup(dialog.deleteLater)
-        fields = [field for owner in (self.panel, dialog) for kind in (QComboBox, QAbstractSpinBox)
+        dialogs = [AddFeatureDialog("point", dataset_choices={"ball": "ball.grim"}),
+                   _ResponseModelDialog("point", "ball", {}), _ResponseModelDialog("line", "seam", {})]
+        for dialog in dialogs:
+            self.addCleanup(dialog.deleteLater)
+        fields = [field for owner in (self.panel, *dialogs) for kind in (QComboBox, QAbstractSpinBox)
                   for field in owner.findChildren(kind)]
         self.assertGreater(len(fields), 10)
         for field in fields:

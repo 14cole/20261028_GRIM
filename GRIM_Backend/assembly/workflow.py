@@ -61,15 +61,17 @@ class MappingWorkflowMixin:
             self._library_progress.setLabelText(f'Searched {count:,} files…')
 
     def _library_scan_done(self, payload):
-        from PySide6.QtWidgets import QDialog, QVBoxLayout, QLabel, QTableWidget, QTableWidgetItem, QComboBox, QDialogButtonBox
+        from PySide6.QtWidgets import QDialog, QVBoxLayout, QLabel, QTableWidget, QTableWidgetItem, QDialogButtonBox
+        from GRIM_Backend.ui.no_wheel import NoWheelComboBox
         worker, result, error = payload
         if worker is not getattr(self, '_library_scan', None):
             return
         self._library_scan = None
+        canceled = worker.cancel.is_set()  # Closing the progress window sets it too.
         self._library_progress.close()
         self._library_progress.deleteLater()
         self._library_progress = None
-        if worker.cancel.is_set():
+        if canceled:
             return
         if error:
             self.catalog_notice.emit(error)
@@ -91,7 +93,7 @@ class MappingWorkflowMixin:
         choices = {}
         for i,key in enumerate(keys):
             table.setItem(i,0,QTableWidgetItem(key))
-            combo = QComboBox()
+            combo = NoWheelComboBox()
             combo.addItem('Leave unmapped', '')
             for path in [unique[key]] if key in unique else ambiguous[key]:
                 combo.addItem(path,path)
@@ -219,15 +221,22 @@ class AssemblyWorkflowMixin:
         self._reveal(self.wing_page.table)
 
     def _reveal(self, widget):
+        """Open the sections around a control and scroll every area around it there."""
+
+        from PySide6.QtCore import QCoreApplication, QEvent
         from PySide6.QtWidgets import QAbstractButton, QScrollArea
-        parent = widget.parentWidget()
+        areas, parent = [], widget.parentWidget()
         while parent:
             header = getattr(parent, 'header', None)
             if isinstance(header, QAbstractButton) and hasattr(parent, 'body'):
                 header.setChecked(True)
             if isinstance(parent, QScrollArea):
-                parent.ensureWidgetVisible(widget)
+                areas.append(parent)
             parent = parent.parentWidget()
+        # What was just opened gets its place now, not after this call.
+        QCoreApplication.sendPostedEvents(None, QEvent.LayoutRequest.value)
+        for area in areas:
+            area.ensureWidgetVisible(widget)
 
     def _fix_next_requirement(self):
         if self._next_requirement:

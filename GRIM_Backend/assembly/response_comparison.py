@@ -38,7 +38,8 @@ def response_axes(path):
     for axis in axes[:3]:
         if not np.all(np.isfinite(axis.astype(float))) or np.any(np.diff(axis.astype(float)) <= 0):
             raise ValueError("Comparison angular and frequency axes must be finite and increasing.")
-    return axes
+    # Looks are compared after rounding, which single precision is too coarse for.
+    return (axes[0].astype(float), *axes[1:])
 
 
 _CUT_CACHE = OrderedDict()

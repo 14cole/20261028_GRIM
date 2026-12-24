@@ -111,7 +111,7 @@ class VehicleAssemblyUiMixin:
     def _build_parts_area(self, outer):
         """A layout for the parts list and the settings, which scroll together in a low window."""
 
-        from PySide6.QtWidgets import QFrame, QScrollArea, QVBoxLayout, QWidget
+        from PySide6.QtWidgets import QFrame, QScrollArea, QSizePolicy, QVBoxLayout, QWidget
 
         area = self.parts_area = QScrollArea(self)
         area.setObjectName("featureReviewScroll")
@@ -119,6 +119,8 @@ class VehicleAssemblyUiMixin:
         area.setWidgetResizable(True)
         content = QWidget(area)
         content.setObjectName("featureAssemblyContent")
+        # As wide as the panel: a long name or hint is cut off, not the buttons beside it.
+        content.setSizePolicy(QSizePolicy.Ignored, QSizePolicy.Preferred)
         layout = QVBoxLayout(content)
         layout.setContentsMargins(0, 0, 0, 0)
         layout.setSpacing(outer.spacing())

@@ -139,7 +139,6 @@ try:  # Keep the model importable on headless/minimal installations.
         QAbstractItemView,
         QApplication,
         QCheckBox,
-        QComboBox,
         QDialog,
         QDialogButtonBox,
         QFileDialog,
@@ -531,7 +530,7 @@ if GUI_AVAILABLE:
             layout.addLayout(form)
             self.fields = {}
             if kind == "point":
-                self.sidedness = QComboBox(self)
+                self.sidedness = NoWheelComboBox(self)
                 self.sidedness.addItem("Front only (flush aperture)", True)
                 self.sidedness.addItem("Full supplied pattern", False)
                 self.sidedness.setCurrentIndex(0 if settings.get("one_sided", True) else 1)
@@ -543,7 +542,7 @@ if GUI_AVAILABLE:
                     "and can still block either pattern."
                 )
             else:
-                self.preset = QComboBox(self)
+                self.preset = NoWheelComboBox(self)
                 self.preset.setMinimumHeight(26)
                 self.preset.addItems(["Native 2-D → 3-D convention", "No phase correction", "Custom", "Legacy empirical correction"])
                 form.addRow("Phase preset:", self.preset)
