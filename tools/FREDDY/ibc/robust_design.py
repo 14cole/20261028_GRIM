@@ -12,15 +12,18 @@ from pathlib import Path
 
 import numpy as np
 
-from .compute import (LoadedLayer, build_uncertainty_scales, compute_angle_metrics_many,
+from .compute import (LoadedLayer, build_uncertainty_scales, compute_metal_loss_db_many,
                       UncertaintyConfig)
 from .io import read_material_table, constant_material_from_layer, layer_config_to_dict
 from .tolerance_analysis import PreparedStudy, parameters_from_layers, sampled_deviations, StopToleranceAnalysis, repeatability
 from .tolerance_config import validate_tolerances
 from .sweep_admission import validate_grid
+from .requirements import requirement_gap, requirement_margin
 from .ui_options import INVERSE_SCORE_YIELD, inverse_polarizations
 
 from .robust_config import ROBUST_DEFAULTS, validate_robust_setup
+
+MAX_VERIFICATION_POINTS = 50_000_000
 
 
 def bound_scenarios(count, dimensions, seed):
@@ -56,8 +59,15 @@ def manufacturing_case_count(configs, setup, mode):
             1 + 2*p + (2**p if p <= 8 else 2) + setup['samples'])
 
 
+def _reflection_only(freqs, angle, layers, pol, *, prepared_properties, return_arrays):
+    """Skip the seven metrics that manufacturing scores and verification ignore."""
+    return {'metal_loss_db': compute_metal_loss_db_many(freqs, angle, layers, pol,
+                                                       prepared_properties=prepared_properties)}
+
+
 def manufacturing_response(layers, freqs, angles, pol, params, stop_requested):
-    return PreparedStudy(layers, freqs, angles, inverse_polarizations(pol), params, stop_requested)
+    return PreparedStudy(layers, freqs, angles, inverse_polarizations(pol), params, stop_requested,
+                         _reflection_only)
 
 
 def score_manufacturing(layers, freqs, angles, pol, params, scenarios, mode, target, stop_requested):
@@ -70,9 +80,9 @@ def score_manufacturing(layers, freqs, angles, pol, params, scenarios, mode, tar
         response = nominal if not np.any(deviation) else engine.response(deviation)
         peak = float(response.max())
         worst = max(worst, peak)
-        failed += int(peak > target)
+        failed += int(requirement_margin(target, peak) < 0)
         means.append(float(response.mean()))
-    score = 100*failed/len(scenarios) if mode == INVERSE_SCORE_YIELD else worst-target
+    score = 100*failed/len(scenarios) if mode == INVERSE_SCORE_YIELD else requirement_gap(target, worst)
     return score, float(nominal.mean()), max(means), float(np.mean(means)), min(means)
 
 
@@ -100,6 +110,35 @@ def refine_axis(axis):
     if len(values) <= 1:
         return values.tolist()
     return np.sort(np.concatenate((values, (values[:-1]+values[1:])/2))).tolist()
+
+
+def verification_plan(setup, params, uncertainty, frequencies, angles, continuous):
+    """Return ``(frequencies, angles, cases)`` for each refinement level.
+
+    Cases are per-layer deviations, or distinct shared scale factors when no
+    per-layer bounds are set. Disabled uncertainty therefore leaves one case.
+    """
+    deltas = (np.asarray([uncertainty.thickness_pct, uncertainty.eps_pct, uncertainty.mu_pct])/100
+              if uncertainty.enabled else np.zeros(3))
+    plan = []
+    for level in range(setup['levels']+1):
+        if level:
+            frequencies = refine_axis(frequencies) if continuous else frequencies
+            angles = refine_axis(angles)
+        cases = bound_scenarios(setup['samples']*2**level, len(params) if params else 3, (setup['seed']+1)%2**32)
+        if not params:
+            cases = np.unique(np.vstack((np.asarray(build_uncertainty_scales(uncertainty)), 1+cases*deltas)), axis=0)
+        plan.append((list(frequencies), list(angles), cases))
+    return plan
+
+
+def verification_points(plan, setup, params, candidate_count, polarization_count):
+    """Count the reflection samples that ``verify_candidates`` will compute."""
+    points = sum(len(freqs)*len(angles)*len(cases) for freqs, angles, cases in plan)
+    if params:
+        freqs, angles, _cases = plan[-1]
+        points += len(freqs)*len(angles)*setup['samples']*setup['repeats']
+    return points*candidate_count*polarization_count
 
 
 def verify_candidates(configs, candidates, frequencies, angles, polarization, uncertainty,
@@ -133,11 +172,11 @@ def verify_candidates(configs, candidates, frequencies, angles, polarization, un
     max_na = (len(angles)-1)*2**setup['levels']+1
     validate_grid(max_nf, max_na, layer_count=len(configs), metric_count=2, retained_grids=2*len(pols), label='Candidate verification')
     # Bound runtime before starting, in addition to the existing allocation guard.
-    support_samples = setup['samples']*2**setup['levels']
-    support_count = (1+2*len(params)+(2**len(params) if len(params)<=8 else 2)+support_samples) if params else support_samples+48
-    work = len(candidates)*max_nf*max_na*len(pols)*(support_count*(setup['levels']+1)+setup['samples']*setup['repeats'])
-    if work > 50_000_000:
-        raise ValueError('Verification exceeds 50 million response points. Verify fewer candidates or reduce samples/refinements.')
+    plan = verification_plan(setup, params, uncertainty, frequencies, angles, continuous)
+    work = verification_points(plan, setup, params, len(candidates), len(pols))
+    if work > MAX_VERIFICATION_POINTS:
+        raise ValueError(f'Verification needs {work:,} response points; the limit is {MAX_VERIFICATION_POINTS:,}. '
+                         'Verify fewer candidates or reduce samples/refinements.')
     source_identity = search_identity(configs, frequencies, angles, polarization, uncertainty, INVERSE_SCORE_WHOLE_BAND, target)
     captured_layers = [layer_config_to_dict(c) for c in configs]
     # Separate ranking (seed), support verification (seed+1), and yield repeats.
@@ -147,29 +186,22 @@ def verify_candidates(configs, candidates, frequencies, angles, polarization, un
         if stop_requested(): raise StopToleranceAnalysis('Verification stopped; no partial result published.')
         design = candidate_configs(configs, candidate)
         layers = load_design(design)
-        freqs, sampled_angles = list(frequencies), list(angles)
         history = []
         worst_condition = None
-        for level in range(setup['levels']+1):
-            support = bound_scenarios(setup['samples']*2**level, len(params) if params else 3, (setup['seed']+1)%2**32)
-            if level:
-                freqs = refine_axis(freqs) if continuous else freqs
-                sampled_angles = refine_axis(sampled_angles)
+        for level, (freqs, sampled_angles, cases) in enumerate(plan):
             engine = manufacturing_response(layers, freqs, sampled_angles, polarization, params, stop_requested)
             if params:
-                cases = support
                 def response(case): return engine.response(case)
             else:
-                deltas = np.asarray([uncertainty.thickness_pct, uncertainty.eps_pct, uncertainty.mu_pct])/100 if uncertainty.enabled else np.zeros(3)
-                cases = np.unique(np.vstack((np.asarray(build_uncertainty_scales(uncertainty)), 1+support*deltas)), axis=0)
                 def response(case):
                     out = []
                     for p in pols:
                         plane = []
                         for a in sampled_angles:
                             if stop_requested(): raise StopToleranceAnalysis('Verification stopped.')
-                            plane.append(compute_angle_metrics_many(freqs, a, layers, p,
-                                thickness_scale=case[0], eps_scale=case[1], mu_scale=case[2])['metal_loss_db'])
+                            plane.append(compute_metal_loss_db_many(freqs, a, layers, p,
+                                thickness_scale=case[0], eps_scale=case[1], mu_scale=case[2],
+                                prepared_properties=engine.properties))
                         out.append(plane)
                     return np.asarray(out)
             peak = -math.inf
@@ -184,7 +216,7 @@ def verify_candidates(configs, candidates, frequencies, angles, polarization, un
                     worst_condition = dict(frequency_ghz=freqs[fi], angle_deg=sampled_angles[ai], polarization=pols[pi],
                                            deviations_or_scales=case.tolist(), case_index=case_index)
             history.append(dict(level=level, frequencies=len(freqs), angles=len(sampled_angles),
-                                cases=len(cases), worst_reflection_db=peak, margin_db=target-peak))
+                                cases=len(cases), worst_reflection_db=peak, margin_db=requirement_margin(target, peak)))
             progress(ci, len(candidates), f'Candidate {ci+1}: refinement {level}/{setup["levels"]}')
         fractions = []
         if params:
@@ -192,7 +224,7 @@ def verify_candidates(configs, candidates, frequencies, angles, polarization, un
                 passing = 0
                 for batch in sampled_deviations(params, setup['samples'], seed):
                     for case in batch:
-                        passing += int(float(engine.response(case).max()) <= target)
+                        passing += int(requirement_margin(target, engine.response(case).max()) >= 0)
                 fractions.append(100*passing/setup['samples'])
                 progress(ci, len(candidates), f'Candidate {ci+1}: independent yield repeat {len(fractions)}/{len(seeds)}')
         change = abs(history[-1]['margin_db']-history[-2]['margin_db'])
@@ -206,7 +238,7 @@ def verify_candidates(configs, candidates, frequencies, angles, polarization, un
     if search_identity(configs, frequencies, angles, polarization, uncertainty, INVERSE_SCORE_WHOLE_BAND, target) != source_identity:
         raise ValueError('Material files changed during verification; rerun with stable inputs.')
     implementation = hashlib.sha256()
-    for name in ('robust_design.py', 'robust_config.py', 'tolerance_analysis.py', 'tolerance_config.py', 'compute.py'):
+    for name in ('robust_design.py', 'robust_config.py', 'tolerance_analysis.py', 'tolerance_config.py', 'compute.py', 'requirements.py'):
         implementation.update(Path(__file__).with_name(name).read_bytes())
     import scipy
     return dict(setup=setup, layers=captured_layers, source_identity=source_identity,

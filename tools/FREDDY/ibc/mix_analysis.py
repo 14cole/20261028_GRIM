@@ -2,6 +2,7 @@
 from __future__ import annotations
 import math
 from .sweep_admission import validate_mix_grid
+from .requirements import requirement_gap
 from .compute import (
     NUMPY_AVAILABLE, INCH_TO_M, LoadedLayer, MaterialTable, MixComponent,
     MIX_RULES, MIX_RULE_LABELS, prepare_layer_properties_many,
@@ -21,8 +22,8 @@ def mix_performance_gap(values: list[float], config: dict) -> float:
     if not values:
         raise ValueError("A performance target requires at least one grid point.")
     if config["direction"] == "at_most":
-        return max(values) - config["target"]
-    return config["target"] - min(values)
+        return requirement_gap(config["target"], max(values))
+    return requirement_gap(-config["target"], -min(values))
 
 
 def evaluate_mix_performance(

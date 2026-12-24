@@ -49,6 +49,7 @@ from .robust_config import validate_robust_setup
 from .tolerance_config import StopToleranceAnalysis
 from .inverse_workflow import StopInverseSearch, search_identity
 from .inverse_grid import DesignGrid
+from .requirements import requirement_gap
 from .sweep_admission import validate_inverse_grid, validate_mix_grid, validate_grid
 
 
@@ -119,7 +120,7 @@ def score_inverse_candidate(target_freqs, target_angles, candidate_layers, wave_
     if requirement_db is not None:
         # A minimax score: negative/zero gap passes every analyzed condition.
         # Retain the legacy mean diagnostics separately from this objective.
-        score_db = worst_point - requirement_db
+        score_db = requirement_gap(requirement_db, worst_point)
     return score_db, nominal_mean, worst_mean, avg_mean, best_mean
 
 
@@ -312,10 +313,27 @@ def run_inverse_search(request: InverseSearchRequest, *, stop_requested, progres
                                  plots_complete=plots_complete))
         last_checkpoint = now
 
+    kernel = None
+    if numpy_available and not manufacturing:
+        from .inverse_kernel import InverseGridKernel
+        kernel = InverseGridKernel(
+            grid, target_freqs, target_angles, pols, scales,
+            lambda pol, angle, e_scale, m_scale: prepared_inverse_wave_terms[
+                (pol, angle, e_scale, m_scale) if len(pols)>1 else (angle, e_scale, m_scale)])
+
     publish_checkpoint(force=True)
     try:
         while next_index < grid.total:
             check_stop()
+            if kernel is not None:
+                rows = kernel.score(next_index, score_mode, requirement_db, stop_requested)
+                if not np.all(np.isfinite(rows)):
+                    raise ValueError(f'Combination {next_index + 1}: incomplete or nonfinite scores.')
+                score_rows.frombytes(rows.tobytes())
+                next_index += len(rows)
+                progress(next_index, grid.total, 'Analyzing')
+                publish_checkpoint()
+                continue
             thicknesses, resistances = grid.design(next_index)
             if manufacturing:
                 scores = score_manufacturing(build_loaded_layers(thicknesses, resistances), target_freqs,
