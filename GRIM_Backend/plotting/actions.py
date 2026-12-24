@@ -975,7 +975,10 @@ class PlotOpsMixin(PlotMarkersMixin, PlotSliderMixin, DatasetPlotStyleMixin):
 
     def _apply_colorbar_ticks(self, colorbar) -> None:
         zstep = self.spin_plot_zstep.value()
+        own = getattr(colorbar.locator, "_grim_own_locator", colorbar.locator)
         if zstep <= 0.0:
+            if colorbar.locator is not own:
+                colorbar.set_ticks(own)
             return
         try:
             vmin, vmax = colorbar.mappable.get_clim()
@@ -993,6 +996,7 @@ class PlotOpsMixin(PlotMarkersMixin, PlotSliderMixin, DatasetPlotStyleMixin):
                 "increase the Z tick step."
             )
         colorbar.set_ticks(ticks)
+        colorbar.locator._grim_own_locator = own
 
     def _choose_plot_color(self, which: str) -> None:
         if which == "bg":

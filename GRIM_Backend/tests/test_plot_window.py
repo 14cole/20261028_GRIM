@@ -75,6 +75,7 @@ class WindowTestCase(unittest.TestCase):
             timer = getattr(window, "_autoplot_timer", None)
             return not (timer is not None and timer.isActive()
                         or getattr(window, "_ordinary_plot_pending", False)
+                        or getattr(window, "_isar_busy", False)
                         or window.inline_analysis is not None and window.inline_analysis._analysis_runner.busy
                         or window._background_job_active())
         for _ in range(3):
@@ -177,6 +178,39 @@ class AxisNumbers(WindowTestCase):
                 window._fit_y()
                 window.spin_plot_xstep.setValue(0.0)
                 self.assertEqual(self.numbers(), own)
+
+    def test_color_bars(self):
+        window = self.window
+        self.select(0)
+        for listing in (window.list_az, window.list_freq, window.list_pol, window.list_elev):
+            listing.selectAll()
+        window.list_elev.item(2).setSelected(False)
+
+        def numbers():
+            self.settle()
+            window.plot_canvas.draw()
+            return [[label.get_text() for label in bar.ax.get_yticklabels()] for bar in window.plot_colorbars]
+
+        for shared in (True, False):
+            window.chk_colorbar_shared.setChecked(shared)
+            for name in ("waterfall", "az_vs_range", "range_freq", "isar_image", "isar_composite"):
+                with self.subTest(name, shared=shared):
+                    plot = getattr(window, f"_plot_{name}")
+                    plot()
+                    self.settle()
+                    self.assertEqual(window.last_plot_mode, name)
+                    low, high = window.plot_colorbars[0].mappable.get_clim()
+                    stepped = []
+                    for count in (7.3, 5.9):
+                        window.spin_plot_zstep.setValue((high - low) / count)
+                        stepped.append(numbers())
+                    window.spin_plot_zstep.setValue(0.0)
+                    own = numbers()
+                    self.assertNotIn(own, stepped)
+                    # Long numbers make a bar a little shorter, so compare with the plot drawn anew.
+                    plot()
+                    self.assertEqual(own, numbers())
+                    self.assertEqual(len(own), 1 if shared or name == "range_freq" else 2)
 
 
 class SliderCoordinates(WindowTestCase):
