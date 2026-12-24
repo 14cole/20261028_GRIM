@@ -303,7 +303,13 @@ while time.time() < end:
         note(f'tab: {main_tabs.tabText(main_tabs.currentIndex())}')
     try:
         for dialog in [x for x in app.topLevelWidgets() if isinstance(x, QtWidgets.QDialog) and x.isVisible()]:
-            act(dialog)
+            try:
+                if isValid(dialog):
+                    act(dialog)
+            except RuntimeError:
+                if isValid(dialog):
+                    raise
+                # GRIM closed the window itself meanwhile, such as the progress of a job that ended.
             if rng.random() < .2 and isValid(dialog):
                 dialog.close()
         act(w)

@@ -594,8 +594,8 @@
       "title": "Datasets: files that store V in opposite directions are combined with the right VH and HV",
       "branch": "claude/great-wozniak-0th2pz",
       "sha": "65e8d55db429080f9ae850a5901e73ad863b03cf",
-      "state": "In review",
-      "next": "Checks and review are running",
+      "state": "Changes requested",
+      "next": "The usual cases are right now. After a Join, a Merge, a ratio or Range Cal of files with opposite V, the next step can still give wrong VH/HV. A tried remedy is ready ([review](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/UPD-039_to_044/README.md)).",
       "comment": 8043890657,
       "base": "6a799a2c86cb6906f01aa625840a5d667a6f624e"
     },
@@ -606,8 +606,8 @@
       "title": "Plot slider: a step is no longer lost when the plot is repainted before it is drawn",
       "branch": "claude/great-wozniak-0th2pz",
       "sha": "ec2fd49e0787d2c7912553bb8b986409be78fe12",
-      "state": "In review",
-      "next": "Checks and review are running",
+      "state": "Approved",
+      "next": "Good. It stands on the same branch as UPD-039 and is merged with it.",
       "comment": 8043891381,
       "base": "6a799a2c86cb6906f01aa625840a5d667a6f624e"
     },
@@ -618,8 +618,8 @@
       "title": "ISAR, Composite: the plot shows and states only the area that the samples support",
       "branch": "claude/great-wozniak-0th2pz",
       "sha": "e616c5936e66554ced8f6d5739266dd59223c01d",
-      "state": "In review",
-      "next": "Checks and review are running",
+      "state": "Approved",
+      "next": "Good, two small points for later. It stands on the same branch as UPD-039 and is merged with it.",
       "comment": 8043892061,
       "base": "6a799a2c86cb6906f01aa625840a5d667a6f624e"
     },
@@ -631,7 +631,7 @@
       "branch": "claude/youthful-gates-63eksi",
       "sha": "8024508a570a297ce4d98f9714ff40e26c3baed6",
       "state": "In review",
-      "next": "Checks and review are running",
+      "next": "Tests pass on Linux and Windows. The findings of the second review are being checked.",
       "comment": 8044211523,
       "base": "6a799a2c86cb6906f01aa625840a5d667a6f624e"
     },
@@ -643,7 +643,7 @@
       "branch": "claude/youthful-gates-63eksi",
       "sha": "3683bb7d01bd4e696404acce864e00c4f8792647",
       "state": "In review",
-      "next": "Checks and review are running",
+      "next": "Tests pass on Linux and Windows. The findings of the second review are being checked.",
       "comment": 8044211835,
       "base": "6a799a2c86cb6906f01aa625840a5d667a6f624e"
     },
@@ -654,8 +654,8 @@
       "title": "SENTRi import records the direction of V, so VH/HV beside a conic file get the right sign",
       "branch": "claude/great-wozniak-0th2pz",
       "sha": "45c99c90cfedd1f4e728dc0ff9c91f0ff63da069",
-      "state": "In review",
-      "next": "Checks and review are running",
+      "state": "Approved",
+      "next": "Good. It stands on the same branch as UPD-039 and is merged with it.",
       "comment": 8044426266,
       "base": "6a799a2c86cb6906f01aa625840a5d667a6f624e"
     }

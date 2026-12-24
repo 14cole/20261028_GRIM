@@ -1,0 +1,159 @@
+diff --git a/GRIM_Backend/datasets/calibration.py b/GRIM_Backend/datasets/calibration.py
+index d943cd6..7100934 100644
+--- a/GRIM_Backend/datasets/calibration.py
++++ b/GRIM_Backend/datasets/calibration.py
+@@ -8,6 +8,7 @@ import re
+ import numpy as np
+ 
+ from GRIM_Backend.datasets.memory import _bounded_grid_selections
++from GRIM_Backend.datasets.cross_pol import match_cross_pol_signs
+ from GRIM_Backend.datasets.result_storage import allocate_result
+ 
+ from GRIM_Backend.datasets.operations import dataset_operation
+@@ -99,6 +100,8 @@ class GridCalibrationMixin:
+                     "maximum correction gain must be a finite nonnegative dB value"
+                 )
+ 
++        _, measured_calibration, exact_reference = match_cross_pol_signs(
++            (self, measured_calibration, exact_reference))
+         grids = (
+             ("DUT", self),
+             ("measured calibration", measured_calibration),
+diff --git a/GRIM_Backend/datasets/combine.py b/GRIM_Backend/datasets/combine.py
+index 2d38692..c254624 100644
+--- a/GRIM_Backend/datasets/combine.py
++++ b/GRIM_Backend/datasets/combine.py
+@@ -173,7 +173,7 @@ class GridCombineMixin:
+         grids = cls._ensure_grids(grids)
+         if len(grids) > np.iinfo(np.uint32).max:
+             raise ValueError("too many input grids for stitch contributor counts")
+-        grids = match_cross_pol_signs(grids)
++        grids = match_cross_pol_signs(grids, united=True)
+         ref = grids[0]
+ 
+         convention_fields = (
+@@ -839,7 +839,7 @@ class GridCombineMixin:
+         grids = cls._ensure_grids(grids)
+         if overlap not in {"error", "first", "last"}:
+             raise ValueError("overlap must be 'error', 'first', or 'last'")
+-        grids = match_cross_pol_signs(grids)
++        grids = match_cross_pol_signs(grids, united=True)
+         ref = grids[0]
+ 
+         def canonical_json_scalar(value):
+diff --git a/GRIM_Backend/datasets/cross_pol.py b/GRIM_Backend/datasets/cross_pol.py
+index d2328fc..58f6a93 100644
+--- a/GRIM_Backend/datasets/cross_pol.py
++++ b/GRIM_Backend/datasets/cross_pol.py
+@@ -28,6 +28,12 @@ def cross_pol_labels(grid) -> list[str]:
+     ]
+ 
+ 
++def _signed_cross_pol(grid) -> bool:
++    """Whether the V direction shows in the samples: not in a ratio, nor without phase."""
++    return (bool(cross_pol_labels(grid)) and grid.linear_quantity() != "power_ratio"
++            and grid.phase_coverage() != "none")
++
++
+ def basis_v_direction(basis) -> str | None:
+     """The V direction of a stored basis text: "up", "down", or None if it is not recognized."""
+     text = " ".join(str(basis or "").split()).casefold()
+@@ -78,15 +84,17 @@ def with_polarization_basis(grid, basis):
+     )
+ 
+ 
+-def opposite_v_directions(grids, directions) -> tuple[int | None, list[int], list[int]]:
++def opposite_v_directions(grids, directions, united=False) -> tuple[int | None, list[int], list[int]]:
+     """The first input that declares V, those opposite to it, and undeclared ones.
+ 
+     Undeclared inputs count only where they matter: beside data with V toward
+     increasing elevation. Nothing is reported unless two inputs hold cross-pol.
++    ``united``: the result keeps every input's channels and the first one's
++    basis, so one input with cross-pol is enough.
+     """
+ 
+-    has_cross = [bool(cross_pol_labels(grid)) for grid in grids]
+-    if "up" not in directions or sum(has_cross) < 2:
++    has_cross = [_signed_cross_pol(grid) for grid in grids]
++    if "up" not in directions or sum(has_cross) < (1 if united else 2):
+         return None, [], []
+     first = next(index for index, value in enumerate(directions) if value)
+     return (
+@@ -112,13 +120,14 @@ def _source_basis(grid) -> str | None:
+     return recorded[0] if len({basis_v_direction(value) for value in recorded}) == 1 else None
+ 
+ 
+-def cross_pol_sign_notes(grids, names=None) -> list[str]:
++def cross_pol_sign_notes(grids, names=None, united=False) -> list[str]:
+     """What combining these datasets does about opposite V directions."""
+ 
+     names = ([f"'{name}'" for name in names] if names is not None
+              else [f"input {index}" for index in range(1, len(grids) + 1)])
+     first, opposite, undeclared = opposite_v_directions(
+-        grids, [basis_v_direction(_source_basis(grid)) for grid in grids])
++        grids, [basis_v_direction(_source_basis(grid)) for grid in grids], united)
++    opposite = [index for index in opposite if _signed_cross_pol(grids[index])]
+     notes = []
+     if opposite:
+         several = len(opposite) > 1
+@@ -138,18 +147,19 @@ def cross_pol_sign_notes(grids, names=None) -> list[str]:
+     return notes
+ 
+ 
+-def match_cross_pol_signs(grids) -> list:
++def match_cross_pol_signs(grids, united=False) -> list:
+     """Bring inputs that declare opposite V directions to the first one's basis.
+ 
+-    Called by the operations that combine complex samples. The change, and an
+-    undeclared basis that may need one, are recorded with the operation.
++    Called by the operations that combine complex samples; ``united`` by those
++    that join their channels. The change, and an undeclared basis that may need
++    one, are recorded with the operation.
+     """
+ 
+     grids = list(grids)
+     bases = [_source_basis(grid) for grid in grids]
+     first, opposite, _undeclared = opposite_v_directions(
+-        grids, [basis_v_direction(basis) for basis in bases])
+-    notes = cross_pol_sign_notes(grids)
++        grids, [basis_v_direction(basis) for basis in bases], united)
++    notes = cross_pol_sign_notes(grids, united=united)
+     if notes:
+         operation_remark(cross_pol_sign="; ".join(notes))
+     for index in opposite:
+diff --git a/GRIM_Backend/ui/dataset_actions.py b/GRIM_Backend/ui/dataset_actions.py
+index 9427c67..8aa0d6f 100644
+--- a/GRIM_Backend/ui/dataset_actions.py
++++ b/GRIM_Backend/ui/dataset_actions.py
+@@ -341,11 +341,11 @@ def _result_notes(results, *, limit: int = 3) -> str:
+                                        limit=limit, separator=" | ") + "."
+ 
+ 
+-def _cross_pol_note(datasets) -> str:
++def _cross_pol_note(datasets, united=False) -> str:
+     """A sentence for the status line when combined files store V differently."""
+ 
+     names, grids = zip(*datasets)
+-    return "".join(f" {note[0].upper()}{note[1:]}." for note in cross_pol_sign_notes(grids, names))
++    return "".join(f" {note[0].upper()}{note[1:]}." for note in cross_pol_sign_notes(grids, names, united))
+ 
+ 
+ def _append_provenance(existing: object, event: object) -> str:
+@@ -2697,7 +2697,7 @@ class DatasetOpsMixin:
+             if not self._try_start_background_job("Dataset join", worker):
+                 return
+             self._pending_join_names = names
+-            self._pending_join_note = _cross_pol_note(datasets)
++            self._pending_join_note = _cross_pol_note(datasets, united=True)
+             self._pending_join_references = self._python_input_references(datasets)
+             self._pending_join_tolerance = tolerance
+             self.status.showMessage(f"Join... 0/{len(grids)}")
+@@ -2753,7 +2753,7 @@ class DatasetOpsMixin:
+                     },
+                     comment=f"Merge {len(datasets)} overlapping datasets using {policy}",
+                 )
+-            note = _cross_pol_note(datasets)
++            note = _cross_pol_note(datasets, united=True)
+             self.status.showMessage(
+                 f"Overlap merge created 1 dataset from {len(datasets)} operands{'.' if note else ';'}{note} "
+                 f"{overlap:,} overlap cell(s), {conflicting:,} conflict(s) "
