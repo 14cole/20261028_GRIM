@@ -2,48 +2,28 @@
  "suite": {
   "include": [
    {
-    "version": "UPD-071",
+    "version": "UPD-071,UPD-073",
     "part": "tests"
    },
    {
-    "version": "UPD-071",
+    "version": "UPD-071,UPD-073",
     "part": "probes"
    }
   ]
  },
  "ghost": {
   "version": [
-   "UPD-071"
+   "UPD-071,UPD-073"
   ]
  },
  "random": {
   "version": [
-   "UPD-071"
+   "UPD-071,UPD-073"
   ],
   "seed": [
-   3
+   4,
+   5
   ]
  },
- "scripts": [
-  {
-   "version": "UPD-071",
-   "script": "UPD-071/far_field.py"
-  },
-  {
-   "version": "UPD-071",
-   "script": "UPD-071/several_parts.py"
-  },
-  {
-   "version": "UPD-071",
-   "script": "UPD-071/hairline_gaps.py"
-  },
-  {
-   "version": "UPD-071",
-   "script": "UPD-071/against_dense.py"
-  },
-  {
-   "version": "UPD-071",
-   "script": "UPD-071/when_it_goes_wrong.py"
-  }
- ]
+ "scripts": []
 }

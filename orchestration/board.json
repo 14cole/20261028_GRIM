@@ -3,8 +3,8 @@
   "owner": "14cole",
   "issue": 81,
   "orchestrator": "session_01YC27BySNZF5STHbhBWsmgS",
-  "updated": "2026-12-25 11:50 UTC",
-  "published": "92efc60515f372707564e53b792eeec548ff081c1212f3ea44e288bc4e5fdbed",
+  "updated": "2026-12-25 13:32 UTC",
+  "published": "8eacc8a2c6a2582c92c47c386b2fdc509d31ded198d0bff6716df1d668693021",
   "main": {
     "sha": "9a2ed2059bd78bc337f6eeedae358879a34b566e",
     "checks": "All tests pass on it, on Windows and Linux, and real PowerPoint exports look right.\n\n**After you update, run `Setup_GRIM.bat` once more.** It takes a few seconds and adds `h5py`, which GRIM needs to read newer Exodus meshes.\n\nWhat you will notice:\n\n- **PO Solver, a new tab** between GHOST and Assembly, computes the response of a body from its surface mesh: bare, coated, or with a material for each block. It draws the rays that bounce, and its azimuth counts in the axes of the mesh, as in SENTRi. It reads STL, facet and Exodus files (reviews: [tab](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/UPD-063/README.md), [bounces](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/UPD-068/README.md), [azimuth](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/UPD-070/README.md), [coatings](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/UPD-053/README.md), [Exodus](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/UPD-061/README.md)).\n- **Assembly:** seams and gaps no longer fade toward edge-on, a wing that the body mesh contains no longer hides itself, reversed pieces of a mesh no longer stop a build, and one tick puts points and lines on the other side too ([review](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/UPD-042_043/README.md)). The last row of the parts list stays visible.\n- **GHOST 2-D** now gives a result for metal bodies that are coated all around with a lossy absorber ([review](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/UPD-047/README.md)) and for large radomes with metal inside ([review](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/UPD-069/README.md)); it used to refuse both. Next to sharp corners it uses a finer mesh, which moves results by up to 0.4 percent of the peak, toward the converged solution ([review](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/UPD-032/README.md)).\n- **Plotting:** plots stay whole and readable in low windows ([review](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/UPD-062/README.md)), and titles of images side by side stay apart ([review](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/UPD-066/README.md)). Azimuth vs. Downrange draws GHOST 2-D files with the same range direction as all other data, so older pictures of these files look mirrored. ISAR opens at the area that the samples support, and VH and HV are right when files store V in opposite directions ([review](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/plotting_three_points/README.md)).\n- **No more freezes or crashes** when a background job ends ([cause and fix](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/window_freeze/README.md)). The PPT tab no longer closes a template that is open in PowerPoint ([details](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/open_template/README.md)).\n"
@@ -1047,7 +1047,7 @@
       "branch": "claude/elegant-johnson-glw64q",
       "sha": "3aa35cd99138a922a5b7b425f91d950d9965e9f2",
       "state": "In review",
-      "next": "Second revision received (round bodies side by side corrected). Final checks on Linux and Windows, then the merge",
+      "next": "Everything right on Linux and Windows. One line is missing before the merge: a longer time limit for `main`'s own Windows workflow",
       "comment": 8066469173,
       "base": "f607f83a4d96dda25a25a11e89f809816b689a84"
     },
@@ -1064,6 +1064,18 @@
       "base": "6a799a2c86cb6906f01aa625840a5d667a6f624e",
       "merge": "fcc96c07d74ea9ed1dffdbaf5dd03b6b263f2904",
       "merged_on": "2026-12-25"
+    },
+    {
+      "id": "UPD-073",
+      "area": "Assembly",
+      "session": "Assembly tab, session_01YC27BxKCvi7dcKHknP4FtY",
+      "title": "PO Solver tab: everything on one screen, a list of runs to compare, and the shape beside the plot",
+      "branch": "claude/youthful-gates-63eksi",
+      "sha": "d6b5f37d76693d365cab01628828f7c69d01d130",
+      "state": "In review",
+      "next": "Read, then checks on Linux and Windows",
+      "comment": 8068624994,
+      "base": "9a2ed2059bd78bc337f6eeedae358879a34b566e"
     }
   ],
   "waiting": [
@@ -1194,7 +1206,8 @@
     8061155526,
     8061155777,
     8064076571,
-    8066469173
+    8066469173,
+    8068624994
   ],
   "owner_decisions": [
     "UPD-002: FREDDY refuses oblique TE through a magnetic directional layer and explains why (2026-12-23).",

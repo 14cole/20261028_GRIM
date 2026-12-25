@@ -58,7 +58,8 @@ def main():
         fields = {w: np.array(r['field']) @ [1, 1j] for w, r in found.items() if r}
         if 'dense' in fields:
             line += f' {found["dense"]["n"]} unknowns, apart from Dense by ' + ', '.join(f'{np.abs(f - fields["dense"]).max() / np.abs(fields["dense"]).max():.0e} ({w})' for w, f in fields.items() if w != 'dense')
-        if 'fmm' not in fields or found['fmm']['s'] > 5 * found['dense']['s'] + 5:
+        # Below about 1e-6 wavelengths GHOST's own integration gives up, and all three refuse.
+        if 'dense' in fields and ('fmm' not in fields or found['fmm']['s'] > 5 * found['dense']['s'] + 5):
             slow.append(gap)
         print(line, flush=True)
     print('ALL RIGHT' if not slow else f'SLOW with gaps of {slow}')

@@ -1,43 +1,55 @@
 # UPD-071: the fast multipole method (FMM) solves large bodies in GHOST 2-D
 
-Commit `806fd473` of the GHOST session, the revision of `9c8fb8fa`. Automatic uses the FMM from 6,000 unknowns, where it used Dense up to 10,000. Compressed uses it from 1,024. It comes with three C files and six compiled libraries for Windows and Linux.
+Commit `3aa35cd9` of the GHOST session: the submission `9c8fb8fa` and two revisions. Automatic uses the FMM from 6,000 unknowns, where it used Dense up to 10,000. Compressed uses it from 1,024. It comes with three C files and six compiled libraries for Windows and Linux.
 
-**State: one more revision needed before the merge.** I found no wrong result. But the FMM fails on two round bodies that stand side by side, and some of these then get no result at all. I tried a correction, and it works. The revision `806fd473` has corrected the other point, hairline gaps; its new integration is being checked.
+**State: right, with one line to add before the merge.** `main`'s own workflow `ghost-2d-windows.yml` ends after 20 minutes. Its tests take 8 to 10 minutes there today and 16 with those of the FMM, and its other steps take two more. A slow runner would cut it off and leave `main` red without a fault, so the limit has to go up.
 
-## The point to correct: round bodies side by side
+## Corrected in the second revision: round bodies side by side
 
 Two equal cylinders, about one radius apart:
 
-| Scene | `main` | As submitted | With `tried_orders.diff` |
+| Scene | `main` before | `9c8fb8fa` and `806fd473` | `3aa35cd9` |
 |---|---|---|---|
 | Metal, radius 2 wavelengths, 1.3 radii apart, Compressed, quadratic elements | Result | **No result:** "The FMM solution failed the check on exact rows" | Result by the FMM |
-| Metal, radius 2 to 8 wavelengths, .7 to 3 radii apart, 45 scenes with Compressed (`several_parts.py pairs`) | 45 results | 18 handed over to the hierarchical matrix, 1 without a result | 45 results by the FMM, in two thirds of the time |
-| Glass, 7,680 unknowns, .9 to 1.3 radii apart, as Automatic solves them (`several_parts.py large`) | Dense, 20 to 24 s | Handed over, 29 to 30 s | FMM, 7 s, 3e-13 from Dense |
-| Far field alone against the exact Green function, 120 rows of cylinders (`far_field.py`) | | 12 wrong, error up to 1e205 | At most 1e-13 |
+| Metal, radius 2 to 8 wavelengths, .7 to 3 radii apart, 45 scenes with Compressed (`several_parts.py pairs`) | 45 results | 18 handed over to the hierarchical matrix, 1 without a result | 45 results by the FMM |
+| Glass, 7,680 unknowns, .9 to 1.3 radii apart, as Automatic solves them (`several_parts.py large`, Windows) | Dense, 24 s | Handed over, 29 to 30 s (Linux) | FMM, 7 s, 3e-13 from Dense |
+| Far field alone against the exact Green function, 119 rows of cylinders (`far_field.py`) | | 12 wrong, error up to 1e205 | At most 1e-13 |
 
-GHOST checks the operator itself, so no wrong result comes out. The time of the attempt is lost, and the window doesn't say so.
+GHOST checks the operator itself, so no wrong result came out.
 
 **Cause.** Two rules in `tree.py` and `expansions.py`:
 
-- *Centers.* A cluster's disc is drawn around the middle of its bounding box. For half a round body this disc is larger than that of the whole body and comes to within 1.16 times its radius of the partner. It then takes 114 orders or more, where the whole body needs 44. The parent takes over all of them, and the FFT in `merges()` spreads the rounding of modes as large as 1e100 over all others.
-- *Orders.* "A parent has every order of its children", but it has to be the other way round. The parent's modes are sums over the child's modes and hold for all directions. A child on the side away from the partner gets a low order, because the partner is far from it. The terms that should cancel are then left over, and the Hankel functions amplify them. With the first rule corrected alone, errors up to 7e-8 remain.
+- *Centers.* A cluster's disc was drawn around the middle of its bounding box. For half a round body this disc is larger than that of the whole body and comes to within 1.16 times its radius of the partner. It then took 114 orders or more, where the whole body needs 44.
+- *Orders.* "A parent has every order of its children", but it has to be the other way round. The parent's modes are sums over the child's modes and hold for all directions. A child on the side away from the partner got a low order, because the partner is far. Terms that should cancel were left over, and the Hankel functions amplify them.
 
-**Tried correction:** `tried_orders.diff`, Python only, no new library.
+**Correction.** The session took over both parts of `tried_orders.diff` with small changes: the disc is the smallest circle around the points, and the order of a cluster also covers what it contributes to its parents. It added a limit for the FFT between the levels, and a safety net: if a solution fails its check, the hierarchical matrix takes over, and angles that passed before stay.
 
-- The disc is the smallest circle around the cluster's points. Every part of a cluster then sees the cluster's partners from at least 1.49 times its own radius.
-- A cluster's order follows from the smaller of two distances: to its own partners, and the parent's distance less the shift between the two centers. It never needs more than the parent's order. The parent no longer takes over its children's.
+## Corrected in the first revision: hairline gaps
 
-All 43 tests of the update pass with it. Large bodies take the same time and memory with it (`in_the_app.py`: radome of 6,168 unknowns 31 s in place of 33 s, coated wing of 7,344 67 s in place of 65 s, fields 5e-14 apart; `very_large.py turned`: up to 19,300 unknowns, 10 to 26 s), and `against_dense.py` finds at most 4.4e-11 between it and Dense on 62 random bodies.
+In `9c8fb8fa` the time grew as 1/gap: two plates of 5 wavelengths, 1e-5 wavelengths apart, took 43 s in place of 1.6 s, and Cancel was heard after up to 60 s with larger ones. I had tried a cap (`tried_parts.diff`) that hands such bodies over to the hierarchical matrix. The session solved it better, in the integration itself: a substitution takes the near singularity out, so the time grows only with the logarithm of the gap, and the FMM keeps these bodies. Now every gap takes 1.2 to 1.6 s (`hairline_gaps.py`), and Cancel is heard within 0.1 s.
 
-**Safety net worth having:** the operator may be wrong by 5e-10 for quadratic elements, but the solution only by 5e-11. An operator in between passes the first check, and the second one ends the solve. If the solution fails, the body should go to the hierarchical matrix too, as it does when the operator or its inverse fails.
+## What was checked in the final version
 
-## Corrected in the revision: hairline gaps
+`3aa35cd9`, merged on `main` 9a2ed205.
 
-In `9c8fb8fa` the time grew as 1/gap: two plates of 5 wavelengths, 1e-5 wavelengths apart, took 43 s in place of 1.6 s, and Cancel was heard after up to 60 s with larger ones. I had tried a cap (`tried_parts.diff`) that hands such bodies over to the hierarchical matrix. The session solved it better, in the integration itself: a substitution takes the near singularity out, so the time grows only with the logarithm of the gap, and the FMM keeps these bodies.
+| Check | Result |
+|---|---|
+| Both revisions read, all six libraries built again from the sources with Zig 0.13.0 | Byte for byte the same |
+| All tests and 14 probes: 75 files on Linux with Python 3.11, 61 test files and the probes on Windows, the GHOST folder alone on Windows (401 tests), 6,570 random actions | All pass, no error |
+| 2,329 recorded results against `main` | 2,327 identical; the forecast of cost and memory changes, as it should |
+| `element_pairs.py`: 3,000 random pairs of elements that nearly touch, against an own integration in extended precision. Side by side, tilted, in line, end over element, corners; gaps from .35 down to 1e-7 of the shorter one; with and without losses; linear, quadratic, cubic | At most 2e-13, for both evaluations |
+| The smallest circle against an exact method, 1,450 point sets, also in line, repeated, or far from the origin | At most 1e-9 |
+| `far_field.py`: 475 scenes of points, against the exact Green function | At most 2e-13 |
+| `several_parts.py`: 60 pairs of metal cylinders, 5 of glass, Linux and Windows | All solved by the FMM; glass 7 s in place of 24 s |
+| `hairline_gaps.py`: gaps from 1e-2 to 1e-5 wavelengths, Linux and Windows | 1.2 to 1.6 s for each, at most 6e-11 from Dense. At 1e-6 all three solvers refuse with the same message |
+| `against_dense.py` on Windows: 48 random bodies | At most 1.9e-11 from Dense, nothing handed over |
+| `when_it_goes_wrong.py` on Windows: missing or broken libraries, Cancel, sweeps, bistatic, 3,601 angles | All right |
+| `memory_checks.sh`: address sanitizer on 14 bodies that reach the new integration, thread sanitizer on 7 kinds | No report, apart from the harmless one about `lgamma` (see below) |
+| Bodies that cross or touch | Refused before any solver starts, as before |
 
-## What was checked
+## What was checked earlier
 
-With `9c8fb8fa`. The checks of the revision follow.
+With `9c8fb8fa`. Nothing that these checks look at has changed since, apart from the two corrections above.
 
 | Check | Result |
 |---|---|
