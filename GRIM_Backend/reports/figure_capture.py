@@ -10,7 +10,7 @@ from contextlib import contextmanager
 
 from matplotlib.backends.backend_agg import RendererAgg
 
-from GRIM_Backend.plotting.low_plots import fit_labels
+from GRIM_Backend.plotting.low_plots import fit_labels, has_panels, own_sizes
 from GRIM_Backend.plotting.registry import PLOT_MODES
 from GRIM_Backend.reports.report import (
     POINTS_PER_INCH, PlotRenderStyle, PlotSpec, frequency_single_geometry,
@@ -120,10 +120,16 @@ def _render(context, palette):
         try:
             figure.set_size_inches(
                 frame.width / POINTS_PER_INCH, frame.height / POINTS_PER_INCH, forward=False)
+            panels = has_panels(figure)
+            if panels:
+                own_sizes(figure)
             # Create this size's tick labels first so they are recolored too.
             figure.draw_without_rendering()
             # Long labels and titles have the letters that fit the window.
-            fit_labels(figure, RendererAgg(1, 1, _DPI))
+            for _ in range(8):
+                if not fit_labels(figure, RendererAgg(1, 1, figure.dpi if panels else _DPI)) or not panels:
+                    break
+                figure.draw_without_rendering()
             with _report_colors(context, palette):
                 figure.savefig(output, format="png", dpi=_DPI,
                                facecolor=figure.get_facecolor(), edgecolor="none")

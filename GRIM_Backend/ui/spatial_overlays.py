@@ -175,7 +175,7 @@ class SpatialOverlayPanel(QDialog):
         self.panel_combo.blockSignals(True)
         self.panel_combo.clear()
         for i, ax in enumerate(self.axes):
-            title = ax.get_title().split("|")[0].strip()
+            title = getattr(ax, "_grim_panel_name", "") or ax.get_title().split("|")[0].strip()
             self.panel_combo.addItem(f"{i + 1}: {title or 'Plot'}")
         if self.axes:
             self.panel_combo.setCurrentIndex(max(0, min(previous, len(self.axes) - 1)))
