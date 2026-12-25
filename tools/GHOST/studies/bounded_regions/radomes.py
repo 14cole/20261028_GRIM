@@ -1,6 +1,6 @@
 """Round radomes with metal inside at 10 GHz, solved as GHOST's window does, against the exact series.
 
-    python studies/bounded_regions/radomes.py [DIAMETER ...] [--wall thin|half] [--shape round|plate] [--potential reversed]
+    python studies/bounded_regions/radomes.py [DIAMETER ...] [--wall thin|half] [--shape round|plate] [--potential standard]
 
 Diameters are in wavelengths of 3 cm (12 unless given). Walls: 1.5 mm with eps 4.4-0.07j (thin) or 8.4 mm with eps 3.2-0.03j
 (half a wave). ``plate`` puts a flat metal plate across half of the radome instead of a round cylinder of a quarter of the
@@ -42,7 +42,7 @@ def main():
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument('diameters', nargs='*', type=float, default=[12.])
     p.add_argument('--wall', choices=WALLS, default='thin'); p.add_argument('--shape', choices=('round', 'plate'), default='round')
-    p.add_argument('--potential', choices=('reversed', 'standard'), help='use this one, without a second solve')
+    p.add_argument('--potential', choices=('reversed', 'standard'), help='instead of the one that GHOST chooses')
     a = p.parse_args()
     wall, eps = WALLS[a.wall]
     common = dict(geometry_units='meters', material_base_dir='.')
@@ -69,7 +69,7 @@ def main():
                 true = campaign.amplitudes(solve_monostatic_rcs_2d(drawing(7), [10.], ANGLES, **common, strict_quality_gate=False))
             errors = abs(field-true).max(1)/abs(true).max(1)
         print('{}: {:.0f} s, {}, condition {:.1e}, error VV {:.1e}, HH {:.1e}, {} unknowns'.format(
-            name, seconds, 'second solve' if 'reversed_potential_retry' in meta else 'first solve', meta['condition_est_max'], *errors,
+            name, seconds, 'reversed potential' if meta.get('reversed_potential_used') else 'usual potential', meta['condition_est_max'], *errors,
             meta['dense_largest_system']), flush=True)
 
 

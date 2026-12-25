@@ -1,4 +1,4 @@
-"""Layered cylinders beside false and real resonances: how accurate are the results that the second solve adds?
+"""Layered cylinders beside false and real resonances: how accurate are the results of GHOST's potentials?
 
     python studies/bounded_regions/campaign.py CHECKOUT [--count 200] [--seed 5] [--kinds false real random] [--results new.jsonl]
 
@@ -7,7 +7,7 @@ potential, J_m(ka) + i J_m'(ka) = 0 (a: radius of the hole or metal inside the l
 real: lossless or nearly lossless layers at a relative distance of 1e-6 to 1e-1 from a real resonance of the body.
 random: one to three layers with any loss, also magnetic, with metal, air or nothing inside.
 
-Each body is solved as the app does (two meshes compared, limit 1e6, second solve allowed), and without a limit with the usual
+Each body is solved as the app does (two meshes compared, limit 1e6, its own choice of the potential), and without a limit with the usual
 and with the reversed potential. The truth is the same polygon with cubic elements on a finer mesh. It is itself compared with the exact
 series, from which it differs by the shape of the polygon. Errors are relative to the largest return of the body over the angles
 or that of metal of this size, whichever is larger. Four processes, about 40 bodies per minute.
@@ -186,8 +186,7 @@ def worker():
         one['truth_to_series'] = float(series.error(true, layers, one['core'], f).max())
         snapshot = drawing(layers, one['core'])
         for name, mode, limit in (('app', '', 1e6), ('usual', 'standard', 1e15), ('reversed', 'reversed', 1e15)):
-            known = one['app'].get('second', 'refused') if name != 'app' else ''
-            if name == 'usual' and known is None or name == 'reversed' and known == 'reversed_potential_retry':
+            if name != 'app' and one['app'].get('potential') == name:
                 one[name] = one['app']      # the same solve
                 continue
             os.environ[FLAG] = mode
@@ -201,7 +200,7 @@ def worker():
             meta = result['metadata']
             one[name] = dict(error=float((abs(amplitudes(result)-true).max(1)/size).max()), condition=meta['condition_est_max'],
                              gate=meta.get('condition_est_gate_value', meta['condition_est_max']),
-                             second=next((k for k in ('core_coating_retry', 'reversed_potential_retry') if k in meta), None))
+                             potential='core' if 'core_coating_retry' in meta else 'reversed' if meta.get('reversed_potential_used') else 'usual')
         one['seconds'] = time.perf_counter()-started
         print('ONE '+json.dumps(one), flush=True)
 
@@ -213,9 +212,11 @@ def summary(rows):
         some = [r for r in rows if r['kind'] == kind]
         results = [r['app'] for r in some if 'error' in r['app']]
         print('{}: {} bodies, truth within {:.0e} of the series for the median body'.format(kind, len(some), np.median([r['truth_to_series'] for r in some])))
-        for name, group in (('result at once', [a for a in results if not a['second']]),
-                            ('result of the second solve', [a for a in results if a['second']]),
-                            ('reversed potential for all, below the limit', [r['reversed'] for r in some if 'error' in r['reversed'] and r['reversed']['gate'] <= 1e6])):
+        for name, group in (('reversed potential', [a for a in results if a['potential'] == 'reversed']),
+                            ('lossy coating on metal, usual potential', [a for a in results if a['potential'] == 'usual']),
+                            ('lossy coating on metal, core potential', [a for a in results if a['potential'] == 'core']),
+                            *(('for comparison: {} for all, below 1e6'.format(p), [r[p] for r in some if 'error' in r[p] and r[p]['gate'] <= 1e6])
+                              for p in ('usual', 'reversed'))):
             errors = sorted(a['error'] for a in group)
             if errors:
                 print('   {:45s} {:4d}  error: median {:.1e}, 95 % {:.1e}, largest {:.1e}; above 1e-3: {}, above 1e-2: {}'.format(

@@ -89,11 +89,19 @@ def reusable_dense_bytes(mesh, infos, polarization, formulation, dofs):
     return matrix.nbytes
 
 
+# The metadata field that says whether a body had the potential that differs from the standard one.
+COATING_RECORDS = ('absorbing_coating_used', 'core_coating_used', 'reversed_potential_used')
+
+
 def _record_coating(result, used):
     from ghost_backend.execution.options import coating_potential
     mode = coating_potential()
-    if mode != 'standard':
-        result['metadata'][mode + ('_potential_used' if mode == 'reversed' else '_coating_used')] = used
+    if mode == 'standard' or mode == 'automatic' and not used:
+        return
+    field = mode + '_coating_used' if mode in ('core', 'absorbing') else 'reversed_potential_used'
+    # A certified result is merged from the records of its two channels.
+    for metadata in (result['metadata'], *result['metadata'].get('channel_metadata', {}).values()):
+        metadata[field] = used
 
 
 def shared_assembly(function):

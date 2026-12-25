@@ -12,7 +12,7 @@ Neumann resonances of the former exterior double-layer-only representation.
 
 Closed Robin contours, including standalone PEC and IBC bodies in both
 polarizations, and closed continuous regional PEC/transmission contours use side-oriented
-`S + gamma*D` regional potentials, including the corresponding trace jumps,
+`S + gamma*D` regional potentials (`S - gamma*D` in bounded regions, see below), including the corresponding trace jumps,
 hypersingular flux terms, and exterior field projection. Dense and compressed
 coefficient queries implement the same equations.
 
@@ -661,12 +661,19 @@ contains a conductor bounded by a non-incident material. The default is
 memory. Storage admission and validation thresholds are unchanged. Compare
 the fields with dense LU on a representative smaller mesh before use.
 
-### Experimental potentials for a closed PEC coating
+### Potentials of coatings and other bounded regions
 
-`GHOST_2D_COATING_POTENTIAL` defaults to `standard`. Two explicit alternatives
-change the indirect representation inside a lossy coating. A third one,
-`reversed`, applies to all bounded regions and is described in the next
-section. The two for a coating require
+`GHOST_2D_COATING_POTENTIAL` defaults to `automatic`. Bodies with bounded
+regions, such as radomes, foam cores and layered bodies, then have the
+`reversed` potential in these regions. A lossy coating on metal keeps the
+`standard` potential, with a second solve for bodies that the condition
+limit refuses. Both are described below. An explicit value is used for
+every body, without a second solve.
+
+#### Experimental potentials for a closed PEC coating
+
+Two values, `core` and `absorbing`, change the indirect representation
+inside a lossy coating. They require
 exactly two closed interface groups, one PEC with zero Robin coefficient
 and one transmitting to the incident region. The coating must have
 finite, positive-real permittivity and permeability with nonpositive
@@ -680,7 +687,7 @@ imaginary parts, Re(k) > 0 and Im(k) < 0.
   reversing the sign makes the single-layer trace and double-layer
   jump add, which can improve conditioning over a wider frequency range.
 
-With G = i H0^(2)(kr)/4, the usual potential is S + γD with γ = s/(ik)
+With G = i H0^(2)(kr)/4, the standard potential is S + γD with γ = s/(ik)
 and s = +1 on the minus side or -1 on the plus side. Each selected
 source uses -γ. The physical boundary laws and the exterior potential
 are unchanged. The densities can differ, so compare the complex fields.
@@ -704,24 +711,11 @@ polygon at higher order and refine the outline independently.
 When requested, `core_coating_used` or `absorbing_coating_used` records
 actual use per frequency and any use over a sweep. Check both sides of
 a dispersive switch. Checkpoint identity includes the requested mode.
-Open interfaces, impedance backings and nested dielectric shells retain
-their existing representation. The same meshing, compression and
-acceptance criteria apply in all modes.
+Open interfaces, impedance backings and nested dielectric shells keep the
+standard potential with these two values. The same meshing, compression
+and acceptance criteria apply in all modes.
 
-#### Second solve after a condition refusal
-
-In `standard` mode, GHOST repeats a solve with another potential when the
-condition limit is the only failed check. A lossy coating on metal that
-meets the conditions above gets the `core` potential. Other bodies with
-bounded regions, such as radomes, foam cores and layered bodies, get the
-`reversed` potential. This applies per frequency to certified, survey and
-bistatic runs. A result that the standard potential gives is never
-replaced. The limits stay the same for the second solve.
-`core_coating_retry` or `reversed_potential_retry` records the first
-refusal, and the run report says which potential gave the result. An
-explicit `GHOST_2D_COATING_POTENTIAL` is used without a second solve.
-
-##### The reversed potential of bounded regions
+#### The reversed potential of bounded regions
 
 The `reversed` potential is S - γD instead of S + γD, on every contour of
 every bounded region. The region that contains the outside air keeps its
@@ -730,6 +724,9 @@ interfaces are closed contours, and in each bounded region Re(k) > 0,
 Im(k) <= 0, and permittivity and permeability with positive real and
 nonpositive imaginary parts. An open interface, as at the end of a partial
 coating, or a medium with gain leaves the standard potential in place.
+A single dielectric without metal has a formulation of its own and is not
+affected. `reversed_potential_used` records the use per frequency and any
+use over a sweep.
 
 Two weaknesses of the standard potential raise its condition number:
 
@@ -762,12 +759,18 @@ metal cylinder inside at 10 GHz, the condition number at 0.36, 0.72 and
 1.08 m is 2.6e4, 6.4e4 and 1.1e5. With the standard potential it is 3.3e5
 at 0.36 m and at least 1.5e6 at 1.08 m.
 
-With the adaptive mesh strategy the reversed potential takes over as soon
-as the first mesh is refused. The finer meshes that GHOST would otherwise
-try with the standard potential usually have a higher condition number.
-`studies/bounded_regions` holds the checks.
+The two potentials converge to the same field. `studies/bounded_regions`
+compares their errors on the same meshes and holds the other checks.
 
-##### The core potential of a lossy metal coating
+#### Second solve of a lossy metal coating
+
+In `automatic` mode, GHOST repeats a solve with the `core` potential when
+the condition limit is the only failed check and the body is a lossy
+coating on metal that meets the conditions above. This applies per
+frequency to certified, survey and bistatic runs. A result of the first
+solve is never replaced. The limits stay the same for the second solve.
+`core_coating_retry` records the first refusal, and the run report says
+that the core potential gave the result.
 
 There are two reasons for a refusal of such a coating:
 
