@@ -18,7 +18,6 @@ root = Path(sys.argv.pop(1)).resolve()
 sys.path[:0] = [str(root), str(root / "tools/GHOST"), str(Path(__file__).resolve().parent)]
 import numpy as np
 from PySide6.QtCore import QTimer
-from PySide6.QtTest import QTest
 from PySide6.QtWidgets import QApplication
 
 app = QApplication.instance() or QApplication([])
@@ -49,10 +48,18 @@ def opened(mesh, **options):
     return dialog
 
 
+def pause(milliseconds):
+    """Let the window work. QTest.qWait would hold up the threads that try the looks, which exec() in the application doesn't."""
+    end = time.perf_counter() + milliseconds / 1e3
+    while time.perf_counter() < end:
+        app.processEvents()
+        time.sleep(0.002)
+
+
 def wait(until, seconds):
     end = time.perf_counter() + seconds
     while time.perf_counter() < end and not until():
-        QTest.qWait(20)
+        pause(20)
     return until()
 
 
@@ -67,6 +74,14 @@ for entry, expected in (("-180:180:1", "-180:179.1:0.9"), ("0:180:1", "0:180:0.9
         dialog.use_step.click()
     got = dialog.axes["azimuths_deg"].text()
     say(expected is None or got == expected, f"entry {entry!r:14} becomes {got!r}")
+for entry in ("-30:30", "0:21:1, 100:121:1", "0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 30, 90"):
+    # One even sweep can't stand for what is entered, or it can't be read yet: nothing to offer.
+    dialog.axes["azimuths_deg"].setText(entry)
+    offered = dialog.use_step.isVisible()
+    if offered:
+        dialog.use_step.click()
+    say(not offered, f"entry {entry!r} {'becomes ' + repr(dialog.axes['azimuths_deg'].text()) if offered else 'stays, no button'}")
+dialog.axes["azimuths_deg"].setText("0:359:1")
 for key, entry in (("frequencies_ghz", "0"), ("frequencies_ghz", "-3"), ("frequencies_ghz", "3e400"), ("frequencies_ghz", "1e-9"), ("frequencies_ghz", "5000"),
                    ("elevations_deg", "90"), ("elevations_deg", "-90, 90"), ("azimuths_deg", "0:360:0.004"), ("azimuths_deg", "10"), ("azimuths_deg", "0,1,1")):
     before = dialog.axes[key].text()
@@ -82,7 +97,7 @@ dialog.reject()
 for mesh in ("plane.stl", "ball.stl"):
     dialog = opened(mesh)
     survey = dialog._survey
-    QTest.qWait(700)
+    pause(700)
     running, begun = survey.running(), time.perf_counter()
     dialog.reject()
     while survey.running() and time.perf_counter() - begun < 60:
@@ -91,22 +106,22 @@ for mesh in ("plane.stl", "ball.stl"):
 
 # Another mesh chosen meanwhile: what is said must be its own.
 dialog = opened("plane.stl")
-QTest.qWait(300)
+pause(300)
 first = dialog._survey
 dialog.mesh.set_path(str(folder / "box.stl"))
 dialog.mesh.editing_finished.emit()
 say(wait(lambda: "Takes about" in dialog.run_time.text(), 60) and "3.16 m" in dialog.advice.text(), f"other mesh: {dialog.advice.text()}")
 wait(lambda: not first.running(), 30)
-QTest.qWait(400)
+pause(400)
 say("3.16 m" in dialog.advice.text(), f"after the first survey ended: {dialog.advice.text()}")
 dialog.mesh.set_path(str(folder / "missing.stl"))
 dialog.mesh.editing_finished.emit()
-QTest.qWait(300)
+pause(300)
 say(not dialog.advice.isVisible() and "Takes" not in dialog.run_time.text(), f"a mesh that is not there: {dialog.advice.text()!r} | {dialog.run_time.text()!r}")
 (folder / "broken.stl").write_bytes(b"solid nothing\nendsolid\n")
 dialog.mesh.set_path(str(folder / "broken.stl"))
 dialog.mesh.editing_finished.emit()
-QTest.qWait(500)
+pause(500)
 say("cannot be used" in dialog.advice.text(), f"a broken mesh: {dialog.advice.text()!r}")
 dialog.reject()
 

@@ -43,6 +43,15 @@ def split(triangles, times):
     return triangles
 
 
+def finer(triangles, times):
+    """Every triangle cut into three at its middle, so that the sides it shares with others stay whole."""
+    for _ in range(times):
+        a, b, c = np.moveaxis(triangles, 1, 0)
+        m = (a + b + c) / 3
+        triangles = np.concatenate([np.stack(t, 1) for t in ((a, b, m), (b, c, m), (c, a, m))])
+    return triangles
+
+
 v = Vehicle()
 v.setUp()
 v.base = v.body("body.grim", np.arange(0.0, 360.0, 30.0))
@@ -69,7 +78,8 @@ cases = {
     "a flat plate drawn from both sides": ([box, pod, np.array([-0.9, 0.2, 0.3]) + shared.box((0.31, 0.47, 0.0))[:4]], {}),
     "pod open below, right": ([box, hull], {}),
     "open pod, one side drawn the wrong way": ([box, hull[~one_side], turned(hull[one_side])], {}),
-    "open pod, that side finely meshed": ([box, hull[~one_side], turned(split(hull[one_side], 0))], {}),
+    "open pod, that side finely meshed": ([box, hull[~one_side], turned(finer(hull[one_side], 2))], {}),
+    "the same with Flip mesh normals": ([box, hull[~one_side], turned(finer(hull[one_side], 2))], dict(flip_surface_normals=True)),
     "pod standing on the box, sharing a face": ([box, np.array([0.6, 0, 0.0]) + shared.box((0.12, 0.3, 0.26)), np.array([0.6, 0, -0.23]) + shared.box((0.12, 0.3, 0.2))], {}),
     "same, the pod inside out": ([box, turned(pod), np.array([0.6, 0, -0.23]) + shared.box((0.12, 0.3, 0.2))], {}),
 }
