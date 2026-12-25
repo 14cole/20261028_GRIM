@@ -169,6 +169,13 @@ class AreaSurvey(Survey):
         self.share = share
 
 
+class _Splitter(QSplitter):
+    """A splitter whose least size counts its border, which Qt leaves out."""
+
+    def minimumSizeHint(self):
+        return super().minimumSizeHint() + self.size() - self.contentsRect().size()
+
+
 class PoSolverWorkspace(QWidget):
     """Mesh, materials and looks on the left; the shape and the result on the right."""
 
@@ -192,7 +199,7 @@ class PoSolverWorkspace(QWidget):
         self._agreed = {}                       # the coatings that were chosen, {line: file}
         self._may_replace = None
         self._dark = bool(APPLICATION_PALETTES[DEFAULT_APPLICATION_PALETTE]["is_dark"])
-        splitter = QSplitter(Qt.Orientation.Horizontal, self)
+        splitter = _Splitter(Qt.Orientation.Horizontal, self)
         splitter.setChildrenCollapsible(False)
         splitter.addWidget(self._entries_side())
         splitter.addWidget(self._view_side())
@@ -356,7 +363,7 @@ class PoSolverWorkspace(QWidget):
         return super().eventFilter(watched, event)
 
     def _view_side(self):
-        views = QSplitter(Qt.Orientation.Vertical, self)
+        views = _Splitter(Qt.Orientation.Vertical, self)
         views.setChildrenCollapsible(False)
         self.canvas = LookScene(self)
         self.canvas.clicked.connect(self._choose_block_at)

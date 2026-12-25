@@ -6,7 +6,7 @@ import threading
 import numpy as np
 from PySide6.QtCore import QSignalBlocker, Qt, Signal
 from PySide6.QtWidgets import (
-    QCheckBox, QFormLayout, QHBoxLayout, QLabel, QToolButton, QVBoxLayout, QWidget,
+    QCheckBox, QFormLayout, QHBoxLayout, QLabel, QSizePolicy, QToolButton, QVBoxLayout, QWidget,
 )
 
 from GRIM_Backend.integrations.ghost import load_ghost_module
@@ -153,6 +153,7 @@ class BounceRow(QWidget):
         self.least.setToolTip("Only rays that bounce at least this often are drawn.\n"
                               "In brackets: how many of those that hit the body do.")
         self.least.setSizeAdjustPolicy(NoWheelComboBox.SizeAdjustPolicy.AdjustToContents)
+        self.least.setSizePolicy(QSizePolicy.Policy.Fixed, QSizePolicy.Policy.Fixed)    # its texts are whole
         self.least.currentIndexChanged.connect(self._choose)
         add("Rays with", self.least)
         row.addStretch(1)
