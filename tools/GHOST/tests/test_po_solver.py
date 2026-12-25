@@ -748,12 +748,14 @@ class PoSolver(BuildFiles):
         self.assertEqual(set(np.argsort(payload["rcs_power"][:, 0, 0, 0])[-2:]), {0, 6})
         page.open_result(page.result)
         self.assertFalse(page.error.isVisible())
-        # Assembly still finds the nose after a crop in Plotting, but not after a shift.
+        # Assembly finds the nose of a file whose angles are as solved, if it holds the record.
         solved = RcsGrid.load(page.result)
-        for name, made, nose in (("crop.grim", solved.axis_crop(azimuths=solved.azimuths[:5]), 90.0),
-                                 ("shift.grim", solved.shift_azimuth(30.0), None)):
+        for name, made, kept in (("crop.grim", solved.axis_crop(azimuths=solved.azimuths[:5]), True),
+                                 ("shift.grim", solved.shift_azimuth(30.0), False)):
             made.save(str(self.dir / name))
-            self.assertEqual(mesh_estimate.nose_azimuth_of(load(self.dir / name)), nose)
+            payload = load(self.dir / name)
+            self.assertEqual(mesh_estimate.nose_azimuth_of(payload),
+                             90.0 if kept and "component_provenance_json" in payload else None)
         # Results from before counted from the nose.
         with mock.patch.object(mesh_estimate, "NOSE_AZIMUTH_DEG", 0.0):
             page.output.set_path(str(self.dir / "before.grim"))

@@ -1328,16 +1328,13 @@ class EstimateFile(shared.BuildFiles):
         stated = self.plan(part, "part_vehicle.grim", nose_azimuth_deg=90.0, **options)
         self.assertNotIn("taken as the nose", " ".join(stated.validation_warnings))
         self.assertEqual(self.plan(part, nose_azimuth_deg=0.0, **options).radar_grid["axis_az_deg"], 0.0)
-        # Without the record, as after a crop, it still says where its azimuth starts. What turns
-        # the azimuths drops their contract, and then nothing says so.
-        payload = load(phi["output"])
-        for lost, nose in (("component_provenance_json", 90.0), ("assembly_angular_coordinate_contract", 0.0)):
-            del payload[lost]
-            with open(self.dir / f"without_{nose:g}.grim", "wb") as file:
-                np.savez(file, **payload)
-            plan = self.plan(self.dir / f"without_{nose:g}.grim", "part_vehicle.grim", **options)
-            self.assertEqual(plan.radar_grid["axis_az_deg"], nose)
-            self.assertIn(f"azimuth {nose:g} is taken as the nose", " ".join(plan.validation_warnings))
+        # What moves the azimuths in Plotting keeps the record, but not the contract on the angles.
+        part = self.rewrite(part, "moved.grim", lambda payload: payload.pop("assembly_angular_coordinate_contract"))
+        plan = self.plan(part, "part_vehicle.grim", **options)
+        self.assertEqual(plan.radar_grid["axis_az_deg"], 0.0)
+        self.assertIn("azimuth 0 is taken as the nose (CAD +y), with azimuth increasing toward the left side. "
+                      "The file does not state this.", " ".join(plan.validation_warnings))
+        part = self.dir / "part.grim"
 
         # Line Expansion adds its sections by the same rules, and Assembly goes on from there.
         def expanded(base, output, **attitude):

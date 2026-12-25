@@ -18,7 +18,6 @@ from pathlib import Path
 import tempfile
 import time
 from typing import NamedTuple
-import zipfile
 
 import numpy as np
 
@@ -35,8 +34,6 @@ RECORD_KEY = "component_provenance_json"
 # The azimuth is phi of the mesh's own axes, from CAD +x toward +y, as in other solvers that are
 # run on the same mesh. The nose, CAD +y, is then at 90.
 NOSE_AZIMUTH_DEG = 90.0
-# What the file is said to come from. Unlike the record it is still there after a crop.
-SOURCE_KEY, SOURCE = "source_format", "PO solver, azimuth from CAD +x"
 
 # Said wherever an estimate is shown.
 LIMITS = ("Near the nose and tail of a pointed body the real return can be 5 to 10 dB higher, "
@@ -1200,10 +1197,6 @@ def _save_result(payload, destination, last_check):
             handle, staged = tempfile.mkstemp(prefix=f".{name}.tmp.", suffix=".grim", dir=folder)
             os.close(handle)
             _save_grim_npz(payload, staged)
-            # The writer keeps the keys that it knows, and this is not one of them.
-            with zipfile.ZipFile(staged, "a", zipfile.ZIP_DEFLATED) as archive, \
-                    archive.open(SOURCE_KEY + ".npy", "w") as member:
-                np.lib.format.write_array(member, np.asarray(SOURCE), allow_pickle=False)
             last_check()
             if not why:
                 try:
@@ -1439,14 +1432,12 @@ def recorded_nose_azimuth(record):
 def nose_azimuth_of(payload):
     """Where a body file of this solver has its nose, as far as it says so, else None.
 
-    A crop drops the record. What turns the azimuths drops their contract too.
+    What moves the azimuths in Plotting may keep the record, but not the angle contract.
     """
     from ghost_backend.assembly.fields import ASSEMBLY_RADAR_ANGULAR_CONTRACT
-    nose = recorded_nose_azimuth(mesh_estimate_record(payload))
-    if nose is None and (str(payload.get(SOURCE_KEY)), str(payload.get(
-            "assembly_angular_coordinate_contract"))) == (SOURCE, ASSEMBLY_RADAR_ANGULAR_CONTRACT):
-        return NOSE_AZIMUTH_DEG
-    return nose
+    if str(payload.get("assembly_angular_coordinate_contract")) != ASSEMBLY_RADAR_ANGULAR_CONTRACT:
+        return None
+    return recorded_nose_azimuth(mesh_estimate_record(payload))
 
 
 def estimate_is_unchanged(payload, record, label="Body response"):
