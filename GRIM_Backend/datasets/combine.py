@@ -65,6 +65,37 @@ def _azimuth_blocks(targets, size):
     return zip(starts, [*starts[1:], len(targets)])
 
 
+def _one_numbering(grids, tol):
+    """``(period, tol, azimuths)``: ``in_one_turn`` for these grids; the azimuths are None if the stored ones are fine."""
+    period = _turn(grids[0])
+    if not period:
+        return None, tol, None
+    tol = max(tol, tolerance(period))
+    return period, tol, in_one_turn([grid.azimuths for grid in grids], period, tol=tol)
+
+
+def _merge_blocks(targets, size, last=None):
+    """``(rows, targets, before)`` blocks of one input, which gives each direction one look.
+
+    ``before`` is the row of a look that the input stored earlier for the same
+    direction: this one only fills its gaps. ``last`` is the last azimuth of a
+    result that goes once around: it and azimuth 0 are one direction, so an
+    input that has only one of the two gives its look to both.
+    """
+    targets = np.asarray(targets)
+    first, inverse = np.unique(targets, return_index=True, return_inverse=True)[1:]
+    before = np.where(first[inverse] < np.arange(len(targets)), first[inverse], -1)
+    repeats = np.flatnonzero(before >= 0)
+    starts = sorted({*range(0, len(targets), size), *repeats.tolist(), *(repeats + 1).tolist()} - {len(targets)})
+    blocks = list(zip(starts, [*starts[1:], len(targets)], [targets] * len(starts)))
+    if last:
+        ends = [here for here in (0, last) if here in targets]
+        if len(ends) == 1:
+            blocks += [(row, row + 1, last - targets) for row in np.flatnonzero(targets == ends[0]).tolist()]
+    for start, stop, numbers in blocks:
+        yield slice(start, stop), numbers[start:stop], None if before[start] < 0 else int(before[start])
+
+
 def _tile_target(*indices):
     """Address one merge tile of the union grid.
 
@@ -164,6 +195,11 @@ class GridCombineMixin:
         Overlaps follow the selected policy and are recorded in the report.
         Processing uses bounded blocks; ``max_output_bytes`` caps the estimated
         retained arrays and workspace.
+
+        Azimuths one turn apart are the same direction and overlap: a file from
+        0 to 355 and one from -180 to 175 give one circle, in which each
+        direction is stored once. In a closed result, such as 0 to 360, the
+        first and the last azimuth are merged from the same files.
 
         When ``return_report`` is true, return ``(grid, report)``; otherwise
         return only the stitched grid.  Report counts are union-grid cell
@@ -365,6 +401,8 @@ class GridCombineMixin:
                     f"{minimum_negative:.17g}"
                 )
 
+        period, turn_tol, numbered = _one_numbering(grids, tolerance)
+        azimuths = [grid.azimuths for grid in grids] if numbered is None else numbered
         if len(grids) == 1:
             az_union = np.array(ref.azimuths, copy=True)
             el_union = np.array(ref.elevations, copy=True)
@@ -372,7 +410,7 @@ class GridCombineMixin:
             p_union = np.array(ref.polarizations, copy=True)
         else:
             az_union = cls._axis_union(
-                [grid.azimuths for grid in grids], tol=tolerance
+                azimuths, tol=turn_tol if numbered is not None else tolerance
             )
             el_union = cls._axis_union(
                 [grid.elevations for grid in grids], tol=tolerance
@@ -383,6 +421,10 @@ class GridCombineMixin:
             p_union = cls._axis_union(
                 [grid.polarizations for grid in grids], tol=0.0
             )
+
+        # The row of the look that closes a turn, such as 360 after 0.
+        closing = (len(az_union) - 1 if period and len(grids) > 1
+                   and abs(np.ptp(az_union) - period) <= turn_tol else None)
 
         shape = (len(az_union), len(el_union), len(f_union), len(p_union))
         cell_count = 1
@@ -429,11 +471,11 @@ class GridCombineMixin:
         conflict_flags = allocate_result(shape, bool, fill=False)
 
         mapped_indices = []
-        for grid in grids:
+        for grid, own_azimuths in zip(grids, azimuths):
             indices = (
                 cls._indices_for_axis_values(
-                    az_union, grid.azimuths, tol=tolerance
-                ),
+                    az_union, own_azimuths, tol=tolerance
+                ) if numbered is None else _nearest(az_union, own_azimuths),
                 cls._indices_for_axis_values(
                     el_union, grid.elevations, tol=tolerance
                 ),
@@ -479,9 +521,7 @@ class GridCombineMixin:
                 // (pol_block * freq_block * elev_block),
             )
             az_block = max(1, min(len(az_idx), remaining))
-            for a_start in range(0, len(az_idx), az_block):
-                a_stop = min(a_start + az_block, len(az_idx))
-                union_a = az_idx[a_start:a_stop]
+            for az_rows, union_a, before in _merge_blocks(az_idx, az_block, closing):
                 for e_start in range(0, len(el_idx), elev_block):
                     e_stop = min(e_start + elev_block, len(el_idx))
                     union_e = el_idx[e_start:e_stop]
@@ -493,7 +533,7 @@ class GridCombineMixin:
                             union_p = p_idx[p_start:p_stop]
                             target = _tile_target(union_a, union_e, union_f, union_p)
                             source = (
-                                slice(a_start, a_stop),
+                                az_rows,
                                 slice(e_start, e_stop),
                                 slice(f_start, f_stop),
                                 slice(p_start, p_stop),
@@ -538,6 +578,13 @@ class GridCombineMixin:
                                 block_phase[live_field] = np.angle(
                                     incoming_field[live_field]
                                 )
+                            if before is not None:
+                                # This input already gave a look for the direction.
+                                earlier = (slice(before, before + 1), *source[1:])
+                                given = np.isfinite(item.grid.power_slice(earlier))
+                                if policy == "coherent-mean":
+                                    given &= np.isfinite(field_reader(earlier))
+                                valid &= ~given
                             if not np.any(valid):
                                 continue
 
@@ -849,6 +896,8 @@ class GridCombineMixin:
             extra=output_extra,
             _adopt_clean_arrays=_ADOPT_CLEAN_ARRAYS_TOKEN,
         )
+        for grid, own_azimuths in zip(sources, azimuths):
+            grid._remark_turned_azimuths(grid.azimuths, own_azimuths)
         if bool(return_report):
             return stitched, report
         return stitched
@@ -870,9 +919,7 @@ class GridCombineMixin:
         grids = cls._ensure_grids(grids)
         if overlap not in {"error", "first", "last"}:
             raise ValueError("overlap must be 'error', 'first', or 'last'")
-        period = _turn(grids[0])
-        turn_tol = max(tol, tolerance(period)) if period else None
-        numbered = in_one_turn([grid.azimuths for grid in grids], period, tol=turn_tol) if period else None
+        period, turn_tol, numbered = _one_numbering(grids, tol)
         if numbered is not None:
             try:
                 joined = cls._join(grids, tol=tol, overlap="error", max_output_bytes=max_output_bytes,
