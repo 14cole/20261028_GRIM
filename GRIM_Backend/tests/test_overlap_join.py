@@ -1,4 +1,4 @@
-"""Check that Overlap and Join take azimuths one turn apart as the same direction."""
+"""Check that Overlap, Join and Merge take azimuths one turn apart as the same direction."""
 import itertools
 import unittest
 from unittest.mock import patch
@@ -9,7 +9,7 @@ from PySide6.QtWidgets import QDialog
 from GRIM_Backend.datasets.combine import combine_datasets
 from GRIM_Backend.datasets.grid import RcsGrid
 from GRIM_Backend.datasets.operations import operation_notes
-from GRIM_Backend.datasets.transforms import join_datasets
+from GRIM_Backend.datasets.transforms import join_datasets, stitch_datasets
 from GRIM_Backend.ui.dataset_dialogs import JoinDialog
 from test_align import FULL, SIGNED, field, grid
 from test_plot_window import WindowTestCase
@@ -191,7 +191,141 @@ class Join(unittest.TestCase):
             join_datasets(grid(FULL), grid(SIGNED), tol=6.0)
 
 
+POLICIES = "priority-first", "priority-last", "power-mean", "coherent-mean"
+
+
+def scaled(azimuth, factor, **options):
+    """A measurement whose field is ``factor`` times the common one."""
+    with patch("test_align.field", lambda azimuth: factor * field(azimuth)):
+        return grid(azimuth, **options)
+
+
+class Merge(unittest.TestCase):
+    def check(self, result, azimuth, looks, policy, unit="deg"):
+        """``looks``: for each file the factor of its look at every azimuth of the result, NaN without one."""
+        looks = np.array(looks, complex)
+        some = np.any(np.isfinite(looks), axis=0)
+        pick = looks if policy == "priority-first" else looks[::-1]
+        chosen = pick[np.argmax(np.isfinite(pick), axis=0), np.arange(looks.shape[1])]
+        count = np.sum(np.isfinite(looks), axis=0)
+        level = np.nansum(np.abs(looks) ** 2, axis=0) / np.maximum(count, 1)
+        if policy == "coherent-mean":
+            chosen = np.nansum(looks, axis=0) / np.maximum(count, 1)
+        if policy != "power-mean":
+            level = np.abs(chosen) ** 2
+        np.testing.assert_allclose(result.azimuths, azimuth if unit == "deg" else np.deg2rad(azimuth), atol=2e-6)
+        power = np.where(some, level, np.nan)[:, None, None, None] * np.abs(field(azimuth)) ** 2
+        np.testing.assert_allclose(result.power, power, rtol=3e-5)
+        phase = some & (count == 1) if policy == "power-mean" else some
+        if policy == "power-mean":
+            chosen = np.nansum(looks, axis=0)
+        np.testing.assert_array_equal(np.isfinite(result.phase).all(axis=(1, 2, 3)), phase)
+        turned = np.exp(1j * result.phase[phase]) * np.exp(-1j * np.angle(chosen[phase, None, None, None] * field(azimuth)[phase]))
+        np.testing.assert_allclose(turned, 1.0, atol=3e-5)
+
+    def test_each_direction_is_merged_and_stored_once(self):
+        sector, wrapped = SIGNED[20:50], np.arange(-160.0, 70.0, 5.0)
+        everywhere = lambda azimuth: np.ones(len(azimuth), bool)
+        for one, other, expected, has_one, has_other in (
+                (FULL, SIGNED, SIGNED, everywhere, everywhere),
+                (FULL_CLOSED, SIGNED, FULL_CLOSED, everywhere, everywhere),
+                (FULL, SIGNED_CLOSED, SIGNED_CLOSED, everywhere, everywhere),
+                (FULL_CLOSED, SIGNED_CLOSED, SIGNED_CLOSED, everywhere, everywhere),
+                (FULL_CLOSED, FULL, FULL_CLOSED, everywhere, everywhere),
+                (FULL[40:], sector, wrapped, lambda azimuth: azimuth < 0.0, lambda azimuth: azimuth >= -80.0)):
+            for policy, storage, unit, order in itertools.product(
+                    POLICIES, ("complex", "solver field", "power and phase"), ("deg", "rad"), (1, -1)):
+                with self.subTest(one=one[[0, -1]], other=other[[0, -1]], policy=policy, storage=storage, unit=unit, order=order):
+                    files = [scaled(one, 1.0, unit=unit, storage=storage), scaled(other, 0.5j, unit=unit, storage=storage)][::order]
+                    result, report = stitch_datasets(*files, policy=policy, return_report=True)
+                    looks = [np.where(has_one(expected), 1.0, np.nan), np.where(has_other(expected), 0.5j, np.nan)][::order]
+                    self.check(result, expected, looks, policy, unit)
+                    both = 6 * int(np.sum(has_one(expected) & has_other(expected)))
+                    self.assertEqual((report["overlap_count"], report["conflict_count"], report["max_contributors"]), (both, both, 2))
+
+    def test_three_files_and_missing_samples(self):
+        def hole(samples):
+            samples[60] = np.nan  # 300 deg
+        files = [(changed(scaled(FULL, 1.0), hole), 1.0), (scaled(SIGNED, 0.5j), 0.5j), (scaled(np.arange(-90.0, 91.0, 5.0), -2.0), -2.0)]
+        for policy, order in itertools.product(POLICIES, itertools.permutations(range(3))):
+            with self.subTest(policy=policy, order=order):
+                looks = np.array([np.full(72, factor, complex) for _file, factor in files])
+                looks[0, SIGNED == -60.0] = np.nan
+                looks[2, np.abs(SIGNED) > 90.0] = np.nan
+                self.check(stitch_datasets(*(files[index][0] for index in order), policy=policy), SIGNED, looks[list(order)], policy)
+
+    def test_a_file_counts_once_for_each_direction(self):
+        # The closed sweep has the direction 0 at 0 and at 360, and it changed meanwhile.
+        def drift(samples):
+            samples[-1] *= 3.0
+        def no_start(samples):
+            samples[0] = np.nan
+        closed, other = changed(grid(FULL_CLOSED), drift), scaled(SIGNED_CLOSED, 0.5)
+        for policy, factor in zip(POLICIES, (1.0, 0.5, np.sqrt((1.0 + 0.25) / 2.0), 0.75)):
+            result = stitch_datasets(closed, other, policy=policy)
+            np.testing.assert_array_equal(result.azimuths, SIGNED_CLOSED)
+            np.testing.assert_allclose(result.power[36], factor ** 2 * np.abs(field([0.0])[0]) ** 2, rtol=1e-5)
+            # Without a look at 0, the one at 360 stands in for it.
+            result = stitch_datasets(other, changed(closed, no_start), policy=policy)
+            factor = dict(zip(POLICIES, (0.5, 3.0, np.sqrt((9.0 + 0.25) / 2.0), 1.75)))[policy]
+            np.testing.assert_allclose(result.power[36], factor ** 2 * np.abs(field([0.0])[0]) ** 2, rtol=1e-5)
+            # A closed result keeps both looks of the closed file, and each is merged with the other file.
+            result = stitch_datasets(closed, scaled(SIGNED, 0.5), policy=policy)
+            np.testing.assert_array_equal(result.azimuths, FULL_CLOSED)
+            ends = dict(zip(POLICIES, ((1.0, 3.0), (0.5, 0.5), np.sqrt((0.625, 4.625)), (0.75, 1.75))))[policy]
+            np.testing.assert_allclose(result.power[[0, -1]], np.array(ends)[:, None, None, None] ** 2 * np.abs(field([0.0, 0.0])) ** 2,
+                                       rtol=1e-5)
+
+    def test_two_halves_that_meet_at_both_ends(self):
+        for first, second, expected in ((FULL_CLOSED[:37], FULL_CLOSED[36:], FULL_CLOSED), (FULL_CLOSED[:37], SIGNED_CLOSED[:37], SIGNED_CLOSED)):
+            for policy in POLICIES:
+                looks = np.full((2, 73), np.nan, complex)
+                in_first = (expected % 360.0 <= 180.0)
+                looks[0, in_first], looks[1, ~in_first | np.isin(expected % 360.0, (0.0, 180.0))] = 1.0, 0.5j
+                self.check(stitch_datasets(scaled(first, 1.0), scaled(second, 0.5j), policy=policy), expected, looks, policy)
+
+    def test_what_plain_numbers_merge_stays_as_it_was(self):
+        long = np.arange(-180.0, 361.0, 5.0)  # a sweep that passes half of the circle twice
+        for one, other, expected in ((FULL, FULL, FULL), (FULL[60:], FULL[:12], np.r_[FULL[:12], FULL[60:]]),
+                                     (long, FULL, long), (FULL_CLOSED, FULL_CLOSED, FULL_CLOSED)):
+            for policy in POLICIES:
+                looks = [np.where(np.isin(expected, azimuth), factor, np.nan) for azimuth, factor in ((one, 1.0), (other, 0.5j))]
+                result = stitch_datasets(scaled(one, 1.0), scaled(other, 0.5j), policy=policy)
+                self.check(result, expected, looks, policy)
+                self.assertEqual(operation_notes(result), [])
+        single = scaled(FULL_CLOSED, 1.0)
+        for policy in POLICIES:
+            np.testing.assert_allclose(stitch_datasets(single, policy=policy).rcs, single.rcs, rtol=1e-6)
+
+    def test_the_tolerance_holds_for_every_azimuth(self):
+        moved = RcsGrid(SIGNED + 0.004, [0.0], np.linspace(9.0, 11.0, 3), ["VV", "HH"], rcs=field(SIGNED), units=grid(FULL).units)
+        self.assertEqual(combine_datasets([grid(FULL), moved], "stitch", tol=0.01).shape, (72, 1, 3, 2))
+        self.assertEqual(combine_datasets([grid(FULL), moved], "stitch").shape, (144, 1, 3, 2))
+        with self.assertRaisesRegex(ValueError, "collapse within the matching"):
+            stitch_datasets(grid(FULL), grid(SIGNED), tol=6.0)
+
+
 class DatasetsTab(WindowTestCase):
+    def test_merge(self):
+        window = self.window
+        self.add(scaled(FULL, 1.0), "SENTRi")
+        self.add(scaled(SIGNED, 0.5), "PO")
+        for policy, factor in zip(POLICIES[:3], (1.0, 0.5, np.sqrt(0.625))):
+            with self.subTest(policy=policy):
+                self.select(0, 1)
+                rows = window.table.rowCount()
+                with (patch.object(JoinDialog, "exec", return_value=QDialog.Accepted),
+                      patch.object(JoinDialog, "get_params", return_value={"policy": policy, "tol": 1e-6})):
+                    window.btn_join.click()
+                self.assertTrue(self.wait(lambda: window.table.rowCount() > rows and policy in window.status.currentMessage()))
+                self.assertEqual(window.status.currentMessage(), (
+                    "Overlap merge created 1 dataset from 2 operands. Azimuths a full turn apart were matched, such as 180 for "
+                    f"-180 deg. 432 overlap cell(s), 432 conflict(s) resolved by {policy}, 0 missing output cell(s), maximum 2 "
+                    "contributor(s) per cell."))
+                result = window.table.item(rows, 0).data(256)
+                np.testing.assert_array_equal(result.azimuths, SIGNED)
+                np.testing.assert_allclose(result.power, factor ** 2 * np.abs(field(SIGNED)) ** 2, rtol=1e-5)
+
     def test_join(self):
         window = self.window
         self.add(grid(FULL), "SENTRi")

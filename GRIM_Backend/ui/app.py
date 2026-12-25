@@ -632,7 +632,7 @@ class GrimCutWindow(PlotWorkspaceMixin, DatasetOpsMixin, PlotOpsMixin, QMainWind
                 "Union existing axis bins without interpolation. The default rejects "
                 "conflicting finite overlaps and stores azimuths a full turn apart, such "
                 "as 350 and -10 deg, once if their samples agree; choose a merge policy to resolve "
-                "conflicting overlaps by selection priority, linear-power average, "
+                "conflicting overlaps, also between such azimuths, by selection priority, linear-power average, "
                 "or coherent-field average. Native-axis tolerance defaults to 1e-6."
             ),
             "btn_slice": (

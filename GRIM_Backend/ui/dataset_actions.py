@@ -358,6 +358,12 @@ def _combination_note(datasets, *, coherent=True) -> str:
     return (f" Left out {left_out}." if left_out else "") + (_cross_pol_note(datasets) if coherent else "")
 
 
+def _turned_azimuth_note(dataset) -> str:
+    """A sentence for the status line when azimuths a full turn apart were combined."""
+
+    return "".join(f" {text}." for text in operation_notes(dataset) if text.startswith("Azimuths"))
+
+
 def _append_provenance(existing: object, event: object) -> str:
     """Append one operation to durable history without duplicating it."""
 
@@ -1195,7 +1201,7 @@ class DatasetOpsMixin:
                 comment="Join datasets on their union axes; reject conflicting overlaps",
             )
         # The note above already names the files whose V direction differs.
-        note += "".join(f" {text}." for text in operation_notes(merged) if text.startswith("Azimuths"))
+        note += _turned_azimuth_note(merged)
         self.status.showMessage(
             f"Join created.{note} Equal or complementary overlaps were merged; "
             "conflicting finite samples would have stopped the operation."
@@ -2765,7 +2771,7 @@ class DatasetOpsMixin:
                     },
                     comment=f"Merge {len(datasets)} overlapping datasets using {policy}",
                 )
-            note = _cross_pol_note(datasets, side_by_side=True)
+            note = _cross_pol_note(datasets, side_by_side=True) + _turned_azimuth_note(stitched)
             self.status.showMessage(
                 f"Overlap merge created 1 dataset from {len(datasets)} operands{'.' if note else ';'}{note} "
                 f"{overlap:,} overlap cell(s), {conflicting:,} conflict(s) "

@@ -981,6 +981,15 @@ Input order is significant for the priority policies:
   phase-reference and time-convention annotations are recorded as advisories
   without changing the supplied samples.
 
+Azimuths one turn apart, such as 350 and -10 degrees, are one direction. A file
+from 0 to 355 and one from -180 to 175 give one circle, in which each direction
+is stored once. The default join does so where the samples agree; where they
+differ, it keeps both files' azimuths side by side and says so. The four policies
+always merge them into one sample, also a second turn that is stored in a file of
+its own. When the result goes once around and has both ends, such as 0 and 360,
+both are merged from the same files. A file that is longer than one turn on its
+own keeps its azimuths, and so do the files that are merged with it.
+
 Files can store V in opposite directions: GHOST, SENTRi and Assembly toward
 decreasing elevation (`earth V/H`), **Wedge → Conic** toward increasing elevation
 (`grim_conic_spherical_vh_v1`). VV and HH are the same in both, VH and HV have
@@ -998,7 +1007,8 @@ you to check the sign of its VH/HV. This also applies to SENTRi data saved as
 Files also store their channels in different orders, such as VV, HH, VH, HV and
 VV, HV, VH, HH. **Coherent +**, **−** and **÷**, **Support Ref -**, **Incoherent +**
 and **−** and **Δ dB** match them by name, and the result has the order of the first
-file. Each file must have the same channels.
+file. A channel that only some of the files have is left out and named in the
+status line.
 
 The native-axis tolerance defaults to `1e-6`; selected datasets must use the
 same storage units. The chosen tolerance is retained in history and recorded
