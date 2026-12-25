@@ -3,8 +3,8 @@
   "owner": "14cole",
   "issue": 81,
   "orchestrator": "session_01YC27BySNZF5STHbhBWsmgS",
-  "updated": "2026-12-25 01:32 UTC",
-  "published": "5f5be4792db968ca01e768bf3a70216ba60d3f90ff9233615fba3c473092fd2b",
+  "updated": "2026-12-25 01:35 UTC",
+  "published": "02b31da5e3fbd46d4bf18bf261e675dfa22380cf44e9b1a1f6138fbd61c8d499",
   "main": {
     "sha": "8622e73db8e0a9a01149adeec1b0f1b1a09afe29",
     "checks": "All tests pass on it, on Windows and Linux, and real PowerPoint exports look right. Two older faults are fixed: the window can no longer **freeze or crash** when a background job ends ([cause, proof and fix](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/window_freeze/README.md)), and the PPT tab no longer closes a template that is **open in PowerPoint**, which lost its unsaved changes ([details](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/open_template/README.md)). Azimuth vs. Downrange now draws GHOST 2-D files with the same range direction as all other data, so **older pictures of these files look mirrored**. Pan now follows the mouse, and in low windows, such as 1920 x 1080 at 150 percent, axis labels and the last row of Assembly's parts list stay visible. GHOST 2-D now gives a result for metal bodies that are **coated all around with a lossy absorber**, which it used to refuse as soon as they were a few wavelengths large ([review](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/UPD-047/README.md)). ISAR now opens at the area that the samples support, VH and HV are right when files store V in opposite directions, an ISAR image that comes late no longer replaces a newer plot, and no step of the plot slider is lost ([details](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/plotting_three_points/README.md)). Next to **sharp corners and open ends** GHOST 2-D now uses a finer mesh with about the same number of unknowns, so its results change slightly, by up to 0.4 percent of the peak in the examples, toward the converged solution ([review](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/UPD-032/README.md))."
@@ -643,7 +643,7 @@
       "branch": "claude/youthful-gates-63eksi",
       "sha": "8fbfae0c19062c64d032fc5a3ea44ca62ab3314d",
       "state": "Changes requested",
-      "next": "Itself right and tested. It waits for the corrections of UPD-043, 057 and 058, because the six share a branch.",
+      "next": "The five points of the review are corrected in 49a17267 and hold in all my checks. It waits for the corrections of UPD-059 and 060 and for the REVISION, because these updates share a branch.",
       "comment": 8049578528,
       "base": "6a799a2c86cb6906f01aa625840a5d667a6f624e"
     },
@@ -655,7 +655,7 @@
       "branch": "claude/youthful-gates-63eksi",
       "sha": "8fbfae0c19062c64d032fc5a3ea44ca62ab3314d",
       "state": "Changes requested",
-      "next": "The rims of fins without thickness get lost depending on how the mesh lies: a one-line correction, tried and right. Everything else is tested on Linux and Windows.",
+      "next": "The five points of the review are corrected in 49a17267 and hold in all my checks. It waits for the corrections of UPD-059 and 060 and for the REVISION, because these updates share a branch.",
       "comment": 8049578528,
       "base": "6a799a2c86cb6906f01aa625840a5d667a6f624e"
     },
@@ -681,7 +681,7 @@
       "branch": "claude/youthful-gates-63eksi",
       "sha": "8fbfae0c19062c64d032fc5a3ea44ca62ab3314d",
       "state": "Changes requested",
-      "next": "Itself right and tested. It waits for the corrections of UPD-043, 057 and 058, because the six share a branch.",
+      "next": "The five points of the review are corrected in 49a17267 and hold in all my checks. It waits for the corrections of UPD-059 and 060 and for the REVISION, because these updates share a branch.",
       "comment": 8049578528,
       "base": "6a799a2c86cb6906f01aa625840a5d667a6f624e"
     },
@@ -791,7 +791,7 @@
       "branch": "claude/youthful-gates-63eksi",
       "sha": "8fbfae0c19062c64d032fc5a3ea44ca62ab3314d",
       "state": "Changes requested",
-      "next": "Itself right and tested. It waits for the corrections of UPD-043, 057 and 058, because the six share a branch.",
+      "next": "The five points of the review are corrected in 49a17267 and hold in all my checks. It waits for the corrections of UPD-059 and 060 and for the REVISION, because these updates share a branch.",
       "comment": 8049578528,
       "base": "6a799a2c86cb6906f01aa625840a5d667a6f624e"
     },
@@ -845,7 +845,7 @@
       "branch": "claude/youthful-gates-63eksi",
       "sha": "af503ab58e7ca5893b757ba2881243eb8a9b4bfa",
       "state": "Changes requested",
-      "next": "Two closed solids that share a face, and an open mesh with a finely meshed side drawn the wrong way, need a correction. Both tried.",
+      "next": "The five points of the review are corrected in 49a17267 and hold in all my checks. It waits for the corrections of UPD-059 and 060 and for the REVISION, because these updates share a branch.",
       "comment": 8049579118,
       "base": "6a799a2c86cb6906f01aa625840a5d667a6f624e"
     },
@@ -857,7 +857,7 @@
       "branch": "claude/youthful-gates-63eksi",
       "sha": "301538a125baffe395992ab725cff711c1b435b6",
       "state": "Changes requested",
-      "next": "The window tells 3 to 5 times too long a time, and offers the coating of another vehicle with the same file name (that part is UPD-053). Both tried.",
+      "next": "The five points of the review are corrected in 49a17267 and hold in all my checks. It waits for the corrections of UPD-059 and 060 and for the REVISION, because these updates share a branch.",
       "comment": 8049579721,
       "base": "6a799a2c86cb6906f01aa625840a5d667a6f624e"
     },
@@ -868,8 +868,8 @@
       "title": "Assembly: \"Estimate from mesh\" for a body with a coating on a part of its skin",
       "branch": "claude/youthful-gates-63eksi",
       "sha": "5257def27ce5baadad2a9d987a6075de52519626",
-      "state": "In review",
-      "next": "Its levels agree with exact solutions on 42 partly coated bodies, and it passes everything on Windows together with the six before it. The independent review is still running.",
+      "state": "Changes requested",
+      "next": "Its levels agree with exact solutions on 42 partly coated bodies. But a piece of the coated area that is drawn the other way, or that lies off the skin, stays bare and nothing is said. Coarse area meshes and thin walls go wrong too. Corrections tried and right.",
       "comment": 8051302827,
       "base": "6a799a2c86cb6906f01aa625840a5d667a6f624e"
     },
@@ -880,10 +880,34 @@
       "title": "Assembly: points and lines also on the other side with one tick",
       "branch": "claude/youthful-gates-63eksi",
       "sha": "a69635b5733975e04bd2345b5c7f486979099082",
-      "state": "In review",
-      "next": "The method is right: exact on 100 vehicles drawn by lot. One gap so far: both sides in the CSV, but not exactly mirrored, count twice and nothing is said.",
+      "state": "Changes requested",
+      "next": "The method is right: exact on 140 vehicles drawn by lot. One correction: both sides in the CSV, but not exactly mirrored, count twice and nothing is said. A question for that is tried and right.",
       "comment": 8052088167,
       "base": "6a799a2c86cb6906f01aa625840a5d667a6f624e"
+    },
+    {
+      "id": "UPD-061",
+      "area": "Assembly",
+      "session": "Assembly tab, session_01YC27BxKCvi7dcKHknP4FtY",
+      "title": "Assembly: Exodus meshes from Cubit, and a material for each block of the body",
+      "branch": "claude/youthful-gates-63eksi",
+      "sha": "23ccf3f70edd458734b39493c7eed433b2442cb5",
+      "state": "In review",
+      "next": "The reader is right by reading. Own checks of it and of bodies with several coatings are running.",
+      "comment": 8052617867,
+      "base": "6a799a2c86cb6906f01aa625840a5d667a6f624e"
+    },
+    {
+      "id": "UPD-062",
+      "area": "Plotting, ISAR",
+      "session": "Plotting tab, session_01YC27Bxm8eTarVBMckuqH9H",
+      "title": "Plotting, ISAR: plots stay whole in a low window and still while they are panned",
+      "branch": "claude/great-wozniak-0th2pz",
+      "sha": "4dc6ec60c39fa935c233d6986b518df54601457b",
+      "state": "In review",
+      "next": "Its merge with main runs through all tests on Linux. Windows is next.",
+      "comment": 8052661258,
+      "base": "8622e73db8e0a9a01149adeec1b0f1b1a09afe29"
     }
   ],
   "waiting": [
@@ -991,7 +1015,9 @@
     8049579721,
     8050955911,
     8051302827,
-    8052088167
+    8052088167,
+    8052617867,
+    8052661258
   ],
   "owner_decisions": [
     "UPD-002: FREDDY refuses oblique TE through a magnetic directional layer and explains why (2026-12-23).",

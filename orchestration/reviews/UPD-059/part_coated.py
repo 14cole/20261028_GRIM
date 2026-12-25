@@ -61,7 +61,8 @@ def estimate(corners, coated, ohm, rng):
     for length in (12, 6):
         shape = MeshShape(prism(corners, length), coated_area=area(corners, coated, length, rng))
         sides = np.repeat(coated, 2)
-        right &= len(shape.coated) >= len(sides) and bool(np.array_equal(shape.coated[:len(sides)], sides)) and not shape.coated[len(sides):].any()
+        found = shape.coated if hasattr(shape, 'coated') else shape.skin > 0                  # its name before UPD-061
+        right &= len(found) >= len(sides) and bool(np.array_equal(found[:len(sides)], sides)) and not found[len(sides):].any()
         fields.append(MeshBody(shape).fields(looks, [F], workers=1, impedance=np.array([ohm / 376.730313668]))[:, 0])
     return ((fields[0] - fields[1]) / (6 * WAVE))[:, [1, 0]].T, right
 
