@@ -97,6 +97,8 @@ def sentri():
         say(abs(same) > (.8 if name != 'VH' else .6) and abs(same) > 1.5 * others and abs(np.degrees(np.angle(same))) < 45,
             f'sentri, {name}: at the same azimuths the fields are alike to {abs(same):.2f} at {np.degrees(np.angle(same)):+.0f} deg, {level:+.1f} dB; turned by quarters or mirrored at most to {others:.2f}')
     # what Plotting's own difference says, which looks at the direction of V in both files
+    # (a SENTRi file is read with azimuths from 0 to 360, so the other one gets them by Plotting's own Wrap)
+    found = found.wrap_azimuth('0_360')
     left = true.align_to(found, 'intersect').coherent_subtract(found, metadata_attested=True)
     share = [np.linalg.norm(samples(left, name, phi, 0.)) / np.linalg.norm(samples(true, name, phi, 0.)) for name in ('VV', 'HH', 'VH')]
     say(max(share) < 1., f"sentri: Plotting's coherent difference leaves {', '.join(f'{100 * s:.0f} %' for s in share)} of VV, HH, VH")
