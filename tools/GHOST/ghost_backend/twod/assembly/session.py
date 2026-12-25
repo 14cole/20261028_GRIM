@@ -93,7 +93,7 @@ def _record_coating(result, used):
     from ghost_backend.execution.options import coating_potential
     mode = coating_potential()
     if mode != 'standard':
-        result['metadata'][mode + '_coating_used'] = used
+        result['metadata'][mode + ('_potential_used' if mode == 'reversed' else '_coating_used')] = used
 
 
 def shared_assembly(function):

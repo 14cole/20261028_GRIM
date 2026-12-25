@@ -265,7 +265,7 @@ class RefusedCoatingTests(unittest.TestCase):
                 couplings(mesh, data)
             blocks = condition_balance_blocks(data)
             self.assertEqual(None if blocks is None else blocks.tolist(), starts)
-            self.assertEqual('core_potential_available' in data, mode == 'standard')
+            self.assertEqual(data.get('second_potential'), 'core' if mode == 'standard' else None)
 
     def test_sweep_repeats_only_the_refused_frequency(self):
         with TemporaryDirectory() as directory:
@@ -312,7 +312,7 @@ class RefusedCoatingTests(unittest.TestCase):
                 raise error
             return run
 
-        coated = dict(core_potential_available=1)
+        coated = dict(second_potential='core')
         for error, data in ((ConditionLimitError('a'), {}), (ValueError('a'), coated), (MemoryError(), coated)):
             calls.clear()
             with patch.dict(os.environ, {FLAG: ''}), self.assertRaises(type(error)):
