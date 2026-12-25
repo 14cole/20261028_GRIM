@@ -94,7 +94,8 @@ if not os.environ.get('SCALING'):
             done = subprocess.run([sys.executable, '-W', 'ignore', __file__, sys.argv[1], str(pictures), *map(str, plan)], env=dict(os.environ, SCALING='1', PYTHONIOENCODING='utf-8'), stdout=subprocess.PIPE,
                                   stderr=subprocess.STDOUT, text=True, encoding='utf-8', errors='replace')
             lines = [line for line in done.stdout.splitlines() if 'propagateSize' not in line and 'Extension modules' not in line]
-            right = done.returncode == 0 and any(line.startswith('all done') for line in lines)
+            # The answer is the last line, not the code: os._exit at the end of this script sometimes gives an access violation on Windows (see ends_well.py of crash_in_background).
+            right = any(line.startswith('all done; 0 Python errors') for line in lines) and 'WRONG' not in done.stdout
             wrong += not right
             print(f'{"right" if right else "WRONG"} {title}: ended with {done.returncode & 0xFFFFFFFF:#x}\n   ' + '\n   '.join(line if line.startswith('PICTURE') else line[:230] for line in lines[-60:]), flush=True)
     finally:
@@ -157,6 +158,9 @@ def look(first):
     ratio = w.devicePixelRatioF()
     w.resize(ROOM)
     settle(.2)
+    if w.size() != ROOM:                    # after a change Qt still counts the window's frame as wide as before
+        w.resize(ROOM * 2 - w.size())
+        settle(.2)
     if w.size() != ROOM:
         print(f'   the window has {w.width()} x {w.height()}, not {ROOM.width()} x {ROOM.height()}', flush=True)
     for i in range(w.main_tabs.count()):

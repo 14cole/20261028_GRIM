@@ -12,6 +12,14 @@
   {
    "version": "main",
    "script": "two_monitors/real_scaling.py"
+  },
+  {
+   "version": "main",
+   "script": "crash_in_background/ends_well.py"
+  },
+  {
+   "version": "commit:d72932c4e1e7f4188d2ea71fbcf46201b0c0065e",
+   "script": "crash_in_background/ends_well.py"
   }
  ]
 }
