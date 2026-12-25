@@ -93,7 +93,7 @@ class TriangleTree:
         """Triangles whose box is met by rays leaving ``starts + s*deltas``, 0<=s<=1.
 
         Each query has its own ray direction. Boxes that end before the distance
-        ``minimum`` along the rays are skipped; ``tolerance`` widens every box.
+        ``minimum``, given per query, are skipped; ``tolerance`` widens every box.
         """
         # A ray parallel to a face gets a huge rate instead of an infinite one: the
         # box then spans all distances if the ray runs inside it and none if not.
@@ -109,6 +109,6 @@ class TriangleTree:
             near, far = np.minimum(first, second), np.maximum(first, second)
             enter = np.maximum(np.maximum(near[:, 0], near[:, 1]), near[:, 2])
             leave = np.minimum(np.minimum(far[:, 0], far[:, 1]), far[:, 2])
-            return leave >= np.maximum(enter, minimum)
+            return leave >= np.maximum(enter, minimum.take(queries))
 
         return self._search(len(starts), keep, cancel_check)

@@ -102,23 +102,119 @@ def read_facet(path: str) -> np.ndarray:
             f"{path}:{extra_number}: data follows the declared facet count."
         )
 
-    result = np.asarray(triangles, dtype=float)
-    cross = np.cross(result[:, 1] - result[:, 0], result[:, 2] - result[:, 0])
-    scale = _mesh_extent(result)
-    if np.any(np.linalg.norm(cross, axis=1) <= 1e-14 * scale * scale):
-        raise ValueError(f"{path}: mesh contains a degenerate triangle.")
-    return result
+    return np.asarray(triangles, dtype=float)
+
+
+def _is_facet_with_materials(path):
+    with open(path, "r", encoding="utf-8-sig", errors="replace") as stream:
+        return "FACET FILE" in stream.readline().upper()
+
+
+def read_facet_with_materials(path):
+    """Read an ASCII ``.facet`` file that starts with ``FACET FILE``, as CAD and
+    ray-tracing programs exchange it, with a material number for each facet.
+
+    Return ``(triangles, block number of each triangle, block names)``. A block is a
+    material number, or a part where the whole file has one number.
+    """
+    with open(path, "r", encoding="utf-8-sig", errors="replace") as stream:
+        lines = stream.read().splitlines()
+    place = 1
+
+    def line(what):
+        nonlocal place
+        if place >= len(lines):
+            raise ValueError(f"{path}: the file ends before {what}.")
+        place += 1
+        return lines[place - 1].strip()
+
+    def count(what):
+        first = line(what).split()
+        if not first or not first[0].isdigit():
+            raise ValueError(f"{path}:{place}: expected {what}.")
+        return [int(value) if value.isdigit() else 0 for value in first]
+
+    def table(rows, columns, what):
+        nonlocal place
+        begin, place = place, place + rows
+        if place > len(lines):
+            raise ValueError(f"{path}: the file ends before {what}.")
+        try:
+            values = np.array([row.split()[:columns] for row in lines[begin:place]], float)
+        except ValueError:
+            values = np.zeros(0)
+        if values.shape != (rows, columns) or not np.all(np.isfinite(values)):
+            raise ValueError(f"{path}: {what} after line {begin} cannot be read.")
+        return values
+
+    triangles, materials, parts, names = [], [], [], []
+    for _part in range(count("the number of parts")[0]):
+        name = line("the name of a part") or f"Part {_part + 1}"
+        if line("the mirror line of a part").split()[:1] != ["0"]:
+            raise ValueError(
+                f"{path}: part {name} is to be mirrored on reading, which this reader does not do. "
+                "Export the whole body.")
+        vertices = table(count("the number of points")[0], 3, "the points")
+        for _piece in range(count("the number of pieces")[0]):
+            piece = line("the name of a piece") or name
+            number, corners = (count("the number of facets and of their corners") + [0])[:2]
+            if corners not in (3, 4):
+                raise ValueError(f"{path}:{place}: facets need 3 or 4 corners, not {corners}.")
+            facets = table(number, corners + 1, "the facets").astype(int)
+            if number and (facets[:, :corners].min() < 1 or facets[:, :corners].max() > len(vertices)):
+                raise ValueError(f"{path}: a facet of {piece} uses a point that the file does not hold.")
+            cut = np.array([[0, 1, 2], [0, 2, 3]][:corners - 2])
+            triangles.append(vertices[facets[:, :corners][:, cut] - 1].reshape(-1, 3, 3))
+            materials.append(np.repeat(facets[:, corners], len(cut)))
+            if piece not in names:
+                names.append(piece)
+            parts.append(np.full(len(triangles[-1]), names.index(piece)))
+    if not sum(map(len, triangles)):
+        raise ValueError(f"{path}: the file holds no facets.")
+    triangles, materials, parts = map(np.concatenate, (triangles, materials, parts))
+    present, blocks = np.unique(materials, return_inverse=True)
+    if len(present) > 1:
+        return triangles, blocks.reshape(-1), tuple(f"Material {number}" for number in present)
+    present, blocks = np.unique(parts, return_inverse=True)
+    return triangles, blocks.reshape(-1), tuple(names[index] for index in present)
+
+
+# Coreform Cubit names its facet files .fac, and in its examples Exodus files .exo, .e and .g.
+_EXODUS_SUFFIXES = (".exo", ".e", ".g", ".gen")
+SURFACE_SUFFIXES = (".stl", ".facet", ".fac", *_EXODUS_SUFFIXES)
+
+
+def is_surface_file(path):
+    return Path(path).suffix.lower() in SURFACE_SUFFIXES
+
+
+def read_surface_blocks(path):
+    """Return ``(triangles (n, 3, 3), block number of each, block names)`` of a surface mesh.
+
+    Exodus files hold blocks, and so do facet files with material numbers. The other
+    formats give one block without a name.
+    """
+    suffix = Path(path).suffix.lower()
+    if suffix in _EXODUS_SUFFIXES:
+        from ghost_backend.geometry.exodus import read_exodus
+        return read_exodus(path)
+    facets = suffix in (".facet", ".fac")
+    if facets and _is_facet_with_materials(path):
+        return read_facet_with_materials(path)
+    if facets:
+        triangles = read_facet(path)
+    elif suffix == ".stl":
+        from ghost_backend.geometry.occlusion import read_stl
+        triangles = read_stl(path)
+    else:
+        raise ValueError(
+            f"{path}: supported surface extensions are {', '.join(SURFACE_SUFFIXES)}.")
+    return triangles, np.zeros(len(triangles), int), ("",)
 
 
 def read_surface_mesh(path: str) -> np.ndarray:
-    """Read a supported STL or indexed ASCII ``.facet`` surface."""
-    suffix = Path(path).suffix.lower()
-    if suffix == ".facet":
-        return read_facet(path)
-    if suffix == ".stl":
-        from ghost_backend.geometry.occlusion import read_stl
-        return read_stl(path)
-    raise ValueError(f"{path}: supported surface extensions are .facet and .stl.")
+    """Triangles of a supported surface mesh, see ``read_surface_blocks``."""
+    return read_surface_blocks(path)[0]
 
 
 def _closest_on_segments(point, starts, ends):
@@ -135,7 +231,16 @@ def _closest_on_segments(point, starts, ends):
 
 
 class TriangleSurface:
-    """Exact closest-point/face-normal queries on a triangle surface."""
+    """Exact closest-point/face-normal queries on a triangle surface.
+
+    CAD programs write triangles without area where a corner lies on another face's
+    side. They have no direction and add no surface, so ``triangles`` leaves them out.
+    The topology report counts them, because they join the sides of their neighbors.
+
+    Closed pieces that are drawn inside out are turned, so their normals point outward.
+    ``flip_normals`` is for open pieces, which cannot tell which side is out.
+    ``turned_count`` is the number of triangles that no longer face the way they were drawn.
+    """
 
     def __init__(self, triangles, *, flip_normals=False):
         self.triangles = np.asarray(triangles, dtype=float)
@@ -143,6 +248,11 @@ class TriangleSurface:
             raise ValueError("triangles must have shape (n, 3, 3).")
         if len(self.triangles) == 0 or not np.all(np.isfinite(self.triangles)):
             raise ValueError("triangle surface must be finite and nonempty.")
+        turn = self._turned_outward(self.triangles, bool(flip_normals))
+        self.turned_count = int(np.count_nonzero(turn))
+        if turn.any():
+            self.triangles = self.triangles.copy()
+            self.triangles[turn] = self.triangles[turn][:, ::-1]
         raw = np.cross(
             self.triangles[:, 1] - self.triangles[:, 0],
             self.triangles[:, 2] - self.triangles[:, 0],
@@ -150,22 +260,61 @@ class TriangleSurface:
         magnitude = np.linalg.norm(raw, axis=1)
         extent = _mesh_extent(self.triangles)
         self.extent = float(extent)
-        if np.any(magnitude <= 1e-14 * extent * extent):
-            raise ValueError("triangle surface contains a degenerate triangle.")
-        sign = -1.0 if bool(flip_normals) else 1.0
-        self.face_normals = sign * raw / magnitude[:, None]
+        self._drawn = self.triangles
+        solid = magnitude > 1e-14 * extent * extent
+        if not solid.any():
+            raise ValueError("No triangle of the surface has an area.")
+        if not solid.all():
+            self.triangles, raw, magnitude = self.triangles[solid], raw[solid], magnitude[solid]
+        self.face_normals = raw / magnitude[:, None]
         self.centroids = np.mean(self.triangles, axis=1)
         from scipy.spatial import cKDTree
         self._centroid_tree = cKDTree(self.centroids)
         self._box_tree = TriangleTree(self.triangles)
         self._topology_report = None
 
+    @staticmethod
+    def _turned_outward(triangles, flip):
+        """Which triangles to turn for normals that point outward."""
+        from ghost_backend.geometry.orientation import (
+            outside, same_corners, shared_faces, welded,
+        )
+
+        turn = np.full(len(triangles), flip)
+        size = float(np.ptp(triangles.reshape(-1, 3), axis=0).max())
+        corner = welded(triangles, size)
+        sliver = ((corner[:, 0] == corner[:, 1]) | (corner[:, 1] == corner[:, 2])
+                  | (corner[:, 2] == corner[:, 0]))
+        whole = np.flatnonzero(~sliver)
+        whole = whole[~shared_faces(triangles[whole], corner[whole])]
+        if not len(whole):
+            return turn
+        # What is drawn twice turns with the first one of its kind.
+        number, way = same_corners(corner[whole])
+        first, kind = np.unique(2 * number + way, return_index=True, return_inverse=True)[1:]
+        once = whole[first]
+        try:
+            found = outside(triangles[once], corner[once], flip_open=flip)
+        except ValueError:          # no side is out: leave it as drawn, for the report
+            return turn
+        turn[whole] = found.turn[kind.ravel()]
+        # Slivers thinner than the joining distance turn with a neighbor.
+        near = np.full(corner.max() + 1, flip)
+        near[corner[whole]] = turn[whole][:, None]
+        turn[sliver] = near[corner[sliver, 0]]
+        return turn
+
     @property
     def topology_report(self):
         """Lazily reconstruct edge topology for placement/shadow QA."""
         if self._topology_report is None:
             from ghost_backend.geometry.quality import audit_triangle_topology
-            self._topology_report = audit_triangle_topology(self.triangles)
+            drawn = self._drawn
+            if len(drawn) > len(self.triangles):
+                # Two corners in one place leave a line, which joins nothing.
+                shortest = np.linalg.norm(drawn - drawn[:, [1, 2, 0]], axis=2).min(axis=1)
+                drawn = drawn[shortest > 2e-9 * self.extent]
+            self._topology_report = audit_triangle_topology(drawn)
         return self._topology_report
 
     @staticmethod

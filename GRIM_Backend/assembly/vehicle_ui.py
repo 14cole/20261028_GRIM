@@ -9,6 +9,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 from pathlib import Path
 
+from .model import is_estimate
 from .wings import normalize_wings, wing_problem
 
 GOOD, TODO = "#22a45a", "#d97706"
@@ -236,7 +237,7 @@ class VehicleAssemblyUiMixin:
         """Settings of one point or line feature; returns the More options section."""
 
         from PySide6.QtWidgets import (
-            QFormLayout, QHBoxLayout, QLabel, QPushButton, QWidget,
+            QCheckBox, QFormLayout, QHBoxLayout, QLabel, QPushButton, QWidget,
         )
         from GRIM_Backend.ui.no_wheel import NoWheelComboBox
 
@@ -265,6 +266,12 @@ class VehicleAssemblyUiMixin:
         row.addWidget(single)
         row.addWidget(edit)
         form.addRow("Placement:", row)
+        mirror = QCheckBox("Also on the other side (left ↔ right)", host)
+        mirror.setToolTip(
+            f"Adds the mirror image of each {kind}, x → −x. A {kind} on the center line, or one "
+            "whose other side is in the CSV too, still counts once.")
+        mirror.toggled.connect(lambda on: self._change_part_settings(kind, mirror=on))
+        form.addRow("", mirror)
         if kind == "point":
             model = NoWheelComboBox(host)
             model.addItem("Outside the skin only", True)
@@ -272,7 +279,8 @@ class VehicleAssemblyUiMixin:
             model.setToolTip(
                 "Outside the skin only leaves out looks from behind the feature's own skin. "
                 "Whether the body hides it is a setting of the body.")
-            model.activated.connect(lambda _index: self._part_sidedness_chosen())
+            model.activated.connect(
+                lambda _index: self._change_part_settings(kind, one_sided=bool(model.currentData())))
             form.addRow("Seen from:", model)
         else:
             model = QPushButton(host)
@@ -291,7 +299,7 @@ class VehicleAssemblyUiMixin:
             self.vehicle_feature_controls = {}
         self.vehicle_feature_controls[kind] = {
             "form": host, "response": response, "placement": placement, "edit": edit,
-            "single": single, "model": model, "info": info, "advanced": more,
+            "single": single, "mirror": mirror, "model": model, "info": info, "advanced": more,
         }
         return more
 
@@ -351,7 +359,8 @@ class VehicleAssemblyUiMixin:
         alone = self.model.is_wings_alone()
         body = values.base_grim or values.surface_mesh
         parts = [VehiclePart(
-            "body", "", "Body", "1" if body else "",
+            "body", "", "Body (estimate)" if is_estimate(values.base_grim, base_dir=values.base_dir)
+            else "Body", "1" if body else "",
             Path(values.base_grim).name if values.base_grim else "none" if alone else "Choose file…",
             values.base_grim, None, problems.get(("body", ""), ""),
         )]
@@ -372,9 +381,10 @@ class VehicleAssemblyUiMixin:
                 parts.append(VehiclePart(
                     kind, "", f"{kind.title()}s", "not read", Path(picker.path()).name,
                     picker.path(), None, problems.get((kind, ""), "")))
-            members = {}
+            members, mirrored = {}, set(self.model.mirrored_instance_ids(kind, enabled_only=False))
             for instance in instances:
-                members.setdefault(instance[1], []).append(instance[0] not in excluded)
+                members.setdefault(instance[1], []).extend(
+                    [instance[0] not in excluded] * (2 if instance[0] in mirrored else 1))
             files = mapping.mapping()
             for dataset_id in ids:
                 on = members.get(dataset_id, ())
@@ -520,15 +530,26 @@ class VehicleAssemblyUiMixin:
             "Choose this feature's installed response minus the clean skin's. "
             + ("It needs VV, HH and cross-pol." if kind == "point" else "It needs TE and TM from a 2-D solve."))
         counted = f"{part.placed} point{'' if part.placed == '1' else 's'}" if kind == "point" else part.placed
+        settings = mapping.response_settings().get(name, {})
+        instances = self.model.point_instances if kind == "point" else self.model.line_instances
+        members = [instance[0] for instance in instances if instance[1] == name]
+        images = len(set(members) & set(self.model.mirrored_instance_ids(kind)))
+        if images:
+            counted += f", {images} of them {'a mirror image' if images == 1 else 'mirror images'}"
+        elif settings.get("mirror", False) and members:
+            counted += ", the same on both sides already"
+        controls["mirror"].blockSignals(True)
+        controls["mirror"].setChecked(settings.get("mirror", False))
+        controls["mirror"].blockSignals(False)
+        controls["mirror"].setEnabled(unlocked)
         source = Path(picker.path())
         managed = source.parent == self._draft_path.parent
         controls["placement"].setText(counted + ("" if managed else f", from {source.name}"))
         controls["placement"].setToolTip(picker.path())
         controls["edit"].setEnabled(unlocked)
-        controls["single"].setVisible(part.placed not in ("", "1", "1 line"))
+        controls["single"].setVisible(len(members) > 1)
         if kind == "point":
-            one_sided = mapping.response_settings().get(name, {}).get("one_sided", True)
-            controls["model"].setCurrentIndex(0 if one_sided else 1)
+            controls["model"].setCurrentIndex(0 if settings.get("one_sided", True) else 1)
         else:
             controls["model"].setText(mapping._model_buttons[name].text())
             controls["model"].setToolTip(mapping._model_buttons[name].toolTip())
@@ -542,11 +563,17 @@ class VehicleAssemblyUiMixin:
         if selected == kind and name and path != self._mapping_editor(kind).mapping().get(name, ""):
             self._mapping_editor(kind).set_path(name, path)
 
-    def _part_sidedness_chosen(self):
-        kind, name = self._selected_part
-        if kind == "point" and name:
-            combo = self.vehicle_feature_controls[kind]["model"]
-            self.point_mapping.set_response_settings(name, {"one_sided": bool(combo.currentData())})
+    def _change_part_settings(self, kind, **changes):
+        """Store one setting of the selected points or lines; the others stay."""
+
+        selected, name = self._selected_part
+        if selected != kind or not name:
+            return
+        mapping = self._mapping_editor(kind)
+        mapping.set_response_settings(name, {**mapping.response_settings().get(name, {}), **changes})
+        if "mirror" in changes:
+            self._mark_preview_stale()
+            self._schedule_geometry_preview()
 
     def _edit_part_response_model(self, kind):
         if self._selected_part[0] == kind and self._selected_part[1]:
@@ -624,6 +651,43 @@ class VehicleAssemblyUiMixin:
                 self._clear_placement_csv(kind)
         except Exception as exc:
             self._show_error(str(exc))
+
+    # ---- the body from the PO solver ---------------------------------------
+
+    def use_solved_body(self, solved):
+        """Take a response that the PO solver wrote, and its mesh, as the vehicle's body.
+
+        ``solved`` holds the paths ``response`` and ``mesh``, the ``units`` of the mesh and
+        ``flip_normals``. The mesh may be empty when it was not found.
+        """
+
+        from PySide6.QtWidgets import QMessageBox
+        try:
+            self._ensure_vehicle_editable()
+        except ValueError as exc:
+            self._show_error(str(exc))
+            return False
+        before, name = self.base_picker.path(), Path(solved["response"]).name
+        if before not in ("", solved["response"]) and QMessageBox.question(
+                self, "Replace the body?",
+                f"The body of this vehicle is {Path(before).name}. Use {name} instead? The other "
+                "parts stay.") != QMessageBox.StandardButton.Yes:
+            return False
+        if solved["mesh"]:
+            self.surface_units.setCurrentIndex(self.surface_units.findData(solved["units"]))
+            self.flip_normals.setChecked(bool(solved["flip_normals"]))
+            if self.surface_picker.path() != solved["mesh"]:
+                self.surface_picker.set_path(solved["mesh"])
+                self._surface_path_changed()
+        # The nose is at azimuth 0 by construction, and earlier choices of looks may not fit.
+        self.nose_azimuth.clear()
+        for control in self.study_fields.values():
+            control.clear()
+        self.base_picker.set_path(solved["response"])
+        self._base_path_changed()
+        self.show_part("body")
+        self._announce(f"{name} from the PO solver is the body of this vehicle now.")
+        return True
 
     # ---- adding parts ------------------------------------------------------
 

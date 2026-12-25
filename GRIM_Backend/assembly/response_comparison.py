@@ -16,6 +16,7 @@ from matplotlib.backends.backend_qtagg import FigureCanvasQTAgg, NavigationToolb
 from matplotlib.colors import to_hex, to_rgb
 from matplotlib.figure import Figure
 from matplotlib.ticker import MaxNLocator
+from GRIM_Backend.assembly.model import is_estimate
 from GRIM_Backend.assembly.tree import _HOLE_STEPS, _sweep_holes
 from GRIM_Backend.assembly.vehicle_ui import part_label
 from GRIM_Backend.assembly.wings import NO_BODY_NAME
@@ -490,7 +491,7 @@ class ResponseComparison(QWidget):
         built_here = Path(getattr(plan, "output_path", "")) == Path(total)
         self._plan, self._known, self._colors = plan if built_here else None, None, {}
         self._paths = [(key, label, str(path)) for key, label, path in (
-            (BODY, "Body", body), (ADDED, "All added parts", features), (WHOLE, "Whole vehicle", total)) if path]
+            (BODY, "Body (estimate)" if is_estimate(body) else "Body", body), (ADDED, "All added parts", features), (WHOLE, "Whole vehicle", total)) if path]
         self._fill_sectors()
         self._queue(None)
 

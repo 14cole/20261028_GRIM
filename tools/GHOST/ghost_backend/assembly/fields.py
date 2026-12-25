@@ -2436,6 +2436,8 @@ def load_body_grim(
 # Corners further off square than this carry a warning: their double bounce is
 # weak enough that the returns this model leaves out are no longer small.
 _CORNER_SQUARE_LIMIT_DEG = 5.0
+# A corner's cross-pol fades out over this angle before a look is edge-on to a face.
+_CORNER_CROSS_POL_TAPER_DEG = 10.0
 # So does a corner whose face width in wavelengths times sin(2 * angle error) is
 # larger than this. At 1.41 the two edges of the reflected beam cancel along the
 # bisector, and the returns this model leaves out are all that remains.
@@ -2639,7 +2641,7 @@ def corner_amplitude(fold, n_wing, n_body, face_width: 'float',
             s_crossing += np.sum(crossing * currents[1], axis=1)
             s_mixed += np.sum(along * currents[1], axis=1)
         grazing = np.degrees(np.arcsin(np.minimum(np.minimum(d @ nw, d @ nb), 1.0)))
-        s_mixed *= 0.5 - 0.5 * np.cos(math.pi * np.minimum(grazing / GRAZING_TAPER_DEG, 1.0))
+        s_mixed *= 0.5 - 0.5 * np.cos(math.pi * np.minimum(grazing / _CORNER_CROSS_POL_TAPER_DEG, 1.0))
         common = (-1j * k / (4.0 * math.pi) * Lf
                   * np.sinc(k * Lf * (d @ fhat) / math.pi)
                   * np.exp(2j * k * (d @ r_c) + 1j * math.radians(internal_phase_deg)))

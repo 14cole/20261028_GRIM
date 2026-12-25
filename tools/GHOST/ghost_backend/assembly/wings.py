@@ -126,6 +126,30 @@ def wing_record(name, wing, expansion):
     }
 
 
+def wing_mesh_warnings(name, expansion, occluder, *, shadow, cancel_check=None):
+    """What to check when the body mesh already holds a wing, or hides much of it."""
+
+    in_mesh = expansion.in_mesh(occluder, cancel_check)
+    found = []
+    if in_mesh.contained.any():
+        found.append(
+            f"Wing {name!r} is already in the body mesh. "
+            + ("Its own surface there does not hide it. " if shadow else "")
+            + "If the body response was also solved with this wing on, the wing counts "
+            "twice: untick Use on the wing.")
+        if shadow and in_mesh.still_covered(cancel_check):
+            found.append(
+                f"The body mesh's wing is larger than wing {name!r} or sits elsewhere, and "
+                "still hides part of it. Check the wing's root, tip and section, or use a "
+                "body mesh without the wing.")
+    if shadow and in_mesh.buried_share >= 0.25:
+        found.append(
+            f"{in_mesh.buried_share:.0%} of wing {name!r} lies inside the body and adds "
+            "nothing. That is right where the wing runs into the body. Otherwise check its "
+            "root and tip.")
+    return found
+
+
 def wing_source_files(expansion):
     """Section files and the material tables they name."""
 

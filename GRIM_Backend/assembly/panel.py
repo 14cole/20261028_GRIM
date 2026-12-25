@@ -60,6 +60,8 @@ from GRIM_Backend.assembly.model import (
     LoadedFeatureAssemblyRecipe,
     POINT_PLACEMENT_COLUMNS,
     POINT_PLACEMENT_EXAMPLE,
+    SURFACE_MESH_FILTER,
+    SURFACE_MESH_SUFFIXES,
     SurfaceBindingReadiness,
     UNIT_ABBREVIATIONS,
     UNIT_CHOICES,
@@ -546,7 +548,7 @@ if GUI_AVAILABLE:
                 self.preset.setMinimumHeight(26)
                 self.preset.addItems(["Native 2-D → 3-D convention", "No phase correction", "Custom", "Legacy empirical correction"])
                 form.addRow("Phase preset:", self.preset)
-                for key, label in (("psi_tm_deg", "TM phase (deg):"), ("psi_te_deg", "TE phase (deg):"), ("grazing_taper_deg", "Grazing taper (deg; 0 = off):")):
+                for key, label in (("psi_tm_deg", "TM phase (deg):"), ("psi_te_deg", "TE phase (deg):"), ("grazing_taper_deg", "Fade toward edge-on (deg; 0 = none):")):
                     field = QLineEdit(str(settings.get(key, LINE_RESPONSE_DEFAULTS[key])), self)
                     field.setMinimumHeight(26)
                     self.fields[key] = field
@@ -569,7 +571,8 @@ if GUI_AVAILABLE:
                     "Native GHOST 2-D B coefficients require TM 180° and TE 0° for 3-D electric fields. "
                     "These are absolute rotations, applied before projection into radar VV/HH. "
                     "No correction is for already-converted coefficients; legacy preserves historical results. "
-                    "The taper adds attenuation near grazing; set 0 to keep the supplied angular response."
+                    "The fade weakens the response when it is seen less than that angle above the skin: "
+                    "by 6 dB halfway and 20 dB at a fifth. Leave it at 0 to use the response as supplied."
                 )
             help_label = QLabel(help_text, self)
             help_label.setWordWrap(True)
@@ -701,8 +704,8 @@ if GUI_AVAILABLE:
                 phase = (values["psi_tm_deg"], values["psi_te_deg"])
                 summary = "Native 2-D → 3-D" if phase == (180, 0) else "Legacy" if phase == (166.9, -9.2) else "No phase offset" if phase == (0, 0) else "Custom phase"
                 taper = values["grazing_taper_deg"]
-                summary += " / taper off" if taper == 0 else f" / {taper:g}°"
-                tooltip = f"TM {phase[0]:g}°, TE {phase[1]:g}°. Grazing taper {taper:g}° (0 = off)."
+                summary += "" if taper == 0 else f" / fades below {taper:g}°"
+                tooltip = f"TM {phase[0]:g}°, TE {phase[1]:g}°. Fade toward edge-on {taper:g}° (0 = none)."
                 if values["slant_correction"]:
                     summary += " / slant"
                 tooltip += f" Slant correction {'on' if values['slant_correction'] else 'off'}."
@@ -710,9 +713,11 @@ if GUI_AVAILABLE:
             self._model_buttons[dataset_id].setToolTip(tooltip)
 
         def _edit_response_settings(self, dataset_id: str) -> None:
-            dialog = _ResponseModelDialog(self.kind, dataset_id, self._response_settings.get(dataset_id, {}), self)
+            settings = self._response_settings.get(dataset_id, {})
+            dialog = _ResponseModelDialog(self.kind, dataset_id, settings, self)
             if dialog.exec() == QDialog.Accepted:
-                self.set_response_settings(dataset_id, dialog.settings())
+                self.set_response_settings(
+                    dataset_id, {**dialog.settings(), "mirror": settings.get("mirror", False)})
 
         def missing_ids(self) -> tuple[str, ...]:
             current = self.mapping()
@@ -1289,7 +1294,7 @@ if GUI_AVAILABLE:
             )
             self.surface_picker = _PathPicker(
                 caption="Choose body surface mesh",
-                file_filter="Surface mesh (*.stl *.facet);;All files (*)",
+                file_filter=SURFACE_MESH_FILTER,
             )
             self.output_picker = _PathPicker(
                 caption="Save assembled GRIM",
@@ -1310,7 +1315,7 @@ if GUI_AVAILABLE:
                 "angles are the ones the vehicle gets, and every part is added to it."
             )
             self.surface_picker.setToolTip(
-                "The body's surface as an STL or facet mesh. Points and lines are "
+                "The body's surface as an STL, facet or Exodus mesh. Points and lines are "
                 "checked against it. Not needed when the body file holds the shape."
             )
             self.surface_units.setToolTip(
@@ -1357,7 +1362,8 @@ if GUI_AVAILABLE:
             body_form.setRowWrapPolicy(QFormLayout.RowWrapPolicy.WrapLongRows)
             self.body_more_section.addWidget(body_more)
             self.flip_normals.setToolTip(
-                "For a mesh whose triangles face inward."
+                "For a mesh with holes whose triangles face inward. Closed pieces are "
+                "turned the right way on their own."
             )
             body_form.addRow(self.flip_normals)
             binding_box = QWidget(body_group)
@@ -2524,12 +2530,9 @@ if GUI_AVAILABLE:
             surface = _resolved_user_path(
                 values.surface_mesh, base_dir=values.base_dir
             )
-            if not surface.is_file() or surface.suffix.casefold() not in {
-                ".stl", ".facet"
-            }:
-                raise ValueError(
-                    "Choose the matching STL or .facet body surface first."
-                )
+            if (not surface.is_file()
+                    or surface.suffix.casefold() not in SURFACE_MESH_SUFFIXES):
+                raise ValueError("Choose the matching surface mesh of the body first.")
             if values.surface_units not in UNIT_SCALE_M:
                 raise ValueError(
                     "Choose the physical units of the selected surface mesh "
@@ -2697,12 +2700,12 @@ if GUI_AVAILABLE:
                     len(enabled_points)
                     if enabled_points is not None
                     else self.model.point_placement_count
-                )
+                ) + len(self.model.mirrored_instance_ids("point"))
                 line_count = (
                     len(enabled_lines)
                     if enabled_lines is not None
                     else self.model.line_path_count
-                )
+                ) + len(self.model.mirrored_instance_ids("line"))
                 segment_count = self.model.enabled_line_segment_count
                 line_piece_count = max(
                     line_count,
@@ -2892,7 +2895,7 @@ if GUI_AVAILABLE:
                     resolved = _resolved_user_path(path, base_dir=values.base_dir)
                     return (
                         resolved.is_file()
-                        and resolved.suffix.casefold() in {".stl", ".facet"}
+                        and resolved.suffix.casefold() in SURFACE_MESH_SUFFIXES
                     )
                 except OSError:
                     return False
@@ -3027,7 +3030,8 @@ if GUI_AVAILABLE:
             self.body_response_summary.setText(
                 response_brief(self.body_response_summary.toolTip())
                 if values.base_grim else
-                "The clean body's response, from any solver."
+                "The clean body's response, from any solver. Without one, solve its "
+                "mesh in the PO Solver tab."
                 + (
                     " For wings on their own, leave this out and enter the frequencies "
                     "and angles under Checks and options." if wings_alone else ""
@@ -3251,7 +3255,7 @@ if GUI_AVAILABLE:
             issues = self._open_issues(
                 (service_ready, "GHOST feature backend",
                  "the GHOST backend is unavailable; repair the GRIM installation"),
-                (has_body or wings_alone, "Clean-body response", "choose the body's response file"),
+                (has_body or wings_alone, "Clean-body response", "choose the body's response file, or solve its mesh in the PO Solver tab"),
                 (len(missing_axes) < 3, "Clean-body response",
                  "choose the body's response file, or enter frequencies and angles for wings "
                  "on their own"),
@@ -3262,7 +3266,7 @@ if GUI_AVAILABLE:
                 (nose_ready, "Nose azimuth valid",
                  "enter the nose azimuth as a number, or leave it blank"),
                 (surface_ready, "Surface mesh",
-                 "choose the body's surface mesh (.stl or .facet)"),
+                 "choose the body's surface mesh (.stl, .facet, .exo or .e)"),
                 (surface_units_ready or not surface_ready, "Surface mesh units",
                  "choose the units of the surface mesh"),
                 (placement_units_ready, "Placement coordinate units",
@@ -3606,9 +3610,13 @@ if GUI_AVAILABLE:
             self.model.clear_feature_selection(kind)
             self._placement_csv_changed(kind)
 
+        def _pull_response_settings(self, values) -> None:
+            """Settings of names that are missing for now stay: a CSV that is chosen again empties the table first."""
+            values.point_response_settings = {**values.point_response_settings, **self.point_mapping.response_settings()}
+            values.line_response_settings = {**values.line_response_settings, **self.line_mapping.response_settings()}
+
         def _response_settings_changed(self) -> None:
-            self.model.values.point_response_settings = self.point_mapping.response_settings()
-            self.model.values.line_response_settings = self.line_mapping.response_settings()
+            self._pull_response_settings(self.model.values)
             self._mark_checks_stale()
 
         def _mapping_changed(self) -> None:
@@ -3807,6 +3815,9 @@ if GUI_AVAILABLE:
 
         def select_feature_instance(self, kind: str, identifier: str) -> None:
             """Select the matching authoring row after a 3-D pick."""
+            instances = self.model.point_instances if kind == "point" else self.model.line_instances
+            if identifier not in {instance[0] for instance in instances}:
+                identifier = identifier.removesuffix(" (mirror)")  # its row is the original's
             editor = self._placement_editors.get(kind)
             if editor is not None:
                 for index, row in enumerate(editor.rows()):
@@ -3814,7 +3825,6 @@ if GUI_AVAILABLE:
                         editor.table.selectRow(index)
                         editor.table.scrollToItem(editor.table.item(index, 0))
                         break
-            instances = self.model.point_instances if kind == "point" else self.model.line_instances
             for instance in instances:
                 if instance[0] == identifier:
                     self.show_part(kind, instance[1])
@@ -3849,8 +3859,7 @@ if GUI_AVAILABLE:
             values.line_locations_csv = self.line_csv_picker.path()
             values.point_datasets = self.point_mapping.mapping()
             values.line_datasets = self.line_mapping.mapping()
-            values.point_response_settings = self.point_mapping.response_settings()
-            values.line_response_settings = self.line_mapping.response_settings()
+            self._pull_response_settings(values)
             values.skin_tol_m = self.skin_tol.value() * UNIT_SCALE_M["inches"]
             values.skin_phase_tol_deg = self.phase_tol.value()
             values.normal_tol_deg = self.normal_tol.value()

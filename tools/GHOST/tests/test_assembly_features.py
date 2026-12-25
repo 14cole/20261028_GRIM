@@ -73,6 +73,45 @@ def write_line_response(path, angles, frequencies, tm, te):
     ), str(path))
 
 
+def handed_point_response(step_az, step_el, radius=0.02, frequency=10.0, height=0.02, first=0.0):
+    """Two point scatterers with one polarization tensor; it has no symmetry plane."""
+    az = first + np.arange(0.0, 360.0 + step_az / 2, step_az)
+    el = np.arange(0.0, 90.0 + step_el / 2, step_el)
+    a, e = np.meshgrid(np.radians(az), np.radians(el), indexing="ij")
+    look = np.stack([np.cos(e) * np.cos(a), np.cos(e) * np.sin(a), np.sin(e)], axis=-1)
+    look[:, -1] = [0.0, 0.0, 1.0]                      # one look, one basis
+    v, h = (part.reshape(look.shape) for part in fields._pol_unit_vectors(look.reshape(-1, 3)))
+    tensor = np.array([[1.0, 0.3, 0.2], [0.3, 0.8, -0.1], [0.2, -0.1, 0.6]])
+    k = 2.0 * np.pi * frequency * 1e9 / C0
+    phase = np.exp(2j * k * radius * look[..., 0]) + 0.7j * np.exp(2j * k * height * look[..., 2])
+    amp = np.stack([np.einsum("...i,ij,...j", p, tensor, q) * phase
+                    for p, q in ((v, v), (h, h), (v, h))], axis=-1)[:, :, None]
+    return fields.prepare_point_pattern(dict(
+        azimuths=az, elevations=el, frequencies=[frequency], polarizations=["VV", "HH", "VH"],
+        amp=0.01 * amp, time_convention="exp(+jwt)", **fields.point_pattern_convention_metadata()))
+
+
+def write_point_response(path, pattern):
+    _save_grim_npz(dict(
+        azimuths=pattern.azimuths, elevations=pattern.elevations, frequencies=pattern.frequencies,
+        polarizations=np.array(["VV", "HH", "VH"]),
+        rcs_amp_real=pattern.amplitude.real, rcs_amp_imag=pattern.amplitude.imag,
+        rcs_power=(4.0 * np.pi * np.abs(pattern.amplitude) ** 2).astype(np.float32),
+        rcs_phase=np.angle(pattern.amplitude).astype(np.float32), amplitude_version=2,
+        raw_complex_amplitude_preserved=True, rcs_domain="power_phase", power_domain="linear_rcs",
+        source_path="", history="test", time_convention="exp(+jwt)",
+        units=json.dumps(dict(azimuth="deg", elevation="deg", frequency="GHz",
+                              rcs_log_unit="dBsm", rcs_linear_quantity="sigma_3d")),
+        **fields.point_pattern_convention_metadata()), str(path))
+
+
+def write_points(path, rows):
+    with open(path, "w", newline="") as stream:
+        writer = csv.writer(stream)
+        writer.writerow("placement_id,dataset_id,x,y,z,nx,ny,nz,roll_x,roll_y,roll_z".split(","))
+        writer.writerows(rows)
+
+
 def box(size=(0.4, 1.0, 0.2)):
     """Closed CAD box centred on the origin, outward normals."""
     x, y, z = np.asarray(size) / 2.0
@@ -247,6 +286,7 @@ class BuildFiles(Files):
 
     def setUp(self):
         super().setUp()
+        (self.dir / "wing.geo").write_text(WING_GEO)
         write_seam(self.dir / "seam.grim")
         write_stl(self.dir / "box.stl", box())
         write_lines(self.dir / "lines.csv", [
@@ -260,9 +300,123 @@ class BuildFiles(Files):
             line_locations_csv=str(self.dir / "lines.csv"),
             line_datasets={"seam": str(self.dir / "seam.grim")}), **options}))
 
+    def wing(self, name="main", root=(0.22, -0.02, 0.0), tip=(0.4, -0.05, 0.0), **options):
+        return {**dict(name=name, sections=[dict(geometry=str(self.dir / "wing.geo"), root=root,
+                                                 tip=tip, normal=(0, 0, 1))],
+                       geometry_units="meters"), **options}
+
     def features(self, plan):
         workflow.execute_feature_assembly(plan)
         return load(plan.features_only_output_path)
+
+
+class SurfaceOutside(BuildFiles):
+    """A build counts the outer side of the body mesh, however its triangles are drawn."""
+
+    def setUp(self):
+        super().setUp()
+        self.base = self.body("body.grim", np.arange(0.0, 360.0, 30.0))
+        self.pod = 0.3 * box() + [0.6, 0.0, 0.0]        # a closed piece beside the body
+        self.top = self.pod[..., 2].max()
+        self.seam_on_the_pod()
+
+    def seam_on_the_pod(self, up=1):
+        write_lines(self.dir / "lines.csv", [
+            ["pod", "seam", 1, 0.6, -0.05, self.top, 0.6, 0.05, self.top, 0, 0, up, 0, 0, up]])
+
+    def built(self, pod, **options):
+        write_stl(self.dir / "box.stl", np.concatenate([box(), pod]))
+        plan = self.plan(self.base, **options)
+        return amplitude(self.features(plan)), plan
+
+    def said(self, plan):
+        return [text for text in map(str, plan.validation_warnings)
+                if "triangles of the surface mesh" in text or "orientation" in text or "wind" in text
+                or "wound" in text]
+
+    def test_closed_pieces_are_turned_outward(self):
+        clean, plan = self.built(self.pod)
+        self.assertGreater(np.abs(clean).max(), 0.0)
+        self.assertEqual(self.said(plan), [])
+        one = self.pod.copy()
+        one[3] = one[3, ::-1]
+        for name, pod, flip, turned in (
+                ("a reversed piece", self.pod[:, ::-1], False, 12),
+                ("one reversed triangle", one, False, 1),
+                ("a piece drawn twice", np.concatenate([self.pod[:, ::-1]] * 2), False, 24),
+                ("all of it reversed, and flipped", self.pod[:, ::-1], True, 12),
+                ("flipped for nothing", self.pod, True, 0)):
+            with self.subTest(name):
+                found, plan = self.built(pod, flip_surface_normals=flip)
+                np.testing.assert_allclose(found, clean, atol=1e-12)
+                notes = self.said(plan)
+                self.assertEqual(len(notes), bool(turned), notes)
+                if turned:
+                    self.assertTrue(notes[0].startswith(f"{turned} of the "), notes)
+                    self.assertIn(notes[0], plan.record_notes)       # nothing to check
+
+    def test_an_open_piece_goes_by_its_drawing(self):
+        clean, _plan = self.built(self.pod)
+        below = self.pod[..., 2].max(axis=1) < self.top - 1e-9
+        hole = self.pod[~below]                          # its bottom is open
+        self.assertLess(len(hole), len(self.pod))
+        np.testing.assert_allclose(self.built(hole)[0], clean, atol=1e-3)
+        with self.assertRaisesRegex(ValueError, "not an outward skin normal.*turn on Flip mesh normals"):
+            self.built(hole[:, ::-1])
+        found, _plan = self.built(hole[:, ::-1], flip_surface_normals=True)
+        np.testing.assert_allclose(found, clean, atol=1e-3)
+
+    def test_the_side_that_most_of_the_skin_is_drawn_from_counts(self):
+        """Not that of most triangles: one side of an open piece is reversed and finely meshed."""
+        clean, _plan = self.built(self.pod)
+        hole = self.pod[self.pod[..., 2].max(axis=1) > self.top - 1e-9]
+        side = np.isclose(hole[..., 0], hole[..., 0].max()).all(axis=1)
+        fine = hole[side]
+        for _ in range(3):
+            middle = fine.mean(axis=1)
+            fine = np.concatenate([np.stack([fine[:, i], fine[:, (i + 1) % 3], middle], 1) for i in range(3)])
+        self.assertGreater(len(fine), 4 * len(hole))
+        found, plan = self.built(np.concatenate([hole[~side], fine[:, ::-1]]))
+        np.testing.assert_allclose(found, clean, atol=1e-3)
+        self.assertTrue(self.said(plan)[0].startswith(f"{len(fine)} of the "))
+
+    def test_pieces_that_share_a_face(self):
+        """The pod stands on another solid, and each of them draws the face between them."""
+        clean, _plan = self.built(self.pod)
+        foot = self.pod * [1.0, 1.0, -1.0] - [0.0, 0.0, np.ptp(self.pod[..., 2])]
+        for name, pod in (("drawn right", self.pod), ("inside out", self.pod[:, ::-1])):
+            with self.subTest(name):
+                found, _plan = self.built(np.concatenate([pod, foot[:, ::-1]]))
+                np.testing.assert_allclose(found, clean, atol=1e-3)
+
+    def test_a_sheet_drawn_from_both_sides_does_not_face_inward(self):
+        at = np.linspace(0.0, 1.0, 9)
+        x, y = np.meshgrid(at, at, indexing="ij")
+        bent = np.stack([0.3 * x + 0.1 * y - 0.9, 0.4 * y + 0.2, 0.05 * np.sin(3.0 * x) + 0.13 * y + 0.3], -1)
+        a, b, c, d = (part.reshape(-1, 3) for part in (
+            bent[:-1, :-1], bent[1:, :-1], bent[1:, 1:], bent[:-1, 1:]))
+        sheet = np.concatenate([np.stack([a, b, c], 1), np.stack([a, c, d], 1)])
+        for one in (sheet, sheet[:, ::-1]):
+            both = TriangleSurface(np.concatenate([box(), one, one[:, ::-1]]))
+            self.assertEqual(both.turned_count, 0)
+
+    def test_slivers_turn_with_their_neighbors(self):
+        """A sliver thinner than the distance at which corners are joined."""
+        cut = box()
+        a, b, c = cut[0]
+        near = a + 1e-7 * (b - a)
+        cut = np.concatenate([[[a, near, c], [near, b, c]], cut[1:]])
+        whole = TriangleSurface(cut)
+        self.assertEqual((len(whole.triangles), whole.turned_count), (13, 0))
+        turned = TriangleSurface(cut[:, ::-1])
+        self.assertEqual(turned.turned_count, 13)
+        np.testing.assert_allclose(turned.face_normals, whole.face_normals, atol=1e-7)
+
+    def test_a_normal_that_points_into_the_body_is_refused(self):
+        self.seam_on_the_pod(up=-1)
+        for pod in (self.pod, self.pod[:, ::-1]):
+            with self.assertRaisesRegex(ValueError, "not an outward skin normal"):
+                self.built(pod)
 
 
 class Wings(BuildFiles):
@@ -270,13 +424,7 @@ class Wings(BuildFiles):
 
     def setUp(self):
         super().setUp()
-        (self.dir / "wing.geo").write_text(WING_GEO)
         self.base = self.body("body.grim", np.arange(0.0, 360.0, 30.0))
-
-    def wing(self, name="main", root=(0.22, -0.02, 0.0), tip=(0.4, -0.05, 0.0), **options):
-        return {**dict(name=name, sections=[dict(geometry=str(self.dir / "wing.geo"), root=root,
-                                                 tip=tip, normal=(0, 0, 1))],
-                       geometry_units="meters"), **options}
 
     def expand(self, wing, output, **options):
         settings = {"section_angle_step_deg": None, **{
@@ -574,21 +722,7 @@ class PointSampling(BuildFiles):
     """A point response that is too coarse to interpolate must say so."""
 
     def pattern(self, step_az, step_el, radius=0.02, frequency=10.0):
-        """Two point scatterers with a fixed symmetric polarization tensor."""
-        az = np.arange(0.0, 360.0 + step_az / 2, step_az)
-        el = np.arange(0.0, 90.0 + step_el / 2, step_el)
-        a, e = np.meshgrid(np.radians(az), np.radians(el), indexing="ij")
-        look = np.stack([np.cos(e) * np.cos(a), np.cos(e) * np.sin(a), np.sin(e)], axis=-1)
-        look[:, -1] = [0.0, 0.0, 1.0]                      # one look, one basis
-        v, h = (part.reshape(look.shape) for part in fields._pol_unit_vectors(look.reshape(-1, 3)))
-        tensor = np.array([[1.0, 0.3, 0.2], [0.3, 0.8, -0.1], [0.2, -0.1, 0.6]])
-        k = 2.0 * np.pi * frequency * 1e9 / C0
-        phase = np.exp(2j * k * radius * look[..., 0]) + 0.7j * np.exp(2j * k * radius * look[..., 2])
-        amp = np.stack([np.einsum("...i,ij,...j", p, tensor, q) * phase
-                        for p, q in ((v, v), (h, h), (v, h))], axis=-1)[:, :, None]
-        return fields.prepare_point_pattern(dict(
-            azimuths=az, elevations=el, frequencies=[frequency], polarizations=["VV", "HH", "VH"],
-            amp=0.01 * amp, time_convention="exp(+jwt)", **fields.point_pattern_convention_metadata()))
+        return handed_point_response(step_az, step_el, radius, frequency, height=radius)
 
     def test_estimate_bounds_the_real_interpolation_error(self):
         looks = np.random.default_rng(1).normal(size=(4000, 3))
@@ -625,29 +759,199 @@ class PointSampling(BuildFiles):
         self.assertIsNone(advisory((1.0, 90.0), (0.0, 0.0)))
 
     def test_validation_reports_a_coarse_response_once(self):
-        with open(self.dir / "points.csv", "w") as stream:
-            stream.write("placement_id,dataset_id,x,y,z,nx,ny,nz,roll_x,roll_y,roll_z\n"
-                         "p1,cavity,0,0.1,0.1,0,0,1,0,1,0\np2,cavity,0,0.3,0.1,0,0,1,0,1,0\n")
+        write_points(self.dir / "points.csv", [
+            ["p1", "cavity", 0, 0.1, 0.1, 0, 0, 1, 0, 1, 0],
+            ["p2", "cavity", 0, 0.3, 0.1, 0, 0, 1, 0, 1, 0]])
         for step, count in ((20.0, 1), (2.0, 0)):
             response = self.dir / f"cavity{step:g}.grim"
-            pattern = self.pattern(step, step if step < 10 else 15.0, radius=0.05, frequency=GHZ)
-            _save_grim_npz(dict(
-                azimuths=pattern.azimuths, elevations=pattern.elevations, frequencies=pattern.frequencies,
-                polarizations=np.array(["VV", "HH", "VH"]),
-                rcs_amp_real=pattern.amplitude.real, rcs_amp_imag=pattern.amplitude.imag,
-                rcs_power=(4.0 * np.pi * np.abs(pattern.amplitude) ** 2).astype(np.float32),
-                rcs_phase=np.angle(pattern.amplitude).astype(np.float32), amplitude_version=2,
-                raw_complex_amplitude_preserved=True, rcs_domain="power_phase", power_domain="linear_rcs",
-                source_path="", history="test", time_convention="exp(+jwt)",
-                units=json.dumps(dict(azimuth="deg", elevation="deg", frequency="GHz",
-                                      rcs_log_unit="dBsm", rcs_linear_quantity="sigma_3d")),
-                **fields.point_pattern_convention_metadata()), str(response))
+            write_point_response(response, self.pattern(
+                step, step if step < 10 else 15.0, radius=0.05, frequency=GHZ))
             plan = self.plan(self.body("body.grim", np.arange(-180.0, 181.0, 45.0)),
                              line_locations_csv=None, line_datasets={},
                              point_locations_csv=str(self.dir / "points.csv"),
                              point_datasets={"cavity": str(response)})
             coarse = [text for text in plan.validation_warnings if "too far apart" in text]
             self.assertEqual(len(coarse), count, coarse)
+
+
+class MirrorImages(BuildFiles):
+    """Points and lines that are placed on one side only and count on both."""
+
+    MIRROR = {"point_response_settings": {"cavity": {"mirror": True}},
+              "line_response_settings": {"seam": {"mirror": True}}}
+
+    def setUp(self):
+        super().setUp()
+        self.azimuths = np.arange(0.0, 360.0, 10.0)
+        self.base = self.body("body.grim", self.azimuths, (-20.0, 15.0, 40.0))
+        # Its angles start at 0.5 degrees, so their mirror images are not among them.
+        write_point_response(self.dir / "cavity.grim",
+                             handed_point_response(2.0, 2.0, 0.03, GHZ, height=0.01, first=0.5))
+        # On a slanted roof every sign counts: the skin's normal leans to the right.
+        self.roof = np.array([[[x, -0.5, z] for x, z in ((0.0, 0.2), (0.3, 0.05), (0.3, 0.05))],
+                              [[x, 0.5, z] for x, z in ((0.0, 0.2), (0.0, 0.2), (0.3, 0.05))]])
+        right = np.array([[[0, -0.5, 0.2], [0.3, -0.5, 0.05], [0.3, 0.5, 0.05]],
+                          [[0, -0.5, 0.2], [0.3, 0.5, 0.05], [0, 0.5, 0.2]]])
+        left = (right * [-1.0, 1.0, 1.0])[:, ::-1]
+        self.mesh = np.concatenate([right, left])
+        write_stl(self.dir / "box.stl", self.mesh)
+        self.up = np.array([0.15, 0.0, 0.3]) / np.hypot(0.15, 0.3)
+        self.place(points=[["p1", 0.1, 0.1], ["p2", 0.2, -0.3]],
+                   lines=[["gap", (0.05, -0.2), (0.2, 0.1), (0.1, 0.3)]])
+
+    def skin(self, x, y):
+        return [x, y, 0.2 - abs(x) / 2]
+
+    def place(self, points=(), lines=()):
+        """Points (ID, x, y[, part]) and lines (ID, (x, y), ...) on the roof."""
+        def normal(x):
+            return [np.sign(x) * self.up[0], 0.0, self.up[2]] if x else [0.0, 0.0, 1.0]
+        write_points(self.dir / "points.csv", [
+            [name, *(part or ["cavity"]), *self.skin(x, y), *normal(x), 0.3, 1.0, 0.0]
+            for name, x, y, *part in points] or [["none", "none", *[0] * 9]])
+        rows = []
+        for name, *path in lines:
+            middle = np.mean([x for x, _y in path])
+            for index, (start, end) in enumerate(zip(path, path[1:]), 1):
+                rows.append([name, "seam", index, *self.skin(*start), *self.skin(*end),
+                             *normal(middle), *normal(middle)])
+        write_lines(self.dir / "lines.csv", rows or [["none", "none", 1, *[0] * 12]])
+
+    def build(self, name="vehicle.grim", **options):
+        plan = self.plan(self.base, name, **{**dict(
+            normal_tol_deg=40.0, point_locations_csv=str(self.dir / "points.csv"),
+            point_datasets={"cavity": str(self.dir / "cavity.grim")}), **options})
+        return amplitude(self.features(plan)), plan
+
+    def mirrored(self, field):
+        """The field that a radar sees of the mirrored parts: x to -x, so cross-pol changes sign."""
+        back = (-np.arange(len(self.azimuths))) % len(self.azimuths)
+        return field[back] * [1.0, 1.0, -1.0]
+
+    def test_the_other_side_adds_the_mirrored_field(self):
+        for kind, chosen in (("both", {}), ("point", dict(enabled_line_ids=())),
+                             ("line", dict(enabled_point_placement_ids=()))):
+            with self.subTest(kind=kind):
+                one, _plan = self.build("one.grim", **chosen)
+                both, plan = self.build("both.grim", **self.MIRROR, **chosen)
+                added, wanted = both - one, self.mirrored(one)
+                peak = np.abs(wanted).max(axis=(0, 1, 2))
+                self.assertTrue(np.all(peak > 1e-4), peak)
+                np.testing.assert_allclose(added, wanted, atol=1e-6 * peak.max())
+        # The mirrored vehicle is symmetric, though neither feature is.
+        np.testing.assert_allclose(both, self.mirrored(both), atol=1e-6 * peak.max())
+        self.assertGreater(np.abs(one - self.mirrored(one)).max(), 0.1 * peak.max())
+
+    def test_what_the_build_records(self):
+        _field, plan = self.build(**self.MIRROR)
+        self.assertEqual([(r["placement_id"], r.get("mirror_of")) for r in plan.point_records],
+                         [("p1", None), ("p2", None), ("p1 (mirror)", "p1"), ("p2 (mirror)", "p2")])
+        self.assertEqual([(r["line_id"], r.get("mirror_of")) for r in plan.line_records],
+                         [("gap", None), ("gap (mirror)", "gap")])
+        self.assertTrue(plan.feature_provenance["point_response_settings"]["cavity"]["mirror"])
+        self.assertEqual(plan.dataset_requirements.point_placement_count, 4)
+        shown = workflow.prepare_feature_input_preview(
+            point_locations_csv=self.dir / "points.csv", line_locations_csv=self.dir / "lines.csv",
+            coordinate_units="meters", enabled_point_placement_ids=("p2",),
+            mirrored_point_datasets=("cavity",), mirrored_line_datasets=("seam",))
+        self.assertEqual(shown.point_placement_ids["cavity"], ("p2", "p2 (mirror)"))
+        np.testing.assert_allclose(shown.point_locations_cad_m["cavity"][:, 0], [0.2, -0.2])
+        np.testing.assert_allclose(shown.line_paths_cad_m["seam"]["gap (mirror)"][:, 0], [-0.1, -0.2, -0.05])
+        # What the CSV itself holds does not change with the switch.
+        self.assertEqual(shown.dataset_requirements.point_placement_count, 2)
+        # Without the switch, nothing about it is recorded.
+        _field, plan = self.build(point_response_settings={"cavity": {"mirror": False}})
+        self.assertNotIn("mirror", plan.feature_provenance["point_response_settings"]["cavity"])
+        self.assertFalse([r for r in plan.point_records + plan.line_records if "mirror_of" in r])
+        with self.assertRaisesRegex(ValueError, "mirror must be True or False"):
+            self.build(point_response_settings={"cavity": {"mirror": "yes"}})
+
+    def test_nothing_counts_twice(self):
+        def images(points=(), lines=()):
+            self.place(points or [["p", 0.1, 0.0]], lines or [["l", (0.1, 0.0), (0.1, 0.1)]])
+            found = workflow.discover_feature_dataset_ids(
+                point_locations_csv=self.dir / "points.csv", line_locations_csv=self.dir / "lines.csv")
+            return found.points_without_image if points else found.lines_without_image
+
+        self.assertEqual(images([["on the plane", 0.0, 0.1], ["right", 0.1, 0.1]]), ("right",))
+        self.assertEqual(images([["right", 0.1, 0.1], ["left", -0.1, 0.1], ["alone", 0.2, 0.1]]), ("alone",))
+        ring = [(0.1 * np.sin(t), 0.1 * np.cos(t)) for t in np.linspace(0.3, 0.3 + 2 * np.pi, 13)]
+        for name, lines, wanted in (
+            ("along the plane", [["a", (0.0, -0.2), (0.0, 0.3)]], ()),
+            ("across the plane", [["a", (-0.1, 0.1), (0.1, 0.1)]], ()),
+            ("a round hatch, whose corners are not mirrored", [["a", *ring]], ()),
+            ("both sides", [["r", (0.1, 0.0), (0.2, 0.1)], ["l", (-0.1, 0.0), (-0.2, 0.1)]], ()),
+            ("both sides, one drawn in two lines",
+             [["r", (0.1, 0.0), (0.2, 0.2)], ["l1", (-0.1, 0.0), (-0.15, 0.1)], ["l2", (-0.2, 0.2), (-0.15, 0.1)]],
+             ()),
+            ("from the plane outward", [["a", (0.0, 0.1), (0.2, 0.1)]], ("a",)),
+            ("a hinge beside the plane", [["a", (0.002, -0.4), (0.004, 0.0), (0.002, 0.4)]], ("a",)),
+        ):
+            with self.subTest(name):
+                self.assertEqual(images(lines=lines), wanted)
+
+    def test_lines_over_their_own_image_are_refused(self):
+        for lines in ([["frame", (0.0, 0.0), (0.2, 0.0), (0.2, 0.2), (0.0, 0.2), (0.0, 0.0)]],
+                      [["frame", (-0.1, 0.1), (0.2, 0.1)]], [["frame", (-0.1, 0.1), (0.2, 0.3)]]):
+            with self.subTest(lines=lines):
+                self.place([["p", 0.1, 0.0]], lines)
+                with self.assertRaisesRegex(ValueError, r"^The mirror image of frame would lie over .*untick"):
+                    self.build(**self.MIRROR)
+                self.build(point_response_settings=self.MIRROR["point_response_settings"], shadow=False,
+                           enabled_line_ids=())
+
+    def test_a_left_out_placement_stays_out(self):
+        self.place([["right", 0.1, 0.1], ["left", -0.1, 0.1]], [["l", (0.1, 0.0), (0.1, 0.1)]])
+        _field, plan = self.build(**self.MIRROR, enabled_point_placement_ids=("right",))
+        self.assertEqual([record["placement_id"] for record in plan.point_records], ["right"])
+
+    def test_images_that_may_count_twice_are_pointed_out(self):
+        def asked(points):
+            self.place(points, [["l", (0.1, 0.0), (0.1, 0.1)]])
+            _field, plan = self.build(
+                point_datasets={name: str(self.dir / "cavity.grim") for name in ("cavity", "other")},
+                point_response_settings=self.MIRROR["point_response_settings"])
+            return [text for text in plan.validation_warnings if "twice" in text]
+
+        self.assertEqual(asked([["a", 0.1, 0.1], ["b", 0.0, 0.1]]), [])
+        self.assertRegex(asked([["a", 0.1, 0.1], ["b", 0.002, 0.1]])[0],
+                         r"^1 point lies less than 5 mm from the center line.*\(b\)")
+        self.assertRegex(asked([["a", 0.1, 0.1], ["b", -0.1, 0.1, "other"]])[0],
+                         r"^The mirror image of 1 point of cavity \(a\) lies where another part")
+        # Both sides given, measured one by one.
+        self.assertRegex(asked([["r", 0.1, 0.1], ["m", -0.101, 0.1]])[0],
+                         r"^The mirror image of 2 points of cavity \(r, m\) lies less than 10 mm from another")
+        self.assertEqual(asked([["r", 0.1, 0.1], ["m", -0.12, 0.1]]), [])
+        self.place([["a", 0.1, 0.1]], [["r", (0.1, 0.0), (0.1, 0.1)], ["l", (-0.101, 0.1), (-0.101, 0.0)]])
+        _field, plan = self.build(line_response_settings=self.MIRROR["line_response_settings"])
+        self.assertRegex([text for text in plan.validation_warnings if "twice" in text][0],
+                         r"^The mirror image of 2 lines of seam \(r, l\) lies less than 10 mm .*: untick Also")
+
+    def test_a_body_that_differs_on_the_other_side(self):
+        write_stl(self.dir / "box.stl", self.mesh[:2])
+        with self.assertRaisesRegex(ValueError, r"lines\.csv: line_id 'gap \(mirror\)' is .* off the skin"):
+            self.build(**self.MIRROR)
+        with self.assertRaisesRegex(ValueError, r"points\.csv:line 2 \(mirror image\) is .* off the skin"):
+            self.build(**{**self.MIRROR, "line_response_settings": {}})
+
+
+class LineFade(BuildFiles):
+    """The optional fade of a line response toward edge-on looks."""
+
+    def test_off_unless_asked_for_and_then_reported(self):
+        body = self.body("body.grim", np.arange(0.0, 360.0, 30.0), (-20.0, 3.0, 40.0))
+        built = {}
+        for name, settings in (("plain", {}), ("faded", {"seam": {"grazing_taper_deg": 10.0}})):
+            plan = self.plan(body, f"{name}.grim", line_response_settings=settings, shadow=False,
+                             enabled_line_ids=("top",))
+            built[name] = amplitude(self.features(plan))[..., :2]
+            told = [text for text in plan.validation_warnings if "weakened" in text]
+            self.assertEqual(len(told), 0 if name == "plain" else 1, told)
+        self.assertRegex(told[0], r"^Line response 'seam' is weakened at 12 of the 24 looks.*10 deg")
+        # 3 degrees above the skin the fade takes 14 dB; high above it takes nothing.
+        ratio = np.abs(built["faded"][:, 1]).max() / np.abs(built["plain"][:, 1]).max()
+        self.assertAlmostEqual(20 * np.log10(ratio), -13.7, delta=0.2)
+        np.testing.assert_allclose(built["faded"][:, 2], built["plain"][:, 2], atol=1e-14)
 
 
 class LineSampling(BuildFiles):
@@ -1107,7 +1411,9 @@ class LineShadows(Files):
         true, traced, wrong = self.visible_against_points(triangles, placement, directions)
         self.assertEqual((true, traced, wrong), (1.0, 1.0, 0.0))
         seam = fields.load_seam_from_grim(str(self.dir / "seam10.grim"), self.GHZ)
-        options = dict(segment_normals=placement["segment_normals"],
+        # Faded toward edge-on: there a facet and the smooth skin it stands for
+        # disagree about which way they face.
+        options = dict(segment_normals=placement["segment_normals"], grazing_taper_deg=10.0,
                        max_piece_length_m=placement["max_piece_length_m"])
         free = expand_perimeter(placement["perimeter"], seam, None, directions, **options)
         shadowed = expand_perimeter(placement["perimeter"], seam, None, directions,

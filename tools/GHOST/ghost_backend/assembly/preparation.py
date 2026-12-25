@@ -196,6 +196,7 @@ def prepare_assembly_placements(request, sources: 'AssemblySources', *, embedded
         to_axis_frame,
         validate_normal_tolerance,
     )
+    from ghost_backend.assembly.mirrored_placements import mirrored_ids
     from ghost_backend.assembly.wings import active_wings
     wings = active_wings(request)
     skin_limit, wavelength = compute_skin_limit(grid["frequencies_ghz"], skin_tol_m=request.skin_tol_m, skin_phase_tol_deg=request.skin_phase_tol_deg)
@@ -227,7 +228,7 @@ def prepare_assembly_placements(request, sources: 'AssemblySources', *, embedded
         mesh_topology_report = surface.topology_report
     elif embedded_grid is None and sources.active_features:
         raise ValueError(
-            "A non-BoR base requires surface_mesh=.facet or .stl for skin "
+            "A non-BoR base requires a surface_mesh (.stl, .facet, .exo or .e) for skin "
             "validation and outward normals."
         )
     if request.shadow and sources.active_features and surface is None:
@@ -273,6 +274,8 @@ def prepare_assembly_placements(request, sources: 'AssemblySources', *, embedded
         wavelength_m=wavelength,
         normal_tolerance_deg=normal_tolerance,
         locations_csv=sources.line_coordinates_path,
+        mirrored_datasets=mirrored_ids(request.line_response_settings),
+        questions=pre_validation_warnings,
         datasets=request.line_datasets,
         enabled_line_ids=request.enabled_line_ids,
         base_dir=request.base_dir,
@@ -291,6 +294,8 @@ def prepare_assembly_placements(request, sources: 'AssemblySources', *, embedded
         wavelength_m=wavelength,
         normal_tolerance_deg=normal_tolerance,
         locations_csv=sources.point_coordinates_path,
+        mirrored_datasets=mirrored_ids(request.point_response_settings),
+        questions=pre_validation_warnings,
         datasets=request.point_datasets,
         enabled_point_placement_ids=request.enabled_point_placement_ids,
         base_dir=request.base_dir,

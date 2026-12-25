@@ -34,8 +34,8 @@ try:
     )
     from GRIM_Backend.assembly.headless import run_recipe
     from GRIM_Backend.assembly.model import (
-        FEATURE_RECIPE_VERSION, FeatureAssemblyFormModel, coerce_feature_workflow,
-        format_study_samples, parse_study_samples, preflight_base_grim,
+        FEATURE_RECIPE_VERSION, FeatureAssemblyFormModel, SURFACE_MESH_SUFFIXES,
+        coerce_feature_workflow, format_study_samples, parse_study_samples, preflight_base_grim,
     )
     from GRIM_Backend.assembly.recipe import (
         read_feature_assembly_recipe, write_feature_assembly_recipe,
@@ -53,9 +53,11 @@ except ImportError as error:
     raise unittest.SkipTest(f"GRIM with Qt is not available: {error}")
 
 from tests.test_assembly_features import (
-    BuildFiles, amplitude, as_conic, load, write_line_response, write_lines,
+    BuildFiles, amplitude, as_conic, box, handed_point_response, load, write_line_response, write_lines,
+    write_point_response, write_points, write_stl,
 )
-from ghost_backend.assembly import fields, workflow
+from ghost_backend.assembly import fields, mesh_estimate, workflow
+from ghost_backend.geometry.surface import SURFACE_SUFFIXES
 from ghost_backend.assembly.expand_wing_sections import expand_wing_sections
 
 UNITS = dict(azimuth="deg", elevation="deg", frequency="GHz",
@@ -132,6 +134,46 @@ class FieldAddition(unittest.TestCase):
         total, report = build(self.grid(self.field, DOWN), up, mode=tree._MODE_INCOH)
         np.testing.assert_allclose(total.power, 2 * np.abs(self.field) ** 2)
         self.assertNotIn("VH/HV", report)
+
+
+class EstimateMark(unittest.TestCase):
+    """A sum in the tree says so when it holds a body that was estimated from a mesh."""
+
+    def grid(self, **record):
+        extra = {} if not record else {tree.MESH_ESTIMATE_KEY: json.dumps(
+            {"schema": "ghost.assembly.mesh-estimate.v1", "bounces": 6, "warnings": [], **record})}
+        return RcsGrid([0.0, 1.0], [0.0], [3.0], ["VV"], rcs=np.ones((2, 1, 1, 1), complex),
+                       units=dict(UNITS), extra=extra)
+
+    def mark(self, *grids, **options):
+        return json.loads(str(build(*grids, **options)[0].extra.get(tree.MESH_ESTIMATE_KEY, "null")))
+
+    def test_it_stays_with_a_sum(self):
+        plain = self.grid()
+        first = self.grid(mesh="a.stl", mesh_sha256="1" * 64, warnings=["coarse"])
+        second = self.grid(mesh="b.stl", mesh_sha256="2" * 64, warnings=["coarse", "holes"])
+        self.assertIsNone(self.mark(plain, plain))
+        for mode in (tree._MODE_COH, tree._MODE_INCOH):
+            self.assertEqual(self.mark(plain, first, mode=mode)["mesh"], "a.stl")
+        self.assertEqual(self.mark(first), json.loads(first.extra[tree.MESH_ESTIMATE_KEY]))
+        both = self.mark(first, second, plain)
+        self.assertEqual((both["mesh"], both["warnings"], both["coating"]),
+                         ("a.stl, b.stl", ["coarse", "holes"], None))
+        coated = self.grid(mesh="a.stl", coating="ram.csv")
+        self.assertEqual(self.mark(first, coated)["coating"], "ram.csv")
+        part = self.grid(mesh="c.stl", coating="ram.csv", coated_area="nose.stl", coated_share=0.1)
+        both = self.mark(first, part)
+        self.assertEqual((both["coated_area"], both.get("coated_share")), ("nose.stl", None))
+        self.assertNotIn("mesh_sha256", both)
+        blocks = [dict(name="nose", coating="foam.csv", coating_sha256="3" * 64),
+                  dict(name="rest", coating=None, coating_sha256=None)]
+        blocked = self.grid(mesh="d.exo", blocks=blocks, coated_share=0.2)
+        both = self.mark(blocked, coated)
+        self.assertEqual((both["coating"], both.get("blocks")), ("foam.csv, ram.csv", None))
+        self.assertEqual(self.mark(blocked, blocked)["blocks"], blocks)
+
+    def test_grim_and_ghost_take_the_same_mesh_files(self):
+        self.assertEqual(SURFACE_MESH_SUFFIXES, SURFACE_SUFFIXES)
 
 
 class AzimuthTurns(unittest.TestCase):
@@ -476,6 +518,26 @@ class WingRecipes(BuildFiles):
         del payload["values"]["wings"]
         path.write_text(json.dumps(payload))
         self.assertEqual(read_feature_assembly_recipe(path).values.wings, [])
+
+    def test_an_earlier_vehicle_keeps_its_fade_toward_edge_on(self):
+        low = self.body("low.grim", np.arange(0.0, 360.0, 30.0), (3.0,))
+        path = self.save(self.values(base_grim="low.grim", wings=[]))
+        payload = json.loads(path.read_text())
+        self.assertEqual(payload["version"], FEATURE_RECIPE_VERSION)
+        built = {}
+        for version, stated, wanted in ((10, None, 0.0), (9, None, 10.0), (9, 0.0, 0.0)):
+            payload["version"] = version
+            payload["values"]["line_response_settings"] = (
+                {} if stated is None else {"seam": {"grazing_taper_deg": stated}})
+            path.write_text(json.dumps(payload))
+            settings = read_feature_assembly_recipe(path).values.line_response_settings
+            self.assertEqual(settings.get("seam", {}).get("grazing_taper_deg", 0.0), wanted)
+            plan = run_recipe(path, service=workflow, acknowledge_warnings=True).plan
+            self.assertEqual(
+                any("weakened" in text for text in plan.validation_warnings), wanted > 0.0)
+            built[version, stated] = amplitude(load(plan.output_path)) - amplitude(load(low))
+        np.testing.assert_array_equal(built[9, 0.0], built[10, None])
+        self.assertLess(np.abs(built[9, None]).max(), 0.5 * np.abs(built[10, None]).max())
 
     def test_wings_without_a_body(self):
         values = self.values(base_grim="", surface_mesh="", line_locations_csv="", line_datasets={},
@@ -928,6 +990,106 @@ class PanelGuidance(BuildFiles):
 
     @property
     def canvas(self): return self.workspace.scene_canvas
+
+    def solved(self, name, triangles=None, **options):
+        """A body that the PO solver wrote, as its tab hands it over."""
+        mesh = self.dir / f"{name}.stl"
+        write_stl(mesh, box() if triangles is None else triangles)
+        made = mesh_estimate.estimate_body_from_mesh(str(mesh), units="meters", **{**dict(
+            frequencies_ghz=(3.0,), azimuths_deg=np.arange(0.0, 360.0, 30.0), elevations_deg=(0.0,),
+            output_grim=str(self.dir / f"{name}_po.grim")), **options})
+        return dict(response=made["output"], mesh=str(mesh), units="meters", flip_normals=False)
+
+    def test_takes_the_body_from_the_po_solver(self):
+        panel, solved = self.panel, self.solved("pod")
+        self.assertIn("or solve its mesh in the PO Solver tab", self.next_step)
+        self.assertIn("solve its mesh in the PO Solver tab", panel.body_response_summary.text())
+        # What was chosen for an earlier body does not carry over.
+        panel.nose_azimuth.setText("90")
+        panel.study_fields["study_frequencies_ghz"].setText("9")
+        self.assertTrue(panel.use_solved_body(solved))
+        self.wait()
+        self.assertEqual((panel.base_picker.path(), panel.surface_picker.path(), panel.surface_units.currentData()),
+                         (solved["response"], solved["mesh"], "meters"))
+        self.assertTrue(panel.shadow.isChecked())
+        self.assertEqual((panel.nose_azimuth.text(), panel.study_fields["study_frequencies_ghz"].text()), ("", ""))
+        self.assertEqual(panel.vehicle_parts()[0].label, "Body (estimate)")
+        self.assertIn("Solved by physical optics from the mesh pod.stl: bare metal, up to 6 bounces. "
+                      "An estimate, not a full-wave result.\nNear the nose and tail of a pointed body the "
+                      "real return can be 5 to 10 dB higher", panel.body_response_summary.text())
+        self.assertIn("Ready to build.", self.next_step)
+        # The saved vehicle is marked too, here and in Results.
+        panel.build_button.click()
+        self.wait()
+        self.assertIn("Done", self.next_step)
+        self.assertIn("The vehicle is an estimate too", panel.record_notes_label.text())
+        self.assertEqual(self.results._paths[0][1], "Body (estimate)")
+
+    def test_another_body_is_replaced_only_after_a_question(self):
+        panel, solved = self.panel, self.solved("pod")
+        self.body_and_mesh()
+        before = panel.base_picker.path(), panel.surface_picker.path()
+        ask = lambda answer: mock.patch.object(QMessageBox, "question", return_value=answer)
+        with ask(QMessageBox.StandardButton.No) as asked:
+            self.assertFalse(panel.use_solved_body(solved))
+        self.assertIn("The body of this vehicle is body.grim. Use pod_po.grim instead?", asked.call_args.args[2])
+        self.assertEqual((panel.base_picker.path(), panel.surface_picker.path()), before)
+        # The mesh of an earlier result may be gone. The one that is chosen stays then.
+        with ask(QMessageBox.StandardButton.Yes):
+            self.assertTrue(panel.use_solved_body(dict(solved, mesh="")))
+        self.wait()
+        self.assertEqual((panel.base_picker.path(), panel.surface_picker.path()), (solved["response"], before[1]))
+        # Solved again under the same name, it needs no question.
+        with ask(QMessageBox.StandardButton.No) as asked:
+            self.assertTrue(panel.use_solved_body(solved))
+        asked.assert_not_called()
+
+    def test_a_wing_in_the_solved_mesh_stops_the_build(self):
+        panel = self.panel
+        wing = box((0.18, 0.12, 0.016)) + [0.31, -0.035, 0.0]
+        self.assertTrue(panel.use_solved_body(self.solved(
+            "winged", np.concatenate([box(), wing]), frequencies_ghz=(1.0, 3.0))))
+        self.wait()
+        for said in ("Check: The body is only 3.3 wavelengths long at 1 GHz.",
+                     "Check: The azimuth steps of 30\u00b0 are too coarse for this body at 3 GHz."):
+            self.assertIn(said, panel.body_response_summary.text())
+        self.units(panel.coordinate_units)
+        self.add_wing("Main")
+        panel.build_button.click()
+        self.wait()
+        self.assertRegex(panel.status_label.text(), "'Main' is already in the mesh .* count twice. Untick Use")
+        self.assertFalse(Path(panel.output_picker.path()).exists())
+        self.tick("Main", Qt.Unchecked)
+        panel.build_button.click()
+        self.wait()
+        self.assertTrue(Path(panel.output_picker.path()).exists())
+
+    def test_a_line_csv_chosen_again_keeps_its_settings(self):
+        """A vehicle from before version 10 states its fade nowhere else."""
+        panel = self.panel
+        self.body_and_mesh()
+        self.units(panel.coordinate_units)
+        self.pick(panel.line_csv_picker, self.dir / "lines.csv")
+        saved = {}
+        for name, version in (("older", 9), ("newer", 10)):
+            path = write_feature_assembly_recipe(
+                panel.model.values, self.dir / f"{name}.assembly.json", name="study", variant="a")
+            payload = json.loads(path.read_text())
+            payload["version"], payload["values"]["line_response_settings"] = version, {}
+            path.write_text(json.dumps(payload))
+            saved[name] = path
+        fade = lambda: panel.model.values.line_response_settings.get("seam", {}).get("grazing_taper_deg", 0.0)
+        panel.load_recipe_path(saved["older"])
+        self.wait()
+        self.assertEqual(fade(), 10.0)
+        (self.dir / "moved").mkdir()
+        (self.dir / "moved" / "lines.csv").write_bytes((self.dir / "lines.csv").read_bytes())
+        self.pick(panel.line_csv_picker, self.dir / "moved" / "lines.csv")
+        self.assertEqual(fade(), 10.0)
+        self.assertEqual(panel.line_mapping.response_settings()["seam"]["grazing_taper_deg"], 10.0)
+        panel.load_recipe_path(saved["newer"])
+        self.wait()
+        self.assertEqual(fade(), 0.0)
 
     def test_guides_from_an_empty_tab_to_a_saved_vehicle(self):
         panel = self.panel
@@ -1524,6 +1686,76 @@ class PanelGuidance(BuildFiles):
         self.wait()
         self.assertIn("Saved body_features.grim", self.next_step)
         self.assertTrue(panel.add_part_button.isEnabled())
+
+    def test_points_and_lines_also_on_the_other_side(self):
+        panel = self.panel
+        self.body_and_mesh()
+        self.units(panel.coordinate_units)
+        write_point_response(self.dir / "bolt.grim", handed_point_response(5.0, 5.0, 0.01, 3.0))
+        write_points(self.dir / "points.csv", [
+            [name, "bolt", x, y, 0.1, 0, 0, 1, 1, 0, 0]
+            for name, x, y in (("a", 0.05, 0.0), ("b", 0.05, 0.1), ("middle", 0.0, 0.2))])
+        self.pick(panel.point_csv_picker, self.dir / "points.csv")
+        self.pick(panel.line_csv_picker, self.dir / "lines.csv")
+        scene = self.workspace.scene_model
+        drawn = lambda kind, name: scene.group(f"feature-assembly/{kind}/{name}").geometry
+        self.assertEqual(self.parts()["point", "bolt"][0], "3")
+
+        # One tick: three points become five, because the one in the middle is its own mirror image.
+        panel.show_part("point", "bolt")
+        controls = panel.vehicle_feature_controls["point"]
+        controls["mirror"].click()
+        self.wait()
+        self.assertEqual(self.parts()["point", "bolt"], ("5", "bolt.grim", 2, ""))
+        self.assertIn("5 points, 2 of them mirror images", controls["placement"].text())
+        self.assertEqual(len(drawn("points", "bolt")), 5)
+        self.assertEqual(len(panel.point_mapping.response_settings()), 1)
+        self.assertEqual(self.next_step, "Ready to build.")
+        # The other setting of the part keeps it, and the other way round.
+        controls["model"].setCurrentIndex(1)
+        controls["model"].activated.emit(1)
+        self.assertEqual(panel.model.values.point_response_settings["bolt"], {"one_sided": False, "mirror": True})
+        controls["model"].setCurrentIndex(0)
+        controls["model"].activated.emit(0)
+        # Leaving one point out leaves out both of its sides.
+        panel.model.set_feature_instance_enabled("point", "a", False)
+        panel._refresh_vehicle_ui()
+        self.assertEqual(self.parts()["point", "bolt"][0], "3 of 5")
+        panel.model.set_feature_instance_enabled("point", "a", True)
+
+        panel.show_part("line", "seam")
+        controls = panel.vehicle_feature_controls["line"]
+        self.assertFalse(controls["mirror"].isChecked())  # each part has its own
+        controls["mirror"].click()
+        self.wait()
+        self.assertEqual(self.parts()["line", "seam"][0], "4 lines")
+        self.assertEqual(len(drawn("lines", "seam")), 4)
+        with mock.patch.object(panel_module._ResponseModelDialog, "exec", lambda dialog: QDialog.Accepted):
+            panel._edit_part_response_model("line")
+        self.assertTrue(panel.model.values.line_response_settings["seam"]["mirror"])
+        self.wait()
+        # A click on a mirror image selects its part.
+        self.workspace.feature_instance_picked.connect(panel.select_feature_instance)
+        panel.show_part("body")
+        panel.select_feature_instance("line", "side (mirror)")
+        self.assertEqual(panel._selected_part, ("line", "seam"))
+
+        # Saved, loaded and built without the window: both sides, as the window shows.
+        path = write_feature_assembly_recipe(
+            panel.model.values, self.dir / "both.assembly.json", name="study", variant="a")
+        model = FeatureAssemblyFormModel(read_feature_assembly_recipe(path).values)
+        model.values.output_grim = str(self.dir / "vehicle.grim")
+        service = coerce_feature_workflow(workflow)
+        model.update_dataset_requirements(model.query_dataset_ids(service))
+        plan = model.prepare_preview(service)
+        self.assertEqual((len(plan.point_records), len(plan.line_records)), (5, 4))
+        self.assertEqual(model.enabled_line_segment_count, 4)
+
+        # A part that is removed takes its setting along.
+        panel.show_part("point", "bolt")
+        panel._remove_selected_part()
+        self.wait()
+        self.assertNotIn("bolt", panel.model.values.point_response_settings)
 
     def click(self, point, twice=False):
         """Click a point of the vehicle in the 3-D view, as Qt reports it."""

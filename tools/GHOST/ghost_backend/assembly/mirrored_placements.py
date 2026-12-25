@@ -1,0 +1,275 @@
+"""Mirror images of placed points and lines, x to -x in the CAD frame.
+
+A mirror image is a row like those of the placement CSV, so every check of a
+placement covers it too. A placement gets none where the CSV already holds it:
+one on the center plane is its own image, and some files list both sides.
+"""
+
+import numpy as np
+
+from ghost_backend.geometry.triangle_tree import TriangleTree
+
+SUFFIX = " (mirror)"
+# Two placements are the same one within this part of the largest coordinate.
+SAME_PLACE = 1.0e-4
+# A mirror image nearer than this to its original is worth a question.
+NEAR_ITSELF_M = 0.01
+# Of a line's length: below it lines cross, above it they run on top of each other.
+_CROSSING = 0.05
+_SMOOTH_TURN = np.deg2rad(45.0)
+
+
+def mirrored_ids(settings):
+    """The dataset IDs whose response settings ask for the other side too."""
+    return tuple(key for key, value in settings.items() if value.get("mirror", False))
+
+
+def mirrored_point_pattern(pattern):
+    """The response of the mirror-image feature, in its own local frame.
+
+    Its normal and roll reference are the mirrored ones, so its local y axis is
+    the opposite of the mirrored y axis. A look at azimuth a sees what the
+    feature shows at -a. VV and HH stay; the cross-pol changes sign.
+    """
+    amplitude = np.array(pattern.amplitude[::-1], copy=True)
+    amplitude[..., pattern.channel_indices["VH"]] *= -1.0
+    azimuths = -np.asarray(pattern.azimuths)[::-1]
+    for value in (azimuths, amplitude):
+        value.setflags(write=False)
+    return pattern._replace(azimuths=azimuths, amplitude=amplitude)
+
+
+def _names(names):
+    return ", ".join(names[:5]) + (", \u2026" if len(names) > 5 else "")
+
+
+def _same_place(rows):
+    """Within which distance two placements of a file are the same one, in its units."""
+    ends = ("",) if "x" in rows[0] else ("1", "2")
+    return SAME_PLACE * max(abs(row[axis + end]) for row in rows for end in ends for axis in "xyz")
+
+
+def _lines(rows):
+    """{line_id: (dataset_id, its segments (n, 2, 3))}"""
+    found = {}
+    for row in rows:
+        found.setdefault(str(row["line_id"]), (str(row["dataset_id"]), []))[1].append(
+            [[row["x1"], row["y1"], row["z1"]], [row["x2"], row["y2"], row["z2"]]])
+    return {key: (dataset, np.array(segments, float)) for key, (dataset, segments) in found.items()}
+
+
+def _facet_height(path):
+    """How far a line of straight segments can lie beside the curve it stands for."""
+    along = path[:, 1] - path[:, 0]
+    length = np.linalg.norm(along, axis=1)
+    direction = along / np.maximum(length, 1e-300)[:, None]
+    following = np.roll(direction, -1, axis=0)
+    turn = np.arccos(np.clip(np.sum(direction * following, axis=1), -1.0, 1.0))
+    if np.linalg.norm(path[-1, 1] - path[0, 0]) > 1e-6 * length.sum():
+        turn[-1] = 0.0
+    turn[turn > _SMOOTH_TURN] = 0.0  # a corner is drawn, not approximated
+    longest = np.maximum(length, np.roll(length, -1))
+    return float(np.max(0.5 * longest * np.tan(turn / 4.0), initial=0.0))
+
+
+def _near(points, segments, distance):
+    """Which points lie within a distance of any of the segments."""
+    start, along = segments[:, 0], segments[:, 1] - segments[:, 0]
+    square = np.maximum(np.sum(along * along, axis=1), 1e-300)
+    found = np.zeros(len(points), bool)
+    if len(points) * len(segments) <= 200_000:
+        pairs = [np.divmod(np.arange(len(points) * len(segments)), len(segments))]
+    else:
+        # A segment is a triangle without a width.
+        pairs = TriangleTree(segments[:, [0, 1, 1]]).within(
+            points, np.full(len(points), distance * (1.0 + 1e-9)))
+    for point, segment in pairs:
+        offset, way = points[point] - start[segment], along[segment]
+        part = np.clip(np.sum(offset * way, axis=1) / square[segment], 0.0, 1.0)
+        beside = np.linalg.norm(offset - part[:, None] * way, axis=1)
+        found[point[beside <= distance]] = True
+    return found
+
+
+def _line_images(rows, same):
+    """(lines whose mirror image is missing in the file, those that it holds in part)"""
+    lines = _lines(rows)
+    if not lines:
+        return set(), ()
+    fractions = (np.arange(8) + 0.5) / 8.0
+    boxes = {key: (path.min(axis=(0, 1)), path.max(axis=(0, 1))) for key, (_d, path) in lines.items()}
+    keys = list(lines)
+    low, high = (np.array([boxes[key][side] for key in keys]) for side in (0, 1))
+    datasets = np.array([lines[key][0] for key in keys])
+    missing, covered = set(), []
+    for key, (dataset, path) in lines.items():
+        image = path * [-1.0, 1.0, 1.0]
+        height = _facet_height(path)
+        reach = same + 2.0 * height
+        bottom, top = image.min(axis=(0, 1)) - reach, image.max(axis=(0, 1)) + reach
+        beside = [keys[index] for index in np.flatnonzero(
+            (datasets == dataset) & np.all((low <= top) & (high >= bottom), axis=1))]
+        points = (image[:, 0, None] + (image[:, 1] - image[:, 0])[:, None] * fractions[:, None]).reshape(-1, 3)
+        weights = np.repeat(np.linalg.norm(image[:, 1] - image[:, 0], axis=1), len(fractions))
+        there = np.zeros(len(points), bool)
+        if beside:
+            there = _near(points, np.concatenate([lines[other][1] for other in beside]), same)
+        ends = np.array([image[0, 0], image[-1, 1]])
+        closed = np.linalg.norm(ends[1] - ends[0]) <= same
+        for other in beside:
+            if there.all():
+                break
+            twin = lines[other][1]
+            twin_ends = np.array([twin[0, 0], twin[-1, 1]])
+            meets = closed or np.linalg.norm(
+                ends[:, None] - twin_ends, axis=2).min(axis=1).max() <= same
+            if meets and _near(points, twin, same + height + _facet_height(twin)).all():
+                there[:] = True
+        if there.all():
+            continue
+        missing.add(key)
+        crosses = path[..., 0].min() < -same and path[..., 0].max() > same
+        if crosses or np.sum(weights[there]) > _CROSSING * np.sum(weights):
+            covered.append(key)
+    return missing, tuple(covered)
+
+
+def _point_images(rows, same):
+    from scipy.spatial import cKDTree
+
+    if not rows:
+        return set()
+    places = np.array([[row["x"], row["y"], row["z"]] for row in rows], float)
+    datasets = np.array([str(row["dataset_id"]) for row in rows])
+    missing = set()
+    for dataset in dict.fromkeys(datasets):
+        members = np.flatnonzero(datasets == dataset)
+        tree = cKDTree(places[members])
+        distance, _nearest = tree.query(places[members] * [-1.0, 1.0, 1.0])
+        missing.update(str(rows[index]["placement_id"]) for index in members[distance > same])
+    return missing
+
+
+def ids_without_image(rows, kind):
+    """The placements whose mirror image the file does not hold, in file order."""
+    if not rows:
+        return ()
+    same = _same_place(rows)
+    missing = _point_images(rows, same) if kind == "point" else _line_images(rows, same)[0]
+    key = "placement_id" if kind == "point" else "line_id"
+    return tuple(dict.fromkeys(str(row[key]) for row in rows if str(row[key]) in missing))
+
+
+def _image_of_point(row):
+    return {**row, **{key: 0.0 - row[key] for key in ("x", "nx", "roll_x")}}
+
+
+def _image_of_line(group):
+    """The image runs the other way, so that its cut is the mirror image of the drawn one."""
+    image = []
+    for index, row in enumerate(reversed(group), 1):
+        copy = {**row, "segment_index": index}
+        for end, other in (("1", "2"), ("2", "1")):
+            copy.update({
+                f"x{end}": 0.0 - row[f"x{other}"], f"y{end}": row[f"y{other}"], f"z{end}": row[f"z{other}"],
+                f"n{end}x": 0.0 - row[f"n{other}x"], f"n{end}y": row[f"n{other}y"],
+                f"n{end}z": row[f"n{other}z"]})
+        image.append(copy)
+    return image
+
+
+def with_images(rows, every_row, kind, datasets):
+    """The rows in use, followed by the mirror images of those in ``datasets``.
+
+    ``every_row`` is the whole file. A placement that is left out there still
+    keeps its place, so an image does not bring it back.
+    """
+    if not datasets or not rows:
+        return list(rows)
+    key = "placement_id" if kind == "point" else "line_id"
+    relevant = [row for row in every_row if str(row["dataset_id"]) in datasets]
+    if kind == "point":
+        missing = _point_images(relevant, _same_place(every_row))
+    else:
+        missing, covered = _line_images(relevant, _same_place(every_row))
+        used = {str(row[key]) for row in rows}
+        covered = [name for name in covered if name in used]
+        if covered:
+            raise ValueError(
+                f"The mirror image of {_names(covered)} would lie over a line that is there already, "
+                "which would then count twice. Give a stretch on the center line (x = 0) a line_id of "
+                "its own, split a line that crosses the center line there, or untick Also on the "
+                "other side.")
+    names = {str(row[key]) for row in every_row}
+    groups = {}
+    for row in rows:
+        if str(row["dataset_id"]) in datasets and str(row[key]) in missing:
+            groups.setdefault(str(row[key]), []).append(row)
+    images = []
+    for name, group in groups.items():
+        image_name = name + SUFFIX
+        while image_name in names:
+            image_name += SUFFIX
+        names.add(image_name)
+        for copy in ([_image_of_point(group[0])] if kind == "point" else _image_of_line(group)):
+            images.append({**copy, key: image_name, "_mirror_of": name})
+    return [*rows, *images]
+
+
+def image_questions(rows, kind, scale):
+    """What to check about the mirror images in ``rows``: any that may count something twice."""
+    from scipy.spatial import cKDTree
+
+    if kind == "point":
+        key, places = "placement_id", np.array([[row["x"], row["y"], row["z"]] for row in rows], float)
+        ends, across = np.stack([places, places], axis=1), np.abs(places[:, 0])
+    else:
+        key = "line_id"
+        ends = np.array([[[row[f"{axis}{end}"] for axis in "xyz"] for end in "12"] for row in rows], float)
+        places, across = ends.mean(axis=1), np.abs(ends[..., 0]).max(axis=1)
+    images, images_of = {}, {}
+    for index, row in enumerate(rows):
+        if "_mirror_of" in row:
+            images.setdefault(str(row[key]), []).append(index)
+            images_of[str(row[key])] = str(row["_mirror_of"])
+    questions = []
+    near = [images_of[name] for name, members in images.items()
+            if 2.0 * across[members].max() * scale < NEAR_ITSELF_M]
+    if near:
+        one = len(near) == 1
+        questions.append(
+            f"{len(near)} {kind}{' lies' if one else 's lie'} less than {500.0 * NEAR_ITSELF_M:g} mm "
+            f"from the center line, so {'it counts' if one else 'each counts'} twice, once on each "
+            f"side ({_names(near)}). Where there is only one, set its x to 0.")
+    same = _same_place(rows)
+    datasets = np.array([str(row["dataset_id"]) for row in rows])
+    placed = np.array(["_mirror_of" not in row for row in rows])
+    # Both sides may be in the file, measured or digitized one by one.
+    beside = np.zeros(len(rows), bool)
+    for dataset in dict.fromkeys(datasets[~placed]):
+        drawn, mirrored = (np.flatnonzero((datasets == dataset) & which) for which in (placed, ~placed))
+        spots = np.concatenate([ends[mirrored], places[mirrored, None]], axis=1)
+        beside[mirrored] = _near(
+            spots.reshape(-1, 3), ends[drawn], NEAR_ITSELF_M / scale).reshape(-1, 3).all(axis=1)
+    taken, doubled, given = {}, {}, {}
+    for name, members in images.items():
+        dataset = datasets[members[0]]
+        if beside[members].all() and images_of[name] not in near:
+            given.setdefault(dataset, []).append(images_of[name])
+        if dataset not in taken:
+            others = places[placed & (datasets != dataset)]
+            taken[dataset] = cKDTree(others) if len(others) else None
+        if taken[dataset] is not None and np.all(taken[dataset].query(places[members])[0] <= same):
+            doubled.setdefault(dataset, []).append(images_of[name])
+    for dataset, names in given.items():
+        questions.append(
+            f"The mirror image of {len(names)} {kind}{'' if len(names) == 1 else 's'} of {dataset} "
+            f"({_names(names)}) lies less than {1000.0 * NEAR_ITSELF_M:g} mm from another {kind} of "
+            f"{dataset}. If the file holds both sides already, each counts twice: untick Also on the "
+            "other side.")
+    for dataset, names in doubled.items():
+        questions.append(
+            f"The mirror image of {len(names)} {kind}{'' if len(names) == 1 else 's'} of {dataset} "
+            f"({_names(names)}) lies where another part already has a {kind}. If that part is the "
+            "same feature on the other side, it counts twice: turn off one of the two.")
+    return questions

@@ -15,7 +15,7 @@ BOR controls include a bounded coefficient cache for compressed solves. See
 | --- | --- |
 | `ghost_backend/twod/`, `bor/` | 2-D and body-of-revolution solvers. |
 | `ghost_backend/linalg/`, `compressed/` | Factorization, sweep reuse, matrix compression, and RAM forecasts. |
-| `ghost_backend/assembly/` | Feature placement, field combination, and assembly validation. |
+| `ghost_backend/assembly/` | Feature placement, field combination, body estimates from a mesh, and assembly validation. |
 | `ghost_backend/io/` | Dataset loading, export, and filename operations. |
 | `ghost_backend/runs/`, `execution/`, `hpc/` | Run configuration, CPU resources, provenance, and batch scheduling. |
 | `ghost_backend/ui/` | Desktop geometry and solver controls. |

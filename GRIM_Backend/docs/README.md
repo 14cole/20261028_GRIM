@@ -107,7 +107,9 @@ unsaved datasets. **Load → Storage** contains result-storage options and
 storage usage/cleanup; automatic RAM/disk handling remains the default.
 
 The [vehicle assembly guide](ASSEMBLY_WORKFLOW.md) describes building a vehicle
-from a body, wings, points and lines, and saving it as a reusable recipe.
+from a body, wings, points and lines, and saving it as a reusable recipe. The
+[PO solver guide](PO_SOLVER.md) describes computing the response of a body from its
+surface mesh.
 
 ## Installation and launch
 
@@ -1066,7 +1068,7 @@ line_id,dataset_id,segment_index,x1,y1,z1,x2,y2,z2,n1x,n1y,n1z,n2x,n2y,n2z
 ```
 
 The 3-D view parses those same CSVs and shows their locations with the selected
-STL/facet surface or embedded BoR profile before an output path or response mapping
+surface mesh or embedded BoR profile before an output path or response mapping
 is required. It is visual QA only.
 Unticking **Use** on a part, or on a single placement under **Checks and options →
 Single points and lines**, omits it from the view, physical validation, response
@@ -1084,7 +1086,7 @@ when possible. Loading a recipe warns when an input is missing or has changed;
 it never silently treats changed bytes as the saved configuration. Loading a
 different recipe or closing GRIM with recipe edits presents **Save / Discard /
 Cancel**, so a trade-study configuration is not silently lost. Recipes are saved
-as version 9; versions 5 to 8 still load. Recipes retain the exact study samples.
+as version 10; versions 5 to 9 still load. Recipes retain the exact study samples.
 If every part is left out, the view deliberately shows the
 clean body alone. Validation and build also accept this body-only baseline,
 including a body with no placement CSVs. A body-only build needs no mounting
@@ -1092,7 +1094,7 @@ mesh or host declaration and publishes a zero feature-only sibling. Wings can al
 be built with no body, on frequencies and angles entered in the form.
 The selected clean-body `.grim` is preflighted before it receives a ready check.
 An embedded BoR response may supply its own preview geometry; an external 3-D
-body with enabled features requires its matching STL/facet mesh. A malformed ZIP or incomplete GRIM
+body with enabled features requires its matching surface mesh. A malformed ZIP or incomplete GRIM
 key set is shown as unready rather than being counted as a body.
 For an external 3-D body, strict validation also requires a reviewed solve-to-mesh
 binding. **Bind / refresh...** records the team geometry revision and the
