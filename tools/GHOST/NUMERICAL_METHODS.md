@@ -1298,9 +1298,9 @@ The wave that reaches the bare slab along the coating is weaker than physical op
 A skin with inductive impedance and little loss holds a wave that travels along it, returns
 from the far end, and is left out. On the cone-cylinder, nose-on looks came out 4 to 7 dB low
 with 0.5+6j ohm, 11 to 17 dB with 2+60j, and 5 to 10 dB with 40+60j, where the wave loses
-13 dB on the way there and back; on the ogive 12 to 26 dB with 2+60j. `guided_wave_warning`
-names the frequencies at which that loss, `2*k*L*|Im sqrt(1 - z^2)|` or the same with `1/z`
-for a capacitive skin, is below 30 dB over the length `L` of the coated skin.
+13 dB on the way there and back; on the ogive 12 to 26 dB with 2+60j. That loss is
+`2*k*L*|Im sqrt(1 - z^2)|` over the length `L` of the coated skin, or the same with `1/z` for a
+capacitive skin.
 
 #### Checks and limits
 

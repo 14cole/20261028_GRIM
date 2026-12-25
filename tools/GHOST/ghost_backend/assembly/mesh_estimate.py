@@ -1285,13 +1285,6 @@ def estimate_body_from_mesh(mesh, *, units, output_grim, frequencies_ghz, azimut
     if coatings:
         impedance = np.array([coated_skin.bounded(coated_skin.skin_impedance(file, frequencies))
                               for file in coatings])
-        for number, file in enumerate(coatings, 1):
-            covered = shape.triangles[shape.skin == number].reshape(-1, 3)
-            guided = coated_skin.guided_wave_warning(
-                impedance[number - 1], frequencies, float(np.ptp(covered, axis=0).max()),
-                "The coating" if len(coatings) == 1 else f"The coating {Path(file).name}"
-            ) if len(covered) else None
-            warnings += [guided] if guided else []
     if coating:
         counted.update(coating=Path(coating).name, coating_sha256=sha256_file(str(coating)))
     if coated_area:

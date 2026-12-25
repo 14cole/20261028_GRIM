@@ -763,7 +763,7 @@ class GrimCutWindow(PlotWorkspaceMixin, DatasetOpsMixin, PlotOpsMixin, QMainWind
         self.ghost_integration = GhostIntegrationWidget(self, lazy=True)
 
         # The PO solver writes the response of a body from its mesh. It loads when opened.
-        self.po_solver = PoSolverTab(self)
+        self.po_solver = PoSolverTab(self, self._settings)
 
         # FREDDY is a material/IBC design workspace, not an RCS dataset
         # producer. Keep it as an independent top-level tool tab and do not
@@ -2376,10 +2376,12 @@ class GrimCutWindow(PlotWorkspaceMixin, DatasetOpsMixin, PlotOpsMixin, QMainWind
         )
         self._handle_files_dropped(exported)
 
-    def _show_po_result(self, path: str) -> None:
-        """Load a result of the PO solver as a dataset, and show the datasets."""
-        self.main_tabs.setCurrentIndex(0)
-        self._handle_files_dropped([path])
+    def _show_po_result(self, shown: dict) -> None:
+        """Load results of the PO solver as datasets, and plot the cut shown there."""
+        from GRIM_Backend.po.to_plotting import PlottingHandover
+        if getattr(self, "_po_handover", None) is None:
+            self._po_handover = PlottingHandover(self)
+        self._po_handover.show(shown)
 
     def _use_po_result(self, solved: dict) -> None:
         """Hand a result of the PO solver to Assembly, as the body of the vehicle."""

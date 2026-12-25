@@ -1,0 +1,292 @@
+"""The plot of the solved levels in the PO solver tab, for one run or several."""
+from __future__ import annotations
+
+import numpy as np
+from matplotlib.backends.backend_qtagg import FigureCanvasQTAgg
+from matplotlib.figure import Figure
+from matplotlib.lines import Line2D
+from matplotlib.ticker import MaxNLocator
+from PySide6.QtCore import Qt, Signal
+from PySide6.QtWidgets import QHBoxLayout, QLabel, QSizePolicy, QVBoxLayout, QWidget
+
+from GRIM_Backend.ui.no_wheel import NoWheelComboBox
+from GRIM_Backend.ui.palette import APPLICATION_PALETTES, DEFAULT_APPLICATION_PALETTE
+
+# Of the runs, in this order, on a dark and on a light background. Color-blind people can tell
+# neighbors apart; the patterns of the lines tell all of them apart.
+RUN_COLORS = {True: ("#338ced", "#e76624", "#00a888", "#d28e05", "#9887ef"),
+              False: ("#1b64be", "#c2410c", "#007a1a", "#6a4ce2", "#8a5a00")}
+_PATTERNS = ("-", "--", "-.", ":", (0, (6, 1.5, 1, 1.5, 1, 1.5)))
+_MARKERS = "os^vD"
+_LONGEST = 24           # letters of a name in the plot
+
+
+def shortened(name):
+    return name if len(name) <= _LONGEST else f"{name[:_LONGEST // 2]}\u2026{name[1 - _LONGEST // 2:]}"
+
+
+def _as_written(name):
+    """A name for Matplotlib, which takes $ for a formula and leaves out names that start with _."""
+    name = shortened(name).replace("$", r"\$")
+    return f" {name}" if name.startswith("_") else name
+
+
+def at_sample(samples, value):
+    """The place of this value among the samples, or None."""
+    found = np.flatnonzero(np.isclose(samples, value, rtol=1e-6, atol=1e-6))
+    return int(found[0]) if len(found) else None
+
+
+class ResultPlot(QWidget):
+    """The levels of runs along one axis, at one sample of each other axis.
+
+    ``pointed`` tells the look, (azimuth, elevation), next to the pointer, or None; ``picked`` the
+    one that was clicked.
+    """
+
+    pointed = Signal(object)
+    picked = Signal(object)
+
+    _AXES = (("azimuths", "Azimuth", "\u00b0"), ("elevations", "Elevation", "\u00b0"),
+             ("frequencies", "Frequency", " GHz"))
+
+    def __init__(self, parent=None):
+        super().__init__(parent)
+        layout = QVBoxLayout(self)
+        layout.setContentsMargins(0, 0, 0, 0)
+        row = QHBoxLayout()
+        self.along = NoWheelComboBox(self)
+        self.along.setAccessibleName("Plot along")
+        self._along_label = QLabel("Along", self)
+        row.addWidget(self._along_label)
+        row.addWidget(self.along)
+        self.at = {}
+        for key, name, _unit in self._AXES:
+            label, choice = QLabel(name, self), NoWheelComboBox(self)
+            choice.setAccessibleName(name)
+            row.addWidget(label)
+            row.addWidget(choice)
+            choice.currentIndexChanged.connect(self._draw)
+            self.at[key] = (label, choice)
+        self.polarization = NoWheelComboBox(self)
+        self.polarization.setAccessibleName("Polarization")
+        self.polarization.currentIndexChanged.connect(self._draw)
+        self.polarization.activated.connect(lambda _index: setattr(self, "_wanted", self.polarization.currentText()))
+        row.addWidget(self.polarization)
+        self.readout = QLabel("", self)
+        self.readout.setAlignment(Qt.AlignmentFlag.AlignRight | Qt.AlignmentFlag.AlignVCenter)
+        # A long text is cut off, and does not widen the window.
+        self.readout.setSizePolicy(QSizePolicy.Policy.Ignored, QSizePolicy.Policy.Preferred)
+        row.addWidget(self.readout, 1)
+        layout.addLayout(row)
+        self.figure = Figure(figsize=(6, 4), dpi=100, layout="constrained")
+        self.canvas = FigureCanvasQTAgg(self.figure)
+        self.canvas.setMinimumHeight(170)
+        self.canvas.mpl_connect("draw_event", self._drawn)
+        self.canvas.mpl_connect("resize_event", lambda _event: self._columns != self._fitting() and self._draw())
+        self.canvas.mpl_connect("motion_notify_event", self._point_out)
+        self.canvas.mpl_connect("axes_leave_event", lambda _event: self._point_out(None))
+        self.canvas.mpl_connect("button_press_event", lambda _event: self._look and self.picked.emit(self._look))
+        layout.addWidget(self.canvas, 1)
+        self._palette = dict(APPLICATION_PALETTES[DEFAULT_APPLICATION_PALETTE])
+        self._runs, self._samples, self._cursor, self._note = [], {}, None, ""
+        self._picture = None                    # the plot without the line at the pointer
+        self._keys, self._columns = [], 0       # of the legend
+        self._look = None                       # next to the pointer
+        self._wanted = None                     # the polarization that was chosen by hand
+        self.along.currentIndexChanged.connect(self._along_changed)
+
+    # ---- what is plotted ---------------------------------------------------
+
+    def show_runs(self, runs):
+        """Plot these runs: each has a ``name``, a ``slot`` for its color, ``samples`` and ``levels``."""
+        self._runs = list(runs)
+        self._samples = {
+            key: np.unique(np.round(np.concatenate([run.samples[key] for run in self._runs]), 9))
+            if self._runs else np.zeros(0) for key, _name, _unit in self._AXES}
+        swept = [each for each in self._AXES if len(self._samples[each[0]]) > 1] or [self._AXES[0]]
+        self._fill(self.along, [(name, key) for key, name, _unit in swept])
+        for widget in (self._along_label, self.along):
+            widget.setVisible(len(swept) > 1)
+        for key, _name, unit in self._AXES:
+            self._fill(self.at[key][1], [(f"{value:.6g}{unit}", float(value)) for value in self._samples[key]])
+        names = list(dict.fromkeys(name for run in self._runs for name in run.levels))
+        names = [name for name in ("VV", "HH") if name in names] or names
+        both = [(" and ".join(names), tuple(names))] if len(names) == 2 else []
+        self._fill(self.polarization, both + [(name, (name,)) for name in names])
+        # One run is plotted in both, and several in one, until something else is chosen.
+        texts = [self.polarization.itemText(row) for row in range(self.polarization.count())]
+        first = 1 if both and len(self._runs) > 1 else 0
+        self._choose(self.polarization, texts.index(self._wanted) if self._wanted in texts else first)
+        self.polarization.setVisible(len(names) > 1)
+        self._along_changed()
+
+    @staticmethod
+    def _fill(choice, entries):
+        """Offer these (text, data), and keep what was chosen if it is still among them."""
+        before = choice.currentText()
+        blocked = choice.blockSignals(True)
+        choice.clear()
+        for text, data in entries:
+            choice.addItem(text, data)
+        choice.setCurrentIndex(max(0, choice.findText(before)) if entries else -1)
+        choice.blockSignals(blocked)
+
+    @staticmethod
+    def _choose(choice, index):
+        blocked = choice.blockSignals(True)
+        choice.setCurrentIndex(index)
+        choice.blockSignals(blocked)
+
+    def _along_changed(self, _index=0):
+        for key, (label, choice) in self.at.items():
+            for widget in (label, choice):
+                widget.setVisible(len(self._samples.get(key, ())) > 1 and key != self.along.currentData())
+        self._draw()
+
+    def _chosen(self):
+        """{axis: the sample that is chosen}, without the axis that is plotted along."""
+        return {key: choice.currentData() for key, (_label, choice) in self.at.items()
+                if key != self.along.currentData()}
+
+    def curves(self):
+        """[(run, polarization, samples, levels)] as plotted, and the names of runs without this cut."""
+        along, chosen, found, missing = self.along.currentData(), self._chosen(), [], []
+        for run in self._runs:
+            index = [slice(None) if key == along else at_sample(run.samples[key], chosen[key])
+                     for key, _name, _unit in self._AXES]
+            if None in index:
+                missing.append(run.name)
+                continue
+            found += [(run, name, run.samples[along], run.levels[name][tuple(index)])
+                      for name in self.polarization.currentData() or () if name in run.levels]
+        return found, missing
+
+    def cut(self):
+        """What is plotted: the axis that it runs along, and the samples of every axis."""
+        along = self.along.currentData()
+        return {"along": along, "samples": {
+            "polarizations": list(self.polarization.currentData() or ()), along: self._samples[along],
+            **{key: [value] for key, value in self._chosen().items()}}}
+
+    # ---- drawing -----------------------------------------------------------
+
+    def apply_application_palette(self, palette):
+        self._palette = dict(self._palette, **palette)
+        self._draw()
+
+    def _draw(self, _index=0):
+        palette, text = self._palette, str(self._palette["text"])
+        self.figure.clear()
+        self._cursor, self._picture, self._note = None, None, ""
+        self._keys, self._columns, last = [], 0, None
+        self.figure.set_facecolor(palette["panel_bg"])
+        curves, missing = self.curves()
+        if missing:
+            self._note = f"{', '.join(map(shortened, missing))}: not solved at this cut"
+        self.readout.setText(self._note)
+        self.readout.setToolTip(self._note)
+        if not curves:
+            if not self._runs:
+                self.figure.text(0.5, 0.5, "Tick a run in the list to plot it", color=text, ha="center", va="center")
+            self.canvas.draw_idle()
+            return
+        axes = self.figure.add_subplot(111)
+        axes.set_facecolor(palette["panel_bg"])
+        colors, shown = RUN_COLORS[bool(palette["is_dark"])], list(self.polarization.currentData())
+        few = max(len(samples) for _run, _name, samples, _levels in curves) < 8
+        looks = lambda number: dict(
+            linestyle="none" if few else _PATTERNS[number % len(_PATTERNS)], linewidth=1.8,
+            marker=_MARKERS[number % len(_MARKERS)] if few else None, markersize=8,
+            fillstyle="full" if number == 0 else "none")
+        for run, name, samples, levels in curves:
+            # Patterns tell the polarizations apart, or else the runs, which often lie on each other.
+            number = shown.index(name) if len(shown) > 1 else run.slot
+            values = np.where(np.isfinite(levels), levels, np.nan)
+            line, = axes.plot(samples, values, color=colors[run.slot], **looks(number),
+                              alpha=0.75 if len(shown) > 1 and number and not few else 1.0)
+            line.set_label(_as_written(run.name) if len(self._runs) > 1 else name)
+            if len(self._runs) == 1 or run is not last:
+                self._keys.append(line)
+            last = run
+        if len(self._runs) > 1 and len(shown) > 1:      # one key for each run, and for each pattern
+            self._keys += [Line2D([], [], color=text, label=name, **looks(k)) for k, name in enumerate(shown)]
+        levels = np.concatenate([each for *_rest, each in curves])
+        levels = levels[np.isfinite(levels)]
+        if len(levels):
+            # Deep nulls stay out of the scale, so that the rest is readable.
+            top, low = levels.max(), max(np.percentile(levels, 2), levels.max() - 80.0)
+            margin = max(1.0, 0.06 * (top - low))
+            axes.set_ylim(low - margin, top + margin)
+        key = self.along.currentData()
+        samples = self._samples[key]
+        if len(samples) > 1 and not few:
+            axes.set_xlim(samples[0], samples[-1])
+        name, unit = next((name, unit) for each, name, unit in self._AXES if each == key)
+        axes.set_xlabel(f"{name} ({unit.strip()})", color=text)
+        axes.set_ylabel(f"RCS {shown[0]} (dBsm)" if len(shown) == 1 else "RCS (dBsm)", color=text)
+        if key != "frequencies":
+            axes.xaxis.set_major_locator(MaxNLocator(nbins=9, steps=[1, 1.5, 3, 4.5, 9, 10]))
+        axes.grid(color=palette["grid"], linewidth=0.6, alpha=0.5)
+        axes.set_axisbelow(True)
+        axes.tick_params(colors=text, length=0)
+        for side, spine in axes.spines.items():
+            spine.set_color(palette["border"])
+            spine.set_visible(side in ("left", "bottom"))
+        self._columns = self._fitting()
+        if self._columns:
+            self.figure.legend(handles=self._keys, loc="outside upper left", ncols=self._columns,
+                               frameon=False, labelcolor=text, handlelength=2.6)
+        self._cursor = axes.axvline(samples[0], color=palette["muted"], linewidth=1.0, visible=False, animated=True)
+        self.canvas.draw_idle()
+
+    def _fitting(self):
+        """The columns of a legend that fits, or 0: the colors are in the list of runs as well."""
+        count = len(self._keys)
+        columns = min(count, int(self.canvas.width() / (
+            55.0 + 8.0 * max((len(key.get_label()) for key in self._keys), default=1))))
+        return columns if columns and 22.0 * -(-count // columns) < 0.35 * self.canvas.height() else 0
+
+    def _drawn(self, _event):
+        self._picture = self.canvas.copy_from_bbox(self.figure.bbox)
+        if self._cursor is not None:
+            self._cursor.axes.draw_artist(self._cursor)
+
+    def _point_out(self, event):
+        """Tell the levels at the sample next to the pointer."""
+        if self._cursor is None:
+            return
+        shown, self._look = event is not None and event.inaxes is self._cursor.axes and event.xdata is not None, None
+        if shown:
+            key, chosen = self.along.currentData(), self._chosen()
+            curves, _missing = self.curves()
+            samples = np.unique(np.concatenate([each[2] for each in curves]))
+            at = float(samples[np.argmin(np.abs(samples - event.xdata))])
+            unit = next(unit for each, _name, unit in self._AXES if each == key)
+            self._cursor.set_xdata([at] * 2)
+            both, several, texts = len(self.polarization.currentData()) > 1, len(self._runs) > 1, {}
+            for run, name, own, levels in curves:
+                place = at_sample(own, at)
+                texts.setdefault((shortened(run.name), run.slot), []).append(
+                    (f"{name} " if both or not several else "")
+                    + ("\u2013" if place is None else f"{levels[place]:.1f}"))
+            text = lambda name: f"{at:.6g}{unit}: " + (";  " if both else ", ").join(
+                f"{name(*run)}{', '.join(each)}" for run, each in texts.items()) + " dBsm"
+            named = text(lambda name, _slot: f"{name} " if several else "")
+            self.readout.setToolTip(named)
+            if self.readout.fontMetrics().horizontalAdvance(named) > self.readout.width() and several:
+                # The names do not fit: the colors of the legend stand for them, in the same order.
+                colors = RUN_COLORS[bool(self._palette["is_dark"])]
+                named = text(lambda _name, slot: f"<span style='color:{colors[slot]}'>\u25a0</span>&nbsp;")
+            self.readout.setText(named)
+            azimuth, elevation = (at if each == key else chosen[each] for each in ("azimuths", "elevations"))
+            self._look = float(azimuth), float(elevation)
+        else:
+            self.readout.setText(self._note)
+            self.readout.setToolTip(self._note)
+        self._cursor.set_visible(shown)
+        if self._picture is not None:           # over the finished plot, which takes long to draw again
+            self.canvas.restore_region(self._picture)
+            self._cursor.axes.draw_artist(self._cursor)
+            self.canvas.blit(self.figure.bbox)
+        self.pointed.emit(self._look)
