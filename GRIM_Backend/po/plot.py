@@ -4,6 +4,7 @@ from __future__ import annotations
 import numpy as np
 from matplotlib.backends.backend_qtagg import FigureCanvasQTAgg
 from matplotlib.figure import Figure
+from matplotlib.font_manager import FontProperties
 from matplotlib.lines import Line2D
 from matplotlib.ticker import MaxNLocator
 from PySide6.QtCore import Qt, Signal
@@ -235,16 +236,19 @@ class ResultPlot(QWidget):
             spine.set_visible(side in ("left", "bottom"))
         self._columns = self._fitting()
         if self._columns:
-            self.figure.legend(handles=self._keys, loc="outside upper left", ncols=self._columns,
+            self.figure.legend(handles=self._keys, loc="outside upper left", ncols=self._columns, fontsize=10,
                                frameon=False, labelcolor=text, handlelength=2.6)
         self._cursor = axes.axvline(samples[0], color=palette["muted"], linewidth=1.0, visible=False, animated=True)
         self.canvas.draw_idle()
 
     def _fitting(self):
         """The columns of a legend that fits, or 0: the colors are in the list of runs as well."""
-        count = len(self._keys)
-        columns = min(count, int(self.canvas.width() / (
-            55.0 + 8.0 * max((len(key.get_label()) for key in self._keys), default=1))))
+        count, renderer, font = len(self._keys), self.canvas.get_renderer(), FontProperties(size=10)
+        # Beside a name stand its line and the gaps, 5.4 times the size of the letters.
+        wide = max((renderer.get_text_width_height_descent(key.get_label(), font, False)[0]
+                    for key in self._keys), default=1.0) + renderer.points_to_pixels(5.4 * 10)
+        room = self.canvas.width() * self.canvas.device_pixel_ratio - renderer.points_to_pixels(6)
+        columns = min(count, int(room / wide))
         return columns if columns and 22.0 * -(-count // columns) < 0.35 * self.canvas.height() else 0
 
     def _drawn(self, _event):

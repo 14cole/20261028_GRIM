@@ -185,6 +185,7 @@ class PoSolverWorkspace(QWidget):
         # Loading it checks every backend module, 50 ms each time.
         self._rules = load_ghost_module("ghost_backend.assembly.estimate_advice")
         self._survey = self._area_survey = self._ray_survey = self._drawn = self._drawn_rays = None
+        self._looked_at = ""                    # the mesh whose blocks can be hidden in the view
         self._thread = self._worker = self._running = None      # of the run that goes on
         # The material lines shown when Solve was pressed, until the mesh is read.
         self._waiting = None
@@ -203,6 +204,7 @@ class PoSolverWorkspace(QWidget):
 
         self.mesh.editing_finished.connect(self._mesh_changed)
         self.materials.changed.connect(self._materials_changed)
+        self.materials.painted.connect(self._follow_rays)
         for signal in (self.mesh.changed, self.output.changed,
                        *(entry.changed for entry in self.axes.values())):
             signal.connect(self.error.hide)
@@ -227,7 +229,6 @@ class PoSolverWorkspace(QWidget):
     def _entries_side(self):
         side = QWidget(self)
         side.setObjectName("poSolverSide")
-        side.setMinimumWidth(400)
         outer = QVBoxLayout(side)
         outer.setContentsMargins(0, 0, 0, 0)
         self._entries = QWidget(side)
@@ -342,12 +343,16 @@ class PoSolverWorkspace(QWidget):
         return side
 
     def eventFilter(self, watched, event):
-        """Give the entries the height that they need, and the list of runs the rest."""
+        """Give the entries the size that they need, and the list of runs the rest of the height."""
         if watched is self._entries and event.type() in (QEvent.Type.LayoutRequest, QEvent.Type.Resize):
-            layout, width = watched.layout(), self._entries_area.viewport().width()
-            self._entries_area.setMaximumHeight(max(
-                self._entries_area.minimumHeight(), layout.totalHeightForWidth(width)
+            area, layout = self._entries_area, watched.layout()
+            width = area.viewport().width()
+            area.setMaximumHeight(max(
+                area.minimumHeight(), layout.totalHeightForWidth(width)
                 if layout.hasHeightForWidth() else layout.totalSizeHint().height()))
+            # The scroll bar takes its place from them.
+            area.parentWidget().setMinimumWidth(max(400, layout.totalMinimumSize().width()
+                                                    + area.verticalScrollBar().sizeHint().width()))
         return super().eventFilter(watched, event)
 
     def _view_side(self):
@@ -411,6 +416,7 @@ class PoSolverWorkspace(QWidget):
     def apply_application_palette(self, palette):
         self._dark = bool(palette.get("is_dark", True))
         self.canvas.apply_theme(palette)
+        self.materials.apply_application_palette(palette)
         self.runs.apply_application_palette(palette)
         self._follow_rays()
         self.plot.apply_application_palette(palette)
@@ -461,6 +467,9 @@ class PoSolverWorkspace(QWidget):
         self._area_survey = self._surveyed(
             self._area_survey, AreaSurvey, self.mesh.path(), self.area, extra=(units,),
             wanted=not self._has_blocks())
+        if self._looked_at != self.mesh.path():     # another mesh is shown whole
+            self._looked_at = self.mesh.path()
+            self.materials.show_all()
         self._look.start()
         self._advise()
 
@@ -660,16 +669,18 @@ class PoSolverWorkspace(QWidget):
                 else "Choose a surface mesh, or drop one here, to see its shape")
             return
         colors, area, part = self.materials.colors(), (), self._area_survey
+        hidden = {f"block/{name}" for name in self.materials.hidden()}
         if not self._has_blocks():
             if self.area:
                 area = part.shown if part is not None else ()
+            hidden = {"coated area" if key == _BODY else "bare metal" for key in self.materials.hidden()}
             colors = {**dict.fromkeys(survey.blocks, colors[_REST if self.area else _BODY]),
                       "coated area": colors[_BODY]}
         # The surveys themselves, not their ids: a new one could get the id of the last.
         rays = self.bounce_row.wanted.isChecked()
         if rays:                                # the rays go through it, and have colors of their own
             colors = dict.fromkeys(colors, METAL_COLOR)
-        drawn = (survey, units, tuple(colors.items()), part if len(area) else None, rays)
+        drawn = (survey, units, tuple(colors.items()), part if len(area) else None, rays, hidden)
         if drawn == self._drawn:
             return
         same = self._drawn is not None and self._drawn[:2] == drawn[:2]
@@ -685,9 +696,10 @@ class PoSolverWorkspace(QWidget):
                 parts = [(f"block/{name}", triangles, colors.get(name, METAL_COLOR))
                          for name, triangles in zip(survey.blocks, survey.shown)]
             parts = [(name, triangles * scale, color) for name, triangles, color in parts if len(triangles)]
-            for name, triangles, color in parts:
+            for name, triangles, color in parts:        # those that are hidden can be outlined too
                 canvas.add_body_triangles(
                     name, triangles, label=name.removeprefix("block/"), color=color, drawn=False)
+            parts = [part for part in parts if part[0] not in hidden]
             if parts:
                 # All in one surface, or the parts at the back would be drawn over those in front.
                 canvas.add_body_triangles(
@@ -704,6 +716,7 @@ class PoSolverWorkspace(QWidget):
 
     def _follow_rays(self):
         """Draw the rays of the look under the shape, as soon as they are followed."""
+        self._tell_the_skin()                   # the mesh may have been read a moment ago
         row, files = self.bounce_row, (self.mesh.path(), "flipped" if self.flip_normals.isChecked() else "")
         known = self._survey is not None and self._survey.blocks is not None
         wanted = known and row.wanted.isChecked() and self.isVisible()
@@ -753,7 +766,7 @@ class PoSolverWorkspace(QWidget):
         axes, model, seen = self.canvas.axes, self.canvas.model, []
         for name in self._block_names() if self._has_blocks() else ():
             group = f"block/{name}"
-            if group in model.group_ids:
+            if group in model.group_ids and name not in self.materials.hidden():
                 depth = surface_depth(
                     on_screen(axes, model.group(group).master_geometry), np.array([x, y], float), 0.0)
                 if depth is not None:
@@ -786,7 +799,8 @@ class PoSolverWorkspace(QWidget):
         """Keep the entries and the last meshes for the next start of GRIM."""
         if self._settings is not None:
             self._settings.setValue(_REMEMBERED, json.dumps(dict(
-                self.entries(), recent=self.mesh.recent, folder=self.output.chosen_folder())))
+                self.entries(), recent=self.mesh.recent, folder=self.output.chosen_folder(),
+                paint=self.materials.paint())))
 
     def _restore(self):
         """Enter what was entered last. A mesh that is gone is left out, with its materials."""
@@ -797,6 +811,8 @@ class PoSolverWorkspace(QWidget):
                 last.update(mesh="", flip_normals=False, area="", materials={})
             self.enter(last)
             self.mesh.use_recent(recent)
+            if "paint" in last:                 # an earlier version did not keep the colors
+                self.materials.repaint_as(last["paint"])
             if last["folder"] and Path(last["folder"]).is_dir():
                 self.output.set_folder(last["folder"])
                 self.output.next()
