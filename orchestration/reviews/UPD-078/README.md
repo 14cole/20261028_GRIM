@@ -37,4 +37,6 @@ Each has a test of its own.
 
 ## Offered
 
-`test_shows_the_rays_from_bounce_to_bounce` waits at most 30 seconds for the tab's look at a tiny mesh. On one crowded Windows machine that was once too short. `slow_look.py` on Windows Server shows why: 0.4 s alone, 4 s beside 4 busy programs, and 29 s beside 4 programs that multiply matrices on all processors. A longer limit in `until` would cost nothing.
+Three tests wait at most 30 seconds for the tab's look at a small corner: `test_a_number_of_bounces_can_be_chosen`, `test_shows_the_rays_from_bounce_to_bounce` and `test_counts_azimuth_in_the_axes_of_the_mesh`. On crowded Windows machines that was too short three times. Nothing is wrong with the tab: rays bounce between the two parts of the corner, so the looks that it tries take longer. `slow_look.py`: 7 s alone and 30 to 32 s beside 4 busy programs, where a box takes 0.4 and 4 s.
+
+A limit of 120 seconds in `until` (one line) helps. Beside 5 busy programs all three tests fail with 30 seconds, and all three pass with 120.

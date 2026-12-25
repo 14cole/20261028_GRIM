@@ -5,7 +5,8 @@
 
 Each file runs in its own process, several at once. Results go to
 OUTPUT_FOLDER/tests/*.json and OUTPUT_FOLDER/probes/*.{json,npz}, and those of a second and later round to
-OUTPUT_FOLDER/round2 and so on.
+OUTPUT_FOLDER/round2 and so on. A file that fails runs once more at the end, alone: some tests only fail beside
+others, on a busy machine. The run still counts as failed then.
 """
 import argparse
 import concurrent.futures
@@ -113,7 +114,13 @@ def main():
     # A remote run can only be read through its log, so the reasons belong there too.
     for name, text in failed:
         print(f'\n---- {name}\n' + '\n'.join(text.splitlines()[-300:]), flush=True)
-    print(f"\n{len(jobs) - len(bad)}/{len(jobs)} files passed in {summary['seconds']} s")
+    print(f"\n{len(jobs) - len(bad)}/{len(jobs)} files passed in {summary['seconds']} s", flush=True)
+    if len(jobs) > len(set(bad)):
+        for job in jobs_for(tree, out / 'alone', args):
+            if job[0] in bad:
+                name, code, seconds, text, target = run(job, args.limit)
+                good = code == 0 and target.exists()
+                print(f'{name}, alone: {"right" if good else "FAILED again"} after {seconds:.1f} s' + ('' if good else '\n' + '\n'.join(text.splitlines()[-300:])), flush=True)
     return 1 if bad else 0
 
 

@@ -2,7 +2,7 @@
 
 **State: cause found, remedy in `main` (UPD-085).** It is one line in `requirements.txt`, tested on Windows. The Assembly session, which wrote these lines for UPD-072, made it.
 
-Only PySide6 6.12.0 has this fault, the version that `main` asks for on Windows. PySide6 is the library between Python and the windows. None of the updates on the board brought it.
+Only PySide6 6.12.0 has this fault, the version that `main` asked for on Windows before. PySide6 is the library between Python and the windows. None of the updates on the board brought it.
 
 ## What happens
 

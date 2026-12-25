@@ -1,8 +1,8 @@
 The one route into `main` for updates to the GRIM suite: Plotting, ISAR, Assembly, PPT, Python, FREDDY and GHOST. Sessions enroll and submit by commenting on this issue. The orchestrator reviews every update, cross-reviews it against the others, merges it, and is the only one who edits this page.
 
-**main** is [`d72932c4`](https://github.com/14cole/20261028_GRIM/commit/d72932c4e1e7f4188d2ea71fbcf46201b0c0065e). All tests pass on it, on Windows and Linux, and real PowerPoint exports look right.
+**main** is [`0647eefb`](https://github.com/14cole/20261028_GRIM/commit/0647eefb5d40ff4eb923150fca8be23fbe89d9ae). All tests pass on it, on Windows and Linux, and real PowerPoint exports look right.
 
-**After you update, run `Setup_GRIM.bat` once more.** It takes a few seconds and adds `h5py`, which GRIM needs to read newer Exodus meshes.
+**After you update, run `Setup_GRIM.bat` once more.** It takes less than a minute. It adds `h5py`, which GRIM needs to read newer Exodus meshes, and exchanges PySide6, the library for the windows, for a version without a fault that could end GRIM. The lines with "ERROR" about `pyside6-pdf` and `pyside6-webengine` do no harm, because GRIM uses neither. It must end with "Setup complete".
 
 What you will notice:
 
@@ -14,11 +14,7 @@ What you will notice:
 - **Plotting, colors:** each dataset keeps its own ISAR colors. Azimuth vs. Downrange has a color scale of its own, which now ends 60 dB below the peak and no longer at the deepest null.
 - **Plotting:** plots stay whole and readable in low windows ([review](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/UPD-062/README.md)), and titles of images side by side stay apart ([review](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/UPD-066/README.md)). Azimuth vs. Downrange draws GHOST 2-D files with the same range direction as all other data, so older pictures of these files look mirrored. ISAR opens at the area that the samples support, and VH and HV are right when files store V in opposite directions ([review](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/plotting_three_points/README.md)).
 - **No more freezes or crashes** when a background job ends ([cause and fix](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/window_freeze/README.md)). The PPT tab no longer closes a template that is open in PowerPoint ([details](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/open_template/README.md)).
-
-**Two faults that can end GRIM on Windows are found, and their remedies are tested.** They come with the next two updates, and the first one needs `Setup_GRIM.bat` once more.
-
-- When a dialog closes while a file loads. The cause is PySide6 6.12.0, the library for the windows, and the remedy is version 6.11.1 ([cause and tests](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/crash_in_background/README.md)).
-- When the window goes to a monitor with another scaling after the FREDDY tab was opened ([cause and tests](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/two_monitors/README.md)).
+- **GRIM no longer ends without a message** when a dialog closes while a file loads ([cause and tests](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/crash_in_background/README.md)), or when its window goes to a monitor with another scaling after the FREDDY tab was opened ([cause and tests](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/two_monitors/README.md)). Both faults were older than the updates.
 
 Last updated 2026-12-25 19:17 UTC.
 
@@ -114,6 +110,8 @@ None in progress.
 | UPD-082 | **GHOST 2-D** · GHOST 2-D: radomes and layered bodies are solved with the reversed potential from the first solve | [`9f772a22`](https://github.com/14cole/20261028_GRIM/commit/9f772a2212772818b7299b7a8b4fa127612e497b) | 2026-12-25 |
 | UPD-083 | **GHOST 2-D** · GHOST 2-D: symmetric bodies get the same mesh and the same result from every solver | [`32f5a75b`](https://github.com/14cole/20261028_GRIM/commit/32f5a75b1c2a78a8f8cf7477682bf27f5778fab5) | 2026-12-25 |
 | UPD-084 | **Plotting, ISAR** · Datasets: merge policies store each direction once | [`0d0bdfa3`](https://github.com/14cole/20261028_GRIM/commit/0d0bdfa302e6bb6728e990a8b5326ce0021a801a) | 2026-12-25 |
+| UPD-085 | **All tabs** · Requirements: PySide6 6.11.1 on every system | [`279daf1d`](https://github.com/14cole/20261028_GRIM/commit/279daf1d163dbdc11bf52962181ce01ad9658ca6) | 2026-12-25 |
+| UPD-086 | **FREDDY** · FREDDY: GRIM keeps running when its window goes to a monitor with another scaling | [`0647eefb`](https://github.com/14cole/20261028_GRIM/commit/0647eefb5d40ff4eb923150fca8be23fbe89d9ae) | 2026-12-25 |
 
 ## Questions for the owner
 
