@@ -1,6 +1,7 @@
 """Large round radomes against the exact series: how accurate are the results that GHOST refuses for their condition number?
 
-    round_radomes.py CHECKOUT [DIAMETER,DIAMETER [metal]]        diameters in wavelengths at 10 GHz (3 cm); `metal`: only those with metal inside
+    round_radomes.py CHECKOUT [DIAMETER,DIAMETER [metal [app]]]  diameters in wavelengths at 10 GHz (3 cm); `metal`: only those with metal inside;
+                                                                 `app`: with the app's limit, so that a refused body gets its second solve
 
 A dielectric ring, empty or with a metal cylinder of a quarter of its radius inside, solved as the app does (Automatic, certified, 4 threads),
 but with the condition limit lifted. The truth is Mie's series with 40 digits, complex, for the way back to the radar. Printed: GHOST's condition
@@ -61,17 +62,18 @@ def main():
     rows = []
     for diameter in diameters:
         for skin, (wall, eps) in SKINS.items():
-            for core in ((0., diameter / 8) if sys.argv[3:] != ['metal'] else (diameter / 8,)):
+            for core in ((0., diameter / 8) if 'metal' not in sys.argv[3:] else (diameter / 8,)):
                 parts = [('3 -20 0 1 0', circle(diameter / 2, 1)), ('3 -20 0 1 0', circle(diameter / 2 - wall, -1))] + ([('2 -20 0 0 0', circle(core, 1))] if core else [])
                 lines = ['Title: t']
                 for i, (kind, points) in enumerate(parts):
                     lines += [f'Segment: s{i}', 'properties: ' + kind, *(' '.join(f'{v:.17g}' for v in (*a, *b)) for a, b in zip(points, points[1:]))]
                 text = '\n'.join(lines + ['IBCS_Resistances:', 'Dielectrics:', f'1 {eps.real} {eps.imag} 1 0', ''])
                 started, name = time.perf_counter(), f'{diameter:4.0f} wavelengths, {skin}, {"metal inside" if core else "empty":12s}'
+                quality = DEFAULT_QUALITY if 'app' in sys.argv[3:] else dict(DEFAULT_QUALITY, condition_est_max=1e12)
                 try:
                     with execution_scope(dict(factorization='automatic', mesh_strategy='adaptive', assembly_threads=4, blas_threads=4), limit_blas=True):
                         solved = solve_monostatic_rcs_2d_certified(build_geometry_snapshot(*parse_geometry(text)), [F], [0., 31., 77., 142.], geometry_units='meters', material_base_dir='.',
-                                                                   quality_thresholds=dict(DEFAULT_QUALITY, condition_est_max=1e12))
+                                                                   quality_thresholds=quality)
                 except Exception as error:
                     print(f'{name}: no result: {" ".join(str(error).split())[:260]}', flush=True)
                     continue
@@ -83,7 +85,8 @@ def main():
                 condition = meta['condition_est_max']
                 rows.append((condition, off.max()))
                 print(f'{name}: condition {condition:.1e} {"REFUSED in the app" if condition > 1e6 else "accepted":18s} error VV {off[0]:.1e}, HH {off[1]:.1e}, phase of the constant {np.degrees(np.angle(constant)):6.1f}, '
-                      f'{meta["dense_largest_system"]} unknowns, {time.perf_counter() - started:.0f} s', flush=True)
+                      f'{meta["dense_largest_system"]} unknowns, {time.perf_counter() - started:.0f} s'
+                      + (f', {meta["formulations"]["VV"][-110:]}' if 'app' in sys.argv[3:] else ''), flush=True)
     refused = [off for condition, off in rows if condition > 1e6]
     print(f'{len(rows)} results, {len(refused)} of them above the limit' + (f', with errors of at most {max(refused):.1e}' if refused else ''))
 

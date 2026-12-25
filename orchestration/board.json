@@ -3,11 +3,11 @@
   "owner": "14cole",
   "issue": 81,
   "orchestrator": "session_01YC27BySNZF5STHbhBWsmgS",
-  "updated": "2026-12-25 08:47 UTC",
-  "published": "ca4363cd5d9a6b2e98cb974516e867a6c7a376f9cfdd7c419921ac47b2847e4c",
+  "updated": "2026-12-25 09:33 UTC",
+  "published": "3e6e60a0acac5b031edd2aeadc89e497f56eee5273341a73169385cd6590129b",
   "main": {
-    "sha": "663f03d00b1fa3502c9c34e39d8ce775949e8d6c",
-    "checks": "All tests pass on it, on Windows and Linux, and real PowerPoint exports look right. Two older faults are fixed: the window can no longer **freeze or crash** when a background job ends ([cause, proof and fix](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/window_freeze/README.md)), and the PPT tab no longer closes a template that is **open in PowerPoint**, which lost its unsaved changes ([details](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/open_template/README.md)). Azimuth vs. Downrange now draws GHOST 2-D files with the same range direction as all other data, so **older pictures of these files look mirrored**. Pan now follows the mouse, and in low windows, such as 1920 x 1080 at 150 percent, **every plot stays whole and readable**, long titles get smaller letters instead of being cut off ([review](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/UPD-062/README.md)), the titles of several images side by side stay apart ([review](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/UPD-066/README.md)), and the last row of Assembly's parts list stays visible. GHOST 2-D now gives a result for metal bodies that are **coated all around with a lossy absorber**, which it used to refuse as soon as they were a few wavelengths large ([review](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/UPD-047/README.md)), and for **large radomes with metal inside**, which it refused from about 1 m at 10 GHz ([review](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/UPD-069/README.md)). ISAR now opens at the area that the samples support, VH and HV are right when files store V in opposite directions, an ISAR image that comes late no longer replaces a newer plot, and no step of the plot slider is lost ([details](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/plotting_three_points/README.md)). Next to **sharp corners and open ends** GHOST 2-D now uses a finer mesh with about the same number of unknowns, so its results change slightly, by up to 0.4 percent of the peak in the examples, toward the converged solution ([review](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/UPD-032/README.md))."
+    "sha": "9a2ed2059bd78bc337f6eeedae358879a34b566e",
+    "checks": "All tests pass on it, on Windows and Linux, and real PowerPoint exports look right.\n\n**After you update, run `Setup_GRIM.bat` once more.** It takes a few seconds and adds `h5py`, which GRIM needs to read newer Exodus meshes.\n\nWhat you will notice:\n\n- **PO Solver, a new tab** between GHOST and Assembly, computes the response of a body from its surface mesh: bare, coated, or with a material for each block. It draws the rays that bounce, and its azimuth counts in the axes of the mesh, as in SENTRi. It reads STL, facet and Exodus files (reviews: [tab](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/UPD-063/README.md), [bounces](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/UPD-068/README.md), [azimuth](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/UPD-070/README.md), [coatings](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/UPD-053/README.md), [Exodus](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/UPD-061/README.md)).\n- **Assembly:** seams and gaps no longer fade toward edge-on, a wing that the body mesh contains no longer hides itself, reversed pieces of a mesh no longer stop a build, and one tick puts points and lines on the other side too ([review](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/UPD-042_043/README.md)). The last row of the parts list stays visible.\n- **GHOST 2-D** now gives a result for metal bodies that are coated all around with a lossy absorber ([review](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/UPD-047/README.md)) and for large radomes with metal inside ([review](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/UPD-069/README.md)); it used to refuse both. Next to sharp corners it uses a finer mesh, which moves results by up to 0.4 percent of the peak, toward the converged solution ([review](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/UPD-032/README.md)).\n- **Plotting:** plots stay whole and readable in low windows ([review](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/UPD-062/README.md)), and titles of images side by side stay apart ([review](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/UPD-066/README.md)). Azimuth vs. Downrange draws GHOST 2-D files with the same range direction as all other data, so older pictures of these files look mirrored. ISAR opens at the area that the samples support, and VH and HV are right when files store V in opposite directions ([review](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/plotting_three_points/README.md)).\n- **No more freezes or crashes** when a background job ends ([cause and fix](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/window_freeze/README.md)). The PPT tab no longer closes a template that is open in PowerPoint ([details](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/open_template/README.md)).\n"
   },
   "owner_questions": [
     "**Old pull requests 64 and 74 to 79** of the retired board: recommended is to close them. The one line that is right in 76 has come as UPD-064."
@@ -637,25 +637,29 @@
       "id": "UPD-042",
       "area": "Assembly",
       "session": "Assembly tab, session_01YC27BxKCvi7dcKHknP4FtY",
-      "title": "Assembly, 1 of 2: a wing that the body mesh contains stays visible, and lines no longer fade toward edge-on",
+      "title": "A wing that the body mesh contains stays visible, and lines no longer fade toward edge-on",
       "branch": "claude/youthful-gates-63eksi",
       "sha": "db0540516ea9cc03b4f054222d8395fd62b08be1",
-      "state": "In review",
-      "next": "Right; tested again together with the revised UPD-063",
+      "state": "Merged",
+      "next": "",
       "comment": 8054198703,
-      "base": "6a799a2c86cb6906f01aa625840a5d667a6f624e"
+      "base": "6a799a2c86cb6906f01aa625840a5d667a6f624e",
+      "merge": "5b7035ab7aed407d5bdbfe3ba991fbbee7d2e84e",
+      "merged_on": "2026-12-25"
     },
     {
       "id": "UPD-043",
       "area": "Assembly",
       "session": "Assembly tab, session_01YC27BxKCvi7dcKHknP4FtY",
-      "title": "Assembly, 2 of 2: estimate the body's response from its surface mesh",
+      "title": "Estimate the body's response from its surface mesh",
       "branch": "claude/youthful-gates-63eksi",
       "sha": "db0540516ea9cc03b4f054222d8395fd62b08be1",
-      "state": "In review",
-      "next": "Right; tested again together with the revised UPD-063",
+      "state": "Merged",
+      "next": "",
       "comment": 8054198703,
-      "base": "6a799a2c86cb6906f01aa625840a5d667a6f624e"
+      "base": "6a799a2c86cb6906f01aa625840a5d667a6f624e",
+      "merge": "5b7035ab7aed407d5bdbfe3ba991fbbee7d2e84e",
+      "merged_on": "2026-12-25"
     },
     {
       "id": "UPD-044",
@@ -675,13 +679,15 @@
       "id": "UPD-045",
       "area": "Assembly",
       "session": "Assembly tab, session_01YC27BxKCvi7dcKHknP4FtY",
-      "title": "Assembly, 3 of 3: the body estimate also counts what bounces between surfaces",
+      "title": "The body estimate also counts what bounces between surfaces",
       "branch": "claude/youthful-gates-63eksi",
       "sha": "db0540516ea9cc03b4f054222d8395fd62b08be1",
-      "state": "In review",
-      "next": "Right; tested again together with the revised UPD-063",
+      "state": "Merged",
+      "next": "",
       "comment": 8054198703,
-      "base": "6a799a2c86cb6906f01aa625840a5d667a6f624e"
+      "base": "6a799a2c86cb6906f01aa625840a5d667a6f624e",
+      "merge": "5b7035ab7aed407d5bdbfe3ba991fbbee7d2e84e",
+      "merged_on": "2026-12-25"
     },
     {
       "id": "UPD-046",
@@ -785,13 +791,15 @@
       "id": "UPD-053",
       "area": "Assembly",
       "session": "Assembly tab, session_01YC27BxKCvi7dcKHknP4FtY",
-      "title": "Assembly: \"Estimate from mesh\" for a coated body",
+      "title": "Estimate from the mesh for a coated body",
       "branch": "claude/youthful-gates-63eksi",
       "sha": "db0540516ea9cc03b4f054222d8395fd62b08be1",
-      "state": "In review",
-      "next": "Right; tested again together with the revised UPD-063",
+      "state": "Merged",
+      "next": "",
       "comment": 8054198703,
-      "base": "6a799a2c86cb6906f01aa625840a5d667a6f624e"
+      "base": "6a799a2c86cb6906f01aa625840a5d667a6f624e",
+      "merge": "5b7035ab7aed407d5bdbfe3ba991fbbee7d2e84e",
+      "merged_on": "2026-12-25"
     },
     {
       "id": "UPD-054",
@@ -839,61 +847,71 @@
       "id": "UPD-057",
       "area": "Assembly",
       "session": "Assembly tab, session_01YC27BxKCvi7dcKHknP4FtY",
-      "title": "Assembly: reversed pieces of the body mesh no longer stop a build",
+      "title": "Reversed pieces of the body mesh no longer stop a build",
       "branch": "claude/youthful-gates-63eksi",
       "sha": "db0540516ea9cc03b4f054222d8395fd62b08be1",
-      "state": "In review",
-      "next": "Right; tested again together with the revised UPD-063",
+      "state": "Merged",
+      "next": "",
       "comment": 8054198703,
-      "base": "6a799a2c86cb6906f01aa625840a5d667a6f624e"
+      "base": "6a799a2c86cb6906f01aa625840a5d667a6f624e",
+      "merge": "5b7035ab7aed407d5bdbfe3ba991fbbee7d2e84e",
+      "merged_on": "2026-12-25"
     },
     {
       "id": "UPD-058",
       "area": "Assembly",
       "session": "Assembly tab, session_01YC27BxKCvi7dcKHknP4FtY",
-      "title": "Assembly: \"Estimate from mesh\" says which azimuth step a body needs, and how long the run takes",
+      "title": "The estimate says which azimuth step a body needs, and how long the run takes",
       "branch": "claude/youthful-gates-63eksi",
       "sha": "db0540516ea9cc03b4f054222d8395fd62b08be1",
-      "state": "In review",
-      "next": "Right; tested again together with the revised UPD-063",
+      "state": "Merged",
+      "next": "",
       "comment": 8054198703,
-      "base": "6a799a2c86cb6906f01aa625840a5d667a6f624e"
+      "base": "6a799a2c86cb6906f01aa625840a5d667a6f624e",
+      "merge": "5b7035ab7aed407d5bdbfe3ba991fbbee7d2e84e",
+      "merged_on": "2026-12-25"
     },
     {
       "id": "UPD-059",
       "area": "Assembly",
       "session": "Assembly tab, session_01YC27BxKCvi7dcKHknP4FtY",
-      "title": "Assembly: \"Estimate from mesh\" for a body with a coating on a part of its skin",
+      "title": "Estimate from the mesh for a body with a coating on a part of its skin",
       "branch": "claude/youthful-gates-63eksi",
       "sha": "db0540516ea9cc03b4f054222d8395fd62b08be1",
-      "state": "In review",
-      "next": "Right; tested again together with the revised UPD-063",
+      "state": "Merged",
+      "next": "",
       "comment": 8054198703,
-      "base": "6a799a2c86cb6906f01aa625840a5d667a6f624e"
+      "base": "6a799a2c86cb6906f01aa625840a5d667a6f624e",
+      "merge": "5b7035ab7aed407d5bdbfe3ba991fbbee7d2e84e",
+      "merged_on": "2026-12-25"
     },
     {
       "id": "UPD-060",
       "area": "Assembly",
       "session": "Assembly tab, session_01YC27BxKCvi7dcKHknP4FtY",
-      "title": "Assembly: points and lines also on the other side with one tick",
+      "title": "Points and lines also on the other side with one tick",
       "branch": "claude/youthful-gates-63eksi",
       "sha": "db0540516ea9cc03b4f054222d8395fd62b08be1",
-      "state": "In review",
-      "next": "Right; tested again together with the revised UPD-063",
+      "state": "Merged",
+      "next": "",
       "comment": 8054198703,
-      "base": "6a799a2c86cb6906f01aa625840a5d667a6f624e"
+      "base": "6a799a2c86cb6906f01aa625840a5d667a6f624e",
+      "merge": "5b7035ab7aed407d5bdbfe3ba991fbbee7d2e84e",
+      "merged_on": "2026-12-25"
     },
     {
       "id": "UPD-061",
       "area": "Assembly",
       "session": "Assembly tab, session_01YC27BxKCvi7dcKHknP4FtY",
-      "title": "Assembly: Exodus meshes from Cubit, and a material for each block of the body",
+      "title": "Exodus meshes from Cubit, and a material for each block of the body",
       "branch": "claude/youthful-gates-63eksi",
       "sha": "db0540516ea9cc03b4f054222d8395fd62b08be1",
-      "state": "In review",
-      "next": "Right; tested again together with the revised UPD-063",
+      "state": "Merged",
+      "next": "",
       "comment": 8054198703,
-      "base": "6a799a2c86cb6906f01aa625840a5d667a6f624e"
+      "base": "6a799a2c86cb6906f01aa625840a5d667a6f624e",
+      "merge": "5b7035ab7aed407d5bdbfe3ba991fbbee7d2e84e",
+      "merged_on": "2026-12-25"
     },
     {
       "id": "UPD-062",
@@ -916,10 +934,12 @@
       "title": "A tab of its own for the PO solver, between GHOST and Assembly",
       "branch": "claude/youthful-gates-63eksi",
       "sha": "1f1ecc60ca121f0077175bd825a4b728c40892a3",
-      "state": "In review",
-      "next": "All points corrected; being tested on Linux and Windows",
+      "state": "Merged",
+      "next": "",
       "comment": 8055687082,
-      "base": "6a799a2c86cb6906f01aa625840a5d667a6f624e"
+      "base": "6a799a2c86cb6906f01aa625840a5d667a6f624e",
+      "merge": "21de5a7229fc642a3f9acb25b65ae0712cd6147c",
+      "merged_on": "2026-12-25"
     },
     {
       "id": "UPD-064",
@@ -942,10 +962,12 @@
       "title": "PO Solver tab: list or range entries as on the GHOST tab, one line per material, inches by default, and `h5py` in the requirements",
       "branch": "claude/youthful-gates-63eksi",
       "sha": "d2f17503a2172172b57b99c76f2a7027e490d256",
-      "state": "In review",
-      "next": "Right; tested again together with the revised UPD-063",
+      "state": "Merged",
+      "next": "",
       "comment": 8054908112,
-      "base": "6a799a2c86cb6906f01aa625840a5d667a6f624e"
+      "base": "6a799a2c86cb6906f01aa625840a5d667a6f624e",
+      "merge": "d653c5ecb02819d256e194d4c8c4331661e513ca",
+      "merged_on": "2026-12-25"
     },
     {
       "id": "UPD-066",
@@ -982,10 +1004,12 @@
       "title": "PO Solver tab: automatic number of bounces, a set number under Advanced, and rays to see them",
       "branch": "claude/youthful-gates-63eksi",
       "sha": "03bf800eff38b75b345bc9e38584534d2066849f",
-      "state": "In review",
-      "next": "All points corrected; being tested on Linux and Windows",
+      "state": "Merged",
+      "next": "",
       "comment": 8056324673,
-      "base": "6a799a2c86cb6906f01aa625840a5d667a6f624e"
+      "base": "6a799a2c86cb6906f01aa625840a5d667a6f624e",
+      "merge": "6d66ae1a7c51e31ab4345de13062b5c268a27e57",
+      "merged_on": "2026-12-25"
     },
     {
       "id": "UPD-069",
@@ -1008,10 +1032,12 @@
       "title": "PO Solver tab: azimuth counts in the axes of the mesh, as in SENTRi",
       "branch": "claude/youthful-gates-63eksi",
       "sha": "963b0d22bcc9221a7e819e7cb796eb1c4fe1d555",
-      "state": "In review",
-      "next": "All points corrected; being tested on Linux and Windows",
+      "state": "Merged",
+      "next": "",
       "comment": 8061155777,
-      "base": "6a799a2c86cb6906f01aa625840a5d667a6f624e"
+      "base": "6a799a2c86cb6906f01aa625840a5d667a6f624e",
+      "merge": "9a2ed2059bd78bc337f6eeedae358879a34b566e",
+      "merged_on": "2026-12-25"
     },
     {
       "id": "UPD-071",
@@ -1020,8 +1046,8 @@
       "title": "The fast multipole method (FMM) solves large bodies, faster and with a fraction of the memory",
       "branch": "claude/elegant-johnson-glw64q",
       "sha": "9c8fb8fafa5a985dfefa94dfa67198de54e681fb",
-      "state": "In review",
-      "next": "No wrong result so far on Linux and Windows; last checks: the window, Cancel, little memory, very large bodies",
+      "state": "Changes requested",
+      "next": "One revision: very slow where two sides nearly touch. No wrong result found",
       "comment": 8059297469,
       "base": "f607f83a4d96dda25a25a11e89f809816b689a84"
     },
@@ -1032,10 +1058,12 @@
       "title": "Requirements: PySide6 6.12.0 on Windows as before, 6.11.1 on other systems, where 6.12.0 can end GRIM without warning",
       "branch": "claude/youthful-gates-63eksi",
       "sha": "55bd3381b62639f9c9b3ca8872c993a1374f4c46",
-      "state": "In review",
-      "next": "Being tested on Linux and Windows",
+      "state": "Merged",
+      "next": "",
       "comment": 8061155526,
-      "base": "6a799a2c86cb6906f01aa625840a5d667a6f624e"
+      "base": "6a799a2c86cb6906f01aa625840a5d667a6f624e",
+      "merge": "fcc96c07d74ea9ed1dffdbaf5dd03b6b263f2904",
+      "merged_on": "2026-12-25"
     }
   ],
   "waiting": [
