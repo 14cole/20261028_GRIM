@@ -32,6 +32,7 @@ from fmm import FMM, Pool
 from ghost_backend.execution.errors import OperatorIntegrityError
 from ghost_backend.execution.options import execution_scope, integrity_tile_retry
 from ghost_backend.twod.solver import solve_monostatic_rcs_2d_certified
+import skeleton
 from precondition import CrossSampler, HODLR, LU
 from quadrature import Quadrature
 from skeleton import Skeleton
@@ -498,6 +499,17 @@ class SelfCheck(unittest.TestCase):
                     self.assertEqual(len(events.handed_over), count)
 
     @unittest.skipUnless(COMPILER, 'Needs a C compiler.')
+    def test_tiny_elements_at_a_joint_are_no_reason_to_refuse(self):
+        # GHOST's own coefficients are off by 1e-10 there, more than the check allows elsewhere.
+        with study_scope():
+            system = capture('dense bridge', 1., 'TM', density=60)
+            for seed in range(2):
+                with backend.installed('direct', seed=seed) as events:
+                    operator, _ = backend.runtime.hierarchical(system.oracle, system.coordinates)
+                self.assertEqual(events.handed_over, [])
+                self.assertLess(operator.near_error, .1*integrity.NEAR_LIMIT)
+
+    @unittest.skipUnless(COMPILER, 'Needs a C compiler.')
     def test_a_wrong_rule_does_not_pass_both_evaluations(self):
         _, reference = pipeline.run('kite', .8, 'dense', 361)
         for kind in ('Gauss weight', 'kernel table'):
@@ -599,10 +611,13 @@ class Limits(unittest.TestCase):
             if (resources.get('hmatrix_storage') or {}).get('method') == 'hmatrix_model':
                 plan = dict(plan, peak_bytes=1 << 60)
             return plan
-        with failing, patch.object(backend.runtime, 'planned_forecast', dear):
-            report, fields = self.sweep()
-        self.assertTrue(all('Compressed needs' in r['refused'] for r in report['handed_over']))
-        self.compare(fields)
+        # So they do where the operator is fine but its inverse does not fit into memory.
+        for failing in (failing, patch.object(skeleton.Skeleton, '_merge', side_effect=MemoryError('planted'))):
+            with failing, patch.object(backend.runtime, 'planned_forecast', dear):
+                report, fields = self.sweep()
+            self.assertEqual((report['gate'], report['backend'], len(report['handed_over'])), (True, 'cpu_compressed', 2))
+            self.assertTrue(all('Compressed needs' in r['refused'] for r in report['handed_over']))
+            self.compare(fields)
 
     def test_without_a_compiler_ghosts_operator_takes_over(self):
         with tempfile.TemporaryDirectory() as folder:
@@ -675,6 +690,25 @@ class WholeSweep(unittest.TestCase):
                 self.assertTrue(report['gate'])
                 self.assertEqual((report['backend'], report['handed_over']), ('cpu_fmm', []))
                 self.assertLess((abs(fields-wanted).max(0)/abs(wanted).max(0)).max(), 1e-10)
+
+    @unittest.skipUnless(COMPILER, 'Needs a C compiler.')
+    def test_compressed_takes_over_without_a_usable_inverse(self):
+        _, wanted = pipeline.run('kite', .8, 'dense', 40)
+        # Its random combinations must not repeat, whatever the size of a neighbour: see skeleton.RANDOM.
+        self.assertTrue(all(skeleton.RANDOM % i for i in range(2, int(skeleton.RANDOM**.5)+1)))
+        for reason, fault in (('LinAlgError: The inverse', patch.object(skeleton, 'RANDOM', 1)),
+                              ('MemoryError: planted', patch.object(skeleton.Skeleton, '_merge', side_effect=MemoryError('planted')))):
+            with self.subTest(reason=reason), fault, self.assertWarnsRegex(RuntimeWarning, 'from the FMM to Compressed'):
+                report, fields = pipeline.run('kite', .8, 'fmm', 40, settings=dict(profile='direct', leaf=60))
+                self.assertEqual((report['gate'], report['backend']), (True, 'cpu_hmatrix'))
+                self.assertEqual(len(report['handed_over']), 2)
+                self.assertTrue(all(r['reason'].startswith(reason) for r in report['handed_over']))
+                self.assertLess((abs(fields-wanted).max(0)/abs(wanted).max(0)).max(), 1e-10)
+
+    @unittest.skipUnless(COMPILER, 'Needs a C compiler.')
+    def test_ghost_may_choose_the_threads(self):
+        report, _ = pipeline.run('kite', .5, 'fmm', 10, threads='auto', settings=dict(profile='direct', leaf=60))
+        self.assertEqual((report['gate'], report['backend'], report['handed_over']), (True, 'cpu_fmm', []))
 
     @unittest.skipUnless(COMPILER, 'Needs a C compiler.')
     def test_higher_order_sweeps(self):

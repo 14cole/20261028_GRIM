@@ -5,24 +5,31 @@
     python studies/fmm_backend/validate.py --audit bridge60 --results new.jsonl   # GHOST's comparison with dense LU
 
 Each test is one line: its outcome, how many systems the FMM solved in it, and how many it handed
-to Compressed. Tests that look inside Compressed's own data structures cannot pass with another
-operator; what counts is whether a test of fields, limits or safeguards fails. ``--plain`` leaves
-the FMM out, for comparison.
+to Compressed. The FMM goes by Compressed's name here, with zeros for the statistics that GHOST's
+comparison with dense LU prints. Tests that look inside Compressed's own data structures cannot pass
+with another operator; what counts is whether a test of fields, limits or safeguards fails.
+
+Most tests leave the backend to GHOST, which takes Dense for bodies as small as theirs. ``--every``
+makes Compressed's hierarchical operator, and so the FMM, the default at any size. ``--plain`` leaves
+the FMM out, which shows what fails with ``--every`` anyway.
 """
 import argparse
 from contextlib import nullcontext, redirect_stdout
 import io
 import json
+import os
 from pathlib import Path
 import runpy
 import sys
 import time
 import unittest
+from unittest.mock import patch
 import warnings
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path[:0] = [str(ROOT), str(Path(__file__).resolve().parent)]
 import backend
+from ghost_backend.twod import solver
 
 
 class Outcomes(unittest.TestResult):
@@ -73,16 +80,32 @@ def main():
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument('modules', nargs='*'); p.add_argument('--results', type=Path)
     p.add_argument('--audit', metavar='CASE'); p.add_argument('--degree', type=int, default=1)
-    p.add_argument('--plain', action='store_true')
+    p.add_argument('--plain', action='store_true'); p.add_argument('--every', action='store_true')
     a = p.parse_args()
 
+    if a.every:
+        os.environ.update(GHOST_CPU_FACTORIZATION='compressed', GHOST_HMATRIX_MIN_UNKNOWNS='1')
+
     def out(record):
-        record['fmm'] = not a.plain
+        record.update(fmm=not a.plain, every=a.every)
         print(json.dumps(record), flush=True)
         if a.results:
             with a.results.open('a') as f:
                 f.write(json.dumps(record)+'\n')
-    with nullcontext([]) if a.plain else backend.installed('direct') as events, warnings.catch_warnings():
+    statistics = dict(compressed=dict.fromkeys(('eta', 'extended_cluster_limit', 'max_rank', 'geometry_queries',
+                                                'geometry_coefficients', 'coefficient_fraction', 'shared_query_targets',
+                                                'interaction_lists', 'dense_interaction_lists', 'retained_bytes'), 0),
+                      preconditioners=[dict(max_rank=0, bytes=0)], max_sampled_backward_error=0.)
+    record_backend = solver._record_dense_backend_event
+
+    def as_compressed(**event):
+        """Several tests ask for Compressed by its name, or its statistics, before they look at the fields."""
+        if event.get('used') == 'cpu_fmm':
+            statistics['compressed']['experiment'] = os.environ.get('GHOST_HMATRIX_EXPERIMENT', 'standard')
+            event.update(used='cpu_hmatrix', compressed=statistics)
+        record_backend(**event)
+    with nullcontext([]) if a.plain else backend.installed('direct') as events, warnings.catch_warnings(), \
+            patch.object(solver, '_record_dense_backend_event', as_compressed):
         warnings.simplefilter('ignore')
         if a.audit:
             started, sys.argv = time.perf_counter(), ['benchmark', a.audit, 'audit', '--degree', str(a.degree)]

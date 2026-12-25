@@ -72,6 +72,11 @@ def _scenes():
         'open impedance': ([('2 -20 10 0 0', bent, False)], taper, ''),
         'card and metal': ([(metal, box, True), ('1 -20 10 0 0', bent+[1., 1.], False)], taper, ''),
         'card on glass': ([('3 -20 0 1 0', block, True), ('1 -20 10 0 0', [(.3, .3), (1.3, .5)], False)], taper, glass),
+        # GHOST's scripts/benchmark_geometries/sheet40.geo: the mesh ends in elements of 5 nm where the card meets a dense body.
+        'dense bridge': ([('3 64 0 1 0', np.array([(-.12, -.022), (-.12, .032), (-.045, .032), (-.045, 0.), (-.045, -.022)]), True),
+                          ('3 64 0 2 0', np.array([(.055, -.025), (.055, 0.), (.055, .028), (.115, .028), (.115, -.025)]), True),
+                          ('1 128 10 0 0', np.array([(-.045, 0.), (.055, 0.)]), False)],
+                         '10 constant 120 -35 0 0\n', '1 40 0 1 0\n2 2.2 -0.18 1.1 -0.015\n'),
         'film': ([('1 -20 10 0 0', bent, False)], '10 thin_dielectric 0.002 1\n', glass),
     }
 
@@ -296,8 +301,8 @@ def pinned(oracle):
     return np.asarray(oracle.endpoints if getattr(oracle, 'kind', None) in ('sheet', 'sheet_dielectric') else [], int)
 
 
-def special(oracle, coordinates):
-    """Unknowns at free ends, at junctions, and where the boundary condition changes: they have terms of their own."""
+def special(oracle, coordinates, changes=True):
+    """Unknowns at free ends, at junctions, and where the boundary condition ``changes``: they have terms of their own."""
     mesh, mark = oracle.mesh, np.zeros((len(oracle.mesh.elements), 3), complex)
     if isinstance(oracle, PreparedOracle):
         for i, face in enumerate(oracle.layout['ifaces']):
@@ -311,7 +316,8 @@ def special(oracle, coordinates):
     first[place] = np.repeat(mark, 2, axis=0)
     odd = np.zeros(len(first), bool)
     odd[:len(count)] = (count != 2) & (count > 0)
-    odd[place[(first[place] != np.repeat(mark, 2, axis=0)).any(1)]] = True
+    if changes:
+        odd[place[(first[place] != np.repeat(mark, 2, axis=0)).any(1)]] = True
     return np.flatnonzero(odd[at])
 
 

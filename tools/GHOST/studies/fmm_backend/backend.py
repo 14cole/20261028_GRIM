@@ -16,11 +16,13 @@ import numpy as np
 from scipy.sparse.linalg import LinearOperator
 
 from ghost_backend.compressed import hmatrix, memory, runtime
+from ghost_backend.compressed.factor import CompressedFactor
 from ghost_backend.execution import selection
 from ghost_backend.execution.memory import release_free_heap
 from ghost_backend.execution.metrics import timed_stage
-from ghost_backend.execution.options import current_options, integrity_tile_retry
+from ghost_backend.execution.options import integrity_tile_retry
 from ghost_backend.linalg.onenorm import onenormest
+from ghost_backend.twod.operators import get_assembly_threads
 
 import krylov
 import limits
@@ -40,6 +42,7 @@ BACKWARD_ERROR_LIMIT = 1e-12
 CONDITION_PROBE_LIMIT = 1e-9
 REFINEMENT_FLOOR = 1e-13
 SAMPLE_ROWS = 48
+INVERSE_LIMIT = 1e-2        # what one application may leave of a right-hand side; a sound inverse leaves 1e-6 or less
 
 
 def _with_one_team(method):
@@ -72,6 +75,10 @@ class FMMFactor:
             (limits.Allowance(operator.bytes),) if kind is Skeleton else (settings['inverse_dtype'],) if kind is HODLR else
             (settings['regenerated'], settings['single'])))
         native.trim()
+        scales = operator.scales()
+        self.near, self.row, self.column = scales.near, scales.row, scales.column
+        self.matrix_inf, self.scaled_inf = scales.norm, scales.scaled_norm
+        self._try_inverse()
         self.event = dict(unknowns=operator.n, factorizations=1, rhs_batches=0, max_rhs_columns=0,
                           max_backward_error=0., max_relative_residual=0., passes=0, products=0,
                           iterations=0, gmres_columns=0, operator_bytes=operator.bytes, storage=operator.storage(),
@@ -81,13 +88,7 @@ class FMMFactor:
                           solve_seconds=0., max_sampled_backward_error=0., krylov_vectors=0,
                           comparison=operator.comparison, near_error=operator.near_error,
                           near_check_seconds=operator.near_check_seconds)
-        if evidence is not None:
-            evidence.append(self.event)
-        operator.events.append(self.event)
         self.relative_residual = np.empty(0)
-        scales = operator.scales()
-        self.near, self.row, self.column = scales.near, scales.row, scales.column
-        self.matrix_inf, self.scaled_inf = scales.norm, scales.scaled_norm
         if settings['checked']:
             self.sample, self.exact = operator.sample, operator.exact
         else:                       # the study's first check: 48 rows, the same ones every time
@@ -97,6 +98,17 @@ class FMMFactor:
                 start, min(operator.n, start+8192)))[0] for start in range(0, operator.n, 8192)], axis=1)
         if diagnostics is not None:
             self._condition()
+        if evidence is not None:
+            evidence.append(self.event)
+        operator.events.append(self.event)
+
+    def _try_inverse(self):
+        """Every solution is corrected against the operator, but that needs an inverse which is roughly right."""
+        rng = np.random.default_rng(2)
+        b = (rng.standard_normal((self.a.n, 2)) @ [1, 1j])[:, None]*self.row[:, None]
+        left = abs((b-self.a @ self.inverse(b))/self.row[:, None]).max()/abs(b/self.row[:, None]).max()
+        if not left <= INVERSE_LIMIT:
+            raise np.linalg.LinAlgError('The inverse of the FMM operator leaves {:.0e} of a right-hand side.'.format(left))
 
     def _measure(self, b, adjoint=False):
         """Largest of the plain and equilibrated normwise backward errors, by column."""
@@ -199,8 +211,24 @@ class FMMFactor:
         return np.maximum(self._measure(b)(x, residual, np.arange(b.shape[1])), exact/self.a.slack), exact
 
 
+def factored(operator, *arguments, **options):
+    """The FMM's factor, or that of GHOST's own operator where the inverse does not work or does not fit."""
+    try:
+        return FMMFactor(operator, *arguments, **options)
+    except (np.linalg.LinAlgError, MemoryError) as error:
+        if operator.replacement is None:
+            raise
+        reason = '{}: {}'.format(type(error).__name__, error)
+    # Outside the handler, so that the error no longer holds the unfinished inverse.
+    replacement = operator.replacement
+    operator.__dict__ = {name: getattr(operator, name) for name in ('n', 'coordinates')}    # the caller keeps the operator
+    own = replacement(reason)
+    return getattr(own, 'factor_class', CompressedFactor)(own, *arguments, **options)
+
+
 class FMMOperator(FMM):
-    factor_class = FMMFactor
+    factor_class = staticmethod(factored)
+    replacement = None          # reason -> GHOST's own operator for the same system
     reserved_partner_bytes = 0
     flat_products = False
 
@@ -321,11 +349,22 @@ def installed(profile='fast', **changes):
             return None, 'The FMM study assembles these polarizations separately.'
         try:
             load_libraries(settings)
-            return assemble(oracle, sources or (oracle,), xy), None
+            found = assemble(oracle, sources or (oracle,), xy)
+            if not sources:
+                found.replacement = partial(replacement, oracle, xy)
+            return found, None
         except (Unsupported, np.linalg.LinAlgError, MemoryError) as error:
             reason = '{}: {}'.format(type(error).__name__, error)
         # Outside the handler, so that the error no longer holds the unfinished operator.
-        warnings.warn('GHOST switched from the FMM to Compressed. '+reason, RuntimeWarning, stacklevel=2)
+        return switch(oracle, xy, reason)
+
+    def replacement(oracle, xy, reason):
+        """GHOST's own operator, or its tiles, for a system whose FMM operator passed but has no usable inverse."""
+        own, refused = switch(oracle, xy, reason)
+        return own if own is not None else runtime.build(oracle, xy, tile_reason=refused or reason)
+
+    def switch(oracle, xy, reason):
+        warnings.warn('GHOST switched from the FMM to Compressed. '+reason, RuntimeWarning, stacklevel=3)
         release_free_heap()
         return hand_over(oracle, xy, reason)
 
@@ -348,7 +387,7 @@ def installed(profile='fast', **changes):
 
     @timed_stage('fmm_assembly')
     def assemble(oracle, sources, xy):
-        threads = int((current_options() or {}).get('assembly_threads') or 1)
+        threads = get_assembly_threads()
         release_free_heap()             # what the other polarization's solve no longer uses
         # A pair of polarizations shares one tree, one near-field pass and one set of translations.
         started, allowance = time.perf_counter(), limits.Allowance()

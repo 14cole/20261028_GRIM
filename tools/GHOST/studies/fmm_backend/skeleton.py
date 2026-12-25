@@ -33,6 +33,9 @@ import native
 from farfield import hankel
 from precondition import LU
 
+# The random combinations read this table round and round, so its length is a prime. With 2^18, a neighbour of
+# 1,536 equations got the same combinations again after 512, and the rank came out far too small.
+RANDOM = 262139
 OVERSAMPLING = 16           # random combinations beyond the expected rank
 
 
@@ -98,7 +101,7 @@ class Skeleton:
         scales = fmm.scales()
         self.row, self.column = scales.row[fmm.order], scales.column[fmm.order]
         self.levels, self.programs, self.share, self.height = [], {}, .5, 0
-        self.random = np.random.default_rng(1).standard_normal((1 << 18, 2)).view(complex)[:, 0]
+        self.random = np.random.default_rng(1).standard_normal((RANDOM, 2)).view(complex)[:, 0]
         self._read()
         for level in range(len(fmm.levels)-1, 0, -1):
             clusters = [int(k) for k in fmm.levels[level]]

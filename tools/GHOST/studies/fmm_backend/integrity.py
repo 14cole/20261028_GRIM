@@ -52,7 +52,8 @@ PIECE = 8192                # unknowns per oracle call for whole rows and column
 # root-sum-square is what rounding with random signs amounts to, so it can be far stricter.
 SUM_LIMIT, SQUARE_LIMIT = 1e-11, 2e-12
 # GHOST integrates quadratic and cubic elements to about 4e-11 of a row's largest coefficient,
-# and ``quadrature.c`` to 1e-13. Comparing the two needs limits this many times wider.
+# and ``quadrature.c`` to 1e-13. Comparing the two needs limits this many times wider. So do the rows at
+# joints and free ends for every order: GHOST's floor under distances costs digits on elements of a few nm.
 COARSE = 50.
 # Both evaluations of ``quadrature.c`` agree to 3e-13 of a row's and column's scale, on every shape tried.
 NEAR_LIMIT = 1e-11
@@ -334,8 +335,11 @@ def compare(operators, oracle, seed=None, enforce=True):
         """Whether the whole rows already hold one that tests each medium which the leaf tests."""
         inside = drawn[(drawn >= tree.start[leaf]) & (drawn < tree.stop[leaf])]
         return len(inside) and all(m.tests[inside].any() or not m.tests[tree.start[leaf]:tree.stop[leaf]].any() for m in every)
-    odd = np.unique(np.concatenate([special(source, first.coordinates) for source in getattr(oracle, 'oracles', (oracle,))
-                                    if hasattr(source, 'mesh')] or [np.empty(0, int)]).astype(int))
+    sources = [source for source in getattr(oracle, 'oracles', (oracle,)) if hasattr(source, 'mesh')]
+    joints, odd = (np.unique(np.concatenate([special(source, first.coordinates, changes) for source in sources]
+                                            or [np.empty(0, int)]).astype(int)) for changes in (False, True))
+    trust = np.ones(n)
+    trust[joints] = getattr(first, 'slack', 1.)/COARSE
     if len(odd) > SPECIAL:
         odd = rng.choice(odd, SPECIAL, replace=False)
     position = np.empty(n, int)
@@ -396,19 +400,19 @@ def compare(operators, oracle, seed=None, enforce=True):
         # an error in any of them shows in the sum at its full size. So does the rounding of
         # all of them, which only the root-sum-square leaves small.
         mixed = np.zeros((n, len(groups)), complex)
-        signs = [rng.choice((-1., 1.), len(chosen))/scales.row[chosen] for chosen, _ in groups]
+        signs = [rng.choice((-1., 1.), len(chosen))*trust[chosen]/scales.row[chosen] for chosen, _ in groups]
         for j, ((chosen, _), sign) in enumerate(zip(groups, signs)):
             mixed[chosen, j] = sign
         probes = np.concatenate((_unit(n, rows), mixed), axis=1)
         found = np.concatenate([f.adjoint(probes[:, s:s+WIDTH]).conj() for s in range(0, probes.shape[1], WIDTH)], axis=1)
-        record(abs(found[:, :len(rows)].T-exact), scales.row[rows][:, None], scales.column)
+        record(abs(found[:, :len(rows)].T-exact)*trust[rows][:, None], scales.row[rows][:, None], scales.column)
         for j, ((chosen, across), sign, value) in enumerate(zip(groups, signs, blocks)):
             largest = scales.row[chosen].max()
             error = abs(found[order[across], len(rows)+j]-sign @ value[side])*largest
             record(error[None], largest, scales.column[order[across]], total=False)
         for start in range(0, len(columns), WIDTH):
             part = columns[start:start+WIDTH]
-            record(abs(f @ _unit(n, part)-tall[side][:, start:start+WIDTH]),
+            record(abs(f @ _unit(n, part)-tall[side][:, start:start+WIDTH])*trust[:, None],
                    scales.row[:, None], scales.column[part])
         f.sample, f.exact = rows, exact
         f.comparison = dict(seed=seed, rows=len(rows), columns=len(columns), leaves=len(leaves),
