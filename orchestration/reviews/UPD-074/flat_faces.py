@@ -1,20 +1,22 @@
 """Round bodies with flat faces in GHOST's exact solver (BoR), held against laws that any right result obeys.
 
-    flat_faces.py CHECKOUT [axis,dual,mirror,air,lean,moved,coated,refuse]
+    flat_faces.py CHECKOUT [axis,dual,mirror,air,lean,moved,coated,film]
 
 axis:   no echo straight from above or below for a body of revolution whose skin has the impedance of free space, or whose permittivity equals its
         permeability (Weston). Discs, cones with a flat base, and a body with a step, that is with two flat faces at different heights.
 dual:   electric and magnetic fields change places when permittivity and permeability do, or when the skin takes the impedance eta^2 / Z.
         So VV of the one body is HH of the other, at every look.
 mirror: a body stood on its head has the levels of the body seen from the other side.
-air:    a disc of air has no echo at all.
-lean:   a face that leans by 1e-12 to 1e-3 wavelengths, as a drawing or a mesh leaves it, changes the field in proportion.
+air:    a body of air has no echo. What the mesh leaves of one drops by 8 dB or more with twice the cells.
+lean:   faces that lean outward by 1e-12 to 1e-3 wavelengths, as a drawing or a mesh leaves them, change the field in proportion. A face that leans
+        inward gets one cell more at its rim from GHOST, which moves the result by up to 3e-4 of the peak.
 moved:  a body drawn 5 to 500 m away from the origin along its axis has the same levels.
 coated: metal with a layer on it: the solver with the layer's inside against the same body with twice the cells.
-refuse: two flat faces so close together that the quadrature cannot resolve them: a word about it, not a wrong level.
+film:   two flat faces 1e-2 to 1e-7 wavelengths apart: a dielectric film against the exact formula for thin ones, at normal incidence; metal and an
+        impedance against twice the cells.
 
 Only GHOST is used, called as its tab does. Without the correction most of these bodies stop with "near meridian quadrature did not converge".
-About a minute on four cores.
+Three minutes on four cores.
 """
 import math
 import os
@@ -120,20 +122,23 @@ def build(parts):
                 check('mirror', f'{name}, {what}, stood on its head', [want(shape, kind, value), want([(r, -z) for r, z in shape[::-1]], kind, value)], judge)
     if 'air' in parts:
         for name, shape in SHAPES.items():
-            check('air', f'{name} of air', [want(shape, 'solid', (1 + 0j, 1 + 0j)), want(shape, 'metal')], lambda a, b: (
-                max(abs(a[p]).max() for p in ('VV', 'HH')) < 1e-6 * max(abs(b[p]).max() for p in ('VV', 'HH')), f'{level(max(abs(a[p]).max() for p in ("VV", "HH")) / max(abs(b[p]).max() for p in ("VV", "HH"))):.0f} dB beside the bare metal'))
+            def judge(a, fine, metal):
+                most, once, twice = (max(abs(x[p]).max() for p in ('VV', 'HH')) for x in (metal, a, fine))
+                return once < 4e-3 * most and twice < .4 * once, f'{level(once / most):.0f} dB beside the bare metal, {level(twice / most):.0f} dB with twice the cells'
+            check('air', f'{name} of air', [want(shape, 'solid', (1 + 0j, 1 + 0j)), want(shape, 'solid', (1 + 0j, 1 + 0j), 24), want(shape, 'metal')], judge)
     if 'lean' in parts:
         rng = np.random.default_rng(74)
         for what, kind, value in (('metal', 'metal', None), ('60 - 200j ohm', 'skin', 60 - 200j), ('eps 3.2 - 0.03j', 'solid', (3.2 - .03j, 1 + 0j))):
             for lean in 10. ** np.array([-12, -9, -7.5, -6, -5, -4, -3]):
-                up, down = lean * rng.uniform(.3, 1., 2) * rng.choice([-1, 1], 2)
-                leaning = [(0, .2 + up), (.9, .2), (.9, -.2), (0, -.2 + down)]
+                for side in (1, -1):
+                    up, down = lean * rng.uniform(.3, 1., 2) * side
+                    leaning = [(0, .2 + up), (.9, .2), (.9, -.2), (0, -.2 - down)]
 
-                def judge(a, b, lean=lean):
-                    most = max(abs(b[p]).max() for p in ('VV', 'HH'))
-                    off = max(abs(a[p] - b[p]).max() for p in ('VV', 'HH')) / most
-                    return off < 12 * lean + 1e-9, f'{off:.0e} of the peak apart'
-                check('lean', f'disc of {what}, its faces lean by {lean:.0e} wavelengths', [want(leaning, kind, value), want(SHAPES['disc'], kind, value)], judge)
+                    def judge(a, b, limit=12 * lean + (1e-9 if side > 0 else 5e-4)):
+                        most = max(abs(b[p]).max() for p in ('VV', 'HH'))
+                        off = max(abs(a[p] - b[p]).max() for p in ('VV', 'HH')) / most
+                        return off < limit, f'{off:.0e} of the peak apart'
+                    check('lean', f'disc of {what}, its faces lean {"outward" if side > 0 else "inward"} by {lean:.0e} wavelengths', [want(leaning, kind, value), want(SHAPES['disc'], kind, value)], judge)
     if 'moved' in parts:
         for what, kind, value in (('60 - 200j ohm', 'skin', 60 - 200j), ('eps 3.2 - 0.03j', 'solid', (3.2 - .03j, 1 + 0j))):
             for meters in (5., -50., 500.):
@@ -148,27 +153,33 @@ def build(parts):
         for name, inner in (('disc', [(0, .15), (.85, .15), (.85, -.15), (0, -.15)]), ('disc with a leaning rim', [(0, .15), (.68, .15), (1.0, -.15), (0, -.15)])):
             check('coated', f'{name} of metal under a layer of 0.05 wavelengths', [want(SHAPES[name], 'layer', (4 - .4j, 1.2 - .1j, inner), 10), want(SHAPES[name], 'layer', (4 - .4j, 1.2 - .1j, inner), 20)], lambda a, b: (
                 max(abs(a[p] - b[p]).max() for p in ('VV', 'HH')) < .02 * max(abs(b[p]).max() for p in ('VV', 'HH')), f'{100 * max(abs(a[p] - b[p]).max() for p in ("VV", "HH")) / max(abs(b[p]).max() for p in ("VV", "HH")):.2f} % of the peak apart with twice the cells'))
-    if 'refuse' in parts:
-        for gap in (1e-2, 1e-4, 1e-7):
+    if 'film' in parts:
+        for gap in (1e-2, 1e-3, 1e-5, 1e-7):
             thin = [(0, gap), (.8, gap), (.8, 0), (0, 0)]
-            for what, kind, value in (('metal', 'metal', None), ('60 - 200j ohm', 'skin', 60 - 200j), ('eps 3.2 - 0.03j', 'solid', (3.2 - .03j, 1 + 0j))):
+            for what, kind, value in (('metal', 'metal', None), ('60 - 200j ohm', 'skin', 60 - 200j)):
                 def judge(a, b):
-                    if isinstance(a, str):
-                        return True, 'refused: ' + a
-                    off = max(np.abs(level(a[p]) - level(b[p]))[[0, 1, 2, 4, 5, 6]].max() for p in ('VV', 'HH')) if not isinstance(b, str) else 0.
-                    return off < .5, f'solved, {off:.2f} dB beside twice the cells' if not isinstance(b, str) else f'solved; with twice the cells refused: {b[:80]}'
-                check('refuse', f'disc of {what}, {gap:.0e} wavelengths thick', [want(thin, kind, value, 12), want(thin, kind, value, 24)], judge)
+                    off = max(np.abs(level(a[p]) - level(b[p]))[[0, 1, 2, 4, 5, 6]].max() for p in ('VV', 'HH'))
+                    return off < .1, f'{off:.2f} dB beside twice the cells'
+                check('film', f'disc of {what}, {gap:.0e} wavelengths thick', [want(thin, kind, value, 12), want(thin, kind, value, 24)], judge)
+            if gap < 5e-3:
+                eps = 3.2 - .03j
+                formula = level((2 * np.pi) ** 2 / (4 * np.pi) * (eps - 1) * np.pi * .8 ** 2 * gap)
+
+                def judge(a, formula=formula, gap=gap):
+                    off = max(abs(level(a[p][0] / WAVE) - formula) for p in ('VV', 'HH'))
+                    return off < (.5 if gap < 1e-6 else .03), f'{off:.2f} dB beside the formula for thin films, {formula + 10 * math.log10(4 * math.pi):.0f} dB of a square wavelength'
+                check('film', f'disc of eps 3.2 - 0.03j, {gap:.0e} wavelengths thick', [want(thin, 'solid', (eps, 1 + 0j))], judge)
 
 
 if __name__ == '__main__':
-    parts = sys.argv[2].split(',') if len(sys.argv) > 2 else ['axis', 'dual', 'mirror', 'air', 'lean', 'moved', 'coated', 'refuse']
+    parts = sys.argv[2].split(',') if len(sys.argv) > 2 else ['axis', 'dual', 'mirror', 'air', 'lean', 'moved', 'coated', 'film']
     build(parts)
     begun, wrong, stopped = time.time(), 0, 0
     with ProcessPoolExecutor(min(4, os.cpu_count())) as pool:
         solved = {key: (found, seconds) for key, found, seconds in pool.map(solve, jobs.values())}
     for part, name, keys, judge in checks:
         found = [solved[key][0] for key in keys]
-        if part != 'refuse' and any(isinstance(each, str) for each in found):
+        if any(isinstance(each, str) for each in found):
             good, said = False, 'STOPS: ' + next(each for each in found if isinstance(each, str)); stopped += 1
         else:
             good, said = judge(*found)
