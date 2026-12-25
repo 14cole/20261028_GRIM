@@ -27,6 +27,19 @@ Each row is a certified run as GHOST's window makes it: quadratic elements, a ch
 
 Without the compiled libraries, or with `GHOST_2D_FMM=0`, Compressed works as before, and Automatic keeps Dense up to 10,000 unknowns.
 
+## On Windows
+
+The same runs on one of GitHub's Windows machines, also with four cores:
+
+| Body | Unknowns | Dense | FMM | Time | Memory | Difference |
+|---|---|---|---|---|---|---|
+| metal body, 10 GHz | 3,564 | 17 s, 763 MiB | **22 s, 317 MiB** | 1.31 | 0.42 | 1e-12 |
+| coated airfoil, 4 GHz | 5,146 | 26 s, 1,195 MiB | **30 s, 448 MiB** | 1.12 | 0.37 | 9e-13 |
+| metal body, 16 GHz | 5,160 | 32 s, 1,468 MiB | **39 s, 492 MiB** | 1.24 | 0.34 | 1e-12 |
+| metal duct, 12 GHz | 5,646 | 37 s, 1,729 MiB | **41 s, 480 MiB** | 1.11 | 0.28 | 2e-11 |
+| dielectric body, 8 GHz | 6,360 | 38 s, 1,475 MiB | **36 s, 462 MiB** | 0.94 | 0.31 | 4e-12 |
+| coated airfoil, 8 GHz | 9,088 | 73 s, 3,275 MiB | **56 s, 839 MiB** | 0.76 | 0.26 | 7e-13 |
+
 ## Repeat it
 
 From `tools/GHOST`, on an idle computer (about half an hour):
