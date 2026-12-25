@@ -1,8 +1,8 @@
 """Several ISAR images or Waterfalls side by side, with names that the submission didn't use: do titles, labels and numbers stay apart, and is all else as before?
 
-    ../UPD-024_to_028/run.sh CHECKOUT ../UPD-066/several_panels.py [apart,after,report,memory [FOLDER FOR PICTURES]]
+    ../UPD-024_to_028/run.sh CHECKOUT ../UPD-066/several_panels.py [apart,after,report,memory [FOLDER FOR PICTURES [PLOT,PLOT]]]
 
-apart:  2 to 8 panels in four window sizes, plotted at one size and then resized, Waterfalls also with both cuts, with one color bar and with one for each. Looked at: titles,
+apart:  2 to 8 panels (isar_image, az_vs_range, waterfall) in five window sizes, plotted at one size and then resized, Waterfalls also with both cuts, with one color bar and with one for each. Looked at: titles,
         labels and numbers that meet each other, an image or the edge, the smallest letters, the lowest image, drawings for one update of the window, and whether anything
         moves when the plot is drawn again.
 after:  one ISAR image and three other plots after five images, against the same plots in a new window, pixel by pixel. The color scale is set anew before each plot, because
@@ -31,6 +31,7 @@ if len(sys.argv) > 1 and Path(sys.argv[1]).is_dir():                # the Window
     del sys.argv[1]
 parts = sys.argv[1].split(',') if len(sys.argv) > 1 else ['apart', 'after', 'report', 'memory']
 pictures = Path(sys.argv[2]) if len(sys.argv) > 2 else None
+PLOTS = sys.argv[3].split(',') if len(sys.argv) > 3 else ['isar_image', 'az_vs_range', 'waterfall']
 NAMES = ['box', 'Fuselage section aft of frame 23, coated, run 7', 'calibrated_range_data_2026-11-30T14-05_target_A17_rev3', 'WWWW WWWWWW WWWWW WWWWWWWW WWWWWW',
          'Flügel links, Öffnung – Messung № 3 (kalt)', 'price $5, second try', ' '.join(f'word{n}' for n in range(24)), 'iiii']
 SIZES = [(1280, 673), (1163, 673), (1280, 600), (1550, 900), (1920, 1010)]
@@ -73,7 +74,7 @@ def plot(window, tab, name, rows):
     if name in ('azimuth_rect', 'compare'):
         window.list_freq.select_rows([0], clear=True)
     getattr(window, f'_plot_{name}')()
-    count = len(rows) if tab == 'isar' and name == 'isar_image' or name == 'waterfall' else 1
+    count = len(rows) if name in ('isar_image', 'az_vs_range', 'waterfall') else 1
     for _ in range(40):                                 # an ISAR image comes a moment later
         settle(window, .25)
         if window.last_plot_mode == name and (name == 'azimuth_rect' or len(window.plot_axes or [0]) == count):
@@ -96,8 +97,9 @@ def look(window):
     titles = [(axes, axes.title, place(axes.title)) for axes in figure.axes if axes.get_title()]
     unders = [(axes, axes.xaxis.label, place(axes.xaxis.label)) for axes in figure.axes if axes.get_xlabel()]
     sides = [(axes, axes.yaxis.label, place(axes.yaxis.label)) for axes in figure.axes if axes.get_ylabel()]
-    numbers = [(axes, label, place(label)) for axes in figure.axes for axis in (axes.xaxis, axes.yaxis) if axis.get_visible() for label in axis.get_ticklabels() if label.get_visible() and label.get_text()
-               and axes.bbox.x0 - 60 * canvas.device_pixel_ratio < place(label).x1 and place(label).x0 < axes.bbox.x1 + 60 * canvas.device_pixel_ratio]
+    # Only what is drawn: an axis also has labels for numbers beyond its limits.
+    numbers = [(axes, label, place(label)) for axes in figure.axes for axis in (axes.xaxis, axes.yaxis) if axis.get_visible()
+               for tick in axis._update_ticks() for label in (tick.label1, tick.label2) if label.get_visible() and label.get_text()]
     for kind, some in (('title', titles), ('label below', unders), ('label at the side', sides)):
         for number, (axes, text, box) in enumerate(some):
             points.append(text.get_fontsize())
@@ -114,7 +116,9 @@ def look(window):
 
 if 'apart' in parts:
     window, started, looks, worst = filled(), time.time(), 0, {}
-    cases = [('isar', 'isar_image', n, None) for n in (2, 3, 4, 5, 8)] + [('plotting', 'waterfall', n, cuts) for n in (2, 3, 5, 8) for cuts in (False, True)]
+    cases = [('isar', name, n, None) for name in ('isar_image', 'az_vs_range') for n in (2, 3, 4, 5, 8)] + [
+        ('plotting', 'waterfall', n, cuts) for n in (2, 3, 5, 8) for cuts in (False, True)]
+    cases = [case for case in cases if case[1] in PLOTS]
     for tab, name, count, cuts in cases:
         for shared in ((True, False) if count in (3, 5) else (True,)):
             window.resize(*SIZES[0])
@@ -141,7 +145,7 @@ if 'apart' in parts:
                 line.append(f'{size[0]}x{size[1]} {points:.1f} pt, image {height:.0f} high, {drawings[0] / 3:.0f} drawing{"s" * (drawings[0] > 3)} {1e3 * took:.0f} ms')
                 for what, (deep, text) in faults.items():
                     worst.setdefault(what, []).append((deep, f'{name} {count}{", cuts" if cuts else ""}{"" if shared else ", own scales"} at {size[0]}x{size[1]}: {text}'))
-                if pictures and size in (SIZES[0], SIZES[1]):
+                if pictures and (size in (SIZES[0], SIZES[3]) or faults):
                     pictures.mkdir(exist_ok=True)
                     window.grab().save(str(pictures / f'{name}_{count}{"_cuts" if cuts else ""}{"" if shared else "_own"}_{size[0]}.png'))
             print(f'      {name} of {count}{", both cuts" if cuts else ""}{"" if shared else ", own scales"}: ' + '; '.join(line), flush=True)
@@ -176,7 +180,9 @@ if 'after' in parts:
 
 if 'report' in parts:
     window = filled()
-    for tab, name in (('isar', 'isar_image'), ('plotting', 'waterfall')):
+    for tab, name in (('isar', 'isar_image'), ('isar', 'az_vs_range'), ('plotting', 'waterfall')):
+        if name not in PLOTS:
+            continue
         plot(window, tab, name, (6, 1, 2))
         shots = []
         for size in ((1550, 900), (1163, 673)):
@@ -192,7 +198,7 @@ if 'report' in parts:
 
 if 'memory' in parts:
     window = filled()
-    for tab, name, other in (('isar', 'isar_image', 'isar_image'), ('plotting', 'waterfall', 'azimuth_rect')):
+    for tab, name, other in (('isar', 'isar_image', 'isar_image'), ('isar', 'az_vs_range', 'az_vs_range'), ('plotting', 'waterfall', 'azimuth_rect')):
         plot(window, tab, name, range(5))
         # One of them, the last, is still known through its color bar with UPD-066: a few megabytes, until the next plot with several panels.
         held = [weakref.ref(artist) for axes in window.plot_axes for artist in [*axes.images, *axes.collections]]

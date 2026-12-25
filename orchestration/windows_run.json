@@ -2,22 +2,40 @@
  "suite": {
   "include": [
    {
-    "version": "UPD-066,UPD-042,UPD-043,UPD-045,UPD-053,UPD-057,UPD-058,UPD-059,UPD-060,UPD-061,UPD-065,UPD-063+UPD-063/windows_tests.diff",
-    "part": "tests",
-    "only": "test_assembly_mesh,test_po_solver"
+    "version": "UPD-066,UPD-067",
+    "part": "tests"
    },
    {
-    "version": "UPD-066",
+    "version": "UPD-066,UPD-067",
+    "part": "probes"
+   },
+   {
+    "version": "UPD-066,UPD-067,UPD-042,UPD-043,UPD-045,UPD-053,UPD-057,UPD-058,UPD-059,UPD-060,UPD-061,UPD-065,UPD-063,UPD-068+UPD-063/windows_tests.diff",
+    "part": "tests"
+   },
+   {
+    "version": "UPD-066,UPD-067,UPD-042,UPD-043,UPD-045,UPD-053,UPD-057,UPD-058,UPD-059,UPD-060,UPD-061,UPD-065,UPD-063,UPD-068+UPD-063/windows_tests.diff",
+    "part": "probes"
+   },
+   {
+    "version": "UPD-069",
+    "part": "tests"
+   },
+   {
+    "version": "UPD-069",
     "part": "probes"
    }
   ]
  },
  "ghost": {
-  "version": []
+  "version": [
+   "UPD-069"
+  ]
  },
  "random": {
   "version": [
-   "UPD-066"
+   "UPD-066,UPD-067",
+   "UPD-066,UPD-067,UPD-042,UPD-043,UPD-045,UPD-053,UPD-057,UPD-058,UPD-059,UPD-060,UPD-061,UPD-065,UPD-063,UPD-068"
   ],
   "seed": [
    1,
@@ -26,16 +44,36 @@
  },
  "scripts": [
   {
-   "version": "UPD-066,UPD-042,UPD-043,UPD-045,UPD-053,UPD-057,UPD-058,UPD-059,UPD-060,UPD-061,UPD-065,UPD-063",
-   "script": "UPD-063/tab_faults.py"
-  },
-  {
-   "version": "UPD-066,UPD-042,UPD-043,UPD-045,UPD-053,UPD-057,UPD-058,UPD-059,UPD-060,UPD-061,UPD-065,UPD-063",
-   "script": "UPD-061/facet_files.py"
-  },
-  {
-   "version": "UPD-066",
+   "version": "UPD-066,UPD-067",
    "script": "UPD-066/several_panels.py"
+  },
+  {
+   "version": "UPD-066,UPD-067",
+   "script": "UPD-067/report_numbers.py"
+  },
+  {
+   "version": "UPD-066,UPD-067",
+   "script": "UPD-062/on_windows.py"
+  },
+  {
+   "version": "UPD-066,UPD-067,UPD-042,UPD-043,UPD-045,UPD-053,UPD-057,UPD-058,UPD-059,UPD-060,UPD-061,UPD-065,UPD-063,UPD-068",
+   "script": "UPD-063/on_windows.py"
+  },
+  {
+   "version": "UPD-066,UPD-067,UPD-042,UPD-043,UPD-045,UPD-053,UPD-057,UPD-058,UPD-059,UPD-060,UPD-061,UPD-065,UPD-063,UPD-068",
+   "script": "UPD-063/on_windows_150.py"
+  },
+  {
+   "version": "UPD-066,UPD-067,UPD-042,UPD-043,UPD-045,UPD-053,UPD-057,UPD-058,UPD-059,UPD-060,UPD-061,UPD-065,UPD-063,UPD-068",
+   "script": "UPD-068/on_windows.py"
+  },
+  {
+   "version": "UPD-066,UPD-067,UPD-042,UPD-043,UPD-045,UPD-053,UPD-057,UPD-058,UPD-059,UPD-060,UPD-061,UPD-065,UPD-063,UPD-068",
+   "script": "UPD-061/exodus_files.py"
+  },
+  {
+   "version": "UPD-066,UPD-067,UPD-042,UPD-043,UPD-045,UPD-053,UPD-057,UPD-058,UPD-059,UPD-060,UPD-061,UPD-065,UPD-063,UPD-068",
+   "script": "UPD-061/facet_files.py"
   }
  ]
 }
