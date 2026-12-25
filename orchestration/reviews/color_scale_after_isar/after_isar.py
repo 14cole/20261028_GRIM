@@ -3,8 +3,9 @@
     ../UPD-024_to_028/run.sh CHECKOUT ../color_scale_after_isar/after_isar.py [PLOT [called]]
 
 Each plot is drawn, then an ISAR image, then the plot again, then the image again. Nobody touches the color limits: the scales of the first and the second
-time must be the same. Then the same with limits that the user typed: these hold for every plot of the same page.
-With `called` the script calls GRIM's functions and stays on one page, in place of the page's button.
+time must be the same. Then the same with limits that the user typed after the first plot: these hold for the page where they were typed, because the
+pages "Plots" and "ISAR" have color boxes of their own. With `called` the script calls GRIM's functions and stays on one page, in place of the button of
+the right page. No button does that, so its faults are none that a user can meet.
 """
 import os
 import sys
@@ -46,6 +47,8 @@ for typed in (None, (-25., 5.)):
     for kind, name in PLOTS.items():
         if CHOSEN and kind not in CHOSEN:
             continue
+        if not CALLED and kind == 'range_freq':
+            continue                                                    # no page has a button for it
         window = open_window(1550, 900)
         for label, factor in (('one', 1.), ('two', 1.3)):
             add(window, RcsGrid(az, [0.], fr, ['HH'], units=UNITS, rcs=factor * noise), label)
@@ -69,7 +72,7 @@ for typed in (None, (-25., 5.)):
         if kind == 'delta_map':
             choose_rows(window, 0); [listing.selectAll() for listing in (window.list_az, window.list_freq, window.list_pol, window.list_elev)]
         again = draw(window, 'isar_image')
-        right = np.allclose(first, second, atol=.011) and np.allclose(image, again, atol=.011) and (not typed or np.allclose(image, typed))
+        right = np.allclose(first, second, atol=.011) and np.allclose(image, again, atol=.011) and (not typed or np.allclose(image, typed) == (CALLED or kind == 'az_vs_range'))
         wrong += not right
         print(f'{"right" if right else "WRONG"} {name}{", limits typed" if typed else ""}: first {first}, after an ISAR image {second}; image {image}, again {again}; boxes {boxes}', flush=True)
         window.hide()

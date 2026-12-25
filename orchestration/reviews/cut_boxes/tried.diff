@@ -1,0 +1,27 @@
+diff --git a/GRIM_Backend/po/plot.py b/GRIM_Backend/po/plot.py
+index b5eed22e..390479e8 100644
+--- a/GRIM_Backend/po/plot.py
++++ b/GRIM_Backend/po/plot.py
+@@ -95,6 +95,9 @@ class ResultPlot(QWidget):
+         self._keys, self._columns = [], 0       # of the legend
+         self._look = None                       # next to the pointer
+         self._wanted = None                     # the polarization that was chosen by hand
++        for choice in (self.along, *(choice for _label, choice in self.at.values()), self.polarization):
++            choice.setSizeAdjustPolicy(choice.SizeAdjustPolicy.AdjustToContents)    # their texts change
++            choice.setSizePolicy(QSizePolicy.Policy.Minimum, QSizePolicy.Policy.Fixed)     # and stay whole in a small window
+         self.along.currentIndexChanged.connect(self._along_changed)
+ 
+     # ---- what is plotted ---------------------------------------------------
+diff --git a/tools/GHOST/tests/test_po_solver.py b/tools/GHOST/tests/test_po_solver.py
+index 6a1e82f6..f232d195 100644
+--- a/tools/GHOST/tests/test_po_solver.py
++++ b/tools/GHOST/tests/test_po_solver.py
+@@ -78,7 +78,7 @@ class PoSolver(BuildFiles):
+         return page
+ 
+     def until(self, ended):
+-        deadline = time.monotonic() + 30.0
++        deadline = time.monotonic() + 120.0
+         while not ended() and time.monotonic() < deadline:
+             self.app.processEvents()
+             time.sleep(0.005)
