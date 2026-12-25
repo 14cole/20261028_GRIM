@@ -832,11 +832,19 @@ class EstimateAdvice(unittest.TestCase):
                          ["a few seconds", "30 seconds", "90 seconds", "2 minutes", "58 minutes",
                           "1.7 hours", "10 hours", "1,111 hours"])
         shape = estimate_advice.shape_of(box())
-        speed = estimate_advice.measured_speed(shape)
-        self.assertGreater(speed.look, 0.0)
-        self.assertGreater(speed.seconds(400, 9), speed.seconds(200, 9))
-        coated = estimate_advice.measured_speed(shape, coated=True)
-        self.assertGreater(coated.seconds(200, 200), speed.seconds(200, 200))
+        self.assertGreater(estimate_advice.measured_speed(shape).seconds(400, 9), 0.0)
+        # By a clock that only the looks move. A coated one takes three times as long here.
+        now = [0.0]
+
+        def fields(directions, frequencies, impedance, **_):
+            once = 2.0 + 0.1 * len(frequencies)
+            now[0] += 0.5 * len(frequencies) + len(directions) * once * (1 if impedance is None else 3)
+
+        with mock.patch.object(mesh_estimate, "MeshBody", return_value=mock.Mock(fields=fields)), \
+                mock.patch.object(estimate_advice.time, "perf_counter", lambda: now[0]):
+            for coated, look in ((False, 2.9), (True, 8.7)):
+                speed = estimate_advice.measured_speed(shape, coated=coated)
+                self.assertAlmostEqual(speed.seconds(400, 9), 9 * 0.5 + 400 * look, places=6)
         with self.assertRaises(InterruptedError):
             estimate_advice.measured_speed(shape, cancel_check=lambda: True)
         # The progress tells the time left, once it is known.
