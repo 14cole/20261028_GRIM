@@ -1288,6 +1288,18 @@
       "base": "0647eefb5d40ff4eb923150fca8be23fbe89d9ae",
       "merge": "2de8f64adfd8553de23e7895717f557c9ac3aee1",
       "merged_on": "2026-12-25"
+    },
+    {
+      "id": "UPD-089",
+      "area": "Assembly",
+      "session": "Assembly tab, session_01YC27BxKCvi7dcKHknP4FtY",
+      "title": "PO Solver tab: no box cuts its text",
+      "branch": "claude/youthful-gates-63eksi",
+      "sha": "e5da8a7122fbe0e27f7668ec60e6063bf6bb3cc7",
+      "state": "Submitted",
+      "next": "Checks",
+      "comment": 8077075980,
+      "base": "0647eefb5d40ff4eb923150fca8be23fbe89d9ae"
     }
   ],
   "waiting": [
@@ -1442,7 +1454,8 @@
     8074467315,
     8076024798,
     8076038364,
-    8076271029
+    8076271029,
+    8077075980
   ],
   "owner_decisions": [
     "UPD-002: FREDDY refuses oblique TE through a magnetic directional layer and explains why (2026-12-23).",

@@ -2,31 +2,33 @@
  "suite": {
   "include": [
    {
-    "version": "UPD-087,UPD-088",
+    "version": "UPD-089",
     "part": "tests"
    },
    {
-    "version": "UPD-087,UPD-088",
+    "version": "UPD-089",
     "part": "probes"
    }
   ]
  },
  "ghost": {
-  "version": []
+  "version": [
+   "UPD-089"
+  ]
  },
  "random": {
   "version": [
-   "UPD-087,UPD-088"
+   "UPD-089"
   ],
   "seed": [
-   881,
-   882
+   891,
+   892
   ]
  },
  "scripts": [
   {
-   "version": "UPD-088",
-   "script": "toolbar_icons/look.py"
+   "version": "UPD-089",
+   "script": "cut_boxes/on_windows.py"
   }
  ]
 }
