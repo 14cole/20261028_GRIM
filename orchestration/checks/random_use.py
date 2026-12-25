@@ -2,7 +2,8 @@
 
     python random_use.py CHECKOUT OUT [SEED] [SECONDS] [TAB]
 
-Buttons, lists, combo boxes, number fields, menus, plots and dialogs of every tab, with small real files. Errors
+Buttons, lists, combo boxes, number fields, menus, plots and dialogs of every tab, with small real files. The window also changes its size
+and goes from one simulated monitor to another with a different scaling. Errors
 are grouped by the line of GRIM that raised them, each with the last actions before it. An error that appears
 here need not come from a submitted update, so run the same on main as well. Not part of run.py, because two runs
 never do the same: jobs end at different moments. With TAB, such as "PO Solver", it stays on this tab.
@@ -12,6 +13,7 @@ background thread collect Python's garbage, that often: what the collector must 
 """
 import collections
 import fnmatch
+import json
 import os
 import random
 import re
@@ -41,6 +43,10 @@ seconds = float(sys.argv[4]) if len(sys.argv) > 4 else 60.
 only = sys.argv[5] if len(sys.argv) > 5 else ''
 rng = random.Random(seed)
 p = Probe(f'random_{seed}', paths=('tools/GHOST',), limit=seconds * 2 + 90)
+if os.environ['QT_QPA_PLATFORM'] == 'offscreen':        # three monitors of different scaling, as Windows reports them; the working folder is p.work now
+    monitors = [dict(name=f'{percent} percent', x=2000 * k, y=0, width=1900, height=1100, logicalDpi=.96 * percent, logicalBaseDpi=96, dpr=1) for k, percent in enumerate((100, 150, 200))]
+    (p.work / 'monitors.json').write_text(json.dumps(dict(synchronousWindowSystemEvents=True, screens=monitors)))
+    os.environ['QT_QPA_PLATFORM'] = 'offscreen:configfile=monitors.json'
 w = p.window()
 
 from PySide6 import QtCore, QtGui, QtWidgets
@@ -358,6 +364,36 @@ def key(root):
     QTest.keyClick(app.focusWidget() or w, keys)
 
 
+def monitor(root):
+    """Drags the window to another monitor, whose scaling is another one."""
+    others = [screen for screen in app.screens() if screen is not w.screen()]
+    if others:
+        one = rng.choice(others)
+        note(f'monitor: {one.name()}')
+        w.windowHandle().setScreen(one)
+        w.move(one.geometry().topLeft() + QtCore.QPoint(20, 20))
+
+
+def size(root):
+    note(f'size: {(new := (rng.randint(700, 1800), rng.randint(450, 1000)))[0]} x {new[1]}')
+    w.resize(*new)
+
+
+def bar(root):
+    """An entry of the menu bar, such as another theme."""
+    entries, menus = [], [action.menu() for action in w.menuBar().actions() if action.menu()]
+    while menus:
+        for action in menus.pop().actions():
+            if action.menu():
+                menus.append(action.menu())
+            elif action.isEnabled() and action.isVisible() and not action.isSeparator() and action.text().replace('&', '').strip().lower() not in NEVER:
+                entries.append(action)
+    if entries:
+        one = rng.choice(entries)
+        note(f'menu bar: {one.text()}')
+        one.trigger()
+
+
 def solve(root):
     """Only on the PO Solver tab: a mesh and looks that are right, then Solve. The random texts alone hardly ever lead to a run."""
     page, mesh = w.po_solver.workspace, rng.choice([x for x in data if x.name in ('box.stl', 'long box.stl', 'blocks.exo')])
@@ -374,8 +410,9 @@ def solve(root):
 
 
 def act(root):
-    rng.choices((press, pick, rows, number, words, plot, tab, drop, key, solve), (
-        30, 12, 26, 8, 8 if not only else 16, 10, 4 if root is w and not only else 0, 2 if root is w else 0, 3, 12 if root is w and only.startswith('PO') else 0))[0](root)
+    window = root is w                      # the others only make sense for GRIM's own window
+    rng.choices((press, pick, rows, number, words, plot, tab, drop, key, solve, monitor, size, bar), (
+        30, 12, 26, 8, 8 if not only else 16, 10, 4 * (window and not only), 2 * window, 3, 12 * (window and only.startswith('PO')), .7 * window, .7 * window, 2 * window))[0](root)
 
 
 main_tabs = w.main_tabs
