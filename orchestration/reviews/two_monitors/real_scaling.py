@@ -5,6 +5,9 @@
 On Windows this changes the resolution and the scaling of the real display, so it is only for a machine that nobody works on. It puts both back at the end. On other
 systems it takes monitors that Qt simulates. After each change every tab must be as sharp as in a GRIM that was started with this scaling: each plot has as many
 pixels as its place on the screen, and the pictures of the tabs are the same. Pictures that differ are printed as base64, half as large.
+
+The changes arrive while GRIM's event loop runs, as in real use, or while a dialog is open ("d" after the scaling). That matters: PySide6 only reports an error in a
+Python function that the event loop calls. When Python code made Qt call it, the error goes back to that code, and with Python 3.11 this can end the program.
 """
 import base64
 import ctypes
@@ -74,15 +77,17 @@ if sys.argv[1] == '--scale':
 if not os.environ.get('SCALING'):
     print(subprocess.run([sys.executable, '-c', 'import sys, PySide6; print("Python", sys.version.split()[0], "PySide6", PySide6.__version__)'], capture_output=True, text=True).stdout.strip(), flush=True)
     before, there = 100, (150, 200)
+    wide = 9999
     if REAL:
-        print('resolution:', largest_resolution(), flush=True)
+        print('resolution:', best := largest_resolution(), flush=True)
+        wide = int(best.split()[0])
         time.sleep(3)
         before, most, change = display()
         print(f'scaling now {before} percent, at most {most} percent', flush=True)
-        there = tuple(x for x in (125, 150, 175, 200) if x <= most)[-2:]
+        there = tuple(x for x in (125, 150, 175, 200) if x <= most and 12.4 * x <= wide)[-2:]
     wrong, pictures = 0, Path(tempfile.mkdtemp())
     try:
-        for title, plan in (*((f'started at {x} percent', [x]) for x in there), ('changed while open', [100, *there, 100, there[0]])):
+        for title, plan in (*((f'started at {x} percent', [x]) for x in there), ('changed while open', [100, *there, 100, f'{there[0]}d', '100d', f'{there[1]}d'])):
             if REAL:
                 print(f'set to {plan[0]} percent:', display()[2](plan[0]), flush=True)
                 time.sleep(3)
@@ -100,7 +105,7 @@ if not os.environ.get('SCALING'):
 
 os.environ.setdefault('MPLBACKEND', 'Agg')
 sys.path[:0] = [str(Path(__file__).resolve().parents[2] / 'checks')]
-pictures, plan = Path(sys.argv[2]), [int(x) for x in sys.argv[3:]]
+pictures, plan = Path(sys.argv[2]), [(int(x.rstrip('d')), x.endswith('d')) for x in sys.argv[3:]]
 sys.argv[1:] = [sys.argv[1], tempfile.mkdtemp()]
 from probe_kit import Probe
 
@@ -108,8 +113,8 @@ p = Probe('scaling', paths=('tools/GHOST', 'tools/FREDDY'), limit=400)
 if REAL:
     os.environ['QT_QPA_PLATFORM'] = 'windows'
 else:
-    screens = [dict(name=str(x), x=2400 * k, y=0, width=2400, height=1500, logicalDpi=.96 * x, logicalBaseDpi=96, dpr=1) for k, x in enumerate(dict.fromkeys(plan))]
-    (p.work / 'screens.json').write_text(json.dumps(dict(synchronousWindowSystemEvents=True, screens=screens)))
+    screens = [dict(name=str(x), x=2400 * k, y=0, width=2400, height=1500, logicalDpi=.96 * x, logicalBaseDpi=96, dpr=1) for k, x in enumerate(dict.fromkeys(x for x, _ in plan))]
+    (p.work / 'screens.json').write_text(json.dumps(dict(synchronousWindowSystemEvents=False, screens=screens)))
     os.environ['QT_QPA_PLATFORM'] = 'offscreen:configfile=screens.json'
 app = p.app()
 from PySide6 import QtCore, QtGui, QtWidgets
@@ -117,24 +122,23 @@ from PySide6 import QtCore, QtGui, QtWidgets
 said, wrong = [], 0
 sys.excepthook = lambda kind, error, trace: said.append(f'{kind.__name__}: {error}')
 w = p.window()
-ROOM = QtCore.QSize(1180, 680)             # every tab fits, also on a display of 1920 x 1080 at 150 percent
+ROOM = QtCore.QSize(1240, 680)             # every tab fits, also on a display of 1920 x 1080 at 150 percent
 
 
 def settle(seconds=.6):
-    end = time.monotonic() + seconds
-    while time.monotonic() < end:
-        app.processEvents()
-        time.sleep(.01)
+    QtCore.QTimer.singleShot(int(1000 * seconds), app.exit)         # quit() would close the window
+    app.exec()
 
 
-def change(percent):
+def change(percent, dialog):
     global wrong
     if REAL:
-        helper = subprocess.Popen([sys.executable, __file__, '--scale', str(percent)], stdout=subprocess.PIPE, text=True)
-        end = time.monotonic() + 30
-        while (helper.poll() is None or abs(w.devicePixelRatioF() - percent / 100) > .01) and time.monotonic() < end:
-            app.processEvents()
-            time.sleep(.01)
+        helper, end = subprocess.Popen([sys.executable, __file__, '--scale', str(percent)], stdout=subprocess.PIPE, text=True), time.monotonic() + 30
+        shown, poll = QtWidgets.QDialog(w), QtCore.QTimer()
+        poll.timeout.connect(lambda: (shown.accept() if dialog else app.exit()) if time.monotonic() > end or helper.poll() is not None and abs(w.devicePixelRatioF() - percent / 100) < .01 else None)
+        poll.start(50)
+        shown.exec() if dialog else app.exec()
+        poll.stop()
         answer = helper.communicate()[0].strip()
     else:
         there = next(s for s in app.screens() if s.name() == str(percent))
@@ -144,7 +148,7 @@ def change(percent):
     settle(1.)
     reached = abs(w.devicePixelRatioF() - percent / 100) < .01
     wrong += not reached
-    print(f'{"right" if reached else "WRONG"}: display set to {percent} percent ({answer}), the window has {w.devicePixelRatioF():g}, the size {w.width()} x {w.height()}, Python errors so far {len(said)}', flush=True)
+    print(f'{"right" if reached else "WRONG"}: display set to {percent} percent{" with a dialog open" if dialog else ""} ({answer}), the window has {w.devicePixelRatioF():g}, the size {w.width()} x {w.height()}, Python errors so far {len(said)}', flush=True)
 
 
 def look(first):
@@ -189,6 +193,8 @@ def look(first):
                         store.open(QtCore.QIODevice.OpenModeFlag.WriteOnly)
                         picture.scaledToWidth(picture.width() // 2, QtCore.Qt.TransformationMode.SmoothTransformation).save(store, 'PNG')
                         print(f'PICTURE {name} {which} ' + base64.b64encode(bytes(store.data())).decode(), flush=True)
+        if not w.isVisible():
+            bad.append('the window is closed')
         wrong += bool(bad)
         print(f'   {"WRONG" if bad else "right"} {name} at {ratio:g}: {len(plots)} plots{told}' + ''.join(f'\n      {x}' for x in bad), flush=True)
 
@@ -198,9 +204,9 @@ for tab in range(w.main_tabs.count()):     # the window takes the room that the 
     w.main_tabs.setCurrentIndex(tab)
     settle(.3)
 look(first=len(plan) == 1)
-for percent in plan[1:]:
-    change(percent)
+for percent, dialog in plan[1:]:
+    change(percent, dialog)
     look(first=False)
-print('all done;', len(said), 'Python errors', sorted(set(said))[:3], flush=True)
+print('all done;', len(said), 'Python errors', *sorted(set(said))[:3], flush=True)
 sys.stdout.flush()
 os._exit(bool(said or wrong))

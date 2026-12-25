@@ -14,12 +14,11 @@
    "script": "two_monitors/real_scaling.py"
   },
   {
-   "version": "main",
-   "script": "two_monitors/real_scaling.py",
-   "on": "windows-2025"
+   "version": "commit:d72932c4e1e7f4188d2ea71fbcf46201b0c0065e",
+   "script": "two_monitors/real_scaling.py"
   },
   {
-   "version": "commit:d72932c4e1e7f4188d2ea71fbcf46201b0c0065e",
+   "version": "commit:279daf1d163dbdc11bf52962181ce01ad9658ca6",
    "script": "two_monitors/real_scaling.py"
   }
  ]
