@@ -42,6 +42,13 @@ from toeplitz import Row, Toeplitz
 COMPILER = native._find_compiler(os.environ.get('CC')) is not None
 
 
+def setUpModule():
+    """The study hands over to GHOST as it was before GHOST had its own FMM."""
+    switch = patch.dict(os.environ, GHOST_2D_FMM='0')
+    switch.start()
+    unittest.addModuleCleanup(switch.stop)
+
+
 def noise(rng, *shape):
     return rng.standard_normal(shape)+1j*rng.standard_normal(shape)
 
