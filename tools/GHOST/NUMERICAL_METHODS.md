@@ -1,6 +1,6 @@
 # Numerical methods and solver limits
 
-GHOST uses boundary integral equations for 2-D cross sections and bodies of revolution. The following conventions apply when interpreting complex fields, certifying a mesh, or passing a result to Line Expansion or Assembly. For run settings see [Running 2D solves](RUN_PROFILES.md) and [BoR computation and controls](BOR_PERFORMANCE.md).
+GHOST uses boundary integral equations for 2-D cross sections and bodies of revolution. The following conventions apply when interpreting complex fields, certifying a mesh, or passing a result to Assembly. For run settings see [Running 2D solves](RUN_PROFILES.md) and [BoR computation and controls](BOR_PERFORMANCE.md).
 
 ## 2D transmission
 
@@ -1056,8 +1056,8 @@ thin-layer, magnetic, dielectric, impedance and open-cavity sections, the larges
 difference was 6e-4 of the peak. `r` is the largest distance of a drawn point from
 the origin, so drawing a section far from its origin only adds looks.
 
-With a given step, as in the Line Expansion window, the solved looks are read
-linearly, and the run reports a step too coarse for the section.
+With a given step, the solved looks are read linearly, and the run reports a step
+too coarse for the section.
 
 ### Corner double bounce
 

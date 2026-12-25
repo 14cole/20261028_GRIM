@@ -53,6 +53,8 @@ class GhostWorkspace(QTabWidget):
         self.setTabToolTip(
             2, "Expand saved 2-D section .geo files along straight lines into one 3-D response."
         )
+        # Hidden for now, because it isn't used. Assembly and the PO Solver need what is behind it.
+        self.setTabVisible(self.indexOf(self.line_expansion_tab), False)
         self.geometry_tab.dirty_changed.connect(self._sync_geometry_tab_title)
         self.solver_tab.files_exported.connect(self.files_exported.emit)
         self.line_expansion_tab.files_exported.connect(self.files_exported.emit)
