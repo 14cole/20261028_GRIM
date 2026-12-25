@@ -3,6 +3,7 @@ the name of the result."""
 from __future__ import annotations
 
 import math
+import os
 from pathlib import Path
 import re
 
@@ -13,6 +14,7 @@ from PySide6.QtWidgets import (
     QToolButton, QWidget,
 )
 
+from GRIM_Backend.po.surveys import native_path
 from GRIM_Backend.ui.no_wheel import NoWheelComboBox
 
 METAL_COLOR = "#94a3b8"
@@ -69,7 +71,7 @@ class MeshChoice(QWidget):
         return self._path
 
     def set_path(self, path):
-        path = str(path).strip().strip('"')
+        path = native_path(str(path).strip().strip('"'))
         if path != self._path:
             self._path = path
             self._list()
@@ -291,7 +293,7 @@ class ResultName(QWidget):
         """Go on to a name that no file has, nor any of ``taken``."""
         name = self._typed or self._proposed
         taken, number, free = {str(each).lower() for each in self.taken()}, 1, name
-        while free and (str(path := Path(self.folder(), free + ".grim")).lower() in taken or path.exists()):
+        while free and (str(path := Path(self.folder(), free + ".grim")).lower() in taken or os.path.exists(path)):
             number += 1
             free = f"{name}_{number}"
         self.edit.setText(free)
@@ -418,6 +420,7 @@ class MaterialList(QWidget):
             if not file:                    # canceled: the line shows what it had
                 self._refresh()
                 return
+            file = native_path(file)
             self._folder = str(Path(file).parent)
         self.files[key] = file
         self._refresh()

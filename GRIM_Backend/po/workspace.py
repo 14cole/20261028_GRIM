@@ -6,6 +6,7 @@ from __future__ import annotations
 
 import json
 import math
+import os
 from pathlib import Path
 import threading
 import time
@@ -34,7 +35,7 @@ from GRIM_Backend.po.runs import (
     AXES, DONE, FAILED, RUNNING, STOPPING, WAITING, Run, RunList, is_result,
 )
 from GRIM_Backend.po.scene import LookScene
-from GRIM_Backend.po.surveys import Survey
+from GRIM_Backend.po.surveys import Survey, native_path
 from GRIM_Backend.ui.no_wheel import NoWheelComboBox
 from GRIM_Backend.ui.palette import APPLICATION_PALETTES, DEFAULT_APPLICATION_PALETTE
 
@@ -632,7 +633,7 @@ class PoSolverWorkspace(QWidget):
 
     def set_area(self, path):
         """Coat only the part of the skin that this mesh shows, or the whole body for no path."""
-        self.area = str(path)
+        self.area = native_path(path)
         self.error.hide()
         self._look_at_files()
         self._tell_the_skin()
@@ -766,7 +767,7 @@ class PoSolverWorkspace(QWidget):
         """What is entered, to be entered again."""
         return dict(mesh=self.mesh.path(), units=self.units.currentData(),
                     flip_normals=self.flip_normals.isChecked(), bounces=self.advanced.bounces(),
-                    area=self.area, materials={key: file for key, file in self.materials.files.items() if file},
+                    area=self.area, materials=dict(self._agreed),
                     looks={key: entry.entered() for key, entry in self.axes.items()})
 
     def enter(self, entries):
@@ -888,6 +889,12 @@ class PoSolverWorkspace(QWidget):
             raise ValueError(f"The name of a file cannot hold any of < > : \" | ? *. Change {output.stem}.")
         if not output.parent.is_dir():
             raise ValueError(f"The folder {output.parent} does not exist.")
+        try:
+            os.stat(output)
+        except FileNotFoundError:
+            pass
+        except OSError as exc:                  # such as a name that is too long
+            raise ValueError(f"No file can have this name ({exc.strerror}). Enter another.") from exc
         found["output_grim"] = str(output)
         return found
 

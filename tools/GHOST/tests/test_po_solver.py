@@ -2,6 +2,7 @@
 
 Skipped where GRIM or Qt is not installed beside GHOST.
 """
+import json
 import os
 from pathlib import Path
 import sys
@@ -393,6 +394,57 @@ class PoSolver(BuildFiles):
         self.assertFalse(self.drop(self.dir / "note.txt", self.dir / "other.grim"))
         self.assertFalse(page.error.isVisible())
 
+    def test_a_file_counts_once_however_it_is_written(self):
+        """On Windows Qt writes C:/folder/file, and the rest of GRIM C:\\folder\\file."""
+        page, ram = self.page, self.dir / "ram.csv"
+        ram.write_text(RAM)
+        by_qt = lambda name: f"{self.dir.as_posix()}/./{name}"
+        self.enter()
+        self.coat(by_qt("ram.csv"))
+        self.solve()
+        self.assertEqual(page.materials.materials(), {"": str(ram)})
+        self.choose(page.mesh, by_qt("box.stl"))
+        self.assertEqual((page.mesh.path(), page.mesh.choice.count()), (str(self.dir / "box.stl"), 1))
+        page.open_result(by_qt("box_po_ram.grim"))
+        self.assertEqual(self.states(), [("box_po_ram", "Done")])
+        page.set_area(by_qt("box.stl"))
+        self.assertEqual(page.area, str(self.dir / "box.stl"))
+        page.set_area("")
+        self.assertEqual(page.area, "")
+
+    def test_a_plain_mesh_has_none_of_the_coatings_before(self):
+        kept, ram = QSettings(str(self.dir / "kept.ini"), QSettings.IniFormat), self.dir / "ram.csv"
+        ram.write_text(RAM)
+        write_exodus(self.dir / "split.exo", (CORNERS - 0.5) * [0.4, 1.0, 0.2],
+                     [(1, "SHELL4", QUADS[:4]), (2, "SHELL4", np.array([QUADS[4], [4, 5, 6, 7]]))], ["hull", "nose"])
+        self.page = page = PoSolverWorkspace(settings=kept)
+        page.show()
+        self.addCleanup(page.deleteLater)
+        self.enter("split.exo")
+        self.coat(ram, "nose")
+        self.solve()
+        self.enter()
+        self.refused("The mesh has other blocks than before")       # that is said once
+        self.solve()
+        page.runs.use_button.click()
+        self.look()
+        self.assertFalse(page.area_hint.isVisible())
+        page.runs.select(page.runs.runs[0])
+        page.runs.use_button.click()
+        self.look()
+        self.assertEqual(page.materials.materials(), {"hull": None, "nose": str(ram)})
+        self.assertFalse(page.area_hint.isVisible())
+        page.runs.select(page.runs.runs[1])
+        page.runs.use_button.click()
+        self.look()
+        page.close()
+        self.page = page = PoSolverWorkspace(settings=kept)
+        page.show()
+        self.addCleanup(page.deleteLater)
+        self.look()
+        self.assertEqual((page.mesh.path(), page.area_hint.isVisible()), (str(self.dir / "box.stl"), False))
+        self.solve()
+
     def test_a_file_is_replaced_only_after_a_question(self):
         page, answer = self.page, self.answer
         self.enter()
@@ -454,6 +506,9 @@ class PoSolver(BuildFiles):
         self.enter()
         page.output.set_path(str(self.dir / "gone" / "box.grim"))
         self.refused("The folder")
+        if os.name == "posix":
+            page.output.set_path(str(self.dir / ("long" * 80 + ".grim")))
+            self.refused("No file can have this name (File name too long). Enter another.")
         page.output.set_path(str(self.dir / "taken.grim"))
         replace = os.replace
 
@@ -1122,6 +1177,12 @@ class PoSolver(BuildFiles):
         enter_samples(page.axes["azimuths_deg"], "0:360:45")
         self.solve()
         bare, coated = runs.runs
+        # The list is drawn anew at each tick, and loading a module of the solver takes a moment.
+        with mock.patch("GRIM_Backend.po.runs.load_ghost_module") as loaded:
+            for run in runs.runs:
+                runs.refresh(run)
+        loaded.assert_not_called()
+        self.assertIn("metal coated as in ram.csv", runs.table.item(1, 0).toolTip())
         colors = lambda: [line.get_color() for line in plot.figure.axes[0].lines[:-1]]
         # Two runs are drawn in one polarization, until both are asked for; each at its own azimuths.
         self.assertEqual((plot.polarization.currentText(), [run.slot for run in runs.runs]), ("VV", [0, 1]))
@@ -1330,7 +1391,7 @@ class MainWindow(BuildFiles):
         self.until(lambda: page.result and not tab.job_is_running())
         page.plotting_button.click()
         self.assertEqual(window.main_tabs.currentIndex(), 0)
-        self.assertIn(str(self.dir / "box.stl"), window._settings.value(po._REMEMBERED))
+        self.assertEqual(json.loads(window._settings.value(po._REMEMBERED))["mesh"], str(self.dir / "box.stl"))
         self.until(lambda: window.table.rowCount() == 1)
         self.until(lambda: not window._background_job_active())
         window.main_tabs.setCurrentWidget(tab)

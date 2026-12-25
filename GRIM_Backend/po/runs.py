@@ -16,7 +16,7 @@ from GRIM_Backend.assembly.model import MESH_ESTIMATE_KEY, mesh_estimate_record
 from GRIM_Backend.datasets.grid import RcsGrid
 from GRIM_Backend.integrations.ghost import load_ghost_module
 from GRIM_Backend.po.plot import RUN_COLORS
-from GRIM_Backend.po.surveys import last_saved
+from GRIM_Backend.po.surveys import last_saved, native_path
 
 # Setting of the solver, axis of a response file, name, label, what is entered at first (as on
 # the GHOST tab), and a full turn.
@@ -54,9 +54,9 @@ class Run:
     """
 
     def __init__(self, path, entries=None, settings=None):
-        self.path, self.entries, self.settings = str(path), entries, settings
+        self.path, self.entries, self.settings = native_path(path), entries, settings
         self.state, self.said, self.percent, self.started = WAITING, "", 0, 0.0
-        self.record, self.axes, self.samples, self.levels = {}, {}, {}, {}
+        self.record, self.axes, self.samples, self.levels, self._counted = {}, {}, {}, {}, ""
         self.plotted, self.slot = False, None   # the slot stands for a color
         self._saved, self._replaced = last_saved(self._files()), last_saved([self.path])
 
@@ -104,12 +104,13 @@ class Run:
         with np.errstate(divide="ignore", invalid="ignore"):
             levels = 10.0 * np.log10(np.asarray(grid.rcs_power, float))
         self.levels = {str(name).upper(): levels[..., column] for column, name in enumerate(grid.polarizations)}
+        # The list tells it at each refresh, and the module takes a moment to load.
+        self._counted = load_ghost_module("ghost_backend.assembly.mesh_estimate").what_is_counted(self.record)
         self.state, self.percent = DONE, 100
 
     def about(self):
         """What a finished run was solved with."""
-        counted = load_ghost_module("ghost_backend.assembly.mesh_estimate").what_is_counted(self.record)
-        return f"{self.record['mesh']}, {counted}"
+        return f"{self.record['mesh']}, {self._counted}"
 
     def checks(self):
         """What to check in the result of a finished run."""
