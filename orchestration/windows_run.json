@@ -1,29 +1,21 @@
 {
  "suite": {
-  "include": [
-   {
-    "version": "UPD-071,UPD-073",
-    "part": "tests"
-   },
-   {
-    "version": "UPD-071,UPD-073",
-    "part": "probes"
-   }
-  ]
+  "include": []
  },
  "ghost": {
-  "version": [
-   "UPD-071,UPD-073"
-  ]
+  "version": []
  },
  "random": {
-  "version": [
-   "UPD-071,UPD-073"
-  ],
-  "seed": [
-   4,
-   5
-  ]
+  "version": []
  },
- "scripts": []
+ "scripts": [
+  {
+   "version": "UPD-071",
+   "script": "UPD-071/very_large.py"
+  },
+  {
+   "version": "UPD-071",
+   "script": "UPD-071/largest_radomes.py"
+  }
+ ]
 }
