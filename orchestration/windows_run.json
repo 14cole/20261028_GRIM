@@ -1,42 +1,32 @@
 {
  "suite": {
-  "include": []
+  "include": [
+   {
+    "version": "UPD-075,UPD-076,UPD-077,UPD-079,UPD-080,UPD-081,UPD-082,UPD-083,UPD-084",
+    "part": "tests"
+   },
+   {
+    "version": "UPD-075,UPD-076,UPD-077,UPD-079,UPD-080,UPD-081,UPD-082,UPD-083,UPD-084",
+    "part": "probes"
+   }
+  ]
  },
  "ghost": {
   "version": []
  },
  "random": {
-  "version": [],
-  "seed": []
+  "version": [
+   "UPD-075,UPD-076,UPD-077,UPD-079,UPD-080,UPD-081,UPD-082,UPD-083,UPD-084"
+  ],
+  "seed": [
+   821,
+   822
+  ]
  },
  "scripts": [
   {
-   "version": "main",
-   "script": "crash_in_background/hunt.py",
-   "on": "windows-2022"
-  },
-  {
-   "version": "main",
-   "script": "crash_in_background/hunt.py",
-   "on": "windows-2025"
-  },
-  {
-   "version": "UPD-075,UPD-076,UPD-077,UPD-079,UPD-080,UPD-081",
-   "script": "crash_in_background/hunt.py",
-   "on": "windows-2022"
-  },
-  {
-   "version": "UPD-075,UPD-076,UPD-077,UPD-079,UPD-080,UPD-081",
-   "script": "crash_in_background/hunt.py",
-   "on": "windows-2025"
-  },
-  {
-   "version": "main",
-   "script": "crash_in_background/hunt.py"
-  },
-  {
-   "version": "UPD-075,UPD-076,UPD-077,UPD-079,UPD-080,UPD-081",
-   "script": "crash_in_background/hunt.py"
+   "version": "UPD-075,UPD-076,UPD-077,UPD-079,UPD-080,UPD-081,UPD-082,UPD-083,UPD-084",
+   "script": "UPD-084/on_windows.py"
   }
  ]
 }
