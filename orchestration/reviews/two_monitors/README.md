@@ -22,7 +22,7 @@ The version of PySide6 makes no difference (6.11.1 and 6.12.0).
 
 ## Remedy, tried
 
-`tried_name.diff` calls the attribute `self.quantity`, 18 lines in that one file. Nothing else uses it. FREDDY's nine test files pass with it.
+`tried_name.diff` calls the attribute `self.quantity`, 17 lines in that one file. Nothing else uses it. FREDDY's nine test files pass with it.
 
 I went through all 170 window classes of GRIM by their source. This is the only attribute that hides a function that Qt calls.
 

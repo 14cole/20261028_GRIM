@@ -1,21 +1,52 @@
 # GRIM can crash when a dialog closes while a file loads
 
-**State: cause found, a remedy is being tried.** The fault is in PySide6, the library between Python and Qt. `main` has had it all along, and none of the open updates touches it.
+**State: cause found. The remedy is one line in `requirements.txt`, tested on Windows.** The Assembly session, which wrote these lines for UPD-072, is asked to make it.
+
+Only PySide6 6.12.0 has this fault, the version that `main` asks for on Windows. PySide6 is the library between Python and the windows. None of the updates on the board brought it.
 
 ## What happens
 
 1. A dialog has a row of widgets that was filled first and then added to the dialog, as Qt code usually does. PySide6 then keeps a list of these widgets in the row.
-2. The dialog closes, and Qt deletes it in the window's thread. PySide6 lets go of each widget in the list, and clears the list only after the last one. While Qt deletes a widget, PySide6 gives other Python threads a turn.
+2. The dialog closes, and Qt deletes it in the window's thread. PySide6 6.12.0 lets go of each widget in the list, and clears the list only after the last one. While Qt deletes a widget, PySide6 gives other Python threads a turn.
 3. If one of these threads loads a file and Python collects garbage in it at that moment, the collector follows the list to a widget that is gone. GRIM ends without a message, and what was not saved is lost.
 
-`smallest.py` does this in 80 lines without any of GRIM. With Python 3.12 it crashes within 2 seconds, after 1 to 50 closed dialogs. With Python 3.11 it is much rarer.
+## Which versions
+
+`without_pause.py`: dialogs are made and deleted while another thread collects without pause. It has no line of GRIM in it.
+
+| PySide6 | Windows | Linux |
+|---|---|---|
+| 6.11.1 | 100,000 dialogs, no crash | 65,000, no crash |
+| 6.11.3 | not tried | 46,000, no crash |
+| **6.12.0** | **Crash at once, every time** | **Crash within the first two dialogs, every time** |
+| 6.12.1 | not tried | 48,000, no crash |
+
+`close_while_loading.py`: GRIM's own window on Windows. Datasets load again and again while the window that asks for a table's columns opens and closes.
+
+| | 6.12.0 | 6.11.1 |
+|---|---|---|
+| Python collects as always | 1 of 4 runs crashed, 1,028 windows closed | 0 of 4, 4,211 windows |
+| Python collects after 60 new objects rather than 700 | 8 of 8 crashed, 352 windows | 0 of 8, 4,808 windows |
+
+## Remedy
+
+`tried_pyside.diff`: PySide6 6.11.1 on every system. Other systems have it already.
+
+- **All tests on Windows with it**, together with every update up to UPD-084: 66 of 66 files, 14 of 14 probes, 17,800 random actions without an error.
+- **Setup over an installation that is already there** (`../UPD-072/setup_again.py`, with `Setup_GRIM.bat` itself): right on Server 2022 and 2025, in 16 and 23 seconds. pip writes "ERROR" about `pyside6-pdf` and `pyside6-webengine`, which stay at 6.12.0. GRIM uses neither. Setup ends with "Setup complete".
+- 6.12.1 does not have this fault either, but GRIM does not start when it is installed over 6.12.0 (see `../UPD-072/README.md`).
+- Whoever has GRIM on Windows needs to run `Setup_GRIM.bat` once more. Until then the old version stays.
+
+I had also tried to keep Python's collector in the thread of the windows, 50 lines in GRIM. It works as well (0 of 16 runs crashed), but with 6.11.1 it is not needed.
 
 ## How it was found
 
 - Random use of GRIM on a Windows machine crashed once, with no useful trace.
-- `hunt.py` repeated that under a debugger on six machines, 72 runs of 240 seconds. Five of them crashed: 2 of 36 on `main`, 3 of 36 with the six Plotting updates. All five have the same call stacks: the window's thread in `QBoxLayout::~QBoxLayout`, `Shiboken::Object::destroy`, waiting for its turn, and a loading thread in the garbage collector, reading freed memory.
+- `hunt.py` repeated that under a debugger on six machines, 72 runs of 240 seconds. Five of them crashed: 2 of 36 on `main`, 3 of 36 with six more updates. All five have the same call stacks: the window's thread in `QBoxLayout::~QBoxLayout`, `Shiboken::Object::destroy`, waiting for its turn, and a loading thread in the garbage collector, reading freed memory.
 - In one of the five the actions before were: drop a CSV file, close the window that asks for its columns, drop the next file.
+- The same hunt with 6.11.1 on two more machines is still running.
 
-## My earlier suspicion was wrong
+## Two conclusions of mine that were wrong
 
-I had suspected the classes of two dialogs that are made while GRIM runs, because only the collector can free them. Freeing them in another thread more than 2,200 times on Windows did no harm (`collect_elsewhere.py`, `cycles.py`).
+- I had suspected the classes of two dialogs that are made while GRIM runs, because only the collector can free them. Freeing them in another thread more than 2,200 times on Windows did no harm (`collect_elsewhere.py`, `cycles.py`).
+- I had written that the crash is rarer with Python 3.11. I had compared 6.12.0 on Python 3.12 with 6.11.1 on Python 3.11. The version of PySide6 made the difference: with 6.12.0 it crashes on both.
