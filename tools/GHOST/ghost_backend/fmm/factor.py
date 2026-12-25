@@ -133,6 +133,8 @@ class FMMFactor:
             if self.a.replacement is None:
                 raise
             reason = '{}: {}'.format(type(error).__name__, error)
+        # Damaged data stops the sweep, also when it was the solution that showed it.
+        self.a.seal.verify('before another operator took over')
         # Outside the handler, so that the error no longer holds what the solve used.
         self._hand_over(reason)
         return self.solve(rhs)
