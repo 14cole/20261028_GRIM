@@ -1,21 +1,23 @@
 {
  "suite": {
-  "include": []
+  "include": [
+   {
+    "version": "UPD-087",
+    "part": "tests"
+   },
+   {
+    "version": "UPD-087",
+    "part": "probes"
+   }
+  ]
  },
  "ghost": {
-  "version": []
+  "version": [
+   "UPD-087"
+  ]
  },
  "random": {
   "version": []
  },
- "scripts": [
-  {
-   "version": "main+toolbar_icons/tried.diff",
-   "script": "toolbar_icons/look.py"
-  },
-  {
-   "version": "main",
-   "script": "toolbar_icons/look.py"
-  }
- ]
+ "scripts": []
 }
