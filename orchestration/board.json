@@ -1296,8 +1296,8 @@
       "title": "PO Solver tab: no box cuts its text",
       "branch": "claude/youthful-gates-63eksi",
       "sha": "e5da8a7122fbe0e27f7668ec60e6063bf6bb3cc7",
-      "state": "Submitted",
-      "next": "Checks",
+      "state": "Changes requested",
+      "next": "Assembly session: one number in the new test",
       "comment": 8077075980,
       "base": "0647eefb5d40ff4eb923150fca8be23fbe89d9ae"
     }

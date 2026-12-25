@@ -24,7 +24,7 @@ Last updated 2026-12-25 21:35 UTC.
 
 | ID | Update | Commit | State | Next |
 |---|---|---|---|---|
-| UPD-089 | **Assembly** · PO Solver tab: no box cuts its text | [`e5da8a71`](https://github.com/14cole/20261028_GRIM/commit/e5da8a7122fbe0e27f7668ec60e6063bf6bb3cc7) | Submitted | Checks |
+| UPD-089 | **Assembly** · PO Solver tab: no box cuts its text | [`e5da8a71`](https://github.com/14cole/20261028_GRIM/commit/e5da8a7122fbe0e27f7668ec60e6063bf6bb3cc7) | Changes requested | Assembly session: one number in the new test |
 
 ## Merged
 

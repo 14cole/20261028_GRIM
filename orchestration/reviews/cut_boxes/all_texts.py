@@ -16,8 +16,6 @@ from PySide6.QtWidgets import (QAbstractButton, QAbstractSpinBox, QCheckBox, QCo
                                QStyleOptionComboBox, QStyleOptionButton, QTabBar, QTabWidget, QToolButton)
 from window import add, app, choose_rows, noise, open_window, settle
 
-themes = sys.argv[1].split(',') if len(sys.argv) > 1 and sys.argv[1] else ['Dark', 'Windows Classic']
-sizes = [tuple(map(int, size.split('x'))) for size in (sys.argv[2] if len(sys.argv) > 2 else '1550x900,1100x650,400x300').split(',')]
 found, looked = {}, set()
 
 
@@ -87,30 +85,33 @@ def pages(window, where, depth=0):
         t.setCurrentIndex(before)
 
 
-window = open_window(1550, 900)
-for number in range(2):
-    add(window, *noise(f'example {number + 1}', seed=number + 1))
-choose_rows(window, 0)
-for listing in (window.list_az, window.list_freq, window.list_pol, window.list_elev):
-    listing.selectAll()
-settle(window, .2)
-actions = [a for m in window.menuBar().actions() for s in m.menu().actions() if s.menu() for a in s.menu().actions()]
-for theme in themes:
-    next(a for a in actions if a.text() == theme).trigger(); settle(window, .1)
-    for size in sizes:
-        window.resize(*size); settle(window, .1)
-        for i in range(window.main_tabs.count()):
-            window.main_tabs.setCurrentIndex(i); settle(window, .1)
-            name = window.main_tabs.tabText(i)
-            if name == 'Plotting':
-                for page in window._plot_contexts:
-                    window._show_plot_workspace(page); settle(window, .05)
-                    pages(window, (f'{name}, {page}', theme, f'{window.width()}x{window.height()}'))
-            else:
-                pages(window, (name, theme, f'{window.width()}x{window.height()}'))
-print(f'{len(looked)} boxes, buttons, labels and fields looked at; {len(found)} texts are cut somewhere')
-for (tab, path, kind, text), places in sorted(found.items()):
-    (theme, size), need, room = max(places, key=lambda p: (p[1] - p[2]) if isinstance(p[1], int) else 0)
-    kinds = sorted({p[0][1] for p in places}, key=lambda s: -int(s.split('x')[0]))
-    print(f'   {tab} | {path} | {kind} | {text[:70]!r} needs {need} px, has {room} | at {", ".join(kinds)} | {", ".join(sorted({p[0][0] for p in places}))}')
-sys.stdout.flush(); os._exit(0)
+if __name__ == '__main__':
+    themes = sys.argv[1].split(',') if len(sys.argv) > 1 and sys.argv[1] else ['Dark', 'Windows Classic']
+    sizes = [tuple(map(int, size.split('x'))) for size in (sys.argv[2] if len(sys.argv) > 2 else '1550x900,1100x650,400x300').split(',')]
+    window = open_window(1550, 900)
+    for number in range(2):
+        add(window, *noise(f'example {number + 1}', seed=number + 1))
+    choose_rows(window, 0)
+    for listing in (window.list_az, window.list_freq, window.list_pol, window.list_elev):
+        listing.selectAll()
+    settle(window, .2)
+    actions = [a for m in window.menuBar().actions() for s in m.menu().actions() if s.menu() for a in s.menu().actions()]
+    for theme in themes:
+        next(a for a in actions if a.text() == theme).trigger(); settle(window, .1)
+        for size in sizes:
+            window.resize(*size); settle(window, .1)
+            for i in range(window.main_tabs.count()):
+                window.main_tabs.setCurrentIndex(i); settle(window, .1)
+                name = window.main_tabs.tabText(i)
+                if name == 'Plotting':
+                    for page in window._plot_contexts:
+                        window._show_plot_workspace(page); settle(window, .05)
+                        pages(window, (f'{name}, {page}', theme, f'{window.width()}x{window.height()}'))
+                else:
+                    pages(window, (name, theme, f'{window.width()}x{window.height()}'))
+    print(f'{len(looked)} boxes, buttons, labels and fields looked at; {len(found)} texts are cut somewhere')
+    for (tab, path, kind, text), places in sorted(found.items()):
+        (theme, size), need, room = max(places, key=lambda p: (p[1] - p[2]) if isinstance(p[1], int) else 0)
+        kinds = sorted({p[0][1] for p in places}, key=lambda s: -int(s.split('x')[0]))
+        print(f'   {tab} | {path} | {kind} | {text[:70]!r} needs {need} px, has {room} | at {", ".join(kinds)} | {", ".join(sorted({p[0][0] for p in places}))}')
+    sys.stdout.flush(); os._exit(0)

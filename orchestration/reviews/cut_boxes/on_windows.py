@@ -2,7 +2,7 @@
 
     on_windows.py CHECKOUT
 
-look.py and all_texts.py of this folder, the new test of the tab at four scalings, and all of the tab's tests. The other Windows jobs run without a screen ("offscreen").
+look.py, bounces.py and all_texts.py of this folder, the new test of the tab at four scalings, and all of the tab's tests. The other Windows jobs run without a screen ("offscreen").
 """
 import ctypes
 import os
@@ -20,7 +20,7 @@ if os.name == 'nt':
 env = dict(os.environ, PYTHONIOENCODING='utf-8', PYTHONDONTWRITEBYTECODE='1', OPENBLAS_NUM_THREADS='1', QT_QPA_PLATFORM='windows' if os.name == 'nt' else 'offscreen',
            PYTHONPATH=os.pathsep.join(map(str, (tree, tree / 'tools/GHOST', HERE.parent / 'UPD-024_to_028'))))
 NEW = 'tests.test_po_solver.PoSolver.test_the_texts_of_the_boxes_are_whole'
-jobs = [(scale, name) for scale in ('1', '1.25', '1.5') for name in (('look.py',), ('all_texts.py', 'Dark'), ('all_texts.py', 'Windows Classic'))]
+jobs = [(scale, name) for scale in ('1', '1.25', '1.5') for name in (('look.py',), ('bounces.py',), ('all_texts.py', 'Dark'), ('all_texts.py', 'Windows Classic'))]
 jobs += [(scale, ('-m', 'unittest', NEW)) for scale in ('1', '1.25', '1.5', '1.75')] + [('1', ('-m', 'unittest', 'tests.test_po_solver'))]
 
 
