@@ -7,6 +7,7 @@ from pathlib import Path
 import sys
 import threading
 import time
+from types import SimpleNamespace
 import unittest
 from unittest import mock
 
@@ -20,10 +21,12 @@ try:
     from PySide6.QtCore import QEvent, QMimeData, QPoint, QPointF, QSettings, Qt, QUrl
     from PySide6.QtGui import QCloseEvent, QDragEnterEvent, QDropEvent
     from PySide6.QtWidgets import QApplication, QFileDialog, QLineEdit, QMessageBox
+    from GRIM_Backend.assembly.model import MESH_ESTIMATE_KEY
     from GRIM_Backend.assembly.scene_picking import on_screen
     from GRIM_Backend.datasets import transforms
     from GRIM_Backend.datasets.grid import RcsGrid
     from GRIM_Backend.po import scene, workspace as po
+    from GRIM_Backend.po.plot import RUN_COLORS
     from GRIM_Backend.po.workspace import PoSolverWorkspace
 except ImportError as error:
     raise unittest.SkipTest(f"GRIM with Qt is not available: {error}")
@@ -44,6 +47,13 @@ def enter_samples(entry, text):
     else:
         entry.list.setText(text)
         entry.mode.setCurrentIndex(0)
+
+
+def curves(plot):
+    """The samples, and the levels of each curve beside each other, when all have the same samples."""
+    found, missing = plot.curves()
+    assert not missing and all(np.array_equal(each[2], found[0][2]) for each in found)
+    return found[0][2], np.stack([each[3] for each in found], axis=1)
 
 
 class PoSolver(BuildFiles):
@@ -103,6 +113,15 @@ class PoSolver(BuildFiles):
         self.until(lambda: not self.page.job_is_running())
         self.look()
 
+    def reuse(self, path):
+        """Open a result, and enter what it was solved with."""
+        self.page.open_result(str(path))
+        self.page.runs.use_button.click()
+        self.look()
+
+    def states(self):
+        return [(run.name, run.state) for run in self.page.runs.runs]
+
     def refused(self, wanted):
         """Solve says what is missing, and starts nothing."""
         self.page.solve_button.click()
@@ -138,18 +157,19 @@ class PoSolver(BuildFiles):
         said = []
         page.status_changed.connect(said.append)
         page.solve_button.click()
-        self.assertTrue(page.job_is_running() and page.progress.isVisible() and page.cancel_button.isVisible())
-        self.assertFalse(page.solve_button.isVisible() or page.mesh.isEnabled())
-        self.until(lambda: not page.job_is_running())
+        self.assertTrue(page.job_is_running() and page.runs.table.isVisible())
+        self.assertEqual((self.states(), page.runs.remove_button.text()), ([("box_po", "Running")], "Cancel"))
         self.assertTrue(page.solve_button.isVisible() and page.mesh.isEnabled())
-        self.assertFalse(page.progress.isVisible())
+        self.assertEqual(page.result, "")
+        self.until(lambda: not page.job_is_running())
+        self.assertEqual((self.states(), page.runs.remove_button.text()), ([("box_po", "Done")], "Remove"))
         self.assertIn("Solved the body and saved box_po.grim. 1 thing to check, listed under the plot.", said)
         # The result: what was solved, its limits, and the levels of the file.
         self.assertTrue(page.result_side.isVisible() and page.canvas.isVisible())
         self.assertEqual(page.result, str(self.dir / "box_po.grim"))
         self.assertIn("box.stl, bare metal, all bounces", page.result_title.text())
         self.assertIn("Check: The azimuth steps of 30\u00b0 are too coarse", page.result_checks.text())
-        self.assertIn("5 to 10 dB higher", page.result_limits.text())
+        self.assertIn("5 to 10 dB higher", page.result_title.text())
         payload = load(page.result)
         stored = 10.0 * np.log10(payload["rcs_power"])      # azimuth, elevation, frequency, VV HH VH
         plot = page.plot
@@ -157,12 +177,12 @@ class PoSolver(BuildFiles):
         self.assertEqual([choice.itemText(k) for k in range(choice.count())], ["3 GHz", "6 GHz"])
         self.assertFalse(plot.at["elevations"][1].isVisible())
         choice.setCurrentIndex(1)
-        samples, levels = plot.curves()
+        samples, levels = curves(plot)
         np.testing.assert_allclose(samples, np.arange(0.0, 360.0, 30.0))
         np.testing.assert_allclose(levels, stored[:, 0, 1, :2], atol=1e-3)
         plot.along.setCurrentIndex(plot.along.findText("Frequency"))
         plot.at["azimuths"][1].setCurrentIndex(3)
-        samples, levels = plot.curves()
+        samples, levels = curves(plot)
         np.testing.assert_allclose(samples, [3.0, 6.0])
         np.testing.assert_allclose(levels, stored[3, 0, :, :2], atol=1e-3)
         # The pointer reads the look next to it.
@@ -279,8 +299,7 @@ class PoSolver(BuildFiles):
         self.assertEqual(Path(output.path()).parent, self.dir / "runs")
         # An opened result goes on beside itself, under its own name if it has one.
         for opened, wanted in (("box_po.grim", "box_po_3"), ("3.5 GHz run.grim", "3.5 GHz run_2")):
-            page.open_result(path(opened))
-            self.look()
+            self.reuse(path(opened))
             self.assertEqual(output.path(), path(wanted + ".grim"))
 
     def test_starts_again_with_the_last_entries(self):
@@ -401,18 +420,24 @@ class PoSolver(BuildFiles):
             go.wait(10.0)
             read(survey, mesh)
 
-        with mock.patch.object(po.MeshSurvey, "_read", slowly), \
-                mock.patch.object(page, "_start", lambda settings: started.append(settings)):
+        def start(run):
+            started.append(run.settings)
+            page._drop(run)
+
+        page.runs.remove_button.click()
+        self.assertEqual(self.states(), [])
+        with mock.patch.object(po.MeshSurvey, "_read", slowly), mock.patch.object(page, "_start", start):
             for stamp in (2, 3):
                 os.utime(self.dir / "box.stl", (stamp, stamp))     # seconds: Windows counts in 100 ns
                 page.solve_button.click()
-                self.assertTrue(page.job_is_running() and page.cancel_button.isVisible())
-                self.assertFalse(page.axes["frequencies_ghz"].isEnabled() or page.solve_button.isVisible())
-                self.assertEqual(started, [])
+                self.assertTrue(page.job_is_running() and not page.axes["frequencies_ghz"].isEnabled())
+                self.assertEqual((page.solve_button.text(), started, self.states()), ("Cancel", [], []))
+                self.assertEqual(page._droppable(mock.Mock()), [])
                 if stamp == 2:
-                    page.cancel_button.click()
+                    page.solve_button.click()
                     self.assertFalse(page.job_is_running())
-                    self.assertTrue(page.axes["frequencies_ghz"].isEnabled() and page.solve_button.isVisible())
+                    self.assertTrue(page.axes["frequencies_ghz"].isEnabled())
+                    self.assertEqual(page.solve_button.text(), "Solve")
                 go.set()
                 self.until(lambda: not page.job_is_running())
                 self.look()
@@ -545,7 +570,7 @@ class PoSolver(BuildFiles):
         self.assertIn("The mesh has holes.", page.mesh_hint.text())
         page.flip_normals.setChecked(True)
         self.solve()
-        self.assertTrue(page._result_body["flip_normals"])
+        self.assertTrue(page._body_of(page.runs.current())["flip_normals"])
         again = self.new_page()
         again.open_result(page.result)
         self.assertTrue(again.flip_normals.isChecked())
@@ -743,7 +768,8 @@ class PoSolver(BuildFiles):
         split, one = (("hull", [0, 1, 2, 3]), ("nose", [4, 5])), (("body", range(6)),)
         said = "The mesh has other blocks than before. Check the materials"
         for early in (False, True):
-            with self.subTest(early=early), mock.patch.object(page, "_start") as started:
+            with self.subTest(early=early), mock.patch.object(
+                    page, "_start", side_effect=page._drop) as started:
                 page.error.hide()
                 export(*split)
                 self.enter("body.exo")
@@ -834,7 +860,7 @@ class PoSolver(BuildFiles):
         self.assertEqual((advanced.button.text(), page.settings()["bounces"]), ("Advanced", None))
         self.solve()
         self.assertIn("all bounces (up to 2)", page.result_title.text())
-        automatic, levels = page.result, page.plot.curves()[1]
+        automatic, levels = page.result, page.runs.current().levels["VV"]
         # It opens at the lower end of the entries, and comes into sight.
         page.resize(page.width(), page.minimumSizeHint().height())
         advanced.button.click()
@@ -850,11 +876,11 @@ class PoSolver(BuildFiles):
         page.output.set_path(str(self.dir / "one.grim"))
         self.solve()
         self.assertIn("one bounce", page.result_title.text())
-        self.assertGreater(np.abs(page.plot.curves()[1] - levels).max(), 3.0)
-        # A result is opened with the number that it was solved with.
-        page.open_result(automatic)
+        self.assertGreater(np.abs(page.runs.current().levels["VV"] - levels).max(), 3.0)
+        # The settings of a result hold the number that it was solved with.
+        self.reuse(automatic)
         self.assertIsNone(page.settings()["bounces"])
-        page.open_result(str(self.dir / "one.grim"))
+        self.reuse(self.dir / "one.grim")
         self.assertEqual(page.settings()["bounces"], 1)
         advanced.set_bounces(14)
         self.assertEqual((page.settings()["bounces"], advanced.number.currentText()), (14, "14"))
@@ -930,8 +956,8 @@ class PoSolver(BuildFiles):
         payload = load(page.result)
         # The box is longest along y: it returns most toward +x and -x.
         self.assertEqual(set(np.argsort(payload["rcs_power"][:, 0, 0, 0])[-2:]), {0, 6})
-        page.open_result(page.result)
-        self.assertFalse(page.error.isVisible())
+        self.reuse(page.result)
+        self.assertFalse(page.error.isVisible() or "+y" in page.result_checks.text())
         # Assembly finds the nose of a file whose angles are as solved, if it holds the record.
         solved = RcsGrid.load(page.result)
         for name, made, kept in (("crop.grim", solved.axis_crop(azimuths=solved.azimuths[:5]), True),
@@ -944,7 +970,13 @@ class PoSolver(BuildFiles):
         with mock.patch.object(mesh_estimate, "NOSE_AZIMUTH_DEG", 0.0):
             page.output.set_path(str(self.dir / "before.grim"))
             self.solve()
-        page.open_result(page.result)
+        self.reuse(page.result)
+        self.assertIn("Its azimuths count from the mesh's +y, 90\u00b0 less than the ring", page.result_checks.text())
+        page.plot._point_out(mock.Mock(inaxes=page.plot.figure.axes[0], xdata=330.0))
+        self.assertEqual(page.canvas._look, (330.0, 0.0))       # of the first run in the plot
+        page.runs.tick(page.runs.runs[0], False)
+        page.plot._point_out(mock.Mock(inaxes=page.plot.figure.axes[0], xdata=330.0))
+        self.assertEqual(page.canvas._look, (60.0, 0.0))
         self.assertIn("its azimuths count from the mesh's +y, and a new solve counts them from +x", page.error.text())
 
     def test_a_canceled_or_failed_run_changes_nothing(self):
@@ -953,10 +985,11 @@ class PoSolver(BuildFiles):
         self.enter(azimuths="0:360:0.25", elevations="0, 10, 20")
         settings = page.settings()
         page.solve_button.click()
-        page.cancel_button.click()
+        page.runs.remove_button.click()
+        self.assertEqual((self.states(), page.runs.remove_button.isEnabled()), ([("box_po", "Canceling\u2026")], False))
         self.until(lambda: not page.job_is_running())
-        self.assertIn("Canceled. No file was changed.", said)
-        self.assertEqual(page.settings(), settings)
+        self.assertIn("Canceled box_po. No file was changed.", said)
+        self.assertEqual((page.settings(), self.states()), (settings, []))
         self.assertFalse(Path(settings["output_grim"]).exists() or page.result_side.isVisible())
         # The trial looks for the run time stopped for the run, and are made again after it.
         self.look()
@@ -969,6 +1002,168 @@ class PoSolver(BuildFiles):
         self.until(lambda: not page.job_is_running())
         self.assertIn("bad.stl", page.error.text())
         self.assertTrue(page.result_side.isHidden())
+        self.assertEqual(self.states(), [("box_po", "Failed")])
+        self.assertFalse(page.runs.table.item(0, 0).flags() & Qt.ItemFlag.ItemIsUserCheckable)
+        page.runs.remove_button.click()
+        self.assertTrue(page.runs.table.isHidden() and page.runs.open_button.isVisible())
+
+    def test_runs_wait_for_each_other(self):
+        page, runs, said, order, solve = self.page, self.page.runs, [], [], mesh_estimate.estimate_body_from_mesh
+
+        def held(**settings):
+            """The first run goes on until it is canceled."""
+            order.append(Path(settings["output_grim"]).stem)
+            while order == ["box_po"] and not settings["cancel_check"]():
+                time.sleep(0.005)
+            return solve(**settings)
+
+        page.status_changed.connect(said.append)
+        ram, other = self.dir / "ram.csv", self.dir / "other.csv"
+        for file in (ram, other):
+            file.write_text(RAM)
+        write_stl(self.dir / "long.stl", box((0.4, 2.0, 0.2)))
+        with mock.patch.object(mesh_estimate, "estimate_body_from_mesh", held):
+            self.enter()
+            page.solve_button.click()
+            # The same again is a slip, such as a double click.
+            self.refused_beside("box_po is in the list with these settings already.")
+            for coating in (ram, other):
+                self.coat(coating)
+                page.solve_button.click()
+            self.choose(page.mesh, self.dir / "long.stl")
+            self.assertEqual(page.mesh_size.text(), "0.4 \u00d7 2 \u00d7 0.2 m")  # read beside the run
+            page.solve_button.click()
+            self.material("", "Metal (PEC)")
+            page.output.set_path(str(self.dir / "last.grim"))
+            page.solve_button.click()
+            names = ["box_po", "box_po_ram", "box_po_other", "long_po_other", "last"]
+            self.assertEqual(self.states(), list(zip(names, ["Running"] + 4 * ["Waiting"])))
+            self.assertEqual([runs.table.item(row, 2).text() for row in range(5)],
+                             ["Metal", "ram", "other", "other", "Metal"])
+            self.assertIn("last is solved later. 4 runs waiting.", said)
+            # No run takes the file of another one, and a new name is none that will be written.
+            enter_samples(page.axes["frequencies_ghz"], "3.5")
+            page.output.set_path(str(self.dir / "box_po_ram.grim"))
+            self.refused_beside("A run in the list will write box_po_ram.grim.")
+            page.output.next()
+            self.assertEqual(page.output.path(), str(self.dir / "box_po_ram_2.grim"))
+            # One that waits can go, and one whose files are changed is not solved as something else.
+            runs.select(runs.runs[3])
+            self.assertEqual(runs.remove_button.text(), "Cancel")
+            runs.remove_button.click()
+            self.assertIn("Canceled long_po_other. No file was changed.", said)
+            other.write_text(RAM + "8e9,140,160\n")
+            (self.dir / "last.grim").write_text("written by someone else")
+            runs.select(runs.runs[0])
+            runs.remove_button.click()
+            self.until(lambda: not page.job_is_running())
+        self.assertEqual(order, ["box_po", "box_po_ram"])
+        self.assertEqual(self.states(), [("box_po_ram", "Done"), ("box_po_other", "Failed"), ("last", "Failed")])
+        self.assertIn("other.csv has changed since this run was added", runs.runs[1].said)
+        self.assertEqual((self.dir / "last.grim").read_text(), "written by someone else")
+        self.assertIn("last: last.grim has changed since", page.error.text())
+        # Its settings are entered again, under a name that is free.
+        runs.select(runs.runs[1])
+        self.assertIn("other.csv has changed since", page.error.text())
+        runs.use_button.click()
+        self.look()
+        self.assertFalse(page.error.isVisible())
+        self.assertEqual((page.mesh.path(), page.materials.files[""], page.output.path()),
+                         tuple(str(self.dir / name) for name in ("box.stl", "other.csv", "box_po_other.grim")))
+        self.solve()
+        self.assertEqual(self.states(), [("box_po_ram", "Done"), ("last", "Failed"), ("box_po_other", "Done")])
+        # The window closes only after every run was canceled.
+        for frequency in ("2:4:0.1", "2:4:0.2"):
+            enter_samples(page.axes["frequencies_ghz"], frequency)
+            enter_samples(page.axes["azimuths_deg"], "0:360:0.25")
+            page.solve_button.click()
+        page.request_cancel()
+        self.until(lambda: not page.job_is_running())
+        self.assertEqual(len(runs.runs), 3)
+
+    def refused_beside(self, wanted):
+        """Solve says what is wrong, and adds no run to those that go on."""
+        before = self.states()
+        self.page.solve_button.click()
+        self.assertTrue(self.page.error.isVisible())
+        self.assertIn(wanted, self.page.error.text())
+        self.assertEqual(self.states(), before)
+
+    def test_compares_runs_in_the_plot(self):
+        page, runs, plot = self.page, self.page.runs, self.page.plot
+        page.resize(1500, 900)
+        self.enter(frequencies="3, 4")
+        self.solve()
+        self.assertEqual(plot.polarization.currentText(), "VV and HH")
+        (self.dir / "ram.csv").write_text(RAM)
+        self.coat(self.dir / "ram.csv")
+        enter_samples(page.axes["azimuths_deg"], "0:360:45")
+        self.solve()
+        bare, coated = runs.runs
+        colors = lambda: [line.get_color() for line in plot.figure.axes[0].lines[:-1]]
+        # Two runs are drawn in one polarization, until both are asked for; each at its own azimuths.
+        self.assertEqual((plot.polarization.currentText(), [run.slot for run in runs.runs]), ("VV", [0, 1]))
+        self.assertEqual(colors(), list(RUN_COLORS[True][:2]))
+        self.assertEqual([text.get_text() for text in plot.figure.legends[0].get_texts()], ["box_po", "box_po_ram"])
+        axes = plot.figure.axes[0]
+        plot._point_out(mock.Mock(inaxes=axes, xdata=91.0))
+        self.assertEqual(plot.readout.text(), "90\u00b0: box_po {:.1f}, box_po_ram {:.1f} dBsm".format(
+            bare.levels["VV"][3, 0, 0], coated.levels["VV"][2, 0, 0]))
+        plot._point_out(mock.Mock(inaxes=axes, xdata=46.0))
+        self.assertEqual(plot.readout.text(), "45\u00b0: box_po \u2013, box_po_ram {:.1f} dBsm".format(
+            coated.levels["VV"][1, 0, 0]))
+        plot.polarization.setCurrentIndex(0)
+        plot.polarization.activated.emit(0)
+        self.assertEqual(colors(), [RUN_COLORS[True][k] for k in (0, 0, 1, 1)])
+        self.assertEqual(plot.cut()["samples"]["polarizations"], ["VV", "HH"])
+        self.assertEqual([text.get_text() for text in plot.figure.legends[0].get_texts()],
+                         ["box_po", "box_po_ram", "VV", "HH"])
+        # A run that lacks what is chosen is left out, and that is said.
+        plot.at["frequencies"][1].setCurrentIndex(1)
+        enter_samples(page.axes["frequencies_ghz"], "3")
+        self.solve()
+        self.assertEqual((plot.at["frequencies"][1].currentText(), len(plot.curves()[0])), ("4 GHz", 4))
+        self.assertEqual(plot.readout.text(), "box_po_ram_2: not solved at this cut")
+        shown = []
+        page.show_in_plotting.connect(shown.append)
+        page.plotting_button.click()
+        self.assertEqual(shown[0]["files"], [run.path for run in runs.runs])
+        # Without its tick a run leaves the plot, and the others keep their colors.
+        runs.table.item(0, 0).setCheckState(Qt.CheckState.Unchecked)
+        self.assertEqual(colors(), 2 * [RUN_COLORS[True][1]])
+        for run in runs.plotted():
+            runs.tick(run, False)
+        self.assertEqual((plot.curves()[0], page.plotting_button.isEnabled()), ([], False))
+        # The oldest tick makes room for the sixth run.
+        for number in range(6):
+            (self.dir / f"copy{number}.grim").write_bytes(Path(bare.path).read_bytes())
+        self.assertTrue(self.drop(*(self.dir / f"copy{number}.grim" for number in range(6))))
+        self.assertEqual([run.name for run in runs.plotted()], [f"copy{number}" for number in range(1, 6)])
+        self.assertEqual(sorted(run.slot for run in runs.plotted()), list(range(5)))
+        # Where the names do not fit, the colors stand for them, and hovering tells the names.
+        plot.polarization.setCurrentIndex(1)
+        page.resize(page.minimumSizeHint())
+        self.app.processEvents()
+        plot._point_out(mock.Mock(inaxes=plot.figure.axes[0], xdata=0.0))
+        self.assertRegex(plot.readout.text(), "^0\u00b0: <span")
+        self.assertEqual([plot.readout.text().count(color) for color in RUN_COLORS[True]], [1] * 5)
+        self.assertIn("copy1 ", plot.readout.toolTip())
+        with mock.patch.object(plot.canvas, "width", return_value=150):
+            plot._draw()
+            self.assertFalse(plot.figure.legends)           # nor does the legend
+        self.assertEqual(page.materials.files[""], str(self.dir / "ram.csv"))   # the entries stay
+        # What is told below the plot, and goes to Assembly, is the run that is marked.
+        runs.select(coated)
+        self.assertIn("coated as in ram.csv", page.result_title.text())
+        self.assertEqual(page._body_of(runs.current())["response"], coated.path)
+        runs.select(bare)
+        self.assertIn("bare metal", page.result_title.text())
+        # A result that was written anew takes the place of the old one in the list.
+        page.open_result(coated.path)
+        self.assertEqual([run.name for run in runs.runs].count("box_po_ram"), 1)
+        self.assertEqual(len(runs.plotted()), 5)
+        runs.remove_button.click()
+        self.assertTrue(Path(coated.path).exists())
 
     def test_opens_an_earlier_result(self):
         page, coating = self.page, self.dir / "ram.csv"
@@ -978,23 +1173,23 @@ class PoSolver(BuildFiles):
         self.solve()
         result = page.result
         self.page = again = self.new_page()
-        with mock.patch.object(QFileDialog, "getOpenFileName", return_value=(result, "")):
-            again.open_button.click()
+        with mock.patch.object(QFileDialog, "getOpenFileNames", return_value=([result], "")):
+            again.runs.open_button.click()
         self.look()
         self.assertEqual(again.settings(), page.settings())
         self.assertEqual((again.result, again.result_side.isVisible()), (result, True))
-        self.assertEqual(again._result_body, page._result_body)
+        self.assertEqual(again._body_of(again.runs.current()), page._body_of(page.runs.current()))
         self.assertFalse(again.error.isVisible())
         # A file that was changed or lost since is named, and only that keeps it from solving.
         coating.write_text(RAM.replace("140", "150"))
-        again.open_result(result)
+        self.reuse(result)
         self.assertIn("ram.csv has changed since", again.error.text())
         self.assertEqual(again.materials.files[""], str(coating))
         (self.dir / "box.stl").unlink()
         coating.unlink()
-        again.open_result(result)
+        self.reuse(result)
         self.assertIn("box.stl was not found, ram.csv was not found", again.error.text())
-        self.assertEqual(again._result_body["mesh"], "")
+        self.assertEqual(again._body_of(again.runs.current())["mesh"], "")
         self.refused("Choose the surface mesh")
         # Any other file is refused, and changes nothing.
         data = Path(result).read_bytes()
@@ -1018,22 +1213,24 @@ class PoSolver(BuildFiles):
         self.enter()
         self.solve()
         solved = RcsGrid.load(page.result)
-        _samples, before = page.plot.curves()
+        _samples, before = curves(page.plot)
+        page.runs.remove_button.click()
         for name, made, names in (("offset.grim", transforms.offset_db(solved, 10.0), ["VV", "HH"]),
                                   ("one.grim", solved.axis_crop(polarizations=["VV"]), ["VV"])):
             with self.subTest(name):
                 made = made[0] if isinstance(made, tuple) else made
-                made.extra[po.MESH_ESTIMATE_KEY] = solved.extra[po.MESH_ESTIMATE_KEY]
+                made.extra[MESH_ESTIMATE_KEY] = solved.extra[MESH_ESTIMATE_KEY]
                 made.save(str(self.dir / name))
                 page.open_result(str(self.dir / name))
                 self.assertEqual(page.result, str(self.dir / name))
-                _samples, levels = page.plot.curves()
+                _samples, levels = curves(page.plot)
                 np.testing.assert_allclose(
                     levels, before[:, :len(names)] + 10.0 * (name == "offset.grim"), atol=1e-3)
                 axes = page.plot.figure.axes[0]
                 page.plot._point_out(mock.Mock(inaxes=axes, xdata=0.0))
                 self.assertEqual(page.plot.readout.text(), "0\u00b0: " + ", ".join(
                     f"{pol} {level:.1f}" for pol, level in zip(names, levels[0])) + " dBsm")
+                page.runs.remove_button.click()
 
     def test_the_very_file_is_found_by_what_it_holds(self):
         """Two bodies, each with its own coating of the same name beside it."""
@@ -1046,9 +1243,9 @@ class PoSolver(BuildFiles):
             self.coat(self.dir / name / "ram.csv")
             self.solve()
             results.append(page.result)
-        page.open_result(results[0])
+        self.reuse(results[0])
         self.assertEqual(page.materials.files[""], str(self.dir / "one" / "ram.csv"))
-        page.open_result(results[1])
+        self.reuse(results[1])
         self.assertEqual(page.materials.files[""], str(self.dir / "two" / "ram.csv"))
 
 
@@ -1124,8 +1321,15 @@ class MainWindow(BuildFiles):
         window.main_tabs.setCurrentWidget(tab)
         plot, paths = tab.workspace.plot, [self.write("one.grim"), self.write("two.grim", 2.0)]
 
+        def run(slot, path):
+            grid = RcsGrid.load(path)
+            return SimpleNamespace(
+                name=Path(path).stem, slot=slot, turn=0.0,
+                samples={axis: getattr(grid, axis) for axis in ("azimuths", "elevations", "frequencies")},
+                levels={name: 10.0 * np.log10(grid.rcs_power[..., k]) for k, name in enumerate(grid.polarizations)})
+
         def show(files, along="azimuths", **at):
-            plot.show_response(RcsGrid.load(files[0]))
+            plot.show_runs([run(*each) for each in enumerate(files)])
             plot.along.setCurrentIndex(plot.along.findData(along))
             for key, index in at.items():
                 plot.at[key][1].setCurrentIndex(index)
@@ -1145,21 +1349,33 @@ class MainWindow(BuildFiles):
         self.assertEqual(chosen, [["VV", "HH"], [3.0], [5.0], every])
         lines = [line for axes in window.plot_figure.axes for line in axes.lines if len(line.get_xdata()) == 12]
         for column, line in enumerate(lines):
-            np.testing.assert_allclose(line.get_ydata(), plot.curves()[1][:, column])
+            np.testing.assert_allclose(line.get_ydata(), curves(plot)[1][:, column])
         self.assertEqual(len(lines), 2)
         # The next one joins it, along another axis. What is loaded is not loaded twice.
         names, selected, mode, chosen = show(paths, "frequencies", elevations=1, azimuths=3)
         self.assertEqual((names, sorted(selected), mode), (["one", "two"], ["one", "two"], "frequency"))
-        self.assertEqual(chosen, [["VV", "HH"], [2.0, 3.0, 4.0], [5.0], [90.0]])
+        self.assertEqual(chosen, [["VV"], [2.0, 3.0, 4.0], [5.0], [90.0]])
         names, selected, mode, chosen = show(paths[1:], "elevations", azimuths=2)
         self.assertEqual((names, selected, mode), (["one", "two"], ["two"], "elevation_sweep"))
-        self.assertEqual(chosen, [["VV", "HH"], [2.0], [0.0, 5.0], [60.0]])
+        self.assertEqual(chosen, [["VV", "HH"], [3.0], [0.0, 5.0], [60.0]])     # the frequency stays
         # A file that was written anew is loaded again, and one that is gone leaves the plot.
         self.write("two.grim", 30.0)
         self.assertEqual(show(paths[1:])[:3], (["one", "two", "two"], ["two"], "azimuth_rect"))
+        # Runs in other steps are plotted together, each at its own azimuths.
+        solved = RcsGrid.load(paths[0])
+        solved.axis_crop(azimuths=solved.azimuths[::3]).save(str(self.dir / "coarse.grim"))
+        show([paths[0], str(self.dir / "coarse.grim")], frequencies=0, elevations=0)
+        drawn = [line for axes in window.plot_figure.axes for line in axes.lines if len(line.get_xdata()) > 2]
+        found, _missing = plot.curves()
+        self.assertEqual([len(each[2]) for each in found], [12, 4])
+        for line, (_run, _name, samples, levels) in zip(drawn, found, strict=True):
+            seen = np.isfinite(line.get_ydata())
+            np.testing.assert_allclose(np.asarray(line.get_xdata())[seen], samples)
+            np.testing.assert_allclose(np.asarray(line.get_ydata())[seen], levels)
+        rows = window.table.rowCount()
         tab.show_in_plotting.emit({"files": [str(self.dir / "gone.grim")], "cut": plot.cut()})
         self.until(lambda: not window._background_job_active() and not window._po_handover._timer.isActive())
-        self.assertEqual(window.table.rowCount(), 3)
+        self.assertEqual(window.table.rowCount(), rows)
         self.assertIn("gone", window.status.currentMessage())
 
 

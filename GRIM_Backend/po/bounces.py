@@ -34,7 +34,10 @@ def _times(count):
 
 
 class BounceChoice(QWidget):
-    """The part "Advanced" of the entries, folded away until it is wanted."""
+    """The part "Advanced" of the entries, folded away until its ``button`` is pressed.
+
+    The button is no part of it, so it can stand in another place.
+    """
 
     changed = Signal()
 
@@ -47,9 +50,7 @@ class BounceChoice(QWidget):
         self.button.setCheckable(True)
         self.button.setToolButtonStyle(Qt.ToolButtonStyle.ToolButtonTextBesideIcon)
         self.button.toggled.connect(self._tell)
-        column.addWidget(self.button)
-        self.folded = QWidget(self)
-        form = QFormLayout(self.folded)
+        form = QFormLayout()
         form.setFieldGrowthPolicy(QFormLayout.FieldGrowthPolicy.AllNonFixedFieldsGrow)
         self.number = NoWheelComboBox(self)
         self.number.addItem("Automatic", None)
@@ -64,7 +65,7 @@ class BounceChoice(QWidget):
         about.setObjectName("featureHint")
         about.setWordWrap(True)
         form.addRow(about)
-        column.addWidget(self.folded)
+        column.addLayout(form)
         self._tell()
 
     def bounces(self):
@@ -81,7 +82,7 @@ class BounceChoice(QWidget):
 
     def _tell(self, *_changed):
         shown, count = self.button.isChecked(), self.bounces()
-        self.folded.setVisible(shown)
+        self.setVisible(shown)
         self.button.setArrowType(Qt.ArrowType.DownArrow if shown else Qt.ArrowType.RightArrow)
         self.button.setText("Advanced" + (
             "" if shown or count is None else f": {count} bounce{'s' if count > 1 else ''}"))

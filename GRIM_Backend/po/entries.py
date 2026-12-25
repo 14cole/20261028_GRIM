@@ -239,6 +239,7 @@ class ResultName(QWidget):
         row.addWidget(self.button)
         self._beside, self._chosen = "", ""     # the folder of the mesh, and one that was chosen
         self._proposed = self._typed = ""       # names without a number
+        self.taken = tuple                      # gives the files that runs will still write
         self.edit.textEdited.connect(self._type)
         self.edit.textChanged.connect(self._tell)
         self.edit.textChanged.connect(self.changed)
@@ -286,10 +287,10 @@ class ResultName(QWidget):
             self.next()
         self._tell()
 
-    def next(self, taken=()):
+    def next(self):
         """Go on to a name that no file has, nor any of ``taken``."""
         name = self._typed or self._proposed
-        taken, number, free = {str(each).lower() for each in taken}, 1, name
+        taken, number, free = {str(each).lower() for each in self.taken()}, 1, name
         while free and (str(path := Path(self.folder(), free + ".grim")).lower() in taken or path.exists()):
             number += 1
             free = f"{name}_{number}"

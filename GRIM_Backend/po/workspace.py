@@ -8,31 +8,31 @@ import json
 import math
 from pathlib import Path
 import threading
+import time
 from hashlib import sha256
 from html import escape
 
 import numpy as np
-from matplotlib.backends.backend_qtagg import FigureCanvasQTAgg
 from matplotlib.colors import to_rgba_array
-from matplotlib.figure import Figure
-from matplotlib.ticker import MaxNLocator
 from PySide6.QtCore import QEvent, Qt, QThread, QTimer, Signal, Slot
 from PySide6.QtWidgets import (
     QCheckBox, QFileDialog, QFormLayout, QGroupBox, QHBoxLayout, QLabel, QLineEdit, QMessageBox,
-    QProgressBar, QPushButton, QScrollArea, QSplitter, QVBoxLayout, QWidget,
+    QPushButton, QScrollArea, QSplitter, QVBoxLayout, QWidget,
 )
 
 from GRIM_Backend.assembly.model import (
-    MESH_ESTIMATE_KEY, SURFACE_MESH_FILTER, SURFACE_MESH_SUFFIXES, UNIT_ABBREVIATIONS,
-    UNIT_CHOICES, UNIT_SCALE_M, mesh_estimate_record,
+    SURFACE_MESH_FILTER, SURFACE_MESH_SUFFIXES, UNIT_ABBREVIATIONS, UNIT_CHOICES, UNIT_SCALE_M,
 )
 from GRIM_Backend.assembly.panel import _OperationWorker
 from GRIM_Backend.assembly.scene_picking import on_screen, surface_depth
-from GRIM_Backend.datasets.grid import RcsGrid
 from GRIM_Backend.integrations.ghost import load_ghost_module
 from GRIM_Backend.po.bounces import BounceChoice, BounceRow, RaySurvey
 from GRIM_Backend.po.entries import (
     METAL_COLOR, MaterialList, MeshChoice, ResultName, SamplesEntry,
+)
+from GRIM_Backend.po.plot import ResultPlot
+from GRIM_Backend.po.runs import (
+    AXES, DONE, FAILED, RUNNING, STOPPING, WAITING, Run, RunList, is_result,
 )
 from GRIM_Backend.po.scene import LookScene
 from GRIM_Backend.po.surveys import Survey
@@ -44,11 +44,6 @@ _PARTS_ACROSS = 16      # into which the body is split there at least
 _WARNING, _ERROR = "color: #d97706;", "color: #d65a4a;"
 _REMEMBERED = "po-solver/entries-v1"        # the key of the last entries in the settings of GRIM
 
-# Setting of the solver, axis of a response file, name, label, what is entered at first (as on
-# the GHOST tab), and a full turn.
-AXES = (("frequencies_ghz", "frequencies", "Frequencies", "Frequency (GHz)", range(1, 11), 0.0),
-        ("azimuths_deg", "azimuths", "Azimuths", "Azimuth (\u00b0)", range(360), 360.0),
-        ("elevations_deg", "elevations", "Elevations", "Elevation (\u00b0)", (0,), 0.0))
 # The line for the skin of a mesh without blocks, or of its coated part, and that of the rest.
 _BODY, _REST = "", "rest"
 
@@ -75,6 +70,10 @@ class MeshSurvey(Survey):
     speeds = {}                             # (coated, one bounce only): estimate_advice.Speed
     _shape = None                           # what the trial looks need, until they are made
 
+    def __init__(self, *files, held=False):
+        self._held = held                   # whether the trial looks wait, as a run goes on
+        super().__init__(*files)
+
     def _read(self, mesh):
         advice = load_ghost_module("ghost_backend.assembly.estimate_advice")
         triangles, block, names = load_ghost_module(
@@ -92,21 +91,31 @@ class MeshSurvey(Survey):
         self.good_to_ghz = self._shape.coarse_above_ghz()
         self._try_looks()
 
+    def _stopped(self):
+        return self._held or self._stop.is_set()
+
     def _try_looks(self):
         advice = load_ghost_module("ghost_backend.assembly.estimate_advice")
         for once in (False, True):
             for coated in (False, True):
+                if self._stopped():
+                    return
                 if (coated, once) not in self.speeds:
                     speed = advice.measured_speed(self._shape, coated=coated, bounces=1 if once else None,
-                                                  cancel_check=self._stop.is_set)
+                                                  cancel_check=self._stopped)
                     self.speeds = {**self.speeds, (coated, once): speed}
         self._shape = None
 
+    def hold(self):
+        """Stop the trial looks: they would take turns with a run. The mesh is read all the same."""
+        self._held = True
+
     def resume(self):
-        """Go on with the trial looks that were stopped for a run, once the thread has ended."""
-        if self._shape is not None and self._stop.is_set() and not self.running():
-            self._stop.clear()
-            self._start(self._try_looks)
+        """Go on with the trial looks that were held for a run, once the thread has ended."""
+        if self._held and not self.running():
+            self._held = False
+            if self._shape is not None:
+                self._start(self._try_looks)
 
 
 def for_the_view(triangles, block, most=_SHOWN):
@@ -160,196 +169,6 @@ class AreaSurvey(Survey):
         self.share = share
 
 
-class ResultPlot(QWidget):
-    """The solved levels in VV and HH along one axis, at one sample of each other axis.
-
-    ``pointed`` tells the look, (azimuth, elevation), next to the pointer, or None; ``picked`` the
-    one that was clicked.
-    """
-
-    pointed = Signal(object)
-    picked = Signal(object)
-
-    _AXES = (("azimuths", "Azimuth", "\u00b0"), ("elevations", "Elevation", "\u00b0"),
-             ("frequencies", "Frequency", " GHz"))
-
-    def __init__(self, parent=None):
-        super().__init__(parent)
-        layout = QVBoxLayout(self)
-        layout.setContentsMargins(0, 0, 0, 0)
-        row = QHBoxLayout()
-        self.along = NoWheelComboBox(self)
-        self.along.setAccessibleName("Plot along")
-        self._along_label = QLabel("Along", self)
-        row.addWidget(self._along_label)
-        row.addWidget(self.along)
-        self.at = {}
-        for key, name, _unit in self._AXES:
-            label, choice = QLabel(name, self), NoWheelComboBox(self)
-            choice.setAccessibleName(name)
-            row.addWidget(label)
-            row.addWidget(choice)
-            choice.currentIndexChanged.connect(self._draw)
-            self.at[key] = (label, choice)
-        row.addStretch(1)
-        self.readout = QLabel("", self)
-        row.addWidget(self.readout)
-        layout.addLayout(row)
-        self.figure = Figure(figsize=(6, 4), dpi=100, layout="constrained")
-        self.canvas = FigureCanvasQTAgg(self.figure)
-        self.canvas.setMinimumHeight(170)
-        self.canvas.mpl_connect("motion_notify_event", self._point_out)
-        self.canvas.mpl_connect("axes_leave_event", lambda _event: self._point_out(None))
-        self.canvas.mpl_connect("button_press_event", lambda event: self._look and self.picked.emit(self._look))
-        layout.addWidget(self.canvas, 1)
-        self._palette = dict(APPLICATION_PALETTES[DEFAULT_APPLICATION_PALETTE])
-        self._samples, self._levels, self._names, self._cursor = {}, None, [], None
-        self._look = None                       # next to the pointer
-        self.along.currentIndexChanged.connect(self._along_changed)
-
-    def show_response(self, grid):
-        """Plot the VV and HH of an RcsGrid, or the channels that it has instead."""
-        names = [str(name).upper() for name in grid.polarizations]
-        self._names = [name for name in ("VV", "HH") if name in names] or names
-        power = np.asarray(grid.rcs_power, float)[..., [names.index(name) for name in self._names]]
-        samples = {key: np.asarray(getattr(grid, key), float) for key, _name, _unit in self._AXES}
-        with np.errstate(divide="ignore", invalid="ignore"):
-            self._levels = 10.0 * np.log10(power)
-        self._samples = samples
-        swept = [each for each in self._AXES if len(samples[each[0]]) > 1] or [self._AXES[0]]
-        self.along.blockSignals(True)
-        self.along.clear()
-        for key, name, _unit in swept:
-            self.along.addItem(name, key)
-        self.along.blockSignals(False)
-        for widget in (self._along_label, self.along):
-            widget.setVisible(len(swept) > 1)
-        for key, _name, unit in self._AXES:
-            choice = self.at[key][1]
-            choice.blockSignals(True)
-            choice.clear()
-            choice.addItems([f"{value:.6g}{unit}" for value in samples[key]])
-            choice.blockSignals(False)
-        self._along_changed()
-
-    def _along_changed(self, _index=0):
-        for key, (label, choice) in self.at.items():
-            for widget in (label, choice):
-                widget.setVisible(len(self._samples.get(key, ())) > 1 and key != self.along.currentData())
-        self._draw()
-
-    def curves(self):
-        """The samples along the shown axis, and the levels there in each channel."""
-        key = self.along.currentData()
-        index = tuple(slice(None) if each == key else max(0, self.at[each][1].currentIndex())
-                      for each, _name, _unit in self._AXES)
-        return self._samples[key], self._levels[index]
-
-    def cut(self):
-        """What is plotted: the axis that it runs along, and the samples of every axis."""
-        along = self.along.currentData()
-        return {"along": along, "samples": {"polarizations": self._names, **{
-            key: samples if key == along else samples[[max(0, self.at[key][1].currentIndex())]]
-            for key, samples in self._samples.items()}}}
-
-    def apply_application_palette(self, palette):
-        self._palette = dict(self._palette, **palette)
-        self._draw()
-
-    def _draw(self, _index=0):
-        palette, text = self._palette, str(self._palette["text"])
-        self.figure.clear()
-        self._cursor = None
-        self.readout.setText("")
-        self.figure.set_facecolor(palette["panel_bg"])
-        if self._levels is None:
-            self.canvas.draw_idle()
-            return
-        axes = self.figure.add_subplot(111)
-        axes.set_facecolor(palette["panel_bg"])
-        samples, levels = self.curves()
-        few = len(samples) < 8
-        looks = ((palette["plot_line_freq"], "-"), (palette["plot_line_angle"], "--"),
-                 (text, "-."), (palette["muted"], ":"))
-        for column, (name, (color, style)) in enumerate(zip(self._names, looks)):
-            values = np.where(np.isfinite(levels[:, column]), levels[:, column], np.nan)
-            axes.plot(samples, values, label=name, color=color, linestyle="none" if few else style,
-                      linewidth=1.8, marker=("os^v"[column] if few else None), markersize=8,
-                      fillstyle="full" if column == 0 else "none")
-        shown = levels[np.isfinite(levels)]
-        if len(shown):
-            # Deep nulls stay out of the scale, so that the rest is readable.
-            top, low = shown.max(), max(np.percentile(shown, 2), shown.max() - 80.0)
-            margin = max(1.0, 0.06 * (top - low))
-            axes.set_ylim(low - margin, top + margin)
-        if len(samples) > 1 and not few:
-            axes.set_xlim(samples[0], samples[-1])
-        key = self.along.currentData()
-        name, unit = next((name, unit) for each, name, unit in self._AXES if each == key)
-        axes.set_xlabel(f"{name} ({unit.strip()})", color=text)
-        axes.set_ylabel("RCS (dBsm)", color=text)
-        if key != "frequencies":
-            axes.xaxis.set_major_locator(MaxNLocator(nbins=9, steps=[1, 1.5, 3, 4.5, 9, 10]))
-        axes.grid(color=palette["grid"], linewidth=0.6, alpha=0.5)
-        axes.set_axisbelow(True)
-        axes.tick_params(colors=text, length=0)
-        for side, spine in axes.spines.items():
-            spine.set_color(palette["border"])
-            spine.set_visible(side in ("left", "bottom"))
-        self.figure.legend(loc="outside upper left", ncols=2, frameon=False, labelcolor=text, handlelength=2.6)
-        self._cursor = axes.axvline(samples[0], color=palette["muted"], linewidth=1.0, visible=False)
-        self.canvas.draw_idle()
-
-    def _point_out(self, event):
-        """Tell the levels at the sample next to the pointer."""
-        if self._cursor is None:
-            return
-        shown, self._look = event is not None and event.inaxes is self._cursor.axes and event.xdata is not None, None
-        if shown:
-            samples, levels = self.curves()
-            at = int(np.argmin(np.abs(samples - event.xdata)))
-            unit = next(unit for each, _name, unit in self._AXES if each == self.along.currentData())
-            self._cursor.set_xdata([samples[at]] * 2)
-            self.readout.setText(f"{samples[at]:.6g}{unit}: " + ", ".join(
-                f"{name} {level:.1f}" for name, level in zip(self._names, levels[at])) + " dBsm")
-            self._look = tuple(float(samples[at] if key == self.along.currentData() else self._samples[key][
-                max(0, self.at[key][1].currentIndex())]) for key in ("azimuths", "elevations"))
-        else:
-            self.readout.setText("")
-        self._cursor.set_visible(shown)
-        self.canvas.draw_idle()
-        self.pointed.emit(self._look)
-
-
-def result_record(path):
-    """What the solver stored with a result; ValueError for any other file."""
-    try:
-        with np.load(path, allow_pickle=False) as payload:
-            record = mesh_estimate_record(payload[MESH_ESTIMATE_KEY]) or {}
-            axes = {key: np.asarray(payload[axis], float) for key, axis, *_ in AXES}
-    except Exception:                       # a damaged file can raise nearly anything
-        record = {}
-    if not record.get("mesh_sha256"):       # a sum of results has none
-        raise ValueError(f"{Path(path).name} is not a result of the PO solver.")
-    return record, axes
-
-
-def is_result(path):
-    try:
-        return Path(path).suffix.casefold() == ".grim" and bool(result_record(path))
-    except ValueError:
-        return False
-
-
-def read_result(path):
-    """The record of a result, its axes and its response; ValueError when they cannot be read."""
-    record, axes = result_record(path)
-    try:
-        return record, axes, RcsGrid.load(path)
-    except Exception as exc:
-        raise ValueError(f"{Path(path).name} cannot be read. {exc}") from exc
-
-
 class PoSolverWorkspace(QWidget):
     """Mesh, materials and looks on the left; the shape and the result on the right."""
 
@@ -366,12 +185,11 @@ class PoSolverWorkspace(QWidget):
         # Loading it checks every backend module, 50 ms each time.
         self._rules = load_ghost_module("ghost_backend.assembly.estimate_advice")
         self._survey = self._area_survey = self._ray_survey = self._drawn = self._drawn_rays = None
-        self._thread = self._worker = None
+        self._thread = self._worker = self._running = None      # of the run that goes on
         # The material lines shown when Solve was pressed, until the mesh is read.
         self._waiting = None
         self._agreed = {}                       # the coatings that were chosen, {line: file}
-        self._may_replace, self.result = None, ""
-        self._result_body = {}
+        self._may_replace = None
         self._dark = bool(APPLICATION_PALETTES[DEFAULT_APPLICATION_PALETTE]["is_dark"])
         splitter = QSplitter(Qt.Orientation.Horizontal, self)
         splitter.setChildrenCollapsible(False)
@@ -477,11 +295,13 @@ class PoSolverWorkspace(QWidget):
                 looks.addRow(row)
 
         self.output = ResultName(self)
+        self.output.taken = lambda: [run.path for run in self.runs.runs if run.is_open()]
         self._group("4. Result", column).addRow("Name", self.output)
         self.advanced = BounceChoice(self)
         column.addWidget(self.advanced)
         column.addStretch(1)
-        area = QScrollArea(side)
+        self._entries.installEventFilter(self)
+        area = self._entries_area = QScrollArea(side)
         # The names by which the themes know the background of such an area.
         area.setObjectName("featureReviewScroll")
         self._entries.setObjectName("featureAssemblyContent")
@@ -492,7 +312,8 @@ class PoSolverWorkspace(QWidget):
         # What opens at the lower end would be out of sight. It has its height after this event.
         self.advanced.button.toggled.connect(lambda: QTimer.singleShot(
             0, lambda: area.ensureWidgetVisible(self.advanced)))
-        outer.addWidget(area, 1)
+        area.setMinimumHeight(180)
+        outer.addWidget(area, 1000)
 
         self.error = QLabel(side)
         self.error.setWordWrap(True)
@@ -500,27 +321,34 @@ class PoSolverWorkspace(QWidget):
         self.error.setStyleSheet(_ERROR)
         self.error.hide()
         outer.addWidget(self.error)
-        self.progress = QProgressBar(side)
-        self.progress.setRange(0, 100)
-        self.cancel_button = QPushButton("Cancel", side)
-        self.cancel_button.clicked.connect(self.request_cancel)
         self.run_time = self._hint("")
-        self.open_button = QPushButton("Open result\u2026", side)
-        self.open_button.setToolTip(
-            "Look at a saved result of this solver again, and start from its settings.")
-        self.open_button.clicked.connect(self._choose_result)
+        self.run_time.setAlignment(Qt.AlignmentFlag.AlignRight | Qt.AlignmentFlag.AlignVCenter)
         self.solve_button = QPushButton("Solve", side)
         self.solve_button.setObjectName("featureWorkflowAction")
         self.solve_button.setProperty("primaryAction", True)
         self.solve_button.clicked.connect(self.solve)
         row = QHBoxLayout()
+        row.addWidget(self.advanced.button)
         row.addWidget(self.run_time, 1)
-        row.addWidget(self.progress, 1)
-        for button in (self.cancel_button, self.open_button, self.solve_button):
-            row.addWidget(button)
+        row.addWidget(self.solve_button)
         outer.addLayout(row)
-        self._show_running(False)
+        self.runs = RunList(side)
+        self.runs.open_button.clicked.connect(self._choose_result)
+        self.runs.use_button.clicked.connect(lambda: self._use(self.runs.current()))
+        self.runs.remove_button.clicked.connect(self._remove)
+        self.runs.ticked.connect(self._plot_runs)
+        self.runs.selected.connect(self._tell_the_run)
+        outer.addWidget(self.runs, 1)
         return side
+
+    def eventFilter(self, watched, event):
+        """Give the entries the height that they need, and the list of runs the rest."""
+        if watched is self._entries and event.type() in (QEvent.Type.LayoutRequest, QEvent.Type.Resize):
+            layout, width = watched.layout(), self._entries_area.viewport().width()
+            self._entries_area.setMaximumHeight(max(
+                self._entries_area.minimumHeight(), layout.totalHeightForWidth(width)
+                if layout.hasHeightForWidth() else layout.totalSizeHint().height()))
+        return super().eventFilter(watched, event)
 
     def _view_side(self):
         views = QSplitter(Qt.Orientation.Vertical, self)
@@ -538,29 +366,27 @@ class PoSolverWorkspace(QWidget):
         self.result_side = page = QWidget(self)
         page.setObjectName("poSolverSide")
         column = QVBoxLayout(page)
-        self.result_title = QLabel(page)
-        self.result_title.setWordWrap(True)
-        self.result_title.setTextInteractionFlags(Qt.TextInteractionFlag.TextSelectableByMouse)
-        column.addWidget(self.result_title)
         self.plot = ResultPlot(page)
         self.plot.pointed.connect(self.canvas.point_from)
         self.plot.picked.connect(self.bounce_row.set_look)
         column.addWidget(self.plot, 1)
-        self.result_limits, self.result_checks = self._hint(""), self._hint("")
+        self.result_checks, self.result_title = self._hint(""), self._hint("")
         self.result_checks.setStyleSheet(_WARNING)
+        self.result_title.setTextInteractionFlags(Qt.TextInteractionFlag.TextSelectableByMouse)
         column.addWidget(self.result_checks)
-        column.addWidget(self.result_limits)
+        column.addWidget(self.result_title)
         row = QHBoxLayout()
         row.addStretch(1)
         self.plotting_button = QPushButton("Show in Plotting", page)
-        self.plotting_button.setToolTip("Load this result into the datasets, beside your other data.")
+        self.plotting_button.setToolTip(
+            "Load what is plotted here into the datasets, and plot the same cut there.")
         self.plotting_button.clicked.connect(lambda: self.show_in_plotting.emit(
-            {"files": [self.result], "cut": self.plot.cut()}))
+            {"files": [run.path for run in self.runs.plotted()], "cut": self.plot.cut()}))
         self.assembly_button = QPushButton("Use as the body in Assembly", page)
         self.assembly_button.setToolTip(
-            "Assembly takes this file as the body's response, and the mesh as its surface.")
+            "Assembly takes the marked run as the body's response, and the mesh as its surface.")
         self.assembly_button.clicked.connect(
-            lambda: self.use_in_assembly.emit(dict(self._result_body)))
+            lambda: self.use_in_assembly.emit(self._body_of(self.runs.current())))
         row.addWidget(self.plotting_button)
         row.addWidget(self.assembly_button)
         column.addLayout(row)
@@ -590,6 +416,7 @@ class PoSolverWorkspace(QWidget):
     def apply_application_palette(self, palette):
         self._dark = bool(palette.get("is_dark", True))
         self.canvas.apply_theme(palette)
+        self.runs.apply_application_palette(palette)
         self._follow_rays()
         self.plot.apply_application_palette(palette)
 
@@ -631,10 +458,11 @@ class PoSolverWorkspace(QWidget):
 
     def _look_at_files(self):
         """Survey the chosen meshes, once each, while the entries are made."""
-        if not self.isVisible() or self.job_is_running():
+        if not self.isVisible():
             return
-        units = self.units.currentData()
-        self._survey = self._surveyed(self._survey, MeshSurvey, self.mesh.path())
+        units, held = self.units.currentData(), self._thread is not None
+        self._survey = self._surveyed(
+            self._survey, lambda mesh: MeshSurvey(mesh, held=held), self.mesh.path())
         self._area_survey = self._surveyed(
             self._area_survey, AreaSurvey, self.mesh.path(), self.area, extra=(units,),
             wanted=not self._has_blocks())
@@ -662,7 +490,7 @@ class PoSolverWorkspace(QWidget):
     def _advise(self):
         """Say what the mesh is, which azimuth steps it needs, and how long the run takes."""
         survey = self._survey
-        if survey is not None and not self.job_is_running():
+        if survey is not None and self._thread is None:
             survey.resume()
         if not any(each is not None and each.running()
                    for each in (survey, self._area_survey, self._ray_survey)):
@@ -674,7 +502,7 @@ class PoSolverWorkspace(QWidget):
         self._follow_rays()
         if self._waiting is not None and not self._reading():
             shown, self._waiting = self._waiting, None
-            self._show_running(False)
+            self._show_reading(False)
             self._solve(shown)
 
     def _reading(self):
@@ -999,9 +827,9 @@ class PoSolverWorkspace(QWidget):
 
     def _droppable(self, dropped):
         """The first mesh among the dropped files, or else the results of this solver."""
-        files = [url.toLocalFile() for url in dropped.urls() if url.isLocalFile()]
-        if self.job_is_running():
+        if self._waiting is not None:           # Solve still reads the mesh of the entries
             return []
+        files = [url.toLocalFile() for url in dropped.urls() if url.isLocalFile()]
         meshes = [file for file in files if Path(file).suffix.casefold() in SURFACE_MESH_SUFFIXES]
         return meshes[:1] or [file for file in files if is_result(file)]
 
@@ -1072,9 +900,17 @@ class PoSolverWorkspace(QWidget):
     # ---- solving -----------------------------------------------------------
 
     def solve(self):
-        """Check the entries and solve in the background."""
-        if not self.job_is_running():
+        """Check the entries and solve in the background, after the runs that wait."""
+        if self._waiting is not None:           # the button cancels, as long as the mesh is read
+            self._waiting = None
+            self._show_reading(False)
+            self.status_changed.emit("Canceled. No file was changed.")
+        else:
             self._solve(tuple(self.materials.lines()))
+
+    def _show_reading(self, reading):
+        self._entries.setEnabled(not reading)
+        self.solve_button.setText("Cancel" if reading else "Solve")
 
     def _solve(self, shown):
         """Solve, if the lines of the materials are still those that were ``shown``.
@@ -1095,7 +931,13 @@ class PoSolverWorkspace(QWidget):
             self._tell_error(str(exc))
             return
         self.error.hide()
+        if same := [run.name for run in self.runs.runs if run.solves(settings)]:
+            self._tell_error(f"{same[0]} is in the list with these settings already.")
+            return
         output = Path(settings["output_grim"])
+        if str(output).lower() in {path.lower() for path in self.output.taken()}:
+            self._tell_error(f"A run in the list will write {output.name}. Enter another name.")
+            return
         if output.exists() and output != self._may_replace:
             if QMessageBox.question(
                     self, "Replace the file?", f"{output.name} exists already. Replace it?",
@@ -1104,28 +946,46 @@ class PoSolverWorkspace(QWidget):
             self._may_replace = output
         if reading:
             self._waiting = shown
-            self._show_running(True)
+            self._show_reading(True)
             self.status_changed.emit("Reading the mesh\u2026")
             self._look.start()
             return
         self._may_replace = None
-        self._start(settings)
+        self.mesh.remember(settings["units"])
+        self._remember()
+        run = Run(output, self.entries(), settings)
+        self.runs.add(run)
+        self.runs.select(run)
+        self.output.next()                      # the next run gets a file of its own
+        self._go_on()
 
     def _tell_error(self, text):
         self.error.setText(text)
         self.error.show()
 
-    def _start(self, settings):
-        self.mesh.remember(settings["units"])
-        self._remember()
-        for each in (self._survey, self._area_survey):
-            if each is not None and each.running():
-                each.stop()                         # its trial looks would take turns with the run
+    def _go_on(self):
+        """Start the first run that waits, unless one goes on."""
+        waiting, started = [run for run in self.runs.runs if run.state == WAITING], self._thread is None
+        while waiting and self._thread is None:
+            run = waiting.pop(0)
+            if changed := run.changed_file():   # it would solve something else than was asked for
+                self._end(run, f"{changed} has changed since this run was added. Press Use these "
+                               "settings, then Solve.")
+            else:
+                self._start(run)
+        if self._running is not None:
+            self.status_changed.emit((f"Solving {self._running.name}\u2026" if started
+                                      else f"{waiting[-1].name} is solved later.") + (
+                f" {len(waiting)} run{'s' if len(waiting) > 1 else ''} waiting." if waiting else ""))
+
+    def _start(self, run):
+        if self._survey is not None:
+            self._survey.hold()
+        settings = run.settings
 
         def operation(cancel_check, progress_callback):
-            result = load_ghost_module("ghost_backend.assembly.mesh_estimate").estimate_body_from_mesh(
+            return load_ghost_module("ghost_backend.assembly.mesh_estimate").estimate_body_from_mesh(
                 **settings, cancel_check=cancel_check, progress_callback=progress_callback)
-            return {**result, "settings": settings}
 
         thread, worker = QThread(self), _OperationWorker(operation, cooperative=True)
         worker.moveToThread(thread)
@@ -1139,107 +999,166 @@ class PoSolverWorkspace(QWidget):
         # its own thread can freeze GRIM.
         thread.finished.connect(thread.deleteLater)
         thread.finished.connect(self._ended)
-        self._thread, self._worker = thread, worker
-        self._show_running(True)
-        self.status_changed.emit("Solving the body from its mesh\u2026")
+        self._thread, self._worker, self._running = thread, worker, run
+        run.state, run.started = RUNNING, time.monotonic()
+        self.runs.refresh(run)
         thread.start()
 
-    def _show_running(self, running):
-        self._entries.setEnabled(not running)
-        self.progress.setValue(0)
-        self.progress.setFormat("Reading the mesh")
-        self.cancel_button.setEnabled(running)
-        for widget in (self.progress, self.cancel_button):
-            widget.setVisible(running)
-        for widget in (self.run_time, self.open_button, self.solve_button):
-            widget.setVisible(not running)
-
     @Slot(int, str)
-    def _progressed(self, percent, message):
-        if self.cancel_button.isEnabled():
-            self.progress.setValue(percent)
-            self.progress.setFormat(f"{percent}% \u00b7 {message}")
+    def _progressed(self, percent, _message):
+        run = self._running
+        if run is not None and run.state == RUNNING:
+            spent, run.percent = time.monotonic() - run.started, percent
+            if percent >= 5 and spent > 2.0:
+                run.said = f"{self._rules.in_words(spent * (100 - percent) / percent)} left"
+            self.runs.refresh(run)
 
     @Slot(object)
     def _solved(self, result):
-        settings, name = result["settings"], Path(result["output"]).name
+        run = self._running
+        run.path, run.said = str(result["output"]), ""
         if result["saved_elsewhere"]:
-            self._tell_error(f"{result['saved_elsewhere']} The result was saved as {result['output']}.")
+            self._tell_error(f"{result['saved_elsewhere']} The result was saved as {run.path}.")
         try:
-            record, _axes, response = read_result(result["output"])
+            run.read()
         except ValueError as exc:
-            self._tell_error(f"The body was solved and saved. {exc}")
-        else:
-            self._show_result(result["output"], record, response, settings["mesh"], settings["flip_normals"])
-        self.output.next()                      # the next run gets a file of its own
-        count = len(result["warnings"])
+            self._end(run, f"The body was solved and saved. {exc}")
+            return
+        self._replace_others(run)
+        self.runs.tick(run)
+        self._tell_the_run()
+        count, waiting = len(result["warnings"]), sum(each.state == WAITING for each in self.runs.runs)
         self.status_changed.emit(
-            f"Solved the body and saved {name}." + (
+            f"Solved the body and saved {Path(run.path).name}." + (
                 f" {count} thing{'s' if count > 1 else ''} to check, listed under the plot."
-                if count else ""))
+                if count else "") + (f" {waiting} more to go." if waiting else ""))
+
+    def _end(self, run, problem):
+        """Leave a run that failed in the list, and say why."""
+        run.state, run.said = FAILED, problem
+        self.runs.refresh(run)
+        self._tell_error(f"{run.name}: {problem}")
+        self.status_changed.emit(f"{run.name} failed.")
 
     @Slot(str)
     def _failed(self, text):
-        self._tell_error(text)
-        self.status_changed.emit("The body was not solved.")
+        self._end(self._running, text)
 
     @Slot(str)
     def _canceled(self, _text):
-        self.status_changed.emit("Canceled. No file was changed.")
+        self._drop(self._running)
+
+    def _drop(self, run):
+        """Take a run off the list that has written nothing."""
+        self.runs.remove(run)
+        self.output.next()                      # its name is free again
+        self.status_changed.emit(f"Canceled {run.name}. No file was changed.")
 
     @Slot()
     def _ended(self):
-        self._thread = self._worker = None
-        self._show_running(False)
+        self._thread = self._worker = self._running = None
+        self._go_on()
         self._look_at_files()
 
+    def _remove(self):
+        run = self.runs.current()
+        if run is None:
+            return
+        if run is self._running:
+            if run.state == RUNNING:
+                self._worker.request_cancel()
+                run.state = STOPPING
+                self.runs.refresh(run)
+        elif run.state == WAITING:
+            self._drop(run)
+        else:
+            self.runs.remove(run)
+
     def job_is_running(self):
-        """Whether a run goes on, or waits until the mesh is read."""
-        return self._thread is not None or self._waiting is not None
+        """Whether a run goes on or waits."""
+        return self._thread is not None or self._waiting is not None or any(
+            run.is_open() for run in self.runs.runs)
 
     @Slot()
     def request_cancel(self):
+        """Cancel every run, as the window is closed."""
         if self._waiting is not None:
-            self._waiting = None
-            self._show_running(False)
-            self._canceled("")
-        elif self._worker is not None:
-            self._worker.request_cancel()
-            self.cancel_button.setEnabled(False)
-            self.progress.setFormat("Canceling\u2026")
+            self.solve()
+        for run in [run for run in self.runs.runs if run.state == WAITING]:
+            self._drop(run)
+        if self._running is not None:
+            self.runs.select(self._running)
+            self._remove()
 
     # ---- results -----------------------------------------------------------
 
-    def _show_result(self, path, record, response, mesh, flip):
-        """Show a result that the solver wrote."""
-        counted = load_ghost_module("ghost_backend.assembly.mesh_estimate").what_is_counted(record)
-        self.result = path
-        self.plot.show_response(response)
-        self._result_body = dict(response=path, mesh=mesh, units=record.get("mesh_units", ""),
-                                 flip_normals=bool(flip))
-        self.result_title.setText(f"<b>{escape(Path(path).name)}</b>: {escape(record['mesh'])}, "
-                                  f"{escape(counted)}")
-        self.result_title.setToolTip(path)
-        self.result_checks.setText("\n".join(f"Check: {text}" for text in record.get("warnings", ())))
-        self.result_checks.setVisible(bool(record.get("warnings")))
-        self.result_limits.setText(str(record.get("limits") or ""))
-        self.result_side.show()
+    @property
+    def result(self):
+        """The file of the marked run, once it is solved."""
+        run = self.runs.current()
+        return run.path if run is not None and run.state == DONE else ""
+
+    def _plot_runs(self):
+        plotted = self.runs.plotted()
+        self.plot.show_runs(plotted)
+        self.plotting_button.setEnabled(bool(plotted))
+        self.result_side.setVisible(any(run.state == DONE for run in self.runs.runs))
+
+    def _tell_the_run(self):
+        """Say below the plot what the marked run holds, and what to check in it."""
+        run, checks, about = self.runs.current(), [], ""
+        done = run is not None and run.state == DONE
+        self.assembly_button.setEnabled(done)
+        self.result_side.setVisible(any(each.state == DONE for each in self.runs.runs))
+        if done:
+            counted = load_ghost_module("ghost_backend.assembly.mesh_estimate").what_is_counted(run.record)
+            checks = [f"Check: {text}" for text in run.record.get("warnings", ())]
+            if run.turn:
+                checks.append(f"Check: Its azimuths count from the mesh's +y, {run.turn:g}\u00b0 less than "
+                              "the ring and newer results do.")
+            about = (f"<b>{escape(run.name)}</b>: {escape(run.record['mesh'])}, {escape(counted)}. "
+                     f"{escape(str(run.record.get('limits') or ''))}")
+        elif run is not None and run.state == FAILED:
+            self._tell_error(f"{run.name}: {run.said}")
+        self.result_checks.setText("\n".join(checks))
+        self.result_checks.setVisible(bool(checks))
+        self.result_title.setText(about)
+        self.result_title.setVisible(bool(about))
+
+    def _replace_others(self, run):
+        """Drop earlier results of the same file from the list, as it holds this one now."""
+        for each in [each for each in self.runs.runs if each is not run and not each.is_open()
+                     and each.path.lower() == run.path.lower()]:
+            self.runs.remove(each)
 
     def _choose_result(self):
-        path, _kind = QFileDialog.getOpenFileName(
-            self, "Open a result of the PO solver", self.result or self.output.path(),
+        paths, _kind = QFileDialog.getOpenFileNames(
+            self, "Open results of the PO solver", self.result or self.output.path(),
             "GRIM response (*.grim);;All files (*)")
-        if path:
+        for path in paths:
             self.open_result(path)
 
     def open_result(self, path):
-        """Show a saved result, and enter what it was solved with."""
+        """Add a saved result to the list. Without a mesh in the entries, take its settings too."""
+        run = Run(path)
         try:
-            record, axes, response = read_result(path)
+            run.read()
         except ValueError as exc:
             self._tell_error(str(exc))
             return
-        folders = [Path(path).parent, *(Path(file).parent for file in (
+        self._replace_others(run)
+        self.runs.add(run)
+        self.runs.select(run)
+        self.runs.tick(run)
+        self.error.hide()
+        if not self.mesh.path():
+            self._use(run)
+
+    def _files_of(self, run):
+        """The mesh, the coated area and the materials of a run, and what is odd about them."""
+        if run.entries is not None:
+            return {key: run.entries[key] for key in ("mesh", "area", "materials")}, []
+        folders = [Path(run.path).parent, *(Path(file).parent for file in (
             self.mesh.path(), *self.materials.files.values()) if file)]
         odd = []
 
@@ -1252,22 +1171,37 @@ class PoSolverWorkspace(QWidget):
                 odd.append(f"{name} has changed since" if files else f"{name} was not found")
             return str((same + files + [name])[0])
 
-        mesh = found(record, "mesh")
+        mesh = found(run.record, "mesh")
         folders.append(Path(mesh).parent)
-        for key, samples in axes.items():
-            self.axes[key].show_samples(samples)
-        self.enter(dict(
-            self.entries(), mesh=mesh, units=record.get("mesh_units"), flip_normals=record.get("flip_normals"),
-            bounces=None if record.get("all_bounces") else int(record.get("bounces", 1)),
-            area=found(record, "coated_area"), materials={_BODY: found(record, "coating"), **{
-                str(block["name"]): found(block, "coating") for block in record.get("blocks") or ()}}))
-        if not record.get("nose_azimuth_deg"):
-            odd.append("its azimuths count from the mesh's +y, and a new solve counts them from +x, "
-                       "90\u00b0 more for the same look")
-        self.output.follow(path)
+        return dict(mesh=mesh, area=found(run.record, "coated_area"), materials={
+            _BODY: found(run.record, "coating"), **{
+                str(block["name"]): found(block, "coating") for block in run.record.get("blocks") or ()}}), odd
+
+    def _body_of(self, run):
+        """What Assembly needs of a run."""
+        mesh = self._files_of(run)[0]["mesh"]
+        return dict(response=run.path, mesh=mesh if Path(mesh).is_file() else "",
+                    units=run.record.get("mesh_units", ""), flip_normals=bool(run.record.get("flip_normals")))
+
+    def _use(self, run):
+        """Enter what this run was solved with, or will be."""
+        if self._waiting is not None:           # Solve still reads the mesh of the entries
+            return
+        files, odd = self._files_of(run)
+        entries, record = run.entries, run.record
+        if entries is None:
+            for key, samples in run.axes.items():
+                self.axes[key].show_samples(samples)
+            entries = dict(
+                self.entries(), **files, units=record.get("mesh_units"), flip_normals=record.get("flip_normals"),
+                bounces=None if record.get("all_bounces") else int(record.get("bounces", 1)))
+            if run.turn:
+                odd.append("its azimuths count from the mesh's +y, and a new solve counts them from +x, "
+                           f"{run.turn:g}\u00b0 more for the same look")
+        self.enter(entries)
+        self.output.follow(run.path)
         self._may_replace = None
-        self._show_result(path, record, response, mesh if Path(mesh).is_file() else "",
-                          record.get("flip_normals"))
+        self.error.hide()
         self._look_at_files()
         if odd:
             self._tell_error("Before you solve again: " + ", ".join(dict.fromkeys(odd)) + ".")
