@@ -5,27 +5,60 @@ physical optics (PO). A small body takes seconds, a large one with many looks ho
 result is an estimate, not a full-wave solution: the table under [Accuracy](#accuracy) says how
 close it comes.
 
-1. **Body**: choose the surface mesh. The view shows its shape. The units are inches unless you
-   choose others. Compare the size that the tab shows, because mesh files do not say their units.
+1. **Body**: choose the surface mesh, or drop its file anywhere on the tab. The list beside the
+   name holds the meshes that you solved lately. The units are inches unless you choose others.
+   Compare the size that the tab shows, because mesh files do not say their units.
 2. **Material**: bare metal, one coating, or a material for each block of the mesh.
 3. **Radar looks**: enter the frequencies, azimuths and elevations, each as a list or a range.
-4. **Result file**: choose where to save.
-5. Press **Solve**. The bar shows the time that is left, and **Cancel** changes no file. You can
+4. **Result**: a name is proposed from the mesh and its materials. Type another one if you like.
+   Results go beside the mesh, or to the folder that you choose with **Folder…**.
+5. Press **Solve**. The run joins the list below, and its plot appears when it is done. You can
    press it while the tab still reads the mesh: the run starts once the mesh is read.
 
-A file that exists is replaced only after a question. When it cannot be replaced at the end,
-because another program holds it, the result is saved beside it under a new name, such as
-`body_2.grim`, and the tab says so.
+The tab starts with the entries of the last time.
 
-The result opens beside the entries: VV and HH in dBsm along azimuth, elevation or frequency.
-Rest the pointer on the plot to read the levels of a look. Things to check, such as a mesh that
-is too coarse for the highest frequency, stand under the plot.
+### Runs
+
+Each solve is a run with a file of its own. The name goes on by itself, such as to `body_po_2`,
+so no result takes the place of an earlier one. A file that exists is replaced only when you
+enter its name and say yes.
+
+You can enter the next run while one goes on, for example the same body with a coating. Runs solve
+one after another, and each says how long it still takes. A run solves the files as they were
+when you pressed **Solve**: if its mesh or a coating is saved anew while it waits, it is not
+solved, and the list says **Failed**. Click it to see why.
+
+Tick runs to plot them together, up to five at a time. With several runs, each has its own color,
+and the plot shows VV. Choose **VV and HH** above it to see both. A run that was not solved
+at the chosen frequency or elevation is left out, and a line above the plot says so.
+
+Click a run to mark it. What it was solved with, and things to check, such as a mesh that is too
+coarse for the highest frequency, stand under the plot.
 
 | Button | What it does |
 | --- | --- |
-| **Show in Plotting** | Loads the result as a dataset, beside your measurements and other solvers |
-| **Use as the body in Assembly** | Gives Assembly the response, the mesh and its units, to add wings, points and lines |
-| **Open result…** | Shows a saved result again, and fills in what it was solved with |
+| **Open result…** | Adds saved results to the list. You can also drop their files on the tab |
+| **Use these settings** | Enters what the marked run was solved with, to change it and solve again |
+| **Remove** | Takes the marked run off the list. Its file stays |
+| **Cancel** | Stands in the place of **Remove** while a run goes on or waits. No file is changed |
+| **Use as the body in Assembly** | Gives Assembly the marked run's response, the mesh and its units, to add wings, points and lines |
+| **Show in Plotting** | Loads all runs that are ticked as datasets, beside your measurements and other solvers, and plots the same there |
+
+The list starts empty each time you open GRIM. The files stay, and **Open result…** brings them back.
+
+When a result cannot be saved at the end, because another program holds the file, it is saved beside
+it under a new name, and the tab says so.
+
+### The plot and the shape
+
+The plot shows the levels in dBsm along azimuth, elevation or frequency. Rest the pointer on it to
+read them. An arrow at the shape above then shows from where the radar looks. The ring around the
+shape shows the azimuths. Click in the plot to follow the rays of that look with **Show
+bounces** (see [Bounces](#bounces)). Drag the line between plot and shape to give one of them more
+room.
+
+The shape is the mesh of the entries. When you mark a run of another mesh, press **Use these
+settings** to see its shape.
 
 ### Azimuth and elevation
 
@@ -163,8 +196,8 @@ The tab reads the mesh while you fill in the rest, and helps with two things:
   and without a coating. Its time is usually good to about a third. With hundreds of
   frequencies a run can take twice as long as told. Following the bounces takes most of
   it. Wings that are drawn as long thin triangles from root to tip take 5 to 16 times as
-  long as the same skin in short triangles. While it solves, the bar shows the time that
-  is left.
+  long as the same skin in short triangles.
+  While a run goes on, the time for a new mesh is told only after it.
 
 ## Bounces
 
@@ -183,8 +216,8 @@ To solve with fewer bounces, open **Advanced** and choose a number. What the ray
 bounces is left out: it is dashed in the view. With two bounces or more, the result also says how much
 it is, as a share of what the radar lights. Choose a number for two reasons:
 
-- To find out where a return comes from. Solve once with one bounce and once with automatic: where the
-  two differ, corners and ducts make the return.
+- To find out where a return comes from. Solve once with one bounce and once with automatic, and
+  tick both runs: where the two differ, corners and ducts make the return.
 - To save time. One bounce takes about a third of the time or less. Two or more hardly save any,
   except in a deep duct.
 
