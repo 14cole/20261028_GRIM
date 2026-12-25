@@ -462,6 +462,9 @@ class PoSolverWorkspace(QWidget):
         area.setHorizontalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
         area.setFrameShape(QScrollArea.Shape.NoFrame)
         area.setWidget(self._entries)
+        # What opens at the lower end would be out of sight. It has its height after this event.
+        self.advanced.button.toggled.connect(lambda: QTimer.singleShot(
+            0, lambda: area.ensureWidgetVisible(self.advanced)))
         outer.addWidget(area, 1)
 
         self.error = QLabel(side)

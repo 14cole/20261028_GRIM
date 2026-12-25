@@ -651,8 +651,10 @@ class PoSolver(BuildFiles):
         self.solve()
         self.assertIn("all bounces (up to 2)", page.result_title.text())
         automatic, levels = page.result, page.plot.curves()[1]
+        # It opens at the lower end of the entries, and comes into sight.
+        page.resize(page.width(), page.minimumSizeHint().height())
         advanced.button.click()
-        self.assertTrue(advanced.number.isVisible())
+        self.until(lambda: not advanced.number.visibleRegion().isEmpty())
         advanced.number.setCurrentIndex(advanced.number.findText("1"))
         speeds = {(coated, once): mock.Mock(seconds=lambda *_, took=100.0 * coated + 1000.0 * once: took)
                   for coated in (False, True) for once in (False, True)}
