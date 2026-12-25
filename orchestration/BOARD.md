@@ -18,7 +18,7 @@ Last updated 2026-12-25 09:33 UTC.
 
 | ID | Update | Commit | State | Next |
 |---|---|---|---|---|
-| UPD-071 | **GHOST 2-D** · The fast multipole method (FMM) solves large bodies, faster and with a fraction of the memory | [`9c8fb8fa`](https://github.com/14cole/20261028_GRIM/commit/9c8fb8fafa5a985dfefa94dfa67198de54e681fb) | Changes requested | One revision: very slow where two sides nearly touch. No wrong result found |
+| UPD-071 | **GHOST 2-D** · The fast multipole method (FMM) solves large bodies, faster and with a fraction of the memory | [`806fd473`](https://github.com/14cole/20261028_GRIM/commit/806fd473727dcfed364dac4e96109eee067990ea) | Changes requested | One more revision: the FMM fails on two round bodies side by side, some get no result (correction tried, see the review page). Hairline gaps are corrected. No wrong result found |
 
 ## Merged
 

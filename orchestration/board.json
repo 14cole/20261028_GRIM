@@ -1045,10 +1045,10 @@
       "session": "FMM investigation, session_01YC27Bx1cWBrmtz5zuRtV9n",
       "title": "The fast multipole method (FMM) solves large bodies, faster and with a fraction of the memory",
       "branch": "claude/elegant-johnson-glw64q",
-      "sha": "9c8fb8fafa5a985dfefa94dfa67198de54e681fb",
+      "sha": "806fd473727dcfed364dac4e96109eee067990ea",
       "state": "Changes requested",
-      "next": "One revision: very slow where two sides nearly touch. No wrong result found",
-      "comment": 8059297469,
+      "next": "One more revision: the FMM fails on two round bodies side by side, some get no result (correction tried, see the review page). Hairline gaps are corrected. No wrong result found",
+      "comment": 8064076571,
       "base": "f607f83a4d96dda25a25a11e89f809816b689a84"
     },
     {
@@ -1192,7 +1192,8 @@
     8060068045,
     8060597875,
     8061155526,
-    8061155777
+    8061155777,
+    8064076571
   ],
   "owner_decisions": [
     "UPD-002: FREDDY refuses oblique TE through a magnetic directional layer and explains why (2026-12-23).",
