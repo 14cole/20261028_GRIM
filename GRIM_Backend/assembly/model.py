@@ -72,7 +72,7 @@ UNIT_ABBREVIATIONS = {
 FEATURE_SELECTION_DISPLAY_ID_LIMIT = 8
 
 FEATURE_RECIPE_SCHEMA = "grim.feature-assembly-recipe"
-FEATURE_RECIPE_VERSION = 10
+FEATURE_RECIPE_VERSION = 11
 FEATURE_RECIPE_SUFFIX = ".assembly.json"
 # Hash normal placement/library inputs while keeping recipe saves responsive for
 # very large vehicle meshes and clean-body response files. Large inputs still
@@ -1797,6 +1797,8 @@ class FeatureAssemblyFormModel:
         self._line_segment_count = 0
         self._point_instances: tuple[tuple[str, str], ...] = ()
         self._line_instances: tuple[tuple[str, str, int], ...] = ()
+        # Placements whose mirror image the CSV does not hold itself.
+        self._without_image: dict[str, frozenset[str]] = {}
         self._prepared_plan_cache: _PreparedPlanCache | None = None
 
     @property
@@ -1836,12 +1838,14 @@ class FeatureAssemblyFormModel:
 
     @property
     def enabled_line_segment_count(self) -> int:
+        """Segments in use, those of mirror images included."""
+
         enabled = self.enabled_line_ids
         if enabled is None:
             return int(self._line_segment_count)
-        selected = set(enabled)
+        selected, mirrored = set(enabled), set(self.mirrored_instance_ids("line"))
         return sum(
-            int(segment_count)
+            int(segment_count) * (2 if line_id in mirrored else 1)
             for line_id, _dataset_id, segment_count in self._line_instances
             if line_id in selected
         )
@@ -1866,6 +1870,30 @@ class FeatureAssemblyFormModel:
             line_id
             for line_id, _dataset_id, _segments in self._line_instances
             if line_id not in excluded
+        )
+
+    def mirrored_dataset_ids(self, kind: str) -> tuple[str, ...]:
+        """The point or line features that also count on the other side."""
+
+        active = self.active_point_dataset_ids if kind == "point" else self.active_line_dataset_ids
+        settings = getattr(self.values, f"{kind}_response_settings")
+        return tuple(key for key in active() if settings.get(key, {}).get("mirror", False))
+
+    def mirrored_instance_ids(self, kind: str, *, enabled_only: bool = True) -> tuple[str, ...]:
+        """The placements that get a mirror image of their own.
+
+        One on the center plane, or already on both sides in the CSV, gets none.
+        """
+
+        settings = getattr(self.values, f"{kind}_response_settings")
+        excluded = (self.values.excluded_point_placement_ids if kind == "point"
+                    else self.values.excluded_line_ids)
+        without = self._without_image.get(kind, frozenset())
+        return tuple(
+            instance[0]
+            for instance in (self._point_instances if kind == "point" else self._line_instances)
+            if instance[0] in without and settings.get(instance[1], {}).get("mirror", False)
+            and not (enabled_only and instance[0] in excluded)
         )
 
     def active_point_dataset_ids(self) -> tuple[str, ...]:
@@ -2144,6 +2172,11 @@ class FeatureAssemblyFormModel:
         self._point_placement_count = point_count
         self._line_path_count, self._line_segment_count = line_count, segment_count
         self._point_instances, self._line_instances = point_instances, line_instances
+        self._without_image = {
+            kind: frozenset(
+                payload.get(name, ()) if isinstance(payload, Mapping) else getattr(payload, name, ()))
+            for kind, name in (("point", "points_without_image"), ("line", "lines_without_image"))
+        }
         # Stable exclusions survive a re-scan only while the same explicit
         # CSV IDs survive. Newly parsed instances default enabled.
         self.values.excluded_point_placement_ids.intersection_update(
@@ -2814,7 +2847,10 @@ class FeatureAssemblyFormModel:
             enabled_point_placement_ids=enabled_point_ids,
             enabled_line_ids=enabled_line_ids,
             base_dir=values.base_dir,
+            # Left out when unused, so a backend without them still works.
             **({"wings": wings} if wings else {}),
+            **{f"mirrored_{kind}_datasets": mirrored for kind in ("point", "line")
+               if (mirrored := self.mirrored_dataset_ids(kind))},
         )
         after = snapshot()
         if (

@@ -23,6 +23,12 @@ from ghost_backend.assembly.workload import (
     warnings_require_workload_acknowledgement,
     workload_review_warning,
 )
+from ghost_backend.assembly.mirrored_placements import (
+    ids_without_image,
+    image_questions,
+    mirrored_point_pattern,
+    with_images,
+)
 from ghost_backend.assembly.fields import (
     ASSEMBLY_RADAR_ANGULAR_CONTRACT,
     POINT_PATTERN_FRAME_CONVENTION,
@@ -219,6 +225,9 @@ class FeatureDatasetRequirements:
 
     point_instances: 'tuple[tuple[str, str], ...]' = ()
     line_instances: 'tuple[tuple[str, str, int], ...]' = ()
+    # The placements whose mirror image (x to -x) the CSV does not hold itself.
+    points_without_image: 'tuple[str, ...]' = ()
+    lines_without_image: 'tuple[str, ...]' = ()
 
 
 @dataclass(frozen=True)
@@ -966,6 +975,8 @@ def discover_feature_dataset_ids(
             for row in point_rows
         ),
         line_instances=_line_instance_descriptors(line_rows),
+        points_without_image=ids_without_image(point_rows, "point"),
+        lines_without_image=ids_without_image(line_rows, "line"),
     )
 
 
@@ -1075,6 +1086,8 @@ def prepare_feature_input_preview(
     enabled_line_ids: 'Optional[Sequence[str]]' = None,
     base_dir: 'Optional[PathValue]' = None,
     wings: 'Sequence[Mapping[str, Any]]' = (),
+    mirrored_point_datasets: 'Sequence[str]' = (),
+    mirrored_line_datasets: 'Sequence[str]' = (),
 ) -> 'FeatureInputPreview':
     """Prepare an input-only CAD preview without response-dataset mappings.
 
@@ -1151,7 +1164,8 @@ def prepare_feature_input_preview(
         enabled_ids=enabled_line_ids,
         label="line path",
     )
-
+    point_rows = with_images(point_rows, all_point_rows, "point", mirrored_point_datasets)
+    line_rows = with_images(line_rows, all_line_rows, "line", mirrored_line_datasets)
 
     point_groups: 'dict[str, list[np.ndarray]]' = {}
     point_id_groups: 'dict[str, list[str]]' = {}
@@ -1193,6 +1207,8 @@ def prepare_feature_input_preview(
             for row in all_point_rows
         ),
         line_instances=_line_instance_descriptors(all_line_rows),
+        points_without_image=ids_without_image(all_point_rows, "point"),
+        lines_without_image=ids_without_image(all_line_rows, "line"),
     )
     geometry = FeaturePreviewGeometry(
         surface_triangles_cad_m=(
@@ -1607,6 +1623,13 @@ def _line_shadow_origins(
     return fine_length_m, origins(fine_length_m)[0]
 
 
+def _row_place(coordinates, row):
+    """Where a message points: the file and line, and that it is about the mirror image."""
+
+    image = " (mirror image)" if "_mirror_of" in row else ""
+    return f"{coordinates}:line {row['_csv_line']}{image}"
+
+
 def prepare_line_placements(
     profile: 'Optional[np.ndarray]',
     surface: 'Optional[TriangleSurface]',
@@ -1623,6 +1646,8 @@ def prepare_line_placements(
     preview_endpoint_normals_cad: 'Optional[\n        dict[str, dict[str, np.ndarray]]\n    ]' = None,
     prepare_shadow_origins: 'bool' = False,
     cancel_check: 'Optional[Callable[[], bool]]' = None,
+    mirrored_datasets: 'Sequence[str]' = (),
+    questions: 'Optional[list[str]]' = None,
 ) -> 'tuple[list[dict[str, Any]], list[dict[str, Any]]]':
     """Validate and prepare line-expanded feature placements."""
 
@@ -1638,15 +1663,16 @@ def prepare_line_placements(
         return [], []
     normal_tolerance = validate_normal_tolerance(normal_tolerance_deg)
     coordinates = resolve_path(locations_csv, base_dir=base_dir)
-    rows = read_line_placement_csv(coordinates)
+    every_row = read_line_placement_csv(coordinates)
     rows = _filter_enabled_rows(
-        rows,
+        every_row,
         id_key="line_id",
         enabled_ids=enabled_line_ids,
         label="line path",
     )
     if not rows:
         return [], []
+    rows = with_images(rows, every_row, "line", mirrored_datasets)
     if not datasets:
         raise ValueError(
             "enabled line paths require at least one mapped line response."
@@ -1680,6 +1706,8 @@ def prepare_line_placements(
     scale = float(coordinate_scale)
     if not math.isfinite(scale) or scale <= 0.0:
         raise ValueError("coordinate_scale must be positive and finite.")
+    if questions is not None:
+        questions.extend(image_questions(rows, "line", scale))
     limit = float(skin_limit_m)
     wavelength = float(wavelength_m)
     if (
@@ -1723,7 +1751,7 @@ def prepare_line_placements(
         if np.any(lengths <= 0.0):
             index = int(np.flatnonzero(lengths <= 0.0)[0])
             raise ValueError(
-                f"{coordinates}:line {group[index]['_csv_line']} has a "
+                f"{_row_place(coordinates, group[index])} has a "
                 "zero-length segment."
             )
         extent = float(np.max(np.ptp(perimeter.reshape(-1, 3), axis=0)))
@@ -1772,7 +1800,7 @@ def prepare_line_placements(
                 normal_magnitudes <= 1.0e-12
             )[0]
             raise ValueError(
-                f"{coordinates}:line {group[int(segment_index)]['_csv_line']} "
+                f"{_row_place(coordinates, group[int(segment_index)])} "
                 f"endpoint {int(endpoint_index) + 1} has a zero-length normal."
             )
         segment_normals = segment_normals / normal_magnitudes[:, :, None]
@@ -1891,7 +1919,7 @@ def prepare_line_placements(
             flat_index = int(np.argmin(alignments))
             segment_index = int(normal_segment_indices[flat_index])
             raise ValueError(
-                f"{coordinates}:line {group[segment_index]['_csv_line']} "
+                f"{_row_place(coordinates, group[segment_index])} "
                 "supplied normal interpolation is not an outward skin normal "
                 f"({differences[flat_index]:.2f} deg at segment fraction "
                 f"{normal_parameters[flat_index]:.5g}); outward normals must "
@@ -1901,7 +1929,7 @@ def prepare_line_placements(
             flat_index = int(np.argmax(differences))
             segment_index = int(normal_segment_indices[flat_index])
             raise ValueError(
-                f"{coordinates}:line {group[segment_index]['_csv_line']} "
+                f"{_row_place(coordinates, group[segment_index])} "
                 "supplied normal interpolation differs from the outward skin "
                 f"normal by {differences[flat_index]:.2f} deg at segment "
                 f"fraction {normal_parameters[flat_index]:.5g}."
@@ -1953,6 +1981,7 @@ def prepare_line_placements(
             "skin_validation_sample_count": int(len(distance_points)),
             "normal_validation_sample_count": int(len(normal_points)),
             "maximum_solver_piece_length_m": float(maximum_solver_piece_m),
+            **({"mirror_of": group[0]["_mirror_of"]} if "_mirror_of" in group[0] else {}),
         })
         if preview_paths_cad_m is not None:
             line_path = np.concatenate(
@@ -1988,6 +2017,8 @@ def prepare_point_placements(
     preview_roll_references_cad: 'Optional[\n        dict[str, list[np.ndarray]]\n    ]' = None,
     prepare_shadow_origins: 'bool' = False,
     cancel_check: 'Optional[Callable[[], bool]]' = None,
+    mirrored_datasets: 'Sequence[str]' = (),
+    questions: 'Optional[list[str]]' = None,
 ) -> 'tuple[list[dict[str, Any]], list[dict[str, Any]]]':
     """Validate and prepare compact 3-D point-feature placements."""
 
@@ -2003,15 +2034,16 @@ def prepare_point_placements(
         return [], []
     normal_tolerance = validate_normal_tolerance(normal_tolerance_deg)
     coordinates = resolve_path(locations_csv, base_dir=base_dir)
-    rows = read_point_placement_csv(coordinates)
+    every_row = read_point_placement_csv(coordinates)
     rows = _filter_enabled_rows(
-        rows,
+        every_row,
         id_key="placement_id",
         enabled_ids=enabled_point_placement_ids,
         label="point placement",
     )
     if not rows:
         return [], []
+    rows = with_images(rows, every_row, "point", mirrored_datasets)
     if not datasets:
         raise ValueError(
             "enabled point placements require at least one mapped point response."
@@ -2045,6 +2077,8 @@ def prepare_point_placements(
     scale = float(coordinate_scale)
     if not math.isfinite(scale) or scale <= 0.0:
         raise ValueError("coordinate_scale must be positive and finite.")
+    if questions is not None:
+        questions.extend(image_questions(rows, "point", scale))
     limit = float(skin_limit_m)
     wavelength = float(wavelength_m)
     if (
@@ -2059,6 +2093,7 @@ def prepare_point_placements(
     points: 'list[dict[str, Any]]' = []
     records: 'list[dict[str, Any]]' = []
     patterns: 'dict[str, Any]' = {}
+    mirrored_patterns: 'dict[str, Any]' = {}
     for row_index, row in enumerate(rows, 1):
         if cancel_check is not None and cancel_check():
             raise InterruptedError("Feature placement validation canceled.")
@@ -2072,6 +2107,10 @@ def prepare_point_placements(
                 assume_missing_cross_pol_zero=False,
             )
         pattern = patterns[dataset_id]
+        if "_mirror_of" in row:
+            if dataset_id not in mirrored_patterns:
+                mirrored_patterns[dataset_id] = mirrored_point_pattern(pattern)
+            pattern = mirrored_patterns[dataset_id]
         location_cad_m = (
             np.array([row["x"], row["y"], row["z"]], dtype=float) * scale
         )
@@ -2110,7 +2149,7 @@ def prepare_point_placements(
             shadow_location.setflags(write=False)
         if offset > limit:
             raise ValueError(
-                f"{coordinates}:line {csv_line} is {offset / .0254:.6g} in off "
+                f"{_row_place(coordinates, row)} is {offset / .0254:.6g} in off "
                 f"the skin ({720.0 * offset / wavelength:.1f} deg two-way phase)."
             )
         derived = unit_vector(derived_value, "derived normal")
@@ -2118,13 +2157,13 @@ def prepare_point_placements(
         difference = math.degrees(math.acos(alignment))
         if alignment <= _OUTWARD_ALIGNMENT_EPS:
             raise ValueError(
-                f"{coordinates}:line {csv_line} supplied normal is not an "
+                f"{_row_place(coordinates, row)} supplied normal is not an "
                 f"outward skin normal ({difference:.2f} deg); outward normals "
                 "must have a positive dot product with the body normal."
             )
         if difference > normal_tolerance:
             raise ValueError(
-                f"{coordinates}:line {csv_line} supplied normal differs "
+                f"{_row_place(coordinates, row)} supplied normal differs "
                 f"from the outward skin normal by {difference:.2f} deg."
             )
         roll = unit_vector(to_axis_frame([
@@ -2132,7 +2171,7 @@ def prepare_point_placements(
         ]), "roll reference")
         if np.linalg.norm(roll - float(roll @ normal) * normal) <= 1.0e-9:
             raise ValueError(
-                f"{coordinates}:line {csv_line} roll reference is parallel "
+                f"{_row_place(coordinates, row)} roll reference is parallel "
                 "to the supplied normal."
             )
         points.append({
@@ -2165,6 +2204,7 @@ def prepare_point_placements(
             ),
             "assumed_missing_cross_pol_zero": False,
             "roll_reference": "csv",
+            **({"mirror_of": row["_mirror_of"]} if "_mirror_of" in row else {}),
         })
         if preview_locations_cad_m is not None:
             preview_locations_cad_m.setdefault(dataset_id, []).append(
@@ -3978,11 +4018,14 @@ def _normalized_response_settings(settings, *, kind):
     for dataset_id, values in settings.items():
         if not isinstance(dataset_id, str) or not isinstance(values, Mapping):
             raise TypeError(f"{kind} response settings need string dataset IDs and setting objects.")
-        unknown = set(values) - set(defaults)
+        unknown = set(values) - set(defaults) - {"mirror"}
         if unknown:
             raise ValueError(f"Unknown {kind} response settings for {dataset_id!r}: {sorted(unknown)}")
         clean = dict(defaults)
         clean.update(values)
+        mirror = clean.pop("mirror", False)
+        if not isinstance(mirror, (bool, np.bool_)):
+            raise ValueError(f"{dataset_id!r} mirror must be True or False.")
         if kind == "line":
             if not isinstance(clean["slant_correction"], (bool, np.bool_)):
                 raise ValueError(f"{dataset_id!r} slant_correction must be True or False.")
@@ -4005,6 +4048,8 @@ def _normalized_response_settings(settings, *, kind):
             if not isinstance(clean["one_sided"], (bool, np.bool_)):
                 raise ValueError(f"{dataset_id!r} one_sided must be True or False.")
             clean["one_sided"] = bool(clean["one_sided"])
+        if mirror:
+            clean["mirror"] = True
         result[dataset_id] = clean
     return result
 
@@ -4023,7 +4068,8 @@ def _apply_response_settings(request, placements):
         for placement, record in zip(items, records):
             dataset_id = str(record["dataset_id"])
             controls = dict(defaults, **configured.get(dataset_id, {}))
-            placement.update(controls)
+            # The mirror images are placements of their own by now.
+            placement.update({key: value for key, value in controls.items() if key != "mirror"})
             record["response_settings"] = dict(controls)
             effective[kind][dataset_id] = controls
     return effective

@@ -12,6 +12,7 @@ LINE_RESPONSE_DEFAULTS = {
     "psi_te_deg": 0.0,
     "grazing_taper_deg": 0.0,
     "slant_correction": False,
+    "mirror": False,  # also on the other side, x to -x
 }
 
 LEGACY_LINE_RESPONSE_DEFAULTS = {
@@ -33,7 +34,10 @@ def normalize_response_settings(value: Any, kind: str) -> dict[str, dict[str, An
             one_sided = settings.get("one_sided", True)
             if not isinstance(one_sided, bool):
                 raise ValueError(f"Point response {dataset_id}: one_sided must be true or false.")
-            result[dataset_id] = {"one_sided": one_sided}
+            mirror = settings.get("mirror", False)
+            if not isinstance(mirror, bool):
+                raise ValueError(f"Point response {dataset_id}: mirror must be true or false.")
+            result[dataset_id] = {"one_sided": one_sided, "mirror": mirror}
         else:
             normalized = {}
             for key, default in LINE_RESPONSE_DEFAULTS.items():

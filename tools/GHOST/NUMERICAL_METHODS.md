@@ -980,6 +980,21 @@ line model 10 to 18 dB too weak. An assembly that still asks for a fade is told 
 many looks it takes more than 1 dB. Provenance records that state no value were written
 with 10 and are read that way.
 
+### Mirror images of points and lines
+
+A point or line feature can count on the other side too, x to -x. The image of a
+line runs the other way with mirrored normals, so its 2-D cut is the mirror image
+of the drawn one and the same coefficients apply. The image of a point has a
+mirrored normal and roll reference, so its local y axis is the opposite of the
+mirrored one: its VV and HH at local azimuth a are those of the feature at -a, and
+its cross-pol there has the opposite sign. A test compares the added field with
+the mirrored field of the originals, for a feature without a symmetry plane.
+
+An image is left out where the CSV already has the same feature: a point within
+1/10,000 of the largest coordinate, or a line that runs along it for its whole
+length. Two polygons for the same curve may differ by the height of their
+segments' arcs.
+
 ### Wings that the body mesh contains
 
 A wing placed on its own copy in the body mesh lies inside that copy, which would hide

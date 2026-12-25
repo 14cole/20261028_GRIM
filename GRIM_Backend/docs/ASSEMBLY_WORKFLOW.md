@@ -233,6 +233,25 @@ Under **More options**:
 
 Solved sections are kept while GRIM is open, so building again is quicker.
 
+## Points and lines on both sides
+
+Place the points or lines of one side, then tick **Also on the other side** on the
+part's page. Each gets its mirror image, x → −x, and the list and the 3-D view show
+both. The response is mirrored as well: a feature that opens forward and to the right
+opens forward and to the left on the other side.
+
+Nothing counts twice. A feature on the center line is its own mirror image and stays
+one, and so does a hatch that is the same on both sides of it. Where the CSV already
+holds the other side, nothing is added.
+
+- The body must be the same on both sides: a mirror image is checked like any other
+  placement, so the build stops if it is off the skin.
+- Leaving out a placement leaves out its mirror image too.
+- A line that crosses the center line without being the same on both sides would lie
+  over its own mirror image. The build stops and names it. Split it at the center.
+- A feature less than 5 mm from the center line, but not on it, counts on each side.
+  The build asks about it.
+
 ## Point features
 
 **+ Add part → Points from CSV** reads positions and directions from the vehicle's

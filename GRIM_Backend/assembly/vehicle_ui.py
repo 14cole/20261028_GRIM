@@ -237,7 +237,7 @@ class VehicleAssemblyUiMixin:
         """Settings of one point or line feature; returns the More options section."""
 
         from PySide6.QtWidgets import (
-            QFormLayout, QHBoxLayout, QLabel, QPushButton, QWidget,
+            QCheckBox, QFormLayout, QHBoxLayout, QLabel, QPushButton, QWidget,
         )
         from GRIM_Backend.ui.no_wheel import NoWheelComboBox
 
@@ -266,6 +266,12 @@ class VehicleAssemblyUiMixin:
         row.addWidget(single)
         row.addWidget(edit)
         form.addRow("Placement:", row)
+        mirror = QCheckBox("Also on the other side (left ↔ right)", host)
+        mirror.setToolTip(
+            f"Adds the mirror image of each {kind}, x → −x. A {kind} on the center line, or one "
+            "whose other side is in the CSV too, still counts once.")
+        mirror.toggled.connect(lambda on: self._change_part_settings(kind, mirror=on))
+        form.addRow("", mirror)
         if kind == "point":
             model = NoWheelComboBox(host)
             model.addItem("Outside the skin only", True)
@@ -273,7 +279,8 @@ class VehicleAssemblyUiMixin:
             model.setToolTip(
                 "Outside the skin only leaves out looks from behind the feature's own skin. "
                 "Whether the body hides it is a setting of the body.")
-            model.activated.connect(lambda _index: self._part_sidedness_chosen())
+            model.activated.connect(
+                lambda _index: self._change_part_settings(kind, one_sided=bool(model.currentData())))
             form.addRow("Seen from:", model)
         else:
             model = QPushButton(host)
@@ -292,7 +299,7 @@ class VehicleAssemblyUiMixin:
             self.vehicle_feature_controls = {}
         self.vehicle_feature_controls[kind] = {
             "form": host, "response": response, "placement": placement, "edit": edit,
-            "single": single, "model": model, "info": info, "advanced": more,
+            "single": single, "mirror": mirror, "model": model, "info": info, "advanced": more,
         }
         return more
 
@@ -374,9 +381,10 @@ class VehicleAssemblyUiMixin:
                 parts.append(VehiclePart(
                     kind, "", f"{kind.title()}s", "not read", Path(picker.path()).name,
                     picker.path(), None, problems.get((kind, ""), "")))
-            members = {}
+            members, mirrored = {}, set(self.model.mirrored_instance_ids(kind, enabled_only=False))
             for instance in instances:
-                members.setdefault(instance[1], []).append(instance[0] not in excluded)
+                members.setdefault(instance[1], []).extend(
+                    [instance[0] not in excluded] * (2 if instance[0] in mirrored else 1))
             files = mapping.mapping()
             for dataset_id in ids:
                 on = members.get(dataset_id, ())
@@ -522,15 +530,26 @@ class VehicleAssemblyUiMixin:
             "Choose this feature's installed response minus the clean skin's. "
             + ("It needs VV, HH and cross-pol." if kind == "point" else "It needs TE and TM from a 2-D solve."))
         counted = f"{part.placed} point{'' if part.placed == '1' else 's'}" if kind == "point" else part.placed
+        settings = mapping.response_settings().get(name, {})
+        instances = self.model.point_instances if kind == "point" else self.model.line_instances
+        members = [instance[0] for instance in instances if instance[1] == name]
+        images = len(set(members) & set(self.model.mirrored_instance_ids(kind)))
+        if images:
+            counted += f", {images} of them {'a mirror image' if images == 1 else 'mirror images'}"
+        elif settings.get("mirror", False) and members:
+            counted += ", the same on both sides already"
+        controls["mirror"].blockSignals(True)
+        controls["mirror"].setChecked(settings.get("mirror", False))
+        controls["mirror"].blockSignals(False)
+        controls["mirror"].setEnabled(unlocked)
         source = Path(picker.path())
         managed = source.parent == self._draft_path.parent
         controls["placement"].setText(counted + ("" if managed else f", from {source.name}"))
         controls["placement"].setToolTip(picker.path())
         controls["edit"].setEnabled(unlocked)
-        controls["single"].setVisible(part.placed not in ("", "1", "1 line"))
+        controls["single"].setVisible(len(members) > 1)
         if kind == "point":
-            one_sided = mapping.response_settings().get(name, {}).get("one_sided", True)
-            controls["model"].setCurrentIndex(0 if one_sided else 1)
+            controls["model"].setCurrentIndex(0 if settings.get("one_sided", True) else 1)
         else:
             controls["model"].setText(mapping._model_buttons[name].text())
             controls["model"].setToolTip(mapping._model_buttons[name].toolTip())
@@ -544,11 +563,17 @@ class VehicleAssemblyUiMixin:
         if selected == kind and name and path != self._mapping_editor(kind).mapping().get(name, ""):
             self._mapping_editor(kind).set_path(name, path)
 
-    def _part_sidedness_chosen(self):
-        kind, name = self._selected_part
-        if kind == "point" and name:
-            combo = self.vehicle_feature_controls[kind]["model"]
-            self.point_mapping.set_response_settings(name, {"one_sided": bool(combo.currentData())})
+    def _change_part_settings(self, kind, **changes):
+        """Store one setting of the selected points or lines; the others stay."""
+
+        selected, name = self._selected_part
+        if selected != kind or not name:
+            return
+        mapping = self._mapping_editor(kind)
+        mapping.set_response_settings(name, {**mapping.response_settings().get(name, {}), **changes})
+        if "mirror" in changes:
+            self._mark_preview_stale()
+            self._schedule_geometry_preview()
 
     def _edit_part_response_model(self, kind):
         if self._selected_part[0] == kind and self._selected_part[1]:

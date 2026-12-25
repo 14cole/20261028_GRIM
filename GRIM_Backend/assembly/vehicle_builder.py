@@ -182,7 +182,8 @@ def prepare_vehicle_feature_removal(values, kind, dataset_id, *, directory, serv
     if not removed:
         raise ValueError("Select a feature family that has placements.")
     candidate_values = copy.deepcopy(values)
-    getattr(candidate_values, f"{kind}_datasets").pop(dataset_id, None)
+    for name in ("datasets", "response_settings"):
+        getattr(candidate_values, f"{kind}_{name}").pop(dataset_id, None)
     exclusions = (candidate_values.excluded_point_placement_ids if kind == "point"
                   else candidate_values.excluded_line_ids)
     exclusions.difference_update(row[0] for row in removed)

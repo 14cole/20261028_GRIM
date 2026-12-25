@@ -711,9 +711,11 @@ if GUI_AVAILABLE:
             self._model_buttons[dataset_id].setToolTip(tooltip)
 
         def _edit_response_settings(self, dataset_id: str) -> None:
-            dialog = _ResponseModelDialog(self.kind, dataset_id, self._response_settings.get(dataset_id, {}), self)
+            settings = self._response_settings.get(dataset_id, {})
+            dialog = _ResponseModelDialog(self.kind, dataset_id, settings, self)
             if dialog.exec() == QDialog.Accepted:
-                self.set_response_settings(dataset_id, dialog.settings())
+                self.set_response_settings(
+                    dataset_id, {**dialog.settings(), "mirror": settings.get("mirror", False)})
 
         def missing_ids(self) -> tuple[str, ...]:
             current = self.mapping()
@@ -2707,12 +2709,12 @@ if GUI_AVAILABLE:
                     len(enabled_points)
                     if enabled_points is not None
                     else self.model.point_placement_count
-                )
+                ) + len(self.model.mirrored_instance_ids("point"))
                 line_count = (
                     len(enabled_lines)
                     if enabled_lines is not None
                     else self.model.line_path_count
-                )
+                ) + len(self.model.mirrored_instance_ids("line"))
                 segment_count = self.model.enabled_line_segment_count
                 line_piece_count = max(
                     line_count,
@@ -3825,6 +3827,9 @@ if GUI_AVAILABLE:
 
         def select_feature_instance(self, kind: str, identifier: str) -> None:
             """Select the matching authoring row after a 3-D pick."""
+            instances = self.model.point_instances if kind == "point" else self.model.line_instances
+            if identifier not in {instance[0] for instance in instances}:
+                identifier = identifier.removesuffix(" (mirror)")  # its row is the original's
             editor = self._placement_editors.get(kind)
             if editor is not None:
                 for index, row in enumerate(editor.rows()):
@@ -3832,7 +3837,6 @@ if GUI_AVAILABLE:
                         editor.table.selectRow(index)
                         editor.table.scrollToItem(editor.table.item(index, 0))
                         break
-            instances = self.model.point_instances if kind == "point" else self.model.line_instances
             for instance in instances:
                 if instance[0] == identifier:
                     self.show_part(kind, instance[1])

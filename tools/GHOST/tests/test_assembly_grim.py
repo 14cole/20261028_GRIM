@@ -53,7 +53,8 @@ except ImportError as error:
     raise unittest.SkipTest(f"GRIM with Qt is not available: {error}")
 
 from tests.test_assembly_features import (
-    BuildFiles, amplitude, as_conic, box, load, write_line_response, write_lines, write_stl,
+    BuildFiles, amplitude, as_conic, box, handed_point_response, load, write_line_response, write_lines,
+    write_point_response, write_points, write_stl,
 )
 from ghost_backend.assembly import fields, workflow
 from ghost_backend.assembly.expand_wing_sections import expand_wing_sections
@@ -512,7 +513,7 @@ class WingRecipes(BuildFiles):
         low = self.body("low.grim", np.arange(0.0, 360.0, 30.0), (3.0,))
         path = self.save(self.values(base_grim="low.grim", wings=[]))
         payload = json.loads(path.read_text())
-        self.assertEqual(payload["version"], 10)
+        self.assertEqual(payload["version"], FEATURE_RECIPE_VERSION)
         built = {}
         for version, stated, wanted in ((10, None, 0.0), (9, None, 10.0), (9, 0.0, 0.0)):
             payload["version"] = version
@@ -1854,6 +1855,76 @@ class PanelGuidance(BuildFiles):
         self.wait()
         self.assertIn("Saved body_features.grim", self.next_step)
         self.assertTrue(panel.add_part_button.isEnabled())
+
+    def test_points_and_lines_also_on_the_other_side(self):
+        panel = self.panel
+        self.body_and_mesh()
+        self.units(panel.coordinate_units)
+        write_point_response(self.dir / "bolt.grim", handed_point_response(5.0, 5.0, 0.01, 3.0))
+        write_points(self.dir / "points.csv", [
+            [name, "bolt", x, y, 0.1, 0, 0, 1, 1, 0, 0]
+            for name, x, y in (("a", 0.05, 0.0), ("b", 0.05, 0.1), ("middle", 0.0, 0.2))])
+        self.pick(panel.point_csv_picker, self.dir / "points.csv")
+        self.pick(panel.line_csv_picker, self.dir / "lines.csv")
+        scene = self.workspace.scene_model
+        drawn = lambda kind, name: scene.group(f"feature-assembly/{kind}/{name}").geometry
+        self.assertEqual(self.parts()["point", "bolt"][0], "3")
+
+        # One tick: three points become five, because the one in the middle is its own mirror image.
+        panel.show_part("point", "bolt")
+        controls = panel.vehicle_feature_controls["point"]
+        controls["mirror"].click()
+        self.wait()
+        self.assertEqual(self.parts()["point", "bolt"], ("5", "bolt.grim", 2, ""))
+        self.assertIn("5 points, 2 of them mirror images", controls["placement"].text())
+        self.assertEqual(len(drawn("points", "bolt")), 5)
+        self.assertEqual(len(panel.point_mapping.response_settings()), 1)
+        self.assertEqual(self.next_step, "Ready to build.")
+        # The other setting of the part keeps it, and the other way round.
+        controls["model"].setCurrentIndex(1)
+        controls["model"].activated.emit(1)
+        self.assertEqual(panel.model.values.point_response_settings["bolt"], {"one_sided": False, "mirror": True})
+        controls["model"].setCurrentIndex(0)
+        controls["model"].activated.emit(0)
+        # Leaving one point out leaves out both of its sides.
+        panel.model.set_feature_instance_enabled("point", "a", False)
+        panel._refresh_vehicle_ui()
+        self.assertEqual(self.parts()["point", "bolt"][0], "3 of 5")
+        panel.model.set_feature_instance_enabled("point", "a", True)
+
+        panel.show_part("line", "seam")
+        controls = panel.vehicle_feature_controls["line"]
+        self.assertFalse(controls["mirror"].isChecked())  # each part has its own
+        controls["mirror"].click()
+        self.wait()
+        self.assertEqual(self.parts()["line", "seam"][0], "4 lines")
+        self.assertEqual(len(drawn("lines", "seam")), 4)
+        with mock.patch.object(panel_module._ResponseModelDialog, "exec", lambda dialog: QDialog.Accepted):
+            panel._edit_part_response_model("line")
+        self.assertTrue(panel.model.values.line_response_settings["seam"]["mirror"])
+        self.wait()
+        # A click on a mirror image selects its part.
+        self.workspace.feature_instance_picked.connect(panel.select_feature_instance)
+        panel.show_part("body")
+        panel.select_feature_instance("line", "side (mirror)")
+        self.assertEqual(panel._selected_part, ("line", "seam"))
+
+        # Saved, loaded and built without the window: both sides, as the window shows.
+        path = write_feature_assembly_recipe(
+            panel.model.values, self.dir / "both.assembly.json", name="study", variant="a")
+        model = FeatureAssemblyFormModel(read_feature_assembly_recipe(path).values)
+        model.values.output_grim = str(self.dir / "vehicle.grim")
+        service = coerce_feature_workflow(workflow)
+        model.update_dataset_requirements(model.query_dataset_ids(service))
+        plan = model.prepare_preview(service)
+        self.assertEqual((len(plan.point_records), len(plan.line_records)), (5, 4))
+        self.assertEqual(model.enabled_line_segment_count, 4)
+
+        # A part that is removed takes its setting along.
+        panel.show_part("point", "bolt")
+        panel._remove_selected_part()
+        self.wait()
+        self.assertNotIn("bolt", panel.model.values.point_response_settings)
 
     def click(self, point, twice=False):
         """Click a point of the vehicle in the 3-D view, as Qt reports it."""
