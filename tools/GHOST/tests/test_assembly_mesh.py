@@ -1179,7 +1179,8 @@ class EstimateFile(shared.BuildFiles):
             replace(source, target)
 
         def full(*options, prefix=None, dir=None, **more):
-            if prefix.startswith(".old.") and Path(dir) == self.dir:
+            # SciPy makes such files as well on Windows, with a prefix of bytes.
+            if str(prefix).startswith(".old.") and Path(dir) == self.dir:
                 raise OSError(28, "No space left on device")
             return make(*options, prefix=prefix, dir=dir, **more)
 
@@ -1335,6 +1336,15 @@ class EstimateFile(shared.BuildFiles):
         self.assertIn("azimuth 0 is taken as the nose (CAD +y), with azimuth increasing toward the left side. "
                       "The file does not state this.", " ".join(plan.validation_warnings))
         part = self.dir / "part.grim"
+        # A shift there and back drops the contract too, but the looks are those that were solved.
+        back = self.rewrite(phi["output"], "back.grim",
+                            lambda payload: payload.pop("assembly_angular_coordinate_contract"))
+        plan = self.plan(back, "back_vehicle.grim", **options)
+        self.assertEqual(plan.radar_grid["axis_az_deg"], 90.0)
+        self.assertNotIn("taken as the nose", " ".join(plan.validation_warnings))
+        self.plan(back, "back_vehicle.grim", nose_azimuth_deg=90.0, **options)
+        with self.assertRaisesRegex(ValueError, "has the nose at azimuth 90. Leave"):
+            self.plan(back, nose_azimuth_deg=0.0, **options)
 
         # Line Expansion adds its sections by the same rules, and Assembly goes on from there.
         def expanded(base, output, **attitude):

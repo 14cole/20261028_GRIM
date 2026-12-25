@@ -1433,11 +1433,16 @@ def nose_azimuth_of(payload):
     """Where a body file of this solver has its nose, as far as it says so, else None.
 
     What moves the azimuths in Plotting may keep the record, but not the angle contract.
+    Without the contract the record counts only for the looks as solved, such as after a shift
+    there and back.
     """
     from ghost_backend.assembly.fields import ASSEMBLY_RADAR_ANGULAR_CONTRACT
-    if str(payload.get("assembly_angular_coordinate_contract")) != ASSEMBLY_RADAR_ANGULAR_CONTRACT:
-        return None
-    return recorded_nose_azimuth(mesh_estimate_record(payload))
+    record = mesh_estimate_record(payload)
+    nose = recorded_nose_azimuth(record)
+    if nose is None or str(payload.get(
+            "assembly_angular_coordinate_contract")) == ASSEMBLY_RADAR_ANGULAR_CONTRACT:
+        return nose
+    return nose if estimate_is_unchanged(payload, record) else None
 
 
 def estimate_is_unchanged(payload, record, label="Body response"):

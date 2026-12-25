@@ -227,7 +227,7 @@ class PoSolver(BuildFiles):
         with mock.patch.object(po.MeshSurvey, "_read", slowly), \
                 mock.patch.object(page, "_start", lambda settings: started.append(settings)):
             for stamp in (2, 3):
-                os.utime(self.dir / "box.stl", ns=(stamp, stamp))
+                os.utime(self.dir / "box.stl", (stamp, stamp))     # seconds: Windows counts in 100 ns
                 page.solve_button.click()
                 self.assertTrue(page.job_is_running() and page.cancel_button.isVisible())
                 self.assertFalse(page.axes["frequencies_ghz"].isEnabled() or page.solve_button.isVisible())
