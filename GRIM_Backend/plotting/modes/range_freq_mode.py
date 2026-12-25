@@ -305,6 +305,7 @@ def _display_panels(self, panels, skipped, datasets, reference, unit):
     self._remove_colorbar()
     self._release_native_plot_samples()
     self.plot_figure.clear()
+    self.plot_figure.set_layout_engine("constrained")
     self.plot_figure._grim_range_colorbar_label = self._display_axis_label(datasets, tag=" range profile")
     axes = self.plot_figure.subplots(nrows=len(panels), ncols=1, squeeze=False)[:, 0]
     self.plot_axes = list(axes)

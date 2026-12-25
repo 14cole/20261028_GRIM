@@ -2224,7 +2224,7 @@ def _solve_multi_region_indirect(mesh, infos, pol, k0, elevations_deg,
     mask, density = exterior_projection(mesh, layout)
     from ghost_backend.twod.formulations.combined_regions import exterior_double_density, couplings
     double_density = exterior_double_density(mesh, layout)
-    if 'absorbing_coating' in layout:
+    if 'absorbing_coating' in layout or 'reversed_potential' in layout:
         from ghost_backend.twod.assembly.session import current_session
         session = current_session()
         if session is not None:
@@ -3504,7 +3504,8 @@ def _merge_frequency_results(results, frequencies):
             return {key: combine([v[key] for v in items if key in v], key)
                     for key in dict.fromkeys(k for v in items for k in v)}
         if all(isinstance(v, bool) for v in items):
-            return any(items) if field in ('junction_limited', 'absorbing_coating_used', 'core_coating_used') else all(items)
+            return any(items) if field in (
+                'junction_limited', 'absorbing_coating_used', 'core_coating_used', 'reversed_potential_used') else all(items)
         if all(isinstance(v, (int, float)) for v in items):
             if '_min' in field or field.startswith('min_'):
                 return _merged_extreme(items, largest=False)
