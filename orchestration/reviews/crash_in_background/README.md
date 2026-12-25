@@ -1,6 +1,6 @@
 # GRIM can crash when a dialog closes while a file loads
 
-**State: cause found. The remedy is one line in `requirements.txt`, tested on Windows.** The Assembly session, which wrote these lines for UPD-072, is asked to make it.
+**State: cause found, remedy in `main` (UPD-085).** It is one line in `requirements.txt`, tested on Windows. The Assembly session, which wrote these lines for UPD-072, made it.
 
 Only PySide6 6.12.0 has this fault, the version that `main` asks for on Windows. PySide6 is the library between Python and the windows. None of the updates on the board brought it.
 
@@ -12,7 +12,7 @@ Only PySide6 6.12.0 has this fault, the version that `main` asks for on Windows.
 
 ## Which versions
 
-`without_pause.py`: dialogs are made and deleted while another thread collects without pause. It has no line of GRIM in it.
+`without_pause.py`: dialogs are made and deleted while another thread collects without pause. It has no line of GRIM in it. All numbers in this section are with `PYTHONMALLOC=debug`, which overwrites what Python frees.
 
 | PySide6 | Windows | Linux |
 |---|---|---|
@@ -20,6 +20,8 @@ Only PySide6 6.12.0 has this fault, the version that `main` asks for on Windows.
 | 6.11.3 | not tried | 46,000, no crash |
 | **6.12.0** | **Crash at once, every time** | **Crash within the first two dialogs, every time** |
 | 6.12.1 | not tried | 48,000, no crash |
+
+Without this setting the freed memory mostly keeps its old content for a while, and reading it does no harm. 6.12.0 then crashed in some runs of the order `nested` and in none of the order `row`. The Assembly session noticed that. So in ordinary use the crash is rare: my random use met it once in many hours.
 
 `close_while_loading.py`: GRIM's own window on Windows. Datasets load again and again while the window that asks for a table's columns opens and closes.
 
@@ -35,6 +37,7 @@ Only PySide6 6.12.0 has this fault, the version that `main` asks for on Windows.
 - **All tests on Windows with it**, together with every update up to UPD-084: 66 of 66 files, 14 of 14 probes, 17,800 random actions without an error.
 - **Setup over an installation that is already there** (`../UPD-072/setup_again.py`, with `Setup_GRIM.bat` itself): right on Server 2022 and 2025, in 16 and 23 seconds. pip writes "ERROR" about `pyside6-pdf` and `pyside6-webengine`, which stay at 6.12.0. GRIM uses neither. Setup ends with "Setup complete".
 - 6.12.1 does not have this fault either, but GRIM does not start when it is installed over 6.12.0 (see `../UPD-072/README.md`).
+- The Assembly session installed it over 6.12.0 in a new Linux environment: GRIM opens with all seven tabs.
 - Whoever has GRIM on Windows needs to run `Setup_GRIM.bat` once more. Until then the old version stays.
 
 I had also tried to keep Python's collector in the thread of the windows, 50 lines in GRIM. It works as well (0 of 16 runs crashed), but with 6.11.1 it is not needed.

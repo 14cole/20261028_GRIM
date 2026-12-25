@@ -2,24 +2,12 @@
  "suite": {
   "include": [
    {
-    "version": "main+crash_in_background/tried_pyside.diff",
-    "part": "tests",
-    "python": "3.12"
+    "version": "UPD-086",
+    "part": "tests"
    },
    {
-    "version": "main+crash_in_background/tried_pyside.diff",
-    "part": "probes",
-    "python": "3.12"
-   },
-   {
-    "version": "main+crash_in_background/tried_pyside.diff",
-    "part": "tests",
-    "python": "3.13"
-   },
-   {
-    "version": "main+crash_in_background/tried_pyside.diff",
-    "part": "probes",
-    "python": "3.13"
+    "version": "UPD-086",
+    "part": "probes"
    }
   ]
  },
@@ -27,8 +15,19 @@
   "version": []
  },
  "random": {
-  "version": [],
-  "seed": []
+  "version": [
+   "UPD-086"
+  ],
+  "seed": [
+   861,
+   862,
+   863
+  ]
  },
- "scripts": []
+ "scripts": [
+  {
+   "version": "UPD-086",
+   "script": "two_monitors/two_monitors.py"
+  }
+ ]
 }
