@@ -31,7 +31,7 @@ from GRIM_Backend.assembly.workspace import AssemblySceneCanvas
 from GRIM_Backend.datasets.grid import RcsGrid
 from GRIM_Backend.integrations.ghost import load_ghost_module
 from GRIM_Backend.po.bounces import BounceChoice, BounceRow, RaySurvey
-from GRIM_Backend.po.entries import METAL_COLOR, MaterialList, SamplesEntry
+from GRIM_Backend.po.entries import METAL_COLOR, MaterialList, ResultName, SamplesEntry
 from GRIM_Backend.po.surveys import Survey
 from GRIM_Backend.ui.no_wheel import NoWheelComboBox
 from GRIM_Backend.ui.palette import APPLICATION_PALETTES, DEFAULT_APPLICATION_PALETTE
@@ -49,10 +49,14 @@ AXES = (("frequencies_ghz", "frequencies", "Frequencies", "Frequency (GHz)", ran
 _BODY, _REST = "", "rest"
 
 
-def suggested_output(mesh):
-    """Beside the mesh, under a name that says what the file is."""
-    source = Path(mesh)
-    return str(source.with_name(source.stem + "_po.grim")) if str(mesh).strip() else ""
+def suggested_name(mesh, materials=(), area=""):
+    """The name of a result: the mesh, this solver, and the coatings on it."""
+    if not str(mesh).strip():
+        return ""
+    coats = list(dict.fromkeys(Path(file).stem for file in materials if file))
+    part = [Path(area).stem] if area and coats else []
+    return "_".join([Path(mesh).stem, "po", *part, *(
+        coats if len(coats) < 3 else [f"{len(coats)}_coatings"])])
 
 
 class MeshSurvey(Survey):
@@ -347,10 +351,9 @@ class PoSolverWorkspace(QWidget):
         layout.setContentsMargins(6, 6, 6, 6)
         layout.addWidget(splitter)
 
-        self._suggested = ""
         self.mesh.editing_finished.connect(self._mesh_changed)
         self.materials.changed.connect(self._materials_changed)
-        for signal in (self.mesh.edit.textChanged, self.output.edit.textChanged,
+        for signal in (self.mesh.edit.textChanged, self.output.changed,
                        *(entry.changed for entry in self.axes.values())):
             signal.connect(self.error.hide)
             signal.connect(self._advise)
@@ -377,27 +380,26 @@ class PoSolverWorkspace(QWidget):
         self._entries = QWidget(side)
         column = QVBoxLayout(self._entries)
         column.setContentsMargins(0, 0, 6, 0)
-        about = self._hint(
-            "Solves a metal body, bare or coated, from its mesh by physical optics (PO): what its "
-            "skin reflects, what bounces between its surfaces, which parts hide others, and its "
-            "sharp edges. Waves that run along the skin are left out, so pointed bodies read too "
-            "low near the nose and tail, and too high where only the nose is coated.")
-        column.addWidget(about)
-
         body = self._group("1. Body", column)
         self.mesh = _PathPicker(
             caption="Choose the surface mesh", file_filter=SURFACE_MESH_FILTER, parent=self)
         self.mesh.setToolTip(
             "The whole outer skin as a closed STL, facet or Exodus mesh.\n"
             "Leave out a wing that you add in Assembly, or it counts twice.")
-        body.addRow("Surface mesh:", self.mesh)
-        self.mesh_hint = self._hint("")
-        body.addRow("", self.mesh_hint)
+        body.addRow("Surface mesh", self.mesh)
         self.units = NoWheelComboBox(self)
         for label, value in UNIT_CHOICES:
             self.units.addItem(label, value)
-        self.units.setToolTip("Mesh files do not say their units. Compare the size above.")
-        body.addRow("Mesh units:", self.units)
+        self.units.setToolTip("Mesh files do not say their units. Compare the size beside it.")
+        self.mesh_size = self._hint("")
+        self.mesh_size.setWordWrap(False)
+        row = QHBoxLayout()
+        row.addWidget(self.units)
+        row.addWidget(self.mesh_size, 1)
+        body.addRow("Mesh units", row)
+        self.mesh_hint = self._hint("")
+        self.mesh_hint.setStyleSheet(_WARNING)
+        body.addRow(self.mesh_hint)
         self.flip_normals = QCheckBox("Flip mesh normals", self)
         self.flip_normals.setToolTip(
             "For a mesh with holes whose triangles face inward. A closed mesh needs no flip.")
@@ -406,33 +408,29 @@ class PoSolverWorkspace(QWidget):
         skin = self._group("2. Material", column)
         self.materials = MaterialList(self)
         self.materials.chosen.connect(self._mark_line)
-        skin.addRow(self.materials)
         self.area = ""                          # the mesh of a coated part, or an empty text
-        self.area_hint = self._hint("")
-        skin.addRow(self.area_hint)
-        self.part_button, self.whole_button = QPushButton(self), QPushButton("Coat the whole body", self)
+        self.part_button, self.whole_button = QPushButton(self), QPushButton("Whole body", self)
+        self.whole_button.setToolTip("Coat the whole body again.")
         self.part_button.setToolTip(
             "Choose a mesh of that part of the skin alone, cut from the same CAD model and exported "
             "in the same units at the same place. The rest stays bare metal.")
         self.part_button.clicked.connect(self._choose_part)
         self.whole_button.clicked.connect(lambda: self.set_area(""))
-        self._part_row = QWidget(self)
-        row = QHBoxLayout(self._part_row)
-        row.setContentsMargins(0, 0, 0, 0)
+        beside = QVBoxLayout()                  # each beside a line: the part, and the rest
         for button in (self.part_button, self.whole_button):
-            row.addWidget(button)
-        row.addStretch(1)
-        skin.addRow(self._part_row)
-        skin.addRow(self._hint(
-            "A material file is the IBC file that FREDDY exports for a coating on metal. The mesh "
-            "is its outer side."))
+            beside.addWidget(button)
+        row = QHBoxLayout()
+        row.addWidget(self.materials, 1)
+        row.addLayout(beside)
+        skin.addRow(row)
+        self.area_hint = self._hint("")
+        skin.addRow(self.area_hint)
 
         looks = self._group("3. Radar looks", column)
         self.axes = {}
         for key, _axis, name, label, samples, turn in AXES:
             entry = self.axes[key] = SamplesEntry(name, samples, turn, self)
-            looks.addRow(label, entry.mode)
-            looks.addRow(entry)
+            looks.addRow(label, entry)
             if key == "azimuths_deg":
                 self.advice = self._hint("")
                 self.use_step = QPushButton(self)
@@ -444,12 +442,8 @@ class PoSolverWorkspace(QWidget):
                 row.addWidget(self.use_step, 0, Qt.AlignmentFlag.AlignTop)
                 looks.addRow(row)
 
-        file = self._group("4. Result file", column)
-        self.output = _PathPicker(caption="Save the result", save=True, parent=self,
-                                  file_filter="GRIM response (*.grim);;All files (*)")
-        self.output.button.clicked.disconnect()
-        self.output.button.clicked.connect(self._choose_output)
-        file.addRow("Save as:", self.output)
+        self.output = ResultName(self)
+        self._group("4. Result", column).addRow("Name", self.output)
         self.advanced = BounceChoice(self)
         column.addWidget(self.advanced)
         column.addStretch(1)
@@ -580,10 +574,13 @@ class PoSolverWorkspace(QWidget):
         super().closeEvent(event)
 
     def _mesh_changed(self):
-        if self.output.path() == self._suggested:
-            self._suggested = suggested_output(self.mesh.path())
-            self.output.set_path(self._suggested)
+        self._propose_name()
         self._look_at_files()
+
+    def _propose_name(self):
+        mesh = self.mesh.path()
+        self.output.propose(suggested_name(mesh, self._coated_lines().values(), self.area),
+                            Path(mesh).expanduser().parent if mesh else "")
 
     def _look_at_files(self):
         """Survey the chosen meshes, once each, while the entries are made."""
@@ -638,36 +635,35 @@ class PoSolverWorkspace(QWidget):
         return self._survey is not None and self._survey.blocks is None and not self._survey.problem
 
     def _tell_the_mesh(self):
-        survey, said, wrong = self._survey, "", False
+        survey, size, said, tip = self._survey, "", "", ""
         if survey is not None and survey.problem:
-            said, wrong = "The mesh cannot be used. " + survey.problem.replace(
-                str(Path(self.mesh.path()).expanduser()), Path(self.mesh.path()).name), True
+            said = "The mesh cannot be used. " + survey.problem.replace(
+                str(Path(self.mesh.path()).expanduser()), Path(self.mesh.path()).name)
         elif survey is not None and survey.blocks is not None:
-            said = (" \u00d7 ".join(f"{size:,.0f}" if size >= 1000.0 else f"{size:.3g}"
+            size = (" \u00d7 ".join(f"{size:,.0f}" if size >= 1000.0 else f"{size:.3g}"
                                    for size in survey.size)
-                    + f" {UNIT_ABBREVIATIONS[self.units.currentData()]} (x, y, z), "
-                    f"{survey.count:,} triangles.")
+                    + f" {UNIT_ABBREVIATIONS[self.units.currentData()]}")
+            tip = f"The size along x, y and z. The mesh has {survey.count:,} triangles."
             if survey.open_parts:
-                said += " It has holes. A closed mesh is safer."
-                wrong = True
+                said = "The mesh has holes. A closed one is safer."
             good_to = survey.good_to_ghz / UNIT_SCALE_M[self.units.currentData()]
             if max(self._entered("frequencies_ghz"), default=0.0) > good_to:
-                said += (f" Its flat triangles stand for a round shape up to about {good_to:.2g} GHz. "
-                         "Export it finer for higher frequencies.")
-                wrong = True
+                said = f"{said} The flat triangles stand for a round shape up to about {good_to:.2g} " \
+                       "GHz. Export the mesh finer for higher frequencies.".lstrip()
         elif survey is not None:
-            said = "Reading the mesh\u2026"
+            size = "Reading the mesh\u2026"
         elif self.mesh.path():
-            said, wrong = "There is no such file.", True
-        self.mesh_hint.setText(said)
-        self.mesh_hint.setStyleSheet(_WARNING if wrong else "")
+            said = "There is no such file."
+        self.mesh_size.setText(size)
+        self.mesh_size.setToolTip(tip)
+        self.mesh_hint.setText(said.strip())
         self._show_row(self.mesh_hint, bool(said))
         self._show_row(self.flip_normals, bool(survey is not None and survey.open_parts)
                        or self.flip_normals.isChecked())
 
     def _tell_the_looks(self):
         survey, rules = self._survey, self._rules
-        said, step, coarse, takes = "", 0.0, False, ""
+        said, tip, step, coarse, takes = "", "", 0.0, False, ""
         frequencies, azimuths = self._entered("frequencies_ghz"), self._entered("azimuths_deg")
         elevations = self._entered("elevations_deg")
         if survey is not None and survey.width and frequencies and frequencies[0] > 0.0:
@@ -677,13 +673,15 @@ class PoSolverWorkspace(QWidget):
             if lobe < 90.0:
                 step, entered = rules.advised_step_deg(lobe), rules.sweep_step_deg(azimuths)
                 coarse = rules.is_too_coarse(entered, lobe)
-                said = (f"At {frequencies[-1]:g} GHz this body, {survey.width:,.3g} "
-                        f"{UNIT_ABBREVIATIONS[units]} across, has peaks as narrow as {lobe:.2g}\u00b0. " + (
-                            f"Steps of {entered:.3g}\u00b0 can miss them." if coarse
-                            else "Your steps follow them." if 0.0 < entered <= step * (1.0 + 1e-9)
-                            else f"Steps of {step:g}\u00b0 follow them."))
-                if not self.axes["azimuths_deg"].is_range() or (
-                        azimuths and entered <= step * (1.0 + 1e-9)):
+                peaks = (f"At {frequencies[-1]:g} GHz this body, {survey.width:,.3g} "
+                         f"{UNIT_ABBREVIATIONS[units]} across, has peaks as narrow as {lobe:.2g}\u00b0. ")
+                tip = peaks + f"Steps of {step:g}\u00b0 follow them."
+                fine = entered <= step * (1.0 + 1e-9)       # a few single looks need no step
+                if coarse:
+                    said = peaks + f"Steps of {entered:.3g}\u00b0 can miss them."
+                elif not fine:
+                    said = tip
+                if not self.axes["azimuths_deg"].is_range() or azimuths and fine:
                     step = 0.0          # nothing to enter
         speed = survey is not None and survey.speeds.get(
             (any(self.materials.materials().values()), self.advanced.bounces() == 1))
@@ -695,6 +693,7 @@ class PoSolverWorkspace(QWidget):
                      f"look{'s' if looks > 1 else ''}.")
         elif survey is not None and survey.running():
             takes = "Looking at the mesh\u2026"
+        self.axes["azimuths_deg"].setToolTip(tip)
         self.advice.setText(said)
         self.advice.setVisible(bool(said))
         self.advice.setStyleSheet(_WARNING if coarse else "")
@@ -741,9 +740,9 @@ class PoSolverWorkspace(QWidget):
         self.area_hint.setText(said)
         self.area_hint.setStyleSheet(_WARNING if wrong else "")
         self._show_row(self.area_hint, bool(said))
-        self._show_row(self._part_row, not blocks)
-        self.part_button.setText("Choose another part\u2026" if self.area else "Coat only a part\u2026")
-        self.whole_button.setVisible(bool(self.area))
+        self.part_button.setVisible(not blocks)
+        self.part_button.setText("Another part\u2026" if self.area else "Coat only a part\u2026")
+        self.whole_button.setVisible(bool(self.area) and not blocks)
 
     def _other_materials(self):
         """Whether the coatings of the lines are others than were chosen, as the blocks changed."""
@@ -764,6 +763,7 @@ class PoSolverWorkspace(QWidget):
         """Coat only the part of the skin that this mesh shows, or the whole body for no path."""
         self.area = str(path)
         self.error.hide()
+        self._propose_name()
         self._look_at_files()
         self._tell_the_skin()
 
@@ -772,6 +772,7 @@ class PoSolverWorkspace(QWidget):
     def _materials_changed(self):
         self.error.hide()
         self._agreed = self._coated_lines()
+        self._propose_name()
         self._tell_the_skin()
         self._tell_the_looks()
         self._draw_shape()
@@ -947,12 +948,10 @@ class PoSolverWorkspace(QWidget):
                 if file:
                     self._check_coating(file, found["frequencies_ghz"], block)
         if not self.output.path():
-            raise ValueError("Choose where to save the result.")
-        output = Path(self.output.path()).expanduser()
-        if output.suffix.lower() != ".grim":
-            output = output.with_name(output.name + ".grim")
-        if not output.is_absolute():
-            output = mesh.parent / output
+            raise ValueError("Enter a name for the result.")
+        output = Path(self.output.path())
+        if set(output.name) & set('<>:"|?*\\/'):
+            raise ValueError(f"The name of a file cannot hold any of < > : \" | ? *. Change {output.stem}.")
         if not output.parent.is_dir():
             raise ValueError(f"The folder {output.parent} does not exist.")
         found["output_grim"] = str(output)
@@ -999,17 +998,6 @@ class PoSolverWorkspace(QWidget):
             return
         self._may_replace = None
         self._start(settings)
-
-    def _choose_output(self):
-        path, _kind = QFileDialog.getSaveFileName(
-            self, self.output.caption, self.output.path(), self.output.file_filter)
-        if not path:
-            return
-        file = Path(path) if path.lower().endswith(".grim") else Path(path + ".grim")
-        self.output.set_path(str(file))
-        # The window has asked about replacing the file that it returned, and about no other.
-        self._may_replace = file if file == Path(path) else None
-        self.output.editing_finished.emit()
 
     def _tell_error(self, text):
         self.error.setText(text)
@@ -1069,6 +1057,7 @@ class PoSolverWorkspace(QWidget):
             self._tell_error(f"The body was solved and saved. {exc}")
         else:
             self._show_result(result["output"], record, response, settings["mesh"], settings["flip_normals"])
+        self.output.next()                      # the next run gets a file of its own
         count = len(result["warnings"])
         self.status_changed.emit(
             f"Solved the body and saved {name}." + (
@@ -1165,8 +1154,9 @@ class PoSolverWorkspace(QWidget):
         if not record.get("nose_azimuth_deg"):
             odd.append("its azimuths count from the mesh's +y, and a new solve counts them from +x, "
                        "90\u00b0 more for the same look")
-        self.output.set_path(path)
-        self._suggested, self._may_replace = "", None
+        self._propose_name()
+        self.output.follow(path)
+        self._may_replace = None
         self._show_result(path, record, response, mesh if Path(mesh).is_file() else "",
                           record.get("flip_normals"))
         self._look_at_files()

@@ -8,14 +8,16 @@ import re
 from PySide6.QtCore import Qt, Signal
 from PySide6.QtGui import QColor, QIcon, QPixmap
 from PySide6.QtWidgets import (
-    QFileDialog, QGridLayout, QHBoxLayout, QLabel, QLineEdit, QSizePolicy, QToolButton,
-    QVBoxLayout, QWidget,
+    QFileDialog, QGridLayout, QHBoxLayout, QLabel, QLineEdit, QPushButton, QSizePolicy,
+    QToolButton, QWidget,
 )
 
 from GRIM_Backend.ui.no_wheel import NoWheelComboBox
 
 METAL_COLOR = "#94a3b8"
 COLORS = ("#e24d8b", "#d28e05", "#0aac23", "#9887ef", "#338ced", "#e76624", "#00a888", "#eb6263")
+MATERIAL_TIP = ("A material file is the IBC file that FREDDY exports for a coating on metal.\n"
+                "The mesh is the outer side of the coating.")
 _MOST_SAMPLES = 100_000
 
 
@@ -37,8 +39,8 @@ def sweep(start, stop, step):
 class SamplesEntry(QWidget):
     """The samples of one axis: a list, or a range with start, stop and step, as on the GHOST tab.
 
-    ``mode`` chooses between them and stands in the row above. A sweep over a full ``turn``
-    leaves out its last look, which is the first one again.
+    ``mode`` chooses between them. A sweep over a full ``turn`` leaves out its last look, which
+    is the first one again.
     """
 
     changed = Signal()
@@ -46,7 +48,7 @@ class SamplesEntry(QWidget):
     def __init__(self, name, samples, turn=0.0, parent=None):
         super().__init__(parent)
         self.name, self._turn = name, turn
-        self.mode = NoWheelComboBox(parent)
+        self.mode = NoWheelComboBox(self)
         self.mode.addItems(["List", "Range"])
         self.mode.setAccessibleName(f"{name}: list or range")
         self.list = QLineEdit(self)
@@ -56,18 +58,20 @@ class SamplesEntry(QWidget):
         row = QHBoxLayout(self._range)
         row.setContentsMargins(0, 0, 0, 0)
         self.fields = {}
-        for part in ("Start", "Stop", "Step"):
-            label, field = QLabel(part, self._range), QLineEdit(self._range)
-            label.setBuddy(field)
+        for part, before in (("Start", ""), ("Stop", "to"), ("Step", "step")):
+            field = QLineEdit(self._range)
             field.setAccessibleName(f"{name} {part.lower()}")
+            field.setPlaceholderText(part)
             field.setMinimumWidth(40)
-            row.addWidget(label)
+            if before:
+                row.addWidget(QLabel(before, self._range))
             row.addWidget(field, 1)
             self.fields[part] = field
-        column = QVBoxLayout(self)
-        column.setContentsMargins(0, 0, 0, 0)
-        column.addWidget(self.list)
-        column.addWidget(self._range)
+        row = QHBoxLayout(self)
+        row.setContentsMargins(0, 0, 0, 0)
+        row.addWidget(self.mode)
+        row.addWidget(self.list, 1)
+        row.addWidget(self._range, 1)
         self.show_samples(samples)
         self._mode_changed()
         self.mode.currentIndexChanged.connect(self._mode_changed)
@@ -131,6 +135,93 @@ class SamplesEntry(QWidget):
             return self._sweep(*numbers)
         except ValueError as exc:
             raise ValueError(f"{self.name}: {exc}") from None
+
+
+class ResultName(QWidget):
+    """The name of a result and the folder that it goes to; together they are its ``path``.
+
+    A name is proposed until another one is typed. Either gets a number once there is a file of
+    that name, so that no result takes the place of an earlier one.
+    """
+
+    changed = Signal()
+
+    def __init__(self, parent=None):
+        super().__init__(parent)
+        self.edit, self.button = QLineEdit(self), QPushButton("Folder\u2026", self)
+        self.edit.setAccessibleName("Name of the result")
+        self.button.clicked.connect(self._choose_folder)
+        row = QHBoxLayout(self)
+        row.setContentsMargins(0, 0, 0, 0)
+        row.addWidget(self.edit, 1)
+        row.addWidget(self.button)
+        self._beside, self._chosen = "", ""     # the folder of the mesh, and one that was chosen
+        self._proposed = self._typed = ""       # names without a number
+        self.edit.textEdited.connect(self._type)
+        self.edit.textChanged.connect(self._tell)
+        self.edit.textChanged.connect(self.changed)
+        self._tell()
+
+    def folder(self):
+        return self._chosen or self._beside
+
+    def path(self):
+        """The file to write, or an empty text while there is no name."""
+        name = self.edit.text().strip().strip('"')
+        if not name:
+            return ""
+        return str(Path(self.folder(), name if name.lower().endswith(".grim") else name + ".grim").expanduser())
+
+    def set_path(self, path):
+        """Use this very file, as if its name was typed."""
+        path = Path(path)
+        self.set_folder(path.parent)
+        self._typed = path.name.removesuffix(".grim")
+        self.edit.setText(self._typed)
+
+    def follow(self, path):
+        """Go on from this result: its folder, and its name if that is not the proposed one."""
+        path = Path(path)
+        self.set_folder(path.parent)
+        self._typed = "" if re.fullmatch(re.escape(self._proposed) + r"(_\d+)?", path.stem) else path.stem
+        self.next()
+
+    def set_folder(self, folder):
+        self._chosen = "" if str(folder) == self._beside else str(folder)
+        self._tell()
+        self.changed.emit()
+
+    def propose(self, name, beside):
+        """Propose this name, beside the mesh unless another folder was chosen."""
+        self._proposed, self._beside = name, str(beside)
+        if not self._typed:
+            self.next()
+        self._tell()
+
+    def next(self, taken=()):
+        """Go on to a name that no file has, nor any of ``taken``."""
+        name = self._typed or self._proposed
+        taken, number, free = {str(each).lower() for each in taken}, 1, name
+        while free and (str(path := Path(self.folder(), free + ".grim")).lower() in taken or path.exists()):
+            number += 1
+            free = f"{name}_{number}"
+        self.edit.setText(free)
+
+    def _type(self, text):
+        self._typed = text.strip().removesuffix(".grim")
+        if not self._typed:                     # what was typed is gone, so propose again
+            self.next()
+            self.edit.selectAll()
+
+    def _choose_folder(self):
+        folder = QFileDialog.getExistingDirectory(self, "Choose the folder of the results", self.folder())
+        if folder:
+            self.set_folder(Path(folder))
+            self.next()
+
+    def _tell(self, _text=""):
+        self.edit.setToolTip(self.path() or "Choose a mesh first, and a name is proposed.")
+        self.button.setToolTip(f"Results go to {self.folder()}" if self.folder() else "Where the results go")
 
 
 class MaterialList(QWidget):
@@ -219,8 +310,9 @@ class MaterialList(QWidget):
                 choice.addItem(Path(each).name, each)
                 choice.setItemData(choice.count() - 1, each, Qt.ItemDataRole.ToolTipRole)
             choice.addItem(self._BROWSE, None)
+            choice.setItemData(choice.count() - 1, MATERIAL_TIP, Qt.ItemDataRole.ToolTipRole)
             choice.setCurrentIndex(choice.findData(file or ""))
-            choice.setToolTip(file or "Bare metal")
+            choice.setToolTip((file or "Bare metal") + (f"\n\n{MATERIAL_TIP}" if free else ""))
             swatch = QPixmap(12, 12)
             swatch.fill(QColor(colors[key]))
             icon = QIcon(swatch)

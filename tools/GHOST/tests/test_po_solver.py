@@ -117,14 +117,15 @@ class PoSolver(BuildFiles):
         self.choose(page.mesh, self.dir / "box.stl")
         self.assertFalse(page.error.isVisible())
         # A mesh is in inches unless something else is chosen.
-        self.assertEqual(page.mesh_hint.text(),
-                         "0.4 \u00d7 1 \u00d7 0.2 in (x, y, z), 12 triangles.")
+        self.assertEqual(page.mesh_size.text(), "0.4 \u00d7 1 \u00d7 0.2 in")
+        self.assertIn("12 triangles", page.mesh_size.toolTip())
+        self.assertFalse(page.mesh_hint.isVisible())
         # A mesh may be drawn any way round: the tab does not say where its nose is.
         axes = page.canvas.axes
         self.assertEqual([axes.get_xlabel(), axes.get_ylabel(), axes.get_zlabel()], ["X (in)", "Y (in)", "Z (in)"])
         self.assertEqual(page.settings()["units"], "inches")
         page.units.setCurrentIndex(page.units.findData("meters"))
-        self.assertIn("0.2 m (x, y, z)", page.mesh_hint.text())
+        self.assertEqual(page.mesh_size.text(), "0.4 \u00d7 1 \u00d7 0.2 m")
         for text, wanted in (("", "Enter the values of the frequencies"),
                              ("3, x", "The frequencies cannot be read"), ("0", "above 0 GHz")):
             enter_samples(page.axes["frequencies_ghz"], text)
@@ -180,23 +181,52 @@ class PoSolver(BuildFiles):
     def answer(self, button):
         return mock.patch.object(po.QMessageBox, "question", return_value=button)
 
+    def test_each_run_gets_a_file_of_its_own(self):
+        page, output = self.page, self.page.output
+        typed = lambda text: (output.edit.selectAll(), output.edit.insert(text), output.edit.textEdited.emit(text))
+        path = lambda name: str(self.dir / name)
+        self.enter()
+        for wanted in ("box_po.grim", "box_po_2.grim"):
+            self.assertEqual(output.path(), path(wanted))
+            self.solve()
+            self.assertEqual(page.result, path(wanted))
+        # The coating is in the name, and a typed name stays whatever else is changed.
+        ram, area = self.dir / "ram.csv", self.dir / "nose.stl"
+        ram.write_text(RAM)
+        write_stl(area, box()[np.isclose(box()[:, :, 1].min(axis=1), 0.5)])
+        self.coat(ram)
+        self.assertEqual(output.edit.text(), "box_po_ram")
+        page.set_area(str(area))
+        self.assertEqual(output.edit.text(), "box_po_nose_ram")
+        page.set_area("")
+        typed("3.5 GHz run")
+        self.material("", "Metal (PEC)")
+        self.assertEqual(output.path(), path("3.5 GHz run.grim"))
+        self.solve()
+        self.assertEqual((page.result, output.edit.text()), (path("3.5 GHz run.grim"), "3.5 GHz run_2"))
+        typed("what?")
+        self.refused("cannot hold any of")
+        typed("")                               # back to a proposal
+        self.assertEqual(output.edit.text(), "box_po_3")
+        # Another folder stays for the next mesh too.
+        (self.dir / "runs").mkdir()
+        for chosen in ("", path("runs")):
+            with mock.patch.object(QFileDialog, "getExistingDirectory", return_value=chosen):
+                output.button.click()
+            self.assertEqual(output.path(), path("runs/box_po.grim" if chosen else "box_po_3.grim"))
+        self.enter("nose.stl")
+        self.assertEqual(Path(output.path()).parent, self.dir / "runs")
+        # An opened result goes on beside itself, under its own name if it has one.
+        for opened, wanted in (("box_po.grim", "box_po_3"), ("3.5 GHz run.grim", "3.5 GHz run_2")):
+            page.open_result(path(opened))
+            self.look()
+            self.assertEqual(output.path(), path(wanted + ".grim"))
+
     def test_a_file_is_replaced_only_after_a_question(self):
         page, answer = self.page, self.answer
         self.enter()
         self.solve()
         before = Path(self.page.result).stat().st_mtime_ns
-        # The save window asks about the file that it returns, and about no other.
-        for returned, taken, asks in (("", "box_po.grim", 1), ("box_po", "box_po.grim", 1),
-                                      ("run_3.5GHz", "run_3.5GHz.grim", 1), ("other.grim", "other.grim", 0)):
-            with self.subTest(returned):
-                (self.dir / taken).touch()
-                chosen = str(self.dir / returned) if returned else ""
-                with mock.patch.object(QFileDialog, "getSaveFileName", return_value=(chosen, "")):
-                    page.output.button.click()
-                self.assertEqual(page.output.path(), str(self.dir / taken))
-                with answer(QMessageBox.StandardButton.No) as asked, mock.patch.object(page, "_start") as started:
-                    page.solve_button.click()
-                    self.assertEqual((asked.call_count, started.call_count), (asks, 1 - asks))
         page.output.set_path(str(self.dir / "box_po.grim"))
         with answer(QMessageBox.StandardButton.No) as asked:
             self.page.solve_button.click()
@@ -214,7 +244,7 @@ class PoSolver(BuildFiles):
         page.solve_button.click()
         self.until(lambda: not page.job_is_running())
         self.assertFalse(page.error.isVisible())
-        self.assertIn("0.8 \u00d7 2 \u00d7 0.4 m", page.mesh_hint.text())
+        self.assertEqual(page.mesh_size.text(), "0.8 \u00d7 2 \u00d7 0.4 m")
         self.assertTrue(Path(page.result).exists())
         # The wait is a part of the run: its entries stay, and it can be canceled.
         page.output.set_path(str(self.dir / "later.grim"))
@@ -282,7 +312,8 @@ class PoSolver(BuildFiles):
                 start, stop, _step = before.split(":")
                 self.assertEqual([field.text() for field in azimuths.fields.values()], [start, stop, "0.3"])
                 self.assertFalse(button.isVisible())
-                self.assertIn("Your steps follow them.", page.advice.text())
+                self.assertFalse(page.advice.isVisible())
+                self.assertIn("has peaks as narrow as 0.4\u00b0. Steps of 0.3\u00b0 follow them.", azimuths.toolTip())
         # The button also fills a step that is missing. Finer steps than needed stay, and a list
         # has no step to set.
         azimuths.fields["Step"].setText("")
@@ -291,10 +322,13 @@ class PoSolver(BuildFiles):
             with self.subTest(text):
                 enter_samples(azimuths, text)
                 self.assertFalse(button.isVisible())
-        enter_samples(azimuths, "0, 90, 180")
+        enter_samples(azimuths, "0, 90, 180")       # a few single looks
+        self.assertFalse(page.advice.isVisible())
+        enter_samples(azimuths, "0:360:0.35")
         self.assertIn("Steps of 0.3\u00b0 follow them.", page.advice.text())
         page.units.setCurrentIndex(page.units.findData("inches"))
-        self.assertIn("1.08 in across, has peaks as narrow as 16\u00b0", page.advice.text())
+        self.assertFalse(page.advice.isVisible())
+        self.assertIn("1.08 in across, has peaks as narrow as 16\u00b0", azimuths.toolTip())
         # Looking at the entries must not slow down the looks whose time is told.
         with mock.patch.object(po, "load_ghost_module") as loaded:
             for _ in range(3):
@@ -361,7 +395,7 @@ class PoSolver(BuildFiles):
         write_stl(self.dir / "open.stl", box()[2:, ::-1])
         self.enter("open.stl")
         self.assertTrue(page.flip_normals.isVisible())
-        self.assertIn("It has holes.", page.mesh_hint.text())
+        self.assertIn("The mesh has holes.", page.mesh_hint.text())
         page.flip_normals.setChecked(True)
         self.solve()
         self.assertTrue(page._result_body["flip_normals"])
