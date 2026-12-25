@@ -4083,6 +4083,7 @@ class DatasetOpsMixin:
                     " Coarse source phase sampling; interpolated magnitude can drop: "
                     + _compact_item_summary(undersampled) + " (see History)."
                 )
+            message += _result_notes((name, result) for _index, name, result in results)
             if skipped:
                 message += f" Skipped: {_compact_item_summary(skipped)}"
             self.status.showMessage(message)
