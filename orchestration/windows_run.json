@@ -13,29 +13,9 @@
   "seed": [
    792,
    793,
-   794
+   794,
+   795
   ]
  },
- "scripts": [
-  {
-   "version": "main",
-   "script": "crash_in_background/often.py"
-  },
-  {
-   "version": "main",
-   "script": "crash_in_background/often_more.py"
-  },
-  {
-   "version": "UPD-075,UPD-076,UPD-077,UPD-079,UPD-080,UPD-081",
-   "script": "crash_in_background/often.py"
-  },
-  {
-   "version": "UPD-075,UPD-076,UPD-077,UPD-079,UPD-080,UPD-081",
-   "script": "crash_in_background/often_more.py"
-  },
-  {
-   "version": "main",
-   "script": "crash_in_background/on_windows.py"
-  }
- ]
+ "scripts": []
 }

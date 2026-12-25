@@ -22,7 +22,7 @@ import traceback
 
 if __name__ == '__main__' and not os.environ.get('RANDOM_USE_INSIDE') and len(sys.argv) > 2:
     os.makedirs(sys.argv[2], exist_ok=True)
-    actions = os.path.join(sys.argv[2], f"random_{sys.argv[3] if len(sys.argv) > 3 else 1}_actions.txt")
+    actions = os.path.join(os.path.abspath(sys.argv[2]), f"random_{sys.argv[3] if len(sys.argv) > 3 else 1}_actions.txt")
     ended = subprocess.run([*os.environ.get('UNDER', '').split('|')[:-1], sys.executable, *(f'-W{option}' for option in sys.warnoptions), *sys.argv], env=dict(os.environ, RANDOM_USE_INSIDE=actions)).returncode
     if ended not in (0, 1) and os.path.exists(actions):
         with open(actions, encoding='utf-8', errors='replace') as said:
