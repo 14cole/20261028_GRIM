@@ -16,6 +16,7 @@ import numpy as np
 from GRIM_Backend.datasets.result_storage import allocate_result, operation_result_storage
 from GRIM_Backend.plotting.requests import PlotPlan, PlotRequest, PlotResult, check_cancel
 from GRIM_Backend.plotting.image_grid import native_sample_width
+from GRIM_Backend.plotting.low_plots import colorbar_gap, need_height, panel_title
 
 from GRIM_Backend.datasets.phase_conventions import plot_phase_conventions
 from . import common
@@ -462,6 +463,7 @@ def _display(self, result):
     for extra in slots[len(panels):]:
         self.plot_figure.delaxes(extra)
     self.plot_axes, self.plot_ax = axes, axes[0]
+    need_height(self.plot_figure, axes, 170)
     shared = self.chk_colorbar_shared.isChecked()
     zmin, zmax = self.spin_plot_zmin.value(), self.spin_plot_zmax.value()
     limits = common.finite_data_limits(p["display_for_plot"] for p in panels) if shared else None
@@ -474,7 +476,7 @@ def _display(self, result):
     # the current axes when changing shared limits or image styling.
     self._az_vs_range_mesh = meshes[0]
     if self.chk_colorbar.isChecked():
-        self.plot_colorbars = ([self.plot_figure.colorbar(meshes[-1], ax=axes)] if shared else
+        self.plot_colorbars = ([self.plot_figure.colorbar(meshes[-1], ax=axes, **colorbar_gap(axes))] if shared else
             [self.plot_figure.colorbar(mesh, ax=ax) for mesh, ax in zip(meshes, axes)])
         for colorbar in self.plot_colorbars:
             self._apply_colorbar_ticks(colorbar)
@@ -582,10 +584,10 @@ def _draw_panel(self, request, plan, panel, ax, vmin, vmax):
     elev_name = self._plot_axis_name(reference, "elevation")
     elev_unit = self._plot_axis_unit(reference, "elevation")
     pol_value = dataset.polarizations[pol_idx]
-    ax.set_title(
-        f"{source_name}\n"
-        f"{elev_name} {elev_value:g} {elev_unit} | Pol {pol_value}",
-        color=self._current_plot_text(),
-    )
+    details = f"{elev_name} {elev_value:g} {elev_unit}", f"Pol {pol_value}"
+    title = f"{source_name}\n{' | '.join(details)}"
+    if len(request.plans) > 1:
+        ax._grim_panel_name, title = f"{source_name}, {details[0]}", panel_title(source_name, details)
+    ax.set_title(title, color=self._current_plot_text())
 
     return mesh

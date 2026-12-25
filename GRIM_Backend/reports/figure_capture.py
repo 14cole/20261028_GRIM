@@ -103,7 +103,7 @@ def _figure_caption(figure):
 def _render(context, palette):
     frame = frequency_single_geometry().plot_frames[0]
     figure = context.plot_figure
-    size = figure.get_size_inches().copy()
+    size, dpi = figure.get_size_inches().copy(), figure.dpi
     # Equal-aspect axes may adjust their data limits to a new canvas shape.
     limits = [
         (axes, name, getattr(axes, f"get_{name}lim")(), getattr(axes, f"get_autoscale{name}_on")())
@@ -123,17 +123,20 @@ def _render(context, palette):
             panels = has_panels(figure)
             if panels:
                 own_sizes(figure)
+                # Numbers can be more at the resolution of the picture, and those were not recolored.
+                figure.set_dpi(_DPI)
             # Create this size's tick labels first so they are recolored too.
             figure.draw_without_rendering()
             # Long labels and titles have the letters that fit the window.
             for _ in range(8):
-                if not fit_labels(figure, RendererAgg(1, 1, figure.dpi if panels else _DPI)) or not panels:
+                if not fit_labels(figure, RendererAgg(1, 1, _DPI)) or not panels:
                     break
                 figure.draw_without_rendering()
             with _report_colors(context, palette):
                 figure.savefig(output, format="png", dpi=_DPI,
                                facecolor=figure.get_facecolor(), edgecolor="none")
         finally:
+            figure.set_dpi(dpi)
             figure.set_size_inches(*size, forward=False)
             for axes, name, values, automatic in limits:
                 if tuple(getattr(axes, f"get_{name}lim")()) != tuple(values):

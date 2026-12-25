@@ -22,7 +22,7 @@ def panel_title(name, details, width=28) -> str:
 
 
 def colorbar_gap(axes) -> dict:
-    """More room before the colorbar of several ISAR panels, whose titles are wider than they are."""
+    """More room before the colorbar of several panels with dataset names, which can be wider than they are."""
     return {"pad": 0.08} if len(axes) > 1 and hasattr(axes[0], "_grim_panel_name") else {}
 
 
