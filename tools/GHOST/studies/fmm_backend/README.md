@@ -210,10 +210,10 @@ One polarization, 361 angles, stored form. Loosening the FMM and the stopping ru
 
 Before production, it needs:
 
-- an independent review, and the other steps that [G2D-0080](https://github.com/14cole/20261028_GRIM/blob/f27a7ccaa780793d735960c22516d85d7fb8100e/orchestration/evidence/records/claude/G2D-0080-v001-review.md) lists;
+- the steps that [G2D-0080](https://github.com/14cole/20261028_GRIM/blob/f27a7ccaa780793d735960c22516d85d7fb8100e/orchestration/evidence/records/claude/G2D-0080-v001-review.md) lists;
 - shipped libraries listed in GHOST's `NATIVE_LIBRARIES` manifests like the existing kernels.
 
-Two points of the earlier list are done for `direct`: [a run on Windows](OPTIMIZATION.md#on-windows) and [GHOST's own validation suite](OPTIMIZATION.md#ghosts-own-validation-suite).
+Three points of the earlier list are done for `direct`: [an independent review](https://github.com/14cole/20261028_GRIM/blob/0b186f90cefa57545412f1b3eb66b646df76d3c7/orchestration/reviews/FMM_direct/README.md), [a run on Windows](OPTIMIZATION.md#on-windows) and [GHOST's own validation suite](OPTIMIZATION.md#ghosts-own-validation-suite).
 
 **A caution for threaded code:** SciPy's `lu_solve` briefly edits the pivot array it is given. Two threads sharing one factorization can corrupt memory, and that crashed an early version of this study. `precondition.LU` avoids it, and a test covers it.
 

@@ -10,7 +10,7 @@ A second round of the [FMM study](README.md): what makes it faster, more accurat
 - **In [GHOST's default mode](#in-ghosts-default-mode) it matches or beats GHOST's own choice from about 5,000 unknowns on, with less memory in every case.** Above 14,000 unknowns it is 2.4 to 7.4 times faster.
 - **It now checks every near-field coefficient, hands over what it cannot solve, and keeps to GHOST's memory limits** ([safeguards](#safeguards)). None of the 436 faults I planted gave a wrong field.
 - **Quadratic elements at 5 panels per wavelength give about the accuracy of linear ones at 20, with half the unknowns.** With smaller corner panels that holds for sharp-edged bodies too. It helps today's backends as well.
-- **It is a candidate, not a finished backend.** What is missing is listed [below](#what-is-still-open), above all an independent review.
+- **It is a candidate, not a finished backend.** What is missing is listed [below](#what-is-still-open). An [independent review](https://github.com/14cole/20261028_GRIM/blob/0b186f90cefa57545412f1b3eb66b646df76d3c7/orchestration/reviews/FMM_direct/README.md) found no wrong field on 178 other bodies.
 
 361 angles, both polarizations, 4 threads. Memory is the peak added by the whole solve. Single runs, one at a time on an otherwise idle machine with 16 GiB. *Too large* means Dense does not fit there.
 
@@ -61,7 +61,7 @@ The measurements above request a backend and a fixed mesh. GHOST's window does n
 - **It needs less memory in every case**, a fifth to a third of GHOST's below 10,000 unknowns and a third to two thirds above.
 - **Below about 5,000 unknowns Dense is faster**, by 6 to 34%. The coated airfoil is the hardest case, because GHOST's own coefficients take longest there and the self-check compares with them.
 - **Resistive sheets and tapered impedances are covered now.** They used to go to Compressed.
-- **All runs were certified, and none was handed over.** The fields agree with GHOST's to 1e-10 of the peak or better, with one kind of exception. On the metal body at 32 GHz and the open cavity they differ by 5e-8 and up to 3e-5. These bodies are symmetric, and rounding decides which side GHOST refines first (`Indicators.marked` in `twod/adaptivity.py`). GHOST's own fields differ from their mirror image by just as much. With the FMM's fields mirrored, the two agree to 5e-12 and 1.1e-10.
+- **All runs were certified, and none was handed over.** The fields agree with GHOST's to 1e-10 of the peak or better, with one kind of exception here and [another](#found-in-production-code) that the review found on thin coated wings. On the metal body at 32 GHz and the open cavity they differ by 5e-8 and up to 3e-5. These bodies are symmetric, and rounding decides which side GHOST refines first (`Indicators.marked` in `twod/adaptivity.py`). GHOST's own fields differ from their mirror image by just as much. With the FMM's fields mirrored, the two agree to 5e-12 and 1.1e-10.
 
 ### What made this possible
 
@@ -311,7 +311,7 @@ Not tried: a graphics card, because this machine has none.
 
 ## What is still open
 
-- **Nobody else has reviewed it.** The [review page](handoff/DIRECT.md) says what to test and where I would attack it.
+- **The review came before the last changes.** It covers commits `ee910751` and `fd109791`. The leaner version and the fixes from [GHOST's own suite](#what-it-found) are newer. The [review page](handoff/DIRECT.md) lists what to test.
 - **Its libraries are built on first use.** GHOST would have to ship them like its own.
 - **On small coated bodies Dense is still faster** (see [the default mode](#in-ghosts-default-mode)). Most of the difference is GHOST's own evaluation of the coefficients that the self-check compares with.
 - **Thin magnetic films still go to Compressed.** They work, but gain nothing.
@@ -325,7 +325,7 @@ Only the first has led to a change.
 
 1. **Corner panels shrank too slowly**, for every element order. The change is on this branch and submitted for `main`: see [corner grading](../corner_grading/README.md).
 2. **The junction integrals run one element at a time in Python** (`_segment_green`, called from `combined_regions.py`). On the airfoil at 8 GHz they take 2.7 s per polarization. A vectorised version in `quadrature.py` takes 0.07 s and agrees to 6e-15.
-3. **P2 and P3 coefficients are accurate to about 4e-11**, against 1e-13 or better for most P1 ones. The fields here did not suffer, but it limits how strictly any backend can be checked.
+3. **P2 and P3 coefficients are accurate to about 4e-11**, against 1e-13 or better for most P1 ones. It limits how strictly any backend can be checked, and it shows in the fields of thin coated bodies. The review measured a difference of 1.6e-8 of the peak on a coated wing of 1.8 m. On a wing of 0.18 m it is 1.8e-9. With twice the integration points GHOST's own code comes within 4e-11 of the FMM there ([`finer_rule.py`](handoff/scripts/finer_rule.py)), so the FMM's fields are the more accurate ones. The cause is the tolerance of 1e-9 at which GHOST accepts a pair of elements (`NEAR_PAIR_QUADRATURE_RTOL`). Both of its meshes share the error, so its comparison of the two cannot show it. At this size it is harmless.
 4. **On very small elements, the junction integrals lose digits.** GHOST never lets a distance fall below 1e-12 m. Where two elements of about 1.5e-6 m touch, that shifts one coefficient by up to 1e-7 (P1) or 1e-6 (P3) of the row's size. It is harmless: in the cases checked with Dense, the fields moved by 4e-13 of the peak at most. On GHOST's own test shape `sheet40`, with elements of 5 nm at a joint, a calculation with 30 digits confirms it: the study's coefficients are right to 1e-15, GHOST's are off by up to 1.5e-10.
 5. **Compressed could save about 65 MiB on Linux with one setting.** `MALLOC_ARENA_MAX=1` makes all threads share one heap. That is 15% of its memory on the coated airfoil at 1.5 GHz, at the same speed.
 6. **Rounding decides which side of a symmetric body is refined.** `Indicators.marked` in `twod/adaptivity.py` sorts nearly equal scores as they come. The result can lose its symmetry, by 2e-5 of the peak on the open cavity at 32 GHz. Counting scores within a small tolerance as equal would prevent it.
@@ -333,7 +333,7 @@ Only the first has led to a change.
 
 ## Recommendation
 
-1. **`direct` is the candidate for `main`**, as the operator inside Compressed, with Automatic preferring it to Dense from about 5,000 unknowns. In its current form it is better than Compressed in both time and memory on every body tried, on fixed meshes and in GHOST's default mode. Next comes an [independent review](handoff/DIRECT.md), then shipped libraries.
+1. **`direct` is the candidate for `main`**, as the operator inside Compressed, with Automatic preferring it to Dense from about 5,000 unknowns. In its current form it is better than Compressed in both time and memory on every body tried, on fixed meshes and in GHOST's default mode. An [independent review](https://github.com/14cole/20261028_GRIM/blob/0b186f90cefa57545412f1b3eb66b646df76d3c7/orchestration/reviews/FMM_direct/README.md) confirms this on other bodies. Next come shipped libraries, if the owner wants it in `main`.
 2. **The new corner panels are submitted for `main`**, revised after a review. They help every backend.
 3. **P2 at 5 panels per wavelength is worth trying today**, without any code change. It makes Compressed 1.7 to 2.7 times faster with about half the memory. On sharp-edged bodies it needs P2 at 7 until the corner panels are changed in `main`.
 4. **For sweeps over many frequencies, run them side by side with one core each**, as far as memory allows.
