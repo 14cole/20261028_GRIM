@@ -72,6 +72,17 @@ SCENES = {
 }
 
 
+def beside(gap, shift=.013, tilt=0.):
+    """Two metal plates of 1 m with ``gap`` between them, one of them shifted along the other or tilted by ``tilt``."""
+    plate = np.array([(0., 0.), (0., .1), (1., .1), (1., 0.)])
+    return [(METAL, plate, True), (METAL, plate+[shift, .1+gap]+tilt*plate[:, :1]*[0., 1.], True)], '', ''
+
+
+def painted(thickness):
+    """A metal block of 0.6 m with lossy paint."""
+    return [('3 -20 0 1 0', BLOCK+thickness*np.sign(BLOCK), True), ('4 -20 0 1 0', BLOCK, True)], '', '1 4.0 -0.4 1.5 -0.3\n'
+
+
 def geometry(name):
     parts, impedances, dielectrics = SCENES[name]
     lines = ['Title: '+name]
@@ -294,6 +305,49 @@ class Operators(unittest.TestCase):
                 f = system.operator()
                 self.assertGreater(max(abs(m.k) for m in f.media)*max(e.length for e in system.oracle.mesh.elements), 2.4)
                 self.assertLess(f.near_error, .1*integrity.NEAR_LIMIT)
+
+
+class NearlyTouching(unittest.TestCase):
+    """Hairline gaps and thin paint, with elements up to 10,000 times as long as the gap."""
+    def scenes(self):
+        for gap in (1e-3, 1e-5, 3e-6):
+            yield 'gap {:g} m'.format(gap), beside(gap)
+        yield 'tilted', beside(2e-6, tilt=1e-3)
+        yield 'paint of 10 micrometres', painted(1e-5)
+
+    def test_both_evaluations_agree(self):
+        for name, scene in self.scenes():
+            for degree, polarization in ((1, 'TE'), (3, 'TM')):
+                with self.subTest(name=name, degree=degree), patch.dict(SCENES, now=scene), scope(degree):
+                    f = System('now', 1., polarization).operator()
+                    self.assertLess(f.near_error, .1*integrity.NEAR_LIMIT)
+
+    def test_the_time_does_not_follow_the_gap(self):
+        seconds = []
+        for gap in (1e-2, 3e-6):            # parts as short as the gap took 100 times as long for the second
+            with patch.dict(SCENES, now=beside(gap)), scope():
+                system = System('now', 1., 'TE')
+                seconds.append(min(system.operator().near_seconds for _ in range(2)))
+        self.assertLess(seconds[1], 8*seconds[0]+.5)
+
+    def test_sweeps_agree_with_dense(self):
+        for name, scene in [*self.scenes()][2::2]:
+            with self.subTest(name=name), patch.dict(SCENES, now=scene):
+                _, wanted, _ = sweep('now', .8, 'dense')
+                meta, fields, switched = sweep('now', .8)
+                self.assertEqual((meta['quality_gate']['passed'], meta['linear_backend'], switched), (True, 'cpu_fmm', []))
+                self.assertLess((abs(fields-wanted).max(0)/abs(wanted).max(0)).max(), 1e-8)
+
+    def test_a_wrong_weight_is_found(self):
+        def weights(rules=nearfield._rules):
+            x, w, y, v = (a.copy() for a in rules())
+            w[16, 3] *= 1+1e-6              # the rule of elements side by side, and of hardly any others here
+            return x, w, y, v
+        with patch.dict(SCENES, now=beside(1e-5)), scope():
+            system = System('now', 1., 'TE')
+            self.assertIsNone(assembly.build(system.oracle, system.xy)[1])
+            with patch.object(nearfield, '_rules', weights):
+                self.assertIn('second evaluation', assembly.build(system.oracle, system.xy)[1])
 
 
 class Exact:

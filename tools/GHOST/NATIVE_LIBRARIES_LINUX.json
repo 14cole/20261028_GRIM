@@ -92,10 +92,10 @@
     },
     {
       "path": "ghost_backend/twod/assembly/native/libghost_fmm_nearfield.so",
-      "bytes": 76024,
-      "sha256": "7ca5f3e55ddd9c9e4d1ad5f9bf8e28c59deb936d47b31398d2caa4d41ef6ce4f",
+      "bytes": 127816,
+      "sha256": "c2e9ffb024442df00eef124f6f012761628f38f041837cbd030fe8c3f7b12a36",
       "source": "ghost_backend/twod/assembly/native/fmm_nearfield.c",
-      "source_sha256": "cefab2ca3cfa270efe2630e8a6cb11ab9e5f331026076320a425a6eb9b18d671",
+      "source_sha256": "24918943006756d308b801a9676c67c15c670753b616a076a78316fe14e7fac6",
       "required_exports": [
         "ghost_fmm_nearfield",
         "ghost_fmm_expansions"

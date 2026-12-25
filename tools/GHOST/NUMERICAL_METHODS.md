@@ -343,7 +343,7 @@ Compressed solves supported systems with a fast multipole method (FMM) from 1,02
 
 *Structure.* Unknowns are clustered by bisection until every cluster of the lowest level holds at most 90 points. Two clusters interact by translation if the gap between their enclosing circles is at least 0.8 times the larger radius. All other pairs on the lowest level form the near field.
 
-*Near field.* Its coefficients are stored exactly. A compiled rule integrates the same basis functions as GHOST's coefficient oracle, with a table and a series of the Green function for each medium. Free ends, junctions and the local terms come from GHOST's own formulation.
+*Near field.* Its coefficients are stored exactly. A compiled rule integrates the same basis functions as GHOST's coefficient oracle, with a table and a series of the Green function for each medium. Where two sides nearly touch, as in thin paint or a hairline gap, a substitution in both integrals removes the near singularity, so the time grows only with the logarithm of length over gap. Free ends, junctions and the local terms come from GHOST's own formulation.
 
 *Far field.* Each cluster radiates through cylindrical waves about its centre. Their number is chosen for an accuracy of 1e-12. Parents reuse their children's waves, so storage grows in proportion to the unknowns. A translation between two clusters is a Toeplitz matrix. Only its generator is stored, and larger ones are applied by FFT. One product serves all angles of a batch.
 
