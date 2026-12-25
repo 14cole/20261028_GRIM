@@ -3,8 +3,8 @@
   "owner": "14cole",
   "issue": 81,
   "orchestrator": "session_01YC27BySNZF5STHbhBWsmgS",
-  "updated": "2026-12-25 06:21 UTC",
-  "published": "10d33a69e1a4c7ef67fbf85021c12eebf03f93c1acfb229b8b4ee127cc12d48b",
+  "updated": "2026-12-25 07:33 UTC",
+  "published": "b61dbbd73536ac670f36584207ce3953d14317aa8a224282c920f08a5928729c",
   "main": {
     "sha": "663f03d00b1fa3502c9c34e39d8ce775949e8d6c",
     "checks": "All tests pass on it, on Windows and Linux, and real PowerPoint exports look right. Two older faults are fixed: the window can no longer **freeze or crash** when a background job ends ([cause, proof and fix](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/window_freeze/README.md)), and the PPT tab no longer closes a template that is **open in PowerPoint**, which lost its unsaved changes ([details](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/open_template/README.md)). Azimuth vs. Downrange now draws GHOST 2-D files with the same range direction as all other data, so **older pictures of these files look mirrored**. Pan now follows the mouse, and in low windows, such as 1920 x 1080 at 150 percent, **every plot stays whole and readable**, long titles get smaller letters instead of being cut off ([review](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/UPD-062/README.md)), the titles of several images side by side stay apart ([review](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/UPD-066/README.md)), and the last row of Assembly's parts list stays visible. GHOST 2-D now gives a result for metal bodies that are **coated all around with a lossy absorber**, which it used to refuse as soon as they were a few wavelengths large ([review](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/UPD-047/README.md)), and for **large radomes with metal inside**, which it refused from about 1 m at 10 GHz ([review](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/UPD-069/README.md)). ISAR now opens at the area that the samples support, VH and HV are right when files store V in opposite directions, an ISAR image that comes late no longer replaces a newer plot, and no step of the plot slider is lost ([details](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/plotting_three_points/README.md)). Next to **sharp corners and open ends** GHOST 2-D now uses a finer mesh with about the same number of unknowns, so its results change slightly, by up to 0.4 percent of the peak in the examples, toward the converged solution ([review](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/UPD-032/README.md))."
@@ -1007,10 +1007,10 @@
       "session": "Assembly tab, session_01YC27BxKCvi7dcKHknP4FtY",
       "title": "PO Solver tab: azimuth counts in the axes of the mesh, as in SENTRi",
       "branch": "claude/youthful-gates-63eksi",
-      "sha": "b8c3f298e434da6a07ba66b627a2896e88a91a2c",
-      "state": "In review",
-      "next": "Being read and tested on Linux and Windows",
-      "comment": 8058822706,
+      "sha": "497b4a0a3cb5f5ddf63b4d34b4d6e5d0c4a2d247",
+      "state": "Submitted",
+      "next": "Checks",
+      "comment": 8059768124,
       "base": "6a799a2c86cb6906f01aa625840a5d667a6f624e"
     },
     {
@@ -1147,7 +1147,8 @@
     8056786792,
     8057594478,
     8058822706,
-    8059297469
+    8059297469,
+    8059768124
   ],
   "owner_decisions": [
     "UPD-002: FREDDY refuses oblique TE through a magnetic directional layer and explains why (2026-12-23).",

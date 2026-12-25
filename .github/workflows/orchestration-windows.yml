@@ -3,7 +3,7 @@
 # names the versions and the parts to run, or single combinations under "include", and with "only" single test files. The version names are explained in
 # orchestration/checks/checkout.py. "python", "swap" (packages to install over the pinned ones)
 # "repeat" (rounds), "limit" (seconds for one file), and "seconds" and "kinds" (for probe_freeze.py) are optional.
-# "random" names versions and seeds for random_use.py. "scripts" lists single review scripts, as version and script below reviews/.
+# "random" names versions and seeds for random_use.py. "scripts" lists single review scripts, as version and script below reviews/, with "on" for another Windows than Server 2022.
 name: Orchestration checks on Windows
 on:
   push:
@@ -128,9 +128,9 @@ jobs:
   script:
     # One script of a review, with the checkout as its first argument. It only prints; a person reads the result.
     needs: plan
-    name: ${{ matrix.run.version }}, ${{ matrix.run.script }}
+    name: ${{ matrix.run.version }}, ${{ matrix.run.script }} ${{ matrix.run.on }}
     if: needs.plan.outputs.scripts != '[]'
-    runs-on: windows-2022
+    runs-on: ${{ matrix.run.on || 'windows-2022' }}
     timeout-minutes: 40
     strategy:
       fail-fast: false

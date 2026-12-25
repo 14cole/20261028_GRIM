@@ -2,15 +2,11 @@
  "suite": {
   "include": [
    {
-    "version": "UPD-042,UPD-043,UPD-045,UPD-053,UPD-057,UPD-058,UPD-059,UPD-060,UPD-061,UPD-065,UPD-063,UPD-068,UPD-070+UPD-063/windows_tests.diff+UPD-070/tried_nose.diff",
+    "version": "main+pyside_6_12_1/requirements.diff",
     "part": "tests"
    },
    {
-    "version": "UPD-042,UPD-043,UPD-045,UPD-053,UPD-057,UPD-058,UPD-059,UPD-060,UPD-061,UPD-065,UPD-063,UPD-068,UPD-070+UPD-063/windows_tests.diff+UPD-070/tried_nose.diff",
-    "part": "probes"
-   },
-   {
-    "version": "UPD-071",
+    "version": "main+pyside_6_12_1/requirements.diff",
     "part": "probes"
    }
   ]
@@ -20,37 +16,21 @@
  },
  "random": {
   "version": [
-   "UPD-042,UPD-043,UPD-045,UPD-053,UPD-057,UPD-058,UPD-059,UPD-060,UPD-061,UPD-065,UPD-063,UPD-068,UPD-070+UPD-063/windows_tests.diff+UPD-070/tried_nose.diff"
+   "main+pyside_6_12_1/requirements.diff"
   ],
   "seed": [
-   1,
-   2
+   1
   ]
  },
  "scripts": [
   {
-   "version": "UPD-042,UPD-043,UPD-045,UPD-053,UPD-057,UPD-058,UPD-059,UPD-060,UPD-061,UPD-065,UPD-063,UPD-068,UPD-070+UPD-063/windows_tests.diff+UPD-070/tried_nose.diff",
-   "script": "UPD-063/on_windows.py"
+   "version": "main",
+   "script": "pyside_6_12_1/in_place.py"
   },
   {
-   "version": "UPD-042,UPD-043,UPD-045,UPD-053,UPD-057,UPD-058,UPD-059,UPD-060,UPD-061,UPD-065,UPD-063,UPD-068,UPD-070+UPD-063/windows_tests.diff+UPD-070/tried_nose.diff",
-   "script": "UPD-063/on_windows_150.py"
-  },
-  {
-   "version": "UPD-042,UPD-043,UPD-045,UPD-053,UPD-057,UPD-058,UPD-059,UPD-060,UPD-061,UPD-065,UPD-063,UPD-068,UPD-070+UPD-063/windows_tests.diff+UPD-070/tried_nose.diff",
-   "script": "UPD-068/on_windows.py"
-  },
-  {
-   "version": "UPD-042,UPD-043,UPD-045,UPD-053,UPD-057,UPD-058,UPD-059,UPD-060,UPD-061,UPD-065,UPD-063,UPD-068,UPD-070+UPD-063/windows_tests.diff+UPD-070/tried_nose.diff",
-   "script": "UPD-061/exodus_files.py"
-  },
-  {
-   "version": "UPD-042,UPD-043,UPD-045,UPD-053,UPD-057,UPD-058,UPD-059,UPD-060,UPD-061,UPD-065,UPD-063,UPD-068,UPD-070+UPD-063/windows_tests.diff+UPD-070/tried_nose.diff",
-   "script": "UPD-070/azimuth_axes.py"
-  },
-  {
-   "version": "UPD-071",
-   "script": "UPD-071/when_it_goes_wrong.py"
+   "version": "main",
+   "script": "pyside_6_12_1/in_place.py",
+   "on": "windows-2025"
   }
  ]
 }
