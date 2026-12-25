@@ -13,6 +13,6 @@ All scripts take the checkout as their first argument.
 
 ## Open
 
-**Both sides given, not exactly mirrored.** Two placements count as the same one within 1/10,000 of the largest coordinate, which is 0.03 mm for a vehicle of 0.6 m. Places that were measured or digitized side by side differ by more. The build asks about a mirror image where *another* part has a feature, but not where the *same* part has one close by.
+**Both sides given, not exactly mirrored.** Two placements count as the same one within 1/10,000 of the largest coordinate, which is 0.03 mm for a vehicle of 0.6 m. Places that were measured or digitized side by side differ by more. The build asks about a mirror image where *another* part has a feature, but not where the *same* part has one close by. `tried_question.diff` adds that question for anything nearer than 10 mm. With it `nearly_there.py` and `both_sides.py` are right.
 
 **Long lines near their own mirror image** (smaller): every sample is compared with every segment. The tab reads files in the background, so the window stays usable.

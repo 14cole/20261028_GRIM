@@ -1,0 +1,40 @@
+diff --git a/tools/GHOST/ghost_backend/assembly/mirrored_placements.py b/tools/GHOST/ghost_backend/assembly/mirrored_placements.py
+index adbf1360..8887e41a 100644
+--- a/tools/GHOST/ghost_backend/assembly/mirrored_placements.py
++++ b/tools/GHOST/ghost_backend/assembly/mirrored_placements.py
+@@ -214,7 +214,7 @@ def image_questions(rows, kind, scale):
+ 
+     if kind == "point":
+         key, places = "placement_id", np.array([[row["x"], row["y"], row["z"]] for row in rows], float)
+-        across = np.abs(places[:, 0])
++        ends, across = np.stack([places, places], axis=1), np.abs(places[:, 0])
+     else:
+         key = "line_id"
+         ends = np.array([[[row[f"{axis}{end}"] for axis in "xyz"] for end in "12"] for row in rows], float)
+@@ -236,14 +236,25 @@ def image_questions(rows, kind, scale):
+     same = _same_place(rows)
+     datasets = np.array([str(row["dataset_id"]) for row in rows])
+     placed = np.array(["_mirror_of" not in row for row in rows])
+-    taken, doubled = {}, {}
++    taken, doubled, beside = {}, {}, {}
+     for name, members in images.items():
+         dataset = datasets[members[0]]
++        # Both sides are in the CSV, measured or digitized one by one.
++        if images_of[name] not in near and _near(
++                np.concatenate([ends[members].reshape(-1, 3), places[members]]),
++                ends[placed & (datasets == dataset)], NEAR_ITSELF_M / scale).all():
++            beside.setdefault(dataset, []).append(images_of[name])
+         if dataset not in taken:
+             others = places[placed & (datasets != dataset)]
+             taken[dataset] = cKDTree(others) if len(others) else None
+         if taken[dataset] is not None and np.all(taken[dataset].query(places[members])[0] <= same):
+             doubled.setdefault(dataset, []).append(images_of[name])
++    for dataset, names in beside.items():
++        one = len(names) == 1
++        questions.append(
++            f"The mirror image of {len(names)} {kind}{'' if one else 's'} of {dataset} ({_names(names)}) "
++            f"lies less than {1000.0 * NEAR_ITSELF_M:g} mm from another {kind} of {dataset}. If the CSV "
++            "holds both sides already, they count twice: untick Also on the other side.")
+     for dataset, names in doubled.items():
+         questions.append(
+             f"The mirror image of {len(names)} {kind}{'' if len(names) == 1 else 's'} of {dataset} "
