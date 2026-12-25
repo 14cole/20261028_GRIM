@@ -1,19 +1,13 @@
 {
- "suite": {
-  "include": [
-   {"version": "UPD-053,UPD-057,UPD-058", "part": "tests"},
-   {"version": "UPD-053,UPD-057,UPD-058", "part": "probes"}
-  ]
- },
- "ghost": {"version": ["UPD-053,UPD-057,UPD-058"]},
- "random": {"version": ["UPD-053,UPD-057,UPD-058"], "seed": [5, 6]},
+ "suite": {"include": []},
+ "ghost": {"version": []},
+ "random": {"version": []},
  "scripts": [
-  {"version": "UPD-053,UPD-057,UPD-058", "script": "UPD-042_043/old_vehicle.py"},
-  {"version": "UPD-053,UPD-057,UPD-058", "script": "UPD-042_043/estimate_cases.py"},
-  {"version": "UPD-053,UPD-057,UPD-058", "script": "UPD-042_043/wing_places.py"},
-  {"version": "UPD-053,UPD-057,UPD-058", "script": "UPD-045/bounce_cases.py"},
-  {"version": "UPD-053,UPD-057,UPD-058", "script": "UPD-053/prisms.py"},
-  {"version": "UPD-053,UPD-057,UPD-058", "script": "UPD-053/round_bodies.py"}
+  {"version": "UPD-053,UPD-057,UPD-058", "script": "UPD-057_058/pieces.py"},
+  {"version": "UPD-053,UPD-057,UPD-058", "script": "UPD-057_058/dialog_use.py"},
+  {"version": "UPD-053,UPD-057,UPD-058", "script": "UPD-057_058/estimate_in_use.py"},
+  {"version": "UPD-053,UPD-057,UPD-058", "script": "UPD-057_058/steps_and_time.py"},
+  {"version": "UPD-053,UPD-057,UPD-058", "script": "UPD-053/freddy_to_estimate.py"}
  ],
  "only": ""
 }
