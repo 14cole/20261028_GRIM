@@ -1138,8 +1138,8 @@
       "title": "PO Solver tab: a material keeps its color, colors can be picked, blocks can be hidden in the view",
       "branch": "claude/youthful-gates-63eksi",
       "sha": "659879e6dd140c1edda9887bf5dfe2da571bdac3",
-      "state": "In review",
-      "next": "The program is right. One test depends on the font and fails on Windows machines without one, so it needs a revision. The session gets the details as soon as the real color window has been tried on Windows",
+      "state": "Changes requested",
+      "next": "One test needs a revision: it depends on the fonts of the machine and fails on GitHub's Windows. Everything else is right on Linux and Windows. [Review](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/UPD-078/README.md)",
       "comment": 8071079372,
       "base": "77b54c52cd1a59363a8a759e66e43d02566472a4"
     },
@@ -1187,7 +1187,7 @@
       "branch": "claude/elegant-johnson-glw64q",
       "sha": "8e336c531f7dacdf659f8fdd2ea4c8ebed220797",
       "state": "In review",
-      "next": "Read. Next: layered cylinders and radomes against the exact series, and all tests on Linux and Windows",
+      "next": "Right: 156 bodies against exact series or a finer mesh, all tests on Linux and Windows. To be merged after the Plotting updates",
       "comment": 8071810070,
       "base": "412b879add16c05ef64ac877862233be95bba36e"
     },
@@ -1199,9 +1199,21 @@
       "branch": "claude/elegant-johnson-glw64q",
       "sha": "1fd50409da5cb4995ee0b0c55ec21ecbbc3191b6",
       "state": "In review",
-      "next": "Read. Next: symmetric bodies with every solver, and all tests on Linux and Windows",
+      "next": "Right: 90 bodies with every solver, all tests on Linux and Windows. To be merged after the Plotting updates",
       "comment": 8071810326,
       "base": "412b879add16c05ef64ac877862233be95bba36e"
+    },
+    {
+      "id": "UPD-084",
+      "area": "Plotting, ISAR",
+      "session": "Plotting tab, session_01YC27Bxm8eTarVBMckuqH9H",
+      "title": "Datasets: merge policies store each direction once",
+      "branch": "claude/great-wozniak-0th2pz",
+      "sha": "2564a5228942688b4a412ff7461a362fba8448a4",
+      "state": "In review",
+      "next": "Read, and 15,000 merges drawn by lot are right. Next: the buttons in the window, and all tests on Linux and Windows",
+      "comment": 8072669107,
+      "base": "9a2ed2059bd78bc337f6eeedae358879a34b566e"
     }
   ],
   "waiting": [
@@ -1349,7 +1361,8 @@
     8071506378,
     8071506942,
     8071810070,
-    8071810326
+    8071810326,
+    8072669107
   ],
   "owner_decisions": [
     "UPD-002: FREDDY refuses oblique TE through a magnetic directional layer and explains why (2026-12-23).",
@@ -1372,7 +1385,9 @@
     "GHOST: look into round bodies that stop with \"near meridian quadrature did not converge\" (answered in the GHOST session, 2026-12-25). That is UPD-074.",
     "**PO Solver:** no warning about coatings that absorb little (2026-12-25, \"I don't need this\"), as UPD-073 now has it. The guide still says what was measured.",
     "**Plotting:** operations between files use the channels that all of them have, Align takes 350 and -10 degrees as one direction, and the ISAR image of a new dataset gets its own color scale (answered in the Plotting session, 2026-12-25). These are UPD-075 to 077.",
-    "**Plotting:** fix Overlap and Join in the Datasets tab and the color scale of Azimuth vs. Downrange in the same way (answered in the Plotting session, 2026-12-25). Still to be submitted.",
-    "**PO Solver tab:** a material keeps its color, the color can be picked, and blocks can be hidden in the view (answered in the Assembly session, 2026-12-25). That is UPD-078."
+    "**Plotting:** fix Overlap and Join in the Datasets tab and the color scale of Azimuth vs. Downrange in the same way (answered in the Plotting session, 2026-12-25). These are UPD-079 to 081.",
+    "**PO Solver tab:** a material keeps its color, the color can be picked, and blocks can be hidden in the view (answered in the Assembly session, 2026-12-25). That is UPD-078.",
+    "**GHOST:** radomes and layered bodies are solved with the reversed potential from the start, and mirror-image sides that tie are refined together, although existing results change slightly (answered in the GHOST session, 2026-12-25). These are UPD-082 and 083.",
+    "**Plotting:** fix the four merge policies of Join / Merge in the same way as Join (answered in the Plotting session, 2026-12-25). That is UPD-084."
   ]
 }

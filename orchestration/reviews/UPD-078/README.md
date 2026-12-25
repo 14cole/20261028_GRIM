@@ -31,11 +31,12 @@ Both are older than this update.
 | Check | Result |
 |---|---|
 | The commit read, with its tests | Sound. Nothing outside the tab changes, and nothing that is solved |
-| `colors_and_eyes.py lot`: materials, colors, eyes, rays, units, themes, other meshes and new starts of GRIM, drawn by lot, against a small model of what a person expects. Every triangle in the view is compared | Right on Linux. On Windows two walks ended early, one through a mistake in my model and one through the forgotten coating above |
+| `colors_and_eyes.py lot`: materials, colors, eyes, rays, units, themes, other meshes and new starts of GRIM, drawn by lot, against a small model of what a person expects. Every triangle in the view is compared | Right on Linux. On Windows three walks of 261 to 295 steps are right; two earlier ones ended early, one through a mistake in my model and one through the forgotten coating above |
 | `solve`: three of six blocks hidden, one color picked | The file is what the solver gives without the tab |
 | `broken`: colors that nobody can read, kept for the next start | The entries come back. Only a folder chosen for the results is forgotten |
 | `names`: long names over the plot, in 30 widths and three themes | None runs out |
 | A click on an eye with 131,072 triangles | 0.1 to 0.2 s |
 | `tab_runs.py moment` of UPD-073, which showed the `KeyError` | Right |
-| `real_color_window.py`: the real color window, answered with OK and with Cancel | Right on Linux. Windows: see below |
+| `real_color_window.py`: the real color window, answered with OK and with Cancel | Right on Linux, and on Windows at 100 and at 150 percent |
+| The three remedies above together | The 35 tests of the tab pass with fonts and without |
 | All tests, together with UPD-075 to 077 on `main` 412b879a | Linux 78 of 78 files. Windows 63 of 64, the test above. All 14 probes and 11,900 random actions on Windows without an error |

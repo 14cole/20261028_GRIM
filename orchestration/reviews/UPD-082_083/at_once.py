@@ -122,6 +122,8 @@ def main():
                     look.append(f"{name}: had a result, now {base.shown(b['app'])}")
                 if part == 'mistakes' and x is None and y is None and a['app']['refused'].split(':')[0] != b['app']['refused'].split(':')[0]:
                     look.append(f"{name}: refused before with {a['app']['refused'][:120]}, now with {b['app']['refused'][:120]}")
+                if x is None and y is None and part != 'mistakes':
+                    print(f"   refused by both: {name}: {b['app'].get('refused', '')[:260]}", flush=True)
                 if y is None or true is None:
                     continue
             same += x is not None and np.array_equal(x, y)
