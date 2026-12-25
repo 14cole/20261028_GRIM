@@ -34,6 +34,30 @@ def coat(page, file, line=0):
         choice.setCurrentIndex(at); choice.activated.emit(at)
 
 
+def use(page, file):
+    """Open this result, and enter what it was solved with. One step before UPD-073, two since then."""
+    page.open_result(str(file))
+    if page.runs.current() is not None and page.runs.current().path == str(file):
+        page.runs.use_button.click()
+
+
+def levels(page):
+    """The levels in dBsm of the run that is marked, {polarization: azimuth x elevation x frequency}."""
+    return page.runs.current().levels
+
+
+def about(page):
+    """What the run that is marked was solved with, as the list tells when the pointer rests on it, or '' if it isn't solved."""
+    run = page.runs.current()
+    return run.about() if run is not None and run.record else ''
+
+
+def checks(page):
+    """What to check in the run that is marked."""
+    run = page.runs.current()
+    return ' '.join(run.checks()) if run is not None and run.record else ''
+
+
 def coat_part(page, mesh):
     """Press "Coat only a part…" and choose this mesh."""
     with mock.patch.object(QFileDialog, 'getOpenFileName', return_value=(str(mesh), '')):

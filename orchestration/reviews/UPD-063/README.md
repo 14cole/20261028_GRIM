@@ -17,11 +17,13 @@ The Assembly session moved "Estimate from mesh" into its own tab, PO Solver, as 
 
 ## How it was checked
 
+`tab_use.py` and `tab_faults.py` use the tab as it is since UPD-073, with the list of runs. For an older version take them from the history.
+
 | Script | What it checks | Result |
 |---|---|---|
 | `tab_faults.py CHECKOUT` | The eight faults | All right |
 | `tab_use.py CHECKOUT [says,looks,area,open,time]` | What the tab says about steps and time, ranges, new exports, Open result… and solving again | All right. The told time is 0.7 to 1.3 times the real one |
-| `tab_window.py CHECKOUT` (start it with `../UPD-024_to_028/run.sh CHECKOUT ../UPD-063/tab_window.py`) | The tab in the whole window at six sizes and in seven states, closing GRIM during a run | All right. The window stands still for 0.3 s at most while a mesh of 131,072 triangles is read |
+| `tab_window.py` | The tab in the whole window at six sizes and in seven states, closing GRIM during a run | All right. The window stands still for 0.3 s at most while a mesh of 131,072 triangles is read. For the tab with the list of runs it was written anew, see `../UPD-073/tab_window.py` |
 | `shape_view.py CHECKOUT` | The 3-D view against my own drawing of six bodies | All right |
 | `on_windows.py`, `on_windows_150.py` | The same with real windows on 1920 x 1080, at 100 and 150 percent | All right |
 | `windows_tests.diff` | Two tests that failed on Windows for reasons of the tests | Taken over |

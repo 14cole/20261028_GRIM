@@ -18,7 +18,7 @@ if os.name == 'nt':
     print('screen:', ctypes.windll.user32.GetSystemMetrics(0), 'x', ctypes.windll.user32.GetSystemMetrics(1), done.stderr.strip()[:200], flush=True)
 env = dict(os.environ, PYTHONIOENCODING='utf-8', PYTHONDONTWRITEBYTECODE='1', OPENBLAS_NUM_THREADS='1', QT_QPA_PLATFORM='windows' if os.name == 'nt' else 'offscreen',
            QT_SCALE_FACTOR=scale, PYTHONPATH=os.pathsep.join(map(str, (tree, tree / 'tools/GHOST', HERE.parent / 'UPD-024_to_028'))))
-runs = 'entered changed stopped again names plotted shown assembly closed kept dropped once'.split() if scale == '1' else ['shown', 'dropped']
+runs = 'entered changed stopped again names plotted shown assembly closed kept blocks dropped once'.split() if scale == '1' else ['shown', 'dropped']
 wanted = sys.argv[3].split(',') if len(sys.argv) > 3 else None
 for script, *arguments in (*((HERE / 'tab_runs.py', part) for part in runs), (HERE / 'tab_window.py', 'sizes'), (HERE / 'tab_window.py', 'answers'), *([('-m', 'unittest', 'tests.test_po_solver')] if scale == '1' else [])):
     if wanted and arguments[-1] not in wanted:

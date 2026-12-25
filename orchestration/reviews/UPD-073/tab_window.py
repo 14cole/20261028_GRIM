@@ -251,7 +251,7 @@ with redirect_stderr(stderr):
         say(pulse.longest < .5, f'a mesh of {page._survey.count:,} triangles: the window stood still for at most {1e3 * while_read:.0f} ms while it was read, {1e3 * pulse.longest:.0f} ms with the first drawing')
         with Pulse() as pulse:
             for frequency in ('3', '4', '5'):
-                enter(page, 'frequencies_ghz', frequency); solve(wait=False)
+                enter(page, 'frequencies_ghz', frequency); solve(wait=False); pause(.1)
             pause(7)
             told = [row[3] for row in rows(page)][-3:]
         say(page.job_is_running() and pulse.longest < .5, f'three runs, one solved and two waiting: at most {1e3 * pulse.longest:.0f} ms ({told})')

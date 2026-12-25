@@ -1,6 +1,15 @@
 {
  "suite": {
-  "include": []
+  "include": [
+   {
+    "version": "UPD-071,UPD-074",
+    "part": "tests"
+   },
+   {
+    "version": "UPD-071,UPD-074",
+    "part": "probes"
+   }
+  ]
  },
  "ghost": {
   "version": []
@@ -11,11 +20,15 @@
  "scripts": [
   {
    "version": "UPD-073",
-   "script": "UPD-073/on_windows.py"
+   "script": "UPD-073/tried_on_windows.py"
   },
   {
    "version": "UPD-073",
    "script": "UPD-073/on_windows_150.py"
+  },
+  {
+   "version": "UPD-074",
+   "script": "UPD-074/flat_faces.py"
   }
  ]
 }

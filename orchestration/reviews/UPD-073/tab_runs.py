@@ -1,6 +1,6 @@
 """The list of runs in the PO Solver tab: does each run solve what was entered when Solve was pressed, whatever happens until it is its turn?
 
-    ../UPD-024_to_028/run.sh CHECKOUT ../UPD-073/tab_runs.py [entered,changed,stopped,again,names,plotted,shown,assembly,closed,kept,dropped,once]
+    ../UPD-024_to_028/run.sh CHECKOUT ../UPD-073/tab_runs.py [entered,changed,stopped,again,names,plotted,shown,assembly,closed,kept,blocks,dropped,once]
 
 Every result file is compared with a call of the solver itself with the settings that a person had entered.
 entered:  six runs, each with entries of its own that are changed as soon as Solve is pressed.
@@ -13,6 +13,7 @@ shown:    "Show in Plotting": the datasets, their selection and the curves there
 assembly: "Use as the body in Assembly" takes the marked run, not the plotted one.
 closed:   GRIM is closed while one run is solved and others wait.
 kept:     the entries come back in the next GRIM; a mesh that is gone; settings that nobody can read.
+blocks:   after a mesh with a coated block a plain mesh, its settings used again, and the next start: no word about other blocks.
 dropped:  meshes, results, other files, and all of them together, dropped on the tab and on the fields in it.
 once:     a file that comes from a solve, a dialog and a drop is one file: in the list of runs, among the last meshes, and in Plotting.
 """
@@ -34,12 +35,16 @@ from GRIM_Backend.integrations.ghost import load_ghost_module
 from tests.test_assembly_features import box, write_stl
 from tests.test_assembly_surface_files import CORNERS, QUADS, write_exodus
 
-parts = sys.argv[1].split(',') if len(sys.argv) > 1 else ['entered', 'changed', 'stopped', 'again', 'names', 'plotted', 'shown', 'assembly', 'closed', 'kept', 'dropped', 'once']
+parts = sys.argv[1].split(',') if len(sys.argv) > 1 else ['entered', 'changed', 'stopped', 'again', 'names', 'plotted', 'shown', 'assembly', 'closed', 'kept', 'blocks', 'dropped', 'once']
 solver, wrong = load_ghost_module('ghost_backend.assembly.mesh_estimate').estimate_body_from_mesh, 0
 HEAD = 'frequency_hz,resistance_ohm,reactance_ohm\n'
 answers, said = [], []
 for kind in ('question', 'warning', 'information', 'critical'):
     setattr(QMessageBox, kind, staticmethod(lambda *a, _kind=kind, **k: said.append((_kind, a[2])) or (answers.pop(0) if answers else QMessageBox.StandardButton.Yes)))
+
+
+def same(path, file):
+    return bool(path) and Path(path) == Path(file)
 
 
 def say(right, text):
@@ -269,12 +274,14 @@ if 'names' in parts:
     page.solve_button.click(); done(page)
     say((other / 'box_po.grim').is_file() and Path(page.output.path()).parent == other, f'the result is there, and the next name is {name()}')
     for text in ('a/b', 'a\\b', 'x:y', 'what?', '..', '.', ' ', 'nul', 'ends with dot.', 'ends with space ', 'Üben ß 試験', 'x' * 300, '-rf', '$HOME', 'a.grim', 'A.GRIM', '"quoted"'):
-        count, before = len(page.runs.runs), set(work.rglob('*.[gG]*'))
+        last, before = page.runs.runs[-1], set(work.rglob('*.[gG]*'))
         write(text); page.solve_button.click(); done(page)
         new = sorted(str(file.relative_to(work)) for file in set(work.rglob('*.[gG]*')) - before)
-        added = len(page.runs.runs) > count
-        good = (added and page.runs.runs[-1].state == 'Done' and len(new) == 1 and Path(new[0]).parent.name == other.name) or (not new and bool(error(page)))
-        say(good, f'the name {text[:20]!r}{"…" if len(text) > 20 else ""}: {(new or [error(page)[:160]])[0][:80] if new else error(page)[:160]!r}')
+        added = page.runs.runs[-1] is not last
+        kept = added and page.runs.runs[-1].state == 'Done' and Path(page.runs.runs[-1].path).is_file()
+        good = kept and len(new) <= 1 and Path(page.runs.runs[-1].path).parent == other or not new and bool(error(page))
+        told = new[0][:80] if new else error(page)[:160] or 'the file that has this name on Windows'
+        say(good, f'the name {text[:20]!r}{"…" if len(text) > 20 else ""}: {told!r}')
 
 if 'plotted' in parts:
     page = fresh('body.stl', '2, 3, 4', '0:355:5', '0, 20')
@@ -421,6 +428,21 @@ if 'kept' in parts:
         window.close(); window = None
     say(True, 'twelve kinds of broken settings: the tab opens and solves')
 
+if 'blocks' in parts:
+    hint = lambda: page.area_hint.text() if page.area_hint.isVisible() else ''
+    page = fresh('blocks.exo', '3', '0:350:10', '0'); coat(page, work / 'foam.csv', 1); page.solve_button.click(); done(page)
+    browse(page, work / 'box.stl'); coat(page, work / 'ram.csv'); page.solve_button.click(); done(page)
+    say(not hint() and not error(page) and rows(page)[-1][3] == 'Done', f'a mesh with a coated block, then a plain one: {hint() or error(page) or "solved"}')
+    mark(page, page.runs.runs[1]); page.runs.use_button.click(); read(page)
+    say(not hint(), f'the settings of the plain one used again: {hint() or "no word"}')
+    count = len(page.runs.runs); looks(page, '3', '0:350:5', '0'); page.solve_button.click(); done(page)
+    say(len(page.runs.runs) == count + 1, f'the first Solve after that: {error(page) or "solved"}')
+    window.close(); window = None
+    page = again(); read(page)
+    say(not hint(), f'the next start of GRIM, with {Path(page.mesh.path()).name}: {hint() or "no word"}')
+    looks(page, '3', '0:350:2', '0'); page.solve_button.click(); done(page)
+    say(len(page.runs.runs) == 1, f'the first Solve there: {error(page) or "solved"}')
+
 if 'dropped' in parts:
     page = fresh('body.stl', '3', '0:350:10', '0')
     page.solve_button.click(); done(page)
@@ -431,15 +453,15 @@ if 'dropped' in parts:
     targets = {'the entries': page._entries, 'a field': page.output.edit, 'the shape': page.canvas, 'the list': page.runs, 'the tab': page}
     for name, target in targets.items():
         page.mesh.set_path(''); taken = drop(target, work / 'box.stl'); read(page)
-        say(page.mesh.path() == str(work / 'box.stl') and page._survey.blocks is not None, f'a mesh on {name}: {Path(page.mesh.path()).name or "nothing"}, taken by {type(taken).__name__}')
+        say(same(page.mesh.path(), work / 'box.stl') and page._survey.blocks is not None, f'a mesh on {name}: {Path(page.mesh.path()).name or "nothing"}, taken by {type(taken).__name__}')
     drop(page.canvas, result); say([run.name for run in page.runs.runs] == [result.stem] and page.runs.runs[0].plotted, f'a result: {rows(page)}')
     drop(page.canvas, result); say(len(page.runs.runs) == 1, f'the same once more: {len(page.runs.runs)} run in the list')
     count = window.table.rowCount(); taken = drop(page.canvas, work / 'other.grim'); settle(window, .5)
     say(window.table.rowCount() == count + 1 and len(page.runs.runs) == 1, f'a response of another kind: taken by {type(taken).__name__}, {window.table.rowCount() - count} new dataset in Plotting')
     window.main_tabs.setCurrentWidget(window.po_solver); settle(window, .1)
-    taken = drop(page.canvas, work / 'words.docx'); say(page.mesh.path() == str(work / 'box.stl'), f'a text: taken by {type(taken).__name__ if taken else "nobody"}, nothing changes')
+    taken = drop(page.canvas, work / 'words.docx'); say(same(page.mesh.path(), work / 'box.stl'), f'a text: taken by {type(taken).__name__ if taken else "nobody"}, nothing changes')
     page.mesh.set_path(''); drop(page.canvas, work / 'words.docx', result, work / 'body.stl', work / 'other.grim'); read(page); settle(window, .3)
-    say(page.mesh.path() == str(work / 'body.stl'), f'all of them together: the mesh {Path(page.mesh.path()).name}, {len(page.runs.runs)} run, {window.table.rowCount()} datasets')
+    say(same(page.mesh.path(), work / 'body.stl'), f'all of them together: the mesh {Path(page.mesh.path()).name}, {len(page.runs.runs)} run, {window.table.rowCount()} datasets')
     drop(page.canvas, work / 'missing.stl'); read(page)
     say('no such file' in page.mesh_hint.text(), f'a mesh that is gone: {page.mesh_hint.text()!r}')
 

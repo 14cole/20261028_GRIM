@@ -2,7 +2,7 @@
 
     tab_faults.py CHECKOUT [replace,levels,blocks,twice,early,end,open,small]
 
-replace: a file that exists is replaced without a question after the save window was canceled, or got a name without its ending.
+replace: is a file that exists replaced without a question, when its name is typed with or without its ending?
 levels:  files that Plotting made from a result, opened in the tab, against GRIM's own reading of them.
 blocks:  the mesh is exported again, with one block or with other shares, while the tab is open.
 twice:   the same skin in two blocks whose nodes were not merged.
@@ -32,7 +32,8 @@ from PySide6.QtWidgets import QApplication, QFileDialog, QMessageBox
 from GRIM_Backend.datasets import transforms
 from GRIM_Backend.datasets.grid import RcsGrid
 from GRIM_Backend.po import workspace as po
-from by_hand import coat, looks
+from GRIM_Backend.po.runs import result_record
+from by_hand import about, checks, coat, looks, use
 from tests.test_assembly_features import box, load, write_stl
 from tests.test_assembly_surface_files import CORNERS, QUADS, write_exodus
 
@@ -91,14 +92,13 @@ write_stl(folder / 'box.stl', box())
 (folder / 'ram.csv').write_text(RAM); (folder / 'foam.csv').write_text(FOAM)
 
 if 'replace' in parts:
-    for what, chosen, target in (('canceled', '', 'box_po.grim'), ('given the name box_po', 'box_po', 'box_po.grim'), ('given the name run_3.5GHz', 'run_3.5GHz', 'run_3.5GHz.grim')):
+    for typed, target in (('box_po', 'box_po.grim'), ('run_3.5GHz', 'run_3.5GHz.grim'), ('run_3.5GHz.grim', 'run_3.5GHz.grim')):
         page = new(folder / 'box.stl')
         (folder / target).write_bytes(b'precious other data')
-        with mock.patch.object(QFileDialog, 'getSaveFileName', return_value=(str(folder / chosen) if chosen else '', '')):
-            page.output.button.click()
+        page.output.edit.setText(typed); page.output.edit.textEdited.emit(typed)
         asked = solve(page, NO)
         kept = (folder / target).read_bytes()[:8] == b'precious'
-        say(asked and kept, f"save window {what}, then Solve: {target} exists, {'asked first' if asked else 'not asked'}, {'kept' if kept else 'REPLACED'}")
+        say(asked and kept, f"the name {typed} typed, then Solve: {target} exists, {'asked first' if asked else 'not asked'}, {'kept' if kept else 'REPLACED'}")
         (folder / target).unlink(); page.close()
 
 if 'levels' in parts:
@@ -112,21 +112,21 @@ if 'levels' in parts:
         file, made = folder / 'made.grim', make()
         made = made[0] if isinstance(made, tuple) else made
         made.save(str(file))
-        page.error.hide(); page.result_title.setText('')
+        page.error.hide(); held = len(page.runs.runs)
         try:
             page.open_result(str(file))
         except Exception as problem:
             say(False, f'levels, {name}: {type(problem).__name__}: {problem}, and the tab says nothing')
             continue
         back = RcsGrid.load(str(file))
-        if error(page) and not page.result_title.text():
+        if error(page) and len(page.runs.runs) == held:
             say(True, f'levels, {name}: not taken: {error(page)}')
             continue
         names = list(map(str, back.polarizations))
-        shown = getattr(page.plot, '_names', ['VV', 'HH'])
-        channel = [names.index(pol) for pol in shown]
+        run = page.runs.current()
+        shown = [name for name in run.levels if name in ('VV', 'HH')]
         with np.errstate(divide='ignore', invalid='ignore'):
-            gap = np.nanmax(np.abs(page.plot._levels - 10 * np.log10(np.asarray(back.rcs_power, float)[..., channel])))
+            gap = max(np.nanmax(np.abs(run.levels[name] - 10 * np.log10(np.asarray(back.rcs_power, float)[..., names.index(name)]))) for name in shown)
         say(gap < 1e-3 and set(shown) == {'VV', 'HH'} & set(names), f'levels, {name}: {" and ".join(shown)} shown {gap:.2f} dB beside those of the file')
     page.close()
 
@@ -139,8 +139,8 @@ if 'blocks' in parts:
         fill(page, folder / 'a.exo'); coat(page, folder / 'ram.csv', 1)
         exodus(folder / 'a.exo', ('body', [0, 2, 4, 1, 'top', 3]))
         solve(page)
-        title = page.result_title.text() if page.result else ''
-        say(bool(error(page)) and not title, f"nose coated, exported again with one block{', a coating left from an earlier mesh' if left_over else ''}: {'solved without a word: ' + title[title.find(':') + 2:] if title else error(page)}")
+        title = about(page) if page.result else ''
+        say(bool(error(page)) and not title, f"nose coated, exported again with one block{', a coating left from an earlier mesh' if left_over else ''}: {'solved without a word: ' + title if title else error(page)}")
         page.close(); (folder / 'a_po.grim').unlink(missing_ok=True)
     exodus(folder / 'a.exo', ('hull', [0, 2, 4, 1]), ('nose', ['top', 3]))
     page = new(folder / 'a.exo')
@@ -158,7 +158,7 @@ if 'twice' in parts:
         page = new(folder / 'twice.exo', elevations='0, 90')
         coat(page, folder / 'foam.csv', order.index('patch')) if page._has_blocks() else None
         solve(page)
-        said = ' '.join((error(page), page.mesh_hint.text(), page.result_checks.text()))
+        said = ' '.join((error(page), page.mesh_hint.text(), checks(page)))
         if page.result:
             levels[order[1]] = (10 * np.log10(load(page.result)['rcs_power'][0, 1, 0, 0]), json.loads(str(load(page.result)['component_provenance_json']))['coated_share'], 'patch' in said)
         else:
@@ -176,13 +176,13 @@ if 'early' in parts:
     page = new(); started = []
     page.units.setCurrentIndex(page.units.findData('meters')); looks(page, '3', '0:330:30', '0')
     begin = page._start
-    page._start = lambda settings: (started.append(settings['frequencies_ghz']), begin(settings))
+    page._start = lambda run: (started.append(run.settings['frequencies_ghz']), begin(run))
     page.mesh.set_path(str(folder / 'big.stl')); page.mesh.editing_finished.emit()
     page.solve_button.click(); app.processEvents()
     if started or not page._survey.running():
         print('      the mesh was read before Solve could be pressed')
     else:
-        say(page.cancel_button.isVisible(), f"Solve pressed while {len(big):,} triangles are read: Cancel is {'shown' if page.cancel_button.isVisible() else 'not shown'}, Solve {'stays as it was' if page.solve_button.isVisible() and page.solve_button.isEnabled() else 'is out of reach'}, "
+        say(page.solve_button.text() == 'Cancel', f"Solve pressed while {len(big):,} triangles are read: the button now says {page.solve_button.text()}, "
             f"the entries {'can still be changed' if page.axes['frequencies_ghz'].isEnabled() else 'are locked'}")
         if page.axes['frequencies_ghz'].isEnabled():
             looks(page, '1')
@@ -238,11 +238,11 @@ if 'open' in parts:
         for row, file in enumerate(files):
             coat(page, file, row)
         known = list(page.materials.materials().values())
-        solve(page); page.open_result(page.result); until(lambda: not page._look.isActive())
+        solve(page); use(page, page.result); until(lambda: not page._look.isActive())
         now = list(page.materials.materials().values())
         short = lambda some: [str(file).replace(str(folder), '').lstrip('/\\') for file in some]
         say(now == known, f'solved with {short(known)}, then the same result opened again in the same tab: {short(now)} {error(page)}')
-        page.close(); (folder / 'mesh/b_po.grim').unlink()
+        [Path(run.path).unlink(missing_ok=True) for run in page.runs.runs]; page.close()
 
 if 'small' in parts:
     page = new(folder / 'box.stl')
@@ -255,7 +255,7 @@ if 'small' in parts:
             damaged[at:at + size] = rng.integers(0, 256, size=size, dtype=np.uint8).tobytes()
         (folder / 'damaged.grim').write_bytes(b'' if n == 0 else bytes(damaged))
         try:
-            po.result_record(folder / 'damaged.grim')
+            result_record(folder / 'damaged.grim')
         except ValueError:
             pass
         except Exception as problem:
@@ -271,7 +271,7 @@ if 'small' in parts:
         window.main_tabs.setCurrentWidget(tab); app.processEvents(); page = tab.workspace
         fill(page, folder / mesh); solve(page)
         if mesh == 'gone.stl':
-            (folder / mesh).unlink(); page.open_result(page.result); until(lambda: not page._look.isActive())
+            (folder / mesh).unlink(); use(page, page.result); until(lambda: not page._look.isActive())
         page.assembly_button.click(); until(lambda: not panel.job_is_running() and not panel._geometry_preview_timer.isActive(), 20)
     say(Path(panel.surface_picker.path()).name != 'box.stl', f"the body {Path(panel.base_picker.path()).name} handed to the Assembly tab without its mesh: Assembly now has the mesh {Path(panel.surface_picker.path()).name or 'none'}")
 print('ALL RIGHT' if not wrong else f'{wrong} WRONG', flush=True)

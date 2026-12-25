@@ -23,7 +23,7 @@ pictures = Path(sys.argv[1]) if len(sys.argv) > 1 else None
 sys.argv[1:] = [os.environ['TREE'] if 'TREE' in os.environ else sys.path[-1]]       # the scripts imported below want to know the checkout
 import numpy as np
 from PySide6.QtWidgets import QMessageBox
-from by_hand import enter, looks
+from by_hand import about, enter, looks, use
 from window import app, open_window, settle, work
 from corner_bodies import BODIES, blocks
 from full_wave_box import WAVE, nose_azimuth
@@ -110,7 +110,8 @@ before = view()
 row.azimuth.setValue(NOSE + 180.); row.elevation.setValue(25.); row.wanted.click()
 done, still = pause(30, ready)
 say(done and np.allclose(arrives(), -toward(180., 25.), atol=1e-6), f'the rays come from azimuth 180, elevation 25; the window stood still for {still:.0f} ms at most')
-say(view() == before, f'the shape keeps its view: {before} {view()}' if view() != before else 'the shape keeps its view')
+now, wide = np.array(view()), before[1] - before[0]                  # the texts below it take some room, so it is fitted again
+say(np.allclose(now[-2:], before[-2:]) and np.abs(now[:-2] - before[:-2]).max() < .1 * wide, f'the shape keeps its view, elevation {now[-2]:g} and azimuth {now[-1]:g}')
 print('     ', re.sub('<[^>]*>', '', row.said.text()).replace('&nbsp;', ' ')[:260])
 picture('duct')
 
@@ -162,22 +163,21 @@ begun = time.monotonic(); page.solve_button.click()
 _, still = pause(90, lambda: page.job_is_running())
 row.azimuth.setValue(NOSE + 175.); done, turned = pause(20, ready)
 done, still = pause(120, lambda: not page.job_is_running() and page._waiting is None and page.result)
-say(done and 'all bounces (up to' in page.result_title.text(), f'solved with the rays shown in {time.monotonic() - begun:.0f} s: {page.result_title.text()[:90]!r}; the window stood still for {max(still, turned):.0f} ms at most')
+say(done and 'all bounces (up to' in about(page), f'solved with the rays shown in {time.monotonic() - begun:.0f} s: {about(page)[:90]!r}; the window stood still for {max(still, turned):.0f} ms at most')
 picture('solved')
-page.views.setCurrentIndex(0)
 _, _ = pause(20, ready)
 say(ready() and np.allclose(arrives(), -toward(175., 25.), atol=1e-6), 'the rays of a look that was entered during the run')
 for count in (None, 1, 2, 6, 14, 50):
     page.advanced.set_bounces(count); page.output.set_path(str(work / f'n{count}.grim')); enter(page, 'azimuths_deg', '180'); page.solve_button.click()
     pause(60, lambda: page.job_is_running()); pause(120, lambda: not page.job_is_running() and page._waiting is None)
 for count in (None, 1, 2, 6, 14, 50):
-    page.open_result(str(work / f'n{count}.grim')); settle(window, .1)
+    use(page, work / f'n{count}.grim'); settle(window, .1)
     if page.settings()['bounces'] != count:
         say(False, f'solved with {count}, opened as {page.settings()["bounces"]}')
 say(True, f'results solved with automatic, 1, 2, 6, 14 and 50 bounces open with that choice; the list holds {[page.advanced.number.itemText(n) for n in range(page.advanced.number.count())]}')
 
 # Off again.
-page.views.setCurrentIndex(0); row.wanted.setChecked(False); settle(window, .3)
+row.wanted.setChecked(False); settle(window, .3)
 say(not legs() and canvas.model.group('body').style['alpha'] == 1. and page._ray_survey is None, 'switched off: no rays are left, and the body is solid again')
 row.wanted.setChecked(True)
 done, _ = choose(work / 'aircraft.stl'); row.azimuth.setValue(NOSE + 60.); row.elevation.setValue(35.); done, _ = pause(30, ready)

@@ -27,7 +27,7 @@ from PySide6.QtWidgets import QApplication, QMessageBox
 
 app = QApplication.instance() or QApplication([])
 from GRIM_Backend.po.workspace import PoSolverWorkspace
-from by_hand import coat, coat_part, enter, entered, looks
+from by_hand import about, coat, coat_part, enter, entered, levels as solved_levels, looks, use
 from tests.test_assembly_features import box, write_stl
 
 sys.argv[1:] = [str(root), 'none']              # only the shapes of that script
@@ -84,7 +84,7 @@ def solved(page, output):
 if 'says' in parts:
     write_stl(folder / 'box.stl', box((1., 3., .5)))
     page = opened(folder / 'box.stl')
-    say('Takes' in page.run_time.text(), f'box: {page.mesh_hint.text()} | {page.advice.text()} | {page.run_time.text()} | {page.use_step.text()}')
+    say('Takes' in page.run_time.text(), f'box: {page.mesh_size.text()} | {page.advice.text()} | {page.run_time.text()} | {page.use_step.text()}')
     page.use_step.click()
     say(entered(page, 'azimuths_deg') == '0:359:0.9' and not page.use_step.isVisible(), f"the button enters {entered(page, 'azimuths_deg')}; then {page.advice.text()}")
     for entry, count, last in (('0:360:1', 400, 359.1), ('-180:180:1', 400, 179.1), ('0:180:1', 201, 180.), ('30:60:1', 35, 60.), ('60:30:1', 35, 60.)):
@@ -136,7 +136,8 @@ if 'looks' in parts:
     enter(page, 'azimuths_deg', '0:355:5')
     time.sleep(.02); write_stl(folder / 'part.stl', box((1., 6., .5)))
     solved(page, folder / 'part.grim')
-    say('6 × 0.5 m' in page.mesh_hint.text() and abs(page.plot.curves()[1].max() - 10 * np.log10(4 * np.pi * 9 / (.299792458 / 3) ** 2)) < 1., f'exported anew: {page.mesh_hint.text()} The highest level is {page.plot.curves()[1].max():.1f} dBsm, a 6 x 0.5 m plate has {10 * np.log10(4 * np.pi * 9 / (.299792458 / 3) ** 2):.1f}')
+    highest = max(each.max() for each in solved_levels(page).values())
+    say('6 × 0.5 m' in page.mesh_size.text() and abs(highest - 10 * np.log10(4 * np.pi * 9 / (.299792458 / 3) ** 2)) < 1., f'exported anew: {page.mesh_size.text()}. The highest level is {highest:.1f} dBsm, a 6 x 0.5 m plate has {10 * np.log10(4 * np.pi * 9 / (.299792458 / 3) ** 2):.1f}')
     page.close()
     for mesh in ('plane.stl', 'ball.stl'):
         page = opened(); choose(page, page.mesh, folder / mesh, .7)
@@ -161,8 +162,8 @@ if 'area' in parts:
     say(page.area_hint.text() != one, f'a new export of the area under the same name: {one!r}, then {page.area_hint.text()!r}')
     enter(page, 'azimuths_deg', '0:330:30')
     solved(page, folder / 'area.grim')
-    say('17% of the skin' in page.result_title.text() or '34' in page.result_title.text() or page.area_hint.text().split('%')[0].split()[-1][:4] in page.result_title.text(),
-        f'after Solve the row says {page.area_hint.text()!r}, the result {page.result_title.text()[-60:]!r}')
+    say(page.area_hint.text().split('%')[0].split()[-1][:4] in about(page),
+        f'after Solve the row says {page.area_hint.text()!r}, the list {about(page)[-70:]!r}')
     big = ellipsoid([1., 1., 1.], 7)
     write_stl(folder / 'big.stl', big); write_stl(folder / 'cap.stl', big[big[:, :, 2].min(axis=1) > -1e-9])
     before = threading.active_count()
@@ -187,18 +188,18 @@ if 'open' in parts:
         solved(page, folder / name / 'body_po.grim')
     levels = {}
     for name in ('second', 'first', 'second'):                      # the page still holds the other body's files
-        page.open_result(str(folder / name / 'body_po.grim')); pause(60, lambda: not page._look.isActive())
-        levels[name] = page.plot.curves()[1].copy()
+        use(page, folder / name / 'body_po.grim'); pause(60, lambda: not page._look.isActive())
+        levels[name] = solved_levels(page)['VV'].copy()
         mesh, coating = (Path(file).parent.name for file in (page.mesh.path(), page.materials.materials()['']))
-        say(mesh == coating == name and not page.error.isVisible(), f'Open result of the {name} body: {mesh}/body.stl, {coating}/coating.csv {page.error.text() if page.error.isVisible() else ""}')
+        say(mesh == coating == name and not page.error.isVisible(), f'the result of the {name} body opened, and its settings used: {mesh}/body.stl, {coating}/coating.csv {page.error.text() if page.error.isVisible() else ""}')
         solved(page, folder / 'again.grim')
-        say(np.allclose(page.plot.curves()[1], levels[name], atol=1e-3), f'solved again as it was filled in: the same levels')
+        say(np.allclose(solved_levels(page)['VV'], levels[name], atol=1e-3), f'solved again as it was filled in: the same levels')
     (folder / 'third').mkdir(); shutil.copy(folder / 'first/body_po.grim', folder / 'third')
     page.close(); page = opened()
-    page.open_result(str(folder / 'third/body_po.grim')); pause(.5)
+    use(page, folder / 'third/body_po.grim'); pause(.5)
     say(page.error.isVisible() and 'body.stl was not found' in page.error.text() and 'coating.csv was not found' in page.error.text(), f'alone in another folder: {page.error.text()}')
     write_stl(folder / 'third/body.stl', box((1., 3.1, .5)))
-    page.open_result(str(folder / 'third/body_po.grim')); pause(.5)
+    use(page, folder / 'third/body_po.grim'); pause(.5)
     say('body.stl has changed since' in page.error.text(), f'beside another mesh of that name: {page.error.text()}')
     half = (folder / 'first/body_po.grim').read_bytes()
     for name, content in (('text.grim', b'not a file of GRIM'), ('empty.grim', b''), ('half.grim', half[:len(half) // 2]), ('damaged.grim', half[:300] + bytes(200) + half[500:])):
