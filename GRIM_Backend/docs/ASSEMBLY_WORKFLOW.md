@@ -77,6 +77,7 @@ left side.
 | --- | --- |
 | BoR response with an embedded profile | Leave blank; the file records it. |
 | Result of the PO Solver tab | Leave blank; the file records it. |
+| The same, cropped or changed in another way in Plotting | 0 or 90, as chosen for the solve |
 | Azimuth 0 is at the nose (GRIM and GHOST grids) | 0, or blank |
 | SENTRi, CST, or another theta/phi solver run in the CAD axes | 90, because phi starts at CAD +x |
 
