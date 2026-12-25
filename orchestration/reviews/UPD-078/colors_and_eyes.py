@@ -113,10 +113,11 @@ if 'lot' in parts:
             coat(page, '', lines.index(key))
         elif what in ('pick', 'cancel'):
             color = QColor(rng.choice([*COLORS, '#ffffff', '#123456', METAL_COLOR])) if what == 'pick' else QColor()
+            has = page.materials.colors()[key]          # a line can have appeared since the last look, with a mesh that took long
             with mock.patch.object(QColorDialog, 'getColor', return_value=color) as asked:
                 page.materials._squares[key].click()
-            if asked.call_args[0][0].name() != before.get(key):
-                say(False, f'the color window opens with {asked.call_args[0][0].name()} for {key!r}, which has {before.get(key)}')
+            if asked.call_args[0][0].name() != has:
+                say(False, f'the color window opens with {asked.call_args[0][0].name()} for {key!r}, which has {has}')
             if what == 'pick':
                 picked[file or ''] = color.name()
         elif what == 'eye' and len(lines) > 1:
