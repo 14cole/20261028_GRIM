@@ -13,6 +13,7 @@ from ghost_backend.assembly import (
 )
 from ghost_backend.assembly.line_expansion import C0
 from ghost_backend.assembly.mesh_estimate import MeshBody, MeshShape, estimate_body_from_mesh
+from ghost_backend.assembly.ray_view import RayView
 from ghost_backend.bor.dispatch import solve_monostatic_rcs_bor
 from ghost_backend.geometry.frames import CAD2AXIS, to_axis_frame
 from ghost_backend.runs.inputs import load_geometry_snapshot
@@ -365,6 +366,16 @@ def plate(corner, along, up):
                      [corner, corner + along + up, corner + up]])
 
 
+def channel():
+    """Two walls and an end, 1 m wide and high and 1.5 m deep, open to the nose.
+
+    A ray that comes in level at 45 degrees meets the walls three times and the end once,
+    wherever it comes in, and goes back to the radar.
+    """
+    side, up, across = np.array([0, 1.5, 0]), np.array([0, 0, 1]), np.array([1, 0, 0])
+    return np.concatenate([plate(-side, side, up), plate(across - side, up, side), plate(-side, up, across)])
+
+
 class EstimateBounces(unittest.TestCase):
     """What bounces from face to face, against closed forms and exact solutions."""
 
@@ -428,6 +439,45 @@ class EstimateBounces(unittest.TestCase):
                 self.assertLess(level(found - exact) - level(exact), apart)
                 once = MeshBody(shape, bounces=1).fields(toward(aspects), [frequency])[:, 0, :2]
                 self.assertLess(level(once) - level(exact), -10.0)
+
+    def test_rays_are_followed_until_they_leave(self):
+        rays = RayView(channel()).paths(45.0, 0.0)
+        self.assertGreater(len(rays.bounces), 500)
+        np.testing.assert_array_equal(rays.bounces, 4)
+        self.assertEqual([rays.share(count) for count in (1, 4, 5)], [1.0, 1.0, 0.0])
+        np.testing.assert_allclose(rays.toward, np.array([-1.0, 1.0, 0.0]) / np.sqrt(2.0), atol=1e-12)
+        np.testing.assert_allclose(rays.leaving, np.tile(rays.toward, (len(rays.bounces), 1)), atol=1e-9)
+        # Each point lies on a wall, and the next one 45 degrees on.
+        x, y, _ = np.moveaxis(rays.points, 2, 0)
+        self.assertLess(np.minimum(np.minimum(np.abs(x), np.abs(x - 1.0)), np.abs(y + 1.5)).max(), 1e-6)
+        np.testing.assert_allclose(np.abs(np.diff(x)), np.abs(np.diff(y)), atol=1e-4)
+        # The tubes of the estimate do the same, and it says what a chosen number leaves out.
+        shape, look = MeshShape(to_axis_frame(channel())), to_axis_frame(rays.toward)[None]
+        found = {}
+        for chosen, most, left in ((None, 4, 0.0), (4, 4, 0.0), (3, 3, 1.0), (1, 1, 0.0)):
+            body = MeshBody(shape, bounces=chosen)
+            found[chosen] = np.abs(body.fields(look, [3.0])[0, 0])
+            self.assertEqual(body.most_bounces.tolist(), [most])
+            self.assertAlmostEqual(body.left_over[0], left, delta=0.05)
+        np.testing.assert_array_equal(found[None], found[4])
+        # The opening, as the radar sees it, returns like a flat plate, with the fourth bounce.
+        opening = np.sqrt(0.5) * 3e9 / C0
+        np.testing.assert_allclose(found[None][:2], opening, rtol=0.03)
+        self.assertLess(found[3].max(), 0.1 * opening)
+
+    def test_the_rays_in_the_view_turn_as_those_of_the_estimate(self):
+        profile = [(0, 0.35), (0.1, 0.1), (0.1, -0.4), (0.09, -0.4), (0.09, -0.3), (0, -0.3)]
+        body, random = MeshBody(MeshShape(round_mesh(profile, 24))), np.random.default_rng(1)
+        view = RayView(round_mesh(profile, 24) @ CAD2AXIS)
+        face = random.integers(len(view.shape.triangles), size=500)
+        point = np.einsum("ni,nij->nj", random.dirichlet((1, 1, 1), 500), view.shape.triangles[face])
+        normal, _ = body._bounces._skin(face, point, np.zeros((500, 2, 3)))
+        np.testing.assert_allclose(view._normal(face, point), normal, atol=1e-9)
+        # The more the tail opens to the radar, the more rays come back out of it.
+        self.assertEqual(view.paths(60.0, 0.0).bounces.max(), 1)
+        self.assertGreater(view.paths(150.0, 0.0).share(2), 0.1)
+        with self.assertRaises(InterruptedError):
+            view.paths(150.0, 0.0, cancel_check=lambda: True)
 
     def test_a_corner_of_sheets_drawn_with_both_sides(self):
         """The same as one drawn with its inner sides alone, whichever side comes first."""
@@ -852,7 +902,8 @@ class EstimateAdvice(unittest.TestCase):
         clock, said = iter(np.arange(0.0, 1e4, 6.0)), []
         body = mock.Mock(fields=lambda directions, frequencies, report, **_: (
             [report(done, 4) for done in (1, 2, 3, 4)],
-            np.zeros((len(directions), len(frequencies), 3), complex))[1])
+            np.zeros((len(directions), len(frequencies), 3), complex))[1],
+            most_bounces=np.array([1]), left_over=np.zeros(1))
         with tempfile.TemporaryDirectory() as folder, mock.patch.object(
                 mesh_estimate, "MeshBody", return_value=body), mock.patch.object(
                 mesh_estimate.time, "monotonic", lambda: next(clock)):
@@ -891,9 +942,10 @@ class EstimateFile(shared.BuildFiles):
         self.assertEqual((record["mesh"], record["mesh_units"], record["triangle_count"],
                           record["sharp_edge_count"]), ("box.stl", "meters", 12, 12))
         self.assertTrue(mesh_estimate.estimate_is_unchanged(payload, record))
-        # Files from before bounces were counted hold one, and say so.
-        self.assertEqual(mesh_estimate.what_is_counted(record), "bare metal, up to 6 bounces")
+        # Files from before bounces were counted hold one, and say so. Later ones held six.
+        self.assertEqual(mesh_estimate.what_is_counted(record), "bare metal, all bounces")
         self.assertEqual(mesh_estimate.what_is_counted({}), "bare metal, one bounce")
+        self.assertEqual(mesh_estimate.what_is_counted({"bounces": 6}), "bare metal, up to 6 bounces")
         self.assertIn("estimate from the mesh box.stl", str(payload["history"]))
         self.assertIn("not a full-wave result", fields.metadata_advisories(payload)[0])
         # Nose first: at elevation 0 azimuth 0 sees the front face, azimuth 90 the port side.
@@ -905,6 +957,37 @@ class EstimateFile(shared.BuildFiles):
         write_stl(self.dir / "box_mm.stl", 1000.0 * box())
         other = self.estimate("mm.grim", "box_mm.stl", units="mm")
         np.testing.assert_allclose(amplitude(load(other["output"])), amplitude(payload), atol=1e-6)
+
+    def test_the_number_of_bounces(self):
+        """All are followed unless a number is chosen, and the file says which it was."""
+        write_stl(self.dir / "channel.stl", channel())
+        look = dict(mesh="channel.stl", azimuths_deg=[45.0], elevations_deg=[0.0])
+        fields = {}
+        for chosen, wanted, count, words in (
+                (None, None, 4, "all bounces (up to 4)"), (4, None, 4, "up to 4 bounces"),
+                (3, "After 3 bounces", 3, "up to 3 bounces"), (1, None, 1, "one bounce")):
+            with self.subTest(chosen=chosen):
+                made = self.estimate(bounces=chosen, **look)
+                payload = load(made["output"])
+                record = mesh_estimate.mesh_estimate_record(payload)
+                self.assertEqual((record["bounces"], record["all_bounces"]), (count, chosen is None))
+                self.assertIn(f"bare metal, {words}", str(payload["history"]))
+                fields[chosen] = amplitude(payload)
+                told = [text for text in made["warnings"] if "goes on to bounce again" in text]
+                self.assertEqual(len(told), 0 if wanted is None else 1)
+                if told:
+                    self.assertRegex(told[0], wanted + r", up to 100% .*Automatic bounces follow it\.")
+        np.testing.assert_array_equal(fields[None], fields[4])
+        # The few rays that never leave end at the most that are followed.
+        with mock.patch.object(mesh_estimate, "MAX_BOUNCES", 3):
+            made = self.estimate(**look)
+        np.testing.assert_array_equal(amplitude(load(made["output"])), fields[3])
+        self.assertIn("After 3 bounces", " ".join(made["warnings"]))
+        self.assertNotIn("Automatic", " ".join(made["warnings"]))
+        self.assertIn("up to 3 bounces", str(load(made["output"])["history"]))
+        for bad in (0, 51, 2.5, True):
+            with self.subTest(bad=bad), self.assertRaisesRegex(ValueError, "whole number from 1 to 50"):
+                self.estimate(bounces=bad)
 
     def test_warnings_and_refusals(self):
         (wide,) = self.estimate()["warnings"]
@@ -937,7 +1020,7 @@ class EstimateFile(shared.BuildFiles):
         record = mesh_estimate.mesh_estimate_record(payload)
         self.assertEqual((record["coating"], len(record["coating_sha256"])), ("ram.csv", 64))
         self.assertEqual(record["limits"], mesh_estimate.LIMITS)
-        words = "metal coated as in ram.csv, up to 6 bounces"
+        words = "metal coated as in ram.csv, all bounces"
         self.assertIn(words, str(payload["history"]))
         self.assertIn(words, fields.metadata_advisories(payload)[0])
         # Straight on, all but the edges returns what the impedance halfway between the rows gives.
@@ -978,7 +1061,7 @@ class EstimateFile(shared.BuildFiles):
         self.assertEqual(record["limits"],
                          f"{mesh_estimate.LIMITS} {mesh_estimate.LIMITS_IN_PART}")
         words = ("bare metal, coated as in ram.csv on the area of nose.stl (5.88% of the skin), "
-                 "up to 6 bounces")
+                 "all bounces")
         self.assertIn(words, str(payload["history"]))
         self.assertIn(words, " ".join(self.plan(made["output"]).validation_warnings))
         # Nose and tail return as those of a coated and of a bare body. The edges of the nose
@@ -1034,7 +1117,7 @@ class EstimateFile(shared.BuildFiles):
             with self.subTest(name):
                 made = by_block(f"{name}.grim", **files)
                 assert_same(made, wanted)
-                self.assertIn(f" {words}, up to 6 bounces", str(load(made["output"])["history"]))
+                self.assertIn(f" {words}, all bounces", str(load(made["output"])["history"]))
 
         # Two materials: nose-on returns what the one does, tail-on what the other does.
         made = by_block("two.grim", nose=ram, tail=foam, sides=foam)

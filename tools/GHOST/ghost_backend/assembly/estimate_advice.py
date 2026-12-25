@@ -89,14 +89,14 @@ def shape_of(mesh_cad, *, cancel_check=None):
     return MeshShape(to_axis_frame(np.array(mesh_cad, float)), cancel_check=cancel_check)
 
 
-def measured_speed(shape, *, coated=False, cancel_check=None):
-    """Try some looks around a shape, in bare metal or ``coated`` all over. Neither its units
-    nor the frequencies matter for this."""
+def measured_speed(shape, *, coated=False, bounces=None, cancel_check=None):
+    """Try some looks around a shape, in bare metal or ``coated`` all over, with this many
+    ``bounces`` (None: all). Neither its units nor the frequencies matter for this."""
     from ghost_backend.assembly.mesh_estimate import MeshBody
     from ghost_backend.execution.options import fresh_cpu_budget
 
     begun = time.perf_counter()
-    body = MeshBody(shape, cancel_check=cancel_check)
+    body = MeshBody(shape, bounces=bounces, cancel_check=cancel_check)
     start = time.perf_counter() - begun
     workers = max(1, fresh_cpu_budget(interactive=True))
     looks = 2 * max(4, workers)

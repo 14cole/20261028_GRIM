@@ -1020,6 +1020,7 @@ class AssemblySceneModel:
         label: str = "Line features",
         color: str = "#f59e0b",
         linewidth: float = 2.0,
+        linestyle: str = "-",
         alpha: float = 1.0,
         endpoint_normals: Any | None = None,
         orientation_length_m: float = DEFAULT_ORIENTATION_VECTOR_LENGTH_M,
@@ -1055,6 +1056,7 @@ class AssemblySceneModel:
                 {
                     "color": color,
                     "linewidth": float(linewidth),
+                    "linestyle": linestyle,
                     "alpha": float(alpha),
                     "orientation_length_m": length,
                     "normal_color": NORMAL_VECTOR_COLOR,
@@ -1627,6 +1629,7 @@ if GUI_AVAILABLE:
                     group.geometry,
                     colors=style.get("color", "#f59e0b"),
                     linewidths=style.get("linewidth", 2.0),
+                    linestyles=style.get("linestyle", "-"),
                     alpha=style.get("alpha", 1.0),
                     label=group.label,
                     zorder=_LINE_ZORDER,

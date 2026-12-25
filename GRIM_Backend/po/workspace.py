@@ -5,7 +5,6 @@ The physics lives in ``ghost_backend.assembly.mesh_estimate``.
 from __future__ import annotations
 
 import math
-import os
 from pathlib import Path
 import threading
 from hashlib import sha256
@@ -31,7 +30,9 @@ from GRIM_Backend.assembly.scene_picking import on_screen, surface_depth
 from GRIM_Backend.assembly.workspace import AssemblySceneCanvas
 from GRIM_Backend.datasets.grid import RcsGrid
 from GRIM_Backend.integrations.ghost import load_ghost_module
+from GRIM_Backend.po.bounces import BounceChoice, BounceRow, RaySurvey
 from GRIM_Backend.po.entries import METAL_COLOR, MaterialList, SamplesEntry
+from GRIM_Backend.po.surveys import Survey
 from GRIM_Backend.ui.no_wheel import NoWheelComboBox
 from GRIM_Backend.ui.palette import APPLICATION_PALETTES, DEFAULT_APPLICATION_PALETTE
 
@@ -54,56 +55,7 @@ def suggested_output(mesh):
     return str(source.with_name(source.stem + "_po.grim")) if str(mesh).strip() else ""
 
 
-def _last_saved(files):
-    """When each of these was saved, and its size; those that are no files are left out."""
-    saved = []
-    for file in files:
-        try:
-            found = os.stat(file)
-        except OSError:
-            continue
-        saved.append((file, found.st_mtime_ns, found.st_size))
-    return saved
-
-
-class _Survey:
-    """Reads files in the background, while the entries are made.
-
-    One of each kind at a time, by the lock ``_turn`` of its class: a large mesh takes a while.
-    """
-
-    def __init__(self, *files):
-        self.files, self.saved = files, _last_saved(files)
-        self.problem = ""
-        self._stop = threading.Event()
-        self._start(self._read, *files)
-
-    def _start(self, work, *files):
-        self._thread = threading.Thread(target=self._run, args=(work, *files), daemon=True)
-        self._thread.start()
-
-    def _run(self, work, *files):
-        try:
-            with self._turn:
-                if not self._stop.is_set():
-                    work(*files)
-        except InterruptedError:
-            pass
-        except Exception as exc:        # shown, and raised again by the estimate itself
-            self.problem = str(exc)
-
-    def is_of(self, *files):
-        """Whether it read these files as they are now, not as they were before a new export."""
-        return self.files == files and self.saved == _last_saved(files)
-
-    def running(self):
-        return self._thread.is_alive()
-
-    def stop(self):
-        self._stop.set()
-
-
-class MeshSurvey(_Survey):
+class MeshSurvey(Survey):
     """The blocks of a mesh, its size, whether it is closed, and how fast its looks are."""
 
     _turn = threading.Lock()
@@ -112,7 +64,7 @@ class MeshSurvey(_Survey):
     size = width = None                     # in units of the mesh
     count = open_parts = 0
     good_to_ghz = math.inf                  # were the units meters
-    speed = coated_speed = None             # estimate_advice.Speed, in bare metal and coated
+    speeds = {}                             # (coated, one bounce only): estimate_advice.Speed
     _shape = None                           # what the trial looks need, until they are made
 
     def _read(self, mesh):
@@ -134,10 +86,12 @@ class MeshSurvey(_Survey):
 
     def _try_looks(self):
         advice = load_ghost_module("ghost_backend.assembly.estimate_advice")
-        if self.speed is None:
-            self.speed = advice.measured_speed(self._shape, cancel_check=self._stop.is_set)
-        self.coated_speed = advice.measured_speed(
-            self._shape, coated=True, cancel_check=self._stop.is_set)
+        for once in (False, True):
+            for coated in (False, True):
+                if (coated, once) not in self.speeds:
+                    speed = advice.measured_speed(self._shape, coated=coated, bounces=1 if once else None,
+                                                  cancel_check=self._stop.is_set)
+                    self.speeds = {**self.speeds, (coated, once): speed}
         self._shape = None
 
     def resume(self):
@@ -183,7 +137,7 @@ def for_the_view(triangles, block, most=_SHOWN):
     return middle[corner[kept]], block[kept]
 
 
-class AreaSurvey(_Survey):
+class AreaSurvey(Survey):
     """Which share of the skin of a mesh the mesh of a coated area covers."""
 
     _turn = threading.Lock()
@@ -375,13 +329,14 @@ class PoSolverWorkspace(QWidget):
         self.setStyleSheet("QWidget#poSolverSide QLabel { border: none; background: transparent; }")
         # Loading it checks every backend module, 50 ms each time.
         self._rules = load_ghost_module("ghost_backend.assembly.estimate_advice")
-        self._survey = self._area_survey = self._drawn = None
+        self._survey = self._area_survey = self._ray_survey = self._drawn = self._drawn_rays = None
         self._thread = self._worker = None
         # The material lines shown when Solve was pressed, until the mesh is read.
         self._waiting = None
         self._agreed = {}                       # the coatings that were chosen, {line: file}
         self._may_replace, self.result = None, ""
         self._result_body = {}
+        self._dark = bool(APPLICATION_PALETTES[DEFAULT_APPLICATION_PALETTE]["is_dark"])
         splitter = QSplitter(Qt.Orientation.Horizontal, self)
         splitter.setChildrenCollapsible(False)
         splitter.addWidget(self._entries_side())
@@ -401,6 +356,10 @@ class PoSolverWorkspace(QWidget):
             signal.connect(self._advise)
         self.units.currentIndexChanged.connect(self.error.hide)
         self.units.currentIndexChanged.connect(self._look_at_files)
+        self.flip_normals.toggled.connect(self._follow_rays)
+        self.advanced.changed.connect(self._tell_the_looks)
+        for signal in (self.advanced.changed, self.bounce_row.changed):
+            signal.connect(self._follow_rays)
         self._look = QTimer(self)
         self._look.setInterval(150)
         self._look.timeout.connect(self._advise)
@@ -492,6 +451,8 @@ class PoSolverWorkspace(QWidget):
         self.output.button.clicked.disconnect()
         self.output.button.clicked.connect(self._choose_output)
         file.addRow("Save as:", self.output)
+        self.advanced = BounceChoice(self)
+        column.addWidget(self.advanced)
         column.addStretch(1)
         area = QScrollArea(side)
         # The names by which the themes know the background of such an area.
@@ -534,9 +495,17 @@ class PoSolverWorkspace(QWidget):
     def _view_side(self):
         self.views = QTabWidget(self)
         self.canvas = AssemblySceneCanvas(self)
+        self.canvas.set_orientation_vectors_visible(False)     # the rays are no line features
         self.canvas.set_feedback("empty", "Choose a surface mesh to see its shape")
         self.canvas.clicked.connect(self._choose_block_at)
-        self.views.addTab(self.canvas, "Shape")
+        page = QWidget(self)
+        page.setObjectName("poSolverSide")
+        column = QVBoxLayout(page)
+        column.setContentsMargins(0, 0, 0, 0)
+        column.addWidget(self.canvas, 1)
+        self.bounce_row = BounceRow(page)
+        column.addWidget(self.bounce_row)
+        self.views.addTab(page, "Shape")
         page = QWidget(self)
         page.setObjectName("poSolverSide")
         column = QVBoxLayout(page)
@@ -585,7 +554,9 @@ class PoSolverWorkspace(QWidget):
         widget.parentWidget().layout().setRowVisible(widget, wanted)
 
     def apply_application_palette(self, palette):
+        self._dark = bool(palette.get("is_dark", True))
         self.canvas.apply_theme(palette)
+        self._follow_rays()
         self.plot.apply_application_palette(palette)
 
     # ---- what the mesh holds -----------------------------------------------
@@ -601,7 +572,7 @@ class PoSolverWorkspace(QWidget):
         return super().event(event)
 
     def closeEvent(self, event):
-        for survey in (self._survey, self._area_survey):
+        for survey in (self._survey, self._area_survey, self._ray_survey):
             if survey is not None:
                 survey.stop()
         super().closeEvent(event)
@@ -647,12 +618,14 @@ class PoSolverWorkspace(QWidget):
         survey = self._survey
         if survey is not None and not self.job_is_running():
             survey.resume()
-        if not any(each is not None and each.running() for each in (survey, self._area_survey)):
+        if not any(each is not None and each.running()
+                   for each in (survey, self._area_survey, self._ray_survey)):
             self._look.stop()
         self._tell_the_mesh()
         self._tell_the_skin()
         self._tell_the_looks()
         self._draw_shape()
+        self._follow_rays()
         if self._waiting is not None and not self._reading():
             shown, self._waiting = self._waiting, None
             self._show_running(False)
@@ -710,8 +683,8 @@ class PoSolverWorkspace(QWidget):
                 if not self.axes["azimuths_deg"].is_range() or (
                         azimuths and entered <= step * (1.0 + 1e-9)):
                     step = 0.0          # nothing to enter
-        coated = any(self.materials.materials().values())
-        speed = survey is not None and (survey.coated_speed if coated else survey.speed)
+        speed = survey is not None and survey.speeds.get(
+            (any(self.materials.materials().values()), self.advanced.bounces() == 1))
         if speed and frequencies and azimuths and elevations:
             looks = len(azimuths) * len(elevations)
             seconds = speed.seconds(looks, len(frequencies))
@@ -820,11 +793,14 @@ class PoSolverWorkspace(QWidget):
             colors = {**dict.fromkeys(survey.blocks, colors[_REST if self.area else _BODY]),
                       "coated area": colors[_BODY]}
         # The surveys themselves, not their ids: a new one could get the id of the last.
-        drawn = (survey, units, tuple(colors.items()), part if len(area) else None)
+        rays = self.bounce_row.wanted.isChecked()
+        if rays:                                # the rays go through it, and have colors of their own
+            colors = dict.fromkeys(colors, METAL_COLOR)
+        drawn = (survey, units, tuple(colors.items()), part if len(area) else None, rays)
         if drawn == self._drawn:
             return
         same = self._drawn is not None and self._drawn[:2] == drawn[:2]
-        self._drawn, scale = drawn, UNIT_SCALE_M.get(units, 1.0)
+        self._drawn, self._drawn_rays, scale = drawn, None, UNIT_SCALE_M.get(units, 1.0)
         canvas = self.canvas
         canvas.begin_scene_updates()
         try:
@@ -842,7 +818,8 @@ class PoSolverWorkspace(QWidget):
             if parts:
                 # All in one surface, or the parts at the back would be drawn over those in front.
                 canvas.add_body_triangles(
-                    "body", np.concatenate([triangles for _name, triangles, _color in parts]), alpha=1.0,
+                    "body", np.concatenate([triangles for _name, triangles, _color in parts]),
+                    alpha=0.3 if rays else 1.0,
                     max_triangles=None, color=to_rgba_array(np.repeat(
                         [color for _name, _triangles, color in parts],
                         [len(triangles) for _name, triangles, _color in parts])))
@@ -851,6 +828,45 @@ class PoSolverWorkspace(QWidget):
                 canvas.fit_visible()
         finally:
             canvas.end_scene_updates()
+
+    def _follow_rays(self):
+        """Draw the rays of the look under the shape, as soon as they are followed."""
+        row, files = self.bounce_row, (self.mesh.path(), "flipped" if self.flip_normals.isChecked() else "")
+        known = self._survey is not None and self._survey.blocks is not None
+        wanted = known and row.wanted.isChecked() and self.isVisible()
+        if not wanted or self._ray_survey is not None and not self._ray_survey.is_of(*files):
+            if self._ray_survey is not None:
+                self._ray_survey.stop()
+            self._ray_survey = None
+        row.setVisible(known)
+        self._draw_shape()
+        if not wanted:
+            return
+        if self._ray_survey is None:
+            self._ray_survey = RaySurvey(row.look(), *files)
+        survey = self._ray_survey
+        if not survey.ask(row.look()):
+            row.said.setText(survey.problem or "Following the rays\u2026")
+            self._look.start()
+            return
+        shown = survey, survey.look, self.advanced.bounces(), self._dark
+        if self._drawn_rays == (*shown, row.least.currentIndex()):
+            return
+        row.tell(survey.paths, *shown[2:])
+        self._drawn_rays = *shown, row.least.currentIndex()
+        canvas, scale = self.canvas, UNIT_SCALE_M.get(self.units.currentData(), 1.0)
+        canvas.begin_scene_updates()
+        try:
+            self._remove_rays()
+            for name, lines, style in row.lines(survey.paths, *shown[2:]):
+                canvas.add_lines(f"rays/{name}", lines * scale, label=name, linewidth=1.4, **style)
+        finally:
+            canvas.end_scene_updates()
+
+    def _remove_rays(self):
+        for name in self.canvas.model.group_ids:
+            if name.startswith("rays/"):
+                self.canvas.model.remove_group(name)
 
     def _mark_line(self, key):
         """Outline a block in the view, or the coated part."""
@@ -913,7 +929,8 @@ class PoSolverWorkspace(QWidget):
         if survey is not None and survey.problem and survey.blocks is None:
             raise ValueError(survey.problem)
         found = dict(mesh=str(mesh), units=str(self.units.currentData()), coating="",
-                     coated_area="", block_coatings={}, flip_normals=self.flip_normals.isChecked())
+                     coated_area="", block_coatings={}, bounces=self.advanced.bounces(),
+                     flip_normals=self.flip_normals.isChecked())
         for key, entry in self.axes.items():
             found[key] = entry.samples()
         load_ghost_module("ghost_backend.assembly.mesh_estimate").check_estimate_grid(
@@ -1135,6 +1152,7 @@ class PoSolverWorkspace(QWidget):
         self.mesh.set_path(mesh)
         self.units.setCurrentIndex(max(0, self.units.findData(record.get("mesh_units"))))
         self.flip_normals.setChecked(bool(record.get("flip_normals")))
+        self.advanced.set_bounces(None if record.get("all_bounces") else int(record.get("bounces", 1)))
         self.area = found(record, "coated_area")
         self.materials.use({_BODY: found(record, "coating"), **{
             str(block["name"]): found(block, "coating") for block in record.get("blocks") or ()}})

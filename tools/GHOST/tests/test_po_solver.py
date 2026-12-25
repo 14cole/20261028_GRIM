@@ -140,7 +140,7 @@ class PoSolver(BuildFiles):
         self.assertIn("Solved the body and saved box_po.grim. 1 thing to check, listed under the plot.", said)
         # The result: what was solved, its limits, and the levels of the file.
         self.assertEqual((page.views.currentIndex(), page.result), (1, str(self.dir / "box_po.grim")))
-        self.assertIn("box.stl, bare metal, up to 6 bounces", page.result_title.text())
+        self.assertIn("box.stl, bare metal, all bounces", page.result_title.text())
         self.assertIn("Check: The azimuth steps of 30\u00b0 are too coarse", page.result_checks.text())
         self.assertIn("5 to 10 dB higher", page.result_limits.text())
         payload = load(page.result)
@@ -382,7 +382,7 @@ class PoSolver(BuildFiles):
             self.refused(wanted)
         enter_samples(page.axes["frequencies_ghz"], "3")
         self.solve()
-        self.assertIn("box.stl, metal coated as in ram.csv, up to 6 bounces", page.result_title.text())
+        self.assertIn("box.stl, metal coated as in ram.csv, all bounces", page.result_title.text())
         self.assertEqual(self.material("", "Metal (PEC)"), "Metal (PEC)")
         self.assertEqual(page.settings()["coating"], "")
 
@@ -637,6 +637,97 @@ class PoSolver(BuildFiles):
         self.assertAlmostEqual(area(split), area(plate), places=9)
         self.assertAlmostEqual(area(split[part == 3]), area(plate[3:4]), places=9)
 
+    def corner(self):
+        """A fin that stands on a plate: rays from the side above bounce off both."""
+        write_stl(self.dir / "corner.stl", np.concatenate([
+            box((1.0, 1.0, 0.05)), box((0.05, 1.0, 0.6)) + [0.0, 0.0, 0.325]]))
+        self.enter("corner.stl", elevations="30")
+
+    def test_a_number_of_bounces_can_be_chosen(self):
+        page, advanced = self.page, self.page.advanced
+        self.corner()
+        self.assertFalse(advanced.number.isVisible())
+        self.assertEqual((advanced.button.text(), page.settings()["bounces"]), ("Advanced", None))
+        self.solve()
+        self.assertIn("all bounces (up to 2)", page.result_title.text())
+        automatic, levels = page.result, page.plot.curves()[1]
+        advanced.button.click()
+        self.assertTrue(advanced.number.isVisible())
+        advanced.number.setCurrentIndex(advanced.number.findText("1"))
+        speeds = {(coated, once): mock.Mock(seconds=lambda *_, took=100.0 * coated + 1000.0 * once: took)
+                  for coated in (False, True) for once in (False, True)}
+        with mock.patch.object(page._survey, "speeds", speeds):
+            page._tell_the_looks()
+            self.assertIn("17 minutes", page.run_time.text())
+        advanced.button.click()
+        self.assertEqual((advanced.button.text(), page.settings()["bounces"]), ("Advanced: 1 bounce", 1))
+        page.output.set_path(str(self.dir / "one.grim"))
+        self.solve()
+        self.assertIn("one bounce", page.result_title.text())
+        self.assertGreater(np.abs(page.plot.curves()[1] - levels).max(), 3.0)
+        # A result is opened with the number that it was solved with.
+        page.open_result(automatic)
+        self.assertIsNone(page.settings()["bounces"])
+        page.open_result(str(self.dir / "one.grim"))
+        self.assertEqual(page.settings()["bounces"], 1)
+        advanced.set_bounces(14)
+        self.assertEqual((page.settings()["bounces"], advanced.number.currentText()), (14, "14"))
+        self.assertEqual([advanced.number.itemData(row) for row in range(1, advanced.number.count())],
+                         sorted(advanced.number.itemData(row) for row in range(1, advanced.number.count())))
+
+    def test_shows_the_rays_from_bounce_to_bounce(self):
+        page, row, model = self.page, self.page.bounce_row, self.page.canvas.model
+        rays = lambda: {name.removeprefix("rays/"): np.array(model.group(name).geometry)
+                        for name in model.group_ids if name.startswith("rays/")}
+        self.assertFalse(row.isVisible())
+        self.corner()
+        self.assertTrue(row.isVisible())
+        self.assertFalse(row.azimuth.isVisible() or rays())
+        solid = np.array(model.group("body").geometry)
+        row.azimuth.setValue(90.0)
+        row.elevation.setValue(30.0)
+        row.wanted.click()
+        self.look()
+        self.assertTrue(row.azimuth.isVisible())
+        self.assertEqual([row.least.itemData(at) for at in range(row.least.count())], [1, 2])
+        self.assertEqual(row.least.currentData(), 2)
+        self.assertRegex(row.said.text(), r"Of the rays that hit the body, \d+% bounce more than once, at most twice\.")
+        legs = rays()
+        self.assertEqual(list(legs), ["to the body", "after bounce 1", "after bounce 2"])
+        # From the left and above they go to the fin or the plate, then to the other one, and back.
+        toward = np.array([-np.cos(np.pi / 6), 0.0, 0.5])
+        for name in ("to the body", "after bounce 2"):
+            along = np.diff(legs[name], axis=1)[:, 0]
+            along /= np.linalg.norm(along, axis=1)[:, None]
+            np.testing.assert_allclose(along, np.tile(toward if name[0] == "a" else -toward, (len(along), 1)), atol=1e-6)
+        ends = legs["after bounce 1"].reshape(-1, 3)
+        self.assertLess(np.minimum(np.abs(ends[:, 0] + 0.025), np.abs(ends[:, 2] - 0.025)).max(), 1e-6)
+        # What a chosen number leaves out is dashed: here all after the first bounce.
+        page.advanced.set_bounces(1)
+        self.assertRegex(row.said.text(), r"After 1 bounce, as chosen under Advanced, \d+% go on and are left out")
+        self.assertEqual(list(rays()), ["to the body", "left out"])
+        self.assertEqual(model.group("rays/left out").style["linestyle"], "--")
+        self.assertEqual(len(rays()["left out"]), len(legs["after bounce 1"]) + len(legs["after bounce 2"]))
+        row.least.setCurrentIndex(0)
+        self.assertEqual((row.least.currentIndex(), list(rays())), (0, ["to the body", "left out", "after bounce 1"]))
+        page.advanced.set_bounces(2)
+        self.assertEqual(list(rays()), ["to the body", "after bounce 1", "after bounce 2"])
+        self.assertNotIn("Advanced", row.said.text())
+        # From the right side below the plate each ray bounces once.
+        row.azimuth.setValue(-90.0)
+        row.elevation.setValue(-30.0)
+        self.look()
+        self.assertIn("bounces once and leaves", row.said.text())
+        self.assertEqual(list(rays()), ["to the body", "after bounce 1"])
+        self.choose(page.mesh, self.dir / "box.stl")
+        self.assertEqual(page._ray_survey.files[0], str(self.dir / "box.stl"))
+        self.assertTrue(rays())
+        self.choose(page.mesh, self.dir / "corner.stl")
+        row.wanted.click()
+        self.assertFalse(rays() or row.azimuth.isVisible())
+        np.testing.assert_array_equal(np.array(model.group("body").geometry), solid)
+        self.assertEqual(model.group("body").style["alpha"], 1.0)
+
     def test_a_canceled_or_failed_run_changes_nothing(self):
         page, said = self.page, []
         page.status_changed.connect(said.append)
@@ -650,7 +741,7 @@ class PoSolver(BuildFiles):
         self.assertFalse(Path(settings["output_grim"]).exists() or page.views.isTabVisible(1))
         # The trial looks for the run time stopped for the run, and are made again after it.
         self.look()
-        self.assertIsNotNone(page._survey.speed)
+        self.assertEqual(len(page._survey.speeds), 4)
         # What the solver itself refuses is shown where the entries are.
         write_stl(self.dir / "flat.stl", box()[:2])
         with mock.patch.object(page, "settings", return_value=dict(settings, mesh=str(self.dir / "bad.stl"))):
