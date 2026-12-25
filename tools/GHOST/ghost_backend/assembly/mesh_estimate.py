@@ -62,8 +62,11 @@ _PIECES_ACROSS = 80
 _MAX_PIECES = 120_000
 _MAX_TRACED = 20_000
 _LOOKS_PER_TASK = 8
-# Reflections followed, the first one included.
-MAX_BOUNCES = 6
+# Reflections followed at most, the first one included. Without a number chosen, rays are
+# followed until they leave the body. The few that do not, deep in a duct, end here.
+MAX_BOUNCES = 50
+# A result says so when more than this share of what the radar lights is not followed on.
+_LEFT_OVER = 0.01
 # Pieces of skin that send ray tubes on: per body size, about how many are aimed at
 # (never fewer than the mesh has triangles), and how much smaller they are where
 # another surface rises from them.
@@ -696,17 +699,22 @@ class _Bounces:
         return normal, change
 
     def field(self, look, k, vertical, horizontal, cancel_check, impedance=None):
-        """(received V, H; sent V, H) field of one look for every wavenumber."""
-        field = np.zeros((len(k), 2, 2), complex)
+        """(received V, H; sent V, H) field of one look for every wavenumber, how many bounces
+        were followed, and twice the cross-section of what goes on after the last of them."""
+        field, most, left = np.zeros((len(k), 2, 2), complex), 1, 0.0
         pieces = np.flatnonzero(self.shape.normals[self.owner] @ look > 1e-6)
         at_once = max(1, len(pieces) if impedance is None else _MAX_CARRIED // len(k))
         for at in range(0, len(pieces), at_once):
-            self._follow(field, pieces[at:at + at_once], look, k, vertical, horizontal,
-                         cancel_check, impedance)
-        return field
+            count, rest = self._follow(field, pieces[at:at + at_once], look, k, vertical,
+                                       horizontal, cancel_check, impedance)
+            most, left = max(most, count), left + rest
+        return field, most, left
 
     def _follow(self, field, pieces, look, k, vertical, horizontal, cancel_check, impedance):
-        """Add what the tubes from these pieces return to ``field``."""
+        """Add what the tubes from these pieces return to ``field``.
+
+        Returns the most bounces of a tube, and twice the cross-section of those that go on.
+        """
         corners, point, count = self.corners[pieces], self.middle[pieces], len(pieces)
         steps = corners[:, 1:] - corners[:, :1]
         sent = np.stack([vertical, horizontal])
@@ -734,9 +742,11 @@ class _Bounces:
                                   tubes.take(seen), size[seen], cancel_check)
                 landed.append(tubes.take(~split))
                 waiting = waiting.take(source[split]).split()
-            if not landed:
-                break
-            tubes = _joined(landed)
+            tubes = _joined(landed) if landed else tubes
+            if not len(tubes.face):
+                return bounce + 1, 0.0
+        source = self._next(tubes, look, impedance, cancel_check)[0]
+        return self.limit + 1, float(tubes.start[source].sum())
 
     def _clear(self, point, face, look, cancel_check):
         """Whether the radar sees these points of the skin."""
@@ -832,10 +842,14 @@ def _roots_within(c0, c1, c2, limit):
 class MeshBody:
     """The estimate of one mesh over a fixed set of looks."""
 
-    def __init__(self, shape, occluder=None, *, bounces=MAX_BOUNCES, cancel_check=None):
+    def __init__(self, shape, occluder=None, *, bounces=None, cancel_check=None):
+        """``bounces`` is how many are followed; None follows every ray until it leaves."""
         from ghost_backend.geometry.occlusion import Occluder
 
         self.shape = shape
+        # Of the last call of ``fields``: the most bounces at each look, and what share of the
+        # cross-section that the radar lights goes on after them. One bounce does not tell.
+        self.most_bounces, self.left_over = np.zeros(0, int), np.zeros(0)
         self._occluder = Occluder(shape.triangles) if occluder is None else occluder
         free = np.flatnonzero(shape.free)
         rest = np.flatnonzero(~shape.free)
@@ -856,7 +870,9 @@ class MeshBody:
         self._traced = middle[self._chosen] + self._lift * shape.normals[
             owner[len(free):]][self._chosen]
 
-        self._bounces = _Bounces(shape, self._occluder, self._lift, bounces - 1, cancel_check)
+        bounces = MAX_BOUNCES if bounces is None else bounces
+        self._bounces = _Bounces(
+            shape, self._occluder, self._lift, bounces - 1, cancel_check) if bounces > 1 else None
         ends, faces = shape.edges, shape.edge_faces
         pieces = np.where(shape.free[faces].all(axis=1), 1, np.maximum(1, np.ceil(
             np.linalg.norm(ends[:, 1] - ends[:, 0], axis=1) / longest))).astype(int)
@@ -906,6 +922,7 @@ class MeshBody:
         looks = np.asarray(directions, float)
         k = 2.0 * math.pi * np.asarray(frequencies_ghz, float) * 1e9 / C0
         result = np.zeros((len(looks), len(k), 3), complex)
+        self.most_bounces, self.left_over = np.ones(len(looks), int), np.zeros(len(looks))
         vertical, horizontal = _pol_unit_vectors(looks)
         coated = None
         if impedance is not None:
@@ -922,7 +939,7 @@ class MeshBody:
 
         def run(part):
             _stop_if(cancel_check)
-            result[part] = self._some(
+            result[part], self.most_bounces[part], self.left_over[part] = self._some(
                 looks[part], k, vertical[part], horizontal[part], coated, cancel_check)
 
         workers = fresh_cpu_budget(interactive=True) if workers is None else int(workers)
@@ -969,6 +986,7 @@ class MeshBody:
         counted = np.where(along[0] | along[1], 0.5, 1.0) * self._edge_length
 
         field = np.zeros((count, len(k), 3), complex)
+        most, left = np.ones(count, int), np.zeros(count)
         for row, look in enumerate(looks):
             pieces = np.flatnonzero(lit[row])
             path = 2.0 * (self._corners[pieces] @ look)
@@ -1013,13 +1031,14 @@ class MeshBody:
                 phase = (np.exp(1j * wavenumber * edge_path)
                          * np.sinc(wavenumber * slant * self._edge_length[edges] / math.pi))
                 field[row, column] += strength @ phase / (2.0 * math.pi)
-            if self._bounces.limit > 0:
-                more = self._bounces.field(
+            if self._bounces is not None:
+                more, most[row], rest = self._bounces.field(
                     look, k, vertical[row], horizontal[row], cancel_check, impedance)
+                left[row] = rest / (2.0 * weight.sum()) if len(pieces) else 0.0
                 field[row, :, 0] += more[:, 0, 0]
                 field[row, :, 1] += more[:, 1, 1]
                 field[row, :, 2] += 0.5 * (more[:, 0, 1] + more[:, 1, 0])
-        return field
+        return field, most, left
 
 
 def _shape_warnings(shape, frequencies_ghz):
@@ -1125,6 +1144,27 @@ def check_estimate_grid(frequencies_ghz, azimuths_deg, elevations_deg):
     return frequencies, azimuths, elevations
 
 
+def check_bounces(bounces):
+    """How many bounces to follow: a whole number, or None for as many as there are."""
+    if bounces is None:
+        return None
+    if isinstance(bounces, bool) or int(bounces) != bounces or not 1 <= bounces <= MAX_BOUNCES:
+        raise ValueError(f"The number of bounces must be a whole number from 1 to {MAX_BOUNCES}.")
+    return int(bounces)
+
+
+def _count_bounces(counted, body, chosen):
+    """Note in the record how many bounces were followed, and warn of what goes on after them."""
+    most, left = int(body.most_bounces.max(initial=1)), float(body.left_over.max(initial=0.0))
+    counted.update(bounces=most if chosen is None else chosen,
+                   all_bounces=chosen is None and left <= _LEFT_OVER)
+    if left <= _LEFT_OVER:
+        return []
+    return [f"After {counted['bounces']} bounces, up to {100.0 * left:.0f}% of what the radar lights at "
+            "a look goes on to bounce again, and is left out." + (
+                "" if chosen is None else " Automatic bounces follow it.")]
+
+
 def _check_place(destination):
     """Say now, and not after the run, that no file can be saved there."""
     folder = os.path.dirname(destination)
@@ -1178,7 +1218,8 @@ def _save_result(payload, destination, last_check):
 
 def estimate_body_from_mesh(mesh, *, units, output_grim, frequencies_ghz, azimuths_deg,
                             elevations_deg, coating=None, coated_area=None, block_coatings=None,
-                            flip_normals=False, cancel_check=None, progress_callback=None):
+                            bounces=None, flip_normals=False, cancel_check=None,
+                            progress_callback=None):
     """Write the estimated response of ``mesh`` as a body file, nose at azimuth 0.
 
     The mesh is in the CAD frame: +x right, +y nose, +z up. ``coating`` is the surface
@@ -1188,6 +1229,8 @@ def estimate_body_from_mesh(mesh, *, units, output_grim, frequencies_ghz, azimut
     place of ``mesh``; without it the coating covers the whole body.
     ``block_coatings`` is for a mesh with blocks instead: {block name: such a coating, or
     None for bare metal}, with every block of the mesh.
+    ``bounces`` is how many reflections are followed, the first included. None follows every
+    ray until it leaves the body.
     Returns the written path, the warnings and the shape's facts. ``saved_elsewhere`` says why
     when that is not the path that was asked for; it is empty otherwise.
     """
@@ -1209,6 +1252,7 @@ def estimate_body_from_mesh(mesh, *, units, output_grim, frequencies_ghz, azimut
         raise ValueError("Choose the units of the mesh.")
     frequencies, azimuths, elevations = check_estimate_grid(
         frequencies_ghz, azimuths_deg, elevations_deg)
+    bounces = check_bounces(bounces)
     destination = str(output_grim)
     if not destination.lower().endswith(".grim"):
         destination += ".grim"
@@ -1233,7 +1277,7 @@ def estimate_body_from_mesh(mesh, *, units, output_grim, frequencies_ghz, azimut
         if coated_area else None, flip_normals=flip_normals)
     warnings = (_shape_warnings(shape, frequencies)
                 + _step_warning(shape, frequencies, azimuths, elevations))
-    impedance, counted = None, {"bounces": MAX_BOUNCES}
+    impedance, counted = None, {}
     if coatings:
         impedance = np.array([coated_skin.bounded(coated_skin.skin_impedance(file, frequencies))
                               for file in coatings])
@@ -1259,7 +1303,7 @@ def estimate_body_from_mesh(mesh, *, units, output_grim, frequencies_ghz, azimut
             for name in names for file in [block_coatings[name]]]
         counted["coated_share"] = round(_coated_share(shape), 6)
     report(3, "Finding which parts can hide others")
-    body = MeshBody(shape, cancel_check=cancel_check)
+    body = MeshBody(shape, bounces=bounces, cancel_check=cancel_check)
     directions, basis = radar_frame_basis(azimuths, elevations)
     begun = time.monotonic()
 
@@ -1271,6 +1315,7 @@ def estimate_body_from_mesh(mesh, *, units, output_grim, frequencies_ghz, azimut
 
     field = body.fields(directions, frequencies, impedance=impedance,
                         cancel_check=cancel_check, report=estimated)
+    warnings += _count_bounces(counted, body, bounces)
     scatter = np.empty(field.shape[:2] + (2, 2), complex)
     scatter[..., 0, 0], scatter[..., 1, 1] = field[..., 0], field[..., 1]
     scatter[..., 0, 1] = scatter[..., 1, 0] = field[..., 2]
@@ -1352,6 +1397,8 @@ def what_is_counted(record):
         skin = _skin_of_blocks(record["blocks"], record.get("coated_share"))
     elif coating:
         skin = f"metal coated as in {coating}"
+    if record.get("all_bounces"):
+        return skin + ", all bounces" + (f" (up to {count})" if count > 1 else "")
     return skin + (", one bounce" if count == 1 else f", up to {count} bounces")
 
 

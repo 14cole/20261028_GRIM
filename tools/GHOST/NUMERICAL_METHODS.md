@@ -1137,12 +1137,15 @@ holds the wave and its image in the skin, which are one at grazing. Such an edge
 `_ALONG_A_FACE` = 1e-4 rad, counts half, so that a look from the very nose of a cylinder or a box
 is like the looks beside it.
 
-Up to `MAX_BOUNCES` = 6 reflections are followed. Every lit piece of the skin sends on a
-tube of rays: its middle ray, two sides, and how the ray turns along them, which the
-curvature of the skin sets. Curvature comes from normals averaged at each vertex, except
-across sharp edges. A metal surface turns the field into `E_r = 2*(n.E)*n - E`. Where the
-tube lands, with cross-section `A`, on a face with outward normal `N` that the radar sees,
-the current it excites adds, for each receive polarization `p` and path length `s`,
+Reflections are followed until the ray leaves the body, or up to a number that the user
+chooses. What is still inside after `MAX_BOUNCES` = 50 is given up. The result holds a
+warning when more than 1% of the lit cross-section would go on to another reflection at some
+look. Every lit piece of the skin sends on a tube of rays: its middle ray, two sides, and
+how the ray turns along them, which the curvature of the skin sets. Curvature comes from
+normals averaged at each vertex, except across sharp edges. A metal surface turns the field
+into `E_r = 2*(n.E)*n - E`. Where the tube lands, with cross-section `A`, on a face with
+outward normal `N` that the radar sees, the current it excites adds, for each receive
+polarization `p` and path length `s`,
 
 ```text
 F_p += -j*k/(2*pi) * a/2 * [(u.p)*(N.E) - (u.N)*(E.p)] * <exp(j*k*(d.r - s))> * j^m
@@ -1322,15 +1325,17 @@ moment-method solution (EFIE, 5 to 8 unknown edges per wavelength) for the other
 
 On that last body VH stayed 5 to 15 dB low. Rays do not describe what is narrower than about
 a wavelength: a body with a groove 0.2 wavelengths wide and deep read up to 7 dB low
-nose-on, so a groove belongs in a line feature. Six bounces are too few for a deep duct: one
-2.4 wavelengths wide and 2.5 widths deep read 9 to 10 dB low at 45 to 75 degrees off its
-axis, and thirty bounces halved that. Creeping and traveling waves, and the diffraction of
-concave edges and of reflected rays at edges are not included. The file is marked in
-`component_provenance_json` with the mesh's hash and units, the number of bounces, the name
-and hash of the coating file and of the mesh of the coated area with its share of the skin,
-or of the coating file of each block, the warnings, and a hash of the response. While that hash
-fits, the nose is known to be at azimuth 0, and an assembly with the same mesh refuses a
-wing part that the mesh contains.
+nose-on, so a groove belongs in a line feature. Deep ducts need many reflections. For five
+round ones, 1.8 to 3.6 wavelengths wide and 2.5 or 5 widths deep, the average over 105 to
+170 degrees is 2.1 dB low to 0.8 dB high, and averages over 15 degrees are up to 5.7 dB low
+and 10.7 dB high. With six reflections they read up to 5.6 dB and 15.6 dB low. `ray_view.py`
+follows single rays by the same rules, to show them. Creeping and traveling waves, and the
+diffraction of concave edges and of reflected rays at edges are not included. The file is
+marked in `component_provenance_json` with the mesh's hash and units, the number of bounces
+and whether these are all, the name and hash of the coating file and of the mesh of the
+coated area with its share of the skin, or of the coating file of each block, the warnings,
+and a hash of the response. While that hash fits, the nose is known to be at azimuth 0, and
+an assembly with the same mesh refuses a wing part that the mesh contains.
 
 #### Azimuth steps and run time
 

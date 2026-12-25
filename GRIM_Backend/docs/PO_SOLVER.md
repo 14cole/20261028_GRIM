@@ -36,7 +36,7 @@ materials.
 It counts what the metal skin reflects, what bounces between its surfaces, such as wing
 and fuselage, which parts of the body hide others, and sharp edges. An edge is where the
 skin turns by more than 30 degrees, or by more than 10 where it does not go on turning
-beside it. Up to six bounces are followed.
+beside it. Every bounce is followed until the ray leaves the body (see [Bounces](#bounces)).
 
 These are left out, so the real return is higher where they matter:
 
@@ -152,6 +152,30 @@ The tab reads the mesh while you fill in the rest, and helps with two things:
   long as the same skin in short triangles. While it solves, the bar shows the time that
   is left.
 
+## Bounces
+
+The radar's rays bounce from surface to surface before they leave. The solver follows each until it
+does. How often they bounce depends on the shape: once on a box, two or three times between wing
+and fuselage, often a dozen times or more in a deep duct. This is **Automatic**, and is right for
+nearly every body.
+
+To see it, tick **Show bounces** below the shape and enter from where the radar looks. The body turns
+transparent, and each ray changes its color with every bounce. The line below says how many of the
+rays bounce more than once, and how often at most. **Rays with** draws only those that bounce at
+least as often as you choose. Up to 60 rays are drawn, and the percentages come from about 4,000.
+
+To solve with fewer bounces, open **Advanced** and choose a number. What the rays do after that many
+bounces is left out: it is dashed in the view, and the result says how much it is, as a share of what
+the radar lights. Choose a number for two reasons:
+
+- To find out where a return comes from. Solve once with one bounce and once with automatic: where the
+  two differ, corners and ducts make the return.
+- To save time. One bounce takes about a third of the time or less. Two or more hardly save any,
+  except in a deep duct.
+
+A ray that is still inside after 50 bounces is given up. In ducts of up to 5 widths deep that was
+less than 0.3% of what the radar lights.
+
 ## Accuracy
 
 Against exact solutions of bare metal bodies the average level differs by:
@@ -166,7 +190,7 @@ Against exact solutions of bare metal bodies the average level differs by:
 | The same, body pointed at both ends | Up to 30 dB too low |
 | Into a corner, such as wing and fuselage | Up to about 4 dB |
 | Into a hollow tail, 2 to 4 wavelengths wide and about as deep | Up to about 5 dB |
-| Into a duct 2.5 to 5 times as deep as wide | 4 to 13 dB too low |
+| Into a duct 2.5 to 5 times as deep as wide | Up to about 2 dB over all looks into it, up to about 11 dB over 15 degrees |
 
 Single looks differ more, above all in the dips between peaks. The cross-polarized
 return (VH, HV) of a small aircraft shape came out 5 to 15 dB low, so do not rely on it.
