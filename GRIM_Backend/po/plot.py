@@ -74,6 +74,10 @@ class ResultPlot(QWidget):
         self.polarization.currentIndexChanged.connect(self._draw)
         self.polarization.activated.connect(lambda _index: setattr(self, "_wanted", self.polarization.currentText()))
         row.addWidget(self.polarization)
+        # They are empty when they are first shown, and grow with their texts, which are never cut off.
+        for choice in (self.along, *(choice for _label, choice in self.at.values()), self.polarization):
+            choice.setSizeAdjustPolicy(choice.SizeAdjustPolicy.AdjustToContents)
+            choice.setSizePolicy(QSizePolicy.Policy.Fixed, QSizePolicy.Policy.Fixed)
         self.readout = QLabel("", self)
         self.readout.setAlignment(Qt.AlignmentFlag.AlignRight | Qt.AlignmentFlag.AlignVCenter)
         # A long text is cut off, and does not widen the window.
