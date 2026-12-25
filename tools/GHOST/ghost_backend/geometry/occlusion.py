@@ -317,16 +317,18 @@ class Occluder:
         """Yield ``(query, low, high)``: where triangles block each moving ray.
 
         Query ``i`` is the ray along ``directions[i]`` from ``starts[i] +
-        s*deltas[i]``. A triangle farther than ``minimum_t`` blocks it for
-        ``low < s < high`` within 0 to 1: barycentric coordinates and ray
-        distance are linear in ``s``, so clipping them is exact. ``edge_slack``
-        closes edges for rays that move parallel to them, or not at all.
+        s*deltas[i]``. A triangle farther than ``minimum_t``, one distance or one
+        per query, blocks it for ``low < s < high`` within 0 to 1: barycentric
+        coordinates and ray distance are linear in ``s``, so clipping them is
+        exact. ``edge_slack`` closes edges for rays that move parallel to them,
+        or not at all.
         Queries come out in order, and one query's hits are never split.
         """
         self.prepare_acceleration(cancel_check)
         tree, corner, edge1, edge2, normal = self._mesh
         determinant_tol = 1e-14 * self.diag ** 2
         dot = lambda a, b: np.einsum("ij,ij->i", a, b)
+        minimum_t = np.broadcast_to(np.asarray(minimum_t, float), len(starts))
 
         for queries, triangles in tree.swept(
                 starts, deltas, directions, minimum_t, 4e-9 * self.diag, cancel_check):
@@ -338,7 +340,7 @@ class Occluder:
                 facing = -dot(directions[query], normal[face])
                 usable = np.abs(facing) > determinant_tol
                 inverse = 1.0 / np.where(usable, facing, 1.0)
-                distance = dot(offset, normal[face]) * inverse - minimum_t
+                distance = dot(offset, normal[face]) * inverse - minimum_t[query]
                 distance_step = dot(step, normal[face]) * inverse
                 ahead = np.flatnonzero(
                     usable & (np.maximum(distance, distance + distance_step) > 0.0))
@@ -408,6 +410,43 @@ class Occluder:
                 origins, np.zeros_like(origins), directions, minimum_t, 1e-9, cancel_check):
             clear[query] = False
         return clear
+
+    def nearest(self, origins, directions, minimum_t, cancel_check=None):
+        """First triangle that each ray meets (-1 for none), and the distance to it.
+
+        Of the two sides of a sheet, which lie at one place, the one that faces the ray.
+        """
+        self.prepare_acceleration(cancel_check)
+        tree, corner, edge1, edge2, normal = self._mesh
+        first, reach = np.full(len(origins), -1), np.full(len(origins), np.inf)
+        dot = lambda a, b: np.einsum("ij,ij->i", a, b)
+        for query, face in tree.swept(
+                origins, np.zeros_like(origins), directions,
+                np.full(len(origins), float(minimum_t)), 4e-9 * self.diag, cancel_check):
+            offset, ray = origins[query] - corner[face], directions[query]
+            facing = -dot(ray, normal[face])
+            usable = np.abs(facing) > 1e-14 * self.diag ** 2
+            inverse = 1.0 / np.where(usable, facing, 1.0)
+            distance = dot(offset, normal[face]) * inverse
+            u = dot(offset, self._cross_rows(ray, edge2[face])) * inverse
+            v = dot(self._cross_rows(offset, edge1[face]), ray) * inverse
+            hit = np.flatnonzero(usable & (distance > minimum_t) & (u >= -1e-9)
+                                 & (v >= -1e-9) & (u + v <= 1.0 + 1e-9))
+            query, face, distance, behind = query[hit], face[hit], distance[hit], facing[hit] < 0.0
+            order = np.lexsort((distance, query))
+            begin = np.flatnonzero(np.diff(query[order], prepend=-1))
+            closest = np.repeat(distance[order[begin]], np.diff(begin, append=len(order)))
+            # The rounded coordinates of an STL file part the sides by some 1e-7.
+            order = order[distance[order] <= closest + 1e-6 * self.diag]
+            order = order[np.lexsort((distance[order], behind[order], query[order]))]
+            order = order[np.diff(query[order], prepend=-1) > 0]
+            first[query[order]], reach[query[order]] = face[order], distance[order]
+        return first, reach
+
+    def triangles_near(self, points, limits, cancel_check=None):
+        """Yield (point, triangle) pairs whose boxes lie within each point's limit."""
+        self.prepare_acceleration(cancel_check)
+        return self._mesh[0].within(points, limits, cancel_check)
 
     def visible_many(self, points: 'np.ndarray', directions: 'np.ndarray',
                      bias: 'Optional[float]' = None, *,

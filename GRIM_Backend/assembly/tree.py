@@ -39,6 +39,7 @@ from GRIM_Backend.datasets.cross_pol import (
     cross_pol_labels, opposite_v_directions, v_direction, with_polarization_basis,
 )
 from GRIM_Backend.io.loaders import is_supported_path
+from GRIM_Backend.assembly.model import MESH_ESTIMATE_KEY, combined_mesh_estimate
 
 # MIME sent FROM the Datasets table TO the tree (single loaded dataset)
 MIME_DATASET = "application/x-grim-dataset"
@@ -3678,6 +3679,12 @@ def _combined_semantic_extra(
             value = _declared_extra_scalar(source, key)
             if value is not None:
                 extra[key] = copy.deepcopy(value)
+
+    # A sum is an estimate as soon as one of its parts is.
+    estimate = combined_mesh_estimate(
+        _declared_extra_scalar(grid, MESH_ESTIMATE_KEY) for grid in source_grids)
+    if estimate is not None:
+        extra[MESH_ESTIMATE_KEY] = json.dumps(estimate, sort_keys=True)
 
     record = {
         "schema": "grim.assembly-response.v1",

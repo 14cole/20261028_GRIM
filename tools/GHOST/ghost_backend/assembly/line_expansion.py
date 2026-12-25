@@ -13,7 +13,12 @@ from ghost_backend.geometry.occlusion import PackedVisibility, visible_query_ada
 C0 = 299792458.0
 
 
-GRAZING_TAPER_DEG = 10.0
+# Fade of a line response toward edge-on looks, off by default. Grooves around a
+# body of revolution, solved exactly, keep their response down to a few degrees
+# above the skin, where a 10 deg fade makes them 10 to 18 dB too weak.
+GRAZING_TAPER_DEG = 0.0
+# What applied before, still used for records that state no value of their own.
+LEGACY_GRAZING_TAPER_DEG = 10.0
 # A face counts as lit when look . normal exceeds this. An exactly edge-on look
 # gives a rounding error of either sign there, which must not light the feature.
 EDGE_ON = 1e-9
@@ -618,6 +623,33 @@ def _subdivide(segments: 'np.ndarray', max_len: 'float',
     )
 
 
+def line_fade_advisory(dataset_id, taper_deg, normals, directions):
+    """Say where the fade toward edge-on weakens every lit part of a line.
+
+    ``normals`` are the outward skin normals along the lines that use one
+    response and ``directions`` the looks of the result. Returns None when no
+    look loses more than 1 dB.
+    """
+    taper = float(taper_deg)
+    if taper <= 0.0:
+        return None
+    normals = np.unique(np.round(np.asarray(normals, float).reshape(-1, 3), 6), axis=0)
+    directions = np.asarray(directions, float)
+    highest = np.concatenate([
+        np.max(directions[start:start + 4096] @ normals.T, axis=1)
+        for start in range(0, len(directions), 4096)])
+    above = np.degrees(np.arcsin(np.clip(highest[highest > EDGE_ON], -1.0, 1.0)))
+    faded = int(np.count_nonzero(
+        0.5 - 0.5 * np.cos(math.pi * np.minimum(above / taper, 1.0)) < 10.0 ** (-1.0 / 20.0)))
+    if not faded:
+        return None
+    return (f"Line response {dataset_id!r} is weakened at {faded} of the {len(above)} looks that "
+            f"light it, by its fade of {taper:g} deg toward edge-on: 6 dB at {taper / 2:g} deg "
+            f"above the skin and 20 dB at {taper / 5:g} deg. Exact solutions of a groove do not "
+            "fade like that. Set the fade to 0 under its Response model unless it was "
+            "calibrated for this response.")
+
+
 def constant_normal_piece_length(segments, segment_normals):
     """One analytic piece per straight input segment, if its frame is constant.
 
@@ -733,8 +765,8 @@ def expand_perimeter(segments: 'np.ndarray',
                     Explicit numbers are absolute rotations of the supplied
                     coefficients, preserving historical calibrated settings.
                     Applied before projection so cross-pol is consistent too.
-    ``grazing_taper_deg`` raised-cosine transition above the surface; zero
-                    disables the taper while retaining front illumination.
+    ``grazing_taper_deg`` optional raised-cosine fade above the surface; zero
+                    leaves it out while retaining front illumination.
 
     Convention conversion does not correct finite-length or local-line model
     error. For separate empirical calibration, first use as_electric_line(),

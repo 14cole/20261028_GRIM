@@ -47,6 +47,7 @@ from PySide6.QtWidgets import (
 
 from GRIM_Backend.integrations.freddy import FreddyIntegrationWidget
 from GRIM_Backend.integrations.ghost import GhostIntegrationWidget, load_ghost_module
+from GRIM_Backend.po.tab import PO_TAB_TITLE, PoSolverTab
 from GRIM_Backend.datasets.grid import RcsGrid
 from GRIM_Backend.ui.analysis_controls import PlotAnalysisControls, PlotSliderBar
 from GRIM_Backend.ui.image_analysis import ImageAnalysisControls
@@ -282,6 +283,10 @@ class GrimCutWindow(PlotWorkspaceMixin, DatasetOpsMixin, PlotOpsMixin, QMainWind
         )
         if callable(apply_ghost_palette):
             apply_ghost_palette(self.application_palette)
+
+        po_solver = getattr(self, "po_solver", None)
+        if po_solver is not None:
+            po_solver.apply_application_palette(self.application_palette)
 
         assembly_workspace = getattr(self, "_assembly_workspace", None)
         apply_assembly_palette = getattr(
@@ -757,6 +762,9 @@ class GrimCutWindow(PlotWorkspaceMixin, DatasetOpsMixin, PlotOpsMixin, QMainWind
         # actionable unavailable message when its backend is not installed.
         self.ghost_integration = GhostIntegrationWidget(self, lazy=True)
 
+        # The PO solver writes the response of a body from its mesh. It loads when opened.
+        self.po_solver = PoSolverTab(self)
+
         # FREDDY is a material/IBC design workspace, not an RCS dataset
         # producer. Keep it as an independent top-level tool tab and do not
         # connect its CSV outputs to GRIM's RCS dataset loader.
@@ -812,6 +820,7 @@ class GrimCutWindow(PlotWorkspaceMixin, DatasetOpsMixin, PlotOpsMixin, QMainWind
             ("Plotting", self.tab_simple_plots, "plotting"),
             ("FREDDY", self.freddy_integration, None),
             ("GHOST", self.ghost_integration, None),
+            (PO_TAB_TITLE, self.po_solver, None),
             (ASSEMBLY_TAB_TITLE, self._assembly_placeholder, None),
             ("PPT", self.ppt_workspace, None),
             ("Python", self.tab_python, None),
@@ -858,6 +867,9 @@ class GrimCutWindow(PlotWorkspaceMixin, DatasetOpsMixin, PlotOpsMixin, QMainWind
         self.ghost_integration.files_exported.connect(
             self._on_ghost_files_exported
         )
+        self.po_solver.status_changed.connect(self.status.showMessage)
+        self.po_solver.show_in_plotting.connect(self._show_po_result)
+        self.po_solver.use_in_assembly.connect(self._use_po_result)
         freddy_attach = getattr(
             self.freddy_integration, "attach_to_ghost_requested", None
         )
@@ -2364,6 +2376,20 @@ class GrimCutWindow(PlotWorkspaceMixin, DatasetOpsMixin, PlotOpsMixin, QMainWind
         )
         self._handle_files_dropped(exported)
 
+    def _show_po_result(self, path: str) -> None:
+        """Load a result of the PO solver as a dataset, and show the datasets."""
+        self.main_tabs.setCurrentIndex(0)
+        self._handle_files_dropped([path])
+
+    def _use_po_result(self, solved: dict) -> None:
+        """Hand a result of the PO solver to Assembly, as the body of the vehicle."""
+        try:
+            panel = self.feature_assembly_panel
+        except RuntimeError as exc:
+            self.status.showMessage(str(exc))
+            return
+        self.main_tabs.setCurrentWidget(self.assembly_workspace)
+        panel.use_solved_body(solved)
 
     def closeEvent(self, event) -> None:  # noqa: N802 - Qt API name
         """Keep the unified app alive while background physics work runs."""
@@ -2485,6 +2511,17 @@ class GrimCutWindow(PlotWorkspaceMixin, DatasetOpsMixin, PlotOpsMixin, QMainWind
             )
             self.main_tabs.setCurrentWidget(self.ghost_integration)
             self.ghost_integration.focus_solver()
+            event.ignore()
+            return
+        if self.po_solver.job_is_running():
+            self.po_solver.request_cancel()
+            QMessageBox.warning(
+                self,
+                "PO Solver Still Running",
+                "The PO solver was told to stop. Wait a moment, then close GRIM again. "
+                "Existing output will be kept.",
+            )
+            self.main_tabs.setCurrentWidget(self.po_solver)
             event.ignore()
             return
         if self.freddy_integration.job_is_running():

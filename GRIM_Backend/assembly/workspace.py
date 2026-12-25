@@ -37,7 +37,7 @@ from GRIM_Backend.assembly.scene_picking import (
 _GUI_IMPORT_ERROR: Exception | None = None
 try:  # Keep the pure scene model importable in headless/minimal environments.
     from matplotlib.backends.backend_qtagg import FigureCanvasQTAgg as FigureCanvas
-    from matplotlib.colors import to_rgba
+    from matplotlib.colors import to_rgba, to_rgba_array
     from matplotlib.figure import Figure
     from matplotlib.ticker import FuncFormatter, MaxNLocator
     from mpl_toolkits.mplot3d.art3d import Line3DCollection, Poly3DCollection
@@ -803,10 +803,14 @@ class AssemblySceneModel:
         edgecolor: str = "none",
         render_mode: str = "Solid",
         layer: float = 0.0,
+        drawn: bool = True,
     ) -> AssemblySceneGroup:
         """Add a bounded display master while retaining full counts/bounds.
 
-        A surface with a higher ``layer`` (0 to 1) is drawn over the others.
+        A surface with a higher ``layer`` (0 to 1) is drawn over the others. Only the triangles
+        of one surface are sorted by their depth, so parts that hide each other belong in one:
+        ``color`` can hold a color for each triangle. One that is not ``drawn`` can be clicked
+        and outlined.
         """
 
         key = _group_id(group_id)
@@ -834,6 +838,7 @@ class AssemblySceneModel:
                 "edgecolor": edgecolor,
                 "render_mode": normalize_body_render_mode(render_mode),
                 "layer": float(layer),
+                "drawn": bool(drawn),
             },
             source_count=source_count,
             display_count=len(master),
@@ -1015,6 +1020,7 @@ class AssemblySceneModel:
         label: str = "Line features",
         color: str = "#f59e0b",
         linewidth: float = 2.0,
+        linestyle: str = "-",
         alpha: float = 1.0,
         endpoint_normals: Any | None = None,
         orientation_length_m: float = DEFAULT_ORIENTATION_VECTOR_LENGTH_M,
@@ -1050,6 +1056,7 @@ class AssemblySceneModel:
                 {
                     "color": color,
                     "linewidth": float(linewidth),
+                    "linestyle": linestyle,
                     "alpha": float(alpha),
                     "orientation_length_m": length,
                     "normal_color": NORMAL_VECTOR_COLOR,
@@ -1120,7 +1127,9 @@ if GUI_AVAILABLE:
         """Shade each face by its direction, so the shape reads as solid."""
 
         polygons = np.asarray(polygons_m, dtype=float)
-        rgba = np.tile(to_rgba(color), (len(polygons), 1))
+        rgba = np.array(to_rgba_array(color))
+        if len(rgba) != len(polygons):
+            rgba = np.tile(rgba[0], (len(polygons), 1))
         if not len(polygons):
             return rgba
         # Diagonals give a normal for triangles and quads alike, also when a
@@ -1170,7 +1179,9 @@ if GUI_AVAILABLE:
             parent: QWidget | None = None,
             *,
             model: AssemblySceneModel | None = None,
+            axis_names: tuple[str, str, str] = ("X right", "Y nose", "Z up"),
         ) -> None:
+            self._axis_names = axis_names
             self.figure = Figure(figsize=(8.0, 6.0), dpi=100)
             self.axes = self.figure.add_subplot(111, projection="3d")
             self.axes.set_proj_type("ortho")
@@ -1370,9 +1381,7 @@ if GUI_AVAILABLE:
                 self.axes.set_title(
                     "", color=foreground
                 )
-                self.axes.set_xlabel("X right (m)", color=foreground)
-                self.axes.set_ylabel("Y nose (m)", color=foreground)
-                self.axes.set_zlabel("Z up (m)", color=foreground)
+                self._name_axes("m", color=foreground)
             else:
                 self.axes.title.set_color(foreground)
                 self.axes.xaxis.label.set_color(foreground)
@@ -1530,7 +1539,9 @@ if GUI_AVAILABLE:
             self._remove_artist(group.group_id)
             style = group.style
             artists: list[Any] = []
-            if group.kind == "surface":
+            if group.kind == "surface" and not style.get("drawn", True):
+                pass
+            elif group.kind == "surface":
                 mode = normalize_body_render_mode(
                     style.get("render_mode", "Solid")
                 )
@@ -1618,6 +1629,7 @@ if GUI_AVAILABLE:
                     group.geometry,
                     colors=style.get("color", "#f59e0b"),
                     linewidths=style.get("linewidth", 2.0),
+                    linestyles=style.get("linestyle", "-"),
                     alpha=style.get("alpha", 1.0),
                     label=group.label,
                     zorder=_LINE_ZORDER,
@@ -1710,6 +1722,11 @@ if GUI_AVAILABLE:
             self._orientation_scale = value
             self._refresh_orientation_artists()
 
+        def _name_axes(self, unit: str, **style: Any) -> None:
+            named = (self.axes.set_xlabel, self.axes.set_ylabel, self.axes.set_zlabel)
+            for name, set_label in zip(self._axis_names, named):
+                set_label(f"{name} ({unit})", **style)
+
         def set_orientation_vectors_visible(self, visible: bool) -> None:
             """Show or hide all frame arrows while retaining points and paths."""
 
@@ -1742,9 +1759,7 @@ if GUI_AVAILABLE:
                         )
                     )
                 )
-            self.axes.set_xlabel(f"X right ({suffix})")
-            self.axes.set_ylabel(f"Y nose ({suffix})")
-            self.axes.set_zlabel(f"Z up ({suffix})")
+            self._name_axes(suffix)
             self.setToolTip(
                 f"Drag to rotate and use the mouse wheel to zoom. Axis ticks are "
                 f"shown in {self._display_units.lower()}; underlying CAD and "
@@ -2765,7 +2780,7 @@ if GUI_AVAILABLE:
             self._pending_visibility.clear()
             self.scene_canvas.clear()
             self.lbl_status.setText(
-                "Preview cleared. Choose an optional STL/facet or BoR body, then "
+                "Preview cleared. Choose an optional surface mesh or BoR body, then "
                 "add point or line placements."
             )
 
@@ -2991,7 +3006,7 @@ if GUI_AVAILABLE:
                     body_group = self.add_body_triangles(body_id, surface)
                     scene_ids.append(body_id)
                     body_label = (
-                        f"Body (STL/facet, {body_group.source_count:,} triangles)"
+                        f"Body (mesh, {body_group.source_count:,} triangles)"
                     )
                     body_description = (
                         f"Mesh body ({body_group.source_count:,} triangles)"

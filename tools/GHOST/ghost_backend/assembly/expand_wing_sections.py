@@ -242,12 +242,19 @@ def _declared_attitude(payload):
 
     An angle is known when the base's radar-grid request writes it, or when a
     Line Expansion record that still matches the file's radar grid holds it.
+    The attitude of an unchanged result of the PO solver is known too.
     Zeros that a reader would substitute for a missing request are not
     measurements.
     """
 
     from ghost_backend.assembly.fields import check_line_expansion_attitude, recorded_line_expansion_attitude
+    from ghost_backend.assembly.mesh_estimate import (
+        estimate_is_unchanged, mesh_estimate_record, recorded_nose_azimuth,
+    )
 
+    estimate = mesh_estimate_record(payload)
+    if recorded_nose_azimuth(estimate) is not None and estimate_is_unchanged(payload, estimate):
+        return dict(zip(_ATTITUDE_KEYS, (recorded_nose_azimuth(estimate), 0.0, 0.0))), {}, False
     try:
         recorded = recorded_line_expansion_attitude(payload, reject_stale=True)
     except ValueError:
@@ -708,6 +715,8 @@ class SectionExpansion:
                     geometry_input_fingerprint(geometry, geometry_units),
                     None if automatic else len(self.angles))
         self.coarse_oblique = False
+        self._outlines = {}
+        self._in_mesh = None
 
     @property
     def step_count(self):
@@ -773,6 +782,7 @@ class SectionExpansion:
 
         total = {key: np.zeros(len(self.directions), dtype=complex)
                  for key in ("F_vv", "F_hh", "F_vh")}
+        in_mesh = self.in_mesh(occluder, cancel_check)
 
         def add(field):
             for key in total:
@@ -794,7 +804,8 @@ class SectionExpansion:
                 ))
             add(_station_field(
                 table_sets, solve_ghz, segment, normals, frequency,
-                self.directions, *self.psi_deg, occluder, cancel_check,
+                self.directions, *self.psi_deg,
+                None if in_mesh is None else in_mesh.for_station(done), cancel_check,
             ))
         for done, corner in enumerate(self.corners, len(self.stations)):
             begin(done, corner["label"])
@@ -821,20 +832,39 @@ class SectionExpansion:
                 found.append(f"{corner['label']}: {note}")
         return found
 
+    def outlines(self):
+        """Every section file's drawn line pieces, ``(n, 2, 2)`` in meters."""
+
+        from ghost_backend.geometry.io import parse_geometry
+
+        for _label, geometry, _segment, _normals in self.stations:
+            if geometry not in self._outlines:
+                _title, drawn, _ibcs, _dielectrics = parse_geometry(
+                    Path(geometry).read_text())
+                self._outlines[geometry] = self.geometry_scale * np.concatenate(
+                    [np.stack((part.x, part.y), axis=-1).reshape(-1, 2, 2) for part in drawn])
+        return self._outlines
+
+    def in_mesh(self, occluder, cancel_check=None):
+        """Which part of the wing the body mesh already contains; None without one."""
+
+        from ghost_backend.assembly.wing_in_mesh import WingInMesh
+
+        if occluder is None:
+            return None
+        if self._in_mesh is None or self._in_mesh.occluder is not occluder:
+            self._in_mesh = WingInMesh(
+                self.stations, self.outlines(), occluder, cancel_check)
+        return self._in_mesh
+
     def surfaces_cad_m(self):
         """Triangles of every station's drawn outline, for display, in CAD meters."""
 
         from ghost_backend.geometry.frames import CAD2AXIS
-        from ghost_backend.geometry.io import parse_geometry
 
-        outlines, triangles = {}, [np.empty((0, 3, 3))]
+        triangles = [np.empty((0, 3, 3))]
         for _label, geometry, segment, normals in self.stations:
-            if geometry not in outlines:
-                _title, drawn, _ibcs, _dielectrics = parse_geometry(
-                    Path(geometry).read_text())
-                outlines[geometry] = self.geometry_scale * np.concatenate(
-                    [np.stack((part.x, part.y), axis=-1).reshape(-1, 2, 2) for part in drawn])
-            outline = outlines[geometry]
+            outline = self.outlines()[geometry]
             span = segment[1] - segment[0]
             root, tip = (
                 end + outline[..., :1] * np.cross(span / np.linalg.norm(span), normal)
@@ -984,6 +1014,7 @@ def expand_wing_sections(
         export_radar_grim, metadata_advisories, polarization_conversion_note,
         radar_frame_basis, two_bases_note,
     )
+    from ghost_backend.assembly.mesh_estimate import nose_azimuth_of
     from ghost_backend.io.grim import _save_grim_npz
 
     # A cancel may come from the callback, the top-level event, or an event
@@ -1027,7 +1058,7 @@ def expand_wing_sections(
         destination += ".grim"
     warnings = []
     base_payload, base_amp, channels, body_path = None, None, None, ""
-    declared, earlier_source = {}, {}
+    declared, earlier_source, nose = {}, {}, 0.0
     explicit = {key: float(value) for key, value in zip(
         _ATTITUDE_KEYS, (axis_az_deg, axis_el_deg, roll_deg)) if value is not None}
     if str(body_grim or "").strip():
@@ -1053,6 +1084,8 @@ def expand_wing_sections(
         _validate_base(body_path, base_payload, base_amp, frequencies,
                        azimuths, elevations)
         declared, earlier_source, unreadable = _declared_attitude(base_payload)
+        # Where the PO solver had it, for its result that was changed since.
+        nose = nose_azimuth_of(base_payload) or 0.0
         if unreadable:
             warnings.append(
                 "The base dataset's attitude record is unreadable or no longer matches its grid; its body "
@@ -1104,7 +1137,7 @@ def expand_wing_sections(
         elif key in declared:
             attitude[key], attitude_source[key] = declared[key], "base"
         else:
-            attitude[key] = 0.0
+            attitude[key] = nose if key == "axis_az_deg" else 0.0
             attitude_source[key] = "assumed" if base_payload is not None else "default"
     assumed = [key for key in _ATTITUDE_KEYS if attitude_source[key] == "assumed"]
     if assumed:

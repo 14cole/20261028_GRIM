@@ -33,9 +33,7 @@ class MeshTopologyReport:
     def as_dict(self) -> 'dict':
         return asdict(self)
 
-    def messages(
-        self, *, shadow_requested: 'bool' = False, normals_flipped: 'bool' = False
-    ) -> 'tuple[str, ...]':
+    def messages(self, *, shadow_requested: 'bool' = False) -> 'tuple[str, ...]':
         messages = []
         if self.duplicate_triangle_count:
             messages.append(
@@ -50,8 +48,8 @@ class MeshTopologyReport:
         if self.inconsistent_winding_edge_count:
             messages.append(
                 f"surface mesh contains {self.inconsistent_winding_edge_count} "
-                "same-direction shared edge(s); repair mixed face winding (the "
-                "global Flip normals option cannot repair mixed winding)"
+                "same-direction shared edge(s); repair mixed face winding (Flip "
+                "mesh normals cannot repair mixed winding)"
             )
         if self.boundary_edge_count:
             use = (
@@ -64,23 +62,10 @@ class MeshTopologyReport:
                 f"surface mesh has {self.boundary_edge_count} open boundary edge(s); "
                 + use
             )
-        if (
-            self.inward_closed_component_count
-            and self.outward_closed_component_count
-        ):
+        if self.inward_closed_component_count:
             messages.append(
-                "closed surface components have mixed global orientation; a "
-                "single Flip normals option cannot make every component outward"
-            )
-        elif self.inward_closed_component_count and not normals_flipped:
-            messages.append(
-                "every closed surface component is consistently wound inward; "
-                "review and enable the global Flip normals option"
-            )
-        elif self.outward_closed_component_count and normals_flipped:
-            messages.append(
-                "closed surface components are already wound outward, but the "
-                "global Flip normals option makes their effective normals inward"
+                f"{self.inward_closed_component_count} closed piece(s) of the surface mesh "
+                "face inward; repair the mesh, or export it again as a solid"
             )
         return tuple(messages)
 

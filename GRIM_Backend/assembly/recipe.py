@@ -5,7 +5,7 @@ Form values and preflight policies are resolved lazily from the Qt-free model.
 from __future__ import annotations
 
 from GRIM_Backend.assembly.wings import normalize_wings
-from GRIM_Backend.assembly.values import FeatureAssemblyValues, LoadedFeatureAssemblyRecipe, normalize_response_settings, parse_nose_azimuth, LEGACY_LINE_RESPONSE_DEFAULTS
+from GRIM_Backend.assembly.values import FeatureAssemblyValues, LoadedFeatureAssemblyRecipe, normalize_response_settings, parse_nose_azimuth, LEGACY_LINE_RESPONSE_DEFAULTS, VERSION_9_LINE_RESPONSE_DEFAULTS
 
 import json
 import os
@@ -428,15 +428,17 @@ def read_feature_assembly_recipe(
         raw_values["line_datasets"], "line_datasets"
     )
     line_settings = raw_values.get("line_response_settings", {})
-    # Old recipes implicitly used empirical phase offsets, even if no response
-    # settings were saved. Materialize those values before using today's defaults.
-    if version < 7:
+    # Old recipes used empirical phase offsets and a fade toward edge-on looks,
+    # even if no response settings were saved. Write those values out, so that a
+    # saved vehicle keeps its result under today's defaults.
+    if version < 10:
         if not isinstance(line_settings, Mapping) or any(
             not isinstance(item, Mapping) for item in line_settings.values()
         ):
             raise ValueError("Line response settings must map IDs to objects.")
+        earlier = LEGACY_LINE_RESPONSE_DEFAULTS if version < 7 else VERSION_9_LINE_RESPONSE_DEFAULTS
         line_settings = {
-            dataset_id: {**LEGACY_LINE_RESPONSE_DEFAULTS, **line_settings.get(dataset_id, {})}
+            dataset_id: {**earlier, **line_settings.get(dataset_id, {})}
             for dataset_id in set(line_paths) | set(line_settings)
         }
     recipe_dir = source.parent

@@ -1,0 +1,1389 @@
+"""Body meshes in Assembly: a wing that is already in the mesh, and the estimate from a mesh."""
+import os
+from pathlib import Path
+import tempfile
+import unittest
+from unittest import mock
+
+import numpy as np
+from scipy.spatial.transform import Rotation
+
+from ghost_backend.assembly import (
+    coated_skin, estimate_advice, expand_wing_sections, fields, mesh_estimate, workflow,
+)
+from ghost_backend.assembly.line_expansion import C0
+from ghost_backend.assembly.mesh_estimate import MeshBody, MeshShape, estimate_body_from_mesh
+from ghost_backend.assembly.ray_view import RayView
+from ghost_backend.bor.dispatch import solve_monostatic_rcs_bor
+from ghost_backend.geometry.frames import CAD2AXIS, to_axis_frame
+from ghost_backend.geometry.surface import read_surface_mesh
+from ghost_backend.runs.inputs import load_geometry_snapshot
+from tests import test_assembly_features as shared
+from tests.test_assembly_features import amplitude, box, load, write_stl
+from tests.test_assembly_surface_files import CORNERS, QUADS, TOP, write_exodus
+
+
+def slab(x0, x1, chord, thick, sweep=0.0):
+    """A closed wing panel of constant chord between two spanwise positions."""
+    unit = box((1.0, 1.0, 1.0))
+    x = x0 + (x1 - x0) * (unit[..., 0] + 0.5)
+    return np.stack([x, unit[..., 1] * chord - sweep * (x - x0), unit[..., 2] * thick], axis=-1)
+
+
+def prism(outline, start, stop):
+    """A closed solid with this (y, z) outline, convex, between two places along x."""
+    ends = [np.insert(outline, 0, at, axis=1) for at in (start, stop)]
+    after = np.roll(np.arange(len(outline)), -1)
+    caps = [np.stack([np.broadcast_to(end[0], (len(outline) - 2, 3)), end[1:-1], end[2:]], 1)
+            for end in ends]
+    return np.concatenate([np.stack([ends[0], ends[0][after], ends[1][after]], 1),
+                           np.stack([ends[0], ends[1][after], ends[1]], 1), *caps])
+
+
+def level(field):
+    return 10.0 * np.log10(4.0 * np.pi * np.mean(np.abs(field) ** 2) + 1e-30)
+
+
+class WingInMesh(shared.BuildFiles):
+    """A wing part on a body whose surface mesh already shows that wing."""
+
+    def setUp(self):
+        super().setUp()
+        self.base = self.body("body.grim", np.arange(0.0, 360.0, 15.0), (-20.0, 5.0, 40.0))
+        self.main = dict(root=(0.2, 0.0, 0.0), tip=(0.6, 0.0, 0.0))
+
+    def built(self, name, *panels, wing=None, **options):
+        write_stl(self.dir / f"{name}.stl", np.concatenate([box(), *panels]))
+        plan = self.plan(self.base, f"{name}.grim", surface_mesh=str(self.dir / f"{name}.stl"),
+                         wings=[wing or self.wing(**self.main)], line_locations_csv=None,
+                         line_datasets={}, **options)
+        return amplitude(self.features(plan))[..., :2], " ".join(plan.validation_warnings), plan
+
+    def test_its_own_surface_does_not_hide_it(self):
+        truth, said, plan = self.built("without")
+        self.assertNotIn("already in the body mesh", said)
+        cases = {
+            "as_drawn": (slab(0.2, 0.6, 0.12, 0.016), {}),
+            "thicker": (slab(0.2, 0.6, 0.145, 0.020), {}),
+            "longer": (slab(0.2, 0.64, 0.12, 0.016), {}),
+            "root_inside": (slab(0.2, 0.6, 0.12, 0.016), dict(root=(0.0, 0.0, 0.0))),
+        }
+        for name, (panel, changed) in cases.items():
+            with self.subTest(name):
+                found, said, plan = self.built(
+                    name, panel, wing=self.wing(**{**self.main, **changed}))
+                self.assertIn("Wing 'main' is already in the body mesh. Its own surface there "
+                              "does not hide it.", said)
+                self.assertIn("counts twice: untick Use", said)
+                self.assertAlmostEqual(level(found), level(truth), delta=1.0)
+        swept = self.wing(root=(0.2, 0.0, 0.0), tip=(0.6, -0.28, 0.0))
+        self.assertAlmostEqual(
+            level(self.built("swept", slab(0.2, 0.6, 0.12, 0.016, 0.7), wing=swept)[0]),
+            level(self.built("swept_without", wing=swept)[0]), delta=1.0)
+
+    def test_what_is_said_about_the_mesh(self):
+        _field, said, _plan = self.built("wide", slab(0.2, 0.6, 0.24, 0.016))
+        self.assertIn("larger than wing 'main' or sits elsewhere", said)
+        _field, said, _plan = self.built("off", slab(0.2, 0.6, 0.12, 0.016), shadow=False)
+        self.assertIn("already in the body mesh. If the body response", said)
+        self.assertNotIn("does not hide it", said)
+        # A canard that starts at the centre line is no copy of the body around it.
+        canard = self.wing(root=(0.0, 0.0, 0.0), tip=(0.36, 0.0, 0.0))
+        _field, said, plan = self.built("canard", wing=canard)
+        self.assertNotIn("already in the body mesh", said)
+        self.assertRegex(said, r"5\d% of wing 'main' lies inside the body and adds nothing")
+        # The other wing, on the far side, does not count as this one.
+        _field, said, _plan = self.built("other_side", slab(-0.6, -0.2, 0.12, 0.016))
+        self.assertNotIn("already in the body mesh", said)
+        # Nor does a body all around it, as when inches are taken for meters.
+        _field, said, _plan = self.built("inches", coordinate_units="inches")
+        self.assertNotIn("already in the body mesh", said)
+        self.assertIn("100% of wing 'main' lies inside the body and adds nothing", said)
+
+    def test_a_meshed_wing_slightly_off_its_place(self):
+        truth = level(self.built("without")[0])
+        outline = np.array([(0.06, 0.0), (0.0, 0.008), (-0.06, 0.0), (0.0, -0.008)])
+        for up in (0.0045, 0.0075):
+            with self.subTest(up):
+                found, said, _plan = self.built(f"up{up}", prism(outline + [0.0, up], 0.2, 0.6))
+                self.assertIn("Wing 'main' is already in the body mesh.", said)
+                self.assertAlmostEqual(level(found), truth, delta=0.5)
+
+
+def round_mesh(profile, sides=64):
+    """A closed mesh of (radius, axis) points from the front tip to the tail, axis frame."""
+    turn = np.linspace(0.0, 2.0 * np.pi, sides + 1)
+    turn[-1] = 0.0
+    radius, axis = np.asarray(profile, float).T
+    ring = np.stack([radius[:, None] * np.cos(turn), radius[:, None] * np.sin(turn),
+                     np.repeat(axis[:, None], sides + 1, axis=1)], axis=-1)
+    a, b, c, d = ring[:-1, :-1], ring[1:, :-1], ring[1:, 1:], ring[:-1, 1:]
+    mesh = np.concatenate([np.stack([a, b, c], 2).reshape(-1, 3, 3),
+                           np.stack([a, c, d], 2).reshape(-1, 3, 3)])
+    area = np.linalg.norm(np.cross(mesh[:, 1] - mesh[:, 0], mesh[:, 2] - mesh[:, 0]), axis=1)
+    return mesh[area > 1e-12]
+
+
+def toward(theta, phi=0.0):
+    theta, phi = np.radians(theta), np.radians(phi)
+    return np.stack(np.broadcast_arrays(np.sin(theta) * np.cos(phi), np.sin(theta) * np.sin(phi),
+                                        np.cos(theta)), axis=-1).reshape(-1, 3)
+
+
+class EstimateFields(unittest.TestCase):
+    """The estimate against closed forms and an exactly solved body."""
+
+    def test_flat_plate(self):
+        across, along, frequency = 0.5, 0.3, 6.0
+        x, y = across / 2.0, along / 2.0
+        a, b, c, d = np.array([[-x, -y, 0.1], [x, -y, 0.1], [x, y, 0.1], [-x, y, 0.1]])
+        shape = MeshShape(np.array([[a, b, c], [a, c, d]]))
+        theta = np.array([0.0, 1.0, 7.0, 20.0, 60.0])
+        found = MeshBody(shape).fields(toward(theta), [frequency])[:, 0]
+        k = 2.0 * np.pi * frequency * 1e9 / C0
+        s, c = np.sin(np.radians(theta)), np.cos(np.radians(theta))
+        wanted = (-1j * k / (2.0 * np.pi) * across * along * c * np.exp(2j * k * 0.1 * c)
+                  * np.sinc(k * across * s / np.pi))
+        np.testing.assert_allclose(found[:, 0], wanted, atol=1e-10)
+        np.testing.assert_allclose(found[:, 1], wanted, atol=1e-10)
+        # Broadside: 4 pi area^2 / wavelength^2.
+        self.assertAlmostEqual(4.0 * np.pi * abs(found[0, 0]) ** 2,
+                               4.0 * np.pi * (across * along * frequency * 1e9 / C0) ** 2, places=9)
+        self.assertEqual(np.abs(MeshBody(shape).fields(toward([120.0]), [frequency])).max(), 0.0)
+
+    def test_triangle_integral(self):
+        rng = np.random.default_rng(4)
+        steps = 200
+        u, v = np.meshgrid(*[(np.arange(steps) + 0.5) / steps] * 2)
+        fold = u + v > 1.0
+        u, v = np.where(fold, 1.0 - u, u).ravel(), np.where(fold, 1.0 - v, v).ravel()
+        for size in (0.0, 1e-6, 1e-3, 0.3, 8.0):
+            corner = rng.uniform(-size, size, (6, 3))
+            corner[3, 1] = corner[3, 0]
+            corner[4] = corner[4, 0]
+            phase = corner[:, :1] + (corner[:, 1:2] - corner[:, :1]) * u + (
+                corner[:, 2:] - corner[:, :1]) * v
+            np.testing.assert_allclose(mesh_estimate._phase_integral(*corner.T),
+                                       np.exp(1j * phase).mean(axis=1), atol=3e-4)
+
+    def test_round_body_against_the_exact_solution(self):
+        """A cone on a cylinder: the skin from the side, the edges from the front."""
+        profile = [(0.0, 0.25), (0.06, 0.1), (0.06, -0.1), (0.0, -0.1)]
+        text = "title: b\nsegment: body 2\nproperties: 2 -20 0 0 0\n" + "".join(
+            f"{r0} {z0} {r1} {z1}\n" for (r0, z0), (r1, z1) in zip(profile, profile[1:]))
+        with shared.tempfile.TemporaryDirectory() as folder:
+            path = os.path.join(folder, "body.geo")
+            with open(path, "w") as stream:
+                stream.write(text)
+            snapshot = load_geometry_snapshot(path, {})
+        snapshot = snapshot[0] if isinstance(snapshot, tuple) else snapshot
+        aspects = np.arange(0.0, 181.0, 3.0)
+        solved = solve_monostatic_rcs_bor(snapshot, [6.0], list(aspects), geometry_units="meters")
+        exact = np.stack([[complex(row["rcs_amp_real"], row["rcs_amp_imag"])
+                           for row in solved["co_solved_samples"][name]] for name in ("VV", "HH")], 1)
+        found = MeshBody(MeshShape(round_mesh(profile))).fields(toward(aspects), [6.0])[:, 0]
+        self.assertLess(np.abs(found[:, 2]).max(), 1e-3)
+        for name, use, within in (
+                ("front", aspects <= 30, 3.0), ("front side", (aspects > 30) & (aspects < 75), 0.6),
+                ("side", np.abs(aspects - 90) <= 15, 0.5),
+                ("rear side", (aspects > 105) & (aspects < 150), 3.0), ("tail", aspects >= 150, 0.3)):
+            for channel in (0, 1):
+                with self.subTest(name, channel=channel):
+                    self.assertAlmostEqual(
+                        level(found[use, channel]), level(exact[use, channel]), delta=within)
+        # Phase and sign too, or added parts would combine wrongly.
+        self.assertLess(level(found[:, :2] - exact) - level(exact), -18.0)
+
+    def test_a_look_along_a_side_is_like_the_looks_beside_it(self):
+        """From the very nose the radar looks along the side to the edge at its far end."""
+        profile = [(0.0, 0.25), (0.06, 0.1), (0.06, -0.1), (0.0, -0.1)]
+        body = round_mesh(profile)
+        cone = body[body[:, :, 2].min(axis=1) > 0.09]
+        for name, area, impedance in (("metal", None, None), ("coated", None, (120 + 150j) / 376.73),
+                                      ("coated nose", cone, (120 + 150j) / 376.73)):
+            with self.subTest(name):
+                found = MeshBody(MeshShape(body, coated_area=area)).fields(
+                    toward([0.0, 0.01, 0.1], 0.2), [6.0], impedance=impedance)[:, 0, :2]
+                np.testing.assert_allclose(found, np.broadcast_to(found[:1], found.shape),
+                                           atol=0.04 * np.abs(found[0, 0]))
+        # Over a flat side it is the mean of a look from above it and one from below.
+        looks = toward(90.0, [1e-3, 0.0, -1e-3])
+        above, along, below = MeshBody(MeshShape(box((1.0, 0.3, 1.0)))).fields(looks, [3.0])[:, 0, :2]
+        np.testing.assert_allclose(along, 0.5 * (above + below), atol=1e-3 * np.abs(along).max())
+
+    def test_hidden_faces_and_inner_parts_return_nothing(self):
+        looks = toward(np.arange(0.0, 26.0, 5.0), 30.0)
+        big = box((1.0, 1.0, 0.2))
+        small = box((0.3, 0.3, 0.1))
+        alone = MeshBody(MeshShape(big)).fields(looks, [3.0])
+        behind = MeshBody(MeshShape(np.concatenate([big, small + [0.0, 0.0, -0.2]]))).fields(looks, [3.0])
+        inside = MeshBody(MeshShape(np.concatenate([big, small]))).fields(looks, [3.0])
+        front = MeshBody(MeshShape(np.concatenate([big, small + [0.0, 0.0, 0.5]]))).fields(looks, [3.0])
+        np.testing.assert_allclose(behind, alone, atol=1e-9)
+        np.testing.assert_allclose(inside, alone, atol=1e-9)
+        # In front it covers its own size of the big face.
+        ahead = MeshBody(MeshShape(small + [0.0, 0.0, 0.5])).fields(looks[:1], [3.0])[0, 0, 0]
+        k = 2.0 * np.pi * 3e9 / C0
+        hidden = -1j * k / (2.0 * np.pi) * 0.09 * np.exp(0.2j * k)
+        self.assertAlmostEqual(abs(front[0, 0, 0] - (alone[0, 0, 0] + ahead - hidden)), 0.0, delta=0.05)
+
+    def test_how_the_mesh_is_written_does_not_matter(self):
+        mesh = np.concatenate([box((0.4, 1.0, 0.2)), slab(0.2, 0.6, 0.12, 0.016)])
+        looks = toward(np.arange(5.0, 180.0, 25.0), 40.0)
+        wanted = MeshBody(MeshShape(mesh)).fields(looks, [3.0])
+        mixed = mesh.copy()
+        mixed[::3] = mixed[::3, ::-1]
+        for name, other in (("inward", mesh[:, ::-1]), ("mixed", mixed),
+                            ("doubled", np.concatenate([mesh, mesh[::2]])),
+                            ("rounded", mesh.astype(np.float32).astype(float))):
+            with self.subTest(name):
+                np.testing.assert_allclose(
+                    MeshBody(MeshShape(other)).fields(looks, [3.0]), wanted,
+                    # Rounding moves which rays just miss an edge.
+                    atol=5e-3 if name == "rounded" else 1e-9)
+        both = MeshShape(np.concatenate([mesh, mesh[:, ::-1]]))
+        self.assertEqual(len(both.triangles), len(mesh))
+        np.testing.assert_allclose(MeshBody(both).fields(looks, [3.0]), wanted, atol=1e-9)
+        shape = MeshShape(mesh[:-1])
+        self.assertEqual((shape.open_part_count, shape.inward_open_parts), (1, 0))
+        self.assertEqual(MeshShape(mesh[:-1, ::-1]).inward_open_parts, 1)
+        self.assertEqual(MeshShape(mesh[:-1, ::-1], flip_normals=True).inward_open_parts, 0)
+        band = np.linspace(0.0, 2.0 * np.pi, 13)[:, None]
+        half = 0.5 * band
+        middle = np.hstack([np.cos(band), np.sin(band), 0.0 * band])
+        out = 0.3 * np.hstack([np.cos(half) * np.cos(band), np.cos(half) * np.sin(band), np.sin(half)])
+        left, right = middle - out, middle + out
+        left[-1], right[-1] = right[0], left[0]
+        moebius = np.concatenate([np.stack([left[:-1], right[:-1], right[1:]], 1),
+                                  np.stack([left[:-1], right[1:], left[1:]], 1)])
+        with self.assertRaisesRegex(ValueError, "outside of the mesh is unclear"):
+            MeshShape(moebius)
+        with self.assertRaisesRegex(ValueError, "no triangles"):
+            MeshShape(np.zeros((0, 3, 3)))
+
+
+    def test_triangles_without_height(self):
+        """CAD programs write them where a corner lies on another face's side."""
+        looks, mesh = toward(np.arange(5.0, 90.0, 7.0), 25.0), box((0.4, 1.0, 0.2))
+        wanted = MeshBody(MeshShape(mesh)).fields(looks, [10.0])
+        a, b, c = mesh[0]
+        for height in (0.0, 1e-7, 1e-5):
+            with self.subTest(height):
+                middle = 0.5 * (a + b) + [0.0, height, height]
+                shape = MeshShape(np.concatenate(
+                    [mesh[1:], [[a, middle, c], [middle, b, c], [a, b, middle]]]))
+                self.assertEqual(mesh_estimate._shape_warnings(shape, np.array([10.0])), [])
+                np.testing.assert_allclose(
+                    MeshBody(shape).fields(looks, [10.0]), wanted, atol=1e-3)
+        # To the radar a tiny rounding is the sharp edge that it replaces.
+        turn = np.radians(np.arange(0.0, 91.0, 15.0))[:, None]
+        for radius, edges in ((3e-5, 1), (0.02, 0)):
+            arc = np.hstack([np.cos(turn), np.sin(turn)]) * radius - radius
+            corners = np.vstack([[[-0.2, 0.0], [-0.2, -0.2], [0.0, -0.2]], arc])
+            shape = MeshShape(prism(corners, -0.5, 0.5))
+            along = shape.edges[:, 1] - shape.edges[:, 0]
+            near = np.hypot(*shape.edges.mean(axis=1)[:, 1:].T) < 0.05
+            self.assertEqual(np.count_nonzero(near & (np.abs(along[:, 0]) > 0.9)), edges)
+
+    def test_sheets_drawn_with_both_sides(self):
+        """A fin without thickness returns from either side, at any fineness, as a plate does."""
+        looks, fields_ = toward(np.arange(5.0, 180.0, 13.0), 70.0), []
+        for steps in (1, 5):
+            at = np.linspace(0.0, 1.0, steps + 1)
+            sheet = np.concatenate([plate((0.3 * x, 0.0, 0.4 * z), (0.3 / steps, 0.0, 0.0),
+                                          (0.0, 0.0, 0.4 / steps)) for x in at[:-1] for z in at[:-1]])
+            shape = MeshShape(np.concatenate([sheet, sheet[:, ::-1]]))
+            self.assertEqual((shape.open_part_count, len(shape.edges)), (0, 4 * steps))
+            np.testing.assert_allclose(shape.edge_angle, 2.0 * np.pi)
+            fields_.append(MeshBody(shape).fields(np.concatenate([looks, looks * [1, -1, 1]]), [5.0]))
+        np.testing.assert_allclose(fields_[0], fields_[1], atol=1e-9)
+        ahead, behind = np.split(fields_[0], 2)
+        np.testing.assert_allclose(np.abs(ahead), np.abs(behind), atol=1e-9)
+        broad = MeshBody(shape).fields(np.array([[0.0, 1.0, 0.0], [0.0, -1.0, 0.0]]), [5.0])
+        np.testing.assert_allclose(np.abs(broad[:, 0, 0]), 0.3 * 0.4 * 5e9 / C0, rtol=1e-3)
+
+    def test_the_rims_of_a_sheet_do_not_hang_on_rounding(self):
+        sheet = plate((0.0, 0.0, 0.0), (0.3, 0.0, 0.0), (0.0, 0.0, 0.4))
+        draw = np.random.default_rng(4)
+        for turn in np.linalg.qr(draw.normal(size=(60, 3, 3)))[0]:
+            moved = (sheet @ turn + draw.uniform(-5.0, 5.0, 3)) / 0.0254
+            shape = MeshShape(np.concatenate([moved, moved[:, ::-1]]) * 0.0254)
+            self.assertEqual(len(shape.edges), 4)
+
+    def test_solids_that_share_a_face(self):
+        """Each solid draws the face between them, and the estimate is that of both as one."""
+        looks = toward(np.arange(5.0, 360.0, 25.0), 70.0)
+        whole = box((0.6, 1.0, 0.2))
+        half = box((0.3, 1.0, 0.2)) + [0.15, 0.0, 0.0]
+        other = (half * [-1.0, 1.0, 1.0])[:, ::-1]
+        wanted = MeshBody(MeshShape(whole)).fields(looks, [3.0])
+        for name, second in (("right", other), ("inside out", other[:, ::-1])):
+            with self.subTest(name):
+                shape = MeshShape(np.concatenate([half, second]))
+                self.assertEqual((shape.part_count, shape.open_part_count, len(shape.triangles)), (1, 0, 20))
+                np.testing.assert_allclose(MeshBody(shape).fields(looks, [3.0]), wanted, atol=1e-9)
+        # A wall across a duct ends at its skin in the same way, but it can be seen.
+        across = np.isclose(half[..., 1], 0.5).all(axis=1) | np.isclose(half[..., 1], -0.5).all(axis=1)
+        front = half[~across] * [1.0, 0.5, 1.0]
+        wall = plate((0.0, 0.25, -0.1), (0.3, 0.0, 0.0), (0.0, 0.0, 0.2))
+        duct = np.concatenate([front, front + [0.0, 0.5, 0.0], wall, wall[:, ::-1]])
+        self.assertEqual(len(MeshShape(duct).triangles), len(duct))
+
+    def test_shallow_edges(self):
+        """A crease between flat or straight skin is an edge; the sides of a curve are not."""
+        for sides in (16, 24, 96):
+            shape = MeshShape(round_mesh([(0.0, 0.25), (0.06, 0.1), (0.06, -0.1), (0.0, -0.1)], sides))
+            self.assertEqual(len(shape.edges), 2 * sides)
+            self.assertEqual(np.count_nonzero(shape.edge_angle < np.radians(210.0)), sides)
+        # A flat disc with a shallow chamfer around it.
+        disc = round_mesh([(0.0, 0.05), (0.4, 0.05), (0.5, 0.01), (0.5, -0.05), (0.0, -0.05)], 40)
+        self.assertEqual(len(MeshShape(disc).edges), 120)
+        along = np.linspace(-1.0, 1.0, 13)
+        for sides in (16, 64):
+            ogive = round_mesh(np.stack([0.3 * (1.0 - along ** 2), -along], 1), sides)
+            self.assertEqual(len(MeshShape(ogive).edges), 0)
+        for steps in (8, 12, 30):
+            turn = np.linspace(0.0, np.pi, steps + 1)
+            ball = round_mesh(np.stack([np.sin(turn), np.cos(turn)], axis=1), 2 * steps)
+            self.assertEqual(len(MeshShape(ball).edges), 0)
+
+    def test_what_is_called_too_coarse(self):
+        said = lambda profile, sides, ghz=10.0: " ".join(mesh_estimate._shape_warnings(
+            MeshShape(round_mesh(profile, sides)), np.array([ghz])))
+        barrel = [(0.0, 0.5), (0.06, 0.5), (0.06, -0.5), (0.0, -0.5)]
+        for sides in (8, 10, 12):       # one that is not round has edges there, and no more to say
+            self.assertIn("Facets that the body really has need none", said(barrel, sides))
+        self.assertEqual(said(barrel, 96), "")
+        # Cones and creases drawn exactly need no finer mesh.
+        self.assertEqual(said([(0.0, 0.5), (0.06, 0.25), (0.06, -0.5), (0.0, -0.5)], 96), "")
+        wing = prism([(-0.5, 0.0), (0.0, 0.03), (0.5, 0.0), (0.0, -0.03)], 0.0, 2.0)
+        self.assertEqual(MeshShape(wing).coarse_above_ghz(), np.inf)
+
+
+def plate(corner, along, up):
+    """A flat plate as two triangles; it faces ``along`` x ``up``."""
+    corner, along, up = (np.array(part, float) for part in (corner, along, up))
+    return np.array([[corner, corner + along, corner + along + up],
+                     [corner, corner + along + up, corner + up]])
+
+
+def channel():
+    """Two walls and an end, 1 m wide and high and 1.5 m deep, open to the nose.
+
+    A ray that comes in level at 45 degrees meets the walls three times and the end once,
+    wherever it comes in, and goes back to the radar.
+    """
+    side, up, across = np.array([0, 1.5, 0]), np.array([0, 0, 1]), np.array([1, 0, 0])
+    return np.concatenate([plate(-side, side, up), plate(across - side, up, side), plate(-side, up, across)])
+
+
+class EstimateBounces(unittest.TestCase):
+    """What bounces from face to face, against closed forms and exact solutions."""
+
+    def test_two_plates_in_a_corner(self):
+        wide, long, frequency = 0.8, 0.5, 6.0
+        mesh = np.concatenate([plate((0, 0, -long / 2), (0, 0, long), (wide, 0, 0)),
+                               plate((0, 0, -long / 2), (0, wide, 0), (0, 0, long))])
+        look = toward([90.0], 45.0)
+        vv, hh, vh = MeshBody(MeshShape(mesh)).fields(look, [frequency])[0, 0]
+        # 8 pi (area of one plate)^2 / wavelength^2, with VV and HH of opposite sign.
+        peak = np.sqrt(2.0) * wide * long * frequency * 1e9 / C0
+        self.assertAlmostEqual(vv / hh, -1.0, delta=0.04)
+        self.assertAlmostEqual(abs(vv) / peak, 1.0, delta=0.01)
+        self.assertLess(abs(vh), 0.02 * peak)
+        # Turned by 45 degrees about the look, the corner returns cross-pol only.
+        x, y, z = look[0]
+        cross = np.array([[0.0, -z, y], [z, 0.0, -x], [-y, x, 0.0]])
+        turn = np.eye(3) + np.sqrt(0.5) * cross + (1.0 - np.sqrt(0.5)) * cross @ cross
+        vv, hh, vh = np.abs(MeshBody(MeshShape(mesh @ turn.T)).fields(look, [frequency])[0, 0])
+        self.assertLess(max(vv, hh), 0.02 * peak)
+        self.assertAlmostEqual(vh / peak, 1.0, delta=0.01)
+
+    def test_three_plates_in_a_corner(self):
+        side, x, y, z = 0.8, *(0.8 * np.eye(3))
+        shape = MeshShape(np.concatenate([plate((0, 0, 0), *pair) for pair in ((x, y), (y, z), (z, x))]))
+        look = np.ones((1, 3)) / np.sqrt(3.0)
+        # 12 pi side^4 / wavelength^2, all of it after the third bounce.
+        peak = np.sqrt(3.0) * side ** 2 * 6e9 / C0
+        vv, hh, vh = MeshBody(shape).fields(look, [6.0])[0, 0]
+        self.assertAlmostEqual(vv / hh, 1.0, delta=0.01)
+        self.assertAlmostEqual(abs(vv) / peak, 1.0, delta=0.01)
+        self.assertLess(abs(vh), 0.01 * peak)
+        self.assertLess(np.abs(MeshBody(shape, bounces=2).fields(look, [6.0])).max(), 0.01 * peak)
+
+    def test_round_corners_against_exact_solutions(self):
+        """VV and HH that solve_monostatic_rcs_bor gives for these bare metal bodies."""
+        cases = {
+            # A cylinder that stands on a disc: the tubes widen on the round side.
+            "corner": ([(0, 0.3), (0.1, 0.3), (0.1, 0), (0.3, 0), (0.3, -0.05), (0, -0.05)],
+                       3.0, np.arange(20.0, 81.0, 10.0),
+                       [-0.1468 + 0.2857j, -0.1886 - 0.2140j, 0.2781 - 0.0717j, 0.1327 + 0.1718j,
+                        -0.1356 + 0.1092j, -0.0300 + 0.0272j, -0.0939 - 0.0149j],
+                       [0.1012 - 0.2262j, 0.0887 + 0.2659j, -0.2477 + 0.1318j, -0.0679 - 0.2049j,
+                        0.0767 - 0.1281j, 0.1393 + 0.0140j, 0.0007 + 0.0502j], 1.2, -12.0),
+            # A hollow tail: the tubes pass through a focus.
+            "hollow": ([(0, 0.35), (0.1, 0.1), (0.1, -0.4), (0.09, -0.4), (0.09, -0.3), (0, -0.3)],
+                       6.0, np.arange(120.0, 166.0, 5.0),
+                       [-0.0185 + 0.0038j, -0.0145 - 0.0314j, -0.0252 - 0.0646j, -0.0153 - 0.1316j,
+                        -0.0473 - 0.1550j, -0.1418 - 0.1431j, -0.1686 + 0.0314j, 0.0146 + 0.1295j,
+                        0.0826 - 0.0377j, -0.0465 - 0.0600j],
+                       [-0.0170 + 0.0921j, -0.0897 + 0.0500j, -0.1530 + 0.0294j, -0.2000 + 0.0537j,
+                        -0.1341 + 0.1476j, 0.0401 + 0.1320j, 0.1409 + 0.0107j, -0.0537 - 0.1863j,
+                        -0.0820 + 0.1125j, 0.1381 - 0.0648j], 3.0, -6.0),
+        }
+        for name, (profile, frequency, aspects, vv, hh, within, apart) in cases.items():
+            with self.subTest(name):
+                exact, shape = np.stack([vv, hh], axis=1), MeshShape(round_mesh(profile))
+                found = MeshBody(shape).fields(toward(aspects), [frequency])[:, 0, :2]
+                for channel in (0, 1):
+                    self.assertAlmostEqual(level(found[:, channel]), level(exact[:, channel]), delta=within)
+                self.assertLess(level(found - exact) - level(exact), apart)
+                once = MeshBody(shape, bounces=1).fields(toward(aspects), [frequency])[:, 0, :2]
+                self.assertLess(level(once) - level(exact), -10.0)
+
+    def test_rays_are_followed_until_they_leave(self):
+        rays = RayView(channel()).paths(45.0, 0.0)
+        self.assertGreater(len(rays.bounces), 500)
+        np.testing.assert_array_equal(rays.bounces, 4)
+        self.assertEqual([rays.share(count) for count in (1, 4, 5)], [1.0, 1.0, 0.0])
+        np.testing.assert_allclose(rays.toward, np.array([1.0, 1.0, 0.0]) / np.sqrt(2.0), atol=1e-12)
+        np.testing.assert_allclose(rays.leaving, np.tile(rays.toward, (len(rays.bounces), 1)), atol=1e-9)
+        # Each point lies on a wall, and the next one 45 degrees on.
+        x, y, _ = np.moveaxis(rays.points, 2, 0)
+        self.assertLess(np.minimum(np.minimum(np.abs(x), np.abs(x - 1.0)), np.abs(y + 1.5)).max(), 1e-6)
+        np.testing.assert_allclose(np.abs(np.diff(x)), np.abs(np.diff(y)), atol=1e-4)
+        # The tubes of the estimate do the same, and it says what a chosen number leaves out.
+        shape, look = MeshShape(to_axis_frame(channel())), to_axis_frame(rays.toward)[None]
+        found = {}
+        for chosen, most, left in ((None, 4, 0.0), (4, 4, 0.0), (3, 3, 1.0), (1, 1, 0.0)):
+            body = MeshBody(shape, bounces=chosen)
+            found[chosen] = np.abs(body.fields(look, [3.0])[0, 0])
+            self.assertEqual(body.most_bounces.tolist(), [most])
+            self.assertAlmostEqual(body.left_over[0], left, delta=0.05)
+        np.testing.assert_array_equal(found[None], found[4])
+        # The opening, as the radar sees it, returns like a flat plate, with the fourth bounce.
+        opening = np.sqrt(0.5) * 3e9 / C0
+        np.testing.assert_allclose(found[None][:2], opening, rtol=0.03)
+        self.assertLess(found[3].max(), 0.1 * opening)
+
+    def test_the_rays_in_the_view_turn_as_those_of_the_estimate(self):
+        profile = [(0, 0.35), (0.1, 0.1), (0.1, -0.4), (0.09, -0.4), (0.09, -0.3), (0, -0.3)]
+        body, random = MeshBody(MeshShape(round_mesh(profile, 24))), np.random.default_rng(1)
+        view = RayView(round_mesh(profile, 24) @ CAD2AXIS)
+        face = random.integers(len(view.shape.triangles), size=500)
+        point = np.einsum("ni,nij->nj", random.dirichlet((1, 1, 1), 500), view.shape.triangles[face])
+        normal, _ = body._bounces._skin(face, point, np.zeros((500, 2, 3)))
+        np.testing.assert_allclose(view._normal(face, point), normal, atol=1e-9)
+        # The more the tail opens to the radar, the more rays come back out of it.
+        self.assertEqual(view.paths(30.0, 0.0).bounces.max(), 1)
+        self.assertGreater(view.paths(-60.0, 0.0).share(2), 0.1)
+        with self.assertRaises(InterruptedError):
+            view.paths(-60.0, 0.0, cancel_check=lambda: True)
+
+    def test_a_corner_of_sheets_drawn_with_both_sides(self):
+        """The same as one drawn with its inner sides alone, whichever side comes first."""
+        inner = np.concatenate([plate((0, 0, 0), (0.5, 0, 0), (0, 0, 0.5)),
+                                plate((0, 0, 0), (0, 0, 0.5), (0, 0.5, 0))])
+        inner = np.where(inner == 0.0, 0.0, inner)
+        look = np.array([[1.0, 1.0, 0.0]]) / np.sqrt(2.0)
+        wanted = 0.0
+        for order in (inner, inner[:, ::-1]):
+            sheets = np.concatenate([order, order[:, ::-1]])
+            found = MeshBody(MeshShape(sheets)).fields(look, [6.0])
+            one = MeshBody(MeshShape(sheets), bounces=1).fields(look, [6.0])
+            strong = np.abs(found - one)[0, 0, 0]
+            # Two plates return like a flat one as wide as their opening.
+            self.assertAlmostEqual(strong, 0.5 * 0.5 * np.sqrt(2.0) * 6e9 / C0, delta=0.4)
+            wanted = wanted or strong
+            self.assertAlmostEqual(strong, wanted, places=6)
+
+    def test_the_back_of_a_sheet_may_have_other_triangles(self):
+        """A tilted corner of sheets, away from the origin, with the coordinates of an STL file."""
+        turn, _ = np.linalg.qr(np.random.default_rng(2).normal(size=(3, 3)))
+        turn *= np.linalg.det(turn)
+        stored = lambda mesh: (mesh @ turn.T + [6.0, 3.0, -5.0]).astype(np.float32).astype(float)
+        far, away = np.array([0.5, 0.0, 0.0]), np.array([0.0, 0.5, 0.0])
+
+        def corner(cuts):
+            up, part = np.array([0.0, 0.0, 0.5]), 1.0 / cuts
+            return np.concatenate([
+                plate(i * part * one + j * part * two, part * one, part * two)
+                for one, two in ((up, far), (away, up)) for i in range(cuts) for j in range(cuts)])
+
+        inner, looks = corner(1), toward([89.0, 90.0, 91.0], [20.0, 45.0, 65.0]) @ turn.T
+        wanted = MeshBody(MeshShape(stored(inner))).fields(looks, [6.0])[:, 0, :2]
+        self.assertGreater(level(wanted), 5.0)
+        for cuts in (1, 3):
+            sheets = np.concatenate([stored(inner), stored(corner(cuts)[:, [1, 0, 2]])])
+            found = MeshBody(MeshShape(sheets)).fields(looks, [6.0])[:, 0, :2]
+            self.assertLess(level(found - wanted) - level(wanted), -20.0)
+
+    def test_both_foci_at_one_place(self):
+        """Each focus turns the phase; rounding must not make two of them vanish."""
+        place = np.random.default_rng(5).uniform(0.1, 3.0, 4000)
+        size = np.random.default_rng(6).uniform(0.01, 1.0, 4000)
+        found = mesh_estimate._roots_within(size, -2.0 * size / place, size / place ** 2, 2.0)
+        self.assertGreater(np.count_nonzero(4.0 * size * size / place ** 2
+                                            > (2.0 * size / place) ** 2), 100)
+        np.testing.assert_array_equal(found, np.where(place < 2.0, 2.0, 0.0))
+
+    def test_a_wing_may_overlap_the_body(self):
+        """A wing drawn into the body returns the same as one that ends on its skin."""
+        looks = np.concatenate([toward(np.arange(10.0, 171.0, 20.0), turn) for turn in (45.0, 65.0)])
+        body = box((0.4, 1.0, 0.4))
+        apart, drawn_in = (
+            MeshBody(MeshShape(np.concatenate([body, slab(start, 0.7, 0.3, 0.02)]))).fields(looks, [3.0])
+            for start in (0.2, 0.0))
+        self.assertLess(level(drawn_in - apart) - level(apart), -28.0)
+
+    def test_first_triangle_that_a_ray_meets(self):
+        from ghost_backend.geometry.occlusion import Occluder
+        rng = np.random.default_rng(7)
+        mesh = rng.uniform(-1.0, 1.0, (300, 1, 3)) + rng.uniform(-0.3, 0.3, (300, 3, 3))
+        start, ray = rng.uniform(-1.5, 1.5, (400, 3)), rng.normal(size=(400, 3))
+        ray /= np.linalg.norm(ray, axis=1)[:, None]
+        found, reach = Occluder(mesh).nearest(start, ray, 1e-9)
+        a, b, c = np.moveaxis(mesh, 1, 0)
+        system = np.stack(np.broadcast_arrays((b - a)[None], (c - a)[None], -ray[:, None]), axis=-1)
+        u, v, t = np.moveaxis(np.linalg.solve(system, (start[:, None] - a)[..., None])[..., 0], -1, 0)
+        t = np.where((u >= 0) & (v >= 0) & (u + v <= 1) & (t > 0), t, np.inf)
+        self.assertTrue(100 < np.count_nonzero(found >= 0) < 400)
+        np.testing.assert_array_equal(found, np.where(np.isfinite(t.min(axis=1)), t.argmin(axis=1), -1))
+        np.testing.assert_allclose(reach, t.min(axis=1), rtol=1e-9)
+
+
+class EstimateCoating(unittest.TestCase):
+    """A coated skin, described by its surface impedance over that of free space."""
+
+    LOSSY = (120.0 + 150.0j) / coated_skin.ETA0
+
+    @staticmethod
+    def returned(cosine):
+        """What the skin returns across and within the plane of incidence, against metal."""
+        z = EstimateCoating.LOSSY
+        return (1.0 - z * cosine) / (1.0 + z * cosine), (cosine - z) / (cosine + z)
+
+    def test_flat_plate(self):
+        shape = MeshShape(plate((0, 0, 0), (0.5, 0, 0), (0, 0.3, 0)))
+        theta = np.array([0.0, 10.0, 40.0, 70.0])
+        for turn, mixed in ((0.0, 0.0), (90.0, 0.0), (30.0, 1.0)):
+            looks = toward(theta, turn)
+            metal = MeshBody(shape).fields(looks, [2.0, 6.0])[..., 0]
+            found = MeshBody(shape).fields(looks, [2.0, 6.0], impedance=[0.0, self.LOSSY])
+            across, within = self.returned(np.cos(np.radians(theta)))
+            # V lies in the plane of incidence of a plate that faces the axis.
+            np.testing.assert_allclose(found[:, 1, 0], metal[:, 1] * within, atol=1e-9)
+            np.testing.assert_allclose(found[:, 1, 1], metal[:, 1] * across, atol=1e-9)
+            np.testing.assert_allclose(found[:, 1, 2], 0.0, atol=1e-9)
+            np.testing.assert_allclose(found[:, 0, 1], metal[:, 0], rtol=1e-3)
+        # Tilted about the look, the two polarizations mix.
+        tilt = np.radians(30.0)
+        axis = toward([40.0])[0]
+        cross = np.array([[0, -axis[2], axis[1]], [axis[2], 0, -axis[0]], [-axis[1], axis[0], 0]])
+        turned = np.eye(3) + np.sin(tilt) * cross + (1.0 - np.cos(tilt)) * cross @ cross
+        tilted = MeshShape(shape.triangles @ turned.T)
+        metal = MeshBody(tilted).fields(toward([40.0]), [6.0])[0, 0, 0]
+        vv, hh, vh = MeshBody(tilted).fields(toward([40.0]), [6.0], impedance=self.LOSSY)[0, 0] / metal
+        across, within = self.returned(np.cos(np.radians(40.0)))
+        self.assertAlmostEqual(vv, within * 0.75 + across * 0.25, places=9)
+        self.assertAlmostEqual(hh, within * 0.25 + across * 0.75, places=9)
+        self.assertAlmostEqual(abs(vh), abs(across - within) * np.sqrt(3.0) / 4.0, places=9)
+
+    def test_two_plates_in_a_corner(self):
+        """Each bounce returns the closed form of its own angle."""
+        mesh = np.concatenate([plate((0, 0, -0.25), (0, 0, 0.5), (0.8, 0, 0)),
+                               plate((0, 0, -0.25), (0, 0.8, 0), (0, 0, 0.5))])
+        shape = MeshShape(mesh)
+        for turn in (20.0, 45.0):
+            looks = toward([90.0], turn)
+            metal, coated = (MeshBody(shape).fields(looks, [12.0], impedance=skin)[0, 0]
+                             - MeshBody(shape, bounces=1).fields(looks, [12.0], impedance=skin)[0, 0]
+                             for skin in (None, self.LOSSY))
+            one, two = (self.returned(part(np.radians(turn))) for part in (np.sin, np.cos))
+            # V lies along the fold.
+            self.assertAlmostEqual(coated[0] / metal[0], one[0] * two[0], places=6)
+            self.assertAlmostEqual(coated[1] / metal[1], one[1] * two[1], places=6)
+        # Many frequencies are followed in batches, with the same result.
+        found, frequencies = [], np.linspace(4.0, 12.0, 30)
+        for most in (mesh_estimate._MAX_CARRIED, 3000):
+            with (mock.patch.object(mesh_estimate, "_MAX_CARRIED", most),
+                  mock.patch.object(mesh_estimate._Bounces, "_follow", autospec=True,
+                                    side_effect=mesh_estimate._Bounces._follow) as follow):
+                found.append(MeshBody(shape).fields(looks, frequencies, impedance=self.LOSSY))
+            self.assertLessEqual(max(len(call.args[2]) for call in follow.call_args_list) * 30, most)
+        self.assertGreater(follow.call_count, 5)
+        np.testing.assert_allclose(*found, atol=1e-12 * np.abs(found[0]).max())
+
+    def test_a_ball_without_any_edge(self):
+        turn = np.linspace(0.0, np.pi, 61)
+        shape = MeshShape(round_mesh(np.column_stack([0.3 * np.sin(turn), -0.3 * np.cos(turn)])))
+        self.assertEqual(len(shape.edges), 0)
+        metal, coated = (MeshBody(shape).fields(toward([50.0]), [6.0], impedance=skin)[0, 0]
+                         for skin in (None, self.LOSSY))
+        # The spot that returns is met straight on.
+        np.testing.assert_allclose(coated[:2] / metal[:2], self.returned(1.0)[0], atol=0.02)
+
+    def test_wedge_against_metal_and_against_itself(self):
+        angle = np.radians(290.0)
+        looks = np.radians([4.0, 40.0, 100.0, 145.0, 190.0, 260.0, 287.0])
+        electric, magnetic = coated_skin.wedge_diffraction(angle, looks, [1e4, 1e-4]).T
+        whole = mesh_estimate._fringe(np.full(7, angle), looks)
+        held = (np.where(looks < np.pi, -0.5 * np.tan(looks), 0.0)
+                + np.where(angle - looks < np.pi, -0.5 * np.tan(angle - looks), 0.0))
+        np.testing.assert_allclose(electric, whole[0] - held, atol=5e-3)
+        np.testing.assert_allclose(magnetic, whole[1] + held, atol=5e-3)
+        # The same from either face.
+        skins = [self.LOSSY, 1.0 / self.LOSSY, 0.02 + 0.5j]
+        np.testing.assert_allclose(coated_skin.wedge_diffraction(angle, looks, skins),
+                                   coated_skin.wedge_diffraction(angle, angle - looks, skins), atol=1e-6)
+        # The table that the estimate reads.
+        rng = np.random.default_rng(3)
+        angles = np.radians(rng.uniform(195.0, 355.0, 200))
+        looks = rng.uniform(0.0, 1.0, 200) * angles
+        table = coated_skin.CoatedEdges(angles, np.full((2, 1), self.LOSSY))
+        self.assertEqual(len(table.angles), 40)
+        found = table.correction(angles, looks)[:, 0]
+        for row in range(0, 200, 10):
+            direct, first, _, second, _ = coated_skin._edge_parts(angles[row], looks[row:row + 1])
+            one, two = (coated_skin.reflection(self.LOSSY, abs(np.sin(turn)))
+                        for turn in (looks[row], angles[row] - looks[row]))
+            exact = coated_skin.wedge_diffraction(
+                angles[row], looks[row:row + 1], [1.0 / self.LOSSY, self.LOSSY])[0]
+            np.testing.assert_allclose(
+                found[row], [exact[0] - (direct + first * one[0] + second * two[0])[0],
+                             exact[1] - (direct - first * one[1] - second * two[1])[0]], atol=3e-3)
+
+    def test_round_body_against_exact_solutions(self):
+        """VV and HH that solve_monostatic_rcs_bor gives for a coated cone on a cylinder."""
+        aspects = np.array([0, 5, 10, 15, 20, 25, 30, 60, 85, 90, 95, 120, 165, 180], float)
+        exact = {
+            300 + 80j: (
+                [-0.00007 - 0.00091j, 0.00020 - 0.00032j, 0.00020 + 0.00075j, -0.00048 + 0.00040j,
+                 -0.00025 - 0.00015j, -0.00027 + 0.00102j, -0.00146 - 0.00008j, 0.00300 - 0.00295j,
+                 0.00799 - 0.00920j, 0.01757 - 0.02026j, 0.00679 - 0.00816j, 0.00159 - 0.00051j,
+                 -0.00207 + 0.00196j, -0.03013 - 0.02181j],
+                [-0.00007 - 0.00091j, 0.00016 - 0.00078j, 0.00055 - 0.00028j, 0.00028 + 0.00026j,
+                 -0.00016 + 0.00011j, 0.00038 + 0.00011j, -0.00004 + 0.00068j, 0.00092 - 0.00272j,
+                 0.00848 - 0.00538j, 0.01887 - 0.01616j, 0.00684 - 0.00327j, -0.00173 + 0.00162j,
+                 0.00282 - 0.00340j, -0.03013 - 0.02181j]),
+            120 + 150j: (
+                [-0.00157 - 0.00184j, 0.00014 - 0.00126j, 0.00206 + 0.00161j, -0.00081 + 0.00237j,
+                 -0.00190 + 0.00035j, 0.00034 + 0.00287j, -0.00406 + 0.00148j, 0.00846 - 0.01017j,
+                 0.02953 - 0.02471j, 0.06745 - 0.05929j, 0.02439 - 0.02088j, 0.00021 - 0.00065j,
+                 -0.00067 + 0.00158j, -0.09812 - 0.08681j],
+                [-0.00157 - 0.00184j, -0.00089 - 0.00128j, 0.00016 + 0.00023j, -0.00030 + 0.00087j,
+                 -0.00114 + 0.00047j, -0.00062 + 0.00128j, -0.00180 + 0.00025j, 0.00760 - 0.00751j,
+                 0.03355 - 0.02103j, 0.07474 - 0.05685j, 0.02704 - 0.01539j, -0.00088 + 0.00490j,
+                 0.00249 - 0.00592j, -0.09812 - 0.08681j]),
+        }
+        shape = MeshShape(round_mesh([(0.0, 0.25), (0.06, 0.1), (0.06, -0.1), (0.0, -0.1)]))
+        for ohms, columns in exact.items():
+            exactly = np.stack(columns, axis=1)
+            found = MeshBody(shape).fields(
+                toward(aspects), [6.0], impedance=ohms / coated_skin.ETA0)[:, 0, :2]
+            for name, use, within in (("front", aspects <= 30, 1.0), ("rest", aspects > 30, 0.6)):
+                with self.subTest(ohms=ohms, looks=name):
+                    for channel in (0, 1):
+                        self.assertAlmostEqual(
+                            level(found[use, channel]), level(exactly[use, channel]), delta=within)
+            self.assertLess(level(found - exactly) - level(exactly), -18.0)
+
+    def test_wedge_with_another_skin_on_each_face(self):
+        first, second = self.LOSSY, 0.02 + 0.5j
+        for angle in np.radians([180.0, 270.0, 300.0]):
+            looks = angle * np.array([0.1, 0.4, 0.55, 0.8, 0.95])
+            for one, two in (([first], [second]), ([1.0 / first], [1.0 / second])):
+                np.testing.assert_allclose(
+                    coated_skin.wedge_diffraction(angle, looks, one, two),
+                    coated_skin.wedge_diffraction(angle, angle - looks, two, one), atol=1e-6)
+        # A line within one skin is no edge, and one between two skins returns their difference.
+        looks = np.radians([30.0, 85.0, 120.0])
+        np.testing.assert_allclose(
+            coated_skin.CoatedEdges([np.pi], [[first], [first]]).correction(np.full(3, np.pi), looks),
+            0.0, atol=2e-3)
+        close = np.radians([90.5])
+        electric = coated_skin.wedge_diffraction(np.pi, close, [1.0 / first], [1.0 / second])
+        turned = [coated_skin.reflection(skin, 1.0)[0] for skin in (first, second)]
+        # Near the mirror direction the return grows as 1 / (distance to it).
+        self.assertAlmostEqual(
+            abs(electric.item()) * 2.0 * np.radians(0.5) / abs(turned[0] - turned[1]), 1.0, delta=0.05)
+
+    def test_a_coating_on_a_part_of_the_skin(self):
+        """A plate coated on one half, and a corner with one coated plate."""
+        half = plate((0, 0, 0), (0.25, 0, 0), (0, 0.3, 0))
+        mesh = np.concatenate([half, half + [0.25, 0.0, 0.0]])
+        across, _ = self.returned(1.0)
+        part = MeshShape(mesh, coated_area=half)
+        self.assertEqual((part.skin.tolist(), len(part.edges)), ([1, 1, 0, 0], 1))
+        metal, coated = (MeshBody(part).fields(toward([0.0]), [12.0], impedance=skin)[0, 0]
+                         for skin in (None, self.LOSSY))
+        np.testing.assert_allclose(coated[:2] / metal[:2], 0.5 * (1.0 + across), atol=0.02)
+        # The same area drawn over the whole body is the whole body.
+        looks = toward([0.0, 25.0, 60.0], 20.0)
+        np.testing.assert_array_equal(*(MeshBody(MeshShape(mesh, coated_area=area)).fields(
+            looks, [12.0], impedance=self.LOSSY) for area in (None, mesh)))
+        plates = (plate((0, 0, -0.25), (0, 0, 0.5), (0.8, 0, 0)),
+                  plate((0, 0, -0.25), (0, 0.8, 0), (0, 0, 0.5)))
+        for turn in (20.0, 45.0):
+            looks = toward([90.0], turn)
+            angles = [self.returned(side(np.radians(turn))) for side in (np.sin, np.cos)]
+            for area, returned in zip(plates, angles):
+                shape = MeshShape(np.concatenate(plates), coated_area=area)
+                metal, coated = (MeshBody(shape).fields(looks, [12.0], impedance=skin)[0, 0]
+                                 - MeshBody(shape, bounces=1).fields(looks, [12.0], impedance=skin)[0, 0]
+                                 for skin in (None, self.LOSSY))
+                np.testing.assert_allclose(coated[:2] / metal[:2], returned, atol=1e-3)
+
+    def test_a_round_body_coated_in_part_against_exact_solutions(self):
+        """VV and HH that solve_monostatic_rcs_bor gives with 120 + 150j ohm on the cone alone."""
+        aspects = np.array([0, 5, 10, 15, 20, 25, 30, 60, 85, 90, 95, 120, 165, 180], float)
+        exact = np.stack([
+            [0.00629 - 0.00693j, 0.00289 + 0.00284j, -0.00316 + 0.00662j, 0.00193 - 0.00749j,
+             0.01388 - 0.00073j, 0.00325 + 0.01358j, -0.00611 - 0.00124j, 0.01034 - 0.00923j,
+             0.06241 + 0.00111j, 0.15069 + 0.01469j, 0.05890 + 0.00646j, 0.00725 + 0.00303j,
+             0.00048 - 0.00018j, 0.00099 - 0.22757j],
+            [0.00629 - 0.00693j, 0.00598 - 0.00231j, 0.00455 + 0.00405j, 0.00296 + 0.00425j,
+             0.00369 + 0.00450j, 0.00309 + 0.00695j, -0.00118 + 0.00452j, 0.00783 - 0.01129j,
+             0.05906 + 0.01292j, 0.14605 + 0.03344j, 0.05691 + 0.01876j, -0.00677 + 0.00445j,
+             0.01259 - 0.00737j, 0.00099 - 0.22757j]], axis=1)
+        outline = [(0.0, 0.25), (0.06, 0.1), (0.06, -0.1), (0.0, -0.1)]
+        body = round_mesh(outline)
+        cone = round_mesh(outline, 90)
+        shape = MeshShape(body, coated_area=cone[cone[:, :, 2].min(axis=1) > 0.09])
+        np.testing.assert_array_equal(shape.skin, body[:, :, 2].min(axis=1) > 0.09)
+        self.assertEqual(mesh_estimate._area_warning(shape), [])
+        found = MeshBody(shape).fields(toward(aspects), [6.0], impedance=self.LOSSY)[:, 0, :2]
+        for name, use, within in (("front", aspects <= 30, 2.2), ("rest", aspects > 30, 0.3)):
+            for channel in (0, 1):
+                with self.subTest(looks=name, channel=channel):
+                    self.assertAlmostEqual(
+                        level(found[use, channel]), level(exact[use, channel]), delta=within)
+        self.assertLess(level(found - exact) - level(exact), -20.0)
+
+    def test_finds_the_coated_area_on_the_skin(self):
+        body = box((0.4, 1.0, 0.2))
+        top = body[np.isclose(body[:, :, 2].min(axis=1), 0.1)]
+        fin = box((0.002, 0.3, 0.3)) + [0.0, 0.0, 0.25]
+        layer = np.concatenate([top, (top - [0.0, 0.0, 0.0005])[:, ::-1]])
+        for name, mesh, area, count, square_meters in (
+                ("one side", body, top, 2, 0.4), ("drawn from inside", body, top[:, ::-1], 2, 0.4),
+                ("other triangles", body, plate((-0.2, -0.5, 0.1), (0.4, 0.0, 0.0), (0.0, 1.0, 0.0)), 2, 0.4),
+                ("as a thin solid", body, layer, 2, 0.4), ("the body itself", body, body[::-1], 12, 1.36),
+                ("one side of a fin", np.concatenate([body, fin]),
+                 fin[fin[:, :, 0].min(axis=1) > 0.0], 2, 0.09)):
+            with self.subTest(name):
+                shape = MeshShape(mesh, coated_area=area)
+                self.assertEqual(shape.skin.sum(), count)
+                self.assertAlmostEqual(shape.coated_area_drawn, square_meters, places=6)
+                self.assertEqual(mesh_estimate._area_warning(shape), [])
+        # The left side drawn from inside, and one drawn off the skin.
+        left, right = (body[np.isclose(body[:, :, 0].max(axis=1), -0.2)],
+                       body[np.isclose(body[:, :, 0].min(axis=1), 0.2)])
+        shape = MeshShape(body, coated_area=np.concatenate([left[:, ::-1], right]))
+        self.assertEqual((shape.skin.sum(), mesh_estimate._area_warning(shape)), (4, []))
+        shape = MeshShape(body, coated_area=np.concatenate([left - [0.01, 0.0, 0.0], right]))
+        self.assertEqual(shape.skin.sum(), 2)
+        self.assertRegex(" ".join(mesh_estimate._area_warning(shape)),
+                         r"^0\.2 m\u00b2 of the coated area do not lie on the skin of the body")
+        # Half of the side has the area of one of its two triangles, but not its outline.
+        shape = MeshShape(body, coated_area=top * [1.0, 0.5, 1.0] + [0.0, 0.25, 0.0])
+        self.assertEqual(shape.skin.sum(), 1)
+        self.assertRegex(" ".join(mesh_estimate._area_warning(shape)),
+                         r"only whole triangles are coated: 0\.05\d? m\u00b2 too much and 0\.05\d? m\u00b2 too "
+                         r"little, for an area of 0\.2 m\u00b2\. Split the skin along the border")
+        for area, text in ((top + [0.0, 0.0, 0.05], "does not lie on the skin"),
+                           (top * [0.1, 0.1, 1.0], "lies within single triangles"),
+                           (top[:0], "holds no triangles"), (top[:1] * 0.0, "holds no triangles")):
+            with self.assertRaisesRegex(ValueError, text):
+                MeshShape(body, coated_area=area)
+
+    def test_finds_the_coated_side_of_a_thin_wall(self):
+        """One side of a wall thinner than the distance at which an area still lies on the skin."""
+        turn = Rotation.from_euler("xyz", [20.0, 35.0, 50.0], degrees=True).as_matrix().T
+        inner, outer = (round_mesh([(0.0, 1.0), (radius, 1.0), (radius, -1.0), (0.0, -1.0)], 48)
+                        for radius in (0.297, 0.3))
+        side = lambda mesh: mesh[np.ptp(mesh[:, :, 2], axis=1) > 1.0]
+        duct = np.concatenate([side(outer), side(inner)[:, ::-1]])
+        coarse = [side(round_mesh([(0.0, 1.0), (radius, 1.0), (radius, -1.0), (0.0, -1.0)], 18))
+                  for radius in (0.297, 0.3)]
+        fin, layer = box((0.0015, 0.5, 0.4)), box((0.001, 0.5, 0.4)) + [0.00125, 0.0, 0.0]
+        far = np.concatenate([box((0.3, 2.0, 0.3)) - [0.0, 0.0, 0.5], fin])
+        faces = fin[np.isclose(np.abs(fin[:, :, 0].sum(axis=1)), 0.00225)]
+        right = faces[:, 0, 0] > 0.0
+        inside = np.repeat([False, True], len(side(inner)))
+        fin_side = np.concatenate([np.zeros(12, bool), fin[:, :, 0].min(axis=1) > 0.0])
+        for name, mesh, area, wanted in (
+                ("inside of a duct, by a coarse mesh", duct, coarse[0], inside),
+                ("outside of a duct, by a coarse mesh", duct, coarse[1], ~inside),
+                ("a side of a fin", far, faces[right], fin_side),
+                ("a side of a fin, from inside", far, faces[right][:, ::-1], fin_side),
+                ("a side of a fin, as a solid layer", far, layer, fin_side)):
+            with self.subTest(name):
+                shape = MeshShape(mesh @ turn, coated_area=area @ turn)
+                np.testing.assert_array_equal(shape.skin, wanted)
+                self.assertEqual(mesh_estimate._area_warning(shape), [])
+        with self.assertRaises(InterruptedError):
+            MeshShape(far, coated_area=faces, cancel_check=lambda: True)
+
+    def test_what_is_said_about_a_guided_wave(self):
+        band = np.array([2.0, 4.0, 8.0])
+        said = coated_skin.guided_wave_warning(np.array([0.01 + 0.2j, 0.02 + 0.3j, 0.8 + 0.2j]), band, 1.0)
+        self.assertIn("absorbs little at 2 to 4 GHz", said)
+        # The other kind of skin that holds a wave, seen by the electric field.
+        self.assertIn("at 2 GHz", coated_skin.guided_wave_warning(
+            np.array([0.02 - 2.0j]), band[:1], 1.0))
+        self.assertIsNone(coated_skin.guided_wave_warning(np.full(3, self.LOSSY), band, 1.0))
+
+
+class EstimateAdvice(unittest.TestCase):
+    """The angle steps and the run time that the dialog tells."""
+
+    def test_the_advised_step_follows_the_lobes(self):
+        """Averages over 60 degrees of a box 41 wavelengths long, from any first look."""
+        body, size = 2.0 * box(), (0.8, 2.0)
+        width = estimate_advice.horizontal_width(body)
+        self.assertAlmostEqual(width, np.hypot(*size), delta=0.002 * width)
+        lobe = estimate_advice.azimuth_lobe_deg(width, [3.0, 6.0])
+        self.assertAlmostEqual(lobe, np.degrees(C0 / 6e9 / (2.0 * width)), delta=1e-9)
+        estimate, finer = MeshBody(MeshShape(to_axis_frame(body)), bounces=1), 4
+
+        def error(step):
+            looks = toward(np.arange(60.0, 120.0, step / finer), 90.0)
+            power = np.abs(estimate.fields(looks, [6.0])[:, 0, :2]) ** 2
+            found = [10.0 * np.log10(power[first::finer].mean(axis=0) / power.mean(axis=0))
+                     for first in range(finer)]
+            return np.abs(found).max()
+
+        self.assertLess(error(estimate_advice.advised_step_deg(lobe)), 0.5)
+        self.assertLess(error(lobe), 0.7)
+        self.assertGreater(error(2.0 * lobe), 2.0)
+        self.assertFalse(estimate_advice.is_too_coarse(lobe, lobe))
+        self.assertTrue(estimate_advice.is_too_coarse(2.0 * lobe, lobe))
+
+    def test_the_advised_step_is_round(self):
+        for lobe in np.geomspace(0.002, 40.0, 97):
+            step = estimate_advice.advised_step_deg(lobe)
+            self.assertLessEqual(step, lobe)
+            self.assertGreaterEqual(step, 0.66 * min(5.0, lobe))
+            self.assertAlmostEqual(360.0 / step, round(360.0 / step), delta=1e-6)
+        self.assertEqual(estimate_advice.advised_step_deg(0.4), 0.4)
+
+    def test_lobes_widen_toward_straight_above(self):
+        lobe = lambda *elevations: estimate_advice.azimuth_lobe_deg(3.0, [10.0], elevations)
+        self.assertAlmostEqual(lobe(60.0), 2.0 * lobe(0.0))
+        self.assertEqual(lobe(-60.0, 0.0, 60.0), lobe(0.0))
+        self.assertEqual(lobe(90.0), np.inf)
+        self.assertEqual(estimate_advice.advised_step_deg(lobe(90.0)), 5.0)
+        # Single looks are no sweep.
+        self.assertEqual(estimate_advice.sweep_step_deg([0.0, 90.0, 180.0]), 0.0)
+        self.assertEqual(estimate_advice.sweep_step_deg([*range(0, 20, 2), 90.0]), 2.0)
+
+    def test_the_run_time(self):
+        words = estimate_advice.in_words
+        self.assertEqual([words(s) for s in (3, 32, 89, 91, 3500, 6000, 35900, 4e6)],
+                         ["a few seconds", "30 seconds", "90 seconds", "2 minutes", "58 minutes",
+                          "1.7 hours", "10 hours", "1,111 hours"])
+        shape = estimate_advice.shape_of(box())
+        self.assertGreater(estimate_advice.measured_speed(shape).seconds(400, 9), 0.0)
+        # By a clock that only the looks move. A coated one takes three times as long here.
+        now = [0.0]
+
+        def fields(directions, frequencies, impedance, **_):
+            once = 2.0 + 0.1 * len(frequencies)
+            now[0] += 0.5 * len(frequencies) + len(directions) * once * (1 if impedance is None else 3)
+
+        with mock.patch.object(mesh_estimate, "MeshBody", return_value=mock.Mock(fields=fields)), \
+                mock.patch.object(estimate_advice.time, "perf_counter", lambda: now[0]):
+            for coated, look in ((False, 2.9), (True, 8.7)):
+                speed = estimate_advice.measured_speed(shape, coated=coated)
+                self.assertAlmostEqual(speed.seconds(400, 9), 9 * 0.5 + 400 * look, places=6)
+        with self.assertRaises(InterruptedError):
+            estimate_advice.measured_speed(shape, cancel_check=lambda: True)
+        # The progress tells the time left, once it is known.
+        clock, said = iter(np.arange(0.0, 1e4, 6.0)), []
+        body = mock.Mock(fields=lambda directions, frequencies, report, **_: (
+            [report(done, 4) for done in (1, 2, 3, 4)],
+            np.zeros((len(directions), len(frequencies), 3), complex))[1],
+            most_bounces=np.array([1]), left_over=np.zeros(1))
+        with tempfile.TemporaryDirectory() as folder, mock.patch.object(
+                mesh_estimate, "MeshBody", return_value=body), mock.patch.object(
+                mesh_estimate.time, "monotonic", lambda: next(clock)):
+            write_stl(os.path.join(folder, "box.stl"), box())
+            estimate_body_from_mesh(
+                os.path.join(folder, "box.stl"), units="m", frequencies_ghz=[3.0],
+                azimuths_deg=[0.0], elevations_deg=[0.0],
+                output_grim=os.path.join(folder, "x.grim"),
+                progress_callback=lambda done, total, text: said.append(text))
+        self.assertIn("Solving, 20 seconds left", said)
+
+
+class EstimateFile(shared.BuildFiles):
+    """The written body file, and how a vehicle uses it."""
+
+    GRID = dict(frequencies_ghz=[3.0], azimuths_deg=np.arange(0.0, 360.0, 30.0),
+                elevations_deg=[-20.0, 5.0, 40.0])
+
+    def estimate(self, name="estimate.grim", mesh="box.stl", **options):
+        return estimate_body_from_mesh(self.dir / mesh, **{
+            **self.GRID, "units": "meters", "output_grim": self.dir / name, **options})
+
+    @staticmethod
+    def checks(made):
+        """What there is to check, apart from the wide steps of the grid above."""
+        return [text for text in made["warnings"] if "azimuth steps of 30" not in text]
+
+    def test_the_file_is_a_marked_body(self):
+        seen = []
+        made = self.estimate(progress_callback=lambda done, total, text: seen.append((done, total)))
+        self.assertEqual(seen, sorted(seen))
+        self.assertEqual(seen[-1], (100, 100))
+        payload = load(made["output"])
+        self.assertEqual(list(payload["polarizations"]), ["VV", "HH", "VH"])
+        record = mesh_estimate.mesh_estimate_record(payload)
+        self.assertEqual((record["mesh"], record["mesh_units"], record["triangle_count"],
+                          record["sharp_edge_count"]), ("box.stl", "meters", 12, 12))
+        self.assertTrue(mesh_estimate.estimate_is_unchanged(payload, record))
+        # Files from before bounces were counted hold one, and say so. Later ones held six.
+        self.assertEqual(mesh_estimate.what_is_counted(record), "bare metal, all bounces")
+        self.assertEqual(mesh_estimate.what_is_counted({}), "bare metal, one bounce")
+        self.assertEqual(mesh_estimate.what_is_counted({"bounces": 6}), "bare metal, up to 6 bounces")
+        self.assertIn("estimate from the mesh box.stl", str(payload["history"]))
+        self.assertIn("not a full-wave result", fields.metadata_advisories(payload)[0])
+        # At elevation 0, azimuth 90 sees the front face, +y, and azimuth 0 the right side, +x.
+        made = self.estimate("cardinal.grim", azimuths_deg=[0.0, 90.0], elevations_deg=[0.0])
+        broadside = 4.0 * np.pi * (np.array([1.0 * 0.2, 0.4 * 0.2]) * 3e9 / C0) ** 2
+        np.testing.assert_allclose(4.0 * np.pi * np.abs(
+            amplitude(load(made["output"]))[:, 0, 0, 0]) ** 2, broadside, rtol=0.15)
+        # A mesh in other units gives the same body.
+        write_stl(self.dir / "box_mm.stl", 1000.0 * box())
+        other = self.estimate("mm.grim", "box_mm.stl", units="mm")
+        np.testing.assert_allclose(amplitude(load(other["output"])), amplitude(payload), atol=1e-6)
+
+    def test_the_number_of_bounces(self):
+        """All are followed unless a number is chosen, and the file says which it was."""
+        write_stl(self.dir / "channel.stl", channel())
+        look = dict(mesh="channel.stl", azimuths_deg=[45.0], elevations_deg=[0.0])
+        fields = {}
+        for chosen, wanted, count, words in (
+                (None, None, 4, "all bounces (up to 4)"), (4, None, 4, "up to 4 bounces"),
+                (3, "After 3 bounces", 3, "up to 3 bounces"), (1, None, 1, "one bounce")):
+            with self.subTest(chosen=chosen):
+                made = self.estimate(bounces=chosen, **look)
+                payload = load(made["output"])
+                record = mesh_estimate.mesh_estimate_record(payload)
+                self.assertEqual((record["bounces"], record["all_bounces"]), (count, chosen is None))
+                self.assertIn(f"bare metal, {words}", str(payload["history"]))
+                fields[chosen] = amplitude(payload)
+                told = [text for text in made["warnings"] if "goes on to bounce again" in text]
+                self.assertEqual(len(told), 0 if wanted is None else 1)
+                if told:
+                    self.assertRegex(told[0], wanted + r", up to 100% .*Automatic bounces follow it\.")
+        np.testing.assert_array_equal(fields[None], fields[4])
+        # The few rays that never leave end at the most that are followed.
+        with mock.patch.object(mesh_estimate, "MAX_BOUNCES", 3):
+            made = self.estimate(**look)
+        np.testing.assert_array_equal(amplitude(load(made["output"])), fields[3])
+        self.assertIn("After 3 bounces", " ".join(made["warnings"]))
+        self.assertNotIn("Automatic", " ".join(made["warnings"]))
+        self.assertIn("up to 3 bounces", str(load(made["output"])["history"]))
+        for bad in (0, 51, 2.5, True):
+            with self.subTest(bad=bad), self.assertRaisesRegex(ValueError, "whole number from 1 to 50"):
+                self.estimate(bounces=bad)
+
+    def test_warnings_and_refusals(self):
+        (wide,) = self.estimate()["warnings"]
+        self.assertRegex(wide, r"steps of 30\u00b0 are too coarse for this body at 3 GHz.*steps of 2.5\u00b0")
+        self.assertEqual(self.estimate(azimuths_deg=[0.0, 30.0, 60.0])["warnings"], [])
+        self.assertEqual(self.estimate(azimuths_deg=np.arange(0.0, 30.0, 2.5))["warnings"], [])
+        said = " ".join(self.estimate(frequencies_ghz=[1.0])["warnings"])
+        self.assertIn("only 3.3 wavelengths long at 1 GHz", said)
+        write_stl(self.dir / "open.stl", box()[:-1])
+        self.assertIn("The mesh has holes", " ".join(self.estimate(mesh="open.stl")["warnings"]))
+        write_stl(self.dir / "in.stl", box()[:-1, ::-1])
+        self.assertIn("Turn on Flip mesh normals", " ".join(self.estimate(mesh="in.stl")["warnings"]))
+        write_stl(self.dir / "round.stl", round_mesh(
+            [(0.0, 0.5), (0.2, 0.499), (0.2, -0.499), (0.0, -0.5)], 16) @ CAD2AXIS)
+        self.assertRegex(" ".join(self.estimate(mesh="round.stl", frequencies_ghz=[12.0])["warnings"]),
+                         r"too coarse for 12 GHz.*good to about 4\.\d GHz")
+        for changed, text in ((dict(units=""), "units"), (dict(frequencies_ghz=[]), "frequencies"),
+                              (dict(frequencies_ghz=[3.0, 2.0]), "low to high"),
+                              (dict(azimuths_deg=[]), "AZIMUTHS")):
+            with self.subTest(changed), self.assertRaisesRegex(ValueError, text):
+                self.estimate("refused.grim", **changed)
+        self.assertFalse((self.dir / "refused.grim").exists())
+
+    def test_a_coated_body(self):
+        table = self.dir / "ram.csv"
+        table.write_text("Frequency (GHz),Resistance (ohm),Reactance (ohm)\n2,100,140\n4,140,160\n")
+        made = self.estimate("coated.grim", coating=table, elevations_deg=[0.0])
+        self.assertEqual(self.checks(made), [])
+        payload = load(made["output"])
+        record = mesh_estimate.mesh_estimate_record(payload)
+        self.assertEqual((record["coating"], len(record["coating_sha256"])), ("ram.csv", 64))
+        self.assertEqual(record["limits"], mesh_estimate.LIMITS)
+        words = "metal coated as in ram.csv, all bounces"
+        self.assertIn(words, str(payload["history"]))
+        self.assertIn(words, fields.metadata_advisories(payload)[0])
+        # Straight on, all but the edges returns what the impedance halfway between the rows gives.
+        bare = amplitude(load(self.estimate("bare.grim", elevations_deg=[0.0])["output"]))
+        z = (120.0 + 150.0j) / coated_skin.ETA0
+        np.testing.assert_allclose(
+            amplitude(payload)[[0, 3], 0, 0, :2] / bare[[0, 3], 0, 0, :2], (1 - z) / (1 + z), atol=0.08)
+        plan = self.plan(made["output"])
+        self.assertIn(words + ". The vehicle is an estimate too.", " ".join(plan.validation_warnings))
+        # A coating that holds a wave is named, with the frequencies.
+        table.write_text("frequency_hz,resistance_ohm,reactance_ohm\n2e9,0.5,60\n4e9,1,90\n")
+        self.assertIn("The coating absorbs little at 3 GHz", " ".join(
+            self.estimate("thin.grim", coating=table)["warnings"]))
+        for frequencies, text in (([1.0, 3.0], "covers 2 to 4 GHz. The estimate needs 1 to 3 GHz"),
+                                  ([5.0], "covers 2 to 4 GHz. The estimate needs 5 to 5 GHz")):
+            with self.assertRaisesRegex(ValueError, text):
+                self.estimate("refused.grim", coating=table, frequencies_ghz=frequencies)
+        table.write_text("frequency_hz,eps_real,eps_imag,mu_real,mu_imag\n3e9,4,0,1,0\n")
+        with self.assertRaisesRegex(ValueError, "resistance_ohm"):
+            self.estimate("refused.grim", coating=table)
+        self.assertFalse((self.dir / "refused.grim").exists())
+
+    def test_a_body_that_is_coated_in_part(self):
+        table, area = self.dir / "ram.csv", self.dir / "nose.stl"
+        table.write_text("frequency_hz,resistance_ohm,reactance_ohm\n3e9,120,150\n")
+        body = box()
+        write_stl(self.dir / "box_mm.stl", 1000.0 * body)
+        write_stl(area, 1000.0 * body[np.isclose(body[:, :, 1].min(axis=1), 0.5)])
+        options = dict(mesh="box_mm.stl", units="mm", coating=table, elevations_deg=[0.0])
+        made = self.estimate("part.grim", coated_area=area, **options)
+        self.assertEqual(self.checks(made), [])
+        payload = load(made["output"])
+        record = mesh_estimate.mesh_estimate_record(payload)
+        self.assertEqual((record["coated_area"], len(record["coated_area_sha256"]),
+                          record["coated_share"]), ("nose.stl", 64, round(0.08 / 1.36, 6)))
+        self.assertEqual(record["sharp_edge_count"], 12)
+        self.assertIn("on the coated area only", record["model_scope"])
+        self.assertEqual(record["limits"],
+                         f"{mesh_estimate.LIMITS} {mesh_estimate.LIMITS_IN_PART}")
+        words = ("bare metal, coated as in ram.csv on the area of nose.stl (5.88% of the skin), "
+                 "all bounces")
+        self.assertIn(words, str(payload["history"]))
+        self.assertIn(words, " ".join(self.plan(made["output"]).validation_warnings))
+        # Nose and tail return as those of a coated and of a bare body. The edges of the nose
+        # have a coating on one of their faces only.
+        whole = amplitude(load(self.estimate("whole.grim", **options)["output"]))
+        bare = amplitude(load(self.estimate("bare.grim", **{**options, "coating": None})["output"]))
+        part = amplitude(payload)
+        for look, like, other in ((3, whole, bare), (9, bare, whole)):
+            near, far = (np.abs(part - body)[look, 0, 0, :2].max() for body in (like, other))
+            self.assertLess(near, 0.25 * far)
+        share, size, said, _skin, coated = mesh_estimate.coated_share(self.dir / "box_mm.stl", area, "mm")
+        self.assertEqual(coated.sum(), 2)
+        self.assertEqual((round(share, 6), round(size, 6), said), (record["coated_share"], 0.08, []))
+        with self.assertRaisesRegex(ValueError, "A coated area needs a coating"):
+            self.estimate("refused.grim", coated_area=area, **{**options, "coating": None})
+        write_stl(area, body[:2])
+        with self.assertRaisesRegex(ValueError, "same units and at the same place"):
+            self.estimate("refused.grim", coated_area=area, **options)
+        self.assertFalse((self.dir / "refused.grim").exists())
+
+    def test_a_material_for_each_block(self):
+        ram, foam, area = self.dir / "ram.csv", self.dir / "foam.csv", self.dir / "nose.stl"
+        ram.write_text("frequency_hz,resistance_ohm,reactance_ohm\n3e9,120,150\n")
+        foam.write_text("frequency_hz,resistance_ohm,reactance_ohm\n3e9,60,-200\n")
+        # The box of the other tests, in mm: its nose, its tail and the rest.
+        nodes = 1000.0 * (CORNERS - 0.5) * [0.4, 1.0, 0.2]
+        write_exodus(self.dir / "box.exo", nodes, [
+            (1, "SHELL4", QUADS[[0, 2, 4]]), (2, "SHELL4", QUADS[[3]]), (3, "SHELL4", QUADS[[1]]),
+            (4, "TRISHELL3", TOP)], ["sides", "nose", "tail", "roof"])
+        write_stl(self.dir / "box_mm.stl", 1000.0 * box())
+        write_stl(area, 1000.0 * box()[np.isclose(box()[:, :, 1].min(axis=1), 0.5)])
+        options = dict(units="mm", elevations_deg=[0.0])
+
+        def by_block(name, **files):
+            return self.estimate(name, mesh="box.exo", block_coatings={
+                block: files.get(block) for block in ("sides", "nose", "tail", "roof")}, **options)
+
+        def by_mesh(name, **files):
+            return amplitude(load(self.estimate(name, mesh="box_mm.stl", **files, **options)["output"]))
+
+        def assert_same(made, wanted):
+            # The two meshes list their faces in another order, which moves the edge table a bit.
+            np.testing.assert_allclose(amplitude(load(made["output"])), wanted,
+                                       atol=5e-4 * np.abs(wanted).max())
+
+        whole, part, bare = (by_mesh("w.grim", coating=ram), by_mesh("p.grim", coating=ram, coated_area=area),
+                             by_mesh("b.grim"))
+        cases = {"one": (dict(nose=ram), part, "bare metal, coated as in ram.csv on nose (5.88% of the skin)"),
+                 "all": (dict.fromkeys(("sides", "nose", "tail", "roof"), ram), whole,
+                         "metal coated as in ram.csv"),
+                 "none": ({}, bare, "bare metal")}
+        for name, (files, wanted, words) in cases.items():
+            with self.subTest(name):
+                made = by_block(f"{name}.grim", **files)
+                assert_same(made, wanted)
+                self.assertIn(f" {words}, all bounces", str(load(made["output"])["history"]))
+
+        # Two materials: nose-on returns what the one does, tail-on what the other does.
+        made = by_block("two.grim", nose=ram, tail=foam, sides=foam)
+        self.assertEqual(self.checks(made), [])
+        payload = load(made["output"])
+        record = mesh_estimate.mesh_estimate_record(payload)
+        self.assertEqual([(b["name"], b["coating"], len(b["coating_sha256"] or "")) for b in record["blocks"]],
+                         [("sides", "foam.csv", 64), ("nose", "ram.csv", 64), ("tail", "foam.csv", 64),
+                          ("roof", None, 0)])
+        self.assertEqual(record["coated_share"], round(0.96 / 1.36, 6))
+        words = "bare metal, coated as in foam.csv on sides, tail and as in ram.csv on nose ("
+        self.assertIn(words, " ".join(self.plan(made["output"], surface_mesh=str(self.dir / "box.exo"),
+                                                surface_units="mm").validation_warnings))
+        two, other = amplitude(payload), by_mesh("f.grim", coating=foam)
+        for look, like, unlike in ((3, whole, other), (9, other, whole)):
+            near, far = (np.abs(two - body)[look, 0, 0, :2].max() for body in (like, unlike))
+            self.assertLess(near, 0.25 * far)
+
+        # A coating that holds a wave is named by its file.
+        foam.write_text("frequency_hz,resistance_ohm,reactance_ohm\n3e9,0.5,60\n")
+        self.assertIn("The coating foam.csv absorbs little at 3 GHz",
+                      " ".join(by_block("thin.grim", nose=ram, sides=foam)["warnings"]))
+        for text, files in (("has no block fin. Its blocks are sides, nose, tail, roof", dict(fin=None)),
+                            ("has a block without a material: tail, roof", dict(sides=None, nose=ram))):
+            with self.subTest(text), self.assertRaisesRegex(ValueError, text):
+                self.estimate("refused.grim", mesh="box.exo", block_coatings={
+                    **({} if "without" in text else dict(sides=ram, nose=ram, tail=ram, roof=ram)), **files},
+                    **options)
+        with self.assertRaisesRegex(ValueError, "for the body or one for each block, not both"):
+            self.estimate("refused.grim", mesh="box.exo", coating=ram, block_coatings={"nose": ram}, **options)
+        with self.assertRaisesRegex(ValueError, "box_mm.stl holds no blocks"):
+            self.estimate("refused.grim", mesh="box_mm.stl", block_coatings={"nose": ram}, **options)
+        self.assertFalse((self.dir / "refused.grim").exists())
+
+    def test_cancel_while_the_body_is_prepared(self):
+        shape = MeshShape(np.concatenate([box((0.4, 1.0, 0.4)), slab(0.1, 0.7, 0.3, 0.02)]))
+        with self.assertRaises(InterruptedError):
+            MeshBody(shape, cancel_check=lambda: True)
+
+    def test_a_finished_run_is_never_lost(self):
+        """What keeps the file from being saved is said before the run, or the result kept."""
+        for output, wanted in ((self.dir / "gone" / "a.grim", "No file can be saved in"),
+                               (self.dir / "folder.grim", "is a folder")):
+            (self.dir / "folder.grim").mkdir(exist_ok=True)
+            seen = []
+            with self.assertRaisesRegex(ValueError, wanted):
+                self.estimate(output_grim=output, progress_callback=lambda *each: seen.append(each))
+            self.assertEqual(seen, [])
+        usual = self.estimate("usual.grim")
+        self.assertEqual((usual["output"], usual["saved_elsewhere"]), (str(self.dir / "usual.grim"), ""))
+        old, replace, make = self.dir / "old.grim", os.replace, tempfile.mkstemp
+        old.write_text("precious")
+        (self.dir / "old_2.grim").write_text("another")
+
+        def held(source, target):
+            if Path(target) == old:
+                raise PermissionError(13, "in use")
+            replace(source, target)
+
+        def full(*options, prefix=None, dir=None, **more):
+            # SciPy makes such files as well on Windows, with a prefix of bytes.
+            if str(prefix).startswith(".old.") and Path(dir) == self.dir:
+                raise OSError(28, "No space left on device")
+            return make(*options, prefix=prefix, dir=dir, **more)
+
+        (self.dir / "temporary").mkdir()
+        for name, change, kept, why in (
+                ("replace", held, self.dir / "old_3.grim", "old.grim could not be replaced (in use)."),
+                ("mkstemp", full, self.dir / "temporary" / "old_2.grim",
+                 f"The result could not be saved in {self.dir} (No space left on device).")):
+            with self.subTest(name), mock.patch.object(
+                    os if name == "replace" else tempfile, name, change), mock.patch.object(
+                    tempfile, "gettempdir", return_value=str(self.dir / "temporary")):
+                made = self.estimate("old.grim")
+                self.assertEqual((made["output"], made["saved_elsewhere"]), (str(kept), why))
+                np.testing.assert_array_equal(load(kept)["rcs_power"], load(usual["output"])["rcs_power"])
+        self.assertEqual(old.read_text(), "precious")
+        self.assertEqual([file.name for file in self.dir.rglob(".*")], [])
+
+    def test_one_surface_in_two_blocks_needs_one_material(self):
+        """Also where each block has nodes of its own. Their order must not decide."""
+        ram, nodes = self.dir / "ram.csv", (CORNERS - 0.5) * [0.4, 1.0, 0.2]
+        ram.write_text("frequency_hz,resistance_ohm,reactance_ohm\n1e9,100,140\n9e9,140,160\n")
+        top = np.array([[4, 5, 6, 7]])
+        cells = {"hull": np.array([*QUADS]), "roof": top, "patch": top + 8, "turned": top[:, ::-1] + 8}
+        for names in (("hull", "roof", "patch"), ("patch", "hull", "roof")):
+            write_exodus(self.dir / "twice.exo", np.concatenate([nodes, nodes]), [
+                (number, "SHELL4", cells[name]) for number, name in enumerate(names, 1)], list(names))
+            coated = {name: str(ram) if name == "patch" else None for name in names}
+            with self.assertRaisesRegex(ValueError, "blocks (roof and patch|patch and roof) hold the same surface"):
+                self.estimate(mesh="twice.exo", block_coatings=coated)
+            # With one material it is one skin, as when it is drawn twice in one block.
+            made = self.estimate("same.grim", mesh="twice.exo", block_coatings=dict.fromkeys(names))
+            plain = self.estimate("plain.grim")
+            np.testing.assert_allclose(load(made["output"])["rcs_power"], load(plain["output"])["rcs_power"],
+                                       rtol=1e-6, atol=1e-7)
+        # The two sides of a sheet are two surfaces.
+        write_exodus(self.dir / "sheet.exo", np.concatenate([nodes, nodes]), [
+            (1, "SHELL4", cells["roof"]), (2, "SHELL4", cells["turned"])], ["up", "down"])
+        self.estimate("sheet.grim", mesh="sheet.exo", block_coatings={"up": str(ram), "down": None})
+
+    def test_cancel_keeps_the_old_file(self):
+        made = self.estimate()
+        before = (self.dir / "estimate.grim").read_bytes()
+        steps = []
+        with self.assertRaises(InterruptedError):
+            self.estimate(azimuths_deg=np.arange(0.0, 360.0, 2.0), cancel_check=lambda: len(steps) > 4,
+                          progress_callback=lambda done, total, text: steps.append(done))
+        self.assertEqual((self.dir / "estimate.grim").read_bytes(), before)
+        self.assertEqual(made["output"], str(self.dir / "estimate.grim"))
+        self.assertEqual([path.name for path in self.dir.glob(".*")], [])
+        # Many frequencies do not delay it: it is asked for at each one of a look.
+        asked = []
+        body = MeshBody(MeshShape(box()), bounces=1)
+        with self.assertRaises(InterruptedError):
+            body.fields(toward(45.0), np.linspace(1.0, 3.0, 200), workers=1,
+                        cancel_check=lambda: asked.append(1) or len(asked) > 20)
+        self.assertEqual(len(asked), 21)
+
+    def test_a_mesh_with_triangles_that_have_no_area(self):
+        a, b, c = box()[0]
+        middle = 0.5 * (a + b)
+        write_stl(self.dir / "cad.stl", np.concatenate(
+            [box()[1:], [[a, middle, c], [middle, b, c], [a, b, middle], [a, b, b]]]))
+        body = self.estimate(mesh="cad.stl")
+        self.assertEqual(self.checks(body), [])
+        plan = self.plan(body["output"], surface_mesh=str(self.dir / "cad.stl"))
+        self.assertFalse([text for text in plan.validation_warnings if "boundary" in text])
+        other = self.plan(self.estimate("plain.grim")["output"], "other.grim")
+        np.testing.assert_allclose(amplitude(self.features(plan)), amplitude(self.features(other)),
+                                   atol=1e-9)
+
+    def test_a_vehicle_on_an_estimated_body(self):
+        body = self.estimate()["output"]
+        plan = self.plan(body)
+        said = " ".join(plan.validation_warnings)
+        self.assertIn("is a physical-optics estimate from the mesh box.stl", said)
+        self.assertIn(mesh_estimate.LIMITS, said)
+        self.assertNotIn("is taken as the nose", said)
+        self.assertNotIn("Nothing in the files states it", said)
+        workflow.execute_feature_assembly(plan)
+        built = load(plan.output_path)
+        self.assertEqual(mesh_estimate.mesh_estimate_record(built)["mesh"], "box.stl")
+        self.assertIn("not a full-wave result", " ".join(fields.metadata_advisories(built)))
+        with self.assertRaisesRegex(ValueError, "has the nose at azimuth 90"):
+            self.plan(body, nose_azimuth_deg=0.0)
+        with self.assertRaisesRegex(ValueError, "estimated with its mesh in meters"):
+            self.plan(body, surface_units="mm")
+
+        def shifted(payload):
+            payload["azimuths"] = payload["azimuths"] + 30.0
+        moved = self.rewrite(body, "moved.grim", shifted)
+        self.assertIn("azimuth 90 is taken as the nose",
+                      " ".join(self.plan(moved).validation_warnings))
+        write_stl(self.dir / "wider.stl", box((0.41, 1.0, 0.2)))
+        self.assertIn("estimated from another mesh (box.stl) than wider.stl", " ".join(
+            self.plan(body, surface_mesh=str(self.dir / "wider.stl"),
+                      line_locations_csv=None, line_datasets={}).validation_warnings))
+
+    def test_azimuth_counts_in_the_axes_of_the_mesh(self):
+        """As phi from +x with the theta and phi vectors of any solver that is run on the mesh."""
+        # A wing on the right only. The file rounds its corners.
+        write_stl(self.dir / "winged.stl", np.concatenate([box(), slab(0.2, 0.6, 0.12, 0.016)]))
+        body = read_surface_mesh(self.dir / "winged.stl")
+        looks = np.arange(-180.0, 180.0, 15.0)
+        phi = self.estimate("phi.grim", "winged.stl", azimuths_deg=looks)
+        same = amplitude(load(phi["output"]))
+        self.assertEqual(mesh_estimate.nose_azimuth_of(load(phi["output"])), 90.0)
+        az, theta = np.radians(looks), np.pi / 2 - np.radians(self.GRID["elevations_deg"][0])
+        sin, cos, one = np.sin(az), np.cos(az), np.ones(len(az))
+        along = np.stack([np.sin(theta) * cos, np.sin(theta) * sin, np.cos(theta) * one], 1)
+        table = np.stack([np.stack([np.cos(theta) * cos, np.cos(theta) * sin, -np.sin(theta) * one], 1),
+                          np.stack([-sin, cos, 0.0 * one], 1)], 1)       # theta and phi vectors
+        own = np.stack(fields._pol_unit_vectors(to_axis_frame(along)), 1) @ CAD2AXIS
+        field = MeshBody(MeshShape(to_axis_frame(body))).fields(to_axis_frame(along), [3.0])[:, 0]
+        turn = np.einsum("npk,nik->npi", table, own)
+        field = turn @ field[:, [[0, 2], [2, 1]]] @ np.swapaxes(turn, 1, 2)
+        for channel, wanted in enumerate((field[:, 0, 0], field[:, 1, 1], field[:, 0, 1])):
+            np.testing.assert_allclose(same[:, 0, 0, channel], wanted, atol=2e-6 * np.abs(field).max())
+        # Files from before counted from the nose. They say so, and are read that way.
+        with mock.patch.object(mesh_estimate, "NOSE_AZIMUTH_DEG", 0.0):
+            ahead = self.estimate("ahead.grim", "winged.stl", azimuths_deg=looks - 90.0)
+        self.assertEqual(mesh_estimate.nose_azimuth_of(load(ahead["output"])), 0.0)
+        np.testing.assert_allclose(same, amplitude(load(ahead["output"])), atol=1e-6 * np.abs(same).max())
+        # Assembly reads where the nose is, and places the parts there.
+        options = dict(surface_mesh=str(self.dir / "winged.stl"))
+        plan = self.plan(phi["output"], "phi_vehicle.grim", **options)
+        self.assertEqual(plan.radar_grid["axis_az_deg"], 90.0)
+        self.assertNotIn("taken as the nose", " ".join(plan.validation_warnings))
+        other = self.plan(ahead["output"], "ahead_vehicle.grim", **options)
+        field = amplitude(self.features(plan))
+        self.assertGreater(np.abs(field).max(), 0.0)
+        np.testing.assert_allclose(field, amplitude(self.features(other)), atol=1e-6 * np.abs(field).max())
+        with self.assertRaisesRegex(ValueError, "has the nose at azimuth 90. Leave"):
+            self.plan(phi["output"], nose_azimuth_deg=0.0, **options)
+
+        # A file that was changed since keeps its nose, and says that this rests on the record.
+        def cropped(payload):
+            for key in [key for key, value in payload.items() if value.ndim == 4]:
+                payload[key] = payload[key][:12]
+            payload["azimuths"] = payload["azimuths"][:12]
+        part = self.rewrite(phi["output"], "part.grim", cropped)
+        plan = self.plan(part, "part_vehicle.grim", **options)
+        self.assertEqual(plan.radar_grid["axis_az_deg"], 90.0)
+        said = " ".join(plan.validation_warnings)
+        self.assertIn("azimuth 90 is taken as the nose", said)
+        self.assertIn("The PO solver wrote it so, but the file was changed since", said)
+        stated = self.plan(part, "part_vehicle.grim", nose_azimuth_deg=90.0, **options)
+        self.assertNotIn("taken as the nose", " ".join(stated.validation_warnings))
+        self.assertEqual(self.plan(part, nose_azimuth_deg=0.0, **options).radar_grid["axis_az_deg"], 0.0)
+        # What moves the azimuths in Plotting keeps the record, but not the contract on the angles.
+        part = self.rewrite(part, "moved.grim", lambda payload: payload.pop("assembly_angular_coordinate_contract"))
+        plan = self.plan(part, "part_vehicle.grim", **options)
+        self.assertEqual(plan.radar_grid["axis_az_deg"], 0.0)
+        self.assertIn("azimuth 0 is taken as the nose (CAD +y), with azimuth increasing toward the left side. "
+                      "The file does not state this.", " ".join(plan.validation_warnings))
+        part = self.dir / "part.grim"
+        # A shift there and back drops the contract too, but the looks are those that were solved.
+        back = self.rewrite(phi["output"], "back.grim",
+                            lambda payload: payload.pop("assembly_angular_coordinate_contract"))
+        plan = self.plan(back, "back_vehicle.grim", **options)
+        self.assertEqual(plan.radar_grid["axis_az_deg"], 90.0)
+        self.assertNotIn("taken as the nose", " ".join(plan.validation_warnings))
+        self.plan(back, "back_vehicle.grim", nose_azimuth_deg=90.0, **options)
+        with self.assertRaisesRegex(ValueError, "has the nose at azimuth 90. Leave"):
+            self.plan(back, nose_azimuth_deg=0.0, **options)
+
+        # Line Expansion adds its sections by the same rules, and Assembly goes on from there.
+        def expanded(base, output, **attitude):
+            section = dict(geometry="wing.geo", root=(0.2, 0.0, 0.0), tip=(0.6, 0.0, 0.0),
+                           normal=(0, 0, 1))
+            made = expand_wing_sections.expand_wing_sections(
+                [section], body_grim=str(base), output_grim=str(self.dir / output), base_dir=self.dir,
+                coordinate_units="meters", geometry_units="meters", section_angle_step_deg=None, **attitude)
+            return amplitude(load(made["output"])) - amplitude(load(base)), " ".join(made["warnings"])
+        added, said = expanded(phi["output"], "phi_wing.grim")
+        self.assertNotIn("assumption", said)
+        self.assertGreater(np.abs(added).max(), 0.0)
+        np.testing.assert_allclose(added, expanded(ahead["output"], "ahead_wing.grim")[0],
+                                   atol=1e-6 * np.abs(added).max())
+        with self.assertRaisesRegex(ValueError, "declares body attitude axis_az_deg=90"):
+            expanded(phi["output"], "wrong.grim", axis_az_deg=0.0)
+        cut, said = expanded(part, "part_wing.grim")
+        self.assertIn("assumption for axis_az_deg=90", said)
+        np.testing.assert_allclose(cut, added[:12], atol=1e-6 * np.abs(added).max())
+        expanded(part, "part_ahead.grim", axis_az_deg=0.0)
+        for name, nose in (("phi_wing.grim", 90.0), ("part_wing.grim", 90.0), ("part_ahead.grim", 0.0)):
+            self.assertEqual(self.plan(self.dir / name, **options).radar_grid["axis_az_deg"], nose)
+
+    def test_a_wing_in_the_mesh_of_the_estimate_is_refused(self):
+        options = dict(line_locations_csv=None, line_datasets={},
+                       wings=[self.wing(root=(0.2, 0.0, 0.0), tip=(0.6, 0.0, 0.0))])
+        write_stl(self.dir / "winged.stl", np.concatenate([box(), slab(0.2, 0.6, 0.12, 0.016)]))
+        winged = self.estimate("winged.grim", "winged.stl")["output"]
+        for shadow in (True, False):
+            with self.assertRaisesRegex(ValueError, "'main' is already in the mesh .* count twice"):
+                self.plan(winged, surface_mesh=str(self.dir / "winged.stl"), shadow=shadow, **options)
+        unseen = self.plan(winged, surface_mesh=None, surface_units=None, shadow=False, **options)
+        self.assertIn("not noticed and counts twice", " ".join(unseen.validation_warnings))
+        # Without it in the mesh, the wing part stands in for the wing of the estimate.
+        plan = self.plan(self.estimate("bare.grim")["output"], **options)
+        workflow.execute_feature_assembly(plan)
+        self.assertAlmostEqual(level(amplitude(load(plan.output_path))[..., :2]),
+                               level(amplitude(load(winged))[..., :2]), delta=1.5)
+
+
+if __name__ == "__main__":
+    unittest.main()

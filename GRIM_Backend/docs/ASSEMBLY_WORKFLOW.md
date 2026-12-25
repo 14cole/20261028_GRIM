@@ -63,7 +63,8 @@ frequencies and angles are the ones the vehicle gets.
 | Input | What happens |
 | --- | --- |
 | BoR response with an embedded profile | Uses the embedded geometry for preview and placement checks. No separate mesh selection is required. |
-| Normal coherent 3-D GRIM response | Uses its existing frequency and angle grid. Choose the matching STL/facet mesh when there are points or lines to check against the skin, or when the body should hide parts behind it. |
+| Normal coherent 3-D GRIM response | Uses its existing frequency and angle grid. Choose the matching surface mesh when there are points or lines to check against the skin, or when the body should hide parts behind it. |
+| No response yet, but a surface mesh | The [PO Solver tab](PO_SOLVER.md) makes one; see below. |
 | Body without other parts | Builds the body alone, as a baseline. |
 | No body, only wings | Enter the frequencies and angles under **Checks and options**. |
 
@@ -75,6 +76,7 @@ left side.
 | Body data | Nose azimuth |
 | --- | --- |
 | BoR response with an embedded profile | Leave blank; the file records it. |
+| Result of the PO Solver tab | Leave blank; the file records it. |
 | Azimuth 0 is at the nose (GRIM and GHOST grids) | 0, or blank |
 | SENTRi, CST, or another theta/phi solver run in the CAD axes | 90, because phi starts at CAD +x |
 
@@ -92,12 +94,32 @@ opposite directions are matched before they are added. VH and HV change sign; VV
 and HH do not. A file that declares no basis is used as stored. A body with VV and
 HH only can take wings; points and lines need VH or HV as well.
 
+A surface mesh can be an STL file, a facet file (`.facet`, `.fac`) or an Exodus file
+(`.exo`, `.e`, `.g`, `.gen`), such as Coreform Cubit exports. The
+[PO solver guide](PO_SOLVER.md) says how to export one.
+
 Mesh units are independent of placement units. A surface mesh supplies geometry;
 it is not a replacement for the body's electromagnetic response. Existing
 metadata, registration, and optional strict-library validation remain active.
 
+Pieces of the mesh that are drawn inside out, such as a mirrored wing in a CAD export,
+are turned the right way for the checks, and a note for the record says so. Only a mesh
+with holes cannot tell which side is out: if a build refuses its normals, turn on **Flip
+mesh normals** under **More options**.
+
 **The body hides parts behind it** leaves out a point, line or wing where the body
 blocks the view. It is switched on when a mesh or a BoR body is chosen.
+
+### A body from the PO solver
+
+Assembly puts files together; it solves nothing itself. When no solver has run the body yet,
+the [PO Solver tab](PO_SOLVER.md) makes its response from the surface mesh. **Use as the body
+in Assembly** there brings the response, the mesh and its units here at once. The body is
+marked as an estimate in the parts list, in the results, and in every vehicle built from it.
+
+A wing, fin or store that the solved mesh contains is part of that response. Adding that wing
+as a part as well would count it twice, so the build stops and says so. To use its 2-D
+sections instead, solve the body from a mesh without the wing.
 
 ## Wings and fins
 
@@ -119,6 +141,11 @@ and wings do not hide other parts. Seen exactly along its span, a wing can stand
 from the looks beside it by many dB. That look is weak, and the real tip, which is
 left out, decides it.
 
+Aircraft meshes often hold the wings already. A wing part placed there is not hidden
+by its own surface in the mesh, while the fuselage and the tail still hide it. The
+build lists such a wing among the things to check, because it counts twice if the body
+response was solved with the wing on.
+
 There is no angle step to choose. A section's response can only turn so fast with
 angle, by its size and the frequency, so Assembly solves just enough looks to
 follow it everywhere. A step stored in an older vehicle file is not used.
@@ -133,6 +160,27 @@ Under **More options**:
   degrees for 15. The build warns beyond that.
 
 Solved sections are kept while GRIM is open, so building again is quicker.
+
+## Points and lines on both sides
+
+Place the points or lines of one side, then tick **Also on the other side** on the
+part's page. Each gets its mirror image, x → −x, and the list and the 3-D view show
+both. The response is mirrored as well: a feature that opens forward and to the right
+opens forward and to the left on the other side.
+
+Nothing counts twice. A feature on the center line is its own mirror image and stays
+one, and so does a hatch that is the same on both sides of it. Where the CSV already
+holds the other side, nothing is added.
+
+- The body must be the same on both sides: a mirror image is checked like any other
+  placement, so the build stops if it is off the skin.
+- Leaving out a placement leaves out its mirror image too.
+- A line that crosses the center line without being the same on both sides would lie
+  over its own mirror image. The build stops and names it. Split it at the center.
+- A feature less than 5 mm from the center line, but not on it, counts on each side.
+  The build asks about it.
+- If the CSV holds both sides, but a mirror image misses its partner by up to 10 mm, both
+  count. The build asks about it. Untick **Also on the other side** if both sides are there.
 
 ## Point features
 
@@ -217,6 +265,13 @@ frequency × cos(slant) instead.
   to 60 degrees. The build warns when the file runs out.
 - It is off by default, because response files do not say whether a feature is bare
   metal. The build warns when it would matter and estimates the error.
+
+A line response counts in full at every angle above the skin. Behind **Response model**,
+**Fade toward edge-on** weakens it when it is seen less than that angle above the skin.
+It is 0, meaning none, unless you set it: exact solutions of grooves keep their
+strength down to a few degrees. Earlier versions faded over 10 degrees without saying
+so, which made such grooves 10 to 18 dB too weak. A vehicle saved then keeps its fade,
+and the build says where it matters. Set it to 0 to use the response as supplied.
 
 Between stored cut angles a line response is interpolated linearly too. Validation
 makes the same check as for point responses, over the cut angles the lines use, and

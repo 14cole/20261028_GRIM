@@ -23,6 +23,12 @@ from ghost_backend.assembly.workload import (
     warnings_require_workload_acknowledgement,
     workload_review_warning,
 )
+from ghost_backend.assembly.mirrored_placements import (
+    ids_without_image,
+    image_questions,
+    mirrored_point_pattern,
+    with_images,
+)
 from ghost_backend.assembly.fields import (
     ASSEMBLY_RADAR_ANGULAR_CONTRACT,
     POINT_PATTERN_FRAME_CONVENTION,
@@ -69,6 +75,8 @@ from ghost_backend.assembly.line_expansion import (
     C0,
     EDGE_ON,
     GRAZING_TAPER_DEG,
+    LEGACY_GRAZING_TAPER_DEG,
+    line_fade_advisory,
     PSI_HH_DEG,
     PSI_VV_DEG,
     constant_normal_piece_length,
@@ -79,7 +87,7 @@ from ghost_backend.assembly.line_expansion import (
 from ghost_backend.io.naming import parse_variation
 from ghost_backend.geometry.line_visibility import skin_height_along_pieces
 from ghost_backend.geometry.occlusion import Occluder
-from ghost_backend.geometry.surface import TriangleSurface, read_surface_mesh
+from ghost_backend.geometry.surface import TriangleSurface, is_surface_file, read_surface_mesh
 from ghost_backend.execution.provenance import sha256_file
 
 
@@ -131,6 +139,9 @@ LEGACY_LINE_PHASE_CALIBRATION_SCHEMA = "ghost.line-phase-calibration.v1"
 SURFACE_BINDING_SCHEMA = "ghost.assembly-surface-binding.v1"
 SURFACE_FRAME_CONVENTION = "CAD:+y=nose;+x=right;+z=up"
 _OUTWARD_ALIGNMENT_EPS = 1.0e-12
+_FACES_INWARD = (
+    " If the mesh has holes and its triangles face inward there, turn on Flip mesh normals."
+)
 
 PathValue = Union[str, os.PathLike]
 
@@ -217,6 +228,9 @@ class FeatureDatasetRequirements:
 
     point_instances: 'tuple[tuple[str, str], ...]' = ()
     line_instances: 'tuple[tuple[str, str, int], ...]' = ()
+    # The placements whose mirror image (x to -x) the CSV does not hold itself.
+    points_without_image: 'tuple[str, ...]' = ()
+    lines_without_image: 'tuple[str, ...]' = ()
 
 
 @dataclass(frozen=True)
@@ -964,6 +978,8 @@ def discover_feature_dataset_ids(
             for row in point_rows
         ),
         line_instances=_line_instance_descriptors(line_rows),
+        points_without_image=ids_without_image(point_rows, "point"),
+        lines_without_image=ids_without_image(line_rows, "line"),
     )
 
 
@@ -1073,6 +1089,8 @@ def prepare_feature_input_preview(
     enabled_line_ids: 'Optional[Sequence[str]]' = None,
     base_dir: 'Optional[PathValue]' = None,
     wings: 'Sequence[Mapping[str, Any]]' = (),
+    mirrored_point_datasets: 'Sequence[str]' = (),
+    mirrored_line_datasets: 'Sequence[str]' = (),
 ) -> 'FeatureInputPreview':
     """Prepare an input-only CAD preview without response-dataset mappings.
 
@@ -1084,7 +1102,7 @@ def prepare_feature_input_preview(
 
     if not any((base_grim, surface_mesh, point_locations_csv, line_locations_csv, wings)):
         raise ValueError(
-            "Select a base GRIM, STL/facet mesh, placement CSV or wing to preview."
+            "Select a base GRIM, surface mesh, placement CSV or wing to preview."
         )
 
     surface_scale: 'Optional[float]' = None
@@ -1149,7 +1167,8 @@ def prepare_feature_input_preview(
         enabled_ids=enabled_line_ids,
         label="line path",
     )
-
+    point_rows = with_images(point_rows, all_point_rows, "point", mirrored_point_datasets)
+    line_rows = with_images(line_rows, all_line_rows, "line", mirrored_line_datasets)
 
     point_groups: 'dict[str, list[np.ndarray]]' = {}
     point_id_groups: 'dict[str, list[str]]' = {}
@@ -1191,6 +1210,8 @@ def prepare_feature_input_preview(
             for row in all_point_rows
         ),
         line_instances=_line_instance_descriptors(all_line_rows),
+        points_without_image=ids_without_image(all_point_rows, "point"),
+        lines_without_image=ids_without_image(all_line_rows, "line"),
     )
     geometry = FeaturePreviewGeometry(
         surface_triangles_cad_m=(
@@ -1382,8 +1403,8 @@ def _validate_bor_surface_agreement(
         raise ValueError(
             "Selected BoR surface mesh has inward or incompatible face "
             f"orientation (minimum analytic-normal alignment "
-            f"{minimum_alignment:.6g}). Toggle Flip normals only when the "
-            "entire mesh is consistently inward; mixed winding must be repaired."
+            f"{minimum_alignment:.6g}). Closed pieces are turned outward already; "
+            "Flip mesh normals is for a mesh with holes that is consistently inward."
         )
 
     maximum_coverage_error = None
@@ -1605,6 +1626,13 @@ def _line_shadow_origins(
     return fine_length_m, origins(fine_length_m)[0]
 
 
+def _row_place(coordinates, row):
+    """Where a message points: the file and line, and that it is about the mirror image."""
+
+    image = " (mirror image)" if "_mirror_of" in row else ""
+    return f"{coordinates}:line {row['_csv_line']}{image}"
+
+
 def prepare_line_placements(
     profile: 'Optional[np.ndarray]',
     surface: 'Optional[TriangleSurface]',
@@ -1621,6 +1649,8 @@ def prepare_line_placements(
     preview_endpoint_normals_cad: 'Optional[\n        dict[str, dict[str, np.ndarray]]\n    ]' = None,
     prepare_shadow_origins: 'bool' = False,
     cancel_check: 'Optional[Callable[[], bool]]' = None,
+    mirrored_datasets: 'Sequence[str]' = (),
+    questions: 'Optional[list[str]]' = None,
 ) -> 'tuple[list[dict[str, Any]], list[dict[str, Any]]]':
     """Validate and prepare line-expanded feature placements."""
 
@@ -1636,15 +1666,16 @@ def prepare_line_placements(
         return [], []
     normal_tolerance = validate_normal_tolerance(normal_tolerance_deg)
     coordinates = resolve_path(locations_csv, base_dir=base_dir)
-    rows = read_line_placement_csv(coordinates)
+    every_row = read_line_placement_csv(coordinates)
     rows = _filter_enabled_rows(
-        rows,
+        every_row,
         id_key="line_id",
         enabled_ids=enabled_line_ids,
         label="line path",
     )
     if not rows:
         return [], []
+    rows = with_images(rows, every_row, "line", mirrored_datasets)
     if not datasets:
         raise ValueError(
             "enabled line paths require at least one mapped line response."
@@ -1678,6 +1709,8 @@ def prepare_line_placements(
     scale = float(coordinate_scale)
     if not math.isfinite(scale) or scale <= 0.0:
         raise ValueError("coordinate_scale must be positive and finite.")
+    if questions is not None:
+        questions.extend(image_questions(rows, "line", scale))
     limit = float(skin_limit_m)
     wavelength = float(wavelength_m)
     if (
@@ -1721,7 +1754,7 @@ def prepare_line_placements(
         if np.any(lengths <= 0.0):
             index = int(np.flatnonzero(lengths <= 0.0)[0])
             raise ValueError(
-                f"{coordinates}:line {group[index]['_csv_line']} has a "
+                f"{_row_place(coordinates, group[index])} has a "
                 "zero-length segment."
             )
         extent = float(np.max(np.ptp(perimeter.reshape(-1, 3), axis=0)))
@@ -1770,7 +1803,7 @@ def prepare_line_placements(
                 normal_magnitudes <= 1.0e-12
             )[0]
             raise ValueError(
-                f"{coordinates}:line {group[int(segment_index)]['_csv_line']} "
+                f"{_row_place(coordinates, group[int(segment_index)])} "
                 f"endpoint {int(endpoint_index) + 1} has a zero-length normal."
             )
         segment_normals = segment_normals / normal_magnitudes[:, :, None]
@@ -1889,17 +1922,17 @@ def prepare_line_placements(
             flat_index = int(np.argmin(alignments))
             segment_index = int(normal_segment_indices[flat_index])
             raise ValueError(
-                f"{coordinates}:line {group[segment_index]['_csv_line']} "
+                f"{_row_place(coordinates, group[segment_index])} "
                 "supplied normal interpolation is not an outward skin normal "
                 f"({differences[flat_index]:.2f} deg at segment fraction "
                 f"{normal_parameters[flat_index]:.5g}); outward normals must "
-                "have a positive dot product with the body normal."
+                "have a positive dot product with the body normal." + _FACES_INWARD
             )
         if np.any(differences > normal_tolerance):
             flat_index = int(np.argmax(differences))
             segment_index = int(normal_segment_indices[flat_index])
             raise ValueError(
-                f"{coordinates}:line {group[segment_index]['_csv_line']} "
+                f"{_row_place(coordinates, group[segment_index])} "
                 "supplied normal interpolation differs from the outward skin "
                 f"normal by {differences[flat_index]:.2f} deg at segment "
                 f"fraction {normal_parameters[flat_index]:.5g}."
@@ -1951,6 +1984,7 @@ def prepare_line_placements(
             "skin_validation_sample_count": int(len(distance_points)),
             "normal_validation_sample_count": int(len(normal_points)),
             "maximum_solver_piece_length_m": float(maximum_solver_piece_m),
+            **({"mirror_of": group[0]["_mirror_of"]} if "_mirror_of" in group[0] else {}),
         })
         if preview_paths_cad_m is not None:
             line_path = np.concatenate(
@@ -1986,6 +2020,8 @@ def prepare_point_placements(
     preview_roll_references_cad: 'Optional[\n        dict[str, list[np.ndarray]]\n    ]' = None,
     prepare_shadow_origins: 'bool' = False,
     cancel_check: 'Optional[Callable[[], bool]]' = None,
+    mirrored_datasets: 'Sequence[str]' = (),
+    questions: 'Optional[list[str]]' = None,
 ) -> 'tuple[list[dict[str, Any]], list[dict[str, Any]]]':
     """Validate and prepare compact 3-D point-feature placements."""
 
@@ -2001,15 +2037,16 @@ def prepare_point_placements(
         return [], []
     normal_tolerance = validate_normal_tolerance(normal_tolerance_deg)
     coordinates = resolve_path(locations_csv, base_dir=base_dir)
-    rows = read_point_placement_csv(coordinates)
+    every_row = read_point_placement_csv(coordinates)
     rows = _filter_enabled_rows(
-        rows,
+        every_row,
         id_key="placement_id",
         enabled_ids=enabled_point_placement_ids,
         label="point placement",
     )
     if not rows:
         return [], []
+    rows = with_images(rows, every_row, "point", mirrored_datasets)
     if not datasets:
         raise ValueError(
             "enabled point placements require at least one mapped point response."
@@ -2043,6 +2080,8 @@ def prepare_point_placements(
     scale = float(coordinate_scale)
     if not math.isfinite(scale) or scale <= 0.0:
         raise ValueError("coordinate_scale must be positive and finite.")
+    if questions is not None:
+        questions.extend(image_questions(rows, "point", scale))
     limit = float(skin_limit_m)
     wavelength = float(wavelength_m)
     if (
@@ -2057,6 +2096,7 @@ def prepare_point_placements(
     points: 'list[dict[str, Any]]' = []
     records: 'list[dict[str, Any]]' = []
     patterns: 'dict[str, Any]' = {}
+    mirrored_patterns: 'dict[str, Any]' = {}
     for row_index, row in enumerate(rows, 1):
         if cancel_check is not None and cancel_check():
             raise InterruptedError("Feature placement validation canceled.")
@@ -2070,6 +2110,10 @@ def prepare_point_placements(
                 assume_missing_cross_pol_zero=False,
             )
         pattern = patterns[dataset_id]
+        if "_mirror_of" in row:
+            if dataset_id not in mirrored_patterns:
+                mirrored_patterns[dataset_id] = mirrored_point_pattern(pattern)
+            pattern = mirrored_patterns[dataset_id]
         location_cad_m = (
             np.array([row["x"], row["y"], row["z"]], dtype=float) * scale
         )
@@ -2108,7 +2152,7 @@ def prepare_point_placements(
             shadow_location.setflags(write=False)
         if offset > limit:
             raise ValueError(
-                f"{coordinates}:line {csv_line} is {offset / .0254:.6g} in off "
+                f"{_row_place(coordinates, row)} is {offset / .0254:.6g} in off "
                 f"the skin ({720.0 * offset / wavelength:.1f} deg two-way phase)."
             )
         derived = unit_vector(derived_value, "derived normal")
@@ -2116,13 +2160,13 @@ def prepare_point_placements(
         difference = math.degrees(math.acos(alignment))
         if alignment <= _OUTWARD_ALIGNMENT_EPS:
             raise ValueError(
-                f"{coordinates}:line {csv_line} supplied normal is not an "
+                f"{_row_place(coordinates, row)} supplied normal is not an "
                 f"outward skin normal ({difference:.2f} deg); outward normals "
-                "must have a positive dot product with the body normal."
+                "must have a positive dot product with the body normal." + _FACES_INWARD
             )
         if difference > normal_tolerance:
             raise ValueError(
-                f"{coordinates}:line {csv_line} supplied normal differs "
+                f"{_row_place(coordinates, row)} supplied normal differs "
                 f"from the outward skin normal by {difference:.2f} deg."
             )
         roll = unit_vector(to_axis_frame([
@@ -2130,7 +2174,7 @@ def prepare_point_placements(
         ]), "roll reference")
         if np.linalg.norm(roll - float(roll @ normal) * normal) <= 1.0e-9:
             raise ValueError(
-                f"{coordinates}:line {csv_line} roll reference is parallel "
+                f"{_row_place(coordinates, row)} roll reference is parallel "
                 "to the supplied normal."
             )
         points.append({
@@ -2163,6 +2207,7 @@ def prepare_point_placements(
             ),
             "assumed_missing_cross_pol_zero": False,
             "roll_reference": "csv",
+            **({"mirror_of": row["_mirror_of"]} if "_mirror_of" in row else {}),
         })
         if preview_locations_cad_m is not None:
             preview_locations_cad_m.setdefault(dataset_id, []).append(
@@ -2341,9 +2386,9 @@ def _surface_binding_inputs(
         raise ValueError("External clean-body response must use the .grim extension.")
     if not surface.is_file():
         raise FileNotFoundError(f"Assembly surface not found: {surface}")
-    if surface.suffix.casefold() not in {".stl", ".facet"}:
+    if not is_surface_file(surface):
         raise ValueError(
-            "Assembly surface must be an STL or indexed ASCII .facet file."
+            "Assembly surface must be an STL, .facet or Exodus (.exo, .e) file."
         )
     return base, surface
 
@@ -2844,7 +2889,7 @@ def validate_feature_library_manifest(
         )
         taper_value = calibration.get("grazing_taper_deg")
         calibrated_taper = (
-            float(GRAZING_TAPER_DEG)
+            float(LEGACY_GRAZING_TAPER_DEG)
             if calibration_schema == LEGACY_LINE_PHASE_CALIBRATION_SCHEMA
             and taper_value is None
             else _finite_manifest_number(
@@ -3952,7 +3997,11 @@ def bor_shadow_triangles(profile, *, max_sag_m, normal_tolerance_deg):
 
 from ghost_backend.assembly.expand_wing_sections import _CancelFlag
 from ghost_backend.assembly.wings import (
-    active_wings, bind_wings, expand_wing, wing_record, wing_source_files,
+    active_wings, bind_wings, expand_wing, wing_mesh_warnings, wing_record,
+    wing_source_files,
+)
+from ghost_backend.assembly.mesh_estimate import (
+    estimate_is_unchanged, mesh_estimate_record, nose_azimuth_of, what_is_counted,
 )
 from ghost_backend.assembly.preparation import (
     capture_assembly_sources,
@@ -3972,11 +4021,14 @@ def _normalized_response_settings(settings, *, kind):
     for dataset_id, values in settings.items():
         if not isinstance(dataset_id, str) or not isinstance(values, Mapping):
             raise TypeError(f"{kind} response settings need string dataset IDs and setting objects.")
-        unknown = set(values) - set(defaults)
+        unknown = set(values) - set(defaults) - {"mirror"}
         if unknown:
             raise ValueError(f"Unknown {kind} response settings for {dataset_id!r}: {sorted(unknown)}")
         clean = dict(defaults)
         clean.update(values)
+        mirror = clean.pop("mirror", False)
+        if not isinstance(mirror, (bool, np.bool_)):
+            raise ValueError(f"{dataset_id!r} mirror must be True or False.")
         if kind == "line":
             if not isinstance(clean["slant_correction"], (bool, np.bool_)):
                 raise ValueError(f"{dataset_id!r} slant_correction must be True or False.")
@@ -3999,6 +4051,8 @@ def _normalized_response_settings(settings, *, kind):
             if not isinstance(clean["one_sided"], (bool, np.bool_)):
                 raise ValueError(f"{dataset_id!r} one_sided must be True or False.")
             clean["one_sided"] = bool(clean["one_sided"])
+        if mirror:
+            clean["mirror"] = True
         result[dataset_id] = clean
     return result
 
@@ -4017,7 +4071,8 @@ def _apply_response_settings(request, placements):
         for placement, record in zip(items, records):
             dataset_id = str(record["dataset_id"])
             controls = dict(defaults, **configured.get(dataset_id, {}))
-            placement.update(controls)
+            # The mirror images are placements of their own by now.
+            placement.update({key: value for key, value in controls.items() if key != "mirror"})
             record["response_settings"] = dict(controls)
             effective[kind][dataset_id] = controls
     return effective
@@ -4059,10 +4114,11 @@ def _unstated_base_metadata(keys):
 
 
 def _nose_azimuth_advisories(base_payload, records, label, *, requested, used,
-                             frame_reviewed):
+                             frame_reviewed, estimated=False):
     """Say what the feature azimuth rests on when the body file cannot.
 
     ``frame_reviewed`` means a reviewed binding ties this body file to the mesh.
+    ``estimated`` means the PO solver recorded ``used``, and the file was changed since.
     """
 
     advisories = []
@@ -4095,10 +4151,12 @@ def _nose_azimuth_advisories(base_payload, records, label, *, requested, used,
         )
     elif not changed and not frame_reviewed:
         advisories.append(
-            f"{label}: azimuth 0 is taken as the nose (CAD +y), with azimuth "
-            "increasing toward the left side. The file does not state this. If it is "
-            "right, enter 0 as the body's Nose azimuth to confirm it. If not, enter the "
-            "azimuth of the nose."
+            f"{label}: azimuth {used:g} is taken as the nose (CAD +y), with azimuth "
+            "increasing toward the left side. "
+            + ("The PO solver wrote it so, but the file was changed since. "
+               if estimated else "The file does not state this. ")
+            + f"If it is right, enter {used:g} as the body's Nose azimuth to confirm it. If "
+            "not, enter the azimuth of the nose."
         )
     return advisories
 
@@ -4177,6 +4235,8 @@ def prepare_feature_assembly(
         "status": "not_applicable_embedded_bor",
     }
     profile: 'Optional[np.ndarray]' = None
+    estimate = mesh_estimate_record(base_payload)
+    estimate_nose = nose_azimuth_of(base_payload)
     if embedded_grid is not None:
         profile = load_body_profile_grim(
             str(sources.base), require_feature_surface=bool(
@@ -4202,7 +4262,8 @@ def prepare_feature_assembly(
     else:
         external_attitude = {
             "axis_az_deg": (
-                float(AXIS_AZ_DEG) if nose_azimuth is None else nose_azimuth
+                nose_azimuth if nose_azimuth is not None
+                else estimate_nose if estimate_nose is not None else float(AXIS_AZ_DEG)
             ),
             "axis_el_deg": float(AXIS_EL_DEG),
             "roll_deg": float(ROLL_DEG),
@@ -4225,6 +4286,8 @@ def prepare_feature_assembly(
             configured = {key: value for key, value in external_attitude.items() if value != 0.0}
             if nose_azimuth is not None:
                 configured["axis_az_deg"] = nose_azimuth
+            elif estimate_nose is not None:         # the expansion was told, or read it there
+                configured.pop("axis_az_deg", None)
             check_line_expansion_attitude(angles, configured, sources.base)
         grid.update(angles)
         assumed = sorted(key for key, source in origins.items() if source == "assumed")
@@ -4240,8 +4303,21 @@ def prepare_feature_assembly(
             f"{sources.base.name} already contains sections added by Line Expansion. "
             "Any of these wings that it includes is counted twice."
         )
+    estimate_unchanged = estimate is not None and estimate_is_unchanged(
+        base_payload, estimate, sources.base.name)
+    if estimate is not None:
+        pre_validation_warnings.append(RecordNote(
+            f"The body response is a physical-optics estimate from the mesh {estimate.get('mesh')}, "
+            f"not a full-wave result: {what_is_counted(estimate)}. The vehicle is an estimate too. "
+            f"{estimate.get('limits', '')}".rstrip()))
+    if estimate_unchanged and nose_azimuth is not None and not same_body_angle(
+            "axis_az_deg", nose_azimuth, estimate_nose):
+        raise ValueError(
+            f"{sources.base.name}: Nose azimuth {nose_azimuth:g} deg does not fit this "
+            f"estimate, which has the nose at azimuth {estimate_nose:g}. "
+            "Leave Nose azimuth blank.")
     nose_azimuth_source = (
-        "body file" if embedded_grid is not None or recorded is not None
+        "body file" if embedded_grid is not None or recorded is not None or estimate_unchanged
         else "assumed" if nose_azimuth is None
         else "stated"
     )
@@ -4263,6 +4339,25 @@ def prepare_feature_assembly(
 
     _subset_payload, grid = exact_assembly_subset({key: base_payload[key] for key in ("frequencies", "azimuths", "elevations")}, grid)
     del _subset_payload
+
+    estimated_from_this_mesh = False
+    if estimate is not None and sources.surface_path is not None:
+        estimated_from_this_mesh = (
+            estimate.get("mesh_sha256") == sources.prepared_source_sha256[str(sources.surface_path)])
+        if not estimated_from_this_mesh:
+            pre_validation_warnings.append(
+                f"The body response was estimated from another mesh ({estimate.get('mesh')}) than "
+                f"{Path(sources.surface_path).name}. Parts are placed on the chosen mesh. Choose "
+                "the mesh of the estimate, or solve the body again in the PO Solver tab.")
+        elif sources.surface_scale != scale_for(estimate["mesh_units"]):
+            raise ValueError(
+                f"The body was estimated with its mesh in {estimate['mesh_units']}, but the mesh "
+                f"units are now {request.surface_units}. Use the same units, or solve the "
+                "body again in the PO Solver tab.")
+    elif estimate is not None and wings_selected:
+        pre_validation_warnings.append(
+            "Choose the mesh that the body was estimated from as its surface mesh. Without it, "
+            "a wing that is already in that mesh is not noticed and counts twice.")
 
     placements = prepare_assembly_placements(
         request, sources, embedded_grid=embedded_grid, grid=grid, profile=profile,
@@ -4326,7 +4421,7 @@ def prepare_feature_assembly(
             }
             if request.require_feature_manifests:
                 raise ValueError(message)
-            if not unfit_binding:
+            if not (unfit_binding or estimated_from_this_mesh):
                 pre_validation_warnings.append(RecordNote(
                     "The body file and its mesh are taken to share units, axes and origin. "
                     "Nothing in the files states it."))
@@ -4371,6 +4466,7 @@ def prepare_feature_assembly(
                 placements.surface_geometry_contract.get("status")
                 == "reviewed_exact_file_binding"
             ),
+            estimated=estimate_nose is not None,
         ))
     validation_warnings = pre_validation_warnings + list(contract_warnings)
     validation_warnings.extend(assembly_sampling_warnings(
@@ -4389,23 +4485,14 @@ def prepare_feature_assembly(
             strict_mesh_errors.append("non-manifold edges")
         if placements.mesh_topology_report.inconsistent_winding_edge_count:
             strict_mesh_errors.append("mixed face winding")
-        normals_flipped = bool(request.flip_surface_normals)
-        outward_components = int(
-            placements.mesh_topology_report.outward_closed_component_count
-        )
-        inward_components = int(
-            placements.mesh_topology_report.inward_closed_component_count
-        )
-        if outward_components and inward_components:
-            strict_mesh_errors.append("mixed closed-component orientation")
-        elif inward_components and not normals_flipped:
-            strict_mesh_errors.append(
-                "globally inward closed mesh without Flip normals"
-            )
-        elif outward_components and normals_flipped:
-            strict_mesh_errors.append(
-                "outward closed mesh made inward by Flip normals"
-            )
+        # The report describes the mesh as it is used, after pieces of it were turned.
+        turned = 0 if placements.surface is None else placements.surface.turned_count
+        if turned:
+            validation_warnings.append(RecordNote(
+                f"{turned:,} of the {placements.mesh_topology_report.triangle_count:,} triangles of "
+                "the surface mesh faced inward. They were turned, so that its outer side counts."))
+        if placements.mesh_topology_report.inward_closed_component_count:
+            strict_mesh_errors.append("closed pieces that face inward")
         if request.shadow and placements.mesh_topology_report.boundary_edge_count:
             strict_mesh_errors.append("open boundaries with body shadow enabled")
         if request.require_feature_manifests and strict_mesh_errors:
@@ -4418,7 +4505,6 @@ def prepare_feature_assembly(
         validation_warnings.extend(
             placements.mesh_topology_report.messages(
                 shadow_requested=bool(request.shadow),
-                normals_flipped=normals_flipped,
             )
         )
     for source, digest in manifest_source_hashes.items():
@@ -4452,6 +4538,19 @@ def prepare_feature_assembly(
                 "skip a real nearby blocker; refine/register the mesh and use "
                 "the smallest supported bias."
             )
+    if bound_wings and placements.surface is not None:
+        blockers = Occluder(placements.surface.triangles) if occluder is None else occluder
+        for (name, expansion, _warnings), record in zip(bound_wings, wing_records):
+            validation_warnings.extend(wing_mesh_warnings(
+                name, expansion, blockers, shadow=occluder is not None,
+                cancel_check=cancel_check))
+            contained = bool(expansion.in_mesh(blockers).contained.any())
+            record["already_in_body_mesh"] = contained
+            if contained and estimated_from_this_mesh:
+                raise ValueError(
+                    f"Wing '{name}' is already in the mesh that the body response was estimated "
+                    "from, so it would count twice. Untick Use on the wing. To count its 2-D "
+                    "sections instead, solve the body from a mesh without this wing in the PO Solver tab.")
 
     assembly_workload = _prepared_assembly_workload(
         grid,
@@ -4549,6 +4648,8 @@ def prepare_feature_assembly(
         ),
         "nose_azimuth_source": nose_azimuth_source,
         "surface_normals_flipped": bool(request.flip_surface_normals),
+        "surface_triangles_turned_outward": (
+            0 if placements.surface is None else placements.surface.turned_count),
         "surface_mesh_topology": (
             None
             if placements.mesh_topology_report is None

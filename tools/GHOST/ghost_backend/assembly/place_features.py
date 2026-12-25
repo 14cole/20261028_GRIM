@@ -8,7 +8,7 @@ Edit only the USER SETTINGS block, then run:
 Metadata is advisory by default. Imported complex fields need no solver
 certificate or feature-library manifest. The optional ``production`` and
 ``external`` profiles enable strict metadata auditing. An external monostatic
-GRIM needs its matching indexed ASCII ``.facet``/STL platform surface when
+GRIM needs its matching STL, ``.facet`` or Exodus platform surface when
 placing features. Point and
 line datasets use the single canonical OPN-FRD (featured-clean) differential
 response.
@@ -62,7 +62,7 @@ NOSE_AZIMUTH_DEG = None
 # be supplied for a BoR result when mesh-based skin checks and shadowing are
 # desired. The mesh and coordinate files must use the same CAD frame/origin
 # (+y nose, +x right, +z up).
-SURFACE_MESH = None               # e.g. "platform.facet" or "platform.stl"
+SURFACE_MESH = None               # e.g. "platform.stl" or "platform.exo"
 SURFACE_UNITS = "inches"
 FLIP_SURFACE_NORMALS = False      # True only when mesh winding points inward
 

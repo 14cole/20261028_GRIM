@@ -1,0 +1,933 @@
+"""The PO Solver tab: entries, solving, results, and what it hands to the other tabs.
+
+Skipped where GRIM or Qt is not installed beside GHOST.
+"""
+import os
+from pathlib import Path
+import sys
+import threading
+import time
+import unittest
+from unittest import mock
+
+import numpy as np
+
+os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
+_ROOT = Path(__file__).resolve().parents[3]
+if (_ROOT / "GRIM_Backend").is_dir() and str(_ROOT) not in sys.path:
+    sys.path.append(str(_ROOT))
+try:
+    from PySide6.QtCore import QEvent, QSettings
+    from PySide6.QtGui import QCloseEvent
+    from PySide6.QtWidgets import QApplication, QFileDialog, QMessageBox
+    from GRIM_Backend.assembly.scene_picking import on_screen
+    from GRIM_Backend.datasets import transforms
+    from GRIM_Backend.datasets.grid import RcsGrid
+    from GRIM_Backend.po import workspace as po
+    from GRIM_Backend.po.workspace import PoSolverWorkspace
+except ImportError as error:
+    raise unittest.SkipTest(f"GRIM with Qt is not available: {error}")
+
+from ghost_backend.assembly import mesh_estimate
+from tests.test_assembly_features import BuildFiles, box, load, write_stl
+from tests.test_assembly_surface_files import CORNERS, QUADS, TOP, write_exodus
+
+RAM = "frequency_hz,resistance_ohm,reactance_ohm\n2e9,100,140\n4e9,140,160\n"
+
+
+def enter_samples(entry, text):
+    """Enter a list, or start:stop:step."""
+    if ":" in text:
+        entry.set_range(*map(float, text.split(":")))
+    else:
+        entry.list.setText(text)
+        entry.mode.setCurrentIndex(0)
+
+
+class PoSolver(BuildFiles):
+    """The tab by itself."""
+
+    def setUp(self):
+        super().setUp()
+        self.app = QApplication.instance() or QApplication([])
+        self.page = self.new_page()
+
+    def new_page(self):
+        page = PoSolverWorkspace()
+        page.show()
+        self.addCleanup(self.app.processEvents)
+        self.addCleanup(page.deleteLater)
+        self.addCleanup(page.close)
+        return page
+
+    def until(self, ended):
+        deadline = time.monotonic() + 30.0
+        while not ended() and time.monotonic() < deadline:
+            self.app.processEvents()
+            time.sleep(0.005)
+        self.assertTrue(ended())
+
+    def look(self):
+        """Wait until the tab has looked at the files."""
+        self.until(lambda: not self.page._look.isActive())
+
+    def choose(self, picker, path):
+        picker.set_path(str(path))
+        picker.editing_finished.emit()
+        self.look()
+
+    def enter(self, mesh="box.stl", frequencies="3", azimuths="0:360:30", elevations="0"):
+        page = self.page
+        page.units.setCurrentIndex(page.units.findData("meters"))
+        self.choose(page.mesh, self.dir / mesh)
+        for entry, text in zip(page.axes.values(), (frequencies, azimuths, elevations)):
+            enter_samples(entry, text)
+
+    def material(self, key, text, answer=""):
+        """Pick a material in the line of ``key``, and answer the window that asks for a file."""
+        choice = self.page.materials.choice(key)
+        choice.setCurrentIndex(choice.findText(text))
+        with mock.patch.object(QFileDialog, "getOpenFileName", return_value=(str(answer), "")):
+            choice.activated.emit(choice.currentIndex())
+        self.look()
+        return self.page.materials.choice(key).currentText()
+
+    def coat(self, path, key=""):
+        return self.material(key, "Material file\u2026", path)
+
+    def solve(self):
+        self.page.solve_button.click()
+        self.assertEqual(self.page.error.text() if self.page.error.isVisible() else "", "")
+        self.until(lambda: not self.page.job_is_running())
+        self.look()
+
+    def refused(self, wanted):
+        """Solve says what is missing, and starts nothing."""
+        self.page.solve_button.click()
+        self.assertFalse(self.page.job_is_running())
+        self.assertTrue(self.page.error.isVisible())
+        self.assertIn(wanted, self.page.error.text())
+
+    def test_solves_a_body_and_shows_the_result(self):
+        page = self.page
+        self.assertEqual([entry.samples() for entry in page.axes.values()],
+                         [tuple(range(1, 11)), tuple(range(360)), (0.0,)])
+        self.assertFalse(page.views.isTabVisible(1))
+        self.refused("Choose the surface mesh")
+        self.choose(page.mesh, self.dir / "box.stl")
+        self.assertFalse(page.error.isVisible())
+        # A mesh is in inches unless something else is chosen.
+        self.assertEqual(page.mesh_hint.text(),
+                         "0.4 \u00d7 1 \u00d7 0.2 in (x, y, z), 12 triangles.")
+        # A mesh may be drawn any way round: the tab does not say where its nose is.
+        axes = page.canvas.axes
+        self.assertEqual([axes.get_xlabel(), axes.get_ylabel(), axes.get_zlabel()], ["X (in)", "Y (in)", "Z (in)"])
+        self.assertEqual(page.settings()["units"], "inches")
+        page.units.setCurrentIndex(page.units.findData("meters"))
+        self.assertIn("0.2 m (x, y, z)", page.mesh_hint.text())
+        for text, wanted in (("", "Enter the values of the frequencies"),
+                             ("3, x", "The frequencies cannot be read"), ("0", "above 0 GHz")):
+            enter_samples(page.axes["frequencies_ghz"], text)
+            self.refused(wanted)
+        self.assertEqual(page.output.path(), str(self.dir / "box_po.grim"))
+        enter_samples(page.axes["frequencies_ghz"], "3, 6")
+        enter_samples(page.axes["azimuths_deg"], "0:360:30")
+        said = []
+        page.status_changed.connect(said.append)
+        page.solve_button.click()
+        self.assertTrue(page.job_is_running() and page.progress.isVisible() and page.cancel_button.isVisible())
+        self.assertFalse(page.solve_button.isVisible() or page.mesh.isEnabled())
+        self.until(lambda: not page.job_is_running())
+        self.assertTrue(page.solve_button.isVisible() and page.mesh.isEnabled())
+        self.assertFalse(page.progress.isVisible())
+        self.assertIn("Solved the body and saved box_po.grim. 1 thing to check, listed under the plot.", said)
+        # The result: what was solved, its limits, and the levels of the file.
+        self.assertEqual((page.views.currentIndex(), page.result), (1, str(self.dir / "box_po.grim")))
+        self.assertIn("box.stl, bare metal, all bounces", page.result_title.text())
+        self.assertIn("Check: The azimuth steps of 30\u00b0 are too coarse", page.result_checks.text())
+        self.assertIn("5 to 10 dB higher", page.result_limits.text())
+        payload = load(page.result)
+        stored = 10.0 * np.log10(payload["rcs_power"])      # azimuth, elevation, frequency, VV HH VH
+        plot = page.plot
+        choice = plot.at["frequencies"][1]
+        self.assertEqual([choice.itemText(k) for k in range(choice.count())], ["3 GHz", "6 GHz"])
+        self.assertFalse(plot.at["elevations"][1].isVisible())
+        choice.setCurrentIndex(1)
+        samples, levels = plot.curves()
+        np.testing.assert_allclose(samples, np.arange(0.0, 360.0, 30.0))
+        np.testing.assert_allclose(levels, stored[:, 0, 1, :2], atol=1e-3)
+        plot.along.setCurrentIndex(plot.along.findText("Frequency"))
+        plot.at["azimuths"][1].setCurrentIndex(3)
+        samples, levels = plot.curves()
+        np.testing.assert_allclose(samples, [3.0, 6.0])
+        np.testing.assert_allclose(levels, stored[3, 0, :, :2], atol=1e-3)
+        # The pointer reads the look next to it.
+        axes = plot.figure.axes[0]
+        plot._point_out(mock.Mock(inaxes=axes, xdata=5.5))
+        self.assertEqual(plot.readout.text(), f"6 GHz: VV {levels[1, 0]:.1f}, HH {levels[1, 1]:.1f} dBsm")
+        plot._point_out(None)
+        self.assertEqual(plot.readout.text(), "")
+        # What the buttons beside it hand on.
+        shown, used = [], []
+        page.show_in_plotting.connect(shown.append)
+        page.use_in_assembly.connect(used.append)
+        page.plotting_button.click()
+        page.assembly_button.click()
+        self.assertEqual(shown, [page.result])
+        self.assertEqual(used, [dict(response=page.result, mesh=str(self.dir / "box.stl"), units="meters",
+                                     flip_normals=False)])
+
+    def answer(self, button):
+        return mock.patch.object(po.QMessageBox, "question", return_value=button)
+
+    def test_a_file_is_replaced_only_after_a_question(self):
+        page, answer = self.page, self.answer
+        self.enter()
+        self.solve()
+        before = Path(self.page.result).stat().st_mtime_ns
+        # The save window asks about the file that it returns, and about no other.
+        for returned, taken, asks in (("", "box_po.grim", 1), ("box_po", "box_po.grim", 1),
+                                      ("run_3.5GHz", "run_3.5GHz.grim", 1), ("other.grim", "other.grim", 0)):
+            with self.subTest(returned):
+                (self.dir / taken).touch()
+                chosen = str(self.dir / returned) if returned else ""
+                with mock.patch.object(QFileDialog, "getSaveFileName", return_value=(chosen, "")):
+                    page.output.button.click()
+                self.assertEqual(page.output.path(), str(self.dir / taken))
+                with answer(QMessageBox.StandardButton.No) as asked, mock.patch.object(page, "_start") as started:
+                    page.solve_button.click()
+                    self.assertEqual((asked.call_count, started.call_count), (asks, 1 - asks))
+        page.output.set_path(str(self.dir / "box_po.grim"))
+        with answer(QMessageBox.StandardButton.No) as asked:
+            self.page.solve_button.click()
+        self.assertEqual((asked.call_count, self.page.job_is_running()), (1, False))
+        with answer(QMessageBox.StandardButton.Yes):
+            self.solve()
+        self.assertNotEqual(Path(self.page.result).stat().st_mtime_ns, before)
+
+    def test_solve_waits_for_a_mesh_that_is_still_read(self):
+        page = self.page
+        self.enter()
+        # A new export under the same name: nothing of the old one counts.
+        write_stl(self.dir / "box.stl", 2.0 * box())
+        os.utime(self.dir / "box.stl", ns=(1, 1))
+        page.solve_button.click()
+        self.until(lambda: not page.job_is_running())
+        self.assertFalse(page.error.isVisible())
+        self.assertIn("0.8 \u00d7 2 \u00d7 0.4 m", page.mesh_hint.text())
+        self.assertTrue(Path(page.result).exists())
+        # The wait is a part of the run: its entries stay, and it can be canceled.
+        page.output.set_path(str(self.dir / "later.grim"))
+        go, read, started = threading.Event(), po.MeshSurvey._read, []
+
+        def slowly(survey, mesh):
+            go.wait(10.0)
+            read(survey, mesh)
+
+        with mock.patch.object(po.MeshSurvey, "_read", slowly), \
+                mock.patch.object(page, "_start", lambda settings: started.append(settings)):
+            for stamp in (2, 3):
+                os.utime(self.dir / "box.stl", (stamp, stamp))     # seconds: Windows counts in 100 ns
+                page.solve_button.click()
+                self.assertTrue(page.job_is_running() and page.cancel_button.isVisible())
+                self.assertFalse(page.axes["frequencies_ghz"].isEnabled() or page.solve_button.isVisible())
+                self.assertEqual(started, [])
+                if stamp == 2:
+                    page.cancel_button.click()
+                    self.assertFalse(page.job_is_running())
+                    self.assertTrue(page.axes["frequencies_ghz"].isEnabled() and page.solve_button.isVisible())
+                go.set()
+                self.until(lambda: not page.job_is_running())
+                self.look()
+                self.assertEqual(len(started), stamp - 2)
+                go.clear()
+
+    def test_a_finished_run_is_never_lost(self):
+        page = self.page
+        self.enter()
+        page.output.set_path(str(self.dir / "gone" / "box.grim"))
+        self.refused("The folder")
+        page.output.set_path(str(self.dir / "taken.grim"))
+        replace = os.replace
+
+        def held(source, target):
+            """Another program holds the file."""
+            if Path(target) == self.dir / "taken.grim":
+                raise PermissionError(13, "in use")
+            replace(source, target)
+
+        with mock.patch.object(os, "replace", held):
+            page.solve_button.click()
+            self.until(lambda: not page.job_is_running())
+        self.assertEqual(page.error.text(), "taken.grim could not be replaced (in use). The result was "
+                                            f"saved as {self.dir / 'taken_2.grim'}.")
+        self.assertEqual((page.result, page.views.currentIndex()), (str(self.dir / "taken_2.grim"), 1))
+
+    def test_advises_the_angle_step_and_tells_the_time(self):
+        page = self.page
+        azimuths, button = page.axes["azimuths_deg"], page.use_step
+        self.assertEqual((page.advice.text(), button.isVisible(), page.run_time.text()), ("", False, ""))
+        self.enter(frequencies="1, 20", azimuths="0:360:1")
+        self.assertEqual(page._survey.problem, "")
+        self.assertRegex(page.run_time.text(), r"Takes .* for 360 looks\.")
+        # The box is 1.08 m from corner to corner, so its lobes are 0.4 degrees wide.
+        self.assertEqual(page.advice.text(), "At 20 GHz this body, 1.08 m across, has peaks as narrow as "
+                                             "0.4\u00b0. Steps of 1\u00b0 can miss them.")
+        self.assertEqual(button.text(), "Set step to 0.3\u00b0")
+        for before in ("0:360:1", "0:359:1", "-180:179:1", "-45:45:1", "10:50:0.5"):
+            with self.subTest(before):
+                enter_samples(azimuths, before)
+                self.assertTrue(button.isVisible())
+                button.click()
+                start, stop, _step = before.split(":")
+                self.assertEqual([field.text() for field in azimuths.fields.values()], [start, stop, "0.3"])
+                self.assertFalse(button.isVisible())
+                self.assertIn("Your steps follow them.", page.advice.text())
+        # The button also fills a step that is missing. Finer steps than needed stay, and a list
+        # has no step to set.
+        azimuths.fields["Step"].setText("")
+        self.assertTrue(button.isVisible())
+        for text in ("0, 90, 180", "0:10:0.1", ", ".join(map(str, range(40))), "nose"):
+            with self.subTest(text):
+                enter_samples(azimuths, text)
+                self.assertFalse(button.isVisible())
+        enter_samples(azimuths, "0, 90, 180")
+        self.assertIn("Steps of 0.3\u00b0 follow them.", page.advice.text())
+        page.units.setCurrentIndex(page.units.findData("inches"))
+        self.assertIn("1.08 in across, has peaks as narrow as 16\u00b0", page.advice.text())
+        # Looking at the entries must not slow down the looks whose time is told.
+        with mock.patch.object(po, "load_ghost_module") as loaded:
+            for _ in range(3):
+                page._advise()
+        loaded.assert_not_called()
+        # A file that is no mesh says so at once.
+        (self.dir / "text.stl").write_text("no mesh")
+        self.choose(page.mesh, self.dir / "text.stl")
+        self.assertIn("The mesh cannot be used. ", page.mesh_hint.text())
+        self.assertEqual((button.isVisible(), page.run_time.text()), (False, ""))
+        self.refused("text.stl")
+
+    def test_enters_a_list_or_a_range(self):
+        """As on the GHOST tab: the stop is always a sample, and a full turn has no look twice."""
+        page = self.page
+        entry, turn = page.axes["elevations_deg"], page.axes["azimuths_deg"]
+        self.assertEqual([each.mode.currentText() for each in page.axes.values()],
+                         ["Range", "Range", "List"])
+        self.assertTrue(entry.list.isVisible())
+        self.assertFalse(any(field.isVisible() for field in entry.fields.values()))
+        entry.mode.setCurrentIndex(1)
+        self.assertFalse(entry.list.isVisible())
+        self.assertTrue(all(field.isVisible() for field in entry.fields.values()))
+        for text, wanted in (("1:2:0.5", (1.0, 1.5, 2.0)), ("1:2:0.4", (1.0, 1.4, 1.8, 2.0)),
+                             ("10:-10:5", (-10.0, -5.0, 0.0, 5.0, 10.0)), ("4:4:1", (4.0,)),
+                             ("0:0.3:0.1", (0.0, 0.1, 0.2, 0.3)), ("8, 2 4,2", (2.0, 4.0, 8.0)),
+                             ("0:0.7:0.1", (0.0, 0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7))):
+            with self.subTest(text):
+                enter_samples(entry, text)
+                self.assertEqual(entry.samples(), wanted)
+        for text, wanted in (("0:360:90", (0.0, 90.0, 180.0, 270.0)), ("0:359:90", (0.0, 90.0, 180.0, 270.0, 359.0)),
+                             ("-180:180:120", (-180.0, -60.0, 60.0)), ("0, 180, 360", (0.0, 180.0, 360.0))):
+            with self.subTest(text):
+                enter_samples(turn, text)
+                self.assertEqual(turn.samples(), wanted)
+        for start, stop, step, wanted in (("1", "", "1", "Enter the start, stop and step of the elevations"),
+                                          ("1", "2", "0", "Elevations: .*step above 0"),
+                                          ("1", "x", "1", '"x" is not a number'),
+                                          ("0", "inf", "1", "must be finite"),
+                                          ("0", "1e9", "1", "Use a larger step")):
+            with self.subTest(wanted), self.assertRaisesRegex(ValueError, wanted):
+                for field, text in zip(entry.fields.values(), (start, stop, step)):
+                    field.setText(text)
+                entry.mode.setCurrentIndex(1)
+                entry.samples()
+        entry.mode.setCurrentIndex(0)
+        entry.list.setText("0:10:1")
+        with self.assertRaisesRegex(ValueError, "Choose Range"):
+            entry.samples()
+        # Samples of an earlier result come back as they were, as a range where they are one.
+        for text, shown in (("0:360:1", "Range"), ("0:360:0.3", "Range"), ("-45:45:0.7", "Range"),
+                            ("0:10:2.5", "Range"), ("1, 2, 4, 8", "List"), ("3", "List")):
+            with self.subTest(text):
+                enter_samples(turn, text)
+                samples = turn.samples()
+                enter_samples(turn, "7")
+                turn.show_samples(samples)
+                self.assertEqual((turn.samples(), turn.mode.currentText()), (samples, shown))
+
+    def test_a_mesh_with_holes_offers_to_flip_it(self):
+        page = self.page
+        self.choose(page.mesh, self.dir / "box.stl")
+        self.assertFalse(page.flip_normals.isVisible())
+        write_stl(self.dir / "open.stl", box()[2:, ::-1])
+        self.enter("open.stl")
+        self.assertTrue(page.flip_normals.isVisible())
+        self.assertIn("It has holes.", page.mesh_hint.text())
+        page.flip_normals.setChecked(True)
+        self.solve()
+        self.assertTrue(page._result_body["flip_normals"])
+        again = self.new_page()
+        again.open_result(page.result)
+        self.assertTrue(again.flip_normals.isChecked())
+
+    def test_solves_a_coated_body(self):
+        page, coating = self.page, self.dir / "ram.csv"
+        self.enter(frequencies="3, 5")
+        self.assertEqual(page.materials.lines(), {"": ("Whole body", "Metal (PEC)")})
+        self.assertEqual(page.settings()["coating"], "")
+        coating.write_text(RAM)
+        self.assertEqual(self.coat(coating), "ram.csv")
+        coating.unlink()
+        for text, wanted in ((None, "The coating file ram.csv was not found"),
+                             ("frequency_hz,eps_real\n3e9,4\n", "resistance_ohm"),
+                             (RAM, "covers 2 to 4 GHz. The estimate needs 3 to 5 GHz")):
+            if text:
+                coating.write_text(text)
+            self.refused(wanted)
+        enter_samples(page.axes["frequencies_ghz"], "3")
+        self.solve()
+        self.assertIn("box.stl, metal coated as in ram.csv, all bounces", page.result_title.text())
+        self.assertEqual(self.material("", "Metal (PEC)"), "Metal (PEC)")
+        self.assertEqual(page.settings()["coating"], "")
+
+    def test_solves_a_body_coated_in_part(self):
+        page, coating, area = self.page, self.dir / "ram.csv", self.dir / "nose.stl"
+        coating.write_text(RAM)
+        body = box()
+        nose = body[np.isclose(body[:, :, 1].min(axis=1), 0.5)]
+        write_stl(area, nose + [0.0, 0.1, 0.0])
+        self.enter()
+        self.assertEqual(page.settings()["coated_area"], "")
+
+        def choose_part(path):
+            with mock.patch.object(QFileDialog, "getOpenFileName", return_value=(str(path), "")):
+                page.part_button.click()
+            self.look()
+
+        # The part is a line of its own, and the rest of the body stays metal.
+        self.assertEqual(page.part_button.text(), "Coat only a part\u2026")
+        self.assertFalse(page.whole_button.isVisible() or page.area_hint.isVisible())
+        choose_part("")                         # canceled
+        self.assertEqual(page.area, "")
+        choose_part(area)
+        self.assertEqual(page.materials.lines(), {"": ("nose", "Metal (PEC)"),
+                                                  "rest": ("Rest of the body", "Metal (PEC)")})
+        self.assertFalse(page.materials.choice("rest").isEnabled())
+        self.coat(coating)
+        self.assertEqual(page.materials.materials(), {"": str(coating), "rest": None})
+        self.refused("does not lie on the skin of the body")
+        choose_part(self.dir / "gone.stl")
+        self.assertEqual(page.area_hint.text(), "The mesh gone.stl was not found.")
+        self.refused("The mesh gone.stl of the coated part was not found")
+        # A new export under the same name counts at once, and is looked at when it is chosen.
+        write_stl(area, nose)
+        os.utime(area, ns=(1, 1))
+        choose_part(area)
+        self.assertEqual(page.settings()["coated_area"], str(area))
+        self.assertEqual(page.area_hint.text(), "nose covers 5.88% of the skin, 0.08 m\u00b2.")
+        # Back from the CAD program, the tab sees what was exported there meanwhile.
+        write_stl(area, np.concatenate([nose, nose[:, ::-1] * [1.0, -1.0, 1.0]]))
+        QApplication.sendEvent(page, QEvent(QEvent.Type.WindowActivate))
+        self.look()
+        self.assertEqual(page.area_hint.text(), "nose covers 11.8% of the skin, 0.16 m\u00b2.")
+        write_stl(area, nose)
+        os.utime(area, ns=(1, 1))
+        QApplication.sendEvent(page, QEvent(QEvent.Type.WindowActivate))
+        self.look()
+        model, colors = page.canvas.model, page.materials.colors()
+        self.assertEqual({name: model.group(name).style["color"] for name in model.group_ids if name != "body"},
+                         {"bare metal": colors["rest"], "coated area": colors[""]})
+        self.assertNotEqual(colors["rest"], colors[""])
+        # Its name outlines it.
+        page.materials._names[""].click()
+        self.assertEqual(page.canvas._marked_group, "coated area")
+        page.materials._names[""].click()
+        self.assertIsNone(page.canvas._marked_group)
+        # As metal it does not count, and the whole body can be coated again.
+        self.material("", "Metal (PEC)")
+        self.assertEqual(page.settings()["coated_area"], "")
+        self.coat(coating)
+        page.whole_button.click()
+        self.look()
+        self.assertEqual(page.materials.lines(), {"": ("Whole body", "ram.csv")})
+        self.assertEqual((page.settings()["coated_area"], page.settings()["coating"]), ("", str(coating)))
+        self.assertNotIn("coated area", page.canvas.model.group_ids)
+        choose_part(area)
+        self.solve()
+        self.assertIn("bare metal, coated as in ram.csv on the area of nose.stl (5.88% of the skin)",
+                      page.result_title.text())
+        again = self.new_page()
+        again.open_result(page.result)
+        self.assertEqual((again.materials.files[""], again.area), (str(coating), str(area)))
+
+    def test_looks_for_one_coated_area_at_a_time(self):
+        """Large meshes take a while, and each entry asks for another look."""
+        page, asked, go = self.page, [], threading.Event()
+        self.enter()
+
+        def coated_share(_mesh, _area, units, cancel_check):
+            asked.append(units)
+            go.wait(10.0)
+            if cancel_check():
+                raise InterruptedError
+            return 0.5, 1.0, [], box((1.0, 1.0, 1.0)), np.arange(12) % 2
+
+        with mock.patch.object(mesh_estimate, "coated_share", coated_share):
+            page.set_area(str(self.dir / "box.stl"))
+            for units in ("meters", "inches", "feet", "millimeters"):
+                page.units.setCurrentIndex(page.units.findData(units))
+                page._look_at_files()
+                self.until(lambda: asked)
+            go.set()
+            self.look()
+        self.assertEqual(asked, ["meters", "millimeters"])
+        self.assertIn("box covers 50% of the skin", page.area_hint.text())
+
+    def test_solves_a_body_with_a_material_for_each_block(self):
+        page, mesh, listed = self.page, self.dir / "box.exo", self.page.materials
+        nodes = (CORNERS - 0.5) * [0.4, 1.0, 0.2]       # as box.stl
+        write_exodus(mesh, nodes, [(1, "SHELL4", QUADS[[0, 2, 4]]), (2, "SHELL4", QUADS[[1, 3]]),
+                                   (3, "TRISHELL3", TOP)], ["skin", "ends", "roof"])
+        ram, foam = self.dir / "ram.csv", self.dir / "foam.csv"
+        ram.write_text(RAM)
+        foam.write_text("frequency_hz,resistance_ohm,reactance_ohm\n2e9,60,-200\n2.5e9,60,-200\n")
+        self.enter()
+        self.assertEqual(list(listed.lines()), [""])
+        # A mesh with blocks has a line for each, in place of the one for the whole body.
+        self.enter("box.exo")
+        metal, browse = "Metal (PEC)", "Material file\u2026"
+        self.assertEqual(listed.lines(), {name: (name, metal) for name in ("skin", "ends", "roof")})
+        self.assertEqual([label.text() for label in listed._names.values()], ["skin:", "ends:", "roof:"])
+        self.assertEqual(listed._names["ends"].toolTip(), "ends: 11.8% of the skin")
+        self.assertFalse(page.part_button.isVisible())
+        offered = lambda key: [listed.choice(key).itemText(k) for k in range(listed.choice(key).count())]
+        self.assertEqual(offered("skin"), [metal, browse])
+        self.assertEqual(self.coat(foam, "ends"), "foam.csv")
+        self.assertEqual(self.coat("", "ends"), "foam.csv")     # canceled
+        self.assertEqual(self.coat(ram, "roof"), "ram.csv")
+        self.assertEqual(offered("skin"), [metal, "foam.csv", "ram.csv", browse])
+        # Each material has its color, in the list and in the view.
+        model = page.canvas.model
+        shown = {name: model.group(name).style["color"] for name in model.group_ids if name != "body"}
+        self.assertEqual(shown, {f"block/{name}": color for name, color in listed.colors().items()})
+        self.assertEqual(len(set(shown.values())), 3)
+        listed._names["ends"].click()
+        self.assertEqual(page.canvas._marked_group, "block/ends")
+        # A click on a block in the view points out its line.
+        roof = on_screen(page.canvas.axes, page.canvas.model.group("block/roof").master_geometry)
+        page.canvas.clicked.emit(*roof[:3].mean(axis=0)[:2], False)
+        self.assertEqual(page.canvas._marked_group, "block/roof")
+        self.assertEqual([name for name in listed.lines() if listed.is_selected(name)], ["roof"])
+        self.refused("Block ends: The coating file covers 2 to 2.5 GHz.")
+        self.assertEqual(self.material("ends", "ram.csv"), "ram.csv")
+        self.assertFalse(page.error.isVisible())
+        self.assertEqual(self.material("roof", metal), metal)
+        self.assertEqual(page.settings()["block_coatings"], {"skin": None, "ends": str(ram), "roof": None})
+        self.solve()
+        self.assertIn("bare metal, coated as in ram.csv on ends (11.8% of the skin)", page.result_title.text())
+        self.page = again = self.new_page()
+        again.open_result(page.result)
+        self.look()
+        self.assertEqual(again.materials.materials(), {"skin": None, "ends": str(ram), "roof": None})
+        # A lost file is named.
+        ram.unlink()
+        self.refused("ram.csv of block ends was not found")
+        # A mesh that turns out to have other blocks asks for a look at the materials first.
+        self.enter()
+        write_exodus(self.dir / "new.exo", nodes, [(1, "SHELL4", QUADS[[0, 1]]), (2, "SHELL4", QUADS[2:5]),
+                                                   (3, "TRISHELL3", TOP)], ["a", "b", "c"])
+        again.mesh.set_path(str(self.dir / "new.exo"))
+        with self.answer(QMessageBox.StandardButton.Yes):
+            again.solve_button.click()
+        self.until(lambda: not again.job_is_running())
+        self.assertIn("The mesh has other blocks than before. Check the materials", again.error.text())
+
+    def test_coatings_do_not_vanish_with_their_blocks(self):
+        """A new export may have other blocks, or one alone."""
+        page, listed, mesh, ram = self.page, self.page.materials, self.dir / "body.exo", self.dir / "ram.csv"
+        ram.write_text(RAM)
+        stamps = iter(range(1, 100))
+
+        def export(*blocks):
+            nodes, cells = (CORNERS - 0.5) * [0.4, 1.0, 0.2], [*QUADS, [4, 5, 6, 7]]
+            write_exodus(mesh, nodes, [(number, "SHELL4", np.array([cells[k] for k in sides]))
+                                       for number, (_name, sides) in enumerate(blocks, 1)],
+                         [name for name, _sides in blocks])
+            os.utime(mesh, ns=(next(stamps),) * 2)
+
+        def back():
+            """Back from the CAD program."""
+            QApplication.sendEvent(page, QEvent(QEvent.Type.WindowActivate))
+            self.look()
+
+        split, one = (("hull", [0, 1, 2, 3]), ("nose", [4, 5])), (("body", range(6)),)
+        said = "The mesh has other blocks than before. Check the materials"
+        for early in (False, True):
+            with self.subTest(early=early), mock.patch.object(page, "_start") as started:
+                page.error.hide()
+                export(*split)
+                self.enter("body.exo")
+                self.coat(ram, "nose")
+                self.assertFalse(page.area_hint.isVisible())
+                export(*split[::-1])                    # the same ones in another order
+                back()
+                self.assertFalse(page.area_hint.isVisible())
+                self.assertEqual(listed.materials(), {"nose": str(ram), "hull": None})
+                export(*one)
+                if not early:
+                    back()
+                    self.assertIn(said, page.area_hint.text())
+                page.solve_button.click()
+                self.until(lambda: not page.job_is_running())
+                self.assertIn(said, page.error.text())
+                self.assertEqual(list(listed.lines()), [""])
+                started.assert_not_called()
+                # Once it was said, bare metal is what is wanted.
+                self.assertFalse(page.area_hint.isVisible())
+                page.solve_button.click()
+                self.until(lambda: started.called)
+        # A coating of the whole body does not come back unseen either.
+        self.coat(ram)
+        self.assertFalse(page.area_hint.isVisible())
+        export(*split)
+        back()
+        self.assertIn(said, page.area_hint.text())
+        self.material("hull", "Metal (PEC)")
+        self.assertFalse(page.area_hint.isVisible())
+        export(*one)
+        back()
+        self.assertEqual(listed.lines()[""][1], "ram.csv")
+        self.refused(said)
+
+    def test_tells_how_fine_the_mesh_is(self):
+        turn = np.linspace(0.0, 2.0 * np.pi, 25)
+        ring = np.stack([0.2 * np.cos(turn), 0.0 * turn, 0.2 * np.sin(turn)], axis=1)
+        a, b = ring[:-1], ring[1:]
+        far = [0.0, 1.0, 0.0]
+        tube = np.concatenate([np.stack(part, axis=1) for part in (
+            (a, a + far, b), (b, a + far, b + far), (b, 0.0 * a, a), (a + far, 0.0 * a + far, b + far))])
+        write_stl(self.dir / "tube.stl", tube)
+        self.enter("tube.stl", frequencies="1, 3")
+        self.assertNotIn("round shape", self.page.mesh_hint.text())
+        enter_samples(self.page.axes["frequencies_ghz"], "3, 30")
+        # The flat sides lie up to 0.2 * (1 - cos(7.5 degrees)) = 1.7 mm below the round.
+        self.assertRegex(self.page.mesh_hint.text(), r"stand for a round shape up to about 1\d GHz\.")
+
+    def test_a_large_mesh_is_shown_without_gaps(self):
+        """The view joins near corners. It leaves out no triangle that would leave a hole."""
+        turn, along = np.linspace(0.0, 2.0 * np.pi, 121), np.linspace(-1.0, 1.0, 101)
+        skin = np.stack([0.3 * np.cos(turn)[None, :] * np.ones((101, 1)), along[:, None] * np.ones(121),
+                         0.3 * np.sin(turn)[None, :] * np.ones((101, 1))], axis=-1)
+        a, b, c, d = skin[:-1, :-1], skin[1:, :-1], skin[1:, 1:], skin[:-1, 1:]
+        mesh = np.concatenate([np.stack(corners, axis=2).reshape(-1, 3, 3) for corners in ((a, b, c), (a, c, d))])
+        block = (mesh[:, :, 1].mean(axis=1) > 0.0).astype(int)
+        shown, shown_block = po.for_the_view(mesh, block, 3000)
+        self.assertTrue(1000 < len(shown) < 4500, len(shown))
+        self.assertEqual(set(shown_block.tolist()), {0, 1})
+        area = lambda triangles: 0.5 * np.linalg.norm(np.cross(
+            triangles[:, 1] - triangles[:, 0], triangles[:, 2] - triangles[:, 0]), axis=1).sum()
+        self.assertAlmostEqual(area(shown) / area(mesh), 1.0, delta=0.05)
+        # Every edge has two triangles, but for the rims of the open tube.
+        corners = np.unique(np.round(shown.reshape(-1, 3), 9), axis=0, return_inverse=True)[1].reshape(-1, 3)
+        edges = np.sort(corners[:, [[0, 1], [1, 2], [2, 0]]].reshape(-1, 2), axis=1)
+        count = np.unique(edges, axis=0, return_counts=True)[1]
+        self.assertGreater(np.mean(count == 2), 0.95)
+        few = po.for_the_view(mesh[:4000], block[:4000])[0]
+        np.testing.assert_array_equal(few, mesh[:4000])
+        # The view sorts triangles by the depth of their middle, so long ones are split for it.
+        plate = box((1.0, 3.0, 0.1))
+        split, part = po.for_the_view(plate, np.arange(12))
+        self.assertLess(np.linalg.norm(split - split[:, [1, 2, 0]], axis=2).max(), 0.2)
+        self.assertAlmostEqual(area(split), area(plate), places=9)
+        self.assertAlmostEqual(area(split[part == 3]), area(plate[3:4]), places=9)
+
+    def corner(self):
+        """A fin that stands on a plate: rays from the side above bounce off both."""
+        write_stl(self.dir / "corner.stl", np.concatenate([
+            box((1.0, 1.0, 0.05)), box((0.05, 1.0, 0.6)) + [0.0, 0.0, 0.325]]))
+        self.enter("corner.stl", elevations="30")
+
+    def test_a_number_of_bounces_can_be_chosen(self):
+        page, advanced = self.page, self.page.advanced
+        self.corner()
+        self.assertFalse(advanced.number.isVisible())
+        self.assertEqual((advanced.button.text(), page.settings()["bounces"]), ("Advanced", None))
+        self.solve()
+        self.assertIn("all bounces (up to 2)", page.result_title.text())
+        automatic, levels = page.result, page.plot.curves()[1]
+        # It opens at the lower end of the entries, and comes into sight.
+        page.resize(page.width(), page.minimumSizeHint().height())
+        advanced.button.click()
+        self.until(lambda: not advanced.number.visibleRegion().isEmpty())
+        advanced.number.setCurrentIndex(advanced.number.findText("1"))
+        speeds = {(coated, once): mock.Mock(seconds=lambda *_, took=100.0 * coated + 1000.0 * once: took)
+                  for coated in (False, True) for once in (False, True)}
+        with mock.patch.object(page._survey, "speeds", speeds):
+            page._tell_the_looks()
+            self.assertIn("17 minutes", page.run_time.text())
+        advanced.button.click()
+        self.assertEqual((advanced.button.text(), page.settings()["bounces"]), ("Advanced: 1 bounce", 1))
+        page.output.set_path(str(self.dir / "one.grim"))
+        self.solve()
+        self.assertIn("one bounce", page.result_title.text())
+        self.assertGreater(np.abs(page.plot.curves()[1] - levels).max(), 3.0)
+        # A result is opened with the number that it was solved with.
+        page.open_result(automatic)
+        self.assertIsNone(page.settings()["bounces"])
+        page.open_result(str(self.dir / "one.grim"))
+        self.assertEqual(page.settings()["bounces"], 1)
+        advanced.set_bounces(14)
+        self.assertEqual((page.settings()["bounces"], advanced.number.currentText()), (14, "14"))
+        self.assertEqual([advanced.number.itemData(row) for row in range(1, advanced.number.count())],
+                         sorted(advanced.number.itemData(row) for row in range(1, advanced.number.count())))
+
+    def test_shows_the_rays_from_bounce_to_bounce(self):
+        page, row, model = self.page, self.page.bounce_row, self.page.canvas.model
+        rays = lambda: {name.removeprefix("rays/"): np.array(model.group(name).geometry)
+                        for name in model.group_ids if name.startswith("rays/")}
+        self.assertFalse(row.isVisible())
+        self.corner()
+        self.assertTrue(row.isVisible())
+        self.assertFalse(row.azimuth.isVisible() or rays())
+        solid = np.array(model.group("body").geometry)
+        row.azimuth.setValue(180.0)
+        row.elevation.setValue(30.0)
+        row.wanted.click()
+        self.look()
+        self.assertTrue(row.azimuth.isVisible())
+        self.assertEqual([row.least.itemData(at) for at in range(row.least.count())], [1, 2])
+        self.assertEqual(row.least.currentData(), 2)
+        self.assertRegex(row.said.text(), r"Of the rays that hit the body, \d+% bounce more than once, at most twice\.")
+        legs = rays()
+        self.assertEqual(list(legs), ["to the body", "after bounce 1", "after bounce 2"])
+        # From the left and above they go to the fin or the plate, then to the other one, and back.
+        toward = np.array([-np.cos(np.pi / 6), 0.0, 0.5])
+        for name in ("to the body", "after bounce 2"):
+            along = np.diff(legs[name], axis=1)[:, 0]
+            along /= np.linalg.norm(along, axis=1)[:, None]
+            np.testing.assert_allclose(along, np.tile(toward if name[0] == "a" else -toward, (len(along), 1)), atol=1e-6)
+        ends = legs["after bounce 1"].reshape(-1, 3)
+        self.assertLess(np.minimum(np.abs(ends[:, 0] + 0.025), np.abs(ends[:, 2] - 0.025)).max(), 1e-6)
+        # What a chosen number leaves out is dashed: here all after the first bounce.
+        page.advanced.set_bounces(1)
+        self.assertRegex(row.said.text(), r"After 1 bounce, as chosen under Advanced, \d+% go on and are left out")
+        self.assertEqual(list(rays()), ["to the body", "left out"])
+        self.assertEqual(model.group("rays/left out").style["linestyle"], "--")
+        self.assertEqual(len(rays()["left out"]), len(legs["after bounce 1"]) + len(legs["after bounce 2"]))
+        row.least.setCurrentIndex(0)
+        self.assertEqual((row.least.currentIndex(), list(rays())), (0, ["to the body", "left out", "after bounce 1"]))
+        page.advanced.set_bounces(2)
+        self.assertEqual(list(rays()), ["to the body", "after bounce 1", "after bounce 2"])
+        self.assertNotIn("Advanced", row.said.text())
+        # From the right side below the plate each ray bounces once.
+        row.azimuth.setValue(0.0)
+        row.elevation.setValue(-30.0)
+        self.look()
+        self.assertIn("bounces once and leaves", row.said.text())
+        self.assertEqual(list(rays()), ["to the body", "after bounce 1"])
+        self.choose(page.mesh, self.dir / "box.stl")
+        self.assertEqual(page._ray_survey.files[0], str(self.dir / "box.stl"))
+        self.assertTrue(rays())
+        # What keeps the rays from being followed is said, and not tried again and again.
+        with mock.patch("ghost_backend.assembly.ray_view.RayView", side_effect=MemoryError("too large")):
+            self.choose(page.mesh, self.dir / "corner.stl")
+        self.assertEqual((row.said.text(), page._look.isActive()), ("too large", False))
+        row.wanted.click()
+        self.assertFalse(rays() or row.azimuth.isVisible())
+        np.testing.assert_array_equal(np.array(model.group("body").geometry), solid)
+        self.assertEqual(model.group("body").style["alpha"], 1.0)
+
+    def test_counts_azimuth_in_the_axes_of_the_mesh(self):
+        page = self.page
+        self.corner()
+        page.bounce_row.azimuth.setValue(45.0)
+        page.bounce_row.elevation.setValue(30.0)
+        page.bounce_row.wanted.click()
+        self.look()
+        np.testing.assert_allclose(page._ray_survey.paths.toward, [np.sqrt(0.375), np.sqrt(0.375), 0.5], atol=1e-9)
+        self.enter()
+        self.solve()
+        payload = load(page.result)
+        # The box is longest along y: it returns most toward +x and -x.
+        self.assertEqual(set(np.argsort(payload["rcs_power"][:, 0, 0, 0])[-2:]), {0, 6})
+        page.open_result(page.result)
+        self.assertFalse(page.error.isVisible())
+        # Assembly finds the nose of a file whose angles are as solved, if it holds the record.
+        solved = RcsGrid.load(page.result)
+        for name, made, kept in (("crop.grim", solved.axis_crop(azimuths=solved.azimuths[:5]), True),
+                                 ("shift.grim", solved.shift_azimuth(30.0), False)):
+            made.save(str(self.dir / name))
+            payload = load(self.dir / name)
+            self.assertEqual(mesh_estimate.nose_azimuth_of(payload),
+                             90.0 if kept and "component_provenance_json" in payload else None)
+        # Results from before counted from the nose.
+        with mock.patch.object(mesh_estimate, "NOSE_AZIMUTH_DEG", 0.0):
+            page.output.set_path(str(self.dir / "before.grim"))
+            self.solve()
+        page.open_result(page.result)
+        self.assertIn("its azimuths count from the mesh's +y, and a new solve counts them from +x", page.error.text())
+
+    def test_a_canceled_or_failed_run_changes_nothing(self):
+        page, said = self.page, []
+        page.status_changed.connect(said.append)
+        self.enter(azimuths="0:360:0.25", elevations="0, 10, 20")
+        settings = page.settings()
+        page.solve_button.click()
+        page.cancel_button.click()
+        self.until(lambda: not page.job_is_running())
+        self.assertIn("Canceled. No file was changed.", said)
+        self.assertEqual(page.settings(), settings)
+        self.assertFalse(Path(settings["output_grim"]).exists() or page.views.isTabVisible(1))
+        # The trial looks for the run time stopped for the run, and are made again after it.
+        self.look()
+        self.assertEqual(len(page._survey.speeds), 4)
+        # What the solver itself refuses is shown where the entries are.
+        write_stl(self.dir / "flat.stl", box()[:2])
+        with mock.patch.object(page, "settings", return_value=dict(settings, mesh=str(self.dir / "bad.stl"))):
+            (self.dir / "bad.stl").write_text("not a mesh")
+            page.solve_button.click()
+        self.until(lambda: not page.job_is_running())
+        self.assertIn("bad.stl", page.error.text())
+        self.assertFalse(page.views.isTabVisible(1))
+
+    def test_opens_an_earlier_result(self):
+        page, coating = self.page, self.dir / "ram.csv"
+        coating.write_text(RAM)
+        self.enter()
+        self.coat(coating)
+        self.solve()
+        result = page.result
+        self.page = again = self.new_page()
+        with mock.patch.object(QFileDialog, "getOpenFileName", return_value=(result, "")):
+            again.open_button.click()
+        self.look()
+        self.assertEqual(again.settings(), page.settings())
+        self.assertEqual((again.result, again.views.currentIndex()), (result, 1))
+        self.assertEqual(again._result_body, page._result_body)
+        self.assertFalse(again.error.isVisible())
+        # A file that was changed or lost since is named, and only that keeps it from solving.
+        coating.write_text(RAM.replace("140", "150"))
+        again.open_result(result)
+        self.assertIn("ram.csv has changed since", again.error.text())
+        self.assertEqual(again.materials.files[""], str(coating))
+        (self.dir / "box.stl").unlink()
+        coating.unlink()
+        again.open_result(result)
+        self.assertIn("box.stl was not found, ram.csv was not found", again.error.text())
+        self.assertEqual(again._result_body["mesh"], "")
+        self.refused("Choose the surface mesh")
+        # Any other file is refused, and changes nothing.
+        data = Path(result).read_bytes()
+        contents = {"text.grim": b"no result", "empty.grim": b"", "half.grim": data[:len(data) // 2],
+                    "damaged.grim": data[:200] + bytes(60) + data[260:]}
+        for name, content in contents.items():
+            (self.dir / name).write_bytes(content)
+        self.body("other.grim", np.arange(0.0, 360.0, 30.0))
+        for name in ("other.grim", *contents):
+            with self.subTest(name):
+                again.error.hide()
+                again.open_result(str(self.dir / name))
+                self.assertRegex(again.error.text(),
+                                 f"{name} (is not a result of the PO solver|cannot be read)")
+                self.assertTrue(again.error.isVisible())
+                self.assertEqual(again.result, result)
+
+    def test_shows_the_levels_of_a_file_that_was_worked_on(self):
+        """Such a file may store its field in another way, or hold one channel."""
+        page = self.page
+        self.enter()
+        self.solve()
+        solved = RcsGrid.load(page.result)
+        _samples, before = page.plot.curves()
+        for name, made, names in (("offset.grim", transforms.offset_db(solved, 10.0), ["VV", "HH"]),
+                                  ("one.grim", solved.axis_crop(polarizations=["VV"]), ["VV"])):
+            with self.subTest(name):
+                made = made[0] if isinstance(made, tuple) else made
+                made.extra[po.MESH_ESTIMATE_KEY] = solved.extra[po.MESH_ESTIMATE_KEY]
+                made.save(str(self.dir / name))
+                page.open_result(str(self.dir / name))
+                self.assertEqual(page.result, str(self.dir / name))
+                _samples, levels = page.plot.curves()
+                np.testing.assert_allclose(
+                    levels, before[:, :len(names)] + 10.0 * (name == "offset.grim"), atol=1e-3)
+                axes = page.plot.figure.axes[0]
+                page.plot._point_out(mock.Mock(inaxes=axes, xdata=0.0))
+                self.assertEqual(page.plot.readout.text(), "0\u00b0: " + ", ".join(
+                    f"{pol} {level:.1f}" for pol, level in zip(names, levels[0])) + " dBsm")
+
+    def test_the_very_file_is_found_by_what_it_holds(self):
+        """Two bodies, each with its own coating of the same name beside it."""
+        page, results = self.page, []
+        for name, ohms in (("one", "100"), ("two", "300")):
+            (self.dir / name).mkdir()
+            write_stl(self.dir / name / "box.stl", box())
+            (self.dir / name / "ram.csv").write_text(RAM.replace("100", ohms))
+            self.enter(f"{name}/box.stl")
+            self.coat(self.dir / name / "ram.csv")
+            self.solve()
+            results.append(page.result)
+        page.open_result(results[0])
+        self.assertEqual(page.materials.files[""], str(self.dir / "one" / "ram.csv"))
+        page.open_result(results[1])
+        self.assertEqual(page.materials.files[""], str(self.dir / "two" / "ram.csv"))
+
+
+class MainWindow(BuildFiles):
+    """The tab between its neighbors."""
+
+    def setUp(self):
+        super().setUp()
+        from GRIM_Backend.ui.app import GrimCutWindow
+        self.app = QApplication.instance() or QApplication([])
+        self.window = GrimCutWindow(settings=QSettings(str(self.dir / "grim.ini"), QSettings.IniFormat))
+        self.addCleanup(self.app.processEvents)
+        self.addCleanup(self.window.deleteLater)
+        self.window.show()
+        self.app.processEvents()
+
+    until = PoSolver.until
+
+    def test_solves_between_ghost_and_assembly(self):
+        window, tab = self.window, self.window.po_solver
+        names = [window.main_tabs.tabText(k) for k in range(window.main_tabs.count())]
+        self.assertEqual(names[:5], ["Plotting", "FREDDY", "GHOST", "PO Solver", "Assembly (BETA)"])
+        self.assertIsNone(tab.workspace)                    # it loads when it is opened
+        window.main_tabs.setCurrentWidget(tab)
+        page = tab.workspace
+        page.units.setCurrentIndex(page.units.findData("meters"))
+        page.mesh.set_path(str(self.dir / "box.stl"))
+        page.mesh.editing_finished.emit()
+        enter_samples(page.axes["frequencies_ghz"], "3")
+        enter_samples(page.axes["azimuths_deg"], "0:360:0.25")
+        enter_samples(page.axes["elevations_deg"], "0:40:10")
+        page.solve_button.click()
+        self.until(tab.job_is_running)
+        # Closing stops the run first, and says so.
+        window.main_tabs.setCurrentIndex(0)
+        event = QCloseEvent()
+        with mock.patch.object(QMessageBox, "warning") as warned:
+            window.closeEvent(event)
+        self.assertIn("PO solver was told to stop", warned.call_args.args[2])
+        self.assertFalse(event.isAccepted())
+        self.assertIs(window.main_tabs.currentWidget(), tab)
+        self.until(lambda: not tab.job_is_running())
+        self.assertFalse(Path(page.output.path()).exists())
+        # A result goes to the datasets, and to Assembly as the body.
+        enter_samples(page.axes["azimuths_deg"], "0:360:30")
+        enter_samples(page.axes["elevations_deg"], "0")
+        page.solve_button.click()
+        self.until(lambda: page.result and not tab.job_is_running())
+        page.plotting_button.click()
+        self.assertEqual(window.main_tabs.currentIndex(), 0)
+        self.until(lambda: window.table.rowCount() == 1)
+        window.main_tabs.setCurrentWidget(tab)
+        page.assembly_button.click()
+        panel = window.feature_assembly_panel
+        self.assertIs(window.main_tabs.currentWidget(), window.assembly_workspace)
+        self.assertEqual((panel.base_picker.path(), panel.surface_picker.path()),
+                         (page.result, str(self.dir / "box.stl")))
+        self.until(lambda: not panel.job_is_running() and not panel._geometry_preview_timer.isActive())
+        self.assertFalse(hasattr(panel, "estimate_body_button"))
+
+
+if __name__ == "__main__":
+    unittest.main()

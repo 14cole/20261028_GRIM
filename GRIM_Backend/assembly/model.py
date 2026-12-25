@@ -47,6 +47,10 @@ from GRIM_Backend.assembly.recipe import (
 )
 
 
+# What ``ghost_backend.geometry.surface`` reads as the body's surface.
+SURFACE_MESH_SUFFIXES = (".stl", ".facet", ".fac", ".exo", ".e", ".g", ".gen")
+SURFACE_MESH_FILTER = (
+    f"Surface mesh ({' '.join('*' + suffix for suffix in SURFACE_MESH_SUFFIXES)});;All files (*)")
 UNIT_CHOICES = (
     ("inches (in)", "inches"),
     ("millimeters (mm)", "millimeters"),
@@ -72,7 +76,7 @@ UNIT_ABBREVIATIONS = {
 FEATURE_SELECTION_DISPLAY_ID_LIMIT = 8
 
 FEATURE_RECIPE_SCHEMA = "grim.feature-assembly-recipe"
-FEATURE_RECIPE_VERSION = 9
+FEATURE_RECIPE_VERSION = 11
 FEATURE_RECIPE_SUFFIX = ".assembly.json"
 # Hash normal placement/library inputs while keeping recipe saves responsive for
 # very large vehicle meshes and clean-body response files. Large inputs still
@@ -565,12 +569,54 @@ from GRIM_Backend.assembly.values import (
 
 
 
+_ESTIMATED = "Solved by physical optics from the mesh"
+MESH_ESTIMATE_KEY = "component_provenance_json"
+
+
+def mesh_estimate_record(value):
+    """What ``ghost_backend.assembly.mesh_estimate`` stored with a body that it estimated."""
+
+    try:
+        record = json.loads(str(value))
+    except ValueError:
+        return None
+    return record if (
+        isinstance(record, dict) and record.get("schema") == "ghost.assembly.mesh-estimate.v1"
+    ) else None
+
+
+def combined_mesh_estimate(values):
+    """The mark of a sum of responses with these marks: None when it holds no estimate."""
+
+    records = [record for record in map(mesh_estimate_record, values) if record is not None]
+    if len(records) < 2:
+        return records[0] if records else None
+    different = lambda texts: list(dict.fromkeys(texts))
+    # What a single mesh or response is recognized by does not hold for the sum.
+    alike = lambda key: all(record.get(key) == records[0].get(key) for record in records)
+    whole = {key: value for key, value in records[0].items()
+             if key not in ("mesh_sha256", "response_sha256")
+             and (key not in ("blocks", "coated_share", "nose_azimuth_deg") or alike(key))}
+    names = lambda key: ", ".join(different(str(record.get(key) or "") for record in records if record.get(key)))
+    coatings = different(
+        str(name) for record in records for name in (
+            [record.get("coating")] + [block["coating"] for block in record.get("blocks") or ()]) if name)
+    noses = sorted({float(record.get("nose_azimuth_deg") or 0.0) for record in records})
+    odd = [] if len(noses) < 2 else [
+        "The results in this sum were solved with the nose at different azimuths ("
+        + ", ".join(f"{nose:g}" for nose in noses) + "). Check that they line up."]
+    return dict(
+        whole, mesh=names("mesh"), coating=", ".join(coatings) or None,
+        coated_area=names("coated_area") or None,
+        warnings=odd + different(text for record in records for text in record.get("warnings", ())))
+
+
 @lru_cache(maxsize=64)
 def _response_summary_cached(path, size, modified):
     import numpy as np
     fields = {}
     with zipfile.ZipFile(path) as archive:
-        for key in ("azimuths", "elevations", "frequencies", "polarizations", "units", "phase_reference", "amplitude_convention", "amplitude_version", "complex_field_domain", "time_convention", "feature_library_manifest_json"):
+        for key in ("azimuths", "elevations", "frequencies", "polarizations", "units", "phase_reference", "amplitude_convention", "amplitude_version", "complex_field_domain", "time_convention", "feature_library_manifest_json", MESH_ESTIMATE_KEY):
             try:
                 member = archive.getinfo(key+".npy")
             except KeyError:
@@ -578,6 +624,14 @@ def _response_summary_cached(path, size, modified):
             if member.file_size <= 512*1024:
                 fields[key] = np.load(io.BytesIO(archive.read(member)), allow_pickle=False)
     parts = []
+    estimate = mesh_estimate_record(fields.get(MESH_ESTIMATE_KEY))
+    if estimate is not None:
+        from GRIM_Backend.integrations.ghost import load_ghost_module
+        counted = load_ghost_module("ghost_backend.assembly.mesh_estimate").what_is_counted(estimate)
+        parts.append(f"{_ESTIMATED} {estimate.get('mesh', '')}: {counted}. "
+                     "An estimate, not a full-wave result.")
+        if estimate.get("limits"):
+            parts.append(str(estimate["limits"]))
     for key, label, unit in (("frequencies", "Frequency", " GHz"), ("azimuths", "Azimuth", "°"), ("elevations", "Elevation", "°")):
         values = np.asarray(fields.get(key, []), float).ravel()
         if len(values):
@@ -585,6 +639,8 @@ def _response_summary_cached(path, size, modified):
                          f"{label}: {values[0]:g} to {values[-1]:g}{unit} ({len(values):,})")
     channels = np.asarray(fields.get("polarizations", [])).ravel()
     parts.append("Channels: "+", ".join(map(str, channels)))
+    if estimate is not None:
+        parts.extend(f"Check: {text}" for text in estimate.get("warnings", ()))
     parts.append("Phase origin / frame: "+str(fields.get("phase_reference", "missing; validation required")))
     parts.append("Amplitude: "+str(fields.get("amplitude_convention", "missing; validation required")))
     if "amplitude_version" in fields:
@@ -622,6 +678,12 @@ def response_summary(path, *, base_dir=None):
         return summary
     except Exception as exc:
         return "Response summary unavailable: "+str(exc)
+
+
+def is_estimate(path, *, base_dir=None):
+    """Whether a body response was estimated from a mesh, here or in the vehicle it comes from."""
+
+    return bool(path) and response_summary(path, base_dir=base_dir).startswith(_ESTIMATED)
 
 
 def response_brief(summary):
@@ -1084,7 +1146,7 @@ def _preflight_base_grim_zip(
     elif has_rho and has_z:
         summary = (
             "Legacy body profile lacks the requested radar-grid record; provide a "
-            "matching STL/facet mesh or regenerate the body response."
+            "matching surface mesh or regenerate the body response."
         )
     else:
         summary = (
@@ -1146,7 +1208,7 @@ def _surface_mesh_triangle_hint_cached(
     del mtime_ns
     path = Path(resolved_path)
     try:
-        if path.suffix.casefold() == ".facet":
+        if path.suffix.casefold() in {".facet", ".fac"}:
             with path.open("r", encoding="utf-8-sig") as stream:
                 for raw in stream:
                     text = raw.split("#", 1)[0].strip()
@@ -1482,11 +1544,11 @@ def assess_surface_binding_readiness(
     if (
         surface_path is None
         or not surface_path.is_file()
-        or surface_path.suffix.casefold() not in {".stl", ".facet"}
+        or surface_path.suffix.casefold() not in SURFACE_MESH_SUFFIXES
     ):
         return SurfaceBindingReadiness(
             "waiting",
-            "Choose the matching STL/facet mesh before checking body-binding "
+            "Choose the matching surface mesh before checking body-binding "
             "integrity.",
             ready=not required,
             required=required,
@@ -1735,6 +1797,8 @@ class FeatureAssemblyFormModel:
         self._line_segment_count = 0
         self._point_instances: tuple[tuple[str, str], ...] = ()
         self._line_instances: tuple[tuple[str, str, int], ...] = ()
+        # Placements whose mirror image the CSV does not hold itself.
+        self._without_image: dict[str, frozenset[str]] = {}
         self._prepared_plan_cache: _PreparedPlanCache | None = None
 
     @property
@@ -1774,12 +1838,14 @@ class FeatureAssemblyFormModel:
 
     @property
     def enabled_line_segment_count(self) -> int:
+        """Segments in use, those of mirror images included."""
+
         enabled = self.enabled_line_ids
         if enabled is None:
             return int(self._line_segment_count)
-        selected = set(enabled)
+        selected, mirrored = set(enabled), set(self.mirrored_instance_ids("line"))
         return sum(
-            int(segment_count)
+            int(segment_count) * (2 if line_id in mirrored else 1)
             for line_id, _dataset_id, segment_count in self._line_instances
             if line_id in selected
         )
@@ -1804,6 +1870,30 @@ class FeatureAssemblyFormModel:
             line_id
             for line_id, _dataset_id, _segments in self._line_instances
             if line_id not in excluded
+        )
+
+    def mirrored_dataset_ids(self, kind: str) -> tuple[str, ...]:
+        """The point or line features that also count on the other side."""
+
+        active = self.active_point_dataset_ids if kind == "point" else self.active_line_dataset_ids
+        settings = getattr(self.values, f"{kind}_response_settings")
+        return tuple(key for key in active() if settings.get(key, {}).get("mirror", False))
+
+    def mirrored_instance_ids(self, kind: str, *, enabled_only: bool = True) -> tuple[str, ...]:
+        """The placements that get a mirror image of their own.
+
+        One on the center plane, or already on both sides in the CSV, gets none.
+        """
+
+        settings = getattr(self.values, f"{kind}_response_settings")
+        excluded = (self.values.excluded_point_placement_ids if kind == "point"
+                    else self.values.excluded_line_ids)
+        without = self._without_image.get(kind, frozenset())
+        return tuple(
+            instance[0]
+            for instance in (self._point_instances if kind == "point" else self._line_instances)
+            if instance[0] in without and settings.get(instance[1], {}).get("mirror", False)
+            and not (enabled_only and instance[0] in excluded)
         )
 
     def active_point_dataset_ids(self) -> tuple[str, ...]:
@@ -2082,6 +2172,11 @@ class FeatureAssemblyFormModel:
         self._point_placement_count = point_count
         self._line_path_count, self._line_segment_count = line_count, segment_count
         self._point_instances, self._line_instances = point_instances, line_instances
+        self._without_image = {
+            kind: frozenset(
+                payload.get(name, ()) if isinstance(payload, Mapping) else getattr(payload, name, ()))
+            for kind, name in (("point", "points_without_image"), ("line", "lines_without_image"))
+        }
         # Stable exclusions survive a re-scan only while the same explicit
         # CSV IDs survive. Newly parsed instances default enabled.
         self.values.excluded_point_placement_ids.intersection_update(
@@ -2325,7 +2420,7 @@ class FeatureAssemblyFormModel:
             or (line_csv and self.enabled_line_ids != ())
         ) and not _clean_path(values.surface_mesh) and not preflight_base_grim(values.base_grim, base_dir=values.base_dir).embedded_bor:
             raise ValueError(
-                "Geometric shadowing requires an STL or facet surface mesh."
+                "Geometric shadowing requires the body's surface mesh."
             )
         supported_units = {value for _, value in UNIT_CHOICES}
         if point_csv or line_csv or self.active_wings():
@@ -2752,7 +2847,10 @@ class FeatureAssemblyFormModel:
             enabled_point_placement_ids=enabled_point_ids,
             enabled_line_ids=enabled_line_ids,
             base_dir=values.base_dir,
+            # Left out when unused, so a backend without them still works.
             **({"wings": wings} if wings else {}),
+            **{f"mirrored_{kind}_datasets": mirrored for kind in ("point", "line")
+               if (mirrored := self.mirrored_dataset_ids(kind))},
         )
         after = snapshot()
         if (
