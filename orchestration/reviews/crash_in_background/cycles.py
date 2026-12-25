@@ -5,7 +5,7 @@
 The collector runs in whatever thread happens to fill its counter, also in one that loads a file. If it frees a widget there, the program can end with an
 access violation. This uses GRIM at random (../../checks/random_use.py) with the collector switched off, collects by hand in the main thread from time to
 time, and lists every Qt object that was found in a reference cycle, or hanging on one: its class, whether Python would delete the C++ object, and what
-holds it.
+holds it. Also what else runs foreign code when it is freed: weak references with a callback, __del__ methods, and types written in C.
 """
 import collections
 import gc
@@ -13,6 +13,7 @@ import os
 import sys
 import tempfile
 import threading
+import weakref
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
@@ -23,7 +24,8 @@ os.chdir(CHECKS)
 gc.disable()
 import shiboken6
 
-calls, seen, ways, rounds = [0], collections.Counter(), {}, [0]
+calls, seen, ways, rounds, others = [0], collections.Counter(), {}, [0], collections.Counter()
+ORDINARY = {'builtins', 'types', 'functools', 'itertools', 'collections', '_thread', 'operator', '_operator', 're', '_abc'}
 
 
 def name(thing):
@@ -62,6 +64,15 @@ def look():
     gc.garbage.clear()
     inside = {id(x) for x in found}
     for thing in found:
+        kind = type(thing)
+        for ref in weakref.getweakrefs(thing) if kind.__weakrefoffset__ else ():
+            if ref.__callback__ is not None:
+                back = ref.__callback__
+                others[f"weak reference to {name(thing)} calls {getattr(back, '__module__', None)}.{getattr(back, '__qualname__', type(back).__name__)}"] += 1
+        if getattr(kind, '__del__', None):
+            others[f'{name(thing)} has __del__'] += 1
+        if not isinstance(thing, type) and kind.__module__ not in ORDINARY and not isinstance(thing, shiboken6.Shiboken.Object) and not any('__module__' in k.__dict__ and '__dict__' in k.__dict__ for k in kind.__mro__[:-1]):
+            others[f'type written in C: {kind.__module__}.{kind.__qualname__}'] += 1
         if isinstance(thing, type) and issubclass(thing, shiboken6.Shiboken.Object):
             key = (f'the class {thing.__module__}.{thing.__qualname__}', 'made while GRIM runs')
             seen[key] += 1; ways[key] = {' < '.join(b.__name__ for b in thing.__mro__[1:4])}
@@ -91,6 +102,9 @@ def report():
         print(f'{count:6d}x {kind}, {fate}')
         for way in ways[kind, fate]:
             print(f'          held by {way}' if not kind.startswith('the class') else f'          {way}')
+    print('--- what else runs foreign code when it is freed')
+    for what, count in others.most_common(60):
+        print(f'{count:6d}x {what}')
     sys.stdout.flush()
 
 

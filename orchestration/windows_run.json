@@ -2,31 +2,37 @@
  "suite": {
   "include": [
    {
-    "version": "UPD-075,UPD-076,UPD-077,UPD-079,UPD-080,UPD-081,UPD-082,UPD-083,UPD-084",
+    "version": "UPD-082,UPD-083,UPD-084,UPD-078",
     "part": "tests"
    },
    {
-    "version": "UPD-075,UPD-076,UPD-077,UPD-079,UPD-080,UPD-081,UPD-082,UPD-083,UPD-084",
+    "version": "UPD-082,UPD-083,UPD-084,UPD-078",
     "part": "probes"
    }
   ]
  },
  "ghost": {
-  "version": []
+  "version": [
+   "UPD-082,UPD-083,UPD-084,UPD-078"
+  ]
  },
  "random": {
   "version": [
-   "UPD-075,UPD-076,UPD-077,UPD-079,UPD-080,UPD-081,UPD-082,UPD-083,UPD-084"
+   "UPD-082,UPD-083,UPD-084,UPD-078"
   ],
   "seed": [
-   821,
-   822
+   831,
+   832
   ]
  },
  "scripts": [
   {
-   "version": "UPD-075,UPD-076,UPD-077,UPD-079,UPD-080,UPD-081,UPD-082,UPD-083,UPD-084",
-   "script": "UPD-084/on_windows.py"
+   "version": "UPD-082,UPD-083,UPD-084,UPD-078",
+   "script": "UPD-078/on_windows_again.py"
+  },
+  {
+   "version": "UPD-082,UPD-083,UPD-084,UPD-078",
+   "script": "UPD-078/slow_look.py"
   }
  ]
 }

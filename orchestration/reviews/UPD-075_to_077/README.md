@@ -21,7 +21,8 @@ What a user notices when a SENTRi file is compared with a PO Solver result:
 | `window_actions.py`: the buttons of the Datasets tab, with a SENTRi file and a PO result of a known field | The difference is right to the last digits, and so is what the status line says |
 | `color_scale.py`, `several_panels.py` of UPD-066 | Every image has its own scale, and the panels of one figure share one |
 
-The full tests are at the end of this file.
+| The full tests with all six Plotting updates (UPD-075 to 077 and 079 to 081) | Linux 79 of 79 files, Windows 65 of 65 test files and all 14 probes; 41 tests are new. Of 2,330 recorded results 2 change, both meant: the lower color limit of Azimuth vs. Downrange, and the limits of an ISAR composite by 0.013 of 60 dB |
+| Random use on Windows | One crash of GRIM. The same fault is in `main` without these updates, and none of them touches it: see `../crash_in_background/README.md` |
 
 ## Small points, not needed for the merge
 
