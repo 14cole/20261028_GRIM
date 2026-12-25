@@ -10,8 +10,12 @@
  },
  "scripts": [
   {
+   "version": "main+toolbar_icons/tried.diff",
+   "script": "toolbar_icons/look.py"
+  },
+  {
    "version": "main",
-   "script": "two_monitors/real_scaling.py"
+   "script": "toolbar_icons/look.py"
   }
  ]
 }

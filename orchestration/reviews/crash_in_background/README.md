@@ -48,7 +48,7 @@ I had also tried to keep Python's collector in the thread of the windows, 50 lin
 - Random use of GRIM on a Windows machine crashed once, with no useful trace.
 - `hunt.py` repeated that under a debugger on six machines, 72 runs of 240 seconds. Five of them crashed: 2 of 36 on `main`, 3 of 36 with six more updates. All five have the same call stacks: the window's thread in `QBoxLayout::~QBoxLayout`, `Shiboken::Object::destroy`, waiting for its turn, and a loading thread in the garbage collector, reading freed memory.
 - In one of the five the actions before were: drop a CSV file, close the window that asks for its columns, drop the next file.
-- The same hunt with 6.11.1 on another machine: 12 runs, no crash.
+- The same hunt with 6.11.1 on two more machines: 24 runs, no crash.
 
 ## Two conclusions of mine that were wrong
 
