@@ -19,7 +19,7 @@ What you will notice:
 - **GRIM no longer ends without a message** when a dialog closes while a file loads. That happened rarely, and the fault was older than the updates ([cause and tests](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/crash_in_background/README.md)).
 - **FREDDY** no longer gives hidden errors when the window goes to a monitor with another scaling ([cause and tests](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/two_monitors/README.md)). I first wrote here that GRIM ends then. That was only so in my simulation.
 
-Last updated 2026-12-25 23:25 UTC.
+Last updated 2026-12-25 23:30 UTC.
 
 ## Submissions
 
@@ -153,12 +153,13 @@ None.
 - The old pull requests 64 and 74 to 79 of the retired board are closed. Their branches stay (2026-12-25).
 - **GHOST:** Dense skips its second solve where that solve changes nothing that matters (answered in the GHOST session, 2026-12-25). That is UPD-087.
 - **GHOST:** correct the cut column title "IBC/Resistance" on the Geometry page (2026-12-25). It is with the GHOST session.
+- **GHOST:** hide the Line Expansion page for now. Its calculation stays, because the Assembly tab and the PO solver use it (2026-12-25). It is with the GHOST session.
 
 ## Enrolled sessions
 
 | Session | Area | Branch | Working on |
 |---|---|---|---|
-| FMM investigation, session_01YC27Bx1cWBrmtz5zuRtV9n | GHOST 2-D | `claude/elegant-johnson-glw64q` | The GHOST tab and its 2-D solver. All its updates are in `main`, the fast multipole method too. Next: a [cut column title](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/column_titles/README.md) on the Geometry page. |
+| FMM investigation, session_01YC27Bx1cWBrmtz5zuRtV9n | GHOST 2-D | `claude/elegant-johnson-glw64q` | The GHOST tab and its 2-D solver. All its updates are in `main`, the fast multipole method too. Next: [a cut column title, and the Line Expansion page hidden](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/column_titles/README.md). |
 | PPT tab, session_01YC27C1qqFzfQfMrMZYAsyS | PPT | `claude/friendly-knuth-08ztft` | The PPT tab. All its updates are in `main`. |
 | Assembly tab, session_01YC27BxKCvi7dcKHknP4FtY | Assembly | `claude/youthful-gates-63eksi` | The Assembly and PO Solver tabs. All their updates are in `main`. |
 | FREDDY tab, session_01YC27Bz41BujHRkiN8xpFTc | FREDDY | `claude/confident-hypatia-i1019o` | The FREDDY tab. All its updates are in `main`. |

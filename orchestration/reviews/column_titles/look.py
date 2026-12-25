@@ -1,4 +1,4 @@
-"""GHOST: which column titles and which boxes in the tables of the Geometry and Line Expansion pages have too little room?
+"""GHOST: which column titles and which boxes in the tables of the Geometry and Line Expansion pages have too little room? A hidden page is left out.
 
     ../UPD-024_to_028/run.sh CHECKOUT ../column_titles/look.py [WIDTHxHEIGHT,... [PICTURE_FOLDER]]
 
@@ -52,12 +52,15 @@ if __name__ == '__main__':
     for number in (0, 1):
         lines._append_row([str(GEO)] + ['0', f'{-12.3456 * number}', '0', '1250.75', '-0.125', '0', '0', '0', '1', '', '', ''])
     themes = [a for m in window.menuBar().actions() for s in m.menu().actions() if s.menu() for a in s.menu().actions()]
-    print('themes:', ', '.join(a.text() for a in themes))
+    print('themes:', ', '.join(a.text() for a in themes), '| pages:', ', '.join(pages.tabText(i) for i in range(pages.count()) if pages.isTabVisible(i)))
     bad = {}
 
     def measure(what):
         for name, table in (('Geometry', segments), ('Line Expansion', sections)):
-            pages.setCurrentIndex(next(i for i in range(pages.count()) if pages.widget(i).isAncestorOf(table))); settle(window, .15)
+            place = next(i for i in range(pages.count()) if pages.widget(i).isAncestorOf(table))
+            if not pages.isTabVisible(place):
+                continue
+            pages.setCurrentIndex(place); settle(window, .15)
             rows = list(columns(table))
             cuts = [f'{t!r} needs {n}, has {h}' for t, n, h, _ in rows if n > h]
             small = [f'box {w[1]!r} needs {w[2]}, has {w[3]}' for *_, w in rows if w and w[0] > 0]
