@@ -14,14 +14,14 @@ from ghost_backend.ui.table_editors import ScrollSafeComboBox
 from ghost_backend.ui.geometry_inspection import GeometryInspectionMixin
 
 try:
-    from PySide6.QtCore import Qt, Signal, QItemSelectionModel, QThread, QTimer
+    from PySide6.QtCore import QEvent, Qt, Signal, QItemSelectionModel, QThread, QTimer
     from PySide6.QtWidgets import (
         QAbstractItemView, QCheckBox, QComboBox, QDialog, QDialogButtonBox, QFileDialog, QHBoxLayout,
         QHeaderView, QLabel, QMenu, QMessageBox, QPushButton, QToolButton, QSizePolicy, QSplitter,
         QTableWidget, QTableWidgetItem, QTabWidget, QTextBrowser, QVBoxLayout, QWidget,
     )
 except ImportError:
-    from PySide2.QtCore import Qt, Signal, QItemSelectionModel, QThread, QTimer  # type: ignore
+    from PySide2.QtCore import QEvent, Qt, Signal, QItemSelectionModel, QThread, QTimer  # type: ignore
     from PySide2.QtWidgets import (  # type: ignore
         QAbstractItemView, QCheckBox, QComboBox, QDialog, QDialogButtonBox, QFileDialog, QHBoxLayout,
         QHeaderView, QLabel, QMenu, QMessageBox, QPushButton, QToolButton, QSizePolicy, QSplitter,
@@ -183,6 +183,32 @@ class _GeometryValidationDialog(QDialog):
         self.locate_row.emit(int(url.fragment()))
 
 
+class _SegmentTable(QTableWidget):
+    """Columns of equal width, except that none is narrower than its title."""
+
+    def _share_width(self) -> 'None':
+        header = self.horizontalHeader()
+        titles = {column: header.sectionSizeHint(column) for column in range(self.columnCount())}
+        equal, room = dict(titles), self.viewport().width()
+        while equal and max(equal.values()) * len(equal) > room:
+            room -= equal.pop(max(equal, key=equal.get))
+        for column, width in titles.items():
+            if column in equal:
+                header.setSectionResizeMode(column, QHeaderView.Stretch)
+            else:
+                header.setSectionResizeMode(column, QHeaderView.Fixed)
+                header.resizeSection(column, width)
+
+    def resizeEvent(self, event) -> 'None':
+        super().resizeEvent(event)
+        self._share_width()
+
+    def changeEvent(self, event) -> 'None':
+        super().changeEvent(event)
+        if event.type() in (QEvent.StyleChange, QEvent.FontChange):
+            self._share_width()
+
+
 class GeometryTab(GeometryInspectionMixin, QWidget):
     dirty_changed = Signal(bool)
 
@@ -280,7 +306,7 @@ class GeometryTab(GeometryInspectionMixin, QWidget):
         self.btn_material_models.clicked.connect(lambda: show_material_guide(self))
         right_layout.addWidget(self.btn_material_models)
 
-        self.table = QTableWidget()
+        self.table = _SegmentTable()
         self.table.setWordWrap(False)
         self.table.setRowCount(0)
         self.table.setColumnCount(6)
@@ -466,9 +492,6 @@ class GeometryTab(GeometryInspectionMixin, QWidget):
 
         self._init_inspection(plot_layout)
 
-        self._set_equal_column_widths(self.table, enabled=True)
-        self._set_equal_column_widths(self.table_ibc, enabled=False)
-        self._set_equal_column_widths(self.table_diel, enabled=False)
         self.table.itemSelectionChanged.connect(self._update_material_actions)
         self.table_ibc.itemSelectionChanged.connect(self._update_material_actions)
         self.table_diel.itemSelectionChanged.connect(self._update_material_actions)
@@ -2451,15 +2474,6 @@ class GeometryTab(GeometryInspectionMixin, QWidget):
             if tokens:
                 rows.append(tokens)
         return rows
-
-    def _set_equal_column_widths(self, table: 'QTableWidget', enabled: 'bool' = True):
-        header = table.horizontalHeader()
-        if not header:
-            return
-        if enabled:
-            header.setSectionResizeMode(QHeaderView.Stretch)
-        else:
-            header.setSectionResizeMode(QHeaderView.Interactive)
 
     def _ensure_extension(self, fname: 'str', selected_filter: 'str') -> 'str':
         root, ext = os.path.splitext(fname)

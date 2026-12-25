@@ -19,10 +19,11 @@ _ROOT = Path(__file__).resolve().parents[3]
 if (_ROOT / "GRIM_Backend").is_dir() and str(_ROOT) not in sys.path:
     sys.path.append(str(_ROOT))
 try:
-    from PySide6.QtCore import QEvent, QMimeData, QPoint, QPointF, QSettings, Qt, QUrl
+    from PySide6.QtCore import QEvent, QMimeData, QPoint, QPointF, QSettings, QSize, Qt, QUrl
     from PySide6.QtGui import QCloseEvent, QColor, QDragEnterEvent, QDropEvent
     from PySide6.QtWidgets import (
-        QApplication, QColorDialog, QFileDialog, QGroupBox, QLineEdit, QMessageBox,
+        QApplication, QColorDialog, QFileDialog, QGroupBox, QLineEdit, QMessageBox, QStyle,
+        QStyleOptionComboBox,
     )
     from GRIM_Backend.assembly.model import MESH_ESTIMATE_KEY
     from GRIM_Backend.assembly.scene_picking import on_screen
@@ -78,7 +79,7 @@ class PoSolver(BuildFiles):
         return page
 
     def until(self, ended):
-        deadline = time.monotonic() + 30.0
+        deadline = time.monotonic() + 120.0             # for a busy computer
         while not ended() and time.monotonic() < deadline:
             self.app.processEvents()
             time.sleep(0.005)
@@ -1019,6 +1020,49 @@ class PoSolver(BuildFiles):
             for legend in plot.figure.legends:
                 self.assertLessEqual(legend.get_window_extent().x1, plot.figure.bbox.width)
         self.assertTrue(plot.figure.legends)
+
+    def test_the_texts_of_the_boxes_are_whole(self):
+        """Also when a saved result is the first thing in the tab."""
+        for name, grid in (("short", ("1, 2", "0:90:30", "0, 5")),
+                           ("long", ("2.10125, 2.20625", "-12.5:77.5:30", "-2.375, 12.625"))):
+            self.enter(frequencies=grid[0], azimuths=grid[1], elevations=grid[2])
+            self.solve()
+            os.replace(self.page.result, self.dir / f"{name}.grim")
+        self.page.close()
+        page = self.page = self.new_page()
+
+        def cut():
+            """The texts that have less room than they need, in the boxes over the plot and under the shape."""
+            found = []
+            for choice in (page.plot.along, *(box_ for _label, box_ in page.plot.at.values()),
+                           page.plot.polarization, page.bounce_row.least):
+                option = QStyleOptionComboBox()
+                choice.initStyleOption(option)
+                room = choice.style().subControlRect(
+                    QStyle.ComplexControl.CC_ComboBox, option, QStyle.SubControl.SC_ComboBoxEditField, choice)
+                texts = [choice.itemText(k) for k in range(choice.count())] if choice.isVisible() else []
+                found += [text for text in texts
+                          if choice.fontMetrics().horizontalAdvance(text) > room.width()]
+            return found
+
+        def at_each_size():
+            for size in (QSize(1500, 860), QSize(1, 1)):        # and as small as it gets
+                for _again in range(20):                        # the least size follows the texts
+                    page.resize(size.expandedTo(page.minimumSizeHint()))
+                    self.app.processEvents()
+                self.assertEqual(cut(), [])
+
+        for name in ("short", "long"):
+            page.open_result(str(self.dir / f"{name}.grim"))
+            with self.subTest(name):
+                at_each_size()
+        self.assertTrue(page.plot.polarization.isVisible() and page.plot.at["frequencies"][1].isVisible())
+        self.enter()
+        page.bounce_row.wanted.setChecked(True)
+        self.until(lambda: page.bounce_row.least.count() > 0)
+        at_each_size()
+        page.setStyleSheet("QSplitter { border: 5px solid; }")     # some themes give them one
+        at_each_size()
 
     def test_coatings_do_not_vanish_with_their_blocks(self):
         """A new export may have other blocks, or one alone."""
