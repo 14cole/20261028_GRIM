@@ -122,10 +122,12 @@ if 'levels' in parts:
         if error(page) and not page.result_title.text():
             say(True, f'levels, {name}: not taken: {error(page)}')
             continue
-        channel = [list(map(str, back.polarizations)).index(pol) for pol in ('VV', 'HH')]
+        names = list(map(str, back.polarizations))
+        shown = getattr(page.plot, '_names', ['VV', 'HH'])
+        channel = [names.index(pol) for pol in shown]
         with np.errstate(divide='ignore', invalid='ignore'):
             gap = np.nanmax(np.abs(page.plot._levels - 10 * np.log10(np.asarray(back.rcs_power, float)[..., channel])))
-        say(gap < 1e-3, f'levels, {name}: shown {gap:.2f} dB beside those of the file')
+        say(gap < 1e-3 and set(shown) == {'VV', 'HH'} & set(names), f'levels, {name}: {" and ".join(shown)} shown {gap:.2f} dB beside those of the file')
     page.close()
 
 if 'blocks' in parts:

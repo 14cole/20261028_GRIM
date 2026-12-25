@@ -35,7 +35,7 @@ def text(parts, corners, material=MATERIAL, extra='', mirror='0', head='FACET FI
 
 def check(name, content, want):
     global wrong
-    path.write_text(content, encoding='utf-8')
+    path.write_bytes(content.encode('utf-8'))
     triangles, block, names = read_surface_blocks(path)
     size = .5 * np.linalg.norm(np.cross(triangles[:, 1] - triangles[:, 0], triangles[:, 2] - triangles[:, 0]), axis=1)
     found = {n: round(float(size[block == i].sum()), 9) for i, n in enumerate(names)}

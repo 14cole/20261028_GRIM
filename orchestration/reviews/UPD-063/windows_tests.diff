@@ -1,0 +1,27 @@
+diff --git a/tools/GHOST/tests/test_assembly_mesh.py b/tools/GHOST/tests/test_assembly_mesh.py
+index f9bb1a5a..e766df3c 100644
+--- a/tools/GHOST/tests/test_assembly_mesh.py
++++ b/tools/GHOST/tests/test_assembly_mesh.py
+@@ -1095,7 +1095,8 @@ class EstimateFile(shared.BuildFiles):
+             replace(source, target)
+ 
+         def full(*options, prefix=None, dir=None, **more):
+-            if prefix.startswith(".old.") and Path(dir) == self.dir:
++            # SciPy makes such files as well on Windows, with a prefix of bytes.
++            if str(prefix).startswith(".old.") and Path(dir) == self.dir:
+                 raise OSError(28, "No space left on device")
+             return make(*options, prefix=prefix, dir=dir, **more)
+ 
+diff --git a/tools/GHOST/tests/test_po_solver.py b/tools/GHOST/tests/test_po_solver.py
+index 4cb518b9..076dced8 100644
+--- a/tools/GHOST/tests/test_po_solver.py
++++ b/tools/GHOST/tests/test_po_solver.py
+@@ -224,7 +224,7 @@ class PoSolver(BuildFiles):
+         with mock.patch.object(po.MeshSurvey, "_read", slowly), \
+                 mock.patch.object(page, "_start", lambda settings: started.append(settings)):
+             for stamp in (2, 3):
+-                os.utime(self.dir / "box.stl", ns=(stamp, stamp))
++                os.utime(self.dir / "box.stl", (stamp, stamp))     # seconds: Windows counts in 100 ns
+                 page.solve_button.click()
+                 self.assertTrue(page.job_is_running() and page.cancel_button.isVisible())
+                 self.assertFalse(page.axes["frequencies_ghz"].isEnabled() or page.solve_button.isVisible())
