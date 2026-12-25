@@ -2,43 +2,45 @@
  "suite": {
   "include": [
    {
-    "version": "UPD-075,UPD-076,UPD-077,UPD-078",
+    "version": "UPD-075,UPD-076,UPD-077,UPD-079,UPD-080,UPD-081",
     "part": "tests"
    },
    {
-    "version": "UPD-075,UPD-076,UPD-077,UPD-078",
+    "version": "UPD-075,UPD-076,UPD-077,UPD-079,UPD-080,UPD-081",
+    "part": "probes"
+   },
+   {
+    "version": "UPD-075,UPD-076,UPD-077,UPD-079,UPD-080,UPD-081,UPD-082,UPD-083",
+    "part": "tests"
+   },
+   {
+    "version": "UPD-075,UPD-076,UPD-077,UPD-079,UPD-080,UPD-081,UPD-082,UPD-083",
     "part": "probes"
    }
   ]
  },
  "ghost": {
-  "version": []
+  "version": [
+   "UPD-075,UPD-076,UPD-077,UPD-079,UPD-080,UPD-081,UPD-082,UPD-083"
+  ]
  },
  "random": {
   "version": [
-   "UPD-075,UPD-076,UPD-077,UPD-078"
+   "UPD-075,UPD-076,UPD-077,UPD-079,UPD-080,UPD-081"
   ],
   "seed": [
-   781,
-   782
+   791,
+   792
   ]
  },
  "scripts": [
   {
-   "version": "UPD-075,UPD-076,UPD-077,UPD-078",
-   "script": "UPD-075_to_077/on_windows.py"
+   "version": "UPD-075,UPD-076,UPD-077,UPD-079,UPD-080,UPD-081",
+   "script": "UPD-079_to_081/on_windows.py"
   },
   {
    "version": "UPD-075,UPD-076,UPD-077,UPD-078",
-   "script": "UPD-078/all_parts.py"
-  },
-  {
-   "version": "UPD-075,UPD-076,UPD-077,UPD-078",
-   "script": "UPD-078/all_parts_150.py"
-  },
-  {
-   "version": "UPD-075,UPD-076,UPD-077,UPD-078",
-   "script": "UPD-073/random_tab.py"
+   "script": "UPD-078/color_window.py"
   }
  ]
 }

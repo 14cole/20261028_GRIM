@@ -1103,7 +1103,7 @@
       "branch": "claude/great-wozniak-0th2pz",
       "sha": "c59986e3a05547a51dfa6f7cf4fe52b2d72e0b5f",
       "state": "In review",
-      "next": "Read, and right in checks of my own (49,000 random cases against plain arithmetic, the real window). Full tests on Linux and Windows are running",
+      "next": "Read, and right in checks of my own. Passed all tests on Linux with UPD-079 to 081. The Windows run of all six is on its way, then they go into main",
       "comment": 8070900201,
       "base": "9a2ed2059bd78bc337f6eeedae358879a34b566e"
     },
@@ -1115,7 +1115,7 @@
       "branch": "claude/great-wozniak-0th2pz",
       "sha": "2f3db0107606a5920514d7b02394ed13af9e8132",
       "state": "In review",
-      "next": "Read, and right in checks of my own (49,000 random cases against plain arithmetic, the real window). Full tests on Linux and Windows are running",
+      "next": "Read, and right in checks of my own. Passed all tests on Linux with UPD-079 to 081. The Windows run of all six is on its way, then they go into main",
       "comment": 8070900733,
       "base": "9a2ed2059bd78bc337f6eeedae358879a34b566e"
     },
@@ -1127,7 +1127,7 @@
       "branch": "claude/great-wozniak-0th2pz",
       "sha": "a9f287f61133ad31d095df64f62aaa51e0941b78",
       "state": "In review",
-      "next": "Read, and right in checks of my own (49,000 random cases against plain arithmetic, the real window). Full tests on Linux and Windows are running",
+      "next": "Read, and right in checks of my own. Passed all tests on Linux with UPD-079 to 081. The Windows run of all six is on its way, then they go into main",
       "comment": 8070901306,
       "base": "9a2ed2059bd78bc337f6eeedae358879a34b566e"
     },
@@ -1139,9 +1139,69 @@
       "branch": "claude/youthful-gates-63eksi",
       "sha": "659879e6dd140c1edda9887bf5dfe2da571bdac3",
       "state": "In review",
-      "next": "Read, and right in checks of my own (random use against a model of the colors and eyes). Full tests on Linux and Windows are running",
+      "next": "The program is right. One test depends on the font and fails on Windows machines without one, so it needs a revision. The session gets the details as soon as the real color window has been tried on Windows",
       "comment": 8071079372,
       "base": "77b54c52cd1a59363a8a759e66e43d02566472a4"
+    },
+    {
+      "id": "UPD-079",
+      "area": "Plotting, ISAR",
+      "session": "Plotting tab, session_01YC27Bxm8eTarVBMckuqH9H",
+      "title": "Datasets: Overlap takes azimuths a full turn apart as one direction",
+      "branch": "claude/great-wozniak-0th2pz",
+      "sha": "4873d0b1e106d5f9880bb104b6a6882de1031d3d",
+      "state": "In review",
+      "next": "Read, and right in checks of my own. Passed all tests on Linux with UPD-075 to 077. The Windows run of all six is on its way, then they go into main",
+      "comment": 8071505817,
+      "base": "9a2ed2059bd78bc337f6eeedae358879a34b566e"
+    },
+    {
+      "id": "UPD-080",
+      "area": "Plotting, ISAR",
+      "session": "Plotting tab, session_01YC27Bxm8eTarVBMckuqH9H",
+      "title": "Datasets: Join stores each direction once",
+      "branch": "claude/great-wozniak-0th2pz",
+      "sha": "5331a51e7219f90460bf732fbeb50d0c4e9591cc",
+      "state": "In review",
+      "next": "Read, and right in checks of my own. Passed all tests on Linux with UPD-075 to 077. The Windows run of all six is on its way, then they go into main",
+      "comment": 8071506378,
+      "base": "9a2ed2059bd78bc337f6eeedae358879a34b566e"
+    },
+    {
+      "id": "UPD-081",
+      "area": "Plotting, ISAR",
+      "session": "Plotting tab, session_01YC27Bxm8eTarVBMckuqH9H",
+      "title": "Azimuth vs. Downrange: its own color scale after an ISAR image",
+      "branch": "claude/great-wozniak-0th2pz",
+      "sha": "b85107c7efb8364c4b893590875c36228b11cf14",
+      "state": "In review",
+      "next": "Read, and right in checks of my own. Passed all tests on Linux with UPD-075 to 077. The Windows run of all six is on its way, then they go into main",
+      "comment": 8071506942,
+      "base": "9a2ed2059bd78bc337f6eeedae358879a34b566e"
+    },
+    {
+      "id": "UPD-082",
+      "area": "GHOST 2-D",
+      "session": "FMM investigation, session_01YC27Bx1cWBrmtz5zuRtV9n",
+      "title": "GHOST 2-D: radomes and layered bodies are solved with the reversed potential from the first solve",
+      "branch": "claude/elegant-johnson-glw64q",
+      "sha": "8e336c531f7dacdf659f8fdd2ea4c8ebed220797",
+      "state": "In review",
+      "next": "Read. Next: layered cylinders and radomes against the exact series, and all tests on Linux and Windows",
+      "comment": 8071810070,
+      "base": "412b879add16c05ef64ac877862233be95bba36e"
+    },
+    {
+      "id": "UPD-083",
+      "area": "GHOST 2-D",
+      "session": "FMM investigation, session_01YC27Bx1cWBrmtz5zuRtV9n",
+      "title": "GHOST 2-D: symmetric bodies get the same mesh and the same result from every solver",
+      "branch": "claude/elegant-johnson-glw64q",
+      "sha": "1fd50409da5cb4995ee0b0c55ec21ecbbc3191b6",
+      "state": "In review",
+      "next": "Read. Next: symmetric bodies with every solver, and all tests on Linux and Windows",
+      "comment": 8071810326,
+      "base": "412b879add16c05ef64ac877862233be95bba36e"
     }
   ],
   "waiting": [
@@ -1284,7 +1344,12 @@
     8070900201,
     8070900733,
     8070901306,
-    8071079372
+    8071079372,
+    8071505817,
+    8071506378,
+    8071506942,
+    8071810070,
+    8071810326
   ],
   "owner_decisions": [
     "UPD-002: FREDDY refuses oblique TE through a magnetic directional layer and explains why (2026-12-23).",

@@ -71,6 +71,14 @@ for number, ram in enumerate(rams):
     ram.write_text(f'frequency_hz,resistance_ohm,reactance_ohm\n1e9,{100 + 20 * number},140\n9e9,140,160\n')
 
 
+def solved_as(page):
+    """The settings that Solve would use, or why it refuses."""
+    try:
+        return page.settings()
+    except ValueError as refused:
+        return str(refused)
+
+
 def square(page, key):
     image = page.materials._squares[key].icon().pixmap(16, 16).toImage()
     return image.pixelColor(image.rect().center()).name()
@@ -132,15 +140,16 @@ if 'lot' in parts:
         elif what == 'click':
             page.canvas.clicked.emit(rng.uniform(100, 700), rng.uniform(100, 500), False)
         elif what == 'start':
-            kept = page.materials.colors(), page.materials.materials()
+            # A coating that a block has by its name from an earlier mesh, and that nobody confirmed, isn't kept: so before UPD-078 too (forgotten.py).
+            kept, confirmed = (page.materials.colors(), page.materials.materials()), page._agreed == page._coated_lines()
             page = start(); hidden = set(); read(page)
-            if (page.materials.colors(), page.materials.materials()) != kept:
+            if confirmed and (page.materials.colors(), page.materials.materials()) != kept:
                 say(False, f'after a new start {page.materials.colors()}, {page.materials.materials()}, not {kept}')
         return what
 
     while time.monotonic() < end:
         used, coats = before, page.materials.materials()
-        solved = page.settings() if page.materials.lines() else None
+        solved = solved_as(page) if page.materials.lines() else None
         what = step(); counts[what] = counts.get(what, 0) + 1
         if rng.random() < .7:
             read(page)
@@ -149,9 +158,11 @@ if 'lot' in parts:
         else:
             pause(rng.choice([0, .02, .1])); read(page)
         materials, colors, lines = page.materials.materials(), page.materials.colors(), list(page.materials.lines())
-        area = page.area and '' in lines               # blocks go before a part that was chosen for another mesh
+        # Blocks go before a part that was chosen for another mesh. A part that doesn't lie on the skin isn't drawn: the body has the color of the rest then.
+        chosen = bool(page.area) and '' in lines
+        area = chosen and page._area_survey is not None and len(page._area_survey.shown) > 0
         about = f'after "{what}" (step {sum(counts.values())}, {mesh}{", part" if area else ""})'
-        if what in ('pick', 'cancel', 'eye', 'name', 'rays', 'theme', 'click') and page.settings() != solved:
+        if what in ('pick', 'cancel', 'eye', 'name', 'rays', 'theme', 'click') and solved_as(page) != solved:
             say(False, f'{about}: other settings are solved')
         by_file = {}
         for key, file in materials.items():
@@ -174,9 +185,11 @@ if 'lot' in parts:
         if set(page.materials.hidden()) != hidden:
             say(False, f'{about}: hidden are {set(page.materials.hidden())}, not {hidden}'); hidden = set(page.materials.hidden())
         shown, triangles = view(page)
-        rays, has_blocks = page.bounce_row.wanted.isChecked(), len(lines) > 1 and not area
+        rays, has_blocks = page.bounce_row.wanted.isChecked(), len(lines) > 1 and not chosen
         name_of = (lambda key: f'block/{key}') if has_blocks else (lambda key: 'coated area' if key == '' and area else 'bare metal' if area else None)
         expected = {name_of(key): METAL_COLOR if rays else colors[key] for key in lines if name_of(key)} if has_blocks or area else None
+        if chosen and not area:
+            expected = dict.fromkeys(shown, METAL_COLOR if rays else colors[next(key for key in lines if key)])
         if expected is not None and shown != expected:
             say(False, f'{about}: the parts of the view have {shown}, not {expected}')
         model = page.canvas.model

@@ -1,0 +1,25 @@
+diff --git a/tools/GHOST/tests/test_po_solver.py b/tools/GHOST/tests/test_po_solver.py
+index 3e5ac4a0..d3da75f7 100644
+--- a/tools/GHOST/tests/test_po_solver.py
++++ b/tools/GHOST/tests/test_po_solver.py
+@@ -1367,12 +1367,14 @@ class PoSolver(BuildFiles):
+         self.assertEqual(colors(), list(RUN_COLORS[True][:2]))
+         self.assertEqual([text.get_text() for text in plot.figure.legends[0].get_texts()], ["box_po", "box_po_ram"])
+         axes = plot.figure.axes[0]
+-        plot._point_out(mock.Mock(inaxes=axes, xdata=91.0))
+-        self.assertEqual(plot.readout.text(), "90\u00b0: box_po {:.1f}, box_po_ram {:.1f} dBsm".format(
+-            bare.levels["VV"][3, 0, 0], coated.levels["VV"][2, 0, 0]))
+-        plot._point_out(mock.Mock(inaxes=axes, xdata=46.0))
+-        self.assertEqual(plot.readout.text(), "45\u00b0: box_po \u2013, box_po_ram {:.1f} dBsm".format(
+-            coated.levels["VV"][1, 0, 0]))
++        # There is room for the names here, however wide the letters are (Windows without a display has no font).
++        with mock.patch.object(plot.readout, "width", return_value=10_000):
++            plot._point_out(mock.Mock(inaxes=axes, xdata=91.0))
++            self.assertEqual(plot.readout.text(), "90\u00b0: box_po {:.1f}, box_po_ram {:.1f} dBsm".format(
++                bare.levels["VV"][3, 0, 0], coated.levels["VV"][2, 0, 0]))
++            plot._point_out(mock.Mock(inaxes=axes, xdata=46.0))
++            self.assertEqual(plot.readout.text(), "45\u00b0: box_po \u2013, box_po_ram {:.1f} dBsm".format(
++                coated.levels["VV"][1, 0, 0]))
+         plot.polarization.setCurrentIndex(0)
+         plot.polarization.activated.emit(0)
+         self.assertEqual(colors(), [RUN_COLORS[True][k] for k in (0, 0, 1, 1)])

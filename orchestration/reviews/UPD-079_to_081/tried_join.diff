@@ -1,0 +1,73 @@
+diff --git a/GRIM_Backend/datasets/combine.py b/GRIM_Backend/datasets/combine.py
+index 0256d051..691eace8 100644
+--- a/GRIM_Backend/datasets/combine.py
++++ b/GRIM_Backend/datasets/combine.py
+@@ -51,6 +51,27 @@ class _SamplesDiffer(ValueError):
+         self.azimuth = float(azimuths[np.argwhere(conflict)[0][0]])
+ 
+ 
++def _other_looks(existing, block, peak):
++    """Where two samples differ by more than rounding.
++
++    Two runs of a solver differ by about 1e-13 of the strongest sample everywhere. In a
++    deep null, or in a cross-polarized channel that is zero, that is the whole sample.
++    """
++    level = np.maximum(np.abs(existing), np.abs(block))
++    return np.abs(existing - block) > np.maximum(1.0e-5 * level, 1.0e-6 * peak)
++
++
++def _strongest(inputs):
++    """The largest amplitude of the finite samples of these inputs."""
++    peak = 0.0
++    for item in inputs:
++        for row in range(len(item.grid.azimuths)):
++            power = np.asarray(item.grid.power_phase_slice((slice(row, row + 1),) + (slice(None),) * 3)[0])
++            if np.isfinite(power).any():
++                peak = max(peak, float(np.nanmax(np.where(np.isfinite(power), power, np.nan))))
++    return peak ** 0.5
++
++
+ def _nearest(axis, values):
+     """Positions of the nearest entries of an increasing axis."""
+     after = np.clip(np.searchsorted(axis, values), 0, len(axis) - 1)
+@@ -1205,6 +1226,7 @@ class GridCombineMixin:
+             if preserve_raw_amplitude else None
+         )
+ 
++        peak = _strongest(inputs) if turned else None
+         for grid_index, item in enumerate(inputs):
+             grid = item.grid
+             az_idx, el_idx, f_idx, p_idx = aligned_indices(grid_index)
+@@ -1288,6 +1310,11 @@ class GridCombineMixin:
+                                 & ~both_zero
+                                 & (phase_delta > 1e-5)
+                             )
++                            if turned:
++                                own = np.sqrt(np.where(both, existing_power, 0.0)), np.sqrt(np.where(both, block_power, 0.0))
++                                power_conflict = both & _other_looks(*own, peak)
++                                turn = np.where(both_phase, existing_phase - block_phase, 0.0)
++                                phase_conflict = both_phase & _other_looks(own[0] * np.exp(1j * turn), own[1], peak)
+                             raw_conflict = np.zeros_like(both)
+                             if preserve_raw_amplitude:
+                                 both_raw = (
+@@ -1419,6 +1446,9 @@ class GridCombineMixin:
+                 f"above the configured limit of {int(max_output_bytes) / (1024**3):.2f} GiB"
+             )
+         joined = allocate_result(shape, out_dtype, fill=np.nan + 1j * np.nan)
++        peak = _strongest(inputs) if turned else None
++        if turned and domain == "raw_field":    # fields are stored without the factor sqrt(4 pi)
++            peak /= np.sqrt(4.0 * np.pi)
+ 
+         for index, item in enumerate(inputs):
+             az_idx, el_idx, f_idx, p_idx = aligned_indices(index)
+@@ -1453,7 +1483,9 @@ class GridCombineMixin:
+                             existing_finite = np.isfinite(existing.real) & np.isfinite(existing.imag)
+                             both = existing_finite & incoming_finite
+                             if overlap == "error" and np.any(both):
+-                                if domain == "raw_field" and not turned:
++                                if turned:
++                                    conflict = both & _other_looks(existing, block, peak)
++                                elif domain == "raw_field":
+                                     conflict = both & ~(
+                                         np.isclose(existing.real, block.real, rtol=1.0e-12, atol=1.0e-15)
+                                         & np.isclose(existing.imag, block.imag, rtol=1.0e-12, atol=1.0e-15)

@@ -1,0 +1,25 @@
+diff --git a/GRIM_Backend/po/workspace.py b/GRIM_Backend/po/workspace.py
+index e6b173ef..c7247a9f 100644
+--- a/GRIM_Backend/po/workspace.py
++++ b/GRIM_Backend/po/workspace.py
+@@ -798,8 +798,10 @@ class PoSolverWorkspace(QWidget):
+     def _remember(self):
+         """Keep the entries and the last meshes for the next start of GRIM."""
+         if self._settings is not None:
++            # What the list shows, and what of it was agreed to, so that Solve still asks about the rest.
+             self._settings.setValue(_REMEMBERED, json.dumps(dict(
+-                self.entries(), recent=self.mesh.recent, folder=self.output.chosen_folder(),
++                self.entries(), materials={key: file for key, file in self.materials.files.items() if file},
++                agreed=self._agreed, recent=self.mesh.recent, folder=self.output.chosen_folder(),
+                 paint=self.materials.paint())))
+ 
+     def _restore(self):
+@@ -810,6 +812,8 @@ class PoSolverWorkspace(QWidget):
+             if not Path(last["mesh"]).expanduser().is_file():
+                 last.update(mesh="", flip_normals=False, area="", materials={})
+             self.enter(last)
++            if last["mesh"]:
++                self._agreed = dict(last.get("agreed", self._agreed))
+             self.mesh.use_recent(recent)
+             if "paint" in last:                 # an earlier version did not keep the colors
+                 self.materials.repaint_as(last["paint"])

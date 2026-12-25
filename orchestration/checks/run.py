@@ -22,8 +22,8 @@ CDB = pathlib.Path(r'C:\Program Files (x86)\Windows Kits\10\Debuggers\x64\cdb.ex
 # Test folder -> folder its imports are relative to.
 SUITES = {'GRIM_Backend/tests': '.', 'tools/GHOST/tests': 'tools/GHOST', 'tools/FREDDY/tests': 'tools/FREDDY'}
 # Longest first keeps all processors busy to the end.
-SLOW = ('test_twod_automatic_sheet_retry', 'test_twod_skeleton', 'test_twod_compression_experiments',
-        'test_twod_sheet_dielectric', 'test_twod_sheet_pair', 'test_twod_compression', 'test_assembly_grim',
+SLOW = ('test_twod_fmm', 'test_plot_window', 'test_isar_body_frame', 'test_assembly_grim', 'test_twod_fmm_study', 'test_po_solver', 'test_assembly_mesh', 'test_twod_automatic_sheet_retry', 'test_twod_skeleton', 'test_twod_compression_experiments',
+        'test_twod_sheet_dielectric', 'test_twod_sheet_pair', 'test_twod_compression',
         'test_assembly_features', 'test_twod_geometries', 'test_twod_sheet_refinement', 'test_twod_mirror')
 
 
