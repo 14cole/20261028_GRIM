@@ -2,23 +2,21 @@
  "suite": {
   "include": [
    {
-    "version": "UPD-059",
+    "version": "UPD-062",
     "part": "tests"
    },
    {
-    "version": "UPD-059",
+    "version": "UPD-062",
     "part": "probes"
    }
   ]
  },
  "ghost": {
-  "version": [
-   "UPD-059"
-  ]
+  "version": []
  },
  "random": {
   "version": [
-   "UPD-059"
+   "UPD-062"
   ],
   "seed": [
    1,
@@ -27,20 +25,12 @@
  },
  "scripts": [
   {
-   "version": "UPD-059",
-   "script": "UPD-059/part_coated.py"
+   "version": "UPD-062",
+   "script": "windows_two_points/low_window.py"
   },
   {
-   "version": "UPD-059",
-   "script": "UPD-057_058/estimate_in_use.py"
-  },
-  {
-   "version": "UPD-059",
-   "script": "UPD-057_058/dialog_use.py"
-  },
-  {
-   "version": "UPD-059",
-   "script": "UPD-053/freddy_to_estimate.py"
+   "version": "UPD-061",
+   "script": "UPD-061/exodus_files.py"
   }
  ],
  "only": ""
