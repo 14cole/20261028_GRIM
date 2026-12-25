@@ -4507,6 +4507,12 @@ def _converged_disjoint_blocks(gp, e, gq, f, k, m_max, kinds,
 # check (October 2026).
 NEAR_MERIDIAN_CHECK_STRIDE = 4
 
+# The rotated principal-value blocks of two elements in one plane z = const
+# (a flat face) are exactly zero: there the gradient of the Green function has
+# no component along the normal, neither the test point's (MFIE) nor the
+# source point's (IBC, dielectric cross terms).
+ZERO_IN_ONE_PLANE = ('mfie', 'ibc')
+
 
 def _converged_disjoint_batch(gp, gq, pairs, k, m_max, kinds,
                               order=12, rtol=2e-5, max_order=192, signed=True, mode_start=0):
@@ -4525,41 +4531,44 @@ def _converged_disjoint_batch(gp, gq, pairs, k, m_max, kinds,
     results = [None] * len(pairs)
     states = []
     for index, (e, f) in enumerate(pairs):
-        zero_mfie = False
-        if 'mfie' in kinds:
-            nodes = np.vstack((gp.nodes[e:e+2], gq.nodes[f:f+2]))
-
-
-            z_tolerance = 8*np.finfo(float).eps*max(float(np.max(np.abs(nodes))), np.finfo(float).tiny)
-            zero_mfie = float(np.ptp(nodes[:, 1])) <= z_tolerance
-            if zero_mfie and tuple(kinds) == ('mfie',):
-                width = 2*m_max+1 if signed else m_max+1-mode_start
-                results[index] = ({'mfie': np.zeros((4, width, 2, 2), complex)}, int(order), 0.)
-                continue
+        nodes = np.vstack((gp.nodes[e:e+2], gq.nodes[f:f+2]))
+        z_tolerance = 8*np.finfo(float).eps*max(float(np.max(np.abs(nodes))), np.finfo(float).tiny)
+        flat = float(np.ptp(nodes[:, 1])) <= z_tolerance
+        if flat and all(kind in ZERO_IN_ONE_PLANE for kind in kinds):
+            width = 2*m_max+1 if signed else m_max+1-mode_start
+            results[index] = ({kind: np.zeros((4, width, 2, 2), complex) for kind in kinds}, int(order), 0.)
+            continue
         gap = _segment_distance(gp.nodes[e], gp.nodes[e + 1], gq.nodes[f], gq.nodes[f + 1])
         graded = gap < 0.25 * max(gp.lengths[e], gq.lengths[f])
-        states.append(dict(index=index, e=e, f=f, gap=gap, graded=graded, zero_mfie=zero_mfie,
+        # Size of a principal-value block whose normal faces the other element,
+        # times the part of it below which a component is not resolved: 1e-8,
+        # or more where the rounding of the coordinates reaches the tolerance.
+        lengths = gp.lengths[e], gq.lengths[f]
+        usual = min(np.mean(nodes[:2, 0]), np.mean(nodes[2:, 0])) * lengths[0] * lengths[1] / (sum(lengths) + gap)
+        floor = float(usual) * min(1., max(1e-8, z_tolerance / max(gap * rtol, 1e-300)))
+        states.append(dict(index=index, e=e, f=f, gap=gap, graded=graded, flat=flat, floor=floor,
                            n=requested_order if graded else max(2, requested_order // 2)))
 
     def evaluate(group, m_high=m_max, start=mode_start):
         output = [None]*len(group)
-        for zero in (False, True):
-            selected = [(i, st) for i, st in enumerate(group) if st['zero_mfie'] == zero]
+        for flat in (False, True):
+            selected = [(i, st) for i, st in enumerate(group) if st['flat'] == flat]
             if not selected:
                 continue
-            wanted = tuple(kind for kind in kinds if not (zero and kind == 'mfie'))
+            wanted = tuple(kind for kind in kinds if not (flat and kind in ZERO_IN_ONE_PLANE))
             blocks = _contract_near_batch(
                 [(gp, st['e'], gq, st['f'],
                   _gap_graded_points(gp, st['e'], gq, st['f'], st['n']) if st['graded']
                   else _regular_cell_points(st['n'])) for _, st in selected],
                 k, m_high, wanted, signed, start)
             for (i, _), value in zip(selected, blocks):
-                if zero:
+                if flat:
                     # Preserve the independent-family analytic zero when
                     # families share traversal. Relative refinement of its
                     # floating-point cancellation residue cannot converge.
                     width = 2*m_high+1 if signed else m_high+1-start
-                    value['mfie'] = np.zeros((4,width,2,2),complex)
+                    value.update((kind, np.zeros((4, width, 2, 2), complex))
+                                 for kind in kinds if kind in ZERO_IN_ONE_PLANE)
                 output[i] = value
         return output
 
@@ -4573,13 +4582,19 @@ def _converged_disjoint_batch(gp, gq, pairs, k, m_max, kinds,
         for st, low in zip(states, evaluate(states, m_high=min(1, m_max), start=0)):
             st['reference'] = {kind: np.max(np.abs(low[kind]), axis=(1, 2, 3)) for kind in kinds}
 
-    def block_error(fine, coarse, reference=None):
+    def block_error(fine, coarse, st):
+        reference = st.get('reference')
         errors = []
         for kind in kinds:
             scale = np.max(np.abs(fine[kind]), axis=(1, 2, 3))
             if reference is not None:
                 scale = np.maximum(scale, reference[kind])
             floor = max(float(np.max(scale)) * 1e-8, 1e-280)
+            if kind in ZERO_IN_ONE_PLANE:
+                # On a face that is almost flat every component is small, and
+                # those that vanish on one cone are rounding: they are judged
+                # by the usual size of a block, not by that of the others.
+                floor = max(floor, st['floor'])
             error = np.max(np.abs(fine[kind] - coarse[kind]), axis=(1, 2, 3))
             errors.append(float(np.max(error / np.maximum(scale, floor))))
         return max(errors)
@@ -4600,7 +4615,7 @@ def _converged_disjoint_batch(gp, gq, pairs, k, m_max, kinds,
             states[i]['n'] = states[i]['n_fine']
         worst = 0.
         for i, coarse in zip(probe, coarse_probe):
-            error = block_error(fine_all[i], coarse, states[i].get('reference'))
+            error = block_error(fine_all[i], coarse, states[i])
             worst = max(worst, error)
             if not (math.isfinite(error) and error <= rtol):
                 worst = math.inf
@@ -4618,7 +4633,7 @@ def _converged_disjoint_batch(gp, gq, pairs, k, m_max, kinds,
             st['n'] = max(requested_order, min(2 * st['n'], max_order))
         still = []
         for st, fine in zip(active, evaluate(active)):
-            error = block_error(fine, st['coarse'], st.get('reference'))
+            error = block_error(fine, st['coarse'], st)
             if math.isfinite(error) and error <= rtol:
                 results[st['index']] = (fine, st['n'], error)
                 continue
