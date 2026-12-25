@@ -1014,7 +1014,7 @@ class PanelGuidance(BuildFiles):
         self.assertTrue(panel.shadow.isChecked())
         self.assertEqual((panel.nose_azimuth.text(), panel.study_fields["study_frequencies_ghz"].text()), ("", ""))
         self.assertEqual(panel.vehicle_parts()[0].label, "Body (estimate)")
-        self.assertIn("Solved by physical optics from the mesh pod.stl: bare metal, up to 6 bounces. "
+        self.assertIn("Solved by physical optics from the mesh pod.stl: bare metal, all bounces. "
                       "An estimate, not a full-wave result.\nNear the nose and tail of a pointed body the "
                       "real return can be 5 to 10 dB higher", panel.body_response_summary.text())
         self.assertIn("Ready to build.", self.next_step)
