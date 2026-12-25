@@ -1141,7 +1141,7 @@ class PoSolverWorkspace(QWidget):
                                  flip_normals=bool(flip))
         self.result_title.setText(f"<b>{escape(Path(path).name)}</b>: {escape(record['mesh'])}, "
                                   f"{escape(rules.what_is_counted(record))}. "
-                                  f"Nose at azimuth {rules.recorded_nose_azimuth(record):g}\u00b0.")
+                                  f"Nose at azimuth {rules.recorded_nose_azimuth(record) or 0.0:g}\u00b0.")
         self.result_title.setToolTip(path)
         self.result_checks.setText("\n".join(f"Check: {text}" for text in record.get("warnings", ())))
         self.result_checks.setVisible(bool(record.get("warnings")))
@@ -1188,7 +1188,7 @@ class PoSolverWorkspace(QWidget):
         for key, samples in axes.items():
             self.axes[key].show_samples(samples)
         self._set_nose(load_ghost_module(
-            "ghost_backend.assembly.mesh_estimate").recorded_nose_azimuth(record))
+            "ghost_backend.assembly.mesh_estimate").recorded_nose_azimuth(record) or 0.0)
         self.output.set_path(path)
         self._suggested, self._may_replace = "", None
         self._show_result(path, record, response, mesh if Path(mesh).is_file() else "",

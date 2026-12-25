@@ -171,6 +171,11 @@ class EstimateMark(unittest.TestCase):
         both = self.mark(blocked, coated)
         self.assertEqual((both["coating"], both.get("blocks")), ("foam.csv, ram.csv", None))
         self.assertEqual(self.mark(blocked, blocked)["blocks"], blocks)
+        ahead, phi = (self.grid(mesh="a.stl", nose_azimuth_deg=nose) for nose in (0.0, 90.0))
+        self.assertEqual((self.mark(phi, phi)["nose_azimuth_deg"], self.mark(phi, phi)["warnings"]), (90.0, []))
+        both = self.mark(ahead, phi)
+        self.assertNotIn("nose_azimuth_deg", both)
+        self.assertIn("nose at different azimuths (0, 90)", " ".join(both["warnings"]))
 
     def test_grim_and_ghost_take_the_same_mesh_files(self):
         self.assertEqual(SURFACE_MESH_SUFFIXES, SURFACE_SUFFIXES)

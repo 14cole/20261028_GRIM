@@ -4236,6 +4236,7 @@ def prepare_feature_assembly(
     }
     profile: 'Optional[np.ndarray]' = None
     estimate = mesh_estimate_record(base_payload)
+    estimate_nose = recorded_nose_azimuth(estimate)
     if embedded_grid is not None:
         profile = load_body_profile_grim(
             str(sources.base), require_feature_surface=bool(
@@ -4261,8 +4262,8 @@ def prepare_feature_assembly(
     else:
         external_attitude = {
             "axis_az_deg": (
-                (float(AXIS_AZ_DEG) if estimate is None else recorded_nose_azimuth(estimate))
-                if nose_azimuth is None else nose_azimuth
+                nose_azimuth if nose_azimuth is not None
+                else estimate_nose if estimate_nose is not None else float(AXIS_AZ_DEG)
             ),
             "axis_el_deg": float(AXIS_EL_DEG),
             "roll_deg": float(ROLL_DEG),
@@ -4285,6 +4286,8 @@ def prepare_feature_assembly(
             configured = {key: value for key, value in external_attitude.items() if value != 0.0}
             if nose_azimuth is not None:
                 configured["axis_az_deg"] = nose_azimuth
+            elif estimate_nose is not None:         # the expansion was told, or read it there
+                configured.pop("axis_az_deg", None)
             check_line_expansion_attitude(angles, configured, sources.base)
         grid.update(angles)
         assumed = sorted(key for key, source in origins.items() if source == "assumed")
@@ -4308,10 +4311,10 @@ def prepare_feature_assembly(
             f"not a full-wave result: {what_is_counted(estimate)}. The vehicle is an estimate too. "
             f"{estimate.get('limits', '')}".rstrip()))
     if estimate_unchanged and nose_azimuth is not None and not same_body_angle(
-            "axis_az_deg", nose_azimuth, recorded_nose_azimuth(estimate)):
+            "axis_az_deg", nose_azimuth, estimate_nose):
         raise ValueError(
             f"{sources.base.name}: Nose azimuth {nose_azimuth:g} deg does not fit this "
-            f"estimate, which has the nose at azimuth {recorded_nose_azimuth(estimate):g}. "
+            f"estimate, which has the nose at azimuth {estimate_nose:g}. "
             "Leave Nose azimuth blank.")
     nose_azimuth_source = (
         "body file" if embedded_grid is not None or recorded is not None or estimate_unchanged
@@ -4463,7 +4466,7 @@ def prepare_feature_assembly(
                 placements.surface_geometry_contract.get("status")
                 == "reviewed_exact_file_binding"
             ),
-            estimated=estimate is not None,
+            estimated=estimate_nose is not None,
         ))
     validation_warnings = pre_validation_warnings + list(contract_warnings)
     validation_warnings.extend(assembly_sampling_warnings(

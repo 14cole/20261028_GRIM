@@ -596,15 +596,19 @@ def combined_mesh_estimate(values):
     alike = lambda key: all(record.get(key) == records[0].get(key) for record in records)
     whole = {key: value for key, value in records[0].items()
              if key not in ("mesh_sha256", "response_sha256")
-             and (key not in ("blocks", "coated_share") or alike(key))}
+             and (key not in ("blocks", "coated_share", "nose_azimuth_deg") or alike(key))}
     names = lambda key: ", ".join(different(str(record.get(key) or "") for record in records if record.get(key)))
     coatings = different(
         str(name) for record in records for name in (
             [record.get("coating")] + [block["coating"] for block in record.get("blocks") or ()]) if name)
+    noses = sorted({float(record.get("nose_azimuth_deg") or 0.0) for record in records})
+    odd = [] if len(noses) < 2 else [
+        "The results in this sum were solved with the nose at different azimuths ("
+        + ", ".join(f"{nose:g}" for nose in noses) + "). Check that they line up."]
     return dict(
         whole, mesh=names("mesh"), coating=", ".join(coatings) or None,
         coated_area=names("coated_area") or None,
-        warnings=different(text for record in records for text in record.get("warnings", ())))
+        warnings=odd + different(text for record in records for text in record.get("warnings", ())))
 
 
 @lru_cache(maxsize=64)

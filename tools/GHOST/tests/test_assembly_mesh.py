@@ -9,7 +9,7 @@ import numpy as np
 from scipy.spatial.transform import Rotation
 
 from ghost_backend.assembly import (
-    coated_skin, estimate_advice, fields, mesh_estimate, workflow,
+    coated_skin, estimate_advice, expand_wing_sections, fields, mesh_estimate, workflow,
 )
 from ghost_backend.assembly.line_expansion import C0
 from ghost_backend.assembly.mesh_estimate import MeshBody, MeshShape, estimate_body_from_mesh
@@ -1319,6 +1319,28 @@ class EstimateFile(shared.BuildFiles):
         stated = self.plan(part, "part_vehicle.grim", nose_azimuth_deg=90.0, **options)
         self.assertNotIn("taken as the nose", " ".join(stated.validation_warnings))
         self.assertEqual(self.plan(part, nose_azimuth_deg=0.0, **options).radar_grid["axis_az_deg"], 0.0)
+
+        # Line Expansion adds its sections by the same rules, and Assembly goes on from there.
+        def expanded(base, output, **attitude):
+            section = dict(geometry="wing.geo", root=(0.2, 0.0, 0.0), tip=(0.6, 0.0, 0.0),
+                           normal=(0, 0, 1))
+            made = expand_wing_sections.expand_wing_sections(
+                [section], body_grim=str(base), output_grim=str(self.dir / output), base_dir=self.dir,
+                coordinate_units="meters", geometry_units="meters", section_angle_step_deg=None, **attitude)
+            return amplitude(load(made["output"])) - amplitude(load(base)), " ".join(made["warnings"])
+        added, said = expanded(phi["output"], "phi_wing.grim")
+        self.assertNotIn("assumption", said)
+        self.assertGreater(np.abs(added).max(), 0.0)
+        np.testing.assert_allclose(added, expanded(ahead["output"], "ahead_wing.grim")[0],
+                                   atol=1e-6 * np.abs(added).max())
+        with self.assertRaisesRegex(ValueError, "declares body attitude axis_az_deg=90"):
+            expanded(phi["output"], "wrong.grim", axis_az_deg=0.0)
+        cut, said = expanded(part, "part_wing.grim")
+        self.assertIn("assumption for axis_az_deg=90", said)
+        np.testing.assert_allclose(cut, added[:12], atol=1e-6 * np.abs(added).max())
+        expanded(part, "part_ahead.grim", axis_az_deg=0.0)
+        for name, nose in (("phi_wing.grim", 90.0), ("part_wing.grim", 90.0), ("part_ahead.grim", 0.0)):
+            self.assertEqual(self.plan(self.dir / name, **options).radar_grid["axis_az_deg"], nose)
 
     def test_a_wing_in_the_mesh_of_the_estimate_is_refused(self):
         options = dict(line_locations_csv=None, line_datasets={},

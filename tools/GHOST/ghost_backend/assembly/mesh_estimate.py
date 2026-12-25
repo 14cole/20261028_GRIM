@@ -1420,8 +1420,12 @@ def mesh_estimate_record(payload):
 
 
 def recorded_nose_azimuth(record):
-    """The azimuth at which the radar saw the nose when the estimate was written."""
-    return float(record.get("nose_azimuth_deg") or 0.0)
+    """The azimuth at which the radar saw the nose when the estimate was written.
+
+    None when there is no record, or for a sum of estimates that differ in it.
+    """
+    nose = (record or {}).get("nose_azimuth_deg")
+    return None if nose is None else float(nose)
 
 
 def estimate_is_unchanged(payload, record, label="Body response"):
