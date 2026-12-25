@@ -386,7 +386,7 @@ class LowWindow(WindowTestCase):
 
 
 class SeveralPanels(WindowTestCase):
-    """Titles of ISAR images and Waterfalls side by side stay apart, however long the dataset names are."""
+    """Titles of images side by side stay apart, however long the dataset names are."""
 
     NAMES = ("A body with a long name, first measurement", "A body with a long name, second measurement", "short",
              "A body with a very long name that somebody has chosen, third measurement",
@@ -433,7 +433,7 @@ class SeveralPanels(WindowTestCase):
 
     def test_titles_and_labels(self):
         sizes = (1163, 673), (1280, 900), (1920, 1010)
-        for tab, name in (("plotting", "waterfall"), ("isar", "isar_image")):
+        for tab, name in (("plotting", "waterfall"), ("isar", "isar_image"), ("isar", "az_vs_range")):
             for rows in (2, 5):
                 for size in sizes:
                     with self.subTest(name, rows=rows, size=size):
@@ -485,30 +485,34 @@ class SeveralPanels(WindowTestCase):
         self.assertTrue(self.wait(lambda: bar.maximum() == 0, 5.0))
 
     def test_the_whole_name(self):
-        self.plot("isar", "isar_image", 5)
-        titles = [" ".join(axes.get_title().split()) for axes in self.window.plot_axes]
-        for name, title in zip(self.NAMES[:4], titles):
-            self.assertTrue(title.startswith(f"{name} HH | Elevation 0°"), title)
-        combo = self.window.spatial_overlays.panel_combo
-        self.assertEqual([combo.itemText(row) for row in range(5)],
-                         [f"{number}: {name}" for number, name in enumerate(self.NAMES, 1)])
+        for plot, details, listed in (("isar_image", "HH | Elevation 0°", ""),
+                                      ("az_vs_range", "Elevation 0 deg | Pol HH", ", Elevation 0 deg")):
+            self.plot("isar", plot, 5)
+            titles = [" ".join(axes.get_title().split()) for axes in self.window.plot_axes]
+            for name, title in zip(self.NAMES[:4], titles):
+                self.assertTrue(title.startswith(f"{name} {details}"), title)
+            combo = self.window.spatial_overlays.panel_combo
+            self.assertEqual([combo.itemText(row) for row in range(5)],
+                             [f"{number}: {name}{listed}" for number, name in enumerate(self.NAMES, 1)])
         self.assertEqual(panel_title("a" * 45 + "b" * 45, ["HH"]),
                          "\n".join(("a" * 28, "a" * 12 + "…" + "b" * 15, "b" * 25, "HH")))
 
     def test_the_color_bar_off_and_on(self):
-        self.plot("isar", "isar_image", 2, (1550, 900))
-        places = []
-        for shown in (True, False, True):
-            self.window.chk_colorbar.setChecked(shown)
-            self.settle()
-            self.window.plot_canvas.draw()
-            self.assertEqual(len(self.window.plot_colorbars), int(shown))
-            self.assertApart()
-            places.append([axes.bbox.extents for axes in self.window.plot_axes])
-        np.testing.assert_allclose(places[0], places[2], atol=2.0)
+        for name in ("isar_image", "az_vs_range"):
+            with self.subTest(name):
+                self.plot("isar", name, 2, (1550, 900))
+                places = []
+                for shown in (True, False, True):
+                    self.window.chk_colorbar.setChecked(shown)
+                    self.settle()
+                    self.window.plot_canvas.draw()
+                    self.assertEqual(len(self.window.plot_colorbars), int(shown))
+                    self.assertApart()
+                    places.append([axes.bbox.extents for axes in self.window.plot_axes])
+                np.testing.assert_allclose(places[0], places[2], atol=2.0)
 
     def test_the_picture_for_a_report_is_the_same(self):
-        for tab, name in (("plotting", "waterfall"), ("isar", "isar_image")):
+        for tab, name in (("plotting", "waterfall"), ("isar", "isar_image"), ("isar", "az_vs_range")):
             pictures = []
             for size in ((1550, 900), (1163, 673)):
                 self.plot(tab, name, 5, size)
