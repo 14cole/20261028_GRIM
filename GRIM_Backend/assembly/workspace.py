@@ -37,10 +37,12 @@ from GRIM_Backend.assembly.scene_picking import (
 _GUI_IMPORT_ERROR: Exception | None = None
 try:  # Keep the pure scene model importable in headless/minimal environments.
     from matplotlib.backends.backend_qtagg import FigureCanvasQTAgg as FigureCanvas
+    from matplotlib.collections import PolyCollection
     from matplotlib.colors import to_rgba, to_rgba_array
     from matplotlib.figure import Figure
     from matplotlib.ticker import FuncFormatter, MaxNLocator
     from mpl_toolkits.mplot3d.art3d import Line3DCollection, Poly3DCollection
+    from mpl_toolkits.mplot3d.proj3d import proj_transform
     from PySide6.QtCore import QEvent, Qt, QTimer, Signal
     from PySide6.QtWidgets import (
         QCheckBox,
@@ -804,13 +806,15 @@ class AssemblySceneModel:
         render_mode: str = "Solid",
         layer: float = 0.0,
         drawn: bool = True,
+        closed: Any = None,
     ) -> AssemblySceneGroup:
         """Add a bounded display master while retaining full counts/bounds.
 
         A surface with a higher ``layer`` (0 to 1) is drawn over the others. Only the triangles
         of one surface are sorted by their depth, so parts that hide each other belong in one:
         ``color`` can hold a color for each triangle. One that is not ``drawn`` can be clicked
-        and outlined.
+        and outlined. ``closed`` tells for each triangle whether it belongs to a closed piece, if
+        all of them are drawn with their outside out: then no far side shows through a thin part.
         """
 
         key = _group_id(group_id)
@@ -839,6 +843,7 @@ class AssemblySceneModel:
                 "render_mode": normalize_body_render_mode(render_mode),
                 "layer": float(layer),
                 "drawn": bool(drawn),
+                "closed": closed,
             },
             source_count=source_count,
             display_count=len(master),
@@ -1142,6 +1147,43 @@ if GUI_AVAILABLE:
         facing = (normals @ light) / np.where(length > 0.0, length, 1.0)
         rgba[:, :3] *= (0.72 + 0.28 * facing)[:, None]
         return np.clip(rgba, 0.0, 1.0)
+
+    class _OutsideCollection(PolyCollection):
+        """Triangles of a skin whose outside is out, for axes in 3-D.
+
+        Poly3DCollection sorts triangles by the depth of their middle. In a part that is thinner
+        than its triangles are long, that puts some of the far side in front. Here a triangle
+        that faces the viewer counts as nearer than its middle, halfway to its nearest corner,
+        and another one by its farthest corner, so the near side covers the far one. Of closed
+        pieces the far side is not drawn at all.
+        """
+
+        smooth = True               # off while the view turns, as it takes twice as long
+
+        def __init__(self, triangles, closed, facecolors, **options):
+            self._skin = np.asarray(triangles, float), np.asarray(closed, bool), facecolors
+            super().__init__([], **options)
+            # The background shows in the seams between smoothed triangles, so a line in the color
+            # of each covers them. Through a transparent body that line would show twice.
+            self._seam = 0.5 if self.get_alpha() in (None, 1.0) else 0.0
+            self.set_edgecolor("face" if self._seam else "none")
+
+        def do_3d_projection(self):
+            triangles, closed, colors = self._skin
+            corners = np.stack(proj_transform(*triangles.reshape(-1, 3).T, self.axes.M), axis=1)
+            corners = np.asarray(corners).reshape(-1, 3, 3)
+            one, two = np.moveaxis(corners[:, 1:, :2] - corners[:, :1, :2], 1, 0)
+            faces = one[:, 0] * two[:, 1] > one[:, 1] * two[:, 0]
+            depth = corners[..., 2]
+            depth = np.where(
+                faces, 0.5 * (depth.min(axis=1) + depth.mean(axis=1)), depth.max(axis=1))
+            seen = np.flatnonzero(faces | ~closed)
+            seen = seen[np.argsort(-depth[seen], kind="stable")]
+            self.set_antialiased(self.smooth)
+            self.set_linewidth(self._seam if self.smooth else 0.0)
+            self.set_verts(corners[seen][..., :2])
+            self.set_facecolor(colors[seen])
+            return depth[seen].min(initial=np.inf)
 
     # Drawing order. One mean depth per group would hide features behind the
     # large body they sit on, so features are always drawn over surfaces, and
@@ -1575,6 +1617,15 @@ if GUI_AVAILABLE:
                         label=group.label,
                         zorder=zorder,
                     )
+                elif style.get("closed") is not None and mode == "Solid":
+                    artist = _OutsideCollection(
+                        group.geometry,
+                        style["closed"],
+                        _lit_facecolors(facecolor, group.geometry),
+                        alpha=alpha,
+                        label=group.label,
+                        zorder=zorder,
+                    )
                 else:
                     artist = Poly3DCollection(
                         group.geometry,
@@ -1781,11 +1832,14 @@ if GUI_AVAILABLE:
                 or self._interaction_detail_caps
             ):
                 return
+            self._smooth_skins(False)
             fast_cap = int(TRIANGLE_DETAIL_CAPS["Fast"])
             for group_id in self.model.group_ids:
                 group = self.model.group(group_id)
                 if (
                     group.kind != "surface"
+                    or group.style.get("closed") is not None
+                    or not group.style.get("drawn", True)
                     or not group.visible
                     or group.display_count <= fast_cap
                 ):
@@ -1808,8 +1862,17 @@ if GUI_AVAILABLE:
                         group_id, cap, remember=False
                     )
             self._lod_artist.set_visible(False)
-            if saved:
+            if self._smooth_skins(True) or saved:
                 self._request_draw()
+
+        def _smooth_skins(self, smooth: bool) -> bool:
+            """Smooth the triangles of the skins or not; whether that changes any."""
+
+            changed = [artist for artist in self._artists.values()     # a surface is drawn as one
+                       if isinstance(artist, _OutsideCollection) and artist.smooth != smooth]
+            for artist in changed:
+                artist.smooth = smooth
+            return bool(changed)
 
         def _pointer_pressed(self, event: Any) -> None:
             if event.inaxes is not self.axes:
