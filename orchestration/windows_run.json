@@ -1,6 +1,27 @@
 {
  "suite": {
-  "include": []
+  "include": [
+   {
+    "version": "main+crash_in_background/tried_pyside.diff",
+    "part": "tests",
+    "python": "3.12"
+   },
+   {
+    "version": "main+crash_in_background/tried_pyside.diff",
+    "part": "probes",
+    "python": "3.12"
+   },
+   {
+    "version": "main+crash_in_background/tried_pyside.diff",
+    "part": "tests",
+    "python": "3.13"
+   },
+   {
+    "version": "main+crash_in_background/tried_pyside.diff",
+    "part": "probes",
+    "python": "3.13"
+   }
+  ]
  },
  "ghost": {
   "version": []
@@ -9,14 +30,5 @@
   "version": [],
   "seed": []
  },
- "scripts": [
-  {
-   "version": "main",
-   "script": "two_monitors/two_monitors.py"
-  },
-  {
-   "version": "main+crash_in_background/tried_pyside.diff",
-   "script": "two_monitors/two_monitors.py"
-  }
- ]
+ "scripts": []
 }
