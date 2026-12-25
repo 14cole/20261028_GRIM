@@ -3,8 +3,8 @@
   "owner": "14cole",
   "issue": 81,
   "orchestrator": "session_01YC27BySNZF5STHbhBWsmgS",
-  "updated": "2026-12-25 01:58 UTC",
-  "published": "b7b7218b3b6cfbb3163352f808760e600b2ead3f53f043f40f2f0914885809d7",
+  "updated": "2026-12-25 03:00 UTC",
+  "published": "552d10775ca76b638ca5fa76449fc286ae6d419ded81edc142ccf84595ccad8a",
   "main": {
     "sha": "8622e73db8e0a9a01149adeec1b0f1b1a09afe29",
     "checks": "All tests pass on it, on Windows and Linux, and real PowerPoint exports look right. Two older faults are fixed: the window can no longer **freeze or crash** when a background job ends ([cause, proof and fix](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/window_freeze/README.md)), and the PPT tab no longer closes a template that is **open in PowerPoint**, which lost its unsaved changes ([details](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/open_template/README.md)). Azimuth vs. Downrange now draws GHOST 2-D files with the same range direction as all other data, so **older pictures of these files look mirrored**. Pan now follows the mouse, and in low windows, such as 1920 x 1080 at 150 percent, axis labels and the last row of Assembly's parts list stay visible. GHOST 2-D now gives a result for metal bodies that are **coated all around with a lossy absorber**, which it used to refuse as soon as they were a few wavelengths large ([review](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/UPD-047/README.md)). ISAR now opens at the area that the samples support, VH and HV are right when files store V in opposite directions, an ISAR image that comes late no longer replaces a newer plot, and no step of the plot slider is lost ([details](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/plotting_three_points/README.md)). Next to **sharp corners and open ends** GHOST 2-D now uses a finer mesh with about the same number of unknowns, so its results change slightly, by up to 0.4 percent of the peak in the examples, toward the converged solution ([review](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/UPD-032/README.md))."
@@ -642,8 +642,8 @@
       "title": "Assembly, 1 of 2: a wing that the body mesh contains stays visible, and lines no longer fade toward edge-on",
       "branch": "claude/youthful-gates-63eksi",
       "sha": "49a172671232e1708723345e985af87432dd03fa",
-      "state": "Submitted",
-      "next": "Checks",
+      "state": "In review",
+      "next": "The five points are corrected and confirmed. Goes into main together with UPD-059 to 063",
       "comment": 8052920857,
       "base": "6a799a2c86cb6906f01aa625840a5d667a6f624e"
     },
@@ -654,8 +654,8 @@
       "title": "Assembly, 2 of 2: estimate the body's response from its surface mesh",
       "branch": "claude/youthful-gates-63eksi",
       "sha": "49a172671232e1708723345e985af87432dd03fa",
-      "state": "Submitted",
-      "next": "Checks",
+      "state": "In review",
+      "next": "The five points are corrected and confirmed. Goes into main together with UPD-059 to 063",
       "comment": 8052920857,
       "base": "6a799a2c86cb6906f01aa625840a5d667a6f624e"
     },
@@ -680,8 +680,8 @@
       "title": "Assembly, 3 of 3: the body estimate also counts what bounces between surfaces",
       "branch": "claude/youthful-gates-63eksi",
       "sha": "49a172671232e1708723345e985af87432dd03fa",
-      "state": "Submitted",
-      "next": "Checks",
+      "state": "In review",
+      "next": "The five points are corrected and confirmed. Goes into main together with UPD-059 to 063",
       "comment": 8052920857,
       "base": "6a799a2c86cb6906f01aa625840a5d667a6f624e"
     },
@@ -790,8 +790,8 @@
       "title": "Assembly: \"Estimate from mesh\" for a coated body",
       "branch": "claude/youthful-gates-63eksi",
       "sha": "49a172671232e1708723345e985af87432dd03fa",
-      "state": "Submitted",
-      "next": "Checks",
+      "state": "In review",
+      "next": "The five points are corrected and confirmed. Goes into main together with UPD-059 to 063",
       "comment": 8052920857,
       "base": "6a799a2c86cb6906f01aa625840a5d667a6f624e"
     },
@@ -844,8 +844,8 @@
       "title": "Assembly: reversed pieces of the body mesh no longer stop a build",
       "branch": "claude/youthful-gates-63eksi",
       "sha": "49a172671232e1708723345e985af87432dd03fa",
-      "state": "Submitted",
-      "next": "Checks",
+      "state": "In review",
+      "next": "The five points are corrected and confirmed. Goes into main together with UPD-059 to 063",
       "comment": 8052920857,
       "base": "6a799a2c86cb6906f01aa625840a5d667a6f624e"
     },
@@ -856,8 +856,8 @@
       "title": "Assembly: \"Estimate from mesh\" says which azimuth step a body needs, and how long the run takes",
       "branch": "claude/youthful-gates-63eksi",
       "sha": "49a172671232e1708723345e985af87432dd03fa",
-      "state": "Submitted",
-      "next": "Checks",
+      "state": "In review",
+      "next": "The five points are corrected and confirmed. Goes into main together with UPD-059 to 063",
       "comment": 8052920857,
       "base": "6a799a2c86cb6906f01aa625840a5d667a6f624e"
     },
@@ -893,7 +893,7 @@
       "branch": "claude/youthful-gates-63eksi",
       "sha": "23ccf3f70edd458734b39493c7eed433b2442cb5",
       "state": "In review",
-      "next": "The reader is right by reading. Own checks of it and of bodies with several coatings are running.",
+      "next": "Files and levels are right: bodies with two to four materials within 0.6 dB of exact solutions. An independent review is running",
       "comment": 8052617867,
       "base": "6a799a2c86cb6906f01aa625840a5d667a6f624e"
     },
@@ -904,8 +904,8 @@
       "title": "Plotting, ISAR: plots stay whole in a low window and still while they are panned",
       "branch": "claude/great-wozniak-0th2pz",
       "sha": "4dc6ec60c39fa935c233d6986b518df54601457b",
-      "state": "In review",
-      "next": "Its merge with main runs through all tests on Linux. Windows is next.",
+      "state": "Changes requested",
+      "next": "Right for the user. The new test fails on Windows, where Qt has no fonts without a screen, and the title of the ISAR composite is cut off at 1280. Both tried in reviews/UPD-062",
       "comment": 8052661258,
       "base": "8622e73db8e0a9a01149adeec1b0f1b1a09afe29"
     },
@@ -916,8 +916,8 @@
       "title": "A tab of its own for the PO solver, between GHOST and Assembly",
       "branch": "claude/youthful-gates-63eksi",
       "sha": "a09f88b304ee92af44b399fd31fdba001febae49",
-      "state": "Submitted",
-      "next": "Checks",
+      "state": "In review",
+      "next": "Fits every window size. The 3-D view draws hidden blocks over the front ones; a remedy is tried. An independent review is running",
       "comment": 8053388717,
       "base": "6a799a2c86cb6906f01aa625840a5d667a6f624e"
     }
