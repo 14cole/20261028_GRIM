@@ -624,11 +624,17 @@ class SelfCheck(unittest.TestCase):
         _, wanted, _ = sweep(factorization='dense')
         struck, begin, solve = [], FMMFactor.__init__, FMMFactor.solve
 
-        def strike(operator, whole=False):
-            if not struck:
-                struck.append(True)
-                block = operator.near[2][2]
-                block[() if whole else np.unravel_index(abs(block).argmax(), block.shape)] *= 1.001
+        def strike(operator, whole=False, sampled=False):
+            """Change the largest coefficient of a row, one that the check on exact rows sees or not."""
+            if struck:
+                return
+            t = operator.tree
+            for leaf, _, block in operator.near:
+                rows = np.isin(t.order[t.start[leaf]:t.stop[leaf]], operator.sample if operator.sample is not None else [])
+                if whole or np.any(rows == sampled):
+                    row = int(np.argmax(rows == sampled))
+                    block[() if whole else (row, abs(block[row]).argmax())] *= 1.001
+                    return struck.append(True)
 
         def assembled(oracle, xy):
             f = original(oracle, xy)
@@ -640,8 +646,8 @@ class SelfCheck(unittest.TestCase):
             strike(operator)
             begin(factor, operator, *a, **k)
 
-        def solved(factor, rhs):
-            strike(factor.a)
+        def solved(factor, rhs, sampled=False):
+            strike(factor.a, sampled=sampled)
             return solve(factor, rhs)
         original = assembly._assemble
         with patch.object(assembly, '_assemble', assembled):
@@ -649,9 +655,10 @@ class SelfCheck(unittest.TestCase):
         self.assertEqual((len(switched), meta['linear_backend']), (1, 'mixed'))
         self.assertLess(error(fields, wanted), 1e-10)
         self.assertTrue(any('took over from the FMM' in note for note in meta['information']))
-        for name, late in (('__init__', factored), ('solve', solved)):
+        for name, late, stage in (('__init__', factored, 'before its inverse was built'), ('solve', solved, 'before this solution was released'),
+                                  ('solve', lambda factor, rhs: solved(factor, rhs, True), 'before another operator took over')):
             struck.clear()
-            with self.subTest(name), patch.object(FMMFactor, name, late), self.assertRaises(OperatorIntegrityError):
+            with self.subTest(stage), patch.object(FMMFactor, name, late), self.assertRaisesRegex(OperatorIntegrityError, stage):
                 sweep()
 
 
