@@ -1061,14 +1061,14 @@ class PoSolverWorkspace(QWidget):
         self._look_at_files()
 
     def _remove(self):
+        """Take the marked run off the list, or cancel it when it goes on or waits."""
         run = self.runs.current()
-        if run is None:
+        if run is None or run.state == STOPPING:
             return
-        if run is self._running:
-            if run.state == RUNNING:
-                self._worker.request_cancel()
-                run.state, run.said = STOPPING, ""
-                self.runs.refresh(run)
+        if run.state == RUNNING:
+            self._worker.request_cancel()
+            run.state, run.said = STOPPING, ""
+            self.runs.refresh(run)
         elif run.state == WAITING:
             self._drop(run)
         else:
@@ -1086,8 +1086,8 @@ class PoSolverWorkspace(QWidget):
             self.solve()
         for run in [run for run in self.runs.runs if run.state == WAITING]:
             self._drop(run)
-        if self._running is not None:
-            self.runs.select(self._running)
+        for run in [run for run in self.runs.runs if run.state == RUNNING]:
+            self.runs.select(run)
             self._remove()
 
     # ---- results -----------------------------------------------------------

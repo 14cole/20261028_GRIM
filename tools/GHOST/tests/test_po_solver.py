@@ -1079,6 +1079,24 @@ class PoSolver(BuildFiles):
         runs.use_button.click()
         self.look()
         self.assertEqual(page.error.text(), "Before you solve again: ram.csv has changed since.")
+        # Its thread ends a moment after a run. Until then the run can be removed, or the window closed.
+        enter_samples(page.axes["frequencies_ghz"], "3")
+        for canceled in (False, True):
+            ended = []
+            with mock.patch.object(page, "_ended", lambda: ended.append(True)):
+                page.solve_button.click()
+                run = runs.current()
+                if canceled:
+                    runs.remove_button.click()
+                self.until(lambda: ended)
+            self.assertIs(page._running, run)
+            if not canceled:
+                self.assertEqual(run.state, "Done")
+                runs.remove_button.click()
+            self.assertNotIn(run, runs.runs)
+            page.request_cancel()
+            page._ended()
+        self.assertFalse(page.job_is_running())
         # The window closes only after every run was canceled.
         for frequency in ("2:4:0.1", "2:4:0.2"):
             enter_samples(page.axes["frequencies_ghz"], frequency)
