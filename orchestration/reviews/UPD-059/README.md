@@ -2,7 +2,7 @@
 
 Commit `5257def2` on the Assembly branch, on top of the six updates of `../UPD-057_058`. The coated part is given as a second mesh.
 
-State: under review. The own comparison with exact solutions is right, the independent review is running.
+State: under review. The own comparison with exact solutions is right, and Windows passes everything (below). The independent review is running.
 
 ## Own comparison with exact solutions
 
@@ -23,3 +23,7 @@ The right triangles were coated in all 42 cases. A perfectly matched coating (37
 ## On its way through the suite
 
 `../UPD-057_058/estimate_in_use.py` now also follows a partly coated body: saved, cropped, thinned, raised, turned and added in Datasets, then built into a vehicle. The mark and the label ("bare metal, coated as in absorber.csv on the area of front.stl") are kept everywhere.
+
+## On Windows
+
+Run 51701243516 tested `main` with the seven Assembly updates: 57 of 57 test files, GHOST's 322 tests from its own folder, 13,419 actions by lot without an error, `part_coated.py` with the same levels as on Linux, `estimate_in_use.py` and `../UPD-053/freddy_to_estimate.py` right. `../UPD-057_058/dialog_use.py` stopped there because it read a name that the update had changed. It is corrected, and on Linux it shows the same as before the update.
