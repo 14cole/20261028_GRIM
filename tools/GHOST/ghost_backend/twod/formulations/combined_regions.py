@@ -118,7 +118,7 @@ def _absorbing_coating(layout, closed):
     """Return the lossy coating whose potential the selected mode changes, or None."""
     from ghost_backend.execution.options import coating_potential
     mode = coating_potential()
-    if mode == 'standard':
+    if mode in ('standard', 'reversed'):
         return None
     rid = _lossy_coating(layout, closed)
     if rid is not None and mode == 'absorbing':
@@ -128,6 +128,33 @@ def _absorbing_coating(layout, closed):
         if -k.imag < k.real / (2*np.pi):
             return None
     return rid
+
+
+def _reversible_regions(layout, closed):
+    """Bounded regions whose potential can be reversed on every contour, or an empty set.
+
+    With the reversed sign the auxiliary problem outside a bounded region has
+    only the zero solution, for any closed contours and holes and for every
+    passive medium. The usual sign does not have that property: on the outer
+    contour both parts of the potential nearly cancel, by about 1/(4kR), and
+    in lossy media the holes have false resonances (NUMERICAL_METHODS.md,
+    "Second solve after a condition refusal"). Bodies with an open interface
+    or a medium with gain are left alone, because some region would then stay
+    without that property.
+    """
+    if not closed or not all(closed):
+        return set()
+    bounded = set()
+    for rid, region in layout['region_props'].items():
+        if region['has_incident']:
+            continue
+        k = region['k']
+        if not (np.isfinite(k) and k.real > 0 and k.imag <= 0):
+            return set()
+        if any(not np.isfinite(v) or v.real <= 0 or v.imag > 0 for v in (region['eps'], region['mu'])):
+            return set()
+        bounded.add(rid)
+    return bounded
 
 
 def couplings(mesh, layout):
@@ -141,14 +168,18 @@ def couplings(mesh, layout):
             for node in mesh.elements[ei].node_ids[:2]:
                 counts[node] = counts.get(node, 0) + 1
         closed.append(bool(counts) and all(count == 2 for count in counts.values()))
+    from ghost_backend.execution.options import coating_potential
+    mode = coating_potential()
     absorbing = _absorbing_coating(layout, closed)
-    if absorbing is not None:
-        from ghost_backend.execution.options import coating_potential
-        core_only = coating_potential() == 'core'
-        if core_only:
-            layout['core_potential'] = True
-    elif _lossy_coating(layout, closed) is not None:
-        layout['core_potential_available'] = True
+    core_only = mode == 'core'
+    turned = _reversible_regions(layout, closed) if mode in ('standard', 'reversed') else set()
+    if absorbing is not None and core_only:
+        layout['core_potential'] = True
+    if mode == 'standard' and turned:
+        layout['second_potential'] = 'core' if _lossy_coating(layout, closed) is not None else 'reversed'
+        turned = set()
+    if turned:
+        layout['reversed_potential'] = True
     result = {}
     for rid, indices in layout['region_ifaces'].items():
         if not all(closed[mi] for mi in indices):
@@ -175,6 +206,8 @@ def couplings(mesh, layout):
                 face = interfaces[mi]
                 if not core_only or min(face['r_m'], face['r_p']) < 0:
                     sign = -sign
+            elif rid in turned:
+                sign = -sign
             result[mi, rid] = sign/(1j*k)
     if absorbing is not None:
         layout['absorbing_coating'] = absorbing

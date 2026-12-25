@@ -640,7 +640,9 @@ the fields with dense LU on a representative smaller mesh before use.
 ### Experimental potentials for a closed PEC coating
 
 `GHOST_2D_COATING_POTENTIAL` defaults to `standard`. Two explicit alternatives
-change the indirect representation inside a lossy coating. Both require
+change the indirect representation inside a lossy coating. A third one,
+`reversed`, applies to all bounded regions and is described in the next
+section. The two for a coating require
 exactly two closed interface groups, one PEC with zero Robin coefficient
 and one transmitting to the incident region. The coating must have
 finite, positive-real permittivity and permeability with nonpositive
@@ -684,16 +686,66 @@ acceptance criteria apply in all modes.
 
 #### Second solve after a condition refusal
 
-In `standard` mode, GHOST repeats a solve with the `core` potential when
-the condition limit is the only failed check and the layout meets the
-conditions above. This applies per frequency to certified, survey and
+In `standard` mode, GHOST repeats a solve with another potential when the
+condition limit is the only failed check. A lossy coating on metal that
+meets the conditions above gets the `core` potential. Other bodies with
+bounded regions, such as radomes, foam cores and layered bodies, get the
+`reversed` potential. This applies per frequency to certified, survey and
 bistatic runs. A result that the standard potential gives is never
 replaced. The limits stay the same for the second solve.
-`core_coating_retry` records the first refusal, and the run report says
-that the core potential gave the result. An explicit
-`GHOST_2D_COATING_POTENTIAL` is used without a second solve.
+`core_coating_retry` or `reversed_potential_retry` records the first
+refusal, and the run report says which potential gave the result. An
+explicit `GHOST_2D_COATING_POTENTIAL` is used without a second solve.
 
-There are two reasons for such a refusal:
+##### The reversed potential of bounded regions
+
+The `reversed` potential is S - γD instead of S + γD, on every contour of
+every bounded region. The region that contains the outside air keeps its
+potential. The physical boundary laws are unchanged. It requires that all
+interfaces are closed contours, and in each bounded region Re(k) > 0,
+Im(k) <= 0, and permittivity and permeability with positive real and
+nonpositive imaginary parts. An open interface, as at the end of a partial
+coating, or a medium with gain leaves the standard potential in place.
+
+Two weaknesses of the standard potential raise its condition number:
+
+- On the outer contour of a bounded region its two parts nearly cancel.
+  For a circle of radius b the modal factor is `H_n(kb) - i H_n'(kb)`. At
+  n = 0 it is 1/(4kb) of its parts, so the condition number grows with
+  the size of the body. The reversed factor `H_n(kb) + i H_n'(kb)` stays
+  near the sum of its parts for all kb and orders below kb.
+- In a lossy region the holes have the false resonances
+  `J_n(ka) + i J_n'(ka) = 0` that the section above describes.
+
+The reversed potential has no false resonance in any bounded region. Let
+its field vanish in the region. Outside, in the holes and beyond the outer
+contour, the same potential then solves the Helmholtz equation with the
+region's k and satisfies ∂u/∂n = -ik u, with the normal pointing out of
+that outer domain. Green's identity over that domain gives
+
+`-Im(k²) ∫ |u|² = -Re(k) ∫boundary |u|² - Re(k) ∫infinity |u|²`
+
+where the last term is the radiated power in a lossless medium and is
+absent in a lossy one or in a hole. The left side is not negative and the
+right side is not positive, so u and with it the density vanish. The
+argument holds for any shape and any number of holes. It concerns the
+representation. A real resonance of the body still raises the condition
+number, and the limit still stops it.
+
+The estimate for this potential is not balanced, so the limit is as strict
+as for the standard one. For round radomes with a wall of 1.5 mm and a
+metal cylinder inside at 10 GHz, the condition number at 0.36, 0.72 and
+1.08 m is 2.6e4, 6.4e4 and 1.1e5. With the standard potential it is 3.3e5
+at 0.36 m and at least 1.5e6 at 1.08 m.
+
+With the adaptive mesh strategy the reversed potential takes over as soon
+as the first mesh is refused. The finer meshes that GHOST would otherwise
+try with the standard potential usually have a higher condition number.
+`studies/bounded_regions` holds the checks.
+
+##### The core potential of a lossy metal coating
+
+There are two reasons for a refusal of such a coating:
 
 - The standard potential has a false resonance at or near the frequency.
   Its field can then be wrong.
@@ -1044,7 +1096,7 @@ The published mesh certificate reports the change between the compared solutions
 
 The condition gate for combined-coupling formulations accounts for the low-frequency growth of the estimate. It compares the condition estimate multiplied by `max(1e-6, min(1, k_max*L))`, where L is the half-diagonal of the mesh bounding box and k_max is the largest included region wavenumber. The raw estimate is reported as `condition_est_max`. The compared value is reported as `condition_est_gate_value`.
 
-The estimate uses the system after row and column scaling. For partial coatings and for the `core` potential of a closed metal coating it is also balanced between the unknown blocks of the interface sides. All other systems are not balanced. A closed coating that the limit refuses is solved again with the `core` potential (see "Second solve after a condition refusal").
+The estimate uses the system after row and column scaling. For partial coatings and for the `core` potential of a closed metal coating it is also balanced between the unknown blocks of the interface sides. All other systems are not balanced. A body with closed bounded regions that the limit refuses is solved again with another potential (see "Second solve after a condition refusal").
 
 A reference mesh frequency can only maintain or refine the discretization:
 the single-frequency path now includes both the solve and reference frequencies

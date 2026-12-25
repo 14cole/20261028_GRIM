@@ -226,9 +226,8 @@ def solver_report_text(metadata):
         lines.append('Reference mesh used after adaptive rejection: ' + str(adaptation.get('reason', '')))
     if metadata.get('local_mesh_fallback'):
         lines.append('Frequencies that failed the local mesh comparison passed after retrying global sizing.')
-    if metadata.get('core_coating_retry'):
-        from ghost_backend.twod.coating_retry import NOTE
-        lines.append(NOTE)
+    from ghost_backend.twod.coating_retry import report_lines
+    lines.extend(report_lines(metadata))
     checkpoints = metadata.get('frequency_checkpoints')
     if checkpoints:
         lines.append('Completed frequencies: {}; saved checkpoints: {}; reused: {}.'.format(
