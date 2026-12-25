@@ -847,7 +847,8 @@ class PoSolverWorkspace(QWidget):
         survey = self._ray_survey
         if not survey.ask(row.look()):
             row.said.setText(survey.problem or "Following the rays\u2026")
-            self._look.start()
+            if not survey.problem:
+                self._look.start()
             return
         shown = survey, survey.look, self.advanced.bounces(), self._dark
         if self._drawn_rays == (*shown, row.least.currentIndex()):

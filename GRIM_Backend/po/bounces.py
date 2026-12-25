@@ -146,7 +146,7 @@ class BounceRow(QWidget):
             entry.setSuffix("\u00b0")
             entry.setValue(value)
             entry.valueChanged.connect(self.changed)
-            add(f"Radar at {name}" if entry is self.azimuth else name, entry)
+            add(f"From {name}" if entry is self.azimuth else name, entry)
         self.azimuth.setToolTip("0 is the nose, 90 the left side.")
         self.least = NoWheelComboBox(self)
         self.least.setToolTip("Only rays that bounce at least this often are drawn.\n"

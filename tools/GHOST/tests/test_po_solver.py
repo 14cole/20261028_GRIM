@@ -722,7 +722,10 @@ class PoSolver(BuildFiles):
         self.choose(page.mesh, self.dir / "box.stl")
         self.assertEqual(page._ray_survey.files[0], str(self.dir / "box.stl"))
         self.assertTrue(rays())
-        self.choose(page.mesh, self.dir / "corner.stl")
+        # What keeps the rays from being followed is said, and not tried again and again.
+        with mock.patch("ghost_backend.assembly.ray_view.RayView", side_effect=MemoryError("too large")):
+            self.choose(page.mesh, self.dir / "corner.stl")
+        self.assertEqual((row.said.text(), page._look.isActive()), ("too large", False))
         row.wanted.click()
         self.assertFalse(rays() or row.azimuth.isVisible())
         np.testing.assert_array_equal(np.array(model.group("body").geometry), solid)
