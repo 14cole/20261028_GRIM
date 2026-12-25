@@ -214,14 +214,17 @@ if 'open' in parts:
 if 'time' in parts:
     write_stl(folder / 'plane.stl', plane(5))
     (folder / 'absorber.csv').write_text(f'{HEADER}2e9,120,150\n20e9,120,150\n')
-    for number, (coated, frequencies, azimuths, elevation) in enumerate(((0, '10', '0:359:3', '0'), (1, '10', '0:359:3', '0'), (0, '8:12:0.1', '0:354:6', '0'), (1, '8:12:0.1', '0:348:12', '0'), (0, '10', '0:359:3', '15'))):
+    for number, (coated, frequencies, azimuths, elevation, once) in enumerate(((0, '10', '0:359:3', '0', 0), (1, '10', '0:359:3', '0', 0), (0, '8:12:0.1', '0:354:6', '0', 0),
+                                                                               (1, '8:12:0.1', '0:348:12', '0', 0), (0, '10', '0:359:3', '15', 0), (0, '10', '0:359:1', '15', 1), (1, '10', '0:359:1', '0', 1))):
         page = opened('', frequencies, azimuths, elevation)
         coat(page, folder / 'absorber.csv' if coated else '')
         choose(page, page.mesh, folder / 'plane.stl')
+        if once:                                                    # one bounce, chosen under Advanced, has trial looks of its own
+            page.advanced.set_bounces(1); pause(60, lambda: (bool(coated), True) in page._survey.speeds and not page._look.isActive())
         entries, words = page.settings(), page.run_time.text()
-        told = page._survey.speed.seconds(len(entries['azimuths_deg']), len(entries['frequencies_ghz']))
+        told = page._survey.speeds[bool(coated), bool(once)].seconds(len(entries['azimuths_deg']), len(entries['frequencies_ghz']))
         took = solved(page, folder / f'out{number}.grim')
-        say(.6 < told / took < 1.7, f"{'coated' if coated else 'bare'}, {len(entries['frequencies_ghz'])} frequencies, {len(entries['azimuths_deg'])} looks, elevation {elevation}: {words} It took {took:.1f} s, told {told:.1f}")
+        say(.6 < told / took < 1.7, f"{'coated' if coated else 'bare'}, {len(entries['frequencies_ghz'])} frequencies, {len(entries['azimuths_deg'])} looks, elevation {elevation}{', one bounce' if once else ''}: {words} It took {took:.1f} s, told {told:.1f}")
         page.close()
 shutil.rmtree(folder, ignore_errors=True)
 print('ALL RIGHT' if not wrong else f'{wrong} WRONG', flush=True)

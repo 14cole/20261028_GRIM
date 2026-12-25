@@ -2,78 +2,36 @@
  "suite": {
   "include": [
    {
-    "version": "UPD-066,UPD-067",
+    "version": "UPD-071",
     "part": "tests"
    },
    {
-    "version": "UPD-066,UPD-067",
-    "part": "probes"
-   },
-   {
-    "version": "UPD-066,UPD-067,UPD-042,UPD-043,UPD-045,UPD-053,UPD-057,UPD-058,UPD-059,UPD-060,UPD-061,UPD-065,UPD-063,UPD-068+UPD-063/windows_tests.diff",
-    "part": "tests"
-   },
-   {
-    "version": "UPD-066,UPD-067,UPD-042,UPD-043,UPD-045,UPD-053,UPD-057,UPD-058,UPD-059,UPD-060,UPD-061,UPD-065,UPD-063,UPD-068+UPD-063/windows_tests.diff",
-    "part": "probes"
-   },
-   {
-    "version": "UPD-069",
-    "part": "tests"
-   },
-   {
-    "version": "UPD-069",
+    "version": "UPD-071",
     "part": "probes"
    }
   ]
  },
  "ghost": {
   "version": [
-   "UPD-069"
+   "UPD-071"
   ]
  },
  "random": {
   "version": [
-   "UPD-066,UPD-067",
-   "UPD-066,UPD-067,UPD-042,UPD-043,UPD-045,UPD-053,UPD-057,UPD-058,UPD-059,UPD-060,UPD-061,UPD-065,UPD-063,UPD-068"
+   "UPD-071"
   ],
   "seed": [
-   1,
-   2
+   1
   ]
  },
  "scripts": [
   {
-   "version": "UPD-066,UPD-067",
-   "script": "UPD-066/several_panels.py"
+   "version": "UPD-071",
+   "script": "UPD-071/against_dense.py"
   },
   {
-   "version": "UPD-066,UPD-067",
-   "script": "UPD-067/report_numbers.py"
-  },
-  {
-   "version": "UPD-066,UPD-067",
-   "script": "UPD-062/on_windows.py"
-  },
-  {
-   "version": "UPD-066,UPD-067,UPD-042,UPD-043,UPD-045,UPD-053,UPD-057,UPD-058,UPD-059,UPD-060,UPD-061,UPD-065,UPD-063,UPD-068",
-   "script": "UPD-063/on_windows.py"
-  },
-  {
-   "version": "UPD-066,UPD-067,UPD-042,UPD-043,UPD-045,UPD-053,UPD-057,UPD-058,UPD-059,UPD-060,UPD-061,UPD-065,UPD-063,UPD-068",
-   "script": "UPD-063/on_windows_150.py"
-  },
-  {
-   "version": "UPD-066,UPD-067,UPD-042,UPD-043,UPD-045,UPD-053,UPD-057,UPD-058,UPD-059,UPD-060,UPD-061,UPD-065,UPD-063,UPD-068",
-   "script": "UPD-068/on_windows.py"
-  },
-  {
-   "version": "UPD-066,UPD-067,UPD-042,UPD-043,UPD-045,UPD-053,UPD-057,UPD-058,UPD-059,UPD-060,UPD-061,UPD-065,UPD-063,UPD-068",
-   "script": "UPD-061/exodus_files.py"
-  },
-  {
-   "version": "UPD-066,UPD-067,UPD-042,UPD-043,UPD-045,UPD-053,UPD-057,UPD-058,UPD-059,UPD-060,UPD-061,UPD-065,UPD-063,UPD-068",
-   "script": "UPD-061/facet_files.py"
+   "version": "UPD-071",
+   "script": "UPD-071/hairline_gaps.py"
   }
  ]
 }

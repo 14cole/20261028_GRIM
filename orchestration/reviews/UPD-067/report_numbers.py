@@ -78,7 +78,14 @@ for name in sys.argv[1].split(',') if len(sys.argv) > 1 else PLOTS:
             settle(window, .2)
             for scale in (1., 1.5):
                 window.plot_figure.set_dpi(100 * scale); window.plot_canvas.draw(); seen.clear()
-                PlotFigureSource(window).capture(tab)
+                for _ in range(100):                                    # an ISAR image takes a moment
+                    try:
+                        PlotFigureSource(window).capture(tab)
+                        break
+                    except ValueError:
+                        settle(window, .1); window.plot_canvas.draw(); seen.clear()
+                else:
+                    raise RuntimeError(f'{name}: no picture for the report')
                 looks += 1; numbers += len(seen)
                 light += [f"{text!r} with {rows}{'' if shared else ', own scales'}, at {100 * scale:g} %" for bright, text in seen if bright > .45]
             window.plot_figure.set_dpi(100)
