@@ -869,8 +869,20 @@
       "branch": "claude/youthful-gates-63eksi",
       "sha": "5257def27ce5baadad2a9d987a6075de52519626",
       "state": "In review",
-      "next": "Under review. It builds on the six Assembly updates.",
+      "next": "Its levels agree with exact solutions on 42 partly coated bodies. The independent review is still running, and so is the Windows run.",
       "comment": 8051302827,
+      "base": "6a799a2c86cb6906f01aa625840a5d667a6f624e"
+    },
+    {
+      "id": "UPD-060",
+      "area": "Assembly",
+      "session": "Assembly tab, session_01YC27BxKCvi7dcKHknP4FtY",
+      "title": "Assembly: points and lines also on the other side with one tick",
+      "branch": "claude/youthful-gates-63eksi",
+      "sha": "a69635b5733975e04bd2345b5c7f486979099082",
+      "state": "In review",
+      "next": "The method is right: exact on 100 vehicles drawn by lot. One gap so far: both sides in the CSV, but not exactly mirrored, count twice and nothing is said.",
+      "comment": 8052088167,
       "base": "6a799a2c86cb6906f01aa625840a5d667a6f624e"
     }
   ],
@@ -978,7 +990,8 @@
     8049579118,
     8049579721,
     8050955911,
-    8051302827
+    8051302827,
+    8052088167
   ],
   "owner_decisions": [
     "UPD-002: FREDDY refuses oblique TE through a magnetic directional layer and explains why (2026-12-23).",
