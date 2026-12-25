@@ -1,16 +1,14 @@
 # UPD-071: the fast multipole method (FMM) solves large bodies in GHOST 2-D
 
-Commit `63053bda` of the GHOST session: the submission `9c8fb8fa` and three revisions, the last of which only gives `main`'s own Windows workflow 40 minutes in place of 20. Automatic uses the FMM from 6,000 unknowns, where it used Dense up to 10,000. Compressed uses it from 1,024. It comes with three C files and six compiled libraries for Windows and Linux.
+Commit `984c26f7` of the GHOST session: the submission `9c8fb8fa` and four revisions. The third gives `main`'s own Windows workflow 40 minutes in place of 20, the last one corrects a test that depended on chance. Automatic uses the FMM from 6,000 unknowns, where it used Dense up to 10,000. Compressed uses it from 1,024. It comes with three C files and six compiled libraries for Windows and Linux.
 
-**State: right in what it computes. One line is asked for before the merge, because one of its own tests depends on the draw.**
+**State: right.**
 
-## To correct: a test that fails about once in 25 runs
+## Corrected in the last revision: a test that failed about once in 25 runs
 
-`test_a_damaged_operator_is_replaced_or_stops_the_sweep` changes one near coefficient just before a solve and expects the seal to stop the sweep. But the solution is first checked on 48 of the 900 exact rows, drawn afresh for each operator. If the changed row is among them, "The FMM solution failed the check on exact rows" comes first, and the hierarchical matrix takes over without a look at the seal. The result is right (1.1e-12 from Dense), but the test fails.
+`test_a_damaged_operator_is_replaced_or_stops_the_sweep` changes one near coefficient just before a solve and expects the seal to stop the sweep. But the solution is first checked on 48 of the 900 exact rows, drawn afresh for each operator. If the changed row was among them, "The FMM solution failed the check on exact rows" came first, and the hierarchical matrix took over without a look at the seal. The result was right (1.1e-12 from Dense), but the test failed: once in the full run on Linux, and in 4 of 120 repetitions.
 
-It failed in the last full run on Linux, and in 4 of 120 repetitions, each time with the changed row among the drawn ones. On `main` it would turn the workflow red now and then without a fault.
-
-Tried: `FMMFactor.solve` looks at the seal before it hands over, `self.a.seal.verify('before another operator took over')` ahead of `self._hand_over(reason)`. Then data that has changed in memory stops the sweep in every case, as the module's text promises. All four draws that had failed are right with it. `again.py` repeats the tests of the FMM for half an hour, with or without this line.
+Now `FMMFactor.solve` looks at the seal before another operator takes over, so data that has changed in memory stops the sweep in every case. The test changes a row that the check sees and one that it doesn't. With the remedy all tests of the FMM were repeated for half an hour on Windows Server 2022 and 2025 (`again_with_remedy.py`): 335 tests, no failure. The changed test alone: 35 rounds on Linux, no failure.
 
 ## Corrected in the second revision: round bodies side by side
 
@@ -37,6 +35,13 @@ GHOST checks the operator itself, so no wrong result came out.
 In `9c8fb8fa` the time grew as 1/gap: two plates of 5 wavelengths, 1e-5 wavelengths apart, took 43 s in place of 1.6 s, and Cancel was heard after up to 60 s with larger ones. I had tried a cap (`tried_parts.diff`) that hands such bodies over to the hierarchical matrix. The session solved it better, in the integration itself: a substitution takes the near singularity out, so the time grows only with the logarithm of the gap, and the FMM keeps these bodies. Now every gap takes 1.2 to 1.6 s (`hairline_gaps.py`), and Cancel is heard within 0.1 s.
 
 ## What was checked in the final version
+
+**On `main` 77b54c52 (tree `bc0124a4`, the one that is merged), 2026-12-25**
+
+- Linux: 76 of 76 files with 844 tests. 2,327 of 2,329 recorded results are the same to the last digit. The two others are the forecast of time and memory of Compressed, which is what this update changes.
+- Windows: 62 of 62 test files, the GHOST folder alone (405 tests), all probes, 7,194 random actions without an error.
+- Windows, `when_it_goes_wrong.py`: missing or damaged libraries, too little memory and Cancel at any moment end as they should. Cancel takes at most 0.4 s.
+- Windows, `in_the_window.py` and `several_parts.py`: a body with 6,294 unknowns solved in GRIM's window in 38 s, and round bodies side by side as with Dense.
 
 `3aa35cd9`, merged on `main` 9a2ed205.
 

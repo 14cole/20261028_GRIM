@@ -3,11 +3,11 @@
   "owner": "14cole",
   "issue": 81,
   "orchestrator": "session_01YC27BySNZF5STHbhBWsmgS",
-  "updated": "2026-12-25 16:10 UTC",
-  "published": "929232b43289aa8cebc45a148da9ca91971d080099f4dc9f212c1a197adab006",
+  "updated": "2026-12-25 16:39 UTC",
+  "published": "38fd6a2a27cffb50248d49b1734fdf60a2dbcd35e0347afa302e2d9b9984a565",
   "main": {
-    "sha": "77b54c52cd1a59363a8a759e66e43d02566472a4",
-    "checks": "All tests pass on it, on Windows and Linux, and real PowerPoint exports look right.\n\n**After you update, run `Setup_GRIM.bat` once more.** It takes a few seconds and adds `h5py`, which GRIM needs to read newer Exodus meshes.\n\nWhat you will notice:\n\n- **PO Solver, a new tab** between GHOST and Assembly, computes the response of a body from its surface mesh (STL, facet or Exodus): bare, coated, or with a material for each block. All entries are on one screen and still there at the next start, and a mesh can be dropped onto the tab. Every run goes into a list, further runs wait for their turn, and the ticked ones are compared in the plot, beside the shape and its azimuth ring. **Show bounces** draws the rays. Azimuth counts in the axes of the mesh, as in SENTRi (reviews: [tab](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/UPD-073/README.md), [bounces](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/UPD-068/README.md), [azimuth](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/UPD-070/README.md), [coatings](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/UPD-053/README.md), [Exodus](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/UPD-061/README.md)).\n- **Assembly:** seams and gaps no longer fade toward edge-on, a wing that the body mesh contains no longer hides itself, reversed pieces of a mesh no longer stop a build, and one tick puts points and lines on the other side too ([review](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/UPD-042_043/README.md)). The last row of the parts list stays visible.\n- **GHOST** now gives a 2-D result for metal bodies that are coated all around with a lossy absorber ([review](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/UPD-047/README.md)) and for large radomes with metal inside ([review](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/UPD-069/README.md)); it used to refuse both. Round bodies with flat faces, such as coated discs and cones with a flat base, get their result as well ([review](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/UPD-074/README.md)). Next to sharp corners it uses a finer mesh, which moves results by up to 0.4 percent of the peak, toward the converged solution ([review](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/UPD-032/README.md)).\n- **Plotting:** plots stay whole and readable in low windows ([review](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/UPD-062/README.md)), and titles of images side by side stay apart ([review](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/UPD-066/README.md)). Azimuth vs. Downrange draws GHOST 2-D files with the same range direction as all other data, so older pictures of these files look mirrored. ISAR opens at the area that the samples support, and VH and HV are right when files store V in opposite directions ([review](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/plotting_three_points/README.md)).\n- **No more freezes or crashes** when a background job ends ([cause and fix](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/window_freeze/README.md)). The PPT tab no longer closes a template that is open in PowerPoint ([details](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/open_template/README.md)).\n"
+    "sha": "412b879add16c05ef64ac877862233be95bba36e",
+    "checks": "All tests pass on it, on Windows and Linux, and real PowerPoint exports look right.\n\n**After you update, run `Setup_GRIM.bat` once more.** It takes a few seconds and adds `h5py`, which GRIM needs to read newer Exodus meshes.\n\nWhat you will notice:\n\n- **PO Solver, a new tab** between GHOST and Assembly, computes the response of a body from its surface mesh (STL, facet or Exodus): bare, coated, or with a material for each block. All entries are on one screen and still there at the next start, and a mesh can be dropped onto the tab. Every run goes into a list, further runs wait for their turn, and the ticked ones are compared in the plot, beside the shape and its azimuth ring. **Show bounces** draws the rays. Azimuth counts in the axes of the mesh, as in SENTRi (reviews: [tab](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/UPD-073/README.md), [bounces](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/UPD-068/README.md), [azimuth](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/UPD-070/README.md), [coatings](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/UPD-053/README.md), [Exodus](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/UPD-061/README.md)).\n- **Assembly:** seams and gaps no longer fade toward edge-on, a wing that the body mesh contains no longer hides itself, reversed pieces of a mesh no longer stop a build, and one tick puts points and lines on the other side too ([review](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/UPD-042_043/README.md)). The last row of the parts list stays visible.\n- **GHOST solves large 2-D bodies faster and with less memory**, with a fast multipole method that Automatic takes from 6,000 unknowns: here 1.3 to 2.7 times as fast with a third to half of the memory, and the same results ([review](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/UPD-071/README.md)).\n- **GHOST** now gives a 2-D result for metal bodies that are coated all around with a lossy absorber ([review](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/UPD-047/README.md)) and for large radomes with metal inside ([review](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/UPD-069/README.md)); it used to refuse both. Round bodies with flat faces, such as coated discs and cones with a flat base, get their result as well ([review](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/UPD-074/README.md)). Next to sharp corners it uses a finer mesh, which moves results by up to 0.4 percent of the peak, toward the converged solution ([review](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/UPD-032/README.md)).\n- **Plotting:** plots stay whole and readable in low windows ([review](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/UPD-062/README.md)), and titles of images side by side stay apart ([review](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/UPD-066/README.md)). Azimuth vs. Downrange draws GHOST 2-D files with the same range direction as all other data, so older pictures of these files look mirrored. ISAR opens at the area that the samples support, and VH and HV are right when files store V in opposite directions ([review](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/plotting_three_points/README.md)).\n- **No more freezes or crashes** when a background job ends ([cause and fix](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/window_freeze/README.md)). The PPT tab no longer closes a template that is open in PowerPoint ([details](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/open_template/README.md)).\n"
   },
   "owner_questions": [
     "**Old pull requests 64 and 74 to 79** of the retired board: recommended is to close them. The one line that is right in 76 has come as UPD-064."
@@ -1046,10 +1046,12 @@
       "title": "The fast multipole method (FMM) solves large bodies, faster and with a fraction of the memory",
       "branch": "claude/elegant-johnson-glw64q",
       "sha": "984c26f7d0b0321430b2d72c1a35ae557a71c34e",
-      "state": "In review",
-      "next": "The line that was asked for is in, and its test no longer depends on the draw. Full tests on Linux and Windows are running",
-      "comment": 8069151550,
-      "base": "f607f83a4d96dda25a25a11e89f809816b689a84"
+      "state": "Merged",
+      "next": "",
+      "comment": 8070757765,
+      "base": "f607f83a4d96dda25a25a11e89f809816b689a84",
+      "merge": "412b879add16c05ef64ac877862233be95bba36e",
+      "merged_on": "2026-12-25"
     },
     {
       "id": "UPD-072",
@@ -1092,6 +1094,54 @@
       "base": "9a2ed2059bd78bc337f6eeedae358879a34b566e",
       "merge": "c3d8da3798fbab50ab746b325fa96a0147ef781c",
       "merged_on": "2026-12-25"
+    },
+    {
+      "id": "UPD-075",
+      "area": "Plotting, ISAR",
+      "session": "Plotting tab, session_01YC27Bxm8eTarVBMckuqH9H",
+      "title": "Datasets: operations between files with different channels use the common ones",
+      "branch": "claude/great-wozniak-0th2pz",
+      "sha": "c59986e3a05547a51dfa6f7cf4fe52b2d72e0b5f",
+      "state": "In review",
+      "next": "Read, and right in checks of my own (49,000 random cases against plain arithmetic, the real window). Full tests on Linux and Windows are running",
+      "comment": 8070900201,
+      "base": "9a2ed2059bd78bc337f6eeedae358879a34b566e"
+    },
+    {
+      "id": "UPD-076",
+      "area": "Plotting, ISAR",
+      "session": "Plotting tab, session_01YC27Bxm8eTarVBMckuqH9H",
+      "title": "Datasets: Align takes azimuths a full turn apart as one direction",
+      "branch": "claude/great-wozniak-0th2pz",
+      "sha": "2f3db0107606a5920514d7b02394ed13af9e8132",
+      "state": "In review",
+      "next": "Read, and right in checks of my own (49,000 random cases against plain arithmetic, the real window). Full tests on Linux and Windows are running",
+      "comment": 8070900733,
+      "base": "9a2ed2059bd78bc337f6eeedae358879a34b566e"
+    },
+    {
+      "id": "UPD-077",
+      "area": "Plotting, ISAR",
+      "session": "Plotting tab, session_01YC27Bxm8eTarVBMckuqH9H",
+      "title": "ISAR: an image of a new dataset gets its own color scale",
+      "branch": "claude/great-wozniak-0th2pz",
+      "sha": "a9f287f61133ad31d095df64f62aaa51e0941b78",
+      "state": "In review",
+      "next": "Read, and right in checks of my own (49,000 random cases against plain arithmetic, the real window). Full tests on Linux and Windows are running",
+      "comment": 8070901306,
+      "base": "9a2ed2059bd78bc337f6eeedae358879a34b566e"
+    },
+    {
+      "id": "UPD-078",
+      "area": "Assembly",
+      "session": "Assembly tab, session_01YC27BxKCvi7dcKHknP4FtY",
+      "title": "PO Solver tab: a material keeps its color, colors can be picked, blocks can be hidden in the view",
+      "branch": "claude/youthful-gates-63eksi",
+      "sha": "659879e6dd140c1edda9887bf5dfe2da571bdac3",
+      "state": "In review",
+      "next": "Read, and right in checks of my own (random use against a model of the colors and eyes). Full tests on Linux and Windows are running",
+      "comment": 8071079372,
+      "base": "77b54c52cd1a59363a8a759e66e43d02566472a4"
     }
   ],
   "waiting": [
@@ -1229,7 +1279,12 @@
     8069289646,
     8069580814,
     8069772216,
-    8070383474
+    8070383474,
+    8070757765,
+    8070900201,
+    8070900733,
+    8070901306,
+    8071079372
   ],
   "owner_decisions": [
     "UPD-002: FREDDY refuses oblique TE through a magnetic directional layer and explains why (2026-12-23).",
@@ -1250,6 +1305,9 @@
     "PO Solver tab: GUI and workflow before new analysis features. Five changes: all entries on one screen, \"Show in Plotting\" that draws the plot, a quicker start, shape and result side by side with an azimuth ring, and a list of runs (answered in the Assembly session, 2026-12-25). That is UPD-073.",
     "PO Solver tab: no texts under the plot, no general note on accuracy in the details of a run, and nothing for result files that count azimuth from +y, as there will never be any (answered in the Assembly session, 2026-12-25). In UPD-073.",
     "GHOST: look into round bodies that stop with \"near meridian quadrature did not converge\" (answered in the GHOST session, 2026-12-25). That is UPD-074.",
-    "**PO Solver:** no warning about coatings that absorb little (2026-12-25, \"I don't need this\"), as UPD-073 now has it. The guide still says what was measured."
+    "**PO Solver:** no warning about coatings that absorb little (2026-12-25, \"I don't need this\"), as UPD-073 now has it. The guide still says what was measured.",
+    "**Plotting:** operations between files use the channels that all of them have, Align takes 350 and -10 degrees as one direction, and the ISAR image of a new dataset gets its own color scale (answered in the Plotting session, 2026-12-25). These are UPD-075 to 077.",
+    "**Plotting:** fix Overlap and Join in the Datasets tab and the color scale of Azimuth vs. Downrange in the same way (answered in the Plotting session, 2026-12-25). Still to be submitted.",
+    "**PO Solver tab:** a material keeps its color, the color can be picked, and blocks can be hidden in the view (answered in the Assembly session, 2026-12-25). That is UPD-078."
   ]
 }

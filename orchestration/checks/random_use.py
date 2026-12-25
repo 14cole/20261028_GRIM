@@ -141,7 +141,7 @@ asks.getText = staticmethod(lambda *_, **__: (rng.choice(['A', 'new name', '', '
 asks.getInt = staticmethod(lambda *_, **__: (rng.randint(1, 5), rng.random() < .8))
 asks.getDouble = staticmethod(lambda *_, **__: (rng.uniform(-5, 5), rng.random() < .8))
 asks.getItem = staticmethod(lambda parent=None, title='', label='', items=(), *_, **__: (rng.choice(list(items) or ['']), rng.random() < .8))
-QtWidgets.QColorDialog.getColor = staticmethod(lambda *_, **__: QtGui.QColor(rng.randint(0, 255), 90, 120))
+QtWidgets.QColorDialog.getColor = staticmethod(lambda *_, **__: QtGui.QColor(rng.randint(0, 255), 90, 120) if rng.random() < .8 else QtGui.QColor())   # sometimes canceled
 QtGui.QDesktopServices.openUrl = staticmethod(lambda *_: True)
 boxes = QtWidgets.QMessageBox
 boxes.question = staticmethod(lambda *_, **__: rng.choice([boxes.StandardButton.Yes, boxes.StandardButton.No]))
@@ -335,6 +335,8 @@ def key(root):
 def solve(root):
     """Only on the PO Solver tab: a mesh and looks that are right, then Solve. The random texts alone hardly ever lead to a run."""
     page, mesh = w.po_solver.workspace, rng.choice([x for x in data if x.name in ('box.stl', 'long box.stl', 'blocks.exo')])
+    if not page.isVisible():                    # "Show in Plotting" may have gone to another tab, where nobody can press Solve
+        return
     note(f'solve: {mesh.name}')
     for key, texts in (('frequencies_ghz', ('3', '2, 4')), ('azimuths_deg', ('0:360:30', '0, 90, 180', '0:90:5')), ('elevations_deg', ('0', '-20, 0, 20'))):
         hand.enter(page, key, rng.choice(texts))

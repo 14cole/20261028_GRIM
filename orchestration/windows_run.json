@@ -1,16 +1,43 @@
 {
  "suite": {
-  "include": []
+  "include": [
+   {
+    "version": "UPD-075,UPD-076,UPD-077,UPD-078",
+    "part": "tests"
+   },
+   {
+    "version": "UPD-075,UPD-076,UPD-077,UPD-078",
+    "part": "probes"
+   }
+  ]
  },
  "ghost": {
   "version": []
  },
  "random": {
-  "version": []
+  "version": [
+   "UPD-075,UPD-076,UPD-077,UPD-078"
+  ],
+  "seed": [
+   781,
+   782
+  ]
  },
  "scripts": [
   {
-   "version": "main+UPD-073/tried_moment.diff",
+   "version": "UPD-075,UPD-076,UPD-077,UPD-078",
+   "script": "UPD-075_to_077/on_windows.py"
+  },
+  {
+   "version": "UPD-075,UPD-076,UPD-077,UPD-078",
+   "script": "UPD-078/all_parts.py"
+  },
+  {
+   "version": "UPD-075,UPD-076,UPD-077,UPD-078",
+   "script": "UPD-078/all_parts_150.py"
+  },
+  {
+   "version": "UPD-075,UPD-076,UPD-077,UPD-078",
    "script": "UPD-073/random_tab.py"
   }
  ]
