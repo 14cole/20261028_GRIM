@@ -118,10 +118,13 @@ class PoSolver(BuildFiles):
         self.assertFalse(page.error.isVisible())
         # A mesh is in inches unless something else is chosen.
         self.assertEqual(page.mesh_hint.text(),
-                         "0.4 \u00d7 1 \u00d7 0.2 in (width, length, height), 12 triangles.")
+                         "0.4 \u00d7 1 \u00d7 0.2 in (x, y, z), 12 triangles.")
+        # A mesh may be drawn any way round: the tab does not say where its nose is.
+        axes = page.canvas.axes
+        self.assertEqual([axes.get_xlabel(), axes.get_ylabel(), axes.get_zlabel()], ["X (in)", "Y (in)", "Z (in)"])
         self.assertEqual(page.settings()["units"], "inches")
         page.units.setCurrentIndex(page.units.findData("meters"))
-        self.assertIn("0.2 m (width", page.mesh_hint.text())
+        self.assertIn("0.2 m (x, y, z)", page.mesh_hint.text())
         for text, wanted in (("", "Enter the values of the frequencies"),
                              ("3, x", "The frequencies cannot be read"), ("0", "above 0 GHz")):
             enter_samples(page.axes["frequencies_ghz"], text)
@@ -686,7 +689,7 @@ class PoSolver(BuildFiles):
         self.assertTrue(row.isVisible())
         self.assertFalse(row.azimuth.isVisible() or rays())
         solid = np.array(model.group("body").geometry)
-        row.azimuth.setValue(90.0)
+        row.azimuth.setValue(180.0)
         row.elevation.setValue(30.0)
         row.wanted.click()
         self.look()
@@ -716,7 +719,7 @@ class PoSolver(BuildFiles):
         self.assertEqual(list(rays()), ["to the body", "after bounce 1", "after bounce 2"])
         self.assertNotIn("Advanced", row.said.text())
         # From the right side below the plate each ray bounces once.
-        row.azimuth.setValue(-90.0)
+        row.azimuth.setValue(0.0)
         row.elevation.setValue(-30.0)
         self.look()
         self.assertIn("bounces once and leaves", row.said.text())
@@ -732,6 +735,36 @@ class PoSolver(BuildFiles):
         self.assertFalse(rays() or row.azimuth.isVisible())
         np.testing.assert_array_equal(np.array(model.group("body").geometry), solid)
         self.assertEqual(model.group("body").style["alpha"], 1.0)
+
+    def test_counts_azimuth_in_the_axes_of_the_mesh(self):
+        page = self.page
+        self.corner()
+        page.bounce_row.azimuth.setValue(45.0)
+        page.bounce_row.elevation.setValue(30.0)
+        page.bounce_row.wanted.click()
+        self.look()
+        np.testing.assert_allclose(page._ray_survey.paths.toward, [np.sqrt(0.375), np.sqrt(0.375), 0.5], atol=1e-9)
+        self.enter()
+        self.solve()
+        payload = load(page.result)
+        # The box is longest along y: it returns most toward +x and -x.
+        self.assertEqual(set(np.argsort(payload["rcs_power"][:, 0, 0, 0])[-2:]), {0, 6})
+        page.open_result(page.result)
+        self.assertFalse(page.error.isVisible())
+        # Assembly finds the nose of a file whose angles are as solved, if it holds the record.
+        solved = RcsGrid.load(page.result)
+        for name, made, kept in (("crop.grim", solved.axis_crop(azimuths=solved.azimuths[:5]), True),
+                                 ("shift.grim", solved.shift_azimuth(30.0), False)):
+            made.save(str(self.dir / name))
+            payload = load(self.dir / name)
+            self.assertEqual(mesh_estimate.nose_azimuth_of(payload),
+                             90.0 if kept and "component_provenance_json" in payload else None)
+        # Results from before counted from the nose.
+        with mock.patch.object(mesh_estimate, "NOSE_AZIMUTH_DEG", 0.0):
+            page.output.set_path(str(self.dir / "before.grim"))
+            self.solve()
+        page.open_result(page.result)
+        self.assertIn("its azimuths count from the mesh's +y, and a new solve counts them from +x", page.error.text())
 
     def test_a_canceled_or_failed_run_changes_nothing(self):
         page, said = self.page, []

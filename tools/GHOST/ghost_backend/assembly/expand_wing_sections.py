@@ -242,12 +242,19 @@ def _declared_attitude(payload):
 
     An angle is known when the base's radar-grid request writes it, or when a
     Line Expansion record that still matches the file's radar grid holds it.
+    The attitude of an unchanged result of the PO solver is known too.
     Zeros that a reader would substitute for a missing request are not
     measurements.
     """
 
     from ghost_backend.assembly.fields import check_line_expansion_attitude, recorded_line_expansion_attitude
+    from ghost_backend.assembly.mesh_estimate import (
+        estimate_is_unchanged, mesh_estimate_record, recorded_nose_azimuth,
+    )
 
+    estimate = mesh_estimate_record(payload)
+    if recorded_nose_azimuth(estimate) is not None and estimate_is_unchanged(payload, estimate):
+        return dict(zip(_ATTITUDE_KEYS, (recorded_nose_azimuth(estimate), 0.0, 0.0))), {}, False
     try:
         recorded = recorded_line_expansion_attitude(payload, reject_stale=True)
     except ValueError:
@@ -1007,6 +1014,7 @@ def expand_wing_sections(
         export_radar_grim, metadata_advisories, polarization_conversion_note,
         radar_frame_basis, two_bases_note,
     )
+    from ghost_backend.assembly.mesh_estimate import nose_azimuth_of
     from ghost_backend.io.grim import _save_grim_npz
 
     # A cancel may come from the callback, the top-level event, or an event
@@ -1050,7 +1058,7 @@ def expand_wing_sections(
         destination += ".grim"
     warnings = []
     base_payload, base_amp, channels, body_path = None, None, None, ""
-    declared, earlier_source = {}, {}
+    declared, earlier_source, nose = {}, {}, 0.0
     explicit = {key: float(value) for key, value in zip(
         _ATTITUDE_KEYS, (axis_az_deg, axis_el_deg, roll_deg)) if value is not None}
     if str(body_grim or "").strip():
@@ -1076,6 +1084,8 @@ def expand_wing_sections(
         _validate_base(body_path, base_payload, base_amp, frequencies,
                        azimuths, elevations)
         declared, earlier_source, unreadable = _declared_attitude(base_payload)
+        # Where the PO solver had it, for its result that was changed since.
+        nose = nose_azimuth_of(base_payload) or 0.0
         if unreadable:
             warnings.append(
                 "The base dataset's attitude record is unreadable or no longer matches its grid; its body "
@@ -1127,7 +1137,7 @@ def expand_wing_sections(
         elif key in declared:
             attitude[key], attitude_source[key] = declared[key], "base"
         else:
-            attitude[key] = 0.0
+            attitude[key] = nose if key == "axis_az_deg" else 0.0
             attitude_source[key] = "assumed" if base_payload is not None else "default"
     assumed = [key for key in _ATTITUDE_KEYS if attitude_source[key] == "assumed"]
     if assumed:

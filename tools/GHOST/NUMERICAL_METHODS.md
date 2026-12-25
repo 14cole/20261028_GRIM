@@ -1334,8 +1334,10 @@ diffraction of concave edges and of reflected rays at edges are not included. Th
 marked in `component_provenance_json` with the mesh's hash and units, the number of bounces
 and whether these are all, the name and hash of the coating file and of the mesh of the
 coated area with its share of the skin, or of the coating file of each block, the warnings,
-and a hash of the response. While that hash fits, the nose is known to be at azimuth 0, and
-an assembly with the same mesh refuses a wing part that the mesh contains.
+the azimuth of the nose (`nose_azimuth_deg`: 90, as the azimuth counts from CAD +x toward
++y; the first files counted from the nose), and a hash of the response. While that hash
+fits, the nose is known to be there, and an assembly with the same mesh refuses a wing part
+that the mesh contains.
 
 #### Azimuth steps and run time
 

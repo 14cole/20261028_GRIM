@@ -147,7 +147,6 @@ class BounceRow(QWidget):
             entry.setValue(value)
             entry.valueChanged.connect(self.changed)
             add(f"From {name}" if entry is self.azimuth else name, entry)
-        self.azimuth.setToolTip("0 is the nose, 90 the left side.")
         self.least = NoWheelComboBox(self)
         self.least.setToolTip("Only rays that bounce at least this often are drawn.\n"
                               "In brackets: how many of those that hit the body do.")

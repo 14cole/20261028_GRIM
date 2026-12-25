@@ -11,7 +11,7 @@ from typing import NamedTuple
 import numpy as np
 
 from ghost_backend.assembly.fields import radar_frame_basis
-from ghost_backend.assembly.mesh_estimate import MAX_BOUNCES, MeshShape
+from ghost_backend.assembly.mesh_estimate import MAX_BOUNCES, NOSE_AZIMUTH_DEG, MeshShape
 from ghost_backend.geometry.frames import CAD2AXIS, to_axis_frame
 
 # About how many rays of the beam are followed.
@@ -72,8 +72,8 @@ class RayView:
         return grid @ across + ((corners @ look).max() + 0.1 * self.shape.extent) * look
 
     def paths(self, azimuth_deg, elevation_deg, *, rays=_RAYS, cancel_check=None):
-        """Follow a beam of the radar at this look. 0 degrees is the nose, 90 the left side."""
-        look = radar_frame_basis([azimuth_deg], [elevation_deg])[0][0]
+        """Follow a beam of the radar at this look. 0 degrees is +x, 90 is +y, the nose."""
+        look = radar_frame_basis([azimuth_deg], [elevation_deg], NOSE_AZIMUTH_DEG)[0][0]
         start = self._beam(look, rays)
         ray = np.tile(-look, (len(start), 1))
         _, on, face, point = self._land(start, ray, cancel_check)

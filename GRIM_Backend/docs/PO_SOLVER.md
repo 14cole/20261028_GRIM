@@ -27,7 +27,20 @@ is too coarse for the highest frequency, stand under the plot.
 | **Use as the body in Assembly** | Gives Assembly the response, the mesh and its units, to add wings, points and lines |
 | **Open result…** | Shows a saved result again, and fills in what it was solved with |
 
-The nose is at azimuth 0 and the left side at 90. The file holds VV, HH and VH with their phase,
+### Azimuth and elevation
+
+They count in the axes of the mesh, as in SENTRi and other solvers that are run on the same mesh:
+
+| Azimuth | 0° | 90° | 180° | 270° (-90°) |
+| --- | --- | --- | --- | --- |
+| Radar on the side of | +x | +y | -x | -y |
+
+Elevation counts up from the horizon, SENTRi's theta down from +z. To compare the two in Plotting,
+use **SENTRi El→GRIM** on the SENTRi file. GHOST's bodies of revolution count azimuth from the
+nose instead: add 90 to theirs with **Shift** before you compare. Assembly takes +y as the
+nose, as for every mesh.
+
+The file holds VV, HH and VH with their phase,
 and is an ordinary `.grim` response. It says that it was solved from a mesh, with which
 materials.
 
@@ -52,7 +65,8 @@ These are left out, so the real return is higher where they matter:
 ## The mesh
 
 It can be an STL file, a facet file (`.facet`, `.fac`) or an Exodus file (`.exo`, `.e`, `.g`,
-`.gen`), in CAD axes: +x right, +y nose, +z up.
+`.gen`). It is solved as it is drawn, in its own axes. If you hand it to Assembly, draw it with the
+nose toward +y, the right side toward +x and the top toward +z.
 
 It must be the whole outer skin, closed, and fine enough that flat triangles
 follow the curved skin. The tab says up to about which frequency it is when you enter a higher

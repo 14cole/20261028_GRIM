@@ -9,13 +9,14 @@ import numpy as np
 from scipy.spatial.transform import Rotation
 
 from ghost_backend.assembly import (
-    coated_skin, estimate_advice, fields, mesh_estimate, workflow,
+    coated_skin, estimate_advice, expand_wing_sections, fields, mesh_estimate, workflow,
 )
 from ghost_backend.assembly.line_expansion import C0
 from ghost_backend.assembly.mesh_estimate import MeshBody, MeshShape, estimate_body_from_mesh
 from ghost_backend.assembly.ray_view import RayView
 from ghost_backend.bor.dispatch import solve_monostatic_rcs_bor
 from ghost_backend.geometry.frames import CAD2AXIS, to_axis_frame
+from ghost_backend.geometry.surface import read_surface_mesh
 from ghost_backend.runs.inputs import load_geometry_snapshot
 from tests import test_assembly_features as shared
 from tests.test_assembly_features import amplitude, box, load, write_stl
@@ -445,7 +446,7 @@ class EstimateBounces(unittest.TestCase):
         self.assertGreater(len(rays.bounces), 500)
         np.testing.assert_array_equal(rays.bounces, 4)
         self.assertEqual([rays.share(count) for count in (1, 4, 5)], [1.0, 1.0, 0.0])
-        np.testing.assert_allclose(rays.toward, np.array([-1.0, 1.0, 0.0]) / np.sqrt(2.0), atol=1e-12)
+        np.testing.assert_allclose(rays.toward, np.array([1.0, 1.0, 0.0]) / np.sqrt(2.0), atol=1e-12)
         np.testing.assert_allclose(rays.leaving, np.tile(rays.toward, (len(rays.bounces), 1)), atol=1e-9)
         # Each point lies on a wall, and the next one 45 degrees on.
         x, y, _ = np.moveaxis(rays.points, 2, 0)
@@ -474,10 +475,10 @@ class EstimateBounces(unittest.TestCase):
         normal, _ = body._bounces._skin(face, point, np.zeros((500, 2, 3)))
         np.testing.assert_allclose(view._normal(face, point), normal, atol=1e-9)
         # The more the tail opens to the radar, the more rays come back out of it.
-        self.assertEqual(view.paths(60.0, 0.0).bounces.max(), 1)
-        self.assertGreater(view.paths(150.0, 0.0).share(2), 0.1)
+        self.assertEqual(view.paths(30.0, 0.0).bounces.max(), 1)
+        self.assertGreater(view.paths(-60.0, 0.0).share(2), 0.1)
         with self.assertRaises(InterruptedError):
-            view.paths(150.0, 0.0, cancel_check=lambda: True)
+            view.paths(-60.0, 0.0, cancel_check=lambda: True)
 
     def test_a_corner_of_sheets_drawn_with_both_sides(self):
         """The same as one drawn with its inner sides alone, whichever side comes first."""
@@ -948,9 +949,9 @@ class EstimateFile(shared.BuildFiles):
         self.assertEqual(mesh_estimate.what_is_counted({"bounces": 6}), "bare metal, up to 6 bounces")
         self.assertIn("estimate from the mesh box.stl", str(payload["history"]))
         self.assertIn("not a full-wave result", fields.metadata_advisories(payload)[0])
-        # Nose first: at elevation 0 azimuth 0 sees the front face, azimuth 90 the port side.
+        # At elevation 0, azimuth 90 sees the front face, +y, and azimuth 0 the right side, +x.
         made = self.estimate("cardinal.grim", azimuths_deg=[0.0, 90.0], elevations_deg=[0.0])
-        broadside = 4.0 * np.pi * (np.array([0.4 * 0.2, 1.0 * 0.2]) * 3e9 / C0) ** 2
+        broadside = 4.0 * np.pi * (np.array([1.0 * 0.2, 0.4 * 0.2]) * 3e9 / C0) ** 2
         np.testing.assert_allclose(4.0 * np.pi * np.abs(
             amplitude(load(made["output"]))[:, 0, 0, 0]) ** 2, broadside, rtol=0.15)
         # A mesh in other units gives the same body.
@@ -1069,7 +1070,7 @@ class EstimateFile(shared.BuildFiles):
         whole = amplitude(load(self.estimate("whole.grim", **options)["output"]))
         bare = amplitude(load(self.estimate("bare.grim", **{**options, "coating": None})["output"]))
         part = amplitude(payload)
-        for look, like, other in ((0, whole, bare), (6, bare, whole)):
+        for look, like, other in ((3, whole, bare), (9, bare, whole)):
             near, far = (np.abs(part - body)[look, 0, 0, :2].max() for body in (like, other))
             self.assertLess(near, 0.25 * far)
         share, size, said, _skin, coated = mesh_estimate.coated_share(self.dir / "box_mm.stl", area, "mm")
@@ -1132,7 +1133,7 @@ class EstimateFile(shared.BuildFiles):
         self.assertIn(words, " ".join(self.plan(made["output"], surface_mesh=str(self.dir / "box.exo"),
                                                 surface_units="mm").validation_warnings))
         two, other = amplitude(payload), by_mesh("f.grim", coating=foam)
-        for look, like, unlike in ((0, whole, other), (6, other, whole)):
+        for look, like, unlike in ((3, whole, other), (9, other, whole)):
             near, far = (np.abs(two - body)[look, 0, 0, :2].max() for body in (like, unlike))
             self.assertLess(near, 0.25 * far)
 
@@ -1255,26 +1256,107 @@ class EstimateFile(shared.BuildFiles):
         said = " ".join(plan.validation_warnings)
         self.assertIn("is a physical-optics estimate from the mesh box.stl", said)
         self.assertIn(mesh_estimate.LIMITS, said)
-        self.assertNotIn("azimuth 0 is taken as the nose", said)
+        self.assertNotIn("is taken as the nose", said)
         self.assertNotIn("Nothing in the files states it", said)
         workflow.execute_feature_assembly(plan)
         built = load(plan.output_path)
         self.assertEqual(mesh_estimate.mesh_estimate_record(built)["mesh"], "box.stl")
         self.assertIn("not a full-wave result", " ".join(fields.metadata_advisories(built)))
-        with self.assertRaisesRegex(ValueError, "has the nose at azimuth 0"):
-            self.plan(body, nose_azimuth_deg=90.0)
+        with self.assertRaisesRegex(ValueError, "has the nose at azimuth 90"):
+            self.plan(body, nose_azimuth_deg=0.0)
         with self.assertRaisesRegex(ValueError, "estimated with its mesh in meters"):
             self.plan(body, surface_units="mm")
 
         def shifted(payload):
             payload["azimuths"] = payload["azimuths"] + 30.0
         moved = self.rewrite(body, "moved.grim", shifted)
-        self.assertIn("azimuth 0 is taken as the nose",
+        self.assertIn("azimuth 90 is taken as the nose",
                       " ".join(self.plan(moved).validation_warnings))
         write_stl(self.dir / "wider.stl", box((0.41, 1.0, 0.2)))
         self.assertIn("estimated from another mesh (box.stl) than wider.stl", " ".join(
             self.plan(body, surface_mesh=str(self.dir / "wider.stl"),
                       line_locations_csv=None, line_datasets={}).validation_warnings))
+
+    def test_azimuth_counts_in_the_axes_of_the_mesh(self):
+        """As phi from +x with the theta and phi vectors of any solver that is run on the mesh."""
+        # A wing on the right only. The file rounds its corners.
+        write_stl(self.dir / "winged.stl", np.concatenate([box(), slab(0.2, 0.6, 0.12, 0.016)]))
+        body = read_surface_mesh(self.dir / "winged.stl")
+        looks = np.arange(-180.0, 180.0, 15.0)
+        phi = self.estimate("phi.grim", "winged.stl", azimuths_deg=looks)
+        same = amplitude(load(phi["output"]))
+        self.assertEqual(mesh_estimate.nose_azimuth_of(load(phi["output"])), 90.0)
+        az, theta = np.radians(looks), np.pi / 2 - np.radians(self.GRID["elevations_deg"][0])
+        sin, cos, one = np.sin(az), np.cos(az), np.ones(len(az))
+        along = np.stack([np.sin(theta) * cos, np.sin(theta) * sin, np.cos(theta) * one], 1)
+        table = np.stack([np.stack([np.cos(theta) * cos, np.cos(theta) * sin, -np.sin(theta) * one], 1),
+                          np.stack([-sin, cos, 0.0 * one], 1)], 1)       # theta and phi vectors
+        own = np.stack(fields._pol_unit_vectors(to_axis_frame(along)), 1) @ CAD2AXIS
+        field = MeshBody(MeshShape(to_axis_frame(body))).fields(to_axis_frame(along), [3.0])[:, 0]
+        turn = np.einsum("npk,nik->npi", table, own)
+        field = turn @ field[:, [[0, 2], [2, 1]]] @ np.swapaxes(turn, 1, 2)
+        for channel, wanted in enumerate((field[:, 0, 0], field[:, 1, 1], field[:, 0, 1])):
+            np.testing.assert_allclose(same[:, 0, 0, channel], wanted, atol=2e-6 * np.abs(field).max())
+        # Files from before counted from the nose. They say so, and are read that way.
+        with mock.patch.object(mesh_estimate, "NOSE_AZIMUTH_DEG", 0.0):
+            ahead = self.estimate("ahead.grim", "winged.stl", azimuths_deg=looks - 90.0)
+        self.assertEqual(mesh_estimate.nose_azimuth_of(load(ahead["output"])), 0.0)
+        np.testing.assert_allclose(same, amplitude(load(ahead["output"])), atol=1e-6 * np.abs(same).max())
+        # Assembly reads where the nose is, and places the parts there.
+        options = dict(surface_mesh=str(self.dir / "winged.stl"))
+        plan = self.plan(phi["output"], "phi_vehicle.grim", **options)
+        self.assertEqual(plan.radar_grid["axis_az_deg"], 90.0)
+        self.assertNotIn("taken as the nose", " ".join(plan.validation_warnings))
+        other = self.plan(ahead["output"], "ahead_vehicle.grim", **options)
+        field = amplitude(self.features(plan))
+        self.assertGreater(np.abs(field).max(), 0.0)
+        np.testing.assert_allclose(field, amplitude(self.features(other)), atol=1e-6 * np.abs(field).max())
+        with self.assertRaisesRegex(ValueError, "has the nose at azimuth 90. Leave"):
+            self.plan(phi["output"], nose_azimuth_deg=0.0, **options)
+
+        # A file that was changed since keeps its nose, and says that this rests on the record.
+        def cropped(payload):
+            for key in [key for key, value in payload.items() if value.ndim == 4]:
+                payload[key] = payload[key][:12]
+            payload["azimuths"] = payload["azimuths"][:12]
+        part = self.rewrite(phi["output"], "part.grim", cropped)
+        plan = self.plan(part, "part_vehicle.grim", **options)
+        self.assertEqual(plan.radar_grid["axis_az_deg"], 90.0)
+        said = " ".join(plan.validation_warnings)
+        self.assertIn("azimuth 90 is taken as the nose", said)
+        self.assertIn("The PO solver wrote it so, but the file was changed since", said)
+        stated = self.plan(part, "part_vehicle.grim", nose_azimuth_deg=90.0, **options)
+        self.assertNotIn("taken as the nose", " ".join(stated.validation_warnings))
+        self.assertEqual(self.plan(part, nose_azimuth_deg=0.0, **options).radar_grid["axis_az_deg"], 0.0)
+        # What moves the azimuths in Plotting keeps the record, but not the contract on the angles.
+        part = self.rewrite(part, "moved.grim", lambda payload: payload.pop("assembly_angular_coordinate_contract"))
+        plan = self.plan(part, "part_vehicle.grim", **options)
+        self.assertEqual(plan.radar_grid["axis_az_deg"], 0.0)
+        self.assertIn("azimuth 0 is taken as the nose (CAD +y), with azimuth increasing toward the left side. "
+                      "The file does not state this.", " ".join(plan.validation_warnings))
+        part = self.dir / "part.grim"
+
+        # Line Expansion adds its sections by the same rules, and Assembly goes on from there.
+        def expanded(base, output, **attitude):
+            section = dict(geometry="wing.geo", root=(0.2, 0.0, 0.0), tip=(0.6, 0.0, 0.0),
+                           normal=(0, 0, 1))
+            made = expand_wing_sections.expand_wing_sections(
+                [section], body_grim=str(base), output_grim=str(self.dir / output), base_dir=self.dir,
+                coordinate_units="meters", geometry_units="meters", section_angle_step_deg=None, **attitude)
+            return amplitude(load(made["output"])) - amplitude(load(base)), " ".join(made["warnings"])
+        added, said = expanded(phi["output"], "phi_wing.grim")
+        self.assertNotIn("assumption", said)
+        self.assertGreater(np.abs(added).max(), 0.0)
+        np.testing.assert_allclose(added, expanded(ahead["output"], "ahead_wing.grim")[0],
+                                   atol=1e-6 * np.abs(added).max())
+        with self.assertRaisesRegex(ValueError, "declares body attitude axis_az_deg=90"):
+            expanded(phi["output"], "wrong.grim", axis_az_deg=0.0)
+        cut, said = expanded(part, "part_wing.grim")
+        self.assertIn("assumption for axis_az_deg=90", said)
+        np.testing.assert_allclose(cut, added[:12], atol=1e-6 * np.abs(added).max())
+        expanded(part, "part_ahead.grim", axis_az_deg=0.0)
+        for name, nose in (("phi_wing.grim", 90.0), ("part_wing.grim", 90.0), ("part_ahead.grim", 0.0)):
+            self.assertEqual(self.plan(self.dir / name, **options).radar_grid["axis_az_deg"], nose)
 
     def test_a_wing_in_the_mesh_of_the_estimate_is_refused(self):
         options = dict(line_locations_csv=None, line_datasets={},
