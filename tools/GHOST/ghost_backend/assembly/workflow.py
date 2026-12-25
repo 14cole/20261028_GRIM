@@ -4001,7 +4001,7 @@ from ghost_backend.assembly.wings import (
     wing_source_files,
 )
 from ghost_backend.assembly.mesh_estimate import (
-    estimate_is_unchanged, mesh_estimate_record, what_is_counted,
+    estimate_is_unchanged, mesh_estimate_record, recorded_nose_azimuth, what_is_counted,
 )
 from ghost_backend.assembly.preparation import (
     capture_assembly_sources,
@@ -4114,10 +4114,11 @@ def _unstated_base_metadata(keys):
 
 
 def _nose_azimuth_advisories(base_payload, records, label, *, requested, used,
-                             frame_reviewed):
+                             frame_reviewed, estimated=False):
     """Say what the feature azimuth rests on when the body file cannot.
 
     ``frame_reviewed`` means a reviewed binding ties this body file to the mesh.
+    ``estimated`` means the PO solver recorded ``used``, and the file was changed since.
     """
 
     advisories = []
@@ -4150,10 +4151,12 @@ def _nose_azimuth_advisories(base_payload, records, label, *, requested, used,
         )
     elif not changed and not frame_reviewed:
         advisories.append(
-            f"{label}: azimuth 0 is taken as the nose (CAD +y), with azimuth "
-            "increasing toward the left side. The file does not state this. If it is "
-            "right, enter 0 as the body's Nose azimuth to confirm it. If not, enter the "
-            "azimuth of the nose."
+            f"{label}: azimuth {used:g} is taken as the nose (CAD +y), with azimuth "
+            "increasing toward the left side. "
+            + ("The PO solver wrote it so, but the file was changed since. "
+               if estimated else "The file does not state this. ")
+            + f"If it is right, enter {used:g} as the body's Nose azimuth to confirm it. If "
+            "not, enter the azimuth of the nose."
         )
     return advisories
 
@@ -4232,6 +4235,7 @@ def prepare_feature_assembly(
         "status": "not_applicable_embedded_bor",
     }
     profile: 'Optional[np.ndarray]' = None
+    estimate = mesh_estimate_record(base_payload)
     if embedded_grid is not None:
         profile = load_body_profile_grim(
             str(sources.base), require_feature_surface=bool(
@@ -4257,7 +4261,8 @@ def prepare_feature_assembly(
     else:
         external_attitude = {
             "axis_az_deg": (
-                float(AXIS_AZ_DEG) if nose_azimuth is None else nose_azimuth
+                (float(AXIS_AZ_DEG) if estimate is None else recorded_nose_azimuth(estimate))
+                if nose_azimuth is None else nose_azimuth
             ),
             "axis_el_deg": float(AXIS_EL_DEG),
             "roll_deg": float(ROLL_DEG),
@@ -4295,7 +4300,6 @@ def prepare_feature_assembly(
             f"{sources.base.name} already contains sections added by Line Expansion. "
             "Any of these wings that it includes is counted twice."
         )
-    estimate = mesh_estimate_record(base_payload)
     estimate_unchanged = estimate is not None and estimate_is_unchanged(
         base_payload, estimate, sources.base.name)
     if estimate is not None:
@@ -4304,10 +4308,11 @@ def prepare_feature_assembly(
             f"not a full-wave result: {what_is_counted(estimate)}. The vehicle is an estimate too. "
             f"{estimate.get('limits', '')}".rstrip()))
     if estimate_unchanged and nose_azimuth is not None and not same_body_angle(
-            "axis_az_deg", nose_azimuth, 0.0):
+            "axis_az_deg", nose_azimuth, recorded_nose_azimuth(estimate)):
         raise ValueError(
             f"{sources.base.name}: Nose azimuth {nose_azimuth:g} deg does not fit this "
-            "estimate, which has the nose at azimuth 0. Leave Nose azimuth blank.")
+            f"estimate, which has the nose at azimuth {recorded_nose_azimuth(estimate):g}. "
+            "Leave Nose azimuth blank.")
     nose_azimuth_source = (
         "body file" if embedded_grid is not None or recorded is not None or estimate_unchanged
         else "assumed" if nose_azimuth is None
@@ -4458,6 +4463,7 @@ def prepare_feature_assembly(
                 placements.surface_geometry_contract.get("status")
                 == "reviewed_exact_file_binding"
             ),
+            estimated=estimate is not None,
         ))
     validation_warnings = pre_validation_warnings + list(contract_warnings)
     validation_warnings.extend(assembly_sampling_warnings(

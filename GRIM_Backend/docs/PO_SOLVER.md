@@ -27,7 +27,20 @@ is too coarse for the highest frequency, stand under the plot.
 | **Use as the body in Assembly** | Gives Assembly the response, the mesh and its units, to add wings, points and lines |
 | **Open result…** | Shows a saved result again, and fills in what it was solved with |
 
-The nose is at azimuth 0 and the left side at 90. The file holds VV, HH and VH with their phase,
+### Where the nose is
+
+Azimuth runs from the nose toward the left side. **Nose at azimuth** says where it starts:
+
+| Nose at azimuth | Left side | Tail | Right side | Lines up with |
+| --- | --- | --- | --- | --- |
+| 0° | 90° | 180° | -90° (270°) | GHOST's bodies of revolution, and SENTRi models with the nose on +x |
+| 90° | 180° | -90° (270°) | 0° | SENTRi and other solvers run in the CAD axes, with the nose on +y |
+
+The file records the choice, and Assembly reads it there. The nose of the mesh points to +y
+either way. To compare with SENTRi in Plotting, use **SENTRi El→GRIM** on the SENTRi file, so
+that its elevations count from the horizon too.
+
+The file holds VV, HH and VH with their phase,
 and is an ordinary `.grim` response. It says that it was solved from a mesh, with which
 materials.
 

@@ -1218,11 +1218,13 @@ def _save_result(payload, destination, last_check):
 
 def estimate_body_from_mesh(mesh, *, units, output_grim, frequencies_ghz, azimuths_deg,
                             elevations_deg, coating=None, coated_area=None, block_coatings=None,
-                            bounces=None, flip_normals=False, cancel_check=None,
-                            progress_callback=None):
-    """Write the estimated response of ``mesh`` as a body file, nose at azimuth 0.
+                            bounces=None, flip_normals=False, nose_azimuth_deg=0.0,
+                            cancel_check=None, progress_callback=None):
+    """Write the estimated response of ``mesh`` as a body file.
 
-    The mesh is in the CAD frame: +x right, +y nose, +z up. ``coating`` is the surface
+    The mesh is in the CAD frame: +x right, +y nose, +z up. The radar sees the nose at azimuth
+    ``nose_azimuth_deg`` and the left side 90 degrees after it. With 90 the azimuth is phi from
+    CAD +x, as in solvers that are run in the CAD axes. ``coating`` is the surface
     impedance of the skin over frequency, as FREDDY exports it for a stack on metal; the
     mesh is then the outer side of the coating. Without it the skin is bare metal.
     ``coated_area`` is a mesh of the skin that the coating covers, in the units and at the
@@ -1252,7 +1254,9 @@ def estimate_body_from_mesh(mesh, *, units, output_grim, frequencies_ghz, azimut
         raise ValueError("Choose the units of the mesh.")
     frequencies, azimuths, elevations = check_estimate_grid(
         frequencies_ghz, azimuths_deg, elevations_deg)
-    bounces = check_bounces(bounces)
+    bounces, nose = check_bounces(bounces), float(nose_azimuth_deg)
+    if not abs(nose) <= 360.0:
+        raise ValueError("The azimuth of the nose must be between -360 and 360 degrees.")
     destination = str(output_grim)
     if not destination.lower().endswith(".grim"):
         destination += ".grim"
@@ -1304,7 +1308,7 @@ def estimate_body_from_mesh(mesh, *, units, output_grim, frequencies_ghz, azimut
         counted["coated_share"] = round(_coated_share(shape), 6)
     report(3, "Finding which parts can hide others")
     body = MeshBody(shape, bounces=bounces, cancel_check=cancel_check)
-    directions, basis = radar_frame_basis(azimuths, elevations)
+    directions, basis = radar_frame_basis(azimuths, elevations, nose)
     begun = time.monotonic()
 
     def estimated(done, total):
@@ -1324,7 +1328,8 @@ def estimate_body_from_mesh(mesh, *, units, output_grim, frequencies_ghz, azimut
     report(96, "Saving")
     _saved, payload = export_radar_grim(
         destination, bor_result=None, placements=[], frequencies_ghz=frequencies,
-        azimuths_deg=azimuths, elevations_deg=elevations, source_path=source.name,
+        azimuths_deg=azimuths, elevations_deg=elevations, axis_az_deg=nose,
+        source_path=source.name,
         history=f"estimate from the mesh {source.name}: {what_is_counted(counted)}",
         cancel_check=cancel_check, _return_payload=True, _save=False)
     amplitude = payload.pop("_amp")
@@ -1347,7 +1352,7 @@ def estimate_body_from_mesh(mesh, *, units, output_grim, frequencies_ghz, azimut
         "sharp_edge_count": int(np.count_nonzero(shape.edge_angle > math.pi)),
         "sharp_edge_deg": SHARP_EDGE_DEG,
         "crease_deg": CREASE_DEG,
-        "nose_azimuth_deg": 0.0,
+        "nose_azimuth_deg": nose,
         "response_sha256": assembly_response_physics_sha256(
             dict(payload, _amp=amplitude), source.name),
         **counted,
@@ -1414,8 +1419,13 @@ def mesh_estimate_record(payload):
     return record if isinstance(record, dict) and record.get("schema") == SCHEMA else None
 
 
+def recorded_nose_azimuth(record):
+    """The azimuth at which the radar saw the nose when the estimate was written."""
+    return float(record.get("nose_azimuth_deg") or 0.0)
+
+
 def estimate_is_unchanged(payload, record, label="Body response"):
-    """Whether the file still holds the looks as estimated, with the nose at azimuth 0."""
+    """Whether the file still holds the looks as estimated, with the nose where the record says."""
     from ghost_backend.assembly.fields import assembly_response_physics_sha256
     try:
         return assembly_response_physics_sha256(payload, label) == record.get("response_sha256")

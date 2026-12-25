@@ -733,6 +733,43 @@ class PoSolver(BuildFiles):
         np.testing.assert_array_equal(np.array(model.group("body").geometry), solid)
         self.assertEqual(model.group("body").style["alpha"], 1.0)
 
+    def test_the_nose_at_azimuth_90(self):
+        page = self.page
+        self.assertEqual((page.nose.currentData(), page.sides.text()),
+                         (0.0, "0\u00b0 is the nose, 90\u00b0 the left side, -90\u00b0 the right side."))
+        self.corner()
+        row = page.bounce_row
+        row.azimuth.setValue(45.0)
+        row.elevation.setValue(30.0)
+        row.wanted.click()
+        self.look()
+        toward = page._ray_survey.paths.toward
+        np.testing.assert_allclose(toward, [-np.sqrt(0.375), np.sqrt(0.375), 0.5], atol=1e-9)
+        page.nose.setCurrentIndex(1)
+        self.assertEqual(page.sides.text(),
+                         "90\u00b0 is the nose, 180\u00b0 the left side, 0\u00b0 the right side.")
+        self.assertEqual(row.azimuth.toolTip(), page.sides.text())
+        self.look()
+        np.testing.assert_allclose(page._ray_survey.paths.toward, toward * [-1.0, 1.0, 1.0], atol=1e-9)
+        row.azimuth.setValue(135.0)
+        self.look()
+        np.testing.assert_allclose(page._ray_survey.paths.toward, toward, atol=1e-9)
+        self.enter()
+        page.nose.setCurrentIndex(1)
+        self.solve()
+        self.assertIn("Nose at azimuth 90\u00b0", page.result_title.text())
+        payload = load(page.result)
+        turned = page.result
+        # A box is widest from the side: now at 0 and 180.
+        self.assertEqual(set(np.argsort(payload["rcs_power"][:, 0, 0, 0])[-2:]), {0, 6})
+        self.page = page = self.new_page()
+        page.open_result(turned)
+        self.look()
+        self.assertEqual(page.settings()["nose_azimuth_deg"], 90.0)
+        # One from a script can have its nose anywhere.
+        page._set_nose(37.5)
+        self.assertEqual((page.settings()["nose_azimuth_deg"], page.nose.currentText()), (37.5, "37.5\u00b0"))
+
     def test_a_canceled_or_failed_run_changes_nothing(self):
         page, said = self.page, []
         page.status_changed.connect(said.append)

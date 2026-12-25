@@ -76,6 +76,7 @@ left side.
 | Body data | Nose azimuth |
 | --- | --- |
 | BoR response with an embedded profile | Leave blank; the file records it. |
+| Result of the PO Solver tab | Leave blank; the file records it. |
 | Azimuth 0 is at the nose (GRIM and GHOST grids) | 0, or blank |
 | SENTRi, CST, or another theta/phi solver run in the CAD axes | 90, because phi starts at CAD +x |
 

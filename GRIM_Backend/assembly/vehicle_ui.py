@@ -682,7 +682,7 @@ class VehicleAssemblyUiMixin:
             if self.surface_picker.path() != solved["mesh"]:
                 self.surface_picker.set_path(solved["mesh"])
                 self._surface_path_changed()
-        # The nose is at azimuth 0 by construction, and earlier choices of looks may not fit.
+        # The file records where the nose is, and earlier choices of looks may not fit.
         self.nose_azimuth.clear()
         for control in self.study_fields.values():
             control.clear()

@@ -71,9 +71,10 @@ class RayView:
         grid = np.stack(np.meshgrid(*at), axis=-1).reshape(-1, 2)
         return grid @ across + ((corners @ look).max() + 0.1 * self.shape.extent) * look
 
-    def paths(self, azimuth_deg, elevation_deg, *, rays=_RAYS, cancel_check=None):
-        """Follow a beam of the radar at this look. 0 degrees is the nose, 90 the left side."""
-        look = radar_frame_basis([azimuth_deg], [elevation_deg])[0][0]
+    def paths(self, azimuth_deg, elevation_deg, nose_azimuth_deg=0.0, *, rays=_RAYS,
+              cancel_check=None):
+        """Follow a beam of the radar at this look. The left side is 90 degrees after the nose."""
+        look = radar_frame_basis([azimuth_deg], [elevation_deg], nose_azimuth_deg)[0][0]
         start = self._beam(look, rays)
         ray = np.tile(-look, (len(start), 1))
         _, on, face, point = self._land(start, ray, cancel_check)

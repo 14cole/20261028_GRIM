@@ -1276,6 +1276,50 @@ class EstimateFile(shared.BuildFiles):
             self.plan(body, surface_mesh=str(self.dir / "wider.stl"),
                       line_locations_csv=None, line_datasets={}).validation_warnings))
 
+    def test_the_nose_at_azimuth_90(self):
+        """The azimuth is then phi from CAD +x: the same body and vehicle, 90 degrees on."""
+        write_stl(self.dir / "winged.stl", np.concatenate([box(), slab(0.2, 0.6, 0.12, 0.016)]))
+        looks = np.arange(-180.0, 180.0, 15.0)
+        ahead = self.estimate("ahead.grim", "winged.stl", azimuths_deg=looks - 90.0)
+        self.assertEqual(mesh_estimate.recorded_nose_azimuth(
+            mesh_estimate.mesh_estimate_record(load(ahead["output"]))), 0.0)
+        phi = self.estimate("phi.grim", "winged.stl", azimuths_deg=looks, nose_azimuth_deg=90.0)
+        same = amplitude(load(phi["output"]))
+        np.testing.assert_allclose(same, amplitude(load(ahead["output"])), atol=1e-7 * np.abs(same).max())
+        np.testing.assert_allclose(load(phi["output"])["azimuths"], looks)
+        # Only the right side has the wing: 30 degrees off nose-on, that is at 60 and at 120.
+        right, left = (np.abs(same[np.flatnonzero(looks == at)[0]]).max() for at in (60.0, 120.0))
+        self.assertGreater(np.abs(right / left - 1.0), 0.02)
+        for nose in (np.nan, 361.0):
+            with self.assertRaisesRegex(ValueError, "azimuth of the nose must be between"):
+                self.estimate("wrong.grim", nose_azimuth_deg=nose)
+        # Assembly reads where the nose is, and places the parts there.
+        options = dict(surface_mesh=str(self.dir / "winged.stl"))
+        plan = self.plan(phi["output"], "phi_vehicle.grim", **options)
+        self.assertEqual(plan.radar_grid["axis_az_deg"], 90.0)
+        self.assertNotIn("taken as the nose", " ".join(plan.validation_warnings))
+        other = self.plan(ahead["output"], "ahead_vehicle.grim", **options)
+        field = amplitude(self.features(plan))
+        self.assertGreater(np.abs(field).max(), 0.0)
+        np.testing.assert_allclose(field, amplitude(self.features(other)), atol=1e-6 * np.abs(field).max())
+        with self.assertRaisesRegex(ValueError, "has the nose at azimuth 90. Leave"):
+            self.plan(phi["output"], nose_azimuth_deg=0.0, **options)
+
+        # A file that was changed since keeps its nose, and says that this rests on the record.
+        def cropped(payload):
+            for key in [key for key, value in payload.items() if value.ndim == 4]:
+                payload[key] = payload[key][:12]
+            payload["azimuths"] = payload["azimuths"][:12]
+        part = self.rewrite(phi["output"], "part.grim", cropped)
+        plan = self.plan(part, "part_vehicle.grim", **options)
+        self.assertEqual(plan.radar_grid["axis_az_deg"], 90.0)
+        said = " ".join(plan.validation_warnings)
+        self.assertIn("azimuth 90 is taken as the nose", said)
+        self.assertIn("The PO solver wrote it so, but the file was changed since", said)
+        stated = self.plan(part, "part_vehicle.grim", nose_azimuth_deg=90.0, **options)
+        self.assertNotIn("taken as the nose", " ".join(stated.validation_warnings))
+        self.assertEqual(self.plan(part, nose_azimuth_deg=0.0, **options).radar_grid["axis_az_deg"], 0.0)
+
     def test_a_wing_in_the_mesh_of_the_estimate_is_refused(self):
         options = dict(line_locations_csv=None, line_datasets={},
                        wings=[self.wing(root=(0.2, 0.0, 0.0), tip=(0.6, 0.0, 0.0))])
