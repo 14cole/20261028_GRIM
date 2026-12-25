@@ -6,7 +6,7 @@ GHOST's own reference solver only does round bodies, which have no cross-pol on 
 solves the electric-field integral equation on a box with edge (RWG) functions, time exp(+jwt). It first
 checks itself against the exact series of a sphere. The estimate is read from the finished file, made from
 a mesh in inches, and compared with this script's own look, V and H vectors: CAD axes +x right, +y nose,
-+z up; azimuth 0 at the nose and 90 at the left side; V toward decreasing elevation, H toward increasing
++z up; here azimuth counts from the nose toward the left side; V toward decreasing elevation, H toward increasing
 azimuth, as in SENTRi. About 45 seconds.
 """
 import math
@@ -186,8 +186,14 @@ def turned(points, angles):
     return points @ (rz @ ry @ rx).T
 
 
+def nose_azimuth():
+    """Where the files of this version have the nose, +y: at 90 since UPD-070 (azimuth in the axes of the mesh), at 0 before."""
+    from ghost_backend.assembly import mesh_estimate
+    return float(getattr(mesh_estimate, "NOSE_AZIMUTH_DEG", 0.0))
+
+
 def radar(azimuth, elevation):
-    """Look, V and H vectors in the CAD frame."""
+    """Look, V and H vectors in the CAD frame; azimuth counts from the nose."""
     a, e = np.radians(azimuth), np.radians(elevation)
     nose, left, up = np.array([0.0, 1.0, 0.0]), np.array([-1.0, 0.0, 0.0]), np.array([0.0, 0.0, 1.0])
     around = np.cos(a)[:, None] * nose + np.sin(a)[:, None] * left
@@ -196,19 +202,21 @@ def radar(azimuth, elevation):
 
 
 def estimated(triangles, azimuth, elevations):
-    """VV, HH and VH of the finished file, (azimuth, elevation, channel)."""
+    """VV, HH and VH of the finished file, (azimuth from the nose, elevation, channel)."""
+    looks = (np.asarray(azimuth) + nose_azimuth()) % 360.0
+    order = np.argsort(looks)
     with tempfile.TemporaryDirectory() as folder:
         mesh = Path(folder, "box.stl")
         facet = np.zeros((len(triangles), 12), "<f4")
         facet[:, 3:] = (triangles / 0.0254).reshape(-1, 9)
         mesh.write_bytes(bytes(80) + struct.pack("<I", len(facet)) + b"".join(row.tobytes() + b"\0\0" for row in facet))
         made = estimate_body_from_mesh(str(mesh), units="inches", output_grim=str(Path(folder, "box.grim")),
-                                       frequencies_ghz=[GHZ], azimuths_deg=azimuth, elevations_deg=elevations)
+                                       frequencies_ghz=[GHZ], azimuths_deg=looks[order], elevations_deg=elevations)
         saved = RcsGrid.load(made["output"])
-        assert np.allclose(saved.azimuths, azimuth) and np.allclose(saved.elevations, elevations)
+        assert np.allclose(saved.azimuths, looks[order]) and np.allclose(saved.elevations, elevations)
         assert saved._declared_scalar_metadata("polarization_basis") == "earth V/H"
         names = [str(name) for name in saved.polarizations]
-        field = saved.rcs / math.sqrt(4.0 * math.pi)  # sigma = 4 pi |F|^2
+        field = saved.rcs[np.argsort(order)] / math.sqrt(4.0 * math.pi)  # sigma = 4 pi |F|^2
     return np.stack([field[:, :, 0, names.index(name)] for name in ("VV", "HH", "VH")], axis=-1)
 
 

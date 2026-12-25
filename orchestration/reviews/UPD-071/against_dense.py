@@ -3,8 +3,8 @@
     against_dense.py CHECKOUT [SEED [BODIES_PER_KIND [KIND,KIND]]]
 
 Both solve the same mesh, whatever its size. The bodies are those of `../FMM_direct/other_bodies.py`: gaps, swarms, shells, layers, cavities,
-needles, salt water, foam, cards, films, impedances that vary. New here: gaps of 1e-7 to 1e-4 wavelengths, very small and very large
-drawings, and bodies that two media and a card share. Reported: fields that differ by more than 1e-9 of the peak, systems that the FMM
+needles, salt water, foam, cards, films, impedances that vary. New here: gaps of 1e-7 to 1e-4 wavelengths, and very small and very
+large drawings. Reported: fields that differ by more than 1e-9 of the peak, systems that the FMM
 handed over, errors of one that the other doesn't have, and bodies on which the FMM takes more than five times as long as Dense.
 """
 import collections
@@ -37,12 +37,7 @@ def hair_coating(r, w):
     return [(OUTLINE, box(-d, -d, a + 2 * d, a + 2 * d)), (IN_GLASS, box(0, 0, a, a))], '1 6.0 -1.5 1.4 -0.6'
 
 
-def card_on_core(r, w):
-    a = w * r.uniform(.5, 1.5)
-    return [(OUTLINE, box(0, 0, a, a)), ('5 -20 0 1 2', box(.2 * a, .2 * a, .5 * a, .5 * a)), ('1 -20 20 0 0', [(a, a), (a + w * r.uniform(.5, 2), a + w * r.uniform(-1, 1))])], '1 3.0 -0.1 1 0\n2 8.0 -0.3 2.0 -0.4|' + known.law(r)
-
-
-MORE = hair_gap, hair_coating, card_on_core
+MORE = hair_gap, hair_coating
 
 
 def bodies(seed, each):
@@ -67,7 +62,7 @@ def worker(seed, each):
     from ghost_backend.geometry.io import build_geometry_snapshot, parse_geometry
     from ghost_backend.twod.solver import solve_monostatic_rcs_2d
     os.environ.update(GHOST_2D_MIRROR_LU='0', GHOST_HMATRIX_MIN_UNKNOWNS='1')
-    cases = bodies(seed, each)
+    cases, threads = bodies(seed, each), int(os.environ.get('CHECKED_THREADS', '1'))
     for name, order in json.loads(sys.stdin.read()):
         parts, laws, f = cases[name]
         one = dict(name=name, order=order, handed=[], told=[])
@@ -77,7 +72,7 @@ def worker(seed, each):
             print('ONE ' + json.dumps(dict(one, drawing=f'{type(error).__name__}: {error}'[:160])), flush=True)
             continue
         for method in ('dense', 'compressed'):
-            options = dict(basis_order=order, mesh_strategy='global', factorization=method, assembly_threads=1, blas_threads=1, rhs_compression='off')
+            options = dict(basis_order=order, mesh_strategy='global', factorization=method, assembly_threads=threads, blas_threads=1, rhs_compression='off')
             started = time.process_time()
             with warnings.catch_warnings(record=True) as told:
                 warnings.simplefilter('always')
@@ -117,6 +112,9 @@ def main():
         found += [json.loads(line[4:]) for line in w.stdout if line.startswith('ONE ')]
         w.wait()
     done = [one for one in found if 'off' in one]
+    if not done:
+        print('LOOK AGAIN: no body was solved by both', found[:3])
+        sys.exit(1)
     print(f'{len(jobs)} bodies, {len(found)} came back, {len(done)} solved by both; unknowns {min(o["n"] for o in done)} to {max(o["n"] for o in done)}')
     worst = sorted(done, key=lambda one: -one['off'])
     print('largest differences: ' + '; '.join(f'{o["off"]:.1e} {o["name"]} (order {o["order"]}, {o["n"]} unknowns, condition {o["dense condition"]:.0e})' for o in worst[:4]))

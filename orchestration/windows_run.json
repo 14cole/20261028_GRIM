@@ -2,8 +2,12 @@
  "suite": {
   "include": [
    {
-    "version": "UPD-071",
+    "version": "UPD-042,UPD-043,UPD-045,UPD-053,UPD-057,UPD-058,UPD-059,UPD-060,UPD-061,UPD-065,UPD-063,UPD-068,UPD-070+UPD-063/windows_tests.diff+UPD-070/tried_nose.diff",
     "part": "tests"
+   },
+   {
+    "version": "UPD-042,UPD-043,UPD-045,UPD-053,UPD-057,UPD-058,UPD-059,UPD-060,UPD-061,UPD-065,UPD-063,UPD-068,UPD-070+UPD-063/windows_tests.diff+UPD-070/tried_nose.diff",
+    "part": "probes"
    },
    {
     "version": "UPD-071",
@@ -12,26 +16,41 @@
   ]
  },
  "ghost": {
-  "version": [
-   "UPD-071"
-  ]
+  "version": []
  },
  "random": {
   "version": [
-   "UPD-071"
+   "UPD-042,UPD-043,UPD-045,UPD-053,UPD-057,UPD-058,UPD-059,UPD-060,UPD-061,UPD-065,UPD-063,UPD-068,UPD-070+UPD-063/windows_tests.diff+UPD-070/tried_nose.diff"
   ],
   "seed": [
-   1
+   1,
+   2
   ]
  },
  "scripts": [
   {
-   "version": "UPD-071",
-   "script": "UPD-071/against_dense.py"
+   "version": "UPD-042,UPD-043,UPD-045,UPD-053,UPD-057,UPD-058,UPD-059,UPD-060,UPD-061,UPD-065,UPD-063,UPD-068,UPD-070+UPD-063/windows_tests.diff+UPD-070/tried_nose.diff",
+   "script": "UPD-063/on_windows.py"
+  },
+  {
+   "version": "UPD-042,UPD-043,UPD-045,UPD-053,UPD-057,UPD-058,UPD-059,UPD-060,UPD-061,UPD-065,UPD-063,UPD-068,UPD-070+UPD-063/windows_tests.diff+UPD-070/tried_nose.diff",
+   "script": "UPD-063/on_windows_150.py"
+  },
+  {
+   "version": "UPD-042,UPD-043,UPD-045,UPD-053,UPD-057,UPD-058,UPD-059,UPD-060,UPD-061,UPD-065,UPD-063,UPD-068,UPD-070+UPD-063/windows_tests.diff+UPD-070/tried_nose.diff",
+   "script": "UPD-068/on_windows.py"
+  },
+  {
+   "version": "UPD-042,UPD-043,UPD-045,UPD-053,UPD-057,UPD-058,UPD-059,UPD-060,UPD-061,UPD-065,UPD-063,UPD-068,UPD-070+UPD-063/windows_tests.diff+UPD-070/tried_nose.diff",
+   "script": "UPD-061/exodus_files.py"
+  },
+  {
+   "version": "UPD-042,UPD-043,UPD-045,UPD-053,UPD-057,UPD-058,UPD-059,UPD-060,UPD-061,UPD-065,UPD-063,UPD-068,UPD-070+UPD-063/windows_tests.diff+UPD-070/tried_nose.diff",
+   "script": "UPD-070/azimuth_axes.py"
   },
   {
    "version": "UPD-071",
-   "script": "UPD-071/hairline_gaps.py"
+   "script": "UPD-071/when_it_goes_wrong.py"
   }
  ]
 }

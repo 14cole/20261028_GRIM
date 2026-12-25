@@ -26,10 +26,10 @@ from PySide6.QtWidgets import QMessageBox
 from by_hand import enter, looks
 from window import app, open_window, settle, work
 from corner_bodies import BODIES, blocks
-from full_wave_box import WAVE
+from full_wave_box import WAVE, nose_azimuth
 from tests.test_assembly_features import write_stl
 
-wrong = []
+wrong, NOSE = [], nose_azimuth()
 QMessageBox.warning = staticmethod(lambda *a, **k: QMessageBox.StandardButton.Discard)
 
 
@@ -85,6 +85,7 @@ def ready(look=None):
 
 
 def toward(azimuth, elevation):
+    """Azimuth counts from the nose here, whatever the version does."""
     a, e = np.radians((azimuth, elevation))
     return np.array([-np.sin(a) * np.cos(e), np.cos(a) * np.cos(e), np.sin(e)])
 
@@ -106,7 +107,7 @@ choose(work / 'duct.stl')
 say(row.isVisible() and not legs(), 'with a mesh the row is there, and no rays before they are wanted')
 view = lambda: tuple(np.round(np.concatenate([np.ravel(getattr(canvas.axes, f'get_{axis}lim')()) for axis in 'xyz' if hasattr(canvas.axes, f'get_{axis}lim')] + [[getattr(canvas.axes, 'elev', 0), getattr(canvas.axes, 'azim', 0)]]), 9)) if hasattr(canvas, 'axes') else None
 before = view()
-row.azimuth.setValue(180.); row.elevation.setValue(25.); row.wanted.click()
+row.azimuth.setValue(NOSE + 180.); row.elevation.setValue(25.); row.wanted.click()
 done, still = pause(30, ready)
 say(done and np.allclose(arrives(), -toward(180., 25.), atol=1e-6), f'the rays come from azimuth 180, elevation 25; the window stood still for {still:.0f} ms at most')
 say(view() == before, f'the shape keeps its view: {before} {view()}' if view() != before else 'the shape keeps its view')
@@ -115,10 +116,10 @@ picture('duct')
 
 # Many looks one after the other, faster than they can be followed.
 for step in range(40):
-    row.azimuth.setValue(150. + step); app.processEvents()
+    row.azimuth.setValue(NOSE + 150. + step); app.processEvents()
 done, still = pause(30, ready)
 say(done and np.allclose(arrives(), -toward(189., 25.), atol=1e-6), 'after 40 quick changes the rays are those of the last look')
-row.azimuth.setValue(145.)
+row.azimuth.setValue(NOSE + 145.)
 
 # The number that the row says, beside rays followed here.
 done, _ = pause(30, ready)
@@ -149,7 +150,7 @@ say(done and np.allclose(now / size, .0254, rtol=1e-6), f'in inches the rays shr
 page.units.setCurrentIndex(page.units.findData('meters')); pause(30, ready)
 
 # Another tab meanwhile, then back.
-row.azimuth.setValue(160.); window.main_tabs.setCurrentIndex(0); settle(window, .5)
+row.azimuth.setValue(NOSE + 160.); window.main_tabs.setCurrentIndex(0); settle(window, .5)
 window.main_tabs.setCurrentWidget(window.po_solver); done, _ = pause(30, ready)
 say(done and np.allclose(arrives(), -toward(160., 25.), atol=1e-6), 'after a visit to another tab the rays are those of the look that was entered')
 
@@ -159,7 +160,7 @@ looks(page, '10', '0:355:5', '25')
 page.output.set_path(str(work / 'duct_po.grim'))
 begun = time.monotonic(); page.solve_button.click()
 _, still = pause(90, lambda: page.job_is_running())
-row.azimuth.setValue(175.); done, turned = pause(20, ready)
+row.azimuth.setValue(NOSE + 175.); done, turned = pause(20, ready)
 done, still = pause(120, lambda: not page.job_is_running() and page._waiting is None and page.result)
 say(done and 'all bounces (up to' in page.result_title.text(), f'solved with the rays shown in {time.monotonic() - begun:.0f} s: {page.result_title.text()[:90]!r}; the window stood still for {max(still, turned):.0f} ms at most')
 picture('solved')
@@ -179,7 +180,7 @@ say(True, f'results solved with automatic, 1, 2, 6, 14 and 50 bounces open with 
 page.views.setCurrentIndex(0); row.wanted.setChecked(False); settle(window, .3)
 say(not legs() and canvas.model.group('body').style['alpha'] == 1. and page._ray_survey is None, 'switched off: no rays are left, and the body is solid again')
 row.wanted.setChecked(True)
-done, _ = choose(work / 'aircraft.stl'); row.azimuth.setValue(60.); row.elevation.setValue(35.); done, _ = pause(30, ready)
+done, _ = choose(work / 'aircraft.stl'); row.azimuth.setValue(NOSE + 60.); row.elevation.setValue(35.); done, _ = pause(30, ready)
 picture('aircraft')
 done, _ = choose(work / 'broken.stl'); settle(window, .3)
 say(not row.isVisible() and not legs(), f'a mesh that cannot be read: the row is gone, no ray is left; it says {page.mesh_hint.text()[:80]!r}')
@@ -187,13 +188,13 @@ say(not row.isVisible() and not legs(), f'a mesh that cannot be read: the row is
 # A large mesh.
 begun = time.monotonic(); choose(work / 'large.stl'); done, still = pause(60, ready)
 say(done and still < 1500, f'131,072 triangles: the rays are there {time.monotonic() - begun:.1f} s after the mesh was chosen; the window stood still for {still:.0f} ms at most')
-begun = time.monotonic(); row.azimuth.setValue(100.); done, still = pause(60, ready)
+begun = time.monotonic(); row.azimuth.setValue(NOSE + 100.); done, still = pause(60, ready)
 say(done and time.monotonic() - begun < 5, f'another look at it: {time.monotonic() - begun:.1f} s, still for {still:.0f} ms at most')
 picture('large')
 from GRIM_Backend.ui.palette import APPLICATION_PALETTES
 for name, palette in APPLICATION_PALETTES.items():
     if not palette['is_dark']:
-        choose(work / 'duct.stl'); row.azimuth.setValue(160.); row.elevation.setValue(25.); pause(30, ready)
+        choose(work / 'duct.stl'); row.azimuth.setValue(NOSE + 160.); row.elevation.setValue(25.); pause(30, ready)
         window.po_solver.workspace.apply_application_palette(palette); pause(10, ready); picture('light'); break
 
 # GRIM closes while a large mesh is followed.

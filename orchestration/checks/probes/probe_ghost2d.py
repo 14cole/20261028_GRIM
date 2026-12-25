@@ -190,7 +190,11 @@ with p.step('cylinders against the exact series'):
 with p.step('compressed solve with low-rank blocks'):
     # Compressed switches to its hierarchical operator at 1024 unknowns; this ring has two per side.
     path = write_geo('fine dielectric', [('skin 3', '3 0 0 1 0', ring(.1, 520))], (), DIELECTRICS)
-    result = monostatic(path, 2., [0., 70.], 'compressed')
+    os.environ['GHOST_2D_FMM'] = '0'                # versions with the FMM would take that
+    try:
+        result = monostatic(path, 2., [0., 70.], 'compressed')
+    finally:
+        del os.environ['GHOST_2D_FMM']
     field, truth = amplitudes(result), [cylinder(2., pol, (.1, *SHELL[1:]), turn=(0., 0.)) for pol in POLS]
     operators = [row['compressed'] for row in result['metadata']['compressed_factors']]
     p.value('fine dielectric cylinder, compressed', field)
@@ -198,6 +202,14 @@ with p.step('compressed solve with low-rank blocks'):
     p.check('the hierarchical operator compresses', all(row['operator'] == 'hmatrix' and row['max_rank'] > 0 for row in operators),
             [(row['operator'], row['max_rank']) for row in operators])
     p.check('fine dielectric cylinder is exact', worst(field, truth) < 1e-4, f'error {worst(field, truth):.1e}')
+
+if importlib.util.find_spec('ghost_backend.fmm'):
+    with p.step('compressed solve with the fast multipole method'):
+        result = monostatic(path, 2., [0., 70.], 'compressed')
+        operators = [row['compressed'] for row in result['metadata']['compressed_factors']]
+        p.value('fine dielectric cylinder, FMM', amplitudes(result))
+        p.check('the FMM solves it', all(row['operator'] == 'fmm' for row in operators), [(row['operator'], row.get('fmm_fallback')) for row in operators])
+        p.check('fine dielectric cylinder with the FMM is exact', worst(amplitudes(result), truth) < 1e-4, f'error {worst(amplitudes(result), truth):.1e}')
 
 with p.step('material examples'):
     for path in sorted(EXAMPLES.glob('*.geo')):

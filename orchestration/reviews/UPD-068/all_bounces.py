@@ -195,9 +195,10 @@ def own_rays(mesh, start, ray, most=60, normal=None):
 
 
 def compared(name, mesh, given, azimuth, elevation, flip=False, normal=None, near=3e-5, most_off=0.):
+    from full_wave_box import nose_azimuth
     from ghost_backend.assembly.ray_view import RayView
     size = np.ptp(mesh.reshape(-1, 3), axis=0).max()
-    paths = RayView(given, flip_normals=flip).paths(azimuth, elevation)
+    paths = RayView(given, flip_normals=flip).paths(azimuth + nose_azimuth(), elevation)         # azimuth counts from the nose here
     if not len(paths.bounces):
         return judge(False, f"rays, {name}: none hit the body")
     first = paths.points[:, 0]
