@@ -118,10 +118,13 @@ class PoSolver(BuildFiles):
         self.assertFalse(page.error.isVisible())
         # A mesh is in inches unless something else is chosen.
         self.assertEqual(page.mesh_hint.text(),
-                         "0.4 \u00d7 1 \u00d7 0.2 in (width, length, height), 12 triangles.")
+                         "0.4 \u00d7 1 \u00d7 0.2 in (x, y, z), 12 triangles.")
+        # A mesh may be drawn any way round: the tab does not say where its nose is.
+        axes = page.canvas.axes
+        self.assertEqual([axes.get_xlabel(), axes.get_ylabel(), axes.get_zlabel()], ["X (in)", "Y (in)", "Z (in)"])
         self.assertEqual(page.settings()["units"], "inches")
         page.units.setCurrentIndex(page.units.findData("meters"))
-        self.assertIn("0.2 m (width", page.mesh_hint.text())
+        self.assertIn("0.2 m (x, y, z)", page.mesh_hint.text())
         for text, wanted in (("", "Enter the values of the frequencies"),
                              ("3, x", "The frequencies cannot be read"), ("0", "above 0 GHz")):
             enter_samples(page.axes["frequencies_ghz"], text)

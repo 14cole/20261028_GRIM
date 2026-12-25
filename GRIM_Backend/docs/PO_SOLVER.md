@@ -65,7 +65,8 @@ These are left out, so the real return is higher where they matter:
 ## The mesh
 
 It can be an STL file, a facet file (`.facet`, `.fac`) or an Exodus file (`.exo`, `.e`, `.g`,
-`.gen`), in CAD axes: +x right, +y nose, +z up.
+`.gen`). It is solved as it is drawn, in its own axes. If you hand it to Assembly, draw it with the
+nose toward +y, the right side toward +x and the top toward +z.
 
 It must be the whole outer skin, closed, and fine enough that flat triangles
 follow the curved skin. The tab says up to about which frequency it is when you enter a higher

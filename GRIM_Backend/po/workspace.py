@@ -388,8 +388,8 @@ class PoSolverWorkspace(QWidget):
         self.mesh = _PathPicker(
             caption="Choose the surface mesh", file_filter=SURFACE_MESH_FILTER, parent=self)
         self.mesh.setToolTip(
-            "The whole outer skin as a closed STL, facet or Exodus mesh. CAD axes: +x right, +y "
-            "nose, +z up. Leave out a wing that you add in Assembly, or it counts twice.")
+            "The whole outer skin as a closed STL, facet or Exodus mesh.\n"
+            "Leave out a wing that you add in Assembly, or it counts twice.")
         body.addRow("Surface mesh:", self.mesh)
         self.mesh_hint = self._hint("")
         body.addRow("", self.mesh_hint)
@@ -496,7 +496,7 @@ class PoSolverWorkspace(QWidget):
 
     def _view_side(self):
         self.views = QTabWidget(self)
-        self.canvas = AssemblySceneCanvas(self)
+        self.canvas = AssemblySceneCanvas(self, axis_names=("X", "Y", "Z"))
         self.canvas.set_orientation_vectors_visible(False)     # the rays are no line features
         self.canvas.set_feedback("empty", "Choose a surface mesh to see its shape")
         self.canvas.clicked.connect(self._choose_block_at)
@@ -645,7 +645,7 @@ class PoSolverWorkspace(QWidget):
         elif survey is not None and survey.blocks is not None:
             said = (" \u00d7 ".join(f"{size:,.0f}" if size >= 1000.0 else f"{size:.3g}"
                                    for size in survey.size)
-                    + f" {UNIT_ABBREVIATIONS[self.units.currentData()]} (width, length, height), "
+                    + f" {UNIT_ABBREVIATIONS[self.units.currentData()]} (x, y, z), "
                     f"{survey.count:,} triangles.")
             if survey.open_parts:
                 said += " It has holes. A closed mesh is safer."
