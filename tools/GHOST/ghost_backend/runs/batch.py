@@ -29,6 +29,10 @@ def combine_channels(plans, n_angles, fine_factor):
         if 'dense' in modes and all((p['backend_candidates']['dense'].get('memory_estimate') or {})
                                      .get('nonlocal_layer_in_memory_lu') is True for p in plans):
             result['backend_candidates']['dense']['nonlocal_layer_in_memory_lu'] = True
+        if 'compressed' in modes:
+            largest = max(plans, key=lambda p: max(p['base_system_dofs'], p['fine_system_dofs']))
+            estimate = largest['backend_candidates']['compressed'].get('memory_estimate') or {}
+            result['backend_candidates']['compressed']['fmm'] = estimate.get('storage_method') == 'fmm_model'
     elif all((p.get('memory_estimate') or {}).get('model') == DENSE_MEMORY_MODEL
              and p['memory_estimate'].get('submission_planning') for p in plans):
         result['peak_model'] = DENSE_MEMORY_MODEL

@@ -47,6 +47,50 @@
       ]
     },
     {
+      "path": "ghost_backend/twod/assembly/native/ghost_fmm_passes.dll",
+      "bytes": 55808,
+      "coff_timestamp": 0,
+      "sha256": "2508694e06a24b7bae9a29ce6eeb83babbc036616f65decb675589880ac55d31",
+      "source": "ghost_backend/twod/assembly/native/fmm_passes.c",
+      "source_sha256": "ff99306612e25f9d8c0d53d15e4572755a05c0cc4a7baffc8b67346f722057c0",
+      "required_exports": [
+        "ghost_fmm_run",
+        "ghost_fmm_sizes",
+        "ghost_fmm_digest"
+      ],
+      "compiler": "Zig 0.13.0 cc -target x86_64-windows-gnu -march=x86_64",
+      "vector_dispatch": "SSE2 baseline"
+    },
+    {
+      "path": "ghost_backend/twod/assembly/native/ghost_fmm_nearfield.dll",
+      "bytes": 102912,
+      "coff_timestamp": 0,
+      "sha256": "fc7ccfa5c8809395e2d91e585fb00b201e101f08f6a929dfa549d2183c8e9c34",
+      "source": "ghost_backend/twod/assembly/native/fmm_nearfield.c",
+      "source_sha256": "cefab2ca3cfa270efe2630e8a6cb11ab9e5f331026076320a425a6eb9b18d671",
+      "required_exports": [
+        "ghost_fmm_nearfield",
+        "ghost_fmm_expansions"
+      ],
+      "compiler": "Zig 0.13.0 cc -target x86_64-windows-gnu -march=x86_64",
+      "vector_dispatch": "SSE2 baseline"
+    },
+    {
+      "path": "ghost_backend/twod/assembly/native/ghost_fmm_inverse.dll",
+      "bytes": 29696,
+      "coff_timestamp": 0,
+      "sha256": "f2b4f9794096ab2ccc93210513e5fd398c0d3da7ce496648e5d0dedf1430160d",
+      "source": "ghost_backend/twod/assembly/native/fmm_inverse.c",
+      "source_sha256": "810920bff851ccf6e868bf3d0d07eff7581fbc6a9a657b29f9f59756978b4ebe",
+      "required_exports": [
+        "ghost_fmm_eliminate",
+        "ghost_fmm_blocks",
+        "ghost_fmm_free"
+      ],
+      "compiler": "Zig 0.13.0 cc -target x86_64-windows-gnu -march=x86_64",
+      "vector_dispatch": "SSE2 baseline"
+    },
+    {
       "path": "ghost_backend/bor/native/bor_stream_kernel.windows-amd64.dll",
       "bytes": 448835,
       "sha256": "f3668662feb457c341b8fc41d44b733659615e6ec010f9298f9a004f0c9ca07b",

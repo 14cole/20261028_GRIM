@@ -34,7 +34,7 @@ def backend_source_paths(backend_dir: 'str') -> 'List[str]':
     """Return Python and native artifacts from the backend and its packages."""
 
     paths: 'List[str]' = []
-    packages = {"assembly", "bor", "compressed", "execution", "geometry",
+    packages = {"assembly", "bor", "compressed", "execution", "fmm", "geometry",
                 "hpc", "io", "linalg", "runs", "twod", "ui", "validation"}
     root = os.path.abspath(backend_dir)
     for directory, folders, filenames in os.walk(root):

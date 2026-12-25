@@ -45,7 +45,7 @@ Dielectrics:
                 return solve_monostatic_rcs_2d(build_geometry_snapshot(*parse_geometry(text)),
                     [1.], [18., 71.], geometry_units='meters', strict_quality_gate=True)
         ref = run('dense')
-        with patch.dict(os.environ, GHOST_HMATRIX_MIN_UNKNOWNS='1'):
+        with patch.dict(os.environ, GHOST_2D_FMM='0', GHOST_HMATRIX_MIN_UNKNOWNS='1'):
             with patch.object(hm.HMatrixOperator, '_validate',
                               side_effect=hm.HMatrixRejected('test rejection')):
                 with self.assertWarnsRegex(RuntimeWarning, 'tiled compression.*test rejection'):
