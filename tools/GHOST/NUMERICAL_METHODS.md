@@ -233,9 +233,17 @@ its existing condition-estimation scales. Only the owned LU buffer is scaled;
 physical coefficients remain intact in RAM or the original-matrix spool.
 Normal, transpose and adjoint inverse actions transform both RHS and solution,
 so field evaluation and residuals retain physical units. Refinement checks both
-the physical infinity-norm backward error and the equilibrated 1-norm error;
-the latter targets 3e-15, with at most five improving corrections. Both final
-errors must satisfy the unchanged 1e-12 release limit. The condition definition,
+the physical infinity-norm backward error and the equilibrated 1-norm error,
+with at most five improving corrections. Both final errors must satisfy the
+unchanged 1e-12 release limit.
+
+A correction costs as much as the solve itself, so it is made only where it can
+matter. If `e` is the equilibrated error and `c` the estimated condition number,
+the relative error of the solution is at most about `2 c e`, both in the
+equilibrated 1-norm. The target for `e` keeps this bound at 1e-9: it is
+`1e-9 / (2 c)`, but not below 3e-15 and not above 1e-13. Errors of the mesh are
+far larger. The target stays 3e-15 without a condition estimate, for mirror
+halves, and for mixed-precision and hierarchical factors. The condition definition,
 condition gate and mesh certification thresholds are unchanged. This corrects
 scale-dependent early stopping and improves LU robustness without another full
 matrix allocation.
