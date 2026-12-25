@@ -3,10 +3,6 @@
   "include": [
    {
     "version": "UPD-086",
-    "part": "tests"
-   },
-   {
-    "version": "UPD-086",
     "part": "probes"
    }
   ]
@@ -15,19 +11,8 @@
   "version": []
  },
  "random": {
-  "version": [
-   "UPD-086"
-  ],
-  "seed": [
-   861,
-   862,
-   863
-  ]
+  "version": [],
+  "seed": []
  },
- "scripts": [
-  {
-   "version": "UPD-086",
-   "script": "two_monitors/two_monitors.py"
-  }
- ]
+ "scripts": []
 }

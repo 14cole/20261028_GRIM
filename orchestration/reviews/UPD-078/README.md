@@ -37,4 +37,4 @@ Each has a test of its own.
 
 ## Offered
 
-`test_shows_the_rays_from_bounce_to_bounce` waits at most 30 seconds for the tab's look at a tiny mesh. On one crowded Windows machine that was once too short. `slow_look.py` here: 0.3 s alone, 1.2 s beside 4 busy programs, up to 6 s beside more of them. A longer limit in `until` would cost nothing.
+`test_shows_the_rays_from_bounce_to_bounce` waits at most 30 seconds for the tab's look at a tiny mesh. On one crowded Windows machine that was once too short. `slow_look.py` on Windows Server shows why: 0.4 s alone, 4 s beside 4 busy programs, and 29 s beside 4 programs that multiply matrices on all processors. A longer limit in `until` would cost nothing.

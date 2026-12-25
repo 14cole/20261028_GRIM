@@ -1090,14 +1090,15 @@ with p.step('off-angle page'):
     quoted = float(re.search(r'([\d.]+) GHz @', panel.result.summary)[1])
     p.value('off-angle page: widest band quoted in the run summary, GHz', quoted)
     p.value('off-angle page: that band agrees with the drawn curve', abs(quoted - widest) < .01)
-    panel.metric.setCurrentText('Transmission (dB)')
+    metric = getattr(panel, 'quantity', panel.metric)    # its name up to UPD-086
+    metric.setCurrentText('Transmission (dB)')
     panel.view.setCurrentText('At selected frequency')
     panel.frequency.setValue(8.6)                      # the nearest computed frequency is 8.5 GHz
     x, y = panel.figure.axes[0].lines[0].get_data()
     p.value('off-angle page: transmission across angle at 8.5 GHz, TM', y)
     close('off-angle page: transmission across angle at 8.5 GHz, TM', y, db(through[3]))
     p.text('off-angle page: slice wording', wording(panel.figure) + ' ' + panel.selection_readout.text())
-    panel.metric.setCurrentText('PEC reflection (dB)')
+    metric.setCurrentText('PEC reflection (dB)')
     panel.target.setValue(-15)
     panel.start.setValue(7)
     panel.stop.setValue(12.25)
