@@ -67,7 +67,7 @@ def build(oracle, coordinates):
 
 
 def _replacement(oracle, coordinates, reason):
-    """Compressed's own operator for a system whose FMM operator passed but has no usable inverse."""
+    """Compressed's own operator for a system whose FMM operator passed, but not its inverse or a solution."""
     own, refused = runtime.take_over(oracle, coordinates, reason)
     return own if own is not None else runtime.build(oracle, coordinates, tile_reason=refused)
 

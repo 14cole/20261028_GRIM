@@ -14,6 +14,44 @@ SEPARATION = .8             # gap between two discs over the larger radius from 
 LEAF = 90                   # points in a cluster of the lowest level, at most
 
 
+def center_of(points):
+    """Centre of the smallest circle around ``points``, to a thousandth of its radius.
+
+    With r its radius, a part of the points has a circle of radius sqrt(r^2-s^2) at most, where s is
+    the shift between the centres. It is then at least 1.49 times its own radius away from every
+    place 1.8 r from the first centre, the nearest that a partner can be. The middle of the bounding
+    box gives half a cylinder a larger circle than the whole one, almost up to the partner.
+    """
+    # The outermost points in 64 directions hold the circle.
+    angle, origin = np.arange(64)*(2*np.pi/64), .5*(points.min(0)+points.max(0))
+    x = points[np.unique(np.argmax(points @ np.array([np.cos(angle), np.sin(angle)]), axis=0))]-origin
+    held, center, radius = [], np.zeros(2), 0.
+    for _ in range(100):
+        distance = np.hypot(*(x-center).T)
+        far = int(np.argmax(distance))
+        if held and distance[far] <= radius*(1+1e-9):
+            break
+        # The farthest point is on the next circle, together with one or two of those on the last one.
+        found = [] if held else [(0., [far], x[far])]
+        for i, one in enumerate(held):
+            for two in (None, *held[:i]):
+                middle = .5*(x[far]+x[one]) if two is None else _through(x[far], x[one], x[two])
+                size = np.hypot(*(x[far]-middle))
+                if np.hypot(*(x[held]-middle).T).max() <= size*(1+1e-9) < np.inf:
+                    found.append((size, [far, one]+[two]*(two is not None), middle))
+        if not found:
+            break
+        radius, held, center = min(found, key=lambda circle: circle[0])
+    return origin+center
+
+
+def _through(a, b, c):
+    """Centre of the circle through three points, infinitely far where they are in line."""
+    b, c = b-a, c-a
+    d = 2*(b[0]*c[1]-b[1]*c[0])
+    return a+np.array([c[1]*(b @ b)-b[1]*(c @ c), b[0]*(c @ c)-c[0]*(b @ b)])/d if d else np.full(2, np.inf)
+
+
 class Tree(ClusterTree):
     """GHOST's bisection tree with every leaf on one level, enclosing circles and pairs of equal level.
 
@@ -28,8 +66,7 @@ class Tree(ClusterTree):
         self.center, self.disc = np.empty((count, 2)), np.empty(count)
         for k in range(count):
             part = slice(self.start[k], self.stop[k])
-            lo, hi = xy[part].min(0), xy[part].max(0)
-            self.center[k] = .5*(lo+hi)
+            self.center[k] = center_of(xy[part])
             self.disc[k] = np.max(np.linalg.norm(xy[part]-self.center[k], axis=1)+pad[part])
         self.parent = np.full(count, -1)
         for k in range(count):

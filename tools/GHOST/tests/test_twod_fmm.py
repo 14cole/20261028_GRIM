@@ -15,12 +15,14 @@ import weakref
 
 import numpy as np
 import scipy.linalg as la
+from scipy.special import hankel2, jv
 
 from ghost_backend.compressed import hmatrix, runtime
 from ghost_backend.execution import cpu, policy
 from ghost_backend.execution.errors import OperatorIntegrityError
 from ghost_backend.execution.options import execution_scope, integrity_tile_retry
 from ghost_backend.fmm import assembly, forecast, inverse, integrity, libraries, media, nearfield, passes, tree
+from ghost_backend.fmm.expansions import Expansions
 from ghost_backend.fmm.factor import FMMFactor
 from ghost_backend.fmm.inverse import Skeleton
 from ghost_backend.fmm.nearfield import Quadrature
@@ -81,6 +83,13 @@ def beside(gap, shift=.013, tilt=0.):
 def painted(thickness):
     """A metal block of 0.6 m with lossy paint."""
     return [('3 -20 0 1 0', BLOCK+thickness*np.sign(BLOCK), True), ('4 -20 0 1 0', BLOCK, True)], '', '1 4.0 -0.4 1.5 -0.3\n'
+
+
+def cylinders(radius, gap, properties=METAL, media='', count=2):
+    """Equal cylinders in a row, ``gap`` radii apart."""
+    t = np.pi/2-2*np.pi*np.arange(96)/96
+    ring = radius*np.column_stack((np.cos(t), np.sin(t)))
+    return [(properties, ring+[i*(2+gap)*radius, 0.], True) for i in range(count)], '', media
 
 
 def geometry(name):
@@ -166,7 +175,7 @@ class System:
         return found
 
 
-def sweep(name='kite', frequency=.8, factorization='compressed', degree=1, density=None, count=40, leaf=60, **options):
+def sweep(name='kite', frequency=.8, factorization='compressed', degree=1, density=None, count=40, leaf=60, condition=False, **options):
     """(metadata, fields by angle and polarization, warnings about a change of the operator)"""
     snapshot = specified_mesh_snapshot(geometry(name), dict(panels_per_wavelength=density or (20 if degree == 1 else 7)))
     options = dict(dict(basis_order=degree, mesh_strategy='global', factorization=factorization, assembly_threads=4,
@@ -175,7 +184,7 @@ def sweep(name='kite', frequency=.8, factorization='compressed', degree=1, densi
             execution_scope(options, limit_blas=True), warnings.catch_warnings(record=True) as caught:
         warnings.simplefilter('always')
         result = solver.solve_monostatic_rcs_2d(snapshot, [frequency], (np.arange(count)*360./count).tolist(),
-                                                material_base_dir=str(ROOT), geometry_units='meters')
+                                                material_base_dir=str(ROOT), geometry_units='meters', compute_condition_number=condition)
     fields = np.array([complex(s['rcs_amp_real'], s['rcs_amp_imag']) for s in result['samples']]).reshape(count, -1)
     return result['metadata'], fields, [str(w.message) for w in caught if 'from the FMM' in str(w.message)]
 
@@ -348,6 +357,74 @@ class NearlyTouching(unittest.TestCase):
             self.assertIsNone(assembly.build(system.oracle, system.xy)[1])
             with patch.object(nearfield, '_rules', weights):
                 self.assertIn('second evaluation', assembly.build(system.oracle, system.xy)[1])
+
+
+class SeveralBodies(unittest.TestCase):
+    """Round bodies side by side: half a cylinder has as large a circle around it as the whole one."""
+    def test_the_smallest_circle(self):
+        rng = np.random.default_rng(3)
+        t = np.linspace(0., np.pi, 200)
+        half = np.column_stack((np.cos(t), np.sin(t)))
+        for points, center in ((half, (0., 0.)), (half[:101], (.5, .5)), (np.outer(t, (1., 2.)), (np.pi/2, np.pi)), (half[:1], half[0]),
+                               (np.repeat(half[:1], 9, 0), half[0]), (np.array([(0., 0.), (4., 0.), (2., 2.), (2., .1)]), (2., 0.))):
+            np.testing.assert_allclose(tree.center_of(points[rng.permutation(len(points))]*3e-4+7.)/3e-4-7./3e-4, center, atol=5e-3)
+        for _ in range(50):                     # of any part: the radius and the shift of the centre fit into the circle of the whole
+            points = rng.standard_normal((60, 2))*rng.random(2)
+            size = lambda x: np.linalg.norm(x-tree.center_of(x), axis=1).max()
+            part = points[points @ rng.standard_normal(2) > .1]
+            if len(part):
+                shift = np.linalg.norm(tree.center_of(part)-tree.center_of(points))
+                self.assertLess(np.hypot(size(part), shift), 1.003*size(points))
+
+    def test_the_far_field_alone(self):
+        """Points take the place of elements, and every translation is compared with the Green function."""
+        t = np.arange(600)*2*np.pi/600
+        ring = np.column_stack((np.cos(t), np.sin(t)))
+        for size, gap, loss in ((.7, .89, 0.), (1.3, 1.08, 0.), (31., .84, 0.), (18.4, .93, 0.), (60., 1.3, 0.), (6.6, .86, .4)):
+            with self.subTest(wavelengths=size, gap=gap, loss=loss):
+                k = 2*np.pi*size/(4+gap)*(1-1j*loss)
+                xy = np.concatenate((ring, ring+[2+gap, 0.]))
+                found, _ = tree.tree_of(xy, np.full(len(xy), np.pi/600))
+                points, far = xy[found.order], Expansions(found, [k])
+                kept, maps = ({}, {}), ({}, {})
+                for side in (0, 1):
+                    transfer = {}
+                    for c, e in far.states[0][side].items():
+                        if found.left[c] < 0:
+                            kept[side][c] = e
+                            d, n = points[found.start[c]:found.stop[c]]-found.center[c], np.arange(-e.p, e.p+1)[:, None]
+                            modes = jv(n, (k if loss else k.real)*np.hypot(*d.T))*np.exp((-1j if side else 1j)*n*np.arctan2(d[:, 1], d[:, 0]))
+                            maps[side][c] = modes/e.scale[:, None]
+                    far.merges(0, side, kept[side], transfer, lambda block: block)
+                    for c in far.clusters:
+                        if c in transfer:
+                            maps[side][c] = np.concatenate([self.product(part, maps[side][q]) for part, q in zip(
+                                transfer[c].parts, (found.left[c], found.right[c]))], axis=1)
+                pairs = list(found.far.items())
+                for (a, partners), row in zip(pairs, far.translations(0, kept, pairs)):
+                    for b, part in zip(partners, row.parts):
+                        x, y = points[found.start[a]:found.stop[a]], points[found.start[b]:found.stop[b]]
+                        exact = .25j*hankel2(0, k*np.linalg.norm(x[:, None]-y, axis=2))
+                        self.assertLess(abs(maps[0][a].T @ self.product(part, maps[1][b])-exact).max(), 1e-12*max(abs(exact).max(), .01))
+
+    @staticmethod
+    def product(block, x):
+        n = sum(block.shape)-1
+        return block.received(block.radiated(x.astype(complex), n), n) if block.spectral else block.dense() @ x
+
+    def test_operators(self):
+        for scene in (cylinders(.6, 1.3), cylinders(.6, .9), cylinders(.3, 1.1, '3 -20 0 1 0', GLASS), cylinders(.3, 1., count=3)):
+            with patch.dict(SCENES, now=scene), scope(2):
+                f = System('now', 1., 'TE').operator()          # any failure of its checks would be a warning
+                record = f.comparison
+                self.assertLess(max(record['row_error'], record['row_error_scaled']), integrity.SUM_LIMIT)
+
+    def test_sweeps_agree_with_dense(self):
+        with patch.dict(SCENES, now=cylinders(.6, 1.3)):
+            _, wanted, _ = sweep('now', 1., 'dense', degree=2)
+            meta, fields, switched = sweep('now', 1., degree=2)
+        self.assertEqual((meta['quality_gate']['passed'], meta['linear_backend'], switched), (True, 'cpu_fmm', []))
+        self.assertLess((abs(fields-wanted).max(0)/abs(wanted).max(0)).max(), 1e-9)
 
 
 class Exact:
@@ -758,6 +835,29 @@ class Sweeps(unittest.TestCase):
                 for factor in meta['compressed_factors']:
                     self.assertTrue(factor['compressed']['fmm_fallback'].startswith(reason))
                 self.assertLess((abs(fields-wanted).max(0)/abs(wanted).max(0)).max(), 1e-10)
+
+    def test_the_hierarchical_matrix_takes_over_if_a_solution_fails(self):
+        """Batches that passed before stay, and the condition of coated bodies is still balanced by blocks."""
+        intact, options = FMMFactor.reconstruction_errors, dict(count=20, angle_batch_size=8, condition=True)
+        for name, frequency, passed in (('kite', .6, 1), ('coated', .5, 0)):
+            calls = []
+
+            def fail(self, *arguments):
+                calls.append(self)
+                errors, exact = intact(self, *arguments)
+                return (errors if sum(c is self for c in calls) <= passed else errors+1e-11), exact
+            with self.subTest(name=name):
+                with patch.dict(os.environ, GHOST_2D_FMM='0'):
+                    wanted, fields, _ = sweep(name, frequency, **options)
+                with patch.object(FMMFactor, 'reconstruction_errors', fail):
+                    meta, found, switched = sweep(name, frequency, **options)
+                self.assertEqual((meta['quality_gate']['passed'], len(switched)), (True, 2))
+                self.assertEqual(meta['linear_backend'], 'mixed' if passed else 'cpu_hmatrix')
+                reasons = [f['compressed'].get('fmm_fallback', '') for f in meta['compressed_factors']]
+                self.assertEqual(sum(r.startswith('LinAlgError: The FMM solution failed') for r in reasons), 2)
+                self.assertEqual(len(reasons), 2+2*passed)
+                self.assertLess((abs(fields-found).max(0)/abs(fields).max(0)).max(), 1e-10)
+                self.assertLess(abs(meta['condition_est_max']/wanted['condition_est_max']-1), 1e-3)
 
 
 if __name__ == '__main__':
