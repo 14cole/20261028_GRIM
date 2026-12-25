@@ -2,34 +2,44 @@
  "suite": {
   "include": [
    {
-    "version": "UPD-074",
+    "version": "UPD-074,UPD-073",
     "part": "tests"
    },
    {
-    "version": "UPD-074",
+    "version": "UPD-074,UPD-073",
     "part": "probes"
    }
   ]
  },
  "ghost": {
-  "version": []
+  "version": [
+   "UPD-074,UPD-073"
+  ]
  },
  "random": {
-  "version": []
+  "version": [
+   "UPD-074,UPD-073"
+  ],
+  "seed": [
+   731
+  ]
  },
  "scripts": [
   {
-   "version": "UPD-074",
-   "script": "UPD-074/flat_faces.py"
+   "version": "UPD-073",
+   "script": "UPD-073/all_parts.py"
   },
   {
-   "version": "UPD-071",
-   "script": "UPD-071/again_with_remedy.py"
+   "version": "UPD-073",
+   "script": "UPD-073/all_parts_150.py"
   },
   {
-   "version": "UPD-071",
-   "script": "UPD-071/again_with_remedy.py",
-   "on": "windows-2025"
+   "version": "UPD-073",
+   "script": "UPD-063/on_windows.py"
+  },
+  {
+   "version": "UPD-073",
+   "script": "UPD-073/random_tab.py"
   }
  ]
 }

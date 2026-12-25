@@ -7,7 +7,7 @@ axis:   no echo straight from above or below for a body of revolution whose skin
 dual:   electric and magnetic fields change places when permittivity and permeability do, or when the skin takes the impedance eta^2 / Z.
         So VV of the one body is HH of the other, at every look.
 mirror: a body stood on its head has the levels of the body seen from the other side.
-air:    a body of air has no echo. What the mesh leaves of one drops by 8 dB or more with twice the cells.
+air:    a body of air has no echo. The mesh leaves one of -50 dB beside the bare metal, and -70 dB with twice the cells.
 lean:   faces that lean outward by 1e-12 to 1e-3 wavelengths, as a drawing or a mesh leaves them, change the field in proportion. A face that leans
         inward gets one cell more at its rim from GHOST, which moves the result by up to 3e-4 of the peak.
 moved:  a body drawn 5 to 500 m away from the origin along its axis has the same levels.
@@ -124,7 +124,7 @@ def build(parts):
         for name, shape in SHAPES.items():
             def judge(a, fine, metal):
                 most, once, twice = (max(abs(x[p]).max() for p in ('VV', 'HH')) for x in (metal, a, fine))
-                return once < 4e-3 * most and twice < .4 * once, f'{level(once / most):.0f} dB beside the bare metal, {level(twice / most):.0f} dB with twice the cells'
+                return once < 4e-3 * most and twice < 3e-4 * most, f'{level(once / most):.0f} dB beside the bare metal, {level(twice / most):.0f} dB with twice the cells'
             check('air', f'{name} of air', [want(shape, 'solid', (1 + 0j, 1 + 0j)), want(shape, 'solid', (1 + 0j, 1 + 0j), 24), want(shape, 'metal')], judge)
     if 'lean' in parts:
         rng = np.random.default_rng(74)
