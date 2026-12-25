@@ -25,7 +25,7 @@ Each row is a certified run as GHOST's window makes it: quadratic elements, a ch
 - Below that, the FMM takes up to 36 % longer than Dense but less than half the memory. Someone who is short of memory can choose Compressed there.
 - Compressed is faster with the FMM than without it at every size measured.
 - With one core the limit is in the same place. At 4,632 unknowns the FMM takes 70 s and Dense 55 s, at 6,360 unknowns 69 s and 78 s.
-- **The 6e-6 of the largest duct is not an error of the FMM.** The duct is symmetric, so mirror-image panels have equal indicators except for rounding, and GHOST's adaptive refinement then picks one of them. Dense and the FMM picked different ones. With the same panels they agree to 4e-11, which is the accuracy of GHOST's quadratic and cubic coefficients.
+- **The 6e-6 of the largest duct was not an error of the FMM.** The duct is symmetric, so mirror-image sides need refinement equally, and rounding decided which of them GHOST refined. Dense and the FMM refined different ones. GHOST now refines all sides that tie. Both then have the same mesh, with 16,044 unknowns, and agree to 4e-11, which is the accuracy of GHOST's quadratic and cubic coefficients.
 
 Without the compiled libraries, or with `GHOST_2D_FMM=0`, Compressed works as before, and Automatic keeps Dense up to 10,000 unknowns.
 
