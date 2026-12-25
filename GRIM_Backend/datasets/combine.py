@@ -13,6 +13,9 @@ from GRIM_Backend.datasets.result_storage import (
 
 from GRIM_Backend.datasets.cross_pol import canonical_basis, matched_inputs
 from GRIM_Backend.datasets.operations import dataset_operation
+from GRIM_Backend.datasets.periodic_azimuth import (
+    azimuth_period, common_directions, same_direction, separation, tolerance,
+)
 
 from GRIM_Backend.datasets.constants import _ADOPT_CLEAN_ARRAYS_TOKEN, _JOIN_MERGE_BLOCK_CELLS
 from GRIM_Backend.datasets.memory import _bounded_grid_selections
@@ -30,6 +33,14 @@ def join_output_limit(nbytes):
         yield
     finally:
         _JOIN_POLICY_LIMIT.reset(token)
+
+
+def _turn(grid):
+    """One turn in the azimuth unit of ``grid``, or None if that is unknown."""
+    try:
+        return azimuth_period(grid)
+    except ValueError:
+        return None
 
 
 def _tile_target(*indices):
@@ -1417,6 +1428,9 @@ class GridCombineMixin:
         Every input participates equally in one all-selected intersection; no
         input is treated as a reference grid.  Numeric matching and the output
         axis coordinates are therefore independent of input selection order.
+        Azimuths one turn apart are the same direction, so a file from 0 to 355
+        and one from -180 to 175 have the full circle in common. The results
+        then share the numbers of one of the inputs (see ``common_directions``).
 
         Overlap is enforced cell-wise: if any input is missing data (NaN) at a
         given (az, el, freq, pol) cell, that cell is set to NaN in every output.
@@ -1442,6 +1456,13 @@ class GridCombineMixin:
         p_common, p_indices = cls._common_axis_alignment(
             [grid.polarizations for grid in grids], tol=0.0
         )
+        period = _turn(grids[0])
+        turn_tol = max(tol, tolerance(period)) if period else None
+        circle = common_directions([grid.azimuths for grid in grids], period, tol=turn_tol) if period else None
+        if circle is not None and np.any(same_direction(az_common, circle[0], period, tol=turn_tol) < 0):
+            az_common, az_indices = circle
+            for grid, rows in zip(grids, az_indices):
+                grid._remark_turned_azimuths(grid.azimuths[rows], az_common)
 
         if (
             az_common.size == 0
@@ -1515,9 +1536,12 @@ class GridCombineMixin:
                     source_axes, (az_common, el_common, f_common, p_common)
                 )
             )
+            same_looks = relabeled and period and np.array_equal(source_axes[1], el_common) and bool(
+                np.all(np.abs(separation(source_axes[0], az_common, period)) <= 1.0e-9))
             overlap_extra = grid._exact_transform_extra(
                 lambda value, selection=source_selection: select_result(value, selection),
                 coordinate_change=("overlap-axis-relabel" if relabeled else None),
+                line_expansion_looks=(az_common, el_common) if same_looks else None,
             )
             samples = {
                 key: select_result(value, final_common_selection)

@@ -1,4 +1,4 @@
-"""The one azimuth rule shared by crop, Align, statistics, comparison and ISAR.
+"""The one azimuth rule shared by crop, Align, Overlap, statistics, comparison and ISAR.
 
 Azimuth is a direction, so angles one turn apart are the same direction.
 
@@ -122,14 +122,15 @@ def distinct_directions(values, period=360., *, every_turn=False):
     return np.setdiff1d(np.arange(len(values)), repeated_directions(values, period, every_turn=every_turn)[0])
 
 
-def same_direction(stored, wanted, period=360.):
+def same_direction(stored, wanted, period=360., *, tol=None):
     """For each wanted angle the position whose direction it has, however it is numbered, or -1.
 
     The sample stored first stands for its direction. An axis longer than one
     turn has several looks in one direction, and none of them is chosen.
     """
-    stored, wanted, tol = np.asarray(stored, float), np.asarray(wanted, float), tolerance(period)
-    found = np.full(len(wanted), -1)
+    stored, wanted = np.asarray(stored, float), np.asarray(wanted, float)
+    tol = tolerance(period) if tol is None else tol
+    found, distance = np.full(len(wanted), -1), np.full(len(wanted), np.inf)
     if not len(stored) or np.ptp(stored) > period + tol:
         return found
     positions = distinct_directions(stored, period)
@@ -138,8 +139,35 @@ def same_direction(stored, wanted, period=360.):
     positions, angles = positions[order], angles[order]
     after = np.searchsorted(angles, np.mod(wanted, period)) % len(angles)
     for near in (after, after - 1):  # the one before the lowest angle is the highest
-        found = np.where(np.abs(separation(angles[near], wanted, period)) <= tol, positions[near], found)
+        gap = np.abs(separation(angles[near], wanted, period))
+        nearer = (gap <= tol) & (gap < distance)
+        found, distance = np.where(nearer, positions[near], found), np.where(nearer, gap, distance)
     return found
+
+
+def common_directions(axes, period=360., *, tol=None):
+    """``(azimuths, rows)``: the directions that all sweeps have, and where each sweep stores them.
+
+    The numbers are those of one of the sweeps: the one that needs the shortest
+    stretch for these directions, so that a sector across the seam stays in one
+    piece, and among equals the lowest. The order of the sweeps does not matter.
+    None if a sweep is longer than one turn (see ``same_direction``).
+    """
+    axes = [np.asarray(axis, float) for axis in axes]
+    tol = tolerance(period) if tol is None else tol
+    if any(len(axis) and np.ptp(axis) > period + tol for axis in axes):
+        return None
+    found = []
+    for index, wanted in enumerate(axes):
+        rows = [np.arange(len(wanted)) if other == index else same_direction(stored, wanted, period, tol=tol)
+                for other, stored in enumerate(axes)]
+        shared = np.flatnonzero(np.min(rows, axis=0) >= 0)
+        shared = shared[np.argsort(wanted[shared], kind='stable')]
+        found.append((wanted[shared], [row[shared] for row in rows]))
+    lengths = [np.ptp(azimuths) if len(azimuths) else 0. for azimuths, _rows in found]
+    # Rounded angles make equal stretches differ in the last digit.
+    return min((item for item, length in zip(found, lengths) if length <= min(lengths) + 10 * tol),
+               key=lambda item: item[0].tolist())
 
 
 def count_once(samples, azimuths, period=360., *, valid=None):

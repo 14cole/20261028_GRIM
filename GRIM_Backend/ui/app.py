@@ -564,7 +564,8 @@ class GrimCutWindow(PlotWorkspaceMixin, DatasetOpsMixin, PlotOpsMixin, QMainWind
         )
         self.btn_overlap.setToolTip(
             "Crop every selected dataset to the common axis values and finite "
-            "cells shared by all selected datasets. Selection order does not "
+            "cells shared by all selected datasets. Azimuths a full turn apart, "
+            "such as 350 and -10 deg, are the same. Selection order does not "
             "choose a reference dataset. Shortcut: Ctrl+Shift+O."
         )
         self.btn_range_cal.setToolTip(
