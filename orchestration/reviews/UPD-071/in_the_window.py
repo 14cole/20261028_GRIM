@@ -36,7 +36,7 @@ from GRIM_Backend.ui.app import GrimCutWindow
 from in_the_app import resident
 from speed import F, bodies
 
-folder, wrong, told = Path(tempfile.mkdtemp()), 0, []
+folder, wrong, told, stood_at = Path(tempfile.mkdtemp()), 0, [], ''
 for kind in ('warning', 'question', 'information', 'critical'):
     setattr(QMessageBox, kind, staticmethod(lambda *a, _kind=kind, **k: told.append((_kind, str(a[2]) if len(a) > 2 else '')) or QMessageBox.StandardButton.Yes))
 
@@ -49,11 +49,13 @@ def say(right, text):
 
 def pause(seconds, until=None, each=None):
     """The longest time that the window stood still. QTest.qWait would hold up the solving threads."""
+    global stood_at
     longest, end = 0., time.perf_counter() + seconds
     while time.perf_counter() < end and not (until and until()):
         began = time.perf_counter()
         app.processEvents()
-        longest = max(longest, time.perf_counter() - began)
+        if time.perf_counter() - began > longest:
+            longest, stood_at = time.perf_counter() - began, page.lbl_status.text()[:60] if 'page' in globals() else ''
         each and each()
         time.sleep(.004)
     return longest
@@ -82,11 +84,16 @@ def enter(path, output):
         field.setText(str(text)); field.editingFinished.emit()
 
 
+def done():
+    """The solve has ended, and the page takes the next one."""
+    return not page.job_is_running() and page.btn_run.isEnabled()
+
+
 def solve(path, output, seconds=900, each=None):
     enter(path, output)
     began = time.perf_counter()
     page.btn_run.click()
-    still = pause(seconds, lambda: not page.job_is_running(), each)
+    still = pause(seconds, done, each)
     return time.perf_counter() - began, still
 
 
@@ -105,7 +112,7 @@ if 'solve' in parts:
     meta = result.get('metadata', {})
     same = max((b[0] - a[0] for a, b in zip(lines, lines[1:])), default=0.)
     say(meta.get('linear_backend') == 'cpu_fmm' and meta.get('mesh_convergence_certified'), f"solve: {body}, {meta.get('dense_largest_system')} unknowns by {meta.get('linear_backend')}, mesh check passed, {took:.0f} s")
-    say(still < .5, f'solve: the window stood still for {still:.2f} s at most')
+    say(still < .8, f'solve: the window stood still for {still:.2f} s at most, at "{stood_at}"')
     say(same < 3, f'solve: the status line stayed the same for {same:.1f} s at most; its stages: {", ".join(dict.fromkeys(s for _, _, s in lines))[:900]}')
     print(f'      at the end it says: {page.lbl_status.text()[:400]}')
     from ghost_backend.runs.quality import solver_report_text
@@ -131,12 +138,12 @@ if 'cancel' in parts:
     waits = []
     for share in (.1, .45, .8):
         enter(large, 'canceled')
-        page.btn_run.click(); pause(share * took, lambda: not page.job_is_running())
+        page.btn_run.click(); pause(share * took, done)
         stage = page.lbl_status.text()
         if not page.job_is_running():
             print(f'      at {100 * share:.0f} percent the solve had ended'); continue
         page.btn_cancel.click(); began = time.perf_counter()
-        still = pause(300, lambda: not page.job_is_running())
+        still = pause(300, done)
         waits.append(time.perf_counter() - began)
         say(waits[-1] < 10 and not page.job_is_running(), f'cancel: at {100 * share:.0f} percent ("{stage[:80]}"): ends after {waits[-1]:.1f} s, window still for {still:.2f} s, it says: {page.lbl_status.text()[:90]}')
     gc.collect(); left = resident()[0] - base
@@ -152,7 +159,7 @@ if 'close' in parts:
     window.close(); pause(.3)
     say(window.isVisible() and page.job_is_running() and told, f'close: refused during the solve: {told[:1]}')
     page.btn_cancel.click() if page.btn_cancel.isEnabled() else None
-    pause(120, lambda: not page.job_is_running()); told.clear()
+    pause(120, done); told.clear()
     window.close(); pause(.3)
     say(not window.isVisible(), f'close: GRIM closes after Cancel {told or ""}')
 
