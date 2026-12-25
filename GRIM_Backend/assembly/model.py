@@ -569,11 +569,11 @@ from GRIM_Backend.assembly.values import (
 
 
 
-_ESTIMATED = "Estimated from the mesh"
+_ESTIMATED = "Solved by physical optics from the mesh"
 MESH_ESTIMATE_KEY = "component_provenance_json"
 
 
-def _mesh_estimate_record(value):
+def mesh_estimate_record(value):
     """What ``ghost_backend.assembly.mesh_estimate`` stored with a body that it estimated."""
 
     try:
@@ -588,7 +588,7 @@ def _mesh_estimate_record(value):
 def combined_mesh_estimate(values):
     """The mark of a sum of responses with these marks: None when it holds no estimate."""
 
-    records = [record for record in map(_mesh_estimate_record, values) if record is not None]
+    records = [record for record in map(mesh_estimate_record, values) if record is not None]
     if len(records) < 2:
         return records[0] if records else None
     different = lambda texts: list(dict.fromkeys(texts))
@@ -607,26 +607,6 @@ def combined_mesh_estimate(values):
         warnings=different(text for record in records for text in record.get("warnings", ())))
 
 
-def estimate_files(path):
-    """The files that a body was estimated with, each as its name and sha256: ``coating``,
-    ``coated_area`` and ``block_coatings`` as {block: file}. The name is empty where there is
-    none, as for a block of metal, and all of it for another body."""
-
-    import numpy as np
-    try:
-        with np.load(path, allow_pickle=False) as payload:
-            record = _mesh_estimate_record(payload["component_provenance_json"]) or {}
-    except (OSError, ValueError, KeyError, zipfile.BadZipFile):
-        record = {}
-
-    def file(entry, kind):
-        return str(entry.get(kind) or ""), str(entry.get(kind + "_sha256") or "")
-
-    return {"coating": file(record, "coating"), "coated_area": file(record, "coated_area"),
-            "block_coatings": {str(block["name"]): file(block, "coating")
-                               for block in record.get("blocks") or ()}}
-
-
 @lru_cache(maxsize=64)
 def _response_summary_cached(path, size, modified):
     import numpy as np
@@ -640,11 +620,12 @@ def _response_summary_cached(path, size, modified):
             if member.file_size <= 512*1024:
                 fields[key] = np.load(io.BytesIO(archive.read(member)), allow_pickle=False)
     parts = []
-    estimate = _mesh_estimate_record(fields.get(MESH_ESTIMATE_KEY))
+    estimate = mesh_estimate_record(fields.get(MESH_ESTIMATE_KEY))
     if estimate is not None:
         from GRIM_Backend.integrations.ghost import load_ghost_module
         counted = load_ghost_module("ghost_backend.assembly.mesh_estimate").what_is_counted(estimate)
-        parts.append(f"{_ESTIMATED} {estimate.get('mesh', '')}: {counted}. Not a solver result.")
+        parts.append(f"{_ESTIMATED} {estimate.get('mesh', '')}: {counted}. "
+                     "An estimate, not a full-wave result.")
         if estimate.get("limits"):
             parts.append(str(estimate["limits"]))
     for key, label, unit in (("frequencies", "Frequency", " GHz"), ("azimuths", "Azimuth", "°"), ("elevations", "Elevation", "°")):

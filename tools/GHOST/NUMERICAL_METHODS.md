@@ -1017,7 +1017,7 @@ reports it from 25% of the span, and reports a meshed wing that reaches past the
 For 11 meshes that contain the wing, among them swept, tapered, thicker and longer ones, the
 average level came within 0.6 dB of tracing the wing against a mesh without it.
 
-### Body estimate from a mesh
+### Body estimate from a mesh (PO Solver tab)
 
 `mesh_estimate.estimate_body_from_mesh` writes a body response from a surface mesh by
 physical optics with shadowing, plus the fringe field of sharp outer edges and what bounces

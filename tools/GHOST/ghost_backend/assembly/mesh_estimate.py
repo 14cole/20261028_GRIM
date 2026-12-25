@@ -1053,7 +1053,7 @@ def estimate_body_from_mesh(mesh, *, units, output_grim, frequencies_ghz, azimut
     def estimated(done, total):
         spent = time.monotonic() - begun
         left = spent * (total - done) / done
-        report(5 + 90 * done / total, "Estimating the body" + (
+        report(5 + 90 * done / total, "Solving" + (
             f", {advice.in_words(left)} left" if spent > 5.0 else ""))
 
     field = body.fields(directions, frequencies, impedance=impedance,
@@ -1082,13 +1082,14 @@ def estimate_body_from_mesh(mesh, *, units, output_grim, frequencies_ghz, azimut
         payload["rcs_power"] = (4.0 * math.pi * np.abs(amplitude) ** 2).astype(np.float32)
         payload["rcs_phase"] = np.angle(amplitude).astype(np.float32)
         _record_metadata_advisory(payload, (
-            f"The body response is an estimate from the mesh {source.name}, not a solver "
-            f"result: {what_is_counted(counted)}."))
+            f"The body response is a physical-optics estimate from the mesh {source.name}, not "
+            f"a full-wave result: {what_is_counted(counted)}."))
         payload[RECORD_KEY] = np.asarray(json.dumps({
             "schema": SCHEMA,
             "mesh": source.name,
             "mesh_sha256": digest,
             "mesh_units": key,
+            "flip_normals": bool(flip_normals),
             "triangle_count": len(shape.triangles),
             "sharp_edge_count": int(np.count_nonzero(shape.edge_angle > math.pi)),
             "sharp_edge_deg": SHARP_EDGE_DEG,
@@ -1112,7 +1113,7 @@ def estimate_body_from_mesh(mesh, *, units, output_grim, frequencies_ghz, azimut
         if os.path.exists(staged):
             os.unlink(staged)
     if progress_callback is not None:
-        progress_callback(100, 100, "Body estimate saved")
+        progress_callback(100, 100, "Saved")
     return {"output": destination, "warnings": warnings,
             "triangle_count": len(shape.triangles), "sharp_edge_count": len(shape.edges)}
 

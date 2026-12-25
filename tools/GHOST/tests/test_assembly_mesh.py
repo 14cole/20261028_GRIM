@@ -776,11 +776,12 @@ class EstimateAdvice(unittest.TestCase):
         self.assertEqual([words(s) for s in (3, 32, 89, 91, 3500, 6000, 35900, 4e6)],
                          ["a few seconds", "30 seconds", "90 seconds", "2 minutes", "58 minutes",
                           "1.7 hours", "10 hours", "1,111 hours"])
-        speed = estimate_advice.measured_speed(box())
+        shape = estimate_advice.shape_of(box())
+        speed = estimate_advice.measured_speed(shape)
         self.assertGreater(speed.look, 0.0)
         self.assertGreater(speed.seconds(400, 9), speed.seconds(200, 9))
         with self.assertRaises(InterruptedError):
-            estimate_advice.measured_speed(box(), cancel_check=lambda: True)
+            estimate_advice.measured_speed(shape, cancel_check=lambda: True)
         # The progress tells the time left, once it is known.
         clock, said = iter(np.arange(0.0, 1e4, 6.0)), []
         body = mock.Mock(fields=lambda directions, frequencies, report, **_: (
@@ -795,7 +796,7 @@ class EstimateAdvice(unittest.TestCase):
                 azimuths_deg=[0.0], elevations_deg=[0.0],
                 output_grim=os.path.join(folder, "x.grim"),
                 progress_callback=lambda done, total, text: said.append(text))
-        self.assertIn("Estimating the body, 20 seconds left", said)
+        self.assertIn("Solving, 20 seconds left", said)
 
 
 class EstimateFile(shared.BuildFiles):
@@ -828,7 +829,7 @@ class EstimateFile(shared.BuildFiles):
         self.assertEqual(mesh_estimate.what_is_counted(record), "bare metal, up to 6 bounces")
         self.assertEqual(mesh_estimate.what_is_counted({}), "bare metal, one bounce")
         self.assertIn("estimate from the mesh box.stl", str(payload["history"]))
-        self.assertIn("not a solver result", fields.metadata_advisories(payload)[0])
+        self.assertIn("not a full-wave result", fields.metadata_advisories(payload)[0])
         # Nose first: at elevation 0 azimuth 0 sees the front face, azimuth 90 the port side.
         made = self.estimate("cardinal.grim", azimuths_deg=[0.0, 90.0], elevations_deg=[0.0])
         broadside = 4.0 * np.pi * (np.array([0.4 * 0.2, 1.0 * 0.2]) * 3e9 / C0) ** 2
@@ -1039,14 +1040,14 @@ class EstimateFile(shared.BuildFiles):
         body = self.estimate()["output"]
         plan = self.plan(body)
         said = " ".join(plan.validation_warnings)
-        self.assertIn("is an estimate from the mesh box.stl", said)
+        self.assertIn("is a physical-optics estimate from the mesh box.stl", said)
         self.assertIn(mesh_estimate.LIMITS, said)
         self.assertNotIn("azimuth 0 is taken as the nose", said)
         self.assertNotIn("Nothing in the files states it", said)
         workflow.execute_feature_assembly(plan)
         built = load(plan.output_path)
         self.assertEqual(mesh_estimate.mesh_estimate_record(built)["mesh"], "box.stl")
-        self.assertIn("not a solver result", " ".join(fields.metadata_advisories(built)))
+        self.assertIn("not a full-wave result", " ".join(fields.metadata_advisories(built)))
         with self.assertRaisesRegex(ValueError, "has the nose at azimuth 0"):
             self.plan(body, nose_azimuth_deg=90.0)
         with self.assertRaisesRegex(ValueError, "estimated with its mesh in meters"):

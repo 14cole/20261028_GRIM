@@ -14,8 +14,6 @@ from .wings import normalize_wings, wing_problem
 
 GOOD, TODO = "#22a45a", "#d97706"
 REVIEW = ("review", "")
-# What the body estimate is told about the skin.
-_ESTIMATE_FILES = ("coating", "coated_area", "block_coatings")
 
 
 @dataclass(frozen=True)
@@ -654,131 +652,42 @@ class VehicleAssemblyUiMixin:
         except Exception as exc:
             self._show_error(str(exc))
 
-    # ---- estimating the body -----------------------------------------------
+    # ---- the body from the PO solver ---------------------------------------
 
-    def _open_body_estimate(self):
-        from PySide6.QtWidgets import QDialog
-        from .body_estimate import BodyEstimateDialog
+    def use_solved_body(self, solved):
+        """Take a response that the PO solver wrote, and its mesh, as the vehicle's body.
+
+        ``solved`` holds the paths ``response`` and ``mesh``, the ``units`` of the mesh and
+        ``flip_normals``. The mesh may be empty when it was not found.
+        """
+
+        from PySide6.QtWidgets import QMessageBox
         try:
             self._ensure_vehicle_editable()
         except ValueError as exc:
             self._show_error(str(exc))
-            return
-        dialog = BodyEstimateDialog(
-            type(self.surface_picker), parent=self, **self._body_estimate_entries())
-        if dialog.exec() == QDialog.Accepted:
-            self.start_body_estimate(dialog.settings())
-
-    def _body_estimate_entries(self):
-        """What the dialog opens with: an estimate that did not finish, else this vehicle."""
-
-        from .model import format_study_samples
-        from .body_estimate import AXES
-        chosen = (self.base_picker.path(), self.surface_picker.path())
-        before, settings = getattr(self, "_unfinished_estimate", None) or (None, None)
-        if before == chosen:
-            return dict(
-                mesh=settings["mesh"], units=settings["units"], output=settings["output_grim"],
-                **{kind: settings[kind] for kind in _ESTIMATE_FILES if kind in settings},
-                axes={key: format_study_samples(settings[key]) for key, _label, _name in AXES})
-        return dict(
-            mesh=chosen[1], axes=self._body_estimate_axes(), **self._body_estimated_with(),
-            units=str(self.surface_units.currentData() or self.coordinate_units.currentData() or ""))
-
-    def _body_estimated_with(self):
-        """The files that the estimate in use was made with; bare names where none is found."""
-
-        from hashlib import sha256
-        from .model import _resolved_user_path, estimate_files
-        if not self.base_picker.path():
-            return {}
-        try:
-            body = _resolved_user_path(self.base_picker.path(), base_dir=self.model.values.base_dir)
-        except (OSError, ValueError):
-            return {}
-        used = getattr(self, "_estimated_with", {})
-        if used.get("output") != self.base_picker.path():
-            used = {}
-        folders = body.parent, Path(self.surface_picker.path()).parent
-
-        def found(file, before):
-            name, contents = file
-            files = [path for path in (Path(before or ""), *(folder / name for folder in folders))
-                     if name and path.name == name and path.is_file()]
-            # Another vehicle's file may have this name. One that was changed since will do.
-            same = [path for path in files if sha256(path.read_bytes()).hexdigest() == contents]
-            return str((same + files + [name])[0])
-
-        files = estimate_files(body)
-        blocks, before = files.pop("block_coatings"), used.get("block_coatings", {})
-        return {**{kind: found(file, used.get(kind)) for kind, file in files.items()},
-                "block_coatings": {
-                    block: found(file, before.get(block)) for block, file in blocks.items()}}
-
-    def _body_estimate_axes(self):
-        """What is entered for this vehicle, else what its body file holds, else a waterline cut."""
-
-        import zipfile
-        import numpy as np
-        from .model import _resolved_user_path, format_study_samples
-        from .body_estimate import AXES
-        found = {"azimuths_deg": "0:359:1", "elevations_deg": "0"}
-        if self.base_picker.path():
-            try:
-                source = _resolved_user_path(self.base_picker.path(), base_dir=self.model.values.base_dir)
-                with np.load(source, allow_pickle=False) as payload:
-                    found = {key: format_study_samples(tuple(np.asarray(payload[name], float)))
-                             for key, _label, name in AXES}
-            except (OSError, ValueError, KeyError, zipfile.BadZipFile):
-                pass
-        return {**found, **{key: self.study_fields["study_" + key].text().strip()
-                            for key, _label, _name in AXES
-                            if self.study_fields["study_" + key].text().strip()}}
-
-    def start_body_estimate(self, settings):
-        """Estimate the body in the background; the finished file becomes its response."""
-
-        from PySide6.QtCore import QTimer
-        from GRIM_Backend.integrations.ghost import load_ghost_module
-        if self.job_is_running():
-            # Only a short read of the inputs can have started behind the open dialog.
-            QTimer.singleShot(100, lambda: self.start_body_estimate(settings))
-            return
-        self._unfinished_estimate = (
-            (self.base_picker.path(), self.surface_picker.path()), settings)
-        flip = self.flip_normals.isChecked()
-
-        def operation(cancel_check, progress_callback):
-            result = load_ghost_module("ghost_backend.assembly.mesh_estimate").estimate_body_from_mesh(
-                **settings, flip_normals=flip, cancel_check=cancel_check,
-                progress_callback=progress_callback)
-            return {**result, "settings": settings}
-
-        self._start_operation("estimate", operation, cooperative=True)
-
-    def _body_estimated(self, result):
-        """Use the estimate and its mesh as the vehicle's body."""
-
-        settings = result["settings"]
-        self._unfinished_estimate = None
-        self._estimated_with = {"output": result["output"], **{
-            kind: settings[kind] for kind in _ESTIMATE_FILES if kind in settings}}
-        self.surface_units.setCurrentIndex(self.surface_units.findData(settings["units"]))
-        if self.surface_picker.path() != settings["mesh"]:
-            self.surface_picker.set_path(settings["mesh"])
-            self._surface_path_changed()
+            return False
+        before, name = self.base_picker.path(), Path(solved["response"]).name
+        if before not in ("", solved["response"]) and QMessageBox.question(
+                self, "Replace the body?",
+                f"The body of this vehicle is {Path(before).name}. Use {name} instead? The other "
+                "parts stay.") != QMessageBox.StandardButton.Yes:
+            return False
+        if solved["mesh"]:
+            self.surface_units.setCurrentIndex(self.surface_units.findData(solved["units"]))
+            self.flip_normals.setChecked(bool(solved["flip_normals"]))
+            if self.surface_picker.path() != solved["mesh"]:
+                self.surface_picker.set_path(solved["mesh"])
+                self._surface_path_changed()
         # The nose is at azimuth 0 by construction, and earlier choices of looks may not fit.
         self.nose_azimuth.clear()
         for control in self.study_fields.values():
             control.clear()
-        self.base_picker.set_path(result["output"])
+        self.base_picker.set_path(solved["response"])
         self._base_path_changed()
         self.show_part("body")
-        count = len(result["warnings"])
-        self._announce(
-            f"Estimated the body and saved {Path(result['output']).name}."
-            + (f" {count} thing{'s' if count > 1 else ''} to check, listed under the response file."
-               if count else ""))
+        self._announce(f"{name} from the PO solver is the body of this vehicle now.")
+        return True
 
     # ---- adding parts ------------------------------------------------------
 

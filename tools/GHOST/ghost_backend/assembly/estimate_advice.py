@@ -80,14 +80,20 @@ class Speed(NamedTuple):
         return self.start + looks * (self.look + frequencies * self.look_and_frequency)
 
 
-def measured_speed(mesh_cad, *, cancel_check=None):
-    """Try some looks around the mesh. Neither its units nor the frequencies matter for this."""
-    from ghost_backend.assembly.mesh_estimate import MeshBody, MeshShape
-    from ghost_backend.execution.options import fresh_cpu_budget
+def shape_of(mesh_cad):
+    """The shape that an estimate makes of a mesh, in the units of the mesh."""
+    from ghost_backend.assembly.mesh_estimate import MeshShape
     from ghost_backend.geometry.frames import to_axis_frame
 
+    return MeshShape(to_axis_frame(np.array(mesh_cad, float)))
+
+
+def measured_speed(shape, *, cancel_check=None):
+    """Try some looks around a shape. Neither its units nor the frequencies matter for this."""
+    from ghost_backend.assembly.mesh_estimate import MeshBody
+    from ghost_backend.execution.options import fresh_cpu_budget
+
     begun = time.perf_counter()
-    shape = MeshShape(to_axis_frame(np.array(mesh_cad, float)))
     body = MeshBody(shape, cancel_check=cancel_check)
     start = time.perf_counter() - begun
     workers = max(1, fresh_cpu_budget(interactive=True))

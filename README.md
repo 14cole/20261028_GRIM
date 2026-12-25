@@ -47,6 +47,7 @@ package source.
 ## User guides
 
 - [GRIM plotting and data analysis](GRIM_Backend/docs/README.md)
+- [PO solver](GRIM_Backend/docs/PO_SOLVER.md)
 - [Assembly workflow](GRIM_Backend/docs/ASSEMBLY_WORKFLOW.md)
 - [GHOST solver](tools/GHOST/README.md)
 - [FREDDY materials](tools/FREDDY/README.md)

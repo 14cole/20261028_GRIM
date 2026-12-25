@@ -56,8 +56,7 @@ from tests.test_assembly_features import (
     BuildFiles, amplitude, as_conic, box, handed_point_response, load, write_line_response, write_lines,
     write_point_response, write_points, write_stl,
 )
-from tests.test_assembly_surface_files import CORNERS, QUADS, TOP, write_exodus
-from ghost_backend.assembly import fields, workflow
+from ghost_backend.assembly import fields, mesh_estimate, workflow
 from ghost_backend.geometry.surface import SURFACE_SUFFIXES
 from ghost_backend.assembly.expand_wing_sections import expand_wing_sections
 
@@ -992,70 +991,33 @@ class PanelGuidance(BuildFiles):
     @property
     def canvas(self): return self.workspace.scene_canvas
 
-    def estimate_dialog(self):
-        from GRIM_Backend.assembly.body_estimate import BodyEstimateDialog
-        dialog = BodyEstimateDialog(
-            type(self.panel.surface_picker), parent=self.panel, **self.panel._body_estimate_entries())
-        self.addCleanup(dialog.deleteLater)
-        return dialog
+    def solved(self, name, triangles=None, **options):
+        """A body that the PO solver wrote, as its tab hands it over."""
+        mesh = self.dir / f"{name}.stl"
+        write_stl(mesh, box() if triangles is None else triangles)
+        made = mesh_estimate.estimate_body_from_mesh(str(mesh), units="meters", **{**dict(
+            frequencies_ghz=(3.0,), azimuths_deg=np.arange(0.0, 360.0, 30.0), elevations_deg=(0.0,),
+            output_grim=str(self.dir / f"{name}_po.grim")), **options})
+        return dict(response=made["output"], mesh=str(mesh), units="meters", flip_normals=False)
 
-    def choose(self, dialog, picker, path):
-        """Choose a file, and wait until the dialog has looked at it."""
-        picker.set_path(str(path))
-        picker.editing_finished.emit()
-        deadline = time.monotonic() + 30.0
-        while dialog._look.isActive() and time.monotonic() < deadline:
-            self.app.processEvents()
-            time.sleep(0.005)
-
-    def test_estimates_the_body_from_its_mesh(self):
-        panel = self.panel
-        self.assertIn("or estimate it from its mesh", self.next_step)
-        dialog = self.estimate_dialog()
-        self.assertEqual([control.text() for control in dialog.axes.values()], ["", "0:359:1", "0"])
-        for fill, wanted in (
-                (lambda: None, "surface mesh"),
-                (lambda: (dialog.mesh.set_path(str(self.dir / "box.stl")),
-                          dialog.mesh.editing_finished.emit()), "units of the mesh"),
-                (lambda: dialog.units.setCurrentIndex(dialog.units.findData("meters")), "Enter the frequencies"),
-                (lambda: dialog.axes["frequencies_ghz"].setText("3, x"), "frequencies cannot be read"),
-                (lambda: dialog.axes["frequencies_ghz"].setText("0"), "above 0 GHz")):
-            fill()
-            dialog.accept()
-            self.assertIn(wanted, dialog.error.text())
-            self.assertEqual(dialog.result(), 0)
-        self.assertEqual(dialog.output.path(), str(self.dir / "box_estimate.grim"))
-        dialog.axes["frequencies_ghz"].setText("3")
-        dialog.axes["azimuths_deg"].setText("0:330:30")
-        dialog.accept()
-        self.assertEqual(dialog.result(), 1)
+    def test_takes_the_body_from_the_po_solver(self):
+        panel, solved = self.panel, self.solved("pod")
+        self.assertIn("or solve its mesh in the PO Solver tab", self.next_step)
+        self.assertIn("solve its mesh in the PO Solver tab", panel.body_response_summary.text())
         # What was chosen for an earlier body does not carry over.
         panel.nose_azimuth.setText("90")
         panel.study_fields["study_frequencies_ghz"].setText("9")
-        panel.start_body_estimate(dialog.settings())
-        self.assertFalse(panel.estimate_body_button.isEnabled())
-        self.assertIn("Estimating the body", self.next_step)
+        self.assertTrue(panel.use_solved_body(solved))
         self.wait()
-        body = self.dir / "box_estimate.grim"
-        self.assertEqual(panel.base_picker.path(), str(body))
-        self.assertEqual(panel.surface_picker.path(), str(self.dir / "box.stl"))
-        self.assertEqual(panel.surface_units.currentData(), "meters")
+        self.assertEqual((panel.base_picker.path(), panel.surface_picker.path(), panel.surface_units.currentData()),
+                         (solved["response"], solved["mesh"], "meters"))
         self.assertTrue(panel.shadow.isChecked())
         self.assertEqual((panel.nose_azimuth.text(), panel.study_fields["study_frequencies_ghz"].text()), ("", ""))
-        self.assertIn("Estimated the body and saved box_estimate.grim.", panel.status_label.text())
         self.assertEqual(panel.vehicle_parts()[0].label, "Body (estimate)")
-        self.assertIn("Estimated from the mesh box.stl: bare metal, up to 6 bounces. Not a solver result.\n"
-                      "Near the nose and tail of a pointed body the real return can be 5 to 10 dB higher",
-                      panel.body_response_summary.text())
-        # The next estimate starts from this one's grid, and asks before it replaces a file.
-        dialog = self.estimate_dialog()
-        self.assertEqual([control.text() for control in dialog.axes.values()], ["3", "0:330:30", "0"])
-        self.assertEqual((dialog.mesh.path(), dialog.units.currentData(), dialog.output.path()),
-                         (str(self.dir / "box.stl"), "meters", str(body)))
-        with mock.patch("GRIM_Backend.assembly.body_estimate.QMessageBox.question",
-                        return_value=QMessageBox.StandardButton.No) as asked:
-            dialog.accept()
-        self.assertEqual((asked.call_count, dialog.result()), (1, 0))
+        self.assertIn("Solved by physical optics from the mesh pod.stl: bare metal, up to 6 bounces. "
+                      "An estimate, not a full-wave result.\nNear the nose and tail of a pointed body the "
+                      "real return can be 5 to 10 dB higher", panel.body_response_summary.text())
+        self.assertIn("Ready to build.", self.next_step)
         # The saved vehicle is marked too, here and in Results.
         panel.build_button.click()
         self.wait()
@@ -1063,255 +1025,31 @@ class PanelGuidance(BuildFiles):
         self.assertIn("The vehicle is an estimate too", panel.record_notes_label.text())
         self.assertEqual(self.results._paths[0][1], "Body (estimate)")
 
-    def test_the_estimate_advises_the_angle_step_and_tells_the_time(self):
-        dialog = self.estimate_dialog()
-        azimuths, button = dialog.axes["azimuths_deg"], dialog.use_step
-        dialog.show()
-        self.addCleanup(dialog.reject)
-        self.assertEqual((dialog.advice.text(), button.isVisible(), dialog.run_time.text()), ("", False, ""))
-        self.choose(dialog, dialog.mesh, self.dir / "box.stl")
-        self.assertEqual(dialog._survey.problem, "")
-        dialog.axes["frequencies_ghz"].setText("1, 20")
-        self.assertEqual(dialog.advice.text(), "")          # its size is not known yet
-        self.assertRegex(dialog.run_time.text(), r"Takes about .* for 360 looks\.")
-        dialog.units.setCurrentIndex(dialog.units.findData("meters"))
-        # The box is 1.08 m from corner to corner, so its lobes are 0.4 degrees wide.
-        self.assertRegex(dialog.advice.text(), r"1\.08 m across: at 20 GHz, steps of 1\u00b0 miss peaks")
-        self.assertEqual(button.text(), "Use 0.3\u00b0")
-        for before, after in (("0:359:1", "0:359.7:0.3"), ("", "0:359.7:0.3"), ("0:360:1", "0:359.7:0.3"),
-                              ("-180:179:1", "-180:179.7:0.3"), ("-45:45:1", "-45:45:0.3")):
-            with self.subTest(before):
-                azimuths.setText(before)
-                self.assertTrue(button.isVisible())
-                button.click()
-                self.assertEqual(azimuths.text(), after)
-                self.assertFalse(button.isVisible())
-                self.assertIn("steps of 0.3\u00b0 or finer follow every lobe", dialog.advice.text())
-        # A few single looks are no sweep, and finer steps than needed stay.
-        for text in ("0, 90, 180", "0:10:0.1"):
-            azimuths.setText(text)
-            self.assertFalse(button.isVisible())
-        # A file that is no mesh says so at once.
-        (self.dir / "text.stl").write_text("no mesh")
-        self.choose(dialog, dialog.mesh, self.dir / "text.stl")
-        self.assertIn("The mesh cannot be used. ", dialog.mesh_hint.text())
-        self.assertEqual((button.isVisible(), dialog.run_time.text()), (False, ""))
-
-    def test_the_entries_of_an_estimate_stay_while_the_mesh_is_tried(self):
-        """Looking at them must not slow down the looks whose time is told."""
-        from GRIM_Backend.assembly import body_estimate
-        dialog = self.estimate_dialog()
-        dialog.show()
-        self.addCleanup(dialog.reject)
-        dialog.units.setCurrentIndex(dialog.units.findData("meters"))
-        self.choose(dialog, dialog.mesh, self.dir / "box.stl")
-        dialog.axes["frequencies_ghz"].setText("20")
-        with mock.patch.object(body_estimate, "load_ghost_module") as loaded:
-            for _ in range(3):
-                dialog._advise()
-        loaded.assert_not_called()
-        # One sweep cannot stand for two, nor for what cannot be read.
-        azimuths = dialog.axes["azimuths_deg"]
-        for text in ("0:40:1, 90:130:1", "0:359:1:2", "nose"):
-            with self.subTest(text):
-                azimuths.setText(text)
-                self.assertFalse(dialog.use_step.isVisible())
-        azimuths.setText("0:359:1")
-        self.assertTrue(dialog.use_step.isVisible())
-
-    def test_the_coating_of_another_vehicle_is_not_taken(self):
-        """Two vehicles, each with its own file of the same name beside its body."""
-        panel, bodies = self.panel, []
-        for name, ohms in (("one", 100), ("two", 300)):
-            folder = self.dir / name
-            folder.mkdir()
-            write_stl(folder / "box.stl", box())
-            (folder / "ram.csv").write_text(
-                f"frequency_hz,resistance_ohm,reactance_ohm\n2e9,{ohms},140\n4e9,{ohms},160\n")
-            panel.start_body_estimate(dict(
-                mesh=str(folder / "box.stl"), units="meters", coating=str(folder / "ram.csv"), coated_area="",
-                frequencies_ghz=[3.0], azimuths_deg=[0.0, 90.0], elevations_deg=[0.0],
-                output_grim=str(folder / "body.grim")))
-            self.wait()
-            bodies.append(folder)
-        coating = lambda: self.estimate_dialog().coating.path()
-        self.assertEqual(coating(), str(bodies[1] / "ram.csv"))
-        self.pick(panel.base_picker, bodies[0] / "body.grim")
-        self.pick(panel.surface_picker, bodies[0] / "box.stl")
-        self.assertEqual(coating(), str(bodies[0] / "ram.csv"))
-        # The very file is found by what it holds, also beside the mesh of this one.
-        (bodies[0] / "ram.csv").rename(self.dir / "kept.csv")
-        self.assertEqual(coating(), "ram.csv")
-        # One that was changed since is still that of this body.
-        (bodies[0] / "ram.csv").write_text("frequency_hz,resistance_ohm,reactance_ohm\n3e9,1,2\n")
-        self.assertEqual(coating(), str(bodies[0] / "ram.csv"))
-
-    def test_estimates_a_coated_body(self):
-        panel, coating = self.panel, self.dir / "ram.csv"
-        dialog = self.estimate_dialog()
-        self.assertEqual((dialog.coating.path(), dialog.coating.edit.placeholderText()),
-                         ("", "Blank: bare metal"))
-        dialog.mesh.set_path(str(self.dir / "box.stl"))
-        dialog.mesh.editing_finished.emit()
-        dialog.units.setCurrentIndex(dialog.units.findData("meters"))
-        dialog.axes["frequencies_ghz"].setText("3, 5")
-        dialog.axes["azimuths_deg"].setText("0:330:30")
-        self.assertEqual(dialog.settings()["coating"], "")
-        dialog.coating.set_path(str(coating))
-        for text, wanted in (
-                (None, "The coating file ram.csv was not found"),
-                ("frequency_hz,eps_real\n3e9,4\n", "resistance_ohm"),
-                ("frequency_hz,resistance_ohm,reactance_ohm\n2e9,100,140\n4e9,140,160\n",
-                 "covers 2 to 4 GHz. The estimate needs 3 to 5 GHz")):
-            if text:
-                coating.write_text(text)
-            dialog.accept()
-            self.assertIn(wanted, dialog.error.text())
-            self.assertEqual(dialog.result(), 0)
-        dialog.axes["frequencies_ghz"].setText("3")
-        dialog.accept()
-        self.assertEqual(dialog.result(), 1)
-        panel.start_body_estimate(dialog.settings())
+    def test_another_body_is_replaced_only_after_a_question(self):
+        panel, solved = self.panel, self.solved("pod")
+        self.body_and_mesh()
+        before = panel.base_picker.path(), panel.surface_picker.path()
+        ask = lambda answer: mock.patch.object(QMessageBox, "question", return_value=answer)
+        with ask(QMessageBox.StandardButton.No) as asked:
+            self.assertFalse(panel.use_solved_body(solved))
+        self.assertIn("The body of this vehicle is body.grim. Use pod_po.grim instead?", asked.call_args.args[2])
+        self.assertEqual((panel.base_picker.path(), panel.surface_picker.path()), before)
+        # The mesh of an earlier result may be gone. The one that is chosen stays then.
+        with ask(QMessageBox.StandardButton.Yes):
+            self.assertTrue(panel.use_solved_body(dict(solved, mesh="")))
         self.wait()
-        self.assertIn("Estimated from the mesh box.stl: metal coated as in ram.csv, up to 6 bounces. "
-                      "Not a solver result.", panel.body_response_summary.text())
-        # The next estimate keeps the coating, also after the vehicle is opened again.
-        self.assertEqual(self.estimate_dialog().coating.path(), str(coating))
-        del panel._estimated_with
-        self.assertEqual(self.estimate_dialog().coating.path(), str(coating))
-        coating.unlink()
-        dialog = self.estimate_dialog()
-        self.assertEqual(dialog.coating.path(), "ram.csv")
-        with self.assertRaisesRegex(ValueError, "Choose it again, or clear the field for bare metal"):
-            dialog.settings()
+        self.assertEqual((panel.base_picker.path(), panel.surface_picker.path()), (solved["response"], before[1]))
+        # Solved again under the same name, it needs no question.
+        with ask(QMessageBox.StandardButton.No) as asked:
+            self.assertTrue(panel.use_solved_body(solved))
+        asked.assert_not_called()
 
-    def test_estimates_a_body_coated_in_part(self):
-        panel, coating, area = self.panel, self.dir / "ram.csv", self.dir / "nose.stl"
-        coating.write_text("frequency_hz,resistance_ohm,reactance_ohm\n2e9,100,140\n4e9,140,160\n")
-        body = box()
-        nose = body[np.isclose(body[:, :, 1].min(axis=1), 0.5)]
-        write_stl(area, nose + [0.0, 0.1, 0.0])
-        dialog = self.estimate_dialog()
-        choose = lambda picker, path: self.choose(dialog, picker, path)
-        dialog.show()
-        self.addCleanup(dialog.reject)
-        dialog.units.setCurrentIndex(dialog.units.findData("meters"))
-        choose(dialog.mesh, self.dir / "box.stl")
-        dialog.axes["frequencies_ghz"].setText("3")
-        dialog.axes["azimuths_deg"].setText("0:330:30")
-        # There is only something to ask once there is a coating.
-        self.assertFalse(dialog.coated_area.isVisible() or dialog.area_hint.isVisible())
-        choose(dialog.coating, coating)
-        self.assertTrue(dialog.coated_area.isVisible() and dialog.area_hint.isVisible())
-        self.assertEqual(dialog.coated_area.edit.placeholderText(), "Blank: the whole body")
-        self.assertIn("export that skin as a mesh of its own", dialog.area_hint.text())
-        self.assertEqual(dialog.settings()["coated_area"], "")
-        for path, wanted in ((self.dir / "gone.stl", "gone.stl of the coated area was not found"),
-                             (area, "does not lie on the skin of the body")):
-            choose(dialog.coated_area, path)
-            dialog.accept()
-            self.assertIn(wanted, dialog.error.text())
-            self.assertEqual(dialog.result(), 0)
-        # A new export under the same name counts at once, and is looked at when it is chosen.
-        write_stl(area, nose)
-        os.utime(area, ns=(1, 1))
-        self.assertEqual(dialog.settings()["coated_area"], str(area))
-        choose(dialog.coated_area, area)
-        self.assertEqual(dialog.area_hint.text(), "Covers 5.88% of the skin.")
-        # Without a coating it does not count.
-        choose(dialog.coating, "")
-        self.assertFalse(dialog.coated_area.isVisible())
-        self.assertEqual(dialog.settings()["coated_area"], "")
-        choose(dialog.coating, coating)
-        dialog.accept()
-        self.assertEqual(dialog.result(), 1)
-        panel.start_body_estimate(dialog.settings())
-        self.wait()
-        self.assertIn("Estimated from the mesh box.stl: bare metal, coated as in ram.csv on the area of "
-                      "nose.stl (5.88% of the skin), up to 6 bounces.", panel.body_response_summary.text())
-        # The next estimate starts from both files, also after the vehicle is opened again.
-        for _ in range(2):
-            dialog = self.estimate_dialog()
-            self.assertEqual((dialog.coating.path(), dialog.coated_area.path()), (str(coating), str(area)))
-            panel._estimated_with = {}
-
-    def test_estimates_a_body_with_a_material_for_each_block(self):
-        panel, mesh = self.panel, self.dir / "box.exo"
-        nodes = (CORNERS - 0.5) * [0.4, 1.0, 0.2]       # as box.stl
-        write_exodus(mesh, nodes, [(1, "SHELL4", QUADS[[0, 2, 4]]), (2, "SHELL4", QUADS[[1, 3]]),
-                                   (3, "TRISHELL3", TOP)], ["skin", "ends", "roof"])
-        ram, foam = self.dir / "ram.csv", self.dir / "foam.csv"
-        ram.write_text("frequency_hz,resistance_ohm,reactance_ohm\n2e9,100,140\n4e9,140,160\n")
-        foam.write_text("frequency_hz,resistance_ohm,reactance_ohm\n2e9,60,-200\n2.5e9,60,-200\n")
-        dialog = self.estimate_dialog()
-        dialog.show()
-        self.addCleanup(dialog.reject)
-        dialog.units.setCurrentIndex(dialog.units.findData("meters"))
-        dialog.axes["frequencies_ghz"].setText("3")
-        dialog.axes["azimuths_deg"].setText("0:330:30")
-        self.choose(dialog, dialog.mesh, self.dir / "box.stl")
-        self.assertTrue(dialog.coating.isVisible())
-        self.assertFalse(dialog.blocks.isVisible())
-        # A mesh with blocks brings its table, in place of the one coating.
-        self.choose(dialog, dialog.mesh, mesh)
-        self.assertTrue(dialog.blocks.isVisible() and not dialog.coating.isVisible())
-        table = dialog.blocks
-        self.assertEqual([[table.item(row, column).text() for column in (0, 1)] for row in range(3)],
-                         [["skin", "58.8%"], ["ends", "11.8%"], ["roof", "29.4%"]])
-        offered = lambda row: [table.cellWidget(row, 2).itemText(k)
-                               for k in range(table.cellWidget(row, 2).count())]
-        self.assertEqual(offered(0), ["Metal (PEC)", "Material file\u2026"])
-
-        def material(row, text, answer=""):
-            choice = table.cellWidget(row, 2)
-            choice.setCurrentIndex(choice.findText(text))
-            with mock.patch.object(QFileDialog, "getOpenFileName", return_value=(str(answer), "")):
-                choice.activated.emit(choice.currentIndex())
-            return table.cellWidget(row, 2).currentText()
-
-        self.assertEqual(material(1, "Material file\u2026", foam), "foam.csv")
-        self.assertEqual(material(1, "Material file\u2026"), "foam.csv")     # canceled
-        self.assertEqual(material(2, "Material file\u2026", ram), "ram.csv")
-        self.assertEqual(offered(0), ["Metal (PEC)", "foam.csv", "ram.csv", "Material file\u2026"])
-        dialog.accept()
-        self.assertIn("Block ends: The coating file covers 2 to 2.5 GHz.", dialog.error.text())
-        self.assertEqual(material(1, "ram.csv"), "ram.csv")
-        self.assertFalse(dialog.error.isVisible())
-        self.assertEqual(material(2, "Metal (PEC)"), "Metal (PEC)")
-        dialog.accept()
-        self.assertEqual(dialog.result(), 1)
-        self.assertEqual(dialog.settings()["block_coatings"], {"skin": None, "ends": str(ram), "roof": None})
-        panel.start_body_estimate(dialog.settings())
-        self.wait()
-        self.assertIn("Estimated from the mesh box.exo: bare metal, coated as in ram.csv on ends "
-                      "(11.8% of the skin), up to 6 bounces.", panel.body_response_summary.text())
-        self.assertIn("Ready to build.", self.next_step)
-        self.assertEqual(self.workspace.scene_model.group("feature-assembly/body").geometry.shape, (12, 3, 3))
-        # The next estimate starts from the same materials, also after the vehicle is opened again.
-        for before in (panel._estimated_with, {}):
-            panel._estimated_with = before
-            dialog = self.estimate_dialog()
-            self.assertEqual({name: file for name, file in dialog.blocks.files.items() if file}, {"ends": str(ram)})
-        # Without a look at the materials it does not start, and a lost file is named.
-        self.addCleanup(dialog.reject)
-        with self.assertRaisesRegex(ValueError, "The mesh has blocks. Check the material of each"):
-            dialog.settings()
-        dialog.show()
-        ram.unlink()
-        self.choose(dialog, dialog.mesh, mesh)
-        with self.assertRaisesRegex(ValueError, "ram.csv of block ends was not found"):
-            dialog.settings()
-
-    def test_a_wing_in_the_estimated_mesh_stops_the_build(self):
+    def test_a_wing_in_the_solved_mesh_stops_the_build(self):
         panel = self.panel
         wing = box((0.18, 0.12, 0.016)) + [0.31, -0.035, 0.0]
-        write_stl(self.dir / "winged.stl", np.concatenate([box(), wing]))
-        settings = dict(mesh=str(self.dir / "winged.stl"), units="meters", frequencies_ghz=(1.0, 3.0),
-                        azimuths_deg=tuple(np.arange(0.0, 360.0, 30.0)), elevations_deg=(0.0,),
-                        output_grim=str(self.dir / "winged.grim"))
-        panel.start_body_estimate(settings)
+        self.assertTrue(panel.use_solved_body(self.solved(
+            "winged", np.concatenate([box(), wing]), frequencies_ghz=(1.0, 3.0))))
         self.wait()
-        self.assertIn("2 things to check", panel.status_label.text())
         for said in ("Check: The body is only 3.3 wavelengths long at 1 GHz.",
                      "Check: The azimuth steps of 30\u00b0 are too coarse for this body at 3 GHz."):
             self.assertIn(said, panel.body_response_summary.text())
@@ -1325,40 +1063,6 @@ class PanelGuidance(BuildFiles):
         panel.build_button.click()
         self.wait()
         self.assertTrue(Path(panel.output_picker.path()).exists())
-
-    def test_a_canceled_or_failed_estimate_changes_nothing(self):
-        panel = self.panel
-        coating, area = self.dir / "ram.csv", self.dir / "top.stl"
-        coating.write_text("frequency_hz,resistance_ohm,reactance_ohm\n3e9,120,150\n")
-        write_stl(area, box()[np.isclose(box()[:, :, 2].min(axis=1), 0.1)])
-        settings = dict(mesh=str(self.dir / "box.stl"), units="meters", coating=str(coating),
-                        coated_area=str(area), block_coatings={}, frequencies_ghz=(3.0,),
-                        azimuths_deg=tuple(np.arange(0.0, 360.0, 0.25)), elevations_deg=(0.0, 10.0, 20.0),
-                        output_grim=str(self.dir / "stopped.grim"))
-        panel.start_body_estimate(settings)
-        panel.cancel_operation_button.click()
-        self.wait()
-        self.assertIn("canceled", panel.status_label.text())
-        self.assertEqual(self.estimate_dialog().settings(), settings)
-        (self.dir / "bad.stl").write_text("not a mesh")
-        panel.start_body_estimate(dict(settings, mesh=str(self.dir / "bad.stl")))
-        self.wait()
-        self.assertIn("bad.stl", panel.status_label.text())
-        self.assertEqual((panel.base_picker.path(), panel.surface_picker.path()), ("", ""))
-        self.assertFalse((self.dir / "stopped.grim").exists())
-
-    def test_closing_cancels_an_estimate(self):
-        panel = self.panel
-        panel.start_body_estimate(dict(
-            mesh=str(self.dir / "box.stl"), units="meters", frequencies_ghz=(3.0,),
-            azimuths_deg=tuple(np.arange(0.0, 360.0, 0.25)), elevations_deg=(0.0, 10.0, 20.0),
-            output_grim=str(self.dir / "stopped.grim")))
-        # The main window cancels what it takes for a build, and says so.
-        self.assertEqual(panel.busy_operation(), "build")
-        self.assertFalse(panel.request_close())
-        self.wait()
-        self.assertIn("canceled", panel.status_label.text())
-        self.assertFalse((self.dir / "stopped.grim").exists())
 
     def test_a_line_csv_chosen_again_keeps_its_settings(self):
         """A vehicle from before version 10 states its fade nowhere else."""

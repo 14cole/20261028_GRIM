@@ -4300,8 +4300,8 @@ def prepare_feature_assembly(
         base_payload, estimate, sources.base.name)
     if estimate is not None:
         pre_validation_warnings.append(RecordNote(
-            f"The body response is an estimate from the mesh {estimate.get('mesh')}, not a "
-            f"solver result: {what_is_counted(estimate)}. The vehicle is an estimate too. "
+            f"The body response is a physical-optics estimate from the mesh {estimate.get('mesh')}, "
+            f"not a full-wave result: {what_is_counted(estimate)}. The vehicle is an estimate too. "
             f"{estimate.get('limits', '')}".rstrip()))
     if estimate_unchanged and nose_azimuth is not None and not same_body_angle(
             "axis_az_deg", nose_azimuth, 0.0):
@@ -4340,12 +4340,12 @@ def prepare_feature_assembly(
             pre_validation_warnings.append(
                 f"The body response was estimated from another mesh ({estimate.get('mesh')}) than "
                 f"{Path(sources.surface_path).name}. Parts are placed on the chosen mesh. Choose "
-                "the mesh of the estimate, or estimate the body again.")
+                "the mesh of the estimate, or solve the body again in the PO Solver tab.")
         elif sources.surface_scale != scale_for(estimate["mesh_units"]):
             raise ValueError(
                 f"The body was estimated with its mesh in {estimate['mesh_units']}, but the mesh "
-                f"units are now {request.surface_units}. Use the same units, or estimate the "
-                "body again.")
+                f"units are now {request.surface_units}. Use the same units, or solve the "
+                "body again in the PO Solver tab.")
     elif estimate is not None and wings_selected:
         pre_validation_warnings.append(
             "Choose the mesh that the body was estimated from as its surface mesh. Without it, "
@@ -4541,7 +4541,7 @@ def prepare_feature_assembly(
                 raise ValueError(
                     f"Wing '{name}' is already in the mesh that the body response was estimated "
                     "from, so it would count twice. Untick Use on the wing. To count its 2-D "
-                    "sections instead, estimate the body from a mesh without this wing.")
+                    "sections instead, solve the body from a mesh without this wing in the PO Solver tab.")
 
     assembly_workload = _prepared_assembly_workload(
         grid,

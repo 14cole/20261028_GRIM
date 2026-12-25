@@ -105,7 +105,9 @@ unsaved datasets. **Load → Storage** contains result-storage options and
 storage usage/cleanup; automatic RAM/disk handling remains the default.
 
 The [vehicle assembly guide](ASSEMBLY_WORKFLOW.md) describes building a vehicle
-from a body, wings, points and lines, and saving it as a reusable recipe.
+from a body, wings, points and lines, and saving it as a reusable recipe. The
+[PO solver guide](PO_SOLVER.md) describes computing the response of a body from its
+surface mesh.
 
 ## Installation and launch
 

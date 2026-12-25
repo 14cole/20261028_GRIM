@@ -1,0 +1,160 @@
+# PO solver
+
+The PO Solver tab computes the radar cross section of a whole body from its surface mesh, by
+physical optics (PO). A small body takes seconds, a large one with many looks hours. The
+result is an estimate, not a full-wave solution: the table under [Accuracy](#accuracy) says how
+close it comes.
+
+1. **Body**: choose the surface mesh and its units. The view shows its shape.
+2. **Material**: bare metal, one coating, or a material for each block of the mesh.
+3. **Radar looks**: enter the frequencies, azimuths and elevations.
+4. **Result file**: choose where to save.
+5. Press **Solve**. The bar shows the time that is left, and **Cancel** changes no file.
+
+The result opens beside the entries: VV and HH in dBsm along azimuth, elevation or frequency.
+Rest the pointer on the plot to read the levels of a look. Things to check, such as a mesh that
+is too coarse for the highest frequency, stand under the plot.
+
+| Button | What it does |
+| --- | --- |
+| **Show in Plotting** | Loads the result as a dataset, beside your measurements and other solvers |
+| **Use as the body in Assembly** | Gives Assembly the response, the mesh and its units, to add wings, points and lines |
+| **Open result…** | Shows a saved result again, and fills in what it was solved with |
+
+The nose is at azimuth 0 and the left side at 90. The file holds VV, HH and VH with their phase,
+and is an ordinary `.grim` response. It says that it was solved from a mesh, with which
+materials.
+
+## What it counts
+
+It counts what the metal skin reflects, what bounces between its surfaces, such as wing
+and fuselage, which parts of the body hide others, and sharp edges. An edge is where the
+skin turns by more than 30 degrees, or by more than 10 where it does not go on turning
+beside it. Up to six bounces are followed.
+
+These are left out, so the real return is higher where they matter:
+
+- Grooves and gaps narrower than about a wavelength. Add those as line features in
+  Assembly, which use their own 2-D solution.
+- Waves that creep or travel along the skin. They matter for bodies shorter than about
+  5 wavelengths, and near the nose and tail of slender, pointed ones, where they are most
+  of the return. Do not judge the nose-on level of such a body by this solver. A coating
+  that absorbs little holds such a wave too: nose-on looks came out 4 to 25 dB low. The tab
+  says so when your coating does.
+- Anything without metal behind it, such as a radome that the radar looks through.
+
+## The mesh
+
+It can be an STL file, a facet file (`.facet`, `.fac`) or an Exodus file (`.exo`, `.e`, `.g`,
+`.gen`), in CAD axes: +x right, +y nose, +z up.
+
+It must be the whole outer skin, closed, and fine enough that flat triangles
+follow the curved skin. The tab says up to which frequency it is, and whether it has
+holes. A fin without thickness needs both of its sides drawn.
+Solids that stand on each other or are mirrored halves may share a face: what lies inside
+the body is left out. Both must have the same triangles there, as in a mesh of joined
+solids. Join parts that overlap in a flat outer face into one solid before the export: skin
+that lies in one plane twice counts twice, up to 6 dB for that face.
+
+Pieces that are drawn inside out, such as a mirrored wing in a CAD export, are turned the right
+way. Only a mesh with holes cannot tell which side is out: for one that faces inward, tick **Flip
+mesh normals**, which appears for such a mesh.
+
+Leave out a wing that you want to add in Assembly from its 2-D sections. In both it would count
+twice.
+
+## Material
+
+**Coating** takes the surface impedance of a coating on metal, the nominal IBC file that
+FREDDY exports for a material stack. GHOST reads the same file. Leave it blank for bare
+metal. The mesh is the outer side of the coating, not the metal under it. The file must cover
+the frequencies that you solve. The same impedance counts at every angle, as in GHOST;
+FREDDY's **Check GHOST coating approximation** says how much that changes your stack.
+
+**Coated area** appears once you choose a coating. Leave it blank to coat the whole body. To
+coat a part of it, such as the nose or the leading edges:
+
+1. Split the skin along the border of that part in CAD.
+2. Export the body's mesh.
+3. Export the coated skin alone as a second mesh, in the same units and at the same place. If
+   several places have the coating, put them all into this one file.
+
+The rest of the body is bare metal. The tab says how much of the skin the area covers, so
+that a wrong file shows at once. It also warns when the border crosses triangles of the
+body's mesh: only whole triangles are coated, so step 1 matters most on large flat faces.
+
+### A material for each block
+
+When the mesh holds two blocks or more, a table takes the place of these two rows. It lists
+each block with its share of the skin. Choose the material of each: **Metal (PEC)**, or
+**Material file…** for the impedance file of its coating. A file that you chose for one block is
+offered for the others. The view shows each material in its own color, and outlines the block
+whose row you click.
+
+### Export from Coreform Cubit
+
+1. Imprint and merge the geometry, so that the mesh has no gaps where blocks meet, and mesh
+   the outer surfaces with triangles or quads.
+2. Put the outer surfaces of each material into a block of their own, and name the block:
+   `block 1 add surface 1 to 6`, then `block 1 name "nose"`. Once there is a block, Cubit
+   exports only what is in one, so every outer surface needs a block. Keep the element types
+   that Cubit chooses. With the types `TRI` and `QUAD` it writes a flat mesh without heights.
+3. Give the command `set exodus netcdf4 off`, then `export mesh "body.exo" overwrite`. A file
+   in Cubit's other form, which is HDF5, opens too once the Python package `h5py` is installed.
+   GRIM shows the command if a file needs it.
+4. Choose the units in GRIM. The file does not hold them.
+
+Cubit writes a block that has both triangles and quads as two blocks. Give both the same
+material.
+
+Blocks of solid elements work as well: their outer sides are the skin. A surface block on a
+solid gives that skin its material, and surfaces between two solids do not count. The solver
+does not look inside a solid: a block of radome or foam is metal behind its impedance too. Side
+sets, node sets and results in the file are not read. The facet files that Cubit exports hold no
+blocks. A facet file of the kind that starts with a title and lists a material number for each
+facet does, and its material numbers become the blocks.
+
+## Radar looks
+
+The tab reads the mesh while you fill in the rest, and helps with two things:
+
+- **How fine the azimuth steps must be.** A wide body at a high frequency has narrow
+  lobes: at 3 GHz, one 6 m across needs steps of 0.4°. Coarser steps miss peaks, and from
+  about one and a half times the width of a lobe, averages over angle go wrong too, by
+  several dB. **Use 0.4°** enters the step and keeps your range. If you solve with steps
+  that are too coarse, the result says so. A few single looks need no step. With this
+  step averages are right, but the highest peak can still read up to 4 dB low, when it lies
+  between two looks. Half the step brings that to 1 dB.
+- **How long it takes.** It tries some looks on your computer, level with bare metal. For
+  such a run its time is usually good to a fifth. Looks from above or below can take
+  twice as long, and a coating with many frequencies up to five times. Following the
+  bounces takes most of it. Wings that are drawn as long thin triangles from root to tip
+  take 5 to 16 times as long as the same skin in short triangles. While it solves,
+  the bar shows the time that is left.
+
+## Accuracy
+
+Against exact solutions of bare metal bodies the average level differs by:
+
+| Look | Average difference |
+| --- | --- |
+| Round body: side and flat tail | Up to about 0.5 dB |
+| Round body: between nose and side | Up to about 1.5 dB |
+| Round body: between side and tail | Up to about 2.5 dB |
+| Round body: within 30 degrees of a conical nose | Up to about 2 dB |
+| Round body: within 30 degrees of a pointed, curved nose | 3 to 10 dB too low |
+| The same, body pointed at both ends | Up to 30 dB too low |
+| Into a corner, such as wing and fuselage | Up to about 4 dB |
+| Into a hollow tail, 2 to 4 wavelengths wide and about as deep | Up to about 5 dB |
+| Into a duct 2.5 to 5 times as deep as wide | 4 to 13 dB too low |
+
+Single looks differ more, above all in the dips between peaks. The cross-polarized
+return (VH, HV) of a small aircraft shape came out 5 to 15 dB low, so do not rely on it.
+
+Against exact solutions of coated round bodies the average level differs by up to about 1 dB
+at every look, corners included, and by up to about 4 dB into a hollow tail. Near the nose
+and tail of pointed bodies it came out up to 11 dB too low, as for bare metal. A real absorber
+layer 1.6 mm thick on a body 12 cm wide also came out within 1 dB, and one 6 mm thick within
+about 3 dB. Bare metal would have read 4 to 21 dB too high. Round bodies with a coating on a
+part only came out within about 1 dB, and within 30 degrees of the nose within about 4 dB. With
+two or three coatings on one body the differences were the same.
