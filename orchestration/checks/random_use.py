@@ -34,6 +34,10 @@ from PySide6.QtTest import QTest
 from shiboken6 import isValid
 from GRIM_Backend.datasets.grid import RcsGrid
 
+if only.startswith('PO'):               # what a person does there, from the reviews of that tab
+    sys.path.append(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'reviews', 'UPD-073'))
+    import hand
+
 UNITS = dict(azimuth='deg', elevation='deg', frequency='GHz')
 NEVER = ('quit', 'exit', 'close grim')
 app = p.app()
@@ -328,8 +332,22 @@ def key(root):
     QTest.keyClick(app.focusWidget() or w, keys)
 
 
+def solve(root):
+    """Only on the PO Solver tab: a mesh and looks that are right, then Solve. The random texts alone hardly ever lead to a run."""
+    page, mesh = w.po_solver.workspace, rng.choice([x for x in data if x.name in ('box.stl', 'long box.stl', 'blocks.exo')])
+    note(f'solve: {mesh.name}')
+    for key, texts in (('frequencies_ghz', ('3', '2, 4')), ('azimuths_deg', ('0:360:30', '0, 90, 180', '0:90:5')), ('elevations_deg', ('0', '-20, 0, 20'))):
+        hand.enter(page, key, rng.choice(texts))
+    hand.drop(page, mesh)
+    for _ in range(rng.choice([1, 20, 60])):
+        settle(1)
+    if page.solve_button.isEnabled():
+        QTest.mouseClick(page.solve_button, QtCore.Qt.MouseButton.LeftButton)
+
+
 def act(root):
-    rng.choices((press, pick, rows, number, words, plot, tab, drop, key), (30, 12, 26, 8, 8 if not only else 16, 10, 4 if root is w and not only else 0, 2 if root is w else 0, 3))[0](root)
+    rng.choices((press, pick, rows, number, words, plot, tab, drop, key, solve), (
+        30, 12, 26, 8, 8 if not only else 16, 10, 4 if root is w and not only else 0, 2 if root is w else 0, 3, 12 if root is w and only.startswith('PO') else 0))[0](root)
 
 
 main_tabs = w.main_tabs

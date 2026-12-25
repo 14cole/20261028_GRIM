@@ -1,44 +1,16 @@
 {
  "suite": {
-  "include": [
-   {
-    "version": "UPD-074,UPD-073",
-    "part": "tests"
-   },
-   {
-    "version": "UPD-074,UPD-073",
-    "part": "probes"
-   }
-  ]
+  "include": []
  },
  "ghost": {
-  "version": [
-   "UPD-074,UPD-073"
-  ]
+  "version": []
  },
  "random": {
-  "version": [
-   "UPD-074,UPD-073"
-  ],
-  "seed": [
-   731
-  ]
+  "version": []
  },
  "scripts": [
   {
-   "version": "UPD-073",
-   "script": "UPD-073/all_parts.py"
-  },
-  {
-   "version": "UPD-073",
-   "script": "UPD-073/all_parts_150.py"
-  },
-  {
-   "version": "UPD-073",
-   "script": "UPD-063/on_windows.py"
-  },
-  {
-   "version": "UPD-073",
+   "version": "main",
    "script": "UPD-073/random_tab.py"
   }
  ]
