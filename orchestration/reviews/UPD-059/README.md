@@ -7,7 +7,7 @@ State: **all five points are corrected in `db054051`**, and the smaller ones too
 | On `db054051` | Result |
 |---|---|
 | `area_cases.py` | All right: pieces drawn the other way, coarse areas, fins of 1.5 mm and ducts with a thin wall. What lies off the skin is named with its square meters |
-| `part_coated.py` | 24 prisms: largest error 0.7 dB, middle one 0.1 dB. The same on Windows |
+| `part_coated.py` | 24 prisms: largest error 0.7 dB, middle one 0.1 dB; on Windows 0.8 and 0.1 dB |
 | `nose_on.py` | No jump at exactly 0 degrees any more. Levels exactly along a face went down by 3 to 6 dB, to those beside it |
 | `coated_nose.py` | With a coated nose and bare metal behind it still up to 8.7 dB too high in VV within 4 degrees of the nose, HH within 1.4 dB. The tab, the result and the guide say "too high" now |
 

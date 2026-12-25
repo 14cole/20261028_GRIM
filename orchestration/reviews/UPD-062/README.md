@@ -2,7 +2,24 @@
 
 Commit `4dc6ec60` of the Plotting session, one commit on top of `main` `8622e73d`. It settles the two display faults that the Windows session saw (`../windows_two_points`).
 
-**State: right for the user. Two small corrections are needed before the merge, both tried in `tried_fixes.diff`.**
+**State: both points below are corrected in `d9440575`, and a third one that the session found itself.** The tests now bring their own letters, titles get smaller ones when the window is too narrow, also the title above several ISAR panels, and a name with a single `$` no longer stops a plot, as it would have with my patch.
+
+The third: the picture that the PPT tab takes of a plot had the small letters of a low window. Now it is the same from every window (`report_pictures.py`, on `d9440575`: 16 of 16 plots right; on `4dc6ec60` RF Compare, CDF and Range-Freq were not). All of them but Range-Freq are also the same as on `main`. Range-Freq fills its picture now, as the other plots do.
+
+`same_again.py` draws every plot six more times in 234 windows: nothing moves, so nothing trembles while the mouse is over a plot.
+
+Checked together with UPD-064 on top of `main` `8622e73d` (tree `71477c25`):
+
+| Check | Result |
+|---|---|
+| All tests and probes on Linux | 70 of 70 files, 668 tests; 2,327 recorded results identical, 2 the same to rounding, none changed. In a low RF Compare the lower label now reads "Diff. (dB)" |
+| All tests and probes on Windows | 56 of 56 and 14 of 14 files; 13,635 actions by lot without an error |
+| `any_size.py` | 180 looks on Linux, 150 with real Windows windows at 100 percent, 30 at 150 percent: all right |
+| `title_widths.py`, 234 widths | no title reaches out of the picture any more (27 did on `main`). What it still reports is the older point at the end of this page |
+| `low_window.py` at 100 and 150 percent | all right on Linux and Windows |
+| `test_plot_window` with real Windows windows | 38 of 38 at 100 percent. At 150 percent two tests want a window larger than that runner's screen of 1280 x 693 |
+
+The rest of this page is the review of `4dc6ec60`.
 
 ## What was checked
 
@@ -17,7 +34,7 @@ Commit `4dc6ec60` of the Plotting session, one commit on top of `main` `8622e73d
 
 I looked at pictures of six plots at 1280 x 673 and 1280 x 600: whole and readable, with a scroll bar where the controls need more room.
 
-## What has to change
+## What had to change
 
 1. **The new test fails on Windows.** 18 parts of `LowWindow` want a window 1280 wide and find 1492 or 1658. Without a screen ("offscreen") Windows gives Qt no fonts, every letter is a wide box, and the controls need more room. The window itself is right. The same happens here with an empty font folder (`FONTCONFIG_FILE`). In the patch the tests load the DejaVu Sans that
    Matplotlib brings along when the letters i and W are equally wide.

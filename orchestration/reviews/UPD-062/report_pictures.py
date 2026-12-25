@@ -33,10 +33,12 @@ def picture(tab):
             break
         except ValueError:
             settle(window, .1)
-    window.plot_canvas.draw()
+    for _ in range(3):                                      # after a change of size the letters settle with the second drawing
+        window.plot_canvas.draw()
     before = np.asarray(window.plot_canvas.buffer_rgba()).copy()
     image = imread(io.BytesIO(PlotFigureSource(window).capture(tab)[1].image_png))
-    window.plot_canvas.draw()
+    for _ in range(3):
+        window.plot_canvas.draw()
     after = np.asarray(window.plot_canvas.buffer_rgba())
     return image, before.shape == after.shape and 100 * np.mean(np.abs(before.astype(int) - after).max(axis=2) > 8)
 

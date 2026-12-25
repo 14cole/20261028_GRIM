@@ -30,7 +30,7 @@ Smaller:
 | `tab_use.py CHECKOUT [says,looks,area,open,time]` | What the tab says about steps and time, ranges and the button for the step, new exports, Open result… and solving again, the told time | Right, but for the empty file. The told time is 0.7 to 1.3 times the real one |
 | `on_windows.py`, `on_windows_150.py` | The same with real windows on 1920 x 1080, at 100 and 150 percent, and the tests of the tab and of Assembly | Right, but for the points above (`db054051`) |
 
-With `tried_view.diff` the tests of the tab and of the mesh pass; three of them follow the new names of the groups in the view.
+With `tried_view.diff` the tests of the tab and of the mesh pass; five places in two test files follow the new names of the groups in the view.
 
 What the independent review also tried without finding a fault: blocks in another order, thin fins with a material on each side, plots of direct results, frequency and angle sweeps, handing over a body in inches, with blocks, coated and with flipped normals, three vehicles saved before this update, closing the tab while it reads, and 870 random actions.
 

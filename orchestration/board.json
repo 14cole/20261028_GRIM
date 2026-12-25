@@ -3,8 +3,8 @@
   "owner": "14cole",
   "issue": 81,
   "orchestrator": "session_01YC27BySNZF5STHbhBWsmgS",
-  "updated": "2026-12-25 03:11 UTC",
-  "published": "8135d5c48a4a7f7e15eb4da107491a763aa9670e30ce73ef715221a7a967ff1a",
+  "updated": "2026-12-25 03:40 UTC",
+  "published": "4953064ca2f0e6e47cc62e5a829c5cd15fbe484b064abd9e6aac80ec6b28f977",
   "main": {
     "sha": "8622e73db8e0a9a01149adeec1b0f1b1a09afe29",
     "checks": "All tests pass on it, on Windows and Linux, and real PowerPoint exports look right. Two older faults are fixed: the window can no longer **freeze or crash** when a background job ends ([cause, proof and fix](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/window_freeze/README.md)), and the PPT tab no longer closes a template that is **open in PowerPoint**, which lost its unsaved changes ([details](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/open_template/README.md)). Azimuth vs. Downrange now draws GHOST 2-D files with the same range direction as all other data, so **older pictures of these files look mirrored**. Pan now follows the mouse, and in low windows, such as 1920 x 1080 at 150 percent, axis labels and the last row of Assembly's parts list stay visible. GHOST 2-D now gives a result for metal bodies that are **coated all around with a lossy absorber**, which it used to refuse as soon as they were a few wavelengths large ([review](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/UPD-047/README.md)). ISAR now opens at the area that the samples support, VH and HV are right when files store V in opposite directions, an ISAR image that comes late no longer replaces a newer plot, and no step of the plot slider is lost ([details](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/plotting_three_points/README.md)). Next to **sharp corners and open ends** GHOST 2-D now uses a finer mesh with about the same number of unknowns, so its results change slightly, by up to 0.4 percent of the peak in the examples, toward the converged solution ([review](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/UPD-032/README.md))."
@@ -902,8 +902,8 @@
       "title": "Plotting, ISAR: plots stay whole in a low window and still while they are panned",
       "branch": "claude/great-wozniak-0th2pz",
       "sha": "d94405750d965f3a87774814e5dd3111b4782bc6",
-      "state": "In review",
-      "next": "Revised; tests on Linux and Windows are running",
+      "state": "Approved",
+      "next": "Tested on Linux and Windows; being merged.",
       "comment": 8054778964,
       "base": "8622e73db8e0a9a01149adeec1b0f1b1a09afe29"
     },
@@ -926,8 +926,8 @@
       "title": "GHOST: the list of Linux libraries names the commit they come from",
       "branch": "claude/elegant-johnson-glw64q",
       "sha": "b9c3d7e2e016b9e222d101f439797f07eeea97d4",
-      "state": "In review",
-      "next": "One line in a list; the checksums are being compared",
+      "state": "Approved",
+      "next": "Checksums confirmed; being merged with UPD-062.",
       "comment": 8054380239,
       "base": "8622e73db8e0a9a01149adeec1b0f1b1a09afe29"
     },
