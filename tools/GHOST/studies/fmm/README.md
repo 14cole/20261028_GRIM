@@ -1,0 +1,34 @@
+# Fast multipole operator against Dense
+
+The FMM (`ghost_backend/fmm`) is the operator that Compressed uses from 1,024 unknowns. Automatic takes Dense below 6,000 unknowns and the FMM from there. This page holds the measurements behind that limit. How the FMM works is in [NUMERICAL_METHODS.md](../../NUMERICAL_METHODS.md#fast-multipole-operator).
+
+## Whole solves
+
+Each row is a certified run as GHOST's window makes it: quadratic elements, a check with cubic ones, both polarizations, 720 angles. The computer has four cores and 16 GB, runs Linux and did nothing else. Memory is what the solve adds to the peak of its process. The last three columns compare the FMM with Dense: time and memory as fractions of what Dense takes, and the difference of the complex fields relative to the largest one.
+
+| Body | Unknowns | Dense | Compressed without the FMM | FMM | Time | Memory | Difference |
+|---|---|---|---|---|---|---|---|
+| metal body, 10 GHz | 3,564 | 16 s, 835 MiB | 33 s, 486 MiB | **20 s, 378 MiB** | 1.24 | 0.45 | 1e-12 |
+| coated airfoil, 3 GHz | 4,126 | 18 s, 928 MiB | 36 s, 436 MiB | **22 s, 446 MiB** | 1.19 | 0.48 | 6e-13 |
+| metal body, 14 GHz | 4,632 | 24 s, 1,291 MiB | 49 s, 634 MiB | **33 s, 505 MiB** | 1.36 | 0.39 | 1e-12 |
+| coated airfoil, 4 GHz | 5,146 | 26 s, 1,332 MiB | 46 s, 526 MiB | **29 s, 502 MiB** | 1.13 | 0.38 | 9e-13 |
+| metal body, 16 GHz | 5,160 | 29 s, 1,567 MiB | 58 s, 744 MiB | **34 s, 553 MiB** | 1.17 | 0.35 | 1e-12 |
+| metal duct, 12 GHz | 5,646 | 33 s, 1,805 MiB | 55 s, 754 MiB | **34 s, 525 MiB** | 1.05 | 0.29 | 2e-11 |
+| dielectric body, 8 GHz | 6,360 | 36 s, 1,543 MiB | 68 s, 941 MiB | **32 s, 578 MiB** | 0.89 | 0.37 | 4e-12 |
+| metal body, 32 GHz | 8,712 | 81 s, 4,087 MiB | 159 s, 1,714 MiB | **76 s, 1,154 MiB** | 0.94 | 0.28 | 7e-13 |
+| coated airfoil, 8 GHz | 9,088 | 64 s, 3,711 MiB | 93 s, 988 MiB | **53 s, 829 MiB** | 0.83 | 0.22 | 7e-13 |
+| dielectric body, 16 GHz | 10,620 | 106 s, 4,005 MiB | 169 s, 1,747 MiB | **70 s, 1,171 MiB** | 0.66 | 0.29 | 3e-12 |
+| metal duct, 32 GHz | 14,844 | 279 s, 10,976 MiB | 317 s, 2,792 MiB | **102 s, 1,239 MiB** | 0.37 | 0.11 | 6e-06, see below |
+
+- **From about 6,000 unknowns the FMM is faster and needs less memory.** The advantage grows with size.
+- Below that, the FMM takes up to 36 % longer than Dense but less than half the memory. Someone who is short of memory can choose Compressed there.
+- Compressed is faster with the FMM than without it at every size measured.
+- **The 6e-6 of the largest duct is not an error of the FMM.** The duct is symmetric, so mirror-image panels have equal indicators except for rounding, and GHOST's adaptive refinement then picks one of them. Dense and the FMM picked different ones. With the same panels they agree to 4e-11, which is the accuracy of GHOST's quadratic and cubic coefficients.
+
+Without the compiled libraries, or with `GHOST_2D_FMM=0`, Compressed works as before, and Automatic keeps Dense up to 10,000 unknowns.
+
+## Repeat it
+
+From `tools/GHOST`, on an idle computer (about half an hour):
+
+    python studies/fmm/compare.py

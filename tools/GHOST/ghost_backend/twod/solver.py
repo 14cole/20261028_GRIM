@@ -881,10 +881,10 @@ def _report_compression_checks(metadata):
     """Expose checked rows and performance changes outside the numerical gate."""
     for factor in metadata['compressed_factors']:
         operator = factor.get('compressed', {})
-        reason = operator.get('hmatrix_fallback')
-        if reason:
-            note = 'Tiled compression selected after hierarchical assessment. ' + str(reason)
-            if note not in metadata['information']:
+        for key, change in (('fmm_fallback', 'The hierarchical matrix took over from the FMM. '),
+                            ('hmatrix_fallback', 'Tiled compression selected after hierarchical assessment. ')):
+            note = change + str(operator.get(key))
+            if operator.get(key) and note not in metadata['information']:
                 metadata['information'].append(note)
         if operator.get('operator') == 'hmatrix':
             factor['backward_error_scope'] = 'retained operator and exact sample rows'
