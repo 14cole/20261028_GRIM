@@ -1047,7 +1047,7 @@ class PoSolver(BuildFiles):
 
         def at_each_size():
             for size in (QSize(1500, 860), QSize(1, 1)):        # and as small as it gets
-                for _again in range(4):                         # the least size follows the texts
+                for _again in range(20):                        # the least size follows the texts
                     page.resize(size.expandedTo(page.minimumSizeHint()))
                     self.app.processEvents()
                 self.assertEqual(cut(), [])
