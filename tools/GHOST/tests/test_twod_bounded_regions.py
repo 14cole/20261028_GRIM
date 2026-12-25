@@ -1,4 +1,4 @@
-"""Second solve of radomes and layered bodies with the reversed potential in their bounded regions."""
+"""Radomes and layered bodies have the reversed potential in their bounded regions."""
 import os
 from pathlib import Path
 import sys
@@ -10,7 +10,6 @@ import numpy as np
 
 from ghost_backend.execution.errors import ConditionLimitError
 from ghost_backend.execution.options import execution_scope
-from ghost_backend.runs.quality import solver_report_text
 from ghost_backend.runs.setup import DEFAULT_QUALITY
 from ghost_backend.twod.formulations.combined_regions import couplings
 from ghost_backend.twod.solver import solve_monostatic_rcs_2d, solve_monostatic_rcs_2d_certified
@@ -29,22 +28,16 @@ FREQUENCY = 3*series.C0/(2*np.pi*HOLE)
 
 def solve(layers, core, f, mode='', certified=False, sides=128, density=12, limit=1e6, **options):
     settings = dict(dict(basis_order=1, assembly_threads=1, blas_threads=1, mesh_strategy='global', factorization='dense'), **options)
-    messages = []
     with patch.dict(os.environ, {FLAG: mode}), execution_scope(settings, limit_blas=True):
         result = (solve_monostatic_rcs_2d_certified if certified else solve_monostatic_rcs_2d)(
             campaign.drawing(layers, core, sides, density), [f], ANGLES, geometry_units='meters', material_base_dir='.',
-            progress_callback=lambda done, total, message: messages.append(message),
             quality_thresholds=dict(DEFAULT_QUALITY, condition_est_max=limit),
             **({} if certified else dict(compute_condition_number=True, strict_quality_gate=True)))
     if certified:
         fields = campaign.amplitudes(result)
     else:
         fields = np.array([complex(r['rcs_amp_real'], r['rcs_amp_imag']) for r in result['samples']]).reshape(-1, 2).T
-    return fields, result['metadata'], messages
-
-
-def standard_only():
-    return patch('ghost_backend.twod.coating_retry.solve_with_retry', lambda solve, progress=None: solve())
+    return fields, result['metadata']
 
 
 def layout(**changes):
@@ -69,71 +62,66 @@ class SignTests(unittest.TestCase):
             return {key: value*1j*data['region_props'][key[1]]['k'] for key, value in couplings(shape, data).items()}
 
     def test_only_bounded_regions_change_and_all_their_contours(self):
-        usual, turned = self.signs('standard', layout(), mesh()), self.signs('reversed', data := layout(), mesh())
+        usual, turned = self.signs('standard', layout(), mesh()), self.signs('automatic', data := layout(), mesh())
         self.assertEqual(set(usual), {(1, 0), (1, 1), (2, 1), (0, 2), (2, 2)})
         for key in usual:
             self.assertAlmostEqual(turned[key], usual[key] if key[1] == 0 else -usual[key])
         self.assertTrue(data['reversed_potential'])
+        self.assertEqual(turned, self.signs('reversed', layout(), mesh()))
 
-    def test_which_bodies_get_a_second_solve(self):
-        def second(data, shape):
-            self.signs('standard', data, shape)
-            return data.get('second_potential')
-        self.assertEqual(second(layout(), mesh()), 'reversed')
-        self.assertEqual(second(layout(k=2., eps=4.), mesh()), 'reversed')
+    def test_which_bodies_have_it(self):
+        self.signs('automatic', data := layout(k=2., eps=4.), mesh())
+        self.assertTrue(data['reversed_potential'])
         # gain, a plasma, an open contour: some region would stay without its uniqueness
-        for changes in (dict(k=4+.1j, eps=4+.1j), dict(k=-2j, eps=-4.), dict(mu=-1.), dict(k=complex(np.nan, 0))):
-            with self.subTest(changes=changes):
-                self.assertIsNone(second(layout(**changes), mesh()))
-                turned = self.signs('reversed', data := layout(**changes), mesh())
-                self.assertNotIn('reversed_potential', data)
-                np.testing.assert_equal(turned, self.signs('standard', layout(**changes), mesh()))
-        self.assertIsNone(second(layout(), mesh(open_contour=True)))
-        for mode in ('core', 'absorbing', 'reversed'):
+        cases = [(dict(k=4+.1j, eps=4+.1j), False), (dict(k=-2j, eps=-4.), False), (dict(mu=-1.), False),
+                 (dict(k=complex(np.nan, 0)), False), ({}, True)]
+        for changes, gap in cases:
+            usual = self.signs('standard', layout(**changes), mesh(gap))
+            for mode in ('automatic', 'reversed'):
+                with self.subTest(changes=changes, gap=gap, mode=mode):
+                    np.testing.assert_equal(self.signs(mode, data := layout(**changes), mesh(gap)), usual)
+                    self.assertNotIn('reversed_potential', data)
+        for mode in ('standard', 'core', 'absorbing'):
             self.signs(mode, data := layout(), mesh())
-            self.assertNotIn('second_potential', data)
+            self.assertNotIn('reversed_potential', data)
+
+    def test_a_lossy_coating_on_metal_keeps_its_potential(self):
+        def coated():
+            return dict(ifaces=[dict(r_m=-1, r_p=1, robin_alpha_elements=np.zeros(9), eids=range(3)), dict(r_m=1, r_p=0, eids=range(3, 6))],
+                        region_ifaces={0: [1], 1: [0, 1]}, region_props={i: layout()['region_props'][i] for i in (0, 1)})
+        self.assertEqual(self.signs('automatic', data := coated(), mesh()), self.signs('standard', coated(), mesh()))
+        self.assertNotIn('reversed_potential', data)
+        self.assertTrue(data['core_potential_available'])
 
 
-class SecondSolveTests(unittest.TestCase):
-    def test_false_resonance_in_a_hole_is_refused_and_solved_again(self):
-        with standard_only(), self.assertRaisesRegex(ConditionLimitError, 'condition_est_max'):
-            solve(RING, CORE, FREQUENCY)
-        values, info, messages = solve(RING, CORE, FREQUENCY)
+class ReversedPotentialTests(unittest.TestCase):
+    def test_right_beside_a_false_resonance_in_a_hole(self):
+        with self.assertRaisesRegex(ConditionLimitError, 'condition_est_max'):
+            solve(RING, CORE, FREQUENCY, 'standard')
+        values, info = solve(RING, CORE, FREQUENCY)
         self.assertLess(series.error(values, RING, CORE, FREQUENCY).max(), 1e-3)
         self.assertLess(info['condition_est_max'], 1e5)
         self.assertTrue(info['reversed_potential_used'])
-        self.assertIn('condition_est_max', info['reversed_potential_retry'])
-        self.assertEqual(sum('reversed potential' in m for m in messages), 1)
-        self.assertIn('no false resonance', solver_report_text(info))
-        explicit, meta, _ = solve(RING, CORE, FREQUENCY, 'reversed')
-        np.testing.assert_array_equal(values, explicit)
-        self.assertNotIn('reversed_potential_retry', meta)
+        self.assertNotIn('core_coating_retry', info)
+        np.testing.assert_array_equal(values, solve(RING, CORE, FREQUENCY, 'reversed')[0])
         with patch.dict(os.environ, {'GHOST_HMATRIX_MIN_UNKNOWNS': '1'}):
-            compressed, meta, _ = solve(RING, CORE, FREQUENCY, factorization='compressed')
-        self.assertIn('reversed_potential_retry', meta)
+            compressed, meta = solve(RING, CORE, FREQUENCY, factorization='compressed')
+        self.assertTrue(meta['reversed_potential_used'])
         np.testing.assert_allclose(compressed, values, atol=1e-8*abs(values).max(), rtol=0)
 
-    def test_a_result_of_the_usual_potential_stays(self):
-        layers, f = [(.05, 3.2-.03j, 1), (.045, 1, 1)], 3.
-        with standard_only():
-            before, _, _ = solve(layers, .02, f)
-        after, info, _ = solve(layers, .02, f)
-        np.testing.assert_array_equal(before, after)
-        self.assertNotIn('reversed_potential_used', info)
-
-    def test_adaptive_run_changes_the_potential_after_the_first_refused_mesh(self):
-        layers, core, f = [(.06, 3.2-.03j, 1), (.0516, 1.1, 1)], .02, 10.
-        options = dict(certified=True, mesh_strategy='adaptive', sides=52, density=20)
-        with standard_only():
-            usual, info, _ = solve(layers, core, f, limit=1e12, **options)
-        limit = info['condition_est_max']/2
-        values, info, messages = solve(layers, core, f, limit=limit, **options)
-        self.assertTrue(info['mesh_convergence_certified'])
-        self.assertTrue(info['adaptive_mesh']['used'])
-        self.assertLess(info['condition_est_max'], limit)
-        self.assertLess(abs(values-usual).max(), 1e-3*abs(usual).max())
-        turned = next(i for i, m in enumerate(messages) if 'reversed potential' in m)
-        self.assertEqual([m for m in messages[:turned] if m.startswith('Adaptive')], ['Adaptive mesh: quadratic candidate'])
+    def test_certified_runs_record_it(self):
+        radome, core, f = [(.06, 3.2-.03j, 1), (.0516, 1.1, 1)], .02, 5.
+        for strategy in ('global', 'adaptive'):
+            with self.subTest(strategy=strategy):
+                fields = {}
+                for mode, field in (('', True), ('reversed', True), ('standard', None)):
+                    fields[mode], info = solve(radome, core, f, mode, certified=True, mesh_strategy=strategy, sides=52, density=20)
+                    self.assertTrue(info['mesh_convergence_certified'])
+                    self.assertEqual(info.get('reversed_potential_used'), field)
+                np.testing.assert_array_equal(fields[''], fields['reversed'])
+                self.assertLess(abs(fields['']-fields['standard']).max(), 2e-2*abs(fields['']).max())
+        # one lossy dielectric has no bounded region beside another one
+        self.assertNotIn('reversed_potential_used', solve([(.05, 3-.3j, 1)], 0., f)[1])
 
     def test_a_real_resonance_stays_refused(self):
         # A whispering-gallery mode of a lossless ring around metal. 1/condition falls to zero
@@ -145,12 +133,11 @@ class SecondSolveTests(unittest.TestCase):
         def inverse(at):
             """1/condition of the standard and of the reversed potential."""
             found = []
-            with standard_only():
-                for mode in ('standard', 'reversed'):
-                    try:
-                        found.append(1/solve(layers, core, at, mode, sides=96)[1]['condition_est_max'])
-                    except ConditionLimitError as refused:
-                        found.append(1/float(str(refused).split('condition_est_max=')[1].split()[0]))
+            for mode in ('standard', 'reversed'):
+                try:
+                    found.append(1/solve(layers, core, at, mode, sides=96)[1]['condition_est_max'])
+                except ConditionLimitError as refused:
+                    found.append(1/float(str(refused).split('condition_est_max=')[1].split()[0]))
             return found
         step = 1e-3*f
         for _ in range(3):
@@ -158,7 +145,7 @@ class SecondSolveTests(unittest.TestCase):
             f, step = f-step+2*step*left/(left+right), step/20
         usual, turned = (1/v for v in inverse(f))
         self.assertGreater(min(usual, turned), 1e6)
-        with self.assertRaisesRegex(ConditionLimitError, 'The reversed potential gave no result either: .*condition_est_max'):
+        with self.assertRaisesRegex(ConditionLimitError, 'condition_est_max'):
             solve(layers, core, f, sides=96)
 
 

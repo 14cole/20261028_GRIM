@@ -18,7 +18,7 @@ from typing import Any, Callable, Dict, List, Optional, Sequence, Set, Tuple, Un
 import numpy as np
 from ghost_backend.linalg.workspace import matrix_inf_norm
 from ghost_backend.twod.assembly.mass import add_mass
-from ghost_backend.twod.assembly.session import shared_assembly
+from ghost_backend.twod.assembly.session import COATING_RECORDS, shared_assembly
 from ghost_backend.execution.metrics import active_metrics, profiled_solve, timed_stage
 from ghost_backend.twod.formulations import sheet_dielectric
 from ghost_backend.twod.formulations.thin_layer import (
@@ -3354,6 +3354,10 @@ def _merge_co_polarized_2d_results(
         ),
         "published_mesh": first_metadata.get("published_mesh", ""),
     }
+    for field in COATING_RECORDS:
+        used = [m[field] for m in channel_metadata.values() if field in m]
+        if used:
+            metadata[field] = any(used)
     if mesh_by_channel:
         base_quality_by_channel = {
             label: dict(
@@ -3504,8 +3508,7 @@ def _merge_frequency_results(results, frequencies):
             return {key: combine([v[key] for v in items if key in v], key)
                     for key in dict.fromkeys(k for v in items for k in v)}
         if all(isinstance(v, bool) for v in items):
-            return any(items) if field in (
-                'junction_limited', 'absorbing_coating_used', 'core_coating_used', 'reversed_potential_used') else all(items)
+            return any(items) if field in ('junction_limited', *COATING_RECORDS) else all(items)
         if all(isinstance(v, (int, float)) for v in items):
             if '_min' in field or field.startswith('min_'):
                 return _merged_extreme(items, largest=False)

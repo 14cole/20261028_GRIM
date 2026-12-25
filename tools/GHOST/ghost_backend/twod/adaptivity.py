@@ -392,9 +392,6 @@ def _run_certified(low_level_solver, geometry_snapshot, solver_kwargs,
             raise
         reason = 'Adaptive candidate numerical failure: ' + str(exc)
     except ValueError as exc:
-        from ghost_backend.twod.coating_retry import takes_over
-        if takes_over(exc):
-            raise
         if not str(exc).startswith(('Polynomial near quadrature did not converge',
                                     'Certified 2-D mesh refinement failed:', 'Quality gate failed:')):
             raise
