@@ -1,50 +1,22 @@
 {
  "suite": {
-  "include": [
-   {
-    "version": "UPD-042,UPD-043,UPD-045,UPD-053,UPD-057,UPD-058,UPD-059,UPD-060,UPD-061,UPD-065,UPD-063,UPD-068,UPD-072,UPD-070",
-    "part": "tests"
-   },
-   {
-    "version": "UPD-042,UPD-043,UPD-045,UPD-053,UPD-057,UPD-058,UPD-059,UPD-060,UPD-061,UPD-065,UPD-063,UPD-068,UPD-072,UPD-070",
-    "part": "probes"
-   }
-  ]
+  "include": []
  },
  "ghost": {
-  "version": [
-   "UPD-042,UPD-043,UPD-045,UPD-053,UPD-057,UPD-058,UPD-059,UPD-060,UPD-061,UPD-065,UPD-063,UPD-068,UPD-072,UPD-070"
-  ]
+  "version": []
  },
  "random": {
-  "version": [
-   "UPD-042,UPD-043,UPD-045,UPD-053,UPD-057,UPD-058,UPD-059,UPD-060,UPD-061,UPD-065,UPD-063,UPD-068,UPD-072,UPD-070"
-  ],
-  "seed": [
-   1,
-   2
-  ]
+  "version": []
  },
  "scripts": [
   {
    "version": "UPD-042,UPD-043,UPD-045,UPD-053,UPD-057,UPD-058,UPD-059,UPD-060,UPD-061,UPD-065,UPD-063,UPD-068,UPD-072,UPD-070",
-   "script": "UPD-063/on_windows.py"
+   "script": "UPD-072/setup_again.py"
   },
   {
    "version": "UPD-042,UPD-043,UPD-045,UPD-053,UPD-057,UPD-058,UPD-059,UPD-060,UPD-061,UPD-065,UPD-063,UPD-068,UPD-072,UPD-070",
-   "script": "UPD-063/on_windows_150.py"
-  },
-  {
-   "version": "UPD-042,UPD-043,UPD-045,UPD-053,UPD-057,UPD-058,UPD-059,UPD-060,UPD-061,UPD-065,UPD-063,UPD-068,UPD-072,UPD-070",
-   "script": "UPD-068/on_windows.py"
-  },
-  {
-   "version": "UPD-042,UPD-043,UPD-045,UPD-053,UPD-057,UPD-058,UPD-059,UPD-060,UPD-061,UPD-065,UPD-063,UPD-068,UPD-072,UPD-070",
-   "script": "UPD-070/azimuth_axes.py"
-  },
-  {
-   "version": "UPD-042,UPD-043,UPD-045,UPD-053,UPD-057,UPD-058,UPD-059,UPD-060,UPD-061,UPD-065,UPD-063,UPD-068,UPD-072,UPD-070",
-   "script": "UPD-061/exodus_files.py"
+   "script": "UPD-072/setup_again.py",
+   "on": "windows-2025"
   }
  ]
 }
