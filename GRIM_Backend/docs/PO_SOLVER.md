@@ -206,7 +206,7 @@ Against exact solutions of bare metal bodies the average level differs by:
 | Into a corner, such as wing and fuselage | Up to about 4 dB |
 | Into a hollow tail, 2 to 4 wavelengths wide and about as deep | Up to about 5 dB |
 | Into a round duct at least 1.8 wavelengths wide, 2.5 to 5 times as deep | Up to about 2 dB over all looks into it, up to about 11 dB over 15 degrees |
-| Into a narrower duct, 1.2 to 1.5 wavelengths wide, about 3 times as deep | Up to about 5 dB over all looks into it, up to about 10 dB within 30 degrees of its axis |
+| Into a narrower rectangular duct, 1.2 to 1.5 wavelengths wide, 2.5 to 3.5 times as deep | Up to about 5 dB over all looks into it, up to about 10 dB over 20 to 30 degrees |
 
 Single looks differ more, above all in the dips between peaks. The cross-polarized
 return (VH, HV) of a small aircraft shape came out 5 to 15 dB low, so do not rely on it.
