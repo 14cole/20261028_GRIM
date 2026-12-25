@@ -352,6 +352,12 @@ def finite_axis_limits(low, high):
     return low, high
 
 
+def automatic_color_limits(arrays, *, linear):
+    """The levels of range images, in dB down to 60 below the peak: nulls would take up most of the colors."""
+    limits = finite_data_limits(arrays)
+    return limits if linear or limits is None else (max(limits[0], limits[1] - 60.0), limits[1])
+
+
 def set_spin_value(spin, value):
     """Set an actual axis bound without Qt silently clipping its magnitude."""
     value = float(value)

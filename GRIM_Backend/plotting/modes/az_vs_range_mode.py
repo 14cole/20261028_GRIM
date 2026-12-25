@@ -28,6 +28,7 @@ from .isar_mode import (
     _angle_values_to_degrees,
     _ifft,
 )
+from .isar_render import set_own_limits_aside
 from GRIM_Backend.isar.interpolation import resample_pair
 from GRIM_Backend.datasets.periodic_azimuth import separation
 from GRIM_Backend.isar.geometry import angular_bands, pool_image_peaks, attach_block_peak_probe
@@ -465,13 +466,16 @@ def _display(self, result):
     self.plot_axes, self.plot_ax = axes, axes[0]
     need_height(self.plot_figure, axes, 170)
     shared = self.chk_colorbar_shared.isChecked()
+    set_own_limits_aside(self)
     zmin, zmax = self.spin_plot_zmin.value(), self.spin_plot_zmax.value()
-    limits = common.finite_data_limits(p["display_for_plot"] for p in panels) if shared else None
-    vmin, vmax = (zmin, zmax) if zmin < zmax else (limits or (None, None))
+    images = [p["display_for_plot"] for p in panels]
+    automatic = [common.automatic_color_limits(chosen, linear=self._plot_scale_is_linear())
+                 for chosen in ([images] if shared else [[image] for image in images])]
     meshes = []
-    for ax, plan, panel in zip(axes, request.plans, panels):
+    for index, (ax, plan, panel) in enumerate(zip(axes, request.plans, panels)):
         self._style_axes(ax)
-        meshes.append(_draw_panel(self, request, plan, panel, ax, vmin, vmax))
+        limits = (zmin, zmax) if zmin < zmax else automatic[0 if shared else index]
+        meshes.append(_draw_panel(self, request, plan, panel, ax, *(limits or (None, None))))
     # Retain the first artist for existing callers; discover all artists from
     # the current axes when changing shared limits or image styling.
     self._az_vs_range_mesh = meshes[0]
