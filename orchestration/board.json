@@ -3,8 +3,8 @@
   "owner": "14cole",
   "issue": 81,
   "orchestrator": "session_01YC27BySNZF5STHbhBWsmgS",
-  "updated": "2026-12-25 21:35 UTC",
-  "published": "a2ac6cf3da222e0fc7e4839532e6c24e2d712ddc03a7ab3dd8ca15ccdf3a0512",
+  "updated": "2026-12-25 22:18 UTC",
+  "published": "ef9cc343c8f0ad11e047b5c351f46f0a3763e21066f3ad1af9d58411f3455840",
   "main": {
     "sha": "2de8f64adfd8553de23e7895717f557c9ac3aee1",
     "checks": "All tests pass on it, on Windows and Linux. On the owner's Windows PC, setup, PowerPoint exports and the PO Solver tab are right as well (checked on 2026-12-25, before the last two updates).\n\n**After you update, run `Setup_GRIM.bat` once more.** It takes less than a minute. It adds `h5py`, which GRIM needs to read newer Exodus meshes, and exchanges PySide6, the library for the windows, for a version without a fault that could end GRIM. The lines with \"ERROR\" about `pyside6-pdf` and `pyside6-webengine` do no harm, because GRIM uses neither. It must end with \"Setup complete\".\n\nWhat you will notice:\n\n- **PO Solver, a new tab** between GHOST and Assembly, computes the response of a body from its surface mesh (STL, facet or Exodus): bare, coated, or with a material for each block. All entries are on one screen and still there at the next start, and a mesh can be dropped onto the tab. Every run goes into a list, further runs wait for their turn, and the ticked ones are compared in the plot, beside the shape and its azimuth ring. **Show bounces** draws the rays. A material keeps its color, which can be picked, and an eye hides a block in the view. Azimuth counts in the axes of the mesh, as in SENTRi (reviews: [tab](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/UPD-073/README.md), [colors](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/UPD-078/README.md), [bounces](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/UPD-068/README.md), [azimuth](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/UPD-070/README.md), [coatings](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/UPD-053/README.md), [Exodus](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/UPD-061/README.md)).\n- **Assembly:** seams and gaps no longer fade toward edge-on, a wing that the body mesh contains no longer hides itself, reversed pieces of a mesh no longer stop a build, and one tick puts points and lines on the other side too ([review](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/UPD-042_043/README.md)). The last row of the parts list stays visible.\n- **GHOST solves large 2-D bodies faster and with less memory**, with a fast multipole method that Automatic takes from 6,000 unknowns: here 1.3 to 2.7 times as fast with a third to half of the memory, and the same results ([review](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/UPD-071/README.md)). Below that size, runs with many angles take up to a quarter less time than before, also with the same results ([review](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/UPD-087/README.md)).\n- **GHOST** now gives a 2-D result for metal bodies that are coated all around with a lossy absorber ([review](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/UPD-047/README.md)) and for large radomes with metal inside ([review](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/UPD-069/README.md)); it used to refuse both. Round bodies with flat faces, such as coated discs and cones with a flat base, get their result as well ([review](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/UPD-074/README.md)). Next to sharp corners it uses a finer mesh, which moves results by up to 0.4 percent of the peak, toward the converged solution ([review](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/UPD-032/README.md)). Radomes and layered bodies take the better formula from the first solve, and symmetric bodies get the same result from every solver; this moves results by at most 0.04 percent of the peak in my cases ([review](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/UPD-082_083/README.md)).\n- **Plotting, files from different programs:** a SENTRi file and a PO Solver result now fit together, although one counts azimuth from 0 to 355 and the other from -180 to 175 degrees, and although their channels differ. This holds for differences, Align, Overlap, Join and its four merge policies ([channels and Align](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/UPD-075_to_077/README.md), [Overlap and Join](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/UPD-079_to_081/README.md), [merge policies](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/UPD-084/README.md)).\n- **Plotting, colors:** each dataset keeps its own ISAR colors. Azimuth vs. Downrange has a color scale of its own, which now ends 60 dB below the peak and no longer at the deepest null.\n- **Plotting:** plots stay whole and readable in low windows ([review](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/UPD-062/README.md)), and titles of images side by side stay apart ([review](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/UPD-066/README.md)). Azimuth vs. Downrange draws GHOST 2-D files with the same range direction as all other data, so older pictures of these files look mirrored. ISAR opens at the area that the samples support, and VH and HV are right when files store V in opposite directions ([review](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/plotting_three_points/README.md)).\n- **Dark themes:** the tool icons above the plots of GHOST's Geometry page and of ISAR's image comparison are white now. They were black on dark ([review](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/UPD-088/README.md)).\n- **No more freezes or crashes** when a background job ends ([cause and fix](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/window_freeze/README.md)). The PPT tab no longer closes a template that is open in PowerPoint ([details](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/open_template/README.md)).\n- **GRIM no longer ends without a message** when a dialog closes while a file loads. That happened rarely, and the fault was older than the updates ([cause and tests](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/crash_in_background/README.md)).\n- **FREDDY** no longer gives hidden errors when the window goes to a monitor with another scaling ([cause and tests](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/two_monitors/README.md)). I first wrote here that GRIM ends then. That was only so in my simulation.\n"
@@ -1295,11 +1295,23 @@
       "session": "Assembly tab, session_01YC27BxKCvi7dcKHknP4FtY",
       "title": "PO Solver tab: no box cuts its text",
       "branch": "claude/youthful-gates-63eksi",
-      "sha": "e5da8a7122fbe0e27f7668ec60e6063bf6bb3cc7",
-      "state": "Changes requested",
-      "next": "Assembly session: one number in the new test",
-      "comment": 8077075980,
+      "sha": "035f9a0d9cd14904800bdcba4c416adb5fdaaf98",
+      "state": "In review",
+      "next": "Checks on Linux and Windows",
+      "comment": 8077878034,
       "base": "0647eefb5d40ff4eb923150fca8be23fbe89d9ae"
+    },
+    {
+      "id": "UPD-090",
+      "area": "All tabs",
+      "session": "FMM investigation, session_01YC27Bx1cWBrmtz5zuRtV9n",
+      "title": "Plots: no white line at the edge when Windows scales the screen",
+      "branch": "claude/elegant-johnson-glw64q",
+      "sha": "ca51d5ecfe27661c127b8309b8d266d6882bf540",
+      "state": "In review",
+      "next": "Checks on Linux and Windows",
+      "comment": 8077434828,
+      "base": "2de8f64adfd8553de23e7895717f557c9ac3aee1"
     }
   ],
   "waiting": [
@@ -1455,7 +1467,9 @@
     8076024798,
     8076038364,
     8076271029,
-    8077075980
+    8077075980,
+    8077434828,
+    8077878034
   ],
   "owner_decisions": [
     "UPD-002: FREDDY refuses oblique TE through a magnetic directional layer and explains why (2026-12-23).",

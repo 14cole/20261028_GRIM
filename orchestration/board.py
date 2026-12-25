@@ -101,6 +101,7 @@ def parse(body):
     lines = [x.rstrip() for x in body.split('\n---')[0].splitlines() if not x.strip().startswith('```')]
     words = [x.strip(' *#`') for x in lines if x.strip()]
     kind = words[0].split()[0].upper().strip(':') if words and words[0] else ''
+    kind = {'REVISION': 'REVISE'}.get(kind, kind)
     found, key = {}, None
     for line in lines[1:] if words else []:
         match = re.match(r'\s*\**(' + '|'.join(map(re.escape, KEYS)) + r')s?\**\s*:\**\s*(.*)', line)

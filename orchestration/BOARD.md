@@ -18,13 +18,14 @@ What you will notice:
 - **GRIM no longer ends without a message** when a dialog closes while a file loads. That happened rarely, and the fault was older than the updates ([cause and tests](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/crash_in_background/README.md)).
 - **FREDDY** no longer gives hidden errors when the window goes to a monitor with another scaling ([cause and tests](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/two_monitors/README.md)). I first wrote here that GRIM ends then. That was only so in my simulation.
 
-Last updated 2026-12-25 21:35 UTC.
+Last updated 2026-12-25 22:18 UTC.
 
 ## Submissions
 
 | ID | Update | Commit | State | Next |
 |---|---|---|---|---|
-| UPD-089 | **Assembly** · PO Solver tab: no box cuts its text | [`e5da8a71`](https://github.com/14cole/20261028_GRIM/commit/e5da8a7122fbe0e27f7668ec60e6063bf6bb3cc7) | Changes requested | Assembly session: one number in the new test |
+| UPD-089 | **Assembly** · PO Solver tab: no box cuts its text | [`035f9a0d`](https://github.com/14cole/20261028_GRIM/commit/035f9a0d9cd14904800bdcba4c416adb5fdaaf98) | In review | Checks on Linux and Windows |
+| UPD-090 | **All tabs** · Plots: no white line at the edge when Windows scales the screen | [`ca51d5ec`](https://github.com/14cole/20261028_GRIM/commit/ca51d5ecfe27661c127b8309b8d266d6882bf540) | In review | Checks on Linux and Windows |
 
 ## Merged
 
