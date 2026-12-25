@@ -652,24 +652,26 @@ class VehicleAssemblyUiMixin:
         if before == chosen:
             return dict(
                 mesh=settings["mesh"], units=settings["units"], output=settings["output_grim"],
-                coating=settings.get("coating", ""),
+                coating=settings.get("coating", ""), coated_area=settings.get("coated_area", ""),
                 axes={key: format_study_samples(settings[key]) for key, _label, _name in AXES})
         return dict(
-            mesh=chosen[1], axes=self._body_estimate_axes(), coating=self._body_estimate_coating(),
+            mesh=chosen[1], axes=self._body_estimate_axes(),
+            coating=self._body_estimated_with("coating"),
+            coated_area=self._body_estimated_with("coated_area"),
             units=str(self.surface_units.currentData() or self.coordinate_units.currentData() or ""))
 
-    def _body_estimate_coating(self):
-        """The coating file of the estimate in use; its bare name when it is not found."""
+    def _body_estimated_with(self, kind):
+        """A file that the estimate in use was made with; its bare name when it is not found."""
 
-        from .model import _resolved_user_path, estimate_coating
+        from .model import _resolved_user_path, estimate_file
         if not self.base_picker.path():
             return ""
         try:
             body = _resolved_user_path(self.base_picker.path(), base_dir=self.model.values.base_dir)
         except (OSError, ValueError):
             return ""
-        name = estimate_coating(body)
-        for path in (Path(getattr(self, "_estimated_with", "")), body.parent / name,
+        name = estimate_file(body, kind)
+        for path in (Path(getattr(self, "_estimated_with", {}).get(kind, "")), body.parent / name,
                      Path(self.surface_picker.path()).parent / name):
             if name and path.name == name and path.is_file():
                 return str(path)
@@ -721,7 +723,8 @@ class VehicleAssemblyUiMixin:
 
         settings = result["settings"]
         self._unfinished_estimate = None
-        self._estimated_with = settings.get("coating", "")
+        self._estimated_with = {
+            kind: settings.get(kind, "") for kind in ("coating", "coated_area")}
         self.surface_units.setCurrentIndex(self.surface_units.findData(settings["units"]))
         if self.surface_picker.path() != settings["mesh"]:
             self.surface_picker.set_path(settings["mesh"])

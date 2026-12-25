@@ -159,6 +159,9 @@ class EstimateMark(unittest.TestCase):
                          ("a.stl, b.stl", ["coarse", "holes"], None))
         coated = self.grid(mesh="a.stl", coating="ram.csv")
         self.assertEqual(self.mark(first, coated)["coating"], "ram.csv")
+        part = self.grid(mesh="c.stl", coating="ram.csv", coated_area="nose.stl", coated_share=0.1)
+        both = self.mark(first, part)
+        self.assertEqual((both["coated_area"], both.get("coated_share")), ("nose.stl", None))
         self.assertNotIn("mesh_sha256", both)
 
 
@@ -984,6 +987,15 @@ class PanelGuidance(BuildFiles):
         self.addCleanup(dialog.deleteLater)
         return dialog
 
+    def choose(self, dialog, picker, path):
+        """Choose a file, and wait until the dialog has looked at it."""
+        picker.set_path(str(path))
+        picker.editing_finished.emit()
+        deadline = time.monotonic() + 30.0
+        while dialog._look.isActive() and time.monotonic() < deadline:
+            self.app.processEvents()
+            time.sleep(0.005)
+
     def test_estimates_the_body_from_its_mesh(self):
         panel = self.panel
         self.assertIn("or estimate it from its mesh", self.next_step)
@@ -1045,13 +1057,8 @@ class PanelGuidance(BuildFiles):
         dialog.show()
         self.addCleanup(dialog.reject)
         self.assertEqual((dialog.advice.text(), button.isVisible(), dialog.run_time.text()), ("", False, ""))
-        dialog.mesh.set_path(str(self.dir / "box.stl"))
-        dialog.mesh.editing_finished.emit()
-        survey = dialog._survey
-        deadline = time.monotonic() + 30.0
-        while (dialog._look.isActive() or survey.running()) and time.monotonic() < deadline:
-            self.app.processEvents()
-        self.assertEqual(survey.problem, "")
+        self.choose(dialog, dialog.mesh, self.dir / "box.stl")
+        self.assertEqual(dialog._survey.problem, "")
         dialog.axes["frequencies_ghz"].setText("1, 20")
         self.assertEqual(dialog.advice.text(), "")          # its size is not known yet
         self.assertRegex(dialog.run_time.text(), r"Takes about .* for 360 looks\.")
@@ -1074,10 +1081,7 @@ class PanelGuidance(BuildFiles):
             self.assertFalse(button.isVisible())
         # A file that is no mesh says so at once.
         (self.dir / "text.stl").write_text("no mesh")
-        dialog.mesh.set_path(str(self.dir / "text.stl"))
-        dialog.mesh.editing_finished.emit()
-        while (dialog._look.isActive() or dialog._survey.running()) and time.monotonic() < deadline:
-            self.app.processEvents()
+        self.choose(dialog, dialog.mesh, self.dir / "text.stl")
         self.assertIn("The mesh cannot be used. ", dialog.advice.text())
         self.assertEqual((button.isVisible(), dialog.run_time.text()), (False, ""))
 
@@ -1120,6 +1124,56 @@ class PanelGuidance(BuildFiles):
         with self.assertRaisesRegex(ValueError, "Choose it again, or clear the field for bare metal"):
             dialog.settings()
 
+    def test_estimates_a_body_coated_in_part(self):
+        panel, coating, area = self.panel, self.dir / "ram.csv", self.dir / "nose.stl"
+        coating.write_text("frequency_hz,resistance_ohm,reactance_ohm\n2e9,100,140\n4e9,140,160\n")
+        body = box()
+        nose = body[np.isclose(body[:, :, 1].min(axis=1), 0.5)]
+        write_stl(area, nose + [0.0, 0.1, 0.0])
+        dialog = self.estimate_dialog()
+        choose = lambda picker, path: self.choose(dialog, picker, path)
+        dialog.show()
+        self.addCleanup(dialog.reject)
+        dialog.units.setCurrentIndex(dialog.units.findData("meters"))
+        choose(dialog.mesh, self.dir / "box.stl")
+        dialog.axes["frequencies_ghz"].setText("3")
+        dialog.axes["azimuths_deg"].setText("0:330:30")
+        # There is only something to ask once there is a coating.
+        self.assertFalse(dialog.coated_area.isVisible() or dialog.area_hint.isVisible())
+        choose(dialog.coating, coating)
+        self.assertTrue(dialog.coated_area.isVisible() and dialog.area_hint.isVisible())
+        self.assertEqual(dialog.coated_area.edit.placeholderText(), "Blank: the whole body")
+        self.assertIn("export that skin as a mesh of its own", dialog.area_hint.text())
+        self.assertEqual(dialog.settings()["coated_area"], "")
+        for path, wanted in ((self.dir / "gone.stl", "gone.stl of the coated area was not found"),
+                             (area, "does not lie on the skin of the body")):
+            choose(dialog.coated_area, path)
+            dialog.accept()
+            self.assertIn(wanted, dialog.error.text())
+            self.assertEqual(dialog.result(), 0)
+        # A new export under the same name counts at once, and is looked at when it is chosen.
+        write_stl(area, nose)
+        os.utime(area, ns=(1, 1))
+        self.assertEqual(dialog.settings()["coated_area"], str(area))
+        choose(dialog.coated_area, area)
+        self.assertEqual(dialog.area_hint.text(), "Covers 5.88% of the skin.")
+        # Without a coating it does not count.
+        choose(dialog.coating, "")
+        self.assertFalse(dialog.coated_area.isVisible())
+        self.assertEqual(dialog.settings()["coated_area"], "")
+        choose(dialog.coating, coating)
+        dialog.accept()
+        self.assertEqual(dialog.result(), 1)
+        panel.start_body_estimate(dialog.settings())
+        self.wait()
+        self.assertIn("Estimated from the mesh box.stl: bare metal, coated as in ram.csv on the area of "
+                      "nose.stl (5.88% of the skin), up to 6 bounces.", panel.body_response_summary.text())
+        # The next estimate starts from both files, also after the vehicle is opened again.
+        for _ in range(2):
+            dialog = self.estimate_dialog()
+            self.assertEqual((dialog.coating.path(), dialog.coated_area.path()), (str(coating), str(area)))
+            panel._estimated_with = {}
+
     def test_a_wing_in_the_estimated_mesh_stops_the_build(self):
         panel = self.panel
         wing = box((0.18, 0.12, 0.016)) + [0.31, -0.035, 0.0]
@@ -1146,7 +1200,11 @@ class PanelGuidance(BuildFiles):
 
     def test_a_canceled_or_failed_estimate_changes_nothing(self):
         panel = self.panel
-        settings = dict(mesh=str(self.dir / "box.stl"), units="meters", coating="", frequencies_ghz=(3.0,),
+        coating, area = self.dir / "ram.csv", self.dir / "top.stl"
+        coating.write_text("frequency_hz,resistance_ohm,reactance_ohm\n3e9,120,150\n")
+        write_stl(area, box()[np.isclose(box()[:, :, 2].min(axis=1), 0.1)])
+        settings = dict(mesh=str(self.dir / "box.stl"), units="meters", coating=str(coating),
+                        coated_area=str(area), frequencies_ghz=(3.0,),
                         azimuths_deg=tuple(np.arange(0.0, 360.0, 0.25)), elevations_deg=(0.0, 10.0, 20.0),
                         output_grim=str(self.dir / "stopped.grim"))
         panel.start_body_estimate(settings)

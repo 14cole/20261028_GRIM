@@ -542,7 +542,7 @@ class EstimateCoating(unittest.TestCase):
         rng = np.random.default_rng(3)
         angles = np.radians(rng.uniform(195.0, 355.0, 200))
         looks = rng.uniform(0.0, 1.0, 200) * angles
-        table = coated_skin.CoatedEdges(angles, np.array([self.LOSSY]))
+        table = coated_skin.CoatedEdges(angles, np.full((2, 1), self.LOSSY))
         self.assertEqual(len(table.angles), 40)
         found = table.correction(angles, looks)[:, 0]
         for row in range(0, 200, 10):
@@ -589,6 +589,106 @@ class EstimateCoating(unittest.TestCase):
                         self.assertAlmostEqual(
                             level(found[use, channel]), level(exactly[use, channel]), delta=within)
             self.assertLess(level(found - exactly) - level(exactly), -18.0)
+
+    def test_wedge_with_another_skin_on_each_face(self):
+        first, second = self.LOSSY, 0.02 + 0.5j
+        for angle in np.radians([180.0, 270.0, 300.0]):
+            looks = angle * np.array([0.1, 0.4, 0.55, 0.8, 0.95])
+            for one, two in (([first], [second]), ([1.0 / first], [1.0 / second])):
+                np.testing.assert_allclose(
+                    coated_skin.wedge_diffraction(angle, looks, one, two),
+                    coated_skin.wedge_diffraction(angle, angle - looks, two, one), atol=1e-6)
+        # A line within one skin is no edge, and one between two skins returns their difference.
+        looks = np.radians([30.0, 85.0, 120.0])
+        np.testing.assert_allclose(
+            coated_skin.CoatedEdges([np.pi], [[first], [first]]).correction(np.full(3, np.pi), looks),
+            0.0, atol=2e-3)
+        close = np.radians([90.5])
+        electric = coated_skin.wedge_diffraction(np.pi, close, [1.0 / first], [1.0 / second])
+        turned = [coated_skin.reflection(skin, 1.0)[0] for skin in (first, second)]
+        # Near the mirror direction the return grows as 1 / (distance to it).
+        self.assertAlmostEqual(
+            abs(electric.item()) * 2.0 * np.radians(0.5) / abs(turned[0] - turned[1]), 1.0, delta=0.05)
+
+    def test_a_coating_on_a_part_of_the_skin(self):
+        """A plate coated on one half, and a corner with one coated plate."""
+        half = plate((0, 0, 0), (0.25, 0, 0), (0, 0.3, 0))
+        mesh = np.concatenate([half, half + [0.25, 0.0, 0.0]])
+        across, _ = self.returned(1.0)
+        part = MeshShape(mesh, coated_area=half)
+        self.assertEqual((part.coated.tolist(), len(part.edges)), ([True, True, False, False], 1))
+        metal, coated = (MeshBody(part).fields(toward([0.0]), [12.0], impedance=skin)[0, 0]
+                         for skin in (None, self.LOSSY))
+        np.testing.assert_allclose(coated[:2] / metal[:2], 0.5 * (1.0 + across), atol=0.02)
+        # The same area drawn over the whole body is the whole body.
+        looks = toward([0.0, 25.0, 60.0], 20.0)
+        np.testing.assert_array_equal(*(MeshBody(MeshShape(mesh, coated_area=area)).fields(
+            looks, [12.0], impedance=self.LOSSY) for area in (None, mesh)))
+        plates = (plate((0, 0, -0.25), (0, 0, 0.5), (0.8, 0, 0)),
+                  plate((0, 0, -0.25), (0, 0.8, 0), (0, 0, 0.5)))
+        for turn in (20.0, 45.0):
+            looks = toward([90.0], turn)
+            angles = [self.returned(side(np.radians(turn))) for side in (np.sin, np.cos)]
+            for area, returned in zip(plates, angles):
+                shape = MeshShape(np.concatenate(plates), coated_area=area)
+                metal, coated = (MeshBody(shape).fields(looks, [12.0], impedance=skin)[0, 0]
+                                 - MeshBody(shape, bounces=1).fields(looks, [12.0], impedance=skin)[0, 0]
+                                 for skin in (None, self.LOSSY))
+                np.testing.assert_allclose(coated[:2] / metal[:2], returned, atol=1e-3)
+
+    def test_a_round_body_coated_in_part_against_exact_solutions(self):
+        """VV and HH that solve_monostatic_rcs_bor gives with 120 + 150j ohm on the cone alone."""
+        aspects = np.array([0, 5, 10, 15, 20, 25, 30, 60, 85, 90, 95, 120, 165, 180], float)
+        exact = np.stack([
+            [0.00629 - 0.00693j, 0.00289 + 0.00284j, -0.00316 + 0.00662j, 0.00193 - 0.00749j,
+             0.01388 - 0.00073j, 0.00325 + 0.01358j, -0.00611 - 0.00124j, 0.01034 - 0.00923j,
+             0.06241 + 0.00111j, 0.15069 + 0.01469j, 0.05890 + 0.00646j, 0.00725 + 0.00303j,
+             0.00048 - 0.00018j, 0.00099 - 0.22757j],
+            [0.00629 - 0.00693j, 0.00598 - 0.00231j, 0.00455 + 0.00405j, 0.00296 + 0.00425j,
+             0.00369 + 0.00450j, 0.00309 + 0.00695j, -0.00118 + 0.00452j, 0.00783 - 0.01129j,
+             0.05906 + 0.01292j, 0.14605 + 0.03344j, 0.05691 + 0.01876j, -0.00677 + 0.00445j,
+             0.01259 - 0.00737j, 0.00099 - 0.22757j]], axis=1)
+        outline = [(0.0, 0.25), (0.06, 0.1), (0.06, -0.1), (0.0, -0.1)]
+        body = round_mesh(outline)
+        cone = round_mesh(outline, 90)
+        shape = MeshShape(body, coated_area=cone[cone[:, :, 2].min(axis=1) > 0.09])
+        np.testing.assert_array_equal(shape.coated, body[:, :, 2].min(axis=1) > 0.09)
+        self.assertEqual(mesh_estimate._area_warning(shape), [])
+        found = MeshBody(shape).fields(toward(aspects), [6.0], impedance=self.LOSSY)[:, 0, :2]
+        for name, use, within in (("front", aspects <= 30, 2.2), ("rest", aspects > 30, 0.3)):
+            for channel in (0, 1):
+                with self.subTest(looks=name, channel=channel):
+                    self.assertAlmostEqual(
+                        level(found[use, channel]), level(exact[use, channel]), delta=within)
+        self.assertLess(level(found - exact) - level(exact), -20.0)
+
+    def test_finds_the_coated_area_on_the_skin(self):
+        body = box((0.4, 1.0, 0.2))
+        top = body[np.isclose(body[:, :, 2].min(axis=1), 0.1)]
+        fin = box((0.002, 0.3, 0.3)) + [0.0, 0.0, 0.25]
+        layer = np.concatenate([top, (top - [0.0, 0.0, 0.0005])[:, ::-1]])
+        for name, mesh, area, count, square_meters in (
+                ("one side", body, top, 2, 0.4), ("drawn from inside", body, top[:, ::-1], 2, 0.4),
+                ("other triangles", body, plate((-0.2, -0.5, 0.1), (0.4, 0.0, 0.0), (0.0, 1.0, 0.0)), 2, 0.4),
+                ("as a thin solid", body, layer, 2, 0.4), ("the body itself", body, body[::-1], 12, 1.36),
+                ("one side of a fin", np.concatenate([body, fin]),
+                 fin[fin[:, :, 0].min(axis=1) > 0.0], 2, 0.09)):
+            with self.subTest(name):
+                shape = MeshShape(mesh, coated_area=area)
+                self.assertEqual(shape.coated.sum(), count)
+                self.assertAlmostEqual(shape.coated_area_drawn, square_meters, places=6)
+                self.assertEqual(mesh_estimate._area_warning(shape), [])
+        # Half of the side has the area of one of its two triangles, but not its outline.
+        shape = MeshShape(body, coated_area=top * [1.0, 0.5, 1.0] + [0.0, 0.25, 0.0])
+        self.assertEqual(shape.coated.sum(), 1)
+        self.assertRegex(" ".join(mesh_estimate._area_warning(shape)),
+                         r"only whole triangles are coated: 0\.05\d? m\u00b2 too much and 0\.05\d? m\u00b2 too "
+                         r"little, for an area of 0\.2 m\u00b2\. Split the skin along the border")
+        for area, text in ((top + [0.0, 0.0, 0.05], "does not lie on the skin"),
+                           (top * [0.1, 0.1, 1.0], "lies within single triangles"),
+                           (top[:0], "holds no triangles"), (top[:1] * 0.0, "holds no triangles")):
+            with self.assertRaisesRegex(ValueError, text):
+                MeshShape(body, coated_area=area)
 
     def test_what_is_said_about_a_guided_wave(self):
         band = np.array([2.0, 4.0, 8.0])
@@ -763,6 +863,42 @@ class EstimateFile(shared.BuildFiles):
         table.write_text("frequency_hz,eps_real,eps_imag,mu_real,mu_imag\n3e9,4,0,1,0\n")
         with self.assertRaisesRegex(ValueError, "resistance_ohm"):
             self.estimate("refused.grim", coating=table)
+        self.assertFalse((self.dir / "refused.grim").exists())
+
+    def test_a_body_that_is_coated_in_part(self):
+        table, area = self.dir / "ram.csv", self.dir / "nose.stl"
+        table.write_text("frequency_hz,resistance_ohm,reactance_ohm\n3e9,120,150\n")
+        body = box()
+        write_stl(self.dir / "box_mm.stl", 1000.0 * body)
+        write_stl(area, 1000.0 * body[np.isclose(body[:, :, 1].min(axis=1), 0.5)])
+        options = dict(mesh="box_mm.stl", units="mm", coating=table, elevations_deg=[0.0])
+        made = self.estimate("part.grim", coated_area=area, **options)
+        self.assertEqual(self.checks(made), [])
+        payload = load(made["output"])
+        record = mesh_estimate.mesh_estimate_record(payload)
+        self.assertEqual((record["coated_area"], len(record["coated_area_sha256"]),
+                          record["coated_share"]), ("nose.stl", 64, round(0.08 / 1.36, 6)))
+        self.assertEqual(record["sharp_edge_count"], 12)
+        self.assertIn("on the coated area only", record["model_scope"])
+        words = ("bare metal, coated as in ram.csv on the area of nose.stl (5.88% of the skin), "
+                 "up to 6 bounces")
+        self.assertIn(words, str(payload["history"]))
+        self.assertIn(words, " ".join(self.plan(made["output"]).validation_warnings))
+        # Nose and tail return as those of a coated and of a bare body. The edges of the nose
+        # have a coating on one of their faces only.
+        whole = amplitude(load(self.estimate("whole.grim", **options)["output"]))
+        bare = amplitude(load(self.estimate("bare.grim", **{**options, "coating": None})["output"]))
+        part = amplitude(payload)
+        for look, like, other in ((0, whole, bare), (6, bare, whole)):
+            near, far = (np.abs(part - body)[look, 0, 0, :2].max() for body in (like, other))
+            self.assertLess(near, 0.25 * far)
+        share, said = mesh_estimate.coated_share(self.dir / "box_mm.stl", area, "mm")
+        self.assertEqual((round(share, 6), said), (record["coated_share"], []))
+        with self.assertRaisesRegex(ValueError, "A coated area needs a coating"):
+            self.estimate("refused.grim", coated_area=area, **{**options, "coating": None})
+        write_stl(area, body[:2])
+        with self.assertRaisesRegex(ValueError, "same units and at the same place"):
+            self.estimate("refused.grim", coated_area=area, **options)
         self.assertFalse((self.dir / "refused.grim").exists())
 
     def test_cancel_while_the_body_is_prepared(self):

@@ -590,15 +590,18 @@ def combined_mesh_estimate(values):
     different = lambda texts: list(dict.fromkeys(texts))
     # What a single mesh or response is recognized by does not hold for the sum.
     whole = {key: value for key, value in records[0].items()
-             if key not in ("mesh_sha256", "response_sha256")}
+             if key not in ("mesh_sha256", "response_sha256")
+             and (key != "coated_share" or len({record.get(key) for record in records}) == 1)}
     names = lambda key: ", ".join(different(str(record.get(key) or "") for record in records if record.get(key)))
     return dict(
         whole, mesh=names("mesh"), coating=names("coating") or None,
+        coated_area=names("coated_area") or None,
         warnings=different(text for record in records for text in record.get("warnings", ())))
 
 
-def estimate_coating(path):
-    """Name of the coating file that a body was estimated with, or an empty text."""
+def estimate_file(path, kind):
+    """Name of the ``coating`` or ``coated_area`` file that a body was estimated with, or an
+    empty text."""
 
     import numpy as np
     try:
@@ -606,7 +609,7 @@ def estimate_coating(path):
             record = _mesh_estimate_record(payload["component_provenance_json"])
     except (OSError, ValueError, KeyError, zipfile.BadZipFile):
         return ""
-    return str((record or {}).get("coating") or "")
+    return str((record or {}).get(kind) or "")
 
 
 @lru_cache(maxsize=64)
@@ -624,11 +627,9 @@ def _response_summary_cached(path, size, modified):
     parts = []
     estimate = _mesh_estimate_record(fields.get(MESH_ESTIMATE_KEY))
     if estimate is not None:
-        count = estimate.get("bounces", 1)
-        bounces = "one bounce" if count == 1 else f"up to {count} bounces"
-        coating = estimate.get("coating")
-        skin = f"metal coated as in {coating}" if coating else "bare metal"
-        parts.append(f"{_ESTIMATED} {estimate.get('mesh', '')}: {skin}, {bounces}. Not a solver result.")
+        from GRIM_Backend.integrations.ghost import load_ghost_module
+        counted = load_ghost_module("ghost_backend.assembly.mesh_estimate").what_is_counted(estimate)
+        parts.append(f"{_ESTIMATED} {estimate.get('mesh', '')}: {counted}. Not a solver result.")
         if estimate.get("limits"):
             parts.append(str(estimate["limits"]))
     for key, label, unit in (("frequencies", "Frequency", " GHz"), ("azimuths", "Azimuth", "°"), ("elevations", "Elevation", "°")):

@@ -5,6 +5,7 @@ The physics lives in ``ghost_backend.assembly.mesh_estimate``.
 from __future__ import annotations
 
 import math
+import os
 from pathlib import Path
 import threading
 
@@ -29,12 +30,23 @@ def suggested_output(mesh):
     return str(source.with_name(source.stem + "_estimate.grim")) if str(mesh).strip() else ""
 
 
-class MeshSurvey:
-    """Reads a mesh in the background: how wide it is, and how fast its looks are."""
+def _last_saved(files):
+    """When each of these was saved, and its size; those that are no files are left out."""
+    saved = []
+    for file in files:
+        try:
+            found = os.stat(file)
+        except OSError:
+            continue
+        saved.append((file, found.st_mtime_ns, found.st_size))
+    return saved
 
-    def __init__(self, mesh):
-        self.mesh = mesh
-        self.width = self.speed = None      # in units of the mesh; estimate_advice.Speed
+
+class _Survey:
+    """Reads files in the background, while the entries are made."""
+
+    def __init__(self, *files):
+        self.files, self.saved = files, _last_saved(files)
         self.problem = ""
         self._stop = threading.Event()
         self._thread = threading.Thread(target=self._run, daemon=True)
@@ -42,16 +54,15 @@ class MeshSurvey:
 
     def _run(self):
         try:
-            advice = load_ghost_module("ghost_backend.assembly.estimate_advice")
-            triangles = load_ghost_module(
-                "ghost_backend.geometry.surface").read_surface_mesh(self.mesh)
-            self.width = advice.horizontal_width(triangles)
-            if not self._stop.is_set():
-                self.speed = advice.measured_speed(triangles, cancel_check=self._stop.is_set)
+            self._read(*self.files)
         except InterruptedError:
             pass
         except Exception as exc:        # shown, and raised again by the estimate itself
             self.problem = str(exc)
+
+    def is_of(self, *files):
+        """Whether it read these files as they are now, not as they were before a new export."""
+        return self.files == files and self.saved == _last_saved(files)
 
     def running(self):
         return self._thread.is_alive()
@@ -60,11 +71,34 @@ class MeshSurvey:
         self._stop.set()
 
 
+class MeshSurvey(_Survey):
+    """How wide a mesh is, and how fast its looks are."""
+
+    width = speed = None                    # in units of the mesh; estimate_advice.Speed
+
+    def _read(self, mesh):
+        advice = load_ghost_module("ghost_backend.assembly.estimate_advice")
+        triangles = load_ghost_module("ghost_backend.geometry.surface").read_surface_mesh(mesh)
+        self.width = advice.horizontal_width(triangles)
+        if not self._stop.is_set():
+            self.speed = advice.measured_speed(triangles, cancel_check=self._stop.is_set)
+
+
+class AreaSurvey(_Survey):
+    """Which share of the skin of a mesh the mesh of a coated area covers."""
+
+    share, warnings = None, ()
+
+    def _read(self, mesh, area, units):
+        self.share, self.warnings = load_ghost_module(
+            "ghost_backend.assembly.mesh_estimate").coated_share(mesh, area, units)
+
+
 class BodyEstimateDialog(QDialog):
     """Ask for the mesh, the frequencies and angles, and where to save."""
 
-    def __init__(self, path_picker, *, mesh="", units="", coating="", axes=None, output="",
-                 parent=None):
+    def __init__(self, path_picker, *, mesh="", units="", coating="", coated_area="", axes=None,
+                 output="", parent=None):
         super().__init__(parent)
         self.setWindowTitle("Estimate the body from its mesh")
         self.setMinimumWidth(560)
@@ -103,8 +137,20 @@ class BodyEstimateDialog(QDialog):
         self.coating.set_path(coating)
         form.addRow("Coating:", self.coating)
         form.addRow("", self._hint(
-            "The IBC file that FREDDY exports for the coating on metal. It covers the whole "
-            "body, and the mesh is its outer side."))
+            "The IBC file that FREDDY exports for the coating on metal. The mesh is its outer "
+            "side."))
+        self.coated_area = path_picker(
+            caption="Choose a mesh of the coated skin",
+            file_filter="Surface mesh (*.stl *.facet);;All files (*)", parent=self)
+        self.coated_area.edit.setPlaceholderText("Blank: the whole body")
+        self.coated_area.setToolTip(
+            "The skin that the coating covers, cut from the same CAD model as the body's mesh. "
+            "The rest is bare metal. A closed solid of the coated part works too.")
+        self.coated_area.set_path(coated_area)
+        form.addRow("Coated area:", self.coated_area)
+        self.area_hint = self._hint("")
+        form.addRow("", self.area_hint)
+        self._form = form
         self.axes = {}
         for key, label, _name in AXES:
             self.axes[key] = QLineEdit((axes or {}).get(key, ""), self)
@@ -142,12 +188,14 @@ class BodyEstimateDialog(QDialog):
         self._suggested = self.output.path()
         self._may_replace = ""
         self.mesh.editing_finished.connect(self._mesh_changed)
+        self.coated_area.editing_finished.connect(self._look_at_files)
+        self.coating.edit.textChanged.connect(self._look_at_files)
         for field in self.findChildren(QLineEdit):
             field.textChanged.connect(self.error.hide)
             field.textChanged.connect(self._advise)
         self.units.currentIndexChanged.connect(self.error.hide)
-        self.units.currentIndexChanged.connect(self._advise)
-        self._survey = None
+        self.units.currentIndexChanged.connect(self._look_at_files)
+        self._survey = self._area_survey = None
         self._look = QTimer(self)
         self._look.setInterval(150)
         self._look.timeout.connect(self._advise)
@@ -166,33 +214,45 @@ class BodyEstimateDialog(QDialog):
         if self.output.path() == self._suggested:
             self._suggested = suggested_output(self.mesh.path())
             self.output.set_path(self._suggested)
-
-        self._look_at_mesh()
+        self._look_at_files()
 
     # ---- angle steps and run time ------------------------------------------
 
     def showEvent(self, event):
         super().showEvent(event)
         self._show_all_text()
-        self._look_at_mesh()
+        self._look_at_files()
 
     def done(self, result):
         self._look.stop()
-        if self._survey is not None:
-            self._survey.stop()
+        for survey in (self._survey, self._area_survey):
+            if survey is not None:
+                survey.stop()
         super().done(result)
 
-    def _look_at_mesh(self):
-        """Survey the chosen mesh, once, while the entries are made."""
-        mesh = Path(self.mesh.path()).expanduser()
-        known = self._survey is not None and self._survey.mesh == str(mesh)
-        if known or not self.isVisible():
+    def _look_at_files(self):
+        """Survey the chosen meshes, once each, while the entries are made."""
+        if not self.isVisible():
             return
-        if self._survey is not None:
-            self._survey.stop()
-        self._survey = MeshSurvey(str(mesh)) if self.mesh.path() and mesh.is_file() else None
+        units = self.units.currentData()
+        self._survey = self._surveyed(self._survey, MeshSurvey, self.mesh)
+        self._area_survey = self._surveyed(
+            self._area_survey, AreaSurvey, self.mesh, self.coated_area, extra=(units,),
+            wanted=bool(units and self.coating.path()))
         self._look.start()
         self._advise()
+
+    @staticmethod
+    def _surveyed(survey, kind, *pickers, extra=(), wanted=True):
+        """The survey of these files: the one there is, or a new one if all of them exist."""
+        files = [Path(picker.path()).expanduser() for picker in pickers]
+        wanted = wanted and all(picker.path() for picker in pickers) and all(
+            file.is_file() for file in files)
+        wanted = (*map(str, files), *extra) if wanted else ()
+        if survey is not None and not (wanted and survey.is_of(*wanted)):
+            survey.stop()
+            survey = None
+        return kind(*wanted) if wanted and survey is None else survey
 
     def _entered(self, key):
         """The samples of an entry; none while they cannot be read."""
@@ -202,10 +262,11 @@ class BodyEstimateDialog(QDialog):
             return ()
 
     def _advise(self):
-        """Say which azimuth steps the body needs, and how long the run takes."""
+        """Say which azimuth steps the body needs, how long the run takes, what is coated."""
         survey = self._survey
-        if survey is None or not survey.running():
+        if not any(each is not None and each.running() for each in (survey, self._area_survey)):
             self._look.stop()
+        self._tell_the_area()
         said, step, coarse, takes = "", 0.0, False, ""
         frequencies, azimuths = self._entered("frequencies_ghz"), self._entered("azimuths_deg")
         elevations = self._entered("elevations_deg")
@@ -239,6 +300,23 @@ class BodyEstimateDialog(QDialog):
         self.run_time.setText(takes)
         self._show_all_text()
 
+    def _tell_the_area(self):
+        """The row of the coated area, when there is a coating, and what it covers."""
+        for row in (self.coated_area, self.area_hint):
+            self._form.setRowVisible(row, bool(self.coating.path()))
+        survey, wrong = self._area_survey, False
+        said = ("To coat a part only, export that skin as a mesh of its own, in the units and at "
+                "the place of the body's.")
+        if survey is not None and survey.problem:
+            said, wrong = survey.problem, True
+        elif survey is not None and survey.share is not None:
+            said = " ".join((f"Covers {100.0 * survey.share:.3g}% of the skin.", *survey.warnings))
+            wrong = bool(survey.warnings)
+        elif survey is not None:
+            said = "Looking for it on the body\u2026"
+        self.area_hint.setText(said)
+        self.area_hint.setStyleSheet("color: #d97706;" if wrong else "")
+
     def _show_all_text(self):
         """Grow to the height that the wrapped texts need."""
         self.layout().activate()
@@ -265,7 +343,8 @@ class BodyEstimateDialog(QDialog):
             raise ValueError("Choose the body's surface mesh.")
         if not self.units.currentData():
             raise ValueError("Choose the units of the mesh.")
-        found = dict(mesh=str(mesh), units=str(self.units.currentData()), coating="")
+        found = dict(mesh=str(mesh), units=str(self.units.currentData()), coating="",
+                     coated_area="")
         for key, _label, name in AXES:
             try:
                 found[key] = parse_study_samples(self.axes[key].text())
@@ -283,6 +362,16 @@ class BodyEstimateDialog(QDialog):
             load_ghost_module("ghost_backend.assembly.coated_skin").skin_impedance(
                 coating, found["frequencies_ghz"])
             found["coating"] = str(coating)
+        if self.coating.path() and self.coated_area.path():
+            area = Path(self.coated_area.path()).expanduser()
+            if not area.is_file():
+                raise ValueError(f"The mesh {area.name} of the coated area was not found. Choose "
+                                 "it again, or clear the field to coat the whole body.")
+            survey = self._area_survey
+            if (survey is not None and survey.problem
+                    and survey.is_of(str(mesh), str(area), found["units"])):
+                raise ValueError(survey.problem)
+            found["coated_area"] = str(area)
         if not self.output.path():
             raise ValueError("Choose where to save the estimate.")
         output = Path(self.output.path()).expanduser()

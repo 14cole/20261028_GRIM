@@ -1070,8 +1070,8 @@ across its plane of incidence. A tube's field is reflected with the same two fac
 where it lands both currents radiate, `n x H` and `E x n` of the incident and reflected
 field together. Two square corners of coated plates meet `a1*a2` and `b1*b2` to six digits.
 
-Edges use Maliuzhinets' exact solution of a wedge with the same impedance on both faces. For
-the field along the edge its angle has `sin = 1/z`, for the field across it `sin = z`. His
+Edges use Maliuzhinets' exact solution of a wedge with an impedance on each of its faces. For
+the field along the edge an angle has `sin = 1/z`, for the field across it `sin = z`. His
 function is integrated with `_NODES` = 80 points, within 1e-6 of a calculation with 400. The
 solution holds square to the edge. So the metal wedge is split into its direct part and one
 part for each face, each face's part is multiplied by what that triangle returns at the true
@@ -1102,12 +1102,43 @@ TYPE 3 over TYPE 4 at 6 GHz. With 1.6 mm of `eps = 12-1j`, `mu = 1.7-1.3j` the e
 within 1.0 dB in every range, where bare metal read 8 to 21 dB high. With 6 mm of
 `eps = 2.2-1j` it was within 3.3 dB, and bare metal 4 to 17 dB high.
 
+A coating on a part of the skin is drawn as a second mesh. A triangle of the body belongs to it
+when a line through its middle, square to it, meets that mesh within 1e-3 of the body size,
+plus twice the distance of the flat triangle from the curve it stands for, facing alike. Only
+whole triangles are coated. Points spread over both meshes, 200,000 at most or one per
+triangle, tell how much is coated beyond the area and how much of it stays bare; from 5% of
+the area on, that is said. The rest of the skin has `z = 0`, and returns what metal does.
+An edge with a coating on one face takes `z` there and metal on the other. The line on smooth
+skin where the coating ends is an edge as well, of a wedge that is flat.
+
+Prisms coated in part were compared with GHOST's 2-D solver over all angles around them, at
+120+150j, 60-200j, 300+80j and 900+300j ohm: a box with one side, two sides, half a side or a
+strip 0.7 wavelengths wide coated, a wedge of 20 degrees with its tip or one face, and a
+pentagon with one side. The average level was within 0.3 dB. For the field across the edge
+the line where the coating ends brings the error from 19 to 35 dB below the field to 24 to
+50 dB below it. With inner corners, on a step and in a channel, the level was within 0.4 dB.
+Round bodies, 3.5 to 6.5 wavelengths long, against `solve_monostatic_rcs_bor` with the same four
+impedances:
+
+| Body, coated part | 0-30 | 30-75 | 75-105 | 105-150 | 150-180 |
+| --- | --- | --- | --- | --- | --- |
+| Cone-cylinder, its cone | 4.0 dB | 0.8 dB | 0.3 dB | 0.1 dB | 0.3 dB |
+| The same, front 42% of the cone | 3.4 dB | 0.4 dB | 0.3 dB | 0.3 dB | 0.2 dB |
+| Cylinder, front half | 2.9 dB | 0.4 dB | 0.3 dB | 0.3 dB | 0.4 dB |
+| Cylinder, a belt around its middle | 0.3 dB | 0.4 dB | 0.3 dB | 0.4 dB | 0.3 dB |
+| Cylinder, middle of its front end | 0.7 dB | 0.5 dB | 0.2 dB | 0.1 dB | 0.4 dB |
+| Cylinder with round ends, front 45 degrees of the cap | 1.2 dB | 0.4 dB | 0.3 dB | 0.2 dB | 0.4 dB |
+| Cylinder on a disc, face of the disc | 1.1 dB | 0.6 dB | 0.7 dB | 0.9 dB | 0.3 dB |
+
+Near the nose the estimate is mostly too high with a coated cone, where the bare rest returns
+most, and too low with a blunt end whose coating nearly matches free space.
+
 A skin with inductive impedance and little loss holds a wave that travels along it, returns
 from the far end, and is left out. On the cone-cylinder, nose-on looks came out 4 to 7 dB low
 with 0.5+6j ohm, 11 to 17 dB with 2+60j, and 5 to 10 dB with 40+60j, where the wave loses
 13 dB on the way there and back; on the ogive 12 to 26 dB with 2+60j. `guided_wave_warning`
 names the frequencies at which that loss, `2*k*L*|Im sqrt(1 - z^2)|` or the same with `1/z`
-for a capacitive skin, is below 30 dB over the body length `L`.
+for a capacitive skin, is below 30 dB over the length `L` of the coated skin.
 
 #### Checks and limits
 
@@ -1166,7 +1197,8 @@ nose-on, so a groove belongs in a line feature. Six bounces are too few for a de
 axis, and thirty bounces halved that. Creeping and traveling waves, and the diffraction of
 concave edges and of reflected rays at edges are not included. The file is marked in
 `component_provenance_json` with the mesh's hash and units, the number of bounces, the name
-and hash of the coating file, the warnings, and a hash of the response. While that hash
+and hash of the coating file and of the mesh of the coated area with its share of the skin,
+the warnings, and a hash of the response. While that hash
 fits, the nose is known to be at azimuth 0, and an assembly with the same mesh refuses a
 wing part that the mesh contains.
 

@@ -94,11 +94,14 @@ def plane_of_incidence(normals, look, vertical, horizontal):
 
 
 def reflect(carried, ray, normal, impedance):
-    """Fields (tube, frequency, polarization, xyz) after reflection of rays at the skin."""
+    """Fields (tube, frequency, polarization, xyz) after reflection of rays at the skin.
+
+    ``impedance`` is that of the skin that each tube meets, (tube, frequency).
+    """
     side = np.cross(ray, normal)
     side /= np.maximum(np.linalg.norm(side, axis=1), 1e-12)[:, None]
     cosine = np.maximum(-np.einsum("ij,ij->i", ray, normal), 1e-9)
-    across, within = reflection(impedance[None, :], cosine[:, None])
+    across, within = reflection(impedance, cosine[:, None])
     metal = -carried + 2.0 * np.einsum("nfpj,nj->nfp", carried, normal)[..., None] * normal[:, None, None]
     return (within[:, :, None, None] * metal
             + (within - across)[:, :, None, None]
@@ -118,17 +121,19 @@ def current_field(carried, ray, plane, impedance, look, receive):
                            for unit in receive], axis=2)
 
 
-def wedge_diffraction(angle, look, sine):
-    """Backscatter of a wedge with the same skin on both faces, for each (look, sine).
+def wedge_diffraction(angle, look, sine, other=None):
+    """Backscatter of a wedge for each (look, sine).
 
     Maliuzhinets' exact solution. ``sine`` is the impedance for the magnetic field along
-    the edge, and its inverse for the electric field. Same scale as
-    ``mesh_estimate._fringe``, but the whole diffraction.
+    the edge, and its inverse for the electric field, on the face from which ``look`` is
+    measured. ``other`` is the same for the other face, without it the skin is one. Same
+    scale as ``mesh_estimate._fringe``, but the whole diffraction.
     """
-    half, order = 0.5 * angle, math.pi / angle
-    skin, quarter = np.arcsin(np.asarray(sine, complex)), 0.5 * math.pi
-    shift = np.stack([half + quarter - skin, half - quarter + skin,
-                      -half - quarter + skin, -half + quarter - skin])
+    half, order, quarter = 0.5 * angle, math.pi / angle, 0.5 * math.pi
+    first = np.arcsin(np.asarray(sine, complex))
+    second = first if other is None else np.arcsin(np.asarray(other, complex))
+    shift = np.stack([half + quarter - second, half - quarter + second,
+                      -half - quarter + first, -half + quarter - first])
     middle = look - half
     s, weight = np.polynomial.legendre.leggauss(_NODES)
     s = _LIMIT * 0.5 * (s + 1.0)
@@ -177,10 +182,15 @@ def _edge_parts(angle, look):
 
 
 class CoatedEdges:
-    """Edge diffraction of the skin at each frequency, for wedge angles within a range."""
+    """Edge diffraction of the skin at each frequency, for wedge angles within a range.
+
+    ``impedance`` holds that of the first and of the second face, (face, frequency). At an
+    angle of pi the two meet in one plane, and the line where they do is the edge.
+    """
 
     def __init__(self, angles, impedance, cancel_check=None):
-        self.impedance = impedance
+        self.impedance = np.asarray(impedance, complex)
+        sides = bounded(self.impedance)
         angles = np.round(np.asarray(angles, float), 3)
         self.angles = np.unique(angles)
         if len(self.angles) > _WEDGE_ANGLES:
@@ -188,7 +198,8 @@ class CoatedEdges:
         # Looks lie closer together near each face, where the return changes fastest.
         self.step = np.linspace(0.0, 1.0, _LOOKS)
         share = 0.5 - 0.5 * np.cos(math.pi * self.step)
-        self.table = np.zeros((len(self.angles), 3 * _LOOKS, len(impedance), 2), complex)
+        count = sides.shape[1]
+        self.table = np.zeros((len(self.angles), 3 * _LOOKS, count, 2), complex)
         for row, angle in enumerate(self.angles):
             if cancel_check is not None and cancel_check():
                 raise InterruptedError("Mesh estimate canceled; existing file kept.")
@@ -197,13 +208,13 @@ class CoatedEdges:
             for pole in (0.5 * math.pi, angle - 0.5 * math.pi):
                 look = np.where(np.abs(look - pole) < 1e-3, pole + 1e-3, look)
             direct, first, _, second, _ = _edge_parts(angle, look)
-            exact = wedge_diffraction(angle, look, np.concatenate([1.0 / impedance, impedance]))
-            one, two = (reflection(impedance, np.maximum(np.abs(np.sin(turn)), 1e-9)[:, None])
-                        for turn in (look, angle - look))
+            exact = wedge_diffraction(angle, look, *np.concatenate([1.0 / sides, sides], axis=1))
+            one, two = (reflection(side, np.maximum(np.abs(np.sin(turn)), 1e-9)[:, None])
+                        for side, turn in zip(sides, (look, angle - look)))
             first, second = first[:, None], second[:, None]
-            self.table[row, ..., 0] = exact[:, :len(impedance)] - (
+            self.table[row, ..., 0] = exact[:, :count] - (
                 direct + first * one[0] + second * two[0])
-            self.table[row, ..., 1] = exact[:, len(impedance):] - (
+            self.table[row, ..., 1] = exact[:, count:] - (
                 direct - first * one[1] - second * two[1])
 
     def correction(self, angle, look):
@@ -237,9 +248,10 @@ class CoatedEdges:
             (along_v, along_v), (along_h, along_h), (along_v, along_h)))
         total = np.stack([electric * vv - magnetic * hh, electric * hh - magnetic * vv,
                           (electric + magnetic) * vh], axis=2)
-        for normals, mirrored in ((faces[:, 0], first + first_seen), (faces[:, 1], second + second_seen)):
+        for impedance, normals, mirrored in zip(
+                self.impedance, faces.swapaxes(0, 1), (first + first_seen, second + second_seen)):
             cosine = np.maximum(np.abs(normals @ look), 1e-9)
             parts = plane_of_incidence(normals, look, vertical, horizontal)
             total += mirrored[:, None, None] * np.stack(facet_return(
-                self.impedance[None, :], cosine[:, None], parts[0][:, None], parts[1][:, None]), axis=2)
+                impedance, cosine[:, None], parts[0][:, None], parts[1][:, None]), axis=2)
         return total

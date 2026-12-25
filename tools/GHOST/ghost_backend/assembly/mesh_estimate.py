@@ -4,8 +4,8 @@ Each triangle returns its physical-optics field, integrated exactly over the
 triangle, where the radar sees it. Every sharp outer edge adds the part of edge
 diffraction that physical optics leaves out (Ufimtsev's fringe field of the
 wedge). What bounces from face to face, as in corners and ducts, is followed by
-ray tubes. A coating on the skin is described by its surface impedance. Waves that
-travel along or creep around the body are left out.
+ray tubes. A coating on the skin, or on a part of it, is described by its surface
+impedance. Waves that travel along or creep around the body are left out.
 See "Body estimate from a mesh" in NUMERICAL_METHODS.md.
 
 The result is an ordinary radar-frame body file, marked as an estimate.
@@ -46,6 +46,10 @@ _ROUND_DEG = 50.0
 # the skin beside it. CAD exports write triangles with next to no height, whose own
 # direction is rounding noise, and a rounding this small is a sharp edge to the radar.
 _NARROW_STRIP = 1e-4
+# How far, per body size, the mesh of a coated area may lie off the skin of the body.
+_ON_THE_SKIN = 1e-3
+# Points that tell where the border of that area crosses triangles of the body, about.
+_BORDER_POINTS = 200_000
 # Pieces the skin is cut into where another part of the body may hide it, per
 # body size, and how many of them are traced.
 _PIECES_ACROSS = 80
@@ -178,9 +182,13 @@ def _corner_normals(corner, triangles, normals, area, smooth):
 
 
 class MeshShape:
-    """Outward triangles, sharp outer edges and what may hide them, in meters."""
+    """Outward triangles, sharp outer edges and what may hide them, in meters.
 
-    def __init__(self, triangles, *, flip_normals=False):
+    ``coated_area`` holds the triangles of the skin that a coating covers; without it a
+    coating covers all. Where it ends on smooth skin there is an edge as well.
+    """
+
+    def __init__(self, triangles, *, flip_normals=False, coated_area=None):
         triangles = np.asarray(triangles, float)
         if triangles.ndim != 3 or triangles.shape[1:] != (3, 3) or not len(triangles):
             raise ValueError("The mesh holds no triangles.")
@@ -211,6 +219,9 @@ class MeshShape:
             triangles[:, 1] - triangles[:, 0], triangles[:, 2] - triangles[:, 0])
         self.area = np.linalg.norm(self.area_normals, axis=1)
         self.normals = self.area_normals / np.maximum(self.area, 1e-300)[:, None]
+        self.coated = np.ones(len(triangles), bool)
+        # Square meters of that area on the skin; coated outside it, and left bare within it.
+        self.coated_area_drawn, self.coated_beyond, self.left_bare = float(self.area.sum()), 0.0, 0.0
 
         # Turn of the skin across every shared side, and whether it bulges out there.
         first, second, alike, _alone = neighbors(corner)
@@ -237,15 +248,83 @@ class MeshShape:
         for side, wide in zip((face, other), width):
             part = curved & (wide <= 3.0 * narrow)
             np.maximum.at(self.sag, side[part], (narrow * turn / 8.0)[part])
-        outer = sharp & ~inner
-        self.edges = np.stack([head[outer], tail[outer]], axis=1)
-        self.edge_faces = np.stack([face[outer], other[outer]], axis=1)
-        self.edge_angle = math.pi + turn[outer]             # outside the wedge
+        if coated_area is not None:
+            self._coat(np.asarray(coated_area, float))
+        outer = sharp & ~inner | smooth & (self.coated[face] != self.coated[other])
+        ends, faces = np.stack([head, tail], axis=1)[outer], np.stack([face, other], axis=1)[outer]
+        # The coated face of an edge comes first.
+        swap = ~self.coated[faces[:, 0]] & self.coated[faces[:, 1]]
+        ends[swap], faces[swap] = ends[swap, ::-1], faces[swap, ::-1]
+        self.edges, self.edge_faces = ends, faces
+        # Outside the wedge. Smooth skin, on which a coating ends, is flat there.
+        self.edge_angle = math.pi + np.where(sharp, turn, 0.0)[outer]
         joined = smooth & alike
         self.corner_normals = _corner_normals(
             corner, triangles, self.normals, self.area, (first[joined], second[joined]))
 
         self.free = self._never_hidden(np.unique(corner, return_index=True)[1])
+
+    def _coat(self, area):
+        """Find the triangles that lie in ``area``, a mesh of a part of the skin.
+
+        Its triangles may be others than those of the body. The body's triangle belongs to
+        it when a short line through its middle, square to it, meets the area.
+        """
+        from ghost_backend.geometry.occlusion import Occluder
+
+        if area.ndim != 3 or area.shape[1:] != (3, 3) or not np.all(np.isfinite(area)):
+            raise ValueError("The mesh of the coated area holds no triangles that can be read.")
+        across = np.cross(area[:, 1] - area[:, 0], area[:, 2] - area[:, 0])
+        size = 0.5 * np.linalg.norm(across, axis=1)
+        kept = np.flatnonzero(size > 0.0)
+        kept = kept[drawn_once(welded(area[kept], self.extent))]
+        area, across, size = area[kept], across[kept], size[kept]
+        if not len(area):
+            raise ValueError("The mesh of the coated area holds no triangles.")
+        across /= 2.0 * size[:, None]
+
+        def meets(points, normals, off, others, faces):
+            """The triangle met at each point, and whether it faces the same (1) or not (-1)."""
+            hit, reach = others.nearest(points + off[:, None] * normals, -normals, 0.0)
+            alike = np.einsum("ij,ij->i", normals, faces[hit])
+            missed = (reach > 2.0 * off) | (np.abs(alike) < 0.5)
+            return hit, np.where(missed, 0, np.sign(alike))
+
+        def spread(triangles):
+            """Points spread evenly over each triangle, and the triangle of each."""
+            cuts = int(np.clip(math.sqrt(_BORDER_POINTS / max(len(triangles), 1)), 1, 8))
+            row, column = np.divmod(np.arange(cuts * cuts), cuts)
+            share = np.stack([row, column], axis=1) + 1.0 / 3.0
+            over = row + column >= cuts         # these lie in the other half of the square
+            share[over] = cuts - share[over]
+            share = np.column_stack([share, cuts - share.sum(axis=1)]) / cuts
+            return (np.einsum("pc,tcj->tpj", share, triangles).reshape(-1, 3),
+                    np.repeat(np.arange(len(triangles)), cuts * cuts), cuts * cuts)
+
+        off = _ON_THE_SKIN * self.extent + 2.0 * self.sag
+        skin, body = Occluder(area), Occluder(self.triangles)
+        _, on_area = meets(self.triangles.mean(axis=1), self.normals, off, skin, across)
+        points, face, each = spread(area)
+        met, on_body = meets(points, across[face], np.full(len(face), off.max()), body, self.normals)
+        # An area that is drawn from inside faces the other way as a whole.
+        facing = 1 if (on_area @ self.area or on_body @ size[face]) >= 0.0 else -1
+        self.coated = on_area == facing
+        drawn = on_body == facing
+        self.coated_area_drawn = float(size[face[drawn]].sum()) / each
+        if not drawn.any():
+            raise ValueError(
+                "The coated area does not lie on the skin of the body. Export both meshes in "
+                "the same units and at the same place.")
+        self.left_bare = float(size[face[drawn & ~self.coated[met]]].sum()) / each
+        coated = np.flatnonzero(self.coated)
+        points, face, each = spread(self.triangles[coated])
+        face = coated[face]
+        _, on_area = meets(points, self.normals[face], off[face], skin, across)
+        self.coated_beyond = float(self.area[face[on_area != facing]].sum()) / each
+        if not len(coated):
+            raise ValueError(
+                "The coated area lies within single triangles of the body mesh, and only whole "
+                "triangles can be coated. " + _SPLIT_THE_SKIN)
 
     def _never_hidden(self, vertices):
         """Which triangles have the whole body, its different corners, behind their plane."""
@@ -418,6 +497,7 @@ class _Bounces:
 
     def __init__(self, shape, occluder, lift, limit, cancel_check=None):
         self.shape, self.occluder, self.lift, self.limit = shape, occluder, lift, limit
+        self._coated = shape.coated.astype(int)
         rest = np.flatnonzero(~shape.free & (shape.area > 0.0))
         longest = max(shape.extent / _TUBES_ACROSS,
                       math.sqrt(4.0 * shape.area[rest].sum() / _MAX_TUBES))
@@ -555,7 +635,8 @@ class _Bounces:
             carried = -tubes.carried + 2.0 * np.einsum(
                 "npj,nj->np", tubes.carried, normal)[:, :, None] * normal[:, None]
         else:
-            carried = coated_skin.reflect(tubes.carried, came, normal, impedance)
+            carried = coated_skin.reflect(
+                tubes.carried, came, normal, impedance[self._coated[tubes.face]])
         return on, tubes._replace(
             face=face, point=point, steps=steps, ray=ray, turns=turns, carried=carried,
             path=tubes.path + reach, focus=tubes.focus + _roots_within(c0, c1, c2, reach),
@@ -573,7 +654,8 @@ class _Bounces:
             weight = np.stack([(ray @ unit)[:, None] * toward - facing[:, None] * (carried @ unit)
                                for unit in receive], axis=1)[:, None]
         else:
-            weight = coated_skin.current_field(carried, ray, plane, impedance, look, receive)
+            weight = coated_skin.current_field(
+                carried, ray, plane, impedance[self._coated[tubes.face]], look, receive)
         weight = weight * (0.5 * area * 1j ** tubes.focus)[:, None, None, None]
         # Phase at the footprint's corners: on the way there, and back to the radar.
         slope = np.einsum("nsj,nj->ns", tubes.steps, look - ray)
@@ -614,6 +696,7 @@ class MeshBody:
         self._normals = 0.5 * np.cross(self._corners[:, 1] - self._corners[:, 0],
                                        self._corners[:, 2] - self._corners[:, 0])
         self._size = np.maximum(np.linalg.norm(self._normals, axis=1), 1e-300)
+        self._coated = shape.coated[owner].astype(int)
         # Out by a hair, so that a piece is not hidden by its own triangle.
         self._lift = max(10.0 * self._occluder.bias, 1e-7 * shape.extent)
         middle = cut.mean(axis=1)
@@ -637,6 +720,7 @@ class MeshBody:
         self._edge_in = np.cross(self._edge_up, self._edge_along)
         self._edge_angle = shape.edge_angle[edge]
         self._edge_faces = shape.normals[faces[edge]]
+        self._edge_coated = shape.coated[faces[edge]].sum(axis=1)       # faces with a coating
         self._edge_free = shape.free[faces[edge]].all(axis=1)
         out = self._edge_up + shape.normals[faces[edge, 1]]
         out /= np.maximum(np.linalg.norm(out, axis=1), 1e-9)[:, None]
@@ -663,7 +747,7 @@ class MeshBody:
                report=None, workers=None):
         """Axis-frame (F_vv, F_hh, F_vh) as an array (look, frequency, 3).
 
-        ``impedance`` is that of the skin at each frequency, over that of free space;
+        ``impedance`` is that of the coated skin at each frequency, over that of free space;
         None is bare metal.
         """
         from ghost_backend.execution.options import fresh_cpu_budget
@@ -674,8 +758,11 @@ class MeshBody:
         vertical, horizontal = _pol_unit_vectors(looks)
         coated = None
         if impedance is not None:
-            impedance = coated_skin.bounded(np.broadcast_to(impedance, k.shape))
-            coated = coated_skin.CoatedEdges(self._edge_angle, impedance, cancel_check)
+            coating = coated_skin.bounded(np.broadcast_to(impedance, k.shape))
+            impedance = np.stack([np.zeros_like(coating), coating])     # bare metal, coated
+            coated = impedance, {count: coated_skin.CoatedEdges(
+                self._edge_angle[self._edge_coated == count],
+                impedance[[1, count - 1]], cancel_check) for count in (1, 2)}
         tasks = [slice(at, at + _LOOKS_PER_TASK) for at in range(0, len(looks), _LOOKS_PER_TASK)]
 
         def run(part):
@@ -728,23 +815,27 @@ class MeshBody:
             along_h = self._edge_along[edges] @ horizontal[row]
             slant = self._edge_along[edges] @ look
             transverse = np.maximum(1.0 - slant * slant, 1e-9)
-            if coated is None:
-                impedance = None
-                electric, magnetic = _fringe(self._edge_angle[edges], across[row, edges])
-                strength = np.stack([
-                    electric * along_v ** 2 - magnetic * along_h ** 2,
-                    electric * along_h ** 2 - magnetic * along_v ** 2,
-                    (electric + magnetic) * along_v * along_h,
-                ]) * self._edge_length[edges] / transverse
-            else:
-                impedance = coated.impedance
+            electric, magnetic = _fringe(self._edge_angle[edges], across[row, edges])
+            strength = np.stack([
+                electric * along_v ** 2 - magnetic * along_h ** 2,
+                electric * along_h ** 2 - magnetic * along_v ** 2,
+                (electric + magnetic) * along_v * along_h,
+            ]) * self._edge_length[edges] / transverse
+            impedance = None
+            if coated is not None:
+                impedance, tables = coated
+                skin = self._coated[pieces]
                 cosine = weight / self._size[pieces]
                 sides = coated_skin.plane_of_incidence(
                     self._normals[pieces], look, vertical[row], horizontal[row])
-                every = coated.strength(
-                    self._edge_angle[edges], across[row, edges], slant, self._edge_faces[edges],
-                    self._edge_along[edges], look, vertical[row], horizontal[row]
-                ) * self._edge_length[edges, None, None]
+                every = np.repeat(strength.T[:, None], len(k), axis=1).astype(complex)
+                for count, table in tables.items():
+                    some = np.flatnonzero(self._edge_coated[edges] == count)
+                    at = edges[some]
+                    every[some] = table.strength(
+                        self._edge_angle[at], across[row, at], slant[some], self._edge_faces[at],
+                        self._edge_along[at], look, vertical[row], horizontal[row]
+                    ) * self._edge_length[at, None, None]
             edge_path = 2.0 * (self._edge_middle[edges] @ look)
             for column, wavenumber in enumerate(k):
                 _stop_if(cancel_check)
@@ -755,7 +846,7 @@ class MeshBody:
                 else:
                     strength = every[:, column].T
                     field[row, column] = [scale * np.sum(returned * share) for share in (
-                        coated_skin.facet_return(impedance[column], cosine, *sides))]
+                        coated_skin.facet_return(impedance[skin, column], cosine, *sides))]
                 phase = (np.exp(1j * wavenumber * edge_path)
                          * np.sinc(wavenumber * slant * self._edge_length[edges] / math.pi))
                 field[row, column] += strength @ phase / (2.0 * math.pi)
@@ -794,6 +885,33 @@ def _shape_warnings(shape, frequencies_ghz):
     return found
 
 
+_SPLIT_THE_SKIN = "Split the skin along the border of the area in CAD, then export both meshes again."
+
+
+def _area_warning(shape):
+    """What to say when the border of the coated area crosses triangles of the body."""
+    drawn, over, under = shape.coated_area_drawn, shape.coated_beyond, shape.left_bare
+    if over + under <= 0.05 * drawn:
+        return []
+    return ["The border of the coated area crosses triangles of the body mesh, and only whole "
+            f"triangles are coated: {over:.2g} m\u00b2 too much and {under:.2g} m\u00b2 too little, for an "
+            f"area of {drawn:.2g} m\u00b2. {_SPLIT_THE_SKIN}"]
+
+
+def _coated_share(shape):
+    return float(shape.area[shape.coated].sum() / shape.area.sum())
+
+
+def coated_share(mesh, coated_area, units="m"):
+    """Which share of the skin of ``mesh`` the mesh of a coated area covers, and what to
+    say about it, from their files."""
+    from ghost_backend.geometry.surface import read_surface_mesh
+    scale = UNIT_SCALE[str(units).strip().lower()]
+    shape = MeshShape(read_surface_mesh(str(mesh)) * scale,
+                      coated_area=read_surface_mesh(str(coated_area)) * scale)
+    return _coated_share(shape), _area_warning(shape)
+
+
 def _step_warning(shape, frequencies_ghz, azimuths_deg, elevations_deg):
     """What a sweep over azimuth loses when its steps are wider than the lobes of the body."""
     # The axis frame has the nose along z and the right side along y.
@@ -823,13 +941,15 @@ def check_estimate_grid(frequencies_ghz, azimuths_deg, elevations_deg):
 
 
 def estimate_body_from_mesh(mesh, *, units, output_grim, frequencies_ghz, azimuths_deg,
-                            elevations_deg, coating=None, flip_normals=False,
-                            cancel_check=None, progress_callback=None):
+                            elevations_deg, coating=None, coated_area=None,
+                            flip_normals=False, cancel_check=None, progress_callback=None):
     """Write the estimated response of ``mesh`` as a body file, nose at azimuth 0.
 
     The mesh is in the CAD frame: +x right, +y nose, +z up. ``coating`` is the surface
-    impedance of the whole skin over frequency, as FREDDY exports it for a stack on metal;
-    the mesh is then the outer side of the coating. Without it the skin is bare metal.
+    impedance of the skin over frequency, as FREDDY exports it for a stack on metal; the
+    mesh is then the outer side of the coating. Without it the skin is bare metal.
+    ``coated_area`` is a mesh of the skin that the coating covers, in the units and at the
+    place of ``mesh``; without it the coating covers the whole body.
     Returns the written path, the warnings and the shape's facts.
     """
     from ghost_backend.assembly.fields import (
@@ -857,17 +977,27 @@ def estimate_body_from_mesh(mesh, *, units, output_grim, frequencies_ghz, azimut
     destination = os.path.abspath(destination)
 
     report(0, "Reading the mesh")
+    if coated_area and not coating:
+        raise ValueError("A coated area needs a coating.")
     digest = sha256_file(str(source))
-    shape = MeshShape(to_axis_frame(read_surface_mesh(str(source))) * UNIT_SCALE[key],
-                      flip_normals=flip_normals)
+    shape = MeshShape(
+        to_axis_frame(read_surface_mesh(str(source))) * UNIT_SCALE[key],
+        coated_area=to_axis_frame(read_surface_mesh(str(coated_area))) * UNIT_SCALE[key]
+        if coated_area else None, flip_normals=flip_normals)
     warnings = (_shape_warnings(shape, frequencies)
                 + _step_warning(shape, frequencies, azimuths, elevations))
     impedance, counted = None, {"bounces": MAX_BOUNCES}
     if coating:
         impedance = coated_skin.bounded(coated_skin.skin_impedance(coating, frequencies))
         counted.update(coating=Path(coating).name, coating_sha256=sha256_file(str(coating)))
-        guided = coated_skin.guided_wave_warning(impedance, frequencies, shape.extent)
+        guided = coated_skin.guided_wave_warning(impedance, frequencies, float(
+            np.ptp(shape.triangles[shape.coated].reshape(-1, 3), axis=0).max()))
         warnings += [guided] if guided else []
+    if coated_area:
+        counted.update(
+            coated_area=Path(coated_area).name, coated_area_sha256=sha256_file(str(coated_area)),
+            coated_share=round(_coated_share(shape), 6))
+        warnings += _area_warning(shape)
     report(3, "Finding which parts can hide others")
     body = MeshBody(shape, cancel_check=cancel_check)
     directions, basis = radar_frame_basis(azimuths, elevations)
@@ -913,7 +1043,7 @@ def estimate_body_from_mesh(mesh, *, units, output_grim, frequencies_ghz, azimut
             "mesh_sha256": digest,
             "mesh_units": key,
             "triangle_count": len(shape.triangles),
-            "sharp_edge_count": len(shape.edges),
+            "sharp_edge_count": int(np.count_nonzero(shape.edge_angle > math.pi)),
             "sharp_edge_deg": SHARP_EDGE_DEG,
             "crease_deg": CREASE_DEG,
             "nose_azimuth_deg": 0.0,
@@ -921,6 +1051,7 @@ def estimate_body_from_mesh(mesh, *, units, output_grim, frequencies_ghz, azimut
                 dict(payload, _amp=amplitude), source.name),
             **counted,
             "model_scope": ("one surface impedance at every angle" if coating else "bare metal")
+                           + (", on the coated area only" if coated_area else "")
                            + "; bounces with shadowing; sharp outer edges; no creeping or "
                              "traveling waves",
             "limits": LIMITS,
@@ -941,8 +1072,14 @@ def estimate_body_from_mesh(mesh, *, units, output_grim, frequencies_ghz, azimut
 def what_is_counted(record):
     """The skin of an estimate and its bounces, in words; the first ones counted one."""
     count, coating = record.get("bounces", 1), record.get("coating")
-    return (f"metal coated as in {coating}, " if coating else "bare metal, ") + (
-        "one bounce" if count == 1 else f"up to {count} bounces")
+    skin = "bare metal"
+    if record.get("coated_area"):
+        share = record.get("coated_share")
+        skin = f"bare metal, coated as in {coating} on the area of {record['coated_area']}" + (
+            f" ({100.0 * share:.3g}% of the skin)" if share else "")
+    elif coating:
+        skin = f"metal coated as in {coating}"
+    return skin + (", one bounce" if count == 1 else f", up to {count} bounces")
 
 
 def mesh_estimate_record(payload):

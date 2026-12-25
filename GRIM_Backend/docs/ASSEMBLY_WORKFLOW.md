@@ -137,16 +137,28 @@ return (VH, HV) of a small aircraft shape came out 5 to 15 dB low, so do not rel
 
 **Coating** takes the surface impedance of a coating on metal, the nominal IBC file that
 FREDDY exports for a material stack. GHOST reads the same file. Leave it blank for bare
-metal. The coating covers the whole body, and the mesh is its outer side, not the metal
-under it. The file must cover the frequencies of the estimate. The same impedance counts at
-every angle, as in GHOST; FREDDY's **Check GHOST coating approximation** says how much that
-changes your stack.
+metal. The mesh is the outer side of the coating, not the metal under it. The file must cover
+the frequencies of the estimate. The same impedance counts at every angle, as in GHOST;
+FREDDY's **Check GHOST coating approximation** says how much that changes your stack.
+
+**Coated area** appears once you choose a coating. Leave it blank to coat the whole body. To
+coat a part of it, such as the nose or the leading edges:
+
+1. Split the skin along the border of that part in CAD.
+2. Export the body's mesh.
+3. Export the coated skin alone as a second mesh, in the same units and at the same place. If
+   several places have the coating, put them all into this one file.
+
+The rest of the body is bare metal. The window says how much of the skin the area covers, so
+that a wrong file shows at once. It also warns when the border crosses triangles of the
+body's mesh: only whole triangles are coated, so step 1 matters most on large flat faces.
 
 Against exact solutions of coated round bodies the average level differs by up to about 1 dB
 at every look, corners included, and by up to about 4 dB into a hollow tail. Near the nose
 and tail of pointed bodies it came out up to 11 dB too low, as for bare metal. A real absorber
 layer 1.6 mm thick on a body 12 cm wide also came out within 1 dB, and one 6 mm thick within
-about 3 dB. Bare metal would have read 4 to 21 dB too high.
+about 3 dB. Bare metal would have read 4 to 21 dB too high. Round bodies with a coating on a
+part only came out within about 1 dB, and within 30 degrees of the nose within about 4 dB.
 
 These are left out, so the real return is higher where they matter:
 
@@ -157,7 +169,7 @@ These are left out, so the real return is higher where they matter:
   of the return. Do not judge the nose-on level of such a body by its estimate. A coating
   that absorbs little holds such a wave too: nose-on looks came out 4 to 25 dB low. The tab
   says so when your coating does.
-- A coating on a part of the body only, and anything without metal behind it.
+- A second coating on another part of the body, and anything without metal behind it.
 
 The mesh must be the whole outer skin, closed, and fine enough that flat triangles
 follow the curved skin. The tab says up to which frequency it is, and whether it has
