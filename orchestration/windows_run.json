@@ -1,38 +1,21 @@
 {
  "suite": {
-  "include": [
-   {
-    "version": "UPD-089,UPD-090",
-    "part": "tests"
-   },
-   {
-    "version": "UPD-089,UPD-090",
-    "part": "probes"
-   }
-  ]
+  "include": []
  },
  "ghost": {
-  "version": [
-   "UPD-089,UPD-090"
-  ]
+  "version": []
  },
  "random": {
-  "version": [
-   "UPD-089,UPD-090"
-  ],
-  "seed": [
-   901,
-   902
-  ]
+  "version": []
  },
  "scripts": [
   {
-   "version": "UPD-089,UPD-090",
-   "script": "cut_boxes/on_windows.py"
+   "version": "main",
+   "script": "crash_in_background/ends_well.py"
   },
   {
-   "version": "UPD-089,UPD-090",
-   "script": "white_edges/on_windows.py"
+   "version": "main",
+   "script": "white_edges/look.py"
   }
  ]
 }

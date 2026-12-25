@@ -9,7 +9,7 @@ The five boxes above the plot grow with their texts at every size of the window,
 | Check | Result |
 |---|---|
 | `../cut_boxes/look.py`: the five boxes with short and long numbers, at six widths | All right, on Linux and on Windows with real fonts at 100, 125 and 150 percent. On `main` 35 lines are wrong |
-| `../cut_boxes/bounces.py`: every text of the tab with the bounces shown, in all four themes, also when the theme changes in the smallest window | All right. On `main` "2 or more bounces (8.5%)" has 143 px and needs 149 |
+| `../cut_boxes/bounces.py`: every text of the tab with the bounces shown, in all four themes, also when the theme changes in the smallest window | All right on Linux. On `main` "2 or more bounces (8.5%)" has 143 px and needs 149. On Windows all of this update's boxes are right too. The material's box, which it doesn't touch, is one point short for "Material file…" at 125 and 150 percent, in the smallest window of the theme Windows Classic |
 | All tests and probes on Linux | 82 of 82 files, 911 tests (1 new). All 2,330 recorded results are identical |
 | Random use of the whole window on Windows, two times five minutes | 7,865 actions, no error |
 | The new test without the correction | Fails, as it should, also with only the five boxes corrected |
