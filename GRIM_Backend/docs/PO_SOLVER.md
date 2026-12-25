@@ -80,8 +80,11 @@ coat a part of it, such as the nose or the leading edges:
    several places have the coating, put them all into this one file.
 
 The rest of the body is bare metal. The tab says how much of the skin the area covers, so
-that a wrong file shows at once. It also warns when the border crosses triangles of the
-body's mesh: only whole triangles are coated, so step 1 matters most on large flat faces.
+that a wrong file shows at once. It also warns when a part of the area does not lie on the
+skin, and when the border crosses triangles of the body's mesh: only whole triangles are
+coated, so step 1 matters most on large flat faces. The area's mesh may be coarser than the
+body's, and which way it is drawn does not matter. When you export the area again under the
+same name, the tab notices it as you come back.
 
 ### A material for each block
 
@@ -125,12 +128,12 @@ The tab reads the mesh while you fill in the rest, and helps with two things:
   that are too coarse, the result says so. A few single looks need no step. With this
   step averages are right, but the highest peak can still read up to 4 dB low, when it lies
   between two looks. Half the step brings that to 1 dB.
-- **How long it takes.** It tries some looks on your computer, level with bare metal. For
-  such a run its time is usually good to a fifth. Looks from above or below can take
-  twice as long, and a coating with many frequencies up to five times. Following the
-  bounces takes most of it. Wings that are drawn as long thin triangles from root to tip
-  take 5 to 16 times as long as the same skin in short triangles. While it solves,
-  the bar shows the time that is left.
+- **How long it takes.** It tries some looks on your computer, level and from above, with
+  and without a coating. Its time is usually good to about a third. With hundreds of
+  frequencies a run can take twice as long as told. Following the bounces takes most of
+  it. Wings that are drawn as long thin triangles from root to tip take 5 to 16 times as
+  long as the same skin in short triangles. While it solves, the bar shows the time that
+  is left.
 
 ## Accuracy
 
@@ -141,8 +144,8 @@ Against exact solutions of bare metal bodies the average level differs by:
 | Round body: side and flat tail | Up to about 0.5 dB |
 | Round body: between nose and side | Up to about 1.5 dB |
 | Round body: between side and tail | Up to about 2.5 dB |
-| Round body: within 30 degrees of a conical nose | Up to about 2 dB |
-| Round body: within 30 degrees of a pointed, curved nose | 3 to 10 dB too low |
+| Round body: within 30 degrees of a conical nose | Up to about 3 dB |
+| Round body: within 30 degrees of a pointed, curved nose | 2 to 10 dB too low |
 | The same, body pointed at both ends | Up to 30 dB too low |
 | Into a corner, such as wing and fuselage | Up to about 4 dB |
 | Into a hollow tail, 2 to 4 wavelengths wide and about as deep | Up to about 5 dB |
@@ -158,3 +161,8 @@ layer 1.6 mm thick on a body 12 cm wide also came out within 1 dB, and one 6 mm 
 about 3 dB. Bare metal would have read 4 to 21 dB too high. Round bodies with a coating on a
 part only came out within about 1 dB, and within 30 degrees of the nose within about 4 dB. With
 two or three coatings on one body the differences were the same.
+
+A pointed nose that is coated, with bare metal behind it, reads **too high** within 10 degrees
+of nose-on: by up to 11 dB in VV on long wedges, while HH was within 1.4 dB. The radar wave
+runs along the coating before it meets the bare rest and gets weaker on the way, which the
+solver leaves out.

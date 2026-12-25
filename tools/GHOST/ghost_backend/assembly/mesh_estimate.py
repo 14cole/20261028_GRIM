@@ -25,7 +25,7 @@ from ghost_backend.assembly import coated_skin, estimate_advice as advice
 from ghost_backend.assembly.line_expansion import C0, _pol_unit_vectors
 from ghost_backend.geometry.frames import UNIT_SCALE, to_axis_frame
 from ghost_backend.geometry.orientation import (
-    drawn_once, neighbors, outside, shared_faces, welded,
+    drawn_once, facing_alike, neighbors, outside, shared_faces, welded,
 )
 
 SCHEMA = "ghost.assembly.mesh-estimate.v1"
@@ -35,6 +35,9 @@ RECORD_KEY = "component_provenance_json"
 # Said wherever an estimate is shown.
 LIMITS = ("Near the nose and tail of a pointed body the real return can be 5 to 10 dB higher, "
           "and far higher where both ends are pointed.")
+# And of a body that is coated in part.
+LIMITS_IN_PART = ("Within 10 degrees of a coated nose with bare metal behind it, the real return can "
+                  "be up to 10 dB lower.")
 
 # Neighbors that turn by more than this meet in an edge. From the smaller angle on they
 # do where the skin beside them does not keep turning; else they stand for a curve.
@@ -50,6 +53,9 @@ _NARROW_STRIP = 1e-4
 _ON_THE_SKIN = 1e-3
 # Points that tell where the border of that area crosses triangles of the body, about.
 _BORDER_POINTS = 200_000
+# A look within this many radians of a face runs along it. The edge at the far end of that
+# face then counts half, the mean of a look from just above the face and one from below.
+_ALONG_A_FACE = 1e-4
 # Pieces the skin is cut into where another part of the body may hide it, per
 # body size, and how many of them are traced.
 _PIECES_ACROSS = 80
@@ -147,6 +153,23 @@ def _single_bends(turn, along, corners, face, other, least_deg, most_deg):
     return found
 
 
+def _sag(area, turn, length, sides):
+    """How far flat facets stray from the curved skin that they may stand for.
+
+    ``sides`` are the arguments of ``_single_bends``. A facet much wider than the next one is
+    a wall beside a rounding.
+    """
+    face, other = sides[-2:]
+    sag = np.zeros(len(area))
+    curved = ~_above(turn, _ROUND_DEG) & ~_single_bends(*sides, 1.0, _ROUND_DEG)
+    width = 2.0 * area[np.stack([face, other])] / length
+    narrow = width.min(axis=0)
+    for side, wide in zip((face, other), width):
+        part = curved & (wide <= 3.0 * narrow)
+        np.maximum.at(sag, side[part], (narrow * turn / 8.0)[part])
+    return sag
+
+
 def _corner_normals(corner, triangles, normals, area, smooth):
     """Normal of the skin at every triangle corner, smooth across all but sharp sides.
 
@@ -181,6 +204,119 @@ def _corner_normals(corner, triangles, normals, area, smooth):
     return total[point].reshape(-1, 3, 3)
 
 
+def _spread(triangles):
+    """Points spread evenly over each triangle, the triangle of each, and how many it has."""
+    cuts = int(np.clip(math.sqrt(_BORDER_POINTS / max(len(triangles), 1)), 1, 8))
+    row, column = np.divmod(np.arange(cuts * cuts), cuts)
+    share = np.stack([row, column], axis=1) + 1.0 / 3.0
+    over = row + column >= cuts         # these lie in the other half of the square
+    share[over] = cuts - share[over]
+    share = np.column_stack([share, cuts - share.sum(axis=1)]) / cuts
+    return (np.einsum("pc,tcj->tpj", share, triangles).reshape(-1, 3),
+            np.repeat(np.arange(len(triangles)), cuts * cuts), cuts * cuts)
+
+
+def _met(points, normals, limit, others, faces, more, cancel_check):
+    """Where lines through ``points`` along their ``normals`` meet the mesh ``others``.
+
+    Returns the way to the nearest triangle and its number, each first for those that face
+    like the point, with these unit normals ``faces``, and then for those that face the other
+    way. Only up to ``limit`` of the point and ``more`` of the triangle; else inf and -1.
+    """
+    dot = lambda a, b: np.einsum("ij,ij->i", a, b)
+    ways, found = np.full((2, len(points)), np.inf), np.full((2, len(points)), -1)
+    for point, face in others.triangles_near(points, limit + more.max(), cancel_check):
+        corner, second, third = np.moveaxis(others.tris[face], 1, 0)
+        one, two, line, offset = second - corner, third - corner, normals[point], points[point] - corner
+        plane = np.cross(one, two)
+        slope = -dot(line, plane)
+        with np.errstate(divide="ignore", invalid="ignore"):
+            way = dot(offset, plane) / slope
+            u, v = dot(offset, np.cross(line, two)) / slope, dot(np.cross(offset, one), line) / slope
+            hit = ((u >= -1e-9) & (v >= -1e-9) & (u + v <= 1.0 + 1e-9)
+                   & (np.abs(way) <= limit[point] + more[face]))
+        alike = dot(line, faces[face])
+        for side, facing in enumerate((alike >= 0.5, alike <= -0.5)):
+            some = np.flatnonzero(hit & facing)
+            some = some[np.lexsort((np.abs(way[some]), point[some]))]
+            some = some[np.diff(point[some], prepend=-1) > 0]
+            ways[side, point[some]], found[side, point[some]] = way[some], face[some]
+    return ways, found
+
+
+class _CoatedArea:
+    """The mesh of a coated part of the skin, in patches that end at its sharp edges."""
+
+    def __init__(self, triangles, extent):
+        from scipy.sparse import coo_matrix
+        from scipy.sparse.csgraph import connected_components
+
+        if (triangles.ndim != 3 or triangles.shape[1:] != (3, 3)
+                or not np.all(np.isfinite(triangles))):
+            raise ValueError("The mesh of the coated area holds no triangles that can be read.")
+        across = np.cross(triangles[:, 1] - triangles[:, 0], triangles[:, 2] - triangles[:, 0])
+        size = 0.5 * np.linalg.norm(across, axis=1)
+        kept = np.flatnonzero(size > 0.0)
+        kept = kept[drawn_once(welded(triangles[kept], extent))]
+        if not len(kept):
+            raise ValueError("The mesh of the coated area holds no triangles.")
+        self.triangles, self.size = triangles[kept], size[kept]
+        corner = welded(self.triangles, extent)
+        turned, self._part = facing_alike(corner, self.size)
+        self.normals = across[kept] / (2.0 * self.size * np.where(turned, -1.0, 1.0))[:, None]
+        first, second, _alike, alone = neighbors(corner)
+        self._open = np.zeros(self._part.max() + 1, bool)
+        self._open[self._part[alone // 3]] = True
+
+        face, other = first // 3, second // 3
+        along = self.triangles[face, (first % 3 + 1) % 3] - self.triangles[face, first % 3]
+        length = np.maximum(np.linalg.norm(along, axis=1), 1e-300)
+        turn = np.arccos(np.clip(np.einsum(
+            "ij,ij->i", self.normals[face], self.normals[other]), -1.0, 1.0))
+        self.sag = _sag(self.size, turn, length, (
+            turn, along / length[:, None],
+            np.stack([corner[face, first % 3], corner[face, (first % 3 + 1) % 3]], axis=1),
+            face, other))
+        smooth = ~_above(turn, SHARP_EDGE_DEG)
+        self.patch = connected_components(coo_matrix(
+            (np.ones(smooth.sum()), (face[smooth], other[smooth])), shape=(len(kept),) * 2),
+            directed=False)[1]
+
+    def near_corners(self):
+        """Points next to the corners of the triangles, and the triangle of each."""
+        step = min(3, 3 * len(self.size) // _BORDER_POINTS + 1)
+        points = 0.97 * self.triangles + 0.01 * self.triangles.sum(axis=1)[:, None]
+        return (points.reshape(-1, 3)[::step],
+                np.repeat(np.arange(len(self.size)), 3)[::step])
+
+    def face(self, face, away, extent):
+        """Turn each patch to the side of the body that it lies on.
+
+        ``away`` is how far the points on these triangles are from skin that faces like the
+        patch, and from skin that faces the other way. Those that lie closest tell, as flat
+        triangles cut the curve between their corners and may come near the back of a wall.
+        """
+        patch, nearest, count = self.patch[face], away.min(axis=0), self.patch.max() + 1
+        closest = np.full(count, np.inf)
+        np.minimum.at(closest, patch, nearest)
+        tells = nearest <= closest[patch] + 0.1 * _ON_THE_SKIN * extent
+        same = 2e-6 * extent                # both sides of a sheet, which lie at one place
+        votes = self.size[face] * tells * (
+            1.0 * (away[0] < away[1] - same) - 1.0 * (away[1] < away[0] - same))
+        votes = np.bincount(patch, votes, count)
+        # Where both sides are as near, the patch is drawn like the others.
+        turned = np.where(votes == 0.0, votes.sum() < 0.0, votes < 0.0)
+        self.normals[turned[self.patch]] *= -1.0
+
+    def should_lie_on(self, face, drawn):
+        """Which points belong on the skin: of a solid only its side there does."""
+        touches = np.bincount(self._part[face], drawn) > 0
+        return (self._open | ~touches)[self._part[face]]
+
+    def square_meters(self, face, which):
+        return float(self.size[face[which]].sum())
+
+
 class MeshShape:
     """Outward triangles, sharp outer edges and what may hide them, in meters.
 
@@ -190,7 +326,8 @@ class MeshShape:
     however smooth the surface.
     """
 
-    def __init__(self, triangles, *, flip_normals=False, coated_area=None, skin=None):
+    def __init__(self, triangles, *, flip_normals=False, coated_area=None, skin=None,
+                 cancel_check=None):
         triangles = np.asarray(triangles, float)
         if triangles.ndim != 3 or triangles.shape[1:] != (3, 3) or not len(triangles):
             raise ValueError("The mesh holds no triangles.")
@@ -209,6 +346,7 @@ class MeshShape:
         triangles, corner = triangles[keep], corner[keep]
         skin = np.ones(len(triangles), int) if skin is None else np.asarray(skin, int)[keep]
 
+        _stop_if(cancel_check)
         found = outside(triangles, corner, flip_open=flip_normals)
         triangles[found.turn] = triangles[found.turn][:, ::-1]
         corner[found.turn] = corner[found.turn][:, ::-1]
@@ -224,9 +362,12 @@ class MeshShape:
             triangles[:, 1] - triangles[:, 0], triangles[:, 2] - triangles[:, 0])
         self.area = np.linalg.norm(self.area_normals, axis=1)
         self.normals = self.area_normals / np.maximum(self.area, 1e-300)[:, None]
-        # Square meters of that area on the skin; coated outside it, and left bare within it.
-        self.coated_area_drawn, self.coated_beyond, self.left_bare = float(self.area.sum()), 0.0, 0.0
+        # Square meters of that area on the skin; coated outside it, left bare within it, and
+        # drawn where there is no skin.
+        self.coated_area_drawn = float(self.area.sum())
+        self.coated_beyond = self.left_bare = self.off_the_skin = 0.0
 
+        _stop_if(cancel_check)
         # Turn of the skin across every shared side, and whether it bulges out there.
         first, second, alike, _alone = neighbors(corner)
         face, other = first // 3, second // 3
@@ -245,17 +386,10 @@ class MeshShape:
         sharp = _above(turn, SHARP_EDGE_DEG)
         sharp |= _single_bends(*sides, CREASE_DEG, SHARP_EDGE_DEG)
         smooth = ~sharp
-        # How far flat facets stray from the curved skin that they may stand for. A
-        # facet much wider than the next one is a wall beside a rounding.
-        self.sag = np.zeros(len(triangles))
-        curved = ~_above(turn, _ROUND_DEG) & ~_single_bends(*sides, 1.0, _ROUND_DEG)
-        width = 2.0 * self.area[np.stack([face, other])] / length
-        narrow = width.min(axis=0)
-        for side, wide in zip((face, other), width):
-            part = curved & (wide <= 3.0 * narrow)
-            np.maximum.at(self.sag, side[part], (narrow * turn / 8.0)[part])
+        self.sag = _sag(self.area, turn, length, sides)
         if coated_area is not None:
-            self._coat(np.asarray(coated_area, float))
+            self._coat(_CoatedArea(np.asarray(coated_area, float), self.extent), cancel_check)
+        _stop_if(cancel_check)
         outer = sharp & ~inner | smooth & (self.skin[face] != self.skin[other])
         ends, faces = np.stack([head, tail], axis=1)[outer], np.stack([face, other], axis=1)[outer]
         # The face with the higher number comes first, so bare metal comes last.
@@ -268,70 +402,60 @@ class MeshShape:
         self.corner_normals = _corner_normals(
             corner, triangles, self.normals, self.area, (first[joined], second[joined]))
 
+        _stop_if(cancel_check)
         self.free = self._never_hidden(np.unique(corner, return_index=True)[1])
 
-    def _coat(self, area):
+    def _coat(self, area, cancel_check=None):
         """Find the triangles that lie in ``area``, a mesh of a part of the skin.
 
-        Its triangles may be others than those of the body. The body's triangle belongs to
-        it when a short line through its middle, square to it, meets the area.
+        Its triangles may be others than those of the body, and drawn from either side. The
+        body's triangle belongs to it when a short line through its middle, square to it,
+        meets a patch of the area that lies on this side of the body.
         """
         from ghost_backend.geometry.occlusion import Occluder
 
-        if area.ndim != 3 or area.shape[1:] != (3, 3) or not np.all(np.isfinite(area)):
-            raise ValueError("The mesh of the coated area holds no triangles that can be read.")
-        across = np.cross(area[:, 1] - area[:, 0], area[:, 2] - area[:, 0])
-        size = 0.5 * np.linalg.norm(across, axis=1)
-        kept = np.flatnonzero(size > 0.0)
-        kept = kept[drawn_once(welded(area[kept], self.extent))]
-        area, across, size = area[kept], across[kept], size[kept]
-        if not len(area):
-            raise ValueError("The mesh of the coated area holds no triangles.")
-        across /= 2.0 * size[:, None]
+        body, skin = Occluder(self.triangles), Occluder(area.triangles)
+        reach, own = _ON_THE_SKIN * self.extent + 2.0 * self.sag, 2.0 * area.sag
+        off = _ON_THE_SKIN * self.extent + own
 
-        def meets(points, normals, off, others, faces):
-            """The triangle met at each point, and whether it faces the same (1) or not (-1)."""
-            hit, reach = others.nearest(points + off[:, None] * normals, -normals, 0.0)
-            alike = np.einsum("ij,ij->i", normals, faces[hit])
-            missed = (reach > 2.0 * off) | (np.abs(alike) < 0.5)
-            return hit, np.where(missed, 0, np.sign(alike))
+        def on_body(points, face):
+            return _met(points, area.normals[face], off[face], body, self.normals,
+                        2.0 * self.sag, cancel_check)
 
-        def spread(triangles):
-            """Points spread evenly over each triangle, and the triangle of each."""
-            cuts = int(np.clip(math.sqrt(_BORDER_POINTS / max(len(triangles), 1)), 1, 8))
-            row, column = np.divmod(np.arange(cuts * cuts), cuts)
-            share = np.stack([row, column], axis=1) + 1.0 / 3.0
-            over = row + column >= cuts         # these lie in the other half of the square
-            share[over] = cuts - share[over]
-            share = np.column_stack([share, cuts - share.sum(axis=1)]) / cuts
-            return (np.einsum("pc,tcj->tpj", share, triangles).reshape(-1, 3),
-                    np.repeat(np.arange(len(triangles)), cuts * cuts), cuts * cuts)
+        def on_area(points, normals, limit):
+            return _met(points, normals, limit, skin, area.normals, own, cancel_check)
 
-        off = _ON_THE_SKIN * self.extent + 2.0 * self.sag
-        skin, body = Occluder(area), Occluder(self.triangles)
-        _, on_area = meets(self.triangles.mean(axis=1), self.normals, off, skin, across)
-        points, face, each = spread(area)
-        met, on_body = meets(points, across[face], np.full(len(face), off.max()), body, self.normals)
-        # An area that is drawn from inside faces the other way as a whole.
-        facing = 1 if (on_area @ self.area or on_body @ size[face]) >= 0.0 else -1
-        coated = on_area == facing
+        points, face = area.near_corners()
+        away, _ = on_body(points, face)
+        area.face(face, np.abs(away), self.extent)
+        away, _ = on_area(self.triangles.mean(axis=1), self.normals, reach)
+        coated = np.isfinite(away[0])
         self.skin = coated.astype(int)
-        drawn = on_body == facing
-        self.coated_area_drawn = float(size[face[drawn]].sum()) / each
+
+        points, face, each = _spread(area.triangles)
+        away, met = (found[0] for found in on_body(points, face))
+        drawn = np.isfinite(away)
         if not drawn.any():
             raise ValueError(
                 "The coated area does not lie on the skin of the body. Export both meshes in "
                 "the same units and at the same place.")
-        self.left_bare = float(size[face[drawn & ~coated[met]]].sum()) / each
+        self.off_the_skin = area.square_meters(face, ~drawn & area.should_lie_on(face, drawn)) / each
+        # Of two layers, such as both sides of a thin solid, the one next to the skin counts.
+        some = np.flatnonzero(drawn)
+        _, first = on_area(points[some] + away[some, None] * area.normals[face[some]],
+                           area.normals[face[some]], off[face[some]])
+        drawn[some] = area.patch[first[0]] == area.patch[face[some]]
+        self.coated_area_drawn = area.square_meters(face, drawn) / each
+        self.left_bare = area.square_meters(face, drawn & ~coated[met]) / each
         coated = np.flatnonzero(coated)
-        points, face, each = spread(self.triangles[coated])
-        face = coated[face]
-        _, on_area = meets(points, self.normals[face], off[face], skin, across)
-        self.coated_beyond = float(self.area[face[on_area != facing]].sum()) / each
         if not len(coated):
             raise ValueError(
                 "The coated area lies within single triangles of the body mesh, and only whole "
                 "triangles can be coated. " + _SPLIT_THE_SKIN)
+        points, face, each = _spread(self.triangles[coated])
+        face = coated[face]
+        away, _ = on_area(points, self.normals[face], reach[face])
+        self.coated_beyond = float(self.area[face[~np.isfinite(away[0])]].sum()) / each
 
     def _never_hidden(self, vertices):
         """Which triangles have the whole body, its different corners, behind their plane."""
@@ -751,7 +875,7 @@ class MeshBody:
             size *= 1.25
 
     def fields(self, directions, frequencies_ghz, *, impedance=None, cancel_check=None,
-               report=None, workers=None):
+               report=None, workers=None, looks_at_once=_LOOKS_PER_TASK):
         """Axis-frame (F_vv, F_hh, F_vh) as an array (look, frequency, 3).
 
         ``impedance`` is that of the coated skin at each frequency, over that of free space,
@@ -774,7 +898,7 @@ class MeshBody:
                 self._edge_angle[(self._edge_skins == (one, two)).all(axis=1)],
                 impedance[[one, two]], cancel_check)
                 for one, two in np.unique(self._edge_skins, axis=0).tolist() if one}
-        tasks = [slice(at, at + _LOOKS_PER_TASK) for at in range(0, len(looks), _LOOKS_PER_TASK)]
+        tasks = [slice(at, at + looks_at_once) for at in range(0, len(looks), looks_at_once)]
 
         def run(part):
             _stop_if(cancel_check)
@@ -810,11 +934,19 @@ class MeshBody:
 
         # Angle of each look around each edge, from its first face.
         across = np.mod(np.arctan2(looks @ self._edge_up.T, looks @ self._edge_in.T), 2 * math.pi)
-        across = np.where(across > 2 * math.pi - 1e-9, 0.0, across)
-        reach = across <= self._edge_angle
+        across = np.where(across > 2 * math.pi - _ALONG_A_FACE, 0.0, across)
+        reach = across <= self._edge_angle + _ALONG_A_FACE
+        across = np.minimum(across, self._edge_angle)
+        along = (across < _ALONG_A_FACE, across > self._edge_angle - _ALONG_A_FACE)
         rows, columns = np.nonzero(reach & ~self._edge_free)
+        seen_from = self._edge_seen_from[columns]
+        for side, runs in enumerate(along):         # clear of the face that it runs along
+            some = np.flatnonzero(runs[rows, columns])
+            seen_from[some] += (2.0 * _ALONG_A_FACE * self.shape.extent
+                                * self._edge_faces[columns[some], side])
         reach[rows, columns] = self._occluder._rays_clear(
-            self._edge_seen_from[columns], looks[rows], self._occluder.bias, cancel_check)
+            seen_from, looks[rows], self._occluder.bias, cancel_check)
+        counted = np.where(along[0] | along[1], 0.5, 1.0) * self._edge_length
 
         field = np.zeros((count, len(k), 3), complex)
         for row, look in enumerate(looks):
@@ -831,7 +963,7 @@ class MeshBody:
                 electric * along_v ** 2 - magnetic * along_h ** 2,
                 electric * along_h ** 2 - magnetic * along_v ** 2,
                 (electric + magnetic) * along_v * along_h,
-            ]) * self._edge_length[edges] / transverse
+            ]) * counted[row, edges] / transverse
             impedance = None
             if coated is not None:
                 impedance, tables = coated
@@ -846,7 +978,7 @@ class MeshBody:
                     every[some] = table.strength(
                         self._edge_angle[at], across[row, at], slant[some], self._edge_faces[at],
                         self._edge_along[at], look, vertical[row], horizontal[row]
-                    ) * self._edge_length[at, None, None]
+                    ) * counted[row, at, None, None]
             edge_path = 2.0 * (self._edge_middle[edges] @ look)
             for column, wavenumber in enumerate(k):
                 _stop_if(cancel_check)
@@ -902,9 +1034,13 @@ _SPLIT_THE_SKIN = "Split the skin along the border of the area in CAD, then expo
 def _area_warning(shape):
     """What to say when the border of the coated area crosses triangles of the body."""
     drawn, over, under = shape.coated_area_drawn, shape.coated_beyond, shape.left_bare
+    said = []
+    if shape.off_the_skin > 0.02 * drawn:
+        said.append(f"{shape.off_the_skin:.2g} m\u00b2 of the coated area do not lie on the skin of "
+                    "the body and stay bare. Export both meshes at the same place.")
     if over + under <= 0.05 * drawn:
-        return []
-    return ["The border of the coated area crosses triangles of the body mesh, and only whole "
+        return said
+    return said + ["The border of the coated area crosses triangles of the body mesh, and only whole "
             f"triangles are coated: {over:.2g} m\u00b2 too much and {under:.2g} m\u00b2 too little, for an "
             f"area of {drawn:.2g} m\u00b2. {_SPLIT_THE_SKIN}"]
 
@@ -927,14 +1063,16 @@ def _block_materials(path, names, materials):
     return files, [files.index(str(materials[name])) + 1 if materials[name] else 0 for name in names]
 
 
-def coated_share(mesh, coated_area, units="m"):
-    """Which share of the skin of ``mesh`` the mesh of a coated area covers, and what to
-    say about it, from their files."""
+def coated_share(mesh, coated_area, units="m", *, cancel_check=None):
+    """Which share of the skin of ``mesh`` the mesh of a coated area covers, how many square
+    meters that is, and what to say about it, from their files."""
     from ghost_backend.geometry.surface import read_surface_mesh
     scale = UNIT_SCALE[str(units).strip().lower()]
     shape = MeshShape(read_surface_mesh(str(mesh)) * scale,
-                      coated_area=read_surface_mesh(str(coated_area)) * scale)
-    return _coated_share(shape), _area_warning(shape)
+                      coated_area=read_surface_mesh(str(coated_area)) * scale,
+                      cancel_check=cancel_check)
+    share = _coated_share(shape)
+    return share, share * float(shape.area.sum()), _area_warning(shape)
 
 
 def _step_warning(shape, frequencies_ghz, azimuths_deg, elevations_deg):
@@ -1015,7 +1153,7 @@ def estimate_body_from_mesh(mesh, *, units, output_grim, frequencies_ghz, azimut
         coatings, number = _block_materials(source, names, block_coatings)
         skin = np.array(number)[block]
     shape = MeshShape(
-        to_axis_frame(triangles) * UNIT_SCALE[key], skin=skin,
+        to_axis_frame(triangles) * UNIT_SCALE[key], skin=skin, cancel_check=cancel_check,
         coated_area=to_axis_frame(read_surface_mesh(str(coated_area))) * UNIT_SCALE[key]
         if coated_area else None, flip_normals=flip_normals)
     warnings = (_shape_warnings(shape, frequencies)
@@ -1103,7 +1241,8 @@ def estimate_body_from_mesh(mesh, *, units, output_grim, frequencies_ghz, azimut
                               ", one coating for each block" if len(coatings) > 1 else "")
                            + "; bounces with shadowing; sharp outer edges; no creeping or "
                              "traveling waves",
-            "limits": LIMITS,
+            "limits": f"{LIMITS} {LIMITS_IN_PART}" if 0 < _coated_share(shape) < 1 and coatings
+                      else LIMITS,
             "warnings": warnings,
         }, sort_keys=True))
         _save_grim_npz(payload, staged)

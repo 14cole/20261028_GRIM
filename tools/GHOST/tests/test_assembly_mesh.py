@@ -5,6 +5,7 @@ import unittest
 from unittest import mock
 
 import numpy as np
+from scipy.spatial.transform import Rotation
 
 from ghost_backend.assembly import (
     coated_skin, estimate_advice, fields, mesh_estimate, workflow,
@@ -180,7 +181,7 @@ class EstimateFields(unittest.TestCase):
         found = MeshBody(MeshShape(round_mesh(profile))).fields(toward(aspects), [6.0])[:, 0]
         self.assertLess(np.abs(found[:, 2]).max(), 1e-3)
         for name, use, within in (
-                ("front", aspects <= 30, 2.0), ("front side", (aspects > 30) & (aspects < 75), 0.6),
+                ("front", aspects <= 30, 3.0), ("front side", (aspects > 30) & (aspects < 75), 0.6),
                 ("side", np.abs(aspects - 90) <= 15, 0.5),
                 ("rear side", (aspects > 105) & (aspects < 150), 3.0), ("tail", aspects >= 150, 0.3)):
             for channel in (0, 1):
@@ -189,6 +190,23 @@ class EstimateFields(unittest.TestCase):
                         level(found[use, channel]), level(exact[use, channel]), delta=within)
         # Phase and sign too, or added parts would combine wrongly.
         self.assertLess(level(found[:, :2] - exact) - level(exact), -18.0)
+
+    def test_a_look_along_a_side_is_like_the_looks_beside_it(self):
+        """From the very nose the radar looks along the side to the edge at its far end."""
+        profile = [(0.0, 0.25), (0.06, 0.1), (0.06, -0.1), (0.0, -0.1)]
+        body = round_mesh(profile)
+        cone = body[body[:, :, 2].min(axis=1) > 0.09]
+        for name, area, impedance in (("metal", None, None), ("coated", None, (120 + 150j) / 376.73),
+                                      ("coated nose", cone, (120 + 150j) / 376.73)):
+            with self.subTest(name):
+                found = MeshBody(MeshShape(body, coated_area=area)).fields(
+                    toward([0.0, 0.01, 0.1], 0.2), [6.0], impedance=impedance)[:, 0, :2]
+                np.testing.assert_allclose(found, np.broadcast_to(found[:1], found.shape),
+                                           atol=0.04 * np.abs(found[0, 0]))
+        # Over a flat side it is the mean of a look from above it and one from below.
+        looks = toward(90.0, [1e-3, 0.0, -1e-3])
+        above, along, below = MeshBody(MeshShape(box((1.0, 0.3, 1.0)))).fields(looks, [3.0])[:, 0, :2]
+        np.testing.assert_allclose(along, 0.5 * (above + below), atol=1e-3 * np.abs(along).max())
 
     def test_hidden_faces_and_inner_parts_return_nothing(self):
         looks = toward(np.arange(0.0, 26.0, 5.0), 30.0)
@@ -706,6 +724,15 @@ class EstimateCoating(unittest.TestCase):
                 self.assertEqual(shape.skin.sum(), count)
                 self.assertAlmostEqual(shape.coated_area_drawn, square_meters, places=6)
                 self.assertEqual(mesh_estimate._area_warning(shape), [])
+        # The left side drawn from inside, and one drawn off the skin.
+        left, right = (body[np.isclose(body[:, :, 0].max(axis=1), -0.2)],
+                       body[np.isclose(body[:, :, 0].min(axis=1), 0.2)])
+        shape = MeshShape(body, coated_area=np.concatenate([left[:, ::-1], right]))
+        self.assertEqual((shape.skin.sum(), mesh_estimate._area_warning(shape)), (4, []))
+        shape = MeshShape(body, coated_area=np.concatenate([left - [0.01, 0.0, 0.0], right]))
+        self.assertEqual(shape.skin.sum(), 2)
+        self.assertRegex(" ".join(mesh_estimate._area_warning(shape)),
+                         r"^0\.2 m\u00b2 of the coated area do not lie on the skin of the body")
         # Half of the side has the area of one of its two triangles, but not its outline.
         shape = MeshShape(body, coated_area=top * [1.0, 0.5, 1.0] + [0.0, 0.25, 0.0])
         self.assertEqual(shape.skin.sum(), 1)
@@ -717,6 +744,34 @@ class EstimateCoating(unittest.TestCase):
                            (top[:0], "holds no triangles"), (top[:1] * 0.0, "holds no triangles")):
             with self.assertRaisesRegex(ValueError, text):
                 MeshShape(body, coated_area=area)
+
+    def test_finds_the_coated_side_of_a_thin_wall(self):
+        """One side of a wall thinner than the distance at which an area still lies on the skin."""
+        turn = Rotation.from_euler("xyz", [20.0, 35.0, 50.0], degrees=True).as_matrix().T
+        inner, outer = (round_mesh([(0.0, 1.0), (radius, 1.0), (radius, -1.0), (0.0, -1.0)], 48)
+                        for radius in (0.297, 0.3))
+        side = lambda mesh: mesh[np.ptp(mesh[:, :, 2], axis=1) > 1.0]
+        duct = np.concatenate([side(outer), side(inner)[:, ::-1]])
+        coarse = [side(round_mesh([(0.0, 1.0), (radius, 1.0), (radius, -1.0), (0.0, -1.0)], 18))
+                  for radius in (0.297, 0.3)]
+        fin, layer = box((0.0015, 0.5, 0.4)), box((0.001, 0.5, 0.4)) + [0.00125, 0.0, 0.0]
+        far = np.concatenate([box((0.3, 2.0, 0.3)) - [0.0, 0.0, 0.5], fin])
+        faces = fin[np.isclose(np.abs(fin[:, :, 0].sum(axis=1)), 0.00225)]
+        right = faces[:, 0, 0] > 0.0
+        inside = np.repeat([False, True], len(side(inner)))
+        fin_side = np.concatenate([np.zeros(12, bool), fin[:, :, 0].min(axis=1) > 0.0])
+        for name, mesh, area, wanted in (
+                ("inside of a duct, by a coarse mesh", duct, coarse[0], inside),
+                ("outside of a duct, by a coarse mesh", duct, coarse[1], ~inside),
+                ("a side of a fin", far, faces[right], fin_side),
+                ("a side of a fin, from inside", far, faces[right][:, ::-1], fin_side),
+                ("a side of a fin, as a solid layer", far, layer, fin_side)):
+            with self.subTest(name):
+                shape = MeshShape(mesh @ turn, coated_area=area @ turn)
+                np.testing.assert_array_equal(shape.skin, wanted)
+                self.assertEqual(mesh_estimate._area_warning(shape), [])
+        with self.assertRaises(InterruptedError):
+            MeshShape(far, coated_area=faces, cancel_check=lambda: True)
 
     def test_what_is_said_about_a_guided_wave(self):
         band = np.array([2.0, 4.0, 8.0])
@@ -780,6 +835,8 @@ class EstimateAdvice(unittest.TestCase):
         speed = estimate_advice.measured_speed(shape)
         self.assertGreater(speed.look, 0.0)
         self.assertGreater(speed.seconds(400, 9), speed.seconds(200, 9))
+        coated = estimate_advice.measured_speed(shape, coated=True)
+        self.assertGreater(coated.seconds(200, 200), speed.seconds(200, 200))
         with self.assertRaises(InterruptedError):
             estimate_advice.measured_speed(shape, cancel_check=lambda: True)
         # The progress tells the time left, once it is known.
@@ -909,6 +966,8 @@ class EstimateFile(shared.BuildFiles):
                           record["coated_share"]), ("nose.stl", 64, round(0.08 / 1.36, 6)))
         self.assertEqual(record["sharp_edge_count"], 12)
         self.assertIn("on the coated area only", record["model_scope"])
+        self.assertEqual(record["limits"],
+                         f"{mesh_estimate.LIMITS} {mesh_estimate.LIMITS_IN_PART}")
         words = ("bare metal, coated as in ram.csv on the area of nose.stl (5.88% of the skin), "
                  "up to 6 bounces")
         self.assertIn(words, str(payload["history"]))
@@ -921,8 +980,8 @@ class EstimateFile(shared.BuildFiles):
         for look, like, other in ((0, whole, bare), (6, bare, whole)):
             near, far = (np.abs(part - body)[look, 0, 0, :2].max() for body in (like, other))
             self.assertLess(near, 0.25 * far)
-        share, said = mesh_estimate.coated_share(self.dir / "box_mm.stl", area, "mm")
-        self.assertEqual((round(share, 6), said), (record["coated_share"], []))
+        share, size, said = mesh_estimate.coated_share(self.dir / "box_mm.stl", area, "mm")
+        self.assertEqual((round(share, 6), round(size, 6), said), (record["coated_share"], 0.08, []))
         with self.assertRaisesRegex(ValueError, "A coated area needs a coating"):
             self.estimate("refused.grim", coated_area=area, **{**options, "coating": None})
         write_stl(area, body[:2])

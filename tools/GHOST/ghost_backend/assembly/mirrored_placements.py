@@ -7,6 +7,8 @@ one on the center plane is its own image, and some files list both sides.
 
 import numpy as np
 
+from ghost_backend.geometry.triangle_tree import TriangleTree
+
 SUFFIX = " (mirror)"
 # Two placements are the same one within this part of the largest coordinate.
 SAME_PLACE = 1.0e-4
@@ -74,12 +76,18 @@ def _near(points, segments, distance):
     """Which points lie within a distance of any of the segments."""
     start, along = segments[:, 0], segments[:, 1] - segments[:, 0]
     square = np.maximum(np.sum(along * along, axis=1), 1e-300)
-    found, step = np.zeros(len(points), bool), max(1, 200_000 // len(segments))
-    for first in range(0, len(points), step):
-        offset = points[first:first + step, None] - start
-        part = np.clip(np.sum(offset * along, axis=2) / square, 0.0, 1.0)
-        beside = np.linalg.norm(offset - part[..., None] * along, axis=2)
-        found[first:first + step] = beside.min(axis=1) <= distance
+    found = np.zeros(len(points), bool)
+    if len(points) * len(segments) <= 200_000:
+        pairs = [np.divmod(np.arange(len(points) * len(segments)), len(segments))]
+    else:
+        # A segment is a triangle without a width.
+        pairs = TriangleTree(segments[:, [0, 1, 1]]).within(
+            points, np.full(len(points), distance * (1.0 + 1e-9)))
+    for point, segment in pairs:
+        offset, way = points[point] - start[segment], along[segment]
+        part = np.clip(np.sum(offset * way, axis=1) / square[segment], 0.0, 1.0)
+        beside = np.linalg.norm(offset - part[:, None] * way, axis=1)
+        found[point[beside <= distance]] = True
     return found
 
 
@@ -214,7 +222,7 @@ def image_questions(rows, kind, scale):
 
     if kind == "point":
         key, places = "placement_id", np.array([[row["x"], row["y"], row["z"]] for row in rows], float)
-        across = np.abs(places[:, 0])
+        ends, across = np.stack([places, places], axis=1), np.abs(places[:, 0])
     else:
         key = "line_id"
         ends = np.array([[[row[f"{axis}{end}"] for axis in "xyz"] for end in "12"] for row in rows], float)
@@ -236,14 +244,29 @@ def image_questions(rows, kind, scale):
     same = _same_place(rows)
     datasets = np.array([str(row["dataset_id"]) for row in rows])
     placed = np.array(["_mirror_of" not in row for row in rows])
-    taken, doubled = {}, {}
+    # Both sides may be in the file, measured or digitized one by one.
+    beside = np.zeros(len(rows), bool)
+    for dataset in dict.fromkeys(datasets[~placed]):
+        drawn, mirrored = (np.flatnonzero((datasets == dataset) & which) for which in (placed, ~placed))
+        spots = np.concatenate([ends[mirrored], places[mirrored, None]], axis=1)
+        beside[mirrored] = _near(
+            spots.reshape(-1, 3), ends[drawn], NEAR_ITSELF_M / scale).reshape(-1, 3).all(axis=1)
+    taken, doubled, given = {}, {}, {}
     for name, members in images.items():
         dataset = datasets[members[0]]
+        if beside[members].all() and images_of[name] not in near:
+            given.setdefault(dataset, []).append(images_of[name])
         if dataset not in taken:
             others = places[placed & (datasets != dataset)]
             taken[dataset] = cKDTree(others) if len(others) else None
         if taken[dataset] is not None and np.all(taken[dataset].query(places[members])[0] <= same):
             doubled.setdefault(dataset, []).append(images_of[name])
+    for dataset, names in given.items():
+        questions.append(
+            f"The mirror image of {len(names)} {kind}{'' if len(names) == 1 else 's'} of {dataset} "
+            f"({_names(names)}) lies less than {1000.0 * NEAR_ITSELF_M:g} mm from another {kind} of "
+            f"{dataset}. If the file holds both sides already, each counts twice: untick Also on the "
+            "other side.")
     for dataset, names in doubled.items():
         questions.append(
             f"The mirror image of {len(names)} {kind}{'' if len(names) == 1 else 's'} of {dataset} "

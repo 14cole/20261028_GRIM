@@ -14,6 +14,8 @@ from ghost_backend.assembly.line_expansion import C0
 ETA0 = 376.730313668
 # Nearer than this to perfect metal, or its opposite, the numbers no longer change.
 _FLOOR = 1e-4
+# But for a look that runs along the metal, where even so little keeps the wave off it.
+_METAL, _OFF_THE_METAL = 1e-6, 1e-3
 # Edge table: wedge angles, and looks in each of the three ranges in which the radar
 # sees one face, both, or the other.
 _WEDGE_ANGLES = 40
@@ -184,13 +186,15 @@ def _edge_parts(angle, look):
 class CoatedEdges:
     """Edge diffraction of the skin at each frequency, for wedge angles within a range.
 
-    ``impedance`` holds that of the first and of the second face, (face, frequency). At an
-    angle of pi the two meet in one plane, and the line where they do is the edge.
+    ``impedance`` holds that of the first and of the second face, (face, frequency), as from
+    ``bounded``, or zeros for bare metal on the second. At an angle of pi the two meet in one
+    plane, and the line where they do is the edge.
     """
 
     def __init__(self, angles, impedance, cancel_check=None):
         self.impedance = np.asarray(impedance, complex)
-        sides = bounded(self.impedance)
+        metal = self.impedance == 0.0
+        sides = np.where(metal, _METAL, self.impedance)
         angles = np.round(np.asarray(angles, float), 3)
         self.angles = np.unique(angles)
         if len(self.angles) > _WEDGE_ANGLES:
@@ -207,10 +211,12 @@ class CoatedEdges:
             look = (stops[:-1, None] + np.diff(stops)[:, None] * share).ravel()
             for pole in (0.5 * math.pi, angle - 0.5 * math.pi):
                 look = np.where(np.abs(look - pole) < 1e-3, pole + 1e-3, look)
+            if metal[1].any():
+                look = np.minimum(look, angle - _OFF_THE_METAL)
             direct, first, _, second, _ = _edge_parts(angle, look)
             exact = wedge_diffraction(angle, look, *np.concatenate([1.0 / sides, sides], axis=1))
             one, two = (reflection(side, np.maximum(np.abs(np.sin(turn)), 1e-9)[:, None])
-                        for side, turn in zip(sides, (look, angle - look)))
+                        for side, turn in zip(self.impedance, (look, angle - look)))
             first, second = first[:, None], second[:, None]
             self.table[row, ..., 0] = exact[:, :count] - (
                 direct + first * one[0] + second * two[0])

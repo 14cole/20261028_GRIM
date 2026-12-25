@@ -16,7 +16,7 @@ import numpy as np
 from matplotlib.backends.backend_qtagg import FigureCanvasQTAgg
 from matplotlib.figure import Figure
 from matplotlib.ticker import MaxNLocator
-from PySide6.QtCore import Qt, QThread, QTimer, Signal, Slot
+from PySide6.QtCore import QEvent, Qt, QThread, QTimer, Signal, Slot
 from PySide6.QtGui import QColor, QIcon, QPixmap
 from PySide6.QtWidgets import (
     QAbstractItemView, QCheckBox, QFileDialog, QFormLayout, QGroupBox, QHBoxLayout, QHeaderView,
@@ -64,7 +64,10 @@ def _last_saved(files):
 
 
 class _Survey:
-    """Reads files in the background, while the entries are made."""
+    """Reads files in the background, while the entries are made.
+
+    One of each kind at a time, by the lock ``_turn`` of its class: a large mesh takes a while.
+    """
 
     def __init__(self, *files):
         self.files, self.saved = files, _last_saved(files)
@@ -78,7 +81,9 @@ class _Survey:
 
     def _run(self, work, *files):
         try:
-            work(*files)
+            with self._turn:
+                if not self._stop.is_set():
+                    work(*files)
         except InterruptedError:
             pass
         except Exception as exc:        # shown, and raised again by the estimate itself
@@ -98,11 +103,12 @@ class _Survey:
 class MeshSurvey(_Survey):
     """The blocks of a mesh, its size, whether it is closed, and how fast its looks are."""
 
+    _turn = threading.Lock()
     blocks = None                           # {name: share of the skin} once it is read
     shown = ()                              # triangles of each block for the view
     size = width = None                     # in units of the mesh
     count = open_parts = 0
-    speed = None                            # estimate_advice.Speed
+    speed = coated_speed = None             # estimate_advice.Speed, in bare metal and coated
     _shape = None                           # what the trial looks need, until they are made
 
     def _read(self, mesh):
@@ -117,13 +123,16 @@ class MeshSurvey(_Survey):
         shown, shown_block = for_the_view(triangles, block)
         self.shown = [shown[shown_block == number] for number in range(len(names))]
         self.blocks = dict(zip(names, share.tolist()))
-        self._shape = advice.shape_of(triangles)
+        self._shape = advice.shape_of(triangles, cancel_check=self._stop.is_set)
         self.open_parts = self._shape.open_part_count
         self._try_looks()
 
     def _try_looks(self):
         advice = load_ghost_module("ghost_backend.assembly.estimate_advice")
-        self.speed = advice.measured_speed(self._shape, cancel_check=self._stop.is_set)
+        if self.speed is None:
+            self.speed = advice.measured_speed(self._shape, cancel_check=self._stop.is_set)
+        self.coated_speed = advice.measured_speed(
+            self._shape, coated=True, cancel_check=self._stop.is_set)
         self._shape = None
 
     def resume(self):
@@ -162,13 +171,15 @@ def for_the_view(triangles, block, most=_SHOWN):
 class AreaSurvey(_Survey):
     """Which share of the skin of a mesh the mesh of a coated area covers."""
 
-    share, warnings, shown = None, (), ()
+    _turn = threading.Lock()
+    share, square_meters, warnings, shown = None, 0.0, (), ()
 
     def _read(self, mesh, area, units):
         triangles = load_ghost_module("ghost_backend.geometry.surface").read_surface_mesh(area)
         self.shown, _ = for_the_view(triangles, np.zeros(len(triangles), int))
-        self.share, self.warnings = load_ghost_module(
-            "ghost_backend.assembly.mesh_estimate").coated_share(mesh, area, units)
+        self.share, self.square_meters, self.warnings = load_ghost_module(
+            "ghost_backend.assembly.mesh_estimate").coated_share(
+                mesh, area, units, cancel_check=self._stop.is_set)
 
 
 class BlockMaterials(QTableWidget):
@@ -492,7 +503,7 @@ class PoSolverWorkspace(QWidget):
             "Solves a metal body, bare or coated, from its mesh by physical optics (PO): what its "
             "skin reflects, what bounces between its surfaces, which parts hide others, and its "
             "sharp edges. Waves that run along the skin are left out, so pointed bodies read too "
-            "low near the nose and tail.")
+            "low near the nose and tail, and too high where only the nose is coated.")
         column.addWidget(about)
 
         body = self._group("1. Body", column)
@@ -667,6 +678,18 @@ class PoSolverWorkspace(QWidget):
         super().showEvent(event)
         self._look_at_files()
 
+    def event(self, event):
+        # Back from the CAD program, where a mesh may have been exported again.
+        if event.type() == QEvent.Type.WindowActivate:
+            self._look_at_files()
+        return super().event(event)
+
+    def closeEvent(self, event):
+        for survey in (self._survey, self._area_survey):
+            if survey is not None:
+                survey.stop()
+        super().closeEvent(event)
+
     def _mesh_changed(self):
         if self.output.path() == self._suggested:
             self._suggested = suggested_output(self.mesh.path())
@@ -762,9 +785,11 @@ class PoSolverWorkspace(QWidget):
             unread = bool(self.axes["azimuths_deg"].text().strip()) and not azimuths
             if unread or uneven or (azimuths and entered <= step * (1.0 + 1e-9)):
                 step = 0.0          # nothing that one sweep could stand for
-        if survey is not None and survey.speed and frequencies and azimuths and elevations:
+        coated = any(self.blocks.materials().values()) if self._has_blocks() else self.coating.path()
+        speed = survey is not None and (survey.coated_speed if coated else survey.speed)
+        if speed and frequencies and azimuths and elevations:
             looks = len(azimuths) * len(elevations)
-            seconds = survey.speed.seconds(looks, len(frequencies))
+            seconds = speed.seconds(looks, len(frequencies))
             words = rules.in_words(seconds)
             takes = (f"Takes {'about ' if words[0].isdigit() else ''}{words} for {looks:,} "
                      f"look{'s' if looks > 1 else ''}.")
@@ -802,7 +827,8 @@ class PoSolverWorkspace(QWidget):
         if survey is not None and survey.problem:
             said, wrong = survey.problem, True
         elif survey is not None and survey.share is not None:
-            said = " ".join((f"Covers {100.0 * survey.share:.3g}% of the skin.", *survey.warnings))
+            said = " ".join((f"Covers {100.0 * survey.share:.3g}% of the skin, "
+                             f"{survey.square_meters:.3g} m\u00b2.", *survey.warnings))
             wrong = bool(survey.warnings)
         elif survey is not None:
             said = "Looking for it on the body\u2026"
@@ -823,6 +849,7 @@ class PoSolverWorkspace(QWidget):
 
     def _materials_changed(self):
         self.error.hide()
+        self._tell_the_looks()
         self._draw_shape()
 
     def _draw_shape(self):

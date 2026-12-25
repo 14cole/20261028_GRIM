@@ -918,6 +918,14 @@ class MirrorImages(BuildFiles):
                          r"^1 point lies less than 5 mm from the center line.*\(b\)")
         self.assertRegex(asked([["a", 0.1, 0.1], ["b", -0.1, 0.1, "other"]])[0],
                          r"^The mirror image of 1 point of cavity \(a\) lies where another part")
+        # Both sides given, measured one by one.
+        self.assertRegex(asked([["r", 0.1, 0.1], ["m", -0.101, 0.1]])[0],
+                         r"^The mirror image of 2 points of cavity \(r, m\) lies less than 10 mm from another")
+        self.assertEqual(asked([["r", 0.1, 0.1], ["m", -0.12, 0.1]]), [])
+        self.place([["a", 0.1, 0.1]], [["r", (0.1, 0.0), (0.1, 0.1)], ["l", (-0.101, 0.1), (-0.101, 0.0)]])
+        _field, plan = self.build(line_response_settings=self.MIRROR["line_response_settings"])
+        self.assertRegex([text for text in plan.validation_warnings if "twice" in text][0],
+                         r"^The mirror image of 2 lines of seam \(r, l\) lies less than 10 mm .*: untick Also")
 
     def test_a_body_that_differs_on_the_other_side(self):
         write_stl(self.dir / "box.stl", self.mesh[:2])

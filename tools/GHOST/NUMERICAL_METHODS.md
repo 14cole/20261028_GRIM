@@ -1046,7 +1046,11 @@ F_vh += 1/(2*pi) * integral (f + g)*(t.v)*(t.h) / sin(b)^2 * exp(2j*k*d.r) dl
 field along and across the edge, less what physical optics holds of it for each lit face.
 At the shadow edge of a face both parts are infinite and their difference is finite, so the
 look is moved by 2e-5 rad there. The angle across the edge is the one in the plane square
-to it, which is exact for an infinite wedge.
+to it, which is exact for an infinite wedge. A look that runs along a face to the edge at its
+far end meets half the wave there: the limit of the coefficients from the lit side of the face
+holds the wave and its image in the skin, which are one at grazing. Such an edge, within
+`_ALONG_A_FACE` = 1e-4 rad, counts half, so that a look from the very nose of a cylinder or a box
+is like the looks beside it.
 
 Up to `MAX_BOUNCES` = 6 reflections are followed. Every lit piece of the skin sends on a
 tube of rays: its middle ray, two sides, and how the ray turns along them, which the
@@ -1094,9 +1098,11 @@ angle of incidence, less physical optics, and what the exact solution adds to th
 tabulated over wedge angle and look at each frequency. The table is within 0.003 of the exact
 solution for skins that absorb, where a square metal edge returns about 1.
 
-`z` is kept between 1e-4 and 1e4. A layer has another impedance at other angles, which one
-number per frequency leaves out, here as in the solvers. Largest error of the average level in
-VV and HH against `solve_monostatic_rcs_bor` with the same impedance on TYPE 2, at 6 GHz:
+`z` is kept between 1e-4 and 1e4. Only the edge table takes bare metal beside a coating as 1e-6
+and stays 1e-3 rad off the metal's own plane, where even 1e-4 would keep the wave off it. A layer
+has another impedance at other angles, which one number per frequency leaves out, here as in the
+solvers. Largest error of the average level in VV and HH against `solve_monostatic_rcs_bor` with
+the same impedance on TYPE 2, at 6 GHz:
 
 | Body | Impedance (ohm) | 0-30 | 30-75 | 75-105 | 105-150 | 150-180 |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -1119,10 +1125,13 @@ within 1.0 dB in every range, where bare metal read 8 to 21 dB high. With 6 mm o
 
 A coating on a part of the skin is drawn as a second mesh. A triangle of the body belongs to it
 when a line through its middle, square to it, meets that mesh within 1e-3 of the body size,
-plus twice the distance of the flat triangle from the curve it stands for, facing alike. Only
-whole triangles are coated. Points spread over both meshes, 200,000 at most or one per
-triangle, tell how much is coated beyond the area and how much of it stays bare; from 5% of
-the area on, that is said. The rest of the skin has `z = 0`, and returns what metal does.
+plus twice the distance of either flat triangle from the curve it stands for, facing alike. The
+second mesh is split at its sharp edges into patches. The skin beside those of its points that
+lie closest to the body tells which way a patch faces, however it is drawn, so that a coating on
+one side of a thin wall stays on that side. Only whole triangles are coated. Points spread over
+both meshes, 200,000 at most or one per triangle, tell how much is coated beyond the area and how
+much of it stays bare; from 5% of the area on, that is said, and from 2% on that a part of it does
+not lie on the skin. The rest of the skin has `z = 0`, and returns what metal does.
 An edge with a coating on one face takes `z` there and metal on the other. The line on smooth
 skin where the coating ends is an edge as well, of a wedge that is flat.
 
@@ -1137,13 +1146,13 @@ impedances:
 
 | Body, coated part | 0-30 | 30-75 | 75-105 | 105-150 | 150-180 |
 | --- | --- | --- | --- | --- | --- |
-| Cone-cylinder, its cone | 4.0 dB | 0.8 dB | 0.3 dB | 0.1 dB | 0.3 dB |
-| The same, front 42% of the cone | 3.4 dB | 0.4 dB | 0.3 dB | 0.3 dB | 0.2 dB |
-| Cylinder, front half | 2.9 dB | 0.4 dB | 0.3 dB | 0.3 dB | 0.4 dB |
-| Cylinder, a belt around its middle | 0.3 dB | 0.4 dB | 0.3 dB | 0.4 dB | 0.3 dB |
-| Cylinder, middle of its front end | 0.7 dB | 0.5 dB | 0.2 dB | 0.1 dB | 0.4 dB |
+| Cone-cylinder, its cone | 3.1 dB | 0.8 dB | 0.3 dB | 0.1 dB | 0.4 dB |
+| The same, front 42% of the cone | 3.0 dB | 0.4 dB | 0.3 dB | 0.3 dB | 0.2 dB |
+| Cylinder, front half | 2.6 dB | 0.4 dB | 0.3 dB | 0.3 dB | 0.4 dB |
+| Cylinder, a belt around its middle | 0.4 dB | 0.4 dB | 0.3 dB | 0.4 dB | 0.4 dB |
+| Cylinder, middle of its front end | 0.7 dB | 0.5 dB | 0.1 dB | 0.1 dB | 0.4 dB |
 | Cylinder with round ends, front 45 degrees of the cap | 1.2 dB | 0.4 dB | 0.3 dB | 0.2 dB | 0.4 dB |
-| Cylinder on a disc, face of the disc | 1.1 dB | 0.6 dB | 0.7 dB | 0.9 dB | 0.3 dB |
+| Cylinder on a disc, face of the disc | 1.0 dB | 0.6 dB | 0.7 dB | 0.9 dB | 0.3 dB |
 
 A mesh with blocks can have a coating on each of them. Every triangle then carries the number of
 its coating, 0 for metal, and an edge takes the impedance of either face. The same comparison
@@ -1155,7 +1164,7 @@ b = 60-200j, c = 300+80j and d = 900+300j:
 
 | Body, coatings | 0-30 | 30-75 | 75-105 | 105-150 | 150-180 |
 | --- | --- | --- | --- | --- | --- |
-| Cone-cylinder: a, metal, b | 4.4 dB | 0.3 dB | 0.3 dB | 0.0 dB | 0.3 dB |
+| Cone-cylinder: a, metal, b | 4.3 dB | 0.3 dB | 0.3 dB | 0.0 dB | 0.3 dB |
 | The same: a, b, c and b, c, d | 0.6 dB | 0.7 dB | 0.6 dB | 0.4 dB | 0.1 dB |
 | Cylinder, halves: a and b, c and d, b and c | 0.1 dB | 0.3 dB | 0.4 dB | 0.3 dB | 0.1 dB |
 | Cylinder, ends a, side b and c | 0.1 dB | 0.4 dB | 0.4 dB | 0.3 dB | 0.0 dB |
@@ -1163,7 +1172,11 @@ b = 60-200j, c = 300+80j and d = 900+300j:
 | Cylinder on a disc: a, b, face of the disc c | 2.5 dB | 0.3 dB | 0.4 dB | 0.3 dB | 0.1 dB |
 
 Near the nose the estimate is mostly too high with a coated cone, where the bare rest returns
-most, and too low with a blunt end whose coating nearly matches free space.
+most, and too low with a blunt end whose coating nearly matches free space. More so on wedges: with
+a coated nose of 34 or 60 degrees on a bare slab, 5 and 10 wavelengths long in all, it was 4 to 10 dB
+too high in VV within 4 degrees of the nose, up to 11 dB from 5 to 10 degrees and up to 2.5 dB
+beyond, and in HH within 1.4 dB. Coated all over the same wedges came within 1.6 dB, one case 4.2 dB.
+The wave that reaches the bare slab along the coating is weaker than physical optics has it.
 
 A skin with inductive impedance and little loss holds a wave that travels along it, returns
 from the far end, and is left out. On the cone-cylinder, nose-on looks came out 4 to 7 dB low
@@ -1196,9 +1209,9 @@ PEC, over the looks in each range (degrees, 0 is the nose):
 | Body | 0-30 | 30-75 | 75-105 | 105-150 | 150-180 |
 | --- | --- | --- | --- | --- | --- |
 | Cylinder, 6 wavelengths long | 0.1 dB | 0.2 dB | 0.3 dB | 0.2 dB | 0.1 dB |
-| Cone-cylinders, 7 to 14 wavelengths | 1.7 dB | 0.3 dB | 0.3 dB | 2.1 dB | 0.2 dB |
-| Ogive with flat base, 10 and 20 wavelengths | 2.8 dB | 0.4 dB | 0.2 dB | 0.7 dB | 0.2 dB |
-| Ogive nose, cylinder, flat base, 12 wavelengths | 5.7 dB | 1.1 dB | 0.6 dB | 2.4 dB | 0.3 dB |
+| Cone-cylinders, 7 to 14 wavelengths | 2.9 dB | 0.3 dB | 0.3 dB | 2.1 dB | 0.2 dB |
+| Ogive with flat base, 10 and 20 wavelengths | 2.1 dB | 0.4 dB | 0.2 dB | 0.8 dB | 0.2 dB |
+| Ogive nose, cylinder, flat base, 12 wavelengths | 6.4 dB | 1.1 dB | 0.6 dB | 2.4 dB | 0.3 dB |
 | The same with a boat tail | 10.0 dB | 1.2 dB | 0.4 dB | 2.4 dB | 0.8 dB |
 | Ogive pointed at both ends, 10 wavelengths | 29 dB | 1.4 dB | 0.2 dB | 1.4 dB | 29 dB |
 
@@ -1251,10 +1264,10 @@ every first look:
 
 A sweep of eight or more azimuths with steps above 1.5 lobes is therefore named among the
 warnings. The run time is that of a few looks around the mesh, tried with 1 and 17
-frequencies on all the processors that the estimate gets. Against runs that took 40 to 430 ms
-per look it was good to 13%. Those trial looks lie at elevation 0 and are of bare metal: at
-elevation 15 a winged body took 1.7 times as long, and with a coating and 41 or more
-frequencies 3.2 to 4.8 times.
+frequencies on all the processors that the estimate gets, half of them at elevation 0 and half
+at 20, in bare metal and coated all over. Runs of a second or more on a winged body, with 1 to
+60 frequencies at one or both of these elevations, took 0.7 to 1.4 times as long as told, and
+with 200 frequencies at elevation 20 about twice as long.
 
 With steps of one lobe the average is right, but the highest level of a cut can lie between
 two looks: it read up to 4 dB low, and up to 1 dB with half the step.

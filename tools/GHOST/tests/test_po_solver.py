@@ -5,6 +5,7 @@ Skipped where GRIM or Qt is not installed beside GHOST.
 import os
 from pathlib import Path
 import sys
+import threading
 import time
 import unittest
 from unittest import mock
@@ -16,7 +17,7 @@ _ROOT = Path(__file__).resolve().parents[3]
 if (_ROOT / "GRIM_Backend").is_dir() and str(_ROOT) not in sys.path:
     sys.path.append(str(_ROOT))
 try:
-    from PySide6.QtCore import QSettings
+    from PySide6.QtCore import QEvent, QSettings
     from PySide6.QtGui import QCloseEvent
     from PySide6.QtWidgets import QApplication, QFileDialog, QMessageBox
     from GRIM_Backend.assembly.scene_picking import on_screen
@@ -25,6 +26,7 @@ try:
 except ImportError as error:
     raise unittest.SkipTest(f"GRIM with Qt is not available: {error}")
 
+from ghost_backend.assembly import mesh_estimate
 from tests.test_assembly_features import BuildFiles, box, load, write_stl
 from tests.test_assembly_surface_files import CORNERS, QUADS, TOP, write_exodus
 
@@ -266,7 +268,16 @@ class PoSolver(BuildFiles):
         os.utime(area, ns=(1, 1))
         self.assertEqual(page.settings()["coated_area"], str(area))
         self.choose(page.coated_area, area)
-        self.assertEqual(page.area_hint.text(), "Covers 5.88% of the skin.")
+        self.assertEqual(page.area_hint.text(), "Covers 5.88% of the skin, 0.08 m\u00b2.")
+        # Back from the CAD program, the tab sees what was exported there meanwhile.
+        write_stl(area, np.concatenate([nose, nose[:, ::-1] * [1.0, -1.0, 1.0]]))
+        QApplication.sendEvent(page, QEvent(QEvent.Type.WindowActivate))
+        self.look()
+        self.assertEqual(page.area_hint.text(), "Covers 11.8% of the skin, 0.16 m\u00b2.")
+        write_stl(area, nose)
+        os.utime(area, ns=(1, 1))
+        QApplication.sendEvent(page, QEvent(QEvent.Type.WindowActivate))
+        self.look()
         self.assertIn("coated area", page.canvas.model.group_ids)
         # Without a coating it does not count.
         self.choose(page.coating, "")
@@ -279,6 +290,31 @@ class PoSolver(BuildFiles):
         again = self.new_page()
         again.open_result(page.result)
         self.assertEqual((again.coating.path(), again.coated_area.path()), (str(coating), str(area)))
+
+    def test_looks_for_one_coated_area_at_a_time(self):
+        """Large meshes take a while, and each entry asks for another look."""
+        page, asked, go = self.page, [], threading.Event()
+        (self.dir / "ram.csv").write_text(RAM)
+        self.enter()
+        self.choose(page.coating, self.dir / "ram.csv")
+
+        def coated_share(_mesh, _area, units, cancel_check):
+            asked.append(units)
+            go.wait(10.0)
+            if cancel_check():
+                raise InterruptedError
+            return 0.5, 1.0, []
+
+        with mock.patch.object(mesh_estimate, "coated_share", coated_share):
+            page.coated_area.set_path(str(self.dir / "box.stl"))
+            for units in ("meters", "inches", "feet", "millimeters"):
+                page.units.setCurrentIndex(page.units.findData(units))
+                page._look_at_files()
+                self.until(lambda: asked)
+            go.set()
+            self.look()
+        self.assertEqual(asked, ["meters", "millimeters"])
+        self.assertIn("Covers 50% of the skin", page.area_hint.text())
 
     def material(self, row, text, answer=""):
         """Pick an entry of a block's list, and answer the window that asks for a file."""

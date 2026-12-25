@@ -178,6 +178,8 @@ holds the other side, nothing is added.
   over its own mirror image. The build stops and names it. Split it at the center.
 - A feature less than 5 mm from the center line, but not on it, counts on each side.
   The build asks about it.
+- If the CSV holds both sides, but a mirror image misses its partner by up to 10 mm, both
+  count. The build asks about it. Untick **Also on the other side** if both sides are there.
 
 ## Point features
 

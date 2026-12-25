@@ -16,7 +16,14 @@ def welded(triangles, extent):
     from scipy.sparse.csgraph import connected_components
     from scipy.spatial import cKDTree
 
-    points, corner = np.unique(triangles.reshape(-1, 3), axis=0, return_inverse=True)
+    # As np.unique does with axis=0, which would keep a window from redrawing meanwhile.
+    points = triangles.reshape(-1, 3)
+    order = np.lexsort(points.T[::-1])
+    points = points[order]
+    first = np.ones(len(points), bool)
+    first[1:] = np.any(points[1:] != points[:-1], axis=1)
+    corner = np.empty(len(points), int)
+    corner[order], points = np.cumsum(first) - 1, points[first]
     pairs = cKDTree(points).query_pairs(1e-6 * extent, output_type="ndarray")
     if len(pairs):
         links = coo_matrix((np.ones(len(pairs)), pairs.T), shape=(len(points),) * 2)
