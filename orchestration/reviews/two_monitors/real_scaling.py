@@ -84,7 +84,7 @@ if not os.environ.get('SCALING'):
         time.sleep(3)
         before, most, change = display()
         print(f'scaling now {before} percent, at most {most} percent', flush=True)
-        there = tuple(x for x in (125, 150, 175, 200) if x <= most and 12.4 * x <= wide)[-2:]
+        there = tuple(x for x in (125, 150, 175, 200) if x <= most and 12.7 * x <= wide)[-2:]
     wrong, pictures = 0, Path(tempfile.mkdtemp())
     try:
         for title, plan in (*((f'started at {x} percent', [x]) for x in there), ('changed while open', [100, *there, 100, f'{there[0]}d', '100d', f'{there[1]}d'])):
@@ -122,7 +122,7 @@ from PySide6 import QtCore, QtGui, QtWidgets
 said, wrong = [], 0
 sys.excepthook = lambda kind, error, trace: said.append(f'{kind.__name__}: {error}')
 w = p.window()
-ROOM = QtCore.QSize(1240, 680)             # every tab fits, also on a display of 1920 x 1080 at 150 percent
+ROOM = QtCore.QSize(1264, 680)             # every tab fits, also on a display of 1920 x 1080 at 150 percent
 
 
 def settle(seconds=.6):

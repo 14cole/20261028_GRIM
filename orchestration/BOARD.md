@@ -14,9 +14,10 @@ What you will notice:
 - **Plotting, colors:** each dataset keeps its own ISAR colors. Azimuth vs. Downrange has a color scale of its own, which now ends 60 dB below the peak and no longer at the deepest null.
 - **Plotting:** plots stay whole and readable in low windows ([review](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/UPD-062/README.md)), and titles of images side by side stay apart ([review](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/UPD-066/README.md)). Azimuth vs. Downrange draws GHOST 2-D files with the same range direction as all other data, so older pictures of these files look mirrored. ISAR opens at the area that the samples support, and VH and HV are right when files store V in opposite directions ([review](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/plotting_three_points/README.md)).
 - **No more freezes or crashes** when a background job ends ([cause and fix](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/window_freeze/README.md)). The PPT tab no longer closes a template that is open in PowerPoint ([details](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/open_template/README.md)).
-- **GRIM no longer ends without a message** when a dialog closes while a file loads ([cause and tests](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/crash_in_background/README.md)), or when its window goes to a monitor with another scaling after the FREDDY tab was opened ([cause and tests](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/two_monitors/README.md)). Both faults were older than the updates.
+- **GRIM no longer ends without a message** when a dialog closes while a file loads. That happened rarely, and the fault was older than the updates ([cause and tests](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/crash_in_background/README.md)).
+- **No more errors in the console** when the window goes to a monitor with another scaling after the FREDDY tab was opened ([cause and tests](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/two_monitors/README.md)). I first wrote here that GRIM ends then. That was only so in my simulation.
 
-Last updated 2026-12-25 19:17 UTC.
+Last updated 2026-12-25 19:57 UTC.
 
 ## Submissions
 
@@ -111,7 +112,7 @@ None in progress.
 | UPD-083 | **GHOST 2-D** · GHOST 2-D: symmetric bodies get the same mesh and the same result from every solver | [`32f5a75b`](https://github.com/14cole/20261028_GRIM/commit/32f5a75b1c2a78a8f8cf7477682bf27f5778fab5) | 2026-12-25 |
 | UPD-084 | **Plotting, ISAR** · Datasets: merge policies store each direction once | [`0d0bdfa3`](https://github.com/14cole/20261028_GRIM/commit/0d0bdfa302e6bb6728e990a8b5326ce0021a801a) | 2026-12-25 |
 | UPD-085 | **All tabs** · Requirements: PySide6 6.11.1 on every system | [`279daf1d`](https://github.com/14cole/20261028_GRIM/commit/279daf1d163dbdc11bf52962181ce01ad9658ca6) | 2026-12-25 |
-| UPD-086 | **FREDDY** · FREDDY: GRIM keeps running when its window goes to a monitor with another scaling | [`0647eefb`](https://github.com/14cole/20261028_GRIM/commit/0647eefb5d40ff4eb923150fca8be23fbe89d9ae) | 2026-12-25 |
+| UPD-086 | **FREDDY** · No more errors when the window goes to a monitor with another scaling after the FREDDY tab was opened | [`0647eefb`](https://github.com/14cole/20261028_GRIM/commit/0647eefb5d40ff4eb923150fca8be23fbe89d9ae) | 2026-12-25 |
 
 ## Questions for the owner
 
