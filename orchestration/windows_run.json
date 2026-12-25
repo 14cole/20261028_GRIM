@@ -6,16 +6,17 @@
   "version": []
  },
  "random": {
-  "version": [
-   "main",
-   "UPD-075,UPD-076,UPD-077,UPD-079,UPD-080,UPD-081"
-  ],
-  "seed": [
-   792,
-   793,
-   794,
-   795
-  ]
+  "version": [],
+  "seed": []
  },
- "scripts": []
+ "scripts": [
+  {
+   "version": "UPD-075,UPD-076,UPD-077,UPD-079,UPD-080,UPD-081,UPD-082,UPD-083",
+   "script": "UPD-082_083/on_windows.py"
+  },
+  {
+   "version": "UPD-075,UPD-076,UPD-077,UPD-078",
+   "script": "UPD-078/color_window.py"
+  }
+ ]
 }

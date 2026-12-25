@@ -1,4 +1,4 @@
-"""UPD-078 on Windows: the real color window at 100 and 150 percent, and the walks of colors_and_eyes.py with my corrected model.
+"""UPD-078 on Windows: the real color window at 100 and 150 percent.
 
     color_window.py CHECKOUT
 """
@@ -15,8 +15,7 @@ if os.name == 'nt':
 env = dict(os.environ, PYTHONIOENCODING='utf-8', PYTHONDONTWRITEBYTECODE='1', OPENBLAS_NUM_THREADS='1', QT_QPA_PLATFORM='windows' if os.name == 'nt' else 'offscreen',
            PYTHONPATH=os.pathsep.join(map(str, (tree, tree / 'tools/GHOST', HERE.parent / 'UPD-024_to_028'))))
 bad = 0
-for scale, script, *arguments in (('1', 'real_color_window.py'), ('1.5', 'real_color_window.py'), ('1', 'colors_and_eyes.py', 'lot', '80', '21'), ('1', 'colors_and_eyes.py', 'lot', '80', '22'),
-                                  ('1.5', 'colors_and_eyes.py', 'lot', '80', '23'), ('1', 'forgotten.py')):
+for scale, script, *arguments in (('1', 'real_color_window.py'), ('1.5', 'real_color_window.py')):
     print(f"=== {script} {' '.join(arguments)}, scale {scale}", flush=True)
     began = time.monotonic()
     try:

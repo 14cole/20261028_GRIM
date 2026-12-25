@@ -1,9 +1,9 @@
-"""UPD-078: the real color window (on Windows its own one, elsewhere the one of Qt), answered as a person does: OK with another color, and Cancel.
+"""UPD-078: the real color window, answered as a person does: OK with another color, and Cancel.
 
     ../UPD-024_to_028/run.sh CHECKOUT ../UPD-078/real_color_window.py
 
-On Windows a thread looks for the open window by its title, enters red, green and blue in its fields and presses the button, all with ordinary window
-messages. Elsewhere a timer does the same with the window of Qt.
+If Qt shows its own window, a timer enters the color in its field "HTML" and clicks the button. If Windows shows one of its own, a thread enters red, green
+and blue there and presses the button, with ordinary window messages.
 """
 import os
 import sys
@@ -16,7 +16,9 @@ sys.path[1:1] = [str(HERE.parent / 'UPD-073'), str(HERE.parent / 'UPD-063'), str
 import numpy as np
 from PySide6.QtCore import QTimer
 from PySide6.QtGui import QColor
-from PySide6.QtWidgets import QApplication, QColorDialog
+from PySide6.QtTest import QTest
+from PySide6.QtCore import Qt
+from PySide6.QtWidgets import QApplication, QColorDialog, QDialogButtonBox, QLineEdit
 from hand import browse, coat, looks, pause, read
 from window import app, open_window, settle, work
 from tests.test_assembly_surface_files import CORNERS, QUADS, write_exodus
@@ -50,11 +52,12 @@ def answer_windows(color, button):
         return True
 
     end = time.monotonic() + 20
-    while not found and time.monotonic() < end:
+    while not found and waiting[0] and time.monotonic() < end:
         time.sleep(.2); user.EnumWindows(look, 0)
-    said.append(f'window {names}')
     if not found:
         return
+    waiting[0] = False
+    said.append(f'the window of Windows, {names}')
     time.sleep(.5)
     if color:                                                           # COLOR_RED, COLOR_GREEN, COLOR_BLUE of the color window
         for field, value in zip((706, 707, 708), color):
@@ -63,22 +66,39 @@ def answer_windows(color, button):
     user.PostMessageW(found[0], 0x0111, button, 0)
 
 
-def answer_qt(color, button):
-    window = QApplication.activeModalWidget()
-    said.append(f'window {window.windowTitle() if window else None}')
-    if isinstance(window, QColorDialog):
-        if color:
-            window.setCurrentColor(QColor(*color))
-        window.accept() if button == 1 else window.reject()
+def answer_qt(color, button, tries=0):
+    """The window of Qt: the color as text in the field HTML, then a click on the button."""
+    window = next((w for w in QApplication.topLevelWidgets() if isinstance(w, QColorDialog) and w.isVisible() and not w.testAttribute(Qt.WidgetAttribute.WA_DontShowOnScreen)), None)
+    if window is None:
+        if tries < 60 and waiting[0]:
+            QTimer.singleShot(200, lambda: answer_qt(color, button, tries + 1))
+        return
+    waiting[0] = False
+    said.append(f'the window of Qt, "{window.windowTitle()}", {window.width()} x {window.height()}')
+    if color:
+        field = next(e for e in window.findChildren(QLineEdit) if e.text().startswith('#') and e.isVisible())
+        field.selectAll(); QTest.keyClicks(field, QColor(*color).name())
+        said.append(f'typed {field.text()}, current {window.currentColor().name()}')
+    box = window.findChild(QDialogButtonBox)
+    QTest.mouseClick(box.button(QDialogButtonBox.StandardButton.Ok if button == 1 else QDialogButtonBox.StandardButton.Cancel), Qt.MouseButton.LeftButton)
+
+
+waiting = [False]
+
+
+def late():
+    if waiting[0]:
+        print('WRONG no color window that this script knows was found in 25 seconds:', [(type(w).__name__, w.windowTitle(), w.isVisible()) for w in QApplication.topLevelWidgets() if w.isVisible()], said, flush=True)
+        os._exit(1)
 
 
 def click(page, key, color, button):
-    said.clear()
+    said.clear(); waiting[0] = True
     if os.name == 'nt' and QApplication.platformName() == 'windows':
-        thread = threading.Thread(target=answer_windows, args=(color, button), daemon=True); thread.start()
-    else:
-        QTimer.singleShot(700, lambda: answer_qt(color, button))
+        threading.Thread(target=answer_windows, args=(color, button), daemon=True).start()
+    QTimer.singleShot(700, lambda: answer_qt(color, button)); QTimer.singleShot(25000, late)
     page.materials._squares[key].click()                                # returns when the color window has closed
+    waiting[0] = False
     pause(.3)
     return page.materials.colors()
 
@@ -87,7 +107,7 @@ window = open_window(1500, 860); settle(window, .1)
 window.main_tabs.setCurrentWidget(window.po_solver); settle(window, .1)
 page = window.po_solver.workspace
 browse(page, work / 'two.exo'); looks(page, '3', '0:90:30', '0'); coat(page, work / 'ram.csv', 1); read(page)
-print(f'platform {QApplication.platformName()}')
+print(f'platform {QApplication.platformName()}', flush=True)
 first = page.materials.colors()
 colors = click(page, 'nose', (18, 200, 86), 1)
 say(colors == {**first, 'nose': '#12c856'}, f'OK with another color: {first} -> {colors}; {said}')
