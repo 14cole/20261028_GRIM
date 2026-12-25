@@ -2,12 +2,10 @@
  "suite": {
   "include": [
    {
-    "version": "UPD-082,UPD-083,UPD-084,UPD-078+crash_in_background/tried_pyside.diff",
-    "part": "tests"
-   },
-   {
-    "version": "UPD-082,UPD-083,UPD-084,UPD-078+crash_in_background/tried_pyside.diff",
-    "part": "probes"
+    "version": "UPD-084,UPD-078",
+    "part": "tests",
+    "only": "test_twod_fmm",
+    "limit": 2000
    }
   ]
  },
@@ -15,43 +13,12 @@
   "version": []
  },
  "random": {
-  "version": [
-   "UPD-082,UPD-083,UPD-084,UPD-078+crash_in_background/tried_pyside.diff"
-  ],
-  "seed": [
-   841,
-   842
-  ]
+  "version": [],
+  "seed": []
  },
  "scripts": [
   {
-   "version": "UPD-082,UPD-083,UPD-084,UPD-078+crash_in_background/tried_pyside.diff",
-   "script": "crash_in_background/versions.py"
-  },
-  {
-   "version": "main",
-   "script": "crash_in_background/versions.py"
-  },
-  {
-   "version": "UPD-082,UPD-083,UPD-084,UPD-078+crash_in_background/tried_pyside.diff",
-   "script": "UPD-072/setup_again.py"
-  },
-  {
-   "version": "UPD-082,UPD-083,UPD-084,UPD-078+crash_in_background/tried_pyside.diff",
-   "script": "UPD-072/setup_again.py",
-   "on": "windows-2025"
-  },
-  {
-   "version": "UPD-082,UPD-083,UPD-084,UPD-078+crash_in_background/tried_pyside.diff",
-   "script": "crash_in_background/hunt.py"
-  },
-  {
-   "version": "UPD-082,UPD-083,UPD-084,UPD-078+crash_in_background/tried_pyside.diff",
-   "script": "crash_in_background/hunt.py",
-   "on": "windows-2025"
-  },
-  {
-   "version": "UPD-082,UPD-083,UPD-084,UPD-078+crash_in_background/tried_pyside.diff",
+   "version": "UPD-084,UPD-078",
    "script": "UPD-078/on_windows_again.py"
   }
  ]

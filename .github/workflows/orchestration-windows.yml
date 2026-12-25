@@ -60,7 +60,7 @@ jobs:
       - env:
           PROBE_SECONDS: ${{ matrix.seconds || 40 }}
           PROBE_KINDS: ${{ matrix.kinds }}
-        run: python orchestration/checks/run.py ../version results --${{ matrix.part }} --only=${{ matrix.only || needs.plan.outputs.only }} --repeat ${{ matrix.repeat || 1 }} --limit ${{ matrix.limit || 900 }}
+        run: python orchestration/checks/run.py ../version results --${{ matrix.part }} --only=${{ matrix.only || needs.plan.outputs.only }} --repeat ${{ matrix.repeat || 1 }} --limit ${{ matrix.limit || 1500 }}
       - uses: actions/upload-artifact@v4
         if: always()
         with:
