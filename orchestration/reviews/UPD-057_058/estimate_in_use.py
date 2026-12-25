@@ -6,6 +6,7 @@ UPD-052 (Plotting) keeps the mark of an estimate, UPD-043 and 053 (Assembly) wri
 mark survives saving, what the build says about the body, where it takes the nose from, whether a wing that the mesh holds is still
 refused, and whether the built vehicle is marked as well. About 20 seconds.
 """
+import inspect
 import json
 import sys
 from pathlib import Path
@@ -44,10 +45,14 @@ wing = dict(name="main", sections=[dict(geometry=str(v.dir / "wing.geo"), root=[
             geometry_units="meters")
 frequencies, azimuths = [2.5, 3.0], np.arange(0.0, 360.0, 5.0)
 
-for skin, coating in (("bare metal", None), ("coated", v.dir / "absorber.csv")):
-    body = v.dir / f"{skin.split()[0]}.grim"
+shared.write_stl(v.dir / "front.stl", shared.box()[np.isclose(shared.box()[..., 1].min(axis=1), shared.box()[..., 1].max())])
+skins = [("bare metal", None, {}), ("coated", v.dir / "absorber.csv", {})]
+if "coated_area" in inspect.signature(estimate_body_from_mesh).parameters:                       # UPD-059
+    skins.append(("coated in part", v.dir / "absorber.csv", dict(coated_area=v.dir / "front.stl")))
+for skin, coating, more in skins:
+    body = v.dir / f"{skin.replace(chr(32), chr(95))}.grim"
     estimate_body_from_mesh(v.dir / "box.stl", units="meters", output_grim=body, frequencies_ghz=frequencies,
-                            azimuths_deg=azimuths, elevations_deg=[0.0, 5.0], coating=coating)
+                            azimuths_deg=azimuths, elevations_deg=[0.0, 5.0], coating=coating, **more)
     grid = RcsGrid.load(str(body))
     operations = {
         "as written": None,
@@ -61,7 +66,7 @@ for skin, coating in (("bare metal", None), ("coated", v.dir / "absorber.csv")):
     for name, change in operations.items():
         path = body
         if change is not None:
-            path = v.dir / f"{skin.split()[0]}_{name.replace(' ', '_')}.grim"
+            path = v.dir / f"{skin.replace(chr(32), chr(95))}_{name.replace(' ', '_')}.grim"
             try:
                 saved = change(grid).save(str(path))
             except Exception as exc:
@@ -78,7 +83,7 @@ for skin, coating in (("bare metal", None), ("coated", v.dir / "absorber.csv")):
             nose = plan.provenance.get("nose_azimuth_source") if hasattr(plan, "provenance") else None
             with np.load(built, allow_pickle=False) as data:
                 text = json.dumps({key: str(data[key]) for key in data.files if data[key].dtype.kind in "US"})
-            say(marked and told and is_estimate(built) and ("coated as in absorber.csv" in told[0]) == (coating is not None),
+            say(marked and told and is_estimate(built) and ("coated as in absorber.csv" in told[0]) == (coating is not None) and ("on the area of front.stl" in told[0]) == bool(more),
                 f"{skin}, {name}: marked {marked}, vehicle marked {is_estimate(built)}, nose from {nose or 'record: ' + ('assumed' if 'nose_azimuth_source' in text and 'assumed' in text else 'body file')}; says: {told[0][:120] if told else 'NOTHING'}")
             for text in said:
                 if "nose" in text.lower() and "estimate from the mesh" not in text:
