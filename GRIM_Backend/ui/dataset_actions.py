@@ -50,7 +50,7 @@ from PySide6.QtWidgets import (
 
 from GRIM_Backend.datasets.constants import C0
 from GRIM_Backend.datasets.grid import RcsGrid
-from GRIM_Backend.datasets.cross_pol import cross_pol_sign_notes
+from GRIM_Backend.datasets.cross_pol import cross_pol_sign_notes, left_out_channels
 from GRIM_Backend.datasets.operations import operation_notes, operation_recorded_here
 from GRIM_Backend.datasets.periodic_azimuth import azimuth_period, in_interval
 from GRIM_Backend.datasets.coordinates import wedge_to_conic_geometry_deg
@@ -348,6 +348,20 @@ def _cross_pol_note(datasets, *, side_by_side=False) -> str:
     names, grids = zip(*datasets)
     return "".join(f" {note[0].upper()}{note[1:]}."
                    for note in cross_pol_sign_notes(grids, names, side_by_side=side_by_side))
+
+
+def _combination_note(datasets, *, coherent=True) -> str:
+    """Sentences for the status line about datasets that were combined channel by channel."""
+
+    names, grids = zip(*datasets)
+    left_out = left_out_channels(grids, [f"'{name}'" for name in names])
+    return (f" Left out {left_out}." if left_out else "") + (_cross_pol_note(datasets) if coherent else "")
+
+
+def _turned_azimuth_note(dataset) -> str:
+    """A sentence for the status line when azimuths a full turn apart were combined."""
+
+    return "".join(f" {text}." for text in operation_notes(dataset) if text.startswith("Azimuths"))
 
 
 def _append_provenance(existing: object, event: object) -> str:
@@ -1186,6 +1200,8 @@ class DatasetOpsMixin:
                 kwargs={"tol": tolerance},
                 comment="Join datasets on their union axes; reject conflicting overlaps",
             )
+        # The note above already names the files whose V direction differs.
+        note += _turned_azimuth_note(merged)
         self.status.showMessage(
             f"Join created.{note} Equal or complementary overlaps were merged; "
             "conflicting finite samples would have stopped the operation."
@@ -2341,7 +2357,7 @@ class DatasetOpsMixin:
                     ),
                     comment=op_label,
                 )
-            note = _cross_pol_note(datasets) if coherent else ""
+            note = _combination_note(datasets, coherent=coherent)
             self.status.showMessage(f"{op_label} created: {new_name}{'.' if note else ''}{note}")
 
         if self._start_background_callable(
@@ -2421,7 +2437,7 @@ class DatasetOpsMixin:
                     ),
                     comment=op_label,
                 )
-            note = _cross_pol_note(datasets) if coherent else ""
+            note = _combination_note(datasets, coherent=coherent)
             self.status.showMessage(f"{op_label} created: {new_name}{'.' if note else ''}{note}")
 
         if self._start_background_callable(
@@ -2530,7 +2546,7 @@ class DatasetOpsMixin:
                         "reconstructed free-space target"
                     ),
                 )
-            note = _cross_pol_note(inputs)
+            note = _combination_note(inputs)
             self.status.showMessage(
                 f"Support-referenced difference created: {output_name} (unsaved){'.' if note else ';'}{note} "
                 f"usable {common:,}/{total:,}, masked {excluded:,}, "
@@ -2755,7 +2771,7 @@ class DatasetOpsMixin:
                     },
                     comment=f"Merge {len(datasets)} overlapping datasets using {policy}",
                 )
-            note = _cross_pol_note(datasets, side_by_side=True)
+            note = _cross_pol_note(datasets, side_by_side=True) + _turned_azimuth_note(stitched)
             self.status.showMessage(
                 f"Overlap merge created 1 dataset from {len(datasets)} operands{'.' if note else ';'}{note} "
                 f"{overlap:,} overlap cell(s), {conflicting:,} conflict(s) "
@@ -2825,7 +2841,7 @@ class DatasetOpsMixin:
                     comment="Crop datasets to their common finite overlap",
                 )
             self.status.showMessage(
-                f"Overlap created {len(output_refs)} dataset(s)."
+                f"Overlap created {len(output_refs)} dataset(s).{_result_notes(zip(names, overlap_grids))}"
             )
 
         if self._start_background_callable(
@@ -4075,6 +4091,7 @@ class DatasetOpsMixin:
                     " Coarse source phase sampling; interpolated magnitude can drop: "
                     + _compact_item_summary(undersampled) + " (see History)."
                 )
+            message += _result_notes((name, result) for _index, name, result in results)
             if skipped:
                 message += f" Skipped: {_compact_item_summary(skipped)}"
             self.status.showMessage(message)
@@ -6381,7 +6398,7 @@ class DatasetOpsMixin:
                     kwargs={"metadata_attested": True} if attestation else None,
                     comment=f"Coherently divide {name_a} by {name_b}",
                 )
-            note = _cross_pol_note(datasets)
+            note = _combination_note(datasets)
             self.status.showMessage(f"Coherent ÷ produced: {out_name}{'.' if note else ''}{note}")
 
         if self._start_background_callable("Coherent ÷", compute, publish):

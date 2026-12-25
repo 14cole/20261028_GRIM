@@ -4269,7 +4269,8 @@ def radar_frame_basis(azimuths_deg, elevations_deg, axis_az_deg=0., axis_el_deg=
     """Vehicle look directions and Jones basis for exact radar coordinates."""
     az, el = validate_radar_grid(azimuths_deg, elevations_deg)
     R, _ = _attitude(axis_az_deg, axis_el_deg, roll_deg)
-    ar, er = np.meshgrid(np.deg2rad(az), np.deg2rad(el), indexing="ij")
+    # -10 and 350 are one look to the last digit, or a ray at an edge could pass it on either side.
+    ar, er = np.meshgrid(np.deg2rad(np.mod(az, 360.0)), np.deg2rad(el), indexing="ij")
     d_e = np.stack((np.cos(er)*np.cos(ar), np.cos(er)*np.sin(ar), np.sin(er)), axis=-1)
     h_r = np.stack((-np.sin(ar), np.cos(ar), np.zeros_like(ar)), axis=-1)
     v_r = np.cross(h_r, d_e)

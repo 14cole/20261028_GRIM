@@ -66,7 +66,7 @@ from GRIM_Backend.ui.dataset_actions import (
     DATASET_ID_ROLE,
     DATASET_PATH_ROLE,
     DatasetOpsMixin,
-    _cross_pol_note,
+    _combination_note,
 )
 from GRIM_Backend.plotting.actions import PlotOpsMixin
 from GRIM_Backend.reports.figure_capture import PlotFigureSource
@@ -564,7 +564,8 @@ class GrimCutWindow(PlotWorkspaceMixin, DatasetOpsMixin, PlotOpsMixin, QMainWind
         )
         self.btn_overlap.setToolTip(
             "Crop every selected dataset to the common axis values and finite "
-            "cells shared by all selected datasets. Selection order does not "
+            "cells shared by all selected datasets. Azimuths a full turn apart, "
+            "such as 350 and -10 deg, are the same. Selection order does not "
             "choose a reference dataset. Shortcut: Ctrl+Shift+O."
         )
         self.btn_range_cal.setToolTip(
@@ -601,7 +602,8 @@ class GrimCutWindow(PlotWorkspaceMixin, DatasetOpsMixin, PlotOpsMixin, QMainWind
         operation_tooltips = {
             "btn_coherent_add": (
                 "Add complex fields as supplied, in the displayed operand order. "
-                "Axes and units must match. Convention differences are advisory; "
+                "Angles, frequencies and units must match; a channel that only some "
+                "datasets have is left out. Convention differences are advisory; "
                 "check that the datasets share a suitable phase reference."
             ),
             "btn_coherent_sub": (
@@ -628,8 +630,9 @@ class GrimCutWindow(PlotWorkspaceMixin, DatasetOpsMixin, PlotOpsMixin, QMainWind
             ),
             "btn_join": (
                 "Union existing axis bins without interpolation. The default rejects "
-                "conflicting finite overlaps; choose a merge policy to resolve "
-                "conflicting overlaps by selection priority, linear-power average, "
+                "conflicting finite overlaps and stores azimuths a full turn apart, such "
+                "as 350 and -10 deg, once if their samples agree; choose a merge policy to resolve "
+                "conflicting overlaps, also between such azimuths, by selection priority, linear-power average, "
                 "or coherent-field average. Native-axis tolerance defaults to 1e-6."
             ),
             "btn_slice": (
@@ -650,8 +653,8 @@ class GrimCutWindow(PlotWorkspaceMixin, DatasetOpsMixin, PlotOpsMixin, QMainWind
                 "each frequency, elevation and polarization."
             ),
             "btn_align": (
-                "Align every later operand to the first operand's coordinates. Matching "
-                "is one-to-one so a source sample cannot be reused."
+                "Align every later operand to the first operand's coordinates. Azimuths a "
+                "full turn apart, such as 350 and -10 deg, are one direction."
             ),
             "btn_interpolate": (
                 "Interpolate complex samples onto an explicit azimuth, elevation, or "
@@ -2295,7 +2298,7 @@ class GrimCutWindow(PlotWorkspaceMixin, DatasetOpsMixin, PlotOpsMixin, QMainWind
             return
         history = "Assembly Coherent +: " + ", ".join(name_list)
         self._add_dataset_row(result, branch_name, history, file_name="")
-        note = _cross_pol_note(datasets)
+        note = _combination_note(datasets)
         self.status.showMessage(f"Assembly coherent sum created: {branch_name}{skip_msg}{'.' if note else ''}{note}")
 
     def _on_platform_built(self, name: str, grid, history: str) -> None:

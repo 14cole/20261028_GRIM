@@ -1,4 +1,4 @@
-"""The one azimuth rule shared by crop, statistics, comparison and ISAR.
+"""The one azimuth rule shared by crop, Align, Overlap, Join, statistics, comparison and ISAR.
 
 Azimuth is a direction, so angles one turn apart are the same direction.
 
@@ -120,6 +120,90 @@ def repeated_directions(values, period=360., *, every_turn=False):
 def distinct_directions(values, period=360., *, every_turn=False):
     """Positions of the first sample stored for each direction, in stored order."""
     return np.setdiff1d(np.arange(len(values)), repeated_directions(values, period, every_turn=every_turn)[0])
+
+
+def same_direction(stored, wanted, period=360., *, tol=None):
+    """For each wanted angle the position whose direction it has, however it is numbered, or -1.
+
+    The sample stored first stands for its direction. An axis longer than one
+    turn has several looks in one direction, and none of them is chosen.
+    """
+    stored, wanted = np.asarray(stored, float), np.asarray(wanted, float)
+    tol = tolerance(period) if tol is None else tol
+    found, distance = np.full(len(wanted), -1), np.full(len(wanted), np.inf)
+    if not len(stored) or np.ptp(stored) > period + tol:
+        return found
+    positions = distinct_directions(stored, period)
+    angles = np.mod(stored[positions], period)
+    order = np.argsort(angles, kind='stable')
+    positions, angles = positions[order], angles[order]
+    after = np.searchsorted(angles, np.mod(wanted, period)) % len(angles)
+    for near in (after, after - 1):  # the one before the lowest angle is the highest
+        gap = np.abs(separation(angles[near], wanted, period))
+        nearer = (gap <= tol) & (gap < distance)
+        found, distance = np.where(nearer, positions[near], found), np.where(nearer, gap, distance)
+    return found
+
+
+def common_directions(axes, period=360., *, tol=None):
+    """``(azimuths, rows)``: the directions that all sweeps have, and where each sweep stores them.
+
+    The numbers are those of one of the sweeps: the one that needs the shortest
+    stretch for these directions, so that a sector across the seam stays in one
+    piece, and among equals the lowest. The order of the sweeps does not matter.
+    None if a sweep is longer than one turn (see ``same_direction``).
+    """
+    axes = [np.asarray(axis, float) for axis in axes]
+    tol = tolerance(period) if tol is None else tol
+    if any(len(axis) and np.ptp(axis) > period + tol for axis in axes):
+        return None
+    found = []
+    for index, wanted in enumerate(axes):
+        rows = [np.arange(len(wanted)) if other == index else same_direction(stored, wanted, period, tol=tol)
+                for other, stored in enumerate(axes)]
+        shared = np.flatnonzero(np.min(rows, axis=0) >= 0)
+        shared = shared[np.argsort(wanted[shared], kind='stable')]
+        found.append((wanted[shared], [row[shared] for row in rows]))
+    lengths = [np.ptp(azimuths) if len(azimuths) else 0. for azimuths, _rows in found]
+    # Rounded angles make equal stretches differ in the last digit.
+    return min((item for item, length in zip(found, lengths) if length <= min(lengths) + 10 * tol),
+               key=lambda item: item[0].tolist())
+
+
+def in_one_turn(axes, period=360., *, tol=None):
+    """The azimuths of several sweeps in one numbering, so that no direction has two numbers.
+
+    None if the stored numbers are fine: together they span no more than one
+    turn, or a sweep on its own is longer (see ``same_direction``). The turn
+    starts with the lowest azimuth of one of the sweeps: the one that makes the
+    result shortest, so that a sector across the seam stays in one piece, and
+    among equals the lowest. 200 to 425 is written as -160 to 65. Only a closed
+    sweep, such as -180 to 180, has its first look again at the end.
+    """
+    axes = [np.asarray(axis, float) for axis in axes]
+    tol = tolerance(period) if tol is None else tol
+    stored = np.concatenate(axes)
+    if (not np.isfinite(stored).all() or np.ptp(stored) <= period + tol
+            or any(np.ptp(axis) > period + tol or np.any(np.diff(np.sort(axis)) <= tol) for axis in axes)):
+        return None
+    found = []
+    for start in sorted({float(axis.min()) for axis in axes}):
+        turns = np.floor((stored - start + tol) / period)
+        if any(axis.min() <= start + tol and axis.max() >= start + period - tol for axis in axes):
+            turns[np.abs(stored - start - period) <= tol] = 0
+        if start >= period / 2 - tol and np.max(stored - turns * period) > period + tol:
+            turns += 1
+        # 359.9 less a turn is -0.1 only to rounding.
+        angles = np.where(turns == 0, stored, np.round(stored - turns * period, 10))
+        numbered = np.split(angles, np.cumsum([len(axis) for axis in axes])[:-1])
+        # A closed sweep that starts elsewhere gets one number for its first and its last look.
+        doubled = sum(int(np.sum(np.diff(np.sort(axis)) <= tol)) for axis in numbered)
+        found.append((doubled, float(np.ptp(angles)), numbered))
+    fewest = min(item[0] for item in found)
+    found = [item for item in found if item[0] == fewest]
+    shortest = min(item[1] for item in found)
+    return min((item[2] for item in found if item[1] <= shortest + 10 * tol),
+               key=lambda numbered: min(axis.min() for axis in numbered))
 
 
 def count_once(samples, azimuths, period=360., *, valid=None):

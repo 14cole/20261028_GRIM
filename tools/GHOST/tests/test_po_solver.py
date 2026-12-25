@@ -20,15 +20,19 @@ if (_ROOT / "GRIM_Backend").is_dir() and str(_ROOT) not in sys.path:
     sys.path.append(str(_ROOT))
 try:
     from PySide6.QtCore import QEvent, QMimeData, QPoint, QPointF, QSettings, Qt, QUrl
-    from PySide6.QtGui import QCloseEvent, QDragEnterEvent, QDropEvent
-    from PySide6.QtWidgets import QApplication, QFileDialog, QLineEdit, QMessageBox
+    from PySide6.QtGui import QCloseEvent, QColor, QDragEnterEvent, QDropEvent
+    from PySide6.QtWidgets import (
+        QApplication, QColorDialog, QFileDialog, QGroupBox, QLineEdit, QMessageBox,
+    )
     from GRIM_Backend.assembly.model import MESH_ESTIMATE_KEY
     from GRIM_Backend.assembly.scene_picking import on_screen
     from GRIM_Backend.datasets import transforms
     from GRIM_Backend.datasets.grid import RcsGrid
     from GRIM_Backend.po import scene, workspace as po
+    from GRIM_Backend.po.entries import COLORS, METAL_COLOR
     from GRIM_Backend.po.plot import RUN_COLORS
     from GRIM_Backend.po.workspace import PoSolverWorkspace
+    from GRIM_Backend.ui.palette import APPLICATION_PALETTES
 except ImportError as error:
     raise unittest.SkipTest(f"GRIM with Qt is not available: {error}")
 
@@ -350,6 +354,13 @@ class PoSolver(BuildFiles):
         self.assertEqual((page.mesh.path(), page.units.currentData()), (str(other / "box.stl"), "feet"))
         self.look()
         page.close()
+        # What a version before the colors has kept is entered too.
+        last = json.loads(kept.value(po._REMEMBERED))
+        self.assertEqual(last.pop("paint"), {"given": {str(ram): COLORS[0]}, "picked": {}})
+        kept.setValue(po._REMEMBERED, json.dumps(last))
+        page, names = start()
+        self.assertEqual((page.mesh.path(), page.materials.materials()), (str(other / "box.stl"), {"": str(ram)}))
+        page.close()
         # A mesh that is gone is not entered, nor its materials. The looks are.
         (other / "box.stl").unlink()
         page, names = start()
@@ -361,6 +372,41 @@ class PoSolver(BuildFiles):
             page, names = start()
             self.assertEqual((page.mesh.path(), names), ("", []))
             page.close()
+
+    def test_a_coating_of_a_mesh_before_is_still_asked_about_at_the_next_start(self):
+        """It shows again with its block, but was not chosen for this mesh."""
+        kept, ram = QSettings(str(self.dir / "kept.ini"), QSettings.IniFormat), self.dir / "ram.csv"
+        ram.write_text(RAM)
+        self.blocks("two.exo", ("hull", [0, 1, 2]), ("nose", [3, 4, 5]))
+        self.blocks("one.exo", ("all", range(6)))
+        self.page = page = PoSolverWorkspace(settings=kept)
+        page.show()
+        self.addCleanup(page.deleteLater)
+        self.enter("two.exo")
+        self.coat(ram, "nose")
+        self.enter("one.exo")
+        self.coat(ram)
+        self.material("", "Metal (PEC)")
+        self.enter("two.exo")
+        shown = page.materials.materials()
+        self.assertEqual(shown, {"hull": None, "nose": str(ram)})
+        for _start in range(2):                                 # and again at the one after it
+            page.close()
+            self.page = page = PoSolverWorkspace(settings=kept)
+            page.show()
+            self.addCleanup(page.deleteLater)
+            self.look()
+            self.assertEqual(page.materials.materials(), shown)
+            self.assertIn("The mesh has other blocks than before", page.area_hint.text())
+        self.refused("The mesh has other blocks than before. Check the materials")
+        self.coat(ram, "nose")                                  # chosen: no more questions
+        page.close()
+        self.page = page = PoSolverWorkspace(settings=kept)
+        page.show()
+        self.addCleanup(page.deleteLater)
+        self.look()
+        self.assertEqual((page.materials.materials(), page.area_hint.text()), (shown, ""))
+        self.solve()
 
     def drop(self, *files):
         """Drop these files on the tab; whether it takes them."""
@@ -807,6 +853,173 @@ class PoSolver(BuildFiles):
         self.until(lambda: not again.job_is_running())
         self.assertIn("The mesh has other blocks than before. Check the materials", again.error.text())
 
+    def blocks(self, name, *blocks):
+        """A box as an Exodus mesh, with these blocks: a name and which of the six sides."""
+        cells = [*QUADS, [4, 5, 6, 7]]
+        write_exodus(self.dir / name, (CORNERS - 0.5) * [0.4, 1.0, 0.2], [
+            (number, "SHELL4", np.array([cells[k] for k in sides]))
+            for number, (_name, sides) in enumerate(blocks, 1)], [name for name, _sides in blocks])
+
+    def test_a_material_keeps_its_color(self):
+        page, listed = self.page, self.page.materials
+        kept = QSettings(str(self.dir / "kept.ini"), QSettings.IniFormat)
+        files = [self.dir / f"{name}.csv" for name in "abc"]
+        for file in files:
+            file.write_text(RAM)
+        self.blocks("box.exo", ("hull", [0, 1]), ("nose", [2, 3]), ("fin", [4]), ("tail", [5]))
+        self.enter("box.exo")
+        shown = lambda: {name.removeprefix("block/"): page.canvas.model.group(name).style["color"]
+                         for name in page.canvas.model.group_ids if name.startswith("block/")}
+        self.coat(files[0], "fin")
+        self.coat(files[0], "tail")
+        first, second = COLORS[:2]
+        self.assertEqual(listed.colors(), {"hull": METAL_COLOR, "nose": METAL_COLOR, "fin": first, "tail": first})
+        # Another one, in a line above them, takes the next color and changes no other.
+        self.coat(files[1], "hull")
+        self.assertEqual(listed.colors(), {"hull": second, "nose": METAL_COLOR, "fin": first, "tail": first})
+        # A color that is picked counts for the material, in each of its lines and in the view.
+        def pick(key, color):
+            with mock.patch.object(QColorDialog, "getColor", return_value=QColor(color)) as asked:
+                listed._squares[key].click()
+            return asked.call_args[0][0].name()
+
+        self.assertEqual(pick("tail", COLORS[2]), first)
+        self.assertEqual(pick("nose", "#ffffff"), METAL_COLOR)
+        self.assertEqual(pick("hull", ""), second)              # canceled
+        wanted = {"hull": second, "nose": "#ffffff", "fin": COLORS[2], "tail": COLORS[2]}
+        self.assertEqual((listed.colors(), shown()), (wanted, wanted))
+        square = listed._squares["fin"].icon().pixmap(16, 16).toImage()
+        self.assertEqual(square.pixelColor(square.rect().center()).name(), COLORS[2])
+        self.assertEqual(listed._squares["fin"].toolTip(), "Pick the color of a.csv")
+        # A new material takes no color that is in use, and one that comes back has what was picked.
+        self.coat(files[2], "tail")
+        self.assertNotIn(listed.colors()["tail"], (COLORS[2], second, "#ffffff"))
+        self.material("fin", "Metal (PEC)")
+        self.assertEqual(listed.colors()["fin"], "#ffffff")
+        self.coat(files[0], "fin")
+        wanted["tail"] = listed.colors()["tail"]
+        self.assertEqual((listed.colors(), shown()), (wanted, wanted))
+        # The colors do not count as a change of what is solved, and are the same at the next start.
+        page._settings = kept
+        page.close()
+        page = self.page = PoSolverWorkspace(settings=kept)
+        page.show()
+        self.addCleanup(page.deleteLater)
+        self.look()
+        self.assertEqual((page.materials.colors(), shown()), (wanted, wanted))
+        self.assertEqual(set(page.entries()), {
+            "mesh", "units", "flip_normals", "bounces", "area", "materials", "looks"})
+        page.close()
+
+    def test_hides_blocks_in_the_view_alone(self):
+        page, listed, ram = self.page, self.page.materials, self.dir / "ram.csv"
+        ram.write_text(RAM)
+        self.enter()
+        self.assertFalse(listed._eyes[""].isVisible())          # nothing to hide in a whole body
+        self.blocks("box.exo", ("hull", [0, 1, 2, 3]), ("top", [5]), ("under", [4]))
+        self.enter("box.exo")
+        self.coat(ram, "top")
+        model, canvas, eyes = page.canvas.model, page.canvas, listed._eyes
+        drawn = lambda: len(model.group("body").master_geometry) if "body" in model.group_ids else 0
+        whole, view, name = drawn(), canvas._limits(), page.output.path()
+        self.assertTrue(eyes["top"].isVisible())
+        at = on_screen(canvas.axes, model.group("block/top").master_geometry)[:3].mean(axis=0)[:2]
+        point_out = lambda: (canvas.clicked.emit(*at, False), next(
+            (key for key in listed.lines() if listed.is_selected(key)), None))[1]
+        self.assertEqual(point_out(), "top")
+        listed.select(None)
+        self.assertEqual(eyes["top"].accessibleName(), "Hide top")
+        eyes["top"].click()
+        self.assertEqual(drawn(), whole - len(model.group("block/top").master_geometry))
+        self.assertEqual((eyes["top"].accessibleName(), eyes["top"].toolTip()), ("Show top", "Show it in the view"))
+        # The rest stays where it is, and a click goes through to what is behind.
+        np.testing.assert_array_equal(canvas._limits(), view)
+        self.assertNotEqual(point_out(), "top")
+        listed._names["top"].click()                            # its name shows where it is
+        self.assertIsNotNone(canvas._mark_artist)
+        # It is solved as before, with a word about it nowhere.
+        self.assertEqual(page.settings()["block_coatings"], {"hull": None, "top": str(ram), "under": None})
+        self.assertEqual(page.output.path(), name)
+        # The transparent body with the rays leaves it out too, and so does another material.
+        page.bounce_row.wanted.setChecked(True)
+        self.until(lambda: any(each.startswith("rays/") for each in model.group_ids))
+        self.assertLess(drawn(), whole)
+        page.bounce_row.wanted.setChecked(False)
+        self.coat(ram, "hull")
+        self.assertLess(drawn(), whole)
+        for key in ("hull", "under"):
+            eyes[key].click()
+        self.assertEqual(drawn(), 0)
+        eyes["hull"].click()
+        self.assertGreater(drawn(), 0)
+        # The same mesh, exported again, stays as it is seen. Another one is shown whole.
+        os.utime(self.dir / "box.exo", ns=(1, 1))
+        QApplication.sendEvent(page, QEvent(QEvent.Type.WindowActivate))
+        self.look()
+        self.assertEqual(listed.hidden(), {"top", "under"})
+        self.blocks("other.exo", ("hull", [0, 1, 2, 3]), ("top", [4, 5]))
+        self.enter("other.exo")
+        self.assertEqual((listed.hidden(), drawn()), (set(), whole))
+        # A coated part and the rest of a body without blocks can be hidden as well.
+        self.enter()
+        part = box()[:2]
+        write_stl(self.dir / "part.stl", part)
+        page.set_area(str(self.dir / "part.stl"))
+        self.look()
+        whole = drawn()
+        page.materials._eyes["rest"].click()
+        self.assertEqual(drawn(), len(model.group("coated area").master_geometry))
+        self.assertLess(drawn(), whole)
+        page.whole_button.click()
+        self.look()
+        self.assertEqual((listed.hidden(), drawn()), (set(), whole))
+
+    def test_a_mesh_that_was_just_read_can_be_drawn_at_once(self):
+        """The window can be used before the next look at what was read."""
+        page = self.page
+        self.blocks("box.exo", ("hull", [0, 1, 2, 3]), ("ends", [4, 5]))
+        self.enter("box.exo")
+        self.blocks("box.exo", ("all", range(6)))
+        os.utime(self.dir / "box.exo", ns=(1, 1))
+        page._look_at_files()
+        while page._survey.blocks is None:                      # read, and no timer has come by
+            time.sleep(0.005)
+        page.apply_application_palette(APPLICATION_PALETTES["Dark"])
+        self.assertEqual(list(page.materials.lines()), [""])
+        self.assertIn("body", page.canvas.model.group_ids)
+
+    def test_entries_and_names_fit_in_the_smallest_window(self):
+        page, plot = self.page, self.page.plot
+        self.blocks("box.exo", ("leading_edge_of_the_left_wing", [0, 1, 2, 3]), ("WWWWWWWWWWWWWWWW", [4, 5]))
+        self.enter("box.exo")
+        self.solve()
+        first = Path(page.result)
+        for name in ("WWWWWWWWWWWWWWWW", "mmmmmmmmmmmmmmmmmmmmmmmmmmmmmm"):
+            (self.dir / f"{name}.grim").write_bytes(first.read_bytes())
+            page.open_result(str(self.dir / f"{name}.grim"))
+        area, font = page._entries_area, page.font()
+        side = area.parentWidget()
+        for points in (9, 14):                                  # as wide as on another system
+            font.setPointSize(points)
+            page.setStyleSheet(f"* {{ font-size: {points}pt; }}")
+            for _again in range(4):
+                self.app.processEvents()
+            page.resize(page.minimumSizeHint())
+            for _again in range(4):
+                self.app.processEvents()
+            end = area.viewport().mapTo(side, area.viewport().rect().topRight()).x()
+            self.assertTrue(area.verticalScrollBar().isVisible())
+            self.assertLess(end, side.width())
+            for box_ in page._entries.findChildren(QGroupBox):
+                self.assertLessEqual(box_.mapTo(side, box_.rect().topRight()).x(), end)
+        for width in range(page.width(), page.width() + 900, 60):
+            page.resize(width, 900)
+            self.app.processEvents()
+            plot.canvas.draw()
+            for legend in plot.figure.legends:
+                self.assertLessEqual(legend.get_window_extent().x1, plot.figure.bbox.width)
+        self.assertTrue(plot.figure.legends)
+
     def test_coatings_do_not_vanish_with_their_blocks(self):
         """A new export may have other blocks, or one alone."""
         page, listed, mesh, ram = self.page, self.page.materials, self.dir / "body.exo", self.dir / "ram.csv"
@@ -1189,12 +1402,14 @@ class PoSolver(BuildFiles):
         self.assertEqual(colors(), list(RUN_COLORS[True][:2]))
         self.assertEqual([text.get_text() for text in plot.figure.legends[0].get_texts()], ["box_po", "box_po_ram"])
         axes = plot.figure.axes[0]
-        plot._point_out(mock.Mock(inaxes=axes, xdata=91.0))
-        self.assertEqual(plot.readout.text(), "90\u00b0: box_po {:.1f}, box_po_ram {:.1f} dBsm".format(
-            bare.levels["VV"][3, 0, 0], coated.levels["VV"][2, 0, 0]))
-        plot._point_out(mock.Mock(inaxes=axes, xdata=46.0))
-        self.assertEqual(plot.readout.text(), "45\u00b0: box_po \u2013, box_po_ram {:.1f} dBsm".format(
-            coated.levels["VV"][1, 0, 0]))
+        # With room for the names. A system without fonts, as in some test runs, has very wide letters.
+        with mock.patch.object(plot.readout, "width", return_value=10_000):
+            plot._point_out(mock.Mock(inaxes=axes, xdata=91.0))
+            self.assertEqual(plot.readout.text(), "90\u00b0: box_po {:.1f}, box_po_ram {:.1f} dBsm".format(
+                bare.levels["VV"][3, 0, 0], coated.levels["VV"][2, 0, 0]))
+            plot._point_out(mock.Mock(inaxes=axes, xdata=46.0))
+            self.assertEqual(plot.readout.text(), "45\u00b0: box_po \u2013, box_po_ram {:.1f} dBsm".format(
+                coated.levels["VV"][1, 0, 0]))
         plot.polarization.setCurrentIndex(0)
         plot.polarization.activated.emit(0)
         self.assertEqual(colors(), [RUN_COLORS[True][k] for k in (0, 0, 1, 1)])

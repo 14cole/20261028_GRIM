@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import json
+import math
 
 import numpy as np
 
@@ -9,7 +10,7 @@ from GRIM_Backend.datasets.result_storage import (
     allocate_result, copy_result, keeps_precision, resident_result_bytes,
 )
 
-from GRIM_Backend.datasets.cross_pol import matched_inputs, power_inputs
+from GRIM_Backend.datasets.cross_pol import left_out_channels, matched_inputs, power_inputs
 from GRIM_Backend.datasets.operations import dataset_operation, operation_effective_parameters
 from GRIM_Backend.datasets.parallel_blocks import run_tiles, scaled_cells
 from GRIM_Backend.datasets.periodic_azimuth import repeat_note
@@ -41,7 +42,7 @@ def _bounded_sum(inputs, *, coherent=False):
         # Match the constructor's real storage dtype after (not before) the
         # sequential sum, preserving historical intermediate arithmetic.
         dtype = np.dtype(np.float64 if dtype.kind == "f" and dtype.itemsize > 4 else np.float32)
-    result = allocate_result(grids[0].shape, dtype)
+    result = allocate_result(inputs[0].shape, dtype)
     # Canonical complex stores of the result precision are added as read-only
     # views straight into the destination tile, in input order: the same
     # sequential same-dtype additions without an owned copy per input.
@@ -121,8 +122,8 @@ class GridArithmeticMixin:
         Use when phases are aligned and you want field-level addition.
 
         Args:
-            other: Another RcsGrid with identical axes. The channels may be in
-                another order; the result has that of this grid.
+            other: Another RcsGrid with identical numeric axes. The result has
+                the channels that both have, in the order of this grid.
             metadata_attested: Record a user attestation when supplied.
                 Missing or conflicting conventions are advisory, except opposite
                 declared time conventions, which are refused.
@@ -173,7 +174,7 @@ class GridArithmeticMixin:
             self.azimuths,
             self.elevations,
             self.frequencies,
-            self.polarizations,
+            inputs[0].polarizations,
             rcs_out,
             rcs_domain="power_phase",
             history=history,
@@ -188,8 +189,8 @@ class GridArithmeticMixin:
         Use when phases are aligned and you want field-level addition.
 
         Args:
-            *grids: One or more RcsGrid instances with identical axes. The channels
-                may be in another order; the result has that of this grid.
+            *grids: One or more RcsGrid instances with identical numeric axes. The
+                result has the channels that all have, in the order of this grid.
             metadata_attested: Record a user attestation when supplied.
                 Missing or conflicting conventions are advisory, except opposite
                 declared time conventions, which are refused.
@@ -243,7 +244,7 @@ class GridArithmeticMixin:
             self.azimuths,
             self.elevations,
             self.frequencies,
-            self.polarizations,
+            inputs[0].polarizations,
             total,
             rcs_domain="power_phase",
             history=history,
@@ -264,8 +265,8 @@ class GridArithmeticMixin:
         Use when phases are aligned and you want field-level subtraction.
 
         Args:
-            other: Another RcsGrid with identical axes. The channels may be in
-                another order; the result has that of this grid.
+            other: Another RcsGrid with identical numeric axes. The result has
+                the channels that both have, in the order of this grid.
             metadata_attested: Record a user attestation when supplied.
                 Missing or conflicting conventions are advisory, except opposite
                 declared time conventions, which are refused.
@@ -289,7 +290,7 @@ class GridArithmeticMixin:
             operation="coherent subtraction",
             labels=("minuend", "subtrahend"),
         )
-        _, matched = matched_inputs((self, other))
+        first, matched = matched_inputs((self, other))
         def response_precision_upper_bound(grid):
             raw_real = (grid.extra or {}).get("rcs_amp_real")
             raw_imag = (grid.extra or {}).get("rcs_amp_imag")
@@ -313,7 +314,7 @@ class GridArithmeticMixin:
         complex_dtype = np.dtype(
             np.complex128 if real_dtype == np.dtype(np.float64) else np.complex64
         )
-        cell_count = int(self.power.size)
+        cell_count = math.prod(first.shape)
         block_cells = min(cell_count, _COHERENT_OPERATION_BLOCK_CELLS)
         retained_bytes = 2 * real_dtype.itemsize * cell_count
 
@@ -345,13 +346,13 @@ class GridArithmeticMixin:
             )
 
 
-        read_left, _left_reader_dtype = self._bounded_complex_slice_reader()
+        read_left, _left_reader_dtype = first.reader()
         read_right, _right_reader_dtype = matched.reader()
         other = matched.labels
-        field_out = allocate_result(self.power.shape, complex_dtype)
+        field_out = allocate_result(first.shape, complex_dtype)
         usable_count = 0
         for selection in _bounded_grid_selections(
-            self.power.shape, _COHERENT_OPERATION_BLOCK_CELLS
+            first.shape, _COHERENT_OPERATION_BLOCK_CELLS
         ):
             left = np.asarray(read_left(selection), dtype=complex_dtype)
             if not left.flags.writeable or not left.flags.owndata:
@@ -405,7 +406,7 @@ class GridArithmeticMixin:
             self.azimuths,
             self.elevations,
             self.frequencies,
-            self.polarizations,
+            first.polarizations,
             rcs=field_out,
             rcs_domain="power_phase",
             history=history,
@@ -473,8 +474,7 @@ class GridArithmeticMixin:
             or support_reference.source_path
             or "support-only reference"
         )
-        _, matched_support = matched_inputs((self, support_reference))
-        qa = _support_reference_qa(self, matched_support, difference)
+        qa = _support_reference_qa(*matched_inputs((self, support_reference)), difference)
         if int(qa["common_finite_sample_count"]) == 0:
             raise ValueError(
                 "support-referenced difference has no common finite complex "
@@ -519,6 +519,9 @@ class GridArithmeticMixin:
             ],
             "qa": qa,
         }
+        left_out = left_out_channels((self, support_reference), ("target+support", "support-only"))
+        if left_out:
+            provenance["channels_left_out"] = left_out
         difference.extra = dict(difference.extra or {})
         for key, value in support_metadata_contract[
             "matching_explicit_declarations"
@@ -540,6 +543,8 @@ class GridArithmeticMixin:
             "identical axes, no interpolation; QA/content hashes recorded; "
             "not a reconstructed free-space target response"
         )
+        if left_out:
+            history_entry += f"; left out {left_out}"
         if chained_inputs:
             history_entry += (
                 "; warning: chained support-difference input role(s)="
@@ -560,19 +565,20 @@ class GridArithmeticMixin:
         Use when phases are unrelated and you want power-level addition.
 
         Args:
-            other: Another RcsGrid with identical axes. The channels may be in
-                another order; the result has that of this grid.
+            other: Another RcsGrid with identical numeric axes. The result has
+                the channels that both have, in the order of this grid.
 
         Returns:
             New RcsGrid with linear power = self.power + other.power.
         """
         self._assert_compatible(other, channels_by_name=True)
-        power_sum = _bounded_sum(power_inputs((self, other)))
+        inputs = power_inputs((self, other))
+        power_sum = _bounded_sum(inputs)
         return self._new_grid(
             self.azimuths,
             self.elevations,
             self.frequencies,
-            self.polarizations,
+            inputs[0].polarizations,
             rcs_power=power_sum,
             rcs_domain="power_phase",
             extra=self._derived_response_extra(
@@ -588,8 +594,8 @@ class GridArithmeticMixin:
         Use when phases are unrelated and you want power-level addition.
 
         Args:
-            *grids: One or more RcsGrid instances with identical axes. The channels
-                may be in another order; the result has that of this grid.
+            *grids: One or more RcsGrid instances with identical numeric axes. The
+                result has the channels that all have, in the order of this grid.
 
         Returns:
             New RcsGrid with linear power = self.power + sum(grid.power).
@@ -598,12 +604,13 @@ class GridArithmeticMixin:
             return self
         for grid in grids:
             self._assert_compatible(grid, channels_by_name=True)
-        total = _bounded_sum(power_inputs((self, *grids)))
+        inputs = power_inputs((self, *grids))
+        total = _bounded_sum(inputs)
         return self._new_grid(
             self.azimuths,
             self.elevations,
             self.frequencies,
-            self.polarizations,
+            inputs[0].polarizations,
             rcs_power=total,
             rcs_domain="power_phase",
             extra=self._derived_response_extra(
@@ -619,8 +626,8 @@ class GridArithmeticMixin:
         Use when phases are unrelated and you want power-level subtraction.
 
         Args:
-            other: Another RcsGrid with identical axes. The channels may be in
-                another order; the result has that of this grid.
+            other: Another RcsGrid with identical numeric axes. The result has
+                the channels that both have, in the order of this grid.
 
         Returns:
             New RcsGrid with linear power = self.power - other.power.
@@ -631,10 +638,10 @@ class GridArithmeticMixin:
         subtraction from being silently clipped into a plausible dataset.
         """
         self._assert_compatible(other, channels_by_name=True)
-        _, matched = power_inputs((self, other))
+        first, matched = power_inputs((self, other))
         left_dtype, right_dtype = self.power.dtype, other.power.dtype
         calculation_dtype = np.result_type(left_dtype, right_dtype, np.float64)
-        power_diff = allocate_result(self.shape, calculation_dtype)
+        power_diff = allocate_result(first.shape, calculation_dtype)
         input_epsilons = [
             np.finfo(dtype).eps
             for dtype in (left_dtype, right_dtype)
@@ -642,8 +649,8 @@ class GridArithmeticMixin:
         ]
         input_epsilon = max(input_epsilons, default=np.finfo(np.float64).eps)
         count, minimum = 0, float("inf")
-        for selection in _bounded_grid_selections(self.shape, _COHERENT_OPERATION_BLOCK_CELLS):
-            left = np.asarray(self.power[selection], dtype=calculation_dtype)
+        for selection in _bounded_grid_selections(first.shape, _COHERENT_OPERATION_BLOCK_CELLS):
+            left = np.asarray(first.power(selection), dtype=calculation_dtype)
             right = np.asarray(matched.power(selection), dtype=calculation_dtype)
             block = left - right
             roundoff_limit = 8.0 * float(input_epsilon) * np.maximum(np.abs(left), np.abs(right))
@@ -667,7 +674,7 @@ class GridArithmeticMixin:
             self.azimuths,
             self.elevations,
             self.frequencies,
-            self.polarizations,
+            first.polarizations,
             rcs_power=power_diff,
             rcs_domain="power_phase",
             extra=extra,
@@ -683,10 +690,10 @@ class GridArithmeticMixin:
         meaningless for this magnitude-domain operation and is set to NaN.
 
         Both grids must share the same ``default_log_unit`` (dBsm or dBke). The
-        channels are matched by name; the result has the order of this grid.
+        result has the channels that both have, in the order of this grid.
         """
         self._assert_compatible(other, channels_by_name=True)
-        _, matched = power_inputs((self, other))
+        first, matched = power_inputs((self, other))
         unit_a = self.default_log_unit()
         unit_b = other.default_log_unit()
         if unit_a != unit_b:
@@ -697,9 +704,9 @@ class GridArithmeticMixin:
 
         def divide(dtype):
             """Return the ratios, or None when one needs a wider type."""
-            output = allocate_result(self.shape, dtype, fill=np.nan)
-            for selection in _bounded_grid_selections(self.shape, _COHERENT_OPERATION_BLOCK_CELLS):
-                numerator = np.asarray(self.power[selection], dtype=np.float64)
+            output = allocate_result(first.shape, dtype, fill=np.nan)
+            for selection in _bounded_grid_selections(first.shape, _COHERENT_OPERATION_BLOCK_CELLS):
+                numerator = np.asarray(first.power(selection), dtype=np.float64)
                 denominator = np.asarray(matched.power(selection), dtype=np.float64)
                 valid = np.isfinite(numerator) & np.isfinite(denominator) & (denominator > 0.0)
                 ratio = np.full(valid.shape, np.nan)
@@ -726,7 +733,7 @@ class GridArithmeticMixin:
             self.azimuths,
             self.elevations,
             self.frequencies,
-            self.polarizations,
+            first.polarizations,
             rcs_power=output_power,
             rcs_domain="power_phase",
             units=ratio_units,

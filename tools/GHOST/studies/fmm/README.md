@@ -29,6 +29,27 @@ Each row is a certified run as GHOST's window makes it: quadratic elements, a ch
 
 Without the compiled libraries, or with `GHOST_2D_FMM=0`, Compressed works as before, and Automatic keeps Dense up to 10,000 unknowns.
 
+## Since Dense skips needless corrections
+
+The times of Dense above are older. Dense often corrected its solutions with a second solve, even where the first was far better than needed. It now does that [only where it can matter](../../NUMERICAL_METHODS.md#dense-factorization-and-residual-storage). The same runs on Linux, on another day and a somewhat slower computer (means of two runs where there are two):
+
+| Body | Unknowns | Dense before | Dense | FMM | FMM/Dense, time | FMM/Dense, memory |
+|---|---|---|---|---|---|---|
+| metal body, 10 GHz | 3,564 | 19 s | **15 s** | 21 s | 1.40 | 0.44 |
+| metal body, 14 GHz | 4,632 | 27 s | **23 s** | 38 s | 1.64 | 0.40 |
+| coated airfoil, 4 GHz | 5,146 | 27 s | **25 s** | 28 s | 1.12 | 0.38 |
+| metal body, 16 GHz | 5,160 | 32 s | **28 s** | 36 s | 1.31 | 0.34 |
+| metal body, 20 GHz | 5,832 | 40 s | **37 s** | 44 s | 1.18 | 0.33 |
+| metal duct, 12 GHz | 6,096 | 47 s | **40 s** | 39 s | 0.96 | 0.24 |
+| dielectric body, 8 GHz | 6,360 | 39 s | **35 s** | 34 s | 0.98 | 0.40 |
+| metal body, 24 GHz | 7,128 | 60 s | **53 s** | 56 s | 1.07 | 0.31 |
+| metal body, 32 GHz | 8,712 | 88 s | **73 s** | 70 s | 0.96 | 0.27 |
+| coated airfoil, 8 GHz | 9,088 | 68 s | **68 s** | 53 s | 0.78 | 0.23 |
+| dielectric body, 16 GHz | 10,620 | 114 s | **93 s** | 71 s | 0.76 | 0.30 |
+
+- **The limit of Automatic stays at 6,000 unknowns.** Between 6,000 and 9,100 the FMM takes 0.78 to 1.07 times as long as Dense, with 0.23 to 0.40 times the memory. Below, Dense is faster.
+- The coated airfoil gains little or nothing. It is symmetric, and Dense solves large symmetric bodies in two halves, whose solutions need the correction.
+
 ## On Windows
 
 The same runs on one of GitHub's Windows machines, also with four cores:

@@ -13,6 +13,10 @@ from ghost_backend.linalg.sweep import LU_DIRECT_MIN_UNKNOWNS_DENSE_2D
 # Both the scaled checks and NumPy's complex L2 norm can hold multiple
 # full-size temporaries. Budget two complex arrays per block.
 _RESIDUAL_CHECK_BYTES = 4 * 1024**2
+# A solution is refined if its error could exceed SOLUTION_ERROR. For an equilibrated backward error e
+# and condition number c, both in the 1-norm, it is at most about 2 c e. Mesh errors are far larger.
+SOLUTION_ERROR = 1e-9
+STRICT_TARGET, LOOSE_TARGET = 3e-15, 1e-13     # bounds of the backward error from which on it is refined
 
 
 def _residual_column_blocks(rhs):
@@ -68,7 +72,7 @@ class DenseFactor:
         else:
             rcs._ensure_finite_linear_system(self.a, label=label)
             self.matrix_inf = matrix_inf_norm(self.a)
-        self.lu = self.piv = self.mixed = self.mirror = None
+        self.lu = self.piv = self.mixed = self.mirror = self.condition = None
         self._lu_scaling = None
         self._residual_spool = None
         self._spooled_buffer = None
@@ -318,6 +322,7 @@ class DenseFactor:
         self._sync_hierarchical_builds()
         if self.diagnostics.get('condition_scaling') == 'row_column_max_then_block_sinkhorn':
             method += '_block_balanced'
+        self.condition = estimate
         self.diagnostics.update(condition_est=estimate, condition_method=method,
                                 condition_label=self.label)
 
@@ -407,9 +412,20 @@ class DenseFactor:
                 self._condition()
         return self._solve_columns(b, vector)
 
+    def _refinement_target(self):
+        """Equilibrated backward error up to which a solution is not refined.
+
+        Only the plain LU uses the condition number. The halves of a mirror split, the mixed and the
+        hierarchical factor are approximate inverses with targets of their own.
+        """
+        if self.lu is None or self.condition is None or not self.condition > 0:
+            return STRICT_TARGET
+        return min(LOOSE_TARGET, max(STRICT_TARGET, SOLUTION_ERROR/(2*self.condition)))
+
     def _solve_columns(self, b, vector):
         import ghost_backend.twod.solver as rcs
         x, inner_residual = self._apply_inverse(b, return_residual=True)
+        target = self._refinement_target()      # after the solve, which can fall back to another factor
         if inner_residual is not None:
             np.negative(inner_residual, out=inner_residual)
             self.event['residual_products_reused'] = self.event.get('residual_products_reused', 0) + 1
@@ -426,7 +442,7 @@ class DenseFactor:
                 residual = self.a @ candidate - b
             physical, scaled = self.backward_errors_by_column(candidate, b, residual)
             error, scaled_error = float(np.max(physical)), float(np.max(scaled))
-            score = max(error / rcs.DENSE_LINEAR_BACKWARD_ERROR_MAX, scaled_error / 3e-15)
+            score = max(error / rcs.DENSE_LINEAR_BACKWARD_ERROR_MAX, scaled_error / target)
             relative = None
             if self.mirror is not None:
                 # A weakly excited interface may have a large relative residual
@@ -449,7 +465,7 @@ class DenseFactor:
             residual, error, scaled_error, relative, score = updated
             steps += 1
         if self.mirror is not None and not (error <= rcs.DENSE_LINEAR_BACKWARD_ERROR_MAX
-                and scaled_error <= 3e-15 and np.all(relative <= 1.e-12)):
+                and scaled_error <= STRICT_TARGET and np.all(relative <= 1.e-12)):
             raise np.linalg.LinAlgError('Refinement did not reach the full-matrix target.')
         if first_nonfinite(x) is not None:
             raise RuntimeError('{} returned a nonfinite solution: the matrix is singular to working '

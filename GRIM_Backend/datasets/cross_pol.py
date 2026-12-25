@@ -5,12 +5,14 @@ GRIM's conic conversion stores it toward increasing elevation. H is the same in
 both, so VV and HH agree, and VH and HV have opposite signs. Two such datasets
 must be brought to one direction before their samples are combined.
 Operations that combine samples channel by channel also match the channels of
-their inputs by name here, because files store them in different orders.
+their inputs by name here, because files store them in different orders, and
+use only those that all inputs have: a PO result has no HV, a SENTRi file has.
 """
 from __future__ import annotations
 
 import copy
 import json
+import warnings
 
 import numpy as np
 
@@ -158,13 +160,58 @@ def _sign_notes(grids, names, first, opposite, undeclared) -> list[str]:
     return notes
 
 
+def common_channels(grids) -> list[str]:
+    """The channels that all inputs have, in the order of the first one."""
+
+    first, *others = stored = [grid.polarizations.tolist() for grid in grids]
+    channels = [channel for channel in first if all(channel in own for own in others)]
+    if not channels:
+        raise ValueError("the datasets have no channel in common: "
+                         + " | ".join(dict.fromkeys(", ".join(own) for own in stored)))
+    return channels
+
+
+def left_out_channels(grids, names=None) -> str:
+    """The channels that only some inputs have, and which inputs lack them; "" if there are none."""
+
+    names = names or [f"input {index}" for index in range(1, len(grids) + 1)]
+    stored = [grid.polarizations.tolist() for grid in grids]
+    lacking = {}
+    for channel in dict.fromkeys(channel for own in stored for channel in own):
+        without = tuple(name for name, own in zip(names, stored) if channel not in own)
+        if without:
+            lacking.setdefault(without, []).append(channel)
+    return "; ".join(
+        f"{', '.join(channels)} (not in "
+        + (", ".join(without) if len(without) <= 3 else f"{len(without)} of {len(grids)} inputs") + ")"
+        for without, channels in lacking.items())
+
+
+def channels_to_combine(grids) -> list[str]:
+    """The channels of a result whose inputs are combined channel by channel."""
+
+    channels = common_channels(grids)
+    left_out = left_out_channels(grids)
+    if left_out:
+        operation_remark(channels_left_out=left_out)
+        warnings.warn(f"Only {', '.join(channels)} combined; left out {left_out}.", UserWarning, stacklevel=3)
+    return channels
+
+
+def _opposite_inputs(grids, bases, side_by_side):
+    # A channel that is left out needs no sign.
+    if not side_by_side and not set(_CROSS_POL_LABELS).intersection(common_channels(grids)):
+        return None, [], []
+    return opposite_v_directions(
+        grids, [basis_v_direction(basis) for basis in bases], side_by_side=side_by_side)
+
+
 def cross_pol_sign_notes(grids, names=None, *, side_by_side=False) -> list[str]:
     """What combining these datasets does about opposite V directions."""
 
     names = None if names is None else [f"'{name}'" for name in names]
-    directions = [basis_v_direction(_source_basis(grid)) for grid in grids]
-    return _sign_notes(grids, names, *opposite_v_directions(
-        grids, directions, side_by_side=side_by_side))
+    bases = [_source_basis(grid) for grid in grids]
+    return _sign_notes(grids, names, *_opposite_inputs(grids, bases, side_by_side))
 
 
 def inputs_with_opposite_v(grids, names=None, *, side_by_side=False) -> tuple[str | None, list[int]]:
@@ -175,8 +222,7 @@ def inputs_with_opposite_v(grids, names=None, *, side_by_side=False) -> tuple[st
     """
 
     bases = [_source_basis(grid) for grid in grids]
-    first, opposite, undeclared = opposite_v_directions(
-        grids, [basis_v_direction(basis) for basis in bases], side_by_side=side_by_side)
+    first, opposite, undeclared = _opposite_inputs(grids, bases, side_by_side)
     notes = _sign_notes(grids, names, first, opposite, undeclared)
     if notes:
         operation_remark(cross_pol_sign="; ".join(notes))
@@ -188,13 +234,16 @@ class MatchedInput:
 
     ``grid`` is the input itself. ``labels`` is what the metadata of the result
     derive from: the input, or a grid that declares the changed basis and has
-    no samples. With ``channels``, blocks have the channels in that order. The
+    no samples. With ``channels``, blocks have only these, in that order. The
     sign of VH and HV and the order are changed in each block that is read, so
-    a changed copy of the whole input is never in memory.
+    a changed copy of the whole input is never in memory. ``shape`` is that of
+    the result.
     """
 
     def __init__(self, grid, basis=None, channels=None):
         self.grid = self.labels = grid
+        self.polarizations = grid.polarizations if channels is None else np.asarray(channels)
+        self.shape = (*grid.shape[:3], len(self.polarizations))
         self._turned = np.zeros(len(grid.polarizations), dtype=bool)
         self._order = None
         if basis is not None:
@@ -258,7 +307,7 @@ def _labels_with_basis(grid, basis):
 
 
 def matched_inputs(grids, *, side_by_side=False) -> list[MatchedInput]:
-    """Read all inputs in one V direction, and channel by channel in the order of the first one.
+    """Read all inputs in one V direction: the channels that all have, in the order of the first one.
 
     With ``side_by_side`` the operation places the channels itself, and every
     input is read in its own order.
@@ -266,12 +315,13 @@ def matched_inputs(grids, *, side_by_side=False) -> list[MatchedInput]:
 
     grids = list(grids)
     basis, opposite = inputs_with_opposite_v(grids, side_by_side=side_by_side)
-    channels = None if side_by_side else grids[0].polarizations
+    channels = None if side_by_side else channels_to_combine(grids)
     return [MatchedInput(grid, basis if index in opposite else None, channels)
             for index, grid in enumerate(grids)]
 
 
 def power_inputs(grids) -> list[MatchedInput]:
-    """Read the power of all inputs channel by channel in the order of the first one."""
+    """Read the power of all inputs: the channels that all have, in the order of the first one."""
 
-    return [MatchedInput(grid, channels=grids[0].polarizations) for grid in grids]
+    channels = channels_to_combine(grids)
+    return [MatchedInput(grid, channels=channels) for grid in grids]

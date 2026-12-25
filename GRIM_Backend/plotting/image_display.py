@@ -18,14 +18,13 @@ def _set_limits(owner, meshes, *, shared, mode):
         return  # Delta Map keeps its dedicated symmetric difference scale.
     low, high = owner.spin_plot_zmin.value(), owner.spin_plot_zmax.value()
     values = lambda mesh: getattr(mesh, "native_values", mesh.get_array())
-    limits = common.finite_data_limits(values(mesh) for mesh in meshes) if shared and low >= high else None
+    whole = mode not in ("range_freq", "az_vs_range") or owner._plot_scale_is_linear()
+    automatic = lambda chosen: common.automatic_color_limits((values(mesh) for mesh in chosen), linear=whole)
+    limits = automatic(meshes) if shared and low >= high else None
     for mesh in meshes:
-        pair = (low, high) if low < high else (limits or common.finite_data_limits([values(mesh)]))
-        if pair is None:
-            continue
-        if mode == "range_freq" and low >= high and not owner._plot_scale_is_linear():
-            pair = (max(pair[0], pair[1] - 60.), pair[1])
-        mesh.set_clim(*pair)
+        pair = (low, high) if low < high else (limits or automatic([mesh]))
+        if pair is not None:
+            mesh.set_clim(*pair)
 
 
 def update_image_style(owner):
