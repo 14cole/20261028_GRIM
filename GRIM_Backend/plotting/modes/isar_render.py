@@ -1,6 +1,8 @@
 """GUI selection handling and rendering for computed ISAR images."""
 from __future__ import annotations
 
+import weakref
+
 import numpy as np
 from . import common
 from . import isar_mode as computation
@@ -658,11 +660,13 @@ def display_results(self, params: dict, band_results: list, elapsed: float) -> N
     self.spin_plot_ymin.blockSignals(False)
     self.spin_plot_ymax.blockSignals(False)
 
-    # Auto-fit the color spinboxes on the first render of a dataset/scale
-    # combination. Re-running this on every render — which the per-keystroke
-    # `valueChanged` signal triggers — would clobber the user's typing
-    # whenever zmin transiently exceeds zmax mid-keystroke.
-    state_key = (tuple(id(r["dataset"]) for r in params.get("panel_requests", [params])), self._plot_scale_is_linear())
+    # Auto-fit the color spinboxes on the first render of a dataset/plot/scale
+    # combination, unless they hold limits that the user set. Re-running this
+    # on every render — which the per-keystroke `valueChanged` signal triggers
+    # — would clobber the user's typing whenever zmin transiently exceeds zmax
+    # mid-keystroke.
+    state_key = (tuple(weakref.ref(r["dataset"]) for r in params.get("panel_requests", [params])),
+                 params.get("plot_mode"), self._plot_scale_is_linear())
     last_state = getattr(self, "_isar_last_autofit_state", None)
     autofit_limits = None
     if state_key != last_state:
@@ -672,7 +676,8 @@ def display_results(self, params: dict, band_results: list, elapsed: float) -> N
             cur_zmax = self.spin_plot_zmax.value()
             clamp_active = cur_zmin < cur_zmax
             clamp_dead = clamp_active and (cur_zmax < img_min or cur_zmin > img_max)
-            if not clamp_active or clamp_dead:
+            own_fit = (cur_zmin, cur_zmax) == getattr(self, "_isar_last_autofit_limits", None)
+            if not clamp_active or clamp_dead or own_fit:
                 display_floor = img_max - 60.0 if not self._plot_scale_is_linear() else img_min
                 self.spin_plot_zmin.blockSignals(True)
                 self.spin_plot_zmax.blockSignals(True)
@@ -681,6 +686,8 @@ def display_results(self, params: dict, band_results: list, elapsed: float) -> N
                 self.spin_plot_zmin.blockSignals(False)
                 self.spin_plot_zmax.blockSignals(False)
                 autofit_limits = (display_floor, img_max)
+                # As the spinboxes round them.
+                self._isar_last_autofit_limits = (self.spin_plot_zmin.value(), self.spin_plot_zmax.value())
         self._isar_last_autofit_state = state_key
 
     # Signals are blocked to avoid recursive rendering, so apply a new first-
