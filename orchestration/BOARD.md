@@ -12,13 +12,13 @@ What you will notice:
 - **Plotting:** plots stay whole and readable in low windows ([review](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/UPD-062/README.md)), and titles of images side by side stay apart ([review](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/UPD-066/README.md)). Azimuth vs. Downrange draws GHOST 2-D files with the same range direction as all other data, so older pictures of these files look mirrored. ISAR opens at the area that the samples support, and VH and HV are right when files store V in opposite directions ([review](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/plotting_three_points/README.md)).
 - **No more freezes or crashes** when a background job ends ([cause and fix](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/window_freeze/README.md)). The PPT tab no longer closes a template that is open in PowerPoint ([details](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/open_template/README.md)).
 
-Last updated 2026-12-25 09:33 UTC.
+Last updated 2026-12-25 11:50 UTC.
 
 ## Submissions
 
 | ID | Update | Commit | State | Next |
 |---|---|---|---|---|
-| UPD-071 | **GHOST 2-D** · The fast multipole method (FMM) solves large bodies, faster and with a fraction of the memory | [`806fd473`](https://github.com/14cole/20261028_GRIM/commit/806fd473727dcfed364dac4e96109eee067990ea) | Changes requested | One more revision: the FMM fails on two round bodies side by side, some get no result (correction tried, see the review page). Hairline gaps are corrected. No wrong result found |
+| UPD-071 | **GHOST 2-D** · The fast multipole method (FMM) solves large bodies, faster and with a fraction of the memory | [`3aa35cd9`](https://github.com/14cole/20261028_GRIM/commit/3aa35cd99138a922a5b7b425f91d950d9965e9f2) | In review | Second revision received (round bodies side by side corrected). Final checks on Linux and Windows, then the merge |
 
 ## Merged
 

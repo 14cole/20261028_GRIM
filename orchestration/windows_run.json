@@ -1,22 +1,49 @@
 {
  "suite": {
-  "include": []
+  "include": [
+   {
+    "version": "UPD-071",
+    "part": "tests"
+   },
+   {
+    "version": "UPD-071",
+    "part": "probes"
+   }
+  ]
  },
  "ghost": {
-  "version": []
+  "version": [
+   "UPD-071"
+  ]
  },
  "random": {
-  "version": []
+  "version": [
+   "UPD-071"
+  ],
+  "seed": [
+   3
+  ]
  },
  "scripts": [
   {
-   "version": "UPD-042,UPD-043,UPD-045,UPD-053,UPD-057,UPD-058,UPD-059,UPD-060,UPD-061,UPD-065,UPD-063,UPD-068,UPD-072,UPD-070",
-   "script": "UPD-072/setup_again.py"
+   "version": "UPD-071",
+   "script": "UPD-071/far_field.py"
   },
   {
-   "version": "UPD-042,UPD-043,UPD-045,UPD-053,UPD-057,UPD-058,UPD-059,UPD-060,UPD-061,UPD-065,UPD-063,UPD-068,UPD-072,UPD-070",
-   "script": "UPD-072/setup_again.py",
-   "on": "windows-2025"
+   "version": "UPD-071",
+   "script": "UPD-071/several_parts.py"
+  },
+  {
+   "version": "UPD-071",
+   "script": "UPD-071/hairline_gaps.py"
+  },
+  {
+   "version": "UPD-071",
+   "script": "UPD-071/against_dense.py"
+  },
+  {
+   "version": "UPD-071",
+   "script": "UPD-071/when_it_goes_wrong.py"
   }
  ]
 }
