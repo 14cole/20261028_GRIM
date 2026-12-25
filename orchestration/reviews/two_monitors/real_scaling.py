@@ -158,8 +158,8 @@ def look(first):
     ratio = w.devicePixelRatioF()
     w.resize(ROOM)
     settle(.2)
-    if w.size() != ROOM:                    # after a change Qt still counts the window's frame as wide as before
-        w.resize(ROOM * 2 - w.size())
+    if w.size() != ROOM:                    # in the first call after a change, Qt takes the window's frame to be as wide as before
+        w.resize(ROOM)
         settle(.2)
     if w.size() != ROOM:
         print(f'   the window has {w.width()} x {w.height()}, not {ROOM.width()} x {ROOM.height()}', flush=True)

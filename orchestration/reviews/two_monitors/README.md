@@ -10,7 +10,7 @@ Open GRIM, open the FREDDY tab, then drag the window from a monitor at 100 perce
 
 | | Before | With UPD-086 |
 |---|---|---|
-| `real_scaling.py`: the real display of a Windows machine, set to 125, 150 and 100 percent while GRIM is open, also with a dialog open | Errors in the console, GRIM goes on | No error. Every plot is sharp after every change |
+| `real_scaling.py`: the real display of a Windows machine, set to 125, 150 and 100 percent while GRIM is open, also with a dialog open | Errors in the console, GRIM goes on. `Launch_GRIM.bat` opens no console, so nobody saw them | No error. Every plot is sharp after every change |
 | `two_monitors.py`: three simulated monitors, Python 3.11 | GRIM ends (access violation on Windows, segmentation fault on Linux) | Right |
 | The same with Python 3.12 | Errors, GRIM goes on | Right |
 

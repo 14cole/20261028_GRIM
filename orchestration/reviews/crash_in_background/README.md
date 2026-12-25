@@ -38,6 +38,7 @@ Without this setting the freed memory mostly keeps its old content for a while, 
 - **Setup over an installation that is already there** (`../UPD-072/setup_again.py`, with `Setup_GRIM.bat` itself): right on Server 2022 and 2025, in 16 and 23 seconds. pip writes "ERROR" about `pyside6-pdf` and `pyside6-webengine`, which stay at 6.12.0. GRIM uses neither. Setup ends with "Setup complete".
 - 6.12.1 does not have this fault either, but GRIM does not start when it is installed over 6.12.0 (see `../UPD-072/README.md`).
 - The Assembly session installed it over 6.12.0 in a new Linux environment: GRIM opens with all seven tabs.
+- `ends_well.py`: GRIM opened, used and closed as by a person, on Windows. It ends properly in 24 of 24 runs, with either version.
 - Whoever has GRIM on Windows needs to run `Setup_GRIM.bat` once more. Until then the old version stays.
 
 I had also tried to keep Python's collector in the thread of the windows, 50 lines in GRIM. It works as well (0 of 16 runs crashed), but with 6.11.1 it is not needed.
