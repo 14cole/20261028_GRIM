@@ -239,7 +239,7 @@ Measured against the [scorecard](https://github.com/14cole/20261028_GRIM/blob/53
 - **Repetition:** one or two runs per case, not three alternating pairs. The only alternating main and RC1 runs are the two pairs at 10,374 unknowns. Repeats differed by up to about 40% and the machine's speed drifted between sessions.
 - **Angles:** the timing runs use 361 evenly spaced angles that leave out the repeated 360° endpoint, and batches of 64 rather than GHOST's 256.
 - **Platform:** one Linux container with 4 cores (Intel Xeon 2.80 GHz, AVX-512) and 16 GB, Python 3.13.18, NumPy 2.4.6, SciPy 1.17.1, gcc 13.3. Nothing ran on Windows. `native.c` compiles there without warnings and imports only system libraries.
-- **Formulations:** conductors, uniform impedance, coatings and dielectrics. Tapered or zoned impedances and resistive sheets go to Compressed.
+- **Formulations:** conductors, uniform impedance, coatings and dielectrics. Tapered or zoned impedances and resistive sheets went to Compressed; `direct` now solves them itself.
 - **Backend:** Compressed was requested explicitly, through a direct library call. Automatic was not timed. The study therefore used the library's 2,048 MiB tile cap, not the app's automatic one. That setting does not change the hierarchical runs timed here.
 - **Condition number:** the FMM's estimate uses near-field scaling, so it differs from GHOST's (113,111 against 77,772 on the airfoil at 8 GHz). It must not feed the existing condition gate as it stands.
 - **Memory admission:** the versions on this page are not in GHOST's forecasts or limits. `direct` is.

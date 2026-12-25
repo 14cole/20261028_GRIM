@@ -328,8 +328,12 @@ def installed(profile='fast', **changes):
 
     GHOST's own operator takes every system below its hierarchical threshold, every
     formulation that the study does not cover, and every operator that failed its
-    self-check or did not fit into memory while it was assembled. It takes all of
-    them where the compiled libraries cannot be built or loaded.
+    self-check, has no usable inverse or did not fit into memory while either was built.
+    It takes all of them where the compiled libraries cannot be built or loaded.
+
+    With the ``direct`` profile, Automatic prefers the FMM to Dense from ``limits.CROSSOVER``
+    unknowns, and on Linux every thread of this process shares one heap from then on
+    (``limits.share_one_heap``).
     """
     unknown = set(changes)-set(FAST)
     if unknown:

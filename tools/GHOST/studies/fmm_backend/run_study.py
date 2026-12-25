@@ -10,7 +10,7 @@
     python studies/fmm_backend/run_study.py order --results new.jsonl       # about 15 minutes, higher-order elements
     python studies/fmm_backend/run_study.py twice --results new.jsonl       # about 20 minutes, with the complete self-check
     python studies/fmm_backend/run_study.py corners --results new.jsonl     # about 20 minutes, order with the new corner panels
-    python studies/fmm_backend/run_study.py automatic --results new.jsonl   # about 25 minutes, GHOST's default mode
+    python studies/fmm_backend/run_study.py automatic --results new.jsonl   # about an hour, GHOST's default mode
     python studies/fmm_backend/run_study.py leaner --results new.jsonl      # about 10 minutes, ``twice`` with less memory
     python studies/fmm_backend/run_study.py angles --repeats 3 --results new.jsonl
 
@@ -89,8 +89,8 @@ SECTIONS = dict(
              for job in sweep('corners', *case, methods=CHOICE, degree=degree, density=density)],
     # GHOST's window by default: certified, on long quadratic and cubic elements.
     automatic=[job for case in (('kite', 10), ('kite', 12), ('kite', 16), ('kite', 32), ('airfoil', 3), ('airfoil', 5), ('airfoil', 8),
-                                ('glass', 8), ('glass', 16), ('duct', 12), ('duct', 32), ('tapered body', 100), ('card and metal', 40),
-                                ('card and metal', 100), ('card on glass', 20))
+                                ('glass', 8), ('glass', 16), ('duct', 12), ('duct', 32), ('tapered body', 100), ('card and metal', 20),
+                                ('card and metal', 40), ('card on glass', 20))
                for job in sweep('automatic', *case, methods=tuple(AUTOMATIC), batch=256)],
     # ``twice`` again after the products learned to share transforms and threads one heap.
     leaner=[job for case in (('kite', 3), ('airfoil', 1.5), ('glass', 4), ('kite', 10), ('duct', 12))
@@ -205,9 +205,9 @@ def tables():
             if 'failed' in r:
                 print('| '+r['command']+' | FAILED '+r['failed']+' |'); continue
             stage = r['stages'].get
-            print('| {geometry} {frequency:g} GHz P{degree} | {label} | {unknowns} | {ka:.0f} | {angles} | {batch} | {repeats} | '
+            print('| {geometry} {frequency:g} GHz {mesh} | {label} | {unknowns} | {ka:.0f} | {angles} | {batch} | {repeats} | '
                   '{seconds:.1f} | {added_mib:.0f} | {op} | {inv} | {a:.1f} | {f:.1f} | {s:.1f} | {e} |'.format(
-                      **r, batch=r['command'].split('--batch ')[1].split()[0],
+                      **r, mesh='P{}'.format(r['degree']) if r['degree'] else 'adaptive', batch=r['command'].split('--batch ')[1].split()[0],
                       op='{:.0f}'.format(r['operator_mib'][0]) if 'operator_mib' in r else '{:.0f}'.format(
                           16*r['unknowns']**2/2**20),
                       inv='{:.0f}'.format(r['inverse_mib'][0]) if 'inverse_mib' in r else '',

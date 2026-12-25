@@ -79,7 +79,7 @@ The 22 faults in the second row that neither stopped the solve nor spoiled it mo
 | Dielectric body | 21,488 | 94.0 s | 3.7 s | 1.8 s |
 | Coated airfoil | 22,794 | 88.0 s | 4.7 s | 2.4 s |
 
-The fields are identical to the last bit with and without it. No sound operator was rejected: on every shape tried, the error stayed at least 7 times below the check's limits. For six shapes that was measured over every coefficient, not only over a draw.
+The fields are identical to the last bit with and without it. No sound operator was rejected: on every shape tried, the error stayed at least 7 times below the check's limits. For six shapes that was measured over every coefficient, not only over a draw. GHOST's own test shapes later [turned up one](OPTIMIZATION.md#what-it-found), with elements of 5 nm at a joint, and the limit is wider there now.
 
 ## Compiled passes and smaller inverses
 
@@ -198,7 +198,7 @@ One polarization, 361 angles, stored form. Loosening the FMM and the stopping ru
 - Some low-frequency problems that Dense solves were refused with an error: 7 of 17 in G2D-0079. The translations overflow when far boxes are very close in wavelengths. GHOST's Compressed takes over in such cases now.
 - The stored inverse still grows roughly with the square of the electrical size. `smallest` halves it but does not change that growth.
 - The condition estimate uses near-field scaling, so it is close to GHOST's value but not identical: 113,111 against 77,772 on the largest coated airfoil.
-- Tapered or zoned impedances, resistive sheets and other formulations not listed above are not supported here. GHOST's Compressed solves them instead.
+- The versions of this page do not support tapered or zoned impedances or resistive sheets. [`direct`](OPTIMIZATION.md#in-ghosts-default-mode) does. GHOST's Compressed solves what is left, such as thin magnetic films.
 
 ## Recommendation
 
@@ -211,9 +211,9 @@ One polarization, 361 angles, stored form. Loosening the FMM and the stopping ru
 Before production, it needs:
 
 - an independent review, and the other steps that [G2D-0080](https://github.com/14cole/20261028_GRIM/blob/f27a7ccaa780793d735960c22516d85d7fb8100e/orchestration/evidence/records/claude/G2D-0080-v001-review.md) lists;
-- a run on Windows, where `direct` has not been tried;
-- shipped libraries listed in GHOST's `NATIVE_LIBRARIES` manifests like the existing kernels;
-- GHOST's full validation suite run against it.
+- shipped libraries listed in GHOST's `NATIVE_LIBRARIES` manifests like the existing kernels.
+
+Two points of the earlier list are done for `direct`: [a run on Windows](OPTIMIZATION.md#on-windows) and [GHOST's own validation suite](OPTIMIZATION.md#ghosts-own-validation-suite).
 
 **A caution for threaded code:** SciPy's `lu_solve` briefly edits the pivot array it is given. Two threads sharing one factorization can corrupt memory, and that crashed an early version of this study. `precondition.LU` avoids it, and a test covers it.
 
@@ -231,6 +231,9 @@ python studies/fmm_backend/run_study.py direct --results new.jsonl
 python studies/fmm_backend/run_study.py order --results new.jsonl
 python studies/fmm_backend/run_study.py twice --results new.jsonl
 python studies/fmm_backend/run_study.py corners --results new.jsonl
+python studies/fmm_backend/run_study.py automatic --results new.jsonl
+python studies/fmm_backend/run_study.py leaner --results new.jsonl
+python studies/fmm_backend/validate.py --results new.jsonl
 python studies/fmm_backend/faults.py --table studies/fmm_backend/faults.jsonl
 python -m unittest tests.test_twod_fmm_study
 ```
@@ -250,6 +253,7 @@ python -m unittest tests.test_twod_fmm_study
 | `integrity.py` | The self-check: checksums, the comparison with exact coefficients, and the second evaluation of the near field |
 | `limits.py` | Memory forecast for `direct`, GHOST's limits while it is built, and what is handed to Compressed |
 | `faults.py`, `faults.jsonl`, `faults-direct.jsonl` | Damages the operator on purpose, and what happened |
+| `validate.py`, `validation.jsonl` | Runs GHOST's own tests and its comparisons with dense matrices with the FMM in place of Compressed |
 | `faults-g2d-0080.jsonl` | What the new check did with the faults of the review's own harness |
 | `systems.py` | Test shapes and captured systems |
 | `acceptance.py` | Repeats GHOST's random check of a Compressed matrix |

@@ -1,4 +1,4 @@
-"""Checks of the FMM study in studies/fmm_backend (about three minutes, partly skipped without a C compiler).
+"""Checks of the FMM study in studies/fmm_backend (about ten minutes, partly skipped without a C compiler).
 
     python -m unittest tests.test_twod_fmm_study      # from the GHOST folder
 """
