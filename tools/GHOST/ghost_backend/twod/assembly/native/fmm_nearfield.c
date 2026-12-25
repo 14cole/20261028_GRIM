@@ -12,7 +12,9 @@
  * columns combine them with their own trace, flux, charge and dipole weights.
  *
  * Separated elements use tensor Gauss rules whose order follows from the gap.
- * Close ones are bisected until such a rule suffices. Elements that share an
+ * Closer ones are bisected until such a rule suffices. Where the gap is short
+ * against both, t = foot+d sinh(u) takes the near pole out of either integral,
+ * so that the cost grows with the logarithm of 1/gap only. Elements that share an
  * endpoint use Duffy's transform with a Gauss rule for the logarithm, and an
  * element with itself reduces to one integral over the distance.
  *
@@ -40,6 +42,9 @@ typedef double V8 __attribute__((vector_size(64)));      /* the compiler splits 
 
 enum {TERMS = 18, SHORT = 13, DEGREE = 15, WIDTH = 4, LANES = 8, SPAN = 2};
 enum {POINTS = 24, USUAL = 16, REFUSED = USUAL+1};     /* longest rule, longest one for a part that can be split, its failure */
+enum {SIDE = 16};                                       /* points per step for elements side by side, less ``extra`` */
+#define STEP 1.8                                        /* and the longest step: 1e-14 up to |k| L = LONGEST */
+#define BESIDE .35                                      /* gap over the shorter length from which ``bisect`` is as fast */
 #define LONGEST 6.0                                     /* largest |k| r of the full series: two elements in line of |k| L = 3 */
 
 typedef struct {
@@ -272,6 +277,121 @@ static int bisect(const Job *j, const Medium *m, const Panel *e, const Panel *f,
     return bisect(j, m, e, f, s0, s1, t0, .5*t1, o, depth+1) || bisect(j, m, e, f, s0, s1, t0+.5*t1, .5*t1, o, depth+1);
 }
 
+/* Equal steps in u from one place of an element to another, for t = foot + scale sinh(u). */
+typedef struct {double foot, scale, first, step; int steps;} Graded;
+
+static Graded graded(double foot, double scale, double from, double to, double longest)
+{
+    Graded g = {foot, scale, asinh((from-foot)/scale), 0, 1};
+    const double range = asinh((to-foot)/scale)-g.first;
+    if (range > longest) g.steps = (int)ceil(range/longest);
+    g.step = range/g.steps;
+    return g;
+}
+
+/* The places at (step+x[i]) of a graded rule, relative to its foot, and dt/du. */
+static inline void places(const Graded *g, int step, const double *grow, double *at, double *slope)
+{
+    const double e = exp(g->first+step*g->step);
+    for (int i = 0; i < SIDE; i++) {
+        const double up = .5*e*grow[i], down = .25/up;
+        at[i] = g->scale*(up-down); slope[i] = g->scale*(up+down);
+    }
+}
+
+/* Two elements side by side. ``bisect`` would need parts as short as the gap all along them. Here t = foot + d sinh(u)
+ * about the nearest point, at the distance d, puts the poles of the inner integral at i pi/2 from the real axis whatever
+ * the gap is, and steps of a fixed length in u reach the end after log(length/gap) of them. The inner integral is a smooth
+ * function of the point on e but for the ends of f, which the same substitution treats in the outer one: each point of e
+ * takes the end that is closer. All distances come from the offset between the lines, so that a small gap costs no digits. */
+static inline __attribute__((always_inline)) int beside(
+    const Job *j, const Medium *m, const Panel *e, const Panel *f, Pair *o, const int width)
+{
+    const int points = SIDE-(int)j->extra;                                           /* the rest of the tables is zero */
+    const double *x = j->nodes+points*POINTS, *w = j->weights+points*POINTS, longest = STEP/(1+.125*j->extra);
+    const double ee = e->ex*e->ex+e->ey*e->ey, ff = f->ex*f->ex+f->ey*f->ey, le = sqrt(ee), lf = sqrt(ff);
+    const double ax = -e->ey/le, ay = e->ex/le, bx = -f->ey/lf, by = f->ex/lf;       /* normals to the left of each */
+    const double side = bx*f->nx+by*f->ny, across = bx*e->nx+by*e->ny, along = f->ex*e->nx+f->ey*e->ny;
+    double foot[2], offset[2], scale[2];                                               /* the ends of f, seen from e */
+    for (int z = 0; z < 2; z++) {
+        const double px = f->x-e->x+z*f->ex, py = f->y-e->y+z*f->ey;
+        foot[z] = (px*e->ex+py*e->ey)/ee; offset[z] = px*ax+py*ay;
+        scale[z] = hypot(offset[z]/le, fmax(0, fmax(-foot[z], foot[z]-1)));
+        if (!(scale[z] > 0)) return 1;
+    }
+    /* e from its start to the point as far from one end of f as from the other, and on to its end */
+    const double between = 2*(foot[1]-foot[0]), squares = (foot[1]-foot[0])*(foot[1]+foot[0])+(offset[1]-offset[0])*(offset[1]+offset[0])/ee;
+    const int first = between ? between < 0 : squares < 0;
+    double middle = between ? squares/between : 1;
+    middle = fmin(1, fmax(0, middle));
+    for (int part = 0; part < 2; part++) {
+        const int z = part ? !first : first;
+        const double from = part ? middle : 0, to = part ? 1 : middle;
+        if (!(to > from)) continue;
+        const Graded outer = graded(foot[z], scale[z], from, to, longest);
+        double grow[SIDE], at[SIDE], slope[SIDE];
+        for (int i = 0; i < SIDE; i++) grow[i] = exp(outer.step*x[i]);
+        for (int p = 0; p < outer.steps; p++) {
+            places(&outer, p, grow, at, slope);
+            for (int g = 0; g < points; g++) {
+                /* the point from that end of f, then its foot on f and its height above it */
+                const double X = at[g]*e->ex-offset[z]*ax, Y = at[g]*e->ey-offset[z]*ay;
+                const double t0 = z+(X*f->ex+Y*f->ey)/ff, height = X*bx+Y*by;
+                const double close = hypot(height/lf, fmax(0, fmax(-t0, t0-1)));
+                if (!(close > 0)) return 1;
+                const Graded inner = graded(t0, close, 0, 1, longest);
+                double more[SIDE], there[SIDE], rate[SIDE];
+                for (int i = 0; i < SIDE; i++) more[i] = exp(inner.step*x[i]);
+                V8 sum[WIDTH][8];
+                for (int b = 0; b < width; b++) for (int n = 0; n < 8; n++) sum[b][n] = all(0);
+                for (int q = 0; q < inner.steps; q++) {
+                    places(&inner, q, more, there, rate);
+                    for (int start = 0; start < SIDE; start += LANES) {
+                        V8 shift, c, r, v[4];
+                        for (int h = 0; h < LANES; h++) {shift[h] = there[start+h]; c[h] = w[start+h]*rate[start+h];}
+                        const V8 square_ = height*height+shift*shift*ff, t = t0+shift, kx = shift*along-height*across;
+                        for (int h = 0; h < LANES; h++) r[h] = sqrt(square_[h]);
+                        kernels(m, r, v);
+                        c *= inner.step;
+                        for (int b = 0; b < width; b++) {
+                            const double *y = j->polynomial+b*width, *d = j->slope+b*width;
+                            V8 value = all(y[width-1]), change = all(d[width-1]);
+                            for (int i = width-2; i >= 0; i--) {value = value*t+y[i]; change = change*t+d[i];}
+                            value *= c; change *= c;
+                            const V8 one = v[2]*value, two = v[3]*value;
+                            sum[b][0] += v[0]*value; sum[b][1] += v[1]*value; sum[b][2] += one; sum[b][3] += two;
+                            sum[b][4] += one*kx; sum[b][5] += two*kx; sum[b][6] += v[0]*change; sum[b][7] += v[1]*change;
+                        }
+                    }
+                }
+                const double s = foot[z]+at[g], c = w[g]*outer.step*slope[g];
+                double ve[WIDTH], de[WIDTH];
+                basis(j->polynomial, width, s, ve); basis(j->slope, width, s, de);
+                for (int b = 0; b < width; b++) {
+                    double total[8];
+                    for (int n = 0; n < 8; n++) {
+                        const V8 y = sum[b][n];
+                        total[n] = y[0]+y[1]+y[2]+y[3]+y[4]+y[5]+y[6]+y[7];
+                    }
+                    for (int a = 0; a < width; a++) {
+                        const double v = c*ve[a]*e->length*f->length, k = v*height*side, d = c*de[a];
+                        o->s[a][b][0] += v*total[0]; o->s[a][b][1] += v*total[1]; o->k[a][b][0] += k*total[2]; o->k[a][b][1] += k*total[3];
+                        o->t[a][b][0] += v*total[4]; o->t[a][b][1] += v*total[5]; o->w[a][b][0] += d*total[6]; o->w[a][b][1] += d*total[7];
+                    }
+                }
+            }
+        }
+    }
+    return 0;
+}
+
+static int apply_beside(const Job *j, const Medium *m, const Panel *e, const Panel *f, Pair *o)
+{
+    if (j->width == 2) return beside(j, m, e, f, o, 2);
+    if (j->width == 3) return beside(j, m, e, f, o, 3);
+    return beside(j, m, e, f, o, 4);
+}
+
 /* Points for a polynomial times the entire part of the kernel up to a distance of ``size``. */
 static int smooth_order(const Job *j, const Medium *m, double size)
 {
@@ -390,8 +510,9 @@ static int integrate(const Job *j, const Medium *m, const Panel *e, const Panel 
             for (int a = 0; a < 2; a++) for (int b = 0; b < 2; b++)
                 if (same(e->x+a*e->ex, e->y+a*e->ey, f->x+b*f->ex, f->y+b*f->ey, longest)) {touching++; es = a; fs = b;}
             if (touching > 1) return 1;
-            failed = touching ? wedge(j, m, e, f, es, fs, 0, 0, 1, o, 0) || wedge(j, m, e, f, es, fs, 1, 0, 1, o, 0)
-                              : bisect(j, m, e, f, 0, 1, 0, 1, o, 0);
+            if (touching) failed = wedge(j, m, e, f, es, fs, 0, 0, 1, o, 0) || wedge(j, m, e, f, es, fs, 1, 0, 1, o, 0);
+            else if (separation(e, f, 0, 1, 0, 1) >= BESIDE*fmin(e->length, f->length)) failed = bisect(j, m, e, f, 0, 1, 0, 1, o, 0);
+            else failed = longest*hypot(m->k_re, m->k_im) > LONGEST || apply_beside(j, m, e, f, o);
         } else {
             const int qe = order_for(j, m, e->length, gap), qf = order_for(j, m, f->length, gap);
             failed = qe >= REFUSED || qf >= REFUSED ? bisect(j, m, e, f, 0, 1, 0, 1, o, 0)
