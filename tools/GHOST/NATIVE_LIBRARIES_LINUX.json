@@ -9,7 +9,7 @@
     "glibc 2.35 or newer",
     "libgomp.so.1 with GOMP_4.0 and OMP_1.0"
   ],
-  "source_commit": "4f97977bf7f295ee30c0ac2078749e2b158225cd",
+  "source_commit": "69aade1f8e4f0cbeee749f3d389f54d9d8a9b9df",
   "libraries": [
     {
       "path": "ghost_backend/twod/assembly/native/libghost_table.so",
