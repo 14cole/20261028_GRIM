@@ -27,18 +27,19 @@ is too coarse for the highest frequency, stand under the plot.
 | **Use as the body in Assembly** | Gives Assembly the response, the mesh and its units, to add wings, points and lines |
 | **Open result…** | Shows a saved result again, and fills in what it was solved with |
 
-### Where the nose is
+### Azimuth and elevation
 
-Azimuth runs from the nose toward the left side. **Nose at azimuth** says where it starts:
+They count in the axes of the mesh, as in SENTRi and other solvers that are run on the same mesh:
 
-| Nose at azimuth | Left side | Tail | Right side | Lines up with |
+| Azimuth | 0° | 90° | 180° | 270° (-90°) |
 | --- | --- | --- | --- | --- |
-| 0° | 90° | 180° | -90° (270°) | GHOST's bodies of revolution, and SENTRi models with the nose on +x |
-| 90° | 180° | -90° (270°) | 0° | SENTRi and other solvers run in the CAD axes, with the nose on +y |
+| Radar on the side of | +x | +y | -x | -y |
+| It sees the | right side | nose | left side | tail |
 
-The file records the choice, and Assembly reads it there. The nose of the mesh points to +y
-either way. To compare with SENTRi in Plotting, use **SENTRi El→GRIM** on the SENTRi file, so
-that its elevations count from the horizon too.
+Elevation counts up from the horizon, SENTRi's theta down from +z. To compare the two in Plotting,
+use **SENTRi El→GRIM** on the SENTRi file. GHOST's bodies of revolution count azimuth from the
+nose instead: add 90 to theirs with **Shift** before you compare. Assembly knows where the nose of
+a result from this tab is.
 
 The file holds VV, HH and VH with their phase,
 and is an ordinary `.grim` response. It says that it was solved from a mesh, with which

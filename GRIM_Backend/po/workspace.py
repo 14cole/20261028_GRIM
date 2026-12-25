@@ -30,7 +30,7 @@ from GRIM_Backend.assembly.scene_picking import on_screen, surface_depth
 from GRIM_Backend.assembly.workspace import AssemblySceneCanvas
 from GRIM_Backend.datasets.grid import RcsGrid
 from GRIM_Backend.integrations.ghost import load_ghost_module
-from GRIM_Backend.po.bounces import BounceChoice, BounceRow, RaySurvey, sides_in_words
+from GRIM_Backend.po.bounces import BounceChoice, BounceRow, RaySurvey
 from GRIM_Backend.po.entries import METAL_COLOR, MaterialList, SamplesEntry
 from GRIM_Backend.po.surveys import Survey
 from GRIM_Backend.ui.no_wheel import NoWheelComboBox
@@ -357,8 +357,6 @@ class PoSolverWorkspace(QWidget):
         self.units.currentIndexChanged.connect(self.error.hide)
         self.units.currentIndexChanged.connect(self._look_at_files)
         self.flip_normals.toggled.connect(self._follow_rays)
-        self.nose.currentIndexChanged.connect(self._nose_changed)
-        self._nose_changed()
         self.advanced.changed.connect(self._tell_the_looks)
         for signal in (self.advanced.changed, self.bounce_row.changed):
             signal.connect(self._follow_rays)
@@ -445,15 +443,9 @@ class PoSolverWorkspace(QWidget):
                 row.addWidget(self.advice, 1)
                 row.addWidget(self.use_step, 0, Qt.AlignmentFlag.AlignTop)
                 looks.addRow(row)
-        self.nose = NoWheelComboBox(self)
-        for azimuth, like in ((0.0, ""), (90.0, ", as SENTRi with the nose on +y")):
-            self.nose.addItem(f"{azimuth:g}\u00b0{like}", azimuth)
-        self.nose.setToolTip(
-            "At 90\u00b0 the azimuth is phi from +x in the CAD axes. The result then lines up with that of "
-            "a solver that is run on the same model.")
-        looks.addRow("Nose at azimuth:", self.nose)
-        self.sides = self._hint("")
-        looks.addRow(self.sides)
+        looks.addRow(self._hint(
+            "Azimuth counts in the mesh's axes, as phi in SENTRi: 0\u00b0 is +x, the right side, and "
+            "90\u00b0 is +y, the nose. Elevation counts up from the horizon."))
 
         file = self._group("4. Result file", column)
         self.output = _PathPicker(caption="Save the result", save=True, parent=self,
@@ -778,18 +770,6 @@ class PoSolverWorkspace(QWidget):
         self._look_at_files()
         self._tell_the_skin()
 
-    def _nose_changed(self):
-        self.sides.setText(sides_in_words(self.nose.currentData()))
-        self.bounce_row.set_nose(self.nose.currentData())
-        self._follow_rays()
-
-    def _set_nose(self, azimuth):
-        at = self.nose.findData(azimuth)
-        if at < 0:                              # from a script
-            at = self.nose.count()
-            self.nose.addItem(f"{azimuth:g}\u00b0", azimuth)
-        self.nose.setCurrentIndex(at)
-
     # ---- the shape ---------------------------------------------------------
 
     def _materials_changed(self):
@@ -956,8 +936,7 @@ class PoSolverWorkspace(QWidget):
             raise ValueError(survey.problem)
         found = dict(mesh=str(mesh), units=str(self.units.currentData()), coating="",
                      coated_area="", block_coatings={}, bounces=self.advanced.bounces(),
-                     flip_normals=self.flip_normals.isChecked(),
-                     nose_azimuth_deg=self.nose.currentData())
+                     flip_normals=self.flip_normals.isChecked())
         for key, entry in self.axes.items():
             found[key] = entry.samples()
         load_ghost_module("ghost_backend.assembly.mesh_estimate").check_estimate_grid(
@@ -1133,15 +1112,14 @@ class PoSolverWorkspace(QWidget):
 
     def _show_result(self, path, record, response, mesh, flip):
         """Show a result that the solver wrote."""
-        rules = load_ghost_module("ghost_backend.assembly.mesh_estimate")
+        counted = load_ghost_module("ghost_backend.assembly.mesh_estimate").what_is_counted(record)
         self.views.setTabVisible(1, True)
         self.result = path
         self.plot.show_response(response)
         self._result_body = dict(response=path, mesh=mesh, units=record.get("mesh_units", ""),
                                  flip_normals=bool(flip))
         self.result_title.setText(f"<b>{escape(Path(path).name)}</b>: {escape(record['mesh'])}, "
-                                  f"{escape(rules.what_is_counted(record))}. "
-                                  f"Nose at azimuth {rules.recorded_nose_azimuth(record) or 0.0:g}\u00b0.")
+                                  f"{escape(counted)}")
         self.result_title.setToolTip(path)
         self.result_checks.setText("\n".join(f"Check: {text}" for text in record.get("warnings", ())))
         self.result_checks.setVisible(bool(record.get("warnings")))
@@ -1187,8 +1165,9 @@ class PoSolverWorkspace(QWidget):
         self._agreed = {key: file for key, file in self.materials.files.items() if file}
         for key, samples in axes.items():
             self.axes[key].show_samples(samples)
-        self._set_nose(load_ghost_module(
-            "ghost_backend.assembly.mesh_estimate").recorded_nose_azimuth(record) or 0.0)
+        if not record.get("nose_azimuth_deg"):
+            odd.append("its azimuths count from the nose, and a new solve counts them from +x, "
+                       "90\u00b0 more for the same look")
         self.output.set_path(path)
         self._suggested, self._may_replace = "", None
         self._show_result(path, record, response, mesh if Path(mesh).is_file() else "",

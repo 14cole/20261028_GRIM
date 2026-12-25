@@ -1014,7 +1014,7 @@ def expand_wing_sections(
         export_radar_grim, metadata_advisories, polarization_conversion_note,
         radar_frame_basis, two_bases_note,
     )
-    from ghost_backend.assembly.mesh_estimate import mesh_estimate_record, recorded_nose_azimuth
+    from ghost_backend.assembly.mesh_estimate import nose_azimuth_of
     from ghost_backend.io.grim import _save_grim_npz
 
     # A cancel may come from the callback, the top-level event, or an event
@@ -1085,7 +1085,7 @@ def expand_wing_sections(
                        azimuths, elevations)
         declared, earlier_source, unreadable = _declared_attitude(base_payload)
         # Where the PO solver had it, for its result that was changed since.
-        nose = recorded_nose_azimuth(mesh_estimate_record(base_payload)) or 0.0
+        nose = nose_azimuth_of(base_payload) or 0.0
         if unreadable:
             warnings.append(
                 "The base dataset's attitude record is unreadable or no longer matches its grid; its body "

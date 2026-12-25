@@ -87,18 +87,11 @@ class BounceChoice(QWidget):
             "" if shown or count is None else f": {count} bounce{'s' if count > 1 else ''}"))
 
 
-def sides_in_words(nose):
-    """Which azimuths are which sides of a body with its nose at this azimuth."""
-    left, right = (min((nose + turn) % 360.0, (nose + turn) % 360.0 - 360.0, key=abs)
-                   for turn in (90.0, -90.0))
-    return f"{nose:g}\u00b0 is the nose, {left:g}\u00b0 the left side, {right:g}\u00b0 the right side."
-
-
 class RaySurvey(Survey):
     """Follows the rays of one look on a mesh, always the look that was asked for last."""
 
     _turn = threading.Lock()
-    look = paths = None                     # (azimuth, elevation, azimuth of the nose) of ``paths``
+    look = paths = None                     # (azimuth, elevation) that ``paths`` are of
     _view = None
 
     def __init__(self, look, *files):
@@ -154,7 +147,7 @@ class BounceRow(QWidget):
             entry.setValue(value)
             entry.valueChanged.connect(self.changed)
             add(f"From {name}" if entry is self.azimuth else name, entry)
-        self.set_nose(0.0)
+        self.azimuth.setToolTip("0\u00b0 is +x, the right side. 90\u00b0 is +y, the nose.")
         self.least = NoWheelComboBox(self)
         self.least.setToolTip("Only rays that bounce at least this often are drawn.\n"
                               "In brackets: how many of those that hit the body do.")
@@ -183,11 +176,7 @@ class BounceRow(QWidget):
         self.changed.emit()
 
     def look(self):
-        return self.azimuth.value(), self.elevation.value(), self._nose
-
-    def set_nose(self, azimuth):
-        self._nose = azimuth
-        self.azimuth.setToolTip(sides_in_words(azimuth))
+        return self.azimuth.value(), self.elevation.value()
 
     def tell(self, paths, followed, dark):
         """Say how often the rays bounce. ``followed`` is the number chosen for the run, or None."""

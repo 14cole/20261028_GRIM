@@ -1337,7 +1337,8 @@ if GUI_AVAILABLE:
                 "90: azimuth is phi measured from CAD +x, the usual case for "
                 "SENTRi and other solvers run in the CAD axes.\n"
                 "Azimuth must increase from the nose toward the left side. "
-                "Leave this blank for a BoR body; its file records the value."
+                "Leave this blank for a BoR body or a result of the PO Solver tab; the file "
+                "records the value."
             )
             body_form.addRow("Nose azimuth (deg):", self.nose_azimuth)
             body_form.addRow("Surface mesh:", self.surface_picker)

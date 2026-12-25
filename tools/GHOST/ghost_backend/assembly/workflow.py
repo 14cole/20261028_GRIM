@@ -4001,7 +4001,7 @@ from ghost_backend.assembly.wings import (
     wing_source_files,
 )
 from ghost_backend.assembly.mesh_estimate import (
-    estimate_is_unchanged, mesh_estimate_record, recorded_nose_azimuth, what_is_counted,
+    estimate_is_unchanged, mesh_estimate_record, nose_azimuth_of, what_is_counted,
 )
 from ghost_backend.assembly.preparation import (
     capture_assembly_sources,
@@ -4236,7 +4236,7 @@ def prepare_feature_assembly(
     }
     profile: 'Optional[np.ndarray]' = None
     estimate = mesh_estimate_record(base_payload)
-    estimate_nose = recorded_nose_azimuth(estimate)
+    estimate_nose = nose_azimuth_of(base_payload)
     if embedded_grid is not None:
         profile = load_body_profile_grim(
             str(sources.base), require_feature_surface=bool(

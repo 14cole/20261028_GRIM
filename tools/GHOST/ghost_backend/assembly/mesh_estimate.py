@@ -18,6 +18,7 @@ from pathlib import Path
 import tempfile
 import time
 from typing import NamedTuple
+import zipfile
 
 import numpy as np
 
@@ -31,6 +32,11 @@ from ghost_backend.geometry.orientation import (
 SCHEMA = "ghost.assembly.mesh-estimate.v1"
 # One of the keys every GRIM writer keeps, so the assembled vehicle carries it too.
 RECORD_KEY = "component_provenance_json"
+# The azimuth is phi of the mesh's own axes, from CAD +x toward +y, as in other solvers that are
+# run on the same mesh. The nose, CAD +y, is then at 90.
+NOSE_AZIMUTH_DEG = 90.0
+# What the file is said to come from. Unlike the record it is still there after a crop.
+SOURCE_KEY, SOURCE = "source_format", "PO solver, azimuth from CAD +x"
 
 # Said wherever an estimate is shown.
 LIMITS = ("Near the nose and tail of a pointed body the real return can be 5 to 10 dB higher, "
@@ -1194,6 +1200,10 @@ def _save_result(payload, destination, last_check):
             handle, staged = tempfile.mkstemp(prefix=f".{name}.tmp.", suffix=".grim", dir=folder)
             os.close(handle)
             _save_grim_npz(payload, staged)
+            # The writer keeps the keys that it knows, and this is not one of them.
+            with zipfile.ZipFile(staged, "a", zipfile.ZIP_DEFLATED) as archive, \
+                    archive.open(SOURCE_KEY + ".npy", "w") as member:
+                np.lib.format.write_array(member, np.asarray(SOURCE), allow_pickle=False)
             last_check()
             if not why:
                 try:
@@ -1218,13 +1228,12 @@ def _save_result(payload, destination, last_check):
 
 def estimate_body_from_mesh(mesh, *, units, output_grim, frequencies_ghz, azimuths_deg,
                             elevations_deg, coating=None, coated_area=None, block_coatings=None,
-                            bounces=None, flip_normals=False, nose_azimuth_deg=0.0,
-                            cancel_check=None, progress_callback=None):
+                            bounces=None, flip_normals=False, cancel_check=None,
+                            progress_callback=None):
     """Write the estimated response of ``mesh`` as a body file.
 
-    The mesh is in the CAD frame: +x right, +y nose, +z up. The radar sees the nose at azimuth
-    ``nose_azimuth_deg`` and the left side 90 degrees after it. With 90 the azimuth is phi from
-    CAD +x, as in solvers that are run in the CAD axes. ``coating`` is the surface
+    The mesh is in the CAD frame: +x right, +y nose, +z up. The azimuth counts from +x toward
+    +y, and the elevation from the horizon toward +z. ``coating`` is the surface
     impedance of the skin over frequency, as FREDDY exports it for a stack on metal; the
     mesh is then the outer side of the coating. Without it the skin is bare metal.
     ``coated_area`` is a mesh of the skin that the coating covers, in the units and at the
@@ -1254,9 +1263,7 @@ def estimate_body_from_mesh(mesh, *, units, output_grim, frequencies_ghz, azimut
         raise ValueError("Choose the units of the mesh.")
     frequencies, azimuths, elevations = check_estimate_grid(
         frequencies_ghz, azimuths_deg, elevations_deg)
-    bounces, nose = check_bounces(bounces), float(nose_azimuth_deg)
-    if not abs(nose) <= 360.0:
-        raise ValueError("The azimuth of the nose must be between -360 and 360 degrees.")
+    bounces = check_bounces(bounces)
     destination = str(output_grim)
     if not destination.lower().endswith(".grim"):
         destination += ".grim"
@@ -1308,7 +1315,7 @@ def estimate_body_from_mesh(mesh, *, units, output_grim, frequencies_ghz, azimut
         counted["coated_share"] = round(_coated_share(shape), 6)
     report(3, "Finding which parts can hide others")
     body = MeshBody(shape, bounces=bounces, cancel_check=cancel_check)
-    directions, basis = radar_frame_basis(azimuths, elevations, nose)
+    directions, basis = radar_frame_basis(azimuths, elevations, NOSE_AZIMUTH_DEG)
     begun = time.monotonic()
 
     def estimated(done, total):
@@ -1328,8 +1335,8 @@ def estimate_body_from_mesh(mesh, *, units, output_grim, frequencies_ghz, azimut
     report(96, "Saving")
     _saved, payload = export_radar_grim(
         destination, bor_result=None, placements=[], frequencies_ghz=frequencies,
-        azimuths_deg=azimuths, elevations_deg=elevations, axis_az_deg=nose,
-        source_path=source.name,
+        azimuths_deg=azimuths, elevations_deg=elevations,
+        axis_az_deg=NOSE_AZIMUTH_DEG, source_path=source.name,
         history=f"estimate from the mesh {source.name}: {what_is_counted(counted)}",
         cancel_check=cancel_check, _return_payload=True, _save=False)
     amplitude = payload.pop("_amp")
@@ -1352,7 +1359,7 @@ def estimate_body_from_mesh(mesh, *, units, output_grim, frequencies_ghz, azimut
         "sharp_edge_count": int(np.count_nonzero(shape.edge_angle > math.pi)),
         "sharp_edge_deg": SHARP_EDGE_DEG,
         "crease_deg": CREASE_DEG,
-        "nose_azimuth_deg": nose,
+        "nose_azimuth_deg": NOSE_AZIMUTH_DEG,
         "response_sha256": assembly_response_physics_sha256(
             dict(payload, _amp=amplitude), source.name),
         **counted,
@@ -1422,10 +1429,24 @@ def mesh_estimate_record(payload):
 def recorded_nose_azimuth(record):
     """The azimuth at which the radar saw the nose when the estimate was written.
 
-    None when there is no record, or for a sum of estimates that differ in it.
+    The first ones counted from the nose. None when there is no record, or for a sum of
+    estimates that differ in it.
     """
     nose = (record or {}).get("nose_azimuth_deg")
     return None if nose is None else float(nose)
+
+
+def nose_azimuth_of(payload):
+    """Where a body file of this solver has its nose, as far as it says so, else None.
+
+    A crop drops the record. What turns the azimuths drops their contract too.
+    """
+    from ghost_backend.assembly.fields import ASSEMBLY_RADAR_ANGULAR_CONTRACT
+    nose = recorded_nose_azimuth(mesh_estimate_record(payload))
+    if nose is None and (str(payload.get(SOURCE_KEY)), str(payload.get(
+            "assembly_angular_coordinate_contract"))) == (SOURCE, ASSEMBLY_RADAR_ANGULAR_CONTRACT):
+        return NOSE_AZIMUTH_DEG
+    return nose
 
 
 def estimate_is_unchanged(payload, record, label="Body response"):

@@ -686,7 +686,7 @@ class PoSolver(BuildFiles):
         self.assertTrue(row.isVisible())
         self.assertFalse(row.azimuth.isVisible() or rays())
         solid = np.array(model.group("body").geometry)
-        row.azimuth.setValue(90.0)
+        row.azimuth.setValue(180.0)
         row.elevation.setValue(30.0)
         row.wanted.click()
         self.look()
@@ -716,7 +716,7 @@ class PoSolver(BuildFiles):
         self.assertEqual(list(rays()), ["to the body", "after bounce 1", "after bounce 2"])
         self.assertNotIn("Advanced", row.said.text())
         # From the right side below the plate each ray bounces once.
-        row.azimuth.setValue(-90.0)
+        row.azimuth.setValue(0.0)
         row.elevation.setValue(-30.0)
         self.look()
         self.assertIn("bounces once and leaves", row.said.text())
@@ -733,42 +733,33 @@ class PoSolver(BuildFiles):
         np.testing.assert_array_equal(np.array(model.group("body").geometry), solid)
         self.assertEqual(model.group("body").style["alpha"], 1.0)
 
-    def test_the_nose_at_azimuth_90(self):
+    def test_counts_azimuth_in_the_axes_of_the_mesh(self):
         page = self.page
-        self.assertEqual((page.nose.currentData(), page.sides.text()),
-                         (0.0, "0\u00b0 is the nose, 90\u00b0 the left side, -90\u00b0 the right side."))
         self.corner()
-        row = page.bounce_row
-        row.azimuth.setValue(45.0)
-        row.elevation.setValue(30.0)
-        row.wanted.click()
+        page.bounce_row.azimuth.setValue(45.0)
+        page.bounce_row.elevation.setValue(30.0)
+        page.bounce_row.wanted.click()
         self.look()
-        toward = page._ray_survey.paths.toward
-        np.testing.assert_allclose(toward, [-np.sqrt(0.375), np.sqrt(0.375), 0.5], atol=1e-9)
-        page.nose.setCurrentIndex(1)
-        self.assertEqual(page.sides.text(),
-                         "90\u00b0 is the nose, 180\u00b0 the left side, 0\u00b0 the right side.")
-        self.assertEqual(row.azimuth.toolTip(), page.sides.text())
-        self.look()
-        np.testing.assert_allclose(page._ray_survey.paths.toward, toward * [-1.0, 1.0, 1.0], atol=1e-9)
-        row.azimuth.setValue(135.0)
-        self.look()
-        np.testing.assert_allclose(page._ray_survey.paths.toward, toward, atol=1e-9)
+        np.testing.assert_allclose(page._ray_survey.paths.toward, [np.sqrt(0.375), np.sqrt(0.375), 0.5], atol=1e-9)
         self.enter()
-        page.nose.setCurrentIndex(1)
         self.solve()
-        self.assertIn("Nose at azimuth 90\u00b0", page.result_title.text())
         payload = load(page.result)
-        turned = page.result
-        # A box is widest from the side: now at 0 and 180.
+        # The box is longest along y: it returns most toward +x and -x.
         self.assertEqual(set(np.argsort(payload["rcs_power"][:, 0, 0, 0])[-2:]), {0, 6})
-        self.page = page = self.new_page()
-        page.open_result(turned)
-        self.look()
-        self.assertEqual(page.settings()["nose_azimuth_deg"], 90.0)
-        # One from a script can have its nose anywhere.
-        page._set_nose(37.5)
-        self.assertEqual((page.settings()["nose_azimuth_deg"], page.nose.currentText()), (37.5, "37.5\u00b0"))
+        page.open_result(page.result)
+        self.assertFalse(page.error.isVisible())
+        # Assembly still finds the nose after a crop in Plotting, but not after a shift.
+        solved = RcsGrid.load(page.result)
+        for name, made, nose in (("crop.grim", solved.axis_crop(azimuths=solved.azimuths[:5]), 90.0),
+                                 ("shift.grim", solved.shift_azimuth(30.0), None)):
+            made.save(str(self.dir / name))
+            self.assertEqual(mesh_estimate.nose_azimuth_of(load(self.dir / name)), nose)
+        # Results from before counted from the nose.
+        with mock.patch.object(mesh_estimate, "NOSE_AZIMUTH_DEG", 0.0):
+            page.output.set_path(str(self.dir / "before.grim"))
+            self.solve()
+        page.open_result(page.result)
+        self.assertIn("its azimuths count from the nose, and a new solve counts them from +x", page.error.text())
 
     def test_a_canceled_or_failed_run_changes_nothing(self):
         page, said = self.page, []
