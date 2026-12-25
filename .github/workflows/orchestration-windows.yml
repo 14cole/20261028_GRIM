@@ -29,7 +29,7 @@ jobs:
           jq -c '"suite=" + (.suite | tojson)' -r orchestration/windows_run.json >> "$GITHUB_OUTPUT"
           jq -c '"ghost=" + (.ghost | tojson)' -r orchestration/windows_run.json >> "$GITHUB_OUTPUT"
           jq -c '"only=" + (.only // "")' -r orchestration/windows_run.json >> "$GITHUB_OUTPUT"
-          jq -c '"random=" + ((.random // {"version": []}) | tojson)' -r orchestration/windows_run.json >> "$GITHUB_OUTPUT"
+          jq -c '"random=" + ((if (.random.version // []) == [] then {"version": []} else .random end) | tojson)' -r orchestration/windows_run.json >> "$GITHUB_OUTPUT"
           jq -c '"scripts=" + ((.scripts // []) | tojson)' -r orchestration/windows_run.json >> "$GITHUB_OUTPUT"
 
   suite:

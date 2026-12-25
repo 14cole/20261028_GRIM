@@ -1,6 +1,13 @@
 {
  "suite": {
-  "include": []
+  "include": [
+   {
+    "version": "UPD-086",
+    "part": "tests",
+    "python": "3.13",
+    "only": "test_po_solver"
+   }
+  ]
  },
  "ghost": {
   "version": []
@@ -9,10 +16,5 @@
   "version": [],
   "seed": []
  },
- "scripts": [
-  {
-   "version": "UPD-086",
-   "script": "two_monitors/random_monitors.py"
-  }
- ]
+ "scripts": []
 }
