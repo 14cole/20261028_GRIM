@@ -25,6 +25,12 @@ def shortened(name):
     return name if len(name) <= _LONGEST else f"{name[:_LONGEST // 2]}\u2026{name[1 - _LONGEST // 2:]}"
 
 
+def _as_written(name):
+    """A name for Matplotlib, which takes $ for a formula and leaves out names that start with _."""
+    name = shortened(name).replace("$", r"\$")
+    return f" {name}" if name.startswith("_") else name
+
+
 def at_sample(samples, value):
     """The place of this value among the samples, or None."""
     found = np.flatnonzero(np.isclose(samples, value, rtol=1e-6, atol=1e-6))
@@ -173,6 +179,7 @@ class ResultPlot(QWidget):
         palette, text = self._palette, str(self._palette["text"])
         self.figure.clear()
         self._cursor, self._picture, self._note = None, None, ""
+        self._keys, self._columns, last = [], 0, None
         self.figure.set_facecolor(palette["panel_bg"])
         curves, missing = self.curves()
         if missing:
@@ -192,14 +199,13 @@ class ResultPlot(QWidget):
             linestyle="none" if few else _PATTERNS[number % len(_PATTERNS)], linewidth=1.8,
             marker=_MARKERS[number % len(_MARKERS)] if few else None, markersize=8,
             fillstyle="full" if number == 0 else "none")
-        self._keys, last = [], None
         for run, name, samples, levels in curves:
             # Patterns tell the polarizations apart, or else the runs, which often lie on each other.
             number = shown.index(name) if len(shown) > 1 else run.slot
             values = np.where(np.isfinite(levels), levels, np.nan)
             line, = axes.plot(samples, values, color=colors[run.slot], **looks(number),
                               alpha=0.75 if len(shown) > 1 and number and not few else 1.0)
-            line.set_label(shortened(run.name) if len(self._runs) > 1 else name)
+            line.set_label(_as_written(run.name) if len(self._runs) > 1 else name)
             if len(self._runs) == 1 or run is not last:
                 self._keys.append(line)
             last = run

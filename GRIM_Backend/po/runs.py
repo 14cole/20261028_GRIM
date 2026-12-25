@@ -66,13 +66,18 @@ class Run:
                  *(found.get("block_coatings") or {}).values()]
         return list(dict.fromkeys(file for file in files if file))
 
+    def changed_files(self):
+        """The names of the mesh and the coatings that are not as they were when the run was added."""
+        changed = {*self._saved} ^ {*last_saved(self._files())}
+        return sorted({Path(file).name for file, *_rest in changed})
+
     def changed_file(self):
-        """The name of a file that is not as it was when the run was added; empty if there is none.
+        """The name of a file that keeps the run from being solved as it was added, or an empty text.
 
         That can be the output too: someone else may have saved a file there since.
         """
-        changed = {*self._saved} ^ {*last_saved(self._files())} | {*last_saved([self.path])} - {*self._replaced}
-        return min((Path(file).name for file, *_rest in changed), default="")
+        output = {*last_saved([self.path])} - {*self._replaced}
+        return next(iter(self.changed_files() + [Path(self.path).name] * len(output)), "")
 
     def solves(self, settings):
         """Whether it waits or goes on with these settings, whatever the name of the result."""
@@ -188,6 +193,7 @@ class RunList(QGroupBox):
         for column, width in ((0, 44), (2, 110), (3, 130)):
             self.table.setColumnWidth(column, width)
         self.table.itemChanged.connect(self._tick_changed)
+        self.table.itemSelectionChanged.connect(self._tell)
         self.table.itemSelectionChanged.connect(self.selected)
         self.open_button = QPushButton("Open result\u2026", self)
         self.open_button.setToolTip("Add a saved result of this solver to the list.")

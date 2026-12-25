@@ -1072,11 +1072,22 @@ class PoSolver(BuildFiles):
                          tuple(str(self.dir / name) for name in ("box.stl", "other.csv", "box_po_other.grim")))
         self.solve()
         self.assertEqual(self.states(), [("box_po_ram", "Done"), ("last", "Failed"), ("box_po_other", "Done")])
+        # The button follows the row that is marked. A file that was saved anew since is named.
+        runs.select(runs.runs[0])
+        self.assertEqual(runs.remove_button.text(), "Remove")
+        ram.write_text(RAM + "8e9,140,160\n")
+        runs.use_button.click()
+        self.look()
+        self.assertEqual(page.error.text(), "Before you solve again: ram.csv has changed since.")
         # The window closes only after every run was canceled.
         for frequency in ("2:4:0.1", "2:4:0.2"):
             enter_samples(page.axes["frequencies_ghz"], frequency)
             enter_samples(page.axes["azimuths_deg"], "0:360:0.25")
             page.solve_button.click()
+        runs.select(runs.runs[0])
+        self.assertEqual(runs.remove_button.text(), "Remove")
+        runs.table.selectRow(4)
+        self.assertEqual((runs.current().state, runs.remove_button.text()), ("Waiting", "Cancel"))
         page.request_cancel()
         self.until(lambda: not page.job_is_running())
         self.assertEqual(len(runs.runs), 3)
@@ -1158,10 +1169,22 @@ class PoSolver(BuildFiles):
         self.assertEqual(page._body_of(runs.current())["response"], coated.path)
         runs.select(bare)
         self.assertIn("bare metal", page.result_title.text())
+        # Whatever the files are called, the legend has their names.
+        for run in runs.plotted():
+            runs.tick(run, False)
+        for name in ("_first", "5$ and 6$", "\\$x$" if os.name == "posix" else "x$"):
+            (self.dir / f"{name}.grim").write_bytes(Path(bare.path).read_bytes())
+            page.open_result(str(self.dir / f"{name}.grim"))
+        page.resize(1500, 900)
+        self.app.processEvents()
+        plot.canvas.draw()
+        self.assertEqual([text.get_text().strip().replace(r"\$", "$") for text in plot.figure.legends[0].get_texts()],
+                         [run.name for run in runs.plotted()] + ["VV", "HH"])
+        runs.select(bare)
         # A result that was written anew takes the place of the old one in the list.
         page.open_result(coated.path)
         self.assertEqual([run.name for run in runs.runs].count("box_po_ram"), 1)
-        self.assertEqual(len(runs.plotted()), 5)
+        self.assertEqual(len(runs.plotted()), 4)
         runs.remove_button.click()
         self.assertTrue(Path(coated.path).exists())
 

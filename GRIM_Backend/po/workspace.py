@@ -1067,7 +1067,7 @@ class PoSolverWorkspace(QWidget):
         if run is self._running:
             if run.state == RUNNING:
                 self._worker.request_cancel()
-                run.state = STOPPING
+                run.state, run.said = STOPPING, ""
                 self.runs.refresh(run)
         elif run.state == WAITING:
             self._drop(run)
@@ -1157,7 +1157,9 @@ class PoSolverWorkspace(QWidget):
     def _files_of(self, run):
         """The mesh, the coated area and the materials of a run, and what is odd about them."""
         if run.entries is not None:
-            return {key: run.entries[key] for key in ("mesh", "area", "materials")}, []
+            changed = run.changed_files() if run.state == DONE else ()
+            return ({key: run.entries[key] for key in ("mesh", "area", "materials")},
+                    [f"{name} has changed since" for name in changed])
         folders = [Path(run.path).parent, *(Path(file).parent for file in (
             self.mesh.path(), *self.materials.files.values()) if file)]
         odd = []
