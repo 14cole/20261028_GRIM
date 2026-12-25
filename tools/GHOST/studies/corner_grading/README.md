@@ -164,6 +164,32 @@ GHOST samples a tapered law once per panel, at its centre. Next to a corner, a f
 
 Over 13 of the review's tapered bodies, the certified error is 0.33 (VV) and 0.74 (HH) times the earlier one on average, and at most 1.01 times. It costs 8 more unknowns at each graded end of a taper. Of the review's 200 cards of 0.02 to 3 wavelengths, GHOST refused 38 before, 16 with the first version and 11 now, and none that it solved before.
 
+## Sides with equal scores
+
+The automatic mode refines the sides with the largest scores until they have 60 % of the sum. On a symmetric body, mirror images have equal scores, up to about 1e-11. GHOST used to take them one by one, so rounding decided which of them was refined: three of the four sides of a metal square, and not the same three with Dense as with Compressed. It now takes every side that ties with the last one (within 0.1 %).
+
+`ties.py` compares the two rules on the 21 shapes at 4 GHz, and on the 12 shapes without a dielectric also at 8 GHz. The error is that of the complex field over the peak, with Dense.
+
+| Shape | Unknowns before | now | Error before | now | Compressed against Dense before | now |
+|---|---|---|---|---|---|---|
+| Metal, 5 degree edges, 4 GHz | 567 | 612 | 2.4e-6 | 1.3e-6 | 1e-6 | 3e-13 |
+| Metal square, 4 GHz | 909 | 984 | 3.9e-6 | 6.2e-7 | 3e-6 | 7e-14 |
+| Metal square, 8 GHz | 1734 | 1884 | 3.7e-6 | 2.6e-7 | 2e-13 | 1e-13 |
+| Metal L, 4 GHz | 903 | 948 | 5.4e-6 | 1.5e-6 | 4e-13 | 4e-13 |
+| Metal L, 8 GHz | 1698 | 1788 | 5.2e-6 | 1.6e-6 | 2e-13 | 3e-13 |
+| Open metal cavity, 4 GHz | 1068 | 1143 | 4.0e-6 | 1.2e-6 | 3e-13 | 4e-13 |
+| Open metal cavity, 8 GHz | 2010 | 2160 | 5.5e-6 | 1.5e-6 | 3e-13 | 4e-13 |
+| Metal octagon, 4 GHz | 837 | 936 | 1.6e-6 | 9.5e-7 | 2e-6 | 3e-13 |
+| Metal octagon, 8 GHz | 1569 | 1776 | 2.2e-5 | 3.9e-6 | 2e-5 | 3e-12 |
+| Impedance square, 4 GHz | 909 | 984 | 2.0e-6 | 8.0e-7 | 4e-14 | 7e-14 |
+| Impedance square, 8 GHz | 1734 | 1884 | 2.2e-6 | 4.0e-7 | 2e-6 | 2e-13 |
+| Square, metal to impedance, 4 GHz | 933 | 1008 | 5.0e-6 | 5.0e-6 | 1e-13 | 2e-13 |
+| Square, metal to impedance, 8 GHz | 1758 | 1908 | 3.7e-6 | 2.4e-6 | 6e-13 | 4e-13 |
+| Circle, metal to impedance, 8 GHz | 1542 | 1548 | 2.7e-6 | 2.6e-6 | 3e-12 | 3e-12 |
+| Dielectric square, 4 GHz | 2406 | 2616 | 2.6e-6 | 2.5e-7 | 4e-6 | 2e-12 |
+
+The other 18 runs give the same result as before, bit for bit. Where the mesh changes, up to 13 % more unknowns make the error 1 to 14 times smaller, because the side that was left out dominated it. The field of a symmetric body is now symmetric to 1e-12 instead of 3e-5 (metal octagon, 8 GHz).
+
 ## Not covered
 
 Accuracy of sheet contacts, bodies of revolution, thin layers, bistatic runs, and corners of 160 degrees or flatter, which GHOST does not grade today. An 18-sided metal polygon has an error of about 2e-4 at these densities with any rule. All runs were on Linux.
@@ -175,6 +201,7 @@ Accuracy of sheet contacts, bodies of revolution, thin layers, bistatic runs, an
 | `corners.py` | Shapes, rules and fixed meshes |
 | `certified.py` | Certified runs, linear and automatic, against the true error. Commit fbbb329e, on the branch `claude/elegant-johnson-glw64q`, has the version that ran the older automatic mode |
 | `strip.py` | The exact strip |
+| `ties.py` | Sides with equal scores: one rule against the other |
 | `layers.py`, `layers.jsonl` | The automatic mode on 120 layered bodies, for one or more checkouts |
 | `fixed.jsonl`, `certified.jsonl` | The results above; `set` names the pass, `adopted` is the application after the change |
 
@@ -183,6 +210,7 @@ cd tools/GHOST
 python studies/corner_grading/corners.py --all                # 2 minutes, 4 processes
 python studies/corner_grading/certified.py                    # 1 minute
 python studies/corner_grading/strip.py
+python studies/corner_grading/ties.py                         # 4 minutes, 4 processes
 python studies/corner_grading/layers.py CHECKOUT ...          # 1 minute each, 4 processes
 python -m unittest tests.test_twod_corner_study tests.test_twod_corner_grading     # 10 seconds
 ```
