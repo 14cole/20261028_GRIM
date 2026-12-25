@@ -139,6 +139,9 @@ LEGACY_LINE_PHASE_CALIBRATION_SCHEMA = "ghost.line-phase-calibration.v1"
 SURFACE_BINDING_SCHEMA = "ghost.assembly-surface-binding.v1"
 SURFACE_FRAME_CONVENTION = "CAD:+y=nose;+x=right;+z=up"
 _OUTWARD_ALIGNMENT_EPS = 1.0e-12
+_FACES_INWARD = (
+    " If the mesh has holes and its triangles face inward there, turn on Flip mesh normals."
+)
 
 PathValue = Union[str, os.PathLike]
 
@@ -1923,7 +1926,7 @@ def prepare_line_placements(
                 "supplied normal interpolation is not an outward skin normal "
                 f"({differences[flat_index]:.2f} deg at segment fraction "
                 f"{normal_parameters[flat_index]:.5g}); outward normals must "
-                "have a positive dot product with the body normal."
+                "have a positive dot product with the body normal." + _FACES_INWARD
             )
         if np.any(differences > normal_tolerance):
             flat_index = int(np.argmax(differences))
@@ -2159,7 +2162,7 @@ def prepare_point_placements(
             raise ValueError(
                 f"{_row_place(coordinates, row)} supplied normal is not an "
                 f"outward skin normal ({difference:.2f} deg); outward normals "
-                "must have a positive dot product with the body normal."
+                "must have a positive dot product with the body normal." + _FACES_INWARD
             )
         if difference > normal_tolerance:
             raise ValueError(

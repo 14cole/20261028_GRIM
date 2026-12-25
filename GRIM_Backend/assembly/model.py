@@ -608,8 +608,9 @@ def combined_mesh_estimate(values):
 
 
 def estimate_files(path):
-    """Names of the files that a body was estimated with: ``coating``, ``coated_area`` and
-    ``block_coatings``, {block: name, or an empty text for metal}. Empty for another body."""
+    """The files that a body was estimated with, each as its name and sha256: ``coating``,
+    ``coated_area`` and ``block_coatings`` as {block: file}. The name is empty where there is
+    none, as for a block of metal, and all of it for another body."""
 
     import numpy as np
     try:
@@ -617,9 +618,12 @@ def estimate_files(path):
             record = _mesh_estimate_record(payload["component_provenance_json"]) or {}
     except (OSError, ValueError, KeyError, zipfile.BadZipFile):
         record = {}
-    return {"coating": str(record.get("coating") or ""),
-            "coated_area": str(record.get("coated_area") or ""),
-            "block_coatings": {str(block["name"]): str(block["coating"] or "")
+
+    def file(entry, kind):
+        return str(entry.get(kind) or ""), str(entry.get(kind + "_sha256") or "")
+
+    return {"coating": file(record, "coating"), "coated_area": file(record, "coated_area"),
+            "block_coatings": {str(block["name"]): file(block, "coating")
                                for block in record.get("blocks") or ()}}
 
 

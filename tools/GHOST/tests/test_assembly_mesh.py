@@ -281,6 +281,33 @@ class EstimateFields(unittest.TestCase):
         broad = MeshBody(shape).fields(np.array([[0.0, 1.0, 0.0], [0.0, -1.0, 0.0]]), [5.0])
         np.testing.assert_allclose(np.abs(broad[:, 0, 0]), 0.3 * 0.4 * 5e9 / C0, rtol=1e-3)
 
+    def test_the_rims_of_a_sheet_do_not_hang_on_rounding(self):
+        sheet = plate((0.0, 0.0, 0.0), (0.3, 0.0, 0.0), (0.0, 0.0, 0.4))
+        draw = np.random.default_rng(4)
+        for turn in np.linalg.qr(draw.normal(size=(60, 3, 3)))[0]:
+            moved = (sheet @ turn + draw.uniform(-5.0, 5.0, 3)) / 0.0254
+            shape = MeshShape(np.concatenate([moved, moved[:, ::-1]]) * 0.0254)
+            self.assertEqual(len(shape.edges), 4)
+
+    def test_solids_that_share_a_face(self):
+        """Each solid draws the face between them, and the estimate is that of both as one."""
+        looks = toward(np.arange(5.0, 360.0, 25.0), 70.0)
+        whole = box((0.6, 1.0, 0.2))
+        half = box((0.3, 1.0, 0.2)) + [0.15, 0.0, 0.0]
+        other = (half * [-1.0, 1.0, 1.0])[:, ::-1]
+        wanted = MeshBody(MeshShape(whole)).fields(looks, [3.0])
+        for name, second in (("right", other), ("inside out", other[:, ::-1])):
+            with self.subTest(name):
+                shape = MeshShape(np.concatenate([half, second]))
+                self.assertEqual((shape.part_count, shape.open_part_count, len(shape.triangles)), (1, 0, 20))
+                np.testing.assert_allclose(MeshBody(shape).fields(looks, [3.0]), wanted, atol=1e-9)
+        # A wall across a duct ends at its skin in the same way, but it can be seen.
+        across = np.isclose(half[..., 1], 0.5).all(axis=1) | np.isclose(half[..., 1], -0.5).all(axis=1)
+        front = half[~across] * [1.0, 0.5, 1.0]
+        wall = plate((0.0, 0.25, -0.1), (0.3, 0.0, 0.0), (0.0, 0.0, 0.2))
+        duct = np.concatenate([front, front + [0.0, 0.5, 0.0], wall, wall[:, ::-1]])
+        self.assertEqual(len(MeshShape(duct).triangles), len(duct))
+
     def test_shallow_edges(self):
         """A crease between flat or straight skin is an edge; the sides of a curve are not."""
         for sides in (16, 24, 96):
@@ -746,9 +773,9 @@ class EstimateAdvice(unittest.TestCase):
 
     def test_the_run_time(self):
         words = estimate_advice.in_words
-        self.assertEqual([words(s) for s in (3, 32, 89, 91, 3500, 6000, 40000)],
+        self.assertEqual([words(s) for s in (3, 32, 89, 91, 3500, 6000, 35900, 4e6)],
                          ["a few seconds", "30 seconds", "90 seconds", "2 minutes", "58 minutes",
-                          "1.7 hours", "11 hours"])
+                          "1.7 hours", "10 hours", "1,111 hours"])
         speed = estimate_advice.measured_speed(box())
         self.assertGreater(speed.look, 0.0)
         self.assertGreater(speed.seconds(400, 9), speed.seconds(200, 9))

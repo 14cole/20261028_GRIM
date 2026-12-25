@@ -1252,7 +1252,12 @@ every first look:
 A sweep of eight or more azimuths with steps above 1.5 lobes is therefore named among the
 warnings. The run time is that of a few looks around the mesh, tried with 1 and 17
 frequencies on all the processors that the estimate gets. Against runs that took 40 to 430 ms
-per look it was good to 13%.
+per look it was good to 13%. Those trial looks lie at elevation 0 and are of bare metal: at
+elevation 15 a winged body took 1.7 times as long, and with a coating and 41 or more
+frequencies 3.2 to 4.8 times.
+
+With steps of one lobe the average is right, but the highest level of a cut can lie between
+two looks: it read up to 4 dB low, and up to 1 dB with half the step.
 
 ### Conversion and historical compatibility
 

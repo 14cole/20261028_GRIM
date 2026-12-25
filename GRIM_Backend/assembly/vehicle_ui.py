@@ -688,6 +688,7 @@ class VehicleAssemblyUiMixin:
     def _body_estimated_with(self):
         """The files that the estimate in use was made with; bare names where none is found."""
 
+        from hashlib import sha256
         from .model import _resolved_user_path, estimate_files
         if not self.base_picker.path():
             return {}
@@ -696,19 +697,23 @@ class VehicleAssemblyUiMixin:
         except (OSError, ValueError):
             return {}
         used = getattr(self, "_estimated_with", {})
+        if used.get("output") != self.base_picker.path():
+            used = {}
+        folders = body.parent, Path(self.surface_picker.path()).parent
 
-        def found(name, before):
-            for path in (Path(before), body.parent / name,
-                         Path(self.surface_picker.path()).parent / name):
-                if name and path.name == name and path.is_file():
-                    return str(path)
-            return name
+        def found(file, before):
+            name, contents = file
+            files = [path for path in (Path(before or ""), *(folder / name for folder in folders))
+                     if name and path.name == name and path.is_file()]
+            # Another vehicle's file may have this name. One that was changed since will do.
+            same = [path for path in files if sha256(path.read_bytes()).hexdigest() == contents]
+            return str((same + files + [name])[0])
 
         files = estimate_files(body)
         blocks, before = files.pop("block_coatings"), used.get("block_coatings", {})
-        return {**{kind: found(name, used.get(kind, "")) for kind, name in files.items()},
+        return {**{kind: found(file, used.get(kind)) for kind, file in files.items()},
                 "block_coatings": {
-                    block: found(name, before.get(block) or "") for block, name in blocks.items()}}
+                    block: found(file, before.get(block)) for block, file in blocks.items()}}
 
     def _body_estimate_axes(self):
         """What is entered for this vehicle, else what its body file holds, else a waterline cut."""
@@ -756,8 +761,8 @@ class VehicleAssemblyUiMixin:
 
         settings = result["settings"]
         self._unfinished_estimate = None
-        self._estimated_with = {
-            kind: settings[kind] for kind in _ESTIMATE_FILES if kind in settings}
+        self._estimated_with = {"output": result["output"], **{
+            kind: settings[kind] for kind in _ESTIMATE_FILES if kind in settings}}
         self.surface_units.setCurrentIndex(self.surface_units.findData(settings["units"]))
         if self.surface_picker.path() != settings["mesh"]:
             self.surface_picker.set_path(settings["mesh"])

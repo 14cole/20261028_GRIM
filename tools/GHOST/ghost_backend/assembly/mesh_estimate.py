@@ -25,7 +25,7 @@ from ghost_backend.assembly import coated_skin, estimate_advice as advice
 from ghost_backend.assembly.line_expansion import C0, _pol_unit_vectors
 from ghost_backend.geometry.frames import UNIT_SCALE, to_axis_frame
 from ghost_backend.geometry.orientation import (
-    drawn_once, neighbors, outside, welded,
+    drawn_once, neighbors, outside, shared_faces, welded,
 )
 
 SCHEMA = "ghost.assembly.mesh-estimate.v1"
@@ -201,7 +201,9 @@ class MeshShape:
             raise ValueError("The mesh has no size.")
         corner = welded(triangles, self.extent)
         keep = ((corner[:, 0] != corner[:, 1]) & (corner[:, 1] != corner[:, 2])
-                & (corner[:, 2] != corner[:, 0])) & drawn_once(corner)
+                & (corner[:, 2] != corner[:, 0]))
+        keep[keep] = ~shared_faces(triangles[keep], corner[keep])
+        keep &= drawn_once(corner)
         if not keep.any():
             raise ValueError("The mesh holds no triangles.")
         triangles, corner = triangles[keep], corner[keep]
@@ -233,8 +235,10 @@ class MeshShape:
         self._straighten(face, other, length)
         turn = np.arccos(np.clip(np.einsum(
             "ij,ij->i", self.normals[face], self.normals[other]), -1.0, 1.0))
+        # At the rim of a sheet drawn from both sides the normals are opposite, and rounding
+        # decides the sign of their product.
         inner = np.einsum("ij,ij->i", np.cross(
-            self.normals[face], self.normals[other]), tail - head) < 0.0
+            self.normals[face], self.normals[other]), tail - head) < -1e-3 * length
         sides = (turn, (tail - head) / length[:, None],
                  np.stack([corner[face, first % 3], corner[face, (first % 3 + 1) % 3]], axis=1),
                  face, other)

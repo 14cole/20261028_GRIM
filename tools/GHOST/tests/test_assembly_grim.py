@@ -1097,6 +1097,55 @@ class PanelGuidance(BuildFiles):
         self.assertIn("The mesh cannot be used. ", dialog.mesh_hint.text())
         self.assertEqual((button.isVisible(), dialog.run_time.text()), (False, ""))
 
+    def test_the_entries_of_an_estimate_stay_while_the_mesh_is_tried(self):
+        """Looking at them must not slow down the looks whose time is told."""
+        from GRIM_Backend.assembly import body_estimate
+        dialog = self.estimate_dialog()
+        dialog.show()
+        self.addCleanup(dialog.reject)
+        dialog.units.setCurrentIndex(dialog.units.findData("meters"))
+        self.choose(dialog, dialog.mesh, self.dir / "box.stl")
+        dialog.axes["frequencies_ghz"].setText("20")
+        with mock.patch.object(body_estimate, "load_ghost_module") as loaded:
+            for _ in range(3):
+                dialog._advise()
+        loaded.assert_not_called()
+        # One sweep cannot stand for two, nor for what cannot be read.
+        azimuths = dialog.axes["azimuths_deg"]
+        for text in ("0:40:1, 90:130:1", "0:359:1:2", "nose"):
+            with self.subTest(text):
+                azimuths.setText(text)
+                self.assertFalse(dialog.use_step.isVisible())
+        azimuths.setText("0:359:1")
+        self.assertTrue(dialog.use_step.isVisible())
+
+    def test_the_coating_of_another_vehicle_is_not_taken(self):
+        """Two vehicles, each with its own file of the same name beside its body."""
+        panel, bodies = self.panel, []
+        for name, ohms in (("one", 100), ("two", 300)):
+            folder = self.dir / name
+            folder.mkdir()
+            write_stl(folder / "box.stl", box())
+            (folder / "ram.csv").write_text(
+                f"frequency_hz,resistance_ohm,reactance_ohm\n2e9,{ohms},140\n4e9,{ohms},160\n")
+            panel.start_body_estimate(dict(
+                mesh=str(folder / "box.stl"), units="meters", coating=str(folder / "ram.csv"), coated_area="",
+                frequencies_ghz=[3.0], azimuths_deg=[0.0, 90.0], elevations_deg=[0.0],
+                output_grim=str(folder / "body.grim")))
+            self.wait()
+            bodies.append(folder)
+        coating = lambda: self.estimate_dialog().coating.path()
+        self.assertEqual(coating(), str(bodies[1] / "ram.csv"))
+        self.pick(panel.base_picker, bodies[0] / "body.grim")
+        self.pick(panel.surface_picker, bodies[0] / "box.stl")
+        self.assertEqual(coating(), str(bodies[0] / "ram.csv"))
+        # The very file is found by what it holds, also beside the mesh of this one.
+        (bodies[0] / "ram.csv").rename(self.dir / "kept.csv")
+        self.assertEqual(coating(), "ram.csv")
+        # One that was changed since is still that of this body.
+        (bodies[0] / "ram.csv").write_text("frequency_hz,resistance_ohm,reactance_ohm\n3e9,1,2\n")
+        self.assertEqual(coating(), str(bodies[0] / "ram.csv"))
+
     def test_estimates_a_coated_body(self):
         panel, coating = self.panel, self.dir / "ram.csv"
         dialog = self.estimate_dialog()

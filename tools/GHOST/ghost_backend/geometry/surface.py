@@ -276,7 +276,9 @@ class TriangleSurface:
     @staticmethod
     def _turned_outward(triangles, flip):
         """Which triangles to turn for normals that point outward."""
-        from ghost_backend.geometry.orientation import outside, same_corners, welded
+        from ghost_backend.geometry.orientation import (
+            outside, same_corners, shared_faces, welded,
+        )
 
         turn = np.full(len(triangles), flip)
         size = float(np.ptp(triangles.reshape(-1, 3), axis=0).max())
@@ -284,6 +286,7 @@ class TriangleSurface:
         sliver = ((corner[:, 0] == corner[:, 1]) | (corner[:, 1] == corner[:, 2])
                   | (corner[:, 2] == corner[:, 0]))
         whole = np.flatnonzero(~sliver)
+        whole = whole[~shared_faces(triangles[whole], corner[whole])]
         if not len(whole):
             return turn
         # What is drawn twice turns with the first one of its kind.
