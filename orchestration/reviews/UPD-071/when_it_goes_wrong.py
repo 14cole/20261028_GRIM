@@ -112,7 +112,8 @@ def libraries(tree):
     ending, other = ('.dll', '.so') if os.name == 'nt' else ('.so', '.dll')
     names = [n for n in sorted(os.listdir(native)) if 'ghost_fmm' in n and n.endswith(ending)]
     elsewhere = {n.replace('lib', '').rsplit('.', 1)[0]: os.path.join(native, n) for n in os.listdir(native) if 'ghost_fmm' in n and n.endswith(other)}
-    for kind in ('missing', 'cut short', 'empty', 'of another kernel', 'of the other system'):
+    # Linux ends the process with every library that was cut short, GHOST's older ones too. Windows refuses to load it.
+    for kind in ('missing', *(['cut short'] if os.name == 'nt' else []), 'empty', 'of another kernel', 'of the other system'):
         for name in names if kind == 'missing' else names[:1]:
             path = os.path.join(native, name)
             original = open(path, 'rb').read()

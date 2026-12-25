@@ -916,8 +916,8 @@
       "title": "A tab of its own for the PO solver, between GHOST and Assembly",
       "branch": "claude/youthful-gates-63eksi",
       "sha": "1f1ecc60ca121f0077175bd825a4b728c40892a3",
-      "state": "Changes requested",
-      "next": "Right; two of its tests fail on Windows for reasons of the tests. A tried correction is with the session",
+      "state": "In review",
+      "next": "All points corrected; being tested on Linux and Windows",
       "comment": 8055687082,
       "base": "6a799a2c86cb6906f01aa625840a5d667a6f624e"
     },
@@ -982,8 +982,8 @@
       "title": "PO Solver tab: automatic number of bounces, a set number under Advanced, and rays to see them",
       "branch": "claude/youthful-gates-63eksi",
       "sha": "03bf800eff38b75b345bc9e38584534d2066849f",
-      "state": "Changes requested",
-      "next": "Right; three lines of the guide need a correction, sent to the session",
+      "state": "In review",
+      "next": "All points corrected; being tested on Linux and Windows",
       "comment": 8056324673,
       "base": "6a799a2c86cb6906f01aa625840a5d667a6f624e"
     },
@@ -1007,10 +1007,10 @@
       "session": "Assembly tab, session_01YC27BxKCvi7dcKHknP4FtY",
       "title": "PO Solver tab: azimuth counts in the axes of the mesh, as in SENTRi",
       "branch": "claude/youthful-gates-63eksi",
-      "sha": "497b4a0a3cb5f5ddf63b4d34b4d6e5d0c4a2d247",
-      "state": "Changes requested",
-      "next": "Right, with one small fault: a shift there and back in Plotting loses the recorded nose. A tried correction is with the session",
-      "comment": 8059768124,
+      "sha": "963b0d22bcc9221a7e819e7cb796eb1c4fe1d555",
+      "state": "In review",
+      "next": "All points corrected; being tested on Linux and Windows",
+      "comment": 8061155777,
       "base": "6a799a2c86cb6906f01aa625840a5d667a6f624e"
     },
     {
@@ -1029,12 +1029,12 @@
       "id": "UPD-072",
       "area": "Assembly",
       "session": "Assembly tab, session_01YC27BxKCvi7dcKHknP4FtY",
-      "title": "Requirements: PySide6 6.12.1 in place of 6.12.0, which can close GRIM without warning on Python 3.11 under Linux",
+      "title": "Requirements: PySide6 6.12.0 on Windows as before, 6.11.1 on other systems, where 6.12.0 can end GRIM without warning",
       "branch": "claude/youthful-gates-63eksi",
-      "sha": "c35f5c9ee188e06a7ee8b18c211b4a7df021ec7c",
-      "state": "Changes requested",
-      "next": "On Windows, 6.12.1 installed over 6.12.0 leaves a GRIM that does not start, and 6.12.0 has no fault there. Proposed: 6.12.1 only outside Windows",
-      "comment": 8060597875,
+      "sha": "55bd3381b62639f9c9b3ca8872c993a1374f4c46",
+      "state": "In review",
+      "next": "Being tested on Linux and Windows",
+      "comment": 8061155526,
       "base": "6a799a2c86cb6906f01aa625840a5d667a6f624e"
     }
   ],
@@ -1162,7 +1162,9 @@
     8059297469,
     8059768124,
     8060068045,
-    8060597875
+    8060597875,
+    8061155526,
+    8061155777
   ],
   "owner_decisions": [
     "UPD-002: FREDDY refuses oblique TE through a magnetic directional layer and explains why (2026-12-23).",
