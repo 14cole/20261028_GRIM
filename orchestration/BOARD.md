@@ -12,14 +12,14 @@ What you will notice:
 - **Plotting:** plots stay whole and readable in low windows ([review](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/UPD-062/README.md)), and titles of images side by side stay apart ([review](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/UPD-066/README.md)). Azimuth vs. Downrange draws GHOST 2-D files with the same range direction as all other data, so older pictures of these files look mirrored. ISAR opens at the area that the samples support, and VH and HV are right when files store V in opposite directions ([review](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/plotting_three_points/README.md)).
 - **No more freezes or crashes** when a background job ends ([cause and fix](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/window_freeze/README.md)). The PPT tab no longer closes a template that is open in PowerPoint ([details](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/open_template/README.md)).
 
-Last updated 2026-12-25 14:51 UTC.
+Last updated 2026-12-25 14:52 UTC.
 
 ## Submissions
 
 | ID | Update | Commit | State | Next |
 |---|---|---|---|---|
 | UPD-071 | **GHOST 2-D** · The fast multipole method (FMM) solves large bodies, faster and with a fraction of the memory | [`63053bda`](https://github.com/14cole/20261028_GRIM/commit/63053bda2a3e06847cc1b9253bc970806b73c707) | In review | Right on Linux and Windows, and the time limit is in. A last look at the largest bodies (27,000 unknowns) with the final version, then it goes into `main` |
-| UPD-073 | **Assembly** · PO Solver tab: everything on one screen, a list of runs to compare, and the shape beside the plot | [`d6b5f37d`](https://github.com/14cole/20261028_GRIM/commit/d6b5f37d76693d365cab01628828f7c69d01d130) | In review | Read, then checks on Linux and Windows |
+| UPD-073 | **Assembly** · PO Solver tab: everything on one screen, a list of runs to compare, and the shape beside the plot | [`d6b5f37d`](https://github.com/14cole/20261028_GRIM/commit/d6b5f37d76693d365cab01628828f7c69d01d130) | In review | The runs solve exactly what was entered. Corrections to come: a wrong message about blocks, the plot cut off in low windows, two tests that fail on Windows. The checks with real windows are running |
 
 ## Merged
 

@@ -10,12 +10,12 @@
  },
  "scripts": [
   {
-   "version": "UPD-071",
-   "script": "UPD-071/very_large.py"
+   "version": "UPD-073",
+   "script": "UPD-073/on_windows.py"
   },
   {
-   "version": "UPD-071",
-   "script": "UPD-071/largest_radomes.py"
+   "version": "UPD-073",
+   "script": "UPD-073/on_windows_150.py"
   }
  ]
 }
