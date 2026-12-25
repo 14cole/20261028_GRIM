@@ -5,10 +5,9 @@
 The tool icons above the plot are black on dark in three of the four themes. This is older than the updates on this board. It concerns:
 
 - GHOST, page Geometry
-- Plotting, the window of Phase Analysis and Polarization, on its three pages
-- Plotting, the window that compares two images
+- Plotting, ISAR: the window that compares two images
 
-GHOST's Solver page, FREDDY and Assembly are right.
+GHOST's Solver page, FREDDY and Assembly are right. The same happens in the window "Engineering Analysis" (`engineering_analysis.py`), which GRIM no longer opens.
 
 ## Cause
 
