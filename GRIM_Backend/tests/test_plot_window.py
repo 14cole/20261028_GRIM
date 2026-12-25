@@ -3,6 +3,7 @@ import json
 import os
 from pathlib import Path
 import tempfile
+import threading
 import time
 from types import SimpleNamespace
 import unittest
@@ -20,6 +21,7 @@ from PySide6.QtWidgets import QApplication, QDialog, QMessageBox
 from GRIM_Backend.datasets.grid import RcsGrid
 from GRIM_Backend.isar.source_frame import GHOST_FRAME
 from GRIM_Backend.plotting.image_analysis import compare_records, records_from_figure
+from GRIM_Backend.plotting.modes import isar_mode
 from GRIM_Backend.ui.app import GrimCutWindow
 from GRIM_Backend.ui.sweep_export import SweepExporter
 
@@ -75,6 +77,7 @@ class WindowTestCase(unittest.TestCase):
             timer = getattr(window, "_autoplot_timer", None)
             return not (timer is not None and timer.isActive()
                         or getattr(window, "_ordinary_plot_pending", False)
+                        or getattr(window, "_isar_busy", False)
                         or window.inline_analysis is not None and window.inline_analysis._analysis_runner.busy
                         or window._background_job_active())
         for _ in range(3):
@@ -106,6 +109,196 @@ class WindowTestCase(unittest.TestCase):
         """Mean plotted level of each dataset curve."""
         return [round(float(np.nanmean(line.get_ydata())), 6) for line in self.window.plot_ax.lines
                 if getattr(line, "_grim_dataset_key", None) is not None]
+
+
+class AxisNumbers(WindowTestCase):
+    """Without a tick step an axis chooses its own numbers, also after it had a step."""
+
+    def setUp(self):
+        super().setUp()
+        self.set_auto_plot(False)
+        azimuth, frequency = np.arange(-20.0, 21.0), np.linspace(8.0, 12.0, 21)
+        turn = 40.0 * np.radians(azimuth)[:, None, None, None] * frequency[:, None]
+        for name, part in (("a", 0.5), ("b", 0.8)):
+            self.add(RcsGrid(azimuth, [-1.0, 0.0, 1.0], frequency, ["HH"],
+                             rcs=np.repeat(np.exp(1j * turn) + part, 3, axis=1),
+                             units={"azimuth": "deg", "elevation": "deg", "frequency": "GHz"}), name)
+        self.window.analysis_controls._sector_boxes = [
+            {"name": name, "azimuth_band": band, "frequency_band": (8.0e9, 12.0e9)}
+            for name, band in (("left", (-20.0, 0.0)), ("right", (0.0, 20.0)))]
+
+    def numbers(self):
+        window = self.window
+        self.settle()
+        window.plot_canvas.draw()
+        return [[label.get_text() for label in axis.get_ticklabels()]
+                for ax in window.plot_axes or [window.plot_ax] for axis in (ax.xaxis, ax.yaxis)]
+
+    def test_every_plot(self):
+        window = self.window
+        for name, rows, elevations in (
+                ("azimuth_rect", 2, 1), ("azimuth_polar", 2, 1), ("frequency", 2, 1), ("elevation_sweep", 2, 3),
+                ("cdf", 2, 1), ("sector_stats", 2, 1), ("range_freq", 1, 1), ("compare", 2, 1), ("delta_map", 2, 1),
+                ("waterfall", 1, 1), ("az_vs_range", 1, 1), ("isar_image", 1, 1), ("isar_composite", 1, 1)):
+            with self.subTest(name):
+                self.select(*range(rows))
+                window.list_pol.selectAll()
+                for listing, wanted in (
+                        (window.list_az, 20 if name in ("frequency", "elevation_sweep") else None),
+                        (window.list_freq, 10 if name in ("azimuth_rect", "azimuth_polar", "elevation_sweep",
+                                                          "compare") else None),
+                        (window.list_elev, None if elevations == 3 else 0)):
+                    listing.selectAll()
+                    if wanted is not None:
+                        listing.clearSelection()
+                        listing.item(wanted).setSelected(True)
+                getattr(window, f"_plot_{name}")()
+                self.settle()
+                self.assertEqual(window.last_plot_mode, name)
+                window._fit_both()
+                own = self.numbers()
+
+                def enter_steps():
+                    for axis in "xy":
+                        low, high, step = (getattr(window, f"spin_plot_{axis}{end}") for end in ("min", "max", "step"))
+                        step.setValue((high.value() - low.value()) / 7.3)
+                    self.assertNotEqual(self.numbers(), own)
+
+                enter_steps()
+                window.spin_plot_xstep.setValue(0.0)
+                window.spin_plot_ystep.setValue(0.0)
+                self.assertEqual(self.numbers(), own)
+                enter_steps()
+                window._fit_both()
+                if name == "azimuth_polar":  # Fit leaves the angles alone, so their step stays in its box.
+                    self.assertGreater(window.spin_plot_xstep.value(), 0.0)
+                    window.spin_plot_xstep.setValue(0.0)
+                self.assertEqual((window.spin_plot_xstep.value(), window.spin_plot_ystep.value()), (0.0, 0.0))
+                self.assertEqual(self.numbers(), own)
+                enter_steps()
+                window._fit_x()
+                window._fit_y()
+                window.spin_plot_xstep.setValue(0.0)
+                self.assertEqual(self.numbers(), own)
+
+    def test_color_bars(self):
+        window = self.window
+        self.select(0)
+        for listing in (window.list_az, window.list_freq, window.list_pol, window.list_elev):
+            listing.selectAll()
+        window.list_elev.item(2).setSelected(False)
+
+        def numbers():
+            self.settle()
+            window.plot_canvas.draw()
+            return [[label.get_text() for label in bar.ax.get_yticklabels()] for bar in window.plot_colorbars]
+
+        for shared in (True, False):
+            window.chk_colorbar_shared.setChecked(shared)
+            for name in ("waterfall", "az_vs_range", "range_freq", "isar_image", "isar_composite"):
+                with self.subTest(name, shared=shared):
+                    plot = getattr(window, f"_plot_{name}")
+                    plot()
+                    self.settle()
+                    self.assertEqual(window.last_plot_mode, name)
+                    low, high = window.plot_colorbars[0].mappable.get_clim()
+                    stepped = []
+                    for count in (7.3, 5.9):
+                        window.spin_plot_zstep.setValue((high - low) / count)
+                        stepped.append(numbers())
+                    window.spin_plot_zstep.setValue(0.0)
+                    own = numbers()
+                    self.assertNotIn(own, stepped)
+                    # Long numbers make a bar a little shorter, so compare with the plot drawn anew.
+                    plot()
+                    self.assertEqual(own, numbers())
+                    self.assertEqual(len(own), 1 if shared or name == "range_freq" else 2)
+
+
+class LateIsarImage(WindowTestCase):
+    """An ISAR image that is still being computed never replaces a newer plot in the ISAR tab."""
+
+    def setUp(self):
+        super().setUp()
+        self.set_auto_plot(False)
+        azimuth, frequency = np.arange(-20.0, 21.0), np.linspace(8.0, 12.0, 21)
+        turn = 40.0 * np.radians(azimuth)[:, None, None, None] * frequency[:, None]
+        self.add(RcsGrid(azimuth, [0.0], frequency, ["HH"], rcs=np.exp(1j * turn) + 0.5,
+                         units={"azimuth": "deg", "elevation": "deg", "frequency": "GHz"}), "a")
+        self.select(0)
+        window = self.window
+        window._show_isar_workspace()
+        self.settle()
+        for listing in (window.list_az, window.list_freq, window.list_pol, window.list_elev):
+            listing.selectAll()
+        self.settle()
+        # Hold every ISAR computation back until the test lets it go on.
+        self.go, self.started, compute = threading.Event(), [], isar_mode.compute_selection
+        self.addCleanup(self.go.set)
+        self.heed_cancel = True
+
+        def held(params):
+            self.started.append(params["plot_mode"])
+            params["progress"]("computing")
+            self.go.wait(20.0)
+            params["progress"]("nearly done")
+            return compute(params if self.heed_cancel else {**params, "cancel_check": None})
+        patcher = patch.object(isar_mode, "compute_selection", held)
+        patcher.start()
+        self.addCleanup(patcher.stop)
+
+    def press(self, name):
+        """Press a plot button and return without waiting for an ISAR image."""
+        self.window._plot_controls_by_tab["isar"][name].click()
+        for _ in range(5):
+            self.app.processEvents()
+
+    def shown(self):
+        window = self.window
+        return (window.last_plot_mode, window.plot_ax.get_xlabel(), window.plot_ax.get_ylabel(),
+                window.plot_figure._suptitle and window.plot_figure._suptitle.get_text(),
+                window.plot_ax.get_xlim(), window.plot_ax.get_ylim(), window.status.currentMessage())
+
+    def test_the_newer_plot_stays(self):
+        window = self.window
+        for images in (["isar_image"], ["isar_composite"], ["isar_image", "isar_composite"]):
+            for heed_cancel in (True, False):
+                with self.subTest(images=images, heed_cancel=heed_cancel):
+                    self.heed_cancel = heed_cancel
+                    self.go.clear()
+                    self.started.clear()
+                    for name in images:
+                        self.press(name)
+                    self.assertTrue(window._isar_busy)
+                    self.press("az_vs_range")
+                    newer = self.shown()
+                    self.assertEqual(newer[0], "az_vs_range")
+                    self.assertIn("Azimuth", newer[1])
+                    recipe = window.last_python_plot_spec
+                    self.go.set()
+                    self.settle()
+                    self.assertFalse(window._isar_busy)
+                    self.assertEqual(self.shown(), newer)
+                    self.assertIs(window.last_python_plot_spec, recipe)
+                    self.assertEqual(self.started, images[:1])  # One that waited is not even begun.
+
+    def test_an_image_asked_for_again_is_drawn(self):
+        window = self.window
+        for last in ("isar_image", "isar_composite"):
+            with self.subTest(last):
+                self.go.clear()
+                self.press("isar_image")
+                self.press("az_vs_range")
+                self.press(last)
+                self.go.set()
+                self.settle()
+                self.assertEqual(window.last_plot_mode, last)
+                self.assertIn("Cross-Range", window.plot_ax.get_xlabel())
+                self.assertTrue(window._isar_figure_is_current())
+                self.press("az_vs_range")
+                self.settle()
+                self.assertIn("Azimuth", window.plot_ax.get_xlabel())
+                self.assertFalse(window._isar_figure_is_current())
 
 
 class SliderCoordinates(WindowTestCase):

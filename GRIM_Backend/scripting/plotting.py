@@ -605,6 +605,7 @@ def plot_datasets(
     elif mode_key in ("isar_image", "isar_composite"):
         from GRIM_Backend.plotting.modes.isar_mode import _length_unit, form_isar
         from GRIM_Backend.isar.geometry import shown_extent, draw_image, image_axis_labels
+        from GRIM_Backend.plotting.spaced_ticks import space_ticks
         from GRIM_Backend.isar.quality import reconstruction_advisories
 
         recipes = list(isar_panels) if isar_panels is not None else [dict(
@@ -694,6 +695,7 @@ def plot_datasets(
             if bool(square_aspect):
                 # Match the GUI: redraws must preserve the requested limits.
                 axis.set_aspect("equal", adjustable="box")
+            space_ticks(axis)
             meshes.append(mesh)
 
         unit_name, _unit_scale = _length_unit(options["length_unit"])

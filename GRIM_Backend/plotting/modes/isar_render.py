@@ -10,6 +10,7 @@ from GRIM_Backend.isar.geometry import (
     image_axis_labels,
 )
 from GRIM_Backend.isar.quality import reconstruction_advisories
+from GRIM_Backend.plotting.spaced_ticks import space_ticks
 
 
 
@@ -576,6 +577,7 @@ def display_results(self, params: dict, band_results: list, elapsed: float) -> N
     for ax, limits in zip(active_axes, own_limits):
         ax._grim_data_limits = tuple(map(float, limits.ravel()))
         ax.margins(0.0)
+        space_ticks(ax)
 
     elev_value = float(params["elevation_deg"])
     elev_name = common.angular_axis_name(dataset, "elevation")

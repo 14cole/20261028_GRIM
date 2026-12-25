@@ -9,7 +9,7 @@ from GRIM_Backend.datasets.result_storage import (
     allocate_result, copy_result, keeps_precision, resident_result_bytes,
 )
 
-from GRIM_Backend.datasets.cross_pol import matched_inputs
+from GRIM_Backend.datasets.cross_pol import matched_inputs, power_inputs
 from GRIM_Backend.datasets.operations import dataset_operation, operation_effective_parameters
 from GRIM_Backend.datasets.parallel_blocks import run_tiles, scaled_cells
 from GRIM_Backend.datasets.periodic_azimuth import repeat_note
@@ -23,19 +23,19 @@ from GRIM_Backend.datasets.memory import (
 )
 
 
-def _bounded_sum(grids, *, coherent=False):
+def _bounded_sum(inputs, *, coherent=False):
     """Accumulate in input order, deriving only the current sample block.
 
-    A coherent sum takes the inputs from ``matched_inputs``.
+    The inputs come from ``matched_inputs``, or ``power_inputs`` for a power sum.
     """
+    grids = [item.grid for item in inputs]
     if coherent:
-        inputs, grids = grids, [item.grid for item in grids]
         readers_and_types = [item.reader() for item in inputs]
         readers = [reader for reader, _dtype in readers_and_types]
         dtype = np.result_type(*(np.result_type(dtype, np.complex64)
                                  for _reader, dtype in readers_and_types))
     else:
-        readers = [grid.power_slice for grid in grids]
+        readers = [item.power for item in inputs]
         dtype = np.result_type(*(grid.power.dtype for grid in grids))
         # Writable legacy setters can supply integer or float16 power arrays.
         # Match the constructor's real storage dtype after (not before) the
@@ -49,7 +49,6 @@ def _bounded_sum(grids, *, coherent=False):
     # derives it (re*re + im*im in the field's real precision).
     store_dtype = dtype if coherent else (np.complex128 if dtype == np.float64 else np.complex64)
     plain = all(_plain_complex_store(grid, store_dtype) for grid in grids)
-    stores = [grid._complex for grid in grids] if plain and not coherent else None
 
     def squared_magnitude(field, out=None):
         with np.errstate(over="ignore", invalid="ignore"):
@@ -65,10 +64,10 @@ def _bounded_sum(grids, *, coherent=False):
                 np.add(block, item.stored(selection), out=block)
             block[~np.isfinite(block.real) | ~np.isfinite(block.imag)] = np.nan + 1j * np.nan
             return
-        if stores is not None:
-            block = squared_magnitude(stores[0][selection], out=result[selection])
-            for store in stores[1:]:
-                np.add(block, squared_magnitude(store[selection]), out=block)
+        if plain:
+            block = squared_magnitude(inputs[0].stored(selection), out=result[selection])
+            for item in inputs[1:]:
+                np.add(block, squared_magnitude(item.stored(selection)), out=block)
             block[~np.isfinite(block)] = np.nan
             np.maximum(block, 0.0, out=block)
             return
@@ -561,13 +560,14 @@ class GridArithmeticMixin:
         Use when phases are unrelated and you want power-level addition.
 
         Args:
-            other: Another RcsGrid with identical axes.
+            other: Another RcsGrid with identical axes. The channels may be in
+                another order; the result has that of this grid.
 
         Returns:
             New RcsGrid with linear power = self.power + other.power.
         """
-        self._assert_compatible(other)
-        power_sum = _bounded_sum((self, other))
+        self._assert_compatible(other, channels_by_name=True)
+        power_sum = _bounded_sum(power_inputs((self, other)))
         return self._new_grid(
             self.azimuths,
             self.elevations,
@@ -588,7 +588,8 @@ class GridArithmeticMixin:
         Use when phases are unrelated and you want power-level addition.
 
         Args:
-            *grids: One or more RcsGrid instances.
+            *grids: One or more RcsGrid instances with identical axes. The channels
+                may be in another order; the result has that of this grid.
 
         Returns:
             New RcsGrid with linear power = self.power + sum(grid.power).
@@ -596,8 +597,8 @@ class GridArithmeticMixin:
         if not grids:
             return self
         for grid in grids:
-            self._assert_compatible(grid)
-        total = _bounded_sum((self, *grids))
+            self._assert_compatible(grid, channels_by_name=True)
+        total = _bounded_sum(power_inputs((self, *grids)))
         return self._new_grid(
             self.azimuths,
             self.elevations,
@@ -618,7 +619,8 @@ class GridArithmeticMixin:
         Use when phases are unrelated and you want power-level subtraction.
 
         Args:
-            other: Another RcsGrid with identical axes.
+            other: Another RcsGrid with identical axes. The channels may be in
+                another order; the result has that of this grid.
 
         Returns:
             New RcsGrid with linear power = self.power - other.power.
@@ -628,7 +630,8 @@ class GridArithmeticMixin:
         replaced by exact zero; this prevents a materially invalid
         subtraction from being silently clipped into a plausible dataset.
         """
-        self._assert_compatible(other)
+        self._assert_compatible(other, channels_by_name=True)
+        _, matched = power_inputs((self, other))
         left_dtype, right_dtype = self.power.dtype, other.power.dtype
         calculation_dtype = np.result_type(left_dtype, right_dtype, np.float64)
         power_diff = allocate_result(self.shape, calculation_dtype)
@@ -641,7 +644,7 @@ class GridArithmeticMixin:
         count, minimum = 0, float("inf")
         for selection in _bounded_grid_selections(self.shape, _COHERENT_OPERATION_BLOCK_CELLS):
             left = np.asarray(self.power[selection], dtype=calculation_dtype)
-            right = np.asarray(other.power[selection], dtype=calculation_dtype)
+            right = np.asarray(matched.power(selection), dtype=calculation_dtype)
             block = left - right
             roundoff_limit = 8.0 * float(input_epsilon) * np.maximum(np.abs(left), np.abs(right))
             finite_negative = np.isfinite(block) & (block < 0.0)
@@ -679,9 +682,11 @@ class GridArithmeticMixin:
         constant lines at 30 and 25 dBsm, the result displays as 5 dB. Phase is
         meaningless for this magnitude-domain operation and is set to NaN.
 
-        Both grids must share the same ``default_log_unit`` (dBsm or dBke).
+        Both grids must share the same ``default_log_unit`` (dBsm or dBke). The
+        channels are matched by name; the result has the order of this grid.
         """
-        self._assert_compatible(other)
+        self._assert_compatible(other, channels_by_name=True)
+        _, matched = power_inputs((self, other))
         unit_a = self.default_log_unit()
         unit_b = other.default_log_unit()
         if unit_a != unit_b:
@@ -695,7 +700,7 @@ class GridArithmeticMixin:
             output = allocate_result(self.shape, dtype, fill=np.nan)
             for selection in _bounded_grid_selections(self.shape, _COHERENT_OPERATION_BLOCK_CELLS):
                 numerator = np.asarray(self.power[selection], dtype=np.float64)
-                denominator = np.asarray(other.power[selection], dtype=np.float64)
+                denominator = np.asarray(matched.power(selection), dtype=np.float64)
                 valid = np.isfinite(numerator) & np.isfinite(denominator) & (denominator > 0.0)
                 ratio = np.full(valid.shape, np.nan)
                 with np.errstate(over="ignore", divide="ignore", invalid="ignore"):
