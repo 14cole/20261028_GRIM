@@ -103,9 +103,9 @@ def coating_potential():
     """Freeze the launch setting for an entire solve, including retries."""
     mode = _COATING_POTENTIAL.get()
     if mode is None:
-        mode = os.environ.get('GHOST_2D_COATING_POTENTIAL', '').strip().lower() or 'standard'
-        if mode not in ('standard', 'absorbing', 'core', 'reversed'):
-            raise ValueError('GHOST_2D_COATING_POTENTIAL must be standard, absorbing, core or reversed.')
+        mode = os.environ.get('GHOST_2D_COATING_POTENTIAL', '').strip().lower() or 'automatic'
+        if mode not in ('automatic', 'standard', 'absorbing', 'core', 'reversed'):
+            raise ValueError('GHOST_2D_COATING_POTENTIAL must be automatic, standard, absorbing, core or reversed.')
     return mode
 
 

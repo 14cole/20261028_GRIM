@@ -57,7 +57,7 @@ class CoatingPotentialTests(unittest.TestCase):
     def test_option_scope_and_checkpoints(self):
         inputs = dict(geometry_snapshot=cylinder(32))
         with patch.dict(os.environ, {FLAG: ''}):
-            self.assertEqual(coating_potential(), 'standard')
+            self.assertEqual(coating_potential(), 'automatic')
             baseline = input_identity(inputs, {}, 'double', False)
             os.environ[FLAG] = 'absorbing'
             with execution_scope({}):
@@ -152,6 +152,16 @@ class CoatingPotentialTests(unittest.TestCase):
                 self.assertTrue(info['quality_gate']['passed'])
                 self.assertLess(info['condition_est_max'], 1e5)
                 self.assertLess(np.max(abs(values/[vv, hh]-1)), .001)
+
+    def test_a_certified_run_says_which_potential_was_set(self):
+        settings = dict(assembly_threads=1, blas_threads=1, mesh_strategy='adaptive', factorization='dense')
+        for mode, key in (('core', 'core_coating_used'), ('absorbing', 'absorbing_coating_used'), ('standard', None)):
+            with self.subTest(mode=mode), patch.dict(os.environ, {FLAG: mode}), execution_scope(settings, limit_blas=True):
+                meta = solve_monostatic_rcs_2d_certified(cylinder(64), [.5], [0., 40.], material_base_dir=None,
+                                                         geometry_units='meters')['metadata']
+            self.assertTrue(meta['mesh_convergence_certified'])
+            self.assertEqual([k for k in ('core_coating_used', 'absorbing_coating_used', 'reversed_potential_used') if meta.get(k)],
+                             [key] if key else [])
 
     def test_core_changes_only_the_coating_source_on_the_pec(self):
         mesh = SimpleNamespace(elements=[
@@ -258,14 +268,14 @@ class RefusedCoatingTests(unittest.TestCase):
     def test_only_the_core_potential_is_balanced(self):
         mesh = SimpleNamespace(elements=[
             SimpleNamespace(node_ids=(i, (i+1) % 3)) for i in range(3)] * 2)
-        for mode, starts in (('standard', None), ('absorbing', None), ('core', [0, 3, 6])):
+        for mode, starts in (('automatic', None), ('standard', None), ('absorbing', None), ('core', [0, 3, 6])):
             data = layout()
             data['dof_map'] = {(0, 'plus'): (0, 3), (1, 'plus'): (6, 3), (1, 'minus'): (3, 3)}
             with patch.dict(os.environ, {FLAG: mode}):
                 couplings(mesh, data)
             blocks = condition_balance_blocks(data)
             self.assertEqual(None if blocks is None else blocks.tolist(), starts)
-            self.assertEqual(data.get('second_potential'), 'core' if mode == 'standard' else None)
+            self.assertEqual('core_potential_available' in data, mode == 'automatic')
 
     def test_sweep_repeats_only_the_refused_frequency(self):
         with TemporaryDirectory() as directory:
@@ -312,12 +322,12 @@ class RefusedCoatingTests(unittest.TestCase):
                 raise error
             return run
 
-        coated = dict(second_potential='core')
+        coated = dict(core_potential_available=1)
         for error, data in ((ConditionLimitError('a'), {}), (ValueError('a'), coated), (MemoryError(), coated)):
             calls.clear()
             with patch.dict(os.environ, {FLAG: ''}), self.assertRaises(type(error)):
                 solve_with_retry(attempt(error, data))
-            self.assertEqual(calls, ['standard'])
+            self.assertEqual(calls, ['automatic'])
         for mode in ('core', 'absorbing'):
             calls.clear()
             with patch.dict(os.environ, {FLAG: mode}), self.assertRaises(ConditionLimitError):
@@ -327,5 +337,5 @@ class RefusedCoatingTests(unittest.TestCase):
         with patch.dict(os.environ, {FLAG: ''}):
             with self.assertRaisesRegex(ConditionLimitError, 'first reason.*gave no result either: first reason'):
                 solve_with_retry(attempt(ConditionLimitError('first reason'), coated))
-            self.assertEqual(calls, ['standard', 'core'])
-            self.assertEqual(coating_potential(), 'standard')
+            self.assertEqual(calls, ['automatic', 'core'])
+            self.assertEqual(coating_potential(), 'automatic')
