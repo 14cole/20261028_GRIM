@@ -673,6 +673,16 @@ class Sweeps(unittest.TestCase):
             with self.subTest(name=name):
                 self.check(name, 1.)
 
+    def test_bistatic(self):
+        found = {}
+        for mode, backend in (('dense', 'cpu'), ('compressed', 'cpu_fmm')):
+            with scope(), execution_scope(dict(basis_order=1, mesh_strategy='global', factorization=mode, assembly_threads=4, blas_threads=4)):
+                result = solver.solve_bistatic_rcs_2d(geometry('kite'), [1.], [0., 35.], np.arange(0., 360., 10.).tolist(),
+                                                      geometry_units='meters', material_base_dir=str(ROOT))
+            self.assertEqual(result['metadata']['linear_backend'], backend)
+            found[mode] = np.array([s['rcs_amp_real']+1j*s['rcs_amp_imag'] for s in result['samples']])
+        self.assertLess(error(found['compressed'], found['dense']), 1e-10)
+
     def test_higher_orders(self):
         for name, degree in (('duct', 2), ('glass', 3)):
             with self.subTest(name=name, degree=degree):
