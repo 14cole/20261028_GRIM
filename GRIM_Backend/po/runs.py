@@ -1,6 +1,7 @@
 """The runs of the PO solver tab: solved ones, the one that goes on, and those that wait."""
 from __future__ import annotations
 
+from html import escape
 from pathlib import Path
 
 import numpy as np
@@ -13,6 +14,7 @@ from PySide6.QtWidgets import (
 
 from GRIM_Backend.assembly.model import MESH_ESTIMATE_KEY, mesh_estimate_record
 from GRIM_Backend.datasets.grid import RcsGrid
+from GRIM_Backend.integrations.ghost import load_ghost_module
 from GRIM_Backend.po.plot import RUN_COLORS
 from GRIM_Backend.po.surveys import last_saved
 
@@ -106,6 +108,28 @@ class Run:
         # The first results counted the azimuth from the mesh's +y.
         self.turn = 0.0 if self.record.get("nose_azimuth_deg") else 90.0
         self.state, self.percent = DONE, 100
+
+    def about(self):
+        """What a finished run was solved with, and its limits."""
+        counted = load_ghost_module("ghost_backend.assembly.mesh_estimate").what_is_counted(self.record)
+        return f"{self.record['mesh']}, {counted}. {self.record.get('limits') or ''}".strip()
+
+    def checks(self):
+        """What to check in the result of a finished run."""
+        checks = list(self.record.get("warnings", ()))
+        if self.turn:
+            checks.append(f"Its azimuths count from the mesh's +y, {self.turn:g}\u00b0 less than the ring "
+                          "and newer results do.")
+        return checks
+
+    def tip(self):
+        """What the list tells about the run when the pointer rests on it."""
+        parts = [f"<b>{escape(self.path)}</b>"]
+        if self.state == DONE:
+            parts += [f"<b>Check:</b> {escape(str(text))}" for text in self.checks()] + [escape(self.about())]
+        elif self.said:
+            parts.append(escape(self.said))
+        return "".join(f"<p>{part}</p>" for part in parts)
 
     def material(self):
         """The skin in a few words."""
@@ -294,8 +318,12 @@ class RunList(QGroupBox):
             going = run.state == RUNNING
             state.setText((run.said or f"{run.percent}%") if going else run.state)
             state.setData(Qt.ItemDataRole.UserRole, run.percent if going else None)
+            warned = run.state == DONE and bool(run.checks())
+            state.setIcon(self.style().standardIcon(QStyle.StandardPixmap.SP_MessageBoxWarning) if warned
+                          else QIcon())
+            tip = run.tip()
             for item in (tick, name, material, state):
-                item.setToolTip(run.path + (f"\n{run.said}" if run.said else ""))
+                item.setToolTip(tip)
         self._tell()
 
     def _swatch(self, run):

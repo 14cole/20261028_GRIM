@@ -10,7 +10,6 @@ from pathlib import Path
 import threading
 import time
 from hashlib import sha256
-from html import escape
 
 import numpy as np
 from matplotlib.colors import to_rgba_array
@@ -370,11 +369,6 @@ class PoSolverWorkspace(QWidget):
         self.plot.pointed.connect(self.canvas.point_from)
         self.plot.picked.connect(self.bounce_row.set_look)
         column.addWidget(self.plot, 1)
-        self.result_checks, self.result_title = self._hint(""), self._hint("")
-        self.result_checks.setStyleSheet(_WARNING)
-        self.result_title.setTextInteractionFlags(Qt.TextInteractionFlag.TextSelectableByMouse)
-        column.addWidget(self.result_checks)
-        column.addWidget(self.result_title)
         row = QHBoxLayout()
         row.addStretch(1)
         self.plotting_button = QPushButton("Show in Plotting", page)
@@ -1030,7 +1024,7 @@ class PoSolverWorkspace(QWidget):
         count, waiting = len(result["warnings"]), sum(each.state == WAITING for each in self.runs.runs)
         self.status_changed.emit(
             f"Solved the body and saved {Path(run.path).name}." + (
-                f" {count} thing{'s' if count > 1 else ''} to check, listed under the plot."
+                f" {count} thing{'s' if count > 1 else ''} to check: rest the pointer on the run."
                 if count else "") + (f" {waiting} more to go." if waiting else ""))
 
     def _end(self, run, problem):
@@ -1105,25 +1099,12 @@ class PoSolverWorkspace(QWidget):
         self.result_side.setVisible(any(run.state == DONE for run in self.runs.runs))
 
     def _tell_the_run(self):
-        """Say below the plot what the marked run holds, and what to check in it."""
-        run, checks, about = self.runs.current(), [], ""
-        done = run is not None and run.state == DONE
-        self.assembly_button.setEnabled(done)
+        """Offer what can be done with the marked run, and say why it failed if it did."""
+        run = self.runs.current()
+        self.assembly_button.setEnabled(run is not None and run.state == DONE)
         self.result_side.setVisible(any(each.state == DONE for each in self.runs.runs))
-        if done:
-            counted = load_ghost_module("ghost_backend.assembly.mesh_estimate").what_is_counted(run.record)
-            checks = [f"Check: {text}" for text in run.record.get("warnings", ())]
-            if run.turn:
-                checks.append(f"Check: Its azimuths count from the mesh's +y, {run.turn:g}\u00b0 less than "
-                              "the ring and newer results do.")
-            about = (f"<b>{escape(run.name)}</b>: {escape(run.record['mesh'])}, {escape(counted)}. "
-                     f"{escape(str(run.record.get('limits') or ''))}")
-        elif run is not None and run.state == FAILED:
+        if run is not None and run.state == FAILED:
             self._tell_error(f"{run.name}: {run.said}")
-        self.result_checks.setText("\n".join(checks))
-        self.result_checks.setVisible(bool(checks))
-        self.result_title.setText(about)
-        self.result_title.setVisible(bool(about))
 
     def _replace_others(self, run):
         """Drop earlier results of the same file from the list, as it holds this one now."""

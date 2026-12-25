@@ -32,8 +32,9 @@ Tick runs to plot them together, up to five at a time. With several runs, each h
 and the plot shows VV. Choose **VV and HH** above it to see both. A run that was not solved
 at the chosen frequency or elevation is left out, and a line above the plot says so.
 
-Click a run to mark it. What it was solved with, and things to check, such as a mesh that is too
-coarse for the highest frequency, stand under the plot.
+Click a run to mark it. A warning sign in the list means that there is something to check, such as
+a mesh that is too coarse for the highest frequency. Rest the pointer on the run to read it, and to
+see what the run was solved with.
 
 | Button | What it does |
 | --- | --- |

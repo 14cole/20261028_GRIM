@@ -163,13 +163,18 @@ class PoSolver(BuildFiles):
         self.assertEqual(page.result, "")
         self.until(lambda: not page.job_is_running())
         self.assertEqual((self.states(), page.runs.remove_button.text()), ([("box_po", "Done")], "Remove"))
-        self.assertIn("Solved the body and saved box_po.grim. 1 thing to check, listed under the plot.", said)
+        self.assertIn("Solved the body and saved box_po.grim. 1 thing to check: rest the pointer on the run.", said)
         # The result: what was solved, its limits, and the levels of the file.
         self.assertTrue(page.result_side.isVisible() and page.canvas.isVisible())
         self.assertEqual(page.result, str(self.dir / "box_po.grim"))
-        self.assertIn("box.stl, bare metal, all bounces", page.result_title.text())
-        self.assertIn("Check: The azimuth steps of 30\u00b0 are too coarse", page.result_checks.text())
-        self.assertIn("5 to 10 dB higher", page.result_title.text())
+        self.assertIn("box.stl, bare metal, all bounces", page.runs.current().about())
+        self.assertIn("The azimuth steps of 30\u00b0 are too coarse", " ".join(page.runs.current().checks()))
+        self.assertIn("5 to 10 dB higher", page.runs.current().about())
+        # No text explains the plot. The list has a sign, and tells it all when the pointer rests on the run.
+        row = [page.runs.table.item(0, column) for column in range(page.runs.table.columnCount())]
+        self.assertFalse(row[-1].icon().isNull())
+        for text in ("box_po.grim", "The azimuth steps of 30", "bare metal, all bounces", "5 to 10 dB higher"):
+            self.assertTrue(all(text in item.toolTip() for item in row), text)
         payload = load(page.result)
         stored = 10.0 * np.log10(payload["rcs_power"])      # azimuth, elevation, frequency, VV HH VH
         plot = page.plot
@@ -591,7 +596,7 @@ class PoSolver(BuildFiles):
             self.refused(wanted)
         enter_samples(page.axes["frequencies_ghz"], "3")
         self.solve()
-        self.assertIn("box.stl, metal coated as in ram.csv, all bounces", page.result_title.text())
+        self.assertIn("box.stl, metal coated as in ram.csv, all bounces", page.runs.current().about())
         self.assertEqual(self.material("", "Metal (PEC)"), "Metal (PEC)")
         self.assertEqual(page.settings()["coating"], "")
 
@@ -660,7 +665,7 @@ class PoSolver(BuildFiles):
         choose_part(area)
         self.solve()
         self.assertIn("bare metal, coated as in ram.csv on the area of nose.stl (5.88% of the skin)",
-                      page.result_title.text())
+                      page.runs.current().about())
         again = self.new_page()
         again.open_result(page.result)
         self.assertEqual((again.materials.files[""], again.area), (str(coating), str(area)))
@@ -729,7 +734,7 @@ class PoSolver(BuildFiles):
         self.assertEqual(self.material("roof", metal), metal)
         self.assertEqual(page.settings()["block_coatings"], {"skin": None, "ends": str(ram), "roof": None})
         self.solve()
-        self.assertIn("bare metal, coated as in ram.csv on ends (11.8% of the skin)", page.result_title.text())
+        self.assertIn("bare metal, coated as in ram.csv on ends (11.8% of the skin)", page.runs.current().about())
         self.page = again = self.new_page()
         again.open_result(page.result)
         self.look()
@@ -859,7 +864,7 @@ class PoSolver(BuildFiles):
         self.assertFalse(advanced.number.isVisible())
         self.assertEqual((advanced.button.text(), page.settings()["bounces"]), ("Advanced", None))
         self.solve()
-        self.assertIn("all bounces (up to 2)", page.result_title.text())
+        self.assertIn("all bounces (up to 2)", page.runs.current().about())
         automatic, levels = page.result, page.runs.current().levels["VV"]
         # It opens at the lower end of the entries, and comes into sight.
         page.resize(page.width(), page.minimumSizeHint().height())
@@ -875,7 +880,7 @@ class PoSolver(BuildFiles):
         self.assertEqual((advanced.button.text(), page.settings()["bounces"]), ("Advanced: 1 bounce", 1))
         page.output.set_path(str(self.dir / "one.grim"))
         self.solve()
-        self.assertIn("one bounce", page.result_title.text())
+        self.assertIn("one bounce", page.runs.current().about())
         self.assertGreater(np.abs(page.runs.current().levels["VV"] - levels).max(), 3.0)
         # The settings of a result hold the number that it was solved with.
         self.reuse(automatic)
@@ -957,7 +962,7 @@ class PoSolver(BuildFiles):
         # The box is longest along y: it returns most toward +x and -x.
         self.assertEqual(set(np.argsort(payload["rcs_power"][:, 0, 0, 0])[-2:]), {0, 6})
         self.reuse(page.result)
-        self.assertFalse(page.error.isVisible() or "+y" in page.result_checks.text())
+        self.assertFalse(page.error.isVisible() or "+y" in " ".join(page.runs.current().checks()))
         # Assembly finds the nose of a file whose angles are as solved, if it holds the record.
         solved = RcsGrid.load(page.result)
         for name, made, kept in (("crop.grim", solved.axis_crop(azimuths=solved.azimuths[:5]), True),
@@ -971,7 +976,7 @@ class PoSolver(BuildFiles):
             page.output.set_path(str(self.dir / "before.grim"))
             self.solve()
         self.reuse(page.result)
-        self.assertIn("Its azimuths count from the mesh's +y, 90\u00b0 less than the ring", page.result_checks.text())
+        self.assertIn("Its azimuths count from the mesh's +y, 90\u00b0 less than the ring", " ".join(page.runs.current().checks()))
         page.plot._point_out(mock.Mock(inaxes=page.plot.figure.axes[0], xdata=330.0))
         self.assertEqual(page.canvas._look, (330.0, 0.0))       # of the first run in the plot
         page.runs.tick(page.runs.runs[0], False)
@@ -1183,10 +1188,10 @@ class PoSolver(BuildFiles):
         self.assertEqual(page.materials.files[""], str(self.dir / "ram.csv"))   # the entries stay
         # What is told below the plot, and goes to Assembly, is the run that is marked.
         runs.select(coated)
-        self.assertIn("coated as in ram.csv", page.result_title.text())
+        self.assertIn("coated as in ram.csv", page.runs.current().about())
         self.assertEqual(page._body_of(runs.current())["response"], coated.path)
         runs.select(bare)
-        self.assertIn("bare metal", page.result_title.text())
+        self.assertIn("bare metal", page.runs.current().about())
         # Whatever the files are called, the legend has their names.
         for run in runs.plotted():
             runs.tick(run, False)
