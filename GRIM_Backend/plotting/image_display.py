@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import numpy as np
 
+from .low_plots import colorbar_gap, need_height
 from .modes import common
 
 
@@ -72,7 +73,8 @@ def update_image_style(owner):
             if spec is not None:
                 ax.set_subplotspec(spec)
         if shown:
-            owner.plot_colorbars = ([figure.colorbar(meshes[-1], ax=axes, extend=state["extend"])] if shared else
+            owner.plot_colorbars = ([figure.colorbar(meshes[-1], ax=axes, extend=state["extend"],
+                                                     **colorbar_gap(axes))] if shared else
                 [figure.colorbar(mesh, ax=mesh.axes, extend=state["extend"]) for mesh in meshes])
     state["bars"] = target
     for colorbar in owner.plot_colorbars:
@@ -114,6 +116,7 @@ def update_waterfall_display(owner):
             if ax in figure.axes:
                 figure.delaxes(ax)
         axes, meshes, records = state["axes"], state["meshes"], state["records"]
+        need_height(figure, axes, 200 if horizontal else 130)
         columns = min(3, int(np.ceil(np.sqrt(len(axes)))))
         rows = int(np.ceil(len(axes) / columns))
         outer = figure.add_gridspec(rows, columns + int(shown and shared),
