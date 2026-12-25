@@ -19,6 +19,7 @@ from GRIM_Backend.datasets.constants import (
     _FREQUENCY_UNITS,
     COMING_FROM_DIRECTION_CONVENTION,
 )
+from GRIM_Backend.datasets.cross_pol import common_channels
 
 
 ADVISORY_METADATA_KEYS = frozenset({
@@ -786,10 +787,10 @@ class GridMetadataMixin:
     ):
         """Validate another grid for element-wise operations.
 
-        Use before coherent/incoherent add/subtract operations. The order of
-        the same channels may differ for coherent operations and with
-        ``channels_by_name``; these have to read their inputs through
-        ``matched_inputs`` or ``power_inputs``.
+        Use before coherent/incoherent add/subtract operations. Coherent
+        operations and those with ``channels_by_name`` need only one channel
+        in common; they have to read their inputs through ``matched_inputs``
+        or ``power_inputs``.
 
         Args:
             other: Another RcsGrid instance.
@@ -801,18 +802,15 @@ class GridMetadataMixin:
         from GRIM_Backend.datasets.grid import RcsGrid
         if not isinstance(other, RcsGrid):
             raise TypeError("other must be an RcsGrid")
-        if self.power.shape != other.power.shape:
-            raise ValueError(f"rcs shape {other.power.shape} != {self.power.shape}")
         if not np.array_equal(self.azimuths, other.azimuths):
             raise ValueError("azimuth axis mismatch")
         if not np.array_equal(self.elevations, other.elevations):
             raise ValueError("elevation axis mismatch")
         if not np.array_equal(self.frequencies, other.frequencies):
             raise ValueError("frequency axis mismatch")
-        same_channels = np.array_equal(self.polarizations, other.polarizations) or (
-            (coherent or channels_by_name)
-            and set(self.polarizations.tolist()) == set(other.polarizations.tolist()))
-        if not same_channels:
+        if coherent or channels_by_name:
+            common_channels((self, other))  # refuses inputs without one
+        elif not np.array_equal(self.polarizations, other.polarizations):
             raise ValueError("polarization axis mismatch")
         self._assert_physical_metadata_compatible(other)
         if coherent:

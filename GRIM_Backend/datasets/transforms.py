@@ -539,7 +539,7 @@ def coherent_divide(
 ) -> RcsGrid:
     """Complex element-wise division using the GUI's finite/nonzero policy.
 
-    The channels are matched by name; the result has the order of the numerator.
+    The result has the channels that both have, in the order of the numerator.
     """
 
     if not isinstance(metadata_attested, (bool, np.bool_)):
@@ -555,8 +555,7 @@ def coherent_divide(
         operation="coherent division",
         labels=("numerator", "denominator"),
     )
-    _, matched = matched_inputs((numerator, denominator))
-    shape = tuple(int(value) for value in numerator.power.shape)
+    first, matched = matched_inputs((numerator, denominator))
     raw_response = (
         numerator._complete_authoritative_raw_arrays() is not None
         or denominator._complete_authoritative_raw_arrays() is not None
@@ -577,9 +576,9 @@ def coherent_divide(
         else np.dtype(np.complex64)
     )
     # Every tile below is written, so no NaN prefill is needed.
-    result_field = allocate_result(shape, complex_dtype)
+    result_field = allocate_result(first.shape, complex_dtype)
     # Validate legacy arrays once per input, not once per tile.
-    read_numerator, _dtype = numerator._bounded_complex_slice_reader()
+    read_numerator, _dtype = first.reader()
     read_denominator, _dtype = matched.reader()
     denominator = matched.labels
 
@@ -588,7 +587,7 @@ def coherent_divide(
     )
     usable_count = 0
     for selection in _bounded_grid_selections(
-        shape, (16 * 1024**2) // working_bytes_per_cell
+        first.shape, (16 * 1024**2) // working_bytes_per_cell
     ):
         left = np.asarray(read_numerator(selection), dtype=complex_dtype)
         right = np.asarray(read_denominator(selection), dtype=complex_dtype)
@@ -646,7 +645,7 @@ def coherent_divide(
         numerator.azimuths,
         numerator.elevations,
         numerator.frequencies,
-        numerator.polarizations,
+        first.polarizations,
         rcs=result_field,
         rcs_domain="complex_amplitude",
         source_path=numerator.source_path,

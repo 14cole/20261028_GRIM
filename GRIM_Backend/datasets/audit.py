@@ -83,8 +83,8 @@ def _physical_grid_content_sha256(grid, *, namespace):
 def _support_reference_qa(target_with_support, support_reference, difference):
     """Return unweighted sample diagnostics for an exact complex difference.
 
-    ``support_reference`` comes from ``matched_inputs``. The sums use common
-    finite samples; complex coherence measures acquisition similarity.
+    Both inputs come from ``matched_inputs``. The sums use common finite
+    samples; complex coherence measures acquisition similarity.
     """
 
     energy_terms = {
@@ -96,11 +96,11 @@ def _support_reference_qa(target_with_support, support_reference, difference):
     cross_real_terms = []
     cross_imag_terms = []
     common_count = 0
-    read_target, _target_dtype = target_with_support._bounded_complex_slice_reader()
+    read_target, _target_dtype = target_with_support.reader()
     read_support, _support_dtype = support_reference.reader()
     read_difference, _difference_dtype = difference._bounded_complex_slice_reader()
     for selection in _bounded_grid_selections(
-        target_with_support.power.shape, _COHERENT_OPERATION_BLOCK_CELLS
+        target_with_support.shape, _COHERENT_OPERATION_BLOCK_CELLS
     ):
         target = np.asarray(read_target(selection), dtype=np.complex128)
         support = np.asarray(read_support(selection), dtype=np.complex128)
@@ -181,10 +181,10 @@ def _support_reference_qa(target_with_support, support_reference, difference):
             "unweighted_sum_of_squared_complex_sample_magnitudes_on_common_"
             "finite_support"
         ),
-        "total_sample_count": int(target_with_support.power.size),
+        "total_sample_count": int(difference.power.size),
         "common_finite_sample_count": int(common_count),
         "excluded_sample_count": int(
-            target_with_support.power.size - common_count
+            difference.power.size - common_count
         ),
         "energy_sum_linear": {
             key: _finite_or_none(value) for key, value in energies.items()

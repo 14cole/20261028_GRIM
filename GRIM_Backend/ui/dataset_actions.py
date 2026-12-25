@@ -50,7 +50,7 @@ from PySide6.QtWidgets import (
 
 from GRIM_Backend.datasets.constants import C0
 from GRIM_Backend.datasets.grid import RcsGrid
-from GRIM_Backend.datasets.cross_pol import cross_pol_sign_notes
+from GRIM_Backend.datasets.cross_pol import cross_pol_sign_notes, left_out_channels
 from GRIM_Backend.datasets.operations import operation_notes, operation_recorded_here
 from GRIM_Backend.datasets.periodic_azimuth import azimuth_period, in_interval
 from GRIM_Backend.datasets.coordinates import wedge_to_conic_geometry_deg
@@ -348,6 +348,14 @@ def _cross_pol_note(datasets, *, side_by_side=False) -> str:
     names, grids = zip(*datasets)
     return "".join(f" {note[0].upper()}{note[1:]}."
                    for note in cross_pol_sign_notes(grids, names, side_by_side=side_by_side))
+
+
+def _combination_note(datasets, *, coherent=True) -> str:
+    """Sentences for the status line about datasets that were combined channel by channel."""
+
+    names, grids = zip(*datasets)
+    left_out = left_out_channels(grids, [f"'{name}'" for name in names])
+    return (f" Left out {left_out}." if left_out else "") + (_cross_pol_note(datasets) if coherent else "")
 
 
 def _append_provenance(existing: object, event: object) -> str:
@@ -2341,7 +2349,7 @@ class DatasetOpsMixin:
                     ),
                     comment=op_label,
                 )
-            note = _cross_pol_note(datasets) if coherent else ""
+            note = _combination_note(datasets, coherent=coherent)
             self.status.showMessage(f"{op_label} created: {new_name}{'.' if note else ''}{note}")
 
         if self._start_background_callable(
@@ -2421,7 +2429,7 @@ class DatasetOpsMixin:
                     ),
                     comment=op_label,
                 )
-            note = _cross_pol_note(datasets) if coherent else ""
+            note = _combination_note(datasets, coherent=coherent)
             self.status.showMessage(f"{op_label} created: {new_name}{'.' if note else ''}{note}")
 
         if self._start_background_callable(
@@ -2530,7 +2538,7 @@ class DatasetOpsMixin:
                         "reconstructed free-space target"
                     ),
                 )
-            note = _cross_pol_note(inputs)
+            note = _combination_note(inputs)
             self.status.showMessage(
                 f"Support-referenced difference created: {output_name} (unsaved){'.' if note else ';'}{note} "
                 f"usable {common:,}/{total:,}, masked {excluded:,}, "
@@ -6381,7 +6389,7 @@ class DatasetOpsMixin:
                     kwargs={"metadata_attested": True} if attestation else None,
                     comment=f"Coherently divide {name_a} by {name_b}",
                 )
-            note = _cross_pol_note(datasets)
+            note = _combination_note(datasets)
             self.status.showMessage(f"Coherent ÷ produced: {out_name}{'.' if note else ''}{note}")
 
         if self._start_background_callable("Coherent ÷", compute, publish):

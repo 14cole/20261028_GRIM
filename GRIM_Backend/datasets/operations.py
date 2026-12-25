@@ -60,7 +60,8 @@ def operation_notes(grid, source=None):
     first = -1 if source is None else len(operation_events(source))
     recorded = (event.get("effective_parameters") for event in operation_events(grid)[first:])
     return [f"{prefix}{effective[key]}" for effective in recorded if isinstance(effective, dict)
-            for key, prefix in (("azimuth_sector", "Azimuth "), ("repeated_azimuth", ""), ("cross_pol_sign", ""))
+            for key, prefix in (("azimuth_sector", "Azimuth "), ("repeated_azimuth", ""), ("cross_pol_sign", ""),
+                                ("channels_left_out", "Left out "))
             if effective.get(key)]
 
 
