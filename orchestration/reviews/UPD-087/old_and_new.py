@@ -4,7 +4,9 @@
 
 Every body of `../UPD-071/against_dense.py` is solved twice in one program: with the new rule, and with the old one (`SOLUTION_ERROR = 0` gives the old
 target of 3e-15). New here: `tiny` bodies, 1e-5 to 1e-1 wavelengths large, where currents cancel and errors of the solution count more in the field.
+Bodies with more than about 6,000 unknowns are left out, because their matrices need too much memory for several programs at a time.
 With `worst`, the first solution gets an error by lot that the new rule just accepts (95 percent of its target), so that it is measured at its limit.
+Only bodies with a condition number below 1.7e5 count there: above it both rules have the same target.
 Reported: fields that differ by more than 1e-9 of the peak, another verdict of the quality gate, the largest relative residual (limit 1e-6).
 """
 import json
@@ -89,7 +91,8 @@ def worker(seed, each, worst):
                 warnings.simplefilter('ignore')
                 try:
                     with execution_scope(options, limit_blas=True):
-                        solved = solve_monostatic_rcs_2d(snapshot, [f], ANGLES, geometry_units='meters', material_base_dir='.', strict_quality_gate=False, compute_condition_number=True)
+                        solved = solve_monostatic_rcs_2d(snapshot, [f], ANGLES, geometry_units='meters', material_base_dir='.', strict_quality_gate=False, compute_condition_number=True,
+                                                          max_panels=4000 // (order + 1))
                     meta = solved['metadata']
                     fields[rule] = np.array([[complex(s['rcs_amp_real'], s['rcs_amp_imag']) for s in solved['co_solved_samples'][pol]] for pol in ('VV', 'HH')])
                     one.update({'n': meta['dense_largest_system'], 'condition': meta.get('condition_est_max'), rule + ' gate': meta['quality_gate']['passed'],
@@ -123,6 +126,10 @@ def main():
     for w in running:
         found += [json.loads(line[4:]) for line in w.stdout if line.startswith('ONE ')]
         w.wait()
+    large = [one['name'] for one in found if 'panel limit' in one.get('old failed', '') and 'panel limit' in one.get('new failed', '')]
+    found = [one for one in found if one['name'] not in large]
+    jobs = [job for job in jobs if job[0] not in large]
+    print(f'{len(large)} bodies left out as too large')
     done = [one for one in found if 'off' in one]
     if not done:
         print('LOOK AGAIN: no body was solved by both', found[:3])
@@ -137,6 +144,12 @@ def main():
     print('largest differences: ' + '; '.join(map(tell, sorted(done, key=lambda o: -o['off'])[:5])))
     print(f'median difference {np.median([o["off"] for o in done]):.1e}; largest relative residual {max(o["old residual"] for o in done):.1e} with the old rule, '
           f'{max(o["new residual"] for o in done):.1e} with the new one')
+    if worst:
+        same = [one for one in done if one['condition'] >= 1e-9 / 6e-15]
+        print(f'{len(same)} bodies with the same target in both rules, off by at most {max((o["off"] for o in same), default=0):.1e} at that limit; '
+              f'the others by at most {max(o["off"] for o in done if o not in same):.1e}')
+        for one in same:
+            one['off'] = 0.
     for one in found:
         if one.get('off', 0) > 1e-9 or 'drawing' in one or 'old failed' in one or 'new failed' in one or one.get('old gate') != one.get('new gate'):
             print('   LOOK', one)

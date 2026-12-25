@@ -16,4 +16,7 @@ Cause: Matplotlib fills a plot with white before it puts the picture on it. Wher
 
 **Remedy, tried** (`tried.diff`, one line in the style sheet of `GRIM_Backend/ui/theme.py`): all of Matplotlib's plots get the background that those of the Plotting tab have. No white line is left at 125, 150 and 175 percent. The slides of the PPT tab, which are white on purpose, stay as they are.
 
+`same_look.py` compares pictures of all tabs and pages in all four themes with and without the line, 60 at each scaling. At 100 percent nothing changes. At 125 percent only the white lines change to the color of the theme. (The Python tab differs in both, because it shows the name of the test folder.)
+
     python look.py CHECKOUT [SCALE [tried]]
+    python same_look.py CHECKOUT OTHER_CHECKOUT [SCALE]
