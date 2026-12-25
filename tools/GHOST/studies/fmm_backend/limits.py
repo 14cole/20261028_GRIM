@@ -126,7 +126,7 @@ def forecast(coordinates, radius, waves, settings):
 def rank_forecast(original, result, budget, diagnostics=None):
     """GHOST's Automatic choice, with the FMM before Dense from ``CROSSOVER`` unknowns where both fit.
 
-    GHOST itself prefers Dense below 10,000 unknowns. That was measured with its own Compressed operator.
+    GHOST itself prefers Dense below 6,000 unknowns if the forecast is that of an FMM, and below 10,000 with its hierarchical matrix.
     """
     decision = {}
     ranked = original(result, budget, diagnostics=decision)

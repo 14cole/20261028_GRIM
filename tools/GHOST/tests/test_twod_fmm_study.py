@@ -31,6 +31,7 @@ import systems
 from fmm import FMM, Pool
 from ghost_backend.execution.errors import OperatorIntegrityError
 from ghost_backend.execution.options import execution_scope, integrity_tile_retry
+from ghost_backend.execution.policy import AUTOMATIC_FMM_LIMIT
 from ghost_backend.twod.solver import solve_monostatic_rcs_2d_certified
 import skeleton
 from precondition import CrossSampler, HODLR, LU
@@ -589,7 +590,9 @@ class Limits(unittest.TestCase):
             choice = meta['backend_selection']
             self.assertEqual(choice['selected'], 'dense' if wanted == 'cpu' else 'compressed')
             self.assertEqual(choice['ranking']['selected'], choice['selected'])
-            self.assertIn(str(crossover) if crossover == 1 else '10,000', choice['reason'].replace('10000', '10,000'))
+            # GHOST knows the forecast of an FMM, and has a limit of its own for it.
+            self.assertEqual(choice['ranking']['dense_limit'], crossover if crossover == 1 else AUTOMATIC_FMM_LIMIT)
+            self.assertIn(str(choice['ranking']['dense_limit']), choice['reason'])
             found[wanted] = np.array([s['rcs_amp_real']+1j*s['rcs_amp_imag'] for s in result['samples']])
         self.assertLess(error(found['cpu_fmm'], found['cpu']), 1e-9)
 
