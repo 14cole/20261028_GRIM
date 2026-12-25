@@ -600,16 +600,16 @@ def combined_mesh_estimate(values):
 
 
 def estimate_file(path, kind):
-    """Name of the ``coating`` or ``coated_area`` file that a body was estimated with, or an
-    empty text."""
+    """Name and sha256 of the ``coating`` or ``coated_area`` file that a body was estimated
+    with, or empty texts."""
 
     import numpy as np
     try:
         with np.load(path, allow_pickle=False) as payload:
             record = _mesh_estimate_record(payload["component_provenance_json"])
     except (OSError, ValueError, KeyError, zipfile.BadZipFile):
-        return ""
-    return str((record or {}).get(kind) or "")
+        return "", ""
+    return tuple(str((record or {}).get(key) or "") for key in (kind, kind + "_sha256"))
 
 
 @lru_cache(maxsize=64)

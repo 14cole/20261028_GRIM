@@ -65,7 +65,8 @@ def in_words(seconds):
         return f"{10 * round(seconds / 10.0)} seconds"
     if seconds < 90.0 * 60.0:
         return f"{round(seconds / 60.0)} minutes"
-    return f"{seconds / 3600.0:.2g} hours"
+    hours = seconds / 3600.0
+    return f"{hours:.2g} hours" if hours < 9.95 else f"{round(hours):,} hours"
 
 
 class Speed(NamedTuple):

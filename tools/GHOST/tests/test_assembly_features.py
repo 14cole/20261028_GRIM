@@ -322,10 +322,44 @@ class SurfaceOutside(BuildFiles):
         hole = self.pod[~below]                          # its bottom is open
         self.assertLess(len(hole), len(self.pod))
         np.testing.assert_allclose(self.built(hole)[0], clean, atol=1e-3)
-        with self.assertRaisesRegex(ValueError, "not an outward skin normal"):
+        with self.assertRaisesRegex(ValueError, "not an outward skin normal.*turn on Flip mesh normals"):
             self.built(hole[:, ::-1])
         found, _plan = self.built(hole[:, ::-1], flip_surface_normals=True)
         np.testing.assert_allclose(found, clean, atol=1e-3)
+
+    def test_the_side_that_most_of_the_skin_is_drawn_from_counts(self):
+        """Not that of most triangles: one side of an open piece is reversed and finely meshed."""
+        clean, _plan = self.built(self.pod)
+        hole = self.pod[self.pod[..., 2].max(axis=1) > self.top - 1e-9]
+        side = np.isclose(hole[..., 0], hole[..., 0].max()).all(axis=1)
+        fine = hole[side]
+        for _ in range(3):
+            middle = fine.mean(axis=1)
+            fine = np.concatenate([np.stack([fine[:, i], fine[:, (i + 1) % 3], middle], 1) for i in range(3)])
+        self.assertGreater(len(fine), 4 * len(hole))
+        found, plan = self.built(np.concatenate([hole[~side], fine[:, ::-1]]))
+        np.testing.assert_allclose(found, clean, atol=1e-3)
+        self.assertTrue(self.said(plan)[0].startswith(f"{len(fine)} of the "))
+
+    def test_pieces_that_share_a_face(self):
+        """The pod stands on another solid, and each of them draws the face between them."""
+        clean, _plan = self.built(self.pod)
+        foot = self.pod * [1.0, 1.0, -1.0] - [0.0, 0.0, np.ptp(self.pod[..., 2])]
+        for name, pod in (("drawn right", self.pod), ("inside out", self.pod[:, ::-1])):
+            with self.subTest(name):
+                found, _plan = self.built(np.concatenate([pod, foot[:, ::-1]]))
+                np.testing.assert_allclose(found, clean, atol=1e-3)
+
+    def test_a_sheet_drawn_from_both_sides_does_not_face_inward(self):
+        at = np.linspace(0.0, 1.0, 9)
+        x, y = np.meshgrid(at, at, indexing="ij")
+        bent = np.stack([0.3 * x + 0.1 * y - 0.9, 0.4 * y + 0.2, 0.05 * np.sin(3.0 * x) + 0.13 * y + 0.3], -1)
+        a, b, c, d = (part.reshape(-1, 3) for part in (
+            bent[:-1, :-1], bent[1:, :-1], bent[1:, 1:], bent[:-1, 1:]))
+        sheet = np.concatenate([np.stack([a, b, c], 1), np.stack([a, c, d], 1)])
+        for one in (sheet, sheet[:, ::-1]):
+            both = TriangleSurface(np.concatenate([box(), one, one[:, ::-1]]))
+            self.assertEqual(both.turned_count, 0)
 
     def test_slivers_turn_with_their_neighbors(self):
         """A sliver thinner than the distance at which corners are joined."""

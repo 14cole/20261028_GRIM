@@ -174,8 +174,10 @@ These are left out, so the real return is higher where they matter:
 The mesh must be the whole outer skin, closed, and fine enough that flat triangles
 follow the curved skin. The tab says up to which frequency it is, and whether it has
 holes, under the response file. A fin without thickness needs both of its sides drawn.
-Join parts that share a flat outer face into one solid before the export: skin that lies
-in one plane twice counts twice, up to 6 dB for that face.
+Solids that stand on each other or are mirrored halves may share a face: what lies inside
+the body is left out. Both must have the same triangles there, as in a mesh of joined
+solids. Join parts that overlap in a flat outer face into one solid before the export: skin
+that lies in one plane twice counts twice, up to 6 dB for that face.
 
 The window reads the mesh while you fill in the rest, and helps with two things:
 
@@ -183,11 +185,15 @@ The window reads the mesh while you fill in the rest, and helps with two things:
   lobes: at 3 GHz, one 6 m across needs steps of 0.4°. Coarser steps miss peaks, and from
   about one and a half times the width of a lobe, averages over angle go wrong too, by
   several dB. **Use 0.4°** enters the step and keeps your range. If you estimate with steps
-  that are too coarse, the response file says so. A few single looks need no step.
-- **How long it takes.** It tries some looks on your computer, so its time is usually
-  good to a fifth. Following the bounces takes most of it. Wings that are drawn as long
-  thin triangles from root to tip take 5 to 16 times as long as the same skin in short
-  triangles. While the estimate runs, the bar shows the time that is left.
+  that are too coarse, the response file says so. A few single looks need no step. With this
+  step averages are right, but the highest peak can still read up to 4 dB low, when it lies
+  between two looks. Half the step brings that to 1 dB.
+- **How long it takes.** It tries some looks on your computer, level with bare metal. For
+  such an estimate its time is usually good to a fifth. Looks from above or below can take
+  twice as long, and a coating with many frequencies up to five times. Following the
+  bounces takes most of it. Wings that are drawn as long thin triangles from root to tip
+  take 5 to 16 times as long as the same skin in short triangles. While the estimate runs,
+  the bar shows the time that is left.
 
 A wing, fin or store that the mesh contains is part of the estimate. Adding that wing
 as a part as well would count it twice, so the build stops and says so. To use its 2-D

@@ -196,6 +196,8 @@ class BodyEstimateDialog(QDialog):
         self.units.currentIndexChanged.connect(self.error.hide)
         self.units.currentIndexChanged.connect(self._look_at_files)
         self._survey = self._area_survey = None
+        # Loading it checks every backend module, 50 ms each time.
+        self._rules = load_ghost_module("ghost_backend.assembly.estimate_advice")
         self._look = QTimer(self)
         self._look.setInterval(150)
         self._look.timeout.connect(self._advise)
@@ -270,7 +272,7 @@ class BodyEstimateDialog(QDialog):
         said, step, coarse, takes = "", 0.0, False, ""
         frequencies, azimuths = self._entered("frequencies_ghz"), self._entered("azimuths_deg")
         elevations = self._entered("elevations_deg")
-        rules = load_ghost_module("ghost_backend.assembly.estimate_advice")
+        rules = self._rules
         if survey is not None and survey.problem:
             said = f"The mesh cannot be used. {survey.problem}"
         elif (survey is not None and survey.width and self.units.currentData()
@@ -282,8 +284,11 @@ class BodyEstimateDialog(QDialog):
             said = f"{width:.3g} m across: at {frequencies[-1]:g} GHz, steps of " + (
                 f"{entered:.3g}\u00b0 miss peaks, and averages can be several dB off." if coarse
                 else f"{step:g}\u00b0 or finer follow every lobe.")
-            if azimuths and entered <= step * (1.0 + 1e-9):
-                step = 0.0
+            between = [after - before for before, after in zip(azimuths, azimuths[1:])]
+            uneven = bool(between) and max(between) - min(between) > 1e-6
+            unread = bool(self.axes["azimuths_deg"].text().strip()) and not azimuths
+            if unread or uneven or (azimuths and entered <= step * (1.0 + 1e-9)):
+                step = 0.0          # nothing that one sweep could stand for
         if survey is not None and survey.speed and frequencies and azimuths and elevations:
             looks = len(azimuths) * len(elevations)
             seconds = survey.speed.seconds(looks, len(frequencies))
