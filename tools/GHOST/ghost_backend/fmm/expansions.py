@@ -23,9 +23,15 @@ class Expansion:
     center: np.ndarray
     p: int
     scale: np.ndarray
+    rise: float = 0.            # log of how far a mode grows on the way to where the expansion must hold
 
     def __len__(self):
         return 2*self.p+1
+
+
+def exponent(m, z):
+    """The log of |H_m(z)|, and of 1/|J_m(z)|, over those of low orders."""
+    return m*(math.acosh(m/z)-math.sqrt(1-(z/m)**2)) if z < m else 0.
 
 
 def order_for(k, radius, distance, tolerance):
@@ -35,9 +41,7 @@ def order_for(k, radius, distance, tolerance):
     # Beyond m ~ k*radius the modes decay at least as fast as (radius/distance)^(m - k*radius).
     while m < z+400:
         if m > z:
-            decay = (m*(math.acosh(m/z)-math.sqrt(1-(z/m)**2)) if z > 0 else np.inf)
-            grow = (m*(math.acosh(m/big)-math.sqrt(1-(big/m)**2)) if big < m else 0.)
-            if min(decay-grow, 1e9) > -math.log(tolerance) if z > 1e-8 else m*(-base) > -math.log(tolerance):
+            if (exponent(m, z)-exponent(m, big) if z > 1e-8 else -m*base) > -math.log(tolerance):
                 return m
         m += 1
     return m
@@ -100,6 +104,7 @@ class Expansions:
     """Orders, scales, leaf matrices and translations. ``media``: wavenumbers, by medium."""
     def __init__(self, tree, media, tolerance=TOLERANCE, quadrature=None):
         self.quadrature, self.tree, self.tolerance = quadrature, tree, tolerance
+        self.growth = max(10., .05*tolerance/2e-16)         # of the modes, up to which an FFT is accurate
         self.media = [complex(k) for k in media]
         used = np.isfinite(tree.reach)
         if quadrature is not None:
@@ -110,14 +115,26 @@ class Expansions:
         self.generators = {}
 
     def _states(self, wave):
-        """(test, source) -> cluster -> Expansion; a parent has every order of its children."""
-        tree, result = self.tree, ({}, {})
-        for k in self.clusters:
+        """(test, source) -> cluster -> Expansion.
+
+        A parent's modes are sums over those of its children, for every direction at once. A child
+        must therefore stand for the parent all around it, not only towards the partners: a term that
+        it leaves out is needed to cancel others, which the Hankel functions amplify. From the nearest
+        place where the parent must hold, the child is at least the shift between the centres closer.
+        It never needs more orders than the parent, whose disc is not smaller (``tree.center_of``).
+        """
+        tree, result, reach = self.tree, ({}, {}), self.tree.reach.copy()
+        for k in self.clusters[::-1]:           # parents precede children
             for side in (0, 1):
-                if np.isfinite(tree.reach[side, k]):
-                    p = order_for(wave, tree.disc[k], tree.reach[side, k], self.tolerance)
-                    p = max([p]+[result[side][c].p for c in (tree.left[k], tree.right[k]) if c in result[side]])
-                    result[side][k] = Expansion(tree.center[k], p, scale_of(wave, p, tree.disc[k]))
+                if not np.isfinite(reach[side, k]):
+                    continue
+                p, above = order_for(wave, tree.disc[k], reach[side, k], self.tolerance), result[side].get(tree.parent[k])
+                if above is not None:
+                    rest = reach[side, tree.parent[k]]-np.linalg.norm(tree.center[k]-above.center)
+                    needed = order_for(wave, tree.disc[k], rest, self.tolerance) if rest > tree.disc[k] else above.p
+                    p, reach[side, k] = max(p, min(needed, above.p)), min(reach[side, k], rest)
+                rise = exponent(p, max(reach[side, k], tree.disc[k])*abs(wave))
+                result[side][k] = Expansion(tree.center[k], p, scale_of(wave, p, tree.disc[k]), rise)
         return result
 
     def leaves(self, pool, stamp=lambda block: block):
@@ -168,7 +185,9 @@ class Expansions:
             p, parts = kept[k].p, []
             for c in children:
                 e = kept[c]
-                parts.append(Toeplitz(found[c], 2*e.p+1, 2*p+1, e.scale, 1/kept[k].scale, 2*e.p+1 >= FFT_MINIMUM).T)
+                # The rounding of an FFT is as large as that of the lowest modes, but the highest ones grow later.
+                spectral = 2*e.p+1 >= FFT_MINIMUM and kept[k].rise <= math.log(self.growth)
+                parts.append(Toeplitz(found[c], 2*e.p+1, 2*p+1, e.scale, 1/kept[k].scale, spectral).T)
             matrices[k] = stamp(Row(parts))
 
     def translations(self, i, kept, pairs):
@@ -176,7 +195,6 @@ class Expansions:
         tree, tests, sources = self.tree, *kept
         found = self._batch(i, 'far', {(a, b): (tree.center[a]-tree.center[b], tests[a].p+sources[b].p)
                                        for a, partners in pairs for b in partners}, hankel, 1, .25j)
-        limit = max(10., .05*self.tolerance/2e-16)
         result = []
         for a, partners in pairs:
             parts = []
@@ -184,7 +202,7 @@ class Expansions:
                 g, rows, cols = found[a, b], len(tests[a]), len(sources[b])
                 # The FFT spreads rounding of the largest coefficient over every mode; evanescent
                 # orders of nearby clusters make that unacceptable.
-                size = min(rows, cols) if max(abs(g[0]), abs(g[-1])) <= abs(g[len(g)//2])*limit else 0
+                size = min(rows, cols) if max(abs(g[0]), abs(g[-1])) <= abs(g[len(g)//2])*self.growth else 0
                 parts.append(Toeplitz(g, rows, cols, tests[a].scale, sources[b].scale, size >= FFT_MINIMUM, size >= SHARED_MINIMUM))
             result.append(Row(parts))
         return result

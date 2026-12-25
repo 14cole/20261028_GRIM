@@ -9,6 +9,7 @@ import time
 import numpy as np
 from scipy.sparse.linalg import LinearOperator
 
+from ghost_backend.execution.memory_budget import register
 from ghost_backend.execution.metrics import timed_stage
 from ghost_backend.fmm import libraries, passes
 from ghost_backend.fmm.forecast import Allowance
@@ -40,9 +41,10 @@ class FMMFactor:
 
     def __init__(self, operator, diagnostics=None, label='', evidence=None, checkpoint=None):
         from ghost_backend.compressed.runtime import checkpoint as usual
-        from ghost_backend.execution.memory_budget import register
+        self.arguments = dict(diagnostics=diagnostics, label=label, evidence=evidence, checkpoint=checkpoint)
         self.a, self.diagnostics, self.label = operator, diagnostics, label
         self.checkpoint, self.factor = checkpoint or usual, None
+        self.balance = None if diagnostics is None else diagnostics.get('condition_balance_blocks')
         register(self, 'factor')
         # The seal comes first: a comparison cannot vouch for data that has changed since.
         operator.seal.verify('before its inverse was built')
@@ -101,7 +103,7 @@ class FMMFactor:
     def _condition(self):
         """Equilibrated 1-norm condition, as for the other backends."""
         operator, row, column = self.a, self.row, self.column
-        starts = self.diagnostics.pop('condition_balance_blocks', None)
+        starts = self.balance
         if starts is not None:
             from ghost_backend.twod.formulations.combined_regions import _balance
             starts = np.asarray(starts, int)
@@ -120,12 +122,36 @@ class FMMFactor:
         norm = float(onenormest(wrap(lambda z: r*(self.a @ (c*z)), lambda z: c*self.a.adjoint(r*z))))
         solve = lambda b, adjoint: self._solve(b, CONDITION_PROBE_LIMIT, adjoint)[0]
         inverse = float(onenormest(wrap(lambda z: solve(z/r, False)/c, lambda z: solve(z/c, True)/r)))
+        self.diagnostics.pop('condition_balance_blocks', None)
         self.diagnostics.update(condition_est=norm*inverse, condition_label=self.label,
             condition_method='equilibrated_1norm_fmm_refined_inverse'+('' if starts is None else '_block_balanced'))
 
+    def solve(self, rhs):
+        try:
+            return self._checked(rhs)
+        except np.linalg.LinAlgError as error:
+            if self.a.replacement is None:
+                raise
+            reason = '{}: {}'.format(type(error).__name__, error)
+        # Outside the handler, so that the error no longer holds what the solve used.
+        self._hand_over(reason)
+        return self.solve(rhs)
+
+    def _hand_over(self, reason):
+        """Become the factor of Compressed's own operator. Batches released before passed every check."""
+        operator, arguments, event = self.a, self.arguments, self.event
+        if self.balance is not None:
+            arguments['diagnostics']['condition_balance_blocks'] = self.balance
+        if arguments['evidence'] is not None and not event['rhs_batches']:
+            arguments['evidence'][:] = [e for e in arguments['evidence'] if e is not event]
+        self.__dict__ = {}
+        own = _own(operator, reason, **arguments)
+        self.__class__, self.__dict__ = type(own), own.__dict__
+        register(self, 'factor')
+
     @timed_stage('linear_solve')
     @_with_one_team
-    def solve(self, rhs):
+    def _checked(self, rhs):
         import ghost_backend.twod.solver as rcs
         b = np.asarray(rhs, complex); vector = b.ndim == 1
         if vector:
@@ -178,6 +204,11 @@ def factored(operator, *arguments, **options):
             raise
         reason = '{}: {}'.format(type(error).__name__, error)
     # Outside the handler, so that the error no longer holds the unfinished inverse.
+    return _own(operator, reason, *arguments, **options)
+
+
+def _own(operator, reason, *arguments, **options):
+    """The factor of Compressed's own operator for the same system, in place of the FMM's, which is freed."""
     from ghost_backend.compressed.factor import CompressedFactor
     replacement = operator.replacement
     operator.__dict__ = {name: getattr(operator, name) for name in ('n', 'coordinates')}    # the caller keeps the operator
