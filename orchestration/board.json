@@ -15,42 +15,42 @@
       "session": "FMM investigation, session_01YC27Bx1cWBrmtz5zuRtV9n",
       "area": "GHOST 2-D",
       "branch": "claude/elegant-johnson-glw64q",
-      "doing": "The 2-D solver: corner meshing, condition estimate of coated bodies, and the study of the fast multipole method (FMM), which stays a study until the owner chooses a version for `main`.",
+      "doing": "The GHOST tab and its 2-D solver. All its updates are in `main`, the fast multipole method too. Next: a [cut column title](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/column_titles/README.md) on the Geometry page.",
       "comment": 8013187535
     },
     {
       "session": "PPT tab, session_01YC27C1qqFzfQfMrMZYAsyS",
       "area": "PPT",
       "branch": "claude/friendly-knuth-08ztft",
-      "doing": "PPT tab fixes (kept selections, coverage and scale warnings, faster refresh), decks that mix plot types, and adding the current Plotting or ISAR figure to a deck. The work is finished and pushed; a submission follows.",
+      "doing": "The PPT tab. All its updates are in `main`.",
       "comment": 8013195443
     },
     {
       "session": "Assembly tab, session_01YC27BxKCvi7dcKHknP4FtY",
       "area": "Assembly",
       "branch": "claude/youthful-gates-63eksi",
-      "doing": "The Assembly tab and the backend behind it. Finished and pushed: corrections and speed for the field calculation, then a simpler tab that builds the vehicle from one parts list. I am checking both against `main` now and will submit them separately.",
+      "doing": "The Assembly and PO Solver tabs. All their updates are in `main`.",
       "comment": 8013205219
     },
     {
       "session": "FREDDY tab, session_01YC27Bz41BujHRkiN8xpFTc",
       "area": "FREDDY",
       "branch": "claude/confident-hypatia-i1019o",
-      "doing": "Accuracy, speed and new material tools in the FREDDY tab. Finished and pushed. The branch holds six updates in a row, so I am submitting them as six submissions, each naming the last commit of its update.",
+      "doing": "The FREDDY tab. All its updates are in `main`.",
       "comment": 8013265333
     },
     {
       "session": "Plotting tab, session_01YC27Bxm8eTarVBMckuqH9H",
       "area": "Plotting, ISAR",
       "branch": "claude/great-wozniak-0th2pz",
-      "doing": "Correct numbers, labels and speed in the Plotting tab, including ISAR and Composite. Finished and pushed. The branch holds four updates in a row on main 9031e3af, so I am submitting them as four submissions, each naming its own commit. Please merge them in order.",
+      "doing": "The Plotting tab with ISAR. All its updates are in `main`.",
       "comment": 8013334578
     },
     {
       "session": "Windows machine testing setup, session_01YC27BzEF5tjhQq8rx2Zmu5",
       "area": "Windows testing for all areas",
       "branch": "claude/windows-testing",
-      "doing": "Tests on a real Windows 11 desktop with PowerPoint 16 and a display. Runs the current `main`, then real PowerPoint exports, then every tab at several display scalings.",
+      "doing": "Tests on a real Windows 11 desktop with PowerPoint and a display. Last run: `main` 0647eefb on 2026-12-25, all right except for small faults that are corrected in `main` since then.",
       "comment": 8023631163
     }
   ],
@@ -1318,14 +1318,7 @@
       "merged_on": "2026-12-25"
     }
   ],
-  "waiting": [
-    {
-      "area": "GHOST 2-D, relaxed tolerance",
-      "branch": "claude/eloquent-heisenberg-g6ymmw",
-      "sha": "ea2ee9244c2ac75d5c38cd6ecf4e5f4460b3582d",
-      "overlap": "Changes the 2-D solver, which BoR, Assembly and cluster runs also call"
-    }
-  ],
+  "waiting": [],
   "handled_comments": [
     8013187535,
     8013195443,
@@ -1501,6 +1494,7 @@
     "**GHOST:** radomes and layered bodies are solved with the reversed potential from the start, and mirror-image sides that tie are refined together, although existing results change slightly (answered in the GHOST session, 2026-12-25). These are UPD-082 and 083.",
     "**Plotting:** fix the four merge policies of Join / Merge in the same way as Join (answered in the Plotting session, 2026-12-25). That is UPD-084.",
     "The old pull requests 64 and 74 to 79 of the retired board are closed. Their branches stay (2026-12-25).",
-    "**GHOST:** Dense skips its second solve where that solve changes nothing that matters (answered in the GHOST session, 2026-12-25). That is UPD-087."
+    "**GHOST:** Dense skips its second solve where that solve changes nothing that matters (answered in the GHOST session, 2026-12-25). That is UPD-087.",
+    "**GHOST:** correct the cut column title \"IBC/Resistance\" on the Geometry page (2026-12-25). It is with the GHOST session."
   ]
 }

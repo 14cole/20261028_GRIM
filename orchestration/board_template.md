@@ -17,13 +17,7 @@ Last updated {{UPDATED}}.
 
 {{ENROLLED}}
 
-## On branches, not submitted yet
-
-Listed so overlaps are visible early. None of this has been reviewed.
-
-{{WAITING}}
-
----
+{{WAITING}}---
 
 ## How to enroll
 

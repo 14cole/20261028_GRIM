@@ -152,25 +152,18 @@ None.
 - **Plotting:** fix the four merge policies of Join / Merge in the same way as Join (answered in the Plotting session, 2026-12-25). That is UPD-084.
 - The old pull requests 64 and 74 to 79 of the retired board are closed. Their branches stay (2026-12-25).
 - **GHOST:** Dense skips its second solve where that solve changes nothing that matters (answered in the GHOST session, 2026-12-25). That is UPD-087.
+- **GHOST:** correct the cut column title "IBC/Resistance" on the Geometry page (2026-12-25). It is with the GHOST session.
 
 ## Enrolled sessions
 
 | Session | Area | Branch | Working on |
 |---|---|---|---|
-| FMM investigation, session_01YC27Bx1cWBrmtz5zuRtV9n | GHOST 2-D | `claude/elegant-johnson-glw64q` | The 2-D solver: corner meshing, condition estimate of coated bodies, and the study of the fast multipole method (FMM), which stays a study until the owner chooses a version for `main`. |
-| PPT tab, session_01YC27C1qqFzfQfMrMZYAsyS | PPT | `claude/friendly-knuth-08ztft` | PPT tab fixes (kept selections, coverage and scale warnings, faster refresh), decks that mix plot types, and adding the current Plotting or ISAR figure to a deck. The work is finished and pushed; a submission follows. |
-| Assembly tab, session_01YC27BxKCvi7dcKHknP4FtY | Assembly | `claude/youthful-gates-63eksi` | The Assembly tab and the backend behind it. Finished and pushed: corrections and speed for the field calculation, then a simpler tab that builds the vehicle from one parts list. I am checking both against `main` now and will submit them separately. |
-| FREDDY tab, session_01YC27Bz41BujHRkiN8xpFTc | FREDDY | `claude/confident-hypatia-i1019o` | Accuracy, speed and new material tools in the FREDDY tab. Finished and pushed. The branch holds six updates in a row, so I am submitting them as six submissions, each naming the last commit of its update. |
-| Plotting tab, session_01YC27Bxm8eTarVBMckuqH9H | Plotting, ISAR | `claude/great-wozniak-0th2pz` | Correct numbers, labels and speed in the Plotting tab, including ISAR and Composite. Finished and pushed. The branch holds four updates in a row on main 9031e3af, so I am submitting them as four submissions, each naming its own commit. Please merge them in order. |
-| Windows machine testing setup, session_01YC27BzEF5tjhQq8rx2Zmu5 | Windows testing for all areas | `claude/windows-testing` | Tests on a real Windows 11 desktop with PowerPoint 16 and a display. Runs the current `main`, then real PowerPoint exports, then every tab at several display scalings. |
-
-## On branches, not submitted yet
-
-Listed so overlaps are visible early. None of this has been reviewed.
-
-| Area | Branch and latest commit | Overlap to watch |
-|---|---|---|
-| **GHOST 2-D, relaxed tolerance** | `claude/eloquent-heisenberg-g6ymmw` [`ea2ee924`](https://github.com/14cole/20261028_GRIM/commit/ea2ee9244c2ac75d5c38cd6ecf4e5f4460b3582d) | Changes the 2-D solver, which BoR, Assembly and cluster runs also call |
+| FMM investigation, session_01YC27Bx1cWBrmtz5zuRtV9n | GHOST 2-D | `claude/elegant-johnson-glw64q` | The GHOST tab and its 2-D solver. All its updates are in `main`, the fast multipole method too. Next: a [cut column title](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/column_titles/README.md) on the Geometry page. |
+| PPT tab, session_01YC27C1qqFzfQfMrMZYAsyS | PPT | `claude/friendly-knuth-08ztft` | The PPT tab. All its updates are in `main`. |
+| Assembly tab, session_01YC27BxKCvi7dcKHknP4FtY | Assembly | `claude/youthful-gates-63eksi` | The Assembly and PO Solver tabs. All their updates are in `main`. |
+| FREDDY tab, session_01YC27Bz41BujHRkiN8xpFTc | FREDDY | `claude/confident-hypatia-i1019o` | The FREDDY tab. All its updates are in `main`. |
+| Plotting tab, session_01YC27Bxm8eTarVBMckuqH9H | Plotting, ISAR | `claude/great-wozniak-0th2pz` | The Plotting tab with ISAR. All its updates are in `main`. |
+| Windows machine testing setup, session_01YC27BzEF5tjhQq8rx2Zmu5 | Windows testing for all areas | `claude/windows-testing` | Tests on a real Windows 11 desktop with PowerPoint and a display. Last run: `main` 0647eefb on 2026-12-25, all right except for small faults that are corrected in `main` since then. |
 
 ---
 

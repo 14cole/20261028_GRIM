@@ -79,7 +79,7 @@ def render(state):
         'SUBMISSIONS': subs or 'None in progress.',
         'MERGED': ('## Merged\n\n' + done + '\n\n') if done else '',
         'ENROLLED': enrolled or 'Nobody yet.',
-        'WAITING': seen or 'None.',
+        'WAITING': ('## On branches, not submitted yet\n\nListed so overlaps are visible early. None of this has been reviewed.\n\n' + seen + '\n\n') if seen else '',
         'SESSION': state['orchestrator'],
         'ISSUE': str(state['issue'] or 'NUMBER'),
         'REPO': state['repo'],
