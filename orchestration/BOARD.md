@@ -20,7 +20,7 @@ What you will notice:
 - When a dialog closes while a file loads. The cause is PySide6 6.12.0, the library for the windows, and the remedy is version 6.11.1 ([cause and tests](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/crash_in_background/README.md)).
 - When the window goes to a monitor with another scaling after the FREDDY tab was opened ([cause and tests](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/two_monitors/README.md)).
 
-Last updated 2026-12-25 16:39 UTC.
+Last updated 2026-12-25 19:17 UTC.
 
 ## Submissions
 
