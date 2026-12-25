@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import numpy as np
 from PySide6.QtWidgets import QButtonGroup, QCheckBox, QComboBox, QDialog, QDialogButtonBox, QDoubleSpinBox, QGridLayout, QGroupBox, QHBoxLayout, QLabel, QPlainTextEdit, QRadioButton, QSpinBox, QVBoxLayout
+from GRIM_Backend.datasets.cross_pol import left_out_channels
 from GRIM_Backend.datasets.grid import RcsGrid
 
 
@@ -954,6 +955,9 @@ class SupportReferenceDifferenceDialog(QDialog):
                             "basis are compatible. Full finite-phase sample QA will "
                             "run in the background before subtraction."
                         )
+                    left_out = left_out_channels((target, support), ("target + support", "support-only"))
+                    if left_out:
+                        message = f"Left out {left_out}. {message}"
         self.compatibility_label.setText(message)
         ok = self.buttons.button(QDialogButtonBox.Ok)
         ok.setEnabled(valid)

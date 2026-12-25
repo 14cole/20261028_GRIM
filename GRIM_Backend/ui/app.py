@@ -66,7 +66,7 @@ from GRIM_Backend.ui.dataset_actions import (
     DATASET_ID_ROLE,
     DATASET_PATH_ROLE,
     DatasetOpsMixin,
-    _cross_pol_note,
+    _combination_note,
 )
 from GRIM_Backend.plotting.actions import PlotOpsMixin
 from GRIM_Backend.reports.figure_capture import PlotFigureSource
@@ -601,7 +601,8 @@ class GrimCutWindow(PlotWorkspaceMixin, DatasetOpsMixin, PlotOpsMixin, QMainWind
         operation_tooltips = {
             "btn_coherent_add": (
                 "Add complex fields as supplied, in the displayed operand order. "
-                "Axes and units must match. Convention differences are advisory; "
+                "Angles, frequencies and units must match; a channel that only some "
+                "datasets have is left out. Convention differences are advisory; "
                 "check that the datasets share a suitable phase reference."
             ),
             "btn_coherent_sub": (
@@ -2295,7 +2296,7 @@ class GrimCutWindow(PlotWorkspaceMixin, DatasetOpsMixin, PlotOpsMixin, QMainWind
             return
         history = "Assembly Coherent +: " + ", ".join(name_list)
         self._add_dataset_row(result, branch_name, history, file_name="")
-        note = _cross_pol_note(datasets)
+        note = _combination_note(datasets)
         self.status.showMessage(f"Assembly coherent sum created: {branch_name}{skip_msg}{'.' if note else ''}{note}")
 
     def _on_platform_built(self, name: str, grid, history: str) -> None:
