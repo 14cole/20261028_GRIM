@@ -95,6 +95,7 @@ def report():
 
 
 out = tempfile.mkdtemp()
+os.environ['RANDOM_USE_INSIDE'] = os.path.join(out, 'actions.txt')              # stay in this process
 sys.argv = ['random_use.py', tree, out, seed, seconds, *tab]
 text = (CHECKS / 'random_use.py').read_text(encoding='utf-8')
 assert text.count('def settle(rounds=6):\n') == 1 and text.count('leave(1 if found else 0)') == 1

@@ -1,8 +1,8 @@
 """UPD-083: sides that tie are refined together. Do all solvers now agree on symmetric bodies, is the field symmetric, and is it as right as before?
 
-    symmetric.py CHECKOUT OLD_CHECKOUT [COUNT] [SEED] [PROCESSES]
+    symmetric.py CHECKOUT OLD_CHECKOUT [COUNT] [SEED] [PROCESSES] [SCALE]
 
-Bodies drawn by lot, 1 to 5 wavelengths: polygons with one, two or many mirror lines, two equal bodies side by side, ducts, plates, in metal, with an impedance,
+Bodies drawn by lot, 1 to 5 wavelengths (times SCALE): polygons with one, two or many mirror lines, two equal bodies side by side, ducts, plates, in metal, with an impedance,
 of dielectric, coated, as a radome with metal inside, as an open resistive sheet; and as a control bodies without any symmetry. Solved as the app does with
 Dense by both checkouts, by the new one also with Compressed, with and without the fast multipole method. The truth: cubic elements on a finer mesh.
 """
@@ -55,12 +55,12 @@ def outline(kind, rng, size):
     return clockwise(np.stack([np.cos(t), np.sin(t)], 1) * size * rng.uniform(.6, 1., len(t))[:, None]), '', 'no symmetry'
 
 
-def bodies(count, seed):
+def bodies(count, seed, scale=1.):
     rng, found = np.random.default_rng(seed), []
     kinds, materials = ['many', 'two lines', 'one line', 'duct', 'none'], ['metal', 'impedance', 'dielectric', 'coated', 'radome', 'sheet', 'two']
     for i in range(count):
         kind, made = kinds[i % 5], materials[int(rng.integers(7)) if i % 5 != 3 else int(rng.choice([0, 1]))]
-        size = C0 / 10 * rng.uniform(.6, 2.6 if made in ('metal', 'impedance', 'sheet') else 1.6)
+        size = scale * C0 / 10 * rng.uniform(.6, 2.6 if made in ('metal', 'impedance', 'sheet') else 1.6)
         points, lines, note = outline(kind, rng, size)
         material, scaled = '', lambda by: closed(np.asarray(points) * by)
         if made == 'metal':
@@ -88,7 +88,7 @@ def drawing(one):
     if one['material'] == 'IBC':                                 # a surface impedance, or a resistive sheet
         lines = ['Title: t']
         for i, (kind, points) in enumerate(one['parts']):
-            lines += [f'Segment: s{i} {len(points) - 1}', 'properties: ' + kind]
+            lines += [f'Segment: s{i} {kind[0]}', 'properties: ' + kind]
             lines += ['{:.15g} {:.15g} {:.15g} {:.15g}'.format(*a, *b) for a, b in zip(points, points[1:])]
         return '\n'.join(lines + ['IBCS_Resistances:', '1 constant 150.0 60.0 0 0', 'Dielectrics:', ''])
     return text([(k, [tuple(p) for p in points]) for k, points in one['parts']], one['material'])
@@ -134,7 +134,7 @@ def worker(what):
 def main():
     new, old = (os.path.abspath(a) for a in sys.argv[1:3])
     count, seed, processes = (int(sys.argv[k]) if len(sys.argv) > k else standard for k, standard in ((3, 50), (4, 31), (5, 4)))
-    jobs, begun, found, bad, look = bodies(count, seed), time.time(), {}, 0, []
+    jobs, begun, found, bad, look = bodies(count, seed, float(sys.argv[6]) if len(sys.argv) > 6 else 1.), time.time(), {}, 0, []
     waiting = [(what, tree, jobs[k::processes]) for what, tree in (('new', new), ('old', old), ('compressed', new), ('fmm', new), ('truth', new)) for k in range(processes)]
     running = []
     while waiting or running:
