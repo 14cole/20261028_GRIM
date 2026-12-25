@@ -1417,6 +1417,8 @@ The minimum-density setting requires at least four panels per wavelength. With t
 
 BoR uses graded polar quadrature for self, adjacent and junction element pairs. Each solve checks a sample of these pairs against a finer quadrature. The near-quadrature record separates sharp-pair and touching-pair checks. An included meridian angle below 0.25 degrees or an interior generatrix node on the axis is refused.
 
+Close pairs that do not touch are integrated with twice the points until their blocks change by less than 2e-5. The principal-value blocks (MFIE, impedance and dielectric cross terms) of two elements on one flat face are exactly zero and are not integrated. On a face that is almost flat these blocks are small, and on any straight face one of their four components is zero, so that only rounding is left. A component is therefore measured against at least 1e-8 of the usual size of such a block, or more where the rounding of the coordinates reaches further.
+
 ## BoR material interfaces: weighted region equations
 
 Each material interface combines the electric and magnetic boundary equations of its two neighboring regions. With equal weights the discrete equations on a coarse lossless interface can nearly cancel at isolated frequencies. GHOST uses unit-modulus regional weights to stabilize the discrete system. It sets `c_R = exp(-j*15 deg * rank_R)`, ranks regions by `Re(eps_r*mu_r)`, and normalizes the exterior weight to one. Both equations of each region share its weight. Equal-ranked material properties retain equal weights.
