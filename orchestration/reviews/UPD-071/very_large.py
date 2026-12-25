@@ -39,11 +39,20 @@ def turned(segments, degrees):
 
 def buffers_for_blas(threads=6):
     """OpenBLAS asks for a buffer of 32 MiB per thread and asks forever if there is none. That would stop any solver, so it gets them beforehand."""
+    import ctypes as ct
     from concurrent.futures import ThreadPoolExecutor
-    from scipy.linalg.blas import zgemm
-    together, block = threading.Barrier(threads), np.ones((700, 700), complex)
+    from ghost_backend.fmm import libraries
+    n, one_, none, together = ct.c_int(900), np.ones(1, complex), np.zeros(1, complex), threading.Barrier(threads)
+    i, z, a = ct.byref(n), one_.ctypes.data, np.ones((900, 900), complex)
+    multiply = ct.CFUNCTYPE(None, *([ct.c_void_p] * 13))(getattr(libraries.blas('zgemm'), 'value', libraries.blas('zgemm')))
+
+    def call(_):
+        c = np.zeros((900, 900), complex)
+        together.wait()
+        multiply(b'N', b'N', i, i, i, z, a.ctypes.data, i, a.ctypes.data, i, none.ctypes.data, c.ctypes.data, i)       # through its pointer, so without Python's lock
+        return a @ c
     with ThreadPoolExecutor(threads) as pool:
-        list(pool.map(lambda _: (together.wait(), zgemm(1., block, block), block @ block), range(threads)))
+        list(pool.map(call, range(threads)))
 
 
 def one(tree, name, scale, degrees, order, more):

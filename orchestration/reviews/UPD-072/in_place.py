@@ -8,8 +8,8 @@ Makes real environments beside each other in a temporary folder and installs int
   updated   the old version, then the new one over it, as `pip install -r requirements.txt` does
   repaired  the updated one after `pip install --force-reinstall --no-deps` of the package that lost the files
   removed   the old version, then its packages taken out, then the new one
-For each it says whether PySide6/__init__.py is there, whether QtWidgets loads, and how many references to None
-1000 calls of setText lose. Downloads about 250 MB per version once (pip keeps them), and needs 1.5 GB for a while.
+For each it says whether PySide6/__init__.py is there, whether QtWidgets and the version load, as Matplotlib needs them,
+and how many references to None 1000 calls of setText lose. Downloads about 250 MB per version once (pip keeps them), and needs 1.5 GB for a while.
 """
 import pathlib, platform, shutil, subprocess, sys, tempfile, time
 
@@ -21,7 +21,7 @@ os.environ.setdefault('QT_QPA_PLATFORM', 'offscreen')
 folder = next(p for p in map(pathlib.Path, site.getsitepackages()) if (p / 'PySide6').is_dir()) / 'PySide6'
 there = (folder / '__init__.py').is_file()
 try:
-    from PySide6 import QtCore, QtWidgets
+    from PySide6 import QtCore, QtWidgets, __version__        # Matplotlib asks for the version too
     app = QtWidgets.QApplication([])
     label = QtWidgets.QLabel()
     label.setText('x')

@@ -80,19 +80,22 @@ def coatings(folder, letters):
 
 
 def run(folder, blocks, azimuths, elevations, rng):
-    """The body file: complex amplitude over (azimuth, elevation) for VV and HH, and what is recorded."""
+    """The body file: complex amplitude over (azimuth, elevation) for VV and HH, and what is recorded. The azimuths count from +y, the nose."""
+    from ghost_backend.assembly import mesh_estimate
     from ghost_backend.assembly.mesh_estimate import estimate_body_from_mesh
+    looks = (np.asarray(azimuths, float) + getattr(mesh_estimate, 'NOSE_AZIMUTH_DEG', 0.)) % 360        # since UPD-070 the solver counts from +x
+    order = np.argsort(looks)
     unit = str(rng.choice(list(UNITS)))
     label = write_exodus(folder / 'body.exo', [(name, [np.asarray(e) / UNITS[unit] for e in elements]) for name, elements in blocks], rng)
     files = coatings(folder, {name[0] for name in label.values()})
-    done = estimate_body_from_mesh(str(folder / 'body.exo'), units=unit, output_grim=str(folder / 'body.grim'), frequencies_ghz=[F], azimuths_deg=azimuths,
+    done = estimate_body_from_mesh(str(folder / 'body.exo'), units=unit, output_grim=str(folder / 'body.grim'), frequencies_ghz=[F], azimuths_deg=looks[order],
                                    elevations_deg=elevations, block_coatings={name: files[was[0]] for name, was in label.items()})
     from GRIM_Backend.datasets.grid import RcsGrid
     grid = RcsGrid.load(done['output'])
     field, names = grid.rcs / math.sqrt(4 * math.pi), [str(each) for each in grid.polarizations]
     with np.load(done['output'], allow_pickle=False) as data:
         record = json.loads(str(data['component_provenance_json']))
-    return field[:, :, 0, [names.index('VV'), names.index('HH')]], record, unit
+    return field[:, :, 0, [names.index('VV'), names.index('HH')]][np.argsort(order)], record, unit
 
 
 def drawn(number, seed):
