@@ -2,22 +2,31 @@
  "suite": {
   "include": [
    {
-    "version": "UPD-087",
+    "version": "UPD-087,UPD-088",
     "part": "tests"
    },
    {
-    "version": "UPD-087",
+    "version": "UPD-087,UPD-088",
     "part": "probes"
    }
   ]
  },
  "ghost": {
-  "version": [
-   "UPD-087"
-  ]
- },
- "random": {
   "version": []
  },
- "scripts": []
+ "random": {
+  "version": [
+   "UPD-087,UPD-088"
+  ],
+  "seed": [
+   881,
+   882
+  ]
+ },
+ "scripts": [
+  {
+   "version": "UPD-088",
+   "script": "toolbar_icons/look.py"
+  }
+ ]
 }

@@ -1272,6 +1272,18 @@
       "next": "Tests on Linux and Windows are running",
       "comment": 8076024798,
       "base": "0647eefb5d40ff4eb923150fca8be23fbe89d9ae"
+    },
+    {
+      "id": "UPD-088",
+      "area": "GHOST 2-D",
+      "session": "FMM investigation, session_01YC27Bx1cWBrmtz5zuRtV9n",
+      "title": "Tool icons above plots can be seen on dark themes",
+      "branch": "claude/elegant-johnson-glw64q",
+      "sha": "32a2eaec0a557cfc9f6daa0246139e6e5d066898",
+      "state": "In review",
+      "next": "Tests on Windows are running",
+      "comment": 8076271029,
+      "base": "0647eefb5d40ff4eb923150fca8be23fbe89d9ae"
     }
   ],
   "waiting": [
@@ -1425,7 +1437,8 @@
     8074425851,
     8074467315,
     8076024798,
-    8076038364
+    8076038364,
+    8076271029
   ],
   "owner_decisions": [
     "UPD-002: FREDDY refuses oblique TE through a magnetic directional layer and explains why (2026-12-23).",
