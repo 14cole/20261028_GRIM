@@ -1,13 +1,6 @@
 {
  "suite": {
-  "include": [
-   {
-    "version": "UPD-084,UPD-078",
-    "part": "tests",
-    "only": "test_twod_fmm",
-    "limit": 2000
-   }
-  ]
+  "include": []
  },
  "ghost": {
   "version": []
@@ -18,8 +11,12 @@
  },
  "scripts": [
   {
-   "version": "UPD-084,UPD-078",
-   "script": "UPD-078/on_windows_again.py"
+   "version": "main",
+   "script": "two_monitors/two_monitors.py"
+  },
+  {
+   "version": "main+crash_in_background/tried_pyside.diff",
+   "script": "two_monitors/two_monitors.py"
   }
  ]
 }

@@ -19,4 +19,4 @@ Join can also merge files that differ where they overlap: the first file wins, t
 | The commit read, with every caller | Sound |
 | `merge_policies.py`: 2 to 4 files with sweeps drawn by lot (a turn, closed, a sector, with holes, longer than a turn), some samples missing, against the definition of a direction and of each policy | 23,000 cases right, 8,000 of them on Windows. Without the update 339 of 400 wrong |
 | `buttons.py`: the four policies by their button in the window, with a SENTRi file and a PO result of a known field, saved and loaded | Right on Linux and Windows. Without the update all four wrong |
-| The full tests, together with UPD-075 to 083 | Linux 80 of 80 files, with 7 new tests. None of 2,330 recorded results changes. Windows: see below |
+| The full tests, together with UPD-075 to 083 | Linux 80 of 80 files, with 7 new tests. None of 2,330 recorded results changes. Windows 65 of 66 files, all 14 probes, and 16,100 random actions without an error. The last test file is one of the PO Solver tab, where a test of `main` ran out of its 30 seconds on a crowded machine. It passed in the next run |
