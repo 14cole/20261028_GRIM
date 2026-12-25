@@ -2,7 +2,7 @@
 
     ../UPD-024_to_028/run.sh CHECKOUT ../UPD-073/tab_window.py [sizes,answers [FOLDER FOR PICTURES]]
 
-sizes:   at six window sizes and in ten states it looks for widgets that lie over each other, texts that are cut off, a list of runs too low for one run,
+sizes:   at six window sizes, the smallest one, and in ten states it looks for widgets that lie over each other, texts that are cut off, a list of runs too low for one run,
          and texts of the plot and of the ring that reach out of their picture.
 answers: how long the window stands still while a mesh of 330,000 triangles is read, shown and solved, with runs that wait, while the pointer moves over
          the plot of five runs with 3,601 looks each, while another tab is used, and when another theme is chosen.
@@ -29,11 +29,11 @@ from tests.test_assembly_surface_files import write_exodus
 parts = sys.argv[1].split(',') if len(sys.argv) > 1 else ['sizes', 'answers']
 pictures = Path(sys.argv[2]) if len(sys.argv) > 2 else None
 wrong, stderr = [], io.StringIO()
-SIZES = [(1920, 1010), (1550, 900), (1366, 700), (1280, 673), (1280, 600), (1550, 900)]
+SIZES = [(1920, 1010), (1550, 900), (1366, 700), (1280, 673), (1280, 650), (1550, 900)]
 if QApplication.platformName() == 'windows':
     screen = QApplication.primaryScreen().availableGeometry()
     print(f'screen {screen.width()} x {screen.height()}, scale {QApplication.primaryScreen().devicePixelRatio()}, font {QApplication.font().family()} {QApplication.font().pointSize()}')
-    SIZES = [size for size in SIZES if size[0] <= screen.width() and size[1] + 35 <= screen.height()] or [(1280, 600)]
+    SIZES = [size for size in SIZES if size[0] <= screen.width() and size[1] + 35 <= screen.height()] or [(1280, 650)]
 
 
 def say(right, text):
@@ -122,7 +122,8 @@ def drawn_texts(chart):
     return found
 
 
-def look(where, size):
+def look(where, size, spare=1):
+    """In the smallest window the entries' scroll bar may hide a few pixels, ``spare``, of what stands at the edge."""
     if (window.width(), window.height()) != size:
         wrong.append(f'{where}: the window is {window.width()} x {window.height()}')
     widgets = [w for w in page.findChildren(QWidget) if isinstance(w, (QAbstractButton, QComboBox, QLabel, QLineEdit, QTableWidget)) and shown(w) and w.window() is window and (isinstance(w, QTableWidget) or not of_the_table(w))]
@@ -137,13 +138,18 @@ def look(where, size):
             wrong.append(f'{where}: a text is cut off, {w.height()} of {w.heightForWidth(w.width())} pixels: {w.text()[:50]!r}')
         elif isinstance(w, QLabel) and w.text() and not w.wordWrap() and w is not page.plot.readout and w.sizeHint().width() > w.width() + 1:
             wrong.append(f'{where}: a label is cut off, {w.width()} of {w.sizeHint().width()} pixels: {w.text()[:50]!r}')
-        elif isinstance(w, QAbstractButton) and w.text() and w.minimumSizeHint().width() > w.width() + 1:
+        elif isinstance(w, QAbstractButton) and w.text() and w.minimumSizeHint().width() > w.width() + spare:
             wrong.append(f'{where}: a button is cut off, {w.width()} of {w.minimumSizeHint().width()} pixels: {w.text()[:50]!r}')
         elif not isinstance(w, QLabel) and seen(w).isValid() and not place(window.centralWidget()).adjusted(-2, -2, 2, 2).contains(seen(w)):
             wrong.append(f'{where}: {type(w).__name__} reaches out of the window')
     for area in page.findChildren(QScrollArea):
-        if shown(area) and area.widget().width() > area.viewport().width() + 1:
+        if shown(area) and area.widget().width() > area.viewport().width() + 1 and spare == 1:
             wrong.append(f'{where}: the entries are wider than their place, {area.widget().width()} of {area.viewport().width()} pixels')
+        if shown(area):
+            for w in area.widget().findChildren(QWidget):
+                right = w.mapTo(area.widget(), QPoint(w.width(), 0)).x() - area.horizontalScrollBar().value()
+                if isinstance(w, (QAbstractButton, QComboBox, QLineEdit)) and shown(w) and not of_the_table(w) and right > area.viewport().width() + spare:
+                    wrong.append(f'{where}: {type(w).__name__} {(w.currentText() if isinstance(w, QComboBox) else w.text())[:26]!r} of the entries is cut off on the right by {right - area.viewport().width()} pixels')
         if shown(area) and area.viewport().height() < 150:
             wrong.append(f'{where}: only {area.viewport().height()} pixels for the entries')
     table = page.runs.table
@@ -153,7 +159,7 @@ def look(where, size):
         if not shown(chart):
             continue
         whole = place(chart)
-        if seen(chart).height() < whole.height() - 1 or seen(chart).width() < whole.width() - 1:
+        if seen(chart).height() < whole.height() - spare or seen(chart).width() < whole.width() - spare:
             wrong.append(f'{where}: {name} is cut off, {seen(chart).width()} x {seen(chart).height()} of {whole.width()} x {whole.height()} pixels')
         for text, left, right, high, low in drawn_texts(chart):
             out = max(-left, right - whole.width(), -high, low - whole.height())
@@ -170,7 +176,12 @@ def all_sizes(state):
         if pictures and number < 5:
             pictures.mkdir(exist_ok=True)
             window.grab().save(str(pictures / f"{state.replace(' ', '_')}_{size[0]}x{size[1]}.png"))
-    print(f"{'right' if len(wrong) == known else 'WRONG'} {state}: at {len(SIZES)} sizes" + ''.join(f'\n      {text}' for text in wrong[known:known + 8]), flush=True)
+    window.resize(1, 1); settle(window, .15)                            # as small as it gets
+    smallest = window.width(), window.height()
+    look(f'{state}, smallest window {smallest[0]} x {smallest[1]}', smallest, spare=5)
+    if pictures:
+        window.grab().save(str(pictures / f"{state.replace(' ', '_')}_smallest.png"))
+    print(f"{'right' if len(wrong) == known else 'WRONG'} {state}: at {len(SIZES)} sizes and the smallest, {smallest[0]} x {smallest[1]}" + ''.join(f'\n      {text}' for text in wrong[known:known + 8]), flush=True)
 
 
 def error():

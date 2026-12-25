@@ -1,15 +1,17 @@
 """Use the whole application at random and report every error that reaches the user or the console.
 
-    python random_use.py CHECKOUT OUT [SEED] [SECONDS]
+    python random_use.py CHECKOUT OUT [SEED] [SECONDS] [TAB]
 
 Buttons, lists, combo boxes, number fields, menus, plots and dialogs of every tab, with small real files. Errors
 are grouped by the line of GRIM that raised them, each with the last actions before it. An error that appears
 here need not come from a submitted update, so run the same on main as well. Not part of run.py, because two runs
-never do the same: jobs end at different moments.
+never do the same: jobs end at different moments. With TAB, such as "PO Solver", it stays on this tab.
 """
 import collections
+import fnmatch
 import os
 import random
+import re
 import sys
 import time
 import traceback
@@ -22,6 +24,7 @@ from probe_kit import Probe, leave, point_targets
 
 seed = int(sys.argv[3]) if len(sys.argv) > 3 else 1
 seconds = float(sys.argv[4]) if len(sys.argv) > 4 else 60.
+only = sys.argv[5] if len(sys.argv) > 5 else ''
 rng = random.Random(seed)
 p = Probe(f'random_{seed}', paths=('tools/GHOST',), limit=seconds * 2 + 90)
 w = p.window()
@@ -51,7 +54,24 @@ def files():
     (p.work / 'broken.grim').write_bytes(b'not a dataset')
     (p.work / 'table.csv').write_text('frequency_ghz,er_real,er_imag,mu_real,mu_imag\n8,4,-0.1,1,0\n12,4,-0.2,1,0\n', encoding='utf-8')
     (p.work / 'points.csv').write_text('name,x,y,z\nA,0.1,0,0\nB,0,0.1,0\n', encoding='utf-8')
-    return made + [p.work / name for name in ('power only.grim', 'broken.grim', 'table.csv', 'points.csv')]
+    return made + [p.work / name for name in ('power only.grim', 'broken.grim', 'table.csv', 'points.csv')] + meshes()
+
+
+def meshes():
+    """Bodies, a part of one, one with blocks, one with holes, and coatings for them."""
+    try:
+        from tests.test_assembly_features import box, write_stl
+        from tests.test_assembly_surface_files import CORNERS, QUADS, write_exodus
+    except ImportError:                     # a version from before the PO solver
+        return []
+    body = box((.4, 1., .2))
+    for name, t in (('box.stl', body), ('long box.stl', box((.2, 2., .2))), ('front.stl', body[np.isclose(body[..., 1].min(axis=1), .5)]), ('open.stl', body[2:])):
+        write_stl(p.work / name, t)
+    write_exodus(p.work / 'blocks.exo', (CORNERS - .5) * [.4, 1., .2], [(1, 'SHELL4', np.array([list(QUADS[side]) for side in (0, 2, 4, 1)])), (2, 'SHELL4', np.array([[4, 5, 6, 7], list(QUADS[3])]))], ['hull', 'nose'])
+    (p.work / 'damaged.stl').write_text('solid nothing')
+    for name, ohm in (('ram.csv', '100,140'), ('foam.csv', '377,0')):
+        (p.work / name).write_text(f'frequency_hz,resistance_ohm,reactance_ohm\n1e9,{ohm}\n12e9,{ohm}\n')
+    return [p.work / name for name in ('box.stl', 'long box.stl', 'front.stl', 'open.stl', 'blocks.exo', 'damaged.stl', 'ram.csv', 'foam.csv')]
 
 
 def note(text):
@@ -86,12 +106,21 @@ fresh = iter(range(10 ** 6))
 dialogs, asks = QtWidgets.QFileDialog, QtWidgets.QInputDialog
 
 
-def existing(*_, **__):
-    return str(rng.choice(data)), ''
+def fitting(kinds):
+    """The files that a dialog with this filter shows, and now and then any other."""
+    ends = re.findall(r'\*[^ ;)]*', str(kinds).split(';;')[0])
+    there = [*data, *p.work.glob('*_po*.grim')]
+    shown = [file for file in there if any(fnmatch.fnmatch(file.name.lower(), end.lower()) for end in ends)]
+    return shown if shown and rng.random() < .85 else there
 
 
-def several(*_, **__):
-    return [str(one) for one in rng.sample(data, rng.randint(1, 3))], ''
+def existing(parent=None, caption='', start='', kinds='', *_, **__):
+    return str(rng.choice(fitting(kinds))), ''
+
+
+def several(parent=None, caption='', start='', kinds='', *_, **__):
+    some = fitting(kinds)
+    return [str(one) for one in rng.sample(some, min(len(some), rng.randint(1, 3)))], ''
 
 
 def target(parent=None, caption='', start='', *rest, **named):
@@ -243,6 +272,8 @@ def words(root):
     if fields:
         one = rng.choice(fields)
         text = rng.choice(['', '0', '10', '-10 to 10', '8, 10, 12', '1e9', 'abc', '350:10', 'VV', '0.5', str(rng.choice(data)), 'ü'])
+        if only and rng.random() < .8:      # something that this tab can use
+            text = rng.choice(['3', '2, 4', '9', '0, 90, 180', '0', '30', '5', '10', '-20, 0, 20', '180'])
         note(f'text: "{text}" in {one.objectName() or one.placeholderText()[:40] or type(one).__name__}')
         one.setText(text)
         one.textEdited.emit(text)
@@ -275,7 +306,20 @@ def tab(root):
 def drop(root):
     some = [str(x) for x in rng.sample(data, rng.randint(1, 3))]
     note(f'drop: {[os.path.basename(x) for x in some]}')
-    w._handle_files_dropped(some)
+    if not only:
+        w._handle_files_dropped(some)
+        return
+    page, urls = main_tabs.currentWidget(), QtCore.QMimeData()
+    urls.setUrls([QtCore.QUrl.fromLocalFile(x) for x in some])
+    copy, left, none = QtCore.Qt.DropAction.CopyAction, QtCore.Qt.MouseButton.LeftButton, QtCore.Qt.KeyboardModifier.NoModifier
+    target = rng.choice([page, *[x for x in usable(page, QtWidgets.QWidget) if x.acceptDrops()]])
+    while target is not None:               # the first one that takes it, as for a real drop
+        enter = QtGui.QDragEnterEvent(QtCore.QPoint(5, 5), copy, urls, left, none)
+        app.sendEvent(target, enter)
+        if target.acceptDrops() and enter.isAccepted():
+            app.sendEvent(target, QtGui.QDropEvent(QtCore.QPointF(5, 5), copy, urls, left, none))
+            return
+        target = None if target.isWindow() else target.parentWidget()
 
 
 def key(root):
@@ -285,7 +329,7 @@ def key(root):
 
 
 def act(root):
-    rng.choices((press, pick, rows, number, words, plot, tab, drop, key), (30, 12, 26, 8, 8, 10, 4 if root is w else 0, 2 if root is w else 0, 3))[0](root)
+    rng.choices((press, pick, rows, number, words, plot, tab, drop, key), (30, 12, 26, 8, 8 if not only else 16, 10, 4 if root is w and not only else 0, 2 if root is w else 0, 3))[0](root)
 
 
 main_tabs = w.main_tabs
@@ -299,7 +343,7 @@ while time.time() < end:
     if steps % 40 == 0:
         if steps % 400 == 0 and w.table.rowCount() < 3:
             w._handle_files_dropped([str(x) for x in data[:4]])
-        main_tabs.setCurrentIndex(rng.randrange(main_tabs.count()))
+        main_tabs.setCurrentIndex(rng.randrange(main_tabs.count()) if not only else next(k for k in range(main_tabs.count()) if main_tabs.tabText(k).startswith(only)))
         note(f'tab: {main_tabs.tabText(main_tabs.currentIndex())}')
     try:
         for dialog in [x for x in app.topLevelWidgets() if isinstance(x, QtWidgets.QDialog) and x.isVisible()]:
@@ -318,8 +362,11 @@ while time.time() < end:
     settle(rng.choice([1, 3, 10]))
     steps += 1
 
-print(f'{p.name}: {steps} actions in {seconds:.0f} s, {len(found)} different errors, {len(p.warned)} kinds of warning')
+print(f'{p.name}: {steps} actions{f" on the {only} tab" if only else ""} in {seconds:.0f} s, {len(found)} different errors, {len(p.warned)} kinds of warning')
 print('   ' + ', '.join(f'{k} {n}' for k, n in done.most_common()))
+if only.startswith('PO'):
+    runs = w.po_solver.workspace.runs.runs
+    print(f"   {len(list(p.work.glob('*_po*.grim')))} results saved, in the list at the end: {dict(collections.Counter(run.state for run in runs))}")
 for (at, kind), entry in sorted(found.items(), key=lambda item: -item[1]['count']):
     print(f"\n{entry['count']}x {kind} at {at}\n   {entry['text']}\n   before it: " + ' > '.join(entry['actions']))
 with open(p.out / f'{p.name}.txt', 'w', encoding='utf-8') as log:
