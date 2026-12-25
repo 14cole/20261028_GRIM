@@ -798,8 +798,11 @@ class PoSolverWorkspace(QWidget):
     def _remember(self):
         """Keep the entries and the last meshes for the next start of GRIM."""
         if self._settings is not None:
+            # A coating can show in the list again with a block of a mesh before. Solve asks about it
+            # until it is chosen anew, so what was chosen is kept beside what is shown.
             self._settings.setValue(_REMEMBERED, json.dumps(dict(
-                self.entries(), recent=self.mesh.recent, folder=self.output.chosen_folder(),
+                self.entries(), materials={**self._agreed, **self._coated_lines()},
+                agreed=self._agreed, recent=self.mesh.recent, folder=self.output.chosen_folder(),
                 paint=self.materials.paint())))
 
     def _restore(self):
@@ -810,6 +813,8 @@ class PoSolverWorkspace(QWidget):
             if not Path(last["mesh"]).expanduser().is_file():
                 last.update(mesh="", flip_normals=False, area="", materials={})
             self.enter(last)
+            if last["mesh"] and "agreed" in last:
+                self._agreed = dict(last["agreed"])
             self.mesh.use_recent(recent)
             if "paint" in last:                 # an earlier version did not keep the colors
                 self.materials.repaint_as(last["paint"])

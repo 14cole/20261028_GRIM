@@ -373,6 +373,41 @@ class PoSolver(BuildFiles):
             self.assertEqual((page.mesh.path(), names), ("", []))
             page.close()
 
+    def test_a_coating_of_a_mesh_before_is_still_asked_about_at_the_next_start(self):
+        """It shows again with its block, but was not chosen for this mesh."""
+        kept, ram = QSettings(str(self.dir / "kept.ini"), QSettings.IniFormat), self.dir / "ram.csv"
+        ram.write_text(RAM)
+        self.blocks("two.exo", ("hull", [0, 1, 2]), ("nose", [3, 4, 5]))
+        self.blocks("one.exo", ("all", range(6)))
+        self.page = page = PoSolverWorkspace(settings=kept)
+        page.show()
+        self.addCleanup(page.deleteLater)
+        self.enter("two.exo")
+        self.coat(ram, "nose")
+        self.enter("one.exo")
+        self.coat(ram)
+        self.material("", "Metal (PEC)")
+        self.enter("two.exo")
+        shown = page.materials.materials()
+        self.assertEqual(shown, {"hull": None, "nose": str(ram)})
+        for _start in range(2):                                 # and again at the one after it
+            page.close()
+            self.page = page = PoSolverWorkspace(settings=kept)
+            page.show()
+            self.addCleanup(page.deleteLater)
+            self.look()
+            self.assertEqual(page.materials.materials(), shown)
+            self.assertIn("The mesh has other blocks than before", page.area_hint.text())
+        self.refused("The mesh has other blocks than before. Check the materials")
+        self.coat(ram, "nose")                                  # chosen: no more questions
+        page.close()
+        self.page = page = PoSolverWorkspace(settings=kept)
+        page.show()
+        self.addCleanup(page.deleteLater)
+        self.look()
+        self.assertEqual((page.materials.materials(), page.area_hint.text()), (shown, ""))
+        self.solve()
+
     def drop(self, *files):
         """Drop these files on the tab; whether it takes them."""
         dropped = QMimeData()
@@ -1367,12 +1402,14 @@ class PoSolver(BuildFiles):
         self.assertEqual(colors(), list(RUN_COLORS[True][:2]))
         self.assertEqual([text.get_text() for text in plot.figure.legends[0].get_texts()], ["box_po", "box_po_ram"])
         axes = plot.figure.axes[0]
-        plot._point_out(mock.Mock(inaxes=axes, xdata=91.0))
-        self.assertEqual(plot.readout.text(), "90\u00b0: box_po {:.1f}, box_po_ram {:.1f} dBsm".format(
-            bare.levels["VV"][3, 0, 0], coated.levels["VV"][2, 0, 0]))
-        plot._point_out(mock.Mock(inaxes=axes, xdata=46.0))
-        self.assertEqual(plot.readout.text(), "45\u00b0: box_po \u2013, box_po_ram {:.1f} dBsm".format(
-            coated.levels["VV"][1, 0, 0]))
+        # With room for the names. A system without fonts, as in some test runs, has very wide letters.
+        with mock.patch.object(plot.readout, "width", return_value=10_000):
+            plot._point_out(mock.Mock(inaxes=axes, xdata=91.0))
+            self.assertEqual(plot.readout.text(), "90\u00b0: box_po {:.1f}, box_po_ram {:.1f} dBsm".format(
+                bare.levels["VV"][3, 0, 0], coated.levels["VV"][2, 0, 0]))
+            plot._point_out(mock.Mock(inaxes=axes, xdata=46.0))
+            self.assertEqual(plot.readout.text(), "45\u00b0: box_po \u2013, box_po_ram {:.1f} dBsm".format(
+                coated.levels["VV"][1, 0, 0]))
         plot.polarization.setCurrentIndex(0)
         plot.polarization.activated.emit(0)
         self.assertEqual(colors(), [RUN_COLORS[True][k] for k in (0, 0, 1, 1)])
