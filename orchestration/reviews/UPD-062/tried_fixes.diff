@@ -1,0 +1,82 @@
+diff --git a/GRIM_Backend/plotting/low_plots.py b/GRIM_Backend/plotting/low_plots.py
+index 49fde552..61d987ed 100644
+--- a/GRIM_Backend/plotting/low_plots.py
++++ b/GRIM_Backend/plotting/low_plots.py
+@@ -6,27 +6,35 @@ from matplotlib.textpath import text_to_path
+ 
+ 
+ def fit_labels(figure) -> None:
+-    """Shorten y labels to the height of the figure; in a high one they are as the plot set them."""
++    """Shorten y labels to the height of the figure, and titles to its width; where there is room they are
++    as the plot set them."""
+     height = 72.0 * float(figure.get_figheight())  # points, as letters, so for every screen scaling
+     pair = getattr(figure, "_grim_compare_axes", ())
+     if pair and all(axes in figure.axes for axes in pair):
+         _fit_compare(*pair, low=height < 230.0)
+     for axes in figure.axes:
+-        label = axes.yaxis.label
+-        text, size = label.get_text(), label.get_fontsize()
+-        if not text.strip():
+-            continue
+-        normal, fitted = getattr(label, "_grim_sizes", (size, size))
+-        if size != fitted:  # The plot has set another one since.
+-            normal = size
+-        length = normal / size * max(
+-            text_to_path.get_text_width_height_descent(line, label.get_fontproperties(), ismath="$" in line)[0]
+-            for line in text.split("\n"))
+         # It is centered on the axes, which the numbers and the label below them push up by half their height.
+-        fitted = min(normal, normal * max(height - 32.0, 1.0) / length)
+-        if fitted != size:
+-            label.set_fontsize(fitted)
+-        label._grim_sizes = normal, fitted
++        _fit(axes.yaxis.label, height - 32.0)
++        place = axes.get_position()
++        middle = (place.x0 + place.x1) / 2.0
++        _fit(axes.title, 72.0 * float(figure.get_figwidth()) * 2.0 * min(middle, 1.0 - middle) - 6.0)
++
++
++def _fit(label, room) -> None:
++    """Give a text smaller letters if it is longer than ``room`` points, and its own ones if not."""
++    text, size = label.get_text(), label.get_fontsize()
++    if not text.strip():
++        return
++    normal, fitted = getattr(label, "_grim_sizes", (size, size))
++    if size != fitted:  # The plot has set another one since.
++        normal = size
++    length = normal / size * max(
++        text_to_path.get_text_width_height_descent(line, label.get_fontproperties(), ismath="$" in line)[0]
++        for line in text.split("\n"))
++    fitted = min(normal, normal * max(room, 1.0) / length)
++    if fitted != size:
++        label.set_fontsize(fitted)
++    label._grim_sizes = normal, fitted
+ 
+ 
+ def _fit_compare(top, residual, *, low) -> None:
+diff --git a/GRIM_Backend/tests/test_plot_window.py b/GRIM_Backend/tests/test_plot_window.py
+index e66934e7..054f7514 100644
+--- a/GRIM_Backend/tests/test_plot_window.py
++++ b/GRIM_Backend/tests/test_plot_window.py
+@@ -12,10 +12,12 @@ import warnings
+ 
+ os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
+ 
++from matplotlib import get_data_path
+ from matplotlib.backend_bases import KeyEvent, MouseEvent
+ from matplotlib.image import imread
+ import numpy as np
+ from PySide6.QtCore import QItemSelectionModel, QSettings, Qt
++from PySide6.QtGui import QFontDatabase, QFontMetrics
+ from PySide6.QtWidgets import QApplication, QDialog, QMessageBox, QWidget
+ 
+ from GRIM_Backend.datasets.grid import RcsGrid
+@@ -49,6 +51,9 @@ class WindowTestCase(unittest.TestCase):
+     @classmethod
+     def setUpClass(cls):
+         cls.app = QApplication.instance() or QApplication([])
++        letters = QFontMetrics(cls.app.font())
++        if letters.horizontalAdvance("i") == letters.horizontalAdvance("W"):  # No font: each letter is a wide box.
++            QFontDatabase.addApplicationFont(str(Path(get_data_path(), "fonts/ttf/DejaVuSans.ttf")))
+ 
+     def setUp(self):
+         folder = tempfile.TemporaryDirectory()

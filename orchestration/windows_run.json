@@ -2,12 +2,9 @@
  "suite": {
   "include": [
    {
-    "version": "UPD-062",
-    "part": "tests"
-   },
-   {
-    "version": "UPD-062",
-    "part": "probes"
+    "version": "UPD-062+UPD-062/tried_fixes.diff",
+    "part": "tests",
+    "only": "test_plot_window"
    }
   ]
  },
@@ -15,22 +12,20 @@
   "version": []
  },
  "random": {
-  "version": [
-   "UPD-062"
-  ],
-  "seed": [
-   1,
-   2
-  ]
+  "version": []
  },
  "scripts": [
   {
-   "version": "UPD-062",
-   "script": "windows_two_points/low_window.py"
+   "version": "UPD-062+UPD-062/tried_fixes.diff",
+   "script": "UPD-062/on_windows.py"
   },
   {
-   "version": "UPD-061",
-   "script": "UPD-061/exodus_files.py"
+   "version": "UPD-062+UPD-062/tried_fixes.diff",
+   "script": "UPD-062/any_size.py"
+  },
+  {
+   "version": "main",
+   "script": "UPD-062/on_windows.py"
   }
  ],
  "only": ""
