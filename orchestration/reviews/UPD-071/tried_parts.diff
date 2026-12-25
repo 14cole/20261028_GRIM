@@ -1,0 +1,28 @@
+diff --git a/tools/GHOST/ghost_backend/twod/assembly/native/fmm_nearfield.c b/tools/GHOST/ghost_backend/twod/assembly/native/fmm_nearfield.c
+--- a/tools/GHOST/ghost_backend/twod/assembly/native/fmm_nearfield.c
++++ b/tools/GHOST/ghost_backend/twod/assembly/native/fmm_nearfield.c
+@@ -39,6 +39,7 @@
+ typedef double V8 __attribute__((vector_size(64)));      /* the compiler splits these where it must */
+ 
+ enum {TERMS = 18, SHORT = 13, DEGREE = 15, WIDTH = 4, LANES = 8, SPAN = 2};
++enum {PARTS = 4000};                                    /* rules for one pair; a longer gap this thin is left to the closed forms of the hierarchical matrix */
+ enum {POINTS = 24, USUAL = 16, REFUSED = USUAL+1};     /* longest rule, longest one for a part that can be split, its failure */
+ #define LONGEST 6.0                                     /* largest |k| r of the full series: two elements in line of |k| L = 3 */
+ 
+@@ -80,7 +81,7 @@
+     int64_t swapped;                             /* integrate each pair of elements in the opposite order */
+ } Job;
+ 
+-typedef struct {double s[WIDTH][WIDTH][2], k[WIDTH][WIDTH][2], t[WIDTH][WIDTH][2], w[WIDTH][WIDTH][2];} Pair;
++typedef struct {double s[WIDTH][WIDTH][2], k[WIDTH][WIDTH][2], t[WIDTH][WIDTH][2], w[WIDTH][WIDTH][2]; int64_t parts;} Pair;
+ typedef struct {double x, y, ex, ey, nx, ny, length;} Panel;    /* start, edge, normal */
+ 
+ static inline double square(double a) {return a*a;}
+@@ -263,6 +264,7 @@
+     const double gap = separation(e, f, s0, s1, t0, t1), le = s1*e->length, lf = t1*f->length;
+     const int qe = order_for(j, m, le, gap), qf = order_for(j, m, lf, gap);
+     if (qe < REFUSED && qf < REFUSED) {
++        if (++o->parts > PARTS) return 1;
+         apply_tensor(j, m, e, f, qe, qf, s0, s1, t0, t1, o);
+         return 0;
+     }
