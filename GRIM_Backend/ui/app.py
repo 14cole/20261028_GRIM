@@ -763,7 +763,7 @@ class GrimCutWindow(PlotWorkspaceMixin, DatasetOpsMixin, PlotOpsMixin, QMainWind
         self.ghost_integration = GhostIntegrationWidget(self, lazy=True)
 
         # The PO solver writes the response of a body from its mesh. It loads when opened.
-        self.po_solver = PoSolverTab(self)
+        self.po_solver = PoSolverTab(self, self._settings)
 
         # FREDDY is a material/IBC design workspace, not an RCS dataset
         # producer. Keep it as an independent top-level tool tab and do not

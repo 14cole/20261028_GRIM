@@ -3,7 +3,7 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from PySide6.QtCore import QItemSelectionModel, QObject, Qt, QTimer
+from PySide6.QtCore import QItemSelectionModel, QObject, QTimer
 
 from GRIM_Backend.io.batch import _target_path_key
 from GRIM_Backend.ui.dataset_actions import DATASET_DIRTY_ROLE, DATASET_PATH_ROLE

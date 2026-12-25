@@ -1,4 +1,5 @@
-"""Entries of the PO solver tab: the samples of an axis, and a material for each block."""
+"""Entries of the PO solver tab: the mesh, the samples of an axis, a material for each block, and
+the name of the result."""
 from __future__ import annotations
 
 import math
@@ -34,6 +35,77 @@ def sweep(start, stop, step):
     if count and abs(start + count * step - stop) <= 1e-9 * max(abs(step), abs(stop), abs(start)):
         found.discard(round(start + count * step, 12) + 0.0)
     return tuple(sorted(found | {round(stop, 12) + 0.0}))
+
+
+class MeshChoice(QWidget):
+    """The mesh of the body, by its name: one of the last ones, or another file.
+
+    ``recent`` holds the last meshes, the latest first, as {path: units}. A mesh file does not
+    say its units, so those that it was solved in come with it when it is chosen again.
+    """
+
+    changed = Signal()
+    editing_finished = Signal()             # chosen by hand
+
+    _MOST = 8
+
+    def __init__(self, caption, file_filter, parent=None):
+        super().__init__(parent)
+        self.caption, self.file_filter = caption, file_filter
+        self.recent, self._path = {}, ""
+        self.choice, self.button = NoWheelComboBox(self), QPushButton("Browse\u2026", self)
+        self.choice.setAccessibleName("Surface mesh")
+        self.choice.setPlaceholderText("Choose a mesh, or drop one here")
+        self.choice.setSizeAdjustPolicy(self.choice.SizeAdjustPolicy.AdjustToMinimumContentsLengthWithIcon)
+        self.choice.activated.connect(lambda index: self._choose(self.choice.itemData(index)))
+        self.button.clicked.connect(self._browse)
+        row = QHBoxLayout(self)
+        row.setContentsMargins(0, 0, 0, 0)
+        row.addWidget(self.choice, 1)
+        row.addWidget(self.button)
+        self._list()
+
+    def path(self):
+        return self._path
+
+    def set_path(self, path):
+        path = str(path).strip().strip('"')
+        if path != self._path:
+            self._path = path
+            self._list()
+            self.changed.emit()
+
+    def remember(self, units=""):
+        """Keep the mesh among the last ones, with the units once it is solved in them."""
+        units = units or self.recent.get(self._path, "")
+        if self._path and (next(iter(self.recent), None), self.recent.get(self._path)) != (self._path, units):
+            self.recent.pop(self._path, None)
+            self.use_recent({self._path: units, **self.recent})
+
+    def use_recent(self, recent):
+        self.recent = dict(list(recent.items())[:self._MOST])
+        self._list()
+
+    def _list(self):
+        paths = list(dict.fromkeys(([self._path] if self._path else []) + list(self.recent)))
+        names = [Path(path).name for path in paths]
+        self.choice.clear()
+        for path, name in zip(paths, names):
+            folder = f"  ({Path(path).parent.name})" if names.count(name) > 1 else ""
+            self.choice.addItem(name + folder, path)
+            self.choice.setItemData(self.choice.count() - 1, path, Qt.ItemDataRole.ToolTipRole)
+        self.choice.setCurrentIndex(0 if self._path else -1)
+        self.choice.setToolTip(self._path)
+
+    def _choose(self, path):
+        self.set_path(path)
+        self.editing_finished.emit()
+
+    def _browse(self):
+        path, _kind = QFileDialog.getOpenFileName(self, self.caption, self._path or next(
+            iter(self.recent), ""), self.file_filter)
+        if path:
+            self._choose(path)
 
 
 class SamplesEntry(QWidget):
@@ -93,6 +165,16 @@ class SamplesEntry(QWidget):
 
     def set_step(self, step):
         self.fields["Step"].setText(f"{step:.12g}")
+
+    def entered(self):
+        """What is entered, also while it cannot be read: list or range, the list, the range."""
+        return [self.mode.currentIndex(), self.list.text(), *(field.text() for field in self.fields.values())]
+
+    def enter(self, entered):
+        mode, *texts = entered
+        for field, text in zip((self.list, *self.fields.values()), texts):
+            field.setText(str(text))
+        self.mode.setCurrentIndex(1 if mode else 0)
 
     def show_samples(self, samples):
         """Enter these samples: as a range if they are one, else as a list."""
@@ -165,6 +247,10 @@ class ResultName(QWidget):
     def folder(self):
         return self._chosen or self._beside
 
+    def chosen_folder(self):
+        """The folder that was chosen by hand; empty while results go beside the mesh."""
+        return self._chosen
+
     def path(self):
         """The file to write, or an empty text while there is no name."""
         name = self.edit.text().strip().strip('"')
@@ -193,6 +279,8 @@ class ResultName(QWidget):
 
     def propose(self, name, beside):
         """Propose this name, beside the mesh unless another folder was chosen."""
+        if (name, str(beside)) == (self._proposed, self._beside):
+            return
         self._proposed, self._beside = name, str(beside)
         if not self._typed:
             self.next()

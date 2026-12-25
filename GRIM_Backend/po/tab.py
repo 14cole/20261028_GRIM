@@ -14,9 +14,9 @@ class PoSolverTab(QWidget):
     show_in_plotting = Signal(object)
     use_in_assembly = Signal(object)
 
-    def __init__(self, parent=None):
+    def __init__(self, parent=None, settings=None):
         super().__init__(parent)
-        self.workspace = None
+        self.workspace, self._settings = None, settings
         self._tried, self._palette = False, None
         layout = QVBoxLayout(self)
         layout.setContentsMargins(0, 0, 0, 0)
@@ -32,7 +32,7 @@ class PoSolverTab(QWidget):
         self._tried = True
         try:
             from GRIM_Backend.po.workspace import PoSolverWorkspace
-            self.workspace = PoSolverWorkspace(self)
+            self.workspace = PoSolverWorkspace(self, self._settings)
         except Exception as exc:
             message = QLabel(
                 "The PO solver is unavailable. Keep tools/GHOST with this GRIM checkout, then "

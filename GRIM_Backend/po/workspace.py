@@ -4,6 +4,7 @@ The physics lives in ``ghost_backend.assembly.mesh_estimate``.
 """
 from __future__ import annotations
 
+import json
 import math
 from pathlib import Path
 import threading
@@ -17,21 +18,23 @@ from matplotlib.figure import Figure
 from matplotlib.ticker import MaxNLocator
 from PySide6.QtCore import QEvent, Qt, QThread, QTimer, Signal, Slot
 from PySide6.QtWidgets import (
-    QCheckBox, QFileDialog, QFormLayout, QGroupBox, QHBoxLayout, QLabel, QMessageBox,
+    QCheckBox, QFileDialog, QFormLayout, QGroupBox, QHBoxLayout, QLabel, QLineEdit, QMessageBox,
     QProgressBar, QPushButton, QScrollArea, QSplitter, QTabWidget, QVBoxLayout, QWidget,
 )
 
 from GRIM_Backend.assembly.model import (
-    MESH_ESTIMATE_KEY, SURFACE_MESH_FILTER, UNIT_ABBREVIATIONS, UNIT_CHOICES, UNIT_SCALE_M,
-    mesh_estimate_record,
+    MESH_ESTIMATE_KEY, SURFACE_MESH_FILTER, SURFACE_MESH_SUFFIXES, UNIT_ABBREVIATIONS,
+    UNIT_CHOICES, UNIT_SCALE_M, mesh_estimate_record,
 )
-from GRIM_Backend.assembly.panel import _OperationWorker, _PathPicker
+from GRIM_Backend.assembly.panel import _OperationWorker
 from GRIM_Backend.assembly.scene_picking import on_screen, surface_depth
 from GRIM_Backend.assembly.workspace import AssemblySceneCanvas
 from GRIM_Backend.datasets.grid import RcsGrid
 from GRIM_Backend.integrations.ghost import load_ghost_module
 from GRIM_Backend.po.bounces import BounceChoice, BounceRow, RaySurvey
-from GRIM_Backend.po.entries import METAL_COLOR, MaterialList, ResultName, SamplesEntry
+from GRIM_Backend.po.entries import (
+    METAL_COLOR, MaterialList, MeshChoice, ResultName, SamplesEntry,
+)
 from GRIM_Backend.po.surveys import Survey
 from GRIM_Backend.ui.no_wheel import NoWheelComboBox
 from GRIM_Backend.ui.palette import APPLICATION_PALETTES, DEFAULT_APPLICATION_PALETTE
@@ -39,6 +42,7 @@ from GRIM_Backend.ui.palette import APPLICATION_PALETTES, DEFAULT_APPLICATION_PA
 _SHOWN = 20_000         # triangles of a mesh in the 3-D view, about
 _PARTS_ACROSS = 16      # into which the body is split there at least
 _WARNING, _ERROR = "color: #d97706;", "color: #d65a4a;"
+_REMEMBERED = "po-solver/entries-v1"        # the key of the last entries in the settings of GRIM
 
 # Setting of the solver, axis of a response file, name, label, what is entered at first (as on
 # the GHOST tab), and a full turn.
@@ -318,6 +322,13 @@ def result_record(path):
     return record, axes
 
 
+def is_result(path):
+    try:
+        return Path(path).suffix.casefold() == ".grim" and bool(result_record(path))
+    except ValueError:
+        return False
+
+
 def read_result(path):
     """The record of a result, its axes and its response; ValueError when they cannot be read."""
     record, axes = result_record(path)
@@ -334,8 +345,10 @@ class PoSolverWorkspace(QWidget):
     show_in_plotting = Signal(object)       # {"files", "cut"}
     use_in_assembly = Signal(object)        # {"response", "mesh", "units", "flip_normals"}
 
-    def __init__(self, parent=None):
+    def __init__(self, parent=None, settings=None):
+        """``settings`` is the QSettings that keeps the last entries, if any does."""
         super().__init__(parent)
+        self._settings = settings
         self.setObjectName("poSolver")
         self.setStyleSheet("QWidget#poSolverSide QLabel { border: none; background: transparent; }")
         # Loading it checks every backend module, 50 ms each time.
@@ -360,7 +373,7 @@ class PoSolverWorkspace(QWidget):
 
         self.mesh.editing_finished.connect(self._mesh_changed)
         self.materials.changed.connect(self._materials_changed)
-        for signal in (self.mesh.edit.textChanged, self.output.changed,
+        for signal in (self.mesh.changed, self.output.changed,
                        *(entry.changed for entry in self.axes.values())):
             signal.connect(self.error.hide)
             signal.connect(self._advise)
@@ -374,6 +387,10 @@ class PoSolverWorkspace(QWidget):
         self._look.setInterval(150)
         self._look.timeout.connect(self._advise)
         self.views.setTabVisible(1, False)
+        self.setAcceptDrops(True)
+        for field in self.findChildren(QLineEdit):
+            field.setAcceptDrops(False)         # it would take a dropped file as text
+        self._restore()
         self._advise()
 
     # ---- layout ------------------------------------------------------------
@@ -388,8 +405,7 @@ class PoSolverWorkspace(QWidget):
         column = QVBoxLayout(self._entries)
         column.setContentsMargins(0, 0, 6, 0)
         body = self._group("1. Body", column)
-        self.mesh = _PathPicker(
-            caption="Choose the surface mesh", file_filter=SURFACE_MESH_FILTER, parent=self)
+        self.mesh = MeshChoice("Choose the surface mesh", SURFACE_MESH_FILTER, self)
         self.mesh.setToolTip(
             "The whole outer skin as a closed STL, facet or Exodus mesh.\n"
             "Leave out a wing that you add in Assembly, or it counts twice.")
@@ -569,6 +585,10 @@ class PoSolverWorkspace(QWidget):
         super().showEvent(event)
         self._look_at_files()
 
+    def hideEvent(self, event):
+        super().hideEvent(event)
+        self._remember()
+
     def event(self, event):
         # Back from the CAD program, where a mesh may have been exported again.
         if event.type() == QEvent.Type.WindowActivate:
@@ -582,12 +602,17 @@ class PoSolverWorkspace(QWidget):
         super().closeEvent(event)
 
     def _mesh_changed(self):
+        self._choose_units(self.mesh.recent.get(self.mesh.path()))
         self._propose_name()
         self._look_at_files()
 
+    def _choose_units(self, units):
+        if (index := self.units.findData(units)) >= 0:
+            self.units.setCurrentIndex(index)
+
     def _propose_name(self):
         mesh = self.mesh.path()
-        self.output.propose(suggested_name(mesh, self._coated_lines().values(), self.area),
+        self.output.propose(suggested_name(mesh, self._agreed.values(), self.area),
                             Path(mesh).expanduser().parent if mesh else "")
 
     def _look_at_files(self):
@@ -651,6 +676,7 @@ class PoSolverWorkspace(QWidget):
             size = (" \u00d7 ".join(f"{size:,.0f}" if size >= 1000.0 else f"{size:.3g}"
                                    for size in survey.size)
                     + f" {UNIT_ABBREVIATIONS[self.units.currentData()]}")
+            self.mesh.remember()
             tip = f"The size along x, y and z. The mesh has {survey.count:,} triangles."
             if survey.open_parts:
                 said = "The mesh has holes. A closed one is safer."
@@ -743,6 +769,7 @@ class PoSolverWorkspace(QWidget):
         else:
             lines = [(_BODY, "Whole body", "", True)]
         self.materials.show_lines(lines)
+        self._propose_name()
         if self._other_materials() and not said:
             said, wrong = "The mesh has other blocks than before. Check the materials.", True
         self.area_hint.setText(said)
@@ -771,7 +798,6 @@ class PoSolverWorkspace(QWidget):
         """Coat only the part of the skin that this mesh shows, or the whole body for no path."""
         self.area = str(path)
         self.error.hide()
-        self._propose_name()
         self._look_at_files()
         self._tell_the_skin()
 
@@ -780,7 +806,6 @@ class PoSolverWorkspace(QWidget):
     def _materials_changed(self):
         self.error.hide()
         self._agreed = self._coated_lines()
-        self._propose_name()
         self._tell_the_skin()
         self._tell_the_looks()
         self._draw_shape()
@@ -795,7 +820,7 @@ class PoSolverWorkspace(QWidget):
             self.canvas.set_feedback(
                 "empty", "Reading the mesh\u2026" if survey is not None and survey.running()
                 else "The mesh cannot be shown" if survey is not None
-                else "Choose a surface mesh to see its shape")
+                else "Choose a surface mesh, or drop one here, to see its shape")
             return
         colors, area, part = self.materials.colors(), (), self._area_survey
         if not self._has_blocks():
@@ -900,6 +925,71 @@ class PoSolverWorkspace(QWidget):
             self.materials.select(min(seen)[1])
 
     # ---- entries -----------------------------------------------------------
+
+    def entries(self):
+        """What is entered, to be entered again."""
+        return dict(mesh=self.mesh.path(), units=self.units.currentData(),
+                    flip_normals=self.flip_normals.isChecked(), bounces=self.advanced.bounces(),
+                    area=self.area, materials={key: file for key, file in self.materials.files.items() if file},
+                    looks={key: entry.entered() for key, entry in self.axes.items()})
+
+    def enter(self, entries):
+        self.mesh.set_path(entries["mesh"])
+        self._choose_units(entries["units"])
+        self.flip_normals.setChecked(bool(entries["flip_normals"]))
+        self.advanced.set_bounces(entries["bounces"])
+        self.area = entries["area"]
+        self.materials.use(entries["materials"])
+        self._agreed = {key: file for key, file in self.materials.files.items() if file}
+        for key, entered in entries["looks"].items():
+            self.axes[key].enter(entered)
+        self._propose_name()
+
+    def _remember(self):
+        """Keep the entries and the last meshes for the next start of GRIM."""
+        if self._settings is not None:
+            self._settings.setValue(_REMEMBERED, json.dumps(dict(
+                self.entries(), recent=self.mesh.recent, folder=self.output.chosen_folder())))
+
+    def _restore(self):
+        """Enter what was entered last. A mesh that is gone is left out, with its materials."""
+        try:
+            last = json.loads(self._settings.value(_REMEMBERED))
+            recent = {str(path): str(units) for path, units in last["recent"].items()}
+            if not Path(last["mesh"]).expanduser().is_file():
+                last.update(mesh="", flip_normals=False, area="", materials={})
+            self.enter(last)
+            self.mesh.use_recent(recent)
+            if last["folder"] and Path(last["folder"]).is_dir():
+                self.output.set_folder(last["folder"])
+                self.output.next()
+        except (AttributeError, KeyError, TypeError, ValueError, OSError):
+            pass                                # nothing was kept, or by another version
+
+    # ---- files dropped on the tab ------------------------------------------
+
+    def dragEnterEvent(self, event):
+        if self._droppable(event.mimeData()):
+            event.acceptProposedAction()
+        else:                                   # other files go to the datasets, as in every tab
+            super().dragEnterEvent(event)
+
+    def dropEvent(self, event):
+        for path in self._droppable(event.mimeData()):
+            if Path(path).suffix.casefold() in SURFACE_MESH_SUFFIXES:
+                self.mesh.set_path(path)
+                self.mesh.editing_finished.emit()
+            else:
+                self.open_result(path)
+        event.acceptProposedAction()
+
+    def _droppable(self, dropped):
+        """The first mesh among the dropped files, or else the results of this solver."""
+        files = [url.toLocalFile() for url in dropped.urls() if url.isLocalFile()]
+        if self.job_is_running():
+            return []
+        meshes = [file for file in files if Path(file).suffix.casefold() in SURFACE_MESH_SUFFIXES]
+        return meshes[:1] or [file for file in files if is_result(file)]
 
     @staticmethod
     def _check_coating(path, frequencies, block=""):
@@ -1012,6 +1102,8 @@ class PoSolverWorkspace(QWidget):
         self.error.show()
 
     def _start(self, settings):
+        self.mesh.remember(settings["units"])
+        self._remember()
         for each in (self._survey, self._area_survey):
             if each is not None and each.running():
                 each.stop()                         # its trial looks would take turns with the run
@@ -1149,20 +1241,16 @@ class PoSolverWorkspace(QWidget):
 
         mesh = found(record, "mesh")
         folders.append(Path(mesh).parent)
-        self.mesh.set_path(mesh)
-        self.units.setCurrentIndex(max(0, self.units.findData(record.get("mesh_units"))))
-        self.flip_normals.setChecked(bool(record.get("flip_normals")))
-        self.advanced.set_bounces(None if record.get("all_bounces") else int(record.get("bounces", 1)))
-        self.area = found(record, "coated_area")
-        self.materials.use({_BODY: found(record, "coating"), **{
-            str(block["name"]): found(block, "coating") for block in record.get("blocks") or ()}})
-        self._agreed = {key: file for key, file in self.materials.files.items() if file}
         for key, samples in axes.items():
             self.axes[key].show_samples(samples)
+        self.enter(dict(
+            self.entries(), mesh=mesh, units=record.get("mesh_units"), flip_normals=record.get("flip_normals"),
+            bounces=None if record.get("all_bounces") else int(record.get("bounces", 1)),
+            area=found(record, "coated_area"), materials={_BODY: found(record, "coating"), **{
+                str(block["name"]): found(block, "coating") for block in record.get("blocks") or ()}}))
         if not record.get("nose_azimuth_deg"):
             odd.append("its azimuths count from the mesh's +y, and a new solve counts them from +x, "
                        "90\u00b0 more for the same look")
-        self._propose_name()
         self.output.follow(path)
         self._may_replace = None
         self._show_result(path, record, response, mesh if Path(mesh).is_file() else "",

@@ -17,9 +17,9 @@ _ROOT = Path(__file__).resolve().parents[3]
 if (_ROOT / "GRIM_Backend").is_dir() and str(_ROOT) not in sys.path:
     sys.path.append(str(_ROOT))
 try:
-    from PySide6.QtCore import QEvent, QSettings
-    from PySide6.QtGui import QCloseEvent
-    from PySide6.QtWidgets import QApplication, QFileDialog, QMessageBox
+    from PySide6.QtCore import QEvent, QMimeData, QPoint, QPointF, QSettings, Qt, QUrl
+    from PySide6.QtGui import QCloseEvent, QDragEnterEvent, QDropEvent
+    from PySide6.QtWidgets import QApplication, QFileDialog, QLineEdit, QMessageBox
     from GRIM_Backend.assembly.scene_picking import on_screen
     from GRIM_Backend.datasets import transforms
     from GRIM_Backend.datasets.grid import RcsGrid
@@ -221,6 +221,92 @@ class PoSolver(BuildFiles):
             page.open_result(path(opened))
             self.look()
             self.assertEqual(output.path(), path(wanted + ".grim"))
+
+    def test_starts_again_with_the_last_entries(self):
+        kept = QSettings(str(self.dir / "kept.ini"), QSettings.IniFormat)
+        ram, other = self.dir / "ram.csv", self.dir / "other"
+        ram.write_text(RAM)
+        other.mkdir()
+        write_stl(other / "box.stl", 2.0 * box())
+        (self.dir / "runs").mkdir()
+
+        def start():
+            self.page = PoSolverWorkspace(settings=kept)
+            self.page.show()
+            self.addCleanup(self.page.deleteLater)
+            self.look()
+            return self.page, [self.page.mesh.choice.itemText(row) for row in range(self.page.mesh.choice.count())]
+
+        page, names = start()
+        self.assertEqual((page.mesh.path(), names, page.output.path()), ("", [], ""))
+        self.choose(page.mesh, other / "box.stl")
+        page.units.setCurrentIndex(page.units.findData("feet"))
+        for entry in page.axes.values():
+            enter_samples(entry, "1")
+        self.solve()
+        self.enter(frequencies="2:4:0.5", azimuths="90, 0")     # in meters
+        self.coat(ram)
+        page.advanced.set_bounces(3)
+        page.output.set_folder(self.dir / "runs")
+        page.close()
+        page, names = start()
+        self.assertEqual(names, [f"box.stl  ({self.dir.name})", "box.stl  (other)"])
+        self.assertEqual((page.mesh.path(), page.units.currentData(), page.advanced.bounces()),
+                         (str(self.dir / "box.stl"), "meters", 3))
+        self.assertEqual(page.materials.materials(), {"": str(ram)})
+        self.assertEqual([entry.samples() for entry in page.axes.values()],
+                         [(2.0, 2.5, 3.0, 3.5, 4.0), (0.0, 90.0), (0.0,)])
+        self.assertEqual(page.axes["azimuths_deg"].list.text(), "90, 0")
+        self.assertEqual(page.output.path(), str(self.dir / "runs" / "box_po_ram.grim"))
+        self.assertFalse(page.error.isVisible() or page.area_hint.isVisible())
+        # One of the last meshes comes with the units that it was solved in.
+        page.mesh.choice.activated.emit(1)
+        self.assertEqual((page.mesh.path(), page.units.currentData()), (str(other / "box.stl"), "feet"))
+        self.look()
+        page.close()
+        # A mesh that is gone is not entered, nor its materials. The looks are.
+        (other / "box.stl").unlink()
+        page, names = start()
+        self.assertEqual((page.mesh.path(), page.materials.materials(), page.axes["azimuths_deg"].samples()),
+                         ("", {"": None}, (0.0, 90.0)))
+        page.close()
+        for text in ("", "{}", "no JSON", '{"recent": {}, "mesh": 1}'):
+            kept.setValue(po._REMEMBERED, text)
+            page, names = start()
+            self.assertEqual((page.mesh.path(), names), ("", []))
+            page.close()
+
+    def drop(self, *files):
+        """Drop these files on the tab; whether it takes them."""
+        dropped = QMimeData()
+        dropped.setUrls([QUrl.fromLocalFile(str(file)) for file in files])
+        entered = QDragEnterEvent(QPoint(9, 9), Qt.CopyAction, dropped, Qt.LeftButton, Qt.NoModifier)
+        entered.ignore()
+        self.page.dragEnterEvent(entered)
+        if entered.isAccepted():
+            self.page.dropEvent(QDropEvent(QPointF(9, 9), Qt.CopyAction, dropped, Qt.LeftButton, Qt.NoModifier))
+            self.look()
+        return entered.isAccepted()
+
+    def test_takes_dropped_files(self):
+        page = self.page
+        self.assertFalse(any(field.acceptDrops() for field in page.findChildren(QLineEdit)))
+        page.units.setCurrentIndex(page.units.findData("meters"))
+        self.assertTrue(self.drop(self.dir / "box.stl"))
+        self.assertEqual((page.mesh.path(), page.mesh_size.text()),
+                         (str(self.dir / "box.stl"), "0.4 \u00d7 1 \u00d7 0.2 m"))
+        self.enter()
+        self.solve()
+        solved = page.result
+        # A result comes with its entries. Other files are left to the main window.
+        self.page = page = self.new_page()
+        self.assertTrue(self.drop(solved))
+        self.assertEqual((page.result, page.mesh.path()), (solved, str(self.dir / "box.stl")))
+        self.assertEqual(page.axes["azimuths_deg"].samples(), tuple(np.arange(0.0, 360.0, 30.0)))
+        (self.dir / "note.txt").write_text("no mesh")
+        (self.dir / "other.grim").write_text("no result")
+        self.assertFalse(self.drop(self.dir / "note.txt", self.dir / "other.grim"))
+        self.assertFalse(page.error.isVisible())
 
     def test_a_file_is_replaced_only_after_a_question(self):
         page, answer = self.page, self.answer
@@ -952,6 +1038,7 @@ class MainWindow(BuildFiles):
         self.until(lambda: page.result and not tab.job_is_running())
         page.plotting_button.click()
         self.assertEqual(window.main_tabs.currentIndex(), 0)
+        self.assertIn(str(self.dir / "box.stl"), window._settings.value(po._REMEMBERED))
         self.until(lambda: window.table.rowCount() == 1)
         self.until(lambda: not window._background_job_active())
         window.main_tabs.setCurrentWidget(tab)
