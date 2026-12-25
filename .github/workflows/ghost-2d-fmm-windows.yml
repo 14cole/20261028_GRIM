@@ -1,0 +1,70 @@
+# Tests the FMM of the 2-D solver and its shipped libraries on Windows. For this development branch only.
+name: GHOST 2D FMM on Windows
+on:
+  push:
+    branches: [claude/elegant-johnson-glw64q]
+    paths:
+      - 'tools/GHOST/ghost_backend/**'
+      - 'tools/GHOST/studies/fmm/**'
+      - 'tools/GHOST/tests/**'
+      - '.github/workflows/ghost-2d-fmm-windows.yml'
+permissions:
+  contents: read
+concurrency:
+  group: ghost-2d-fmm-windows
+  cancel-in-progress: true
+jobs:
+  fmm:
+    runs-on: windows-2022
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [fmm, suite, bodies]
+    defaults:
+      run:
+        working-directory: tools/GHOST
+    steps:
+      - name: Keep the line endings of the sources, whose checksums are published
+        working-directory: .
+        run: git config --global core.autocrlf false
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout: tools/GHOST
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+          architecture: x64
+      - name: Install solver dependencies
+        run: python -m pip install numpy==2.4.6 scipy==1.17.1 psutil==7.2.2
+      - name: Check the shipped libraries
+        run: |
+          @'
+          import hashlib, json, pathlib
+          from ghost_backend.fmm.assembly import unavailable
+          from ghost_backend.twod.assembly.native.build import validate_library
+          for entry in json.loads(pathlib.Path('NATIVE_LIBRARIES.json').read_text())['libraries']:
+              if '_fmm_' in entry['path']:
+                  path = pathlib.Path(entry['path'])
+                  assert hashlib.sha256(path.read_bytes()).hexdigest() == entry['sha256'], path
+                  validate_library(path, entry['required_exports'])
+                  print('Loaded', path, entry['sha256'])
+          assert unavailable() is None, unavailable()
+          '@ | python -
+      - name: Tests of the FMM
+        if: matrix.part == 'fmm'
+        run: python -m unittest -v tests.test_twod_fmm
+      - name: Rebuild the libraries of both systems
+        if: matrix.part == 'fmm'
+        run: |
+          python -m pip install ziglang==0.13.0
+          python ghost_backend/twod/assembly/native/build.py --reproduce-fmm --output-dir ../../../verify
+      - name: GHOST's 2-D tests
+        if: matrix.part == 'suite'
+        env:
+          OPENBLAS_NUM_THREADS: '1'
+        run: python -m unittest discover -s tests -p "test_twod_[!f]*.py" -v
+      - name: Whole solves against Dense
+        if: matrix.part == 'bodies'
+        run: python studies/fmm/compare.py --bodies kite:10 airfoil:4 kite:16 glass:8 duct:12 airfoil:8 --solvers dense fmm
