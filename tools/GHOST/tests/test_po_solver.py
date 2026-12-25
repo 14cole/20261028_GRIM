@@ -164,17 +164,17 @@ class PoSolver(BuildFiles):
         self.until(lambda: not page.job_is_running())
         self.assertEqual((self.states(), page.runs.remove_button.text()), ([("box_po", "Done")], "Remove"))
         self.assertIn("Solved the body and saved box_po.grim. 1 thing to check: rest the pointer on the run.", said)
-        # The result: what was solved, its limits, and the levels of the file.
+        # The result: what was solved, what to check, and the levels of the file.
         self.assertTrue(page.result_side.isVisible() and page.canvas.isVisible())
         self.assertEqual(page.result, str(self.dir / "box_po.grim"))
         self.assertIn("box.stl, bare metal, all bounces", page.runs.current().about())
         self.assertIn("The azimuth steps of 30\u00b0 are too coarse", " ".join(page.runs.current().checks()))
-        self.assertIn("5 to 10 dB higher", page.runs.current().about())
         # No text explains the plot. The list has a sign, and tells it all when the pointer rests on the run.
         row = [page.runs.table.item(0, column) for column in range(page.runs.table.columnCount())]
         self.assertFalse(row[-1].icon().isNull())
-        for text in ("box_po.grim", "The azimuth steps of 30", "bare metal, all bounces", "5 to 10 dB higher"):
+        for text in ("box_po.grim", "The azimuth steps of 30", "bare metal, all bounces"):
             self.assertTrue(all(text in item.toolTip() for item in row), text)
+        self.assertNotIn("dB higher", row[0].toolTip())         # true of every run, so it stands in the guide
         payload = load(page.result)
         stored = 10.0 * np.log10(payload["rcs_power"])      # azimuth, elevation, frequency, VV HH VH
         plot = page.plot
@@ -962,7 +962,7 @@ class PoSolver(BuildFiles):
         # The box is longest along y: it returns most toward +x and -x.
         self.assertEqual(set(np.argsort(payload["rcs_power"][:, 0, 0, 0])[-2:]), {0, 6})
         self.reuse(page.result)
-        self.assertFalse(page.error.isVisible() or "+y" in " ".join(page.runs.current().checks()))
+        self.assertFalse(page.error.isVisible())
         # Assembly finds the nose of a file whose angles are as solved, if it holds the record.
         solved = RcsGrid.load(page.result)
         for name, made, kept in (("crop.grim", solved.axis_crop(azimuths=solved.azimuths[:5]), True),
@@ -971,18 +971,6 @@ class PoSolver(BuildFiles):
             payload = load(self.dir / name)
             self.assertEqual(mesh_estimate.nose_azimuth_of(payload),
                              90.0 if kept and "component_provenance_json" in payload else None)
-        # Results from before counted from the nose.
-        with mock.patch.object(mesh_estimate, "NOSE_AZIMUTH_DEG", 0.0):
-            page.output.set_path(str(self.dir / "before.grim"))
-            self.solve()
-        self.reuse(page.result)
-        self.assertIn("Its azimuths count from the mesh's +y, 90\u00b0 less than the ring", " ".join(page.runs.current().checks()))
-        page.plot._point_out(mock.Mock(inaxes=page.plot.figure.axes[0], xdata=330.0))
-        self.assertEqual(page.canvas._look, (330.0, 0.0))       # of the first run in the plot
-        page.runs.tick(page.runs.runs[0], False)
-        page.plot._point_out(mock.Mock(inaxes=page.plot.figure.axes[0], xdata=330.0))
-        self.assertEqual(page.canvas._look, (60.0, 0.0))
-        self.assertIn("its azimuths count from the mesh's +y, and a new solve counts them from +x", page.error.text())
 
     def test_a_canceled_or_failed_run_changes_nothing(self):
         page, said = self.page, []
@@ -1370,7 +1358,7 @@ class MainWindow(BuildFiles):
         def run(slot, path):
             grid = RcsGrid.load(path)
             return SimpleNamespace(
-                name=Path(path).stem, slot=slot, turn=0.0,
+                name=Path(path).stem, slot=slot,
                 samples={axis: getattr(grid, axis) for axis in ("azimuths", "elevations", "frequencies")},
                 levels={name: 10.0 * np.log10(grid.rcs_power[..., k]) for k, name in enumerate(grid.polarizations)})
 

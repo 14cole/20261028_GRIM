@@ -280,8 +280,7 @@ class ResultPlot(QWidget):
                 named = text(lambda _name, slot: f"<span style='color:{colors[slot]}'>\u25a0</span>&nbsp;")
             self.readout.setText(named)
             azimuth, elevation = (at if each == key else chosen[each] for each in ("azimuths", "elevations"))
-            turn = curves[0][0].turn
-            self._look = float((azimuth + turn) % 360.0 if turn else azimuth), float(elevation)
+            self._look = float(azimuth), float(elevation)
         else:
             self.readout.setText(self._note)
             self.readout.setToolTip(self._note)

@@ -1178,9 +1178,6 @@ class PoSolverWorkspace(QWidget):
             entries = dict(
                 self.entries(), **files, units=record.get("mesh_units"), flip_normals=record.get("flip_normals"),
                 bounces=None if record.get("all_bounces") else int(record.get("bounces", 1)))
-            if run.turn:
-                odd.append("its azimuths count from the mesh's +y, and a new solve counts them from +x, "
-                           f"{run.turn:g}\u00b0 more for the same look")
         self.enter(entries)
         self.output.follow(run.path)
         self._may_replace = None

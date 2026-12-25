@@ -57,7 +57,6 @@ class Run:
         self.path, self.entries, self.settings = str(path), entries, settings
         self.state, self.said, self.percent, self.started = WAITING, "", 0, 0.0
         self.record, self.axes, self.samples, self.levels = {}, {}, {}, {}
-        self.turn = 0.0                         # what its azimuths lack to those of the ring
         self.plotted, self.slot = False, None   # the slot stands for a color
         self._saved, self._replaced = last_saved(self._files()), last_saved([self.path])
 
@@ -105,22 +104,16 @@ class Run:
         with np.errstate(divide="ignore", invalid="ignore"):
             levels = 10.0 * np.log10(np.asarray(grid.rcs_power, float))
         self.levels = {str(name).upper(): levels[..., column] for column, name in enumerate(grid.polarizations)}
-        # The first results counted the azimuth from the mesh's +y.
-        self.turn = 0.0 if self.record.get("nose_azimuth_deg") else 90.0
         self.state, self.percent = DONE, 100
 
     def about(self):
-        """What a finished run was solved with, and its limits."""
+        """What a finished run was solved with."""
         counted = load_ghost_module("ghost_backend.assembly.mesh_estimate").what_is_counted(self.record)
-        return f"{self.record['mesh']}, {counted}. {self.record.get('limits') or ''}".strip()
+        return f"{self.record['mesh']}, {counted}"
 
     def checks(self):
         """What to check in the result of a finished run."""
-        checks = list(self.record.get("warnings", ()))
-        if self.turn:
-            checks.append(f"Its azimuths count from the mesh's +y, {self.turn:g}\u00b0 less than the ring "
-                          "and newer results do.")
-        return checks
+        return list(self.record.get("warnings", ()))
 
     def tip(self):
         """What the list tells about the run when the pointer rests on it."""
