@@ -1857,6 +1857,9 @@ class PlotOpsMixin(PlotMarkersMixin, PlotSliderMixin, DatasetPlotStyleMixin):
             return
         ax = drag.get("ax")
         self._pan_drag = None
+        layout = drag.get("layout")
+        if layout is not None:
+            vars(layout).pop("execute", None)
         if sync_limits and ax is not None:
             self._sync_plot_limit_spins_from_axes(ax, sync_x=True, sync_y=True)
 
@@ -2014,11 +2017,17 @@ class PlotOpsMixin(PlotMarkersMixin, PlotSliderMixin, DatasetPlotStyleMixin):
             ymin, ymax = ax.get_ylim()
             if not all(np.isfinite(v) for v in (xmin, xmax, ymin, ymax)):
                 return
+            # The numbers on the axes change while the plot moves. A layout that
+            # makes room for them anew would push it away from under the mouse.
+            layout = self.plot_figure.get_layout_engine()
+            if layout is not None:
+                layout.execute = lambda figure: None
             self._pan_drag = {
                 "ax": ax,
                 "canvas": event.canvas,
                 "x0": float(x0),
                 "y0": float(y0),
+                "layout": layout,
             }
             return
         if button is not MouseButton.LEFT:

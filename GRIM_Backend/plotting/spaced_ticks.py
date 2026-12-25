@@ -1,16 +1,19 @@
-"""Ticks whose numbers stay apart on the short axis of a narrow or flat image."""
+"""Ticks whose numbers stay apart on the short axis of a narrow or flat plot."""
 from __future__ import annotations
 
 import numpy as np
 from matplotlib.textpath import text_to_path
-from matplotlib.ticker import AutoLocator
+from matplotlib.ticker import MaxNLocator
 
 
-class SpacedLocator(AutoLocator):
+class SpacedLocator(MaxNLocator):
     """Automatic ticks, fewer where their numbers would run into each other.
 
     Matplotlib puts at least two ticks on an axis, however short it is.
     """
+
+    def __init__(self, nbins="auto", steps=(1, 2, 2.5, 5, 10)):
+        super().__init__(nbins=nbins, steps=steps)
 
     def __call__(self):
         ticks = np.asarray(super().__call__())
