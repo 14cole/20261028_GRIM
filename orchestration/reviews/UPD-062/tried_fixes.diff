@@ -1,8 +1,12 @@
 diff --git a/GRIM_Backend/plotting/low_plots.py b/GRIM_Backend/plotting/low_plots.py
-index 49fde552..61d987ed 100644
+index 49fde552..8fbd9b31 100644
 --- a/GRIM_Backend/plotting/low_plots.py
 +++ b/GRIM_Backend/plotting/low_plots.py
-@@ -6,27 +6,35 @@ from matplotlib.textpath import text_to_path
+@@ -2,31 +2,56 @@
+ from __future__ import annotations
+ 
+ from matplotlib import rcParams
+-from matplotlib.textpath import text_to_path
  
  
  def fit_labels(figure) -> None:
@@ -10,6 +14,7 @@ index 49fde552..61d987ed 100644
 +    """Shorten y labels to the height of the figure, and titles to its width; where there is room they are
 +    as the plot set them."""
      height = 72.0 * float(figure.get_figheight())  # points, as letters, so for every screen scaling
++    renderer = figure.canvas.get_renderer()
      pair = getattr(figure, "_grim_compare_axes", ())
      if pair and all(axes in figure.axes for axes in pair):
          _fit_compare(*pair, low=height < 230.0)
@@ -29,13 +34,25 @@ index 49fde552..61d987ed 100644
 -        if fitted != size:
 -            label.set_fontsize(fitted)
 -        label._grim_sizes = normal, fitted
-+        _fit(axes.yaxis.label, height - 32.0)
++        _fit(axes.yaxis.label, height - 32.0, renderer)
++    fit_titles(figure, renderer)
++
++
++def fit_titles(figure, renderer) -> bool:
++    """Whether a title that reached out of the picture has got smaller letters. Each is centered on its axes, so call it
++    again when the layout has moved them."""
++    changed = False
++    for axes in figure.axes:
 +        place = axes.get_position()
 +        middle = (place.x0 + place.x1) / 2.0
-+        _fit(axes.title, 72.0 * float(figure.get_figwidth()) * 2.0 * min(middle, 1.0 - middle) - 6.0)
++        room = 72.0 * float(figure.get_figwidth()) * 2.0 * min(middle, 1.0 - middle)
++        size = axes.title.get_fontsize()
++        _fit(axes.title, room - 6.0, renderer)
++        changed |= axes.title.get_fontsize() < size - 0.2
++    return changed
 +
 +
-+def _fit(label, room) -> None:
++def _fit(label, room, renderer) -> None:
 +    """Give a text smaller letters if it is longer than ``room`` points, and its own ones if not."""
 +    text, size = label.get_text(), label.get_fontsize()
 +    if not text.strip():
@@ -43,10 +60,15 @@ index 49fde552..61d987ed 100644
 +    normal, fitted = getattr(label, "_grim_sizes", (size, size))
 +    if size != fitted:  # The plot has set another one since.
 +        normal = size
-+    length = normal / size * max(
-+        text_to_path.get_text_width_height_descent(line, label.get_fontproperties(), ismath="$" in line)[0]
-+        for line in text.split("\n"))
-+    fitted = min(normal, normal * max(room, 1.0) / length)
++    letters, fitted = label.get_fontproperties().copy(), normal
++    for _ in range(8):
++        # As they are drawn: small letters are fitted to the pixels, and up to a tenth wider than their outlines.
++        letters.set_size(fitted)
++        length = 72.0 / renderer.dpi * max(
++            renderer.get_text_width_height_descent(line, letters, "$" in line)[0] for line in text.split("\n"))
++        if length <= room or fitted <= 4.0:
++            break
++        fitted = max(fitted * min(room / length, 0.99), 4.0)
 +    if fitted != size:
 +        label.set_fontsize(fitted)
 +    label._grim_sizes = normal, fitted
@@ -80,3 +102,27 @@ index e66934e7..054f7514 100644
  
      def setUp(self):
          folder = tempfile.TemporaryDirectory()
+diff --git a/GRIM_Backend/ui/plot_view.py b/GRIM_Backend/ui/plot_view.py
+index 136eca60..911e26e4 100644
+--- a/GRIM_Backend/ui/plot_view.py
++++ b/GRIM_Backend/ui/plot_view.py
+@@ -5,15 +5,17 @@ from matplotlib.backends.backend_qtagg import FigureCanvasQTAgg
+ from PySide6.QtCore import QEvent, QSize
+ from PySide6.QtWidgets import QFrame, QScrollArea
+ 
+-from GRIM_Backend.plotting.low_plots import fit_labels
++from GRIM_Backend.plotting.low_plots import fit_labels, fit_titles
+ 
+ 
+ class PlotCanvas(FigureCanvasQTAgg):
+-    """A canvas on which the y labels fit, however low it is."""
++    """A canvas on which the y labels and the titles fit, however small it is."""
+ 
+     def draw(self) -> None:
+         fit_labels(self.figure)
+         super().draw()
++        if fit_titles(self.figure, self.get_renderer()):
++            super().draw()
+ 
+ 
+ class PlotFrame(QFrame):

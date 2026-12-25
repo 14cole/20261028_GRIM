@@ -18,14 +18,6 @@
   {
    "version": "UPD-062+UPD-062/tried_fixes.diff",
    "script": "UPD-062/on_windows.py"
-  },
-  {
-   "version": "UPD-062+UPD-062/tried_fixes.diff",
-   "script": "UPD-062/any_size.py"
-  },
-  {
-   "version": "main",
-   "script": "UPD-062/on_windows.py"
   }
  ],
  "only": ""

@@ -3,8 +3,8 @@
   "owner": "14cole",
   "issue": 81,
   "orchestrator": "session_01YC27BySNZF5STHbhBWsmgS",
-  "updated": "2026-12-25 01:35 UTC",
-  "published": "02b31da5e3fbd46d4bf18bf261e675dfa22380cf44e9b1a1f6138fbd61c8d499",
+  "updated": "2026-12-25 01:58 UTC",
+  "published": "b7b7218b3b6cfbb3163352f808760e600b2ead3f53f043f40f2f0914885809d7",
   "main": {
     "sha": "8622e73db8e0a9a01149adeec1b0f1b1a09afe29",
     "checks": "All tests pass on it, on Windows and Linux, and real PowerPoint exports look right. Two older faults are fixed: the window can no longer **freeze or crash** when a background job ends ([cause, proof and fix](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/window_freeze/README.md)), and the PPT tab no longer closes a template that is **open in PowerPoint**, which lost its unsaved changes ([details](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/open_template/README.md)). Azimuth vs. Downrange now draws GHOST 2-D files with the same range direction as all other data, so **older pictures of these files look mirrored**. Pan now follows the mouse, and in low windows, such as 1920 x 1080 at 150 percent, axis labels and the last row of Assembly's parts list stay visible. GHOST 2-D now gives a result for metal bodies that are **coated all around with a lossy absorber**, which it used to refuse as soon as they were a few wavelengths large ([review](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/UPD-047/README.md)). ISAR now opens at the area that the samples support, VH and HV are right when files store V in opposite directions, an ISAR image that comes late no longer replaces a newer plot, and no step of the plot slider is lost ([details](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/plotting_three_points/README.md)). Next to **sharp corners and open ends** GHOST 2-D now uses a finer mesh with about the same number of unknowns, so its results change slightly, by up to 0.4 percent of the peak in the examples, toward the converged solution ([review](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/UPD-032/README.md))."
@@ -641,10 +641,10 @@
       "session": "Assembly tab, session_01YC27BxKCvi7dcKHknP4FtY",
       "title": "Assembly, 1 of 2: a wing that the body mesh contains stays visible, and lines no longer fade toward edge-on",
       "branch": "claude/youthful-gates-63eksi",
-      "sha": "8fbfae0c19062c64d032fc5a3ea44ca62ab3314d",
-      "state": "Changes requested",
-      "next": "The five points of the review are corrected in 49a17267 and hold in all my checks. It waits for the corrections of UPD-059 and 060 and for the REVISION, because these updates share a branch.",
-      "comment": 8049578528,
+      "sha": "49a172671232e1708723345e985af87432dd03fa",
+      "state": "Submitted",
+      "next": "Checks",
+      "comment": 8052920857,
       "base": "6a799a2c86cb6906f01aa625840a5d667a6f624e"
     },
     {
@@ -653,10 +653,10 @@
       "session": "Assembly tab, session_01YC27BxKCvi7dcKHknP4FtY",
       "title": "Assembly, 2 of 2: estimate the body's response from its surface mesh",
       "branch": "claude/youthful-gates-63eksi",
-      "sha": "8fbfae0c19062c64d032fc5a3ea44ca62ab3314d",
-      "state": "Changes requested",
-      "next": "The five points of the review are corrected in 49a17267 and hold in all my checks. It waits for the corrections of UPD-059 and 060 and for the REVISION, because these updates share a branch.",
-      "comment": 8049578528,
+      "sha": "49a172671232e1708723345e985af87432dd03fa",
+      "state": "Submitted",
+      "next": "Checks",
+      "comment": 8052920857,
       "base": "6a799a2c86cb6906f01aa625840a5d667a6f624e"
     },
     {
@@ -679,10 +679,10 @@
       "session": "Assembly tab, session_01YC27BxKCvi7dcKHknP4FtY",
       "title": "Assembly, 3 of 3: the body estimate also counts what bounces between surfaces",
       "branch": "claude/youthful-gates-63eksi",
-      "sha": "8fbfae0c19062c64d032fc5a3ea44ca62ab3314d",
-      "state": "Changes requested",
-      "next": "The five points of the review are corrected in 49a17267 and hold in all my checks. It waits for the corrections of UPD-059 and 060 and for the REVISION, because these updates share a branch.",
-      "comment": 8049578528,
+      "sha": "49a172671232e1708723345e985af87432dd03fa",
+      "state": "Submitted",
+      "next": "Checks",
+      "comment": 8052920857,
       "base": "6a799a2c86cb6906f01aa625840a5d667a6f624e"
     },
     {
@@ -789,10 +789,10 @@
       "session": "Assembly tab, session_01YC27BxKCvi7dcKHknP4FtY",
       "title": "Assembly: \"Estimate from mesh\" for a coated body",
       "branch": "claude/youthful-gates-63eksi",
-      "sha": "8fbfae0c19062c64d032fc5a3ea44ca62ab3314d",
-      "state": "Changes requested",
-      "next": "The five points of the review are corrected in 49a17267 and hold in all my checks. It waits for the corrections of UPD-059 and 060 and for the REVISION, because these updates share a branch.",
-      "comment": 8049578528,
+      "sha": "49a172671232e1708723345e985af87432dd03fa",
+      "state": "Submitted",
+      "next": "Checks",
+      "comment": 8052920857,
       "base": "6a799a2c86cb6906f01aa625840a5d667a6f624e"
     },
     {
@@ -843,10 +843,10 @@
       "session": "Assembly tab, session_01YC27BxKCvi7dcKHknP4FtY",
       "title": "Assembly: reversed pieces of the body mesh no longer stop a build",
       "branch": "claude/youthful-gates-63eksi",
-      "sha": "af503ab58e7ca5893b757ba2881243eb8a9b4bfa",
-      "state": "Changes requested",
-      "next": "The five points of the review are corrected in 49a17267 and hold in all my checks. It waits for the corrections of UPD-059 and 060 and for the REVISION, because these updates share a branch.",
-      "comment": 8049579118,
+      "sha": "49a172671232e1708723345e985af87432dd03fa",
+      "state": "Submitted",
+      "next": "Checks",
+      "comment": 8052920857,
       "base": "6a799a2c86cb6906f01aa625840a5d667a6f624e"
     },
     {
@@ -855,10 +855,10 @@
       "session": "Assembly tab, session_01YC27BxKCvi7dcKHknP4FtY",
       "title": "Assembly: \"Estimate from mesh\" says which azimuth step a body needs, and how long the run takes",
       "branch": "claude/youthful-gates-63eksi",
-      "sha": "301538a125baffe395992ab725cff711c1b435b6",
-      "state": "Changes requested",
-      "next": "The five points of the review are corrected in 49a17267 and hold in all my checks. It waits for the corrections of UPD-059 and 060 and for the REVISION, because these updates share a branch.",
-      "comment": 8049579721,
+      "sha": "49a172671232e1708723345e985af87432dd03fa",
+      "state": "Submitted",
+      "next": "Checks",
+      "comment": 8052920857,
       "base": "6a799a2c86cb6906f01aa625840a5d667a6f624e"
     },
     {
@@ -908,6 +908,18 @@
       "next": "Its merge with main runs through all tests on Linux. Windows is next.",
       "comment": 8052661258,
       "base": "8622e73db8e0a9a01149adeec1b0f1b1a09afe29"
+    },
+    {
+      "id": "UPD-063",
+      "area": "Assembly",
+      "session": "Assembly tab, session_01YC27BxKCvi7dcKHknP4FtY",
+      "title": "A tab of its own for the PO solver, between GHOST and Assembly",
+      "branch": "claude/youthful-gates-63eksi",
+      "sha": "a09f88b304ee92af44b399fd31fdba001febae49",
+      "state": "Submitted",
+      "next": "Checks",
+      "comment": 8053388717,
+      "base": "6a799a2c86cb6906f01aa625840a5d667a6f624e"
     }
   ],
   "waiting": [
@@ -1017,7 +1029,9 @@
     8051302827,
     8052088167,
     8052617867,
-    8052661258
+    8052661258,
+    8052920857,
+    8053388717
   ],
   "owner_decisions": [
     "UPD-002: FREDDY refuses oblique TE through a magnetic directional layer and explains why (2026-12-23).",
