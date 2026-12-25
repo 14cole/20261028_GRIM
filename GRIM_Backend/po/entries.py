@@ -188,6 +188,7 @@ class MaterialList(QWidget):
         """Take these materials, {key: file or an empty text for metal}."""
         self.files = dict(files)
         self._refresh()
+        self.changed.emit()
 
     def choice(self, key):
         """The list of materials in the line of this key."""
