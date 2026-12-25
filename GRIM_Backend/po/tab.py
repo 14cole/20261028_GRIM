@@ -11,7 +11,7 @@ class PoSolverTab(QWidget):
     """Hosts the PO solver, or says why it cannot be used."""
 
     status_changed = Signal(str)
-    show_in_plotting = Signal(str)
+    show_in_plotting = Signal(object)
     use_in_assembly = Signal(object)
 
     def __init__(self, parent=None):

@@ -174,7 +174,7 @@ class PoSolver(BuildFiles):
         page.use_in_assembly.connect(used.append)
         page.plotting_button.click()
         page.assembly_button.click()
-        self.assertEqual(shown, [page.result])
+        self.assertEqual([each["files"] for each in shown], [[page.result]])
         self.assertEqual(used, [dict(response=page.result, mesh=str(self.dir / "box.stl"), units="meters",
                                      flip_normals=False)])
 
@@ -953,6 +953,7 @@ class MainWindow(BuildFiles):
         page.plotting_button.click()
         self.assertEqual(window.main_tabs.currentIndex(), 0)
         self.until(lambda: window.table.rowCount() == 1)
+        self.until(lambda: not window._background_job_active())
         window.main_tabs.setCurrentWidget(tab)
         page.assembly_button.click()
         panel = window.feature_assembly_panel
@@ -961,6 +962,57 @@ class MainWindow(BuildFiles):
                          (page.result, str(self.dir / "box.stl")))
         self.until(lambda: not panel.job_is_running() and not panel._geometry_preview_timer.isActive())
         self.assertFalse(hasattr(panel, "estimate_body_button"))
+
+    def write(self, name, factor=1.0):
+        """A result as the solver writes it, with levels that tell each sample from the others."""
+        axes = np.arange(0.0, 360.0, 30.0), np.array([0.0, 5.0]), np.array([2.0, 3.0, 4.0]), np.array(["VV", "HH", "VH"])
+        field = factor * np.arange(1.0, 1.0 + 12 * 2 * 3 * 3).reshape(12, 2, 3, 3).astype(complex)
+        path = self.dir / name
+        RcsGrid(*axes, field, rcs_domain="complex_amplitude").save(str(path))
+        return str(path)
+
+    def test_plots_the_same_cut_in_plotting(self):
+        window, tab = self.window, self.window.po_solver
+        window.main_tabs.setCurrentWidget(tab)
+        plot, paths = tab.workspace.plot, [self.write("one.grim"), self.write("two.grim", 2.0)]
+
+        def show(files, along="azimuths", **at):
+            plot.show_response(RcsGrid.load(files[0]))
+            plot.along.setCurrentIndex(plot.along.findData(along))
+            for key, index in at.items():
+                plot.at[key][1].setCurrentIndex(index)
+            window.main_tabs.setCurrentWidget(tab)
+            window.last_plot_mode = None
+            tab.show_in_plotting.emit({"files": files, "cut": plot.cut()})
+            self.until(lambda: not window._po_handover._timer.isActive())
+            self.assertEqual(window.main_tabs.currentIndex(), 0)
+            names = [window.table.item(row, 0).text() for row in range(window.table.rowCount())]
+            chosen = [window._selected_values(each) for each in (
+                window.list_pol, window.list_freq, window.list_elev, window.list_az)]
+            return names, [name for name, _grid in window._selected_datasets()], window.last_plot_mode, chosen
+
+        every = np.arange(0.0, 360.0, 30.0).tolist()
+        names, selected, mode, chosen = show(paths[:1], frequencies=1, elevations=1)
+        self.assertEqual((names, selected, mode), (["one"], ["one"], "azimuth_rect"))
+        self.assertEqual(chosen, [["VV", "HH"], [3.0], [5.0], every])
+        lines = [line for axes in window.plot_figure.axes for line in axes.lines if len(line.get_xdata()) == 12]
+        for column, line in enumerate(lines):
+            np.testing.assert_allclose(line.get_ydata(), plot.curves()[1][:, column])
+        self.assertEqual(len(lines), 2)
+        # The next one joins it, along another axis. What is loaded is not loaded twice.
+        names, selected, mode, chosen = show(paths, "frequencies", elevations=1, azimuths=3)
+        self.assertEqual((names, sorted(selected), mode), (["one", "two"], ["one", "two"], "frequency"))
+        self.assertEqual(chosen, [["VV", "HH"], [2.0, 3.0, 4.0], [5.0], [90.0]])
+        names, selected, mode, chosen = show(paths[1:], "elevations", azimuths=2)
+        self.assertEqual((names, selected, mode), (["one", "two"], ["two"], "elevation_sweep"))
+        self.assertEqual(chosen, [["VV", "HH"], [2.0], [0.0, 5.0], [60.0]])
+        # A file that was written anew is loaded again, and one that is gone leaves the plot.
+        self.write("two.grim", 30.0)
+        self.assertEqual(show(paths[1:])[:3], (["one", "two", "two"], ["two"], "azimuth_rect"))
+        tab.show_in_plotting.emit({"files": [str(self.dir / "gone.grim")], "cut": plot.cut()})
+        self.until(lambda: not window._background_job_active() and not window._po_handover._timer.isActive())
+        self.assertEqual(window.table.rowCount(), 3)
+        self.assertIn("gone", window.status.currentMessage())
 
 
 if __name__ == "__main__":

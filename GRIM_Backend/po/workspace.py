@@ -232,6 +232,13 @@ class ResultPlot(QWidget):
                       for each, _name, _unit in self._AXES)
         return self._samples[key], self._levels[index]
 
+    def cut(self):
+        """What is plotted: the axis that it runs along, and the samples of every axis."""
+        along = self.along.currentData()
+        return {"along": along, "samples": {"polarizations": self._names, **{
+            key: samples if key == along else samples[[max(0, self.at[key][1].currentIndex())]]
+            for key, samples in self._samples.items()}}}
+
     def apply_application_palette(self, palette):
         self._palette = dict(self._palette, **palette)
         self._draw()
@@ -324,7 +331,7 @@ class PoSolverWorkspace(QWidget):
     """Mesh, materials and looks on the left; the shape and the result on the right."""
 
     status_changed = Signal(str)
-    show_in_plotting = Signal(str)
+    show_in_plotting = Signal(object)       # {"files", "cut"}
     use_in_assembly = Signal(object)        # {"response", "mesh", "units", "flip_normals"}
 
     def __init__(self, parent=None):
@@ -519,7 +526,8 @@ class PoSolverWorkspace(QWidget):
         row.addStretch(1)
         self.plotting_button = QPushButton("Show in Plotting", page)
         self.plotting_button.setToolTip("Load this result into the datasets, beside your other data.")
-        self.plotting_button.clicked.connect(lambda: self.show_in_plotting.emit(self.result))
+        self.plotting_button.clicked.connect(lambda: self.show_in_plotting.emit(
+            {"files": [self.result], "cut": self.plot.cut()}))
         self.assembly_button = QPushButton("Use as the body in Assembly", page)
         self.assembly_button.setToolTip(
             "Assembly takes this file as the body's response, and the mesh as its surface.")

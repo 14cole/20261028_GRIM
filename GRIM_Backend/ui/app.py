@@ -2376,10 +2376,12 @@ class GrimCutWindow(PlotWorkspaceMixin, DatasetOpsMixin, PlotOpsMixin, QMainWind
         )
         self._handle_files_dropped(exported)
 
-    def _show_po_result(self, path: str) -> None:
-        """Load a result of the PO solver as a dataset, and show the datasets."""
-        self.main_tabs.setCurrentIndex(0)
-        self._handle_files_dropped([path])
+    def _show_po_result(self, shown: dict) -> None:
+        """Load results of the PO solver as datasets, and plot the cut shown there."""
+        from GRIM_Backend.po.to_plotting import PlottingHandover
+        if getattr(self, "_po_handover", None) is None:
+            self._po_handover = PlottingHandover(self)
+        self._po_handover.show(shown)
 
     def _use_po_result(self, solved: dict) -> None:
         """Hand a result of the PO solver to Assembly, as the body of the vehicle."""
