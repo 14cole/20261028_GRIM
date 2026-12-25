@@ -5,15 +5,17 @@ from matplotlib.backends.backend_qtagg import FigureCanvasQTAgg
 from PySide6.QtCore import QEvent, QSize
 from PySide6.QtWidgets import QFrame, QScrollArea
 
-from GRIM_Backend.plotting.low_plots import fit_labels
+from GRIM_Backend.plotting.low_plots import fit_labels, fit_titles
 
 
 class PlotCanvas(FigureCanvasQTAgg):
-    """A canvas on which the y labels fit, however low it is."""
+    """A canvas on which the y labels and titles fit, however small it is."""
 
     def draw(self) -> None:
-        fit_labels(self.figure)
+        fit_labels(self.figure, self.get_renderer())
         super().draw()
+        if fit_titles(self.figure, self.get_renderer()):
+            super().draw()
 
 
 class PlotFrame(QFrame):
