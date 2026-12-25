@@ -1,0 +1,250 @@
+diff --git a/GRIM_Backend/assembly/workspace.py b/GRIM_Backend/assembly/workspace.py
+index 8ee9e621..c80dd173 100644
+--- a/GRIM_Backend/assembly/workspace.py
++++ b/GRIM_Backend/assembly/workspace.py
+@@ -37,7 +37,7 @@ from GRIM_Backend.assembly.scene_picking import (
+ _GUI_IMPORT_ERROR: Exception | None = None
+ try:  # Keep the pure scene model importable in headless/minimal environments.
+     from matplotlib.backends.backend_qtagg import FigureCanvasQTAgg as FigureCanvas
+-    from matplotlib.colors import to_rgba
++    from matplotlib.colors import to_rgba, to_rgba_array
+     from matplotlib.figure import Figure
+     from matplotlib.ticker import FuncFormatter, MaxNLocator
+     from mpl_toolkits.mplot3d.art3d import Line3DCollection, Poly3DCollection
+@@ -803,10 +803,14 @@ class AssemblySceneModel:
+         edgecolor: str = "none",
+         render_mode: str = "Solid",
+         layer: float = 0.0,
++        drawn: bool = True,
+     ) -> AssemblySceneGroup:
+         """Add a bounded display master while retaining full counts/bounds.
+ 
+-        A surface with a higher ``layer`` (0 to 1) is drawn over the others.
++        A surface with a higher ``layer`` (0 to 1) is drawn over the others. Only the triangles
++        of one surface are sorted by their depth, so parts that hide each other belong in one:
++        ``color`` can hold a color for each triangle. One that is not ``drawn`` can be clicked
++        and outlined.
+         """
+ 
+         key = _group_id(group_id)
+@@ -834,6 +838,7 @@ class AssemblySceneModel:
+                 "edgecolor": edgecolor,
+                 "render_mode": normalize_body_render_mode(render_mode),
+                 "layer": float(layer),
++                "drawn": bool(drawn),
+             },
+             source_count=source_count,
+             display_count=len(master),
+@@ -1120,7 +1125,9 @@ if GUI_AVAILABLE:
+         """Shade each face by its direction, so the shape reads as solid."""
+ 
+         polygons = np.asarray(polygons_m, dtype=float)
+-        rgba = np.tile(to_rgba(color), (len(polygons), 1))
++        rgba = np.array(to_rgba_array(color))
++        if len(rgba) != len(polygons):
++            rgba = np.tile(rgba[0], (len(polygons), 1))
+         if not len(polygons):
+             return rgba
+         # Diagonals give a normal for triangles and quads alike, also when a
+@@ -1530,7 +1537,9 @@ if GUI_AVAILABLE:
+             self._remove_artist(group.group_id)
+             style = group.style
+             artists: list[Any] = []
+-            if group.kind == "surface":
++            if group.kind == "surface" and not style.get("drawn", True):
++                pass
++            elif group.kind == "surface":
+                 mode = normalize_body_render_mode(
+                     style.get("render_mode", "Solid")
+                 )
+diff --git a/GRIM_Backend/po/workspace.py b/GRIM_Backend/po/workspace.py
+index 813aadbd..189befef 100644
+--- a/GRIM_Backend/po/workspace.py
++++ b/GRIM_Backend/po/workspace.py
+@@ -9,11 +9,13 @@ import os
+ from pathlib import Path
+ import threading
+ import zipfile
++import zlib
+ from hashlib import sha256
+ from html import escape
+ 
+ import numpy as np
+ from matplotlib.backends.backend_qtagg import FigureCanvasQTAgg
++from matplotlib.colors import to_rgba_array
+ from matplotlib.figure import Figure
+ from matplotlib.ticker import MaxNLocator
+ from PySide6.QtCore import QEvent, Qt, QThread, QTimer, Signal, Slot
+@@ -35,6 +37,7 @@ from GRIM_Backend.ui.no_wheel import NoWheelComboBox
+ from GRIM_Backend.ui.palette import APPLICATION_PALETTES, DEFAULT_APPLICATION_PALETTE
+ 
+ _SHOWN = 20_000         # triangles of a mesh in the 3-D view, about
++_PARTS_ACROSS = 16      # into which the body is split there at least
+ _WARNING, _ERROR = "color: #d97706;", "color: #d65a4a;"
+ 
+ # Setting of the solver, axis of a response file, name, label, what is entered at first (as on
+@@ -147,10 +150,20 @@ def for_the_view(triangles, block, most=_SHOWN):
+     """About ``most`` of these triangles and their blocks, without gaps between them.
+ 
+     Corners that lie close to each other become one. That would change the result, so it is
+-    for the view only.
++    for the view only. Long triangles are split: the view sorts them by the depth of their middle.
+     """
+     if len(triangles) <= most:
+-        return triangles, block
++        across = np.ptp(triangles.reshape(-1, 3), axis=0).max() / _PARTS_ACROSS
++        while True:
++            long = np.linalg.norm(
++                triangles - triangles[:, [1, 2, 0]], axis=2).max(axis=1) > across
++            if not long.any() or len(triangles) + 3 * long.sum() > most:
++                return triangles, block
++            a, b, c = np.moveaxis(triangles[long], 1, 0)
++            ab, bc, ca = (a + b) / 2.0, (b + c) / 2.0, (c + a) / 2.0
++            triangles = np.concatenate([triangles[~long], *(
++                np.stack(part, 1) for part in ((a, ab, ca), (ab, b, bc), (ca, bc, c), (ab, bc, ca)))])
++            block = np.concatenate([block[~long], np.tile(block[long], 4)])
+     points = triangles.reshape(-1, 3)
+     area = 0.5 * np.linalg.norm(np.cross(
+         triangles[:, 1] - triangles[:, 0], triangles[:, 2] - triangles[:, 0]), axis=1).sum()
+@@ -176,11 +189,12 @@ class AreaSurvey(_Survey):
+     share, square_meters, warnings, shown = None, 0.0, (), ()
+ 
+     def _read(self, mesh, area, units):
+-        triangles = load_ghost_module("ghost_backend.geometry.surface").read_surface_mesh(area)
+-        self.shown, _ = for_the_view(triangles, np.zeros(len(triangles), int))
+-        self.share, self.square_meters, self.warnings = load_ghost_module(
++        share, self.square_meters, self.warnings, triangles, skin = load_ghost_module(
+             "ghost_backend.assembly.mesh_estimate").coated_share(
+                 mesh, area, units, cancel_check=self._stop.is_set)
++        shown, skin = for_the_view(triangles, skin)
++        self.shown = [shown[skin == number] for number in range(2)]     # bare, coated
++        self.share = share
+ 
+ 
+ class ResultPlot(QWidget):
+@@ -332,7 +346,7 @@ def result_record(path):
+         with np.load(path, allow_pickle=False) as payload:
+             record = mesh_estimate_record(payload[MESH_ESTIMATE_KEY]) or {}
+             axes = {key: np.asarray(payload[axis], float) for key, axis, *_ in AXES}
+-    except (OSError, ValueError, KeyError, zipfile.BadZipFile):
++    except (OSError, EOFError, ValueError, KeyError, NotImplementedError, zipfile.BadZipFile, zlib.error):
+         record = {}
+     if not record.get("mesh_sha256"):       # a sum of results has none
+         raise ValueError(f"{Path(path).name} is not a result of the PO solver.")
+@@ -782,14 +796,23 @@ class PoSolverWorkspace(QWidget):
+         canvas.begin_scene_updates()
+         try:
+             canvas.clear()
+-            for name, triangles in zip(survey.blocks, survey.shown):
+-                if len(triangles):
+-                    canvas.add_body_triangles(
+-                        f"block/{name}", triangles * scale, alpha=1.0, label=name,
+-                        color=colors.get(name, METAL_COLOR))
+             if len(area):
++                parts = [("bare metal", area[0], next(iter(colors.values()))),
++                         ("coated area", area[1], colors["coated area"])]
++            else:
++                parts = [(f"block/{name}", triangles, colors.get(name, METAL_COLOR))
++                         for name, triangles in zip(survey.blocks, survey.shown)]
++            parts = [(name, triangles * scale, color) for name, triangles, color in parts if len(triangles)]
++            for name, triangles, color in parts:
+                 canvas.add_body_triangles(
+-                    "coated area", area * scale, alpha=1.0, color=colors["coated area"], layer=0.5)
++                    name, triangles, label=name.removeprefix("block/"), color=color, drawn=False)
++            if parts:
++                # All in one surface, or the parts at the back would be drawn over those in front.
++                canvas.add_body_triangles(
++                    "body", np.concatenate([triangles for _name, triangles, _color in parts]), alpha=1.0,
++                    max_triangles=None, color=to_rgba_array(np.repeat(
++                        [color for _name, _triangles, color in parts],
++                        [len(triangles) for _name, triangles, _color in parts])))
+             canvas.set_display_units(units or "meters")
+             if not same:
+                 canvas.fit_visible()
+diff --git a/tools/GHOST/ghost_backend/assembly/mesh_estimate.py b/tools/GHOST/ghost_backend/assembly/mesh_estimate.py
+index 4474520a..a8c9bae3 100644
+--- a/tools/GHOST/ghost_backend/assembly/mesh_estimate.py
++++ b/tools/GHOST/ghost_backend/assembly/mesh_estimate.py
+@@ -1065,14 +1065,16 @@ def _block_materials(path, names, materials):
+ 
+ def coated_share(mesh, coated_area, units="m", *, cancel_check=None):
+     """Which share of the skin of ``mesh`` the mesh of a coated area covers, how many square
+-    meters that is, and what to say about it, from their files."""
++    meters that is, what to say about it, and the triangles of the skin with a 1 for each one
++    that is coated, all from their files."""
+     from ghost_backend.geometry.surface import read_surface_mesh
+     scale = UNIT_SCALE[str(units).strip().lower()]
+     shape = MeshShape(read_surface_mesh(str(mesh)) * scale,
+                       coated_area=read_surface_mesh(str(coated_area)) * scale,
+                       cancel_check=cancel_check)
+     share = _coated_share(shape)
+-    return share, share * float(shape.area.sum()), _area_warning(shape)
++    return (share, share * float(shape.area.sum()), _area_warning(shape),
++            shape.triangles / scale, shape.skin)
+ 
+ 
+ def _step_warning(shape, frequencies_ghz, azimuths_deg, elevations_deg):
+diff --git a/tools/GHOST/tests/test_assembly_mesh.py b/tools/GHOST/tests/test_assembly_mesh.py
+index fbfb9ea5..d25a151f 100644
+--- a/tools/GHOST/tests/test_assembly_mesh.py
++++ b/tools/GHOST/tests/test_assembly_mesh.py
+@@ -988,7 +988,8 @@ class EstimateFile(shared.BuildFiles):
+         for look, like, other in ((0, whole, bare), (6, bare, whole)):
+             near, far = (np.abs(part - body)[look, 0, 0, :2].max() for body in (like, other))
+             self.assertLess(near, 0.25 * far)
+-        share, size, said = mesh_estimate.coated_share(self.dir / "box_mm.stl", area, "mm")
++        share, size, said, _skin, coated = mesh_estimate.coated_share(self.dir / "box_mm.stl", area, "mm")
++        self.assertEqual(coated.sum(), 2)
+         self.assertEqual((round(share, 6), round(size, 6), said), (record["coated_share"], 0.08, []))
+         with self.assertRaisesRegex(ValueError, "A coated area needs a coating"):
+             self.estimate("refused.grim", coated_area=area, **{**options, "coating": None})
+diff --git a/tools/GHOST/tests/test_po_solver.py b/tools/GHOST/tests/test_po_solver.py
+index 09c45f27..b211ab9e 100644
+--- a/tools/GHOST/tests/test_po_solver.py
++++ b/tools/GHOST/tests/test_po_solver.py
+@@ -368,8 +368,8 @@ class PoSolver(BuildFiles):
+         QApplication.sendEvent(page, QEvent(QEvent.Type.WindowActivate))
+         self.look()
+         model, colors = page.canvas.model, page.materials.colors()
+-        self.assertEqual({name: model.group(name).style["color"] for name in model.group_ids},
+-                         {f"block/{page._block_names()[0]}": colors["rest"], "coated area": colors[""]})
++        self.assertEqual({name: model.group(name).style["color"] for name in model.group_ids if name != "body"},
++                         {"bare metal": colors["rest"], "coated area": colors[""]})
+         self.assertNotEqual(colors["rest"], colors[""])
+         # Its name outlines it.
+         page.materials._names[""].click()
+@@ -403,7 +403,7 @@ class PoSolver(BuildFiles):
+             go.wait(10.0)
+             if cancel_check():
+                 raise InterruptedError
+-            return 0.5, 1.0, []
++            return 0.5, 1.0, [], box((1.0, 1.0, 1.0)), np.arange(12) % 2
+ 
+         with mock.patch.object(mesh_estimate, "coated_share", coated_share):
+             page.set_area(str(self.dir / "box.stl"))
+@@ -441,7 +441,7 @@ class PoSolver(BuildFiles):
+         self.assertEqual(offered("skin"), [metal, "foam.csv", "ram.csv", browse])
+         # Each material has its color, in the list and in the view.
+         model = page.canvas.model
+-        shown = {name: model.group(name).style["color"] for name in model.group_ids}
++        shown = {name: model.group(name).style["color"] for name in model.group_ids if name != "body"}
+         self.assertEqual(shown, {f"block/{name}": color for name, color in listed.colors().items()})
+         self.assertEqual(len(set(shown.values())), 3)
+         listed._names["ends"].click()
+@@ -493,8 +493,14 @@ class PoSolver(BuildFiles):
+         edges = np.sort(corners[:, [[0, 1], [1, 2], [2, 0]]].reshape(-1, 2), axis=1)
+         count = np.unique(edges, axis=0, return_counts=True)[1]
+         self.assertGreater(np.mean(count == 2), 0.95)
+-        few = po.for_the_view(mesh[:10], block[:10])[0]
+-        np.testing.assert_array_equal(few, mesh[:10])
++        few = po.for_the_view(mesh[:4000], block[:4000])[0]
++        np.testing.assert_array_equal(few, mesh[:4000])
++        # The view sorts triangles by the depth of their middle, so long ones are split for it.
++        plate = box((1.0, 3.0, 0.1))
++        split, part = po.for_the_view(plate, np.arange(12))
++        self.assertLess(np.linalg.norm(split - split[:, [1, 2, 0]], axis=2).max(), 0.2)
++        self.assertAlmostEqual(area(split), area(plate), places=9)
++        self.assertAlmostEqual(area(split[part == 3]), area(plate[3:4]), places=9)
+ 
+     def test_a_canceled_or_failed_run_changes_nothing(self):
+         page, said = self.page, []

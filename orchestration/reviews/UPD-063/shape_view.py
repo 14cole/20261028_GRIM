@@ -20,7 +20,7 @@ import numpy as np
 from matplotlib.colors import to_rgb
 from PySide6.QtWidgets import QApplication
 from GRIM_Backend.assembly.scene_picking import on_screen
-from GRIM_Backend.po import workspace
+from GRIM_Backend.po.entries import COLORS, METAL_COLOR
 from GRIM_Backend.po.workspace import PoSolverWorkspace
 from tests.test_assembly_features import write_stl
 from tests.test_assembly_surface_files import write_exodus
@@ -83,25 +83,25 @@ for name, blocks in {**BODIES, **AREAS}.items():
         path, area = path.with_suffix('.stl'), path.with_suffix('.area.stl')
         write_stl(path, np.concatenate(list(blocks.values()))); write_stl(area, blocks['coated'])
         (folder / 'coat.csv').write_text('frequency_hz,resistance_ohm,reactance_ohm\n1e9,120,90\n10e9,150,60\n')
-        page.coating.set_path(str(folder / 'coat.csv')); page.coated_area.set_path(str(area))
+        page.materials.use({'': str(folder / 'coat.csv')}); page.set_area(area)
     page.mesh.set_path(str(path)); page.mesh.editing_finished.emit()
     end = time.monotonic() + 30
     while time.monotonic() < end and (page._look.isActive() or page._survey is None or page._survey.blocks is None):
         app.processEvents(); time.sleep(.005)
     canvas = page.canvas
     if name in BODIES:
-        page.blocks.use({block: str(folder / f'{block}.csv') for block in blocks})
+        page.materials.use({block: str(folder / f'{block}.csv') for block in blocks})
         page._materials_changed()
-        colors = page.blocks.colors()
+        colors = page.materials.colors()
     else:
         while time.monotonic() < end and (page._area_survey is None or page._area_survey.share is None):
             app.processEvents(); time.sleep(.005)
-        colors = {'metal': workspace._METAL_COLOR, 'coated': workspace._COLORS[0]}
+        colors = {'metal': METAL_COLOR, 'coated': COLORS[0]}
     base = np.array([np.array(to_rgb(colors[b])) / np.linalg.norm(to_rgb(colors[b])) for b in blocks])
     bad, clicks, tried = [], 0, 0
     for view in range(views):
         elevation, azimuth = (30, -60) if view == 0 else (np.degrees(np.arcsin(rng.uniform(-1, 1))), rng.uniform(-180, 180))
-        page.blocks.clearSelection()                            # and with it the outline of the chosen block
+        page.materials.select(None)                            # and with it the outline of the chosen block
         canvas.axes.view_init(elevation, azimuth)
         canvas.draw(); app.processEvents()
         pixels = np.asarray(canvas.buffer_rgba())[::-1, :, :3].astype(float) / 255
@@ -130,10 +130,10 @@ for name, blocks in {**BODIES, **AREAS}.items():
         truth = front[on[:, 0], on[:, 1]]
         bad.append(np.mean(seen != truth))
         for y, x in on[rng.integers(len(on), size=3 if name in BODIES else 0)]:
-            page.blocks.clearSelection()
+            page.materials.select(None)
             page._choose_block_at(4. * x, 4. * y)
             tried += 1
-            clicks += page.blocks.currentRow() == front[y, x]
+            clicks += page.materials.is_selected(list(blocks)[front[y, x]])
     good = np.mean(bad) < .04 and max(bad) < .1
     wrong += not good
     print(f"{'right' if good else 'WRONG'} {name}: another {'block' if tried else 'skin'} than the one in front on {100 * np.mean(bad):.1f} % of the body's pixels, {100 * max(bad):.0f} % at worst, "

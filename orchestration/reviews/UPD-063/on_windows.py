@@ -2,7 +2,7 @@
 
     on_windows.py CHECKOUT [SCALE]        (1 or 1.5; on_windows_150.py is the same with 1.5)
 
-tab_window.py, tab_use.py and shape_view.py, and the project's own tests of the tab and of the Assembly tab, with real windows. The other Windows
+tab_window.py, tab_use.py, tab_faults.py and shape_view.py, and the project's own tests of the tab and of the Assembly tab, with real windows. The other Windows
 jobs run without a screen ("offscreen").
 """
 import ctypes
@@ -18,7 +18,7 @@ if os.name == 'nt':
     print('screen:', ctypes.windll.user32.GetSystemMetrics(0), 'x', ctypes.windll.user32.GetSystemMetrics(1), done.stderr.strip()[:200], flush=True)
 env = dict(os.environ, PYTHONIOENCODING='utf-8', PYTHONDONTWRITEBYTECODE='1', OPENBLAS_NUM_THREADS='1', QT_QPA_PLATFORM='windows' if os.name == 'nt' else 'offscreen',
            QT_SCALE_FACTOR=scale, PYTHONPATH=os.pathsep.join(map(str, (tree, tree / 'tools/GHOST', HERE.parent / 'UPD-024_to_028'))))
-for script, *arguments in ((HERE / 'tab_window.py',), (HERE / 'tab_use.py',), *([(HERE / 'shape_view.py', '8')] if scale == '1' else []),
+for script, *arguments in ((HERE / 'tab_window.py',), (HERE / 'tab_use.py',), (HERE / 'tab_faults.py',), *([(HERE / 'shape_view.py', '8')] if scale == '1' else []),
                            ('-m', 'unittest', 'tests.test_po_solver'), ('-m', 'unittest', 'tests.test_assembly_grim')):
     own = isinstance(script, Path)
     print(f"=== {script.name if own else ' '.join(arguments)}, scale {scale}", flush=True)

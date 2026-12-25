@@ -267,7 +267,7 @@ def tab(root):
     bars = [t for t in usable(root, QtWidgets.QTabWidget) if t.count() > 1]
     if bars:
         one = rng.choice(bars)
-        index = rng.randrange(one.count())
+        index = rng.choice([k for k in range(one.count()) if one.isTabVisible(k) and one.isTabEnabled(k)] or [one.currentIndex()])
         note(f'tab: {one.tabText(index)}')
         one.setCurrentIndex(index)
 

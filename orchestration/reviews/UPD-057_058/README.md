@@ -6,7 +6,7 @@
 | UPD-058 | The estimate window advises the azimuth step and tells how long the run takes | The step is right. The time is not (point 4) |
 
 Both share a branch with UPD-042, 043, 045 and 053 (`8fbfae0c`), so the six are tested and merged together. All tests passed on Linux and Windows, but an independent review found five points that no test had covered. I confirmed each with a check of my own, on `8fbfae0c` and
-on `5257def2` (UPD-059, the next update of the branch). **The six wait for their correction.**
+on `5257def2` (UPD-059, the next update of the branch).
 
 **Corrected in `49a17267`**, on top of `5257def2`: all five points, and the smaller ones except the time for coated bodies with many frequencies. Every check below that said WRONG says right there: 200 of 200 sheet positions, all touching solids, the right coating files, the finely meshed open pod, and the told time is 0.6 to 1.8 times the real one (4.4 times too short for a coated body with
 101 frequencies at elevation 15).

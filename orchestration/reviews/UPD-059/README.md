@@ -2,10 +2,20 @@
 
 Commit `5257def2` on the Assembly branch, on top of the six updates of `../UPD-057_058`. The coated part is given as a second mesh.
 
-State: changes requested. Where the right triangles are coated, the levels agree with exact solutions, and Windows passes everything (below). An independent review found cases in which the wrong triangles are coated, some of them without a word. I confirmed each point with a check of my own, on `5257def2` and on
-the newer `fce2e157`.
+State: **all five points are corrected in `db054051`**, and the smaller ones too. It waits for the points of the PO Solver tab (`../UPD-063`), because all ten Assembly updates are merged together.
 
-## What has to change before the merge
+| On `db054051` | Result |
+|---|---|
+| `area_cases.py` | All right: pieces drawn the other way, coarse areas, fins of 1.5 mm and ducts with a thin wall. What lies off the skin is named with its square meters |
+| `part_coated.py` | 24 prisms: largest error 0.7 dB, middle one 0.1 dB. The same on Windows |
+| `nose_on.py` | No jump at exactly 0 degrees any more. Levels exactly along a face went down by 3 to 6 dB, to those beside it |
+| `coated_nose.py` | With a coated nose and bare metal behind it still up to 8.7 dB too high in VV within 4 degrees of the nose, HH within 1.4 dB. The tab, the result and the guide say "too high" now |
+
+The check of the window (`area_window.py`) drove the old dialog. Its place is taken by `../UPD-063/tab_use.py CHECKOUT area`.
+
+The rest of this page is the review of `5257def2`. An independent review found cases in which the wrong triangles are coated, some of them without a word. I confirmed each point with a check of my own, on `5257def2` and on the newer `fce2e157`.
+
+## What had to change
 
 | | What happens | Seen with | Tried in `tried_fixes.diff` |
 |---|---|---|---|

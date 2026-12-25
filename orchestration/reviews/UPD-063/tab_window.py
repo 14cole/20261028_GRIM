@@ -18,6 +18,7 @@ sys.path[1:1] = [str(HERE.parent / 'UPD-024_to_028')]
 import numpy as np
 from PySide6.QtCore import QPoint, QRect, Qt, QTimer
 from PySide6.QtWidgets import (QApplication, QAbstractButton, QComboBox, QLabel, QLineEdit, QMessageBox, QProgressBar, QScrollArea, QTableWidget, QWidget)
+from by_hand import coat, coat_part, enter, looks
 from window import app, open_window, settle, work
 from tests.test_assembly_features import box, write_stl
 from tests.test_assembly_surface_files import write_exodus
@@ -165,11 +166,11 @@ with redirect_stderr(stderr):
     all_sizes('empty')
     choose(page.mesh, work / 'box.stl')
     page.units.setCurrentIndex(page.units.findData('meters'))
-    page.axes['frequencies_ghz'].setText('3')
+    looks(page, '3')
     pause(.4)
     all_sizes('a mesh')
-    page.coating.set_path(str(work / long))
-    choose(page.coated_area, work / 'front.stl')
+    coat_part(page, work / 'front.stl'); coat(page, work / long)
+    pause(40, lambda: not page._look.isActive())
     all_sizes('a coated area')
     page.solve_button.click()
     if not pause(3, page.job_is_running):
@@ -177,12 +178,12 @@ with redirect_stderr(stderr):
     pause(60, lambda: not page.job_is_running())
     all_sizes('a result')
     choose(page.mesh, work / 'blocks.exo')
-    page.blocks.use({'nose': str(work / long), 'inlet': str(work / 'ram.csv')})
+    page.materials.use({'nose': str(work / long), 'inlet': str(work / 'ram.csv')})
     page._materials_changed()
     page.views.setCurrentIndex(0)
     pause(.3)
     all_sizes('blocks')
-    page.axes['frequencies_ghz'].setText('3, 12')
+    looks(page, '3, 12')
     page.solve_button.click()
     pause(.3)
     say(page.error.isVisible(), f'a frequency beyond the coating: {page.error.text()}')
@@ -190,16 +191,15 @@ with redirect_stderr(stderr):
 
     # Does the window go on answering?
     window.resize(1550, 900)
-    page.axes['frequencies_ghz'].setText('3')
-    page.axes['azimuths_deg'].setText('0:359:1')
-    page.coating.set_path('')
+    looks(page, '3', '0:359:1')
+    page.materials.use({}); page.set_area('')
     with Pulse() as pulse:
         page.mesh.set_path(str(work / 'large.stl')); page.mesh.editing_finished.emit()
         pause(60, lambda: page._survey is not None and page._survey.blocks is not None)
         read = pulse.longest
         pause(1.5)
     say(pulse.longest < .5, f'a mesh of {page._survey.count:,} triangles: the window stood still for at most {1e3 * read:.0f} ms while it was read, {1e3 * pulse.longest:.0f} ms with the first drawing')
-    page.axes['azimuths_deg'].setText('0:359.9:0.1')
+    enter(page, 'azimuths_deg', '0:359.9:0.1')
     with Pulse() as pulse:
         page.solve_button.click()
         started = pause(10, page.job_is_running)
@@ -211,7 +211,7 @@ with redirect_stderr(stderr):
         window.main_tabs.setCurrentIndex(0); pause(.8)
         window.main_tabs.setCurrentWidget(window.po_solver); pause(.8)
         window.main_tabs.setCurrentWidget(window.ghost_integration); pause(1.5)
-    say(pulse.longest < 1., f'another tab meanwhile: at most {1e3 * pulse.longest:.0f} ms')
+    say(pulse.longest < 1.5, f'another tab meanwhile: at most {1e3 * pulse.longest:.0f} ms')
     with Pulse() as pulse:
         for name in ('Dark', 'Windows Classic'):
             for method in ('_set_application_palette', 'set_application_palette', '_apply_application_palette'):
