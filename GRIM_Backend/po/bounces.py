@@ -127,7 +127,8 @@ class BounceRow(QWidget):
         column, row = QVBoxLayout(self), QHBoxLayout()
         column.setContentsMargins(4, 0, 4, 4)
         self.wanted = QCheckBox("Show bounces", self)
-        self.wanted.setToolTip("Follow the rays of one look over the body, from bounce to bounce.")
+        self.wanted.setToolTip("Follow the rays of one look over the body, from bounce to bounce.\n"
+                               "A click in the plot of a result takes the look from there.")
         row.addWidget(self.wanted)
         self._more = []                     # what is there only while the rays are shown
 
@@ -176,6 +177,12 @@ class BounceRow(QWidget):
 
     def look(self):
         return self.azimuth.value(), self.elevation.value()
+
+    def set_look(self, look):
+        with QSignalBlocker(self.azimuth), QSignalBlocker(self.elevation):
+            for entry, angle in zip((self.azimuth, self.elevation), look):
+                entry.setValue(angle)
+        self.changed.emit()
 
     def tell(self, paths, followed, dark):
         """Say how often the rays bounce. ``followed`` is the number chosen for the run, or None."""

@@ -19,7 +19,7 @@ from matplotlib.ticker import MaxNLocator
 from PySide6.QtCore import QEvent, Qt, QThread, QTimer, Signal, Slot
 from PySide6.QtWidgets import (
     QCheckBox, QFileDialog, QFormLayout, QGroupBox, QHBoxLayout, QLabel, QLineEdit, QMessageBox,
-    QProgressBar, QPushButton, QScrollArea, QSplitter, QTabWidget, QVBoxLayout, QWidget,
+    QProgressBar, QPushButton, QScrollArea, QSplitter, QVBoxLayout, QWidget,
 )
 
 from GRIM_Backend.assembly.model import (
@@ -28,13 +28,13 @@ from GRIM_Backend.assembly.model import (
 )
 from GRIM_Backend.assembly.panel import _OperationWorker
 from GRIM_Backend.assembly.scene_picking import on_screen, surface_depth
-from GRIM_Backend.assembly.workspace import AssemblySceneCanvas
 from GRIM_Backend.datasets.grid import RcsGrid
 from GRIM_Backend.integrations.ghost import load_ghost_module
 from GRIM_Backend.po.bounces import BounceChoice, BounceRow, RaySurvey
 from GRIM_Backend.po.entries import (
     METAL_COLOR, MaterialList, MeshChoice, ResultName, SamplesEntry,
 )
+from GRIM_Backend.po.scene import LookScene
 from GRIM_Backend.po.surveys import Survey
 from GRIM_Backend.ui.no_wheel import NoWheelComboBox
 from GRIM_Backend.ui.palette import APPLICATION_PALETTES, DEFAULT_APPLICATION_PALETTE
@@ -161,7 +161,14 @@ class AreaSurvey(Survey):
 
 
 class ResultPlot(QWidget):
-    """The solved levels in VV and HH along one axis, at one sample of each other axis."""
+    """The solved levels in VV and HH along one axis, at one sample of each other axis.
+
+    ``pointed`` tells the look, (azimuth, elevation), next to the pointer, or None; ``picked`` the
+    one that was clicked.
+    """
+
+    pointed = Signal(object)
+    picked = Signal(object)
 
     _AXES = (("azimuths", "Azimuth", "\u00b0"), ("elevations", "Elevation", "\u00b0"),
              ("frequencies", "Frequency", " GHz"))
@@ -190,12 +197,14 @@ class ResultPlot(QWidget):
         layout.addLayout(row)
         self.figure = Figure(figsize=(6, 4), dpi=100, layout="constrained")
         self.canvas = FigureCanvasQTAgg(self.figure)
-        self.canvas.setMinimumHeight(200)
+        self.canvas.setMinimumHeight(170)
         self.canvas.mpl_connect("motion_notify_event", self._point_out)
         self.canvas.mpl_connect("axes_leave_event", lambda _event: self._point_out(None))
+        self.canvas.mpl_connect("button_press_event", lambda event: self._look and self.picked.emit(self._look))
         layout.addWidget(self.canvas, 1)
         self._palette = dict(APPLICATION_PALETTES[DEFAULT_APPLICATION_PALETTE])
         self._samples, self._levels, self._names, self._cursor = {}, None, [], None
+        self._look = None                       # next to the pointer
         self.along.currentIndexChanged.connect(self._along_changed)
 
     def show_response(self, grid):
@@ -295,7 +304,7 @@ class ResultPlot(QWidget):
         """Tell the levels at the sample next to the pointer."""
         if self._cursor is None:
             return
-        shown = event is not None and event.inaxes is self._cursor.axes and event.xdata is not None
+        shown, self._look = event is not None and event.inaxes is self._cursor.axes and event.xdata is not None, None
         if shown:
             samples, levels = self.curves()
             at = int(np.argmin(np.abs(samples - event.xdata)))
@@ -303,10 +312,13 @@ class ResultPlot(QWidget):
             self._cursor.set_xdata([samples[at]] * 2)
             self.readout.setText(f"{samples[at]:.6g}{unit}: " + ", ".join(
                 f"{name} {level:.1f}" for name, level in zip(self._names, levels[at])) + " dBsm")
+            self._look = tuple(float(samples[at] if key == self.along.currentData() else self._samples[key][
+                max(0, self.at[key][1].currentIndex())]) for key in ("azimuths", "elevations"))
         else:
             self.readout.setText("")
         self._cursor.set_visible(shown)
         self.canvas.draw_idle()
+        self.pointed.emit(self._look)
 
 
 def result_record(path):
@@ -386,7 +398,6 @@ class PoSolverWorkspace(QWidget):
         self._look = QTimer(self)
         self._look.setInterval(150)
         self._look.timeout.connect(self._advise)
-        self.views.setTabVisible(1, False)
         self.setAcceptDrops(True)
         for field in self.findChildren(QLineEdit):
             field.setAcceptDrops(False)         # it would take a dropped file as text
@@ -512,10 +523,9 @@ class PoSolverWorkspace(QWidget):
         return side
 
     def _view_side(self):
-        self.views = QTabWidget(self)
-        self.canvas = AssemblySceneCanvas(self, axis_names=("X", "Y", "Z"))
-        self.canvas.set_orientation_vectors_visible(False)     # the rays are no line features
-        self.canvas.set_feedback("empty", "Choose a surface mesh to see its shape")
+        views = QSplitter(Qt.Orientation.Vertical, self)
+        views.setChildrenCollapsible(False)
+        self.canvas = LookScene(self)
         self.canvas.clicked.connect(self._choose_block_at)
         page = QWidget(self)
         page.setObjectName("poSolverSide")
@@ -524,8 +534,8 @@ class PoSolverWorkspace(QWidget):
         column.addWidget(self.canvas, 1)
         self.bounce_row = BounceRow(page)
         column.addWidget(self.bounce_row)
-        self.views.addTab(page, "Shape")
-        page = QWidget(self)
+        views.addWidget(page)
+        self.result_side = page = QWidget(self)
         page.setObjectName("poSolverSide")
         column = QVBoxLayout(page)
         self.result_title = QLabel(page)
@@ -533,6 +543,8 @@ class PoSolverWorkspace(QWidget):
         self.result_title.setTextInteractionFlags(Qt.TextInteractionFlag.TextSelectableByMouse)
         column.addWidget(self.result_title)
         self.plot = ResultPlot(page)
+        self.plot.pointed.connect(self.canvas.point_from)
+        self.plot.picked.connect(self.bounce_row.set_look)
         column.addWidget(self.plot, 1)
         self.result_limits, self.result_checks = self._hint(""), self._hint("")
         self.result_checks.setStyleSheet(_WARNING)
@@ -552,8 +564,10 @@ class PoSolverWorkspace(QWidget):
         row.addWidget(self.plotting_button)
         row.addWidget(self.assembly_button)
         column.addLayout(row)
-        self.views.addTab(page, "Result")
-        return self.views
+        page.hide()                             # until there is a result
+        views.addWidget(page)
+        views.setSizes([1000, 1000])
+        return views
 
     def _group(self, title, column):
         group = QGroupBox(title, self)
@@ -859,7 +873,7 @@ class PoSolverWorkspace(QWidget):
                     max_triangles=None, color=to_rgba_array(np.repeat(
                         [color for _name, _triangles, color in parts],
                         [len(triangles) for _name, triangles, _color in parts])))
-            canvas.set_display_units(units or "meters")
+            canvas.encircle()
             if not same:
                 canvas.fit_visible()
         finally:
@@ -1199,7 +1213,6 @@ class PoSolverWorkspace(QWidget):
     def _show_result(self, path, record, response, mesh, flip):
         """Show a result that the solver wrote."""
         counted = load_ghost_module("ghost_backend.assembly.mesh_estimate").what_is_counted(record)
-        self.views.setTabVisible(1, True)
         self.result = path
         self.plot.show_response(response)
         self._result_body = dict(response=path, mesh=mesh, units=record.get("mesh_units", ""),
@@ -1210,7 +1223,7 @@ class PoSolverWorkspace(QWidget):
         self.result_checks.setText("\n".join(f"Check: {text}" for text in record.get("warnings", ())))
         self.result_checks.setVisible(bool(record.get("warnings")))
         self.result_limits.setText(str(record.get("limits") or ""))
-        self.views.setCurrentIndex(1)
+        self.result_side.show()
 
     def _choose_result(self):
         path, _kind = QFileDialog.getOpenFileName(

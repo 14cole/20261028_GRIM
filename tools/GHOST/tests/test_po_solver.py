@@ -23,12 +23,14 @@ try:
     from GRIM_Backend.assembly.scene_picking import on_screen
     from GRIM_Backend.datasets import transforms
     from GRIM_Backend.datasets.grid import RcsGrid
-    from GRIM_Backend.po import workspace as po
+    from GRIM_Backend.po import scene, workspace as po
     from GRIM_Backend.po.workspace import PoSolverWorkspace
 except ImportError as error:
     raise unittest.SkipTest(f"GRIM with Qt is not available: {error}")
 
 from ghost_backend.assembly import mesh_estimate
+from ghost_backend.assembly.ray_view import RayView
+from ghost_backend.geometry.surface import read_surface_mesh
 from tests.test_assembly_features import BuildFiles, box, load, write_stl
 from tests.test_assembly_surface_files import CORNERS, QUADS, TOP, write_exodus
 
@@ -112,7 +114,7 @@ class PoSolver(BuildFiles):
         page = self.page
         self.assertEqual([entry.samples() for entry in page.axes.values()],
                          [tuple(range(1, 11)), tuple(range(360)), (0.0,)])
-        self.assertFalse(page.views.isTabVisible(1))
+        self.assertTrue(page.result_side.isHidden())
         self.refused("Choose the surface mesh")
         self.choose(page.mesh, self.dir / "box.stl")
         self.assertFalse(page.error.isVisible())
@@ -121,8 +123,8 @@ class PoSolver(BuildFiles):
         self.assertIn("12 triangles", page.mesh_size.toolTip())
         self.assertFalse(page.mesh_hint.isVisible())
         # A mesh may be drawn any way round: the tab does not say where its nose is.
-        axes = page.canvas.axes
-        self.assertEqual([axes.get_xlabel(), axes.get_ylabel(), axes.get_zlabel()], ["X (in)", "Y (in)", "Z (in)"])
+        self.assertEqual([text.get_text() for text in page.canvas.axes.texts if "\u00b0" in text.get_text()],
+                         ["0\u00b0 (+X)", "90\u00b0 (+Y)", "180\u00b0", "270\u00b0"])
         self.assertEqual(page.settings()["units"], "inches")
         page.units.setCurrentIndex(page.units.findData("meters"))
         self.assertEqual(page.mesh_size.text(), "0.4 \u00d7 1 \u00d7 0.2 m")
@@ -143,7 +145,8 @@ class PoSolver(BuildFiles):
         self.assertFalse(page.progress.isVisible())
         self.assertIn("Solved the body and saved box_po.grim. 1 thing to check, listed under the plot.", said)
         # The result: what was solved, its limits, and the levels of the file.
-        self.assertEqual((page.views.currentIndex(), page.result), (1, str(self.dir / "box_po.grim")))
+        self.assertTrue(page.result_side.isVisible() and page.canvas.isVisible())
+        self.assertEqual(page.result, str(self.dir / "box_po.grim"))
         self.assertIn("box.stl, bare metal, all bounces", page.result_title.text())
         self.assertIn("Check: The azimuth steps of 30\u00b0 are too coarse", page.result_checks.text())
         self.assertIn("5 to 10 dB higher", page.result_limits.text())
@@ -177,6 +180,64 @@ class PoSolver(BuildFiles):
         self.assertEqual([each["files"] for each in shown], [[page.result]])
         self.assertEqual(used, [dict(response=page.result, mesh=str(self.dir / "box.stl"), units="meters",
                                      flip_normals=False)])
+
+    def test_the_ring_and_the_arrow_show_the_look(self):
+        page, canvas = self.page, self.page.canvas
+        page.resize(1200, 800)
+        self.enter()
+        canvas.draw()
+        # The ring lies around the body, and all of it is in view with its names.
+        center, radius, _far = canvas._ring
+        np.testing.assert_allclose(center, [(np.min(each) + np.max(each)) / 2.0 for each in box().T], atol=1e-12)
+        self.assertGreater(radius, np.hypot(0.2, 0.5))
+        seen = lambda points: on_screen(canvas.axes, points)[:, :2]
+        around = seen(center + radius * scene.direction(np.arange(0.0, 360.0, 5.0)))
+        width, height = canvas.figure.bbox.size
+        self.assertTrue(np.all((around > 0.0) & (around < (width, height))))
+        self.assertGreater(max(np.ptp(around, axis=0) / (width, height)), 0.6)
+        names = {text.get_text(): seen(text.get_position_3d())[0]
+                 for text in canvas.axes.texts if "\u00b0" in text.get_text()}
+        at = np.array(list(names.values()))
+        self.assertTrue(np.all((at > (30.0, 9.0)) & (at < (width - 30.0, height - 9.0))))
+        # The names stand in the directions that the solver counts: 0 is +x, 90 is +y.
+        for name, way in (("0\u00b0 (+X)", (1, 0, 0)), ("90\u00b0 (+Y)", (0, 1, 0))):
+            stands, points = names[name] - seen(center)[0], seen(center + np.array(way, float))[0] - seen(center)[0]
+            np.testing.assert_allclose(stands / np.linalg.norm(stands), points / np.linalg.norm(points))
+        enter_samples(page.axes["elevations_deg"], "0, 30")
+        self.solve()
+        # The arrow comes from the look next to the pointer over the plot, along either axis.
+        plot, drawn, rays = page.plot, [], RayView(read_surface_mesh(str(self.dir / "box.stl")))
+        canvas.draw()
+        with mock.patch.object(canvas, "draw_idle", side_effect=drawn.append):
+            for along, value, others, look in (("azimuths", 118.0, dict(elevations=1), (120.0, 30.0)),
+                                               ("elevations", 3.0, dict(azimuths=9), (270.0, 0.0))):
+                plot.along.setCurrentIndex(plot.along.findData(along))
+                for key, index in others.items():
+                    plot.at[key][1].setCurrentIndex(index)
+                plot._point_out(mock.Mock(inaxes=plot.figure.axes[0], xdata=value))
+                self.assertEqual(canvas._look, look)
+                tail, tip = canvas._arrow._posA_posB
+                toward = rays.paths(*look).toward           # as the solver itself has it
+                np.testing.assert_allclose([tail, tip], seen(center + canvas._ring[2] * np.outer([1.0, 0.5], toward)))
+            picture = np.asarray(canvas.buffer_rgba()).copy()
+            plot._point_out(None)
+            self.assertIsNone(canvas._look)
+            self.assertTrue(np.any(picture != np.asarray(canvas.buffer_rgba())))
+        self.assertEqual(drawn, [])                         # the body was not drawn again for it
+        # A click there takes the look for the rays.
+        plot._point_out(mock.Mock(inaxes=plot.figure.axes[0], xdata=29.0))
+        plot.canvas.callbacks.process("button_press_event", mock.Mock())
+        self.assertEqual(page.bounce_row.look(), (270.0, 30.0))
+        # A view that was zoomed stays so in a panel of another size. A double click fits it again.
+        fitted = canvas._limits()
+        canvas._set_limits(0.5 * fitted)
+        page.resize(1300, 900)
+        self.app.processEvents()
+        np.testing.assert_allclose(canvas._limits(), 0.5 * fitted)
+        canvas.clicked.emit(9.0, 9.0, True)
+        canvas.draw()
+        around = seen(center + radius * scene.direction(np.arange(0.0, 360.0, 5.0)))
+        self.assertTrue(np.all((around > 0.0) & (around < canvas.figure.bbox.size)))
 
     def answer(self, button):
         return mock.patch.object(po.QMessageBox, "question", return_value=button)
@@ -377,7 +438,7 @@ class PoSolver(BuildFiles):
             self.until(lambda: not page.job_is_running())
         self.assertEqual(page.error.text(), "taken.grim could not be replaced (in use). The result was "
                                             f"saved as {self.dir / 'taken_2.grim'}.")
-        self.assertEqual((page.result, page.views.currentIndex()), (str(self.dir / "taken_2.grim"), 1))
+        self.assertEqual(page.result, str(self.dir / "taken_2.grim"))
 
     def test_advises_the_angle_step_and_tells_the_time(self):
         page = self.page
@@ -896,7 +957,7 @@ class PoSolver(BuildFiles):
         self.until(lambda: not page.job_is_running())
         self.assertIn("Canceled. No file was changed.", said)
         self.assertEqual(page.settings(), settings)
-        self.assertFalse(Path(settings["output_grim"]).exists() or page.views.isTabVisible(1))
+        self.assertFalse(Path(settings["output_grim"]).exists() or page.result_side.isVisible())
         # The trial looks for the run time stopped for the run, and are made again after it.
         self.look()
         self.assertEqual(len(page._survey.speeds), 4)
@@ -907,7 +968,7 @@ class PoSolver(BuildFiles):
             page.solve_button.click()
         self.until(lambda: not page.job_is_running())
         self.assertIn("bad.stl", page.error.text())
-        self.assertFalse(page.views.isTabVisible(1))
+        self.assertTrue(page.result_side.isHidden())
 
     def test_opens_an_earlier_result(self):
         page, coating = self.page, self.dir / "ram.csv"
@@ -921,7 +982,7 @@ class PoSolver(BuildFiles):
             again.open_button.click()
         self.look()
         self.assertEqual(again.settings(), page.settings())
-        self.assertEqual((again.result, again.views.currentIndex()), (result, 1))
+        self.assertEqual((again.result, again.result_side.isVisible()), (result, True))
         self.assertEqual(again._result_body, page._result_body)
         self.assertFalse(again.error.isVisible())
         # A file that was changed or lost since is named, and only that keeps it from solving.
