@@ -6,15 +6,29 @@ Buttons, lists, combo boxes, number fields, menus, plots and dialogs of every ta
 are grouped by the line of GRIM that raised them, each with the last actions before it. An error that appears
 here need not come from a submitted update, so run the same on main as well. Not part of run.py, because two runs
 never do the same: jobs end at different moments. With TAB, such as "PO Solver", it stays on this tab.
+
+GRIM runs in a process of its own. If that ends with a crash, the last actions are printed. COLLECT_IN_THREAD=SECONDS in the environment lets only a
+background thread collect Python's garbage, that often: what the collector must not free outside the main thread then shows much sooner.
 """
 import collections
 import fnmatch
 import os
 import random
 import re
+import subprocess
 import sys
 import time
 import traceback
+
+if __name__ == '__main__' and not os.environ.get('RANDOM_USE_INSIDE') and len(sys.argv) > 2:
+    os.makedirs(sys.argv[2], exist_ok=True)
+    actions = os.path.join(sys.argv[2], f"random_{sys.argv[3] if len(sys.argv) > 3 else 1}_actions.txt")
+    ended = subprocess.run([*os.environ.get('UNDER', '').split('|')[:-1], sys.executable, *(f'-W{option}' for option in sys.warnoptions), *sys.argv], env=dict(os.environ, RANDOM_USE_INSIDE=actions)).returncode
+    if ended not in (0, 1) and os.path.exists(actions):
+        with open(actions, encoding='utf-8', errors='replace') as said:
+            lines = said.read().splitlines()
+        print(f'\nCRASHED with {ended & 0xFFFFFFFF:#x} after {len(lines)} actions. The last ones:\n   ' + '\n   '.join(lines[-25:]), flush=True)
+    sys.exit(ended if ended in (0, 1) else 3)
 
 os.environ.setdefault('QT_QPA_PLATFORM', 'offscreen')
 os.environ.setdefault('MPLBACKEND', 'Agg')
@@ -41,7 +55,18 @@ if only.startswith('PO'):               # what a person does there, from the rev
 UNITS = dict(azimuth='deg', elevation='deg', frequency='GHz')
 NEVER = ('quit', 'exit', 'close grim')
 app = p.app()
-recent, found, done = collections.deque(maxlen=8), {}, collections.Counter()
+recent, found, done, began = collections.deque(maxlen=8), {}, collections.Counter(), time.monotonic()
+written = open(os.environ.get('RANDOM_USE_INSIDE') or os.devnull, 'w', encoding='utf-8', errors='replace', buffering=1)
+if os.environ.get('COLLECT_IN_THREAD'):
+    import gc
+    import threading
+
+    def collect():
+        while True:
+            time.sleep(float(os.environ['COLLECT_IN_THREAD']))
+            gc.collect()
+    gc.disable()
+    threading.Thread(target=collect, daemon=True).start()
 
 
 def files():
@@ -80,6 +105,7 @@ def meshes():
 
 def note(text):
     recent.append(text)
+    written.write(f'{time.monotonic() - began:7.2f} s  {text}'.replace('\n', ' ')[:200] + '\n')
     done[text.split(':')[0]] += 1
 
 

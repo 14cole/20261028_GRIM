@@ -1,46 +1,41 @@
 {
  "suite": {
-  "include": [
-   {
-    "version": "UPD-075,UPD-076,UPD-077,UPD-079,UPD-080,UPD-081",
-    "part": "tests"
-   },
-   {
-    "version": "UPD-075,UPD-076,UPD-077,UPD-079,UPD-080,UPD-081",
-    "part": "probes"
-   },
-   {
-    "version": "UPD-075,UPD-076,UPD-077,UPD-079,UPD-080,UPD-081,UPD-082,UPD-083",
-    "part": "tests"
-   },
-   {
-    "version": "UPD-075,UPD-076,UPD-077,UPD-079,UPD-080,UPD-081,UPD-082,UPD-083",
-    "part": "probes"
-   }
-  ]
+  "include": []
  },
  "ghost": {
-  "version": [
-   "UPD-075,UPD-076,UPD-077,UPD-079,UPD-080,UPD-081,UPD-082,UPD-083"
-  ]
+  "version": []
  },
  "random": {
   "version": [
+   "main",
    "UPD-075,UPD-076,UPD-077,UPD-079,UPD-080,UPD-081"
   ],
   "seed": [
-   791,
-   792
+   792,
+   793,
+   794
   ]
  },
  "scripts": [
   {
-   "version": "UPD-075,UPD-076,UPD-077,UPD-079,UPD-080,UPD-081",
-   "script": "UPD-079_to_081/on_windows.py"
+   "version": "main",
+   "script": "crash_in_background/often.py"
   },
   {
-   "version": "UPD-075,UPD-076,UPD-077,UPD-078",
-   "script": "UPD-078/color_window.py"
+   "version": "main",
+   "script": "crash_in_background/often_more.py"
+  },
+  {
+   "version": "UPD-075,UPD-076,UPD-077,UPD-079,UPD-080,UPD-081",
+   "script": "crash_in_background/often.py"
+  },
+  {
+   "version": "UPD-075,UPD-076,UPD-077,UPD-079,UPD-080,UPD-081",
+   "script": "crash_in_background/often_more.py"
+  },
+  {
+   "version": "main",
+   "script": "crash_in_background/on_windows.py"
   }
  ]
 }
