@@ -12,10 +12,14 @@ from GRIM_Backend.datasets.result_storage import (
     allocate_result, copy_result, take_result, select_result,
 )
 
-from GRIM_Backend.datasets.operations import dataset_operation, operation_effective_parameters
+from GRIM_Backend.datasets.cross_pol import common_channels
+from GRIM_Backend.datasets.operations import dataset_operation, operation_effective_parameters, operation_remark
 from GRIM_Backend.datasets.memory import _bounded_grid_selections
 from GRIM_Backend.datasets.parallel_blocks import map_tiles, scaled_cells
-from GRIM_Backend.datasets.periodic_azimuth import azimuth_period, in_interval, interval_order, interval_width, range_text, repeated_directions
+from GRIM_Backend.datasets.periodic_azimuth import (
+    azimuth_period, in_interval, interval_order, interval_width, range_text, repeated_directions,
+    same_direction, separation, tolerance,
+)
 
 from GRIM_Backend.datasets.constants import (
     C0,
@@ -460,6 +464,10 @@ class GridAxesMixin:
             intersect: keep only axis values present in both grids.
             interp: interpolate numeric axes to match other (no extrapolation).
 
+        Azimuths one turn apart are the same direction, so a file from 0 to 355
+        and one from -180 to 175 have all their azimuths in common. The result
+        has the azimuths of other, and the channels that both have.
+
         Args:
             other: Another RcsGrid instance.
             mode: "exact", "intersect", or "interp".
@@ -490,7 +498,7 @@ class GridAxesMixin:
             raise ValueError("mode must be 'exact', 'intersect', or 'interp'")
 
         if mode == "intersect":
-            def _match_axis(axis_self, axis_other, tol=1e-6):
+            def _match_axis(axis_self, axis_other, tol=1e-6, period=None):
                 axis_self = np.asarray(axis_self).ravel()
                 axis_other = np.asarray(axis_other).ravel()
                 _common, matched = self._common_axis_alignment(
@@ -498,6 +506,11 @@ class GridAxesMixin:
                 )
                 indices_self = [int(value) for value in matched[0]]
                 indices_other = [int(value) for value in matched[1]]
+                if period is not None:
+                    rest = np.setdiff1d(np.arange(len(axis_other)), indices_other)
+                    rows = same_direction(axis_self, axis_other[rest], period)
+                    indices_self += rows[rows >= 0].tolist()
+                    indices_other += rest[rows >= 0].tolist()
                 if not indices_self:
                     raise ValueError("no overlapping axis values for intersect")
 
@@ -525,7 +538,7 @@ class GridAxesMixin:
                 "GHz": 1.0e-6,
             }[frequency_unit]
             az_new, az_idx = _match_axis(
-                self.azimuths, other.azimuths, tol=az_tol
+                self.azimuths, other.azimuths, tol=az_tol, period=azimuth_period(self)
             )
             el_new, el_idx = _match_axis(
                 self.elevations, other.elevations, tol=el_tol
@@ -547,6 +560,15 @@ class GridAxesMixin:
                     source_axes, (az_new, el_new, f_new, pol_new)
                 )
             )
+            same_looks = bool(np.all(np.abs(separation(
+                source_axes[0], az_new, azimuth_period(self))) <= 1.0e-3 * az_tol))
+            self._remark_turned_azimuths(source_axes[0], az_new)
+            kept = [f"{len(set(indices))} of {len(axis)} {name}" for name, axis, indices in (
+                ("azimuths", self.azimuths, az_idx), ("elevations", self.elevations, el_idx),
+                ("frequencies", self.frequencies, f_idx), ("channels", self.polarizations, pol_idx),
+            ) if len(set(indices)) < len(axis)]
+            if kept:
+                operation_remark(kept=", ".join(kept))
             return self._new_grid(
                 az_new,
                 el_new,
@@ -558,15 +580,18 @@ class GridAxesMixin:
                     lambda value: select_result(value, selection),
                     coordinate_change=("align-intersect-relabel" if relabeled else None),
                     line_expansion_looks=(az_new, el_new) if (
-                        np.array_equal(source_axes[0], az_new) and np.array_equal(source_axes[1], el_new)
+                        same_looks and np.array_equal(source_axes[1], el_new)
                     ) else None,
                 ),
                 _adopt_clean_arrays=True,
             )
 
 
-        if not np.array_equal(self.polarizations, other.polarizations):
-            raise ValueError("polarization axis mismatch for interp")
+        channels = common_channels((other, self))
+        if channels != self.polarizations.tolist():
+            if len(channels) < len(self.polarizations):
+                operation_remark(kept=f"{len(channels)} of {len(self.polarizations)} channels")
+            return self.axis_crop(polarizations=channels).align_to(other, mode=mode)
 
         self._check_axis_sorted(self.azimuths, "azimuth")
         self._check_axis_sorted(self.elevations, "elevation")
@@ -576,10 +601,18 @@ class GridAxesMixin:
         self._check_axis_sorted(other.frequencies, "frequency")
 
 
-        steps = self._alignment_interpolation_plan(other)
-        for _axis, old, new in steps:
+        azimuths, needs_closing = self._azimuths_as_numbered_here(other.azimuths)
+        if needs_closing:
+            return self._closed_sweep().align_to(other, mode=mode)
+        self._remark_turned_azimuths(azimuths, other.azimuths)
+        steps = [(axis, old, new if axis else azimuths)
+                 for axis, old, new in self._alignment_interpolation_plan(other)]
+        for axis, old, new in steps:
             if new.min() < old.min() or new.max() > old.max():
-                raise ValueError("interp would require extrapolation")
+                name = ("azimuth", "elevation", "frequency")[axis]
+                raise ValueError(
+                    f"interp would require extrapolation: the reference needs {name} {new.min():.7g} to "
+                    f"{new.max():.7g}, this dataset has {old.min():.7g} to {old.max():.7g}")
         complex_storage = self.storage_kind == "complex"
         power_interp = None if complex_storage else self.power
         # As in interpolate_axis: power-only data has no usable complex field
@@ -632,12 +665,68 @@ class GridAxesMixin:
             other.azimuths,
             other.elevations,
             other.frequencies,
-            other.polarizations,
+            self.polarizations,
             **samples,
             rcs_domain="power_phase",
             extra=interp_extra,
             _adopt_clean_arrays=True,
         )
+
+    def _azimuths_as_numbered_here(self, wanted):
+        """``(angles, needs_closing)``: the directions of ``wanted`` in this sweep's numbers.
+
+        Only angles outside the sweep change, by whole turns. ``needs_closing``
+        says that some lie between its last and its first look, and that these
+        are neighbors: no further apart than the looks beside them.
+        """
+        own, wanted = np.asarray(self.azimuths, dtype=float), np.asarray(wanted, dtype=float)
+        outside = np.flatnonzero((wanted < own[0]) | (wanted > own[-1]))
+        if not len(outside):
+            return wanted, False
+        period = azimuth_period(self)
+        if own[-1] - own[0] > period + tolerance(period):
+            return wanted, False
+        angles = wanted.copy()
+        angles[outside] = own[0] + np.mod(wanted[outside] - own[0], period)
+        rows = same_direction(own, wanted[outside], period)
+        angles[outside[rows >= 0]] = own[rows[rows >= 0]]
+        between = angles[angles > own[-1]]
+        if not len(between):
+            return angles, False
+        gap = own[0] + period - own[-1]
+        steps = np.diff(own)
+        if not len(steps) or gap > max(steps[0], steps[-1]) + tolerance(period):
+            unit = str((self.units or {}).get("azimuth", "deg"))
+            raise ValueError(
+                f"interp would require extrapolation: the reference needs azimuth {between.min():.7g} {unit}, "
+                f"this dataset has none between {own[-1]:.7g} and {own[0] + period:.7g} {unit}")
+        return angles, True
+
+    def _closed_sweep(self):
+        """The sweep with its first look stored again one turn later."""
+        rows = np.r_[np.arange(len(self.azimuths)), 0]
+        azimuths = np.r_[np.asarray(self.azimuths, dtype=float), self.azimuths[0] + azimuth_period(self)]
+        return self._new_grid(
+            azimuths,
+            self.elevations,
+            self.frequencies,
+            self.polarizations,
+            **self._sample_kwargs(rows),
+            rcs_domain="power_phase",
+            extra=self._exact_transform_extra(
+                lambda value: select_result(value, rows),
+                line_expansion_looks=(azimuths, self.elevations),
+            ),
+            _adopt_clean_arrays=True,
+        )
+
+    def _remark_turned_azimuths(self, own, wanted):
+        """Say with an example that azimuths a full turn apart were matched."""
+        turned = np.flatnonzero(np.asarray(own, float) != wanted)
+        turned = turned[np.abs(own[turned] - wanted[turned]) > 0.5 * azimuth_period(self)] if len(turned) else turned
+        if len(turned):
+            unit = str((self.units or {}).get("azimuth", "deg"))
+            operation_remark(turned_azimuth=f"{own[turned[0]]:.7g} for {wanted[turned[0]]:.7g} {unit}")
 
     @staticmethod
     def _check_axis_sorted(axis, name):

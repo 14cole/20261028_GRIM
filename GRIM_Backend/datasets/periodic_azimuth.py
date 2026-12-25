@@ -1,4 +1,4 @@
-"""The one azimuth rule shared by crop, statistics, comparison and ISAR.
+"""The one azimuth rule shared by crop, Align, statistics, comparison and ISAR.
 
 Azimuth is a direction, so angles one turn apart are the same direction.
 
@@ -120,6 +120,26 @@ def repeated_directions(values, period=360., *, every_turn=False):
 def distinct_directions(values, period=360., *, every_turn=False):
     """Positions of the first sample stored for each direction, in stored order."""
     return np.setdiff1d(np.arange(len(values)), repeated_directions(values, period, every_turn=every_turn)[0])
+
+
+def same_direction(stored, wanted, period=360.):
+    """For each wanted angle the position whose direction it has, however it is numbered, or -1.
+
+    The sample stored first stands for its direction. An axis longer than one
+    turn has several looks in one direction, and none of them is chosen.
+    """
+    stored, wanted, tol = np.asarray(stored, float), np.asarray(wanted, float), tolerance(period)
+    found = np.full(len(wanted), -1)
+    if not len(stored) or np.ptp(stored) > period + tol:
+        return found
+    positions = distinct_directions(stored, period)
+    angles = np.mod(stored[positions], period)
+    order = np.argsort(angles, kind='stable')
+    positions, angles = positions[order], angles[order]
+    after = np.searchsorted(angles, np.mod(wanted, period)) % len(angles)
+    for near in (after, after - 1):  # the one before the lowest angle is the highest
+        found = np.where(np.abs(separation(angles[near], wanted, period)) <= tol, positions[near], found)
+    return found
 
 
 def count_once(samples, azimuths, period=360., *, valid=None):

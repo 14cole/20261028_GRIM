@@ -89,6 +89,8 @@ class AlignDialog(QDialog):
         self._radio_interp = QRadioButton(
             "Interpolate — linearly interpolate to the reference axes (no extrapolation)"
         )
+        for button in (self._radio_intersect, self._radio_interp):
+            button.setToolTip("Azimuths a full turn apart, such as 350° and −10°, are one direction.")
         self._radio_intersect.setChecked(True)
         self._btn_group.addButton(self._radio_intersect, 0)
         self._btn_group.addButton(self._radio_interp, 1)

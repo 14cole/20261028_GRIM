@@ -651,8 +651,8 @@ class GrimCutWindow(PlotWorkspaceMixin, DatasetOpsMixin, PlotOpsMixin, QMainWind
                 "each frequency, elevation and polarization."
             ),
             "btn_align": (
-                "Align every later operand to the first operand's coordinates. Matching "
-                "is one-to-one so a source sample cannot be reused."
+                "Align every later operand to the first operand's coordinates. Azimuths a "
+                "full turn apart, such as 350 and -10 deg, are one direction."
             ),
             "btn_interpolate": (
                 "Interpolate complex samples onto an explicit azimuth, elevation, or "
