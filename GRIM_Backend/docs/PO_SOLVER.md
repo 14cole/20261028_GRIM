@@ -93,8 +93,7 @@ These are left out, so the real return is higher where they matter:
   5 wavelengths, and near the nose and tail of slender, pointed ones, where they are most
   of the return: the real one can be 5 to 10 dB higher, and far higher where both ends are
   pointed. Do not judge the nose-on level of such a body by this solver. A coating
-  that absorbs little holds such a wave too: nose-on looks came out 4 to 25 dB low. The tab
-  says so when your coating does.
+  that absorbs little holds such a wave too: nose-on looks came out 4 to 25 dB low.
 - Anything without metal behind it, such as a radome that the radar looks through.
 
 ## The mesh
