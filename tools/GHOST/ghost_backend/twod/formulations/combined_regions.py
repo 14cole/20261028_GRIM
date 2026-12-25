@@ -118,7 +118,7 @@ def _absorbing_coating(layout, closed):
     """Return the lossy coating whose potential the selected mode changes, or None."""
     from ghost_backend.execution.options import coating_potential
     mode = coating_potential()
-    if mode in ('standard', 'reversed'):
+    if mode not in ('core', 'absorbing'):
         return None
     rid = _lossy_coating(layout, closed)
     if rid is not None and mode == 'absorbing':
@@ -138,7 +138,7 @@ def _reversible_regions(layout, closed):
     passive medium. The usual sign does not have that property: on the outer
     contour both parts of the potential nearly cancel, by about 1/(4kR), and
     in lossy media the holes have false resonances (NUMERICAL_METHODS.md,
-    "Second solve after a condition refusal"). Bodies with an open interface
+    "The reversed potential of bounded regions"). Bodies with an open interface
     or a medium with gain are left alone, because some region would then stay
     without that property.
     """
@@ -172,12 +172,13 @@ def couplings(mesh, layout):
     mode = coating_potential()
     absorbing = _absorbing_coating(layout, closed)
     core_only = mode == 'core'
-    turned = _reversible_regions(layout, closed) if mode in ('standard', 'reversed') else set()
+    turned = set()
     if absorbing is not None and core_only:
         layout['core_potential'] = True
-    if mode == 'standard' and turned:
-        layout['second_potential'] = 'core' if _lossy_coating(layout, closed) is not None else 'reversed'
-        turned = set()
+    if mode == 'automatic' and _lossy_coating(layout, closed) is not None:
+        layout['core_potential_available'] = True   # for a second solve; the first one is as it was
+    elif mode in ('automatic', 'reversed'):
+        turned = _reversible_regions(layout, closed)
     if turned:
         layout['reversed_potential'] = True
     result = {}
