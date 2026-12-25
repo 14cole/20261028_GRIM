@@ -2,7 +2,10 @@
 numpy==2.4.6
 scipy==1.17.1
 matplotlib==3.11.2
-PySide6==6.12.1
+# PySide6 6.12.0 can end GRIM on Linux with Python 3.11, not on Windows. Do not raise either line to
+# 6.12.1 without a step that uninstalls the old PySide6 first: over 6.12.0, GRIM no longer starts.
+PySide6==6.12.0; sys_platform == "win32"
+PySide6==6.11.1; sys_platform != "win32"
 psutil==7.2.2
 Pillow==13.0.0
 imageio-ffmpeg==0.7.0
