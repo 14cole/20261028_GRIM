@@ -1,11 +1,6 @@
 {
  "suite": {
-  "include": [
-   {
-    "version": "UPD-086",
-    "part": "probes"
-   }
-  ]
+  "include": []
  },
  "ghost": {
   "version": []
@@ -14,5 +9,10 @@
   "version": [],
   "seed": []
  },
- "scripts": []
+ "scripts": [
+  {
+   "version": "UPD-086",
+   "script": "two_monitors/random_monitors.py"
+  }
+ ]
 }
