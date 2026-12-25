@@ -2,7 +2,16 @@
 from __future__ import annotations
 
 import os
+from pathlib import Path
 import threading
+
+
+def native_path(path):
+    """A chosen path as the rest of GRIM writes it; an empty one stays empty.
+
+    On Windows Qt writes C:/folder/file, which would count as another file than C:\\folder\\file.
+    """
+    return str(Path(path)) if path else ""
 
 
 def last_saved(files):

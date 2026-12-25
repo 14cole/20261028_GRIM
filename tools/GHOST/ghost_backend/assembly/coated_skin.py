@@ -9,8 +9,6 @@ import math
 
 import numpy as np
 
-from ghost_backend.assembly.line_expansion import C0
-
 ETA0 = 376.730313668
 # Nearer than this to perfect metal, or its opposite, the numbers no longer change.
 _FLOOR = 1e-4
@@ -46,28 +44,6 @@ def bounded(impedance):
     size = np.abs(impedance)
     kept = np.clip(size, _FLOOR, 1.0 / _FLOOR)
     return np.where(size > 0.0, impedance / np.where(size > 0.0, size, 1.0), 1.0) * kept
-
-
-def guided_wave_warning(impedance, frequencies_ghz, length, coating="The coating"):
-    """What to say when a wave can run along the skin and come back, else None.
-
-    A skin that stores energy and absorbs little holds such a wave. In exact solutions of
-    round bodies it raised nose-on looks by 4 to 25 dB while the way there and back cost
-    it less than about 30 dB.
-    """
-    k = 2.0 * math.pi * np.asarray(frequencies_ghz, float) * 1e9 / C0
-    found = np.zeros(k.shape, bool)
-    for hold in (impedance, 1.0 / impedance):
-        loss = 40.0 / math.log(10.0) * k * length * np.abs(np.sqrt(1.0 - hold * hold).imag)
-        found |= (hold.imag > 0.01) & (loss < 30.0)
-    if not found.any():
-        return None
-    reached = np.asarray(frequencies_ghz, float)[found]
-    span = f"{reached[0]:g}" if len(reached) == 1 else f"{reached[0]:g} to {reached[-1]:g}"
-    return (
-        f"{coating} absorbs little at {span} GHz, so a wave can run along the skin and come "
-        "back. The estimate leaves that out: looks along the skin, such as nose-on, can read 5 "
-        "to 25 dB too low there.")
 
 
 def reflection(impedance, cosine):

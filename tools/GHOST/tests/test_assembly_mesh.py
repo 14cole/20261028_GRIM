@@ -825,15 +825,6 @@ class EstimateCoating(unittest.TestCase):
         with self.assertRaises(InterruptedError):
             MeshShape(far, coated_area=faces, cancel_check=lambda: True)
 
-    def test_what_is_said_about_a_guided_wave(self):
-        band = np.array([2.0, 4.0, 8.0])
-        said = coated_skin.guided_wave_warning(np.array([0.01 + 0.2j, 0.02 + 0.3j, 0.8 + 0.2j]), band, 1.0)
-        self.assertIn("absorbs little at 2 to 4 GHz", said)
-        # The other kind of skin that holds a wave, seen by the electric field.
-        self.assertIn("at 2 GHz", coated_skin.guided_wave_warning(
-            np.array([0.02 - 2.0j]), band[:1], 1.0))
-        self.assertIsNone(coated_skin.guided_wave_warning(np.full(3, self.LOSSY), band, 1.0))
-
 
 class EstimateAdvice(unittest.TestCase):
     """The angle steps and the run time that the dialog tells."""
@@ -1031,10 +1022,6 @@ class EstimateFile(shared.BuildFiles):
             amplitude(payload)[[0, 3], 0, 0, :2] / bare[[0, 3], 0, 0, :2], (1 - z) / (1 + z), atol=0.08)
         plan = self.plan(made["output"])
         self.assertIn(words + ". The vehicle is an estimate too.", " ".join(plan.validation_warnings))
-        # A coating that holds a wave is named, with the frequencies.
-        table.write_text("frequency_hz,resistance_ohm,reactance_ohm\n2e9,0.5,60\n4e9,1,90\n")
-        self.assertIn("The coating absorbs little at 3 GHz", " ".join(
-            self.estimate("thin.grim", coating=table)["warnings"]))
         for frequencies, text in (([1.0, 3.0], "covers 2 to 4 GHz. The estimate needs 1 to 3 GHz"),
                                   ([5.0], "covers 2 to 4 GHz. The estimate needs 5 to 5 GHz")):
             with self.assertRaisesRegex(ValueError, text):
@@ -1137,10 +1124,6 @@ class EstimateFile(shared.BuildFiles):
             near, far = (np.abs(two - body)[look, 0, 0, :2].max() for body in (like, unlike))
             self.assertLess(near, 0.25 * far)
 
-        # A coating that holds a wave is named by its file.
-        foam.write_text("frequency_hz,resistance_ohm,reactance_ohm\n3e9,0.5,60\n")
-        self.assertIn("The coating foam.csv absorbs little at 3 GHz",
-                      " ".join(by_block("thin.grim", nose=ram, sides=foam)["warnings"]))
         for text, files in (("has no block fin. Its blocks are sides, nose, tail, roof", dict(fin=None)),
                             ("has a block without a material: tail, roof", dict(sides=None, nose=ram))):
             with self.subTest(text), self.assertRaisesRegex(ValueError, text):
