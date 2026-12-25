@@ -130,11 +130,14 @@ def take(state, number, title, revises=None):
         state['enrolled'] = [e for e in state['enrolled'] if e['branch'] != entry['branch']] + [entry]
         print('enrolled', entry['session'], 'on', entry['branch'])
     elif kind == 'SUBMIT' or (kind == 'REVISE' and revises):
-        # Of several commits on the line itself, the last one holds them all.
         branch, sha = data['Branch'].split()[0].strip('`'), re.findall(r'\b[0-9a-f]{40}\b', data['Commit'].splitlines()[0].lower())
         if not sha:
             raise SystemExit(f"no full 40-character commit ID in {data['Commit']!r}")
-        sha = sha[-1]
+        # Of several commits on the line, such as the one that it was built on, the one that holds all the others is meant.
+        within = lambda one, other: json.loads(gh(f'repos/{repo}/compare/{one}...{other}'))['status'] in ('identical', 'ahead')
+        sha = next((x for x in dict.fromkeys(sha) if all(within(other, x) for other in sha if other != x)), None)
+        if not sha:
+            raise SystemExit(f"none of the commits in {data['Commit']!r} holds the others")
         head = json.loads(gh(f'repos/{repo}/branches/{branch}'))['commit']['sha']
         on_branch = json.loads(gh(f'repos/{repo}/compare/{sha}...{head}'))['status'] in ('identical', 'ahead')
         gap = json.loads(gh(f'repos/{repo}/compare/main...{sha}'))

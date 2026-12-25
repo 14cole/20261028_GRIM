@@ -189,7 +189,8 @@ if 'open' in parts:
     for name in ('second', 'first', 'second'):                      # the page still holds the other body's files
         page.open_result(str(folder / name / 'body_po.grim')); pause(60, lambda: not page._look.isActive())
         levels[name] = page.plot.curves()[1].copy()
-        say(Path(page.mesh.path()).parent.name == name and Path(page.materials.materials()['']).parent.name == name and not page.error.isVisible(), f'Open result of the {name} body: {Path(page.mesh.path()).parent.name}/body.stl, {Path(page.materials.materials()['']).parent.name}/coating.csv {page.error.text() if page.error.isVisible() else ""}')
+        mesh, coating = (Path(file).parent.name for file in (page.mesh.path(), page.materials.materials()['']))
+        say(mesh == coating == name and not page.error.isVisible(), f'Open result of the {name} body: {mesh}/body.stl, {coating}/coating.csv {page.error.text() if page.error.isVisible() else ""}')
         solved(page, folder / 'again.grim')
         say(np.allclose(page.plot.curves()[1], levels[name], atol=1e-3), f'solved again as it was filled in: the same levels')
     (folder / 'third').mkdir(); shutil.copy(folder / 'first/body_po.grim', folder / 'third')

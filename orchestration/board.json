@@ -3,11 +3,11 @@
   "owner": "14cole",
   "issue": 81,
   "orchestrator": "session_01YC27BySNZF5STHbhBWsmgS",
-  "updated": "2026-12-25 03:40 UTC",
-  "published": "4953064ca2f0e6e47cc62e5a829c5cd15fbe484b064abd9e6aac80ec6b28f977",
+  "updated": "2026-12-25 04:19 UTC",
+  "published": "ddb2b246b61389e68e908e530830369ffac93f61b04c4ef4e7b78fee71e7f048",
   "main": {
-    "sha": "8622e73db8e0a9a01149adeec1b0f1b1a09afe29",
-    "checks": "All tests pass on it, on Windows and Linux, and real PowerPoint exports look right. Two older faults are fixed: the window can no longer **freeze or crash** when a background job ends ([cause, proof and fix](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/window_freeze/README.md)), and the PPT tab no longer closes a template that is **open in PowerPoint**, which lost its unsaved changes ([details](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/open_template/README.md)). Azimuth vs. Downrange now draws GHOST 2-D files with the same range direction as all other data, so **older pictures of these files look mirrored**. Pan now follows the mouse, and in low windows, such as 1920 x 1080 at 150 percent, axis labels and the last row of Assembly's parts list stay visible. GHOST 2-D now gives a result for metal bodies that are **coated all around with a lossy absorber**, which it used to refuse as soon as they were a few wavelengths large ([review](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/UPD-047/README.md)). ISAR now opens at the area that the samples support, VH and HV are right when files store V in opposite directions, an ISAR image that comes late no longer replaces a newer plot, and no step of the plot slider is lost ([details](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/plotting_three_points/README.md)). Next to **sharp corners and open ends** GHOST 2-D now uses a finer mesh with about the same number of unknowns, so its results change slightly, by up to 0.4 percent of the peak in the examples, toward the converged solution ([review](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/UPD-032/README.md))."
+    "sha": "f607f83a4d96dda25a25a11e89f809816b689a84",
+    "checks": "All tests pass on it, on Windows and Linux, and real PowerPoint exports look right. Two older faults are fixed: the window can no longer **freeze or crash** when a background job ends ([cause, proof and fix](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/window_freeze/README.md)), and the PPT tab no longer closes a template that is **open in PowerPoint**, which lost its unsaved changes ([details](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/open_template/README.md)). Azimuth vs. Downrange now draws GHOST 2-D files with the same range direction as all other data, so **older pictures of these files look mirrored**. Pan now follows the mouse, and in low windows, such as 1920 x 1080 at 150 percent, **every plot stays whole and readable**, long titles get smaller letters instead of being cut off ([review](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/UPD-062/README.md)), and the last row of Assembly's parts list stays visible. GHOST 2-D now gives a result for metal bodies that are **coated all around with a lossy absorber**, which it used to refuse as soon as they were a few wavelengths large ([review](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/UPD-047/README.md)). ISAR now opens at the area that the samples support, VH and HV are right when files store V in opposite directions, an ISAR image that comes late no longer replaces a newer plot, and no step of the plot slider is lost ([details](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/plotting_three_points/README.md)). Next to **sharp corners and open ends** GHOST 2-D now uses a finer mesh with about the same number of unknowns, so its results change slightly, by up to 0.4 percent of the peak in the examples, toward the converged solution ([review](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/UPD-032/README.md))."
   },
   "owner_questions": [
     "**Old pull requests 64 and 74 to 79** of the retired board: recommended is to close them. The one line that is right in 76 has come as UPD-064."
@@ -641,7 +641,7 @@
       "branch": "claude/youthful-gates-63eksi",
       "sha": "db0540516ea9cc03b4f054222d8395fd62b08be1",
       "state": "In review",
-      "next": "Right and confirmed on Linux and Windows. It waits for UPD-063, because all Assembly updates are merged together",
+      "next": "Right; tested again together with the revised UPD-063",
       "comment": 8054198703,
       "base": "6a799a2c86cb6906f01aa625840a5d667a6f624e"
     },
@@ -653,7 +653,7 @@
       "branch": "claude/youthful-gates-63eksi",
       "sha": "db0540516ea9cc03b4f054222d8395fd62b08be1",
       "state": "In review",
-      "next": "Right and confirmed on Linux and Windows. It waits for UPD-063, because all Assembly updates are merged together",
+      "next": "Right; tested again together with the revised UPD-063",
       "comment": 8054198703,
       "base": "6a799a2c86cb6906f01aa625840a5d667a6f624e"
     },
@@ -679,7 +679,7 @@
       "branch": "claude/youthful-gates-63eksi",
       "sha": "db0540516ea9cc03b4f054222d8395fd62b08be1",
       "state": "In review",
-      "next": "Right and confirmed on Linux and Windows. It waits for UPD-063, because all Assembly updates are merged together",
+      "next": "Right; tested again together with the revised UPD-063",
       "comment": 8054198703,
       "base": "6a799a2c86cb6906f01aa625840a5d667a6f624e"
     },
@@ -789,7 +789,7 @@
       "branch": "claude/youthful-gates-63eksi",
       "sha": "db0540516ea9cc03b4f054222d8395fd62b08be1",
       "state": "In review",
-      "next": "Right and confirmed on Linux and Windows. It waits for UPD-063, because all Assembly updates are merged together",
+      "next": "Right; tested again together with the revised UPD-063",
       "comment": 8054198703,
       "base": "6a799a2c86cb6906f01aa625840a5d667a6f624e"
     },
@@ -843,7 +843,7 @@
       "branch": "claude/youthful-gates-63eksi",
       "sha": "db0540516ea9cc03b4f054222d8395fd62b08be1",
       "state": "In review",
-      "next": "Right and confirmed on Linux and Windows. It waits for UPD-063, because all Assembly updates are merged together",
+      "next": "Right; tested again together with the revised UPD-063",
       "comment": 8054198703,
       "base": "6a799a2c86cb6906f01aa625840a5d667a6f624e"
     },
@@ -855,7 +855,7 @@
       "branch": "claude/youthful-gates-63eksi",
       "sha": "db0540516ea9cc03b4f054222d8395fd62b08be1",
       "state": "In review",
-      "next": "Right and confirmed on Linux and Windows. It waits for UPD-063, because all Assembly updates are merged together",
+      "next": "Right; tested again together with the revised UPD-063",
       "comment": 8054198703,
       "base": "6a799a2c86cb6906f01aa625840a5d667a6f624e"
     },
@@ -867,7 +867,7 @@
       "branch": "claude/youthful-gates-63eksi",
       "sha": "db0540516ea9cc03b4f054222d8395fd62b08be1",
       "state": "In review",
-      "next": "Right and confirmed on Linux and Windows. It waits for UPD-063, because all Assembly updates are merged together",
+      "next": "Right; tested again together with the revised UPD-063",
       "comment": 8054198703,
       "base": "6a799a2c86cb6906f01aa625840a5d667a6f624e"
     },
@@ -879,7 +879,7 @@
       "branch": "claude/youthful-gates-63eksi",
       "sha": "db0540516ea9cc03b4f054222d8395fd62b08be1",
       "state": "In review",
-      "next": "Right and confirmed on Linux and Windows. It waits for UPD-063, because all Assembly updates are merged together",
+      "next": "Right; tested again together with the revised UPD-063",
       "comment": 8054198703,
       "base": "6a799a2c86cb6906f01aa625840a5d667a6f624e"
     },
@@ -891,7 +891,7 @@
       "branch": "claude/youthful-gates-63eksi",
       "sha": "db0540516ea9cc03b4f054222d8395fd62b08be1",
       "state": "In review",
-      "next": "Files are read right, and bodies with two to four materials are within 0.7 dB of exact solutions. It waits for UPD-063, because all Assembly updates are merged together",
+      "next": "Right; tested again together with the revised UPD-063",
       "comment": 8054198703,
       "base": "6a799a2c86cb6906f01aa625840a5d667a6f624e"
     },
@@ -902,10 +902,12 @@
       "title": "Plotting, ISAR: plots stay whole in a low window and still while they are panned",
       "branch": "claude/great-wozniak-0th2pz",
       "sha": "d94405750d965f3a87774814e5dd3111b4782bc6",
-      "state": "Approved",
-      "next": "Tested on Linux and Windows; being merged.",
+      "state": "Merged",
+      "next": "",
       "comment": 8054778964,
-      "base": "8622e73db8e0a9a01149adeec1b0f1b1a09afe29"
+      "base": "8622e73db8e0a9a01149adeec1b0f1b1a09afe29",
+      "merge": "e3552f4ca596e149a4a0f5907d391922134704c1",
+      "merged_on": "2026-12-25"
     },
     {
       "id": "UPD-063",
@@ -913,10 +915,10 @@
       "session": "Assembly tab, session_01YC27BxKCvi7dcKHknP4FtY",
       "title": "A tab of its own for the PO solver, between GHOST and Assembly",
       "branch": "claude/youthful-gates-63eksi",
-      "sha": "db0540516ea9cc03b4f054222d8395fd62b08be1",
-      "state": "Changes requested",
-      "next": "Works and fits every window. Eight points to correct, each with a script: the 3-D view shows hidden parts, files are replaced without a question, a finished run can get lost, and others",
-      "comment": 8054198703,
+      "sha": "1f1ecc60ca121f0077175bd825a4b728c40892a3",
+      "state": "In review",
+      "next": "All points answered; the revision is being read and tested together with the other ten",
+      "comment": 8055687082,
       "base": "6a799a2c86cb6906f01aa625840a5d667a6f624e"
     },
     {
@@ -926,10 +928,12 @@
       "title": "GHOST: the list of Linux libraries names the commit they come from",
       "branch": "claude/elegant-johnson-glw64q",
       "sha": "b9c3d7e2e016b9e222d101f439797f07eeea97d4",
-      "state": "Approved",
-      "next": "Checksums confirmed; being merged with UPD-062.",
+      "state": "Merged",
+      "next": "",
       "comment": 8054380239,
-      "base": "8622e73db8e0a9a01149adeec1b0f1b1a09afe29"
+      "base": "8622e73db8e0a9a01149adeec1b0f1b1a09afe29",
+      "merge": "f607f83a4d96dda25a25a11e89f809816b689a84",
+      "merged_on": "2026-12-25"
     },
     {
       "id": "UPD-065",
@@ -939,9 +943,21 @@
       "branch": "claude/youthful-gates-63eksi",
       "sha": "d2f17503a2172172b57b99c76f2a7027e490d256",
       "state": "In review",
-      "next": "The new entries are right and fit every window. It waits for UPD-063, because all Assembly updates are merged together",
+      "next": "Right; tested again together with the revised UPD-063",
       "comment": 8054908112,
       "base": "6a799a2c86cb6906f01aa625840a5d667a6f624e"
+    },
+    {
+      "id": "UPD-066",
+      "area": "Plotting, ISAR",
+      "session": "Plotting tab, session_01YC27Bxm8eTarVBMckuqH9H",
+      "title": "Plotting, ISAR: titles of several ISAR images or Waterfalls stay apart",
+      "branch": "claude/great-wozniak-0th2pz",
+      "sha": "22d0b125204a91b978490d2d58103c5f00d929fe",
+      "state": "In review",
+      "next": "Being read and tested on Linux and Windows",
+      "comment": 8055682396,
+      "base": "d94405750d965f3a87774814e5dd3111b4782bc6"
     }
   ],
   "waiting": [
@@ -1057,7 +1073,9 @@
     8054198703,
     8054380239,
     8054778964,
-    8054908112
+    8054908112,
+    8055682396,
+    8055687082
   ],
   "owner_decisions": [
     "UPD-002: FREDDY refuses oblique TE through a magnetic directional layer and explains why (2026-12-23).",

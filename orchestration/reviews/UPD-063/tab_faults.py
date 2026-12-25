@@ -190,7 +190,7 @@ if 'early' in parts:
     page.close()
     code = '''
 import os, sys
-sys.argv[1:] = [ROOT, 'none']
+sys.argv[1:], __file__ = [ROOT, 'none'], FILE
 exec(open(FILE, encoding='utf-8').read().split("if 'replace' in parts")[0])
 from GRIM_Backend.ui.app import GrimCutWindow
 w = GrimCutWindow(settings=QSettings(str(folder / 'grim.ini'), QSettings.IniFormat)); w.show(); app.processEvents()
