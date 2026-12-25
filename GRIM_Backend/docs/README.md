@@ -1033,7 +1033,7 @@ line_id,dataset_id,segment_index,x1,y1,z1,x2,y2,z2,n1x,n1y,n1z,n2x,n2y,n2z
 ```
 
 The 3-D view parses those same CSVs and shows their locations with the selected
-STL/facet surface or embedded BoR profile before an output path or response mapping
+surface mesh or embedded BoR profile before an output path or response mapping
 is required. It is visual QA only.
 Unticking **Use** on a part, or on a single placement under **Checks and options →
 Single points and lines**, omits it from the view, physical validation, response
@@ -1059,7 +1059,7 @@ mesh or host declaration and publishes a zero feature-only sibling. Wings can al
 be built with no body, on frequencies and angles entered in the form.
 The selected clean-body `.grim` is preflighted before it receives a ready check.
 An embedded BoR response may supply its own preview geometry; an external 3-D
-body with enabled features requires its matching STL/facet mesh. A malformed ZIP or incomplete GRIM
+body with enabled features requires its matching surface mesh. A malformed ZIP or incomplete GRIM
 key set is shown as unready rather than being counted as a body.
 For an external 3-D body, strict validation also requires a reviewed solve-to-mesh
 binding. **Bind / refresh...** records the team geometry revision and the

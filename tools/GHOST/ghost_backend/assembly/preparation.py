@@ -228,7 +228,7 @@ def prepare_assembly_placements(request, sources: 'AssemblySources', *, embedded
         mesh_topology_report = surface.topology_report
     elif embedded_grid is None and sources.active_features:
         raise ValueError(
-            "A non-BoR base requires surface_mesh=.facet or .stl for skin "
+            "A non-BoR base requires a surface_mesh (.stl, .facet, .exo or .e) for skin "
             "validation and outward normals."
         )
     if request.shadow and sources.active_features and surface is None:

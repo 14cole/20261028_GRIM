@@ -47,6 +47,10 @@ from GRIM_Backend.assembly.recipe import (
 )
 
 
+# What ``ghost_backend.geometry.surface`` reads as the body's surface.
+SURFACE_MESH_SUFFIXES = (".stl", ".facet", ".fac", ".exo", ".e", ".g", ".gen")
+SURFACE_MESH_FILTER = (
+    f"Surface mesh ({' '.join('*' + suffix for suffix in SURFACE_MESH_SUFFIXES)});;All files (*)")
 UNIT_CHOICES = (
     ("inches (in)", "inches"),
     ("millimeters (mm)", "millimeters"),
@@ -589,27 +593,34 @@ def combined_mesh_estimate(values):
         return records[0] if records else None
     different = lambda texts: list(dict.fromkeys(texts))
     # What a single mesh or response is recognized by does not hold for the sum.
+    alike = lambda key: all(record.get(key) == records[0].get(key) for record in records)
     whole = {key: value for key, value in records[0].items()
              if key not in ("mesh_sha256", "response_sha256")
-             and (key != "coated_share" or len({record.get(key) for record in records}) == 1)}
+             and (key not in ("blocks", "coated_share") or alike(key))}
     names = lambda key: ", ".join(different(str(record.get(key) or "") for record in records if record.get(key)))
+    coatings = different(
+        str(name) for record in records for name in (
+            [record.get("coating")] + [block["coating"] for block in record.get("blocks") or ()]) if name)
     return dict(
-        whole, mesh=names("mesh"), coating=names("coating") or None,
+        whole, mesh=names("mesh"), coating=", ".join(coatings) or None,
         coated_area=names("coated_area") or None,
         warnings=different(text for record in records for text in record.get("warnings", ())))
 
 
-def estimate_file(path, kind):
-    """Name of the ``coating`` or ``coated_area`` file that a body was estimated with, or an
-    empty text."""
+def estimate_files(path):
+    """Names of the files that a body was estimated with: ``coating``, ``coated_area`` and
+    ``block_coatings``, {block: name, or an empty text for metal}. Empty for another body."""
 
     import numpy as np
     try:
         with np.load(path, allow_pickle=False) as payload:
-            record = _mesh_estimate_record(payload["component_provenance_json"])
+            record = _mesh_estimate_record(payload["component_provenance_json"]) or {}
     except (OSError, ValueError, KeyError, zipfile.BadZipFile):
-        return ""
-    return str((record or {}).get(kind) or "")
+        record = {}
+    return {"coating": str(record.get("coating") or ""),
+            "coated_area": str(record.get("coated_area") or ""),
+            "block_coatings": {str(block["name"]): str(block["coating"] or "")
+                               for block in record.get("blocks") or ()}}
 
 
 @lru_cache(maxsize=64)
@@ -1146,7 +1157,7 @@ def _preflight_base_grim_zip(
     elif has_rho and has_z:
         summary = (
             "Legacy body profile lacks the requested radar-grid record; provide a "
-            "matching STL/facet mesh or regenerate the body response."
+            "matching surface mesh or regenerate the body response."
         )
     else:
         summary = (
@@ -1208,7 +1219,7 @@ def _surface_mesh_triangle_hint_cached(
     del mtime_ns
     path = Path(resolved_path)
     try:
-        if path.suffix.casefold() == ".facet":
+        if path.suffix.casefold() in {".facet", ".fac"}:
             with path.open("r", encoding="utf-8-sig") as stream:
                 for raw in stream:
                     text = raw.split("#", 1)[0].strip()
@@ -1544,11 +1555,11 @@ def assess_surface_binding_readiness(
     if (
         surface_path is None
         or not surface_path.is_file()
-        or surface_path.suffix.casefold() not in {".stl", ".facet"}
+        or surface_path.suffix.casefold() not in SURFACE_MESH_SUFFIXES
     ):
         return SurfaceBindingReadiness(
             "waiting",
-            "Choose the matching STL/facet mesh before checking body-binding "
+            "Choose the matching surface mesh before checking body-binding "
             "integrity.",
             ready=not required,
             required=required,
@@ -2420,7 +2431,7 @@ class FeatureAssemblyFormModel:
             or (line_csv and self.enabled_line_ids != ())
         ) and not _clean_path(values.surface_mesh) and not preflight_base_grim(values.base_grim, base_dir=values.base_dir).embedded_bor:
             raise ValueError(
-                "Geometric shadowing requires an STL or facet surface mesh."
+                "Geometric shadowing requires the body's surface mesh."
             )
         supported_units = {value for _, value in UNIT_CHOICES}
         if point_csv or line_csv or self.active_wings():

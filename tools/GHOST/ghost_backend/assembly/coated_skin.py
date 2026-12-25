@@ -46,7 +46,7 @@ def bounded(impedance):
     return np.where(size > 0.0, impedance / np.where(size > 0.0, size, 1.0), 1.0) * kept
 
 
-def guided_wave_warning(impedance, frequencies_ghz, length):
+def guided_wave_warning(impedance, frequencies_ghz, length, coating="The coating"):
     """What to say when a wave can run along the skin and come back, else None.
 
     A skin that stores energy and absorbs little holds such a wave. In exact solutions of
@@ -63,7 +63,7 @@ def guided_wave_warning(impedance, frequencies_ghz, length):
     reached = np.asarray(frequencies_ghz, float)[found]
     span = f"{reached[0]:g}" if len(reached) == 1 else f"{reached[0]:g} to {reached[-1]:g}"
     return (
-        f"The coating absorbs little at {span} GHz, so a wave can run along the skin and come "
+        f"{coating} absorbs little at {span} GHz, so a wave can run along the skin and come "
         "back. The estimate leaves that out: looks along the skin, such as nose-on, can read 5 "
         "to 25 dB too low there.")
 

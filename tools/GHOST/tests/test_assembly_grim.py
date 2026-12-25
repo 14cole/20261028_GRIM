@@ -34,8 +34,8 @@ try:
     )
     from GRIM_Backend.assembly.headless import run_recipe
     from GRIM_Backend.assembly.model import (
-        FEATURE_RECIPE_VERSION, FeatureAssemblyFormModel, coerce_feature_workflow,
-        format_study_samples, parse_study_samples, preflight_base_grim,
+        FEATURE_RECIPE_VERSION, FeatureAssemblyFormModel, SURFACE_MESH_SUFFIXES,
+        coerce_feature_workflow, format_study_samples, parse_study_samples, preflight_base_grim,
     )
     from GRIM_Backend.assembly.recipe import (
         read_feature_assembly_recipe, write_feature_assembly_recipe,
@@ -56,7 +56,9 @@ from tests.test_assembly_features import (
     BuildFiles, amplitude, as_conic, box, handed_point_response, load, write_line_response, write_lines,
     write_point_response, write_points, write_stl,
 )
+from tests.test_assembly_surface_files import CORNERS, QUADS, TOP, write_exodus
 from ghost_backend.assembly import fields, workflow
+from ghost_backend.geometry.surface import SURFACE_SUFFIXES
 from ghost_backend.assembly.expand_wing_sections import expand_wing_sections
 
 UNITS = dict(azimuth="deg", elevation="deg", frequency="GHz",
@@ -164,6 +166,15 @@ class EstimateMark(unittest.TestCase):
         both = self.mark(first, part)
         self.assertEqual((both["coated_area"], both.get("coated_share")), ("nose.stl", None))
         self.assertNotIn("mesh_sha256", both)
+        blocks = [dict(name="nose", coating="foam.csv", coating_sha256="3" * 64),
+                  dict(name="rest", coating=None, coating_sha256=None)]
+        blocked = self.grid(mesh="d.exo", blocks=blocks, coated_share=0.2)
+        both = self.mark(blocked, coated)
+        self.assertEqual((both["coating"], both.get("blocks")), ("foam.csv, ram.csv", None))
+        self.assertEqual(self.mark(blocked, blocked)["blocks"], blocks)
+
+    def test_grim_and_ghost_take_the_same_mesh_files(self):
+        self.assertEqual(SURFACE_MESH_SUFFIXES, SURFACE_SUFFIXES)
 
 
 class AzimuthTurns(unittest.TestCase):
@@ -1083,7 +1094,7 @@ class PanelGuidance(BuildFiles):
         # A file that is no mesh says so at once.
         (self.dir / "text.stl").write_text("no mesh")
         self.choose(dialog, dialog.mesh, self.dir / "text.stl")
-        self.assertIn("The mesh cannot be used. ", dialog.advice.text())
+        self.assertIn("The mesh cannot be used. ", dialog.mesh_hint.text())
         self.assertEqual((button.isVisible(), dialog.run_time.text()), (False, ""))
 
     def test_estimates_a_coated_body(self):
@@ -1175,6 +1186,73 @@ class PanelGuidance(BuildFiles):
             self.assertEqual((dialog.coating.path(), dialog.coated_area.path()), (str(coating), str(area)))
             panel._estimated_with = {}
 
+    def test_estimates_a_body_with_a_material_for_each_block(self):
+        panel, mesh = self.panel, self.dir / "box.exo"
+        nodes = (CORNERS - 0.5) * [0.4, 1.0, 0.2]       # as box.stl
+        write_exodus(mesh, nodes, [(1, "SHELL4", QUADS[[0, 2, 4]]), (2, "SHELL4", QUADS[[1, 3]]),
+                                   (3, "TRISHELL3", TOP)], ["skin", "ends", "roof"])
+        ram, foam = self.dir / "ram.csv", self.dir / "foam.csv"
+        ram.write_text("frequency_hz,resistance_ohm,reactance_ohm\n2e9,100,140\n4e9,140,160\n")
+        foam.write_text("frequency_hz,resistance_ohm,reactance_ohm\n2e9,60,-200\n2.5e9,60,-200\n")
+        dialog = self.estimate_dialog()
+        dialog.show()
+        self.addCleanup(dialog.reject)
+        dialog.units.setCurrentIndex(dialog.units.findData("meters"))
+        dialog.axes["frequencies_ghz"].setText("3")
+        dialog.axes["azimuths_deg"].setText("0:330:30")
+        self.choose(dialog, dialog.mesh, self.dir / "box.stl")
+        self.assertTrue(dialog.coating.isVisible())
+        self.assertFalse(dialog.blocks.isVisible())
+        # A mesh with blocks brings its table, in place of the one coating.
+        self.choose(dialog, dialog.mesh, mesh)
+        self.assertTrue(dialog.blocks.isVisible() and not dialog.coating.isVisible())
+        table = dialog.blocks
+        self.assertEqual([[table.item(row, column).text() for column in (0, 1)] for row in range(3)],
+                         [["skin", "58.8%"], ["ends", "11.8%"], ["roof", "29.4%"]])
+        offered = lambda row: [table.cellWidget(row, 2).itemText(k)
+                               for k in range(table.cellWidget(row, 2).count())]
+        self.assertEqual(offered(0), ["Metal (PEC)", "Material file\u2026"])
+
+        def material(row, text, answer=""):
+            choice = table.cellWidget(row, 2)
+            choice.setCurrentIndex(choice.findText(text))
+            with mock.patch.object(QFileDialog, "getOpenFileName", return_value=(str(answer), "")):
+                choice.activated.emit(choice.currentIndex())
+            return table.cellWidget(row, 2).currentText()
+
+        self.assertEqual(material(1, "Material file\u2026", foam), "foam.csv")
+        self.assertEqual(material(1, "Material file\u2026"), "foam.csv")     # canceled
+        self.assertEqual(material(2, "Material file\u2026", ram), "ram.csv")
+        self.assertEqual(offered(0), ["Metal (PEC)", "foam.csv", "ram.csv", "Material file\u2026"])
+        dialog.accept()
+        self.assertIn("Block ends: The coating file covers 2 to 2.5 GHz.", dialog.error.text())
+        self.assertEqual(material(1, "ram.csv"), "ram.csv")
+        self.assertFalse(dialog.error.isVisible())
+        self.assertEqual(material(2, "Metal (PEC)"), "Metal (PEC)")
+        dialog.accept()
+        self.assertEqual(dialog.result(), 1)
+        self.assertEqual(dialog.settings()["block_coatings"], {"skin": None, "ends": str(ram), "roof": None})
+        panel.start_body_estimate(dialog.settings())
+        self.wait()
+        self.assertIn("Estimated from the mesh box.exo: bare metal, coated as in ram.csv on ends "
+                      "(11.8% of the skin), up to 6 bounces.", panel.body_response_summary.text())
+        self.assertIn("Ready to build.", self.next_step)
+        self.assertEqual(self.workspace.scene_model.group("feature-assembly/body").geometry.shape, (12, 3, 3))
+        # The next estimate starts from the same materials, also after the vehicle is opened again.
+        for before in (panel._estimated_with, {}):
+            panel._estimated_with = before
+            dialog = self.estimate_dialog()
+            self.assertEqual({name: file for name, file in dialog.blocks.files.items() if file}, {"ends": str(ram)})
+        # Without a look at the materials it does not start, and a lost file is named.
+        self.addCleanup(dialog.reject)
+        with self.assertRaisesRegex(ValueError, "The mesh has blocks. Check the material of each"):
+            dialog.settings()
+        dialog.show()
+        ram.unlink()
+        self.choose(dialog, dialog.mesh, mesh)
+        with self.assertRaisesRegex(ValueError, "ram.csv of block ends was not found"):
+            dialog.settings()
+
     def test_a_wing_in_the_estimated_mesh_stops_the_build(self):
         panel = self.panel
         wing = box((0.18, 0.12, 0.016)) + [0.31, -0.035, 0.0]
@@ -1205,7 +1283,7 @@ class PanelGuidance(BuildFiles):
         coating.write_text("frequency_hz,resistance_ohm,reactance_ohm\n3e9,120,150\n")
         write_stl(area, box()[np.isclose(box()[:, :, 2].min(axis=1), 0.1)])
         settings = dict(mesh=str(self.dir / "box.stl"), units="meters", coating=str(coating),
-                        coated_area=str(area), frequencies_ghz=(3.0,),
+                        coated_area=str(area), block_coatings={}, frequencies_ghz=(3.0,),
                         azimuths_deg=tuple(np.arange(0.0, 360.0, 0.25)), elevations_deg=(0.0, 10.0, 20.0),
                         output_grim=str(self.dir / "stopped.grim"))
         panel.start_body_estimate(settings)

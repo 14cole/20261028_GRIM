@@ -43,6 +43,7 @@ from ghost_backend.assembly.workflow import (
     validate_feature_library_manifest,
     write_surface_binding as _write_backend_surface_binding,
 )
+from ghost_backend.geometry.surface import is_surface_file
 
 
 _FEATURE_CASE_REPORT_SCHEMA = "ghost.validation.feature-case-report.v1"
@@ -646,9 +647,9 @@ def _resolve_surface(value: 'str') -> 'Path':
     surface = resolve_path(value)
     if not surface.is_file():
         raise FileNotFoundError(f"Assembly surface not found: {surface}")
-    if surface.suffix.casefold() not in {".stl", ".facet"}:
+    if not is_surface_file(surface):
         raise ValueError(
-            "Assembly surface must be an STL or indexed ASCII .facet file."
+            "Assembly surface must be an STL, .facet or Exodus (.exo, .e) file."
         )
     return surface
 
@@ -793,7 +794,7 @@ def build_parser() -> 'argparse.ArgumentParser':
         help="Bind one external base GRIM to its exact placement surface.",
     )
     create_surface.add_argument("base_grim", help="External clean-body GRIM.")
-    create_surface.add_argument("surface", help="Matching STL or .facet surface.")
+    create_surface.add_argument("surface", help="Matching STL, .facet or Exodus surface.")
     create_surface.add_argument("--surface-units", required=True)
     create_surface.add_argument(
         "--geometry-id",
@@ -825,7 +826,7 @@ def build_parser() -> 'argparse.ArgumentParser':
         help="Verify exact base/surface hashes, units, frame, and attestation IDs.",
     )
     check_surface.add_argument("base_grim", help="External clean-body GRIM.")
-    check_surface.add_argument("surface", help="Matching STL or .facet surface.")
+    check_surface.add_argument("surface", help="Matching STL, .facet or Exodus surface.")
     check_surface.add_argument("--surface-units", required=True)
     check_surface.add_argument(
         "--geometry-id",

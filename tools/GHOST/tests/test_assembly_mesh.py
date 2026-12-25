@@ -16,6 +16,7 @@ from ghost_backend.geometry.frames import CAD2AXIS, to_axis_frame
 from ghost_backend.runs.inputs import load_geometry_snapshot
 from tests import test_assembly_features as shared
 from tests.test_assembly_features import amplitude, box, load, write_stl
+from tests.test_assembly_surface_files import CORNERS, QUADS, TOP, write_exodus
 
 
 def slab(x0, x1, chord, thick, sweep=0.0):
@@ -616,7 +617,7 @@ class EstimateCoating(unittest.TestCase):
         mesh = np.concatenate([half, half + [0.25, 0.0, 0.0]])
         across, _ = self.returned(1.0)
         part = MeshShape(mesh, coated_area=half)
-        self.assertEqual((part.coated.tolist(), len(part.edges)), ([True, True, False, False], 1))
+        self.assertEqual((part.skin.tolist(), len(part.edges)), ([1, 1, 0, 0], 1))
         metal, coated = (MeshBody(part).fields(toward([0.0]), [12.0], impedance=skin)[0, 0]
                          for skin in (None, self.LOSSY))
         np.testing.assert_allclose(coated[:2] / metal[:2], 0.5 * (1.0 + across), atol=0.02)
@@ -652,7 +653,7 @@ class EstimateCoating(unittest.TestCase):
         body = round_mesh(outline)
         cone = round_mesh(outline, 90)
         shape = MeshShape(body, coated_area=cone[cone[:, :, 2].min(axis=1) > 0.09])
-        np.testing.assert_array_equal(shape.coated, body[:, :, 2].min(axis=1) > 0.09)
+        np.testing.assert_array_equal(shape.skin, body[:, :, 2].min(axis=1) > 0.09)
         self.assertEqual(mesh_estimate._area_warning(shape), [])
         found = MeshBody(shape).fields(toward(aspects), [6.0], impedance=self.LOSSY)[:, 0, :2]
         for name, use, within in (("front", aspects <= 30, 2.2), ("rest", aspects > 30, 0.3)):
@@ -675,12 +676,12 @@ class EstimateCoating(unittest.TestCase):
                  fin[fin[:, :, 0].min(axis=1) > 0.0], 2, 0.09)):
             with self.subTest(name):
                 shape = MeshShape(mesh, coated_area=area)
-                self.assertEqual(shape.coated.sum(), count)
+                self.assertEqual(shape.skin.sum(), count)
                 self.assertAlmostEqual(shape.coated_area_drawn, square_meters, places=6)
                 self.assertEqual(mesh_estimate._area_warning(shape), [])
         # Half of the side has the area of one of its two triangles, but not its outline.
         shape = MeshShape(body, coated_area=top * [1.0, 0.5, 1.0] + [0.0, 0.25, 0.0])
-        self.assertEqual(shape.coated.sum(), 1)
+        self.assertEqual(shape.skin.sum(), 1)
         self.assertRegex(" ".join(mesh_estimate._area_warning(shape)),
                          r"only whole triangles are coated: 0\.05\d? m\u00b2 too much and 0\.05\d? m\u00b2 too "
                          r"little, for an area of 0\.2 m\u00b2\. Split the skin along the border")
@@ -899,6 +900,76 @@ class EstimateFile(shared.BuildFiles):
         write_stl(area, body[:2])
         with self.assertRaisesRegex(ValueError, "same units and at the same place"):
             self.estimate("refused.grim", coated_area=area, **options)
+        self.assertFalse((self.dir / "refused.grim").exists())
+
+    def test_a_material_for_each_block(self):
+        ram, foam, area = self.dir / "ram.csv", self.dir / "foam.csv", self.dir / "nose.stl"
+        ram.write_text("frequency_hz,resistance_ohm,reactance_ohm\n3e9,120,150\n")
+        foam.write_text("frequency_hz,resistance_ohm,reactance_ohm\n3e9,60,-200\n")
+        # The box of the other tests, in mm: its nose, its tail and the rest.
+        nodes = 1000.0 * (CORNERS - 0.5) * [0.4, 1.0, 0.2]
+        write_exodus(self.dir / "box.exo", nodes, [
+            (1, "SHELL4", QUADS[[0, 2, 4]]), (2, "SHELL4", QUADS[[3]]), (3, "SHELL4", QUADS[[1]]),
+            (4, "TRISHELL3", TOP)], ["sides", "nose", "tail", "roof"])
+        write_stl(self.dir / "box_mm.stl", 1000.0 * box())
+        write_stl(area, 1000.0 * box()[np.isclose(box()[:, :, 1].min(axis=1), 0.5)])
+        options = dict(units="mm", elevations_deg=[0.0])
+
+        def by_block(name, **files):
+            return self.estimate(name, mesh="box.exo", block_coatings={
+                block: files.get(block) for block in ("sides", "nose", "tail", "roof")}, **options)
+
+        def by_mesh(name, **files):
+            return amplitude(load(self.estimate(name, mesh="box_mm.stl", **files, **options)["output"]))
+
+        def assert_same(made, wanted):
+            # The two meshes list their faces in another order, which moves the edge table a bit.
+            np.testing.assert_allclose(amplitude(load(made["output"])), wanted,
+                                       atol=5e-4 * np.abs(wanted).max())
+
+        whole, part, bare = (by_mesh("w.grim", coating=ram), by_mesh("p.grim", coating=ram, coated_area=area),
+                             by_mesh("b.grim"))
+        cases = {"one": (dict(nose=ram), part, "bare metal, coated as in ram.csv on nose (5.88% of the skin)"),
+                 "all": (dict.fromkeys(("sides", "nose", "tail", "roof"), ram), whole,
+                         "metal coated as in ram.csv"),
+                 "none": ({}, bare, "bare metal")}
+        for name, (files, wanted, words) in cases.items():
+            with self.subTest(name):
+                made = by_block(f"{name}.grim", **files)
+                assert_same(made, wanted)
+                self.assertIn(f" {words}, up to 6 bounces", str(load(made["output"])["history"]))
+
+        # Two materials: nose-on returns what the one does, tail-on what the other does.
+        made = by_block("two.grim", nose=ram, tail=foam, sides=foam)
+        self.assertEqual(self.checks(made), [])
+        payload = load(made["output"])
+        record = mesh_estimate.mesh_estimate_record(payload)
+        self.assertEqual([(b["name"], b["coating"], len(b["coating_sha256"] or "")) for b in record["blocks"]],
+                         [("sides", "foam.csv", 64), ("nose", "ram.csv", 64), ("tail", "foam.csv", 64),
+                          ("roof", None, 0)])
+        self.assertEqual(record["coated_share"], round(0.96 / 1.36, 6))
+        words = "bare metal, coated as in foam.csv on sides, tail and as in ram.csv on nose ("
+        self.assertIn(words, " ".join(self.plan(made["output"], surface_mesh=str(self.dir / "box.exo"),
+                                                surface_units="mm").validation_warnings))
+        two, other = amplitude(payload), by_mesh("f.grim", coating=foam)
+        for look, like, unlike in ((0, whole, other), (6, other, whole)):
+            near, far = (np.abs(two - body)[look, 0, 0, :2].max() for body in (like, unlike))
+            self.assertLess(near, 0.25 * far)
+
+        # A coating that holds a wave is named by its file.
+        foam.write_text("frequency_hz,resistance_ohm,reactance_ohm\n3e9,0.5,60\n")
+        self.assertIn("The coating foam.csv absorbs little at 3 GHz",
+                      " ".join(by_block("thin.grim", nose=ram, sides=foam)["warnings"]))
+        for text, files in (("has no block fin. Its blocks are sides, nose, tail, roof", dict(fin=None)),
+                            ("has a block without a material: tail, roof", dict(sides=None, nose=ram))):
+            with self.subTest(text), self.assertRaisesRegex(ValueError, text):
+                self.estimate("refused.grim", mesh="box.exo", block_coatings={
+                    **({} if "without" in text else dict(sides=ram, nose=ram, tail=ram, roof=ram)), **files},
+                    **options)
+        with self.assertRaisesRegex(ValueError, "for the body or one for each block, not both"):
+            self.estimate("refused.grim", mesh="box.exo", coating=ram, block_coatings={"nose": ram}, **options)
+        with self.assertRaisesRegex(ValueError, "box_mm.stl holds no blocks"):
+            self.estimate("refused.grim", mesh="box_mm.stl", block_coatings={"nose": ram}, **options)
         self.assertFalse((self.dir / "refused.grim").exists())
 
     def test_cancel_while_the_body_is_prepared(self):

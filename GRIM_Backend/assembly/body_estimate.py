@@ -8,14 +8,19 @@ import math
 import os
 from pathlib import Path
 import threading
+import time
 
+import numpy as np
 from PySide6.QtCore import Qt, QTimer
 from PySide6.QtWidgets import (
-    QDialog, QDialogButtonBox, QFormLayout, QHBoxLayout, QLabel, QLineEdit, QMessageBox,
-    QPushButton, QVBoxLayout,
+    QAbstractItemView, QDialog, QDialogButtonBox, QFileDialog, QFormLayout, QHBoxLayout,
+    QHeaderView, QLabel, QLineEdit, QMessageBox, QPushButton, QTableWidget, QTableWidgetItem,
+    QVBoxLayout,
 )
 
-from GRIM_Backend.assembly.model import UNIT_CHOICES, UNIT_SCALE_M, parse_study_samples
+from GRIM_Backend.assembly.model import (
+    SURFACE_MESH_FILTER, UNIT_CHOICES, UNIT_SCALE_M, parse_study_samples,
+)
 from GRIM_Backend.integrations.ghost import load_ghost_module
 from GRIM_Backend.ui.no_wheel import NoWheelComboBox
 
@@ -72,14 +77,20 @@ class _Survey:
 
 
 class MeshSurvey(_Survey):
-    """How wide a mesh is, and how fast its looks are."""
+    """The blocks of a mesh, how wide it is, and how fast its looks are."""
 
+    blocks = None                           # {name: share of the skin} once it is read
     width = speed = None                    # in units of the mesh; estimate_advice.Speed
 
     def _read(self, mesh):
         advice = load_ghost_module("ghost_backend.assembly.estimate_advice")
-        triangles = load_ghost_module("ghost_backend.geometry.surface").read_surface_mesh(mesh)
+        triangles, block, names = load_ghost_module(
+            "ghost_backend.geometry.surface").read_surface_blocks(mesh)
         self.width = advice.horizontal_width(triangles)
+        area = np.linalg.norm(np.cross(
+            triangles[:, 1] - triangles[:, 0], triangles[:, 2] - triangles[:, 0]), axis=1)
+        share = np.bincount(block, weights=area, minlength=len(names)) / max(area.sum(), 1e-300)
+        self.blocks = dict(zip(names, share.tolist()))
         if not self._stop.is_set():
             self.speed = advice.measured_speed(triangles, cancel_check=self._stop.is_set)
 
@@ -94,11 +105,91 @@ class AreaSurvey(_Survey):
             "ghost_backend.assembly.mesh_estimate").coated_share(mesh, area, units)
 
 
+class BlockMaterials(QTableWidget):
+    """A row for each block of the mesh: metal, or the file of its coating."""
+
+    _METAL, _BROWSE = "Metal (PEC)", "Material file\u2026"
+    _ROWS_SHOWN = 8
+
+    def __init__(self, changed, parent=None):
+        super().__init__(0, 3, parent)
+        self.setHorizontalHeaderLabels(["Block", "Skin", "Material"])
+        header = self.horizontalHeader()
+        header.setSectionResizeMode(0, QHeaderView.ResizeMode.Stretch)
+        header.setSectionResizeMode(1, QHeaderView.ResizeMode.ResizeToContents)
+        header.setSectionResizeMode(2, QHeaderView.ResizeMode.Stretch)
+        self.verticalHeader().hide()
+        self.setSelectionMode(QAbstractItemView.SelectionMode.NoSelection)
+        self.setEditTriggers(QAbstractItemView.EditTrigger.NoEditTriggers)
+        self.setFocusPolicy(Qt.FocusPolicy.NoFocus)
+        self.files, self._changed = {}, changed     # {block: file, or an empty text for metal}
+        self._choices, self._folder = [], ""
+
+    def show_blocks(self, shares):
+        """List these blocks; one that was there before keeps its material."""
+        if list(shares) == [self._name(row) for row in range(self.rowCount())]:
+            return
+        self._choices = []
+        self.setRowCount(len(shares))
+        for row, (name, share) in enumerate(shares.items()):
+            self.setItem(row, 0, QTableWidgetItem(name))
+            self.item(row, 0).setToolTip(name)
+            self.setItem(row, 1, QTableWidgetItem(
+                f"{100.0 * share:.3g}%" if share >= 0.001 else "under 0.1%"))
+            choice = NoWheelComboBox(self)
+            choice.setSizeAdjustPolicy(choice.SizeAdjustPolicy.AdjustToMinimumContentsLengthWithIcon)
+            choice.setAccessibleName(f"Material of block {name}")
+            choice.activated.connect(lambda _index, row=row: self._chosen(row))
+            self._choices.append(choice)
+            self.setCellWidget(row, 2, choice)
+        self._refresh()
+        self.resizeRowsToContents()
+        shown = min(len(shares), self._ROWS_SHOWN)
+        self.setFixedHeight(
+            self.horizontalHeader().sizeHint().height() + 2 * self.frameWidth()
+            + sum(self.rowHeight(row) for row in range(shown)))
+
+    def _name(self, row):
+        return self.item(row, 0).text()
+
+    def _refresh(self):
+        """Offer the files in use to every block, so a second one needs no search."""
+        files = list(dict.fromkeys(file for file in self.files.values() if file))
+        for row, choice in enumerate(self._choices):
+            choice.clear()
+            choice.addItem(self._METAL, "")
+            for file in files:
+                choice.addItem(Path(file).name, file)
+                choice.setItemData(choice.count() - 1, file, Qt.ItemDataRole.ToolTipRole)
+            choice.addItem(self._BROWSE, None)
+            choice.setCurrentIndex(choice.findData(self.files.get(self._name(row), "")))
+            choice.setToolTip(self.files.get(self._name(row), "") or "Bare metal")
+
+    def _chosen(self, row):
+        name, file = self._name(row), self._choices[row].currentData()
+        if file is None:
+            file, _kind = QFileDialog.getOpenFileName(
+                self, f"Choose the material of block {name}", self._folder,
+                "Surface impedance (*.csv);;All files (*)")
+            if not file:                    # canceled: the row shows what it had
+                self._refresh()
+                return
+            self._folder = str(Path(file).parent)
+        self.files[name] = file
+        self._refresh()
+        self._changed()
+
+    def materials(self):
+        """{block: file, or None for metal} of the blocks that are listed."""
+        return {name: self.files.get(name) or None
+                for name in (self._name(row) for row in range(self.rowCount()))}
+
+
 class BodyEstimateDialog(QDialog):
     """Ask for the mesh, the frequencies and angles, and where to save."""
 
-    def __init__(self, path_picker, *, mesh="", units="", coating="", coated_area="", axes=None,
-                 output="", parent=None):
+    def __init__(self, path_picker, *, mesh="", units="", coating="", coated_area="",
+                 block_coatings=None, axes=None, output="", parent=None):
         super().__init__(parent)
         self.setWindowTitle("Estimate the body from its mesh")
         self.setMinimumWidth(560)
@@ -115,12 +206,15 @@ class BodyEstimateDialog(QDialog):
         outer.addLayout(form)
         self.mesh = path_picker(
             caption="Choose the body's surface mesh",
-            file_filter="Surface mesh (*.stl *.facet);;All files (*)", parent=self)
+            file_filter=SURFACE_MESH_FILTER, parent=self)
         self.mesh.setToolTip(
-            "The whole outer skin as a closed STL or facet mesh. CAD axes: +x right, +y nose, "
+            "The whole outer skin as a closed STL, facet or Exodus mesh. CAD axes: +x right, +y nose, "
             "+z up. Leave out a wing that you add as a part, or it counts twice.")
         self.mesh.set_path(mesh)
         form.addRow("Surface mesh:", self.mesh)
+        self.mesh_hint = self._hint("")
+        self.mesh_hint.setStyleSheet("color: #d97706;")
+        form.addRow("", self.mesh_hint)
         self.units = NoWheelComboBox(self)
         self.units.addItem("Choose…", "")
         for label, value in UNIT_CHOICES:
@@ -136,12 +230,13 @@ class BodyEstimateDialog(QDialog):
             "it. FREDDY writes this file for a material stack, and GHOST reads the same one.")
         self.coating.set_path(coating)
         form.addRow("Coating:", self.coating)
-        form.addRow("", self._hint(
+        self.coating_hint = self._hint(
             "The IBC file that FREDDY exports for the coating on metal. The mesh is its outer "
-            "side."))
+            "side.")
+        form.addRow("", self.coating_hint)
         self.coated_area = path_picker(
             caption="Choose a mesh of the coated skin",
-            file_filter="Surface mesh (*.stl *.facet);;All files (*)", parent=self)
+            file_filter=SURFACE_MESH_FILTER, parent=self)
         self.coated_area.edit.setPlaceholderText("Blank: the whole body")
         self.coated_area.setToolTip(
             "The skin that the coating covers, cut from the same CAD model as the body's mesh. "
@@ -150,6 +245,13 @@ class BodyEstimateDialog(QDialog):
         form.addRow("Coated area:", self.coated_area)
         self.area_hint = self._hint("")
         form.addRow("", self.area_hint)
+        self.blocks = BlockMaterials(lambda: self.error.hide(), self)
+        self.blocks.files.update(block_coatings or {})
+        form.addRow("Blocks:", self.blocks)
+        self.blocks_hint = self._hint(
+            "Bare metal, or the IBC file that FREDDY exports for the material on metal. The "
+            "mesh is its outer side.")
+        form.addRow("", self.blocks_hint)
         self._form = form
         self.axes = {}
         for key, label, _name in AXES:
@@ -175,6 +277,7 @@ class BodyEstimateDialog(QDialog):
         self.error.setTextFormat(Qt.TextFormat.PlainText)
         self.error.setStyleSheet("color: #d65a4a;")
         self.error.hide()
+        outer.addStretch(1)
         outer.addWidget(self.error)
         self.buttons = QDialogButtonBox(QDialogButtonBox.Ok | QDialogButtonBox.Cancel, parent=self)
         self.buttons.button(QDialogButtonBox.Ok).setText("Estimate")
@@ -266,15 +369,17 @@ class BodyEstimateDialog(QDialog):
         survey = self._survey
         if not any(each is not None and each.running() for each in (survey, self._area_survey)):
             self._look.stop()
-        self._tell_the_area()
+        self._tell_the_skin()
+        problem = survey.problem if survey is not None else ""
+        self.mesh_hint.setText(problem and "The mesh cannot be used. " + problem.replace(
+            str(Path(self.mesh.path()).expanduser()), Path(self.mesh.path()).name))
+        self._form.setRowVisible(self.mesh_hint, bool(problem))
         said, step, coarse, takes = "", 0.0, False, ""
         frequencies, azimuths = self._entered("frequencies_ghz"), self._entered("azimuths_deg")
         elevations = self._entered("elevations_deg")
         rules = load_ghost_module("ghost_backend.assembly.estimate_advice")
-        if survey is not None and survey.problem:
-            said = f"The mesh cannot be used. {survey.problem}"
-        elif (survey is not None and survey.width and self.units.currentData()
-              and frequencies and frequencies[0] > 0.0):
+        if (survey is not None and survey.width and self.units.currentData()
+                and frequencies and frequencies[0] > 0.0):
             width = survey.width * UNIT_SCALE_M[self.units.currentData()]
             lobe = rules.azimuth_lobe_deg(width, frequencies, elevations or (0.0,))
             step, entered = rules.advised_step_deg(lobe), rules.sweep_step_deg(azimuths)
@@ -300,10 +405,21 @@ class BodyEstimateDialog(QDialog):
         self.run_time.setText(takes)
         self._show_all_text()
 
-    def _tell_the_area(self):
-        """The row of the coated area, when there is a coating, and what it covers."""
-        for row in (self.coated_area, self.area_hint):
-            self._form.setRowVisible(row, bool(self.coating.path()))
+    def _has_blocks(self):
+        """Whether the mesh, as far as it is read, has blocks to choose between."""
+        return self._survey is not None and len(self._survey.blocks or ()) > 1
+
+    def _tell_the_skin(self):
+        """The rows for the skin: a material per block, or a coating and what it covers."""
+        blocks = self._has_blocks()
+        if blocks:
+            self.blocks.show_blocks(self._survey.blocks)
+        for rows, wanted in (((self.blocks, self.blocks_hint), blocks),
+                             ((self.coating, self.coating_hint), not blocks),
+                             ((self.coated_area, self.area_hint),
+                              not blocks and bool(self.coating.path()))):
+            for row in rows:
+                self._form.setRowVisible(row, wanted)
         survey, wrong = self._area_survey, False
         said = ("To coat a part only, export that skin as a mesh of its own, in the units and at "
                 "the place of the body's.")
@@ -336,6 +452,57 @@ class BodyEstimateDialog(QDialog):
 
     # ---- entries -----------------------------------------------------------
 
+    def _blocks_of(self, mesh):
+        """Whether the mesh has blocks; raise ValueError when they are not on show yet."""
+        survey = self._survey
+        if survey is None or not survey.is_of(str(mesh)):
+            self._survey = survey = MeshSurvey(str(mesh))
+            self._look.start()
+        shown = self.blocks.rowCount() and not self.blocks.isHidden()
+        while survey.running() and survey.blocks is None:
+            time.sleep(0.01)
+        if survey.problem and survey.blocks is None:
+            raise ValueError(survey.problem)
+        if not self._has_blocks():
+            return False
+        if not shown:
+            self._advise()
+            raise ValueError("The mesh has blocks. Check the material of each.")
+        return True
+
+    @staticmethod
+    def _check_coating(path, frequencies, block=""):
+        """The coating file, if it exists and holds these frequencies."""
+        coating = Path(path).expanduser()
+        if not coating.is_file():
+            raise ValueError(
+                f"The coating file {coating.name} " + (
+                    f"of block {block} was not found. Choose it again, or metal." if block
+                    else "was not found. Choose it again, or clear the field for bare metal."))
+        try:
+            load_ghost_module("ghost_backend.assembly.coated_skin").skin_impedance(
+                coating, frequencies)
+        except ValueError as exc:
+            raise ValueError(f"Block {block}: {exc}" if block else str(exc)) from exc
+        return str(coating)
+
+    def _checked_coating(self, mesh, found):
+        """The coating and its area for a mesh without blocks."""
+        if not self.coating.path():
+            return {}
+        coating = self._check_coating(self.coating.path(), found["frequencies_ghz"])
+        if not self.coated_area.path():
+            return dict(coating=coating)
+        area = Path(self.coated_area.path()).expanduser()
+        if not area.is_file():
+            raise ValueError(f"The mesh {area.name} of the coated area was not found. Choose "
+                             "it again, or clear the field to coat the whole body.")
+        survey = self._area_survey
+        if (survey is not None and survey.problem
+                and survey.is_of(str(mesh), str(area), found["units"])):
+            raise ValueError(survey.problem)
+        return dict(coating=coating, coated_area=str(area))
+
     def settings(self):
         """The checked entries; raise ValueError with what is missing."""
         mesh = Path(self.mesh.path()).expanduser()
@@ -344,7 +511,7 @@ class BodyEstimateDialog(QDialog):
         if not self.units.currentData():
             raise ValueError("Choose the units of the mesh.")
         found = dict(mesh=str(mesh), units=str(self.units.currentData()), coating="",
-                     coated_area="")
+                     coated_area="", block_coatings={})
         for key, _label, name in AXES:
             try:
                 found[key] = parse_study_samples(self.axes[key].text())
@@ -354,24 +521,13 @@ class BodyEstimateDialog(QDialog):
                 raise ValueError(f"Enter the {name}.")
         load_ghost_module("ghost_backend.assembly.mesh_estimate").check_estimate_grid(
             *(found[key] for key, _label, _name in AXES))
-        if self.coating.path():
-            coating = Path(self.coating.path()).expanduser()
-            if not coating.is_file():
-                raise ValueError(f"The coating file {coating.name} was not found. Choose it "
-                                 "again, or clear the field for bare metal.")
-            load_ghost_module("ghost_backend.assembly.coated_skin").skin_impedance(
-                coating, found["frequencies_ghz"])
-            found["coating"] = str(coating)
-        if self.coating.path() and self.coated_area.path():
-            area = Path(self.coated_area.path()).expanduser()
-            if not area.is_file():
-                raise ValueError(f"The mesh {area.name} of the coated area was not found. Choose "
-                                 "it again, or clear the field to coat the whole body.")
-            survey = self._area_survey
-            if (survey is not None and survey.problem
-                    and survey.is_of(str(mesh), str(area), found["units"])):
-                raise ValueError(survey.problem)
-            found["coated_area"] = str(area)
+        if self._blocks_of(mesh):
+            found["block_coatings"] = self.blocks.materials()
+            for block, file in found["block_coatings"].items():
+                if file:
+                    self._check_coating(file, found["frequencies_ghz"], block)
+        else:
+            found.update(self._checked_coating(mesh, found))
         if not self.output.path():
             raise ValueError("Choose where to save the estimate.")
         output = Path(self.output.path()).expanduser()

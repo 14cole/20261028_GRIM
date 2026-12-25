@@ -2765,7 +2765,7 @@ if GUI_AVAILABLE:
             self._pending_visibility.clear()
             self.scene_canvas.clear()
             self.lbl_status.setText(
-                "Preview cleared. Choose an optional STL/facet or BoR body, then "
+                "Preview cleared. Choose an optional surface mesh or BoR body, then "
                 "add point or line placements."
             )
 
@@ -2991,7 +2991,7 @@ if GUI_AVAILABLE:
                     body_group = self.add_body_triangles(body_id, surface)
                     scene_ids.append(body_id)
                     body_label = (
-                        f"Body (STL/facet, {body_group.source_count:,} triangles)"
+                        f"Body (mesh, {body_group.source_count:,} triangles)"
                     )
                     body_description = (
                         f"Mesh body ({body_group.source_count:,} triangles)"

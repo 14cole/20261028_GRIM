@@ -14,6 +14,8 @@ from .wings import normalize_wings, wing_problem
 
 GOOD, TODO = "#22a45a", "#d97706"
 REVIEW = ("review", "")
+# What the body estimate is told about the skin.
+_ESTIMATE_FILES = ("coating", "coated_area", "block_coatings")
 
 
 @dataclass(frozen=True)
@@ -677,30 +679,36 @@ class VehicleAssemblyUiMixin:
         if before == chosen:
             return dict(
                 mesh=settings["mesh"], units=settings["units"], output=settings["output_grim"],
-                coating=settings.get("coating", ""), coated_area=settings.get("coated_area", ""),
+                **{kind: settings[kind] for kind in _ESTIMATE_FILES if kind in settings},
                 axes={key: format_study_samples(settings[key]) for key, _label, _name in AXES})
         return dict(
-            mesh=chosen[1], axes=self._body_estimate_axes(),
-            coating=self._body_estimated_with("coating"),
-            coated_area=self._body_estimated_with("coated_area"),
+            mesh=chosen[1], axes=self._body_estimate_axes(), **self._body_estimated_with(),
             units=str(self.surface_units.currentData() or self.coordinate_units.currentData() or ""))
 
-    def _body_estimated_with(self, kind):
-        """A file that the estimate in use was made with; its bare name when it is not found."""
+    def _body_estimated_with(self):
+        """The files that the estimate in use was made with; bare names where none is found."""
 
-        from .model import _resolved_user_path, estimate_file
+        from .model import _resolved_user_path, estimate_files
         if not self.base_picker.path():
-            return ""
+            return {}
         try:
             body = _resolved_user_path(self.base_picker.path(), base_dir=self.model.values.base_dir)
         except (OSError, ValueError):
-            return ""
-        name = estimate_file(body, kind)
-        for path in (Path(getattr(self, "_estimated_with", {}).get(kind, "")), body.parent / name,
-                     Path(self.surface_picker.path()).parent / name):
-            if name and path.name == name and path.is_file():
-                return str(path)
-        return name
+            return {}
+        used = getattr(self, "_estimated_with", {})
+
+        def found(name, before):
+            for path in (Path(before), body.parent / name,
+                         Path(self.surface_picker.path()).parent / name):
+                if name and path.name == name and path.is_file():
+                    return str(path)
+            return name
+
+        files = estimate_files(body)
+        blocks, before = files.pop("block_coatings"), used.get("block_coatings", {})
+        return {**{kind: found(name, used.get(kind, "")) for kind, name in files.items()},
+                "block_coatings": {
+                    block: found(name, before.get(block) or "") for block, name in blocks.items()}}
 
     def _body_estimate_axes(self):
         """What is entered for this vehicle, else what its body file holds, else a waterline cut."""
@@ -749,7 +757,7 @@ class VehicleAssemblyUiMixin:
         settings = result["settings"]
         self._unfinished_estimate = None
         self._estimated_with = {
-            kind: settings.get(kind, "") for kind in ("coating", "coated_area")}
+            kind: settings[kind] for kind in _ESTIMATE_FILES if kind in settings}
         self.surface_units.setCurrentIndex(self.surface_units.findData(settings["units"]))
         if self.surface_picker.path() != settings["mesh"]:
             self.surface_picker.set_path(settings["mesh"])

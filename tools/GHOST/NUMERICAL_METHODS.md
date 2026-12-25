@@ -1145,6 +1145,23 @@ impedances:
 | Cylinder with round ends, front 45 degrees of the cap | 1.2 dB | 0.4 dB | 0.3 dB | 0.2 dB | 0.4 dB |
 | Cylinder on a disc, face of the disc | 1.1 dB | 0.6 dB | 0.7 dB | 0.9 dB | 0.3 dB |
 
+A mesh with blocks can have a coating on each of them. Every triangle then carries the number of
+its coating, 0 for metal, and an edge takes the impedance of either face. The same comparison
+with two to four of the impedances side by side, where the line between two coatings on smooth
+skin is again an edge of a flat wedge: on 17 prisms (box, wedge, step, channel) the average level
+was within 0.3 dB, with an error of the field 21 to 42 dB below it on the convex ones and 12 to
+18 dB on step and channel. Round bodies, from the nose to the tail, coatings a = 120+150j,
+b = 60-200j, c = 300+80j and d = 900+300j:
+
+| Body, coatings | 0-30 | 30-75 | 75-105 | 105-150 | 150-180 |
+| --- | --- | --- | --- | --- | --- |
+| Cone-cylinder: a, metal, b | 4.4 dB | 0.3 dB | 0.3 dB | 0.0 dB | 0.3 dB |
+| The same: a, b, c and b, c, d | 0.6 dB | 0.7 dB | 0.6 dB | 0.4 dB | 0.1 dB |
+| Cylinder, halves: a and b, c and d, b and c | 0.1 dB | 0.3 dB | 0.4 dB | 0.3 dB | 0.1 dB |
+| Cylinder, ends a, side b and c | 0.1 dB | 0.4 dB | 0.4 dB | 0.3 dB | 0.0 dB |
+| Round ends: a, metal, b and d, c, a | 0.8 dB | 0.2 dB | 0.3 dB | 0.2 dB | 0.9 dB |
+| Cylinder on a disc: a, b, face of the disc c | 2.5 dB | 0.3 dB | 0.4 dB | 0.3 dB | 0.1 dB |
+
 Near the nose the estimate is mostly too high with a coated cone, where the bare rest returns
 most, and too low with a blunt end whose coating nearly matches free space.
 
@@ -1213,7 +1230,7 @@ axis, and thirty bounces halved that. Creeping and traveling waves, and the diff
 concave edges and of reflected rays at edges are not included. The file is marked in
 `component_provenance_json` with the mesh's hash and units, the number of bounces, the name
 and hash of the coating file and of the mesh of the coated area with its share of the skin,
-the warnings, and a hash of the response. While that hash
+or of the coating file of each block, the warnings, and a hash of the response. While that hash
 fits, the nose is known to be at azimuth 0, and an assembly with the same mesh refuses a
 wing part that the mesh contains.
 

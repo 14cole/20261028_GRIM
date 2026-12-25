@@ -87,7 +87,7 @@ from ghost_backend.assembly.line_expansion import (
 from ghost_backend.io.naming import parse_variation
 from ghost_backend.geometry.line_visibility import skin_height_along_pieces
 from ghost_backend.geometry.occlusion import Occluder
-from ghost_backend.geometry.surface import TriangleSurface, read_surface_mesh
+from ghost_backend.geometry.surface import TriangleSurface, is_surface_file, read_surface_mesh
 from ghost_backend.execution.provenance import sha256_file
 
 
@@ -1099,7 +1099,7 @@ def prepare_feature_input_preview(
 
     if not any((base_grim, surface_mesh, point_locations_csv, line_locations_csv, wings)):
         raise ValueError(
-            "Select a base GRIM, STL/facet mesh, placement CSV or wing to preview."
+            "Select a base GRIM, surface mesh, placement CSV or wing to preview."
         )
 
     surface_scale: 'Optional[float]' = None
@@ -2383,9 +2383,9 @@ def _surface_binding_inputs(
         raise ValueError("External clean-body response must use the .grim extension.")
     if not surface.is_file():
         raise FileNotFoundError(f"Assembly surface not found: {surface}")
-    if surface.suffix.casefold() not in {".stl", ".facet"}:
+    if not is_surface_file(surface):
         raise ValueError(
-            "Assembly surface must be an STL or indexed ASCII .facet file."
+            "Assembly surface must be an STL, .facet or Exodus (.exo, .e) file."
         )
     return base, surface
 

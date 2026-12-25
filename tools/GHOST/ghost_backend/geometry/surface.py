@@ -105,15 +105,116 @@ def read_facet(path: str) -> np.ndarray:
     return np.asarray(triangles, dtype=float)
 
 
-def read_surface_mesh(path: str) -> np.ndarray:
-    """Read a supported STL or indexed ASCII ``.facet`` surface."""
+def _is_facet_with_materials(path):
+    with open(path, "r", encoding="utf-8-sig", errors="replace") as stream:
+        return "FACET FILE" in stream.readline().upper()
+
+
+def read_facet_with_materials(path):
+    """Read an ASCII ``.facet`` file that starts with ``FACET FILE``, as CAD and
+    ray-tracing programs exchange it, with a material number for each facet.
+
+    Return ``(triangles, block number of each triangle, block names)``. A block is a
+    material number, or a part where the whole file has one number.
+    """
+    with open(path, "r", encoding="utf-8-sig", errors="replace") as stream:
+        lines = stream.read().splitlines()
+    place = 1
+
+    def line(what):
+        nonlocal place
+        if place >= len(lines):
+            raise ValueError(f"{path}: the file ends before {what}.")
+        place += 1
+        return lines[place - 1].strip()
+
+    def count(what):
+        first = line(what).split()
+        if not first or not first[0].isdigit():
+            raise ValueError(f"{path}:{place}: expected {what}.")
+        return [int(value) if value.isdigit() else 0 for value in first]
+
+    def table(rows, columns, what):
+        nonlocal place
+        begin, place = place, place + rows
+        if place > len(lines):
+            raise ValueError(f"{path}: the file ends before {what}.")
+        try:
+            values = np.array([row.split()[:columns] for row in lines[begin:place]], float)
+        except ValueError:
+            values = np.zeros(0)
+        if values.shape != (rows, columns) or not np.all(np.isfinite(values)):
+            raise ValueError(f"{path}: {what} after line {begin} cannot be read.")
+        return values
+
+    triangles, materials, parts, names = [], [], [], []
+    for _part in range(count("the number of parts")[0]):
+        name = line("the name of a part") or f"Part {_part + 1}"
+        if line("the mirror line of a part").split()[:1] != ["0"]:
+            raise ValueError(
+                f"{path}: part {name} is to be mirrored on reading, which this reader does not do. "
+                "Export the whole body.")
+        vertices = table(count("the number of points")[0], 3, "the points")
+        for _piece in range(count("the number of pieces")[0]):
+            piece = line("the name of a piece") or name
+            number, corners = (count("the number of facets and of their corners") + [0])[:2]
+            if corners not in (3, 4):
+                raise ValueError(f"{path}:{place}: facets need 3 or 4 corners, not {corners}.")
+            facets = table(number, corners + 1, "the facets").astype(int)
+            if number and (facets[:, :corners].min() < 1 or facets[:, :corners].max() > len(vertices)):
+                raise ValueError(f"{path}: a facet of {piece} uses a point that the file does not hold.")
+            cut = np.array([[0, 1, 2], [0, 2, 3]][:corners - 2])
+            triangles.append(vertices[facets[:, :corners][:, cut] - 1].reshape(-1, 3, 3))
+            materials.append(np.repeat(facets[:, corners], len(cut)))
+            if piece not in names:
+                names.append(piece)
+            parts.append(np.full(len(triangles[-1]), names.index(piece)))
+    if not sum(map(len, triangles)):
+        raise ValueError(f"{path}: the file holds no facets.")
+    triangles, materials, parts = map(np.concatenate, (triangles, materials, parts))
+    present, blocks = np.unique(materials, return_inverse=True)
+    if len(present) > 1:
+        return triangles, blocks.reshape(-1), tuple(f"Material {number}" for number in present)
+    present, blocks = np.unique(parts, return_inverse=True)
+    return triangles, blocks.reshape(-1), tuple(names[index] for index in present)
+
+
+# Coreform Cubit names its facet files .fac, and in its examples Exodus files .exo, .e and .g.
+_EXODUS_SUFFIXES = (".exo", ".e", ".g", ".gen")
+SURFACE_SUFFIXES = (".stl", ".facet", ".fac", *_EXODUS_SUFFIXES)
+
+
+def is_surface_file(path):
+    return Path(path).suffix.lower() in SURFACE_SUFFIXES
+
+
+def read_surface_blocks(path):
+    """Return ``(triangles (n, 3, 3), block number of each, block names)`` of a surface mesh.
+
+    Exodus files hold blocks, and so do facet files with material numbers. The other
+    formats give one block without a name.
+    """
     suffix = Path(path).suffix.lower()
-    if suffix == ".facet":
-        return read_facet(path)
-    if suffix == ".stl":
+    if suffix in _EXODUS_SUFFIXES:
+        from ghost_backend.geometry.exodus import read_exodus
+        return read_exodus(path)
+    facets = suffix in (".facet", ".fac")
+    if facets and _is_facet_with_materials(path):
+        return read_facet_with_materials(path)
+    if facets:
+        triangles = read_facet(path)
+    elif suffix == ".stl":
         from ghost_backend.geometry.occlusion import read_stl
-        return read_stl(path)
-    raise ValueError(f"{path}: supported surface extensions are .facet and .stl.")
+        triangles = read_stl(path)
+    else:
+        raise ValueError(
+            f"{path}: supported surface extensions are {', '.join(SURFACE_SUFFIXES)}.")
+    return triangles, np.zeros(len(triangles), int), ("",)
+
+
+def read_surface_mesh(path: str) -> np.ndarray:
+    """Triangles of a supported surface mesh, see ``read_surface_blocks``."""
+    return read_surface_blocks(path)[0]
 
 
 def _closest_on_segments(point, starts, ends):

@@ -63,7 +63,7 @@ frequencies and angles are the ones the vehicle gets.
 | Input | What happens |
 | --- | --- |
 | BoR response with an embedded profile | Uses the embedded geometry for preview and placement checks. No separate mesh selection is required. |
-| Normal coherent 3-D GRIM response | Uses its existing frequency and angle grid. Choose the matching STL/facet mesh when there are points or lines to check against the skin, or when the body should hide parts behind it. |
+| Normal coherent 3-D GRIM response | Uses its existing frequency and angle grid. Choose the matching surface mesh when there are points or lines to check against the skin, or when the body should hide parts behind it. |
 | No response yet, but a surface mesh | **Estimate from mesh** makes one; see below. |
 | Body without other parts | Builds the body alone, as a baseline. |
 | No body, only wings | Enter the frequencies and angles under **Checks and options**. |
@@ -92,6 +92,10 @@ conic basis is converted when features are added, and Field + inputs that declar
 opposite directions are matched before they are added. VH and HV change sign; VV
 and HH do not. A file that declares no basis is used as stored. A body with VV and
 HH only can take wings; points and lines need VH or HV as well.
+
+A surface mesh can be an STL file, a facet file (`.facet`, `.fac`) or an Exodus file
+(`.exo`, `.e`, `.g`, `.gen`), such as Coreform Cubit exports. **Estimate from mesh** below
+says how to export one with a material for each block.
 
 Mesh units are independent of placement units. A surface mesh supplies geometry;
 it is not a replacement for the body's electromagnetic response. Existing
@@ -153,12 +157,39 @@ The rest of the body is bare metal. The window says how much of the skin the are
 that a wrong file shows at once. It also warns when the border crosses triangles of the
 body's mesh: only whole triangles are coated, so step 1 matters most on large flat faces.
 
+**Blocks** appears in place of these two rows when the mesh holds two blocks or more. It lists
+each block with its share of the skin. Choose the material of each: **Metal (PEC)**, or
+**Material file…** for the impedance file of its coating. A file that you chose for one block is
+offered for the others. From Coreform Cubit:
+
+1. Imprint and merge the geometry, so that the mesh has no gaps where blocks meet, and mesh
+   the outer surfaces with triangles or quads.
+2. Put the outer surfaces of each material into a block of their own, and name the block:
+   `block 1 add surface 1 to 6`, then `block 1 name "nose"`. Once there is a block, Cubit
+   exports only what is in one, so every outer surface needs a block. Keep the element types
+   that Cubit chooses. With the types `TRI` and `QUAD` it writes a flat mesh without heights.
+3. Give the command `set exodus netcdf4 off`, then `export mesh "body.exo" overwrite`. A file
+   in Cubit's other form, which is HDF5, opens too once the Python package `h5py` is installed.
+   GRIM shows the command if a file needs it.
+4. Choose the units in GRIM. The file does not hold them.
+
+Cubit writes a block that has both triangles and quads as two blocks. Give both the same
+material.
+
+Blocks of solid elements work as well: their outer sides are the skin. A surface block on a
+solid gives that skin its material, and surfaces between two solids do not count. The estimate
+does not look inside a solid: a block of radome or foam is metal behind its impedance too. Side
+sets, node sets and results in the file are not read. The facet files that Cubit exports hold no
+blocks. A facet file of the kind that starts with a title and lists a material number for each
+facet does, and its material numbers become the blocks.
+
 Against exact solutions of coated round bodies the average level differs by up to about 1 dB
 at every look, corners included, and by up to about 4 dB into a hollow tail. Near the nose
 and tail of pointed bodies it came out up to 11 dB too low, as for bare metal. A real absorber
 layer 1.6 mm thick on a body 12 cm wide also came out within 1 dB, and one 6 mm thick within
 about 3 dB. Bare metal would have read 4 to 21 dB too high. Round bodies with a coating on a
-part only came out within about 1 dB, and within 30 degrees of the nose within about 4 dB.
+part only came out within about 1 dB, and within 30 degrees of the nose within about 4 dB. With
+two or three coatings on one body the differences were the same.
 
 These are left out, so the real return is higher where they matter:
 
@@ -169,7 +200,7 @@ These are left out, so the real return is higher where they matter:
   of the return. Do not judge the nose-on level of such a body by its estimate. A coating
   that absorbs little holds such a wave too: nose-on looks came out 4 to 25 dB low. The tab
   says so when your coating does.
-- A second coating on another part of the body, and anything without metal behind it.
+- Anything without metal behind it, such as a radome that the radar looks through.
 
 The mesh must be the whole outer skin, closed, and fine enough that flat triangles
 follow the curved skin. The tab says up to which frequency it is, and whether it has

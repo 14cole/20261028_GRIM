@@ -60,6 +60,8 @@ from GRIM_Backend.assembly.model import (
     LoadedFeatureAssemblyRecipe,
     POINT_PLACEMENT_COLUMNS,
     POINT_PLACEMENT_EXAMPLE,
+    SURFACE_MESH_FILTER,
+    SURFACE_MESH_SUFFIXES,
     SurfaceBindingReadiness,
     UNIT_ABBREVIATIONS,
     UNIT_CHOICES,
@@ -1292,7 +1294,7 @@ if GUI_AVAILABLE:
             )
             self.surface_picker = _PathPicker(
                 caption="Choose body surface mesh",
-                file_filter="Surface mesh (*.stl *.facet);;All files (*)",
+                file_filter=SURFACE_MESH_FILTER,
             )
             self.output_picker = _PathPicker(
                 caption="Save assembled GRIM",
@@ -1313,7 +1315,7 @@ if GUI_AVAILABLE:
                 "angles are the ones the vehicle gets, and every part is added to it."
             )
             self.surface_picker.setToolTip(
-                "The body's surface as an STL or facet mesh. Points and lines are "
+                "The body's surface as an STL, facet or Exodus mesh. Points and lines are "
                 "checked against it. Not needed when the body file holds the shape."
             )
             self.surface_units.setToolTip(
@@ -2536,12 +2538,9 @@ if GUI_AVAILABLE:
             surface = _resolved_user_path(
                 values.surface_mesh, base_dir=values.base_dir
             )
-            if not surface.is_file() or surface.suffix.casefold() not in {
-                ".stl", ".facet"
-            }:
-                raise ValueError(
-                    "Choose the matching STL or .facet body surface first."
-                )
+            if (not surface.is_file()
+                    or surface.suffix.casefold() not in SURFACE_MESH_SUFFIXES):
+                raise ValueError("Choose the matching surface mesh of the body first.")
             if values.surface_units not in UNIT_SCALE_M:
                 raise ValueError(
                     "Choose the physical units of the selected surface mesh "
@@ -2904,7 +2903,7 @@ if GUI_AVAILABLE:
                     resolved = _resolved_user_path(path, base_dir=values.base_dir)
                     return (
                         resolved.is_file()
-                        and resolved.suffix.casefold() in {".stl", ".facet"}
+                        and resolved.suffix.casefold() in SURFACE_MESH_SUFFIXES
                     )
                 except OSError:
                     return False
@@ -3275,7 +3274,7 @@ if GUI_AVAILABLE:
                 (nose_ready, "Nose azimuth valid",
                  "enter the nose azimuth as a number, or leave it blank"),
                 (surface_ready, "Surface mesh",
-                 "choose the body's surface mesh (.stl or .facet)"),
+                 "choose the body's surface mesh (.stl, .facet, .exo or .e)"),
                 (surface_units_ready or not surface_ready, "Surface mesh units",
                  "choose the units of the surface mesh"),
                 (placement_units_ready, "Placement coordinate units",
