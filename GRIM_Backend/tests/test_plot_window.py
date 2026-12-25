@@ -24,6 +24,7 @@ from PySide6.QtWidgets import QApplication, QDialog, QMessageBox, QWidget
 from GRIM_Backend.datasets.grid import RcsGrid
 from GRIM_Backend.isar.source_frame import GHOST_FRAME
 from GRIM_Backend.plotting.image_analysis import compare_records, records_from_figure
+from GRIM_Backend.plotting.low_plots import panel_title
 from GRIM_Backend.plotting.modes import isar_mode
 from GRIM_Backend.reports.figure_capture import PlotFigureSource
 from GRIM_Backend.ui.app import GrimCutWindow
@@ -378,6 +379,143 @@ class LowWindow(WindowTestCase):
             for size in ((1550, 900), (1150, 600)):
                 self.window.resize(*size)
                 self.plot(name, rows)
+                self.window.plot_canvas.draw()
+                pictures.append(imread(io.BytesIO(PlotFigureSource(self.window).capture(tab)[1].image_png)))
+            with self.subTest(name):
+                self.assertLess(np.abs(pictures[0] - pictures[1]).max(), 0.02)
+
+
+class SeveralPanels(WindowTestCase):
+    """Titles of images side by side stay apart, however long the dataset names are."""
+
+    NAMES = ("A body with a long name, first measurement", "A body with a long name, second measurement", "short",
+             "A body with a very long name that somebody has chosen, third measurement",
+             "Plate_10x10_HHVV_2026-12-01_run_005_calibrated")
+
+    def setUp(self):
+        super().setUp()
+        self.set_auto_plot(False)
+        azimuth, frequency = np.arange(-20.0, 21.0), np.linspace(8.0, 12.0, 21)
+        for seed, name in enumerate(self.NAMES):
+            self.add(RcsGrid(azimuth, [0.0], frequency, ["HH"],
+                             rcs=np.random.default_rng(seed).normal(size=(41, 1, 21, 1)) + 0.1j,
+                             units={"azimuth": "deg", "elevation": "deg", "frequency": "GHz"}), name)
+
+    def plot(self, tab, name, rows, size=(1280, 673)):
+        window = self.window
+        window._show_plot_workspace(tab)
+        self.use_normal_letters()
+        window.resize(*size)
+        self.select(*range(rows))
+        for listing in (window.list_az, window.list_freq, window.list_pol, window.list_elev):
+            listing.selectAll()
+        getattr(window, f"_plot_{name}")()
+        self.settle()
+        self.assertEqual(window.last_plot_mode, name)
+
+    def assertApart(self):
+        self.assertLabelsFit()
+        canvas, figure = self.window.plot_canvas, self.window.plot_figure
+        renderer = canvas.get_renderer()
+        for texts in ([axes.title for axes in figure.axes], [axes.xaxis.label for axes in figure.axes]):
+            texts = [text for text in texts if text.get_text()]
+            boxes = [text.get_window_extent(renderer) for text in texts]
+            for number, (text, box) in enumerate(zip(texts, boxes)):
+                others = boxes[:number] + [axes.bbox for axes in figure.axes if axes is not text.axes] + [
+                    axes.yaxis.label.get_window_extent(renderer) for axes in figure.axes if axes.get_ylabel()]
+                for other in others:
+                    # Title and image touch in height only by rounding.
+                    beside = min(box.y1, other.y1) - max(box.y0, other.y0) < 1.0
+                    self.assertTrue(beside or not box.overlaps(other), text.get_text())
+        panels = self.window.plot_axes
+        self.assertEqual(len({round(axes.title.get_fontsize(), 3) for axes in panels}), 1)
+        self.assertGreater(min(axes.bbox.height for axes in panels), 35.0 * canvas.device_pixel_ratio)
+
+    def test_titles_and_labels(self):
+        sizes = (1163, 673), (1280, 900), (1920, 1010)
+        for tab, name in (("plotting", "waterfall"), ("isar", "isar_image"), ("isar", "az_vs_range")):
+            for rows in (2, 5):
+                for size in sizes:
+                    with self.subTest(name, rows=rows, size=size):
+                        self.plot(tab, name, rows, size)
+                        self.assertEqual(len(self.window.plot_axes), rows)
+                        self.assertApart()
+
+    def test_letters_are_still_when_nothing_changes(self):
+        """The room for titles depends on their size, so they could grow and shrink in turn."""
+        self.plot("isar", "isar_image", 2)
+        self.window._plot_controls_by_tab["isar"]["slider"].setChecked(True)
+        canvas = self.window.plot_canvas
+        for rows, height, widths in ((2, 673, range(1280, 1551, 30)), (5, 900, (1550,))):
+            for width in widths:
+                with self.subTest(rows=rows, width=width):
+                    self.plot("isar", "isar_image", rows, (width, height))
+                    self.assertApart()
+                    sizes = []
+                    for _ in range(3):
+                        canvas.draw()
+                        sizes.append([axes.title.get_fontsize() for axes in self.window.plot_axes])
+                    np.testing.assert_allclose(sizes, sizes[:1] * 3, atol=0.1)
+
+    def test_one_dataset_has_large_letters_again(self):
+        self.plot("isar", "isar_image", 1)
+        own = self.window.plot_ax.title.get_fontsize(), self.window.plot_ax.xaxis.label.get_fontsize()
+        self.plot("isar", "isar_image", 5)
+        self.assertLess(self.window.plot_ax.title.get_fontsize(), own[0])
+        self.plot("isar", "isar_image", 1)
+        self.assertEqual((self.window.plot_ax.title.get_fontsize(), self.window.plot_ax.xaxis.label.get_fontsize()), own)
+
+    def test_rows_that_do_not_fit_scroll(self):
+        window = self.window
+        self.plot("plotting", "waterfall", 5)
+        canvas, bar = window.plot_canvas, window._plot_views["plotting"].verticalScrollBar()
+        controls = window.image_analysis_controls
+        controls.check_horizontal.setChecked(True)
+        self.settle()
+        canvas.draw()
+        self.assertTrue(self.wait(lambda: canvas.height() >= 400 and bar.maximum() > 0, 5.0))
+        self.assertApart()
+        controls.check_horizontal.setChecked(False)
+        self.settle()
+        canvas.draw()
+        self.assertEqual(canvas.minimumHeight(), 260)
+        self.plot("plotting", "azimuth_rect", 1)
+        canvas.draw()
+        self.assertEqual(canvas.minimumHeight(), 200)
+        self.assertTrue(self.wait(lambda: bar.maximum() == 0, 5.0))
+
+    def test_the_whole_name(self):
+        for plot, details, listed in (("isar_image", "HH | Elevation 0°", ""),
+                                      ("az_vs_range", "Elevation 0 deg | Pol HH", ", Elevation 0 deg")):
+            self.plot("isar", plot, 5)
+            titles = [" ".join(axes.get_title().split()) for axes in self.window.plot_axes]
+            for name, title in zip(self.NAMES[:4], titles):
+                self.assertTrue(title.startswith(f"{name} {details}"), title)
+            combo = self.window.spatial_overlays.panel_combo
+            self.assertEqual([combo.itemText(row) for row in range(5)],
+                             [f"{number}: {name}{listed}" for number, name in enumerate(self.NAMES, 1)])
+        self.assertEqual(panel_title("a" * 45 + "b" * 45, ["HH"]),
+                         "\n".join(("a" * 28, "a" * 12 + "…" + "b" * 15, "b" * 25, "HH")))
+
+    def test_the_color_bar_off_and_on(self):
+        for name in ("isar_image", "az_vs_range"):
+            with self.subTest(name):
+                self.plot("isar", name, 2, (1550, 900))
+                places = []
+                for shown in (True, False, True):
+                    self.window.chk_colorbar.setChecked(shown)
+                    self.settle()
+                    self.window.plot_canvas.draw()
+                    self.assertEqual(len(self.window.plot_colorbars), int(shown))
+                    self.assertApart()
+                    places.append([axes.bbox.extents for axes in self.window.plot_axes])
+                np.testing.assert_allclose(places[0], places[2], atol=2.0)
+
+    def test_the_picture_for_a_report_is_the_same(self):
+        for tab, name in (("plotting", "waterfall"), ("isar", "isar_image"), ("isar", "az_vs_range")):
+            pictures = []
+            for size in ((1550, 900), (1163, 673)):
+                self.plot(tab, name, 5, size)
                 self.window.plot_canvas.draw()
                 pictures.append(imread(io.BytesIO(PlotFigureSource(self.window).capture(tab)[1].image_png)))
             with self.subTest(name):

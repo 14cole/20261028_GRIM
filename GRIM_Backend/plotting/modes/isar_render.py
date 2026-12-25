@@ -10,6 +10,7 @@ from GRIM_Backend.isar.geometry import (
     image_axis_labels,
 )
 from GRIM_Backend.isar.quality import reconstruction_advisories
+from GRIM_Backend.plotting.low_plots import colorbar_gap, need_height, panel_title
 from GRIM_Backend.plotting.spaced_ticks import space_ticks
 
 
@@ -486,6 +487,9 @@ def display_results(self, params: dict, band_results: list, elapsed: float) -> N
             extra.remove()
         self.plot_axes = active_axes
         self.plot_ax = active_axes[0]
+        need_height(self.plot_figure, active_axes, 170)
+        if multi_selection:  # Their titles are wider than most images.
+            self.plot_figure.get_layout_engine().set(w_pad=0.18)
     self.plot_figure.set_facecolor(self._current_plot_bg())
     for ax in active_axes:
         self._style_axes(ax)
@@ -563,9 +567,11 @@ def display_results(self, params: dict, band_results: list, elapsed: float) -> N
             title = f"{float(br['az_values'][0]):g}°–{float(br['az_values'][-1]):g}°"
             if multi_selection:
                 panel_dataset = panel_params['dataset']
-                title = (f"{panel_params.get('source_dataset_name', 'Dataset')} | "
-                         f"{panel_dataset.polarizations[panel_params['pol_idx']]} | "
-                         f"{common.angular_axis_name(panel_dataset, 'elevation')} {panel_params['elevation_deg']:g}°\n" + title)
+                ax._grim_panel_name = panel_params.get("source_dataset_name", "Dataset")
+                title = panel_title(ax._grim_panel_name, (
+                    str(panel_dataset.polarizations[panel_params['pol_idx']]),
+                    f"{common.angular_axis_name(panel_dataset, 'elevation')} {panel_params['elevation_deg']:g}°",
+                    title))
             ax.set_title(title, color=self._current_plot_text())
 
     # Each panel opens at what its own samples support, and Fit returns to that
@@ -618,7 +624,7 @@ def display_results(self, params: dict, band_results: list, elapsed: float) -> N
     if self.chk_colorbar.isChecked() and last_mesh is not None:
         if shared_scale:
             self.plot_colorbars = [
-                self.plot_figure.colorbar(last_mesh, ax=active_axes)
+                self.plot_figure.colorbar(last_mesh, ax=active_axes, **colorbar_gap(active_axes))
             ]
         else:
             self.plot_colorbars = [

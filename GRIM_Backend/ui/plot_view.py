@@ -5,16 +5,20 @@ from matplotlib.backends.backend_qtagg import FigureCanvasQTAgg
 from PySide6.QtCore import QEvent, QSize
 from PySide6.QtWidgets import QFrame, QScrollArea
 
-from GRIM_Backend.plotting.low_plots import fit_labels, fit_titles
+from GRIM_Backend.plotting.low_plots import fit_labels, has_panels, lowest_height
 
 
 class PlotCanvas(FigureCanvasQTAgg):
-    """A canvas on which the y labels and titles fit, however small it is."""
+    """A canvas on which labels and titles fit, however small it is, and as high as the plot needs."""
 
     def draw(self) -> None:
+        if self.minimumHeight() != lowest_height(self.figure):
+            self.setMinimumHeight(lowest_height(self.figure))
         fit_labels(self.figure, self.get_renderer())
         super().draw()
-        if fit_titles(self.figure, self.get_renderer()):
+        for _ in range(8 if has_panels(self.figure) else 1):  # The layout moves with the size of the titles.
+            if not fit_labels(self.figure, self.get_renderer()):
+                break
             super().draw()
 
 
