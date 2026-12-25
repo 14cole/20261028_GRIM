@@ -2,23 +2,21 @@
  "suite": {
   "include": [
    {
-    "version": "UPD-042,UPD-043,UPD-045,UPD-053,UPD-057,UPD-058,UPD-059,UPD-060,UPD-061,UPD-063",
+    "version": "UPD-062,UPD-064",
     "part": "tests"
    },
    {
-    "version": "UPD-042,UPD-043,UPD-045,UPD-053,UPD-057,UPD-058,UPD-059,UPD-060,UPD-061,UPD-063",
+    "version": "UPD-062,UPD-064",
     "part": "probes"
    }
   ]
  },
  "ghost": {
-  "version": [
-   "UPD-042,UPD-043,UPD-045,UPD-053,UPD-057,UPD-058,UPD-059,UPD-060,UPD-061,UPD-063"
-  ]
+  "version": []
  },
  "random": {
   "version": [
-   "UPD-042,UPD-043,UPD-045,UPD-053,UPD-057,UPD-058,UPD-059,UPD-060,UPD-061,UPD-063"
+   "UPD-062,UPD-064"
   ],
   "seed": [
    1,
@@ -27,37 +25,8 @@
  },
  "scripts": [
   {
-   "version": "UPD-042,UPD-043,UPD-045,UPD-053,UPD-057,UPD-058,UPD-059,UPD-060,UPD-061,UPD-063",
-   "script": "UPD-063/on_windows.py"
-  },
-  {
-   "version": "UPD-042,UPD-043,UPD-045,UPD-053,UPD-057,UPD-058,UPD-059,UPD-060,UPD-061,UPD-063",
-   "script": "UPD-063/on_windows_150.py"
-  },
-  {
-   "version": "UPD-042,UPD-043,UPD-045,UPD-053,UPD-057,UPD-058,UPD-059,UPD-060,UPD-061,UPD-063",
-   "script": "UPD-059/area_cases.py"
-  },
-  {
-   "version": "UPD-042,UPD-043,UPD-045,UPD-053,UPD-057,UPD-058,UPD-059,UPD-060,UPD-061,UPD-063",
-   "script": "UPD-059/part_coated.py"
-  },
-  {
-   "version": "UPD-042,UPD-043,UPD-045,UPD-053,UPD-057,UPD-058,UPD-059,UPD-060,UPD-061,UPD-063",
-   "script": "UPD-060/both_sides.py"
-  },
-  {
-   "version": "UPD-042,UPD-043,UPD-045,UPD-053,UPD-057,UPD-058,UPD-059,UPD-060,UPD-061,UPD-063",
-   "script": "UPD-060/nearly_there.py"
-  },
-  {
-   "version": "UPD-042,UPD-043,UPD-045,UPD-053,UPD-057,UPD-058,UPD-059,UPD-060,UPD-061,UPD-063",
-   "script": "UPD-061/several_coatings.py"
-  },
-  {
-   "version": "UPD-042,UPD-043,UPD-045,UPD-053,UPD-057,UPD-058,UPD-059,UPD-060,UPD-061,UPD-063",
-   "script": "UPD-061/facet_files.py"
+   "version": "UPD-062,UPD-064",
+   "script": "UPD-062/on_windows.py"
   }
- ],
- "only": ""
+ ]
 }

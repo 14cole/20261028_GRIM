@@ -3,7 +3,7 @@
     on_windows.py CHECKOUT
 
 The other jobs run without a screen ("offscreen"), and there Windows gives Qt no fonts: every letter is a wide box. This sets the runner's
-screen to 1920 x 1080, then runs any_size.py, title_widths.py, ../windows_two_points/low_window.py and the project's own test_plot_window with
+screen to 1920 x 1080, then runs any_size.py, title_widths.py, report_pictures.py, ../windows_two_points/low_window.py and the project's own test_plot_window with
 real windows.
 """
 import ctypes
@@ -20,6 +20,7 @@ for scale in ('1', '1.5'):
     env = dict(os.environ, QT_QPA_PLATFORM='windows' if os.name == 'nt' else 'offscreen', QT_SCALE_FACTOR=scale, PYTHONIOENCODING='utf-8', PYTHONDONTWRITEBYTECODE='1',
                PYTHONPATH=os.pathsep.join(map(str, (tree, tree / 'tools/GHOST', HERE.parent / 'UPD-024_to_028'))))
     for what, command in (('any_size.py', [str(HERE / 'any_size.py')]), ('title_widths.py', [str(HERE / 'title_widths.py'), '29']),
+                          ('report_pictures.py', [str(HERE / 'report_pictures.py')]),
                           ('low_window.py', [str(HERE.parent / 'windows_two_points/low_window.py')]),
                           ('test_plot_window', ['-m', 'unittest', 'GRIM_Backend.tests.test_plot_window'])):
         print(f'=== {what}, scale {scale}', flush=True)
