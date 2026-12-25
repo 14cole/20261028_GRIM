@@ -2833,7 +2833,7 @@ class DatasetOpsMixin:
                     comment="Crop datasets to their common finite overlap",
                 )
             self.status.showMessage(
-                f"Overlap created {len(output_refs)} dataset(s)."
+                f"Overlap created {len(output_refs)} dataset(s).{_result_notes(zip(names, overlap_grids))}"
             )
 
         if self._start_background_callable(
