@@ -5,6 +5,7 @@ from dataclasses import dataclass
 import numpy as np
 
 from GRIM_Backend.datasets import periodic_azimuth
+from GRIM_Backend.plotting.spaced_ticks import SpacedLocator
 
 from . import common
 
@@ -693,6 +694,8 @@ def render(self) -> None:
         label=label_b, dataset=datasets[1][1],
     )
     top_ax.set_ylabel(self._display_axis_label(datasets))
+    for axes in (top_ax, residual_ax):
+        axes.yaxis.set_major_locator(SpacedLocator())
     self._update_legend_visibility()
 
     residual = left_values - right_values
@@ -722,6 +725,8 @@ def render(self) -> None:
         if phase_mode or self._plot_scale_is_linear() else "dB"
     )
     residual_ax.set_ylabel(f"Difference ({residual_unit})", fontsize=8)
+    self.plot_figure._grim_compare_axes = (top_ax, residual_ax)
+    residual_ax._grim_low = False  # low_plots.fit_labels
     axis_label = self._plot_axis_label(reference, sweep_axis)
     if sector_wraps and not show_all_azimuths:
         axis_label += " (continuous across seam)"

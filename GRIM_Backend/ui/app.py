@@ -7,7 +7,6 @@ import sys
 import tempfile
 import uuid
 
-from matplotlib.backends.backend_qtagg import FigureCanvasQTAgg as FigureCanvas
 from matplotlib.figure import Figure
 from PySide6.QtCore import Qt, QMimeData, QSettings, QThreadPool, QTimer
 from PySide6.QtGui import (
@@ -57,6 +56,7 @@ from GRIM_Backend.ui.widgets import (
     PlotSettingsPopup, initial_window_size,
 )
 from GRIM_Backend.ui.theme import build_qss
+from GRIM_Backend.ui.plot_view import PlotCanvas, PlotFrame, PlotScrollArea
 from GRIM_Backend.ui.plot_workspace import PlotWorkspaceMixin
 from GRIM_Backend.io.loaders import is_supported_path
 from GRIM_Backend.scripting.recorder import PythonScriptRecorder
@@ -1646,7 +1646,7 @@ class GrimCutWindow(PlotWorkspaceMixin, DatasetOpsMixin, PlotOpsMixin, QMainWind
         btn_plot_grid = QToolButton(text="Grid")
         btn_plot_text = QToolButton(text="Text")
 
-        plot_frame = QFrame()
+        plot_frame = PlotFrame()
         plot_frame.setFrameShape(QFrame.StyledPanel)
         plot_layout = QVBoxLayout(plot_frame)
         plot_layout.setContentsMargins(20, 20, 20, 20)
@@ -1654,8 +1654,8 @@ class GrimCutWindow(PlotWorkspaceMixin, DatasetOpsMixin, PlotOpsMixin, QMainWind
 
         palette = getattr(self, "application_palette", BLUE_PALETTE)
         plot_figure = Figure(facecolor=palette["panel_bg"])
-        plot_canvas = FigureCanvas(plot_figure)
-        plot_canvas.setMinimumSize(320, 240)
+        plot_canvas = PlotCanvas(plot_figure)
+        plot_canvas.setMinimumSize(320, 200)
         plot_canvas.setStyleSheet("background: transparent;")
         plot_ax = plot_figure.add_subplot(111)
         plot_ax.set_facecolor(palette["panel_bg"])
@@ -1824,8 +1824,9 @@ class GrimCutWindow(PlotWorkspaceMixin, DatasetOpsMixin, PlotOpsMixin, QMainWind
             for label, role in specs:
                 _make_plot_button(label, role)
         self._plot_controls_by_tab[tab_key] = plot_controls
-        self._plot_views[tab_key] = plot_frame
-        left_layout.addWidget(plot_frame, 1)
+        plot_view = PlotScrollArea(plot_frame)
+        self._plot_views[tab_key] = plot_view
+        left_layout.addWidget(plot_view, 1)
 
         context = PlotContext(
             isar_advanced=isar_advanced,

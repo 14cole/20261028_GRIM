@@ -4,11 +4,11 @@ from __future__ import annotations
 from PySide6.QtCore import QObject, Signal, Qt
 from PySide6.QtWidgets import QComboBox, QCheckBox, QLabel, QFrame, QHBoxLayout, QVBoxLayout, QSizePolicy, QToolButton, QAbstractSpinBox
 import numpy as np
-from matplotlib.ticker import MaxNLocator
 
 from GRIM_Backend.plotting.image_analysis import AXES, cuts
 from GRIM_Backend.plotting.modes.common import decimate_line
 from GRIM_Backend.plotting.image_grid import line_with_gaps
+from GRIM_Backend.plotting.spaced_ticks import SpacedLocator
 
 
 from GRIM_Backend.ui.no_wheel import NoWheelDoubleSpinBox
@@ -321,15 +321,15 @@ class LinkedImageCuts:
                 hcursor = image_ax.axhline(record.y[len(record.y)//2], color="white", linewidth=.7)
                 unit = " / ".join(sorted(units_by_axes[horizontal]))
                 horizontal.set_ylabel(unit, fontsize=8)
-                horizontal.yaxis.set_major_locator(MaxNLocator(3))
+                horizontal.yaxis.set_major_locator(SpacedLocator(3, None))
             if vertical is not None:
                 label = f"{index} ({record.value_unit})" if len(units_by_axes[vertical]) > 1 else str(index)
                 vline, = vertical.plot([], [], linewidth=1,label=label)
                 vcursor = image_ax.axvline(record.x[len(record.x)//2], color="white", linewidth=.7)
                 unit = " / ".join(sorted(units_by_axes[vertical]))
                 vertical.set_xlabel(unit, fontsize=8)
-                vertical.yaxis.set_major_locator(MaxNLocator(3))
-                vertical.xaxis.set_major_locator(MaxNLocator(3))
+                vertical.yaxis.set_major_locator(SpacedLocator(3, None))
+                vertical.xaxis.set_major_locator(SpacedLocator(3, None))
             self.artists.append((hline, vline, hcursor, vcursor))
         for legend_ax, count in records_by_axes.items():
             if count > 1:
