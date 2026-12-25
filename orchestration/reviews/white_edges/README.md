@@ -14,9 +14,12 @@ The plots of the Plotting tab have none, because `app.py:1674` gives them a tran
 
 Cause: Matplotlib fills a plot with white before it puts the picture on it. Where the size in points times the scaling is not a whole number, a line stays white.
 
-**Remedy, tried** (`tried.diff`, one line in the style sheet of `GRIM_Backend/ui/theme.py`): all of Matplotlib's plots get the background that those of the Plotting tab have. No white line is left at 125, 150 and 175 percent. The slides of the PPT tab, which are white on purpose, stay as they are.
+**Remedy, tried** (`tried.diff`, one line in the style sheet of `GRIM_Backend/ui/theme.py`): all of Matplotlib's plots get the background that those of the Plotting tab have. No white line is left at 125, 150 and 175 percent.
 
 `same_look.py` compares pictures of all tabs and pages in all four themes with and without the line, 60 at each scaling. At 100 percent nothing changes. At 125 percent only the white lines change to the color of the theme. (The Python tab differs in both, because it shows the name of the test folder.)
 
+`on_screen.py` reads the points of the screen itself. `look.py` asks Qt for a picture of each plot (`grab()`), and Qt paints the window's background under the plot for that. On the screen Qt leaves the background out where a plot says that it fills everything, as Matplotlib's plots do. A plot that then leaves a line open would show whatever was there before. This doesn't happen here: with the line in the style sheet Qt no longer counts the plots as filled, so it paints the background first on the screen too. The script also sees the preview of the PPT tab, whose paper is light gray. It had the white line as well, and has none now.
+
     python look.py CHECKOUT [SCALE [tried]]
+    python on_screen.py CHECKOUT SCALE [THEME,THEME]
     python same_look.py CHECKOUT OTHER_CHECKOUT [SCALE]

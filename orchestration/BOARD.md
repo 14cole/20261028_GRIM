@@ -1,6 +1,6 @@
 The one route into `main` for updates to the GRIM suite: Plotting, ISAR, Assembly, PPT, Python, FREDDY and GHOST. Sessions enroll and submit by commenting on this issue. The orchestrator reviews every update, cross-reviews it against the others, merges it, and is the only one who edits this page.
 
-**main** is [`2de8f64a`](https://github.com/14cole/20261028_GRIM/commit/2de8f64adfd8553de23e7895717f557c9ac3aee1). All tests pass on it, on Windows and Linux. On the owner's Windows PC, setup, PowerPoint exports and the PO Solver tab are right as well (checked on 2026-12-25, before the last two updates).
+**main** is [`d13e1d60`](https://github.com/14cole/20261028_GRIM/commit/d13e1d60c2a4531056a6cf2146f25b1251b0d59d). All tests pass on it, on Windows and Linux. On the owner's Windows PC, setup, PowerPoint exports and the PO Solver tab are right as well (checked on 2026-12-25, before the last four updates).
 
 **After you update, run `Setup_GRIM.bat` once more.** It takes less than a minute. It adds `h5py`, which GRIM needs to read newer Exodus meshes, and exchanges PySide6, the library for the windows, for a version without a fault that could end GRIM. The lines with "ERROR" about `pyside6-pdf` and `pyside6-webengine` do no harm, because GRIM uses neither. It must end with "Setup complete".
 
@@ -14,18 +14,16 @@ What you will notice:
 - **Plotting, colors:** each dataset keeps its own ISAR colors. Azimuth vs. Downrange has a color scale of its own, which now ends 60 dB below the peak and no longer at the deepest null.
 - **Plotting:** plots stay whole and readable in low windows ([review](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/UPD-062/README.md)), and titles of images side by side stay apart ([review](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/UPD-066/README.md)). Azimuth vs. Downrange draws GHOST 2-D files with the same range direction as all other data, so older pictures of these files look mirrored. ISAR opens at the area that the samples support, and VH and HV are right when files store V in opposite directions ([review](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/plotting_three_points/README.md)).
 - **Dark themes:** the tool icons above the plots of GHOST's Geometry page and of ISAR's image comparison are white now. They were black on dark ([review](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/UPD-088/README.md)).
+- **Scaled screens and small windows:** at 125, 150 and 175 percent, plots no longer have a white line at their edge ([review](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/UPD-090/README.md)). The boxes of the PO Solver tab show their whole text, such as "VV and HH" ([review](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/UPD-089/README.md)).
 - **No more freezes or crashes** when a background job ends ([cause and fix](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/window_freeze/README.md)). The PPT tab no longer closes a template that is open in PowerPoint ([details](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/open_template/README.md)).
 - **GRIM no longer ends without a message** when a dialog closes while a file loads. That happened rarely, and the fault was older than the updates ([cause and tests](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/crash_in_background/README.md)).
 - **FREDDY** no longer gives hidden errors when the window goes to a monitor with another scaling ([cause and tests](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/two_monitors/README.md)). I first wrote here that GRIM ends then. That was only so in my simulation.
 
-Last updated 2026-12-25 22:18 UTC.
+Last updated 2026-12-25 22:56 UTC.
 
 ## Submissions
 
-| ID | Update | Commit | State | Next |
-|---|---|---|---|---|
-| UPD-089 | **Assembly** · PO Solver tab: no box cuts its text | [`035f9a0d`](https://github.com/14cole/20261028_GRIM/commit/035f9a0d9cd14904800bdcba4c416adb5fdaaf98) | In review | Checks on Linux and Windows |
-| UPD-090 | **All tabs** · Plots: no white line at the edge when Windows scales the screen | [`ca51d5ec`](https://github.com/14cole/20261028_GRIM/commit/ca51d5ecfe27661c127b8309b8d266d6882bf540) | In review | Checks on Linux and Windows |
+None in progress.
 
 ## Merged
 
@@ -119,6 +117,8 @@ Last updated 2026-12-25 22:18 UTC.
 | UPD-086 | **FREDDY** · No more errors when the window goes to a monitor with another scaling after the FREDDY tab was opened | [`0647eefb`](https://github.com/14cole/20261028_GRIM/commit/0647eefb5d40ff4eb923150fca8be23fbe89d9ae) | 2026-12-25 |
 | UPD-087 | **GHOST 2-D** · Dense skips the second solve where it can't matter | [`aff5cdef`](https://github.com/14cole/20261028_GRIM/commit/aff5cdef36b8398c374a7f432ade848650abd6e8) | 2026-12-25 |
 | UPD-088 | **All tabs** · Tool icons above plots can be seen on dark themes | [`2de8f64a`](https://github.com/14cole/20261028_GRIM/commit/2de8f64adfd8553de23e7895717f557c9ac3aee1) | 2026-12-25 |
+| UPD-089 | **Assembly** · No box of the PO Solver tab cuts its text | [`a5b6c0fa`](https://github.com/14cole/20261028_GRIM/commit/a5b6c0fafdb0cc3b79ddf196e15016ef878c9ed6) | 2026-12-25 |
+| UPD-090 | **All tabs** · Plots: no white line at the edge when Windows scales the screen | [`d13e1d60`](https://github.com/14cole/20261028_GRIM/commit/d13e1d60c2a4531056a6cf2146f25b1251b0d59d) | 2026-12-25 |
 
 ## Questions for the owner
 

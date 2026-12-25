@@ -46,7 +46,7 @@ def settle():
 
 def points(widget):
     picture = widget.grab().toImage().convertToFormat(QtGui.QImage.Format.Format_RGB888)
-    return np.frombuffer(picture.constBits(), np.uint8).reshape(picture.height(), -1)[:, :3 * picture.width()].reshape(picture.height(), picture.width(), 3)
+    return np.frombuffer(picture.constBits(), np.uint8).reshape(picture.height(), -1)[:, :3 * picture.width()].reshape(picture.height(), picture.width(), 3).copy()     # Qt frees the picture
 
 
 def edges():
