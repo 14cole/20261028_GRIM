@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Merge approved updates into main, one merge commit each, pushed together.
+"""Merge approved updates into main, one merge commit each (or one for all that a commit brings along), pushed together.
 
     python merge.py UPD-002,UPD-003 TESTED_TREE          prepare and show the result
     python merge.py UPD-002,UPD-003 TESTED_TREE --push   then push it and record it on the board
@@ -44,20 +44,29 @@ def main(names, tested, push):
         folder = pathlib.Path(parent) / 'main'
         git(top, 'worktree', 'add', '--detach', str(folder), before)
         try:
-            for update in updates:
+            waiting = list(updates)
+            while waiting:
+                update = waiting[0]
                 git(folder, 'merge-base', '--is-ancestor', update['sha'], f"origin/{update['branch']}")
                 sha = update['sha']
+                # The other updates that this commit brings along share its merge commit.
+                along = [other for other in waiting if other is update or not (update.get('alone') or other.get('alone')) and not
+                         subprocess.run(['git', '-C', str(folder), 'merge-base', '--is-ancestor', other['sha'], sha]).returncode]
                 if update.get('alone'):
                     here = git(folder, 'rev-parse', 'HEAD')
                     git(folder, 'cherry-pick', '-x', sha)
                     sha = git(folder, 'rev-parse', 'HEAD')
                     git(folder, 'reset', '--quiet', '--hard', here)
-                title = re.sub(r'^\d+ of \d+: ', '', update['title'])
-                git(folder, 'merge', '--quiet', '--no-ff', '-m', f"Merge {update['id']}, {update['area']}: {title}\n\n"
-                    f"Reviewed on the integration board, #{state['issue']}.\n\n{TRAILERS}", sha)
-                update['merge'] = git(folder, 'rev-parse', 'HEAD')
+                titles = [re.sub(r'^(Assembly, )?\d+ of \d+: |^Assembly: ', '', one['title']) for one in along]
+                what = titles[0] if len(along) == 1 else f"{len(along)} updates that share a branch"
+                listed = ''.join(f"- {one['id']}: {title}\n" for one, title in zip(along, titles)) if len(along) > 1 else ''
+                git(folder, 'merge', '--quiet', '--no-ff', '-m', f"Merge {', '.join(one['id'] for one in along)}, {update['area']}: {what}\n\n"
+                    f"{listed}{chr(10) if listed else ''}Reviewed on the integration board, #{state['issue']}.\n\n{TRAILERS}", sha)
+                for one in along:
+                    one['merge'] = git(folder, 'rev-parse', 'HEAD')
+                    waiting.remove(one)
             tree = git(folder, 'rev-parse', 'HEAD^{tree}')
-            print(git(folder, '--no-pager', 'log', '--first-parent', '--format=%h %s', f'{before}..HEAD'))
+            print(git(folder, '--no-pager', 'log', '--first-parent', '--format=%h %B', f'{before}..HEAD'))
             print(git(folder, '--no-pager', 'diff', '--shortstat', before, 'HEAD'))
             if tree != tested:
                 raise SystemExit(f'the result is tree {tree}, but {tested} was tested')

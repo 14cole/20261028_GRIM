@@ -2,10 +2,12 @@
 
 | | What | Result |
 |---|---|---|
-| UPD-042 | A wing that the body mesh already holds no longer hides itself. Seams and gaps no longer fade toward edge-on unless asked to | Right in the main. Two points to correct |
-| UPD-043 | Estimate from mesh: a body response from the mesh alone | Level, phase and polarization are right. Two points to correct |
+| UPD-042 | A wing that the body mesh already holds no longer hides itself. Seams and gaps no longer fade toward edge-on unless asked to | Right. Two points of the first version are corrected |
+| UPD-043 | Estimate from mesh: a body response from the mesh alone | Level, phase and polarization are right. Two points of the first version are corrected |
 
 The owner agreed to both, the changed fade included. The updates share a branch, so they are merged together.
+Everything below is settled since `2446c8b8`, and all checks here are right on Windows and Linux with the final version `8fbfae0c`. The rest of this page describes the first version.
+
 Tested on `3683bb7d` with `main` and UPD-039 to 041 and 044: every test passes on Linux and Windows, and nothing else in the suite changed.
 
 ## What holds
@@ -25,7 +27,7 @@ Checked with solutions of my own, not with GRIM's:
 - Vehicles saved by versions 5 to 9 keep their result when they are opened, built, saved again and run unattended.
 - 110,000 triangles: 1.5 s for 40 looks, 240 MB.
 
-## To correct before merging
+## What had to be corrected before merging
 
 The first three have a tried remedy in `tried_fixes.diff`. It applies to `0d5cb722`, the commit of UPD-045 on the same branch, where all four points are unchanged. On that commit the assembly tests pass with it, and on `3683bb7d` every test does.
 Each point has a check that takes 10 to 50 seconds and ends with `ALL RIGHT` or the number of wrong cases.

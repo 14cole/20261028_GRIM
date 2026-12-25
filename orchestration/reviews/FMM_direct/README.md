@@ -1,6 +1,6 @@
 # Review of the FMM study's `direct` version
 
-A study, not a submission for `main`. The owner decides whether it goes further. Their criterion of 2026-12-24: the FMM becomes the method of choice if it is **both faster and leaner in memory**.
+A study, not a submission for `main`. The owner decides whether it goes further. The question here: is the FMM **both faster and leaner in memory** than the methods GHOST has today?
 
 **Result: on large bodies it is both, and I found no wrong field.** On bodies below about 4,500 unknowns nothing changes, because GHOST's Dense solver stays the choice there. Reviewed: `ee910751`, and `fd109791` for the Automatic mode, cards and varying impedances. All bodies are my own; none comes from the study.
 

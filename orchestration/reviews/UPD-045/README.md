@@ -1,9 +1,7 @@
 # UPD-045: the body estimate also counts what bounces between surfaces
 
-**Right in the main, and a clear gain.** Against a full-wave solver that shares nothing with GRIM, the level into corners comes from up to 23 dB too low to within about 3 dB. Three faults need a correction first, all with a tried remedy in [`tried_fixes.diff`](tried_fixes.diff). The guide needs four sentences more.
-
-**After the revision `2446c8b8`** (sent before this review arrived): the shallow ridges are right now, and so are sheets with the same triangles on both sides. Still open are sheets with other triangles on the back, the double foci and Cancel. [`../UPD-053/tried_fixes.diff`](../UPD-053/tried_fixes.diff) has the remedies for the newest
-commit `e429884f`; with it `bounce_cases.py CHECKOUT dish,sheets,ridge,cancel` ends with ALL RIGHT.
+**Right in the main, and a clear gain.** Against a full-wave solver that shares nothing with GRIM, the level into corners comes from up to 23 dB too low to within about 3 dB. Three faults of the first version (`0d5cb722`) are corrected in `2446c8b8` and `fa25590a`, and the guide now names the limits: `bounce_cases.py` is right for dishes, sheets, ridges and Cancel on Windows and Linux, and the table below is unchanged. The session's tolerance for sheets, 1e-6 of the body size, is better than the one in my
+[`tried_fixes.diff`](tried_fixes.diff), because STL files round their coordinates.
 
 ## Against a full-wave solution
 
@@ -19,7 +17,7 @@ commit `e429884f`; with it `bounce_cases.py CHECKOUT dish,sheets,ridge,cancel` e
 
 Over all looks it is at most 4 dB off, and the phases fit.
 
-## To correct
+## What had to be corrected (settled)
 
 An independent reviewer read and tested the update without knowing my results. I checked each of their findings with cases of my own, `bounce_cases.py CHECKOUT [CASE,CASE]`:
 
@@ -31,7 +29,7 @@ An independent reviewer read and tested the update without knowing my results. I
 
 With the patch all three are right, every other drawing that was tried gives the same numbers to the last digit, the table above stays, and the 3 test files of this area pass.
 
-## For the guide
+## For the guide (now in it)
 
 - **Ducts** (`ducts`, exact solution of round bodies): "up to about 5 dB" for a hollow tail holds when it is about as deep as wide. At 2.5 widths deep and 45 to 75 degrees off its axis the estimate is 9 to 10 dB low, at 3 to 5 widths 4 to 13 dB. Thirty bounces instead of six halve that.
 - **Shallow ridges between flat faces** (`ridge`): faces that meet at less than 30 degrees are taken for curved skin. A corner with a ridge of 20 degrees in one plate reads 1.8 dB low with 2 triangles a face and is right with 512. The message to export with a finer tolerance can't help there, since flat faces

@@ -31,7 +31,7 @@ BODIES = {
     'frustum': ([(0, 2), (.8, 2), (2, -2), (0, -2)], (0, 180)),
     'chamfered cylinder': ([(0, 2.5), (1, 2.5), (1.6, 1.9), (1.6, -1.9), (1, -2.5), (0, -2.5)], (0, 180)),
     'double cone': ([(0, 3), (1.5, 0), (0, -2.2)], (30, 150)),
-    'disc, tilted rim': ([(0, .4), (2.2, .4), (2.6, -.1), (0, -.1)], (0, 180)),
+    'tilted-rim disc': ([(0, .4), (2.2, .4), (2.6, -.1), (0, -.1)], (0, 180)),
 }
 
 
@@ -75,7 +75,10 @@ def one(job):
         guess = np.abs(MeshBody(MeshShape(mesh(profile))).fields(looks, [F], workers=1, **options)[:, 0, :2].T)
     except Exception as error:
         return name, ohm, None, f'{type(error).__name__}: {error}', time.time() - started
-    return name, ohm, guess, exact(profile, OHM[ohm]), time.time() - started
+    try:
+        return name, ohm, guess, exact(profile, OHM[ohm]), time.time() - started
+    except ValueError as error:                     # a limit of the exact solver, which says nothing about the estimate
+        return name, ohm, guess, f'the exact solver stops: {error}', time.time() - started
 
 
 if __name__ == '__main__':
@@ -88,6 +91,9 @@ if __name__ == '__main__':
             if guess is None:
                 wrong += 1
                 print(f'LOOK {name:19s} {ohm:9s} NO RESULT, {truth}', flush=True)
+                continue
+            if isinstance(truth, str):
+                print(f'     {name:19s} {ohm:9s} not compared, {truth[:110]}', flush=True)
                 continue
             if ohm == 'metal':
                 metal[name] = truth
