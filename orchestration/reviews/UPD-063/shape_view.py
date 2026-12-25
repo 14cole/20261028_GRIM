@@ -3,8 +3,9 @@
     shape_view.py CHECKOUT [HOW MANY VIEWS [PICTURE]]
 
 Bodies whose blocks all have a material, and so a color, of their own: a box of 12 triangles, the same finely meshed, and an aircraft with nose,
-body, wings and fins. For views by lot every fourth pixel is compared with the block that lies in front there, found with a depth buffer. A click
-is tried at the same places. A few pixels along the borders of blocks may differ. About a minute.
+body, wings and fins. Then a box and a round body with a coating on an area that is a mesh of its own. For views by lot every fourth pixel is
+compared with the part that lies in front there, found with a depth buffer. A click on a block is tried at the same places. A few pixels along the
+borders may differ. About a minute.
 """
 import os
 import sys
@@ -19,7 +20,9 @@ import numpy as np
 from matplotlib.colors import to_rgb
 from PySide6.QtWidgets import QApplication
 from GRIM_Backend.assembly.scene_picking import on_screen
+from GRIM_Backend.po import workspace
 from GRIM_Backend.po.workspace import PoSolverWorkspace
+from tests.test_assembly_features import write_stl
 from tests.test_assembly_surface_files import write_exodus
 
 views, picture = int(sys.argv[2]) if len(sys.argv) > 2 else 12, sys.argv[3] if len(sys.argv) > 3 else ''
@@ -56,25 +59,44 @@ BODIES = {
     'aircraft': {'nose': turned([(0, 2.4), (.12, 2.1), (.22, 1.7), (.28, 1.2)]), 'body': turned([(.28, 1.2)] + [(.28, y) for y in np.linspace(1., -1.8, 15)]), 'base': turned([(.28, -1.8), (0, -1.8)]),
                  'right wing': fine(box((1.6, .8, .06), (1.05, -.2, 0)), 3), 'left wing': fine(box((1.6, .8, .06), (-1.05, -.2, 0)), 3), 'fin': fine(box((.05, .6, .7), (0, -1.4, .6)), 3)},
 }
+hull = turned([(0, 2.4), (.12, 2.1), (.22, 1.7), (.28, 1.2)] + [(.28, y) for y in np.linspace(1., -1.8, 15)] + [(0, -1.8)])
+below = hull[:, :, 2].max(axis=1) < 1e-9
+AREAS = {                                                           # bare metal first, then the coated area
+    'box with a coating on its bottom': {'metal': split(np.concatenate(sides[1:]), 2), 'coated': split(sides[0], 2)},
+    'box with a coating on one side': {'metal': split(np.concatenate(sides[:3] + sides[4:]), 2), 'coated': split(sides[3], 2)},
+    'round body with a coating on its lower half': {'metal': hull[~below], 'coated': hull[below]},
+}
 wrong = 0
-for name, blocks in BODIES.items():
+for name, blocks in {**BODIES, **AREAS}.items():
     page = PoSolverWorkspace()
     page.resize(1500, 850)
     page.show()
-    nodes = np.concatenate(list(blocks.values())).reshape(-1, 3)
-    start, cells = 0, []
-    for number, t in enumerate(blocks.values(), 1):
-        cells.append((number, 'TRI3', start + np.arange(3 * len(t)).reshape(-1, 3))); start += 3 * len(t)
     path = folder / f'{name.replace(" ", "_").replace(",", "")}.exo'
-    write_exodus(path, nodes, cells, names=list(blocks))
     page.units.setCurrentIndex(page.units.findData('meters'))
+    if name in BODIES:
+        nodes = np.concatenate(list(blocks.values())).reshape(-1, 3)
+        start, cells = 0, []
+        for number, t in enumerate(blocks.values(), 1):
+            cells.append((number, 'TRI3', start + np.arange(3 * len(t)).reshape(-1, 3))); start += 3 * len(t)
+        write_exodus(path, nodes, cells, names=list(blocks))
+    else:
+        path, area = path.with_suffix('.stl'), path.with_suffix('.area.stl')
+        write_stl(path, np.concatenate(list(blocks.values()))); write_stl(area, blocks['coated'])
+        (folder / 'coat.csv').write_text('frequency_hz,resistance_ohm,reactance_ohm\n1e9,120,90\n10e9,150,60\n')
+        page.coating.set_path(str(folder / 'coat.csv')); page.coated_area.set_path(str(area))
     page.mesh.set_path(str(path)); page.mesh.editing_finished.emit()
     end = time.monotonic() + 30
     while time.monotonic() < end and (page._look.isActive() or page._survey is None or page._survey.blocks is None):
         app.processEvents(); time.sleep(.005)
-    page.blocks.use({block: str(folder / f'{block}.csv') for block in blocks})
-    page._materials_changed()
-    canvas, colors = page.canvas, page.blocks.colors()
+    canvas = page.canvas
+    if name in BODIES:
+        page.blocks.use({block: str(folder / f'{block}.csv') for block in blocks})
+        page._materials_changed()
+        colors = page.blocks.colors()
+    else:
+        while time.monotonic() < end and (page._area_survey is None or page._area_survey.share is None):
+            app.processEvents(); time.sleep(.005)
+        colors = {'metal': workspace._METAL_COLOR, 'coated': workspace._COLORS[0]}
     base = np.array([np.array(to_rgb(colors[b])) / np.linalg.norm(to_rgb(colors[b])) for b in blocks])
     bad, clicks, tried = [], 0, 0
     for view in range(views):
@@ -84,7 +106,7 @@ for name, blocks in BODIES.items():
         canvas.draw(); app.processEvents()
         pixels = np.asarray(canvas.buffer_rgba())[::-1, :, :3].astype(float) / 255
         if view == 0 and picture:
-            canvas.grab().save(picture.replace('.png', f'_{list(BODIES).index(name)}.png'))
+            canvas.grab().save(picture.replace('.png', f'_{[*BODIES, *AREAS].index(name)}.png'))
         depth, front = np.full((pixels.shape[0] // 4 + 1, pixels.shape[1] // 4 + 1), np.inf), np.full((pixels.shape[0] // 4 + 1, pixels.shape[1] // 4 + 1), -1)
         for number, t in enumerate(blocks.values()):
             corner = on_screen(canvas.axes, t).reshape(-1, 3, 3)
@@ -107,14 +129,14 @@ for name, blocks in BODIES.items():
         seen = np.argmax(drawn / np.maximum(np.linalg.norm(drawn, axis=1), 1e-9)[:, None] @ base.T, axis=1)
         truth = front[on[:, 0], on[:, 1]]
         bad.append(np.mean(seen != truth))
-        for y, x in on[rng.integers(len(on), size=3)]:
+        for y, x in on[rng.integers(len(on), size=3 if name in BODIES else 0)]:
             page.blocks.clearSelection()
             page._choose_block_at(4. * x, 4. * y)
             tried += 1
             clicks += page.blocks.currentRow() == front[y, x]
     good = np.mean(bad) < .04 and max(bad) < .1
     wrong += not good
-    print(f"{'right' if good else 'WRONG'} {name}: another block than the one in front on {100 * np.mean(bad):.1f} % of the body's pixels, {100 * max(bad):.0f} % at worst, "
-          f"{100 * bad[0]:.0f} % in the first view; a click finds the block in front {clicks} of {tried} times", flush=True)
+    print(f"{'right' if good else 'WRONG'} {name}: another {'block' if tried else 'skin'} than the one in front on {100 * np.mean(bad):.1f} % of the body's pixels, {100 * max(bad):.0f} % at worst, "
+          f"{100 * bad[0]:.0f} % in the first view" + (f"; a click finds the block in front {clicks} of {tried} times" if tried else ""), flush=True)
     page.close()
 print('ALL RIGHT' if not wrong else f'{wrong} WRONG')
