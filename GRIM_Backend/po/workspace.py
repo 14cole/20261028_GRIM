@@ -17,32 +17,33 @@ from matplotlib.backends.backend_qtagg import FigureCanvasQTAgg
 from matplotlib.figure import Figure
 from matplotlib.ticker import MaxNLocator
 from PySide6.QtCore import QEvent, Qt, QThread, QTimer, Signal, Slot
-from PySide6.QtGui import QColor, QIcon, QPixmap
 from PySide6.QtWidgets import (
-    QAbstractItemView, QCheckBox, QFileDialog, QFormLayout, QGroupBox, QHBoxLayout, QHeaderView,
-    QLabel, QLineEdit, QMessageBox, QProgressBar, QPushButton, QScrollArea, QSplitter,
-    QTableWidget, QTableWidgetItem, QTabWidget, QVBoxLayout, QWidget,
+    QCheckBox, QFileDialog, QFormLayout, QGroupBox, QHBoxLayout, QLabel, QMessageBox,
+    QProgressBar, QPushButton, QScrollArea, QSplitter, QTabWidget, QVBoxLayout, QWidget,
 )
 
 from GRIM_Backend.assembly.model import (
     MESH_ESTIMATE_KEY, SURFACE_MESH_FILTER, UNIT_ABBREVIATIONS, UNIT_CHOICES, UNIT_SCALE_M,
-    format_study_samples, mesh_estimate_record, parse_study_samples,
+    mesh_estimate_record,
 )
 from GRIM_Backend.assembly.panel import _OperationWorker, _PathPicker
 from GRIM_Backend.assembly.scene_picking import on_screen, surface_depth
 from GRIM_Backend.assembly.workspace import AssemblySceneCanvas
 from GRIM_Backend.integrations.ghost import load_ghost_module
+from GRIM_Backend.po.entries import METAL_COLOR, MaterialList, SamplesEntry
 from GRIM_Backend.ui.no_wheel import NoWheelComboBox
 from GRIM_Backend.ui.palette import APPLICATION_PALETTES, DEFAULT_APPLICATION_PALETTE
 
 _SHOWN = 20_000         # triangles of a mesh in the 3-D view, about
-_METAL_COLOR = "#94a3b8"
-_COLORS = ("#e24d8b", "#d28e05", "#0aac23", "#9887ef", "#338ced", "#e76624", "#00a888", "#eb6263")
 _WARNING, _ERROR = "color: #d97706;", "color: #d65a4a;"
 
-AXES = (("frequencies_ghz", "Frequencies (GHz):", "frequencies"),
-        ("azimuths_deg", "Azimuths (deg):", "azimuths"),
-        ("elevations_deg", "Elevations (deg):", "elevations"))
+# Setting of the solver, axis of a response file, name, label, what is entered at first (as on
+# the GHOST tab), and a full turn.
+AXES = (("frequencies_ghz", "frequencies", "Frequencies", "Frequency (GHz)", range(1, 11), 0.0),
+        ("azimuths_deg", "azimuths", "Azimuths", "Azimuth (\u00b0)", range(360), 360.0),
+        ("elevations_deg", "elevations", "Elevations", "Elevation (\u00b0)", (0,), 0.0))
+# The line for the skin of a mesh without blocks, or of its coated part, and that of the rest.
+_BODY, _REST = "", "rest"
 
 
 def suggested_output(mesh):
@@ -180,109 +181,6 @@ class AreaSurvey(_Survey):
         self.share, self.square_meters, self.warnings = load_ghost_module(
             "ghost_backend.assembly.mesh_estimate").coated_share(
                 mesh, area, units, cancel_check=self._stop.is_set)
-
-
-class BlockMaterials(QTableWidget):
-    """A row for each block of the mesh: metal, or the file of its coating."""
-
-    chosen = Signal(str)                    # the block whose row was clicked
-    _METAL, _BROWSE = "Metal (PEC)", "Material file\u2026"
-    _ROWS_SHOWN = 8
-
-    def __init__(self, changed, parent=None):
-        super().__init__(0, 3, parent)
-        self.setHorizontalHeaderLabels(["Block", "Skin", "Material"])
-        header = self.horizontalHeader()
-        header.setSectionResizeMode(0, QHeaderView.ResizeMode.Stretch)
-        header.setSectionResizeMode(1, QHeaderView.ResizeMode.ResizeToContents)
-        header.setSectionResizeMode(2, QHeaderView.ResizeMode.Stretch)
-        self.verticalHeader().hide()
-        self.setSelectionBehavior(QAbstractItemView.SelectionBehavior.SelectRows)
-        self.setSelectionMode(QAbstractItemView.SelectionMode.SingleSelection)
-        self.setEditTriggers(QAbstractItemView.EditTrigger.NoEditTriggers)
-        self.itemSelectionChanged.connect(lambda: self.chosen.emit(
-            self._name(self.currentRow()) if self.selectedItems() else ""))
-        self.files, self._changed = {}, changed     # {block: file, or an empty text for metal}
-        self._choices, self._folder = [], ""
-
-    def show_blocks(self, shares):
-        """List these blocks; one that was there before keeps its material."""
-        if list(shares) == [self._name(row) for row in range(self.rowCount())]:
-            return
-        self._choices = []
-        self.setRowCount(len(shares))
-        for row, (name, share) in enumerate(shares.items()):
-            self.setItem(row, 0, QTableWidgetItem(name))
-            self.item(row, 0).setToolTip(name)
-            self.setItem(row, 1, QTableWidgetItem(
-                f"{100.0 * share:.3g}%" if share >= 0.001 else "under 0.1%"))
-            choice = NoWheelComboBox(self)
-            choice.setSizeAdjustPolicy(choice.SizeAdjustPolicy.AdjustToMinimumContentsLengthWithIcon)
-            choice.setAccessibleName(f"Material of block {name}")
-            choice.activated.connect(lambda _index, row=row: self._chosen(row))
-            self._choices.append(choice)
-            self.setCellWidget(row, 2, choice)
-        self._refresh()
-        self.resizeRowsToContents()
-        shown = min(len(shares), self._ROWS_SHOWN)
-        self.setFixedHeight(
-            self.horizontalHeader().sizeHint().height() + 2 * self.frameWidth()
-            + sum(self.rowHeight(row) for row in range(shown)))
-
-    def use(self, files):
-        """Take these materials, {block: file or an empty text for metal}, for what is listed."""
-        self.files = dict(files)
-        self._refresh()
-
-    def _name(self, row):
-        return self.item(row, 0).text()
-
-    def _refresh(self):
-        """Offer the files in use to every block, so a second one needs no search."""
-        files = list(dict.fromkeys(file for file in self.files.values() if file))
-        for row, choice in enumerate(self._choices):
-            choice.clear()
-            choice.addItem(self._METAL, "")
-            for file in files:
-                choice.addItem(Path(file).name, file)
-                choice.setItemData(choice.count() - 1, file, Qt.ItemDataRole.ToolTipRole)
-            choice.addItem(self._BROWSE, None)
-            choice.setCurrentIndex(choice.findData(self.files.get(self._name(row), "")))
-            choice.setToolTip(self.files.get(self._name(row), "") or "Bare metal")
-        colors = self.colors()
-        for row in range(self.rowCount()):
-            swatch = QPixmap(12, 12)
-            swatch.fill(QColor(colors[self._name(row)]))
-            icon = QIcon(swatch)
-            for mode in (QIcon.Mode.Disabled, QIcon.Mode.Selected):
-                icon.addPixmap(swatch, mode)        # the same color as in the view, not faded
-            self.item(row, 0).setIcon(icon)
-
-    def _chosen(self, row):
-        name, file = self._name(row), self._choices[row].currentData()
-        if file is None:
-            file, _kind = QFileDialog.getOpenFileName(
-                self, f"Choose the material of block {name}", self._folder,
-                "Surface impedance (*.csv);;All files (*)")
-            if not file:                    # canceled: the row shows what it had
-                self._refresh()
-                return
-            self._folder = str(Path(file).parent)
-        self.files[name] = file
-        self._refresh()
-        self._changed()
-
-    def materials(self):
-        """{block: file, or None for metal} of the blocks that are listed."""
-        return {name: self.files.get(name) or None
-                for name in (self._name(row) for row in range(self.rowCount()))}
-
-    def colors(self):
-        """The color of each block, here and in the 3-D view: one for each material."""
-        materials = self.materials()
-        files = list(dict.fromkeys(file for file in materials.values() if file))
-        return {name: _COLORS[files.index(file) % len(_COLORS)] if file else _METAL_COLOR
-                for name, file in materials.items()}
 
 
 class ResultPlot(QWidget):
@@ -433,8 +331,7 @@ def result_record(path):
     try:
         with np.load(path, allow_pickle=False) as payload:
             record = mesh_estimate_record(payload[MESH_ESTIMATE_KEY]) or {}
-            axes = {key: format_study_samples(tuple(np.asarray(payload[name], float)))
-                    for key, _label, name in AXES}
+            axes = {key: np.asarray(payload[axis], float) for key, axis, *_ in AXES}
     except (OSError, ValueError, KeyError, zipfile.BadZipFile):
         record = {}
     if not record.get("mesh_sha256"):       # a sum of results has none
@@ -472,11 +369,11 @@ class PoSolverWorkspace(QWidget):
 
         self._suggested = ""
         self.mesh.editing_finished.connect(self._mesh_changed)
-        self.coated_area.editing_finished.connect(self._look_at_files)
-        self.coating.edit.textChanged.connect(self._look_at_files)
-        for field in self._entries.findChildren(QLineEdit):
-            field.textChanged.connect(self.error.hide)
-            field.textChanged.connect(self._advise)
+        self.materials.changed.connect(self._materials_changed)
+        for signal in (self.mesh.edit.textChanged, self.output.edit.textChanged,
+                       *(entry.changed for entry in self.axes.values())):
+            signal.connect(self.error.hide)
+            signal.connect(self._advise)
         self.units.currentIndexChanged.connect(self.error.hide)
         self.units.currentIndexChanged.connect(self._look_at_files)
         # The save window has asked about replacing the file that it returns.
@@ -516,9 +413,9 @@ class PoSolverWorkspace(QWidget):
         self.mesh_hint = self._hint("")
         body.addRow("", self.mesh_hint)
         self.units = NoWheelComboBox(self)
-        self.units.addItem("Choose\u2026", "")
         for label, value in UNIT_CHOICES:
             self.units.addItem(label, value)
+        self.units.setToolTip("Mesh files do not say their units. Compare the size above.")
         body.addRow("Mesh units:", self.units)
         self.flip_normals = QCheckBox("Flip mesh normals", self)
         self.flip_normals.setToolTip(
@@ -526,51 +423,46 @@ class PoSolverWorkspace(QWidget):
         body.addRow("", self.flip_normals)
 
         skin = self._group("2. Material", column)
-        self.coating = _PathPicker(
-            caption="Choose the coating's surface impedance",
-            file_filter="Surface impedance (*.csv);;All files (*)", parent=self)
-        self.coating.edit.setPlaceholderText("Blank: bare metal")
-        self.coating.setToolTip(
-            "Frequency, resistance and reactance of the coating's outer side, with metal behind "
-            "it. FREDDY writes this file for a material stack, and GHOST reads the same one.")
-        skin.addRow("Coating:", self.coating)
-        self.coating_hint = self._hint(
-            "The IBC file that FREDDY exports for the coating on metal. The mesh is its outer "
-            "side.")
-        skin.addRow("", self.coating_hint)
-        self.coated_area = _PathPicker(
-            caption="Choose a mesh of the coated skin", file_filter=SURFACE_MESH_FILTER, parent=self)
-        self.coated_area.edit.setPlaceholderText("Blank: the whole body")
-        self.coated_area.setToolTip(
-            "The skin that the coating covers, cut from the same CAD model as the body's mesh. "
-            "The rest is bare metal. A closed solid of the coated part works too.")
-        skin.addRow("Coated area:", self.coated_area)
+        self.materials = MaterialList(self)
+        self.materials.chosen.connect(self._mark_line)
+        skin.addRow(self.materials)
+        self.area = ""                          # the mesh of a coated part, or an empty text
         self.area_hint = self._hint("")
-        skin.addRow("", self.area_hint)
-        self.blocks = BlockMaterials(self._materials_changed, self)
-        self.blocks.chosen.connect(self._mark_block)
-        skin.addRow(self.blocks)
-        self.blocks_hint = self._hint(
-            "Bare metal, or the IBC file that FREDDY exports for the material on metal. The "
-            "mesh is its outer side.")
-        skin.addRow(self.blocks_hint)
+        skin.addRow(self.area_hint)
+        self.part_button, self.whole_button = QPushButton(self), QPushButton("Coat the whole body", self)
+        self.part_button.setToolTip(
+            "Choose a mesh of that part of the skin alone, cut from the same CAD model and exported "
+            "in the same units at the same place. The rest stays bare metal.")
+        self.part_button.clicked.connect(self._choose_part)
+        self.whole_button.clicked.connect(lambda: self.set_area(""))
+        self._part_row = QWidget(self)
+        row = QHBoxLayout(self._part_row)
+        row.setContentsMargins(0, 0, 0, 0)
+        for button in (self.part_button, self.whole_button):
+            row.addWidget(button)
+        row.addStretch(1)
+        skin.addRow(self._part_row)
+        skin.addRow(self._hint(
+            "A material file is the IBC file that FREDDY exports for a coating on metal. The mesh "
+            "is its outer side."))
 
         looks = self._group("3. Radar looks", column)
         self.axes = {}
-        for (key, label, _name), text in zip(AXES, ("", "0:359:1", "0")):
-            self.axes[key] = QLineEdit(text, self)
-            looks.addRow(label, self.axes[key])
+        for key, _axis, name, label, samples, turn in AXES:
+            entry = self.axes[key] = SamplesEntry(name, samples, turn, self)
+            looks.addRow(label, entry.mode)
+            looks.addRow(entry)
             if key == "azimuths_deg":
                 self.advice = self._hint("")
                 self.use_step = QPushButton(self)
-                self.use_step.clicked.connect(self._use_advised_step)
+                self.use_step.setToolTip("Enters this step. Start and stop stay as they are.")
+                self.use_step.clicked.connect(
+                    lambda: self.axes["azimuths_deg"].set_step(float(self.use_step.property("step"))))
                 row = QHBoxLayout()
                 row.addWidget(self.advice, 1)
                 row.addWidget(self.use_step, 0, Qt.AlignmentFlag.AlignTop)
-                looks.addRow("", row)
-        self.axes["frequencies_ghz"].setPlaceholderText("For example 3, 6, 10 or 2:18:1")
-        looks.addRow("", self._hint(
-            "A list (1, 2, 3) or start:stop:step. Azimuth 0 is the nose, 90 the left side."))
+                looks.addRow(row)
+        looks.addRow(self._hint("Azimuth 0 is the nose, 90 the left side."))
 
         file = self._group("4. Result file", column)
         self.output = _PathPicker(caption="Save the result", save=True, parent=self,
@@ -701,19 +593,18 @@ class PoSolverWorkspace(QWidget):
         if not self.isVisible() or self.job_is_running():
             return
         units = self.units.currentData()
-        self._survey = self._surveyed(self._survey, MeshSurvey, self.mesh)
+        self._survey = self._surveyed(self._survey, MeshSurvey, self.mesh.path())
         self._area_survey = self._surveyed(
-            self._area_survey, AreaSurvey, self.mesh, self.coated_area, extra=(units,),
-            wanted=bool(units and self.coating.path()))
+            self._area_survey, AreaSurvey, self.mesh.path(), self.area, extra=(units,),
+            wanted=not self._has_blocks())
         self._look.start()
         self._advise()
 
     @staticmethod
-    def _surveyed(survey, kind, *pickers, extra=(), wanted=True):
+    def _surveyed(survey, kind, *paths, extra=(), wanted=True):
         """The survey of these files: the one there is, or a new one if all of them exist."""
-        files = [Path(picker.path()).expanduser() for picker in pickers]
-        wanted = wanted and all(picker.path() for picker in pickers) and all(
-            file.is_file() for file in files)
+        files = [Path(path).expanduser() for path in paths]
+        wanted = wanted and all(paths) and all(file.is_file() for file in files)
         wanted = (*map(str, files), *extra) if wanted else ()
         if survey is not None and not (wanted and survey.is_of(*wanted)):
             survey.stop()
@@ -723,7 +614,7 @@ class PoSolverWorkspace(QWidget):
     def _entered(self, key):
         """The samples of an entry; none while they cannot be read."""
         try:
-            return parse_study_samples(self.axes[key].text()) or ()
+            return self.axes[key].samples()
         except ValueError:
             return ()
 
@@ -749,10 +640,10 @@ class PoSolverWorkspace(QWidget):
             said, wrong = "The mesh cannot be used. " + survey.problem.replace(
                 str(Path(self.mesh.path()).expanduser()), Path(self.mesh.path()).name), True
         elif survey is not None and survey.blocks is not None:
-            unit = UNIT_ABBREVIATIONS.get(self.units.currentData(), "units of the mesh")
-            said = (f"{survey.count:,} triangles, "
-                    + " \u00d7 ".join(f"{size:,.0f}" if size >= 1000.0 else f"{size:.3g}"
-                                   for size in survey.size) + f" {unit} (width, length, height).")
+            said = (" \u00d7 ".join(f"{size:,.0f}" if size >= 1000.0 else f"{size:.3g}"
+                                   for size in survey.size)
+                    + f" {UNIT_ABBREVIATIONS[self.units.currentData()]} (width, length, height), "
+                    f"{survey.count:,} triangles.")
             if survey.open_parts:
                 said += " It has holes. A closed mesh is safer."
                 wrong = True
@@ -771,21 +662,22 @@ class PoSolverWorkspace(QWidget):
         said, step, coarse, takes = "", 0.0, False, ""
         frequencies, azimuths = self._entered("frequencies_ghz"), self._entered("azimuths_deg")
         elevations = self._entered("elevations_deg")
-        if (survey is not None and survey.width and self.units.currentData()
-                and frequencies and frequencies[0] > 0.0):
-            width = survey.width * UNIT_SCALE_M[self.units.currentData()]
-            lobe = rules.azimuth_lobe_deg(width, frequencies, elevations or (0.0,))
-            step, entered = rules.advised_step_deg(lobe), rules.sweep_step_deg(azimuths)
-            coarse = rules.is_too_coarse(entered, lobe)
-            said = f"{width:.3g} m across: at {frequencies[-1]:g} GHz, steps of " + (
-                f"{entered:.3g}\u00b0 miss peaks, and averages can be several dB off." if coarse
-                else f"{step:g}\u00b0 or finer follow every lobe.")
-            between = [after - before for before, after in zip(azimuths, azimuths[1:])]
-            uneven = bool(between) and max(between) - min(between) > 1e-6
-            unread = bool(self.axes["azimuths_deg"].text().strip()) and not azimuths
-            if unread or uneven or (azimuths and entered <= step * (1.0 + 1e-9)):
-                step = 0.0          # nothing that one sweep could stand for
-        coated = any(self.blocks.materials().values()) if self._has_blocks() else self.coating.path()
+        if survey is not None and survey.width and frequencies and frequencies[0] > 0.0:
+            units = self.units.currentData()
+            lobe = rules.azimuth_lobe_deg(
+                survey.width * UNIT_SCALE_M[units], frequencies, elevations or (0.0,))
+            if lobe < 90.0:
+                step, entered = rules.advised_step_deg(lobe), rules.sweep_step_deg(azimuths)
+                coarse = rules.is_too_coarse(entered, lobe)
+                said = (f"At {frequencies[-1]:g} GHz this body, {survey.width:,.3g} "
+                        f"{UNIT_ABBREVIATIONS[units]} across, has peaks as narrow as {lobe:.2g}\u00b0. " + (
+                            f"Steps of {entered:.3g}\u00b0 can miss them." if coarse
+                            else "Your steps follow them." if 0.0 < entered <= step * (1.0 + 1e-9)
+                            else f"Steps of {step:g}\u00b0 follow them."))
+                if not self.axes["azimuths_deg"].is_range() or (
+                        azimuths and entered <= step * (1.0 + 1e-9)):
+                    step = 0.0          # nothing to enter
+        coated = any(self.materials.materials().values())
         speed = survey is not None and (survey.coated_speed if coated else survey.speed)
         if speed and frequencies and azimuths and elevations:
             looks = len(azimuths) * len(elevations)
@@ -798,7 +690,7 @@ class PoSolverWorkspace(QWidget):
         self.advice.setText(said)
         self.advice.setVisible(bool(said))
         self.advice.setStyleSheet(_WARNING if coarse else "")
-        self.use_step.setText(f"Use {step:g}\u00b0")
+        self.use_step.setText(f"Set step to {step:g}\u00b0")
         self.use_step.setProperty("step", step)
         self.use_step.setVisible(bool(step))
         self.run_time.setText(takes)
@@ -811,39 +703,49 @@ class PoSolverWorkspace(QWidget):
         return tuple((self._survey is not None and self._survey.blocks) or ())
 
     def _tell_the_skin(self):
-        """The rows for the skin: a material per block, or a coating and what it covers."""
-        blocks = self._has_blocks()
+        """A line for the material of each block, or of the whole body, or of its coated part."""
+        blocks, survey, said, wrong = self._has_blocks(), self._area_survey, "", False
         if blocks:
-            self.blocks.show_blocks(self._survey.blocks)
-        for rows, wanted in (((self.blocks, self.blocks_hint), blocks),
-                             ((self.coating, self.coating_hint), not blocks),
-                             ((self.coated_area, self.area_hint),
-                              not blocks and bool(self.coating.path()))):
-            for row in rows:
-                self._show_row(row, wanted)
-        survey, wrong = self._area_survey, False
-        said = ("To coat a part only, export that skin as a mesh of its own, in the units and at "
-                "the place of the body's.")
-        if survey is not None and survey.problem:
-            said, wrong = survey.problem, True
-        elif survey is not None and survey.share is not None:
-            said = " ".join((f"Covers {100.0 * survey.share:.3g}% of the skin, "
-                             f"{survey.square_meters:.3g} m\u00b2.", *survey.warnings))
-            wrong = bool(survey.warnings)
-        elif survey is not None:
-            said = "Looking for it on the body\u2026"
+            lines = [(name, name, f"{name}: " + (
+                f"{100.0 * share:.3g}% of the skin" if share >= 0.001 else "under 0.1% of the skin"),
+                True) for name, share in self._survey.blocks.items()]
+        elif self.area:
+            part = Path(self.area).stem
+            lines = [(_BODY, part, self.area, True),
+                     (_REST, "Rest of the body", "Bare metal, where the coated part ends", False)]
+            if survey is not None and survey.problem:
+                said, wrong = survey.problem, True
+            elif survey is not None and survey.share is not None:
+                said = " ".join((f"{part} covers {100.0 * survey.share:.3g}% of the skin, "
+                                 f"{survey.square_meters:.3g} m\u00b2.", *survey.warnings))
+                wrong = bool(survey.warnings)
+            elif survey is not None:
+                said = f"Looking for {part} on the body\u2026"
+            elif not Path(self.area).expanduser().is_file():
+                said, wrong = f"The mesh {Path(self.area).name} was not found.", True
+        else:
+            lines = [(_BODY, "Whole body", "", True)]
+        self.materials.show_lines(lines)
         self.area_hint.setText(said)
         self.area_hint.setStyleSheet(_WARNING if wrong else "")
+        self._show_row(self.area_hint, bool(said))
+        self._show_row(self._part_row, not blocks)
+        self.part_button.setText("Choose another part\u2026" if self.area else "Coat only a part\u2026")
+        self.whole_button.setVisible(bool(self.area))
 
-    def _use_advised_step(self):
-        """Keep the entered range, and close a full turn without its first look again."""
-        step, field = float(self.use_step.property("step")), self.axes["azimuths_deg"]
-        azimuths = self._entered("azimuths_deg")
-        start, stop = (azimuths[0], azimuths[-1]) if azimuths else (0.0, 360.0 - step)
-        if len(azimuths) > 1 and stop + azimuths[-1] - azimuths[-2] >= start + 360.0 - 1e-6:
-            stop = start + 360.0 - step
-        stop = start + step * math.floor((stop - start) / step + 1e-6)
-        field.setText(f"{start:.12g}:{stop:.12g}:{step:.12g}")
+    def _choose_part(self):
+        path, _kind = QFileDialog.getOpenFileName(
+            self, "Choose a mesh of the coated part of the skin", self.area or self.mesh.path(),
+            SURFACE_MESH_FILTER)
+        if path:
+            self.set_area(path)
+
+    def set_area(self, path):
+        """Coat only the part of the skin that this mesh shows, or the whole body for no path."""
+        self.area = str(path)
+        self.error.hide()
+        self._look_at_files()
+        self._tell_the_skin()
 
     # ---- the shape ---------------------------------------------------------
 
@@ -864,15 +766,14 @@ class PoSolverWorkspace(QWidget):
                 else "The mesh cannot be shown" if survey is not None
                 else "Choose a surface mesh to see its shape")
             return
-        colors, area = {}, ()
-        if self._has_blocks():
-            colors = self.blocks.colors()
-        elif self.coating.path() and self.coated_area.path():
-            area = self._area_survey.shown if self._area_survey is not None else ()
-        elif self.coating.path():
-            colors = dict.fromkeys(survey.blocks, _COLORS[0])
+        colors, area, part = self.materials.colors(), (), self._area_survey
+        if not self._has_blocks():
+            if self.area:
+                area = part.shown if part is not None else ()
+            colors = {**dict.fromkeys(survey.blocks, colors[_REST if self.area else _BODY]),
+                      "coated area": colors[_BODY]}
         # The surveys themselves, not their ids: a new one could get the id of the last.
-        drawn = (survey, units, tuple(colors.items()), self._area_survey if len(area) else None)
+        drawn = (survey, units, tuple(colors.items()), part if len(area) else None)
         if drawn == self._drawn:
             return
         same = self._drawn is not None and self._drawn[:2] == drawn[:2]
@@ -885,31 +786,34 @@ class PoSolverWorkspace(QWidget):
                 if len(triangles):
                     canvas.add_body_triangles(
                         f"block/{name}", triangles * scale, alpha=1.0, label=name,
-                        color=colors.get(name, _METAL_COLOR))
+                        color=colors.get(name, METAL_COLOR))
             if len(area):
                 canvas.add_body_triangles(
-                    "coated area", area * scale, alpha=1.0, color=_COLORS[0], layer=0.5)
+                    "coated area", area * scale, alpha=1.0, color=colors["coated area"], layer=0.5)
             canvas.set_display_units(units or "meters")
             if not same:
                 canvas.fit_visible()
         finally:
             canvas.end_scene_updates()
 
-    def _mark_block(self, name):
-        self.canvas.mark_group(f"block/{name}" if name else None)
+    def _mark_line(self, key):
+        """Outline a block in the view, or the coated part."""
+        name = f"block/{key}" if self._has_blocks() and key else "coated area" if (
+            self.area and key == _BODY and self.materials.is_selected(key)) else None
+        self.canvas.mark_group(name)
 
     def _choose_block_at(self, x, y, _twice=False):
-        """Select the row of the block that was clicked in the view."""
+        """Point out the line of the block that was clicked in the view."""
         axes, model, seen = self.canvas.axes, self.canvas.model, []
-        for row in range(self.blocks.rowCount() if self._has_blocks() else 0):
-            group = f"block/{self.blocks.item(row, 0).text()}"
+        for name in self._block_names() if self._has_blocks() else ():
+            group = f"block/{name}"
             if group in model.group_ids:
                 depth = surface_depth(
                     on_screen(axes, model.group(group).master_geometry), np.array([x, y], float), 0.0)
                 if depth is not None:
-                    seen.append((depth, row))
+                    seen.append((depth, name))
         if seen:
-            self.blocks.selectRow(min(seen)[1])
+            self.materials.select(min(seen)[1])
 
     # ---- entries -----------------------------------------------------------
 
@@ -920,8 +824,7 @@ class PoSolverWorkspace(QWidget):
         if not coating.is_file():
             raise ValueError(
                 f"The coating file {coating.name} " + (
-                    f"of block {block} was not found. Choose it again, or metal." if block
-                    else "was not found. Choose it again, or clear the field for bare metal."))
+                    f"of block {block} " if block else "") + "was not found. Choose it again, or metal.")
         try:
             load_ghost_module("ghost_backend.assembly.coated_skin").skin_impedance(
                 coating, frequencies)
@@ -931,15 +834,16 @@ class PoSolverWorkspace(QWidget):
 
     def _checked_coating(self, mesh, found):
         """The coating and its area for a mesh without blocks."""
-        if not self.coating.path():
+        coating = self.materials.materials()[_BODY]
+        if not coating:
             return {}
-        coating = self._check_coating(self.coating.path(), found["frequencies_ghz"])
-        if not self.coated_area.path():
+        coating = self._check_coating(coating, found["frequencies_ghz"])
+        if not self.area:
             return dict(coating=coating)
-        area = Path(self.coated_area.path()).expanduser()
+        area = Path(self.area).expanduser()
         if not area.is_file():
-            raise ValueError(f"The mesh {area.name} of the coated area was not found. Choose "
-                             "it again, or clear the field to coat the whole body.")
+            raise ValueError(f"The mesh {area.name} of the coated part was not found. Choose another "
+                             "part, or coat the whole body.")
         survey = self._area_survey
         if (survey is not None and survey.problem
                 and survey.is_of(str(mesh), str(area), found["units"])):
@@ -953,21 +857,14 @@ class PoSolverWorkspace(QWidget):
             raise ValueError("Choose the surface mesh of the body.")
         if survey is not None and survey.problem and survey.blocks is None:
             raise ValueError(survey.problem)
-        if not self.units.currentData():
-            raise ValueError("Choose the units of the mesh.")
         found = dict(mesh=str(mesh), units=str(self.units.currentData()), coating="",
                      coated_area="", block_coatings={}, flip_normals=self.flip_normals.isChecked())
-        for key, _label, name in AXES:
-            try:
-                found[key] = parse_study_samples(self.axes[key].text())
-            except ValueError as exc:
-                raise ValueError(f"The {name} cannot be read. {exc}") from exc
-            if not found[key]:
-                raise ValueError(f"Enter the {name}.")
+        for key, entry in self.axes.items():
+            found[key] = entry.samples()
         load_ghost_module("ghost_backend.assembly.mesh_estimate").check_estimate_grid(
-            *(found[key] for key, _label, _name in AXES))
+            *(found[key] for key in self.axes))
         if self._has_blocks():
-            found["block_coatings"] = self.blocks.materials()
+            found["block_coatings"] = self.materials.materials()
             for block, file in found["block_coatings"].items():
                 if file:
                     self._check_coating(file, found["frequencies_ghz"], block)
@@ -1132,8 +1029,8 @@ class PoSolverWorkspace(QWidget):
         except ValueError as exc:
             self._tell_error(str(exc))
             return
-        folders = [Path(path).parent, *(
-            Path(picker.path()).parent for picker in (self.mesh, self.coating) if picker.path())]
+        folders = [Path(path).parent, *(Path(file).parent for file in (
+            self.mesh.path(), *self.materials.files.values()) if file)]
         odd = []
 
         def found(entry, kind):
@@ -1150,12 +1047,11 @@ class PoSolverWorkspace(QWidget):
         self.mesh.set_path(mesh)
         self.units.setCurrentIndex(max(0, self.units.findData(record.get("mesh_units"))))
         self.flip_normals.setChecked(bool(record.get("flip_normals")))
-        self.coating.set_path(found(record, "coating"))
-        self.coated_area.set_path(found(record, "coated_area"))
-        self.blocks.use({str(block["name"]): found(block, "coating")
-                         for block in record.get("blocks") or ()})
-        for key, text in axes.items():
-            self.axes[key].setText(text)
+        self.area = found(record, "coated_area")
+        self.materials.use({_BODY: found(record, "coating"), **{
+            str(block["name"]): found(block, "coating") for block in record.get("blocks") or ()}})
+        for key, samples in axes.items():
+            self.axes[key].show_samples(samples)
         self.output.set_path(path)
         self._suggested = self._may_replace = ""
         self._show_result(path, mesh if Path(mesh).is_file() else "", record.get("flip_normals"))
