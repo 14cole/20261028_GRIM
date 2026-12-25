@@ -1,0 +1,15 @@
+diff --git a/GRIM_Backend/po/workspace.py b/GRIM_Backend/po/workspace.py
+index 53813ee2..dd53509e 100644
+--- a/GRIM_Backend/po/workspace.py
++++ b/GRIM_Backend/po/workspace.py
+@@ -663,8 +663,8 @@ class PoSolverWorkspace(QWidget):
+         if not self._has_blocks():
+             if self.area:
+                 area = part.shown if part is not None else ()
+-            colors = {**dict.fromkeys(survey.blocks, colors[_REST if self.area else _BODY]),
+-                      "coated area": colors[_BODY]}
++            colors = {**dict.fromkeys(survey.blocks, colors.get(_REST if self.area else _BODY, METAL_COLOR)),
++                      "coated area": colors.get(_BODY, METAL_COLOR)}
+         # The surveys themselves, not their ids: a new one could get the id of the last.
+         rays = self.bounce_row.wanted.isChecked()
+         if rays:                                # the rays go through it, and have colors of their own

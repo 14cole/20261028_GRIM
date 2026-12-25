@@ -1,6 +1,6 @@
 """The list of runs in the PO Solver tab: does each run solve what was entered when Solve was pressed, whatever happens until it is its turn?
 
-    ../UPD-024_to_028/run.sh CHECKOUT ../UPD-073/tab_runs.py [entered,changed,stopped,again,names,plotted,shown,assembly,closed,kept,blocks,dropped,once]
+    ../UPD-024_to_028/run.sh CHECKOUT ../UPD-073/tab_runs.py [entered,changed,stopped,again,names,plotted,shown,assembly,closed,kept,blocks,dropped,once,moment]
 
 Every result file is compared with a call of the solver itself with the settings that a person had entered.
 entered:  six runs, each with entries of its own that are changed as soon as Solve is pressed.
@@ -15,6 +15,7 @@ closed:   GRIM is closed while one run is solved and others wait.
 kept:     the entries come back in the next GRIM; a mesh that is gone; settings that nobody can read.
 blocks:   after a mesh with a coated block a plain mesh, its settings used again, and the next start: no word about other blocks.
 dropped:  meshes, results, other files, and all of them together, dropped on the tab and on the fields in it.
+moment:   a click, a tick or Solve in the moment when a new mesh has just been read, and the tab has not looked at it yet.
 once:     a file that comes from a solve, a dialog and a drop is one file: in the list of runs, among the last meshes, and in Plotting.
 """
 import os
@@ -35,7 +36,7 @@ from GRIM_Backend.integrations.ghost import load_ghost_module
 from tests.test_assembly_features import box, write_stl
 from tests.test_assembly_surface_files import CORNERS, QUADS, write_exodus
 
-parts = sys.argv[1].split(',') if len(sys.argv) > 1 else ['entered', 'changed', 'stopped', 'again', 'names', 'plotted', 'shown', 'assembly', 'closed', 'kept', 'blocks', 'dropped', 'once']
+parts = sys.argv[1].split(',') if len(sys.argv) > 1 else ['entered', 'changed', 'stopped', 'again', 'names', 'plotted', 'shown', 'assembly', 'closed', 'kept', 'blocks', 'dropped', 'once', 'moment']
 solver, wrong = load_ghost_module('ghost_backend.assembly.mesh_estimate').estimate_body_from_mesh, 0
 HEAD = 'frequency_hz,resistance_ohm,reactance_ohm\n'
 answers, said = [], []
@@ -442,6 +443,26 @@ if 'blocks' in parts:
     say(not hint(), f'the next start of GRIM, with {Path(page.mesh.path()).name}: {hint() or "no word"}')
     looks(page, '3', '0:350:2', '0'); page.solve_button.click(); done(page)
     say(len(page.runs.runs) == 1, f'the first Solve there: {error(page) or "solved"}')
+
+if 'moment' in parts:
+    raised, before = [], sys.excepthook
+    sys.excepthook = lambda kind, value, tb: raised.append(f'{kind.__name__} {value}')
+    page = fresh('blocks.exo', '3', '0:350:10', '0'); page.solve_button.click(); done(page)
+    acts = {'a click in the plot': lambda: page.plot.picked.emit((20., 0.)), 'Show bounces': page.bounce_row.wanted.click, 'a number of bounces': page.advanced.changed.emit, 'Solve': page.solve_button.click}
+    for first, second in (('blocks.exo', 'box.stl'), ('box.stl', 'blocks.exo')):
+        for name, act in acts.items():
+            page.bounce_row.wanted.setChecked(True); browse(page, work / first); coat(page, work / 'foam.csv'); looks(page, '3', f'0:350:{len(rows(page)) + 2}', '0')
+            browse(page, work / second, wait=False); end = time.monotonic() + 20
+            while page._survey.blocks is None and time.monotonic() < end:
+                time.sleep(.001)                        # the window does nothing meanwhile, so it cannot look
+            count = len(page.runs.runs); act(); at_once, raised[:] = list(raised), []
+            pause(1); read(page)
+            lines, shown = list(page.materials.lines()), [group for group in page.canvas.model.group_ids if not group.startswith('rays')]
+            fits = lines == list(page._survey.blocks if len(page._survey.blocks) > 1 else ['']) and not raised
+            say(not at_once and fits, f"{first} -> {second}, {name}: {', '.join(at_once + raised) or 'nothing raised'}; a second later the lines {lines}, the view {shown}"
+                + (f"; {error(page) or str(len(page.runs.runs) - count) + ' new run'}" if name == 'Solve' else ''))
+            done(page)
+    sys.excepthook = before
 
 if 'dropped' in parts:
     page = fresh('body.stl', '3', '0:350:10', '0')

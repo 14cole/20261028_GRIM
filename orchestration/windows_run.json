@@ -1,45 +1,17 @@
 {
  "suite": {
-  "include": [
-   {
-    "version": "UPD-071",
-    "part": "tests"
-   },
-   {
-    "version": "UPD-071",
-    "part": "probes"
-   }
-  ]
+  "include": []
  },
  "ghost": {
-  "version": [
-   "UPD-071"
-  ]
+  "version": []
  },
  "random": {
-  "version": [
-   "UPD-071"
-  ],
-  "seed": [
-   732
-  ]
+  "version": []
  },
  "scripts": [
   {
-   "version": "UPD-071",
-   "script": "UPD-071/again.py"
-  },
-  {
-   "version": "UPD-071",
-   "script": "UPD-071/in_the_window.py"
-  },
-  {
-   "version": "UPD-071",
-   "script": "UPD-071/several_parts.py"
-  },
-  {
-   "version": "UPD-071",
-   "script": "UPD-071/when_it_goes_wrong.py"
+   "version": "main+UPD-073/tried_moment.diff",
+   "script": "UPD-073/random_tab.py"
   }
  ]
 }

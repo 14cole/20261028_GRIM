@@ -385,6 +385,8 @@ print('   ' + ', '.join(f'{k} {n}' for k, n in done.most_common()))
 if only.startswith('PO'):
     runs = w.po_solver.workspace.runs.runs
     print(f"   {len(list(p.work.glob('*_po*.grim')))} results saved, in the list at the end: {dict(collections.Counter(run.state for run in runs))}")
+    for said, n in collections.Counter(re.sub(r'\d+', 'N', run.said) for run in runs if run.state == 'Failed').items():
+        print(f'   {n}x failed: {said[:200]}')
 for (at, kind), entry in sorted(found.items(), key=lambda item: -item[1]['count']):
     print(f"\n{entry['count']}x {kind} at {at}\n   {entry['text']}\n   before it: " + ' > '.join(entry['actions']))
 with open(p.out / f'{p.name}.txt', 'w', encoding='utf-8') as log:
