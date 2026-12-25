@@ -33,6 +33,15 @@ from tests.test_assembly_surface_files import CORNERS, QUADS, TOP, write_exodus
 RAM = "frequency_hz,resistance_ohm,reactance_ohm\n2e9,100,140\n4e9,140,160\n"
 
 
+def enter_samples(entry, text):
+    """Enter a list, or start:stop:step."""
+    if ":" in text:
+        entry.set_range(*map(float, text.split(":")))
+    else:
+        entry.list.setText(text)
+        entry.mode.setCurrentIndex(0)
+
+
 class PoSolver(BuildFiles):
     """The tab by itself."""
 
@@ -65,12 +74,24 @@ class PoSolver(BuildFiles):
         picker.editing_finished.emit()
         self.look()
 
-    def enter(self, mesh="box.stl", frequencies="3", azimuths="0:330:30", elevations="0"):
+    def enter(self, mesh="box.stl", frequencies="3", azimuths="0:360:30", elevations="0"):
         page = self.page
         page.units.setCurrentIndex(page.units.findData("meters"))
         self.choose(page.mesh, self.dir / mesh)
-        for field, text in zip(page.axes.values(), (frequencies, azimuths, elevations)):
-            field.setText(text)
+        for entry, text in zip(page.axes.values(), (frequencies, azimuths, elevations)):
+            enter_samples(entry, text)
+
+    def material(self, key, text, answer=""):
+        """Pick a material in the line of ``key``, and answer the window that asks for a file."""
+        choice = self.page.materials.choice(key)
+        choice.setCurrentIndex(choice.findText(text))
+        with mock.patch.object(QFileDialog, "getOpenFileName", return_value=(str(answer), "")):
+            choice.activated.emit(choice.currentIndex())
+        self.look()
+        return self.page.materials.choice(key).currentText()
+
+    def coat(self, path, key=""):
+        return self.material(key, "Material file\u2026", path)
 
     def solve(self):
         self.page.solve_button.click()
@@ -87,23 +108,25 @@ class PoSolver(BuildFiles):
 
     def test_solves_a_body_and_shows_the_result(self):
         page = self.page
-        self.assertEqual([field.text() for field in page.axes.values()], ["", "0:359:1", "0"])
+        self.assertEqual([entry.samples() for entry in page.axes.values()],
+                         [tuple(range(1, 11)), tuple(range(360)), (0.0,)])
         self.assertFalse(page.views.isTabVisible(1))
         self.refused("Choose the surface mesh")
         self.choose(page.mesh, self.dir / "box.stl")
         self.assertFalse(page.error.isVisible())
+        # A mesh is in inches unless something else is chosen.
         self.assertEqual(page.mesh_hint.text(),
-                         "12 triangles, 0.4 \u00d7 1 \u00d7 0.2 units of the mesh (width, length, height).")
-        self.refused("units of the mesh")
+                         "0.4 \u00d7 1 \u00d7 0.2 in (width, length, height), 12 triangles.")
+        self.assertEqual(page.settings()["units"], "inches")
         page.units.setCurrentIndex(page.units.findData("meters"))
         self.assertIn("0.2 m (width", page.mesh_hint.text())
-        for text, wanted in (("", "Enter the frequencies"), ("3, x", "frequencies cannot be read"),
-                             ("0", "above 0 GHz")):
-            page.axes["frequencies_ghz"].setText(text)
+        for text, wanted in (("", "Enter the values of the frequencies"),
+                             ("3, x", "The frequencies cannot be read"), ("0", "above 0 GHz")):
+            enter_samples(page.axes["frequencies_ghz"], text)
             self.refused(wanted)
         self.assertEqual(page.output.path(), str(self.dir / "box_po.grim"))
-        page.axes["frequencies_ghz"].setText("3, 6")
-        page.axes["azimuths_deg"].setText("0:330:30")
+        enter_samples(page.axes["frequencies_ghz"], "3, 6")
+        enter_samples(page.axes["azimuths_deg"], "0:360:30")
         said = []
         page.status_changed.connect(said.append)
         page.solve_button.click()
@@ -178,30 +201,34 @@ class PoSolver(BuildFiles):
         page = self.page
         azimuths, button = page.axes["azimuths_deg"], page.use_step
         self.assertEqual((page.advice.text(), button.isVisible(), page.run_time.text()), ("", False, ""))
-        self.choose(page.mesh, self.dir / "box.stl")
+        self.enter(frequencies="1, 20", azimuths="0:360:1")
         self.assertEqual(page._survey.problem, "")
-        page.axes["frequencies_ghz"].setText("1, 20")
-        self.assertEqual(page.advice.text(), "")          # its size is not known yet
         self.assertRegex(page.run_time.text(), r"Takes .* for 360 looks\.")
-        page.units.setCurrentIndex(page.units.findData("meters"))
         # The box is 1.08 m from corner to corner, so its lobes are 0.4 degrees wide.
-        self.assertRegex(page.advice.text(), r"1\.08 m across: at 20 GHz, steps of 1\u00b0 miss peaks")
-        self.assertEqual(button.text(), "Use 0.3\u00b0")
-        for before, after in (("0:359:1", "0:359.7:0.3"), ("", "0:359.7:0.3"), ("0:360:1", "0:359.7:0.3"),
-                              ("-180:179:1", "-180:179.7:0.3"), ("-45:45:1", "-45:45:0.3")):
+        self.assertEqual(page.advice.text(), "At 20 GHz this body, 1.08 m across, has peaks as narrow as "
+                                             "0.4\u00b0. Steps of 1\u00b0 can miss them.")
+        self.assertEqual(button.text(), "Set step to 0.3\u00b0")
+        for before in ("0:360:1", "0:359:1", "-180:179:1", "-45:45:1", "10:50:0.5"):
             with self.subTest(before):
-                azimuths.setText(before)
+                enter_samples(azimuths, before)
                 self.assertTrue(button.isVisible())
                 button.click()
-                self.assertEqual(azimuths.text(), after)
+                start, stop, _step = before.split(":")
+                self.assertEqual([field.text() for field in azimuths.fields.values()], [start, stop, "0.3"])
                 self.assertFalse(button.isVisible())
-                self.assertIn("steps of 0.3\u00b0 or finer follow every lobe", page.advice.text())
-        # Single looks are no sweep, finer steps than needed stay, and one sweep cannot stand for
-        # two or for what cannot be read.
-        for text in ("0, 90, 180", "0:10:0.1", "0:40:1, 90:130:1", "0:359:1:2", "nose"):
+                self.assertIn("Your steps follow them.", page.advice.text())
+        # The button also fills a step that is missing. Finer steps than needed stay, and a list
+        # has no step to set.
+        azimuths.fields["Step"].setText("")
+        self.assertTrue(button.isVisible())
+        for text in ("0, 90, 180", "0:10:0.1", ", ".join(map(str, range(40))), "nose"):
             with self.subTest(text):
-                azimuths.setText(text)
+                enter_samples(azimuths, text)
                 self.assertFalse(button.isVisible())
+        enter_samples(azimuths, "0, 90, 180")
+        self.assertIn("Steps of 0.3\u00b0 follow them.", page.advice.text())
+        page.units.setCurrentIndex(page.units.findData("inches"))
+        self.assertIn("1.08 in across, has peaks as narrow as 16\u00b0", page.advice.text())
         # Looking at the entries must not slow down the looks whose time is told.
         with mock.patch.object(po, "load_ghost_module") as loaded:
             for _ in range(3):
@@ -213,6 +240,53 @@ class PoSolver(BuildFiles):
         self.assertIn("The mesh cannot be used. ", page.mesh_hint.text())
         self.assertEqual((button.isVisible(), page.run_time.text()), (False, ""))
         self.refused("text.stl")
+
+    def test_enters_a_list_or_a_range(self):
+        """As on the GHOST tab: the stop is always a sample, and a full turn has no look twice."""
+        page = self.page
+        entry, turn = page.axes["elevations_deg"], page.axes["azimuths_deg"]
+        self.assertEqual([each.mode.currentText() for each in page.axes.values()],
+                         ["Range", "Range", "List"])
+        self.assertTrue(entry.list.isVisible())
+        self.assertFalse(any(field.isVisible() for field in entry.fields.values()))
+        entry.mode.setCurrentIndex(1)
+        self.assertFalse(entry.list.isVisible())
+        self.assertTrue(all(field.isVisible() for field in entry.fields.values()))
+        for text, wanted in (("1:2:0.5", (1.0, 1.5, 2.0)), ("1:2:0.4", (1.0, 1.4, 1.8, 2.0)),
+                             ("10:-10:5", (-10.0, -5.0, 0.0, 5.0, 10.0)), ("4:4:1", (4.0,)),
+                             ("0:0.3:0.1", (0.0, 0.1, 0.2, 0.3)), ("8, 2 4,2", (2.0, 4.0, 8.0)),
+                             ("0:0.7:0.1", (0.0, 0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7))):
+            with self.subTest(text):
+                enter_samples(entry, text)
+                self.assertEqual(entry.samples(), wanted)
+        for text, wanted in (("0:360:90", (0.0, 90.0, 180.0, 270.0)), ("0:359:90", (0.0, 90.0, 180.0, 270.0, 359.0)),
+                             ("-180:180:120", (-180.0, -60.0, 60.0)), ("0, 180, 360", (0.0, 180.0, 360.0))):
+            with self.subTest(text):
+                enter_samples(turn, text)
+                self.assertEqual(turn.samples(), wanted)
+        for start, stop, step, wanted in (("1", "", "1", "Enter the start, stop and step of the elevations"),
+                                          ("1", "2", "0", "Elevations: .*step above 0"),
+                                          ("1", "x", "1", '"x" is not a number'),
+                                          ("0", "inf", "1", "must be finite"),
+                                          ("0", "1e9", "1", "Use a larger step")):
+            with self.subTest(wanted), self.assertRaisesRegex(ValueError, wanted):
+                for field, text in zip(entry.fields.values(), (start, stop, step)):
+                    field.setText(text)
+                entry.mode.setCurrentIndex(1)
+                entry.samples()
+        entry.mode.setCurrentIndex(0)
+        entry.list.setText("0:10:1")
+        with self.assertRaisesRegex(ValueError, "Choose Range"):
+            entry.samples()
+        # Samples of an earlier result come back as they were, as a range where they are one.
+        for text, shown in (("0:360:1", "Range"), ("0:360:0.3", "Range"), ("-45:45:0.7", "Range"),
+                            ("0:10:2.5", "Range"), ("1, 2, 4, 8", "List"), ("3", "List")):
+            with self.subTest(text):
+                enter_samples(turn, text)
+                samples = turn.samples()
+                enter_samples(turn, "7")
+                turn.show_samples(samples)
+                self.assertEqual((turn.samples(), turn.mode.currentText()), (samples, shown))
 
     def test_a_mesh_with_holes_offers_to_flip_it(self):
         page = self.page
@@ -232,18 +306,22 @@ class PoSolver(BuildFiles):
     def test_solves_a_coated_body(self):
         page, coating = self.page, self.dir / "ram.csv"
         self.enter(frequencies="3, 5")
-        self.assertEqual((page.coating.path(), page.coating.edit.placeholderText()), ("", "Blank: bare metal"))
+        self.assertEqual(page.materials.lines(), {"": ("Whole body", "Metal (PEC)")})
         self.assertEqual(page.settings()["coating"], "")
-        page.coating.set_path(str(coating))
+        coating.write_text(RAM)
+        self.assertEqual(self.coat(coating), "ram.csv")
+        coating.unlink()
         for text, wanted in ((None, "The coating file ram.csv was not found"),
                              ("frequency_hz,eps_real\n3e9,4\n", "resistance_ohm"),
                              (RAM, "covers 2 to 4 GHz. The estimate needs 3 to 5 GHz")):
             if text:
                 coating.write_text(text)
             self.refused(wanted)
-        page.axes["frequencies_ghz"].setText("3")
+        enter_samples(page.axes["frequencies_ghz"], "3")
         self.solve()
         self.assertIn("box.stl, metal coated as in ram.csv, up to 6 bounces", page.result_title.text())
+        self.assertEqual(self.material("", "Metal (PEC)"), "Metal (PEC)")
+        self.assertEqual(page.settings()["coating"], "")
 
     def test_solves_a_body_coated_in_part(self):
         page, coating, area = self.page, self.dir / "ram.csv", self.dir / "nose.stl"
@@ -252,51 +330,73 @@ class PoSolver(BuildFiles):
         nose = body[np.isclose(body[:, :, 1].min(axis=1), 0.5)]
         write_stl(area, nose + [0.0, 0.1, 0.0])
         self.enter()
-        # There is only something to ask once there is a coating.
-        self.assertFalse(page.coated_area.isVisible() or page.area_hint.isVisible())
-        self.choose(page.coating, coating)
-        self.assertTrue(page.coated_area.isVisible() and page.area_hint.isVisible())
-        self.assertEqual(page.coated_area.edit.placeholderText(), "Blank: the whole body")
-        self.assertIn("export that skin as a mesh of its own", page.area_hint.text())
         self.assertEqual(page.settings()["coated_area"], "")
-        for path, wanted in ((self.dir / "gone.stl", "gone.stl of the coated area was not found"),
-                             (area, "does not lie on the skin of the body")):
-            self.choose(page.coated_area, path)
-            self.refused(wanted)
+
+        def choose_part(path):
+            with mock.patch.object(QFileDialog, "getOpenFileName", return_value=(str(path), "")):
+                page.part_button.click()
+            self.look()
+
+        # The part is a line of its own, and the rest of the body stays metal.
+        self.assertEqual(page.part_button.text(), "Coat only a part\u2026")
+        self.assertFalse(page.whole_button.isVisible() or page.area_hint.isVisible())
+        choose_part("")                         # canceled
+        self.assertEqual(page.area, "")
+        choose_part(area)
+        self.assertEqual(page.materials.lines(), {"": ("nose", "Metal (PEC)"),
+                                                  "rest": ("Rest of the body", "Metal (PEC)")})
+        self.assertFalse(page.materials.choice("rest").isEnabled())
+        self.coat(coating)
+        self.assertEqual(page.materials.materials(), {"": str(coating), "rest": None})
+        self.refused("does not lie on the skin of the body")
+        choose_part(self.dir / "gone.stl")
+        self.assertEqual(page.area_hint.text(), "The mesh gone.stl was not found.")
+        self.refused("The mesh gone.stl of the coated part was not found")
         # A new export under the same name counts at once, and is looked at when it is chosen.
         write_stl(area, nose)
         os.utime(area, ns=(1, 1))
+        choose_part(area)
         self.assertEqual(page.settings()["coated_area"], str(area))
-        self.choose(page.coated_area, area)
-        self.assertEqual(page.area_hint.text(), "Covers 5.88% of the skin, 0.08 m\u00b2.")
+        self.assertEqual(page.area_hint.text(), "nose covers 5.88% of the skin, 0.08 m\u00b2.")
         # Back from the CAD program, the tab sees what was exported there meanwhile.
         write_stl(area, np.concatenate([nose, nose[:, ::-1] * [1.0, -1.0, 1.0]]))
         QApplication.sendEvent(page, QEvent(QEvent.Type.WindowActivate))
         self.look()
-        self.assertEqual(page.area_hint.text(), "Covers 11.8% of the skin, 0.16 m\u00b2.")
+        self.assertEqual(page.area_hint.text(), "nose covers 11.8% of the skin, 0.16 m\u00b2.")
         write_stl(area, nose)
         os.utime(area, ns=(1, 1))
         QApplication.sendEvent(page, QEvent(QEvent.Type.WindowActivate))
         self.look()
-        self.assertIn("coated area", page.canvas.model.group_ids)
-        # Without a coating it does not count.
-        self.choose(page.coating, "")
-        self.assertFalse(page.coated_area.isVisible())
+        model, colors = page.canvas.model, page.materials.colors()
+        self.assertEqual({name: model.group(name).style["color"] for name in model.group_ids},
+                         {f"block/{page._block_names()[0]}": colors["rest"], "coated area": colors[""]})
+        self.assertNotEqual(colors["rest"], colors[""])
+        # Its name outlines it.
+        page.materials._names[""].click()
+        self.assertEqual(page.canvas._marked_group, "coated area")
+        page.materials._names[""].click()
+        self.assertIsNone(page.canvas._marked_group)
+        # As metal it does not count, and the whole body can be coated again.
+        self.material("", "Metal (PEC)")
         self.assertEqual(page.settings()["coated_area"], "")
-        self.choose(page.coating, coating)
+        self.coat(coating)
+        page.whole_button.click()
+        self.look()
+        self.assertEqual(page.materials.lines(), {"": ("Whole body", "ram.csv")})
+        self.assertEqual((page.settings()["coated_area"], page.settings()["coating"]), ("", str(coating)))
+        self.assertNotIn("coated area", page.canvas.model.group_ids)
+        choose_part(area)
         self.solve()
         self.assertIn("bare metal, coated as in ram.csv on the area of nose.stl (5.88% of the skin)",
                       page.result_title.text())
         again = self.new_page()
         again.open_result(page.result)
-        self.assertEqual((again.coating.path(), again.coated_area.path()), (str(coating), str(area)))
+        self.assertEqual((again.materials.files[""], again.area), (str(coating), str(area)))
 
     def test_looks_for_one_coated_area_at_a_time(self):
         """Large meshes take a while, and each entry asks for another look."""
         page, asked, go = self.page, [], threading.Event()
-        (self.dir / "ram.csv").write_text(RAM)
         self.enter()
-        self.choose(page.coating, self.dir / "ram.csv")
 
         def coated_share(_mesh, _area, units, cancel_check):
             asked.append(units)
@@ -306,7 +406,7 @@ class PoSolver(BuildFiles):
             return 0.5, 1.0, []
 
         with mock.patch.object(mesh_estimate, "coated_share", coated_share):
-            page.coated_area.set_path(str(self.dir / "box.stl"))
+            page.set_area(str(self.dir / "box.stl"))
             for units in ("meters", "inches", "feet", "millimeters"):
                 page.units.setCurrentIndex(page.units.findData(units))
                 page._look_at_files()
@@ -314,19 +414,10 @@ class PoSolver(BuildFiles):
             go.set()
             self.look()
         self.assertEqual(asked, ["meters", "millimeters"])
-        self.assertIn("Covers 50% of the skin", page.area_hint.text())
-
-    def material(self, row, text, answer=""):
-        """Pick an entry of a block's list, and answer the window that asks for a file."""
-        table = self.page.blocks
-        choice = table.cellWidget(row, 2)
-        choice.setCurrentIndex(choice.findText(text))
-        with mock.patch.object(QFileDialog, "getOpenFileName", return_value=(str(answer), "")):
-            choice.activated.emit(choice.currentIndex())
-        return table.cellWidget(row, 2).currentText()
+        self.assertIn("box covers 50% of the skin", page.area_hint.text())
 
     def test_solves_a_body_with_a_material_for_each_block(self):
-        page, mesh, table = self.page, self.dir / "box.exo", self.page.blocks
+        page, mesh, listed = self.page, self.dir / "box.exo", self.page.materials
         nodes = (CORNERS - 0.5) * [0.4, 1.0, 0.2]       # as box.stl
         write_exodus(mesh, nodes, [(1, "SHELL4", QUADS[[0, 2, 4]]), (2, "SHELL4", QUADS[[1, 3]]),
                                    (3, "TRISHELL3", TOP)], ["skin", "ends", "roof"])
@@ -334,42 +425,43 @@ class PoSolver(BuildFiles):
         ram.write_text(RAM)
         foam.write_text("frequency_hz,resistance_ohm,reactance_ohm\n2e9,60,-200\n2.5e9,60,-200\n")
         self.enter()
-        self.assertTrue(page.coating.isVisible())
-        self.assertFalse(table.isVisible())
-        # A mesh with blocks brings its table, in place of the one coating.
+        self.assertEqual(list(listed.lines()), [""])
+        # A mesh with blocks has a line for each, in place of the one for the whole body.
         self.enter("box.exo")
-        self.assertTrue(table.isVisible() and not page.coating.isVisible())
-        self.assertEqual([[table.item(row, column).text() for column in (0, 1)] for row in range(3)],
-                         [["skin", "58.8%"], ["ends", "11.8%"], ["roof", "29.4%"]])
-        offered = lambda row: [table.cellWidget(row, 2).itemText(k)
-                               for k in range(table.cellWidget(row, 2).count())]
-        self.assertEqual(offered(0), ["Metal (PEC)", "Material file\u2026"])
-        self.assertEqual(self.material(1, "Material file\u2026", foam), "foam.csv")
-        self.assertEqual(self.material(1, "Material file\u2026"), "foam.csv")     # canceled
-        self.assertEqual(self.material(2, "Material file\u2026", ram), "ram.csv")
-        self.assertEqual(offered(0), ["Metal (PEC)", "foam.csv", "ram.csv", "Material file\u2026"])
-        # Each material has its color, in the table and in the view.
+        metal, browse = "Metal (PEC)", "Material file\u2026"
+        self.assertEqual(listed.lines(), {name: (name, metal) for name in ("skin", "ends", "roof")})
+        self.assertEqual([label.text() for label in listed._names.values()], ["skin:", "ends:", "roof:"])
+        self.assertEqual(listed._names["ends"].toolTip(), "ends: 11.8% of the skin")
+        self.assertFalse(page.part_button.isVisible())
+        offered = lambda key: [listed.choice(key).itemText(k) for k in range(listed.choice(key).count())]
+        self.assertEqual(offered("skin"), [metal, browse])
+        self.assertEqual(self.coat(foam, "ends"), "foam.csv")
+        self.assertEqual(self.coat("", "ends"), "foam.csv")     # canceled
+        self.assertEqual(self.coat(ram, "roof"), "ram.csv")
+        self.assertEqual(offered("skin"), [metal, "foam.csv", "ram.csv", browse])
+        # Each material has its color, in the list and in the view.
         model = page.canvas.model
         shown = {name: model.group(name).style["color"] for name in model.group_ids}
-        self.assertEqual(shown, {f"block/{name}": color for name, color in table.colors().items()})
+        self.assertEqual(shown, {f"block/{name}": color for name, color in listed.colors().items()})
         self.assertEqual(len(set(shown.values())), 3)
-        table.selectRow(1)
+        listed._names["ends"].click()
         self.assertEqual(page.canvas._marked_group, "block/ends")
-        # A click on a block in the view chooses its row.
+        # A click on a block in the view points out its line.
         roof = on_screen(page.canvas.axes, page.canvas.model.group("block/roof").master_geometry)
         page.canvas.clicked.emit(*roof[:3].mean(axis=0)[:2], False)
         self.assertEqual(page.canvas._marked_group, "block/roof")
+        self.assertEqual([name for name in listed.lines() if listed.is_selected(name)], ["roof"])
         self.refused("Block ends: The coating file covers 2 to 2.5 GHz.")
-        self.assertEqual(self.material(1, "ram.csv"), "ram.csv")
+        self.assertEqual(self.material("ends", "ram.csv"), "ram.csv")
         self.assertFalse(page.error.isVisible())
-        self.assertEqual(self.material(2, "Metal (PEC)"), "Metal (PEC)")
+        self.assertEqual(self.material("roof", metal), metal)
         self.assertEqual(page.settings()["block_coatings"], {"skin": None, "ends": str(ram), "roof": None})
         self.solve()
         self.assertIn("bare metal, coated as in ram.csv on ends (11.8% of the skin)", page.result_title.text())
         self.page = again = self.new_page()
         again.open_result(page.result)
         self.look()
-        self.assertEqual(again.blocks.materials(), {"skin": None, "ends": str(ram), "roof": None})
+        self.assertEqual(again.materials.materials(), {"skin": None, "ends": str(ram), "roof": None})
         # A lost file is named.
         ram.unlink()
         self.refused("ram.csv of block ends was not found")
@@ -407,7 +499,7 @@ class PoSolver(BuildFiles):
     def test_a_canceled_or_failed_run_changes_nothing(self):
         page, said = self.page, []
         page.status_changed.connect(said.append)
-        self.enter(azimuths="0:359.75:0.25", elevations="0, 10, 20")
+        self.enter(azimuths="0:360:0.25", elevations="0, 10, 20")
         settings = page.settings()
         page.solve_button.click()
         page.cancel_button.click()
@@ -431,7 +523,7 @@ class PoSolver(BuildFiles):
         page, coating = self.page, self.dir / "ram.csv"
         coating.write_text(RAM)
         self.enter()
-        self.choose(page.coating, coating)
+        self.coat(coating)
         self.solve()
         result = page.result
         self.page = again = self.new_page()
@@ -446,7 +538,7 @@ class PoSolver(BuildFiles):
         coating.write_text(RAM.replace("140", "150"))
         again.open_result(result)
         self.assertIn("ram.csv has changed since", again.error.text())
-        self.assertEqual(again.coating.path(), str(coating))
+        self.assertEqual(again.materials.files[""], str(coating))
         (self.dir / "box.stl").unlink()
         coating.unlink()
         again.open_result(result)
@@ -472,13 +564,13 @@ class PoSolver(BuildFiles):
             write_stl(self.dir / name / "box.stl", box())
             (self.dir / name / "ram.csv").write_text(RAM.replace("100", ohms))
             self.enter(f"{name}/box.stl")
-            self.choose(page.coating, self.dir / name / "ram.csv")
+            self.coat(self.dir / name / "ram.csv")
             self.solve()
             results.append(page.result)
         page.open_result(results[0])
-        self.assertEqual(page.coating.path(), str(self.dir / "one" / "ram.csv"))
+        self.assertEqual(page.materials.files[""], str(self.dir / "one" / "ram.csv"))
         page.open_result(results[1])
-        self.assertEqual(page.coating.path(), str(self.dir / "two" / "ram.csv"))
+        self.assertEqual(page.materials.files[""], str(self.dir / "two" / "ram.csv"))
 
 
 class MainWindow(BuildFiles):
@@ -506,9 +598,9 @@ class MainWindow(BuildFiles):
         page.units.setCurrentIndex(page.units.findData("meters"))
         page.mesh.set_path(str(self.dir / "box.stl"))
         page.mesh.editing_finished.emit()
-        page.axes["frequencies_ghz"].setText("3")
-        page.axes["azimuths_deg"].setText("0:359.75:0.25")
-        page.axes["elevations_deg"].setText("0:40:10")
+        enter_samples(page.axes["frequencies_ghz"], "3")
+        enter_samples(page.axes["azimuths_deg"], "0:360:0.25")
+        enter_samples(page.axes["elevations_deg"], "0:40:10")
         page.solve_button.click()
         self.until(tab.job_is_running)
         # Closing stops the run first, and says so.
@@ -522,8 +614,8 @@ class MainWindow(BuildFiles):
         self.until(lambda: not tab.job_is_running())
         self.assertFalse(Path(page.output.path()).exists())
         # A result goes to the datasets, and to Assembly as the body.
-        page.axes["azimuths_deg"].setText("0:330:30")
-        page.axes["elevations_deg"].setText("0")
+        enter_samples(page.axes["azimuths_deg"], "0:360:30")
+        enter_samples(page.axes["elevations_deg"], "0")
         page.solve_button.click()
         self.until(lambda: page.result and not tab.job_is_running())
         page.plotting_button.click()

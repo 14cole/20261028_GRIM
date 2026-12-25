@@ -5,9 +5,10 @@ physical optics (PO). A small body takes seconds, a large one with many looks ho
 result is an estimate, not a full-wave solution: the table under [Accuracy](#accuracy) says how
 close it comes.
 
-1. **Body**: choose the surface mesh and its units. The view shows its shape.
+1. **Body**: choose the surface mesh. The view shows its shape. The units are inches unless you
+   choose others. Compare the size that the tab shows, because mesh files do not say their units.
 2. **Material**: bare metal, one coating, or a material for each block of the mesh.
-3. **Radar looks**: enter the frequencies, azimuths and elevations.
+3. **Radar looks**: enter the frequencies, azimuths and elevations, each as a list or a range.
 4. **Result file**: choose where to save.
 5. Press **Solve**. The bar shows the time that is left, and **Cancel** changes no file.
 
@@ -65,34 +66,34 @@ twice.
 
 ## Material
 
-**Coating** takes the surface impedance of a coating on metal, the nominal IBC file that
-FREDDY exports for a material stack. GHOST reads the same file. Leave it blank for bare
-metal. The mesh is the outer side of the coating, not the metal under it. The file must cover
-the frequencies that you solve. The same impedance counts at every angle, as in GHOST;
-FREDDY's **Check GHOST coating approximation** says how much that changes your stack.
+Each line reads **name: material**. A mesh without blocks has one, **Whole body**. A mesh with two
+blocks or more has one for each block. Choose the material beside the name: **Metal (PEC)**, or
+**Material file…** for a coating. A file that you chose for one block is offered for the others.
+The view shows each material in its own color. Click a name to outline that block in the view, or
+click the block to find its line. Rest the pointer on a name to see its share of the skin.
 
-**Coated area** appears once you choose a coating. Leave it blank to coat the whole body. To
-coat a part of it, such as the nose or the leading edges:
+A material file holds the surface impedance of a coating on metal, the nominal IBC file that
+FREDDY exports for a material stack. GHOST reads the same file. The mesh is the outer side of the
+coating, not the metal under it. The file must cover the frequencies that you solve. The same
+impedance counts at every angle, as in GHOST; FREDDY's **Check GHOST coating approximation** says
+how much that changes your stack.
+
+### Coat only a part of a mesh without blocks
+
+To coat a part of the body, such as the nose or the leading edges:
 
 1. Split the skin along the border of that part in CAD.
 2. Export the body's mesh.
 3. Export the coated skin alone as a second mesh, in the same units and at the same place. If
    several places have the coating, put them all into this one file.
+4. Press **Coat only a part…**, choose the second mesh, and choose the material of its line.
 
-The rest of the body is bare metal. The tab says how much of the skin the area covers, so
-that a wrong file shows at once. It also warns when a part of the area does not lie on the
+The line **Rest of the body** stays bare metal. The tab says how much of the skin the part covers,
+so that a wrong file shows at once. It also warns when a piece of the part does not lie on the
 skin, and when the border crosses triangles of the body's mesh: only whole triangles are
-coated, so step 1 matters most on large flat faces. The area's mesh may be coarser than the
-body's, and which way it is drawn does not matter. When you export the area again under the
-same name, the tab notices it as you come back.
-
-### A material for each block
-
-When the mesh holds two blocks or more, a table takes the place of these two rows. It lists
-each block with its share of the skin. Choose the material of each: **Metal (PEC)**, or
-**Material file…** for the impedance file of its coating. A file that you chose for one block is
-offered for the others. The view shows each material in its own color, and outlines the block
-whose row you click.
+coated, so step 1 matters most on large flat faces. The part's mesh may be coarser than the
+body's, and which way it is drawn does not matter. When you export the part again under the
+same name, the tab notices it as you come back. **Coat the whole body** goes back to one material.
 
 ### Export from Coreform Cubit
 
@@ -102,10 +103,10 @@ whose row you click.
    `block 1 add surface 1 to 6`, then `block 1 name "nose"`. Once there is a block, Cubit
    exports only what is in one, so every outer surface needs a block. Keep the element types
    that Cubit chooses. With the types `TRI` and `QUAD` it writes a flat mesh without heights.
-3. Give the command `set exodus netcdf4 off`, then `export mesh "body.exo" overwrite`. A file
-   in Cubit's other form, which is HDF5, opens too once the Python package `h5py` is installed.
-   GRIM shows the command if a file needs it.
-4. Choose the units in GRIM. The file does not hold them.
+3. Give the command `export mesh "body.exo" overwrite`. GRIM reads both forms that Cubit writes,
+   classic and HDF5. HDF5 needs the Python package `h5py`, which **Setup_GRIM.bat** installs: run
+   it once more if your GRIM was set up before.
+4. Check the units in GRIM. The file does not hold them.
 
 Cubit writes a block that has both triangles and quads as two blocks. Give both the same
 material.
@@ -119,14 +120,20 @@ facet does, and its material numbers become the blocks.
 
 ## Radar looks
 
+Enter each quantity as on the GHOST tab. **List** takes values, separated by commas or spaces.
+**Range** takes a start, a stop and a step. The stop is always solved, also when the step does not
+divide the range. Azimuths from 0 to 360 are a full turn: 360 is the same look as 0 and is solved
+once.
+
 The tab reads the mesh while you fill in the rest, and helps with two things:
 
-- **How fine the azimuth steps must be.** A wide body at a high frequency has narrow
-  lobes: at 3 GHz, one 6 m across needs steps of 0.4°. Coarser steps miss peaks, and from
-  about one and a half times the width of a lobe, averages over angle go wrong too, by
-  several dB. **Use 0.4°** enters the step and keeps your range. If you solve with steps
-  that are too coarse, the result says so. A few single looks need no step. With this
-  step averages are right, but the highest peak can still read up to 4 dB low, when it lies
+- **How fine the azimuth steps must be.** The wider the body and the higher the frequency, the
+  narrower are its peaks over azimuth: at 3 GHz, a body 6 m across has peaks 0.48° wide, so
+  steps of 1° can jump over them. The tab says the width for your body, and **Set step to 0.4°**
+  enters the largest round step that follows it. Start and stop stay as they are. With steps of
+  more than about one and a half times that width, averages over angle go wrong too, by several
+  dB, and the result says so. A few single looks need no step. With the step from the button
+  averages are right, but the highest peak can still read up to 4 dB low, when it lies
   between two looks. Half the step brings that to 1 dB.
 - **How long it takes.** It tries some looks on your computer, level and from above, with
   and without a coating. Its time is usually good to about a third. With hundreds of
