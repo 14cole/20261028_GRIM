@@ -443,9 +443,6 @@ class PoSolverWorkspace(QWidget):
                 row.addWidget(self.advice, 1)
                 row.addWidget(self.use_step, 0, Qt.AlignmentFlag.AlignTop)
                 looks.addRow(row)
-        looks.addRow(self._hint(
-            "Azimuth counts in the mesh's axes, as phi in SENTRi: 0\u00b0 is +x, the right side, and "
-            "90\u00b0 is +y, the nose. Elevation counts up from the horizon."))
 
         file = self._group("4. Result file", column)
         self.output = _PathPicker(caption="Save the result", save=True, parent=self,
@@ -1166,7 +1163,7 @@ class PoSolverWorkspace(QWidget):
         for key, samples in axes.items():
             self.axes[key].show_samples(samples)
         if not record.get("nose_azimuth_deg"):
-            odd.append("its azimuths count from the nose, and a new solve counts them from +x, "
+            odd.append("its azimuths count from the mesh's +y, and a new solve counts them from +x, "
                        "90\u00b0 more for the same look")
         self.output.set_path(path)
         self._suggested, self._may_replace = "", None

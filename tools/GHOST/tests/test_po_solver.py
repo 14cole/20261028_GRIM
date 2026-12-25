@@ -759,7 +759,7 @@ class PoSolver(BuildFiles):
             page.output.set_path(str(self.dir / "before.grim"))
             self.solve()
         page.open_result(page.result)
-        self.assertIn("its azimuths count from the nose, and a new solve counts them from +x", page.error.text())
+        self.assertIn("its azimuths count from the mesh's +y, and a new solve counts them from +x", page.error.text())
 
     def test_a_canceled_or_failed_run_changes_nothing(self):
         page, said = self.page, []

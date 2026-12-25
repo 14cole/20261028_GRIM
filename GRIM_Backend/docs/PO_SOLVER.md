@@ -34,12 +34,11 @@ They count in the axes of the mesh, as in SENTRi and other solvers that are run 
 | Azimuth | 0° | 90° | 180° | 270° (-90°) |
 | --- | --- | --- | --- | --- |
 | Radar on the side of | +x | +y | -x | -y |
-| It sees the | right side | nose | left side | tail |
 
 Elevation counts up from the horizon, SENTRi's theta down from +z. To compare the two in Plotting,
 use **SENTRi El→GRIM** on the SENTRi file. GHOST's bodies of revolution count azimuth from the
-nose instead: add 90 to theirs with **Shift** before you compare. Assembly knows where the nose of
-a result from this tab is.
+nose instead: add 90 to theirs with **Shift** before you compare. Assembly takes +y as the
+nose, as for every mesh.
 
 The file holds VV, HH and VH with their phase,
 and is an ordinary `.grim` response. It says that it was solved from a mesh, with which
