@@ -15,6 +15,7 @@ from ibc.uncertainty import impedance_envelope
 
 os.environ.setdefault('QT_QPA_PLATFORM', 'offscreen')
 try:
+    from PySide6.QtGui import QPaintDevice
     from PySide6.QtWidgets import QApplication, QWidget
     from ibc.sweep_results import SweepResultsPanel
     from ibc.ui import ImpedanceGui
@@ -133,6 +134,16 @@ class ImpedanceExport(unittest.TestCase):
                     panel.bound.setCurrentIndex(0)
         app.processEvents()
         panel.close()
+
+    def test_every_widget_answers_when_the_monitor_scaling_changes(self):
+        """Qt then calls QWidget.metric(), so an attribute of that name ends GRIM."""
+        app = QApplication.instance() or QApplication([])
+        gui = ImpedanceGui()
+        for widget in (gui, *gui.findChildren(QWidget)):
+            with self.subTest(type(widget).__name__):
+                self.assertGreater(widget.metric(QPaintDevice.PaintDeviceMetric.PdmDpiY), 0)
+        gui.deleteLater()
+        app.processEvents()
 
     def test_older_projects_get_the_default_for_added_rows(self):
         app = QApplication.instance() or QApplication([])
