@@ -268,8 +268,8 @@ class SheetDielectricTests(unittest.TestCase):
         ref, _ = fields(text)
         reverse, _ = fields(text.replace(CARD, '0.055 0.0 -0.045 0.0'))
         np.testing.assert_allclose(reverse, ref, atol=1.e-10)
-        for limit, backend in [('1', 'cpu_hmatrix'), ('1024', 'cpu_compressed')]:
-            with patch.dict(os.environ, GHOST_HMATRIX_MIN_UNKNOWNS=limit):
+        for limit, fmm, backend in [('1', '1', 'cpu_fmm'), ('1', '0', 'cpu_hmatrix'), ('1024', '1', 'cpu_compressed')]:
+            with patch.dict(os.environ, GHOST_HMATRIX_MIN_UNKNOWNS=limit, GHOST_2D_FMM=fmm):
                 grid, metadata = fields(text, 'compressed', bistatic=True)
             self.assertEqual(metadata['linear_backend'], backend)
             np.testing.assert_allclose(grid.reshape(2, 5, 5).diagonal(axis1=1, axis2=2),

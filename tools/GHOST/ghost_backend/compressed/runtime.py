@@ -124,7 +124,9 @@ def planned_forecast(n, d, count, batch, threads, resources, safety=1., floor_gb
         # larger remainder can enable a second operator and invalidate the
         # single-operator workspace used to compute that very remainder.
         plan = fixed_plan(True)
-        if plan['peak_bytes'] <= reservation and plan['storage_fits']:
+        if plan['storage_method'] == 'fmm_model':
+            plan['pairing_reason'] = 'The FMM assembles each polarization alone.'
+        elif plan['peak_bytes'] <= reservation and plan['storage_fits']:
             plan['pairing_reason'] = 'Paired operators, inverse and phase workspaces fit.'
         else:
             plan = fixed_plan(False)
@@ -207,9 +209,12 @@ def hierarchical_selected(n):
 def hierarchical(oracle,xy):
     """(operator, None) above the hierarchical threshold, else (None, fallback reason or None).
 
-    The tile operator of the original path remains for smaller systems, for
-    oracles the hierarchical operator cannot sample safely, and whenever its
-    assembly is rejected (measured error, rank or storage).
+    The FMM (``ghost_backend.fmm``) comes first. The hierarchical matrix takes
+    the systems that the FMM does not cover, and those where it failed its
+    checks or its storage limit. The tile operator of the original path remains
+    for smaller systems, for oracles the hierarchical operator cannot sample
+    safely, and whenever its assembly is rejected (measured error, rank or
+    storage).
     """
     from ghost_backend.compressed import hmatrix
     if not hierarchical_selected(oracle.n):return None,None
@@ -224,6 +229,55 @@ def hierarchical(oracle,xy):
     reason=hmatrix.unsupported(oracle)
     if reason is not None:return None,reason
     sources=getattr(oracle,'oracles',None)
+    from ghost_backend.fmm import assembly as fmm
+    if sources and not fmm.unavailable():
+        return None,'The FMM assembles each polarization alone.'
+    if not sources:
+        operator,reason=fmm.build(oracle,xy)
+        if operator is not None:return operator,None
+        # The failed attempt is freed by now, so its memory serves the other operator.
+        if reason:return take_over(oracle,xy,reason)
+    return _hierarchical_matrix(oracle,xy,sources)
+
+
+def take_over(oracle,xy,reason):
+    """``hierarchical``'s answer for a system that was admitted for the FMM, which failed for ``reason``."""
+    from ghost_backend.fmm import assembly as fmm
+    fmm.report(reason)
+    refused=admit_hierarchical_matrix(oracle)
+    operator,refused=_hierarchical_matrix(oracle,xy,None) if refused is None else (None,refused)
+    if operator is None:return None,refused+' Before that, the FMM failed. '+reason
+    operator.evidence['fmm_fallback']=reason
+    return operator,None
+
+
+def admit_hierarchical_matrix(oracle):
+    """Price the hierarchical matrix in place of the FMM; None if it fits, else why not."""
+    from ghost_backend.compressed.memory import GIB
+    from ghost_backend.compressed.worker_pool import retained_bytes
+    from ghost_backend.execution.cpu import configured_batch_size, current_state
+    from ghost_backend.execution.memory_budget import record_plan
+    from ghost_backend.twod import solver
+    from ghost_backend.twod.operators import get_assembly_threads
+    state=current_state()
+    resources=dict(getattr(state,'current_resources',None) or {})
+    model=(resources.get('hmatrix_storage') or {}).get('compressed')
+    if model is None:return None            # admitted with the hierarchical matrix's own forecast
+    resources['hmatrix_storage']=model
+    count=max(1,state.n_rhs)
+    live=solver._process_rss_bytes()+retained_bytes()
+    plan=planned_forecast(resources['nodes'],oracle.n,count,min(configured_batch_size(),count),
+        get_assembly_threads(),resources,live_residency_bytes=live)
+    limit=solver._solve_memory_limit_gb(live/GIB)*GIB
+    if plan['peak_bytes']>limit:
+        return 'MemoryError: The hierarchical matrix needs {:.2f} GiB in place of the FMM; {:.2f} GiB allowed.'.format(
+            plan['peak_bytes']/GIB,limit/GIB)
+    record_plan(plan)
+    return None
+
+
+def _hierarchical_matrix(oracle,xy,sources):
+    from ghost_backend.compressed import hmatrix
     mesh=sources[0].mesh if sources else oracle.mesh
     if sources:
         from ghost_backend.execution.memory_budget import current

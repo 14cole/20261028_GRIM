@@ -335,9 +335,33 @@ and existing ownership rules. Spools close on completion or failure. BoR
 retains its existing policy; its shared residual spool uses the same bounded
 read buffer.
 
+## Fast multipole operator
+
+Compressed solves supported systems with a fast multipole method (FMM) from 1,024 unknowns, the same threshold as for the [hierarchical operator](#hierarchical-2-d-operator). It covers every formulation that the hierarchical operator covers. The code is in `ghost_backend/fmm`, and [the comparison with Dense](studies/fmm/README.md) holds times and memory. `GHOST_2D_FMM=0` turns it off, and Compressed then uses the hierarchical operator.
+
+*Structure.* Unknowns are clustered by bisection until every cluster of the lowest level holds at most 90 points. Two clusters interact by translation if the gap between the smallest circles around them is at least 0.8 times the larger radius. All other pairs on the lowest level form the near field.
+
+*Near field.* Its coefficients are stored exactly. A compiled rule integrates the same basis functions as GHOST's coefficient oracle, with a table and a series of the Green function for each medium. Where two sides nearly touch, as in thin paint or a hairline gap, a substitution in both integrals removes the near singularity, so the time grows only with the logarithm of length over gap. Free ends, junctions and the local terms come from GHOST's own formulation.
+
+*Far field.* Each cluster radiates through cylindrical waves about its centre. Their number is chosen for an accuracy of 1e-12 and also covers what the cluster contributes to the waves of its parents. Parents reuse their children's waves, so storage grows in proportion to the unknowns. A translation between two clusters is a Toeplitz matrix. Only its generator is stored, and larger ones are applied by FFT. One product serves all angles of a batch.
+
+*Direct inverse.* The solver does not iterate from scratch for each angle. It eliminates each cluster's unknowns except a few that the rest of the body can see, level by level, to a tolerance of 1e-10. One inverse serves all angles.
+
+*Solutions.* Each solution is corrected with its residual until its backward error is below 3e-15 or stops improving below 1e-13. If a column does not contract, GMRES finishes it. The gate of 1e-12 for the backward error is the same as for the other backends.
+
+*Checks.* An error in the operator would not show in its own residual. Every solve therefore makes three checks before it releases a field:
+
+- Every near coefficient is evaluated a second time, with other quadrature points and another table. The two must agree to 1e-11 of the row and column scale.
+- 48 rows, 48 columns and at least one row of every cluster, drawn at random, are compared with GHOST's coefficient oracle. A row's errors must add up to less than 1e-11 of the matrix norm. For quadratic and cubic elements, and at joints and free ends, the limit is 50 times wider, because the oracle itself is accurate to about 4e-11 there.
+- Checksums of everything that a product reads are taken when it is built and verified before each batch of angles is released. A change stops the solve, or makes Automatic replay the request.
+
+*Other operators.* The hierarchical operator takes over if a check of the operator or of a solution fails, if the inverse is not usable, or if the storage limit is reached. Angles that passed their checks before are kept. It must first pass its own memory admission. The run reports the change and its reason. Thin layers with a magnetic contrast, and installations without the compiled libraries, use the hierarchical or tiled operator from the start.
+
+*Memory.* The admission forecast follows from the cluster tree. The size of the inverse is estimated from a fit to finished ones, and the storage limit holds while the inverse is built. The FMM assembles the two polarizations one after the other. On Linux, the environment variable `MALLOC_ARENA_MAX=1` lowers the peak of either backend by a further 50 to 100 MiB, because threads then keep less freed memory.
+
 ## Hierarchical 2-D operator
 
-For supported systems, Compressed uses a hierarchical operator from 1,024 unknowns. Smaller and excluded systems use tiled storage. `GHOST_HMATRIX_MIN_UNKNOWNS` overrides the threshold, with zero disabling the hierarchical operator. Automatic chooses between Compressed and Dense using the mesh, available resources and expected work. See [run profiles](RUN_PROFILES.md#what-is-automatic) for the selection and fallback rules.
+This operator serves the systems that the [fast multipole operator](#fast-multipole-operator) does not cover or had to give up. For supported systems, Compressed uses either of them from 1,024 unknowns. Smaller and excluded systems use tiled storage. `GHOST_HMATRIX_MIN_UNKNOWNS` overrides the threshold, with zero disabling both. Automatic chooses between Compressed and Dense using the mesh, available resources and expected work. See [run profiles](RUN_PROFILES.md#what-is-automatic) for the selection and fallback rules.
 
 *Structure.* Unknowns are clustered by the bisection of `spatial_order`
 (the inverse tree's permutation), leaves holding about 128 distinct points

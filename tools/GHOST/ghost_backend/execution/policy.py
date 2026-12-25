@@ -33,13 +33,16 @@ BACKENDS = ('dense', 'compressed')
 # Conservative small-host starting policy, not a universal time crossover.
 # Both candidates must still pass full per-solve memory admission.
 AUTOMATIC_DENSE_LIMIT = 10000
+# The same where Compressed runs on the FMM (``ghost_backend.fmm``).
+AUTOMATIC_FMM_LIMIT = 6000
 AUTOMATIC_MEMORY_MARGIN = .2
 
 
 def rank_automatic(candidates, budget_gib, unknowns, *, diagnostics=None, margin=AUTOMATIC_MEMORY_MARGIN):
     decision = {}
     ranked = rank_candidates(candidates, budget_gib, margin, diagnostics=decision, prefer_dense=False)
-    preferred = 'dense' if int(unknowns) < AUTOMATIC_DENSE_LIMIT else 'compressed'
+    limit = AUTOMATIC_FMM_LIMIT if candidates.get('compressed', {}).get('fmm') is True else AUTOMATIC_DENSE_LIMIT
+    preferred = 'dense' if int(unknowns) < limit else 'compressed'
     if (preferred == 'compressed' and decision['margin_applied'] and len(ranked) == 2
             and candidates['dense'].get('nonlocal_layer_in_memory_lu') is True
             and candidates['compressed']['peak_gb'] <= candidates['dense']['peak_gb']):
@@ -51,7 +54,7 @@ def rank_automatic(candidates, budget_gib, unknowns, *, diagnostics=None, margin
         ranked.remove(preferred)
         ranked.insert(0, preferred)
     decision.update(selected=ranked[0], policy='memory_and_size_v1',
-                    unknowns=int(unknowns), dense_limit=AUTOMATIC_DENSE_LIMIT,
+                    unknowns=int(unknowns), dense_limit=limit,
                     preferred=preferred, preference_changed_winner=ranked[0] != decision['cost_winner'])
     if diagnostics is not None:
         diagnostics.clear()
@@ -92,6 +95,16 @@ def stage_work(resources, n_angles, mode, assembly_threads=1, blas_threads=1):
             if hierarchical else d**3)
     model=resources.get('hmatrix_storage')
     from ghost_backend.compressed import hmatrix
+    if mode=='compressed' and model is not None and model['method']=='fmm_model' and hmatrix.selected(d):
+        # FMM (ghost_backend.fmm): the assembly follows its near coefficients, the
+        # inverse its stored entries times the rank, and a batch of angles reads the
+        # operator and the inverse a few times. Calibrated with four threads on five
+        # systems of 1,764 to 10,302 unknowns.
+        entries=float(model['inverse_bytes'])/16
+        return dict(assembly_far=3.*float(model['coefficients'])/assembly_threads,assembly_near=0.,
+            compression=0.,factorization=300.*entries*model['inverse_rank']/blas_threads,
+            rhs=9.*(float(model['retained_entries'])+entries)*angles/blas_threads,other=1.,
+            factor_regime='compressed_fmm',assembly_threads=assembly_threads,blas_threads=blas_threads)
     if mode=='compressed' and model is not None and hmatrix.selected(d):
         # Hierarchical operator (compressed.hmatrix): coefficient queries cost
         # about 3.6 dense-assembly entries each (no reciprocal reuse), its

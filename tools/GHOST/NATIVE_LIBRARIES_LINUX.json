@@ -69,6 +69,71 @@
       ]
     },
     {
+      "path": "ghost_backend/twod/assembly/native/libghost_fmm_passes.so",
+      "bytes": 29368,
+      "sha256": "370ce5004ec2dbc0f195f06677b4311a8e7235c6fdcd28045b7effe4be995b82",
+      "source": "ghost_backend/twod/assembly/native/fmm_passes.c",
+      "source_sha256": "ff99306612e25f9d8c0d53d15e4572755a05c0cc4a7baffc8b67346f722057c0",
+      "required_exports": [
+        "ghost_fmm_run",
+        "ghost_fmm_sizes",
+        "ghost_fmm_digest"
+      ],
+      "needed_libraries": [
+        "libm.so.6",
+        "libc.so.6"
+      ],
+      "required_symbol_versions": [
+        "GLIBC_2.2.5",
+        "GLIBC_2.14"
+      ],
+      "compiler": "Zig 0.13.0 cc -target x86_64-linux-gnu.2.28 -march=x86_64",
+      "vector_dispatch": "SSE2 baseline"
+    },
+    {
+      "path": "ghost_backend/twod/assembly/native/libghost_fmm_nearfield.so",
+      "bytes": 127816,
+      "sha256": "c2e9ffb024442df00eef124f6f012761628f38f041837cbd030fe8c3f7b12a36",
+      "source": "ghost_backend/twod/assembly/native/fmm_nearfield.c",
+      "source_sha256": "24918943006756d308b801a9676c67c15c670753b616a076a78316fe14e7fac6",
+      "required_exports": [
+        "ghost_fmm_nearfield",
+        "ghost_fmm_expansions"
+      ],
+      "needed_libraries": [
+        "libm.so.6",
+        "libc.so.6"
+      ],
+      "required_symbol_versions": [
+        "GLIBC_2.2.5",
+        "GLIBC_2.23"
+      ],
+      "compiler": "Zig 0.13.0 cc -target x86_64-linux-gnu.2.28 -march=x86_64",
+      "vector_dispatch": "SSE2 baseline"
+    },
+    {
+      "path": "ghost_backend/twod/assembly/native/libghost_fmm_inverse.so",
+      "bytes": 14944,
+      "sha256": "f91159499e2bcb2e09663593ebe28e91d542704c3c8e09bdff3d1d1585e33150",
+      "source": "ghost_backend/twod/assembly/native/fmm_inverse.c",
+      "source_sha256": "810920bff851ccf6e868bf3d0d07eff7581fbc6a9a657b29f9f59756978b4ebe",
+      "required_exports": [
+        "ghost_fmm_eliminate",
+        "ghost_fmm_blocks",
+        "ghost_fmm_free"
+      ],
+      "needed_libraries": [
+        "libm.so.6",
+        "libc.so.6"
+      ],
+      "required_symbol_versions": [
+        "GLIBC_2.2.5",
+        "GLIBC_2.14"
+      ],
+      "compiler": "Zig 0.13.0 cc -target x86_64-linux-gnu.2.28 -march=x86_64",
+      "vector_dispatch": "SSE2 baseline"
+    },
+    {
       "path": "ghost_backend/bor/native/bor_stream_kernel.linux-x86_64.so",
       "bytes": 91688,
       "sha256": "cf05635e0dad323d065befe0d29c2a86f400835d968f686593bf3ace1801d287",

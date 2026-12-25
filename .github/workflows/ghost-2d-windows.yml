@@ -16,7 +16,7 @@ jobs:
   windows:
     # The review branch already gets a push build. PRs also test the merge commit.
     runs-on: windows-2022
-    timeout-minutes: 20
+    timeout-minutes: 40
     strategy:
       fail-fast: false
       matrix:
