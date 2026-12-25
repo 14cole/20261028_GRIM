@@ -1,8 +1,16 @@
 # UPD-071: the fast multipole method (FMM) solves large bodies in GHOST 2-D
 
-Commit `3aa35cd9` of the GHOST session: the submission `9c8fb8fa` and two revisions. Automatic uses the FMM from 6,000 unknowns, where it used Dense up to 10,000. Compressed uses it from 1,024. It comes with three C files and six compiled libraries for Windows and Linux.
+Commit `63053bda` of the GHOST session: the submission `9c8fb8fa` and three revisions, the last of which only gives `main`'s own Windows workflow 40 minutes in place of 20. Automatic uses the FMM from 6,000 unknowns, where it used Dense up to 10,000. Compressed uses it from 1,024. It comes with three C files and six compiled libraries for Windows and Linux.
 
-**State: right, with one line to add before the merge.** `main`'s own workflow `ghost-2d-windows.yml` ends after 20 minutes. Its tests take 8 to 10 minutes there today and 16 with those of the FMM, and its other steps take two more. A slow runner would cut it off and leave `main` red without a fault, so the limit has to go up.
+**State: right in what it computes. One line is asked for before the merge, because one of its own tests depends on the draw.**
+
+## To correct: a test that fails about once in 25 runs
+
+`test_a_damaged_operator_is_replaced_or_stops_the_sweep` changes one near coefficient just before a solve and expects the seal to stop the sweep. But the solution is first checked on 48 of the 900 exact rows, drawn afresh for each operator. If the changed row is among them, "The FMM solution failed the check on exact rows" comes first, and the hierarchical matrix takes over without a look at the seal. The result is right (1.1e-12 from Dense), but the test fails.
+
+It failed in the last full run on Linux, and in 4 of 120 repetitions, each time with the changed row among the drawn ones. On `main` it would turn the workflow red now and then without a fault.
+
+Tried: `FMMFactor.solve` looks at the seal before it hands over, `self.a.seal.verify('before another operator took over')` ahead of `self._hand_over(reason)`. Then data that has changed in memory stops the sweep in every case, as the module's text promises. All four draws that had failed are right with it. `again.py` repeats the tests of the FMM for half an hour, with or without this line.
 
 ## Corrected in the second revision: round bodies side by side
 
@@ -39,12 +47,14 @@ In `9c8fb8fa` the time grew as 1/gap: two plates of 5 wavelengths, 1e-5 waveleng
 | 2,329 recorded results against `main` | 2,327 identical; the forecast of cost and memory changes, as it should |
 | `element_pairs.py`: 3,000 random pairs of elements that nearly touch, against an own integration in extended precision. Side by side, tilted, in line, end over element, corners; gaps from .35 down to 1e-7 of the shorter one; with and without losses; linear, quadratic, cubic | At most 2e-13, for both evaluations |
 | The smallest circle against an exact method, 1,450 point sets, also in line, repeated, or far from the origin | At most 1e-9 |
-| `far_field.py`: 475 scenes of points, against the exact Green function | At most 2e-13 |
+| `far_field.py`: 472 scenes of points, against the exact Green function | At most 2e-13 |
 | `several_parts.py`: 60 pairs of metal cylinders, 5 of glass, Linux and Windows | All solved by the FMM; glass 7 s in place of 24 s |
 | `hairline_gaps.py`: gaps from 1e-2 to 1e-5 wavelengths, Linux and Windows | 1.2 to 1.6 s for each, at most 6e-11 from Dense. At 1e-6 all three solvers refuse with the same message |
 | `against_dense.py` on Windows: 48 random bodies | At most 1.9e-11 from Dense, nothing handed over |
 | `when_it_goes_wrong.py` on Windows: missing or broken libraries, Cancel, sweeps, bistatic, 3,601 angles | All right |
 | `memory_checks.sh`: address sanitizer on 14 bodies that reach the new integration, thread sanitizer on 7 kinds | No report, apart from the harmless one about `lgamma` (see below) |
+| Radomes of 100 and 150 wavelengths with metal inside on Windows, against the exact series, 26,700 and 40,100 unknowns (`largest_radomes.py`) | Errors at most 2.4e-5, 280 and 650 s each |
+| `very_large.py` on Windows | All right |
 | Bodies that cross or touch | Refused before any solver starts, as before |
 
 ## What was checked earlier
