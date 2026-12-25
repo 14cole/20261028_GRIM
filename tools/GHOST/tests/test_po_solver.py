@@ -21,6 +21,8 @@ try:
     from PySide6.QtGui import QCloseEvent
     from PySide6.QtWidgets import QApplication, QFileDialog, QMessageBox
     from GRIM_Backend.assembly.scene_picking import on_screen
+    from GRIM_Backend.datasets import transforms
+    from GRIM_Backend.datasets.grid import RcsGrid
     from GRIM_Backend.po import workspace as po
     from GRIM_Backend.po.workspace import PoSolverWorkspace
 except ImportError as error:
@@ -172,11 +174,27 @@ class PoSolver(BuildFiles):
         self.assertEqual(used, [dict(response=page.result, mesh=str(self.dir / "box.stl"), units="meters",
                                      flip_normals=False)])
 
+    def answer(self, button):
+        return mock.patch.object(po.QMessageBox, "question", return_value=button)
+
     def test_a_file_is_replaced_only_after_a_question(self):
+        page, answer = self.page, self.answer
         self.enter()
         self.solve()
         before = Path(self.page.result).stat().st_mtime_ns
-        answer = lambda button: mock.patch.object(po.QMessageBox, "question", return_value=button)
+        # The save window asks about the file that it returns, and about no other.
+        for returned, taken, asks in (("", "box_po.grim", 1), ("box_po", "box_po.grim", 1),
+                                      ("run_3.5GHz", "run_3.5GHz.grim", 1), ("other.grim", "other.grim", 0)):
+            with self.subTest(returned):
+                (self.dir / taken).touch()
+                chosen = str(self.dir / returned) if returned else ""
+                with mock.patch.object(QFileDialog, "getSaveFileName", return_value=(chosen, "")):
+                    page.output.button.click()
+                self.assertEqual(page.output.path(), str(self.dir / taken))
+                with answer(QMessageBox.StandardButton.No) as asked, mock.patch.object(page, "_start") as started:
+                    page.solve_button.click()
+                    self.assertEqual((asked.call_count, started.call_count), (asks, 1 - asks))
+        page.output.set_path(str(self.dir / "box_po.grim"))
         with answer(QMessageBox.StandardButton.No) as asked:
             self.page.solve_button.click()
         self.assertEqual((asked.call_count, self.page.job_is_running()), (1, False))
@@ -191,11 +209,56 @@ class PoSolver(BuildFiles):
         write_stl(self.dir / "box.stl", 2.0 * box())
         os.utime(self.dir / "box.stl", ns=(1, 1))
         page.solve_button.click()
-        self.until(lambda: page.job_is_running() or page.error.isVisible())
         self.until(lambda: not page.job_is_running())
         self.assertFalse(page.error.isVisible())
         self.assertIn("0.8 \u00d7 2 \u00d7 0.4 m", page.mesh_hint.text())
         self.assertTrue(Path(page.result).exists())
+        # The wait is a part of the run: its entries stay, and it can be canceled.
+        page.output.set_path(str(self.dir / "later.grim"))
+        go, read, started = threading.Event(), po.MeshSurvey._read, []
+
+        def slowly(survey, mesh):
+            go.wait(10.0)
+            read(survey, mesh)
+
+        with mock.patch.object(po.MeshSurvey, "_read", slowly), \
+                mock.patch.object(page, "_start", lambda settings: started.append(settings)):
+            for stamp in (2, 3):
+                os.utime(self.dir / "box.stl", ns=(stamp, stamp))
+                page.solve_button.click()
+                self.assertTrue(page.job_is_running() and page.cancel_button.isVisible())
+                self.assertFalse(page.axes["frequencies_ghz"].isEnabled() or page.solve_button.isVisible())
+                self.assertEqual(started, [])
+                if stamp == 2:
+                    page.cancel_button.click()
+                    self.assertFalse(page.job_is_running())
+                    self.assertTrue(page.axes["frequencies_ghz"].isEnabled() and page.solve_button.isVisible())
+                go.set()
+                self.until(lambda: not page.job_is_running())
+                self.look()
+                self.assertEqual(len(started), stamp - 2)
+                go.clear()
+
+    def test_a_finished_run_is_never_lost(self):
+        page = self.page
+        self.enter()
+        page.output.set_path(str(self.dir / "gone" / "box.grim"))
+        self.refused("The folder")
+        page.output.set_path(str(self.dir / "taken.grim"))
+        replace = os.replace
+
+        def held(source, target):
+            """Another program holds the file."""
+            if Path(target) == self.dir / "taken.grim":
+                raise PermissionError(13, "in use")
+            replace(source, target)
+
+        with mock.patch.object(os, "replace", held):
+            page.solve_button.click()
+            self.until(lambda: not page.job_is_running())
+        self.assertEqual(page.error.text(), "taken.grim could not be replaced (in use). The result was "
+                                            f"saved as {self.dir / 'taken_2.grim'}.")
+        self.assertEqual((page.result, page.views.currentIndex()), (str(self.dir / "taken_2.grim"), 1))
 
     def test_advises_the_angle_step_and_tells_the_time(self):
         page = self.page
@@ -368,8 +431,8 @@ class PoSolver(BuildFiles):
         QApplication.sendEvent(page, QEvent(QEvent.Type.WindowActivate))
         self.look()
         model, colors = page.canvas.model, page.materials.colors()
-        self.assertEqual({name: model.group(name).style["color"] for name in model.group_ids},
-                         {f"block/{page._block_names()[0]}": colors["rest"], "coated area": colors[""]})
+        self.assertEqual({name: model.group(name).style["color"] for name in model.group_ids if name != "body"},
+                         {"bare metal": colors["rest"], "coated area": colors[""]})
         self.assertNotEqual(colors["rest"], colors[""])
         # Its name outlines it.
         page.materials._names[""].click()
@@ -403,7 +466,7 @@ class PoSolver(BuildFiles):
             go.wait(10.0)
             if cancel_check():
                 raise InterruptedError
-            return 0.5, 1.0, []
+            return 0.5, 1.0, [], box((1.0, 1.0, 1.0)), np.arange(12) % 2
 
         with mock.patch.object(mesh_estimate, "coated_share", coated_share):
             page.set_area(str(self.dir / "box.stl"))
@@ -441,7 +504,7 @@ class PoSolver(BuildFiles):
         self.assertEqual(offered("skin"), [metal, "foam.csv", "ram.csv", browse])
         # Each material has its color, in the list and in the view.
         model = page.canvas.model
-        shown = {name: model.group(name).style["color"] for name in model.group_ids}
+        shown = {name: model.group(name).style["color"] for name in model.group_ids if name != "body"}
         self.assertEqual(shown, {f"block/{name}": color for name, color in listed.colors().items()})
         self.assertEqual(len(set(shown.values())), 3)
         listed._names["ends"].click()
@@ -465,14 +528,86 @@ class PoSolver(BuildFiles):
         # A lost file is named.
         ram.unlink()
         self.refused("ram.csv of block ends was not found")
-        # A mesh that turns out to have blocks asks for a look at the materials first.
+        # A mesh that turns out to have other blocks asks for a look at the materials first.
         self.enter()
         write_exodus(self.dir / "new.exo", nodes, [(1, "SHELL4", QUADS[[0, 1]]), (2, "SHELL4", QUADS[2:5]),
                                                    (3, "TRISHELL3", TOP)], ["a", "b", "c"])
         again.mesh.set_path(str(self.dir / "new.exo"))
-        again.solve_button.click()
-        self.until(lambda: again.error.isVisible() or again.job_is_running())
-        self.assertIn("The mesh has new blocks. Check the material of each.", again.error.text())
+        with self.answer(QMessageBox.StandardButton.Yes):
+            again.solve_button.click()
+        self.until(lambda: not again.job_is_running())
+        self.assertIn("The mesh has other blocks than before. Check the materials", again.error.text())
+
+    def test_coatings_do_not_vanish_with_their_blocks(self):
+        """A new export may have other blocks, or one alone."""
+        page, listed, mesh, ram = self.page, self.page.materials, self.dir / "body.exo", self.dir / "ram.csv"
+        ram.write_text(RAM)
+        stamps = iter(range(1, 100))
+
+        def export(*blocks):
+            nodes, cells = (CORNERS - 0.5) * [0.4, 1.0, 0.2], [*QUADS, [4, 5, 6, 7]]
+            write_exodus(mesh, nodes, [(number, "SHELL4", np.array([cells[k] for k in sides]))
+                                       for number, (_name, sides) in enumerate(blocks, 1)],
+                         [name for name, _sides in blocks])
+            os.utime(mesh, ns=(next(stamps),) * 2)
+
+        def back():
+            """Back from the CAD program."""
+            QApplication.sendEvent(page, QEvent(QEvent.Type.WindowActivate))
+            self.look()
+
+        split, one = (("hull", [0, 1, 2, 3]), ("nose", [4, 5])), (("body", range(6)),)
+        said = "The mesh has other blocks than before. Check the materials"
+        for early in (False, True):
+            with self.subTest(early=early), mock.patch.object(page, "_start") as started:
+                page.error.hide()
+                export(*split)
+                self.enter("body.exo")
+                self.coat(ram, "nose")
+                self.assertFalse(page.area_hint.isVisible())
+                export(*split[::-1])                    # the same ones in another order
+                back()
+                self.assertFalse(page.area_hint.isVisible())
+                self.assertEqual(listed.materials(), {"nose": str(ram), "hull": None})
+                export(*one)
+                if not early:
+                    back()
+                    self.assertIn(said, page.area_hint.text())
+                page.solve_button.click()
+                self.until(lambda: not page.job_is_running())
+                self.assertIn(said, page.error.text())
+                self.assertEqual(list(listed.lines()), [""])
+                started.assert_not_called()
+                # Once it was said, bare metal is what is wanted.
+                self.assertFalse(page.area_hint.isVisible())
+                page.solve_button.click()
+                self.until(lambda: started.called)
+        # A coating of the whole body does not come back unseen either.
+        self.coat(ram)
+        self.assertFalse(page.area_hint.isVisible())
+        export(*split)
+        back()
+        self.assertIn(said, page.area_hint.text())
+        self.material("hull", "Metal (PEC)")
+        self.assertFalse(page.area_hint.isVisible())
+        export(*one)
+        back()
+        self.assertEqual(listed.lines()[""][1], "ram.csv")
+        self.refused(said)
+
+    def test_tells_how_fine_the_mesh_is(self):
+        turn = np.linspace(0.0, 2.0 * np.pi, 25)
+        ring = np.stack([0.2 * np.cos(turn), 0.0 * turn, 0.2 * np.sin(turn)], axis=1)
+        a, b = ring[:-1], ring[1:]
+        far = [0.0, 1.0, 0.0]
+        tube = np.concatenate([np.stack(part, axis=1) for part in (
+            (a, a + far, b), (b, a + far, b + far), (b, 0.0 * a, a), (a + far, 0.0 * a + far, b + far))])
+        write_stl(self.dir / "tube.stl", tube)
+        self.enter("tube.stl", frequencies="1, 3")
+        self.assertNotIn("round shape", self.page.mesh_hint.text())
+        enter_samples(self.page.axes["frequencies_ghz"], "3, 30")
+        # The flat sides lie up to 0.2 * (1 - cos(7.5 degrees)) = 1.7 mm below the round.
+        self.assertRegex(self.page.mesh_hint.text(), r"stand for a round shape up to about 1\d GHz\.")
 
     def test_a_large_mesh_is_shown_without_gaps(self):
         """The view joins near corners. It leaves out no triangle that would leave a hole."""
@@ -493,8 +628,14 @@ class PoSolver(BuildFiles):
         edges = np.sort(corners[:, [[0, 1], [1, 2], [2, 0]]].reshape(-1, 2), axis=1)
         count = np.unique(edges, axis=0, return_counts=True)[1]
         self.assertGreater(np.mean(count == 2), 0.95)
-        few = po.for_the_view(mesh[:10], block[:10])[0]
-        np.testing.assert_array_equal(few, mesh[:10])
+        few = po.for_the_view(mesh[:4000], block[:4000])[0]
+        np.testing.assert_array_equal(few, mesh[:4000])
+        # The view sorts triangles by the depth of their middle, so long ones are split for it.
+        plate = box((1.0, 3.0, 0.1))
+        split, part = po.for_the_view(plate, np.arange(12))
+        self.assertLess(np.linalg.norm(split - split[:, [1, 2, 0]], axis=2).max(), 0.2)
+        self.assertAlmostEqual(area(split), area(plate), places=9)
+        self.assertAlmostEqual(area(split[part == 3]), area(plate[3:4]), places=9)
 
     def test_a_canceled_or_failed_run_changes_nothing(self):
         page, said = self.page, []
@@ -546,15 +687,43 @@ class PoSolver(BuildFiles):
         self.assertEqual(again._result_body["mesh"], "")
         self.refused("Choose the surface mesh")
         # Any other file is refused, and changes nothing.
-        for name in ("other.grim", "text.grim"):
-            other = self.dir / name
-            if name == "other.grim":
-                other = self.body(name, np.arange(0.0, 360.0, 30.0))
-            else:
-                other.write_text("no result")
-            again.open_result(str(other))
-            self.assertIn(f"{name} is not a result of the PO solver.", again.error.text())
-            self.assertEqual(again.result, result)
+        data = Path(result).read_bytes()
+        contents = {"text.grim": b"no result", "empty.grim": b"", "half.grim": data[:len(data) // 2],
+                    "damaged.grim": data[:200] + bytes(60) + data[260:]}
+        for name, content in contents.items():
+            (self.dir / name).write_bytes(content)
+        self.body("other.grim", np.arange(0.0, 360.0, 30.0))
+        for name in ("other.grim", *contents):
+            with self.subTest(name):
+                again.error.hide()
+                again.open_result(str(self.dir / name))
+                self.assertRegex(again.error.text(),
+                                 f"{name} (is not a result of the PO solver|cannot be read)")
+                self.assertTrue(again.error.isVisible())
+                self.assertEqual(again.result, result)
+
+    def test_shows_the_levels_of_a_file_that_was_worked_on(self):
+        """Such a file may store its field in another way, or hold one channel."""
+        page = self.page
+        self.enter()
+        self.solve()
+        solved = RcsGrid.load(page.result)
+        _samples, before = page.plot.curves()
+        for name, made, names in (("offset.grim", transforms.offset_db(solved, 10.0), ["VV", "HH"]),
+                                  ("one.grim", solved.axis_crop(polarizations=["VV"]), ["VV"])):
+            with self.subTest(name):
+                made = made[0] if isinstance(made, tuple) else made
+                made.extra[po.MESH_ESTIMATE_KEY] = solved.extra[po.MESH_ESTIMATE_KEY]
+                made.save(str(self.dir / name))
+                page.open_result(str(self.dir / name))
+                self.assertEqual(page.result, str(self.dir / name))
+                _samples, levels = page.plot.curves()
+                np.testing.assert_allclose(
+                    levels, before[:, :len(names)] + 10.0 * (name == "offset.grim"), atol=1e-3)
+                axes = page.plot.figure.axes[0]
+                page.plot._point_out(mock.Mock(inaxes=axes, xdata=0.0))
+                self.assertEqual(page.plot.readout.text(), "0\u00b0: " + ", ".join(
+                    f"{pol} {level:.1f}" for pol, level in zip(names, levels[0])) + " dBsm")
 
     def test_the_very_file_is_found_by_what_it_holds(self):
         """Two bodies, each with its own coating of the same name beside it."""

@@ -658,7 +658,7 @@ class VehicleAssemblyUiMixin:
         """Take a response that the PO solver wrote, and its mesh, as the vehicle's body.
 
         ``solved`` holds the paths ``response`` and ``mesh``, the ``units`` of the mesh and
-        ``flip_normals``. The mesh may be empty when it was not found.
+        ``flip_normals``. The mesh is empty when it was not found; that of another body goes then.
         """
 
         from PySide6.QtWidgets import QMessageBox
@@ -673,6 +673,9 @@ class VehicleAssemblyUiMixin:
                 f"The body of this vehicle is {Path(before).name}. Use {name} instead? The other "
                 "parts stay.") != QMessageBox.StandardButton.Yes:
             return False
+        if not solved["mesh"] and before != solved["response"] and self.surface_picker.path():
+            self.surface_picker.set_path("")
+            self._surface_path_changed()
         if solved["mesh"]:
             self.surface_units.setCurrentIndex(self.surface_units.findData(solved["units"]))
             self.flip_normals.setChecked(bool(solved["flip_normals"]))
@@ -686,7 +689,8 @@ class VehicleAssemblyUiMixin:
         self.base_picker.set_path(solved["response"])
         self._base_path_changed()
         self.show_part("body")
-        self._announce(f"{name} from the PO solver is the body of this vehicle now.")
+        self._announce(f"{name} from the PO solver is the body of this vehicle now." + (
+            "" if self.surface_picker.path() else " Its mesh was not found. Choose it as the surface mesh."))
         return True
 
     # ---- adding parts ------------------------------------------------------

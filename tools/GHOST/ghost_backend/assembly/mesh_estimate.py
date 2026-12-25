@@ -25,7 +25,7 @@ from ghost_backend.assembly import coated_skin, estimate_advice as advice
 from ghost_backend.assembly.line_expansion import C0, _pol_unit_vectors
 from ghost_backend.geometry.frames import UNIT_SCALE, to_axis_frame
 from ghost_backend.geometry.orientation import (
-    drawn_once, facing_alike, neighbors, outside, shared_faces, welded,
+    drawn_once, facing_alike, neighbors, outside, same_corners, shared_faces, welded,
 )
 
 SCHEMA = "ghost.assembly.mesh-estimate.v1"
@@ -317,17 +317,32 @@ class _CoatedArea:
         return float(self.size[face[which]].sum())
 
 
+def _refuse_two_skins(corner, skin, blocks):
+    """A surface that two blocks hold has no one material. Their order would decide."""
+    number, way = same_corners(corner)
+    side = 2 * number + way
+    order = np.lexsort((skin, side))
+    twice = np.flatnonzero((side[order[1:]] == side[order[:-1]]) & (skin[order[1:]] != skin[order[:-1]]))
+    if len(twice):
+        block, names = blocks
+        first, second = (names[block[order[twice[0] + step]]] for step in (0, 1))
+        raise ValueError(
+            f"The blocks {first} and {second} hold the same surface, and have different materials. "
+            "Take it out of one of them, or give both the same material.")
+
+
 class MeshShape:
     """Outward triangles, sharp outer edges and what may hide them, in meters.
 
     ``skin`` numbers what covers each triangle: 0 is bare metal, 1 the first coating.
+    ``blocks`` goes with it: the block of each triangle, and their names.
     ``coated_area`` holds the triangles of the skin that one coating covers. Without
     either, that coating covers all. Where the skin changes there is an edge as well,
     however smooth the surface.
     """
 
     def __init__(self, triangles, *, flip_normals=False, coated_area=None, skin=None,
-                 cancel_check=None):
+                 blocks=None, cancel_check=None):
         triangles = np.asarray(triangles, float)
         if triangles.ndim != 3 or triangles.shape[1:] != (3, 3) or not len(triangles):
             raise ValueError("The mesh holds no triangles.")
@@ -340,6 +355,9 @@ class MeshShape:
         keep = ((corner[:, 0] != corner[:, 1]) & (corner[:, 1] != corner[:, 2])
                 & (corner[:, 2] != corner[:, 0]))
         keep[keep] = ~shared_faces(triangles[keep], corner[keep])
+        if blocks is not None:
+            block, names = blocks
+            _refuse_two_skins(corner[keep], np.asarray(skin)[keep], (block[keep], names))
         keep &= drawn_once(corner)
         if not keep.any():
             raise ValueError("The mesh holds no triangles.")
@@ -355,6 +373,8 @@ class MeshShape:
         self.inward_open_parts = int(np.count_nonzero(
             found.open & (found.volume < -0.01 * found.area ** 1.5)))
         # A closed skin drawn once from each side has become two alike.
+        if blocks is not None:
+            _refuse_two_skins(corner, skin, (block[keep], names))
         keep = drawn_once(corner)
         triangles, corner = triangles[keep], corner[keep]
         self.triangles, self.skin = triangles, skin[keep]
@@ -1065,14 +1085,16 @@ def _block_materials(path, names, materials):
 
 def coated_share(mesh, coated_area, units="m", *, cancel_check=None):
     """Which share of the skin of ``mesh`` the mesh of a coated area covers, how many square
-    meters that is, and what to say about it, from their files."""
+    meters that is, what to say about it, and the triangles of the skin with a 1 for each one
+    that is coated, all from their files."""
     from ghost_backend.geometry.surface import read_surface_mesh
     scale = UNIT_SCALE[str(units).strip().lower()]
     shape = MeshShape(read_surface_mesh(str(mesh)) * scale,
                       coated_area=read_surface_mesh(str(coated_area)) * scale,
                       cancel_check=cancel_check)
     share = _coated_share(shape)
-    return share, share * float(shape.area.sum()), _area_warning(shape)
+    return (share, share * float(shape.area.sum()), _area_warning(shape),
+            shape.triangles / scale, shape.skin)
 
 
 def _step_warning(shape, frequencies_ghz, azimuths_deg, elevations_deg):
@@ -1103,6 +1125,57 @@ def check_estimate_grid(frequencies_ghz, azimuths_deg, elevations_deg):
     return frequencies, azimuths, elevations
 
 
+def _check_place(destination):
+    """Say now, and not after the run, that no file can be saved there."""
+    folder = os.path.dirname(destination)
+    if os.path.isdir(destination):
+        raise ValueError(f"{destination} is a folder. Choose a file for the result.")
+    try:
+        handle, tried = tempfile.mkstemp(prefix=".grim.tmp.", dir=folder)
+        os.close(handle)
+        os.unlink(tried)
+    except OSError as exc:
+        raise ValueError(f"No file can be saved in {folder} ({exc.strerror or exc}). Choose another "
+                         "place for the result.") from exc
+
+
+def _save_result(payload, destination, last_check):
+    """Save a finished run. Return its path and, if that is not ``destination``, why.
+
+    It is written beside the file that it replaces, or among the temporary files where that
+    fails, and stays under a name of its own when it cannot take that file's place.
+    """
+    from ghost_backend.io.grim import _save_grim_npz
+
+    name, why = os.path.basename(destination)[:-len(".grim")], ""
+    for folder in (os.path.dirname(destination), tempfile.gettempdir()):
+        staged = None
+        try:
+            handle, staged = tempfile.mkstemp(prefix=f".{name}.tmp.", suffix=".grim", dir=folder)
+            os.close(handle)
+            _save_grim_npz(payload, staged)
+            last_check()
+            if not why:
+                try:
+                    os.replace(staged, destination)
+                    return destination, ""
+                except OSError as exc:
+                    why = f"{os.path.basename(destination)} could not be replaced ({exc.strerror or exc})."
+            number = 2
+            while os.path.exists(kept := os.path.join(folder, f"{name}_{number}.grim")):
+                number += 1
+            os.rename(staged, kept)
+            return kept, why
+        except InterruptedError:
+            raise
+        except OSError as exc:
+            why = why or f"The result could not be saved in {folder} ({exc.strerror or exc})."
+        finally:
+            if staged is not None and os.path.exists(staged):
+                os.unlink(staged)
+    raise OSError(why)
+
+
 def estimate_body_from_mesh(mesh, *, units, output_grim, frequencies_ghz, azimuths_deg,
                             elevations_deg, coating=None, coated_area=None, block_coatings=None,
                             flip_normals=False, cancel_check=None, progress_callback=None):
@@ -1115,7 +1188,8 @@ def estimate_body_from_mesh(mesh, *, units, output_grim, frequencies_ghz, azimut
     place of ``mesh``; without it the coating covers the whole body.
     ``block_coatings`` is for a mesh with blocks instead: {block name: such a coating, or
     None for bare metal}, with every block of the mesh.
-    Returns the written path, the warnings and the shape's facts.
+    Returns the written path, the warnings and the shape's facts. ``saved_elsewhere`` says why
+    when that is not the path that was asked for; it is empty otherwise.
     """
     from ghost_backend.assembly.fields import (
         _record_metadata_advisory, assembly_response_physics_sha256, export_radar_grim,
@@ -1123,7 +1197,6 @@ def estimate_body_from_mesh(mesh, *, units, output_grim, frequencies_ghz, azimut
     )
     from ghost_backend.execution.provenance import sha256_file
     from ghost_backend.geometry.surface import read_surface_blocks, read_surface_mesh
-    from ghost_backend.io.grim import _save_grim_npz
 
     def report(done, message):
         _stop_if(cancel_check)
@@ -1140,6 +1213,7 @@ def estimate_body_from_mesh(mesh, *, units, output_grim, frequencies_ghz, azimut
     if not destination.lower().endswith(".grim"):
         destination += ".grim"
     destination = os.path.abspath(destination)
+    _check_place(destination)
 
     report(0, "Reading the mesh")
     if coated_area and not coating:
@@ -1154,6 +1228,7 @@ def estimate_body_from_mesh(mesh, *, units, output_grim, frequencies_ghz, azimut
         skin = np.array(number)[block]
     shape = MeshShape(
         to_axis_frame(triangles) * UNIT_SCALE[key], skin=skin, cancel_check=cancel_check,
+        blocks=None if skin is None else (block, names),
         coated_area=to_axis_frame(read_surface_mesh(str(coated_area))) * UNIT_SCALE[key]
         if coated_area else None, flip_normals=flip_normals)
     warnings = (_shape_warnings(shape, frequencies)
@@ -1202,58 +1277,48 @@ def estimate_body_from_mesh(mesh, *, units, output_grim, frequencies_ghz, azimut
     radar = np.einsum("nai,nfab,nbj->nfij", basis, scatter, basis)
 
     report(96, "Saving")
-    handle, staged = tempfile.mkstemp(
-        prefix=f".{os.path.basename(destination)}.tmp.", suffix=".grim",
-        dir=os.path.dirname(destination))
-    os.close(handle)
-    try:
-        _saved, payload = export_radar_grim(
-            staged, bor_result=None, placements=[], frequencies_ghz=frequencies,
-            azimuths_deg=azimuths, elevations_deg=elevations, source_path=source.name,
-            history=f"estimate from the mesh {source.name}: {what_is_counted(counted)}",
-            cancel_check=cancel_check, _return_payload=True, _save=False)
-        amplitude = payload.pop("_amp")
-        grid = amplitude.shape[:3]
-        for channel, (row, column) in enumerate(((0, 0), (1, 1), (0, 1))):
-            amplitude[..., channel] = radar[:, :, row, column].reshape(grid)
-        payload["rcs_amp_real"], payload["rcs_amp_imag"] = amplitude.real, amplitude.imag
-        payload["rcs_power"] = (4.0 * math.pi * np.abs(amplitude) ** 2).astype(np.float32)
-        payload["rcs_phase"] = np.angle(amplitude).astype(np.float32)
-        _record_metadata_advisory(payload, (
-            f"The body response is a physical-optics estimate from the mesh {source.name}, not "
-            f"a full-wave result: {what_is_counted(counted)}."))
-        payload[RECORD_KEY] = np.asarray(json.dumps({
-            "schema": SCHEMA,
-            "mesh": source.name,
-            "mesh_sha256": digest,
-            "mesh_units": key,
-            "flip_normals": bool(flip_normals),
-            "triangle_count": len(shape.triangles),
-            "sharp_edge_count": int(np.count_nonzero(shape.edge_angle > math.pi)),
-            "sharp_edge_deg": SHARP_EDGE_DEG,
-            "crease_deg": CREASE_DEG,
-            "nose_azimuth_deg": 0.0,
-            "response_sha256": assembly_response_physics_sha256(
-                dict(payload, _amp=amplitude), source.name),
-            **counted,
-            "model_scope": ("one surface impedance at every angle" if coatings else "bare metal")
-                           + (", on the coated area only" if coated_area else
-                              ", one coating for each block" if len(coatings) > 1 else "")
-                           + "; bounces with shadowing; sharp outer edges; no creeping or "
-                             "traveling waves",
-            "limits": f"{LIMITS} {LIMITS_IN_PART}" if 0 < _coated_share(shape) < 1 and coatings
-                      else LIMITS,
-            "warnings": warnings,
-        }, sort_keys=True))
-        _save_grim_npz(payload, staged)
-        report(99, "Saving")
-        os.replace(staged, destination)
-    finally:
-        if os.path.exists(staged):
-            os.unlink(staged)
+    _saved, payload = export_radar_grim(
+        destination, bor_result=None, placements=[], frequencies_ghz=frequencies,
+        azimuths_deg=azimuths, elevations_deg=elevations, source_path=source.name,
+        history=f"estimate from the mesh {source.name}: {what_is_counted(counted)}",
+        cancel_check=cancel_check, _return_payload=True, _save=False)
+    amplitude = payload.pop("_amp")
+    grid = amplitude.shape[:3]
+    for channel, (row, column) in enumerate(((0, 0), (1, 1), (0, 1))):
+        amplitude[..., channel] = radar[:, :, row, column].reshape(grid)
+    payload["rcs_amp_real"], payload["rcs_amp_imag"] = amplitude.real, amplitude.imag
+    payload["rcs_power"] = (4.0 * math.pi * np.abs(amplitude) ** 2).astype(np.float32)
+    payload["rcs_phase"] = np.angle(amplitude).astype(np.float32)
+    _record_metadata_advisory(payload, (
+        f"The body response is a physical-optics estimate from the mesh {source.name}, not "
+        f"a full-wave result: {what_is_counted(counted)}."))
+    payload[RECORD_KEY] = np.asarray(json.dumps({
+        "schema": SCHEMA,
+        "mesh": source.name,
+        "mesh_sha256": digest,
+        "mesh_units": key,
+        "flip_normals": bool(flip_normals),
+        "triangle_count": len(shape.triangles),
+        "sharp_edge_count": int(np.count_nonzero(shape.edge_angle > math.pi)),
+        "sharp_edge_deg": SHARP_EDGE_DEG,
+        "crease_deg": CREASE_DEG,
+        "nose_azimuth_deg": 0.0,
+        "response_sha256": assembly_response_physics_sha256(
+            dict(payload, _amp=amplitude), source.name),
+        **counted,
+        "model_scope": ("one surface impedance at every angle" if coatings else "bare metal")
+                       + (", on the coated area only" if coated_area else
+                          ", one coating for each block" if len(coatings) > 1 else "")
+                       + "; bounces with shadowing; sharp outer edges; no creeping or "
+                         "traveling waves",
+        "limits": f"{LIMITS} {LIMITS_IN_PART}" if 0 < _coated_share(shape) < 1 and coatings
+                  else LIMITS,
+        "warnings": warnings,
+    }, sort_keys=True))
+    output, elsewhere = _save_result(payload, destination, lambda: report(99, "Saving"))
     if progress_callback is not None:
         progress_callback(100, 100, "Saved")
-    return {"output": destination, "warnings": warnings,
+    return {"output": output, "saved_elsewhere": elsewhere, "warnings": warnings,
             "triangle_count": len(shape.triangles), "sharp_edge_count": len(shape.edges)}
 
 

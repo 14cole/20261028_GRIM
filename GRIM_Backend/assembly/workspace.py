@@ -37,7 +37,7 @@ from GRIM_Backend.assembly.scene_picking import (
 _GUI_IMPORT_ERROR: Exception | None = None
 try:  # Keep the pure scene model importable in headless/minimal environments.
     from matplotlib.backends.backend_qtagg import FigureCanvasQTAgg as FigureCanvas
-    from matplotlib.colors import to_rgba
+    from matplotlib.colors import to_rgba, to_rgba_array
     from matplotlib.figure import Figure
     from matplotlib.ticker import FuncFormatter, MaxNLocator
     from mpl_toolkits.mplot3d.art3d import Line3DCollection, Poly3DCollection
@@ -803,10 +803,14 @@ class AssemblySceneModel:
         edgecolor: str = "none",
         render_mode: str = "Solid",
         layer: float = 0.0,
+        drawn: bool = True,
     ) -> AssemblySceneGroup:
         """Add a bounded display master while retaining full counts/bounds.
 
-        A surface with a higher ``layer`` (0 to 1) is drawn over the others.
+        A surface with a higher ``layer`` (0 to 1) is drawn over the others. Only the triangles
+        of one surface are sorted by their depth, so parts that hide each other belong in one:
+        ``color`` can hold a color for each triangle. One that is not ``drawn`` can be clicked
+        and outlined.
         """
 
         key = _group_id(group_id)
@@ -834,6 +838,7 @@ class AssemblySceneModel:
                 "edgecolor": edgecolor,
                 "render_mode": normalize_body_render_mode(render_mode),
                 "layer": float(layer),
+                "drawn": bool(drawn),
             },
             source_count=source_count,
             display_count=len(master),
@@ -1120,7 +1125,9 @@ if GUI_AVAILABLE:
         """Shade each face by its direction, so the shape reads as solid."""
 
         polygons = np.asarray(polygons_m, dtype=float)
-        rgba = np.tile(to_rgba(color), (len(polygons), 1))
+        rgba = np.array(to_rgba_array(color))
+        if len(rgba) != len(polygons):
+            rgba = np.tile(rgba[0], (len(polygons), 1))
         if not len(polygons):
             return rgba
         # Diagonals give a normal for triangles and quads alike, also when a
@@ -1530,7 +1537,9 @@ if GUI_AVAILABLE:
             self._remove_artist(group.group_id)
             style = group.style
             artists: list[Any] = []
-            if group.kind == "surface":
+            if group.kind == "surface" and not style.get("drawn", True):
+                pass
+            elif group.kind == "surface":
                 mode = normalize_body_render_mode(
                     style.get("render_mode", "Solid")
                 )

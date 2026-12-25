@@ -1034,11 +1034,15 @@ class PanelGuidance(BuildFiles):
             self.assertFalse(panel.use_solved_body(solved))
         self.assertIn("The body of this vehicle is body.grim. Use pod_po.grim instead?", asked.call_args.args[2])
         self.assertEqual((panel.base_picker.path(), panel.surface_picker.path()), before)
-        # The mesh of an earlier result may be gone. The one that is chosen stays then.
+        # The mesh of an earlier result may be gone. That of the other body goes with it then.
         with ask(QMessageBox.StandardButton.Yes):
             self.assertTrue(panel.use_solved_body(dict(solved, mesh="")))
         self.wait()
-        self.assertEqual((panel.base_picker.path(), panel.surface_picker.path()), (solved["response"], before[1]))
+        self.assertEqual((panel.base_picker.path(), panel.surface_picker.path()), (solved["response"], ""))
+        self.pick(panel.surface_picker, before[1])
+        self.assertTrue(panel.use_solved_body(dict(solved, mesh="")))       # the same body: it stays
+        self.wait()
+        self.assertEqual(panel.surface_picker.path(), before[1])
         # Solved again under the same name, it needs no question.
         with ask(QMessageBox.StandardButton.No) as asked:
             self.assertTrue(panel.use_solved_body(solved))

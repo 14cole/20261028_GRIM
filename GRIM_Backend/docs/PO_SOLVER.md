@@ -10,7 +10,12 @@ close it comes.
 2. **Material**: bare metal, one coating, or a material for each block of the mesh.
 3. **Radar looks**: enter the frequencies, azimuths and elevations, each as a list or a range.
 4. **Result file**: choose where to save.
-5. Press **Solve**. The bar shows the time that is left, and **Cancel** changes no file.
+5. Press **Solve**. The bar shows the time that is left, and **Cancel** changes no file. You can
+   press it while the tab still reads the mesh: the run starts once the mesh is read.
+
+A file that exists is replaced only after a question. When it cannot be replaced at the end,
+because another program holds it, the result is saved beside it under a new name, such as
+`body_2.grim`, and the tab says so.
 
 The result opens beside the entries: VV and HH in dBsm along azimuth, elevation or frequency.
 Rest the pointer on the plot to read the levels of a look. Things to check, such as a mesh that
@@ -50,8 +55,8 @@ It can be an STL file, a facet file (`.facet`, `.fac`) or an Exodus file (`.exo`
 `.gen`), in CAD axes: +x right, +y nose, +z up.
 
 It must be the whole outer skin, closed, and fine enough that flat triangles
-follow the curved skin. The tab says up to which frequency it is, and whether it has
-holes. A fin without thickness needs both of its sides drawn.
+follow the curved skin. The tab says up to about which frequency it is when you enter a higher
+one, and whether it has holes. A fin without thickness needs both of its sides drawn.
 Solids that stand on each other or are mirrored halves may share a face: what lies inside
 the body is left out. Both must have the same triangles there, as in a mesh of joined
 solids. Join parts that overlap in a flat outer face into one solid before the export: skin
@@ -71,6 +76,11 @@ blocks or more has one for each block. Choose the material beside the name: **Me
 **Material file…** for a coating. A file that you chose for one block is offered for the others.
 The view shows each material in its own color. Click a name to outline that block in the view, or
 click the block to find its line. Rest the pointer on a name to see its share of the skin.
+
+When you export the mesh again under the same name, the tab notices it as you come back. Each block
+keeps the material that you gave its name. If the blocks have changed, the tab asks you to check the
+materials before it solves. Two blocks may not hold the same surface with different materials: take
+it out of one of them.
 
 A material file holds the surface impedance of a coating on metal, the nominal IBC file that
 FREDDY exports for a material stack. GHOST reads the same file. The mesh is the outer side of the

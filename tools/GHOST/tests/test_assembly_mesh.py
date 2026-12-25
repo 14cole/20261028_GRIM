@@ -1,5 +1,6 @@
 """Body meshes in Assembly: a wing that is already in the mesh, and the estimate from a mesh."""
 import os
+from pathlib import Path
 import tempfile
 import unittest
 from unittest import mock
@@ -988,7 +989,8 @@ class EstimateFile(shared.BuildFiles):
         for look, like, other in ((0, whole, bare), (6, bare, whole)):
             near, far = (np.abs(part - body)[look, 0, 0, :2].max() for body in (like, other))
             self.assertLess(near, 0.25 * far)
-        share, size, said = mesh_estimate.coated_share(self.dir / "box_mm.stl", area, "mm")
+        share, size, said, _skin, coated = mesh_estimate.coated_share(self.dir / "box_mm.stl", area, "mm")
+        self.assertEqual(coated.sum(), 2)
         self.assertEqual((round(share, 6), round(size, 6), said), (record["coated_share"], 0.08, []))
         with self.assertRaisesRegex(ValueError, "A coated area needs a coating"):
             self.estimate("refused.grim", coated_area=area, **{**options, "coating": None})
@@ -1071,6 +1073,67 @@ class EstimateFile(shared.BuildFiles):
         shape = MeshShape(np.concatenate([box((0.4, 1.0, 0.4)), slab(0.1, 0.7, 0.3, 0.02)]))
         with self.assertRaises(InterruptedError):
             MeshBody(shape, cancel_check=lambda: True)
+
+    def test_a_finished_run_is_never_lost(self):
+        """What keeps the file from being saved is said before the run, or the result kept."""
+        for output, wanted in ((self.dir / "gone" / "a.grim", "No file can be saved in"),
+                               (self.dir / "folder.grim", "is a folder")):
+            (self.dir / "folder.grim").mkdir(exist_ok=True)
+            seen = []
+            with self.assertRaisesRegex(ValueError, wanted):
+                self.estimate(output_grim=output, progress_callback=lambda *each: seen.append(each))
+            self.assertEqual(seen, [])
+        usual = self.estimate("usual.grim")
+        self.assertEqual((usual["output"], usual["saved_elsewhere"]), (str(self.dir / "usual.grim"), ""))
+        old, replace, make = self.dir / "old.grim", os.replace, tempfile.mkstemp
+        old.write_text("precious")
+        (self.dir / "old_2.grim").write_text("another")
+
+        def held(source, target):
+            if Path(target) == old:
+                raise PermissionError(13, "in use")
+            replace(source, target)
+
+        def full(*options, prefix=None, dir=None, **more):
+            if prefix.startswith(".old.") and Path(dir) == self.dir:
+                raise OSError(28, "No space left on device")
+            return make(*options, prefix=prefix, dir=dir, **more)
+
+        (self.dir / "temporary").mkdir()
+        for name, change, kept, why in (
+                ("replace", held, self.dir / "old_3.grim", "old.grim could not be replaced (in use)."),
+                ("mkstemp", full, self.dir / "temporary" / "old_2.grim",
+                 f"The result could not be saved in {self.dir} (No space left on device).")):
+            with self.subTest(name), mock.patch.object(
+                    os if name == "replace" else tempfile, name, change), mock.patch.object(
+                    tempfile, "gettempdir", return_value=str(self.dir / "temporary")):
+                made = self.estimate("old.grim")
+                self.assertEqual((made["output"], made["saved_elsewhere"]), (str(kept), why))
+                np.testing.assert_array_equal(load(kept)["rcs_power"], load(usual["output"])["rcs_power"])
+        self.assertEqual(old.read_text(), "precious")
+        self.assertEqual([file.name for file in self.dir.rglob(".*")], [])
+
+    def test_one_surface_in_two_blocks_needs_one_material(self):
+        """Also where each block has nodes of its own. Their order must not decide."""
+        ram, nodes = self.dir / "ram.csv", (CORNERS - 0.5) * [0.4, 1.0, 0.2]
+        ram.write_text("frequency_hz,resistance_ohm,reactance_ohm\n1e9,100,140\n9e9,140,160\n")
+        top = np.array([[4, 5, 6, 7]])
+        cells = {"hull": np.array([*QUADS]), "roof": top, "patch": top + 8, "turned": top[:, ::-1] + 8}
+        for names in (("hull", "roof", "patch"), ("patch", "hull", "roof")):
+            write_exodus(self.dir / "twice.exo", np.concatenate([nodes, nodes]), [
+                (number, "SHELL4", cells[name]) for number, name in enumerate(names, 1)], list(names))
+            coated = {name: str(ram) if name == "patch" else None for name in names}
+            with self.assertRaisesRegex(ValueError, "blocks (roof and patch|patch and roof) hold the same surface"):
+                self.estimate(mesh="twice.exo", block_coatings=coated)
+            # With one material it is one skin, as when it is drawn twice in one block.
+            made = self.estimate("same.grim", mesh="twice.exo", block_coatings=dict.fromkeys(names))
+            plain = self.estimate("plain.grim")
+            np.testing.assert_allclose(load(made["output"])["rcs_power"], load(plain["output"])["rcs_power"],
+                                       rtol=1e-6, atol=1e-7)
+        # The two sides of a sheet are two surfaces.
+        write_exodus(self.dir / "sheet.exo", np.concatenate([nodes, nodes]), [
+            (1, "SHELL4", cells["roof"]), (2, "SHELL4", cells["turned"])], ["up", "down"])
+        self.estimate("sheet.grim", mesh="sheet.exo", block_coatings={"up": str(ram), "down": None})
 
     def test_cancel_keeps_the_old_file(self):
         made = self.estimate()
