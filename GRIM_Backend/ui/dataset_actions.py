@@ -1194,6 +1194,8 @@ class DatasetOpsMixin:
                 kwargs={"tol": tolerance},
                 comment="Join datasets on their union axes; reject conflicting overlaps",
             )
+        # The note above already names the files whose V direction differs.
+        note += "".join(f" {text}." for text in operation_notes(merged) if text.startswith("Azimuths"))
         self.status.showMessage(
             f"Join created.{note} Equal or complementary overlaps were merged; "
             "conflicting finite samples would have stopped the operation."

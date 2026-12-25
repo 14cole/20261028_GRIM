@@ -1,4 +1,4 @@
-"""The one azimuth rule shared by crop, Align, Overlap, statistics, comparison and ISAR.
+"""The one azimuth rule shared by crop, Align, Overlap, Join, statistics, comparison and ISAR.
 
 Azimuth is a direction, so angles one turn apart are the same direction.
 
@@ -168,6 +168,42 @@ def common_directions(axes, period=360., *, tol=None):
     # Rounded angles make equal stretches differ in the last digit.
     return min((item for item, length in zip(found, lengths) if length <= min(lengths) + 10 * tol),
                key=lambda item: item[0].tolist())
+
+
+def in_one_turn(axes, period=360., *, tol=None):
+    """The azimuths of several sweeps in one numbering, so that no direction has two numbers.
+
+    None if the stored numbers are fine: together they span no more than one
+    turn, or a sweep on its own is longer (see ``same_direction``). The turn
+    starts with the lowest azimuth of one of the sweeps: the one that makes the
+    result shortest, so that a sector across the seam stays in one piece, and
+    among equals the lowest. 200 to 425 is written as -160 to 65. Only a closed
+    sweep, such as -180 to 180, has its first look again at the end.
+    """
+    axes = [np.asarray(axis, float) for axis in axes]
+    tol = tolerance(period) if tol is None else tol
+    stored = np.concatenate(axes)
+    if (not np.isfinite(stored).all() or np.ptp(stored) <= period + tol
+            or any(np.ptp(axis) > period + tol or np.any(np.diff(np.sort(axis)) <= tol) for axis in axes)):
+        return None
+    found = []
+    for start in sorted({float(axis.min()) for axis in axes}):
+        turns = np.floor((stored - start + tol) / period)
+        if any(axis.min() <= start + tol and axis.max() >= start + period - tol for axis in axes):
+            turns[np.abs(stored - start - period) <= tol] = 0
+        if start >= period / 2 - tol and np.max(stored - turns * period) > period + tol:
+            turns += 1
+        # 359.9 less a turn is -0.1 only to rounding.
+        angles = np.where(turns == 0, stored, np.round(stored - turns * period, 10))
+        numbered = np.split(angles, np.cumsum([len(axis) for axis in axes])[:-1])
+        # A closed sweep that starts elsewhere gets one number for its first and its last look.
+        doubled = sum(int(np.sum(np.diff(np.sort(axis)) <= tol)) for axis in numbered)
+        found.append((doubled, float(np.ptp(angles)), numbered))
+    fewest = min(item[0] for item in found)
+    found = [item for item in found if item[0] == fewest]
+    shortest = min(item[1] for item in found)
+    return min((item[2] for item in found if item[1] <= shortest + 10 * tol),
+               key=lambda numbered: min(axis.min() for axis in numbered))
 
 
 def count_once(samples, azimuths, period=360., *, valid=None):
