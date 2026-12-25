@@ -7,11 +7,11 @@ import os
 from pathlib import Path
 import re
 
-from PySide6.QtCore import Qt, Signal
-from PySide6.QtGui import QColor, QIcon, QPixmap
+from PySide6.QtCore import QPointF, QRectF, Qt, Signal
+from PySide6.QtGui import QColor, QIcon, QPainter, QPainterPath, QPen, QPixmap
 from PySide6.QtWidgets import (
-    QFileDialog, QGridLayout, QHBoxLayout, QLabel, QLineEdit, QPushButton, QSizePolicy,
-    QToolButton, QWidget,
+    QColorDialog, QFileDialog, QGridLayout, QHBoxLayout, QLabel, QLineEdit, QPushButton,
+    QSizePolicy, QToolButton, QWidget,
 )
 
 from GRIM_Backend.po.surveys import native_path
@@ -315,21 +315,51 @@ class ResultName(QWidget):
         self.button.setToolTip(f"Results go to {self.folder()}" if self.folder() else "Where the results go")
 
 
+def _picture(size, ratio, draw):
+    """An icon of this size that ``draw`` paints, for a screen with this pixel ratio."""
+    picture = QPixmap(round(size * ratio), round(size * ratio))
+    picture.setDevicePixelRatio(ratio)
+    picture.fill(Qt.GlobalColor.transparent)
+    painter = QPainter(picture)
+    painter.setRenderHint(QPainter.RenderHint.Antialiasing)
+    draw(painter)
+    painter.end()
+    return picture
+
+
+def _eye(painter, color, shut):
+    """An eye of 16 by 16 pixels, struck through when it is ``shut``."""
+    painter.setPen(QPen(QColor(color), 1.4, Qt.PenStyle.SolidLine, Qt.PenCapStyle.RoundCap))
+    lids = QPainterPath(QPointF(1.0, 8.0))
+    lids.quadTo(8.0, -0.5, 15.0, 8.0)
+    lids.quadTo(8.0, 16.5, 1.0, 8.0)
+    painter.drawPath(lids)
+    painter.drawEllipse(QRectF(5.8, 5.8, 4.4, 4.4))
+    if shut:
+        painter.drawLine(QPointF(2.5, 14.0), QPointF(13.5, 2.0))
+
+
 class MaterialList(QWidget):
-    """One line for each block, ``name: material``: metal, or the file of its coating."""
+    """One line for each block, ``name: material``: metal, or the file of its coating.
+
+    A material has one color, here and in the 3-D view, and keeps it for as long as it is in the
+    list. One that was picked by hand stays for good. The eye hides a block in the view alone.
+    """
 
     changed = Signal()
     chosen = Signal(str)                    # the key of the line whose name was clicked, or ""
+    painted = Signal()                      # the view changes, but nothing that is solved
     _METAL, _BROWSE = "Metal (PEC)", "Material file\u2026"
 
     def __init__(self, parent=None):
         super().__init__(parent)
         self._grid = QGridLayout(self)
         self._grid.setContentsMargins(0, 0, 0, 0)
-        self._grid.setColumnStretch(1, 1)
+        self._grid.setColumnStretch(2, 1)
         self.files = {}                     # {key: file}; a key that is not here is metal
-        self._lines, self._names, self._choices = (), {}, {}
-        self._folder = ""
+        self._lines, self._names, self._choices, self._squares, self._eyes = (), {}, {}, {}, {}
+        self._given, self._picked, self._hidden = {}, {}, set()     # {file: color}, of metal for ""
+        self._folder, self._ink = "", ("#e2e8f0", "#94a3b8")    # of an open eye and of a shut one
 
     def show_lines(self, lines):
         """List these lines, (key, name, what the name tells on hover, whether it can change).
@@ -339,31 +369,43 @@ class MaterialList(QWidget):
         lines = tuple(lines)
         if lines == self._lines:
             return
-        for widget in (*self._names.values(), *self._choices.values()):
+        of_a_line = self._squares, self._names, self._choices, self._eyes
+        for widget in [widget for widgets in of_a_line for widget in widgets.values()]:
             widget.hide()
             self._grid.removeWidget(widget)
             widget.deleteLater()
-        self._lines, self._names, self._choices = lines, {}, {}
+        for widgets in of_a_line:
+            widgets.clear()
+        self._lines = lines
+        # The one line of a whole body has no eye, so nothing stays hidden there.
+        self._hidden &= {key for key, *_rest in lines} if len(lines) > 1 else set()
         for row, (key, name, tip, free) in enumerate(lines):
+            square = QToolButton(self)
+            square.setAutoRaise(True)
+            square.setAccessibleName(f"Color of {name}")
+            square.clicked.connect(lambda _on, key=key: self._pick(key))
             label = QToolButton(self)
             label.setAutoRaise(True)
             label.setCheckable(True)
-            label.setToolButtonStyle(Qt.ToolButtonStyle.ToolButtonTextBesideIcon)
-            label.setMaximumWidth(190)
+            label.setMaximumWidth(170)
             label.setSizePolicy(QSizePolicy.Policy.Maximum, QSizePolicy.Policy.Fixed)
             label.setText(label.fontMetrics().elidedText(
                 name, Qt.TextElideMode.ElideMiddle, 140) + ":")
             label.setToolTip(tip or name)
-            label.setAccessibleName(f"Show {name}")
+            label.setAccessibleName(f"Outline {name}")
             label.clicked.connect(lambda on, key=key: self.select(key if on else None))
             choice = NoWheelComboBox(self)
             choice.setSizeAdjustPolicy(choice.SizeAdjustPolicy.AdjustToMinimumContentsLengthWithIcon)
             choice.setAccessibleName(f"Material of {name}")
             choice.setEnabled(free)
             choice.activated.connect(lambda _index, key=key: self._choose(key))
-            self._names[key], self._choices[key] = label, choice
-            self._grid.addWidget(label, row, 0)
-            self._grid.addWidget(choice, row, 1)
+            eye = QToolButton(self)
+            eye.setAutoRaise(True)
+            eye.clicked.connect(lambda _on, key=key: self.show_line(key, key in self._hidden))
+            eye.setVisible(len(lines) > 1)
+            for column, (widgets, widget) in enumerate(zip(of_a_line, (square, label, choice, eye))):
+                widgets[key] = widget
+                self._grid.addWidget(widget, row, column)
         self._refresh()
 
     def use(self, files):
@@ -392,6 +434,7 @@ class MaterialList(QWidget):
     def _refresh(self):
         """Offer the files in use in every line, so a second one needs no search."""
         files = list(dict.fromkeys(file for file in self.files.values() if file))
+        self._give_colors(files)
         colors = self.colors()
         for key, _name, _tip, free in self._lines:
             choice, file = self._choices[key], self.files.get(key, "") if free else ""
@@ -404,11 +447,22 @@ class MaterialList(QWidget):
             choice.setItemData(choice.count() - 1, MATERIAL_TIP, Qt.ItemDataRole.ToolTipRole)
             choice.setCurrentIndex(choice.findData(file or ""))
             choice.setToolTip((file or "Bare metal") + (f"\n\n{MATERIAL_TIP}" if free else ""))
-            swatch = QPixmap(12, 12)
-            swatch.fill(QColor(colors[key]))
-            icon = QIcon(swatch)
-            icon.addPixmap(swatch, QIcon.Mode.Disabled)     # the color of the view, not faded
-            self._names[key].setIcon(icon)
+            self._squares[key].setIcon(QIcon(_picture(
+                16, self.devicePixelRatioF(), lambda painter: painter.fillRect(1, 1, 14, 14, QColor(colors[key])))))
+            self._squares[key].setToolTip(f"Pick the color of {Path(file).name or self._METAL}")
+            self._draw_eye(key)
+
+    def _draw_eye(self, key):
+        shut = key in self._hidden
+        self._eyes[key].setAccessibleName(("Show" if shut else "Hide") + " " + next(
+            name for each, name, _tip, _free in self._lines if each == key))
+        self._eyes[key].setIcon(QIcon(_picture(
+            16, self.devicePixelRatioF(), lambda painter: _eye(painter, self._ink[shut], shut))))
+        self._eyes[key].setToolTip("Show it in the view" if shut else "Hide it in the view. It is still solved.")
+
+    def apply_application_palette(self, palette):
+        self._ink = str(palette["text"]), str(palette["muted"])
+        self._refresh()
 
     def _choose(self, key):
         file = self._choices[key].currentData()
@@ -431,9 +485,55 @@ class MaterialList(QWidget):
         return {key: (self.files.get(key) or None) if free else None
                 for key, _name, _tip, free in self._lines}
 
+    # ---- the view ----------------------------------------------------------
+
+    def _give_colors(self, files):
+        """Give each new file a color that no other one has, as long as there are any."""
+        shown = {file for file in self.materials().values() if file}
+        self._given = {file: color for file, color in self._given.items() if file in files}
+        for file in files:
+            if file not in self._given:
+                taken = [(self._color(other), other in shown) for other in self._given]
+                self._given[file] = min(COLORS, key=lambda color: (
+                    taken.count((color, True)), taken.count((color, False))))
+
+    def _color(self, file):
+        return self._picked.get(file) or self._given.get(file, METAL_COLOR)
+
     def colors(self):
         """The color of each line, here and in the 3-D view: one for each material."""
-        materials = self.materials()
-        files = list(dict.fromkeys(file for file in materials.values() if file))
-        return {key: COLORS[files.index(file) % len(COLORS)] if file else METAL_COLOR
-                for key, file in materials.items()}
+        return {key: self._color(file or "") for key, file in self.materials().items()}
+
+    def _pick(self, key):
+        file = self.materials()[key] or ""
+        color = QColorDialog.getColor(
+            QColor(self._color(file)), self, f"Color of {Path(file).name or self._METAL}")
+        if color.isValid():
+            self._picked[file] = color.name()
+            self._refresh()
+            self.painted.emit()
+
+    def paint(self):
+        """The colors, to be used again at the next start."""
+        return {"given": self._given, "picked": self._picked}
+
+    def repaint_as(self, paint):
+        """Take the colors that ``paint`` gave for the materials that are entered now."""
+        self._given, self._picked = (
+            {file: str(color) for file, color in paint[kind].items() if QColor(str(color)).isValid()}
+            for kind in ("given", "picked"))
+        self._refresh()
+
+    def show_line(self, key, wanted):
+        """Show or hide the block of this line in the view."""
+        (self._hidden.discard if wanted else self._hidden.add)(key)
+        self._draw_eye(key)
+        self.painted.emit()
+
+    def show_all(self):
+        for key in self.hidden():
+            self.show_line(key, True)
+
+    def hidden(self):
+        """The keys of the lines that the view leaves out."""
+        return frozenset(self._hidden)

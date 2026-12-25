@@ -122,8 +122,13 @@ twice.
 Each line reads **name: material**. A mesh without blocks has one, **Whole body**. A mesh with two
 blocks or more has one for each block. Choose the material beside the name: **Metal (PEC)**, or
 **Material file…** for a coating. A file that you chose for one block is offered for the others.
-The view shows each material in its own color. Click a name to outline that block in the view, or
-click the block to find its line. Rest the pointer on a name to see its share of the skin.
+Click a name to outline that block in the view, or click the block to find its line. Rest the
+pointer on a name to see its share of the skin.
+
+The view shows each material in its own color, so blocks of the same material look the same. A
+material keeps its color when you change the others. Click the colored square to pick another one,
+which the tab remembers. The eye at the end of a line hides that block in the view, for a look inside
+a duct or behind a wing. It is still solved.
 
 When you export the mesh again under the same name, the tab notices it as you come back. Each block
 keeps the material that you gave its name. If the blocks have changed, the tab asks you to check the
@@ -151,7 +156,7 @@ so that a wrong file shows at once. It also warns when a piece of the part does 
 skin, and when the border crosses triangles of the body's mesh: only whole triangles are
 coated, so step 1 matters most on large flat faces. The part's mesh may be coarser than the
 body's, and which way it is drawn does not matter. When you export the part again under the
-same name, the tab notices it as you come back. **Coat the whole body** goes back to one material.
+same name, the tab notices it as you come back. **Whole body** goes back to one material.
 
 ### Export from Coreform Cubit
 

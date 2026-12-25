@@ -675,8 +675,14 @@ class AzimuthNumbering(BuildFiles):
                     grazing_taper_deg=0.0),
                 corner=lambda looks: fields.corner_amplitude(segment[0], normal, other, 0.2, looks, GHZ))
             for attitude in ((0, 0, 0), (20, 0, 0), (0, 0, 30), (0, 10, 0)):
-                turned = [fields.radar_frame_basis(azimuths + turn, elevations, *attitude)[0]
-                          for turn in (0.0, 360.0, 720.0)]
+                # radar_frame_basis takes each look within one turn. These differ in the last digits.
+                turned = []
+                for turn in (0.0, 360.0, 720.0):
+                    az, el = np.meshgrid(np.deg2rad(azimuths + turn), np.deg2rad(elevations), indexing="ij")
+                    turned.append(np.stack([np.cos(el) * np.cos(az), np.cos(el) * np.sin(az), np.sin(el)],
+                                           axis=-1).reshape(-1, 3) @ fields._attitude(*attitude)[0])
+                np.testing.assert_allclose(
+                    turned[0], fields.radar_frame_basis(azimuths, elevations, *attitude)[0], atol=1e-14)
                 for name, feature in features.items():
                     with self.subTest(name, normal=normal, attitude=attitude):
                         first, *rest = (np.stack([feature(looks)[key] for key in ("F_vv", "F_hh", "F_vh")])
@@ -684,6 +690,13 @@ class AzimuthNumbering(BuildFiles):
                         self.assertGreater(np.abs(first).max(), 0.0)
                         for again in rest:
                             np.testing.assert_allclose(again, first, atol=1e-9 * np.abs(first).max())
+
+    def test_a_look_has_one_direction_however_it_is_numbered(self):
+        azimuths, elevations = np.arange(180.0, 361.0, 7.5), [-30.0, 0.0, 45.0]
+        for attitude in ((0, 0, 0), (90, 0, 0), (20, 10, 30)):
+            for one, other in zip(fields.radar_frame_basis(azimuths, elevations, *attitude),
+                                  fields.radar_frame_basis(azimuths - 360.0, elevations, *attitude)):
+                np.testing.assert_array_equal(one, other)
 
     def test_signed_and_unsigned_bodies_build_the_same_vehicle(self):
         looks = np.arange(0.0, 361.0, 30.0)
