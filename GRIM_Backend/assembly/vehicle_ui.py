@@ -247,7 +247,6 @@ class VehicleAssemblyUiMixin:
             file_filter="GRIM response (*.grim);;All files (*)", allow_loaded_dataset=True, parent=host)
         response.setToolTip("What this feature adds: its installed response minus the clean skin's.")
         response.editing_finished.connect(lambda: self._part_response_chosen(kind))
-        response.catalog_notice.connect(self._loaded_dataset_notice)
         form.addRow("Response file:", response)
         placement = QLabel(host)
         placement.setWordWrap(True)
