@@ -26,7 +26,7 @@ from tests import test_assembly_features as shared
 
 pictures = Path(sys.argv[1]) if len(sys.argv) > 1 else None
 wrong, errors = 0, []
-sys.excepthook = lambda kind, value, trace: errors.append(''.join(traceback.format_exception(kind, value, trace)[-3:]))
+sys.excepthook = lambda kind, value, trace: (errors.append(''.join(traceback.format_exception(kind, value, trace)[-3:])), print('ERROR', errors[-1], flush=True))
 for kind in ('question', 'warning', 'information', 'critical'):
     setattr(QMessageBox, kind, staticmethod(lambda *a, **k: QMessageBox.StandardButton.Yes))
 
@@ -149,7 +149,8 @@ def fill(panel):
 
 # 1. nothing loaded
 panel = assembly(); fill(panel)
-for name, (some, value) in buttons(panel).items():
+for name in buttons(panel):
+    some = buttons(panel)[name][0]                               # the table of all responses is filled anew after a choice
     say(len(some) == 1 and some[0].text() == 'Choose…', f'{name}: one button, {[b.text() for b in some]}')
     file = body if name == 'body' else v.dir / 'cavity.grim'
     chosen, dialogs, said = choose(panel, name, answer=file)

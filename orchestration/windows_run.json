@@ -1,38 +1,11 @@
 {
- "suite": {
-  "include": [
-   {
-    "version": "UPD-098+UPD-097/tried.diff",
-    "part": "tests"
-   },
-   {
-    "version": "UPD-098+UPD-097/tried.diff",
-    "part": "probes"
-   }
-  ]
- },
- "ghost": {
-  "version": [
-   "UPD-098+UPD-097/tried.diff"
-  ]
- },
- "random": {
-  "version": [
-   "UPD-098+UPD-097/tried.diff"
-  ],
-  "seed": [
-   931,
-   932
-  ]
- },
+ "suite": {"include": []},
+ "ghost": {"version": []},
+ "random": {"version": []},
  "scripts": [
   {
-   "version": "UPD-098+UPD-097/tried.diff",
-   "script": "UPD-097/on_windows.py"
-  },
-  {
-   "version": "UPD-098+UPD-097/tried.diff",
-   "script": "UPD-096/on_windows.py"
+   "version": "UPD-099+UPD-097/tried.diff+UPD-099/tried.diff",
+   "script": "UPD-099/on_windows.py"
   }
  ]
 }

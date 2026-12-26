@@ -1,0 +1,42 @@
+diff --git a/GRIM_Backend/po/scene.py b/GRIM_Backend/po/scene.py
+index 5e3db54a..1dea2c8a 100644
+--- a/GRIM_Backend/po/scene.py
++++ b/GRIM_Backend/po/scene.py
+@@ -26,11 +26,19 @@ def direction(azimuth, elevation=0.0):
+         np.cos(elevation) * np.cos(azimuth), np.cos(elevation) * np.sin(azimuth), np.sin(elevation)), axis=-1)
+ 
+ 
++def _apart(values, least):
++    """Of rising values the first, each that is at least this far from the one taken before, and the last."""
++    taken = [0]
++    while (after := int(np.searchsorted(values, values[taken[-1]] + least))) < len(values):
++        taken.append(max(after, taken[-1] + 1))
++    return values[np.unique(taken + [len(values) - 1])]
++
++
+ class _Looks(CircleCollection):
+     """A dot in the direction of each look, for axes in 3-D: those in front of the body, or behind it.
+ 
+-    The dots get smaller the closer they stand, so that the body can be seen between them. Where
+-    they would still run into each other, only every second one is drawn, or fewer.
++    The dots get smaller the closer they stand on average, so that the body can be seen between
++    them. Of those that would still run into each other only some are drawn.
+     """
+ 
+     def __init__(self, center, radius, azimuths, elevations, *, front, **options):
+@@ -45,11 +53,12 @@ class _Looks(CircleCollection):
+         around = np.cos(np.radians(elevations)).max()
+         if around < 0.01:
+             azimuths = azimuths[:1]             # straight from above all of them are one look
+-        apart = [np.radians(np.diff(each).min(initial=np.inf)) * points for each in (azimuths, elevations)]
++        apart = [np.radians(np.ptp(each) / (len(each) - 1)) * points if len(each) > 1 else np.inf
++                 for each in (azimuths, elevations)]
+         apart[0] *= around
+         across = float(np.clip(math.sqrt(0.9 * min(apart)), *_DOTS))
+-        few = [np.unique(np.append(each[::math.ceil(1.8 * across / gap) or 1], each[-1]))
+-               for each, gap in zip((azimuths, elevations), apart)]
++        least = math.degrees(1.8 * across / points)
++        few = _apart(azimuths, least / max(around, 0.01)), _apart(elevations, least)
+         seen = on_screen(self.axes, center + radius * direction(*np.meshgrid(*few)))
+         self.set_offsets(seen[(seen[:, 2] < middle[2]) == self._front, :2])
+         self.set_sizes([math.pi / 4.0 * across ** 2], self.figure.dpi)
