@@ -57,6 +57,7 @@ from ghost_backend.assembly.fields import (
     _LEGACY_EXPANSION_ATTITUDE_WARNING,
     preflight_feature_assembly_capacity,
     prepare_point_pattern,
+    is_whole_2d_solution,
     require_body_mesh_certification as audit_body_mesh_certification,
     surface_of_revolution_distance,
     validate_declared_coherent_delta_domain,
@@ -214,6 +215,9 @@ class FeatureAssemblyRequest:
     # Wings and fins expanded from 2-D sections; see ghost_backend.assembly.wings.
     wings: 'tuple[Mapping[str, Any], ...]' = ()
 
+    # Gaps around a round body, from two solved files; see ghost_backend.assembly.ring_gaps.
+    rings: 'tuple[Mapping[str, Any], ...]' = ()
+
 
 @dataclass(frozen=True)
 class FeatureDatasetRequirements:
@@ -260,6 +264,7 @@ class FeaturePreviewGeometry:
 
 
     wing_surfaces_cad_m: 'dict[str, np.ndarray]' = field(default_factory=dict)
+    ring_paths_cad_m: 'dict[str, list[np.ndarray]]' = field(default_factory=dict)
 
 
 @dataclass(frozen=True)
@@ -312,6 +317,10 @@ class FeatureInputPreview:
     @property
     def wing_surfaces_cad_m(self) -> 'dict[str, np.ndarray]':
         return self.preview_geometry.wing_surfaces_cad_m
+
+    @property
+    def ring_paths_cad_m(self) -> 'dict[str, list[np.ndarray]]':
+        return self.preview_geometry.ring_paths_cad_m
 
 
 @dataclass(frozen=True)
@@ -394,6 +403,10 @@ class FeatureAssemblyPlan:
     @property
     def wing_surfaces_cad_m(self) -> 'dict[str, np.ndarray]':
         return self.preview_geometry.wing_surfaces_cad_m
+
+    @property
+    def ring_paths_cad_m(self) -> 'dict[str, list[np.ndarray]]':
+        return self.preview_geometry.ring_paths_cad_m
 
     @property
     def preview_stage(self) -> 'str':
@@ -620,6 +633,17 @@ def _reject_output_aliases(
                     raise ValueError(
                         f"{output_label} must differ from every selected Assembly "
                         f"input; it aliases a wing section: {source}"
+                    )
+    for ring in request.rings:
+        for key in ("with_gap", "without_gap"):
+            if not str(ring.get(key) or "").strip():
+                continue
+            source = resolve_path(ring[key], base_dir=request.base_dir)
+            for output_label, candidate in outputs:
+                if _paths_alias(candidate, source):
+                    raise ValueError(
+                        f"{output_label} must differ from every selected Assembly "
+                        f"input; it aliases a file of a gap: {source}"
                     )
 
 
@@ -1089,6 +1113,7 @@ def prepare_feature_input_preview(
     enabled_line_ids: 'Optional[Sequence[str]]' = None,
     base_dir: 'Optional[PathValue]' = None,
     wings: 'Sequence[Mapping[str, Any]]' = (),
+    rings: 'Sequence[Mapping[str, Any]]' = (),
     mirrored_point_datasets: 'Sequence[str]' = (),
     mirrored_line_datasets: 'Sequence[str]' = (),
 ) -> 'FeatureInputPreview':
@@ -1100,9 +1125,9 @@ def prepare_feature_input_preview(
     metadata, or coherent compatibility have passed.
     """
 
-    if not any((base_grim, surface_mesh, point_locations_csv, line_locations_csv, wings)):
+    if not any((base_grim, surface_mesh, point_locations_csv, line_locations_csv, wings, rings)):
         raise ValueError(
-            "Select a base GRIM, surface mesh, placement CSV or wing to preview."
+            "Select a base GRIM, surface mesh, placement CSV, wing or gap to preview."
         )
 
     surface_scale: 'Optional[float]' = None
@@ -1240,6 +1265,10 @@ def prepare_feature_input_preview(
                 wing, coordinate_units=coordinate_units, base_dir=base_dir
             ).surfaces_cad_m()
             for wing in wings if wing.get("enabled", True)
+        },
+        ring_paths_cad_m={
+            str(ring["name"]): open_ring(ring, base_dir=base_dir).rings_cad_m()
+            for ring in rings if ring.get("enabled", True)
         },
     )
     return FeatureInputPreview(
@@ -4000,6 +4029,7 @@ from ghost_backend.assembly.wings import (
     active_wings, bind_wings, expand_wing, wing_mesh_warnings, wing_record,
     wing_source_files,
 )
+from ghost_backend.assembly.ring_gaps import active_rings, bind_rings, open_ring, ring_record
 from ghost_backend.assembly.mesh_estimate import (
     estimate_is_unchanged, mesh_estimate_record, nose_azimuth_of, what_is_counted,
 )
@@ -4174,6 +4204,7 @@ def prepare_feature_assembly(
         point_response_settings=_normalized_response_settings(request.point_response_settings, kind="point"))
     sources = capture_assembly_sources(request, cancel_check=cancel_check, progress_callback=progress_callback)
     wings_selected = active_wings(request)
+    rings_selected = active_rings(request)
 
 
     with np.load(str(sources.base), allow_pickle=False) as archive:
@@ -4225,9 +4256,10 @@ def prepare_feature_assembly(
     opposite_bases = two_bases_note(base_payload, sources.base.name)
     if opposite_bases:
         pre_validation_warnings.append(opposite_bases)
-    if wings_selected and "VH" not in body_channels:
+    if (wings_selected or rings_selected) and "VH" not in body_channels:
         pre_validation_warnings.append(RecordNote(
-            f"{sources.base.name} holds VV and HH only, so the wings' cross-pol is not in "
+            f"{sources.base.name} holds VV and HH only, so the "
+            f"{'wings' if wings_selected else 'gaps'}' cross-pol is not in "
             "the saved vehicle. The parts-only file keeps it."))
     pre_absent_paths: 'set[str]' = set()
     surface_geometry_contract: 'dict[str, Any]' = {
@@ -4296,7 +4328,8 @@ def prepare_feature_assembly(
                 "The base's body attitude was an assumption in Line Expansion ("
                 + ", ".join(assumed) + "). Features are placed at the same assumed attitude."
             )
-    elif "line_expansion_provenance_json" in base_payload and (sources.active_features or wings_selected):
+    elif "line_expansion_provenance_json" in base_payload and (
+            sources.active_features or wings_selected or rings_selected):
         pre_validation_warnings.append(_LEGACY_EXPANSION_ATTITUDE_WARNING)
     if "line_expansion_provenance_json" in base_payload and wings_selected:
         pre_validation_warnings.append(
@@ -4375,6 +4408,29 @@ def prepare_feature_assembly(
             sources.prepared_source_sha256[source] = digest
             sources.prepared_input_sources[f"wing section {Path(source).name}"] = {
                 "path": source, "sha256": digest}
+    bound_rings = bind_rings(request, grid)
+    ring_records = []
+    for ring in bound_rings:
+        for source in ring.paths:
+            digest = sha256_file(source)
+            sources.prepared_source_sha256[source] = digest
+            sources.prepared_input_sources[f"gap {Path(source).name}"] = {
+                "path": source, "sha256": digest}
+        ring_records.append(ring_record(ring, sources.prepared_source_sha256))
+        if placements.surface is None and profile is None:
+            pre_validation_warnings.append(
+                f"No surface mesh is chosen, so it was not checked that gap {ring.name!r} lies on "
+                "the body's skin.")
+            continue
+        pre_validation_warnings.extend(ring.on_body(
+            (lambda points: placements.surface.nearest(points)[0]) if placements.surface is not None
+            else lambda points: surface_of_revolution_distance(profile, points),
+            placements.skin_limit, solved_with_this_shape=estimated_from_this_mesh or profile is not None))
+    if bound_rings and request.require_feature_manifests:
+        pre_validation_warnings.append(
+            "Gaps around the body come from two solved files without validation evidence in a "
+            "response library."
+        )
     if bound_wings and request.shadow and placements.surface is None:
         pre_validation_warnings.append(
             "The body file holds no shape and no surface mesh is chosen, so the body does "
@@ -4457,7 +4513,8 @@ def prepare_feature_assembly(
             host_minimum_radius_m=request.host_minimum_radius_m,
         )
     )
-    if nose_azimuth_source != "body file" and (sources.active_features or wings_selected):
+    if nose_azimuth_source != "body file" and (
+            sources.active_features or wings_selected or rings_selected):
         pre_validation_warnings.extend(_nose_azimuth_advisories(
             base_payload, existing_feature_records, sources.base.name,
             requested=nose_azimuth, used=float(grid["axis_az_deg"]),
@@ -4631,6 +4688,7 @@ def prepare_feature_assembly(
         wing_surfaces_cad_m={
             name: expansion.surfaces_cad_m() for name, expansion, _warnings in bound_wings
         },
+        ring_paths_cad_m={ring.name: ring.rings_cad_m() for ring in bound_rings},
     )
     provenance = {
         "request_schema": FEATURE_ASSEMBLY_REQUEST_SCHEMA,
@@ -4728,6 +4786,7 @@ def prepare_feature_assembly(
         },
         "placements": placements.line_records + placements.point_records,
         "wings": wing_records,
+        **({"rings": ring_records} if ring_records else {}),
     }
     for record in placements.line_records + placements.point_records:
         dataset = record.get("dataset")
@@ -4896,6 +4955,7 @@ def _execution_plan_snapshot(plan: 'FeatureAssemblyPlan') -> 'FeatureAssemblyPla
         line_response_settings=copy.deepcopy(plan.request.line_response_settings),
         point_response_settings=copy.deepcopy(plan.request.point_response_settings),
         wings=copy.deepcopy(plan.request.wings),
+        rings=copy.deepcopy(plan.request.rings),
     )
     occluder = (
         None
@@ -5010,6 +5070,7 @@ def execute_feature_assembly(
             execution_plan.request, execution_plan.radar_grid,
             abort_event=None if cancel_check is None else _CancelFlag([cancel_check]),
         )],
+        rings=bind_rings(execution_plan.request, execution_plan.radar_grid),
         radar_grid=execution_plan.radar_grid,
         surface_normal_fn=execution_plan.surface_normal_fn,
         occluder=execution_plan.occluder,

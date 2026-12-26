@@ -102,6 +102,7 @@ PART_COLORS = {
     "point": ("#38bdf8", "#f87171", "#facc15", "#a3e635", "#e879f9"),
     "line": ("#f59e0b", "#fb7185", "#fde047", "#d97706"),
     "wing": ("#34d399", "#a78bfa", "#2dd4bf", "#f0abfc"),
+    "ring": ("#f43f5e", "#84cc16", "#06b6d4"),
 }
 
 
@@ -179,11 +180,19 @@ def feature_preview_group_id(kind: str, dataset_id: str | None = None) -> str:
         if dataset_id is not None:
             raise ValueError("body preview group does not take a dataset_id")
         return f"{FEATURE_PREVIEW_ROOT_KEY}/body"
-    if category not in {"points", "lines", "wings"}:
-        raise ValueError("feature preview kind must be body, points, lines, or wings")
+    if category not in {"points", "lines", "wings", "rings"}:
+        raise ValueError("feature preview kind must be body, points, lines, wings, or rings")
     if not isinstance(dataset_id, str) or not dataset_id:
         raise ValueError(f"{category} preview requires a nonempty string dataset_id")
     return f"{FEATURE_PREVIEW_ROOT_KEY}/{category}/{quote(dataset_id, safe='')}"
+
+
+def _away_from_the_axis(path: Any) -> np.ndarray:
+    """The outward direction at both ends of each piece of a circle around the CAD y-axis."""
+
+    away = np.asarray(path, dtype=float) * (1.0, 0.0, 1.0)
+    away /= np.linalg.norm(away, axis=1, keepdims=True)
+    return np.stack([away[:-1], away[1:]], axis=1)
 
 
 def _group_id(value: str) -> str:
@@ -3131,7 +3140,10 @@ if GUI_AVAILABLE:
             wing_surfaces = getattr(plan, "wing_surfaces_cad_m", {})
             if not isinstance(wing_surfaces, dict):
                 raise TypeError("prepared wing_surfaces_cad_m must be a dict")
-            return (*base_geometry, *orientation, point_placement_ids, wing_surfaces)
+            ring_paths = getattr(plan, "ring_paths_cad_m", {})
+            if not isinstance(ring_paths, dict):
+                raise TypeError("prepared ring_paths_cad_m must be a dict")
+            return (*base_geometry, *orientation, point_placement_ids, wing_surfaces, ring_paths)
 
         def _show_preview_error(self, exc: Exception) -> None:
             """Publish one consistent, non-destructive preview failure state."""
@@ -3168,6 +3180,7 @@ if GUI_AVAILABLE:
                     line_normals,
                     point_placement_ids,
                     wing_surfaces,
+                    ring_paths,
                 ) = (
                     self._feature_plan_geometry(plan)
                 )
@@ -3274,6 +3287,29 @@ if GUI_AVAILABLE:
                         self.bind_tree_item_groups(item, group_id)
                     self.bind_tree_item_groups(wing_root, wing_ids)
                     tree.expandItem(wing_root)
+
+                if ring_paths:
+                    ring_root = tree.add_preview_group(
+                        root,
+                        f"Gaps around the body ({len(ring_paths):,})",
+                        stable_key=f"{FEATURE_PREVIEW_ROOT_KEY}/rings",
+                    )
+                    ring_ids = []
+                    for name, paths in ring_paths.items():
+                        group_id = feature_preview_group_id("rings", name)
+                        self.add_lines(
+                            group_id, paths, label=name,
+                            endpoint_normals=[_away_from_the_axis(path) for path in paths],
+                            orientation_length_m=vector_length_m,
+                            color=self._part_color("ring", name),
+                        )
+                        self._part_groups[group_id] = ("ring", name, ())
+                        scene_ids.append(group_id)
+                        ring_ids.append(group_id)
+                        item = tree.add_preview_item(ring_root, name, stable_key=group_id)
+                        self.bind_tree_item_groups(item, group_id)
+                    self.bind_tree_item_groups(ring_root, ring_ids)
+                    tree.expandItem(ring_root)
 
                 point_counts = {
                     dataset_id: len(np.asarray(locations))
@@ -3413,6 +3449,7 @@ if GUI_AVAILABLE:
                         f"{count:,} {word}{'' if count == 1 else 's'}"
                         for count, word in (
                             (len(wing_surfaces), "wing"),
+                            (len(ring_paths), "ring gap"),
                             (point_total, "point"),
                             (line_total, "line"),
                         ) if count
@@ -3605,6 +3642,8 @@ if GUI_AVAILABLE:
                 self.focus_feature_instance(kind, identifier)
             elif kind == "body":
                 self.fit_visible()
+            elif kind == "ring":
+                self._zoom_to(self.scene_model.group(feature_preview_group_id("rings", name)).bounds_m)
             else:
                 group = self.scene_model.group(feature_preview_group_id("wings", name))
                 drawn = clicked_side(
@@ -3638,7 +3677,7 @@ if GUI_AVAILABLE:
             self._selected_part = (kind, name)
             if kind != "review":  # its results table marks single placements
                 self._clear_instance_mark()
-            group = {"wing": "wings", "point": "points", "line": "lines"}.get(kind)
+            group = {"wing": "wings", "ring": "rings", "point": "points", "line": "lines"}.get(kind)
             self.scene_canvas.mark_group(
                 feature_preview_group_id(group, name) if group and name else None
             )

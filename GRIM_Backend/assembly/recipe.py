@@ -4,6 +4,7 @@ Form values and preflight policies are resolved lazily from the Qt-free model.
 """
 from __future__ import annotations
 
+from GRIM_Backend.assembly.gaps import RING_FILES, normalize_rings, ring_files
 from GRIM_Backend.assembly.wings import normalize_wings
 from GRIM_Backend.assembly.values import FeatureAssemblyValues, LoadedFeatureAssemblyRecipe, normalize_response_settings, parse_nose_azimuth, LEGACY_LINE_RESPONSE_DEFAULTS, VERSION_9_LINE_RESPONSE_DEFAULTS
 
@@ -85,6 +86,9 @@ def _recipe_source_items(
         ("wing_section", section, _clean_path(path))
         for section, path in wing_section_files(values.wings)
     )
+    items.extend(
+        ("gap_response", which, _clean_path(path)) for which, path in ring_files(values.rings)
+    )
     return tuple(item for item in items if item[2])
 
 def _with_section_paths(wings, convert) -> list[dict[str, Any]]:
@@ -97,6 +101,11 @@ def _with_section_paths(wings, convert) -> list[dict[str, Any]]:
         ]}
         for wing in normalize_wings(wings)
     ]
+
+def _with_ring_paths(rings, convert) -> list[dict[str, Any]]:
+    """Checked records of the gaps around the body with both paths converted."""
+
+    return [{**ring, **{key: convert(ring[key]) for key in RING_FILES}} for ring in normalize_rings(rings)]
 
 def feature_assembly_recipe_payload(
     values: FeatureAssemblyValues,
@@ -179,6 +188,7 @@ def feature_assembly_recipe_payload(
             str(value) for value in values.excluded_line_ids
         ),
         "wings": _with_section_paths(values.wings, relative),
+        "rings": _with_ring_paths(values.rings, relative),
     }
 
     manifest: list[dict[str, Any]] = []
@@ -485,6 +495,10 @@ def read_feature_assembly_recipe(
         ),
         wings=_with_section_paths(
             raw_values.get("wings", []),
+            lambda path: _recipe_absolute_path(path, recipe_dir=recipe_dir),
+        ),
+        rings=_with_ring_paths(
+            raw_values.get("rings", []),
             lambda path: _recipe_absolute_path(path, recipe_dir=recipe_dir),
         ),
     )

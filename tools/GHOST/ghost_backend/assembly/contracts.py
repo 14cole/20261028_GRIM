@@ -34,6 +34,7 @@ def _apply_feature_library_contracts(
         point_sampling_advisory,
         _vehicle_radar_directions,
         feature_response_content_sha256,
+        is_whole_2d_solution,
         load_feature_library_manifest,
         line_fade_advisory,
         line_sampling_advisory,
@@ -468,6 +469,10 @@ def _apply_feature_library_contracts(
                         placement["perimeter"], dtype=float
                     )
                 footprint_components.append(footprint)
+        warnings.extend(
+            f"The response of line {dataset_id!r} is a whole 2-D solution, not a difference, so the line "
+            "reads far too strong if it is a gap or seam. Subtract the solution without the gap."
+            for dataset_id, payload in line_payloads.items() if is_whole_2d_solution(payload))
         for dataset_id, (slant, corrected) in line_slants.items():
             warnings.extend(line_slant_advisories(
                 line_payloads[dataset_id], dataset_id, frequencies, slant, corrected))

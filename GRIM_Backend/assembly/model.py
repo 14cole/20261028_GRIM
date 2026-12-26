@@ -76,7 +76,7 @@ UNIT_ABBREVIATIONS = {
 FEATURE_SELECTION_DISPLAY_ID_LIMIT = 8
 
 FEATURE_RECIPE_SCHEMA = "grim.feature-assembly-recipe"
-FEATURE_RECIPE_VERSION = 11
+FEATURE_RECIPE_VERSION = 12
 FEATURE_RECIPE_SUFFIX = ".assembly.json"
 # Hash normal placement/library inputs while keeping recipe saves responsive for
 # very large vehicle meshes and clean-body response files. Large inputs still
@@ -556,6 +556,7 @@ def format_study_samples(samples) -> str:
     return ", ".join(f"{value:.12g}" for value in samples)
 
 
+from GRIM_Backend.assembly.gaps import normalize_rings, ring_files, ring_problem
 from GRIM_Backend.assembly.wings import (
     blank_body, normalize_wings, wing_problem, wing_section_files,
 )
@@ -2393,6 +2394,7 @@ class FeatureAssemblyFormModel:
             (f"wing section {section}", path)
             for section, path in wing_section_files(values.wings)
         )
+        protected.extend((f"gap response {which}", path) for which, path in ring_files(values.rings))
         for label, path in protected:
             if not _clean_path(path):
                 continue
@@ -2407,11 +2409,16 @@ class FeatureAssemblyFormModel:
     def active_wings(self) -> list[dict[str, Any]]:
         return [wing for wing in self.values.wings if wing["enabled"]]
 
+    def active_rings(self) -> list[dict[str, Any]]:
+        """The gaps in use that go all the way around the body."""
+
+        return [ring for ring in self.values.rings if ring["enabled"]]
+
     def is_wings_alone(self) -> bool:
         """Wings without a body file: the look grid is entered instead."""
 
         values = self.values
-        return bool(self.active_wings()) and not any(map(_clean_path, (
+        return bool(self.active_wings()) and not self.active_rings() and not any(map(_clean_path, (
             values.base_grim, values.point_locations_csv, values.line_locations_csv)))
 
     def missing_grid_axes(self) -> tuple[str, ...]:
@@ -2438,6 +2445,10 @@ class FeatureAssemblyFormModel:
         wings = normalize_wings(values.wings)
         for wing in wings:
             problem = wing["enabled"] and wing_problem(wing, base_dir=values.base_dir)
+            if problem:
+                raise ValueError(problem[0].upper() + problem[1:] + ".")
+        for ring in normalize_rings(values.rings):
+            problem = ring["enabled"] and ring_problem(ring, base_dir=values.base_dir)
             if problem:
                 raise ValueError(problem[0].upper() + problem[1:] + ".")
         if not _clean_path(values.output_grim):
@@ -2546,11 +2557,12 @@ class FeatureAssemblyFormModel:
             # No body: nothing to cast a shadow, and azimuth 0 is the nose.
             base_grim, shadow = blank_body(*study.values()), False
             nose_azimuth = 0.0 if nose_azimuth is None else nose_azimuth
-        wings = self.active_wings()
+        wings, rings = self.active_wings(), self.active_rings()
         return adapter.request_factory(
             **study,
-            # Left out when unused, so a backend without wings still works.
+            # Left out when unused, so a backend without them still works.
             **({"wings": tuple(wings)} if wings else {}),
+            **({"rings": tuple(rings)} if rings else {}),
             nose_azimuth_deg=nose_azimuth,
             base_grim=base_grim,
             output_grim=_clean_path(values.output_grim),
@@ -2648,6 +2660,7 @@ class FeatureAssemblyFormModel:
                 else ""
             ),
             json.dumps(self.active_wings(), sort_keys=True),
+            json.dumps(self.active_rings(), sort_keys=True),
             # Last, so that validated_plan_is_current can leave it out.
             path_signature(values.output_grim, output=True),
         )
@@ -2686,6 +2699,9 @@ class FeatureAssemblyFormModel:
         sources.extend(
             (f"wing:{section}", _clean_path(path), False)
             for section, path in wing_section_files(self.active_wings())
+        )
+        sources.extend(
+            (f"gap:{which}", _clean_path(path), False) for which, path in ring_files(self.active_rings())
         )
         return tuple(
             (
@@ -2846,7 +2862,11 @@ class FeatureAssemblyFormModel:
             wing for wing in self.active_wings()
             if not wing_problem(wing, base_dir=values.base_dir)
         )
-        if not any((base_grim, surface_mesh, point_csv, line_csv, wings)):
+        rings = tuple(
+            ring for ring in self.active_rings()
+            if not ring_problem(ring, base_dir=values.base_dir)
+        )
+        if not any((base_grim, surface_mesh, point_csv, line_csv, wings, rings)):
             raise ValueError(
                 "Choose a body, or add points, lines or a wing, to see the vehicle."
             )
@@ -2904,6 +2924,7 @@ class FeatureAssemblyFormModel:
             base_dir=values.base_dir,
             # Left out when unused, so a backend without them still works.
             **({"wings": wings} if wings else {}),
+            **({"rings": rings} if rings else {}),
             **{f"mirrored_{kind}_datasets": mirrored for kind in ("point", "line")
                if (mirrored := self.mirrored_dataset_ids(kind))},
         )

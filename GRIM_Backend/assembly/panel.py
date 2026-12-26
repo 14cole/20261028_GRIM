@@ -1222,6 +1222,13 @@ if GUI_AVAILABLE:
             self.wing_page.changed.connect(self._wing_edited)
             self.wing_page.message.connect(self._announce)
             pages["wing"].addWidget(self.wing_page)
+            from GRIM_Backend.assembly.gap_page import RingPage
+
+            self._picker_type = _PathPicker
+            self.ring_page = RingPage(_PathPicker, pages["ring"].parentWidget())
+            self.ring_page.changed.connect(self._ring_edited)
+            pages["ring"].addWidget(self.ring_page)
+            pages["ring"].addStretch(1)
 
             body_group = QWidget(body_content)
             body_form = QFormLayout(body_group)
@@ -2405,6 +2412,8 @@ if GUI_AVAILABLE:
             self.base_picker.set_loaded_dataset_catalog(catalog)
             for controls in self.vehicle_feature_controls.values():
                 controls["response"].set_loaded_dataset_catalog(catalog)
+            for picker in self.ring_page.pickers.values():
+                picker.set_loaded_dataset_catalog(catalog)
             self.point_mapping.set_loaded_dataset_catalog(catalog)
             self.line_mapping.set_loaded_dataset_catalog(catalog)
 
@@ -2766,6 +2775,7 @@ if GUI_AVAILABLE:
             line_selected = bool(values.line_locations_csv)
             wings = self.model.active_wings()
             wing_problems = self._wing_problems()
+            rings, ring_problems = self.model.active_rings(), self._ring_problems()
             wings_alone = self.model.is_wings_alone()
             missing_axes = self.model.missing_grid_axes() if wings_alone else ()
             placement_units_ready = bool(
@@ -3111,6 +3121,7 @@ if GUI_AVAILABLE:
                     body_ready or (wings_alone and not missing_axes),
                     not channel_problem,
                     not wing_problems,
+                    not ring_problems,
                     scans_current,
                     response_files_ready,
                     output_ready,
@@ -3169,10 +3180,12 @@ if GUI_AVAILABLE:
                         "Parts",
                         (
                             ("Wings complete", not wing_problems, bool(wings)),
+                            ("Gaps around the body complete", not ring_problems, bool(rings)),
                             ("Placement CSV selected", has_placements, has_placements),
                             ("Placement coordinate units", placement_units_ready, bool(has_placements or wings)),
                             ("Placement CSV read", scans_current, has_placements),
-                            ("Body-only baseline when no features enabled", True, not (has_enabled_features or wings)),
+                            ("Body-only baseline when no features enabled", True,
+                             not (has_enabled_features or wings or rings)),
                             ("Every dataset_id mapped", mappings_complete, True),
                             ("Mapped response files available", response_files_ready, True),
                         ),
@@ -3218,6 +3231,7 @@ if GUI_AVAILABLE:
                 (placement_units_ready, "Placement coordinate units",
                  "choose the vehicle's units, above the parts list"),
                 *((False, f"Wing: {name}", text) for (_kind, name), text in wing_problems),
+                *((False, f"Gap: {name}", text) for (_kind, name), text in ring_problems),
                 (scans_current, "Placement CSV read",
                  "read the placement CSV again, and correct any error it reports"),
                 (mappings_complete, "Every dataset_id mapped",
@@ -3241,7 +3255,7 @@ if GUI_AVAILABLE:
                          "Surface mesh units", "Reviewed solve ↔ mesh binding"}
             self._part_problems = {
                 **{("body", ""): text.rstrip(".") for row, text in reversed(issues) if row in body_rows},
-                **dict(wing_problems),
+                **dict(wing_problems), **dict(ring_problems),
                 **{(kind, ""): "read the CSV again, and correct any error it reports"
                    for kind, unread in (("point", point_selected and not point_current),
                                         ("line", line_selected and not line_current)) if unread},
@@ -3261,7 +3275,7 @@ if GUI_AVAILABLE:
             elif not validation_current:
                 self._next_requirement = ""
                 next_step = "Ready to build." + (
-                    "" if has_enabled_features or wings
+                    "" if has_enabled_features or wings or rings
                     else " This saves the body alone; add other parts first if you want them."
                 )
             elif self._validation_warning_count and not self.validation_warning_ack.isChecked():
@@ -3299,6 +3313,7 @@ if GUI_AVAILABLE:
                         point_selected and existing_file(values.point_locations_csv),
                         line_selected and existing_file(values.line_locations_csv),
                         len(wings) > len(wing_problems),
+                        len(rings) > len(ring_problems),
                     )
                 )
             )
@@ -4201,6 +4216,7 @@ if GUI_AVAILABLE:
                         self.model.values.point_locations_csv,
                         self.model.values.line_locations_csv,
                         self.model.active_wings(),
+                        self.model.active_rings(),
                     )
                 ):
                     raise ValueError("Add a part first.")

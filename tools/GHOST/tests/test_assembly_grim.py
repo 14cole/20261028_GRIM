@@ -3,6 +3,7 @@
 Skipped where GRIM or Qt is not installed beside GHOST.
 """
 import contextlib
+import csv
 import io
 import json
 import os
@@ -35,6 +36,8 @@ try:
         headless, interference, interference_page, panel as panel_module, placement_editor,
         response_comparison, skin_view, tree,
     )
+    from GRIM_Backend.assembly.gap_page import GapDialog
+    from GRIM_Backend.assembly.gaps import lay_on_skin, response_traits
     from GRIM_Backend.assembly.headless import run_recipe
     from GRIM_Backend.assembly.model import (
         FEATURE_RECIPE_VERSION, FeatureAssemblyFormModel, SURFACE_MESH_SUFFIXES,
@@ -56,11 +59,12 @@ except ImportError as error:
     raise unittest.SkipTest(f"GRIM with Qt is not available: {error}")
 
 from tests.test_assembly_features import (
-    BuildFiles, amplitude, as_conic, box, handed_point_response, load, write_line_response, write_lines,
-    write_point_response, write_points, write_stl,
+    RingGaps, BuildFiles, amplitude, as_conic, box, handed_point_response, load, revolved,
+    write_line_response, write_lines, write_point_response, write_points, write_stl,
 )
 from ghost_backend.assembly import fields, mesh_estimate, workflow
-from ghost_backend.geometry.surface import SURFACE_SUFFIXES
+from ghost_backend.geometry.frames import CAD2AXIS
+from ghost_backend.geometry.surface import SURFACE_SUFFIXES, TriangleSurface
 from ghost_backend.assembly.expand_wing_sections import expand_wing_sections
 
 UNITS = dict(azimuth="deg", elevation="deg", frequency="GHz",
@@ -1302,6 +1306,188 @@ class PanelGuidance(BuildFiles):
                     self.assertEqual(len(asked), 2)
                     self.assertEqual(files(), wanted)
 
+    @contextlib.contextmanager
+    def gap_dialog(self, *answers):
+        """Answer each gap dialog in turn with (field, entry) pairs, or cancel it for None.
+
+        Gives the files that each one started with; after its answer, what it asked to correct.
+        """
+        seen, answers = [], list(answers)
+
+        def answer(dialog):
+            self.addCleanup(dialog.deleteLater)
+            dialog.show()
+            seen.append(tuple(Path(picker.path()).name for picker in dialog.pickers.values()))
+            entries = answers.pop(0) if answers else None
+            for name, entry in entries or {}:
+                field = getattr(dialog, name)
+                field.setChecked(entry) if name == "mirror" else field.setCurrentIndex(
+                    field.findText(entry)) if name == "faces" else field.setText(entry)
+            if entries is not None:
+                dialog.accept()
+                if dialog.isVisible():
+                    seen.append(dialog.problem.text())
+            dialog.hide()
+
+        with mock.patch.object(GapDialog, "exec", answer):
+            yield seen
+
+    def line_rows(self):
+        """The lines of the vehicle: {id: [(start, end, normal), ...]}."""
+        rows = {}
+        with open(self.panel.line_csv_picker.path(), newline="") as stream:
+            for row in csv.DictReader(stream):
+                rows.setdefault(row["line_id"], []).append(tuple(
+                    [round(float(row[name]), 6) for name in names.split()]
+                    for names in ("x1 y1 z1", "x2 y2 z2", "n1x n1y n1z")))
+        return rows
+
+    def test_a_gap_is_added_from_its_two_files(self):
+        """The two solves are subtracted, and the line is laid on the skin of the mesh."""
+        panel, angles = self.panel, np.arange(0.0, 181.0, 5.0)
+        clean = np.exp(0.3j * np.radians(angles))[:, None]
+        self.body_and_mesh()
+        self.units(panel.coordinate_units)
+        added = amplitude(load(self.dir / "seam.grim"))[:, 0, 0]
+        for name, extra in (("panel.grim", 0.0), ("panel_with_gap.grim", 1.0)):
+            write_line_response(self.dir / name, angles, [3.0], clean + extra * added[:, 1:],
+                                clean + extra * added[:, :1])
+            self.rewrite(self.dir / name, name, lambda payload: payload.update(     # as GHOST saves a solve
+                solver_metadata_json="{}", units=str(payload["units"]).replace("dBsm", "dBke")))
+        place = (("start_edit", "0.05, -0.2, 0.1"), ("end_edit", "0.05, 0.3, 0.1004"))
+        with self.gap_dialog((), place, (*place, ("name_edit", "Door gap")), None) as said:
+            # In any order: the names say which one has the gap.
+            self.drop("panel.grim", "panel_with_gap.grim")
+            self.drop("panel_with_gap.grim")
+            self.drop("panel.grim", "panel_with_gap.grim")
+        pair = ("panel_with_gap.grim", "panel.grim")
+        self.assertEqual(said, [
+            pair, "Enter where the gap starts: x, y and z.", (pair[0], ""),
+            "panel_with_gap.grim is a whole solution, not a difference. Choose the response without the gap too.", pair])
+        made = "panel_with_gap_minus_panel.grim"
+        self.assertEqual(self.parts()["line", "Door_gap"], ("1 line", made, 2, ""))
+        self.assertEqual(panel.status_label.text(), f"Added Door gap. The difference is saved as {made}.")
+        self.assertIn("Ready to build.", self.next_step)
+        self.assertEqual(self.line_rows(), {"door_gap": [([0.05, -0.2, 0.1], [0.05, 0.3, 0.1], [0, 0, 1])]})
+        panel.build_button.click()
+        self.wait()
+        built = amplitude(load(panel.model.values.output_grim))
+        # The same as the difference that was made otherwise, placed by hand.
+        write_lines(self.dir / "lines.csv", [["top", "seam", 1, 0.05, -0.2, 0.1, 0.05, 0.3, 0.1, 0, 0, 1, 0, 0, 1]])
+        plan = self.plan(self.dir / "body.grim", "by_hand.grim")
+        workflow.execute_feature_assembly(plan)
+        np.testing.assert_allclose(built, amplitude(load(plan.output_path)), atol=1e-6)
+        # Its page has the start and end again, and moves only this line.
+        with self.gap_dialog((("start_edit", "0.2, -0.2, 0.05"), ("end_edit", "0.2, 0.3, 0.05"))) as said:
+            panel.vehicle_feature_controls["line"]["move"].click()
+        self.assertEqual(len(said), 1)
+        self.wait()
+        self.assertEqual(self.line_rows(), {"door_gap": [([0.2, -0.2, 0.05], [0.2, 0.3, 0.05], [1, 0, 0])]})
+        self.assertEqual(panel.status_label.text(), "Moved Door gap.")
+
+    def test_a_dropped_difference_is_not_taken_for_the_body(self):
+        panel = self.panel
+        self.round_bodies()
+        with_gap, without_gap = (RcsGrid.load(self.dir / name) for name in ("notched.grim", "tube.grim"))
+        with_gap.coherent_subtract(without_gap).save(self.dir / "ring_only.grim")
+        self.assertEqual(response_traits(self.dir / "ring_only.grim"), {"3-D", "difference"})
+        for answer, body in ((QMessageBox.StandardButton.No, "Choose file\u2026"), (QMessageBox.StandardButton.Yes, "ring_only.grim")):
+            with mock.patch.object(QMessageBox, "question", return_value=answer) as asked:
+                self.drop("ring_only.grim")
+            self.assertRegex(asked.call_args.args[2], "Gap or seam.*Use this file as the body")
+            self.assertEqual(self.parts()["body", ""][1], body)
+
+    def round_bodies(self):
+        """The two bodies of a gap that goes all the way around, and their mesh."""
+        make = RingGaps("round")
+        make.dir = self.dir
+        notched = [*RingGaps.TUBE[:2], *RingGaps.GAP, *RingGaps.TUBE[2:]]
+        make.round("tube.grim", RingGaps.TUBE)
+        make.round("notched.grim", notched, 0.02)
+        write_stl(self.dir / "tube.stl", revolved(RingGaps.TUBE) @ CAD2AXIS)
+
+    def test_a_gap_all_the_way_around_is_one_part(self):
+        panel = self.panel
+        self.workspace.resize(1200, 800)
+        self.workspace.show()
+        self.round_bodies()
+        shutil.copy(self.dir / "tube.grim", self.dir / "same.grim")
+        self.pick(panel.base_picker, self.dir / "tube.grim")
+        with self.gap_dialog((("name_edit", "Joint"),)) as said:
+            self.drop("tube.grim", "notched.grim")
+        self.assertEqual(said, [("notched.grim", "tube.grim")])         # the outlines say which one has it
+        self.assertEqual(self.parts()["ring", "Joint"], ("all around", "notched.grim", 2, ""))
+        self.assertEqual(self.parts()["body", ""][1], "tube.grim")
+        self.assertEqual(panel._selected_part, ("ring", "Joint"))
+        self.assertIn("Ready to build.", self.next_step)
+        self.assertIn("feature-assembly/rings/Joint", self.canvas._artists)
+        # Entries on its page are told apart from the body's.
+        page = panel.ring_page
+        self.pick(page.pickers["with_gap"], self.dir / "same.grim")
+        self.assertIn("hold the same outline", page.info.text())
+        self.assertIn("hold the same outline", self.parts()["ring", "Joint"][3])
+        self.assertIn("1 thing left", self.next_step)
+        self.pick(page.pickers["with_gap"], self.dir / "notched.grim")
+        page.name_edit.setText("Seal")
+        page.name_edit.editingFinished.emit()
+        self.wait()
+        self.assertIn(("ring", "Seal"), self.parts())
+        panel.build_button.click()
+        self.wait()
+        self.assertIn("Done", self.next_step)
+        output = panel.model.values.output_grim
+        np.testing.assert_allclose(amplitude(load(output)), amplitude(load(self.dir / "notched.grim")), atol=1e-7)
+        self.assertIn("Seal", [self.results.table.item(row, column).text()
+                               for row in range(self.results.table.rowCount())
+                               for column in range(self.results.table.columnCount())
+                               if self.results.table.item(row, column)])
+        # It is saved with the vehicle, and can be left out or removed as any part.
+        saved = write_feature_assembly_recipe(
+            panel.model.values, self.dir / "ringed.assembly.json", name="study", variant="a")
+        self.set_checked("Seal", Qt.Unchecked)
+        self.assertFalse(self.parts()["ring", "Seal"][2])
+        self.assertEqual(panel.model.active_rings(), [])
+        self.set_checked("Seal", Qt.Checked)
+        panel._remove_selected_part()
+        self.wait()
+        self.assertEqual(list(self.parts()), [("body", "")])
+        with mock.patch.object(panel, "_confirm_dirty_recipe", return_value=True):
+            self.drop(saved.name)
+        self.assertIn(("ring", "Seal"), self.parts())
+        Path(output).unlink()
+        with contextlib.redirect_stdout(io.StringIO()):
+            run_recipe(str(saved))
+        np.testing.assert_allclose(amplitude(load(output)), amplitude(load(self.dir / "notched.grim")), atol=1e-7)
+
+    def test_a_line_is_laid_on_the_skin(self):
+        """From its ends alone, on a mesh or on the outline of a round body."""
+        tube = np.array(RingGaps.TUBE)
+        inch = 0.0254
+        for skin in (dict(surface=TriangleSurface(revolved(tube) @ CAD2AXIS)), dict(profile=tube)):
+            with self.subTest(*skin):
+                lay = lambda start, end, **options: lay_on_skin(start, end, **{**skin, **dict(
+                    faces=None, closeness=1e-4), **options})
+                points, normals, moved = lay((0, -0.3, 0.1), (0, 0.2, 0.101))
+                self.assertEqual(len(points), 2)
+                np.testing.assert_allclose(points, [[0, -0.3, 0.1], [0, 0.2, 0.1]], atol=2e-4)
+                np.testing.assert_allclose(normals, 2 * [[0, 0, 1]], atol=0.05)
+                self.assertAlmostEqual(float(max(moved)), 0.001, delta=2e-4)
+                # A quarter of the way around: every part of it lies on the skin.
+                points, normals, _moved = lay((0.1, 0, 0), (0, 0, 0.1))
+                self.assertGreater(len(points), 8)
+                np.testing.assert_allclose(np.hypot(points[:, 0], points[:, 2]), 0.1, atol=3e-4)
+                np.testing.assert_allclose(normals, points / 0.1, atol=0.05)
+                for start, end, said in (((0, 0, 0.1), (0, 0, -0.1), "opposite sides"),
+                                         ((0, 0, 0.1), (0, 0, 0.1), "same place"),
+                                         ((0, 0, 0.3), (0, 0.1, 0.3), "skin")):
+                    with self.assertRaisesRegex(ValueError, said):
+                        lay(start, end)
+        with self.assertRaisesRegex(ValueError, "which way the gap faces"):
+            lay_on_skin((0, 0, 0), (0, inch, 0), surface=None, profile=None, faces=None, closeness=1e-4)
+        points, normals, _moved = lay_on_skin(
+            (0, 0, 0), (0, inch, 0), surface=None, profile=None, faces=(0, 0, 1), closeness=1e-4)
+        np.testing.assert_allclose(normals, 2 * [[0, 0, 1]])
+
     def test_dropped_files_that_fit_nothing_do_no_harm(self):
         panel = self.panel
         write_points(self.dir / "buttons.csv", [["button1", "button", 0.05, 0.1, 0.1, 0, 0, 1, 1, 0, 0]])
@@ -1309,14 +1495,16 @@ class PanelGuidance(BuildFiles):
         self.body("body.grim", np.arange(0.0, 360.0, 30.0))
         shutil.copy(self.dir / "box.stl", self.dir / "other.stl")
         shutil.copy(self.dir / "body.grim", self.dir / "second.grim")
+        for name in ("flat.grim", "thin.grim"):
+            shutil.copy(self.dir / "seam.grim", self.dir / name)
         text = (self.dir / "buttons.csv").read_text()
         (self.dir / "bad.csv").write_text(text.replace("0.05", "near"))
         (self.dir / "ansi.csv").write_bytes(text.replace("button1", "Kn\u00f6pfe").encode("cp1252"))
         (self.dir / "box.stl.assembly.json").write_text("{}")       # the binding of a mesh, not a vehicle
         everything = {("body", ""): "body.grim", ("point", "button"): "button.grim"}
         for names, wanted, said in (
-                # The CSV of the line was forgotten: the others are used.
-                (("seam.grim", "body.grim", "buttons.csv", "button.grim"), everything, "seam.grim is a 2-D response"),
+                # The CSV of the line was forgotten: the others are used, and a new gap is offered.
+                (("seam.grim", "body.grim", "buttons.csv", "button.grim"), everything, "body.grim is the body"),
                 # Without its CSV nobody knows that this is the response of a point.
                 (("bad.csv", "button.grim"), {("body", ""): "Choose file\u2026", ("point", ""): "bad.csv"},
                  "(?s)must be numeric.*So it is not clear what button.grim is for"),
@@ -1325,14 +1513,16 @@ class PanelGuidance(BuildFiles):
                 (("box.stl", "other.stl", "body.grim"), {("body", ""): "body.grim"},
                  "Which one is the body's surface mesh: box.stl, other.stl"),
                 # Both problems are told at once.
-                (("seam.grim", "body.grim", "second.grim"), {("body", ""): "Choose file\u2026"},
-                 "seam.grim is a 2-D response.*Which one is the body: body.grim, second.grim"),
+                (("seam.grim", "flat.grim", "thin.grim", "body.grim", "second.grim"), {("body", ""): "Choose file\u2026"},
+                 "seam.grim, flat.grim, thin.grim are 2-D responses. Drop the two of one gap together.*"
+                 "Which one is the body: body.grim, second.grim"),
                 (("box.stl", "box.stl.assembly.json", "body.grim"), {("body", ""): "body.grim"},
                  "body.grim is the body of this vehicle now")):
-            with self.subTest(names):
+            with self.subTest(names), self.gap_dialog(None) as dialogs:
                 panel.clear_all()
                 self.wait()
                 self.drop(*names)
+                self.assertEqual(dialogs, [("seam.grim", "")] if names[0] == "seam.grim" and len(names) == 4 else [])
                 self.assertEqual({key: part[1] for key, part in self.parts().items()}, wanted)
                 self.assertRegex(panel.status_label.text(), said)
         self.assertEqual(Path(panel.surface_picker.path()).name, "box.stl")
@@ -1363,8 +1553,13 @@ class PanelGuidance(BuildFiles):
         self.drop("other.grim", on=("line", "seam"))
         self.assertIn("3-D response", panel.status_label.text())
         panel.show_part("point", "button")
-        self.drop("flat.grim")
-        self.assertIn("Drop it on that line in the parts list", panel.status_label.text())
+        # A 2-D one is no point, and the line has its response: it may be of another gap.
+        with self.gap_dialog(None) as dialogs:
+            self.drop("flat.grim")
+        self.assertEqual(dialogs, [("flat.grim", "")])
+        self.drop("flat.grim", on=("point", "button"))
+        self.assertIn("flat.grim is a 2-D response, for a gap or another line. Use + Add part \u2192 Gap or seam",
+                      panel.status_label.text())
         self.drop("bolt.grim")
         self.assertEqual(files(), {**whole, ("point", "button"): "bolt.grim", ("line", "seam"): "flat.grim"})
         # A result of the PO solver is a body, also while a point is selected.

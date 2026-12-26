@@ -1026,6 +1026,19 @@ def _amp_tables(grims: 'Sequence[Dict[str, Any]]') -> 'Dict[str, Any]':
     return {"azimuths": az, "frequencies": fr, "tables": tables}
 
 
+def is_whole_2d_solution(payload) -> 'bool':
+    """Whether a 2-D response comes straight from a GHOST solve, with nothing subtracted.
+
+    What a gap or seam adds is a difference of two solves. A single solve holds the
+    whole cross-section, whose own return is far stronger.
+    """
+
+    return ("solver_metadata_json" in payload
+            and "sigma_2d" in str(payload.get("units", ""))
+            and "coherent_sample_qa_json" not in payload
+            and "make_delta_grim" not in str(payload.get("history", "")))
+
+
 def make_delta_grim(clean: 'PathOrList', featured: 'PathOrList', out_path: 'str',
                     history: 'str' = "") -> 'str':
     """Subtract matched featured and clean fields and write the delta .grim.
@@ -5673,6 +5686,7 @@ def add_features_to_monostatic_grim(
     points: 'Sequence[Dict[str, Any]]' = (),
     corners: 'Sequence[Dict[str, Any]]' = (),
     wings=(),
+    rings=(),
     occluder=None,
     radar_grid: 'Optional[Dict[str, Any]]' = None,
     surface_normal_fn=None,
@@ -5860,7 +5874,8 @@ def add_features_to_monostatic_grim(
         angles, _ = recorded
         check_line_expansion_attitude(angles, radar_grid or {}, label)
         grid.update(angles)
-    elif "line_expansion_provenance_json" in base_payload and (placements or points or corners or wings):
+    elif "line_expansion_provenance_json" in base_payload and (
+            placements or points or corners or wings or rings):
         _record_metadata_advisory(validated_base, _LEGACY_EXPANSION_ATTITUDE_WARNING)
     base_payload, grid = exact_assembly_subset(base_payload, grid)
     validated_base, _ = exact_assembly_subset(validated_base, grid)
@@ -5913,6 +5928,7 @@ def add_features_to_monostatic_grim(
         "compact_feature_count": int(len(points)),
         "corner_estimate_count": int(len(corners)),
         "wing_count": int(len(wings)),
+        **({"ring_gap_count": len(rings)} if rings else {}),
         "line_phase_mapping_deg": {
             "TM": uniform_line_setting("psi_tm_deg", default_tm),
             "TE": uniform_line_setting("psi_te_deg", default_te),
@@ -6045,7 +6061,7 @@ def add_features_to_monostatic_grim(
             placements=placements,
             points=points,
             corners=corners,
-            wings=wings,
+            wings=[*wings, *rings],     # each is a field at the same looks
             generatrix=profile,
             normal_fn=surface_normal_fn,
             occluder=occluder,

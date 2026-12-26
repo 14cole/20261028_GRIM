@@ -19,6 +19,9 @@ from .model import (
     FeatureAssemblyFormModel, LINE_PLACEMENT_COLUMNS, POINT_PLACEMENT_COLUMNS,
     UNIT_SCALE_M, _resolved_user_path, coerce_feature_workflow,
 )
+from .gaps import (
+    highest_frequency_ghz, lay_on_skin, normalize_rings, response_traits, ring_problem, subtract_gap,
+)
 from .vehicle_ui import _short_list, part_label
 
 MAX_AUTHORED_ROWS = 10_000
@@ -190,6 +193,20 @@ def prepare_vehicle_feature_removal(values, kind, dataset_id, *, directory, serv
     return _stage_rows(candidate_values, kind, [row for row in rows if row[1] != dataset_id],
                        directory=directory, service=service, dataset_id=dataset_id,
                        instance_count=len({row[0] for row in removed}))
+
+
+def prepare_moved_line(values, dataset_id, vertices, normals, *, directory, service):
+    """Lay the only line of a response family along other vertices, in a newly staged document."""
+    from .feature_composer import compose_line_rows
+    rows = _read_rows(values, "line")
+    places = [index for index, row in enumerate(rows) if row[1] == dataset_id]
+    line_id = rows[places[0]][0]
+    new = [[line_id, *map(str, row[1:])]
+           for row in compose_line_rows(line_id, dataset_id, vertices, normals)]
+    kept = [row for row in rows if row[1] != dataset_id]
+    first = sum(row[1] != dataset_id for row in rows[:places[0]])
+    return _stage_rows(values, "line", kept[:first] + new + kept[first:], directory=directory,
+                       service=service, dataset_id=dataset_id, instance_count=1)
 
 
 def portable_vehicle_values(values, recipe_target, *, draft_directory):
@@ -391,6 +408,134 @@ class VehicleBuilderMixin:
         word = definition["kind"] if edit.instance_count == 1 else definition["kind"] + "s"
         self._announce(f"Added {part_label(edit.dataset_id)}: {edit.instance_count} {word}.")
         return edit.dataset_id
+
+    # ---- gaps and seams ----------------------------------------------------
+
+    def _body_skin(self):
+        """The skin that parts are laid on: a surface or a profile, or neither without a shape."""
+
+        values = self.model.values
+        adapter = coerce_feature_workflow(self._service)
+        paths = [_resolved_user_path(path, base_dir=values.base_dir) if path else None
+                 for path in (values.base_grim, values.surface_mesh)]
+        if values.surface_units not in UNIT_SCALE_M:
+            paths[1] = None
+        if not callable(adapter.preview_inputs) or not any(path and path.is_file() for path in paths):
+            return None, None
+        stamps = [(str(path), path.stat().st_size, path.stat().st_mtime_ns)
+                  if path and path.is_file() else None for path in paths]
+        key = (*stamps, values.surface_units, bool(values.flip_surface_normals))
+        if getattr(self, "_skin", (None,))[0] != key:
+            from GRIM_Backend.integrations.ghost import load_ghost_module
+            preview = adapter.preview_inputs(
+                base_grim=stamps[0] and stamps[0][0], surface_mesh=stamps[1] and stamps[1][0],
+                surface_units=values.surface_units or None, base_dir=values.base_dir)
+            triangles = preview.surface_triangles_cad_m
+            surface = None if triangles is None else load_ghost_module(
+                "ghost_backend.geometry.surface").TriangleSurface(
+                    triangles, flip_normals=bool(values.flip_surface_normals))
+            self._skin = key, surface, preview.body_profile_rho_z_m
+        return self._skin[1:]
+
+    def _laid_line(self, entries):
+        """The vertices in the vehicle's units and the outward directions of a line on the skin."""
+
+        values = self.model.values
+        if values.coordinate_units not in UNIT_SCALE_M:
+            raise ValueError("Choose the vehicle's units first, above the parts list.")
+        for key, which in (("start", "starts"), ("end", "ends")):
+            if entries[key] is None:
+                raise ValueError(f"Enter where the gap {which}: x, y and z.")
+        scale = UNIT_SCALE_M[values.coordinate_units]
+        surface, profile = self._body_skin()
+        # A quarter of how far off the skin the build accepts a line.
+        closeness = values.skin_tol_m
+        highest = highest_frequency_ghz(values.base_grim, base_dir=values.base_dir)
+        if highest > 0.0:
+            closeness = min(closeness, values.skin_phase_tol_deg / 720.0 * 0.299792458 / highest)
+        points, normals, moved = lay_on_skin(
+            [value * scale for value in entries["start"]], [value * scale for value in entries["end"]],
+            surface=surface, profile=profile, faces=entries["faces"], closeness=0.25 * closeness)
+        far = float(max(moved)) / scale
+        said = "" if far < 5e-4 * float(max(1.0, abs(points / scale).max())) else (
+            f" An end was moved {far:.3g} {values.coordinate_units} onto the skin.")
+        return (points / scale).tolist(), normals.tolist(), said
+
+    def add_gap(self, entries):
+        """Add a gap from its two files; ``entries`` are those of the gap dialog."""
+
+        self._ensure_vehicle_editable()
+        self._pull_values()
+        if not entries["name"]:
+            raise ValueError("Give the gap a name.")
+        if entries["around"]:
+            return self.add_ring(entries["with_gap"], entries["without_gap"], entries["name"])
+        with_gap, without_gap = entries["with_gap"], entries["without_gap"]
+        if not with_gap:
+            raise ValueError("Choose the response with the gap.")
+        traits = response_traits(with_gap)
+        if "2-D" not in traits:
+            raise ValueError(
+                f"{Path(with_gap).name} is not a 2-D response from GHOST, which a gap along a line needs.")
+        if not without_gap and "whole" in traits:
+            raise ValueError(f"{Path(with_gap).name} is a whole solution, not a difference. "
+                             "Choose the response without the gap too.")
+        vertices, normals, said = self._laid_line(entries)
+        response = subtract_gap(with_gap, without_gap) if without_gap else with_gap
+        from .feature_composer import compose_line_rows
+        dataset_id = self.add_vehicle_feature({
+            "kind": "line", "name": entries["name"], "response": response,
+            "units": self.model.values.coordinate_units,
+            "rows": compose_line_rows(entries["name"], entries["name"], vertices, normals)})
+        if entries["mirror"]:
+            self._change_part_settings("line", mirror=True)
+        self._announce(f"Added {part_label(dataset_id)}." + (
+            f" The difference is saved as {Path(response).name}." if without_gap else "") + said)
+        return dataset_id
+
+    def add_ring(self, with_gap, without_gap, name="Gap"):
+        """Add a gap that goes all the way around the body; return its unique name."""
+
+        used = {ring["name"].casefold() for ring in self.model.values.rings}
+        unique, number = name, 2
+        while unique.casefold() in used:
+            unique, number = f"{name} {number}", number + 1
+        ring, = normalize_rings([{"name": unique, "with_gap": with_gap, "without_gap": without_gap}])
+        problem = ring_problem(ring, base_dir=self.model.values.base_dir)
+        if problem:
+            raise ValueError(problem[:1].upper() + problem[1:] + ".")
+        self.model.values.rings = [*self.model.values.rings, ring]
+        self._selected_part = ("ring", unique)
+        self._wings_changed()
+        self._announce(f"Added {unique}, all the way around the body.")
+        return unique
+
+    def _move_selected_line(self):
+        """Ask for another start and end of the selected line."""
+
+        kind, dataset_id = self._selected_part
+        try:
+            self._ensure_vehicle_editable()
+            self._pull_values()
+            rows = [row for row in _read_rows(self.model.values, "line") if row[1] == dataset_id]
+            if kind != "line" or len({row[0] for row in rows}) != 1:
+                raise ValueError("Choose a part that is a single line.")
+            rows.sort(key=lambda row: int(row[2]))
+            start, end = ([float(value) for value in values] for values in (rows[0][3:6], rows[-1][6:9]))
+            if start == end:
+                raise ValueError("This line is a closed loop. Use Edit… to change it.")
+
+            def submit(entries):
+                vertices, normals, said = self._laid_line(entries)
+                edit = prepare_moved_line(self.model.values, dataset_id, vertices, normals,
+                                          directory=self._draft_path.parent, service=self._service)
+                self._adopt_vehicle_edit(edit, "line")
+                self.show_part("line", dataset_id)
+                self._announce(f"Moved {part_label(dataset_id)}.{said}")
+
+            self._gap_dialog(submit, line=(part_label(dataset_id), start, end)).exec()
+        except Exception as exc:
+            self._show_error(str(exc))
 
     def add_placement_csv(self, kind, path):
         """Add another CSV's placements to the ones this vehicle already has."""

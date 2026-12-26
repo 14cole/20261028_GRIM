@@ -15,6 +15,7 @@ from .model import (
     FEATURE_RECIPE_SUFFIX, LINE_PLACEMENT_COLUMNS, POINT_PLACEMENT_COLUMNS, SURFACE_MESH_SUFFIXES,
     _path_key, is_estimate, response_summary,
 )
+from .gaps import is_ring_pair, response_traits, ring_problem, sort_pair
 from .wings import normalize_wings, wing_problem
 
 GOOD, TODO = "#22a45a", "#d97706"
@@ -23,8 +24,8 @@ REVIEW = ("review", "")
 
 @dataclass(frozen=True)
 class VehiclePart:
-    kind: str           # body, wing, point or line
-    name: str           # wing name or dataset_id; "" for the body or an unread CSV
+    kind: str           # body, wing, ring (a gap around the body), point or line
+    name: str           # wing or ring name, or dataset_id; "" for the body or an unread CSV
     label: str
     placed: str
     response: str
@@ -216,6 +217,7 @@ class VehicleAssemblyUiMixin:
         self.add_part_actions = {
             "body": menu.addAction("Body…", self._add_body),
             "wing": menu.addAction("Wing or fin…", self._add_wing),
+            "gap": menu.addAction("Gap or seam…", self._add_gap),
             "point": menu.addAction("Points from CSV…", lambda: self._import_vehicle_placements("point")),
             "line": menu.addAction("Lines from CSV…", lambda: self._import_vehicle_placements("line")),
         }
@@ -262,7 +264,7 @@ class VehicleAssemblyUiMixin:
         self.part_pages = QStackedWidget(card)
         self.part_pages.setMinimumHeight(150)  # a few rows; below that the parts area scrolls
         self._part_scrolls, layouts = {}, {}
-        for kind in ("body", "wing", "point", "line", "review"):
+        for kind in ("body", "wing", "ring", "point", "line", "review"):
             scroll = QScrollArea(self.part_pages)
             scroll.setObjectName("featureReviewScroll")
             scroll.setFrameShape(QFrame.NoFrame)
@@ -307,9 +309,14 @@ class VehicleAssemblyUiMixin:
         single = QPushButton("Choose which…", host)
         single.setToolTip("Leave out single placements of this part.")
         single.clicked.connect(self._choose_single_placements)
+        move = QPushButton("Move…", host)
+        move.setToolTip("Enter another start and end.")
+        move.clicked.connect(self._move_selected_line)
+        move.setVisible(False)
         row = QHBoxLayout()
         row.addWidget(placement, 1)
         row.addWidget(single)
+        row.addWidget(move)
         row.addWidget(edit)
         form.addRow("Placement:", row)
         mirror = QCheckBox("Also on the other side (left ↔ right)", host)
@@ -344,7 +351,7 @@ class VehicleAssemblyUiMixin:
         if not hasattr(self, "vehicle_feature_controls"):
             self.vehicle_feature_controls = {}
         self.vehicle_feature_controls[kind] = {
-            "form": host, "response": response, "placement": placement, "edit": edit,
+            "form": host, "response": response, "placement": placement, "edit": edit, "move": move,
             "single": single, "mirror": mirror, "model": model, "info": info, "advanced": more,
         }
         return more
@@ -394,6 +401,7 @@ class VehicleAssemblyUiMixin:
         from .workspace import part_color
         names = {
             "wing": [wing["name"] for wing in self.model.values.wings],
+            "ring": [ring["name"] for ring in self.model.values.rings],
             "point": self.model.point_dataset_ids, "line": self.model.line_dataset_ids,
         }.get(kind, ())
         return part_color(kind, list(names).index(name) if name in names else 0)
@@ -417,6 +425,12 @@ class VehicleAssemblyUiMixin:
                 Path(files[0]).name if len(files) == 1 else f"{len(files)} files" if files else "Choose file…",
                 "\n".join(files), 2 if wing["enabled"] else 0, problems.get(("wing", wing["name"]), ""),
             ))
+        for ring in values.rings:
+            chosen = ring["with_gap"] or ring["without_gap"]
+            parts.append(VehiclePart(
+                "ring", ring["name"], ring["name"], "all around", Path(chosen).name or "Choose file…",
+                "\n".join(filter(None, (ring["with_gap"], ring["without_gap"]))),
+                2 if ring["enabled"] else 0, problems.get(("ring", ring["name"]), "")))
         for kind, ids, instances, excluded, picker, mapping in (
             ("point", self.model.point_dataset_ids, self.model.point_instances,
              values.excluded_point_placement_ids, self.point_csv_picker, self.point_mapping),
@@ -554,6 +568,10 @@ class VehicleAssemblyUiMixin:
             wing = self._wing_record(name)
             if wing is not None:
                 self.wing_page.set_wing(wing)
+        elif kind == "ring":
+            ring = self._ring_record(name)
+            if ring is not None:
+                self.ring_page.set_ring(ring, base_dir=self.model.values.base_dir)
         elif kind in ("point", "line"):
             self._refresh_feature_page(kind, name, part, unlocked)
 
@@ -574,6 +592,12 @@ class VehicleAssemblyUiMixin:
             response_brief(summary) if summary else
             "Choose this feature's installed response minus the clean skin's. "
             + ("It needs VV, HH and cross-pol." if kind == "point" else "It needs TE and TM from a 2-D solve."))
+        if kind == "line" and part.source and "whole" in response_traits(
+                part.source, base_dir=self.model.values.base_dir):
+            controls["info"].setText(
+                "Check: this file is a whole 2-D solution, not a difference, so the line reads far too "
+                "strong. For a gap or seam, use + Add part → Gap or seam… with the solution without the "
+                "gap too.")
         counted = f"{part.placed} point{'' if part.placed == '1' else 's'}" if kind == "point" else part.placed
         settings = mapping.response_settings().get(name, {})
         instances = self.model.point_instances if kind == "point" else self.model.line_instances
@@ -593,6 +617,8 @@ class VehicleAssemblyUiMixin:
         controls["placement"].setToolTip(picker.path())
         controls["edit"].setEnabled(unlocked)
         controls["single"].setVisible(len(members) > 1)
+        controls["move"].setVisible(kind == "line" and len(members) == 1)
+        controls["move"].setEnabled(unlocked)
         if kind == "point":
             controls["model"].setCurrentIndex(0 if settings.get("one_sided", True) else 1)
         else:
@@ -633,6 +659,8 @@ class VehicleAssemblyUiMixin:
             self.base_picker._browse()
         elif kind == "wing":
             self.wing_page._choose_section_file(0, 0)
+        elif kind == "ring":
+            self.ring_page.pickers["with_gap"]._browse()
         elif name:
             self.vehicle_feature_controls[kind]["response"]._browse()
 
@@ -669,6 +697,8 @@ class VehicleAssemblyUiMixin:
             return
         if part.kind == "wing":
             self._wing_record(part.name)["enabled"] = included
+        elif part.kind == "ring":
+            self._ring_record(part.name)["enabled"] = included
         else:
             instances = self.model.point_instances if part.kind == "point" else self.model.line_instances
             for instance in instances:
@@ -689,6 +719,9 @@ class VehicleAssemblyUiMixin:
                 self._base_path_changed()
             elif kind == "wing":
                 self.model.values.wings = [w for w in self.model.values.wings if w["name"] != name]
+                self._wings_changed()
+            elif kind == "ring":
+                self.model.values.rings = [r for r in self.model.values.rings if r["name"] != name]
                 self._wings_changed()
             elif name:
                 self.remove_vehicle_feature(kind, name)
@@ -735,10 +768,16 @@ class VehicleAssemblyUiMixin:
         return True
 
     def _may_replace_body(self, response):
-        """Ask before another body goes."""
+        """Ask before another body goes, or before a mere difference becomes the body."""
 
         from PySide6.QtWidgets import QMessageBox
         before = self.base_picker.path()
+        if not _same_file(before, response) and response_traits(response) & {"difference", "parts only"}:
+            return QMessageBox.question(
+                self, "Use a difference as the body?",
+                f"{Path(response).name} is one response less another, so it may hold only what a part adds. "
+                "To add a gap, choose No and use + Add part → Gap or seam… with the response with the gap "
+                "and the one without it. Use this file as the body?") == QMessageBox.StandardButton.Yes
         return before == "" or _same_file(before, response) or QMessageBox.question(
             self, "Replace the body?",
             f"The body of this vehicle is {Path(before).name}. Use {Path(response).name} instead? "
@@ -843,15 +882,17 @@ class VehicleAssemblyUiMixin:
         """Give each response to the part it is named after, and any other to the body.
 
         One that is dropped ``alone`` goes to the ``part`` it was dropped on, or to the one that is
-        selected. While there is no body it is the body, unless it is a 2-D one. Without the CSV
-        files that could not be read it is not known which parts there are.
+        selected. While there is no body it is the body, unless it is a 2-D one. A 2-D one that no
+        line waits for is taken as that of a new gap. Without the CSV files that could not be read
+        it is not known which parts there are.
         """
 
         listed = [each for each in self.vehicle_parts() if each.kind in ("point", "line")]
         parts = [each.key for each in listed if each.name]
+        unanswered = [each.key for each in listed if not each.source]
         unread = self._csv_errors or [
             f"{Path(each.source).name} could not be read." for each in listed if not each.name]
-        body, bodies, misfits, unclear = ("body", ""), [], [], []
+        body, bodies, misfits, unclear, flats = ("body", ""), [], [], [], []
         for path in paths:
             name, summary = Path(path).name, response_summary(path)
             flat, solid = "Quantity: sigma_2d" in summary, "Quantity: sigma_3d" in summary
@@ -861,12 +902,17 @@ class VehicleAssemblyUiMixin:
             if alone and part in [*parts, body]:
                 targets = [part]
             elif (alone and not targets and self._selected_part in parts and not misfit(self._selected_part)
-                    and (flat or self.base_picker.path() and not _same_file(path, self.base_picker.path()))):
+                    and (self._selected_part in unanswered if flat else self.base_picker.path()
+                         and not _same_file(path, self.base_picker.path()))):
                 targets = [self._selected_part]
             target = (targets or [body])[0]
+            if flat and target == body and not (alone and part == body) and not unread:
+                flats.append(path)          # of a gap that is not on the vehicle yet
+                continue
             if misfit(target):
                 misfits.append(
-                    f"{name} is a 2-D response, for a line. Drop it on that line in the parts list." if flat
+                    f"{name} is a 2-D response, for a gap or another line. Use + Add part → Gap or seam…, "
+                    "or drop it on its line in the parts list." if flat
                     else f"{name} is a body from the PO solver, not the response of a point." if target[0] == "point"
                     else f"{name} is a 3-D response, for the body or a point, not for a line.")
                 continue
@@ -879,6 +925,11 @@ class VehicleAssemblyUiMixin:
         if unclear:
             misfits.append(" ".join(unread) + f" So it is not clear what {_short_names(unclear)} "
                            f"{'is' if len(unclear) == 1 else 'are'} for. Correct the CSV, then drop them together again.")
+        if not flats and is_ring_pair(bodies):
+            flats, bodies = bodies, []      # the round body with a gap around it, and without it
+        if len(flats) > 2:
+            misfits.append(f"{_short_names(flats)} are 2-D responses. Drop the two of one gap together: "
+                           "with the gap and without it.")
         if len(bodies) == 1 and self._may_replace_body(bodies[0]):
             before = self.surface_picker.path()
             self.show_part(*body)
@@ -890,6 +941,8 @@ class VehicleAssemblyUiMixin:
                 "." if _same_file(before, mesh) else f", with its mesh {Path(mesh).name}."))
         if len(bodies) > 1:
             self._which_one("the body", bodies, *misfits)
+        if 1 <= len(flats) <= 2:
+            self._add_gap(flats)
         if misfits:
             raise ValueError(" ".join(misfits))
 
@@ -995,3 +1048,52 @@ class VehicleAssemblyUiMixin:
             if problem:
                 found.append((("wing", wing["name"]), problem))
         return found
+
+    # ---- gaps and seams ----------------------------------------------------
+
+    def _ring_record(self, name):
+        return next((ring for ring in self.model.values.rings if ring["name"] == name), None)
+
+    def _ring_edited(self, name, record):
+        """Store the record handed back by the page of a gap around the body."""
+
+        if record["name"].casefold() in {
+                ring["name"].casefold() for ring in self.model.values.rings if ring["name"] != name}:
+            self._announce(f"Another gap is already named {record['name']}.")
+            record["name"] = name
+        self.model.values.rings = [
+            record if ring["name"] == name else ring for ring in self.model.values.rings]
+        if self._selected_part == ("ring", name):
+            self._selected_part = ("ring", record["name"])
+        self._wings_changed()
+
+    def _ring_problems(self):
+        """(part key, what to do) for every gap around the body that is in use and incomplete."""
+
+        found = []
+        for ring in self.model.active_rings():
+            problem = ring_problem(ring, base_dir=self.model.values.base_dir)
+            if problem:
+                found.append((("ring", ring["name"]), problem))
+        return found
+
+    def _gap_dialog(self, submit, **options):
+        from .gap_page import GapDialog
+
+        self._pull_values()
+        dialog = GapDialog(
+            self._picker_type, submit, units=self.model.values.coordinate_units,
+            has_skin=any(each is not None for each in self._body_skin()), parent=self, **options)
+        for picker in dialog.pickers.values():
+            picker.set_loaded_dataset_catalog(self._loaded_dataset_catalog)
+        return dialog
+
+    def _add_gap(self, files=()):
+        """Ask for a gap or seam; ``files`` are the responses to start with."""
+
+        try:
+            self._ensure_vehicle_editable()
+            pair = sort_pair(files) if len(files) == 2 else (*files, "", "")[:2]
+            self._gap_dialog(self.add_gap, files=pair).exec()
+        except Exception as exc:
+            self._show_error(str(exc))

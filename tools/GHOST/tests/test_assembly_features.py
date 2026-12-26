@@ -18,6 +18,7 @@ from ghost_backend.assembly.line_expansion import (
     C0, SeamCoefficients, coefficients_from_2d, expand_perimeter, prepare_perimeter_frame,
 )
 from ghost_backend.data_tools.cem_tools.native_samples import decode_native_samples
+from ghost_backend.geometry.frames import CAD2AXIS
 from ghost_backend.geometry.line_visibility import skin_height_along_pieces
 from ghost_backend.geometry.occlusion import Occluder
 from ghost_backend.geometry import triangle_tree
@@ -632,6 +633,104 @@ class Wings(BuildFiles):
         self.assertEqual([path.name for path in self.dir.glob("*kept*.grim")], [])
 
 
+class RingGaps(BuildFiles):
+    """A gap around a round body: the difference of two solved bodies, on the body's skin."""
+
+    TUBE = [(0.0, 0.5), (0.1, 0.3), (0.1, -0.5), (0.0, -0.5)]
+    GAP = [(0.1, 0.02), (0.09, 0.02), (0.09, 0.0), (0.1, 0.0)]
+    AZIMUTHS, ELEVATIONS = tuple(np.arange(0.0, 360.0, 30.0)), (-20.0, 0.0, 20.0)
+
+    def setUp(self):
+        super().setUp()
+        self.notched = [*self.TUBE[:2], *self.GAP, *self.TUBE[2:]]
+        self.round("tube.grim", self.TUBE)
+        self.round("notched.grim", self.notched, 0.02)
+        write_stl(self.dir / "tube.stl", revolved(self.TUBE) @ CAD2AXIS)
+        self.ring = self.pair("notched.grim", "tube.grim")
+
+    def round(self, name, outline, gap=0.0, *, nose=0.0, elevations=ELEVATIONS, frequency=GHZ):
+        """A round body as GHOST saves it, with an invented response of both channels."""
+        looks = fields.radar_grid_aspects(self.AZIMUTHS, elevations, nose, 0.0)
+        angle = np.radians(looks)
+        solved = dict(theta_deg=looks, amp_vv=0.3 * np.sin(angle) + 0.1j + gap * np.exp(1j * angle),
+                      amp_hh=0.2 - 0.1j * np.cos(angle) + gap * np.cos(3.0 * angle))
+        return Path(fields.save_monostatic_grim(
+            {frequency: solved}, np.array(outline), str(self.dir / name),
+            azimuths_deg=self.AZIMUTHS, elevations_deg=elevations, axis_az_deg=nose))
+
+    def pair(self, with_gap, without_gap, **options):
+        return {"name": "Joint", "with_gap": str(self.dir / with_gap),
+                "without_gap": str(self.dir / without_gap), **options}
+
+    def ringed(self, body="tube.grim", *rings, **options):
+        return self.plan(self.dir / body, rings=rings or (self.ring,), **{**dict(
+            surface_mesh=None, shadow=False, line_locations_csv=None, line_datasets={}), **options})
+
+    def test_the_vehicle_is_the_body_with_the_gap(self):
+        plan = self.ringed()
+        self.assertEqual(len(plan.validation_warnings), 0, plan.validation_warnings)
+        path, = plan.ring_paths_cad_m["Joint"]
+        np.testing.assert_allclose(np.hypot(path[:, 0], path[:, 2]), 0.1, atol=1e-12)
+        np.testing.assert_allclose(path[:, 1], 0.01, atol=1e-12)
+        added = amplitude(self.features(plan))
+        saved, wanted = load(plan.output_path), load(self.dir / "notched.grim")
+        self.assertGreater(np.abs(added).max(), 0.01)
+        np.testing.assert_allclose(amplitude(saved), amplitude(wanted), atol=1e-12)
+        for index, elevation in enumerate(self.ELEVATIONS):
+            cut = part_cut(plan, GHZ, elevation)
+            (kind, name, field), = cut["parts"]
+            self.assertEqual((kind, name), ("ring", "Joint"))
+            np.testing.assert_allclose(field, added[:, index, 0], atol=1e-12)
+            sample = ContributionInspector().evaluate(plan, GHZ, 60.0, elevation)
+            self.assertEqual(sample["labels"][-1], "Gap Joint")
+            np.testing.assert_allclose(sample["fields"][-1], added[2, index, 0], atol=1e-12)
+
+    def test_the_gap_lies_on_a_body_from_a_mesh(self):
+        """Any body with its nose elsewhere: the same field as the files solved in that attitude."""
+        self.body("other.grim", self.AZIMUTHS)
+        plan = self.ringed("other.grim", surface_mesh=str(self.dir / "tube.stl"), nose_azimuth_deg=90.0)
+        added = amplitude(self.features(plan))
+        there = [amplitude(load(self.round(name, outline, gap, nose=90.0))) for name, outline, gap in (
+            ("a.grim", self.notched, 0.02), ("b.grim", self.TUBE, 0.0))]
+        np.testing.assert_allclose(added, there[0] - there[1], atol=1e-12)
+        self.assertGreater(np.abs(added[..., 2]).max(), 1e-3)       # at these looks V is not along the body
+        # Some of the body's looks, and a gap that is left out.
+        few = self.ringed(study_azimuths_deg=(60.0,), study_elevations_deg=(20.0,))
+        self.assertEqual(amplitude(self.features(few)).shape[:2], (1, 1))
+        self.assertEqual(self.ringed("tube.grim", {**self.ring, "enabled": False}).ring_paths_cad_m, {})
+
+    def test_what_does_not_fit_is_refused(self):
+        shutil.copy(self.dir / "tube.grim", self.dir / "same.grim")
+        self.body("other.grim", self.AZIMUTHS)
+        self.round("level.grim", self.notched, elevations=(0.0,))
+        self.round("high.grim", self.notched, frequency=2.0 * GHZ)
+        self.round("fat.grim", 1.05 * np.array(self.notched))
+        self.round("thin.grim", 1.05 * np.array(self.TUBE))
+        mesh = dict(surface_mesh=str(self.dir / "tube.stl"))
+        for body, ring, options, said in (
+                ("tube.grim", self.pair("same.grim", "tube.grim"), {}, "hold the same outline"),
+                ("tube.grim", self.pair("other.grim", "tube.grim"), {}, "other.grim is not a round body from GHOST"),
+                ("tube.grim", self.pair("level.grim", "tube.grim"), {}, "level.grim was not solved at .* angles from the nose"),
+                ("tube.grim", self.pair("high.grim", "tube.grim"), {}, "high.grim was not solved at 3 GHz"),
+                ("tube.grim", self.pair("fat.grim", "thin.grim"), {}, "lies 0.197 in off the skin of the body"),
+                ("tube.grim", self.pair("tube.grim", "notched.grim"), {}, "Swap the two files"),
+                ("notched.grim", self.ring, {}, "already in the shape of the body"),
+                ("other.grim", self.pair("fat.grim", "thin.grim"), mesh, "off the skin of the body"),
+                ("tube.grim", {**self.ring, "without_gap": ""}, {}, "choose the file without the gap"),
+                ("tube.grim", self.pair("gone.grim", "tube.grim"), {}, "the file with the gap was not found")):
+            with self.subTest(said), self.assertRaisesRegex((ValueError, FileNotFoundError), said):
+                self.ringed(body, ring, **options)
+        with self.assertRaisesRegex(ValueError, "Gap names must be unique: Joint"):
+            self.ringed("tube.grim", self.ring, self.ring)
+        with self.assertRaisesRegex(ValueError, "aliases a file of a gap"):
+            self.ringed(name="notched.grim")
+        # A mesh with the gap may still belong to a response without it.
+        write_stl(self.dir / "notched.stl", revolved(self.notched) @ CAD2AXIS)
+        said = str(self.ringed("other.grim", surface_mesh=str(self.dir / "notched.stl")).validation_warnings)
+        self.assertIn("already in the shape of the body", said)
+        self.assertIn("not checked that gap 'Joint' lies on", str(self.ringed("other.grim").validation_warnings))
+
+
 class SectionAngles(unittest.TestCase):
     """The automatic angles of a wing section hold its whole response."""
 
@@ -977,6 +1076,23 @@ class MirrorImages(BuildFiles):
             self.build(**self.MIRROR)
         with self.assertRaisesRegex(ValueError, r"points\.csv:line 2 \(mirror image\) is .* off the skin"):
             self.build(**{**self.MIRROR, "line_response_settings": {}})
+
+
+class WholeSolutions(BuildFiles):
+    """A gap file with nothing subtracted holds the whole skin."""
+
+    def test_a_response_straight_from_a_solve_is_pointed_out(self):
+        body = self.body("body.grim", np.arange(0.0, 360.0, 30.0))
+        said = lambda: [text for text in map(str, self.plan(body).validation_warnings) if "whole 2-D solution" in text]
+        self.assertEqual(said(), [])
+        self.rewrite(self.dir / "seam.grim", "seam.grim", lambda payload: payload.update(solver_metadata_json="{}"))
+        self.assertEqual(len(said()), 1)
+        # A difference saved in Plotting keeps what it had from the solve.
+        with np.load(self.dir / "seam.grim", allow_pickle=False) as saved:
+            kept = {key: saved[key] for key in saved.files}
+        with open(self.dir / "seam.grim", "wb") as stream:
+            np.savez(stream, **kept, coherent_sample_qa_json='{"operation":"coherent-subtract"}')
+        self.assertEqual(said(), [])
 
 
 class LineFade(BuildFiles):

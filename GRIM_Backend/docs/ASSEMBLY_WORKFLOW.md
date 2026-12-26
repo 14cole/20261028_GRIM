@@ -61,14 +61,16 @@ stays as it is while you change the vehicle. A fitted one keeps fitting.
 
 | File | What it becomes |
 | --- | --- |
-| `.grim` | The response of the part it is dropped on in the parts list, or of the part with the same name as the file. Any other becomes the response of the selected point or line part, or else the body. A result of the PO Solver is always the body. |
+| `.grim` | The response of the part it is dropped on in the parts list, or of the part with the same name as the file. Any other becomes the response of the selected part, or else the body. A result of the PO Solver is always the body. |
+| Two `.grim`, with a gap and without it | A [gap or seam](#gaps-and-seams). A single 2-D response that no line waits for opens the same window. |
 | Mesh (`.stl`, `.facet`, `.exo`, `.e` …) | The body's surface mesh |
 | CSV | Points or lines, by its column names |
 | `.geo` | A wing or fin, with one section per file |
 | `.assembly.json` | The vehicle that is open; files dropped with it are left out |
 
 As long as there is no body, a 3-D response becomes the body. GRIM asks before another
-body, or other points or lines, replace the ones you have. Your files stay where they are.
+body, or other points or lines, replace the ones you have, and before it takes a difference,
+which holds only what a part adds, as the body. Your files stay where they are.
 
 ## Body
 
@@ -183,6 +185,40 @@ Under **More options**:
   degrees for 15. The build warns beyond that.
 
 Solved sections are kept while GRIM is open, so building again is quicker.
+
+## Gaps and seams
+
+A gap or seam is solved twice in GHOST, with the gap and without it, with all other
+settings the same. The difference is what the gap adds. **+ Add part → Gap or seam**
+takes the two files and subtracts them.
+
+| The gap runs | Solve in GHOST | Place it by |
+| --- | --- | --- |
+| Along a line, such as the edge of a panel or door | The skin around the gap on the 2-D page | Its start and end |
+| All the way around a round body, such as the joint of a nose cone | The whole body on the Body of Revolution page, at the angles of the vehicle's body | Nothing: the files say where it is |
+
+**Along a line.** Enter the start and the end. GRIM moves them onto the skin, lays the
+line along it, bending with the skin where it curves, and takes the outward direction from
+it. A place farther from the skin than 2% of the body's size is refused. **Faces** is
+needed only on a thin part such as a fin, to say on which side the gap is. The difference is
+saved beside the first file, as `<with>_minus_<without>.grim`, and the gap is a line part from
+then on: everything under [Line features](#line-features) applies. **Move…** on its page
+changes the start and end. If you have the difference already, leave the second file blank.
+
+A panel has four edges, so it takes four gaps. The 2-D solve covers every direction square to
+the line. The skin in it should reach a few wavelengths to each side and look the same in
+both files, so that all but the gap cancels.
+
+**All the way around.** A line can't do this: its response is for a straight gap, and off
+broadside the parts of a ring add up differently. GHOST's round-body solution holds the whole
+ring, so GRIM adds the difference of the two as it is. The two files must hold the vehicle's
+own round body, with the same size and origin. The build checks that the gap lies on the skin
+of the body, and stops if the body's own GHOST file already has the gap. Wings and fins do not hide
+such a gap.
+
+A file straight from a solve holds the whole skin and not only the gap, so its line reads
+far too strong. The gap window does not take it alone, and the build lists it among the things
+to check when it was chosen for a line in another way.
 
 ## Points and lines on both sides
 

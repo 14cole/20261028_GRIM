@@ -189,6 +189,9 @@ class AssemblyWorkflowMixin:
             'Placements validated': (review, self.preview_button),
             'Body mesh certificate': (review, self.preview_button),
         }
+        ring = next((key for key in problems if key[0] == 'ring'), None)
+        if label.startswith('Gap: '):
+            ring = ('ring', label.removeprefix('Gap: '))
         if label in ('Placement CSV selected', 'Placement CSV read', 'Every dataset_id mapped',
                      'Mapped response files available') and feature is not None:
             page, widget = feature, (
@@ -196,6 +199,10 @@ class AssemblyWorkflowMixin:
                 self.point_csv_picker if feature[0] == 'point' else self.line_csv_picker)
         elif (label == 'Wings complete' or label.startswith('Wing: ')) and wing is not None:
             page, widget = wing, None
+        elif (label == 'Gaps around the body complete' or label.startswith('Gap: ')) and ring is not None:
+            record = self._ring_record(ring[1])
+            page, widget = ring, self.ring_page.pickers[
+                'without_gap' if record is not None and record['with_gap'] else 'with_gap']
         else:
             page, widget = routes.get(label, (review, self.readiness_checklist))
         if page is not None:

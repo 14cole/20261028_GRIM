@@ -107,6 +107,8 @@ class FeatureAssemblyValues:
     line_response_settings: dict[str, dict[str, Any]] = field(default_factory=dict)
     # Wing records; see GRIM_Backend.assembly.wings.
     wings: list[dict[str, Any]] = field(default_factory=list)
+    # Gaps that go all the way around the body; see GRIM_Backend.assembly.gaps.
+    rings: list[dict[str, Any]] = field(default_factory=list)
     # Spatial feature-definition state. These stable CSV IDs are independent
     # from both preview visibility and whole-response dataset arithmetic.
     excluded_point_placement_ids: set[str] = field(default_factory=set)
