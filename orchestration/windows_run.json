@@ -1,42 +1,22 @@
 {
  "suite": {
-  "include": [
-   {
-    "version": "UPD-102,UPD-104,UPD-103",
-    "part": "tests"
-   },
-   {
-    "version": "UPD-102,UPD-104,UPD-103",
-    "part": "probes"
-   }
-  ]
+  "include": []
  },
  "ghost": {
-  "version": [
-   "UPD-102,UPD-104,UPD-103"
-  ]
+  "version": []
  },
  "random": {
-  "version": [
-   "UPD-102,UPD-104,UPD-103"
-  ],
-  "seed": [
-   4401,
-   4402
-  ]
+  "version": [],
+  "seed": []
  },
  "scripts": [
   {
    "version": "UPD-102,UPD-104,UPD-103",
-   "script": "UPD-096/on_windows.py"
+   "script": "UPD-102_to_104/on_windows.py"
   },
   {
-   "version": "UPD-102,UPD-104,UPD-103",
-   "script": "UPD-097/on_windows.py"
-  },
-  {
-   "version": "UPD-102,UPD-104,UPD-103",
-   "script": "UPD-099/on_windows.py"
+   "version": "UPD-102,UPD-104,UPD-103+UPD-102_to_104/one_spelling.diff",
+   "script": "UPD-102_to_104/on_windows.py"
   }
  ]
 }

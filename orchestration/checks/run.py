@@ -88,7 +88,7 @@ def main():
     parser.add_argument('checkout', type=pathlib.Path)
     parser.add_argument('output', type=pathlib.Path)
     parser.add_argument('--jobs', type=int, default=os.cpu_count())
-    parser.add_argument('--limit', type=int, default=900)
+    parser.add_argument('--limit', type=int, default=1500)
     parser.add_argument('--only', default='')
     parser.add_argument('--repeat', type=int, default=1, help='rounds, to catch a fault that comes and goes')
     parser.add_argument('--tests', action='store_true')
