@@ -48,6 +48,7 @@ GRIM_STARTUP_FILES = (
     "datasets/combine.py",
     "datasets/constants.py",
     "datasets/coordinates.py",
+    "datasets/cross_pol.py",
     "datasets/grid.py",
     "datasets/memory.py",
     "datasets/metadata.py",

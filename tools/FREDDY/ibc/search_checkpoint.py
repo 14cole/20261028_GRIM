@@ -24,7 +24,8 @@ def engine_identity():
     digest = hashlib.sha256()
     for name in ('compute.py', 'design_search.py', 'inverse_grid.py',
                  'inverse_workflow.py', 'ui_options.py', 'io.py', 'search_checkpoint.py',
-                 'robust_design.py', 'robust_config.py', 'tolerance_analysis.py', 'tolerance_config.py'):
+                 'robust_design.py', 'robust_config.py', 'tolerance_analysis.py', 'tolerance_config.py',
+                 'inverse_kernel.py', 'requirements.py'):
         digest.update(name.encode('ascii'))
         digest.update((root / name).read_bytes())
     return digest.hexdigest()

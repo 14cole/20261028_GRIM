@@ -36,6 +36,10 @@ def checks():
                            ('2D near library', near._dll())):
         rows.append((label, library is not None,
                      'loaded' if library is not None else 'not loadable here (NumPy fallback)'))
+    from ghost_backend.fmm.assembly import unavailable
+    reason = unavailable()
+    rows.append(('2D FMM', reason is None,
+                 'loaded' if reason is None else reason+' (hierarchical matrix instead)'))
 
     from ghost_backend.execution.options import blas_core_budget, physical_core_count
     from ghost_backend.execution.thread_control import threadpool_info

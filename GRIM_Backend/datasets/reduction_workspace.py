@@ -7,6 +7,7 @@ import warnings
 import numpy as np
 
 from .memory import _bounded_grid_selections
+from .periodic_azimuth import azimuth_period, repeated_directions
 from .result_storage import allocate_result, operation_result_storage, working_folder
 
 
@@ -39,12 +40,41 @@ def domain_values(dataset, selection, domain, field_reader=None):
     return values
 
 
-def _population_blocks(dataset, axes, output_index, domain, field_reader=None):
+def _population_reader(dataset, domain, axes, field_reader=None, *, once=True):
+    """Read ``domain_values`` with each azimuth direction counted once.
+
+    When azimuth is reduced, a repeated direction (0 and 360) is blanked
+    wherever its first sample is present. ``once=False`` keeps both samples.
+    """
+    pairs = ()
+    if 0 in axes and once:
+        try:
+            pairs = tuple(zip(*repeated_directions(dataset.azimuths, azimuth_period(dataset))))
+        except ValueError:
+            pass  # unknown angular unit: no period to compare with
+
+    def read(selection):
+        values = np.asarray(domain_values(dataset, selection, domain, field_reader))
+        start, stop, _step = selection[0].indices(len(dataset.azimuths))
+        copied = False
+        for repeat, first in pairs:
+            if start <= repeat < stop:
+                opening = np.asarray(domain_values(
+                    dataset, (slice(first, first + 1), *selection[1:]), domain, field_reader))[0]
+                if not copied:
+                    values, copied = np.array(values, copy=True), True
+                values[repeat - start] = np.where(np.isnan(opening), values[repeat - start], np.nan)
+        return values
+
+    return read
+
+
+def _population_blocks(dataset, axes, output_index, read):
     shape = tuple(size if axis in axes else 1 for axis, size in enumerate(dataset.shape))
     for block in _bounded_grid_selections(shape, BLOCK_CELLS):
         selection = tuple(part if axis in axes else slice(output_index[axis], output_index[axis] + 1)
                           for axis, part in enumerate(block))
-        yield np.asarray(domain_values(dataset, selection, domain, field_reader)).reshape(-1)
+        yield read(selection).reshape(-1)
 
 
 def _exact_rank(blocks, population_size, dtype, statistic, percentile, *, interpolate=False):
@@ -54,9 +84,14 @@ def _exact_rank(blocks, population_size, dtype, statistic, percentile, *, interp
         valid = block[~np.isnan(block)]
         values[count:count + valid.size] = valid
         count += valid.size
+    return rank_in_place(values[:count], statistic, percentile, interpolate=interpolate)
+
+
+def rank_in_place(values, statistic, percentile=50., *, interpolate=False):
+    """Exact median or percentile of a private, NaN-free array it may reorder."""
+    count, dtype = values.size, values.dtype
     if not count:
         return np.nan
-    values = values[:count]
     if statistic == "median":
         ranks = ((count - 1) // 2, count // 2)
     else:
@@ -133,7 +168,24 @@ def _stream_scalar(blocks, statistic, dtype):
     return np.sqrt(m2 / count) if statistic == "std" else mean
 
 
-_VECTORIZED_RANK = {"median": np.median, "percentile": np.percentile}
+def nan_free_median(values, axis, keepdims=False):
+    """``np.median`` for real data without NaN, from a single partition.
+
+    ``np.median`` also partitions the lower middle and the last sample, which
+    takes three to four times as long on short lanes.
+    """
+    axes = (axis,) if isinstance(axis, int) else tuple(axis)
+    order = list(axes) + [kept for kept in range(values.ndim) if kept not in axes]
+    count = math.prod(values.shape[reduced] for reduced in axes)
+    lanes = np.partition(np.transpose(values, order).reshape(count, -1), count // 2, axis=0)
+    middle = lanes[count // 2]
+    if count % 2 == 0:
+        middle = np.mean((np.max(lanes[:count // 2], axis=0), middle), axis=0)
+    shape = [1 if position in axes else size for position, size in enumerate(values.shape)]
+    return middle.reshape(shape if keepdims else [values.shape[kept] for kept in order[len(axes):]])
+
+
+_VECTORIZED_RANK = {"median": nan_free_median, "percentile": np.percentile}
 
 
 def _vectorized_nan_rank(values, axes, rank, args, kwargs=None):
@@ -191,13 +243,14 @@ def reduce_dataset(dataset, domain, axes, statistic, percentile=50., *, interpol
     result_dtype = np.asarray(reducer(np.ones(1, dtype=dtype), *args, **kwargs)).dtype
     result = allocate_result(reduced_shape, result_dtype)
     population_size = math.prod(dataset.shape[axis] for axis in axes)
+    read = _population_reader(dataset, domain, axes, field_reader, once=statistic not in {"min", "max"})
     # Small populations stay vectorized across independent outputs. Larger
     # ones stream even when the complete reduction produces only one scalar.
     if population_size <= BLOCK_CELLS:
         output_cells = max(1, BLOCK_CELLS // population_size)
         for selection in _bounded_grid_selections(reduced_shape, output_cells):
             source = tuple(slice(None) if axis in axes else part for axis, part in enumerate(selection))
-            values = np.asarray(domain_values(dataset, source, domain, field_reader))
+            values = read(source)
             # Reduce in float64/complex128 like the streamed path; float32
             # cancellation otherwise costs precision in mean and variance.
             values = values.astype(np.complex128 if values.dtype.kind == "c" else np.float64, copy=False)
@@ -211,7 +264,7 @@ def reduce_dataset(dataset, domain, axes, statistic, percentile=50., *, interpol
                 result[selection] = reducer(values, *args, axis=axes, keepdims=True, **kwargs)
         return result
     for index in np.ndindex(reduced_shape):
-        blocks = _population_blocks(dataset, axes, index, domain, field_reader)
+        blocks = _population_blocks(dataset, axes, index, read)
         if statistic in {"median", "percentile"}:
             value = _exact_rank(blocks, population_size, dtype, statistic, percentile, interpolate=interpolate)
         else:

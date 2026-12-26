@@ -1,6 +1,6 @@
 # Numerical methods and solver limits
 
-GHOST uses boundary integral equations for 2-D cross sections and bodies of revolution. The following conventions apply when interpreting complex fields, certifying a mesh, or passing a result to Line Expansion or Assembly. For run settings see [Running 2D solves](RUN_PROFILES.md) and [BoR computation and controls](BOR_PERFORMANCE.md).
+GHOST uses boundary integral equations for 2-D cross sections and bodies of revolution. The following conventions apply when interpreting complex fields, certifying a mesh, or passing a result to Assembly. For run settings see [Running 2D solves](RUN_PROFILES.md) and [BoR computation and controls](BOR_PERFORMANCE.md).
 
 ## 2D transmission
 
@@ -12,13 +12,17 @@ Neumann resonances of the former exterior double-layer-only representation.
 
 Closed Robin contours, including standalone PEC and IBC bodies in both
 polarizations, and closed continuous regional PEC/transmission contours use side-oriented
-`S + gamma*D` regional potentials, including the corresponding trace jumps,
+`S + gamma*D` regional potentials (`S - gamma*D` in bounded regions, see below), including the corresponding trace jumps,
 hypersingular flux terms, and exterior field projection. Dense and compressed
 coefficient queries implement the same equations.
 
 For a partial coating, the exterior contour closes through the junctions between its bare, coated and core boundaries. The exterior uses a combined potential with continuous double-layer density through each junction and separate single-layer endpoints. The bounded regions on the other side of open interfaces retain a single-layer representation. Bounded regions with holes formed by open arcs can still have representation resonances.
 
 Along a closed PEC or impedance contour, a change of impedance flag changes the boundary law at a shared mesh node. TM nodes touching a PEC element carry the Dirichlet condition. The mesher can grade panels toward the transition and toward corners. Open chains and boundaries differing in type, materials or region keep their own nodes.
+
+Toward a graded corner, open end or impedance transition, each panel is a fifth as long as its outer neighbor, down to 0.1 micrometers. The number of added panels follows the exponent of the field there. On a tapered impedance three panels share each fifth, because the law is sampled once per panel. Three cases halve the panels instead: a sheet that ends on a dielectric interface, a conductor where two media meet, such as the end of a layer (also at a jump of the impedance there), and bodies of revolution. The automatic mode grades its P2 and P3 elements by the same rule with one more element at each graded end. At the end of a layer it takes fifths too, down to an eighth of the smallest panel that halving leaves. Smaller ones raise the condition number, with strongly magnetic layers up to the limit of the quality gate. It clusters elements toward slight outward bends and toward the corners and junctions of dielectric interfaces where this rule adds nothing, such as the ends of a plate much thinner than the elements. `studies/corner_grading` holds the measurements.
+
+The automatic mode compares quadratic with cubic elements on the same panels. Where they differ too much, it makes all panels smaller and refines some sides further: those whose cubic part is largest, together 60 % of the sum, and every side within 0.1 % of the last of them. Mirror images on a symmetric body therefore get the same panels. Before, rounding decided which of them was refined, so the result depended on the solver by up to 3e-5 of the peak.
 
 Regional assembly evaluates the boundary operators S, K', D and W for each wavenumber and scatters them into a dense matrix or a compressed tile. Kernel-table and far-field quadrature handle well-separated panels. Self, touching and close pairs use separate integration. An unresolved integral can refuse the solve even when the mesh was supplied explicitly.
 
@@ -193,14 +197,14 @@ a conservative proximity screen, independent of local mesh grading. It
 does not imply convergence outside that distance. Specified-mesh runs
 remain available. Their `sheet_dielectric_junctions` entries distinguish
 `kind=air_gap` from `kind=welded` and report the measured gap, screening
-distance and closest point in metres for a gap. The normal exponent is
+distance and closest point in meters for a gap. The normal exponent is
 a material screen only. There is no welded wedge exponent for a gap.
 
 In the 1 GHz bridge comparison against an independent volume FEM solution,
-the roughly 0.9% peak-normalized TE discrepancy for 1–10 micrometre gaps
+the roughly 0.9% peak-normalized TE discrepancy for 1–10 micrometer gaps
 applied to the low-contrast example (`eps_r = 3.4 - 0.08j`). For a real
 relative permittivity of 40, discrepancies reached about 5% at 10
-micrometres and 6.75% at 1 micrometre in the independent review. These
+micrometers and 6.75% at 1 micrometer in the independent review. These
 are case-specific measurements. Preserve the physical gap, refine both
 facing boundaries and compare complex fields across refinements. The
 welded-contact grading and extrapolation study do not apply to gaps.
@@ -229,9 +233,17 @@ its existing condition-estimation scales. Only the owned LU buffer is scaled;
 physical coefficients remain intact in RAM or the original-matrix spool.
 Normal, transpose and adjoint inverse actions transform both RHS and solution,
 so field evaluation and residuals retain physical units. Refinement checks both
-the physical infinity-norm backward error and the equilibrated 1-norm error;
-the latter targets 3e-15, with at most five improving corrections. Both final
-errors must satisfy the unchanged 1e-12 release limit. The condition definition,
+the physical infinity-norm backward error and the equilibrated 1-norm error,
+with at most five improving corrections. Both final errors must satisfy the
+unchanged 1e-12 release limit.
+
+A correction costs as much as the solve itself, so it is made only where it can
+matter. If `e` is the equilibrated error and `c` the estimated condition number,
+the relative error of the solution is at most about `2 c e`, both in the
+equilibrated 1-norm. The target for `e` keeps this bound at 1e-9: it is
+`1e-9 / (2 c)`, but not below 3e-15 and not above 1e-13. Errors of the mesh are
+far larger. The target stays 3e-15 without a condition estimate, for mirror
+halves, and for mixed-precision and hierarchical factors. The condition definition,
 condition gate and mesh certification thresholds are unchanged. This corrects
 scale-dependent early stopping and improves LU robustness without another full
 matrix allocation.
@@ -333,9 +345,33 @@ and existing ownership rules. Spools close on completion or failure. BoR
 retains its existing policy; its shared residual spool uses the same bounded
 read buffer.
 
+## Fast multipole operator
+
+Compressed solves supported systems with a fast multipole method (FMM) from 1,024 unknowns, the same threshold as for the [hierarchical operator](#hierarchical-2-d-operator). It covers every formulation that the hierarchical operator covers. The code is in `ghost_backend/fmm`, and [the comparison with Dense](studies/fmm/README.md) holds times and memory. `GHOST_2D_FMM=0` turns it off, and Compressed then uses the hierarchical operator.
+
+*Structure.* Unknowns are clustered by bisection until every cluster of the lowest level holds at most 90 points. Two clusters interact by translation if the gap between the smallest circles around them is at least 0.8 times the larger radius. All other pairs on the lowest level form the near field.
+
+*Near field.* Its coefficients are stored exactly. A compiled rule integrates the same basis functions as GHOST's coefficient oracle, with a table and a series of the Green function for each medium. Where two sides nearly touch, as in thin paint or a hairline gap, a substitution in both integrals removes the near singularity, so the time grows only with the logarithm of length over gap. Free ends, junctions and the local terms come from GHOST's own formulation.
+
+*Far field.* Each cluster radiates through cylindrical waves about its center. Their number is chosen for an accuracy of 1e-12 and also covers what the cluster contributes to the waves of its parents. Parents reuse their children's waves, so storage grows in proportion to the unknowns. A translation between two clusters is a Toeplitz matrix. Only its generator is stored, and larger ones are applied by FFT. One product serves all angles of a batch.
+
+*Direct inverse.* The solver does not iterate from scratch for each angle. It eliminates each cluster's unknowns except a few that the rest of the body can see, level by level, to a tolerance of 1e-10. One inverse serves all angles.
+
+*Solutions.* Each solution is corrected with its residual until its backward error is below 3e-15 or stops improving below 1e-13. If a column does not contract, GMRES finishes it. The gate of 1e-12 for the backward error is the same as for the other backends.
+
+*Checks.* An error in the operator would not show in its own residual. Every solve therefore makes three checks before it releases a field:
+
+- Every near coefficient is evaluated a second time, with other quadrature points and another table. The two must agree to 1e-11 of the row and column scale.
+- 48 rows, 48 columns and at least one row of every cluster, drawn at random, are compared with GHOST's coefficient oracle. A row's errors must add up to less than 1e-11 of the matrix norm. For quadratic and cubic elements, and at joints and free ends, the limit is 50 times wider, because the oracle itself is accurate to about 4e-11 there.
+- Checksums of everything that a product reads are taken when it is built and verified before each batch of angles is released. A change stops the solve, or makes Automatic replay the request.
+
+*Other operators.* The hierarchical operator takes over if a check of the operator or of a solution fails, if the inverse is not usable, or if the storage limit is reached. Angles that passed their checks before are kept. It must first pass its own memory admission. The run reports the change and its reason. Thin layers with a magnetic contrast, and installations without the compiled libraries, use the hierarchical or tiled operator from the start.
+
+*Memory.* The admission forecast follows from the cluster tree. The size of the inverse is estimated from a fit to finished ones, and the storage limit holds while the inverse is built. The FMM assembles the two polarizations one after the other. On Linux, the environment variable `MALLOC_ARENA_MAX=1` lowers the peak of either backend by a further 50 to 100 MiB, because threads then keep less freed memory.
+
 ## Hierarchical 2-D operator
 
-For supported systems, Compressed uses a hierarchical operator from 1,024 unknowns. Smaller and excluded systems use tiled storage. `GHOST_HMATRIX_MIN_UNKNOWNS` overrides the threshold, with zero disabling the hierarchical operator. Automatic chooses between Compressed and Dense using the mesh, available resources and expected work. See [run profiles](RUN_PROFILES.md#what-is-automatic) for the selection and fallback rules.
+This operator serves the systems that the [fast multipole operator](#fast-multipole-operator) does not cover or had to give up. For supported systems, Compressed uses either of them from 1,024 unknowns. Smaller and excluded systems use tiled storage. `GHOST_HMATRIX_MIN_UNKNOWNS` overrides the threshold, with zero disabling both. Automatic chooses between Compressed and Dense using the mesh, available resources and expected work. See [run profiles](RUN_PROFILES.md#what-is-automatic) for the selection and fallback rules.
 
 *Structure.* Unknowns are clustered by the bisection of `spatial_order`
 (the inverse tree's permutation), leaves holding about 128 distinct points
@@ -494,7 +530,7 @@ the computed fit before recompression. The discrepancy must fit within
 the allowed Frobenius tail plus a floating-point margin. A mismatch
 rejects the hierarchical build. This costs additional matrix-vector
 products and bounded temporary vectors without extra coefficient queries.
-One projection can miss cancelling errors. It cannot validate the input
+One projection can miss canceling errors. It cannot validate the input
 to a bad fit or detect an oracle contribution that was never queried.
 The normal exact-row checks and solve gates are unchanged.
 
@@ -635,10 +671,19 @@ contains a conductor bounded by a non-incident material. The default is
 memory. Storage admission and validation thresholds are unchanged. Compare
 the fields with dense LU on a representative smaller mesh before use.
 
-### Experimental potentials for a closed PEC coating
+### Potentials of coatings and other bounded regions
 
-`GHOST_2D_COATING_POTENTIAL` defaults to `standard`. Two explicit alternatives
-change the indirect representation inside a lossy coating. Both require
+`GHOST_2D_COATING_POTENTIAL` defaults to `automatic`. Bodies with bounded
+regions, such as radomes, foam cores and layered bodies, then have the
+`reversed` potential in these regions. A lossy coating on metal keeps the
+`standard` potential, with a second solve for bodies that the condition
+limit refuses. Both are described below. An explicit value is used for
+every body, without a second solve.
+
+#### Experimental potentials for a closed PEC coating
+
+Two values, `core` and `absorbing`, change the indirect representation
+inside a lossy coating. They require
 exactly two closed interface groups, one PEC with zero Robin coefficient
 and one transmitting to the incident region. The coating must have
 finite, positive-real permittivity and permeability with nonpositive
@@ -652,7 +697,7 @@ imaginary parts, Re(k) > 0 and Im(k) < 0.
   reversing the sign makes the single-layer trace and double-layer
   jump add, which can improve conditioning over a wider frequency range.
 
-With G = i H0^(2)(kr)/4, the usual potential is S + γD with γ = s/(ik)
+With G = i H0^(2)(kr)/4, the standard potential is S + γD with γ = s/(ik)
 and s = +1 on the minus side or -1 on the plus side. Each selected
 source uses -γ. The physical boundary laws and the exterior potential
 are unchanged. The densities can differ, so compare the complex fields.
@@ -676,9 +721,86 @@ polygon at higher order and refine the outline independently.
 When requested, `core_coating_used` or `absorbing_coating_used` records
 actual use per frequency and any use over a sweep. Check both sides of
 a dispersive switch. Checkpoint identity includes the requested mode.
-Open interfaces, impedance backings and nested dielectric shells retain
-their existing representation. The same meshing, compression and
-acceptance criteria apply in all modes.
+Open interfaces, impedance backings and nested dielectric shells keep the
+standard potential with these two values. The same meshing, compression
+and acceptance criteria apply in all modes.
+
+#### The reversed potential of bounded regions
+
+The `reversed` potential is S - γD instead of S + γD, on every contour of
+every bounded region. The region that contains the outside air keeps its
+potential. The physical boundary laws are unchanged. It requires that all
+interfaces are closed contours, and in each bounded region Re(k) > 0,
+Im(k) <= 0, and permittivity and permeability with positive real and
+nonpositive imaginary parts. An open interface, as at the end of a partial
+coating, or a medium with gain leaves the standard potential in place.
+A single dielectric without metal has a formulation of its own and is not
+affected. `reversed_potential_used` records the use per frequency and any
+use over a sweep.
+
+Two weaknesses of the standard potential raise its condition number:
+
+- On the outer contour of a bounded region its two parts nearly cancel.
+  For a circle of radius b the modal factor is `H_n(kb) - i H_n'(kb)`. At
+  n = 0 it is 1/(4kb) of its parts, so the condition number grows with
+  the size of the body. The reversed factor `H_n(kb) + i H_n'(kb)` stays
+  near the sum of its parts for all kb and orders below kb.
+- In a lossy region the holes have the false resonances
+  `J_n(ka) + i J_n'(ka) = 0` that the section above describes.
+
+The reversed potential has no false resonance in any bounded region. Let
+its field vanish in the region. Outside, in the holes and beyond the outer
+contour, the same potential then solves the Helmholtz equation with the
+region's k and satisfies ∂u/∂n = -ik u, with the normal pointing out of
+that outer domain. Green's identity over that domain gives
+
+`-Im(k²) ∫ |u|² = -Re(k) ∫boundary |u|² - Re(k) ∫infinity |u|²`
+
+where the last term is the radiated power in a lossless medium and is
+absent in a lossy one or in a hole. The left side is not negative and the
+right side is not positive, so u and with it the density vanish. The
+argument holds for any shape and any number of holes. It concerns the
+representation. A real resonance of the body still raises the condition
+number, and the limit still stops it.
+
+The estimate for this potential is not balanced, so the limit is as strict
+as for the standard one. For round radomes with a wall of 1.5 mm and a
+metal cylinder inside at 10 GHz, the condition number at 0.36, 0.72 and
+1.08 m is 2.6e4, 6.4e4 and 1.1e5. With the standard potential it is 3.3e5
+at 0.36 m and at least 1.5e6 at 1.08 m.
+
+The two potentials converge to the same field. `studies/bounded_regions`
+compares their errors on the same meshes and holds the other checks.
+
+#### Second solve of a lossy metal coating
+
+In `automatic` mode, GHOST repeats a solve with the `core` potential when
+the condition limit is the only failed check and the body is a lossy
+coating on metal that meets the conditions above. This applies per
+frequency to certified, survey and bistatic runs. A result of the first
+solve is never replaced. The limits stay the same for the second solve.
+`core_coating_retry` records the first refusal, and the run report says
+that the core potential gave the result.
+
+There are two reasons for a refusal of such a coating:
+
+- The standard potential has a false resonance at or near the frequency.
+  Its field can then be wrong.
+- The coating is thin or strongly magnetic. The unknowns of the coating
+  and the outer region then differ in scale, and the row and column
+  scaling of the estimate does not remove that. For 1 mm of ferrite on a
+  200 x 80 mm metal box at 1 GHz the estimate is 8.0e6. A block balance
+  as for a partial coating gives 1.0e5, and the field error is 3e-4.
+
+The balanced estimate cannot tell the two apart for the standard
+potential. In 57 runs beside false resonances of coated circular
+cylinders, fields that were off by up to 5 percent of the peak had
+balanced estimates below 1e6. The standard potential therefore keeps the
+estimate without the balance. With the second solve, all 57 runs had
+errors below 1e-3 of the peak under the unchanged limit.
+The `core` potential has no false resonance in a lossy coating, and its
+estimate is balanced. The `absorbing` potential also changes the outer
+face, where the argument above does not hold, so it is not balanced.
 
 ### Experimental joint sheet and dielectric assembly
 
@@ -725,9 +847,9 @@ and the tiled compressed solver retain their usual ordering and scaling.
 
 * `contact` changes how the tree splits clusters of at least 512 unknowns.
   A narrow strip across the median must have at least 64 unknowns and
-  at least 6% of the cluster **on each side** with a neighbour on the
+  at least 6% of the cluster **on each side** with a neighbor on the
   opposite side closer than 2% of the shorter cluster span. This distance
-  is the search radius. On each side, matching neighbours must span at
+  is the search radius. On each side, matching neighbors must span at
   least ten radii along the cut, without a gap exceeding one radius.
   When a central half contains the strip it can become one child, provided
   neither proposed boundary also separates an extended contact. This
@@ -803,10 +925,10 @@ fails if contact ordering increases the maximum rank. Run the separate
 
 | Case | Geometry at 1 GHz |
 | --- | --- |
-| `slabs4` | Four offset dielectric slabs with 600 micrometre gaps and 5,276 unknowns |
-| `bridge60`, `bridge600` | Asymmetric solids bridged by a 60 or 600 micrometre impedance card |
-| `tilted60` | The 60 micrometre bridge rotated by 0.011 radians |
-| `bodies600`, `bodies100mm` | Two dielectric bodies without a card, 600 micrometres or 100 mm apart |
+| `slabs4` | Four offset dielectric slabs with 600 micrometer gaps and 5,276 unknowns |
+| `bridge60`, `bridge600` | Asymmetric solids bridged by a 60 or 600 micrometer impedance card |
+| `tilted60` | The 60 micrometer bridge rotated by 0.011 radians |
+| `bodies600`, `bodies100mm` | Two dielectric bodies without a card, 600 micrometers or 100 mm apart |
 
 ## BoR formulations and geometry
 
@@ -888,6 +1010,396 @@ Those residual rotations have no convention-based justification.
 
 These rotations convert the stored coefficient convention. Finite-end diffraction, curvature, and coupling between the body and the feature can still affect the accuracy of a local line model.
 
+### Slanted looks
+
+For a look tilted by `tau` out of the plane across a straight line, the transverse
+wavenumber is `k*cos(tau)`. For an infinitely long bare PEC feature the 3-D field
+separates into the two 2-D problems at that wavenumber, so the line coefficient is
+the 2-D coefficient at `f*cos(tau)`:
+
+```text
+F(f, tau, phi) = B(f*cos(tau), phi) * line_integral / (4*pi)
+```
+
+`slant_correction` applies this to each line piece, interpolating the complex
+coefficient linearly over the response file's own frequencies. Slants that need a
+frequency below the first stored one keep the first stored one. Inside a dielectric
+the transverse wavenumber is not `k*cos(tau)*sqrt(eps*mu)`, and TM and TE couple, so
+the relation is not exact with materials. Wing sections have the equivalent
+`OBLIQUE` option, which solves the section again at the reduced frequencies.
+
+A feature assembly can carry its wings (`FeatureAssemblyRequest.wings`). Each
+wing is expanded with the same section solves and span integral as Line
+Expansion, and its field joins the placed features before the one publication,
+so the feature-only file holds everything added to the body. Without shadowing
+the result equals expanding each wing onto the finished features. Body
+shadowing uses the assembly's own surface: the chosen mesh, or the embedded
+profile revolved to a quarter of the skin tolerance. Wings do not shadow the
+body, the features or each other.
+
+### Section angles
+
+The backscatter of a section that lies within a radius `r` of its drawing origin
+is a Fourier series in the look angle,
+
+```text
+F(phi) = sum over |n| <= N of c_n * exp(j*n*phi),   N ~ 2*k*r
+```
+
+whatever its material: beyond `2*k*r` the orders vanish within a few times
+`(2*k*r)^(1/3)`. More than `2*N` even looks around the turn therefore hold the
+whole response. A wing without a `section_angle_step_deg` is solved at
+`2*(2*k*r + 6*(2*k*r)^(1/3) + 4)` looks, rounded up to a multiple of four, and the
+series is then read 32 times finer before the linear reading that placement uses.
+Against new solves at angles between the solved ones, for bare metal, coated,
+thin-layer, magnetic, dielectric, impedance and open-cavity sections, the largest
+difference was 6e-4 of the peak. `r` is the largest distance of a drawn point from
+the origin, so drawing a section far from its origin only adds looks.
+
+With a given step, the solved looks are read linearly, and the run reports a step
+too coarse for the section.
+
+### Corner double bounce
+
+`corner_amplitude` reflects the incident wave off one flat PEC face and integrates
+the physical-optics current it excites on the part of the other face it reaches,
+for both senses. For a square corner of face width `a` and fold length `L`, at
+`phi` off the bisector:
+
+```text
+|F| = sqrt(2)*a*L*(cos(phi) - |sin(phi)|)/lambda
+```
+
+A corner that is not square adds the phase `2*k*cos(psi)*cos(alpha)*t` across the
+second face, with `alpha` the interior angle and `psi` the look angle from the
+first face. 2-D solves of PEC corners with faces of 2 to 20 wavelengths, for looks
+within 25 degrees of the bisector, agree with this plus the faces' single bounce
+within about 3 dB up to two limits:
+
+- the corner is at most 5 degrees off square;
+- face width in wavelengths times `sin(2*error)` is at most 1.1, with `error` the
+  angle off square: 6 wavelengths at 5 degrees, 15 at 2 degrees.
+
+Beyond either, the double bounce fades (along the bisector it is zero at 1.41), and
+the edge diffraction and third bounces that are not included are as strong as what
+is left. Errors of 10 dB and more are then common, and the result carries a warning.
+Face curvature is not included either.
+
+A look slanted along the fold also has cross-pol in the fold's own basis. Physical
+optics gives it for fields across the fold received along it, and zero for the
+reverse, though reciprocity makes the two equal. Full-wave 3-D solves of finite PEC
+corners agree with the first, so both take that value. It fades out over the last
+10 degrees (`_CORNER_CROSS_POL_TAPER_DEG`) before a look is edge-on to a face, as it
+does in the solves.
+
+### Fade toward edge-on
+
+A line counts only for looks above its skin. `grazing_taper_deg` can weaken it further
+by `0.5 - 0.5*cos(pi*a/taper)` at `a` degrees above the skin. The default was 10 and is
+now 0. Grooves around a body of revolution, solved exactly with and without the groove,
+keep their VV strength 3 to 5 degrees above the skin, where the 10-degree fade made the
+line model 10 to 18 dB too weak. An assembly that still asks for a fade is told at how
+many looks it takes more than 1 dB. Provenance records that state no value were written
+with 10 and are read that way.
+
+### Mirror images of points and lines
+
+A point or line feature can count on the other side too, x to -x. The image of a
+line runs the other way with mirrored normals, so its 2-D cut is the mirror image
+of the drawn one and the same coefficients apply. The image of a point has a
+mirrored normal and roll reference, so its local y axis is the opposite of the
+mirrored one: its VV and HH at local azimuth a are those of the feature at -a, and
+its cross-pol there has the opposite sign. A test compares the added field with
+the mirrored field of the originals, for a feature without a symmetry plane.
+
+An image is left out where the CSV already has the same feature: a point within
+1/10,000 of the largest coordinate, or a line that runs along it for its whole
+length. Two polygons for the same curve may differ by the height of their
+segments' arcs.
+
+### Wings that the body mesh contains
+
+A wing placed on its own copy in the body mesh lies inside that copy, which would hide
+it from every look. Its section solve already counts how it shades itself. The rays of a
+wing that the mesh holds therefore start to count what they meet only after they leave the
+drawn wing. The drawn wing is each section's outline as a convex 24-sided shape, larger by
+a quarter of the chord along the chord and by half the thickness (at least 3% of the chord)
+across it, carried from root to tip and on into the next section where two sections join.
+Fuselage, tail and other parts beyond it still hide the wing.
+
+The mesh holds the wing where a ray square to the span line meets a surface within the
+drawn wing and nothing beyond it. On either side of the vehicle, that must be so over half
+of the span that is outside the body, and over a tenth of the whole. A copy up to about
+half a thickness off its place is recognized, and a body all around the wing is not taken
+for one. A meshed wing without thickness that lies exactly on the span line is not
+recognized.
+
+A shorter buried length, such as a root run into the fuselage, stays hidden. The build
+reports it from 25% of the span, and reports a meshed wing that reaches past the drawn one.
+For 11 meshes that contain the wing, among them swept, tapered, thicker and longer ones, the
+average level came within 0.6 dB of tracing the wing against a mesh without it.
+
+### Body estimate from a mesh (PO Solver tab)
+
+`mesh_estimate.estimate_body_from_mesh` writes a body response from a surface mesh by
+physical optics with shadowing, plus the fringe field of sharp outer edges and what bounces
+from surface to surface. With `d` the
+look direction, `N` the outward area vector of a triangle and `<>` the mean over it, the
+skin returns, in the amplitude convention of this package,
+
+```text
+F_vv = F_hh = -j*k/(2*pi) * sum over lit triangles of (N.d) * <exp(2j*k*d.r)>
+```
+
+The mean is evaluated in closed form, so flat faces need no refining. An edge is sharp
+where the outward skin turns by more than `SHARP_EDGE_DEG` = 30 degrees. A turn of more than
+`CREASE_DEG` = 10 degrees is one too, unless the skin goes on turning: at another side of the
+flat patch beside it, by a quarter as much or more about the same direction. Sides that
+follow each other around a patch without a corner count as one. With `t` its unit
+direction, `b` the angle between `t` and `d`, and `n*pi` the open angle outside the wedge,
+
+```text
+F_vv += 1/(2*pi) * integral [f*(t.v)^2 - g*(t.h)^2] / sin(b)^2 * exp(2j*k*d.r) dl
+F_hh += the same with v and h exchanged
+F_vh += 1/(2*pi) * integral (f + g)*(t.v)*(t.h) / sin(b)^2 * exp(2j*k*d.r) dl
+```
+
+`f` and `g` are Ufimtsev's backscatter coefficients: the diffraction of the wedge for the
+field along and across the edge, less what physical optics holds of it for each lit face.
+At the shadow edge of a face both parts are infinite and their difference is finite, so the
+look is moved by 2e-5 rad there. The angle across the edge is the one in the plane square
+to it, which is exact for an infinite wedge. A look that runs along a face to the edge at its
+far end meets half the wave there: the limit of the coefficients from the lit side of the face
+holds the wave and its image in the skin, which are one at grazing. Such an edge, within
+`_ALONG_A_FACE` = 1e-4 rad, counts half, so that a look from the very nose of a cylinder or a box
+is like the looks beside it.
+
+Reflections are followed until the ray leaves the body, or up to a number that the user
+chooses. What is still inside after `MAX_BOUNCES` = 50 is given up. The result holds a
+warning when more than 1% of the lit cross-section would go on to another reflection at some
+look. Every lit piece of the skin sends on a tube of rays: its middle ray, two sides, and
+how the ray turns along them, which the curvature of the skin sets. Curvature comes from
+normals averaged at each vertex, except across sharp edges. A metal surface turns the field
+into `E_r = 2*(n.E)*n - E`. Where the tube lands, with cross-section `A`, on a face with
+outward normal `N` that the radar sees, the current it excites adds, for each receive
+polarization `p` and path length `s`,
+
+```text
+F_p += -j*k/(2*pi) * a/2 * [(u.p)*(N.E) - (u.N)*(E.p)] * <exp(j*k*(d.r - s))> * j^m
+a    = sqrt(A0*A) / |u.N|
+```
+
+with `u` the direction of travel and `A0` the cross-section at the start, so that a tube
+that spreads carries a weaker field, and `m` the number of foci passed. The mean over the
+footprint is the closed form above. VH and HV, which physical optics gives unequal values,
+are averaged. Pieces are at most 1/40 of the body size, and 1/160 where another surface
+rises from the piece or cuts through it. A tube is split into four, up to three times, while
+its phase bends by more than 2 rad across the footprint or the slope at which it lands
+varies by more than half. Doubling the number of pieces changed strong looks of a winged
+body by about 0.3 dB, and its cross-pol, 20 dB and more below them, by a few dB.
+
+#### Coated skin
+
+A coating is its surface impedance over frequency, for its outer side, from the same CSV that
+`IBCS_Resistances` reads. With `z` that impedance over the one of free space, and `c` the
+cosine of the angle of incidence, a field across and one within the plane of incidence
+return, relative to metal,
+
+```text
+a = (1 - z*c) / (1 + z*c)        b = (c - z) / (c + z)
+```
+
+Each triangle returns `b*I + (a-b)*s*s` times its metal value, with `s` the unit direction
+across its plane of incidence. A tube's field is reflected with the same two factors, and
+where it lands both currents radiate, `n x H` and `E x n` of the incident and reflected
+field together. Two square corners of coated plates meet `a1*a2` and `b1*b2` to six digits.
+
+Edges use Maliuzhinets' exact solution of a wedge with an impedance on each of its faces. For
+the field along the edge an angle has `sin = 1/z`, for the field across it `sin = z`. His
+function is integrated with `_NODES` = 80 points, within 1e-6 of a calculation with 400. The
+solution holds square to the edge. So the metal wedge is split into its direct part and one
+part for each face, each face's part is multiplied by what that triangle returns at the true
+angle of incidence, less physical optics, and what the exact solution adds to that sum is
+tabulated over wedge angle and look at each frequency. The table is within 0.003 of the exact
+solution for skins that absorb, where a square metal edge returns about 1.
+
+`z` is kept between 1e-4 and 1e4. Only the edge table takes bare metal beside a coating as 1e-6
+and stays 1e-3 rad off the metal's own plane, where even 1e-4 would keep the wave off it. A layer
+has another impedance at other angles, which one number per frequency leaves out, here as in the
+solvers. Largest error of the average level in VV and HH against `solve_monostatic_rcs_bor` with
+the same impedance on TYPE 2, at 6 GHz:
+
+| Body | Impedance (ohm) | 0-30 | 30-75 | 75-105 | 105-150 | 150-180 |
+| --- | --- | --- | --- | --- | --- | --- |
+| Cylinder, 6 wavelengths long | 120+150j, 300+80j | 0.1 dB | 0.4 dB | 0.5 dB | 0.4 dB | 0.1 dB |
+| Cone-cylinders, 7 and 14 wavelengths | 120+150j, 300+80j | 1.0 dB | 0.3 dB | 0.4 dB | 0.6 dB | 0.1 dB |
+| Ogive with flat base, 20 wavelengths | 120+150j, 300+80j | 0.5 dB | 0.2 dB | 0.1 dB | 0.4 dB | 0.0 dB |
+| Ogive nose, cylinder, flat base, 12 wavelengths | 120+150j, 300+80j | 7.4 dB | 0.2 dB | 1.0 dB | 0.9 dB | 0.2 dB |
+| The same with a boat tail | 120+150j, 300+80j | 9.6 dB | 0.3 dB | 0.5 dB | 1.0 dB | 0.3 dB |
+| Ogive pointed at both ends, 10 wavelengths | 120+150j, 300+80j | 10.6 dB | 0.6 dB | 0.6 dB | 0.6 dB | 10.6 dB |
+| Cylinder on a disk, square and 10 degrees off | 120+150j, 300+80j | 1.0 dB | 1.0 dB | 0.7 dB | 0.9 dB | 0.1 dB |
+| Hollow tail, half as deep as wide | 120+150j, 300+80j | 0.7 dB | 0.2 dB | 0.2 dB | 1.0 dB | 3.9 dB |
+
+Near the pointed ends the estimate is mostly too low, at exact levels of -47 to -66 dBsm.
+The estimate of the same bodies in bare metal reads up to 28 dB above those levels.
+
+Two real layers on the smaller cone-cylinder, 12 cm wide, were solved with their thickness, as
+TYPE 3 over TYPE 4 at 6 GHz. With 1.6 mm of `eps = 12-1j`, `mu = 1.7-1.3j` the estimate was
+within 1.0 dB in every range, where bare metal read 8 to 21 dB high. With 6 mm of
+`eps = 2.2-1j` it was within 3.3 dB, and bare metal 4 to 17 dB high.
+
+A coating on a part of the skin is drawn as a second mesh. A triangle of the body belongs to it
+when a line through its middle, square to it, meets that mesh within 1e-3 of the body size,
+plus twice the distance of either flat triangle from the curve it stands for, facing alike. The
+second mesh is split at its sharp edges into patches. The skin beside those of its points that
+lie closest to the body tells which way a patch faces, however it is drawn, so that a coating on
+one side of a thin wall stays on that side. Only whole triangles are coated. Points spread over
+both meshes, 200,000 at most or one per triangle, tell how much is coated beyond the area and how
+much of it stays bare; from 5% of the area on, that is said, and from 2% on that a part of it does
+not lie on the skin. The rest of the skin has `z = 0`, and returns what metal does.
+An edge with a coating on one face takes `z` there and metal on the other. The line on smooth
+skin where the coating ends is an edge as well, of a wedge that is flat.
+
+Prisms coated in part were compared with GHOST's 2-D solver over all angles around them, at
+120+150j, 60-200j, 300+80j and 900+300j ohm: a box with one side, two sides, half a side or a
+strip 0.7 wavelengths wide coated, a wedge of 20 degrees with its tip or one face, and a
+pentagon with one side. The average level was within 0.3 dB. For the field across the edge
+the line where the coating ends brings the error from 19 to 35 dB below the field to 24 to
+50 dB below it. With inner corners, on a step and in a channel, the level was within 0.4 dB.
+Round bodies, 3.5 to 6.5 wavelengths long, against `solve_monostatic_rcs_bor` with the same four
+impedances:
+
+| Body, coated part | 0-30 | 30-75 | 75-105 | 105-150 | 150-180 |
+| --- | --- | --- | --- | --- | --- |
+| Cone-cylinder, its cone | 3.1 dB | 0.8 dB | 0.3 dB | 0.1 dB | 0.4 dB |
+| The same, front 42% of the cone | 3.0 dB | 0.4 dB | 0.3 dB | 0.3 dB | 0.2 dB |
+| Cylinder, front half | 2.6 dB | 0.4 dB | 0.3 dB | 0.3 dB | 0.4 dB |
+| Cylinder, a belt around its middle | 0.4 dB | 0.4 dB | 0.3 dB | 0.4 dB | 0.4 dB |
+| Cylinder, middle of its front end | 0.7 dB | 0.5 dB | 0.1 dB | 0.1 dB | 0.4 dB |
+| Cylinder with round ends, front 45 degrees of the cap | 1.2 dB | 0.4 dB | 0.3 dB | 0.2 dB | 0.4 dB |
+| Cylinder on a disk, face of the disk | 1.0 dB | 0.6 dB | 0.7 dB | 0.9 dB | 0.3 dB |
+
+A mesh with blocks can have a coating on each of them. Every triangle then carries the number of
+its coating, 0 for metal, and an edge takes the impedance of either face. The same comparison
+with two to four of the impedances side by side, where the line between two coatings on smooth
+skin is again an edge of a flat wedge: on 17 prisms (box, wedge, step, channel) the average level
+was within 0.3 dB, with an error of the field 21 to 42 dB below it on the convex ones and 12 to
+18 dB on step and channel. Round bodies, from the nose to the tail, coatings a = 120+150j,
+b = 60-200j, c = 300+80j and d = 900+300j:
+
+| Body, coatings | 0-30 | 30-75 | 75-105 | 105-150 | 150-180 |
+| --- | --- | --- | --- | --- | --- |
+| Cone-cylinder: a, metal, b | 4.3 dB | 0.3 dB | 0.3 dB | 0.0 dB | 0.3 dB |
+| The same: a, b, c and b, c, d | 0.6 dB | 0.7 dB | 0.6 dB | 0.4 dB | 0.1 dB |
+| Cylinder, halves: a and b, c and d, b and c | 0.1 dB | 0.3 dB | 0.4 dB | 0.3 dB | 0.1 dB |
+| Cylinder, ends a, side b and c | 0.1 dB | 0.4 dB | 0.4 dB | 0.3 dB | 0.0 dB |
+| Round ends: a, metal, b and d, c, a | 0.8 dB | 0.2 dB | 0.3 dB | 0.2 dB | 0.9 dB |
+| Cylinder on a disk: a, b, face of the disk c | 2.5 dB | 0.3 dB | 0.4 dB | 0.3 dB | 0.1 dB |
+
+Near the nose the estimate is mostly too high with a coated cone, where the bare rest returns
+most, and too low with a blunt end whose coating nearly matches free space. More so on wedges: with
+a coated nose of 34 or 60 degrees on a bare slab, 5 and 10 wavelengths long in all, it was 4 to 10 dB
+too high in VV within 4 degrees of the nose, up to 11 dB from 5 to 10 degrees and up to 2.5 dB
+beyond, and in HH within 1.4 dB. Coated all over the same wedges came within 1.6 dB, one case 4.2 dB.
+The wave that reaches the bare slab along the coating is weaker than physical optics has it.
+
+A skin with inductive impedance and little loss holds a wave that travels along it, returns
+from the far end, and is left out. On the cone-cylinder, nose-on looks came out 4 to 7 dB low
+with 0.5+6j ohm, 11 to 17 dB with 2+60j, and 5 to 10 dB with 40+60j, where the wave loses
+13 dB on the way there and back; on the ogive 12 to 26 dB with 2+60j. That loss is
+`2*k*L*|Im sqrt(1 - z^2)|` over the length `L` of the coated skin, or the same with `1/z` for a
+capacitive skin.
+
+#### Checks and limits
+
+Neighboring triangles are first turned to face the same side, and every closed part is
+turned outward by its volume. A build does the same with its surface mesh (`outside` in
+`geometry/orientation.py`), so that both take the same side of the skin as the outer
+one. Where a sheet is drawn with both of its sides, each returns, and its rim is the
+edge of a half plane. A strip narrower than 1e-4 of the body size takes the normal of
+the skin along its long side: CAD programs write triangles with next to no height, whose
+own normal is rounding noise, and a rounding that small is a sharp edge. The mesh is
+called too coarse where the turn goes on from facet to facet by up to 50 degrees and
+their distance from the circle through them reaches 1/16 wavelength on 5% of the skin;
+facets that the body really has cannot be told apart from that.
+
+Triangles with the whole body behind their plane are never hidden. The others are cut to at
+most 1/80 of the body size, and each piece is lit when the ray from its middle is clear.
+Beyond 20,000 pieces, near pieces that face alike share a ray. Tracing 15 times more points
+changed the average level of a winged body by at most 0.13 dB.
+
+Largest error of the average level in VV and HH against `solve_monostatic_rcs_bor`, bare
+PEC, over the looks in each range (degrees, 0 is the nose):
+
+| Body | 0-30 | 30-75 | 75-105 | 105-150 | 150-180 |
+| --- | --- | --- | --- | --- | --- |
+| Cylinder, 6 wavelengths long | 0.1 dB | 0.2 dB | 0.3 dB | 0.2 dB | 0.1 dB |
+| Cone-cylinders, 7 to 14 wavelengths | 2.9 dB | 0.3 dB | 0.3 dB | 2.1 dB | 0.2 dB |
+| Ogive with flat base, 10 and 20 wavelengths | 2.1 dB | 0.4 dB | 0.2 dB | 0.8 dB | 0.2 dB |
+| Ogive nose, cylinder, flat base, 12 wavelengths | 6.4 dB | 1.1 dB | 0.6 dB | 2.4 dB | 0.3 dB |
+| The same with a boat tail | 10.0 dB | 1.2 dB | 0.4 dB | 2.4 dB | 0.8 dB |
+| Ogive pointed at both ends, 10 wavelengths | 29 dB | 1.4 dB | 0.2 dB | 1.4 dB | 29 dB |
+
+Near the ends of the last three the estimate is always too low. What returns there is the
+wave that runs along the skin to the far end and back, strongest in VV. The estimate leaves
+it out, and says so wherever it is shown.
+
+Closed forms for square corners at broadside, 16 wavelengths wide, are met within 0.05 dB:
+`8*pi*(a*b)^2/lambda^2` for two plates and `12*pi*a^4/lambda^2` for three. Largest error of
+the average level in VV and HH for looks into the corner or opening, with one bounce and
+with all, against `solve_monostatic_rcs_bor` for the round bodies and a separate 3-D
+moment-method solution (EFIE, 5 to 8 unknown edges per wavelength) for the others:
+
+| Body | Looks | One bounce | All |
+| --- | --- | --- | --- |
+| Two plates, 3 wavelengths wide, at 60, 80, 90 and 100 degrees | Square to the fold | 20 dB | 2.8 dB |
+| Three square plates, 2 and 3 wavelengths wide | 0, 20 and 35 degrees above one plate | 43 dB | 2.6 dB |
+| Cylinder on a disk, 3 and 6 wavelengths high | 10-85 | 21 dB | 1.6 dB |
+| The same, 10 degrees off square | 10-85 | 11 dB | 2.9 dB |
+| Hollow tail, 1.8 and 3.6 wavelengths wide, half as deep | 105-170 | 14 dB | 3.5 dB |
+| The same, 1.7 times as deep as wide | 105-170 | 17 dB | 4.8 dB |
+| Fuselage with swept wings and fin, 4 and 7 wavelengths long | Side, 30 degrees above | 14 dB | 4.1 dB |
+
+On that last body VH stayed 5 to 15 dB low. Rays do not describe what is narrower than about
+a wavelength: a body with a groove 0.2 wavelengths wide and deep read up to 7 dB low
+nose-on, so a groove belongs in a line feature. Deep ducts need many reflections. For five
+round ones, 1.8 to 3.6 wavelengths wide and 2.5 or 5 widths deep, the average over 105 to
+170 degrees is 2.1 dB low to 0.8 dB high, and averages over 15 degrees are up to 5.7 dB low
+and 10.7 dB high. With six reflections they read up to 5.6 dB and 15.6 dB low. `ray_view.py`
+follows single rays by the same rules, to show them. Creeping and traveling waves, and the
+diffraction of concave edges and of reflected rays at edges are not included. The file is
+marked in `component_provenance_json` with the mesh's hash and units, the number of bounces
+and whether these are all, the name and hash of the coating file and of the mesh of the
+coated area with its share of the skin, or of the coating file of each block, the warnings,
+the azimuth of the nose (`nose_azimuth_deg`: 90, as the azimuth counts from CAD +x toward
++y; the first files counted from the nose), and a hash of the response. While that hash
+fits, the nose is known to be there, and an assembly with the same mesh refuses a wing part
+that the mesh contains.
+
+#### Azimuth steps and run time
+
+A body that is `D` wide from above, at elevation `el`, has no lobe over azimuth narrower than
+`wavelength / (2*D*cos(el))` radians, and steps up to that hold the whole pattern of its field.
+Averages over 40 to 90 degrees of a box, two cone-cylinders and a winged body, 30 to 71
+wavelengths wide, were compared with those of steps four times finer than the lobe, from
+every first look:
+
+| Step, in lobes | Largest error of the average level |
+| --- | --- |
+| 1 | 0.9 dB |
+| 1.5 | 4.5 dB |
+| 2 | 17 dB, where the looks miss the flash of a flat side |
+
+With steps of one lobe the average is right, but the highest level of a cut can lie between
+two looks: it read up to 4 dB low, and up to 1 dB with half the step. The steps are the user's
+choice: nothing checks them.
+
+The run time that `estimate_advice.py` tells is that of a few looks around the mesh, tried
+with 1 and 17 frequencies on all the processors that the estimate gets, half of them at
+elevation 0 and half at 20, in bare metal and coated all over. Runs of a second or more on a winged body, with 1 to
+60 frequencies at one or both of these elevations, took 0.7 to 1.4 times as long as told, and
+with 200 frequencies at elevation 20 about twice as long.
+
 ### Conversion and historical compatibility
 
 `SeamCoefficients.convention` defaults to `native_2d_B`. Native 2-D file loaders
@@ -905,8 +1417,10 @@ with `as_electric_line()`, then supply the residual TM/TE rotations. Automatic
 conversion and explicit conversion agree for co-pol and cross-pol fields.
 
 GUI assemblies use the native 180/0 preset. The legacy empirical preset
-remains available. Recipe version 7 distinguishes these new defaults: loading
-version 5 or 6 preserves explicit settings and materializes missing settings
+remains available. Recipe version 7 introduced these defaults, version 8
+adds the nose azimuth of the body data, version 9 the wings, and version 10 sets the
+fade toward edge-on to 0. Versions 5 to 9 keep a fade of 10 degrees where they state none.
+Loading version 5 or 6 preserves explicit settings and materializes missing settings
 as historical 166.9/-9.2, with a visible compatibility notice. Saved output
 provenance records each line's input coefficient convention and applied angles.
 
@@ -929,6 +1443,8 @@ The published mesh certificate reports the change between the compared solutions
 
 The condition gate for combined-coupling formulations accounts for the low-frequency growth of the estimate. It compares the condition estimate multiplied by `max(1e-6, min(1, k_max*L))`, where L is the half-diagonal of the mesh bounding box and k_max is the largest included region wavenumber. The raw estimate is reported as `condition_est_max`. The compared value is reported as `condition_est_gate_value`.
 
+The estimate uses the system after row and column scaling. For partial coatings and for the `core` potential of a closed metal coating it is also balanced between the unknown blocks of the interface sides. All other systems are not balanced. Only a lossy coating on metal that the limit refuses is solved again (see "Second solve of a lossy metal coating").
+
 A reference mesh frequency can only maintain or refine the discretization:
 the single-frequency path now includes both the solve and reference frequencies
 when choosing the shortest material wavelength.
@@ -937,11 +1453,15 @@ The minimum-density setting requires at least four panels per wavelength. With t
 
 BoR uses graded polar quadrature for self, adjacent and junction element pairs. Each solve checks a sample of these pairs against a finer quadrature. The near-quadrature record separates sharp-pair and touching-pair checks. An included meridian angle below 0.25 degrees or an interior generatrix node on the axis is refused.
 
+Close pairs that do not touch are integrated with twice the points until their blocks change by less than 2e-5. The principal-value blocks (MFIE, impedance and dielectric cross terms) of two elements on one flat face are exactly zero and are not integrated. On a face that is almost flat these blocks are small, and on any straight face one of their four components is zero, so that only rounding is left. A component is therefore measured against at least 1e-8 of the usual size of such a block, or more where the rounding of the coordinates reaches further.
+
 ## BoR material interfaces: weighted region equations
 
 Each material interface combines the electric and magnetic boundary equations of its two neighboring regions. With equal weights the discrete equations on a coarse lossless interface can nearly cancel at isolated frequencies. GHOST uses unit-modulus regional weights to stabilize the discrete system. It sets `c_R = exp(-j*15 deg * rank_R)`, ranks regions by `Re(eps_r*mu_r)`, and normalizes the exterior weight to one. Both equations of each region share its weight. Equal-ranked material properties retain equal weights.
 
 For very small contrast the scattered field is a small difference between much larger equivalent-current contributions. Relative errors can grow as `1/|eps_r*mu_r - 1|` even with a small residual.
+
+Such materials need more panels than the automatic 20 per wavelength. For cones, double cones and cylinders of 0.8 to 2 wavelengths, the largest error of the field was 3 percent of the body's strongest field at a contrast `|eps_r*mu_r - 1|` of 0.1, 15 percent at 0.05 and 53 percent at 0.02. With 30 panels it was 2, 3 and 20 percent. With 40, tried on the bodies of 0.8 wavelengths, it was at most 5 percent. Loss hardly changes this, and a magnetic contrast acts like an electric one. A Survey doesn't warn. Certified refused the three bodies of 0.8 wavelengths with a contrast of 0.05 at 20 panels.
 
 ## Surface waves and geometry prerequisites
 

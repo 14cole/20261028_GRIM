@@ -251,6 +251,15 @@ class GridStorageMixin:
         return np.result_type(self._power.dtype, self._phase.dtype) if self._phase is not None else self._power.dtype
 
     @property
+    def complex_dtype(self):
+        """Field dtype at this dataset's precision.
+
+        Operations calculate in double precision and store their result here,
+        so a complex64 dataset does not double in size.
+        """
+        return np.dtype(np.complex128 if self.real_dtype.itemsize > 4 else np.complex64)
+
+    @property
     def storage_kind(self):
         return self._storage_kind
 

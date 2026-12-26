@@ -13,7 +13,7 @@ import threading
 import numpy as np
 
 from GRIM_Backend.plotting.modes import common
-from GRIM_Backend.isar.comparison import comparison_issues
+from GRIM_Backend.isar.comparison import comparison_issues, comparison_notes
 from GRIM_Backend.datasets.result_storage import allocate_result, operation_result_storage, result_blocks
 from GRIM_Backend.datasets.constants import C0
 
@@ -30,6 +30,8 @@ def compact_metadata(mapping):
     result = {}
     for key in keys:
         value = (mapping or {}).get(key)
+        if isinstance(value, np.ndarray) and value.ndim == 0:
+            value = value.item()  # a saved file returns its texts this way
         if value is None or isinstance(value, (str, bool, int, float)):
             if key in (mapping or {}):
                 result[key] = value
@@ -283,6 +285,7 @@ def comparison_advisories(a, b):
         notes.append("Image ordinate quantities or units differ; select relative-peak or explicit numeric comparison.")
     if a.metadata.get("kind") == b.metadata.get("kind") == "isar":
         notes.extend(comparison_issues(a.metadata["manifest"], a.metadata["band"], b.metadata["manifest"], b.metadata["band"]))
+        notes.extend(comparison_notes(a.metadata["manifest"], b.metadata["manifest"]))
     for key in ("polarization", "remaining_selection", "coordinate_system", "frequency_values_hz"):
         if a.metadata.get(key) != b.metadata.get(key):
             notes.append(f"Different {key.replace('_', ' ')}; images are compared as supplied.")

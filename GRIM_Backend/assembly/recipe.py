@@ -4,7 +4,8 @@ Form values and preflight policies are resolved lazily from the Qt-free model.
 """
 from __future__ import annotations
 
-from GRIM_Backend.assembly.values import FeatureAssemblyValues, LoadedFeatureAssemblyRecipe, normalize_response_settings, LEGACY_LINE_RESPONSE_DEFAULTS
+from GRIM_Backend.assembly.wings import normalize_wings
+from GRIM_Backend.assembly.values import FeatureAssemblyValues, LoadedFeatureAssemblyRecipe, normalize_response_settings, parse_nose_azimuth, LEGACY_LINE_RESPONSE_DEFAULTS, VERSION_9_LINE_RESPONSE_DEFAULTS
 
 import json
 import os
@@ -65,6 +66,7 @@ def _recipe_source_items(
     from GRIM_Backend.assembly.model import (
         _clean_path,
     )
+    from GRIM_Backend.assembly.wings import wing_section_files
     items: list[tuple[str, str | None, str]] = [
         ("base_grim", None, _clean_path(values.base_grim)),
         ("surface_mesh", None, _clean_path(values.surface_mesh)),
@@ -79,7 +81,22 @@ def _recipe_source_items(
         ("line_dataset", str(dataset_id), _clean_path(path))
         for dataset_id, path in sorted(values.line_datasets.items())
     )
+    items.extend(
+        ("wing_section", section, _clean_path(path))
+        for section, path in wing_section_files(values.wings)
+    )
     return tuple(item for item in items if item[2])
+
+def _with_section_paths(wings, convert) -> list[dict[str, Any]]:
+    """Checked wing records with every section path converted."""
+
+    return [
+        {**wing, "sections": [
+            {**section, "geometry": convert(section["geometry"])}
+            for section in wing["sections"]
+        ]}
+        for wing in normalize_wings(wings)
+    ]
 
 def feature_assembly_recipe_payload(
     values: FeatureAssemblyValues,
@@ -122,6 +139,7 @@ def feature_assembly_recipe_payload(
         "point_response_settings": normalize_response_settings(values.point_response_settings, "point"),
         "line_response_settings": normalize_response_settings(values.line_response_settings, "line"),
         **{key: getattr(values, key) for key in ("study_frequencies_ghz", "study_azimuths_deg", "study_elevations_deg")},
+        "nose_azimuth_deg": parse_nose_azimuth(values.nose_azimuth_deg),
         "base_grim": relative(values.base_grim),
         "output_grim": relative(values.output_grim),
         "coordinate_units": str(values.coordinate_units),
@@ -160,6 +178,7 @@ def feature_assembly_recipe_payload(
         "excluded_line_ids": sorted(
             str(value) for value in values.excluded_line_ids
         ),
+        "wings": _with_section_paths(values.wings, relative),
     }
 
     manifest: list[dict[str, Any]] = []
@@ -305,10 +324,10 @@ def read_feature_assembly_recipe(
             f"Not a {FEATURE_RECIPE_SCHEMA!r} Assembly recipe."
         )
     version = payload.get("version")
-    if type(version) is not int or version not in (5, 6, FEATURE_RECIPE_VERSION):
+    if type(version) is not int or version not in range(5, FEATURE_RECIPE_VERSION + 1):
         raise ValueError(
             f"Unsupported Assembly recipe version {version!r}; this GRIM build "
-            f"supports versions 5, 6 and {FEATURE_RECIPE_VERSION}."
+            f"supports versions 5 to {FEATURE_RECIPE_VERSION}."
         )
     name = payload.get("name")
     variant = payload.get("variant")
@@ -409,15 +428,17 @@ def read_feature_assembly_recipe(
         raw_values["line_datasets"], "line_datasets"
     )
     line_settings = raw_values.get("line_response_settings", {})
-    # Old recipes implicitly used empirical phase offsets, even if no response
-    # settings were saved. Materialize those values before using today's defaults.
-    if version < 7:
+    # Old recipes used empirical phase offsets and a fade toward edge-on looks,
+    # even if no response settings were saved. Write those values out, so that a
+    # saved vehicle keeps its result under today's defaults.
+    if version < 10:
         if not isinstance(line_settings, Mapping) or any(
             not isinstance(item, Mapping) for item in line_settings.values()
         ):
             raise ValueError("Line response settings must map IDs to objects.")
+        earlier = LEGACY_LINE_RESPONSE_DEFAULTS if version < 7 else VERSION_9_LINE_RESPONSE_DEFAULTS
         line_settings = {
-            dataset_id: {**LEGACY_LINE_RESPONSE_DEFAULTS, **line_settings.get(dataset_id, {})}
+            dataset_id: {**earlier, **line_settings.get(dataset_id, {})}
             for dataset_id in set(line_paths) | set(line_settings)
         }
     recipe_dir = source.parent
@@ -443,6 +464,7 @@ def read_feature_assembly_recipe(
         normal_tol_deg=normal_tol,
         allow_legacy_base_metadata=raw_values["allow_legacy_base_metadata"],
         **{key: parse_study_samples(raw_values.get(key)) for key in ("study_frequencies_ghz", "study_azimuths_deg", "study_elevations_deg")},
+        nose_azimuth_deg=parse_nose_azimuth(raw_values.get("nose_azimuth_deg")),
         require_feature_manifests=raw_values["require_feature_manifests"],
         require_body_mesh_certification=raw_values["require_body_mesh_certification"],
         base_dir=None,
@@ -460,6 +482,10 @@ def read_feature_assembly_recipe(
         ),
         excluded_line_ids=_recipe_id_set(
             raw_values["excluded_line_ids"], "excluded_line_ids"
+        ),
+        wings=_with_section_paths(
+            raw_values.get("wings", []),
+            lambda path: _recipe_absolute_path(path, recipe_dir=recipe_dir),
         ),
     )
 

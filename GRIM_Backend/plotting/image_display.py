@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import numpy as np
 
+from .low_plots import colorbar_gap, need_height
 from .modes import common
 
 
@@ -17,14 +18,13 @@ def _set_limits(owner, meshes, *, shared, mode):
         return  # Delta Map keeps its dedicated symmetric difference scale.
     low, high = owner.spin_plot_zmin.value(), owner.spin_plot_zmax.value()
     values = lambda mesh: getattr(mesh, "native_values", mesh.get_array())
-    limits = common.finite_data_limits(values(mesh) for mesh in meshes) if shared and low >= high else None
+    whole = mode not in ("range_freq", "az_vs_range") or owner._plot_scale_is_linear()
+    automatic = lambda chosen: common.automatic_color_limits((values(mesh) for mesh in chosen), linear=whole)
+    limits = automatic(meshes) if shared and low >= high else None
     for mesh in meshes:
-        pair = (low, high) if low < high else (limits or common.finite_data_limits([values(mesh)]))
-        if pair is None:
-            continue
-        if mode == "range_freq" and low >= high and not owner._plot_scale_is_linear():
-            pair = (max(pair[0], pair[1] - 60.), pair[1])
-        mesh.set_clim(*pair)
+        pair = (low, high) if low < high else (limits or automatic([mesh]))
+        if pair is not None:
+            mesh.set_clim(*pair)
 
 
 def update_image_style(owner):
@@ -72,7 +72,8 @@ def update_image_style(owner):
             if spec is not None:
                 ax.set_subplotspec(spec)
         if shown:
-            owner.plot_colorbars = ([figure.colorbar(meshes[-1], ax=axes, extend=state["extend"])] if shared else
+            owner.plot_colorbars = ([figure.colorbar(meshes[-1], ax=axes, extend=state["extend"],
+                                                     **colorbar_gap(axes))] if shared else
                 [figure.colorbar(mesh, ax=mesh.axes, extend=state["extend"]) for mesh in meshes])
     state["bars"] = target
     for colorbar in owner.plot_colorbars:
@@ -114,6 +115,7 @@ def update_waterfall_display(owner):
             if ax in figure.axes:
                 figure.delaxes(ax)
         axes, meshes, records = state["axes"], state["meshes"], state["records"]
+        need_height(figure, axes, 200 if horizontal else 130)
         columns = min(3, int(np.ceil(np.sqrt(len(axes)))))
         rows = int(np.ceil(len(axes) / columns))
         outer = figure.add_gridspec(rows, columns + int(shown and shared),

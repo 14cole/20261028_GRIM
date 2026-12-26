@@ -15,7 +15,7 @@ BOR controls include a bounded coefficient cache for compressed solves. See
 | --- | --- |
 | `ghost_backend/twod/`, `bor/` | 2-D and body-of-revolution solvers. |
 | `ghost_backend/linalg/`, `compressed/` | Factorization, sweep reuse, matrix compression, and RAM forecasts. |
-| `ghost_backend/assembly/` | Feature placement, field combination, and assembly validation. |
+| `ghost_backend/assembly/` | Feature placement, field combination, body estimates from a mesh, and assembly validation. |
 | `ghost_backend/io/` | Dataset loading, export, and filename operations. |
 | `ghost_backend/runs/`, `execution/`, `hpc/` | Run configuration, CPU resources, provenance, and batch scheduling. |
 | `ghost_backend/ui/` | Desktop geometry and solver controls. |
@@ -142,8 +142,8 @@ the BoR solver options and local/HPC driver configurations.
 
 In the Solver tab, select **BoR** under **Model**. Under **Sweep**, enter the
 radar **Azimuth** and **Elevation** using **List** or **Range** for each.
-Elevations range from -90 to +90 degrees; azimuths range from 0 to 360 degrees
-without including both 0 and 360. The body axis is horizontal with its nose
+Elevations range from -90 to +90 degrees; azimuths may cover any one turn, such as
+0 to 360 or -180 to 180 degrees. The body axis is horizontal with its nose
 toward azimuth 0. Elevation defaults to 0 for a single horizontal cut.
 The setup check reports the output grid size. The solve computes all unique
 body aspects needed by that grid, then exports one monostatic `.grim` with
@@ -284,7 +284,9 @@ are not an exclusive allocation peak.
 ### Reproducing the 2D checks
 
 From `tools/GHOST`, run `python -m unittest discover -s tests -v` for the
-numerical, storage, recovery and export regression tests. Run
+numerical, storage, recovery and export regression tests. Its
+`test_twod_exact.py` compares Dense and the FMM with the exact fields of solid
+and coated round cylinders. Run
 `python studies/surface_waves/curve_convergence.py` to compare cylinder
 amplitude and phase with an analytical solution as the contour is refined.
 

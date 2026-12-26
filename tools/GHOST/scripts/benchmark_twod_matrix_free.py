@@ -133,7 +133,7 @@ def main():
 
     options = dict(basis_order=1, mesh_strategy='global', factorization='compressed',
                    assembly_threads=1, blas_threads=1, rhs_compression='off')
-    env = dict(GHOST_2D_MIRROR_LU='0', GHOST_HMATRIX_MIN_UNKNOWNS='1')
+    env = dict(GHOST_2D_MIRROR_LU='0', GHOST_2D_FMM='0', GHOST_HMATRIX_MIN_UNKNOWNS='1')
     with patch.dict(os.environ, env), execution_scope(options, limit_blas=True), patch.object(sweep, 'solve', probe):
         checked = solve_monostatic_rcs_2d(snapshot, [frequency], [35.], material_base_dir=directory,
                                           geometry_units=units, compute_condition_number=True)

@@ -438,7 +438,7 @@ def _normalization_per_frequency(
     a consistency check.
     """
     frequencies = np.asarray(payloads[0]["frequencies"], dtype=float)
-    # Honour the declared frequency unit; GRIM may save MHz or Hz axes.
+    # Honor the declared frequency unit; GRIM may save MHz or Hz axes.
     units, _scale = units_and_scale(payloads[0], labels[0] if labels else "GRIM dataset")
     wave_numbers = 2.0 * math.pi * frequencies * frequency_hz_factor(units) / C0
     factors = 1.0 / (4.0 * wave_numbers)

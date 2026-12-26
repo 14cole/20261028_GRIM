@@ -169,6 +169,9 @@ def main():
                         'ghost_backend/twod/assembly/native/table.c',
                         'ghost_backend/twod/assembly/native/far.c',
                         'ghost_backend/twod/assembly/native/near.c',
+                        'ghost_backend/twod/assembly/native/fmm_inverse.c',
+                        'ghost_backend/twod/assembly/native/fmm_nearfield.c',
+                        'ghost_backend/twod/assembly/native/fmm_passes.c',
                         'ghost_backend/geometry/templates/point_features_template.csv'}
             missing = required - set(names)
             if missing:

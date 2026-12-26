@@ -16,7 +16,7 @@ from PySide6.QtWidgets import (
 
 from GRIM_Backend.assembly.tree import MIME_BRANCH, MIME_DATASET
 from GRIM_Backend.ui.coordinate_list import CoordinateListView
-from GRIM_Backend.ui.widgets import ClickableLabel, CollapsibleSection
+from GRIM_Backend.ui.widgets import ClickableLabel, CollapsibleSection, accept_as_copy
 
 
 class DatasetTable(QTableWidget):
@@ -67,8 +67,10 @@ class DatasetTable(QTableWidget):
         mime = event.mimeData()
         if event.source() is self:
             event.acceptProposedAction()
-        elif mime.hasUrls() or mime.hasFormat(MIME_BRANCH):
+        elif mime.hasFormat(MIME_BRANCH):
             event.acceptProposedAction()
+        elif mime.hasUrls():
+            accept_as_copy(event)
         else:
             super().dragEnterEvent(event)
 
@@ -76,8 +78,10 @@ class DatasetTable(QTableWidget):
         mime = event.mimeData()
         if event.source() is self:
             event.acceptProposedAction()
-        elif mime.hasUrls() or mime.hasFormat(MIME_BRANCH):
+        elif mime.hasFormat(MIME_BRANCH):
             event.acceptProposedAction()
+        elif mime.hasUrls():
+            accept_as_copy(event)
         else:
             super().dragMoveEvent(event)
 
@@ -97,7 +101,7 @@ class DatasetTable(QTableWidget):
             paths = [u.toLocalFile() for u in mime.urls() if u.isLocalFile()]
             if paths:
                 self.files_dropped.emit(paths)
-            event.acceptProposedAction()
+            accept_as_copy(event)
         else:
             super().dropEvent(event)
 

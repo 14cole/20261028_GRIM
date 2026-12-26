@@ -168,7 +168,8 @@ def hmatrix_storage(mesh, infos, formulation, system_dofs, layout=None, pressure
     model['medium_list_truncated'] = len(media) > 32
     model['attenuation_calibrated'] = False
     model['rank_model_note'] = 'Magnitude-only rank estimate; material loss does not reduce the admission allowance.'
-    return model
+    from ghost_backend.fmm.assembly import planned
+    return planned(model, xy, hmatrix.support_radius(mesh, xy), waves)
 
 
 @timed_stage('compressed_memory_sampling')
@@ -321,7 +322,8 @@ def hmatrix_forecast(n, d, count, batch, threads, resources, model, floor_gb=0.,
     from ghost_backend.compressed.runtime import hmatrix_storage_budget
     limit = hmatrix_storage_budget() if storage_limit is None else storage_limit
     operator, inverse, construction = model['operator_bytes'], model['inverse_bytes'], model['inverse_peak_bytes']
-    pairing = resources.get('hmatrix_pairing')
+    # The FMM assembles each polarization alone.
+    pairing = False if model['method'] == 'fmm_model' else resources.get('hmatrix_pairing')
     paired = 2*operator + inverse <= limit if pairing is None else bool(pairing)
     resident = 2*operator if paired else operator
     from ghost_backend.twod.polynomial_quadrature import MOMENT_CACHE_BYTES

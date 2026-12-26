@@ -1,0 +1,4 @@
+RC1 bd2e6563, coated airfoil at 8 GHz, 22,794 unknowns, one matrix, seeds 1 to 60 (polarization 1 = TE = VV, 2 = TM = HH)
+polarization 1: largest sampled error 4.2e-13 (median) to 1.0e-12, limit 1e-11; rejected 0 of 60
+polarization 2: largest sampled error 4.2e-13 (median) to 5.0e-13, limit 1e-11; rejected 0 of 60
+solves that would fall back to tiles: 0 of 60

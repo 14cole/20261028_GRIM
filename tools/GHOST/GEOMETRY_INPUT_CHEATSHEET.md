@@ -429,7 +429,7 @@ They are rejected on TYPE 3 and TYPE 5 transmission interfaces. The special
 ## An impedance card spanning two dielectric bodies in 2D
 
 [Load the 100 mm bridge](ghost_backend/geometry/geometries/material_examples/type1_dielectric_bridge.geo)
-in metres at 1 GHz. The card is a TYPE 1 line in air with a nonzero electric
+in meters at 1 GHz. The card is a TYPE 1 line in air with a nonzero electric
 sheet impedance. Each TYPE 3 body is a closed clockwise contour around a
 homogeneous solid. Different bodies may use the same or different material
 flags. To attach an endpoint, **split the dielectric edge at the contact**

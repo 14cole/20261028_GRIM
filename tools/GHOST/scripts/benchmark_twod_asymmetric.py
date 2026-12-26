@@ -89,7 +89,7 @@ def kite_snapshot(asymmetric=False):
 
 
 def slabs_snapshot(h=6.e-4):
-    """Four clockwise slabs from the independent PR 53 regression, in metres."""
+    """Four clockwise slabs from the independent PR 53 regression, in meters."""
     lines = ['Title: Four stacked dielectric slabs']
     y = 0.
     for i, height in enumerate((.030, .022, .030, .022)):
@@ -141,7 +141,8 @@ def run(case, method, threads=1, degree=1):
     options = dict(basis_order=degree, mesh_strategy='global', factorization=method,
                    assembly_threads=threads, blas_threads=threads, angle_batch_size=48,
                    rhs_compression='auto', dense_residual_storage='memory')
-    with patch.dict(os.environ, GHOST_2D_MIRROR_LU='0'):
+    # This audit reads the hierarchical matrix's own records.
+    with patch.dict(os.environ, GHOST_2D_MIRROR_LU='0', GHOST_2D_FMM='0'):
         start = time.perf_counter()
         with execution_scope(options, limit_blas=True), compact_samples():
             result = solve_monostatic_rcs_2d(snapshot, [frequency], ANGLES,

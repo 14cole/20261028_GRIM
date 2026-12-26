@@ -7,6 +7,7 @@ import numpy as np
 from .constants import _ANGLE_UNITS, _FREQUENCY_UNITS
 from .memory import _bounded_grid_selections
 from .operations import dataset_operation
+from .periodic_azimuth import copies_outside, in_interval
 from .result_storage import copy_result
 from .work_control import checkpoint
 
@@ -24,7 +25,11 @@ def _bounds(values, name, *, allow_equal=False):
 
 def band_selection(dataset, *, azimuth_band=None, frequency_band=None,
                    azimuth_closed=True, azimuth_modular=True, selection=None):
-    """Resolve physical bounds (degrees/Hz) and optional native plot selections."""
+    """Resolve physical bounds (degrees/Hz) and optional native plot selections.
+
+    ``azimuth_modular=False`` compares stored azimuth coordinates instead of
+    directions. Earlier recorded scripts use it for increasing bounds.
+    """
     selection = selection or {}
     if set(selection) - {'azimuths', 'elevations', 'frequencies', 'polarizations'}:
         raise ValueError('Unknown selection axis.')
@@ -45,18 +50,13 @@ def band_selection(dataset, *, azimuth_band=None, frequency_band=None,
         unit = dataset._supported_unit('azimuth', _ANGLE_UNITS, 'deg')
         values = selected['azimuths']
         degrees = np.rad2deg(values) if unit == 'rad' else values
-        eps = 360e-9
-        width = az[1] - az[0]
         if azimuth_modular:
-            width_mod = width % 360.
-            width = 360. if abs(width) >= 360. - eps and min(width_mod, 360. - width_mod) <= eps else width_mod
-            offset = (degrees - az[0] + eps) % 360. - eps
+            mask = in_interval(degrees, az[0], az[1], closed=azimuth_closed)
         else:
-            if width <= 0:
+            eps = 360e-9
+            if az[1] < az[0]:
                 raise ValueError('Non-wrapping azimuth bands need increasing bounds.')
-            offset = degrees - az[0]
-        mask = (np.isfinite(degrees) & (offset >= -eps) &
-                (offset <= width + eps if azimuth_closed else offset < width - eps))
+            mask = (degrees >= az[0] - eps) & (degrees <= az[1] + eps if azimuth_closed else degrees < az[1] - eps)
         selected['azimuths'] = values[mask]
     if freq is not None:
         if freq[1] < freq[0]:
@@ -106,6 +106,14 @@ def band_statistics_dataset(dataset, *, statistic='percentile', percentile=90.,
     result = scalar.statistics_dataset(
         statistic=statistic, percentile=percentile, axes=axes,
         domain='magnitude', interpolate=interpolate, broadcast_reduced=True)
+    if azimuth_band is not None and azimuth_modular:
+        # The closing look at 360 counted for a band from 0 to 10. The result
+        # covers the stretch between the bounds, as a crop does.
+        radians = result._supported_unit('azimuth', _ANGLE_UNITS, 'deg') == 'rad'
+        outside = copies_outside(np.rad2deg(result.azimuths) if radians else result.azimuths,
+                                 *map(float, azimuth_band), closed=azimuth_closed)
+        if len(outside):
+            result = result.axis_crop(azimuths=np.delete(result.azimuths, outside))
     result.extra['statistics_bands_json'] = json.dumps({
         'schema': 'grim.statistics-bands.v1',
         'azimuth_bounds_deg': None if azimuth_band is None else list(map(float, azimuth_band)),

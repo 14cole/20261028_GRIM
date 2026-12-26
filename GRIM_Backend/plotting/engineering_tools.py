@@ -7,9 +7,11 @@ Unwrapping is local to valid runs; no phase is inferred across missing samples.
 from __future__ import annotations
 
 from dataclasses import dataclass, field as dataclass_field
+import re
 import numpy as np
 from scipy.signal import find_peaks
 
+from GRIM_Backend.datasets.periodic_azimuth import distinct_directions
 from GRIM_Backend.plotting.modes.common import axis_unit, convert_axis_values
 
 
@@ -130,12 +132,44 @@ def level_crossings(x, y, level, *, maximum_gap=None):
     return np.asarray(sorted(set(crossings)), dtype=float)
 
 
-def measure_trace(x, y, *, region=None, level=None, drop=3., maximum_gap=None):
+def is_decibel_label(label) -> bool:
+    """Whether an ordinate label names a dB level, including mixed dB units."""
+    return re.search(r"\bdB(sm|ke)?\b|\blog level\b", str(label or "")) is not None
+
+
+def _turn(label):
+    """One turn in the unit that ends an angular axis label, otherwise None."""
+    unit = re.search(r"\((deg|rad)\)\s*$", str(label or ""))
+    return None if unit is None else {"deg": 360., "rad": 2 * np.pi}[unit.group(1)]
+
+
+def _count_directions_once(x, positions, x_label):
+    """Drop samples that repeat a direction, such as 360 after 0 degrees."""
+    period = _turn(x_label)
+    return positions if period is None else positions[distinct_directions(x[positions], period)]
+
+
+def power_mean_db(levels) -> float:
+    """Average the linear power of dB levels; -inf is a valid zero return."""
+    levels = np.asarray(levels, dtype=float)
+    peak = float(np.max(levels))
+    if not np.isfinite(peak):
+        return peak
+    # Relative to the peak, so extreme levels neither overflow nor vanish.
+    return peak + 10. * float(np.log10(np.mean(10. ** ((levels - peak) / 10.))))
+
+
+def measure_trace(x, y, *, region=None, level=None, drop=3., maximum_gap=None, x_label="", y_label=""):
     """Native sample extrema, local peaks, crossings, and peak-lobe width.
 
+    ``mean`` is the average power. When ``y_label`` names a dB level, powers
+    are averaged and the result is returned in the same dB unit;
+    ``mean_of_db`` is then the plain average of the plotted levels. On an
+    angular ``x_label`` a direction stored twice counts once in ``mean``.
+
     ``drop`` uses the supplied ordinate unit. For dB traces 3 means a 3-dB
-    drop, not half of a linear amplitude. Statistics describe the supplied
-    displayed values and do not silently convert a dB average to power mean.
+    drop, not half of a linear amplitude. The other statistics describe the
+    supplied displayed values.
     """
     x, y = np.asarray(x, dtype=float).reshape(-1), np.asarray(y, dtype=float).reshape(-1)
     if x.shape != y.shape:
@@ -154,10 +188,16 @@ def measure_trace(x, y, *, region=None, level=None, drop=3., maximum_gap=None):
     if not len(indices):
         out["note"] = "No finite samples in the selected region."
         return out
+    decibels = is_decibel_label(y_label)
+    powers = np.flatnonzero(valid | (selected & np.isneginf(y))) if decibels else indices
+    powers = y[_count_directions_once(x, powers, x_label)]
+    out["mean"] = power_mean_db(powers) if decibels else float(np.mean(powers))
+    if decibels:
+        out["mean_of_db"] = float(np.mean(y[indices]))
     i_peak, i_min = int(indices[np.argmax(y[indices])]), int(indices[np.argmin(y[indices])])
     out.update(peak={"index": i_peak, "x": float(x[i_peak]), "y": float(y[i_peak])},
                minimum={"index": i_min, "x": float(x[i_min]), "y": float(y[i_min])},
-               mean=float(np.mean(y[indices])), median=float(np.median(y[indices])),
+               median=float(np.median(y[indices])),
                std=float(np.std(y[indices])), peak_to_peak=float(np.ptp(y[indices])))
     for run in finite_runs(x, valid, maximum_gap=maximum_gap):
         peaks, _ = find_peaks(y[run], plateau_size=True)
@@ -192,7 +232,8 @@ def linear_power_summary(cut, *, region=None):
     These scores are independent of the displayed ordinate diagnostics in
     ``measure_trace``. In particular, frequency-dependent dBke samples are
     summarized as physical scattering width in metres; no representative
-    frequency is chosen to convert a pooled score back to dBke.
+    frequency is chosen to convert a pooled score back to dBke. A direction
+    stored twice on an angular axis counts once in the mean and median.
     """
     x = np.asarray(cut.x, dtype=float).reshape(-1)
     power = np.asarray(cut.power, dtype=float).reshape(-1)
@@ -202,9 +243,10 @@ def linear_power_summary(cut, *, region=None):
     if region is not None:
         lo, hi = sorted(map(float, region))
         selected &= (x >= lo) & (x <= hi)
-    values = power[selected & np.isfinite(power) & (power >= 0.)]
+    valid = np.flatnonzero(selected & np.isfinite(power) & (power >= 0.))
+    values = power[_count_directions_once(x, valid, f"{cut.axis} ({cut.x_unit})")]
     result = {
-        "selected_count": int(np.count_nonzero(selected)), "valid_count": len(values),
+        "selected_count": int(np.count_nonzero(selected)), "valid_count": len(valid),
         "unit": {"sigma_3d": "m²", "sigma_2d": "m", "power_ratio": "dimensionless",
                  "ratio": "dimensionless"}.get(str(cut.linear_quantity).lower(), "linear"),
     }

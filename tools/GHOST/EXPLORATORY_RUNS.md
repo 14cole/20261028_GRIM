@@ -82,8 +82,9 @@ the saved N can still subdivide each primitive further.
 With `MESH_GRADING = False`, manual modes use uniform subdivisions within
 each primitive and add no corner/end/junction panels. With `True`, the backend
 clusters and can add panels to resolve those features. This is a geometric
-sizing rule, not a convergence test. Grading also controls the protected-end
-clustering of the legacy higher-order presets. Presets otherwise retain their
+sizing rule, not a convergence test. Grading also applies to the legacy
+higher-order presets, with one more element at each graded end and clustering
+toward the protected ends it leaves alone. Presets otherwise retain their
 own coarsening: wavelength counts are divided by four, or eight for sufficiently
 dense inputs; fixed positive N is not coarsened. Their selection is per frequency
 and can fall back to P1 for small/faceted inputs or certain material models.

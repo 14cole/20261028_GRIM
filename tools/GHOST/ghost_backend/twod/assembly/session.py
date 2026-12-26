@@ -13,7 +13,7 @@ class AssemblySession:
         self.reuses = 0
         self.abort_event = None
         self.compressed_partner = None
-        self.absorbing_coating_uses = 0
+        self.potentials_used = []        # a field of COATING_RECORDS for each system that had one
         self.memory_storage = {}
         self.pilot_tiles = {}
         self.pilot_bytes = 0
@@ -89,11 +89,25 @@ def reusable_dense_bytes(mesh, infos, polarization, formulation, dofs):
     return matrix.nbytes
 
 
-def _record_coating(result, used):
+# The metadata field that says whether a body had the potential that differs from the standard one.
+COATING_RECORDS = ('absorbing_coating_used', 'core_coating_used', 'reversed_potential_used')
+
+
+def coating_record():
+    """The one of COATING_RECORDS for the setting now in force. The second solve of a coating has its own."""
     from ghost_backend.execution.options import coating_potential
     mode = coating_potential()
-    if mode != 'standard':
-        result['metadata'][mode + '_coating_used'] = used
+    return mode + '_coating_used' if mode in ('core', 'absorbing') else 'reversed_potential_used'
+
+
+def _record_coating(result, used):
+    """``used`` holds the records of the systems of this solve. An explicit setting is also recorded where it had no effect."""
+    from ghost_backend.execution.options import coating_potential
+    fields = {} if coating_potential() in ('standard', 'automatic') else {coating_record(): False}
+    fields.update(dict.fromkeys(used, True))
+    # A certified result is merged from the records of its two channels.
+    for metadata in (result['metadata'], *result['metadata'].get('channel_metadata', {}).values()):
+        metadata.update(fields)
 
 
 def shared_assembly(function):
@@ -104,9 +118,9 @@ def shared_assembly(function):
         if parent is not None:
             # A sweep shares this session. Record the choice for this
             # frequency even if a dispersive material switches regimes.
-            before = parent.absorbing_coating_uses
+            before = len(parent.potentials_used)
             result = function(*args, **kwargs)
-            _record_coating(result, parent.absorbing_coating_uses > before)
+            _record_coating(result, parent.potentials_used[before:])
             return result
         session = AssemblySession()
         arguments = signature.bind(*args, **kwargs).arguments
@@ -121,7 +135,7 @@ def shared_assembly(function):
                 result = function(*args, **kwargs)
                 result.setdefault('metadata', {})['assembled_system_reuses'] = session.reuses
                 result['metadata']['assembly_components'] = profile.evidence()
-                _record_coating(result, session.absorbing_coating_uses > 0)
+                _record_coating(result, session.potentials_used)
                 return result
             finally:
                 session.pending = None
@@ -141,5 +155,7 @@ def system_key(mesh, infos, kind, obs_order, src_order):
                    complex(i.k_plus), complex(i.eps_minus), complex(i.eps_plus),
                    complex(i.mu_minus), complex(i.mu_plus), complex(i.robin_impedance)) for i in infos)
     from ghost_backend.execution.dense_memory import assembly_tile_setting
+    from ghost_backend.execution.options import coating_potential
     from ghost_backend.twod.operators import _ASSEMBLY_TILE
-    return kind, mesh_key(mesh), media, int(obs_order), int(src_order), assembly_tile_setting(_ASSEMBLY_TILE)
+    return (kind, mesh_key(mesh), media, int(obs_order), int(src_order), assembly_tile_setting(_ASSEMBLY_TILE),
+            coating_potential())

@@ -95,11 +95,13 @@ def _display_axis(support, target):
     return np.asarray(edges), starts, np.asarray(mapping), np.asarray(centers)
 
 
-def image_grid(x, y, values, *, x_width=1., y_width=1., target_shape=None, return_samples=False, cancel=None):
+def image_grid(x, y, values, *, x_width=1., y_width=1., target_shape=None, return_samples=False,
+               cancel=None, signed=False):
     """Return explicit X/Y edges and a row-by-column, gap-masked image.
 
     ``target_shape`` is (rows, columns). Band boundaries may add a few blocks
     beyond the requested count so no measured sector is dropped or joined.
+    Blocks keep their maximum, or with ``signed`` the value farthest from zero.
     """
     values = np.ma.filled(values, np.nan)
     if values.shape != (len(y), len(x)):
@@ -109,7 +111,7 @@ def image_grid(x, y, values, *, x_width=1., y_width=1., target_shape=None, retur
     xe, xi, xm, xc = _display_axis(xs, columns)
     ye, yi, ym, yc = _display_axis(ys, rows)
     from .modes.common import block_max_image
-    reduced = block_max_image(values, yi, xi, cancel=cancel)
+    reduced = block_max_image(values, yi, xi, cancel=cancel, signed=signed)
     output = reduced[np.ix_(np.maximum(ym, 0), np.maximum(xm, 0))]
     output[(ym < 0), :] = np.nan
     output[:, (xm < 0)] = np.nan

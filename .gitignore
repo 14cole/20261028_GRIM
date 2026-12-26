@@ -10,11 +10,17 @@ venv/
 # Native build products; keep the distributed Windows and Linux libraries
 *.dll
 !/tools/GHOST/ghost_backend/twod/assembly/native/ghost_far.dll
+!/tools/GHOST/ghost_backend/twod/assembly/native/ghost_fmm_inverse.dll
+!/tools/GHOST/ghost_backend/twod/assembly/native/ghost_fmm_nearfield.dll
+!/tools/GHOST/ghost_backend/twod/assembly/native/ghost_fmm_passes.dll
 !/tools/GHOST/ghost_backend/twod/assembly/native/ghost_near.dll
 !/tools/GHOST/ghost_backend/twod/assembly/native/ghost_table.dll
 !/tools/GHOST/ghost_backend/bor/native/bor_stream_kernel.windows-amd64.dll
 *.so
 !/tools/GHOST/ghost_backend/twod/assembly/native/libghost_far.so
+!/tools/GHOST/ghost_backend/twod/assembly/native/libghost_fmm_inverse.so
+!/tools/GHOST/ghost_backend/twod/assembly/native/libghost_fmm_nearfield.so
+!/tools/GHOST/ghost_backend/twod/assembly/native/libghost_fmm_passes.so
 !/tools/GHOST/ghost_backend/twod/assembly/native/libghost_near.so
 !/tools/GHOST/ghost_backend/twod/assembly/native/libghost_table.so
 !/tools/GHOST/ghost_backend/bor/native/bor_stream_kernel.linux-x86_64.so

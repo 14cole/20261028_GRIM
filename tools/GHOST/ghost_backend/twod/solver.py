@@ -18,7 +18,7 @@ from typing import Any, Callable, Dict, List, Optional, Sequence, Set, Tuple, Un
 import numpy as np
 from ghost_backend.linalg.workspace import matrix_inf_norm
 from ghost_backend.twod.assembly.mass import add_mass
-from ghost_backend.twod.assembly.session import shared_assembly
+from ghost_backend.twod.assembly.session import COATING_RECORDS, shared_assembly
 from ghost_backend.execution.metrics import active_metrics, profiled_solve, timed_stage
 from ghost_backend.twod.formulations import sheet_dielectric
 from ghost_backend.twod.formulations.thin_layer import (
@@ -566,7 +566,7 @@ def _equilibrated_condition_from_lu(
 # then depended on unrelated global state -- 151.5 vs 296.5 for one lossless
 # dielectric system under different seeds -- and each call advanced that state
 # for other users.  A fixed private seed makes the estimate a deterministic
-# function of the matrix; the caller's global state is restored afterwards.
+# function of the matrix; the caller's global state is restored afterward.
 def _deterministic_onenormest(operator) -> 'float':
     """1-norm estimate that neither reads nor advances NumPy's global generator.
 
@@ -881,10 +881,10 @@ def _report_compression_checks(metadata):
     """Expose checked rows and performance changes outside the numerical gate."""
     for factor in metadata['compressed_factors']:
         operator = factor.get('compressed', {})
-        reason = operator.get('hmatrix_fallback')
-        if reason:
-            note = 'Tiled compression selected after hierarchical assessment. ' + str(reason)
-            if note not in metadata['information']:
+        for key, change in (('fmm_fallback', 'The hierarchical matrix took over from the FMM. '),
+                            ('hmatrix_fallback', 'Tiled compression selected after hierarchical assessment. ')):
+            note = change + str(operator.get(key))
+            if operator.get(key) and note not in metadata['information']:
                 metadata['information'].append(note)
         if operator.get('operator') == 'hmatrix':
             factor['backward_error_scope'] = 'retained operator and exact sample rows'
@@ -1157,6 +1157,16 @@ def evaluate_quality_gate(
     }
 
 
+def _raise_quality_failure(quality_gate: 'Dict[str, Any]') -> 'None':
+    """Raise the strict-gate refusal; mark one that only the condition limit caused."""
+    values, limits = quality_gate["values"], quality_gate["thresholds"]
+    only_condition = (len(quality_gate["violations"]) == 1 and values["condition_est_computed"]
+                      and not values["condition_est_gate_value"] <= limits["condition_est_max"])
+    from ghost_backend.execution.errors import ConditionLimitError
+    raise (ConditionLimitError if only_condition else ValueError)(
+        "Quality gate failed: " + str(quality_gate.get("reason", "quality gate failed")))
+
+
 def _is_all_robin(infos: 'List[PanelCoupledInfo]') -> 'bool':
     """Return True if every element uses a Robin BC (PEC or IBC, no dielectric)."""
     return all(info.bc_kind == 'robin' for info in infos)
@@ -1225,7 +1235,7 @@ def _note_unprotected_closed_conductor(mesh: 'LinearMesh', infos: 'List[PanelCou
             "Conductor scene: an open or otherwise ineligible contour keeps every conductor "
             "on the single-potential representation, which is not protected against "
             "fictitious interior resonances of the closed conductors. Near such a frequency "
-            "the condition estimate rises sharply; confirm with a neighbouring frequency.")
+            "the condition estimate rises sharply; confirm with a neighboring frequency.")
 
 
 def _assert_supported_te_type2_contours(
@@ -2214,14 +2224,16 @@ def _solve_multi_region_indirect(mesh, infos, pol, k0, elevations_deg,
     mask, density = exterior_projection(mesh, layout)
     from ghost_backend.twod.formulations.combined_regions import exterior_double_density, couplings
     double_density = exterior_double_density(mesh, layout)
-    if 'absorbing_coating' in layout:
-        from ghost_backend.twod.assembly.session import current_session
+    if 'absorbing_coating' in layout or 'reversed_potential' in layout:
+        from ghost_backend.twod.assembly.session import coating_record, current_session
         session = current_session()
         if session is not None:
-            session.absorbing_coating_uses += 1
+            session.potentials_used.append(coating_record())
     if condition_diagnostics is not None:
         condition_diagnostics["structural_low_frequency"] = bool(couplings(mesh, layout))
         from ghost_backend.twod.formulations.combined_regions import condition_balance_blocks
+        from ghost_backend.twod.coating_retry import admit
+        admit(layout)
         blocks = condition_balance_blocks(layout)
         if blocks is not None:
             condition_diagnostics["condition_balance_blocks"] = blocks
@@ -2752,7 +2764,7 @@ def solve_monostatic_rcs_2d_single_polarization(
                     "(open or inconsistently oriented TYPE 2 contour, or polynomial basis), "
                     "which is not protected against fictitious interior resonances of "
                     "closed conductors. Near such a frequency the condition estimate "
-                    "rises sharply; confirm with a neighbouring frequency."
+                    "rises sharply; confirm with a neighboring frequency."
                 )
             condition_diagnostics = {} if compute_condition_number else None
             rcs_lin_vec, amp_vec, residual_vec = _solve_mixed_sheet_pec(
@@ -3005,8 +3017,7 @@ def solve_monostatic_rcs_2d_single_polarization(
     quality_gate = evaluate_quality_gate(metadata, thresholds=quality_thresholds)
     metadata["quality_gate"] = quality_gate
     if strict_quality_gate and not bool(quality_gate.get("passed", False)):
-        reason = str(quality_gate.get("reason", "quality gate failed"))
-        raise ValueError(f"Quality gate failed: {reason}")
+        _raise_quality_failure(quality_gate)
 
     return {
         "solver": "2d_bie_mom_rcs",
@@ -3343,6 +3354,10 @@ def _merge_co_polarized_2d_results(
         ),
         "published_mesh": first_metadata.get("published_mesh", ""),
     }
+    for field in COATING_RECORDS:
+        used = [m[field] for m in channel_metadata.values() if field in m]
+        if used:
+            metadata[field] = any(used)
     if mesh_by_channel:
         base_quality_by_channel = {
             label: dict(
@@ -3493,7 +3508,7 @@ def _merge_frequency_results(results, frequencies):
             return {key: combine([v[key] for v in items if key in v], key)
                     for key in dict.fromkeys(k for v in items for k in v)}
         if all(isinstance(v, bool) for v in items):
-            return any(items) if field in ('junction_limited', 'absorbing_coating_used', 'core_coating_used') else all(items)
+            return any(items) if field in ('junction_limited', *COATING_RECORDS) else all(items)
         if all(isinstance(v, (int, float)) for v in items):
             if '_min' in field or field.startswith('min_'):
                 return _merged_extreme(items, largest=False)
@@ -3577,37 +3592,42 @@ def solve_monostatic_rcs_2d(
     _reject_duplicate_angles(elevations_deg=elevations_deg)
     if len(frequencies_ghz) > 1:
         return _frequency_local_co_solve(solve_monostatic_rcs_2d, locals())
-    shared_cache: 'Dict[str, Any]' = {}
-    channel_results = {}
     from ghost_backend.twod.assembly.session import current_session
     assembly_session = current_session()
     if assembly_session is not None:
         assembly_session.copolarized = True  # TM follows TE on the same system
-    for index, (export_pol, internal_pol) in enumerate(
-        _CO_POLARIZED_2D_CHANNELS
-    ):
-        channel_results[export_pol] = solve_monostatic_rcs_2d_single_polarization(
-            geometry_snapshot=geometry_snapshot,
-            frequencies_ghz=frequencies_ghz,
-            elevations_deg=elevations_deg,
-            polarization=internal_pol,
-            geometry_units=geometry_units,
-            material_base_dir=material_base_dir,
-            progress_callback=_co_polarized_progress_callback(
-                progress_callback, index, export_pol
-            ),
-            quality_thresholds=quality_thresholds,
-            strict_quality_gate=strict_quality_gate,
-            compute_condition_number=compute_condition_number,
-            max_panels=max_panels,
-            mesh_reference_ghz=mesh_reference_ghz,
-            rcs_normalization_mode=rcs_normalization_mode,
-            cfie_alpha=0.0,
-            abort_event=abort_event,
-            solver_method=solver_method,
-            _shared_discretization_cache=shared_cache,
-        )
-    return _merge_co_polarized_2d_results(channel_results, _take_ownership=True)
+
+    def both_channels():
+        shared_cache: 'Dict[str, Any]' = {}
+        channel_results = {}
+        for index, (export_pol, internal_pol) in enumerate(
+            _CO_POLARIZED_2D_CHANNELS
+        ):
+            channel_results[export_pol] = solve_monostatic_rcs_2d_single_polarization(
+                geometry_snapshot=geometry_snapshot,
+                frequencies_ghz=frequencies_ghz,
+                elevations_deg=elevations_deg,
+                polarization=internal_pol,
+                geometry_units=geometry_units,
+                material_base_dir=material_base_dir,
+                progress_callback=_co_polarized_progress_callback(
+                    progress_callback, index, export_pol
+                ),
+                quality_thresholds=quality_thresholds,
+                strict_quality_gate=strict_quality_gate,
+                compute_condition_number=compute_condition_number,
+                max_panels=max_panels,
+                mesh_reference_ghz=mesh_reference_ghz,
+                rcs_normalization_mode=rcs_normalization_mode,
+                cfie_alpha=0.0,
+                abort_event=abort_event,
+                solver_method=solver_method,
+                _shared_discretization_cache=shared_cache,
+            )
+        return _merge_co_polarized_2d_results(channel_results, _take_ownership=True)
+
+    from ghost_backend.twod.coating_retry import solve_with_retry
+    return solve_with_retry(both_channels, progress_callback)
 
 
 @prepared_execution
@@ -3984,8 +4004,7 @@ def solve_bistatic_rcs_2d_single_polarization(
     quality_gate = evaluate_quality_gate(metadata, thresholds=quality_thresholds)
     metadata["quality_gate"] = quality_gate
     if strict_quality_gate and not bool(quality_gate.get("passed", False)):
-        reason = str(quality_gate.get("reason", "quality gate failed"))
-        raise ValueError(f"Quality gate failed: {reason}")
+        _raise_quality_failure(quality_gate)
 
     return {
         "solver": "2d_bie_mom_rcs",
@@ -4028,41 +4047,44 @@ def solve_bistatic_rcs_2d(
     _reject_duplicate_angles(incidence_angles_deg=incidence_angles_deg, observation_angles_deg=observation_angles_deg)
     if len(frequencies_ghz) > 1:
         return _frequency_local_co_solve(solve_bistatic_rcs_2d, locals())
-    shared_cache = {}
     from ghost_backend.twod.assembly.session import current_session
     assembly_session = current_session()
     if assembly_session is not None:
         assembly_session.copolarized = True
-    channel_results = {}
-    for index, (export_pol, internal_pol) in enumerate(
-        _CO_POLARIZED_2D_CHANNELS
-    ):
-        channel_results[export_pol] = solve_bistatic_rcs_2d_single_polarization(
-            geometry_snapshot=geometry_snapshot,
-            frequencies_ghz=frequencies_ghz,
-            incidence_angles_deg=incidence_angles_deg,
-            observation_angles_deg=observation_angles_deg,
-            polarization=internal_pol,
-            geometry_units=geometry_units,
-            material_base_dir=material_base_dir,
-            progress_callback=_co_polarized_progress_callback(
-                progress_callback, index, export_pol
-            ),
-            quality_thresholds=quality_thresholds,
-            strict_quality_gate=strict_quality_gate,
-            compute_condition_number=compute_condition_number,
-            max_panels=max_panels,
-            mesh_reference_ghz=mesh_reference_ghz,
-            cfie_alpha=0.0,
-            abort_event=abort_event,
-            solver_method="direct",
-            _shared_discretization_cache=shared_cache,
-        )
-    merged = _merge_co_polarized_2d_results(channel_results, _take_ownership=True)
 
+    def both_channels():
+        shared_cache = {}
+        channel_results = {}
+        for index, (export_pol, internal_pol) in enumerate(
+            _CO_POLARIZED_2D_CHANNELS
+        ):
+            channel_results[export_pol] = solve_bistatic_rcs_2d_single_polarization(
+                geometry_snapshot=geometry_snapshot,
+                frequencies_ghz=frequencies_ghz,
+                incidence_angles_deg=incidence_angles_deg,
+                observation_angles_deg=observation_angles_deg,
+                polarization=internal_pol,
+                geometry_units=geometry_units,
+                material_base_dir=material_base_dir,
+                progress_callback=_co_polarized_progress_callback(
+                    progress_callback, index, export_pol
+                ),
+                quality_thresholds=quality_thresholds,
+                strict_quality_gate=strict_quality_gate,
+                compute_condition_number=compute_condition_number,
+                max_panels=max_panels,
+                mesh_reference_ghz=mesh_reference_ghz,
+                cfie_alpha=0.0,
+                abort_event=abort_event,
+                solver_method="direct",
+                _shared_discretization_cache=shared_cache,
+            )
+        merged = _merge_co_polarized_2d_results(channel_results, _take_ownership=True)
+        merged["metadata"]["co_solve_shared_discretization"] = True
+        return merged
 
-    merged["metadata"]["co_solve_shared_discretization"] = True
-    return merged
+    from ghost_backend.twod.coating_retry import solve_with_retry
+    return solve_with_retry(both_channels, progress_callback)
 
 
 _CERTIFYING = ScopedValue('ghost_2d_certifying', default=False)
@@ -4070,6 +4092,12 @@ _CERTIFYING = ScopedValue('ghost_2d_certifying', default=False)
 
 @_CERTIFYING.override(True)
 def _run_certified_2d_pair(*args, **kwargs):
+    from ghost_backend.twod.coating_retry import solve_with_retry
+    return solve_with_retry(lambda: _run_certified_2d_strategy(*args, **kwargs),
+                            kwargs.get('progress_callback', args[4] if len(args) > 4 else None))
+
+
+def _run_certified_2d_strategy(*args, **kwargs):
     from ghost_backend.execution.options import execution_scope
     if option('mesh_strategy', 'global') == 'adaptive':
         from ghost_backend.twod.adaptivity import run_certified

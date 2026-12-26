@@ -1,14 +1,19 @@
 """GUI selection handling and rendering for computed ISAR images."""
 from __future__ import annotations
 
+import weakref
+
 import numpy as np
 from . import common
 from . import isar_mode as computation
+from GRIM_Backend.datasets.periodic_azimuth import separation
 from GRIM_Backend.isar.geometry import (
-    angular_bands, angular_sublooks, image_extent, draw_image, attach_block_peak_probe,
+    aperture_bands, aperture_indices, angular_sublooks, shown_extent, draw_image, attach_block_peak_probe,
     image_axis_labels,
 )
 from GRIM_Backend.isar.quality import reconstruction_advisories
+from GRIM_Backend.plotting.low_plots import colorbar_gap, need_height, panel_title
+from GRIM_Backend.plotting.spaced_ticks import space_ticks
 
 
 
@@ -144,6 +149,8 @@ def _prepare(self, dataset, selection, reference, options, *, composite=False) -
         self.status.showMessage("Select one or more azimuths/aspects to plot.")
         return
 
+    azimuth_degrees = computation._angle_values_to_degrees(dataset, "azimuth", dataset.azimuths)
+
     # Optional aperture window (the scrub workflow): keep only selected
     # azimuths within ±width/2 of the center look angle, with 0/360 wrap.
     ap_widget = getattr(self, "chk_isar_aperture", None)
@@ -154,14 +161,9 @@ def _prepare(self, dataset, selection, reference, options, *, composite=False) -
         if not np.isfinite(ap_center) or not np.isfinite(ap_width) or ap_width <= 0.0:
             self.status.showMessage("ISAR aperture: center/width must be finite and width positive.")
             return
-        az_arr = computation._angle_values_to_degrees(
-            dataset,
-            "azimuth",
-            np.asarray(dataset.azimuths, dtype=float)[az_indices],
-        )
-        dist = np.abs(np.mod(az_arr - ap_center + 180.0, 360.0) - 180.0)
-        keep = dist <= ap_width / 2.0 + 1e-9
-        az_indices = [i for i, k in zip(az_indices, keep) if k]
+        keep = np.abs(separation(azimuth_degrees[az_indices], ap_center)) <= ap_width / 2.0 + 1e-9
+        az_indices = aperture_indices(
+            [i for i, k in zip(az_indices, keep) if k], azimuth_degrees, ap_center)
         az_center_deg = ap_center
         if len(az_indices) < 2:
             self.status.showMessage(
@@ -246,10 +248,10 @@ def _prepare(self, dataset, selection, reference, options, *, composite=False) -
         # Explicit resample collapses the multi-band view into a single image —
         # and circular aperture mode must keep a 0°/360° crossing coherent.
         bands: list[list[int]] = [az_indices] if len(az_indices) >= 2 else []
+        band_centers = [az_center_deg] * len(bands)
     else:
         try:
-            bands = angular_bands(az_indices, computation._angle_values_to_degrees(
-                dataset, "azimuth", dataset.azimuths))
+            bands, band_centers = aperture_bands(az_indices, azimuth_degrees)
         except ValueError as exc:
             self.status.showMessage(f"ISAR selection: {exc}")
             return
@@ -303,14 +305,10 @@ def _prepare(self, dataset, selection, reference, options, *, composite=False) -
     estimated_resident = 0
     estimated_peak = 0
     total_display_cells = 0
-    for band in bands:
-        band_degrees = computation._angle_values_to_degrees(
-            dataset,
-            "azimuth",
-            np.asarray(dataset.azimuths, dtype=float)[band],
-        )
-        if az_center_deg is not None:
-            band_degrees = computation._unwrap_degrees(band_degrees, az_center_deg)
+    for band, band_center in zip(bands, band_centers):
+        band_degrees = azimuth_degrees[band]
+        if band_center is not None:
+            band_degrees = computation._unwrap_degrees(band_degrees, band_center)
         band_span = float(np.max(band_degrees) - np.min(band_degrees))
         if use_composite(band_span):
             try:
@@ -320,7 +318,7 @@ def _prepare(self, dataset, selection, reference, options, *, composite=False) -
                 return
             sublook_count = max(map(len, looks))
             from GRIM_Backend.isar.source_frame import processing_params
-            processing = processing_params(dict(dataset=dataset, az_center_deg=az_center_deg))
+            processing = processing_params(dict(dataset=dataset, az_center_deg=band_center))
             grid_plan = computation._composite_geometry(processing['dataset'], band, freq_hz, unit_scale,
                 recon="accurate" if recon in {"auto", "backprojection"} else recon,
                 elevation_deg=elevation_deg, az_center_deg=processing.get('az_center_deg'),
@@ -340,7 +338,7 @@ def _prepare(self, dataset, selection, reference, options, *, composite=False) -
                 with computation.compute_memory_policy(options["memory_limit_bytes"],
                         allow_exceed=options.get("memory_allow_exceed", False)):
                     axes = geometry(band_degrees, freq_hz, elevation_deg,
-                        options.get("scene_half_extent_m"), az_center_deg)[4]
+                        options.get("scene_half_extent_m"), band_center)[4]
             except ValueError as exc:
                 self.status.showMessage(f"ISAR planning: {exc}")
                 return
@@ -400,6 +398,7 @@ def _prepare(self, dataset, selection, reference, options, *, composite=False) -
         "unit_name": unit_name,
         "az_target_deg": az_target_deg,
         "az_center_deg": az_center_deg,
+        "band_centers": band_centers,
         "window_name": str(self.combo_isar_window.currentText()),
         "recon": recon,
         "flip_x": flip_x,
@@ -410,12 +409,12 @@ def _prepare(self, dataset, selection, reference, options, *, composite=False) -
     # Validate geometry and sampling before starting the worker. Wide coherent
     # selections resolve to backprojection in the shared planner.
     try:
-        for band in bands:
-            az = computation._angle_values_to_degrees(dataset, "azimuth", dataset.azimuths[band])
-            if az_center_deg is not None:
-                az = computation._unwrap_degrees(az, az_center_deg)
+        for band, band_center in zip(bands, band_centers):
+            az = azimuth_degrees[band]
+            if band_center is not None:
+                az = computation._unwrap_degrees(az, band_center)
             computation.plan_isar(az, freq_hz, elevation_degrees=elevation_deg,
-                scene_half_extent_m=options.get("scene_half_extent_m"), reconstruction=recon, mode=image_mode, look_center_degrees=az_center_deg)
+                scene_half_extent_m=options.get("scene_half_extent_m"), reconstruction=recon, mode=image_mode, look_center_degrees=band_center)
     except ValueError as exc:
         self.status.showMessage(f"ISAR planning: {exc}")
         return
@@ -428,6 +427,36 @@ def _prepare(self, dataset, selection, reference, options, *, composite=False) -
     params["_estimated_retained"] = estimated_resident
     params["_display_cells"] = total_display_cells
     return params
+
+def _panel_values(values) -> str:
+    """One number if it holds for every panel, otherwise one per panel or their span."""
+    texts = [f"{value:.3g}" for value in values]
+    if len(set(texts)) == 1:
+        return texts[0]
+    return " / ".join(texts) if len(texts) <= 4 else f"{min(values):.3g} to {max(values):.3g}"
+
+
+def _set_color_boxes(self, low, high) -> None:
+    """Show color limits without drawing the plot again."""
+    for spin, value in ((self.spin_plot_zmin, low), (self.spin_plot_zmax, high)):
+        blocked = spin.blockSignals(True)
+        spin.setValue(value)
+        spin.blockSignals(blocked)
+
+
+def set_own_limits_aside(self) -> None:
+    """Azimuth vs. Downrange shares the color boxes: make them automatic if an ISAR image fitted them."""
+    if (self.spin_plot_zmin.value(), self.spin_plot_zmax.value()) == getattr(self, "_isar_last_autofit_limits", None):
+        _set_color_boxes(self, 0.0, 0.0)
+        self._isar_limits_aside = True
+
+
+def _take_own_limits_back(self) -> None:
+    """The next ISAR image goes on with its limits, unless the user set others meanwhile."""
+    if getattr(self, "_isar_limits_aside", False) and self.spin_plot_zmin.value() >= self.spin_plot_zmax.value():
+        _set_color_boxes(self, *self._isar_last_autofit_limits)
+    self._isar_limits_aside = False
+
 
 def display_results(self, params: dict, band_results: list, elapsed: float) -> None:
     """GUI-thread half two: draw the computed band images. Runs from the
@@ -482,11 +511,15 @@ def display_results(self, params: dict, band_results: list, elapsed: float) -> N
             extra.remove()
         self.plot_axes = active_axes
         self.plot_ax = active_axes[0]
+        need_height(self.plot_figure, active_axes, 170)
+        if multi_selection:  # Their titles are wider than most images.
+            self.plot_figure.get_layout_engine().set(w_pad=0.18)
     self.plot_figure.set_facecolor(self._current_plot_bg())
     for ax in active_axes:
         self._style_axes(ax)
 
     cmap = self._effective_colormap()
+    _take_own_limits_back(self)
     zmin = self.spin_plot_zmin.value()
     zmax = self.spin_plot_zmax.value()
     use_clamp = zmin < zmax
@@ -512,7 +545,7 @@ def display_results(self, params: dict, band_results: list, elapsed: float) -> N
     for band_index, (ax, br) in enumerate(zip(active_axes, band_results)):
         panel_params = br.get("_panel_params", params)
         panel_band_index = br.get("_panel_band_index", band_index)
-        x_min, x_max, y_min, y_max = image_extent(br)
+        x_min, x_max, y_min, y_max = shown_extent(br)
         # imshow on a uniform grid is several times faster than pcolormesh
         # for big arrays (1601-frequency datasets feel laggy with pcolormesh).
         from GRIM_Backend.plotting.adaptive_image import draw_adaptive_image
@@ -536,6 +569,8 @@ def display_results(self, params: dict, band_results: list, elapsed: float) -> N
             captured = {key: value for key, value in panel_params.items()
                         if not key.startswith('_') and key not in ('figure_token', 'cancel_check', 'progress')}
             captured['bands'] = [list(panel_params['bands'][panel_band_index])]
+            if panel_params.get('band_centers'):
+                captured['band_centers'] = [panel_params['band_centers'][panel_band_index]]
             name = f"{'Composite' if br.get('composite') else 'ISAR'} {br['az_values'][0]:g}°–{br['az_values'][-1]:g}°"
             mesh._grim_mask_source = MaskImageRequest(name, captured,
                 source_digest=br.get('source_selection_digest'),
@@ -557,10 +592,23 @@ def display_results(self, params: dict, band_results: list, elapsed: float) -> N
             title = f"{float(br['az_values'][0]):g}°–{float(br['az_values'][-1]):g}°"
             if multi_selection:
                 panel_dataset = panel_params['dataset']
-                title = (f"{panel_params.get('source_dataset_name', 'Dataset')} | "
-                         f"{panel_dataset.polarizations[panel_params['pol_idx']]} | "
-                         f"{common.angular_axis_name(panel_dataset, 'elevation')} {panel_params['elevation_deg']:g}°\n" + title)
+                ax._grim_panel_name = panel_params.get("source_dataset_name", "Dataset")
+                title = panel_title(ax._grim_panel_name, (
+                    str(panel_dataset.polarizations[panel_params['pol_idx']]),
+                    f"{common.angular_axis_name(panel_dataset, 'elevation')} {panel_params['elevation_deg']:g}°",
+                    title))
             ax.set_title(title, color=self._current_plot_text())
+
+    # Each panel opens at what its own samples support, and Fit returns to that
+    # view. Panels that differ by a pixel or so share the widest limits.
+    own_limits = np.array([shown_extent(br) for br in band_results], dtype=float).reshape(n_bands, 2, 2)
+    widest = np.array([[overall_x_min, overall_x_max], [overall_y_min, overall_y_max]])
+    alike = np.all(np.abs(own_limits - widest) <= 0.02 * np.ptp(widest, axis=1)[:, None], axis=(0, 2))
+    own_limits[:, alike] = widest[alike]
+    for ax, limits in zip(active_axes, own_limits):
+        ax._grim_data_limits = tuple(map(float, limits.ravel()))
+        ax.margins(0.0)
+        space_ticks(ax)
 
     elev_value = float(params["elevation_deg"])
     elev_name = common.angular_axis_name(dataset, "elevation")
@@ -601,7 +649,7 @@ def display_results(self, params: dict, band_results: list, elapsed: float) -> N
     if self.chk_colorbar.isChecked() and last_mesh is not None:
         if shared_scale:
             self.plot_colorbars = [
-                self.plot_figure.colorbar(last_mesh, ax=active_axes)
+                self.plot_figure.colorbar(last_mesh, ax=active_axes, **colorbar_gap(active_axes))
             ]
         else:
             self.plot_colorbars = [
@@ -635,11 +683,13 @@ def display_results(self, params: dict, band_results: list, elapsed: float) -> N
     self.spin_plot_ymin.blockSignals(False)
     self.spin_plot_ymax.blockSignals(False)
 
-    # Auto-fit the color spinboxes on the first render of a dataset/scale
-    # combination. Re-running this on every render — which the per-keystroke
-    # `valueChanged` signal triggers — would clobber the user's typing
-    # whenever zmin transiently exceeds zmax mid-keystroke.
-    state_key = (tuple(id(r["dataset"]) for r in params.get("panel_requests", [params])), self._plot_scale_is_linear())
+    # Auto-fit the color spinboxes on the first render of a dataset/plot/scale
+    # combination, unless they hold limits that the user set. Re-running this
+    # on every render — which the per-keystroke `valueChanged` signal triggers
+    # — would clobber the user's typing whenever zmin transiently exceeds zmax
+    # mid-keystroke.
+    state_key = (tuple(weakref.ref(r["dataset"]) for r in params.get("panel_requests", [params])),
+                 params.get("plot_mode"), self._plot_scale_is_linear())
     last_state = getattr(self, "_isar_last_autofit_state", None)
     autofit_limits = None
     if state_key != last_state:
@@ -649,15 +699,13 @@ def display_results(self, params: dict, band_results: list, elapsed: float) -> N
             cur_zmax = self.spin_plot_zmax.value()
             clamp_active = cur_zmin < cur_zmax
             clamp_dead = clamp_active and (cur_zmax < img_min or cur_zmin > img_max)
-            if not clamp_active or clamp_dead:
+            own_fit = (cur_zmin, cur_zmax) == getattr(self, "_isar_last_autofit_limits", None)
+            if not clamp_active or clamp_dead or own_fit:
                 display_floor = img_max - 60.0 if not self._plot_scale_is_linear() else img_min
-                self.spin_plot_zmin.blockSignals(True)
-                self.spin_plot_zmax.blockSignals(True)
-                self.spin_plot_zmin.setValue(display_floor)
-                self.spin_plot_zmax.setValue(img_max)
-                self.spin_plot_zmin.blockSignals(False)
-                self.spin_plot_zmax.blockSignals(False)
+                _set_color_boxes(self, display_floor, img_max)
                 autofit_limits = (display_floor, img_max)
+                # As the spinboxes round them.
+                self._isar_last_autofit_limits = (self.spin_plot_zmin.value(), self.spin_plot_zmax.value())
         self._isar_last_autofit_state = state_key
 
     # Signals are blocked to avoid recursive rendering, so apply a new first-
@@ -760,16 +808,18 @@ def display_results(self, params: dict, band_results: list, elapsed: float) -> N
             "peak-preserving display decimation applied; narrow the aperture/band "
             "for full display resolution"
         )
-    if band_results:
-        sampling = band_results[0].get("sampling", {})
-        if sampling:
-            extent_label = "conservative sampling bounds" if "backprojection" in resolved else "unambiguous"
-            notes.append(
-                f"nominal resolution Δx≈{sampling['cross_resolution']:.3g} {unit_name}, "
-                f"Δr≈{sampling['range_resolution']:.3g} {unit_name}; "
-                f"{extent_label} |x|≤{sampling['cross_half_extent']:.3g}, "
-                f"|r|≤{sampling['range_half_extent']:.3g} {unit_name}"
-            )
+    samplings = [br["sampling"] for br in band_results if br.get("sampling")]
+    if samplings:
+        extent_label = "conservative sampling bounds" if "backprojection" in resolved else "unambiguous"
+        values = {key: _panel_values([sampling[key] for sampling in samplings]) for key in (
+            "cross_resolution", "range_resolution", "cross_half_extent", "range_half_extent")}
+        notes.append(
+            f"nominal resolution Δx≈{values['cross_resolution']} {unit_name}, "
+            f"Δr≈{values['range_resolution']} {unit_name}; "
+            f"{extent_label} |x|≤{values['cross_half_extent']}, "
+            f"|r|≤{values['range_half_extent']} {unit_name}"
+            + (" (in panel order)" if any("/" in value for value in values.values()) else "")
+        )
     # Keep these at the front of the status so they are visible on small windows.
     advisories = reconstruction_advisories(band_results)
     if hasattr(self.status, 'setToolTip'):

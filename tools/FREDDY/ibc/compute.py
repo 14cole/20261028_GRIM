@@ -5,6 +5,7 @@ import cmath
 import math
 from dataclasses import dataclass, field
 from itertools import product
+from .particle_shape import SPHERES, ParticleShape, bruggeman, maxwell_garnett
 from .sweep_admission import (
     SWEEP_RELATIVE_TOLERANCE,
     sweep_count,
@@ -125,8 +126,10 @@ class InverseCandidate:
 # treats components 2..N as spherical inclusions dilute in component 1 (the
 # host/binder) and is the right model for low-to-moderate filler loading;
 # Bruggeman is the symmetric self-consistent effective medium and stays
-# sensible at high loading where no component is clearly "the host". All rules
-# are applied to eps and mu independently.
+# sensible at high loading where no component is clearly "the host". Both take
+# flakes and fibers through ibc.particle_shape. Each rule
+# is applied to eps and mu independently, except Wiener series: a wave with E
+# normal to the laminae has H in their plane, so mu takes the parallel mean.
 MIX_RULE_LINEAR = "linear"
 MIX_RULE_HARMONIC = "harmonic"
 MIX_RULE_LOG = "log"
@@ -152,9 +155,10 @@ MIX_RULE_LABELS = {
 
 MIX_RULE_DESCRIPTIONS = {
     MIX_RULE_BRUGGEMAN: (
-        "Symmetric self-consistent spherical-particle model. Use when no "
-        "component is clearly a continuous host. Assumes electrically small, "
-        "statistically isotropic constituents and does not model percolation."
+        "Symmetric self-consistent particle model. Use when no component is "
+        "clearly a continuous host. Each material can be spheres, flakes, or "
+        "fibers in random orientation. Assumes electrically small particles; "
+        "near percolation the result is only qualitative."
     ),
     MIX_RULE_LOOYENGA: (
         "Cubic-root empirical law often used for random powders and porous or "
@@ -168,8 +172,9 @@ MIX_RULE_DESCRIPTIONS = {
     ),
     MIX_RULE_MG: (
         "Material 1 is the continuous host; every later material is a dilute "
-        "population of electrically small spherical inclusions. Reliability "
-        "falls as loading, contrast, interaction, or percolation increases."
+        "population of electrically small spheres, flakes, or fibers, "
+        "randomly oriented or lying in the layer plane. Reliability falls as "
+        "loading, contrast, interaction, or percolation increases."
     ),
     MIX_RULE_LINEAR: (
         "Arithmetic Wiener expression; exact for ideal laminae with the applied "
@@ -178,10 +183,12 @@ MIX_RULE_DESCRIPTIONS = {
         "do not have a simple upper/lower ordering."
     ),
     MIX_RULE_HARMONIC: (
-        "Harmonic Wiener expression; exact for ideal laminae with the applied "
-        "field normal to the layers. It is the classical lower bound for "
-        "positive-real quasistatic scalar properties, but complex lossy values "
-        "do not have a simple upper/lower ordering."
+        "Exact for ideal laminae with the electric field normal to the layers: "
+        "harmonic mean for permittivity. The magnetic field of that wave lies "
+        "in the layers, so permeability uses the arithmetic mean. The harmonic "
+        "mean is the classical lower bound for positive-real quasistatic scalar "
+        "properties, but complex lossy values do not have a simple upper/lower "
+        "ordering."
     ),
 }
 
@@ -190,6 +197,7 @@ MIX_RULE_DESCRIPTIONS = {
 class MixComponent:
     table: MaterialTable
     parts: float
+    shape: ParticleShape = SPHERES
 
 
 @dataclass
@@ -356,11 +364,32 @@ def project_bounded_fractions(
     return result
 
 
-def mix_model_advisories(rule: str, fractions: list[float]) -> list[str]:
+def shaped_components(
+    rule: str, fractions: list[float], shapes: list[ParticleShape] | None
+) -> list[tuple[int, ParticleShape]]:
+    """Non-spherical materials that a rule uses: ``(component index, shape)``.
+
+    Empty for the rules without particles. The Maxwell-Garnett host is
+    continuous, so its shape does not count.
+    """
+    model = normalize_mix_rule(rule)
+    if shapes is None or model not in {MIX_RULE_MG, MIX_RULE_BRUGGEMAN}:
+        return []
+    first = 1 if model == MIX_RULE_MG else 0
+    return [
+        (i, shape) for i, (fraction, shape) in enumerate(zip(fractions, shapes))
+        if i >= first and fraction > 0 and not shape.spherical
+    ]
+
+
+def mix_model_advisories(
+    rule: str, fractions: list[float], shapes: list[ParticleShape] | None = None
+) -> list[str]:
     """Return morphology/applicability cautions for a computed recipe."""
     normalized = parts_to_fractions(fractions)
     model = normalize_mix_rule(rule)
     notes: list[str] = []
+    shaped = shaped_components(model, normalized, shapes)
     if model == MIX_RULE_MG:
         inclusion_fraction = sum(normalized[1:])
         if normalized[0] <= 0:
@@ -374,9 +403,30 @@ def mix_model_advisories(rule: str, fractions: list[float]) -> list[str]:
     if model in {MIX_RULE_MG, MIX_RULE_BRUGGEMAN}:
         notes.append(
             "Particle models assume inclusions are electrically small, "
-            "approximately spherical, isotropically distributed, and below "
-            "strong interaction/percolation regimes."
+            + ("spheroidal" if shaped else "approximately spherical")
+            + ", evenly distributed, and below strong "
+            "interaction/percolation regimes."
         )
+        for i, shape in shaped:
+            limit = shape.overlap_fraction
+            if limit is not None and normalized[i] > limit:
+                notes.append(
+                    f"Material {i + 1}: randomly oriented {shape.label().split(',')[0]} "
+                    f"start to overlap above about {100 * limit:.3g} vol%; this "
+                    f"recipe has {100 * normalized[i]:.3g} vol%, so contacts and "
+                    "clusters can dominate."
+                )
+        if shaped:
+            notes.append(
+                "Enter the particles' own ε and μ, not values measured on a "
+                "filled composite. Conducting particles must be thinner than "
+                "about a skin depth."
+            )
+        if any(shape.in_plane for _i, shape in shaped):
+            notes.append(
+                "Particles in the layer plane make the layer directional. These "
+                "are its in-plane properties, valid at normal incidence only."
+            )
     elif model in {MIX_RULE_LINEAR, MIX_RULE_HARMONIC}:
         notes.append(
             "This is an exact laminate-orientation result, not a generic random-"
@@ -388,6 +438,12 @@ def mix_model_advisories(rule: str, fractions: list[float]) -> list[str]:
         notes.append(
             "This empirical law requires calibration or comparison with "
             "measurements for the actual material system and process."
+        )
+    if (model not in {MIX_RULE_MG, MIX_RULE_BRUGGEMAN}
+            and shapes is not None and any(not s.spherical for s in shapes)):
+        notes.append(
+            "This rule ignores the particle shapes entered; use "
+            "Maxwell-Garnett or Bruggeman for flakes and fibers."
         )
     return notes
 
@@ -853,14 +909,18 @@ def combine_mix(
     mu_cols: list[list[complex]],
     fractions: list[float],
     rule: str,
+    shapes: list[ParticleShape] | None = None,
 ) -> MaterialTable:
     """Combine pre-interpolated component columns into one material. Splitting
     this from interpolation lets a Monte-Carlo search interpolate once and
-    re-combine cheaply for every sampled ratio."""
+    re-combine cheaply for every sampled ratio. ``shapes`` applies to the
+    particle rules only; ``None`` means spheres."""
     if not grid_ghz or not eps_cols or len(eps_cols) != len(mu_cols):
         raise ValueError("Mixing requires a non-empty grid and matching components.")
     if len(fractions) != len(eps_cols):
         raise ValueError("Mix fractions must match the number of components.")
+    if shapes is not None and len(shapes) != len(eps_cols):
+        raise ValueError("Particle shapes must match the number of components.")
     fractions = parts_to_fractions(fractions)
     for label, cols in (("epsilon", eps_cols), ("mu", mu_cols)):
         if any(len(col) != len(grid_ghz) for col in cols):
@@ -873,8 +933,14 @@ def combine_mix(
         raise ValueError(
             "Maxwell-Garnett requires material 1 to have a non-zero continuous host fraction."
         )
-    eps_out = _combine_columns(eps_cols, fractions, rule_norm)
-    mu_out = _combine_columns(mu_cols, fractions, rule_norm)
+    if shaped_components(rule_norm, fractions, shapes):
+        mix = maxwell_garnett if rule_norm == MIX_RULE_MG else bruggeman
+        eps_out = mix(eps_cols, fractions, shapes).tolist()
+        mu_out = mix(mu_cols, fractions, shapes).tolist()
+    else:
+        mu_rule = MIX_RULE_LINEAR if rule_norm == MIX_RULE_HARMONIC else rule_norm
+        eps_out = _combine_columns(eps_cols, fractions, rule_norm)
+        mu_out = _combine_columns(mu_cols, fractions, mu_rule)
     for value in eps_out:
         _validate_effective_value(value, "Mixed epsilon")
     for value in mu_out:
@@ -897,7 +963,9 @@ def mix_material_tables(
     fractions = parts_to_fractions([c.parts for c in components])
     grid = list(grid_ghz) if grid_ghz is not None else mix_overlap_grid(components)
     eps_cols, mu_cols = interp_components_on_grid(components, grid)
-    return combine_mix(grid, eps_cols, mu_cols, fractions, rule)
+    return combine_mix(
+        grid, eps_cols, mu_cols, fractions, rule, [c.shape for c in components]
+    )
 
 
 def property_match_error_curve(
@@ -1163,6 +1231,38 @@ def validate_anisotropic_oblique_model(
         )
 
 
+# In-plane |mu - 1| accepted as nonmagnetic. Covers ordinary measurement noise.
+NONMAGNETIC_MU_TOL = 0.02
+
+
+def validate_directional_permeability(
+    layers: list[LoadedLayer], theta_deg: float, wave_pol: str, f_ghz: list[float]
+) -> None:
+    """Refuse oblique TE when a magnetic directional layer omits mu_z.
+
+    TE has ``kz^2 = k0^2 eps_y mu_x - kx^2 mu_x/mu_z``: the dual of the missing
+    ``eps_z`` for TM. Nonmagnetic layers have mu_z = 1 and remain exact. Both
+    measured axes are checked, only at the requested frequencies.
+    """
+    if str(wave_pol).strip().lower() != "te" or abs(float(theta_deg)) <= 1e-12:
+        return
+    for index, layer in enumerate(layers, start=1):
+        if layer.is_sheet or not layer.anisotropic:
+            continue
+        for table in (layer.table_0deg, layer.table_90deg):
+            if isinstance(table, ConstantMaterial):
+                mu_values = [table.mu_r]
+            else:
+                mu_values = interp_complex_many(f_ghz, table.freq_ghz, table.mu_r)
+            if any(abs(mu - 1.0) > NONMAGNETIC_MU_TOL for mu in mu_values):
+                raise ValueError(
+                    f"Layer {index}: oblique TE is not supported for magnetic "
+                    "directional layers because out-of-plane permeability is "
+                    "unknown. Use normal incidence, a nonmagnetic directional "
+                    "material, or an isotropic layer."
+                )
+
+
 def build_uncertainty_scales(cfg: UncertaintyConfig) -> list[tuple[float, float, float]]:
     if not cfg.enabled:
         return [(1.0, 1.0, 1.0)]
@@ -1334,6 +1434,7 @@ def prepare_layer_wave_terms_many(
     if wave_pol not in {"te", "tm"}:
         raise ValueError(f"Unsupported wave polarization: {wave_pol}")
     validate_anisotropic_oblique_model(layers, theta_deg, wave_pol)
+    validate_directional_permeability(layers, theta_deg, wave_pol, f_ghz)
     if prepared_properties is not None and len(prepared_properties) != len(layers):
         raise ValueError("Prepared material properties do not match the layer stack.")
 
@@ -1838,15 +1939,25 @@ def align_phase_degrees(value_deg: float, reference_deg: float) -> float:
     return reference + delta
 
 
+# Absorption is 1 - |Gamma|^2 - T, so a lossless stack leaves only rounding.
+# Near-grazing incidence amplifies it to about 1e-11; a real power imbalance is
+# far larger. Gain media are already rejected when materials are loaded.
+POWER_BALANCE_TOL = 1e-9
+
+
+def _power_balance_error(x: float) -> ValueError:
+    return ValueError(
+        f"Computed absorption fraction {x:g} is outside [0, 1] by more than "
+        f"rounding ({POWER_BALANCE_TOL:g}). Reflected, transmitted and absorbed "
+        "power do not balance for this stack."
+    )
+
+
 def _db_from_power(x: float) -> float:
     if not math.isfinite(x):
         raise ValueError("Power fraction is non-finite.")
-    tolerance = 256.0 * math.ulp(1.0)
-    if x < -tolerance or x > 1.0 + tolerance:
-        raise ValueError(
-            f"Computed absorption fraction {x:g} is outside [0, 1]. "
-            "Check material passivity and numerical conditioning."
-        )
+    if x < -POWER_BALANCE_TOL or x > 1.0 + POWER_BALANCE_TOL:
+        raise _power_balance_error(x)
     x = min(1.0, max(0.0, x))
     return 10.0 * math.log10(max(x, 1e-15))
 
@@ -1855,13 +1966,9 @@ def _db_from_power_many(x: "np.ndarray") -> "np.ndarray":
     values = np.asarray(x, dtype=float)
     if not np.all(np.isfinite(values)):
         raise ValueError("Power fraction contains non-finite values.")
-    tolerance = 256.0 * np.finfo(float).eps
-    if np.any(values < -tolerance) or np.any(values > 1.0 + tolerance):
-        bad = values[(values < -tolerance) | (values > 1.0 + tolerance)][0]
-        raise ValueError(
-            f"Computed absorption fraction {float(bad):g} is outside [0, 1]. "
-            "Check material passivity and numerical conditioning."
-        )
+    bad = values[(values < -POWER_BALANCE_TOL) | (values > 1.0 + POWER_BALANCE_TOL)]
+    if bad.size:
+        raise _power_balance_error(float(bad[0]))
     values = np.clip(values, 0.0, 1.0)
     return 10.0 * np.log10(np.maximum(values, 1e-15))
 
@@ -2136,6 +2243,7 @@ def compute_angle_metrics(
     f_ghz = _validate_frequency_ghz(f_ghz)
     theta_deg = validate_incidence_angle(theta_deg)
     validate_anisotropic_oblique_model(layers, theta_deg, wave_pol)
+    validate_directional_permeability(layers, theta_deg, wave_pol, [f_ghz])
     z0 = ambient_wave_impedance(theta_deg, wave_pol)
 
     # Metal-backed reflection.

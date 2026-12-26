@@ -17,7 +17,9 @@ from GRIM_Backend.datasets.constants import (
     _ACQUISITION_METADATA_FAMILIES,
     _ANGLE_UNITS,
     _FREQUENCY_UNITS,
+    COMING_FROM_DIRECTION_CONVENTION,
 )
+from GRIM_Backend.datasets.cross_pol import common_channels
 
 
 ADVISORY_METADATA_KEYS = frozenset({
@@ -780,11 +782,15 @@ class GridMetadataMixin:
         *,
         coherent=False,
         coherent_metadata_attested=False,
+        channels_by_name=False,
         _scan_phase_samples=True,
     ):
         """Validate another grid for element-wise operations.
 
-        Use before coherent/incoherent add/subtract operations.
+        Use before coherent/incoherent add/subtract operations. Coherent
+        operations and those with ``channels_by_name`` need only one channel
+        in common; they have to read their inputs through ``matched_inputs``
+        or ``power_inputs``.
 
         Args:
             other: Another RcsGrid instance.
@@ -796,15 +802,15 @@ class GridMetadataMixin:
         from GRIM_Backend.datasets.grid import RcsGrid
         if not isinstance(other, RcsGrid):
             raise TypeError("other must be an RcsGrid")
-        if self.power.shape != other.power.shape:
-            raise ValueError(f"rcs shape {other.power.shape} != {self.power.shape}")
         if not np.array_equal(self.azimuths, other.azimuths):
             raise ValueError("azimuth axis mismatch")
         if not np.array_equal(self.elevations, other.elevations):
             raise ValueError("elevation axis mismatch")
         if not np.array_equal(self.frequencies, other.frequencies):
             raise ValueError("frequency axis mismatch")
-        if not np.array_equal(self.polarizations, other.polarizations):
+        if coherent or channels_by_name:
+            common_channels((self, other))  # refuses inputs without one
+        elif not np.array_equal(self.polarizations, other.polarizations):
             raise ValueError("polarization axis mismatch")
         self._assert_physical_metadata_compatible(other)
         if coherent:
@@ -879,6 +885,50 @@ class GridMetadataMixin:
     })
 
     _RAW_AMPLITUDE_EXTRA_KEYS = ("rcs_amp_real", "rcs_amp_imag")
+
+    @staticmethod
+    def _shared_phase_center_translation(grids):
+        """The Phase Center record that holds for a result built from ``grids``.
+
+        The record defines the body axes, so every grid must have one with the
+        same angle definition, or declare the vehicle frame itself; otherwise
+        the result is ``None``. So do two different time conventions, but one
+        that a grid leaves out, as a CSV file may, contradicts nothing.
+        Offsets that differ are left out.
+        """
+        from GRIM_Backend.datasets.phase_conventions import declared_time_sign
+        from GRIM_Backend.isar.source_frame import VEHICLE_FRAME, source_frame
+        records, directions, time_signs = [], set(), set()
+        for grid in grids:
+            try:
+                record = json.loads(str(np.asarray(
+                    grid.extra["phase_center_translation_json"]).reshape(()).item()))
+            except (KeyError, TypeError, ValueError):
+                record = None
+            if isinstance(record, dict) and record.get("direction_convention"):
+                directions.add(record["direction_convention"])
+            elif source_frame(grid) == VEHICLE_FRAME:
+                record = {}
+                directions.add(COMING_FROM_DIRECTION_CONVENTION)
+            else:
+                return None
+            records.append(record)
+            try:
+                time_signs.add(declared_time_sign(grid))
+            except ValueError:
+                return None
+            time_signs.add(canonical_time_convention(record.get("time_convention")))
+        if not any(records) or len(directions) > 1 or len(time_signs - {None, ""}) > 1:
+            return None
+        shared = dict(next(filter(None, records)))
+        for key in ("last_offset_m", "total_offset_m", "source_elevation_convention"):
+            if any(record.get(key) != shared.get(key) for record in records):
+                shared.pop(key, None)
+        time_convention = next(filter(None, (record.get("time_convention") for record in records)), None)
+        if time_convention:
+            shared["time_convention"] = time_convention
+        return json.dumps(shared, sort_keys=True)
+
     def _response_independent_extra(self):
         """Preserve ancillary models for transforms; drop response-bound claims.
 
@@ -927,6 +977,7 @@ class GridMetadataMixin:
         allowed.update(self._DERIVED_PROVENANCE_EXTRA_KEYS)
         if include_field_conventions:
             allowed.update(self._FIELD_CONVENTION_EXTRA_KEYS)
+            allowed.add("phase_center_translation_json")
         result = {}
         for key, value in self.extra.items():
             if key not in allowed and not str(key).startswith("sentri_"):
@@ -1125,7 +1176,28 @@ class GridMetadataMixin:
             self._invalidate_assembly_sampling_hash(extra, coordinate_change)
         if not preserve_angular_contract:
             extra.pop("assembly_angular_coordinate_contract", None)
+            self._forget_phase_center_offsets(extra)
+        if coordinate_change == "swap-elevation-azimuth":
+            # The swapped angles no longer turn about the body's Z axis.
+            extra.pop("phase_center_translation_json", None)
         return extra
+
+    @staticmethod
+    def _forget_phase_center_offsets(extra):
+        """Keep the angle definition of moved data whose angles were changed.
+
+        The recorded offsets belong to the axes before the change.
+        """
+        key = "phase_center_translation_json"
+        if key not in extra:
+            return
+        try:
+            record = json.loads(str(np.asarray(extra[key]).reshape(()).item()))
+            for name in ("last_offset_m", "total_offset_m"):
+                record.pop(name, None)
+            extra[key] = json.dumps(record, sort_keys=True)
+        except (TypeError, ValueError, AttributeError):
+            extra.pop(key)
 
     def _derived_response_extra(
         self,
@@ -1214,6 +1286,11 @@ class GridMetadataMixin:
 
 
                     extra.pop(key, None)
+            translation = self._shared_phase_center_translation(sources)
+            if translation is None:
+                extra.pop("phase_center_translation_json", None)
+            else:
+                extra["phase_center_translation_json"] = translation
             if "body_plus_features" in roles:
                 extra["assembly_response_role"] = "body_plus_features"
             elif source_roles and all(

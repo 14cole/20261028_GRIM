@@ -256,7 +256,8 @@ def _validate_medium(eps: complex, mu: complex, context: str) -> None:
             raise ValueError(
                 f"{context} {label} has gain-sign imaginary part "
                 f"{value.imag:g}. FREDDY and the RCS solvers use e^(+jωt), "
-                "so passive media require signed imaginary parts <= 0."
+                "so passive media require signed imaginary parts <= 0. If the data "
+                "list loss as positive values, use File Converter with Flip sign."
             )
 
 
@@ -537,9 +538,9 @@ def write_impedance_bundle(
         _validate_frequency_rows(
             uncertainty_frequencies, "Impedance uncertainty report"
         )
-        if uncertainty_frequencies != frequencies:
+        if not set(uncertainty_frequencies) <= set(frequencies):
             raise ValueError(
-                "Nominal and uncertainty impedance outputs must use the same frequency rows."
+                "Every uncertainty frequency must also be a row of the nominal impedance output."
             )
         for index, row in enumerate(uncertainty_rows, start=1):
             _, zr, zi, zr_min, zr_max, zi_min, zi_max = row

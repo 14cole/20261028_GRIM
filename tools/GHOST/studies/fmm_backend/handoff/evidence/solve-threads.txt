@@ -1,0 +1,5 @@
+Threads that called scipy.linalg.lu_solve during GHOST solves (main 9031e3af, 37 angles, both polarizations)
+kite 3.0 dense {'MainThread': 12}
+kite 3.0 compressed {'MainThread': 1776}
+airfoil 1.5 dense {'MainThread': 10}
+airfoil 1.5 compressed {'MainThread': 2028}

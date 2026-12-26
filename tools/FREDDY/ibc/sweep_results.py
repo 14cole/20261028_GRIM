@@ -28,6 +28,7 @@ VIEWS = {
     'Off Angle': ['Heatmap', 'Frequency curves', 'TE/TM comparison', 'Bandwidth', 'Band coverage', 'Tolerance envelope', 'At selected frequency', 'Power balance'],
 }
 MAP_VIEWS = ('Heatmap', 'TE/TM comparison', 'Coating error map')  # views with a color scale
+NOMINAL_VIEWS = ('Power balance', 'Resistance', 'Reactance')  # views that ignore the bound choice
 PALETTE = ['#479de0', '#eaa33e', '#49b88a', '#c278c9', '#e07070', '#a5a84d', '#9994ed']
 
 
@@ -77,17 +78,21 @@ class SweepResultsPanel(QWidget):
         explain.clicked.connect(lambda: host._show_guide('plots-analysis'))
         top.addWidget(explain)
         layout.addLayout(top)
+        self.notice = QLabel()
+        self.notice.setWordWrap(True)
+        self.notice.setTextInteractionFlags(Qt.TextSelectableByMouse)
+        layout.addWidget(self.notice)
         controls = QHBoxLayout()
         self.view = QComboBox()
         self.view.addItems(VIEWS[mode])
-        self.metric = QComboBox()
-        self.metric.addItems(METRICS)
+        self.quantity = QComboBox()
+        self.quantity.addItems(METRICS)
         self.bound = QComboBox()
         self.bound.addItems(['Nominal', 'Upper analyzed bound', 'Lower analyzed bound', 'Tolerance span'])
         self.bound.setToolTip('Controls maps, curves, and comparison-table values. Bandwidth charts show nominal and worst reflection together; span views use nominal reflection in the comparison table.')
         self.polarization = QComboBox()
         self.polarization.addItem('TE')
-        for label, widget in [('View', self.view), ('Metric', self.metric), ('', self.bound), ('Pol', self.polarization)]:
+        for label, widget in [('View', self.view), ('Metric', self.quantity), ('', self.bound), ('Pol', self.polarization)]:
             if label:
                 controls.addWidget(QLabel(label))
             controls.addWidget(widget)
@@ -185,7 +190,7 @@ class SweepResultsPanel(QWidget):
         self.table.itemSelectionChanged.connect(self.table_selected)
         self.table.itemChanged.connect(self.table_checked)
         self.selected_picker.currentIndexChanged.connect(self.picker_selected)
-        for box in (self.metric, self.bound, self.polarization):
+        for box in (self.quantity, self.bound, self.polarization):
             box.currentIndexChanged.connect(self.refresh)
         for box in (self.start, self.stop, self.target):
             box.valueChanged.connect(self.refresh)
@@ -202,7 +207,7 @@ class SweepResultsPanel(QWidget):
         self.selected = 0
         n = len(result.values)
         self.checked = set(np.linspace(0, n - 1, min(5, n), dtype=int).tolist())
-        blockers = [QSignalBlocker(w) for w in (self.view, self.metric, self.polarization, self.selected_picker, self.start, self.stop, self.frequency)]
+        blockers = [QSignalBlocker(w) for w in (self.view, self.quantity, self.polarization, self.selected_picker, self.start, self.stop, self.frequency)]
         self.view.setCurrentText(VIEWS[self.mode][0])
         self.selected_picker.clear()
         for index, value in enumerate(result.values):
@@ -215,9 +220,9 @@ class SweepResultsPanel(QWidget):
         keys = result.metrics[result.polarization]
         if self.mode == 'Impedance':
             keys = {key for key in keys if key.startswith('metal_') == (result.backing == 'pec')}
-        self.metric.clear()
-        self.metric.addItems([name for name, key in METRICS.items() if key in keys])
-        self.metric.setCurrentText('Air reflection (dB)' if result.backing == 'air' else 'PEC reflection (dB)')
+        self.quantity.clear()
+        self.quantity.addItems([name for name, key in METRICS.items() if key in keys])
+        self.quantity.setCurrentText('Air reflection (dB)' if result.backing == 'air' else 'PEC reflection (dB)')
         for box in (self.start, self.stop, self.frequency):
             box.setRange(result.frequencies[0], result.frequencies[-1])
         self.start.setValue(result.frequencies[0])
@@ -231,28 +236,39 @@ class SweepResultsPanel(QWidget):
         return 'Nominal stack' if self.mode == 'Impedance' else f'{r.values[index]:g} {r.axis_label.split("(")[-1].rstrip(")")}'
 
     def reflection_key(self):
-        key = METRICS.get(self.metric.currentText(), 'metal_loss_db')
+        key = METRICS.get(self.quantity.currentText(), 'metal_loss_db')
         return 'air_loss_db' if key.startswith(('air_', 'insertion_')) else 'metal_loss_db'
 
-    def grids(self, key=None, pol=None):
-        key = key or METRICS.get(self.metric.currentText(), 'metal_loss_db')
+    def bounded(self):
+        """The result that holds tolerance bounds: some rows may have none."""
+        return self.result.bounded or self.result
+
+    def shown(self):
+        """The rows that the current view and bound choice need."""
+        view = self.view.currentText()
+        needs_bounds = view == 'Tolerance envelope' or self.bound.currentIndex() and view not in NOMINAL_VIEWS
+        return self.bounded() if needs_bounds else self.result
+
+    def grids(self, key=None, pol=None, result=None):
+        key = key or METRICS.get(self.quantity.currentText(), 'metal_loss_db')
         pol = pol or self.polarization.currentText()
-        nominal = np.asarray(self.result.metrics[pol][key])
-        lower = self.result.lower.get(pol, {}).get(key, nominal)
-        upper = self.result.upper.get(pol, {}).get(key, nominal)
+        result = result or self.shown()
+        nominal = np.asarray(result.metrics[pol][key])
+        lower = result.lower.get(pol, {}).get(key, nominal)
+        upper = result.upper.get(pol, {}).get(key, nominal)
         return nominal, np.asarray(lower), np.asarray(upper)
 
     def has_bounds(self, key=None, pol=None, bound=3):
         if self.result is None: return False
-        key = key or METRICS.get(self.metric.currentText(), 'metal_loss_db')
+        key = key or METRICS.get(self.quantity.currentText(), 'metal_loss_db')
         pol = pol or self.polarization.currentText()
-        lower = key in self.result.lower.get(pol, {})
-        upper = key in self.result.upper.get(pol, {})
+        lower = key in self.bounded().lower.get(pol, {})
+        upper = key in self.bounded().upper.get(pol, {})
         return upper if bound == 1 else lower if bound == 2 else lower and upper
 
     def sync_bounds(self):
         view = self.view.currentText()
-        key = (METRICS.get(self.metric.currentText(), 'metal_loss_db') if view in
+        key = (METRICS.get(self.quantity.currentText(), 'metal_loss_db') if view in
                ('Heatmap', 'Frequency curves', 'At selected frequency', 'Power balance') else self.reflection_key())
         pols = ('TE', 'TM') if view == 'TE/TM comparison' else (self.polarization.currentText(),)
         choices = {index: all(self.has_bounds(key, p, index) for p in pols) for index in (1,2,3)}
@@ -279,11 +295,14 @@ class SweepResultsPanel(QWidget):
     def performance(self):
         key = (id(self.result), self.polarization.currentText(), self.reflection_key(), self.start.value(), self.stop.value(), self.target.value())
         if self._band_cache is None or self._band_cache[0] != key:
-            nominal, lower, upper = self.grids(self.reflection_key())
+            reflection = self.reflection_key()
             options = dict(low=self.start.value(), high=self.stop.value())
+            nominal = self.grids(reflection, result=self.result)[0]
             nom = band_metrics(self.result.frequencies, nominal, self.target.value(), **options)
-            worst = nom if upper is nominal else band_metrics(self.result.frequencies, upper, self.target.value(), **options)
-            best = nom if lower is nominal else band_metrics(self.result.frequencies, lower, self.target.value(), **options)
+            bounded = self.bounded()
+            _nominal, lower, upper = self.grids(reflection, result=bounded)
+            worst = band_metrics(bounded.frequencies, upper, self.target.value(), **options) if self.has_bounds(reflection, bound=1) else nom
+            best = band_metrics(bounded.frequencies, lower, self.target.value(), **options) if self.has_bounds(reflection, bound=2) else nom
             self._band_cache = key, nom, worst, best
         return self._band_cache[1:]
 
@@ -310,14 +329,15 @@ class SweepResultsPanel(QWidget):
         blocker = QSignalBlocker(self.table)
         self.table.setSortingEnabled(False)
         self.table.setRowCount(len(metrics))
-        nominal, lower, upper = self.grids(self.reflection_key())
+        chosen = self.bounded() if self.comparison_index() else self.result
+        nominal, lower, upper = self.grids(self.reflection_key(), result=chosen)
         grid = (nominal, upper, lower)[self.comparison_index()]
         for index, metric in enumerate(metrics):
             check = QTableWidgetItem()
             check.setFlags(Qt.ItemIsEnabled | Qt.ItemIsUserCheckable | Qt.ItemIsSelectable)
             check.setCheckState(Qt.Checked if index in self.checked else Qt.Unchecked)
             self.table.setItem(index, 0, check)
-            null_freq = self.result.frequencies[int(np.argmin(grid[:, index]))]
+            null_freq = chosen.frequencies[int(np.argmin(grid[:, index]))]
             values = [self.result.values[index], metric.widest_ghz, metric.coverage_pct, metric.worst_db, null_freq]
             for col, value in enumerate(values, 1):
                 item = NumericItem('—' if value is None else f'{value:.5g}')
@@ -378,9 +398,9 @@ class SweepResultsPanel(QWidget):
         if self.result is None or self.view.currentText().startswith('Coating') or self.host.job_is_running():
             return
         self.sync_bounds()
-        result = self.result
         key = self.reflection_key()
         index = self.comparison_index()
+        result = self.bounded() if index else self.result
         options = dict(reflection_key=key,
                        bound=('nominal', 'upper analyzed', 'lower analyzed')[index],
                        target=self.target.value(), low=self.start.value(), high=self.stop.value())
@@ -390,7 +410,7 @@ class SweepResultsPanel(QWidget):
             for pol in result.metrics:
                 if index and not self.has_bounds(key, pol, index):
                     raise ValueError(f'{pol} has no captured tolerance bounds. Select Nominal to export both polarizations.')
-                nominal, lower, upper = self.grids(key, pol)
+                nominal, lower, upper = self.grids(key, pol, result)
                 grid = (nominal, upper, lower)[index]
                 metrics = band_metrics(result.frequencies, grid, options['target'], low=options['low'], high=options['high'])
                 captured[pol] = (grid, metrics)
@@ -441,16 +461,19 @@ class SweepResultsPanel(QWidget):
         self.table_toggle.setText('Hide comparison table' if self.table_toggle.isChecked() else 'Show comparison table')
         self.color_scale.setVisible(view in MAP_VIEWS)
         self.color_scale.clear()  # a drawn map activates its own quantity
-        self.metric.setEnabled(not coating and view in ('Heatmap', 'Frequency curves', 'At selected frequency', 'Power balance'))
+        self.quantity.setEnabled(not coating and view in ('Heatmap', 'Frequency curves', 'At selected frequency', 'Power balance'))
         for control in (self.target, self.start, self.stop, self.selected_picker, self.table_toggle):
             control.setEnabled(not coating)
         self.polarization.setEnabled(not coating and view != 'TE/TM comparison')
         self.frequency.setEnabled(view in ('Heatmap', 'At selected frequency', 'TE/TM comparison'))
-        self.bound.setEnabled(has_bounds and not coating and view not in ('Power balance', 'Resistance', 'Reactance', 'Tolerance envelope'))
+        self.bound.setEnabled(has_bounds and not coating and view not in (*NOMINAL_VIEWS, 'Tolerance envelope'))
         self.use_ibc.setEnabled(self.result is not None and not self.host.job_is_running())
         if hasattr(self, 'export_action'):
             self.export_action.setEnabled(self.result is not None and not coating and not self.host.job_is_running())
         self.status.setText(self.coating_context if coating else self.result.context if self.result else 'Run from Setup to populate these results.')
+        notice = '' if coating or self.result is None else self.result.notice
+        self.notice.setText(notice)
+        self.notice.setVisible(bool(notice))
         if self.figure is None:
             return
         self.figure.clear()
@@ -550,15 +573,15 @@ class SweepResultsPanel(QWidget):
         return f'Selected (x, y, z) = ({r.values[column]:g}, {r.frequencies[row]:g}, {z})'
 
     def draw_result(self, ax, view):
-        r = self.result
+        r = self.shown()
         f = r.frequencies
         nominal, lower, upper = self.grids()
         grid = self.display_grid(nominal, lower, upper)
-        key = METRICS.get(self.metric.currentText(), 'metal_loss_db')
+        key = METRICS.get(self.quantity.currentText(), 'metal_loss_db')
         pol = self.polarization.currentText()
         selection = ''  # callout for views that plot the (Selected, Slice GHz) point
         if view == 'Heatmap':
-            self.heatmap(ax, grid, f'{self.metric.currentText()} · {pol} · {self.bound.currentText()}', self.color_limits(key, grid),
+            self.heatmap(ax, grid, f'{self.quantity.currentText()} · {pol} · {self.bound.currentText()}', self.color_limits(key, grid),
                          threshold=key in ('metal_loss_db', 'air_loss_db') and self.bound.currentIndex() != 3)
             selection = self.selected_point([grid])
         elif view == 'TE/TM comparison':
@@ -598,7 +621,7 @@ class SweepResultsPanel(QWidget):
         elif view == 'At selected frequency':
             index = self.slice_index()
             ax.plot(r.values, grid[index, :], color=PALETTE[0], marker='.', lw=2)
-            ax.set(xlabel=r.axis_label, ylabel=self.metric.currentText(), title=f'{self.metric.currentText()} at {f[index]:g} GHz · {pol}')
+            ax.set(xlabel=r.axis_label, ylabel=self.quantity.currentText(), title=f'{self.quantity.currentText()} at {f[index]:g} GHz · {pol}')
             if key in ('metal_loss_db', 'air_loss_db') and self.bound.currentIndex() != 3:
                 ax.axhline(self.target.value(), linestyle='--', color=self.host._colors['plot_text'])
             # This slice's axes are (thickness/angle, metric), so match the hover.
@@ -619,8 +642,9 @@ class SweepResultsPanel(QWidget):
             data = np.real(r.impedance) if view == 'Resistance' else np.imag(r.impedance)
             self.curves(ax, data, f'{view} (Ω)', view)
             component = 'real' if view == 'Resistance' else 'imag'
-            if r.impedance_bounds:
-                ax.fill_between(f, r.impedance_bounds[component + '_min'], r.impedance_bounds[component + '_max'], color=PALETTE[0], alpha=.2)
+            bounds = self.bounded().impedance_bounds
+            if bounds:
+                ax.fill_between(self.bounded().frequencies, bounds[component + '_min'], bounds[component + '_max'], color=PALETTE[0], alpha=.2)
         elif view == 'Power balance':
             metric = r.metrics[pol]
             backing = r.backing if self.mode == 'Impedance' else 'air' if self.reflection_key() == 'air_loss_db' else 'pec'
@@ -633,7 +657,7 @@ class SweepResultsPanel(QWidget):
             ax.set(xlabel='Frequency (GHz)', ylabel='Incident power (%)', ylim=(-1, 101), title=f'{backing.upper()} backing · {pol} · nominal power balance')
             ax.legend(fontsize=8)
         else:
-            self.curves(ax, grid, self.metric.currentText(), f'{self.metric.currentText()} · {pol} · {self.bound.currentText()}')
+            self.curves(ax, grid, self.quantity.currentText(), f'{self.quantity.currentText()} · {pol} · {self.bound.currentText()}')
             if key in ('metal_loss_db', 'air_loss_db') and self.bound.currentIndex() != 3:
                 ax.axhline(self.target.value(), linestyle='--', color=self.host._colors['plot_text'], linewidth=1)
                 performance = self.performance()[self.comparison_index()][self.selected]
@@ -645,7 +669,7 @@ class SweepResultsPanel(QWidget):
     def curves(self, ax, grid, ylabel, title):
         for index in sorted(self.checked | {self.selected}):
             indices = extrema_preserving_indices(grid[:, index])
-            ax.plot(np.asarray(self.result.frequencies)[indices], grid[indices, index], color=PALETTE[index % len(PALETTE)],
+            ax.plot(np.asarray(self.shown().frequencies)[indices], grid[indices, index], color=PALETTE[index % len(PALETTE)],
                     lw=2.5 if index == self.selected else 1.3, alpha=1 if index == self.selected else .7,
                     label=self.selection_label(index) + (' selected' if index == self.selected else ''))
         ax.set(xlabel='Frequency (GHz)', ylabel=ylabel, title=title)

@@ -1,0 +1,6 @@
+main 9031e3af, coated airfoil at 8 GHz, both polarizations, one matrix, seeds 1 to 60 (target 0 = TE = VV, target 1 = TM = HH)
+assembled in 149 s: 22794 unknowns, 2 targets, 128 sampled rows, limit 1e-11, fit tolerance 1e-12
+fixed calibration sample: plain ['8.33e-13', '8.55e-13'], scaled ['3.52e-12', '4.37e-12']
+target 0: plain error min/median/max 7.45e-13 1.07e-12 2.16e-11; scaled 7.69e-13 2.20e-12 2.18e-11; rejected 9 of 60
+target 1: plain error min/median/max 7.10e-13 1.06e-12 3.87e-11; scaled 7.54e-13 1.56e-12 3.91e-11; rejected 17 of 60
+solves that would fall back: 17 of 60 seeds; total 345 s

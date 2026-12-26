@@ -8,3 +8,8 @@ REQUIREMENT_TOL_DB = 1e-10
 def requirement_margin(target, worst):
     margin = float(target) - float(worst)
     return 0.0 if abs(margin) <= REQUIREMENT_TOL_DB else margin
+
+
+def requirement_gap(target, worst):
+    """Positive when the requirement is missed; at or below zero passes."""
+    return 0.0 - requirement_margin(target, worst)  # Never returns -0.0.

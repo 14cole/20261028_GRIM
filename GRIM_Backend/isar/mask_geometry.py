@@ -150,6 +150,11 @@ def load_mask(path, image, *, legacy_unit=None, include=True):
     definition = dict(header, vertices=points.tolist())
     if definition.get('sha256') != _hash(definition):
         raise ValueError('The mask coordinates or settings changed after saving (checksum mismatch).')
+    saved_frame = (header.get('source_recipe') or {}).get('source_coordinate_convention')
+    image_frame = image.metadata.get('contract', {}).get('source_coordinate_convention', 'canonical')
+    if saved_frame is not None and saved_frame != image_frame:
+        raise ValueError('This mask was drawn on an image with a different body X/Y frame, so its position '
+                         'would be wrong here. Redraw it on this image.')
     scale, basis, signs = _frame(image)
     displayed = (points @ basis.T)*scale*signs
     return displayed, definition

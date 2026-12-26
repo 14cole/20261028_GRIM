@@ -10,7 +10,8 @@ from GRIM_Backend.datasets.result_storage import (
     allocate_result, take_result,
 )
 
-from GRIM_Backend.datasets.operations import dataset_operation
+from GRIM_Backend.datasets.cross_pol import cross_pol_labels, v_direction, with_polarization_basis
+from GRIM_Backend.datasets.operations import dataset_operation, operation_remark
 from GRIM_Backend.datasets.memory import _bounded_grid_selections
 
 from GRIM_Backend.datasets.constants import (
@@ -257,6 +258,9 @@ class GridCoordinatesMixin:
         waterline conic cut: only its mechanical azimuth convention is changed,
         preserving all samples without needing phase or additional channels.
         Both paths require a complete turntable revolution.
+
+        The conic V points toward increasing elevation. Data that declares the
+        opposite direction gets the sign of its VH and HV changed first.
         """
         from GRIM_Backend.datasets.grid import RcsGrid
 
@@ -316,6 +320,13 @@ class GridCoordinatesMixin:
                 "turntable revolution without a large unmeasured angular gap"
             )
 
+        if v_direction(self) == "down":
+            if cross_pol_labels(self) and self.phase_coverage() != "none":
+                operation_remark(cross_pol_sign=(
+                    "the input declares V toward decreasing elevation; the sign of "
+                    "its VH/HV was changed (VV and HH are unaffected)"))
+            self = with_polarization_basis(self, CONIC_VH_BASIS_CONVENTION)
+
         if waterline_only:
             return self._convert_wedge_waterline_to_conic(
                 phi_deg, az_unit=az_unit, attest_wedge_axes=attest_wedge_axes
@@ -360,7 +371,7 @@ class GridCoordinatesMixin:
         target_lat = np.array(tau_sorted, copy=True)
         output_shape = (target_lon.size, target_lat.size,
                         self.frequencies.size, self.polarizations.size)
-        conic_channels = allocate_result(output_shape, np.complex128)
+        conic_channels = allocate_result(output_shape, self.complex_dtype)
         supported_count = 0
         frequency_width = min(32, len(self.frequencies))
         for frequency_start in range(0, len(self.frequencies), frequency_width):

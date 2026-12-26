@@ -87,9 +87,10 @@ Dense/Compressed choices are preserved.
 Monostatic runs:
 
 - **Backend.** Automatic first admits candidates against the solve RAM budget.
-  It prefers dense LU below 10,000 forecast unknowns and compressed execution
+  It prefers dense LU below 6,000 forecast unknowns and compressed execution
   at or above that size, using an admitted alternative if the preference cannot
-  fit. This conservative policy is not a universal speed crossover. It does not
+  fit. Where Compressed cannot use its [fast multipole operator](NUMERICAL_METHODS.md#fast-multipole-operator),
+  the limit is 10,000. This conservative policy is not a universal speed crossover. It does not
   read or write timing history. Adaptive refinements are admitted again.
   When a frequency runs serially in a certified solve, Automatic rechecks Dense RAM and scratch
   requirements on the current mesh if only Compressed was admitted and its hierarchical
@@ -107,9 +108,9 @@ Monostatic runs:
   solver checks the matrix before assembly and the spool workspace when factorization
   starts. Overlapping solves use request-owned memory for the matrix check. Later
   assembly and solve work can still raise the process peak.
-  Automatic compressed execution permits H-matrix from 1,024 unknowns, retaining
-  tile support for small systems, excluded formulations and rejected assembly.
-  Explicit Compressed keeps its existing 8,192-unknown threshold. Dense uses LU
+  Compressed uses the fast multipole operator from 1,024 unknowns, and the
+  hierarchical matrix where that is not possible. Tiles remain for small systems,
+  excluded formulations and rejected assembly. Dense uses LU
   unless an explicit hierarchical/launch or legacy timing override requests HODLR.
   BoR retains its existing factor policy.
   Within compressed solving, the planner prices operator storage, inverse
@@ -120,6 +121,7 @@ Monostatic runs:
   If hierarchical assembly fails, the tile retry must fit its own RAM forecast.
   Retained storage uses
   the remaining reservation after phase workspace, without a 2-GiB minimum.
+  The fast multipole operator assembles each polarization alone.
   Paired hierarchical assembly is used only when the active plan admits it;
   otherwise the polarizations are assembled separately. Eligible smaller
   systems may use hierarchical assembly when the tile forecast exceeds the

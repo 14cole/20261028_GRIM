@@ -131,7 +131,7 @@ def prepare_sweep(request: PlotRequest, cancel=None) -> PlotResult:
                 scale=request.scale, preserve_zeros=request.preserve_zeros,
                 cancel=cancel)):
             check_cancel(cancel)
-            if not np.any(np.isfinite(series[1]) | (request.preserve_zeros & np.isneginf(series[1]))):
+            if not np.any(np.isfinite(series[1])):
                 continue
             retained_bytes += int(series[0].nbytes + series[1].nbytes)
             check_working_memory(retained_bytes + common.REDUCTION_BLOCK_CELLS * 64, "Sweep preparation")

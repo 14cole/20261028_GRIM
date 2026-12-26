@@ -12,6 +12,7 @@ it when needed.  It closes only the temporary report presentation it creates.
 
 from __future__ import annotations
 
+import io
 import math
 import json
 import os
@@ -19,10 +20,12 @@ import re
 import shutil
 import sys
 import tempfile
+import time
 import uuid
-from dataclasses import asdict, dataclass, replace
+from contextlib import contextmanager
+from dataclasses import asdict, dataclass, field, replace
 from pathlib import Path
-from typing import Any, Callable, Iterable, Literal, Mapping, Protocol, Sequence
+from typing import Any, Callable, Iterable, Iterator, Literal, Mapping, Protocol, Sequence
 
 try:  # pywin32 is intentionally optional outside live Windows export.
     import pythoncom
@@ -48,10 +51,15 @@ MSO_TEXT_ORIENTATION_HORIZONTAL = 1
 PP_ALIGN_LEFT = 1
 PP_ALIGN_CENTER = 2
 PP_ALIGN_RIGHT = 3
+PP_AUTO_SIZE_NONE = 0
+PP_AUTO_SIZE_SHAPE_TO_FIT_TEXT = 1
+MSO_ANCHOR_TOP = 1
+MSO_ANCHOR_MIDDLE = 3
+MSO_ANCHOR_BOTTOM = 4
 DEFAULT_AZIMUTH_TEMPLATE_LAYOUT = "GRIM Azimuth 3x2"
 DEFAULT_FREQUENCY_TEMPLATE_LAYOUT = "GRIM Frequency Sweep"
 
-PlotKind = Literal["azimuth_rect", "azimuth_polar", "elevation", "frequency", "cdf", "exceedance", "sector_stats"]
+PlotKind = Literal["azimuth_rect", "azimuth_polar", "elevation", "frequency", "cdf", "exceedance", "sector_stats", "figure"]
 LayoutKind = Literal["azimuth_3x2", "frequency_single"]
 RenderedImageKey = tuple[int, int]
 TemplateLayoutNames = Mapping[LayoutKind, str]
@@ -221,6 +229,23 @@ def geometry_for_layout(layout: LayoutKind) -> SlideGeometry:
     raise ValueError(f"Unsupported slide layout: {layout!r}")
 
 
+def _multi_plot_axes_top(plot: "PlotSpec", height_points: float) -> float:
+    """Top of the axes that keeps a small panel's title below the slide legend.
+
+    The slide legend intentionally overlaps the top of the first plot row. A
+    two-line title, or a polar title raised by its 0 degree tick label, needs
+    more headroom than an ordinary one-line title to stay clear of it.
+    """
+
+    geometry = azimuth_3x2_geometry()
+    overlap = geometry.master_legend.bottom - geometry.plot_frames[0].top
+    needed = overlap + 2.0 + 11.5 * (plot.title.count("\n") + 1) + 5.0
+    if plot.kind == "azimuth_polar":
+        needed += 13.0
+    default = 0.82 if plot.kind == "azimuth_polar" else 0.84
+    return max(0.5, min(default, 1.0 - needed / height_points))
+
+
 @dataclass(frozen=True)
 class PlotSeries:
     """One line to render into an individual plot PNG."""
@@ -232,6 +257,8 @@ class PlotSeries:
     line_style: str = "-"
     line_width: float = 1.5
     draw_style: str = "default"
+    # Samples behind a distribution curve, whose points are distinct levels.
+    sample_count: int | None = None
 
     @classmethod
     def from_values(
@@ -308,13 +335,20 @@ class PlotSpec:
     show_grid: bool = True
     show_legend: bool = True
     note: str = ""
+    # A finished Plotting or ISAR canvas (kind "figure") instead of data series.
+    image_png: bytes = field(default=b"", repr=False)
 
     def __post_init__(self) -> None:
         if not self.plot_id.strip():
             raise ValueError("Every plot needs a stable, non-empty plot_id.")
-        if self.kind not in ("azimuth_rect", "azimuth_polar", "elevation", "frequency", "cdf", "exceedance", "sector_stats"):
+        if self.kind not in ("azimuth_rect", "azimuth_polar", "elevation", "frequency", "cdf", "exceedance", "sector_stats", "figure"):
             raise ValueError(f"Unsupported report plot kind: {self.kind!r}")
-        if not self.series:
+        if self.kind == "figure":
+            if self.series or not self.image_png.startswith(b"\x89PNG\r\n\x1a\n"):
+                raise ValueError(f"Figure {self.plot_id!r} needs one PNG image and no data series.")
+        elif self.image_png:
+            raise ValueError(f"Plot {self.plot_id!r} cannot hold both an image and data series.")
+        elif not self.series:
             raise ValueError(f"Plot {self.plot_id!r} has no data series.")
         for name, limits in (("x", self.x_limits), ("y", self.y_limits)):
             if limits is None:
@@ -613,6 +647,39 @@ def plan_frequency_slides(
     return PresentationPlan(slides)
 
 
+def plan_figure_slide(
+    plot: PlotSpec, *, slide_title: str, footer: str = ""
+) -> PresentationPlan:
+    """Place one captured canvas on its own full-size slide."""
+
+    if plot.kind != "figure":
+        raise ValueError("Figure slides can contain only captured figures.")
+    frame = frequency_single_geometry().plot_frames[0]
+    return PresentationPlan((
+        SlidePlan(
+            title=str(slide_title),
+            footer=str(footer),
+            layout="frequency_single",
+            plots=(PlotPlacement(plot, frame, 0, 0, 0),),
+        ),
+    ))
+
+
+def prefix_plot_ids(plan: PresentationPlan, prefix: str) -> PresentationPlan:
+    """Return a copy whose plot IDs stay unique beside other deck sections."""
+
+    return PresentationPlan(tuple(
+        replace(slide, plots=tuple(
+            replace(
+                placement,
+                plot=replace(placement.plot, plot_id=f"{prefix}{placement.plot.plot_id}"),
+            )
+            for placement in slide.plots
+        ))
+        for slide in plan.slides
+    ))
+
+
 def combine_plans(*plans: PresentationPlan) -> PresentationPlan:
     """Combine independently planned sections in the supplied order."""
 
@@ -806,6 +873,100 @@ def render_master_legend_png(
     return destination
 
 
+def _text_width(text: str, size: float, family: str, weight: str = "bold") -> float:
+    """Width in points of one line of text."""
+
+    from matplotlib.font_manager import FontProperties
+    from matplotlib.textpath import text_to_path
+
+    font = FontProperties(family=family, weight=weight, size=size)
+    return text_to_path.get_text_width_height_descent(text, font, ismath=False)[0]
+
+
+def _word_widths(
+    words: Sequence[str], family: str, weight: str = "bold"
+) -> tuple[list[float], float]:
+    """Widths of words and of a space at 1 point, with 2 % for other renderers."""
+
+    widths = [_text_width(word, 100.0, family, weight) / 98.0 for word in words]
+    space = (_text_width("x x", 100.0, family, weight)
+             - _text_width("xx", 100.0, family, weight)) / 98.0
+    return widths, space
+
+
+def _break_lines(
+    words: Sequence[str], widths: Sequence[float], space: float, limit: float
+) -> list[str]:
+    """Fill lines up to ``limit`` with whole words."""
+
+    lines: list[list[str]] = [[]]
+    filled = 0.0
+    for word, width in zip(words, widths):
+        if lines[-1] and filled + space + width > limit:
+            lines.append([])
+        filled = filled + space + width if lines[-1] else width
+        lines[-1].append(word)
+    return [" ".join(line) for line in lines]
+
+
+def wrap_text(
+    text: str, width: float, size: float, *, family: str = "Arial", weight: str = "normal"
+) -> str:
+    """Break text into lines no wider than ``width`` points."""
+
+    wrapped: list[str] = []
+    for paragraph in str(text).split("\n"):
+        words = paragraph.split()
+        wrapped += _break_lines(words, *_word_widths(words, family, weight), width / size)
+    return "\n".join(wrapped)
+
+
+def fit_slide_title(
+    text: str, box: Rect, size: float, *, family: str = "Arial"
+) -> tuple[float, str]:
+    """Return the largest font size that keeps a title in its box, and its lines.
+
+    PowerPoint wraps a long title onto the plots below it. A smaller size keeps
+    it on one line, or on as many lines as the box is high enough for.
+    """
+
+    words = str(text).split()
+    if not words:
+        return float(size), str(text)
+    widths, space = _word_widths(words, family)
+    fitted = float(size)
+    while True:
+        lines = _break_lines(words, widths, space, box.width / fitted)
+        fits = max(widths) * fitted <= box.width and (
+            len(lines) == 1 or 1.2 * fitted * len(lines) <= box.height
+        )
+        if fits or fitted <= 0.2 * size:
+            return fitted, "\n".join(lines)
+        fitted -= 0.02 * size
+
+
+def _write_figure_png(
+    plot: PlotSpec, destination: Path, aspect: float, background: str
+) -> Path:
+    """Write a captured canvas at its own resolution, padded to its frame."""
+
+    from PIL import Image
+
+    with Image.open(io.BytesIO(plot.image_png)) as image:
+        width, height = image.size
+        if math.isclose(width / height, aspect, rel_tol=0.01):
+            destination.write_bytes(plot.image_png)
+            return destination
+        # Pad instead of stretching: the frame's shape is fixed on the slide.
+        size = (max(width, round(height * aspect)), max(height, round(width / aspect)))
+        page = Image.new("RGB", size, background)
+        page.paste(
+            image.convert("RGB"), ((size[0] - width) // 2, (size[1] - height) // 2)
+        )
+        page.save(destination, format="PNG")
+    return destination
+
+
 def render_plot_png(
     plot: PlotSpec,
     output_path: str | os.PathLike[str],
@@ -829,6 +990,10 @@ def render_plot_png(
 
     destination = Path(output_path).expanduser().resolve()
     destination.parent.mkdir(parents=True, exist_ok=True)
+    if plot.kind == "figure":
+        return _write_figure_png(
+            plot, destination, width_points / height_points, style.background
+        )
     figure = Figure(
         figsize=(width_points / POINTS_PER_INCH, height_points / POINTS_PER_INCH),
         dpi=dpi,
@@ -837,13 +1002,19 @@ def render_plot_png(
     FigureCanvasAgg(figure)
     if plot.kind == "azimuth_polar":
         axes = figure.add_subplot(111, projection="polar")
-        figure.subplots_adjust(left=0.13, right=0.87, bottom=0.15, top=0.82)
+        figure.subplots_adjust(
+            left=0.13, right=0.87, bottom=0.15,
+            top=_multi_plot_axes_top(plot, height_points),
+        )
     else:
         axes = figure.add_subplot(111)
         if width_points / height_points > 1.7:
             figure.subplots_adjust(left=0.10, right=0.975, bottom=0.145, top=0.89)
         else:
-            figure.subplots_adjust(left=0.17, right=0.97, bottom=0.20, top=0.84)
+            figure.subplots_adjust(
+                left=0.17, right=0.97, bottom=0.20,
+                top=_multi_plot_axes_top(plot, height_points),
+            )
     axes.set_facecolor(style.axes_background)
     axes.tick_params(colors=style.text, labelsize=7.5 if width_points < 400 else 10)
     for spine in axes.spines.values():
@@ -900,10 +1071,15 @@ def render_plot_png(
             )
         else:
             axes.yaxis.set_major_locator(MultipleLocator(plot.y_tick_step))
+    title_size = 9.5 if width_points < 400 else 14.0
+    # The title is centered on the axes; shrink one that would leave the picture.
+    center = (figure.subplotpars.left + figure.subplotpars.right) / 2
+    room = 2 * min(center, 1 - center) * width_points - 6.0
+    needed = max(_text_width(line, title_size, style.font_family) for line in plot.title.split("\n"))
     axes.set_title(
         plot.title,
         color=style.text,
-        fontsize=9.5 if width_points < 400 else 14,
+        fontsize=title_size * min(1.0, room / max(needed, 1.0)),
         fontweight="bold",
         fontfamily=style.font_family,
         pad=5,
@@ -914,6 +1090,8 @@ def render_plot_png(
             color=style.text,
             fontsize=8 if width_points < 400 else 11,
             fontfamily=style.font_family,
+            # Leave room for a second line of notes below the label.
+            labelpad=1 if "\n" in plot.note else None,
         )
     axes.set_ylabel(
         plot.y_label,
@@ -928,7 +1106,7 @@ def render_plot_png(
     if plot.note:
         # Keep population qualifications outside the data area so they do
         # not cover the low-probability part of a CDF or a low sector score.
-        figure.text(figure.subplotpars.left, 0.015, plot.note,
+        figure.text(figure.subplotpars.left, 0.005 if "\n" in plot.note else 0.015, plot.note,
                     fontsize=6 if width_points < 400 else 9, color=style.text,
                     fontfamily=style.font_family, va="bottom")
     labels = [series.label for series in plot.series if series.label]
@@ -1016,7 +1194,7 @@ class PresentationWriter(Protocol):
     ) -> None: ...
 
 
-def _normalise_template_layouts(
+def _normalize_template_layouts(
     values: Mapping[str, str] | None,
 ) -> dict[LayoutKind, str]:
     """Validate and freeze optional layout-family to custom-layout names."""
@@ -1052,8 +1230,14 @@ def _collection_item(collection: Any, index: int) -> Any:
 class PowerPointComBridge:
     """Write a report without taking ownership of a running PowerPoint app."""
 
-    def __init__(self, application_factory: Callable[[], Any] | None = None) -> None:
+    def __init__(
+        self,
+        application_factory: Callable[[], Any] | None = None,
+        *,
+        temporary_parent: str | os.PathLike[str] | None = None,
+    ) -> None:
         self._application_factory = application_factory
+        self._temporary_parent = temporary_parent
 
     @staticmethod
     def _require_com() -> None:
@@ -1101,16 +1285,66 @@ class PowerPointComBridge:
             if com_initialized and pythoncom is not None:
                 pythoncom.CoUninitialize()
 
-    def preflight_template(self, template_path: Path, selectors: Sequence[str]) -> None:
-        """Resolve actual PowerPoint master/layout names on an owned, read-only copy."""
+    @contextmanager
+    def _template_copy(self, template_path: Path | None) -> Iterator[Path | None]:
+        """Yield GRIM's own copy of the template, and delete it afterward.
+
+        Asked to open a file that is open already, PowerPoint returns the
+        presentation the user has open, even with ``Untitled`` and ``ReadOnly``.
+        GRIM would then edit and close that one, and unsaved work would be lost.
+        """
+
+        if template_path is None:
+            yield None
+            return
+        source = Path(template_path)
+        if self._temporary_parent is not None:
+            Path(self._temporary_parent).mkdir(parents=True, exist_ok=True)
+        folder = Path(
+            tempfile.mkdtemp(prefix="grim-ppt-template-", dir=self._temporary_parent)
+        ).resolve()
+        try:
+            copy = folder / f"{uuid.uuid4().hex}{source.suffix}"
+            try:
+                shutil.copyfile(source, copy)
+            except OSError as exc:
+                raise RuntimeError(
+                    f"GRIM could not copy the PowerPoint template {source.name} "
+                    f"to {folder.parent}: {exc.strerror or exc}"
+                ) from exc
+            yield copy
+        finally:
+            # PowerPoint can hold a file for a moment after closing it. Nothing
+            # here may raise, or a finished report would be thrown away.
+            for _attempt in range(20):
+                shutil.rmtree(folder, ignore_errors=True)
+                if not os.path.exists(folder):
+                    break
+                time.sleep(0.1)
+
+    def preflight_template(self, template_path: Path, selectors: Sequence[str]) -> list[str]:
+        """Resolve actual PowerPoint master/layout names on GRIM's own copy.
+
+        Returns a hint for each layout whose title GRIM's pictures would cover.
+        """
+
+        with self._template_copy(template_path) as copy:
+            return self._check_layouts(copy, selectors)
+
+    def _check_layouts(self, template_path: Path, selectors: Sequence[str]) -> list[str]:
+        hints: list[str] = []
         application = presentation = None
         initialized = False
         try:
             application, initialized = self._new_application()
-            presentation = self._open_presentation(application, Path(template_path).resolve())
+            presentation = self._open_presentation(application, template_path)
             for selector in selectors:
                 if str(selector).strip():
-                    self._find_custom_layout(presentation, str(selector).strip())
+                    layout = self._find_custom_layout(presentation, str(selector).strip())
+                    hint = self._covered_title_hint(presentation, layout, str(selector).strip())
+                    if hint and hint not in hints:
+                        hints.append(hint)
+            return hints
         finally:
             try:
                 if presentation is not None:
@@ -1308,6 +1542,67 @@ class PowerPointComBridge:
         text_range.ParagraphFormat.Alignment = alignment
         return shape
 
+    @staticmethod
+    def _keep_shape_size(shape: Any) -> None:
+        """Stop a shape from growing with its text, over the page's edge and plots."""
+
+        try:
+            if int(shape.TextFrame.AutoSize) == PP_AUTO_SIZE_SHAPE_TO_FIT_TEXT:
+                shape.TextFrame.AutoSize = PP_AUTO_SIZE_NONE
+        except Exception:
+            pass
+
+    @staticmethod
+    def _covered_title_hint(presentation: Any, layout: Any, name: str) -> str:
+        """Say so if a layout's title reaches under GRIM's legend and plots."""
+
+        try:
+            title = layout.Shapes.Title
+            left, top = float(title.Left), float(title.Top)
+            right, bottom = left + float(title.Width), top + float(title.Height)
+            x_scale = float(presentation.PageSetup.SlideWidth) / SLIDE_WIDTH_POINTS
+            y_scale = float(presentation.PageSetup.SlideHeight) / SLIDE_HEIGHT_POINTS
+        except Exception:
+            return ""  # no title placeholder: GRIM adds its own title
+        geometry = azimuth_3x2_geometry()
+        legend = geometry.master_legend
+        first = legend.top * y_scale
+        last = max(frame.bottom for frame in geometry.plot_frames) * y_scale
+        beside = right <= legend.left * x_scale or left >= legend.right * x_scale
+        if beside or bottom <= first + 1.0 or top >= last:
+            return ""
+        return (
+            f"In the layout {name}, GRIM's legend and plots would cover part of the title box: "
+            f"they start {first / POINTS_PER_INCH:.2f} in from the top, and the box reaches down to "
+            f"{bottom / POINTS_PER_INCH:.2f} in. Move the box up or reduce its height in the template."
+        )
+
+    @staticmethod
+    def _shrink_to_placeholder(shape: Any, smallest: float = 8.0) -> None:
+        """Reduce the font until PowerPoint measures the text inside its shape.
+
+        PowerPoint applies "shrink text on overflow" only while somebody types,
+        so an exported title would run over the legend and plots.
+        """
+
+        try:
+            frame, text = shape.TextFrame, shape.TextFrame.TextRange
+            above, below = float(frame.MarginTop), float(frame.MarginBottom)
+            # Text may run into the margins, but not out of the shape. How much
+            # of them it can use depends on where the text is anchored.
+            unused = {
+                MSO_ANCHOR_TOP: above,
+                MSO_ANCHOR_MIDDLE: abs(above - below),
+                MSO_ANCHOR_BOTTOM: below,
+            }.get(int(frame.VerticalAnchor), above + below)
+            room = float(shape.Height) - unused
+            size = float(text.Font.Size)
+            while float(text.BoundHeight) > room + 0.5 and size > smallest:
+                size = max(smallest, size - 1.0)
+                text.Font.Size = size
+        except Exception:
+            pass  # the title is there; only its size could not be adjusted
+
     @classmethod
     def _add_or_fill_title(
         cls,
@@ -1323,19 +1618,23 @@ class PowerPointComBridge:
 
         PowerPoint exposes the inherited title through ``Shapes.Title``.  A
         text-only assignment preserves the layout/master font, color,
-        alignment, margins, and position.  Layouts without a title placeholder
+        alignment, margins, and position; only a title that overflows its
+        placeholder gets a smaller size.  Layouts without a title placeholder
         retain GRIM's deterministic fallback textbox geometry.
         """
 
         if use_layout_placeholder:
             try:
                 title_shape = slide.Shapes.Title
+                cls._keep_shape_size(title_shape)
                 title_shape.TextFrame.TextRange.Text = str(text)
-                return title_shape
             except Exception:
                 # Some custom layouts intentionally omit a title placeholder;
                 # late-bound COM raises when Shapes.Title is unavailable.
                 pass
+            else:
+                cls._shrink_to_placeholder(title_shape)
+                return title_shape
         return cls._add_text(
             slide,
             box,
@@ -1381,12 +1680,17 @@ class PowerPointComBridge:
                     int(presentation.Slides.Count) + 1,
                     custom_layout,
                 )
+            title_size, _lines = fit_slide_title(
+                slide_plan.title,
+                geometry.title,
+                SLIDE_TITLE_FONT_SIZE_POINTS * min(x_scale, y_scale),
+            )
             self._add_or_fill_title(
                 slide,
                 geometry.title,
                 slide_plan.title,
                 use_layout_placeholder=custom_layout is not None,
-                size=SLIDE_TITLE_FONT_SIZE_POINTS * min(x_scale, y_scale),
+                size=title_size,
                 color=_office_rgb(23, 32, 51),
             )
             for placement_index, placement in enumerate(slide_plan.plots):
@@ -1461,6 +1765,17 @@ class PowerPointComBridge:
     ) -> None:
         """Create one PPTX and close only the presentation created by GRIM."""
 
+        with self._template_copy(template_path) as copy:
+            self._write(plan, rendered_images, output_path, copy, template_layouts)
+
+    def _write(
+        self,
+        plan: PresentationPlan,
+        rendered_images: Mapping[RenderedImageKey, Path],
+        output_path: Path,
+        template_path: Path | None,
+        template_layouts: TemplateLayoutNames | None,
+    ) -> None:
         application = None
         presentation = None
         com_initialized = False
@@ -1468,7 +1783,7 @@ class PowerPointComBridge:
         close_error: str | None = None
         custom_layouts: dict[LayoutKind, Any] | None = None
         try:
-            layout_names = _normalise_template_layouts(template_layouts)
+            layout_names = _normalize_template_layouts(template_layouts)
             if layout_names and template_path is None:
                 raise ValueError(
                     "Named PowerPoint layouts require a .pptx or .potx template."
@@ -1562,6 +1877,53 @@ def _validate_export_paths(
     return output, template
 
 
+def _when_released(action: Callable[[], Any], attempts: int = 10) -> Any:
+    """Retry for a second: programs hold a file for a moment after closing it."""
+
+    for attempt in range(attempts):
+        try:
+            return action()
+        except PermissionError:
+            if attempt == attempts - 1:
+                raise
+            time.sleep(0.1)
+
+
+def _output_is_held(output: Path) -> RuntimeError:
+    return RuntimeError(
+        f"{output.name} can't be replaced. It is open in PowerPoint or another program, "
+        "or it is read-only. Close it or choose another file name. The old report is unchanged."
+    )
+
+
+def _publish_report(staging: Path, output: Path) -> None:
+    """Move the finished report into place, or say which of the two files is held."""
+
+    try:
+        _when_released(lambda: os.replace(staging, output))
+    except PermissionError as exc:
+        try:
+            # GRIM can delete its own new file unless another program holds it
+            # or the folder doesn't allow it.
+            staging.unlink()
+        except PermissionError as refusal:
+            # Windows: 5 is access denied, 32 and 33 are files in use.
+            denied = getattr(refusal, "winerror", None) == 5
+        else:
+            if os.path.exists(output):
+                raise _output_is_held(output) from exc
+            raise
+        reason = (
+            f"new files in {output.parent} can't be renamed or deleted. Choose another folder."
+            if denied else
+            "another program, such as a virus scanner, is holding the new file. Export it again."
+        )
+        raise RuntimeError(
+            f"{output.name} could not be saved, because {reason}"
+            + (" The old report is unchanged." if os.path.exists(output) else "")
+        ) from exc
+
+
 def export_powerpoint_report(
     plan: PresentationPlan,
     destination: str | os.PathLike[str],
@@ -1585,20 +1947,28 @@ def export_powerpoint_report(
     """
 
     output, template = _validate_export_paths(destination, template_path)
-    layout_names = _normalise_template_layouts(template_layouts)
+    if output.is_file():
+        # Find out before rendering. Opening the file changes nothing in it.
+        try:
+            _when_released(lambda: open(output, "r+b").close())
+        except PermissionError as exc:
+            raise _output_is_held(output) from exc
+    layout_names = _normalize_template_layouts(template_layouts)
     if layout_names and template is None:
         raise ValueError(
             "Named PowerPoint layouts require a .pptx or .potx template."
         )
-    bridge: PresentationWriter = writer or PowerPointComBridge()
-    preflight = getattr(bridge, "preflight", None)
-    if callable(preflight):
-        preflight()
     temp_parent_path = (
         Path(temporary_parent).expanduser().resolve()
         if temporary_parent is not None
         else None
     )
+    bridge: PresentationWriter = writer or PowerPointComBridge(
+        temporary_parent=temp_parent_path
+    )
+    preflight = getattr(bridge, "preflight", None)
+    if callable(preflight):
+        preflight()
     if temp_parent_path is not None:
         temp_parent_path.mkdir(parents=True, exist_ok=True)
     staging = output.with_name(
@@ -1608,6 +1978,7 @@ def export_powerpoint_report(
         with tempfile.TemporaryDirectory(
             prefix="grim-ppt-",
             dir=str(temp_parent_path) if temp_parent_path is not None else None,
+            ignore_cleanup_errors=True,
         ) as temporary_directory:
             rendered = render_plan_images(
                 plan,
@@ -1623,7 +1994,7 @@ def export_powerpoint_report(
             bridge.write(plan, rendered, staging, **write_kwargs)
             if not staging.is_file() or staging.stat().st_size <= 0:
                 raise RuntimeError("PowerPoint did not create a valid staging presentation.")
-            os.replace(staging, output)
+            _publish_report(staging, output)
     finally:
         try:
             staging.unlink(missing_ok=True)
@@ -1685,7 +2056,8 @@ def export_report_images(
     _check_image_export_destination(output)
     kinds = {'azimuth_rect': 'Azimuth rectangular', 'azimuth_polar': 'Azimuth polar',
              'elevation': 'Elevation', 'frequency': 'Frequency',
-             'cdf': 'CDF', 'exceedance': 'Exceedance', 'sector_stats': 'Sector statistics'}
+             'cdf': 'CDF', 'exceedance': 'Exceedance', 'sector_stats': 'Sector statistics',
+             'figure': 'Figure'}
     folders = [f'{index + 1:03d} {_image_export_name(slide.title, limit=36)}'
                for index, slide in enumerate(plan.slides)]
     names = [[f'{index + 1:02d} {kinds[placement.plot.kind]} - '
@@ -1802,8 +2174,10 @@ __all__ = [
     "frequency_single_geometry",
     "geometry_for_layout",
     "plan_azimuth_slides",
+    "plan_figure_slide",
     "plan_frequency_slides",
     "polar_degree_ticks",
+    "prefix_plot_ids",
     "render_plan_images",
     "render_master_legend_png",
     "render_plot_png",

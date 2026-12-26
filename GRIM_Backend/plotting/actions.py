@@ -17,6 +17,7 @@ from PySide6.QtWidgets import (
 )
 
 from GRIM_Backend.datasets.grid import RcsGrid
+from GRIM_Backend.datasets.periodic_azimuth import repeat_note
 from GRIM_Backend.plotting.dataset_style import (
     PBP_BAND_KEY,
     DatasetPlotStyleMixin,
@@ -40,6 +41,21 @@ from GRIM_Backend.plotting.modes import (
 )
 from GRIM_Backend.plotting.modes import common as plot_common
 from GRIM_Backend.plotting.slider import PlotSliderMixin
+
+
+def _place_ticks(axis, ticks):
+    """Put the numbers of an axis at given places, and remember how it chose them before."""
+    own = axis.get_major_locator()
+    axis.set_ticks(ticks)
+    # Panels that share an axis also share this locator.
+    axis.get_major_locator()._grim_own_locator = getattr(own, "_grim_own_locator", own)
+
+
+def _restore_ticks(axis):
+    """Undo _place_ticks: the axis chooses its numbers itself again."""
+    own = getattr(axis.get_major_locator(), "_grim_own_locator", None)
+    if own is not None:
+        axis.set_major_locator(own)
 
 
 class _IsarComputeSignals(QObject):
@@ -230,12 +246,14 @@ class PlotOpsMixin(PlotMarkersMixin, PlotSliderMixin, DatasetPlotStyleMixin):
         if canceled:
             self.status.showMessage("Pending plot canceled because its inputs changed.")
 
-    def _submit_plot_preparation(self, request, compute, publish, *, cells):
+    def _submit_plot_preparation(self, request, compute, publish, *, cells, record=None):
         """Prepare substantial array work separately from GUI publication.
 
         Small selections stay immediate; this keeps a click on an ordinary
         short cut inexpensive. Tests and non-window callers use the same pure
         service synchronously. Large jobs are coalesced per owning canvas.
+        ``record`` captures the Python recipe when the mode resolves its own
+        datasets or selectors.
         """
         contexts = getattr(self, "_plot_contexts", {})
         context = contexts.get(getattr(self, "_active_plot_tab", None))
@@ -255,7 +273,10 @@ class PlotOpsMixin(PlotMarkersMixin, PlotSliderMixin, DatasetPlotStyleMixin):
         generation = int(getattr(self, "_plot_render_generation", 0))
         tab_key = self._active_plot_tab
         old_recipe = getattr(self, "last_python_plot_spec", None)
-        self._record_python_plot(request.mode, emit=False)
+        if record is None:
+            self._record_python_plot(request.mode, emit=False)
+        else:
+            record()
         recipe = self.last_python_plot_spec
         self.last_python_plot_spec = old_recipe
         self._ordinary_plot_pending = True
@@ -391,6 +412,23 @@ class PlotOpsMixin(PlotMarkersMixin, PlotSliderMixin, DatasetPlotStyleMixin):
 
     def _do_autoplot(self) -> None:
         if self.last_plot_mode is None:
+            return
+        if not self._selected_datasets():
+            # Every plotted dataset was deselected or deleted. Keep the plot
+            # type, outlines, measurements and markers, so selecting a dataset
+            # draws them again.
+            mask, panel = getattr(self, "_mask_cut_panel", None), getattr(self, "inline_analysis", None)
+            if (mask is not None and mask.isVisible()) or getattr(panel, "_image_measurement_active", False):
+                # An unfinished boundary or ruler belongs to the image under it.
+                note = "The image stays while Mask Cut or Measure is open."
+                shown = self.status.currentMessage().removesuffix(note).strip()
+                # After a deletion, keep the line that offers Undo Delete while it holds.
+                if "Undo Delete" not in shown or not getattr(self, "_last_deleted_dataset_rows", ()):
+                    shown = "No dataset is selected."
+                self.status.showMessage(f"{shown} {note}")
+                return
+            self._clear_plot(keep_annotations=True)
+            self.plot_canvas.draw_idle()
             return
         self._render_plot_mode(self.last_plot_mode)
 
@@ -617,7 +655,10 @@ class PlotOpsMixin(PlotMarkersMixin, PlotSliderMixin, DatasetPlotStyleMixin):
                 self._fit_both()
         elif self.last_plot_mode == "sector_stats":
             self._plot_sector_stats()
-            self._fit_y()
+            if getattr(self, "_ordinary_plot_pending", False):
+                self._ordinary_plot_fit = "_fit_y"
+            else:
+                self._fit_y()
         elif self.last_plot_mode == "range_freq":
             self._plot_range_freq()
         elif self.last_plot_mode == "waterfall":
@@ -707,6 +748,9 @@ class PlotOpsMixin(PlotMarkersMixin, PlotSliderMixin, DatasetPlotStyleMixin):
         else:
             labels = [f"{value:g}" for value in labels_values]
         ax.set_thetagrids(tick_degrees, labels=labels)
+        # Matplotlib places the y label without regard to these labels, so it
+        # would lie across the one at the left. Longer labels need more room.
+        ax.yaxis.labelpad = 15 + 3 * max(map(len, labels), default=0)
 
     def _apply_polar_zero_direction(self) -> None:
         axes = self.plot_axes or [self.plot_ax]
@@ -931,7 +975,10 @@ class PlotOpsMixin(PlotMarkersMixin, PlotSliderMixin, DatasetPlotStyleMixin):
 
     def _apply_colorbar_ticks(self, colorbar) -> None:
         zstep = self.spin_plot_zstep.value()
+        own = getattr(colorbar.locator, "_grim_own_locator", colorbar.locator)
         if zstep <= 0.0:
+            if colorbar.locator is not own:
+                colorbar.set_ticks(own)
             return
         try:
             vmin, vmax = colorbar.mappable.get_clim()
@@ -949,6 +996,7 @@ class PlotOpsMixin(PlotMarkersMixin, PlotSliderMixin, DatasetPlotStyleMixin):
                 "increase the Z tick step."
             )
         colorbar.set_ticks(ticks)
+        colorbar.locator._grim_own_locator = own
 
     def _choose_plot_color(self, which: str) -> None:
         if which == "bg":
@@ -1011,7 +1059,8 @@ class PlotOpsMixin(PlotMarkersMixin, PlotSliderMixin, DatasetPlotStyleMixin):
         if panel is not None:
             panel.deactivate()
 
-    def _clear_plot(self) -> None:
+    def _clear_plot(self, *, keep_annotations: bool = False) -> None:
+        """Blank the plot. ``keep_annotations`` only hides the user's drawings."""
         self._stop_mask_cut()
         from GRIM_Backend.plotting.modes.cdf_mode import clear_state
         clear_state(self.plot_figure)
@@ -1024,6 +1073,10 @@ class PlotOpsMixin(PlotMarkersMixin, PlotSliderMixin, DatasetPlotStyleMixin):
             panel.deactivate()
         self.plot_figure._grim_independent_y = False
         self.plot_figure._grim_independent_x = False
+        # An analysis plot recognizes its own hidden markers by this signature.
+        self.plot_figure._grim_blanked_signature = (
+            getattr(self.plot_figure, "_grim_engineering_signature", None)
+            or getattr(self.plot_figure, "_grim_blanked_signature", None)) if keep_annotations else None
         self.plot_figure._grim_engineering_signature = None
         self.plot_figure._grim_iq_held = None
         # Clear starts a blank canvas independent of the previous plot's layout.
@@ -1031,11 +1084,14 @@ class PlotOpsMixin(PlotMarkersMixin, PlotSliderMixin, DatasetPlotStyleMixin):
         self.plot_figure._grim_engineering_layout = False
         self._release_native_plot_samples()
         overlays = getattr(self, "spatial_overlays", None)
-        if overlays is not None:
+        if overlays is not None and not keep_annotations:
             overlays.clear()
         if getattr(self, "_active_plot_tab", "plotting") == "plotting":
-            self._plot_selection = None
-            self._clear_plot_markers(redraw=False)
+            if keep_annotations:
+                self._hide_plot_markers()
+            else:
+                self._plot_selection = None
+                self._clear_plot_markers(redraw=False)
         self._set_compare_sector_controls_visible(False)
         controls = getattr(self, "delta_map_controls", None)
         if controls is not None:
@@ -1147,6 +1203,15 @@ class PlotOpsMixin(PlotMarkersMixin, PlotSliderMixin, DatasetPlotStyleMixin):
             frequency_value=frequency_value, eps=0.0,
         )
 
+    def _mark_zero_power(self, display, power):
+        """Give zero power its level of -inf dB on a logarithmic trace.
+
+        Both draw as a gap, but NaN means missing: Measure averages the zero.
+        """
+        if self._button_checked(self.btn_phase) or self._plot_scale_is_linear():
+            return display
+        return np.where(np.asarray(power) == 0.0, -np.inf, display)
+
     def _display_unit(self, datasets) -> str:
         """Unit string for the current display quantity."""
         if self._button_checked(self.btn_phase):
@@ -1257,6 +1322,7 @@ class PlotOpsMixin(PlotMarkersMixin, PlotSliderMixin, DatasetPlotStyleMixin):
             self.plot_figure._grim_independent_y = False
             self.plot_figure._grim_independent_x = False
             self.plot_figure._grim_engineering_signature = None
+            self.plot_figure._grim_blanked_signature = None
             self.plot_figure._grim_iq_held = None
         else:
             self._set_compare_sector_controls_visible(False)
@@ -1274,12 +1340,15 @@ class PlotOpsMixin(PlotMarkersMixin, PlotSliderMixin, DatasetPlotStyleMixin):
         if self.last_plot_mode != "delta_map" and getattr(self.plot_figure, "_grim_delta_layout", False):
             self.plot_figure.set_layout_engine(None)
             self.plot_figure._grim_delta_layout = False
-        if self.last_plot_mode not in ('isar_image', 'isar_composite') and getattr(self.plot_figure, '_grim_isar_layout', False):
-            self.plot_figure.set_layout_engine(None)
-            self.plot_figure._grim_isar_layout = False
-        if self.last_plot_mode not in ("frequency", "elevation_sweep", "cdf") and getattr(
-            self.plot_figure, "_grim_analysis_constrained_layout", False
-        ):
+        if self.last_plot_mode not in ('isar_image', 'isar_composite'):
+            if getattr(self, "_active_plot_tab", None) == "isar":
+                self._cancel_isar_image()
+            if getattr(self.plot_figure, '_grim_isar_layout', False):
+                self.plot_figure.set_layout_engine(None)
+                self.plot_figure._grim_isar_layout = False
+        if self.last_plot_mode not in (
+            "azimuth_rect", "azimuth_polar", "frequency", "elevation_sweep", "cdf", "sector_stats", "compare"
+        ) and getattr(self.plot_figure, "_grim_analysis_constrained_layout", False):
             self.plot_figure.set_layout_engine(None)
             self.plot_figure._grim_analysis_constrained_layout = False
         selection_notice = getattr(self, "_pending_parameter_selection_notice", None)
@@ -1297,6 +1366,12 @@ class PlotOpsMixin(PlotMarkersMixin, PlotSliderMixin, DatasetPlotStyleMixin):
             notes = self._plot_render_notes = []
         if note and note not in notes:
             notes.append(note)
+
+    def _note_repeated_azimuth(self, name, dataset, azimuths, elevations, frequencies, polarizations) -> None:
+        """Note a direction stored twice (0 and 360) with two different levels."""
+        note = repeat_note(dataset, azimuths, elevations, frequencies, polarizations)
+        if note:
+            self._note_plot_render(f"{name}: {note}")
 
     def _show_plot_status(self, message: str) -> None:
         self._refresh_display_reduction_notice()
@@ -1690,6 +1765,26 @@ class PlotOpsMixin(PlotMarkersMixin, PlotSliderMixin, DatasetPlotStyleMixin):
         axes = self.plot_axes or [self.plot_ax]
         return [ax for ax in axes if ax is not None]
 
+    def _panel_fit_limits(self):
+        """The limits of its own that each panel fits, and the widest range of them all.
+
+        None where one range is right for every panel. The limit boxes hold the
+        widest range while the panels are fitted; any other one is for all panels.
+        """
+        if (getattr(self.plot_figure, "_grim_independent_x", False)
+                or getattr(self.plot_figure, "_grim_independent_y", False)):
+            return None
+        axes = self.plot_axes or [self.plot_ax]
+        own = [getattr(ax, "_grim_data_limits", None) for ax in axes]
+        if len(axes) < 2 or any(limits is None for limits in own):
+            return None
+        x_low, x_high, y_low, y_high = np.transpose(own)
+        return dict(zip(axes, own)), ((x_low.min(), x_high.max()), (y_low.min(), y_high.max()))
+
+    @staticmethod
+    def _same_range(first, second) -> bool:
+        return bool(np.allclose(first, second, rtol=0.0, atol=1e-9 * abs(second[1] - second[0])))
+
     def _sync_plot_limit_spins_from_axes(
         self,
         ax,
@@ -1702,6 +1797,7 @@ class PlotOpsMixin(PlotMarkersMixin, PlotSliderMixin, DatasetPlotStyleMixin):
         if (getattr(self.plot_figure, "_grim_independent_y", False)
                 or getattr(self.plot_figure, "_grim_independent_x", False)):
             self.plot_figure._grim_limit_axes = ax
+        fit = self._panel_fit_limits()
 
         if sync_x:
             if ax.name == "polar":
@@ -1711,6 +1807,8 @@ class PlotOpsMixin(PlotMarkersMixin, PlotSliderMixin, DatasetPlotStyleMixin):
                 )
             else:
                 xmin, xmax = ax.get_xlim()
+                if fit is not None and ax in fit[0] and self._same_range((xmin, xmax), fit[0][ax][:2]):
+                    xmin, xmax = fit[1][0]
             if np.isfinite(xmin) and np.isfinite(xmax):
                 self.spin_plot_xmin.blockSignals(True)
                 self.spin_plot_xmax.blockSignals(True)
@@ -1721,6 +1819,8 @@ class PlotOpsMixin(PlotMarkersMixin, PlotSliderMixin, DatasetPlotStyleMixin):
 
         if sync_y:
             ymin, ymax = ax.get_ylim()
+            if fit is not None and ax in fit[0] and self._same_range((ymin, ymax), fit[0][ax][2:]):
+                ymin, ymax = fit[1][1]
             if np.isfinite(ymin) and np.isfinite(ymax):
                 self.spin_plot_ymin.blockSignals(True)
                 self.spin_plot_ymax.blockSignals(True)
@@ -1757,6 +1857,9 @@ class PlotOpsMixin(PlotMarkersMixin, PlotSliderMixin, DatasetPlotStyleMixin):
             return
         ax = drag.get("ax")
         self._pan_drag = None
+        layout = drag.get("layout")
+        if layout is not None:
+            vars(layout).pop("execute", None)
         if sync_limits and ax is not None:
             self._sync_plot_limit_spins_from_axes(ax, sync_x=True, sync_y=True)
 
@@ -1914,13 +2017,17 @@ class PlotOpsMixin(PlotMarkersMixin, PlotSliderMixin, DatasetPlotStyleMixin):
             ymin, ymax = ax.get_ylim()
             if not all(np.isfinite(v) for v in (xmin, xmax, ymin, ymax)):
                 return
+            # The numbers on the axes change while the plot moves. A layout that
+            # makes room for them anew would push it away from under the mouse.
+            layout = self.plot_figure.get_layout_engine()
+            if layout is not None:
+                layout.execute = lambda figure: None
             self._pan_drag = {
                 "ax": ax,
                 "canvas": event.canvas,
                 "x0": float(x0),
                 "y0": float(y0),
-                "xlim0": (float(xmin), float(xmax)),
-                "ylim0": (float(ymin), float(ymax)),
+                "layout": layout,
             }
             return
         if button is not MouseButton.LEFT:
@@ -1992,12 +2099,14 @@ class PlotOpsMixin(PlotMarkersMixin, PlotSliderMixin, DatasetPlotStyleMixin):
             if x1 is None or y1 is None or not np.isfinite(x1) or not np.isfinite(y1):
                 return
 
+            # The mouse is read with the axes as the last step left them, so
+            # this is the way that is still missing, not the whole way.
             dx = float(x1) - float(pan_drag["x0"])
             dy = float(y1) - float(pan_drag["y0"])
-            xmin0, xmax0 = pan_drag["xlim0"]
-            ymin0, ymax0 = pan_drag["ylim0"]
-            ax.set_xlim(float(xmin0) - dx, float(xmax0) - dx)
-            ax.set_ylim(float(ymin0) - dy, float(ymax0) - dy)
+            xmin, xmax = ax.get_xlim()
+            ymin, ymax = ax.get_ylim()
+            ax.set_xlim(float(xmin) - dx, float(xmax) - dx)
+            ax.set_ylim(float(ymin) - dy, float(ymax) - dy)
             event.canvas.draw_idle()
             return
 
@@ -2112,7 +2221,12 @@ class PlotOpsMixin(PlotMarkersMixin, PlotSliderMixin, DatasetPlotStyleMixin):
         y_axis = getattr(self.plot_figure, "_grim_limit_axes", self.plot_ax)
         if y_axis not in axes:
             y_axis = self.plot_ax
+        fit = self._panel_fit_limits()
+        x_limits, y_limits = (xmin, xmax), (ymin, ymax)
         for ax in axes:
+            if fit is not None:
+                xmin, xmax = fit[0][ax][:2] if self._same_range(x_limits, fit[1][0]) else x_limits
+                ymin, ymax = fit[0][ax][2:] if self._same_range(y_limits, fit[1][1]) else y_limits
             ax.set_autoscale_on(False)
             if ax.name == "polar":
                 # Always show the full polar grid; the x limits only choose
@@ -2152,7 +2266,9 @@ class PlotOpsMixin(PlotMarkersMixin, PlotSliderMixin, DatasetPlotStyleMixin):
                             f"X tick step requested over {plot_common.MAX_EXPLICIT_TICKS} ticks; "
                             "increase the X tick step."
                         )
-                    ax.set_xticks(ticks)
+                    _place_ticks(ax.xaxis, ticks)
+                else:
+                    _restore_ticks(ax.xaxis)
             if independent_y and ax is not y_axis:
                 continue
             ax.set_ylim(ymin, ymax)
@@ -2164,8 +2280,19 @@ class PlotOpsMixin(PlotMarkersMixin, PlotSliderMixin, DatasetPlotStyleMixin):
                         f"Y tick step requested over {plot_common.MAX_EXPLICIT_TICKS} ticks; "
                         "increase the Y tick step."
                     )
-                ax.set_yticks(ticks)
+                _place_ticks(ax.yaxis, ticks)
+            else:
+                _restore_ticks(ax.yaxis)
         self.plot_canvas.draw_idle()
+
+    def _clear_tick_step(self, coordinate) -> None:
+        """Fit chooses the numbers of an axis again: no tick step, and none of its ticks."""
+        spin = getattr(self, f"spin_plot_{coordinate}step")
+        blocked = spin.blockSignals(True)
+        spin.setValue(0.0)
+        spin.blockSignals(blocked)
+        for ax in self.plot_axes or [self.plot_ax]:
+            _restore_ticks(getattr(ax, f"{coordinate}axis"))
 
     def _fit_both(self) -> None:
         if (getattr(self.plot_figure, "_grim_independent_x", False)
@@ -2205,6 +2332,15 @@ class PlotOpsMixin(PlotMarkersMixin, PlotSliderMixin, DatasetPlotStyleMixin):
         ) + 1
         self._last_isar_completed_view_revision = None
         self._last_isar_figure_token = None
+
+    def _cancel_isar_image(self) -> None:
+        """Another plot takes the ISAR canvas: drop the image being computed, and one that waits."""
+        pending = getattr(self, "_isar_pending", None) or {}
+        self._isar_pending = None
+        for event in (getattr(self, "_isar_cancel_event", None), pending.get("_cancel_event")):
+            if event is not None:
+                event.set()
+        self._invalidate_isar_figure()
 
     def _invalidate_isar_result(self) -> None:
         """Invalidate source/settings-bound ISAR state immediately.
@@ -2314,8 +2450,12 @@ class PlotOpsMixin(PlotMarkersMixin, PlotSliderMixin, DatasetPlotStyleMixin):
         pending = getattr(self, "_isar_pending", None)
         self._isar_pending = None
         ok = not isinstance(result, str)
-        superseded = pending is not None and params.get("_cancel_event") is not None \
-            and params["_cancel_event"].is_set()
+        # A newer plot on this canvas also says in the status line what is shown.
+        replaced = (params.get("figure_token") is self.plot_figure
+                    and params.get("plot_mode", "isar_image") != self.last_plot_mode)
+        superseded = replaced or (
+            pending is not None and params.get("_cancel_event") is not None
+            and params["_cancel_event"].is_set())
         if superseded:
             ok = False
         elif not ok:
@@ -2533,10 +2673,7 @@ class PlotOpsMixin(PlotMarkersMixin, PlotSliderMixin, DatasetPlotStyleMixin):
                 ax.set_autoscaley_on(False)
         for coordinate, enabled in (("x", scalex), ("y", scaley)):
             if enabled:
-                spin = getattr(self, f"spin_plot_{coordinate}step")
-                blocked = spin.blockSignals(True)
-                spin.setValue(0.)
-                spin.blockSignals(blocked)
+                self._clear_tick_step(coordinate)
         selected = getattr(self.plot_figure, "_grim_limit_axes", self.plot_ax)
         if selected not in axes:
             selected = self.plot_ax
@@ -2568,10 +2705,7 @@ class PlotOpsMixin(PlotMarkersMixin, PlotSliderMixin, DatasetPlotStyleMixin):
         self.spin_plot_xmax.blockSignals(True)
         plot_common.set_spin_value(self.spin_plot_xmin, float(xmin))
         plot_common.set_spin_value(self.spin_plot_xmax, float(xmax))
-        if self.spin_plot_xstep.value() > 0.0:
-            self.spin_plot_xstep.blockSignals(True)
-            self.spin_plot_xstep.setValue(0.0)
-            self.spin_plot_xstep.blockSignals(False)
+        self._clear_tick_step("x")
         self.spin_plot_xmin.blockSignals(False)
         self.spin_plot_xmax.blockSignals(False)
         self._apply_plot_limits()
@@ -2587,9 +2721,7 @@ class PlotOpsMixin(PlotMarkersMixin, PlotSliderMixin, DatasetPlotStyleMixin):
                 ax.relim()
                 ax.autoscale_view(scalex=False, scaley=True)
                 ax.set_autoscaley_on(False)
-            self.spin_plot_ystep.blockSignals(True)
-            self.spin_plot_ystep.setValue(0.0)
-            self.spin_plot_ystep.blockSignals(False)
+            self._clear_tick_step("y")
             self._sync_plot_limit_spins_from_axes(self.plot_ax, sync_x=False, sync_y=True)
             return
         if self.plot_ax.name == "polar":
@@ -2598,10 +2730,7 @@ class PlotOpsMixin(PlotMarkersMixin, PlotSliderMixin, DatasetPlotStyleMixin):
             self.spin_plot_ymax.blockSignals(True)
             plot_common.set_spin_value(self.spin_plot_ymin, float(ymin))
             plot_common.set_spin_value(self.spin_plot_ymax, float(ymax))
-            if self.spin_plot_ystep.value() > 0.0:
-                self.spin_plot_ystep.blockSignals(True)
-                self.spin_plot_ystep.setValue(0.0)
-                self.spin_plot_ystep.blockSignals(False)
+            self._clear_tick_step("y")
             self.spin_plot_ymin.blockSignals(False)
             self.spin_plot_ymax.blockSignals(False)
             axes = self.plot_axes or [self.plot_ax]
@@ -2629,10 +2758,7 @@ class PlotOpsMixin(PlotMarkersMixin, PlotSliderMixin, DatasetPlotStyleMixin):
         self.spin_plot_ymax.blockSignals(True)
         plot_common.set_spin_value(self.spin_plot_ymin, float(ymin))
         plot_common.set_spin_value(self.spin_plot_ymax, float(ymax))
-        if self.spin_plot_ystep.value() > 0.0:
-            self.spin_plot_ystep.blockSignals(True)
-            self.spin_plot_ystep.setValue(0.0)
-            self.spin_plot_ystep.blockSignals(False)
+        self._clear_tick_step("y")
         self.spin_plot_ymin.blockSignals(False)
         self.spin_plot_ymax.blockSignals(False)
         self._apply_plot_limits()
@@ -2674,10 +2800,9 @@ class PlotOpsMixin(PlotMarkersMixin, PlotSliderMixin, DatasetPlotStyleMixin):
                 pass
         legend.set_visible(True)
         legend.set_zorder(1000)
-        try:
-            legend.set_in_layout(True)
-        except AttributeError:
-            pass
+        # The legend lies over a plot that fills the canvas. If the layout made
+        # room for one larger than the axes, only a strip of the plot would stay.
+        legend.set_in_layout(not getattr(self.plot_figure, "_grim_analysis_constrained_layout", False))
         for text in legend.get_texts():
             text.set_color(self._current_plot_text())
         frame = legend.get_frame()
@@ -3405,7 +3530,8 @@ class PlotOpsMixin(PlotMarkersMixin, PlotSliderMixin, DatasetPlotStyleMixin):
             if not controls.sector_boxes():
                 return
         self._set_compare_sector_controls_visible(False)
-        sector_stats_mode.render(self)
+        if sector_stats_mode.render(self):
+            return
         self._capture_successful_python_plot("sector_stats")
         self._restore_plot_markers()
         self._maybe_autoscale()
@@ -3440,7 +3566,8 @@ class PlotOpsMixin(PlotMarkersMixin, PlotSliderMixin, DatasetPlotStyleMixin):
         return top_ax, res_ax
 
     def _on_isar_progress(self, params, detail):
-        if params.get("isar_input_revision") == getattr(self, "_isar_input_revision", 0):
+        if (params.get("isar_input_revision") == getattr(self, "_isar_input_revision", 0)
+                and not params["_cancel_event"].is_set()):
             self.status.showMessage("ISAR: " + detail)
 
     def _isar_control_changed(self, context, widget):

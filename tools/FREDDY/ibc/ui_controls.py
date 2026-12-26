@@ -47,6 +47,17 @@ except Exception:  # pragma: no cover - lets the module import without a GUI too
         return None
 
 
+def accept_as_copy(event) -> None:
+    """Take dragged files as a copy, so that the originals stay in their folder.
+
+    With Shift held, Windows Explorer proposes to move files, and it removes
+    the originals once a program accepts that. If a source allows nothing but
+    a move, Qt keeps the move, and the files are refused.
+    """
+    event.setDropAction(Qt.DropAction.CopyAction)
+    event.setAccepted(event.dropAction() != Qt.DropAction.MoveAction)
+
+
 class StringVar(QObject):
     """Lightweight ``tk.StringVar`` work-alike backed by a Qt signal."""
 

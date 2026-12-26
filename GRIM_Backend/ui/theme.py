@@ -52,6 +52,8 @@ def _build_base_qss(palette: Mapping[str, object]) -> str:
     QMenu::item:selected {{ background: {palette['checked_bg']}; color: white; }}
     QMenu::indicator:checked {{ background: {palette['checked_border']}; }}
     QStatusBar {{ background: {palette['panel_bg']}; color: {palette['muted']}; }}
+    QToolBar {{ background: {palette['panel_bg']}; }}    /* Matplotlib picks white or black icons by this background. */
+    FigureCanvasQT {{ background: transparent; }}    /* Matplotlib's white shows at the edge of a plot when Windows scales. */
     QWidget {{ color: {palette['text']}; }}
     QDialog {{ background: {palette['win_bg']}; color: {palette['text']}; }}
     QFrame {{ background: {palette['panel_bg']}; border: 1px solid {palette['border']}; border-radius: 8px; }}

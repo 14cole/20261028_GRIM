@@ -96,14 +96,18 @@ class PlotSliderMixin:
             bar.set_positions([], 0)
             return
         native_values = getattr(dataset, {"frequency": "frequencies", "azimuth": "azimuths", "elevation": "elevations"}[axis])
-        key = (id(dataset), id(native_values), axis, mode, widget.count(), str((dataset.units or {}).get(axis, "")))
+        # The list hides coordinates without data for the selected
+        # polarization. Plan over its rows, so a frame's label, selected item
+        # and plotted sample are always the same coordinate.
+        shown = np.asarray(widget.displayed_axis_indices(), dtype=np.intp)
+        key = (id(dataset), id(native_values), axis, mode, shown.tobytes(), str((dataset.units or {}).get(axis, "")))
         plan_key = (key, bar.band_width.value() if band else None,
                     bar.step_mode.currentData() if band else None,
                     bar.advance.value() if band and bar.step_mode.currentData() == "custom" else None)
         if plan_key == getattr(bar, "_plan_key", None) and bar._frames is not None:
             self._sync_slider_position(bar, widget, band)
             return
-        values = np.asarray(native_values, dtype=float)
+        values = np.asarray(native_values, dtype=float)[shown]
         unit = str((dataset.units or {}).get(axis, ""))
         if axis == "azimuth" and band:
             from .modes.isar_mode import _angle_values_to_degrees
@@ -150,24 +154,30 @@ class PlotSliderMixin:
                         bar.step_mode.currentData() if band else None,
                         bar.advance.value() if band and bar.step_mode.currentData() == "custom" else None)
         bar._labels = FrameLabels(frames)
+        source = (f"All dataset {axis} samples" if len(shown) == len(native_values) else
+                  f"{len(shown)} of {len(native_values)} dataset {axis} samples (those with data for the selected polarization)")
         if band:
             preview = "; ".join(frames.label(i) for i in range(min(3, len(frames))))
             if len(frames) > 3:
                 preview += "; …; " + frames.label(len(frames)-1)
             bar.sequence_note.setText(
-                f"All dataset {axis} samples · {len(frames)} windows: {preview}. "
+                f"{source} · {len(frames)} windows: {preview}. "
                 "Endpoints are inclusive. Final windows may be shorter; duplicate sample sets and windows with fewer than two samples are omitted.")
         else:
-            bar.sequence_note.setText(f"All dataset {axis} samples · {len(frames)} positions.")
+            bar.sequence_note.setText(f"{source} · {len(frames)} positions.")
         self._sync_slider_position(bar, widget, band)
 
     def _sync_slider_position(self, bar, widget, band):
         frames = bar._frames
-        rows = [widget.row(item) for item in widget.selectedItems()] if not band else []
+        rows = sorted(widget.row(item) for item in widget.selectedItems()) if not band else []
         current = bar.slider.value()
-        if not band and rows:
+        # A step that waits to be drawn is newer than the rows it started from,
+        # unless other rows have been selected since.
+        waiting = bar._debounce.isActive() and rows == getattr(bar, "_drawn_rows", None)
+        if not band and rows and not waiting:
             matches = np.flatnonzero(frames.rows == min(rows))
             current = int(matches[0]) if len(matches) else 0
+        bar._drawn_rows = rows
         bar.set_positions(bar._labels, current)
 
     def _on_plot_slider_moved(self, row: int) -> None:
@@ -202,7 +212,8 @@ class PlotSliderMixin:
         blocked = widget.blockSignals(True)
         try:
             widget.clearSelection()
-            for index in frames.selection(row):
+            bar._drawn_rows = sorted(map(int, frames.selection(row)))
+            for index in bar._drawn_rows:
                 widget.item(index).setSelected(True)
             widget.scrollToItem(widget.item(frames.selection(row)[0]))
         finally:

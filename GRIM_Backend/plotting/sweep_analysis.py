@@ -4,6 +4,9 @@ from __future__ import annotations
 import warnings
 import numpy as np
 
+from GRIM_Backend.datasets.periodic_azimuth import azimuth_period, count_once, distinct_directions
+from GRIM_Backend.datasets.reduction_workspace import _vectorized_nan_rank, nan_free_median
+
 from .modes import common
 
 
@@ -65,10 +68,11 @@ def reduce_power(power, config):
             value = np.nanmean(clean, axis=0)
         elif mode == "max":
             value = np.nanmax(clean, axis=0)
+        elif mode == "median":
+            value = _vectorized_nan_rank(clean, (0,), nan_free_median, ())[0]
         else:
-            q = 50. if mode == "median" else config["percentile"]
-            method = "linear" if mode == "median" or config.get("interpolate", False) else "inverted_cdf"
-            value = np.nanpercentile(clean, q, axis=0, method=method)
+            method = "linear" if config.get("interpolate", False) else "inverted_cdf"
+            value = _vectorized_nan_rank(clean, (0,), np.percentile, (config["percentile"],), {"method": method})[0]
     return value, np.sum(valid, axis=0)
 
 
@@ -126,6 +130,8 @@ def iter_series(name, dataset, reference, selection, *, sweep_axis, config=None,
     az_display = common.values_for_display(reference, dataset, "azimuth", az_native)
     az_name, az_unit = common.angular_axis_name(reference, "azimuth"), common.axis_unit(reference, "azimuth")
     individual = config["mode"] == "individual"
+    period = azimuth_period(dataset)
+    directions = len(distinct_directions(az_native, period))
     for fixed_index in fixed_indices:
         fixed_native = float(getattr(dataset, "elevations" if fixed_axis == "elevation" else "frequencies")[fixed_index])
         fixed_display = float(common.values_for_display(reference, dataset, fixed_axis, [fixed_native])[0])
@@ -158,7 +164,13 @@ def iter_series(name, dataset, reference, selection, *, sweep_axis, config=None,
                         values = np.where(valid, block[0], np.nan)
                     counts = valid.astype(int)
                 else:
-                    values, counts = reduce_phase(block, config) if phase else reduce_power(block, config)
+                    reduce = reduce_phase if phase else reduce_power
+                    once = count_once(block, az_native, period, valid=(
+                        (lambda row: np.isfinite(row) & (row != 0)) if phase
+                        else (lambda row: np.isfinite(row) & (row >= 0.))))
+                    values, counts = reduce(once, config)
+                    if config["mode"] == "max" and once is not block:
+                        values = reduce(block, config)[0]  # neither copy may hide the strongest look
                 reduced[start:stop], count[start:stop] = values, counts
             if individual:
                 description = f"{'Az' if az_name == 'Azimuth' else az_name} {az_display[az_position]:.6g} {az_unit}"
@@ -168,7 +180,8 @@ def iter_series(name, dataset, reference, selection, *, sweep_axis, config=None,
                 az_identity = tuple(float(value) for value in az_native)
             display = display_values(dataset, reduced, phase=phase, scale=scale, frequency=frequency, preserve_zeros=preserve_zeros)
             low_count, high_count = int(np.min(count)), int(np.max(count))
-            coverage = f"n{low_count}/{len(group)}" if low_count == high_count else f"n{low_count}–{high_count}/{len(group)}"
+            total = 1 if individual else directions
+            coverage = f"n{low_count}/{total}" if low_count == high_count else f"n{low_count}–{high_count}/{total}"
             label = (f"{name} | Pol {dataset.polarizations[pol_idx]}, {fixed_name} {fixed_display:.6g} "
                      f"{common.axis_unit(reference, fixed_axis)}, {description}; {coverage}")
             method = ("linear" if config["interpolate"] else "inverted_cdf") if not phase and config["mode"] == "percentile" else None

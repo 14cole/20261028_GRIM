@@ -240,6 +240,14 @@ def result_storage_info():
             "cache_dir": policy.cache_dir if policy else None}
 
 
+def keeps_precision(values, dtype):
+    """Whether real ``dtype`` holds every finite value without overflow or lost digits."""
+    size = np.abs(values[np.isfinite(values) & (values != 0)])
+    limits = np.finfo(dtype)
+    return limits.dtype == values.dtype or not size.size or (
+        size.min() >= limits.tiny and size.max() <= limits.max)
+
+
 def typed_samples(values, dtype):
     """Keep lazy components lazy and promote concrete arrays in bounded tiles."""
     if not hasattr(values, "shape") or not hasattr(values, "dtype"):

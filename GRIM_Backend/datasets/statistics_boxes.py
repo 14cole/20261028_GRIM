@@ -38,9 +38,5 @@ def normalize_boxes(boxes):
 def box_specs(boxes):
     """One operation spec per row; never form a product of separate band lists."""
     return [dict(azimuth_band=box['azimuth_band'], frequency_band=box['frequency_band'],
-                 azimuth_closed=True,
-                 # Increasing bounds select literal coordinates: 0 and 360
-                 # must not pull each other into a partial box at the seam.
-                 azimuth_modular=box['azimuth_band'][1] < box['azimuth_band'][0],
-                 box_name=box['name'])
+                 azimuth_closed=True, box_name=box['name'])
             for box in normalize_boxes(boxes)]

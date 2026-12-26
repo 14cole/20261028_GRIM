@@ -48,7 +48,7 @@ def _series(self, reference, dataset, name, selection, polarization):
                 f"{elev_name} {elevation:.12g} {elev_unit}"
             )
             trace_key = (selected_azimuths, native_elevation, native_frequency, str(pol_value))
-            yield az_values, np.asarray(display), label, trace_key
+            yield az_values, self._mark_zero_power(np.asarray(display), raw), label, trace_key
 
 
 def _plan_series(self, reference, datasets, az_values, elev_values, freq_values, polarization):
@@ -106,6 +106,9 @@ def render(self) -> None:
         datasets,
     ):
         return
+    # Fixed margins are a share of the height, too small for the labels of a low plot.
+    self.plot_figure.set_layout_engine("constrained")
+    self.plot_figure._grim_analysis_constrained_layout = True
 
     rendered = 0
     omitted = 0

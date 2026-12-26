@@ -5,7 +5,8 @@ the caller supplies cancellation, progress, and optional evaluation adapters.
 """
 from __future__ import annotations
 
-from .mix_analysis import evaluate_mix_performance, build_mix_display
+from .mix_analysis import build_mix_display, check_aligned_angles, evaluate_mix_performance
+from .particle_shape import BRUGGEMAN_ALIGNED, component_shape
 from dataclasses import dataclass
 try:
     import numpy as np
@@ -22,6 +23,7 @@ from .compute import (
     InverseCandidate,
     LayerConfig,
     LoadedLayer,
+    MIX_RULE_BRUGGEMAN,
     MIX_RULE_LABELS,
     MaterialTable,
     MixCandidate,
@@ -49,6 +51,7 @@ from .robust_config import validate_robust_setup
 from .tolerance_config import StopToleranceAnalysis
 from .inverse_workflow import StopInverseSearch, search_identity
 from .inverse_grid import DesignGrid
+from .requirements import requirement_gap
 from .sweep_admission import validate_inverse_grid, validate_mix_grid, validate_grid
 
 
@@ -119,7 +122,7 @@ def score_inverse_candidate(target_freqs, target_angles, candidate_layers, wave_
     if requirement_db is not None:
         # A minimax score: negative/zero gap passes every analyzed condition.
         # Retain the legacy mean diagnostics separately from this objective.
-        score_db = worst_point - requirement_db
+        score_db = requirement_gap(requirement_db, worst_point)
     return score_db, nominal_mean, worst_mean, avg_mean, best_mean
 
 
@@ -312,10 +315,27 @@ def run_inverse_search(request: InverseSearchRequest, *, stop_requested, progres
                                  plots_complete=plots_complete))
         last_checkpoint = now
 
+    kernel = None
+    if numpy_available and not manufacturing:
+        from .inverse_kernel import InverseGridKernel
+        kernel = InverseGridKernel(
+            grid, target_freqs, target_angles, pols, scales,
+            lambda pol, angle, e_scale, m_scale: prepared_inverse_wave_terms[
+                (pol, angle, e_scale, m_scale) if len(pols)>1 else (angle, e_scale, m_scale)])
+
     publish_checkpoint(force=True)
     try:
         while next_index < grid.total:
             check_stop()
+            if kernel is not None:
+                rows = kernel.score(next_index, score_mode, requirement_db, stop_requested)
+                if not np.all(np.isfinite(rows)):
+                    raise ValueError(f'Combination {next_index + 1}: incomplete or nonfinite scores.')
+                score_rows.frombytes(rows.tobytes())
+                next_index += len(rows)
+                progress(next_index, grid.total, 'Analyzing')
+                publish_checkpoint()
+                continue
             thicknesses, resistances = grid.design(next_index)
             if manufacturing:
                 scores = score_manufacturing(build_loaded_layers(thicknesses, resistances), target_freqs,
@@ -496,6 +516,8 @@ def run_mix_search(request: MixSearchRequest, *, evaluate_performance=evaluate_m
             cache[key] = read_table(Path(key))
         comps.append({**component, "file": key, "table": cache[key]})
 
+    shapes = [component_shape(component) for component in comps]
+    check_aligned_angles(rule_norm, shapes, performance_config)
     base_components = [
         MixComponent(table=component["table"], parts=1.0)
         for component in comps
@@ -509,7 +531,7 @@ def run_mix_search(request: MixSearchRequest, *, evaluate_performance=evaluate_m
     def score_fractions(fractions: list[float]):
         check_stop()
         table = combine_mix(
-            target_freqs, eps_cols, mu_cols, fractions, rule_norm
+            target_freqs, eps_cols, mu_cols, fractions, rule_norm, shapes
         )
         corner_values: list[float] = []
         nominal: float | None = None
@@ -567,6 +589,10 @@ def run_mix_search(request: MixSearchRequest, *, evaluate_performance=evaluate_m
 
     def fraction_key(values):
         return tuple(round(value, 10) for value in values)
+
+    if rule_norm == MIX_RULE_BRUGGEMAN and any(shape.in_plane for shape in shapes):
+        # Every recipe would fail for this reason, and the search only counts failures.
+        raise ValueError(BRUGGEMAN_ALIGNED)
 
     def proposals():
         # Bound duplicate bookkeeping and score immediately; a large requested
@@ -703,7 +729,7 @@ def run_mix_search(request: MixSearchRequest, *, evaluate_performance=evaluate_m
             )
         )
         display_components = [
-            MixComponent(table=comps[i]["table"], parts=fractions[i])
+            MixComponent(table=comps[i]["table"], parts=fractions[i], shape=shapes[i])
             for i in range(len(comps))
         ]
         plot_data.append(
@@ -728,7 +754,7 @@ def run_mix_search(request: MixSearchRequest, *, evaluate_performance=evaluate_m
         )
     )
     advisories = " ".join(
-        mix_model_advisories(rule_norm, best_candidate.fractions)
+        mix_model_advisories(rule_norm, best_candidate.fractions, shapes)
     )
     if property_mode:
         target_text = f"Target: {prop_desc}; {target_desc}"
@@ -749,7 +775,7 @@ def run_mix_search(request: MixSearchRequest, *, evaluate_performance=evaluate_m
         )
         result_text = (
             f"Search score: {best_candidate.score_db:+.3f} "
-            f"{best_candidate.score_unit}; certified worst-corner gap "
+            f"{best_candidate.score_unit}; worst sampled-case gap "
             f"{best_candidate.worst_mean_db:+.3f} {best_candidate.score_unit} "
             f"({status}; gap <= 0 passes); nominal gap "
             f"{best_candidate.nominal_mean_db:+.3f}"

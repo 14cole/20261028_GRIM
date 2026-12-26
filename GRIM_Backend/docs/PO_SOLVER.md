@@ -1,0 +1,275 @@
+# PO solver
+
+The PO Solver tab computes the radar cross section of a whole body from its surface mesh, by
+physical optics (PO). A small body takes seconds, a large one with many looks hours. The
+result is an estimate, not a full-wave solution: the table under [Accuracy](#accuracy) says how
+close it comes.
+
+1. **Body**: choose the surface mesh, or drop its file anywhere on the tab. The list beside the
+   name holds the meshes that you solved lately. The units are inches unless you choose others.
+   Compare the size that the tab shows, because mesh files do not say their units.
+2. **Material**: bare metal, one coating, or a material for each block of the mesh.
+3. **Radar looks**: enter the frequencies, azimuths and elevations, each as a list or a range.
+   Dots around the shape show from where the radar looks, one for each azimuth at each elevation.
+4. **Result**: a name is proposed from the mesh and its materials. Type another one if you like.
+   Results go beside the mesh, or to the folder that you choose with **Folder…**.
+5. Press **Solve**. The run joins the list below, and its plot takes the place of the one before
+   when it is done. You can press it while the tab still reads the mesh: the run starts once the
+   mesh is read.
+
+The tab starts with the entries of the last time.
+
+### Runs
+
+Each solve is a run with a file of its own. The name goes on by itself, such as to `body_po_2`,
+so no result takes the place of an earlier one. A file that exists is replaced only when you
+enter its name and say yes. If another program saves a file under that name while the run goes on,
+that file is kept, and the result gets the next free name.
+
+You can enter the next run while one goes on, for example the same body with a coating. Runs solve
+one after another. **State** says how much of a run is done. Rest the pointer on it to read how long
+it still takes. A run solves the files as they were
+when you pressed **Solve**: if its mesh or a coating is saved anew while it waits, it is not
+solved, and the list says **Failed**. Click it to see why.
+
+A run that is done is plotted alone. Tick others to plot them with it, up to five at a time. With
+several runs, each has its own color, and the plot shows VV. Choose **VV and HH** above it to see
+both. A run that you tick is shown at a frequency and elevation that it was solved at. Those that were
+not solved there are left out, and a line above the plot says so.
+
+Click a run to mark it. A warning sign in the list means that there is something to check, such as
+a mesh that is too coarse for the highest frequency. Rest the pointer on the run to read it, and to
+see what the run was solved with.
+
+| Button | What it does |
+| --- | --- |
+| **Open result…** | Adds saved results to the list. You can also drop their files on the tab |
+| **Use these settings** | Enters what the marked run was solved with, to change it and solve again |
+| **Remove** | Takes the marked run off the list. Its file stays |
+| **Cancel** | Stands in the place of **Remove** while a run goes on or waits. No file is changed |
+| **Use as the body in Assembly** | Gives Assembly the marked run's response, the mesh and its units, to add wings, points and lines |
+| **Show in Plotting** | Loads the runs that the plot shows as datasets, beside your measurements and other solvers, and plots the same there |
+
+The list starts empty each time you open GRIM. The files stay, and **Open result…** brings them back.
+
+Plotting draws several runs only as far as the samples of one of them go. With two runs over
+different azimuths or bands, such as 2 to 6 GHz and 4 to 8 GHz, the tab says which one is cut short.
+Show that one alone to see all of it.
+
+When a result in the list is saved anew, such as by a second window of GRIM, the tab reads it again as
+you come back, and says so.
+
+When a result cannot be saved at the end, because another program holds the file, it is saved beside
+it under a new name, and the tab says so.
+
+### The plot and the shape
+
+The plot shows the levels in dBsm along azimuth, elevation or frequency. Rest the pointer on it to
+read them. An arrow at the shape above then shows from where the radar looks. The ring around the
+shape shows the azimuths, and the dots the looks that are entered. Those behind the shape are
+fainter. Looks whose dots would run into each other share one. Click in the plot to follow the
+rays of that look with **Show bounces** (see [Bounces](#bounces)). The dots are gone meanwhile.
+Drag the line between plot and shape to give one of them more room.
+
+The shape is the mesh of the entries. When you mark a run of another mesh, press **Use these
+settings** to see its shape.
+
+### Azimuth and elevation
+
+They count in the axes of the mesh, as in SENTRi and other solvers that are run on the same mesh:
+
+| Azimuth | 0° | 90° | 180° | 270° (-90°) |
+| --- | --- | --- | --- | --- |
+| Radar on the side of | +x | +y | -x | -y |
+
+Elevation counts up from the horizon, SENTRi's theta down from +z. To compare the two in Plotting,
+use **SENTRi El→GRIM** on the SENTRi file. GHOST's bodies of revolution count azimuth from the
+nose instead: add 90 to theirs with **Shift** before you compare. Assembly takes +y as the
+nose, as for every mesh.
+
+The file holds VV, HH and VH with their phase,
+and is an ordinary `.grim` response. It says that it was solved from a mesh, with which
+materials.
+
+## What it counts
+
+It counts what the metal skin reflects, what bounces between its surfaces, such as wing
+and fuselage, which parts of the body hide others, and sharp edges. An edge is where the
+skin turns by more than 30 degrees, or by more than 10 where it does not go on turning
+beside it. Every bounce is followed until the ray leaves the body (see [Bounces](#bounces)).
+
+These are left out, so the real return is higher where they matter:
+
+- Grooves and gaps narrower than about a wavelength. Add those as line features in
+  Assembly, which use their own 2-D solution.
+- Waves that creep or travel along the skin. They matter for bodies shorter than about
+  5 wavelengths, and near the nose and tail of slender, pointed ones, where they are most
+  of the return: the real one can be 5 to 10 dB higher, and far higher where both ends are
+  pointed. Do not judge the nose-on level of such a body by this solver. A coating
+  that absorbs little holds such a wave too: nose-on looks came out 4 to 25 dB low.
+- Anything without metal behind it, such as a radome that the radar looks through.
+
+## The mesh
+
+It can be an STL file, a facet file (`.facet`, `.fac`) or an Exodus file (`.exo`, `.e`, `.g`,
+`.gen`). It is solved as it is drawn, in its own axes. If you hand it to Assembly, draw it with the
+nose toward +y, the right side toward +x and the top toward +z.
+
+It must be the whole outer skin, closed, and fine enough that flat triangles
+follow the curved skin. The tab says up to about which frequency it is when you enter a higher
+one, and whether it has holes. A fin without thickness needs both of its sides drawn.
+Solids that stand on each other or are mirrored halves may share a face: what lies inside
+the body is left out. Both must have the same triangles there, as in a mesh of joined
+solids. Join parts that overlap in a flat outer face into one solid before the export: skin
+that lies in one plane twice counts twice, up to 6 dB for that face.
+
+Pieces that are drawn inside out, such as a mirrored wing in a CAD export, are turned the right
+way. Only a mesh with holes cannot tell which side is out: for one that faces inward, tick **Flip
+mesh normals**, which appears for such a mesh.
+
+Leave out a wing that you want to add in Assembly from its 2-D sections. In both it would count
+twice.
+
+## Material
+
+Each line reads **name: material**. A mesh without blocks has one, **Whole body**. A mesh with two
+blocks or more has one for each block. Choose the material beside the name: **Metal (PEC)**, or
+**Material file…** for a coating. A file that you chose for one block is offered for the others.
+Click a name to outline that block in the view, or click the block to find its line. Rest the
+pointer on a name to see its share of the skin.
+
+The view shows each material in its own color, so blocks of the same material look the same. A
+material keeps its color when you change the others. Click the colored square to pick another one,
+which the tab remembers. The eye at the end of a line hides that block in the view, for a look inside
+a duct or behind a wing. It is still solved.
+
+When you export the mesh again under the same name, the tab notices it as you come back. Each block
+keeps the material that you gave its name. If the blocks have changed, the tab asks you to check the
+materials before it solves. Two blocks may not hold the same surface with different materials: take
+it out of one of them.
+
+A material file holds the surface impedance of a coating on metal, the nominal IBC file that
+FREDDY exports for a material stack. GHOST reads the same file. The mesh is the outer side of the
+coating, not the metal under it. The file must cover the frequencies that you solve. The same
+impedance counts at every angle, as in GHOST; FREDDY's **Check GHOST coating approximation** says
+how much that changes your stack.
+
+### Coat only a part of a mesh without blocks
+
+To coat a part of the body, such as the nose or the leading edges:
+
+1. Split the skin along the border of that part in CAD.
+2. Export the body's mesh.
+3. Export the coated skin alone as a second mesh, in the same units and at the same place. If
+   several places have the coating, put them all into this one file.
+4. Press **Coat only a part…**, choose the second mesh, and choose the material of its line.
+
+The line **Rest of the body** stays bare metal. The tab says how much of the skin the part covers,
+so that a wrong file shows at once. It also warns when a piece of the part does not lie on the
+skin, and when the border crosses triangles of the body's mesh: only whole triangles are
+coated, so step 1 matters most on large flat faces. The part's mesh may be coarser than the
+body's, and which way it is drawn does not matter. When you export the part again under the
+same name, the tab notices it as you come back. **Whole body** goes back to one material.
+
+### Export from Coreform Cubit
+
+1. Imprint and merge the geometry, so that the mesh has no gaps where blocks meet, and mesh
+   the outer surfaces with triangles or quads.
+2. Put the outer surfaces of each material into a block of their own, and name the block:
+   `block 1 add surface 1 to 6`, then `block 1 name "nose"`. Once there is a block, Cubit
+   exports only what is in one, so every outer surface needs a block. Keep the element types
+   that Cubit chooses. With the types `TRI` and `QUAD` it writes a flat mesh without heights.
+3. Give the command `export mesh "body.exo" overwrite`. GRIM reads both forms that Cubit writes,
+   classic and HDF5. HDF5 needs the Python package `h5py`, which **Setup_GRIM.bat** installs: run
+   it once more if your GRIM was set up before.
+4. Check the units in GRIM. The file does not hold them.
+
+Cubit writes a block that has both triangles and quads as two blocks. Give both the same
+material.
+
+Blocks of solid elements work as well: their outer sides are the skin. A surface block on a
+solid gives that skin its material, and surfaces between two solids do not count. The solver
+does not look inside a solid: a block of radome or foam is metal behind its impedance too. Side
+sets, node sets and results in the file are not read. The facet files that Cubit exports hold no
+blocks. A facet file of the kind that starts with a title and lists a material number for each
+facet does, and its material numbers become the blocks.
+
+## Radar looks
+
+Enter each quantity as on the GHOST tab. **List** takes values, separated by commas or spaces.
+**Range** takes a start, a stop and a step. The stop is always solved, also when the step does not
+divide the range. Azimuths from 0 to 360 are a full turn: 360 is the same look as 0 and is solved
+once.
+
+The tab reads the mesh while you fill in the rest, and says how long the run takes. It tries some
+looks on your computer for this, level and from above, with and without a coating. Its time is
+usually good to about a third. With hundreds of frequencies a run can take twice as long as told.
+Following the bounces takes most of it. Wings that are drawn as long thin triangles from root to
+tip take 5 to 16 times as long as the same skin in short triangles. While a run goes on, the time
+for a new mesh is told only after it.
+
+The tab does not check the azimuth steps. A body has peaks as narrow as about
+8.6 / (width in meters × frequency in GHz) degrees, where the width is the longest distance across it
+seen from above. Wider steps can miss peaks, and averages over azimuth can then read several dB too
+high or too low.
+
+## Bounces
+
+The radar's rays bounce from surface to surface before they leave. The solver follows each until it
+does. How often they bounce depends on the shape: once on a box, two or three times between wing
+and fuselage, often a dozen times or more in a deep duct. This is **Automatic**, and is right for
+nearly every body.
+
+To see it, tick **Show bounces** below the shape and enter from where the radar looks. The body turns
+transparent, and each ray changes its color with every bounce. The line below says how many of the
+rays bounce more than once, and how often at most. **Rays with** draws only those that bounce at
+least as often as you choose. Up to 60 rays are drawn. The percentages come from about 4,000 that
+are sent, and count those that hit the body.
+
+To solve with fewer bounces, open **Advanced** and choose a number. What the rays do after that many
+bounces is left out: it is dashed in the view. With two bounces or more, the result also says how much
+it is, as a share of what the radar lights. Choose a number for two reasons:
+
+- To find out where a return comes from. Solve once with one bounce and once with automatic, and
+  tick both runs: where the two differ, corners and ducts make the return.
+- To save time. One bounce takes about a third of the time or less. Two or more hardly save any,
+  except in a deep duct.
+
+A ray that is still inside after 50 bounces is given up. In ducts of up to 5 widths deep that was
+less than 0.3% of what the radar lights.
+
+## Accuracy
+
+Against exact solutions of bare metal bodies the average level differs by:
+
+| Look | Average difference |
+| --- | --- |
+| Round body: side and flat tail | Up to about 0.5 dB |
+| Round body: between nose and side | Up to about 1.5 dB |
+| Round body: between side and tail | Up to about 2.5 dB |
+| Round body: within 30 degrees of a conical nose | Up to about 3 dB |
+| Round body: within 30 degrees of a pointed, curved nose | 2 to 10 dB too low |
+| The same, body pointed at both ends | Up to 30 dB too low |
+| Into a corner, such as wing and fuselage | Up to about 4 dB |
+| Into a hollow tail, 2 to 4 wavelengths wide and about as deep | Up to about 5 dB |
+| Into a round duct at least 1.8 wavelengths wide, 2.5 to 5 times as deep | Up to about 2 dB over all looks into it, up to about 11 dB over 15 degrees |
+| Into a narrower rectangular duct, 1.2 to 1.5 wavelengths wide, 2.5 to 3.5 times as deep | Up to about 5 dB over all looks into it, up to about 10 dB over 20 to 30 degrees |
+
+Single looks differ more, above all in the dips between peaks. The cross-polarized
+return (VH, HV) of a small aircraft shape came out 5 to 15 dB low, so do not rely on it.
+On a mesh whose triangles stand in rows, such as a globe made of rings, the average over one turn
+in azimuth can be off by up to about 2.5 dB near the highest frequency that the tab names for the
+mesh, and by less than 1 dB below a third of it.
+
+Against exact solutions of coated round bodies the average level differs by up to about 1 dB
+at every look, corners included, and by up to about 4 dB into a hollow tail. Near the nose
+and tail of pointed bodies it came out up to 11 dB too low, as for bare metal. A real absorber
+layer 1.6 mm thick on a body 12 cm wide also came out within 1 dB, and one 6 mm thick within
+about 3 dB. Bare metal would have read 4 to 21 dB too high. Round bodies with a coating on a
+part only came out within about 1 dB, and within 30 degrees of the nose within about 4 dB. With
+two or three coatings on one body the differences were the same.
+
+A pointed nose that is coated, with bare metal behind it, reads **too high** within 10 degrees
+of nose-on: by up to 11 dB in VV on long wedges, while HH was within 1.4 dB. The radar wave
+runs along the coating before it meets the bare rest and gets weaker on the way, which the
+solver leaves out.

@@ -7,7 +7,6 @@ import sys
 import tempfile
 import uuid
 
-from matplotlib.backends.backend_qtagg import FigureCanvasQTAgg as FigureCanvas
 from matplotlib.figure import Figure
 from PySide6.QtCore import Qt, QMimeData, QSettings, QThreadPool, QTimer
 from PySide6.QtGui import (
@@ -48,15 +47,17 @@ from PySide6.QtWidgets import (
 
 from GRIM_Backend.integrations.freddy import FreddyIntegrationWidget
 from GRIM_Backend.integrations.ghost import GhostIntegrationWidget, load_ghost_module
+from GRIM_Backend.po.tab import PO_TAB_TITLE, PoSolverTab
 from GRIM_Backend.datasets.grid import RcsGrid
 from GRIM_Backend.ui.analysis_controls import PlotAnalysisControls, PlotSliderBar
 from GRIM_Backend.ui.image_analysis import ImageAnalysisControls
 from GRIM_Backend.ui.sector_statistics_dialog import SectorStatisticsDialog
 from GRIM_Backend.ui.dataset_sidebar import DatasetSidebar
 from GRIM_Backend.ui.widgets import (
-    PlotSettingsPopup, initial_window_size,
+    PlotSettingsPopup, accept_as_copy, initial_window_size,
 )
 from GRIM_Backend.ui.theme import build_qss
+from GRIM_Backend.ui.plot_view import PlotCanvas, PlotFrame, PlotScrollArea
 from GRIM_Backend.ui.plot_workspace import PlotWorkspaceMixin
 from GRIM_Backend.io.loaders import is_supported_path
 from GRIM_Backend.scripting.recorder import PythonScriptRecorder
@@ -65,8 +66,10 @@ from GRIM_Backend.ui.dataset_actions import (
     DATASET_ID_ROLE,
     DATASET_PATH_ROLE,
     DatasetOpsMixin,
+    _combination_note,
 )
 from GRIM_Backend.plotting.actions import PlotOpsMixin
+from GRIM_Backend.reports.figure_capture import PlotFigureSource
 from GRIM_Backend.reports.workspace import DatasetCatalogEntry, PptWorkspace
 from GRIM_Backend.plotting.models import PlotContext
 from GRIM_Backend.plotting.session import plot_context_facade
@@ -280,6 +283,10 @@ class GrimCutWindow(PlotWorkspaceMixin, DatasetOpsMixin, PlotOpsMixin, QMainWind
         )
         if callable(apply_ghost_palette):
             apply_ghost_palette(self.application_palette)
+
+        po_solver = getattr(self, "po_solver", None)
+        if po_solver is not None:
+            po_solver.apply_application_palette(self.application_palette)
 
         assembly_workspace = getattr(self, "_assembly_workspace", None)
         apply_assembly_palette = getattr(
@@ -557,7 +564,8 @@ class GrimCutWindow(PlotWorkspaceMixin, DatasetOpsMixin, PlotOpsMixin, QMainWind
         )
         self.btn_overlap.setToolTip(
             "Crop every selected dataset to the common axis values and finite "
-            "cells shared by all selected datasets. Selection order does not "
+            "cells shared by all selected datasets. Azimuths a full turn apart, "
+            "such as 350 and -10 deg, are the same. Selection order does not "
             "choose a reference dataset. Shortcut: Ctrl+Shift+O."
         )
         self.btn_range_cal.setToolTip(
@@ -594,7 +602,8 @@ class GrimCutWindow(PlotWorkspaceMixin, DatasetOpsMixin, PlotOpsMixin, QMainWind
         operation_tooltips = {
             "btn_coherent_add": (
                 "Add complex fields as supplied, in the displayed operand order. "
-                "Axes and units must match. Convention differences are advisory; "
+                "Angles, frequencies and units must match; a channel that only some "
+                "datasets have is left out. Convention differences are advisory; "
                 "check that the datasets share a suitable phase reference."
             ),
             "btn_coherent_sub": (
@@ -621,8 +630,9 @@ class GrimCutWindow(PlotWorkspaceMixin, DatasetOpsMixin, PlotOpsMixin, QMainWind
             ),
             "btn_join": (
                 "Union existing axis bins without interpolation. The default rejects "
-                "conflicting finite overlaps; choose a merge policy to resolve "
-                "conflicting overlaps by selection priority, linear-power average, "
+                "conflicting finite overlaps and stores azimuths a full turn apart, such "
+                "as 350 and -10 deg, once if their samples agree; choose a merge policy to resolve "
+                "conflicting overlaps, also between such azimuths, by selection priority, linear-power average, "
                 "or coherent-field average. Native-axis tolerance defaults to 1e-6."
             ),
             "btn_slice": (
@@ -643,8 +653,8 @@ class GrimCutWindow(PlotWorkspaceMixin, DatasetOpsMixin, PlotOpsMixin, QMainWind
                 "each frequency, elevation and polarization."
             ),
             "btn_align": (
-                "Align every later operand to the first operand's coordinates. Matching "
-                "is one-to-one so a source sample cannot be reused."
+                "Align every later operand to the first operand's coordinates. Azimuths a "
+                "full turn apart, such as 350 and -10 deg, are one direction."
             ),
             "btn_interpolate": (
                 "Interpolate complex samples onto an explicit azimuth, elevation, or "
@@ -734,6 +744,7 @@ class GrimCutWindow(PlotWorkspaceMixin, DatasetOpsMixin, PlotOpsMixin, QMainWind
             self,
             selected_ids_provider=self._selected_dataset_ids_for_ppt,
             current_plot_provider=self._current_plot_setup_for_ppt,
+            figure_source=PlotFigureSource(self),
         )
         # One canonical Assembly workspace replaces the two independent,
         # hidden trees that used to live inside the Plotting and ISAR views.
@@ -753,6 +764,9 @@ class GrimCutWindow(PlotWorkspaceMixin, DatasetOpsMixin, PlotOpsMixin, QMainWind
         # GHOST remains optional at runtime. The integration widget shows an
         # actionable unavailable message when its backend is not installed.
         self.ghost_integration = GhostIntegrationWidget(self, lazy=True)
+
+        # The PO solver writes the response of a body from its mesh. It loads when opened.
+        self.po_solver = PoSolverTab(self, self._settings)
 
         # FREDDY is a material/IBC design workspace, not an RCS dataset
         # producer. Keep it as an independent top-level tool tab and do not
@@ -809,6 +823,7 @@ class GrimCutWindow(PlotWorkspaceMixin, DatasetOpsMixin, PlotOpsMixin, QMainWind
             ("Plotting", self.tab_simple_plots, "plotting"),
             ("FREDDY", self.freddy_integration, None),
             ("GHOST", self.ghost_integration, None),
+            (PO_TAB_TITLE, self.po_solver, None),
             (ASSEMBLY_TAB_TITLE, self._assembly_placeholder, None),
             ("PPT", self.ppt_workspace, None),
             ("Python", self.tab_python, None),
@@ -855,6 +870,9 @@ class GrimCutWindow(PlotWorkspaceMixin, DatasetOpsMixin, PlotOpsMixin, QMainWind
         self.ghost_integration.files_exported.connect(
             self._on_ghost_files_exported
         )
+        self.po_solver.status_changed.connect(self.status.showMessage)
+        self.po_solver.show_in_plotting.connect(self._show_po_result)
+        self.po_solver.use_in_assembly.connect(self._use_po_result)
         freddy_attach = getattr(
             self.freddy_integration, "attach_to_ghost_requested", None
         )
@@ -1309,13 +1327,13 @@ class GrimCutWindow(PlotWorkspaceMixin, DatasetOpsMixin, PlotOpsMixin, QMainWind
 
     def dragEnterEvent(self, event) -> None:
         if _extract_supported_drop_paths(event.mimeData()):
-            event.acceptProposedAction()
+            accept_as_copy(event)
             return
         super().dragEnterEvent(event)
 
     def dragMoveEvent(self, event) -> None:
         if _extract_supported_drop_paths(event.mimeData()):
-            event.acceptProposedAction()
+            accept_as_copy(event)
             return
         super().dragMoveEvent(event)
 
@@ -1323,7 +1341,7 @@ class GrimCutWindow(PlotWorkspaceMixin, DatasetOpsMixin, PlotOpsMixin, QMainWind
         paths = _extract_supported_drop_paths(event.mimeData())
         if paths:
             self._handle_files_dropped(paths)
-            event.acceptProposedAction()
+            accept_as_copy(event)
             return
         super().dropEvent(event)
 
@@ -1643,7 +1661,7 @@ class GrimCutWindow(PlotWorkspaceMixin, DatasetOpsMixin, PlotOpsMixin, QMainWind
         btn_plot_grid = QToolButton(text="Grid")
         btn_plot_text = QToolButton(text="Text")
 
-        plot_frame = QFrame()
+        plot_frame = PlotFrame()
         plot_frame.setFrameShape(QFrame.StyledPanel)
         plot_layout = QVBoxLayout(plot_frame)
         plot_layout.setContentsMargins(20, 20, 20, 20)
@@ -1651,8 +1669,8 @@ class GrimCutWindow(PlotWorkspaceMixin, DatasetOpsMixin, PlotOpsMixin, QMainWind
 
         palette = getattr(self, "application_palette", BLUE_PALETTE)
         plot_figure = Figure(facecolor=palette["panel_bg"])
-        plot_canvas = FigureCanvas(plot_figure)
-        plot_canvas.setMinimumSize(320, 240)
+        plot_canvas = PlotCanvas(plot_figure)
+        plot_canvas.setMinimumSize(320, 200)
         plot_canvas.setStyleSheet("background: transparent;")
         plot_ax = plot_figure.add_subplot(111)
         plot_ax.set_facecolor(palette["panel_bg"])
@@ -1821,8 +1839,9 @@ class GrimCutWindow(PlotWorkspaceMixin, DatasetOpsMixin, PlotOpsMixin, QMainWind
             for label, role in specs:
                 _make_plot_button(label, role)
         self._plot_controls_by_tab[tab_key] = plot_controls
-        self._plot_views[tab_key] = plot_frame
-        left_layout.addWidget(plot_frame, 1)
+        plot_view = PlotScrollArea(plot_frame)
+        self._plot_views[tab_key] = plot_view
+        left_layout.addWidget(plot_view, 1)
 
         context = PlotContext(
             isar_advanced=isar_advanced,
@@ -2193,7 +2212,11 @@ class GrimCutWindow(PlotWorkspaceMixin, DatasetOpsMixin, PlotOpsMixin, QMainWind
         catalog = self._dataset_catalog()
         workspace = getattr(self, "ppt_workspace", None)
         if workspace is not None:
-            workspace.set_dataset_catalog(catalog)
+            if self.main_tabs.currentWidget() is workspace:
+                workspace.set_dataset_catalog(catalog)
+            else:
+                # Opening the PPT tab sends the catalog again.
+                workspace.release_stale_datasets(catalog)
         feature_panel = getattr(self, "_feature_assembly_panel", None)
         set_feature_catalog = getattr(
             feature_panel, "set_loaded_dataset_catalog", None
@@ -2275,7 +2298,8 @@ class GrimCutWindow(PlotWorkspaceMixin, DatasetOpsMixin, PlotOpsMixin, QMainWind
             return
         history = "Assembly Coherent +: " + ", ".join(name_list)
         self._add_dataset_row(result, branch_name, history, file_name="")
-        self.status.showMessage(f"Assembly coherent sum created: {branch_name}{skip_msg}")
+        note = _combination_note(datasets)
+        self.status.showMessage(f"Assembly coherent sum created: {branch_name}{skip_msg}{'.' if note else ''}{note}")
 
     def _on_platform_built(self, name: str, grid, history: str) -> None:
         """Add a built-platform dataset to the table (signal from BuildDialog)."""
@@ -2355,6 +2379,22 @@ class GrimCutWindow(PlotWorkspaceMixin, DatasetOpsMixin, PlotOpsMixin, QMainWind
         )
         self._handle_files_dropped(exported)
 
+    def _show_po_result(self, shown: dict) -> None:
+        """Load results of the PO solver as datasets, and plot the cut shown there."""
+        from GRIM_Backend.po.to_plotting import PlottingHandover
+        if getattr(self, "_po_handover", None) is None:
+            self._po_handover = PlottingHandover(self)
+        self._po_handover.show(shown)
+
+    def _use_po_result(self, solved: dict) -> None:
+        """Hand a result of the PO solver to Assembly, as the body of the vehicle."""
+        try:
+            panel = self.feature_assembly_panel
+        except RuntimeError as exc:
+            self.status.showMessage(str(exc))
+            return
+        self.main_tabs.setCurrentWidget(self.assembly_workspace)
+        panel.use_solved_body(solved)
 
     def closeEvent(self, event) -> None:  # noqa: N802 - Qt API name
         """Keep the unified app alive while background physics work runs."""
@@ -2476,6 +2516,17 @@ class GrimCutWindow(PlotWorkspaceMixin, DatasetOpsMixin, PlotOpsMixin, QMainWind
             )
             self.main_tabs.setCurrentWidget(self.ghost_integration)
             self.ghost_integration.focus_solver()
+            event.ignore()
+            return
+        if self.po_solver.job_is_running():
+            self.po_solver.request_cancel()
+            QMessageBox.warning(
+                self,
+                "PO Solver Still Running",
+                "The PO solver was told to stop. Wait a moment, then close GRIM again. "
+                "Existing output will be kept.",
+            )
+            self.main_tabs.setCurrentWidget(self.po_solver)
             event.ignore()
             return
         if self.freddy_integration.job_is_running():

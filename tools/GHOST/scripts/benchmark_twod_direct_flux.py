@@ -87,7 +87,7 @@ def run(args):
         trace = patch.object(far, 'far_block', checked_block)
 
     # Fix validation draws only within this benchmark.
-    with patch.dict(os.environ, GHOST_2D_MIRROR_LU='0', GHOST_HMATRIX_PROJECTION_CHECK='1',
+    with patch.dict(os.environ, GHOST_2D_MIRROR_LU='0', GHOST_2D_FMM='0', GHOST_HMATRIX_PROJECTION_CHECK='1',
                     GHOST_HMATRIX_EXPERIMENT='standard', GHOST_2D_DIRECT_FLUX=str(int(args.direct))), \
          patch.object(hmatrix.secrets, 'randbits', draw), trace, \
          execution_scope(opts, limit_blas=True), compact_samples():

@@ -1,8 +1,9 @@
 """Coherent far-field backprojection on native polar measurements.
 
-No angular interpolation or small-angle approximation is used. Uniform
-frequency rows use oversampled range profiles; irregular rows use a bounded
-direct Fourier sum. Both retain the carrier phase and missing-sample mask.
+No angular interpolation or small-angle approximation is used. A nonuniform
+FFT sums the acquired samples at their exact angles and frequencies, so uneven
+frequency spacing needs no separate path. It retains the carrier phase and
+missing-sample mask.
 """
 from __future__ import annotations
 
@@ -42,55 +43,104 @@ def geometry(azimuth_degrees, frequency_hz, elevation_degrees, half=None, center
         raise ValueError('Backprojection requires finite positive scene extents and pixel spacing.')
     counts = [max(1, int(np.ceil(value))) for value in ratios]
     from GRIM_Backend.plotting.modes.isar_mode import _validate_isar_working_set
-    _validate_isar_working_set(120 * (2 * int(counts[0]) + 1) * (2 * int(counts[1]) + 1)
-        + 32 * next_fast_len(32 * len(freq)) + 8*1024**2, operation='Coherent backprojection')
+    _validate_isar_working_set(working_set_bytes([range(2 * n + 1) for n in counts], len(freq)),
+        operation='Coherent backprojection')
     axes = [np.linspace(-h, h, 2 * int(n) + 1) for h, n in zip(half, counts)]
     return theta, center, full_circle, factor, axes, resolution, radius
 
 
 def working_set_bytes(axes, frequency_count):
-    """Shared GUI/worker bound, including live complex output and row scratch."""
-    return 120 * len(axes[0]) * len(axes[1]) + 32 * next_fast_len(32 * frequency_count) + 8*1024**2
+    """Shared GUI/worker bound: 2x oversampled complex grid (64 bytes per pixel),
+    its half-cropped copy (32), the output, and one block of kernel weights."""
+    return 120 * len(axes[0]) * len(axes[1]) + 1024 * int(frequency_count) + 16*1024**2
 
 
-def _cubic(values, coordinates):
-    """Four-point periodic interpolation of an oversampled complex profile."""
-    base = np.floor(coordinates).astype(np.int64)
-    t = coordinates - base
-    n = len(values)
-    return (values[(base - 1) % n] * (-t * (t-1) * (t-2) / 6)
-            + values[base % n] * ((t+1) * (t-1) * (t-2) / 2)
-            - values[(base+1) % n] * ((t+1) * t * (t-2) / 2)
-            + values[(base+2) % n] * ((t+1) * t * (t-1) / 6))
+# A sample spreads over this many points of a 2x oversampled grid. Eight points
+# reproduce the direct sum to about 1e-6 of the image peak.
+_KERNEL_WIDTH = 8
+_KERNEL_NODES, _KERNEL_NODE_WEIGHTS = np.polynomial.legendre.leggauss(64)
 
 
-def project_row(samples, frequency_hz, ranges, factor, cancel_check=None):
-    """Evaluate sum S(f) exp(+j factor f r), preserving absolute phase."""
-    freq = np.asarray(frequency_hz, float)
-    ranges = np.asarray(ranges, float)
-    differences = np.diff(freq)
-    output = np.empty(ranges.shape, complex)
-    uniform = np.allclose(differences, differences[0], rtol=1e-10, atol=1e-5)
-    if uniform:
-        count = next_fast_len(32 * len(freq))
-        profile = ifft(samples, n=count) * count
-        for first in range(0, ranges.size, 16384):
+def _kernel(offset):
+    inside = np.maximum(0., 1. - (2. * offset / _KERNEL_WIDTH)**2)
+    return np.exp(2.3 * _KERNEL_WIDTH * (np.sqrt(inside) - 1.))
+
+
+class _FourierAxis:
+    """One uniform, origin-centred image axis of a nonuniform Fourier sum."""
+
+    def __init__(self, axis):
+        self.count = len(axis)
+        self.size = next_fast_len(max(2 * self.count, 2 * _KERNEL_WIDTH))
+        self.spacing = (axis[-1] - axis[0]) / (self.count - 1)
+        pixels = np.arange(self.count) - self.count // 2
+        self.pixels = pixels % self.size
+        nodes = _KERNEL_NODES * _KERNEL_WIDTH / 2
+        self.response = np.cos(2 * np.pi / self.size * pixels[:, None] * nodes) @ (
+            _KERNEL_NODE_WEIGHTS * _KERNEL_WIDTH / 2 * _kernel(nodes))
+
+    def stencil(self, wavenumber):
+        """Grid points and weights for samples at ``wavenumber`` radians per metre."""
+        position = wavenumber * self.spacing * self.size / (2 * np.pi)
+        points = np.ceil(position - _KERNEL_WIDTH / 2).astype(np.int64)[:, None] + np.arange(_KERNEL_WIDTH)
+        return points % self.size, _kernel(position[:, None] - points)
+
+    def transform(self, grid, axis, workers=None):
+        """Return the image pixels of ``grid`` along ``axis``, kernel removed."""
+        grid = ifft(grid, axis=axis, norm='forward', overwrite_x=True, workers=workers)
+        shape = [1] * grid.ndim
+        shape[axis] = self.count
+        pixels = np.take(grid, self.pixels, axis=axis)
+        pixels /= self.response.reshape(shape)
+        return pixels
+
+
+class PolarSum:
+    """Accumulate sum S(f, a) exp(+j factor f (x sin a + y cos a)) on an image.
+
+    This is a type-1 nonuniform FFT. The cost is one small stencil per sample
+    plus one FFT, for any frequency spacing, instead of one interpolation per
+    image pixel and look.
+    """
+
+    def __init__(self, x, y, factor):
+        self.x, self.y, self.factor = _FourierAxis(x), _FourierAxis(y), factor
+        self.grid = np.zeros(self.x.size * self.y.size, complex)
+
+    def add(self, samples, theta, frequency_hz, cancel_check=None):
+        looks, columns = np.nonzero(samples)
+        for start in range(0, len(looks), 2048):
             if cancel_check is not None and cancel_check():
                 raise InterruptedError('ISAR computation superseded.')
-            part = ranges[first:first+16384]
-            coordinates = np.remainder(factor * differences[0] * part / (2*np.pi), 1.) * count
-            output[first:first+16384] = _cubic(profile, coordinates) * np.exp(1j * factor * freq[0] * part)
-    else:
-        # Exact native-frequency evaluation, bounded to ~4 MiB phase blocks.
-        output.fill(0)
-        for first in range(0, ranges.size, 512):
-            part = ranges[first:first+512]
-            for start in range(0, len(freq), 256):
-                if cancel_check is not None and cancel_check():
-                    raise InterruptedError('ISAR computation superseded.')
-                phase = np.exp(1j * factor * part[:, None] * freq[None, start:start+256])
-                output[first:first+512] += phase @ samples[start:start+256]
-    return output
+            look, column = looks[start:start+2048], columns[start:start+2048]
+            wavenumber = self.factor * frequency_hz[column]
+            ix, wx = self.x.stencil(wavenumber * np.sin(theta[look]))
+            iy, wy = self.y.stencil(wavenumber * np.cos(theta[look]))
+            values = samples[look, column][:, None] * wx
+            np.add.at(self.grid, (ix[:, :, None] * self.y.size + iy[:, None, :]).ravel(),
+                      (values[:, :, None] * wy[:, None, :]).ravel())
+
+    def image(self, workers=None):
+        """Transform the grid in place; the accumulator is empty afterwards."""
+        grid, self.grid = self.grid.reshape(self.x.size, self.y.size), None
+        half = self.x.transform(grid, 0, workers)
+        del grid
+        return self.y.transform(half, 1, workers)
+
+
+class _OriginCut:
+    """Accumulate sum weight exp(+j wavenumber position) along one image axis."""
+
+    def __init__(self, axis):
+        self.axis = _FourierAxis(axis)
+        self.grid = np.zeros(self.axis.size, complex)
+
+    def add(self, wavenumber, weights):
+        points, kernel = self.axis.stencil(wavenumber.ravel())
+        np.add.at(self.grid, points.ravel(), (weights.ravel()[:, None] * kernel).ravel())
+
+    def response(self):
+        return self.axis.transform(self.grid, 0)
 
 
 def _cut_metrics(response, axis):
@@ -127,7 +177,6 @@ def form_band(params, indices, plan, resident_bytes=0):
     theta, center, circular, factor, axes, resolution, radius = geometry(
         az, freq, params.get('elevation_deg', 0.), params.get('scene_half_extent_m'), params.get('az_center_deg'))
     x, y = axes
-    cells = len(x) * len(y)
     native_bytes = 16 * len(ids) * len(freq) if params.get('retain_complex') else 0
     core._validate_isar_working_set(working_set_bytes(axes, len(freq)) + native_bytes,
         operation='Coherent backprojection', resident_bytes=resident_bytes)
@@ -138,37 +187,40 @@ def form_band(params, indices, plan, resident_bytes=0):
     # A full circle has no aperture endpoints to taper. Preserve all looks.
     wa = np.ones(len(az)) if circular else core._window_array(params['window_name'], len(az))
     wf = core._window_array(params['window_name'], len(freq))
-    field = np.zeros(cells, complex)
-    px, py = np.repeat(x, len(y)), np.tile(y, len(x))
-    psf = np.zeros(len(x)+len(y), complex)
+    total = PolarSum(x, y, factor)
+    cuts = _OriginCut(x), _OriginCut(y)
     gain, valid_count = 0., 0
     conjugate = core.plot_phase_conventions(dataset)[0] == '-jwt'
     native_samples = (core.allocate_result((len(ids), len(freq)), np.complex128)
                       if params.get('retain_complex') else None)
-    for row, index in enumerate(ids):
+    looks = max(1, 16384 // len(freq))
+    for start in range(0, len(ids), looks):
         if cancel is not None and cancel():
             raise InterruptedError('ISAR computation superseded.')
-        if progress is not None and row % 16 == 0:
-            progress(f'Coherent backprojection: look {row+1} of {len(ids)}')
-        samples = np.asarray(dataset.rcs_slice(np.ix_([index], [params['elev_idx']],
-            params['freq_indices_sorted'], [params['pol_idx']])))[0, 0, :, 0]
+        if progress is not None:
+            progress(f'Coherent backprojection: look {start+1} of {len(ids)}')
+        rows = slice(start, start + looks)
+        samples = np.asarray(dataset.rcs_slice(np.ix_(ids[rows], [params['elev_idx']],
+            params['freq_indices_sorted'], [params['pol_idx']])))[:, 0, :, 0]
         valid = np.isfinite(samples)
         if native_samples is not None:
-            native_samples[row] = samples
+            native_samples[rows] = samples
         valid_count += int(valid.sum())
-        weights = valid * wa[row] * wf
+        weights = valid * wa[rows, None] * wf
         gain += weights.sum()
         samples = np.where(valid, samples, 0.)
         if conjugate:
             samples = samples.conj()
-        ranges = px * np.sin(theta[row]) + py * np.cos(theta[row])
-        field += project_row(samples * weights, freq, ranges, factor, cancel)
-        cut_ranges = np.r_[x*np.sin(theta[row]), y*np.cos(theta[row])]
-        psf += project_row(weights, freq, cut_ranges, factor, cancel)
+        total.add(samples * weights, theta[rows], freq, cancel)
+        for cut, direction in zip(cuts, (np.sin(theta[rows]), np.cos(theta[rows]))):
+            cut.add(factor * direction[:, None] * freq, weights)
     if gain <= 0:
         raise ValueError('Backprojection requires finite complex samples with nonzero window weight.')
+    if progress is not None:
+        progress('Coherent backprojection: forming the image')
     image = core.allocate_result((len(x), len(y)), np.complex64)
-    image[:] = (field / gain).reshape(image.shape)
+    image[:] = total.image(core._FFT_WORKERS) / gain
+    psf_x, psf_y = (cut.response() for cut in cuts)
     scale = params['unit_scale']
     contract = core.image_contract(theta, freq, center, params.get('elevation_deg', 0.), scale)
     contract.update(spatial_frequency_origin_hz=[0., 0.], spatial_frequency_step_hz=None,
@@ -204,8 +256,8 @@ def form_band(params, indices, plan, resident_bytes=0):
             cross_half_extent=float(radius/np.sqrt(2)*scale), range_half_extent=float(radius/np.sqrt(2)*scale),
             definition='Inverse projected spatial-frequency spans; sampling extents are conservative square bounds, not a guarantee against ambiguity.'),
         psf={'definition': 'Origin cuts from the actual tapered native polar support, sampled on the output grid',
-             'cross_range': _cut_metrics(psf[:len(x)], x*scale),
-             'range': _cut_metrics(psf[len(x):], y*scale)},
-        spatial_frequency_support={'coverage_interpolation': 'native angles and frequencies; 32x range-profile cubic interpolation for uniform frequencies',
+             'cross_range': _cut_metrics(psf_x, x*scale),
+             'range': _cut_metrics(psf_y, y*scale)},
+        spatial_frequency_support={'coverage_interpolation': 'native angles and frequencies; nonuniform FFT with an 8-point kernel on a 2x oversampled grid',
             'angular_window': 'uniform over full circle' if circular else params['window_name'],
             'sample_weighting': 'equal acquired samples with aperture taper; missing samples zero weighted'})

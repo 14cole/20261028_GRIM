@@ -10,12 +10,16 @@ from typing import Any, Mapping
 LINE_RESPONSE_DEFAULTS = {
     "psi_tm_deg": 180.0,
     "psi_te_deg": 0.0,
-    "grazing_taper_deg": 10.0,
+    "grazing_taper_deg": 0.0,
+    "slant_correction": False,
+    "mirror": False,  # also on the other side, x to -x
 }
 
 LEGACY_LINE_RESPONSE_DEFAULTS = {
     "psi_tm_deg": 166.9, "psi_te_deg": -9.2, "grazing_taper_deg": 10.0,
 }
+# Recipes up to version 9 faded lines over 10 degrees without saying so.
+VERSION_9_LINE_RESPONSE_DEFAULTS = {"grazing_taper_deg": 10.0}
 
 
 def normalize_response_settings(value: Any, kind: str) -> dict[str, dict[str, Any]]:
@@ -30,10 +34,18 @@ def normalize_response_settings(value: Any, kind: str) -> dict[str, dict[str, An
             one_sided = settings.get("one_sided", True)
             if not isinstance(one_sided, bool):
                 raise ValueError(f"Point response {dataset_id}: one_sided must be true or false.")
-            result[dataset_id] = {"one_sided": one_sided}
+            mirror = settings.get("mirror", False)
+            if not isinstance(mirror, bool):
+                raise ValueError(f"Point response {dataset_id}: mirror must be true or false.")
+            result[dataset_id] = {"one_sided": one_sided, "mirror": mirror}
         else:
             normalized = {}
             for key, default in LINE_RESPONSE_DEFAULTS.items():
+                if isinstance(default, bool):
+                    normalized[key] = settings.get(key, default)
+                    if not isinstance(normalized[key], bool):
+                        raise ValueError(f"Line response {dataset_id}: {key} must be true or false.")
+                    continue
                 try:
                     number = float(settings.get(key, default))
                 except (TypeError, ValueError) as exc:
@@ -41,10 +53,23 @@ def normalize_response_settings(value: Any, kind: str) -> dict[str, dict[str, An
                 if not math.isfinite(number):
                     raise ValueError(f"Line response {dataset_id}: {key} must be a finite number.")
                 if key == "grazing_taper_deg" and number < 0:
-                    raise ValueError(f"Line response {dataset_id}: grazing taper must be nonnegative.")
+                    raise ValueError(f"Line response {dataset_id}: the fade toward edge-on must be nonnegative.")
                 normalized[key] = number
             result[dataset_id] = normalized
     return result
+
+
+def parse_nose_azimuth(value: Any) -> float | None:
+    """Blank, or the body azimuth in degrees at which the radar sees the nose."""
+    if value is None or (isinstance(value, str) and not value.strip()):
+        return None
+    try:
+        angle = math.nan if isinstance(value, bool) else float(value)
+    except (TypeError, ValueError):
+        angle = math.nan
+    if not math.isfinite(angle) or abs(angle) > 360.0:
+        raise ValueError("Nose azimuth must be blank or a number from -360 to 360 degrees.")
+    return angle
 
 
 @dataclass
@@ -72,11 +97,16 @@ class FeatureAssemblyValues:
     study_frequencies_ghz: tuple[float, ...] | None = None
     study_azimuths_deg: tuple[float, ...] | None = None
     study_elevations_deg: tuple[float, ...] | None = None
+    # Azimuth in the body data at which the radar sees the nose. None means
+    # azimuth 0, or the attitude the body file records.
+    nose_azimuth_deg: float | None = None
     base_dir: str | None = None
     point_datasets: dict[str, str] = field(default_factory=dict)
     line_datasets: dict[str, str] = field(default_factory=dict)
     point_response_settings: dict[str, dict[str, Any]] = field(default_factory=dict)
     line_response_settings: dict[str, dict[str, Any]] = field(default_factory=dict)
+    # Wing records; see GRIM_Backend.assembly.wings.
+    wings: list[dict[str, Any]] = field(default_factory=list)
     # Spatial feature-definition state. These stable CSV IDs are independent
     # from both preview visibility and whole-response dataset arithmetic.
     excluded_point_placement_ids: set[str] = field(default_factory=set)

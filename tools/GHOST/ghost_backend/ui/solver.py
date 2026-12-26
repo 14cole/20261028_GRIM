@@ -1828,9 +1828,8 @@ class SolverTab(RunSetupMixin, QWidget):
         worker.finished.connect(thread.quit)
         worker.canceled.connect(thread.quit)
         worker.error.connect(thread.quit)
-        worker.finished.connect(worker.deleteLater)
-        worker.canceled.connect(worker.deleteLater)
-        worker.error.connect(worker.deleteLater)
+        # _on_density_thread_finished drops the worker, so the window deletes it.
+        # A worker that deletes itself in its own thread can deadlock both.
         thread.finished.connect(thread.deleteLater)
         thread.finished.connect(
             lambda completed_run_id=run_id: self._on_density_thread_finished(
@@ -2293,9 +2292,8 @@ class SolverTab(RunSetupMixin, QWidget):
         worker.finished.connect(thread.quit)
         worker.canceled.connect(thread.quit)
         worker.error.connect(thread.quit)
-        worker.finished.connect(worker.deleteLater)
-        worker.canceled.connect(worker.deleteLater)
-        worker.error.connect(worker.deleteLater)
+        # _on_solver_thread_finished drops the worker, so the window deletes it.
+        # A worker that deletes itself in its own thread can deadlock both.
         thread.finished.connect(thread.deleteLater)
         thread.finished.connect(
             lambda completed_run_id=run_id: self._on_solver_thread_finished(

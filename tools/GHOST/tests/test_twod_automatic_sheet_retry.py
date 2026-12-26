@@ -29,7 +29,7 @@ def solve(mode='automatic', threads=1, *, selected='compressed', retry_order=())
 
 class SheetRetry(unittest.TestCase):
     def setUp(self):
-        env = patch.dict(os.environ, GHOST_HMATRIX_MIN_UNKNOWNS='1',
+        env = patch.dict(os.environ, GHOST_2D_FMM='0', GHOST_HMATRIX_MIN_UNKNOWNS='1',
                          GHOST_HMATRIX_SHEET_PAIR='separate')
         env.start()
         self.addCleanup(env.stop)

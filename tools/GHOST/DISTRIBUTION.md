@@ -6,6 +6,9 @@ The Windows libraries are:
 - ghost_backend/twod/assembly/native/ghost_table.dll
 - ghost_backend/twod/assembly/native/ghost_far.dll
 - ghost_backend/twod/assembly/native/ghost_near.dll
+- ghost_backend/twod/assembly/native/ghost_fmm_passes.dll
+- ghost_backend/twod/assembly/native/ghost_fmm_nearfield.dll
+- ghost_backend/twod/assembly/native/ghost_fmm_inverse.dll
 - ghost_backend/bor/native/bor_stream_kernel.windows-amd64.dll
 
 Keep these files beside their Python wrappers. Windows x64 users need no
@@ -18,7 +21,9 @@ recorded in [NATIVE_LIBRARIES.json](NATIVE_LIBRARIES.json) for Windows and
 
 Run python scripts/check_speed_paths.py from this folder to report available
 native kernels and optimized BLAS. A missing or incompatible native library
-uses the NumPy fallback and is reported as a slow path.
+uses the NumPy fallback and is reported as a slow path. The three `ghost_fmm`
+libraries have no NumPy fallback. Without them, Compressed uses its hierarchical
+matrix, and Automatic keeps Dense up to 10,000 unknowns.
 
 ## Linux x86-64
 
@@ -27,12 +32,16 @@ The distribution also includes these compiled libraries:
 - ghost_backend/twod/assembly/native/libghost_table.so
 - ghost_backend/twod/assembly/native/libghost_far.so
 - ghost_backend/twod/assembly/native/libghost_near.so
+- ghost_backend/twod/assembly/native/libghost_fmm_passes.so
+- ghost_backend/twod/assembly/native/libghost_fmm_nearfield.so
+- ghost_backend/twod/assembly/native/libghost_fmm_inverse.so
 - ghost_backend/bor/native/bor_stream_kernel.linux-x86_64.so
 
 They require glibc 2.35 or newer and libgomp.so.1 (the GNU OpenMP runtime,
 usually supplied by the libgomp1 package). They were built with GCC 14.2.0
 on Linux x86-64 and load-checked with every required export. They use the
-x86-64/SSE2 instruction baseline.
+x86-64/SSE2 instruction baseline. The three `ghost_fmm` libraries come from
+Zig 0.13.0 instead. They need neither the GNU runtime nor more than glibc 2.28.
 
 Python and the Python dependencies must still be installed. The loaders select
 the matching platform library automatically. Keep the files beside their wrappers. Run the speed-path check above in the destination environment.
@@ -51,7 +60,9 @@ or compile matching libraries from the retained C sources:
 The builders support Windows and Linux. They require a C99 compiler and check
 all required exports before replacing a library. The BoR build enables OpenMP
 when supported. Pass `--no-openmp` to build a serial sampler. Restart Python
-workers after rebuilding a loaded library.
+workers after rebuilding a loaded library. `build.py --reproduce-fmm
+--output-dir DIRECTORY` rebuilds the published FMM libraries of both systems
+with Zig 0.13.0 on either of them and compares their checksums.
 
 ## Packaged studies
 
@@ -70,6 +81,6 @@ uses the bundled platform libraries. A native wheel can be built on the target p
     python scripts/build_distribution.py --native --output ../native-distributions
 
 This builds native libraries from staged C sources and produces a
-platform-tagged wheel. The native wheel contains the four compiled libraries for the target. Standard source packages remain portable.
+platform-tagged wheel. The native wheel contains the seven compiled libraries for the target. Standard source packages remain portable.
 The package builder retains the analytical cylinder/sphere references,
 feature-comparison services, native sources, sample geometries and templates.

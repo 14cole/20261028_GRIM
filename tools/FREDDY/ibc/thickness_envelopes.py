@@ -6,7 +6,6 @@ layers × polarizations × angles × frequencies, not the number of combinations
 from dataclasses import replace
 from decimal import Decimal
 import hashlib
-import itertools
 import json
 import math
 from pathlib import Path
@@ -14,11 +13,13 @@ import platform
 
 import numpy as np
 
-from .compute import make_frequency_sweep, make_sweep, layer_material_label, INCH_TO_M
+from .compute import (make_frequency_sweep, make_sweep, layer_material_label, INCH_TO_M,
+                      compute_angle_metrics_many)
 from .tolerance_config import ENVELOPE_MODE, StopToleranceAnalysis
 from .tolerance_analysis import (PreparedStudy, effective_material_hash,
                                   requirement_margin, REQUIREMENT_TOL_DB)
-from .inverse_grid import NumericChoices
+from .inverse_grid import DesignGrid, NumericChoices
+from .inverse_kernel import InverseGridKernel
 from .sweep_admission import sweep_count, validate_grid
 
 MAX_COMBINATIONS = 250_000
@@ -128,27 +129,28 @@ def run_thickness_envelopes(layers,configs,setup,*,stop_requested=lambda:False,p
         effective_material_sha256=identity),sort_keys=True,allow_nan=False).encode()).hexdigest()
     base=[c.thickness_in for c in configs]
     done=0
-    metric_rows = None
-    compute_metrics = engine.compute_metrics
-    def capture_metrics(*args, **kwargs):
-        result = compute_metrics(*args, **kwargs)
-        if metric_rows is not None:
-            metric_rows.append(result)
-        return result
-    engine.compute_metrics = capture_metrics
+    def check_stop():
+        if stop_requested(): raise StopToleranceAnalysis('Thickness study stopped; previous results retained.')
+    def full_metrics():
+        rows=[]
+        for pol in pols:
+            for angle in angles:
+                check_stop()
+                rows.append(compute_angle_metrics_many(freqs,angle,engine.layers,pol,return_arrays=True,
+                    prepared_properties=engine.properties,prepared_wave_terms=engine.wave_terms(pol,angle)))
+        return {key:np.asarray([row[key] for row in rows]).reshape(len(pols),len(angles),len(freqs))
+                for key in rows[0] if key not in ('freq_ghz','angle_deg')}
     def evaluate(thicknesses,phase,capture=False):
         nonlocal done
-        nonlocal metric_rows
         # Properties are prepared once. Replace only this private engine's layer
         # list; never mutate the caller's nominal stack or loaded material data.
         engine.layers=[layer if layer.is_sheet else replace(layer,thickness_m=thicknesses[i]*INCH_TO_M)
                        for i,layer in enumerate(layers)]
-        metric_rows=[] if capture else None
-        values=engine.response([])
-        metrics = ({key: np.asarray([row[key] for row in metric_rows]).reshape(values.shape)
-                    for key in metric_rows[0] if key not in ('freq_ghz','angle_deg')}
-                   if metric_rows else None)
-        metric_rows=None
+        # The eight retained metrics serve the layer details; every other case
+        # needs the PEC reflection alone.
+        metrics=full_metrics() if capture else None
+        values=metrics['metal_loss_db'].copy() if capture else engine.response([])
+        if not np.all(np.isfinite(values)): raise ValueError('A thickness case produced non-finite reflection.')
         done+=1
         progress(done,work['evaluations'],phase)
         return values,metrics
@@ -175,15 +177,37 @@ def run_thickness_envelopes(layers,configs,setup,*,stop_requested=lambda:False,p
             bound=panel[key+'_db']; witness=panel[key+'_case_index']
             mask=compare(values,bound) | ((values==bound)&((witness<0)|(index<witness)))
             witness[mask]=index; np.copyto(bound,values,where=mask)
-        worst=float(values.max()); margin=requirement_margin(target,worst)
-        panel['passing_cases']+=int(margin>=0)
+        worst=float(values.max())
+        panel['passing_cases']+=int(requirement_margin(target,worst)>=0)
+        keep_stack(panel,values,index,thicknesses,worst)
+    def keep_stack(panel,values,index,thicknesses,worst):
         for name,better in (('best_stack',lambda a,b:a<b),('worst_stack',lambda a,b:a>b)):
             old=panel[name]
             if old is None or better(worst,old['worst_reflection_db']) or (worst==old['worst_reflection_db'] and index<old['case_index']):
                 pi,ai,fi=np.unravel_index(int(values.argmax()),values.shape)
                 panel[name]=dict(case_index=index,thicknesses_in=list(thicknesses),
-                    worst_reflection_db=worst,margin_db=margin,reflection_db=values.copy(),
+                    worst_reflection_db=worst,margin_db=requirement_margin(target,worst),reflection_db=values.copy(),
                     limiting_point=dict(polarization=pols[pi],angle_deg=angles[ai],frequency_ghz=freqs[fi]))
+    def accumulate_block(panel,values,cases):
+        """Accumulate consecutive joint cases; cases increase within a block."""
+        for key,compare,pick in (('min',np.less,np.argmin),('max',np.greater,np.argmax)):
+            first=pick(values,axis=0)  # lowest case index on ties
+            block=np.take_along_axis(values,first[None],axis=0)[0]
+            index=cases[first]
+            bound=panel[key+'_db']; witness=panel[key+'_case_index']
+            mask=compare(block,bound) | ((block==bound)&((witness<0)|(index<witness)))
+            np.copyto(witness,index,where=mask); np.copyto(bound,block,where=mask)
+        peaks=values.reshape(len(values),-1).max(axis=1)
+        panel['passing_cases']+=sum(requirement_margin(target,float(peak))>=0 for peak in peaks)
+        for k in sorted({int(peaks.argmin()),int(peaks.argmax())}):
+            index=int(cases[k])
+            keep_stack(panel,values[k],index,case_values(index),float(peaks[k]))
+    def case_values(index):
+        thicknesses=list(base)
+        for i,axis in zip(reversed(bulk),reversed(axes)):
+            index,choice=divmod(index,axis.count)
+            thicknesses[i]=axis.value(choice)
+        return thicknesses
     def joint_index(thicknesses):
         index=0
         for i,axis in zip(bulk,axes):
@@ -202,7 +226,7 @@ def run_thickness_envelopes(layers,configs,setup,*,stop_requested=lambda:False,p
         if retain_layer_metrics:
             panel['metrics']={key:np.empty((panel['cases'],*nominal.shape)) for key in nominal_metrics}
         for case,thickness in enumerate(panel['thickness_values_in']):
-            if stop_requested(): raise StopToleranceAnalysis('Thickness study stopped; previous results retained.')
+            check_stop()
             varied=list(base);varied[i]=thickness
             if thickness==base[i]: values,metrics=nominal,nominal_metrics
             else:
@@ -212,22 +236,40 @@ def run_thickness_envelopes(layers,configs,setup,*,stop_requested=lambda:False,p
                 for key in metrics: panel['metrics'][key][case]=metrics[key]
             if other_nominal[j]:
                 include_joint(values,varied)
-    # Reuse one-at-a-time cases only if they belong to this exact joint grid.
-    for choices in itertools.product(*(p['thickness_values_in'] for p in panels[:-1])):
-        if stop_requested(): raise StopToleranceAnalysis('Thickness study stopped; previous results retained.')
-        if sum(t!=base[i] for i,t in zip(bulk,choices))<=1: continue
-        varied=list(base)
-        for i,t in zip(bulk,choices): varied[i]=t
-        values,_=evaluate(varied,'All layers varied independently')
-        include_joint(values,varied)
-    if stop_requested(): raise StopToleranceAnalysis('Thickness study stopped; previous results retained.')
-    if len(joint_seen)!=work['joint_combinations']:
+    # One-at-a-time cases that belong to the joint grid are already included.
+    # The rest are evaluated in blocks, which share their lower layers.
+    joint_total=work['joint_combinations']
+    joint_done=len(joint_seen)
+    if joint_done<joint_total:
+        panel=panels[-1]
+        # Sheets have no thickness and stay nominal, so the grid index equals
+        # the case index of the bulk layers.
+        grid=DesignGrid([replace(c,inv_rs_min=None,inv_rs_max=None,inv_rs_accuracy=None)
+                         if c.is_sheet else c for c in configs])
+        kernel=InverseGridKernel(grid,freqs,angles,pols,[(1.,1.,1.)],
+                                 lambda pol,angle,_e,_m: engine.wave_terms(pol,angle))
+        seen=np.zeros(joint_total,dtype=bool)
+        seen[list(joint_seen)]=True
+        index=0
+        while index<joint_total:
+            check_stop()
+            start,block=kernel.block_reflection(index,check_stop)
+            cases=np.arange(start,start+len(block))
+            index=start+len(block)
+            fresh=~seen[cases]
+            if not fresh.any(): continue
+            if not fresh.all(): cases,block=cases[fresh],block[fresh]
+            accumulate_block(panel,block.reshape(len(block),*nominal.shape),cases)
+            joint_done+=len(cases);done+=len(cases)
+            progress(done,work['evaluations'],'All layers varied independently')
+    check_stop()
+    if joint_done!=joint_total:
         raise RuntimeError('Incomplete thickness grid; no result will be published.')
     for panel in panels:
         panel['margin_loss_db']=requirement_margin(target,nominal.max())-panel['worst_stack']['margin_db']
     assert done==work['evaluations']
     digest=hashlib.sha256()
-    for name in ('thickness_envelopes.py','inverse_grid.py','tolerance_analysis.py','tolerance_config.py','compute.py','requirements.py'):
+    for name in ('thickness_envelopes.py','inverse_grid.py','inverse_kernel.py','tolerance_analysis.py','tolerance_config.py','compute.py','requirements.py'):
         digest.update(Path(__file__).with_name(name).read_bytes())
     return dict(kind='thickness_envelopes',setup=dict(setup),layers=captured_layers,
                 frequencies_ghz=freqs,angles_deg=angles,polarizations=pols,target_db=target,

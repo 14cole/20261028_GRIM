@@ -61,15 +61,17 @@ class MappingWorkflowMixin:
             self._library_progress.setLabelText(f'Searched {count:,} files…')
 
     def _library_scan_done(self, payload):
-        from PySide6.QtWidgets import QDialog, QVBoxLayout, QLabel, QTableWidget, QTableWidgetItem, QComboBox, QDialogButtonBox
+        from PySide6.QtWidgets import QDialog, QVBoxLayout, QLabel, QTableWidget, QTableWidgetItem, QDialogButtonBox
+        from GRIM_Backend.ui.no_wheel import NoWheelComboBox
         worker, result, error = payload
         if worker is not getattr(self, '_library_scan', None):
             return
         self._library_scan = None
+        canceled = worker.cancel.is_set()  # Closing the progress window sets it too.
         self._library_progress.close()
         self._library_progress.deleteLater()
         self._library_progress = None
-        if worker.cancel.is_set():
+        if canceled:
             return
         if error:
             self.catalog_notice.emit(error)
@@ -82,7 +84,7 @@ class MappingWorkflowMixin:
         dialog.setWindowTitle('Review response mappings')
         dialog.resize(750,400)
         layout = QVBoxLayout(dialog)
-        label = QLabel('Filename matches are suggestions. Verify each response; Validate placements still checks compatibility. Existing mappings are preserved.')
+        label = QLabel('These files are named like the features. Check that each one is right. Responses that are already set are kept.')
         label.setWordWrap(True)
         layout.addWidget(label)
         keys = list(unique) + list(ambiguous)
@@ -91,7 +93,7 @@ class MappingWorkflowMixin:
         choices = {}
         for i,key in enumerate(keys):
             table.setItem(i,0,QTableWidgetItem(key))
-            combo = QComboBox()
+            combo = NoWheelComboBox()
             combo.addItem('Leave unmapped', '')
             for path in [unique[key]] if key in unique else ambiguous[key]:
                 combo.addItem(path,path)
@@ -114,7 +116,9 @@ class MappingWorkflowMixin:
 
 class AssemblyWorkflowMixin:
     def create_variant_path(self, path, name):
-        from GRIM_Backend.assembly.panel import write_feature_assembly_recipe, _recipe_target_path
+        from GRIM_Backend.assembly.panel import (
+            write_feature_assembly_recipe, _features_only_grim_output_path, _recipe_target_path,
+        )
         if self.job_is_running():
             raise ValueError('Wait for the current assembly operation before creating a variant.')
         name = str(name).strip()
@@ -125,13 +129,13 @@ class AssemblyWorkflowMixin:
         self._pull_values()
         values = self.recipe_values_with_vehicle_placements(target)
         stem = target.name.removesuffix('.assembly.json').removesuffix('.json')
-        output = target.with_name(stem + '_total.grim')
+        output = target.with_name(stem + '_vehicle.grim')
         suffix = 2
-        while output.exists() or output.with_name(output.stem + '_features_only.grim').exists():
-            output = target.with_name(f'{stem}_{suffix}_total.grim')
+        while output.exists() or _features_only_grim_output_path(output).exists():
+            output = target.with_name(f'{stem}_{suffix}_vehicle.grim')
             suffix += 1
         if values.output_grim and output.resolve() == Path(values.output_grim).resolve():
-            output = target.with_name(f'{stem}_variant_total.grim')
+            output = target.with_name(f'{stem}_variant_vehicle.grim')
             if output.exists(): raise ValueError('Choose another variant filename; its output already exists.')
         values.output_grim = str(output)
         saved = write_feature_assembly_recipe(values, target, name=self.recipe_name_edit.text(), variant=name)
@@ -158,59 +162,91 @@ class AssemblyWorkflowMixin:
             except Exception as exc: self._show_error(str(exc))
 
     def _go_to_requirement(self, item, *_):
-        from GRIM_Backend.assembly.panel import _resolved_user_path
-        label = item.text(0)
-        point_missing = bool(self.point_mapping.missing_ids())
-        for key, path in self.point_mapping.mapping().items():
-            if key in self.model.active_point_dataset_ids() and path:
-                try:
-                    point_missing |= not _resolved_user_path(path,base_dir=self.model.values.base_dir).is_file()
-                except OSError:
-                    point_missing = True
-        feature_tab = 1 if point_missing or (self.point_csv_picker.path() and not self.line_csv_picker.path()) else 2
-        feature_mapping = self.point_mapping if feature_tab == 1 else self.line_mapping
+        """Open the settings that a checklist row or the message is about."""
+
+        label = item if isinstance(item, str) else item.text(0)
+        problems = self._part_problems
+        body, review = ('body', ''), ('review', '')
+        feature = next((key for key in problems if key[0] in ('point', 'line') and key[1]),
+                       next((key for key in problems if key[0] in ('point', 'line')), None))
+        wing = next((key for key in problems if key[0] == 'wing'), None)
+        if label.startswith('Wing: '):
+            wing = ('wing', label.removeprefix('Wing: '))
         routes = {
-            'GHOST feature backend': (0,self.base_picker),
-            'Body-only baseline when no features enabled': (0,self.base_picker),
-            'Clean-body response': (0,self.base_picker), 'Surface mesh': (0,self.surface_picker),
-            'Surface mesh units': (0,self.surface_units), 'Reviewed solve ↔ mesh binding': (0,self.check_surface_binding_button),
-            'Placement coordinate units': (feature_tab,self.coordinate_units),
-            'Placement CSV selected': (feature_tab,self.point_csv_picker if feature_tab==1 else self.line_csv_picker),
-            'Placement CSV read': (3,self.scan_button),
-            'Every dataset_id mapped': (feature_tab,feature_mapping.table),
-            'Mapped response files available': (feature_tab,feature_mapping.table),
-            'Output response selected': (3,self.output_picker),
-            'Validation warnings reviewed': (3,self.validation_warning_ack),
-            'Advanced settings valid': (3,self.shadow_bias),
-            'Placements validated': (3,self.preview_button),
-            'Body mesh certificate': (3,self.preview_button),
+            'GHOST feature backend': (body, self.base_picker),
+            'Body-only baseline when no features enabled': (body, self.base_picker),
+            'Clean-body response': (body, self.base_picker), 'Surface mesh': (body, self.surface_picker),
+            'Nose azimuth valid': (body, self.nose_azimuth),
+            'Surface mesh units': (body, self.surface_units),
+            'Reviewed solve ↔ mesh binding': (body, self.check_surface_binding_button),
+            'Placement coordinate units': (None, self.coordinate_units),
+            'Output response selected': (None, self.output_picker),
+            'Frequencies and angles': (review, self.study_fields['study_frequencies_ghz']),
+            'Validation warnings reviewed': (review, self.validation_warning_ack),
+            'Things to check': (review, self.validation_warning_label),
+            'Advanced settings valid': (review, self.shadow_bias),
+            'Study scope': (review, self.study_fields['study_frequencies_ghz']),
+            'Placements validated': (review, self.preview_button),
+            'Body mesh certificate': (review, self.preview_button),
         }
-        tab, widget = routes.get(label, (3,self.readiness_checklist))
-        self.workflow_tabs.setCurrentIndex(tab)
-        # QAbstractItemView.edit is a method, unlike the path picker's widget.
+        if label in ('Placement CSV selected', 'Placement CSV read', 'Every dataset_id mapped',
+                     'Mapped response files available') and feature is not None:
+            page, widget = feature, (
+                self.vehicle_feature_controls[feature[0]]['response'] if feature[1] else
+                self.point_csv_picker if feature[0] == 'point' else self.line_csv_picker)
+        elif (label == 'Wings complete' or label.startswith('Wing: ')) and wing is not None:
+            page, widget = wing, None
+        else:
+            page, widget = routes.get(label, (review, self.readiness_checklist))
+        if page is not None:
+            self.show_part(*page)
+        if widget is None:
+            self._focus_wing_gap()
+        else:
+            self._scroll_to(widget)
+            if widget is self.coordinate_units:
+                widget.showPopup()
+
+    def _scroll_to(self, widget):
+        """Open the sections around a control, bring it into view and focus it."""
+
         from PySide6.QtWidgets import QWidget
+        # A path picker's text field takes the focus; an item view's edit is a method.
         editor = getattr(widget, 'edit', None)
         if isinstance(editor, QWidget):
             widget = editor
-        # Scroll the containing page to the control when the step is compact.
-        from PySide6.QtWidgets import QScrollArea, QAbstractButton
-        parent = widget.parentWidget()
-        while parent:
-            header=getattr(parent,'header',None)
-            if isinstance(header,QAbstractButton) and hasattr(parent,'body'):
-                header.setChecked(True)
-            if isinstance(parent,QScrollArea):
-                parent.ensureWidgetVisible(widget)
-                break
-            parent = parent.parentWidget()
+        self._reveal(widget)
         widget.setFocus()
 
+    def _focus_wing_gap(self):
+        self.wing_page.focus_first_gap()
+        self._reveal(self.wing_page.table)
+
+    def _reveal(self, widget):
+        """Open the sections around a control and scroll every area around it there."""
+
+        from PySide6.QtCore import QCoreApplication, QEvent
+        from PySide6.QtWidgets import QAbstractButton, QAbstractItemView, QScrollArea
+        areas, parent = [], widget.parentWidget()
+        while parent:
+            header = getattr(parent, 'header', None)
+            if isinstance(header, QAbstractButton) and hasattr(parent, 'body'):
+                header.setChecked(True)
+            if isinstance(parent, QScrollArea):
+                areas.append(parent)
+            parent = parent.parentWidget()
+        # What was just opened gets its place now, not after this call.
+        QCoreApplication.sendPostedEvents(None, QEvent.LayoutRequest.value)
+        # Of a table, the current cell counts. Qt's ensureWidgetVisible does the same, but is
+        # content with a field as soon as its text cursor is in view.
+        place = widget.rect()
+        if isinstance(widget, QAbstractItemView) and widget.currentIndex().isValid():
+            place = widget.visualRect(widget.currentIndex()).translated(widget.viewport().pos())
+        for area in areas:
+            middle, port = widget.mapTo(area.widget(), place.center()), area.viewport()
+            area.ensureVisible(middle.x(), middle.y(), min(place.width() + 4, port.width()) // 2,
+                               min(place.height() + 100, port.height()) // 2)
+
     def _fix_next_requirement(self):
-        from PySide6.QtCore import Qt
-        for index in range(self.readiness_checklist.topLevelItemCount()):
-            group = self.readiness_checklist.topLevelItem(index)
-            for n in range(group.childCount()):
-                item = group.child(n)
-                if item.data(1,Qt.UserRole) and not item.data(0,Qt.UserRole):
-                    self._go_to_requirement(item)
-                    return
+        if self._next_requirement:
+            self._go_to_requirement(self._next_requirement)

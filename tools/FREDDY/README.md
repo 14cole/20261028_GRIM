@@ -23,7 +23,8 @@ constant for every row, and select its input/output units. Uncheck unwanted
 columns. Frequency conversion supports Hz, kHz, MHz, GHz, and THz in both
 directions; angles support degrees/radians, with length, time and impedance
 units also available. **As written** preserves a column without conversion.
-No frequency unit is inferred from the size of a number.
+No frequency unit is inferred from the size of a number. **Flip sign**
+multiplies a column by −1.
 
 Use **Preview conversion**, then **Convert and save…** to write a new table.
 Converted headers include units, such as `frequency_ghz`. All rows are checked
@@ -32,7 +33,9 @@ The source cannot be used as the destination. For a FREDDY material file,
 label columns `frequency`, `eps_real`, `eps_imag`, `mu_real`, `mu_imag`, choose
 Hz output for frequency, and select comma output. Missing relative permeability
 columns can be constants `1` and `0`. The resulting header is
-`frequency_hz,eps_real,eps_imag,mu_real,mu_imag`.
+`frequency_hz,eps_real,eps_imag,mu_real,mu_imag`. FREDDY rejects positive
+imaginary parts as gain. If the source lists loss as positive numbers, check
+**Flip sign** for `eps_imag` and `mu_imag`.
 
 ## Launch
 
@@ -152,6 +155,98 @@ the FREDDY material schema and therefore are not guessed by the explorer.
 Curves above 5,000 stored rows use display-only extrema-preserving decimation;
 the complete values remain available in the raw table.
 
+## Material data tools
+
+Open **File → Material Data Tools…**, or **Check, fit, or extract...** in
+Material Explorer. Materials loaded in the explorer are listed there, the
+selected ones first. Nothing is written until you save, and saved files are
+added to the explorer. These tools need SciPy.
+
+### Causality check
+
+In a passive, causal material the loss determines how ε′ and μ′ vary with
+frequency (the Kramers-Kronig relation). The check runs whenever you select a
+material and reports the difference between the measured real part and the
+closest one that the measured loss allows.
+
+Measurements cover one band, but the relation needs the loss at every frequency.
+FREDDY therefore treats the loss outside the band as unknown and picks the
+non-negative amount that fits best. A failure means that no passive, causal
+material has these values. A pass is weaker evidence: a wrong thickness that only
+scales ε still passes. The levels are:
+
+| Result | Difference relative to \|ε\| or \|μ\| |
+| --- | --- |
+| Consistent | up to 2% rms and 6% at any row |
+| Small mismatch | up to 5% rms and 15% at any row |
+| Failure | above that |
+| Cannot tell | above 5% rms, but the rows are too far apart to follow the curve |
+
+At least five frequencies are needed. A resonance narrower than the frequency
+step also shows a mismatch, because its loss peak is not resolved. Use a finer
+step when the check cannot tell.
+
+### Debye and Lorentz fits
+
+A fit describes ε and μ separately as a constant plus terms:
+
+```text
+ε(f) = ε∞ + Σ Δε / (1 + j f/fr) + Σ Δε f0² / (f0² − f² + j f w) − j σ/(2π f ε0)
+```
+
+Debye terms (relaxation frequency `fr`) describe broad relaxation. Lorentz terms
+(resonance `f0`, full width `w`) describe resonances. All strengths, widths and
+the optional conductivity are non-negative and ε∞ is at least 1, so every fit is
+passive and causal. **Automatic** adds up to four terms until the relative rms
+error reaches the target, and stops when more terms no longer help. That error is
+relative to |ε| or |μ|, so in a low-loss material it says little about the loss.
+The report therefore gives the error of the loss alone as well.
+
+Use a fit to smooth noisy data, to fill gaps, or to describe a material with a few
+numbers. **Save fit** writes the data frequencies or any start, stop and step. A
+fit can be evaluated outside the measured band, but there it is only a guess, and
+the save message says so. Terms whose frequency lies outside the data are marked
+as poorly determined.
+
+### ε and μ from S-parameters
+
+Open a two-port Touchstone file (`.s2p`, or version 2 `.ts`), or a CSV with a
+frequency column that names its unit and `s11_real,s11_imag,s21_real,s21_imag`.
+`_db,_deg` and `_mag,_deg` pairs also work, and S12 and S22 are optional. Then
+enter:
+
+- the sample thickness, and the empty distance from each calibrated reference
+  plane to the sample;
+- the TE10 cutoff frequency for a rectangular waveguide, or none for free space
+  or coax. The cutoff in GHz is 149.896 ÷ guide width in mm; WR-90 is 6.557;
+- whether to extract **ε and μ** (Nicolson-Ross-Weir) or **ε only, with μ = 1**.
+
+Nicolson-Ross-Weir loses accuracy near a half wave in a low-loss sample, where
+S11 vanishes. For a nonmagnetic sample choose μ = 1, which fits S11 and S21
+together and stays accurate there. The shaded range shows how far each value
+moves for the assumed S-parameter error, and **Leave out rows above** drops rows
+with a larger relative error from saved data. It does not include thickness
+error: 1% in thickness changes ε·μ by about 2%.
+
+A sample thicker than a half wave has several possible phase branches. FREDDY
+picks the one whose phase delay and group delay agree, and says when another
+branch fits almost as well. Enter the branch yourself in that case, or measure a
+thinner sample. The frequency step must be fine enough that the phase changes by
+less than 180° between rows.
+
+Results use `e^(+jωt)`, like Touchstone files. FREDDY notes when the phase
+through the sample rises with frequency. That is correct near a strong resonance,
+for example in a magnetic absorber. In any other sample it means that the file
+uses `e^(−iωt)` (select that option) or that the thickness or distances are wrong.
+
+FREDDY also notes rows that show gain, which a passive sample cannot have. Gain
+above the assumed S-parameter error usually means a wrong phase branch,
+thickness or time convention. Smaller gain is normal noise in a low-loss sample;
+saving sets it to zero loss and reports how many values and how large they were.
+
+S12 and S22 columns that hold only zeros, as in a one-way measurement, are left
+out of the average. A note says so, and another appears when S12 and S21 differ.
+
 ## Portable project files
 
 FREDDY JSON projects store layer materials, Material Mix files, and output
@@ -182,7 +277,8 @@ files are rejected. See the [shared file format](../GHOST/MATERIAL_CSV_FORMAT.md
 
 Exports use Hz; input frequency units are converted explicitly. FREDDY and GHOST use the `e^(+j omega t)` convention, so a
 passive lossy material has negative imaginary permittivity and permeability.
-Positive imaginary values are rejected as active/gain media. Frequencies must
+Positive imaginary values are rejected as active/gain media; use **Flip sign** in
+the File Converter for data that list loss as positive. Frequencies must
 be positive and unique; interpolation is linear in the real and imaginary
 property components and extrapolation is not performed.
 
@@ -197,6 +293,23 @@ frequency_hz,resistance_ohm,reactance_ohm
 1000000000,120,15
 ```
 
+**Added frequency rows.** GHOST interpolates resistance and reactance linearly
+between rows. Near a coating resonance (roughly a quarter wave thick) the
+impedance swings through thousands of ohms between two rows, and the straight
+line between them represents a different surface: a low-loss 0.25 in coating
+sampled every 0.5 GHz can be off by more than 1 in reflection coefficient. By
+default, PEC-backed Impedance and IBC Batch exports therefore add rows where
+the interpolated normal-incidence reflection coefficient would differ from the
+stack by more than 0.01. The requested rows are always kept unchanged, smooth
+absorbers usually gain no rows, and a note above the Results plots states how
+many rows were added and the error before and after. Clear **Add frequency rows where
+interpolation would change the reflection** to export only the requested rows.
+Each interval is tested at seven points, so an extremely narrow resonance far
+inside a coarse step can still be missed. An unresolved interval (a nearly
+lossless resonance or the 20,000-row limit) is reported there too. Impedance
+plots, bandwidths and extremes use the exported rows. Averages and tolerance
+bounds use the requested ones.
+
 Uncertainty envelope estimates are written to a separate `_uncertainty.csv` analysis file
 so the nominal file remains directly readable by GHOST. The seed envelope is the
 min/max over sampled tolerance cases: the corners of the ±δ thickness/ε/μ box
@@ -204,7 +317,9 @@ plus 9 evenly spaced points along each scale axis across `[-δ, +δ]` (the other
 two scales nominal). Impedance exports and plots additionally refine sampled
 axis extrema and susceptance zero crossings at each frequency. This catches
 narrow impedance resonances between seed points; resistance, reactance and
-reflection extrema are searched on both sides. Refinement is capped at 1,024
+reflection extrema are searched on both sides. If the tolerance range includes an
+infinite impedance, no bounds exist: the nominal file is still written and a note
+gives the reason. Refinement is capped at 1,024
 additional evaluations per frequency; the report identifies incomplete searches.
 One scale per axis applies to all layers together (fully correlated).
 Off-axis interior extrema and unbracketed resonances can still be missed:
@@ -318,6 +433,11 @@ Saved projects retain inches or millimeters. The Impedance frequency sweep is sh
 with this mode. Every batch output is broadside and PEC-backed, and all other
 layers, material tables, and stack ordering remain unchanged.
 
+Each file can contain extra frequency rows near its own resonances (see
+[Impedance CSV format](#impedance-csv-format)); the Results plots compare every
+file on the requested frequencies. Added rows count toward the 1,000,000-row
+batch limit.
+
 The preflight line shows the exact file count and endpoint names before the
 run. Existing destinations require one confirmation for the complete set.
 FREDDY computes and stages the complete set before publishing it, and restores
@@ -369,7 +489,8 @@ columns and full sample grids. Results compare them on a shared map scale.
 Comparison CSV exports also include every captured polarization in separate
 named files, regardless of which polarization is displayed. Existing destinations
 are checked before writing. Unsupported oblique TM for directional materials is
-rejected explicitly; select TE for the supported directional calculation.
+rejected explicitly. Oblique TE is supported for nonmagnetic directional
+materials; magnetic ones are rejected (see Numerical scope).
 Broadside scalar IBC exports remain solver-compatible three-column files: those
 workflows compute one normal-incidence impedance, not two oblique polarizations.
 
@@ -484,6 +605,8 @@ remain discrete in frequency; angle intervals are still refined. It uses either
 per-layer bounds or shared systematic scales and refuses ambiguous simultaneous
 models. For per-layer bounds it also estimates yield using fresh independent
 scrambles on the finest grid. Verification seeds differ from the ranking seed.
+A run is limited to 50 million response points, counted from the exact cases,
+frequencies and angles at each level.
 
 The comparison table sorts by verified worst margin or modeled yield. It shows
 the final refinement change, repeat range and sampling standard error. A
@@ -512,7 +635,9 @@ views; later setup changes cannot change their interpretation.
 Combinations are generated by index without allocating all proposals. Five
 scores per evaluated design are retained in a compact numeric array; full
 response curves are computed only for the retained candidates. Material and
-wave-term preparation is reused across the grid. Equal scores retain stable
+wave-term preparation is reused across the grid. Mean and whole-band objectives
+are evaluated in blocks of designs that share their lower layers; Stop, Resume
+and recovery saves act between blocks. Equal scores retain stable
 grid order, making identical runs reproducible without a random seed.
 
 ## Numerical scope
@@ -524,11 +649,19 @@ grid order, making identical runs reproducible without a random seed.
 - Directional materials are supported only on their measured 0- or 90-degree
   principal axes. Arbitrary tensor rotation and cross-polarization require a
   full anisotropic field solver.
+- The two-axis files do not measure out-of-plane properties. Directional layers
+  therefore support oblique incidence only for TE, and only when both files have
+  permeability within 0.02 of 1 at the requested frequencies. Normal incidence
+  is unrestricted. A permeability tolerance scales every direction of such a
+  layer alike, including the out-of-plane one that was not measured.
 - Air-backed impedance is a planar analysis result, not generally a valid
   one-sided boundary condition for a closed transmitting body.
 - Effective-medium rules are morphology-dependent approximations. The GUI
   reports their assumptions and should not be treated as a substitute for
   measured mixture properties.
+- Wiener series describes laminae with the electric field normal to them. It
+  uses the harmonic mean for permittivity and the arithmetic mean for
+  permeability, because the magnetic field then lies in the laminae.
 
 ## Material Mix workflows
 
@@ -539,6 +672,36 @@ The Material Mix tab supports three related jobs:
 - Search bounded volume fractions and a specified layer thickness for a
   reflection, absorption, or transmission requirement across a frequency and
   incidence-angle grid.
+
+### Particle shape
+
+Each material in a recipe can be **Spheres or irregular grains** (the default),
+**Flakes**, or **Fibers**, set in its component dialog. Shape matters most for
+high-contrast fillers: a thin iron flake raises permeability far more than the
+same volume of iron spheres, because the demagnetizing field along its face is
+small. Particles are modeled as spheroids.
+
+- **Aspect ratio** is the long dimension divided by the short one: diameter ÷
+  thickness for a flake, length ÷ diameter for a fiber.
+- **Random** orientation gives an isotropic material and works with Bruggeman
+  and Maxwell-Garnett.
+- **In the layer plane** describes flakes or fibers that lie flat, with fibers
+  at random azimuth. It needs Maxwell-Garnett. The layer is then directional and
+  FREDDY computes only its in-plane properties, so performance targets are
+  limited to normal incidence. An exported CSV does not record this limit.
+- The Maxwell-Garnett host (material 1) is continuous, so its shape is unused.
+  Looyenga, Lichtenecker and the Wiener rules have no particles and ignore it.
+
+Enter the particles' own ε and μ. Data measured on a filled composite already
+include shape and loading. The model does not add eddy currents or resonance
+inside a particle, so conducting particles must be thinner than about a skin
+depth, and every dimension must be small against the wavelength in the mixture.
+Long conducting fibers often break the second condition. Randomly oriented
+flakes start to overlap near a volume fraction of 1.5 ÷ aspect ratio, and fibers
+near 1.5 ÷ aspect ratio squared. The advisory reports when a recipe is above that
+level, where contacts and clusters make any mixing rule qualitative.
+
+### Search and export
 
 Recipe samples are evaluated as they are generated; at most 100 candidates are
 retained for comparison. Fixed bounds defining one recipe evaluate it once.
@@ -568,3 +731,11 @@ The predicted or optimized effective properties still depend on the selected
 mixing law and its morphology assumptions. Performance optimization does not
 remove that limitation; validate a promising recipe with measured mixture
 data before treating the result as a manufactured-material specification.
+
+## Tests
+
+From `tools/FREDDY`, run `python -m unittest discover -s tests -v`. The suite
+checks the solver against an independent field-matching solution, the mixing
+rules against exact laminates and bounds, Inverse Design and the thickness and tolerance
+studies against stack-by-stack answers, exported impedance files through GHOST's
+own reader, and the material data tools against known materials.

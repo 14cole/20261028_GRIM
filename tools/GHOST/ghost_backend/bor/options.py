@@ -239,7 +239,7 @@ def _run_configured(function, signature, bound, options, supplied, checkpoint, e
     """One execution of a configured public call under a resolved factorization.
 
     ``expanded_caps`` are automatic mode-cap extensions already found necessary
-    by a plan that was rejected afterwards; this plan starts from the last one.
+    by a plan that was rejected afterward; this plan starts from the last one.
     """
     automatic_modes = ('freq_hz' in signature.parameters
                        and 'n_modes' in signature.parameters

@@ -16,6 +16,7 @@ from the coherent physical assembly.
 from __future__ import annotations
 
 import ast
+from contextlib import suppress
 from dataclasses import dataclass, field
 from functools import lru_cache
 import hashlib
@@ -30,6 +31,7 @@ import tempfile
 import threading
 from typing import Any, Callable, Iterable, Mapping, Protocol, runtime_checkable
 import zipfile
+import zlib
 
 # Compatibility imports retain the established module entrypoints.
 from GRIM_Backend.assembly.recipe import (
@@ -45,6 +47,10 @@ from GRIM_Backend.assembly.recipe import (
 )
 
 
+# What ``ghost_backend.geometry.surface`` reads as the body's surface.
+SURFACE_MESH_SUFFIXES = (".stl", ".facet", ".fac", ".exo", ".e", ".g", ".gen")
+SURFACE_MESH_FILTER = (
+    f"Surface mesh ({' '.join('*' + suffix for suffix in SURFACE_MESH_SUFFIXES)});;All files (*)")
 UNIT_CHOICES = (
     ("inches (in)", "inches"),
     ("millimeters (mm)", "millimeters"),
@@ -70,7 +76,7 @@ UNIT_ABBREVIATIONS = {
 FEATURE_SELECTION_DISPLAY_ID_LIMIT = 8
 
 FEATURE_RECIPE_SCHEMA = "grim.feature-assembly-recipe"
-FEATURE_RECIPE_VERSION = 7
+FEATURE_RECIPE_VERSION = 11
 FEATURE_RECIPE_SUFFIX = ".assembly.json"
 # Hash normal placement/library inputs while keeping recipe saves responsive for
 # very large vehicle meshes and clean-body response files. Large inputs still
@@ -511,8 +517,21 @@ def coerce_feature_workflow(service: Any) -> FeatureWorkflowAdapter:
 
 
 def parse_study_samples(value):
+    """Blank, an increasing list, or an inclusive start:stop:step sweep."""
+
     if value is None or (isinstance(value, str) and not value.strip()):
         return None
+    if isinstance(value, str) and ":" in value:
+        try:
+            start, stop, step = (float(part) for part in value.split(":"))
+        except ValueError as exc:
+            raise ValueError("Enter a sweep as start:stop:step, such as 0:359:1.") from exc
+        if not all(map(math.isfinite, (start, stop, step))) or step <= 0.0 or stop < start:
+            raise ValueError("A sweep needs a step above 0 and a stop at or after its start.")
+        count = int(math.floor((stop - start) / step + 1.0e-9)) + 1
+        if count > 100_000:
+            raise ValueError("That sweep has more than 100,000 samples; use a larger step.")
+        return tuple(round(start + index * step, 12) for index in range(count))
     try:
         values = tuple(float(part) for part in (value.replace(",", " ").split() if isinstance(value, str) else value))
     except (ValueError, TypeError) as exc:
@@ -522,13 +541,74 @@ def parse_study_samples(value):
     return values
 
 
+def format_study_samples(samples) -> str:
+    """The shortest text that parse_study_samples reads back unchanged."""
+
+    if not samples:
+        return ""
+    if len(samples) > 3:
+        sweep = f"{samples[0]:.12g}:{samples[-1]:.12g}:{samples[1] - samples[0]:.12g}"
+        try:
+            if parse_study_samples(sweep) == tuple(samples):
+                return sweep
+        except ValueError:
+            pass
+    return ", ".join(f"{value:.12g}" for value in samples)
+
+
+from GRIM_Backend.assembly.wings import (
+    blank_body, normalize_wings, wing_problem, wing_section_files,
+)
 from GRIM_Backend.assembly.values import (
     FeatureAssemblyValues,
     LoadedFeatureAssemblyRecipe,
     normalize_response_settings,
+    parse_nose_azimuth,
 )
 
 
+
+
+_ESTIMATED = "Solved by physical optics from the mesh"
+MESH_ESTIMATE_KEY = "component_provenance_json"
+
+
+def mesh_estimate_record(value):
+    """What ``ghost_backend.assembly.mesh_estimate`` stored with a body that it estimated."""
+
+    try:
+        record = json.loads(str(value))
+    except ValueError:
+        return None
+    return record if (
+        isinstance(record, dict) and record.get("schema") == "ghost.assembly.mesh-estimate.v1"
+    ) else None
+
+
+def combined_mesh_estimate(values):
+    """The mark of a sum of responses with these marks: None when it holds no estimate."""
+
+    records = [record for record in map(mesh_estimate_record, values) if record is not None]
+    if len(records) < 2:
+        return records[0] if records else None
+    different = lambda texts: list(dict.fromkeys(texts))
+    # What a single mesh or response is recognized by does not hold for the sum.
+    alike = lambda key: all(record.get(key) == records[0].get(key) for record in records)
+    whole = {key: value for key, value in records[0].items()
+             if key not in ("mesh_sha256", "response_sha256")
+             and (key not in ("blocks", "coated_share", "nose_azimuth_deg") or alike(key))}
+    names = lambda key: ", ".join(different(str(record.get(key) or "") for record in records if record.get(key)))
+    coatings = different(
+        str(name) for record in records for name in (
+            [record.get("coating")] + [block["coating"] for block in record.get("blocks") or ()]) if name)
+    noses = sorted({float(record.get("nose_azimuth_deg") or 0.0) for record in records})
+    odd = [] if len(noses) < 2 else [
+        "The results in this sum were solved with the nose at different azimuths ("
+        + ", ".join(f"{nose:g}" for nose in noses) + "). Check that they line up."]
+    return dict(
+        whole, mesh=names("mesh"), coating=", ".join(coatings) or None,
+        coated_area=names("coated_area") or None,
+        warnings=odd + different(text for record in records for text in record.get("warnings", ())))
 
 
 @lru_cache(maxsize=64)
@@ -536,7 +616,7 @@ def _response_summary_cached(path, size, modified):
     import numpy as np
     fields = {}
     with zipfile.ZipFile(path) as archive:
-        for key in ("azimuths", "elevations", "frequencies", "polarizations", "units", "phase_reference", "amplitude_convention", "amplitude_version", "complex_field_domain", "time_convention", "feature_library_manifest_json"):
+        for key in ("azimuths", "elevations", "frequencies", "polarizations", "units", "phase_reference", "amplitude_convention", "amplitude_version", "complex_field_domain", "time_convention", "feature_library_manifest_json", MESH_ESTIMATE_KEY):
             try:
                 member = archive.getinfo(key+".npy")
             except KeyError:
@@ -544,12 +624,21 @@ def _response_summary_cached(path, size, modified):
             if member.file_size <= 512*1024:
                 fields[key] = np.load(io.BytesIO(archive.read(member)), allow_pickle=False)
     parts = []
-    for key, label in (("frequencies", "GHz"), ("azimuths", "azimuth°"), ("elevations", "elevation°")):
+    estimate = mesh_estimate_record(fields.get(MESH_ESTIMATE_KEY))
+    if estimate is not None:
+        from GRIM_Backend.integrations.ghost import load_ghost_module
+        counted = load_ghost_module("ghost_backend.assembly.mesh_estimate").what_is_counted(estimate)
+        parts.append(f"{_ESTIMATED} {estimate.get('mesh', '')}: {counted}. "
+                     "An estimate, not a full-wave result.")
+    for key, label, unit in (("frequencies", "Frequency", " GHz"), ("azimuths", "Azimuth", "°"), ("elevations", "Elevation", "°")):
         values = np.asarray(fields.get(key, []), float).ravel()
         if len(values):
-            parts.append(f"{label}: {values[0]:g}…{values[-1]:g} ({len(values):,})")
+            parts.append(f"{label}: {values[0]:g}{unit}" if len(values) == 1 else
+                         f"{label}: {values[0]:g} to {values[-1]:g}{unit} ({len(values):,})")
     channels = np.asarray(fields.get("polarizations", [])).ravel()
     parts.append("Channels: "+", ".join(map(str, channels)))
+    if estimate is not None:
+        parts.extend(f"Check: {text}" for text in estimate.get("warnings", ()))
     parts.append("Phase origin / frame: "+str(fields.get("phase_reference", "missing; validation required")))
     parts.append("Amplitude: "+str(fields.get("amplitude_convention", "missing; validation required")))
     if "amplitude_version" in fields:
@@ -583,10 +672,55 @@ def response_summary(path, *, base_dir=None):
             host = manifest.get("host", {})
             envelope = manifest.get("applicability", {})
             summary += f"\nLibrary host: {host.get('material', 'missing')}; stack: {host.get('stack_id', 'unspecified')}"
-            summary += f"\nFootprint radius: {envelope.get('footprint_radius_m', 'missing')} m; validation: {manifest.get('validation', {}).get('status', 'missing')} (source declaration; checked on Validate)"
+            summary += f"\nFootprint radius: {envelope.get('footprint_radius_m', 'missing')} m; validation: {manifest.get('validation', {}).get('status', 'missing')} (source declaration; checked before building)"
         return summary
     except Exception as exc:
         return "Response summary unavailable: "+str(exc)
+
+
+def is_estimate(path, *, base_dir=None):
+    """Whether a body response was estimated from a mesh, here or in the vehicle it comes from."""
+
+    return bool(path) and response_summary(path, base_dir=base_dir).startswith(_ESTIMATED)
+
+
+@lru_cache(maxsize=64)
+def _solved_from_cached(path, size, modified):
+    import numpy as np
+    with zipfile.ZipFile(path) as archive:
+        if MESH_ESTIMATE_KEY + ".npy" not in archive.namelist():
+            return None
+        return mesh_estimate_record(
+            np.load(io.BytesIO(archive.read(MESH_ESTIMATE_KEY + ".npy")), allow_pickle=False))
+
+
+def solved_mesh(response, chosen="", *, beside=True, base_dir=None):
+    """The mesh that the PO solver made a response from: its path, ``units`` and ``flip_normals``.
+
+    It is recognized by its contents: the ``chosen`` one, or else the one ``beside`` the response.
+    None if it is neither, or the response has no such mesh.
+    """
+
+    try:
+        source = _resolved_user_path(response, base_dir=base_dir)
+        stat = source.stat()
+        record = _solved_from_cached(str(source), stat.st_size, stat.st_mtime_ns) or {}
+        files = [_resolved_user_path(chosen, base_dir=base_dir)] if chosen else []
+        if beside:
+            files.append(source.with_name(str(record["mesh"])))
+        for mesh in files:
+            if mesh.is_file() and hashlib.sha256(mesh.read_bytes()).hexdigest() == record["mesh_sha256"]:
+                return dict(mesh=str(mesh), units=str(record["mesh_units"]),
+                            flip_normals=bool(record["flip_normals"]))
+    except (KeyError, OSError, ValueError, zipfile.BadZipFile):
+        pass
+    return None
+
+
+def response_brief(summary):
+    """The lines of a response summary that a user checks at a glance."""
+    details = ("Phase origin", "Amplitude", "Physical amplitude", "Quantity")
+    return "\n".join(line for line in summary.splitlines() if not line.startswith(details))
 
 
 @dataclass(frozen=True)
@@ -601,6 +735,20 @@ class BaseGrimPreflight:
     azimuth_count: int = 0
     elevation_count: int = 0
     frequency_count: int = 0
+    polarizations: tuple[str, ...] = ()
+
+    def channel_problem(self, *, placed: bool) -> str:
+        """What the stored channels lack: VV and HH, and VH or HV below points or lines."""
+
+        held = {value.strip().upper() for value in self.polarizations}
+        missing = [name for name, needed, labels in (
+            ("VV", True, {"VV", "V", "VERTICAL"}), ("HH", True, {"HH", "H", "HORIZONTAL"}),
+            ("VH or HV", placed, {"VH", "HV"})) if needed and not held & labels]
+        if not self.polarizations or not missing:
+            return ""
+        return (f"the body file holds only {', '.join(self.polarizations)}. "
+                + ("Points and lines also need " if placed else "It also needs ")
+                + ", ".join(missing))
 
 
 @dataclass(frozen=True)
@@ -839,7 +987,31 @@ def _features_only_grim_output_path(
     """Return the published feature-delta sibling for one Assembly output."""
 
     output = _normalized_grim_output_path(value, base_dir=base_dir)
-    return output.with_name(output.stem + "_features_only" + output.suffix)
+    return output.with_name(output.stem.removesuffix("_vehicle") + "_parts" + output.suffix)
+
+
+def _feature_record(path: Path) -> str:
+    """What was added in an assembled file, as the vehicle and its parts file both hold it."""
+
+    import numpy as np
+
+    try:
+        with np.load(path, allow_pickle=False) as stored:
+            return str(stored["feature_provenance_json"])
+    except Exception:  # no file, or none that Assembly wrote
+        return ""
+
+
+def _vehicle_that_owns_the_parts(output: Path) -> Path | None:
+    """The other vehicle whose parts file a build of ``output`` would replace, if there is one.
+
+    ``x_vehicle.grim`` and ``x.grim`` share the name ``x_parts.grim``.
+    """
+
+    stem = output.stem.removesuffix("_vehicle")
+    other = output.with_name(stem + ("" if output.stem != stem else "_vehicle") + output.suffix)
+    record = _feature_record(_features_only_grim_output_path(output))
+    return other if record and record == _feature_record(other) != _feature_record(output) else None
 
 
 def _path_key(path: Path) -> str:
@@ -969,7 +1141,13 @@ def _preflight_base_grim_zip(
                 for key in ("azimuths", "elevations", "frequencies")
                 if key in members
             }
-    except (OSError, zipfile.BadZipFile, zipfile.LargeZipFile) as exc:
+            polarizations: tuple[str, ...] = ()
+            if "polarizations" in members and archive.getinfo(members["polarizations"]).file_size <= 65536:
+                import numpy as np
+                with suppress(ValueError):  # Preparing the build reports an unreadable axis.
+                    polarizations = tuple(map(str, np.load(io.BytesIO(
+                        archive.read(members["polarizations"])), allow_pickle=False).ravel()))
+    except (OSError, EOFError, MemoryError, NotImplementedError, zipfile.BadZipFile, zipfile.LargeZipFile, zlib.error) as exc:
         return BaseGrimPreflight(
             False,
             False,
@@ -1018,18 +1196,17 @@ def _preflight_base_grim_zip(
     embedded_bor = bool(has_rho and has_z and has_requested_grid)
     if embedded_bor:
         summary = (
-            "Embedded BoR geometry detected; placement and shadowing can use "
-            "it directly."
+            "This file holds its body shape, so no mesh is needed."
         )
     elif has_rho and has_z:
         summary = (
             "Legacy body profile lacks the requested radar-grid record; provide a "
-            "matching STL/facet mesh or regenerate the body response."
+            "matching surface mesh or regenerate the body response."
         )
     else:
         summary = (
-            "External 3-D body response detected; choose its matching STL/facet "
-            "surface for feature placement or shadowing."
+            "This file holds no body shape. Choose its surface mesh to place "
+            "points and lines on it."
         )
     return BaseGrimPreflight(
         True,
@@ -1040,6 +1217,7 @@ def _preflight_base_grim_zip(
         azimuth_count=int(axis_counts.get("azimuths", 0)),
         elevation_count=int(axis_counts.get("elevations", 0)),
         frequency_count=int(axis_counts.get("frequencies", 0)),
+        polarizations=polarizations,
     )
 
 
@@ -1085,7 +1263,7 @@ def _surface_mesh_triangle_hint_cached(
     del mtime_ns
     path = Path(resolved_path)
     try:
-        if path.suffix.casefold() == ".facet":
+        if path.suffix.casefold() in {".facet", ".fac"}:
             with path.open("r", encoding="utf-8-sig") as stream:
                 for raw in stream:
                     text = raw.split("#", 1)[0].strip()
@@ -1330,11 +1508,13 @@ def _surface_dimensions_summary(
         return " x ".join(f"{float(value):.6g}" for value in values)
 
     return (
-        "Interpreted physical size: "
-        + format_triplet(value / UNIT_SCALE_M["inches"] for value in spans_m)
-        + " in (x/y/z). Source-coordinate spans: "
-        + format_triplet(spans_source)
-        + f" {UNIT_ABBREVIATIONS[units]} ({units} selected)."
+        format_triplet(spans_source)
+        + f" {UNIT_ABBREVIATIONS[units]}"
+        + (
+            "" if units == "inches"
+            else " = " + format_triplet(value / UNIT_SCALE_M["inches"] for value in spans_m) + " in"
+        )
+        + " (right x nose x up)"
     )
 
 
@@ -1419,11 +1599,11 @@ def assess_surface_binding_readiness(
     if (
         surface_path is None
         or not surface_path.is_file()
-        or surface_path.suffix.casefold() not in {".stl", ".facet"}
+        or surface_path.suffix.casefold() not in SURFACE_MESH_SUFFIXES
     ):
         return SurfaceBindingReadiness(
             "waiting",
-            "Choose the matching STL/facet mesh before checking body-binding "
+            "Choose the matching surface mesh before checking body-binding "
             "integrity.",
             ready=not required,
             required=required,
@@ -1456,10 +1636,11 @@ def assess_surface_binding_readiness(
             sidecar_path=sidecar,
         )
     if sidecar is None or not sidecar.is_file():
-        qualifier = "Production requires" if required else "Production will require"
         return SurfaceBindingReadiness(
-            "missing",
-            f"✗ Binding missing — {qualifier} {surface_path.name}.assembly.json.",
+            "missing" if required else "optional",
+            f"✗ Binding missing — the strict checks require {surface_path.name}.assembly.json."
+            if required
+            else "None recorded. Only the optional strict checks need one.",
             ready=not required,
             required=required,
             external_body=True,
@@ -1671,6 +1852,8 @@ class FeatureAssemblyFormModel:
         self._line_segment_count = 0
         self._point_instances: tuple[tuple[str, str], ...] = ()
         self._line_instances: tuple[tuple[str, str, int], ...] = ()
+        # Placements whose mirror image the CSV does not hold itself.
+        self._without_image: dict[str, frozenset[str]] = {}
         self._prepared_plan_cache: _PreparedPlanCache | None = None
 
     @property
@@ -1710,12 +1893,14 @@ class FeatureAssemblyFormModel:
 
     @property
     def enabled_line_segment_count(self) -> int:
+        """Segments in use, those of mirror images included."""
+
         enabled = self.enabled_line_ids
         if enabled is None:
             return int(self._line_segment_count)
-        selected = set(enabled)
+        selected, mirrored = set(enabled), set(self.mirrored_instance_ids("line"))
         return sum(
-            int(segment_count)
+            int(segment_count) * (2 if line_id in mirrored else 1)
             for line_id, _dataset_id, segment_count in self._line_instances
             if line_id in selected
         )
@@ -1740,6 +1925,30 @@ class FeatureAssemblyFormModel:
             line_id
             for line_id, _dataset_id, _segments in self._line_instances
             if line_id not in excluded
+        )
+
+    def mirrored_dataset_ids(self, kind: str) -> tuple[str, ...]:
+        """The point or line features that also count on the other side."""
+
+        active = self.active_point_dataset_ids if kind == "point" else self.active_line_dataset_ids
+        settings = getattr(self.values, f"{kind}_response_settings")
+        return tuple(key for key in active() if settings.get(key, {}).get("mirror", False))
+
+    def mirrored_instance_ids(self, kind: str, *, enabled_only: bool = True) -> tuple[str, ...]:
+        """The placements that get a mirror image of their own.
+
+        One on the center plane, or already on both sides in the CSV, gets none.
+        """
+
+        settings = getattr(self.values, f"{kind}_response_settings")
+        excluded = (self.values.excluded_point_placement_ids if kind == "point"
+                    else self.values.excluded_line_ids)
+        without = self._without_image.get(kind, frozenset())
+        return tuple(
+            instance[0]
+            for instance in (self._point_instances if kind == "point" else self._line_instances)
+            if instance[0] in without and settings.get(instance[1], {}).get("mirror", False)
+            and not (enabled_only and instance[0] in excluded)
         )
 
     def active_point_dataset_ids(self) -> tuple[str, ...]:
@@ -2018,6 +2227,11 @@ class FeatureAssemblyFormModel:
         self._point_placement_count = point_count
         self._line_path_count, self._line_segment_count = line_count, segment_count
         self._point_instances, self._line_instances = point_instances, line_instances
+        self._without_image = {
+            kind: frozenset(
+                payload.get(name, ()) if isinstance(payload, Mapping) else getattr(payload, name, ()))
+            for kind, name in (("point", "points_without_image"), ("line", "lines_without_image"))
+        }
         # Stable exclusions survive a re-scan only while the same explicit
         # CSV IDs survive. Newly parsed instances default enabled.
         self.values.excluded_point_placement_ids.intersection_update(
@@ -2175,6 +2389,10 @@ class FeatureAssemblyFormModel:
             (f"line response {dataset_id!r}", path)
             for dataset_id, path in values.line_datasets.items()
         )
+        protected.extend(
+            (f"wing section {section}", path)
+            for section, path in wing_section_files(values.wings)
+        )
         for label, path in protected:
             if not _clean_path(path):
                 continue
@@ -2186,10 +2404,42 @@ class FeatureAssemblyFormModel:
                         "Choose a new file name."
                     )
 
+    def active_wings(self) -> list[dict[str, Any]]:
+        return [wing for wing in self.values.wings if wing["enabled"]]
+
+    def is_wings_alone(self) -> bool:
+        """Wings without a body file: the look grid is entered instead."""
+
+        values = self.values
+        return bool(self.active_wings()) and not any(map(_clean_path, (
+            values.base_grim, values.point_locations_csv, values.line_locations_csv)))
+
+    def missing_grid_axes(self) -> tuple[str, ...]:
+        """The look axes that a vehicle without a body file still needs."""
+
+        return tuple(
+            label for label, samples in (
+                ("frequencies", self.values.study_frequencies_ghz),
+                ("azimuths", self.values.study_azimuths_deg),
+                ("elevations", self.values.study_elevations_deg),
+            ) if not samples
+        )
+
     def validate(self) -> None:
         values = self.values
-        if not _clean_path(values.base_grim):
+        if self.is_wings_alone():
+            missing_axes = self.missing_grid_axes()
+            if missing_axes:
+                raise ValueError(
+                    "Enter " + ", ".join(missing_axes) + ", or choose a body file that supplies them."
+                )
+        elif not _clean_path(values.base_grim):
             raise ValueError("Select the clean-body/base GRIM file.")
+        wings = normalize_wings(values.wings)
+        for wing in wings:
+            problem = wing["enabled"] and wing_problem(wing, base_dir=values.base_dir)
+            if problem:
+                raise ValueError(problem[0].upper() + problem[1:] + ".")
         if not _clean_path(values.output_grim):
             raise ValueError("Choose an output GRIM file.")
 
@@ -2220,15 +2470,18 @@ class FeatureAssemblyFormModel:
             raise ValueError(
                 "Choose an OPN-FRD GRIM response for: " + ", ".join(missing)
             )
-        if values.shadow and not _clean_path(values.surface_mesh) and not preflight_base_grim(values.base_grim, base_dir=values.base_dir).embedded_bor:
+        if values.shadow and (
+            (point_csv and self.enabled_point_placement_ids != ())
+            or (line_csv and self.enabled_line_ids != ())
+        ) and not _clean_path(values.surface_mesh) and not preflight_base_grim(values.base_grim, base_dir=values.base_dir).embedded_bor:
             raise ValueError(
-                "Geometric shadowing requires an STL or facet surface mesh."
+                "Geometric shadowing requires the body's surface mesh."
             )
         supported_units = {value for _, value in UNIT_CHOICES}
-        if point_csv or line_csv:
+        if point_csv or line_csv or self.active_wings():
             if not str(values.coordinate_units).strip():
                 raise ValueError(
-                    "Choose the coordinate units used by the selected placement CSV(s)."
+                    "Choose the units of the placements and wings."
                 )
             if values.coordinate_units not in supported_units:
                 raise ValueError(
@@ -2263,6 +2516,7 @@ class FeatureAssemblyFormModel:
                 "Normal tolerance must be less than 90 degrees so inward-facing "
                 "feature frames cannot pass validation."
             )
+        parse_nose_azimuth(values.nose_azimuth_deg)
         if values.shadow_bias_m is not None:
             _require_finite_nonnegative(values.shadow_bias_m, "Shadow bias")
         if values.require_body_mesh_certification and (
@@ -2285,15 +2539,26 @@ class FeatureAssemblyFormModel:
         values = self.values
         point_settings = normalize_response_settings(values.point_response_settings, "point")
         line_settings = normalize_response_settings(values.line_response_settings, "line")
+        study = {key: getattr(values, key) for key in ("study_frequencies_ghz", "study_azimuths_deg", "study_elevations_deg")}
+        base_grim = _clean_path(values.base_grim)
+        shadow, nose_azimuth = bool(values.shadow), parse_nose_azimuth(values.nose_azimuth_deg)
+        if self.is_wings_alone():
+            # No body: nothing to cast a shadow, and azimuth 0 is the nose.
+            base_grim, shadow = blank_body(*study.values()), False
+            nose_azimuth = 0.0 if nose_azimuth is None else nose_azimuth
+        wings = self.active_wings()
         return adapter.request_factory(
-            **{key: getattr(values, key) for key in ("study_frequencies_ghz", "study_azimuths_deg", "study_elevations_deg")},
-            base_grim=_clean_path(values.base_grim),
+            **study,
+            # Left out when unused, so a backend without wings still works.
+            **({"wings": tuple(wings)} if wings else {}),
+            nose_azimuth_deg=nose_azimuth,
+            base_grim=base_grim,
             output_grim=_clean_path(values.output_grim),
             coordinate_units=values.coordinate_units,
             surface_mesh=_clean_path(values.surface_mesh) or None,
             surface_units=values.surface_units,
             flip_surface_normals=bool(values.flip_surface_normals),
-            shadow=bool(values.shadow),
+            shadow=shadow,
             shadow_bias_m=(
                 None
                 if values.shadow_bias_m is None
@@ -2350,7 +2615,7 @@ class FeatureAssemblyFormModel:
         return (
             path_signature(values.base_grim),
             values.study_frequencies_ghz, values.study_azimuths_deg, values.study_elevations_deg,
-            path_signature(values.output_grim, output=True),
+            values.nose_azimuth_deg,
             values.coordinate_units,
             path_signature(values.surface_mesh),
             values.surface_units,
@@ -2382,6 +2647,9 @@ class FeatureAssemblyFormModel:
                 if _clean_path(values.base_dir)
                 else ""
             ),
+            json.dumps(self.active_wings(), sort_keys=True),
+            # Last, so that validated_plan_is_current can leave it out.
+            path_signature(values.output_grim, output=True),
         )
 
     def _source_fingerprints(
@@ -2414,6 +2682,10 @@ class FeatureAssemblyFormModel:
                 False,
             )
             for dataset_id in self.active_line_dataset_ids()
+        )
+        sources.extend(
+            (f"wing:{section}", _clean_path(path), False)
+            for section, path in wing_section_files(self.active_wings())
         )
         return tuple(
             (
@@ -2542,7 +2814,7 @@ class FeatureAssemblyFormModel:
             return False
         previous, current = cached.semantic_signature, self._semantic_signature()
         if adapter.retarget_output is not None:
-            previous, current = previous[:7] + previous[8:], current[:7] + current[8:]
+            previous, current = previous[:-1], current[:-1]
         if previous != current:
             return False
         if cached.service_key != self._service_key(adapter):
@@ -2563,22 +2835,26 @@ class FeatureAssemblyFormModel:
         if not callable(adapter.preview_inputs):
             raise RuntimeError(
                 "This GHOST backend does not support staged input preview. "
-                "Use Validate placements after mapping responses."
+                "Use Check placements after choosing the responses."
             )
         values = self.values
         base_grim = _clean_path(values.base_grim)
         surface_mesh = _clean_path(values.surface_mesh)
         point_csv = _clean_path(values.point_locations_csv)
         line_csv = _clean_path(values.line_locations_csv)
-        if not any((base_grim, surface_mesh, point_csv, line_csv)):
+        wings = tuple(
+            wing for wing in self.active_wings()
+            if not wing_problem(wing, base_dir=values.base_dir)
+        )
+        if not any((base_grim, surface_mesh, point_csv, line_csv, wings)):
             raise ValueError(
-                "Choose a clean-body GRIM, body mesh, or placement CSV to preview."
+                "Choose a body, or add points, lines or a wing, to see the vehicle."
             )
         supported_units = {value for _, value in UNIT_CHOICES}
-        if point_csv or line_csv:
+        if point_csv or line_csv or wings:
             if not str(values.coordinate_units).strip():
                 raise ValueError(
-                    "Choose the coordinate units used by the selected placement CSV(s)."
+                    "Choose the units of the placements and wings."
                 )
             if values.coordinate_units not in supported_units:
                 raise ValueError(
@@ -2626,6 +2902,10 @@ class FeatureAssemblyFormModel:
             enabled_point_placement_ids=enabled_point_ids,
             enabled_line_ids=enabled_line_ids,
             base_dir=values.base_dir,
+            # Left out when unused, so a backend without them still works.
+            **({"wings": wings} if wings else {}),
+            **{f"mirrored_{kind}_datasets": mirrored for kind in ("point", "line")
+               if (mirrored := self.mirrored_dataset_ids(kind))},
         )
         after = snapshot()
         if (

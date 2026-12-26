@@ -1,0 +1,33 @@
+geometry,ghz,polarization,unknowns,variant,inverse_mib,apply_ms_64_angles,refinement_steps,solve_s_64_angles,extra_setup_s
+kite,6,TE,4206,stored double,43,16,2,0.15,
+kite,6,TE,4206,stored single (double arithmetic),27,17,6,0.38,
+kite,6,TE,4206,top 1 level regenerated / rest double,27,108,3,0.48,0.5
+kite,6,TE,4206,top 2 levels regenerated / rest double,19,360,3,1.24,0.9
+kite,6,TE,4206,top 1 level half stored in single / rest double,31,68,5,0.57,
+kite,6,TE,4206,top 1 level regenerated / rest single,19,170,4,0.88,
+kite,6,TE,4206,top 2 levels regenerated / rest single,15,358,4,1.63,
+kite,6,TE,4206,top 1 level half stored in single / rest single,23,64,5,0.55,
+kite,16,TE,10374,stored double,181,54,2,0.51,
+kite,16,TE,10374,stored single (double arithmetic),102,59,8,1.67,
+kite,16,TE,10374,top 1 level regenerated / rest double,97,322,3,1.50,2.2
+kite,16,TE,10374,top 2 levels regenerated / rest double,59,815,4,3.93,4.6
+kite,16,TE,10374,top 1 level half stored in single / rest double,118,150,6,1.84,2.6
+kite,16,TE,10374,top 1 level regenerated / rest single,59,296,5,2.28,2.3
+kite,16,TE,10374,top 2 levels regenerated / rest single,41,952,5,5.56,4.0
+kite,16,TE,10374,top 1 level half stored in single / rest single,80,181,6,2.02,2.5
+glass,8,TE,11048,stored double,197,58,6,1.05,
+glass,8,TE,11048,stored single (double arithmetic),117,62,6,1.07,
+glass,8,TE,11048,top 1 level regenerated / rest double,117,311,6,2.57,1.8
+glass,8,TE,11048,top 2 levels regenerated / rest double,79,669,6,4.71,3.3
+glass,8,TE,11048,top 1 level half stored in single / rest double,137,164,6,1.69,1.9
+glass,8,TE,11048,top 1 level regenerated / rest single,77,279,6,2.38,2.0
+glass,8,TE,11048,top 2 levels regenerated / rest single,58,678,6,4.77,3.1
+glass,8,TE,11048,top 1 level half stored in single / rest single,97,144,6,1.57,1.9
+airfoil,3,TM,8666,stored double,86,43,4,0.52,
+airfoil,3,TM,8666,stored single (double arithmetic),54,33,4,0.48,
+airfoil,3,TM,8666,top 1 level regenerated / rest double,73,244,4,1.32,0.4
+airfoil,3,TM,8666,top 2 levels regenerated / rest double,60,530,4,2.47,1.0
+airfoil,3,TM,8666,top 1 level half stored in single / rest double,77,136,4,0.89,0.4
+airfoil,3,TM,8666,top 1 level regenerated / rest single,48,225,4,1.25,0.4
+airfoil,3,TM,8666,top 2 levels regenerated / rest single,42,578,4,2.66,0.9
+airfoil,3,TM,8666,top 1 level half stored in single / rest single,51,103,4,0.76,0.4

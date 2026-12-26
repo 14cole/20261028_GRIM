@@ -24,26 +24,41 @@ from urllib.parse import quote
 
 import numpy as np
 
+from GRIM_Backend.assembly.scene_picking import (
+    REACH,
+    clicked_side,
+    nearest_on_path,
+    on_screen,
+    outline,
+    surface_depth,
+)
+from GRIM_Backend.assembly.skin_view import SHOWN, solid_skin
+from GRIM_Backend.assembly.vehicle_ui import copy_dropped, vehicle_files
+
 
 _GUI_IMPORT_ERROR: Exception | None = None
 try:  # Keep the pure scene model importable in headless/minimal environments.
     from matplotlib.backends.backend_qtagg import FigureCanvasQTAgg as FigureCanvas
-    from matplotlib.colors import to_rgba
+    from matplotlib.collections import CircleCollection, LineCollection, PolyCollection
+    from matplotlib.colors import to_rgba, to_rgba_array
     from matplotlib.figure import Figure
-    from matplotlib.ticker import FuncFormatter
+    from matplotlib.ticker import FuncFormatter, MaxNLocator
     from mpl_toolkits.mplot3d.art3d import Line3DCollection, Poly3DCollection
-    from PySide6.QtCore import Qt, QTimer, Signal
+    from mpl_toolkits.mplot3d.proj3d import proj_transform
+    from PySide6.QtCore import QEvent, Qt, QTimer, Signal
     from PySide6.QtWidgets import (
         QCheckBox,
         QComboBox,
         QDialog,
         QHBoxLayout,
         QLabel,
+        QLineEdit,
         QPushButton,
         QSizePolicy,
         QSlider,
         QSplitter,
         QTabWidget,
+        QToolTip,
         QVBoxLayout,
         QWidget,
     )
@@ -60,6 +75,7 @@ DISPLAY_UNIT_SPECS = {
     "Meters": ("m", 1.0),
     "Inches": ("in", 1.0 / 0.0254),
     "Feet": ("ft", 1.0 / 0.3048),
+    "Millimeters": ("mm", 1000.0),
 }
 
 TRIANGLE_DETAIL_CAPS = {
@@ -80,6 +96,22 @@ CAMERA_PRESETS = {
     "Top (X–Y)": (90.0, -90.0),
 }
 
+# One color per part, so the parts list doubles as the key of the 3-D view.
+BODY_PART_COLOR = "#94a3b8"
+PART_COLORS = {
+    "point": ("#38bdf8", "#f87171", "#facc15", "#a3e635", "#e879f9"),
+    "line": ("#f59e0b", "#fb7185", "#fde047", "#d97706"),
+    "wing": ("#34d399", "#a78bfa", "#2dd4bf", "#f0abfc"),
+}
+
+
+def part_color(kind: str, index: int) -> str:
+    """The display color of the index-th part of one kind."""
+
+    colors = PART_COLORS.get(kind, (BODY_PART_COLOR,))
+    return colors[index % len(colors)]
+
+
 NORMAL_VECTOR_COLOR = "#f472b6"
 ROLL_VECTOR_COLOR = "#c084fc"
 LINE_TANGENT_VECTOR_COLOR = "#67e8f9"
@@ -99,7 +131,7 @@ def display_unit_spec(name: str) -> tuple[str, float]:
         if label.casefold() == key:
             return spec
     raise ValueError(
-        "display units must be Meters, Inches, or Feet"
+        "display units must be " + ", ".join(DISPLAY_UNIT_SPECS)
     )
 
 
@@ -147,8 +179,8 @@ def feature_preview_group_id(kind: str, dataset_id: str | None = None) -> str:
         if dataset_id is not None:
             raise ValueError("body preview group does not take a dataset_id")
         return f"{FEATURE_PREVIEW_ROOT_KEY}/body"
-    if category not in {"points", "lines"}:
-        raise ValueError("feature preview kind must be body, points, or lines")
+    if category not in {"points", "lines", "wings"}:
+        raise ValueError("feature preview kind must be body, points, lines, or wings")
     if not isinstance(dataset_id, str) or not dataset_id:
         raise ValueError(f"{category} preview requires a nonempty string dataset_id")
     return f"{FEATURE_PREVIEW_ROOT_KEY}/{category}/{quote(dataset_id, safe='')}"
@@ -355,8 +387,9 @@ def _feature_preview_nonvector_bounds(
     body_bounds_m: Any | None,
     point_groups: dict[str, Any],
     line_groups: dict[str, dict[str, Any]],
+    wing_surfaces: Mapping[str, Any] = {},
 ) -> np.ndarray:
-    """Bound body/locations/paths before orientation arrows are added."""
+    """Bound body/locations/paths/wings before orientation arrows are added."""
 
     bounds: list[np.ndarray] = []
     if body_bounds_m is not None:
@@ -375,6 +408,8 @@ def _feature_preview_nonvector_bounds(
             copy=False,
         )
         bounds.append(_bounds_from_points(points))
+    for triangles in wing_surfaces.values():
+        bounds.append(_bounds_from_points(_finite_triangles(triangles).reshape(-1, 3)))
     for dataset_id, paths_by_id in line_groups.items():
         if not isinstance(paths_by_id, dict):
             raise TypeError(
@@ -521,6 +556,16 @@ def _line_endpoint_orientation_overlays(
         "normal_origins": np.concatenate(origins, axis=0),
         "normal_directions": np.concatenate(directions, axis=0),
     }
+
+
+def _outward_of_segments(paths: tuple[np.ndarray, ...], endpoint_normals: Any | None) -> Any:
+    """Which way is out at each segment of checked line paths, or None where that is not known."""
+
+    if endpoint_normals is None:
+        return None
+    if len(paths) == 1 and np.ndim(endpoint_normals) == 3:
+        endpoint_normals = (endpoint_normals,)
+    return np.concatenate([np.sum(ends, axis=1, dtype=float) for ends in endpoint_normals])
 
 
 def _line_frame_orientation_overlays(
@@ -676,7 +721,8 @@ class AssemblySceneGroup:
     display_count: int = 0
     display_only: bool = True
     master_geometry: Any | None = field(default=None, repr=False)
-    display_cache: dict[int | None, np.ndarray] = field(
+    # The triangles for each cap, and which of them belong to closed pieces (None: not known).
+    display_cache: dict[int | None, tuple[np.ndarray, Any]] = field(
         default_factory=dict, repr=False
     )
     detail_cap: int | None = None
@@ -731,7 +777,7 @@ class AssemblySceneModel:
     def _cached_surface_proxy(
         group: AssemblySceneGroup,
         max_triangles: int | None,
-    ) -> np.ndarray:
+    ) -> tuple[np.ndarray, Any]:
         source = group.master_geometry
         if source is None:
             raise ValueError("surface group does not retain a display master")
@@ -739,13 +785,27 @@ class AssemblySceneModel:
         cached = group.display_cache.get(cap)
         if cached is not None:
             return cached
+        whole = group.display_cache[MAX_DISPLAY_TRIANGLES]
         if len(source) <= cap:
-            proxy = source
+            proxy = whole
+        elif whole[1] is not None:
+            proxy = solid_skin(source, round(cap * SHOWN / MAX_DISPLAY_TRIANGLES))
         else:
-            proxy = decimate_triangles_for_display(source, cap)
-            proxy.setflags(write=False)
+            fewer = decimate_triangles_for_display(source, cap)
+            fewer.setflags(write=False)
+            proxy = fewer, None
         group.display_cache[cap] = proxy
         return proxy
+
+    def _show_surface(self, group: AssemblySceneGroup, max_triangles: int | None) -> bool:
+        """Draw a surface with at most this many triangles; whether that changes it."""
+
+        proxy, closed = self._cached_surface_proxy(group, max_triangles)
+        if group.geometry is proxy:
+            return False
+        group.geometry, group.style["closed"] = proxy, closed
+        group.display_count = len(proxy)
+        return True
 
     def clear(self) -> None:
         if not self._groups:
@@ -772,20 +832,38 @@ class AssemblySceneModel:
         alpha: float = 0.75,
         edgecolor: str = "none",
         render_mode: str = "Solid",
+        layer: float = 0.0,
+        drawn: bool = True,
+        closed: Any = None,
+        solid: bool = False,
+        bounds_m: np.ndarray | None = None,
     ) -> AssemblySceneGroup:
-        """Add a bounded display master while retaining full counts/bounds."""
+        """Add a bounded display master while retaining full counts/bounds.
+
+        A surface with a higher ``layer`` (0 to 1) is drawn over another one that is nearly as
+        close to the viewer. ``color`` can hold a color for each triangle. One that is not
+        ``drawn`` can be clicked and outlined. ``solid`` prepares any mesh so that it is drawn
+        without gaps. ``closed`` is for one that is prepared: whether each triangle belongs to a
+        closed piece, if all of them have their outside out. Then no far side shows through a
+        thin part, and parts hide each other.
+        """
 
         key = _group_id(group_id)
         source = _finite_triangles(triangles_m, label="body triangles")
         source_count = len(source)
-        full_bounds = _bounds_from_points(source.reshape(-1, 3))
+        full_bounds = _bounds_from_points(source.reshape(-1, 3)) if bounds_m is None else bounds_m
         # Cache only a deterministic, bounded master. Retaining the entire
         # prepared STL here can double peak memory; the backend remains the
         # authoritative owner of full physics geometry.
-        master = decimate_triangles_for_display(
-            source, MAX_DISPLAY_TRIANGLES
-        )
-        master.setflags(write=False)
+        if solid:
+            beside = [np.ptp(group.bounds_m, axis=0).max() for name, group in self._groups.items()
+                      if name != key and group.kind == "surface" and group.bounds_m is not None]
+            master, closed = solid_skin(source, beside=max(beside, default=0.0))
+        else:
+            master = decimate_triangles_for_display(
+                source, MAX_DISPLAY_TRIANGLES
+            )
+            master.setflags(write=False)
         cap = self._normalize_surface_cap(max_triangles)
         group = AssemblySceneGroup(
             key,
@@ -799,17 +877,18 @@ class AssemblySceneModel:
                 "alpha": float(alpha),
                 "edgecolor": edgecolor,
                 "render_mode": normalize_body_render_mode(render_mode),
+                "layer": float(layer),
+                "drawn": bool(drawn),
+                "closed": closed,
             },
             source_count=source_count,
             display_count=len(master),
             display_only=True,
             master_geometry=master,
-            display_cache={MAX_DISPLAY_TRIANGLES: master},
+            display_cache={MAX_DISPLAY_TRIANGLES: (master, closed)},
             detail_cap=cap,
         )
-        proxy = self._cached_surface_proxy(group, cap)
-        group.geometry = proxy
-        group.display_count = len(proxy)
+        self._show_surface(group, cap)
         return self._store(group)
 
     def add_bor_profile(
@@ -826,7 +905,6 @@ class AssemblySceneModel:
         edgecolor: str = "none",
         render_mode: str = "Solid",
     ) -> AssemblySceneGroup:
-        key = _group_id(group_id)
         profile = np.asarray(profile_rho_z_m, dtype=float)
         surface = revolve_bor_profile_cad(
             profile, circumferential_samples=circumferential_samples
@@ -839,36 +917,11 @@ class AssemblySceneModel:
             ],
             dtype=float,
         )
-        source_count = len(surface)
-        master = decimate_triangles_for_display(
-            surface, MAX_DISPLAY_TRIANGLES
+        return self.add_body_triangles(
+            group_id, surface, max_triangles=max_triangles, visible=visible, label=label,
+            color=color, alpha=alpha, edgecolor=edgecolor, render_mode=render_mode,
+            solid=True, bounds_m=full_bounds,
         )
-        master.setflags(write=False)
-        cap = self._normalize_surface_cap(max_triangles)
-        group = AssemblySceneGroup(
-            key,
-            "surface",
-            master,
-            full_bounds,
-            bool(visible),
-            str(label),
-            {
-                "color": color,
-                "alpha": float(alpha),
-                "edgecolor": edgecolor,
-                "render_mode": normalize_body_render_mode(render_mode),
-            },
-            source_count=source_count,
-            display_count=len(master),
-            display_only=True,
-            master_geometry=master,
-            display_cache={MAX_DISPLAY_TRIANGLES: master},
-            detail_cap=cap,
-        )
-        proxy = self._cached_surface_proxy(group, cap)
-        group.geometry = proxy
-        group.display_count = len(proxy)
-        return self._store(group)
 
     def set_surface_detail(
         self,
@@ -887,14 +940,10 @@ class AssemblySceneModel:
         if group.kind != "surface":
             raise ValueError("triangle detail applies only to surface groups")
         cap = self._normalize_surface_cap(max_triangles)
-        proxy = self._cached_surface_proxy(group, cap)
         if remember:
             group.detail_cap = cap
-        if group.geometry is proxy:
-            return
-        group.geometry = proxy
-        group.display_count = len(proxy)
-        self._notify("replaced", group.group_id)
+        if self._show_surface(group, cap):
+            self._notify("replaced", group.group_id)
 
     def set_surface_rendering(
         self,
@@ -963,6 +1012,8 @@ class AssemblySceneModel:
                     "orientation_length_m": length,
                     "normal_color": NORMAL_VECTOR_COLOR,
                     "roll_color": ROLL_VECTOR_COLOR,
+                    # Which way is out at each point, where the plan tells it.
+                    "outward": None if normals is None else np.array(normals, dtype=float),
                     **overlays,
                 },
                 source_count=len(points),
@@ -980,6 +1031,7 @@ class AssemblySceneModel:
         label: str = "Line features",
         color: str = "#f59e0b",
         linewidth: float = 2.0,
+        linestyle: str = "-",
         alpha: float = 1.0,
         endpoint_normals: Any | None = None,
         orientation_length_m: float = DEFAULT_ORIENTATION_VECTOR_LENGTH_M,
@@ -1015,11 +1067,13 @@ class AssemblySceneModel:
                 {
                     "color": color,
                     "linewidth": float(linewidth),
+                    "linestyle": linestyle,
                     "alpha": float(alpha),
                     "orientation_length_m": length,
                     "normal_color": NORMAL_VECTOR_COLOR,
                     "tangent_color": LINE_TANGENT_VECTOR_COLOR,
                     "binormal_color": LINE_BINORMAL_VECTOR_COLOR,
+                    "outward": _outward_of_segments(paths, endpoint_normals),
                     **overlays,
                     **frames,
                 },
@@ -1070,6 +1124,157 @@ class FeatureBuildService(Protocol):
 
 if GUI_AVAILABLE:
 
+    class _DisplayUnitLocator(MaxNLocator):
+        """Round tick values in the displayed unit; positions stay in meters."""
+
+        def __init__(self, units: Callable[[], str]) -> None:
+            super().__init__(nbins=5, steps=[1, 2, 2.5, 5, 10])
+            self._units = units
+
+        def tick_values(self, vmin, vmax):
+            _suffix, scale = display_unit_spec(self._units())
+            return super().tick_values(vmin * scale, vmax * scale) / scale
+
+    def _lit_facecolors(color: Any, polygons_m: Any) -> np.ndarray:
+        """Shade each face by its direction, so the shape reads as solid."""
+
+        polygons = np.asarray(polygons_m, dtype=float)
+        rgba = np.array(to_rgba_array(color))
+        if len(rgba) != len(polygons):
+            rgba = np.tile(rgba[0], (len(polygons), 1))
+        if not len(polygons):
+            return rgba
+        # Diagonals give a normal for triangles and quads alike, also when a
+        # quad at a pole has two equal corners.
+        normals = np.cross(
+            polygons[:, 2] - polygons[:, 0], polygons[:, -1] - polygons[:, 1]
+        )
+        length = np.linalg.norm(normals, axis=1)
+        light = np.array([-0.5, -0.4, 0.77])
+        facing = (normals @ light) / np.where(length > 0.0, length, 1.0)
+        rgba[:, :3] *= (0.72 + 0.28 * facing)[:, None]
+        return np.clip(rgba, 0.0, 1.0)
+
+    class _Skin(PolyCollection):
+        """The solid parts of a vehicle, with their outside out, for axes in 3-D.
+
+        Matplotlib draws one artist after the other. In one, the parts hide each other.
+
+        Poly3DCollection sorts triangles by the depth of their middle. In a part that is thinner
+        than its triangles are long, that puts some of the far side in front. Here a triangle
+        that faces the viewer counts as nearer than its middle, halfway to its nearest corner,
+        and another one by its farthest corner, so the near side covers the far one. Of closed
+        pieces the far side is not drawn at all.
+        """
+
+        smooth = True               # off while the view turns, as it takes twice as long
+
+        def __init__(self, **options):
+            super().__init__([], **options)
+            self._parts, self._together = {}, None
+
+        def put(self, group_id, part):
+            """Draw this part of a group: triangles, closed, colors and layer. None takes it out."""
+            self._parts.pop(group_id, None)
+            if part is not None:
+                self._parts[group_id] = part
+            self._together = None
+
+        @property
+        def shown(self):
+            return bool(self._parts)
+
+        def do_3d_projection(self):
+            if not self._parts:
+                self.set_verts([])
+                return np.inf
+            if self._together is None:
+                self._together = [np.concatenate(each) for each in zip(*self._parts.values())]
+            triangles, closed, colors, layer = self._together
+            corners = np.stack(proj_transform(*triangles.reshape(-1, 3).T, self.axes.M), axis=1)
+            corners = np.asarray(corners).reshape(-1, 3, 3)
+            one, two = np.moveaxis(corners[:, 1:, :2] - corners[:, :1, :2], 1, 0)
+            faces = one[:, 0] * two[:, 1] > one[:, 1] * two[:, 0]
+            depth = corners[..., 2]
+            lead = layer * _LAYER_LEAD * np.ptp(depth)
+            depth = np.where(
+                faces, 0.5 * (depth.min(axis=1) + depth.mean(axis=1)), depth.max(axis=1)) - lead
+            seen = np.flatnonzero(faces | ~closed)
+            seen = seen[np.argsort(-depth[seen], kind="stable")]
+            self.set_antialiased(self.smooth)
+            # The background shows in the seams between smoothed triangles, so a line in the color
+            # of each covers them. Through a transparent body that line would show twice.
+            opaque = colors[:, 3].min() == 1.0
+            self.set_edgecolor("face" if opaque else "none")
+            self.set_linewidth(0.5 if opaque and self.smooth else 0.0)
+            self.set_verts(corners[seen][..., :2])
+            self.set_facecolor(colors[seen])
+            return depth[seen].min(initial=np.inf)
+
+    class _SkinPart:
+        """What stands for the artist of a group that is drawn with others in one skin."""
+
+        def __init__(self, skin, group_id, *part):
+            self._skin, self._group_id, self._part = skin, group_id, part
+
+        def set_visible(self, visible):
+            self._skin.put(self._group_id, self._part if visible else None)
+
+        def remove(self):
+            self._skin.put(self._group_id, None)
+
+    def _on_far_side(axes, points, outward):
+        """Screen places of points on a skin, and whether their outside is away from the viewer."""
+        step = 1e-3 * np.ptp(axes.get_xlim())
+        length = np.linalg.norm(outward, axis=1, keepdims=True)
+        x, y, depth = proj_transform(*points.T, axes.M)
+        out = points + step * outward / np.where(length > 0.0, length, 1.0)
+        return np.column_stack((x, y)), np.asarray(proj_transform(*out.T, axes.M)[2] - depth) > 1e-9
+
+    class _PointsOnSkin(CircleCollection):
+        """Points for axes in 3-D; those on the far side of a skin that is shown are faint."""
+
+        def __init__(self, axes, skin, points, outward, color, size, **options):
+            super().__init__([size], offsets=points[:, :2], offset_transform=axes.transData, **options)
+            self._all = skin, points, outward, np.tile(to_rgba(color), (len(points), 1))
+
+        def do_3d_projection(self):
+            skin, points, outward, colors = self._all
+            places, far = _on_far_side(self.axes, points, outward)
+            colors[:, 3] = np.where(far & skin.shown, _FAR_SIDE, 1.0)
+            order = np.argsort(~far, kind="stable")
+            self.set_offsets(places[order])
+            self.set_color(colors[order])
+            return 0.0
+
+    class _LinesOnSkin(LineCollection):
+        """Line paths for axes in 3-D; what is on the far side of a skin that is shown is faint."""
+
+        def __init__(self, skin, paths, outward, color, **options):
+            super().__init__([], capstyle="round", **options)
+            self._all = skin, np.concatenate(
+                [np.stack((path[:-1], path[1:]), axis=1) for path in paths]), outward, to_rgba(color)
+
+        def do_3d_projection(self):
+            skin, segments, outward, color = self._all
+            _places, far = _on_far_side(self.axes, segments.mean(axis=1), outward)
+            ends = np.column_stack(proj_transform(*segments.reshape(-1, 3).T, self.axes.M)[:2])
+            colors = np.tile(color, (len(segments), 1))
+            colors[far & skin.shown, 3] *= _FAR_SIDE
+            order = np.argsort(~far, kind="stable")
+            self.set_segments(ends.reshape(-1, 2, 2)[order])
+            self.set_color(colors[order])
+            return 0.0
+
+    # Drawing order. One mean depth per group would hide features behind the
+    # large body they sit on, so features are always drawn over surfaces. A wing
+    # that lies in the skin of the body is drawn over it: a layer counts as
+    # nearer by this share of the depth of the scene. A click picks in the same order.
+    _SURFACE_ZORDER, _LINE_ZORDER, _POINT_ZORDER, _ARROW_ZORDER = 1, 3, 4, 5
+    _LAYER_LEAD = 0.02
+    _FAR_SIDE = 0.25    # how much of the color features on the far side of the body keep
+    _CLICK_SLOP = 4.0  # pixels the pointer may move before a click is a drag
+
     # Runtime-only association between a tree item and one or more stable scene
     # group IDs. AssemblyTree's .asy serializer intentionally ignores it: the
     # controller reconstructs preview geometry and bindings from source files.
@@ -1078,16 +1283,19 @@ if GUI_AVAILABLE:
     class AssemblySceneCanvas(FigureCanvas):
         """Qt Matplotlib canvas rendering an :class:`AssemblySceneModel`."""
 
+        # Pixel x and y of a left click, and whether it is a double click.
+        clicked = Signal(float, float, bool)
+
         _FEEDBACK_DEFAULTS = {
             "empty": (
-                "Nothing to preview yet\n"
-                "Choose a body and/or add point or line placements"
+                "Nothing to show yet\n"
+                "Choose a body to start, or drop your files here"
             ),
-            "loading": "Preparing 3-D placement preview\u2026",
-            "error": "The 3-D preview could not be prepared",
+            "loading": "Drawing the vehicle\u2026",
+            "error": "The 3-D view could not be drawn",
             "hidden": (
-                "All preview geometry is hidden\n"
-                "Check a Show box in the Assembly tree"
+                "Everything is hidden\n"
+                "Check a Show box under Combine datasets"
             ),
             "ready": "",
         }
@@ -1097,15 +1305,13 @@ if GUI_AVAILABLE:
             parent: QWidget | None = None,
             *,
             model: AssemblySceneModel | None = None,
+            axis_names: tuple[str, str, str] = ("X right", "Y nose", "Z up"),
         ) -> None:
-            # Fixed margins avoid Matplotlib's expensive tight-layout pass on
-            # every interactive 3-D redraw.
+            self._axis_names = axis_names
             self.figure = Figure(figsize=(8.0, 6.0), dpi=100)
-            self.figure.subplots_adjust(
-                left=0.04, right=0.94, bottom=0.07, top=0.91
-            )
             self.axes = self.figure.add_subplot(111, projection="3d")
             self.axes.set_proj_type("ortho")
+            self.axes.computed_zorder = False
             super().__init__(self.figure)
             self.setParent(parent)
             self.setMinimumSize(360, 280)
@@ -1134,12 +1340,29 @@ if GUI_AVAILABLE:
             self._model_listener_attached = True
             self.destroyed.connect(self._detach_model_listener)
             self._artists: dict[str, Any] = {}
+            self._skin = _Skin(zorder=_SURFACE_ZORDER)
+            self.axes.add_collection3d(self._skin, autolim=False)
+            self._marked_group: str | None = None
+            self._mark_artist: Any = None
+            self._outline_of: tuple[Any, Any] = (None, None)
+            self._press: tuple[float, float, int] | None = None
+            self._fitted_limits: np.ndarray | None = None
+            self._box_shape = (1.0, 1.0, 1.0)
+            self.describe_at: Callable[[float, float], str] | None = None
+            # Text that is being typed beside the view is applied by a click here.
+            self.setFocusPolicy(Qt.ClickFocus)
+            self._wheel_timer = QTimer(self)
+            self._wheel_timer.setSingleShot(True)
+            self._wheel_timer.setInterval(300)
+            self._wheel_timer.timeout.connect(
+                lambda: self._end_interaction_lod(None)
+            )
             self._style_axes()
             self._feedback_artist = self.axes.text2D(
                 0.5,
                 0.5,
                 "",
-                transform=self.axes.transAxes,
+                transform=self.figure.transFigure,
                 ha="center",
                 va="center",
                 color=self._theme["foreground"],
@@ -1157,7 +1380,7 @@ if GUI_AVAILABLE:
                 0.02,
                 0.98,
                 "",
-                transform=self.axes.transAxes,
+                transform=self.figure.transFigure,
                 ha="left",
                 va="top",
                 color=self._theme["foreground"],
@@ -1174,8 +1397,8 @@ if GUI_AVAILABLE:
             self._lod_artist = self.axes.text2D(
                 0.02,
                 0.02,
-                "FAST ROTATION PROXY \u2022 DISPLAY ONLY",
-                transform=self.axes.transAxes,
+                "SIMPLIFIED WHILE ROTATING",
+                transform=self.figure.transFigure,
                 ha="left",
                 va="bottom",
                 color="#fde68a",
@@ -1197,8 +1420,10 @@ if GUI_AVAILABLE:
                 self._add_artist(self.model.group(group_id))
             self.refresh_scene_feedback()
             self.set_display_units("Inches")
-            self.mpl_connect("button_press_event", self._begin_interaction_lod)
-            self.mpl_connect("button_release_event", self._end_interaction_lod)
+            self.mpl_connect("button_press_event", self._pointer_pressed)
+            self.mpl_connect("motion_notify_event", self._pointer_moved)
+            self.mpl_connect("button_release_event", self._pointer_released)
+            self.mpl_connect("scroll_event", self._wheel_turned)
             self.fit_visible()
 
         @property
@@ -1282,11 +1507,9 @@ if GUI_AVAILABLE:
             self.axes.set_facecolor(background)
             if reset_view:
                 self.axes.set_title(
-                    "3-D placement preview (display only)", color=foreground
+                    "", color=foreground
                 )
-                self.axes.set_xlabel("X right (m)", color=foreground)
-                self.axes.set_ylabel("Y nose (m)", color=foreground)
-                self.axes.set_zlabel("Z up (m)", color=foreground)
+                self._name_axes("m", color=foreground)
             else:
                 self.axes.title.set_color(foreground)
                 self.axes.xaxis.label.set_color(foreground)
@@ -1344,6 +1567,7 @@ if GUI_AVAILABLE:
             self._lod_artist.get_bbox_patch().set_edgecolor(
                 "#f59e0b" if self._is_dark_theme else "#b45309"
             )
+            self._draw_mark()
             current_feedback = self.feedback_text
             self.set_preview_stage(self._preview_stage)
             self.set_feedback(self._preview_state, current_feedback)
@@ -1393,13 +1617,59 @@ if GUI_AVAILABLE:
                 arrow_length_ratio=0.28,
                 pivot="tail",
                 label=label,
+                zorder=_ARROW_ZORDER,
             )
+
+        def mark_group(self, group_id: str | None) -> None:
+            """Outline one group: the part that is selected in the parts list."""
+
+            if group_id != self._marked_group:
+                self._marked_group = group_id
+                self._draw_mark()
+                self._request_draw()
+
+        def _draw_mark(self) -> None:
+            if self._mark_artist is not None:
+                self._mark_artist.remove()
+                self._mark_artist = None
+            if self._marked_group not in self.model.group_ids:
+                return
+            group = self.model.group(self._marked_group)
+            if not group.visible:
+                return
+            color = self._theme["foreground"]
+            if group.kind == "points":
+                self._mark_artist = self.axes.scatter(
+                    *group.geometry.T,
+                    c=color,
+                    s=4.0 * group.style["size"],
+                    depthshade=False,
+                    zorder=_POINT_ZORDER - 0.5,
+                )
+                return
+            if group.kind == "lines":
+                segments = group.geometry
+                width = group.style["linewidth"] + 4.0
+            else:
+                if self._outline_of[0] is not group.master_geometry:
+                    self._outline_of = (
+                        group.master_geometry, outline(group.master_geometry)
+                    )
+                segments, width = self._outline_of[1], 1.6
+            if len(segments):
+                self._mark_artist = Line3DCollection(
+                    segments, colors=color, linewidths=width,
+                    zorder=_LINE_ZORDER - 0.5,
+                )
+                self.axes.add_collection3d(self._mark_artist, autolim=False)
 
         def _add_artist(self, group: AssemblySceneGroup) -> None:
             self._remove_artist(group.group_id)
             style = group.style
             artists: list[Any] = []
-            if group.kind == "surface":
+            if group.kind == "surface" and not style.get("drawn", True):
+                pass
+            elif group.kind == "surface":
                 mode = normalize_body_render_mode(
                     style.get("render_mode", "Solid")
                 )
@@ -1419,6 +1689,7 @@ if GUI_AVAILABLE:
                     edgecolor = "none"
                     linewidth = 0.0
                 alpha = float(style.get("alpha", 0.75))
+                zorder = _SURFACE_ZORDER + float(style.get("layer", 0.0))
                 if mode == "Wireframe":
                     artist = Poly3DCollection(
                         group.geometry,
@@ -1430,29 +1701,51 @@ if GUI_AVAILABLE:
                         edgecolors=to_rgba(edgecolor, alpha),
                         linewidths=linewidth,
                         label=group.label,
+                        zorder=zorder,
+                    )
+                elif style.get("closed") is not None and mode == "Solid":
+                    colors = _lit_facecolors(facecolor, group.geometry)
+                    colors[:, 3] = alpha
+                    artist = _SkinPart(
+                        self._skin,
+                        group.group_id,
+                        group.geometry,
+                        np.asarray(style["closed"], dtype=bool),
+                        colors,
+                        np.full(len(colors), float(style.get("layer", 0.0))),
                     )
                 else:
                     artist = Poly3DCollection(
                         group.geometry,
-                        facecolors=facecolor,
+                        facecolors=_lit_facecolors(facecolor, group.geometry),
                         edgecolors=edgecolor,
                         linewidths=linewidth,
                         alpha=alpha,
                         label=group.label,
+                        zorder=zorder,
                     )
-                self.axes.add_collection3d(artist)
+                if not isinstance(artist, _SkinPart):
+                    self.axes.add_collection3d(artist)
                 artists.append(artist)
             elif group.kind == "points":
                 points = group.geometry
-                artist = self.axes.scatter(
-                    points[:, 0],
-                    points[:, 1],
-                    points[:, 2],
-                    c=style.get("color", "#38bdf8"),
-                    s=style.get("size", 28.0),
-                    depthshade=style.get("depthshade", True),
-                    label=group.label,
-                )
+                if style.get("outward") is not None:
+                    artist = _PointsOnSkin(
+                        self.axes, self._skin, points, style["outward"],
+                        style["color"], style["size"], label=group.label, zorder=_POINT_ZORDER,
+                    )
+                    self.axes.add_collection3d(artist, autolim=False)
+                else:
+                    artist = self.axes.scatter(
+                        points[:, 0],
+                        points[:, 1],
+                        points[:, 2],
+                        c=style.get("color", "#38bdf8"),
+                        s=style.get("size", 28.0),
+                        depthshade=style.get("depthshade", True),
+                        label=group.label,
+                        zorder=_POINT_ZORDER,
+                    )
                 artists.append(artist)
                 length = float(
                     style.get(
@@ -1479,13 +1772,22 @@ if GUI_AVAILABLE:
                 if roll_artist is not None:
                     artists.append(roll_artist)
             elif group.kind == "lines":
-                artist = Line3DCollection(
-                    group.geometry,
-                    colors=style.get("color", "#f59e0b"),
-                    linewidths=style.get("linewidth", 2.0),
-                    alpha=style.get("alpha", 1.0),
-                    label=group.label,
-                )
+                looks = {
+                    "linewidths": style.get("linewidth", 2.0),
+                    "linestyles": style.get("linestyle", "-"),
+                    "label": group.label,
+                    "zorder": _LINE_ZORDER,
+                }
+                if style.get("outward") is not None:
+                    artist = _LinesOnSkin(
+                        self._skin, group.geometry, style["outward"], style["color"], **looks)
+                else:
+                    artist = Line3DCollection(
+                        group.geometry,
+                        colors=style.get("color", "#f59e0b"),
+                        alpha=style.get("alpha", 1.0),
+                        **looks,
+                    )
                 # Variable-length line paths form a ragged segment sequence.
                 # Matplotlib's automatic limits path coerces that sequence to
                 # a rectangular ndarray; GRIM fits from the scene-model bounds
@@ -1574,6 +1876,11 @@ if GUI_AVAILABLE:
             self._orientation_scale = value
             self._refresh_orientation_artists()
 
+        def _name_axes(self, unit: str, **style: Any) -> None:
+            named = (self.axes.set_xlabel, self.axes.set_ylabel, self.axes.set_zlabel)
+            for name, set_label in zip(self._axis_names, named):
+                set_label(f"{name} ({unit})", **style)
+
         def set_orientation_vectors_visible(self, visible: bool) -> None:
             """Show or hide all frame arrows while retaining points and paths."""
 
@@ -1596,6 +1903,9 @@ if GUI_AVAILABLE:
                     self._display_units = label
                     break
             for axis in (self.axes.xaxis, self.axes.yaxis, self.axes.zaxis):
+                axis.set_major_locator(
+                    _DisplayUnitLocator(lambda: self._display_units)
+                )
                 axis.set_major_formatter(
                     FuncFormatter(
                         lambda value, _position: format_length_tick(
@@ -1603,9 +1913,7 @@ if GUI_AVAILABLE:
                         )
                     )
                 )
-            self.axes.set_xlabel(f"X right ({suffix})")
-            self.axes.set_ylabel(f"Y nose ({suffix})")
-            self.axes.set_zlabel(f"Z up ({suffix})")
+            self._name_axes(suffix)
             self.setToolTip(
                 f"Drag to rotate and use the mouse wheel to zoom. Axis ticks are "
                 f"shown in {self._display_units.lower()}; underlying CAD and "
@@ -1627,11 +1935,15 @@ if GUI_AVAILABLE:
                 or self._interaction_detail_caps
             ):
                 return
+            self._smooth_skins(False)
             fast_cap = int(TRIANGLE_DETAIL_CAPS["Fast"])
             for group_id in self.model.group_ids:
                 group = self.model.group(group_id)
                 if (
                     group.kind != "surface"
+                    or group.style.get("closed") is not None
+                    and group.style["render_mode"] == "Solid"
+                    or not group.style.get("drawn", True)
                     or not group.visible
                     or group.display_count <= fast_cap
                 ):
@@ -1654,7 +1966,84 @@ if GUI_AVAILABLE:
                         group_id, cap, remember=False
                     )
             self._lod_artist.set_visible(False)
+            if self._smooth_skins(True) or saved:
+                self._request_draw()
+
+        def _smooth_skins(self, smooth: bool) -> bool:
+            """Smooth the triangles of the skin or not; whether that changes any."""
+
+            changed, self._skin.smooth = self._skin.smooth != smooth, smooth
+            return changed
+
+        def _pointer_pressed(self, event: Any) -> None:
+            if event.inaxes is not self.axes:
+                return
+            if event.dblclick and event.button == 1:
+                self._press = None
+                self.clicked.emit(event.x, event.y, True)
+            else:
+                self._press = (event.x, event.y, event.button)
+
+        def _pointer_moved(self, event: Any) -> None:
+            """A press that moves is a drag: rotate, pan or zoom, not a click."""
+
+            if self._press is None:
+                return
+            x, y, _button = self._press
+            slop = _CLICK_SLOP * self.device_pixel_ratio
+            if np.hypot(event.x - x, event.y - y) > slop:
+                self._press = None
+                self._begin_interaction_lod(event)
+
+        def _pointer_released(self, event: Any) -> None:
+            press, self._press = self._press, None
+            self._end_interaction_lod(event)
+            if press is not None and press[2] == 1 and event.button == 1:
+                self.clicked.emit(press[0], press[1], False)
+
+        def _wheel_turned(self, event: Any) -> None:
+            """Zoom in or out about what is under the pointer."""
+
+            # Matplotlib counts a trackpad's scrolling in pixels, which would zoom
+            # wildly. Qt's angle is the same measure for a wheel and a trackpad.
+            turned = getattr(event.guiEvent, "angleDelta", None)
+            steps = event.step if turned is None else turned().y() / 120.0
+            if event.inaxes is not self.axes or not steps:
+                return
+            limits = self._limits()
+            factor = 0.85 ** float(np.clip(steps, -4.0, 4.0))
+            span = float(np.max(limits[:, 1] - limits[:, 0])) * factor
+            bounds = self.model.bounds(visible_only=True)
+            scene = 2.0 if bounds is None else float(np.max(np.ptp(bounds, axis=0)))
+            scene = max(scene, 1.0e-6)
+            if span < 1.0e-4 * scene if factor < 1.0 else span > 50.0 * scene:
+                return
+            # The spot under the pointer, as deep as the middle of the view, stays put.
+            projection = self.axes.get_proj()
+            middle = projection @ np.append(np.mean(limits, axis=1), 1.0)
+            x, y = self.axes.transData.inverted().transform((event.x, event.y))
+            spot = np.linalg.solve(
+                projection, np.array([x, y, middle[2] / middle[3], 1.0])
+            )
+            spot = spot[:3] / spot[3]
+            self._begin_interaction_lod(event)
+            self._wheel_timer.start()
+            self._set_limits(spot[:, None] + factor * (limits - spot[:, None]))
             self._request_draw()
+
+        def event(self, event: Any) -> bool:
+            """Name the part under a resting pointer."""
+
+            if event.type() == QEvent.ToolTip and self.describe_at is not None:
+                ratio = self.device_pixel_ratio
+                text = self.describe_at(
+                    event.pos().x() * ratio,
+                    self.figure.bbox.height - event.pos().y() * ratio,
+                )
+                if text:
+                    QToolTip.showText(event.globalPos(), text, self)
+                    return True
+            return super().event(event)
 
         @property
         def preview_state(self) -> str:
@@ -1683,17 +2072,17 @@ if GUI_AVAILABLE:
                     self._theme["accent"],
                 ),
                 "input": (
-                    "INPUT PREVIEW \u2022 NOT PHYSICS-VALIDATED",
+                    "PLACEMENTS NOT CHECKED YET",
                     "#fde68a" if self._is_dark_theme else "#92400e",
                     "#f59e0b" if self._is_dark_theme else "#b45309",
                 ),
                 "validated": (
-                    "PLACEMENTS VALIDATED",
+                    "PLACEMENTS CHECKED",
                     self._theme["foreground"],
                     self._theme["accent"],
                 ),
                 "stale": (
-                    "STALE PREVIEW \u2022 INPUTS CHANGED",
+                    "OUT OF DATE \u2022 INPUTS CHANGED",
                     "#fed7aa" if self._is_dark_theme else "#9a3412",
                     "#f97316" if self._is_dark_theme else "#c2410c",
                 ),
@@ -1779,6 +2168,8 @@ if GUI_AVAILABLE:
                     )
             elif group_id is not None:
                 self._add_artist(self.model.group(group_id))
+            if event == "cleared" or group_id == self._marked_group:
+                self._draw_mark()
             # Direct scene API users receive the same positive feedback as
             # feature-plan users. Workspace loading subsequently adds a more
             # detailed count summary beneath the canvas.
@@ -1819,6 +2210,34 @@ if GUI_AVAILABLE:
             if bounds is None:
                 bounds = np.asarray([[-1.0, -1.0, -1.0], [1.0, 1.0, 1.0]])
             self.fit_bounds(bounds, padding_fraction=padding_fraction)
+            self._fitted_limits = self._limits()
+
+        def _limits(self) -> np.ndarray:
+            return np.array(
+                [self.axes.get_xlim(), self.axes.get_ylim(), self.axes.get_zlim()],
+                dtype=float,
+            )
+
+        def _set_limits(self, limits: np.ndarray) -> None:
+            self.axes.set_xlim(*map(float, limits[0]))
+            self.axes.set_ylim(*map(float, limits[1]))
+            self.axes.set_zlim(*map(float, limits[2]))
+
+        def fit_unless_zoomed(self, before: np.ndarray | None) -> None:
+            """Fit a redrawn vehicle, but leave a view that the user has zoomed.
+
+            ``before`` holds the bounds of the previous drawing. A vehicle that is
+            new, or half or twice the size, is always fitted.
+            """
+
+            now = self.model.bounds(visible_only=True)
+            if before is not None and now is not None and not np.allclose(
+                self._limits(), self._fitted_limits
+            ):
+                old, new = (float(np.max(np.ptp(b, axis=0))) for b in (before, now))
+                if 0.5 * old < new < 2.0 * old:
+                    return
+            self.fit_visible()
 
         def fit_bounds(
             self,
@@ -1853,8 +2272,42 @@ if GUI_AVAILABLE:
             self.axes.set_xlim(float(lower[0]), float(upper[0]))
             self.axes.set_ylim(float(lower[1]), float(upper[1]))
             self.axes.set_zlim(float(lower[2]), float(upper[2]))
-            self.axes.set_box_aspect(tuple(float(value) for value in span))
+            self._box_shape = tuple(float(value) for value in span)
+            self._fill_panel()
             self._request_draw()
+
+        def _fill_panel(self) -> None:
+            """Let a zoomed vehicle use the whole panel.
+
+            Matplotlib draws 3-D axes in a square and cuts off what lies outside.
+            That square covers the panel here, and the box in it is made smaller
+            by as much, so that a fitted vehicle keeps its size.
+            """
+
+            width, height = self.figure.bbox.size
+            if min(width, height) <= 0.0:
+                return
+            side = max(width, height)
+            self.axes.set_position(
+                [
+                    0.5 - 0.5 * side / width,
+                    0.5 - 0.5 * side / height,
+                    side / width,
+                    side / height,
+                ]
+            )
+            zoom = min(0.90 * width, 0.84 * height) / side
+            self.axes.set_box_aspect(self._box_shape, zoom=zoom)
+            # Matplotlib sets axis labels off by a share of the square, not of the
+            # box, so the padding makes up for the smaller box. It adds 21 points
+            # of its own to a title's padding and 8 to a tick label's.
+            for axis in (self.axes.xaxis, self.axes.yaxis, self.axes.zaxis):
+                axis.labelpad = (10.0 + 21.0) / zoom - 21.0
+            self.axes.tick_params(pad=(3.5 + 8.0) / zoom - 8.0)
+
+        def resizeEvent(self, event: Any) -> None:
+            super().resizeEvent(event)
+            self._fill_panel()
 
 
     class AssemblyWorkspace(QWidget):
@@ -1893,13 +2346,20 @@ if GUI_AVAILABLE:
             self._tree_clearing_signal = None
             self._tree_preview_removing_signal = None
             self._assembly_cleared_signal = None
+            self._feature_controls: QWidget | None = None
+            self._display_units_chosen = False
+            self._preview_hint = ""
             self._feature_preview_group_ids: set[str] = set()
             self._feature_instance_geometry: dict[tuple[str, str], np.ndarray] = {}
-            self._feature_instance_groups = {}
-            self.scene_canvas.mpl_connect("button_press_event", self._pick_feature)
-            self._triangle_detail_name = "Balanced"
+            # The part each drawn group shows: kind, name and its placement IDs.
+            self._part_groups: dict[str, tuple[str, str, tuple[str, ...]]] = {}
+            self._selected_part = ("body", "")
+            self._selecting_by_click = False
+            self.scene_canvas.clicked.connect(self._scene_clicked)
+            self.scene_canvas.describe_at = self._describe_part
+            self._triangle_detail_name = "High"
             self._body_render_mode = "Solid"
-            self._body_opacity = 0.75
+            self._body_opacity = 1.0
 
             outer = QVBoxLayout(self)
             outer.setContentsMargins(10, 10, 10, 10)
@@ -1908,46 +2368,26 @@ if GUI_AVAILABLE:
             toolbar = QHBoxLayout()
             self.btn_fit_visible = QPushButton("Fit")
             self.btn_fit_visible.setToolTip(
-                "Refit the 3-D camera to the body, points, and lines whose Show "
+                "Refit the 3-D camera to the parts whose Show "
                 "boxes are checked. This changes the view only."
             )
-            self.btn_preview_layers = QPushButton("Layers")
+            self.btn_preview_layers = QPushButton("Combine datasets\u2026")
             self.btn_preview_layers.setToolTip(
-                "Open advanced whole-dataset combination and preview visibility "
-                "without interrupting the feature workflow."
+                "Add whole responses together, or choose what the 3-D view shows."
             )
             self.lbl_legend = QLabel(self._legend_html("#94a3b8"))
-            self.lbl_status = QLabel(
-                "Choose a body response, then add point or line features. "
-                "The preview updates as you work. Layers controls display visibility."
-            )
+            self.lbl_status = QLabel("The view updates as you work.")
             self.lbl_status.setWordWrap(True)
             toolbar.addStretch(1)
-            self.btn_legend = QPushButton("Legend")
-            self.btn_legend.setCheckable(True)
-            self.btn_legend.setToolTip(
-                "Show or hide the semantic color key for display-only geometry."
-            )
-            toolbar.addWidget(self.btn_legend)
-            self.btn_display_options = QPushButton("View")
+            self.btn_display_options = QPushButton("Display")
             self.btn_display_options.setCheckable(True)
             self.btn_display_options.setToolTip(
-                "Adjust display units, body appearance, detail, and orientation arrows."
+                "Units, body appearance, detail, orientation arrows and color key."
             )
             toolbar.addWidget(self.btn_display_options)
             toolbar.addWidget(self.btn_preview_layers)
             toolbar.addWidget(self.btn_fit_visible)
             outer.addLayout(toolbar)
-
-            self.legend_bar = QWidget(self)
-            legend_layout = QHBoxLayout(self.legend_bar)
-            legend_layout.setContentsMargins(8, 4, 8, 4)
-            legend_layout.addStretch(1)
-            legend_layout.addWidget(self.lbl_legend)
-            legend_layout.addStretch(1)
-            self.legend_bar.setVisible(False)
-            self.btn_legend.toggled.connect(self.legend_bar.setVisible)
-            outer.addWidget(self.legend_bar)
 
             self.display_options = QWidget(self)
             display_layout = QVBoxLayout(self.display_options)
@@ -1955,11 +2395,10 @@ if GUI_AVAILABLE:
             self.display_options.setVisible(False)
             self.btn_display_options.toggled.connect(self.display_options.setVisible)
             outer.addWidget(self.display_options)
-            display_heading = QLabel(
-                "3-D display only \u2014 does not affect RCS"
-            )
+            display_heading = QLabel("Changes the picture only, never the RCS")
             display_heading.setStyleSheet("font-weight: 600;")
             display_layout.addWidget(display_heading)
+            display_layout.addWidget(self.lbl_legend)
 
             display_row = QHBoxLayout()
             display_row.setSpacing(6)
@@ -2011,7 +2450,7 @@ if GUI_AVAILABLE:
                 "Visualization-only body opacity (minimum 5%). To hide the body, "
                 "uncheck its Show box in the Assembly tree."
             )
-            self.lbl_body_opacity = QLabel("75%")
+            self.lbl_body_opacity = QLabel("100%")
             display_row.addWidget(self.sld_body_opacity)
             display_row.addWidget(self.lbl_body_opacity)
             display_row.addStretch(1)
@@ -2041,8 +2480,8 @@ if GUI_AVAILABLE:
             )
             self.chk_interaction_lod.setChecked(True)
             self.chk_interaction_lod.setToolTip(
-                "Temporarily uses at most 4,000 cached body facets while dragging, "
-                "then restores the selected detail on release."
+                "Draws the vehicle more coarsely while dragging, then restores it "
+                "on release."
             )
             detail_row.addWidget(self.chk_interaction_lod)
             display_layout.addLayout(detail_row)
@@ -2092,9 +2531,8 @@ if GUI_AVAILABLE:
             self.feature_controls_host.setVisible(False)
             left_layout.addWidget(self.feature_controls_host, 1)
 
-            # Feature Assembly owns Body / Points / Line features / Build
-            # tabs. Keep advanced whole-response arithmetic available from the
-            # toolbar without competing with that primary workflow.
+            # The vehicle's parts list fills this side. Whole-response
+            # arithmetic opens from the toolbar, so the two are not confused.
             self.preview_layers_dialog = QDialog(self)
             self.preview_layers_dialog.setWindowTitle(
                 "Datasets and Preview Layers"
@@ -2106,16 +2544,14 @@ if GUI_AVAILABLE:
             combine_layout.setSpacing(6)
             combine_help = QLabel(
                 "Advanced: combine complete GRIM responses or change which layers "
-                "are visible in the 3-D preview. Author vehicle features using "
-                "Body, Points, Line features, and Build.",
+                "are visible in the 3-D view. Build a vehicle with the parts "
+                "list instead.",
                 self.preview_layers_dialog,
             )
             combine_help.setWordWrap(True)
             combine_layout.addWidget(combine_help)
             combine_layout.addWidget(self.assembly_tree_panel, 1)
             self.combine_visibility_tab = self.preview_layers_dialog
-            self.left_tabs = None
-            self.place_features_tab = None
             splitter.addWidget(left_host)
 
             viewer = QWidget(self)
@@ -2123,12 +2559,23 @@ if GUI_AVAILABLE:
             viewer_layout.setContentsMargins(0, 0, 0, 0)
             from GRIM_Backend.assembly.response_comparison import ResponseComparison
             self.viewer_tabs = QTabWidget(viewer)
-            self.viewer_tabs.addTab(self.scene_canvas, "3-D placement")
+            self.viewer_tabs.addTab(self.scene_canvas, "3-D view")
             self.response_comparison = ResponseComparison(self)
-            self.viewer_tabs.addTab(self.response_comparison, "Response comparison")
+            self.viewer_tabs.addTab(self.response_comparison, "Results")
             from GRIM_Backend.assembly.interference import InterferenceInspector
-            self.interference_inspector = InterferenceInspector(self)
-            self.viewer_tabs.addTab(self.interference_inspector, "Interference inspector")
+            from GRIM_Backend.assembly.interference_page import InterferencePage
+            self.interference_page = InterferencePage(self)
+            self.viewer_tabs.addTab(self.interference_page, "Interference")
+            self.response_comparison.parts_changed.connect(self._show_parts_at_angle)
+            self.interference_page.angle_chosen.connect(self.response_comparison.choose_angle)
+            self.interference_page.single.clicked.connect(self._inspect_placements)
+            self.interference_dialog = QDialog(self)
+            self.interference_dialog.setWindowTitle("Single points and lines")
+            self.interference_dialog.resize(980, 720)
+            self.interference_inspector = InterferenceInspector(self.interference_dialog)
+            QVBoxLayout(self.interference_dialog).addWidget(self.interference_inspector)
+            for button in self.interference_dialog.findChildren(QPushButton):
+                button.setAutoDefault(False)    # Enter ends an entry in the table and presses nothing
             self.response_comparison.ready.connect(lambda: self.viewer_tabs.setCurrentWidget(self.response_comparison))
             viewer_layout.addWidget(self.viewer_tabs, 1)
             viewer_layout.addWidget(self.lbl_status)
@@ -2136,7 +2583,7 @@ if GUI_AVAILABLE:
             splitter.setStretchFactor(0, 1)
             splitter.setStretchFactor(1, 2)
             left_host.setMinimumWidth(400)
-            splitter.setSizes([500, 1000])
+            splitter.setSizes([540, 960])
             outer.addWidget(splitter, 1)
             self.splitter = splitter
             self.left_host = left_host
@@ -2155,6 +2602,9 @@ if GUI_AVAILABLE:
             )
             self.cmb_display_units.currentIndexChanged.connect(
                 self._apply_display_units
+            )
+            self.cmb_display_units.activated.connect(
+                self._on_display_units_chosen
             )
             self.cmb_body_render.currentTextChanged.connect(
                 self._apply_body_rendering
@@ -2193,6 +2643,8 @@ if GUI_AVAILABLE:
 
             self.scene_canvas.apply_theme(palette)
             self.interference_inspector.apply_application_palette(palette)
+            self.interference_page.apply_application_palette(palette)
+            self.response_comparison.apply_application_palette(palette)
             self.lbl_legend.setText(
                 self._legend_html(str(palette.get("muted", "#94a3b8")))
             )
@@ -2205,6 +2657,7 @@ if GUI_AVAILABLE:
                 f'<span style="color:{body_color}">\u25a0 Body</span>&nbsp;&nbsp;'
                 '<span style="color:#38bdf8">\u25cf Points</span>&nbsp;&nbsp;'
                 '<span style="color:#f59e0b">\u2501 Lines</span>&nbsp;&nbsp;'
+                '<span style="color:#34d399">\u25a0 Wings</span>&nbsp;&nbsp;'
                 '<span style="color:#f472b6">\u2197 Normals</span>&nbsp;&nbsp;'
                 '<span style="color:#c084fc">\u2197 Point +x</span>&nbsp;&nbsp;'
                 '<span style="color:#67e8f9">\u2197 Line +t</span>&nbsp;&nbsp;'
@@ -2217,6 +2670,33 @@ if GUI_AVAILABLE:
                 for group_id in self.scene_model.group_ids
                 if self.scene_model.group(group_id).kind == "surface"
             )
+
+        def _follow_placement_units(self, *_args: Any) -> None:
+            """Show lengths in the vehicle's units until the user picks others."""
+
+            combo = getattr(self._feature_controls, "coordinate_units", None)
+            if combo is None or self._display_units_chosen:
+                return
+            label = str(combo.currentData() or "inches").capitalize()
+            self.cmb_display_units.setCurrentIndex(
+                self.cmb_display_units.findData(label)
+            )
+
+        def _on_display_units_chosen(self, _index: int) -> None:
+            self._display_units_chosen = True
+
+        def _show_preview_hint(self, text: str) -> None:
+            """Say what an empty view is waiting for."""
+
+            self._preview_hint = str(text).strip()
+            if not self.scene_model.group_ids:
+                self.scene_canvas.set_feedback("empty", self._preview_hint or None)
+
+        def _on_checks_stale(self) -> None:
+            """The geometry is still right, but its placement checks are not."""
+
+            if self.scene_canvas.preview_stage == "validated":
+                self.scene_canvas.set_preview_stage("input")
 
         def _apply_display_units(self, index: int) -> None:
             units = self.cmb_display_units.itemData(int(index))
@@ -2476,7 +2956,7 @@ if GUI_AVAILABLE:
             self._pending_visibility.clear()
             self.scene_canvas.clear()
             self.lbl_status.setText(
-                "Preview cleared. Choose an optional STL/facet or BoR body, then "
+                "Preview cleared. Choose an optional surface mesh or BoR body, then "
                 "add point or line placements."
             )
 
@@ -2497,7 +2977,7 @@ if GUI_AVAILABLE:
                     self._pending_visibility.pop(group_id, None)
                 self._feature_preview_group_ids.clear()
                 self._feature_instance_geometry.clear()
-                self._feature_instance_groups.clear()
+                self._part_groups.clear()
                 self.scene_canvas.set_preview_stage("none")
             finally:
                 self.scene_canvas.end_scene_updates()
@@ -2512,9 +2992,16 @@ if GUI_AVAILABLE:
             self.interference_inspector.clear_results()
             self.viewer_tabs.setCurrentWidget(self.scene_canvas)
             self.lbl_status.setText(
-                "Assembly cleared. Choose a body response, then import point "
-                "or line features."
+                "The view updates as you work."
             )
+
+        def _show_opened_vehicle(self) -> None:
+            """Drop the previous vehicle's results; its geometry is replaced when read."""
+
+            self.response_comparison.clear_outputs()
+            self.interference_inspector.clear_results()
+            self.viewer_tabs.setCurrentWidget(self.scene_canvas)
+            self.fit_visible()
 
         @staticmethod
         def _feature_plan_geometry(plan: object):
@@ -2608,7 +3095,10 @@ if GUI_AVAILABLE:
                     all_point_ids.extend(identifiers)
                 if len(all_point_ids) != len(set(all_point_ids)):
                     raise ValueError("point placement IDs must be globally unique")
-            return (*base_geometry, *orientation, point_placement_ids)
+            wing_surfaces = getattr(plan, "wing_surfaces_cad_m", {})
+            if not isinstance(wing_surfaces, dict):
+                raise TypeError("prepared wing_surfaces_cad_m must be a dict")
+            return (*base_geometry, *orientation, point_placement_ids, wing_surfaces)
 
         def _show_preview_error(self, exc: Exception) -> None:
             """Publish one consistent, non-destructive preview failure state."""
@@ -2644,6 +3134,7 @@ if GUI_AVAILABLE:
                     point_rolls,
                     line_normals,
                     point_placement_ids,
+                    wing_surfaces,
                 ) = (
                     self._feature_plan_geometry(plan)
                 )
@@ -2673,27 +3164,28 @@ if GUI_AVAILABLE:
                 raise
 
             scene_ids: list[str] = []
+            drawn_before = self.scene_model.bounds(visible_only=True)
             self.scene_canvas.begin_scene_updates()
             try:
                 self.clear_feature_preview()
                 self.scene_canvas.set_feedback("loading")
                 self.lbl_status.setText(
-                    "Preparing the body and feature placements for the 3-D preview\u2026"
+                    "Drawing the vehicle\u2026"
                 )
                 root = tree.add_preview_root(
                     "Feature Assembly", stable_key=FEATURE_PREVIEW_ROOT_KEY
                 )
-                body_description = "no body geometry"
+                body_description = "No body shape"
                 body_id = feature_preview_group_id("body")
                 body_group: AssemblySceneGroup | None = None
                 if surface is not None:
                     body_group = self.add_body_triangles(body_id, surface)
                     scene_ids.append(body_id)
                     body_label = (
-                        f"Body (STL/facet, {body_group.source_count:,} triangles)"
+                        f"Body (mesh, {body_group.source_count:,} triangles)"
                     )
                     body_description = (
-                        f"STL/facet body ({body_group.source_count:,} source triangles)"
+                        f"Mesh body ({body_group.source_count:,} triangles)"
                     )
                     body_item = tree.add_preview_item(
                         root, body_label, stable_key=body_id
@@ -2716,13 +3208,39 @@ if GUI_AVAILABLE:
                         stable_key=f"{FEATURE_PREVIEW_ROOT_KEY}/body-empty",
                     )
 
+                if body_group is not None:
+                    self._part_groups[body_id] = ("body", "", ())
+
                 vector_length_m = orientation_vector_length_m(
                     _feature_preview_nonvector_bounds(
                         None if body_group is None else body_group.bounds_m,
                         point_groups,
                         line_groups,
+                        wing_surfaces,
                     )
                 )
+
+                if wing_surfaces:
+                    wing_root = tree.add_preview_group(
+                        root,
+                        f"Wings ({len(wing_surfaces):,})",
+                        stable_key=f"{FEATURE_PREVIEW_ROOT_KEY}/wings",
+                    )
+                    wing_ids = []
+                    for name, triangles in wing_surfaces.items():
+                        group_id = feature_preview_group_id("wings", name)
+                        self.add_body_triangles(
+                            group_id, triangles, label=name,
+                            color=self._part_color("wing", name),
+                            layer=1.0,
+                        )
+                        self._part_groups[group_id] = ("wing", name, ())
+                        scene_ids.append(group_id)
+                        wing_ids.append(group_id)
+                        item = tree.add_preview_item(wing_root, name, stable_key=group_id)
+                        self.bind_tree_item_groups(item, group_id)
+                    self.bind_tree_item_groups(wing_root, wing_ids)
+                    tree.expandItem(wing_root)
 
                 point_counts = {
                     dataset_id: len(np.asarray(locations))
@@ -2754,6 +3272,12 @@ if GUI_AVAILABLE:
                             point_rolls[dataset_id] if point_rolls else None
                         ),
                         orientation_length_m=vector_length_m,
+                        color=self._part_color("point", dataset_id),
+                    )
+                    self._part_groups[group_id] = (
+                        "point",
+                        dataset_id,
+                        tuple(map(str, point_placement_ids.get(dataset_id, ()))),
                     )
                     if point_placement_ids:
                         locations = np.asarray(
@@ -2762,7 +3286,6 @@ if GUI_AVAILABLE:
                         for placement_id, location in zip(
                             point_placement_ids[dataset_id], locations
                         ):
-                            self._feature_instance_groups[("point", str(placement_id))] = group_id
                             self._feature_instance_geometry[
                                 ("point", str(placement_id))
                             ] = np.array(location, dtype=float, copy=True)
@@ -2816,9 +3339,12 @@ if GUI_AVAILABLE:
                         paths,
                         endpoint_normals=endpoint_normals,
                         orientation_length_m=vector_length_m,
+                        color=self._part_color("line", dataset_id),
+                    )
+                    self._part_groups[group_id] = (
+                        "line", dataset_id, tuple(map(str, ordered_line_ids))
                     )
                     for line_id in ordered_line_ids:
-                        self._feature_instance_groups[("line", str(line_id))] = group_id
                         self._feature_instance_geometry[
                             ("line", str(line_id))
                         ] = np.array(
@@ -2842,39 +3368,29 @@ if GUI_AVAILABLE:
                 tree.expandItem(root)
                 tree.expandItem(point_root)
                 tree.expandItem(line_root)
-                self.fit_visible()
+                self.scene_canvas.fit_unless_zoomed(drawn_before)
                 self.scene_canvas.refresh_scene_feedback()
+                if not scene_ids and self._preview_hint:
+                    self.scene_canvas.set_feedback("empty", self._preview_hint)
                 self.scene_canvas.set_preview_stage(
                     preview_stage if scene_ids else "none"
                 )
                 if scene_ids:
-                    point_summary = (
-                        "1 point placement"
-                        if point_total == 1
-                        else f"{point_total:,} point placements"
-                    )
-                    line_summary = (
-                        "1 line path"
-                        if line_total == 1
-                        else f"{line_total:,} line paths"
-                    )
-                    if preview_stage == "input":
-                        self.lbl_status.setText(
-                            f"Input preview (not physics-validated) \u2014 "
-                            f"{body_description}; {point_summary}; {line_summary}. "
-                            "Calculate validates placements. View and Layers change display only."
-                        )
-                    else:
-                        self.lbl_status.setText(
-                            f"Validated preview ready \u2014 {body_description}; "
-                            f"{point_summary}; {line_summary}. "
-                            "Drag to rotate; scroll to zoom. View and Layers change display only."
-                        )
-                else:
+                    counts = [
+                        f"{count:,} {word}{'' if count == 1 else 's'}"
+                        for count, word in (
+                            (len(wing_surfaces), "wing"),
+                            (point_total, "point"),
+                            (line_total, "line"),
+                        ) if count
+                    ]
                     self.lbl_status.setText(
-                        "Nothing is ready to preview yet. Choose an optional STL/facet "
-                        "or BoR body and add at least one point or line placement."
+                        "; ".join([body_description, *counts])
+                        + ". Click a part to select it, double-click to zoom to it. "
+                        "Drag to rotate, scroll to zoom."
                     )
+                else:
+                    self.lbl_status.setText("The view updates as you work.")
                 return root
             except Exception as exc:
                 # Never leave a half-populated tree or stale artists after a
@@ -2886,6 +3402,12 @@ if GUI_AVAILABLE:
             finally:
                 self.scene_canvas.end_scene_updates()
 
+        def _part_color(self, kind: str, name: str) -> str:
+            """The color that the parts list gives this part."""
+
+            chooser = getattr(self._feature_controls, "part_color", None)
+            return chooser(kind, name) if callable(chooser) else part_color(kind, 0)
+
         def mark_preview_stale(self, reason: str = "") -> None:
             """Keep the last geometry visible while clearly marking it outdated.
 
@@ -2896,13 +3418,9 @@ if GUI_AVAILABLE:
 
             if not self._feature_preview_group_ids:
                 return
-            detail = str(reason).strip()
             self.scene_canvas.set_preview_stage("stale")
             self.lbl_status.setText(
-                "Preview is stale because the inputs changed. Refresh or validate "
-                "the preview before Build. The previous geometry remains visible "
-                "for reference only."
-                + (f" {detail}" if detail else "")
+                str(reason).strip() or "The inputs changed since this was drawn."
             )
 
         def add_body_triangles(self, group_id: str, triangles_m: Any, **kwargs):
@@ -2915,7 +3433,7 @@ if GUI_AVAILABLE:
             kwargs["render_mode"] = self._body_render_mode
             kwargs["alpha"] = self._body_opacity
             group = self.scene_canvas.add_body_triangles(
-                group_id, triangles_m, **kwargs
+                group_id, triangles_m, solid=True, **kwargs
             )
             self._update_body_detail_label()
             return group
@@ -2975,34 +3493,146 @@ if GUI_AVAILABLE:
                 return
             super().closeEvent(event)
 
-        def _pick_feature(self, event) -> None:
-            """Double-click selects the closest projected visible feature."""
-            if not event.dblclick or event.button != 1 or event.inaxes is not self.scene_canvas.axes:
-                return
-            from mpl_toolkits.mplot3d import proj3d
+        def _part_at(self, x: float, y: float) -> tuple[str, str, str] | None:
+            """Kind, name and placement ID of the part drawn at a canvas pixel.
+
+            Follows the drawing order: points and lines, then the surface in front. Of two
+            points or two lines that lie over each other it is the one in front as well.
+            """
+
             axes = self.scene_canvas.axes
-            cursor = np.asarray([event.x, event.y], float)
-            best, best_distance = None, 12.0
-            matrix = axes.get_proj()
-            for identity, geometry in self._feature_instance_geometry.items():
-                group_id = self._feature_instance_groups.get(identity)
-                if group_id not in self.scene_model.group_ids or not self.scene_model.group(group_id).visible:
+            pointer = np.array([x, y], dtype=float)
+            reach = REACH * self.scene_canvas.device_pixel_ratio
+            features, surfaces, reached = [], [], []
+            for group_id, (kind, name, ids) in self._part_groups.items():
+                if group_id not in self.scene_model.group_ids:
                     continue
-                points = np.asarray(geometry, float).reshape(-1, 3)
-                x, y, _ = proj3d.proj_transform(points[:, 0], points[:, 1], points[:, 2], matrix)
-                pixels = axes.transData.transform(np.column_stack((x, y)))
-                if identity[0] == "line" and len(pixels) > 1:
-                    starts, edges = pixels[:-1], np.diff(pixels, axis=0)
-                    norm2 = np.sum(edges**2, axis=1)
-                    t = np.clip(np.sum((cursor-starts)*edges, axis=1)/np.maximum(norm2, 1e-20), 0, 1)
-                    distance = float(np.min(np.linalg.norm(starts+t[:, None]*edges-cursor, axis=1)))
+                group = self.scene_model.group(group_id)
+                if not group.visible:
+                    continue
+                if group.kind == "surface":
+                    drawn = on_screen(axes, group.master_geometry)
+                    reached += [drawn[:, 2].min(), drawn[:, 2].max()]
+                    depth = surface_depth(drawn, pointer)
+                    if depth is not None:
+                        surfaces.append((depth, group.style["layer"], (kind, name, "")))
+                    continue
+                if group.kind == "points":
+                    drawn = on_screen(axes, group.geometry)
+                    distances, depths = np.linalg.norm(drawn[:, :2] - pointer, axis=1), drawn[:, 2]
                 else:
-                    distance = float(np.min(np.linalg.norm(pixels-cursor, axis=1)))
-                if distance < best_distance:
-                    best, best_distance = identity, distance
-            if best is not None:
-                self.focus_feature_instance(*best)
-                self.feature_instance_picked.emit(*best)
+                    distances, depths = np.array([
+                        nearest_on_path(on_screen(axes, path), pointer)
+                        for path in group.geometry
+                    ]).reshape(-1, 2).T
+                for index in np.flatnonzero(distances <= reach):
+                    identifier = ids[index] if index < len(ids) else ""
+                    features.append(
+                        (float(distances[index]), (kind, name, identifier), float(depths[index]))
+                    )
+            if features:
+                nearest, (kind, *_rest), _depth = min(features)
+                same_place = nearest + self.scene_canvas.device_pixel_ratio
+                return min((each for each in features if each[0] <= same_place and each[1][0] == kind),
+                           key=lambda each: each[2])[1]
+            if not surfaces:
+                return None
+            lead = _LAYER_LEAD * (max(reached) - min(reached))
+            return min(surfaces, key=lambda found: found[0] - lead * found[1])[2]
+
+        def _describe_part(self, x: float, y: float) -> str:
+            hit = self._part_at(x, y)
+            if hit is None:
+                return ""
+            kind, name, identifier = hit
+            label = getattr(self._feature_controls, "part_label", None)
+            text = label(kind, name) if callable(label) else name or "Body"
+            return f"{text}: {identifier}" if identifier else text
+
+        def _scene_clicked(self, x: float, y: float, twice: bool) -> None:
+            """Select the part that was clicked; a double click also zooms to it."""
+
+            hit = self._part_at(x, y)
+            if hit is None:
+                return
+            kind, name, identifier = hit
+            self._selecting_by_click = True
+            try:
+                self._clear_instance_mark()
+                pick = getattr(self._feature_controls, "pick_part", None)
+                if callable(pick):
+                    pick(kind, name)
+                if identifier:
+                    self.feature_instance_picked.emit(kind, identifier)
+            finally:
+                self._selecting_by_click = False
+            if not twice:
+                return
+            if identifier:
+                self.focus_feature_instance(kind, identifier)
+            elif kind == "body":
+                self.fit_visible()
+            else:
+                group = self.scene_model.group(feature_preview_group_id("wings", name))
+                drawn = clicked_side(
+                    group.geometry,
+                    on_screen(self.scene_canvas.axes, group.geometry),
+                    np.array([x, y]),
+                )
+                self._zoom_to(_bounds_from_points(drawn.reshape(-1, 3)))
+
+        def _show_parts_at_angle(self, parts, message: str) -> None:
+            self.interference_page.show_parts(parts, message)
+            self.viewer_tabs.setTabText(
+                self.viewer_tabs.indexOf(self.interference_page),
+                "Interference" if parts is None else f"Interference at {parts['azimuth']:g}°")
+
+        def _inspect_placements(self, _checked: bool = False) -> None:
+            parts = self.interference_page.parts
+            self.interference_dialog.show()
+            self.interference_dialog.raise_()
+            self.interference_inspector.inspect_at(
+                parts["frequency"], parts["azimuth"], parts["elevation"], parts["polarization"])
+
+        def _mark_selected_part(self, kind: str, name: str) -> None:
+            """Outline the part that the parts list has selected.
+
+            The body is what everything else sits on, so it gets no outline.
+            """
+
+            if (kind, name) == self._selected_part:
+                return
+            self._selected_part = (kind, name)
+            if kind != "review":  # its results table marks single placements
+                self._clear_instance_mark()
+            group = {"wing": "wings", "point": "points", "line": "lines"}.get(kind)
+            self.scene_canvas.mark_group(
+                feature_preview_group_id(group, name) if group and name else None
+            )
+
+        def _clear_instance_mark(self) -> None:
+            if FEATURE_SELECTION_GROUP_KEY in self.scene_model.group_ids:
+                self.scene_model.remove_group(FEATURE_SELECTION_GROUP_KEY)
+            self._feature_preview_group_ids.discard(FEATURE_SELECTION_GROUP_KEY)
+
+        def _zoom_to(self, bounds_m: Any) -> None:
+            """Frame one part with some of the vehicle around it."""
+
+            focus_bounds = np.array(bounds_m, dtype=float, copy=True)
+            scene_bounds = self.scene_model.bounds(visible_only=True)
+            if scene_bounds is not None:
+                scene_extent = max(
+                    float(np.max(scene_bounds[1] - scene_bounds[0])),
+                    DEFAULT_ORIENTATION_VECTOR_LENGTH_M,
+                )
+                minimum_focus_span = 0.08 * scene_extent
+                center = 0.5 * (focus_bounds[0] + focus_bounds[1])
+                focus_span = np.maximum(
+                    focus_bounds[1] - focus_bounds[0], minimum_focus_span
+                )
+                focus_bounds[0] = center - 0.5 * focus_span
+                focus_bounds[1] = center + 0.5 * focus_span
+            self.scene_canvas.fit_bounds(focus_bounds, padding_fraction=0.35)
 
         def focus_feature_instance(self, kind: str, instance_id: str) -> bool:
             """Highlight and frame one validated QA instance in the 3-D view."""
@@ -3037,24 +3667,11 @@ if GUI_AVAILABLE:
                 self._feature_preview_group_ids.add(FEATURE_SELECTION_GROUP_KEY)
             finally:
                 self.scene_canvas.end_scene_updates()
-            focus_bounds = np.array(selected.bounds_m, dtype=float, copy=True)
-            scene_bounds = self.scene_model.bounds(visible_only=True)
-            if scene_bounds is not None:
-                scene_extent = max(
-                    float(np.max(scene_bounds[1] - scene_bounds[0])),
-                    DEFAULT_ORIENTATION_VECTOR_LENGTH_M,
-                )
-                minimum_focus_span = 0.08 * scene_extent
-                center = 0.5 * (focus_bounds[0] + focus_bounds[1])
-                focus_span = np.maximum(
-                    focus_bounds[1] - focus_bounds[0], minimum_focus_span
-                )
-                focus_bounds[0] = center - 0.5 * focus_span
-                focus_bounds[1] = center + 0.5 * focus_span
-            self.scene_canvas.fit_bounds(focus_bounds, padding_fraction=0.35)
+            if self._selecting_by_click:
+                return True  # a single click never moves the camera
+            self._zoom_to(selected.bounds_m)
             self.lbl_status.setText(
-                f"Focused validated {category} feature {identifier!r}. "
-                "The yellow overlay and camera framing are display only."
+                f"Zoomed to {category} {identifier}. Fit shows the whole vehicle again."
             )
             return True
 
@@ -3087,22 +3704,48 @@ if GUI_AVAILABLE:
                 cleared.connect(self.clear_vehicle_workspace)
                 self._assembly_cleared_signal = cleared
             self.interference_inspector.plan_provider = lambda: getattr(getattr(widget, "model", None), "prepared_plan", None)
+            self.response_comparison.plan_provider = self.interference_inspector.plan_provider
+            self.response_comparison.color_provider = self._part_color
             while self.feature_controls_layout.count():
                 entry = self.feature_controls_layout.takeAt(0)
                 old_widget = entry.widget()
                 if old_widget is not None:
                     old_widget.setParent(None)
+            self._feature_controls = widget
+            self.setAcceptDrops(hasattr(widget, "use_files"))
             if widget is None:
                 self.feature_controls_host.setVisible(False)
-                self.left_tabs = None
-                self.place_features_tab = None
                 return
+            for signal, slot in (
+                ("preview_hint", self._show_preview_hint),
+                ("checks_stale", self._on_checks_stale),
+                ("part_selected", self._mark_selected_part),
+                ("vehicle_opened", self._show_opened_vehicle),
+            ):
+                source = getattr(widget, signal, None)
+                if source is not None and callable(getattr(source, "connect", None)):
+                    source.connect(slot)
+            units = getattr(widget, "coordinate_units", None)
+            if units is not None:
+                units.currentIndexChanged.connect(self._follow_placement_units)
+                self._follow_placement_units()
             self.feature_controls_layout.addWidget(widget)
             self.feature_controls_host.setVisible(True)
-            self.left_tabs = getattr(widget, "workflow_tabs", None)
-            self.place_features_tab = getattr(widget, "body_step_page", None)
-            if self.left_tabs is not None and self.place_features_tab is not None:
-                self.left_tabs.setCurrentWidget(self.place_features_tab)
+            for field in self.findChildren(QLineEdit):
+                field.setAcceptDrops(False)     # it would take a dropped file as text
+
+        def dragEnterEvent(self, event) -> None:
+            if vehicle_files(event.mimeData()):
+                copy_dropped(event)
+            else:                               # other files go to the datasets, as in every tab
+                super().dragEnterEvent(event)
+
+        def dropEvent(self, event) -> None:
+            panel, files = self._feature_controls, vehicle_files(event.mimeData())
+            part = panel.part_at(self.mapToGlobal(event.position().toPoint()))
+            copy_dropped(event)
+            # The program that the files come from waits until this returns, so questions come later.
+            QTimer.singleShot(0, lambda: panel.use_files(files, part))
 
         @staticmethod
         def _normalize_feature_result(value: Any) -> FeatureBuildResult:
@@ -3151,9 +3794,8 @@ if GUI_AVAILABLE:
         ) -> None:
             """Completion hook for an asynchronous external feature service."""
 
-            label = str(name).strip() or "Assembly with features"
-            self.lbl_status.setText(f"Feature build completed: {label}")
-            self.feature_built.emit(label, payload, str(history))
+            self.feature_built.emit(
+                str(name).strip() or "Assembly with features", payload, str(history))
 
 
 else:

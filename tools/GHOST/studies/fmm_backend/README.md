@@ -1,0 +1,212 @@
+# Fast multipole backend study
+
+**Reviewing this?** Start with the [hand-off for Codex](handoff/HANDOFF.md). It covers the findings in production code, what the project already knew, and what is still unproven.
+
+An experiment, not a supported backend. It asks whether the fast multipole method (FMM) can give the 2-D solver its low memory use without the usual penalty when many angles are requested. No application code imports this folder, and nothing outside it changes.
+
+## Answer
+
+**Not cleared for use.** The research board's review, [G2D-0080](https://github.com/14cole/20261028_GRIM/blob/f27a7ccaa780793d735960c22516d85d7fb8100e/orchestration/evidence/records/claude/G2D-0080-v001-review.md), concluded: "Restrict. Do not integrate the FMM path with its present acceptance check." The results below hold when the operator is built correctly. The study's own check does not notice an error confined to rows it does not check ([what the check catches](#what-the-48-exact-rows-catch)).
+
+**Yes, for problems above roughly 4,000–8,000 unknowns, depending on the body.** Solving the angles together works, but only with a good approximate inverse. On its own, FMM with concurrent angles stays slow, and its iteration history uses more memory than the FMM saves. With an approximate inverse built from the FMM's own pieces, every angle converges in 2–6 correction steps, 64 angles at a time.
+
+The best version runs its angle passes in C and builds a leaner inverse. 361 angles, both polarizations, 4 threads. Memory is the peak added by the whole solve.
+
+| Case | Unknowns | Compressed | FMM, C | FMM, C, `compact` inverse | FMM, C, `smallest` inverse |
+|---|---|---|---|---|---|
+| Metal body | 20,316 | 307.5 s, 2,912 MiB | 110.7 s, 2,094 MiB | **99.1 s**, 1,737 MiB | 120.0 s, **1,365 MiB** |
+| Dielectric body | 21,488 | 278.3 s, 3,238 MiB | 138.9 s, 2,250 MiB | **129.7 s**, 1,758 MiB | 150.2 s, **1,541 MiB** |
+| Coated airfoil | 22,794 | 193.9 s, 1,924 MiB | 115.8 s, 1,972 MiB | 117.6 s, 1,954 MiB | 136.2 s, 1,955 MiB |
+
+FMM times are the faster of two runs. Compressed was run once on the first two bodies. On the coated airfoil its time comes from an earlier session, because it failed in both runs of this one (see [Compressed can fail at random](#compressed-can-fail-at-random)).
+
+- **With the `compact` inverse it is 1.6–3.1 times faster than Compressed** at these sizes, and all fields agree to 8e-12 of the peak or better.
+- **It uses 40–46% less memory on the metal and dielectric bodies**, or 52–53% less with the `smallest` inverse, which takes about a fifth longer.
+- **It saves no memory on the coated airfoil.** Exact near-field blocks dominate there: 381 of the operator's 495 MiB per polarization, with both polarizations held at once.
+- **Below about 4,000 unknowns, Dense is faster.**
+- **The gain comes from setup, not from the angles.** Compressed solves each extra angle about as fast.
+
+All 81 FMM runs of the whole solver passed GHOST's quality gate. That alone does not prove a field is right, because the gate cannot see an error in the FMM operator.
+
+## The design that worked
+
+1. Near interactions come from GHOST's exact oracle, evaluated once for both polarizations.
+2. Far interactions use an FMM in one of two forms. *Lean* uses cylindrical waves and keeps only a generator for each translation, which is applied by FFT or expanded when needed. *Stored* keeps every translation, using kernel-independent skeletons.
+3. An approximate inverse (hierarchical off-diagonal low rank, tolerance 1e-8) is sampled from those same pieces, without going back to the exact oracle.
+4. Right-hand sides are solved in blocks of 64 by iterative refinement, until they meet GHOST's plain and equilibrated backward errors. No iteration history is kept.
+5. Mesh, right-hand sides, right-hand-side compression, projection and the quality gate are GHOST's own.
+
+Every solution is also checked against 48 exact matrix rows. They are drawn once with a fixed seed, so a given problem is always checked on the same rows.
+
+### What the 48 exact rows catch
+
+- **Caught:** an error that reaches one of those rows. In G2D-0080 all 24 ordering and traversal faults were caught, by this check or because the solve stopped converging. Faults on a checked row were caught from a relative change of 1e-11 upward.
+- **Not caught:** an error confined to the other rows. G2D-0080 placed 128 such faults, and the check found none. The solve then passes the quality gate, because its residual is measured with the same faulty operator.
+- **How bad it can be:** on a metal notch with 1,744 unknowns, G2D-0080 changed one near coefficient on an unchecked row by a factor of 1.001. The VV field was wrong by 1.1e-4 of its peak and the run still passed. Doubling the coefficient made it 4e-2, and that passed too.
+- **How likely a single bad row is to be checked:** 48 in the number of unknowns. That is 2.8% at 1,744 unknowns and 0.2% at 22,794.
+
+GHOST's own Compressed operator catches a coefficient that changes after assembly, by checksum. The FMM has no such check. [G2D-0079](https://github.com/14cole/20261028_GRIM/blob/b44721918d44b1ba6837a1f6f434912110691202/research/g2d-0079/REPORT.md) found the same gap with damaged far blocks: 7 of 24 passed. No undamaged problem gave a silently wrong field in either review.
+
+## Compiled passes and smaller inverses
+
+`native.c` runs the multi-angle FMM passes and the inverse's sweeps on GHOST's existing threads, using SciPy's own BLAS. Setup stays in Python. A build without CPU-specific instructions was as fast as one tuned to the test machine. 361 angles, both polarizations, single runs:
+
+| Case | Unknowns | Dense | Compressed | FMM, Python (lean) | FMM, C |
+|---|---|---|---|---|---|
+| Dielectric body | 11,048 | 115.7 s, 3,883 MiB | 90.1 s, 1,310 MiB | 82.2 s, 1,094 MiB | 49.2 s, 1,011 MiB |
+| Coated airfoil | 8,666 | 52.7 s, 3,615 MiB | 56.4 s, 680 MiB | 59.2 s, 640 MiB | 37.8 s, 651 MiB |
+
+Building the inverse, not storing it, sets the peak memory. That is why `compact.py` changes how it is built:
+
+| Variation | Outcome |
+|---|---|
+| Compress and factor one level at a time, use every core on the largest blocks, return freed memory between levels | **Used (`compact`).** At about 20,000 unknowns, 7–18% less total time and 17–22% less peak memory on metal and dielectric; no gain on the coated airfoil |
+| Also let the FMM regenerate the largest level from selected rows and columns | **Used (`smallest`).** Halves the stored inverse on metal and dielectric; correction steps take 1.4–2.4 times as long as with `compact` |
+| Regenerate the largest two levels | A third of the stored inverse on metal at 10,374 unknowns, but solves took eight times as long |
+| Store the low-rank factors in single precision | About 40% smaller, but the peak memory did not change in the one whole solve compared (coated airfoil, 8,666 unknowns). Metal needed 8 correction steps instead of 2; the dielectric and coated bodies needed no more |
+
+The last two rows, apart from that whole solve, come from solves of a single polarization that are not in `results.jsonl`.
+
+## Compressed can fail at random
+
+This concerns GHOST as it is today, not the FMM. On the coated airfoil at 22,794 unknowns, three of five Compressed solves stopped with `MemoryError: Compressed operator exceeded its retained-storage cap`.
+
+GHOST checks a compressed matrix on rows drawn with a new random seed each run, and rejects it if any sampled error exceeds 1e-11. A few rows of this matrix have errors up to 4e-11, while the worst in a sample is typically about 2e-12. One fixed matrix was rejected with 17 of 60 seeds. After a rejection GHOST rebuilds in its tiled format, and here that exceeds the 2 GiB storage cap part-way through. That cap is the default of a direct library call, which this study uses. The GUI and run scripts size it from RAM, and with that setting the same rebuild finished on this machine, using 5.6 GB. At 4,604 unknowns the same airfoil passed with all 40 seeds tried.
+
+The project had already found and diagnosed this fault on 21 December, and traced it to one badly fitted block. It also tried repairing that block and tightening the fit. The runs here are an independent confirmation, made before those records were read. `acceptance.py` repeats the check. The [hand-off for Codex](handoff/HANDOFF.md) links the earlier work and explains when the tiled fallback fails as well.
+
+## What was tried
+
+| Variation | Outcome |
+|---|---|
+| One angle at a time | Works; 17–18 times slower per angle than batches of 256 |
+| One angle per thread | About 1.3–1.5 times faster than one at a time |
+| Angles in batches through one FMM pass | **Used.** Most of the gain is reached at 64 |
+| Solve only the independent incident fields | No faster than batches at these sizes |
+| Reuse a subspace from earlier angles | 6–7 times slower than batches; missed its target in one of two cases |
+| GMRES without a preconditioner | Three of four cases not converged after 200 steps |
+| GMRES with a block-diagonal preconditioner | 47–197 steps (median); 40–225 MiB of history for 32 angles |
+| BiCGStab with a block-diagonal preconditioner | Little memory, but three of four cases failed |
+| Block GMRES with a block-diagonal preconditioner | Best option without a strong inverse; still 7–22 times slower than refinement |
+| Factored near field as preconditioner | 13–199 steps, one case not converged, and more memory than the hierarchical inverse |
+| Hierarchical inverse in single precision | Half the memory; 4–39 steps with refinement |
+| Hierarchical inverse in double precision, plus refinement | **Used** |
+
+## Results of the Python version
+
+These measurements led to the design above. They use the Python passes and the original inverse, so the C version should now do better.
+
+### Problem size
+
+Metal body, 361 angles, both polarizations. *Stored* and *lean* are the two FMM forms described above.
+
+| Unknowns | Dense | Compressed | FMM stored | FMM lean |
+|---|---|---|---|---|
+| 948 | 1.9 s, 141 MiB | 3.1 s, 110 MiB | 3.9 s, 177 MiB | 4.7 s, 177 MiB |
+| 2,322 | 5.6 s, 310 MiB | 8.5 s, 188 MiB | 7.6 s, 223 MiB | 9.1 s, 225 MiB |
+| 4,206 | 14.6 s, 906 MiB | 20.6 s, 347 MiB | 13.6 s, 370 MiB | 16.0 s, 343 MiB |
+| 6,580 | 33.8 s, 2,118 MiB | 38.5 s, 594 MiB | 21.6 s, 681 MiB | 26.8 s, 558 MiB |
+| 10,374 | 91.1 s, 5,122 MiB | 77.9 s, 1,166 MiB | 50.5 s, 1,254 MiB | 56.8 s, 915 MiB |
+| 20,316 | not run | 275.8 s, 2,981 MiB | 123.6 s, 3,324 MiB | 122.0 s, 2,014 MiB |
+
+Dense at 20,316 unknowns would need about 19 GiB, extrapolating from the smaller runs. The test machine has 16 GiB. At that size the lean FMM operator takes 131 MiB per polarization, against 711 MiB for the Compressed operator and 6,298 MiB for a dense matrix. The inverse takes about 585 MiB with either method.
+
+### Number of angles
+
+Metal body, 4,206 unknowns, both polarizations, batches of 64. Single runs.
+
+| Angles | Dense | Compressed | FMM stored | FMM lean |
+|---|---|---|---|---|
+| 1 | 8.9 s | 16.1 s | 9.6 s | 12.6 s |
+| 37 | 10.3 s | 16.5 s | 9.9 s | 12.6 s |
+| 181 | 11.9 s | 17.6 s | 11.1 s | 16.2 s |
+| 721 | 25.1 s | 24.4 s | 17.8 s | 23.2 s |
+| 1,441 | 36.1 s | 31.7 s | 30.0 s | 40.0 s |
+
+Peak memory does not grow with the number of angles for any backend. At this size, Compressed overtakes the lean form somewhere between 721 and 1,441 angles.
+
+### Batch size
+
+Metal body, 6,580 unknowns, 1,441 angles, both polarizations.
+
+| Angles per batch | Compressed | FMM lean |
+|---|---|---|
+| 16 | 67.4 s, 611 MiB | 85.6 s, 557 MiB |
+| 64 | 51.1 s, 591 MiB | 49.0 s, 556 MiB |
+| 256 | 48.4 s, 775 MiB | 50.7 s, 627 MiB |
+
+GHOST's default is 256. For Compressed, 64 would save about 180 MiB here for about 5% more time. It is not free, though: on the coated airfoil, GHOST's angular compression was 20 times less accurate with batches of 64 than with 256 (3.8e-11 of the peak against 1.9e-12, measured with Dense).
+
+### Materials and element order
+
+361 angles, both polarizations.
+
+| Case | Unknowns | Dense | Compressed | FMM stored | FMM lean |
+|---|---|---|---|---|---|
+| Open metal cavity | 7,490 | 36.8 s, 2,713 MiB | 39.4 s, 711 MiB | 22.0 s, 717 MiB | 27.9 s, 620 MiB |
+| Dielectric body | 5,912 | 19.2 s, 1,187 MiB | 24.6 s, 539 MiB | 22.1 s, 617 MiB | 28.0 s, 584 MiB |
+| Coated airfoil | 4,604 | 14.1 s, 1,086 MiB | 22.3 s, 353 MiB | 20.1 s, 403 MiB | 23.4 s, 408 MiB |
+| Metal body, P2 (single runs) | 4,644 | 21.0 s, 1,133 MiB | 24.2 s, 381 MiB | 17.0 s, 437 MiB | 19.1 s, 390 MiB |
+| Metal body, P3 (single runs) | 5,250 | 18.1 s, 1,408 MiB | 22.1 s, 422 MiB | 18.5 s, 450 MiB | 22.6 s, 404 MiB |
+
+FMM is clearly faster on the cavity. On the dielectric and coated bodies Dense is the fastest and Compressed uses the least memory, so the Python version has no advantage there at these sizes. The largest field error in any of these runs was 2e-11 of the peak field, on the coated airfoil, for both FMM and Compressed. Dense itself may be the source: on the airfoil at 3 GHz the Dense reference was later found to be off by up to 3.8e-11, through GHOST's angular compression ([hand-off](handoff/HANDOFF.md), section 2.5).
+
+### Accuracy setting
+
+One polarization, 361 angles, stored form. Loosening the FMM and the stopping rule to 1e-6 saves about a fifth to a quarter of the time and almost no memory. Field errors rise from 7e-12 to 2e-7 on a metal body and from 8e-10 to 6e-6 on a dielectric one. About 2 s of each 4–6 s run is the exact near field, which no setting shortens. The settings used elsewhere in this study stop at a stricter error than this comparison does.
+
+## Limits
+
+- Fields were compared with Dense, or with Compressed above about 11,000 unknowns. Three bodies up to 11,048 unknowns were later checked on every matrix row, and their fields agree with a refined dense solution to 7e-14 or better. No new mesh-convergence or measured-data checks were made.
+- Times come from one 4-core machine and are the faster of two runs unless marked as single. Repeats differed by up to about 40%, and the machine's speed drifted between sessions, so compare times within a table rather than between tables, and treat small gaps as ties.
+- One smooth metal shape was used for the size study. The dielectric and coated bodies were tested at three sizes each and the cavity at one.
+- All runs reported here were made on Linux. The board later compiled and ran the study on Windows for one case of 17,984 unknowns, and its fields agreed with Dense to 1.2e-11 ([G2D-0078](https://github.com/14cole/20261028_GRIM/blob/73724a9bbb9d0891df3ed951a99fd39c50985cd1/orchestration/evidence/records/windows/G2D-0078-v001-duet.md)).
+- Some low-frequency problems that Dense solves are refused with an error: 7 of 17 in G2D-0079. The translations overflow when far boxes are very close in wavelengths.
+- The stored inverse still grows roughly with the square of the electrical size. `smallest` halves it but does not change that growth.
+- The condition estimate uses near-field scaling, so it is close to GHOST's value but not identical: 113,111 against 77,772 on the largest coated airfoil.
+- Tapered or zoned impedances, resistive sheets and other formulations not listed above are not supported here. They raise an error.
+
+## Recommendation
+
+1. **Do not add plain FMM as a separate backend.** Without the inverse it is slower than what GHOST already has.
+2. **Once the gaps found by G2D-0080 are closed, use the compiled FMM with the `compact` inverse as the operator inside Compressed**, above roughly 4,000–8,000 unknowns. This study does exactly that, without closing them: it replaces the operator and inverse, and everything around them stays the same.
+3. **Use `smallest` only when memory would otherwise run out.**
+4. **Compare against RC1, not only today's main.** On the coated airfoil RC1 already removes the random rejection. On the large metal and dielectric bodies it currently needs more time and memory than main. The [hand-off](handoff/HANDOFF.md) has the measurements.
+5. **To save memory on coated bodies, work on the near field.** Keeping only one polarization in memory at a time, as Compressed already does, is the natural first step. It was not tried here.
+
+Before production, it needs:
+
+- a check that reaches every stored block, and the other steps that [G2D-0080](https://github.com/14cole/20261028_GRIM/blob/f27a7ccaa780793d735960c22516d85d7fb8100e/orchestration/evidence/records/claude/G2D-0080-v001-review.md) lists;
+- the remaining formulations, or a clean fallback to today's operator for them;
+- shipped libraries listed in GHOST's `NATIVE_LIBRARIES` manifests like the existing kernels;
+- its memory use added to GHOST's forecasts and limits;
+- GHOST's full validation suite run against it.
+
+**A caution for threaded code:** SciPy's `lu_solve` briefly edits the pivot array it is given. Two threads sharing one factorization can corrupt memory, and that crashed an early version of this study. `precondition.LU` avoids it, and a test covers it.
+
+## Run it
+
+From the GHOST folder, with the application's Python environment:
+
+```text
+python studies/fmm_backend/run_study.py tables
+python studies/fmm_backend/run_study.py quick --results new.jsonl
+python studies/fmm_backend/run_study.py size --repeats 2 --results new.jsonl
+python studies/fmm_backend/run_study.py large --results new.jsonl
+python studies/fmm_backend/run_study.py inverse --repeats 2 --results new.jsonl
+python -m unittest tests.test_twod_fmm_study
+```
+
+`tables` prints the saved results behind this page, from `results.jsonl`. The others measure again and add to `new.jsonl`. Without `--results` they skip whatever `results.jsonl` already holds and add any missing run to it. `quick` takes about a minute and the tests about four. `full` took about 50 minutes, `large` about 25 and each round of `inverse` about 35. The C passes need a C compiler; they are built on first use into a temporary folder that only your account can write to. Each measurement is a separate process and they run one at a time, so leave the machine otherwise idle.
+
+| File | Contents |
+|---|---|
+| `fmm.py`, `toeplitz.py` | FMM tree, translation forms and products |
+| `precondition.py` | Approximate inverses |
+| `compact.py` | The leaner inverse, with optional regenerated levels |
+| `native.c`, `native.py` | Compiled passes and their builder |
+| `krylov.py` | Ways to solve many angles |
+| `backend.py` | Adapter that runs the FMM through GHOST's normal entry point |
+| `systems.py` | Test shapes and captured systems |
+| `acceptance.py` | Repeats GHOST's random check of a Compressed matrix |
+| `pipeline.py`, `strategies.py`, `run_study.py` | Measurements |

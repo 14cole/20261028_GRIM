@@ -8,7 +8,7 @@ Edit only the USER SETTINGS block, then run:
 Metadata is advisory by default. Imported complex fields need no solver
 certificate or feature-library manifest. The optional ``production`` and
 ``external`` profiles enable strict metadata auditing. An external monostatic
-GRIM needs its matching indexed ASCII ``.facet``/STL platform surface when
+GRIM needs its matching STL, ``.facet`` or Exodus platform surface when
 placing features. Point and
 line datasets use the single canonical OPN-FRD (featured-clean) differential
 response.
@@ -51,13 +51,18 @@ STUDY_FREQUENCIES_GHZ = None      # e.g. (1.0, 2.0); exact stored samples only
 STUDY_AZIMUTHS_DEG = None
 STUDY_ELEVATIONS_DEG = None
 
+# Azimuth in the body file at which the radar sees the nose (CAD +y). None means
+# azimuth 0, or the attitude the file records. A solver that used the CAD axes
+# and measured azimuth from +x, as SENTRi's phi does, needs 90.
+NOSE_AZIMUTH_DEG = None
+
 # Required for a non-BoR base. Production also requires the canonical
 # <surface>.assembly.json binding made by create_feature_manifest.py after the
 # exact base/surface/units/frame registration is reviewed. A surface may also
 # be supplied for a BoR result when mesh-based skin checks and shadowing are
 # desired. The mesh and coordinate files must use the same CAD frame/origin
 # (+y nose, +x right, +z up).
-SURFACE_MESH = None               # e.g. "platform.facet" or "platform.stl"
+SURFACE_MESH = None               # e.g. "platform.stl" or "platform.exo"
 SURFACE_UNITS = "inches"
 FLIP_SURFACE_NORMALS = False      # True only when mesh winding points inward
 
@@ -263,6 +268,7 @@ def main():
         study_frequencies_ghz=STUDY_FREQUENCIES_GHZ,
         study_azimuths_deg=STUDY_AZIMUTHS_DEG,
         study_elevations_deg=STUDY_ELEVATIONS_DEG,
+        nose_azimuth_deg=NOSE_AZIMUTH_DEG,
         surface_mesh=SURFACE_MESH,
         surface_units=SURFACE_UNITS,
         flip_surface_normals=FLIP_SURFACE_NORMALS,
@@ -285,17 +291,17 @@ def main():
         plan = prepare_feature_assembly(request)
     except (FileNotFoundError, ValueError, RuntimeError) as exc:
         raise SystemExit(str(exc)) from exc
-    if plan.validation_warnings:
-        print(
-            f"Validation completed with {len(plan.validation_warnings)} "
-            "warning(s):"
-        )
-        for index, warning in enumerate(plan.validation_warnings, start=1):
-            print(f"  {index}. {warning}")
-    from ghost_backend.assembly.workload import warnings_require_workload_acknowledgement
+    checks = [text for text in plan.validation_warnings if text not in plan.record_notes]
+    for title, messages in (("What can change the result", checks),
+                            ("Notes for the record", plan.record_notes)):
+        if messages:
+            print(f"{title} ({len(messages)}):")
+            for index, message in enumerate(messages, start=1):
+                print(f"  {index}. {message}")
+    from ghost_backend.assembly.workload import warnings_require_workload_acknowledgment
     review_required = bool(plan.validation_warnings) and (
         require_manifests or require_body_certification
-        or warnings_require_workload_acknowledgement(plan.validation_warnings)
+        or warnings_require_workload_acknowledgment(plan.validation_warnings)
     )
     if review_required:
         plan_sha256 = str(plan.prepared_plan_sha256).strip()

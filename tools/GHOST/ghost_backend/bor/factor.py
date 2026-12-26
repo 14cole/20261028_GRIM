@@ -123,7 +123,7 @@ class ModalFactor:
     ``owned=True`` lets a large system be factored in its own buffer: the
     original coefficients go to a disk spool for the residuals, so one mode
     holds one dense matrix instead of the matrix plus its LU copy.  The
-    caller must not use ``matrix`` afterwards (``solve_am`` never does).
+    caller must not use ``matrix`` afterward (``solve_am`` never does).
 
     With ``coordinates`` (the meridian position of every reduced unknown), a
     system of at least ``linalg.hierarchical.HIERARCHICAL_MIN_UNKNOWNS`` is

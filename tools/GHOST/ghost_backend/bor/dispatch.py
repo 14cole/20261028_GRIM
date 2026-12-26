@@ -446,12 +446,12 @@ def _sharp_run_levels(run: 'List[_SegChain]', wavelength: 'float') -> 'Dict[Tupl
 
     def far_point(k, forward, distance):
         """The generatrix point ``distance`` from the vertex, walking from primitive k on (or back)."""
-        travelled, step, stop = 0.0, (1 if forward else -1), prims[k][3 if forward else 2]
+        traveled, step, stop = 0.0, (1 if forward else -1), prims[k][3 if forward else 2]
         while 0 <= k < len(prims):
             start, stop = (prims[k][2], prims[k][3]) if forward else (prims[k][3], prims[k][2])
-            if travelled + prims[k][4] >= distance:
-                return start + (stop - start) * ((distance - travelled) / prims[k][4])
-            travelled += prims[k][4]
+            if traveled + prims[k][4] >= distance:
+                return start + (stop - start) * ((distance - traveled) / prims[k][4])
+            traveled += prims[k][4]
             k += step
         return stop
 

@@ -18,7 +18,7 @@ from concurrent.futures import ThreadPoolExecutor, as_completed
 
 import numpy as np
 
-from PySide6.QtCore import QItemSelectionModel, QObject, QThread, Qt, Signal
+from PySide6.QtCore import QItemSelectionModel, QObject, QThread, QTimer, Qt, Signal
 from PySide6.QtGui import QBrush, QColor
 from PySide6.QtWidgets import (
     QAbstractItemView,
@@ -50,7 +50,9 @@ from PySide6.QtWidgets import (
 
 from GRIM_Backend.datasets.constants import C0
 from GRIM_Backend.datasets.grid import RcsGrid
-from GRIM_Backend.datasets.operations import operation_recorded_here
+from GRIM_Backend.datasets.cross_pol import cross_pol_sign_notes, left_out_channels
+from GRIM_Backend.datasets.operations import operation_notes, operation_recorded_here
+from GRIM_Backend.datasets.periodic_azimuth import azimuth_period, in_interval
 from GRIM_Backend.datasets.coordinates import wedge_to_conic_geometry_deg
 from GRIM_Backend.io.loaders import (
     SUPPORTED_EXTENSIONS,
@@ -314,16 +316,52 @@ def _format_bytes(value: int) -> str:
     return f"{size:.1f} TiB"
 
 
-def _compact_item_summary(items, *, limit: int = 5) -> str:
+def _compact_item_summary(items, *, limit: int = 5, separator: str = ", ") -> str:
     """Keep status-bar text bounded while still reporting the total count."""
 
     values = [str(item) for item in items]
     shown = values[: max(0, int(limit))]
-    text = ", ".join(shown)
+    text = separator.join(shown)
     remaining = len(values) - len(shown)
     if remaining:
-        text += f", …and {remaining} more"
+        text += f"{separator}…and {remaining} more"
     return text
+
+
+def _result_notes(results, *, limit: int = 3) -> str:
+    """Notes of ``(name, dataset)`` results, naming them only where they differ."""
+
+    noted = [(name, "; ".join(operation_notes(dataset))) for name, dataset in results]
+    texts = {text for _name, text in noted}
+    if texts <= {""}:
+        return ""
+    if len(texts) == 1:
+        text = texts.pop().rstrip(".")
+        return f" {text[0].upper()}{text[1:]}."
+    return " " + _compact_item_summary((f"{name}: {text.rstrip('.')}" for name, text in noted if text),
+                                       limit=limit, separator=" | ") + "."
+
+
+def _cross_pol_note(datasets, *, side_by_side=False) -> str:
+    """A sentence for the status line when combined files store V differently."""
+
+    names, grids = zip(*datasets)
+    return "".join(f" {note[0].upper()}{note[1:]}."
+                   for note in cross_pol_sign_notes(grids, names, side_by_side=side_by_side))
+
+
+def _combination_note(datasets, *, coherent=True) -> str:
+    """Sentences for the status line about datasets that were combined channel by channel."""
+
+    names, grids = zip(*datasets)
+    left_out = left_out_channels(grids, [f"'{name}'" for name in names])
+    return (f" Left out {left_out}." if left_out else "") + (_cross_pol_note(datasets) if coherent else "")
+
+
+def _turned_azimuth_note(dataset) -> str:
+    """A sentence for the status line when azimuths a full turn apart were combined."""
+
+    return "".join(f" {text}." for text in operation_notes(dataset) if text.startswith("Azimuths"))
 
 
 def _append_provenance(existing: object, event: object) -> str:
@@ -546,6 +584,7 @@ class DatasetOpsMixin:
         self._background_worker_name = ""
         self._pending_join_names: list[str] | None = None
         self._pending_join_references: list[DatasetReference] | None = None
+        self._pending_join_note = ""
         self._pending_join_tolerance = 1.0e-6
         self._pending_range_record: dict[str, object] | None = None
         self._pending_callable_completion = None
@@ -560,11 +599,14 @@ class DatasetOpsMixin:
         self._session_declared_units: dict[str, str] = {}
 
     def _background_job_active(self) -> bool:
+        """Whether a job runs or the window has yet to clear it away.
+
+        The thread ends a moment before ``_on_background_thread_finished``
+        runs. A job started in between would be cleared away in its place.
+        """
         self._ensure_background_worker_state()
-        thread = self._background_worker_thread
-        return bool(getattr(self, "_table_mapping_active", False)) or (
-            isinstance(thread, QThread) and thread.isRunning()
-        )
+        return (bool(getattr(self, "_table_mapping_active", False))
+                or self._background_worker_thread is not None)
 
     def _set_background_progress(
         self,
@@ -649,9 +691,12 @@ class DatasetOpsMixin:
         worker.moveToThread(thread)
         thread.started.connect(worker.run)
         worker.finished.connect(thread.quit)
-        worker.finished.connect(worker.deleteLater)
-        thread.finished.connect(thread.deleteLater)
+        # The window drops the worker once the thread has ended. A worker that
+        # deletes itself in its own thread can freeze GRIM: Qt then holds a
+        # connection lock while PySide waits for Python's lock, which the
+        # window may hold while it waits for the connection lock.
         thread.finished.connect(self._on_background_thread_finished)
+        thread.finished.connect(thread.deleteLater)
 
         self._background_worker_thread = thread
         self._background_worker = worker
@@ -665,7 +710,25 @@ class DatasetOpsMixin:
             )
         self._update_dataset_action_states(force_busy=True)
         thread.start()
+        if not (thread.isRunning() or thread.isFinished()):
+            # The system refused another thread, so no signal will end this job.
+            self._release_background_job()
+            thread.deleteLater()
+            self._update_dataset_action_states()
+            self.status.showMessage(f"{job_name} could not start: the system allows no further thread.")
+            return False
         return True
+
+    def _release_background_job(self) -> None:
+        """Forget the current job, so that the next one can start."""
+        self._background_worker_thread = None
+        self._background_worker = None
+        self._background_worker_name = ""
+        self._clear_background_progress()
+        cancel_button = getattr(self, "btn_dataset_cancel", None)
+        if cancel_button is not None:
+            cancel_button.setVisible(False)
+            cancel_button.setEnabled(True)
 
     def _cancel_background_job(self) -> None:
         """Request a cooperative stop at the next safe worker boundary."""
@@ -802,14 +865,7 @@ class DatasetOpsMixin:
 
     def _on_background_thread_finished(self) -> None:
         completed_import = bool(self._active_import_keys)
-        self._background_worker_thread = None
-        self._background_worker = None
-        self._background_worker_name = ""
-        self._clear_background_progress()
-        cancel_button = getattr(self, "btn_dataset_cancel", None)
-        if cancel_button is not None:
-            cancel_button.setVisible(False)
-            cancel_button.setEnabled(True)
+        self._release_background_job()
         # Each step runs even when an earlier one fails, so a single error can
         # no longer leave the dataset buttons disabled or the queue stalled.
         try:
@@ -1112,6 +1168,7 @@ class DatasetOpsMixin:
         self._pending_join_names = None
         input_refs = self._pending_join_references
         self._pending_join_references = None
+        note, self._pending_join_note = self._pending_join_note, ""
         tolerance = self._pending_join_tolerance
         self._pending_join_tolerance = 1.0e-6
 
@@ -1143,8 +1200,10 @@ class DatasetOpsMixin:
                 kwargs={"tol": tolerance},
                 comment="Join datasets on their union axes; reject conflicting overlaps",
             )
+        # The note above already names the files whose V direction differs.
+        note += _turned_azimuth_note(merged)
         self.status.showMessage(
-            "Join created. Equal or complementary overlaps were merged; "
+            f"Join created.{note} Equal or complementary overlaps were merged; "
             "conflicting finite samples would have stopped the operation."
         )
 
@@ -1163,7 +1222,7 @@ class DatasetOpsMixin:
         self._pending_range_record = None
         raw_results = payload.get("results", [])
         failed = [str(value) for value in payload.get("failed", [])]
-        produced = 0
+        created = []
         for entry in raw_results:
             if not isinstance(entry, dict):
                 failed.append("worker returned a malformed result")
@@ -1222,9 +1281,9 @@ class DatasetOpsMixin:
                         ),
                         comment="Complex range calibration with resolved references",
                     )
-            produced += 1
+            created.append((output_name, dataset))
 
-        message = f"Range Cal created {produced} dataset(s)."
+        message = f"Range Cal created {len(created)} dataset(s).{_result_notes(created)}"
         if failed:
             message += f" Skipped: {', '.join(failed)}"
         self.status.showMessage(message)
@@ -1248,9 +1307,30 @@ class DatasetOpsMixin:
         self._active_import_keys = {_target_path_key(path) for path in paths}
         if not self._try_start_background_job("Dataset loading", worker):
             self._active_import_keys.clear()
+            if not (self._background_job_active() or bool(getattr(self, "_isar_busy", False))):
+                # The system refused a thread, so no other job will empty the queue.
+                QTimer.singleShot(1000, self._retry_queued_imports)
             return False
         self.status.showMessage(f"Loading datasets... 0/{len(tasks)}")
         return True
+
+    def _retry_queued_imports(self) -> None:
+        """Open the queued files, or give them up so that GRIM can be closed."""
+        if (
+            self._start_next_pending_import_batch()
+            or self._background_job_active()
+            or bool(getattr(self, "_isar_busy", False))
+            or not self._pending_import_batches
+        ):
+            return
+        names = [os.path.basename(path) for paths, _ignored in self._pending_import_batches for path in paths]
+        self._pending_import_batches.clear()
+        self._queued_import_options.clear()
+        self._queued_import_keys.clear()
+        self.status.showMessage(
+            f"Could not open {_compact_item_summary(names, limit=5)}: the system allows "
+            "no further thread. Close other programs and open the files again."
+        )
 
     def _handle_files_dropped(self, paths: list[str], *, load_options=None) -> None:
         self._queue_dataset_import(paths, load_options, new_cycle=True)
@@ -1562,6 +1642,14 @@ class DatasetOpsMixin:
             notify()
 
     def _on_dataset_selection_changed(self) -> None:
+        self._refresh_dataset_selection()
+        # A changed active dataset already schedules this through its lists.
+        # Adding, deselecting, or deleting another dataset must do so as well.
+        autoplot = getattr(self, "_maybe_autoplot", None)
+        if callable(autoplot):
+            autoplot()
+
+    def _refresh_dataset_selection(self) -> None:
         previous_active = getattr(self, "active_dataset", None)
 
         def commit_active_dataset(dataset) -> None:
@@ -2269,7 +2357,8 @@ class DatasetOpsMixin:
                     ),
                     comment=op_label,
                 )
-            self.status.showMessage(f"{op_label} created: {new_name}")
+            note = _combination_note(datasets, coherent=coherent)
+            self.status.showMessage(f"{op_label} created: {new_name}{'.' if note else ''}{note}")
 
         if self._start_background_callable(
             op_label, _calculate_result, _publish_result
@@ -2348,7 +2437,8 @@ class DatasetOpsMixin:
                     ),
                     comment=op_label,
                 )
-            self.status.showMessage(f"{op_label} created: {new_name}")
+            note = _combination_note(datasets, coherent=coherent)
+            self.status.showMessage(f"{op_label} created: {new_name}{'.' if note else ''}{note}")
 
         if self._start_background_callable(
             op_label, _calculate_result, _publish_result
@@ -2456,8 +2546,9 @@ class DatasetOpsMixin:
                         "reconstructed free-space target"
                     ),
                 )
+            note = _combination_note(inputs)
             self.status.showMessage(
-                f"Support-referenced difference created: {output_name} (unsaved); "
+                f"Support-referenced difference created: {output_name} (unsaved){'.' if note else ';'}{note} "
                 f"usable {common:,}/{total:,}, masked {excluded:,}, "
                 f"after/before {_metric(qa.get('post_to_pre_energy_db'), suffix=' dB')}, "
                 f"coherence {coherence_text}."
@@ -2624,6 +2715,7 @@ class DatasetOpsMixin:
             if not self._try_start_background_job("Dataset join", worker):
                 return
             self._pending_join_names = names
+            self._pending_join_note = _cross_pol_note(datasets, side_by_side=True)
             self._pending_join_references = self._python_input_references(datasets)
             self._pending_join_tolerance = tolerance
             self.status.showMessage(f"Join... 0/{len(grids)}")
@@ -2679,8 +2771,9 @@ class DatasetOpsMixin:
                     },
                     comment=f"Merge {len(datasets)} overlapping datasets using {policy}",
                 )
+            note = _cross_pol_note(datasets, side_by_side=True) + _turned_azimuth_note(stitched)
             self.status.showMessage(
-                f"Overlap merge created 1 dataset from {len(datasets)} operands; "
+                f"Overlap merge created 1 dataset from {len(datasets)} operands{'.' if note else ';'}{note} "
                 f"{overlap:,} overlap cell(s), {conflicting:,} conflict(s) "
                 f"resolved by {policy}, {missing_output:,} missing output cell(s), "
                 f"maximum {max_contributors:,} contributor(s) per cell."
@@ -2748,7 +2841,7 @@ class DatasetOpsMixin:
                     comment="Crop datasets to their common finite overlap",
                 )
             self.status.showMessage(
-                f"Overlap created {len(output_refs)} dataset(s)."
+                f"Overlap created {len(output_refs)} dataset(s).{_result_notes(zip(names, overlap_grids))}"
             )
 
         if self._start_background_callable(
@@ -2906,10 +2999,13 @@ class DatasetOpsMixin:
                         "polarizations": selected_pols,
                     }
 
-                    def retained(axis_values, bounds, stride):
+                    def retained(axis_values, bounds, stride, period=None):
                         values = np.asarray(axis_values, dtype=float)
                         if bounds is None:
                             count = values.size
+                        elif period is not None:
+                            count = np.count_nonzero(in_interval(
+                                values, *bounds, period, tol=1.0e-6, by_position=True))
                         else:
                             lo, hi = sorted(map(float, bounds))
                             # Match RcsGrid.axis_crop's native-axis tolerance
@@ -2921,10 +3017,11 @@ class DatasetOpsMixin:
                                     & (values <= hi + 1.0e-6)
                                 )
                             )
-                        return (count + int(stride) - 1) // int(stride)
+                        return (int(count) + int(stride) - 1) // int(stride)
 
                     shape = (
-                        retained(dataset.azimuths, native_az_range, kwargs["azimuth_stride"]),
+                        retained(dataset.azimuths, native_az_range, kwargs["azimuth_stride"],
+                                 azimuth_period(dataset)),
                         retained(dataset.elevations, native_el_range, kwargs["elevation_stride"]),
                         retained(dataset.frequencies, native_freq_range, kwargs["frequency_stride"]),
                         len(selected_pols) if selected_pols else len(dataset.polarizations),
@@ -2984,16 +3081,18 @@ class DatasetOpsMixin:
                         comment=f"Crop / Slice {name}",
                     )
             produced = len(results)
+            # Say which side of the circle the bounds kept.
+            sectors = _result_notes((name, result) for _index, name, result, _kwargs in results)
             if produced == 0:
                 self.status.showMessage("Crop / Slice created 0 datasets.")
             elif skipped:
                 self.status.showMessage(
-                    f"Crop / Slice created {produced} dataset(s). Skipped: "
+                    f"Crop / Slice created {produced} dataset(s).{sectors} Skipped: "
                     + _compact_item_summary(skipped)
                 )
             else:
                 self.status.showMessage(
-                    f"Crop / Slice created {produced} dataset(s)."
+                    f"Crop / Slice created {produced} dataset(s).{sectors}"
                 )
 
         if self._start_background_callable("Dataset crop", compute, publish):
@@ -3161,6 +3260,7 @@ class DatasetOpsMixin:
                         'band_statistics_dataset', [references[index]], kwargs=kwargs,
                         comment=f'{operation_title}: {tag}; {label}')
             message = f'{operation_title} created {len(results)} dataset(s).'
+            message += _result_notes((name, result) for _index, name, result, _kwargs, _label in results)
             if skipped:
                 message += ' Skipped: ' + _compact_item_summary(skipped)
             self.status.showMessage(message)
@@ -3291,16 +3391,17 @@ class DatasetOpsMixin:
                         ),
                     )
             produced = len(results)
+            notes = _result_notes((name, result) for _index, name, result in results)
             if produced == 0:
                 self.status.showMessage(f"{operation_title} created 0 datasets.")
             elif skipped:
                 self.status.showMessage(
-                    f"{operation_title} created {produced} dataset(s). Skipped: "
+                    f"{operation_title} created {produced} dataset(s).{notes} Skipped: "
                     + ", ".join(skipped)
                 )
             else:
                 self.status.showMessage(
-                    f"{operation_title} created {produced} dataset(s)."
+                    f"{operation_title} created {produced} dataset(s).{notes}"
                 )
 
         if self._start_background_callable(
@@ -3345,15 +3446,15 @@ class DatasetOpsMixin:
             if answer != buttons.Yes:
                 self.status.showMessage("Delete canceled; unsaved datasets were kept.")
                 return
+        # Keep each row's own items for Undo. PySide6 loses track of a clone()
+        # once Qt deletes it, and a later Qt object can then crash the program.
+        # Rows go one at a time so that selection handlers never see an empty one.
         deleted_rows = []
-        for row in sorted(rows):
-            items = []
-            for column in range(self.table.columnCount()):
-                item = self.table.item(row, column)
-                items.append(item.clone() if item is not None else None)
-            deleted_rows.append((row, items))
         for row in rows:
+            items = [self.table.takeItem(row, column) for column in range(self.table.columnCount())]
             self.table.removeRow(row)
+            deleted_rows.append((row, items))
+        deleted_rows.reverse()
         from GRIM_Backend.plotting.modes.isar_mode import clear_preprocess_cache
         clear_preprocess_cache()
         self._last_deleted_dataset_rows = deleted_rows
@@ -3703,7 +3804,14 @@ class DatasetOpsMixin:
                 path = f"{path}.pdf"
             else:
                 path = f"{path}.png"
-        self.plot_figure.savefig(path, dpi=200, bbox_inches="tight")
+        # A legend can reach beyond the axes without a part in the layout. The
+        # file shows all of it, beside everything it would show by itself.
+        axes = [ax for ax in self.plot_figure.axes if ax.get_visible()]
+        shown = [artist for ax in axes for artist in ax.get_default_bbox_extra_artists()]
+        shown += [artist for artist in self.plot_figure.get_children()
+                  if artist not in self.plot_figure.axes and artist.get_visible() and artist.get_in_layout()]
+        shown += [legend for ax in axes if (legend := ax.get_legend()) is not None and legend.get_visible()]
+        self.plot_figure.savefig(path, dpi=200, bbox_inches="tight", bbox_extra_artists=shown)
         recorder = getattr(self, "python_recorder", None)
         if recorder is not None:
             emit_plot = getattr(self, "_emit_last_successful_python_plot", None)
@@ -3983,6 +4091,7 @@ class DatasetOpsMixin:
                     " Coarse source phase sampling; interpolated magnitude can drop: "
                     + _compact_item_summary(undersampled) + " (see History)."
                 )
+            message += _result_notes((name, result) for _index, name, result in results)
             if skipped:
                 message += f" Skipped: {_compact_item_summary(skipped)}"
             self.status.showMessage(message)
@@ -5434,7 +5543,8 @@ class DatasetOpsMixin:
                     )
 
             produced = len(results)
-            message = f"Wedge→Conic ({mode}) created {produced} dataset(s)."
+            notes = _result_notes((name, result) for _index, name, result, _suffix, _extra in results)
+            message = f"Wedge→Conic ({mode}) created {produced} dataset(s).{notes}"
             if skipped:
                 message += f" Skipped: {_compact_item_summary(skipped)}"
             self.status.showMessage(message)
@@ -6288,7 +6398,8 @@ class DatasetOpsMixin:
                     kwargs={"metadata_attested": True} if attestation else None,
                     comment=f"Coherently divide {name_a} by {name_b}",
                 )
-            self.status.showMessage(f"Coherent ÷ produced: {out_name}")
+            note = _combination_note(datasets)
+            self.status.showMessage(f"Coherent ÷ produced: {out_name}{'.' if note else ''}{note}")
 
         if self._start_background_callable("Coherent ÷", compute, publish):
             self.status.showMessage("Coherent ÷ is running in the background...")

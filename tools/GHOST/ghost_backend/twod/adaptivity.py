@@ -26,6 +26,10 @@ def _legendre_transform(degree):
     return result
 
 
+# Scores this close count as equal. The compressed solvers change them by less.
+MARKING_TIE = 1e-3
+
+
 class Indicators:
     def __init__(self):
         self.scores = {}
@@ -53,13 +57,19 @@ class Indicators:
                     self.scores[key] = self.scores.get(key, 0.) + float(score)*element.length
 
     def marked(self):
+        """The primitives with the largest scores, 60 percent of the sum, and those that tie with the last one.
+
+        Mirror images on a symmetric body have the same score except for the
+        rounding of the solver. Taking only one of them would make the mesh
+        depend on that rounding, and so on the backend.
+        """
         ordered = sorted(self.scores.items(), key=lambda item: (-item[1], item[0]))
         target = .6 * sum(value for _, value in ordered)
-        result, total = [], 0.
+        result, total, least = [], 0., 0.
         for key, value in ordered:
-            if value <= 0: break
+            if value <= 0 or value < least: break
             result.append(key); total += value
-            if total >= target: break
+            if not least and total >= target: least = value*(1-MARKING_TIE)
         return result
 
 

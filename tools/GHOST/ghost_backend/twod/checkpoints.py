@@ -34,7 +34,7 @@ def input_identity(arguments, options, precision, certified, solver_kind='2d'):
     files = material_fingerprints(snapshot, base)
     source = hashlib.sha256()
     backend = Path(__file__).resolve().parents[1]
-    folders = ('twod', 'compressed', 'linalg', 'execution', 'runs', 'geometry')
+    folders = ('twod', 'compressed', 'fmm', 'linalg', 'execution', 'runs', 'geometry')
     if solver_kind == 'bor':
         folders += ('bor',)
     for folder in folders:

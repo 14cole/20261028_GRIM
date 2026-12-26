@@ -16,6 +16,7 @@ import numpy as np
 from GRIM_Backend.datasets.result_storage import allocate_result, operation_result_storage
 from GRIM_Backend.plotting.requests import PlotPlan, PlotRequest, PlotResult, check_cancel
 from GRIM_Backend.plotting.image_grid import native_sample_width
+from GRIM_Backend.plotting.low_plots import colorbar_gap, need_height, panel_title
 
 from GRIM_Backend.datasets.phase_conventions import plot_phase_conventions
 from . import common
@@ -27,7 +28,9 @@ from .isar_mode import (
     _angle_values_to_degrees,
     _ifft,
 )
+from .isar_render import set_own_limits_aside
 from GRIM_Backend.isar.interpolation import resample_pair
+from GRIM_Backend.datasets.periodic_azimuth import separation
 from GRIM_Backend.isar.geometry import angular_bands, pool_image_peaks, attach_block_peak_probe
 
 
@@ -279,7 +282,7 @@ def render(self) -> None:
             self.status.showMessage("Aperture center/width must be finite and width positive.")
             return
         degrees = _angle_values_to_degrees(reference, 'azimuth', reference.azimuths[az_indices])
-        az_indices = [i for i, distance in zip(az_indices, abs((degrees-center+180) % 360-180)) if distance <= width/2+1e-9]
+        az_indices = [i for i, distance in zip(az_indices, abs(separation(degrees, center))) if distance <= width/2+1e-9]
     if not az_indices:
         self.status.showMessage("Select one or more azimuths to plot.")
         return
@@ -383,8 +386,6 @@ def _prepare_panel(request, plan, frequency_plan, index, cancel, batch_bytes):
     from .isar_mode import _window_array
     dataset = plan.dataset
     flip_y = bool(request.options.get("flip_y", False))
-    from GRIM_Backend.isar.source_frame import is_ghost_frame
-    native_ghost = is_ghost_frame(dataset)
     metadata_notes = []
     time_sign = _range_convention(dataset, flip_y=flip_y, notes=metadata_notes)
     if dataset.phase_coverage() == "none":
@@ -413,7 +414,7 @@ def _prepare_panel(request, plan, frequency_plan, index, cancel, batch_bytes):
             check_cancel(cancel)
             history = dataset.rcs_slice(np.ix_(azimuth[first:first + rows], elevation,
                                                frequency, polarization))[:, 0, :, 0]
-            if (time_sign == "-jwt") != native_ghost:
+            if time_sign == "-jwt":
                 np.conjugate(history, out=history)
             _, uniform, weights, _ = _prepare_uniform_frequency_history(freq_hz, history, plan=frequency_plan)
             image, usable = _form_range_image(uniform, weights, window, n_fft=n_fft)
@@ -444,7 +445,7 @@ def _prepare_panel(request, plan, frequency_plan, index, cancel, batch_bytes):
             missing_profile_count=missing_profiles,
             metadata_notes=metadata_notes,
             time_convention_conjugated=time_sign == "-jwt",
-            source_coordinate_convention="ghost_native_slant" if native_ghost else "canonical_slant",
+            source_coordinate_convention="canonical_slant",
             range_scalloping_loss_db=scalloping_loss)
 
 
@@ -463,19 +464,23 @@ def _display(self, result):
     for extra in slots[len(panels):]:
         self.plot_figure.delaxes(extra)
     self.plot_axes, self.plot_ax = axes, axes[0]
+    need_height(self.plot_figure, axes, 170)
     shared = self.chk_colorbar_shared.isChecked()
+    set_own_limits_aside(self)
     zmin, zmax = self.spin_plot_zmin.value(), self.spin_plot_zmax.value()
-    limits = common.finite_data_limits(p["display_for_plot"] for p in panels) if shared else None
-    vmin, vmax = (zmin, zmax) if zmin < zmax else (limits or (None, None))
+    images = [p["display_for_plot"] for p in panels]
+    automatic = [common.automatic_color_limits(chosen, linear=self._plot_scale_is_linear())
+                 for chosen in ([images] if shared else [[image] for image in images])]
     meshes = []
-    for ax, plan, panel in zip(axes, request.plans, panels):
+    for index, (ax, plan, panel) in enumerate(zip(axes, request.plans, panels)):
         self._style_axes(ax)
-        meshes.append(_draw_panel(self, request, plan, panel, ax, vmin, vmax))
+        limits = (zmin, zmax) if zmin < zmax else automatic[0 if shared else index]
+        meshes.append(_draw_panel(self, request, plan, panel, ax, *(limits or (None, None))))
     # Retain the first artist for existing callers; discover all artists from
     # the current axes when changing shared limits or image styling.
     self._az_vs_range_mesh = meshes[0]
     if self.chk_colorbar.isChecked():
-        self.plot_colorbars = ([self.plot_figure.colorbar(meshes[-1], ax=axes)] if shared else
+        self.plot_colorbars = ([self.plot_figure.colorbar(meshes[-1], ax=axes, **colorbar_gap(axes))] if shared else
             [self.plot_figure.colorbar(mesh, ax=ax) for mesh, ax in zip(meshes, axes)])
         for colorbar in self.plot_colorbars:
             self._apply_colorbar_ticks(colorbar)
@@ -583,10 +588,10 @@ def _draw_panel(self, request, plan, panel, ax, vmin, vmax):
     elev_name = self._plot_axis_name(reference, "elevation")
     elev_unit = self._plot_axis_unit(reference, "elevation")
     pol_value = dataset.polarizations[pol_idx]
-    ax.set_title(
-        f"{source_name}\n"
-        f"{elev_name} {elev_value:g} {elev_unit} | Pol {pol_value}",
-        color=self._current_plot_text(),
-    )
+    details = f"{elev_name} {elev_value:g} {elev_unit}", f"Pol {pol_value}"
+    title = f"{source_name}\n{' | '.join(details)}"
+    if len(request.plans) > 1:
+        ax._grim_panel_name, title = f"{source_name}, {details[0]}", panel_title(source_name, details)
+    ax.set_title(title, color=self._current_plot_text())
 
     return mesh

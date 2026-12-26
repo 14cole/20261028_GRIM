@@ -23,8 +23,12 @@ def rank_forecast(result, budget, diagnostics=None):
                 dense['nonlocal_layer_in_memory_lu'] = True
             else:
                 dense.pop('nonlocal_layer_in_memory_lu', None)
-        size = max(row['unknowns'] for row in result['meshes'])
-        return rank_automatic(result['candidates'], budget, size, diagnostics=diagnostics)
+        largest = max(result['meshes'], key=lambda row: row['unknowns'])
+        compressed = result['candidates'].get('compressed')
+        if compressed is not None:
+            plan = largest.get('backend_memory_plans', {}).get('compressed', {})
+            compressed['fmm'] = plan.get('storage_method') == 'fmm_model'
+        return rank_automatic(result['candidates'], budget, largest['unknowns'], diagnostics=diagnostics)
     return rank_candidates(result['candidates'], budget, diagnostics=diagnostics)
 
 
