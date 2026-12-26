@@ -36,6 +36,8 @@ Reading takes longer, but in the background: the window stands still for about 5
 
 `add_body_triangles` then drops some of the triangles, but not of `closed` and `color`. `_OutsideCollection.do_3d_projection` stops with "operands could not be broadcast together with shapes (30000,) (32975,)", and the 3-D view stays empty. `too_many.py` shows it in the tab, `how_many.py` counts for 13 difficult bodies.
 
+**Since UPD-097** this code is in `GRIM_Backend/assembly/skin_view.py`, and the fault is still there: the rocket with the patches gives 31,010 triangles, and the view of the PO Solver tab stays empty. The Assembly tab draws the same body, because it limits triangles and marks together. `../UPD-097/tried.diff` has the remedy for the new place and replaces both diffs here. With it all 13 bodies fit, and the rocket is drawn with 26,014 triangles.
+
 **Tried (`tried.diff`):** `for_the_view` thins the mesh again with a smaller aim until it fits. All 13 bodies fit then, and the rocket with the patches is drawn. For a rocket without patches nothing changes.
 
 **Optional (`long_sides.diff`, on top):** long triangles are split after thinning too, not only in small meshes. That is one line less, and it halves the wrong pixels of the large CAD rocket: from 0.9 to 0.6 %, with the nose hidden from 1.7 to 0.4 %. What is wrong there now is a strip at the root of a fin, which the long triangles of the tube cover.
