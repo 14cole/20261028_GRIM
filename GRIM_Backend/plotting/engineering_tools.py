@@ -231,7 +231,7 @@ def linear_power_summary(cut, *, region=None):
 
     These scores are independent of the displayed ordinate diagnostics in
     ``measure_trace``. In particular, frequency-dependent dBke samples are
-    summarized as physical scattering width in metres; no representative
+    summarized as physical scattering width in meters; no representative
     frequency is chosen to convert a pooled score back to dBke. A direction
     stored twice on an angular axis counts once in the mean and median.
     """

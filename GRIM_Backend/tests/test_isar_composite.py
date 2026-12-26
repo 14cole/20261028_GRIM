@@ -33,16 +33,16 @@ class Looks(unittest.TestCase):
     def check(self, azimuth, count, widest_hop, closed):
         looks = angular_sublooks(range(len(azimuth)), azimuth)
         self.assertEqual(len(looks), count)
-        centres = []
+        centers = []
         for look in looks:
             angles = azimuth[look] - azimuth[look[0]]
             angles = np.where(angles < 0.0, angles + 360.0, angles)
             self.assertTrue(np.all(np.diff(angles) > 1.0e-9))  # each direction once, in order
             self.assertLessEqual(angles[-1], 10.0 + 1.0e-6)
-            centres.append(azimuth[look[0]] + angles.mean())
+            centers.append(azimuth[look[0]] + angles.mean())
         directions = {round(value % 360.0, 6) for value in azimuth}
         self.assertEqual({round(value % 360.0, 6) for look in looks for value in azimuth[look]}, directions)
-        hops = np.diff(centres + [centres[0] + 360.0] if closed else centres)
+        hops = np.diff(centers + [centers[0] + 360.0] if closed else centers)
         self.assertLessEqual(hops.max(initial=0.0), widest_hop + 1.0e-6)
 
     def test_looks_overlap_and_a_full_circle_has_no_ends(self):

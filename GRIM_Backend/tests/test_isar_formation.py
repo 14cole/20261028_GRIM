@@ -69,7 +69,7 @@ class Backprojection(unittest.TestCase):
 
 
 class FastPolarFormat(unittest.TestCase):
-    def test_level_holds_away_from_the_centre(self):
+    def test_level_holds_away_from_the_center(self):
         azimuth, frequency = np.linspace(-4.0, 4.0, 81), np.linspace(9.0e9, 11.0e9, 81)
         half_width = C0 / (4.0 * frequency.mean() * np.deg2rad(0.1))
         for fraction, tolerance in ((0.0, 0.1), (0.5, 0.2), (0.75, 0.4)):
@@ -135,7 +135,7 @@ class AzimuthSeam(unittest.TestCase):
         self.grid, self.reference = (dataset(a, self.frequency, self.points) for a in (self.turn, plain))
         self.sector = np.flatnonzero((self.turn <= 5.0) | (self.turn >= 355.0))
 
-    def test_sector_and_centred_aperture_match_the_plain_sector(self):
+    def test_sector_and_centered_aperture_match_the_plain_sector(self):
         for reconstruction in ("fast", "accurate", "backprojection"):
             expected = image(self.reference, reconstruction)["complex_image"]
             for options in ({}, {"aperture_center_degrees": 0.0}):

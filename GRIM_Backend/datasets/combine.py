@@ -350,7 +350,7 @@ class GridCombineMixin:
             # Shapes and dtypes are properties of the derived components;
             # the samples themselves are read in bounded blocks below, each
             # block derived once from the stored field, instead of
-            # materialising the whole power and phase grids per input.
+            # materializing the whole power and phase grids per input.
             power = grid.power
             phase = grid.phase
             if power.shape != expected or phase.shape != expected:

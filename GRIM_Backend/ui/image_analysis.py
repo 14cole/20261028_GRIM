@@ -67,8 +67,7 @@ class SampleCoordinateSpinBox(NoWheelDoubleSpinBox):
 
     def textFromValue(self, value):
         text = super().textFromValue(value)
-        decimal = self.locale().decimalPoint()
-        return text.rstrip("0").rstrip(decimal) if decimal in text else text
+        return text.rstrip("0").rstrip(".") if "." in text else text
 
 
 class ImageAnalysisControls(QObject):

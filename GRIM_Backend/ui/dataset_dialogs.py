@@ -1149,7 +1149,7 @@ class MedianizeDialog(QDialog):
     """Pick the sliding-window parameters for a median smoothing pass along
     the azimuth axis.
 
-    Window = full azimuth width of each window (degrees), centerd on each
+    Window = full azimuth width of each window (degrees), centered on each
     output sample. Slide = step between adjacent window centers (degrees).
     Slide < window gives overlap (heavier smoothing, denser output); slide =
     window gives non-overlapping bins; slide > window subsamples the input.

@@ -137,7 +137,7 @@ def range_frequency_map(sweeps, frequencies_hz, *, width: int, window: str,
 
 
 def range_resolution_m(frequencies_hz, width, window):
-    """Half-power width of the windowed range response, in metres.
+    """Half-power width of the windowed range response, in meters.
 
     ``c / 2B`` ignores the taper, which widens the response by about 1.3 to 2.1 times.
     """
@@ -285,7 +285,7 @@ def render(self) -> None:
         _display_panels(self, result.items, skipped + result.skipped, datasets, reference, unit)
 
     # Estimate transform work to schedule substantial narrow-band/many-sweep
-    # jobs in the same cancellable, latest-request-wins runner as Waterfall.
+    # jobs in the same cancelable, latest-request-wins runner as Waterfall.
     work = 0
     for plan in request.plans:
         count = len(plan.selection[2])
