@@ -17,6 +17,7 @@ UPD-106 and UPD-107 answer the 14 Plotting findings of the skeptical review. All
 | Check | Present `main` | With the updates |
 |---|---|---|
 | All tests and recorded results, Linux | | 991 tests passed (43 new); 2,320 results identical, 10 changed, all expected |
+| All tests, Windows | | 78 of 78 test files and 14 of 14 scripts passed; random use made 9,183 actions without an error |
 | Curves of two files numbered differently (`directions.py`) | 329 right, 44 wrong | 890 right, 0 wrong; Windows 2,150 right, 0 wrong |
 | Numbers read from the plots (`compare_numbers.py`) | 5 right, 21 wrong | 60 right, 0 wrong; Windows 39 right, 0 wrong |
 | ISAR images of the same target numbered differently (`isar_pairs.py`) | 5 right, 29 wrong | 24 right, 0 wrong; Windows 142 right, 0 wrong |

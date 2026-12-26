@@ -1534,8 +1534,8 @@
       "title": "Plots of several files match azimuths by direction; a direction stored twice counts once everywhere",
       "branch": "claude/great-wozniak-0th2pz",
       "sha": "8f4cddba0bb48c704329b0940569a081885f1cd7",
-      "state": "In review",
-      "next": "All tests on Linux and Windows",
+      "state": "Approved",
+      "next": "Merge",
       "comment": 8098637589,
       "base": "3a7772b80210f969b10ff98d369b2759dda86239"
     },
@@ -1546,8 +1546,8 @@
       "title": "Datasets keep their declared axes and phase laws; percentiles take the right sample",
       "branch": "claude/great-wozniak-0th2pz",
       "sha": "1f853948fc7402fee18a97f5894415e0dc7a2419",
-      "state": "In review",
-      "next": "All tests on Linux and Windows",
+      "state": "Approved",
+      "next": "Merge",
       "comment": 8098802846,
       "base": "3a7772b80210f969b10ff98d369b2759dda86239"
     },
@@ -1558,8 +1558,8 @@
       "title": "GHOST: Dense, bistatic and density maps take 100,000 panels in the window",
       "branch": "claude/elegant-johnson-glw64q",
       "sha": "ff930da1e6d253ced7abecc0787a0bcf219fe451",
-      "state": "In review",
-      "next": "All tests on Linux and Windows",
+      "state": "Approved",
+      "next": "Merge",
       "comment": 8098992505,
       "base": "5dd22e0a237ee7c5d58e4a98eab517eaedb4083e"
     },
@@ -1570,8 +1570,8 @@
       "title": "The I/Q views no longer freeze at strong zoom or with almost equal runs",
       "branch": "claude/great-wozniak-0th2pz",
       "sha": "e997e93eac0a3060fb355d3b9352a75bad2749ec",
-      "state": "In review",
-      "next": "All tests on Linux and Windows",
+      "state": "Approved",
+      "next": "Merge",
       "comment": 8099198203,
       "base": "3a7772b80210f969b10ff98d369b2759dda86239"
     },
@@ -1582,8 +1582,8 @@
       "title": "US English in Plotting's files, and a decimal point only in the Waterfall cuts",
       "branch": "claude/pensive-thompson-qgtjro",
       "sha": "fc921c756f8a5a54f2b1026014a762cb9371e909",
-      "state": "In review",
-      "next": "All tests on Linux and Windows",
+      "state": "Approved",
+      "next": "Merge",
       "comment": 8099242281,
       "base": "3a7772b80210f969b10ff98d369b2759dda86239"
     }
