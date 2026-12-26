@@ -39,6 +39,7 @@ def _apply_feature_library_contracts(
         line_fade_advisory,
         line_sampling_advisory,
         line_slant_advisories,
+        one_for_all,
         load_seam_from_grim,
         math,
         np,
@@ -473,9 +474,10 @@ def _apply_feature_library_contracts(
             f"The response of line {dataset_id!r} is a whole 2-D solution, not a difference, so the line "
             "reads far too strong if it is a gap or seam. Subtract the solution without the gap."
             for dataset_id, payload in line_payloads.items() if is_whole_2d_solution(payload))
-        for dataset_id, (slant, corrected) in line_slants.items():
-            warnings.extend(line_slant_advisories(
-                line_payloads[dataset_id], dataset_id, frequencies, slant, corrected))
+        warnings.extend(one_for_all({
+            dataset_id: line_slant_advisories(
+                line_payloads[dataset_id], dataset_id, frequencies, slant, corrected)
+            for dataset_id, (slant, corrected) in line_slants.items()}))
         for (dataset_id, taper), normals in line_fades.items():
             advisory = line_fade_advisory(
                 dataset_id, taper, np.concatenate(normals), directions)

@@ -156,8 +156,15 @@ for example where its shape changes. For each section enter:
   for a fin, or three numbers. The line below says where the drawing's right side
   then faces, so you can check that the leading edge is at the right end.
 
-Draw the section with its origin on the line from root to tip. The section files
-have their own units. **Also on the other side** adds the mirror image, x → −x.
+Draw the section as a cut square to the line from root to tip, with its origin on that
+line. The section files have their own units. **Also on the other side** adds the mirror
+image, x → −x.
+
+For a swept wing, let the line follow the leading edge. The cut is then square to the
+leading edge, not along the body, and so shorter than the wing's chord. Each section keeps
+its size from root to tip, so a tapered wing takes several short ones. Their ends are cut
+square to the line as well, so near the body part of a swept wing lies inside it, and the
+build says how much.
 
 Building solves each section in 2-D and stretches it in a straight line from root
 to tip. One bounce is counted. Wing tips and the join with the body are left out,

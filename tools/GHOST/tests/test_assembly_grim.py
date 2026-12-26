@@ -37,7 +37,7 @@ try:
         response_comparison, skin_view, tree,
     )
     from GRIM_Backend.assembly.gap_page import GapDialog
-    from GRIM_Backend.assembly.gaps import lay_on_skin, response_traits
+    from GRIM_Backend.assembly.gaps import lay_on_skin, response_traits, sort_pair
     from GRIM_Backend.assembly.headless import run_recipe
     from GRIM_Backend.assembly.model import (
         FEATURE_RECIPE_VERSION, FeatureAssemblyFormModel, SURFACE_MESH_SUFFIXES,
@@ -1458,6 +1458,12 @@ class PanelGuidance(BuildFiles):
         with contextlib.redirect_stdout(io.StringIO()):
             run_recipe(str(saved))
         np.testing.assert_allclose(amplitude(load(output)), amplitude(load(self.dir / "notched.grim")), atol=1e-7)
+
+    def test_the_names_say_which_file_has_the_gap(self):
+        for without_gap, with_gap in (("seam", "seam_with_gap"), ("no_slot", "slot"), ("edge_without_gap", "edge_with_gap"),
+                                      ("panel", "panel_gap"), ("clean", "feature"), ("gap_clean", "gap")):
+            for pair in ((without_gap, with_gap), (with_gap, without_gap)):
+                self.assertEqual(sort_pair([name + ".grim" for name in pair]), (with_gap + ".grim", without_gap + ".grim"))
 
     def test_a_line_is_laid_on_the_skin(self):
         """From its ends alone, on a mesh or on the outline of a round body."""

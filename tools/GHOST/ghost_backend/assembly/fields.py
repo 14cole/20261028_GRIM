@@ -5,6 +5,7 @@ import json
 import hashlib
 import math
 import os
+import re
 import errno
 import shutil
 import tempfile
@@ -555,6 +556,11 @@ def _assume_field_metadata(metadata, label, expected, *, strict=False):
             equivalent = (_V_DOWN_POLARIZATION_BASES
                           if required == ASSEMBLY_POLARIZATION_BASIS
                           else {required, POINT_PATTERN_FRAME_CONVENTION})
+        if key == "phase_reference" and "cavity frame" in required and "vehicle frame" in got:
+            raise ValueError(
+                f"{os.path.basename(label)} is a response in the vehicle's own axes, not that of a point "
+                "feature in the feature's axes, so it can't be placed as a point. Add it to the body's "
+                "response with Coherent + in Plotting, and use the sum as the body.")
         if got and got not in equivalent:
             raise ValueError(
                 f"{label}: {key}={got!r} contradicts required {required!r}. "
@@ -1234,6 +1240,26 @@ def load_seam_from_grim(path: 'str', frequency_ghz: 'float',
 # Slant advice looks no further than this from broadside: beyond it a long line
 # returns little, and response files rarely hold the low frequencies needed.
 _SLANT_ADVICE_DEG = 60.0
+
+
+def one_for_all(advisories):
+    """One warning in place of several that say the same of different line responses.
+
+    ``advisories`` maps a dataset ID to its messages. The one with the most dB is kept.
+    """
+    alike = {}
+    for dataset_id, messages in advisories.items():
+        for message in messages:
+            _name, text = message.split(": ", 1)
+            alike.setdefault(re.sub(r"[\d.]+|\bT[EM]\b", "#", text), []).append((dataset_id, text))
+    result = []
+    for same in alike.values():
+        names = ", ".join(repr(dataset_id) for dataset_id, _text in same)
+        strongest = max(same, key=lambda each: float((re.findall(r"([\d.]+) dB", each[1]) or [0.0])[0]))[1]
+        result.append(f"Line response {names}: {strongest}" if len(same) == 1 else
+                      f"Line responses {names}: {strongest}".replace("it reads about", "they read up to")
+                      .replace("its Response model", "the Response model of each"))
+    return result
 
 
 def line_slant_advisories(payload, dataset_id, requested_ghz, maximum_slant_deg,

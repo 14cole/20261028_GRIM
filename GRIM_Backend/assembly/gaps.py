@@ -94,7 +94,9 @@ def sort_pair(paths) -> tuple[str, str]:
     if is_ring_pair(paths):
         return (first, second) if _ring_module().RingGap("", first, second).is_cut_in() else (second, first)
     words = [set(re.split(r"[^a-z]+", Path(path).stem.casefold())) for path in (first, second)]
-    gapped = [0 if each & _CLEAN_WORDS else 2 if each & _GAP_WORDS else 1 for each in words]
+    # Only the words that tell them apart count: "door seam" and "door seam with gap".
+    own = [words[0] - words[1], words[1] - words[0]]
+    gapped = [0 if each & _CLEAN_WORDS else 2 if each & _GAP_WORDS else 1 for each in own]
     return (second, first) if gapped[0] < gapped[1] else (first, second)
 
 

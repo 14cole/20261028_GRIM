@@ -350,4 +350,4 @@ class WingPage(QWidget):
             lines.append(f"{which}The drawing's top faces {nearest_direction(normal)} and its "
                          f"right side faces {nearest_direction(across)}.")
         self.orientation_label.setText("\n".join(lines) or (
-            "Draw each section with its origin on the line from root to tip."))
+            "Draw each section as a cut square to the line from root to tip, with its origin on that line."))

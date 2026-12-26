@@ -47,6 +47,7 @@ from ghost_backend.assembly.fields import (
     feature_only_output_path,
     exact_assembly_subset,
     line_slant_advisories,
+    one_for_all,
     load_seam_from_grim,
     load_body_profile_grim,
     load_body_requested_radar_grid,
@@ -1409,10 +1410,11 @@ def _validate_bor_surface_agreement(
         )
     if maximum_surface_error > agreement_limit + 1.0e-12:
         raise ValueError(
-            "Selected surface mesh does not match the embedded BoR body skin: "
-            f"a sampled facet point is {maximum_surface_error:.6g} m from the revolved "
-            f"profile (allowed {agreement_limit:.6g} m). Check units, CAD "
-            "frame/origin, and select the mesh derived from this body."
+            "The surface mesh is not the skin of this round body: it reaches up to "
+            f"{maximum_surface_error / 0.0254:.3g} in away from it (allowed "
+            f"{agreement_limit / 0.0254:.2g} in). Choose a mesh of the round body alone, without wings "
+            "or an inlet, in the right units, or leave the surface mesh empty: "
+            "a round body from GHOST brings its own outline."
         )
 
     analytic_normal = surface_of_revolution_normal(profile)

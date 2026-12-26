@@ -1356,6 +1356,25 @@ class SlantedLooks(Files):
         self.assertIn("finer frequency step", advice(
             60.0, True, table=np.ones((7, 1)) * np.exp(1.2j * stored)[None, :]))
 
+    def test_one_warning_for_several_lines(self):
+        say = lambda name, slant, much: [
+            f"Line response {name!r}: looks reach {slant} deg from broadside to the line and are not corrected for "
+            f"that. If the feature is bare metal, it reads about {much} dB too strong at 60 deg in TE, where the "
+            "error is largest, and Correct slanted looks under its Response model should be on."]
+        one, two = say("lower", 90, 13.0), [say("rear", 86, 13.8)[0].replace("in TE", "in TM")]
+        self.assertEqual(fields.one_for_all({"lower": one, "rear": [], "front": []}), one)
+        together, = fields.one_for_all({"lower": one, "rear": two})
+        self.assertTrue(together.startswith("Line responses 'lower', 'rear': looks reach 86 deg"), together)
+        self.assertIn("they read up to 13.8 dB too strong", together)
+        other = ["Line response 'slot': the slant correction interpolates between 4 and 5 GHz."]
+        self.assertEqual(len(fields.one_for_all({"lower": one, "slot": other, "rear": two})), 2)
+
+    def test_a_response_in_the_vehicles_axes_is_no_point_feature(self):
+        with self.assertRaisesRegex(ValueError, r"inlet\.grim is a response in the vehicle's own axes"):
+            fields._assume_field_metadata(
+                {"phase_reference": "origin=(0,0,0) vehicle frame, convention=exp(+jwt)"}, "/some/folder/inlet.grim",
+                {"phase_reference": fields.POINT_PATTERN_PHASE_REFERENCE})
+
 
 class Corners(unittest.TestCase):
     """Wing-root double bounce against certified 2-D solves and its own limits."""
