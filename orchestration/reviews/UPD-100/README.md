@@ -10,6 +10,6 @@ Commit `617635c3` of the Assembly session, on top of UPD-093 and 095 to 099.
 | Other warnings of a result, such as a body of few wavelengths or holes in the mesh | Still there |
 | The rule for the steps in `estimate_advice.py` | Nothing else used it |
 | The formula in the guide, 8.6 / (width in meters × frequency in GHz) degrees | Right: half a wavelength over the width |
-| The four tests that are gone | They tested the advice that is gone |
+| The three tests that are gone | They tested the advice that is gone |
 
 A result that was solved before this update keeps the warning that is saved in its file, until the body is solved again.

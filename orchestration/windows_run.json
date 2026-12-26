@@ -4,10 +4,6 @@
    {
     "version": "UPD-100+UPD-097/tried.diff+UPD-099/tried.diff+UPD-097/drop.diff+shift_drop/others.diff",
     "part": "tests"
-   },
-   {
-    "version": "UPD-100+UPD-097/tried.diff+UPD-099/tried.diff+UPD-097/drop.diff+shift_drop/others.diff",
-    "part": "probes"
    }
   ]
  },
@@ -17,20 +13,5 @@
  "random": {
   "version": []
  },
- "scripts": [
-  {
-   "version": "UPD-100+UPD-097/tried.diff+UPD-099/tried.diff+UPD-097/drop.diff+shift_drop/others.diff",
-   "script": "UPD-097/on_windows.py"
-  },
-  {
-   "version": "main",
-   "script": "UPD-097/explorer_drop.py",
-   "on": "windows-2025"
-  },
-  {
-   "version": "UPD-100+UPD-097/tried.diff+UPD-099/tried.diff+UPD-097/drop.diff+shift_drop/others.diff",
-   "script": "UPD-097/explorer_drop.py",
-   "on": "windows-2025"
-  }
- ]
+ "scripts": []
 }
