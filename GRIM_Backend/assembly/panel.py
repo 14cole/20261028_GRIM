@@ -274,101 +274,45 @@ if GUI_AVAILABLE:
             self.body_layout.addLayout(layout, stretch)
 
 
-    class _LoadedDatasetButton(QPushButton):
-        """Menu button that exposes only backend-usable loaded artifacts."""
+    class _ChooseResponseButton(QPushButton):
+        """Lists the loaded datasets and Browse…; with nothing loaded a click is Browse… itself."""
 
         path_selected = Signal(str)
-        notice = Signal(str)
+        browse_requested = Signal()
 
         def __init__(self, parent: QWidget | None = None) -> None:
-            super().__init__("Use loaded…", parent)
-            self.setAutoDefault(False)
-            self._catalog: tuple[LoadedDatasetEntry, ...] = ()
-            self._menu = QMenu(self)
-            self.setMenu(self._menu)
-            self._menu.aboutToShow.connect(self._announce_constraints)
-            self.set_catalog(())
-
-        def catalog_menu(self) -> QMenu:
-            """Return the owned menu for focused UI tests and shell tooling."""
-
-            return self._menu
+            super().__init__("Choose…", parent)
+            self._list = QMenu(self)
+            self.clicked.connect(self._clicked)
 
         def set_catalog(
             self, entries: tuple[LoadedDatasetEntry, ...]
         ) -> None:
-            self._catalog = tuple(entries)
-            self._menu.clear()
-            usable = [entry for entry in self._catalog if entry.usable_path]
-            unavailable = [entry for entry in self._catalog if not entry.usable_path]
+            self._list.clear()
+            for entry in sorted(entries, key=lambda entry: not entry.usable_path):
+                path = entry.usable_path
+                text = Path(path).name if path else entry.unavailable_reason
+                if not path or entry.name not in (text, Path(path).stem):
+                    text = f"{entry.name} — {text}"
+                action = self._list.addAction(text.replace("&", "&&"))
+                action.setStatusTip(path)
+                action.setEnabled(bool(path))
+                action.triggered.connect(
+                    lambda _checked=False, path=path: self.path_selected.emit(path)
+                )
+            self._list.addSeparator()
+            self._list.addAction("Browse…").triggered.connect(
+                lambda _checked=False: self.browse_requested.emit()
+            )
+            self.setMenu(self._list if entries else None)
 
-            if usable:
-                for entry in usable:
-                    file_name = Path(entry.usable_path).name
-                    action = self._menu.addAction(f"{entry.name} — {file_name}")
-                    action.setData(entry.dataset_id)
-                    action.setToolTip(entry.usable_path)
-                    action.setStatusTip(entry.usable_path)
-                    action.triggered.connect(
-                        lambda _checked=False, path=entry.usable_path: (
-                            self.path_selected.emit(path)
-                        )
-                    )
-            else:
-                action = self._menu.addAction("No saved .grim datasets available")
-                action.setEnabled(False)
-
-            if unavailable:
-                self._menu.addSeparator()
-                heading = self._menu.addAction(
-                    "Save unsaved derived datasets first"
-                )
-                heading.setEnabled(False)
-                for entry in unavailable:
-                    reason = entry.unavailable_reason
-                    action = self._menu.addAction(f"{entry.name} — {reason}")
-                    action.setData(entry.dataset_id)
-                    action.setToolTip(_clean_path(entry.path) or reason)
-                    action.setEnabled(False)
-
-            usable_count = len(usable)
-            unavailable_count = len(unavailable)
-            if usable_count:
-                tooltip = (
-                    f"Choose one of {usable_count} loaded, saved .grim "
-                    "dataset(s)."
-                )
-                if unavailable_count:
-                    tooltip += (
-                        f" {unavailable_count} unsaved or unavailable "
-                        "dataset(s) are disabled; save unsaved derived "
-                        "datasets first."
-                    )
-            else:
-                tooltip = (
-                    "No usable saved .grim dataset is loaded. Save unsaved "
-                    "derived datasets first, or use Browse…."
-                )
-            self.setToolTip(tooltip)
-
-        def _announce_constraints(self) -> None:
-            usable_count = sum(bool(entry.usable_path) for entry in self._catalog)
-            unavailable_count = len(self._catalog) - usable_count
-            if unavailable_count:
-                self.notice.emit(
-                    "Assembly requires an existing .grim file. Save unsaved "
-                    "derived datasets first; unavailable entries are disabled."
-                )
-            elif not usable_count:
-                self.notice.emit(
-                    "No saved .grim dataset is currently loaded. Save the "
-                    "required dataset first, or use Browse…."
-                )
+        def _clicked(self) -> None:
+            if self.menu() is None:
+                self.browse_requested.emit()
 
 
     class _PathPicker(QWidget):
         editing_finished = Signal()
-        catalog_notice = Signal(str)
 
         def __init__(
             self,
@@ -384,19 +328,17 @@ if GUI_AVAILABLE:
             self.file_filter = file_filter
             self.save = bool(save)
             self.edit = QLineEdit(self)
-            self.loaded_button: _LoadedDatasetButton | None = None
-            self.button = QPushButton("Browse…", self)
+            self.button = _ChooseResponseButton(self) if allow_loaded_dataset else QPushButton("Browse…", self)
             self.button.setAutoDefault(False)
             layout = QHBoxLayout(self)
             layout.setContentsMargins(0, 0, 0, 0)
             layout.addWidget(self.edit, 1)
-            if allow_loaded_dataset:
-                self.loaded_button = _LoadedDatasetButton(self)
-                self.loaded_button.path_selected.connect(self._use_loaded_path)
-                self.loaded_button.notice.connect(self.catalog_notice.emit)
-                layout.addWidget(self.loaded_button)
             layout.addWidget(self.button)
-            self.button.clicked.connect(self._browse)
+            if allow_loaded_dataset:
+                self.button.path_selected.connect(self._use_loaded_path)
+                self.button.browse_requested.connect(self._browse)
+            else:
+                self.button.clicked.connect(self._browse)
             self.edit.editingFinished.connect(self.editing_finished.emit)
 
         def path(self) -> str:
@@ -408,8 +350,7 @@ if GUI_AVAILABLE:
         def set_loaded_dataset_catalog(
             self, entries: tuple[LoadedDatasetEntry, ...]
         ) -> None:
-            if self.loaded_button is not None:
-                self.loaded_button.set_catalog(entries)
+            self.button.set_catalog(entries)
 
         @Slot(str)
         def _use_loaded_path(self, path: str) -> None:
@@ -619,13 +560,12 @@ if GUI_AVAILABLE:
             self._ids: tuple[str, ...] = ()
             self._required_ids: tuple[str, ...] = ()
             self._catalog: tuple[LoadedDatasetEntry, ...] = ()
-            self._loaded_buttons: dict[str, _LoadedDatasetButton] = {}
-            self.table = QTableWidget(0, 5, self)
+            self._choose_buttons: dict[str, _ChooseResponseButton] = {}
+            self.table = QTableWidget(0, 4, self)
             self.table.setHorizontalHeaderLabels(
                 [
                     "Dataset ID",
                     "Response (.grim)",
-                    "",
                     "",
                     "Model",
                 ]
@@ -646,7 +586,6 @@ if GUI_AVAILABLE:
             header.setSectionResizeMode(1, QHeaderView.ResizeMode.Stretch)
             header.setSectionResizeMode(2, QHeaderView.ResizeMode.ResizeToContents)
             header.setSectionResizeMode(3, QHeaderView.ResizeMode.ResizeToContents)
-            header.setSectionResizeMode(4, QHeaderView.ResizeMode.ResizeToContents)
             self.empty_label = QLabel(empty_text, self)
             self.empty_label.setWordWrap(True)
             self.completeness_label = QLabel(self)
@@ -763,7 +702,7 @@ if GUI_AVAILABLE:
             self._response_settings = {key: value for key, value in self._response_settings.items() if key in self._ids}
             self._model_buttons = {}
             self._required_ids = self._ids
-            self._loaded_buttons = {}
+            self._choose_buttons = {}
             self.table.blockSignals(True)
             self.table.setRowCount(len(self._ids))
             for row, dataset_id in enumerate(self._ids):
@@ -775,23 +714,20 @@ if GUI_AVAILABLE:
                 self.table.setItem(
                     row, 1, QTableWidgetItem(existing.get(dataset_id, ""))
                 )
-                loaded_button = _LoadedDatasetButton(self.table)
-                loaded_button.set_catalog(self._catalog)
-                loaded_button.path_selected.connect(
+                button = _ChooseResponseButton(self.table)
+                button.set_catalog(self._catalog)
+                button.path_selected.connect(
                     lambda path, key=dataset_id: self.set_path(key, path)
                 )
-                loaded_button.notice.connect(self.catalog_notice.emit)
-                self._loaded_buttons[dataset_id] = loaded_button
-                self.table.setCellWidget(row, 2, loaded_button)
-                button = QPushButton("Browse…", self.table)
-                button.clicked.connect(
-                    lambda _checked=False, key=dataset_id: self._browse(key)
+                button.browse_requested.connect(
+                    lambda key=dataset_id: self._browse(key)
                 )
-                self.table.setCellWidget(row, 3, button)
+                self._choose_buttons[dataset_id] = button
+                self.table.setCellWidget(row, 2, button)
                 model_button = QPushButton(self.table)
                 model_button.clicked.connect(lambda _checked=False, key=dataset_id: self._edit_response_settings(key))
                 self._model_buttons[dataset_id] = model_button
-                self.table.setCellWidget(row, 4, model_button)
+                self.table.setCellWidget(row, 3, model_button)
                 self._update_model_button(dataset_id)
             self.table.blockSignals(False)
             has_rows = bool(self._ids)
@@ -815,18 +751,8 @@ if GUI_AVAILABLE:
             self, entries: tuple[LoadedDatasetEntry, ...]
         ) -> None:
             self._catalog = tuple(entries)
-            for button in self._loaded_buttons.values():
+            for button in self._choose_buttons.values():
                 button.set_catalog(self._catalog)
-
-        def loaded_dataset_button(
-            self, dataset_id: str
-        ) -> _LoadedDatasetButton:
-            """Return the row's chooser without exposing table-column details."""
-
-            try:
-                return self._loaded_buttons[str(dataset_id)]
-            except KeyError as exc:
-                raise KeyError(f"Unknown dataset_id {dataset_id!r}.") from exc
 
         def set_path(self, dataset_id: str, path: str) -> None:
             try:
@@ -2015,9 +1941,6 @@ if GUI_AVAILABLE:
                 self._spatial_selection_changed
             )
             self.validation_qa_table.cellClicked.connect(self._qa_row_clicked)
-            self.base_picker.catalog_notice.connect(
-                self._loaded_dataset_notice
-            )
             self.point_mapping.catalog_notice.connect(
                 self._loaded_dataset_notice
             )
@@ -2460,6 +2383,8 @@ if GUI_AVAILABLE:
             catalog = _coerce_loaded_dataset_catalog(entries)
             self._loaded_dataset_catalog = catalog
             self.base_picker.set_loaded_dataset_catalog(catalog)
+            for controls in self.vehicle_feature_controls.values():
+                controls["response"].set_loaded_dataset_catalog(catalog)
             self.point_mapping.set_loaded_dataset_catalog(catalog)
             self.line_mapping.set_loaded_dataset_catalog(catalog)
 

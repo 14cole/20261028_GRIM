@@ -1192,6 +1192,50 @@ class PanelGuidance(BuildFiles):
         self.pick(panel.line_csv_picker, self.dir / "lines.csv")
         self.assertEqual(panel.line_mapping.mapping(), {"seam": str(self.dir / "seam.grim")})
 
+    def test_one_button_offers_loaded_datasets_and_files(self):
+        panel = self.panel
+        self.pick(panel.line_csv_picker, self.dir / "lines.csv")
+        panel.show_part("line", "seam")
+        page = panel.vehicle_feature_controls["line"]["response"]
+        chosen = lambda: panel.line_mapping.mapping()["seam"]
+        listed = lambda button: [action.text() for action in button.menu().actions() if action.text()]
+        fields = (
+            (panel.base_picker.button, panel.base_picker.path),
+            (page.button, chosen),
+            (panel.line_mapping._choose_buttons["seam"], chosen))
+        for picker in (panel.base_picker, page):
+            self.assertEqual(picker.findChildren(QPushButton), [picker.button])
+        for number, (button, value) in enumerate(fields):
+            with self.subTest(field=number):
+                files = [self.dir / f"{name} {number}.grim" for name in ("loaded & saved", "from disk", "again")]
+                for path in files:
+                    shutil.copy(self.dir / "seam.grim", path)
+                with mock.patch.object(QFileDialog, "getOpenFileName", return_value=(str(files[1]), "")) as dialog:
+                    # With nothing loaded there is nothing to list: a click opens the file dialog.
+                    panel.set_loaded_dataset_catalog([])
+                    button.click()
+                    self.assertEqual((dialog.call_count, value()), (1, str(files[1])))
+                    # What cannot be used stays listed, with the reason, below what can.
+                    panel.set_loaded_dataset_catalog([
+                        {"dataset_id": "1", "name": "sum", "path": ""},
+                        {"dataset_id": "2", "name": "a & b", "path": str(files[0])},
+                        {"dataset_id": "3", "name": files[1].stem, "path": str(files[1])}])
+                    self.assertEqual(listed(button), [
+                        f"a && b — loaded && saved {number}.grim", files[1].name,
+                        "sum — save unsaved derived dataset first", "Browse…"])
+                    first, _second, unsaved, _line, browse = button.menu().actions()
+                    self.assertEqual((first.isEnabled(), unsaved.isEnabled()), (True, False))
+                    first.trigger()
+                    self.assertEqual((dialog.call_count, value()), (1, str(files[0])))
+                    dialog.return_value = (str(files[2]), "")
+                    browse.trigger()
+                    self.assertEqual((dialog.call_count, value()), (2, str(files[2])))
+                    # A dialog that is closed without a file changes nothing.
+                    dialog.return_value = ("", "")
+                    browse.trigger()
+                    self.assertEqual((dialog.call_count, value()), (3, str(files[2])))
+                self.wait()
+
     def test_a_wing_is_one_part_of_the_vehicle(self):
         panel = self.panel
         self.body_and_mesh()

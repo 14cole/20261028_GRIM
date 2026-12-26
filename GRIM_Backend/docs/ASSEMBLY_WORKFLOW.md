@@ -58,7 +58,9 @@ view stays as it is while you change the vehicle. A fitted one keeps fitting.
 ## Body
 
 Choose the clean body's `.grim` file or an already loaded, saved response. Its
-frequencies and angles are the ones the vehicle gets.
+frequencies and angles are the ones the vehicle gets. **Choose…** lists the loaded
+datasets, with **Browse…** for a file below them. With nothing loaded it opens the
+file dialog at once.
 
 | Input | What happens |
 | --- | --- |
