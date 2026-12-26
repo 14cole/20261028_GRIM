@@ -158,7 +158,7 @@ class PoSolver(BuildFiles):
             enter_samples(page.axes["frequencies_ghz"], text)
             self.refused(wanted)
         self.assertEqual(page.output.path(), str(self.dir / "box_po.grim"))
-        enter_samples(page.axes["frequencies_ghz"], "3, 6")
+        enter_samples(page.axes["frequencies_ghz"], "1, 6")
         enter_samples(page.axes["azimuths_deg"], "0:360:30")
         said = []
         page.status_changed.connect(said.append)
@@ -174,18 +174,19 @@ class PoSolver(BuildFiles):
         self.assertTrue(page.result_side.isVisible() and page.canvas.isVisible())
         self.assertEqual(page.result, str(self.dir / "box_po.grim"))
         self.assertIn("box.stl, bare metal, all bounces", page.runs.current().about())
-        self.assertIn("The azimuth steps of 30\u00b0 are too coarse", " ".join(page.runs.current().checks()))
+        (check,) = page.runs.current().checks()             # wide azimuth steps are the user's choice
+        self.assertIn("only 3.3 wavelengths long at 1 GHz", check)
         # No text explains the plot. The list has a sign, and tells it all when the pointer rests on the run.
         row = [page.runs.table.item(0, column) for column in range(page.runs.table.columnCount())]
         self.assertFalse(row[-1].icon().isNull())
-        for text in ("box_po.grim", "The azimuth steps of 30", "bare metal, all bounces"):
+        for text in ("box_po.grim", "only 3.3 wavelengths long", "bare metal, all bounces"):
             self.assertTrue(all(text in item.toolTip() for item in row), text)
         self.assertNotIn("dB higher", row[0].toolTip())         # true of every run, so it stands in the guide
         payload = load(page.result)
         stored = 10.0 * np.log10(payload["rcs_power"])      # azimuth, elevation, frequency, VV HH VH
         plot = page.plot
         choice = plot.at["frequencies"][1]
-        self.assertEqual([choice.itemText(k) for k in range(choice.count())], ["3 GHz", "6 GHz"])
+        self.assertEqual([choice.itemText(k) for k in range(choice.count())], ["1 GHz", "6 GHz"])
         self.assertFalse(plot.at["elevations"][1].isVisible())
         choice.setCurrentIndex(1)
         samples, levels = curves(plot)
@@ -194,7 +195,7 @@ class PoSolver(BuildFiles):
         plot.along.setCurrentIndex(plot.along.findText("Frequency"))
         plot.at["azimuths"][1].setCurrentIndex(3)
         samples, levels = curves(plot)
-        np.testing.assert_allclose(samples, [3.0, 6.0])
+        np.testing.assert_allclose(samples, [1.0, 6.0])
         np.testing.assert_allclose(levels, stored[3, 0, :, :2], atol=1e-3)
         # The pointer reads the look next to it.
         axes = plot.figure.axes[0]
@@ -307,6 +308,15 @@ class PoSolver(BuildFiles):
         self.assertTrue(50 < len(drawn) < 3500)
         for end in seen((10, 80), (0,))[:, :2]:
             self.assertLess(np.linalg.norm(drawn - end, axis=1).min(), 1e-6)
+        # Looks that are close together share one, and those that stand alone have theirs.
+        for azimuths, count in (("0, 0.5, 90, 180, 270", 4), ("0, 0.2, 0.4, 0.6, 0.8, 1, 45, 90, 135, 180", 5)):
+            enter_samples(page.axes["azimuths_deg"], azimuths)
+            drawn = np.concatenate(self.dots())
+            self.assertEqual(len(drawn), count)
+            for look in seen([float(each) for each in azimuths.split(", ")], (0,))[:, :2]:
+                self.assertLess(np.linalg.norm(drawn - look, axis=1).min(), 5.0)
+            sizes = [part.get_sizes() for part in canvas._parts if isinstance(part, scene._Looks)]
+            self.assertGreater(np.sqrt(np.min(sizes) * 4.0 / np.pi), 5.0)
         # While the entries cannot be read there are none, and none beside the rays of one look.
         enter_samples(page.axes["azimuths_deg"], "nose")
         self.assertEqual(self.dots(), [])
@@ -461,15 +471,30 @@ class PoSolver(BuildFiles):
         self.assertEqual((page.materials.materials(), page.area_hint.text()), (shown, ""))
         self.solve()
 
+    def test_files_that_can_only_be_moved_are_refused(self):
+        dropped = QMimeData()
+        dropped.setUrls([QUrl.fromLocalFile(str(self.dir / "box.stl"))])
+        for actions, taken in ((Qt.MoveAction, False), (Qt.CopyAction, True)):
+            entered = QDragEnterEvent(QPoint(9, 9), actions, dropped, Qt.LeftButton, Qt.NoModifier)
+            self.page.dragEnterEvent(entered)
+            self.assertEqual(entered.isAccepted(), taken)
+
     def drop(self, *files):
-        """Drop these files on the tab; whether it takes them."""
+        """Drop these files on the tab, with Shift held; whether it takes them.
+
+        Explorer proposes to move them then, and would remove its own if that were accepted.
+        """
         dropped = QMimeData()
         dropped.setUrls([QUrl.fromLocalFile(str(file)) for file in files])
-        entered = QDragEnterEvent(QPoint(9, 9), Qt.CopyAction, dropped, Qt.LeftButton, Qt.NoModifier)
+        event = Qt.CopyAction | Qt.MoveAction, dropped, Qt.LeftButton, Qt.ShiftModifier
+        entered = QDragEnterEvent(QPoint(9, 9), *event)
+        self.assertEqual(entered.proposedAction(), Qt.MoveAction)
         entered.ignore()
         self.page.dragEnterEvent(entered)
         if entered.isAccepted():
-            self.page.dropEvent(QDropEvent(QPointF(9, 9), Qt.CopyAction, dropped, Qt.LeftButton, Qt.NoModifier))
+            done = QDropEvent(QPointF(9, 9), *event)
+            self.page.dropEvent(done)
+            self.assertEqual((entered.dropAction(), done.dropAction()), (Qt.CopyAction, Qt.CopyAction))
             self.look()
         return entered.isAccepted()
 
@@ -1171,7 +1196,7 @@ class PoSolver(BuildFiles):
         mesh = np.concatenate([np.stack(corners, axis=2).reshape(-1, 3, 3) for corners in ((a, b, c), (a, c, d))])
         block = (mesh[:, :, 1].mean(axis=1) > 0.0).astype(int)
         shown = np.concatenate([part for part, _closed in po.for_the_view(mesh, block, 2, 3000)])
-        self.assertTrue(1000 < len(shown) < 3300, len(shown))
+        self.assertTrue(1000 < len(shown) <= 3000, len(shown))
         self.assertEqual([part[:, :, 1].mean() > 0.0 for part, _closed in po.for_the_view(mesh, block, 2, 3000)],
                          [False, True])
         area = lambda triangles: 0.5 * np.linalg.norm(np.cross(
@@ -1192,6 +1217,15 @@ class PoSolver(BuildFiles):
         self.assertLess(np.linalg.norm(split - split[:, [1, 2, 0]], axis=2).max(), 0.2)
         self.assertAlmostEqual(area(split), area(plate), places=9)
         self.assertAlmostEqual(area(parts[3][0]), area(plate[3:4]), places=9)
+
+    def test_a_body_with_many_small_parts_is_shown(self):
+        """Each of them needs more triangles than its share, and the view takes no more than it says."""
+        place = np.stack(np.meshgrid(*3 * [np.arange(12.0)], indexing="ij"), axis=-1).reshape(-1, 1, 1, 3)
+        mesh = (box((0.5, 0.5, 0.02)) + place).reshape(-1, 3, 3)
+        (shown, closed), = po.for_the_view(mesh, np.zeros(len(mesh), int), 1, 4000)
+        self.assertTrue(1000 < len(shown) <= 4000, len(shown))
+        self.assertEqual(len(closed), len(shown))
+        np.testing.assert_allclose([shown.min(), shown.max()], [-0.25, 11.25], atol=0.5)
 
     def plate(self, halvings):
         """A closed thin plate, both sides cut like a cake about other middles; the blocks top and rest."""
@@ -1219,7 +1253,7 @@ class PoSolver(BuildFiles):
         turned[:] = turned[:, ::-1]
         for drawn in (mesh, turned):
             (top, closed), (rest, _closed) = po.for_the_view(drawn, block, 2, 2000)
-            self.assertLess(len(top) + len(rest), 2300)
+            self.assertLessEqual(len(top) + len(rest), 2000)
             self.assertAlmostEqual(area(top), 1.0, delta=0.05)
             self.assertAlmostEqual(area(rest), 1.0, delta=0.1)
             self.assertGreater(closed.mean(), 0.95)

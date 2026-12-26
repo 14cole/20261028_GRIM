@@ -1380,7 +1380,6 @@ that the mesh contains.
 
 A body that is `D` wide from above, at elevation `el`, has no lobe over azimuth narrower than
 `wavelength / (2*D*cos(el))` radians, and steps up to that hold the whole pattern of its field.
-`estimate_advice.py` advises the largest round step within it, at the highest frequency.
 Averages over 40 to 90 degrees of a box, two cone-cylinders and a winged body, 30 to 71
 wavelengths wide, were compared with those of steps four times finer than the lobe, from
 every first look:
@@ -1391,15 +1390,15 @@ every first look:
 | 1.5 | 4.5 dB |
 | 2 | 17 dB, where the looks miss the flash of a flat side |
 
-A sweep of eight or more azimuths with steps above 1.5 lobes is therefore named among the
-warnings. The run time is that of a few looks around the mesh, tried with 1 and 17
-frequencies on all the processors that the estimate gets, half of them at elevation 0 and half
-at 20, in bare metal and coated all over. Runs of a second or more on a winged body, with 1 to
+With steps of one lobe the average is right, but the highest level of a cut can lie between
+two looks: it read up to 4 dB low, and up to 1 dB with half the step. The steps are the user's
+choice: nothing checks them.
+
+The run time that `estimate_advice.py` tells is that of a few looks around the mesh, tried
+with 1 and 17 frequencies on all the processors that the estimate gets, half of them at
+elevation 0 and half at 20, in bare metal and coated all over. Runs of a second or more on a winged body, with 1 to
 60 frequencies at one or both of these elevations, took 0.7 to 1.4 times as long as told, and
 with 200 frequencies at elevation 20 about twice as long.
-
-With steps of one lobe the average is right, but the highest level of a cut can lie between
-two looks: it read up to 4 dB low, and up to 1 dB with half the step.
 
 ### Conversion and historical compatibility
 

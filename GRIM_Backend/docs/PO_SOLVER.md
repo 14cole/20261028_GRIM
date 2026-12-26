@@ -59,10 +59,9 @@ it under a new name, and the tab says so.
 The plot shows the levels in dBsm along azimuth, elevation or frequency. Rest the pointer on it to
 read them. An arrow at the shape above then shows from where the radar looks. The ring around the
 shape shows the azimuths, and the dots the looks that are entered. Those behind the shape are
-fainter. Where they would run into each other, only every second one is drawn, or fewer. Click in
-the plot to follow the rays of that look with **Show bounces** (see [Bounces](#bounces)). The dots
-are gone meanwhile. Drag the line between plot and shape to give one of them more
-room.
+fainter. Looks whose dots would run into each other share one. Click in the plot to follow the
+rays of that look with **Show bounces** (see [Bounces](#bounces)). The dots are gone meanwhile.
+Drag the line between plot and shape to give one of them more room.
 
 The shape is the mesh of the entries. When you mark a run of another mesh, press **Use these
 settings** to see its shape.
@@ -201,28 +200,10 @@ Following the bounces takes most of it. Wings that are drawn as long thin triang
 tip take 5 to 16 times as long as the same skin in short triangles. While a run goes on, the time
 for a new mesh is told only after it.
 
-### How fine the azimuth steps must be
-
-The wider the body and the higher the frequency, the narrower are its peaks over azimuth: at 3 GHz,
-a body 6 m across has peaks 0.48° wide. Steps of 1° can jump over them. The width in degrees is
-about 8.6 / (width in meters × frequency in GHz).
-
-A few single looks need no step. It matters for the highest peak, and for averages over angle,
-because a few narrow peaks often hold most of the average. In steps that are too coarse, a peak falls
-between two looks and is missing from the average, or one look lands on it and counts for the whole
-step, as if the peak were that wide. A rocket 119 in long at 3 GHz has peaks about 1° wide, and its true
-average over all azimuths is -2.9 dBsm:
-
-| Azimuth steps | Average, depending on where the looks fall |
-| --- | --- |
-| 1° or finer | -3.0 to -2.9 dBsm |
-| 2° | -5.9 to -1.1 dBsm |
-| 5° | -7.3 to +1.9 dBsm |
-| 10° | -8.6 to +4.4 dBsm |
-
-With steps of more than about one and a half times the width of the peaks, the list of runs shows a
-warning sign, and the run says which steps would do. With those, averages are right. The highest
-peak can still read up to 4 dB low, when it lies between two looks. Half the step brings that to 1 dB.
+The tab does not check the azimuth steps. A body has peaks as narrow as about
+8.6 / (width in meters × frequency in GHz) degrees, where the width is the longest distance across it
+seen from above. Wider steps can miss peaks, and averages over azimuth can then read several dB too
+high or too low.
 
 ## Bounces
 

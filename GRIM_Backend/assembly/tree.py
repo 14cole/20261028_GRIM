@@ -40,6 +40,7 @@ from GRIM_Backend.datasets.cross_pol import (
 )
 from GRIM_Backend.io.loaders import is_supported_path
 from GRIM_Backend.assembly.model import MESH_ESTIMATE_KEY, combined_mesh_estimate
+from GRIM_Backend.assembly.vehicle_ui import copy_dropped
 
 # MIME sent FROM the Datasets table TO the tree (single loaded dataset)
 MIME_DATASET = "application/x-grim-dataset"
@@ -1920,15 +1921,19 @@ class AssemblyTree(QTreeWidget):
 
     def dragEnterEvent(self, event) -> None:
         mime = event.mimeData()
-        if mime.hasFormat(MIME_DATASET) or mime.hasFormat(MIME_BRANCH) or mime.hasUrls():
+        if mime.hasFormat(MIME_DATASET) or mime.hasFormat(MIME_BRANCH):
             event.acceptProposedAction()
+        elif mime.hasUrls():
+            copy_dropped(event)
         else:
             super().dragEnterEvent(event)
 
     def dragMoveEvent(self, event) -> None:
         mime = event.mimeData()
-        if mime.hasFormat(MIME_DATASET) or mime.hasFormat(MIME_BRANCH) or mime.hasUrls():
+        if mime.hasFormat(MIME_DATASET) or mime.hasFormat(MIME_BRANCH):
             event.acceptProposedAction()
+        elif mime.hasUrls():
+            copy_dropped(event)
         else:
             super().dragMoveEvent(event)
 
@@ -2005,7 +2010,7 @@ class AssemblyTree(QTreeWidget):
                     _attach(self, leaf, target)
             if supported_paths:
                 self.files_to_load.emit(supported_paths)
-                event.acceptProposedAction()
+                copy_dropped(event)
                 return
 
         super().dropEvent(event)

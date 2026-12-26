@@ -36,8 +36,10 @@ def _decibels(power):
         return float(10*np.log10(power))
 
 
-def _number(value, pattern):
-    return "–" if np.isnan(value) else "none" if np.isinf(value) else pattern.format(value + 0.)
+def _number(value, decimals, sign=""):
+    if not np.isfinite(value):
+        return "–" if np.isnan(value) else "none"
+    return f"{round(value, decimals) + 0.:{sign}.{decimals}f}"          # + 0. for no "-0"
 
 
 class InterferencePage(QWidget):
@@ -123,13 +125,13 @@ class InterferencePage(QWidget):
         whole = rows[0]["field"]
         for index, row in enumerate(rows):
             field, texts = row["field"], [row["label"]]
-            texts.append(_number(_decibels(4*np.pi*abs(field)**2), "{:.1f}"))
+            texts.append(_number(_decibels(4*np.pi*abs(field)**2), 1))
             if index:
                 rest = whole - field
                 turned = np.degrees(np.angle(field*np.conj(rest))) if field and rest else np.nan
                 change = _decibels(abs(rest)**2) - _decibels(abs(whole)**2) if whole else np.nan
-                texts += [_number(turned, "{:.0f}"), "none left" if np.isneginf(change) else
-                          "0.0" if abs(change) < .05 else _number(change, "{:+.1f}")]
+                texts += [_number(turned, 0), "none left" if np.isneginf(change) else
+                          "0.0" if abs(change) < .05 else _number(change, 1, "+")]
             else:
                 texts += ["", ""]
             for column, text in enumerate(texts):

@@ -200,6 +200,11 @@ def _covered(built, azimuths):
     return ~hole[np.searchsorted(looks, wanted, side="right") - 1] | np.isin(wanted, looks)
 
 
+def _nearest(azimuths, azimuth):
+    """The one of these azimuths that is nearest to this one, the short way round."""
+    return float(azimuths[np.argmin(np.abs((azimuths - azimuth + 180.) % 360. - 180.))])
+
+
 def _angle_weights(azimuths):
     """How much of the turn each stored azimuth stands for: half the gap on either side.
 
@@ -696,6 +701,9 @@ class ResponseComparison(QWidget):
 
     def _update(self, new_cut=False):
         self._collect(new_cut)
+        if self._angle is not None and "axes" in (self._last_result or {}):
+            azimuths = self._last_result["axes"][0]             # a new body can have others
+            self._angle = _nearest(azimuths, self._angle) if _covered(azimuths, [self._angle])[0] else None
         self.show_difference.setEnabled(any(
             row["key"] == BODY and np.any(np.isfinite(row["db"])) for row in self._rows))
         self._fill_table()
@@ -787,8 +795,7 @@ class ResponseComparison(QWidget):
         """Take the stored angle next to this one."""
         if self._last_result is None or "axes" not in self._last_result:
             return
-        azimuths = self._last_result["axes"][0]
-        self._angle = float(azimuths[np.argmin(np.abs(azimuths - azimuth))])
+        self._angle = _nearest(self._last_result["axes"][0], azimuth)
         self._draw()
         self._tell_parts()
 

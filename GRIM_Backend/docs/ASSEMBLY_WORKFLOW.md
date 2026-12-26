@@ -61,14 +61,14 @@ stays as it is while you change the vehicle. A fitted one keeps fitting.
 
 | File | What it becomes |
 | --- | --- |
-| `.grim` | The response of the part it is dropped on in the parts list, or of the part with the same name as the file. Any other becomes the response of the selected point or line part, or else the body. |
+| `.grim` | The response of the part it is dropped on in the parts list, or of the part with the same name as the file. Any other becomes the response of the selected point or line part, or else the body. A result of the PO Solver is always the body. |
 | Mesh (`.stl`, `.facet`, `.exo`, `.e` …) | The body's surface mesh |
 | CSV | Points or lines, by its column names |
 | `.geo` | A wing or fin, with one section per file |
 | `.assembly.json` | The vehicle that is open; files dropped with it are left out |
 
 As long as there is no body, a 3-D response becomes the body. GRIM asks before another
-body, or other points or lines, replace the ones you have.
+body, or other points or lines, replace the ones you have. Your files stay where they are.
 
 ## Body
 

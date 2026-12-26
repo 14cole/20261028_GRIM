@@ -858,11 +858,15 @@ class SectionExpansion:
         return self._in_mesh
 
     def surfaces_cad_m(self):
-        """Triangles of every station's drawn outline, for display, in CAD meters."""
+        """Triangles of every station's drawn outline, for display, in CAD meters.
+
+        Their outside is out, whichever way the outline is drawn.
+        """
 
         from ghost_backend.geometry.frames import CAD2AXIS
+        from ghost_backend.geometry.orientation import outside, welded
 
-        triangles = [np.empty((0, 3, 3))]
+        triangles, middle = [np.empty((0, 3, 3))], [np.empty((0, 3))]
         for _label, geometry, segment, normals in self.stations:
             outline = self.outlines()[geometry]
             span = segment[1] - segment[0]
@@ -873,7 +877,24 @@ class SectionExpansion:
             )
             triangles += [np.stack((root[:, 0], tip[:, 0], tip[:, 1]), axis=1),
                           np.stack((root[:, 0], tip[:, 1], root[:, 1]), axis=1)]
-        return np.concatenate(triangles) @ CAD2AXIS
+            length = np.linalg.norm(root[:, 1] - root[:, 0], axis=1)
+            middle.append(np.tile(
+                length @ root.mean(axis=1) / max(length.sum(), 1e-300), (2 * len(root), 1)))
+        triangles, middle = np.concatenate(triangles), np.concatenate(middle)
+        if len(triangles):
+            corner = welded(triangles, np.ptp(triangles.reshape(-1, 3), axis=0).max())
+            drawn = (corner != corner[:, [1, 2, 0]]).all(axis=1)
+            triangles, middle, corner = triangles[drawn], middle[drawn], corner[drawn]
+            try:
+                turn, part, *_rest = outside(triangles, corner)
+            except ValueError:                  # its outside is unclear
+                return triangles @ CAD2AXIS
+            # A skin without ends does not close, but its outside faces away from the middle.
+            out = np.einsum("ij,ij->i", triangles[:, 0] - middle, np.cross(
+                triangles[:, 1] - triangles[:, 0], triangles[:, 2] - triangles[:, 0]))
+            turn = turn ^ (np.bincount(part, np.where(turn, -out, out)) < 0.0)[part]
+            triangles[turn] = triangles[turn][:, ::-1]
+        return triangles @ CAD2AXIS
 
 
 def _corner_field(corner, directions, frequency, occluder):
