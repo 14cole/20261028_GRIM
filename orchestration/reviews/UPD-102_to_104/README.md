@@ -66,4 +66,4 @@ The note about Plotting stands beside the entries, not under the plots, and is w
 ## Not a fault of these updates
 
 - An Exodus mesh with one triangle shell over half of a quad side has a hole there. It is the same on `main`, and the tab says that the mesh has holes.
-- Some number boxes of Plotting don't take a decimal comma, or read a point as a separator on a German Windows ([german_boxes.py](german_boxes.py)). It is the same on `main`. The Plotting session hears of it with its next review.
+- On a system with a decimal comma, such as a German Windows, the phase offset, the delay and the coordinate of Plotting's IQ page show 2.5 and become 25 when you press Enter. Most other boxes of Plotting take a point, but drop a typed comma, so 2,5 becomes 25 there ([german_plotting.py](german_plotting.py), [german_boxes.py](german_boxes.py)). It is the same on `main`. The Plotting session knows.
