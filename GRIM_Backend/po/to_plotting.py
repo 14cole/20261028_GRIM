@@ -25,7 +25,8 @@ class PlottingHandover(QObject):
         self._timer.timeout.connect(self._go_on)
 
     def show(self, shown):
-        """``shown`` holds the "files", and the "cut": what it runs "along" and its samples."""
+        """``shown`` holds the "files", and the "cut": what it runs "along" and its samples. A "note"
+        is told once it is plotted."""
         window = self._window
         window._show_plot_workspace("plotting")
         rows = self._rows()
@@ -86,3 +87,5 @@ class PlottingHandover(QObject):
         table.scrollTo(table.model().index(rows[0], 0))
         table.viewport().update()
         getattr(window, _PLOTS[cut["along"]])()
+        if self._shown.get("note"):
+            window.status.showMessage(self._shown["note"])

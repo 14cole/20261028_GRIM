@@ -163,9 +163,12 @@ class InterferenceInspector(QWidget):
         for combo, value in ((self.frequency, frequency), (self.azimuth, azimuth), (self.elevation, elevation)):
             combo.clear()
             combo.addItem(f"{value:g}", value)
+        # The look before is not told in it: that one may not hold this polarization.
+        blocked = self.polarization.blockSignals(True)
         if self.polarization.findText(polarization) < 0:
             self.polarization.addItem(polarization)
         self.polarization.setCurrentText(polarization)
+        self.polarization.blockSignals(blocked)
         self._evaluate()
 
     def _launch(self, service, plan, sample, receiver):

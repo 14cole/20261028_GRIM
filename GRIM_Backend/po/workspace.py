@@ -34,10 +34,10 @@ from GRIM_Backend.po.entries import (
 )
 from GRIM_Backend.po.plot import ResultPlot
 from GRIM_Backend.po.runs import (
-    AXES, DONE, FAILED, RUNNING, STOPPING, WAITING, Run, RunList, is_result,
+    AXES, DONE, FAILED, RUNNING, STOPPING, WAITING, Run, RunList, files_of, is_result,
 )
 from GRIM_Backend.po.scene import LookScene
-from GRIM_Backend.po.surveys import Survey, native_path
+from GRIM_Backend.po.surveys import Survey, last_saved, native_path
 from GRIM_Backend.ui.no_wheel import NoWheelComboBox
 from GRIM_Backend.ui.palette import APPLICATION_PALETTES, DEFAULT_APPLICATION_PALETTE
 
@@ -141,7 +141,7 @@ class PoSolverWorkspace(QWidget):
     """Mesh, materials and looks on the left; the shape and the result on the right."""
 
     status_changed = Signal(str)
-    show_in_plotting = Signal(object)       # {"files", "cut"}
+    show_in_plotting = Signal(object)       # {"files", "cut", "note"}
     use_in_assembly = Signal(object)        # {"response", "mesh", "units", "flip_normals"}
 
     def __init__(self, parent=None, settings=None):
@@ -155,10 +155,10 @@ class PoSolverWorkspace(QWidget):
         self._survey = self._area_survey = self._ray_survey = self._drawn = self._drawn_rays = None
         self._looked_at = ""                    # the mesh whose blocks can be hidden in the view
         self._thread = self._worker = self._running = None      # of the run that goes on
-        # The material lines shown when Solve was pressed, until the mesh is read.
+        # The material lines and the files when Solve was pressed, until the mesh is read.
         self._waiting = None
         self._agreed = {}                       # the coatings that were chosen, {line: file}
-        self._may_replace = None
+        self._may_replace = None                # the file that was agreed to, as it was then
         self._dark = bool(APPLICATION_PALETTES[DEFAULT_APPLICATION_PALETTE]["is_dark"])
         splitter = _Splitter(Qt.Orientation.Horizontal, self)
         splitter.setChildrenCollapsible(False)
@@ -338,13 +338,11 @@ class PoSolverWorkspace(QWidget):
         self.plotting_button = QPushButton("Show in Plotting", page)
         self.plotting_button.setToolTip(
             "Load what is plotted here into the datasets, and plot the same cut there.")
-        self.plotting_button.clicked.connect(lambda: self.show_in_plotting.emit(
-            {"files": [run.path for run in self.runs.plotted()], "cut": self.plot.cut()}))
+        self.plotting_button.clicked.connect(self._show_in_plotting)
         self.assembly_button = QPushButton("Use as the body in Assembly", page)
         self.assembly_button.setToolTip(
             "Assembly takes the marked run as the body's response, and the mesh as its surface.")
-        self.assembly_button.clicked.connect(
-            lambda: self.use_in_assembly.emit(self._body_of(self.runs.current())))
+        self.assembly_button.clicked.connect(self._use_in_assembly)
         row.addWidget(self.plotting_button)
         row.addWidget(self.assembly_button)
         column.addLayout(row)
@@ -384,6 +382,7 @@ class PoSolverWorkspace(QWidget):
     def showEvent(self, event):
         super().showEvent(event)
         self._look_at_files()
+        self._look_at_results()
 
     def hideEvent(self, event):
         super().hideEvent(event)
@@ -393,6 +392,7 @@ class PoSolverWorkspace(QWidget):
         # Back from the CAD program, where a mesh may have been exported again.
         if event.type() == QEvent.Type.WindowActivate:
             self._look_at_files()
+            self._look_at_results()
         return super().event(event)
 
     def closeEvent(self, event):
@@ -463,9 +463,9 @@ class PoSolverWorkspace(QWidget):
         self._draw_shape()
         self._follow_rays()
         if self._waiting is not None and not self._reading():
-            shown, self._waiting = self._waiting, None
+            waiting, self._waiting = self._waiting, None
             self._show_reading(False)
-            self._solve(shown)
+            self._solve(*waiting)
 
     def _reading(self):
         """Whether the mesh is still read, so that its blocks are not known yet."""
@@ -861,7 +861,7 @@ class PoSolverWorkspace(QWidget):
     def solve(self):
         """Check the entries and solve in the background, after the runs that wait."""
         if self._waiting is not None:           # the button cancels, as long as the mesh is read
-            self._waiting = None
+            self._waiting = self._may_replace = None
             self._show_reading(False)
             self.status_changed.emit("Canceled. No file was changed.")
         else:
@@ -871,10 +871,11 @@ class PoSolverWorkspace(QWidget):
         self._entries.setEnabled(not reading)
         self.solve_button.setText("Cancel" if reading else "Solve")
 
-    def _solve(self, shown):
+    def _solve(self, shown, files=None):
         """Solve, if the lines of the materials are still those that were ``shown``.
 
-        While the mesh is read the run waits, with its entries locked.
+        While the mesh is read the run waits, with its entries locked. ``files`` are those of the
+        settings as they were when Solve was pressed.
         """
         self._look_at_files()
         reading = self._reading()
@@ -897,14 +898,15 @@ class PoSolverWorkspace(QWidget):
         if str(output).lower() in {path.lower() for path in self.output.taken()}:
             self._tell_error(f"A run in the list will write {output.name}. Enter another name.")
             return
-        if output.exists() and output != self._may_replace:
+        files, there = files_of(settings) if files is None else files, last_saved([str(output)])
+        if there and there != self._may_replace:
             if QMessageBox.question(
                     self, "Replace the file?", f"{output.name} exists already. Replace it?",
             ) != QMessageBox.StandardButton.Yes:
                 return
-            self._may_replace = output
+            self._may_replace = there
         if reading:
-            self._waiting = shown
+            self._waiting = shown, files
             self._show_reading(True)
             self.status_changed.emit("Reading the mesh\u2026")
             self._look.start()
@@ -912,7 +914,7 @@ class PoSolverWorkspace(QWidget):
         self._may_replace = None
         self.mesh.remember(settings["units"])
         self._remember()
-        run = Run(output, self.entries(), settings)
+        run = Run(output, self.entries(), settings, files, there)
         self.runs.add(run)
         self.runs.select(run)
         self.output.next()                      # the next run gets a file of its own
@@ -942,9 +944,15 @@ class PoSolverWorkspace(QWidget):
             self._survey.hold()
         settings = run.settings
 
+        def may_write(path):
+            """Whether the result may be saved there: over no file that is new, nor that of another run."""
+            if path.lower() == run.path.lower():
+                return run.may_be_saved()
+            return path.lower() not in {each.lower() for each in self.output.taken()}
+
         def operation(cancel_check, progress_callback):
             return load_ghost_module("ghost_backend.assembly.mesh_estimate").estimate_body_from_mesh(
-                **settings, cancel_check=cancel_check, progress_callback=progress_callback)
+                **settings, may_write=may_write, cancel_check=cancel_check, progress_callback=progress_callback)
 
         thread, worker = QThread(self), _OperationWorker(operation, cooperative=True)
         worker.moveToThread(thread)
@@ -978,6 +986,8 @@ class PoSolverWorkspace(QWidget):
         run.path, run.said = str(result["output"]), ""
         if result["saved_elsewhere"]:
             self._tell_error(f"{result['saved_elsewhere']} The result was saved as {run.path}.")
+            if native_path(self.output.path()).lower() == run.path.lower():
+                self.output.next()              # it was free when it was proposed
         try:
             run.read()
         except ValueError as exc:
@@ -1057,7 +1067,55 @@ class PoSolverWorkspace(QWidget):
         run = self.runs.current()
         return run.path if run is not None and run.state == DONE else ""
 
+    def _look_at_results(self, wanted=None):
+        """Read the results again that another program has replaced, and say so.
+
+        Of the ``wanted`` runs it is also said when a result is gone. Returns whether all of them are
+        as they were.
+        """
+        writing = {path.lower() for path in self.output.taken()}
+        runs = [run for run in self.runs.runs if run.state == DONE and run.path.lower() not in writing]
+        replaced, said = [], []
+        for run in runs if wanted is None else wanted:
+            there = last_saved([run.path])
+            if run.is_as_read() or (wanted is None and there == run.seen):
+                continue
+            name, run.seen = Path(run.path).name, there
+            if not there:
+                said += [f"{name} is not there any more."] if wanted is not None else []
+                continue
+            try:
+                run.read()
+            except ValueError as exc:
+                said.append(f"{name} has changed. {exc}")
+                continue
+            replaced.append(name)
+            self.runs.refresh(run)
+        if replaced:
+            said.insert(0, f"{' and '.join(replaced)} {'has' if len(replaced) == 1 else 'have'} changed. The list "
+                        "and the plot show what the file holds now.")
+            self.plot.show_runs(self.runs.plotted())
+        if said:
+            self._tell_error(" ".join(said))
+        return wanted is None or all(run.is_as_read() for run in wanted) and not replaced
+
+    def _show_in_plotting(self):
+        """Hand over what is plotted, if the files still hold it."""
+        if not self._look_at_results(self.runs.plotted()):
+            return
+        runs, cut, note = self.plot.for_plotting()
+        self.error.hide()
+        if note:                                # Plotting tells it as well, but only until its next message
+            self._tell_error(note)
+        self.show_in_plotting.emit({"files": [run.path for run in runs], "cut": cut, "note": note})
+
+    def _use_in_assembly(self):
+        run = self.runs.current()
+        if self._look_at_results([run]):
+            self.use_in_assembly.emit(self._body_of(run))
+
     def _plot_runs(self):
+        self._look_at_results()
         plotted = self.runs.plotted()
         self.plot.show_runs(plotted)
         self.plotting_button.setEnabled(bool(plotted))

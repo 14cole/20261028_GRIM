@@ -46,39 +46,45 @@ def is_result(path):
         return False
 
 
+def files_of(settings):
+    """The mesh and the coatings of these settings, as they are saved now."""
+    files = [settings.get("mesh"), settings.get("coated_area"), settings.get("coating"),
+             *(settings.get("block_coatings") or {}).values()]
+    return last_saved(dict.fromkeys(file for file in files if file))
+
+
 class Run:
     """One run: what it solves, how far it is, and its result once it is done.
 
     ``entries`` are those of the tab when it was added, ``settings`` what the solver gets. A result
-    that was opened has neither, but a ``record`` of both.
+    that was opened has neither, but a ``record`` of both. ``files`` and ``replaces`` are the
+    ``files_of`` the settings and the file at the path when Solve was pressed.
     """
 
-    def __init__(self, path, entries=None, settings=None):
+    def __init__(self, path, entries=None, settings=None, files=None, replaces=None):
         self.path, self.entries, self.settings = native_path(path), entries, settings
         self.state, self.said, self.percent, self.started = WAITING, "", 0, 0.0
         self.record, self.axes, self.samples, self.levels, self._counted = {}, {}, {}, {}, ""
         self.plotted, self.slot = False, None   # the slot stands for a color
-        self._saved, self._replaced = last_saved(self._files()), last_saved([self.path])
-
-    def _files(self):
-        """The mesh and the coatings, which must not change while the run waits."""
-        found = self.settings or {}
-        files = [found.get("mesh"), found.get("coated_area"), found.get("coating"),
-                 *(found.get("block_coatings") or {}).values()]
-        return list(dict.fromkeys(file for file in files if file))
+        self._saved = files_of(settings or {}) if files is None else files
+        self._replaces = last_saved([self.path]) if replaces is None else replaces
+        self._read, self.seen = [], []          # the file of the result as it was read, and last looked at
 
     def changed_files(self):
-        """The names of the mesh and the coatings that are not as they were when the run was added."""
-        changed = {*self._saved} ^ {*last_saved(self._files())}
+        """The names of the mesh and the coatings that are not as they were when Solve was pressed."""
+        changed = {*self._saved} ^ {*files_of(self.settings or {})}
         return sorted({Path(file).name for file, *_rest in changed})
+
+    def may_be_saved(self):
+        """Whether no one else has saved a file at the path since Solve was pressed."""
+        return not {*last_saved([self.path])} - {*self._replaces}
 
     def changed_file(self):
         """The name of a file that keeps the run from being solved as it was added, or an empty text.
 
         That can be the output too: someone else may have saved a file there since.
         """
-        output = {*last_saved([self.path])} - {*self._replaced}
-        return next(iter(self.changed_files() + [Path(self.path).name] * len(output)), "")
+        return next(iter(self.changed_files() + [Path(self.path).name] * (not self.may_be_saved())), "")
 
     def solves(self, settings):
         """Whether it waits or goes on with these settings, whatever the name of the result."""
@@ -95,11 +101,15 @@ class Run:
 
     def read(self):
         """Take the result from its file; ValueError when that cannot be read."""
-        self.record, self.axes = result_record(self.path)
+        self.seen = last_saved([self.path])
+        record, axes = result_record(self.path)
         try:
             grid = RcsGrid.load(self.path)
         except Exception as exc:
             raise ValueError(f"{Path(self.path).name} cannot be read. {exc}") from exc
+        if self._read:                          # another result: what is entered here does not belong to it
+            self.entries = self.settings = None
+        self.record, self.axes, self._read = record, axes, self.seen
         self.samples = {axis: np.asarray(getattr(grid, axis), float) for _key, axis, *_ in AXES}
         with np.errstate(divide="ignore", invalid="ignore"):
             levels = 10.0 * np.log10(np.asarray(grid.rcs_power, float))
@@ -107,6 +117,10 @@ class Run:
         # The list tells it at each refresh, and the module takes a moment to load.
         self._counted = load_ghost_module("ghost_backend.assembly.mesh_estimate").what_is_counted(self.record)
         self.state, self.percent = DONE, 100
+
+    def is_as_read(self):
+        """Whether the file of a finished run still holds what was read from it."""
+        return self._read == last_saved([self.path])
 
     def about(self):
         """What a finished run was solved with."""
