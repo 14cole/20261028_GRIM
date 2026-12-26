@@ -1,0 +1,83 @@
+diff --git a/GRIM_Backend/assembly/skin_view.py b/GRIM_Backend/assembly/skin_view.py
+index 610af09..36c90f7 100644
+--- a/GRIM_Backend/assembly/skin_view.py
++++ b/GRIM_Backend/assembly/skin_view.py
+@@ -14,21 +14,23 @@ from GRIM_Backend.integrations.ghost import load_ghost_module
+ 
+ SHOWN = 28_000          # triangles of a mesh in the 3-D view, about; it takes 30,000
+ _PARTS_ACROSS = 16      # into which the body is split there at least
+-_KEPT = 4               # meshes whose drawing is kept
++_KEPT = 32              # meshes whose drawing is kept
+ _drawings, _turn = {}, Lock()
+ 
+ 
+-def solid_skin(triangles, most=SHOWN):
++def solid_skin(triangles, most=SHOWN, beside=0.0):
+     """``for_the_view`` for a mesh of one part: its triangles, and which belong to a closed piece.
+ 
++    ``beside`` is the extent of what is drawn with it: a wing is split no finer than its body.
+     The last few are kept, as a vehicle is drawn anew after every change to any of its parts.
+     """
+     triangles = np.ascontiguousarray(triangles, dtype=float)
+-    key = blake2b(triangles, digest_size=16).digest(), most
++    whole = max(np.ptp(triangles.reshape(-1, 3), axis=0).max(), beside) if len(triangles) else 0.0
++    key = blake2b(triangles, digest_size=16).digest(), most, whole
+     with _turn:
+         drawing = _drawings.pop(key, None)
+     if drawing is None:
+-        drawing, = for_the_view(triangles, np.zeros(len(triangles), dtype=int), 1, most)
++        drawing, = for_the_view(triangles, np.zeros(len(triangles), dtype=int), 1, most, whole)
+         for part in drawing:
+             part.setflags(write=False)
+     with _turn:
+@@ -38,8 +40,8 @@ def solid_skin(triangles, most=SHOWN):
+     return drawing
+ 
+ 
+-def for_the_view(triangles, part, parts, most=SHOWN):
+-    """About ``most`` of these triangles without gaps between them, for each of the ``parts``
++def for_the_view(triangles, part, parts, most=SHOWN, whole=0.0):
++    """At most ``most`` of these triangles without gaps between them, for each of the ``parts``
+     that ``part`` numbers: with their outside out, and whether each belongs to a closed piece.
+     """
+     skin = load_ghost_module("ghost_backend.geometry.orientation")
+@@ -52,15 +54,20 @@ def for_the_view(triangles, part, parts, most=SHOWN):
+             # As the solver does, but a face that two solids share stays for when one is hidden.
+             rest = np.flatnonzero(~skin.shared_faces(triangles, corner))
+             found = skin.outside(triangles[rest], corner[rest])
+-            turn = rest[found.turn]
++            # An open piece, such as the skin of a wing without its ends, by the sign of its volume.
++            inward = found.open & (found.volume < -1e-9 * (2.0 * found.area) ** 1.5)
++            turn = rest[found.turn ^ inward[found.part]]
+             triangles[turn], corner[turn] = triangles[turn][:, ::-1], corner[turn][:, ::-1]
+             label[rest] += ~found.open[found.part]
+         except ValueError:                      # its outside is unclear
+             pass
+     if len(triangles) > most:
+-        triangles, label = _with_fewer_corners(triangles, corner, label, most)
+-    else:
+-        triangles, label = _without_long_sides(triangles, label, extent / _PARTS_ACROSS, most)
++        aim, shown = most, (triangles, label)
++        while len(shown[0]) > most:             # many small parts take more than their share
++            shown = _with_fewer_corners(triangles, corner, label, aim)
++            aim *= 0.95 * most / max(len(shown[0]), 1)
++        triangles, label = shown
++    triangles, label = _without_long_sides(triangles, label, max(extent, whole) / _PARTS_ACROSS, most)
+     return [(triangles[label // 2 == number], label[label // 2 == number] % 2 == 1)
+             for number in range(parts)]
+ 
+diff --git a/GRIM_Backend/assembly/workspace.py b/GRIM_Backend/assembly/workspace.py
+index 89e1839..ac96768 100644
+--- a/GRIM_Backend/assembly/workspace.py
++++ b/GRIM_Backend/assembly/workspace.py
+@@ -856,7 +856,9 @@ class AssemblySceneModel:
+         # prepared STL here can double peak memory; the backend remains the
+         # authoritative owner of full physics geometry.
+         if solid:
+-            master, closed = solid_skin(source)
++            beside = [np.ptp(group.bounds_m, axis=0).max() for group in self._groups.values()
++                      if group.kind == "surface" and group.bounds_m is not None]
++            master, closed = solid_skin(source, beside=max(beside, default=0.0))
+         else:
+             master = decimate_triangles_for_display(
+                 source, MAX_DISPLAY_TRIANGLES
