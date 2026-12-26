@@ -1376,6 +1376,52 @@ the azimuth of the nose (`nose_azimuth_deg`: 90, as the azimuth counts from CAD 
 fits, the nose is known to be there, and an assembly with the same mesh refuses a wing part
 that the mesh contains.
 
+#### Round body
+
+With `round_body=True` the result is
+
+```text
+F = F_estimate(whole mesh) - F_estimate(round body) + F_BoR(round body)
+```
+
+`round_body.py` finds that body in the mesh. Lines that the normals of most of the skin meet are
+tried as its axis. 29 cuts along the axis, at odd angles so that some pass between the fins, each give
+an outline from one end of the axis to the other. The one whose surface shows the most in the mesh is
+taken: a corner within 0.001 of the body size of it is on the body, and at least 60% of its surface must
+be there. Fins hide only their feet. On the finned rocket below, the outline was within 0.03 in of the
+one that the mesh was made from, on a length of 119 in.
+
+The estimate of the round body is that of a mesh of this outline with as many flat sides around as the
+whole mesh has, with the same coatings and bounces, so that what both leave out or get wrong on the
+body cancels. `solve_monostatic_rcs_bor` solves the outline, without the points that lie within 0.001
+wavelength of the line past them, with 12 elements per wavelength. Against 20, the average level within
+30 degrees of the nose changed by up to 0.03 dB, in bare metal at 1, 3 and 10 GHz and with a coated
+nose at 1 and 3 GHz, and single looks by up to 0.6 dB in the dips.
+
+Its amplitudes have the phase and the level of the estimate. With `a` the axis, a look `d` is at
+`acos(d.a)` from it. `V` and `H` of the frame are taken apart into those about `a`, which GHOST solves,
+and the phase moves with the place of the outline. Over the angle from the axis the field is a sum of
+cosines, about `2*k*R` of them with `R` the farthest point from the middle. When there are more looks
+than that, that many even steps are solved, and the sum gives the rest.
+
+The reference for the finned rocket is a separate 3-D moment-method solution that is not part of this
+package (EFIE, 7 to 11 unknown edges per wavelength; without fins it met GHOST's solution within
+0.14 dB in the average of each range below). Average level less that of the reference, VV / HH, four
+fins, bare PEC, 120 in long and 9 in wide, over elevations 0, 10, 20 and 30 degrees:
+
+| Looks from the nose | Estimate, 1 GHz | With GHOST, 1 GHz | Estimate, 1.5 GHz | With GHOST, 1.5 GHz |
+| --- | --- | --- | --- | --- |
+| 0-30 | -7.1 / -7.0 | +2.5 / +2.1 | -8.0 / -6.4 | +0.2 / +1.1 |
+| 30-75 | -2.6 / -3.0 | -3.6 / -1.6 | -1.7 / -3.4 | -2.4 / -2.6 |
+| 75-105 | +1.8 / -0.2 | +0.9 / -0.2 | +0.2 / -0.9 | +0.2 / -0.7 |
+| 105-150 | +1.7 / -6.0 | +0.3 / -2.0 | +1.1 / -0.2 | -1.9 / +0.1 |
+| 150-180 | -5.7 / -6.8 | 0.0 / -1.1 | -4.2 / -3.9 | +0.5 / +0.8 |
+
+The median difference of single looks within 30 degrees of the nose went from about 8 dB to 5 dB at
+1 GHz, and from 7 dB to 5 dB at 1.5 GHz. What the estimate leaves out on the fins, and between fins and
+body, stays left out. On a small aircraft, whose wings make most of the return, the average near the
+nose got 1 to 2 dB worse.
+
 #### Azimuth steps and run time
 
 A body that is `D` wide from above, at elevation `el`, has no lobe over azimuth narrower than

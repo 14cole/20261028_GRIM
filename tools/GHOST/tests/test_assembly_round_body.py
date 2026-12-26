@@ -1,0 +1,254 @@
+"""The round body in a mesh: how it is found, and how GHOST's solution takes the place of the estimate."""
+import threading
+import unittest
+from unittest import mock
+
+import numpy as np
+from scipy.spatial.transform import Rotation
+
+from ghost_backend.assembly import fields, mesh_estimate, round_body
+from ghost_backend.assembly.line_expansion import C0
+from ghost_backend.assembly.mesh_estimate import MeshBody, MeshShape, estimate_body_from_mesh
+from ghost_backend.assembly.round_body import RoundBody, find_round_body, solved_fields
+from ghost_backend.bor.dispatch import solve_monostatic_rcs_bor
+from ghost_backend.geometry.frames import CAD2AXIS
+from tests import test_assembly_features as shared
+from tests.test_assembly_features import amplitude, box, load, write_stl
+from tests.test_assembly_mesh import round_mesh, toward
+from tests.test_assembly_surface_files import write_exodus
+
+# A nose, a tube and a flat base, (radius, height) from the top down, in meters.
+NOSE = [(0.05 * np.sin(turn), 0.15 + 0.15 * np.cos(turn)) for turn in np.linspace(0.0, np.pi / 2.0, 13)]
+OUTLINE = np.array([*NOSE, (0.05, -0.2), (0.0, -0.2)])
+OUTLINE[0, 0] = 0.0
+
+
+def fins(count=4, height=0.05, thick=0.003):
+    """Closed plates that stand on the tube, near its base; the mesh of the body goes on below them."""
+    plate = box((1.0, 1.0, 1.0)) * [height, thick, 0.06] + [0.048 + 0.5 * height, 0.0, -0.16]
+    return np.concatenate([plate @ Rotation.from_euler("z", 90.0 * turn, degrees=True).as_matrix().T
+                           for turn in range(count)])
+
+
+def by_hand(axis=(0.0, 0.0, 1.0), foot=(0.0, 0.0, 0.0), skin=0):
+    return RoundBody(np.array(axis, float), np.array(foot, float), OUTLINE,
+                     np.broadcast_to(skin, len(OUTLINE) - 1), 1.0, 0.0, 180)
+
+
+def dyads(directions, found):
+    """(F_vv, F_hh, F_vh) as matrices that do not depend on what V and H are."""
+    basis = np.stack(fields._pol_unit_vectors(directions), axis=1)
+    parts = found[:, 0]
+    matrix = np.stack([np.stack([parts[:, 0], parts[:, 2]], 1), np.stack([parts[:, 2], parts[:, 1]], 1)], 1)
+    return np.einsum("nai,nab,nbj->nij", basis, matrix, basis)
+
+
+class Finding(unittest.TestCase):
+    """The outline of the body in a mesh with fins."""
+
+    def test_the_outline_between_the_fins(self):
+        mesh = np.concatenate([round_mesh(OUTLINE, 48), fins()])
+        turned = Rotation.from_euler("xyz", (20.0, 35.0, 10.0), degrees=True).as_matrix()
+        for name, triangles, axis, foot in (
+                ("as it is", mesh, np.array([0.0, 0.0, 1.0]), np.zeros(3)),
+                ("lying", mesh @ CAD2AXIS, np.array([0.0, 1.0, 0.0]), np.zeros(3)),
+                ("aside", mesh + [0.3, -0.2, 0.7], np.array([0.0, 0.0, 1.0]), np.array([0.3, -0.2, 0.0])),
+                ("tilted", mesh @ turned.T, turned[:, 2], np.zeros(3)),
+                ("in millimeters", 1000.0 * mesh, np.array([0.0, 0.0, 1.0]), np.zeros(3))):
+            with self.subTest(name):
+                size = np.ptp(triangles.reshape(-1, 3), axis=0).max()
+                body = find_round_body(triangles)
+                np.testing.assert_allclose(body.axis, axis, atol=2e-4)
+                np.testing.assert_allclose(body.foot, foot, atol=1e-4 * size)
+                scale = 1000.0 if "milli" in name else 1.0
+                line = body.outline / scale - [0.0, 0.7 if name == "aside" else 0.0]
+                for radius, height in OUTLINE[:-2]:
+                    self.assertLess(abs(np.interp(-height, -line[:, 1], line[:, 0]) - radius), 2e-4)
+                np.testing.assert_allclose(line[-1], (0.0, -0.2), atol=2e-4)
+                self.assertGreater(body.shown, 0.98)
+
+    def test_other_shapes_have_none(self):
+        rng = np.random.default_rng(3)
+        ribbon = round_mesh(OUTLINE, 48) * [1.6, 1.0, 1.0]
+        for name, triangles in (("box", box()), ("flat", ribbon), ("one triangle", box()[:1]),
+                                ("no shape", rng.uniform(size=(300, 3, 3)))):
+            with self.subTest(name):
+                self.assertIsNone(find_round_body(triangles))
+        with self.assertRaises(InterruptedError):
+            find_round_body(round_mesh(OUTLINE, 48), cancel_check=lambda: True)
+
+    def test_the_skin_along_the_outline(self):
+        mesh = round_mesh(OUTLINE, 48)
+        nose = (mesh[..., 2].min(axis=1) > 0.149).astype(int)
+        body = find_round_body(mesh, nose)
+        middle = 0.5 * (body.outline[1:, 1] + body.outline[:-1, 1])
+        np.testing.assert_array_equal(body.skin, middle > 0.15)
+        self.assertEqual(body.mixed, 0.0)
+        half = (mesh[..., 0].mean(axis=1) > 0.0).astype(int)
+        self.assertAlmostEqual(find_round_body(mesh, half).mixed, 0.5, delta=0.03)
+
+    def test_a_mesh_of_the_body_alone(self):
+        """It has the sides of the mesh that it comes from, so the estimate of both is the same."""
+        mesh = round_mesh(OUTLINE, 48)
+        body = find_round_body(np.concatenate([mesh, fins()]))
+        self.assertEqual(body.sides, 48)
+        looks = toward([0.0, 25.0, 60.0, 90.0, 140.0, 180.0], 15.0)
+        again, skin = round_body.mesh_of(body, 1e-5)
+        self.assertEqual(len(again), len(skin))
+        one, other = (MeshBody(MeshShape(each)).fields(looks, [4.0]) for each in (mesh, again))
+        self.assertLess(np.abs(one - other).max(), 0.01 * np.abs(one).max())
+
+
+class Solving(unittest.TestCase):
+    """GHOST's field in the frame of the mesh."""
+
+    def test_a_body_that_is_turned_and_moved(self):
+        """The field turns with the body, and its phase follows the place."""
+        looks = toward([10.0, 50.0, 90.0, 90.0, 130.0], [0.0, 70.0, 20.0, 200.0, 310.0])
+        own = dyads(looks, solved_fields(by_hand(), looks, [2.0]))
+        turned = Rotation.from_euler("xyz", (70.0, 25.0, 40.0), degrees=True).as_matrix()
+        foot = np.array([0.4, -0.3, 0.2])
+        moved = looks @ turned.T
+        found = dyads(moved, solved_fields(by_hand(turned[:, 2], foot), moved, [2.0]))
+        wanted = np.einsum("ij,njk,lk->nil", turned, own, turned) * np.exp(
+            2j * (2.0 * np.pi * 2e9 / C0) * (moved @ foot))[:, None, None]
+        np.testing.assert_allclose(found, wanted, atol=1e-6 * np.abs(wanted).max())
+
+    def test_the_same_phase_and_level_as_the_estimate(self):
+        """Broadside the skin alone decides, and both agree there; so one may take the other's place."""
+        axis, foot = np.array([0.0, 1.0, 0.0]), np.array([0.1, 0.0, -0.2])
+        body = by_hand(axis, foot)
+        looks = np.array([[1.0, 0.0, 0.0], [0.0, 0.0, 1.0], [0.6, 0.0, -0.8]])
+        mesh, _skin = round_body.mesh_of(body, 1e-5)
+        exact = solved_fields(body, looks, [6.0])[:, 0]
+        estimate = MeshBody(MeshShape(mesh)).fields(looks, [6.0])[:, 0]
+        for channel in (0, 1):
+            np.testing.assert_allclose(estimate[:, channel] / exact[:, channel], 1.0, atol=0.2)
+        self.assertLess(np.abs(exact[:, 2]).max(), 1e-3 * np.abs(exact).max())
+
+    def test_many_angles_come_from_a_few(self):
+        """GHOST solves no more angles than the size of the body needs."""
+        body, looks = by_hand(), toward(np.linspace(0.0, 180.0, 1441))
+        asked = []
+
+        def solve(*args, **options):
+            asked.append(len(args[2]))
+            return solve_monostatic_rcs_bor(*args, **options)
+
+        with mock.patch("ghost_backend.bor.dispatch.solve_monostatic_rcs_bor", solve):
+            many = solved_fields(body, looks, [3.0])
+            some = solved_fields(body, looks[7::48], [3.0])
+        self.assertEqual(asked[1], 30)
+        self.assertLess(asked[0], 100)
+        np.testing.assert_allclose(many[7::48], some, atol=1e-5 * np.abs(many).max())
+
+    def test_can_be_canceled(self):
+        begun = threading.Event()
+        with self.assertRaises(InterruptedError):
+            solved_fields(by_hand(), toward([0.0]), [3.0, 4.0], cancel_check=lambda: True,
+                          report=lambda _left: begun.set())
+        self.assertFalse(begun.is_set())
+
+
+class RoundBodyFile(shared.BuildFiles):
+    """The written result of a body with fins."""
+
+    LOOKS = dict(frequencies_ghz=[3.0], azimuths_deg=[0.0, 40.0, 85.0, 90.0, 270.0], elevations_deg=[0.0, 20.0])
+
+    def setUp(self):
+        super().setUp()
+        body = round_mesh(OUTLINE, 48)
+        for name, mesh in (("tube", body), ("rocket", np.concatenate([body, fins()]))):
+            write_stl(self.dir / f"{name}.stl", mesh @ CAD2AXIS)
+
+    def estimate(self, mesh, **options):
+        made = estimate_body_from_mesh(self.dir / f"{mesh}", **{
+            **self.LOOKS, "units": "meters", "output_grim": self.dir / "out.grim", **options})
+        payload = load(made["output"])
+        return amplitude(payload), mesh_estimate.mesh_estimate_record(payload), payload
+
+    def exact(self, segments, ibcs=()):
+        """GHOST's VV and HH of the tube, without help of the code that is tested."""
+        away = np.array([[np.cos(np.radians(up)) * np.sin(np.radians(around)) for up in (0.0, 20.0)]
+                         for around in self.LOOKS["azimuths_deg"]])
+        angle = np.degrees(np.arccos(np.clip(away, -1.0, 1.0)))
+        each = np.unique(np.round(angle, 6))
+        drawing = dict(title="t", segment_count=len(segments), ibcs=list(ibcs), dielectrics=[], segments=[
+            dict(name=str(flag), seg_type=2, properties=[2, -20, flag, 0, 0], point_pairs=[
+                dict(x1=a[0], y1=a[1], x2=b[0], y2=b[1]) for a, b in zip(line, line[1:])])
+            for line, flag in segments])
+        solved = fields.bodies_from_bor_solver_result(solve_monostatic_rcs_bor(
+            drawing, [3.0], each.tolist(), geometry_units="meters"))[3.0]
+        at = np.searchsorted(each, np.round(angle, 6))
+        return np.stack([solved["amp_vv"][at], solved["amp_hh"][at]], axis=-1)
+
+    def test_ghost_gives_the_body_and_the_estimate_the_fins(self):
+        seen = []
+        tube, record, payload = self.estimate("tube.stl", round_body=True, progress_callback=(
+            lambda done, total, _text: seen.append((done, total))))
+        self.assertEqual(seen, sorted(seen))
+        self.assertEqual(seen[-1], (100, 100))
+        # The nose is at azimuth 90. There VV and HH are those of the plane of the axis only at
+        # elevation 0, so the rest is compared as a whole.
+        exact = self.exact([(OUTLINE, 0)])
+        np.testing.assert_allclose(np.abs(tube[:, 0, 0, 1]), np.abs(exact[:, 0, 0]), rtol=0.02)
+        np.testing.assert_allclose(np.abs(tube[:, 0, 0, 0]), np.abs(exact[:, 0, 1]), rtol=0.02)
+        whole = (np.abs(tube[..., :2]) ** 2).sum(-1) + 2.0 * np.abs(tube[..., 2]) ** 2
+        np.testing.assert_allclose(whole[:, :, 0], (np.abs(exact) ** 2).sum(-1), rtol=0.04)
+        # What the fins add is what the estimate says that they add.
+        rocket = self.estimate("rocket.stl", round_body=True)[0]
+        wanted = self.estimate("rocket.stl")[0] - self.estimate("tube.stl")[0]
+        self.assertGreater(np.abs(wanted).max(), 0.1 * np.abs(tube).max())
+        np.testing.assert_allclose(rocket - tube, wanted, atol=0.01 * np.abs(tube).max())
+        self.assertTrue(record["round_body"])
+        self.assertEqual(mesh_estimate.what_is_counted(record),
+                         "bare metal, the round body solved by GHOST, all bounces")
+        self.assertIn("solved by GHOST", str(payload["history"]))
+        self.assertIn("5 dB", record["limits"])
+        self.assertTrue(mesh_estimate.estimate_is_unchanged(payload, record))
+        self.assertNotIn("round_body", self.estimate("tube.stl")[1])
+
+    def test_each_block_with_its_material(self):
+        """A coated nose on a metal tube, and what goes not all the way around."""
+        table = self.dir / "ram.csv"
+        table.write_text("frequency_hz,resistance_ohm,reactance_ohm\n2e9,100,140\n4e9,140,160\n", encoding="utf-8")
+        mesh = np.concatenate([round_mesh(OUTLINE, 48), fins()]) @ CAD2AXIS
+        points, corner = np.unique(mesh.reshape(-1, 3).round(9), axis=0, return_inverse=True)
+        nose, body = mesh[..., 1].min(axis=1) > 0.149, np.arange(len(mesh)) < len(mesh) - len(fins())
+        left = ~nose & (mesh[..., 0].mean(axis=1) < 0.0)
+
+        def export(name, **blocks):
+            write_exodus(self.dir / name, points, [
+                (number, "TRI3", corner.reshape(-1, 3)[which]) for number, which in enumerate(blocks.values(), 1)],
+                list(blocks))
+
+        export("rocket.exo", nose=nose, rest=~nose)
+        export("tube.exo", nose=nose, rest=~nose & body)
+        coated = dict(block_coatings={"nose": str(table), "rest": None})
+        rocket, record, _payload = self.estimate("rocket.exo", round_body=True, **coated)
+        line = OUTLINE.tolist()
+        exact = self.exact([(line[:13], 1), (line[12:], 0)], [["1", "constant", "120.0", "150.0", "120.0", "150.0"]])
+        added = self.estimate("rocket.exo", **coated)[0] - self.estimate("tube.exo", **coated)[0]
+        found = (rocket - added)[:, 0, 0]
+        np.testing.assert_allclose(np.abs(found[:, 1]), np.abs(exact[:, 0, 0]), rtol=0.03)
+        np.testing.assert_allclose(np.abs(found[:, 0]), np.abs(exact[:, 0, 1]), rtol=0.03)
+        self.assertIn("coated as in ram.csv on nose", mesh_estimate.what_is_counted(record))
+        export("halves.exo", nose=nose, left=left, right=~nose & ~left)
+        with self.assertRaisesRegex(ValueError, "all the way around"):
+            self.estimate("halves.exo", round_body=True, block_coatings={
+                "nose": None, "left": str(table), "right": None})
+        self.estimate("halves.exo", round_body=True, block_coatings=dict.fromkeys(("nose", "left", "right")))
+
+    def test_a_mesh_without_a_round_body_is_refused(self):
+        (self.dir / "out.grim").unlink(missing_ok=True)
+        with self.assertRaisesRegex(ValueError, "this mesh has none"):
+            self.estimate("box.stl", round_body=True)
+        begun = []
+
+        def cancel():
+            return bool(begun)
+
+        with mock.patch.object(round_body, "solved_fields", side_effect=lambda *args, **options: (
+                begun.append(1), solved_fields(*args, **options))[1]), self.assertRaises(InterruptedError):
+            self.estimate("rocket.stl", round_body=True, cancel_check=cancel)
+        self.assertFalse((self.dir / "out.grim").exists())

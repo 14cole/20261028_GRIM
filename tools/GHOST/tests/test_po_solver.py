@@ -39,8 +39,11 @@ except ImportError as error:
 
 from ghost_backend.assembly import mesh_estimate
 from ghost_backend.assembly.ray_view import RayView
+from ghost_backend.geometry.frames import CAD2AXIS
 from ghost_backend.geometry.surface import read_surface_mesh
 from tests.test_assembly_features import BuildFiles, box, load, write_stl
+from tests.test_assembly_mesh import round_mesh
+from tests.test_assembly_round_body import OUTLINE, fins
 from tests.test_assembly_surface_files import CORNERS, QUADS, TOP, write_exodus
 
 RAM = "frequency_hz,resistance_ohm,reactance_ohm\n2e9,100,140\n4e9,140,160\n"
@@ -1125,7 +1128,7 @@ class PoSolver(BuildFiles):
         self.look()
         self.assertEqual((page.materials.colors(), shown()), (wanted, wanted))
         self.assertEqual(set(page.entries()), {
-            "mesh", "units", "flip_normals", "bounces", "area", "materials", "looks"})
+            "mesh", "units", "flip_normals", "bounces", "round_body", "area", "materials", "looks"})
         page.close()
 
     def test_hides_blocks_in_the_view_alone(self):
@@ -1574,6 +1577,57 @@ class PoSolver(BuildFiles):
         self.assertFalse(rays() or row.azimuth.isVisible())
         np.testing.assert_array_equal(np.array(model.group("body").geometry), solid)
         self.assertEqual(model.group("body").style["alpha"], 1.0)
+
+    def test_ghost_solves_the_round_body(self):
+        """A check box adds it. It is there for a mesh with a round body, and the view outlines that."""
+        write_stl(self.dir / "rocket.stl", np.concatenate([round_mesh(OUTLINE, 24), fins()]) @ CAD2AXIS)
+        page, box_ = self.page, self.page.round_body
+        names = lambda: set(page.canvas.model.group_ids)
+        self.enter("rocket.stl", azimuths="0:360:45")
+        self.until(lambda: not page._survey.running())
+        self.look()
+        self.assertTrue(box_.isEnabled() and not box_.isChecked())
+        self.assertIn("without its fins", box_.toolTip())
+        self.assertNotIn("round body", names())
+        seconds = lambda: page.run_time.text()
+        told = []
+        with mock.patch.object(page._rules, "in_words", side_effect=lambda each: told.append(each) or "1"):
+            page._tell_the_looks()
+            box_.click()
+        self.assertGreater(told[-1], 2.0 * told[0])
+        self.assertIn("8 looks", seconds())
+        self.assertEqual(Path(page.output.path()).stem, "rocket_po_ghost")
+        self.assertIn("round body", names())
+        line = page.canvas.model.group("round body").geometry
+        np.testing.assert_allclose(np.concatenate(line).max(axis=0), (0.05, 0.3, 0.05), atol=1e-3)
+        page.bounce_row.wanted.setChecked(True)             # the rays have the view for themselves
+        self.look()
+        self.assertNotIn("round body", names())
+        page.bounce_row.wanted.setChecked(False)
+        self.solve()
+        run = page.runs.runs[0]
+        self.assertEqual(run.state, po.DONE)
+        self.assertTrue(run.record["round_body"])
+        self.assertIn("the round body solved by GHOST", run.tip())
+        box_.setChecked(False)
+        self.assertEqual(Path(page.output.path()).stem, "rocket_po")
+        page.runs.use_button.click()
+        self.look()
+        self.assertTrue(box_.isChecked())
+        self.reuse(run.path)                                # from the file alone
+        self.assertTrue(box_.isChecked())
+        # Another mesh has none, and says so.
+        self.choose(page.mesh, self.dir / "box.stl")
+        self.until(lambda: page._survey.round_body is not None)
+        self.look()
+        self.assertFalse(box_.isEnabled() or box_.isChecked())
+        self.assertEqual(box_.toolTip(), "This mesh has no round body.")
+        self.assertEqual(Path(page.output.path()).stem, "box_po")
+        self.assertNotIn("round body", names())
+        # When Solve was pressed before that was known, nothing else is solved in its place.
+        page._solve(tuple(page.materials.lines()), True)
+        self.assertIn("this mesh has no round body", page.error.text())
+        self.assertFalse(page.job_is_running())
 
     def test_counts_azimuth_in_the_axes_of_the_mesh(self):
         page = self.page

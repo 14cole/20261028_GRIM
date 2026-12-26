@@ -596,7 +596,7 @@ def combined_mesh_estimate(values):
     alike = lambda key: all(record.get(key) == records[0].get(key) for record in records)
     whole = {key: value for key, value in records[0].items()
              if key not in ("mesh_sha256", "response_sha256")
-             and (key not in ("blocks", "coated_share", "nose_azimuth_deg") or alike(key))}
+             and (key not in ("blocks", "coated_share", "nose_azimuth_deg", "round_body") or alike(key))}
     names = lambda key: ", ".join(different(str(record.get(key) or "") for record in records if record.get(key)))
     coatings = different(
         str(name) for record in records for name in (

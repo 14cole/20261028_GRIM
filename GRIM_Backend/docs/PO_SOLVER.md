@@ -8,6 +8,8 @@ close it comes.
 1. **Body**: choose the surface mesh, or drop its file anywhere on the tab. The list beside the
    name holds the meshes that you solved lately. The units are inches unless you choose others.
    Compare the size that the tab shows, because mesh files do not say their units.
+   For a rocket or a missile, check **Solve the round body with GHOST** (see
+   [Round body with GHOST](#round-body-with-ghost)).
 2. **Material**: bare metal, one coating, or a material for each block of the mesh.
 3. **Radar looks**: enter the frequencies, azimuths and elevations, each as a list or a range.
    Dots around the shape show from where the radar looks, one for each azimuth at each elevation.
@@ -105,9 +107,43 @@ These are left out, so the real return is higher where they matter:
 - Waves that creep or travel along the skin. They matter for bodies shorter than about
   5 wavelengths, and near the nose and tail of slender, pointed ones, where they are most
   of the return: the real one can be 5 to 10 dB higher, and far higher where both ends are
-  pointed. Do not judge the nose-on level of such a body by this solver. A coating
+  pointed. Do not judge the nose-on level of such a body by PO alone: if it is round, let
+  [GHOST](#round-body-with-ghost) solve it. A coating
   that absorbs little holds such a wave too: nose-on looks came out 4 to 25 dB low.
 - Anything without metal behind it, such as a radome that the radar looks through.
+
+## Round body with GHOST
+
+PO reads the nose and the tail of a rocket too low, because it leaves out the waves that run along the
+body. GHOST's solver for bodies of revolution has them, but it cannot solve fins. With **Solve the
+round body with GHOST** each does its part, in one run:
+
+1. GRIM finds the round body in your mesh, between the fins, and outlines it in the view. No other
+   file is needed.
+2. PO solves the whole mesh, then the round body alone. The difference is what the fins add.
+3. GHOST solves the round body, and the fins are added to it, with their phase.
+
+It can be checked when most of the skin lies around one straight axis, in any direction. Materials
+must go all the way around the body, such as a coated nose on a metal tube. Fins can have any.
+
+This is how far the average level of a rocket with four fins, 120 in long and of bare metal, was off
+from a full-wave solution that is not part of GRIM, VV / HH, over elevations from 0 to 30 degrees:
+
+| Looks | PO, 1 GHz | With GHOST, 1 GHz | PO, 1.5 GHz | With GHOST, 1.5 GHz |
+| --- | --- | --- | --- | --- |
+| Within 30 degrees of the nose | -7.1 / -7.0 dB | +2.5 / +2.1 dB | -8.0 / -6.4 dB | +0.2 / +1.1 dB |
+| Within 30 degrees of the tail | -5.7 / -6.8 dB | 0.0 / -1.1 dB | -4.2 / -3.9 dB | +0.5 / +0.8 dB |
+
+Single looks near the nose are still about 5 dB off, because waves on the fins, and between fins and
+body, are left out. Between 30 and 75 degrees from the nose it does not help. It is meant for rockets
+and missiles: on a small aircraft, whose wings make most of the return, the average near the nose got
+1 to 2 dB worse.
+
+The run takes about twice as long as PO alone, plus GHOST's time for each frequency: for this rocket
+about 8 seconds at 1 GHz, 25 seconds at 4 GHz and 3 minutes at 10 GHz. The tab counts both in.
+
+To isolate a feature that goes all the way around, such as a ring gap, use GHOST itself: solve the
+outline with and without the gap, and subtract the two in Plotting.
 
 ## The mesh
 

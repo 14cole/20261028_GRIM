@@ -38,6 +38,9 @@ NOSE_AZIMUTH_DEG = 90.0
 # Said wherever an estimate is shown.
 LIMITS = ("Near the nose and tail of a pointed body the real return can be 5 to 10 dB higher, "
           "and far higher where both ends are pointed.")
+# With GHOST's solution of the round body.
+LIMITS_WITH_GHOST = ("GHOST solves the round body, and physical optics what the fins and wings add. "
+                     "Single looks near the nose can still be about 5 dB off.")
 # And of a body that is coated in part.
 LIMITS_IN_PART = ("Within 10 degrees of a coated nose with bare metal behind it, the real return can "
                   "be up to 10 dB lower.")
@@ -1208,10 +1211,78 @@ def _save_result(payload, destination, last_check, may_write=None):
     raise OSError(why)
 
 
+# Of the skin of the round body, how much may have another material than its outline has there.
+_MIXED = 0.03
+
+
+class _Clock:
+    """How far a run is, by the time that its parts take.
+
+    The parts are the looks of the mesh and, with a round body, those of that body and GHOST's
+    solution of it, which takes ``ghost`` seconds.
+    """
+
+    def __init__(self, report, ghost=None):
+        self._report, self._begun, self._percent = report, time.monotonic(), 5.0
+        self._ghost, self._part, self._first = ghost, 0, []
+
+    def begin(self):
+        self._part, self._part_begun = self._part + 1, time.monotonic()
+
+    def tell(self, done, total):
+        """So many of the looks of this part are done."""
+        spent, share = time.monotonic() - self._part_begun, done / total
+        if self._part == 1:
+            left = spent * (1.0 - share) / share
+            self._first.append((share, spent))
+            if self._ghost is not None:         # the looks of the body alone take about as long
+                left += spent + left + self._ghost
+        else:                                   # and the same ones of them longer than others
+            before = np.interp(share, *zip(*self._first))
+            left = (self._first[-1][1] - before) * (spent + 1.0) / (before + 1.0) + self._ghost
+        self.left(left)
+
+    def left(self, seconds):
+        spent = time.monotonic() - self._begun
+        # A run that turns out slower waits at the percent that was told.
+        self._percent = max(self._percent, 5.0 + 90.0 * spent / max(spent + seconds, 1e-9))
+        self._report(self._percent, "Solving" + (
+            f", {advice.in_words(seconds)} left" if spent > 5.0 else ""))
+
+
+def _round_body_of(shape, cancel_check):
+    """The round body of this mesh, one skin all the way around; ValueError without one."""
+    from ghost_backend.assembly.round_body import find_round_body
+
+    body = find_round_body(shape.triangles, shape.skin, cancel_check=cancel_check)
+    if body is None:
+        raise ValueError("GHOST solves a round body, and this mesh has none: most of its skin must lie "
+                         "around one straight axis.")
+    if body.mixed > _MIXED:
+        raise ValueError("GHOST solves the round body only with materials that go all the way around it.")
+    return body
+
+
+def _round_body_change(body, looks, frequencies, impedance, bounces, clock, cancel_check):
+    """GHOST's field of the round body, less what the estimate says for the same body."""
+    from ghost_backend.assembly import round_body
+
+    triangles, skin = round_body.mesh_of(body, round_body.NEAR * C0 / (frequencies.max() * 1e9))
+    clock.begin()
+    estimate = MeshBody(MeshShape(triangles, skin=skin, cancel_check=cancel_check), bounces=bounces,
+                        cancel_check=cancel_check)
+    estimate = estimate.fields(looks, frequencies, impedance=impedance,
+                               cancel_check=cancel_check, report=clock.tell)
+    if impedance is not None:
+        impedance = np.concatenate([np.zeros((1, len(frequencies)), complex), np.atleast_2d(impedance)])
+    return round_body.solved_fields(body, looks, frequencies, impedance=impedance, cancel_check=cancel_check,
+                                    report=clock.left) - estimate
+
+
 def estimate_body_from_mesh(mesh, *, units, output_grim, frequencies_ghz, azimuths_deg,
                             elevations_deg, coating=None, coated_area=None, block_coatings=None,
-                            bounces=None, flip_normals=False, may_write=None, cancel_check=None,
-                            progress_callback=None):
+                            bounces=None, flip_normals=False, round_body=False, may_write=None,
+                            cancel_check=None, progress_callback=None):
     """Write the estimated response of ``mesh`` as a body file.
 
     The mesh is in the CAD frame: +x right, +y nose, +z up. The azimuth counts from +x toward
@@ -1224,6 +1295,8 @@ def estimate_body_from_mesh(mesh, *, units, output_grim, frequencies_ghz, azimut
     None for bare metal}, with every block of the mesh.
     ``bounces`` is how many reflections are followed, the first included. None follows every
     ray until it leaves the body.
+    ``round_body`` is for a round body with fins: GHOST solves the body alone, and takes the place
+    of what the estimate says for it.
     ``may_write(path)`` is asked right before the result is saved there: where it says no, the
     result gets another name. Without it a file at ``output_grim`` is replaced.
     Returns the written path, the warnings and the shape's facts. ``saved_elsewhere`` says why
@@ -1290,19 +1363,21 @@ def estimate_body_from_mesh(mesh, *, units, output_grim, frequencies_ghz, azimut
             for name in names for file in [block_coatings[name]]]
         counted["coated_share"] = round(_coated_share(shape), 6)
     report(3, "Finding which parts can hide others")
-    body = MeshBody(shape, bounces=bounces, cancel_check=cancel_check)
     directions, basis = radar_frame_basis(azimuths, elevations, NOSE_AZIMUTH_DEG)
-    begun = time.monotonic()
-
-    def estimated(done, total):
-        spent = time.monotonic() - begun
-        left = spent * (total - done) / done
-        report(5 + 90 * done / total, "Solving" + (
-            f", {advice.in_words(left)} left" if spent > 5.0 else ""))
-
+    clock = _Clock(report)
+    if round_body:
+        from ghost_backend.assembly.round_body import seconds_of
+        round_ = _round_body_of(shape, cancel_check)
+        clock = _Clock(report, seconds_of(round_, frequencies))
+        counted["round_body"] = True
+    body = MeshBody(shape, bounces=bounces, cancel_check=cancel_check)
+    clock.begin()
     field = body.fields(directions, frequencies, impedance=impedance,
-                        cancel_check=cancel_check, report=estimated)
+                        cancel_check=cancel_check, report=clock.tell)
     warnings += _count_bounces(counted, body, bounces)
+    if round_body:
+        field += _round_body_change(
+            round_, directions, frequencies, impedance, bounces, clock, cancel_check)
     scatter = np.empty(field.shape[:2] + (2, 2), complex)
     scatter[..., 0, 0], scatter[..., 1, 1] = field[..., 0], field[..., 1]
     scatter[..., 0, 1] = scatter[..., 1, 0] = field[..., 2]
@@ -1343,8 +1418,10 @@ def estimate_body_from_mesh(mesh, *, units, output_grim, frequencies_ghz, azimut
                        + (", on the coated area only" if coated_area else
                           ", one coating for each block" if len(coatings) > 1 else "")
                        + "; bounces with shadowing; sharp outer edges; no creeping or "
-                         "traveling waves",
-        "limits": f"{LIMITS} {LIMITS_IN_PART}" if 0 < _coated_share(shape) < 1 and coatings
+                         "traveling waves" + (" but on the round body, which GHOST solves alone"
+                                              if round_body else ""),
+        "limits": LIMITS_WITH_GHOST if round_body
+                  else f"{LIMITS} {LIMITS_IN_PART}" if 0 < _coated_share(shape) < 1 and coatings
                   else LIMITS,
         "warnings": warnings,
     }, sort_keys=True))
@@ -1386,6 +1463,8 @@ def what_is_counted(record):
         skin = _skin_of_blocks(record["blocks"], record.get("coated_share"))
     elif coating:
         skin = f"metal coated as in {coating}"
+    if record.get("round_body"):
+        skin += ", the round body solved by GHOST"
     if record.get("all_bounces"):
         return skin + ", all bounces" + (f" (up to {count})" if count > 1 else "")
     return skin + (", one bounce" if count == 1 else f", up to {count} bounces")
