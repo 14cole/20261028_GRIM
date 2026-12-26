@@ -842,6 +842,41 @@ class ScenePicking(unittest.TestCase):
             return workspace._part_at(x + offset, y)
         return workspace, canvas, pick
 
+    def test_the_names_of_the_axes_keep_off_the_numbers(self):
+        """Along a slender body, from any side and in any size of the window."""
+        from matplotlib.path import Path as Outline
+        from matplotlib.text import Text
+        from matplotlib.transforms import Affine2D
+        workspace, canvas, _pick = self.scene(surface_triangles_cad_m=slab((-0.13, -1.4, -0.13), (0.13, 1.4, 0.13)))
+        drawn, draw = [], Text.draw
+
+        def outline(text, renderer):
+            middle, angle = text.get_window_extent(renderer).get_points().mean(axis=0), text.get_rotation()
+            text.set_rotation(0.0)
+            width, height = 0.5 * text.get_window_extent(renderer).size
+            text.set_rotation(angle)
+            corners = [[-width, -height], [width, -height], [width, height], [-width, height], [-width, -height]]
+            return Outline(Affine2D().rotate_deg(angle).translate(*middle).transform(corners))
+
+        def kept(text, renderer, *args, **kwargs):
+            if text.get_text():
+                drawn.append((text.get_text(), outline(text, renderer)))
+            return draw(text, renderer, *args, **kwargs)
+
+        names = ["X right (in)", "Y nose (in)", "Z up (in)"]
+        for size in (1100, 760), (640, 480):
+            workspace.resize(*size)
+            for view in ((elev, azim) for elev in (10.0, 24.0, 60.0) for azim in (-150.0, -58.0, -20.0, 35.0, 120.0)):
+                canvas.axes.view_init(*view)
+                drawn.clear()
+                with mock.patch.object(Text, "draw", kept):
+                    canvas.draw()
+                self.assertEqual(sorted(name for name, _shape in drawn if name in names), names)
+                self.assertGreaterEqual(len(drawn), 9)
+                over = [(name, number) for name, shape in drawn if name in names for number, other in drawn
+                        if other is not shape and shape.intersects_path(other)]
+                self.assertEqual(over, [], (size, view))
+
     def test_what_is_drawn_on_top_is_picked(self):
         lower, upper = slab((0.3, -0.3, 0), (1, 0.3, 0.01)), slab((0.3, -0.3, 0.6), (1, 0.3, 0.61))
         across = slab((-1, 0.7, -0.5), (1, 0.8, -0.49))  # passes below the body

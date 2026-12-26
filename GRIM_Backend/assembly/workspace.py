@@ -2298,12 +2298,45 @@ if GUI_AVAILABLE:
             )
             zoom = min(0.90 * width, 0.84 * height) / side
             self.axes.set_box_aspect(self._box_shape, zoom=zoom)
-            # Matplotlib sets axis labels off by a share of the square, not of the
-            # box, so the padding makes up for the smaller box. It adds 21 points
-            # of its own to a title's padding and 8 to a tick label's.
-            for axis in (self.axes.xaxis, self.axes.yaxis, self.axes.zaxis):
-                axis.labelpad = (10.0 + 21.0) / zoom - 21.0
-            self.axes.tick_params(pad=(3.5 + 8.0) / zoom - 8.0)
+
+        def draw(self) -> None:
+            self._space_axis_texts()
+            super().draw()
+
+        def _space_axis_texts(self) -> None:
+            """Keep the numbers of an axis off its line, and its name off the numbers.
+
+            Matplotlib sets both off by a share of the box's other two sides. Along a
+            slender vehicle that is next to nothing, and it changes with the view.
+            """
+
+            renderer, point = self.get_renderer(), self.figure.dpi / 72.0
+            self.axes.M = self.axes.get_proj()
+            for axis, side in zip((self.axes.xaxis, self.axes.yaxis, self.axes.zaxis), self._box_shape):
+                share = side / max(self._box_shape)
+                axis.get_major_locator().set_params(nbins=5 if share > 0.35 else 3 if share > 0.15 else 2)
+                axis.get_tightbbox(renderer)    # places the line and the name in this view
+                start, end, name = self.axes.transData.transform(
+                    [*zip(*axis.line.get_data()), axis.label.get_position()])
+                away, along = name - 0.5 * (start + end), end - start
+                length = float(np.hypot(*along))
+                across = np.array([-along[1], along[0]]) / length if length > 1.0 else np.array([0.0, 1.0])
+                # Pixels per point of padding, of which 21 are Matplotlib's own for a name and
+                # 8 for a number. A name that would mostly slide along the line stays closer.
+                pixels = max(abs(away @ across), np.hypot(*away) / 3.0) / (axis.labelpad + 21.0)
+                if pixels < 1.0e-6:
+                    continue
+                low, high = sorted(axis.get_view_interval())
+                shown = [tick.label1 for tick in axis.get_major_ticks() if low <= tick.get_loc() <= high]
+                if axis is not self.axes.zaxis:     # its numbers stand level with their marks already
+                    for number in shown:
+                        number.set_verticalalignment("center")
+                half = 0.5 * max((number.get_window_extent(renderer).size @ np.abs(across) for number in shown),
+                                 default=0.0)
+                numbers = 7.0 * point + half
+                title = numbers + half + 5.0 * point + 0.6 * axis.label.get_fontsize() * point
+                axis.set_tick_params(pad=numbers / pixels - 8.0)
+                axis.labelpad = title / pixels - 21.0
 
         def resizeEvent(self, event: Any) -> None:
             super().resizeEvent(event)

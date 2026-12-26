@@ -88,6 +88,9 @@ class LookScene(AssemblySceneCanvas):
         self.mpl_connect("draw_event", self._keep_picture)
         self.clicked.connect(lambda _x, _y, twice: twice and self.fit_visible())
 
+    def _space_axis_texts(self):
+        """There are none, as the axes are off."""
+
     # ---- the ring ----------------------------------------------------------
 
     def encircle(self):
