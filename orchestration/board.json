@@ -1562,6 +1562,18 @@
       "next": "All tests on Linux and Windows",
       "comment": 8098992505,
       "base": "5dd22e0a237ee7c5d58e4a98eab517eaedb4083e"
+    },
+    {
+      "id": "UPD-109",
+      "area": "Plotting, ISAR",
+      "session": "Plotting tab, session_01YC27Bxm8eTarVBMckuqH9H",
+      "title": "The I/Q views no longer freeze at strong zoom or with almost equal runs",
+      "branch": "claude/great-wozniak-0th2pz",
+      "sha": "e997e93eac0a3060fb355d3b9352a75bad2749ec",
+      "state": "In review",
+      "next": "All tests on Linux and Windows",
+      "comment": 8099198203,
+      "base": "3a7772b80210f969b10ff98d369b2759dda86239"
     }
   ],
   "waiting": [],
@@ -1746,7 +1758,8 @@
     8098802846,
     8098815841,
     8098923663,
-    8098992505
+    8098992505,
+    8099198203
   ],
   "owner_decisions": [
     "UPD-002: FREDDY refuses oblique TE through a magnetic directional layer and explains why (2026-12-23).",
