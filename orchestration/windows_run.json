@@ -1,32 +1,15 @@
 {
  "suite": {
-  "include": [
-   {
-    "version": "UPD-111",
-    "part": "tests"
-   },
-   {
-    "version": "UPD-111",
-    "part": "probes"
-   }
-  ]
+  "include": []
  },
  "ghost": {
   "version": []
  },
  "random": {
-  "version": [
-   "UPD-111"
-  ],
-  "seed": [
-   5311
-  ]
+  "version": [],
+  "seed": []
  },
  "scripts": [
-  {
-   "version": "UPD-111",
-   "script": "UPD-105/visible_words.py"
-  },
   {
    "version": "UPD-111",
    "script": "UPD-105/round_names.py"

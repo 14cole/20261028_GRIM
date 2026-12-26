@@ -3,6 +3,11 @@
     ../UPD-024_to_028/run.sh CHECKOUT ../UPD-105/round_names.py
 """
 import re
+import sys
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+sys.path[1:1] = [str(HERE.parent.parent / 'checks'), str(HERE.parent / 'UPD-024_to_028')]
 from probe_kit import leave
 from PySide6.QtCore import Qt, QTimer
 from PySide6.QtWidgets import QApplication, QDialogButtonBox
