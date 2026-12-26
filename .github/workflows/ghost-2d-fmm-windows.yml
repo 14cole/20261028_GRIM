@@ -20,7 +20,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        part: [fmm, suite, bodies]
+        part: [fmm, suite, bodies, window]
     defaults:
       run:
         working-directory: tools/GHOST
@@ -31,7 +31,9 @@ jobs:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
-          sparse-checkout: tools/GHOST
+          sparse-checkout: |
+            tools/GHOST
+            GRIM_Backend
       - uses: actions/setup-python@v5
         with:
           python-version: '3.13'
@@ -68,3 +70,10 @@ jobs:
       - name: Whole solves against Dense
         if: matrix.part == 'bodies'
         run: python studies/fmm/compare.py --bodies kite:10 airfoil:4 kite:16 glass:8 duct:12 airfoil:8 --solvers dense fmm
+      - name: The window's own jobs
+        if: matrix.part == 'window'
+        env:
+          QT_QPA_PLATFORM: offscreen
+        run: |
+          python -m pip install PySide6==6.11.1 matplotlib==3.11.2
+          python -m unittest discover -s tests -p "test_gui_*.py" -v
