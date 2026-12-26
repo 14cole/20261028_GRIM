@@ -28,4 +28,4 @@ Its first column, "Section .geo", has the same fault. In a window 1,280 px wide 
 
 ## Checks of the tried change
 
-`look.py` in the themes Colorful, Dark, Neutral Dark and Windows Classic prints "ALL TITLES WHOLE" and the pages Geometry and Solver. On `main` it lists the cut titles. Pictures at 992 and 1,280 px looked at. GHOST's tests of its window pass. Not run yet: the full tests and Windows. They follow with the update.
+`look.py` in the themes Colorful, Dark, Neutral Dark and Windows Classic prints "ALL TITLES WHOLE" and the pages Geometry and Solver. On `main` it lists the cut titles. Pictures at 992 and 1,280 px looked at. GHOST's tests of its window pass. The session submitted the change as UPD-091 and UPD-092. The full tests and Windows are in `../UPD-091`.

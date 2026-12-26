@@ -1324,8 +1324,8 @@
       "title": "The column titles of the table of segments are whole",
       "branch": "claude/elegant-johnson-glw64q",
       "sha": "a5cbf4fa893b7689ac33c6d0e09ced3ae3bd2b94",
-      "state": "In review",
-      "next": "Checks on Linux and Windows",
+      "state": "Approved",
+      "next": "Merge",
       "comment": 8079312918,
       "base": "d13e1d60c2a4531056a6cf2146f25b1251b0d59d"
     },
@@ -1336,8 +1336,8 @@
       "title": "The Line Expansion page is hidden",
       "branch": "claude/elegant-johnson-glw64q",
       "sha": "4ac97acd0f81ce12b4908a9a0b97551c0ed4401a",
-      "state": "In review",
-      "next": "Checks on Linux and Windows",
+      "state": "Approved",
+      "next": "Merge",
       "comment": 8079313119,
       "base": "d13e1d60c2a4531056a6cf2146f25b1251b0d59d"
     },
@@ -1360,8 +1360,8 @@
       "title": "The exact fields of absorbing layers are right, and Dense and the FMM are tested against them",
       "branch": "claude/elegant-johnson-glw64q",
       "sha": "dd5fade001d755eb885a0730c54f067c2a4c8036",
-      "state": "In review",
-      "next": "Checks on Linux and Windows",
+      "state": "Approved",
+      "next": "Merge",
       "comment": 8080321801,
       "base": "d13e1d60c2a4531056a6cf2146f25b1251b0d59d"
     },
@@ -1387,6 +1387,30 @@
       "state": "In review",
       "next": "Right; goes in together with UPD-093",
       "comment": 8080894891,
+      "base": "d13e1d60c2a4531056a6cf2146f25b1251b0d59d"
+    },
+    {
+      "id": "UPD-097",
+      "area": "Assembly",
+      "session": "Assembly tab, session_01YC27BxKCvi7dcKHknP4FtY",
+      "title": "Files can be dropped on the tab, the body is solid, and there is less to fill in",
+      "branch": "claude/youthful-gates-63eksi",
+      "sha": "516a5dc6ffe1059458c6de12670efc5a4d8a2bbb",
+      "state": "In review",
+      "next": "Tests on Linux and Windows",
+      "comment": 8082260587,
+      "base": "d13e1d60c2a4531056a6cf2146f25b1251b0d59d"
+    },
+    {
+      "id": "UPD-098",
+      "area": "Assembly",
+      "session": "Assembly tab, session_01YC27BxKCvi7dcKHknP4FtY",
+      "title": "The Interference page shows one row per part, at the angle clicked in Results",
+      "branch": "claude/youthful-gates-63eksi",
+      "sha": "0b5d9cedadad3d68425352531ab2ef6d12a0aef8",
+      "state": "In review",
+      "next": "Tests on Linux and Windows",
+      "comment": 8082455682,
       "base": "d13e1d60c2a4531056a6cf2146f25b1251b0d59d"
     }
   ],
@@ -1544,7 +1568,9 @@
     8079491155,
     8080321801,
     8080452217,
-    8080894891
+    8080894891,
+    8082260587,
+    8082455682
   ],
   "owner_decisions": [
     "UPD-002: FREDDY refuses oblique TE through a magnetic directional layer and explains why (2026-12-23).",

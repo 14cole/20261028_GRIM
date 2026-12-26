@@ -715,7 +715,8 @@ with p.step('a vehicle built in the tab'):
     total = build('vehicle.grim')
     p.value('tab, total field', total)
     near('tab: the built vehicle is exact', total - BODY, vehicle_truth(), 1e-3)
-    near('tab: the features-only file is the total less the body', field('vehicle_features_only.grim'), total - BODY, 1e-9)
+    PARTS = next(name for name in ('vehicle_parts.grim', 'vehicle_features_only.grim') if (p.work / name).is_file())      # the new name and the old one
+    near('tab: the features-only file is the total less the body', field(PARTS), total - BODY, 1e-9)
 
 with p.step('response comparison'):
     page = space.response_comparison
@@ -1118,7 +1119,7 @@ with p.step('tree: labels and conventions'):
     near('tree: the V direction does not change VV and HH', result.rcs[..., :2], 2 * B[..., :2], 1e-6)
 
 with p.step('tree: whole vehicles'):
-    result = try_parts('body and parts', {'body.grim': 'field', 'vehicle_features_only.grim': 'field'})
+    result = try_parts('body and parts', {'body.grim': 'field', PARTS: 'field'})
     near('tree: a body and its parts give the vehicle', result.rcs, field('vehicle.grim') * np.sqrt(4 * np.pi), 1e-6)
     # A GHOST body without cross-pol, whose zeros are stored as +0 or as -0.
     for sign, word in ((1, 'plus'), (-1, 'minus')):
@@ -1127,7 +1128,7 @@ with p.step('tree: whole vehicles'):
         body_file(f'{word}.grim', scale=np.array([1, 1, 0]), **GHOST_FIELD, rcs_amp_real=real, rcs_amp_imag=raw.imag)
         place(f'{word}_vehicle.grim', base_grim=f'{word}.grim', **POINTS)
     for name, parts in (('two vehicles with one body', ('vehicle.grim', 'variant.grim')), ('a vehicle and its own body', ('plus_vehicle.grim', 'plus.grim')),
-                        ('the same parts twice', ('vehicle.grim', 'vehicle_features_only.grim'))):
+                        ('the same parts twice', ('vehicle.grim', PARTS))):
         p.check(f'tree: {name} is refused', try_parts(name, dict.fromkeys(parts, 'field'), 'Intersect') is None)
     # Recorded, not judged: main lets the same body in twice when its zeros are negative.
     p.value('tree, a vehicle and its own body with negative zeros is accepted',
