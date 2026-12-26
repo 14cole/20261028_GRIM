@@ -2,6 +2,8 @@
 
     ../UPD-024_to_028/run.sh CHECKOUT ../UPD-093/exact_picture.py [FINENESS[,FINENESS...] [VIEWS [PICTURE_FOLDER]]]
 
+Fineness 1 and 3 are even meshes, cad10 and cad30 are as a CAD program exports it.
+
 For each view: how many pixels of the body have another color than the nearest triangle there, at rest and while the view turns. Pixels beside an edge
 between two colors are left out, as the view smooths them. "one block hidden" and "open" (a tube without its nozzle) let one look inside. Then the times.
 """
@@ -20,13 +22,13 @@ from matplotlib.colors import to_rgb, to_rgba_array
 from mpl_toolkits.mplot3d.proj3d import proj_transform
 from PySide6.QtWidgets import QMessageBox
 from hand import browse, coat, pause
-from rocket import rocket
+from rocket import cad_rocket, rocket
 from window import app, open_window, settle, work
 from GRIM_Backend.assembly.workspace import _lit_facecolors
 from GRIM_Backend.po.workspace import UNIT_SCALE_M
 from tests.test_assembly_surface_files import write_exodus
 
-fine = [float(k) for k in (sys.argv[1] if len(sys.argv) > 1 else '1,3').split(',')]
+fine = [k if k.startswith('cad') else float(k) for k in (sys.argv[1] if len(sys.argv) > 1 else '1,3,cad10,cad30').split(',')]
 views = int(sys.argv[2]) if len(sys.argv) > 2 else 6
 folder = Path(sys.argv[3]) if len(sys.argv) > 3 else None
 for kind in ('question', 'warning', 'information', 'critical'):
@@ -155,6 +157,11 @@ def look(blocks, name, hide=()):
 
 
 for f in fine:
+    if isinstance(f, str):                                       # cad10, cad30: as a CAD program exports it
+        body = cad_rocket(int(f[3:]))
+        look(body, f'rocket {f}')
+        look(body, f'rocket {f}, nose hidden', hide=('nose',))
+        continue
     body = rocket(f)
     look(body, f'rocket {f:g}')
     look(body, f'rocket {f:g}, nose hidden', hide=('nose',))

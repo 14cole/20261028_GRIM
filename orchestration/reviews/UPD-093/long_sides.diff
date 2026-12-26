@@ -1,0 +1,12 @@
+--- a/GRIM_Backend/po/workspace.py
++++ b/GRIM_Backend/po/workspace.py
+@@ -142,8 +142,7 @@
+             shown = _with_fewer_corners(triangles, corner, label, aim)
+             aim *= 0.95 * most / max(len(shown[0]), 1)
+         triangles, label = shown
+-    else:
+-        triangles, label = _without_long_sides(triangles, label, extent / _PARTS_ACROSS, most)
++    triangles, label = _without_long_sides(triangles, label, extent / _PARTS_ACROSS, most)
+     return [(triangles[label // 2 == number], label[label // 2 == number] % 2 == 1)
+             for number in range(parts)]
+ 

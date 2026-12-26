@@ -1348,8 +1348,8 @@
       "title": "The 3-D view draws thin parts without dark flecks",
       "branch": "claude/youthful-gates-63eksi",
       "sha": "fb665953d9124e82bf16ab03d7bd2aaac8ff0912",
-      "state": "In review",
-      "next": "Checks on Linux and Windows",
+      "state": "Changes requested",
+      "next": "One fault: a body with very many small thin parts leaves the view empty",
       "comment": 8079491155,
       "base": "d13e1d60c2a4531056a6cf2146f25b1251b0d59d"
     },
@@ -1373,7 +1373,7 @@
       "branch": "claude/youthful-gates-63eksi",
       "sha": "aba17a67a09f1f79270c5714b62331426bf31ba2",
       "state": "In review",
-      "next": "Checks on Linux and Windows",
+      "next": "Right; goes in together with UPD-093",
       "comment": 8080452217,
       "base": "d13e1d60c2a4531056a6cf2146f25b1251b0d59d"
     },
@@ -1385,7 +1385,7 @@
       "branch": "claude/youthful-gates-63eksi",
       "sha": "793f7352df346243b416514dbebd7296a9dd90c3",
       "state": "In review",
-      "next": "Checks on Linux and Windows",
+      "next": "Right; goes in together with UPD-093",
       "comment": 8080894891,
       "base": "d13e1d60c2a4531056a6cf2146f25b1251b0d59d"
     }

@@ -27,10 +27,10 @@ Last updated 2026-12-26 01:46 UTC.
 |---|---|---|---|---|
 | UPD-091 | **GHOST** · The column titles of the table of segments are whole | [`a5cbf4fa`](https://github.com/14cole/20261028_GRIM/commit/a5cbf4fa893b7689ac33c6d0e09ced3ae3bd2b94) | In review | Checks on Linux and Windows |
 | UPD-092 | **GHOST** · The Line Expansion page is hidden | [`4ac97acd`](https://github.com/14cole/20261028_GRIM/commit/4ac97acd0f81ce12b4908a9a0b97551c0ed4401a) | In review | Checks on Linux and Windows |
-| UPD-093 | **PO Solver** · The 3-D view draws thin parts without dark flecks | [`fb665953`](https://github.com/14cole/20261028_GRIM/commit/fb665953d9124e82bf16ab03d7bd2aaac8ff0912) | In review | Checks on Linux and Windows |
+| UPD-093 | **PO Solver** · The 3-D view draws thin parts without dark flecks | [`fb665953`](https://github.com/14cole/20261028_GRIM/commit/fb665953d9124e82bf16ab03d7bd2aaac8ff0912) | Changes requested | One fault: a body with very many small thin parts leaves the view empty |
 | UPD-094 | **GHOST 2-D** · The exact fields of absorbing layers are right, and Dense and the FMM are tested against them | [`dd5fade0`](https://github.com/14cole/20261028_GRIM/commit/dd5fade001d755eb885a0730c54f067c2a4c8036) | In review | Checks on Linux and Windows |
-| UPD-095 | **Assembly** · No hint beside "+ Add part" | [`aba17a67`](https://github.com/14cole/20261028_GRIM/commit/aba17a67a09f1f79270c5714b62331426bf31ba2) | In review | Checks on Linux and Windows |
-| UPD-096 | **Assembly** · One "Choose…" button for a response file | [`793f7352`](https://github.com/14cole/20261028_GRIM/commit/793f7352df346243b416514dbebd7296a9dd90c3) | In review | Checks on Linux and Windows |
+| UPD-095 | **Assembly** · No hint beside "+ Add part" | [`aba17a67`](https://github.com/14cole/20261028_GRIM/commit/aba17a67a09f1f79270c5714b62331426bf31ba2) | In review | Right; goes in together with UPD-093 |
+| UPD-096 | **Assembly** · One "Choose…" button for a response file | [`793f7352`](https://github.com/14cole/20261028_GRIM/commit/793f7352df346243b416514dbebd7296a9dd90c3) | In review | Right; goes in together with UPD-093 |
 
 ## Merged
 

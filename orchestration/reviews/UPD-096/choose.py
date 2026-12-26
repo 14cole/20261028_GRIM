@@ -20,7 +20,7 @@ sys.path[1:1] = [str(HERE.parent / 'UPD-024_to_028')]
 import numpy as np
 from PySide6.QtCore import QPoint, Qt
 from PySide6.QtTest import QTest
-from PySide6.QtWidgets import QFileDialog, QMessageBox, QPushButton
+from PySide6.QtWidgets import QFileDialog, QMessageBox, QPushButton, QScrollArea
 from window import app, choose_rows, noise, open_window, settle, work
 from tests import test_assembly_features as shared
 
@@ -87,20 +87,29 @@ PAGES = {'body': ('body', ''), 'page of a point': ('point', 'vent'), 'page of a 
 
 
 def open_list(panel, name):
-    """Press the button with the mouse. Its open list, or None when a file dialog came instead; and how often that came."""
-    if name in PAGES:
-        panel.show_part(*PAGES[name])
-    else:                                                       # the table of all responses is behind the checks
-        panel.review_button.click()
-        for part in panel.findChildren(QPushButton):
-            if part.isCheckable() and part.isVisible() and 'response' in part.text().lower() and not part.isChecked():
-                part.click()
+    """Press the button with the mouse. Its open list, or None when a file dialog came instead."""
+    kind = 'line' if 'line' in name else 'point'
+    panel.show_part(*PAGES.get(name, (kind, {'point': 'vent', 'line': 'seam'}[kind])))
     settle(window, .05)
     button = buttons(panel)[name][0][0]
-    if not button.isVisible():
-        button.click() if button.menu() is None else button.menu().popup(button.mapToGlobal(QPoint(0, button.height())))
-    else:
-        QTest.mousePress(button, Qt.MouseButton.LeftButton); QTest.mouseRelease(button, Qt.MouseButton.LeftButton)
+    if name not in PAGES:                                        # the table of all responses is in a fold of the page
+        fold = button.parentWidget()
+        while not hasattr(fold, 'header'):
+            fold = fold.parentWidget()
+        if not fold.header.isChecked():
+            QTest.mouseClick(fold.header, Qt.MouseButton.LeftButton)
+        settle(window, .05)
+    area = button.parentWidget()
+    while area is not None:
+        if isinstance(area, QScrollArea):
+            area.ensureWidgetVisible(button)
+        area = area.parentWidget()
+    settle(window, .05)
+    if button.visibleRegion().boundingRect().height() < button.height() // 2:
+        say(False, f'{name}: the button cannot be seen')
+    QTest.mousePress(button, Qt.MouseButton.LeftButton, Qt.KeyboardModifier.NoModifier, button.visibleRegion().boundingRect().center())
+    app.processEvents()
+    QTest.mouseRelease(button, Qt.MouseButton.LeftButton, Qt.KeyboardModifier.NoModifier, button.visibleRegion().boundingRect().center())
     app.processEvents()
     menu = button.menu()
     return menu if menu is not None and menu.isVisible() else None
@@ -166,6 +175,14 @@ for name in buttons(panel):
     say([f.name in t for f, t in zip(found, dict.fromkeys(texts))] == [True] * len(found) and all(f.is_file() for f in found), f'{name}: each line chooses its file, {[f.name for f in found]}')
     chosen, dialogs, _ = choose(panel, name, 'Browse…', answer=v.dir / 'cavity.grim')
     say((chosen, dialogs) == (str(v.dir / 'cavity.grim'), 1), f'{name}: Browse… takes a file from the disk')
+    # two files of one name: the status bar tells them apart
+    menu, told = open_list(panel, name), []
+    for action in [a for a in menu.actions() if a.text() == 'seam.grim']:
+        for k in range(4):                                       # Qt leaves out the first move after a list has opened
+            QTest.mouseMove(menu, menu.actionGeometry(action).center() + QPoint(3 * k, 0)); app.processEvents()
+        told.append(window.statusBar().currentMessage() if menu.activeAction() is action else 'the mouse is not on it')
+    menu.close(); app.processEvents()
+    say(told == [str(v.dir / 'seam.grim'), str(other / 'seam.grim')] and window.statusBar().isVisible(), f'{name}: with the mouse on them the status bar shows {[t[-22:] for t in told]}')
 # 4. a copy that is not saved, renamed, saved, moved away, removed
 choose_rows(window, 1); window._duplicate_selected(); settle(window, .3)
 row = window.table.rowCount() - 1

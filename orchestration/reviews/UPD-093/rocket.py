@@ -1,4 +1,6 @@
 """A finned rocket in metres, its outside out: ogive nose, tube with a boat tail and a nozzle one can look into, four swept fins, four canards, each a closed thin solid."""
+import sys
+
 import numpy as np
 
 
@@ -62,8 +64,28 @@ def rocket(fine=1.):
     return {'nose': hull[front], 'tube': hull[~front], 'fins': quarter(fins[0]), 'canards': quarter(fins[1])}
 
 
+def cad_rocket(detail=30):
+    """The same rocket as a CAD program exports it: long triangles along the tube, two for each flat face, and most of them on small round parts.
+
+    `detail` 10 gives about 19,000 triangles, 30 about 57,000.
+    """
+    t = np.linspace(0., 1., 61)[1:]
+    nose = [(0., 1.5)] + [(.1 * np.sin(np.pi / 2 * k) ** .8, 1.5 - .55 * k) for k in t]
+    tail = [(.1, -1.25), (.075, -1.4)] + [(.075 - .03 * k, -1.4 + .2 * k) for k in np.linspace(0, 1, 13)[1:]] + [(0., -1.2)]
+    hull = turned_body(nose + tail, 96)
+    front = hull[..., 1].mean(axis=1) > .95
+    quarter = lambda mesh: np.concatenate([spun(mesh, np.pi / 4 + k * np.pi / 2) for k in range(4)])
+    turn = np.linspace(0, np.pi, detail + 1)
+    lug = turned_body([(0., .012)] + [(.009 * np.sin(a), .012 * np.cos(a)) for a in turn[1:-1]] + [(0., -.012)], detail)
+    lugs = np.concatenate([spun(lug + [.103, y, 0], angle) for y in np.linspace(.8, -1.1, 12) for angle in (0., np.pi)])
+    duct = np.array([[x, y, z] for x in (.095, .115) for y in (-1.1, .8) for z in (-.01, .01)])
+    faces = np.array([[0, 1, 3], [0, 3, 2], [4, 7, 5], [4, 6, 7], [0, 5, 1], [0, 4, 5], [2, 3, 7], [2, 7, 6], [0, 2, 6], [0, 6, 4], [1, 5, 7], [1, 7, 3]])
+    return {'nose': hull[front], 'tube': hull[~front], 'fins': quarter(fin(-.95, .36, .16, .2, .16, .006, .092, 1, 2)),
+            'canards': quarter(fin(1.0, .12, .05, .09, .05, .004, .094, 1, 2)), 'lugs': lugs, 'duct': spun(outward(duct[faces]), np.pi / 2)}
+
+
 if __name__ == '__main__':
-    body = rocket()
+    body = cad_rocket() if sys.argv[1:] == ['cad'] else rocket()
     body['hull'] = np.concatenate([body.pop('nose'), body.pop('tube')])
     for name, mesh in body.items():
         edges = np.round(mesh, 9)[:, [[0, 1], [1, 2], [2, 0]]].reshape(-1, 2, 3)
