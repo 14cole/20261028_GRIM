@@ -32,12 +32,14 @@ from GRIM_Backend.assembly.scene_picking import (
     path_distance,
     surface_depth,
 )
+from GRIM_Backend.assembly.skin_view import SHOWN, solid_skin
+from GRIM_Backend.assembly.vehicle_ui import vehicle_files
 
 
 _GUI_IMPORT_ERROR: Exception | None = None
 try:  # Keep the pure scene model importable in headless/minimal environments.
     from matplotlib.backends.backend_qtagg import FigureCanvasQTAgg as FigureCanvas
-    from matplotlib.collections import PolyCollection
+    from matplotlib.collections import CircleCollection, LineCollection, PolyCollection
     from matplotlib.colors import to_rgba, to_rgba_array
     from matplotlib.figure import Figure
     from matplotlib.ticker import FuncFormatter, MaxNLocator
@@ -50,6 +52,7 @@ try:  # Keep the pure scene model importable in headless/minimal environments.
         QDialog,
         QHBoxLayout,
         QLabel,
+        QLineEdit,
         QPushButton,
         QSizePolicy,
         QSlider,
@@ -555,6 +558,16 @@ def _line_endpoint_orientation_overlays(
     }
 
 
+def _outward_of_segments(paths: tuple[np.ndarray, ...], endpoint_normals: Any | None) -> Any:
+    """Which way is out at each segment of checked line paths, or None where that is not known."""
+
+    if endpoint_normals is None:
+        return None
+    if len(paths) == 1 and np.ndim(endpoint_normals) == 3:
+        endpoint_normals = (endpoint_normals,)
+    return np.concatenate([np.sum(ends, axis=1, dtype=float) for ends in endpoint_normals])
+
+
 def _line_frame_orientation_overlays(
     paths: tuple[np.ndarray, ...],
     endpoint_normals: Any | None,
@@ -708,7 +721,8 @@ class AssemblySceneGroup:
     display_count: int = 0
     display_only: bool = True
     master_geometry: Any | None = field(default=None, repr=False)
-    display_cache: dict[int | None, np.ndarray] = field(
+    # The triangles for each cap, and which of them belong to closed pieces (None: not known).
+    display_cache: dict[int | None, tuple[np.ndarray, Any]] = field(
         default_factory=dict, repr=False
     )
     detail_cap: int | None = None
@@ -763,7 +777,7 @@ class AssemblySceneModel:
     def _cached_surface_proxy(
         group: AssemblySceneGroup,
         max_triangles: int | None,
-    ) -> np.ndarray:
+    ) -> tuple[np.ndarray, Any]:
         source = group.master_geometry
         if source is None:
             raise ValueError("surface group does not retain a display master")
@@ -771,13 +785,27 @@ class AssemblySceneModel:
         cached = group.display_cache.get(cap)
         if cached is not None:
             return cached
+        whole = group.display_cache[MAX_DISPLAY_TRIANGLES]
         if len(source) <= cap:
-            proxy = source
+            proxy = whole
+        elif whole[1] is not None:
+            proxy = solid_skin(source, round(cap * SHOWN / MAX_DISPLAY_TRIANGLES))
         else:
-            proxy = decimate_triangles_for_display(source, cap)
-            proxy.setflags(write=False)
+            fewer = decimate_triangles_for_display(source, cap)
+            fewer.setflags(write=False)
+            proxy = fewer, None
         group.display_cache[cap] = proxy
         return proxy
+
+    def _show_surface(self, group: AssemblySceneGroup, max_triangles: int | None) -> bool:
+        """Draw a surface with at most this many triangles; whether that changes it."""
+
+        proxy, closed = self._cached_surface_proxy(group, max_triangles)
+        if group.geometry is proxy:
+            return False
+        group.geometry, group.style["closed"] = proxy, closed
+        group.display_count = len(proxy)
+        return True
 
     def clear(self) -> None:
         if not self._groups:
@@ -807,27 +835,33 @@ class AssemblySceneModel:
         layer: float = 0.0,
         drawn: bool = True,
         closed: Any = None,
+        solid: bool = False,
+        bounds_m: np.ndarray | None = None,
     ) -> AssemblySceneGroup:
         """Add a bounded display master while retaining full counts/bounds.
 
-        A surface with a higher ``layer`` (0 to 1) is drawn over the others. Only the triangles
-        of one surface are sorted by their depth, so parts that hide each other belong in one:
-        ``color`` can hold a color for each triangle. One that is not ``drawn`` can be clicked
-        and outlined. ``closed`` tells for each triangle whether it belongs to a closed piece, if
-        all of them are drawn with their outside out: then no far side shows through a thin part.
+        A surface with a higher ``layer`` (0 to 1) is drawn over another one that is nearly as
+        close to the viewer. ``color`` can hold a color for each triangle. One that is not
+        ``drawn`` can be clicked and outlined. ``solid`` prepares any mesh so that it is drawn
+        without gaps. ``closed`` is for one that is prepared: whether each triangle belongs to a
+        closed piece, if all of them have their outside out. Then no far side shows through a
+        thin part, and parts hide each other.
         """
 
         key = _group_id(group_id)
         source = _finite_triangles(triangles_m, label="body triangles")
         source_count = len(source)
-        full_bounds = _bounds_from_points(source.reshape(-1, 3))
+        full_bounds = _bounds_from_points(source.reshape(-1, 3)) if bounds_m is None else bounds_m
         # Cache only a deterministic, bounded master. Retaining the entire
         # prepared STL here can double peak memory; the backend remains the
         # authoritative owner of full physics geometry.
-        master = decimate_triangles_for_display(
-            source, MAX_DISPLAY_TRIANGLES
-        )
-        master.setflags(write=False)
+        if solid:
+            master, closed = solid_skin(source)
+        else:
+            master = decimate_triangles_for_display(
+                source, MAX_DISPLAY_TRIANGLES
+            )
+            master.setflags(write=False)
         cap = self._normalize_surface_cap(max_triangles)
         group = AssemblySceneGroup(
             key,
@@ -849,12 +883,10 @@ class AssemblySceneModel:
             display_count=len(master),
             display_only=True,
             master_geometry=master,
-            display_cache={MAX_DISPLAY_TRIANGLES: master},
+            display_cache={MAX_DISPLAY_TRIANGLES: (master, closed)},
             detail_cap=cap,
         )
-        proxy = self._cached_surface_proxy(group, cap)
-        group.geometry = proxy
-        group.display_count = len(proxy)
+        self._show_surface(group, cap)
         return self._store(group)
 
     def add_bor_profile(
@@ -871,7 +903,6 @@ class AssemblySceneModel:
         edgecolor: str = "none",
         render_mode: str = "Solid",
     ) -> AssemblySceneGroup:
-        key = _group_id(group_id)
         profile = np.asarray(profile_rho_z_m, dtype=float)
         surface = revolve_bor_profile_cad(
             profile, circumferential_samples=circumferential_samples
@@ -884,36 +915,11 @@ class AssemblySceneModel:
             ],
             dtype=float,
         )
-        source_count = len(surface)
-        master = decimate_triangles_for_display(
-            surface, MAX_DISPLAY_TRIANGLES
+        return self.add_body_triangles(
+            group_id, surface, max_triangles=max_triangles, visible=visible, label=label,
+            color=color, alpha=alpha, edgecolor=edgecolor, render_mode=render_mode,
+            solid=True, bounds_m=full_bounds,
         )
-        master.setflags(write=False)
-        cap = self._normalize_surface_cap(max_triangles)
-        group = AssemblySceneGroup(
-            key,
-            "surface",
-            master,
-            full_bounds,
-            bool(visible),
-            str(label),
-            {
-                "color": color,
-                "alpha": float(alpha),
-                "edgecolor": edgecolor,
-                "render_mode": normalize_body_render_mode(render_mode),
-            },
-            source_count=source_count,
-            display_count=len(master),
-            display_only=True,
-            master_geometry=master,
-            display_cache={MAX_DISPLAY_TRIANGLES: master},
-            detail_cap=cap,
-        )
-        proxy = self._cached_surface_proxy(group, cap)
-        group.geometry = proxy
-        group.display_count = len(proxy)
-        return self._store(group)
 
     def set_surface_detail(
         self,
@@ -932,14 +938,10 @@ class AssemblySceneModel:
         if group.kind != "surface":
             raise ValueError("triangle detail applies only to surface groups")
         cap = self._normalize_surface_cap(max_triangles)
-        proxy = self._cached_surface_proxy(group, cap)
         if remember:
             group.detail_cap = cap
-        if group.geometry is proxy:
-            return
-        group.geometry = proxy
-        group.display_count = len(proxy)
-        self._notify("replaced", group.group_id)
+        if self._show_surface(group, cap):
+            self._notify("replaced", group.group_id)
 
     def set_surface_rendering(
         self,
@@ -1008,6 +1010,8 @@ class AssemblySceneModel:
                     "orientation_length_m": length,
                     "normal_color": NORMAL_VECTOR_COLOR,
                     "roll_color": ROLL_VECTOR_COLOR,
+                    # Which way is out at each point, where the plan tells it.
+                    "outward": None if normals is None else np.array(normals, dtype=float),
                     **overlays,
                 },
                 source_count=len(points),
@@ -1067,6 +1071,7 @@ class AssemblySceneModel:
                     "normal_color": NORMAL_VECTOR_COLOR,
                     "tangent_color": LINE_TANGENT_VECTOR_COLOR,
                     "binormal_color": LINE_BINORMAL_VECTOR_COLOR,
+                    "outward": _outward_of_segments(paths, endpoint_normals),
                     **overlays,
                     **frames,
                 },
@@ -1148,8 +1153,10 @@ if GUI_AVAILABLE:
         rgba[:, :3] *= (0.72 + 0.28 * facing)[:, None]
         return np.clip(rgba, 0.0, 1.0)
 
-    class _OutsideCollection(PolyCollection):
-        """Triangles of a skin whose outside is out, for axes in 3-D.
+    class _Skin(PolyCollection):
+        """The solid parts of a vehicle, with their outside out, for axes in 3-D.
+
+        Matplotlib draws one artist after the other. In one, the parts hide each other.
 
         Poly3DCollection sorts triangles by the depth of their middle. In a part that is thinner
         than its triangles are long, that puts some of the far side in front. Here a triangle
@@ -1160,35 +1167,110 @@ if GUI_AVAILABLE:
 
         smooth = True               # off while the view turns, as it takes twice as long
 
-        def __init__(self, triangles, closed, facecolors, **options):
-            self._skin = np.asarray(triangles, float), np.asarray(closed, bool), facecolors
+        def __init__(self, **options):
             super().__init__([], **options)
-            # The background shows in the seams between smoothed triangles, so a line in the color
-            # of each covers them. Through a transparent body that line would show twice.
-            self._seam = 0.5 if self.get_alpha() in (None, 1.0) else 0.0
-            self.set_edgecolor("face" if self._seam else "none")
+            self._parts, self._together = {}, None
+
+        def put(self, group_id, part):
+            """Draw this part of a group: triangles, closed, colors and layer. None takes it out."""
+            self._parts.pop(group_id, None)
+            if part is not None:
+                self._parts[group_id] = part
+            self._together = None
+
+        @property
+        def shown(self):
+            return bool(self._parts)
 
         def do_3d_projection(self):
-            triangles, closed, colors = self._skin
+            if not self._parts:
+                self.set_verts([])
+                return np.inf
+            if self._together is None:
+                self._together = [np.concatenate(each) for each in zip(*self._parts.values())]
+            triangles, closed, colors, layer = self._together
             corners = np.stack(proj_transform(*triangles.reshape(-1, 3).T, self.axes.M), axis=1)
             corners = np.asarray(corners).reshape(-1, 3, 3)
             one, two = np.moveaxis(corners[:, 1:, :2] - corners[:, :1, :2], 1, 0)
             faces = one[:, 0] * two[:, 1] > one[:, 1] * two[:, 0]
             depth = corners[..., 2]
+            lead = layer * _LAYER_LEAD * np.ptp(depth)
             depth = np.where(
-                faces, 0.5 * (depth.min(axis=1) + depth.mean(axis=1)), depth.max(axis=1))
+                faces, 0.5 * (depth.min(axis=1) + depth.mean(axis=1)), depth.max(axis=1)) - lead
             seen = np.flatnonzero(faces | ~closed)
             seen = seen[np.argsort(-depth[seen], kind="stable")]
             self.set_antialiased(self.smooth)
-            self.set_linewidth(self._seam if self.smooth else 0.0)
+            # The background shows in the seams between smoothed triangles, so a line in the color
+            # of each covers them. Through a transparent body that line would show twice.
+            opaque = colors[:, 3].min() == 1.0
+            self.set_edgecolor("face" if opaque else "none")
+            self.set_linewidth(0.5 if opaque and self.smooth else 0.0)
             self.set_verts(corners[seen][..., :2])
             self.set_facecolor(colors[seen])
             return depth[seen].min(initial=np.inf)
 
+    class _SkinPart:
+        """What stands for the artist of a group that is drawn with others in one skin."""
+
+        def __init__(self, skin, group_id, *part):
+            self._skin, self._group_id, self._part = skin, group_id, part
+
+        def set_visible(self, visible):
+            self._skin.put(self._group_id, self._part if visible else None)
+
+        def remove(self):
+            self._skin.put(self._group_id, None)
+
+    def _on_far_side(axes, points, outward):
+        """Screen places of points on a skin, and whether their outside is away from the viewer."""
+        step = 1e-3 * np.ptp(axes.get_xlim())
+        length = np.linalg.norm(outward, axis=1, keepdims=True)
+        x, y, depth = proj_transform(*points.T, axes.M)
+        out = points + step * outward / np.where(length > 0.0, length, 1.0)
+        return np.column_stack((x, y)), np.asarray(proj_transform(*out.T, axes.M)[2] - depth) > 1e-9
+
+    class _PointsOnSkin(CircleCollection):
+        """Points for axes in 3-D; those on the far side of a skin that is shown are faint."""
+
+        def __init__(self, axes, skin, points, outward, color, size, **options):
+            super().__init__([size], offsets=points[:, :2], offset_transform=axes.transData, **options)
+            self._all = skin, points, outward, np.tile(to_rgba(color), (len(points), 1))
+
+        def do_3d_projection(self):
+            skin, points, outward, colors = self._all
+            places, far = _on_far_side(self.axes, points, outward)
+            colors[:, 3] = np.where(far & skin.shown, _FAR_SIDE, 1.0)
+            order = np.argsort(~far, kind="stable")
+            self.set_offsets(places[order])
+            self.set_color(colors[order])
+            return 0.0
+
+    class _LinesOnSkin(LineCollection):
+        """Line paths for axes in 3-D; what is on the far side of a skin that is shown is faint."""
+
+        def __init__(self, skin, paths, outward, color, **options):
+            super().__init__([], capstyle="round", **options)
+            self._all = skin, np.concatenate(
+                [np.stack((path[:-1], path[1:]), axis=1) for path in paths]), outward, to_rgba(color)
+
+        def do_3d_projection(self):
+            skin, segments, outward, color = self._all
+            _places, far = _on_far_side(self.axes, segments.mean(axis=1), outward)
+            ends = np.column_stack(proj_transform(*segments.reshape(-1, 3).T, self.axes.M)[:2])
+            colors = np.tile(color, (len(segments), 1))
+            colors[far & skin.shown, 3] *= _FAR_SIDE
+            order = np.argsort(~far, kind="stable")
+            self.set_segments(ends.reshape(-1, 2, 2)[order])
+            self.set_color(colors[order])
+            return 0.0
+
     # Drawing order. One mean depth per group would hide features behind the
-    # large body they sit on, so features are always drawn over surfaces, and
-    # wings over the body. A click picks in the same order.
+    # large body they sit on, so features are always drawn over surfaces. A wing
+    # that lies in the skin of the body is drawn over it: a layer counts as
+    # nearer by this share of the depth of the scene. A click picks in the same order.
     _SURFACE_ZORDER, _LINE_ZORDER, _POINT_ZORDER, _ARROW_ZORDER = 1, 3, 4, 5
+    _LAYER_LEAD = 0.02
+    _FAR_SIDE = 0.25    # how much of the color features on the far side of the body keep
     _CLICK_SLOP = 4.0  # pixels the pointer may move before a click is a drag
 
     # Runtime-only association between a tree item and one or more stable scene
@@ -1205,7 +1287,7 @@ if GUI_AVAILABLE:
         _FEEDBACK_DEFAULTS = {
             "empty": (
                 "Nothing to show yet\n"
-                "Choose a body to start"
+                "Choose a body to start, or drop your files here"
             ),
             "loading": "Drawing the vehicle\u2026",
             "error": "The 3-D view could not be drawn",
@@ -1256,6 +1338,8 @@ if GUI_AVAILABLE:
             self._model_listener_attached = True
             self.destroyed.connect(self._detach_model_listener)
             self._artists: dict[str, Any] = {}
+            self._skin = _Skin(zorder=_SURFACE_ZORDER)
+            self.axes.add_collection3d(self._skin, autolim=False)
             self._marked_group: str | None = None
             self._mark_artist: Any = None
             self._outline_of: tuple[Any, Any] = (None, None)
@@ -1618,13 +1702,15 @@ if GUI_AVAILABLE:
                         zorder=zorder,
                     )
                 elif style.get("closed") is not None and mode == "Solid":
-                    artist = _OutsideCollection(
+                    colors = _lit_facecolors(facecolor, group.geometry)
+                    colors[:, 3] = alpha
+                    artist = _SkinPart(
+                        self._skin,
+                        group.group_id,
                         group.geometry,
-                        style["closed"],
-                        _lit_facecolors(facecolor, group.geometry),
-                        alpha=alpha,
-                        label=group.label,
-                        zorder=zorder,
+                        np.asarray(style["closed"], dtype=bool),
+                        colors,
+                        np.full(len(colors), float(style.get("layer", 0.0))),
                     )
                 else:
                     artist = Poly3DCollection(
@@ -1636,20 +1722,28 @@ if GUI_AVAILABLE:
                         label=group.label,
                         zorder=zorder,
                     )
-                self.axes.add_collection3d(artist)
+                if not isinstance(artist, _SkinPart):
+                    self.axes.add_collection3d(artist)
                 artists.append(artist)
             elif group.kind == "points":
                 points = group.geometry
-                artist = self.axes.scatter(
-                    points[:, 0],
-                    points[:, 1],
-                    points[:, 2],
-                    c=style.get("color", "#38bdf8"),
-                    s=style.get("size", 28.0),
-                    depthshade=style.get("depthshade", True),
-                    label=group.label,
-                    zorder=_POINT_ZORDER,
-                )
+                if style.get("outward") is not None:
+                    artist = _PointsOnSkin(
+                        self.axes, self._skin, points, style["outward"],
+                        style["color"], style["size"], label=group.label, zorder=_POINT_ZORDER,
+                    )
+                    self.axes.add_collection3d(artist, autolim=False)
+                else:
+                    artist = self.axes.scatter(
+                        points[:, 0],
+                        points[:, 1],
+                        points[:, 2],
+                        c=style.get("color", "#38bdf8"),
+                        s=style.get("size", 28.0),
+                        depthshade=style.get("depthshade", True),
+                        label=group.label,
+                        zorder=_POINT_ZORDER,
+                    )
                 artists.append(artist)
                 length = float(
                     style.get(
@@ -1676,15 +1770,22 @@ if GUI_AVAILABLE:
                 if roll_artist is not None:
                     artists.append(roll_artist)
             elif group.kind == "lines":
-                artist = Line3DCollection(
-                    group.geometry,
-                    colors=style.get("color", "#f59e0b"),
-                    linewidths=style.get("linewidth", 2.0),
-                    linestyles=style.get("linestyle", "-"),
-                    alpha=style.get("alpha", 1.0),
-                    label=group.label,
-                    zorder=_LINE_ZORDER,
-                )
+                looks = {
+                    "linewidths": style.get("linewidth", 2.0),
+                    "linestyles": style.get("linestyle", "-"),
+                    "label": group.label,
+                    "zorder": _LINE_ZORDER,
+                }
+                if style.get("outward") is not None:
+                    artist = _LinesOnSkin(
+                        self._skin, group.geometry, style["outward"], style["color"], **looks)
+                else:
+                    artist = Line3DCollection(
+                        group.geometry,
+                        colors=style.get("color", "#f59e0b"),
+                        alpha=style.get("alpha", 1.0),
+                        **looks,
+                    )
                 # Variable-length line paths form a ragged segment sequence.
                 # Matplotlib's automatic limits path coerces that sequence to
                 # a rectangular ndarray; GRIM fits from the scene-model bounds
@@ -1839,6 +1940,7 @@ if GUI_AVAILABLE:
                 if (
                     group.kind != "surface"
                     or group.style.get("closed") is not None
+                    and group.style["render_mode"] == "Solid"
                     or not group.style.get("drawn", True)
                     or not group.visible
                     or group.display_count <= fast_cap
@@ -1866,13 +1968,10 @@ if GUI_AVAILABLE:
                 self._request_draw()
 
         def _smooth_skins(self, smooth: bool) -> bool:
-            """Smooth the triangles of the skins or not; whether that changes any."""
+            """Smooth the triangles of the skin or not; whether that changes any."""
 
-            changed = [artist for artist in self._artists.values()     # a surface is drawn as one
-                       if isinstance(artist, _OutsideCollection) and artist.smooth != smooth]
-            for artist in changed:
-                artist.smooth = smooth
-            return bool(changed)
+            changed, self._skin.smooth = self._skin.smooth != smooth, smooth
+            return changed
 
         def _pointer_pressed(self, event: Any) -> None:
             if event.inaxes is not self.axes:
@@ -2256,9 +2355,9 @@ if GUI_AVAILABLE:
             self._selecting_by_click = False
             self.scene_canvas.clicked.connect(self._scene_clicked)
             self.scene_canvas.describe_at = self._describe_part
-            self._triangle_detail_name = "Balanced"
+            self._triangle_detail_name = "High"
             self._body_render_mode = "Solid"
-            self._body_opacity = 0.45
+            self._body_opacity = 1.0
 
             outer = QVBoxLayout(self)
             outer.setContentsMargins(10, 10, 10, 10)
@@ -2349,7 +2448,7 @@ if GUI_AVAILABLE:
                 "Visualization-only body opacity (minimum 5%). To hide the body, "
                 "uncheck its Show box in the Assembly tree."
             )
-            self.lbl_body_opacity = QLabel("45%")
+            self.lbl_body_opacity = QLabel("100%")
             display_row.addWidget(self.sld_body_opacity)
             display_row.addWidget(self.lbl_body_opacity)
             display_row.addStretch(1)
@@ -2379,8 +2478,8 @@ if GUI_AVAILABLE:
             )
             self.chk_interaction_lod.setChecked(True)
             self.chk_interaction_lod.setToolTip(
-                "Temporarily uses at most 4,000 cached body facets while dragging, "
-                "then restores the selected detail on release."
+                "Draws the vehicle more coarsely while dragging, then restores it "
+                "on release."
             )
             detail_row.addWidget(self.chk_interaction_lod)
             display_layout.addLayout(detail_row)
@@ -3119,7 +3218,7 @@ if GUI_AVAILABLE:
                         self.add_body_triangles(
                             group_id, triangles, label=name,
                             color=self._part_color("wing", name),
-                            layer=0.5,
+                            layer=1.0,
                         )
                         self._part_groups[group_id] = ("wing", name, ())
                         scene_ids.append(group_id)
@@ -3320,7 +3419,7 @@ if GUI_AVAILABLE:
             kwargs["render_mode"] = self._body_render_mode
             kwargs["alpha"] = self._body_opacity
             group = self.scene_canvas.add_body_triangles(
-                group_id, triangles_m, **kwargs
+                group_id, triangles_m, solid=True, **kwargs
             )
             self._update_body_detail_label()
             return group
@@ -3383,14 +3482,13 @@ if GUI_AVAILABLE:
         def _part_at(self, x: float, y: float) -> tuple[str, str, str] | None:
             """Kind, name and placement ID of the part drawn at a canvas pixel.
 
-            Follows the drawing order: points and lines, then the nearest wing,
-            then the body.
+            Follows the drawing order: points and lines, then the surface in front.
             """
 
             axes = self.scene_canvas.axes
             pointer = np.array([x, y], dtype=float)
             reach = REACH * self.scene_canvas.device_pixel_ratio
-            features, surfaces = [], []
+            features, surfaces, reached = [], [], []
             for group_id, (kind, name, ids) in self._part_groups.items():
                 if group_id not in self.scene_model.group_ids:
                     continue
@@ -3398,13 +3496,11 @@ if GUI_AVAILABLE:
                 if not group.visible:
                     continue
                 if group.kind == "surface":
-                    drawn = group.master_geometry
-                    sampled = len(drawn) < group.source_count
-                    depth = surface_depth(
-                        on_screen(axes, drawn), pointer, reach if sampled else 0.0
-                    )
+                    drawn = on_screen(axes, group.master_geometry)
+                    reached += [drawn[:, 2].min(), drawn[:, 2].max()]
+                    depth = surface_depth(drawn, pointer)
                     if depth is not None:
-                        surfaces.append((kind == "body", depth, (kind, name, "")))
+                        surfaces.append((depth, group.style["layer"], (kind, name, "")))
                     continue
                 if group.kind == "points":
                     distances = np.linalg.norm(
@@ -3423,7 +3519,10 @@ if GUI_AVAILABLE:
                     )
             if features:
                 return min(features)[1]
-            return min(surfaces)[2] if surfaces else None
+            if not surfaces:
+                return None
+            lead = _LAYER_LEAD * (max(reached) - min(reached))
+            return min(surfaces, key=lambda found: found[0] - lead * found[1])[2]
 
         def _describe_part(self, x: float, y: float) -> str:
             hit = self._part_at(x, y)
@@ -3584,6 +3683,7 @@ if GUI_AVAILABLE:
                 if old_widget is not None:
                     old_widget.setParent(None)
             self._feature_controls = widget
+            self.setAcceptDrops(hasattr(widget, "use_files"))
             if widget is None:
                 self.feature_controls_host.setVisible(False)
                 return
@@ -3602,6 +3702,21 @@ if GUI_AVAILABLE:
                 self._follow_placement_units()
             self.feature_controls_layout.addWidget(widget)
             self.feature_controls_host.setVisible(True)
+            for field in self.findChildren(QLineEdit):
+                field.setAcceptDrops(False)     # it would take a dropped file as text
+
+        def dragEnterEvent(self, event) -> None:
+            if vehicle_files(event.mimeData()):
+                event.acceptProposedAction()
+            else:                               # other files go to the datasets, as in every tab
+                super().dragEnterEvent(event)
+
+        def dropEvent(self, event) -> None:
+            panel, files = self._feature_controls, vehicle_files(event.mimeData())
+            part = panel.part_at(self.mapToGlobal(event.position().toPoint()))
+            event.acceptProposedAction()
+            # The program that the files come from waits until this returns, so questions come later.
+            QTimer.singleShot(0, lambda: panel.use_files(files, part))
 
         @staticmethod
         def _normalize_feature_result(value: Any) -> FeatureBuildResult:
@@ -3650,9 +3765,8 @@ if GUI_AVAILABLE:
         ) -> None:
             """Completion hook for an asynchronous external feature service."""
 
-            label = str(name).strip() or "Assembly with features"
-            self.lbl_status.setText(f"Feature build completed: {label}")
-            self.feature_built.emit(label, payload, str(history))
+            self.feature_built.emit(
+                str(name).strip() or "Assembly with features", payload, str(history))
 
 
 else:

@@ -1246,7 +1246,7 @@ class PoSolver(BuildFiles):
         np.testing.assert_allclose(turning, coated, atol=2)
         self.assertFalse(canvas._lod_artist.get_visible())
         mouse("button_release_event", 25)
-        self.assertTrue(canvas._artists["body"].smooth)
+        self.assertTrue(canvas._skin.smooth)
         # Without the top one looks at the inside of the other side.
         page.materials._eyes["top"].click()
         canvas.draw()

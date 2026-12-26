@@ -116,7 +116,9 @@ class MappingWorkflowMixin:
 
 class AssemblyWorkflowMixin:
     def create_variant_path(self, path, name):
-        from GRIM_Backend.assembly.panel import write_feature_assembly_recipe, _recipe_target_path
+        from GRIM_Backend.assembly.panel import (
+            write_feature_assembly_recipe, _features_only_grim_output_path, _recipe_target_path,
+        )
         if self.job_is_running():
             raise ValueError('Wait for the current assembly operation before creating a variant.')
         name = str(name).strip()
@@ -127,13 +129,13 @@ class AssemblyWorkflowMixin:
         self._pull_values()
         values = self.recipe_values_with_vehicle_placements(target)
         stem = target.name.removesuffix('.assembly.json').removesuffix('.json')
-        output = target.with_name(stem + '_total.grim')
+        output = target.with_name(stem + '_vehicle.grim')
         suffix = 2
-        while output.exists() or output.with_name(output.stem + '_features_only.grim').exists():
-            output = target.with_name(f'{stem}_{suffix}_total.grim')
+        while output.exists() or _features_only_grim_output_path(output).exists():
+            output = target.with_name(f'{stem}_{suffix}_vehicle.grim')
             suffix += 1
         if values.output_grim and output.resolve() == Path(values.output_grim).resolve():
-            output = target.with_name(f'{stem}_variant_total.grim')
+            output = target.with_name(f'{stem}_variant_vehicle.grim')
             if output.exists(): raise ValueError('Choose another variant filename; its output already exists.')
         values.output_grim = str(output)
         saved = write_feature_assembly_recipe(values, target, name=self.recipe_name_edit.text(), variant=name)
