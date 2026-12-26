@@ -132,11 +132,14 @@ if part == 'drops':
     # 4. A response that fits nothing does not keep the others out.
     new('box.stl', 'points.csv', 'seam.grim', 'body.grim', 'vent.grim'); h = has()
     say(h['body'] == 'body.grim' and h['point'] == {'vent': 'vent.grim'} and 'seam.grim' in says(), f'the CSV of the lines was forgotten: {h} | {says()}')
-    # 5. The same CSV again, after the vehicle was saved and opened.
+    # 5. The same files again after the vehicle was saved and opened, and with their paths written in another way. On Windows the first is enough: "C:/" and "C:\".
     new(*WHOLE); panel._pull_values(); from GRIM_Backend.assembly.model import write_feature_assembly_recipe
-    saved = write_feature_assembly_recipe(panel.model.values, D / 'whole.assembly.json', name='study', variant='a'); new(Path(saved).name); before = has(); drop('points.csv'); h = has()
-    say(not asked and h == before, f"the CSV of an opened vehicle, dropped again: {len(asked)} questions, {before['points']} -> {h['points']} points; kept as {panel.point_csv_picker.path()[-24:]!r}")
-    drop('body.grim'); say(not asked, f'its body, dropped again: {len(asked)} questions')
+    saved = write_feature_assembly_recipe(panel.model.values, D / 'whole.assembly.json', name='study', variant='a'); new(Path(saved).name)
+    for title in ('an opened vehicle', 'a vehicle whose paths are written in another way'):
+        before = has(); drop('points.csv'); say(not asked and has() == before, f"the CSV of {title}, dropped again: {len(asked)} questions, {before['points']} -> {has()['points']} points")
+        panel.show_part('point', 'vent'); wait(); drop('body.grim'); say(not asked and has() == before, f'the body of {title}, dropped again while a point is selected: {len(asked)} questions, {has()}')
+        for picker, name in ((panel.point_csv_picker, 'points.csv'), (panel.base_picker, 'body.grim')):
+            picker.set_path(os.path.join(str(D), '..', D.name, name)); picker.editing_finished.emit(); wait()
     # Cases where more than one answer would do.
     (D / 'bad.csv').write_text((D / 'points.csv').read_text().replace('0.1,', 'text,', 1)); new('bad.csv', 'vent.grim'); print(f"   a CSV that can't be read, and the response of its point: {has()} | {says()}")
     new('box_po.grim', 'other.stl'); print(f'   a body from the PO solver with another mesh: {has()} | {says()}')
