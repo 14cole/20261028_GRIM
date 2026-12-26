@@ -5,7 +5,13 @@
  "scripts": [
   {
    "version": "UPD-099+UPD-097/tried.diff+UPD-099/tried.diff",
-   "script": "UPD-099/on_windows.py"
+   "script": "UPD-097/explorer_drop.py",
+   "on": "windows-2025"
+  },
+  {
+   "version": "UPD-099+UPD-097/tried.diff+UPD-099/tried.diff",
+   "script": "UPD-097/explorer_drop.py",
+   "on": "windows-2022"
   }
  ]
 }

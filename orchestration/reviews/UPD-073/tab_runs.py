@@ -294,7 +294,7 @@ if 'plotted' in parts:
     runs = page.runs.runs
     grids = {run: RcsGrid.load(run.path) for run in runs}
     ticked = [run for run in runs if run.plotted]
-    say(len(ticked) == 5 and ticked == runs[2:], f'seven runs solved: the last five are plotted, {[row[0] for row in rows(page)]}')
+    say(ticked in (runs[2:], runs[-1:]), f'seven runs solved: the last one is plotted, or before UPD-099 the last five, {[row[0] for row in rows(page)]}')
     rng, checked, most = np.random.default_rng(1), 0, 0.
     for _ in range(60):
         run = runs[rng.integers(len(runs))]
