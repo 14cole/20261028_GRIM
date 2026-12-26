@@ -22,7 +22,7 @@ RADIUS = .05
 
 
 def exact(eps, mu, d, f):
-    """sigma in metres, VV (magnetic field along the axis) and HH, seen from the direction of the wave. 40 digits: with strong losses the
+    """sigma in meters, VV (magnetic field along the axis) and HH, seen from the direction of the wave. 40 digits: with strong losses the
     terms of the layer nearly cancel."""
     with mp.workdps(40):
         k0 = 2 * mp.pi * mp.mpf(f) / mp.mpf(C0)

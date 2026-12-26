@@ -5,7 +5,7 @@
 Opens the whole application, enters a drawing of ../FMM_direct/speed.py on the GHOST tab's Solver page and leaves everything else as it opens: the
 automatic choice of the method, and the mesh check. The body needs more than 6,000 unknowns, where Automatic takes the FMM.
 solve   the window's longest standstill, how long the status line can stay the same, what the page and the report say, the exported file against the result
-cancel  Cancel at three moments: how long the solve goes on, what stays in memory, and a small body right afterwards
+cancel  Cancel at three moments: how long the solve goes on, what stays in memory, and a small body right afterward
 close   GRIM closed during the solve: refused with a word, and possible after Cancel
 About three minutes with four cores and the default body.
 """
@@ -150,7 +150,7 @@ if 'cancel' in parts:
     say(left < 200, f'cancel: {left:.0f} MiB more than before')
     took_small, _still = solve(small, 'small')
     meta = (page.last_result or {}).get('metadata', {})
-    say((folder / 'small.grim').is_file() and meta.get('mesh_convergence_certified'), f"cancel: a small body right afterwards: {meta.get('dense_largest_system')} unknowns by {meta.get('linear_backend')}, {took_small:.0f} s")
+    say((folder / 'small.grim').is_file() and meta.get('mesh_convergence_certified'), f"cancel: a small body right afterward: {meta.get('dense_largest_system')} unknowns by {meta.get('linear_backend')}, {took_small:.0f} s")
 
 if 'close' in parts:
     told.clear()

@@ -35,7 +35,7 @@ GHOST solves 2-D cross-sections and bodies of revolution (BoR) with integral equ
 - Conservation of energy and reciprocity in bistatic runs, for every kind of material and every way of solving.
 - Materials at the edge: loss close to zero, large permeability, permittivity near zero or with a negative real part, very thin layers.
 - Long sweeps, and frequencies right beside resonances.
-- Coated discs and cones with sharp rims. Until UPD-074 many of them got no result. The new results were held against laws, not against another solver.
+- Coated disks and cones with sharp rims. Until UPD-074 many of them got no result. The new results were held against laws, not against another solver.
 
 ## Known, not a fault
 

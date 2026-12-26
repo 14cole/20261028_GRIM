@@ -15,7 +15,7 @@ The corrections are made by the sessions that own the tabs. They submit them on 
 
 In four places a result was right before the updates and is wrong now:
 
-- **Plotting 1:** a complex ratio turned into conic angles afterwards has VH and HV with the wrong sign.
+- **Plotting 1:** a complex ratio turned into conic angles afterward has VH and HV with the wrong sign.
 - **Plotting 4:** in a full-circle ISAR image by backprojection the closing look counts instead of the first one.
 - **Plotting 11:** levels beyond about 3e38 m² or below 1e-45 m².
 - **Assembly 5:** two runs without a window can write to one parts file.

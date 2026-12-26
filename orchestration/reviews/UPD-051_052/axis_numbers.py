@@ -2,7 +2,7 @@
 
 Random sectors (narrow and wide aperture steps side by side), window sizes, length units and views (fitted, zoomed far in, far out). On every
 axis the numbers have to stay apart, at least one has to be there, and an axis where Matplotlib's own choice has room must show exactly that.
-Also: numbers of neighbouring panels must not touch, and a tick step entered by hand is used as entered. Exits 1 on any fault. Run it with
+Also: numbers of neighboring panels must not touch, and a tick step entered by hand is used as entered. Exits 1 on any fault. Run it with
 run.sh, or as orchestration/reviews/UPD-051_052/axis_numbers.py CHECKOUT with the checkout on PYTHONPATH.
 """
 import sys

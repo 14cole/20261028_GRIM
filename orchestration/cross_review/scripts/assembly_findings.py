@@ -90,7 +90,7 @@ def f5():
         print(name, '-> exit', p.returncode, [x for x in (p.stdout + p.stderr).splitlines() if 'parts' in x.lower() or 'overw' in x.lower() or 'exist' in x.lower()][:4], sorted(x.name for x in t.dir.glob('x*.grim')))
         body, whole, parts = (amplitude(load(t.dir/n)) for n in ('body.grim', out, 'x_parts.grim')); sums[out] = whole
         print('   vehicle - body - x_parts:', abs(whole - body - parts).max())
-    body, parts = amplitude(load(t.dir/'body.grim')), amplitude(load(t.dir/'x_parts.grim')); print('afterwards, first vehicle - body - x_parts:', abs(sums['x_vehicle.grim'] - body - parts).max())
+    body, parts = amplitude(load(t.dir/'body.grim')), amplitude(load(t.dir/'x_parts.grim')); print('afterward, first vehicle - body - x_parts:', abs(sums['x_vehicle.grim'] - body - parts).max())
 
 
 for n in sys.argv[1:]:

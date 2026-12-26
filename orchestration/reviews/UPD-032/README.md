@@ -1,6 +1,6 @@
 # Review of UPD-032: smaller steps toward sharp corners (GHOST 2-D)
 
-Next to a sharp corner, an open end or a jump of the impedance, each panel is now a fifth of its neighbour instead of half. Every 2-D result on such a body changes a little.
+Next to a sharp corner, an open end or a jump of the impedance, each panel is now a fifth of its neighbor instead of half. Every 2-D result on such a body changes a little.
 The owner agreed to the change on 2026-12-24; the answers are in the record of the session that submitted it.
 
 **Result: merged on 2026-12-24, as `6af4e10e`.** The gain is real, and every body that `main` solved still gets its result. The sections after the next one are the earlier reviews, of `f675aa62` and `1806ba65`.
@@ -52,7 +52,7 @@ conservation of energy to nine digits. The eight shapes are not in the author's 
 The largest error within 40 dB of the peak goes from 0.081 to 0.020 dB in the automatic mode. HH alone gets slightly worse for linear panels on the arrowhead and the wedge, by at most 0.007 dB. All runs stay certified.
 As a side result, GHOST itself agrees with a solution that shares nothing with it.
 
-GHOST's example geometries at their natural size (`material_examples.py`, in metres at 1 GHz, against cubic elements at 40 per wavelength): the error is halved on average, and by six for two dielectrics side by side. Impedance
+GHOST's example geometries at their natural size (`material_examples.py`, in meters at 1 GHz, against cubic elements at 40 per wavelength): the error is halved on average, and by six for two dielectrics side by side. Impedance
 coatings are better in VV and slightly worse in HH, by at most 3e-4 of the peak.
 
 ## Metal that meets a dielectric or magnetic layer
@@ -81,7 +81,7 @@ within 2e-5 of the peak.
 
 ## Tapered impedances
 
-A tapered law is sampled once per panel, at its centre. Next to a corner the first panels now span a factor of five of a law that starts near zero, instead of two. `tapers.py`, automatic mode:
+A tapered law is sampled once per panel, at its center. Next to a corner the first panels now span a factor of five of a law that starts near zero, instead of two. `tapers.py`, automatic mode:
 
 | | `main` | UPD-032 | with `tried_fixes.diff` |
 |---|---|---|---|

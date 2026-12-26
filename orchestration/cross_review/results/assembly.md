@@ -1,6 +1,6 @@
 # Assembly: the 8 findings, repeated
 
-[Report](https://github.com/14cole/20261028_GRIM/issues/81#issuecomment-8085932947) on `3a7772b8`. The numbers are those of the report. Scripts: [`assembly_findings.py`, `assembly_window.py`, `assembly_parts_name.py`, `german_entry.py`](../scripts).
+[Report](https://github.com/14cole/20261028_GRIM/issues/81#issuecomment-8085932947) on `3a7772b8`. The numbers are those of the report. Scripts: [`assembly_findings.py`, `assembly_window.py`, `assembly_parts_name.py`](../scripts).
 
 ## Wrong or lost results
 
@@ -36,4 +36,3 @@ The wing is weak there, 30 dB and more below its broadside. Expected: the toolti
 - **6. Two messages, one shown.** Confirmed: with two 3-D files and one 2-D file dropped together, only the message about the 2-D file appears. Expected: both.
 - **7. Two points on top of each other.** Confirmed: the click takes the first one in the CSV, from above and from below. Expected: the nearer one.
 - **8. A test that prints `IndexError`.** Confirmed, harmless for the user. The test asks for HV in a result with three channels. The test should be put right.
-- **Decimal azimuths on a German Windows** (found by the orchestrator). The angle boxes of the Interference page and of Results show "47.5" with a point, but read it by the rules of the system. On a German Windows, Enter without typing anything turns 47.5° into 475°. Cause: `textFromValue` in `_StoredAngle` and `_AngleBox` uses a point always. Expected: the box can read what it shows.

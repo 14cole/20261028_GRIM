@@ -1,4 +1,4 @@
-"""Every plot type as "copied to a slide" in the PPT tab: the picture for the slide, and is the plot on screen unchanged afterwards?
+"""Every plot type as "copied to a slide" in the PPT tab: the picture for the slide, and is the plot on screen unchanged afterward?
 
     ../UPD-024_to_028/run.sh CHECKOUT ../UPD-030_to_037/slide_pictures.py OUT_FOLDER [WIDTHxHEIGHT]
 """

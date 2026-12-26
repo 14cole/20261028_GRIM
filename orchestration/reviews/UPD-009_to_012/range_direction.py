@@ -2,7 +2,7 @@
 
 The point lies 0.6 m from the origin toward azimuth 0, so seen from azimuth 0 it is nearer to the radar than the origin.
 Every file holds the same field, exp(+j2k X cos(azimuth)); only the declared origin of the data differs. The last column asks the
-Time Gate, which counts metres as positive away from the radar: how much of the point is left between 0.4 and 0.8 m on either side?
+Time Gate, which counts meters as positive away from the radar: how much of the point is left between 0.4 and 0.8 m on either side?
 Run it with run.sh.
 """
 import sys

@@ -57,7 +57,7 @@ worker while it ran.
   0.0084% of the peak.
 - Corners: "about 3 dB" is true for 106 random corners inside the limits. The warning is right in 3,000 of 3,000 cases.
 - Bodies with only VV and HH take a wing, and the vehicle equals body plus wing to 2e-16. Points and lines are still refused.
-- In the real window: 25 steps of building, reopening, cancelling and overwriting. Table, 3-D view and file always matched.
+- In the real window: 25 steps of building, reopening, canceling and overwriting. Table, 3-D view and file always matched.
 - The command line names left-out placements in its text and in the JSON.
 
 # First check
@@ -112,7 +112,7 @@ slant advice doesn't say which polarization its number is for.
    355 degrees, Results shows an average of 1.3 and a median of 0.2 dBsm. The mean and median of the 25 equally spaced
    looks are 3.8 and 2.3. Removing a part shows +0.1 dB instead of −0.1 dB. `results_page.py`, part A.
    - `_angle_weights`, `response_comparison.py:176`, gives the two looks at the edge half of the empty 240 degrees each.
-     Tried: a gap much wider than both its neighbours counts as a hole.
+     Tried: a gap much wider than both its neighbors counts as a hole.
 7. **With "All angles", the Body row covers the whole body file, not the built range.** Built from 0 to 90 degrees, the
    body shows its peak at 145 degrees, average 3.4, median 2.2 dBsm. Right: 90 degrees, 2.2, 2.1. `results_page.py`,
    part B.

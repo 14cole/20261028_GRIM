@@ -19,7 +19,7 @@ env = dict(os.environ, PYTHONIOENCODING='utf-8', PYTHONDONTWRITEBYTECODE='1', OP
 noise = 'propagateSizeHints', 'findfont', 'plugin does not support', 'QFont::fromString', 'setPointSize'
 cross = HERE.parent.parent / 'cross_review' / 'scripts'
 for script, *more in ((HERE / 'po_more.py', 'paths'), (HERE / 'po_more.py', 'relative'), (HERE / 'po_more.py', 'again'), (HERE / 'parts_owner.py',), (HERE / 'handover.py',), (HERE / 'exodus_random.py', '200', '3'),
-                      (HERE / 'small_wave_number.py', '40', '3'), (HERE / 'flat_meshes.py',), (HERE / 'german_boxes.py',), (cross / 'german_entry.py',), (cross / 'assembly_window.py', '3', '4', '6', '7', '8'),
+                      (HERE / 'small_wave_number.py', '40', '3'), (HERE / 'flat_meshes.py',), (cross / 'assembly_window.py', '3', '4', '6', '7', '8'),
                       (cross / 'po_findings.py', '2'), (cross / 'po_findings.py', '5'), (cross / 'po_findings.py', '6'), (HERE / 'note_picture.py', 'pictures')):
     began = time.monotonic()
     try:

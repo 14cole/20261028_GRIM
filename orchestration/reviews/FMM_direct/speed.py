@@ -31,7 +31,7 @@ def ring(points, turn=1):
 
 
 def wing(chord, thick, grow=0., n=400):
-    """An elliptic wing section, moved outwards by `grow`, with vertices at equal distances."""
+    """An elliptic wing section, moved outward by `grow`, with vertices at equal distances."""
     angle = np.linspace(0, 2 * np.pi, 20001)
     a, b = .5 * chord, .5 * chord * thick
     length = np.concatenate([[0], np.cumsum(np.hypot(np.diff(a * np.cos(angle)), np.diff(b * np.sin(angle))))])

@@ -2,7 +2,7 @@
 
     prisms.py CHECKOUT [SHAPE,SHAPE [PROCESSES]]
 
-A long prism seen square to its axis returns, for every metre of its length, the 2-D field of its cross-section. The difference between two
+A long prism seen square to its axis returns, for every meter of its length, the 2-D field of its cross-section. The difference between two
 lengths removes the ends. The cross-sections have wedges of 20 to 120 degrees and, unlike the round bodies of the submission, inner corners,
 where the coated skin reflects twice or more. Impedances: absorbing, matched, capacitive, high and nearly metal, and metal itself for
 comparison. Fields are compared with their phase: one constant for all bodies turns the 2-D field into the 3-D one.
@@ -68,7 +68,7 @@ def prism(polygon, length):
 
 
 def estimate(polygon, ohm):
-    """(E across the axis, E along it) per metre: VV and HH of the 2-D solver."""
+    """(E across the axis, E along it) per meter: VV and HH of the 2-D solver."""
     from ghost_backend.assembly.mesh_estimate import MeshBody, MeshShape
     turn = np.radians(LOOKS)
     looks, options = np.stack([np.cos(turn), np.sin(turn), 0 * turn], 1), {} if ohm is None else dict(impedance=np.array([ohm / 376.730313668]))

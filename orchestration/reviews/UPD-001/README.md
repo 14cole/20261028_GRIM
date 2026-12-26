@@ -46,12 +46,12 @@ Python that has the packages.
 7. A remembered band through the ±180 seam can lose directions on a narrower dataset without a notice, because both of
    its ends still fit. `remembered_band.py`.
 
-## Afterwards, not part of this update
+## Afterward, not part of this update
 
 - For a direction stored at both 0 and 360, PPT uses the later sample. Plotting uses the first once UPD-010 is merged,
   so one file can show two different maxima. `closing_look.py`, on a checkout that holds both. One rule for both tabs
   would be better: UPD-010 brings `GRIM_Backend/datasets/periodic_azimuth.py`.
-- Known limit: a plot replaced by a new one of the same type that is then cancelled is still copied, with the right name
+- Known limit: a plot replaced by a new one of the same type that is then canceled is still copied, with the right name
   and the earlier selection.
 
 ## Not checked by anybody

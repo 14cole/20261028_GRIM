@@ -1,6 +1,6 @@
 """Exact field of two thin metal strips that meet in a corner: a 2-D moment method written for this review, without GRIM code.
 
-Strip([a, corner, b], wavelength).field(looks) gives the field per metre of corner for the polarization along the corner and
+Strip([a, corner, b], wavelength).field(looks) gives the field per meter of corner for the polarization along the corner and
 across it, exp(+jwt), looks as unit vectors in the plane of the cut. Halving the segments changes it by less than 0.1 dB.
 """
 import numpy as np
@@ -83,7 +83,7 @@ class Strip:
 
 
 def face(a, b, k, looks, normal):
-    """Physical optics of one flat face per metre, the same for both polarizations."""
+    """Physical optics of one flat face per meter, the same for both polarizations."""
     a, b = np.asarray(a, float), np.asarray(b, float)
     width = np.linalg.norm(b - a)
     c = looks @ normal

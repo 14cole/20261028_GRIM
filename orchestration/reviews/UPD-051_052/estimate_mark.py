@@ -3,7 +3,7 @@
     estimate_mark.py CHECKOUT
 
 Nothing is called by hand here: the decorator that records operations is wrapped before the suite is imported, and then the suite's own tests
-and an area check run. Before each operation some of its inputs, chosen at random, get a mark with a name of their own; afterwards the result
+and an area check run. Before each operation some of its inputs, chosen at random, get a mark with a name of their own; afterward the result
 must carry the mark of the first marked input whose samples it holds, and the inputs must be as before. That covers every operation with the
 inputs that the tests use. Operations that nothing has called are listed. Exits 1 on any fault.
 """

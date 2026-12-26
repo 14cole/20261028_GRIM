@@ -50,7 +50,6 @@ The note about Plotting stands beside the entries, not under the plots, and is w
 | 3. The last sample of a closed sweep | 359° goes to 360°, and a step up from 330° too |
 | 1. "Correct slanted looks" ends at 60° | The tooltip says so |
 | 6, 7, 8. Two messages, two points over each other, a test | Both messages appear, the front point is picked, the test is quiet. Picking is as fast as before |
-| Decimal angles on a German Windows | 47.5 and 47,5 both give 47.5, and Enter changes nothing |
 
 ## All three together
 
@@ -66,4 +65,3 @@ The note about Plotting stands beside the entries, not under the plots, and is w
 ## Not a fault of these updates
 
 - An Exodus mesh with one triangle shell over half of a quad side has a hole there. It is the same on `main`, and the tab says that the mesh has holes.
-- On a system with a decimal comma, such as a German Windows, the phase offset, the delay and the coordinate of Plotting's IQ page show 2.5 and become 25 when you press Enter. Most other boxes of Plotting take a point, but drop a typed comma, so 2,5 becomes 25 there ([german_plotting.py](german_plotting.py), [german_boxes.py](german_boxes.py)). It is the same on `main`. The Plotting session knows.

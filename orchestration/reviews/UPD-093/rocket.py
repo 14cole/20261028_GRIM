@@ -1,4 +1,4 @@
-"""A finned rocket in metres, its outside out: ogive nose, tube with a boat tail and a nozzle one can look into, four swept fins, four canards, each a closed thin solid."""
+"""A finned rocket in meters, its outside out: ogive nose, tube with a boat tail and a nozzle one can look into, four swept fins, four canards, each a closed thin solid."""
 import sys
 
 import numpy as np

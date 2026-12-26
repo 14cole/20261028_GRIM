@@ -2,7 +2,7 @@
 
     stops.py CHECKOUT [all]
 
-A disc 0.5 wavelengths thick whose rim leans, bare and with an impedance on its skin, with three angles of the rim. Only GHOST is used, called as the GHOST tab
+A disk 0.5 wavelengths thick whose rim leans, bare and with an impedance on its skin, with three angles of the rim. Only GHOST is used, called as the GHOST tab
 calls it without the check on a second mesh. A minute on four cores; with `all` also 60-200j and 900+300j ohm and meshes two and four times as fine, nine minutes.
 """
 import math
@@ -22,7 +22,7 @@ F, WAVE = 6., .299792458 / 6
 OHM = {'bare metal': None, '377 ohm': 377 + 0j, '60-200j ohm': 60 - 200j, '900+300j ohm': 900 + 300j}
 
 
-def disc(reach):
+def disk(reach):
     """(radius, height) in wavelengths from the upper end down; the lower face reaches `reach` farther out than the upper one."""
     return [(0, .4), (2.2, .4), (2.2 + reach, -.1), (0, -.1)]
 
@@ -31,7 +31,7 @@ def solve(job):
     from ghost_backend.bor.dispatch import solve_monostatic_rcs_bor
     from ghost_backend.runs.inputs import load_geometry_snapshot
     reach, ohm, cells = job
-    profile, value, started = disc(reach), OHM[ohm], time.time()
+    profile, value, started = disk(reach), OHM[ohm], time.time()
     text = (f'title: b\nsegment: body 2\nproperties: 2 -{cells} {0 if value is None else 20} 0 0\n' + ''.join(
         f'{a[0] * WAVE:.12g} {a[1] * WAVE:.12g} {b[0] * WAVE:.12g} {b[1] * WAVE:.12g}\n' for a, b in zip(profile, profile[1:]))
         + 'IBCS_Resistances:\n' + ('' if value is None else f'20 constant {value.real:g} {value.imag:g} 0 0\n') + 'Dielectrics:\n')

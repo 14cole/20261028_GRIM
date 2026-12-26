@@ -3,7 +3,7 @@
     flat_faces.py CHECKOUT [axis,dual,mirror,air,lean,moved,coated,film]
 
 axis:   no echo straight from above or below for a body of revolution whose skin has the impedance of free space, or whose permittivity equals its
-        permeability (Weston). Discs, cones with a flat base, and a body with a step, that is with two flat faces at different heights.
+        permeability (Weston). Disks, cones with a flat base, and a body with a step, that is with two flat faces at different heights.
 dual:   electric and magnetic fields change places when permittivity and permeability do, or when the skin takes the impedance eta^2 / Z.
         So VV of the one body is HH of the other, at every look.
 mirror: a body stood on its head has the levels of the body seen from the other side.
@@ -35,8 +35,8 @@ import numpy as np
 F, WAVE, ETA = 6., .299792458 / 6, 376.730313668
 LOOKS = [0., 25., 60., 90., 110., 155., 180.]
 SHAPES = {                                                                      # (radius, height) in wavelengths, from the upper end down
-    'disc': [(0, .2), (.9, .2), (.9, -.2), (0, -.2)],
-    'disc with a leaning rim': [(0, .2), (.7, .2), (1.1, -.2), (0, -.2)],
+    'disk': [(0, .2), (.9, .2), (.9, -.2), (0, -.2)],
+    'disk with a leaning rim': [(0, .2), (.7, .2), (1.1, -.2), (0, -.2)],
     'cone with a flat base': [(0, 1.1), (.8, -.3), (0, -.3)],
     'stepped body': [(0, .5), (.5, .5), (.5, 0), (1., 0), (1., -.3), (0, -.3)],
 }
@@ -138,19 +138,19 @@ def build(parts):
                         most = max(abs(b[p]).max() for p in ('VV', 'HH'))
                         off = max(abs(a[p] - b[p]).max() for p in ('VV', 'HH')) / most
                         return off < limit, f'{off:.0e} of the peak apart'
-                    check('lean', f'disc of {what}, its faces lean {"outward" if side > 0 else "inward"} by {lean:.0e} wavelengths', [want(leaning, kind, value), want(SHAPES['disc'], kind, value)], judge)
+                    check('lean', f'disk of {what}, its faces lean {"outward" if side > 0 else "inward"} by {lean:.0e} wavelengths', [want(leaning, kind, value), want(SHAPES['disk'], kind, value)], judge)
     if 'moved' in parts:
         for what, kind, value in (('60 - 200j ohm', 'skin', 60 - 200j), ('eps 3.2 - 0.03j', 'solid', (3.2 - .03j, 1 + 0j))):
             for meters in (5., -50., 500.):
-                moved = [(r, z + meters / WAVE) for r, z in SHAPES['disc']]
+                moved = [(r, z + meters / WAVE) for r, z in SHAPES['disk']]
 
                 def judge(a, b):
                     most = max(abs(b[p]).max() for p in ('VV', 'HH'))
                     off = max(abs(abs(a[p]) - abs(b[p])).max() for p in ('VV', 'HH')) / most
                     return off < 1e-5, f'{off:.0e} of the peak apart'
-                check('moved', f'disc of {what}, drawn {meters:g} m along its axis', [want(moved, kind, value), want(SHAPES['disc'], kind, value)], judge)
+                check('moved', f'disk of {what}, drawn {meters:g} m along its axis', [want(moved, kind, value), want(SHAPES['disk'], kind, value)], judge)
     if 'coated' in parts:
-        for name, inner in (('disc', [(0, .15), (.85, .15), (.85, -.15), (0, -.15)]), ('disc with a leaning rim', [(0, .15), (.68, .15), (1.0, -.15), (0, -.15)])):
+        for name, inner in (('disk', [(0, .15), (.85, .15), (.85, -.15), (0, -.15)]), ('disk with a leaning rim', [(0, .15), (.68, .15), (1.0, -.15), (0, -.15)])):
             check('coated', f'{name} of metal under a layer of 0.05 wavelengths', [want(SHAPES[name], 'layer', (4 - .4j, 1.2 - .1j, inner), 10), want(SHAPES[name], 'layer', (4 - .4j, 1.2 - .1j, inner), 20)], lambda a, b: (
                 max(abs(a[p] - b[p]).max() for p in ('VV', 'HH')) < .02 * max(abs(b[p]).max() for p in ('VV', 'HH')), f'{100 * max(abs(a[p] - b[p]).max() for p in ("VV", "HH")) / max(abs(b[p]).max() for p in ("VV", "HH")):.2f} % of the peak apart with twice the cells'))
     if 'film' in parts:
@@ -160,7 +160,7 @@ def build(parts):
                 def judge(a, b):
                     off = max(np.abs(level(a[p]) - level(b[p]))[[0, 1, 2, 4, 5, 6]].max() for p in ('VV', 'HH'))
                     return off < .1, f'{off:.2f} dB beside twice the cells'
-                check('film', f'disc of {what}, {gap:.0e} wavelengths thick', [want(thin, kind, value, 12), want(thin, kind, value, 24)], judge)
+                check('film', f'disk of {what}, {gap:.0e} wavelengths thick', [want(thin, kind, value, 12), want(thin, kind, value, 24)], judge)
             if gap < 5e-3:
                 eps = 3.2 - .03j
                 formula = level((2 * np.pi) ** 2 / (4 * np.pi) * (eps - 1) * np.pi * .8 ** 2 * gap)
@@ -168,7 +168,7 @@ def build(parts):
                 def judge(a, formula=formula, gap=gap):
                     off = max(abs(level(a[p][0] / WAVE) - formula) for p in ('VV', 'HH'))
                     return off < (.5 if gap < 1e-6 else .03), f'{off:.2f} dB beside the formula for thin films, {formula + 10 * math.log10(4 * math.pi):.0f} dB of a square wavelength'
-                check('film', f'disc of eps 3.2 - 0.03j, {gap:.0e} wavelengths thick', [want(thin, 'solid', (eps, 1 + 0j))], judge)
+                check('film', f'disk of eps 3.2 - 0.03j, {gap:.0e} wavelengths thick', [want(thin, 'solid', (eps, 1 + 0j))], judge)
 
 
 if __name__ == '__main__':

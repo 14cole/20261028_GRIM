@@ -23,7 +23,7 @@ K0 = 2 * np.pi * F / C0
 
 
 def table(k, r, half, highest):
-    """J and H2 of the orders half - 1 to half + highest at k*r: H2 upwards from two values, J downwards and scaled by one."""
+    """J and H2 of the orders half - 1 to half + highest at k*r: H2 upward from two values, J downward and scaled by one."""
     z, half = k * r, mp.mpf(half)
     h = [mp.hankel2(half - 1, z), mp.hankel2(half, z)]
     for n in range(highest):

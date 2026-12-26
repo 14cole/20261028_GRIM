@@ -31,6 +31,6 @@ The phases agree too. Bare metal is no better on the same shapes.
 
 - **From FREDDY to the estimate** (`freddy_to_estimate.py CHECKOUT`): four stacks on metal go through FREDDY's solver and its own file into the estimate of a box, seen square to a side of 1 x 1 m. Level and phase follow the reflection from a transfer matrix of mine from 2 to 18 GHz, within 3 % of metal, and at the deepest
   frequencies (-19 to -35 dB) within 0.1 dB. A file for a stack with air behind it is refused.
-- GHOST's exact solver for round bodies stops at a coated disc with a sharp, tilted rim (`tilted-rim disc`), with all four impedances: "BoR near meridian quadrature did not converge". That is older than this update and has nothing to do with it. In bare metal the estimate is within 0.3 dB there, and 1.6 dB low from the side.
+- GHOST's exact solver for round bodies stops at a coated disk with a sharp, tilted rim (`tilted-rim disk`), with all four impedances: "BoR near meridian quadrature did not converge". That is older than this update and has nothing to do with it. In bare metal the estimate is within 0.3 dB there, and 1.6 dB low from the side.
 - On Windows, all six Assembly updates together: see [UPD-057 and UPD-058](../UPD-057_058/README.md).
 - The new rule for shallow edges (10 to 30 degrees, from the revision of UPD-043): on balls, ellipsoids and capsules with coarse, irregular triangles it takes up to a third of these sides for edges, but that changes the level by at most 0.1 dB, and the second bounce by at most 0.4 dB (`../UPD-045/false_edges.py`).

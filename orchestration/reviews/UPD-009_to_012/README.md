@@ -162,7 +162,7 @@ within 30 rounds, and all 4 that only deleted ran for more than 500. `undo_delet
    sector and the number of looks in the status line, the history and the recipe result, and warn in `crop_dataset`.
 7. When 0 and 360 are both stored and differ, the later one is left out of max and min too: −20 and +3 give a maximum of
    −20. Keep both for max and min, and say when they differ.
-8. Small: a closing look stored in rounded radians isn't recognised; the 1e-6 axis tolerance would do. dB ratios above
+8. Small: a closing look stored in rounded radians isn't recognized; the 1e-6 axis tolerance would do. dB ratios above
    385 dB become missing with single-precision data. Two statements are too strong: backprojection agrees to 3 parts in ten
    million (`README.md:718`), and coherent divide and subtract calculate in single precision (`complex_storage.md`).
 9. **For Assembly's UPD-013:** body-of-revolution results will carry the tag `earth V/H`, and the image comparison then

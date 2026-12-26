@@ -1,4 +1,4 @@
-"""Two files hold the same field, but one stores V upwards and the other downwards. What do the actions of the Datasets tab do with VH?
+"""Two files hold the same field, but one stores V upward and the other downward. What do the actions of the Datasets tab do with VH?
 
 GHOST, SENTRi and Assembly store V toward decreasing elevation ("earth V/H"), GRIM's conic conversion toward increasing elevation. VV and
 HH are the same in both, VH and HV have the opposite sign. Assembly handles this when it adds fields: it changes the sign and says so.

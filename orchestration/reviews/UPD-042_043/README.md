@@ -40,7 +40,7 @@ A version 9 vehicle keeps its fade of 10 degrees when it is opened. If its line 
 
 Choosing a CSV first empties the response table (`panel.py`, `_placement_csv_changed`), and the empty table is then stored in the vehicle (`_pull_values`). The settings were also lost before this update, but then the default was the same fade.
 
-**Tried:** the vehicle keeps the settings of names that are missing for the moment. Another vehicle opened afterwards does not inherit them.
+**Tried:** the vehicle keeps the settings of names that are missing for the moment. Another vehicle opened afterward does not inherit them.
 
 ### 2. Triangles without a height become sharp edges
 

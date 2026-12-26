@@ -3,7 +3,7 @@
     python explorer_drop.py CHECKOUT
 
 A real Explorer window stands on the left and GRIM on the right, and real mouse and key events drag files from one to the other, without and with Shift.
-Afterwards: was the file taken, and is it still in its folder? Two plain windows come first: one accepts the action that is proposed, as GRIM does, the
+Afterward: was the file taken, and is it still in its folder? Two plain windows come first: one accepts the action that is proposed, as GRIM does, the
 other always answers "copy". All files are copies in a folder of this script.
 """
 import base64

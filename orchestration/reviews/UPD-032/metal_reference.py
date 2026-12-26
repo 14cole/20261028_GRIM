@@ -128,7 +128,7 @@ def section(chord=1.2, thick=.12, tail=.004, count=24):
 
 
 H = .0254
-# None of these is in the author's study. Metres; the frequencies give at least 512 linear panels, so that the automatic mode is used.
+# None of these is in the author's study. Meters; the frequencies give at least 512 linear panels, so that the automatic mode is used.
 SHAPES = {
     'kite': ([(-.7, .05), (-.1, .32), (.65, -.08), (-.15, -.28)], 3.1),
     'arrowhead': ([(-.6, 0), (.5, .42), (.22, .03), (.5, -.36)], 2.9),

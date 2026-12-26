@@ -22,7 +22,7 @@ SIDES = 180
 
 
 def exact(eps, mu, d, f):
-    """The sum of the series for VV (field H along the axis) and HH, towards the radar; the same from every direction."""
+    """The sum of the series for VV (field H along the axis) and HH, toward the radar; the same from every direction."""
     with mp.workdps(40):
         k0 = 2 * mp.pi * mp.mpf(f) / mp.mpf(C0)
         k1, a, b = k0 * mp.sqrt(mp.mpc(eps * mu)), mp.mpf(RADIUS), mp.mpf(RADIUS) * (1 + mp.mpf(d))

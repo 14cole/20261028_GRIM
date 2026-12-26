@@ -47,7 +47,7 @@ browse(page, work / 'rocket.stl', wait=False); pause(60, lambda: page._survey is
 page.units.setCurrentIndex(page.units.findData('meters')); pause(.2)
 
 
-def towards(azimuth, elevation):
+def toward(azimuth, elevation):
     """Where the radar is, seen from the body: azimuth from +x to +y, elevation up. My own formula, not GRIM's."""
     a, e = np.radians(azimuth), np.radians(elevation)
     return np.stack([np.cos(e) * np.cos(a), np.cos(e) * np.sin(a), np.sin(e)], -1)
@@ -60,7 +60,7 @@ for number, (azimuths, elevations) in enumerate(cases):
     a, e = [np.unique(np.asarray(page._entered(key), float)) for key in ('azimuths_deg', 'elevations_deg')]
     drawn = [np.asarray(part.get_offsets()).reshape(-1, 2) for part in canvas._parts if isinstance(part, scene._Looks)]; size = next(part.get_sizes()[0] for part in canvas._parts if isinstance(part, scene._Looks))
     width = np.sqrt(4 * size / np.pi) * canvas.figure.dpi / 72                        # of one dot, in pixels
-    center, radius, far = canvas._ring; places = on_screen(canvas.axes, center + far * towards(*np.meshgrid(a, e)).reshape(-1, 3)); middle = on_screen(canvas.axes, center)[0, 2]
+    center, radius, far = canvas._ring; places = on_screen(canvas.axes, center + far * toward(*np.meshgrid(a, e)).reshape(-1, 3)); middle = on_screen(canvas.axes, center)[0, 2]
     front = places[:, 2] < middle; gap = np.full(len(places), np.inf)
     for side, dots in ((~front, drawn[0]), (front, drawn[1])):
         if side.any() and len(dots):

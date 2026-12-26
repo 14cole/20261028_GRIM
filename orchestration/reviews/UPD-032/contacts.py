@@ -3,7 +3,7 @@
     contacts.py CHECKOUT ... [NAME_PART ...]
 
 The first three bodies come from the second review, the others from the first. Errors relative to the peak, against cubic elements on a mesh
-graded here by hand down to 0.1 micrometres, without GHOST's own grading; `apart` is how far quadratic elements on another such mesh are from
+graded here by hand down to 0.1 micrometers, without GHOST's own grading; `apart` is how far quadratic elements on another such mesh are from
 them. GHOST's own finest meshes are no reference: on a coated box those of `main` are 1e-4 off. About six minutes on four cores.
 """
 import json

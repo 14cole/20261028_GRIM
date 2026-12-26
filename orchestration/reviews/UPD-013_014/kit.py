@@ -43,7 +43,7 @@ def problems():
 
 
 def add_wing(root, tip, normal='up', mirror=False, files=('rod.geo',)):
-    """Add one wing part (UPD-014) from root to tip, in metres."""
+    """Add one wing part (UPD-014) from root to tip, in meters."""
     p.files.append([p.work / name for name in files])
     panel.add_part_actions['wing'].trigger()
     page = panel.wing_page

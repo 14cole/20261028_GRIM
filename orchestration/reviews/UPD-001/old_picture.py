@@ -1,4 +1,4 @@
-"""Captured figure carries the name of a plot that was refused or cancelled, not the plot on the canvas."""
+"""Captured figure carries the name of a plot that was refused or canceled, not the plot on the canvas."""
 from gui import *
 w=window(); add(w,scene(),'Alpha'); add(w,scene(naz=1441,nf=401,pts=((.1,0,1.),)),'Big'); 
 src=w.ppt_workspace._figure_source; ctx=w._plot_contexts['plotting']

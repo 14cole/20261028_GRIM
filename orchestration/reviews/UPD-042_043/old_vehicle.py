@@ -3,7 +3,7 @@
     old_vehicle.py CHECKOUT
 
 A version 9 vehicle has a seam, seen 3 degrees above the skin. Its fade of 10 degrees was the default then and stood nowhere in the
-file. Compared: opened and built; built after choosing the CSV again; and a new vehicle opened afterwards, which must not inherit
+file. Compared: opened and built; built after choosing the CSV again; and a new vehicle opened afterward, which must not inherit
 anything. About 10 seconds.
 """
 import json

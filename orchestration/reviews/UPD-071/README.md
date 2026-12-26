@@ -25,10 +25,10 @@ GHOST checks the operator itself, so no wrong result came out.
 
 **Cause.** Two rules in `tree.py` and `expansions.py`:
 
-- *Centers.* A cluster's disc was drawn around the middle of its bounding box. For half a round body this disc is larger than that of the whole body and comes to within 1.16 times its radius of the partner. It then took 114 orders or more, where the whole body needs 44.
+- *Centers.* A cluster's disk was drawn around the middle of its bounding box. For half a round body this disk is larger than that of the whole body and comes to within 1.16 times its radius of the partner. It then took 114 orders or more, where the whole body needs 44.
 - *Orders.* "A parent has every order of its children", but it has to be the other way round. The parent's modes are sums over the child's modes and hold for all directions. A child on the side away from the partner got a low order, because the partner is far. Terms that should cancel were left over, and the Hankel functions amplify them.
 
-**Correction.** The session took over both parts of `tried_orders.diff` with small changes: the disc is the smallest circle around the points, and the order of a cluster also covers what it contributes to its parents. It added a limit for the FFT between the levels, and a safety net: if a solution fails its check, the hierarchical matrix takes over, and angles that passed before stay.
+**Correction.** The session took over both parts of `tried_orders.diff` with small changes: the disk is the smallest circle around the points, and the order of a cluster also covers what it contributes to its parents. It added a limit for the FFT between the levels, and a safety net: if a solution fails its check, the hierarchical matrix takes over, and angles that passed before stay.
 
 ## Corrected in the first revision: hairline gaps
 

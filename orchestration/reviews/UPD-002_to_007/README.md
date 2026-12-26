@@ -9,7 +9,7 @@ each update, 2026-12-24. **All six are merged into `main`.** Nothing outside FRE
 | UPD-003 Faster inverse design | 967752d3 | Good. Same scores as before within 1.2e-13 dB. |
 | UPD-004 Extra impedance rows | a12f4f52 | Changes requested, points 4 to 9. The exported numbers were right. |
 | UPD-005 Faster studies | f226873d | Good. 160 studies equal, 2,609 cases match an independent solver. |
-| UPD-006 Flake and fibre particles | 45773a3d | Changes requested, points 10 and 11. Spheres are unchanged, and the shape formulas are right to 1e-11. |
+| UPD-006 Flake and fiber particles | 45773a3d | Changes requested, points 10 and 11. Spheres are unchanged, and the shape formulas are right to 1e-11. |
 | UPD-007 Material Data Tools | 47739329 | Changes requested, points 1 to 3. Fits, causality check and Flip sign were right. |
 
 **Check of the corrections.** All points are settled; for point 13 the README now explains the limit instead. The four

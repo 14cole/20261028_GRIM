@@ -2,7 +2,7 @@
 
     python edge_levels.py CHECKOUT
 
-A point of level 0 dB moves outwards in cross-range. The azimuth step supports +-c/(4 f step), so the highest
+A point of level 0 dB moves outward in cross-range. The azimuth step supports +-c/(4 f step), so the highest
 frequency has the smallest range and the lowest frequency the largest.
 """
 import sys

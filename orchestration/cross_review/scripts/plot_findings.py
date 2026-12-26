@@ -60,10 +60,10 @@ def f3():
 def f4():
     az = np.arange(0, 361, 5.); f = np.ones((len(az), len(FR)), complex); f[-1] = 73
     g = grid(az, 0, FR, ['VH'], f, S); plain = grid(az, 0, FR, ['VH'], f, {})
-    for n, x in (('declared frame', g), ('no frame', plain)): print(n, 'default centre', peak(x), '| centre 0', peak(x, aperture_center_degrees=0.), '| centre 90', peak(x, aperture_center_degrees=90.))
+    for n, x in (('declared frame', g), ('no frame', plain)): print(n, 'default center', peak(x), '| center 0', peak(x, aperture_center_degrees=0.), '| center 90', peak(x, aperture_center_degrees=90.))
     r = np.radians(az); r[-1] = 6.283185
     for n, e in (('declared frame', S), ('no frame', {})):
-        g = RcsGrid(r, [0.], FR, ['VH'], f.reshape(len(az),1,len(FR),1), units=dict(U, azimuth='rad'), extra=dict(e)); print('radians,', n, 'default', peak(g), '| centre 0', peak(g, aperture_center_degrees=0.))
+        g = RcsGrid(r, [0.], FR, ['VH'], f.reshape(len(az),1,len(FR),1), units=dict(U, azimuth='rad'), extra=dict(e)); print('radians,', n, 'default', peak(g), '| center 0', peak(g, aperture_center_degrees=0.))
     f = point(.18,.06,az); g = grid(az, 0, FR, ['VH'], f, S); print('with equal first and last look:', peak(g), peak(g, aperture_center_degrees=0.))
 
 

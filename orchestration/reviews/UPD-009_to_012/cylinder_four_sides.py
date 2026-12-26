@@ -40,7 +40,7 @@ for side, expected in EXPECTED.items():
         grid = RcsGrid.load(export_result_to_grim(result, str(Path(folder) / 'cylinder.grim'))[0])
     line = f'seen from {side:3.0f}: expected {expected:+.2f} m |'
     for pol in range(len(grid.polarizations)):
-        # At the edges of the image a point spreads over neighbouring rows; the middle azimuth is the one looked at.
+        # At the edges of the image a point spreads over neighboring rows; the middle azimuth is the one looked at.
         middle = int(np.argmin(np.abs((np.asarray(grid.azimuths) - side + 180) % 360 - 180)))
         plan = PlotPlan('cylinder', grid, (np.arange(len(grid.azimuths)), [0], np.arange(len(grid.frequencies)), [pol]))
         panel = prepare_azimuth_range(PlotRequest('az_vs_range', grid, (plan,), options={'window': 'Hanning', 'unit_scale': 1.0})).items[0]

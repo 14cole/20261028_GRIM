@@ -1,4 +1,4 @@
-"""A vehicle built on main from a conic body (V towards higher elevation) states two opposite V/H bases. Use it as a body again."""
+"""A vehicle built on main from a conic body (V toward higher elevation) states two opposite V/H bases. Use it as a body again."""
 from kit import *
 import json
 CONIC = 'grim_conic_spherical_vh_v1'

@@ -61,7 +61,7 @@ Together with the finer corners of UPD-032 (with both remedies from its review) 
 With the patch 20 of the 21 files with 2-D tests pass. `test_cylinder_convergence_and_condition` compares two of these numbers and wants the experimental potential to be 5 times better than the standard one. With the balance both numbers are lower
 and the factor is 4.6 instead of 15, so this test needs a new factor.
 
-With ferrite the balanced number still grows with the size of the body, so a body of about one metre at 1 GHz would reach the limit again. The experimental potential that `main` already has for lossy coatings
+With ferrite the balanced number still grows with the size of the body, so a body of about one meter at 1 GHz would reach the limit again. The experimental potential that `main` already has for lossy coatings
 (`GHOST_2D_COATING_POTENTIAL=absorbing`, off unless asked for) removes the growth: 7.2e3 instead of 8.0e6 for the box of 200 mm and 1.1e4 instead of 3.8e7 for the one of 400 mm, both without the balance. It solves other equations, so making it
 automatic changes a default of the solver. The owner decides about that.
 
@@ -84,7 +84,7 @@ core reads 8.1e8 at the resonance and 5.6e6 beside it, so today's limit still st
 
 A higher limit has another effect. At low frequency GHOST compares the condition number times a factor that goes down to 1e-6. Today that allows 1e12, with a limit of 1e9 it would allow 1e15, which is beyond double precision.
 
-Fourteen drawings with a mistake (`limit_check.py --faulty`: doubled, overlapping or touching bodies, sides too short, wrong direction, a gap of a micrometre) do not need the limit: the geometry checks refuse them, or the result is right.
+Fourteen drawings with a mistake (`limit_check.py --faulty`: doubled, overlapping or touching bodies, sides too short, wrong direction, a gap of a micrometer) do not need the limit: the geometry checks refuse them, or the result is right.
 
 A metal cavity with a narrow slit has a real resonance. There condition numbers up to 7e7 come with right results (error 6e-4 of the peak). Today's limit refuses them, but only within 0.01 % of the resonance frequency.
 

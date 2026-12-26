@@ -46,7 +46,7 @@ FAULTY = {  # drawn, meant, material, GHz
     'metal box drawn twice': ([square, square], [square], '', 3.),
     'two metal boxes that overlap': ([box(-.08, .02, -.03, .03), box(-.02, .08, -.03, .03)], [box(-.08, .08, -.03, .03)], '', 3.),
     'two metal boxes, sides touch': ([box(-.08, 0, -.03, .03), box(0, .08, -.03, .03)], [box(-.08, .08, -.03, .03)], '', 3.),
-    'two metal boxes 1 micrometre apart': ([box(-.08, 0, -.03, .03), box(1e-6, .08, -.03, .03)], [box(-.08, .08, -.03, .03)], '', 3.),
+    'two metal boxes 1 micrometer apart': ([box(-.08, 0, -.03, .03), box(1e-6, .08, -.03, .03)], [box(-.08, .08, -.03, .03)], '', 3.),
     'metal box, a side 0.01 mm too short': ([(METAL, [(-.05, -.03 + 1e-5), (-.05, .03), (.05, .03), (.05, -.03), (-.05, -.03)])], [square], '', 3.),
     'dielectric box, a side 0.01 mm too short': ([(DIELECTRIC, [(-.05, -.03 + 1e-5), (-.05, .03), (.05, .03), (.05, -.03), (-.05, -.03)])], [box(-.05, .05, -.03, .03, DIELECTRIC)], GLASS, 3.),
     'dielectric box drawn the wrong way round': ([back(box(-.05, .05, -.03, .03, DIELECTRIC))], [box(-.05, .05, -.03, .03, DIELECTRIC)], GLASS, 3.),
@@ -55,10 +55,10 @@ FAULTY = {  # drawn, meant, material, GHz
     'coated box, metal as TYPE 2 not 4': ([(DIELECTRIC, ring(.055, .035)), (METAL, ring(.05, .03))], [(DIELECTRIC, ring(.055, .035)), (COATED, ring(.05, .03))], GLASS, 3.),
     'coated box, metal the wrong way round': ([(DIELECTRIC, ring(.055, .035)), (COATED, ring(.05, .03)[::-1])], [(DIELECTRIC, ring(.055, .035)), (COATED, ring(.05, .03))], LOSSY, 3.),
     'coated box, coating pokes into the metal': ([(DIELECTRIC, ring(.055, .02)), (COATED, ring(.05, .03))], [(DIELECTRIC, ring(.055, .035)), (COATED, ring(.05, .03))], LOSSY, 3.),
-    'ferrite box beside metal, 1 micrometre': ([box(1e-6, .05, -.03, .03, DIELECTRIC), box(-.05, 0, -.03, .03)],
+    'ferrite box beside metal, 1 micrometer': ([box(1e-6, .05, -.03, .03, DIELECTRIC), box(-.05, 0, -.03, .03)],
                                                [(DIELECTRIC, [(0, .03), (.05, .03), (.05, -.03), (0, -.03)]), (COATED, [(0, .03), (0, -.03)]),
                                                 (METAL, [(0, -.03), (-.05, -.03), (-.05, .03), (0, .03)])], FERRITE, 1.),
-    'inches taken for metres, coated box': ([(k, [(x * 39.37, y * 39.37) for x, y in p]) for k, p in coated(.004, .002, .0005)], None, LOSSY, .3),
+    'inches taken for meters, coated box': ([(k, [(x * 39.37, y * 39.37) for x, y in p]) for k, p in coated(.004, .002, .0005)], None, LOSSY, .3),
 }
 
 

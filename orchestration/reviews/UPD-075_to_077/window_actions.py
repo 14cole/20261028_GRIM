@@ -104,7 +104,7 @@ for button, name, wanted in (('btn_coherent_add', 'Coherent +', lambda a, c: 2 *
     new, grid, said = press(button, at['SENTRi'], at['PO at the same angles'])
     say(right(grid, wanted, turn, ['VV', 'VH', 'HH']) and 'HV' in said, f'{name}: {status(said)}')
 new, grid, said = press('btn_coherent_add', at['SENTRi'], at['conic'])
-say(right(grid, lambda a, c: 2 * field(a, c, 0) + field(a, c, 1), turn, ['VH', 'HH']) and 'VV' in said and 'sign' in said, f'Coherent + with a file that stores V upwards: {status(said)}')
+say(right(grid, lambda a, c: 2 * field(a, c, 0) + field(a, c, 1), turn, ['VH', 'HH']) and 'VV' in said and 'sign' in said, f'Coherent + with a file that stores V upward: {status(said)}')
 for button, name in (('btn_incoherent_add', 'Incoherent +'), ('btn_incoherent_sub', 'Incoherent -')):
     if not hasattr(window, button):
         continue

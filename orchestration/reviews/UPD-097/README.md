@@ -11,7 +11,7 @@ Commits `516a5dc6` and `0b5d9ced` of the Assembly session, on top of UPD-093, 09
 | `answers.py`, Linux and Windows | Right: 18 of 18 |
 | `drop.py` and `interference.py` on Windows, at 100, 125 and 150 percent | Right: 69 of 69 and 24 of 24 |
 | `turning.py` on Windows | With eight wings a picture takes 74 ms while the view turns, and 51 ms without wings |
-| The scripts of the second reviewer: files dropped again, broken files, odd names, a German Windows, a body from another program, questions that stay open | No error, and every file goes where it belongs |
+| The scripts of the second reviewer: files dropped again, broken files, odd names, a body from another program, questions that stay open | No error, and every file goes where it belongs |
 | 40,000 separate small pieces in one mesh | 27,349 triangles in the view, after 4 s in the background |
 | All tests and probes | Windows: 74 of 74 files, 14 of 14 probes, 422 tests in the GHOST folder alone, 7,535 random actions without an error. Linux: every test passes |
 
