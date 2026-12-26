@@ -132,12 +132,12 @@ class WingInMesh:
                 + offsets[None, :, 1:] * y_axis[:, None])
 
     def _shares(self, cancel_check):
-        """Shares of each station: hidden from all round, deep inside the body, and its own.
+        """Shares of each station: hidden from all around, deep inside the body, and its own.
 
         The mesh holds the wing itself where it has a surface within the drawn section, with
         the slack, and nothing beyond it in the same direction. A place is hidden where the
         span line, from which the looks are traced, or most of the section meets the mesh all
-        round; hidden without being the wing's own is deep inside the body.
+        around; hidden without being the wing's own is deep inside the body.
         """
         looks = _all_round()
         turns = np.radians(np.arange(16) * 22.5 + 5.0)

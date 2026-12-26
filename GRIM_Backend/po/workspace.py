@@ -296,7 +296,7 @@ class PoSolverWorkspace(QWidget):
         self.runs.open_button.clicked.connect(self._choose_result)
         self.runs.use_button.clicked.connect(lambda: self._use(self.runs.current()))
         self.runs.remove_button.clicked.connect(self._remove)
-        self.runs.ticked.connect(self._plot_runs)
+        self.runs.plotted_changed.connect(self._plot_runs)
         self.runs.selected.connect(self._tell_the_run)
         outer.addWidget(self.runs, 1)
         return side
@@ -996,7 +996,7 @@ class PoSolverWorkspace(QWidget):
             self._end(run, f"The body was solved and saved. {exc}")
             return
         self._replace_others(run)
-        self.runs.tick(run, alone=True)
+        self.runs.set_plotted(run, alone=True)
         self._tell_the_run()
         count, waiting = len(result["warnings"]), sum(each.state == WAITING for each in self.runs.runs)
         self.status_changed.emit(
@@ -1084,7 +1084,7 @@ class PoSolverWorkspace(QWidget):
                 continue
             name, run.seen = Path(run.path).name, there
             if not there:
-                said += [f"{name} is not there any more."] if wanted is not None else []
+                said += [f"{name} is not there anymore."] if wanted is not None else []
                 continue
             try:
                 run.read()
@@ -1161,7 +1161,7 @@ class PoSolverWorkspace(QWidget):
         self._replace_others(run)
         self.runs.add(run)
         self.runs.select(run)
-        self.runs.tick(run)
+        self.runs.set_plotted(run)
         self.error.hide()
         if not self.mesh.path():
             self._use(run)

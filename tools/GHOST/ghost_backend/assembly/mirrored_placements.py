@@ -201,7 +201,7 @@ def with_images(rows, every_row, kind, datasets):
             raise ValueError(
                 f"The mirror image of {_names(covered)} would lie over a line that is there already, "
                 "which would then count twice. Give a stretch on the center line (x = 0) a line_id of "
-                "its own, split a line that crosses the center line there, or untick Also on the "
+                "its own, split a line that crosses the center line there, or uncheck Also on the "
                 "other side.")
     names = {str(row[key]) for row in every_row}
     groups = {}
@@ -268,7 +268,7 @@ def image_questions(rows, kind, scale):
         questions.append(
             f"The mirror image of {len(names)} {kind}{'' if len(names) == 1 else 's'} of {dataset} "
             f"({_names(names)}) lies less than {1000.0 * NEAR_ITSELF_M:g} mm from another {kind} of "
-            f"{dataset}. If the file holds both sides already, each counts twice: untick Also on the "
+            f"{dataset}. If the file holds both sides already, each counts twice: uncheck Also on the "
             "other side.")
     for dataset, names in doubled.items():
         questions.append(

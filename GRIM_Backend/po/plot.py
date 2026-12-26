@@ -240,7 +240,7 @@ class ResultPlot(QWidget):
         self.readout.setToolTip(self._note)
         if not curves:
             if not self._runs:
-                self.figure.text(0.5, 0.5, "Tick a run in the list to plot it", color=text, ha="center", va="center")
+                self.figure.text(0.5, 0.5, "Check a run in the list to plot it", color=text, ha="center", va="center")
             self.canvas.draw_idle()
             return
         axes = self.figure.add_subplot(111)

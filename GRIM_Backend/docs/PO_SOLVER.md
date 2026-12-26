@@ -32,9 +32,9 @@ it still takes. A run solves the files as they were
 when you pressed **Solve**: if its mesh or a coating is saved anew while it waits, it is not
 solved, and the list says **Failed**. Click it to see why.
 
-A run that is done is plotted alone. Tick others to plot them with it, up to five at a time. With
+A run that is done is plotted alone. Check others to plot them with it, up to five at a time. With
 several runs, each has its own color, and the plot shows VV. Choose **VV and HH** above it to see
-both. A run that you tick is shown at a frequency and elevation that it was solved at. Those that were
+both. A run that you check is shown at a frequency and elevation that it was solved at. Those that were
 not solved there are left out, and a line above the plot says so.
 
 Click a run to mark it. A warning sign in the list means that there is something to check, such as
@@ -124,7 +124,7 @@ solids. Join parts that overlap in a flat outer face into one solid before the e
 that lies in one plane twice counts twice, up to 6 dB for that face.
 
 Pieces that are drawn inside out, such as a mirrored wing in a CAD export, are turned the right
-way. Only a mesh with holes cannot tell which side is out: for one that faces inward, tick **Flip
+way. Only a mesh with holes cannot tell which side is out: for one that faces inward, check **Flip
 mesh normals**, which appears for such a mesh.
 
 Leave out a wing that you want to add in Assembly from its 2-D sections. In both it would count
@@ -220,7 +220,7 @@ does. How often they bounce depends on the shape: once on a box, two or three ti
 and fuselage, often a dozen times or more in a deep duct. This is **Automatic**, and is right for
 nearly every body.
 
-To see it, tick **Show bounces** below the shape and enter from where the radar looks. The body turns
+To see it, check **Show bounces** below the shape and enter from where the radar looks. The body turns
 transparent, and each ray changes its color with every bounce. The line below says how many of the
 rays bounce more than once, and how often at most. **Rays with** draws only those that bounce at
 least as often as you choose. Up to 60 rays are drawn. The percentages come from about 4,000 that
@@ -231,7 +231,7 @@ bounces is left out: it is dashed in the view. With two bounces or more, the res
 it is, as a share of what the radar lights. Choose a number for two reasons:
 
 - To find out where a return comes from. Solve once with one bounce and once with automatic, and
-  tick both runs: where the two differ, corners and ducts make the return.
+  check both in the list: where the two differ, corners and ducts make the return.
 - To save time. One bounce takes about a third of the time or less. Two or more hardly save any,
   except in a deep duct.
 

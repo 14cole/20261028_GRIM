@@ -696,7 +696,7 @@ the dataset's phase-reference origin.
 Down-range on Az. vs D.R. is positive away from the radar, as in the Time Gate: a
 scatterer nearer to the radar than the phase-reference origin has a negative
 range. This includes GHOST 2-D files, which earlier versions drew the other way
-round. If you turned on Flip Y to correct them, turn it off.
+around. If you turned on Flip Y to correct them, turn it off.
 
 Fast PFA is the interactive narrow-look path; Accurate Cartesian PFA removes
 the remaining range-curvature approximation for supported apertures. Both are
@@ -923,7 +923,7 @@ cap; the application, raw source arrays and plotting also consume memory.
 **Azimuth ranges and the seam.** Crop, statistics, Sector Stats, RF Compare, CDF
 sectors, Measure means, PPT statistics and ISAR share one rule. A range runs from start up to stop, so 350 to 10,
 or -10 to 10 on a 0–359 axis, passes through the seam. A difference between two
-angles is the shortest way round. A direction stored twice, such as 0 and 360
+angles is the shortest way around. A direction stored twice, such as 0 and 360
 degrees, counts once: its first sample is used, and the repeat only fills cells
 that the first one is missing. Maximum and minimum use both samples, and GRIM
 says when the two differ by more than 0.1 dB. This holds for a sector as well:
@@ -1090,7 +1090,7 @@ line_id,dataset_id,segment_index,x1,y1,z1,x2,y2,z2,n1x,n1y,n1z,n2x,n2y,n2z
 The 3-D view parses those same CSVs and shows their locations with the selected
 surface mesh or embedded BoR profile before an output path or response mapping
 is required. It is visual QA only.
-Unticking **Use** on a part, or on a single placement under **Checks and options →
+Unchecking **Use** on a part, or on a single placement under **Checks and options →
 Single points and lines**, omits it from the view, physical validation, response
 loading, and build; a left-out part does not need a response file.
 This live selection survives a rescan of the same CSV for IDs that still exist,

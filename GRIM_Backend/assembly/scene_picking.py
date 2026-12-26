@@ -97,6 +97,6 @@ def outline(triangles, angle_deg: float = 30.0) -> np.ndarray:
     keep = np.diff(np.r_[first, len(edges)]) != 2
     pair = first[~keep]
     # Two faces that continue each other leave their edge in opposite directions,
-    # whichever way round their corners are listed.
+    # whichever way around their corners are listed.
     keep[~keep] = np.sum(across[pair] * across[pair + 1], axis=1) > -np.cos(np.radians(angle_deg))
     return ends[first[keep]]

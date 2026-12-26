@@ -2477,7 +2477,7 @@ def corner_amplitude(fold, n_wing, n_body, face_width: 'float',
 
     For a look slanted along the fold there is also cross-pol in the fold's own
     basis. Physical optics gives it for fields across the fold received along
-    the fold, and zero the other way round, although reciprocity makes the two
+    the fold, and zero the other way around, although reciprocity makes the two
     equal. 3-D solves of finite corners agree with the first in both places,
     fading out over the last degrees before a look is edge-on to a face.
 

@@ -997,7 +997,7 @@ def _fix_for(prim: RegionPrimitive, conflicting_side_left: bool, want: Medium, o
               5: f"pos_mat={pos}, neg_mat={neg}"}.get(seg_type, "")
     if seg_type != prim.seg_type:
         return (f"make it TYPE {seg_type}" + (f" with {labels}" if labels else "")
-                + (", drawn the other way round." if flipped else "."))
+                + (", drawn the other way around." if flipped else "."))
     same = seg_type in (1, 2) or (pos, neg if seg_type == 5 else 0) == (
         prim.pos_mat, prim.neg_mat if seg_type == 5 else 0)
     if seg_type == 5 and (prim.pos_mat, prim.neg_mat) == (neg, pos):
