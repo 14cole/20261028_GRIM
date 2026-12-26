@@ -168,7 +168,7 @@ class LaterSteps(unittest.TestCase):
         expected, fingerprints = None, {}
         for bases in itertools.product((UP, DOWN), repeat=3):
             inputs = [self.file(seed, basis) for seed, basis in enumerate(bases, start=1)]
-            result = inputs[0].range_calibrate(*inputs[1:], 0.4, measured_label="disc", exact_label="theory")
+            result = inputs[0].range_calibrate(*inputs[1:], 0.4, measured_label="disk", exact_label="theory")
             expected = expected or result
             with self.subTest(bases):
                 self.assertSameField(result, [expected])
@@ -184,7 +184,7 @@ class LaterSteps(unittest.TestCase):
         def undeclared(seed):
             return RcsGrid(self.TURN, [0.0], FREQUENCY, self.CHANNELS, rcs=self.file(seed, UP).rcs,
                            units=self.file(seed, UP).units)
-        # The same turntable, whose V points up, measured the wing and the disc.
+        # The same turntable, whose V points up, measured the wing and the disk.
         conic = [undeclared(1).range_calibrate(undeclared(2), self.file(3, theory), 0.0).convert_wedge_to_conic()
                  for theory in (UP, DOWN)]
         np.testing.assert_allclose(conic[0].rcs, conic[1].rcs, atol=1e-5)
@@ -300,7 +300,7 @@ class DatasetsTab(WindowTestCase):
 
     def test_range_cal_and_wedge_to_conic_say_it_as_well(self):
         steps = LaterSteps()
-        for seed, name, basis in ((1, "wing", UP), (2, "disc", UP), (3, "theory", DOWN)):
+        for seed, name, basis in ((1, "wing", UP), (2, "disk", UP), (3, "theory", DOWN)):
             self.add(steps.file(seed, basis), name)
 
         class Answers:

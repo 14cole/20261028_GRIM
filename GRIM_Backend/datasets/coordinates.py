@@ -882,7 +882,7 @@ class GridCoordinatesMixin:
         if field_native:
             # Merge the stored field itself (raw solver field or normalized
             # physical field): one complex array instead of power, phase and
-            # raw arrays, and no power/phase -> complex conversion afterwards.
+            # raw arrays, and no power/phase -> complex conversion afterward.
             field_domain = self.storage_domain
             stored = self._complex
             out_field = allocate_result(out_shape, stored.dtype, fill=np.nan + 1j * np.nan)

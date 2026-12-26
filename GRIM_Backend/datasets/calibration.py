@@ -486,7 +486,7 @@ class GridCalibrationMixin:
             azimuth_block = max(1, 262_144 // max(1, cells_per_azimuth))
             # Leading-axis slabs of a C-ordered array are consecutive byte
             # ranges, so streaming them digests exactly the bytes of the
-            # whole derived array without materialising it.
+            # whole derived array without materializing it.
             for component in (grid.power, grid.phase):
                 digest.update(b"modeled-array\0")
                 digest.update(str(tuple(component.shape)).encode("ascii") + b"\0")

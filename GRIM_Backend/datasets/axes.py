@@ -820,7 +820,7 @@ class GridAxesMixin:
             low_index, high_index = left[targets], right[targets]
             first, last = int(low_index.min()), int(high_index.max()) + 1
             if basic_reads and last - first <= 2 * (targets.stop - targets.start) + 2:
-                # Both neighbours come from one basic read of the source span
+                # Both neighbors come from one basic read of the source span
                 # (the same samples as the np.ix_ gathers, read once).
                 span_selection = list(selection)
                 span_selection[axis] = slice(first, last)
@@ -1870,7 +1870,7 @@ class GridAxesMixin:
         if "rcs_phase" in samples:
             # Only power/phase storage holds a phase array to rewrap. Complex
             # storage derives phase on read, so it just records the interval
-            # instead of materialising and discarding a grid-sized phase array.
+            # instead of materializing and discarding a grid-sized phase array.
             wrapped_phase = samples["rcs_phase"]
             period = 2.0 * np.pi
             with np.errstate(invalid="ignore"):

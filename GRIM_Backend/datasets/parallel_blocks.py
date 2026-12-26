@@ -123,7 +123,7 @@ def map_tiles(function, tiles, *, workers=None):
     queued. Each tile runs in a copy of the caller's context (result storage
     policy, work control). Selection generators (which call ``checkpoint``)
     advance on the caller's thread, so cancellation raises there; in-flight
-    tiles are cancelled or awaited before the exception propagates, so no
+    tiles are canceled or awaited before the exception propagates, so no
     tile writes into a destination after the caller has failed.
     """
     workers = worker_count() if workers is None else max(1, int(workers))

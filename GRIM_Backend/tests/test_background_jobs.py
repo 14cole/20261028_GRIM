@@ -71,7 +71,7 @@ class NextJob(JobTestCase):
         self.wait()
         self.assertEqual(results, ["first", "second"])
 
-    def test_a_file_dropped_at_that_moment_opens_afterwards(self):
+    def test_a_file_dropped_at_that_moment_opens_afterward(self):
         self.end_the_thread_of_a_job()
         self.window._handle_files_dropped([self.save_dataset()])
         self.wait()
