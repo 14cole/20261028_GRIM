@@ -302,3 +302,32 @@ index 1625427c..21f87a3e 100644
  
      def _droppable(self, dropped):
          """The first mesh among the dropped files, or else the results of this solver."""
+diff --git a/tools/GHOST/tests/test_assembly_grim.py b/tools/GHOST/tests/test_assembly_grim.py
+index 3f4eca42..206e3455 100644
+--- a/tools/GHOST/tests/test_assembly_grim.py
++++ b/tools/GHOST/tests/test_assembly_grim.py
+@@ -1133,7 +1133,8 @@ class PanelGuidance(BuildFiles):
+         write_points(self.dir / "buttons.csv", [
+             [f"button{y}", "button", 0.2, y, 0.0, 1, 0, 0, 0, 0, 1] for y in (0.1, 0.2)])
+         (self.dir / "table.csv").write_text("a,b\n1,2\n")
+-        shutil.copy(solved["response"], self.dir / "button.grim")
++        for name in ("button.grim", "bolt.grim"):
++            write_point_response(self.dir / name, handed_point_response(5.0, 5.0, 0.01, 3.0))
+         files = lambda: {key: part[1] for key, part in self.parts().items()}
+         # All at once, in any order. Responses go to the parts of their names, the other one to the body.
+         everything = ("seam.grim", "pod_po.grim", "button.grim", "lines.csv", "buttons.csv")
+@@ -1153,8 +1154,12 @@ class PanelGuidance(BuildFiles):
+         panel.show_part("point", "button")
+         self.drop("flat.grim")
+         self.assertIn("Drop it on that line in the parts list", panel.status_label.text())
+-        self.drop("other.grim")
+-        self.assertEqual(files(), {**whole, ("point", "button"): "other.grim", ("line", "seam"): "flat.grim"})
++        self.drop("bolt.grim")
++        self.assertEqual(files(), {**whole, ("point", "button"): "bolt.grim", ("line", "seam"): "flat.grim"})
++        # A result of the PO solver is a body, also while a point is selected.
++        with mock.patch.object(QMessageBox, "question", return_value=QMessageBox.StandardButton.No) as asked:
++            self.drop("other.grim")
++        self.assertEqual((asked.call_count, files()["body", ""], files()["point", "button"]), (1, "pod_po.grim", "bolt.grim"))
+         # Another body only after a question.
+         panel.show_part("body")
+         for answer, body in ((QMessageBox.StandardButton.No, "pod_po.grim"), (QMessageBox.StandardButton.Yes, "other.grim")):
