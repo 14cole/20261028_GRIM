@@ -282,8 +282,8 @@ class VehicleBuilderMixin:
             for picker in (self.base_picker, self.surface_picker, self.output_picker,
                            self.point_csv_picker, self.line_csv_picker):
                 picker.set_path("")
-            self.coordinate_units.setCurrentIndex(self.coordinate_units.findData(""))
-            self.surface_units.setCurrentIndex(self.surface_units.findData(""))
+            self.coordinate_units.setCurrentIndex(self.coordinate_units.findData("inches"))
+            self.surface_units.setCurrentIndex(self.surface_units.findData("inches"))
             self.flip_normals.setChecked(False)
             self.shadow.setChecked(False)
             self.shadow_bias.clear()

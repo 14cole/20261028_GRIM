@@ -104,7 +104,11 @@ class ResultPlot(QWidget):
     # ---- what is plotted ---------------------------------------------------
 
     def show_runs(self, runs):
-        """Plot these runs: each has a ``name``, a ``slot`` for its color, ``samples`` and ``levels``."""
+        """Plot these runs: each has a ``name``, a ``slot`` for its color, ``samples`` and ``levels``.
+
+        One that was not plotted before is shown at a cut that it has, whatever was chosen for the others.
+        """
+        new = [run for run in runs if not any(run is each for each in self._runs)]
         self._runs = list(runs)
         self._samples = {
             key: np.unique(np.round(np.concatenate([run.samples[key] for run in self._runs]), 9))
@@ -114,7 +118,11 @@ class ResultPlot(QWidget):
         for widget in (self._along_label, self.along):
             widget.setVisible(len(swept) > 1)
         for key, _name, unit in self._AXES:
-            self._fill(self.at[key][1], [(f"{value:.6g}{unit}", float(value)) for value in self._samples[key]])
+            choice = self.at[key][1]
+            self._fill(choice, [(f"{value:.6g}{unit}", float(value)) for value in self._samples[key]])
+            if new and at_sample(own := new[-1].samples[key], choice.currentData()) is None:
+                nearest = own[np.argmin(np.abs(own - choice.currentData()))]
+                self._choose(choice, at_sample(self._samples[key], nearest))
         names = list(dict.fromkeys(name for run in self._runs for name in run.levels))
         names = [name for name in ("VV", "HH") if name in names] or names
         both = [(" and ".join(names), tuple(names))] if len(names) == 2 else []

@@ -4,7 +4,7 @@ The Assembly tab adds up the responses of a vehicle's parts, with their phase, t
 estimate the whole vehicle. The parts are a body, wings and fins, small features
 at points (fasteners, antennas) and features along lines (gaps, seams).
 
-**Add the parts → follow the message → Build vehicle.**
+**Drop the files on the tab, or add the parts → follow the message → Build vehicle.**
 
 ## Main layout
 
@@ -17,13 +17,15 @@ at points (fasteners, antennas) and features along lines (gaps, seams).
   never need.
 - **+ Add part** adds a body, a wing or fin, or the points or lines of a CSV.
   **Points by hand** and **Line by hand** are for a few placements without a CSV.
+- **Drop files** anywhere on the tab, one or all of them at once. See
+  [Dropping files](#dropping-files).
 - **The message** above **Save as** says how many things are left and names the
   next one. **Show me** goes there.
 - **Build vehicle** checks everything, adds the parts and saves the result. It
   stays in the same place whichever part is open.
 - **Units**, at the top, are those of every position on the vehicle: point and
-  line CSVs and wing roots and tips. There is no guessed default. The 3-D view
-  uses the same units until you pick others under **Display**.
+  line CSVs and wing roots and tips. They start at inches. The 3-D view uses the
+  same units until you pick others under **Display**.
 - **File** starts, opens and saves vehicles. **New vehicle** empties the tab.
   Source files and saved results are kept, and unsaved work is kept as a draft
   that **File → Resume a draft** brings back.
@@ -51,14 +53,29 @@ CAD axes are +x right, +y nose, +z up.
 | **Fit**, or double-click the body | See the whole vehicle again |
 
 The selected part has an outline: white on a dark theme, dark on a light one. The
-body has none. Points and lines are drawn over surfaces and wings over the body,
-also when they are behind it, and a click selects what is drawn on top. A zoomed
-view stays as it is while you change the vehicle. A fitted one keeps fitting.
+body has none. The body and the wings hide what is behind them. Points and lines on
+the far side stay visible, but faint. A click selects what is in front. A zoomed view
+stays as it is while you change the vehicle. A fitted one keeps fitting.
+
+## Dropping files
+
+| File | What it becomes |
+| --- | --- |
+| `.grim` | The response of the part it is dropped on in the parts list, or of the part with the same name as the file. Any other becomes the response of the selected point or line part, or else the body. A result of the PO Solver is always the body. |
+| Mesh (`.stl`, `.facet`, `.exo`, `.e` …) | The body's surface mesh |
+| CSV | Points or lines, by its column names |
+| `.geo` | A wing or fin, with one section per file |
+| `.assembly.json` | The vehicle that is open; files dropped with it are left out |
+
+As long as there is no body, a 3-D response becomes the body. GRIM asks before another
+body, or other points or lines, replace the ones you have. Your files stay where they are.
 
 ## Body
 
 Choose the clean body's `.grim` file or an already loaded, saved response. Its
-frequencies and angles are the ones the vehicle gets.
+frequencies and angles are the ones the vehicle gets. **Choose…** lists the loaded
+datasets, with **Browse…** for a file below them. With nothing loaded it opens the
+file dialog at once.
 
 | Input | What happens |
 | --- | --- |
@@ -98,9 +115,13 @@ A surface mesh can be an STL file, a facet file (`.facet`, `.fac`) or an Exodus 
 (`.exo`, `.e`, `.g`, `.gen`), such as Coreform Cubit exports. The
 [PO solver guide](PO_SOLVER.md) says how to export one.
 
-Mesh units are independent of placement units. A surface mesh supplies geometry;
-it is not a replacement for the body's electromagnetic response. Existing
-metadata, registration, and optional strict-library validation remain active.
+Mesh units are independent of placement units and start at inches too. **Mesh size**
+shows whether they are right. For a body from the PO solver, GRIM fills in the mesh and its
+units when the mesh is in the same folder and has not changed since.
+
+A surface mesh supplies geometry; it is not a replacement for the body's electromagnetic
+response. Existing metadata, registration, and optional strict-library validation remain
+active.
 
 Pieces of the mesh that are drawn inside out, such as a mirrored wing in a CAD export,
 are turned the right way for the checks, and a note for the record says so. Only a mesh
@@ -114,7 +135,8 @@ blocks the view. It is switched on when a mesh or a BoR body is chosen.
 
 Assembly puts files together; it solves nothing itself. When no solver has run the body yet,
 the [PO Solver tab](PO_SOLVER.md) makes its response from the surface mesh. **Use as the body
-in Assembly** there brings the response, the mesh and its units here at once. The body is
+in Assembly** there brings the response, the mesh and its units here at once, and so does
+choosing or dropping its file while the mesh is beside it. The body is
 marked as an estimate in the parts list, in the results, and in every vehicle built from it.
 
 A wing, fin or store that the solved mesh contains is part of that response. Adding that wing
@@ -299,8 +321,9 @@ check.
 
 ## Building
 
-**Build vehicle** checks the placements against the body, then writes the result
-and a second file, `…_features_only.grim`, that holds everything added to the body.
+**Build vehicle** checks the placements against the body, then writes two files:
+`…_vehicle.grim` is the whole vehicle, and `…_parts.grim` is everything that was added to
+the body. The first name can be changed under **Save as**.
 Canceling keeps the existing file.
 
 What the build has to say comes in two groups, both under **Checks and options**
@@ -345,7 +368,8 @@ polarization at a time.
 - **Show the change from the body alone** draws how much the added parts raise or
   lower the RCS at each angle.
 - **Compare with a saved result** adds another vehicle's file to the plot and table.
-- Point at the plot to read every curve at one angle.
+- Point at the plot to read every curve at one angle. Click it to see under
+  [Interference](#interference) how the parts add up there.
 
 Averages and medians are taken in m², then written in dBsm. Only the angles in the
 result count, so a narrow peak between two of them is missed, and a stretch without
@@ -354,6 +378,22 @@ at, also when its own file holds more. With all angles, a compared file that has
 angle of the vehicle counts at just those, and any other file counts wherever the
 vehicle's angles reach. "none" means that the part returns nothing at
 those angles, for example because the body hides it.
+
+## Interference
+
+Parts add up as waves, so they can strengthen or cancel each other. This page shows it at
+one angle: the one you click in the plot under **Results**, or at first the vehicle's peak.
+**Azimuth** goes to another angle of the result.
+
+- **Alone** is the RCS that the part has on its own.
+- **Phase to the rest** says how its wave meets that of everything else: at 0 it adds
+  fully, at ±180 it works against it.
+- **If removed** says how many dB the vehicle changes at this angle without the part.
+- **The arrows** are the waves, laid tip to tail: the length is the strength, and 20 dB
+  less is a tenth of it. The thick one is the whole vehicle.
+
+**Single points and lines** opens a table of every placement at this angle. There you can
+try another strength or phase for one of them. It changes nothing in the vehicle.
 
 ## Files and repeatability
 

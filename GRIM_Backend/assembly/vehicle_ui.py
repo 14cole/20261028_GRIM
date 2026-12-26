@@ -6,10 +6,15 @@ and the point and line features named by the placement CSVs.
 """
 from __future__ import annotations
 
+import csv
+from contextlib import contextmanager
 from dataclasses import dataclass
 from pathlib import Path
 
-from .model import is_estimate
+from .model import (
+    FEATURE_RECIPE_SUFFIX, LINE_PLACEMENT_COLUMNS, POINT_PLACEMENT_COLUMNS, SURFACE_MESH_SUFFIXES,
+    _path_key, is_estimate, response_summary,
+)
 from .wings import normalize_wings, wing_problem
 
 GOOD, TODO = "#22a45a", "#d97706"
@@ -37,6 +42,51 @@ def part_label(name):
     return str(name).replace("_", " ")
 
 
+def vehicle_files(dropped):
+    """Those of the dropped files that can be something on this tab."""
+
+    return [
+        url.toLocalFile() for url in dropped.urls()
+        if url.isLocalFile() and url.toLocalFile().casefold().endswith(
+            (".grim", ".csv", ".geo", FEATURE_RECIPE_SUFFIX, *SURFACE_MESH_SUFFIXES))]
+
+
+def _same_file(one, other):
+    """Whether two paths name one file. On Windows they can differ in slashes and capitals."""
+
+    return one == other or bool(one and other) and _path_key(Path(one)) == _path_key(Path(other))
+
+
+def copy_dropped(event):
+    """Accept dropped files, and leave them where they are.
+
+    While Shift is held, Explorer proposes to move them, and removes its own if that is accepted.
+    Qt keeps to the move where the source allows nothing else. Such files are refused.
+    """
+
+    from PySide6.QtCore import Qt
+    event.setDropAction(Qt.DropAction.CopyAction)
+    event.setAccepted(event.dropAction() != Qt.DropAction.MoveAction)
+
+
+def placement_kind(path):
+    """Whether a CSV holds points or lines, by its column names, or "" if neither."""
+
+    try:
+        with open(path, encoding="utf-8-sig", newline="") as stream:
+            columns = tuple(cell.strip() for cell in next(csv.reader(stream), ()))
+    except UnicodeDecodeError:
+        raise ValueError(f"{Path(path).name} holds letters that can't be read. "
+                         "In Excel, save it as \"CSV UTF-8\".") from None
+    except (OSError, ValueError, csv.Error):
+        return ""
+    return {POINT_PLACEMENT_COLUMNS: "point", LINE_PLACEMENT_COLUMNS: "line"}.get(columns, "")
+
+
+def _short_names(paths):
+    return _short_list(Path(path).name for path in paths)
+
+
 def _short_list(names, limit=3):
     names = list(names)
     extra = len(names) - limit
@@ -60,6 +110,7 @@ class VehicleAssemblyUiMixin:
         self.coordinate_units.addItem("Choose…", "")
         for label, value in UNIT_CHOICES:
             self.coordinate_units.addItem(label, value)
+        self.coordinate_units.setCurrentIndex(self.coordinate_units.findData("inches"))
         self.coordinate_units.setToolTip(
             "Units of every position on this vehicle: point and line CSVs and wings. "
             "CAD axes: +x right, +y nose, +z up."
@@ -120,7 +171,7 @@ class VehicleAssemblyUiMixin:
         area.setWidgetResizable(True)
         content = QWidget(area)
         content.setObjectName("featureAssemblyContent")
-        # As wide as the panel: a long name or hint is cut off, not the buttons beside it.
+        # As wide as the panel: a long name is cut off, not the buttons beside it.
         content.setSizePolicy(QSizePolicy.Ignored, QSizePolicy.Preferred)
         layout = QVBoxLayout(content)
         layout.setContentsMargins(0, 0, 0, 0)
@@ -132,7 +183,7 @@ class VehicleAssemblyUiMixin:
     def _build_parts_list(self, outer):
         from PySide6.QtCore import QSize, Qt
         from PySide6.QtWidgets import (
-            QAbstractItemView, QHBoxLayout, QHeaderView, QLabel, QMenu, QPushButton, QTableWidget,
+            QAbstractItemView, QHBoxLayout, QHeaderView, QMenu, QPushButton, QTableWidget,
         )
 
         table = self.parts_table = QTableWidget(0, 5, self)
@@ -175,10 +226,6 @@ class VehicleAssemblyUiMixin:
             "Line by hand…", lambda: self._add_vehicle_feature("line"))
         self.add_part_button.setMenu(menu)
         row.addWidget(self.add_part_button)
-        self.add_part_hint = QLabel("Body · Wing or fin · Points or lines from a CSV", self)
-        self.add_part_hint.setObjectName("featureHint")
-        self.add_part_hint.setMinimumWidth(1)  # in a narrow panel it gives way before the buttons do
-        row.addWidget(self.add_part_hint)
         row.addStretch(1)
         self.review_button = QPushButton("Checks and options", self)
         self.review_button.setToolTip(
@@ -251,7 +298,6 @@ class VehicleAssemblyUiMixin:
             file_filter="GRIM response (*.grim);;All files (*)", allow_loaded_dataset=True, parent=host)
         response.setToolTip("What this feature adds: its installed response minus the clean skin's.")
         response.editing_finished.connect(lambda: self._part_response_chosen(kind))
-        response.catalog_notice.connect(self._loaded_dataset_notice)
         form.addRow("Response file:", response)
         placement = QLabel(host)
         placement.setWordWrap(True)
@@ -504,7 +550,6 @@ class VehicleAssemblyUiMixin:
         self.remove_part_button.setVisible(part is not None and bool(kind != "body" or part.placed))
         self.remove_part_button.setEnabled(unlocked)
         self.add_part_button.setEnabled(unlocked)
-        self.add_part_hint.setVisible(len(parts) < 3)
         if kind == "wing":
             wing = self._wing_record(name)
             if wing is not None:
@@ -661,19 +706,15 @@ class VehicleAssemblyUiMixin:
         ``flip_normals``. The mesh is empty when it was not found; that of another body goes then.
         """
 
-        from PySide6.QtWidgets import QMessageBox
         try:
             self._ensure_vehicle_editable()
         except ValueError as exc:
             self._show_error(str(exc))
             return False
         before, name = self.base_picker.path(), Path(solved["response"]).name
-        if before not in ("", solved["response"]) and QMessageBox.question(
-                self, "Replace the body?",
-                f"The body of this vehicle is {Path(before).name}. Use {name} instead? The other "
-                "parts stay.") != QMessageBox.StandardButton.Yes:
+        if not self._may_replace_body(solved["response"]):
             return False
-        if not solved["mesh"] and before != solved["response"] and self.surface_picker.path():
+        if not (solved["mesh"] or _same_file(before, solved["response"])) and self.surface_picker.path():
             self.surface_picker.set_path("")
             self._surface_path_changed()
         if solved["mesh"]:
@@ -693,23 +734,189 @@ class VehicleAssemblyUiMixin:
             "" if self.surface_picker.path() else " Its mesh was not found. Choose it as the surface mesh."))
         return True
 
+    def _may_replace_body(self, response):
+        """Ask before another body goes."""
+
+        from PySide6.QtWidgets import QMessageBox
+        before = self.base_picker.path()
+        return before == "" or _same_file(before, response) or QMessageBox.question(
+            self, "Replace the body?",
+            f"The body of this vehicle is {Path(before).name}. Use {Path(response).name} instead? "
+            "The other parts stay.") == QMessageBox.StandardButton.Yes
+
+    # ---- files dropped on the tab -------------------------------------------
+
+    def part_at(self, place):
+        """The part whose row of the list is at this place on the screen."""
+
+        table = self.parts_table
+        place = table.viewport().mapFromGlobal(place)
+        row = table.rowAt(place.y()) if table.viewport().rect().contains(place) else -1
+        return self._shown_parts[row].key if 0 <= row < len(self._shown_parts) else None
+
+    def use_files(self, files, part=None):
+        """Take files as the surface mesh, points, lines, a wing, the body or responses.
+
+        A vehicle file is opened, and then the only one that is used. ``part`` is the one that a
+        response file was dropped on, if any.
+        """
+
+        try:
+            if self._active_kind in ("preview", "build") or self._placement_editors:
+                self._ensure_vehicle_editable()
+        except ValueError as exc:
+            self._show_error(str(exc))
+            return
+        if not self._waiting_files:
+            self._csv_errors.clear()
+        kinds, files = {}, [str(path) for path in files]
+        bindings = {(path + FEATURE_RECIPE_SUFFIX).casefold() for path in files}
+        files = [path for path in files if path.casefold() not in bindings]     # found beside their mesh
+        for path in files:
+            name = path.casefold()
+            kinds.setdefault(
+                "vehicle" if name.endswith(FEATURE_RECIPE_SUFFIX)
+                else "mesh" if name.endswith(SURFACE_MESH_SUFFIXES) else Path(name).suffix, []).append(path)
+        if "vehicle" in kinds:
+            steps = [lambda: self._load_recipe_file(kinds["vehicle"][0])]
+        else:
+            meshes = kinds.get("mesh", ())
+            steps = [lambda: self._use_mesh(meshes[0])] if len(meshes) == 1 else []
+            steps += [lambda path=path: self._use_placements(path) for path in kinds.get(".csv", ())]
+            if ".geo" in kinds:
+                steps.append(lambda: self._use_sections(kinds[".geo"]))
+            # Last: only then is it known which parts there are.
+            if ".grim" in kinds:
+                steps.append(lambda: self._use_responses(kinds[".grim"], part, alone=len(files) == 1))
+            if len(meshes) > 1:
+                steps.append(lambda: self._which_one("the body's surface mesh", meshes))
+        self._waiting_files += steps
+        self._use_waiting_files()
+
+    def _use_waiting_files(self):
+        """Take the files one after the other, as reading a CSV goes on in the background."""
+
+        if self._using_files:                   # a question about the one before is still open
+            return
+        self._using_files = True
+        try:
+            while self._waiting_files and not self.job_is_running():
+                try:
+                    self._waiting_files.pop(0)()
+                except Exception as exc:
+                    self._show_error(str(exc))
+        finally:
+            self._using_files = False
+
+    def _which_one(self, what, paths):
+        raise ValueError(f"Which one is {what}: {_short_names(paths)}? Drop that file alone.")
+
+    def _use_mesh(self, path):
+        self.show_part("body")
+        self.surface_picker.set_path(path)
+        self.surface_picker.editing_finished.emit()
+        self._announce(f"{Path(path).name} is the body's surface mesh now.")
+
+    def _use_placements(self, path):
+        with self._keeping_csv_errors():
+            kind = placement_kind(path)
+            if not kind:
+                raise ValueError(
+                    f"{Path(path).name} holds neither points nor lines: its first row has other column names.")
+        self._import_vehicle_placements(kind, path)
+
+    @contextmanager
+    def _keeping_csv_errors(self):
+        """The responses that come with a CSV need to know that it could not be read."""
+
+        try:
+            yield
+        except Exception as exc:
+            self._csv_errors.append(str(exc))
+            raise
+
+    def _use_sections(self, paths):
+        self.add_wing(paths)
+        self._focus_wing_gap()
+
+    def _use_responses(self, paths, part, *, alone):
+        """Give each response to the part it is named after, and any other to the body.
+
+        One that is dropped ``alone`` goes to the ``part`` it was dropped on, or to the one that is
+        selected. While there is no body it is the body, unless it is a 2-D one. Without the CSV
+        files that could not be read it is not known which parts there are.
+        """
+
+        listed = [each for each in self.vehicle_parts() if each.kind in ("point", "line")]
+        parts = [each.key for each in listed if each.name]
+        unread = self._csv_errors or [
+            f"{Path(each.source).name} could not be read." for each in listed if not each.name]
+        body, bodies, misfits, unclear = ("body", ""), [], [], []
+        for path in paths:
+            name, summary = Path(path).name, response_summary(path)
+            flat, solid = "Quantity: sigma_2d" in summary, "Quantity: sigma_3d" in summary
+            solved = is_estimate(path)          # a whole body, never a point of it
+            misfit = lambda key: solid if key[0] == "line" else flat or solved and key[0] == "point"
+            targets = [key for key in parts if key[1].casefold() == Path(path).stem.casefold()]
+            if alone and part in [*parts, body]:
+                targets = [part]
+            elif (alone and not targets and self._selected_part in parts and not misfit(self._selected_part)
+                    and (flat or self.base_picker.path() and not _same_file(path, self.base_picker.path()))):
+                targets = [self._selected_part]
+            target = (targets or [body])[0]
+            if misfit(target):
+                misfits.append(
+                    f"{name} is a 2-D response, for a line. Drop it on that line in the parts list." if flat
+                    else f"{name} is a body from the PO solver, not the response of a point." if target[0] == "point"
+                    else f"{name} is a 3-D response, for the body or a point, not for a line.")
+                continue
+            if target == body:
+                (unclear if unread and not (alone or solved) else bodies).append(path)
+                continue
+            self._mapping_editor(target[0]).set_path(target[1], path)
+            self.show_part(*target)
+            self._announce(f"{name} is the response of {part_label(target[1])} now.")
+        if unclear:
+            misfits.append(" ".join(unread) + f" So it is not clear what {_short_names(unclear)} "
+                           f"{'is' if len(unclear) == 1 else 'are'} for. Correct the CSV, then drop them together again.")
+        if len(bodies) == 1 and self._may_replace_body(bodies[0]):
+            before = self.surface_picker.path()
+            self.show_part(*body)
+            self.base_picker.set_path(bodies[0])
+            self.base_picker.editing_finished.emit()
+            self._enter_solved_mesh(beside=True)        # it can be solved again, from another mesh
+            mesh = self.surface_picker.path()
+            self._announce(f"{Path(bodies[0]).name} is the body of this vehicle now" + (
+                "." if _same_file(before, mesh) else f", with its mesh {Path(mesh).name}."))
+        if misfits:
+            raise ValueError(" ".join(misfits))
+        if len(bodies) > 1:
+            self._which_one("the body", bodies)
+
     # ---- adding parts ------------------------------------------------------
 
     def _add_body(self):
         self.show_part("body")
         self.base_picker._browse()
 
-    def _import_vehicle_placements(self, kind):
+    def _import_vehicle_placements(self, kind, path=""):
         """Add the points or lines of a CSV, or let it replace the current ones."""
 
         from PySide6.QtWidgets import QFileDialog, QMessageBox
         if self.job_is_running() or self._placement_editors:
             return
         picker = self.point_csv_picker if kind == "point" else self.line_csv_picker
-        path, _ = QFileDialog.getOpenFileName(self, picker.caption, "", picker.file_filter)
+        path = path or QFileDialog.getOpenFileName(self, picker.caption, "", picker.file_filter)[0]
         if not path:
             return
-        if picker.path():
+
+        def use_instead():
+            picker.set_path(path)
+            self.show_part(kind)
+            picker.editing_finished.emit()
+
+        use = use_instead
+        if picker.path() and not _same_file(picker.path(), path):
             question = QMessageBox(self)
             question.setWindowTitle(f"Add {kind}s")
             question.setText(f"This vehicle already has {kind}s from {Path(picker.path()).name}.")
@@ -720,17 +927,17 @@ class VehicleAssemblyUiMixin:
             replace = question.addButton("Use instead", QMessageBox.DestructiveRole)
             question.addButton(QMessageBox.Cancel)
             question.exec()
+            if question.clickedButton() not in (add, replace):
+                return
             if question.clickedButton() is add:
-                try:
-                    self.add_placement_csv(kind, path)
-                except Exception as exc:
-                    self._show_error(str(exc))
-                return
-            if question.clickedButton() is not replace:
-                return
-        self.show_part(kind)
-        picker.set_path(path)
-        picker.editing_finished.emit()
+                use = lambda: self.add_placement_csv(kind, path)
+
+        def read():
+            with self._keeping_csv_errors():
+                use()
+
+        self._waiting_files.insert(0, read)     # a preview may have begun behind the question
+        self._use_waiting_files()
 
     def _add_wing(self):
         from PySide6.QtWidgets import QFileDialog

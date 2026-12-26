@@ -565,6 +565,33 @@ class Wings(BuildFiles):
         np.testing.assert_allclose(surface.min((0, 1))[[0, 1]], [0.21, -0.11], atol=0.02)
         np.testing.assert_allclose(surface.max((0, 1))[[0, 1]], [0.41, 0.04], atol=0.02)
 
+    def test_a_wing_is_shown_with_its_outside_out(self):
+        """An outline is drawn clockwise or not, and a skin without ends does not say which side is out."""
+        x = np.linspace(-0.06, 0.06, 9)
+        bend = 0.005 * (1.0 - (x / 0.06) ** 2)              # its lower side is hollow
+        upper, lower = np.column_stack([x, bend + 0.004]), np.column_stack([x, bend - 0.004])
+        loop = np.concatenate([upper, lower[::-1]])
+        pieces = lambda points: np.stack([points, np.roll(points, -1, axis=0)], axis=1)
+        rib = np.array([[upper[2], lower[2]], [upper[6], lower[6]]])     # so the skin is four pieces
+        outlines = {"one way": pieces(loop), "other way": pieces(loop[::-1]), "both ways": np.concatenate(
+            [pieces(loop)[:4], pieces(loop)[4:][:, ::-1]]), "ribs": np.concatenate([pieces(loop[::-1]), rib])}
+        for name, outline in outlines.items():
+            (self.dir / "wing.geo").write_text("title: w\nsegment: loop\nproperties: 2 -20 0 0 0\n" + "".join(
+                "{:.6f} {:.6f} {:.6f} {:.6f}\n".format(*piece.ravel()) for piece in outline))
+            for side in (1, -1):
+                with self.subTest(name, side=side):
+                    stops = np.array([(side * 0.22, -0.02, 0.0), (side * 0.31, -0.035, 0.0), (side * 0.4, -0.05, 0.0)])
+                    wing = self.wing()
+                    wing["sections"] = [{**wing["sections"][0], "root": tuple(root), "tip": tuple(tip)}
+                                        for root, tip in zip(stops, stops[1:])]
+                    skin = self.plan(self.base, wings=[wing]).wing_surfaces_cad_m["main"]
+                    middle, out = skin.mean(axis=1), np.cross(skin[:, 1] - skin[:, 0], skin[:, 2] - skin[:, 0])
+                    faces = np.abs(out[:, 2]) > 0.5 * np.linalg.norm(out, axis=1)
+                    self.assertEqual(faces.sum(), 64)
+                    across = np.cross(stops[2] - stops[0], [0, 0, 1]) / np.linalg.norm(stops[2] - stops[0])
+                    between = 0.005 * (1.0 - ((middle - stops[0]) @ across / 0.06) ** 2)
+                    np.testing.assert_array_equal(out[faces, 2] > 0.0, middle[faces, 2] > between[faces])
+
     def test_guards(self):
         with self.assertRaisesRegex(ValueError, "unique: main"):
             self.plan(self.base, wings=[self.wing(), self.wing()])

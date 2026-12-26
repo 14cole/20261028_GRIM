@@ -5453,14 +5453,14 @@ def preflight_feature_assembly_capacity(
 
 
 def feature_only_output_path(out_path: 'str') -> 'str':
-    """Return the deterministic sibling path for an Assembly delta field."""
+    """Where the added parts on their own go: beside ``x_vehicle.grim`` or ``x.grim`` it is ``x_parts.grim``."""
 
     destination = os.path.abspath(
         out_path if str(out_path).lower().endswith(".grim")
         else str(out_path) + ".grim"
     )
     stem, extension = os.path.splitext(destination)
-    return stem + "_features_only" + extension
+    return stem.removesuffix("_vehicle") + "_parts" + extension
 
 
 def _require_atomic_link_publication(directory: 'str') -> None:
@@ -5695,7 +5695,7 @@ def add_features_to_monostatic_grim(
     """Coherently add placed features to one monostatic deliverable.
 
     The existing radar-frame field is retained and the newly evaluated feature
-    field is added sample-by-sample.  A deterministic ``*_features_only.grim``
+    field is added sample-by-sample.  A deterministic ``*_parts.grim``
     sibling publishes the exact placed-feature delta.  The pair is staged and
     rollback-safe, and may target a new path or intentionally replace
     ``base_path``.

@@ -1119,20 +1119,6 @@ def coated_share(mesh, coated_area, units="m", *, cancel_check=None):
             shape.triangles / scale, shape.skin)
 
 
-def _step_warning(shape, frequencies_ghz, azimuths_deg, elevations_deg):
-    """What a sweep over azimuth loses when its steps are wider than the lobes of the body."""
-    # The axis frame has the nose along z and the right side along y.
-    lobe = advice.azimuth_lobe_deg(
-        advice.horizontal_width(shape.triangles[..., [1, 2]]), frequencies_ghz, elevations_deg)
-    step = advice.sweep_step_deg(azimuths_deg)
-    if not advice.is_too_coarse(step, lobe):
-        return []
-    return [f"The azimuth steps of {step:.3g}\u00b0 are too coarse for this body at "
-            f"{float(np.max(frequencies_ghz)):g} GHz. Peaks between them are missed, and averages "
-            f"over angle can be off by several dB. Use steps of "
-            f"{advice.advised_step_deg(lobe):g}\u00b0 or finer."]
-
-
 def check_estimate_grid(frequencies_ghz, azimuths_deg, elevations_deg):
     """The three axes as arrays; ValueError says what is wrong with them."""
     from ghost_backend.assembly.expand_wing_sections import _check_grid_size
@@ -1279,8 +1265,7 @@ def estimate_body_from_mesh(mesh, *, units, output_grim, frequencies_ghz, azimut
         blocks=None if skin is None else (block, names),
         coated_area=to_axis_frame(read_surface_mesh(str(coated_area))) * UNIT_SCALE[key]
         if coated_area else None, flip_normals=flip_normals)
-    warnings = (_shape_warnings(shape, frequencies)
-                + _step_warning(shape, frequencies, azimuths, elevations))
+    warnings = _shape_warnings(shape, frequencies)
     impedance, counted = None, {}
     if coatings:
         impedance = np.array([coated_skin.bounded(coated_skin.skin_impedance(file, frequencies))

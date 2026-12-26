@@ -4308,8 +4308,7 @@ def prepare_feature_assembly(
     if estimate is not None:
         pre_validation_warnings.append(RecordNote(
             f"The body response is a physical-optics estimate from the mesh {estimate.get('mesh')}, "
-            f"not a full-wave result: {what_is_counted(estimate)}. The vehicle is an estimate too. "
-            f"{estimate.get('limits', '')}".rstrip()))
+            f"not a full-wave result: {what_is_counted(estimate)}. The vehicle is an estimate too."))
     if estimate_unchanged and nose_azimuth is not None and not same_body_angle(
             "axis_az_deg", nose_azimuth, estimate_nose):
         raise ValueError(

@@ -25,6 +25,8 @@ from GRIM_Backend.assembly.model import (
 )
 from GRIM_Backend.assembly.panel import _OperationWorker
 from GRIM_Backend.assembly.scene_picking import on_screen, surface_depth
+from GRIM_Backend.assembly.skin_view import for_the_view
+from GRIM_Backend.assembly.vehicle_ui import copy_dropped
 from GRIM_Backend.integrations.ghost import load_ghost_module
 from GRIM_Backend.po.bounces import BounceChoice, BounceRow, RaySurvey
 from GRIM_Backend.po.entries import (
@@ -39,8 +41,6 @@ from GRIM_Backend.po.surveys import Survey, native_path
 from GRIM_Backend.ui.no_wheel import NoWheelComboBox
 from GRIM_Backend.ui.palette import APPLICATION_PALETTES, DEFAULT_APPLICATION_PALETTE
 
-_SHOWN = 20_000         # triangles of a mesh in the 3-D view, about
-_PARTS_ACROSS = 16      # into which the body is split there at least
 _WARNING, _ERROR = "color: #d97706;", "color: #d65a4a;"
 _REMEMBERED = "po-solver/entries-v1"        # the key of the last entries in the settings of GRIM
 
@@ -63,8 +63,8 @@ class MeshSurvey(Survey):
 
     _turn = threading.Lock()
     blocks = None                           # {name: share of the skin} once it is read
-    shown = ()                              # triangles of each block for the view
-    size = width = None                     # in units of the mesh
+    shown = ()                              # (triangles, closed) of each block for the view
+    size = None                             # in units of the mesh
     count = open_parts = 0
     good_to_ghz = math.inf                  # were the units meters
     speeds = {}                             # (coated, one bounce only): estimate_advice.Speed
@@ -81,10 +81,8 @@ class MeshSurvey(Survey):
         area = np.linalg.norm(np.cross(
             triangles[:, 1] - triangles[:, 0], triangles[:, 2] - triangles[:, 0]), axis=1)
         share = np.bincount(block, weights=area, minlength=len(names)) / max(area.sum(), 1e-300)
-        self.size = np.ptp(triangles.reshape(-1, 3), axis=0)
-        self.width, self.count = advice.horizontal_width(triangles), len(triangles)
-        shown, shown_block = for_the_view(triangles, block)
-        self.shown = [shown[shown_block == number] for number in range(len(names))]
+        self.size, self.count = np.ptp(triangles.reshape(-1, 3), axis=0), len(triangles)
+        self.shown = for_the_view(triangles, block, len(names))
         self.blocks = dict(zip(names, share.tolist()))
         self._shape = advice.shape_of(triangles, cancel_check=self._stop.is_set)
         self.open_parts = self._shape.open_part_count
@@ -118,42 +116,6 @@ class MeshSurvey(Survey):
                 self._start(self._try_looks)
 
 
-def for_the_view(triangles, block, most=_SHOWN):
-    """About ``most`` of these triangles and their blocks, without gaps between them.
-
-    Corners that lie close to each other become one. That would change the result, so it is
-    for the view only. Long triangles are split: the view sorts them by the depth of their middle.
-    """
-    if len(triangles) <= most:
-        across = np.ptp(triangles.reshape(-1, 3), axis=0).max() / _PARTS_ACROSS
-        while True:
-            long = np.linalg.norm(
-                triangles - triangles[:, [1, 2, 0]], axis=2).max(axis=1) > across
-            if not long.any() or len(triangles) + 3 * long.sum() > most:
-                return triangles, block
-            a, b, c = np.moveaxis(triangles[long], 1, 0)
-            ab, bc, ca = (a + b) / 2.0, (b + c) / 2.0, (c + a) / 2.0
-            triangles = np.concatenate([triangles[~long], *(
-                np.stack(part, 1) for part in ((a, ab, ca), (ab, b, bc), (ca, bc, c), (ab, bc, ca)))])
-            block = np.concatenate([block[~long], np.tile(block[long], 4)])
-    points = triangles.reshape(-1, 3)
-    area = 0.5 * np.linalg.norm(np.cross(
-        triangles[:, 1] - triangles[:, 0], triangles[:, 2] - triangles[:, 0]), axis=1).sum()
-    size = max(math.sqrt(2.0 * area / most), 1e-6 * np.ptp(points, axis=0).max())
-    cell = np.floor((points - points.min(axis=0)) / size).astype(np.int64)
-    _, wide, high = cell.max(axis=0) + 1
-    _, corner = np.unique((cell[:, 0] * wide + cell[:, 1]) * high + cell[:, 2], return_inverse=True)
-    number = np.bincount(corner)
-    middle = np.column_stack([
-        np.bincount(corner, weights=points[:, axis]) / number for axis in range(3)])
-    corner = corner.reshape(-1, 3)
-    order = np.sort(corner, axis=1)
-    solid = np.flatnonzero((order[:, 0] != order[:, 1]) & (order[:, 1] != order[:, 2]))
-    _, first = np.unique(order[solid], axis=0, return_index=True)
-    kept = solid[np.sort(first)]
-    return middle[corner[kept]], block[kept]
-
-
 class AreaSurvey(Survey):
     """Which share of the skin of a mesh the mesh of a coated area covers."""
 
@@ -164,8 +126,7 @@ class AreaSurvey(Survey):
         share, self.square_meters, self.warnings, triangles, skin = load_ghost_module(
             "ghost_backend.assembly.mesh_estimate").coated_share(
                 mesh, area, units, cancel_check=self._stop.is_set)
-        shown, skin = for_the_view(triangles, skin)
-        self.shown = [shown[skin == number] for number in range(2)]     # bare, coated
+        self.shown = for_the_view(triangles, skin, 2)       # bare, coated
         self.share = share
 
 
@@ -291,16 +252,6 @@ class PoSolverWorkspace(QWidget):
         for key, _axis, name, label, samples, turn in AXES:
             entry = self.axes[key] = SamplesEntry(name, samples, turn, self)
             looks.addRow(label, entry)
-            if key == "azimuths_deg":
-                self.advice = self._hint("")
-                self.use_step = QPushButton(self)
-                self.use_step.setToolTip("Enters this step. Start and stop stay as they are.")
-                self.use_step.clicked.connect(
-                    lambda: self.axes["azimuths_deg"].set_step(float(self.use_step.property("step"))))
-                row = QHBoxLayout()
-                row.addWidget(self.advice, 1)
-                row.addWidget(self.use_step, 0, Qt.AlignmentFlag.AlignTop)
-                looks.addRow(row)
 
         self.output = ResultName(self)
         self.output.taken = lambda: [run.path for run in self.runs.runs if run.is_open()]
@@ -499,7 +450,7 @@ class PoSolverWorkspace(QWidget):
             return ()
 
     def _advise(self):
-        """Say what the mesh is, which azimuth steps it needs, and how long the run takes."""
+        """Say what the mesh is and how long the run takes, and show the mesh and the looks."""
         survey = self._survey
         if survey is not None and self._thread is None:
             survey.resume()
@@ -549,44 +500,18 @@ class PoSolverWorkspace(QWidget):
                        or self.flip_normals.isChecked())
 
     def _tell_the_looks(self):
-        survey, rules = self._survey, self._rules
-        said, tip, step, coarse, takes = "", "", 0.0, False, ""
-        frequencies, azimuths = self._entered("frequencies_ghz"), self._entered("azimuths_deg")
-        elevations = self._entered("elevations_deg")
-        if survey is not None and survey.width and frequencies and frequencies[0] > 0.0:
-            units = self.units.currentData()
-            lobe = rules.azimuth_lobe_deg(
-                survey.width * UNIT_SCALE_M[units], frequencies, elevations or (0.0,))
-            if lobe < 90.0:
-                step, entered = rules.advised_step_deg(lobe), rules.sweep_step_deg(azimuths)
-                coarse = rules.is_too_coarse(entered, lobe)
-                peaks = (f"At {frequencies[-1]:g} GHz this body, {survey.width:,.3g} "
-                         f"{UNIT_ABBREVIATIONS[units]} across, has peaks as narrow as {lobe:.2g}\u00b0. ")
-                tip = peaks + f"Steps of {step:g}\u00b0 follow them."
-                fine = entered <= step * (1.0 + 1e-9)       # a few single looks need no step
-                if coarse:
-                    said = peaks + f"Steps of {entered:.3g}\u00b0 can miss them."
-                elif not fine:
-                    said = tip
-                if not self.axes["azimuths_deg"].is_range() or azimuths and fine:
-                    step = 0.0          # nothing to enter
+        survey, takes = self._survey, ""
+        frequencies, azimuths, elevations = map(self._entered, self.axes)
         speed = survey is not None and survey.speeds.get(
             (any(self.materials.materials().values()), self.advanced.bounces() == 1))
         if speed and frequencies and azimuths and elevations:
             looks = len(azimuths) * len(elevations)
             seconds = speed.seconds(looks, len(frequencies))
-            words = rules.in_words(seconds)
+            words = self._rules.in_words(seconds)
             takes = (f"Takes {'about ' if words[0].isdigit() else ''}{words} for {looks:,} "
                      f"look{'s' if looks > 1 else ''}.")
         elif survey is not None and survey.running():
             takes = "Looking at the mesh\u2026"
-        self.axes["azimuths_deg"].setToolTip(tip)
-        self.advice.setText(said)
-        self.advice.setVisible(bool(said))
-        self.advice.setStyleSheet(_WARNING if coarse else "")
-        self.use_step.setText(f"Set step to {step:g}\u00b0")
-        self.use_step.setProperty("step", step)
-        self.use_step.setVisible(bool(step))
         self.run_time.setText(takes)
 
     def _has_blocks(self):
@@ -700,21 +625,24 @@ class PoSolverWorkspace(QWidget):
                 parts = [("bare metal", area[0], next(iter(colors.values()))),
                          ("coated area", area[1], colors["coated area"])]
             else:
-                parts = [(f"block/{name}", triangles, colors.get(name, METAL_COLOR))
-                         for name, triangles in zip(survey.blocks, survey.shown)]
-            parts = [(name, triangles * scale, color) for name, triangles, color in parts if len(triangles)]
-            for name, triangles, color in parts:        # those that are hidden can be outlined too
+                parts = [(f"block/{name}", shown, colors.get(name, METAL_COLOR))
+                         for name, shown in zip(survey.blocks, survey.shown)]
+            parts = [(name, triangles * scale, closed, color)
+                     for name, (triangles, closed), color in parts if len(triangles)]
+            for name, triangles, _closed, color in parts:       # hidden ones can be outlined too
                 canvas.add_body_triangles(
                     name, triangles, label=name.removeprefix("block/"), color=color, drawn=False)
-            parts = [part for part in parts if part[0] not in hidden]
+            left = [part for part in parts if part[0] not in hidden]
+            whole, parts = len(left) == len(parts), left        # else one can look inside
             if parts:
                 # All in one surface, or the parts at the back would be drawn over those in front.
                 canvas.add_body_triangles(
-                    "body", np.concatenate([triangles for _name, triangles, _color in parts]),
-                    alpha=0.3 if rays else 1.0,
-                    max_triangles=None, color=to_rgba_array(np.repeat(
-                        [color for _name, _triangles, color in parts],
-                        [len(triangles) for _name, triangles, _color in parts])))
+                    "body", np.concatenate([triangles for _name, triangles, _closed, _color in parts]),
+                    alpha=0.3 if rays else 1.0, max_triangles=None,
+                    closed=np.concatenate([closed for _name, _triangles, closed, _color in parts]) & whole,
+                    color=to_rgba_array(np.repeat(
+                        [color for _name, _triangles, _closed, color in parts],
+                        [len(triangles) for _name, triangles, _closed, _color in parts])))
             canvas.encircle()
             if not same:
                 canvas.fit_visible()
@@ -733,6 +661,8 @@ class PoSolverWorkspace(QWidget):
             self._ray_survey = None
         row.setVisible(known)
         self._draw_shape()
+        self.canvas.show_looks(*(() if row.wanted.isChecked() else self._entered(key)      # rays of one look
+                                 for key in ("azimuths_deg", "elevations_deg")))
         if not wanted:
             return
         if self._ray_survey is None:
@@ -775,7 +705,7 @@ class PoSolverWorkspace(QWidget):
             group = f"block/{name}"
             if group in model.group_ids and name not in self.materials.hidden():
                 depth = surface_depth(
-                    on_screen(axes, model.group(group).master_geometry), np.array([x, y], float), 0.0)
+                    on_screen(axes, model.group(group).master_geometry), np.array([x, y], float))
                 if depth is not None:
                     seen.append((depth, name))
         if seen:
@@ -835,7 +765,7 @@ class PoSolverWorkspace(QWidget):
 
     def dragEnterEvent(self, event):
         if self._droppable(event.mimeData()):
-            event.acceptProposedAction()
+            copy_dropped(event)
         else:                                   # other files go to the datasets, as in every tab
             super().dragEnterEvent(event)
 
@@ -846,7 +776,7 @@ class PoSolverWorkspace(QWidget):
                 self.mesh.editing_finished.emit()
             else:
                 self.open_result(path)
-        event.acceptProposedAction()
+        copy_dropped(event)
 
     def _droppable(self, dropped):
         """The first mesh among the dropped files, or else the results of this solver."""
@@ -1054,7 +984,7 @@ class PoSolverWorkspace(QWidget):
             self._end(run, f"The body was solved and saved. {exc}")
             return
         self._replace_others(run)
-        self.runs.tick(run)
+        self.runs.tick(run, alone=True)
         self._tell_the_run()
         count, waiting = len(result["warnings"]), sum(each.state == WAITING for each in self.runs.runs)
         self.status_changed.emit(

@@ -1380,7 +1380,6 @@ that the mesh contains.
 
 A body that is `D` wide from above, at elevation `el`, has no lobe over azimuth narrower than
 `wavelength / (2*D*cos(el))` radians, and steps up to that hold the whole pattern of its field.
-`estimate_advice.py` advises the largest round step within it, at the highest frequency.
 Averages over 40 to 90 degrees of a box, two cone-cylinders and a winged body, 30 to 71
 wavelengths wide, were compared with those of steps four times finer than the lobe, from
 every first look:
@@ -1391,15 +1390,15 @@ every first look:
 | 1.5 | 4.5 dB |
 | 2 | 17 dB, where the looks miss the flash of a flat side |
 
-A sweep of eight or more azimuths with steps above 1.5 lobes is therefore named among the
-warnings. The run time is that of a few looks around the mesh, tried with 1 and 17
-frequencies on all the processors that the estimate gets, half of them at elevation 0 and half
-at 20, in bare metal and coated all over. Runs of a second or more on a winged body, with 1 to
+With steps of one lobe the average is right, but the highest level of a cut can lie between
+two looks: it read up to 4 dB low, and up to 1 dB with half the step. The steps are the user's
+choice: nothing checks them.
+
+The run time that `estimate_advice.py` tells is that of a few looks around the mesh, tried
+with 1 and 17 frequencies on all the processors that the estimate gets, half of them at
+elevation 0 and half at 20, in bare metal and coated all over. Runs of a second or more on a winged body, with 1 to
 60 frequencies at one or both of these elevations, took 0.7 to 1.4 times as long as told, and
 with 200 frequencies at elevation 20 about twice as long.
-
-With steps of one lobe the average is right, but the highest level of a cut can lie between
-two looks: it read up to 4 dB low, and up to 1 dB with half the step.
 
 ### Conversion and historical compatibility
 
@@ -1444,7 +1443,7 @@ The published mesh certificate reports the change between the compared solutions
 
 The condition gate for combined-coupling formulations accounts for the low-frequency growth of the estimate. It compares the condition estimate multiplied by `max(1e-6, min(1, k_max*L))`, where L is the half-diagonal of the mesh bounding box and k_max is the largest included region wavenumber. The raw estimate is reported as `condition_est_max`. The compared value is reported as `condition_est_gate_value`.
 
-The estimate uses the system after row and column scaling. For partial coatings and for the `core` potential of a closed metal coating it is also balanced between the unknown blocks of the interface sides. All other systems are not balanced. A body with closed bounded regions that the limit refuses is solved again with another potential (see "Second solve after a condition refusal").
+The estimate uses the system after row and column scaling. For partial coatings and for the `core` potential of a closed metal coating it is also balanced between the unknown blocks of the interface sides. All other systems are not balanced. Only a lossy coating on metal that the limit refuses is solved again (see "Second solve of a lossy metal coating").
 
 A reference mesh frequency can only maintain or refine the discretization:
 the single-frequency path now includes both the solve and reference frequencies
@@ -1461,6 +1460,8 @@ Close pairs that do not touch are integrated with twice the points until their b
 Each material interface combines the electric and magnetic boundary equations of its two neighboring regions. With equal weights the discrete equations on a coarse lossless interface can nearly cancel at isolated frequencies. GHOST uses unit-modulus regional weights to stabilize the discrete system. It sets `c_R = exp(-j*15 deg * rank_R)`, ranks regions by `Re(eps_r*mu_r)`, and normalizes the exterior weight to one. Both equations of each region share its weight. Equal-ranked material properties retain equal weights.
 
 For very small contrast the scattered field is a small difference between much larger equivalent-current contributions. Relative errors can grow as `1/|eps_r*mu_r - 1|` even with a small residual.
+
+Such materials need more panels than the automatic 20 per wavelength. For cones, double cones and cylinders of 0.8 to 2 wavelengths, the largest error of the field was 3 percent of the body's strongest field at a contrast `|eps_r*mu_r - 1|` of 0.1, 15 percent at 0.05 and 53 percent at 0.02. With 30 panels it was 2, 3 and 20 percent. With 40, tried on the bodies of 0.8 wavelengths, it was at most 5 percent. Loss hardly changes this, and a magnetic contrast acts like an electric one. A Survey doesn't warn. Certified refused the three bodies of 0.8 wavelengths with a contrast of 0.05 at 20 panels.
 
 ## Surface waves and geometry prerequisites
 

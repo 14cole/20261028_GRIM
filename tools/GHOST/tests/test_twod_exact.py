@@ -98,6 +98,15 @@ class Series(unittest.TestCase):
                 (sphere.sigma_multilayer_pec_sphere([.12, .123, .13], [8-8j, 3-.1j], [2-1j, 1.], 10e9), .00676368697352)):
             self.assertLess(abs(found/wanted-1), 1e-9)
 
+    def test_orders_too_high_for_a_small_wave_number(self):
+        # Orders up to about 300 count in air. Inside this material J is then too small for a number.
+        material, frequency = (.001, 1.), 250*cylinder.C0/(2*np.pi)     # k0*a = 250; 40 digits as above
+        for pol, wanted in (('TE', -18.644221482505-50.416688036921j), ('TM', 14.187848012332+50.916924842892j)):
+            for core, layers in (((1., *material), []), ((.5, *material), [(1., *material)]), ((.9, *material), [(1., *material)])):
+                with self.subTest(core=core, pol=pol):
+                    self.assertLess(abs(cylinder.layered_cylinder_amplitude(core, layers, frequency, pol)-wanted), 1e-9*abs(wanted))
+        self.assertLess(abs(sphere.sigma_dielectric_sphere(1., *material, frequency)/2.7101982012392-1), 1e-9)
+
     def test_layers_that_change_nothing(self):
         coat = (5-2j, 1.4-.6j)
         for pol in ('TE', 'TM'):
@@ -115,7 +124,7 @@ class Series(unittest.TestCase):
                                    abs(amplitude((.1, 150+80j)))**2/(8*np.pi*10e9/cylinder.C0), places=12)
 
     def test_what_cannot_be_computed_is_refused(self):
-        for core, layers in (((.2,), [(.1, 2, 1)]), ((1.,), [(1.0005, 1e-4, 1e-3)])):
+        for core, layers in (((.2,), [(.1, 2, 1)]), ((1.,), [(1.0005, 1e-4, 1e-3)]), ((1.98, .001, 1), [(2., .001, 1)])):
             with self.assertRaises(ValueError):
                 cylinder.layered_cylinder_amplitude(core, layers, 10e9, 'TE')
 

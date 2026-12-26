@@ -274,18 +274,20 @@ class RunList(QGroupBox):
         if plotted:
             self.ticked.emit()
 
-    def tick(self, run, wanted=True):
-        """Plot this run, or not. The first one ticked makes room when there are too many."""
+    def tick(self, run, wanted=True, alone=False):
+        """Plot this run, or not. The first one ticked makes room when there are too many, and all
+        others do for one that is plotted ``alone``."""
         if wanted:
-            others = [each for each in self.plotted() if each is not run]
-            if len(others) == len(RUN_COLORS[True]):
-                gone = min(others, key=lambda each: each.ticked_at)
+            others = sorted((each for each in self.plotted() if each is not run), key=lambda each: each.ticked_at)
+            while others and (alone or len(others) >= len(RUN_COLORS[True])):
+                gone = others.pop(0)
                 gone.plotted = False
-                others.remove(gone)
                 self.refresh(gone)
             taken = {each.slot for each in others}
             if run.slot is None or run.slot in taken:
-                run.slot = next(slot for slot in range(len(RUN_COLORS[True])) if slot not in taken)
+                # If there is one, a color that no run in the list has had.
+                had = {each.slot for each in self.runs}
+                run.slot = min(set(range(len(RUN_COLORS[True]))) - taken, key=lambda slot: (slot in had, slot))
             run.ticked_at = max((each.ticked_at for each in others), default=0) + 1
         run.plotted = wanted
         self.refresh(run)
@@ -310,7 +312,7 @@ class RunList(QGroupBox):
             name.setIcon(self._swatch(run) if run.plotted else QIcon())
             material.setText(run.material())
             going = run.state == RUNNING
-            state.setText((run.said or f"{run.percent}%") if going else run.state)
+            state.setText(f"{run.percent}%" if going else run.state)
             state.setData(Qt.ItemDataRole.UserRole, run.percent if going else None)
             warned = run.state == DONE and bool(run.checks())
             state.setIcon(self.style().standardIcon(QStyle.StandardPixmap.SP_MessageBoxWarning) if warned

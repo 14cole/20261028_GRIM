@@ -125,10 +125,12 @@ from GRIM_Backend.assembly.model import (
     read_feature_assembly_recipe,
     response_brief,
     response_summary,
+    solved_mesh,
     surface_mesh_triangle_hint,
     write_feature_assembly_recipe,
     write_placement_csv_template,
 )
+from GRIM_Backend.assembly.skin_view import solid_skin
 from GRIM_Backend.assembly.vehicle_builder import VehicleBuilderMixin
 from GRIM_Backend.assembly.vehicle_ui import VehicleAssemblyUiMixin, _short_list, part_label
 from GRIM_Backend.assembly.values import LINE_RESPONSE_DEFAULTS, normalize_response_settings, parse_nose_azimuth
@@ -226,6 +228,15 @@ if GUI_AVAILABLE:
                 self.succeeded.emit(result)
 
 
+    def _drawn_ahead(result: Any) -> Any:
+        """Prepare the picture of a large body in the worker, or the window would wait for it."""
+
+        triangles = getattr(getattr(result, "preview", result), "surface_triangles_cad_m", None)
+        if triangles is not None:
+            solid_skin(triangles)
+        return result
+
+
     class _DisclosureSection(QWidget):
         """Small local disclosure; avoids importing the shell and a Qt cycle."""
 
@@ -274,101 +285,45 @@ if GUI_AVAILABLE:
             self.body_layout.addLayout(layout, stretch)
 
 
-    class _LoadedDatasetButton(QPushButton):
-        """Menu button that exposes only backend-usable loaded artifacts."""
+    class _ChooseResponseButton(QPushButton):
+        """Lists the loaded datasets and Browse…; with nothing loaded a click is Browse… itself."""
 
         path_selected = Signal(str)
-        notice = Signal(str)
+        browse_requested = Signal()
 
         def __init__(self, parent: QWidget | None = None) -> None:
-            super().__init__("Use loaded…", parent)
-            self.setAutoDefault(False)
-            self._catalog: tuple[LoadedDatasetEntry, ...] = ()
-            self._menu = QMenu(self)
-            self.setMenu(self._menu)
-            self._menu.aboutToShow.connect(self._announce_constraints)
-            self.set_catalog(())
-
-        def catalog_menu(self) -> QMenu:
-            """Return the owned menu for focused UI tests and shell tooling."""
-
-            return self._menu
+            super().__init__("Choose…", parent)
+            self._list = QMenu(self)
+            self.clicked.connect(self._clicked)
 
         def set_catalog(
             self, entries: tuple[LoadedDatasetEntry, ...]
         ) -> None:
-            self._catalog = tuple(entries)
-            self._menu.clear()
-            usable = [entry for entry in self._catalog if entry.usable_path]
-            unavailable = [entry for entry in self._catalog if not entry.usable_path]
+            self._list.clear()
+            for entry in sorted(entries, key=lambda entry: not entry.usable_path):
+                path = entry.usable_path
+                text = Path(path).name if path else entry.unavailable_reason
+                if not path or entry.name not in (text, Path(path).stem):
+                    text = f"{entry.name} — {text}"
+                action = self._list.addAction(text.replace("&", "&&"))
+                action.setStatusTip(path)
+                action.setEnabled(bool(path))
+                action.triggered.connect(
+                    lambda _checked=False, path=path: self.path_selected.emit(path)
+                )
+            self._list.addSeparator()
+            self._list.addAction("Browse…").triggered.connect(
+                lambda _checked=False: self.browse_requested.emit()
+            )
+            self.setMenu(self._list if entries else None)
 
-            if usable:
-                for entry in usable:
-                    file_name = Path(entry.usable_path).name
-                    action = self._menu.addAction(f"{entry.name} — {file_name}")
-                    action.setData(entry.dataset_id)
-                    action.setToolTip(entry.usable_path)
-                    action.setStatusTip(entry.usable_path)
-                    action.triggered.connect(
-                        lambda _checked=False, path=entry.usable_path: (
-                            self.path_selected.emit(path)
-                        )
-                    )
-            else:
-                action = self._menu.addAction("No saved .grim datasets available")
-                action.setEnabled(False)
-
-            if unavailable:
-                self._menu.addSeparator()
-                heading = self._menu.addAction(
-                    "Save unsaved derived datasets first"
-                )
-                heading.setEnabled(False)
-                for entry in unavailable:
-                    reason = entry.unavailable_reason
-                    action = self._menu.addAction(f"{entry.name} — {reason}")
-                    action.setData(entry.dataset_id)
-                    action.setToolTip(_clean_path(entry.path) or reason)
-                    action.setEnabled(False)
-
-            usable_count = len(usable)
-            unavailable_count = len(unavailable)
-            if usable_count:
-                tooltip = (
-                    f"Choose one of {usable_count} loaded, saved .grim "
-                    "dataset(s)."
-                )
-                if unavailable_count:
-                    tooltip += (
-                        f" {unavailable_count} unsaved or unavailable "
-                        "dataset(s) are disabled; save unsaved derived "
-                        "datasets first."
-                    )
-            else:
-                tooltip = (
-                    "No usable saved .grim dataset is loaded. Save unsaved "
-                    "derived datasets first, or use Browse…."
-                )
-            self.setToolTip(tooltip)
-
-        def _announce_constraints(self) -> None:
-            usable_count = sum(bool(entry.usable_path) for entry in self._catalog)
-            unavailable_count = len(self._catalog) - usable_count
-            if unavailable_count:
-                self.notice.emit(
-                    "Assembly requires an existing .grim file. Save unsaved "
-                    "derived datasets first; unavailable entries are disabled."
-                )
-            elif not usable_count:
-                self.notice.emit(
-                    "No saved .grim dataset is currently loaded. Save the "
-                    "required dataset first, or use Browse…."
-                )
+        def _clicked(self) -> None:
+            if self.menu() is None:
+                self.browse_requested.emit()
 
 
     class _PathPicker(QWidget):
         editing_finished = Signal()
-        catalog_notice = Signal(str)
 
         def __init__(
             self,
@@ -384,19 +339,17 @@ if GUI_AVAILABLE:
             self.file_filter = file_filter
             self.save = bool(save)
             self.edit = QLineEdit(self)
-            self.loaded_button: _LoadedDatasetButton | None = None
-            self.button = QPushButton("Browse…", self)
+            self.button = _ChooseResponseButton(self) if allow_loaded_dataset else QPushButton("Browse…", self)
             self.button.setAutoDefault(False)
             layout = QHBoxLayout(self)
             layout.setContentsMargins(0, 0, 0, 0)
             layout.addWidget(self.edit, 1)
-            if allow_loaded_dataset:
-                self.loaded_button = _LoadedDatasetButton(self)
-                self.loaded_button.path_selected.connect(self._use_loaded_path)
-                self.loaded_button.notice.connect(self.catalog_notice.emit)
-                layout.addWidget(self.loaded_button)
             layout.addWidget(self.button)
-            self.button.clicked.connect(self._browse)
+            if allow_loaded_dataset:
+                self.button.path_selected.connect(self._use_loaded_path)
+                self.button.browse_requested.connect(self._browse)
+            else:
+                self.button.clicked.connect(self._browse)
             self.edit.editingFinished.connect(self.editing_finished.emit)
 
         def path(self) -> str:
@@ -408,8 +361,7 @@ if GUI_AVAILABLE:
         def set_loaded_dataset_catalog(
             self, entries: tuple[LoadedDatasetEntry, ...]
         ) -> None:
-            if self.loaded_button is not None:
-                self.loaded_button.set_catalog(entries)
+            self.button.set_catalog(entries)
 
         @Slot(str)
         def _use_loaded_path(self, path: str) -> None:
@@ -619,13 +571,12 @@ if GUI_AVAILABLE:
             self._ids: tuple[str, ...] = ()
             self._required_ids: tuple[str, ...] = ()
             self._catalog: tuple[LoadedDatasetEntry, ...] = ()
-            self._loaded_buttons: dict[str, _LoadedDatasetButton] = {}
-            self.table = QTableWidget(0, 5, self)
+            self._choose_buttons: dict[str, _ChooseResponseButton] = {}
+            self.table = QTableWidget(0, 4, self)
             self.table.setHorizontalHeaderLabels(
                 [
                     "Dataset ID",
                     "Response (.grim)",
-                    "",
                     "",
                     "Model",
                 ]
@@ -646,7 +597,6 @@ if GUI_AVAILABLE:
             header.setSectionResizeMode(1, QHeaderView.ResizeMode.Stretch)
             header.setSectionResizeMode(2, QHeaderView.ResizeMode.ResizeToContents)
             header.setSectionResizeMode(3, QHeaderView.ResizeMode.ResizeToContents)
-            header.setSectionResizeMode(4, QHeaderView.ResizeMode.ResizeToContents)
             self.empty_label = QLabel(empty_text, self)
             self.empty_label.setWordWrap(True)
             self.completeness_label = QLabel(self)
@@ -763,7 +713,7 @@ if GUI_AVAILABLE:
             self._response_settings = {key: value for key, value in self._response_settings.items() if key in self._ids}
             self._model_buttons = {}
             self._required_ids = self._ids
-            self._loaded_buttons = {}
+            self._choose_buttons = {}
             self.table.blockSignals(True)
             self.table.setRowCount(len(self._ids))
             for row, dataset_id in enumerate(self._ids):
@@ -775,23 +725,20 @@ if GUI_AVAILABLE:
                 self.table.setItem(
                     row, 1, QTableWidgetItem(existing.get(dataset_id, ""))
                 )
-                loaded_button = _LoadedDatasetButton(self.table)
-                loaded_button.set_catalog(self._catalog)
-                loaded_button.path_selected.connect(
+                button = _ChooseResponseButton(self.table)
+                button.set_catalog(self._catalog)
+                button.path_selected.connect(
                     lambda path, key=dataset_id: self.set_path(key, path)
                 )
-                loaded_button.notice.connect(self.catalog_notice.emit)
-                self._loaded_buttons[dataset_id] = loaded_button
-                self.table.setCellWidget(row, 2, loaded_button)
-                button = QPushButton("Browse…", self.table)
-                button.clicked.connect(
-                    lambda _checked=False, key=dataset_id: self._browse(key)
+                button.browse_requested.connect(
+                    lambda key=dataset_id: self._browse(key)
                 )
-                self.table.setCellWidget(row, 3, button)
+                self._choose_buttons[dataset_id] = button
+                self.table.setCellWidget(row, 2, button)
                 model_button = QPushButton(self.table)
                 model_button.clicked.connect(lambda _checked=False, key=dataset_id: self._edit_response_settings(key))
                 self._model_buttons[dataset_id] = model_button
-                self.table.setCellWidget(row, 4, model_button)
+                self.table.setCellWidget(row, 3, model_button)
                 self._update_model_button(dataset_id)
             self.table.blockSignals(False)
             has_rows = bool(self._ids)
@@ -815,18 +762,8 @@ if GUI_AVAILABLE:
             self, entries: tuple[LoadedDatasetEntry, ...]
         ) -> None:
             self._catalog = tuple(entries)
-            for button in self._loaded_buttons.values():
+            for button in self._choose_buttons.values():
                 button.set_catalog(self._catalog)
-
-        def loaded_dataset_button(
-            self, dataset_id: str
-        ) -> _LoadedDatasetButton:
-            """Return the row's chooser without exposing table-column details."""
-
-            try:
-                return self._loaded_buttons[str(dataset_id)]
-            except KeyError as exc:
-                raise KeyError(f"Unknown dataset_id {dataset_id!r}.") from exc
 
         def set_path(self, dataset_id: str, path: str) -> None:
             try:
@@ -1176,6 +1113,9 @@ if GUI_AVAILABLE:
             self._saved_output = ""
             self._next_requirement = ""
             self._selected_part = ("body", "")
+            self._waiting_files: list[Callable[[], None]] = []
+            self._using_files = False
+            self._csv_errors: list[str] = []
             self._keep_status = False
             self._part_problems: dict[tuple[str, str], str] = {}
             # Placement kinds whose CSV was just chosen, and responses that
@@ -1305,6 +1245,7 @@ if GUI_AVAILABLE:
             self.surface_units.addItem("Choose…", "")
             for label, value in UNIT_CHOICES:
                 self.surface_units.addItem(label, value)
+            self.surface_units.setCurrentIndex(self.surface_units.findData("inches"))
             self.flip_normals = QCheckBox("Flip mesh normals", body_group)
             self.shadow = QCheckBox("The body hides parts behind it", body_group)
             self.shadow.setToolTip(
@@ -2015,9 +1956,6 @@ if GUI_AVAILABLE:
                 self._spatial_selection_changed
             )
             self.validation_qa_table.cellClicked.connect(self._qa_row_clicked)
-            self.base_picker.catalog_notice.connect(
-                self._loaded_dataset_notice
-            )
             self.point_mapping.catalog_notice.connect(
                 self._loaded_dataset_notice
             )
@@ -2238,8 +2176,10 @@ if GUI_AVAILABLE:
                 str(self._recipe_path or Path.cwd()),
                 "GRIM Assembly recipe (*.assembly.json *.json);;All files (*)",
             )
-            if not path:
-                return
+            if path:
+                self._load_recipe_file(path)
+
+        def _load_recipe_file(self, path: str) -> None:
             if not self._confirm_dirty_recipe("load another recipe"):
                 return
             try:
@@ -2356,10 +2296,13 @@ if GUI_AVAILABLE:
                 self.output_picker.set_path(values.output_grim)
                 self.point_csv_picker.set_path(values.point_locations_csv)
                 self.line_csv_picker.set_path(values.line_locations_csv)
+                # Units that were not chosen are asked for only where they count.
+                placed = values.point_locations_csv or values.line_locations_csv or values.wings
                 coordinate_index = self.coordinate_units.findData(
-                    values.coordinate_units
+                    values.coordinate_units or ("" if placed else "inches")
                 )
-                surface_index = self.surface_units.findData(values.surface_units)
+                surface_index = self.surface_units.findData(
+                    values.surface_units or ("" if values.surface_mesh else "inches"))
                 if coordinate_index < 0 or surface_index < 0:
                     raise ValueError("Recipe units are unavailable in this GRIM build.")
                 self.coordinate_units.setCurrentIndex(coordinate_index)
@@ -2460,6 +2403,8 @@ if GUI_AVAILABLE:
             catalog = _coerce_loaded_dataset_catalog(entries)
             self._loaded_dataset_catalog = catalog
             self.base_picker.set_loaded_dataset_catalog(catalog)
+            for controls in self.vehicle_feature_controls.values():
+                controls["response"].set_loaded_dataset_catalog(catalog)
             self.point_mapping.set_loaded_dataset_catalog(catalog)
             self.line_mapping.set_loaded_dataset_catalog(catalog)
 
@@ -3328,7 +3273,7 @@ if GUI_AVAILABLE:
                 self._next_requirement = "Things to check" if count else ""
                 things = f"{count} thing{'' if count == 1 else 's'} to check"
                 if self._saved_output:
-                    next_step = f"Done. Saved {Path(self._saved_output).name}. " + (
+                    next_step = f"Done. Saved {self._saved_output}. " + (
                         f"{things}." if count else "Change anything and build again.")
                 else:
                     next_step = "Placements checked. " + (
@@ -3445,12 +3390,30 @@ if GUI_AVAILABLE:
             self._mark_preview_stale()
             if base and not self.output_picker.path():
                 source = Path(base)
-                suggestion = source.with_name(source.stem + "_features.grim")
+                suggestion = source.with_name(source.stem + "_vehicle.grim")
                 self.output_picker.set_path(str(suggestion))
             self.model.values.base_grim = base
+            if base != previous:
+                self._enter_solved_mesh(beside=True)
             self._refresh_spatial_feature_tree()
             self._update_workflow_readiness()
 
+        def _enter_solved_mesh(self, *, beside: bool) -> None:
+            """Fill in the mesh that the PO solver made the body from, and its units.
+
+            It is the chosen one, or else the one ``beside`` the response.
+            """
+
+            solved = None if self._loading_recipe else solved_mesh(
+                self.base_picker.path(), self.surface_picker.path(),
+                beside=beside, base_dir=self.model.values.base_dir)
+            if solved is None:
+                return
+            self.surface_units.setCurrentIndex(self.surface_units.findData(solved["units"]))
+            self.flip_normals.setChecked(solved["flip_normals"])
+            if self.surface_picker.path() != solved["mesh"]:
+                self.surface_picker.set_path(solved["mesh"])
+                self._surface_path_changed()
 
         def _surface_path_changed(self) -> None:
             self._schedule_geometry_preview()
@@ -3466,6 +3429,8 @@ if GUI_AVAILABLE:
                 finally:
                     self.shadow.blockSignals(False)
             self.model.values.surface_mesh = selected
+            if newly_selected:
+                self._enter_solved_mesh(beside=False)
             self._mark_preview_stale()
 
         def _schedule_geometry_preview(self, *_args) -> None:
@@ -3878,6 +3843,8 @@ if GUI_AVAILABLE:
 
         def _show_error(self, text: str) -> None:
             message = str(text).strip() or "Feature assembly failed."
+            if message in self.status_label.text():     # it stands there, with what follows from it
+                message = self.status_label.text()
             self.status_changed.emit(message)
             self.build_failed.emit(message)
             self._update_workflow_readiness()
@@ -4241,7 +4208,8 @@ if GUI_AVAILABLE:
                 self._show_error(str(exc))
                 return
             self._start_operation(
-                "input_preview", lambda: self.model.prepare_input_preview(adapter)
+                "input_preview",
+                lambda: _drawn_ahead(self.model.prepare_input_preview(adapter)),
             )
 
         @Slot()
@@ -4263,11 +4231,11 @@ if GUI_AVAILABLE:
             self._update_workflow_readiness()
             self._start_operation(
                 "preview",
-                lambda cancel_check, progress_callback: self.model.prepare_preview(
+                lambda cancel_check, progress_callback: _drawn_ahead(self.model.prepare_preview(
                     adapter,
                     cancel_check=cancel_check,
                     progress_callback=progress_callback,
-                ),
+                )),
                 cooperative=True,
             )
 
@@ -4348,10 +4316,8 @@ if GUI_AVAILABLE:
                 listed = "\n".join(f"• {path.name}" for path in existing_outputs)
                 answer = QMessageBox.question(
                     self,
-                    "Replace Assembly output files?",
-                    "Assembly publishes the body-plus-features response and a "
-                    "feature-only delta sibling. The following existing file(s) "
-                    "will be replaced together:\n\n"
+                    "Replace the saved result?",
+                    "These files exist already and will be replaced:\n\n"
                     + listed
                     + "\n\nContinue?",
                     QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No,
@@ -4698,15 +4664,9 @@ if GUI_AVAILABLE:
                     # dataset loader for immediate before/after plotting.
                     self.feature_built.emit(features_only_path)
                 self.comparison_ready.emit(str(getattr(dispatch.plan, "base_path", self.model.values.base_grim)), features_only_path if features_only_saved else "", str(dispatch.output_path))
-                self._saved_output = str(dispatch.output_path)
-                self.status_changed.emit(
-                    f"Saved {dispatch.output_path}"
-                    + (
-                        f", and the features on their own as {Path(features_only_path).name}"
-                        if features_only_saved else ""
-                    )
-                    + "."
-                )
+                self._saved_output = Path(dispatch.output_path).name + (
+                    f" and {Path(features_only_path).name}" if features_only_saved else "")
+                self.status_changed.emit("")
                 self._update_workflow_readiness()
 
         @Slot(str)
@@ -4725,6 +4685,7 @@ if GUI_AVAILABLE:
                     self._surface_binding_error_key = None
                 self._surface_binding_error = str(text)
             elif self._active_kind == "discover":
+                self._csv_errors.append(str(text))
                 changed = False
                 for kind, picker in (
                     ("point", self.point_csv_picker),
@@ -4766,6 +4727,8 @@ if GUI_AVAILABLE:
                 self._schedule_geometry_preview()
             elif self._geometry_preview_pending:
                 self._geometry_preview_timer.start()
+            if self._waiting_files:
+                QTimer.singleShot(0, self._use_waiting_files)
 
 
 else:

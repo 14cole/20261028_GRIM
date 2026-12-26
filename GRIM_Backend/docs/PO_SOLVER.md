@@ -10,10 +10,12 @@ close it comes.
    Compare the size that the tab shows, because mesh files do not say their units.
 2. **Material**: bare metal, one coating, or a material for each block of the mesh.
 3. **Radar looks**: enter the frequencies, azimuths and elevations, each as a list or a range.
+   Dots around the shape show from where the radar looks, one for each azimuth at each elevation.
 4. **Result**: a name is proposed from the mesh and its materials. Type another one if you like.
    Results go beside the mesh, or to the folder that you choose with **Folder…**.
-5. Press **Solve**. The run joins the list below, and its plot appears when it is done. You can
-   press it while the tab still reads the mesh: the run starts once the mesh is read.
+5. Press **Solve**. The run joins the list below, and its plot takes the place of the one before
+   when it is done. You can press it while the tab still reads the mesh: the run starts once the
+   mesh is read.
 
 The tab starts with the entries of the last time.
 
@@ -24,13 +26,15 @@ so no result takes the place of an earlier one. A file that exists is replaced o
 enter its name and say yes.
 
 You can enter the next run while one goes on, for example the same body with a coating. Runs solve
-one after another, and each says how long it still takes. A run solves the files as they were
+one after another. **State** says how much of a run is done. Rest the pointer on it to read how long
+it still takes. A run solves the files as they were
 when you pressed **Solve**: if its mesh or a coating is saved anew while it waits, it is not
 solved, and the list says **Failed**. Click it to see why.
 
-Tick runs to plot them together, up to five at a time. With several runs, each has its own color,
-and the plot shows VV. Choose **VV and HH** above it to see both. A run that was not solved
-at the chosen frequency or elevation is left out, and a line above the plot says so.
+A run that is done is plotted alone. Tick others to plot them with it, up to five at a time. With
+several runs, each has its own color, and the plot shows VV. Choose **VV and HH** above it to see
+both. A run that you tick is shown at a frequency and elevation that it was solved at. Those that were
+not solved there are left out, and a line above the plot says so.
 
 Click a run to mark it. A warning sign in the list means that there is something to check, such as
 a mesh that is too coarse for the highest frequency. Rest the pointer on the run to read it, and to
@@ -54,9 +58,10 @@ it under a new name, and the tab says so.
 
 The plot shows the levels in dBsm along azimuth, elevation or frequency. Rest the pointer on it to
 read them. An arrow at the shape above then shows from where the radar looks. The ring around the
-shape shows the azimuths. Click in the plot to follow the rays of that look with **Show
-bounces** (see [Bounces](#bounces)). Drag the line between plot and shape to give one of them more
-room.
+shape shows the azimuths, and the dots the looks that are entered. Those behind the shape are
+fainter. Looks whose dots would run into each other share one. Click in the plot to follow the
+rays of that look with **Show bounces** (see [Bounces](#bounces)). The dots are gone meanwhile.
+Drag the line between plot and shape to give one of them more room.
 
 The shape is the mesh of the entries. When you mark a run of another mesh, press **Use these
 settings** to see its shape.
@@ -188,22 +193,17 @@ Enter each quantity as on the GHOST tab. **List** takes values, separated by com
 divide the range. Azimuths from 0 to 360 are a full turn: 360 is the same look as 0 and is solved
 once.
 
-The tab reads the mesh while you fill in the rest, and helps with two things:
+The tab reads the mesh while you fill in the rest, and says how long the run takes. It tries some
+looks on your computer for this, level and from above, with and without a coating. Its time is
+usually good to about a third. With hundreds of frequencies a run can take twice as long as told.
+Following the bounces takes most of it. Wings that are drawn as long thin triangles from root to
+tip take 5 to 16 times as long as the same skin in short triangles. While a run goes on, the time
+for a new mesh is told only after it.
 
-- **How fine the azimuth steps must be.** The wider the body and the higher the frequency, the
-  narrower are its peaks over azimuth: at 3 GHz, a body 6 m across has peaks 0.48° wide, so
-  steps of 1° can jump over them. The tab says the width for your body, and **Set step to 0.4°**
-  enters the largest round step that follows it. Start and stop stay as they are. With steps of
-  more than about one and a half times that width, averages over angle go wrong too, by several
-  dB, and the result says so. A few single looks need no step. With the step from the button
-  averages are right, but the highest peak can still read up to 4 dB low, when it lies
-  between two looks. Half the step brings that to 1 dB.
-- **How long it takes.** It tries some looks on your computer, level and from above, with
-  and without a coating. Its time is usually good to about a third. With hundreds of
-  frequencies a run can take twice as long as told. Following the bounces takes most of
-  it. Wings that are drawn as long thin triangles from root to tip take 5 to 16 times as
-  long as the same skin in short triangles.
-  While a run goes on, the time for a new mesh is told only after it.
+The tab does not check the azimuth steps. A body has peaks as narrow as about
+8.6 / (width in meters × frequency in GHz) degrees, where the width is the longest distance across it
+seen from above. Wider steps can miss peaks, and averages over azimuth can then read several dB too
+high or too low.
 
 ## Bounces
 

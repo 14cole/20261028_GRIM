@@ -200,6 +200,11 @@ def _covered(built, azimuths):
     return ~hole[np.searchsorted(looks, wanted, side="right") - 1] | np.isin(wanted, looks)
 
 
+def _nearest(azimuths, azimuth):
+    """The one of these azimuths that is nearest to this one, the short way round."""
+    return float(azimuths[np.argmin(np.abs((azimuths - azimuth + 180.) % 360. - 180.))])
+
+
 def _angle_weights(azimuths):
     """How much of the turn each stored azimuth stands for: half the gap on either side.
 
@@ -390,6 +395,7 @@ class ResponseComparison(QWidget):
     """RCS of the built vehicle along azimuth, and what each part adds to it."""
 
     ready = Signal()
+    parts_changed = Signal(object, str)     # each part's field at one angle, or None and why
 
     def __init__(self, parent=None):
         super().__init__(parent)
@@ -399,6 +405,8 @@ class ResponseComparison(QWidget):
         self._cancel = threading.Event()
         self._generation = 0
         self._plan = self._known = self._last_result = self._home = None
+        # The angle for the Interference page: a click sets it, before that it is the vehicle's peak.
+        self._angle = self._down = None
         # Ticks set by the user, and the curves left out where the user set none.
         self._ticks, self._unticked = {}, {ADDED}
         self._colors, self._rows = {}, []
@@ -480,6 +488,8 @@ class ResponseComparison(QWidget):
             overlay.setAttribute(Qt.WA_TransparentForMouseEvents)
             overlay.hide()
         self.canvas.mpl_connect("motion_notify_event", self._pointer_moved)
+        self.canvas.mpl_connect("button_press_event", self._pressed)
+        self.canvas.mpl_connect("button_release_event", self._released)
         for event in ("axes_leave_event", "figure_leave_event", "button_press_event"):
             self.canvas.mpl_connect(event, lambda _event: self._hide_readout())
         self.apply_application_palette(self._palette)
@@ -500,7 +510,7 @@ class ResponseComparison(QWidget):
         self._generation += 1
         self._cancel.set()
         self._paths, self._pending = [], None
-        self._plan = self._known = self._last_result = None
+        self._plan = self._known = self._last_result = self._angle = None
         self._ticks, self._unticked, self._colors = {}, {ADDED}, {}
         for combo in (self.frequency, self.elevation, self.polarization):
             blocked = combo.blockSignals(True)
@@ -691,11 +701,15 @@ class ResponseComparison(QWidget):
 
     def _update(self, new_cut=False):
         self._collect(new_cut)
+        if self._angle is not None and "axes" in (self._last_result or {}):
+            azimuths = self._last_result["axes"][0]             # a new body can have others
+            self._angle = _nearest(azimuths, self._angle) if _covered(azimuths, [self._angle])[0] else None
         self.show_difference.setEnabled(any(
             row["key"] == BODY and np.any(np.isfinite(row["db"])) for row in self._rows))
         self._fill_table()
         self._draw(new_scale=new_cut)
         self._say()
+        self._tell_parts()
 
     def _fill_table(self):
         self.table.blockSignals(True)
@@ -775,6 +789,37 @@ class ResponseComparison(QWidget):
                         f"{most['removed']:+.1f} dB. ") + text
         self.status.setText(text)
 
+    # One angle, for the Interference page
+
+    def choose_angle(self, azimuth):
+        """Take the stored angle next to this one."""
+        if self._last_result is None or "axes" not in self._last_result:
+            return
+        self._angle = _nearest(self._last_result["axes"][0], azimuth)
+        self._draw()
+        self._tell_parts()
+
+    def _tell_parts(self):
+        """Pass on what each part returns at the chosen angle, or at the vehicle's peak."""
+        result = self._last_result
+        shares = (result or {}).get("shares")
+        if not shares:
+            self.parts_changed.emit(None, "" if result is None else self.status.text())
+            return
+        fields, azimuths = dict(shares["fields"]), shares["azimuths"]
+        whole = sum(fields.values())
+        strengths = np.nan_to_num(np.abs(whole), nan=-1.)
+        index = int(np.argmax(strengths) if self._angle is None else np.argmin(np.abs(azimuths - self._angle)))
+        rows = [dict(label=row["label"], icon=self._line_icon(row["key"]), color=self._color(row["key"]),
+                     style=LINE_STYLES.get(row["key"][0], "-"),
+                     field=complex((whole if row["key"] == WHOLE else fields[row["key"]])[index]))
+                for row in self._rows if row["key"] == WHOLE or row["key"] in fields]
+        frequency, elevation, polarization = result["selected"]
+        self.parts_changed.emit(dict(
+            azimuths=azimuths, azimuth=float(azimuths[index]), frequency=float(frequency),
+            elevation=float(elevation), polarization=str(polarization),
+            rows=[rows[0], *sorted(rows[1:], key=lambda row: -abs(row["field"]))]), "")
+
     # Plot
 
     def apply_application_palette(self, palette):
@@ -840,6 +885,8 @@ class ResponseComparison(QWidget):
             start, stop = min(c[2][0] for c in curves), max(c[2][-1] for c in curves)
             if stop > start:
                 axes.set_xlim(start, stop)
+            if self._angle is not None:
+                axes.axvline(self._angle, color=palette["muted"], linewidth=1.2, linestyle=(0, (4, 3)), zorder=1)
             self._scale(axes, [c[3][np.isfinite(c[3])] for c in curves], change)
             self._shade(axes)
             self._name_sides(axes, start, stop)
@@ -894,6 +941,16 @@ class ResponseComparison(QWidget):
     def _hide_readout(self):
         self._crosshair.hide()
         self._readout.hide()
+
+    def _pressed(self, event):
+        self._down = (event.x, event.y) if event.button == 1 and not self.toolbar.mode else None
+
+    def _released(self, event):
+        """A click, but not a drag, chooses the angle for the Interference page."""
+        down, self._down = self._down, None
+        if (down and event.inaxes is not None and event.xdata is not None
+                and np.hypot(event.x - down[0], event.y - down[1]) <= 4*self.canvas.device_pixel_ratio):
+            self.choose_angle(event.xdata)
 
     def _pointer_moved(self, event):
         curves = self._curves()
