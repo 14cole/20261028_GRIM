@@ -602,9 +602,17 @@ def settle(done=lambda: True):
                timeout=20, what='the Assembly tab')
 
 
+def press_browse(button):
+    """Press Browse…, a button of its own or, since UPD-096, a line in the list of a Choose… button."""
+    if button.menu() is None:
+        button.click()
+    else:
+        next(a for a in button.menu().actions() if a.text().startswith('Browse')).trigger()
+
+
 def browse(picker, name):
     p.files.append(p.work / name)
-    picker.button.click()
+    press_browse(picker.button)
     settle()
 
 
@@ -628,7 +636,7 @@ def set_response(kind, name, file):
     row = [table.item(r, 0).text() for r in range(table.rowCount())].index(name)
     buttons = [table.cellWidget(row, c) for c in range(table.columnCount())]
     p.files.append(p.work / file)
-    next(b for b in buttons if b is not None and b.text().startswith('Browse')).click()
+    press_browse(next(b for b in buttons if b is not None and b.text().startswith(('Browse', 'Choose'))))
     settle()
 
 

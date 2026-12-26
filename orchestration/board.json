@@ -1316,6 +1316,78 @@
       "base": "2de8f64adfd8553de23e7895717f557c9ac3aee1",
       "merge": "d13e1d60c2a4531056a6cf2146f25b1251b0d59d",
       "merged_on": "2026-12-25"
+    },
+    {
+      "id": "UPD-091",
+      "area": "GHOST",
+      "session": "FMM investigation, session_01YC27Bx1cWBrmtz5zuRtV9n",
+      "title": "The column titles of the table of segments are whole",
+      "branch": "claude/elegant-johnson-glw64q",
+      "sha": "a5cbf4fa893b7689ac33c6d0e09ced3ae3bd2b94",
+      "state": "In review",
+      "next": "Checks on Linux and Windows",
+      "comment": 8079312918,
+      "base": "d13e1d60c2a4531056a6cf2146f25b1251b0d59d"
+    },
+    {
+      "id": "UPD-092",
+      "area": "GHOST",
+      "session": "FMM investigation, session_01YC27Bx1cWBrmtz5zuRtV9n",
+      "title": "The Line Expansion page is hidden",
+      "branch": "claude/elegant-johnson-glw64q",
+      "sha": "4ac97acd0f81ce12b4908a9a0b97551c0ed4401a",
+      "state": "In review",
+      "next": "Checks on Linux and Windows",
+      "comment": 8079313119,
+      "base": "d13e1d60c2a4531056a6cf2146f25b1251b0d59d"
+    },
+    {
+      "id": "UPD-093",
+      "area": "PO Solver",
+      "session": "Assembly tab, session_01YC27BxKCvi7dcKHknP4FtY",
+      "title": "The 3-D view draws thin parts without dark flecks",
+      "branch": "claude/youthful-gates-63eksi",
+      "sha": "fb665953d9124e82bf16ab03d7bd2aaac8ff0912",
+      "state": "In review",
+      "next": "Checks on Linux and Windows",
+      "comment": 8079491155,
+      "base": "d13e1d60c2a4531056a6cf2146f25b1251b0d59d"
+    },
+    {
+      "id": "UPD-094",
+      "area": "GHOST 2-D",
+      "session": "FMM investigation, session_01YC27Bx1cWBrmtz5zuRtV9n",
+      "title": "The exact fields of absorbing layers are right, and Dense and the FMM are tested against them",
+      "branch": "claude/elegant-johnson-glw64q",
+      "sha": "dd5fade001d755eb885a0730c54f067c2a4c8036",
+      "state": "In review",
+      "next": "Checks on Linux and Windows",
+      "comment": 8080321801,
+      "base": "d13e1d60c2a4531056a6cf2146f25b1251b0d59d"
+    },
+    {
+      "id": "UPD-095",
+      "area": "Assembly",
+      "session": "Assembly tab, session_01YC27BxKCvi7dcKHknP4FtY",
+      "title": "No hint beside \"+ Add part\"",
+      "branch": "claude/youthful-gates-63eksi",
+      "sha": "aba17a67a09f1f79270c5714b62331426bf31ba2",
+      "state": "In review",
+      "next": "Checks on Linux and Windows",
+      "comment": 8080452217,
+      "base": "d13e1d60c2a4531056a6cf2146f25b1251b0d59d"
+    },
+    {
+      "id": "UPD-096",
+      "area": "Assembly",
+      "session": "Assembly tab, session_01YC27BxKCvi7dcKHknP4FtY",
+      "title": "One \"Choose…\" button for a response file",
+      "branch": "claude/youthful-gates-63eksi",
+      "sha": "793f7352df346243b416514dbebd7296a9dd90c3",
+      "state": "In review",
+      "next": "Checks on Linux and Windows",
+      "comment": 8080894891,
+      "base": "d13e1d60c2a4531056a6cf2146f25b1251b0d59d"
     }
   ],
   "waiting": [],
@@ -1466,7 +1538,13 @@
     8076271029,
     8077075980,
     8077434828,
-    8077878034
+    8077878034,
+    8079312918,
+    8079313119,
+    8079491155,
+    8080321801,
+    8080452217,
+    8080894891
   ],
   "owner_decisions": [
     "UPD-002: FREDDY refuses oblique TE through a magnetic directional layer and explains why (2026-12-23).",

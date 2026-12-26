@@ -1,21 +1,42 @@
 {
  "suite": {
-  "include": []
+  "include": [
+   {
+    "version": "UPD-091,UPD-092,UPD-093,UPD-094,UPD-095,UPD-096",
+    "part": "tests"
+   },
+   {
+    "version": "UPD-091,UPD-092,UPD-093,UPD-094,UPD-095,UPD-096",
+    "part": "probes"
+   }
+  ]
  },
  "ghost": {
-  "version": []
+  "version": [
+   "UPD-091,UPD-092,UPD-093,UPD-094,UPD-095,UPD-096"
+  ]
  },
  "random": {
-  "version": []
+  "version": [
+   "UPD-091,UPD-092,UPD-093,UPD-094,UPD-095,UPD-096"
+  ],
+  "seed": [
+   911,
+   912
+  ]
  },
  "scripts": [
   {
-   "version": "main",
-   "script": "crash_in_background/ends_well.py"
+   "version": "UPD-091,UPD-092,UPD-093,UPD-094,UPD-095,UPD-096",
+   "script": "column_titles/on_windows.py"
   },
   {
-   "version": "main",
-   "script": "white_edges/look.py"
+   "version": "UPD-091,UPD-092,UPD-093,UPD-094,UPD-095,UPD-096",
+   "script": "cut_boxes/on_windows.py"
+  },
+  {
+   "version": "UPD-091,UPD-092,UPD-093,UPD-094,UPD-095,UPD-096",
+   "script": "white_edges/on_windows.py"
   }
  ]
 }
