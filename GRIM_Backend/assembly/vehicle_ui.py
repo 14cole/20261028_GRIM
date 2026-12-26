@@ -197,7 +197,7 @@ class VehicleAssemblyUiMixin:
         table.setShowGrid(False)
         table.setIconSize(QSize(12, 12))
         table.setSizeAdjustPolicy(QAbstractItemView.AdjustToContents)
-        table.setToolTip("Click a part to see its settings. Untick Use to leave it out.")
+        table.setToolTip("Click a part to see its settings. Uncheck Use to leave it out.")
         header = table.horizontalHeader()
         header.setDefaultAlignment(Qt.AlignLeft | Qt.AlignVCenter)
         for column, mode in enumerate((

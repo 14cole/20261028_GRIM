@@ -187,7 +187,7 @@ def rf_agreement_statistics(x, left_power, right_power, *, period=None) -> RFAgr
     """Compute an RF-aware agreement summary for one selected sweep.
 
     ``period`` is one turn in the units of ``x`` for an azimuth sweep; the
-    peak shift is then the shortest way round.
+    peak shift is then the shortest way around.
 
     Inputs must already be one-to-one coordinate matched. Statistics are
     always evaluated on physical linear power, independent of the plot scale.

@@ -136,7 +136,7 @@ def wing_mesh_warnings(name, expansion, occluder, *, shadow, cancel_check=None):
             f"Wing {name!r} is already in the body mesh. "
             + ("Its own surface there does not hide it. " if shadow else "")
             + "If the body response was also solved with this wing on, the wing counts "
-            "twice: untick Use on the wing.")
+            "twice: uncheck Use on the wing.")
         if shadow and in_mesh.still_covered(cancel_check):
             found.append(
                 f"The body mesh's wing is larger than wing {name!r} or sits elsewhere, and "

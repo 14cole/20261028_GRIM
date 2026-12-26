@@ -269,8 +269,8 @@ frequency_hz,eps_real,eps_imag,mu_real,mu_imag
 ```
 
 Use a `.csv` extension. Both tools accept UTF-8 with or without a BOM, blank
-lines, and full-line `#` comments. Column order, capitalization, spaces and
-brackets may vary; for example `Frequency (GHz),EPS REAL,EPS IMAG,MU REAL,MU IMAG`
+lines, and full-line `#` comments. Column order, capitalization, spaces,
+parentheses and brackets may vary; for example `Frequency (GHz),EPS REAL,EPS IMAG,MU REAL,MU IMAG`
 is accepted. Each required physical quantity must occur exactly once, and the
 frequency header must specify Hz, kHz, MHz or GHz. Space/tab-separated and headerless
 files are rejected. See the [shared file format](../GHOST/MATERIAL_CSV_FORMAT.md).

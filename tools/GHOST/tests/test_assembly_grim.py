@@ -773,7 +773,7 @@ class RangeStatistics(unittest.TestCase):
 
         self.assertEqual(show(a=4, b=3, c=2, d=1), (["a", "b", "c", "d"], {"a", "b", "c"}))
         self.assertEqual(show(a=1, b=2, c=3, d=4), (["d", "c", "b", "a"], {"b", "c", "d"}))
-        # A tick set by hand stays, whatever the strengths.
+        # A check mark set by hand stays, whatever the strengths.
         page.table.item(4, 0).setCheckState(Qt.Checked)
         page.table.item(1, 0).setCheckState(Qt.Unchecked)
         self.assertEqual(show(a=1, b=2, c=3, d=4)[1], {"a", "b", "c"})
@@ -814,7 +814,7 @@ class ScenePicking(unittest.TestCase):
 
         a, b, c, d = (0.0, 0.0, 0.0), (1.0, 0.0, 0.0), (1.0, 1.0, 0.0), (0.0, 1.0, 0.0)
         rim = {tuple(sorted(edge)) for edge in ((a, b), (b, c), (c, d), (d, a))}
-        # The diagonal of a flat square goes, whichever way round its corners are.
+        # The diagonal of a flat square goes, whichever way around its corners are.
         self.assertEqual(edges([(a, b, c), (a, c, d)]), rim)
         self.assertEqual(edges([(a, b, c), (d, c, a)]), rim)
         # A thin trailing edge stays: its faces turn back on themselves.
@@ -1090,7 +1090,7 @@ class PanelGuidance(BuildFiles):
         return {part.key: (part.placed, part.response, part.used, part.problem)
                 for part in self.panel.vehicle_parts()}
 
-    def tick(self, name, state):
+    def set_checked(self, name, state):
         row = [part.name for part in self.panel.vehicle_parts()].index(name)
         self.panel.parts_table.item(row, 0).setCheckState(state)
         self.wait()
@@ -1420,9 +1420,9 @@ class PanelGuidance(BuildFiles):
         self.add_wing("Main")
         panel.build_button.click()
         self.wait()
-        self.assertRegex(panel.status_label.text(), "'Main' is already in the mesh .* count twice. Untick Use")
+        self.assertRegex(panel.status_label.text(), "'Main' is already in the mesh .* count twice. Uncheck Use")
         self.assertFalse(Path(panel.output_picker.path()).exists())
-        self.tick("Main", Qt.Unchecked)
+        self.set_checked("Main", Qt.Unchecked)
         panel.build_button.click()
         self.wait()
         self.assertTrue(Path(panel.output_picker.path()).exists())
@@ -1510,14 +1510,14 @@ class PanelGuidance(BuildFiles):
             panel.build_button.click()
             self.wait()
             self.assertIn("1 thing to check", self.next_step)
-            self.tick("seam", Qt.Unchecked)
+            self.set_checked("seam", Qt.Unchecked)
             panel.build_button.click()
             self.wait()
         self.assertRegex(self.next_step, "^Done. Saved body_vehicle.grim and body_parts.grim. Change anything")
         self.assertFalse(panel.next_step_bar.property("todo"))
         self.assertTrue(panel.next_step_action.isHidden())
         self.assertTrue(panel.validation_warning_label.isHidden())
-        self.tick("seam", Qt.Checked)
+        self.set_checked("seam", Qt.Checked)
         panel.line_mapping.set_path("seam", "")
         self.assertIn("choose a response file for seam", self.next_step)
         panel.next_step_action.click()
@@ -1629,7 +1629,7 @@ class PanelGuidance(BuildFiles):
         np.testing.assert_array_equal(amplitude(load(self.dir / "body_vehicle.grim")),
                                       amplitude(load(plan.output_path)))
         # Left out, it is neither drawn nor built.
-        self.tick("Main wing 2", Qt.Unchecked)
+        self.set_checked("Main wing 2", Qt.Unchecked)
         self.assertEqual(panel.model.active_wings(), [])
         self.assertNotIn(group, self.workspace.scene_model.group_ids)
         self.assertIn("saves the body alone", self.next_step)
@@ -1941,11 +1941,11 @@ class PanelGuidance(BuildFiles):
                 said[name] = (next(row for row in self.table() if row[0] == name)[5], cut,
                               sigma(self.dir / "body_vehicle.grim").mean())
             for name, (change, cut, whole) in said.items():
-                self.tick(name, Qt.Unchecked)
+                self.set_checked(name, Qt.Unchecked)
                 panel.build_button.click()
                 self.wait()
                 self.assertNotIn(name, [row[0] for row in self.table()])
-                self.tick(name, Qt.Checked)
+                self.set_checked(name, Qt.Checked)
                 left = sigma(self.dir / "body_vehicle.grim").mean()
                 if name == "seam":  # the body hides the wing from here
                     self.assertEqual((change, left), ("none left", 0.0))
@@ -1979,7 +1979,7 @@ class PanelGuidance(BuildFiles):
         self.assertEqual(self.table(), [])
         self.assertIn("Build the vehicle", results.status.text())
 
-    def test_results_plot_follows_the_ticks_and_the_theme(self):
+    def test_results_plot_follows_the_check_marks_and_the_theme(self):
         from GRIM_Backend.ui.palette import APPLICATION_PALETTES
         from matplotlib.backend_bases import MouseEvent
         from matplotlib.colors import to_hex
@@ -2110,7 +2110,7 @@ class PanelGuidance(BuildFiles):
         self.assertIn(f"({whole:.4g} dBsm)", inspector.total.text())
         self.workspace.interference_dialog.close()
         with mock.patch.object(QMessageBox, "question", return_value=QMessageBox.Yes):
-            self.tick("Main wing", Qt.Unchecked)
+            self.set_checked("Main wing", Qt.Unchecked)
             panel.build_button.click()
             self.wait()
         results.elevation.setCurrentIndex(results.elevation.findData(20.0))
@@ -2257,7 +2257,7 @@ class PanelGuidance(BuildFiles):
         self.assertIn("gap.grim", panel.status_label.text())
         self.assertEqual(before, ((self.dir / "lines.csv").read_bytes(), (more / "more.csv").read_bytes()))
         self.assertEqual(self.next_step, "Ready to build.")
-        self.tick("gap", Qt.Unchecked)
+        self.set_checked("gap", Qt.Unchecked)
         self.assertEqual(self.parts()["line", "gap"][2], 0)
         panel.show_part("line", "gap")
         panel._remove_selected_part()
@@ -2295,7 +2295,7 @@ class PanelGuidance(BuildFiles):
         drawn = lambda kind, name: scene.group(f"feature-assembly/{kind}/{name}").geometry
         self.assertEqual(self.parts()["point", "bolt"][0], "3")
 
-        # One tick: three points become five, because the one in the middle is its own mirror image.
+        # One check mark: three points become five, because the one in the middle is its own mirror image.
         panel.show_part("point", "bolt")
         controls = panel.vehicle_feature_controls["point"]
         controls["mirror"].click()
@@ -2305,7 +2305,7 @@ class PanelGuidance(BuildFiles):
         self.assertEqual(len(drawn("points", "bolt")), 5)
         self.assertEqual(len(panel.point_mapping.response_settings()), 1)
         self.assertEqual(self.next_step, "Ready to build.")
-        # The other setting of the part keeps it, and the other way round.
+        # The other setting of the part keeps it, and the other way around.
         controls["model"].setCurrentIndex(1)
         controls["model"].activated.emit(1)
         self.assertEqual(panel.model.values.point_response_settings["bolt"], {"one_sided": False, "mirror": True})
@@ -2516,7 +2516,7 @@ class PanelGuidance(BuildFiles):
         self.pick(panel.line_csv_picker, self.dir / "lines.csv")
         self.units(panel.coordinate_units)
         self.assertIn("the body file holds only VV, HH. Points and lines also need VH or HV", self.next_step)
-        self.tick("seam", Qt.Unchecked)
+        self.set_checked("seam", Qt.Unchecked)
         self.add_wing()
         self.assertEqual(self.next_step, "Ready to build.")
         with mock.patch.object(QMessageBox, "question", return_value=QMessageBox.Yes):

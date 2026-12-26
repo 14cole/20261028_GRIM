@@ -219,7 +219,7 @@ def _covered(built, azimuths):
 
 
 def _nearest(azimuths, azimuth):
-    """The one of these azimuths that is nearest to this one, the short way round.
+    """The one of these azimuths that is nearest to this one, the short way around.
 
     A closed sweep holds one look at both of its ends: that is the one with the nearer number.
     """
@@ -369,7 +369,7 @@ SECTOR_HALF_WIDTH_DEG = 45.
 TEXT_SIZE = 9
 START_TEXT = "Build the vehicle to see its RCS here, and how much each part adds to it."
 COLUMNS = (
-    ("Part", "Tick a part to draw its curve."),
+    ("Part", "Check a part to draw its curve."),
     ("Peak (dBsm)", "The highest stored RCS within the chosen angles."),
     ("at (°)", "The azimuth of the peak."),
     ("Average (dBsm)", "Average of the RCS in m² over the chosen angles. Parts are ranked by it."),
@@ -430,8 +430,8 @@ class ResponseComparison(QWidget):
         self._plan = self._known = self._last_result = self._home = None
         # The angle for the Interference page: a click sets it, before that it is the vehicle's peak.
         self._angle = self._down = None
-        # Ticks set by the user, and the curves left out where the user set none.
-        self._ticks, self._unticked = {}, {ADDED}
+        # Check marks set by the user, and the curves left out where the user set none.
+        self._checks, self._unchecked = {}, {ADDED}
         self._colors, self._rows = {}, []
         self._palette = {"panel_bg": "#ffffff", "text": "#1f2937", "grid": "#cbd5e1", "border": "#cbd5e1", "muted": "#64748b"}
         layout = QVBoxLayout(self)
@@ -493,7 +493,7 @@ class ResponseComparison(QWidget):
         self.table.setEditTriggers(QTableWidget.NoEditTriggers)
         self.table.setSelectionMode(QTableWidget.NoSelection)
         self.table.setIconSize(QSize(26, 12))
-        self.table.itemChanged.connect(self._ticked)
+        self.table.itemChanged.connect(self._check_changed)
         splitter = QSplitter(Qt.Vertical)
         splitter.setChildrenCollapsible(False)
         splitter.addWidget(plot)
@@ -534,7 +534,7 @@ class ResponseComparison(QWidget):
         self._cancel.set()
         self._paths, self._pending = [], None
         self._plan = self._known = self._last_result = self._angle = None
-        self._ticks, self._unticked, self._colors = {}, {ADDED}, {}
+        self._checks, self._unchecked, self._colors = {}, {ADDED}, {}
         for combo in (self.frequency, self.elevation, self.polarization):
             blocked = combo.blockSignals(True)
             combo.clear()
@@ -718,9 +718,9 @@ class ResponseComparison(QWidget):
         self._rows = [row for row in (whole, *ranked, added, *rows.values()) if row]
         if new_cut and not result.get("working"):
             # The strongest parts are drawn, or their sum where they could not be worked out.
-            self._unticked = {row["key"] for row in sorted(parts, key=strength)[3:]} | ({ADDED} if parts else set())
+            self._unchecked = {row["key"] for row in sorted(parts, key=strength)[3:]} | ({ADDED} if parts else set())
         for row in self._rows:
-            row["shown"] = self._ticks.get(row["key"], row["key"] not in self._unticked)
+            row["shown"] = self._checks.get(row["key"], row["key"] not in self._unchecked)
 
     def _update(self, new_cut=False):
         self._collect(new_cut)
@@ -781,10 +781,10 @@ class ResponseComparison(QWidget):
         painter.end()
         return QIcon(pixmap)
 
-    def _ticked(self, item):
+    def _check_changed(self, item):
         if item.column() == 0:
             row = self._rows[item.row()]
-            row["shown"] = self._ticks[row["key"]] = item.checkState() == Qt.Checked
+            row["shown"] = self._checks[row["key"]] = item.checkState() == Qt.Checked
             self._draw()
 
     def _say(self):
@@ -864,7 +864,7 @@ class ResponseComparison(QWidget):
         return self.show_difference.isChecked() and self.show_difference.isEnabled()
 
     def _curves(self):
-        """The ticked curves as (key, label, azimuths, dB)."""
+        """The checked curves as (key, label, azimuths, dB)."""
         shown = [row for row in self._rows if row["shown"]]
         if not self._shows_change():
             return [(row["key"], row["label"], row["azimuths"], row["db"]) for row in shown]

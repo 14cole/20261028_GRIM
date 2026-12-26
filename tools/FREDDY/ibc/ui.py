@@ -236,7 +236,7 @@ A header is required. Canonical material exports use:</p>
 1000000000,120,15</pre>
 <p>1000000000 Hz is 1 GHz. Exports use Hz; inputs also accept kHz, MHz or GHz
 declared in the frequency header. Epsilon and mu are relative; impedance is in
-ohms. Column order, capitalization, spaces and brackets may vary, for example
+ohms. Column order, capitalization, spaces, parentheses and brackets may vary, for example
 Frequency (GHz), EPS REAL, EPS IMAG, MU REAL, MU IMAG. Every required quantity
 must occur exactly once. Use finite values and positive, unique
 frequencies. Blank lines and full-line # comments are allowed; UTF-8 files with

@@ -4,7 +4,7 @@ Azimuth is a direction, so angles one turn apart are the same direction.
 
 * An interval runs from start up to stop. A stop below start therefore passes
   through the seam (±180 or 0/360), and so does -10 to 10 on a 0-359 axis.
-* A difference is the shortest way round.
+* A difference is the shortest way around.
 * A direction stored twice, such as 0 and 360, counts once. The first stored
   sample is used; the repeat only fills cells that the first one is missing.
   Maximum and minimum look at both samples, so neither can hide an extreme.
@@ -37,7 +37,7 @@ def unwrap(values, center, period=360.):
 
 
 def separation(first, second, period=360.):
-    """``first - second`` the shortest way round, from -period/2 up to period/2."""
+    """``first - second`` the shortest way around, from -period/2 up to period/2."""
     return unwrap(np.asarray(first, float) - second, 0., period)
 
 

@@ -74,7 +74,7 @@ def declared_range_phase_sign(dataset) -> int | None:
 def mirrors_range(time_sign, range_sign) -> bool:
     """Whether the declared laws put a return on the other side of the range origin.
 
-    Samples under exp(-jwt) are conjugated first, which turns their range law round.
+    Samples under exp(-jwt) are conjugated first, which turns their range law around.
     """
     return range_sign is not None and range_sign * (-1 if time_sign == "-jwt" else 1) > 0
 

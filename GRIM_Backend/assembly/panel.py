@@ -1519,7 +1519,7 @@ if GUI_AVAILABLE:
             scan_row.addWidget(scan_hint, 1)
             feature_layout.addLayout(scan_row)
             hierarchy_help = QLabel(
-                "Untick a feature or a single placement to leave it out. The CSV "
+                "Uncheck a feature or a single placement to leave it out. The CSV "
                 "itself is not changed.",
                 feature_group,
             )

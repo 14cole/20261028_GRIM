@@ -702,7 +702,7 @@ def configured_execution(function):
                 wanted = min(reservation_caps().values(), default=None)
             started = time.perf_counter()
             admission.enter_context(memory_scope(arguments.get('abort_event'), wanted_gib=wanted))
-            # Queueing time must not become numerical timing-history evidence.
+            # Queuing time must not become numerical timing-history evidence.
             execution_start += time.perf_counter()-started
         requested = kwargs.pop('execution_options', None)
         inherited = current_options()

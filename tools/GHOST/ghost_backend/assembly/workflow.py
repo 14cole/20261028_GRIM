@@ -4548,7 +4548,7 @@ def prepare_feature_assembly(
             if contained and estimated_from_this_mesh:
                 raise ValueError(
                     f"Wing '{name}' is already in the mesh that the body response was estimated "
-                    "from, so it would count twice. Untick Use on the wing. To count its 2-D "
+                    "from, so it would count twice. Uncheck Use on the wing. To count its 2-D "
                     "sections instead, solve the body from a mesh without this wing in the PO Solver tab.")
 
     assembly_workload = _prepared_assembly_workload(
