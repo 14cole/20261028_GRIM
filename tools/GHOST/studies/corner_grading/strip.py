@@ -34,7 +34,7 @@ def _periodic(q, parity, odd, size=80):
 
 
 def strip_width(frequency, angles, terms=30):
-    """Exact echo width in metres for TE (VV) and TM (HH), one row per angle from the strip's plane.
+    """Exact echo width in meters for TE (VV) and TM (HH), one row per angle from the strip's plane.
 
     On the strip only the even angular functions matter for TM and only the odd ones for TE. Each
     radial function is a series of products of Bessel functions (Abramowitz and Stegun, 20.6).

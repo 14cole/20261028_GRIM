@@ -87,7 +87,7 @@ class WingInMesh(shared.BuildFiles):
         _field, said, _plan = self.built("off", slab(0.2, 0.6, 0.12, 0.016), shadow=False)
         self.assertIn("already in the body mesh. If the body response", said)
         self.assertNotIn("does not hide it", said)
-        # A canard that starts at the centre line is no copy of the body around it.
+        # A canard that starts at the center line is no copy of the body around it.
         canard = self.wing(root=(0.0, 0.0, 0.0), tip=(0.36, 0.0, 0.0))
         _field, said, plan = self.built("canard", wing=canard)
         self.assertNotIn("already in the body mesh", said)
@@ -335,9 +335,9 @@ class EstimateFields(unittest.TestCase):
             shape = MeshShape(round_mesh([(0.0, 0.25), (0.06, 0.1), (0.06, -0.1), (0.0, -0.1)], sides))
             self.assertEqual(len(shape.edges), 2 * sides)
             self.assertEqual(np.count_nonzero(shape.edge_angle < np.radians(210.0)), sides)
-        # A flat disc with a shallow chamfer around it.
-        disc = round_mesh([(0.0, 0.05), (0.4, 0.05), (0.5, 0.01), (0.5, -0.05), (0.0, -0.05)], 40)
-        self.assertEqual(len(MeshShape(disc).edges), 120)
+        # A flat disk with a shallow chamfer around it.
+        disk = round_mesh([(0.0, 0.05), (0.4, 0.05), (0.5, 0.01), (0.5, -0.05), (0.0, -0.05)], 40)
+        self.assertEqual(len(MeshShape(disk).edges), 120)
         along = np.linspace(-1.0, 1.0, 13)
         for sides in (16, 64):
             ogive = round_mesh(np.stack([0.3 * (1.0 - along ** 2), -along], 1), sides)
@@ -414,7 +414,7 @@ class EstimateBounces(unittest.TestCase):
     def test_round_corners_against_exact_solutions(self):
         """VV and HH that solve_monostatic_rcs_bor gives for these bare metal bodies."""
         cases = {
-            # A cylinder that stands on a disc: the tubes widen on the round side.
+            # A cylinder that stands on a disk: the tubes widen on the round side.
             "corner": ([(0, 0.3), (0.1, 0.3), (0.1, 0), (0.3, 0), (0.3, -0.05), (0, -0.05)],
                        3.0, np.arange(20.0, 81.0, 10.0),
                        [-0.1468 + 0.2857j, -0.1886 - 0.2140j, 0.2781 - 0.0717j, 0.1327 + 0.1718j,

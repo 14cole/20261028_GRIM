@@ -35,7 +35,7 @@ def exponent(m, z):
 
 
 def order_for(k, radius, distance, tolerance):
-    """Highest significant cylindrical mode of a disc seen from ``distance``."""
+    """Highest significant cylindrical mode of a disk seen from ``distance``."""
     z, big = abs(k)*radius, abs(k)*distance
     base, m = math.log(max(radius/distance, 1e-300)), int(z)
     # Beyond m ~ k*radius the modes decay at least as fast as (radius/distance)^(m - k*radius).
@@ -58,7 +58,7 @@ def points_for(tolerance, degree, half, k, gap):
 
 
 def scale_of(k, p, radius):
-    """Divisors of the modes -p..p of a disc: about the size of J_m(k radius)."""
+    """Divisors of the modes -p..p of a disk: about the size of J_m(k radius)."""
     m = abs(np.arange(-p, p+1))
     z = max(abs(k)*radius, 1e-300)
     log = np.where(m > z, m*np.log(z/2)-special.gammaln(m+1), 0.)
@@ -108,7 +108,7 @@ class Expansions:
         self.media = [complex(k) for k in media]
         used = np.isfinite(tree.reach)
         if quadrature is not None:
-            gap = float((tree.reach-tree.disc)[used].min()) if used.any() else np.inf
+            gap = float((tree.reach-tree.disk)[used].min()) if used.any() else np.inf
             self.points = [points_for(tolerance, quadrature.width-1, quadrature.longest/2, abs(k), gap) for k in self.media]
         self.clusters = np.flatnonzero(used.any(0))[::-1]        # children precede parents
         self.states = [self._states(k) for k in self.media]
@@ -118,23 +118,23 @@ class Expansions:
         """(test, source) -> cluster -> Expansion.
 
         A parent's modes are sums over those of its children, for every direction at once. A child
-        must therefore stand for the parent all around it, not only towards the partners: a term that
+        must therefore stand for the parent all around it, not only toward the partners: a term that
         it leaves out is needed to cancel others, which the Hankel functions amplify. From the nearest
-        place where the parent must hold, the child is at least the shift between the centres closer.
-        It never needs more orders than the parent, whose disc is not smaller (``tree.center_of``).
+        place where the parent must hold, the child is at least the shift between the centers closer.
+        It never needs more orders than the parent, whose disk is not smaller (``tree.center_of``).
         """
         tree, result, reach = self.tree, ({}, {}), self.tree.reach.copy()
         for k in self.clusters[::-1]:           # parents precede children
             for side in (0, 1):
                 if not np.isfinite(reach[side, k]):
                     continue
-                p, above = order_for(wave, tree.disc[k], reach[side, k], self.tolerance), result[side].get(tree.parent[k])
+                p, above = order_for(wave, tree.disk[k], reach[side, k], self.tolerance), result[side].get(tree.parent[k])
                 if above is not None:
                     rest = reach[side, tree.parent[k]]-np.linalg.norm(tree.center[k]-above.center)
-                    needed = order_for(wave, tree.disc[k], rest, self.tolerance) if rest > tree.disc[k] else above.p
+                    needed = order_for(wave, tree.disk[k], rest, self.tolerance) if rest > tree.disk[k] else above.p
                     p, reach[side, k] = max(p, min(needed, above.p)), min(reach[side, k], rest)
-                rise = exponent(p, max(reach[side, k], tree.disc[k])*abs(wave))
-                result[side][k] = Expansion(tree.center[k], p, scale_of(wave, p, tree.disc[k]), rise)
+                rise = exponent(p, max(reach[side, k], tree.disk[k])*abs(wave))
+                result[side][k] = Expansion(tree.center[k], p, scale_of(wave, p, tree.disk[k]), rise)
         return result
 
     def leaves(self, pool, stamp=lambda block: block):

@@ -18,7 +18,7 @@ ABSORBER = '1 5 -0.1 5 -1'
 
 
 def snapshot(rows, dielectrics='', ibcs=''):
-    """Segments of (properties, points), points in metres."""
+    """Segments of (properties, points), points in meters."""
     text = 'Title: corner grading\n'
     for i, (properties, points) in enumerate(rows):
         text += 'Segment: s{} {}\nproperties: {}\n'.format(i, properties.split()[0], properties)
@@ -150,7 +150,7 @@ class CornerGradingTests(unittest.TestCase):
                 self.assertLess(meta['condition_est_max'], 2e5)
 
     def test_absorber_wedges_on_metal_keep_their_result(self):
-        # With fifths down to 0.1 micrometres at the ends of the wedges, 2.5 GHz gave no
+        # With fifths down to 0.1 micrometers at the ends of the wedges, 2.5 GHz gave no
         # result (condition number 1.03e6) and 4 GHz fell back to linear panels.
         w, height, base = .09, .0375, .0075
         teeth = [(0, 0), (0, base)]

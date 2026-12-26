@@ -101,7 +101,7 @@ Line numbers are for main 9031e3af. I changed none of these files.
 
 ### 2.1 RC1 uses more time and memory than main on large smooth bodies
 
-**New.** RC1's own report stops at 5,436 unknowns and says it [cannot establish behaviour on a 30k problem](https://github.com/14cole/20261028_GRIM/blob/b2640f5023bfded8de143ecec1ccf61908214bb5/benchmarks/ghost-2d-rc1/README.md). Above that size I measured this, with Compressed requested, 361 angles, 4 threads and batches of 64 ([`rc1-runs.jsonl`](evidence/rc1-runs.jsonl)):
+**New.** RC1's own report stops at 5,436 unknowns and says it [cannot establish behavior on a 30k problem](https://github.com/14cole/20261028_GRIM/blob/b2640f5023bfded8de143ecec1ccf61908214bb5/benchmarks/ghost-2d-rc1/README.md). Above that size I measured this, with Compressed requested, 361 angles, 4 threads and batches of 64 ([`rc1-runs.jsonl`](evidence/rc1-runs.jsonl)):
 
 | Body | Unknowns | Main: time, peak | RC1: time, peak | FMM `compact`: time, peak | Main: stored operator, VV / HH, MiB | RC1: stored operator |
 |---|---|---|---|---|---|---|
@@ -248,7 +248,7 @@ Measured against the [scorecard](https://github.com/14cole/20261028_GRIM/blob/53
 
 1. **The RC1 memory growth.** Does it depend on the thread count or on glibc's heap? Does it appear in Automatic? What is the part I have not explained?
 2. **The all-row FMM audit.** The matrix comes from GHOST's Dense backend, but the script around it is mine. Repeat it with your own harness, on shapes I did not pick.
-3. **The comparison is generous to the FMM in one way:** its inverse and passes are specialised C and threaded Python, written for this one job. How much of the gap would remain against a Compressed whose inverse is built the same way?
+3. **The comparison is generous to the FMM in one way:** its inverse and passes are specialized C and threaded Python, written for this one job. How much of the gap would remain against a Compressed whose inverse is built the same way?
 4. **Asymmetric, nested and near-contact bodies.** The inverse's ranks grow with electrical size and with close surfaces. I expect the refinement to need more steps there, and I have not measured how many.
 5. **High contrast.** All media here have moderate contrast. The cylindrical-wave form may lose digits for very lossy or very dense media.
 6. **Seeds.** The FMM's inverse sampling uses fixed seeds. Do other seeds change the step counts or the accuracy?

@@ -3,14 +3,14 @@ import numpy as np
 
 # A separated pair takes the fixed 16-point tensor rule unless one of these
 # holds, in which case the adaptive rule (1e-9 target) integrates it:
-#   center distance < ADAPTIVE_CENTRE * scale, or
+#   center distance < ADAPTIVE_CENTER * scale, or
 #   segment distance < ADAPTIVE_GAP * scale, or
 #   an endpoint of one panel projects strictly inside the other panel at a
 #   distance below ADAPTIVE_PROJECTION * scale.
 # scale is the longer panel length. The projection clause closes the band where
 # a panel end hovers over the other panel's interior (0.25 L above it: 1.3e-8
 # K' error with the fixed rule, against the adaptive rule's 1e-9 target).
-ADAPTIVE_CENTRE = .75
+ADAPTIVE_CENTER = .75
 ADAPTIVE_GAP = .25
 ADAPTIVE_PROJECTION = .5
 
@@ -65,7 +65,7 @@ def projection_distance(p0, p1, q0, q1):
 def requires_adaptive(obs, src):
     scale = max(obs.length, src.length)
     distance = float(np.linalg.norm(obs.center-src.center))
-    if distance < ADAPTIVE_CENTRE*scale:
+    if distance < ADAPTIVE_CENTER*scale:
         return True
     # The triangle inequality excludes distant pairs without projections: an
     # endpoint within d of the other panel keeps the centers within
@@ -85,7 +85,7 @@ def adaptive_pairs(p0, p1, q0, q1, center_distance, scale, lengths_p, lengths_q)
     """
     center_distance, scale = np.asarray(center_distance, float), np.asarray(scale, float)
     half = .5*(np.asarray(lengths_p, float)+np.asarray(lengths_q, float))
-    result = center_distance < ADAPTIVE_CENTRE*scale
+    result = center_distance < ADAPTIVE_CENTER*scale
     band = np.flatnonzero(~result & (center_distance < half+ADAPTIVE_PROJECTION*scale))
     if band.size:
         sc = scale[band]

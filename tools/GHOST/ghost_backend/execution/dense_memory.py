@@ -223,7 +223,7 @@ def admit_regional_matrices(dofs, count=1):
             # actual matrix allocation here; the final gate prices the spool.
             needed = matrix_bytes + (extra or (factor_workspace(dofs, width=1) if anticipate_spool else 0))
             available = _spool_headroom(0)
-            # A peer can enrol while the OS is sampling the resident process.
+            # A peer can enroll while the OS is sampling the resident process.
             if needed > available and not ledger.shared_process:
                 raise MemoryError(f'{context} requires {needed/GIB:.3f} GiB additional allocation; '
                                   f'{max(0., available/GIB):.3f} GiB is available before disk-backed LU.')

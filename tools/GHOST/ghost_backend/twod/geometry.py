@@ -778,7 +778,7 @@ def _primitive_length(p0: 'np.ndarray', p1: 'np.ndarray') -> 'float':
 # Both polarizations share the graded mesh, so their operators stay
 # interchangeable.
 JUNCTION_GRADING_LEVELS = 4
-# Each split panel is this fraction of its outer neighbour, here and at the
+# Each split panel is this fraction of its outer neighbor, here and at the
 # sharp vertices below. The number of panels does not depend on it. Over 18
 # bodies with sharp vertices or impedance jumps (largest field error against
 # deeply graded P2 and P3 meshes and the exact strip), 0.2 left 0.51, 0.34 and
@@ -801,7 +801,7 @@ CONTACT_GRADING_RATIO = 0.5
 # layer's end was 1.5e5 on 120 bodies, against 1e6 and more without this limit.
 HP_EXTRA_GRADING_LEVELS = 1
 HP_LAYER_END_EXTRA_HALVINGS = 3
-# A tapered impedance is sampled once per panel, at its centre. Each fifth takes
+# A tapered impedance is sampled once per panel, at its center. Each fifth takes
 # this many panels there, or a law that starts near zero changes too much within
 # one of them.
 TAPER_PANELS_PER_LEVEL = 3
@@ -1166,13 +1166,13 @@ def _sharp_vertices(edges, materials, frequencies_ghz) -> '_SharpVertices':
 
     def far_point(key, index, at_start, distance):
         """The boundary point ``distance`` along the boundary from vertex ``key`` through this edge."""
-        travelled, current, edge, forward = 0.0, key, index, at_start
+        traveled, current, edge, forward = 0.0, key, index, at_start
         for _ in range(_SHARP_GRADING_MAX_WALK):
             p0, p1, length = edges[edge][0], edges[edge][1], edges[edge][2]
             start, stop = (p0, p1) if forward else (p1, p0)
-            if travelled + length >= distance:
-                return start + (stop - start) * ((distance - travelled) / length)
-            travelled += length
+            if traveled + length >= distance:
+                return start + (stop - start) * ((distance - traveled) / length)
+            traveled += length
             current = welder.lookup(stop)
             onward = [end for end in incident.get(current, ()) if end[0] != edge]
             if current == key or len(onward) != 1:

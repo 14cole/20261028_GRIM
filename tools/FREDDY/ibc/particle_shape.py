@@ -1,8 +1,8 @@
-"""Particle shape in the inclusion-based mixing rules: flakes and fibres.
+"""Particle shape in the inclusion-based mixing rules: flakes and fibers.
 
-Particles are spheroids. A field polarises a spheroid by an amount set by its
+Particles are spheroids. A field polarizes a spheroid by an amount set by its
 depolarization factor N along the field: 1/3 for a sphere, near 0 along a long
-fibre or across a thin flake's face, near 1 through a flake. The same factors
+fiber or across a thin flake's face, near 1 through a flake. The same factors
 apply to permittivity and permeability (where N is the demagnetization factor).
 Particles must be small against the wavelength and, for conductors, thinner
 than about a skin depth.
@@ -19,7 +19,7 @@ try:
 except ImportError:  # the scalar solver in compute.py runs without NumPy
     np = None
 
-SPHERE, FLAKE, FIBRE = 'sphere', 'flake', 'fibre'
+SPHERE, FLAKE, FIBER = 'sphere', 'flake', 'fiber'
 RANDOM, IN_PLANE = 'random', 'in-plane'
 MAX_ASPECT = 10_000.0
 TRACE_LOSS = 1e-9  # relative loss that stands for the limit of zero loss
@@ -31,7 +31,7 @@ def depolarization_factor(ratio: float) -> float:
     """Factor along the symmetry axis of a spheroid.
 
     ``ratio`` is the symmetry axis divided by the equatorial diameter: below 1
-    for a flake, above 1 for a fibre. The other two axes share the remainder.
+    for a flake, above 1 for a fiber. The other two axes share the remainder.
     """
     if not math.isfinite(ratio) or ratio <= 0:
         raise ValueError('Particle axis ratio must be finite and > 0.')
@@ -54,7 +54,7 @@ class ParticleShape:
     orientation: str = RANDOM
 
     def __post_init__(self):
-        if self.kind not in (SPHERE, FLAKE, FIBRE):
+        if self.kind not in (SPHERE, FLAKE, FIBER):
             raise ValueError(f'Unknown particle shape: {self.kind}')
         if self.orientation not in (RANDOM, IN_PLANE):
             raise ValueError(f'Unknown particle orientation: {self.orientation}')
@@ -79,7 +79,7 @@ class ParticleShape:
             return ((1/3, along), (2/3, across))
         if self.kind == FLAKE:  # symmetry axis normal to the layer
             return ((1.0, across),)
-        return ((0.5, along), (0.5, across))  # fibres lie flat at random azimuth
+        return ((0.5, along), (0.5, across))  # fibers lie flat at random azimuth
 
     @property
     def overlap_fraction(self) -> float | None:
@@ -91,7 +91,7 @@ class ParticleShape:
     def label(self) -> str:
         if self.spherical:
             return 'spheres'
-        name = 'flakes' if self.kind == FLAKE else 'fibres'
+        name = 'flakes' if self.kind == FLAKE else 'fibers'
         where = 'random' if self.orientation == RANDOM else 'in the layer plane'
         return f'{name} {self.aspect:g}:1, {where}'
 
@@ -104,6 +104,8 @@ def component_shape(component) -> ParticleShape:
     kind = str(component.get('shape', SPHERE)).strip().lower() or SPHERE
     if kind == SPHERE:
         return SPHERES
+    if kind == 'fibre':  # the spelling in recipes saved earlier
+        kind = FIBER
     return ParticleShape(kind, float(component.get('aspect', 1.0)),
                          str(component.get('orientation', RANDOM)).strip().lower())
 
@@ -119,7 +121,7 @@ def _validated(columns, fractions, shapes):
     if not len(columns) == len(fractions) == len(shapes):
         raise ValueError('Particle shapes must match the number of components.')
     if np is None:
-        raise RuntimeError('Flakes and fibres require NumPy.')
+        raise RuntimeError('Flakes and fibers require NumPy.')
     return [np.asarray(column, dtype=complex) for column in columns]
 
 

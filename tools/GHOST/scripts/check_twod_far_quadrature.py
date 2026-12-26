@@ -27,7 +27,7 @@ def table(k):
 
 
 def compare(k, separation, degree, angle, source_angle, length, *, with_w=True):
-    """Unit observer panel, rotated source, centre gap in longest panel lengths."""
+    """Unit observer panel, rotated source, center gap in longest panel lengths."""
     def direction(theta):
         tangent = np.array([np.cos(theta), np.sin(theta)])
         return tangent, np.array([-tangent[1], tangent[0]])

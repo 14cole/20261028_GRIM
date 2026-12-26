@@ -127,7 +127,7 @@ class InverseCandidate:
 # host/binder) and is the right model for low-to-moderate filler loading;
 # Bruggeman is the symmetric self-consistent effective medium and stays
 # sensible at high loading where no component is clearly "the host". Both take
-# flakes and fibres through ibc.particle_shape. Each rule
+# flakes and fibers through ibc.particle_shape. Each rule
 # is applied to eps and mu independently, except Wiener series: a wave with E
 # normal to the laminae has H in their plane, so mu takes the parallel mean.
 MIX_RULE_LINEAR = "linear"
@@ -157,7 +157,7 @@ MIX_RULE_DESCRIPTIONS = {
     MIX_RULE_BRUGGEMAN: (
         "Symmetric self-consistent particle model. Use when no component is "
         "clearly a continuous host. Each material can be spheres, flakes, or "
-        "fibres in random orientation. Assumes electrically small particles; "
+        "fibers in random orientation. Assumes electrically small particles; "
         "near percolation the result is only qualitative."
     ),
     MIX_RULE_LOOYENGA: (
@@ -172,7 +172,7 @@ MIX_RULE_DESCRIPTIONS = {
     ),
     MIX_RULE_MG: (
         "Material 1 is the continuous host; every later material is a dilute "
-        "population of electrically small spheres, flakes, or fibres, "
+        "population of electrically small spheres, flakes, or fibers, "
         "randomly oriented or lying in the layer plane. Reliability falls as "
         "loading, contrast, interaction, or percolation increases."
     ),
@@ -443,7 +443,7 @@ def mix_model_advisories(
             and shapes is not None and any(not s.spherical for s in shapes)):
         notes.append(
             "This rule ignores the particle shapes entered; use "
-            "Maxwell-Garnett or Bruggeman for flakes and fibres."
+            "Maxwell-Garnett or Bruggeman for flakes and fibers."
         )
     return notes
 

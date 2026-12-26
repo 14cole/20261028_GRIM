@@ -19,7 +19,7 @@ def reflection(xy, blocks):
     """Find a bijection within each interface and side, including axis nodes.
 
     Distinct densities can occupy exactly the same point. Never match across
-    blocks, and reject ambiguous nearest neighbours by testing P**2 == I.
+    blocks, and reject ambiguous nearest neighbors by testing P**2 == I.
     The coordinates only suggest a permutation. The matrix must also pass.
     """
     n = len(xy)

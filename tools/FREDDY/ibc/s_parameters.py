@@ -25,7 +25,7 @@ from .table_conversion import TableOptions, number, suggest_column, table_rows
 
 FREQUENCY_TO_GHZ = {'hz': 1e-9, 'khz': 1e-6, 'mhz': 1e-3, 'ghz': 1.0, 'thz': 1e3}
 MAX_BRANCH = 200
-NOT_MEASURED = 1e-6  # -120 dB, below any network analyser
+NOT_MEASURED = 1e-6  # -120 dB, below any network analyzer
 UNEVEN = 0.05  # largest |difference| expected between the two directions
 RISING = ('The phase through the sample rises with frequency. Near a strong magnetic or dielectric resonance that is '
           'correct. Otherwise the file uses the other time convention (change the e^(−iωt) option), or the thickness '
@@ -220,7 +220,7 @@ class Extraction:
 
 def _interface_and_transmission(s11, s21):
     """Reflection at the first face and one-pass transmission of the sample."""
-    # Rationalised root of S11 G^2 - (1 + S11^2 - S21^2) G + S11 = 0 with |G| <= 1.
+    # Rationalized root of S11 G^2 - (1 + S11^2 - S21^2) G + S11 = 0 with |G| <= 1.
     b = 1 + s11*s11 - s21*s21
     root = np.sqrt(b*b - 4*s11*s11)
     big = np.where(np.abs(b + root) >= np.abs(b - root), b + root, b - root)

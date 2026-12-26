@@ -27,7 +27,7 @@ SYMBOLS = {EPSILON: 'ε', MU: 'μ'}
 FLOORS = {EPSILON: 1.0, MU: 0.0}  # smallest passive high-frequency value
 CONSISTENT, BORDERLINE, INCONSISTENT = 'consistent', 'borderline', 'inconsistent'
 UNDECIDED = 'undecided'  # a mismatch that a too coarse frequency step can explain
-COARSE_BEND = 0.1  # distance of a row from the line between its neighbours, relative to the largest value
+COARSE_BEND = 0.1  # distance of a row from the line between its neighbors, relative to the largest value
 MIN_ROWS = 5
 
 DEBYE, LORENTZ, MIXED = 'debye', 'lorentz', 'mixed'
@@ -61,7 +61,7 @@ class CausalityCheck:
     mismatch: np.ndarray  # |measured - expected| / |value|
     gain_rows: int
     verdict: str
-    bend: float = 0.0  # largest distance of a row from the line between its neighbours, relative to the largest value
+    bend: float = 0.0  # largest distance of a row from the line between its neighbors, relative to the largest value
 
     @property
     def rms(self) -> float:
@@ -83,7 +83,7 @@ class CausalityCheck:
                     'narrower than the frequency step.')
         elif self.verdict == UNDECIDED:
             lead = (f'{name}: cannot tell ({numbers}). One row lies {_percent(self.bend)} of the largest value '
-                    'away from the line between its neighbours, so the frequency step may be too coarse to show a '
+                    'away from the line between its neighbors, so the frequency step may be too coarse to show a '
                     'resonance. Use a finer step, or check the rows for errors.')
         elif self.rms <= 0.05:
             lead = (f'{name}: rows near {at:g} GHz do not fit the rest ({numbers}). Check them for errors, '

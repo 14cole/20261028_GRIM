@@ -88,7 +88,7 @@ def _coeffs_layered(k0: 'float', core, layers) -> 'Tuple[np.ndarray, np.ndarray]
     """
     radii = [float(core[0])] + [float(layer[0]) for layer in layers]
     if radii[0] <= 0.0 or any(a >= b for a, b in zip(radii, radii[1:])):
-        raise ValueError("The radii must be positive and grow from the core outwards.")
+        raise ValueError("The radii must be positive and grow from the core outward.")
     media = [(radial.wave_number(k0, e, u), complex(e), complex(u))
              for e, u in [layer[1:] for layer in layers] + ([core[1:]] if len(core) == 3 else [])]
     nmax = _nmax_for(max([k0 * radii[-1]] + [abs(k) * r for (k, _, _), r in zip(media, radii[1:] + radii[:1])]))

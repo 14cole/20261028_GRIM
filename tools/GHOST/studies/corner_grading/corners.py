@@ -10,7 +10,7 @@ inside this process only. Two reference meshes, cubic and quadratic, show how fa
 can be trusted. No application code imports this file.
 
 Rules: ``now`` (GHOST's own grading, unchanged); ``today`` (GHOST's grading while the study ran: the same
-number of panels, each half of its neighbour); ``off``; ``xN`` (the halvings of ``today``, times N);
+number of panels, each half of its neighbor); ``off``; ``xN`` (the halvings of ``today``, times N);
 ``order`` (as deep as the element order needs, see ``order_levels``); ``deep`` (``order`` and six more
 halvings, for references). ``rule:R`` shrinks each panel by the ratio R instead of 0.5, down to the same
 smallest panel. ``same:R`` and ``plusN:R`` add as many panels as ``today``, or N more at each end, with
@@ -47,7 +47,7 @@ TODAY, JUNCTION = geometry._sharp_grading_levels, geometry._junction_grading_lev
 SMOOTH = {1: .7, 2: .22, 3: .025}
 
 
-# ---- shapes, in metres; at 1 GHz the wavelength is 0.3 m ----
+# ---- shapes, in meters; at 1 GHz the wavelength is 0.3 m ----
 
 def _polygon(count, radius=.6):
     t = np.pi-2*np.pi*np.arange(count)/count

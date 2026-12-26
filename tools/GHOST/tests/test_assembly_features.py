@@ -113,7 +113,7 @@ def write_points(path, rows):
 
 
 def box(size=(0.4, 1.0, 0.2)):
-    """Closed CAD box centred on the origin, outward normals."""
+    """Closed CAD box centered on the origin, outward normals."""
     x, y, z = np.asarray(size) / 2.0
     corner = np.array([[-x, -y, -z], [x, -y, -z], [x, y, -z], [-x, y, -z],
                        [-x, -y, z], [x, -y, z], [x, y, z], [-x, y, z]])
@@ -440,7 +440,7 @@ class Wings(BuildFiles):
             atol=1e-12)
         return delta, plan
 
-    def test_one_plan_matches_adding_each_wing_afterwards(self):
+    def test_one_plan_matches_adding_each_wing_afterward(self):
         corner = dict(fold_start=(0.2, -0.1, 0), fold_end=(0.2, 0.1, 0), n_wing=(0, 0, 1),
                       n_body=(1, 0, 0), face_width=0.05)
         wings = [self.wing(mirror=True, corners=[corner]),
@@ -1002,7 +1002,7 @@ class LineSampling(BuildFiles):
     """A line response that is too coarse to interpolate must say so."""
 
     def strip(self, step, width=0.06, offset=0.0):
-        """A flat strip, solved ``offset`` metres away from the 2-D origin."""
+        """A flat strip, solved ``offset`` meters away from the 2-D origin."""
         angles = np.arange(0.0, 180.0 + step / 2, step)
         turn = np.exp(4j * np.pi * GHZ * 1e9 / C0 * offset * np.cos(np.radians(angles)))
         tm, te = (part[:, 0] * turn for part in plate_strip(width, angles, np.array([GHZ])))

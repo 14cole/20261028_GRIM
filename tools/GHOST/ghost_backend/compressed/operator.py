@@ -171,7 +171,7 @@ class TileWriter:
     Workers only run pure compression; each result is stored on the caller's
     thread in submission order, so tile order, byte accounting and results are
     identical to the serial loop. At most `depth` tiles wait in memory. Leaving
-    the context waits for the workers, so owners may close spools afterwards.
+    the context waits for the workers, so owners may close spools afterward.
     """
     def __init__(self, workers=2, depth=4):
         # The caller is assembling the next tile while compression runs.

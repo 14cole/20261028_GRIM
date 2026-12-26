@@ -1,4 +1,4 @@
-Title: Two dielectric bodies rotated by 0.233 radians with an 80 micrometre gap
+Title: Two dielectric bodies rotated by 0.233 radians with an 80 micrometer gap
 Segment: left 3
 properties: 3 178 0 1 0
 -0.067338614184057 -0.049896619522476 -0.070341540492269 0.023390367273185

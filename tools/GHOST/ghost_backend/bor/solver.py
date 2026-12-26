@@ -997,7 +997,7 @@ class _AngularChunk:
         self.direct = direct if np.any(direct) else None
         self.two_over_u = 2.0 / np.where(direct, 1.0, u)
         # Directly evaluated values recur from zero (a tiny start would
-        # overflow against the placeholder 2/u) and are replaced afterwards.
+        # overflow against the placeholder 2/u) and are replaced afterward.
         self.j_top[direct] = 0.0
         self.j_above[direct] = 0.0
         orders = tuple(sorted(set(int(value) for value in checkpoint_orders)))

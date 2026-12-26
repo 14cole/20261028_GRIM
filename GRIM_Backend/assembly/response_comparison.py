@@ -6,7 +6,7 @@ import json
 import threading
 import zipfile
 import numpy as np
-from PySide6.QtCore import QLocale, QObject, QSize, Qt, QThread, Signal, Slot
+from PySide6.QtCore import QObject, QSize, Qt, QThread, Signal, Slot
 from PySide6.QtGui import QColor, QIcon, QPainter, QPen, QPixmap
 from PySide6.QtWidgets import (
     QCheckBox, QComboBox, QDoubleSpinBox, QFileDialog, QFrame, QHBoxLayout, QHeaderView, QLabel,
@@ -381,20 +381,8 @@ COLUMNS = (
 
 
 class _AngleBox(QDoubleSpinBox):
-    """An angle that is shown with a point, and entered with a point or a comma, on every system."""
-
-    def __init__(self, parent=None):
-        super().__init__(parent)
-        self.setLocale(QLocale.c())
-
     def textFromValue(self, value):
         return f"{value:.7g}"
-
-    def validate(self, text, position):
-        return super().validate(text.replace(",", "."), position)
-
-    def valueFromText(self, text):
-        return super().valueFromText(text.replace(",", "."))
 
 
 class _PlotToolbar(NavigationToolbar2QT):

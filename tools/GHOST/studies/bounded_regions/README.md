@@ -65,7 +65,7 @@ One closed lossy coating on metal keeps S + γD, and gets a second solve with th
 ## Earlier checks, repeated
 
 - Coated metal gives the same as before, bit for bit: the 46 such bodies of the campaign, and the 57 cylinders with which the `core` potential was tested (UPD-047), where the errors are at most 8.5e-4.
-- The board's review of coated bodies has eleven right drawings and fourteen with a mistake. All have the same outcome as before. One is affected, a ferrite box 1 micrometre beside metal: its condition number falls from 8.0e4 to 2.3e3, and its largest error stays at 9e-5.
+- The board's review of coated bodies has eleven right drawings and fourteen with a mistake. All have the same outcome as before. One is affected, a ferrite box 1 micrometer beside metal: its condition number falls from 8.0e4 to 2.3e3, and its largest error stays at 9e-5.
 - The 120 bodies of `studies/corner_grading/layers.py` get the same elements and the same condition numbers.
 - A skin whose inner contour consists of several arcs has a false resonance that no potential here removes. GHOST still refuses it there.
 

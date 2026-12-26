@@ -992,8 +992,8 @@ def _near_kernel_values(k0, distance, with_green, with_derivative, table=None):
     fallbacks outside it, else scaled Hankel functions); none floors the
     distance or k r. The rule's nodes come within about 1e-10 element lengths
     of the corner, so the former floors (samples within EPS = 1e-12 m dropped
-    from K, r and k r floored at 1e-12) cost 1e-9 of a K block for millimetre
-    panels and 1e-6 for micrometre ones. A sample at exactly r = 0 (only on
+    from K, r and k r floored at 1e-12) cost 1e-9 of a K block for millimeter
+    panels and 1e-6 for micrometer ones. A sample at exactly r = 0 (only on
     the singular line of panels folding back at zero angle) gets zero for
     both kernels: one point of an integrable singularity carries no weight.
     """
@@ -2097,7 +2097,7 @@ def _graded_far_order(kl_max: 'float', ratio_min: 'float', cap: 'int', degree: '
 # worst block errors 3.7e-14 and 4.6e-14 at a separation of three panels).
 #
 # Degree 1 uses the S and K' grading. Rows give the electrical length
-# |k| L of the longer panel of the tile, columns the smallest centre
+# |k| L of the longer panel of the tile, columns the smallest center
 # separation in panel lengths (below 5, below 10, beyond).  Every entry keeps
 # the worst block error at or below 1e-13 at the bin's worst corner, ten times
 # inside the 1e-12 the quadrature error bound promises:
@@ -2177,7 +2177,7 @@ def _axpy_into(acc: 'np.ndarray', src: 'np.ndarray', coeff: 'float',
 
 def _accumulate_first(acc: 'np.ndarray', src: 'np.ndarray', coeff: 'float',
                       index: 'int', scratch: 'np.ndarray') -> 'None':
-    """acc = coeff*src on the first index, acc += coeff*src afterwards.
+    """acc = coeff*src on the first index, acc += coeff*src afterward.
 
     Overwriting on the first source node is what lets the partial sums skip a
     zero fill per observation node, which would otherwise cost about as much as
@@ -3238,9 +3238,9 @@ def _assemble_multi(
 
         mdx = obs_ctr[:, 0][:, None] - src_centers[src_slice, 0][None, :]
         mdy = obs_ctr[:, 1][:, None] - src_centers[src_slice, 1][None, :]
-        centre_dist = np.sqrt(mdx * mdx + mdy * mdy)
+        center_dist = np.sqrt(mdx * mdx + mdy * mdy)
         scale = np.maximum(np.maximum(obs_len[:, None], src_len[None, :]), EPS)
-        ratio = centre_dist / scale
+        ratio = center_dist / scale
         far_sym = ratio >= float(far_ratio)
         far_sym &= ~(
             (obs_nid[:, 0][:, None] == src_nid[None, :, 0])
@@ -3260,7 +3260,7 @@ def _assemble_multi(
         # classification and for the graded order below.
         far_eval = far_sym
         if attenuation_rate > 0.0:
-            lower = centre_dist - 0.5 * (obs_len[:, None] + src_len[None, :])
+            lower = center_dist - 0.5 * (obs_len[:, None] + src_len[None, :])
             far_eval = far_sym & (attenuation_rate * lower < FAR_ATTENUATION_CUT)
 
 
@@ -3332,7 +3332,7 @@ def _assemble_multi(
         src_pts = src_p0[:, None, :] + t_src_f[None, :, None] * src_seg[:, None, :]
         smooth = None
         select = False if flux_plan is None else direct_flux.selection(
-            flux_plan, obs_nid, src_nid, centre_dist)
+            flux_plan, obs_nid, src_nid, center_dist)
         native = None
         # The native ABI currently takes one quadrature rule for both axes.
         # Unequal rules use the exact same kernels in the two-rule NumPy path.

@@ -10,16 +10,16 @@ import numpy as np
 from ghost_backend.compressed.hmatrix import ClusterTree
 from ghost_backend.execution.options import single_thread_blas
 
-SEPARATION = .8             # gap between two discs over the larger radius from which they interact by translation
+SEPARATION = .8             # gap between two disks over the larger radius from which they interact by translation
 LEAF = 90                   # points in a cluster of the lowest level, at most
 
 
 def center_of(points):
-    """Centre of the smallest circle around ``points``, to a thousandth of its radius.
+    """Center of the smallest circle around ``points``, to a thousandth of its radius.
 
     With r its radius, a part of the points has a circle of radius sqrt(r^2-s^2) at most, where s is
-    the shift between the centres. It is then at least 1.49 times its own radius away from every
-    place 1.8 r from the first centre, the nearest that a partner can be. The middle of the bounding
+    the shift between the centers. It is then at least 1.49 times its own radius away from every
+    place 1.8 r from the first center, the nearest that a partner can be. The middle of the bounding
     box gives half a cylinder a larger circle than the whole one, almost up to the partner.
     """
     # The outermost points in 64 directions hold the circle.
@@ -46,7 +46,7 @@ def center_of(points):
 
 
 def _through(a, b, c):
-    """Centre of the circle through three points, infinitely far where they are in line."""
+    """Center of the circle through three points, infinitely far where they are in line."""
     b, c = b-a, c-a
     d = 2*(b[0]*c[1]-b[1]*c[0])
     return a+np.array([c[1]*(b @ b)-b[1]*(c @ c), b[0]*(c @ c)-c[0]*(b @ b)])/d if d else np.full(2, np.inf)
@@ -63,11 +63,11 @@ class Tree(ClusterTree):
         super().__init__(coordinates, radius, leaf)
         xy, pad = coordinates[self.order], radius[self.order]
         count = len(self.start)
-        self.center, self.disc = np.empty((count, 2)), np.empty(count)
+        self.center, self.disk = np.empty((count, 2)), np.empty(count)
         for k in range(count):
             part = slice(self.start[k], self.stop[k])
             self.center[k] = center_of(xy[part])
-            self.disc[k] = np.max(np.linalg.norm(xy[part]-self.center[k], axis=1)+pad[part])
+            self.disk[k] = np.max(np.linalg.norm(xy[part]-self.center[k], axis=1)+pad[part])
         self.parent = np.full(count, -1)
         for k in range(count):
             if self.left[k] >= 0:
@@ -76,8 +76,8 @@ class Tree(ClusterTree):
         pending = [(0, 0)]
         while pending:
             a, b = pending.pop()
-            gap = np.linalg.norm(self.center[a]-self.center[b])-self.disc[a]-self.disc[b]
-            if gap >= SEPARATION*max(self.disc[a], self.disc[b]):
+            gap = np.linalg.norm(self.center[a]-self.center[b])-self.disk[a]-self.disk[b]
+            if gap >= SEPARATION*max(self.disk[a], self.disk[b]):
                 self.far.setdefault(a, []).append(b)
                 continue
             self.adjacent.setdefault(int(a), []).append(int(b))
@@ -85,7 +85,7 @@ class Tree(ClusterTree):
                 self.near.setdefault(a, []).append(b)
             else:
                 pending += [(i, j) for i in (self.left[a], self.right[a]) for j in (self.left[b], self.right[b])]
-        # Distance from each cluster centre to the nearest disc that a basis of
+        # Distance from each cluster center to the nearest disk that a basis of
         # the cluster must represent: its own partners and every ancestor's.
         sources = {}
         for a, partners in self.far.items():
@@ -98,7 +98,7 @@ class Tree(ClusterTree):
                 above = inherited[side].get(self.parent[k], np.empty(0, int))
                 partners = inherited[side][k] = np.concatenate((above, np.asarray(lists.get(k, []), int)))
                 if len(partners):
-                    d = np.linalg.norm(self.center[partners]-self.center[k], axis=1)-self.disc[partners]
+                    d = np.linalg.norm(self.center[partners]-self.center[k], axis=1)-self.disk[partners]
                     self.reach[side, k] = d.min()
 
 
