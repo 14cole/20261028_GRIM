@@ -120,7 +120,7 @@ class VehicleAssemblyUiMixin:
         area.setWidgetResizable(True)
         content = QWidget(area)
         content.setObjectName("featureAssemblyContent")
-        # As wide as the panel: a long name or hint is cut off, not the buttons beside it.
+        # As wide as the panel: a long name is cut off, not the buttons beside it.
         content.setSizePolicy(QSizePolicy.Ignored, QSizePolicy.Preferred)
         layout = QVBoxLayout(content)
         layout.setContentsMargins(0, 0, 0, 0)
@@ -132,7 +132,7 @@ class VehicleAssemblyUiMixin:
     def _build_parts_list(self, outer):
         from PySide6.QtCore import QSize, Qt
         from PySide6.QtWidgets import (
-            QAbstractItemView, QHBoxLayout, QHeaderView, QLabel, QMenu, QPushButton, QTableWidget,
+            QAbstractItemView, QHBoxLayout, QHeaderView, QMenu, QPushButton, QTableWidget,
         )
 
         table = self.parts_table = QTableWidget(0, 5, self)
@@ -175,10 +175,6 @@ class VehicleAssemblyUiMixin:
             "Line by hand…", lambda: self._add_vehicle_feature("line"))
         self.add_part_button.setMenu(menu)
         row.addWidget(self.add_part_button)
-        self.add_part_hint = QLabel("Body · Wing or fin · Points or lines from a CSV", self)
-        self.add_part_hint.setObjectName("featureHint")
-        self.add_part_hint.setMinimumWidth(1)  # in a narrow panel it gives way before the buttons do
-        row.addWidget(self.add_part_hint)
         row.addStretch(1)
         self.review_button = QPushButton("Checks and options", self)
         self.review_button.setToolTip(
@@ -504,7 +500,6 @@ class VehicleAssemblyUiMixin:
         self.remove_part_button.setVisible(part is not None and bool(kind != "body" or part.placed))
         self.remove_part_button.setEnabled(unlocked)
         self.add_part_button.setEnabled(unlocked)
-        self.add_part_hint.setVisible(len(parts) < 3)
         if kind == "wing":
             wing = self._wing_record(name)
             if wing is not None:

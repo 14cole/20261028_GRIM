@@ -1317,7 +1317,6 @@ class PanelGuidance(BuildFiles):
         for name in ("", "Left outer wing of the second configuration, with a rather long name " * 2):
             if name:
                 self.add_wing(name)
-            self.assertEqual(panel.add_part_hint.isVisible(), len(self.parts()) < 3)
             for button in (panel.add_part_button, panel.review_button, panel.remove_part_button):
                 self.assertEqual(button.visibleRegion().boundingRect(), button.rect(), button.text())
             table = panel.parts_table
