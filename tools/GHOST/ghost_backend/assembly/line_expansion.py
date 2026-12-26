@@ -866,11 +866,11 @@ def expand_perimeter(segments: 'np.ndarray',
         if len(piece):
             look = dirs[start + column]
             length = (high - low) * dL[piece]
-            centre = 0.5 * (low + high) * dL[piece]
+            center = 0.5 * (low + high) * dL[piece]
             beta = 2.0 * k * np.sum(path_t_hat[piece] * look, axis=1)
             np.add.at(phase, (piece, column), (
                 np.exp(2j * k * np.sum(r0[piece] * look, axis=1)) * length
-                * np.exp(1j * beta * centre) * np.sinc(beta * length / (2.0 * math.pi))))
+                * np.exp(1j * beta * center) * np.sinc(beta * length / (2.0 * math.pi))))
         return phase
 
     packed_shadow = None
