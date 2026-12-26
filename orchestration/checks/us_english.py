@@ -139,6 +139,10 @@ def look(top):
         if path.suffix != '.py':
             rows = [('document', number, line.strip(), american(line.strip())) for number, line in enumerate(text.splitlines(), 1) if american(line) != line]
         rows += [('phrase', number, line, '') for number, line in enumerate(text.splitlines(), 1) if PHRASES.search(line)]
+        if path.suffix == '.py':                                        # the same inside names, as in the_short_way_round
+            for number, line in enumerate(text.splitlines(), 1):
+                rows += [('phrase', number, spoken, '') for spoken in (' '.join(SPLIT.findall(name)).lower() for name in re.findall(r'\w*[a-z]_[a-z]\w*', line))
+                         if PHRASES.search(spoken)]
         for kind, number, old, new in rows:
             words = [found.group() for found in PHRASES.finditer(old)] if kind == 'phrase' else \
                 sorted({word for word in SPLIT.findall(old) if american(word) != word})

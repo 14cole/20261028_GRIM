@@ -82,15 +82,15 @@ def behind_spindle(r, d):
     return stopped([np.array([(-b - half) / a, (-b + half) / a]), within(y, d[..., 1], -.3, .3)])
 
 
-def point_truth(view, ghz, places, behind=None, all_round=()):
-    """Sum of placed point features. They light up only on their outer side, except the kinds in all_round."""
+def point_truth(view, ghz, places, behind=None, all_around=()):
+    """Sum of placed point features. They light up only on their outer side, except the kinds in all_around."""
     d, v, h = view
     total = 0
     for kind, at, normal, roll in places:
         at, normal, roll = (np.array(w, float) for w in (at, normal, roll))
         normal = unit(normal)
         rise = d @ normal
-        lit = ((rise > 0) | (kind in all_round)) & (~behind(at[None], d)[0] if behind else True)
+        lit = ((rise > 0) | (kind in all_around)) & (~behind(at[None], d)[0] if behind else True)
         axis = unit(roll - (roll @ normal) * normal)
         shape = BALL(rise)[..., None] * np.array([1, 1, 0]) if kind == 'ball' else DIPOLE * channels(axis, v, h)
         total = total + shape * (lit * np.exp(2j * wavenumber(ghz) * (d @ at)))[..., None]
@@ -229,7 +229,7 @@ def tube_body(radius=.2, half=.5, sides=72):
 # name -> response, position in meters, outward normal, roll reference
 PLACES = {'deck': ('ball', (.05, -.1, .1), (0, 0, 1), (0, 1, 0)),
           'left': ('ball', (-.2, -.3, .02), (-1, 0, 0), (0, 1, 0)),
-          'aerial': ('wire', (.1, .35, .4), (0, 0, 1), (.6, .8, 0))}
+          'antenna': ('wire', (.1, .35, .4), (0, 0, 1), (.6, .8, 0))}
 JOINT = ((-.05, -.45, .1), (.1, -.2, .1), (-.1, .12, .1))       # a bent seam on the deck
 UP = (0., 0., 1.)
 
@@ -250,7 +250,7 @@ def write_lines(name, rows):
     (p.work / name).write_text('\n'.join([LINE_COLUMNS, *rows]) + '\n')
 
 
-def vehicle_truth(parts=('deck', 'left', 'aerial', 'joint'), shadow=True, az=AZ, el=EL, ghz=GHZ):
+def vehicle_truth(parts=('deck', 'left', 'antenna', 'joint'), shadow=True, az=AZ, el=EL, ghz=GHZ):
     """Exact field of the features on the deck body, shaped (az, el, f, pol)."""
     view, behind = looks(az, el), behind_block if shadow else None
     legs = list(zip(JOINT[:-1], JOINT[1:])) if 'joint' in parts else []
@@ -297,7 +297,7 @@ for shadow in (False, True):
     with p.step(f'points {word}'):
         plan, added, total = place(f'points{shadow}.grim', shadow=shadow, **POINTS)
         p.value(f'points {word}, added field', added)
-        near(f'points {word}: phase, turn and lit side are exact', added, vehicle_truth(('deck', 'left', 'aerial'), shadow), 1e-3)
+        near(f'points {word}: phase, turn and lit side are exact', added, vehicle_truth(('deck', 'left', 'antenna'), shadow), 1e-3)
         near(f'points {word}: total is body plus parts', total - BODY, added, 1e-9)
         p.text(f'points {word}, advice', '\n'.join(plan.validation_warnings))
     with p.step(f'lines {word}'):
@@ -317,10 +317,10 @@ with p.step('the same parts in other units'):
     write_stl('inches.stl', deck_body() / INCH)
     metric = place('mm.grim', coordinate_units='millimeters', surface_mesh='inches.stl', surface_units='inches',
                    **{**POINTS, 'point_locations_csv': 'mm.csv'})[1]
-    near('points in millimeters on a mesh in inches are exact', metric, vehicle_truth(('deck', 'left', 'aerial')), 1e-3)
+    near('points in millimeters on a mesh in inches are exact', metric, vehicle_truth(('deck', 'left', 'antenna')), 1e-3)
     write_stl('inside_out.stl', deck_body()[:, ::-1])
     flipped = place('flipped.grim', surface_mesh='inside_out.stl', flip_surface_normals=True, **POINTS)[1]
-    near('points on an inside-out mesh with its normals flipped are exact', flipped, vehicle_truth(('deck', 'left', 'aerial')), 1e-3)
+    near('points on an inside-out mesh with its normals flipped are exact', flipped, vehicle_truth(('deck', 'left', 'antenna')), 1e-3)
 
 with p.step('a body stored with V pointing up'):
     # GRIM's wedge conversion stores V this way up and GHOST the other, so VH differs in sign.
@@ -329,7 +329,7 @@ with p.step('a body stored with V pointing up'):
     plan, added, total = place('v_up_total.grim', base_grim='v_up.grim', **POINTS)
     p.value('body with V pointing up, total field', total)
     p.text('body with V pointing up, advice', '\n'.join(plan.validation_warnings))
-    near('body with V pointing up: VV and HH need no conversion', total[..., :2], (BODY + vehicle_truth(('deck', 'left', 'aerial')))[..., :2], 1e-3)
+    near('body with V pointing up: VV and HH need no conversion', total[..., :2], (BODY + vehicle_truth(('deck', 'left', 'antenna')))[..., :2], 1e-3)
 
 with p.step('placements to refuse and to accept'):
     def answer(**options):
@@ -558,7 +558,7 @@ OLD_AZ = [15., 45., 125., 235.]
 def old_truth():
     """No shadows, "left" left out, the wire seen from all sides, the seam without fade and its TM part turned by -90 deg."""
     view = looks(OLD_AZ, EL)
-    return np.stack([point_truth(view, f, [PLACES['deck'], PLACES['aerial']], all_round=('wire',))
+    return np.stack([point_truth(view, f, [PLACES['deck'], PLACES['antenna']], all_around=('wire',))
                      + sum(seam_truth(view, f, a, b, UP, fade_deg=0, tm_turn=-1j) for a, b in zip(JOINT[:-1], JOINT[1:]))
                      for f in GHZ], 2)
 
@@ -786,7 +786,7 @@ with p.step('a variant with a part off and fewer looks'):
     settle()
     variant = build('variant.grim')
     near('tab: a variant is exact', variant - BODY[[1, 4, 12]],
-         vehicle_truth(('deck', 'aerial', 'joint'), az=[15., 45., 125.]), 1e-3)
+         vehicle_truth(('deck', 'antenna', 'joint'), az=[15., 45., 125.]), 1e-3)
 
 with p.step('save the recipe and open it again'):
     p.files.append(p.work / 'variant.assembly.json')

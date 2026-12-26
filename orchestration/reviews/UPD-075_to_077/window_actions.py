@@ -97,7 +97,7 @@ new, grid, said = press('btn_coherent_sub', at['SENTRi'], aligned)
 say(right(grid, lambda a, c: field(a, c, 1), turn, ['VV', 'VH', 'HH']) and 'HV' in said, f'SENTRi - PO [Aligned]: {status(said)}')
 file = work / 'difference.grim'; grid.save(str(file)); again = RcsGrid.load(str(file))
 say(right(again, lambda a, c: field(a, c, 1), turn, ['VV', 'VH', 'HH']), 'the difference saved and loaded')
-# 3. The other way round, and the other actions.
+# 3. The other way around, and the other actions.
 new, grid, said = press('btn_align', at['PO'], at['SENTRi'])
 say(right(grid, lambda a, c: field(a, c, 0) + field(a, c, 1), half, po) and 'channels' in said, f'Align SENTRi to PO: {status(said)}')
 for button, name, wanted in (('btn_coherent_add', 'Coherent +', lambda a, c: 2 * field(a, c, 0) + field(a, c, 1)), ('btn_coherent_div', 'Coherent /', lambda a, c: 1 + field(a, c, 1) / field(a, c, 0))):

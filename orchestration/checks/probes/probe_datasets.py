@@ -208,8 +208,8 @@ with p.step('native files'):
     near('a power file keeps its levels', back.power, np.abs(field[..., :1]) ** 2, 0)
 
     # A native file may hold its axes in any order, and keeps it.
-    backwards = dataset(AZ[::-1], EL, F[[2, 0, 1]])
-    agrees('native file with unsorted axes', load_dataset(backwards.save(at('backwards'))), AZ[::-1], EL,
+    backward = dataset(AZ[::-1], EL, F[[2, 0, 1]])
+    agrees('native file with unsorted axes', load_dataset(backward.save(at('backward'))), AZ[::-1], EL,
            F[[2, 0, 1]], ['VV', 'HH'], point_targets(AZ[::-1], EL, F[[2, 0, 1]]), 0)
 
 with p.step('older native files'):
@@ -799,7 +799,7 @@ with p.step('cropping, aligning and regridding'):
     agrees('power regridded without phase', ops.regrid_axis(level, 'azimuth', values=middle),
            middle, EL, f, ['VV', 'HH'], np.abs(field[1:]) ** 2 + np.abs(field[:-1]) ** 2)
     refused('a regrid beyond the measured looks', lambda: ops.regrid_axis(grid, 'azimuth', values=[0., 40.]))
-    refused('a regrid of looks stored backwards', lambda: ops.regrid_axis(backwards, 'azimuth', values=[0., 10.]))
+    refused('a regrid of looks stored backward', lambda: ops.regrid_axis(backward, 'azimuth', values=[0., 10.]))
 
 with p.step('decimation'):
     az, f = np.arange(-60., 61., 5.), np.linspace(8, 10, 9)      # 25 looks leave one over when taken in fours

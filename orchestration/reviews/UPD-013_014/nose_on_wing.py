@@ -1,6 +1,6 @@
 """A round metal rod as an upright fin, a flat wing and a wing with dihedral, seen exactly nose-on, 0.01 deg beside it, and so on.
 
-Truth: the exact series for a round cylinder. An upright fin must have VV and HH the other way round than a flat wing.
+Truth: the exact series for a round cylinder. An upright fin must have VV and HH the other way around than a flat wing.
 """
 from kit import *
 

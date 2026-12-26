@@ -1,4 +1,4 @@
-"""Two closed turns, 0..360 and -180..180, in the azimuth plots: does the curve of the second file go all the way round, as that of the first one does?
+"""Two closed turns, 0..360 and -180..180, in the azimuth plots: does the curve of the second file go all the way around, as that of the first one does?
 
     closed_circle.py [PICTURE_FOLDER]
 """

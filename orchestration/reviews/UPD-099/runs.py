@@ -112,7 +112,7 @@ if part == 'canceled':
     seen = [button for button in page.findChildren(QPushButton) if button.isVisible() and button.isEnabled()]; cancel = next((b for b in seen if re.search('cancel|stop', b.text() + b.toolTip() + b.accessibleName(), re.I)), None)
     print('   while it goes on:', rows(page)[-1], '| cancel with', repr(cancel.text()) if cancel else [b.text() for b in seen]); cancel and cancel.click(); pause(30, lambda: not going()); pause(.3); drawn(before, f'after a canceled run {rows(page)[-1][1:]}')
     browse(page, work / 'gone.stl'); enter('2, 3', TURN, '0'); enter('1:4:0.1', TURN, '5'); solve(wait=False); pause(.05); enter('3', TURN, '30'); solve(wait=False); (work / 'gone.stl').unlink(); pause(90, lambda: not going()); pause(.3)
-    done = [run for run in runs.runs if run.state == 'Done']; print('   the mesh is taken away while two runs wait:', [row[1:] for row in rows(page)][-2:]); drawn(done[-1:], 'after a run that had no mesh any more')
+    done = [run for run in runs.runs if run.state == 'Done']; print('   the mesh is taken away while two runs wait:', [row[1:] for row in rows(page)][-2:]); drawn(done[-1:], 'after a run that had no mesh anymore')
 if part == 'opened':
     enter('2, 3', TURN, '15'); solve(); second = runs.runs[1]; kept = [str(run.path) for run in runs.runs]
     copy = work / 'opened.grim'; shutil.copy(kept[1], copy); open_results(page, copy); pause(.5)

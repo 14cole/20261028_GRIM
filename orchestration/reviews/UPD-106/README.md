@@ -9,7 +9,7 @@ UPD-106 to 110 were tested together on `main` 9d6a617a, tree `b0b9503756ff1f1eda
 | UPD-108, GHOST | Dense, bistatic and density maps take 100,000 panels in the window; the memory check decides |
 | UPD-109, Plotting | I/Q views no longer freeze at strong zoom or with almost equal runs |
 | UPD-110, orchestrator | US English in Plotting's files, a decimal point only in the Waterfall cuts |
-| UPD-111, orchestrator | US English in the last names of the code: only renamed local names and one comment |
+| UPD-111, orchestrator | US words instead of British ones: a checkbox is checked, not "ticked"; the last names in the code |
 
 UPD-106 and UPD-107 answer the 14 Plotting findings of the skeptical review. All 14 were repeated on the new version and are right.
 
@@ -25,6 +25,8 @@ UPD-106 and UPD-107 answer the 14 Plotting findings of the skeptical review. All
 | Random chains of 18 dataset operations (`../UPD-107/chains.py`) | 1,782 of 6,341 steps wrong | 327 of 9,332, all explained below or harmless (+jωt written as "not declared") |
 | Guide circles of the I/Q views at any zoom (`../UPD-109/circles.py`) | a draw takes 6 s and more | 0.2 s at most, every dot on the exact circle |
 | Words only (`../../checks/us_english.py OLD NEW --proof`) | | true for all files but `ui/image_analysis.py` (one line, on purpose) |
+
+UPD-111 came after the others and was tested by itself, on `main` 04e52ac9. The syntax trees of all its files are equal apart from the renamed names, the changed texts, and one line for the name that the Round button gives: "[Round 2 decimals]" instead of "[Round 2dp]" (`UPD-105/round_names.py` clicks it). Every word of the program, its guides and tests was looked up in an American and a British dictionary of 170,000 words each: of the 3,904 words that only the British one has, those are left that GRIM accepts from files of other programs or keeps in saved files. The window shows 1,919 different texts, all of them in US English.
 
 The 10 changed results: the two plots of two grids, RF Compare over the full circle (the look at 360 is drawn as well), and percentile 28 in a PowerPoint report.
 

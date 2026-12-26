@@ -17,7 +17,7 @@ Commits `516a5dc6` and `0b5d9ced` of the Assembly session, on top of UPD-093, 09
 
 For the wings the session chose another remedy than `tried.diff`: the skin is turned where it is made. That is better, because the tried patch would have shaded an open inlet duct in a body mesh wrongly.
 
-One test, `test_the_chosen_angle_goes_the_short_way_round`, prints an `IndexError` and passes. It asks the window for single points for a polarization that the vehicle doesn't have. Nobody can do that in GRIM: another vehicle clears the window first.
+One test, `test_the_chosen_angle_goes_the_short_way_around`, prints an `IndexError` and passes. It asks the window for single points for a polarization that the vehicle doesn't have. Nobody can do that in GRIM: another vehicle clears the window first.
 
 What follows is the review of the version that was first submitted.
 

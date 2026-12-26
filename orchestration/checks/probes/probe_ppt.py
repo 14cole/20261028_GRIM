@@ -566,7 +566,7 @@ with p.step('make and load the datasets'):
     f = np.arange(8, 11.6, .5)
     az, el = np.arange(-180, 181, 5.), np.array([-5., 0., 5., 10.])
     dataset('baseline', az, el, f, ['VV', 'HH'], point_targets(az, el, f))
-    # Stored backwards, twice as fine, on other frequencies and with a third polarization.
+    # Stored backward, twice as fine, on other frequencies and with a third polarization.
     fine, other, pols = np.arange(180, -181, -2.5), np.array([8, 8.5, 9.5, 10, 10.5, 11, 11.5, 12]), ['HH', 'VV', 'VH']
     dataset('coated', fine, np.array([0., 5.]), other, pols, .5 * point_targets(fine, [0., 5.], other, pols))
     # A power-only turn from 0 to 360 deg that ends higher than it began, with missing and zero directions.

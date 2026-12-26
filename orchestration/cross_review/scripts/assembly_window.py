@@ -73,7 +73,7 @@ def f7():
 def f8():
     import unittest
     err = io.StringIO()
-    s = unittest.defaultTestLoader.loadTestsFromName('test_the_chosen_angle_goes_the_short_way_round', g.PanelGuidance); print(unittest.TextTestRunner(stream=err).run(s))
+    s = unittest.defaultTestLoader.loadTestsFromName('test_the_chosen_angle_goes_the_short_way_around', g.PanelGuidance); print(unittest.TextTestRunner(stream=err).run(s))
 
 
 for n in sys.argv[1:]:

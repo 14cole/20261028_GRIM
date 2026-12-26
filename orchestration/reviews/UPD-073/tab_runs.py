@@ -30,6 +30,16 @@ import numpy as np
 from PySide6.QtCore import QSettings, Qt
 from PySide6.QtWidgets import QApplication, QFileDialog, QMessageBox
 from hand import browse, coat, coat_part, drop, enter, entered, looks, mark, mock, open_results, pause, read, rows, set_box
+
+
+def cut_of(plot):
+    """The axis that the plot runs along, and what is chosen for the others."""
+    if hasattr(plot, 'cut'):
+        return plot.cut()
+    return {'along': plot.along.currentData(), 'samples': {
+        'polarizations': list(plot.polarization.currentData() or ()), **{key: [value] for key, value in plot._chosen().items()}}}
+
+
 from window import app, open_window, settle, work
 from GRIM_Backend.datasets.grid import RcsGrid
 from GRIM_Backend.integrations.ghost import load_ghost_module
@@ -306,7 +316,7 @@ if 'plotted' in parts:
         now = [run for run in runs if run.plotted]
         if [row[0] for row in rows(page)] != [run.plotted for run in runs] or len(now) > 5 or len({run.slot for run in now}) != len(now):
             say(False, f'ticks {rows(page)}, colors {[run.slot for run in now]}'); break
-        cut = page.plot.cut()
+        cut = cut_of(page.plot)
         lines = page.plot.figure.axes[0].get_lines()[:-1] if page.plot.figure.axes else []           # the last one is that at the pointer
         expected = []
         for run in now:
@@ -337,7 +347,7 @@ if 'shown' in parts:
 
     def shown(what, count):
         """Press the button, and compare what Plotting then draws."""
-        cut = page.plot.cut()
+        cut = cut_of(page.plot)
         curves = [(np.asarray(line.get_xdata(), float), np.asarray(line.get_ydata(), float)) for line in page.plot.figure.axes[0].get_lines()[:-1]]
         window.main_tabs.setCurrentWidget(window.po_solver); settle(window, .1)
         page.plotting_button.click()

@@ -194,31 +194,31 @@ with p.step('windows and zero padding'):
 with p.step('axes and units'):
     az, f = np.linspace(-4, 4, 81), np.linspace(9, 11, 70)
     fine = grid(az, f, field(az, f, el=(25.,)), el=(25.,))
-    metres, = form(fine, reconstruction='fast')
-    record('81 looks at elevation 25', metres)
-    locate('81 looks at elevation 25', metres, POINTS)
+    meters, = form(fine, reconstruction='fast')
+    record('81 looks at elevation 25', meters)
+    locate('81 looks at elevation 25', meters, POINTS)
     shrink = np.cos(np.radians(25))
-    n_x, n_y = metres['magnitude'].shape
+    n_x, n_y = meters['magnitude'].shape
     p.check('padding is at least four times', n_x >= 4 * 81 and n_y >= 4 * 70, f'{n_x} by {n_y} pixels')
     # The unambiguous width of a uniform sweep is c / (2 step), stretched by the elevation projection.
     wide = [C / (2 * 10 * np.radians(.1) * shrink), C / (2 * (f[1] - f[0]) * shrink)]
     axes = [w * (np.arange(n) - n // 2) / n for w, n in zip(wide, (n_x, n_y))]
-    p.check('axes follow c/2 over the sampling step', np.allclose(metres['x_range'], axes[0], rtol=1e-6)
-            and np.allclose(metres['y_range'], axes[1], rtol=1e-6), f"{metres['x_range'][-1]} {axes[0][-1]}")
+    p.check('axes follow c/2 over the sampling step', np.allclose(meters['x_range'], axes[0], rtol=1e-6)
+            and np.allclose(meters['y_range'], axes[1], rtol=1e-6), f"{meters['x_range'][-1]} {axes[0][-1]}")
     p.check('resolution is c/2 over the bandwidth and the arc', np.allclose(
-        numbers(metres['sampling'], 'cross_resolution', 'range_resolution'),
-        [C / (2 * 10 * np.radians(8) * shrink), C / (2 * 2 * shrink)], rtol=1e-6), metres['sampling'])
+        numbers(meters['sampling'], 'cross_resolution', 'range_resolution'),
+        [C / (2 * 10 * np.radians(8) * shrink), C / (2 * 2 * shrink)], rtol=1e-6), meters['sampling'])
     for unit, metre in (('in', 1 / .0254), ('ft', 1 / .3048)):
         band, = form(fine, reconstruction='fast', length_unit=unit)
         p.value(f'axes in {unit}', np.r_[band['x_range'], band['y_range']])
-        p.check(f'{unit} only rescales the axes', np.allclose(band['x_range'], metres['x_range'] * metre, rtol=1e-9)
-                and np.allclose(band['y_range'], metres['y_range'] * metre, rtol=1e-9)
-                and np.array_equal(band['magnitude'], metres['magnitude']))
+        p.check(f'{unit} only rescales the axes', np.allclose(band['x_range'], meters['x_range'] * metre, rtol=1e-9)
+                and np.allclose(band['y_range'], meters['y_range'] * metre, rtol=1e-9)
+                and np.array_equal(band['magnitude'], meters['magnitude']))
     band, = form(grid(np.radians(az), f * 1e3, fine.rcs, el=np.radians([25]), units={
         'azimuth': 'rad', 'elevation': 'rad', 'frequency': 'MHz'}), reconstruction='fast')
     p.check('radians and MHz give the image of degrees and GHz',
-            np.allclose(band['x_range'], metres['x_range'], rtol=1e-9)
-            and np.allclose(band['magnitude'], metres['magnitude'], atol=1e-6))
+            np.allclose(band['x_range'], meters['x_range'], rtol=1e-9)
+            and np.allclose(band['magnitude'], meters['magnitude'], atol=1e-6))
 
 with p.step('scene limits and flips'):
     for method in METHODS:

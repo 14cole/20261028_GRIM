@@ -56,7 +56,7 @@ def static_part(points, tri):
         near2 = np.where(tiny, 1.0, near2)
         with np.errstate(divide="ignore", invalid="ignore"):
             f = np.log((r_high + high) / (r_low + low))
-        # The same logarithm the other way round where both ends lie behind.
+        # The same logarithm the other way around where both ends lie behind.
         behind = (high < 0) & (low < 0)
         with np.errstate(divide="ignore", invalid="ignore"):
             f = np.where(behind, np.log((r_low - low) / (r_high - high)), f)
