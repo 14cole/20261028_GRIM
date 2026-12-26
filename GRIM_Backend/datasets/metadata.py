@@ -259,7 +259,7 @@ class GridMetadataMixin:
 
         exp(+jwt) and exp(-jwt) phasors of one field are complex conjugates, so
         adding or differencing them as supplied is wrong rather than merely
-        unlabelled.  Inputs without a declaration, or whose own declarations
+        unlabeled.  Inputs without a declaration, or whose own declarations
         contradict each other, cannot be compared and stay advisory.
         """
 

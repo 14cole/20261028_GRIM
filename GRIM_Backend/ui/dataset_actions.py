@@ -5239,7 +5239,7 @@ class DatasetOpsMixin:
         ]
         verb = "Keep" if params["mode"] == "keep" else "Remove"
         # Name the gate in the dialog's display units (inches, 5 decimals);
-        # the recorded kwargs keep the exact metres passed to time_gate().
+        # the recorded kwargs keep the exact meters passed to time_gate().
         start_in = round(params["start_m"] / 0.0254, 5)
         stop_in = round(params["stop_m"] / 0.0254, 5)
         span = f"{start_in:g} to {stop_in:g} in"

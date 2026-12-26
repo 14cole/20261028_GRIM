@@ -2011,7 +2011,7 @@ def _max_rotated_look(comp, x_axis, y_axis, look, theta_c):
 
 def _band_samples_per_azimuth(dataset, azimuth_indices, frequency_indices, elevation_index,
                               polarization_index, *, cancel_check=None):
-    """Count the complex samples each azimuth holds in the band, or None if cancelled."""
+    """Count the complex samples each azimuth holds in the band, or None if canceled."""
     ids, frequencies = np.asarray(azimuth_indices), np.asarray(frequency_indices)
     held = np.zeros(len(ids), dtype=np.int64)
     for block in result_blocks((len(ids), len(frequencies))):

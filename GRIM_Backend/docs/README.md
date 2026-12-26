@@ -1250,7 +1250,7 @@ worker, and are only shown when body and parts add up to the saved vehicle. The 
 of all added parts together is `4π|ΔF|²`; it is not the dB difference between total
 and body, which **Show the change from the body alone** draws instead. Saved results
 can be added for comparison. Use the plot toolbar to save a figure. Advanced tree
-builds likewise run on a cancellable worker with a capacity check. Their
+builds likewise run on a cancelable worker with a capacity check. Their
 default is Strict axes. Every mode matches the same azimuths numbered a turn apart,
 such as -180 to 180 and 0 to 360. Intersect keeps only exact shared samples and the build
 summary states "N of M samples kept" for each input; a lone `HV` label is

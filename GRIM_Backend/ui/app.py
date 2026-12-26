@@ -1636,7 +1636,7 @@ class GrimCutWindow(PlotWorkspaceMixin, DatasetOpsMixin, PlotOpsMixin, QMainWind
         chk_isar_square.setChecked(True)
         chk_isar_square.setToolTip(
             "Lock the image to equal cross-range / down-range scale and clip the "
-            "visible window to a square centerd on (0, 0). The square is sized to "
+            "visible window to a square centered on (0, 0). The square is sized to "
             "the smaller of the down-range / cross-range half-extents so the target "
             "fills the box and the geometry is undistorted. Off uses 'fill the axes' "
             "scaling, which packs more data on screen but stretches the geometry."

@@ -418,7 +418,7 @@ def _phase_center_record(convention, offset, time_convention):
         except ValueError:
             values = []
         if len(values) != 3 or not np.all(np.isfinite(values)):
-            raise ValueError("phase_center_offset_m must be three finite numbers in metres, not {!r}".format(offset))
+            raise ValueError("phase_center_offset_m must be three finite numbers in meters, not {!r}".format(offset))
         record["total_offset_m"] = values
     if time_convention:
         record["time_convention"] = time_convention

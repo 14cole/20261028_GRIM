@@ -69,7 +69,7 @@ def _kernel(offset):
 
 
 class _FourierAxis:
-    """One uniform, origin-centred image axis of a nonuniform Fourier sum."""
+    """One uniform, origin-centered image axis of a nonuniform Fourier sum."""
 
     def __init__(self, axis):
         self.count = len(axis)
@@ -82,7 +82,7 @@ class _FourierAxis:
             _KERNEL_NODE_WEIGHTS * _KERNEL_WIDTH / 2 * _kernel(nodes))
 
     def stencil(self, wavenumber):
-        """Grid points and weights for samples at ``wavenumber`` radians per metre."""
+        """Grid points and weights for samples at ``wavenumber`` radians per meter."""
         position = wavenumber * self.spacing * self.size / (2 * np.pi)
         points = np.ceil(position - _KERNEL_WIDTH / 2).astype(np.int64)[:, None] + np.arange(_KERNEL_WIDTH)
         return points % self.size, _kernel(position[:, None] - points)
@@ -123,7 +123,7 @@ class PolarSum:
                       (values[:, :, None] * wy[:, None, :]).ravel())
 
     def image(self, workers=None):
-        """Transform the grid in place; the accumulator is empty afterwards."""
+        """Transform the grid in place; the accumulator is empty afterward."""
         grid, self.grid = self.grid.reshape(self.x.size, self.y.size), None
         half = self.x.transform(grid, 0, workers)
         del grid

@@ -375,7 +375,7 @@ class GridStorageMixin:
         """Choose one representation, retaining exceptional phase information."""
         power, phase = self._power, self._phase
         # The coverage scan is grid-sized; skip it when the quantity cannot
-        # normalise a raw pair at all.
+        # normalize a raw pair at all.
         pair = (
             self._complete_authoritative_raw_arrays()
             if self.linear_quantity() in {"sigma_2d", "sigma_3d"} else None
