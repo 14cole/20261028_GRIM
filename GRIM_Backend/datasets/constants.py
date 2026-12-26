@@ -31,6 +31,11 @@ COMING_FROM_DIRECTION_CONVENTION = (
 )
 
 
+# Added to the phase reference by Swap El/Az: the angles are no longer those of
+# the producer, so its text does not declare the body axes any more.
+SWAPPED_AXES_NOTE = "elevation and azimuth swapped"
+
+
 GRIM_GC_CONVENTION = "grim_gc_v1"
 
 

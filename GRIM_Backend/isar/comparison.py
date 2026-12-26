@@ -1,9 +1,12 @@
 """Comparison of compatible numerical ISAR artifacts on a physical grid."""
 from __future__ import annotations
 
+from types import SimpleNamespace
+
 import numpy as np
 
 from GRIM_Backend.datasets.cross_pol import basis_v_direction
+from GRIM_Backend.datasets.phase_conventions import mirrors_range, plot_phase_conventions
 
 
 def hydrate_band(band, manifest, index=0):
@@ -60,6 +63,8 @@ def comparison_issues(first_manifest, first_band, second_manifest, second_band):
     for key in ('phase_reference', 'amplitude_convention', 'complex_field_domain', 'phase_center_xyz_m'):
         if _declared(sa, key) != _declared(sb, key):
             issues.append(f'Different declared {key.replace("_", " ")}')
+    if _mirrored(sa) != _mirrored(sb):
+        issues.append('Different declared range phase laws; the target positions of one image are mirrored')
     bases = _polarization_bases(sa, sb)
     # Opposite V directions differ only in the sign of VH and HV, which no level shows.
     if all(bases) and bases[0] != bases[1] and not all(map(basis_v_direction, bases)):
@@ -72,6 +77,12 @@ def comparison_issues(first_manifest, first_band, second_manifest, second_band):
 
 def _declared(source, key):
     return source.get('metadata', {}).get(key, source.get('units', {}).get(key))
+
+
+def _mirrored(source):
+    """Whether the image shows its returns at negated range, as formation resolved the declarations."""
+    return mirrors_range(*plot_phase_conventions(
+        SimpleNamespace(units=source.get('units'), extra=source.get('metadata'))))
 
 
 def _polarization_bases(*sources):

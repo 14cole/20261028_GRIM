@@ -38,13 +38,21 @@ def _text(value):
     return " ".join(str(array.reshape(-1)[0]).split()) if array.size == 1 else ""
 
 
+def is_vehicle_reference(text):
+    """Whether a phase reference is an exact producer text that declares the body axes.
+
+    Phase Center adds "; moved by ..." and keeps the angle definition. Any other
+    addition, such as that of Swap El/Az, ends the declaration.
+    """
+    reference, *notes = (part.strip() for part in _text(text).split(";"))
+    return reference in _VEHICLE_PHASE_REFERENCES and all(note.startswith("moved by ") for note in notes)
+
+
 def _declares_vehicle_frame(dataset):
     references = [_text(container["phase_reference"])
                   for container in (dataset.units or {}, dataset.extra or {})
                   if container.get("phase_reference") is not None]
-    # Phase Center appends "; moved by ..." and keeps the angle definition.
-    if references and all(reference.split(";")[0].strip() in _VEHICLE_PHASE_REFERENCES
-                          for reference in references):
+    if references and all(map(is_vehicle_reference, references)):
         return True
     translation = (dataset.extra or {}).get("phase_center_translation_json")
     if translation is None:

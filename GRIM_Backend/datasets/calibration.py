@@ -596,6 +596,12 @@ class GridCalibrationMixin:
             f"delta_R={offset_m:.12g} m positive away from radar; "
             "exp(+j*omega*t), S(range)~exp(-j*2*k*R)"
         )
+        # The angles stay those of the DUT, and so do the body axes it declares.
+        # The phase center is now that of the exact reference.
+        body_axes = self._shared_phase_center_translation([self], keeps_reference=False)
+        if body_axes is not None:
+            extra["phase_center_translation_json"] = body_axes
+            self._forget_phase_center_offsets(extra)
         extra["amplitude_convention"] = (
             "stored complex field magnitude=sqrt(sigma_3d); calibrated by "
             "complex substitution"

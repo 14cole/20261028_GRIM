@@ -63,9 +63,12 @@ def _declare_basis(grid, basis, extra) -> tuple[dict, dict]:
 
 
 def with_polarization_basis(grid, basis):
-    """The same field in the V/H basis whose V points the other way."""
+    """The same field in the V/H basis whose V points the other way.
 
-    cross = _cross_pol_indices(grid)
+    A ratio of two fields stays as it is: the signs of both cancel in it.
+    """
+
+    cross = _cross_pol_indices(grid) if has_signed_cross_pol(grid) else []
     samples = grid._sample_kwargs()
     extra = grid._exact_transform_extra(preserve_all=True)
     for values in (
@@ -93,7 +96,7 @@ def with_polarization_basis(grid, basis):
     )
 
 
-def _has_signed_cross_pol(grid) -> bool:
+def has_signed_cross_pol(grid) -> bool:
     """Whether VH or HV shows the V direction: not in a ratio, where it cancels, nor without phase."""
     return (bool(cross_pol_labels(grid)) and grid.linear_quantity() != "power_ratio"
             and grid.phase_coverage() != "none")
@@ -111,7 +114,7 @@ def opposite_v_directions(grids, directions, *, side_by_side=False) -> tuple[int
 
     if "up" not in directions:
         return None, [], []
-    has_cross = [_has_signed_cross_pol(grid) for grid in grids]
+    has_cross = [has_signed_cross_pol(grid) for grid in grids]
     if sum(has_cross) < (1 if side_by_side else 2):
         return None, [], []
     first = next(index for index, value in enumerate(directions) if value)
@@ -140,7 +143,7 @@ def _source_basis(grid) -> str | None:
 
 def _sign_notes(grids, names, first, opposite, undeclared) -> list[str]:
     names = names or [f"input {index}" for index in range(1, len(grids) + 1)]
-    opposite = [index for index in opposite if _has_signed_cross_pol(grids[index])]
+    opposite = [index for index in opposite if has_signed_cross_pol(grids[index])]
     notes = []
     if opposite:
         several = len(opposite) > 1

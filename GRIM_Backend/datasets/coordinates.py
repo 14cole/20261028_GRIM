@@ -10,7 +10,7 @@ from GRIM_Backend.datasets.result_storage import (
     allocate_result, take_result,
 )
 
-from GRIM_Backend.datasets.cross_pol import cross_pol_labels, v_direction, with_polarization_basis
+from GRIM_Backend.datasets.cross_pol import has_signed_cross_pol, v_direction, with_polarization_basis
 from GRIM_Backend.datasets.operations import dataset_operation, operation_remark
 from GRIM_Backend.datasets.memory import _bounded_grid_selections
 
@@ -321,7 +321,7 @@ class GridCoordinatesMixin:
             )
 
         if v_direction(self) == "down":
-            if cross_pol_labels(self) and self.phase_coverage() != "none":
+            if has_signed_cross_pol(self):
                 operation_remark(cross_pol_sign=(
                     "the input declares V toward decreasing elevation; the sign of "
                     "its VH/HV was changed (VV and HH are unaffected)"))
