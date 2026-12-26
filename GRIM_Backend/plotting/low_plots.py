@@ -64,7 +64,7 @@ def fit_labels(figure, renderer) -> bool:
     before = [text.get_fontsize() for text in texts]
     rows, grow = lowest_height(figure) > 200, True
     if has_panels(figure):
-        # Panels move with the size of their titles. These could grow and shrink in turn for ever,
+        # Panels move with the size of their titles. These could grow and shrink in turn forever,
         # so they only grow in the first rounds after a new plot or size.
         shown, (last, rounds) = [*figure.bbox.size, *figure.axes], getattr(figure, "_grim_fits", (None, 0))
         figure._grim_fits = shown, rounds + 1 if shown == last else 1

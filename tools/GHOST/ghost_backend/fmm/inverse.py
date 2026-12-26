@@ -31,7 +31,7 @@ from ghost_backend.fmm import libraries
 from ghost_backend.fmm.expansions import hankel, scale_of
 from ghost_backend.fmm.passes import Program
 
-# The random combinations read this table round and round, so its length is a prime. With 2^18, a neighbor of
+# The random combinations read this table over and over, so its length is a prime. With 2^18, a neighbor of
 # 1,536 equations got the same combinations again after 512, and the rank came out far too small.
 RANDOM = 262139
 TOLERANCE = 1e-10           # of the interpolation

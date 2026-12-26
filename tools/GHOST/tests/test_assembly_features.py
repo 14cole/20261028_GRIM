@@ -939,7 +939,7 @@ class MirrorImages(BuildFiles):
                       [["frame", (-0.19, 0.1), (0.2, 0.1)]], [["frame", (0.199, 0.1), (0.0, 0.1), (-0.2, 0.1)]]):
             with self.subTest(lines=lines):
                 self.place([["p", 0.1, 0.0]], lines)
-                with self.assertRaisesRegex(ValueError, r"^The mirror image of frame would lie over .*untick"):
+                with self.assertRaisesRegex(ValueError, r"^The mirror image of frame would lie over .*uncheck"):
                     self.build(**self.MIRROR)
                 self.build(point_response_settings=self.MIRROR["point_response_settings"], shadow=False,
                            enabled_line_ids=())
@@ -969,7 +969,7 @@ class MirrorImages(BuildFiles):
         self.place([["a", 0.1, 0.1]], [["r", (0.1, 0.0), (0.1, 0.1)], ["l", (-0.101, 0.1), (-0.101, 0.0)]])
         _field, plan = self.build(line_response_settings=self.MIRROR["line_response_settings"])
         self.assertRegex([text for text in plan.validation_warnings if "twice" in text][0],
-                         r"^The mirror image of 2 lines of seam \(r, l\) lies less than 10 mm .*: untick Also")
+                         r"^The mirror image of 2 lines of seam \(r, l\) lies less than 10 mm .*: uncheck Also")
 
     def test_a_body_that_differs_on_the_other_side(self):
         write_stl(self.dir / "box.stl", self.mesh[:2])
@@ -1264,11 +1264,11 @@ class Corners(unittest.TestCase):
         across = np.cross(fold, bisector)
         half = np.radians(alpha) / 2.0
         normals = [np.sin(half) * bisector + sign * np.cos(half) * across for sign in (1, -1)]
-        centre = np.array([0.2, -0.1, 0.3])
-        ends = centre + np.outer([-0.5, 0.5], fold) * length * wavelength
+        center = np.array([0.2, -0.1, 0.3])
+        ends = center + np.outer([-0.5, 0.5], fold) * length * wavelength
         field = fields.corner_amplitude(ends, *normals, width * wavelength, look[None], 10.0, **options)
         peak = np.sqrt(2.0) * width * length * wavelength
-        return field, peak, np.exp(4j * np.pi / wavelength * centre[0])
+        return field, peak, np.exp(4j * np.pi / wavelength * center[0])
 
     def test_matches_certified_solves(self):
         for (alpha, width), looks in self.SOLVED.items():

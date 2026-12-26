@@ -147,7 +147,7 @@ class PoSolver(BuildFiles):
         self.assertEqual(page.mesh_size.text(), "0.4 \u00d7 1 \u00d7 0.2 in")
         self.assertIn("12 triangles", page.mesh_size.toolTip())
         self.assertFalse(page.mesh_hint.isVisible())
-        # A mesh may be drawn any way round: the tab does not say where its nose is.
+        # A mesh may be drawn any way around: the tab does not say where its nose is.
         self.assertEqual([text.get_text() for text in page.canvas.axes.texts if "\u00b0" in text.get_text()],
                          ["0\u00b0 (+X)", "90\u00b0 (+Y)", "180\u00b0", "270\u00b0"])
         self.assertEqual(page.settings()["units"], "inches")
@@ -646,10 +646,10 @@ class PoSolver(BuildFiles):
         self.assertEqual((sent[1]["mesh"], page.error.isVisible()), (str(self.dir / "long.stl"), False))
         page.runs.use_button.click()
         self.assertEqual(page.mesh.path(), str(self.dir / "long.stl"))
-        # One that cannot be read any more keeps its curve, and is not handed over either.
+        # One that cannot be read anymore keeps its curve, and is not handed over either.
         levels = shown()
         for change, said in ((lambda: path.write_text("no result"), "box_po.grim has changed. "),
-                             (path.unlink, "box_po.grim is not there any more.")):
+                             (path.unlink, "box_po.grim is not there anymore.")):
             change()
             page.error.hide()
             for button in (page.plotting_button, page.assembly_button):
@@ -1716,10 +1716,10 @@ class PoSolver(BuildFiles):
         enter_samples(page.axes["azimuths_deg"], "0:360:45")
         self.solve()
         bare, coated = runs.runs
-        # The one that was solved last is plotted alone. A tick brings back the one before.
+        # The one that was solved last is plotted alone. A check mark brings back the one before.
         self.assertEqual((runs.plotted(), {run for run, *_ in plot.curves()[0]}), ([coated], {coated}))
         runs.table.item(0, 0).setCheckState(Qt.CheckState.Checked)
-        # The list is drawn anew at each tick, and loading a module of the solver takes a moment.
+        # The list is drawn anew at each check mark, and loading a module of the solver takes a moment.
         with mock.patch("GRIM_Backend.po.runs.load_ghost_module") as loaded:
             for run in runs.runs:
                 runs.refresh(run)
@@ -1762,13 +1762,13 @@ class PoSolver(BuildFiles):
         page.show_in_plotting.connect(handed.append)
         page.plotting_button.click()            # those that the plot shows, and no others
         self.assertEqual(sorted(handed[0]["files"]), sorted(run.path for run in runs.runs[:2]))
-        # Without its tick a run leaves the plot, and the others keep their colors.
+        # Without its check mark a run leaves the plot, and the others keep their colors.
         runs.table.item(0, 0).setCheckState(Qt.CheckState.Unchecked)
         self.assertEqual(colors(), 2 * [RUN_COLORS[True][1]])
         for run in runs.plotted():
-            runs.tick(run, False)
+            runs.set_plotted(run, False)
         self.assertEqual((plot.curves()[0], page.plotting_button.isEnabled()), ([], False))
-        # The oldest tick makes room for the sixth run.
+        # The oldest check mark makes room for the sixth run.
         for number in range(6):
             (self.dir / f"copy{number}.grim").write_bytes(Path(bare.path).read_bytes())
         self.assertTrue(self.drop(*(self.dir / f"copy{number}.grim" for number in range(6))))
@@ -1794,7 +1794,7 @@ class PoSolver(BuildFiles):
         self.assertIn("bare metal", page.runs.current().about())
         # Whatever the files are called, the legend has their names.
         for run in runs.plotted():
-            runs.tick(run, False)
+            runs.set_plotted(run, False)
         for name in ("_first", "5$ and 6$", "\\$x$" if os.name == "posix" else "x$"):
             (self.dir / f"{name}.grim").write_bytes(Path(bare.path).read_bytes())
             page.open_result(str(self.dir / f"{name}.grim"))
@@ -1835,9 +1835,9 @@ class PoSolver(BuildFiles):
             for _run, name, samples, levels in found:
                 np.testing.assert_array_equal(samples, run.samples[along])
                 np.testing.assert_array_equal(levels, run.levels[name].ravel())
-        # One that is ticked by hand joins it, at the nearest elevation that was solved.
+        # One that is checked by hand joins it, at the nearest elevation that was solved.
         level, tilted, _side = runs.runs
-        runs.tick(level, alone=True)
+        runs.set_plotted(level, alone=True)
         runs.table.item(1, 0).setCheckState(Qt.CheckState.Checked)
         self.assertEqual((plot.at["elevations"][1].currentText(), plot.readout.text()),
                          ("15\u00b0", "box_po: not solved at this cut"))

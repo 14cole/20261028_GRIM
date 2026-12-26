@@ -74,7 +74,7 @@ class WingInMesh(shared.BuildFiles):
                     name, panel, wing=self.wing(**{**self.main, **changed}))
                 self.assertIn("Wing 'main' is already in the body mesh. Its own surface there "
                               "does not hide it.", said)
-                self.assertIn("counts twice: untick Use", said)
+                self.assertIn("counts twice: uncheck Use", said)
                 self.assertAlmostEqual(level(found), level(truth), delta=1.0)
         swept = self.wing(root=(0.2, 0.0, 0.0), tip=(0.6, -0.28, 0.0))
         self.assertAlmostEqual(

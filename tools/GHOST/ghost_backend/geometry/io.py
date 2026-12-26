@@ -763,13 +763,13 @@ def check_orientation_consistency(
        then set by the open walls) or when the parent's medium is unknown.
     3. Two open TYPE 2/3 chains meeting end-to-end or start-to-start at a
        degree-2 junction: their air sides disagree there (e.g. an
-       air|dielectric wall chained to an air|PEC wall the wrong way round).
+       air|dielectric wall chained to an air|PEC wall the wrong way around).
     4. A closed loop stitched head-to-tail from open TYPE 2/3 chains whose
        overall winding is inside-out for its nesting depth (consistent with
        each other, but all reversed together).
     5. A closed TYPE 2-5 chain (or stitched loop) that passes through one
        vertex twice. Its winding is judged from the whole chain's signed
-       area, so a figure-8 or bow-tie lobe drawn the other way round hides
+       area, so a figure-8 or bow-tie lobe drawn the other way around hides
        behind the larger lobe (or both cancel to zero area and nothing is
        checked); such a chain must be split into one segment per loop.
 

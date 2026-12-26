@@ -5960,7 +5960,7 @@ def solve_bor_partial_coating(points_interface, points_covered, bare_pieces,
         A[iH, sl_J2] = (-weight * ETA0) * _cross_block(X_d2, 'P', m, m_max, memo)
         # The covered conductor belongs to the same region as the weighted
         # interior interface equation. Weight its entire test row as well;
-        # otherwise the shared junction test leaves an uncancelled edge term.
+        # otherwise the shared junction test leaves an uncanceled edge term.
         A[sl_J2, sl_Jd] = -weight * _cross_block(X_2d, 'T', m, m_max, memo)
         A[sl_J2, sl_M] = (weight * ETA0) * _cross_block(X_2d, 'P', m, m_max, memo)
         A[sl_J2, sl_J2] = weight * s2_L.assemble_mode(m, m_max)

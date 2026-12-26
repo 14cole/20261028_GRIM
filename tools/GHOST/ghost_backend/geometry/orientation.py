@@ -32,7 +32,7 @@ def welded(triangles, extent):
 
 
 def same_corners(corner):
-    """A number for each set of three corners, and which way round a triangle takes them."""
+    """A number for each set of three corners, and which way around a triangle takes them."""
     low, count = np.sort(corner, axis=1), int(corner.max(initial=0)) + 1
     pair = np.unique(low[:, 0] * count + low[:, 1], return_inverse=True)[1].ravel()
     number = np.unique(pair * count + low[:, 2], return_inverse=True)[1].ravel()

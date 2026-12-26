@@ -10,7 +10,7 @@ at points (fasteners, antennas) and features along lines (gaps, seams).
 
 - **The parts list** holds the whole vehicle, one row per part: its color in the
   3-D view, how many are placed, its response file, and ✓ or ● when something is
-  still missing. Rest the pointer on ● to read what. Untick **Use** to leave a
+  still missing. Rest the pointer on ● to read what. Uncheck **Use** to leave a
   part out.
 - **Click a part**, in the list or in the 3-D view, to see only its settings below
   the list. **Remove** is there too. **More options** holds what most vehicles
@@ -186,7 +186,7 @@ Solved sections are kept while GRIM is open, so building again is quicker.
 
 ## Points and lines on both sides
 
-Place the points or lines of one side, then tick **Also on the other side** on the
+Place the points or lines of one side, then check **Also on the other side** on the
 part's page. Each gets its mirror image, x → −x, and the list and the 3-D view show
 both. The response is mirrored as well: a feature that opens forward and to the right
 opens forward and to the left on the other side.
@@ -203,7 +203,7 @@ holds the other side, nothing is added.
 - A feature less than 5 mm from the center line, but not on it, counts on each side.
   The build asks about it.
 - If the CSV holds both sides, but a mirror image misses its partner by up to 10 mm, both
-  count. The build asks about it. Untick **Also on the other side** if both sides are there.
+  count. The build asks about it. Uncheck **Also on the other side** if both sides are there.
 
 ## Point features
 
@@ -361,7 +361,7 @@ polarization at a time.
   nose, a side or the tail, or a range you type. A range may run through 0. The
   plot shades it.
 - **The table** has the whole vehicle first, then its parts from the highest average
-  to the lowest. Tick a part to draw it, in the color it has in the parts list.
+  to the lowest. Check a part to draw it, in the color it has in the parts list.
 - **If removed** says how many dB the vehicle's average changes when that part is
   left out, and is what a build without it would give. Parts add up as waves and can
   cancel each other, so a plus sign is possible: the vehicle returns more without

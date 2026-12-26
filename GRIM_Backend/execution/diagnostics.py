@@ -128,7 +128,7 @@ GRIM_STARTUP_FILES = (
     "ui/widgets.py",
 )
 
-# Backwards-compatible name retained for callers and tests that used the
+# Backward-compatible name retained for callers and tests that used the
 # original, smaller sentinel tuple.
 GRIM_SENTINELS = GRIM_STARTUP_FILES
 

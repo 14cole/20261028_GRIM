@@ -32,7 +32,7 @@ COMING_FROM_DIRECTION_CONVENTION = (
 
 
 # Added to the phase reference by Swap El/Az: the angles are no longer those of
-# the producer, so its text does not declare the body axes any more.
+# the producer, so its text does not declare the body axes anymore.
 SWAPPED_AXES_NOTE = "elevation and azimuth swapped"
 
 
