@@ -17,6 +17,7 @@ from typing import Callable, Iterable, Mapping, Sequence
 
 from .compute import MaterialTable, interp_complex
 from .io import read_material_table
+from .ui_controls import accept_as_copy
 
 
 PathLike = str | os.PathLike[str]
@@ -1314,7 +1315,7 @@ if QT_AVAILABLE:
         def dragEnterEvent(self, event) -> None:  # noqa: N802, ANN001
             urls = event.mimeData().urls() if event.mimeData().hasUrls() else []
             if any(url.isLocalFile() and Path(url.toLocalFile()).suffix.lower() == ".csv" for url in urls):
-                event.acceptProposedAction()
+                accept_as_copy(event)
             else:
                 event.ignore()
 
@@ -1326,7 +1327,7 @@ if QT_AVAILABLE:
             ]
             if paths:
                 self.add_requests(paths)
-                event.acceptProposedAction()
+                accept_as_copy(event)
             else:
                 event.ignore()
 
