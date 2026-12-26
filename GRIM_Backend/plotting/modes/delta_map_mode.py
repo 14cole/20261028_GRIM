@@ -75,7 +75,7 @@ class DeltaMap:
 
 def _matches(reference, dataset, axis, requested):
     """Match physical coordinates uniquely, without resampling or broadcasting."""
-    native = np.asarray(getattr(dataset, AXIS_ATTRIBUTES[axis]), dtype=float)
+    native, rows = common.matching_axis(reference, dataset, axis, requested)
     values = common.values_for_display(reference, dataset, axis, native)
     if values.ndim != 1 or not np.all(np.isfinite(values)):
         raise ValueError(f"{axis} coordinates must be finite and one-dimensional")
@@ -90,7 +90,7 @@ def _matches(reference, dataset, axis, requested):
     indices = order[lo[present]]
     if np.unique(indices).size != indices.size:
         raise ValueError(f"Multiple selected {axis} values match the same source sample")
-    return present, indices
+    return present, rows[indices]
 
 
 def prepare(datasets, *, reference, selections, polarization,

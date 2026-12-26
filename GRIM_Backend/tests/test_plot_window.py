@@ -1110,6 +1110,53 @@ class PhaseAnalysisClicks(WindowTestCase):
                     box = legend.get_texts()[0].get_window_extent()
                     self.assertIn(curve, self.press((box.x0 + box.x1) / 2, (box.y0 + box.y1) / 2))
 
+    def circles(self, x, y, half_width):
+        """Zoom to a place and return the outlines of the guide circles that are drawn, in pixels."""
+        ax, canvas = self.window.plot_figure.axes[0], self.window.plot_canvas
+        height = half_width * ax.bbox.height / ax.bbox.width
+        ax.set_xlim(x - half_width, x + half_width)
+        ax.set_ylim(y - height, y + height)
+        canvas.draw_idle()   # The next draw belongs to this test, not to a waiting one.
+        renderer, outlines = canvas.get_renderer(), []
+        draw_path = type(renderer).draw_path
+
+        def record(renderer, gc, path, transform, face=None):
+            outline = transform.transform_path(path)
+            if gc.get_dashes()[1] is not None and len(outline.vertices) > 20:   # not the legend
+                outlines.append(outline.to_polygons(closed_only=False)[0])
+                if np.ptp(outlines[-1]) > 1e5:
+                    return   # Matplotlib would place millions of dots.
+            draw_path(renderer, gc, path, transform, face)
+        with patch.object(type(renderer), "draw_path", record):
+            self.window.plot_figure.draw(renderer)
+        return outlines
+
+    def test_guide_circles_are_drawn_only_as_far_as_the_plot_reaches(self):
+        views = self.window.inline_analysis.phase_view
+        for index in [index for index in range(views.count()) if views.itemText(index).startswith("I/Q")]:
+            view = views.itemText(index)
+            views.setCurrentIndex(index)
+            self.settle()
+            ax = self.window.plot_figure.axes[0]
+            radius = max(circle.get_radius() for circle in ax.patches)
+            direction = np.array([np.cos(0.7), np.sin(0.7)])
+            for zoom in (1e3, 1e6, 1e9):
+                with self.subTest(view, zoom=zoom):
+                    half_width = radius / zoom
+                    self.assertEqual(self.circles(0.0, 0.0, half_width), [])
+                    outline, = self.circles(*(radius / 2.0 * direction), half_width)
+                    # The circle passes through the middle of the plot. All points have its radius.
+                    offset = outline - ax.bbox.get_points().mean(axis=0)
+                    pixels = radius / 2.0 * ax.bbox.width / (2.0 * half_width)
+                    distance = offset @ direction + np.sum(offset ** 2, axis=1) / (2.0 * pixels)
+                    self.assertLess(np.max(np.abs(distance)), 0.01)
+                    along = offset @ [-direction[1], direction[0]]
+                    reach = np.hypot(*ax.bbox.size) / 2.0
+                    self.assertLess(along.min(), -reach)
+                    self.assertGreater(along.max(), reach)
+                    self.assertLess(np.ptp(along), 3.0 * reach)
+            self.assertEqual(len(self.circles(0.0, 0.0, 1.5 * radius)), 2)
+
 
 class Messages(WindowTestCase):
     """The status line names the sector a crop kept and a 0/360 repeat that differs."""

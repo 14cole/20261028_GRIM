@@ -52,7 +52,7 @@ from GRIM_Backend.datasets.constants import C0
 from GRIM_Backend.datasets.grid import RcsGrid
 from GRIM_Backend.datasets.cross_pol import cross_pol_sign_notes, left_out_channels
 from GRIM_Backend.datasets.operations import operation_notes, operation_recorded_here
-from GRIM_Backend.datasets.periodic_azimuth import azimuth_period, in_interval
+from GRIM_Backend.datasets.periodic_azimuth import azimuth_period, in_interval, numbered_like
 from GRIM_Backend.datasets.coordinates import wedge_to_conic_geometry_deg
 from GRIM_Backend.io.loaders import (
     SUPPORTED_EXTENSIONS,
@@ -1897,13 +1897,21 @@ class DatasetOpsMixin:
             source = np.asarray(wanted, dtype=float) * old_scale
             target = np.asarray(available, dtype=float) * new_scale
             tolerance = 1.0e-6  # degrees or GHz, independent of storage units
+            stored = target
+            if axis == "azimuth":  # a selected 350 is a stored -10
+                target = numbered_like(stored, source, wanted=source)
             if axis in previous["ranges"]:
                 lower, upper = float(np.min(source)), float(np.max(source))
                 matched = np.flatnonzero(
                     (target >= lower - tolerance) & (target <= upper + tolerance)
                 ).tolist()
-                complete = bool(target.size and target.min() <= lower + tolerance
-                                and target.max() >= upper - tolerance)
+                if axis == "azimuth" and stored.size and np.ptp(stored) <= 360. + tolerance:
+                    first, last, step = stored.min(), stored.max(), np.max(np.diff(np.sort(stored)), initial=0.)
+                    complete = bool(last - first + step >= 360. - tolerance
+                                    or np.all(in_interval(source, first, last)))
+                else:
+                    complete = bool(target.size and target.min() <= lower + tolerance
+                                    and target.max() >= upper - tolerance)
             else:
                 matched = []
                 complete = True

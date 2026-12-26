@@ -63,7 +63,7 @@ def render(self) -> None:
             omitted += candidates
             continue
         for candidate_index, (x_values, display, label, trace_key) in enumerate(_series(
-            self, reference, dataset, name, selection, polarization
+            self, reference, dataset, name, selection, az_values
         )):
             if not np.any(np.isfinite(display) | ((bands is not None) & np.isneginf(display))):
                 continue

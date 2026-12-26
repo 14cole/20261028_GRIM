@@ -29,6 +29,8 @@ from GRIM_Backend.datasets.result_storage import (
 from GRIM_Backend.datasets.storage import raw_coverage_scope
 from GRIM_Backend.datasets.phase_conventions import (
     RANGE_PHASE_METADATA_KEYS as _ISAR_RANGE_PHASE_METADATA_KEYS,
+    mirrored_range_note,
+    mirrors_range,
     plot_phase_conventions,
     metadata_is_unspecified,
 )
@@ -1011,10 +1013,9 @@ def _isar_preflight_error(
         notes.append(f"phase reference {phase_reference!r} is not a verified fixed "
             "phase center; formation proceeds without additional compensation")
 
-    if range_phase_sign == 1 and declared_time_key != "-jwt" and not (bool(flip_x) and bool(flip_y)):
-        notes.append("dataset explicitly declares S~exp(+j*2*k*R), while the default ISAR "
-            "axes assume S~exp(-j*2*k*R); target positions may be mirrored. "
-            "The selected Flip X and Flip Y settings are preserved")
+    if mirrors_range(declared_time_key, range_phase_sign) and not (bool(flip_x) and bool(flip_y)):
+        notes.append(mirrored_range_note(
+            declared_time_key, range_phase_sign, "ISAR axes assume", "Flip X and Flip Y settings are"))
 
     missing = []
     if elevation_convention != _GRIM_ELEVATION:

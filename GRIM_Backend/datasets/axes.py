@@ -17,7 +17,7 @@ from GRIM_Backend.datasets.operations import dataset_operation, operation_effect
 from GRIM_Backend.datasets.memory import _bounded_grid_selections
 from GRIM_Backend.datasets.parallel_blocks import map_tiles, scaled_cells
 from GRIM_Backend.datasets.periodic_azimuth import (
-    azimuth_period, in_interval, interval_order, interval_width, range_text, repeated_directions,
+    FilledLooks, azimuth_period, in_interval, interval_order, interval_width, range_text, repeated_directions,
     same_direction, separation, tolerance,
 )
 
@@ -547,7 +547,7 @@ class GridAxesMixin:
                 self.frequencies, other.frequencies, tol=f_tol
             )
             pol_new, pol_idx = _match_axis(self.polarizations, other.polarizations, tol=0.0)
-            selection = np.ix_(az_idx, el_idx, f_idx, pol_idx)
+            looks = FilledLooks(self, az_idx, (el_idx, f_idx, pol_idx))
             source_axes = (
                 np.asarray(self.azimuths)[az_idx],
                 np.asarray(self.elevations)[el_idx],
@@ -574,10 +574,10 @@ class GridAxesMixin:
                 el_new,
                 f_new,
                 pol_new,
-                **self._sample_kwargs(selection),
+                **looks.samples(self._sample_kwargs),
                 rcs_domain="power_phase",
                 extra=self._exact_transform_extra(
-                    lambda value: select_result(value, selection),
+                    looks.select,
                     coordinate_change=("align-intersect-relabel" if relabeled else None),
                     line_expansion_looks=(az_new, el_new) if (
                         same_looks and np.array_equal(source_axes[1], el_new)
@@ -601,6 +601,14 @@ class GridAxesMixin:
         self._check_axis_sorted(other.frequencies, "frequency")
 
 
+        rows, *others = (np.arange(size) for size in self.shape)
+        looks = FilledLooks(self, rows, others, fill_all=True)
+        if looks.patches and not len(repeated_directions(other.azimuths, azimuth_period(self))[0]):
+            return self._new_grid(
+                self.azimuths, self.elevations, self.frequencies, self.polarizations,
+                **looks.samples(self._sample_kwargs), rcs_domain="power_phase",
+                extra=self._exact_transform_extra(looks.select), _adopt_clean_arrays=True,
+            ).align_to(other, mode=mode)
         azimuths, needs_closing = self._azimuths_as_numbered_here(other.azimuths)
         if needs_closing:
             return self._closed_sweep().align_to(other, mode=mode)
@@ -1580,6 +1588,7 @@ class GridAxesMixin:
         elevation_unit = self._supported_unit("elevation", _ANGLE_UNITS, "deg")
         swapped_units["azimuth"] = elevation_unit
         swapped_units["elevation"] = azimuth_unit
+        self._note_swapped_axes(swapped_units)
         return self._new_grid(
             np.array(self.elevations, copy=True),
             np.array(self.azimuths, copy=True),

@@ -3,7 +3,7 @@ from dataclasses import dataclass, replace
 import numpy as np
 
 from GRIM_Backend.plotting.engineering_tools import dataset_cut
-from GRIM_Backend.plotting.modes.common import axis_unit, convert_axis_values
+from GRIM_Backend.plotting.modes.common import axis_unit, convert_axis_values, numbered_axis
 
 
 @dataclass(frozen=True)
@@ -33,7 +33,7 @@ class CutRequest:
                 value = self.source.get_axis(key)[fixed[key + '_index']]
                 converted = float(convert_axis_values([value], key, axis_unit(self.source, key),
                                                        axis_unit(self.dataset, key))[0])
-                values = np.asarray(self.dataset.get_axis(key), dtype=float)
+                values = numbered_axis(self.source, self.dataset, key, [value])
                 valid = np.flatnonzero(np.isfinite(values))
                 if not np.isfinite(converted) or not len(valid):
                     raise ValueError(f'Reference comparison requires a finite {key} coordinate.')

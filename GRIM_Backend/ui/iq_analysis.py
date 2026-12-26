@@ -9,7 +9,9 @@ from matplotlib import colormaps
 from matplotlib.collections import LineCollection
 from matplotlib.colors import Normalize
 from matplotlib.cm import ScalarMappable
-from matplotlib.patches import Circle
+from matplotlib.patches import Circle, PathPatch
+from matplotlib.path import Path
+from matplotlib.transforms import IdentityTransform
 from PySide6.QtCore import Qt, Signal
 from PySide6.QtWidgets import (
     QCheckBox, QComboBox, QDoubleSpinBox, QGridLayout, QHBoxLayout, QLabel,
@@ -26,6 +28,37 @@ from GRIM_Backend.plotting.iq_tools import (
 class _NumberSpin(QDoubleSpinBox):
     def textFromValue(self, value):
         return f"{value:.10g}"
+
+
+class _GuideCircle(Circle):
+    """A dotted circle that draws only its part in the plot once it is much larger than the plot.
+
+    Matplotlib places every dot of the whole circle. After a strong zoom that takes minutes.
+    """
+
+    def draw(self, renderer):
+        if not self.get_visible():
+            return
+        corners = self.axes.bbox.get_points()
+        center, right, top = self.get_transform().transform(((0., 0.), (1., 0.), (0., 1.)))
+        radii, plot = np.array((right[0] - center[0], top[1] - center[1])), corners.mean(axis=0)
+        # The middle and the half diagonal of the plot, in radii of the circle.
+        middle, reach = (plot - center) / radii, np.hypot(*((corners[1] - corners[0]) / 2. / radii))
+        distance = np.hypot(*middle)
+        if not reach < .3:
+            super().draw(renderer)
+        elif abs(distance - 1.) <= reach:
+            outward = middle / distance
+            angle = np.linspace(-1.1 * reach, 1.1 * reach, 201)[:, None]
+            # Relative to the middle of the plot, because the full coordinates have too few digits.
+            points = (outward * (1. - distance - 2. * np.sin(angle / 2.) ** 2)
+                      + np.array((-outward[1], outward[0])) * np.sin(angle))
+            arc = PathPatch(Path(points * radii + plot))
+            arc.update_from(self)
+            arc.set_transform(IdentityTransform())
+            arc.set_figure(self.get_figure())
+            arc.draw(renderer)
+        self.stale = False
 
 
 class IQControls(QWidget):
@@ -421,8 +454,8 @@ class IQController:
         text_color = text_color() if callable(text_color) else "0.55"
         if not self._guide_artists:
             for fraction in (.5, 1.):
-                circle = Circle((0., 0.), radius * fraction, fill=False,
-                                edgecolor="0.55", alpha=.22, linestyle=":", linewidth=.7)
+                circle = _GuideCircle((0., 0.), radius * fraction, fill=False,
+                                      edgecolor="0.55", alpha=.22, linestyle=":", linewidth=.7)
                 ax.add_patch(circle); self._guide_artists.append(circle)
             self._guide_artists.extend((
                 ax.axhline(0, color="0.5", alpha=.35, linewidth=.7, label="_phase_guide"),

@@ -5,7 +5,9 @@ import warnings
 import numpy as np
 
 from GRIM_Backend.datasets.periodic_azimuth import azimuth_period, count_once, distinct_directions
-from GRIM_Backend.datasets.reduction_workspace import _vectorized_nan_rank, nan_free_median
+from GRIM_Backend.datasets.reduction_workspace import (
+    _vectorized_nan_rank, nan_free_median, nearest_rank, percentile_reducer,
+)
 
 from .modes import common
 
@@ -71,8 +73,8 @@ def reduce_power(power, config):
         elif mode == "median":
             value = _vectorized_nan_rank(clean, (0,), nan_free_median, ())[0]
         else:
-            method = "linear" if config.get("interpolate", False) else "inverted_cdf"
-            value = _vectorized_nan_rank(clean, (0,), np.percentile, (config["percentile"],), {"method": method})[0]
+            reducer = percentile_reducer(config.get("interpolate", False))
+            value = _vectorized_nan_rank(clean, (0,), reducer, (config["percentile"],))[0]
     return value, np.sum(valid, axis=0)
 
 
@@ -98,7 +100,7 @@ def reduce_phase(field, config):
     else:
         order = np.argsort(np.where(valid, power, np.inf), axis=0, kind="stable")
         q = 100. if mode == "max" else config["percentile"]
-        rank = np.clip((np.ceil(q / 100. * count) - 1).astype(int), 0, len(field) - 1)
+        rank = np.minimum(nearest_rank(q, count), len(field) - 1)
         chosen = np.take_along_axis(order, rank[None, :], axis=0)[0]
         result = np.take_along_axis(angles, chosen[None, :], axis=0)[0]
         result = np.where(count > 0, result, np.nan)
@@ -116,8 +118,11 @@ def display_values(dataset, values, *, phase, scale, frequency, preserve_zeros=F
     return dataset.linear_to_default_db(np.where((values > 0.) | (preserve_zeros & (values == 0.)), values, np.nan), frequency_value=frequency, eps=0.)
 
 
-def iter_series(name, dataset, reference, selection, *, sweep_axis, config=None, phase=False, scale="dbsm", preserve_zeros=False, cancel=None):
-    """Yield x, y, informative label and semantic identity for each cut."""
+def iter_series(name, dataset, reference, selection, *, sweep_axis, config=None, phase=False, scale="dbsm", preserve_zeros=False, azimuths=None, cancel=None):
+    """Yield x, y, informative label and semantic identity for each cut.
+
+    ``azimuths`` holds the values selected on the reference; labels use its numbers.
+    """
     config = options(config)
     az_idx, el_idx, fr_idx, pol_idx = selection
     pol_idx = int(np.asarray(pol_idx).ravel()[0])
@@ -127,7 +132,7 @@ def iter_series(name, dataset, reference, selection, *, sweep_axis, config=None,
     native_sweep = np.asarray(getattr(dataset, "frequencies" if sweep_axis == "frequency" else "elevations"))[sweep_idx]
     x = common.values_for_display(reference, dataset, sweep_axis, native_sweep)
     az_native = np.asarray(dataset.azimuths)[az_idx]
-    az_display = common.values_for_display(reference, dataset, "azimuth", az_native)
+    az_display = common.selected_axis_values(reference, dataset, "azimuth", az_idx, azimuths)
     az_name, az_unit = common.angular_axis_name(reference, "azimuth"), common.axis_unit(reference, "azimuth")
     individual = config["mode"] == "individual"
     period = azimuth_period(dataset)

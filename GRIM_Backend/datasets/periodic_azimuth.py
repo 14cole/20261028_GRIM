@@ -18,6 +18,8 @@ from __future__ import annotations
 
 import numpy as np
 
+from .result_storage import select_result
+
 
 def azimuth_period(dataset) -> float:
     """One turn in the dataset's own azimuth unit."""
@@ -145,6 +147,63 @@ def same_direction(stored, wanted, period=360., *, tol=None):
     return found
 
 
+def numbered_like(stored, reference, period=360., *, wanted=None, empty=None):
+    """``stored`` azimuths with the numbers that ``reference`` has for their directions.
+
+    Beside 0 to 355, a stored -10 is 350, and 6.283185 rad is 360 degrees. A
+    direction that the reference does not reach keeps its number. Of two samples in one direction, the one stored
+    first gets the number and the other one lies outside the reference, unless
+    that has two numbers for the direction as well. ``empty(position)`` may say
+    that a sample has no data: then its repeat stands for the direction.
+
+    A closed reference has two numbers for its seam, such as 0 and 360. A single
+    sample there gets the one that is among the ``wanted`` azimuths.
+    """
+    stored, reference = np.asarray(stored, float), np.asarray(reference, float)
+    tol = tolerance(period)
+    if (not len(stored) or not len(reference) or not np.isfinite(stored).all() or not np.isfinite(reference).all()
+            or np.any(np.diff(np.sort(stored)) <= 2 * tol)):  # neighbors would pass for one direction
+        return stored
+    low, high = reference.min(), reference.max()
+    own = (stored >= low - tol) & (stored <= high + tol)
+    numbers = np.where(own, stored, stored + period * np.ceil((low - tol - stored) / period))
+    inside = np.flatnonzero(numbers <= high + tol)
+    numbers[numbers > high + tol] = stored[numbers > high + tol]
+    nearest = _nearest(reference, numbers[inside])
+    close = np.abs(nearest - numbers[inside]) <= tol
+    numbers[inside[close]] = nearest[close]  # the reference's own number, without rounding
+    if not own[inside].all():
+        one_turn = np.ptp(stored) <= period + tol
+        order = inside[np.argsort(numbers[inside], kind='stable')]
+        starts = np.flatnonzero(np.r_[True, np.diff(numbers[order]) > tol])
+        # A longer sweep keeps the look that has the number already.
+        rank = order if one_turn else order + len(stored) * ~own[order]
+        first = np.repeat(np.minimum.reduceat(rank, starts) % len(stored), np.diff(np.r_[starts, len(order)]))
+        for repeat, kept in zip(order[order != first], first[order != first]):
+            if not one_turn:
+                numbers[repeat] = stored[repeat]
+                continue
+            if empty is not None and empty(kept) and not empty(repeat):
+                repeat, kept = kept, repeat
+                numbers[kept] = numbers[repeat]
+            numbers[repeat] = numbers[kept] + period
+    if wanted is not None and abs(high - low - period) <= tol:
+        for number, other in ((low, high), (high, low)):
+            at = np.flatnonzero(np.abs(numbers - number) <= tol)
+            if (len(at) == 1 and not np.any(np.abs(numbers - other) <= tol)
+                    and np.any(np.abs(np.asarray(wanted) - other) <= tol)
+                    and not np.any(np.abs(np.asarray(wanted) - number) <= tol)):
+                numbers[at] = other
+    return numbers
+
+
+def _nearest(values, wanted):
+    ordered = np.sort(values)
+    after = np.clip(np.searchsorted(ordered, wanted), 1, max(1, len(ordered) - 1))
+    below, above = ordered[np.minimum(after - 1, len(ordered) - 1)], ordered[np.minimum(after, len(ordered) - 1)]
+    return np.where(np.abs(above - wanted) < np.abs(below - wanted), above, below)
+
+
 def common_directions(axes, period=360., *, tol=None):
     """``(azimuths, rows)``: the directions that all sweeps have, and where each sweep stores them.
 
@@ -220,6 +279,51 @@ def count_once(samples, azimuths, period=360., *, valid=None):
     for repeat, first in zip(repeats, firsts):
         samples[repeat] = np.where(valid(samples[first]), np.nan, samples[repeat])
     return samples
+
+
+class FilledLooks:
+    """Reads chosen looks of a sweep, with the gaps of a first look filled from its repeat.
+
+    ``rows`` are the azimuths to read and ``others`` the indices of the other
+    axes. A repeat that is read as well keeps its cells to itself, unless
+    ``fill_all`` is set.
+    """
+
+    def __init__(self, dataset, rows, others, *, fill_all=False):
+        self.dataset, self.patches = dataset, []
+        self.selection = np.ix_(rows, *others)
+        try:
+            repeats, firsts = repeated_directions(dataset.azimuths, azimuth_period(dataset))
+        except ValueError:
+            return  # unknown angular unit: no period to compare with
+        for repeat, first in zip(repeats, firsts):
+            places = np.flatnonzero(np.asarray(rows) == first)
+            if len(places) and (fill_all or repeat not in rows):
+                looks = [np.ix_([look], *others) for look in (first, repeat)]
+                gaps, filled = (missing_cells(dataset._sample_kwargs(look)) for look in looks)
+                use = gaps & ~filled
+                if use.any():
+                    self.patches.extend((place, looks[1], use) for place in places)
+
+    def samples(self, read):
+        """``read(selection)``, a dictionary of new sample arrays, for these looks."""
+        result = read(self.selection)
+        for place, look, use in self.patches:
+            for key, value in read(look).items():
+                if key in result and getattr(value, "ndim", 0) == 4:
+                    result[key][place:place + 1][use] = value[use]
+        return result
+
+    def select(self, values):
+        """The same looks of another array that is shaped like the samples."""
+        return self.samples(lambda selection: {"values": select_result(values, selection)})["values"]
+
+
+def missing_cells(samples):
+    """Mask of the cells without data in a dictionary of sample arrays."""
+    if "rcs" in samples:
+        return np.isnan(samples["rcs"].real) & np.isnan(samples["rcs"].imag)
+    return ~np.isfinite(samples["rcs_power"])
 
 
 def repeat_note(dataset, azimuths=slice(None), elevations=slice(None), frequencies=slice(None),
