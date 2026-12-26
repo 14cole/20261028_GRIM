@@ -37,7 +37,7 @@ try:
         response_comparison, skin_view, tree,
     )
     from GRIM_Backend.assembly.gap_page import GapDialog
-    from GRIM_Backend.assembly.gaps import lay_on_skin, response_traits, sort_pair
+    from GRIM_Backend.assembly.gaps import lay_door, lay_on_skin, response_traits, sort_pair
     from GRIM_Backend.assembly.headless import run_recipe
     from GRIM_Backend.assembly.model import (
         FEATURE_RECIPE_VERSION, FeatureAssemblyFormModel, SURFACE_MESH_SUFFIXES,
@@ -1322,7 +1322,7 @@ class PanelGuidance(BuildFiles):
             for name, entry in entries or {}:
                 field = getattr(dialog, name)
                 field.setChecked(entry) if name == "mirror" else field.setCurrentIndex(
-                    field.findText(entry)) if name == "faces" else field.setText(entry)
+                    field.findText(entry)) if name in ("faces", "course") else field.setText(entry)
             if entries is not None:
                 dialog.accept()
                 if dialog.isVisible():
@@ -1385,17 +1385,191 @@ class PanelGuidance(BuildFiles):
         self.assertEqual(self.line_rows(), {"door_gap": [([0.2, -0.2, 0.05], [0.2, 0.3, 0.05], [1, 0, 0])]})
         self.assertEqual(panel.status_label.text(), "Moved Door gap.")
 
-    def test_a_dropped_difference_is_not_taken_for_the_body(self):
+    def inlet(self, name="inlet_minus_clean.grim"):
+        """What a part adds to tube.grim: notched.grim less it, subtracted in Plotting."""
+        with_part, without_it = (RcsGrid.load(self.dir / name) for name in ("notched.grim", "tube.grim"))
+        with_part.coherent_subtract(without_it).save(self.dir / name)
+        return self.dir / name
+
+    def test_a_part_comes_from_one_subtracted_response(self):
+        """Such as an inlet: dropped, there is nothing to place and nothing to answer."""
+        panel = self.panel
+        self.workspace.resize(1200, 800)
+        self.workspace.show()
+        self.round_bodies()
+        self.assertEqual(response_traits(self.inlet()), {"3-D", "difference", "vehicle axes"})
+        self.drop("inlet_minus_clean.grim", "tube.grim")
+        part = "piece", "Inlet minus clean"
+        self.assertEqual(self.parts(), {("body", ""): ("1", "tube.grim", None, ""),
+                                        part: ("in place", "inlet_minus_clean.grim", 2, "")})
+        self.assertEqual((panel._selected_part, self.next_step), (part, "Ready to build."))
+        self.assertEqual(panel.status_label.text(), "Added Inlet minus clean. There is nothing to place.")
+        self.drop("inlet_minus_clean.grim")
+        self.assertEqual(len(self.parts()), 2)
+        panel.piece_page.name_edit.setText("Inlet")
+        panel.piece_page.name_edit.editingFinished.emit()
+        self.wait()
+        part = "piece", "Inlet"
+        self.assertEqual(panel._selected_part, part)
+        panel.build_button.click()
+        self.wait()
+        self.assertIn("Done", self.next_step)
+        output, wanted = panel.model.values.output_grim, amplitude(load(self.dir / "notched.grim"))
+        np.testing.assert_allclose(amplitude(load(output)), wanted, atol=1e-6)
+        listed = [self.results.table.item(row, column) for row in range(self.results.table.rowCount())
+                  for column in range(self.results.table.columnCount())]
+        self.assertIn("Inlet", [item.text() for item in listed if item])
+        # Saved and opened again, and built without the window.
+        saved = write_feature_assembly_recipe(
+            panel.model.values, self.dir / "whole.assembly.json", name="study", variant="a")
+        self.set_checked("Inlet", Qt.Unchecked)
+        self.assertEqual((self.parts()[part][2], panel.model.active_pieces()), (0, []))
+        panel._remove_selected_part()
+        self.wait()
+        self.assertEqual(list(self.parts()), [("body", "")])
+        with mock.patch.object(panel, "_confirm_dirty_recipe", return_value=True):
+            self.drop(saved.name)
+        self.assertEqual(self.parts()[part], ("in place", "inlet_minus_clean.grim", 2, ""))
+        Path(output).unlink()
+        with contextlib.redirect_stdout(io.StringIO()):
+            run_recipe(str(saved))
+        np.testing.assert_allclose(amplitude(load(output)), wanted, atol=1e-6)
+
+    def test_a_part_that_does_not_fit_the_body_says_what_is_missing(self):
         panel = self.panel
         self.round_bodies()
-        with_gap, without_gap = (RcsGrid.load(self.dir / name) for name in ("notched.grim", "tube.grim"))
-        with_gap.coherent_subtract(without_gap).save(self.dir / "ring_only.grim")
-        self.assertEqual(response_traits(self.dir / "ring_only.grim"), {"3-D", "difference"})
-        for answer, body in ((QMessageBox.StandardButton.No, "Choose file\u2026"), (QMessageBox.StandardButton.Yes, "ring_only.grim")):
-            with mock.patch.object(QMessageBox, "question", return_value=answer) as asked:
-                self.drop("ring_only.grim")
-            self.assertRegex(asked.call_args.args[2], "Gap or seam.*Use this file as the body")
-            self.assertEqual(self.parts()["body", ""][1], body)
+        self.inlet()
+        self.pick(panel.base_picker, self.body("body.grim", np.arange(0.0, 360.0, 15.0)))
+        self.drop("inlet_minus_clean.grim")
+        part = "piece", "Inlet minus clean"
+        missing = "does not hold 12 of the body's azimuths, such as 15 deg. Solve it at the body's"
+        self.assertIn(missing, self.parts()[part][3])
+        self.assertIn(missing, panel.piece_page.info.text())
+        self.assertRegex(self.next_step, "1 thing left")
+        azimuths = panel.study_fields["study_azimuths_deg"]
+        azimuths.setText("0:30:330")
+        azimuths.editingFinished.emit()
+        self.wait()
+        self.assertEqual((self.parts()[part][3], self.next_step), ("", "Ready to build."))
+        # Without its file it says so, and a 2-D response is no such part.
+        self.pick(panel.piece_page.picker, self.dir / "seam.grim")
+        self.assertIn("2-D", self.parts()[part][3])
+        self.pick(panel.piece_page.picker, "")
+        self.assertIn("choose the response of Inlet minus clean", self.parts()[part][3])
+
+    def test_a_response_that_may_be_the_body_or_a_part(self):
+        panel = self.panel
+        self.workspace.resize(1200, 800)
+        self.workspace.show()
+        self.round_bodies()
+        self.inlet()
+        shutil.copy(self.dir / "notched.grim", self.dir / "other.grim")
+        body = lambda: self.parts()["body", ""][1]
+        at_once = lambda: True
+        self.pick(panel.base_picker, self.dir / "tube.grim")
+        # The file does not say that it is a difference.
+        for answer, parts, now in (("Cancel", 0, "tube.grim"), ("Add as a part", 1, "tube.grim"),
+                                   ("Replace the body", 1, "notched.grim")):
+            with self.subTest(answer), self.answering(answer, at_once) as asked:
+                self.drop("notched.grim" if parts == 1 and now != "tube.grim" else "other.grim")
+                self.assertEqual(len(asked), 1)
+                self.assertRegex(asked[0], "Is .*.grim the whole body, or only what a part adds")
+                self.assertEqual((len(self.parts()) - 1, body()), (parts, now))
+        # A difference is asked about only where it is given as the body.
+        for answer, parts, now in (("Cancel", 1, "notched.grim"), ("Add as a part", 2, "notched.grim")):
+            with self.subTest(answer), self.answering(answer, at_once) as asked:
+                self.drop("inlet_minus_clean.grim", on=("body", ""))
+                self.assertRegex(asked[0], "one response less another, so it may hold only what a part adds")
+                self.assertEqual((len(self.parts()) - 1, body()), (parts, now))
+        # A new response of the same name takes the place of the old one.
+        (self.dir / "new").mkdir()
+        shutil.copy(self.dir / "inlet_minus_clean.grim", self.dir / "new")
+        self.drop("new/inlet_minus_clean.grim")
+        self.assertEqual(len(self.parts()), 3)
+        self.assertEqual(panel.model.values.pieces[-1]["response"], str(self.dir / "new" / "inlet_minus_clean.grim"))
+        self.assertIn("is the response of Inlet minus clean now, in place of", panel.status_label.text())
+
+    def test_a_door_is_one_part(self):
+        """From one subtracted gap and two corners: the same as its four edges one by one."""
+        panel = self.panel
+        self.body_and_mesh()
+        self.units(panel.coordinate_units)
+        door = ("course", "Around a door or panel")
+        corners = ("start_edit", "-0.05, -0.2, 0.1"), ("end_edit", "0.1, 0.25, 0.1004")
+        with self.gap_dialog((door, corners[0]), (door, *corners)) as said:
+            self.drop("seam.grim")
+            self.drop("seam.grim")
+        self.assertEqual(said, [("seam.grim", ""), "Enter the opposite corner: x, y and z.", ("seam.grim", "")])
+        self.assertEqual(self.parts()["line", "Door"], ("4 edges", "seam.grim", 2, ""))
+        self.assertEqual(panel.status_label.text(), "Added Door.")
+        rows, up = self.line_rows(), [0, 0, 1]
+        at = [[-0.05, -0.2, 0.1], [-0.05, 0.25, 0.1], [0.1, 0.25, 0.1], [0.1, -0.2, 0.1]]
+        edges = [[(at[number], at[(number + 1) % 4], up)] for number in range(4)]
+        self.assertEqual(list(rows.values()), edges)
+        panel.build_button.click()
+        self.wait()
+        built = amplitude(load(panel.model.values.output_grim))
+        write_lines(self.dir / "lines.csv", [
+            [f"edge{number}", "seam", 1, *start, *end, *up, *up] for number, ((start, end, _up),) in enumerate(edges)])
+        plan = self.plan(self.dir / "body.grim", "by_hand.grim")
+        workflow.execute_feature_assembly(plan)
+        np.testing.assert_allclose(built, amplitude(load(plan.output_path)), atol=1e-6)
+        # Move asks for the two corners again. The other side and Use are those of the whole door.
+        controls = panel.vehicle_feature_controls["line"]
+        panel.show_part("line", "Door")
+        self.assertTrue(controls["move"].isVisibleTo(panel))
+        with self.gap_dialog((("end_edit", "0.1, 0.1, 0.1"),)):
+            controls["move"].click()
+        self.wait()
+        self.assertEqual(panel.status_label.text(), "Moved Door.")
+        self.assertEqual([row[0][:2] for row in self.line_rows().values()][1], ([-0.05, 0.1, 0.1], [0.1, 0.1, 0.1]))
+        controls["mirror"].setChecked(True)
+        self.wait()
+        self.assertEqual(self.parts()["line", "Door"][0], "8 edges")
+        self.assertTrue(controls["move"].isVisibleTo(panel))
+        self.set_checked("Door", Qt.Unchecked)
+        self.assertEqual((self.parts()["line", "Door"][2], len(self.parts())), (0, 2))
+        # An edge taken out leaves lines that are no door.
+        self.set_checked("Door", Qt.Checked)
+        path = Path(panel.line_csv_picker.path())
+        path.write_text("".join(path.read_text().splitlines(keepends=True)[:-1]))
+        panel.refresh_dataset_ids()
+        self.wait()
+        panel.show_part("line", "Door")
+        self.assertRegex(self.parts()["line", "Door"][0], "lines")
+        self.assertFalse(controls["move"].isVisibleTo(panel))
+
+    def test_the_gap_dialog_asks_for_what_its_files_leave_open(self):
+        self.round_bodies()
+        self.inlet("joint.grim")
+        self.rewrite(self.dir / "seam.grim", "whole.grim", lambda payload: payload.update(
+            solver_metadata_json="{}", units=str(payload["units"]).replace("dBsm", "dBke")))
+        dialog = GapDialog(type(self.panel.base_picker), lambda entries: None, units="inches", has_skin=True)
+        self.addCleanup(dialog.deleteLater)
+        files = dialog.pickers["with_gap"], dialog.pickers["without_gap"]
+        shows = lambda field: dialog.form.isRowVisible(field)
+        label = lambda field: dialog.form.labelForField(field).text()
+        for name, course, second in (("seam.grim", "line", False), ("whole.grim", "line", True),
+                                     ("notched.grim", "around", True), ("joint.grim", "around", False)):
+            with self.subTest(name):
+                self.pick(files[0], self.dir / name)
+                self.assertEqual((dialog.course.currentData(), shows(files[1])), (course, second))
+                self.assertEqual(label(files[0]), "With the gap:" if second else "Response:")
+                self.assertEqual(shows(dialog.start_edit), course != "around")
+        self.pick(files[0], self.dir / "seam.grim")
+        dialog.course.setCurrentIndex(dialog.course.findData("door"))
+        self.assertEqual((dialog.name_edit.text(), label(dialog.start_edit), label(dialog.end_edit)),
+                         ("Door", "One corner:", "Opposite corner:"))
+        dialog.name_edit.setText("Hatch")
+        dialog.course.setCurrentIndex(dialog.course.findData("line"))
+        self.assertEqual((dialog.name_edit.text(), label(dialog.start_edit)), ("Hatch", "Starts at:"))
+        # A round body less another holds the gap already, so it is added as it is.
+        self.pick(self.panel.base_picker, self.dir / "tube.grim")
+        with self.gap_dialog((("course", "All the way around the body"), ("name_edit", "Joint"))) as said:
+            self.panel._add_gap([str(self.dir / "joint.grim")])
+        self.wait()
+        self.assertEqual(said, [("joint.grim", "")])
+        self.assertEqual(self.parts()["piece", "Joint"], ("in place", "joint.grim", 2, ""))
 
     def round_bodies(self):
         """The two bodies of a gap that goes all the way around, and their mesh."""
@@ -1493,6 +1667,31 @@ class PanelGuidance(BuildFiles):
         points, normals, _moved = lay_on_skin(
             (0, 0, 0), (0, inch, 0), surface=None, profile=None, faces=(0, 0, 1), closeness=1e-4)
         np.testing.assert_allclose(normals, 2 * [[0, 0, 1]])
+
+    def test_the_edges_of_a_door_lie_on_the_skin(self):
+        tube = np.array(RingGaps.TUBE)
+        for skin in (dict(surface=TriangleSurface(revolved(tube) @ CAD2AXIS)), dict(profile=tube)):
+            for corner, opposite in (((0.05, -0.2, 0.0866), (0.0866, 0.1, 0.05)),
+                                     ((0.0866, 0.1, 0.05), (0.05, -0.2, 0.0866)),
+                                     ((0.05, 0.1, 0.0866), (0.0866, -0.2, 0.05)),
+                                     ((-0.05, -0.2, -0.0866), (-0.0866, 0.1, -0.05))):
+                with self.subTest(*skin, corner=corner):
+                    edges, moved = lay_door(corner, opposite, **skin, closeness=1e-4)
+                    self.assertLess(max(moved), 3e-4)
+                    middle = np.mean([points[0] for points, _facing in edges], axis=0)
+                    for (points, facing), (after, _next) in zip(edges, edges[1:] + edges[:1]):
+                        np.testing.assert_array_equal(points[-1], after[0])
+                        np.testing.assert_allclose(np.hypot(points[:, 0], points[:, 2]), 0.1, atol=3e-4)
+                        # Along the body, or across it at one station. The door is right of the drawing.
+                        self.assertLess(min(np.ptp(points[:, 1]), np.ptp(points[:, 0])), 1e-3)
+                        right = np.cross(points[-1] - points[0], facing[len(facing) // 2])
+                        self.assertGreater(right @ (middle - (points[0] + points[-1]) / 2.0), 0.0)
+        skin = dict(profile=tube, closeness=1e-4)
+        for corner, opposite, said in (((0, 0, 0.1), (0, 0.2, 0.1), "corner"),
+                                       ((0.05, -0.2, 0.0866), (-0.05, 0.2, -0.0866), "opposite sides"),
+                                       ((0.05, -0.2, 0.0866), (0.0866, 5, 0.05), "skin")):
+            with self.subTest(said), self.assertRaisesRegex(ValueError, said):
+                lay_door(corner, opposite, **skin)
 
     def test_dropped_files_that_fit_nothing_do_no_harm(self):
         panel = self.panel

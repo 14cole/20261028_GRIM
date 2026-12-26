@@ -103,6 +103,7 @@ PART_COLORS = {
     "line": ("#f59e0b", "#fb7185", "#fde047", "#d97706"),
     "wing": ("#34d399", "#a78bfa", "#2dd4bf", "#f0abfc"),
     "ring": ("#f43f5e", "#84cc16", "#06b6d4"),
+    "piece": ("#3b82f6", "#d946ef", "#f97316"),
 }
 
 

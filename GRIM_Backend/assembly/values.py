@@ -109,6 +109,8 @@ class FeatureAssemblyValues:
     wings: list[dict[str, Any]] = field(default_factory=list)
     # Gaps that go all the way around the body; see GRIM_Backend.assembly.gaps.
     rings: list[dict[str, Any]] = field(default_factory=list)
+    # Parts solved in 3-D where they are, such as an inlet; see GRIM_Backend.assembly.pieces.
+    pieces: list[dict[str, Any]] = field(default_factory=list)
     # Spatial feature-definition state. These stable CSV IDs are independent
     # from both preview visibility and whole-response dataset arithmetic.
     excluded_point_placement_ids: set[str] = field(default_factory=set)

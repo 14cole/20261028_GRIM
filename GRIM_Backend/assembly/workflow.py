@@ -192,6 +192,9 @@ class AssemblyWorkflowMixin:
         ring = next((key for key in problems if key[0] == 'ring'), None)
         if label.startswith('Gap: '):
             ring = ('ring', label.removeprefix('Gap: '))
+        piece = next((key for key in problems if key[0] == 'piece'), None)
+        if label.startswith('Part: '):
+            piece = ('piece', label.removeprefix('Part: '))
         if label in ('Placement CSV selected', 'Placement CSV read', 'Every dataset_id mapped',
                      'Mapped response files available') and feature is not None:
             page, widget = feature, (
@@ -203,6 +206,8 @@ class AssemblyWorkflowMixin:
             record = self._ring_record(ring[1])
             page, widget = ring, self.ring_page.pickers[
                 'without_gap' if record is not None and record['with_gap'] else 'with_gap']
+        elif (label == '3-D parts complete' or label.startswith('Part: ')) and piece is not None:
+            page, widget = piece, self.piece_page.picker
         else:
             page, widget = routes.get(label, (review, self.readiness_checklist))
         if page is not None:

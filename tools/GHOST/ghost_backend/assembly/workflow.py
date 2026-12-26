@@ -219,6 +219,9 @@ class FeatureAssemblyRequest:
     # Gaps around a round body, from two solved files; see ghost_backend.assembly.ring_gaps.
     rings: 'tuple[Mapping[str, Any], ...]' = ()
 
+    # Parts solved in 3-D in the vehicle's axes; see ghost_backend.assembly.pieces.
+    pieces: 'tuple[Mapping[str, Any], ...]' = ()
+
 
 @dataclass(frozen=True)
 class FeatureDatasetRequirements:
@@ -646,6 +649,16 @@ def _reject_output_aliases(
                         f"{output_label} must differ from every selected Assembly "
                         f"input; it aliases a file of a gap: {source}"
                     )
+    for piece in request.pieces:
+        if not str(piece.get("response") or "").strip():
+            continue
+        source = resolve_path(piece["response"], base_dir=request.base_dir)
+        for output_label, candidate in outputs:
+            if _paths_alias(candidate, source):
+                raise ValueError(
+                    f"{output_label} must differ from every selected Assembly "
+                    f"input; it aliases the response of a part: {source}"
+                )
 
 
 def _csv_rows(path: 'Path', *, label: 'str') -> 'list[tuple[list[str], int]]':
@@ -4032,6 +4045,7 @@ from ghost_backend.assembly.wings import (
     wing_source_files,
 )
 from ghost_backend.assembly.ring_gaps import active_rings, bind_rings, open_ring, ring_record
+from ghost_backend.assembly.pieces import active_pieces, bind_pieces, piece_record
 from ghost_backend.assembly.mesh_estimate import (
     estimate_is_unchanged, mesh_estimate_record, nose_azimuth_of, what_is_counted,
 )
@@ -4206,7 +4220,7 @@ def prepare_feature_assembly(
         point_response_settings=_normalized_response_settings(request.point_response_settings, kind="point"))
     sources = capture_assembly_sources(request, cancel_check=cancel_check, progress_callback=progress_callback)
     wings_selected = active_wings(request)
-    rings_selected = active_rings(request)
+    rings_selected, pieces_selected = active_rings(request), active_pieces(request)
 
 
     with np.load(str(sources.base), allow_pickle=False) as archive:
@@ -4240,7 +4254,7 @@ def prepare_feature_assembly(
         str(sources.base),
         allow_legacy_metadata=request.allow_legacy_base_metadata,
     )
-    body_channels, _order = _canonical_3d_channel_indices(
+    body_channels, body_order = _canonical_3d_channel_indices(
         validated_base_payload["polarizations"],
         str(sources.base),
         cross_pol=bool(sources.active_features),
@@ -4258,10 +4272,10 @@ def prepare_feature_assembly(
     opposite_bases = two_bases_note(base_payload, sources.base.name)
     if opposite_bases:
         pre_validation_warnings.append(opposite_bases)
-    if (wings_selected or rings_selected) and "VH" not in body_channels:
+    if (wings_selected or rings_selected or pieces_selected) and "VH" not in body_channels:
         pre_validation_warnings.append(RecordNote(
             f"{sources.base.name} holds VV and HH only, so the "
-            f"{'wings' if wings_selected else 'gaps'}' cross-pol is not in "
+            f"{'wings' if wings_selected else 'gaps' if rings_selected else 'parts'}' cross-pol is not in "
             "the saved vehicle. The parts-only file keeps it."))
     pre_absent_paths: 'set[str]' = set()
     surface_geometry_contract: 'dict[str, Any]' = {
@@ -4331,7 +4345,7 @@ def prepare_feature_assembly(
                 + ", ".join(assumed) + "). Features are placed at the same assumed attitude."
             )
     elif "line_expansion_provenance_json" in base_payload and (
-            sources.active_features or wings_selected or rings_selected):
+            sources.active_features or wings_selected or rings_selected or pieces_selected):
         pre_validation_warnings.append(_LEGACY_EXPANSION_ATTITUDE_WARNING)
     if "line_expansion_provenance_json" in base_payload and wings_selected:
         pre_validation_warnings.append(
@@ -4433,6 +4447,25 @@ def prepare_feature_assembly(
             "Gaps around the body come from two solved files without validation evidence in a "
             "response library."
         )
+    bound_pieces = bind_pieces(request, grid)
+    piece_records = []
+    if bound_pieces:
+        at_these_looks, _ = exact_assembly_subset(
+            {key: validated_base_payload[key] for key in ("azimuths", "elevations", "frequencies", "_amp")}, grid)
+
+        def body_samples(frequency):
+            layer = int(np.argmin(np.abs(np.asarray(at_these_looks["frequencies"], float) - frequency)))
+            return np.asarray(at_these_looks["_amp"], complex)[:, :, layer][..., body_order].reshape(-1, len(body_order))
+    for piece in bound_pieces:
+        digest = sha256_file(piece.path)
+        sources.prepared_source_sha256[piece.path] = digest
+        sources.prepared_input_sources[f"part {piece.file}"] = {"path": piece.path, "sha256": digest}
+        piece_records.append(piece_record(piece, sources.prepared_source_sha256))
+        pre_validation_warnings.extend(piece.advisories(
+            body_samples, body_channels, RecordNote, nose_known=nose_azimuth_source == "body file"))
+    if bound_pieces and request.require_feature_manifests:
+        pre_validation_warnings.append(
+            "Parts solved in 3-D come without validation evidence in a response library.")
     if bound_wings and request.shadow and placements.surface is None:
         pre_validation_warnings.append(
             "The body file holds no shape and no surface mesh is chosen, so the body does "
@@ -4516,7 +4549,7 @@ def prepare_feature_assembly(
         )
     )
     if nose_azimuth_source != "body file" and (
-            sources.active_features or wings_selected or rings_selected):
+            sources.active_features or wings_selected or rings_selected or pieces_selected):
         pre_validation_warnings.extend(_nose_azimuth_advisories(
             base_payload, existing_feature_records, sources.base.name,
             requested=nose_azimuth, used=float(grid["axis_az_deg"]),
@@ -4789,6 +4822,7 @@ def prepare_feature_assembly(
         "placements": placements.line_records + placements.point_records,
         "wings": wing_records,
         **({"rings": ring_records} if ring_records else {}),
+        **({"pieces": piece_records} if piece_records else {}),
     }
     for record in placements.line_records + placements.point_records:
         dataset = record.get("dataset")
@@ -4958,6 +4992,7 @@ def _execution_plan_snapshot(plan: 'FeatureAssemblyPlan') -> 'FeatureAssemblyPla
         point_response_settings=copy.deepcopy(plan.request.point_response_settings),
         wings=copy.deepcopy(plan.request.wings),
         rings=copy.deepcopy(plan.request.rings),
+        pieces=copy.deepcopy(plan.request.pieces),
     )
     occluder = (
         None
@@ -5073,6 +5108,7 @@ def execute_feature_assembly(
             abort_event=None if cancel_check is None else _CancelFlag([cancel_check]),
         )],
         rings=bind_rings(execution_plan.request, execution_plan.radar_grid),
+        pieces=bind_pieces(execution_plan.request, execution_plan.radar_grid),
         radar_grid=execution_plan.radar_grid,
         surface_normal_fn=execution_plan.surface_normal_fn,
         occluder=execution_plan.occluder,

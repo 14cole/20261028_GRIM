@@ -559,8 +559,8 @@ def _assume_field_metadata(metadata, label, expected, *, strict=False):
         if key == "phase_reference" and "cavity frame" in required and "vehicle frame" in got:
             raise ValueError(
                 f"{os.path.basename(label)} is a response in the vehicle's own axes, not that of a point "
-                "feature in the feature's axes, so it can't be placed as a point. Add it to the body's "
-                "response with Coherent + in Plotting, and use the sum as the body.")
+                "feature in the feature's axes, so it can't be placed as a point. In Assembly, add it "
+                "with + Add part, Inlet or other 3-D part.")
         if got and got not in equivalent:
             raise ValueError(
                 f"{label}: {key}={got!r} contradicts required {required!r}. "
@@ -5713,6 +5713,7 @@ def add_features_to_monostatic_grim(
     corners: 'Sequence[Dict[str, Any]]' = (),
     wings=(),
     rings=(),
+    pieces=(),
     occluder=None,
     radar_grid: 'Optional[Dict[str, Any]]' = None,
     surface_normal_fn=None,
@@ -5901,7 +5902,7 @@ def add_features_to_monostatic_grim(
         check_line_expansion_attitude(angles, radar_grid or {}, label)
         grid.update(angles)
     elif "line_expansion_provenance_json" in base_payload and (
-            placements or points or corners or wings or rings):
+            placements or points or corners or wings or rings or pieces):
         _record_metadata_advisory(validated_base, _LEGACY_EXPANSION_ATTITUDE_WARNING)
     base_payload, grid = exact_assembly_subset(base_payload, grid)
     validated_base, _ = exact_assembly_subset(validated_base, grid)
@@ -5955,6 +5956,7 @@ def add_features_to_monostatic_grim(
         "corner_estimate_count": int(len(corners)),
         "wing_count": int(len(wings)),
         **({"ring_gap_count": len(rings)} if rings else {}),
+        **({"solved_piece_count": len(pieces)} if pieces else {}),
         "line_phase_mapping_deg": {
             "TM": uniform_line_setting("psi_tm_deg", default_tm),
             "TE": uniform_line_setting("psi_te_deg", default_te),
@@ -6087,7 +6089,7 @@ def add_features_to_monostatic_grim(
             placements=placements,
             points=points,
             corners=corners,
-            wings=[*wings, *rings],     # each is a field at the same looks
+            wings=[*wings, *rings, *pieces],     # each is a field at the same looks
             generatrix=profile,
             normal_fn=surface_normal_fn,
             occluder=occluder,

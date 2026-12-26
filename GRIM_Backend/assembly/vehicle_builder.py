@@ -8,6 +8,7 @@ from __future__ import annotations
 import copy
 import csv
 from dataclasses import dataclass
+from functools import lru_cache
 import os
 from pathlib import Path
 import re
@@ -20,9 +21,10 @@ from .model import (
     UNIT_SCALE_M, _resolved_user_path, coerce_feature_workflow,
 )
 from .gaps import (
-    highest_frequency_ghz, lay_on_skin, normalize_rings, response_traits, ring_problem, subtract_gap,
+    highest_frequency_ghz, lay_door, lay_on_skin, normalize_rings, response_traits, ring_problem, subtract_gap,
 )
-from .vehicle_ui import _short_list, part_label
+from .pieces import normalize_pieces, piece_name, piece_problem
+from .vehicle_ui import DIFFERENCES, _same_file, _short_list, part_label
 
 MAX_AUTHORED_ROWS = 10_000
 MAX_SOURCE_BYTES = 16 * 1024 * 1024
@@ -40,6 +42,15 @@ def _unique_name(name, used):
     while candidate in used:
         candidate, suffix = f"{stem}_{suffix}", suffix + 1
     return candidate
+
+
+def free_name(name, records):
+    """The name itself, or with a number after it if one of the records has it."""
+
+    used, unique, number = {record["name"].casefold() for record in records}, name, 2
+    while unique.casefold() in used:
+        unique, number = f"{name} {number}", number + 1
+    return unique
 
 
 def _read_rows(values, kind):
@@ -195,18 +206,48 @@ def prepare_vehicle_feature_removal(values, kind, dataset_id, *, directory, serv
                        instance_count=len({row[0] for row in removed}))
 
 
-def prepare_moved_line(values, dataset_id, vertices, normals, *, directory, service):
-    """Lay the only line of a response family along other vertices, in a newly staged document."""
+@lru_cache(maxsize=16)
+def _course_cached(source, _size, _modified, dataset_id):
+    lines = {}
+    with open(source, encoding="utf-8-sig", newline="") as stream:
+        for row in csv.reader(stream):
+            if len(row) == len(LINE_PLACEMENT_COLUMNS) and row[1] == dataset_id:
+                lines.setdefault(row[0], []).append((int(row[2]), [float(value) for value in row[3:9]]))
+    ends = []
+    for segments in lines.values():
+        segments.sort()
+        ends.append((segments[0][1][:3], segments[-1][1][3:]))
+    if len(ends) == 1:
+        return "line", *ends[0]
+    if len(ends) == 4 and all(ends[index - 1][1] == ends[index][0] for index in range(4)):
+        return "door", ends[0][0], ends[2][0]
+    return None
+
+
+def line_course(values, dataset_id):
+    """What the lines of one response are: ("line", start, end), ("door", corner, opposite corner)
+    for the four edges of a door, or None for anything else."""
+
+    try:
+        source = _resolved_user_path(values.line_locations_csv, base_dir=values.base_dir)
+        stat = source.stat()
+        return _course_cached(str(source), stat.st_size, stat.st_mtime_ns, dataset_id)
+    except (OSError, ValueError):
+        return None
+
+
+def prepare_moved_lines(values, dataset_id, paths, *, directory, service):
+    """Lay the lines of a response family along other (vertices, normals), in a newly staged document."""
     from .feature_composer import compose_line_rows
     rows = _read_rows(values, "line")
     places = [index for index, row in enumerate(rows) if row[1] == dataset_id]
-    line_id = rows[places[0]][0]
-    new = [[line_id, *map(str, row[1:])]
-           for row in compose_line_rows(line_id, dataset_id, vertices, normals)]
+    line_ids = list(dict.fromkeys(rows[index][0] for index in places))
+    new = [[line_id, *map(str, row[1:])] for line_id, path in zip(line_ids, paths, strict=True)
+           for row in compose_line_rows(line_id, dataset_id, *path)]
     kept = [row for row in rows if row[1] != dataset_id]
     first = sum(row[1] != dataset_id for row in rows[:places[0]])
     return _stage_rows(values, "line", kept[:first] + new + kept[first:], directory=directory,
-                       service=service, dataset_id=dataset_id, instance_count=1)
+                       service=service, dataset_id=dataset_id, instance_count=len(line_ids))
 
 
 def portable_vehicle_values(values, recipe_target, *, draft_directory):
@@ -437,15 +478,17 @@ class VehicleBuilderMixin:
             self._skin = key, surface, preview.body_profile_rho_z_m
         return self._skin[1:]
 
-    def _laid_line(self, entries):
-        """The vertices in the vehicle's units and the outward directions of a line on the skin."""
+    def _laid_lines(self, entries):
+        """The vertices in the vehicle's units and the outward directions of each line on the skin."""
 
         values = self.model.values
         if values.coordinate_units not in UNIT_SCALE_M:
             raise ValueError("Choose the vehicle's units first, above the parts list.")
-        for key, which in (("start", "starts"), ("end", "ends")):
+        door = entries["course"] == "door"
+        for key, which in (("start", "one corner of the door" if door else "where the gap starts"),
+                           ("end", "the opposite corner" if door else "where the gap ends")):
             if entries[key] is None:
-                raise ValueError(f"Enter where the gap {which}: x, y and z.")
+                raise ValueError(f"Enter {which}: x, y and z.")
         scale = UNIT_SCALE_M[values.coordinate_units]
         surface, profile = self._body_skin()
         # A quarter of how far off the skin the build accepts a line.
@@ -453,40 +496,48 @@ class VehicleBuilderMixin:
         highest = highest_frequency_ghz(values.base_grim, base_dir=values.base_dir)
         if highest > 0.0:
             closeness = min(closeness, values.skin_phase_tol_deg / 720.0 * 0.299792458 / highest)
-        points, normals, moved = lay_on_skin(
-            [value * scale for value in entries["start"]], [value * scale for value in entries["end"]],
-            surface=surface, profile=profile, faces=entries["faces"], closeness=0.25 * closeness)
+        ends = [[value * scale for value in entries[key]] for key in ("start", "end")]
+        skin = dict(surface=surface, profile=profile, faces=entries["faces"], closeness=0.25 * closeness)
+        if door:
+            edges, moved = lay_door(*ends, **skin)
+        else:
+            points, normals, moved = lay_on_skin(*ends, **skin)
+            edges = [(points, normals)]
         far = float(max(moved)) / scale
-        said = "" if far < 5e-4 * float(max(1.0, abs(points / scale).max())) else (
-            f" An end was moved {far:.3g} {values.coordinate_units} onto the skin.")
-        return (points / scale).tolist(), normals.tolist(), said
+        said = "" if far < 5e-4 * max(1.0, *(float(abs(points / scale).max()) for points, _facing in edges)) else (
+            f" {'A corner' if door else 'An end'} was moved {far:.3g} {values.coordinate_units} onto the skin.")
+        return [((points / scale).tolist(), normals.tolist()) for points, normals in edges], said
 
     def add_gap(self, entries):
-        """Add a gap from its two files; ``entries`` are those of the gap dialog."""
+        """Add a gap from its difference or its two files; ``entries`` are those of the gap dialog."""
 
         self._ensure_vehicle_editable()
         self._pull_values()
         if not entries["name"]:
             raise ValueError("Give the gap a name.")
-        if entries["around"]:
-            return self.add_ring(entries["with_gap"], entries["without_gap"], entries["name"])
         with_gap, without_gap = entries["with_gap"], entries["without_gap"]
         if not with_gap:
-            raise ValueError("Choose the response with the gap.")
+            raise ValueError("Choose the response of the gap.")
         traits = response_traits(with_gap)
+        if entries["course"] == "around":
+            if "3-D" in traits and traits & DIFFERENCES:        # there is nothing left to subtract
+                return self.add_piece(with_gap, entries["name"])
+            return self.add_ring(with_gap, without_gap, entries["name"])
         if "2-D" not in traits:
             raise ValueError(
                 f"{Path(with_gap).name} is not a 2-D response from GHOST, which a gap along a line needs.")
         if not without_gap and "whole" in traits:
             raise ValueError(f"{Path(with_gap).name} is a whole solution, not a difference. "
                              "Choose the response without the gap too.")
-        vertices, normals, said = self._laid_line(entries)
+        paths, said = self._laid_lines(entries)
         response = subtract_gap(with_gap, without_gap) if without_gap else with_gap
         from .feature_composer import compose_line_rows
+        name = entries["name"]
         dataset_id = self.add_vehicle_feature({
-            "kind": "line", "name": entries["name"], "response": response,
+            "kind": "line", "name": name, "response": response,
             "units": self.model.values.coordinate_units,
-            "rows": compose_line_rows(entries["name"], entries["name"], vertices, normals)})
+            "rows": [row for number, path in enumerate(paths, 1) for row in compose_line_rows(
+                name if len(paths) == 1 else f"{name} edge {number}", name, *path)]})
         if entries["mirror"]:
             self._change_part_settings("line", mirror=True)
         self._announce(f"Added {part_label(dataset_id)}." + (
@@ -496,10 +547,7 @@ class VehicleBuilderMixin:
     def add_ring(self, with_gap, without_gap, name="Gap"):
         """Add a gap that goes all the way around the body; return its unique name."""
 
-        used = {ring["name"].casefold() for ring in self.model.values.rings}
-        unique, number = name, 2
-        while unique.casefold() in used:
-            unique, number = f"{name} {number}", number + 1
+        unique = free_name(name, self.model.values.rings)
         ring, = normalize_rings([{"name": unique, "with_gap": with_gap, "without_gap": without_gap}])
         problem = ring_problem(ring, base_dir=self.model.values.base_dir)
         if problem:
@@ -510,30 +558,51 @@ class VehicleBuilderMixin:
         self._announce(f"Added {unique}, all the way around the body.")
         return unique
 
+    def add_piece(self, response, name=""):
+        """Add a part from its one 3-D response, already subtracted; return its unique name."""
+
+        self._ensure_vehicle_editable()
+        values, file = self.model.values, Path(response).name
+        if "2-D" in response_traits(response):
+            raise ValueError(f"{file} is a 2-D response, for a gap or another line. "
+                             "Use + Add part → Gap or seam….")
+        for other in values.pieces:
+            if _same_file(other["response"], str(response)):
+                raise ValueError(f"{file} is on the vehicle already, as {other['name']}.")
+        unique = free_name(name or piece_name(response), values.pieces)
+        piece, = normalize_pieces([{"name": unique, "response": str(response)}])
+        problem = piece_problem(piece, base_dir=values.base_dir)
+        if problem:
+            raise ValueError(problem[:1].upper() + problem[1:] + ".")
+        values.pieces = [*values.pieces, piece]
+        self._selected_part = ("piece", unique)
+        self._wings_changed()
+        self._announce(f"Added {unique}. There is nothing to place.")
+        return unique
+
     def _move_selected_line(self):
-        """Ask for another start and end of the selected line."""
+        """Ask for another start and end of the selected line, or other corners of the door."""
 
         kind, dataset_id = self._selected_part
         try:
             self._ensure_vehicle_editable()
             self._pull_values()
-            rows = [row for row in _read_rows(self.model.values, "line") if row[1] == dataset_id]
-            if kind != "line" or len({row[0] for row in rows}) != 1:
-                raise ValueError("Choose a part that is a single line.")
-            rows.sort(key=lambda row: int(row[2]))
-            start, end = ([float(value) for value in values] for values in (rows[0][3:6], rows[-1][6:9]))
+            found = line_course(self.model.values, dataset_id) if kind == "line" else None
+            if found is None:
+                raise ValueError("Choose a part that is a single line or a door.")
+            course, start, end = found
             if start == end:
                 raise ValueError("This line is a closed loop. Use Edit… to change it.")
 
             def submit(entries):
-                vertices, normals, said = self._laid_line(entries)
-                edit = prepare_moved_line(self.model.values, dataset_id, vertices, normals,
-                                          directory=self._draft_path.parent, service=self._service)
+                paths, said = self._laid_lines(entries)
+                edit = prepare_moved_lines(self.model.values, dataset_id, paths,
+                                           directory=self._draft_path.parent, service=self._service)
                 self._adopt_vehicle_edit(edit, "line")
                 self.show_part("line", dataset_id)
                 self._announce(f"Moved {part_label(dataset_id)}.{said}")
 
-            self._gap_dialog(submit, line=(part_label(dataset_id), start, end)).exec()
+            self._gap_dialog(submit, course=course, line=(part_label(dataset_id), start, end)).exec()
         except Exception as exc:
             self._show_error(str(exc))
 

@@ -58,7 +58,8 @@ def _in_radar_basis(feature, basis, channels):
 def part_cut(plan, frequency, elevation, cancel_check=lambda: False):
     """Field of the body and of each part at every azimuth of one stored cut.
 
-    A part is one wing, one gap around the body, or all placements that share a response. Returns
+    A part is one wing, one gap around the body, one piece solved in 3-D, or all placements
+    that share a response. Returns
     ``azimuths_deg``, the ``channels``, ``body`` and ``parts``, a list of
     ``(kind, name, field)``. The fields are complex (azimuth, channel) arrays, and
     the body and parts add up to the saved vehicle. The files behind the plan are
@@ -68,6 +69,7 @@ def part_cut(plan, frequency, elevation, cancel_check=lambda: False):
     from ghost_backend.assembly.fields import (
         _prepared_line_placements_at_frequency, radar_frame_basis, sum_features,
     )
+    from ghost_backend.assembly.pieces import bind_pieces
     from ghost_backend.assembly.ring_gaps import bind_rings
     from ghost_backend.assembly.wings import bind_wings
 
@@ -89,9 +91,9 @@ def part_cut(plan, frequency, elevation, cancel_check=lambda: False):
         expansion.directions = directions
         parts.append(("wing", name, expansion.field(
             float(frequency), occluder=plan.occluder, cancel_check=cancel_check)))
-    for ring in bind_rings(plan.request, {**grid, "frequencies_ghz": [float(frequency)],
-                                          "azimuths_deg": azimuths, "elevations_deg": [elevation]}):
-        parts.append(("ring", ring.name, ring.field(float(frequency))))
+    cut = {**grid, "frequencies_ghz": [float(frequency)], "azimuths_deg": azimuths, "elevations_deg": [elevation]}
+    for kind, bind in (("ring", bind_rings), ("piece", bind_pieces)):
+        parts.extend((kind, part.name, part.field(float(frequency))) for part in bind(plan.request, cut))
     for kind, placements, records, identifier in (
             ("point", plan.point_placements, plan.point_records, "placement_id"),
             ("line", plan.line_placements, plan.line_records, "line_id")):
@@ -128,6 +130,7 @@ class ContributionInspector:
             radar_frame_basis,
         )
         from ghost_backend.assembly.expand_wing_sections import _CancelFlag
+        from ghost_backend.assembly.pieces import bind_pieces
         from ghost_backend.assembly.ring_gaps import bind_rings
         from ghost_backend.assembly.wings import bind_wings
         if not plan.prepared_plan_sha256 or feature_assembly_plan_sha256(plan) != plan.prepared_plan_sha256:
@@ -166,10 +169,12 @@ class ContributionInspector:
             amplitudes.append(expansion.field(
                 float(frequency), occluder=plan.occluder, cancel_check=cancel_check))
             wing_labels.append("Wing " + name)
-        for ring in bind_rings(plan.request, {**grid, "frequencies_ghz": [float(frequency)],
-                                              "azimuths_deg": [azimuth], "elevations_deg": [elevation]}):
-            amplitudes.append(ring.field(float(frequency)))
-            wing_labels.append("Gap " + ring.name)
+        look = {**grid, "frequencies_ghz": [float(frequency)], "azimuths_deg": [azimuth],
+                "elevations_deg": [elevation]}
+        for word, bind in (("Gap ", bind_rings), ("Part ", bind_pieces)):
+            for part in bind(plan.request, look):
+                amplitudes.append(part.field(float(frequency)))
+                wing_labels.append(word + part.name)
         fields = [_in_radar_basis(feature, basis, channels)[0] for feature in amplitudes]
         labels = (["Line "+str(item.get("line_id", i+1)) for i,item in enumerate(plan.line_placements)] +
                   ["Point "+str(item.get("placement_id", i+1)) for i,item in enumerate(plan.point_placements)] +

@@ -1,8 +1,8 @@
 # Vehicle assembly
 
 The Assembly tab adds up the responses of a vehicle's parts, with their phase, to
-estimate the whole vehicle. The parts are a body, wings and fins, small features
-at points (fasteners, antennas) and features along lines (gaps, seams).
+estimate the whole vehicle. The parts are a body, wings and fins, inlets and other
+3-D parts, doors, gaps and seams, and small features at points (fasteners, antennas).
 
 **Drop the files on the tab, or add the parts → follow the message → Build vehicle.**
 
@@ -15,7 +15,8 @@ at points (fasteners, antennas) and features along lines (gaps, seams).
 - **Click a part**, in the list or in the 3-D view, to see only its settings below
   the list. **Remove** is there too. **More options** holds what most vehicles
   never need.
-- **+ Add part** adds a body, a wing or fin, or the points or lines of a CSV.
+- **+ Add part** adds a body, an inlet or other 3-D part, a wing or fin, a door, a gap,
+  or the points or lines of a CSV.
   **Points by hand** and **Line by hand** are for a few placements without a CSV.
 - **Drop files** anywhere on the tab, one or all of them at once. See
   [Dropping files](#dropping-files).
@@ -62,15 +63,18 @@ stays as it is while you change the vehicle. A fitted one keeps fitting.
 | File | What it becomes |
 | --- | --- |
 | `.grim` | The response of the part it is dropped on in the parts list, or of the part with the same name as the file. Any other becomes the response of the selected part, or else the body. A result of the PO Solver is always the body. |
-| Two `.grim`, with a gap and without it | A [gap or seam](#gaps-and-seams). A single 2-D response that no line waits for opens the same window. |
+| 3-D `.grim` that is one response less another | An [inlet or other 3-D part](#inlets-and-other-3-d-parts) |
+| 2-D `.grim` of a gap, less the one without it | A [door, gap or seam](#doors-gaps-and-seams) |
+| Two `.grim`, with a gap and without it | The same; GRIM subtracts them. |
 | Mesh (`.stl`, `.facet`, `.exo`, `.e` …) | The body's surface mesh |
 | CSV | Points or lines, by its column names |
 | `.geo` | A wing or fin, with one section per file |
 | `.assembly.json` | The vehicle that is open; files dropped with it are left out |
 
-As long as there is no body, a 3-D response becomes the body. GRIM asks before another
-body, or other points or lines, replace the ones you have, and before it takes a difference,
-which holds only what a part adds, as the body. Your files stay where they are.
+As long as there is no body, a 3-D response becomes the body, unless it is a difference.
+GRIM asks before another body, or other points or lines, replace the ones you have. It also asks
+whether a file is the whole body or a part when the file does not tell. Your files stay where
+they are.
 
 ## Body
 
@@ -193,34 +197,68 @@ Under **More options**:
 
 Solved sections are kept while GRIM is open, so building again is quicker.
 
-## Gaps and seams
+## Inlets and other 3-D parts
+
+An inlet, a pod or anything else that a 3-D solver can run on the vehicle comes in as one
+file: the response with it, less the one without it.
+
+1. Solve the body without the inlet and with it, at the same frequencies and angles.
+2. Subtract the two in Plotting with **Coherent -**, and save the result.
+3. Drop that file on the tab, or use **+ Add part → Inlet or other 3-D part**.
+
+The part has the name of the file. There is nothing to place, because it was solved where it
+is: in the axes of the vehicle, about the same origin. A short piece of the body around the
+inlet can stand in for the whole one in both solves, as long as it stays where it is on the
+vehicle and is the same in both.
+
+- The body's own response and surface mesh must not include the inlet. It would count twice.
+- The file must hold every frequency and angle of the body. If it does not, its row says what
+  is missing. Solve it again at the body's, or enter the ones that both have under
+  **Checks and options → Frequencies and angles**.
+- A file that records its nose is turned to fit the body. Any other is taken as it is. The
+  build warns when a file from SENTRi and the body do not have the nose at the same azimuth.
+- A response that was subtracted outside GRIM does not say so. GRIM then asks once whether it is
+  the whole body or a part, and the build warns if it looks much like the body itself.
+
+## Doors, gaps and seams
 
 A gap or seam is solved twice in GHOST, with the gap and without it, with all other
-settings the same. The difference is what the gap adds. **+ Add part → Gap or seam**
-takes the two files and subtracts them.
+settings the same. The first less the second is what the gap adds. Use that difference, made
+in Plotting with **Coherent -**. Or choose the one with the gap: GRIM then asks for the
+other and subtracts them.
 
-| The gap runs | Solve in GHOST | Place it by |
+| **+ Add part** | Solve in GHOST | Place it by |
 | --- | --- | --- |
-| Along a line, such as the edge of a panel or door | The skin around the gap on the 2-D page | Its start and end |
-| All the way around a round body, such as the joint of a nose cone | The whole body on the Body of Revolution page, at the angles of the vehicle's body | Nothing: the files say where it is |
+| **Door or panel** | The skin across its gap, on the 2-D page | Two opposite corners |
+| **Gap or seam**, along a line | The skin across the gap, on the 2-D page | Its start and end |
+| **Gap or seam**, all the way around a round body, such as the joint of a nose cone | The whole body on the Body of Revolution page, at the angles of the vehicle's body | Nothing: the files say where it is |
 
-**Along a line.** Enter the start and the end. GRIM moves them onto the skin, lays the
-line along it, bending with the skin where it curves, and takes the outward direction from
-it. A place farther from the skin than 2% of the body's size is refused. **Faces** is
-needed only on a thin part such as a fin, to say on which side the gap is. The difference is
-saved beside the first file, as `<with>_minus_<without>.grim`, and the gap is a line part from
-then on: everything under [Line features](#line-features) applies. **Move…** on its page
-changes the start and end. If you have the difference already, leave the second file blank.
+**A door** is one part with four edges, two along the body and two across it. GRIM draws them
+on the skin from the two corners. **Use**, **Also on the other side**, **Move…** and the
+settings under **Response model** are those of the whole door. All four edges have the same
+gap, which must be the same width and depth all around. In the 2-D drawing the door is on the
+right side of the gap and the skin around it on the left. What the corners themselves return is
+left out. For edges that differ, add each as a gap along a line.
 
-A panel has four edges, so it takes four gaps. The 2-D solve covers every direction square to
-the line. The skin in it should reach a few wavelengths to each side and look the same in
-both files, so that all but the gap cancels.
+**Along a line.** Enter the start and the end. GRIM lays the line along the skin, bending
+with it where it curves.
+
+**For both**, GRIM moves the places onto the skin and takes the outward direction from it. A
+place farther from the skin than 2% of the body's size is refused. **Faces** is
+needed only on a thin part such as a fin, to say on which side the gap is. The difference of two
+files is saved beside the first one, as `<with>_minus_<without>.grim`. The gap or door is a line
+part from then on: everything under [Line features](#line-features) applies. **Move…** on its
+page asks for the places again.
+
+The 2-D solve covers every direction square to the line. The skin in it should reach a few
+wavelengths to each side and look the same in both files, so that all but the gap cancels.
 
 **All the way around.** A line can't do this: its response is for a straight gap, and off
 broadside the parts of a ring add up differently. GHOST's round-body solution holds the whole
 ring, so GRIM adds the difference of the two as it is. The two files must hold the vehicle's
 own round body, with the same size and origin. The build checks that the gap lies on the skin
-of the body, and stops if the body's own GHOST file already has the gap. Wings and fins do not hide
+of the body, and stops if the body's own GHOST file already has the gap. A single file that is the
+difference already is added as a 3-D part, without these checks. Wings and fins do not hide
 such a gap.
 
 A file straight from a solve holds the whole skin and not only the gap, so its line reads

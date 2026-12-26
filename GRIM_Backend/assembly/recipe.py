@@ -5,6 +5,7 @@ Form values and preflight policies are resolved lazily from the Qt-free model.
 from __future__ import annotations
 
 from GRIM_Backend.assembly.gaps import RING_FILES, normalize_rings, ring_files
+from GRIM_Backend.assembly.pieces import normalize_pieces, piece_files
 from GRIM_Backend.assembly.wings import normalize_wings
 from GRIM_Backend.assembly.values import FeatureAssemblyValues, LoadedFeatureAssemblyRecipe, normalize_response_settings, parse_nose_azimuth, LEGACY_LINE_RESPONSE_DEFAULTS, VERSION_9_LINE_RESPONSE_DEFAULTS
 
@@ -89,6 +90,9 @@ def _recipe_source_items(
     items.extend(
         ("gap_response", which, _clean_path(path)) for which, path in ring_files(values.rings)
     )
+    items.extend(
+        ("part_response", name, _clean_path(path)) for name, path in piece_files(values.pieces)
+    )
     return tuple(item for item in items if item[2])
 
 def _with_section_paths(wings, convert) -> list[dict[str, Any]]:
@@ -106,6 +110,11 @@ def _with_ring_paths(rings, convert) -> list[dict[str, Any]]:
     """Checked records of the gaps around the body with both paths converted."""
 
     return [{**ring, **{key: convert(ring[key]) for key in RING_FILES}} for ring in normalize_rings(rings)]
+
+def _with_piece_paths(pieces, convert) -> list[dict[str, Any]]:
+    """Checked records of the 3-D parts with every path converted."""
+
+    return [{**piece, "response": convert(piece["response"])} for piece in normalize_pieces(pieces)]
 
 def feature_assembly_recipe_payload(
     values: FeatureAssemblyValues,
@@ -189,6 +198,7 @@ def feature_assembly_recipe_payload(
         ),
         "wings": _with_section_paths(values.wings, relative),
         "rings": _with_ring_paths(values.rings, relative),
+        "pieces": _with_piece_paths(values.pieces, relative),
     }
 
     manifest: list[dict[str, Any]] = []
@@ -499,6 +509,10 @@ def read_feature_assembly_recipe(
         ),
         rings=_with_ring_paths(
             raw_values.get("rings", []),
+            lambda path: _recipe_absolute_path(path, recipe_dir=recipe_dir),
+        ),
+        pieces=_with_piece_paths(
+            raw_values.get("pieces", []),
             lambda path: _recipe_absolute_path(path, recipe_dir=recipe_dir),
         ),
     )

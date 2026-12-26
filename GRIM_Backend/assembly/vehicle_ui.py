@@ -20,12 +20,13 @@ from .wings import normalize_wings, wing_problem
 
 GOOD, TODO = "#22a45a", "#d97706"
 REVIEW = ("review", "")
+DIFFERENCES = {"difference", "parts only"}      # traits of a response that holds only what is added
 
 
 @dataclass(frozen=True)
 class VehiclePart:
-    kind: str           # body, wing, ring (a gap around the body), point or line
-    name: str           # wing or ring name, or dataset_id; "" for the body or an unread CSV
+    kind: str           # body, wing, piece (solved in 3-D), ring (a gap around the body), point or line
+    name: str           # name of a wing, piece or ring, or dataset_id; "" for the body or an unread CSV
     label: str
     placed: str
     response: str
@@ -217,6 +218,8 @@ class VehicleAssemblyUiMixin:
         self.add_part_actions = {
             "body": menu.addAction("Body…", self._add_body),
             "wing": menu.addAction("Wing or fin…", self._add_wing),
+            "piece": menu.addAction("Inlet or other 3-D part…", self._add_piece),
+            "door": menu.addAction("Door or panel…", lambda: self._add_gap(course="door")),
             "gap": menu.addAction("Gap or seam…", self._add_gap),
             "point": menu.addAction("Points from CSV…", lambda: self._import_vehicle_placements("point")),
             "line": menu.addAction("Lines from CSV…", lambda: self._import_vehicle_placements("line")),
@@ -264,7 +267,7 @@ class VehicleAssemblyUiMixin:
         self.part_pages = QStackedWidget(card)
         self.part_pages.setMinimumHeight(150)  # a few rows; below that the parts area scrolls
         self._part_scrolls, layouts = {}, {}
-        for kind in ("body", "wing", "ring", "point", "line", "review"):
+        for kind in ("body", "wing", "piece", "ring", "point", "line", "review"):
             scroll = QScrollArea(self.part_pages)
             scroll.setObjectName("featureReviewScroll")
             scroll.setFrameShape(QFrame.NoFrame)
@@ -401,6 +404,7 @@ class VehicleAssemblyUiMixin:
         from .workspace import part_color
         names = {
             "wing": [wing["name"] for wing in self.model.values.wings],
+            "piece": [piece["name"] for piece in self.model.values.pieces],
             "ring": [ring["name"] for ring in self.model.values.rings],
             "point": self.model.point_dataset_ids, "line": self.model.line_dataset_ids,
         }.get(kind, ())
@@ -425,6 +429,10 @@ class VehicleAssemblyUiMixin:
                 Path(files[0]).name if len(files) == 1 else f"{len(files)} files" if files else "Choose file…",
                 "\n".join(files), 2 if wing["enabled"] else 0, problems.get(("wing", wing["name"]), ""),
             ))
+        for piece in values.pieces:
+            parts.append(VehiclePart(
+                "piece", piece["name"], piece["name"], "in place", Path(piece["response"]).name or "Choose file…",
+                piece["response"], 2 if piece["enabled"] else 0, problems.get(("piece", piece["name"]), "")))
         for ring in values.rings:
             chosen = ring["with_gap"] or ring["without_gap"]
             parts.append(VehiclePart(
@@ -448,7 +456,8 @@ class VehicleAssemblyUiMixin:
             files = mapping.mapping()
             for dataset_id in ids:
                 on = members.get(dataset_id, ())
-                word = "" if kind == "point" else " line" if len(on) == 1 else " lines"
+                door = kind == "line" and len(on) in (4, 8) and (self._line_course(dataset_id) or "?")[0] == "door"
+                word = "" if kind == "point" else " edges" if door else " line" if len(on) == 1 else " lines"
                 parts.append(VehiclePart(
                     kind, dataset_id, part_label(dataset_id),
                     (f"{len(on)}{word}" if all(on) else f"{sum(on)} of {len(on)}{word}") if on else "",
@@ -572,6 +581,10 @@ class VehicleAssemblyUiMixin:
             ring = self._ring_record(name)
             if ring is not None:
                 self.ring_page.set_ring(ring, base_dir=self.model.values.base_dir)
+        elif kind == "piece":
+            piece = self._piece_record(name)
+            if piece is not None:
+                self.piece_page.set_piece(piece, self.model.piece_problem(piece))
         elif kind in ("point", "line"):
             self._refresh_feature_page(kind, name, part, unlocked)
 
@@ -617,7 +630,8 @@ class VehicleAssemblyUiMixin:
         controls["placement"].setToolTip(picker.path())
         controls["edit"].setEnabled(unlocked)
         controls["single"].setVisible(len(members) > 1)
-        controls["move"].setVisible(kind == "line" and len(members) == 1)
+        controls["move"].setVisible(kind == "line" and (
+            len(members) == 1 or len(members) == 4 and self._line_course(name) is not None))
         controls["move"].setEnabled(unlocked)
         if kind == "point":
             controls["model"].setCurrentIndex(0 if settings.get("one_sided", True) else 1)
@@ -661,6 +675,8 @@ class VehicleAssemblyUiMixin:
             self.wing_page._choose_section_file(0, 0)
         elif kind == "ring":
             self.ring_page.pickers["with_gap"]._browse()
+        elif kind == "piece":
+            self.piece_page.picker._browse()
         elif name:
             self.vehicle_feature_controls[kind]["response"]._browse()
 
@@ -699,6 +715,8 @@ class VehicleAssemblyUiMixin:
             self._wing_record(part.name)["enabled"] = included
         elif part.kind == "ring":
             self._ring_record(part.name)["enabled"] = included
+        elif part.kind == "piece":
+            self._piece_record(part.name)["enabled"] = included
         else:
             instances = self.model.point_instances if part.kind == "point" else self.model.line_instances
             for instance in instances:
@@ -722,6 +740,9 @@ class VehicleAssemblyUiMixin:
                 self._wings_changed()
             elif kind == "ring":
                 self.model.values.rings = [r for r in self.model.values.rings if r["name"] != name]
+                self._wings_changed()
+            elif kind == "piece":
+                self.model.values.pieces = [p for p in self.model.values.pieces if p["name"] != name]
                 self._wings_changed()
             elif name:
                 self.remove_vehicle_feature(kind, name)
@@ -768,20 +789,38 @@ class VehicleAssemblyUiMixin:
         return True
 
     def _may_replace_body(self, response):
-        """Ask before another body goes, or before a mere difference becomes the body."""
+        """Ask before another body goes."""
 
         from PySide6.QtWidgets import QMessageBox
         before = self.base_picker.path()
-        if not _same_file(before, response) and response_traits(response) & {"difference", "parts only"}:
-            return QMessageBox.question(
-                self, "Use a difference as the body?",
-                f"{Path(response).name} is one response less another, so it may hold only what a part adds. "
-                "To add a gap, choose No and use + Add part → Gap or seam… with the response with the gap "
-                "and the one without it. Use this file as the body?") == QMessageBox.StandardButton.Yes
         return before == "" or _same_file(before, response) or QMessageBox.question(
             self, "Replace the body?",
             f"The body of this vehicle is {Path(before).name}. Use {Path(response).name} instead? "
             "The other parts stay.") == QMessageBox.StandardButton.Yes
+
+    def _body_or_part(self, response, *, on_body):
+        """Whether a 3-D response is the "body" or a "part", or "" to leave it.
+
+        Asked where the file does not tell: it can be the whole body, or only what a part adds.
+        """
+
+        from PySide6.QtWidgets import QMessageBox
+        before, name = self.base_picker.path(), Path(response).name
+        difference = bool(response_traits(response) & DIFFERENCES)
+        if not difference and (on_body or not before or _same_file(before, response) or is_estimate(response)):
+            return "body" if self._may_replace_body(response) else ""
+        question = QMessageBox(self)
+        question.setWindowTitle("Body or part?")
+        question.setText(f"{name} is one response less another, so it may hold only what a part adds."
+                         if difference else f"Is {name} the whole body, or only what a part adds?")
+        question.setInformativeText(
+            "" if difference else "What a part adds, such as an inlet, is the response with it less the one "
+            "without it.")
+        part = question.addButton("Add as a part", QMessageBox.AcceptRole)
+        body = question.addButton("Replace the body" if before else "Use as the body", QMessageBox.DestructiveRole)
+        question.addButton(QMessageBox.Cancel)
+        question.exec()
+        return {part: "part", body: "body"}.get(question.clickedButton(), "")
 
     # ---- files dropped on the tab -------------------------------------------
 
@@ -882,9 +921,10 @@ class VehicleAssemblyUiMixin:
         """Give each response to the part it is named after, and any other to the body.
 
         One that is dropped ``alone`` goes to the ``part`` it was dropped on, or to the one that is
-        selected. While there is no body it is the body, unless it is a 2-D one. A 2-D one that no
-        line waits for is taken as that of a new gap. Without the CSV files that could not be read
-        it is not known which parts there are.
+        selected. A 3-D one that is a difference is a new part, such as an inlet. While there is no
+        body another one is the body, unless it is a 2-D one. A 2-D one that no line waits for is
+        taken as that of a new gap. Without the CSV files that could not be read it is not known
+        which parts there are.
         """
 
         listed = [each for each in self.vehicle_parts() if each.kind in ("point", "line")]
@@ -892,17 +932,23 @@ class VehicleAssemblyUiMixin:
         unanswered = [each.key for each in listed if not each.source]
         unread = self._csv_errors or [
             f"{Path(each.source).name} could not be read." for each in listed if not each.name]
-        body, bodies, misfits, unclear, flats = ("body", ""), [], [], [], []
+        body, bodies, misfits, unclear, flats, added = ("body", ""), [], [], [], [], []
+        pieces = [("piece", piece["name"]) for piece in self.model.values.pieces]
         for path in paths:
             name, summary = Path(path).name, response_summary(path)
             flat, solid = "Quantity: sigma_2d" in summary, "Quantity: sigma_3d" in summary
-            solved = is_estimate(path)          # a whole body, never a point of it
-            misfit = lambda key: solid if key[0] == "line" else flat or solved and key[0] == "point"
-            targets = [key for key in parts if key[1].casefold() == Path(path).stem.casefold()]
-            if alone and part in [*parts, body]:
+            traits = response_traits(path)
+            difference = bool(traits & DIFFERENCES)
+            solved = is_estimate(path) and not difference       # a whole body
+            in_place = solved or "vehicle axes" in traits       # never the response of a point
+            misfit = lambda key: solid if key[0] == "line" else flat or in_place and key[0] == "point"
+            targets = [key for key in parts if key[1].casefold() == Path(path).stem.casefold()] or [
+                ("piece", each["name"]) for each in self.model.values.pieces
+                if Path(each["response"]).name.casefold() == name.casefold()]
+            if alone and part in [*parts, *pieces, body]:
                 targets = [part]
             elif (alone and not targets and self._selected_part in parts and not misfit(self._selected_part)
-                    and (self._selected_part in unanswered if flat else self.base_picker.path()
+                    and (self._selected_part in unanswered if flat or difference else self.base_picker.path()
                          and not _same_file(path, self.base_picker.path()))):
                 targets = [self._selected_part]
             target = (targets or [body])[0]
@@ -913,11 +959,23 @@ class VehicleAssemblyUiMixin:
                 misfits.append(
                     f"{name} is a 2-D response, for a gap or another line. Use + Add part → Gap or seam…, "
                     "or drop it on its line in the parts list." if flat
-                    else f"{name} is a body from the PO solver, not the response of a point." if target[0] == "point"
+                    else f"{name} is a body from the PO solver, not the response of a point." if solved
+                    and target[0] == "point" else f"{name} was solved in the vehicle's axes, so it is not the "
+                    "response of a point. Use + Add part → Inlet or other 3-D part…." if target[0] == "point"
                     else f"{name} is a 3-D response, for the body or a point, not for a line.")
                 continue
             if target == body:
-                (unclear if unread and not (alone or solved) else bodies).append(path)
+                (unclear if unread and not (alone or solved or difference and in_place)
+                 else added if difference and not (alone and part == body) else bodies).append(path)
+                continue
+            if target[0] == "piece":
+                before = self._piece_record(target[1])["response"]
+                self._piece_record(target[1])["response"] = path
+                self.show_part(*target)
+                self._wings_changed()
+                self._announce(f"{name} is the response of {target[1]} now." if _same_file(before, path) or not before
+                               else f"{name} is the response of {target[1]} now, in place of {Path(before).name} from "
+                               f"{Path(before).parent}.")
                 continue
             self._mapping_editor(target[0]).set_path(target[1], path)
             self.show_part(*target)
@@ -930,7 +988,10 @@ class VehicleAssemblyUiMixin:
         if len(flats) > 2:
             misfits.append(f"{_short_names(flats)} are 2-D responses. Drop the two of one gap together: "
                            "with the gap and without it.")
-        if len(bodies) == 1 and self._may_replace_body(bodies[0]):
+        use = self._body_or_part(bodies[0], on_body=alone and part == body) if len(bodies) == 1 else ""
+        if use == "part":
+            added.append(bodies[0])
+        elif use == "body":
             before = self.surface_picker.path()
             self.show_part(*body)
             self.base_picker.set_path(bodies[0])
@@ -941,6 +1002,11 @@ class VehicleAssemblyUiMixin:
                 "." if _same_file(before, mesh) else f", with its mesh {Path(mesh).name}."))
         if len(bodies) > 1:
             self._which_one("the body", bodies, *misfits)
+        for path in added:
+            try:
+                self.add_piece(path)
+            except (OSError, ValueError) as exc:
+                misfits.append(str(exc))
         if 1 <= len(flats) <= 2:
             self._add_gap(flats)
         if misfits:
@@ -1008,10 +1074,8 @@ class VehicleAssemblyUiMixin:
 
         from .wing_page import new_section
         self._ensure_vehicle_editable()
-        used = {wing["name"].casefold() for wing in self.model.values.wings}
-        unique, number = name, 2
-        while unique.casefold() in used:
-            unique, number = f"{name} {number}", number + 1
+        from .vehicle_builder import free_name
+        unique = free_name(name, self.model.values.wings)
         self.model.values.wings = normalize_wings([
             *self.model.values.wings,
             {"name": unique, "sections": [new_section(path) for path in section_files]}])
@@ -1048,6 +1112,43 @@ class VehicleAssemblyUiMixin:
             if problem:
                 found.append((("wing", wing["name"]), problem))
         return found
+
+    # ---- parts solved in 3-D -------------------------------------------------
+
+    def _add_piece(self):
+        from PySide6.QtWidgets import QFileDialog
+        from .gap_page import GRIM_FILTER
+        if self.job_is_running() or self._placement_editors:
+            return
+        paths, _ = QFileDialog.getOpenFileNames(
+            self, "Choose what the part adds: the response with it less the one without it", "", GRIM_FILTER)
+        try:
+            for path in paths:
+                self.add_piece(path)
+        except Exception as exc:
+            self._show_error(str(exc))
+
+    def _piece_record(self, name):
+        return next((piece for piece in self.model.values.pieces if piece["name"] == name), None)
+
+    def _piece_edited(self, name, record):
+        """Store the record handed back by the page of a 3-D part."""
+
+        if record["name"].casefold() in {
+                piece["name"].casefold() for piece in self.model.values.pieces if piece["name"] != name}:
+            self._announce(f"Another part is already named {record['name']}.")
+            record["name"] = name
+        self.model.values.pieces = [
+            record if piece["name"] == name else piece for piece in self.model.values.pieces]
+        if self._selected_part == ("piece", name):
+            self._selected_part = ("piece", record["name"])
+        self._wings_changed()
+
+    def _piece_problems(self):
+        """(part key, what to do) for every 3-D part that is in use and incomplete."""
+
+        problems = ((piece["name"], self.model.piece_problem(piece)) for piece in self.model.active_pieces())
+        return [(("piece", name), problem) for name, problem in problems if problem]
 
     # ---- gaps and seams ----------------------------------------------------
 
@@ -1088,12 +1189,17 @@ class VehicleAssemblyUiMixin:
             picker.set_loaded_dataset_catalog(self._loaded_dataset_catalog)
         return dialog
 
-    def _add_gap(self, files=()):
+    def _line_course(self, dataset_id):
+        from .vehicle_builder import line_course
+
+        return line_course(self.model.values, dataset_id)
+
+    def _add_gap(self, files=(), course="line"):
         """Ask for a gap or seam; ``files`` are the responses to start with."""
 
         try:
             self._ensure_vehicle_editable()
             pair = sort_pair(files) if len(files) == 2 else (*files, "", "")[:2]
-            self._gap_dialog(self.add_gap, files=pair).exec()
+            self._gap_dialog(self.add_gap, files=pair, course=course).exec()
         except Exception as exc:
             self._show_error(str(exc))

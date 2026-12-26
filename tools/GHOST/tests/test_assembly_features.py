@@ -633,8 +633,8 @@ class Wings(BuildFiles):
         self.assertEqual([path.name for path in self.dir.glob("*kept*.grim")], [])
 
 
-class RingGaps(BuildFiles):
-    """A gap around a round body: the difference of two solved bodies, on the body's skin."""
+class RoundBodies(BuildFiles):
+    """A round body without a gap around it and with one, as GHOST saves them."""
 
     TUBE = [(0.0, 0.5), (0.1, 0.3), (0.1, -0.5), (0.0, -0.5)]
     GAP = [(0.1, 0.02), (0.09, 0.02), (0.09, 0.0), (0.1, 0.0)]
@@ -646,7 +646,6 @@ class RingGaps(BuildFiles):
         self.round("tube.grim", self.TUBE)
         self.round("notched.grim", self.notched, 0.02)
         write_stl(self.dir / "tube.stl", revolved(self.TUBE) @ CAD2AXIS)
-        self.ring = self.pair("notched.grim", "tube.grim")
 
     def round(self, name, outline, gap=0.0, *, nose=0.0, elevations=ELEVATIONS, frequency=GHZ):
         """A round body as GHOST saves it, with an invented response of both channels."""
@@ -657,6 +656,14 @@ class RingGaps(BuildFiles):
         return Path(fields.save_monostatic_grim(
             {frequency: solved}, np.array(outline), str(self.dir / name),
             azimuths_deg=self.AZIMUTHS, elevations_deg=elevations, axis_az_deg=nose))
+
+
+class RingGaps(RoundBodies):
+    """A gap around a round body: the difference of two solved bodies, on the body's skin."""
+
+    def setUp(self):
+        super().setUp()
+        self.ring = self.pair("notched.grim", "tube.grim")
 
     def pair(self, with_gap, without_gap, **options):
         return {"name": "Joint", "with_gap": str(self.dir / with_gap),
@@ -729,6 +736,161 @@ class RingGaps(BuildFiles):
         said = str(self.ringed("other.grim", surface_mesh=str(self.dir / "notched.stl")).validation_warnings)
         self.assertIn("already in the shape of the body", said)
         self.assertIn("not checked that gap 'Joint' lies on", str(self.ringed("other.grim").validation_warnings))
+
+
+class SolvedPieces(RoundBodies):
+    """A part solved in 3-D where it is, such as an inlet: one response, already subtracted."""
+
+    BARE = dict(surface_mesh=None, shadow=False, line_locations_csv=None, line_datasets={}, nose_azimuth_deg=0.0)
+
+    def setUp(self):
+        super().setUp()
+        self.body("body.grim", self.AZIMUTHS)
+        self.line = {**self.line, "perimeter": 0.7 * self.line["perimeter"] - [0.0, 0.5, 0.0]}
+        self.inlet = self.body("inlet.grim", self.AZIMUTHS)
+        self.added = amplitude(load(self.inlet))
+        # As Plotting marks one response less another.
+        self.write_in("inlet.grim", coherent_sample_qa_json=json.dumps({"operation": "coherent-subtract"}))
+
+    def write_in(self, name, **entries):
+        with np.load(self.dir / name, allow_pickle=False) as data:
+            payload = {**data, **entries}
+        with open(self.dir / name, "wb") as stream:
+            np.savez(stream, **payload)
+
+    def with_piece(self, response="inlet.grim", body="body.grim", name="Inlet", **options):
+        for old in self.dir.glob("vehicle*.grim"):
+            old.unlink()
+        return self.plan(self.dir / body, **{**self.BARE, "pieces": (
+            dict(name=name, response=str(self.dir / response)),), **options})
+
+    def test_it_is_added_as_it_is(self):
+        plan = self.with_piece()
+        self.assertEqual(len(plan.validation_warnings), 0, plan.validation_warnings)
+        np.testing.assert_allclose(amplitude(self.features(plan)), self.added, atol=1e-12)
+        saved = load(plan.output_path)
+        np.testing.assert_allclose(amplitude(saved), amplitude(load(self.dir / "body.grim")) + self.added, atol=1e-12)
+        record, = plan.feature_provenance["pieces"]
+        self.assertEqual((record["part"], record["stated_as_difference"]), ("Inlet", True))
+        self.assertEqual(len(record["response"]["sha256"]), 64)
+        for index, elevation in enumerate(self.ELEVATIONS):
+            (kind, name, field), = part_cut(plan, GHZ, elevation)["parts"]
+            self.assertEqual((kind, name), ("piece", "Inlet"))
+            np.testing.assert_allclose(field, self.added[:, index, 0], atol=1e-12)
+            sample = ContributionInspector().evaluate(plan, GHZ, 60.0, elevation)
+            self.assertEqual(sample["labels"][-1], "Part Inlet")
+            np.testing.assert_allclose(sample["fields"][-1], self.added[2, index, 0], atol=1e-12)
+        # Beside every other kind of part it adds the same, and it can be left out.
+        parts = dict(surface_mesh=str(self.dir / "box.stl"), line_locations_csv=str(self.dir / "lines.csv"),
+                     line_datasets={"seam": str(self.dir / "seam.grim")}, wings=(self.wing(),))
+        both = amplitude(self.features(self.with_piece(**parts)))
+        alone = amplitude(self.features(self.with_piece(**{**parts, "pieces": (
+            dict(name="Inlet", response="gone.grim", enabled=False),)})))
+        np.testing.assert_allclose(both - alone, self.added, atol=1e-12)
+
+    def test_the_same_piece_in_other_files(self):
+        """Another direction of V, another order, another numbering, and more than the body has."""
+        def other_order(payload):
+            for key in ("rcs_amp_real", "rcs_amp_imag", "rcs_power", "rcs_phase"):
+                payload[key] = np.roll(payload[key], 6, axis=0)[..., ::-1]
+            payload["azimuths"] = np.roll(payload["azimuths"], 6) - np.repeat([360.0, 0.0], 6)
+            payload["polarizations"] = payload["polarizations"][::-1]
+
+        def only_hv(payload):
+            payload["polarizations"] = np.array(["VV", "HH", "HV"])
+
+        self.rewrite(self.inlet, "conic.grim", as_conic)
+        self.rewrite(self.inlet, "order.grim", other_order)
+        self.rewrite(self.inlet, "hv.grim", only_hv)
+        self.body("finer.grim", np.arange(0.0, 360.0, 15.0), (-20.0, -10.0, 0.0, 10.0, 20.0))
+        for nose in (0.0, 90.0):
+            for name in ("conic.grim", "order.grim", "hv.grim", "finer.grim"):
+                with self.subTest(name, nose=nose):
+                    plan = self.with_piece(name, nose_azimuth_deg=nose)
+                    np.testing.assert_allclose(amplitude(self.features(plan)), self.added, atol=1e-12)
+        few = dict(study_azimuths_deg=(60.0, 330.0), study_elevations_deg=(20.0,))
+        np.testing.assert_allclose(amplitude(self.features(self.with_piece("order.grim", **few))),
+                                   self.added[[2, 11]][:, [2]], atol=1e-12)
+
+    def test_a_piece_without_cross_pol(self):
+        def two_channels(payload):
+            for key in ("rcs_amp_real", "rcs_amp_imag", "rcs_power", "rcs_phase"):
+                payload[key] = payload[key][..., :2]
+            payload["polarizations"] = payload["polarizations"][:2]
+
+        self.rewrite(self.inlet, "two.grim", two_channels)
+        plan = self.with_piece("two.grim", nose_azimuth_deg=90.0)
+        self.assertIn("two.grim holds VV and HH only, so Inlet adds no cross-pol", str(plan.validation_warnings))
+        added = amplitude(self.features(plan))
+        np.testing.assert_allclose(added[..., :2], self.added[..., :2], atol=1e-12)
+        self.assertLess(np.abs(added[..., 2:]).max(), 1e-15)
+        # The other way around, the body stays without it and the parts keep it.
+        self.rewrite(self.dir / "body.grim", "body_two.grim", two_channels)
+        plan = self.with_piece(body="body_two.grim")
+        self.assertIn("so the parts' cross-pol is not in the saved vehicle", str(plan.validation_warnings))
+        np.testing.assert_allclose(amplitude(self.features(plan)), self.added, atol=1e-12)
+
+    def test_the_nose_of_both_files(self):
+        """A piece that records its nose is turned to the body's. One that does not is taken as it is."""
+        self.round("ahead.grim", self.notched, 0.02)
+        self.round("left.grim", self.notched, 0.02, nose=90.0)
+        ahead, left = (self.with_piece(name, "tube.grim", nose_azimuth_deg=None) for name in ("ahead.grim", "left.grim"))
+        self.assertIn("turned by -90 deg", str(left.validation_warnings))
+        self.assertNotIn("turned", str(ahead.validation_warnings))
+        added = amplitude(self.features(ahead))
+        left = self.with_piece("left.grim", "tube.grim", nose_azimuth_deg=None)
+        np.testing.assert_allclose(amplitude(self.features(left)), added, atol=1e-12)
+        self.assertIn("does not say where its nose is", str(self.with_piece(body="tube.grim", nose_azimuth_deg=None).validation_warnings))
+
+        for name, axis in (("table.grim", "grim_elevation_waterline_zero_top_positive"),
+                           ("theta.grim", "sentri_theta_top_zero")):
+            units = {**json.loads(str(load(self.inlet)["units"])), "elevation_coordinate_convention": axis}
+            shutil.copy(self.inlet, self.dir / name)
+            self.write_in(name, source_format="SENTRi compact MHz RCS table", units=json.dumps(units))
+        self.round("tube_left.grim", self.TUBE, nose=90.0)
+        self.assertIn("shift the azimuths of table.grim by -90 deg in Plotting",
+                      str(self.with_piece("table.grim", "tube.grim", nose_azimuth_deg=None).validation_warnings))
+        self.assertNotIn("nose", str(self.with_piece("table.grim", "tube_left.grim", nose_azimuth_deg=None).validation_warnings))
+        with self.assertRaisesRegex(ValueError, "Part 'Inlet': theta.grim: it retains unconverted SENTRi"):
+            self.with_piece("theta.grim")
+
+    def test_a_piece_that_still_holds_the_body(self):
+        body, inlet = (load(self.dir / name) for name in ("body.grim", "inlet.grim"))
+        whole = amplitude(body) + 0.3 * amplitude(inlet)
+
+        def filled(payload):
+            payload.update(rcs_amp_real=whole.real, rcs_amp_imag=whole.imag, rcs_phase=np.angle(whole),
+                           rcs_power=4.0 * np.pi * np.abs(whole) ** 2)
+
+        self.rewrite(self.inlet, "whole.grim", filled)
+        self.assertIn("whole.grim looks much like the body's own response, so the body may count twice",
+                      str(self.with_piece("whole.grim").validation_warnings))
+        self.rewrite(self.inlet, "unsaid.grim", lambda payload: None)
+        self.assertIn("unsaid.grim does not say that it is a difference",
+                      str(self.with_piece("unsaid.grim").validation_warnings))
+        self.rewrite(self.inlet, "empty.grim", lambda payload: payload.update({
+            key: 0.0 * payload[key] for key in ("rcs_amp_real", "rcs_amp_imag", "rcs_power", "rcs_phase")}))
+        self.assertIn("so Inlet adds nothing", str(self.with_piece("empty.grim").validation_warnings))
+
+    def test_what_does_not_fit_is_refused(self):
+        self.body("few.grim", self.AZIMUTHS[:-1])
+        self.body("level.grim", self.AZIMUTHS, (0.0,))
+        self.rewrite(self.inlet, "high.grim", lambda payload: payload.update(frequencies=np.array([2.0 * GHZ])))
+        for name, said in (("few.grim", "few.grim does not hold 1 of the body's azimuths, such as 330 deg"),
+                           ("level.grim", "does not hold 2 of the body's elevations, such as -20 deg"),
+                           ("high.grim", "does not hold 1 of the body's frequencies, such as 3 GHz.*Checks and options"),
+                           ("seam.grim", "seam.grim is a 2-D response"), ("gone.grim", "was not found")):
+            with self.subTest(name), self.assertRaisesRegex((ValueError, FileNotFoundError), "Part 'Inlet': .*" + said):
+                self.with_piece(name)
+        self.with_piece("few.grim", study_azimuths_deg=(60.0,))
+        piece = dict(name="Inlet", response=str(self.inlet))
+        for pieces, said in (((piece, piece), "names of 3-D parts must be unique: Inlet"),
+                             ((piece, {**piece, "name": "Other"}), "'Inlet' and 'Other' hold the same response"),
+                             (({**piece, "response": ""},), "choose its response")):
+            with self.subTest(said), self.assertRaisesRegex(ValueError, said):
+                self.with_piece(pieces=pieces)
+        with self.assertRaisesRegex(ValueError, "aliases the response of a part"):
+            self.with_piece(name="Inlet", pieces=(piece,), output_grim=str(self.inlet))
 
 
 class SectionAngles(unittest.TestCase):

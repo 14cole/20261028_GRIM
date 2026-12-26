@@ -557,6 +557,7 @@ def format_study_samples(samples) -> str:
 
 
 from GRIM_Backend.assembly.gaps import normalize_rings, ring_files, ring_problem
+from GRIM_Backend.assembly.pieces import normalize_pieces, piece_files, piece_problem
 from GRIM_Backend.assembly.wings import (
     blank_body, normalize_wings, wing_problem, wing_section_files,
 )
@@ -2395,6 +2396,7 @@ class FeatureAssemblyFormModel:
             for section, path in wing_section_files(values.wings)
         )
         protected.extend((f"gap response {which}", path) for which, path in ring_files(values.rings))
+        protected.extend((f"response of {name}", path) for name, path in piece_files(values.pieces))
         for label, path in protected:
             if not _clean_path(path):
                 continue
@@ -2414,12 +2416,29 @@ class FeatureAssemblyFormModel:
 
         return [ring for ring in self.values.rings if ring["enabled"]]
 
+    def active_pieces(self) -> list[dict[str, Any]]:
+        """The parts in use that were solved in 3-D where they are, such as an inlet."""
+
+        return [piece for piece in self.values.pieces if piece["enabled"]]
+
+    def piece_problem(self, piece) -> str:
+        """What still has to be done for a 3-D part, or an empty string."""
+
+        values = self.values
+        try:
+            nose = parse_nose_azimuth(values.nose_azimuth_deg)
+        except ValueError:          # said at the body
+            nose = None
+        return piece_problem(
+            piece, base_dir=values.base_dir, body=_clean_path(values.base_grim), nose_azimuth_deg=nose,
+            looks=(values.study_frequencies_ghz, values.study_azimuths_deg, values.study_elevations_deg))
+
     def is_wings_alone(self) -> bool:
         """Wings without a body file: the look grid is entered instead."""
 
         values = self.values
-        return bool(self.active_wings()) and not self.active_rings() and not any(map(_clean_path, (
-            values.base_grim, values.point_locations_csv, values.line_locations_csv)))
+        return bool(self.active_wings()) and not self.active_rings() and not self.active_pieces() and not any(
+            map(_clean_path, (values.base_grim, values.point_locations_csv, values.line_locations_csv)))
 
     def missing_grid_axes(self) -> tuple[str, ...]:
         """The look axes that a vehicle without a body file still needs."""
@@ -2449,6 +2468,10 @@ class FeatureAssemblyFormModel:
                 raise ValueError(problem[0].upper() + problem[1:] + ".")
         for ring in normalize_rings(values.rings):
             problem = ring["enabled"] and ring_problem(ring, base_dir=values.base_dir)
+            if problem:
+                raise ValueError(problem[0].upper() + problem[1:] + ".")
+        for piece in normalize_pieces(values.pieces):
+            problem = piece["enabled"] and self.piece_problem(piece)
             if problem:
                 raise ValueError(problem[0].upper() + problem[1:] + ".")
         if not _clean_path(values.output_grim):
@@ -2557,12 +2580,13 @@ class FeatureAssemblyFormModel:
             # No body: nothing to cast a shadow, and azimuth 0 is the nose.
             base_grim, shadow = blank_body(*study.values()), False
             nose_azimuth = 0.0 if nose_azimuth is None else nose_azimuth
-        wings, rings = self.active_wings(), self.active_rings()
+        wings, rings, pieces = self.active_wings(), self.active_rings(), self.active_pieces()
         return adapter.request_factory(
             **study,
             # Left out when unused, so a backend without them still works.
             **({"wings": tuple(wings)} if wings else {}),
             **({"rings": tuple(rings)} if rings else {}),
+            **({"pieces": tuple(pieces)} if pieces else {}),
             nose_azimuth_deg=nose_azimuth,
             base_grim=base_grim,
             output_grim=_clean_path(values.output_grim),
@@ -2661,6 +2685,7 @@ class FeatureAssemblyFormModel:
             ),
             json.dumps(self.active_wings(), sort_keys=True),
             json.dumps(self.active_rings(), sort_keys=True),
+            json.dumps(self.active_pieces(), sort_keys=True),
             # Last, so that validated_plan_is_current can leave it out.
             path_signature(values.output_grim, output=True),
         )
@@ -2702,6 +2727,9 @@ class FeatureAssemblyFormModel:
         )
         sources.extend(
             (f"gap:{which}", _clean_path(path), False) for which, path in ring_files(self.active_rings())
+        )
+        sources.extend(
+            (f"part:{name}", _clean_path(path), False) for name, path in piece_files(self.active_pieces())
         )
         return tuple(
             (

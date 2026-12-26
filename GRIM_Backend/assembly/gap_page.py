@@ -20,13 +20,15 @@ def _file_picker(picker_type, which, parent):
 
 
 class GapDialog(QDialog):
-    """Asks for the two files of a gap and, for one along a line, for its start and end.
+    """Asks for the response of a gap and where it is: its start and end, or two corners of a door.
 
-    ``submit`` takes the entries and raises a ValueError that says what to correct. With
-    ``line`` the dialog only moves that line, given as (name, start, end).
+    The response is a difference already, or GRIM makes it from a solution with the gap and one
+    without it. ``submit`` takes the entries and raises a ValueError that says what to correct.
+    With ``line`` the dialog only moves that line or door, given as (name, start, end).
     """
 
-    def __init__(self, picker_type, submit, *, units, has_skin, files=("", ""), line=None, parent=None):
+    def __init__(self, picker_type, submit, *, units, has_skin, files=("", ""), course="line", line=None,
+                 parent=None):
         super().__init__(parent)
         self._submit = submit
         self.setWindowTitle(f"Move {line[0]}" if line else "Add a gap or seam")
@@ -36,8 +38,10 @@ class GapDialog(QDialog):
         form.setRowWrapPolicy(QFormLayout.WrapLongRows)
         layout.addLayout(form)
         self.course = NoWheelComboBox(self)
-        for text, around in (("Along a line", False), ("All the way around the body", True)):
-            self.course.addItem(text, around)
+        for text, each in (("Along a line", "line"), ("Around a door or panel", "door"),
+                           ("All the way around the body", "around")):
+            self.course.addItem(text, each)
+        self.course.setCurrentIndex(self.course.findData(course))
         form.addRow("The gap runs:", self.course)
         self.pickers = {}
         for (key, which), path in zip(RING_FILES.items(), files):
@@ -45,7 +49,7 @@ class GapDialog(QDialog):
             picker.set_path(path)
             picker.editing_finished.connect(self._files_chosen)
             form.addRow(which.capitalize() + ":", picker)
-        self.name_edit = QLineEdit(line[0] if line else "Gap", self)
+        self.name_edit = QLineEdit(line[0] if line else self._usual_name(), self)
         form.addRow("Name:", self.name_edit)
         example = "x, y, z in " + (units or "the vehicle's units")
         self.start_edit, self.end_edit = QLineEdit(self), QLineEdit(self)
@@ -78,6 +82,7 @@ class GapDialog(QDialog):
         self.buttons.rejected.connect(self.reject)
         layout.addWidget(self.buttons)
         self._moves, self._has_skin = bool(line), has_skin
+        self._named = self.name_edit.text()
         if line:
             self.start_edit.setText(format_vector(line[1]))
             self.end_edit.setText(format_vector(line[2]))
@@ -85,45 +90,64 @@ class GapDialog(QDialog):
                 form.setRowVisible(field, False)
         self.course.currentIndexChanged.connect(self._show_what_is_needed)
         self._files_chosen()
-        self._show_what_is_needed()
+
+    def _usual_name(self):
+        return "Door" if self.course.currentData() == "door" else "Gap"
 
     def _files_chosen(self):
-        """Two round bodies make a gap all the way around, two 2-D responses one along a line."""
+        """Round bodies make a gap all the way around, 2-D responses one along a line or a door."""
 
         for picker in self.pickers.values():
             traits = response_traits(picker.path()) if picker.path() else ()
-            if "round body" in traits or "2-D" in traits:
-                self.course.setCurrentIndex(self.course.findData("round body" in traits))
-                return
+            if "round body" in traits:
+                self.course.setCurrentIndex(self.course.findData("around"))
+            elif "2-D" in traits and self.course.currentData() == "around":
+                self.course.setCurrentIndex(self.course.findData("line"))
+            else:
+                continue
+            break
+        self._show_what_is_needed()
 
     def _show_what_is_needed(self):
-        around = self.course.currentData()
+        course = self.course.currentData()
+        around, door = course == "around", course == "door"
+        if self.name_edit.text() == self._named and not self._moves:
+            self._named = self._usual_name()
+            self.name_edit.setText(self._named)
         for field in (self.start_edit, self.end_edit, self.faces):
             self.form.setRowVisible(field, not around)
+        self.form.labelForField(self.start_edit).setText("One corner:" if door else "Starts at:")
+        self.form.labelForField(self.end_edit).setText("Opposite corner:" if door else "Ends at:")
         self.form.setRowVisible(self.mirror, not around and not self._moves)
-        self.pickers["without_gap"].edit.setPlaceholderText(
-            "" if around else "blank if the first file is already the difference")
-        laid = "GRIM lays the line on the skin of the body." if self._has_skin else (
-            "Choose the body's surface mesh first to have GRIM lay the line on its skin.")
-        self.hint.setText(
-            "The body itself, solved with the gap and without it in GHOST's Body of Revolution page, at "
-            "the same angles as the vehicle's body. The files say where the gap is." if around else laid
-            if self._moves else "The skin around the gap, solved with the gap and without it in GHOST's 2-D "
-            "page. GRIM subtracts the two. " + laid)
+        # The second file is needed only when the first one is not a difference yet.
+        with_gap, without_gap = self.pickers.values()
+        traits = response_traits(with_gap.path()) if with_gap.path() else frozenset()
+        pair = bool(without_gap.path()) or bool(traits) and (
+            "whole" in traits if "2-D" in traits else around and not traits & {"difference", "parts only"})
+        self.form.setRowVisible(without_gap, pair and not self._moves)
+        self.form.labelForField(with_gap).setText("With the gap:" if pair else "Response:")
+        laid = ("GRIM lays the four edges on the skin of the body: two along it and two across." if door
+                else "GRIM lays the line on the skin of the body.") if self._has_skin else (
+            "Choose the body's surface mesh first to have GRIM lay the " + (
+                "door" if door else "line") + " on its skin.")
+        source = "GRIM subtracts the two." if pair else (
+            f"From GHOST's {'Body of Revolution' if around else '2-D'} page: the {'body' if around else 'skin'} with "
+            "the gap less the same without it. Not subtracted yet? Choose the one with the gap.")
+        self.hint.setText(laid if self._moves else source + " " + (
+            "The files say where the gap is." if around else laid))
         self.problem.hide()
         self.adjustSize()
 
     def entries(self) -> dict:
-        if self.course.currentData():
-            return {"around": True, "name": self.name_edit.text().strip(),
-                    **{key: picker.path() for key, picker in self.pickers.items()}}
-        return {
-            "around": False, "name": self.name_edit.text().strip(),
-            **{key: picker.path() for key, picker in self.pickers.items()},
-            "start": parse_vector(self.start_edit.text(), "Starts at"),
-            "end": parse_vector(self.end_edit.text(), "Ends at"),
-            "faces": self.faces.currentData(), "mirror": self.mirror.isChecked(),
-        }
+        course = self.course.currentData()
+        shown = {key: picker.path() if self.form.isRowVisible(picker) else "" for key, picker in self.pickers.items()}
+        entries = {"course": course, "name": self.name_edit.text().strip(), **shown}
+        if course == "around":
+            return entries
+        first, second = ("One corner", "Opposite corner") if course == "door" else ("Starts at", "Ends at")
+        return {**entries, "start": parse_vector(self.start_edit.text(), first),
+                "end": parse_vector(self.end_edit.text(), second),
+                "faces": self.faces.currentData(), "mirror": self.mirror.isChecked()}
 
     def accept(self):
         self.setCursor(Qt.WaitCursor)

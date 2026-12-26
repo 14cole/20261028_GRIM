@@ -1,0 +1,97 @@
+"""Parts of a vehicle that were solved in 3-D where they are, such as an inlet.
+
+Each is one response that is already subtracted: the solution with the part less the one
+without it. A record is a plain JSON-ready mapping, so recipes store it as it is:
+
+    name, enabled, response
+
+The physics lives in ``ghost_backend.assembly.pieces``.
+"""
+from __future__ import annotations
+
+from functools import lru_cache
+from pathlib import Path
+from typing import Any, Iterable, Mapping
+import zipfile
+
+
+def _backend():
+    from GRIM_Backend.integrations.ghost import load_ghost_module
+
+    return load_ghost_module("ghost_backend.assembly.pieces")
+
+
+def normalize_pieces(pieces: Any) -> list[dict[str, Any]]:
+    """Checked copies with every field present; a response that is not chosen yet is ""."""
+
+    if not isinstance(pieces, (list, tuple)):
+        raise ValueError("3-D parts must be a list.")
+    result: list[dict[str, Any]] = []
+    for index, piece in enumerate(pieces, 1):
+        if not isinstance(piece, Mapping):
+            raise ValueError(f"3-D part {index} must be an object.")
+        name = str(piece.get("name", "")).strip()
+        if not name:
+            raise ValueError(f"3-D part {index} needs a name.")
+        if name.casefold() in {other["name"].casefold() for other in result}:
+            raise ValueError(f"Two 3-D parts are named {name!r}; give each its own name.")
+        enabled = piece.get("enabled", True)
+        if not isinstance(enabled, bool):
+            raise ValueError(f"{name}: enabled must be true or false.")
+        result.append({"name": name, "enabled": enabled, "response": str(piece.get("response") or "").strip()})
+    return result
+
+
+def piece_files(pieces: Iterable[Mapping[str, Any]]):
+    """(name, path) of every response chosen so far."""
+
+    for piece in pieces:
+        if piece["response"]:
+            yield piece["name"], piece["response"]
+
+
+def piece_name(path) -> str:
+    """A name for the part of this response file."""
+
+    name = " ".join(Path(path).stem.replace("_", " ").split()) or "Part"
+    return name[:1].upper() + name[1:]
+
+
+@lru_cache(maxsize=64)
+def _problem(name, response, body, looks, nose_azimuth_deg):
+    """Why this response can't be added, given the (path, size, time) of the files."""
+
+    backend = _backend()
+    try:
+        piece = backend.Piece(name, response[0])
+        if body is not None:
+            piece.on_grid(backend.grid_of_body(body[0], *looks, nose_azimuth_deg=nose_azimuth_deg))
+    except (OSError, ValueError, KeyError, zipfile.BadZipFile) as exc:
+        return str(exc).removeprefix(f"Part {name!r}: ").rstrip(".")
+    return ""
+
+
+def piece_problem(piece: Mapping[str, Any], *, base_dir: str | None = None, body: str = "",
+                  looks=(None, None, None), nose_azimuth_deg: float | None = None) -> str:
+    """What still has to be done for this part, or an empty string.
+
+    With the ``body`` response it is also checked that the part has all its looks, or those
+    entered as frequencies, azimuths and elevations.
+    """
+
+    from GRIM_Backend.assembly.model import _resolved_user_path
+
+    if not piece["response"]:
+        return f"choose the response of {piece['name']}"
+    stamps = []
+    for path in (piece["response"], body):
+        source = _resolved_user_path(path, base_dir=base_dir) if path else None
+        if source is None or not source.is_file():
+            stamps.append(None)
+            continue
+        stat = source.stat()
+        stamps.append((str(source), stat.st_size, stat.st_mtime_ns))
+    if stamps[0] is None:
+        return f"find the missing file {Path(piece['response']).name} of {piece['name']}"
+    looks = tuple(None if axis is None else tuple(axis) for axis in looks)
+    return _problem(piece["name"], stamps[0], stamps[1], looks, nose_azimuth_deg)

@@ -32,7 +32,8 @@ _GAP_WORDS = {"with", "gap", "gaps", "gapped", "seam", "slot", "groove", "notch"
 def _response_traits_cached(path, size, modified):
     from GRIM_Backend.integrations.ghost import load_ghost_module
 
-    kept = ("units", "history", "assembly_response_role", "coherent_sample_qa_json", "frequencies")
+    kept = ("units", "history", "assembly_response_role", "coherent_sample_qa_json", "phase_reference",
+            "frequencies")
     with zipfile.ZipFile(path) as archive:
         held = {name.removesuffix(".npy") for name in archive.namelist()}
         fields = {key: np.load(io.BytesIO(archive.read(key + ".npy")), allow_pickle=False)
@@ -48,6 +49,8 @@ def _response_traits_cached(path, size, modified):
         traits.add("parts only")
     if '"coherent-subtract"' in text("coherent_sample_qa_json"):
         traits.add("difference")
+    if "vehicle frame" in text("phase_reference"):
+        traits.add("vehicle axes")
     highest = float(np.max(fields["frequencies"])) if np.size(fields.get("frequencies", ())) else 0.0
     return frozenset(traits), highest
 
@@ -65,7 +68,8 @@ def _traits(path, base_dir):
 
 def response_traits(path, *, base_dir=None) -> frozenset[str]:
     """What sets a response apart: "2-D" or "3-D", "round body" for one that GHOST solved,
-    "whole" for a 2-D solution with nothing subtracted, "difference" and "parts only"."""
+    "whole" for a 2-D solution with nothing subtracted, "difference" and "parts only", and
+    "vehicle axes" for one that was solved where it is on the vehicle."""
 
     return _traits(path, base_dir)[0]
 
@@ -225,7 +229,42 @@ def subtract_gap(with_gap, without_gap) -> str:
 _DEEPEST = 9            # at most 2**9 pieces
 _NEARBY = 0.02          # share of the body's size up to which a rough place is moved onto the skin
 _FACING = 0.1           # cosine between the skin and the way a gap faces, at least
+_STEPS_IN_PLANE = 60
+_IN_PLANE_M = 1.0e-6
 _HALF_AROUND = 0.42     # rise of the skin over the middle of a chord, as a share of it
+
+
+def _skin_of(surface, profile, faces):
+    """The function that finds the nearest skin and its outward directions, and the skin's size.
+
+    ``faces`` is a rough outward direction: only skin that faces that way is used, which tells
+    the two sides of a thin part apart.
+    """
+
+    from GRIM_Backend.assembly.placement_editor import project_to_surface
+
+    if surface is not None and faces is not None:
+        facing = surface.face_normals @ (np.asarray(faces, float) / np.linalg.norm(faces)) > _FACING
+        if not facing.any():
+            raise ValueError("No skin of the body faces that way.")
+        surface = type(surface)(surface.triangles[facing])
+    size = np.ptp(profile if surface is None else surface.triangles.reshape(-1, 3), axis=0).max()
+    return lambda points: project_to_surface(points, surface=surface, profile=profile), size
+
+
+def _within_plane(on_skin, axis):
+    """The same for skin that is cut by a plane: each point keeps its coordinate along ``axis``."""
+
+    def nearest(points):
+        moving = np.array(points, float)
+        for _step in range(_STEPS_IN_PLANE):
+            found, normals = on_skin(moving)
+            if np.abs(found[:, axis] - points[:, axis]).max() < _IN_PLANE_M:
+                break
+            moving = found.copy()
+            moving[:, axis] = points[:, axis]
+        return found, normals
+    return nearest
 
 
 def lay_on_skin(start, end, *, surface=None, profile=None, faces=None, closeness=2.5e-4):
@@ -233,34 +272,32 @@ def lay_on_skin(start, end, *, surface=None, profile=None, faces=None, closeness
 
     All in meters and CAD axes. Returns its vertices, the outward direction at each, and how
     far the two ends were from the skin. The path has as many vertices as it takes to stay
-    within ``closeness`` of the skin. ``faces`` is a rough outward direction: only skin that
-    faces that way is used, which tells the two sides of a thin part apart. Without any skin
-    it is the direction itself.
+    within ``closeness`` of the skin. ``faces`` is a rough outward direction, see ``_skin_of``.
+    Without any skin it is the direction itself.
     """
 
-    from GRIM_Backend.assembly.placement_editor import project_to_surface
-
     ends = np.array([start, end], float)
-    length = float(np.linalg.norm(ends[1] - ends[0]))
     if surface is None and profile is None:
         if faces is None:
             raise ValueError("Say which way the gap faces, or choose the body's surface mesh first.")
         return ends, np.tile(np.asarray(faces, float), (2, 1)), np.zeros(2)
+    on_skin, size = _skin_of(surface, profile, faces)
+    _points, _normals, moved = _ends_on_skin(ends, ("start", "end"), on_skin, size, closeness)
+    return (*_path_on_skin(ends, on_skin, closeness), moved)
 
-    if surface is not None and faces is not None:
-        facing = surface.face_normals @ (np.asarray(faces, float) / np.linalg.norm(faces)) > _FACING
-        if not facing.any():
-            raise ValueError("No skin of the body faces that way.")
-        surface = type(surface)(surface.triangles[facing])
-    on_skin = lambda points: project_to_surface(points, surface=surface, profile=profile)
 
+def _ends_on_skin(ends, names, on_skin, size, closeness):
     points, normals = on_skin(ends)
     moved = np.linalg.norm(points - ends, axis=1)
-    size = np.ptp(profile if surface is None else surface.triangles.reshape(-1, 3), axis=0).max()
-    for which, off in zip(("start", "end"), moved):
-        if off > max(min(0.5 * length, _NEARBY * size), closeness):
+    for which, off in zip(names, moved):
+        if off > max(min(0.5 * np.linalg.norm(ends[1] - ends[0]), _NEARBY * size), closeness):
             raise ValueError(f"The {which} is {off / 0.0254:.3g} in away from the skin of the body. "
                              "Enter a place on the skin.")
+    return points, normals, moved
+
+
+def _path_on_skin(ends, on_skin, closeness):
+    points, normals = on_skin(ends)
     if np.linalg.norm(points[1] - points[0]) <= closeness:
         raise ValueError("The gap starts and ends at the same place on the skin.")
     for _depth in range(_DEEPEST):
@@ -269,12 +306,55 @@ def lay_on_skin(start, end, *, surface=None, profile=None, faces=None, closeness
         nearest, outward = (each.reshape(-1, 3, 3) for each in on_skin(tries.reshape(-1, 3)))
         rise = np.linalg.norm(nearest - tries, axis=-1)
         if np.any(rise.max(axis=1) > np.maximum(_HALF_AROUND * chords, closeness)):
-            raise ValueError("The start and the end are nearly on opposite sides of the body, so there "
-                             "is more than one way between them. Add the gap in two pieces, or as one "
+            raise ValueError("The two ends are nearly on opposite sides of the body, so there is more "
+                             "than one way between them. Add the gap in two pieces, or as one "
                              "that goes all the way around.")
         split = np.flatnonzero(rise.max(axis=1) > closeness)
         if not len(split):
             break
         points = np.insert(points, split + 1, nearest[split, 1], axis=0)
         normals = np.insert(normals, split + 1, outward[split, 1], axis=0)
-    return points, normals, moved
+    return points, normals
+
+
+def lay_door(corner, opposite, *, surface=None, profile=None, faces=None, closeness=2.5e-4):
+    """The four edges of a door on the skin, from two opposite corners.
+
+    Two edges run along the body and two across it, each of those at one station (y). A door
+    in a skin that faces along the body has both corners at one station: its edges then run
+    across and up. The other arguments are those of ``lay_on_skin``. Returns the (vertices,
+    outward directions) of each edge, end to end, and how far the two corners were from the
+    skin. Seen from outside the edges run clockwise, so that the door is always on the same
+    side of the gap: the right side of its 2-D drawing.
+    """
+
+    ends = np.array([corner, opposite], float)
+    axis = 1 if abs(ends[1, 1] - ends[0, 1]) > closeness else 2
+    if np.linalg.norm(np.delete(ends[1] - ends[0], axis)) <= closeness or abs(np.diff(ends[:, axis])[0]) <= closeness:
+        raise ValueError("The two corners are on one edge. Enter two corners that are diagonally opposite.")
+    if surface is None and profile is None:
+        points, normals, moved = lay_on_skin(*ends, faces=faces, closeness=closeness)
+        on_skin = on_station = lambda some: (np.asarray(some, float), np.tile(normals[:1], (len(some), 1)))
+    else:
+        on_skin, size = _skin_of(surface, profile, faces)
+        on_station = _within_plane(on_skin, axis)
+        points, normals, moved = _ends_on_skin(ends, ("first corner", "opposite corner"), on_skin, size, closeness)
+    others = points.copy()
+    others[:, axis] = points[::-1, axis]
+    placed, outward = on_station(others)
+    if (np.abs(placed[:, axis] - others[:, axis]).max() > closeness
+            or np.linalg.norm(placed - others, axis=1).max() > 0.5 * np.linalg.norm(points[1] - points[0])):
+        raise ValueError("The other two corners of the door are not on the skin of the body. Its edges run "
+                         "along the body and across it: enter two opposite corners of such a door.")
+    first, second = 0, 1
+    if np.cross(points[1] - points[0], placed[1] - placed[0]) @ (normals.sum(axis=0) + outward.sum(axis=0)) > 0.0:
+        first, second = 1, 0
+    # Corner, along to the other station and across, or the other way around.
+    loop = [points[0], placed[first], points[1], placed[second], points[0]]
+    edges = []
+    for one, other in zip(loop, loop[1:]):
+        across = abs(other[axis] - one[axis]) <= closeness
+        path, facing = _path_on_skin(np.array([one, other]), on_station if across else on_skin, closeness)
+        path[0], path[-1] = one, other
+        edges.append((path, facing))
+    return edges, moved
