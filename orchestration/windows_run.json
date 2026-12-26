@@ -9,9 +9,9 @@
    "on": "windows-2025"
   },
   {
-   "version": "UPD-099+UPD-097/tried.diff+UPD-099/tried.diff",
+   "version": "UPD-099+UPD-097/tried.diff+UPD-099/tried.diff+UPD-097/drop.diff+shift_drop/others.diff",
    "script": "UPD-097/explorer_drop.py",
-   "on": "windows-2022"
+   "on": "windows-2025"
   }
  ]
 }

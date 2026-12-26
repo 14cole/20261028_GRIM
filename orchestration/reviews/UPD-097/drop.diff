@@ -1,0 +1,252 @@
+diff --git a/GRIM_Backend/assembly/interference.py b/GRIM_Backend/assembly/interference.py
+index e3c02ce3..bec66b99 100644
+--- a/GRIM_Backend/assembly/interference.py
++++ b/GRIM_Backend/assembly/interference.py
+@@ -155,7 +155,10 @@ class InterferenceInspector(QWidget):
+     def inspect_at(self, frequency, azimuth, elevation, polarization):
+         """Evaluate every placement at this look."""
+         if self._thread is not None:
++            self._cancel.set()
++            self._asked = frequency, azimuth, elevation, polarization       # as soon as it has stopped
+             return
++        self._asked = None
+         for combo, value in ((self.frequency, frequency), (self.azimuth, azimuth), (self.elevation, elevation)):
+             combo.clear()
+             combo.addItem(f"{value:g}", value)
+@@ -283,6 +286,8 @@ class InterferenceInspector(QWidget):
+         self._thread = self._worker = None
+         self.evaluate.setEnabled(True)
+         self.family_study.setEnabled(True)
++        if getattr(self, "_asked", None):
++            self.inspect_at(*self._asked)
+ 
+     def select_instance(self, kind, instance_id):
+         if self._result is None:
+diff --git a/GRIM_Backend/assembly/panel.py b/GRIM_Backend/assembly/panel.py
+index 028fbb58..702b9cd5 100644
+--- a/GRIM_Backend/assembly/panel.py
++++ b/GRIM_Backend/assembly/panel.py
+@@ -1114,6 +1114,7 @@ if GUI_AVAILABLE:
+             self._next_requirement = ""
+             self._selected_part = ("body", "")
+             self._waiting_files: list[Callable[[], None]] = []
++            self._using_files = False
+             self._keep_status = False
+             self._part_problems: dict[tuple[str, str], str] = {}
+             # Placement kinds whose CSV was just chosen, and responses that
+diff --git a/GRIM_Backend/assembly/response_comparison.py b/GRIM_Backend/assembly/response_comparison.py
+index 49c02665..f667658d 100644
+--- a/GRIM_Backend/assembly/response_comparison.py
++++ b/GRIM_Backend/assembly/response_comparison.py
+@@ -200,6 +200,11 @@ def _covered(built, azimuths):
+     return ~hole[np.searchsorted(looks, wanted, side="right") - 1] | np.isin(wanted, looks)
+ 
+ 
++def _apart(azimuths, azimuth):
++    """How far each azimuth is from this one, the short way round."""
++    return np.abs((np.asarray(azimuths) - azimuth + 180.) % 360. - 180.)
++
++
+ def _angle_weights(azimuths):
+     """How much of the turn each stored azimuth stands for: half the gap on either side.
+ 
+@@ -696,6 +701,10 @@ class ResponseComparison(QWidget):
+ 
+     def _update(self, new_cut=False):
+         self._collect(new_cut)
++        if self._angle is not None and "axes" in (self._last_result or {}):
++            azimuths = self._last_result["axes"][0]             # those of a new body can be others
++            apart, step = _apart(azimuths, self._angle), np.max(np.diff(azimuths), initial=0.)
++            self._angle = float(azimuths[np.argmin(apart)]) if apart.min() <= max(step, 1e-9) else None
+         self.show_difference.setEnabled(any(
+             row["key"] == BODY and np.any(np.isfinite(row["db"])) for row in self._rows))
+         self._fill_table()
+@@ -788,7 +797,7 @@ class ResponseComparison(QWidget):
+         if self._last_result is None or "axes" not in self._last_result:
+             return
+         azimuths = self._last_result["axes"][0]
+-        self._angle = float(azimuths[np.argmin(np.abs(azimuths - azimuth))])
++        self._angle = float(azimuths[np.argmin(_apart(azimuths, azimuth))])
+         self._draw()
+         self._tell_parts()
+ 
+diff --git a/GRIM_Backend/assembly/tree.py b/GRIM_Backend/assembly/tree.py
+index 82267a68..939b1ccd 100644
+--- a/GRIM_Backend/assembly/tree.py
++++ b/GRIM_Backend/assembly/tree.py
+@@ -1920,15 +1920,21 @@ class AssemblyTree(QTreeWidget):
+ 
+     def dragEnterEvent(self, event) -> None:
+         mime = event.mimeData()
+-        if mime.hasFormat(MIME_DATASET) or mime.hasFormat(MIME_BRANCH) or mime.hasUrls():
++        if mime.hasFormat(MIME_DATASET) or mime.hasFormat(MIME_BRANCH):
+             event.acceptProposedAction()
++        elif mime.hasUrls():
++            event.setDropAction(Qt.DropAction.CopyAction)
++            event.accept()
+         else:
+             super().dragEnterEvent(event)
+ 
+     def dragMoveEvent(self, event) -> None:
+         mime = event.mimeData()
+-        if mime.hasFormat(MIME_DATASET) or mime.hasFormat(MIME_BRANCH) or mime.hasUrls():
++        if mime.hasFormat(MIME_DATASET) or mime.hasFormat(MIME_BRANCH):
+             event.acceptProposedAction()
++        elif mime.hasUrls():
++            event.setDropAction(Qt.DropAction.CopyAction)
++            event.accept()
+         else:
+             super().dragMoveEvent(event)
+ 
+@@ -2005,7 +2011,9 @@ class AssemblyTree(QTreeWidget):
+                     _attach(self, leaf, target)
+             if supported_paths:
+                 self.files_to_load.emit(supported_paths)
+-                event.acceptProposedAction()
++                # With Shift held Explorer proposes to move the files, and removes its own if that is accepted.
++                event.setDropAction(Qt.DropAction.CopyAction)
++                event.accept()
+                 return
+ 
+         super().dropEvent(event)
+diff --git a/GRIM_Backend/assembly/vehicle_ui.py b/GRIM_Backend/assembly/vehicle_ui.py
+index 13dc162c..44cdd407 100644
+--- a/GRIM_Backend/assembly/vehicle_ui.py
++++ b/GRIM_Backend/assembly/vehicle_ui.py
+@@ -763,11 +763,17 @@ class VehicleAssemblyUiMixin:
+     def _use_waiting_files(self):
+         """Take the files one after the other, as reading a CSV goes on in the background."""
+ 
+-        while self._waiting_files and not self.job_is_running():
+-            try:
+-                self._waiting_files.pop(0)()
+-            except Exception as exc:
+-                self._show_error(str(exc))
++        if self._using_files:                   # a question about the one before is still open
++            return
++        self._using_files = True
++        try:
++            while self._waiting_files and not self.job_is_running():
++                try:
++                    self._waiting_files.pop(0)()
++                except Exception as exc:
++                    self._show_error(str(exc))
++        finally:
++            self._using_files = False
+ 
+     def _use_mesh(self, path):
+         self.show_part("body")
+@@ -794,11 +800,12 @@ class VehicleAssemblyUiMixin:
+         """
+ 
+         parts = [found.key for found in self.vehicle_parts() if found.kind in ("point", "line") and found.name]
+-        body, bodies = ("body", ""), []
++        body, bodies, misfits = ("body", ""), [], []
+         for path in paths:
+             name, summary = Path(path).name, response_summary(path)
+             flat, solid = "Quantity: sigma_2d" in summary, "Quantity: sigma_3d" in summary
+-            misfit = lambda key: solid if key[0] == "line" else flat
++            solved = is_estimate(path)          # a whole body, never a point of it
++            misfit = lambda key: solid if key[0] == "line" else flat or solved and key[0] == "point"
+             targets = [key for key in parts if key[1].casefold() == Path(path).stem.casefold()]
+             if alone and part in [*parts, body]:
+                 targets = [part]
+@@ -807,9 +814,11 @@ class VehicleAssemblyUiMixin:
+                 targets = [self._selected_part]
+             target = (targets or [body])[0]
+             if misfit(target):
+-                raise ValueError(
++                misfits.append(
+                     f"{name} is a 2-D response, for a line. Drop it on that line in the parts list." if flat
++                    else f"{name} is a body from the PO solver, not the response of a point or line." if solved
+                     else f"{name} is a 3-D response, for the body or a point, not for a line.")
++                continue
+             if target == body:
+                 bodies.append(path)
+                 continue
+@@ -817,13 +826,15 @@ class VehicleAssemblyUiMixin:
+             self.show_part(*target)
+             self._announce(f"{name} is the response of {part_label(target[1])} now.")
+         if len(bodies) > 1:
+-            raise ValueError(
++            misfits.append(
+                 f"Which one is the body: {_short_list([Path(path).name for path in bodies])}? Drop that file alone.")
+-        if bodies and self._may_replace_body(bodies[0]):
++        elif bodies and self._may_replace_body(bodies[0]):
+             self.show_part(*body)
+             self.base_picker.set_path(bodies[0])
+             self.base_picker.editing_finished.emit()
+             self._announce(f"{Path(bodies[0]).name} is the body of this vehicle now.")
++        if misfits:
++            raise ValueError(" ".join(misfits))
+ 
+     # ---- adding parts ------------------------------------------------------
+ 
+@@ -853,6 +864,9 @@ class VehicleAssemblyUiMixin:
+             question.addButton(QMessageBox.Cancel)
+             question.exec()
+             if question.clickedButton() is add:
++                if self.job_is_running():       # the preview of what came before
++                    self._waiting_files.insert(0, lambda: self.add_placement_csv(kind, path))
++                    return
+                 try:
+                     self.add_placement_csv(kind, path)
+                 except Exception as exc:
+diff --git a/GRIM_Backend/assembly/workspace.py b/GRIM_Backend/assembly/workspace.py
+index ac967683..6f2785f4 100644
+--- a/GRIM_Backend/assembly/workspace.py
++++ b/GRIM_Backend/assembly/workspace.py
+@@ -2574,6 +2574,8 @@ if GUI_AVAILABLE:
+             self.interference_dialog.resize(980, 720)
+             self.interference_inspector = InterferenceInspector(self.interference_dialog)
+             QVBoxLayout(self.interference_dialog).addWidget(self.interference_inspector)
++            for button in self.interference_dialog.findChildren(QPushButton):
++                button.setAutoDefault(False)    # Enter ends an entry in the table and presses nothing
+             self.response_comparison.ready.connect(lambda: self.viewer_tabs.setCurrentWidget(self.response_comparison))
+             viewer_layout.addWidget(self.viewer_tabs, 1)
+             viewer_layout.addWidget(self.lbl_status)
+@@ -3732,14 +3734,17 @@ if GUI_AVAILABLE:
+ 
+         def dragEnterEvent(self, event) -> None:
+             if vehicle_files(event.mimeData()):
+-                event.acceptProposedAction()
++                event.setDropAction(Qt.DropAction.CopyAction)
++                event.accept()
+             else:                               # other files go to the datasets, as in every tab
+                 super().dragEnterEvent(event)
+ 
+         def dropEvent(self, event) -> None:
+             panel, files = self._feature_controls, vehicle_files(event.mimeData())
+             part = panel.part_at(self.mapToGlobal(event.position().toPoint()))
+-            event.acceptProposedAction()
++            # With Shift held Explorer proposes to move the files, and removes its own if that is accepted.
++            event.setDropAction(Qt.DropAction.CopyAction)
++            event.accept()
+             # The program that the files come from waits until this returns, so questions come later.
+             QTimer.singleShot(0, lambda: panel.use_files(files, part))
+ 
+diff --git a/GRIM_Backend/po/workspace.py b/GRIM_Backend/po/workspace.py
+index 1625427c..21f87a3e 100644
+--- a/GRIM_Backend/po/workspace.py
++++ b/GRIM_Backend/po/workspace.py
+@@ -764,7 +764,8 @@ class PoSolverWorkspace(QWidget):
+ 
+     def dragEnterEvent(self, event):
+         if self._droppable(event.mimeData()):
+-            event.acceptProposedAction()
++            event.setDropAction(Qt.DropAction.CopyAction)
++            event.accept()
+         else:                                   # other files go to the datasets, as in every tab
+             super().dragEnterEvent(event)
+ 
+@@ -775,7 +776,9 @@ class PoSolverWorkspace(QWidget):
+                 self.mesh.editing_finished.emit()
+             else:
+                 self.open_result(path)
+-        event.acceptProposedAction()
++        # With Shift held Explorer proposes to move the files, and removes its own if that is accepted.
++        event.setDropAction(Qt.DropAction.CopyAction)
++        event.accept()
+ 
+     def _droppable(self, dropped):
+         """The first mesh among the dropped files, or else the results of this solver."""

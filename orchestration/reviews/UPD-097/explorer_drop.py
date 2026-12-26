@@ -42,7 +42,7 @@ for name, kinds in dict(SetWindowPos=[ctypes.c_void_p, ctypes.c_void_p, *[ctypes
 print('screen:', user32.GetSystemMetrics(0), 'x', user32.GetSystemMetrics(1), '| Windows', sys.getwindowsversion().build, flush=True)
 
 folder = Path(tempfile.mkdtemp(prefix='dropped_from_')) / 'files for GRIM'; folder.mkdir()
-SETS = 'plain', 'plain_shift', 'copy_shift', 'table', 'table_shift', 'plot_shift', 'assembly', 'assembly_shift', 'po_shift', 'range1', 'range2', 'range3'
+SETS = 'plain', 'plain_shift', 'plain_range1', 'plain_range2', 'copy_shift', 'network', 'network_shift', 'table', 'table_shift', 'plot_shift', 'assembly', 'assembly_shift', 'po_shift', 'range1', 'range2', 'range3'
 angles = np.arange(0., 360., 30.)
 for one in SETS:
     if one.startswith(('table', 'plot', 'range')):
@@ -81,7 +81,8 @@ class Copies(Takes):
     def answer(self, event): event.setDropAction(Qt.DropAction.CopyAction); event.accept()
 
 
-def explorer_window():
+def explorer_window(path):
+    subprocess.Popen(['explorer.exe', str(path)])
     for _ in range(150):
         found = []
 
@@ -95,7 +96,7 @@ def explorer_window():
             return True
         user32.EnumWindows(each, None)
         if found:
-            return found[0]
+            time.sleep(2.); user32.SetWindowPos(found[0], -1, 0, 0, 600, 1000, 0x40); user32.SetForegroundWindow(found[0]); time.sleep(1.5); return found[0]
         time.sleep(.2)
     raise RuntimeError('no Explorer window')
 
@@ -145,7 +146,11 @@ def drag(start, target, shift, first=None):
     time.sleep(2.)
 
 
-failures, result, wanted = [], [], {}
+failures, result, wanted, pictures = [], [], {}, []
+
+
+def picture(told):
+    show(lambda: pictures.append((told, app.primaryScreen().grabWindow(0).toImage().scaledToWidth(1100, Qt.TransformationMode.SmoothTransformation))))
 
 
 def aim(widget, x=.5, y=.5):
@@ -165,12 +170,12 @@ def show(call):
 
 def work():
     try:
-        subprocess.Popen(['explorer.exe', str(folder)]); handle = explorer_window(); time.sleep(2.)
-        user32.SetWindowPos(handle, -1, 0, 0, 600, 1000, 0x40); user32.SetForegroundWindow(handle); time.sleep(1.5)
-        print('files in Explorer:', sorted(items(handle)), flush=True)
+        real = folder.resolve(); share = Path(f'//localhost/{real.drive[0]}$') / real.relative_to(real.anchor)
+        handle = explorer_window(share)                         # first the same folder by way of the network: there is no recycle bin for it
+        print('by the network:', share.is_dir(), sorted(items(handle))[:3], flush=True)
 
         def one(names, place, shift, told, first=None):
-            places, before = items(handle), in_the_bin()
+            takes.said = copies.said = 'did not arrive'; places, before = items(handle), in_the_bin()
             drag(places[names[-1]], aim(*place), shift, places[names[0]] if first else None)
             left = [name for name in names if where[name].exists()]
             print(f"{'gone ' if len(left) < len(names) else 'there'} {', '.join(names):26} {'with Shift' if shift else 'no key    '} on {told:34} still in the folder: {len(left)} of {len(names)}"
@@ -178,10 +183,13 @@ def work():
             result.append((names, len(left)))
 
         state = lambda: takes.said
+        one(['network'], (takes,), False, 'a window that accepts the proposal')
+        one(['network_shift'], (takes,), True, 'a window that accepts the proposal'); picture('after the drop from the network')
+        user32.PostMessageW(handle, 0x10, None, None); time.sleep(1.5); handle = explorer_window(folder)
+        print('files in Explorer:', sorted(items(handle)), flush=True)
         one(['plain'], (takes,), False, 'a window that accepts the proposal')
-        if not takes.said:
-            raise RuntimeError('the drop did not arrive')
         one(['plain_shift'], (takes,), True, 'a window that accepts the proposal')
+        one(['plain_range1', 'plain_range2'], (takes,), True, 'the same, range chosen with Shift', first=True)
         state = lambda: copies.said
         one(['copy_shift'], (copies,), True, 'a window that answers "copy"')
         show(lambda: (takes.hide(), copies.hide(), window.show(), window.raise_()))
@@ -220,7 +228,8 @@ while thread.is_alive():
     if 'call' in wanted:
         wanted['call'](); wanted.pop('call')
 if failures:
-    print('WRONG', failures[0][-900:])
-    shot = app.primaryScreen().grabWindow(0).toImage().scaledToWidth(1100, Qt.TransformationMode.SmoothTransformation); data = QByteArray(); buffer = QBuffer(data); buffer.open(QBuffer.OpenModeFlag.WriteOnly); shot.save(buffer, 'JPG', 45)
-    text = base64.b64encode(bytes(data)).decode(); print('PICTURE AT 1'); print('\n'.join('B64 ' + text[i:i + 2000] for i in range(0, len(text), 2000)))
+    print('WRONG', failures[0][-900:]); pictures.append(('at the failure', app.primaryScreen().grabWindow(0).toImage().scaledToWidth(1100, Qt.TransformationMode.SmoothTransformation)))
+for told, shot in pictures:
+    data = QByteArray(); buffer = QBuffer(data); buffer.open(QBuffer.OpenModeFlag.WriteOnly); shot.save(buffer, 'JPG', 45)
+    text = base64.b64encode(bytes(data)).decode(); print('PICTURE AT', told); print('\n'.join('B64 ' + text[i:i + 2000] for i in range(0, len(text), 2000)))
 print('END'); sys.stdout.flush(); os._exit(0)

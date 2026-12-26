@@ -1,0 +1,123 @@
+diff --git a/GRIM_Backend/ui/app.py b/GRIM_Backend/ui/app.py
+index fe857064..57492dcf 100644
+--- a/GRIM_Backend/ui/app.py
++++ b/GRIM_Backend/ui/app.py
+@@ -1327,13 +1327,15 @@ class GrimCutWindow(PlotWorkspaceMixin, DatasetOpsMixin, PlotOpsMixin, QMainWind
+ 
+     def dragEnterEvent(self, event) -> None:
+         if _extract_supported_drop_paths(event.mimeData()):
+-            event.acceptProposedAction()
++            event.setDropAction(Qt.DropAction.CopyAction)
++            event.accept()
+             return
+         super().dragEnterEvent(event)
+ 
+     def dragMoveEvent(self, event) -> None:
+         if _extract_supported_drop_paths(event.mimeData()):
+-            event.acceptProposedAction()
++            event.setDropAction(Qt.DropAction.CopyAction)
++            event.accept()
+             return
+         super().dragMoveEvent(event)
+ 
+@@ -1341,7 +1343,9 @@ class GrimCutWindow(PlotWorkspaceMixin, DatasetOpsMixin, PlotOpsMixin, QMainWind
+         paths = _extract_supported_drop_paths(event.mimeData())
+         if paths:
+             self._handle_files_dropped(paths)
+-            event.acceptProposedAction()
++            # With Shift held Explorer proposes to move the files, and removes its own if that is accepted.
++            event.setDropAction(Qt.DropAction.CopyAction)
++            event.accept()
+             return
+         super().dropEvent(event)
+ 
+diff --git a/GRIM_Backend/ui/dataset_sidebar.py b/GRIM_Backend/ui/dataset_sidebar.py
+index 34a18e5b..296d9391 100644
+--- a/GRIM_Backend/ui/dataset_sidebar.py
++++ b/GRIM_Backend/ui/dataset_sidebar.py
+@@ -67,8 +67,11 @@ class DatasetTable(QTableWidget):
+         mime = event.mimeData()
+         if event.source() is self:
+             event.acceptProposedAction()
+-        elif mime.hasUrls() or mime.hasFormat(MIME_BRANCH):
++        elif mime.hasFormat(MIME_BRANCH):
+             event.acceptProposedAction()
++        elif mime.hasUrls():
++            event.setDropAction(Qt.DropAction.CopyAction)
++            event.accept()
+         else:
+             super().dragEnterEvent(event)
+ 
+@@ -76,8 +79,11 @@ class DatasetTable(QTableWidget):
+         mime = event.mimeData()
+         if event.source() is self:
+             event.acceptProposedAction()
+-        elif mime.hasUrls() or mime.hasFormat(MIME_BRANCH):
++        elif mime.hasFormat(MIME_BRANCH):
+             event.acceptProposedAction()
++        elif mime.hasUrls():
++            event.setDropAction(Qt.DropAction.CopyAction)
++            event.accept()
+         else:
+             super().dragMoveEvent(event)
+ 
+@@ -97,7 +103,9 @@ class DatasetTable(QTableWidget):
+             paths = [u.toLocalFile() for u in mime.urls() if u.isLocalFile()]
+             if paths:
+                 self.files_dropped.emit(paths)
+-            event.acceptProposedAction()
++            # With Shift held Explorer proposes to move the files, and removes its own if that is accepted.
++            event.setDropAction(Qt.DropAction.CopyAction)
++            event.accept()
+         else:
+             super().dropEvent(event)
+ 
+diff --git a/tools/FREDDY/ibc/converter_dialog.py b/tools/FREDDY/ibc/converter_dialog.py
+index e416511a..9dabc977 100644
+--- a/tools/FREDDY/ibc/converter_dialog.py
++++ b/tools/FREDDY/ibc/converter_dialog.py
+@@ -146,14 +146,17 @@ class FileConverterDialog(QDialog):
+ 
+     def dragEnterEvent(self, event):
+         if not self.importing and self.job is None and event.mimeData().hasUrls():
+-            event.acceptProposedAction()
++            event.setDropAction(Qt.DropAction.CopyAction)
++            event.accept()
+ 
+     def dropEvent(self, event):
+         paths = [url.toLocalFile() for url in event.mimeData().urls() if url.isLocalFile()]
+         if not self.importing and self.job is None and len(paths) == 1:
+             self.path_edit.setText(paths[0])
+             self.refresh_preview()
+-            event.acceptProposedAction()
++            # With Shift held Explorer proposes to move the files, and removes its own if that is accepted.
++            event.setDropAction(Qt.DropAction.CopyAction)
++            event.accept()
+ 
+     def refresh_preview(self):
+         self.submit_button.setEnabled(False)
+diff --git a/tools/FREDDY/ibc/material_explorer.py b/tools/FREDDY/ibc/material_explorer.py
+index e80158f4..2de5744b 100644
+--- a/tools/FREDDY/ibc/material_explorer.py
++++ b/tools/FREDDY/ibc/material_explorer.py
+@@ -1314,7 +1314,8 @@ if QT_AVAILABLE:
+         def dragEnterEvent(self, event) -> None:  # noqa: N802, ANN001
+             urls = event.mimeData().urls() if event.mimeData().hasUrls() else []
+             if any(url.isLocalFile() and Path(url.toLocalFile()).suffix.lower() == ".csv" for url in urls):
+-                event.acceptProposedAction()
++                event.setDropAction(Qt.DropAction.CopyAction)
++                event.accept()
+             else:
+                 event.ignore()
+ 
+@@ -1326,7 +1327,9 @@ if QT_AVAILABLE:
+             ]
+             if paths:
+                 self.add_requests(paths)
+-                event.acceptProposedAction()
++                # With Shift held Explorer proposes to move the files, and removes its own if that is accepted.
++                event.setDropAction(Qt.DropAction.CopyAction)
++                event.accept()
+             else:
+                 event.ignore()
+ 
