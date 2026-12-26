@@ -112,10 +112,12 @@ def read(path):
 
 
 def files(top, wanted=('.',)):
+    # Files whose checksum is written down stay byte for byte. (So does the C source of GHOST's library, which TEXT leaves out.)
+    sealed = {listed.parent / line.split(maxsplit=1)[1].strip() for listed in top.rglob('SHA256SUMS') for line in read(listed).splitlines() if line.strip()}
     for name in wanted:
         place = top / name
         for path in sorted(place.rglob('*')) if place.is_dir() else [place]:
-            if path.is_file() and path.suffix.lower() in TEXT and path.name != pathlib.Path(__file__).name \
+            if path.is_file() and path.suffix.lower() in TEXT and path.name != pathlib.Path(__file__).name and path not in sealed \
                     and '.git' not in path.parts and '__pycache__' not in path.parts:
                 yield path
 

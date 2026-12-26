@@ -1721,7 +1721,8 @@
     "**GHOST:** Dense skips its second solve where that solve changes nothing that matters (answered in the GHOST session, 2026-12-25). That is UPD-087.",
     "**GHOST:** correct the cut column title \"IBC/Resistance\" on the Geometry page (2026-12-25). That is UPD-091.",
     "**GHOST:** hide the Line Expansion page for now. Its calculation stays, because the Assembly tab and the PO solver use it (2026-12-25). That is UPD-092.",
-    "**PO Solver tab:** a dot for every radar look, percent complete in the State column, a finished run replaces the plot, and no advice or warning about azimuth steps, in the result file either (answered in the Assembly session, 2026-12-26). These are UPD-099 and 100."
+    "**PO Solver tab:** a dot for every radar look, percent complete in the State column, a finished run replaces the plot, and no advice or warning about azimuth steps, in the result file either (answered in the Assembly session, 2026-12-26). These are UPD-099 and 100.",
+    "**All tabs:** US English and a decimal point only, in the program, its documents and its tests. No handling of a decimal comma (2026-12-26)."
   ],
   "branch": "claude/pensive-thompson-qgtjro",
   "reviews": [
