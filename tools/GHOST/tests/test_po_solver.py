@@ -471,6 +471,14 @@ class PoSolver(BuildFiles):
         self.assertEqual((page.materials.materials(), page.area_hint.text()), (shown, ""))
         self.solve()
 
+    def test_files_that_can_only_be_moved_are_refused(self):
+        dropped = QMimeData()
+        dropped.setUrls([QUrl.fromLocalFile(str(self.dir / "box.stl"))])
+        for actions, taken in ((Qt.MoveAction, False), (Qt.CopyAction, True)):
+            entered = QDragEnterEvent(QPoint(9, 9), actions, dropped, Qt.LeftButton, Qt.NoModifier)
+            self.page.dragEnterEvent(entered)
+            self.assertEqual(entered.isAccepted(), taken)
+
     def drop(self, *files):
         """Drop these files on the tab, with Shift held; whether it takes them.
 

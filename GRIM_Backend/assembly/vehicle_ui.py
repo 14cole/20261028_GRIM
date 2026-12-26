@@ -61,11 +61,12 @@ def copy_dropped(event):
     """Accept dropped files, and leave them where they are.
 
     While Shift is held, Explorer proposes to move them, and removes its own if that is accepted.
+    Qt keeps to the move where the source allows nothing else. Such files are refused.
     """
 
     from PySide6.QtCore import Qt
     event.setDropAction(Qt.DropAction.CopyAction)
-    event.accept()
+    event.setAccepted(event.dropAction() != Qt.DropAction.MoveAction)
 
 
 def placement_kind(path):

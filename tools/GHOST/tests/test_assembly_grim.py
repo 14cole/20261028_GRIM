@@ -1163,7 +1163,19 @@ class PanelGuidance(BuildFiles):
                               (listing.dropEvent, QDropEvent(QPointF(9, 9), *event))):
             handler(made)
             self.assertEqual((made.isAccepted(), made.dropAction()), (True, Qt.DropAction.CopyAction))
-        self.assertEqual(taken, [str(response)])
+        self.assertEqual([Path(path) for path in taken], [Path(response)])
+
+    def test_files_that_can_only_be_moved_are_refused(self):
+        response, dropped = self.body("body.grim", np.arange(0.0, 360.0, 30.0)), QMimeData()
+        dropped.setUrls([QUrl.fromLocalFile(str(response))])
+        listing = tree.AssemblyTree()
+        self.addCleanup(listing.deleteLater)
+        for handler, event in ((self.workspace.dragEnterEvent, QDragEnterEvent), (listing.dragEnterEvent, QDragEnterEvent),
+                               (listing.dragMoveEvent, QDragMoveEvent)):
+            for actions, taken in ((Qt.DropAction.MoveAction, False), (Qt.DropAction.CopyAction, True)):
+                made = event(QPoint(9, 9), actions, dropped, Qt.MouseButton.LeftButton, Qt.KeyboardModifier.NoModifier)
+                handler(made)
+                self.assertEqual(made.isAccepted(), taken)
 
     @contextlib.contextmanager
     def answering(self, answer, until):
