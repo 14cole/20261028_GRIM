@@ -126,7 +126,7 @@ round body with GHOST** each does its part, in one run:
 It can be checked when most of the skin lies around one straight axis, in any direction. Materials
 must go all the way around the body, such as a coated nose on a metal tube. Fins can have any.
 
-This is how far the average level of a rocket with four fins, 120 in long and of bare metal, was off
+This is how far the average level of a rocket with four fins, 119 in long and of bare metal, was off
 from a full-wave solution that is not part of GRIM, VV / HH, over elevations from 0 to 30 degrees:
 
 | Looks | PO, 1 GHz | With GHOST, 1 GHz | PO, 1.5 GHz | With GHOST, 1.5 GHz |

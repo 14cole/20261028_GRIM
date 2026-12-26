@@ -1407,7 +1407,7 @@ than that, that many even steps are solved, and the sum gives the rest.
 The reference for the finned rocket is a separate 3-D moment-method solution that is not part of this
 package (EFIE, 7 to 11 unknown edges per wavelength; without fins it met GHOST's solution within
 0.14 dB in the average of each range below). Average level less that of the reference, VV / HH, four
-fins, bare PEC, 120 in long and 9 in wide, over elevations 0, 10, 20 and 30 degrees:
+fins, bare PEC, 119 in long and 9 in wide, over elevations 0, 10, 20 and 30 degrees:
 
 | Looks from the nose | Estimate, 1 GHz | With GHOST, 1 GHz | Estimate, 1.5 GHz | With GHOST, 1.5 GHz |
 | --- | --- | --- | --- | --- |
