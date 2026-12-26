@@ -208,11 +208,11 @@ with p.step('axes and units'):
     p.check('resolution is c/2 over the bandwidth and the arc', np.allclose(
         numbers(meters['sampling'], 'cross_resolution', 'range_resolution'),
         [C / (2 * 10 * np.radians(8) * shrink), C / (2 * 2 * shrink)], rtol=1e-6), meters['sampling'])
-    for unit, metre in (('in', 1 / .0254), ('ft', 1 / .3048)):
+    for unit, meter in (('in', 1 / .0254), ('ft', 1 / .3048)):
         band, = form(fine, reconstruction='fast', length_unit=unit)
         p.value(f'axes in {unit}', np.r_[band['x_range'], band['y_range']])
-        p.check(f'{unit} only rescales the axes', np.allclose(band['x_range'], meters['x_range'] * metre, rtol=1e-9)
-                and np.allclose(band['y_range'], meters['y_range'] * metre, rtol=1e-9)
+        p.check(f'{unit} only rescales the axes', np.allclose(band['x_range'], meters['x_range'] * meter, rtol=1e-9)
+                and np.allclose(band['y_range'], meters['y_range'] * meter, rtol=1e-9)
                 and np.array_equal(band['magnitude'], meters['magnitude']))
     band, = form(grid(np.radians(az), f * 1e3, fine.rcs, el=np.radians([25]), units={
         'azimuth': 'rad', 'elevation': 'rad', 'frequency': 'MHz'}), reconstruction='fast')
@@ -586,11 +586,11 @@ def enter(check, *pairs):
 
 def canvas_images():
     """What the canvas holds: x, y in meters and levels[x, y] of each image."""
-    metre = {'m': 1, 'in': .0254, 'ft': .3048}
+    meter = {'m': 1, 'in': .0254, 'ft': .3048}
     images = []
     for mesh in window._isar_meshes:
         held = mesh._grim_image_record
-        images.append((held.x * metre[held.x_unit], held.y * metre[held.y_unit], np.asarray(mesh.native_values).T))
+        images.append((held.x * meter[held.x_unit], held.y * meter[held.y_unit], np.asarray(mesh.native_values).T))
     return images
 
 

@@ -19,13 +19,17 @@
    "UPD-111"
   ],
   "seed": [
-   5301
+   5311
   ]
  },
  "scripts": [
   {
    "version": "UPD-111",
    "script": "UPD-105/visible_words.py"
+  },
+  {
+   "version": "UPD-111",
+   "script": "UPD-105/round_names.py"
   }
  ]
 }

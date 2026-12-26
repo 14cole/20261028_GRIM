@@ -76,11 +76,11 @@ def cylinder(f_ghz, pol, core, layers=(), turn=(0.,), modes=30):
     return -4j * np.cos(np.radians(np.asarray(turn, float))[..., None] * n) @ (weight * np.nan_to_num(a))
 
 
-def moved(f_ghz, centre, inc, obs):
+def moved(f_ghz, center, inc, obs):
     """Phase of an amplitude whose body sits at `center` instead of the origin."""
     k = 2 * np.pi * f_ghz * 1e9 / C0
     a, b = np.radians(np.asarray(inc, float)), np.radians(np.asarray(obs, float))
-    return np.exp(1j * k * (centre[0] * (np.cos(a) + np.cos(b)) + centre[1] * (np.sin(a) + np.sin(b))))
+    return np.exp(1j * k * (center[0] * (np.cos(a) + np.cos(b)) + center[1] * (np.sin(a) + np.sin(b))))
 
 
 def dbke(amplitude):
@@ -104,12 +104,12 @@ def outline(points):
     return '\n'.join('%.12g %.12g %.12g %.12g' % (*a, *b) for a, b in zip(q, np.roll(q, -1, axis=0)))
 
 
-def ring(radius, sides, centre=(0., 0.)):
+def ring(radius, sides, center=(0., 0.)):
     """A regular polygon with the circle's area."""
     step = 2 * np.pi / sides
     corner = radius * np.sqrt(step / np.sin(step))
     t = (np.arange(sides) + .5) * step
-    return outline(np.column_stack((centre[0] + corner * np.cos(t), centre[1] + corner * np.sin(t))))
+    return outline(np.column_stack((center[0] + corner * np.cos(t), center[1] + corner * np.sin(t))))
 
 
 def write_geo(name, segments, impedances=(), dielectrics=()):

@@ -651,7 +651,7 @@ def impedance_file(name, path, stack, f_ghz):
 
 resonant = [(3 - .03j, 1, .005), (6 - 1.5j, 1.3 - .3j, .001)]
 with p.step('impedance batch files'):
-    for unit, first, last, step, metres in (('in', '.1', '.21', '.05', INCH), ('mm', '1.5', '4', '1.25', .001)):
+    for unit, first, last, step, meters in (('in', '.1', '.21', '.05', INCH), ('mm', '1.5', '4', '1.25', .001)):
         (p.work / unit).mkdir()
         plan = plan_ibc_thickness_batch(p.work / unit, 'coat', first, last, step, unit)
         p.text(f'batch in {unit}: files', ' '.join(item.path.name for item in plan))
@@ -660,7 +660,7 @@ with p.step('impedance batch files'):
               float(first) + np.arange(3) * float(step), 1e-12)
         export_pec_ibc_thickness_batch(plan, layers(resonant), 0, BAND)
         for item in plan:
-            stack = [(3 - .03j, 1, float(item.thickness_value) * metres), resonant[1]]
+            stack = [(3 - .03j, 1, float(item.thickness_value) * meters), resonant[1]]
             impedance_file(f'batch file {item.path.name}', item.path, lambda f: stack, BAND)
     refused('a batch of zero thickness', lambda: plan_ibc_thickness_batch(p.work, 'coat', '0', '1', '.5', 'mm'))
     refused('a batch over a resistive sheet', lambda: export_pec_ibc_thickness_batch(

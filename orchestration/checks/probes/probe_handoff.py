@@ -284,7 +284,7 @@ def pixels(figure):
     return [(e[1:] + e[:-1]) / 2 * scale for e in edges] + [cells, f'{axes.get_xlabel()} | {axes.get_ylabel()}']
 
 
-def image(name, parts, centre, native=True, az=None):
+def image(name, parts, center, native=True, az=None):
     """Form the image of a dataset around one azimuth and find its parts.
 
     Parts are given as (X, Y), with X toward azimuth 0 and Y toward azimuth 90. The image shows the distance
@@ -295,7 +295,7 @@ def image(name, parts, centre, native=True, az=None):
     choose(pol=['VV'], freq=None, elev=None, az=az)
     x, y, level, axes = pixels(press('isar', 'isar_image'))
     p.text(f'image of {name}: axes', axes)
-    c, s = np.cos(np.radians(centre)), np.sin(np.radians(centre))
+    c, s = np.cos(np.radians(center)), np.sin(np.radians(center))
     for label, (X, Y) in enumerate(parts, 1):
         place = np.array([(Y * c - X * s) * (1 if native else -1), -(X * c + Y * s)])
         close = np.hypot(x[None] - place[0], y[:, None] - place[1]) <= .07
