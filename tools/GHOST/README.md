@@ -284,7 +284,9 @@ are not an exclusive allocation peak.
 ### Reproducing the 2D checks
 
 From `tools/GHOST`, run `python -m unittest discover -s tests -v` for the
-numerical, storage, recovery and export regression tests. Run
+numerical, storage, recovery and export regression tests. Its
+`test_twod_exact.py` compares Dense and the FMM with the exact fields of solid
+and coated round cylinders. Run
 `python studies/surface_waves/curve_convergence.py` to compare cylinder
 amplitude and phase with an analytical solution as the contour is refined.
 
