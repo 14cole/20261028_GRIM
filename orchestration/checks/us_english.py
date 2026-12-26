@@ -19,7 +19,7 @@ WORDS = dict(pair.split(':') for pair in """
 acknowledgement:acknowledgment acknowledgements:acknowledgments afterwards:afterward aluminium:aluminum analogue:analog
 analyse:analyze analysed:analyzed analyser:analyzer analysing:analyzing artefact:artifact artefacts:artifacts armour:armor
 behaviour:behavior behaviours:behaviors cancellable:cancelable cancelled:canceled cancelling:canceling catalogue:catalog
-centimetre:centimeter centimetres:centimeters centre:center centred:centered centres:centers centring:centering
+centerd:centered centimetre:centimeter centimetres:centimeters centre:center centred:centered centres:centers centring:centering
 colour:color coloured:colored colours:colors colouring:coloring dialled:dialed disc:disk discs:disks
 discretise:discretize discretised:discretized discretisation:discretization downwards:downward
 enrol:enroll enrols:enrolls enrolment:enrollment favour:favor favoured:favored favours:favors fibre:fiber fibres:fibers
