@@ -2,6 +2,8 @@ The one route into `main` for updates to the GRIM suite: Plotting, ISAR, Assembl
 
 **main** is [`18f701fe`](https://github.com/14cole/20261028_GRIM/commit/18f701fe3ab6631e0e26b8ec634d5a89cb4effbe). All tests pass on it, on Windows and Linux. On the owner's Windows PC, setup, PowerPoint exports and the PO Solver tab are right as well (checked on 2026-12-25, before the last seven updates).
 
+**Until this is corrected, don't hold Shift while you drop files on GRIM.** Windows can then remove the original files from their folder. Files from a local disk are in the recycle bin. Files from a network folder are not. Dropping without a key is safe ([what was measured](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/shift_drop/README.md)).
+
 **After you update, run `Setup_GRIM.bat` once more.** It takes less than a minute. It adds `h5py`, which GRIM needs to read newer Exodus meshes, and exchanges PySide6, the library for the windows, for a version without a fault that could end GRIM. The lines with "ERROR" about `pyside6-pdf` and `pyside6-webengine` do no harm, because GRIM uses neither. It must end with "Setup complete".
 
 What you will notice:
@@ -27,10 +29,12 @@ Last updated 2026-12-26 02:39 UTC.
 | ID | Update | Commit | State | Next |
 |---|---|---|---|---|
 | UPD-093 | **PO Solver** · The 3-D view draws thin parts without dark flecks | [`fb665953`](https://github.com/14cole/20261028_GRIM/commit/fb665953d9124e82bf16ab03d7bd2aaac8ff0912) | Changes requested | One fault: a body with very many small thin parts leaves the view empty |
-| UPD-095 | **Assembly** · No hint beside "+ Add part" | [`aba17a67`](https://github.com/14cole/20261028_GRIM/commit/aba17a67a09f1f79270c5714b62331426bf31ba2) | In review | Right; goes in together with UPD-093 |
-| UPD-096 | **Assembly** · One "Choose…" button for a response file | [`793f7352`](https://github.com/14cole/20261028_GRIM/commit/793f7352df346243b416514dbebd7296a9dd90c3) | In review | Right; goes in together with UPD-093 |
-| UPD-097 | **Assembly** · Files can be dropped on the tab, the body is solid, and there is less to fill in | [`516a5dc6`](https://github.com/14cole/20261028_GRIM/commit/516a5dc6ffe1059458c6de12670efc5a4d8a2bbb) | In review | Tests on Linux and Windows |
-| UPD-098 | **Assembly** · The Interference page shows one row per part, at the angle clicked in Results | [`0b5d9ced`](https://github.com/14cole/20261028_GRIM/commit/0b5d9cedadad3d68425352531ab2ef6d12a0aef8) | In review | Tests on Linux and Windows |
+| UPD-095 | **Assembly** · No hint beside "+ Add part" | [`aba17a67`](https://github.com/14cole/20261028_GRIM/commit/aba17a67a09f1f79270c5714b62331426bf31ba2) | In review | Right; goes in together with the others |
+| UPD-096 | **Assembly** · One "Choose…" button for a response file | [`793f7352`](https://github.com/14cole/20261028_GRIM/commit/793f7352df346243b416514dbebd7296a9dd90c3) | In review | Right; goes in together with the others |
+| UPD-097 | **Assembly** · Files can be dropped on the tab, the body is solid, and there is less to fill in | [`516a5dc6`](https://github.com/14cole/20261028_GRIM/commit/516a5dc6ffe1059458c6de12670efc5a4d8a2bbb) | Changes requested | Four faults: wings inside out, files removed when dropped with Shift, a body taken for a point, files lost while a question is open |
+| UPD-098 | **Assembly** · The Interference page shows one row per part, at the angle clicked in Results | [`0b5d9ced`](https://github.com/14cole/20261028_GRIM/commit/0b5d9cedadad3d68425352531ab2ef6d12a0aef8) | Changes requested | One fault: a typed azimuth can go to the wrong angle |
+| UPD-099 | **PO Solver** · A dot for each radar look, percent in State, and a finished run replaces the plot | [`12f1c5d6`](https://github.com/14cole/20261028_GRIM/commit/12f1c5d634cd460536b8d5824ab50004abea1919) | Changes requested | One fault: dots of uneven lists are too small or missing |
+| UPD-100 | **PO Solver** · No warning about the azimuth steps | [`617635c3`](https://github.com/14cole/20261028_GRIM/commit/617635c362016e1624ffdb40c314a8c4b9f498eb) | In review | Right; goes in together with the others |
 
 ## Merged
 
@@ -162,18 +166,19 @@ None.
 - **Plotting:** fix the four merge policies of Join / Merge in the same way as Join (answered in the Plotting session, 2026-12-25). That is UPD-084.
 - The old pull requests 64 and 74 to 79 of the retired board are closed. Their branches stay (2026-12-25).
 - **GHOST:** Dense skips its second solve where that solve changes nothing that matters (answered in the GHOST session, 2026-12-25). That is UPD-087.
-- **GHOST:** correct the cut column title "IBC/Resistance" on the Geometry page (2026-12-25). It is with the GHOST session.
-- **GHOST:** hide the Line Expansion page for now. Its calculation stays, because the Assembly tab and the PO solver use it (2026-12-25). It is with the GHOST session.
+- **GHOST:** correct the cut column title "IBC/Resistance" on the Geometry page (2026-12-25). That is UPD-091.
+- **GHOST:** hide the Line Expansion page for now. Its calculation stays, because the Assembly tab and the PO solver use it (2026-12-25). That is UPD-092.
+- **PO Solver tab:** a dot for every radar look, percent complete in the State column, a finished run replaces the plot, and no advice or warning about azimuth steps, in the result file either (answered in the Assembly session, 2026-12-26). These are UPD-099 and 100.
 
 ## Enrolled sessions
 
 | Session | Area | Branch | Working on |
 |---|---|---|---|
-| FMM investigation, session_01YC27Bx1cWBrmtz5zuRtV9n | GHOST 2-D | `claude/elegant-johnson-glw64q` | The GHOST tab and its 2-D solver. All its updates are in `main`, the fast multipole method too. Next: [a cut column title, and the Line Expansion page hidden](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/column_titles/README.md). |
+| FMM investigation, session_01YC27Bx1cWBrmtz5zuRtV9n | GHOST 2-D | `claude/elegant-johnson-glw64q` | The GHOST tab and its 2-D solver. All its updates are in `main`, the fast multipole method too. |
 | PPT tab, session_01YC27C1qqFzfQfMrMZYAsyS | PPT | `claude/friendly-knuth-08ztft` | The PPT tab. All its updates are in `main`. |
-| Assembly tab, session_01YC27BxKCvi7dcKHknP4FtY | Assembly | `claude/youthful-gates-63eksi` | The Assembly and PO Solver tabs. All their updates are in `main`. |
+| Assembly tab, session_01YC27BxKCvi7dcKHknP4FtY | Assembly | `claude/youthful-gates-63eksi` | The Assembly and PO Solver tabs. Seven updates are in review. Next: the corrections for them. |
 | FREDDY tab, session_01YC27Bz41BujHRkiN8xpFTc | FREDDY | `claude/confident-hypatia-i1019o` | The FREDDY tab. All its updates are in `main`. |
-| Plotting tab, session_01YC27Bxm8eTarVBMckuqH9H | Plotting, ISAR | `claude/great-wozniak-0th2pz` | The Plotting tab with ISAR. All its updates are in `main`. |
+| Plotting tab, session_01YC27Bxm8eTarVBMckuqH9H | Plotting, ISAR | `claude/great-wozniak-0th2pz` | The Plotting tab with ISAR. All its updates are in `main`. Next: files dropped with Shift held stay in their folder. |
 | Windows machine testing setup, session_01YC27BzEF5tjhQq8rx2Zmu5 | Windows testing for all areas | `claude/windows-testing` | Tests on a real Windows 11 desktop with PowerPoint and a display. Last run: `main` 0647eefb on 2026-12-25, all right except for small faults that are corrected in `main` since then. |
 
 ---

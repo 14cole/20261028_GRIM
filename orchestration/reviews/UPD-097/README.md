@@ -19,15 +19,16 @@ The body is no longer half transparent, so it matters which side of a triangle i
 
 **Tried:** an open piece is turned by the sign of its volume, as long as that volume is not next to nothing.
 
-### 2. With Shift held, Windows removes the dropped files from their folder (097)
+### 2. With Shift held, dropped files disappear from their folder (097)
 
 While Shift is held, Explorer proposes to move the files. The tab accepts that proposal, so Explorer removes its own files after the drop. GRIM has loaded them by then, so nobody notices. `explorer_drop.py` drags real files out of a real Explorer window (Windows Server 2025, the build of Windows 11 24H2):
 
-| Dropped on | Shift held, as submitted | Shift held, with `drop.diff` and `../shift_drop/others.diff` | No key |
-|---|---|---|---|
-| Assembly tab | gone | stays | stays |
-| PO Solver tab | gone | stays | stays |
-| List of datasets, plot | gone | stays | stays |
+| Dropped with Shift held on | Original gone, as submitted | With `drop.diff` |
+|---|---|---|
+| Assembly tab | in 3 of 3 runs | in 0 of 2 |
+| PO Solver tab | in 3 of 3 | in 0 of 2 |
+
+Without a key the file always stayed.
 
 Local files were in the recycle bin. A file from a network path was not there either.
 
@@ -37,9 +38,9 @@ Local files were in the recycle bin. A file from a network path was not there ei
 
 ### 3. A body from the PO solver becomes the response of a point (097)
 
-If a point is selected, for example because its CSV was just read, a body from the PO solver that is dropped on the 3-D view is taken as the response of that point. Build then refuses, with a message about the phase reference. The vehicle's own body goes there too when it was solved again and is dropped again.
+If a point is selected, for example because its CSV was just read, a body from the PO solver that is dropped on the 3-D view is taken as the response of that point. Build then refuses, with a message about the phase reference. The vehicle's own body goes there too when it is dropped again, for example after it was solved again.
 
-**Tried:** a file that carries the solver's mark is never the response of a point.
+**Tried:** a file that carries the solver's mark is never the response of a point, and the body of the vehicle stays the body.
 
 ### 4. Files are lost while a question is open (097)
 
@@ -79,6 +80,8 @@ At rest a picture with eight wings takes 88 instead of 449 ms. The wings look th
 
 **A response whose CSV can't be read becomes the body (097).** If the CSV of the points has a bad number, `vent.grim` is taken as the body of the vehicle, and the output is called `vent_vehicle.grim`. No patch.
 
+**The same file dropped again (097).** Paths are compared as text. On Windows a dropped file is called `C:/…`, but the same file in an opened vehicle is called `C:\…`. So GRIM takes the CSV of an opened vehicle for another one and asks whether to add its points, and "Add" doubles them. Right with `drop.diff`, which compares files with `_path_key`.
+
 **The chosen angle after a new build (098).** When the new body has other azimuths, the page moves to 40°, but the dashed line in Results stays at 45°. Right with `drop.diff`.
 
 **The window "Single points and lines" (098).** A second press while the last angle is still worked out does nothing, so the window shows another angle than the page. Enter puts typed strengths back to 1, which it does not do on `main`. Both are right with `drop.diff`.
@@ -96,7 +99,7 @@ At rest a picture with eight wings takes 88 instead of 449 ms. The wings look th
 
 | Check | Result |
 |---|---|
-| `answers.py`: files dropped while questions stay open for two seconds, and typed angles | 11 of 15 checks wrong as submitted, all right with `drop.diff` |
+| `answers.py`: files dropped while questions stay open for two seconds, files dropped again, and typed angles | 13 of 17 checks wrong as submitted, all right with `drop.diff` |
 | `drop.py files`: every kind of file, one at a time and many at once, dropped through Qt on the tab, the list and the 3-D view | Right: 14 of 14 |
 | `drop.py boxes`: the same on each of the 22 entry boxes | Right: no box takes the file name as text |
 | `drop.py busy`: drops while a vehicle is built | Right: nothing changes until it is done |
