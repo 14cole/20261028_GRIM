@@ -1,0 +1,26 @@
+diff --git a/GRIM_Backend/po/workspace.py b/GRIM_Backend/po/workspace.py
+index f697aa25..6bc70abe 100644
+--- a/GRIM_Backend/po/workspace.py
++++ b/GRIM_Backend/po/workspace.py
+@@ -118,7 +118,7 @@ class MeshSurvey(Survey):
+ 
+ 
+ def for_the_view(triangles, part, parts, most=_SHOWN):
+-    """About ``most`` of these triangles without gaps between them, for each of the ``parts``
++    """At most ``most`` of these triangles without gaps between them, for each of the ``parts``
+     that ``part`` numbers: with their outside out, and whether each belongs to a closed piece.
+     """
+     skin = load_ghost_module("ghost_backend.geometry.orientation")
+@@ -137,7 +137,11 @@ def for_the_view(triangles, part, parts, most=_SHOWN):
+         except ValueError:                      # its outside is unclear
+             pass
+     if len(triangles) > most:
+-        triangles, label = _with_fewer_corners(triangles, corner, label, most)
++        aim, shown = most, (triangles, label)
++        while len(shown[0]) > most:             # many small parts take more than their share
++            shown = _with_fewer_corners(triangles, corner, label, aim)
++            aim *= 0.95 * most / max(len(shown[0]), 1)
++        triangles, label = shown
+     else:
+         triangles, label = _without_long_sides(triangles, label, extent / _PARTS_ACROSS, most)
+     return [(triangles[label // 2 == number], label[label // 2 == number] % 2 == 1)

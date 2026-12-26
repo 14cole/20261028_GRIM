@@ -2,7 +2,7 @@
 
     on_windows.py CHECKOUT
 
-look.py of this folder and the new tests of UPD-091 and UPD-092, at three scalings, and GHOST's other tests of its window.
+look.py and header_picture.py of this folder and the new tests of UPD-091 and UPD-092, at three scalings, and GHOST's other tests of its window.
 """
 import ctypes
 import os
@@ -20,7 +20,7 @@ if os.name == 'nt':
 env = dict(os.environ, PYTHONIOENCODING='utf-8', PYTHONDONTWRITEBYTECODE='1', OPENBLAS_NUM_THREADS='1', QT_QPA_PLATFORM='windows' if os.name == 'nt' else 'offscreen', TREE=str(tree),
            PYTHONPATH=os.pathsep.join(map(str, (tree, tree / 'tools/GHOST', HERE.parent / 'UPD-024_to_028'))))
 jobs = [(scale, name) for scale in ('1', '1.25', '1.5') for name in (('look.py',), ('-m', 'unittest', 'tests.test_gui_tables', 'tests.test_gui_pages'))]
-jobs += [('1', ('-m', 'unittest', 'tests.test_gui_jobs'))]
+jobs += [('1', ('-m', 'unittest', 'tests.test_gui_jobs')), ('1', ('header_picture.py',))]
 
 
 def run(job):
@@ -34,7 +34,7 @@ def run(job):
     except subprocess.TimeoutExpired as late:
         text, code = (late.stdout or b'').decode('utf-8', 'replace') if isinstance(late.stdout, bytes) else late.stdout or '', 'nothing after 15 minutes'
     lines = [line for line in text.splitlines() if line.strip() and 'propagateSizeHints' not in line and 'findfont' not in line]
-    return f'=== {script if script.endswith(".py") else ""} {" ".join(arguments)}, scale {scale}\n' + '\n'.join(line[:300] for line in lines[-46:]) + f'\n({time.monotonic() - began:.0f} s, ended with {code})'
+    return f'=== {script if script.endswith(".py") else ""} {" ".join(arguments)}, scale {scale}\n' + '\n'.join(line if line.startswith('PICTURE') else line[:300] for line in lines[-46:]) + f'\n({time.monotonic() - began:.0f} s, ended with {code})'
 
 
 with ThreadPoolExecutor(2) as pool:                      # each has a window of its own, and none needs the keyboard
