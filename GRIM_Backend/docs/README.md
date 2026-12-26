@@ -677,7 +677,9 @@ toward azimuth 0° and +Y toward azimuth 90°, the axes that **Phase Center** us
 This applies to GHOST 2-D and BoR fields, Assembly and other vehicle-frame 3-D
 responses, SENTRi files, and any dataset moved with Phase Center. **Range Cal**
 keeps the axes that the DUT declares; swapping elevation and azimuth ends the
-declaration, and swapping back restores it. Composite and
+declaration, and swapping back restores it. **Phase Center** follows the range
+law that a dataset declares, or its time convention if it declares none, so a
+mirrored law moves the same way in the body. Composite and
 wide-aperture axes are then labeled **Body X → azimuth 0°** and **Body Y →
 azimuth 90°**; narrower sectors keep cross-range and range labels at their
 acquired azimuth. Assembly CAD axes (+x right, +y nose) are the same body turned

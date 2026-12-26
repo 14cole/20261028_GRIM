@@ -1591,11 +1591,16 @@ def translate_phase_center(
     ``u = (cos el cos az, cos el sin az, sin el)`` in body axes, and a point
     scatterer at ``p`` has phase ``exp(+j 2k u.p)`` under exp(+jwt). Referencing
     the field to ``t`` therefore multiplies every sample by ``exp(-j 2k u.t)``;
-    data declaring exp(-jwt) use the conjugate ramp. Levels are unchanged, and
-    samples without phase stay without phase.
+    data declaring exp(-jwt) use the conjugate ramp. A declared range law decides
+    before the time convention: ``u.p`` is ``-R``, so exp(+j2kR) data get
+    ``exp(+j 2k u.t)``. Levels are unchanged, and samples without phase stay
+    without phase. After Swap El/Az of data that declare body axes, each angle
+    is read from the axis that holds it now.
     """
 
-    from GRIM_Backend.datasets.constants import C0, COMING_FROM_DIRECTION_CONVENTION
+    from GRIM_Backend.datasets.constants import C0, COMING_FROM_DIRECTION_CONVENTION, SWAPPED_AXES_NOTE
+    from GRIM_Backend.datasets.phase_conventions import declared_range_phase_sign
+    from GRIM_Backend.isar.source_frame import frame_before_swap
 
     offset = np.asarray([x_m, y_m, z_m], dtype=float)
     if not np.all(np.isfinite(offset)):
@@ -1615,6 +1620,9 @@ def translate_phase_center(
         raise ValueError("moving the phase center needs complex (phase) data")
     azimuth = _angle_axis_radians(dataset, "azimuth")
     elevation = _angle_axis_radians(dataset, "elevation")
+    swapped = frame_before_swap(dataset) is not None
+    if swapped:
+        azimuth, elevation = elevation, azimuth
     declarations = set()
     for key in ("elevation_coordinate_convention", "sentri_elevation_convention"):
         metadata = dataset.inspect_scalar_metadata(key)
@@ -1632,18 +1640,22 @@ def translate_phase_center(
         dataset._frequency_value_to_hz(np.asarray(dataset.frequencies, dtype=float)),
         dtype=float,
     ) / C0
-    sign = 1.0 if _declared_time_sign(dataset) == "-jwt" else -1.0
+    time_sign, range_sign = _declared_time_sign(dataset), declared_range_phase_sign(dataset)
+    sign = range_sign or (1.0 if time_sign == "-jwt" else -1.0)
     shifted_response = allocate_result(
         power.shape, dataset.complex_dtype if complex_storage else dataset.real_dtype
     )
     # Validate legacy arrays once, not once per tile.
     read_field = dataset._bounded_complex_slice_reader()[0] if complex_storage else None
     for block in _bounded_grid_selections(dataset.shape, _GATE_WORK_BYTES // 64):
-        azimuth_block, elevation_block = azimuth[block[0]], elevation[block[1]]
+        if swapped:
+            azimuth_block, elevation_block = azimuth[block[1]][None, :], elevation[block[0]][:, None]
+        else:
+            azimuth_block, elevation_block = azimuth[block[0]][:, None], elevation[block[1]][None, :]
         projection = (
-            np.cos(elevation_block)[None, :] * np.cos(azimuth_block)[:, None] * offset[0]
-            + np.cos(elevation_block)[None, :] * np.sin(azimuth_block)[:, None] * offset[1]
-            + np.sin(elevation_block)[None, :] * offset[2]
+            np.cos(elevation_block) * np.cos(azimuth_block) * offset[0]
+            + np.cos(elevation_block) * np.sin(azimuth_block) * offset[1]
+            + np.sin(elevation_block) * offset[2]
         )
         ramp = sign * 2.0 * projection[:, :, None] * wavenumber[block[2]][None, None, :]
         if complex_storage:
@@ -1666,8 +1678,8 @@ def translate_phase_center(
     record = {
         "schema": "grim.phase-center-translation.v1",
         "last_offset_m": offset.tolist(),
-        "direction_convention": COMING_FROM_DIRECTION_CONVENTION,
-        "time_convention": "exp(-jwt)" if sign > 0 else "exp(+jwt)",
+        "direction_convention": COMING_FROM_DIRECTION_CONVENTION + (f"; {SWAPPED_AXES_NOTE}" if swapped else ""),
+        "time_convention": "exp(-jwt)" if time_sign == "-jwt" else "exp(+jwt)",
         "source_elevation_convention": convention or "GRIM signed elevation (assumed)",
     }
     if previous is not None:

@@ -289,6 +289,11 @@ class GridCombineMixin:
                     if not value
                 ]
 
+        # GHOST 2-D files declare their body axes by their field domain.
+        domains = {grid._declared_scalar_metadata("complex_field_domain") for grid in grids}
+        if len(domains) == 1 and all(domains):
+            preserved_conventions["complex_field_domain"] = domains.pop()
+
         def scalar_convention_extra():
             return dict(preserved_conventions)
 

@@ -228,11 +228,17 @@ def _prepare(self, dataset, selection, reference, options, *, composite=False) -
         if az_center_deg is None:
             # The grid has the numbers of the active dataset: 175 to 185 may be stored as 175 to -175.
             # A full circle needs no center: it has every angle, and its image has the body's axes.
+            looks = aperture_indices(az_indices, azimuth_degrees, 0.0)
             numbers = np.sort(computation._angle_values_to_degrees(
-                dataset, "azimuth", common.numbered_axis(reference, dataset, "azimuth")[az_indices]))
-            turned = np.any(np.abs(numbers - np.sort(azimuth_degrees[az_indices])) > 1.0)
-            if turned and 360.0 - np.ptp(numbers) > 1.5 * np.median(np.diff(numbers)):
-                az_center_deg = float(np.mean(numbers))
+                dataset, "azimuth", common.numbered_axis(reference, dataset, "azimuth")[looks]))
+            turned = np.any(np.abs(numbers - np.sort(azimuth_degrees[looks])) > 1.0)
+            gaps = np.diff(numbers, append=numbers[0] + 360.0)
+            before = int(np.argmax(gaps)) + 1
+            if gaps[before - 1] > gaps[-1] + 1e-6:  # the sector passes the seam: it starts after the largest gap
+                numbers = np.r_[numbers[before:] - 360.0, numbers[:before]]
+                turned = True
+            if turned and gaps.max() > 1.5 * np.median(gaps):
+                az_indices, az_center_deg = looks, float(np.mean(numbers))
         try:
             az_target_deg = computation._bounded_uniform_azimuth_grid(
                 az_min,
