@@ -2121,6 +2121,9 @@ class MainWindow(BuildFiles):
                     self.assertEqual(len(whole), 1 if short else len(wanted))
                     for run in whole:
                         np.testing.assert_allclose(drawn[run][1], wanted[run][1])
+                    # It holds for this plot alone.
+                    page.runs.table.item(0, 0).setCheckState(Qt.CheckState.Unchecked)
+                    self.assertTrue(page.error.isHidden())
 
 
 if __name__ == "__main__":
