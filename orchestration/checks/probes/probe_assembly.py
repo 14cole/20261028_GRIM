@@ -529,7 +529,7 @@ with p.step('corner reflector'):
 
 # --- a recipe saved by main, from the command line ---------------------------
 # Written by main's Assembly tab, recipe version 7. Later versions must keep reading it.
-# The source record is that of an older points.csv, so a reader should say that the file changed.
+# Size and time in the source record are those of an older points.csv, the checksum is that of the present one: only that counts.
 OLD_RECIPE = '''{
   "schema": "grim.feature-assembly-recipe", "version": 7, "name": "deck study", "variant": "open",
   "path_policy": "relative-to-recipe",
@@ -549,7 +549,7 @@ OLD_RECIPE = '''{
   },
   "source_manifest": [
     {"role": "point_locations_csv", "path": "points.csv", "exists": true, "size": 300, "mtime_ns": 1798070825970873107,
-     "sha256": "dc07c5f6a588c7d5be8dc576ad232abb3550cf93acfbce7cc4797fc9e346bed3"}
+     "sha256": "558224c0ea215bc67fba1215fa2ee361e0069863f1b6e88ea2726e7dfe9ecb94"}
   ]
 }'''
 OLD_AZ = [15., 45., 125., 235.]
