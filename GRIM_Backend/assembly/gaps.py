@@ -383,10 +383,49 @@ def right_of_drawing(points, facing, *, flipped=False):
 
 
 def direction_words(direction) -> str:
-    """A direction as words, the strongest first, such as "right, down"."""
+    """A direction as words, the strongest first, such as "right and down"."""
 
     named = []
-    for axis, words in enumerate((("right", "left"), ("forward", "aft"), ("up", "down"))):
+    for axis, words in enumerate((("right", "left"), ("toward the nose", "toward the tail"), ("up", "down"))):
         part = float(direction[axis])
         named.append((-abs(part), axis, words[part < 0.0]))
-    return ", ".join(word for size, _axis, word in sorted(named) if -size > _WORTH_A_WORD)
+    *most, last = [word for size, _axis, word in sorted(named) if -size > _WORTH_A_WORD]
+    return f"{', '.join(most)} and {last}" if most else last
+
+
+def edge_names(edges) -> list[str]:
+    """What to call the four edges of a door by where they are on it, such as "Front edge".
+
+    ``edges`` are their vertices, end to end around the door.
+    """
+
+    middles = [0.5 * (np.asarray(points[0], float) + np.asarray(points[-1], float)) for points in edges]
+    apart = np.array([middles[0] - middles[2], middles[1] - middles[3]])
+    share = np.abs(apart) / np.maximum(np.linalg.norm(apart, axis=1, keepdims=True), 1e-300)
+    names = [""] * 4
+    for _pair in range(2):
+        pair, axis = np.unravel_index(int(np.argmax(share)), share.shape)
+        ends = ("Right edge", "Left edge"), ("Front edge", "Rear edge"), ("Upper edge", "Lower edge")
+        names[pair], names[pair + 2] = ends[axis][::1 if apart[pair, axis] > 0.0 else -1]
+        share[pair], share[:, axis] = -1.0, -1.0
+    return names
+
+
+def door_is_on_the_right(edges) -> bool:
+    """Whether a door is on the right of its (vertices, outward directions), as ``lay_door`` has it."""
+
+    around = np.concatenate([np.asarray(points, float)[:-1] for points, _facing in edges])
+    around = around - around[0]
+    outward = np.concatenate([np.asarray(facing, float) for _points, facing in edges]).sum(axis=0)
+    return bool(np.cross(around, np.roll(around, -1, axis=0)).sum(axis=0) @ outward < 0.0)
+
+
+def right_side_words(lines, *, door=False, flipped=False) -> list[str]:
+    """What the right side of the 2-D drawing is toward, for lines of (vertices, outward directions).
+
+    For the four edges of a door it is the door or the skin around it, else a direction.
+    """
+
+    if door:
+        return ["the door" if door_is_on_the_right(lines) != flipped else "the skin around it"] * len(lines)
+    return [direction_words(right_of_drawing(points, facing, flipped=flipped)) for points, facing in lines]

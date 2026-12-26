@@ -333,13 +333,13 @@ class VehicleAssemblyUiMixin:
         flip = lines = None
         if kind == "line":
             from .gap_page import FLIP_HINT, FLIP_TEXT
-            from .line_table import LineTable
+            from .line_table import LineList
 
             flip = QCheckBox(FLIP_TEXT, host)
             flip.setToolTip(FLIP_HINT)
             flip.toggled.connect(lambda on: self._change_part_settings(kind, flip_drawing=on))
             boxes.addWidget(flip)
-            lines = LineTable(host)
+            lines = LineList(host)
             form.addRow(lines)
         if kind == "point":
             model = NoWheelComboBox(host)
@@ -660,15 +660,17 @@ class VehicleAssemblyUiMixin:
     def _list_lines(self, table, name, settings):
         """Where each line of the part starts and ends, those in use; a mirror image is not listed."""
 
+        from .line_table import FROM_CORNERS
         from .vehicle_builder import placed_lines
         values = self.model.values
         placed = placed_lines(values, name)
         door = (self._line_course(name) or "?")[0] == "door"
+        # A door that came from a CSV has the names of that CSV, and no corners were entered for it.
+        cornered = door and all(f"_edge_{number}" in line[0] for number, line in enumerate(placed, 1))
         table.set_lines(
-            [(f"Edge {number}" if door else part_label(line_id), points, facing)
-             for number, (line_id, points, facing) in enumerate(placed, 1)
-             if line_id not in values.excluded_line_ids],
-            values.coordinate_units, flipped=settings.get("flip_drawing", False))
+            placed, values.coordinate_units,
+            FROM_CORNERS if cornered else "Where the line runs" if len(placed) == 1 else "Where the lines run",
+            door=door, flipped=settings.get("flip_drawing", False), left_out=values.excluded_line_ids)
 
     def turned_lines(self, name, line_ids):
         """Which of the prepared lines run backward: flipped ones, and mirror images of the others."""
@@ -1223,8 +1225,7 @@ class VehicleAssemblyUiMixin:
 
         def lay(entries):
             paths, _said = self._laid_lines(entries)
-            return [("Line" if len(paths) == 1 else f"Edge {number}", *path)
-                    for number, path in enumerate(paths, 1)]
+            return [("Line", *path) for path in paths]
 
         dialog = GapDialog(
             self._picker_type, submit, units=self.model.values.coordinate_units, lay=lay,

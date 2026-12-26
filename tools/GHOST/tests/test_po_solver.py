@@ -1156,7 +1156,7 @@ class PoSolver(BuildFiles):
         np.testing.assert_array_equal(canvas._limits(), view)
         self.assertNotEqual(point_out(), "top")
         listed._names["top"].click()                            # its name shows where it is
-        self.assertIsNotNone(canvas._mark_artist)
+        self.assertTrue(canvas._mark_artists)
         # It is solved as before, with a word about it nowhere.
         self.assertEqual(page.settings()["block_coatings"], {"hull": None, "top": str(ram), "under": None})
         self.assertEqual(page.output.path(), name)

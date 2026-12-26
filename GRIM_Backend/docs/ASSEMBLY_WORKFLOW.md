@@ -245,18 +245,19 @@ with it where it curves.
 **Which side is which.** The two sides of a gap often differ, so the 2-D drawing must lie across
 the line the right way around. Seen from outside, and going from the start to the end, the
 drawing's right side is on your right. For a door that is the side of the door, with the skin around
-it on the left. The window lists the lines before you add them, and the part's page
-lists them afterward:
+it on the left. The window lists the edges that GRIM draws from your corners before you add
+them, and the part's page lists them afterward:
 
-| Line | Start (in) | End (in) | Right side of drawing |
+| Edge | Start (in) | End (in) | Right side of drawing |
 | --- | --- | --- | --- |
-| Edge 1 | 3.859, 6, 1.034 | 1.998, 6, 3.46 | forward |
-| Edge 2 | 1.998, 6, 3.46 | 1.998, 16, 3.461 | right, down |
+| Rear edge | 3.859, 6, 1.034 | 1.998, 6, 3.46 | the door |
+| Upper edge | 1.998, 6, 3.46 | 1.998, 16, 3.461 | the door |
 
-The words are directions of the vehicle, halfway along the line. In the 3-D view the selected
-part has an arrowhead at the end of each line and a violet mark on the drawing's right side.
-Check **Flip the 2-D drawing** if the drawing has left and right the other way around, such as with
-the door on its left side. For a gap along a line, entering the start and the end the
+There is nothing to enter in this list. For a line the last column has a direction of the vehicle
+instead, halfway along the line, such as "right and down" or "toward the nose". In the 3-D view the
+selected part has an arrowhead at the end of each line and a violet mark on the drawing's right side.
+Check **Flip the 2-D drawing** if the drawing has the door on its left side; the last column then
+says "the skin around it". For a gap along a line, entering the start and the end the
 other way around does the same. Mirror images from **Also on the other side** are not listed: they
 have their two sides mirrored too.
 

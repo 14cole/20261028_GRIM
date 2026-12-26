@@ -9,7 +9,7 @@ from PySide6.QtWidgets import (
 from GRIM_Backend.ui.no_wheel import NoWheelComboBox
 
 from .gaps import RING_FILES, response_traits, ring_problem
-from .line_table import LineTable
+from .line_table import FROM_CORNERS, FROM_ENDS, LineList
 from .wings import DIRECTIONS, format_vector, parse_vector
 
 GRIM_FILTER = "GRIM response (*.grim);;All files (*)"
@@ -76,7 +76,7 @@ class GapDialog(QDialog):
         self.flip.setToolTip(FLIP_HINT)
         self.flip.setChecked(flipped)
         form.addRow("", self.flip)
-        self.lines = LineTable(self)
+        self.lines = LineList(self)
         layout.addWidget(self.lines)
         self.hint = QLabel(self)
         self.hint.setObjectName("featureHint")
@@ -168,7 +168,9 @@ class GapDialog(QDialog):
                 lines = self._lay(self.entries())
             except (ValueError, OSError, RuntimeError):
                 pass
-        self.lines.set_lines(lines, self._units, flipped=self.flip.isChecked())
+        door = self.course.currentData() == "door"
+        self.lines.set_lines(lines, self._units, FROM_CORNERS if door else FROM_ENDS,
+                             door=door, flipped=self.flip.isChecked())
         self.adjustSize()
 
     def entries(self) -> dict:

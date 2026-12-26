@@ -21,7 +21,8 @@ from .model import (
     UNIT_SCALE_M, _resolved_user_path, coerce_feature_workflow,
 )
 from .gaps import (
-    highest_frequency_ghz, lay_door, lay_on_skin, normalize_rings, response_traits, ring_problem, subtract_gap,
+    edge_names, highest_frequency_ghz, lay_door, lay_on_skin, normalize_rings, response_traits, ring_problem,
+    subtract_gap,
 )
 from .pieces import normalize_pieces, piece_name, piece_problem
 from .vehicle_ui import DIFFERENCES, _same_file, _short_list, part_label
@@ -243,6 +244,16 @@ def line_course(values, dataset_id):
     if len(ends) == 4 and all(ends[index - 1][1] == ends[index][0] for index in range(4)):
         return "door", ends[0][0], ends[2][0]
     return None
+
+
+def door_edge_names(values, dataset_id):
+    """{line_id: what the page calls that edge} for the four edges of a door, else nothing."""
+
+    if (line_course(values, dataset_id) or "?")[0] != "door":
+        return {}
+    placed = placed_lines(values, dataset_id)
+    return dict(zip((line_id for line_id, _points, _facing in placed),
+                    edge_names([points for _line_id, points, _facing in placed])))
 
 
 def prepare_moved_lines(values, dataset_id, paths, *, directory, service):

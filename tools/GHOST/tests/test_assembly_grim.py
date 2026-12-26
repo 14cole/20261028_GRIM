@@ -38,7 +38,8 @@ try:
     )
     from GRIM_Backend.assembly.gap_page import GapDialog
     from GRIM_Backend.assembly.gaps import (
-        direction_words, lay_door, lay_on_skin, response_traits, right_of_drawing, sort_pair)
+        direction_words, edge_names, lay_door, lay_on_skin, response_traits, right_of_drawing, right_side_words,
+        sort_pair)
     from GRIM_Backend.assembly.headless import run_recipe
     from GRIM_Backend.assembly.model import (
         FEATURE_RECIPE_VERSION, FeatureAssemblyFormModel, SURFACE_MESH_SUFFIXES,
@@ -1559,14 +1560,13 @@ class PanelGuidance(BuildFiles):
         panel = self.panel
         self.body_and_mesh()
         self.units(panel.coordinate_units)
-        rows = lambda table: [[table.item(row, column).text() for column in range(4)]
-                              for row in range(table.rowCount())] if table.isVisibleTo(table.window()) else []
-        listed = [["Edge 1", "-0.05, -0.2, 0.1", "-0.05, 0.25, 0.1", "right"],
-                  ["Edge 2", "-0.05, 0.25, 0.1", "0.1, 0.25, 0.1", "aft"],
-                  ["Edge 3", "0.1, 0.25, 0.1", "0.1, -0.2, 0.1", "left"],
-                  ["Edge 4", "0.1, -0.2, 0.1", "-0.05, -0.2, 0.1", "forward"]]
-        opposite = {"right": "left", "left": "right", "aft": "forward", "forward": "aft"}
-        flipped = [[*row[:3], opposite[row[3]]] for row in listed]
+        rows = lambda shown: [[shown.table.item(row, column).text() for column in range(4)]
+                              for row in range(shown.table.rowCount())] if shown.isVisibleTo(shown.window()) else []
+        listed = [["Left edge", "-0.05, -0.2, 0.1", "-0.05, 0.25, 0.1", "the door"],
+                  ["Front edge", "-0.05, 0.25, 0.1", "0.1, 0.25, 0.1", "the door"],
+                  ["Right edge", "0.1, 0.25, 0.1", "0.1, -0.2, 0.1", "the door"],
+                  ["Rear edge", "0.1, -0.2, 0.1", "-0.05, -0.2, 0.1", "the door"]]
+        flipped = [[*row[:3], "the skin around it"] for row in listed]
 
         def answer(dialog):
             self.addCleanup(dialog.deleteLater)
@@ -1585,8 +1585,9 @@ class PanelGuidance(BuildFiles):
             dialog.end_edit.setText("0.1, 0.25, 0.1004")
             dialog.flip.setChecked(True)
             self.assertEqual(rows(dialog.lines), flipped)
-            self.assertEqual([dialog.lines.horizontalHeaderItem(column).text() for column in range(4)],
-                             ["Line", "Start (m)", "End (m)", "Right side of drawing"])
+            self.assertEqual([dialog.lines.table.horizontalHeaderItem(column).text() for column in range(4)],
+                             ["Edge", "Start (m)", "End (m)", "Right side of drawing"])
+            self.assertEqual(dialog.lines.title.text(), "Edges GRIM draws from your corners")
             dialog.accept()
 
         with mock.patch.object(GapDialog, "exec", answer):
@@ -1594,10 +1595,12 @@ class PanelGuidance(BuildFiles):
         controls = panel.vehicle_feature_controls["line"]
         self.assertTrue(controls["flip"].isChecked())
         self.assertEqual(rows(controls["lines"]), flipped)
-        ends = {"Edge 1": (-0.05, 0.25, 0.1), "Edge 2": (0.1, 0.25, 0.1), "Edge 3": (0.1, -0.2, 0.1),
-                "Edge 4": (-0.05, -0.2, 0.1)}
-        ways = dict(zip(ends, ("forward", "right", "aft", "left")))
-        wanted = lambda table: {(ways[row[0]], ends[row[0]]): row[3] for row in table}
+        self.assertEqual(controls["lines"].title.text(), "Edges GRIM draws from your corners")
+        ends = (-0.05, 0.25, 0.1), (0.1, 0.25, 0.1), (0.1, -0.2, 0.1), (-0.05, -0.2, 0.1)
+        ways, sides = (each.split(", ") for each in (
+            "toward the nose, right, toward the tail, left", "right, toward the tail, left, toward the nose"))
+        wanted = lambda table: {(way, end): sides[index if row[3] == "the door" else index - 2]
+                                for index, (way, end, row) in enumerate(zip(ways, ends, table))}
         self.assertEqual(self.marked(), wanted(flipped))
 
         def build(name):
@@ -1651,32 +1654,68 @@ class PanelGuidance(BuildFiles):
         for (way, end), side in list(marks.items()):
             image = across.get(way, way), (round(0.0 - end[0], 6), *end[1:])
             self.assertEqual(marks[image], across.get(side, side))
-        # A line that is left out is not listed. Other parts have no marks.
+        # An edge that is left out is not listed. "Choose which..." calls the edges the same.
+        self.assertEqual([item.text(0).rsplit(" (", 1)[0] for key, item in
+                          panel.spatial_feature_tree._instance_items.items() if key[0] == "line"],
+                         [f"door_edge_{number}, {row[0].lower()}" for number, row in enumerate(moved, 1)])
         panel.model.set_feature_instance_enabled("line", next(iter(self.line_rows())), False)
         panel._refresh_vehicle_ui()
         self.assertEqual(rows(controls["lines"]), moved[1:])
+        self.assertFalse(controls["lines"].table.isColumnHidden(0))
         panel.show_part("body")
         self.assertIsNone(self.marked())
 
     def test_the_list_of_lines_names_directions(self):
-        for vector, words in (((1, 0, 0), "right"), ((0.87, 0, -0.5), "right, down"), ((-0.26, 0, 0.97), "up"),
-                              ((0, -1, 0), "aft"), ((-0.5, 0.71, 0.5), "forward, left, up")):
+        for vector, words in (((1, 0, 0), "right"), ((0.87, 0, -0.5), "right and down"), ((-0.26, 0, 0.97), "up"),
+                              ((0, -1, 0), "toward the tail"),
+                              ((-0.5, 0.71, 0.5), "toward the nose, left and up")):
             self.assertEqual(direction_words(vector), words)
         # Along the nose direction with the skin facing up, the right side is the vehicle's right.
         path, up = [[0, 0, 0], [0, 1, 0], [0, 3, 0]], [[0, 0, 1]] * 3
         np.testing.assert_allclose(right_of_drawing(path, up), [1, 0, 0])
         np.testing.assert_allclose(right_of_drawing(path[::-1], up), [-1, 0, 0])
         np.testing.assert_allclose(right_of_drawing(path, up, flipped=True), [-1, 0, 0])
-        from GRIM_Backend.assembly.line_table import LineTable
-        table = LineTable()
-        self.addCleanup(table.deleteLater)
-        table.set_lines([(f"line {number}", path, up) for number in range(1234)], "inches")
+        from GRIM_Backend.assembly.line_table import LineList
+        shown = LineList()
+        table = shown.table
+        self.addCleanup(shown.deleteLater)
+        shown.set_lines([(f"line_{number}", path, up) for number in range(1235)], "inches", "", left_out={"line_0"})
         self.assertEqual((table.rowCount(), table.item(200, 0).text()), (201, "1,034 more"))
+        self.assertEqual([table.item(0, column).text() for column in range(4)], ["line 1", "0, 0, 0", "0, 3, 0", "right"])
         self.assertLess(table.height(), 400)
-        table.set_lines([("far", [[1234.5678, -0.00001, 0], [100, 0.26, 7]], up[:2])], "millimeters")
+        shown.set_lines([("far", [[1234.5678, -0.00001, 0], [100, 0.26, 7]], up[:2])], "millimeters", "")
         self.assertEqual([table.item(0, column).text() for column in (1, 2)], ["1234.6, 0, 0", "100, 0.3, 7"])
-        table.set_lines([], "")
-        self.assertTrue(table.isHidden())
+        self.assertTrue(table.isColumnHidden(0))
+        for door in (False, True):
+            shown.set_lines([], "", "", door=door)
+            self.assertTrue(shown.isHidden())
+
+    def test_the_edges_of_a_door_are_named_by_their_place(self):
+        """On every side of a round body and on a flat nose; the drawing's right side is the door."""
+        radius = 0.1
+        around = lambda angle: np.array([np.sin(np.radians(angle)), 0.0, np.cos(np.radians(angle))])
+        profile = np.array([[radius, -1.0], [radius, 1.0]])
+        for middle, along in ((0, "Right Left"), (90, "Upper Lower"), (180, "Right Left"), (270, "Upper Lower"),
+                              (65, "Upper Lower"), (20, "Right Left")):
+            corners = [radius * around(middle - 25) + [0, 0.1, 0], radius * around(middle + 25) + [0, 0.4, 0]]
+            for first, second in (corners, corners[::-1]):
+                with self.subTest(middle=middle, first=first):
+                    edges, _moved = lay_door(first, second, profile=profile)
+                    names = edge_names([points for points, _facing in edges])
+                    self.assertEqual(set(names), {f"{word} edge" for word in f"Front Rear {along}".split()})
+                    center = np.mean([points[0] for points, _facing in edges], axis=0)
+                    way = dict(zip(("Right", "Left", "Front", "Rear", "Upper", "Lower"),
+                                   np.array([[1, 0, 0], [-1, 0, 0], [0, 1, 0], [0, -1, 0], [0, 0, 1], [0, 0, -1]])))
+                    for name, (points, _facing) in zip(names, edges):
+                        self.assertGreater((0.5 * (points[0] + points[-1]) - center) @ way[name.split()[0]], 0.01)
+                    self.assertEqual(set(right_side_words(edges, door=True)), {"the door"})
+                    self.assertEqual(set(right_side_words(edges, door=True, flipped=True)), {"the skin around it"})
+                    # A door of a CSV can run the other way around.
+                    back = [(points[::-1], facing[::-1]) for points, facing in reversed(edges)]
+                    self.assertEqual(set(right_side_words(back, door=True)), {"the skin around it"})
+        flat = [[0.05, 0, 0.02], [0.05, 0, -0.02], [-0.05, 0, -0.02], [-0.05, 0, 0.02]]
+        names = edge_names([(flat[index - 1], flat[index]) for index in range(4)])
+        self.assertEqual(names, ["Upper edge", "Right edge", "Lower edge", "Left edge"])
 
     def test_the_gap_dialog_asks_for_what_its_files_leave_open(self):
         self.round_bodies()

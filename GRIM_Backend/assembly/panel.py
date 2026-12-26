@@ -131,7 +131,7 @@ from GRIM_Backend.assembly.model import (
     write_placement_csv_template,
 )
 from GRIM_Backend.assembly.skin_view import solid_skin
-from GRIM_Backend.assembly.vehicle_builder import VehicleBuilderMixin
+from GRIM_Backend.assembly.vehicle_builder import VehicleBuilderMixin, door_edge_names
 from GRIM_Backend.assembly.vehicle_ui import VehicleAssemblyUiMixin, _short_list, part_label
 from GRIM_Backend.assembly.values import LINE_RESPONSE_DEFAULTS, normalize_response_settings, parse_nose_azimuth
 
@@ -999,6 +999,7 @@ if GUI_AVAILABLE:
                 )
                 self._checkable_flags(group)
                 root.addChild(group)
+                edges = door_edge_names(model.values, dataset_id) if kind == "line" and len(instances) == 4 else {}
                 for descriptor in instances:
                     instance_id = str(descriptor[0])
                     suffix = (
@@ -1006,7 +1007,8 @@ if GUI_AVAILABLE:
                         if kind == "point"
                         else f" ({int(descriptor[2])} segment(s))"
                     )
-                    leaf = QTreeWidgetItem([instance_id + suffix, "", ""])
+                    edge = f", {edges[instance_id].lower()}" if instance_id in edges else ""
+                    leaf = QTreeWidgetItem([instance_id + edge + suffix, "", ""])
                     leaf.setData(0, self._ROLE_KIND, kind)
                     leaf.setData(0, self._ROLE_INSTANCE_ID, instance_id)
                     self._instance_items[(kind, instance_id)] = leaf
