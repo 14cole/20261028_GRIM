@@ -259,9 +259,12 @@ class ResultName(QWidget):
     def path(self):
         """The file to write, or an empty text while there is no name."""
         name = self.edit.text().strip().strip('"')
-        if not name:
-            return ""
-        return str(Path(self.folder(), name if name.lower().endswith(".grim") else name + ".grim").expanduser())
+        return self._file(name) if name else ""
+
+    def _file(self, name):
+        """The file of a result with this name."""
+        name = name if name.lower().endswith(".grim") else name + ".grim"
+        return native_path(Path(self.folder(), name).expanduser())
 
     def set_path(self, path):
         """Use this very file, as if its name was typed."""
@@ -295,7 +298,7 @@ class ResultName(QWidget):
         """Go on to a name that no file has, nor any of ``taken``."""
         name = self._typed or self._proposed
         taken, number, free = {str(each).lower() for each in self.taken()}, 1, name
-        while free and (str(path := Path(self.folder(), free + ".grim")).lower() in taken or os.path.exists(path)):
+        while free and ((path := self._file(free)).lower() in taken or os.path.exists(path)):
             number += 1
             free = f"{name}_{number}"
         self.edit.setText(free)

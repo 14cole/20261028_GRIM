@@ -10,6 +10,7 @@ from matplotlib.ticker import MaxNLocator
 from PySide6.QtCore import Qt, Signal
 from PySide6.QtWidgets import QHBoxLayout, QLabel, QSizePolicy, QVBoxLayout, QWidget
 
+from GRIM_Backend.datasets.periodic_azimuth import numbered_like
 from GRIM_Backend.ui.no_wheel import NoWheelComboBox
 from GRIM_Backend.ui.palette import APPLICATION_PALETTES, DEFAULT_APPLICATION_PALETTE
 
@@ -203,9 +204,14 @@ class ResultPlot(QWidget):
 
         def cut_off(first):
             """The runs with samples that this one does not reach."""
-            low, high = first.samples[along].min() - 1e-6, first.samples[along].max() + 1e-6
-            beyond = [(run, np.count_nonzero((run.samples[along] < low) | (run.samples[along] > high))) for run in runs]
-            return [(run, count) for run, count in beyond if count]
+            reach, beyond = first.samples[along], []
+            for run in runs:
+                samples = run.samples[along]
+                if along == "azimuths":         # beside 0 to 355, Plotting draws the look at -10 at 350
+                    samples = numbered_like(samples, reach)
+                count = np.count_nonzero((samples < reach.min() - 1e-6) | (samples > reach.max() + 1e-6))
+                beyond += [(run, count)] if count else []
+            return beyond
 
         first = min(runs, key=lambda run: sum(count for _run, count in cut_off(run)))
         runs.sort(key=lambda run: run is not first)

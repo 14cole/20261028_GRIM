@@ -159,6 +159,7 @@ class PoSolverWorkspace(QWidget):
         self._waiting = None
         self._agreed = {}                       # the coatings that were chosen, {line: file}
         self._may_replace = None                # the file that was agreed to, as it was then
+        self._news = []                         # what was told of runs and files, one line each
         self._note = ""                         # what Plotting could not show of the plot
         self._dark = bool(APPLICATION_PALETTES[DEFAULT_APPLICATION_PALETTE]["is_dark"])
         splitter = _Splitter(Qt.Orientation.Horizontal, self)
@@ -926,6 +927,12 @@ class PoSolverWorkspace(QWidget):
         self.error.setText(text)
         self.error.show()
 
+    def _tell_news(self, text):
+        """Tell what happened to a run or its file, below earlier news that is still shown."""
+        shown = not self.error.isHidden() and self.error.text() == "\n".join(self._news)
+        self._news = [*(each for each in self._news if shown and each != text), text][-3:]
+        self._tell_error("\n".join(self._news))
+
     def _go_on(self):
         """Start the first run that waits, unless one goes on."""
         waiting, started = [run for run in self.runs.runs if run.state == WAITING], self._thread is None
@@ -987,9 +994,9 @@ class PoSolverWorkspace(QWidget):
         run = self._running
         run.path, run.said = str(result["output"]), ""
         if result["saved_elsewhere"]:
-            self._tell_error(f"{result['saved_elsewhere']} The result was saved as {run.path}.")
-            if native_path(self.output.path()).lower() == run.path.lower():
+            if self.output.path().lower() == run.path.lower():
                 self.output.next()              # it was free when it was proposed
+            self._tell_news(f"{result['saved_elsewhere']} The result was saved as {run.path}.")
         try:
             run.read()
         except ValueError as exc:
@@ -1008,7 +1015,7 @@ class PoSolverWorkspace(QWidget):
         """Leave a run that failed in the list, and say why."""
         run.state, run.said = FAILED, problem
         self.runs.refresh(run)
-        self._tell_error(f"{run.name}: {problem}")
+        self._tell_news(f"{run.name}: {problem}")
         self.status_changed.emit(f"{run.name} failed.")
 
     @Slot(str)
@@ -1098,7 +1105,7 @@ class PoSolverWorkspace(QWidget):
                         "and the plot show what the file holds now.")
             self.plot.show_runs(self.runs.plotted())
         if said:
-            self._tell_error(" ".join(said))
+            self._tell_news(" ".join(said))
         return wanted is None or all(run.is_as_read() for run in wanted) and not replaced
 
     def _show_in_plotting(self):
