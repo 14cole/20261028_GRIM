@@ -2561,8 +2561,17 @@ if GUI_AVAILABLE:
             self.response_comparison = ResponseComparison(self)
             self.viewer_tabs.addTab(self.response_comparison, "Results")
             from GRIM_Backend.assembly.interference import InterferenceInspector
-            self.interference_inspector = InterferenceInspector(self)
-            self.viewer_tabs.addTab(self.interference_inspector, "Interference")
+            from GRIM_Backend.assembly.interference_page import InterferencePage
+            self.interference_page = InterferencePage(self)
+            self.viewer_tabs.addTab(self.interference_page, "Interference")
+            self.response_comparison.parts_changed.connect(self._show_parts_at_angle)
+            self.interference_page.angle_chosen.connect(self.response_comparison.choose_angle)
+            self.interference_page.single.clicked.connect(self._inspect_placements)
+            self.interference_dialog = QDialog(self)
+            self.interference_dialog.setWindowTitle("Single points and lines")
+            self.interference_dialog.resize(980, 720)
+            self.interference_inspector = InterferenceInspector(self.interference_dialog)
+            QVBoxLayout(self.interference_dialog).addWidget(self.interference_inspector)
             self.response_comparison.ready.connect(lambda: self.viewer_tabs.setCurrentWidget(self.response_comparison))
             viewer_layout.addWidget(self.viewer_tabs, 1)
             viewer_layout.addWidget(self.lbl_status)
@@ -2630,6 +2639,7 @@ if GUI_AVAILABLE:
 
             self.scene_canvas.apply_theme(palette)
             self.interference_inspector.apply_application_palette(palette)
+            self.interference_page.apply_application_palette(palette)
             self.response_comparison.apply_application_palette(palette)
             self.lbl_legend.setText(
                 self._legend_html(str(palette.get("muted", "#94a3b8")))
@@ -3564,6 +3574,19 @@ if GUI_AVAILABLE:
                     np.array([x, y]),
                 )
                 self._zoom_to(_bounds_from_points(drawn.reshape(-1, 3)))
+
+        def _show_parts_at_angle(self, parts, message: str) -> None:
+            self.interference_page.show_parts(parts, message)
+            self.viewer_tabs.setTabText(
+                self.viewer_tabs.indexOf(self.interference_page),
+                "Interference" if parts is None else f"Interference at {parts['azimuth']:g}°")
+
+        def _inspect_placements(self, _checked: bool = False) -> None:
+            parts = self.interference_page.parts
+            self.interference_dialog.show()
+            self.interference_dialog.raise_()
+            self.interference_inspector.inspect_at(
+                parts["frequency"], parts["azimuth"], parts["elevation"], parts["polarization"])
 
         def _mark_selected_part(self, kind: str, name: str) -> None:
             """Outline the part that the parts list has selected.
