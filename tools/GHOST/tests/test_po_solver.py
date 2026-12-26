@@ -308,6 +308,15 @@ class PoSolver(BuildFiles):
         self.assertTrue(50 < len(drawn) < 3500)
         for end in seen((10, 80), (0,))[:, :2]:
             self.assertLess(np.linalg.norm(drawn - end, axis=1).min(), 1e-6)
+        # Looks that are close together share one, and those that stand alone have theirs.
+        for azimuths, count in (("0, 0.5, 90, 180, 270", 4), ("0, 0.2, 0.4, 0.6, 0.8, 1, 45, 90, 135, 180", 5)):
+            enter_samples(page.axes["azimuths_deg"], azimuths)
+            drawn = np.concatenate(self.dots())
+            self.assertEqual(len(drawn), count)
+            for look in seen([float(each) for each in azimuths.split(", ")], (0,))[:, :2]:
+                self.assertLess(np.linalg.norm(drawn - look, axis=1).min(), 5.0)
+            sizes = [part.get_sizes() for part in canvas._parts if isinstance(part, scene._Looks)]
+            self.assertGreater(np.sqrt(np.min(sizes) * 4.0 / np.pi), 5.0)
         # While the entries cannot be read there are none, and none beside the rays of one look.
         enter_samples(page.axes["azimuths_deg"], "nose")
         self.assertEqual(self.dots(), [])
@@ -463,14 +472,21 @@ class PoSolver(BuildFiles):
         self.solve()
 
     def drop(self, *files):
-        """Drop these files on the tab; whether it takes them."""
+        """Drop these files on the tab, with Shift held; whether it takes them.
+
+        Explorer proposes to move them then, and would remove its own if that were accepted.
+        """
         dropped = QMimeData()
         dropped.setUrls([QUrl.fromLocalFile(str(file)) for file in files])
-        entered = QDragEnterEvent(QPoint(9, 9), Qt.CopyAction, dropped, Qt.LeftButton, Qt.NoModifier)
+        event = Qt.CopyAction | Qt.MoveAction, dropped, Qt.LeftButton, Qt.ShiftModifier
+        entered = QDragEnterEvent(QPoint(9, 9), *event)
+        self.assertEqual(entered.proposedAction(), Qt.MoveAction)
         entered.ignore()
         self.page.dragEnterEvent(entered)
         if entered.isAccepted():
-            self.page.dropEvent(QDropEvent(QPointF(9, 9), Qt.CopyAction, dropped, Qt.LeftButton, Qt.NoModifier))
+            done = QDropEvent(QPointF(9, 9), *event)
+            self.page.dropEvent(done)
+            self.assertEqual((entered.dropAction(), done.dropAction()), (Qt.CopyAction, Qt.CopyAction))
             self.look()
         return entered.isAccepted()
 
@@ -1172,7 +1188,7 @@ class PoSolver(BuildFiles):
         mesh = np.concatenate([np.stack(corners, axis=2).reshape(-1, 3, 3) for corners in ((a, b, c), (a, c, d))])
         block = (mesh[:, :, 1].mean(axis=1) > 0.0).astype(int)
         shown = np.concatenate([part for part, _closed in po.for_the_view(mesh, block, 2, 3000)])
-        self.assertTrue(1000 < len(shown) < 3300, len(shown))
+        self.assertTrue(1000 < len(shown) <= 3000, len(shown))
         self.assertEqual([part[:, :, 1].mean() > 0.0 for part, _closed in po.for_the_view(mesh, block, 2, 3000)],
                          [False, True])
         area = lambda triangles: 0.5 * np.linalg.norm(np.cross(
@@ -1193,6 +1209,15 @@ class PoSolver(BuildFiles):
         self.assertLess(np.linalg.norm(split - split[:, [1, 2, 0]], axis=2).max(), 0.2)
         self.assertAlmostEqual(area(split), area(plate), places=9)
         self.assertAlmostEqual(area(parts[3][0]), area(plate[3:4]), places=9)
+
+    def test_a_body_with_many_small_parts_is_shown(self):
+        """Each of them needs more triangles than its share, and the view takes no more than it says."""
+        place = np.stack(np.meshgrid(*3 * [np.arange(12.0)], indexing="ij"), axis=-1).reshape(-1, 1, 1, 3)
+        mesh = (box((0.5, 0.5, 0.02)) + place).reshape(-1, 3, 3)
+        (shown, closed), = po.for_the_view(mesh, np.zeros(len(mesh), int), 1, 4000)
+        self.assertTrue(1000 < len(shown) <= 4000, len(shown))
+        self.assertEqual(len(closed), len(shown))
+        np.testing.assert_allclose([shown.min(), shown.max()], [-0.25, 11.25], atol=0.5)
 
     def plate(self, halvings):
         """A closed thin plate, both sides cut like a cake about other middles; the blocks top and rest."""
@@ -1220,7 +1245,7 @@ class PoSolver(BuildFiles):
         turned[:] = turned[:, ::-1]
         for drawn in (mesh, turned):
             (top, closed), (rest, _closed) = po.for_the_view(drawn, block, 2, 2000)
-            self.assertLess(len(top) + len(rest), 2300)
+            self.assertLessEqual(len(top) + len(rest), 2000)
             self.assertAlmostEqual(area(top), 1.0, delta=0.05)
             self.assertAlmostEqual(area(rest), 1.0, delta=0.1)
             self.assertGreater(closed.mean(), 0.95)

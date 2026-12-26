@@ -1114,6 +1114,8 @@ if GUI_AVAILABLE:
             self._next_requirement = ""
             self._selected_part = ("body", "")
             self._waiting_files: list[Callable[[], None]] = []
+            self._using_files = False
+            self._csv_errors: list[str] = []
             self._keep_status = False
             self._part_problems: dict[tuple[str, str], str] = {}
             # Placement kinds whose CSV was just chosen, and responses that
@@ -3841,6 +3843,8 @@ if GUI_AVAILABLE:
 
         def _show_error(self, text: str) -> None:
             message = str(text).strip() or "Feature assembly failed."
+            if message in self.status_label.text():     # it stands there, with what follows from it
+                message = self.status_label.text()
             self.status_changed.emit(message)
             self.build_failed.emit(message)
             self._update_workflow_readiness()
@@ -4681,6 +4685,7 @@ if GUI_AVAILABLE:
                     self._surface_binding_error_key = None
                 self._surface_binding_error = str(text)
             elif self._active_kind == "discover":
+                self._csv_errors.append(str(text))
                 changed = False
                 for kind, picker in (
                     ("point", self.point_csv_picker),

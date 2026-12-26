@@ -33,6 +33,7 @@ class InterferenceInspector(QWidget):
         self._service = self._thread = self._result = None
         self._cancel = threading.Event()
         self._generation = 0
+        self._asked = None                      # the look to show once the running one has stopped
         layout = QVBoxLayout(self)
         controls = QHBoxLayout()
         self.frequency, self.azimuth, self.elevation, self.polarization = (QComboBox() for _ in range(4))
@@ -78,7 +79,7 @@ class InterferenceInspector(QWidget):
         """Discard the old vehicle without interrupting a running Qt worker."""
         self._generation += 1
         self._cancel.set()
-        self._result = None
+        self._result = self._asked = None
         # A running worker retains its own reference until cooperative exit.
         # The next vehicle receives a fresh contribution cache.
         self._service = None
@@ -154,11 +155,16 @@ class InterferenceInspector(QWidget):
 
     def inspect_at(self, frequency, azimuth, elevation, polarization):
         """Evaluate every placement at this look."""
-        if self._thread is not None:
+        self._asked = None
+        if self._thread is not None:            # as soon as the one before has stopped
+            self._cancel.set()
+            self._asked = frequency, azimuth, elevation, polarization
             return
         for combo, value in ((self.frequency, frequency), (self.azimuth, azimuth), (self.elevation, elevation)):
             combo.clear()
             combo.addItem(f"{value:g}", value)
+        if self.polarization.findText(polarization) < 0:
+            self.polarization.addItem(polarization)
         self.polarization.setCurrentText(polarization)
         self._evaluate()
 
@@ -283,6 +289,8 @@ class InterferenceInspector(QWidget):
         self._thread = self._worker = None
         self.evaluate.setEnabled(True)
         self.family_study.setEnabled(True)
+        if self._asked is not None:
+            self.inspect_at(*self._asked)
 
     def select_instance(self, kind, instance_id):
         if self._result is None:
@@ -292,6 +300,7 @@ class InterferenceInspector(QWidget):
             self.table.selectRow(self._result["labels"].index(label))
 
     def can_close(self):
+        self._asked = None
         if self._thread is not None:
             self._cancel.set()
             return False

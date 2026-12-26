@@ -59,10 +59,9 @@ it under a new name, and the tab says so.
 The plot shows the levels in dBsm along azimuth, elevation or frequency. Rest the pointer on it to
 read them. An arrow at the shape above then shows from where the radar looks. The ring around the
 shape shows the azimuths, and the dots the looks that are entered. Those behind the shape are
-fainter. Where they would run into each other, only every second one is drawn, or fewer. Click in
-the plot to follow the rays of that look with **Show bounces** (see [Bounces](#bounces)). The dots
-are gone meanwhile. Drag the line between plot and shape to give one of them more
-room.
+fainter. Looks whose dots would run into each other share one. Click in the plot to follow the
+rays of that look with **Show bounces** (see [Bounces](#bounces)). The dots are gone meanwhile.
+Drag the line between plot and shape to give one of them more room.
 
 The shape is the mesh of the entries. When you mark a run of another mesh, press **Use these
 settings** to see its shape.

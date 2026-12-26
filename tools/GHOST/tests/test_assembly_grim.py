@@ -13,6 +13,7 @@ import tempfile
 import threading
 import time
 import tracemalloc
+from types import SimpleNamespace
 import unittest
 from unittest import mock
 
@@ -24,14 +25,15 @@ if (_ROOT / "GRIM_Backend").is_dir() and str(_ROOT) not in sys.path:
     sys.path.append(str(_ROOT))
 try:
     from PySide6.QtCore import QMimeData, QObject, QPoint, QPointF, QRect, Qt, QUrl
-    from PySide6.QtGui import QDragEnterEvent, QDropEvent, QWheelEvent
+    from PySide6.QtGui import QDragEnterEvent, QDragMoveEvent, QDropEvent, QWheelEvent
     from PySide6.QtTest import QTest
     from PySide6.QtWidgets import (
         QAbstractButton, QAbstractSpinBox, QApplication, QComboBox, QDialog, QFileDialog, QMessageBox,
         QPushButton, QWidget,
     )
     from GRIM_Backend.assembly import (
-        headless, interference, panel as panel_module, placement_editor, response_comparison, tree,
+        headless, interference, interference_page, panel as panel_module, placement_editor,
+        response_comparison, skin_view, tree,
     )
     from GRIM_Backend.assembly.headless import run_recipe
     from GRIM_Backend.assembly.model import (
@@ -799,7 +801,6 @@ class ScenePicking(unittest.TestCase):
 
     def scene(self, **parts):
         """A shown workspace with a drawn plan, and pick(point) at a 3-D point."""
-        from types import SimpleNamespace
         from GRIM_Backend.assembly.scene_picking import on_screen
         from GRIM_Backend.assembly.workspace import AssemblyWorkspace
         app = QApplication.instance() or QApplication([])
@@ -912,6 +913,22 @@ class ScenePicking(unittest.TestCase):
         canvas.set_group_visible("feature-assembly/body", False)
         canvas.draw()
         self.assertEqual(drawn([0.0, 0.75, -0.495]), "wing")
+
+    def test_many_wings_slow_nothing_down(self):
+        """They are split no finer than their body needs, and its own drawing is worked out once."""
+        body = box((0.4, 2.0, 0.2))
+        wings = {f"Wing {number}": slab((0.3, 0.1 * number, 0), (0.6, 0.1 * number + 0.05, 0.01)) for number in range(8)}
+        wings["Long"] = slab((-1.5, 0.9, 0), (1.5, 1.0, 0.01))
+        skin_view._drawings.clear()
+        panel_module._drawn_ahead(SimpleNamespace(surface_triangles_cad_m=body))
+        with mock.patch.object(skin_view, "for_the_view", wraps=skin_view.for_the_view) as worked_out:
+            for _ in range(3):
+                workspace, canvas, _pick = self.scene(surface_triangles_cad_m=body, wing_surfaces_cad_m=wings)
+        self.assertEqual(worked_out.call_count, len(wings))
+        self.assertLess(max(len(call.args[0]) for call in worked_out.call_args_list), len(body))
+        shown = canvas.model.group(feature_preview_group_id("wings", "Wing 1")).geometry
+        longest = np.linalg.norm(shown - shown[:, [1, 2, 0]], axis=2).max()
+        self.assertTrue(2.0 / 32 < longest <= 2.0 / 16, longest)
 
     def test_features_on_the_far_side_are_faint(self):
         paths = {"top": np.array([[0, -0.5, 0.1], [0, 0.0, 0.1], [0, 0.5, 0.1]]),
@@ -1107,7 +1124,10 @@ class PanelGuidance(BuildFiles):
         self.assertEqual(entered(), ("", "inches"))
 
     def drop(self, *names, on=None):
-        """Drop files on the 3-D view, or on a part in the list; return whether the tab takes them."""
+        """Drop files on the 3-D view, or on a part in the list, with Shift held; whether the tab takes them.
+
+        Explorer proposes to move them then, and would remove its own if that were accepted.
+        """
         target, place = self.canvas, self.canvas.rect().center()
         if on is not None:
             target = self.panel.parts_table.viewport()
@@ -1117,14 +1137,114 @@ class PanelGuidance(BuildFiles):
         dropped.setUrls([QUrl.fromLocalFile(str(self.dir / name)) for name in names])
         while not target.acceptDrops():         # as Qt does
             place, target = target.mapTo(target.parentWidget(), place), target.parentWidget()
-        event = (dropped, Qt.MouseButton.LeftButton, Qt.KeyboardModifier.NoModifier)
-        enter = QDragEnterEvent(place, Qt.DropAction.CopyAction, *event)
+        event = (Qt.DropAction.CopyAction | Qt.DropAction.MoveAction, dropped,
+                 Qt.MouseButton.LeftButton, Qt.KeyboardModifier.ShiftModifier)
+        enter = QDragEnterEvent(place, *event)
+        self.assertEqual(enter.proposedAction(), Qt.DropAction.MoveAction)
         QApplication.sendEvent(target, enter)
         if enter.isAccepted():
-            QApplication.sendEvent(target, QDropEvent(QPointF(place), Qt.DropAction.CopyAction, *event))
+            done = QDropEvent(QPointF(place), *event)
+            QApplication.sendEvent(target, done)
+            self.assertEqual([each.dropAction() for each in (enter, done)], 2 * [Qt.DropAction.CopyAction])
             self.app.processEvents()
             self.wait()
         return enter.isAccepted()
+
+    def test_the_tree_leaves_dropped_files_where_they_are(self):
+        listing, taken, dropped = tree.AssemblyTree(), [], QMimeData()
+        self.addCleanup(listing.deleteLater)
+        listing.files_to_load.connect(taken.extend)
+        response = self.body("body.grim", np.arange(0.0, 360.0, 30.0))
+        dropped.setUrls([QUrl.fromLocalFile(str(response))])
+        event = (Qt.DropAction.CopyAction | Qt.DropAction.MoveAction, dropped,
+                 Qt.MouseButton.LeftButton, Qt.KeyboardModifier.ShiftModifier)
+        for handler, made in ((listing.dragEnterEvent, QDragEnterEvent(QPoint(9, 9), *event)),
+                              (listing.dragMoveEvent, QDragMoveEvent(QPoint(9, 9), *event)),
+                              (listing.dropEvent, QDropEvent(QPointF(9, 9), *event))):
+            handler(made)
+            self.assertEqual((made.isAccepted(), made.dropAction()), (True, Qt.DropAction.CopyAction))
+        self.assertEqual(taken, [str(response)])
+
+    @contextlib.contextmanager
+    def answering(self, answer, until):
+        """Press this button of a question about a CSV once ``until()``; yields the questions."""
+        asked, open_now = [], []
+
+        def execute(question):
+            self.assertEqual(open_now, [], "a second question opened over the first")
+            open_now.append(question)
+            asked.append(question.text() + " " + question.informativeText())
+            end = time.time() + 30
+            while not until() and time.time() < end:
+                self.app.processEvents()
+            for _ in range(20):
+                self.app.processEvents()
+            next(button for button in question.buttons() if button.text() == answer).click()
+            open_now.pop()
+
+        with mock.patch.object(QMessageBox, "exec", execute):
+            yield asked
+
+    def test_questions_about_dropped_files_wait_for_their_turn(self):
+        """A preview begins or ends while a question is open. The files that follow wait, and none is lost."""
+        panel = self.panel
+        up = [0, 0, 1, 1, 0, 0]
+        for number, name in enumerate(("button", "knob")):
+            write_points(self.dir / f"{name}s.csv", [[f"{name}1", name, 0.05 + 0.05 * number, 0.1, 0.1, *up]])
+            write_point_response(self.dir / f"{name}.grim", handed_point_response(5.0, 5.0, 0.01, 3.0))
+        (self.dir / "gaps.csv").write_text((self.dir / "lines.csv").read_text().replace("seam", "gap"))
+        shutil.copy(self.dir / "seam.grim", self.dir / "gap.grim")
+        self.body("body.grim", np.arange(0.0, 360.0, 30.0))
+        first = ("body.grim", "box.stl", "buttons.csv", "lines.csv", "button.grim", "seam.grim")
+        after = ("box.stl", "knobs.csv", "gaps.csv", "knob.grim", "gap.grim")
+        files = lambda: {name: part[1] for (_kind, name), part in self.parts().items()}
+        both = {"": "body.grim", "button": "button.grim", "seam": "seam.grim", "knob": "knob.grim", "gap": "gap.grim"}
+        idle = lambda: not (panel.job_is_running() or panel._geometry_preview_timer.isActive())
+        for answer, wanted in (("Add", both), ("Use instead", {
+                name: both[name] for name in ("", "knob", "gap")})):
+            for state, until in (("ended", idle), ("runs", panel.job_is_running)):
+                with self.subTest(answer, preview=state):
+                    panel.clear_all()
+                    self.wait()
+                    self.assertTrue(self.drop(*first))
+                    # A preview goes on, or has just begun, as each question is answered.
+                    begin = lambda: idle() and state == "runs" and panel._schedule_geometry_preview()
+                    with self.answering(answer, lambda: begin() or until()) as asked:
+                        self.drop(*after)
+                    self.assertRegex(" ".join(asked), "points from buttons.csv.*lines from lines.csv")
+                    self.assertEqual(len(asked), 2)
+                    self.assertEqual(files(), wanted)
+
+    def test_dropped_files_that_fit_nothing_do_no_harm(self):
+        panel = self.panel
+        write_points(self.dir / "buttons.csv", [["button1", "button", 0.05, 0.1, 0.1, 0, 0, 1, 1, 0, 0]])
+        write_point_response(self.dir / "button.grim", handed_point_response(5.0, 5.0, 0.01, 3.0))
+        self.body("body.grim", np.arange(0.0, 360.0, 30.0))
+        shutil.copy(self.dir / "box.stl", self.dir / "other.stl")
+        text = (self.dir / "buttons.csv").read_text()
+        (self.dir / "bad.csv").write_text(text.replace("0.05", "near"))
+        (self.dir / "ansi.csv").write_bytes(text.replace("button1", "Kn\u00f6pfe").encode("cp1252"))
+        (self.dir / "box.stl.assembly.json").write_text("{}")       # the binding of a mesh, not a vehicle
+        everything = {("body", ""): "body.grim", ("point", "button"): "button.grim"}
+        for names, wanted, said in (
+                # The CSV of the line was forgotten: the others are used.
+                (("seam.grim", "body.grim", "buttons.csv", "button.grim"), everything, "seam.grim is a 2-D response"),
+                # Without its CSV nobody knows that this is the response of a point.
+                (("bad.csv", "button.grim"), {("body", ""): "Choose file\u2026", ("point", ""): "bad.csv"},
+                 "(?s)must be numeric.*So it is not clear what button.grim is for"),
+                (("ansi.csv", "button.grim"), {("body", ""): "Choose file\u2026"},
+                 "save it as .CSV UTF-8.*So it is not clear what button.grim is for"),
+                (("box.stl", "other.stl", "body.grim"), {("body", ""): "body.grim"},
+                 "Which one is the body's surface mesh: box.stl, other.stl"),
+                (("box.stl", "box.stl.assembly.json", "body.grim"), {("body", ""): "body.grim"},
+                 "body.grim is the body of this vehicle now")):
+            with self.subTest(names):
+                panel.clear_all()
+                self.wait()
+                self.drop(*names)
+                self.assertEqual({key: part[1] for key, part in self.parts().items()}, wanted)
+                self.assertRegex(panel.status_label.text(), said)
+        self.assertEqual(Path(panel.surface_picker.path()).name, "box.stl")
 
     def test_dropped_files_become_the_parts_of_the_vehicle(self):
         panel, solved = self.panel, self.solved("pod")
@@ -1133,7 +1253,8 @@ class PanelGuidance(BuildFiles):
         write_points(self.dir / "buttons.csv", [
             [f"button{y}", "button", 0.2, y, 0.0, 1, 0, 0, 0, 0, 1] for y in (0.1, 0.2)])
         (self.dir / "table.csv").write_text("a,b\n1,2\n")
-        shutil.copy(solved["response"], self.dir / "button.grim")
+        for name in ("button.grim", "bolt.grim"):
+            write_point_response(self.dir / name, handed_point_response(5.0, 5.0, 0.01, 3.0))
         files = lambda: {key: part[1] for key, part in self.parts().items()}
         # All at once, in any order. Responses go to the parts of their names, the other one to the body.
         everything = ("seam.grim", "pod_po.grim", "button.grim", "lines.csv", "buttons.csv")
@@ -1153,8 +1274,24 @@ class PanelGuidance(BuildFiles):
         panel.show_part("point", "button")
         self.drop("flat.grim")
         self.assertIn("Drop it on that line in the parts list", panel.status_label.text())
-        self.drop("other.grim")
-        self.assertEqual(files(), {**whole, ("point", "button"): "other.grim", ("line", "seam"): "flat.grim"})
+        self.drop("bolt.grim")
+        self.assertEqual(files(), {**whole, ("point", "button"): "bolt.grim", ("line", "seam"): "flat.grim"})
+        # A result of the PO solver is a body, also while a point is selected.
+        with mock.patch.object(QMessageBox, "question", return_value=QMessageBox.StandardButton.No) as asked:
+            self.drop("other.grim")
+        self.assertEqual((asked.call_count, files()["body", ""], files()["point", "button"]), (1, "pod_po.grim", "bolt.grim"))
+        # The body of the vehicle stays it, also after it was solved again from another mesh, in other units.
+        panel.show_part("point", "button")
+        write_stl(self.dir / "smaller.stl", 0.5 * box())
+        mesh_estimate.estimate_body_from_mesh(
+            str(self.dir / "smaller.stl"), units="feet", frequencies_ghz=(3.0,), elevations_deg=(0.0,),
+            azimuths_deg=np.arange(0.0, 360.0, 30.0), output_grim=solved["response"])
+        kept = files()
+        self.drop("pod_po.grim")
+        self.assertEqual(files(), kept)
+        self.assertEqual((panel.surface_picker.path(), panel.surface_units.currentData()),
+                         (str(self.dir / "smaller.stl"), "feet"))
+        self.assertIn("with its mesh smaller.stl", panel.status_label.text())
         # Another body only after a question.
         panel.show_part("body")
         for answer, body in ((QMessageBox.StandardButton.No, "pod_po.grim"), (QMessageBox.StandardButton.Yes, "other.grim")):
@@ -1164,6 +1301,9 @@ class PanelGuidance(BuildFiles):
         self.drop("box.stl")
         self.assertEqual(panel.surface_picker.path(), str(self.dir / "box.stl"))
         self.drop("lines.csv")                  # the same file again needs no question
+        # Nor does it where its path is written in another way, as "C:\\" and "C:/" are.
+        panel.point_csv_picker.set_path(os.path.join(str(self.dir), "..", self.dir.name, "buttons.csv"))
+        self.drop("buttons.csv")
         (self.dir / "wing.geo").write_text(WING_GEO)
         self.drop("wing.geo")
         self.assertIn(("wing", "Wing"), files())
@@ -1924,6 +2064,60 @@ class PanelGuidance(BuildFiles):
         self.assertTrue(panel.clear_all())
         self.assertEqual((title(), page.table.isHidden()), ("Interference", True))
         self.assertIn("Build the vehicle", page.message.text())
+
+    def test_the_chosen_angle_goes_the_short_way_round(self):
+        panel, results, page = self.panel, self.results, self.workspace.interference_page
+        inspector = self.workspace.interference_inspector
+        self.pick(panel.surface_picker, self.dir / "box.stl")
+        self.units(panel.surface_units)
+        self.pick(panel.line_csv_picker, self.dir / "lines.csv")
+        self.units(panel.coordinate_units)
+
+        def build(*angles):
+            name = f"body{len(list(self.dir.glob('body*')))}.grim"
+            self.pick(panel.base_picker, self.body(name, np.arange(*angles)))
+            panel.output_picker.set_path(str(self.dir / f"out_{name}"))
+            panel.output_picker.editing_finished.emit()
+            panel.build_button.click()
+            self.wait()
+            self.assertEqual(Path(results._paths[-1][2]).name, f"out_{name}")
+
+        def at():
+            """The angle of the page, and of the dashed line in Results."""
+            return page.azimuth.value(), *(
+                line.get_xdata()[0] for line in results.axes.lines if len(set(line.get_xdata())) == 1)
+        for angles, typed in (((0.0, 360.0, 15.0), ((-90.0, 270.0), (353.0, 0.0), (-20.0, 345.0), (187.0, 180.0))),
+                              ((-180.0, 181.0, 15.0), ((270.0, -90.0), (353.0, 0.0), (200.0, -165.0)))):
+            build(*angles)
+            for azimuth, wanted in typed:
+                with self.subTest(angles, typed=azimuth):
+                    page.azimuth.setValue(azimuth)
+                    self.assertEqual(at(), (wanted, wanted))
+        # Another body can have other angles, or none there: then it is the peak again.
+        page.azimuth.setValue(-45.0)
+        build(0.0, 360.0, 20.0)
+        self.assertEqual(at(), (320.0, 320.0))
+        build(0.0, 91.0, 15.0)
+        self.assertEqual(at(), (float(self.table()[0][2]),))
+        # The window for single placements shows the last angle that was asked for, not one after the other.
+        page.azimuth.setValue(30.0)
+        page.single.click()
+        for azimuth in (45.0, 60.0):
+            page.azimuth.setValue(azimuth)
+            page.single.click()
+        self.wait(lambda: inspector._thread)
+        self.assertEqual(inspector._result["key"][2], 60.0)
+        # Enter ends an entry there, and presses no button that would undo it.
+        self.assertFalse(any(button.autoDefault() for button in self.workspace.interference_dialog.findChildren(QPushButton)))
+        with mock.patch.object(inspector, "_evaluate"):
+            inspector.inspect_at(3.0, 45.0, 0.0, "HV")
+        self.assertEqual(inspector.polarization.currentText(), "HV")
+        self.workspace.interference_dialog.close()
+
+    def test_interference_numbers_have_no_minus_zero(self):
+        number = interference_page._number
+        self.assertEqual([number(-0.3, 0), number(-0.04, 1), number(-1.26, 1), number(2.0, 1, "+"),
+                          number(-np.inf, 1), number(np.nan, 0)], ["0", "0.0", "-1.3", "+2.0", "none", "\u2013"])
 
     def test_a_second_csv_joins_the_first(self):
         panel = self.panel

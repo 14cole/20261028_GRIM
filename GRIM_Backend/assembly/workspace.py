@@ -33,7 +33,7 @@ from GRIM_Backend.assembly.scene_picking import (
     surface_depth,
 )
 from GRIM_Backend.assembly.skin_view import SHOWN, solid_skin
-from GRIM_Backend.assembly.vehicle_ui import vehicle_files
+from GRIM_Backend.assembly.vehicle_ui import copy_dropped, vehicle_files
 
 
 _GUI_IMPORT_ERROR: Exception | None = None
@@ -856,7 +856,9 @@ class AssemblySceneModel:
         # prepared STL here can double peak memory; the backend remains the
         # authoritative owner of full physics geometry.
         if solid:
-            master, closed = solid_skin(source)
+            beside = [np.ptp(group.bounds_m, axis=0).max() for name, group in self._groups.items()
+                      if name != key and group.kind == "surface" and group.bounds_m is not None]
+            master, closed = solid_skin(source, beside=max(beside, default=0.0))
         else:
             master = decimate_triangles_for_display(
                 source, MAX_DISPLAY_TRIANGLES
@@ -2572,6 +2574,8 @@ if GUI_AVAILABLE:
             self.interference_dialog.resize(980, 720)
             self.interference_inspector = InterferenceInspector(self.interference_dialog)
             QVBoxLayout(self.interference_dialog).addWidget(self.interference_inspector)
+            for button in self.interference_dialog.findChildren(QPushButton):
+                button.setAutoDefault(False)    # Enter ends an entry in the table and presses nothing
             self.response_comparison.ready.connect(lambda: self.viewer_tabs.setCurrentWidget(self.response_comparison))
             viewer_layout.addWidget(self.viewer_tabs, 1)
             viewer_layout.addWidget(self.lbl_status)
@@ -3730,14 +3734,14 @@ if GUI_AVAILABLE:
 
         def dragEnterEvent(self, event) -> None:
             if vehicle_files(event.mimeData()):
-                event.acceptProposedAction()
+                copy_dropped(event)
             else:                               # other files go to the datasets, as in every tab
                 super().dragEnterEvent(event)
 
         def dropEvent(self, event) -> None:
             panel, files = self._feature_controls, vehicle_files(event.mimeData())
             part = panel.part_at(self.mapToGlobal(event.position().toPoint()))
-            event.acceptProposedAction()
+            copy_dropped(event)
             # The program that the files come from waits until this returns, so questions come later.
             QTimer.singleShot(0, lambda: panel.use_files(files, part))
 

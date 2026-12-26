@@ -26,6 +26,7 @@ from GRIM_Backend.assembly.model import (
 from GRIM_Backend.assembly.panel import _OperationWorker
 from GRIM_Backend.assembly.scene_picking import on_screen, surface_depth
 from GRIM_Backend.assembly.skin_view import for_the_view
+from GRIM_Backend.assembly.vehicle_ui import copy_dropped
 from GRIM_Backend.integrations.ghost import load_ghost_module
 from GRIM_Backend.po.bounces import BounceChoice, BounceRow, RaySurvey
 from GRIM_Backend.po.entries import (
@@ -764,7 +765,7 @@ class PoSolverWorkspace(QWidget):
 
     def dragEnterEvent(self, event):
         if self._droppable(event.mimeData()):
-            event.acceptProposedAction()
+            copy_dropped(event)
         else:                                   # other files go to the datasets, as in every tab
             super().dragEnterEvent(event)
 
@@ -775,7 +776,7 @@ class PoSolverWorkspace(QWidget):
                 self.mesh.editing_finished.emit()
             else:
                 self.open_result(path)
-        event.acceptProposedAction()
+        copy_dropped(event)
 
     def _droppable(self, dropped):
         """The first mesh among the dropped files, or else the results of this solver."""
