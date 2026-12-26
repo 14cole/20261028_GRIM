@@ -30,12 +30,8 @@ def path_distance(pixels, pointer) -> float:
     return float(np.min(np.linalg.norm(nearest - pointer, axis=1)))
 
 
-def surface_depth(pixels, pointer, gap: float = 0.0) -> float | None:
-    """Depth of the front-most triangle under the pointer, or None beside the surface.
-
-    A large mesh is drawn from a sample of its triangles. ``gap`` is how far, in
-    pixels, a corner may be for the pointer to count as on such a surface.
-    """
+def surface_depth(pixels, pointer) -> float | None:
+    """Depth of the front-most triangle under the pointer, or None beside the surface."""
 
     corners = np.asarray(pixels, dtype=float).reshape(-1, 3, 3)
     a, b, c = corners[:, 0], corners[:, 1], corners[:, 2]
@@ -52,11 +48,6 @@ def surface_depth(pixels, pointer, gap: float = 0.0) -> float | None:
     under = solid & np.all(weights >= -1e-9, axis=1)
     if np.any(under):
         return float(np.min(np.sum(weights[under] * corners[under, :, 2], axis=1)))
-    if gap > 0.0:
-        flat = corners.reshape(-1, 3)
-        near = np.linalg.norm(flat[:, :2] - pointer, axis=1) <= gap
-        if np.any(near):
-            return float(np.min(flat[near, 2]))
     return None
 
 

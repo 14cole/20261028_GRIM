@@ -630,8 +630,6 @@ def _response_summary_cached(path, size, modified):
         counted = load_ghost_module("ghost_backend.assembly.mesh_estimate").what_is_counted(estimate)
         parts.append(f"{_ESTIMATED} {estimate.get('mesh', '')}: {counted}. "
                      "An estimate, not a full-wave result.")
-        if estimate.get("limits"):
-            parts.append(str(estimate["limits"]))
     for key, label, unit in (("frequencies", "Frequency", " GHz"), ("azimuths", "Azimuth", "°"), ("elevations", "Elevation", "°")):
         values = np.asarray(fields.get(key, []), float).ravel()
         if len(values):
@@ -684,6 +682,39 @@ def is_estimate(path, *, base_dir=None):
     """Whether a body response was estimated from a mesh, here or in the vehicle it comes from."""
 
     return bool(path) and response_summary(path, base_dir=base_dir).startswith(_ESTIMATED)
+
+
+@lru_cache(maxsize=64)
+def _solved_from_cached(path, size, modified):
+    import numpy as np
+    with zipfile.ZipFile(path) as archive:
+        if MESH_ESTIMATE_KEY + ".npy" not in archive.namelist():
+            return None
+        return mesh_estimate_record(
+            np.load(io.BytesIO(archive.read(MESH_ESTIMATE_KEY + ".npy")), allow_pickle=False))
+
+
+def solved_mesh(response, chosen="", *, beside=True, base_dir=None):
+    """The mesh that the PO solver made a response from: its path, ``units`` and ``flip_normals``.
+
+    It is recognized by its contents: the ``chosen`` one, or else the one ``beside`` the response.
+    None if it is neither, or the response has no such mesh.
+    """
+
+    try:
+        source = _resolved_user_path(response, base_dir=base_dir)
+        stat = source.stat()
+        record = _solved_from_cached(str(source), stat.st_size, stat.st_mtime_ns) or {}
+        files = [_resolved_user_path(chosen, base_dir=base_dir)] if chosen else []
+        if beside:
+            files.append(source.with_name(str(record["mesh"])))
+        for mesh in files:
+            if mesh.is_file() and hashlib.sha256(mesh.read_bytes()).hexdigest() == record["mesh_sha256"]:
+                return dict(mesh=str(mesh), units=str(record["mesh_units"]),
+                            flip_normals=bool(record["flip_normals"]))
+    except (KeyError, OSError, ValueError, zipfile.BadZipFile):
+        pass
+    return None
 
 
 def response_brief(summary):
@@ -956,7 +987,7 @@ def _features_only_grim_output_path(
     """Return the published feature-delta sibling for one Assembly output."""
 
     output = _normalized_grim_output_path(value, base_dir=base_dir)
-    return output.with_name(output.stem + "_features_only" + output.suffix)
+    return output.with_name(output.stem.removesuffix("_vehicle") + "_parts" + output.suffix)
 
 
 def _path_key(path: Path) -> str:

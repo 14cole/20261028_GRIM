@@ -299,7 +299,7 @@ def main(argv: Sequence[str] | None = None) -> int:
             _emit(prepared)
             print(f"published: {dispatch.output_path}")
             if dispatch.features_only_output_published:
-                print(f"features : {dispatch.features_only_output_path}")
+                print(f"parts    : {dispatch.features_only_output_path}")
         return 0
     except InterruptedError as exc:
         print(f"canceled: {exc}", file=sys.stderr)

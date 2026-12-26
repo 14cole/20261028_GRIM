@@ -125,10 +125,12 @@ from GRIM_Backend.assembly.model import (
     read_feature_assembly_recipe,
     response_brief,
     response_summary,
+    solved_mesh,
     surface_mesh_triangle_hint,
     write_feature_assembly_recipe,
     write_placement_csv_template,
 )
+from GRIM_Backend.assembly.skin_view import solid_skin
 from GRIM_Backend.assembly.vehicle_builder import VehicleBuilderMixin
 from GRIM_Backend.assembly.vehicle_ui import VehicleAssemblyUiMixin, _short_list, part_label
 from GRIM_Backend.assembly.values import LINE_RESPONSE_DEFAULTS, normalize_response_settings, parse_nose_azimuth
@@ -224,6 +226,15 @@ if GUI_AVAILABLE:
                 self.failed.emit(str(exc) or type(exc).__name__)
             else:
                 self.succeeded.emit(result)
+
+
+    def _drawn_ahead(result: Any) -> Any:
+        """Prepare the picture of a large body in the worker, or the window would wait for it."""
+
+        triangles = getattr(getattr(result, "preview", result), "surface_triangles_cad_m", None)
+        if triangles is not None:
+            solid_skin(triangles)
+        return result
 
 
     class _DisclosureSection(QWidget):
@@ -1102,6 +1113,7 @@ if GUI_AVAILABLE:
             self._saved_output = ""
             self._next_requirement = ""
             self._selected_part = ("body", "")
+            self._waiting_files: list[Callable[[], None]] = []
             self._keep_status = False
             self._part_problems: dict[tuple[str, str], str] = {}
             # Placement kinds whose CSV was just chosen, and responses that
@@ -1231,6 +1243,7 @@ if GUI_AVAILABLE:
             self.surface_units.addItem("Choose…", "")
             for label, value in UNIT_CHOICES:
                 self.surface_units.addItem(label, value)
+            self.surface_units.setCurrentIndex(self.surface_units.findData("inches"))
             self.flip_normals = QCheckBox("Flip mesh normals", body_group)
             self.shadow = QCheckBox("The body hides parts behind it", body_group)
             self.shadow.setToolTip(
@@ -2161,8 +2174,10 @@ if GUI_AVAILABLE:
                 str(self._recipe_path or Path.cwd()),
                 "GRIM Assembly recipe (*.assembly.json *.json);;All files (*)",
             )
-            if not path:
-                return
+            if path:
+                self._load_recipe_file(path)
+
+        def _load_recipe_file(self, path: str) -> None:
             if not self._confirm_dirty_recipe("load another recipe"):
                 return
             try:
@@ -2279,10 +2294,13 @@ if GUI_AVAILABLE:
                 self.output_picker.set_path(values.output_grim)
                 self.point_csv_picker.set_path(values.point_locations_csv)
                 self.line_csv_picker.set_path(values.line_locations_csv)
+                # Units that were not chosen are asked for only where they count.
+                placed = values.point_locations_csv or values.line_locations_csv or values.wings
                 coordinate_index = self.coordinate_units.findData(
-                    values.coordinate_units
+                    values.coordinate_units or ("" if placed else "inches")
                 )
-                surface_index = self.surface_units.findData(values.surface_units)
+                surface_index = self.surface_units.findData(
+                    values.surface_units or ("" if values.surface_mesh else "inches"))
                 if coordinate_index < 0 or surface_index < 0:
                     raise ValueError("Recipe units are unavailable in this GRIM build.")
                 self.coordinate_units.setCurrentIndex(coordinate_index)
@@ -3253,7 +3271,7 @@ if GUI_AVAILABLE:
                 self._next_requirement = "Things to check" if count else ""
                 things = f"{count} thing{'' if count == 1 else 's'} to check"
                 if self._saved_output:
-                    next_step = f"Done. Saved {Path(self._saved_output).name}. " + (
+                    next_step = f"Done. Saved {self._saved_output}. " + (
                         f"{things}." if count else "Change anything and build again.")
                 else:
                     next_step = "Placements checked. " + (
@@ -3370,12 +3388,30 @@ if GUI_AVAILABLE:
             self._mark_preview_stale()
             if base and not self.output_picker.path():
                 source = Path(base)
-                suggestion = source.with_name(source.stem + "_features.grim")
+                suggestion = source.with_name(source.stem + "_vehicle.grim")
                 self.output_picker.set_path(str(suggestion))
             self.model.values.base_grim = base
+            if base != previous:
+                self._enter_solved_mesh(beside=True)
             self._refresh_spatial_feature_tree()
             self._update_workflow_readiness()
 
+        def _enter_solved_mesh(self, *, beside: bool) -> None:
+            """Fill in the mesh that the PO solver made the body from, and its units.
+
+            It is the chosen one, or else the one ``beside`` the response.
+            """
+
+            solved = None if self._loading_recipe else solved_mesh(
+                self.base_picker.path(), self.surface_picker.path(),
+                beside=beside, base_dir=self.model.values.base_dir)
+            if solved is None:
+                return
+            self.surface_units.setCurrentIndex(self.surface_units.findData(solved["units"]))
+            self.flip_normals.setChecked(solved["flip_normals"])
+            if self.surface_picker.path() != solved["mesh"]:
+                self.surface_picker.set_path(solved["mesh"])
+                self._surface_path_changed()
 
         def _surface_path_changed(self) -> None:
             self._schedule_geometry_preview()
@@ -3391,6 +3427,8 @@ if GUI_AVAILABLE:
                 finally:
                     self.shadow.blockSignals(False)
             self.model.values.surface_mesh = selected
+            if newly_selected:
+                self._enter_solved_mesh(beside=False)
             self._mark_preview_stale()
 
         def _schedule_geometry_preview(self, *_args) -> None:
@@ -4166,7 +4204,8 @@ if GUI_AVAILABLE:
                 self._show_error(str(exc))
                 return
             self._start_operation(
-                "input_preview", lambda: self.model.prepare_input_preview(adapter)
+                "input_preview",
+                lambda: _drawn_ahead(self.model.prepare_input_preview(adapter)),
             )
 
         @Slot()
@@ -4188,11 +4227,11 @@ if GUI_AVAILABLE:
             self._update_workflow_readiness()
             self._start_operation(
                 "preview",
-                lambda cancel_check, progress_callback: self.model.prepare_preview(
+                lambda cancel_check, progress_callback: _drawn_ahead(self.model.prepare_preview(
                     adapter,
                     cancel_check=cancel_check,
                     progress_callback=progress_callback,
-                ),
+                )),
                 cooperative=True,
             )
 
@@ -4273,10 +4312,8 @@ if GUI_AVAILABLE:
                 listed = "\n".join(f"• {path.name}" for path in existing_outputs)
                 answer = QMessageBox.question(
                     self,
-                    "Replace Assembly output files?",
-                    "Assembly publishes the body-plus-features response and a "
-                    "feature-only delta sibling. The following existing file(s) "
-                    "will be replaced together:\n\n"
+                    "Replace the saved result?",
+                    "These files exist already and will be replaced:\n\n"
                     + listed
                     + "\n\nContinue?",
                     QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No,
@@ -4623,15 +4660,9 @@ if GUI_AVAILABLE:
                     # dataset loader for immediate before/after plotting.
                     self.feature_built.emit(features_only_path)
                 self.comparison_ready.emit(str(getattr(dispatch.plan, "base_path", self.model.values.base_grim)), features_only_path if features_only_saved else "", str(dispatch.output_path))
-                self._saved_output = str(dispatch.output_path)
-                self.status_changed.emit(
-                    f"Saved {dispatch.output_path}"
-                    + (
-                        f", and the features on their own as {Path(features_only_path).name}"
-                        if features_only_saved else ""
-                    )
-                    + "."
-                )
+                self._saved_output = Path(dispatch.output_path).name + (
+                    f" and {Path(features_only_path).name}" if features_only_saved else "")
+                self.status_changed.emit("")
                 self._update_workflow_readiness()
 
         @Slot(str)
@@ -4691,6 +4722,8 @@ if GUI_AVAILABLE:
                 self._schedule_geometry_preview()
             elif self._geometry_preview_pending:
                 self._geometry_preview_timer.start()
+            if self._waiting_files:
+                QTimer.singleShot(0, self._use_waiting_files)
 
 
 else:

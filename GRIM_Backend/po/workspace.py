@@ -25,6 +25,7 @@ from GRIM_Backend.assembly.model import (
 )
 from GRIM_Backend.assembly.panel import _OperationWorker
 from GRIM_Backend.assembly.scene_picking import on_screen, surface_depth
+from GRIM_Backend.assembly.skin_view import for_the_view
 from GRIM_Backend.integrations.ghost import load_ghost_module
 from GRIM_Backend.po.bounces import BounceChoice, BounceRow, RaySurvey
 from GRIM_Backend.po.entries import (
@@ -39,8 +40,6 @@ from GRIM_Backend.po.surveys import Survey, native_path
 from GRIM_Backend.ui.no_wheel import NoWheelComboBox
 from GRIM_Backend.ui.palette import APPLICATION_PALETTES, DEFAULT_APPLICATION_PALETTE
 
-_SHOWN = 28_000         # triangles of a mesh in the 3-D view, about; it takes 30,000
-_PARTS_ACROSS = 16      # into which the body is split there at least
 _WARNING, _ERROR = "color: #d97706;", "color: #d65a4a;"
 _REMEMBERED = "po-solver/entries-v1"        # the key of the last entries in the settings of GRIM
 
@@ -115,80 +114,6 @@ class MeshSurvey(Survey):
             self._held = False
             if self._shape is not None:
                 self._start(self._try_looks)
-
-
-def for_the_view(triangles, part, parts, most=_SHOWN):
-    """About ``most`` of these triangles without gaps between them, for each of the ``parts``
-    that ``part`` numbers: with their outside out, and whether each belongs to a closed piece.
-    """
-    skin = load_ghost_module("ghost_backend.geometry.orientation")
-    extent = np.ptp(triangles.reshape(-1, 3), axis=0).max()
-    corner = skin.welded(triangles, extent)
-    kept = (corner != corner[:, [1, 2, 0]]).all(axis=1) & skin.drawn_once(corner)
-    triangles, corner, label = triangles[kept], corner[kept], 2 * part[kept]
-    if len(triangles):
-        try:
-            # As the solver does, but a face that two solids share stays for when one is hidden.
-            rest = np.flatnonzero(~skin.shared_faces(triangles, corner))
-            found = skin.outside(triangles[rest], corner[rest])
-            turn = rest[found.turn]
-            triangles[turn], corner[turn] = triangles[turn][:, ::-1], corner[turn][:, ::-1]
-            label[rest] += ~found.open[found.part]
-        except ValueError:                      # its outside is unclear
-            pass
-    if len(triangles) > most:
-        triangles, label = _with_fewer_corners(triangles, corner, label, most)
-    else:
-        triangles, label = _without_long_sides(triangles, label, extent / _PARTS_ACROSS, most)
-    return [(triangles[label // 2 == number], label[label // 2 == number] % 2 == 1)
-            for number in range(parts)]
-
-
-def _without_long_sides(triangles, label, across, most):
-    """Long triangles are split, as the view sorts all of them by their depth."""
-    while True:
-        long = np.linalg.norm(triangles - triangles[:, [1, 2, 0]], axis=2).max(axis=1) > across
-        if not long.any() or len(triangles) + 3 * long.sum() > most:
-            return triangles, label
-        a, b, c = np.moveaxis(triangles[long], 1, 0)
-        ab, bc, ca = (a + b) / 2.0, (b + c) / 2.0, (c + a) / 2.0
-        triangles = np.concatenate([triangles[~long], *(
-            np.stack(part, 1) for part in ((a, ab, ca), (ab, b, bc), (ca, bc, c), (ab, bc, ca)))])
-        label = np.concatenate([label[~long], np.tile(label[long], 4)])
-
-
-def _with_fewer_corners(triangles, corner, label, most):
-    """Corners that lie close to each other become one, which would change a result.
-
-    The two sides of a thin part stay apart, or it would lose one of them.
-    """
-    spread = 0.5 * np.cross(triangles[:, 1] - triangles[:, 0], triangles[:, 2] - triangles[:, 0])
-    points = np.empty((corner.max() + 1, 3))
-    points[corner] = triangles
-    # A slanted skin goes through more cells than a level one of the same area.
-    size = max(math.sqrt(2.0 * np.abs(spread).sum() / most), 1e-6 * np.ptp(points, axis=0).max())
-    cell = np.floor((points - points.min(axis=0)) / size).astype(np.int64)
-    _, wide, high = cell.max(axis=0) + 1
-    _, cell = np.unique((cell[:, 0] * wide + cell[:, 1]) * high + cell[:, 2], return_inverse=True)
-    # The direction of the skin at each corner, and the main one of all corners in a cell.
-    outward = np.stack([np.bincount(corner.ravel(), np.repeat(spread[:, axis], 3), len(points))
-                        for axis in range(3)], axis=1)
-    main = np.zeros((cell.max() + 1, 3, 3))
-    np.add.at(main, cell, outward[:, :, None] * outward[:, None])
-    along = np.einsum("ij,ij->i", outward, np.linalg.eigh(main)[1][cell, :, 2])
-    along /= np.maximum(np.linalg.norm(outward, axis=1), 1e-300)
-    along *= np.where(np.bincount(cell, along) < 0.0, -1.0, 1.0)[cell]
-    _, group = np.unique(2 * cell + (along < -0.3), return_inverse=True)
-    middle = np.stack([np.bincount(group, points[:, axis]) for axis in range(3)], axis=1)
-    middle /= np.bincount(group)[:, None]
-    corner = group[corner]
-    kept = np.flatnonzero((corner != corner[:, [1, 2, 0]]).all(axis=1))
-    kept = kept[load_ghost_module("ghost_backend.geometry.orientation").drawn_once(corner[kept])]
-    triangles, label = middle[corner[kept]], label[kept]
-    # One that was turned over by this is drawn from both sides, or it would leave a hole.
-    turned = np.einsum("ij,ij->i", spread[kept], np.cross(
-        triangles[:, 1] - triangles[:, 0], triangles[:, 2] - triangles[:, 0])) <= 0.0
-    return triangles, label - (label % 2) * turned
 
 
 class AreaSurvey(Survey):
@@ -814,7 +739,7 @@ class PoSolverWorkspace(QWidget):
             group = f"block/{name}"
             if group in model.group_ids and name not in self.materials.hidden():
                 depth = surface_depth(
-                    on_screen(axes, model.group(group).master_geometry), np.array([x, y], float), 0.0)
+                    on_screen(axes, model.group(group).master_geometry), np.array([x, y], float))
                 if depth is not None:
                     seen.append((depth, name))
         if seen:
