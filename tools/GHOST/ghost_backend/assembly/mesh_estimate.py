@@ -1168,11 +1168,11 @@ def _check_place(destination):
                          "place for the result.") from exc
 
 
-def _save_result(payload, destination, last_check):
+def _save_result(payload, destination, last_check, may_write=None):
     """Save a finished run. Return its path and, if that is not ``destination``, why.
 
     It is written beside the file that it replaces, or among the temporary files where that
-    fails, and stays under a name of its own when it cannot take that file's place.
+    fails, and stays under a name of its own when it cannot take that file's place, or may not.
     """
     from ghost_backend.io.grim import _save_grim_npz
 
@@ -1184,6 +1184,8 @@ def _save_result(payload, destination, last_check):
             os.close(handle)
             _save_grim_npz(payload, staged)
             last_check()
+            if not why and may_write is not None and not may_write(destination):
+                why = f"{os.path.basename(destination)} was saved by another program meanwhile, and is kept."
             if not why:
                 try:
                     os.replace(staged, destination)
@@ -1191,7 +1193,8 @@ def _save_result(payload, destination, last_check):
                 except OSError as exc:
                     why = f"{os.path.basename(destination)} could not be replaced ({exc.strerror or exc})."
             number = 2
-            while os.path.exists(kept := os.path.join(folder, f"{name}_{number}.grim")):
+            while os.path.exists(kept := os.path.join(folder, f"{name}_{number}.grim")) or (
+                    may_write is not None and not may_write(kept)):
                 number += 1
             os.rename(staged, kept)
             return kept, why
@@ -1207,7 +1210,7 @@ def _save_result(payload, destination, last_check):
 
 def estimate_body_from_mesh(mesh, *, units, output_grim, frequencies_ghz, azimuths_deg,
                             elevations_deg, coating=None, coated_area=None, block_coatings=None,
-                            bounces=None, flip_normals=False, cancel_check=None,
+                            bounces=None, flip_normals=False, may_write=None, cancel_check=None,
                             progress_callback=None):
     """Write the estimated response of ``mesh`` as a body file.
 
@@ -1221,6 +1224,8 @@ def estimate_body_from_mesh(mesh, *, units, output_grim, frequencies_ghz, azimut
     None for bare metal}, with every block of the mesh.
     ``bounces`` is how many reflections are followed, the first included. None follows every
     ray until it leaves the body.
+    ``may_write(path)`` is asked right before the result is saved there: where it says no, the
+    result gets another name. Without it a file at ``output_grim`` is replaced.
     Returns the written path, the warnings and the shape's facts. ``saved_elsewhere`` says why
     when that is not the path that was asked for; it is empty otherwise.
     """
@@ -1343,7 +1348,8 @@ def estimate_body_from_mesh(mesh, *, units, output_grim, frequencies_ghz, azimut
                   else LIMITS,
         "warnings": warnings,
     }, sort_keys=True))
-    output, elsewhere = _save_result(payload, destination, lambda: report(99, "Saving"))
+    output, elsewhere = _save_result(
+        payload, destination, lambda: report(99, "Saving"), may_write)
     if progress_callback is not None:
         progress_callback(100, 100, "Saved")
     return {"output": output, "saved_elsewhere": elsewhere, "warnings": warnings,

@@ -23,7 +23,8 @@ The tab starts with the entries of the last time.
 
 Each solve is a run with a file of its own. The name goes on by itself, such as to `body_po_2`,
 so no result takes the place of an earlier one. A file that exists is replaced only when you
-enter its name and say yes.
+enter its name and say yes. If another program saves a file under that name while the run goes on,
+that file is kept, and the result gets the next free name.
 
 You can enter the next run while one goes on, for example the same body with a coating. Runs solve
 one after another. **State** says how much of a run is done. Rest the pointer on it to read how long
@@ -47,9 +48,16 @@ see what the run was solved with.
 | **Remove** | Takes the marked run off the list. Its file stays |
 | **Cancel** | Stands in the place of **Remove** while a run goes on or waits. No file is changed |
 | **Use as the body in Assembly** | Gives Assembly the marked run's response, the mesh and its units, to add wings, points and lines |
-| **Show in Plotting** | Loads all runs that are ticked as datasets, beside your measurements and other solvers, and plots the same there |
+| **Show in Plotting** | Loads the runs that the plot shows as datasets, beside your measurements and other solvers, and plots the same there |
 
 The list starts empty each time you open GRIM. The files stay, and **Open result…** brings them back.
+
+Plotting draws several runs only as far as the samples of one of them go. With two runs over
+different azimuths or bands, such as 2 to 6 GHz and 4 to 8 GHz, the tab says which one is cut short.
+Show that one alone to see all of it.
+
+When a result in the list is saved anew, such as by a second window of GRIM, the tab reads it again as
+you come back, and says so.
 
 When a result cannot be saved at the end, because another program holds the file, it is saved beside
 it under a new name, and the tab says so.
@@ -249,6 +257,9 @@ Against exact solutions of bare metal bodies the average level differs by:
 
 Single looks differ more, above all in the dips between peaks. The cross-polarized
 return (VH, HV) of a small aircraft shape came out 5 to 15 dB low, so do not rely on it.
+On a mesh whose triangles stand in rows, such as a globe made of rings, the average over one turn
+in azimuth can be off by up to about 2.5 dB near the highest frequency that the tab names for the
+mesh, and by less than 1 dB below a third of it.
 
 Against exact solutions of coated round bodies the average level differs by up to about 1 dB
 at every look, corners included, and by up to about 4 dB into a hollow tail. Near the nose

@@ -582,6 +582,82 @@ class PoSolver(BuildFiles):
             self.solve()
         self.assertNotEqual(Path(self.page.result).stat().st_mtime_ns, before)
 
+    def test_what_another_program_saves_meanwhile_is_kept(self):
+        """The name is free, or its file may be replaced, only as it was when Solve was pressed."""
+        page, taken, solve = self.page, self.dir / "box_po.grim", mesh_estimate.estimate_body_from_mesh
+        self.enter()
+
+        def beside(*mesh, **settings):
+            taken.write_text("precious")        # saved there while the run goes on
+            return solve(*mesh, **settings)
+
+        with mock.patch.object(mesh_estimate, "estimate_body_from_mesh", beside):
+            page.solve_button.click()
+            self.until(lambda: not page.job_is_running())
+        self.assertEqual((taken.read_text(), page.result), ("precious", str(self.dir / "box_po_2.grim")))
+        self.assertEqual(page.error.text(), "box_po.grim was saved by another program meanwhile, and is kept. "
+                                            f"The result was saved as {page.result}.")
+        self.assertEqual(page.output.edit.text(), "box_po_3")
+        # A yes counts for the file that was asked about, not for one that came in its place.
+        page.output.set_path(str(taken))
+        yes, slow = QMessageBox.StandardButton.Yes, mock.patch.object(page, "_reading", return_value=True)
+        with self.answer(yes) as asked, mock.patch.object(page, "_start") as start:
+            with slow:
+                page.solve_button.click()
+                self.assertEqual((asked.call_count, page.solve_button.text()), (1, "Cancel"))
+                page.solve_button.click()       # canceled
+            taken.write_text("precious too")
+            with slow:
+                page.solve_button.click()
+            self.assertEqual(asked.call_count, 2)
+            taken.write_text("and this as well")
+            self.until(lambda: not page.job_is_running() or asked.call_count > 2 or start.called)
+        self.assertEqual(asked.call_count, 3)
+
+    def test_a_result_that_is_saved_anew_is_shown_as_it_is(self):
+        page, plot, sent = self.page, self.page.plot, []
+        page.show_in_plotting.connect(sent.append)
+        page.use_in_assembly.connect(sent.append)
+        self.enter()
+        self.solve()
+        path, shown = Path(page.result), lambda: curves(plot)[1][:, 0]
+        before = shown()
+        # Solved by another window of GRIM, with another mesh, under the same name.
+        write_stl(self.dir / "long.stl", box() * [1.0, 2.0, 1.0])
+        solve = lambda name: mesh_estimate.estimate_body_from_mesh(
+            str(self.dir / name), units="meters", frequencies_ghz=[3.0], azimuths_deg=np.arange(0.0, 360.0, 30.0),
+            elevations_deg=[0.0], output_grim=str(path))
+        for look in (lambda: page._show_in_plotting(), lambda: page._use_in_assembly(),
+                     lambda: self.app.sendEvent(page, QEvent(QEvent.Type.WindowActivate))):
+            for name in ("long.stl", "box.stl"):
+                solve(name)
+                look()                          # hands over nothing that was not seen
+                self.assertEqual((sent, page.error.isVisible()), ([], True))
+                self.assertEqual(page.error.text(), "box_po.grim has changed. The list and the plot show what "
+                                                    "the file holds now.")
+                np.testing.assert_allclose(shown(), 10.0 * np.log10(load(path)["rcs_power"][:, 0, 0, 0]), atol=1e-3)
+                self.assertEqual(np.allclose(shown(), before, atol=0.1), name == "box.stl")
+                self.assertIn(name, page.runs.table.item(0, 0).toolTip())
+        solve("long.stl")
+        look()
+        page.plotting_button.click()            # now it is what the plot shows
+        page.assembly_button.click()
+        self.assertEqual(sent[0]["files"], [str(path)])
+        self.assertEqual((sent[1]["mesh"], page.error.isVisible()), (str(self.dir / "long.stl"), False))
+        page.runs.use_button.click()
+        self.assertEqual(page.mesh.path(), str(self.dir / "long.stl"))
+        # One that cannot be read any more keeps its curve, and is not handed over either.
+        levels = shown()
+        for change, said in ((lambda: path.write_text("no result"), "box_po.grim has changed. "),
+                             (path.unlink, "box_po.grim is not there any more.")):
+            change()
+            page.error.hide()
+            for button in (page.plotting_button, page.assembly_button):
+                button.click()
+                self.assertIn(said, page.error.text())
+            np.testing.assert_array_equal(shown(), levels)
+        self.assertEqual(len(sent), 2)
+
     def test_solve_waits_for_a_mesh_that_is_still_read(self):
         page = self.page
         self.enter()
@@ -625,6 +701,24 @@ class PoSolver(BuildFiles):
                 self.assertEqual(len(started), stamp - 2)
                 go.clear()
 
+    def test_a_file_that_is_saved_anew_while_the_mesh_is_read_is_not_solved(self):
+        """The mesh and the coatings count as they were when Solve was pressed."""
+        page, ram = self.page, self.dir / "ram.csv"
+        ram.write_text(RAM)
+        self.enter()
+        self.coat(ram)
+        reading = [True]
+        with mock.patch.object(page, "_reading", side_effect=lambda: reading[0]):
+            page.solve_button.click()
+            self.assertEqual(page.solve_button.text(), "Cancel")
+            ram.write_text(RAM.replace("140,160", "10,16"))
+            reading[0] = False
+            page._look_at_files()
+            self.until(lambda: not page.job_is_running())
+        self.assertEqual(self.states(), [("box_po_ram", "Failed")])
+        self.assertIn("ram.csv has changed since", page.error.text())
+        self.assertFalse((self.dir / "box_po_ram.grim").exists())
+
     def test_a_finished_run_is_never_lost(self):
         page = self.page
         self.enter()
@@ -664,12 +758,14 @@ class PoSolver(BuildFiles):
             for _ in range(3):
                 page._advise()
         loaded.assert_not_called()
-        # A file that is no mesh says so at once.
+        # A file that is no mesh says so at once, and so does one that is only lines.
         (self.dir / "text.stl").write_text("no mesh")
-        self.choose(page.mesh, self.dir / "text.stl")
-        self.assertIn("The mesh cannot be used. ", page.mesh_hint.text())
-        self.assertEqual(page.run_time.text(), "")
-        self.refused("text.stl")
+        write_stl(self.dir / "line.stl", box() * [1.0, 0.0, 0.0])
+        for name, said in (("text.stl", ""), ("line.stl", "line.stl: no triangle of this mesh has an area.")):
+            self.choose(page.mesh, self.dir / name)
+            self.assertIn("The mesh cannot be used. " + said, page.mesh_hint.text())
+            self.assertEqual(page.run_time.text(), "")
+            self.refused(name)
 
     def test_enters_a_list_or_a_range(self):
         """As on the GHOST tab: the stop is always a sample, and a full turn has no look twice."""
@@ -717,6 +813,37 @@ class PoSolver(BuildFiles):
                 enter_samples(turn, "7")
                 turn.show_samples(samples)
                 self.assertEqual((turn.samples(), turn.mode.currentText()), (samples, shown))
+        # So do fine ones in a small sector, and a long list whose steps are not even.
+        turn.show_samples(fine := (40.0, 40.001, 40.002, 40.003))
+        self.assertEqual((turn.samples(), turn.mode.currentText()), (fine, "Range"))
+        turn.show_samples(many := tuple(k / 16.0 + 0.001 * (k % 2) for k in range(5000)))
+        self.assertEqual((turn.samples(), turn.mode.currentText()), (many, "List"))
+
+    def test_looks_next_to_each_other_can_be_told_apart(self):
+        page, plot = self.page, self.page.plot
+        self.enter(azimuths="90, 270.1002", elevations="0, 1")
+        self.solve()
+        plot.along.setCurrentIndex(plot.along.findText("Elevation"))
+        choice = plot.at["azimuths"][1]
+        choice.setCurrentIndex(1)
+        self.assertEqual(choice.currentText(), "270.1\u00b0")
+        # The choice stays when another run gives it more digits.
+        enter_samples(page.axes["azimuths_deg"], "90, 270.1, 270.1002")
+        self.solve()
+        self.assertEqual(choice.currentText(), "270.1002\u00b0")
+        self.assertEqual([choice.itemText(row) for row in (0, 1, 2)], ["90\u00b0", "270.1\u00b0", "270.1002\u00b0"])
+        stored = 10.0 * np.log10(load(page.result)["rcs_power"][:, :, 0, 0])
+        for row in (0, 1, 2):
+            choice.setCurrentIndex(row)
+            np.testing.assert_allclose(curves(plot)[1][:, 0], stored[row], atol=1e-3)
+
+    def test_the_rays_take_the_very_look_of_the_plot(self):
+        row = self.page.bounce_row
+        for look, wanted in (((450.0, 0.0), 90.0), ((-400.0, 0.0), -40.0), ((350.0, 75.04), 350.0),
+                             ((12.123456, -7.5), 12.123456)):
+            with self.subTest(look):
+                row.set_look(look)
+                self.assertEqual(row.look(), (wanted, look[1]))
 
     def test_a_mesh_with_holes_offers_to_flip_it(self):
         page = self.page
@@ -1615,7 +1742,7 @@ class PoSolver(BuildFiles):
         plot.polarization.setCurrentIndex(0)
         plot.polarization.activated.emit(0)
         self.assertEqual(colors(), [RUN_COLORS[True][k] for k in (0, 0, 1, 1)])
-        self.assertEqual(plot.cut()["samples"]["polarizations"], ["VV", "HH"])
+        self.assertEqual(plot.for_plotting()[1]["samples"]["polarizations"], ["VV", "HH"])
         self.assertEqual([text.get_text() for text in plot.figure.legends[0].get_texts()],
                          ["box_po", "box_po_ram", "VV", "HH"])
         # A new run is shown where it was solved, whatever was chosen for the ones before.
@@ -1633,8 +1760,8 @@ class PoSolver(BuildFiles):
         self.assertEqual(plot.readout.text(), "box_po_ram_2: not solved at this cut")
         handed = []
         page.show_in_plotting.connect(handed.append)
-        page.plotting_button.click()
-        self.assertEqual(handed[0]["files"], [run.path for run in runs.runs])
+        page.plotting_button.click()            # those that the plot shows, and no others
+        self.assertEqual(sorted(handed[0]["files"]), sorted(run.path for run in runs.runs[:2]))
         # Without its tick a run leaves the plot, and the others keep their colors.
         runs.table.item(0, 0).setCheckState(Qt.CheckState.Unchecked)
         self.assertEqual(colors(), 2 * [RUN_COLORS[True][1]])
@@ -1683,6 +1810,17 @@ class PoSolver(BuildFiles):
         self.assertEqual(len(runs.plotted()), 4)
         runs.remove_button.click()
         self.assertTrue(Path(coated.path).exists())
+
+    def test_a_run_with_one_look_can_be_seen_beside_others(self):
+        page, plot = self.page, self.page.plot
+        self.enter(azimuths="0:360:10")
+        self.solve()
+        self.enter(azimuths="90")
+        self.solve()
+        page.runs.table.item(0, 0).setCheckState(Qt.CheckState.Checked)
+        lines = {len(line.get_xdata()): line for line in plot.figure.axes[0].lines[:-1]}
+        self.assertEqual((lines[36].get_marker(), lines[36].get_linestyle()), ("None", "-"))
+        self.assertNotIn(lines[1].get_marker(), ("None", None, ""))
 
     def test_a_finished_run_takes_the_place_of_the_one_before_in_the_plot(self):
         """Once the one before stayed, as the plot kept its elevation."""
@@ -1856,6 +1994,22 @@ class MainWindow(BuildFiles):
         RcsGrid(*axes, field, rcs_domain="complex_amplitude").save(str(path))
         return str(path)
 
+    def write_run(self, path, factor, azimuths, elevations, frequencies):
+        """A result with the record of the PO solver, at these samples."""
+        solved = self.dir / "solved.grim"
+        if not solved.exists():
+            mesh_estimate.estimate_body_from_mesh(
+                str(self.dir / "box.stl"), units="meters", output_grim=str(solved), bounces=1,
+                frequencies_ghz=[3.0], azimuths_deg=[0.0], elevations_deg=[0.0])
+        with np.load(solved, allow_pickle=True) as file:
+            kept = {name: file[name] for name in file.files}
+        shape = len(azimuths), len(elevations), len(frequencies), len(kept["polarizations"])
+        kept.update(azimuths=np.asarray(azimuths, float), elevations=np.asarray(elevations, float),
+                    frequencies=np.asarray(frequencies, float),
+                    rcs_complex=(factor * np.arange(1.0, 1.0 + np.prod(shape))).reshape(shape).astype(complex))
+        with open(path, "wb") as file:
+            np.savez(file, **kept)
+
     def test_plots_the_same_cut_in_plotting(self):
         window, tab = self.window, self.window.po_solver
         window.main_tabs.setCurrentWidget(tab)
@@ -1864,7 +2018,7 @@ class MainWindow(BuildFiles):
         def run(slot, path):
             grid = RcsGrid.load(path)
             return SimpleNamespace(
-                name=Path(path).stem, slot=slot,
+                name=Path(path).stem, path=path, slot=slot,
                 samples={axis: getattr(grid, axis) for axis in ("azimuths", "elevations", "frequencies")},
                 levels={name: 10.0 * np.log10(grid.rcs_power[..., k]) for k, name in enumerate(grid.polarizations)})
 
@@ -1875,7 +2029,8 @@ class MainWindow(BuildFiles):
                 plot.at[key][1].setCurrentIndex(index)
             window.main_tabs.setCurrentWidget(tab)
             window.last_plot_mode = None
-            tab.show_in_plotting.emit({"files": files, "cut": plot.cut()})
+            runs, cut, note = plot.for_plotting()
+            tab.show_in_plotting.emit({"files": [each.path for each in runs], "cut": cut, "note": note})
             self.until(lambda: not window._po_handover._timer.isActive())
             self.assertEqual(window.main_tabs.currentIndex(), 0)
             names = [window.table.item(row, 0).text() for row in range(window.table.rowCount())]
@@ -1913,10 +2068,59 @@ class MainWindow(BuildFiles):
             np.testing.assert_allclose(np.asarray(line.get_xdata())[seen], samples)
             np.testing.assert_allclose(np.asarray(line.get_ydata())[seen], levels)
         rows = window.table.rowCount()
-        tab.show_in_plotting.emit({"files": [str(self.dir / "gone.grim")], "cut": plot.cut()})
+        tab.show_in_plotting.emit({"files": [str(self.dir / "gone.grim")], "cut": plot.for_plotting()[1]})
         self.until(lambda: not window._background_job_active() and not window._po_handover._timer.isActive())
         self.assertEqual(window.table.rowCount(), rows)
         self.assertIn("gone", window.status.currentMessage())
+
+    def test_plotting_draws_what_the_tab_draws(self):
+        """Two runs with other samples, whichever comes first: the same curves, or a word about it."""
+        window, tab = self.window, self.window.po_solver
+        window.main_tabs.setCurrentWidget(tab)
+        plot, page, every = tab.workspace.plot, tab.workspace, np.arange(0.0, 360.0, 30.0)
+        level, swept = [0.0], np.array([2.0, 3.0, 4.0])
+        cases = {
+            "other frequencies": ((every, level, [3.0]), (every, level, [4.0]), ""),
+            "coarse and fine": ((every, level, [3.0]), (np.arange(0.0, 360.0, 10.0), level, [3.0]), ""),
+            "one common elevation": ((every, [0.0, 5.0], [3.0]), (every, [5.0, 10.0], [3.0]), ""),
+            "samples in between": ((every, level, [3.0]), (every[1:] - 15.0, level, [3.0]), ""),
+            "two halves": ((every[:7], level, [3.0]), (every[6:], level, [3.0]),
+                           "Plotting can't show all of 4b. It draws only azimuth 0\u00b0 to 180\u00b0, as far as 4a goes."),
+            "two bands": (([0.0, 30.0], level, swept), ([0.0, 30.0], level, swept + 1.0),
+                          "Plotting can't show all of 5b. It draws only frequency 2 GHz to 4 GHz, as far as 5a goes."),
+        }
+        for number, (name, (one, two, said)) in enumerate(cases.items()):
+            paths = [str(self.dir / f"{number}{letter}.grim") for letter in "ab"]
+            for path, factor, axes in zip(paths, (1.0, 5.0), (one, two)):
+                self.write_run(path, factor, *axes)
+            for files in (paths, paths[::-1]):
+                with self.subTest(name, first=Path(files[0]).stem):
+                    window.main_tabs.setCurrentWidget(tab)
+                    for run in list(page.runs.runs):
+                        page.runs.remove(run)
+                    for path in files:
+                        page.open_result(path)
+                    plot.along.setCurrentIndex(max(0, plot.along.findText(
+                        "Frequency" if len(one[2]) > 1 else "Azimuth")))
+                    wanted = {run.name: (samples, levels) for run, _name, samples, levels in plot.curves()[0]}
+                    page.plotting_button.click()
+                    self.until(lambda: not window._background_job_active()
+                               and not window._po_handover._timer.isActive())
+                    drawn = {}
+                    for line in (line for axes in window.plot_figure.axes for line in axes.lines):
+                        at, levels = np.asarray(line.get_xdata(), float), np.asarray(line.get_ydata(), float)
+                        for run in wanted:
+                            if str(line.get_label()).startswith(run) and np.isfinite(levels).any():
+                                drawn[run] = at[np.isfinite(levels)], levels[np.isfinite(levels)]
+                    short = said and (said if files is paths else "Plotting can't show all of ")
+                    self.assertIn(short, window.status.currentMessage())
+                    self.assertEqual("" if page.error.isHidden() else page.error.text(),
+                                     window.status.currentMessage() if short else "")
+                    self.assertEqual({*drawn}, {*wanted})
+                    whole = [run for run in wanted if np.array_equal(drawn[run][0], wanted[run][0])]
+                    self.assertEqual(len(whole), 1 if short else len(wanted))
+                    for run in whole:
+                        np.testing.assert_allclose(drawn[run][1], wanted[run][1])
 
 
 if __name__ == "__main__":

@@ -1132,6 +1132,11 @@ class EstimateFile(shared.BuildFiles):
                 self.assertEqual((made["output"], made["saved_elsewhere"]), (str(kept), why))
                 np.testing.assert_array_equal(load(kept)["rcs_power"], load(usual["output"])["rcs_power"])
         self.assertEqual(old.read_text(), "precious")
+        # A caller can keep a name for something else, up to the moment when the result is saved.
+        for name, kept, why in (("free.grim", "free.grim", ""), ("new.grim", "new_3.grim", (
+                "new.grim was saved by another program meanwhile, and is kept."))):
+            made = self.estimate(name, may_write=lambda path: Path(path).name not in ("new.grim", "new_2.grim"))
+            self.assertEqual((Path(made["output"]).name, made["saved_elsewhere"]), (kept, why))
         self.assertEqual([file.name for file in self.dir.rglob(".*")], [])
 
     def test_one_surface_in_two_blocks_needs_one_material(self):

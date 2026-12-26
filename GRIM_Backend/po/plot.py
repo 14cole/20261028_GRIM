@@ -34,8 +34,17 @@ def _as_written(name):
 
 def at_sample(samples, value):
     """The place of this value among the samples, or None."""
-    found = np.flatnonzero(np.isclose(samples, value, rtol=1e-6, atol=1e-6))
-    return int(found[0]) if len(found) else None
+    nearest = int(np.argmin(np.abs(np.asarray(samples) - value)))
+    return nearest if np.isclose(samples[nearest], value, rtol=1e-6, atol=1e-6) else None
+
+
+def _in_words(values, unit):
+    """A text for each of these values, with as many digits as it takes to tell them apart."""
+    for digits in range(6, 13):
+        texts = [f"{value:.{digits}g}{unit}" for value in values]
+        if len(set(texts)) == len(texts):
+            break
+    return texts
 
 
 class ResultPlot(QWidget):
@@ -95,6 +104,7 @@ class ResultPlot(QWidget):
         layout.addWidget(self.canvas, 1)
         self._palette = dict(APPLICATION_PALETTES[DEFAULT_APPLICATION_PALETTE])
         self._runs, self._samples, self._cursor, self._note = [], {}, None, ""
+        self._read = []                         # the samples of the runs, new ones once a file is read again
         self._picture = None                    # the plot without the line at the pointer
         self._keys, self._columns = [], 0       # of the legend
         self._look = None                       # next to the pointer
@@ -108,8 +118,8 @@ class ResultPlot(QWidget):
 
         One that was not plotted before is shown at a cut that it has, whatever was chosen for the others.
         """
-        new = [run for run in runs if not any(run is each for each in self._runs)]
-        self._runs = list(runs)
+        new = [run for run in runs if not any(run.samples is each for each in self._read)]
+        self._runs, self._read = list(runs), [run.samples for run in runs]
         self._samples = {
             key: np.unique(np.round(np.concatenate([run.samples[key] for run in self._runs]), 9))
             if self._runs else np.zeros(0) for key, _name, _unit in self._AXES}
@@ -119,10 +129,13 @@ class ResultPlot(QWidget):
             widget.setVisible(len(swept) > 1)
         for key, _name, unit in self._AXES:
             choice = self.at[key][1]
-            self._fill(choice, [(f"{value:.6g}{unit}", float(value)) for value in self._samples[key]])
+            before, samples = choice.currentData(), self._samples[key]
+            self._fill(choice, list(zip(_in_words(samples, unit), samples.tolist())))
+            if before is not None and len(samples) and (kept := at_sample(samples, before)) is not None:
+                self._choose(choice, kept)      # its text can have other digits now
             if new and at_sample(own := new[-1].samples[key], choice.currentData()) is None:
                 nearest = own[np.argmin(np.abs(own - choice.currentData()))]
-                self._choose(choice, at_sample(self._samples[key], nearest))
+                self._choose(choice, at_sample(samples, nearest))
         names = list(dict.fromkeys(name for run in self._runs for name in run.levels))
         names = [name for name in ("VV", "HH") if name in names] or names
         both = [(" and ".join(names), tuple(names))] if len(names) == 2 else []
@@ -175,12 +188,36 @@ class ResultPlot(QWidget):
                       for name in self.polarization.currentData() or () if name in run.levels]
         return found, missing
 
-    def cut(self):
-        """What is plotted: the axis that it runs along, and the samples of every axis."""
-        along = self.along.currentData()
-        return {"along": along, "samples": {
-            "polarizations": list(self.polarization.currentData() or ()), along: self._samples[along],
+    def for_plotting(self):
+        """What is plotted, for Plotting: the runs, their cut, and which of them it cuts short.
+
+        The cut has the axis that it runs ``along`` and the samples of every axis. Plotting takes
+        those of the first run, and draws the others as far as these reach. So the run comes first
+        that cuts off the least.
+        """
+        along, curves = self.along.currentData(), self.curves()[0]
+        runs = list({id(run): run for run, *_rest in curves}.values())
+        if not runs:
+            return [], {}, ""
+
+        def cut_off(first):
+            """The runs with samples that this one does not reach."""
+            low, high = first.samples[along].min() - 1e-6, first.samples[along].max() + 1e-6
+            beyond = [(run, np.count_nonzero((run.samples[along] < low) | (run.samples[along] > high))) for run in runs]
+            return [(run, count) for run, count in beyond if count]
+
+        first = min(runs, key=lambda run: sum(count for _run, count in cut_off(run)))
+        runs.sort(key=lambda run: run is not first)
+        cut = {"along": along, "samples": {
+            "polarizations": list(self.polarization.currentData() or ()), along: first.samples[along],
             **{key: [value] for key, value in self._chosen().items()}}}
+        short = [run.name for run, _count in cut_off(first)]
+        name, unit = next((name, unit) for key, name, unit in self._AXES if key == along)
+        reach = " to ".join(f"{value:.6g}{unit}" for value in dict.fromkeys(
+            (first.samples[along].min(), first.samples[along].max())))
+        return runs, cut, "" if not short else (
+            f"Plotting can't show all of {' and '.join(short)}. It draws only {name.lower()} {reach}, as far as "
+            f"{first.name} goes.")
 
     # ---- drawing -----------------------------------------------------------
 
@@ -216,7 +253,10 @@ class ResultPlot(QWidget):
             # Patterns tell the polarizations apart, or else the runs, which often lie on each other.
             number = shown.index(name) if len(shown) > 1 else run.slot
             values = np.where(np.isfinite(levels), levels, np.nan)
-            line, = axes.plot(samples, values, color=colors[run.slot], **looks(number),
+            style = looks(number)
+            if len(samples) < 3:                # too few for a line that can be seen
+                style["marker"] = _MARKERS[number % len(_MARKERS)]
+            line, = axes.plot(samples, values, color=colors[run.slot], **style,
                               alpha=0.75 if len(shown) > 1 and number and not few else 1.0)
             line.set_label(_as_written(run.name) if len(self._runs) > 1 else name)
             if len(self._runs) == 1 or run is not last:

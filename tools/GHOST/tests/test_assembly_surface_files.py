@@ -186,6 +186,35 @@ class Exodus(SurfaceFile):
                          (("Block 1", "Block 2", "Block 5"), [10, 8, 2]))
         self.assertAlmostEqual(volume(triangles), 2.0)
 
+    def test_triangles_on_the_quads_of_solids(self):
+        """A lid of triangles, or tets on a hex: also where the nodes are numbered in another order."""
+        halves = np.array([[4, 5, 6], [4, 6, 7]]), np.array([[4, 5, 7], [5, 6, 7]])
+        tips = np.concatenate([CORNERS, [[0.5, 0.5, 2.0]]])
+        rng = np.random.default_rng(1)
+        for order in [np.arange(9), np.r_[:6, 7, 6, 8], *(rng.permutation(9) for _ in range(10))]:
+            nodes = tips[np.argsort(order)]     # the node order[k] stands at corner k
+            hexa = (1, "HEX8", order[None, :8])
+            for lid in halves:
+                with self.subTest(order=order.tolist(), lid=lid[0].tolist()):
+                    triangles, block, names = self.mesh(nodes, [hexa, (2, "TRISHELL3", order[lid])], ["box", "lid"])
+                    self.assertEqual((names, np.bincount(block).tolist()), (("box", "lid"), [10, 2]))
+                    self.assertAlmostEqual(area(triangles), 6.0)
+                    np.testing.assert_allclose(triangles[block == 1][..., 2], 1.0)
+                    # Two solids that meet there have no skin between them, whatever they are made of.
+                    tets = order[np.c_[lid, [8, 8]]]
+                    triangles = self.mesh(nodes, [hexa, (2, "TETRA4", tets)])[0]
+                    self.assertAlmostEqual(volume(triangles), 4.0 / 3.0)
+                    self.assertAlmostEqual(area(triangles), 5.0 + np.sqrt(5.0))
+                    # A quad on two tets gives them its material.
+                    triangles, block, _names = self.mesh(nodes, [(1, "TETRA4", tets), (2, "SHELL4", order[None, 4:8])])
+                    self.assertEqual(np.bincount(block).tolist(), [4, 2])
+                    self.assertAlmostEqual(area(triangles), 1.0 + np.sqrt(5.0))
+                    # The two halves can have two materials, but not one of them and the whole.
+                    parts = [(k, "TRISHELL3", order[half][None]) for k, half in enumerate(lid, 2)]
+                    self.assertEqual(np.bincount(self.mesh(nodes, [hexa, *parts])[1]).tolist(), [10, 1, 1])
+                    with self.assertRaisesRegex(ValueError, "the blocks Block 4 and Block 2 hold the same surface"):
+                        self.mesh(nodes, [parts[0], (4, "SHELL4", order[None, 4:8])])
+
     def test_triangles_and_solids_written_with_a_node_twice(self):
         """Cubit can write a triangle as a quad, and a tetra as a hex, with nodes repeated."""
         quads = np.concatenate([QUADS, TOP[:, [0, 1, 2, 2]]])

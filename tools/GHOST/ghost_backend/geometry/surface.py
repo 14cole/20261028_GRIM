@@ -192,8 +192,18 @@ def read_surface_blocks(path):
     """Return ``(triangles (n, 3, 3), block number of each, block names)`` of a surface mesh.
 
     Exodus files hold blocks, and so do facet files with material numbers. The other
-    formats give one block without a name.
+    formats give one block without a name. A mesh without any area is refused.
     """
+    triangles, block, names = _read_blocks(path)
+    if len(triangles):
+        size = np.linalg.norm(np.cross(
+            triangles[:, 1] - triangles[:, 0], triangles[:, 2] - triangles[:, 0]), axis=1)
+        if not size.max() > 1e-14 * np.ptp(triangles.reshape(-1, 3), axis=0).max() ** 2:
+            raise ValueError(f"{path}: no triangle of this mesh has an area.")
+    return triangles, block, names
+
+
+def _read_blocks(path):
     suffix = Path(path).suffix.lower()
     if suffix in _EXODUS_SUFFIXES:
         from ghost_backend.geometry.exodus import read_exodus
