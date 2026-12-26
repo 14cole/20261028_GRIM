@@ -222,7 +222,7 @@ def rays():
             compared(f"{name} from {azimuth:g}/{elevation:g}", mesh, mesh, azimuth, elevation)
         mixed = mesh.copy()
         mixed[::3] = mixed[::3, ::-1]
-        compared(f"{name}, every third triangle drawn the other way round", mesh, mixed, 200., 25.)
+        compared(f"{name}, every third triangle drawn the other way around", mesh, mixed, 200., 25.)
     # A corner of two sheets that is drawn from its back, and flipped by the user.
     corner = np.array([[[0, 0, 0], [0, 0, 1], [1, 0, 1]], [[0, 0, 0], [1, 0, 1], [1, 0, 0]], [[0, 0, 0], [0, 1, 0], [0, 1, 1]], [[0, 0, 0], [0, 1, 1], [0, 0, 1]]], float)
     compared("a corner of sheets, flipped", corner, corner[:, ::-1], -40., 5., flip=True)

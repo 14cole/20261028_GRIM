@@ -25,7 +25,7 @@ What follows is the review of the version that was first submitted.
 
 ### 1. Wings are drawn inside out (097)
 
-The body is no longer half transparent, so it matters which side of a triangle is its outside. `for_the_view` turns closed pieces the right way round. The skin of a wing is open at its root and tip, so it keeps the direction in which its outline was drawn. GHOST's guide says that an outline of TYPE 2 or 3 is normally drawn clockwise, and that way the skin comes out inside out. The tab then shows the far side of the wing, with dark stripes.
+The body is no longer half transparent, so it matters which side of a triangle is its outside. `for_the_view` turns closed pieces the right way around. The skin of a wing is open at its root and tip, so it keeps the direction in which its outline was drawn. GHOST's guide says that an outline of TYPE 2 or 3 is normally drawn clockwise, and that way the skin comes out inside out. The tab then shows the far side of the wing, with dark stripes.
 
 `wing_sides.py` compares the pixels of each wing with an exact picture:
 
@@ -76,7 +76,7 @@ The nearest stored angle is looked for as if the circle ended at its first and l
 | 0 to 345 | 359 | 345 | 0 |
 | -180 to 180 | 270 | 180 | -90 |
 
-**Tried:** the distance is taken the short way round.
+**Tried:** the distance is taken the short way around.
 
 ## Came with it
 

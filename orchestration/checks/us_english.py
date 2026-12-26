@@ -38,7 +38,12 @@ specialise:specialize specialised:specialized stabilise:stabilize stabilised:sta
 summarises:summarizes sulphur:sulfur symmetrise:symmetrize symmetrised:symmetrized synchronise:synchronize synchronised:synchronized
 towards:toward travelled:traveled travelling:traveling unlabelled:unlabeled unrecognised:unrecognized upwards:upward
 utilise:utilize vapour:vapor vectorise:vectorize vectorised:vectorized visualise:visualize visualisation:visualization whilst:while
+aerofoil:airfoil aerofoils:airfoils aeroplane:airplane aeroplanes:airplanes anticlockwise:counterclockwise backwards:backward fulfilment:fulfillment
+instalment:installment judgement:judgment manoeuvre:maneuver moulded:molded queueing:queuing sceptical:skeptical skilful:skillful tyre:tire tyres:tires
 """.split())
+# British uses of words that US English has too. They are only reported, because a plot's axis has ticks and "round" is also a shape.
+PHRASES = re.compile(r'\b[Uu]ntick\w*|\bticked\b|\b[Tt]ick (?=(?:an?|the|others|both|all|it)\b|\*\*|[A-Z])|\bany more\b|\b(?:way|all) round\b(?! (?:body|bodies|shape))|\bstraight away\b'
+                     r'|\bIn brackets\b|\baerial\b|\binbuilt\b|\bnought\b|\bwindscreen\b|\bundercarriage\b|\btailplane\b')
 SPLIT = re.compile(r'[A-Z]+(?![a-z])|[A-Z]?[a-z]+')
 TEXT = {'.py', '.md', '.txt', '.bat', '.cmd', '.ps1', '.sh', '.json', '.toml', '.cfg', '.ini', '.yml', '.yaml', '.geo', '.csv', '.qss', '.html'}
 
@@ -133,8 +138,10 @@ def look(top):
         rows = [(kind, text.count('\n', 0, start) + 1, old, new) for kind, start, _, old, new in found]
         if path.suffix != '.py':
             rows = [('document', number, line.strip(), american(line.strip())) for number, line in enumerate(text.splitlines(), 1) if american(line) != line]
+        rows += [('phrase', number, line, '') for number, line in enumerate(text.splitlines(), 1) if PHRASES.search(line)]
         for kind, number, old, new in rows:
-            words = sorted({word for word in SPLIT.findall(old) if american(word) != word})
+            words = [found.group() for found in PHRASES.finditer(old)] if kind == 'phrase' else \
+                sorted({word for word in SPLIT.findall(old) if american(word) != word})
             count[kind] += 1
             print(f'{kind:10} {path.relative_to(top)}:{number}  {", ".join(words)}')
     print(dict(count))

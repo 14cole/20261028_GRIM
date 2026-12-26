@@ -387,14 +387,14 @@ def pick(combo, value):
     p.pump()
 
 
-def entries(items, ticked=False):
-    """Texts of a list, or only of its ticked entries."""
+def entries(items, checked=False):
+    """Texts of a list, or only of its checked entries."""
     found = [items.item(i) for i in range(items.count())]
-    return [i.text() for i in found if not ticked or i.checkState() == Qt.CheckState.Checked]
+    return [i.text() for i in found if not checked or i.checkState() == Qt.CheckState.Checked]
 
 
-def tick(items, wanted):
-    """Tick exactly these entries, one after the other as a user does."""
+def set_boxes(items, wanted):
+    """Check exactly these entries, one after the other as a user does."""
     for i in range(items.count()):
         state = Qt.CheckState.Checked if items.item(i).text() in wanted else Qt.CheckState.Unchecked
         items.item(i).setCheckState(state)
@@ -409,7 +409,7 @@ def show_tab(label):
 def set_up(names, kind, pol='HH', el=5., f=(9.,), az=None):
     """Start a report: choose datasets, plot type and cuts."""
     click(ppt.no_datasets_button)
-    tick(ppt.dataset_list, names)
+    set_boxes(ppt.dataset_list, names)
     ppt.set_plot_kind(kind)
     pick(ppt.polarization_combo, pol)
     if kind != 'elevation':
@@ -449,7 +449,7 @@ def settings():
     cuts = [combo.currentText() for combo in (ppt.plot_type_combo, ppt.elevation_combo, ppt.azimuth_combo, ppt.polarization_combo,
                                               ppt.frequency_azimuth_mode_combo)]
     ends = f'{ppt.azimuth_band_min_spin.value():g} to {ppt.azimuth_band_max_spin.value():g}'
-    return ' | '.join([' + '.join(entries(ppt.dataset_list, ticked=True)), *cuts, ends, *entries(ppt.frequency_list, ticked=True)])
+    return ' | '.join([' + '.join(entries(ppt.dataset_list, checked=True)), *cuts, ends, *entries(ppt.frequency_list, checked=True)])
 
 
 def axis_settings():
@@ -471,7 +471,7 @@ def preview(name, pictures=False):
     p.value(f'{name}: axes', [[*(plot.x_limits or (np.nan, np.nan)), plot.x_tick_step or np.nan,
                                *plot.y_limits, plot.y_tick_step or np.nan] for plot in panels])
     record_axes(name)
-    for i, dataset_name in enumerate(entries(ppt.dataset_list, ticked=True)):
+    for i, dataset_name in enumerate(entries(ppt.dataset_list, checked=True)):
         p.value(f'{name}: {dataset_name} x', rows(plot.series[i].x for plot in panels))
         p.value(f'{name}: {dataset_name} levels', levels(panels, i))
     if pictures:
@@ -604,8 +604,8 @@ with p.step('open the tab'):
     refused('datasets in different units')
     click(ppt.no_datasets_button)
     refused('no dataset')
-    # Main starts with six frequencies and drops 9 GHz without a word once coated, which has none, is ticked.
-    tick(ppt.dataset_list, ['baseline', 'coated'])
+    # Main starts with six frequencies and drops 9 GHz without a word once coated, which has none, is checked.
+    set_boxes(ppt.dataset_list, ['baseline', 'coated'])
     p.text('open: first choices', settings())
     p.text('open: labels', ' | '.join([ppt.dataset_summary_label.text(), ppt.deck_title_edit.text(),
                                        pathlib.Path(ppt.template_edit.text()).name]))
@@ -613,8 +613,8 @@ with p.step('open the tab'):
         [distinct(combo.itemText(i) for i in range(combo.count())) for combo in (ppt.elevation_combo, ppt.polarization_combo)]
         + entries(ppt.frequency_list)))
     p.value('open: shared azimuths', [ppt.azimuth_combo.itemData(i) for i in range(ppt.azimuth_combo.count())])
-    tick(ppt.frequency_list, ['8.5 GHz', '11 GHz'])
-    p.value('open: ticked frequencies', ppt.selected_frequencies())
+    set_boxes(ppt.frequency_list, ['8.5 GHz', '11 GHz'])
+    p.value('open: checked frequencies', ppt.selected_frequencies())
     for i in range(ppt.plot_type_combo.count()):
         ppt.plot_type_combo.setCurrentIndex(i)
         p.pump()
@@ -623,7 +623,7 @@ with p.step('open the tab'):
     window.table.clearSelection()
     window.table.selectRow(3)
     click(ppt.use_selected_button)
-    p.text('open: use main selection', ' / '.join(entries(ppt.dataset_list, ticked=True)))
+    p.text('open: use main selection', ' / '.join(entries(ppt.dataset_list, checked=True)))
 
 # --- Cuts, sweeps and statistics ----------------------------------------------------------
 SHARED = [8, 8.5, 9.5, 10, 10.5, 11, 11.5]      # GHz, in both baseline and coated
@@ -764,10 +764,10 @@ with p.step('datasets changed after choosing cuts'):
         set_up(['baseline'], kind, el=10., f=[9., 10.])
         if kind == 'frequency':
             band(-60, 60, 90)
-        tick(ppt.dataset_list, ['baseline', 'coated'])
+        set_boxes(ppt.dataset_list, ['baseline', 'coated'])
         p.text(f'{name}, dataset added: settings', settings())
         preview(f'{name}, dataset added')
-        tick(ppt.dataset_list, ['baseline'])
+        set_boxes(ppt.dataset_list, ['baseline'])
         p.text(f'{name}, dataset taken away: settings', settings())
 
 # --- Axes, legends, styles and limits --------------------------------------------------------
@@ -841,12 +841,12 @@ with p.step('number of frequencies'):
     click(ppt.all_frequencies_button)
     p.text('first 60: message', ppt.status_label.text())
     preview('first 60')
-    p.value('first 60: ticked', ppt.selected_frequencies())
+    p.value('first 60: checked', ppt.selected_frequencies())
     p.value('first 60: slides', len(ppt.preview_plan.slides))
     ppt.select_frequencies(many)
     refused('62 frequencies')
     click(ppt.no_frequencies_button)
-    p.value('no frequencies: ticked', len(ppt.selected_frequencies()))
+    p.value('no frequencies: checked', len(ppt.selected_frequencies()))
 
 # --- PowerPoint and PNG export ------------------------------------------------------------------
 with p.step('without PowerPoint'):
@@ -1044,7 +1044,7 @@ with p.step('recipes'):
     p.check('recipe: the same report comes back', preview('recipe as loaded', pictures=True) == saved)
     ppt.recipe_current_datasets.setChecked(True)
     click(ppt.no_datasets_button)
-    tick(ppt.dataset_list, ['uneven'])
+    set_boxes(ppt.dataset_list, ['uneven'])
     p.files.append(p.work / 'nose.report.json')
     click(ppt.load_report_recipe_button)
     check_band('recipe on another dataset', 'uneven', preview('recipe on another dataset')[1:], uneven[np.abs(uneven) <= 60], 90, True)
@@ -1121,7 +1121,7 @@ with p.step('rename, remove and reload a dataset'):
         window.table.clearSelection()
         window.table.selectRow(row_of('coated'))
         click(window.btn_dataset_delete)
-        return f'{" / ".join(entries(ppt.dataset_list, ticked=True))} | {ppt.dataset_summary_label.text()} | {ppt.page_label.text()}'
+        return f'{" / ".join(entries(ppt.dataset_list, checked=True))} | {ppt.dataset_summary_label.text()} | {ppt.page_label.text()}'
 
     p.text('removed: datasets', remove())
     p.check('removed: the old preview cannot be exported', not ppt.export_button.isEnabled())
@@ -1130,7 +1130,7 @@ with p.step('rename, remove and reload a dataset'):
     p.text('removed: recipe for both datasets', ppt.status_label.text())
     window.action_dataset_undo_delete.trigger()
     p.pump()
-    p.text('restored: datasets', ' / '.join(entries(ppt.dataset_list, ticked=True)))
+    p.text('restored: datasets', ' / '.join(entries(ppt.dataset_list, checked=True)))
     remove()
     window._handle_files_dropped([str(p.work / 'coated.grim')])
     p.pump(lambda: window.table.rowCount() == len(exact), what='the dataset to load again')

@@ -11,7 +11,7 @@ exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'po_findings.
 
 class W(t.MainWindow):
     def runTest(self): pass
-    def go(self, order, tick='34'):
+    def go(self, order, checked='34'):
         write_stl(self.dir/'a.stl', cuboid(.4,1,.2)); write_stl(self.dir/'b.stl', cuboid(.4,1.5,.2))
         for n, f in (('a', 3.), ('b', 4.)):
             mesh_estimate.estimate_body_from_mesh(mesh=str(self.dir/f'{n}.stl'), units='meters', frequencies_ghz=(f,), azimuths_deg=tuple(range(0,360,30)), elevations_deg=(0.,), output_grim=str(self.dir/f'{n}.grim'), bounces=1)

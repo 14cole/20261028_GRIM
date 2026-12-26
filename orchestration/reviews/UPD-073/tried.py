@@ -7,7 +7,7 @@
 2. po/entries.py, po/workspace.py, po/runs.py: Qt writes C:/folder/file on Windows, the rest of GRIM C:\\folder\\file. Turned where a path comes in: a mesh, a
    coating, an area, a result. Otherwise the same file stands twice in the list of runs and among the last meshes.
 3. po/runs.py, about(): keep the text once it is made. Loading the module of the solver walks through the whole backend folder three times, 0.13 s on Windows,
-   and the list did so for every finished run at every tick and change of the theme.
+   and the list did so for every finished run at every check mark and change of the theme.
 """
 import sys
 from pathlib import Path

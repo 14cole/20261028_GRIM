@@ -23,7 +23,7 @@ import numpy as np
 from PySide6.QtCore import QEvent, QSettings
 from PySide6.QtGui import QColor
 from PySide6.QtWidgets import QApplication, QColorDialog, QMessageBox
-from hand import browse, coat, coat_part, looks, open_results, pause, read, tick
+from hand import browse, coat, coat_part, looks, open_results, pause, read, set_box
 from window import app, open_window, settle, work
 from GRIM_Backend.datasets.grid import RcsGrid
 from GRIM_Backend.integrations.ghost import load_ghost_module

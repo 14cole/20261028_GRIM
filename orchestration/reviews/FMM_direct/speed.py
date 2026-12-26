@@ -23,7 +23,7 @@ METAL, OUTLINE, COATED, BETWEEN = '2 -20 0 0 0', '3 -20 0 1 0', '4 -20 0 1 0', '
 
 
 def ring(points, turn=1):
-    """A closed outline, clockwise, or the other way round with turn = -1."""
+    """A closed outline, clockwise, or the other way around with turn = -1."""
     points = np.asarray(points, float)
     area = np.sum(points[:, 0] * np.roll(points[:, 1], -1) - np.roll(points[:, 0], -1) * points[:, 1])
     points = points[::-1] if area * turn > 0 else points

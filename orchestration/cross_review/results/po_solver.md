@@ -5,7 +5,7 @@
 ## Wrong or lost results
 
 **3. Show in Plotting can draw the wrong run. Confirmed, and wider than reported.**
-Two runs at 3 and 4 GHz are ticked and the plot is along azimuth. The tab draws the newest one. Plotting draws exactly the other one, in both orders. Its status line says "Skipped: …" and "frequency unavailable; using default".
+Two runs at 3 and 4 GHz are checked and the plot is along azimuth. The tab draws the newest one. Plotting draws exactly the other one, in both orders. Its status line says "Skipped: …" and "frequency unavailable; using default".
 Of eight pairs of runs, handed over in both orders, 14 of 16 cases look different in Plotting:
 
 | Pair | In the tab | In Plotting |
@@ -16,7 +16,7 @@ Of eight pairs of runs, handed over in both orders, 14 of 16 cases look differen
 | azimuths that lie between | 12 and 12 looks | 12 and 11 |
 | two bands, along frequency | both | the second one is missing or cut |
 
-Causes: `po/workspace.py:341` hands over every ticked run (`runs.plotted()`), also those that the plot leaves out. And Plotting's lists hold only the samples of the active dataset.
+Causes: `po/workspace.py:341` hands over every checked run (`runs.plotted()`), also those that the plot leaves out. And Plotting's lists hold only the samples of the active dataset.
 Tried: handing over only the runs that `plot.curves()` really draws. This is right for other frequencies, for other elevations and for one common elevation. The other rows of the table stay as they are.
 Expected: Plotting shows the runs that the tab shows. Where it can't show all looks of one, the tab should say so.
 

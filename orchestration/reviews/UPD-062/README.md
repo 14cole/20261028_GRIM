@@ -15,7 +15,7 @@ Checked together with UPD-064 on top of `main` `8622e73d` (tree `71477c25`):
 | All tests and probes on Linux | 70 of 70 files, 668 tests; 2,327 recorded results identical, 2 the same to rounding, none changed. In a low RF Compare the lower label now reads "Diff. (dB)" |
 | All tests and probes on Windows | 56 of 56 and 14 of 14 files; 13,635 actions by lot without an error |
 | `any_size.py` | 180 looks on Linux, 150 with real Windows windows at 100 percent, 30 at 150 percent: all right |
-| `title_widths.py`, 234 widths | no title reaches out of the picture any more (27 did on `main`). What it still reports is the older point at the end of this page |
+| `title_widths.py`, 234 widths | no title reaches out of the picture anymore (27 did on `main`). What it still reports is the older point at the end of this page |
 | `low_window.py` at 100 and 150 percent | all right on Linux and Windows |
 | `test_plot_window` with real Windows windows | 38 of 38 at 100 percent. At 150 percent two tests want a window larger than that runner's screen of 1280 x 693 |
 

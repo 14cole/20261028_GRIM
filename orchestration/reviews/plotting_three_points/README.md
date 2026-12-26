@@ -32,7 +32,7 @@ GHOST, SENTRi and Assembly store V toward decreasing elevation (`earth V/H`), GR
 | Coherent − | 0.6 | 0 | created |
 | Coherent ÷ | −1 | 1 | produced |
 | Merge, coherent mean | 0 | 0.3 | conflicts resolved |
-| Join of two bands | +0.3 in one band, −0.3 in the next, and no basis stored any more | one sign | created |
+| Join of two bands | +0.3 in one band, −0.3 in the next, and no basis stored anymore | one sign | created |
 | Assembly, Field + | 0.6 | 0.6 | which file's VH/HV changed sign |
 
 **Suggested remedy.** The rule that Assembly already uses (`_match_cross_pol_signs` in `GRIM_Backend/assembly/tree.py`), in the functions behind these actions, so that window and scripts agree: bring the files to the basis of the first one that declares it, and say so in the status line and the history. An undeclared basis is never guessed, only reported. Today's result for such files is wrong every time, so nothing right is lost.

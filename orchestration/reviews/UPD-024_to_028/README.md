@@ -88,7 +88,7 @@ Run a script with `run.sh CHECKOUT SCRIPT ...` and absolute paths, and set `PYTH
 
 ## Second round
 
-**UPD-027 (1634f238):** no plot is squeezed any more, with up to 41 curves or a long name, and Sector Stats is complete after every other plot. Of 17 plot types only Azimuth (Rect) and Sector Stats look different from `main`, on
+**UPD-027 (1634f238):** no plot is squeezed anymore, with up to 41 curves or a long name, and Sector Stats is complete after every other plot. Of 17 plot types only Azimuth (Rect) and Sector Stats look different from `main`, on
 screen and in files from "Export Plot". Frequency, Elevation Sweep and CDF changed as well, but only with a legend larger than the plot. A plot copied to a slide can have other angle steps now, because Azimuth (Rect) fills its canvas.
 
 **UPD-028 (a4148dad, then d1b4a7cd):** a4148dad solves everything above. Two of its new tests failed with the test display of Windows, whose letters are twice as wide:

@@ -3,7 +3,7 @@
     ../UPD-024_to_028/run.sh CHECKOUT ../UPD-099/runs.py alone|waiting|canceled|opened [PICTURE_FOLDER]
 
 A finned rocket. alone: runs at other elevations, frequencies and along another axis, one after the other. waiting: three runs, and an older one is
-ticked meanwhile. canceled: a run that is canceled, and one whose mesh is gone. opened: results that are opened. While a run goes on, what its State
+checked meanwhile. canceled: a run that is canceled, and one whose mesh is gone. opened: results that are opened. While a run goes on, what its State
 says is noted.
 """
 import faulthandler
@@ -20,7 +20,7 @@ HERE = Path(__file__).resolve().parent
 sys.path[1:1] = [str(HERE.parent / 'UPD-093'), str(HERE.parent / 'UPD-073'), str(HERE.parent / 'UPD-063'), str(HERE.parent / 'UPD-024_to_028')]
 import numpy as np
 from PySide6.QtWidgets import QLabel, QMessageBox, QPushButton
-from hand import browse, open_results, pause, rows, tick
+from hand import browse, open_results, pause, rows, set_box
 from rocket import rocket
 from window import open_window, settle, work
 from tests.test_assembly_mesh import write_stl
@@ -83,7 +83,7 @@ def drawn(wanted, text):
                 expected.append((axis[along], 20 * np.log10(np.abs(grid.rcs[(*index, list(grid.polarizations).index(name))]))))
     fits = lambda one, other: len(one[0]) == len(other[0]) and np.allclose(one[0], other[0]) and np.allclose(np.where(np.isfinite(one[1]), one[1], -999), np.where(np.isfinite(other[1]), other[1], -999), atol=2e-3)
     say(len(lines) == len(expected) and all(any(fits(e, l) for l in lines) for e in expected) and [r.plotted for r in runs.runs] == [r in wanted for r in runs.runs],
-        f"{text}: along {along} at {cut}, {len(lines)} lines of {[run.name for run in wanted]}, ticked {[row[0] for row in rows(page)]}{', note: ' + plot.readout.text() if plot.readout.text() else ''}")
+        f"{text}: along {along} at {cut}, {len(lines)} lines of {[run.name for run in wanted]}, checked {[row[0] for row in rows(page)]}{', note: ' + plot.readout.text() if plot.readout.text() else ''}")
 
 
 TURN = '0:345:15'
@@ -95,8 +95,8 @@ if part == 'alone':
     enter('1:5:0.5', '45', '0'); solve(); drawn(runs.runs[-1:], 'a run along the frequency')
     if folder is not None:
         folder.mkdir(parents=True, exist_ok=True); window.grab().save(str(folder / 'runs.png'))
-    one, two = runs.runs[:2]; tick(page, runs.runs[4], False); pause(.1); tick(page, one); pause(.2); drawn([one], 'an old run ticked by hand, alone')
-    tick(page, two); pause(.2); print('   both of elevation 0 and 15 ticked:', plot.at['elevations'][1].currentText(), '| said:', plot.readout.text(), '| drawn:', len(plot.curves()[0]))
+    one, two = runs.runs[:2]; set_box(page, runs.runs[4], False); pause(.1); set_box(page, one); pause(.2); drawn([one], 'an old run checked by hand, alone')
+    set_box(page, two); pause(.2); print('   both of elevation 0 and 15 checked:', plot.at['elevations'][1].currentText(), '| said:', plot.readout.text(), '| drawn:', len(plot.curves()[0]))
     print('   what the marks beside "Done" say:', {re.sub(r'\s+', ' ', runs.table.item(row, 3).toolTip())[:300] for row in range(len(runs.runs))})
 else:
     enter('2, 3', TURN, '0'); solve(); drawn(runs.runs[-1:], 'the first run'); one = runs.runs[0]
@@ -105,8 +105,8 @@ if part == 'waiting':
     for elevation in ('10', '20'):
         enter('3', TURN, elevation); solve(wait=False); pause(.05)
     print('   State of the four:', [row[3] for row in rows(page)])
-    pause(60, lambda: going() and sum(run.state == 'Done' for run in runs.runs) >= 2); tick(page, one); print('   the first one ticked while', [row[3] for row in rows(page)]); pause(90, lambda: not going()); pause(.3)
-    drawn(runs.runs[-1:], 'three in a row, an older one ticked meanwhile')
+    pause(60, lambda: going() and sum(run.state == 'Done' for run in runs.runs) >= 2); set_box(page, one); print('   the first one checked while', [row[3] for row in rows(page)]); pause(90, lambda: not going()); pause(.3)
+    drawn(runs.runs[-1:], 'three in a row, an older one checked meanwhile')
 if part == 'canceled':
     before = [run for run in runs.runs if run.plotted]; enter('3', '0:359.5:0.5', '0:80:2'); solve(wait=False); pause(20, lambda: going() and runs.runs[-1].percent > 5)
     seen = [button for button in page.findChildren(QPushButton) if button.isVisible() and button.isEnabled()]; cancel = next((b for b in seen if re.search('cancel|stop', b.text() + b.toolTip() + b.accessibleName(), re.I)), None)

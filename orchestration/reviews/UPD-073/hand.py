@@ -54,8 +54,8 @@ def drop(widget, *files):
         where, widget = QPointF(widget.mapToParent(where.toPoint())), widget.parentWidget()
 
 
-def tick(page, run, wanted=True):
-    """Press the tick box of this run."""
+def set_box(page, run, wanted=True):
+    """Press the checkbox of this run."""
     item = page.runs.table.item(page.runs.runs.index(run), 0)
     item.setCheckState(Qt.CheckState.Checked if wanted else Qt.CheckState.Unchecked)
 
@@ -72,6 +72,6 @@ def open_results(page, *files):
 
 
 def rows(page):
-    """What the list says: (ticked, name, material, state) for each run."""
+    """What the list says: (checked, name, material, state) for each run."""
     table = page.runs.table
     return [(table.item(row, 0).checkState() == Qt.CheckState.Checked, *(table.item(row, column).text() for column in (1, 2, 3))) for row in range(table.rowCount())]

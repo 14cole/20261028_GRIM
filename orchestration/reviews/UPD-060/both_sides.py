@@ -3,7 +3,7 @@
     both_sides.py CHECKOUT [HOW MANY [SEED]]
 
 A body that is the same left and right, with a pod that hides some of the features, gets three to six points and two to four lines on its
-faces: positions, roll directions, responses without any symmetry, and response settings by lot. The tick must add exactly the mirrored
+faces: positions, roll directions, responses without any symmetry, and response settings by lot. The checkbox must add exactly the mirrored
 field of the features as placed, so that the whole vehicle looks the same from left and right (VH and HV with the other sign). A second
 build, in which some placements are left out, must fit too, and what each part adds ("Results") must sum up to the saved vehicle.
 About a second for a vehicle.
@@ -81,7 +81,7 @@ def mirrored(field, azimuths):
     return field[(-np.arange(len(azimuths))) % len(azimuths)] * [1., 1., -1.]
 
 
-def ticked(settings):
+def both_on(settings):
     return {kind: {name: {**each, 'mirror': True} for name, each in chosen.items()} for kind, chosen in settings.items()}
 
 
@@ -100,7 +100,7 @@ for number in range(count):
     for part in ({}, some):
         try:
             one = shared.amplitude(v.features(v.plan(base, 'one.grim', **chosen, **settings, **part)))
-            plan = v.plan(base, 'both.grim', **chosen, **ticked(settings), **part)
+            plan = v.plan(base, 'both.grim', **chosen, **both_on(settings), **part)
             both = shared.amplitude(v.features(plan))
             saved = shared.load(plan.output_path)
             sums = 0.

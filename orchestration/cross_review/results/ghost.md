@@ -35,7 +35,7 @@ With a limit of 48 MiB (50,331,648 bytes) it keeps 50,650,856 bytes, 0.6 % more.
 `69aade1f` has no `fmm_passes.c`, `fmm_nearfield.c` or `fmm_inverse.c`. `412b879a` has all sources. The list only documents the build. The checksums in it are right.
 
 **6. The guide promises a second solve too broadly. Confirmed.**
-`NUMERICAL_METHODS.md:1446` says that every body with closed bounded regions is solved again after a refusal, and points to "Second solve after a condition refusal". That section doesn't exist any more. Only a lossy coating on metal is solved again ("Second solve of a lossy metal coating").
+`NUMERICAL_METHODS.md:1446` says that every body with closed bounded regions is solved again after a refusal, and points to "Second solve after a condition refusal". That section doesn't exist anymore. Only a lossy coating on metal is solved again ("Second solve of a lossy metal coating").
 
 **2. The exact cylinder for a hollow-like material. Confirmed, affects no result of GHOST.**
 For εr = 0.001 and a radius of 40 wavelengths, the exact layered cylinder is 7 % off when the solid is written as two layers of the same material (split at 0.9 of the radius), 9 % at 80 wavelengths. The other 27 of my 30 cases are within 0.01 %. Only GHOST's own tests use this function, with ordinary materials. For the sphere the reviewer reports 0.1 %, which was not repeated. Expected: it refuses where it loses precision. Lowest priority.

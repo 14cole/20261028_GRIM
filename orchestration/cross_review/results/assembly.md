@@ -18,7 +18,7 @@ With azimuths 0 to 360°, a click at 359° or a step up from 330° goes to 0° i
 Tried: when two samples are equally near, take the one whose number is nearer. That is right for both kinds of sweep.
 
 **1. "Correct slanted looks" ends at 60°. Confirmed.**
-The limit is as old as the calculation. New is the tick on the tab, whose tooltip doesn't mention it. Beyond a slant of 60° the section stays at half the frequency. Saved field against the rule in the tooltip, for the wing of the report:
+The limit is as old as the calculation. New is the checkbox on the tab, whose tooltip doesn't mention it. Beyond a slant of 60° the section stays at half the frequency. Saved field against the rule in the tooltip, for the wing of the report:
 
 | Slant | VV | HH |
 |---|---|---|

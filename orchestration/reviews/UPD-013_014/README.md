@@ -8,7 +8,7 @@ better than the patch in this folder. Everything passes on Windows and Linux.
 ## Third check
 
 - The patch `tried_fixes_2.diff` was wrong for a vehicle built at one look, or at the nose and tail only: a compared file
-  counted with its full turn, up to 18 dB off. fb9a7798 is right there. Please don't use the patch any more.
+  counted with its full turn, up to 18 dB off. fb9a7798 is right there. Please don't use the patch anymore.
 - `compared_files.py` compares 1,200 random vehicles and files with the integral of a smooth pattern over the angles that
   the vehicle covers. Vehicle and file agree with it to 0.6 dB, which is the effect of coarse steps at the ends of a
   sector. In files whose steps jump at random between almost 0 and 2.5 degrees, wide steps count as holes, which costs up
@@ -119,7 +119,7 @@ slant advice doesn't say which polarization its number is for.
    - `_within`, `response_comparison.py:598`. Tried: every row uses the azimuths of the built vehicle.
 8. **After opening another vehicle, the message says "Done. Saved" with the name of the previous one.** Part C.
    - Reset `_saved_output` when a recipe is opened. The Results page should be emptied there too, as `main` also doesn't.
-9. **A body that holds only VV and HH can't receive a wing any more.** `main`'s wing tool did this. The tab says "Ready to
+9. **A body that holds only VV and HH can't receive a wing anymore.** `main`'s wing tool did this. The tab says "Ready to
    build" and then refuses. `body_without_cross_pol.py`.
    - Accept it when wings are the only added parts. If that is too much for now, say it before Build is pressed and name
      GHOST Line Expansion, which still does it.
@@ -151,7 +151,7 @@ collide take 3.3 s, because `vehicle_builder.py:153` rebuilds the set of names f
 - Corner estimates now have a physical phase, reach 180 degrees instead of 45 from the bisector, and add a saved
   `internal_phase_deg` to that phase. A saved script with a tuned value changes its meaning.
 - Lines on flat skin with rounded coordinates were hidden by up to 6 dB on `main`, and are right now.
-- Wing shadowing no longer has a switch of its own, and the section angle step can't be typed in the tab any more.
+- Wing shadowing no longer has a switch of its own, and the section angle step can't be typed in the tab anymore.
 
 ## Not checked by anybody
 

@@ -1,6 +1,6 @@
-# Review of UPD-106 to UPD-110
+# Review of UPD-106 to UPD-111
 
-Tested together on `main` 9d6a617a, tree `b0b9503756ff1f1eda71a109293211a8a0180e0e`.
+UPD-106 to 110 were tested together on `main` 9d6a617a, tree `b0b9503756ff1f1eda71a109293211a8a0180e0e`, and merged as 04e52ac9.
 
 | Update | What it does |
 |---|---|
@@ -9,12 +9,13 @@ Tested together on `main` 9d6a617a, tree `b0b9503756ff1f1eda71a109293211a8a0180e
 | UPD-108, GHOST | Dense, bistatic and density maps take 100,000 panels in the window; the memory check decides |
 | UPD-109, Plotting | I/Q views no longer freeze at strong zoom or with almost equal runs |
 | UPD-110, orchestrator | US English in Plotting's files, a decimal point only in the Waterfall cuts |
+| UPD-111, orchestrator | US English in the last names of the code: only renamed local names and one comment |
 
 UPD-106 and UPD-107 answer the 14 Plotting findings of the skeptical review. All 14 were repeated on the new version and are right.
 
 ## Checks
 
-| Check | Present `main` | With the updates |
+| Check | `main` before | With the updates |
 |---|---|---|
 | All tests and recorded results, Linux | | 991 tests passed (43 new); 2,320 results identical, 10 changed, all expected |
 | All tests, Windows | | 78 of 78 test files and 14 of 14 scripts passed; random use made 9,183 actions without an error |

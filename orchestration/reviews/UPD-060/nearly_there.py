@@ -1,4 +1,4 @@
-"""Both sides are in the CSV already, but not exactly mirrored, as measured or digitized by hand. Does the tick count them twice without a word?
+"""Both sides are in the CSV already, but not exactly mirrored, as measured or digitized by hand. Does the checkbox count them twice without a word?
 
     nearly_there.py CHECKOUT
 
@@ -25,7 +25,7 @@ v.setUp()
 base = v.body('body.grim', np.arange(0., 360., 15.), (0., 20.))
 shared.write_stl(v.dir / 'box.stl', shared.box((.8, 1., .2)))
 shared.write_point_response(v.dir / 'cavity.grim', shared.handed_point_response(2., 2., .01, shared.GHZ, height=.01))
-tick = dict(point_response_settings=dict(cavity=dict(mirror=True)), line_response_settings=dict(seam=dict(mirror=True)))
+both = dict(point_response_settings=dict(cavity=dict(mirror=True)), line_response_settings=dict(seam=dict(mirror=True)))
 silent = 0
 for millimeters in (0., .05, .2, 1., 5., 20.):
     off = millimeters / 1e3
@@ -33,7 +33,7 @@ for millimeters in (0., .05, .2, 1., 5., 20.):
     shared.write_lines(v.dir / 'lines.csv', [['r', 'seam', 1, .3, -.2, .1, .3, .3, .1, 0, 0, 1, 0, 0, 1], ['l', 'seam', 1, -.3 - off, .3, .1, -.3 - off, -.2, .1, 0, 0, 1, 0, 0, 1]])
     chosen = dict(point_locations_csv=str(v.dir / 'points.csv'), point_datasets=dict(cavity=str(v.dir / 'cavity.grim')))
     plain = shared.amplitude(v.features(v.plan(base, 'plain.grim', **chosen)))
-    plan = v.plan(base, 'both.grim', **chosen, **tick)
+    plan = v.plan(base, 'both.grim', **chosen, **both)
     both = shared.amplitude(v.features(plan))
     level = 10 * np.log10(np.mean(np.abs(both) ** 2) / np.mean(np.abs(plain) ** 2))
     told = [text for text in plan.validation_warnings if 'twice' in text or 'other side' in text or 'mirror' in text.lower()]

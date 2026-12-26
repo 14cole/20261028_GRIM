@@ -3,7 +3,7 @@
     ../UPD-024_to_028/run.sh OLD_CHECKOUT ../UPD-097/old_vehicle.py save FOLDER
     ../UPD-024_to_028/run.sh NEW_CHECKOUT ../UPD-097/old_vehicle.py open FOLDER
 
-The first builds a vehicle (body, points, lines, a wing, one part unticked, a corner estimate), saves it as a file and notes what it shows and gives.
+The first builds a vehicle (body, points, lines, a wing, one part unchecked, a corner estimate), saves it as a file and notes what it shows and gives.
 The second opens that file, compares, and builds it again.
 """
 import faulthandler
@@ -61,7 +61,7 @@ def choose(picker, path):
 def shows():
     table = panel.parts_table; rows = []
     for r, part in enumerate(panel._shown_parts):
-        tick = table.item(r, 0); rows.append([part.kind, part.name, part.label, tick.checkState() != Qt.CheckState.Unchecked if tick is not None and tick.flags() & Qt.ItemFlag.ItemIsUserCheckable else None, part.problem])
+        box = table.item(r, 0); rows.append([part.kind, part.name, part.label, box.checkState() != Qt.CheckState.Unchecked if box is not None and box.flags() & Qt.ItemFlag.ItemIsUserCheckable else None, part.problem])
     return dict(parts=rows, body=Path(panel.base_picker.path()).name, mesh=Path(panel.surface_picker.path()).name, units=[panel.coordinate_units.currentData(), panel.surface_units.currentData()], points=Path(panel.point_csv_picker.path()).name,
                 lines=Path(panel.line_csv_picker.path()).name, maps=[{k: Path(p).name for k, p in m.mapping().items()} for m in (panel.point_mapping, panel.line_mapping)], shadow=panel.shadow.isChecked(), output=Path(panel.output_picker.path()).name, next=panel.next_step_label.text())
 

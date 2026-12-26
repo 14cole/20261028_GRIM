@@ -12,10 +12,10 @@ Found in `2736d6ee`, with remedies that I had tried on Linux and Windows (`tried
 |---|---|---|---|
 | 1 | Once a mesh with a coated block was used, every plain mesh gets "The mesh has other blocks than before. Check the materials." with **Use these settings** and at every new start of GRIM. The first Solve is refused | `entries()` in `po/workspace.py` keeps `self.materials.files`, that is every coating chosen since the start, and `enter()` takes them as agreed | `materials=dict(self._agreed)` |
 | 2 | On Windows the same file counts twice. A result that was solved here and is then opened or dropped stands in the list as a second run. Solved again under the same name, the old run stays beside the new one. A mesh that was dropped stands twice among the last ones | Qt writes `C:/folder/file`, the rest of GRIM `C:\folder\file` | `str(Path(path))` at the four places where a path comes in |
-| 3 | On Windows with eight runs in the list, a change of the theme takes 1.6 s (0.6 s before the revision) and a tick 0.32 s (0.14 s) | The tooltip of every finished run loads the solver's module anew. That walks through the whole backend folder three times, 0.13 s on Windows | The text is kept once it is made: 0.58 s and 0.15 s |
+| 3 | On Windows with eight runs in the list, a change of the theme takes 1.6 s (0.6 s before the revision) and a check mark 0.32 s (0.14 s) | The tooltip of every finished run loads the solver's module anew. That walks through the whole backend folder three times, 0.13 s on Windows | The text is kept once it is made: 0.58 s and 0.15 s |
 | 4 | Two tests of `test_po_solver.py` fail on Windows | `test_takes_dropped_files` shows point 2. `test_solves_between_ghost_and_assembly` looks for the path in a JSON text, where every backslash is doubled | `json.loads(...)["mesh"]` in the second one |
 
-Measured in the revision on Windows, with eight runs in the list: a tick 0.18 s, a change of the theme 0.38 to 0.64 s. All 31 tests of the tab pass there.
+Measured in the revision on Windows, with eight runs in the list: a check mark 0.18 s, a change of the theme 0.38 to 0.64 s. All 31 tests of the tab pass there.
 
 The plot was cut off at the bottom in windows of 700 pixels and less, 1280 x 673 among them, a laptop at 150 percent. That was the first version. Without the texts below it, it is whole at every size.
 
@@ -35,7 +35,7 @@ Every result is compared with a call of the solver itself with the settings that
 | `stopped` | 42 runs stopped at any moment | No file stays, the next run is right | Same |
 | `again` | **Use these settings** in this GRIM and in a new one, then Solve | Equal bit for bit | Same |
 | `names` | Proposed names, folder, 17 odd names | Right; a name that is too long is refused with a clear message | Right |
-| `plotted` | 60 changes of ticks and cuts, 96 curves | As in the files | Same |
+| `plotted` | 60 changes of check marks and cuts, 96 curves | As in the files | Same |
 | `shown` | **Show in Plotting**, five times and with a file solved again | Exactly these curves, no file twice | Same |
 | `assembly`, `closed`, `kept`, `dropped` | Body for Assembly, closing GRIM with three runs, entries at the next start and 12 kinds of broken settings, drops on every part of the tab | Right | Right |
 | `blocks` | The cases of point 1 | Right | Right |

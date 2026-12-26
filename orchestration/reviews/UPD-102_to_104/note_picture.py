@@ -21,7 +21,8 @@ enter_samples(page.axes['azimuths_deg'], '0, 30, 90'); enter_samples(page.axes['
 for name, band in (('rocket low band', '0.4:0.8:0.1'), ('rocket high band', '0.9:1.3:0.1')):
     enter_samples(page.axes['frequencies_ghz'], band); page.output.follow(str(work/f'{name}.grim')); began = time.time(); page.solve_button.click()
     pause(60, lambda: len(page.runs.runs) and not any(r.is_open() for r in page.runs.runs)); print(name, [(r.name, r.state) for r in page.runs.runs], f'{time.time()-began:.1f} s', flush=True)
-for r in page.runs.runs: page.runs.tick(r, True) if page.runs.tick.__code__.co_argcount > 2 else page.runs.tick(r)
+plot = getattr(page.runs, 'set_plotted', None) or page.runs.tick
+for r in page.runs.runs: plot(r)
 page.plot.along.setCurrentIndex(max(0, page.plot.along.findData('frequencies'))); page.plot._along_changed(); pause(.3)
 print('plotted', [r.name for r in page.runs.plotted()]); page.plotting_button.click(); pause(10, lambda: not window._po_handover._timer.isActive() and not window._background_job_active()); pause(.5)
 window.grab().save(str(folder/f'plotting_{wide}.png')); print('status:', window.statusBar().currentMessage() if window.statusBar() else '')

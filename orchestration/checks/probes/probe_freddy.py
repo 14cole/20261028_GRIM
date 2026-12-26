@@ -1439,7 +1439,7 @@ with p.step('project saved and reopened'):
     p.text('project file: contents', ' '.join(sorted(state)) + ' / ' + ' '.join(sorted(state['controls'])))
     p.text('project file: layers', re.sub(r'"[^"]*/', '"', json.dumps(state['layers'], indent=1)))
     kept, recipe = [replace(layer) for layer in gui.layers], [dict(part) for part in gui.mix_components]
-    # Left out: the theme, three settings no page shows any more, and a relative path that returns as an absolute one.
+    # Left out: the theme, three settings no page shows anymore, and a relative path that returns as an absolute one.
     settings = {name: var for name, var in vars(gui).items() if name.endswith('_var') and name not in (
         'dark_mode_var', 'inv_max_evals_var', 'inv_refine_var', 'inv_seed_var', 'thk_output_var')}
     before = {name: var.get() for name, var in settings.items()}

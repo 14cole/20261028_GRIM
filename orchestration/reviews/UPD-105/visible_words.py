@@ -15,7 +15,7 @@ if more and (Path(more[0]) / 'GRIM_Backend').is_dir():
     tree = Path(more.pop(0)).resolve()
     sys.path[:0] = [str(tree), str(tree / 'tools' / 'GHOST')]
 from probe_kit import leave
-from us_english import SPLIT, american
+from us_english import PHRASES, SPLIT, american
 from PySide6 import QtCore, QtGui, QtWidgets
 from PySide6.QtTest import QTest
 
@@ -62,10 +62,10 @@ def texts(top):
 
 def look(name, top):
     seen = {(where, said) for where, said in texts(top)}
-    bad = [(where, said) for where, said in seen if american(said) != said]
+    bad = [(where, said) for where, said in seen if american(said) != said or PHRASES.search(said)]
     print('WRONG' if bad else 'right', f'{name}: {len(seen)} different texts, {len(bad)} with another spelling', flush=True)
     for where, said in bad[:20]:
-        print('   ', where, sorted({word for word in SPLIT.findall(said) if american(word) != word}), said[:160].replace('\n', ' '))
+        print('   ', where, sorted({word for word in SPLIT.findall(said) if american(word) != word} | {found.group() for found in PHRASES.finditer(said)}), said[:160].replace('\n', ' '))
 
 
 from GRIM_Backend.ui.app import GrimCutWindow

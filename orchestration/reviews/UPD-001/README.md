@@ -37,7 +37,7 @@ Python that has the packages.
    floor are reported as 1 of 261. Sector statistics count three drawn points for each sector. `scale_warning.py`.
 4. **The panel note is now one line and runs off a 3×2 panel.** "Invalid samples excluded." is cut off in the preview,
    the PNG and the slide. On `main` each note has its own line and fits. `note_width.py`.
-5. **"Using the first 6 common frequencies" stays after the user ticks other frequencies.** `coverage_and_notices.py`.
+5. **"Using the first 6 common frequencies" stays after the user checks other frequencies.** `coverage_and_notices.py`.
 
 ## Small, optional
 

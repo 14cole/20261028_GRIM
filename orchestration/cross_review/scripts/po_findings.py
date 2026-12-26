@@ -52,7 +52,7 @@ class F(t.PoSolver):
             ch.setCurrentIndex(i); print('  chosen', ch.currentData(), self.shown()[0][0][3])
 
     def two(self):
-        """A at 3 GHz and B at 4 GHz, both opened and ticked."""
+        """A at 3 GHz and B at 4 GHz, both opened and checked."""
         write_stl(self.dir/'a.stl', cuboid(.4,1,.2)); write_stl(self.dir/'b.stl', cuboid(.4,1.5,.2))
         for n,f in (('a',3e0),('b',4e0)):
             mesh_estimate.estimate_body_from_mesh(mesh=str(self.dir/f'{n}.stl'), units='meters', frequencies_ghz=(f,),

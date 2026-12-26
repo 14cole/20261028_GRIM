@@ -21,7 +21,7 @@ import numpy as np
 from matplotlib.backend_bases import MouseEvent
 from PySide6.QtCore import QPoint, QRect, QTimer
 from PySide6.QtWidgets import QAbstractButton, QApplication, QComboBox, QLabel, QLineEdit, QMessageBox, QScrollArea, QTableWidget, QWidget
-from hand import browse, coat, coat_part, enter, looks, mark, read, rows, tick
+from hand import browse, coat, coat_part, enter, looks, mark, read, rows, set_box
 from window import app, open_window, settle, work
 from tests.test_assembly_features import box, write_stl
 from tests.test_assembly_surface_files import write_exodus
@@ -268,7 +268,7 @@ with redirect_stderr(stderr):
         say(page.job_is_running() and pulse.longest < .5, f'three runs, one solved and two waiting: at most {1e3 * pulse.longest:.0f} ms ({told})')
         with Pulse() as pulse:
             for run in page.runs.runs[:5]:
-                tick(page, run, not run.plotted); pause(.1)
+                set_box(page, run, not run.plotted); pause(.1)
         say(pulse.longest < .5, f'five ticks meanwhile: at most {1e3 * pulse.longest:.0f} ms')
         with Pulse() as pulse:
             window.main_tabs.setCurrentIndex(0); pause(.8)

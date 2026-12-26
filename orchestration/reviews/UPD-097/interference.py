@@ -3,7 +3,7 @@
     ../UPD-024_to_028/run.sh CHECKOUT ../UPD-097/interference.py [PICTURE_FOLDER]
 
 A body with two kinds of points, a seam in two places and a wing. Every number of the page is compared at every stored angle, elevation, frequency and
-polarization with what the saved files say: the vehicle's file less the file of a build in which the part is unticked. Then a click in the plot of Results,
+polarization with what the saved files say: the vehicle's file less the file of a build in which the part is unchecked. Then a click in the plot of Results,
 the window for single points and lines, and a change of the vehicle.
 """
 import faulthandler
@@ -158,7 +158,7 @@ for azimuth in (47., 199., 341., 0.):
     QTest.mouseMove(canvas, at); QTest.mouseClick(canvas, Qt.MouseButton.LeftButton, Qt.KeyboardModifier.NoModifier, at); wait()
     nearest = float(grid.azimuths[np.argmin(np.abs(np.asarray(grid.azimuths) - azimuth))]); hits.append((azimuth, nearest, page.azimuth.value()))
 say(all(wanted == got for _at, wanted, got in hits), f'a click in the plot chooses the nearest stored angle: {hits}')
-print('built again:', build('again')); again = field('again_v.grim')[1]; say(np.array_equal(again, whole), 'with all parts ticked again, the vehicle is the same as at first')
+print('built again:', build('again')); again = field('again_v.grim')[1]; say(np.array_equal(again, whole), 'with all parts checked again, the vehicle is the same as at first')
 inspector = space.interference_inspector; page.azimuth.setValue(45.); wait(); page.single.click(); wait(lambda: inspector._thread)
 key = inspector._result['key'][1:] if inspector._result else None
 say(space.interference_dialog.isVisible() and key is not None and key[1] == 45., f'the window for single points and lines opens at the same look: {key}, {inspector.table.rowCount()} rows, says {inspector.total.text()[:90]!r}')

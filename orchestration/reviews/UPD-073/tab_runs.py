@@ -15,7 +15,7 @@ closed:   GRIM is closed while one run is solved and others wait.
 kept:     the entries come back in the next GRIM; a mesh that is gone; settings that nobody can read.
 blocks:   after a mesh with a coated block a plain mesh, its settings used again, and the next start: no word about other blocks.
 dropped:  meshes, results, other files, and all of them together, dropped on the tab and on the fields in it.
-moment:   a click, a tick or Solve in the moment when a new mesh has just been read, and the tab has not looked at it yet.
+moment:   a click, a check mark or Solve in the moment when a new mesh has just been read, and the tab has not looked at it yet.
 once:     a file that comes from a solve, a dialog and a drop is one file: in the list of runs, among the last meshes, and in Plotting.
 """
 import os
@@ -29,7 +29,7 @@ sys.path[1:1] = [str(HERE), str(HERE.parent / 'UPD-063'), str(HERE.parent / 'UPD
 import numpy as np
 from PySide6.QtCore import QSettings, Qt
 from PySide6.QtWidgets import QApplication, QFileDialog, QMessageBox
-from hand import browse, coat, coat_part, drop, enter, entered, looks, mark, mock, open_results, pause, read, rows, tick
+from hand import browse, coat, coat_part, drop, enter, entered, looks, mark, mock, open_results, pause, read, rows, set_box
 from window import app, open_window, settle, work
 from GRIM_Backend.datasets.grid import RcsGrid
 from GRIM_Backend.integrations.ghost import load_ghost_module
@@ -293,12 +293,12 @@ if 'plotted' in parts:
     done(page)
     runs = page.runs.runs
     grids = {run: RcsGrid.load(run.path) for run in runs}
-    ticked = [run for run in runs if run.plotted]
-    say(ticked in (runs[2:], runs[-1:]), f'seven runs solved: the last one is plotted, or before UPD-099 the last five, {[row[0] for row in rows(page)]}')
-    rng, checked, most = np.random.default_rng(1), 0, 0.
+    plotted = [run for run in runs if run.plotted]
+    say(plotted in (runs[2:], runs[-1:]), f'seven runs solved: the last one is plotted, or before UPD-099 the last five, {[row[0] for row in rows(page)]}')
+    rng, compared, most = np.random.default_rng(1), 0, 0.
     for _ in range(60):
         run = runs[rng.integers(len(runs))]
-        tick(page, run, bool(rng.integers(2)))
+        set_box(page, run, bool(rng.integers(2)))
         for choice in (page.plot.along, page.plot.polarization, *(choice for _label, choice in page.plot.at.values())):
             if choice.count() and rng.random() < .4:
                 choice.setCurrentIndex(int(rng.integers(choice.count()))); choice.activated.emit(choice.currentIndex())
@@ -323,8 +323,8 @@ if 'plotted' in parts:
         for line, (samples, levels) in zip(lines, expected):
             if len(line.get_xdata()) != len(samples) or not np.allclose(line.get_xdata(), samples):
                 say(False, 'a curve with other samples than its file'); break
-            most = max(most, float(np.abs(np.asarray(line.get_ydata()) - levels).max())); checked += 1
-    say(most < 1e-3 and checked > 60, f'60 changes of ticks and cuts: {checked} curves at most {most:.1e} dB beside their files, each run with a color of its own')
+            most = max(most, float(np.abs(np.asarray(line.get_ydata()) - levels).max())); compared += 1
+    say(most < 1e-3 and compared > 60, f'60 changes of check marks and cuts: {compared} curves at most {most:.1e} dB beside their files, each run with a color of its own')
 
 if 'shown' in parts:
     page = fresh('body.stl', '2, 3', '0:355:5', '0')
@@ -333,7 +333,7 @@ if 'shown' in parts:
     done(page)
     runs = page.runs.runs
     for run in runs:
-        tick(page, run)
+        set_box(page, run)
 
     def shown(what, count):
         """Press the button, and compare what Plotting then draws."""
@@ -359,13 +359,13 @@ if 'shown' in parts:
     shown('at another frequency, HH', 2)
     page.plot.polarization.setCurrentIndex(0)
     shown('VV and HH', 2)
-    tick(page, runs[0], False)
+    set_box(page, runs[0], False)
     shown('one run', 2)
     # The same name solved again with another shape: the new result must be drawn.
     browse(page, work / 'box.stl'); coat(page, ''); looks(page, '2, 3', '0:355:5', '0')
     page.output.edit.setText(runs[0].name); page.output.edit.textEdited.emit(runs[0].name)
     for run in list(page.runs.runs):
-        tick(page, run, False)
+        set_box(page, run, False)
     page.solve_button.click(); done(page)
     shown('the first file, solved again with another body', 3)
     # A result that was loaded in Plotting by hand before.
@@ -383,7 +383,7 @@ if 'assembly' in parts:
     done(page)
     panel = window.feature_assembly_panel
     for number in (0, 1):
-        tick(page, page.runs.runs[1 - number]); tick(page, page.runs.runs[number], False)
+        set_box(page, page.runs.runs[1 - number]); set_box(page, page.runs.runs[number], False)
         mark(page, page.runs.runs[number]); page.assembly_button.click(); pause(20, lambda: not panel.job_is_running() and not panel._geometry_preview_timer.isActive())
         got = Path(panel.base_picker.path()).name, Path(panel.surface_picker.path()).name
         say(got == (('body_po.grim', 'body.stl'), ('box_po.grim', 'box.stl'))[number], f'the run {page.runs.runs[number].name} is marked, the other one plotted: Assembly has {got}')
@@ -502,7 +502,7 @@ if 'once' in parts:
     alike = [run for run in page.runs.runs if os.path.normcase(os.path.abspath(run.path)) == os.path.normcase(os.path.abspath(file))]
     say(len(alike) == 1 and len(alike[0].samples['azimuths']) == 36, f'solved again under the same name, 36 looks: the list has {[len(run.samples["azimuths"]) for run in alike]} looks for that file')
     for run in page.runs.runs:
-        tick(page, run)
+        set_box(page, run)
     page.plotting_button.click(); pause(20, lambda: not window._po_handover._timer.isActive() and not window._background_job_active()); settle(window, .3)
     open_results(page, slashes(file)); window.main_tabs.setCurrentWidget(window.po_solver); settle(window, .1)
     page.plotting_button.click(); pause(20, lambda: not window._po_handover._timer.isActive() and not window._background_job_active()); settle(window, .3)

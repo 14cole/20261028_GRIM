@@ -183,7 +183,7 @@ within 30 rounds, and all 4 that only deleted ran for more than 500. `undo_delet
 
 - UPD-010: Mask Cut images saved by `main` read 25 to 30 dB too low and open without a note, so they need to be cut again.
   Accurate and Fast can swap for scenes with large azimuth steps. The plan report loses `fast_interpolation_phase_step_rad`
-  and `fast_linear_midpoint_loss_db`. RF Compare reports the peak shift the shortest way round.
+  and `fast_linear_midpoint_loss_db`. RF Compare reports the peak shift the shortest way around.
 - UPD-012: the 1 dB figure for a 3 degree flash holds for Hanning. Kaiser reaches 1.4 dB, and 2.8 dB for 1.5 degrees.
 
 ## Confirmed by independent calculation

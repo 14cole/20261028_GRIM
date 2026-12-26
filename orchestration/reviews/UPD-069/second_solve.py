@@ -247,9 +247,9 @@ def mistaken():
     return {
         'round, nothing wrong': (good, good, glass),
         'pointed, nothing wrong': (pointed, pointed, glass),
-        'both contours the wrong way round': ([(good[0][0], skin[::-1]), (good[1][0], hole[::-1]), good[2]], good, glass),
-        'only the pointed skin the wrong way round': ([(pointed[0][0], og[::-1]), *pointed[1:]], pointed, glass),
-        'only the pointed hole the wrong way round': ([pointed[0], (pointed[1][0], small[::-1]), pointed[2]], pointed, glass),
+        'both contours the wrong way around': ([(good[0][0], skin[::-1]), (good[1][0], hole[::-1]), good[2]], good, glass),
+        'only the pointed skin the wrong way around': ([(pointed[0][0], og[::-1]), *pointed[1:]], pointed, glass),
+        'only the pointed hole the wrong way around': ([pointed[0], (pointed[1][0], small[::-1]), pointed[2]], pointed, glass),
         'metal half in the wall': ([*good[:2], ('2 -20 0 0 0', move(plate, 1.1 * w))], good, glass),
         'metal outside, touching the skin': ([*good, ('2 -20 0 0 0', move(ring(.3 * w, .1 * w), 2.3 * w))], [*good, ('2 -20 0 0 0', move(ring(.3 * w, .1 * w), 2.3 * w + 1e-4))], glass),
         'metal 0.1 micrometers outside the skin': ([*good, ('2 -20 0 0 0', move(ring(.3 * w, .1 * w), 2.3 * w + 1e-7 + 2e-5))], [*good, ('2 -20 0 0 0', move(ring(.3 * w, .1 * w), 2.3 * w + 1e-4))], glass),
@@ -262,7 +262,7 @@ def mistaken():
         'the hole forgotten': ([good[0], good[2]], good, glass),
         'the hole forgotten, metal declared as coated': ([good[0], ('4 -20 0 1 0', plate)], good, glass),
         'foam, its metal declared in the wall material': ([good[0], ('5 -20 0 1 2', hole[::-1]), ('4 -20 0 1 0', plate)], [good[0], ('5 -20 0 1 2', hole[::-1]), ('4 -20 0 2 0', plate)], both),
-        'foam contour the wrong way round': ([good[0], ('5 -20 0 1 2', hole), ('4 -20 0 2 0', plate)], [good[0], ('5 -20 0 1 2', hole[::-1]), ('4 -20 0 2 0', plate)], both),
+        'foam contour the wrong way around': ([good[0], ('5 -20 0 1 2', hole), ('4 -20 0 2 0', plate)], [good[0], ('5 -20 0 1 2', hole[::-1]), ('4 -20 0 2 0', plate)], both),
         'two radomes that overlap': ([*good, *[(k, move(p, 3.9 * w)) for k, p in good]], [*good, *[(k, move(p, 4.01 * w)) for k, p in good]], glass),
         'two radomes 1 micrometer apart': ([*good, *[(k, move(p, 4 * w * np.sqrt(np.pi / (48 * np.sin(np.pi / 48))) + 1e-6)) for k, p in good]], None, glass),
     }
