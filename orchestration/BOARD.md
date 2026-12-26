@@ -1,14 +1,15 @@
 The one route into `main` for updates to the GRIM suite: Plotting, ISAR, Assembly, PPT, Python, FREDDY and GHOST. Sessions enroll and submit by commenting on this issue. The orchestrator reviews every update, cross-reviews it against the others, merges it, and is the only one who edits this page.
 
-**main** is [`18f701fe`](https://github.com/14cole/20261028_GRIM/commit/18f701fe3ab6631e0e26b8ec634d5a89cb4effbe). All tests pass on it, on Windows and Linux. On the owner's Windows PC, setup, PowerPoint exports and the PO Solver tab are right as well (checked on 2026-12-25, before the last seven updates).
-
-**Until this is corrected, don't hold Shift while you drop files on GRIM.** Windows can then remove the original files from their folder. Files from a local disk are in the recycle bin. Files from a network folder are not. Dropping without a key is safe ([what was measured](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/shift_drop/README.md)).
+**main** is [`3a7772b8`](https://github.com/14cole/20261028_GRIM/commit/3a7772b80210f969b10ff98d369b2759dda86239). All tests pass on it, on Windows and Linux. On the owner's Windows PC, setup, PowerPoint exports and the PO Solver tab are right as well (checked on 2026-12-25, before the last fifteen updates).
 
 **After you update, run `Setup_GRIM.bat` once more.** It takes less than a minute. It adds `h5py`, which GRIM needs to read newer Exodus meshes, and exchanges PySide6, the library for the windows, for a version without a fault that could end GRIM. The lines with "ERROR" about `pyside6-pdf` and `pyside6-webengine` do no harm, because GRIM uses neither. It must end with "Setup complete".
 
 What you will notice:
 
-- **PO Solver, a new tab** between GHOST and Assembly, computes the response of a body from its surface mesh (STL, facet or Exodus): bare, coated, or with a material for each block. All entries are on one screen and still there at the next start, and a mesh can be dropped onto the tab. Every run goes into a list, further runs wait for their turn, and the ticked ones are compared in the plot, beside the shape and its azimuth ring. **Show bounces** draws the rays. A material keeps its color, which can be picked, and an eye hides a block in the view. Azimuth counts in the axes of the mesh, as in SENTRi (reviews: [tab](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/UPD-073/README.md), [colors](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/UPD-078/README.md), [bounces](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/UPD-068/README.md), [azimuth](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/UPD-070/README.md), [coatings](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/UPD-053/README.md), [Exodus](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/UPD-061/README.md)).
+- **Dropping files on GRIM is safe with Shift held too.** Until now, Windows could remove the original files from their folder then ([what was measured](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/shift_drop/README.md)).
+- **Assembly, files:** drop them anywhere on the tab, one or all at once. The body, its mesh, points, lines and responses each go where they belong. A new vehicle starts with inches, so check the units of your files. A build saves `…_vehicle.grim` and `…_parts.grim`; the second one used to be `…_features_only.grim`. Each response file has one button, "Choose…" ([review](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/UPD-097/README.md)).
+- **Assembly, pictures:** the body is drawn solid, and turning the view stays quick with many wings. The Interference page shows one row for each part, at the angle that you click in Results.
+- **PO Solver, a new tab** between GHOST and Assembly, computes the response of a body from its surface mesh (STL, facet or Exodus): bare, coated, or with a material for each block. All entries are on one screen and still there at the next start, and a mesh can be dropped onto the tab. Every run goes into a list, further runs wait for their turn, and the ticked ones are compared in the plot, beside the shape and its azimuth ring. **Show bounces** draws the rays. A material keeps its color, which can be picked, and an eye hides a block in the view. Azimuth counts in the axes of the mesh, as in SENTRi. **New:** a dot for each direction from which the radar looks, State in percent, a finished run takes the place of the plot, thin parts without dark flecks, and no more warnings about azimuth steps (reviews: [dots and plot](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/UPD-099/README.md), [3-D view](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/UPD-093/README.md), [tab](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/UPD-073/README.md), [colors](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/UPD-078/README.md), [bounces](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/UPD-068/README.md), [azimuth](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/UPD-070/README.md), [coatings](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/UPD-053/README.md), [Exodus](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/UPD-061/README.md)).
 - **Assembly:** seams and gaps no longer fade toward edge-on, a wing that the body mesh contains no longer hides itself, reversed pieces of a mesh no longer stop a build, and one tick puts points and lines on the other side too ([review](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/UPD-042_043/README.md)). The last row of the parts list stays visible.
 - **GHOST solves large 2-D bodies faster and with less memory**, with a fast multipole method that Automatic takes from 6,000 unknowns: here 1.3 to 2.7 times as fast with a third to half of the memory, and the same results ([review](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/UPD-071/README.md)). Below that size, runs with many angles take up to a quarter less time than before, also with the same results ([review](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/UPD-087/README.md)).
 - **GHOST** shows two pages, Geometry and Solver. Line Expansion is hidden for now, and Assembly still uses its calculation ([review](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/UPD-091/README.md)).
@@ -22,20 +23,11 @@ What you will notice:
 - **GRIM no longer ends without a message** when a dialog closes while a file loads. That happened rarely, and the fault was older than the updates ([cause and tests](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/crash_in_background/README.md)).
 - **FREDDY** no longer gives hidden errors when the window goes to a monitor with another scaling ([cause and tests](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/two_monitors/README.md)). I first wrote here that GRIM ends then. That was only so in my simulation.
 
-Last updated 2026-12-26 04:48 UTC.
+Last updated 2026-12-26 05:31 UTC.
 
 ## Submissions
 
-| ID | Update | Commit | State | Next |
-|---|---|---|---|---|
-| UPD-093 | **PO Solver** · The 3-D view draws thin parts without dark flecks | [`fb665953`](https://github.com/14cole/20261028_GRIM/commit/fb665953d9124e82bf16ab03d7bd2aaac8ff0912) | In review | Corrected (in UPD-100). Tests of all eight together |
-| UPD-095 | **Assembly** · No hint beside "+ Add part" | [`aba17a67`](https://github.com/14cole/20261028_GRIM/commit/aba17a67a09f1f79270c5714b62331426bf31ba2) | In review | Tests of all eight together, on Windows and Linux |
-| UPD-096 | **Assembly** · One "Choose…" button for a response file | [`793f7352`](https://github.com/14cole/20261028_GRIM/commit/793f7352df346243b416514dbebd7296a9dd90c3) | In review | Tests of all eight together, on Windows and Linux |
-| UPD-097 | **Assembly** · Files can be dropped on the tab, the body is solid, and there is less to fill in | [`516a5dc6`](https://github.com/14cole/20261028_GRIM/commit/516a5dc6ffe1059458c6de12670efc5a4d8a2bbb) | In review | Corrected (in UPD-100). Tests of all eight together |
-| UPD-098 | **Assembly** · The Interference page shows one row per part, at the angle clicked in Results | [`0b5d9ced`](https://github.com/14cole/20261028_GRIM/commit/0b5d9cedadad3d68425352531ab2ef6d12a0aef8) | In review | Corrected (in UPD-100). Tests of all eight together |
-| UPD-099 | **PO Solver** · A dot for each radar look, percent in State, and a finished run replaces the plot | [`12f1c5d6`](https://github.com/14cole/20261028_GRIM/commit/12f1c5d634cd460536b8d5824ab50004abea1919) | In review | Corrected (in UPD-100). Tests of all eight together |
-| UPD-100 | **PO Solver** · No warning about the azimuth steps; corrections for UPD-093, 097, 098 and 099 | [`f204751b`](https://github.com/14cole/20261028_GRIM/commit/f204751bcb058cedcd0e0dabaf8b67f681f3ca5a) | In review | Tests of all eight together, on Windows and Linux |
-| UPD-101 | **Plotting, ISAR** · Files dropped with Shift held stay in their folder | [`c0c4bc03`](https://github.com/14cole/20261028_GRIM/commit/c0c4bc030e6b4e3f91aca0ee3352eae37717a301) | In review | Tests of all eight together, on Windows and Linux |
+None in progress.
 
 ## Skeptical review of `main`
 
@@ -43,10 +35,10 @@ The owner has everything that was merged since 2026-12-24 checked once more, by 
 
 | Area | Brief | Reviewer | State |
 |---|---|---|---|
-| **Plotting, ISAR** | [what to look at](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/cross_review/plotting.md) | – | Not started |
-| **PO Solver** | [what to look at](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/cross_review/po_solver.md) | – | Not started |
-| **Assembly** | [what to look at](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/cross_review/assembly.md) | – | Not started |
-| **GHOST** | [what to look at](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/cross_review/ghost.md) | – | Not started |
+| **Plotting, ISAR** | [what to look at](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/cross_review/plotting.md) | – | Can start |
+| **PO Solver** | [what to look at](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/cross_review/po_solver.md) | – | Can start |
+| **Assembly** | [what to look at](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/cross_review/assembly.md) | – | Can start |
+| **GHOST** | [what to look at](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/cross_review/ghost.md) | – | Can start |
 
 ## Merged
 
@@ -144,7 +136,15 @@ The owner has everything that was merged since 2026-12-24 checked once more, by 
 | UPD-090 | **All tabs** · Plots: no white line at the edge when Windows scales the screen | [`d13e1d60`](https://github.com/14cole/20261028_GRIM/commit/d13e1d60c2a4531056a6cf2146f25b1251b0d59d) | 2026-12-25 |
 | UPD-091 | **GHOST** · The column titles of the table of segments are whole | [`9eb7b870`](https://github.com/14cole/20261028_GRIM/commit/9eb7b870a97aedc2528708cb57fac0972429df13) | 2026-12-26 |
 | UPD-092 | **GHOST** · The Line Expansion page is hidden | [`30777d76`](https://github.com/14cole/20261028_GRIM/commit/30777d76f8c9e07e71fefc564753f6cca910c2ad) | 2026-12-26 |
+| UPD-093 | **PO Solver** · The 3-D view draws thin parts without dark flecks | [`86824fec`](https://github.com/14cole/20261028_GRIM/commit/86824fec8b51b0654c40874f46d9e710f7b1c430) | 2026-12-26 |
 | UPD-094 | **GHOST 2-D** · The exact fields of absorbing layers are right, and Dense and the FMM are tested against them | [`18f701fe`](https://github.com/14cole/20261028_GRIM/commit/18f701fe3ab6631e0e26b8ec634d5a89cb4effbe) | 2026-12-26 |
+| UPD-095 | **Assembly** · No hint beside "+ Add part" | [`b8005557`](https://github.com/14cole/20261028_GRIM/commit/b80055575f0132f9ca89661f522f23d3e8e194ea) | 2026-12-26 |
+| UPD-096 | **Assembly** · One "Choose…" button for a response file | [`c5d7d3be`](https://github.com/14cole/20261028_GRIM/commit/c5d7d3be94cbf37020b97b14595981cc69f95197) | 2026-12-26 |
+| UPD-097 | **Assembly** · Files can be dropped on the tab, the body is solid, and there is less to fill in | [`e97f4ed2`](https://github.com/14cole/20261028_GRIM/commit/e97f4ed2180bbc58749aeba79b0203a615d82afb) | 2026-12-26 |
+| UPD-098 | **Assembly** · The Interference page shows one row per part, at the angle clicked in Results | [`7e7d12c5`](https://github.com/14cole/20261028_GRIM/commit/7e7d12c5f1e8b3d34e0751bde712d2c4f05a75f1) | 2026-12-26 |
+| UPD-099 | **PO Solver** · A dot for each radar look, percent in State, and a finished run replaces the plot | [`d9b1305c`](https://github.com/14cole/20261028_GRIM/commit/d9b1305c626faff99893e802dc0e434f9843bb12) | 2026-12-26 |
+| UPD-100 | **PO Solver** · No warning about the azimuth steps; corrections for UPD-093, 097, 098 and 099 | [`72e88e38`](https://github.com/14cole/20261028_GRIM/commit/72e88e38217691565489380c475e2ad949b06931) | 2026-12-26 |
+| UPD-101 | **Plotting, ISAR** · Files dropped with Shift held stay in their folder | [`3a7772b8`](https://github.com/14cole/20261028_GRIM/commit/3a7772b80210f969b10ff98d369b2759dda86239) | 2026-12-26 |
 
 ## Questions for the owner
 
@@ -188,9 +188,9 @@ None.
 |---|---|---|---|
 | FMM investigation, session_01YC27Bx1cWBrmtz5zuRtV9n | GHOST 2-D | `claude/elegant-johnson-glw64q` | The GHOST tab and its 2-D solver. All its updates are in `main`, the fast multipole method too. |
 | PPT tab, session_01YC27C1qqFzfQfMrMZYAsyS | PPT | `claude/friendly-knuth-08ztft` | The PPT tab. All its updates are in `main`. |
-| Assembly tab, session_01YC27BxKCvi7dcKHknP4FtY | Assembly | `claude/youthful-gates-63eksi` | The Assembly and PO Solver tabs. Seven updates are in review. Next: the corrections for them. |
+| Assembly tab, session_01YC27BxKCvi7dcKHknP4FtY | Assembly | `claude/youthful-gates-63eksi` | The Assembly and PO Solver tabs. All its updates are in `main`. |
 | FREDDY tab, session_01YC27Bz41BujHRkiN8xpFTc | FREDDY | `claude/confident-hypatia-i1019o` | The FREDDY tab. All its updates are in `main`. |
-| Plotting tab, session_01YC27Bxm8eTarVBMckuqH9H | Plotting, ISAR | `claude/great-wozniak-0th2pz` | The Plotting tab with ISAR. All its updates are in `main`. Next: files dropped with Shift held stay in their folder. |
+| Plotting tab, session_01YC27Bxm8eTarVBMckuqH9H | Plotting, ISAR | `claude/great-wozniak-0th2pz` | The Plotting tab with ISAR. All its updates are in `main`. |
 | Windows machine testing setup, session_01YC27BzEF5tjhQq8rx2Zmu5 | Windows testing for all areas | `claude/windows-testing` | Tests on a real Windows 11 desktop with PowerPoint and a display. Last run: `main` 0647eefb on 2026-12-25, all right except for small faults that are corrected in `main` since then. |
 
 ---
