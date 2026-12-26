@@ -17,7 +17,7 @@ BAND, ANGLES, POLS = [float(f) for f in np.linspace(2, 18, 33)], (0., 35., 60., 
 def fields(f_ghz, theta, pol, stack, backing='pec'):
     """Reflected and transmitted tangential E, solving every interface condition at once.
 
-    The stack lists (ohms,) sheets and (eps, mu, metres) slabs from the incident
+    The stack lists (ohms,) sheets and (eps, mu, meters) slabs from the incident
     side, for exp(+jwt). Unknowns are the reflected wave, two waves in each slab
     and the transmitted wave (over PEC, the wall current), so nothing is cascaded.
     """
@@ -864,13 +864,13 @@ def sheet_answer(ohms, span):
 
 
 def curves(figure):
-    """Labelled curves of a figure as {label: [x, y]}."""
+    """Labeled curves of a figure as {label: [x, y]}."""
     return {line.get_label(): np.array(line.get_data(), float) for ax in figure.axes for line in ax.lines
             if not line.get_label().startswith('_')}
 
 
-def colour_map(ax):
-    """Cell centres and values of the map in one set of axes."""
+def color_map(ax):
+    """Cell centers and values of the map in one set of axes."""
     mesh = next(c for c in ax.collections if hasattr(c, 'get_coordinates'))
     corner = mesh.get_coordinates()
     x, y = corner[0, :, 0], corner[:, 0, 1]
@@ -1021,7 +1021,7 @@ with p.step('batch page'):
     panel = gui.analysis_panels['IBC Batch']
     truth = np.array([db(fields(F, 0., 'te', skin(F, last=t))[0]) for t in (.11, .12, .13)])
     panel.view.setCurrentText('Heatmap')
-    x, y, image = colour_map(panel.figure.axes[0])
+    x, y, image = color_map(panel.figure.axes[0])
     near = abs(y[:, None] - F).argmin(0)
     p.value('batch page: map', image[near])
     close('batch page: map', image[near], truth.T)
@@ -1076,7 +1076,7 @@ with p.step('off-angle page'):
         panel.view.setCurrentText('Heatmap')
         for bound, truth in enumerate((db(pec[pol]), every.max(0), every.min(0), every.max(0) - every.min(0))):
             panel.bound.setCurrentIndex(bound)
-            x, y, image = colour_map(panel.figure.axes[0])
+            x, y, image = color_map(panel.figure.axes[0])
             shown = panel.bound.currentText()
             p.text(f'off-angle page, {pol}: map of {shown}', wording(panel.figure))
             close(f'off-angle page, {pol}: map of {shown}', image, truth)
@@ -1112,7 +1112,7 @@ with p.step('off-angle page'):
                   [passing(inside, np.interp(inside, WIDE, row), -15)[column] for row in levels.T], 5e-3)
         p.text(f'off-angle page, {view}: axes', wording(panel.figure))
     panel.view.setCurrentText('TE/TM comparison')
-    maps = [colour_map(ax)[2] for ax in panel.figure.axes[:2]]
+    maps = [color_map(ax)[2] for ax in panel.figure.axes[:2]]
     close('off-angle page: TE and TM side by side', maps, [db(pec['te']), db(pec['tm'])])
     p.text('off-angle page: TE and TM side by side', wording(panel.figure))
     p.files.append(p.work / 'comparison.csv')
@@ -1172,7 +1172,7 @@ with p.step('thickness page'):
     study.detail_angle.setCurrentIndex(1)
     panel = study.detail_panel
     panel.view.setCurrentText('Heatmap')
-    x, y, image = colour_map(panel.figure.axes[0])
+    x, y, image = color_map(panel.figure.axes[0])
     p.value('thickness page: last layer at 40 deg, TE', image)
     close('thickness page: last layer at 40 deg, TE', image, truth[1][:, 0, 1].T)
     close('thickness page: map axes', [*x, *y], [*LAST, *F])
@@ -1222,7 +1222,7 @@ with p.step('inverse design page'):
         elif view == 2:
             close('inverse page: history', ax.collections[0].get_offsets()[:, 1], gaps)
         elif view == 3:
-            x, y, image = colour_map(ax)
+            x, y, image = color_map(ax)
             close('inverse page: angle map of the best design', image, every[best[0]].max((0, 1)).T)
             close('inverse page: angle map axes', [*x, *y], [*SEARCH_A, *band])
         else:
@@ -1327,7 +1327,7 @@ with p.step('recipe for a target absorption'):
     gui.mix_refine_var.set(False)
     press(gui.mix_run_btn)
     share = gui.mix_candidates[0].fractions[1]
-    x, y, image = colour_map(gui.ax_heatmap)
+    x, y, image = color_map(gui.ax_heatmap)
     slab = [(mixed('bruggeman', low, lossy, share), 1, .12 * INCH)]
     truth = np.array([100 * (1 - abs(fields(MIX_F, a, 'tm', slab)[0])**2) for a in (0., 20., 40.)]).T
     p.value('mix page, absorption: best share', share)

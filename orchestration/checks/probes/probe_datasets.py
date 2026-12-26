@@ -712,7 +712,7 @@ with p.step('moving and relabeling axes'):
     # A raw 2-D solver field carries its frequency in its level; a corrected label must not change the width.
     raw = load_dataset(FILES['raw sigma_2d'])
     near('one frequency edited on a raw 2-D solver field', raw.edit_axis_value('frequency', 0, 2.5).power, raw.power)
-    refused('an azimuth edited onto its neighbour', lambda: grid.edit_axis_value('azimuth', 2, 0.))
+    refused('an azimuth edited onto its neighbor', lambda: grid.edit_axis_value('azimuth', 2, 0.))
     refused('angles rounded onto each other', lambda: grid.round_azimuths(-2))
 
 with p.step('wrapping azimuth'):
@@ -776,7 +776,7 @@ with p.step('cropping, aligning and regridding'):
     refused('exact alignment of different looks', lambda: grid.align_to(other))
     refused('alignment beyond the measured looks', lambda: grid.align_to(dataset(az + 1, EL, f), mode='interp'))
 
-    # Interpolation is linear in I and Q, a missing look only blanks its neighbours, a wide gap can be left open.
+    # Interpolation is linear in I and Q, a missing look only blanks its neighbors, a wide gap can be left open.
     holed = field.copy()
     holed[2] = np.nan
     fine = np.arange(-30., 31., 5.)
@@ -1086,7 +1086,7 @@ with p.step('time gate'):
     record('time gate around the near echo', kept)
     inner = slice(10, -10)                                              # the band edges ripple
     near('time gate keeps the near echo', kept.rcs[:, :, inner], echoes[0][:, :, inner], .03)
-    near('a lone echo at the gate centre is untouched', ops.time_gate(
+    near('a lone echo at the gate center is untouched', ops.time_gate(
         dataset(look, [0.], f, ['VV'], field=echoes[0]), **span).rcs, echoes[0], 1e-9)
     removed = ops.time_gate(both, mode='remove', **span)
     plain = ops.time_gate(both, compensate=False, taper=.5, **span)

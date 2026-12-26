@@ -77,7 +77,7 @@ def cylinder(f_ghz, pol, core, layers=(), turn=(0.,), modes=30):
 
 
 def moved(f_ghz, centre, inc, obs):
-    """Phase of an amplitude whose body sits at `centre` instead of the origin."""
+    """Phase of an amplitude whose body sits at `center` instead of the origin."""
     k = 2 * np.pi * f_ghz * 1e9 / C0
     a, b = np.radians(np.asarray(inc, float)), np.radians(np.asarray(obs, float))
     return np.exp(1j * k * (centre[0] * (np.cos(a) + np.cos(b)) + centre[1] * (np.sin(a) + np.sin(b))))
@@ -97,7 +97,7 @@ def worst(got, want):
 
 # --- geometry files ---------------------------------------------------------
 def outline(points):
-    """The .geo lines of a closed polygon, clockwise so that normals point outwards."""
+    """The .geo lines of a closed polygon, clockwise so that normals point outward."""
     q = np.asarray(points, float)
     turn = np.sum(q[:, 0] * np.roll(q[:, 1], -1) - np.roll(q[:, 0], -1) * q[:, 1])
     q = q[::-1] if turn > 0 else q
@@ -157,7 +157,7 @@ def saved_amplitudes(grid, f_ghz):
 
 IMPEDANCES = ['1 constant 120 -40 0 0', '2 constant 60 -20 0 0', '3 constant 150 -90 0 0', '4 thin_dielectric 0.001 3']
 DIELECTRICS = ['1 3.0 -0.2 1.2 -0.1', '2 2.0 -0.02 1.0 0.0', '3 3.0 -0.05 1.0 0']
-R, SIDES, CENTRE = .05, 48, (.03, -.05)     # metres; off centre so that phase and angle conventions show
+R, SIDES, CENTER = .05, 48, (.03, -.05)     # meters; off center so that phase and angle conventions show
 SHELL = (R, 3 - .2j, 1.2 - .1j)
 ROUND = {   # name: segments as (name, properties, radius), then the arguments of cylinder()
     'type 1 sheet': ([('card 1', '1 0 3 0 0', R)], (R, 1, 1), [('sheet', 150 - 90j)]),
@@ -173,9 +173,9 @@ ROUND = {   # name: segments as (name, properties, radius), then the arguments o
 with p.step('cylinders against the exact series'):
     angles = [0., 33., 201.]
     for name, (parts, core, layers) in ROUND.items():
-        path = write_geo(name, [(label, props, ring(radius, SIDES, CENTRE)) for label, props, radius in parts],
+        path = write_geo(name, [(label, props, ring(radius, SIDES, CENTER)) for label, props, radius in parts],
                          IMPEDANCES, DIELECTRICS)
-        truth = np.array([cylinder(1., pol, core, layers) for pol in POLS]) * moved(1., CENTRE, angles, angles)
+        truth = np.array([cylinder(1., pol, core, layers) for pol in POLS]) * moved(1., CENTER, angles, angles)
         runs = [('dense', 1), ('compressed', 3)]
         if name == 'type 4 on impedance':       # every backend with every order for the richest one
             runs = [(backend, order) for backend in ('dense', 'compressed') for order in (1, 2, 3)]
@@ -400,7 +400,7 @@ with p.step('geometry editor: open and inspect'):
     heads = heads / np.hypot(*heads.T)[:, None]     # the drawn length follows the zoom
     p.value('normal arrows', np.hstack((tails, heads)))
     outward = np.sum(heads * tails, axis=1)
-    p.check('normals of clockwise bodies point outwards', len(heads) == 8 and np.all(outward > .02), outward)
+    p.check('normals of clockwise bodies point outward', len(heads) == 8 and np.all(outward > .02), outward)
     editor.chk_fill_materials.setChecked(True)
     p.text('filled materials', editor.lbl_status.text())
     areas = {region.medium[1]: region.area for region in editor._current_region_report().regions if not region.unbounded}
@@ -435,7 +435,7 @@ with p.step('geometry editor: edit and save'):
     p.value('mesh density 24 per wavelength after refining', float(editor.table.item(0, 2).text()))
     editor.chk_show_impedance.setChecked(True)
     lines = [artist for artist in editor.impedance_artists if hasattr(artist, 'get_color') and hasattr(artist, 'get_xdata')]
-    p.value('colour of a 78 ohm segment', np.unique([line.get_color() for line in lines], axis=0))
+    p.value('color of a 78 ohm segment', np.unique([line.get_color() for line in lines], axis=0))
     editor.chk_show_impedance.setChecked(False)
     titles = [ghost.tabText(ghost.indexOf(editor))]
     edited = MODELS / 'saved' / 'painted.geo'
@@ -455,11 +455,11 @@ with p.step('geometry editor: edit and save'):
     p.check('reversing twice restores the outline', np.array_equal(drawn(), before))
 
     # A material file must travel with the geometry, and every field must survive the round trip.
-    def three_quarter_millimetre(dialog):
+    def three_quarter_millimeter(dialog):
         dialog.findChild(QtWidgets.QDoubleSpinBox).setValue(.00075)
         return 1
 
-    p.on_dialog['QDialog'] = three_quarter_millimetre
+    p.on_dialog['QDialog'] = three_quarter_millimeter
     tables = editor.table, editor.table_ibc, editor.table_diel
     open_geometry(MODELS / 'type1_csv_thin_dielectric.geo')
     editor.action_thin_layer_add.trigger()
@@ -509,7 +509,7 @@ def solver_texts(case):
         f'{axes.get_title()} | {axes.get_xlabel()} | {axes.get_ylabel()}', ' | '.join(curves())]))
 
 
-ROD = (2 * INCH, 0), (1.2 * INCH, -2 * INCH)     # metal cylinder: core for cylinder(), centre
+ROD = (2 * INCH, 0), (1.2 * INCH, -2 * INCH)     # metal cylinder: core for cylinder(), center
 with p.step('solver page: monostatic sweep in inches'):
     ghost.setCurrentWidget(runner)
     rod = write_geo('rod', [('skin 2', '2 0 0 0 0', ring(2., SIDES, (1.2, -2.)))])
@@ -564,7 +564,7 @@ with p.step('solver page: bistatic sweep of the edited geometry'):
         truth = np.array([cylinder(1., pol, core, [SHELL], receivers - source) for pol in POLS])
         p.value(f'bistatic field, incidence {source:g}', field)
         p.check(f'bistatic field is exact, incidence {source:g}', np.array_equal(grid.azimuths, receivers)
-                and worst(field, truth * moved(1., CENTRE, source, receivers)) < 2e-3)
+                and worst(field, truth * moved(1., CENTER, source, receivers)) < 2e-3)
         for pol, exact in zip(POLS, truth):
             shown = curves()[f'1 GHz, {pol}, incidence {source:g}deg']
             p.check(f'bistatic curve is exact, incidence {source:g} {pol}', np.abs(shown[1] - dbke(exact)).max() < .02)
@@ -748,7 +748,7 @@ with p.step('forecast of a larger run'):
 
 
 # --- Line Expansion ---------------------------------------------------------
-SPAR, SPAR_AT = .05, (.02, .03)                         # metres: radius of the round section, where it is drawn
+SPAR, SPAR_AT = .05, (.02, .03)                         # meters: radius of the round section, where it is drawn
 LEVEL = (-.3, .4, .1), (.3, .4, .1), (0, 0, 1)          # start, end and normal of a wire
 SLANTED = (.1, -.2, 0.), (.45, .1, .2), (0, .2, 1)
 
@@ -842,7 +842,7 @@ with p.step('line expansion: oblique correction and corner'):
     truth = wire(2., *LEVEL, [0., 10., 20.], [0., 45.], oblique=True)
     p.check('obliquely lit wire follows the closed form', worst(alone[:2], truth[:2]) < 1e-2, worst(alone[:2], truth[:2]))
     expander.add_corner_button.click()
-    width, length = .3, .8      # a floor and a wall that open to the nose and upwards
+    width, length = .3, .8      # a floor and a wall that open to the nose and upward
     set_row(expander.corner_table, 0, 0, (-length / 2, 0, 0, length / 2, 0, 0, 0, 0, 1, 0, 1, 0, width))
     cornered, _ = expand('oblique with a corner')
     corner = (cornered - alone)[:2, 0, 1]       # seen along its bisector

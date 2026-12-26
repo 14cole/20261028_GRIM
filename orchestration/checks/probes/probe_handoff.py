@@ -27,7 +27,7 @@ from ibc.compute import ConstantMaterial, LoadedLayer
 C0, ETA0, INCH = 299792458., 376.730313668, .0254
 TONES = np.linspace(8., 11., 13)                    # GHz
 EPS, MU, THICK = 3 - .3j, 1.4 - .2j, .05 * INCH     # the coating
-RADIUS, AXIS = .02, (.06, -.04)                     # the rod in its own 2-D drawing, off centre, metres
+RADIUS, AXIS = .02, (.06, -.04)                     # the rod in its own 2-D drawing, off center, meters
 MIDDLE, TILT = 40., np.array([30.])                  # the looks at the vehicle, deg
 SECTOR = MIDDLE + np.arange(-15., 16., 1.5)
 POLS = ['VV', 'HH', 'VH']
@@ -49,7 +49,7 @@ def coating(ghz):
 
 
 def rod(ghz, ohms):
-    """Exact 2-D amplitudes B (TM, TE) of a centred round rod with a surface impedance, sigma = |B|^2 / 4k."""
+    """Exact 2-D amplitudes B (TM, TE) of a centered round rod with a surface impedance, sigma = |B|^2 / 4k."""
     n, x = np.arange(40), wavenumber(ghz) * RADIUS
     slope = lambda f: (f(n - 1, x) - f(n + 1, x)) / 2
     answer = []
@@ -259,7 +259,7 @@ with p.step('Plotting shows the coated rod'):
     p.value('rod cut: levels', drawn)
     p.text('rod cut: labels', f'{axes.get_xlabel()} | {axes.get_ylabel()}')
     sigma = np.abs(EXACT[:, 0]) ** 2 / (4 * wavenumber(TONES))
-    # The file keeps a width in metres. dBke is that width times k.
+    # The file keeps a width in meters. dBke is that width times k.
     level = sigma[AT] * (wavenumber(10.) if 'ke' in axes.get_ylabel().lower() else 1)
     p.check('rod cut: the level is the exact width', np.abs(drawn - db(level)).max() < .06,
             f'largest error {np.abs(drawn - db(level)).max():.3f} dB')
@@ -269,7 +269,7 @@ UNIT_M = {'in': INCH, 'ft': .3048, 'm': 1., 'cm': .01, 'mm': .001}
 
 
 def pixels(figure):
-    """Pixel centres in metres, levels and axis labels of the image on screen."""
+    """Pixel centers in meters, levels and axis labels of the image on screen."""
     axes = next(ax for ax in figure.axes if ax.images or any(isinstance(a, QuadMesh) for a in ax.collections))
     scale = UNIT_M[axes.get_xlabel().rsplit('(', 1)[1].rstrip(')')]
     if axes.images:

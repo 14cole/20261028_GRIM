@@ -43,7 +43,7 @@ def wording(grid):
 
 
 def drawn(figure):
-    """Every image and curve of a figure in drawing order with its colours, without the colour bars."""
+    """Every image and curve of a figure in drawing order with its colors, without the color bars."""
     from matplotlib.colors import to_rgb
     meshes = {ax: [*ax.images, *(c for c in ax.collections if hasattr(c, 'get_coordinates'))]
               for ax in figure.axes}
@@ -62,8 +62,8 @@ def drawn(figure):
                 x, y = np.linspace(left, right, values.shape[1] + 1), np.linspace(low, high, values.shape[0] + 1)
             arrays[f'image {images}'] = np.ma.filled(np.ma.asarray(values, float), np.nan)
             arrays[f'image {images} x'], arrays[f'image {images} y'] = np.asarray(x, float), np.asarray(y, float)
-            arrays[f'image {images} colour limits'] = np.array(mesh.get_clim(), float)
-            arrays[f'image {images} colours'] = np.array(mesh.get_cmap()([0., .25, .5, .75, 1.]))
+            arrays[f'image {images} color limits'] = np.array(mesh.get_clim(), float)
+            arrays[f'image {images} colors'] = np.array(mesh.get_cmap()([0., .25, .5, .75, 1.]))
             images += 1
         for line in ax.get_lines():
             kind = f'cursor {cursors}' if meshes[ax] else f'curve {curves}'
@@ -71,7 +71,7 @@ def drawn(figure):
             arrays[f'{kind} x'] = np.asarray(line.get_xdata(), float)
             arrays[f'{kind} y'] = np.asarray(line.get_ydata(), float)
             if line.get_label() != '_CDF threshold':    # follows the theme of the window
-                arrays[f'{kind} colour'] = np.array(to_rgb(line.get_color()))
+                arrays[f'{kind} color'] = np.array(to_rgb(line.get_color()))
     return arrays
 
 
@@ -122,7 +122,7 @@ def grid(az, el, f, values, pols=('VV', 'HH')):
 
 
 def point(where, az, el, f_ghz):
-    """Exact field of one unit scatterer at a position in metres, shaped (az, el, f)."""
+    """Exact field of one unit scatterer at a position in meters, shaped (az, el, f)."""
     a, e = np.meshgrid(np.radians(az), np.radians(el), indexing='ij')
     path = np.cos(e) * np.cos(a) * where[0] + np.cos(e) * np.sin(a) * where[1] + np.sin(e) * where[2]
     return np.exp(4j * np.pi * path[..., None] * np.asarray(f_ghz) * 1e9 / C)
@@ -152,7 +152,7 @@ TAIL, TURN, HALF, FINE = np.arange(20, 51., 2), np.arange(0, 361., 10), np.arang
 SWEEP_AZ, SWEEP_F = np.arange(-8, 8.1, .5), np.linspace(8, 12, 41)
 TILT, SPIN, LOW_F = np.array([-10., 0., 10.]), np.arange(-180, 180., 5), np.array([1., 1.5])
 WIDE_AZ, WIDE_F, VHF = np.arange(-60, 61.), np.linspace(8, 12, 21), np.array([150., 300., 450.])
-CAL_RANGE = .3                                      # metres the calibration target sits beyond the reference plane
+CAL_RANGE = .3                                      # meters the calibration target sits beyond the reference plane
 RAW = "Ümit's run #1"                               # a file name that a script has to quote and encode
 
 
@@ -610,7 +610,7 @@ with p.step('levels and phase'):
     rest = bench.operate('gated away', 'btn_time_gate', 'two points', dialog={'TimeGateDialog': fill(
         **gate, combo_mode='remove')})
     near = .5 * point((-.45, 0, 0), SWEEP_AZ, EL[:1], SWEEP_F)[..., None]
-    p.value('dataset/gated/level error in the band centre dB',
+    p.value('dataset/gated/level error in the band center dB',
             20 * np.log10(np.abs(np.sqrt(kept.rcs_power) * np.exp(1j * kept.rcs_phase) - near)[:, :, 10:31].max() / .5))
     whole = sum(np.sqrt(part.rcs_power) * np.exp(1j * part.rcs_phase) for part in (kept, rest))
     agree('gate: kept and removed parts add up to the original', whole,
@@ -710,7 +710,7 @@ with p.step('radar images'):
               chk_isar_flip_x=True, combo_colormap='viridis', chk_colorbar_shared=False, spin_plot_zmin=-50, spin_plot_zmax=0)
     shown = bench.draw('two radar images', 'isar_image', 'wide sweep', 'quieter sweep', page='isar',
                        choose=dict(pol='VV', az=np.arange(-10, 11.), el=0, f=WIDE_F))
-    for index, level in enumerate((0, -6)):         # cross range is flipped and in metres now
+    for index, level in enumerate((0, -6)):         # cross range is flipped and in meters now
         is_at(f'peak of radar image {index}', peak(shown, (.15, -.1), .08, f'image {index}'), (.15, -.1), level, .5, .005)
 
 with p.step('what is not recorded'):
@@ -1031,7 +1031,7 @@ with p.step('figures without a window'):
                              'axes': ['frequency', 'azimuth'], 'horizontal_cuts': True, 'cut_position': [9.3, 11]})
     agree('figure: linear waterfall of the second dataset in HH', shown['image 3'], powers[1][:, 0, :, 1])
     agree('figure: its cut at the nearest azimuth', shown['curve 3 y'], powers[1][20, 0, :, 1])
-    p.value('figure/frequency against azimuth/colour limits', [mesh.get_clim() for ax in made.axes for mesh in ax.collections if mesh.colorbar])
+    p.value('figure/frequency against azimuth/color limits', [mesh.get_clim() for ax in made.axes for mesh in ax.collections if mesh.colorbar])
     _, shown = figure('swapped difference', pair, mode='delta_map', delta_options={'x_axis': 'frequency', 'y_axis': 'azimuth', 'limit': 6})
     agree('figure: delta map over swapped axes', shown['image 0'], decibels(wing[:, 0, :, 0] / body[:, 0, :, 0]))
     made, _ = figure('band CDF', pair, mode='cdf', cdf_options={'grouping': 'band', 'band_count': 2, 'threshold_enabled': True, 'threshold': 0.})
@@ -1044,7 +1044,7 @@ with p.step('figures without a window'):
             ('missing polarization', pair, {'polarization': 'HV'}), ('no polarization', pair, {'polarization': []}),
             ('unknown reference', pair, {'reference_index': 2}),
             ('delta map in phase', pair, dict(swept, mode='delta_map', phase=True)),
-            ('delta map option', pair, dict(swept, mode='delta_map', delta_options={'colour': 1})),
+            ('delta map option', pair, dict(swept, mode='delta_map', delta_options={'color': 1})),
             ('delta map of one', pair[:1], dict(swept, mode='delta_map')),
             ('CDF of phase', pair, dict(swept, mode='cdf', phase=True)),
             ('waterfall axes', pair, dict(two_axes, heatmap_options={'axes': ['azimuth', 'azimuth']})),
@@ -1052,7 +1052,7 @@ with p.step('figures without a window'):
             ('waterfall cut', pair, dict(two_axes, heatmap_options={'cut_position': [1]})),
             ('sweep percentile', pair, dict(swept, mode='frequency', sweep_options={'mode': 'percentile', 'percentile': 120})),
             ('two radar images', pair, dict(swept, mode='isar_image')),
-            ('colour limits', pair[:1], dict(swept, mode='isar_image', color_limits=(1, 0))))})
+            ('color limits', pair[:1], dict(swept, mode='isar_image', color_limits=(1, 0))))})
     # Every plot of the suite, called without a polarization: a supported one stops there, the others say that no script can draw them.
     messages('figure mode', {f'{mode} ({PLOT_MODES[mode].label})': refusal(
         plot_datasets, pair[:1], mode=mode, azimuths=AZ, elevations=EL, frequencies=F, polarization=[]) for mode in sorted(PLOT_MODES)})

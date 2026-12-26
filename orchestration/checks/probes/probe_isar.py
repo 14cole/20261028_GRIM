@@ -440,7 +440,7 @@ with p.step('mask cuts'):
     p.text('radar cut from a composite', outcome(lambda: masking.finish_cut(image, CUT, include=True, name='cut')))
 
 with p.step('reusable masks'):
-    # A mask drawn at azimuth 0 in metres, used on images in inches of the same body seen from 30 degrees.
+    # A mask drawn at azimuth 0 in meters, used on images in inches of the same body seen from 30 degrees.
     band, = form(scene, reconstruction='accurate')
     drawn = masking.image_from_band(band, recipe(scene, CUT_F))
     file = p.work / 'corner.csv'
@@ -585,7 +585,7 @@ def enter(check, *pairs):
 
 
 def canvas_images():
-    """What the canvas holds: x, y in metres and levels[x, y] of each image."""
+    """What the canvas holds: x, y in meters and levels[x, y] of each image."""
     metre = {'m': 1, 'in': .0254, 'ft': .3048}
     images = []
     for mesh in window._isar_meshes:
@@ -648,7 +648,7 @@ with p.step('window: settings'):
     more = window.isar_advanced
     changes = {    # name: what the user does, the same choices in a script, where the targets then are
         'accurate': (lambda: choose(window.combo_isar_recon, 'Accurate'), {'reconstruction': 'accurate'}, (1, 1)),
-        'recommended, Blackman, in metres': (
+        'recommended, Blackman, in meters': (
             lambda: (choose(window.combo_isar_recon, 'Recommended'), choose(window.combo_isar_window, 'Blackman'),
                      choose(window.combo_isar_units, 'm')),
             {'reconstruction': 'auto', 'window': 'Blackman', 'length_unit': 'm'}, (1, 1)),

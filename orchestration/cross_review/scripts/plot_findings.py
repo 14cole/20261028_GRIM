@@ -82,7 +82,7 @@ def f8():
 def f9():
     g = grid(np.arange(100.), 0, 10, ['VV'], np.arange(1., 101)); wrong = []
     for p in range(1, 100):
-        r = float(np.asarray(g.statistics_dataset(f'p{p}', axes=('azimuth',)).rcs_power).ravel()[0]); wrong += [(p, r, p*p)] if abs(r - p*p) > 1e-6*p*p else []
+        r = float(np.asarray(g.statistics_dataset(f'p{p}', axes=('azimuth',)).rcs_power).ravel()[0]); wrong += [(p, r, p)] if abs(r - p) > 1e-6*p else []   # real samples are taken as power
     print('of 99 whole percentiles of 100 samples wrong:', wrong)
     from GRIM_Backend.datasets.reduction_workspace import rank_in_place
     n_wrong = {n: [p for p in range(1, 100) if rank_in_place(np.arange(1., n+1), 'percentile', p) != -(-p*n//100)] for n in (20, 25, 50, 100, 200, 360, 361, 720, 1000, 3600)}; print('rank_in_place, by number of samples:', {k: v for k, v in n_wrong.items()})

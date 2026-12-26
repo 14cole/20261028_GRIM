@@ -1,0 +1,17 @@
+diff --git a/GRIM_Backend/plotting/modes/isar_render.py b/GRIM_Backend/plotting/modes/isar_render.py
+index aa6099bb..8e1fbbf2 100644
+--- a/GRIM_Backend/plotting/modes/isar_render.py
++++ b/GRIM_Backend/plotting/modes/isar_render.py
+@@ -231,8 +231,10 @@ def _prepare(self, dataset, selection, reference, options, *, composite=False) -
+             numbers = np.sort(computation._angle_values_to_degrees(
+                 dataset, "azimuth", common.numbered_axis(reference, dataset, "azimuth")[az_indices]))
+             turned = np.any(np.abs(numbers - np.sort(azimuth_degrees[az_indices])) > 1.0)
+-            if turned and 360.0 - np.ptp(numbers) > 1.5 * np.median(np.diff(numbers)):
+-                az_center_deg = float(np.mean(numbers))
++            gaps = np.diff(numbers, append=numbers[0] + 360.0)
++            split = np.argmax(gaps) < len(gaps) - 1  # the sector passes the seam of the active dataset
++            if (turned or split) and gaps.max() > 1.5 * np.median(gaps):
++                az_center_deg = (az_min + az_max) / 2.0
+         try:
+             az_target_deg = computation._bounded_uniform_azimuth_grid(
+                 az_min,

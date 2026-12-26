@@ -1,0 +1,16 @@
+diff --git a/GRIM_Backend/datasets/combine.py b/GRIM_Backend/datasets/combine.py
+index 3e26d8a4..15b4c0d0 100644
+--- a/GRIM_Backend/datasets/combine.py
++++ b/GRIM_Backend/datasets/combine.py
+@@ -289,6 +289,11 @@ class GridCombineMixin:
+                     if not value
+                 ]
+ 
++        # A GHOST 2-D file declares its body axes by its field domain.
++        domains = {grid._declared_scalar_metadata("complex_field_domain") for grid in grids}
++        if len(domains) == 1 and all(domains):
++            preserved_conventions["complex_field_domain"] = domains.pop()
++
+         def scalar_convention_extra():
+             return dict(preserved_conventions)
+ 

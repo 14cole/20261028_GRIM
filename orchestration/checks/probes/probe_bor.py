@@ -29,7 +29,7 @@ ASPECTS = [0., 35., 90., 140., 180.]
 
 # --- independent truth ------------------------------------------------------
 def sphere(f_ghz, core, layers=()):
-    """Exact backscattered field F, sigma = 4 pi |F|^2, exp(+jwt), phase centre in the middle of the sphere.
+    """Exact backscattered field F, sigma = 4 pi |F|^2, exp(+jwt), phase center in the middle of the sphere.
 
     core is (radius,) for metal or (radius, eps, mu), and each layer around it (outer radius, eps, mu).
     For every order and both wave types, w and w' / eps (or w' / mu) are continuous across each interface.
@@ -73,7 +73,7 @@ def worst(got, truth):
 
 # --- geometry ----------------------------------------------------------------
 def profile(radius, along=0., pieces=22):
-    """Half circle from the +z end of the axis to the -z end, as x (radius) and y (axis) in metres."""
+    """Half circle from the +z end of the axis to the -z end, as x (radius) and y (axis) in meters."""
     t = np.linspace(0, np.pi, pieces + 1)
     radius = radius * (1 + (np.pi / pieces / 2)**2 / 3)     # straight pieces with the circle's mean radius
     x, y = radius * np.sin(t), radius * np.cos(t) + along

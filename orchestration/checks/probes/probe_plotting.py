@@ -16,7 +16,7 @@ import numpy as np
 
 p = Probe('plotting')
 
-C = .299792458                                      # metres times GHz
+C = .299792458                                      # meters times GHz
 AZ, EL, F = np.arange(0., 361., 4.), np.array([-5., 0., 10.]), np.linspace(8., 12., 81)
 POLS = ['VV', 'HH', 'HV', 'VH']
 AZ5, F9 = np.arange(0., 360., 5.), np.linspace(8., 12., 9)
@@ -37,7 +37,7 @@ HOLES[20, 0, 4, 0] = 0                              # an exact null at 100 deg, 
 POINT_PATH = .3 * np.cos(np.radians(POINT_AZ)) - .2 * np.sin(np.radians(POINT_AZ))
 POINT = (.5 * np.exp(4j * np.pi * POINT_F / C * POINT_PATH[:, None]))[:, None, :, None]
 FINE = point_targets(FINE_AZ, [0.], FINE_F, ['VV'])  # 115,560 samples
-WIDTH = point_targets(AZ5, [0.], F9, ['VV'])        # read as a 2-D scattering width in metres
+WIDTH = point_targets(AZ5, [0.], F9, ['VV'])        # read as a 2-D scattering width in meters
 WAVENUMBER = 2 * np.pi * F9 / C                     # dBke is 10 log10(k times the width)
 VV, HH = 0, 1
 F10, EL0 = 40, 1                                    # rows of 10 GHz and of 0 deg elevation
@@ -692,7 +692,7 @@ with p.step('sector statistics'):
 
 # --- down range -----------------------------------------------------------------------------------
 def profile(field, f_ghz, ranges):
-    """Hann-weighted range profile in power, summed directly at each range (metres)."""
+    """Hann-weighted range profile in power, summed directly at each range (meters)."""
     taper = .5 - .5 * np.cos(2 * np.pi * np.arange(f_ghz.size) / (f_ghz.size - 1))
     steer = np.exp(4j * np.pi / C * np.outer(ranges, f_ghz))
     return power(steer @ (taper * field).T / taper.sum())
@@ -717,7 +717,7 @@ with p.step('range-frequency map'):
     record('range profile of the full band', thin=2)
     cells, shown = image()
     ranges = middle(shown.get_coordinates()[:, 0, 1])
-    agree('full-band profile, in metres', cells[:, 0], db(profile(TARGETS[:1, EL0, :, VV], F, ranges))[:, 0], 1e-6)
+    agree('full-band profile, in meters', cells[:, 0], db(profile(TARGETS[:1, EL0, :, VV], F, ranges))[:, 0], 1e-6)
     agree('strongest scatterer at its range', ranges[np.argmax(cells[:, 0])], 0, .02)
     pick(settings().combo_range_window, 'Rectangular')
     record('range profile, rectangular window', thin=2)
@@ -833,7 +833,7 @@ with p.step('phase analysis'):
           np.stack([np.r_[F, F], both.real, both.imag, db(power(both))], 1))
     pick(panel.phase_view, 'iq_repeat')
     results('repeated runs', 'phase')
-    # A point 0.3 m towards the radar gives a pure delay of -2 * 0.3 m / c for exp(+jwt).
+    # A point 0.3 m toward the radar gives a pure delay of -2 * 0.3 m / c for exp(+jwt).
     setup('point', pol='VV', f=POINT_F, el=0., az=0.)
     press('phase_analysis')
     pick(panel.phase_view, 'slope')
@@ -1108,11 +1108,11 @@ with p.step('overlay and ruler on an image'):
     outline = np.array([[-20, 0], [20, 0], [20, 10], [np.nan, np.nan], [40, -5], [50, 5]])
     (p.work / 'outline.csv').write_text('x,y\n-20,0\n20,0\n20,10\n\n40,-5\n50,5\n')
 
-    def in_centimetres(dialog):
+    def in_centimeters(dialog):
         [c for c in dialog.findChildren(QComboBox) if c.findText('cm') >= 0][0].setCurrentText('cm')
         return dialog.DialogCode.Accepted
 
-    p.on_dialog['QDialog'] = in_centimetres
+    p.on_dialog['QDialog'] = in_centimeters
     p.files.append(p.work / 'outline.csv')
     overlays.load_file()
     p.text('overlay loaded', w.status.currentMessage())
@@ -1133,7 +1133,7 @@ with p.step('overlay and ruler on an image'):
     p.text('saved overlay', (p.work / 'saved.xy').read_text(encoding='utf-8'))
     agree('the saved overlay reads back', read_overlay_points(p.work / 'saved.xy'), moved)
     overlays.remove_active()
-    # Complex numbers turn towards +y: mirror about x = 5, turn 30 deg about (5, 5), then shift.
+    # Complex numbers turn toward +y: mirror about x = 5, turn 30 deg about (5, 5), then shift.
     arm = (5 - outline[:, 0]) + 1j * (outline[:, 1] - 5)
     spun = arm * np.exp(1j * np.radians(30)) + (5 + 5j) + (1 + 2j)
     agree('mirror, turn 30 deg about (5, 5) and shift by (1, 2)', transform_points(

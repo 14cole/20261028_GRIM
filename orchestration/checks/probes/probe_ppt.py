@@ -308,7 +308,7 @@ def watch_drawing():
                 ticks=[' '.join(t.get_text() for t in labels) for labels in (axes.get_xticklabels(), axes.get_yticklabels())],
                 lines=[f'{line.get_color()} {line.get_linestyle()} {line.get_linewidth():g} {line.get_drawstyle()} '
                        f'{line.get_marker()}' for line in axes.lines],
-                colours=[to_rgb(line.get_color()) for line in axes.lines],
+                colors=[to_rgb(line.get_color()) for line in axes.lines],
                 words=[axes.get_title(), axes.get_xlabel(), axes.get_ylabel(), *(t.get_text() for t in figure.texts)],
                 legend=[t.get_text() for t in legend.get_texts()] if legend else []))
     Figure.savefig = savefig
@@ -356,7 +356,7 @@ def record_drawn(name):
 
 
 def inked(image, plot, line, x, y):
-    """Share of samples that have ink of one line's colour at the place the probe expects them."""
+    """Share of samples that have ink of one line's color at the place the probe expects them."""
     left, bottom, wide, high = plot.frame
     x0, x1, y0, y1 = plot.limits
     if plot.polar:      # north up, clockwise, on a circle that fills the frame
@@ -366,7 +366,7 @@ def inked(image, plot, line, x, y):
         across, up = (x - x0) / (x1 - x0), (y - y0) / (y1 - y0)
     column = np.round((left + wide * across) * image.shape[1]).astype(int)
     row = np.round((1 - bottom - high * up) * image.shape[0]).astype(int)
-    near = np.abs(image[..., :3] - plot.colours[line]).max(-1) < .2
+    near = np.abs(image[..., :3] - plot.colors[line]).max(-1) < .2
     return np.mean([near[r - 2:r + 3, c - 2:c + 3].any() for r, c in zip(row, column)])
 
 
@@ -379,10 +379,10 @@ def click(button):
 
 
 def pick(combo, value):
-    """Choose an entry by its value. A missing or greyed-out entry is an error."""
+    """Choose an entry by its value. A missing or grayed-out entry is an error."""
     index = [combo.itemData(i) for i in range(combo.count())].index(value)
     if not combo.model().item(index).isEnabled():
-        raise RuntimeError(f'{value} is greyed out')
+        raise RuntimeError(f'{value} is grayed out')
     combo.setCurrentIndex(index)
     p.pump()
 
@@ -899,7 +899,7 @@ with p.step('PowerPoint report'):
     seen = (seen - [page[0], 1 - page[1] - page[3], 0, 0]) / [page[2], page[3], page[2], page[3]]
     matches('report: the preview shows the exported positions', seen, [np.divide(s.box, deck.page * 2) for s in plots[:6] + legends[:1]], 1e-6)
     red, green, blue = np.round(255 * np.array(to_rgb(heading.get_color())))
-    p.check('report: the title has the colour and size of the preview', titles[0].numbers[:3] == [heading.get_fontsize(), -1, red + 256 * green + 65536 * blue],
+    p.check('report: the title has the color and size of the preview', titles[0].numbers[:3] == [heading.get_fontsize(), -1, red + 256 * green + 65536 * blue],
             titles[0].numbers)
     shares = [inked(s.image, plot, 1, fine, cut('coated', fine, 5, f)) for s, plot, f in zip(plots, drawn, SHARED)]
     p.check('report: the pictures show the exact curve', shares == [1] * 7, shares)
@@ -1084,7 +1084,7 @@ with p.step('copy the Plotting view'):
     choose(window.list_pol, ['HH'])
     choose(window.list_elev, [5.])
     window.list_az.selectAll()
-    # Plotting gives each frequency its own colour, and a report has one colour for each dataset.
+    # Plotting gives each frequency its own color, and a report has one color for each dataset.
     for name, wanted in (('two frequencies', [9., 10.]), ('one frequency', [9.])):
         choose(window.list_freq, wanted)
         click(window.btn_azimuth_rect)
@@ -1163,7 +1163,7 @@ with p.step('reports from a script'):
     spec = build_frequency_spec(pair[:1], azimuth=45., elevation=5., polarization='HH', quantity='phase', frequency_display_unit='MHz')
     matches('script: phase of a frequency sweep', spec.series[0].y, phase('baseline', at(az, 45), [2], range(8), [1]), 1e-6)
     matches('script: frequency in MHz', spec.series[0].x, 1e3 * exact['baseline'].f)
-    # Weighting by azimuth gives each direction half the gap to its neighbours. Reports use equal weights instead.
+    # Weighting by azimuth gives each direction half the gap to its neighbors. Reports use equal weights instead.
     curve = distribution_analysis.prepare_curve(
         'uneven', grids['uneven'], (np.arange(uneven.size), np.array([1]), np.array([2]), np.array([1])), 'All selected coordinates',
         distribution_analysis.options({'exceedance': True, 'weighting': 'azimuth'}), scale='dbsm')
