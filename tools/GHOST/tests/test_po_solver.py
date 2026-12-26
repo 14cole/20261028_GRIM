@@ -158,7 +158,7 @@ class PoSolver(BuildFiles):
             enter_samples(page.axes["frequencies_ghz"], text)
             self.refused(wanted)
         self.assertEqual(page.output.path(), str(self.dir / "box_po.grim"))
-        enter_samples(page.axes["frequencies_ghz"], "3, 6")
+        enter_samples(page.axes["frequencies_ghz"], "1, 6")
         enter_samples(page.axes["azimuths_deg"], "0:360:30")
         said = []
         page.status_changed.connect(said.append)
@@ -174,18 +174,19 @@ class PoSolver(BuildFiles):
         self.assertTrue(page.result_side.isVisible() and page.canvas.isVisible())
         self.assertEqual(page.result, str(self.dir / "box_po.grim"))
         self.assertIn("box.stl, bare metal, all bounces", page.runs.current().about())
-        self.assertIn("The azimuth steps of 30\u00b0 are too coarse", " ".join(page.runs.current().checks()))
+        (check,) = page.runs.current().checks()             # wide azimuth steps are the user's choice
+        self.assertIn("only 3.3 wavelengths long at 1 GHz", check)
         # No text explains the plot. The list has a sign, and tells it all when the pointer rests on the run.
         row = [page.runs.table.item(0, column) for column in range(page.runs.table.columnCount())]
         self.assertFalse(row[-1].icon().isNull())
-        for text in ("box_po.grim", "The azimuth steps of 30", "bare metal, all bounces"):
+        for text in ("box_po.grim", "only 3.3 wavelengths long", "bare metal, all bounces"):
             self.assertTrue(all(text in item.toolTip() for item in row), text)
         self.assertNotIn("dB higher", row[0].toolTip())         # true of every run, so it stands in the guide
         payload = load(page.result)
         stored = 10.0 * np.log10(payload["rcs_power"])      # azimuth, elevation, frequency, VV HH VH
         plot = page.plot
         choice = plot.at["frequencies"][1]
-        self.assertEqual([choice.itemText(k) for k in range(choice.count())], ["3 GHz", "6 GHz"])
+        self.assertEqual([choice.itemText(k) for k in range(choice.count())], ["1 GHz", "6 GHz"])
         self.assertFalse(plot.at["elevations"][1].isVisible())
         choice.setCurrentIndex(1)
         samples, levels = curves(plot)
@@ -194,7 +195,7 @@ class PoSolver(BuildFiles):
         plot.along.setCurrentIndex(plot.along.findText("Frequency"))
         plot.at["azimuths"][1].setCurrentIndex(3)
         samples, levels = curves(plot)
-        np.testing.assert_allclose(samples, [3.0, 6.0])
+        np.testing.assert_allclose(samples, [1.0, 6.0])
         np.testing.assert_allclose(levels, stored[3, 0, :, :2], atol=1e-3)
         # The pointer reads the look next to it.
         axes = plot.figure.axes[0]

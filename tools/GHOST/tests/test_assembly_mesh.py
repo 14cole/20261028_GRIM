@@ -827,47 +827,7 @@ class EstimateCoating(unittest.TestCase):
 
 
 class EstimateAdvice(unittest.TestCase):
-    """The angle steps and the run time that the dialog tells."""
-
-    def test_the_advised_step_follows_the_lobes(self):
-        """Averages over 60 degrees of a box 41 wavelengths long, from any first look."""
-        body, size = 2.0 * box(), (0.8, 2.0)
-        width = estimate_advice.horizontal_width(body)
-        self.assertAlmostEqual(width, np.hypot(*size), delta=0.002 * width)
-        lobe = estimate_advice.azimuth_lobe_deg(width, [3.0, 6.0])
-        self.assertAlmostEqual(lobe, np.degrees(C0 / 6e9 / (2.0 * width)), delta=1e-9)
-        estimate, finer = MeshBody(MeshShape(to_axis_frame(body)), bounces=1), 4
-
-        def error(step):
-            looks = toward(np.arange(60.0, 120.0, step / finer), 90.0)
-            power = np.abs(estimate.fields(looks, [6.0])[:, 0, :2]) ** 2
-            found = [10.0 * np.log10(power[first::finer].mean(axis=0) / power.mean(axis=0))
-                     for first in range(finer)]
-            return np.abs(found).max()
-
-        self.assertLess(error(estimate_advice.advised_step_deg(lobe)), 0.5)
-        self.assertLess(error(lobe), 0.7)
-        self.assertGreater(error(2.0 * lobe), 2.0)
-        self.assertFalse(estimate_advice.is_too_coarse(lobe, lobe))
-        self.assertTrue(estimate_advice.is_too_coarse(2.0 * lobe, lobe))
-
-    def test_the_advised_step_is_round(self):
-        for lobe in np.geomspace(0.002, 40.0, 97):
-            step = estimate_advice.advised_step_deg(lobe)
-            self.assertLessEqual(step, lobe)
-            self.assertGreaterEqual(step, 0.66 * min(5.0, lobe))
-            self.assertAlmostEqual(360.0 / step, round(360.0 / step), delta=1e-6)
-        self.assertEqual(estimate_advice.advised_step_deg(0.4), 0.4)
-
-    def test_lobes_widen_toward_straight_above(self):
-        lobe = lambda *elevations: estimate_advice.azimuth_lobe_deg(3.0, [10.0], elevations)
-        self.assertAlmostEqual(lobe(60.0), 2.0 * lobe(0.0))
-        self.assertEqual(lobe(-60.0, 0.0, 60.0), lobe(0.0))
-        self.assertEqual(lobe(90.0), np.inf)
-        self.assertEqual(estimate_advice.advised_step_deg(lobe(90.0)), 5.0)
-        # Single looks are no sweep.
-        self.assertEqual(estimate_advice.sweep_step_deg([0.0, 90.0, 180.0]), 0.0)
-        self.assertEqual(estimate_advice.sweep_step_deg([*range(0, 20, 2), 90.0]), 2.0)
+    """The run time that the tab tells."""
 
     def test_the_run_time(self):
         words = estimate_advice.in_words
@@ -917,11 +877,6 @@ class EstimateFile(shared.BuildFiles):
     def estimate(self, name="estimate.grim", mesh="box.stl", **options):
         return estimate_body_from_mesh(self.dir / mesh, **{
             **self.GRID, "units": "meters", "output_grim": self.dir / name, **options})
-
-    @staticmethod
-    def checks(made):
-        """What there is to check, apart from the wide steps of the grid above."""
-        return [text for text in made["warnings"] if "azimuth steps of 30" not in text]
 
     def test_the_file_is_a_marked_body(self):
         seen = []
@@ -982,10 +937,8 @@ class EstimateFile(shared.BuildFiles):
                 self.estimate(bounces=bad)
 
     def test_warnings_and_refusals(self):
-        (wide,) = self.estimate()["warnings"]
-        self.assertRegex(wide, r"steps of 30\u00b0 are too coarse for this body at 3 GHz.*steps of 2.5\u00b0")
-        self.assertEqual(self.estimate(azimuths_deg=[0.0, 30.0, 60.0])["warnings"], [])
-        self.assertEqual(self.estimate(azimuths_deg=np.arange(0.0, 30.0, 2.5))["warnings"], [])
+        # Wide azimuth steps are the user's choice, and need no warning.
+        self.assertEqual(self.estimate()["warnings"], [])
         said = " ".join(self.estimate(frequencies_ghz=[1.0])["warnings"])
         self.assertIn("only 3.3 wavelengths long at 1 GHz", said)
         write_stl(self.dir / "open.stl", box()[:-1])
@@ -1007,7 +960,7 @@ class EstimateFile(shared.BuildFiles):
         table = self.dir / "ram.csv"
         table.write_text("Frequency (GHz),Resistance (ohm),Reactance (ohm)\n2,100,140\n4,140,160\n")
         made = self.estimate("coated.grim", coating=table, elevations_deg=[0.0])
-        self.assertEqual(self.checks(made), [])
+        self.assertEqual(made["warnings"], [])
         payload = load(made["output"])
         record = mesh_estimate.mesh_estimate_record(payload)
         self.assertEqual((record["coating"], len(record["coating_sha256"])), ("ram.csv", 64))
@@ -1039,7 +992,7 @@ class EstimateFile(shared.BuildFiles):
         write_stl(area, 1000.0 * body[np.isclose(body[:, :, 1].min(axis=1), 0.5)])
         options = dict(mesh="box_mm.stl", units="mm", coating=table, elevations_deg=[0.0])
         made = self.estimate("part.grim", coated_area=area, **options)
-        self.assertEqual(self.checks(made), [])
+        self.assertEqual(made["warnings"], [])
         payload = load(made["output"])
         record = mesh_estimate.mesh_estimate_record(payload)
         self.assertEqual((record["coated_area"], len(record["coated_area_sha256"]),
@@ -1109,7 +1062,7 @@ class EstimateFile(shared.BuildFiles):
 
         # Two materials: nose-on returns what the one does, tail-on what the other does.
         made = by_block("two.grim", nose=ram, tail=foam, sides=foam)
-        self.assertEqual(self.checks(made), [])
+        self.assertEqual(made["warnings"], [])
         payload = load(made["output"])
         record = mesh_estimate.mesh_estimate_record(payload)
         self.assertEqual([(b["name"], b["coating"], len(b["coating_sha256"] or "")) for b in record["blocks"]],
@@ -1227,7 +1180,7 @@ class EstimateFile(shared.BuildFiles):
         write_stl(self.dir / "cad.stl", np.concatenate(
             [box()[1:], [[a, middle, c], [middle, b, c], [a, b, middle], [a, b, b]]]))
         body = self.estimate(mesh="cad.stl")
-        self.assertEqual(self.checks(body), [])
+        self.assertEqual(body["warnings"], [])
         plan = self.plan(body["output"], surface_mesh=str(self.dir / "cad.stl"))
         self.assertFalse([text for text in plan.validation_warnings if "boundary" in text])
         other = self.plan(self.estimate("plain.grim")["output"], "other.grim")

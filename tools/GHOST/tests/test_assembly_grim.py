@@ -1219,9 +1219,7 @@ class PanelGuidance(BuildFiles):
         self.assertTrue(panel.use_solved_body(self.solved(
             "winged", np.concatenate([box(), wing]), frequencies_ghz=(1.0, 3.0))))
         self.wait()
-        for said in ("Check: The body is only 3.3 wavelengths long at 1 GHz.",
-                     "Check: The azimuth steps of 30\u00b0 are too coarse for this body at 3 GHz."):
-            self.assertIn(said, panel.body_response_summary.text())
+        self.assertIn("Check: The body is only 3.3 wavelengths long at 1 GHz.", panel.body_response_summary.text())
         self.units(panel.coordinate_units)
         self.add_wing("Main")
         panel.build_button.click()
