@@ -144,7 +144,7 @@ def layered_cylinder_amplitude(core, layers, freq_hz, polarization, turn_deg=0.)
         raise ValueError(f"Unknown polarization {polarization}")
     radii = [float(core[0])]+[float(layer[0]) for layer in layers]
     if radii[0] <= 0 or any(a >= b for a, b in zip(radii, radii[1:])):
-        raise ValueError("The radii must be positive and grow from the core outwards.")
+        raise ValueError("The radii must be positive and grow from the core outward.")
     k0 = 2.0 * np.pi * freq_hz / C0
     media = [(radial.wave_number(k0, eps, mu), 1/complex(mu if pol == 'TM' else eps))
              for eps, mu in [layer[1:] for layer in layers]+([core[1:]] if len(core) == 3 else [])]

@@ -60,7 +60,7 @@ def _duct(length=2., width=.6, wall=.06):
 
 
 def geometry(name):
-    """(snapshot, material directory, units, characteristic half size in metres)."""
+    """(snapshot, material directory, units, characteristic half size in meters)."""
     here = str(ROOT)
     if name == 'kite':
         return _outline(_kite(), '2 -20 0 0 0', EMPTY, 'kite'), here, 'meters', 1.5

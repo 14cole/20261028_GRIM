@@ -171,7 +171,7 @@ def workload_review_warning(workload: 'AssemblyWorkload') -> 'str | None':
     )
 
 
-def warnings_require_workload_acknowledgement(warnings: 'Any') -> 'bool':
+def warnings_require_workload_acknowledgment(warnings: 'Any') -> 'bool':
     """Whether a warning collection contains the count-based review gate."""
 
     return any(
@@ -191,6 +191,6 @@ __all__ = [
     "AssemblyWorkload",
     "RecordNote",
     "estimate_assembly_workload",
-    "warnings_require_workload_acknowledgement",
+    "warnings_require_workload_acknowledgment",
     "workload_review_warning",
 ]

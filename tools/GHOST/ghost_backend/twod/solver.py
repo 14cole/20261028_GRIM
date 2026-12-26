@@ -566,7 +566,7 @@ def _equilibrated_condition_from_lu(
 # then depended on unrelated global state -- 151.5 vs 296.5 for one lossless
 # dielectric system under different seeds -- and each call advanced that state
 # for other users.  A fixed private seed makes the estimate a deterministic
-# function of the matrix; the caller's global state is restored afterwards.
+# function of the matrix; the caller's global state is restored afterward.
 def _deterministic_onenormest(operator) -> 'float':
     """1-norm estimate that neither reads nor advances NumPy's global generator.
 
@@ -1235,7 +1235,7 @@ def _note_unprotected_closed_conductor(mesh: 'LinearMesh', infos: 'List[PanelCou
             "Conductor scene: an open or otherwise ineligible contour keeps every conductor "
             "on the single-potential representation, which is not protected against "
             "fictitious interior resonances of the closed conductors. Near such a frequency "
-            "the condition estimate rises sharply; confirm with a neighbouring frequency.")
+            "the condition estimate rises sharply; confirm with a neighboring frequency.")
 
 
 def _assert_supported_te_type2_contours(
@@ -2764,7 +2764,7 @@ def solve_monostatic_rcs_2d_single_polarization(
                     "(open or inconsistently oriented TYPE 2 contour, or polynomial basis), "
                     "which is not protected against fictitious interior resonances of "
                     "closed conductors. Near such a frequency the condition estimate "
-                    "rises sharply; confirm with a neighbouring frequency."
+                    "rises sharply; confirm with a neighboring frequency."
                 )
             condition_diagnostics = {} if compute_condition_number else None
             rcs_lin_vec, amp_vec, residual_vec = _solve_mixed_sheet_pec(

@@ -676,16 +676,16 @@ The Material Mix tab supports three related jobs:
 ### Particle shape
 
 Each material in a recipe can be **Spheres or irregular grains** (the default),
-**Flakes**, or **Fibres**, set in its component dialog. Shape matters most for
+**Flakes**, or **Fibers**, set in its component dialog. Shape matters most for
 high-contrast fillers: a thin iron flake raises permeability far more than the
 same volume of iron spheres, because the demagnetizing field along its face is
-small. Particles are modelled as spheroids.
+small. Particles are modeled as spheroids.
 
 - **Aspect ratio** is the long dimension divided by the short one: diameter ÷
-  thickness for a flake, length ÷ diameter for a fibre.
+  thickness for a flake, length ÷ diameter for a fiber.
 - **Random** orientation gives an isotropic material and works with Bruggeman
   and Maxwell-Garnett.
-- **In the layer plane** describes flakes or fibres that lie flat, with fibres
+- **In the layer plane** describes flakes or fibers that lie flat, with fibers
   at random azimuth. It needs Maxwell-Garnett. The layer is then directional and
   FREDDY computes only its in-plane properties, so performance targets are
   limited to normal incidence. An exported CSV does not record this limit.
@@ -696,8 +696,8 @@ Enter the particles' own ε and μ. Data measured on a filled composite already
 include shape and loading. The model does not add eddy currents or resonance
 inside a particle, so conducting particles must be thinner than about a skin
 depth, and every dimension must be small against the wavelength in the mixture.
-Long conducting fibres often break the second condition. Randomly oriented
-flakes start to overlap near a volume fraction of 1.5 ÷ aspect ratio, and fibres
+Long conducting fibers often break the second condition. Randomly oriented
+flakes start to overlap near a volume fraction of 1.5 ÷ aspect ratio, and fibers
 near 1.5 ÷ aspect ratio squared. The advisory reports when a recipe is above that
 level, where contacts and clusters make any mixing rule qualitative.
 

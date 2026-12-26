@@ -264,7 +264,7 @@ def _validated_sample_rows(
     """Validate samples one row at a time; this is the reference error path.
 
     Returns an ``(n, 5)`` float64 array of ``(theta_scat_deg, frequency_ghz,
-    rcs_linear, rcs_amp_real, rcs_amp_imag)``.  The vectorised builder calls it
+    rcs_linear, rcs_amp_real, rcs_amp_imag)``.  The vectorized builder calls it
     only when a row failed its array checks, so the first invalid row is
     reported with exactly the message this loop has always produced.
     """
@@ -326,7 +326,7 @@ def _sample_value_columns(
 ) -> 'List[np.ndarray]':
     """Return validated float64 columns for the five exported sample values.
 
-    Compact run-owned tables hand over their columns without materialising a
+    Compact run-owned tables hand over their columns without materializing a
     dictionary per row; ordinary row sequences are read once per field.  The
     validity checks of the per-row loop are evaluated as array masks, and any
     failure defers to that loop so the reported row and message are unchanged.
@@ -750,7 +750,7 @@ def _validate_grim_payload(payload: 'Dict[str, Any]') -> 'None':
             if quantity == 'sigma_3d':
                 expected_power = 4.0 * math.pi * amp_abs2
             elif quantity == 'sigma_2d':
-                # Honour the declared frequency unit (GRIM may save MHz or Hz).
+                # Honor the declared frequency unit (GRIM may save MHz or Hz).
                 to_hz = {'hz': 1.0, 'khz': 1.0e3, 'mhz': 1.0e6, 'ghz': 1.0e9}.get(
                     str(units_metadata.get('frequency', 'GHz')).strip().lower(), math.nan)
                 k0 = 2.0 * math.pi * axes['frequencies'] * to_hz / C0

@@ -1,4 +1,4 @@
-"""Cancellable library discovery; no directory traversal on the Qt thread."""
+"""Cancelable library discovery; no directory traversal on the Qt thread."""
 import threading
 from PySide6.QtCore import QObject, QRunnable, QThreadPool, Signal, Slot
 

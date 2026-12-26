@@ -1194,7 +1194,7 @@ class PresentationWriter(Protocol):
     ) -> None: ...
 
 
-def _normalise_template_layouts(
+def _normalize_template_layouts(
     values: Mapping[str, str] | None,
 ) -> dict[LayoutKind, str]:
     """Validate and freeze optional layout-family to custom-layout names."""
@@ -1287,7 +1287,7 @@ class PowerPointComBridge:
 
     @contextmanager
     def _template_copy(self, template_path: Path | None) -> Iterator[Path | None]:
-        """Yield GRIM's own copy of the template, and delete it afterwards.
+        """Yield GRIM's own copy of the template, and delete it afterward.
 
         Asked to open a file that is open already, PowerPoint returns the
         presentation the user has open, even with ``Untitled`` and ``ReadOnly``.
@@ -1783,7 +1783,7 @@ class PowerPointComBridge:
         close_error: str | None = None
         custom_layouts: dict[LayoutKind, Any] | None = None
         try:
-            layout_names = _normalise_template_layouts(template_layouts)
+            layout_names = _normalize_template_layouts(template_layouts)
             if layout_names and template_path is None:
                 raise ValueError(
                     "Named PowerPoint layouts require a .pptx or .potx template."
@@ -1953,7 +1953,7 @@ def export_powerpoint_report(
             _when_released(lambda: open(output, "r+b").close())
         except PermissionError as exc:
             raise _output_is_held(output) from exc
-    layout_names = _normalise_template_layouts(template_layouts)
+    layout_names = _normalize_template_layouts(template_layouts)
     if layout_names and template is None:
         raise ValueError(
             "Named PowerPoint layouts require a .pptx or .potx template."

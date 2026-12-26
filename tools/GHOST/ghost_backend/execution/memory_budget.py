@@ -138,7 +138,7 @@ class MemoryBudget:
     def caps(self):
         return reservation_caps()
 
-    def enrol(self):
+    def enroll(self):
         with _LOCK:
             if self.cohort is None:
                 others = list(_REQUESTS)
@@ -164,7 +164,7 @@ class MemoryBudget:
     def stable(self):
         from ghost_backend.execution.memory import windows_system_commit
         caps = self.caps()
-        self.enrol()
+        self.enroll()
         with _LOCK:
             observation = windows_system_commit()
             if observation is not None:
@@ -452,7 +452,7 @@ def scope(abort_event=None, wanted_gib=None):
     # the BLAS lock for its linear algebra, so a caller that already holds it
     # (an outer execution_scope(limit_blas=True)) must not wait here: the two
     # would block each other for good.  Such a caller keeps the former
-    # behaviour, immediate admission against what the cohort has left.
+    # behavior, immediate admission against what the cohort has left.
     may_wait = not blas_lock_held()
     with _TURN:
         # Wait before sampling this request's baseline.  Requests whose caps
@@ -464,9 +464,9 @@ def scope(abort_event=None, wanted_gib=None):
                                        'to release its memory reservation.')
             _TURN.wait(.2)
         state = MemoryBudget()
-        # Enrol immediately so allocations made before the first forecast cannot
+        # Enroll immediately so allocations made before the first forecast cannot
         # later be attributed exclusively to another overlapping request.
-        state.enrol()
+        state.enroll()
     with _STATE.override(state):
         try:
             yield state

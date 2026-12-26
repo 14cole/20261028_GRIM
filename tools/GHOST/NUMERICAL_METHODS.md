@@ -20,7 +20,7 @@ For a partial coating, the exterior contour closes through the junctions between
 
 Along a closed PEC or impedance contour, a change of impedance flag changes the boundary law at a shared mesh node. TM nodes touching a PEC element carry the Dirichlet condition. The mesher can grade panels toward the transition and toward corners. Open chains and boundaries differing in type, materials or region keep their own nodes.
 
-Toward a graded corner, open end or impedance transition, each panel is a fifth as long as its outer neighbour, down to 0.1 micrometres. The number of added panels follows the exponent of the field there. On a tapered impedance three panels share each fifth, because the law is sampled once per panel. Three cases halve the panels instead: a sheet that ends on a dielectric interface, a conductor where two media meet, such as the end of a layer (also at a jump of the impedance there), and bodies of revolution. The automatic mode grades its P2 and P3 elements by the same rule with one more element at each graded end. At the end of a layer it takes fifths too, down to an eighth of the smallest panel that halving leaves. Smaller ones raise the condition number, with strongly magnetic layers up to the limit of the quality gate. It clusters elements toward slight outward bends and toward the corners and junctions of dielectric interfaces where this rule adds nothing, such as the ends of a plate much thinner than the elements. `studies/corner_grading` holds the measurements.
+Toward a graded corner, open end or impedance transition, each panel is a fifth as long as its outer neighbor, down to 0.1 micrometers. The number of added panels follows the exponent of the field there. On a tapered impedance three panels share each fifth, because the law is sampled once per panel. Three cases halve the panels instead: a sheet that ends on a dielectric interface, a conductor where two media meet, such as the end of a layer (also at a jump of the impedance there), and bodies of revolution. The automatic mode grades its P2 and P3 elements by the same rule with one more element at each graded end. At the end of a layer it takes fifths too, down to an eighth of the smallest panel that halving leaves. Smaller ones raise the condition number, with strongly magnetic layers up to the limit of the quality gate. It clusters elements toward slight outward bends and toward the corners and junctions of dielectric interfaces where this rule adds nothing, such as the ends of a plate much thinner than the elements. `studies/corner_grading` holds the measurements.
 
 The automatic mode compares quadratic with cubic elements on the same panels. Where they differ too much, it makes all panels smaller and refines some sides further: those whose cubic part is largest, together 60 % of the sum, and every side within 0.1 % of the last of them. Mirror images on a symmetric body therefore get the same panels. Before, rounding decided which of them was refined, so the result depended on the solver by up to 3e-5 of the peak.
 
@@ -197,14 +197,14 @@ a conservative proximity screen, independent of local mesh grading. It
 does not imply convergence outside that distance. Specified-mesh runs
 remain available. Their `sheet_dielectric_junctions` entries distinguish
 `kind=air_gap` from `kind=welded` and report the measured gap, screening
-distance and closest point in metres for a gap. The normal exponent is
+distance and closest point in meters for a gap. The normal exponent is
 a material screen only. There is no welded wedge exponent for a gap.
 
 In the 1 GHz bridge comparison against an independent volume FEM solution,
-the roughly 0.9% peak-normalized TE discrepancy for 1–10 micrometre gaps
+the roughly 0.9% peak-normalized TE discrepancy for 1–10 micrometer gaps
 applied to the low-contrast example (`eps_r = 3.4 - 0.08j`). For a real
 relative permittivity of 40, discrepancies reached about 5% at 10
-micrometres and 6.75% at 1 micrometre in the independent review. These
+micrometers and 6.75% at 1 micrometer in the independent review. These
 are case-specific measurements. Preserve the physical gap, refine both
 facing boundaries and compare complex fields across refinements. The
 welded-contact grading and extrapolation study do not apply to gaps.
@@ -353,7 +353,7 @@ Compressed solves supported systems with a fast multipole method (FMM) from 1,02
 
 *Near field.* Its coefficients are stored exactly. A compiled rule integrates the same basis functions as GHOST's coefficient oracle, with a table and a series of the Green function for each medium. Where two sides nearly touch, as in thin paint or a hairline gap, a substitution in both integrals removes the near singularity, so the time grows only with the logarithm of length over gap. Free ends, junctions and the local terms come from GHOST's own formulation.
 
-*Far field.* Each cluster radiates through cylindrical waves about its centre. Their number is chosen for an accuracy of 1e-12 and also covers what the cluster contributes to the waves of its parents. Parents reuse their children's waves, so storage grows in proportion to the unknowns. A translation between two clusters is a Toeplitz matrix. Only its generator is stored, and larger ones are applied by FFT. One product serves all angles of a batch.
+*Far field.* Each cluster radiates through cylindrical waves about its center. Their number is chosen for an accuracy of 1e-12 and also covers what the cluster contributes to the waves of its parents. Parents reuse their children's waves, so storage grows in proportion to the unknowns. A translation between two clusters is a Toeplitz matrix. Only its generator is stored, and larger ones are applied by FFT. One product serves all angles of a batch.
 
 *Direct inverse.* The solver does not iterate from scratch for each angle. It eliminates each cluster's unknowns except a few that the rest of the body can see, level by level, to a tolerance of 1e-10. One inverse serves all angles.
 
@@ -530,7 +530,7 @@ the computed fit before recompression. The discrepancy must fit within
 the allowed Frobenius tail plus a floating-point margin. A mismatch
 rejects the hierarchical build. This costs additional matrix-vector
 products and bounded temporary vectors without extra coefficient queries.
-One projection can miss cancelling errors. It cannot validate the input
+One projection can miss canceling errors. It cannot validate the input
 to a bad fit or detect an oracle contribution that was never queried.
 The normal exact-row checks and solve gates are unchanged.
 
@@ -847,9 +847,9 @@ and the tiled compressed solver retain their usual ordering and scaling.
 
 * `contact` changes how the tree splits clusters of at least 512 unknowns.
   A narrow strip across the median must have at least 64 unknowns and
-  at least 6% of the cluster **on each side** with a neighbour on the
+  at least 6% of the cluster **on each side** with a neighbor on the
   opposite side closer than 2% of the shorter cluster span. This distance
-  is the search radius. On each side, matching neighbours must span at
+  is the search radius. On each side, matching neighbors must span at
   least ten radii along the cut, without a gap exceeding one radius.
   When a central half contains the strip it can become one child, provided
   neither proposed boundary also separates an extended contact. This
@@ -925,10 +925,10 @@ fails if contact ordering increases the maximum rank. Run the separate
 
 | Case | Geometry at 1 GHz |
 | --- | --- |
-| `slabs4` | Four offset dielectric slabs with 600 micrometre gaps and 5,276 unknowns |
-| `bridge60`, `bridge600` | Asymmetric solids bridged by a 60 or 600 micrometre impedance card |
-| `tilted60` | The 60 micrometre bridge rotated by 0.011 radians |
-| `bodies600`, `bodies100mm` | Two dielectric bodies without a card, 600 micrometres or 100 mm apart |
+| `slabs4` | Four offset dielectric slabs with 600 micrometer gaps and 5,276 unknowns |
+| `bridge60`, `bridge600` | Asymmetric solids bridged by a 60 or 600 micrometer impedance card |
+| `tilted60` | The 60 micrometer bridge rotated by 0.011 radians |
+| `bodies600`, `bodies100mm` | Two dielectric bodies without a card, 600 micrometers or 100 mm apart |
 
 ## BoR formulations and geometry
 
@@ -1237,7 +1237,7 @@ the same impedance on TYPE 2, at 6 GHz:
 | Ogive nose, cylinder, flat base, 12 wavelengths | 120+150j, 300+80j | 7.4 dB | 0.2 dB | 1.0 dB | 0.9 dB | 0.2 dB |
 | The same with a boat tail | 120+150j, 300+80j | 9.6 dB | 0.3 dB | 0.5 dB | 1.0 dB | 0.3 dB |
 | Ogive pointed at both ends, 10 wavelengths | 120+150j, 300+80j | 10.6 dB | 0.6 dB | 0.6 dB | 0.6 dB | 10.6 dB |
-| Cylinder on a disc, square and 10 degrees off | 120+150j, 300+80j | 1.0 dB | 1.0 dB | 0.7 dB | 0.9 dB | 0.1 dB |
+| Cylinder on a disk, square and 10 degrees off | 120+150j, 300+80j | 1.0 dB | 1.0 dB | 0.7 dB | 0.9 dB | 0.1 dB |
 | Hollow tail, half as deep as wide | 120+150j, 300+80j | 0.7 dB | 0.2 dB | 0.2 dB | 1.0 dB | 3.9 dB |
 
 Near the pointed ends the estimate is mostly too low, at exact levels of -47 to -66 dBsm.
@@ -1277,7 +1277,7 @@ impedances:
 | Cylinder, a belt around its middle | 0.4 dB | 0.4 dB | 0.3 dB | 0.4 dB | 0.4 dB |
 | Cylinder, middle of its front end | 0.7 dB | 0.5 dB | 0.1 dB | 0.1 dB | 0.4 dB |
 | Cylinder with round ends, front 45 degrees of the cap | 1.2 dB | 0.4 dB | 0.3 dB | 0.2 dB | 0.4 dB |
-| Cylinder on a disc, face of the disc | 1.0 dB | 0.6 dB | 0.7 dB | 0.9 dB | 0.3 dB |
+| Cylinder on a disk, face of the disk | 1.0 dB | 0.6 dB | 0.7 dB | 0.9 dB | 0.3 dB |
 
 A mesh with blocks can have a coating on each of them. Every triangle then carries the number of
 its coating, 0 for metal, and an edge takes the impedance of either face. The same comparison
@@ -1294,7 +1294,7 @@ b = 60-200j, c = 300+80j and d = 900+300j:
 | Cylinder, halves: a and b, c and d, b and c | 0.1 dB | 0.3 dB | 0.4 dB | 0.3 dB | 0.1 dB |
 | Cylinder, ends a, side b and c | 0.1 dB | 0.4 dB | 0.4 dB | 0.3 dB | 0.0 dB |
 | Round ends: a, metal, b and d, c, a | 0.8 dB | 0.2 dB | 0.3 dB | 0.2 dB | 0.9 dB |
-| Cylinder on a disc: a, b, face of the disc c | 2.5 dB | 0.3 dB | 0.4 dB | 0.3 dB | 0.1 dB |
+| Cylinder on a disk: a, b, face of the disk c | 2.5 dB | 0.3 dB | 0.4 dB | 0.3 dB | 0.1 dB |
 
 Near the nose the estimate is mostly too high with a coated cone, where the bare rest returns
 most, and too low with a blunt end whose coating nearly matches free space. More so on wedges: with
@@ -1354,7 +1354,7 @@ moment-method solution (EFIE, 5 to 8 unknown edges per wavelength) for the other
 | --- | --- | --- | --- |
 | Two plates, 3 wavelengths wide, at 60, 80, 90 and 100 degrees | Square to the fold | 20 dB | 2.8 dB |
 | Three square plates, 2 and 3 wavelengths wide | 0, 20 and 35 degrees above one plate | 43 dB | 2.6 dB |
-| Cylinder on a disc, 3 and 6 wavelengths high | 10-85 | 21 dB | 1.6 dB |
+| Cylinder on a disk, 3 and 6 wavelengths high | 10-85 | 21 dB | 1.6 dB |
 | The same, 10 degrees off square | 10-85 | 11 dB | 2.9 dB |
 | Hollow tail, 1.8 and 3.6 wavelengths wide, half as deep | 105-170 | 14 dB | 3.5 dB |
 | The same, 1.7 times as deep as wide | 105-170 | 17 dB | 4.8 dB |

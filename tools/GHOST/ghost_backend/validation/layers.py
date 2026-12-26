@@ -14,7 +14,7 @@ TINY = 1e-280       # J keeps its digits above this
 
 
 def wave_number(k0, eps, mu):
-    """The root that decays outwards for exp(+j*omega*t); the fields do not depend on this choice."""
+    """The root that decays outward for exp(+j*omega*t); the fields do not depend on this choice."""
     k = k0*np.sqrt(complex(eps)*complex(mu))
     return -k if k.imag > 0 else k
 

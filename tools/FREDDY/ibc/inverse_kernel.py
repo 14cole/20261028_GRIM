@@ -1,6 +1,6 @@
 """Array evaluation of inverse-design and thickness grids for PEC reflection.
 
-Neighbouring grid designs share their lower layers. Each block evaluates those
+Neighboring grid designs share their lower layers. Each block evaluates those
 layers once and broadcasts them under every choice above, instead of cascading
 one complete stack per design. The slab matrices and cached wave terms are the
 ones used by ``compute_metal_loss_db_many``.
@@ -53,7 +53,7 @@ class InverseGridKernel:
                              for layer in range(self.split + 1, len(grid.axes))]
 
     def _values(self, layer, first, stop):
-        """Allowed thicknesses in metres, or sheet resistances, as a column."""
+        """Allowed thicknesses in meters, or sheet resistances, as a column."""
         axis = self.grid.axes[layer]
         values = np.array([axis.value(i) for i in range(first, stop)])[:, None]
         return values if self.grid.kinds[layer] == 'rs' else values * INCH_TO_M

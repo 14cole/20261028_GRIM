@@ -163,7 +163,7 @@ def _circle_points(count):
 
 
 def order_for(k, radius, distance, tolerance):
-    """Highest significant cylindrical mode of a disc seen from ``distance``."""
+    """Highest significant cylindrical mode of a disk seen from ``distance``."""
     z, big = abs(k)*radius, abs(k)*distance
     base, m = math.log(max(radius/distance, 1e-300)), int(z)
     # Beyond m ~ k*radius the modes decay at least as fast as (radius/distance)^(m - k*radius).
@@ -319,12 +319,12 @@ class Tree(ClusterTree):
         super().__init__(coordinates, radius, leaf)
         xy, pad = coordinates[self.order], radius[self.order]
         count = len(self.start)
-        self.center, self.disc = np.empty((count, 2)), np.empty(count)
+        self.center, self.disk = np.empty((count, 2)), np.empty(count)
         for k in range(count):
             part = slice(self.start[k], self.stop[k])
             lo, hi = xy[part].min(0), xy[part].max(0)
             self.center[k] = .5*(lo+hi)
-            self.disc[k] = np.max(np.linalg.norm(xy[part]-self.center[k], axis=1)+pad[part])
+            self.disk[k] = np.max(np.linalg.norm(xy[part]-self.center[k], axis=1)+pad[part])
         self.parent = np.full(count, -1)
         for k in range(count):
             if self.left[k] >= 0:
@@ -333,18 +333,18 @@ class Tree(ClusterTree):
         pending = [(0, 0)]
         while pending:
             a, b = pending.pop()
-            gap = np.linalg.norm(self.center[a]-self.center[b])-self.disc[a]-self.disc[b]
-            if gap >= separation*max(self.disc[a], self.disc[b]):
+            gap = np.linalg.norm(self.center[a]-self.center[b])-self.disk[a]-self.disk[b]
+            if gap >= separation*max(self.disk[a], self.disk[b]):
                 self.far.setdefault(a, []).append(b)
                 continue
             la_, lb = self.left[a] < 0, self.left[b] < 0
             if la_ and lb:
                 self.near.setdefault(a, []).append(b)
-            elif lb or (not la_ and self.disc[a] >= self.disc[b]):
+            elif lb or (not la_ and self.disk[a] >= self.disk[b]):
                 pending += [(self.left[a], b), (self.right[a], b)]
             else:
                 pending += [(a, self.left[b]), (a, self.right[b])]
-        # Distance from each cluster centre to the nearest disc that a basis of
+        # Distance from each cluster center to the nearest disk that a basis of
         # the cluster must represent: its own partners and every ancestor's.
         sources = {}
         for a, partners in self.far.items():
@@ -357,7 +357,7 @@ class Tree(ClusterTree):
                 above = inherited[side].get(self.parent[k], np.empty(0, int))
                 partners = inherited[side][k] = np.concatenate((above, np.asarray(lists.get(k, []), int)))
                 if len(partners):
-                    d = np.linalg.norm(self.center[partners]-self.center[k], axis=1)-self.disc[partners]
+                    d = np.linalg.norm(self.center[partners]-self.center[k], axis=1)-self.disk[partners]
                     self.reach[side, k] = d.min()
 
 
@@ -465,7 +465,7 @@ class FMM:
         upper = float(np.linalg.norm(np.ptp(system.coordinates, axis=0)))*1.6+1e-9
         self.levels = [np.flatnonzero(self.tree.level == d) for d in range(self.tree.level.max()+1)]
         used = np.isfinite(self.tree.reach)
-        gap = float((self.tree.reach-self.tree.disc)[used].min()) if used.any() else np.inf
+        gap = float((self.tree.reach-self.tree.disk)[used].min()) if used.any() else np.inf
         longest = max(e.length for e in mesh.elements)
         self.quadrature = []
         for medium in system.media:
@@ -488,7 +488,7 @@ class FMM:
 
             def build(job):
                 side, k = job
-                center, radius, reach = tree.center[k], tree.disc[k], tree.reach[side, k]
+                center, radius, reach = tree.center[k], tree.disk[k], tree.reach[side, k]
                 if tree.left[k] < 0:
                     found = sides[side].atoms(tree.start[k], tree.stop[k])
                     if found is None:
@@ -530,7 +530,7 @@ class FMM:
             if a not in kept[0]:
                 return None
             sources = [b for b in tree.far[a] if b in kept[1] and decay*(np.linalg.norm(
-                tree.center[a]-tree.center[b])-tree.disc[a]-tree.disc[b]) < 40.]
+                tree.center[a]-tree.center[b])-tree.disk[a]-tree.disk[b]) < 40.]
             if not sources:
                 return None
             parts = [method.translate(kept[0][a], kept[1][b]) for b in sources]

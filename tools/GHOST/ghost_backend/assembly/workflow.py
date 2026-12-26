@@ -20,7 +20,7 @@ from ghost_backend.assembly.workload import (
     WORKLOAD_REVIEW_WARNING_PREFIX,
     RecordNote,
     estimate_assembly_workload,
-    warnings_require_workload_acknowledgement,
+    warnings_require_workload_acknowledgment,
     workload_review_warning,
 )
 from ghost_backend.assembly.mirrored_placements import (
@@ -4976,10 +4976,10 @@ def execute_feature_assembly(
             "Feature Assembly plan predates the sealed validation contract; "
             "validate the placement configuration again before building."
         )
-    if warnings_require_workload_acknowledgement(plan.validation_warnings):
-        acknowledgement = str(acknowledged_plan_sha256 or "").strip().lower()
+    if warnings_require_workload_acknowledgment(plan.validation_warnings):
+        acknowledgment = str(acknowledged_plan_sha256 or "").strip().lower()
         expected = str(plan.prepared_plan_sha256).strip().lower()
-        if acknowledgement != expected:
+        if acknowledgment != expected:
             raise RuntimeError(
                 "Assembly workload review was not acknowledged. Review the "
                 "operation counts in validation_warnings, then pass this exact "

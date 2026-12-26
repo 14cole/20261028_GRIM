@@ -75,7 +75,7 @@ def _shows_last_plot(context):
     """Return whether the canvas shows ``last_plot_mode``.
 
     That name changes at the click, so it can belong to a plot that was refused
-    or cancelled while an older picture stays. The plot recipe is replaced only
+    or canceled while an older picture stays. The plot recipe is replaced only
     once a plot is drawn. Phase, polarization, and measurement plots clear the
     recipe and mark their axes instead.
     """

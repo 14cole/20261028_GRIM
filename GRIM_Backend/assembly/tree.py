@@ -84,7 +84,7 @@ _MODE_LABEL = {
     _MODE_COH: "field +",
     _MODE_INCOH: "power +",
 }
-_MODE_COLOUR = {
+_MODE_COLOR = {
     _MODE_AUTO: QColor("#9ca3af"),
     _MODE_COH: QColor("#3b82f6"),
     _MODE_INCOH: QColor("#f59e0b"),
@@ -344,7 +344,7 @@ def _apply_mode_badge(item: QTreeWidgetItem, mode: str | None) -> None:
         item.setForeground(1, QBrush())
         return
     item.setText(1, _MODE_LABEL.get(mode, ""))
-    item.setForeground(1, QBrush(_MODE_COLOUR.get(mode, QColor("#9ca3af"))))
+    item.setForeground(1, QBrush(_MODE_COLOR.get(mode, QColor("#9ca3af"))))
     if item.data(0, _ROLE_TYPE) == _TYPE_BRANCH:
         item.setToolTip(
             _COLUMN_MODE,
@@ -3000,8 +3000,8 @@ def _match_cross_pol_signs(grids, names) -> tuple[list, list[str]]:
 def _alias_reciprocal_cross_pols(grids, names=None) -> tuple[list, list[str]]:
     """Match HV and VH as one monostatic cross-pol channel (reciprocity).
 
-    When no input carries more than one cross-pol label, inputs labelled
-    differently from the first are relabelled to its label (as GHOST does),
+    When no input carries more than one cross-pol label, inputs labeled
+    differently from the first are relabeled to its label (as GHOST does),
     so an exact intersection does not silently drop the cross-pol channel.
     If any input holds both HV and VH the labels are ambiguous and are left
     to match exactly; the returned notes say which channel was lost.
@@ -3491,7 +3491,7 @@ def _validate_coherent_sources(
     if len(grids) < 2:
         return {}
     # Opposite phasor conventions make the coherent sum wrong, not merely
-    # unlabelled; other convention differences are reported as advisories.
+    # unlabeled; other convention differences are reported as advisories.
     grids[0]._assert_coherent_time_conventions_agree(
         *grids[1:],
         operation="Field + assembly",
@@ -4000,7 +4000,7 @@ class _AssemblyBuildWorker(QObject):
         from GRIM_Backend.datasets.result_storage import operation_result_storage
         from GRIM_Backend.datasets.work_control import work_control
         try:
-            # Like every dataset job, honour the user's RAM/Auto/Disk choice and
+            # Like every dataset job, honor the user's RAM/Auto/Disk choice and
             # let Cancel stop at the next block instead of the next tree node.
             storage = (operation_result_storage(**self.storage_options)
                        if self.storage_options else nullcontext())

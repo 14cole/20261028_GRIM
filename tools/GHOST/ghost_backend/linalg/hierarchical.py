@@ -88,7 +88,7 @@ def _order_split_tie(xy, ids, axis, cut):
 
 
 def _extended_contact(xy, ids, axis, values, cut, reach, minimum):
-    """Require neighbours along a connected length on both sides of a cut."""
+    """Require neighbors along a connected length on both sides of a cut."""
     if values[cut] - values[cut - 1] >= reach:
         return None
     start = np.searchsorted(values, values[cut] - reach)

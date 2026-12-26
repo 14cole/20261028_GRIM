@@ -6,7 +6,7 @@
 ``compare``  the built operator against GHOST's exact coefficients:
 
              * at least 48 whole rows, in different leaves as far as there are, and
-               48 whole columns, in groups of three neighbours spread over the body.
+               48 whole columns, in groups of three neighbors spread over the body.
                Rows are added until every leaf's source map is seen from outside,
                and columns until every leaf's test map is.
              * one random row of every other leaf (more where a leaf needs them to
@@ -39,9 +39,9 @@ from ghost_backend.fmm.toeplitz import Column, Row, Toeplitz
 SAMPLES = 48                # whole rows and whole columns
 FEW = 4                     # columns compared per medium and interacting cluster
 SEEN = 2                    # whole rows (columns) that must reach each leaf's source (test) map
-PATCH = 3                   # neighbouring whole columns
+PATCH = 3                   # neighboring whole columns
 SPECIAL = 24                # rows at free ends, junctions and changes of the impedance (all, if there are no more)
-GROUP = 16                  # neighbouring leaves share an oracle call, which has a fixed cost
+GROUP = 16                  # neighboring leaves share an oracle call, which has a fixed cost
 WIDTH = 64                  # rows or columns per FMM product
 LARGE = 8192                # bytes from which the compiled checksum is used
 PIECE = 8192                # unknowns per oracle call for whole rows and columns
@@ -252,7 +252,7 @@ def _by_leaf(tree, leaves, rng):
 
 
 def _patches(n, rng):
-    """``SAMPLES`` positions in groups of ``PATCH`` neighbours. They share elements, which is what GHOST's integrals cost."""
+    """``SAMPLES`` positions in groups of ``PATCH`` neighbors. They share elements, which is what GHOST's integrals cost."""
     first = _spread(n, rng, SAMPLES//PATCH)
     return np.unique(np.minimum(first[:, None]+np.arange(PATCH), n-1))
 
@@ -303,7 +303,7 @@ def compare(operators, oracle, seed=None, enforce=True):
     drawn = _top_up(_by_leaf(tree, leaves, rng), every, 'sources', 'reverse', 'tests', rng)
     rows, columns = order[drawn], order[_top_up(_patches(n, rng), every, 'targets', 'links', 'radiates', rng)]
 
-    # Whole rows and columns, in pieces that keep neighbours together.
+    # Whole rows and columns, in pieces that keep neighbors together.
     pieces = [order[s:s+PIECE] for s in range(0, n, PIECE)]
     whole = [np.empty((len(rows), n), complex) for _ in operators]
     tall = [np.empty((n, len(columns)), complex) for _ in operators]
@@ -382,7 +382,7 @@ def compare(operators, oracle, seed=None, enforce=True):
                 for name, value in (('row_error', e.sum(1).max() if total else 0.), ('row_noise', np.sqrt((e*e).sum(1).max()))):
                     # Unlike max(), np.maximum keeps a NaN, so that it fails the limits below.
                     worst[name+suffix] = float(np.maximum(worst[name+suffix], value/size))
-        # Neighbouring leaves share one product: their rows are added with random signs, so
+        # Neighboring leaves share one product: their rows are added with random signs, so
         # an error in any of them shows in the sum at its full size. So does the rounding of
         # all of them, which only the root-sum-square leaves small.
         mixed = np.zeros((n, len(groups)), complex)

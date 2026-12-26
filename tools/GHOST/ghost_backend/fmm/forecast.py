@@ -54,7 +54,7 @@ def _inverse(tree, density, waves, modes):
         kept = {}
         for c in level:
             n = active.get(c, int(size[c]))
-            reach = max(abs(k)*min(tree.disc[c], ABSORBED/max(-k.imag, 1e-300)) for k in waves)
+            reach = max(abs(k)*min(tree.disk[c], ABSORBED/max(-k.imag, 1e-300)) for k in waves)
             rank = RANK[0]+RANK[1]*reach*(HALF if tree.level[c] == 1 else 1.)
             q = kept[c] = min(n, math.ceil(density*rank))
             largest = max(largest, q)

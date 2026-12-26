@@ -15,7 +15,7 @@ from .ui_controls import (
 )
 from .compute import LayerConfig
 from .particle_shape import (
-    FIBRE, FLAKE, IN_PLANE, RANDOM, SPHERE, ParticleShape, component_shape, shape_fields,
+    FIBER, FLAKE, IN_PLANE, RANDOM, SPHERE, ParticleShape, component_shape, shape_fields,
 )
 from .io import read_material_table, constant_material_from_layer, CONSTANT_VALUE_FIELDS
 try:
@@ -455,7 +455,7 @@ class SheetDialog(QDialog):
         except Exception as exc:
             messagebox.showerror("Invalid Sheet", str(exc), parent=self)
 
-PARTICLE_SHAPE_LABELS = {SPHERE: "Spheres or irregular grains", FLAKE: "Flakes", FIBRE: "Fibres"}
+PARTICLE_SHAPE_LABELS = {SPHERE: "Spheres or irregular grains", FLAKE: "Flakes", FIBER: "Fibers"}
 PARTICLE_ORIENTATION_LABELS = {RANDOM: "Random", IN_PLANE: "In the layer plane"}
 
 
@@ -547,7 +547,7 @@ class MixComponentDialog(QDialog):
         grid.addWidget(QLabel("Aspect ratio (long ÷ short)"), 6, 0, Qt.AlignLeft)
         self.aspect_edit = QLineEdit()
         self.aspect_edit.setToolTip(
-            "Flake: diameter ÷ thickness. Fibre: length ÷ diameter. For example, "
+            "Flake: diameter ÷ thickness. Fiber: length ÷ diameter. For example, "
             "a flake 30 µm across and 1 µm thick is 30."
         )
         bind_line_edit(self.aspect_var, self.aspect_edit)

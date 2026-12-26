@@ -68,7 +68,7 @@ class CompressedFactor:
         """Install a new inverse and renew its one optional upgrade attempt.
 
         Rejected-hint fallback suppresses that attempt for this generation.
-        Failed/cancelled construction leaves the previous attempt state alone.
+        Failed/canceled construction leaves the previous attempt state alone.
         """
         from ghost_backend.execution.memory_budget import admit_phase
         admit_phase('factorization')

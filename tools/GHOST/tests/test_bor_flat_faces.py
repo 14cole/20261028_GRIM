@@ -35,7 +35,7 @@ def face(slope, height, rng=None):
 
 
 def puck(properties, lean=0., skin='377 0'):
-    """A disc half a wavelength across the axis, whose lower face leans by ``lean`` wavelengths."""
+    """A disk half a wavelength across the axis, whose lower face leans by ``lean`` wavelengths."""
     points = np.array([(0., .15), (.5, .15), (.6, -.1), (0., -.1-lean)])*WAVE
     lines = ''.join('{:.12g} {:.12g} {:.12g} {:.12g}\n'.format(*a, *b) for a, b in zip(points, points[1:]))
     text = f'title: puck\nsegment: puck {properties[0]}\nproperties: {properties}\n{lines}IBCS_Resistances:\n20 constant {skin} 0 0\nDielectrics:\n1 3.2 -0.03 1 0\n'

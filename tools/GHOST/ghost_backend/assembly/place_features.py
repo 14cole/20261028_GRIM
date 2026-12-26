@@ -298,10 +298,10 @@ def main():
             print(f"{title} ({len(messages)}):")
             for index, message in enumerate(messages, start=1):
                 print(f"  {index}. {message}")
-    from ghost_backend.assembly.workload import warnings_require_workload_acknowledgement
+    from ghost_backend.assembly.workload import warnings_require_workload_acknowledgment
     review_required = bool(plan.validation_warnings) and (
         require_manifests or require_body_certification
-        or warnings_require_workload_acknowledgement(plan.validation_warnings)
+        or warnings_require_workload_acknowledgment(plan.validation_warnings)
     )
     if review_required:
         plan_sha256 = str(plan.prepared_plan_sha256).strip()
