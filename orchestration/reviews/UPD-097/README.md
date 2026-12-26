@@ -112,7 +112,10 @@ At rest a picture with eight wings takes 88 instead of 449 ms. The wings look th
 | `interference.py` (098): 3,456 numbers of the page at every stored angle, elevation and polarization, against vehicles that were built without the part | All agree |
 | The page after a click in Results | At the stored angle that is nearest to the click, before a click at the highest peak |
 | The arrows of the page | Add up to the arrow of the vehicle |
-| Windows, 1920 x 1080, at 100, 125 and 150 percent, with `tried.diff`: `drop.py`, `interference.py`, `wing_sides.py`, `turning.py` | Right: 93 of 93 checks, no wrong pixels on the wings, 50 ms for a picture with eight wings |
-| All tests and probes, UPD-091 to 098 | Linux 86 of 86 files as submitted. Windows with `tried.diff` 72 of 72 files, 14 of 14 probes and 6,540 random actions without an error. All 2,330 recorded results are identical to `main` |
+| Windows, 1920 x 1080, at 100, 125 and 150 percent, with the patches: `drop.py`, `interference.py`, `wing_sides.py`, `turning.py` | Right: 93 of 93 checks, no wrong pixels on the wings |
+| `answers.py` on Windows with the patches | Right: 17 of 17 checks |
+| All tests and probes, UPD-093 to 100 with the patches | Linux: every test passes, and all 2,330 recorded results are identical to `main`. Windows: 14 of 14 probes and 421 GHOST tests right, 7,533 random actions without an error |
+
+One test expected fault 3: `test_dropped_files_become_the_parts_of_the_vehicle` used copies of a PO result as the responses of a point. With the correction it waits forever at the question about the body. `drop.diff` gives it real point responses.
 
 A second reviewer, who knew none of this, looked for faults on their own. Their findings are among those above. Each was repeated before it was written down here.
