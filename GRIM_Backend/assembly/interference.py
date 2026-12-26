@@ -60,7 +60,7 @@ class InterferenceInspector(QWidget):
         self.table.horizontalHeader().setSectionResizeMode(QHeaderView.ResizeToContents)
         self.table.itemChanged.connect(self._recalculate)
         layout.addWidget(self.table, 1)
-        self.figure = Figure(figsize=(5, 3), layout="constrained")
+        self.figure = Figure(figsize=(5, 3), dpi=100, layout="constrained")
         self.canvas = FigureCanvasQTAgg(self.figure)
         self.canvas.setMinimumHeight(210)
         self.axes = self.figure.add_subplot(111)
@@ -134,15 +134,15 @@ class InterferenceInspector(QWidget):
             return
         plan = self.plan_provider()
         if plan is None:
-            self.status.setText("Validate the current Assembly first, then inspect it here.")
+            self.status.setText("The vehicle has changed since it was built. Build it again to see its points and lines.")
             return
         for combo, key in ((self.frequency, "frequencies_ghz"), (self.azimuth, "azimuths_deg"), (self.elevation, "elevations_deg")):
             current = combo.currentData()
             combo.clear()
-            for value in plan.radar_grid[key]:
-                combo.addItem(f"{float(value):g}", float(value))
-            index = combo.findData(current)
-            combo.setCurrentIndex(index if index >= 0 else 0)
+            values = np.asarray(plan.radar_grid[key], float)
+            for value in values.tolist():
+                combo.addItem(f"{value:g}", value)
+            combo.setCurrentIndex(0 if current is None else int(np.argmin(np.abs(values - current))))
         try:
             if self._service is None:
                 self._service = load_ghost_module("assembly_inspector").ContributionInspector()
@@ -151,6 +151,16 @@ class InterferenceInspector(QWidget):
             return
         sample = tuple(float(combo.currentData()) for combo in (self.frequency, self.azimuth, self.elevation))
         self._launch(self._service, plan, sample, self._show)
+
+    def inspect_at(self, frequency, azimuth, elevation, polarization):
+        """Evaluate every placement at this look."""
+        if self._thread is not None:
+            return
+        for combo, value in ((self.frequency, frequency), (self.azimuth, azimuth), (self.elevation, elevation)):
+            combo.clear()
+            combo.addItem(f"{value:g}", value)
+        self.polarization.setCurrentText(polarization)
+        self._evaluate()
 
     def _launch(self, service, plan, sample, receiver):
         self._cancel = threading.Event()
@@ -255,9 +265,12 @@ class InterferenceInspector(QWidget):
         self.axes.clear()
         for label, value, color in (("Body", body, "#64748b"), ("Features", np.sum(metrics["applied"]), "#0e7490"), ("Total", metrics["total"], "#e87924")):
             self.axes.plot([0, value.real], [0, value.imag], marker="o", label=label, color=color)
-        self.axes.set(xlabel="Real F (m)", ylabel="Imaginary F (m)", aspect="equal", adjustable="datalim")
+        self.axes.set(aspect="equal", adjustable="datalim")
+        self.axes.set_xlabel("Real F (m)", fontsize=9)
+        self.axes.set_ylabel("Imaginary F (m)", fontsize=9)
+        self.axes.tick_params(labelsize=9)
         self.axes.grid(alpha=.25)
-        self.axes.legend(loc="upper right")
+        self.axes.legend(loc="upper right", fontsize=9)
         self._style_plot()
         self.canvas.draw_idle()
         sigma = metrics["sigma_total"]

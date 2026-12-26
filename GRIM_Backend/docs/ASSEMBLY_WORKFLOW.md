@@ -368,7 +368,8 @@ polarization at a time.
 - **Show the change from the body alone** draws how much the added parts raise or
   lower the RCS at each angle.
 - **Compare with a saved result** adds another vehicle's file to the plot and table.
-- Point at the plot to read every curve at one angle.
+- Point at the plot to read every curve at one angle. Click it to see under
+  [Interference](#interference) how the parts add up there.
 
 Averages and medians are taken in m², then written in dBsm. Only the angles in the
 result count, so a narrow peak between two of them is missed, and a stretch without
@@ -377,6 +378,22 @@ at, also when its own file holds more. With all angles, a compared file that has
 angle of the vehicle counts at just those, and any other file counts wherever the
 vehicle's angles reach. "none" means that the part returns nothing at
 those angles, for example because the body hides it.
+
+## Interference
+
+Parts add up as waves, so they can strengthen or cancel each other. This page shows it at
+one angle: the one you click in the plot under **Results**, or at first the vehicle's peak.
+**Azimuth** goes to another angle of the result.
+
+- **Alone** is the RCS that the part has on its own.
+- **Phase to the rest** says how its wave meets that of everything else: at 0 it adds
+  fully, at ±180 it works against it.
+- **If removed** says how many dB the vehicle changes at this angle without the part.
+- **The arrows** are the waves, laid tip to tail: the length is the strength, and 20 dB
+  less is a tenth of it. The thick one is the whole vehicle.
+
+**Single points and lines** opens a table of every placement at this angle. There you can
+try another strength or phase for one of them. It changes nothing in the vehicle.
 
 ## Files and repeatability
 

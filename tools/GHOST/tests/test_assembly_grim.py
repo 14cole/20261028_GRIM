@@ -25,6 +25,7 @@ if (_ROOT / "GRIM_Backend").is_dir() and str(_ROOT) not in sys.path:
 try:
     from PySide6.QtCore import QMimeData, QObject, QPoint, QPointF, QRect, Qt, QUrl
     from PySide6.QtGui import QDragEnterEvent, QDropEvent, QWheelEvent
+    from PySide6.QtTest import QTest
     from PySide6.QtWidgets import (
         QAbstractButton, QAbstractSpinBox, QApplication, QComboBox, QDialog, QFileDialog, QMessageBox,
         QPushButton, QWidget,
@@ -1850,6 +1851,81 @@ class PanelGuidance(BuildFiles):
         self.wait()
         self.assertIn("has changed since it was built", results.status.text())
         self.assertEqual({row[0] for row in self.table()}, {"Whole vehicle", "Body", "All added parts"})
+
+    def test_interference_shows_the_parts_at_the_clicked_angle(self):
+        panel, results, page = self.panel, self.results, self.workspace.interference_page
+        title = lambda: self.workspace.viewer_tabs.tabText(2)
+        said = lambda: {page.table.item(row, 0).text(): [page.table.item(row, column).text() for column in (1, 2, 3)]
+                        for row in range(page.table.rowCount())}
+        self.workspace.resize(1300, 850)
+        self.workspace.show()
+        self.assertEqual(title(), "Interference")
+        self.assertIn("Build the vehicle", page.message.text())
+        self.assertFalse(page.single.isEnabled())
+        self.body_and_mesh()
+        self.pick(panel.line_csv_picker, self.dir / "lines.csv")
+        self.units(panel.coordinate_units)
+        self.add_wing("Main wing")
+        panel.build_button.click()
+        self.wait()
+        # At first it is the peak of the vehicle, whatever the cut.
+        for elevation in (0.0, 20.0):
+            results.elevation.setCurrentIndex(results.elevation.findData(elevation))
+            self.wait()
+            self.assertEqual(page.azimuth.value(), float(self.table()[0][2]))
+        self.assertEqual(set(said()), {"Whole vehicle", "Body", "Main wing", "seam"})
+
+        def click(azimuth, drag=0):
+            canvas, axes = results.canvas, results.axes
+            x, y = axes.transData.transform((azimuth, sum(axes.get_ylim()) / 2)) / canvas.device_pixel_ratio
+            start = QPoint(round(x), round(canvas.height() - y))
+            QTest.mousePress(canvas, Qt.LeftButton, Qt.NoModifier, start)
+            QTest.mouseRelease(canvas, Qt.LeftButton, Qt.NoModifier, start + QPoint(drag, 0))
+        click(242.0)
+        self.assertEqual((title(), page.azimuth.value()), ("Interference at 240°", 240.0))
+        self.assertIn(240.0, [line.get_xdata()[0] for line in results.axes.lines if len(line.get_xdata()) == 2])
+        self.assertIs(self.workspace.viewer_tabs.currentWidget(), results)
+        click(90.0, drag=40)
+        self.assertEqual(title(), "Interference at 240°")
+        page.azimuth.stepBy(1)
+        self.assertEqual(title(), "Interference at 270°")
+        page.azimuth.setValue(236.0)                        # typed: the nearest angle that is stored
+        self.assertEqual((title(), page.azimuth.value()), ("Interference at 240°", 240.0))
+
+        # The numbers are those of the files, and of a build without the part.
+        def level(name):
+            grid = load(self.dir / name)
+            place = (list(grid["azimuths"]).index(240.0), list(grid["elevations"]).index(20.0), 0, 0)
+            return decibels(4 * np.pi * np.abs(amplitude(grid)[place]) ** 2)
+        before, whole = said(), level("body_vehicle.grim")
+        self.assertEqual(before["Whole vehicle"], [f"{whole:.1f}", "", ""])
+        self.assertEqual(before["Body"][0], f"{level('body.grim'):.1f}")
+        self.assertEqual(before["Body"][2], f"{level('body_parts.grim') - whole:+.1f}")
+        # The arrows of the parts lead from the start to the end of that of the vehicle.
+        arrows = [np.diff(np.array(line.get_data()), axis=1)[:, 0]
+                  for line in page.axes.lines if len(line.get_xdata()) == 2]
+        self.assertEqual(len(arrows), 4)
+        np.testing.assert_allclose(sum(arrows[1:]), arrows[0], atol=1e-9 * np.abs(arrows[0]).max())
+        self.assertAlmostEqual(decibels(4 * np.pi * float(arrows[0] @ arrows[0])), whole, places=4)
+        # Every placement at the same look, from the page's button.
+        inspector = self.workspace.interference_inspector
+        page.single.click()
+        self.wait(lambda: inspector._thread)
+        self.assertEqual(inspector._result["key"][1:], (float(results.frequency.currentData()), 240.0, 20.0))
+        self.assertIn(f"({whole:.4g} dBsm)", inspector.total.text())
+        self.workspace.interference_dialog.close()
+        with mock.patch.object(QMessageBox, "question", return_value=QMessageBox.Yes):
+            self.tick("Main wing", Qt.Unchecked)
+            panel.build_button.click()
+            self.wait()
+        results.elevation.setCurrentIndex(results.elevation.findData(20.0))
+        self.wait()
+        self.assertEqual(title(), "Interference at 240°")   # the choice stays
+        self.assertNotIn("Main wing", said())
+        self.assertEqual(before["Main wing"][2], f"{level('body_vehicle.grim') - whole:+.1f}")
+        self.assertTrue(panel.clear_all())
+        self.assertEqual((title(), page.table.isHidden()), ("Interference", True))
+        self.assertIn("Build the vehicle", page.message.text())
 
     def test_a_second_csv_joins_the_first(self):
         panel = self.panel
