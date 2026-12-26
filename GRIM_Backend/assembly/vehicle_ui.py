@@ -808,8 +808,8 @@ class VehicleAssemblyUiMixin:
         finally:
             self._using_files = False
 
-    def _which_one(self, what, paths):
-        raise ValueError(f"Which one is {what}: {_short_names(paths)}? Drop that file alone.")
+    def _which_one(self, what, paths, *others):
+        raise ValueError(" ".join([*others, f"Which one is {what}: {_short_names(paths)}? Drop that file alone."]))
 
     def _use_mesh(self, path):
         self.show_part("body")
@@ -888,10 +888,10 @@ class VehicleAssemblyUiMixin:
             mesh = self.surface_picker.path()
             self._announce(f"{Path(bodies[0]).name} is the body of this vehicle now" + (
                 "." if _same_file(before, mesh) else f", with its mesh {Path(mesh).name}."))
+        if len(bodies) > 1:
+            self._which_one("the body", bodies, *misfits)
         if misfits:
             raise ValueError(" ".join(misfits))
-        if len(bodies) > 1:
-            self._which_one("the body", bodies)
 
     # ---- adding parts ------------------------------------------------------
 

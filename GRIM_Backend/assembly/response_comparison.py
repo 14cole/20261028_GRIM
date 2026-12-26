@@ -6,7 +6,7 @@ import json
 import threading
 import zipfile
 import numpy as np
-from PySide6.QtCore import QObject, QSize, Qt, QThread, Signal, Slot
+from PySide6.QtCore import QLocale, QObject, QSize, Qt, QThread, Signal, Slot
 from PySide6.QtGui import QColor, QIcon, QPainter, QPen, QPixmap
 from PySide6.QtWidgets import (
     QCheckBox, QComboBox, QDoubleSpinBox, QFileDialog, QFrame, QHBoxLayout, QHeaderView, QLabel,
@@ -113,15 +113,33 @@ def read_response_cut(path, *, frequency, elevation, polarization, cancel_check=
     return frozen
 
 
+def _channel(polarizations, wanted):
+    """Which stored polarization is this one, by the names that the build goes by.
+
+    A file with one cross-polarized channel holds it for both, VH and HV.
+    """
+    names = {"V": "VV", "VERTICAL": "VV", "H": "HH", "HORIZONTAL": "HH"}
+    stored = [names.get(name, name) for name in (str(each).strip().upper() for each in polarizations)]
+    if wanted not in stored and wanted in ("VH", "HV"):
+        wanted = "HV" if wanted == "VH" else "VH"
+    if stored.count(wanted) != 1:
+        raise ValueError(f"polarization {wanted} is not stored exactly once.")
+    return stored.index(wanted)
+
+
 def _read_response_cut(path, *, frequency, elevation, polarization, cancel_check=lambda: False):
     """Stream only the selected values from compressed NPY, without a grid copy."""
     az, el, frequencies, pol = response_axes(path)
     def exact(axis, value):
-        matches = np.flatnonzero(np.asarray(axis, str) == str(value)) if isinstance(value, str) else np.flatnonzero(np.isclose(axis.astype(float), value, rtol=0, atol=1e-10))
+        matches = np.flatnonzero(np.isclose(axis.astype(float), value, rtol=0, atol=1e-10))
         if len(matches) != 1:
             raise ValueError(f"{Path(path).name}: cut sample {value!r} is not stored exactly once.")
         return int(matches[0])
-    ei, fi, pi = exact(el, elevation), exact(frequencies, frequency), exact(pol, polarization)
+    ei, fi = exact(el, elevation), exact(frequencies, frequency)
+    try:
+        pi = _channel(pol, str(polarization))
+    except ValueError as exc:
+        raise ValueError(f"{Path(path).name}: {exc}") from exc
     storage = _response_sample_storage(path)
     if storage is None:
         from GRIM_Backend.datasets.grid import RcsGrid
@@ -201,8 +219,13 @@ def _covered(built, azimuths):
 
 
 def _nearest(azimuths, azimuth):
-    """The one of these azimuths that is nearest to this one, the short way round."""
-    return float(azimuths[np.argmin(np.abs((azimuths - azimuth + 180.) % 360. - 180.))])
+    """The one of these azimuths that is nearest to this one, the short way round.
+
+    A closed sweep holds one look at both of its ends: that is the one with the nearer number.
+    """
+    turn = np.abs((azimuths - azimuth + 180.) % 360. - 180.)
+    nearest = azimuths[turn <= turn.min() + 1e-6]
+    return float(nearest[np.argmin(np.abs(nearest - azimuth))])
 
 
 def _angle_weights(azimuths):
@@ -358,8 +381,20 @@ COLUMNS = (
 
 
 class _AngleBox(QDoubleSpinBox):
+    """An angle that is shown with a point, and entered with a point or a comma, on every system."""
+
+    def __init__(self, parent=None):
+        super().__init__(parent)
+        self.setLocale(QLocale.c())
+
     def textFromValue(self, value):
-        return f"{value:g}"
+        return f"{value:.7g}"
+
+    def validate(self, text, position):
+        return super().validate(text.replace(",", "."), position)
+
+    def valueFromText(self, text):
+        return super().valueFromText(text.replace(",", "."))
 
 
 class _PlotToolbar(NavigationToolbar2QT):

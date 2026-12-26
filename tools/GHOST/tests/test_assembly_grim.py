@@ -24,7 +24,7 @@ _ROOT = Path(__file__).resolve().parents[3]
 if (_ROOT / "GRIM_Backend").is_dir() and str(_ROOT) not in sys.path:
     sys.path.append(str(_ROOT))
 try:
-    from PySide6.QtCore import QMimeData, QObject, QPoint, QPointF, QRect, Qt, QUrl
+    from PySide6.QtCore import QLocale, QMimeData, QObject, QPoint, QPointF, QRect, Qt, QUrl
     from PySide6.QtGui import QDragEnterEvent, QDragMoveEvent, QDropEvent, QWheelEvent
     from PySide6.QtTest import QTest
     from PySide6.QtWidgets import (
@@ -527,6 +527,30 @@ class WingRecipes(BuildFiles):
         path.write_text(json.dumps(payload))
         self.assertEqual(read_feature_assembly_recipe(path).values.wings, [])
 
+    def test_a_run_keeps_the_parts_file_of_another_vehicle(self):
+        """x_vehicle.grim and x.grim both have x_parts.grim beside them."""
+        for first, second in (("x_vehicle.grim", "x.grim"), ("y.grim", "y_vehicle.grim")):
+            parts = self.dir / f"{first[0]}_parts.grim"
+            both = self.save(self.values(wings=[], output_grim=first), "both.assembly.json")
+            one = self.save(self.values(wings=[], output_grim=second, excluded_line_ids={"side"}), "one.assembly.json")
+            run = lambda path, command="run": headless.main(["--quiet", command, str(path)] + (
+                ["--acknowledge-warnings"] if command == "run" else []))
+            with contextlib.redirect_stdout(io.StringIO()):
+                self.assertEqual(run(both), 0)
+            before = parts.read_bytes()
+            for command in ("validate", "run"):
+                said = io.StringIO()
+                with self.subTest(second, command=command), contextlib.redirect_stderr(said):
+                    self.assertEqual(run(one, command), 1)
+                    self.assertIn(f"{parts.name} holds the parts of {first}", said.getvalue())
+            self.assertEqual((parts.read_bytes(), (self.dir / second).exists()), (before, False))
+            # Its own file can be built again, and so can the other one once the first is gone.
+            with contextlib.redirect_stdout(io.StringIO()):
+                self.assertEqual(run(both), 0)
+                (self.dir / first).unlink()
+                self.assertEqual(run(one), 0)
+            self.assertNotEqual(parts.read_bytes(), before)
+
     def test_an_earlier_vehicle_keeps_its_fade_toward_edge_on(self):
         low = self.body("low.grim", np.arange(0.0, 360.0, 30.0), (3.0,))
         path = self.save(self.values(base_grim="low.grim", wings=[]))
@@ -776,11 +800,11 @@ class ScenePicking(unittest.TestCase):
         self.assertIsNone(surface_depth([near, far], (8, 8)))
 
     def test_distance_to_a_path(self):
-        from GRIM_Backend.assembly.scene_picking import path_distance
-        path = [[0, 0, 0], [10, 0, 0], [10, 10, 0]]
-        for pointer, distance in (((5, 3), 3), ((13, 5), 3), ((-3, -4), 5), ((10, 0), 0)):
-            self.assertAlmostEqual(path_distance(path, np.array(pointer, float)), distance)
-        self.assertAlmostEqual(path_distance([[1, 1, 0], [1, 1, 0]], np.array([4.0, 5.0])), 5)
+        from GRIM_Backend.assembly.scene_picking import nearest_on_path
+        path = [[0, 0, 0], [10, 0, 0], [10, 10, 2]]
+        for pointer, distance, depth in (((5, 3), 3, 0), ((13, 5), 3, 1), ((-3, -4), 5, 0), ((10, 0), 0, 0)):
+            np.testing.assert_allclose(nearest_on_path(path, np.array(pointer, float)), (distance, depth))
+        self.assertAlmostEqual(nearest_on_path([[1, 1, 0], [1, 1, 0]], np.array([4.0, 5.0]))[0], 5)
 
     def test_outline_keeps_open_and_sharp_edges(self):
         from GRIM_Backend.assembly.scene_picking import outline
@@ -847,6 +871,22 @@ class ScenePicking(unittest.TestCase):
         self.assertEqual(pick([0.0, 0.3, 0.1], 1.1 * reach)[0], "body")
         workspace.set_group_visible("feature-assembly/wings/Upper", False)
         self.assertEqual(pick([0.8, 0.1, 0.01]), ("wing", "Lower", ""))
+
+    def test_of_two_that_lie_over_each_other_the_front_one_is_picked(self):
+        """Whichever comes first in the CSV: a point on the top and one on the bottom, and two lines."""
+        for sides in ((-0.1, 0.1), (0.1, -0.1)):
+            names = tuple("lower" if z < 0 else "upper" for z in sides)
+            _workspace, canvas, pick = self.scene(
+                point_locations_cad_m={"rivet": np.array([[0.0, 0.3, z] for z in sides])},
+                point_placement_ids={"rivet": names},
+                line_paths_cad_m={"gap": {name: np.array([[-0.1, -0.9, z], [-0.1, 0.0, z]])
+                                          for name, z in zip(names, sides)}})
+            canvas.set_projection_mode(True)
+            for elevation, front in ((90, "upper"), (-90, "lower")):
+                with self.subTest(csv=names, seen_from=elevation):
+                    canvas.axes.view_init(elev=elevation, azim=-90)
+                    self.assertEqual(pick([0.0, 0.3, 0.1]), ("point", "rivet", front))
+                    self.assertEqual(pick([-0.1, -0.5, 0.1]), ("line", "gap", front))
 
     def test_the_wheel_zooms_about_the_pointer(self):
         from matplotlib.backend_bases import MouseEvent
@@ -1233,6 +1273,7 @@ class PanelGuidance(BuildFiles):
         write_point_response(self.dir / "button.grim", handed_point_response(5.0, 5.0, 0.01, 3.0))
         self.body("body.grim", np.arange(0.0, 360.0, 30.0))
         shutil.copy(self.dir / "box.stl", self.dir / "other.stl")
+        shutil.copy(self.dir / "body.grim", self.dir / "second.grim")
         text = (self.dir / "buttons.csv").read_text()
         (self.dir / "bad.csv").write_text(text.replace("0.05", "near"))
         (self.dir / "ansi.csv").write_bytes(text.replace("button1", "Kn\u00f6pfe").encode("cp1252"))
@@ -1248,6 +1289,9 @@ class PanelGuidance(BuildFiles):
                  "save it as .CSV UTF-8.*So it is not clear what button.grim is for"),
                 (("box.stl", "other.stl", "body.grim"), {("body", ""): "body.grim"},
                  "Which one is the body's surface mesh: box.stl, other.stl"),
+                # Both problems are told at once.
+                (("seam.grim", "body.grim", "second.grim"), {("body", ""): "Choose file\u2026"},
+                 "seam.grim is a 2-D response.*Which one is the body: body.grim, second.grim"),
                 (("box.stl", "box.stl.assembly.json", "body.grim"), {("body", ""): "body.grim"},
                  "body.grim is the body of this vehicle now")):
             with self.subTest(names):
@@ -1569,6 +1613,7 @@ class PanelGuidance(BuildFiles):
         self.wait()
         self.assertEqual(self.parts()["wing", "Main wing 2"], ("2", "wing.geo", 2, ""))
         self.assertIn("right side faces aft", page.orientation_label.text())
+        self.assertIn("more than 60\u00b0 are taken as at 60\u00b0", page.oblique.toolTip())
         # The 3-D view shows it in the color of its row.
         group = feature_preview_group_id("wings", "Main wing 2")
         self.assertIn(group, self.workspace.scene_model.group_ids)
@@ -2099,12 +2144,17 @@ class PanelGuidance(BuildFiles):
             return page.azimuth.value(), *(
                 line.get_xdata()[0] for line in results.axes.lines if len(set(line.get_xdata())) == 1)
         for angles, typed in (((0.0, 360.0, 15.0), ((-90.0, 270.0), (353.0, 0.0), (-20.0, 345.0), (187.0, 180.0))),
-                              ((-180.0, 181.0, 15.0), ((270.0, -90.0), (353.0, 0.0), (200.0, -165.0)))):
+                              ((-180.0, 181.0, 15.0), ((270.0, -90.0), (353.0, 0.0), (200.0, -165.0),
+                                                       (179.0, 180.0), (-179.0, -180.0))),
+                              # The same look closes the sweep, but it can be measured twice.
+                              ((0.0, 361.0, 15.0), ((359.0, 360.0), (1.0, 0.0), (-20.0, 345.0)))):
             build(*angles)
             for azimuth, wanted in typed:
                 with self.subTest(angles, typed=azimuth):
                     page.azimuth.setValue(azimuth)
                     self.assertEqual(at(), (wanted, wanted))
+        page.azimuth.stepUp()                   # from 345, and there it ends
+        self.assertEqual(at(), (360.0, 360.0))
         # Another body can have other angles, or none there: then it is the peak again.
         page.azimuth.setValue(-45.0)
         build(0.0, 360.0, 20.0)
@@ -2121,10 +2171,64 @@ class PanelGuidance(BuildFiles):
         self.assertEqual(inspector._result["key"][2], 60.0)
         # Enter ends an entry there, and presses no button that would undo it.
         self.assertFalse(any(button.autoDefault() for button in self.workspace.interference_dialog.findChildren(QPushButton)))
-        with mock.patch.object(inspector, "_evaluate"):
+        # The next look can have a polarization that the one before does not hold.
+        with mock.patch.object(inspector, "_evaluate"), mock.patch.object(sys, "excepthook") as failed:
             inspector.inspect_at(3.0, 45.0, 0.0, "HV")
-        self.assertEqual(inspector.polarization.currentText(), "HV")
+        self.assertEqual((inspector.polarization.currentText(), failed.call_count), ("HV", 0))
         self.workspace.interference_dialog.close()
+
+    def test_results_find_a_polarization_by_the_names_of_the_build(self):
+        """One HV stands for both cross-pols, and the added parts are the same in both."""
+        panel, results = self.panel, self.results
+        self.body_and_mesh()
+        self.pick(panel.line_csv_picker, self.dir / "lines.csv")
+        self.units(panel.coordinate_units)
+        for channels, stored in ((["VV", "HH", "HV"], ("VV", "HH", "VH")), (["VV", "HH", "VH", "HV"],) * 2):
+            def renamed(payload):
+                for key in ("rcs_amp_real", "rcs_amp_imag", "rcs_power", "rcs_phase"):
+                    payload[key] = payload[key][..., [0, 1, 2, 2][:len(channels)]]
+                payload["polarizations"] = np.array(channels)
+                for key in ("polarization_alias_primary", "polarization_aliases_json"):
+                    payload.pop(key, None)
+
+            name = "_".join(channels)
+            self.pick(panel.base_picker, self.rewrite(self.dir / "body.grim", f"{name}.grim", renamed))
+            panel.output_picker.set_path(str(self.dir / f"out_{name}.grim"))
+            panel.output_picker.editing_finished.emit()
+            panel.build_button.click()
+            self.wait()
+            for polarization in stored:
+                with self.subTest(channels, polarization=polarization):
+                    results.polarization.setCurrentText(polarization)
+                    self.wait()
+                    self.assertEqual((results.polarization.currentText(), results._last_result["errors"]),
+                                     (polarization, []))
+                    self.assertEqual({row[0] for row in self.table()}, {"Whole vehicle", "Body", "seam", "All added parts"})
+                    page = self.workspace.interference_page
+                    self.assertEqual({page.table.item(row, 0).text() for row in range(page.table.rowCount())},
+                                     {"Whole vehicle", "Body", "seam"})
+
+    def test_an_angle_is_read_as_it_is_shown_on_every_system(self):
+        """A German Windows writes 47,5 and reads 47.5 as 475."""
+        before = QLocale()
+        self.addCleanup(QLocale.setDefault, before)
+        QLocale.setDefault(QLocale(QLocale.Language.German, QLocale.Country.Germany))
+        for kind in (interference_page._StoredAngle, response_comparison._AngleBox):
+            box = kind()
+            self.addCleanup(box.deleteLater)
+            box.setDecimals(4)
+            box.setRange(-720.0, 720.0)
+            box.setSuffix("\u00b0")
+            box.show()
+            box.setValue(147.1234)
+            self.assertEqual(box.text(), "147.1234\u00b0")
+            QTest.keyClick(box, Qt.Key.Key_Return)
+            self.assertEqual(box.value(), 147.1234)
+            for typed in ("47.5", "47,5"):
+                box.selectAll()
+                QTest.keyClicks(box, typed)
+                QTest.keyClick(box, Qt.Key.Key_Return)
+                self.assertEqual((box.value(), box.text()), (47.5, "47.5\u00b0"))
 
     def test_interference_numbers_have_no_minus_zero(self):
         number = interference_page._number

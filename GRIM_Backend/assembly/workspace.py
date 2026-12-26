@@ -27,9 +27,9 @@ import numpy as np
 from GRIM_Backend.assembly.scene_picking import (
     REACH,
     clicked_side,
+    nearest_on_path,
     on_screen,
     outline,
-    path_distance,
     surface_depth,
 )
 from GRIM_Backend.assembly.skin_view import SHOWN, solid_skin
@@ -3496,7 +3496,8 @@ if GUI_AVAILABLE:
         def _part_at(self, x: float, y: float) -> tuple[str, str, str] | None:
             """Kind, name and placement ID of the part drawn at a canvas pixel.
 
-            Follows the drawing order: points and lines, then the surface in front.
+            Follows the drawing order: points and lines, then the surface in front. Of two
+            points or two lines that lie over each other it is the one in front as well.
             """
 
             axes = self.scene_canvas.axes
@@ -3517,22 +3518,23 @@ if GUI_AVAILABLE:
                         surfaces.append((depth, group.style["layer"], (kind, name, "")))
                     continue
                 if group.kind == "points":
-                    distances = np.linalg.norm(
-                        on_screen(axes, group.geometry)[:, :2] - pointer, axis=1
-                    )
+                    drawn = on_screen(axes, group.geometry)
+                    distances, depths = np.linalg.norm(drawn[:, :2] - pointer, axis=1), drawn[:, 2]
                 else:
-                    distances = [
-                        path_distance(on_screen(axes, path), pointer)
+                    distances, depths = np.array([
+                        nearest_on_path(on_screen(axes, path), pointer)
                         for path in group.geometry
-                    ]
-                index = int(np.argmin(distances))
-                if distances[index] <= reach:
+                    ]).reshape(-1, 2).T
+                for index in np.flatnonzero(distances <= reach):
                     identifier = ids[index] if index < len(ids) else ""
                     features.append(
-                        (float(distances[index]), (kind, name, identifier))
+                        (float(distances[index]), (kind, name, identifier), float(depths[index]))
                     )
             if features:
-                return min(features)[1]
+                nearest, (kind, *_rest), _depth = min(features)
+                same_place = nearest + self.scene_canvas.device_pixel_ratio
+                return min((each for each in features if each[0] <= same_place and each[1][0] == kind),
+                           key=lambda each: each[2])[1]
             if not surfaces:
                 return None
             lead = _LAYER_LEAD * (max(reached) - min(reached))

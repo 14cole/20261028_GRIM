@@ -924,6 +924,8 @@ class MirrorImages(BuildFiles):
             ("both sides, one drawn in two lines",
              [["r", (0.1, 0.0), (0.2, 0.2)], ["l1", (-0.1, 0.0), (-0.15, 0.1)], ["l2", (-0.2, 0.2), (-0.15, 0.1)]],
              ()),
+            ("both sides, one reaches further",
+             [["r", (0.1, 0.0), (0.2, 0.1)], ["l", (-0.1, 0.0), (-0.195, 0.095)]], ("r",)),
             ("from the plane outward", [["a", (0.0, 0.1), (0.2, 0.1)]], ("a",)),
             ("a hinge beside the plane", [["a", (0.002, -0.4), (0.004, 0.0), (0.002, 0.4)]], ("a",)),
         ):
@@ -932,7 +934,9 @@ class MirrorImages(BuildFiles):
 
     def test_lines_over_their_own_image_are_refused(self):
         for lines in ([["frame", (0.0, 0.0), (0.2, 0.0), (0.2, 0.2), (0.0, 0.2), (0.0, 0.0)]],
-                      [["frame", (-0.1, 0.1), (0.2, 0.1)]], [["frame", (-0.1, 0.1), (0.2, 0.3)]]):
+                      [["frame", (-0.1, 0.1), (0.2, 0.1)]], [["frame", (-0.1, 0.1), (0.2, 0.3)]],
+                      # Also when it reaches only a little further on one side.
+                      [["frame", (-0.19, 0.1), (0.2, 0.1)]], [["frame", (0.199, 0.1), (0.0, 0.1), (-0.2, 0.1)]]):
             with self.subTest(lines=lines):
                 self.place([["p", 0.1, 0.0]], lines)
                 with self.assertRaisesRegex(ValueError, r"^The mirror image of frame would lie over .*untick"):

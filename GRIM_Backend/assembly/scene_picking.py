@@ -20,14 +20,17 @@ def on_screen(axes, points) -> np.ndarray:
     return np.column_stack((axes.transData.transform(np.column_stack((x, y))), depth))
 
 
-def path_distance(pixels, pointer) -> float:
-    """Distance in pixels from the pointer to a drawn path."""
+def nearest_on_path(drawn, pointer) -> tuple[float, float]:
+    """Distance in pixels from the pointer to a drawn path, and the path's depth there."""
 
-    pixels = np.asarray(pixels, dtype=float)[:, :2]
-    starts, edges = pixels[:-1], np.diff(pixels, axis=0)
-    along = np.sum((pointer - starts) * edges, axis=1) / np.maximum(np.sum(edges**2, axis=1), 1e-20)
+    drawn = np.asarray(drawn, dtype=float)
+    starts, edges = drawn[:-1], np.diff(drawn, axis=0)
+    along = np.sum((pointer - starts[:, :2]) * edges[:, :2], axis=1) / np.maximum(
+        np.sum(edges[:, :2]**2, axis=1), 1e-20)
     nearest = starts + np.clip(along, 0.0, 1.0)[:, None] * edges
-    return float(np.min(np.linalg.norm(nearest - pointer, axis=1)))
+    distances = np.linalg.norm(nearest[:, :2] - pointer, axis=1)
+    index = int(np.argmin(distances))
+    return float(distances[index]), float(nearest[index, 2])
 
 
 def surface_depth(pixels, pointer) -> float | None:

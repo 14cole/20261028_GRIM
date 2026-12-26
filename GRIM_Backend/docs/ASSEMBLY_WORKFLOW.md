@@ -174,7 +174,8 @@ follow it everywhere. A step stored in an older vehicle file is not used.
 
 Under **More options**:
 
-- **Correct slanted looks** is for bare-metal sections, as for line features.
+- **Correct slanted looks** is for bare-metal sections, as for line features. Looks slanted
+  by more than 60 degrees are taken as at 60 degrees.
 - **Corner estimates** add the double bounce between wing and body, from physical
   optics. Both faces are taken as flat bare metal, so a curved body returns less.
   They are good to about 3 dB for a corner near square. The wider the faces, the
@@ -420,3 +421,7 @@ A saved recipe also runs without the GUI, with the same checks:
 python -m GRIM_Backend.assembly.headless validate vehicle.assembly.json
 python -m GRIM_Backend.assembly.headless run vehicle.assembly.json
 ```
+
+`x_vehicle.grim` and `x.grim` have the same parts file, `x_parts.grim`. The tab asks before it
+replaces one. A run without the GUI stops when that file holds the parts of the other vehicle:
+give the output another name.

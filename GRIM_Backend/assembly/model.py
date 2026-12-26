@@ -990,6 +990,30 @@ def _features_only_grim_output_path(
     return output.with_name(output.stem.removesuffix("_vehicle") + "_parts" + output.suffix)
 
 
+def _feature_record(path: Path) -> str:
+    """What was added in an assembled file, as the vehicle and its parts file both hold it."""
+
+    import numpy as np
+
+    try:
+        with np.load(path, allow_pickle=False) as stored:
+            return str(stored["feature_provenance_json"])
+    except Exception:  # no file, or none that Assembly wrote
+        return ""
+
+
+def _vehicle_that_owns_the_parts(output: Path) -> Path | None:
+    """The other vehicle whose parts file a build of ``output`` would replace, if there is one.
+
+    ``x_vehicle.grim`` and ``x.grim`` share the name ``x_parts.grim``.
+    """
+
+    stem = output.stem.removesuffix("_vehicle")
+    other = output.with_name(stem + ("" if output.stem != stem else "_vehicle") + output.suffix)
+    record = _feature_record(_features_only_grim_output_path(output))
+    return other if record and record == _feature_record(other) != _feature_record(output) else None
+
+
 def _path_key(path: Path) -> str:
     """Comparable canonical path key (case-insensitive on Windows)."""
 

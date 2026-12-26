@@ -25,6 +25,9 @@ from typing import Any, Callable, Sequence
 from GRIM_Backend.assembly.model import (
     WORKLOAD_REVIEW_WARNING_PREFIX,
     FeatureAssemblyFormModel,
+    _features_only_grim_output_path,
+    _normalized_grim_output_path,
+    _vehicle_that_owns_the_parts,
     assembly_build_confirmation_required,
     coerce_feature_workflow,
     estimate_validated_assembly_plan_workload,
@@ -86,6 +89,12 @@ def prepare_recipe(
         # The tab reads the placement CSVs when it loads a recipe.
         model.discover_dataset_ids(adapter)
     model.validate()
+    output = _normalized_grim_output_path(model.values.output_grim, base_dir=model.values.base_dir)
+    if (other := _vehicle_that_owns_the_parts(output)) is not None:
+        raise ValueError(
+            f"{_features_only_grim_output_path(output).name} holds the parts of {other.name}, and this build "
+            f"would replace them. Give {output.name} another name in the recipe."
+        )
     plan = model.prepare_preview(
         adapter,
         cancel_check=cancel_check,

@@ -99,7 +99,8 @@ class WingPage(QWidget):
         self.oblique.setToolTip(
             "For looks slanted along the span, solve the section at the reduced frequency "
             "f·cos(slant). Exact for a long bare-metal section, not for a coated or "
-            "dielectric one. Takes more 2-D solves.")
+            "dielectric one. Looks slanted by more than 60° are taken as at 60°. "
+            "Takes more 2-D solves.")
         more.addWidget(self.oblique)
         note = QLabel(
             "Corner estimates: the double bounce where the wing meets the body, by physical "

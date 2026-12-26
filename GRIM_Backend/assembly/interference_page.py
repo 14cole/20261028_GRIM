@@ -2,11 +2,12 @@
 import numpy as np
 from PySide6.QtCore import QSignalBlocker, QSize, Qt, Signal
 from PySide6.QtWidgets import (
-    QDoubleSpinBox, QHBoxLayout, QHeaderView, QLabel, QPushButton, QTableWidget, QTableWidgetItem,
-    QVBoxLayout, QWidget,
+    QHBoxLayout, QHeaderView, QLabel, QPushButton, QTableWidget, QTableWidgetItem, QVBoxLayout, QWidget,
 )
 from matplotlib.backends.backend_qtagg import FigureCanvasQTAgg
 from matplotlib.figure import Figure
+
+from GRIM_Backend.assembly.response_comparison import _AngleBox
 
 START_TEXT = "Build the vehicle to see here how its parts add up at one angle."
 COLUMNS = (
@@ -18,13 +19,10 @@ COLUMNS = (
 )
 
 
-class _StoredAngle(QDoubleSpinBox):
+class _StoredAngle(_AngleBox):
     """An azimuth that steps from one stored angle to the next."""
 
     angles = np.zeros(1)
-
-    def textFromValue(self, value):
-        return f"{value:g}"
 
     def stepBy(self, steps):
         place = int(np.argmin(np.abs(self.angles - self.value()))) + steps
