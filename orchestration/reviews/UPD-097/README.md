@@ -82,7 +82,7 @@ At rest a picture with eight wings takes 88 instead of 449 ms. The wings look th
 
 **The same file dropped again (097).** Paths are compared as text. On Windows a dropped file is called `C:/…`, but the same file in an opened vehicle is called `C:\…`. So GRIM takes the CSV of an opened vehicle for another one and asks whether to add its points, and "Add" doubles them. Right with `drop.diff`, which compares files with `_path_key`.
 
-**The body solved again under its name (097).** When it is dropped again, the old mesh and its units stay. With other units Build says what is wrong. With another mesh Build does not notice, and the shadows come from the old one. Right with `drop.diff`.
+**The body solved again under its name (097).** When it is dropped again, the old mesh and its units stay, although a body under a new name brings its own along. Build says so: it refuses other units and warns about another mesh. Right with `drop.diff`.
 
 **The chosen angle after a new build (098).** When the new body has other azimuths, the page moves to 40°, but the dashed line in Results stays at 45°. Right with `drop.diff`.
 
