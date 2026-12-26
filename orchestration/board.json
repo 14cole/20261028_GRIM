@@ -1648,5 +1648,32 @@
     "**GHOST:** correct the cut column title \"IBC/Resistance\" on the Geometry page (2026-12-25). That is UPD-091.",
     "**GHOST:** hide the Line Expansion page for now. Its calculation stays, because the Assembly tab and the PO solver use it (2026-12-25). That is UPD-092.",
     "**PO Solver tab:** a dot for every radar look, percent complete in the State column, a finished run replaces the plot, and no advice or warning about azimuth steps, in the result file either (answered in the Assembly session, 2026-12-26). These are UPD-099 and 100."
+  ],
+  "branch": "claude/pensive-thompson-qgtjro",
+  "reviews": [
+    {
+      "area": "Plotting, ISAR",
+      "brief": "plotting.md",
+      "reviewer": "",
+      "state": "Not started"
+    },
+    {
+      "area": "PO Solver",
+      "brief": "po_solver.md",
+      "reviewer": "",
+      "state": "Not started"
+    },
+    {
+      "area": "Assembly",
+      "brief": "assembly.md",
+      "reviewer": "",
+      "state": "Not started"
+    },
+    {
+      "area": "GHOST",
+      "brief": "ghost.md",
+      "reviewer": "",
+      "state": "Not started"
+    }
   ]
 }

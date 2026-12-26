@@ -70,6 +70,9 @@ def render(state):
         [e['session'], e['area'], f"`{e['branch']}`", e['doing']] for e in state['enrolled']])
     seen = table(['Area', 'Branch and latest commit', 'Overlap to watch'], [
         [f"**{w['area']}**", f"`{w['branch']}` {commit(state, w['sha'])}", w['overlap']] for w in state['waiting']])
+    briefs = f"https://github.com/{state['repo']}/blob/{state['branch']}/orchestration/cross_review/"
+    reviews = table(['Area', 'Brief', 'Reviewer', 'State'], [
+        [f"**{r['area']}**", f"[what to look at]({briefs}{r['brief']})", r['reviewer'] or '–', r['state']] for r in state['reviews']])
     parts = {
         'MAIN': commit(state, state['main']['sha']),
         'CHECKS': state['main']['checks'],
@@ -77,6 +80,9 @@ def render(state):
         'OWNER_QUESTIONS': '\n'.join(f'- {q}' for q in state['owner_questions']) or 'None.',
         'DECIDED': '\n'.join(['**Decided by the owner**\n'] + [f'- {d}' for d in state['owner_decisions']]) if state['owner_decisions'] else '',
         'SUBMISSIONS': subs or 'None in progress.',
+        'REVIEWS': ('## Skeptical review of `main`\n\nThe owner has everything that was merged since 2026-12-24 checked once more, by reviewers who had no part in it. '
+                    'Accuracy comes first, and speed only if time is left. See [How to review](#how-to-review).\n\n' + reviews + '\n\n') if reviews else '',
+        'BRANCH': state['branch'],
         'MERGED': ('## Merged\n\n' + done + '\n\n') if done else '',
         'ENROLLED': enrolled or 'Nobody yet.',
         'WAITING': ('## On branches, not submitted yet\n\nListed so overlaps are visible early. None of this has been reviewed.\n\n' + seen + '\n\n') if seen else '',

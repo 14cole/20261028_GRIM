@@ -26,12 +26,15 @@ faulthandler.dump_traceback_later(600, exit=True)               # says where it 
 subprocess.run(['powershell', '-NoProfile', '-Command', 'Set-DisplayResolution -Width 1920 -Height 1080 -Force'], capture_output=True)
 os.environ.update(QT_QPA_PLATFORM='windows', WORK=tempfile.mkdtemp())
 sys.path[1:1] = [str(tree), str(tree / 'tools/GHOST'), str(HERE.parent / 'UPD-024_to_028')]
+sys.path.append(str(tree / 'tools/FREDDY'))
 os.chdir(tree / 'tools/GHOST')
 import numpy as np
 from PySide6.QtCore import QBuffer, QByteArray, QPoint, Qt, QTimer
 from PySide6.QtWidgets import QWidget
 from window import app, open_window, settle
 from GRIM_Backend.datasets.grid import RcsGrid
+from ibc.converter_dialog import FileConverterDialog
+from ibc.material_explorer import MaterialExplorerWidget
 from tests.test_assembly_features import box, write_stl
 
 user32, shell32 = ctypes.WinDLL('user32'), ctypes.WinDLL('shell32')
@@ -42,11 +45,13 @@ for name, kinds in dict(SetWindowPos=[ctypes.c_void_p, ctypes.c_void_p, *[ctypes
 print('screen:', user32.GetSystemMetrics(0), 'x', user32.GetSystemMetrics(1), '| Windows', sys.getwindowsversion().build, flush=True)
 
 folder = Path(tempfile.mkdtemp(prefix='dropped_from_')) / 'files for GRIM'; folder.mkdir()
-SETS = 'plain', 'plain_shift', 'open_shift', 'plain_range1', 'plain_range2', 'copy_shift', 'network', 'network_shift', 'table', 'table_shift', 'plot_shift', 'assembly', 'assembly_shift', 'po_shift', 'range1', 'range2', 'range3'
+SETS = 'plain', 'plain_shift', 'open_shift', 'plain_range1', 'plain_range2', 'copy_shift', 'network', 'network_shift', 'table', 'table_shift', 'plot_shift', 'assembly', 'assembly_shift', 'po_shift', 'range1', 'range2', 'range3', 'converter_shift', 'materials_shift'
 angles = np.arange(0., 360., 30.)
 for one in SETS:
     if one.startswith(('table', 'plot', 'range')):
         RcsGrid(angles, [0.], [3.], ['VV'], rcs=np.full((12, 1, 1, 1), 1. + 0j), units=dict(azimuth='deg', elevation='deg', frequency='GHz')).save(str(folder / f'{one}.grim'))
+    elif one.startswith(('converter', 'materials')):
+        (folder / f'{one}.csv').write_text('frequency_ghz,eps_real,eps_imag,mu_real,mu_imag\n8,3,-0.1,1,0\n9,3,-0.1,1,0\n')
     else:
         write_stl(folder / f'{one}.stl', box((.4, 1., .2)))
 where = {path.stem: path for path in folder.iterdir()}
@@ -217,7 +222,13 @@ def work():
         page = window.po_solver.workspace
         state = lambda: f"mesh: {Path(page.mesh.path()).name or 'none'}, says: {page.error.text()[:120]}"
         one(['po_shift'], (page.canvas,), True, "GRIM's PO Solver tab")
-        show(lambda: (window.hide(), holds.show(), holds.raise_()))         # last, as Explorer may open a window of its own
+        show(lambda: (window.hide(), converter.show(), converter.raise_()))
+        state = lambda: f"file: {Path(converter.path_edit.text()).name or 'none'}"
+        one(['converter_shift'], (converter,), True, "FREDDY's File Converter")
+        show(lambda: (converter.hide(), materials.show(), materials.raise_()))
+        state = lambda: f'materials: {len(materials.model.sources)}'
+        one(['materials_shift'], (materials,), True, "FREDDY's Material Explorer"); picture('after the drop on the Material Explorer')
+        show(lambda: (materials.hide(), holds.show(), holds.raise_()))      # last, as Explorer may open a window of its own
         state = lambda: holds.said
         one(['open_shift'], (holds,), True, 'a window that has the file still open'); picture('after a file that was still open')
         time.sleep(6.); print('      open_shift, after it was closed:', 'there' if where['open_shift'].exists() else 'gone', flush=True)
@@ -233,6 +244,9 @@ def open_tab(name):
 takes, copies, holds = Takes(), Copies(), Holds()
 for number, plain in enumerate((takes, copies, holds)):
     plain.setAcceptDrops(True); plain.setWindowFlag(Qt.WindowType.WindowStaysOnTopHint); plain.setGeometry(930 + 500 * (number % 2), 100 + 460 * (number // 2), 460, 380); plain.show()
+converter, materials = FileConverterDialog(), MaterialExplorerWidget()
+for each in converter, materials:
+    each.setWindowFlag(Qt.WindowType.WindowStaysOnTopHint); each.setGeometry(930, 60, 900, 860)
 window = open_window(1000, 960); window.setWindowFlag(Qt.WindowType.WindowStaysOnTopHint); window.move(912, 0); window.hide()
 thread = threading.Thread(target=work, daemon=True); thread.start()
 while thread.is_alive():

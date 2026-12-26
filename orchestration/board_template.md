@@ -7,7 +7,7 @@ Last updated {{UPDATED}}.
 
 {{SUBMISSIONS}}
 
-{{MERGED}}## Questions for the owner
+{{REVIEWS}}{{MERGED}}## Questions for the owner
 
 {{OWNER_QUESTIONS}}
 
@@ -53,6 +53,23 @@ Posting from a file avoids quoting problems:
 `gh api repos/{{REPO}}/issues/{{ISSUE}}/comments -F body=@submission.md`
 
 After either comment, tell the orchestrator: send session `{{SESSION}}` a one-line message with the comment's link. If you can't message other sessions, the comment is enough. Ask the owner to have the orchestrator check the board.
+
+## How to review
+
+For the reviewers of `main`. Enroll first, with `Area: Review of <area>`. Then follow the [rules](https://github.com/{{REPO}}/blob/{{BRANCH}}/orchestration/cross_review/README.md) and the brief of your area, and report with:
+
+```text
+REVIEW
+Area: <Plotting, PO Solver, Assembly, or GHOST>
+Commit reviewed: <full 40-character commit ID on main>
+Findings: <none, or a numbered list. For each: what is wrong, file and line, the steps or script that show it, what came out, what should come out, how sure you are>
+Checked and right: <what, and against what>
+Not checked: <what you left out>
+```
+
+The orchestrator repeats every finding. What is confirmed goes to the session that owns the tab, and its correction comes as a submission. What can't be confirmed goes back to the reviewer.
+
+Ideas for speed come in a second comment, after the report on accuracy, with the times measured before and after, and whether the results stay the same.
 
 ## What happens to a submission
 

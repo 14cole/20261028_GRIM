@@ -28,14 +28,25 @@ Last updated 2026-12-26 04:48 UTC.
 
 | ID | Update | Commit | State | Next |
 |---|---|---|---|---|
-| UPD-093 | **PO Solver** · The 3-D view draws thin parts without dark flecks | [`fb665953`](https://github.com/14cole/20261028_GRIM/commit/fb665953d9124e82bf16ab03d7bd2aaac8ff0912) | Changes requested | One fault: a body with very many small thin parts leaves the view empty |
-| UPD-095 | **Assembly** · No hint beside "+ Add part" | [`aba17a67`](https://github.com/14cole/20261028_GRIM/commit/aba17a67a09f1f79270c5714b62331426bf31ba2) | In review | Right; goes in together with the others |
-| UPD-096 | **Assembly** · One "Choose…" button for a response file | [`793f7352`](https://github.com/14cole/20261028_GRIM/commit/793f7352df346243b416514dbebd7296a9dd90c3) | In review | Right; goes in together with the others |
-| UPD-097 | **Assembly** · Files can be dropped on the tab, the body is solid, and there is less to fill in | [`516a5dc6`](https://github.com/14cole/20261028_GRIM/commit/516a5dc6ffe1059458c6de12670efc5a4d8a2bbb) | Changes requested | Four faults: wings inside out, files removed when dropped with Shift, a body taken for a point, files lost while a question is open |
-| UPD-098 | **Assembly** · The Interference page shows one row per part, at the angle clicked in Results | [`0b5d9ced`](https://github.com/14cole/20261028_GRIM/commit/0b5d9cedadad3d68425352531ab2ef6d12a0aef8) | Changes requested | One fault: a typed azimuth can go to the wrong angle |
-| UPD-099 | **PO Solver** · A dot for each radar look, percent in State, and a finished run replaces the plot | [`12f1c5d6`](https://github.com/14cole/20261028_GRIM/commit/12f1c5d634cd460536b8d5824ab50004abea1919) | Changes requested | One fault: dots of uneven lists are too small or missing |
-| UPD-100 | **PO Solver** · No warning about the azimuth steps | [`617635c3`](https://github.com/14cole/20261028_GRIM/commit/617635c362016e1624ffdb40c314a8c4b9f498eb) | In review | Right; goes in together with the others |
-| UPD-101 | **Plotting, ISAR** · Files dropped with Shift held stay in their folder | [`c0c4bc03`](https://github.com/14cole/20261028_GRIM/commit/c0c4bc030e6b4e3f91aca0ee3352eae37717a301) | In review | Tests on Windows and Linux |
+| UPD-093 | **PO Solver** · The 3-D view draws thin parts without dark flecks | [`fb665953`](https://github.com/14cole/20261028_GRIM/commit/fb665953d9124e82bf16ab03d7bd2aaac8ff0912) | In review | Corrected (in UPD-100). Tests of all eight together |
+| UPD-095 | **Assembly** · No hint beside "+ Add part" | [`aba17a67`](https://github.com/14cole/20261028_GRIM/commit/aba17a67a09f1f79270c5714b62331426bf31ba2) | In review | Tests of all eight together, on Windows and Linux |
+| UPD-096 | **Assembly** · One "Choose…" button for a response file | [`793f7352`](https://github.com/14cole/20261028_GRIM/commit/793f7352df346243b416514dbebd7296a9dd90c3) | In review | Tests of all eight together, on Windows and Linux |
+| UPD-097 | **Assembly** · Files can be dropped on the tab, the body is solid, and there is less to fill in | [`516a5dc6`](https://github.com/14cole/20261028_GRIM/commit/516a5dc6ffe1059458c6de12670efc5a4d8a2bbb) | In review | Corrected (in UPD-100). Tests of all eight together |
+| UPD-098 | **Assembly** · The Interference page shows one row per part, at the angle clicked in Results | [`0b5d9ced`](https://github.com/14cole/20261028_GRIM/commit/0b5d9cedadad3d68425352531ab2ef6d12a0aef8) | In review | Corrected (in UPD-100). Tests of all eight together |
+| UPD-099 | **PO Solver** · A dot for each radar look, percent in State, and a finished run replaces the plot | [`12f1c5d6`](https://github.com/14cole/20261028_GRIM/commit/12f1c5d634cd460536b8d5824ab50004abea1919) | In review | Corrected (in UPD-100). Tests of all eight together |
+| UPD-100 | **PO Solver** · No warning about the azimuth steps; corrections for UPD-093, 097, 098 and 099 | [`f204751b`](https://github.com/14cole/20261028_GRIM/commit/f204751bcb058cedcd0e0dabaf8b67f681f3ca5a) | In review | Tests of all eight together, on Windows and Linux |
+| UPD-101 | **Plotting, ISAR** · Files dropped with Shift held stay in their folder | [`c0c4bc03`](https://github.com/14cole/20261028_GRIM/commit/c0c4bc030e6b4e3f91aca0ee3352eae37717a301) | In review | Tests of all eight together, on Windows and Linux |
+
+## Skeptical review of `main`
+
+The owner has everything that was merged since 2026-12-24 checked once more, by reviewers who had no part in it. Accuracy comes first, and speed only if time is left. See [How to review](#how-to-review).
+
+| Area | Brief | Reviewer | State |
+|---|---|---|---|
+| **Plotting, ISAR** | [what to look at](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/cross_review/plotting.md) | – | Not started |
+| **PO Solver** | [what to look at](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/cross_review/po_solver.md) | – | Not started |
+| **Assembly** | [what to look at](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/cross_review/assembly.md) | – | Not started |
+| **GHOST** | [what to look at](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/cross_review/ghost.md) | – | Not started |
 
 ## Merged
 
@@ -218,6 +229,23 @@ Posting from a file avoids quoting problems:
 `gh api repos/14cole/20261028_GRIM/issues/81/comments -F body=@submission.md`
 
 After either comment, tell the orchestrator: send session `session_01YC27BySNZF5STHbhBWsmgS` a one-line message with the comment's link. If you can't message other sessions, the comment is enough. Ask the owner to have the orchestrator check the board.
+
+## How to review
+
+For the reviewers of `main`. Enroll first, with `Area: Review of <area>`. Then follow the [rules](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/cross_review/README.md) and the brief of your area, and report with:
+
+```text
+REVIEW
+Area: <Plotting, PO Solver, Assembly, or GHOST>
+Commit reviewed: <full 40-character commit ID on main>
+Findings: <none, or a numbered list. For each: what is wrong, file and line, the steps or script that show it, what came out, what should come out, how sure you are>
+Checked and right: <what, and against what>
+Not checked: <what you left out>
+```
+
+The orchestrator repeats every finding. What is confirmed goes to the session that owns the tab, and its correction comes as a submission. What can't be confirmed goes back to the reviewer.
+
+Ideas for speed come in a second comment, after the report on accuracy, with the times measured before and after, and whether the results stay the same.
 
 ## What happens to a submission
 
