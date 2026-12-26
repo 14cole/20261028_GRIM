@@ -22,7 +22,7 @@ What you will notice:
 - **GRIM no longer ends without a message** when a dialog closes while a file loads. That happened rarely, and the fault was older than the updates ([cause and tests](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/crash_in_background/README.md)).
 - **FREDDY** no longer gives hidden errors when the window goes to a monitor with another scaling ([cause and tests](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/two_monitors/README.md)). I first wrote here that GRIM ends then. That was only so in my simulation.
 
-Last updated 2026-12-26 04:27 UTC.
+Last updated 2026-12-26 04:48 UTC.
 
 ## Submissions
 
@@ -35,6 +35,7 @@ Last updated 2026-12-26 04:27 UTC.
 | UPD-098 | **Assembly** · The Interference page shows one row per part, at the angle clicked in Results | [`0b5d9ced`](https://github.com/14cole/20261028_GRIM/commit/0b5d9cedadad3d68425352531ab2ef6d12a0aef8) | Changes requested | One fault: a typed azimuth can go to the wrong angle |
 | UPD-099 | **PO Solver** · A dot for each radar look, percent in State, and a finished run replaces the plot | [`12f1c5d6`](https://github.com/14cole/20261028_GRIM/commit/12f1c5d634cd460536b8d5824ab50004abea1919) | Changes requested | One fault: dots of uneven lists are too small or missing |
 | UPD-100 | **PO Solver** · No warning about the azimuth steps | [`617635c3`](https://github.com/14cole/20261028_GRIM/commit/617635c362016e1624ffdb40c314a8c4b9f498eb) | In review | Right; goes in together with the others |
+| UPD-101 | **Plotting, ISAR** · Files dropped with Shift held stay in their folder | [`c0c4bc03`](https://github.com/14cole/20261028_GRIM/commit/c0c4bc030e6b4e3f91aca0ee3352eae37717a301) | In review | Tests on Windows and Linux |
 
 ## Merged
 

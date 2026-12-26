@@ -1,17 +1,33 @@
 {
  "suite": {
-  "include": []
+  "include": [
+   {
+    "version": "UPD-101",
+    "part": "tests"
+   },
+   {
+    "version": "UPD-101",
+    "part": "probes"
+   }
+  ]
  },
  "ghost": {
   "version": []
  },
  "random": {
-  "version": []
+  "version": [
+   "UPD-101"
+  ],
+  "seed": [
+   4201,
+   4202
+  ]
  },
  "scripts": [
   {
-   "version": "UPD-100+UPD-097/tried.diff+UPD-099/tried.diff+UPD-097/drop.diff+shift_drop/others.diff",
-   "script": "UPD-097/on_windows.py"
+   "version": "UPD-101",
+   "script": "UPD-097/explorer_drop.py",
+   "on": "windows-2025"
   }
  ]
 }
