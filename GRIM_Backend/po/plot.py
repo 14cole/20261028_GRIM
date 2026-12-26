@@ -51,11 +51,12 @@ class ResultPlot(QWidget):
     """The levels of runs along one axis, at one sample of each other axis.
 
     ``pointed`` tells the look, (azimuth, elevation), next to the pointer, or None; ``picked`` the
-    one that was clicked.
+    one that was clicked. ``redrawn`` tells that other curves may be shown.
     """
 
     pointed = Signal(object)
     picked = Signal(object)
+    redrawn = Signal()
 
     _AXES = (("azimuths", "Azimuth", "\u00b0"), ("elevations", "Elevation", "\u00b0"),
              ("frequencies", "Frequency", " GHz"))
@@ -231,6 +232,7 @@ class ResultPlot(QWidget):
         self._cursor, self._picture, self._note = None, None, ""
         self._keys, self._columns, last = [], 0, None
         self.figure.set_facecolor(palette["panel_bg"])
+        self.redrawn.emit()
         curves, missing = self.curves()
         if missing:
             self._note = f"{', '.join(map(shortened, missing))}: not solved at this cut"

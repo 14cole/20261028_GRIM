@@ -159,6 +159,7 @@ class PoSolverWorkspace(QWidget):
         self._waiting = None
         self._agreed = {}                       # the coatings that were chosen, {line: file}
         self._may_replace = None                # the file that was agreed to, as it was then
+        self._note = ""                         # what Plotting could not show of the plot
         self._dark = bool(APPLICATION_PALETTES[DEFAULT_APPLICATION_PALETTE]["is_dark"])
         splitter = _Splitter(Qt.Orientation.Horizontal, self)
         splitter.setChildrenCollapsible(False)
@@ -332,6 +333,7 @@ class PoSolverWorkspace(QWidget):
         self.plot = ResultPlot(page)
         self.plot.pointed.connect(self.canvas.point_from)
         self.plot.picked.connect(self.bounce_row.set_look)
+        self.plot.redrawn.connect(self._forget_the_note)
         column.addWidget(self.plot, 1)
         row = QHBoxLayout()
         row.addStretch(1)
@@ -1105,9 +1107,15 @@ class PoSolverWorkspace(QWidget):
             return
         runs, cut, note = self.plot.for_plotting()
         self.error.hide()
+        self._note = note
         if note:                                # Plotting tells it as well, but only until its next message
             self._tell_error(note)
         self.show_in_plotting.emit({"files": [run.path for run in runs], "cut": cut, "note": note})
+
+    def _forget_the_note(self):
+        """What Plotting could not show was told of the plot before."""
+        if self.error.text() == self._note:
+            self.error.hide()
 
     def _use_in_assembly(self):
         run = self.runs.current()
