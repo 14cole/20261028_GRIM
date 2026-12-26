@@ -11,9 +11,9 @@ FREQUENCY = np.linspace(9.0e9, 11.0e9, 41)
 POINT = (0.3, 0.2)
 
 
-def flash(azimuth, centre, width=3.0):
+def flash(azimuth, center, width=3.0):
     """One point seen only near one azimuth; ``width`` is its -3 dB width."""
-    away = (azimuth - centre + 180.0) % 360.0 - 180.0
+    away = (azimuth - center + 180.0) % 360.0 - 180.0
     return field(azimuth, FREQUENCY, ((*POINT, 1.0),)) * np.exp(-2.0 * np.log(2.0) * (away / width) ** 2)[:, None]
 
 
@@ -70,8 +70,8 @@ class Flashes(unittest.TestCase):
         cls.circle = np.arange(0.0, 360.0, 0.5)
 
     def test_level_does_not_depend_on_where_the_flash_falls(self):
-        levels = [level_db(composite(self.circle, flash(self.circle, centre)))
-                  for centre in (0.0, 1.25, 5.0, 90.0, 181.0, 270.0, 359.0)]
+        levels = [level_db(composite(self.circle, flash(self.circle, center)))
+                  for center in (0.0, 1.25, 5.0, 90.0, 181.0, 270.0, 359.0)]
         self.assertLess(np.ptp(levels), 1.0)
         self.assertGreater(min(levels), -4.5)
 

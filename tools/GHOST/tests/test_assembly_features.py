@@ -1264,11 +1264,11 @@ class Corners(unittest.TestCase):
         across = np.cross(fold, bisector)
         half = np.radians(alpha) / 2.0
         normals = [np.sin(half) * bisector + sign * np.cos(half) * across for sign in (1, -1)]
-        centre = np.array([0.2, -0.1, 0.3])
-        ends = centre + np.outer([-0.5, 0.5], fold) * length * wavelength
+        center = np.array([0.2, -0.1, 0.3])
+        ends = center + np.outer([-0.5, 0.5], fold) * length * wavelength
         field = fields.corner_amplitude(ends, *normals, width * wavelength, look[None], 10.0, **options)
         peak = np.sqrt(2.0) * width * length * wavelength
-        return field, peak, np.exp(4j * np.pi / wavelength * centre[0])
+        return field, peak, np.exp(4j * np.pi / wavelength * center[0])
 
     def test_matches_certified_solves(self):
         for (alpha, width), looks in self.SOLVED.items():
