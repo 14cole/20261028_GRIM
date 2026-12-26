@@ -14,6 +14,7 @@ more = sys.argv[1:]
 if more and (Path(more[0]) / 'GRIM_Backend').is_dir():
     tree = Path(more.pop(0)).resolve()
     sys.path[:0] = [str(tree), str(tree / 'tools' / 'GHOST')]
+from probe_kit import leave
 from us_english import SPLIT, american
 from PySide6 import QtCore, QtGui, QtWidgets
 from PySide6.QtTest import QTest
@@ -113,5 +114,4 @@ for kind in (_AngleBox, _StoredAngle):
         good = shown == f'{value:.7g}\u00b0' and entered == value and box.value() == value
         print('right' if good else 'WRONG', kind.__name__, value, 'shown', shown.replace('\u00b0', ' deg'), '| Enter alone', entered, '| typed', box.value(), flush=True)
         box.close()
-sys.stdout.flush()
-os._exit(0)
+leave(0)

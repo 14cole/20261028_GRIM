@@ -2,41 +2,37 @@
  "suite": {
   "include": [
    {
-    "version": "UPD-105",
+    "version": "UPD-106,UPD-107,UPD-108",
     "part": "tests"
    },
    {
-    "version": "UPD-105",
+    "version": "UPD-106,UPD-107,UPD-108",
     "part": "probes"
    }
   ]
  },
  "ghost": {
   "version": [
-   "UPD-105"
+   "UPD-108"
   ]
  },
  "random": {
   "version": [
-   "UPD-105"
+   "UPD-106,UPD-107,UPD-108"
   ],
   "seed": [
-   5101,
-   5102
+   5201,
+   5202
   ]
  },
  "scripts": [
   {
-   "version": "UPD-105",
+   "version": "UPD-106,UPD-107,UPD-108",
    "script": "UPD-105/visible_words.py"
   },
   {
-   "version": "UPD-105",
-   "script": "UPD-097/on_windows.py"
-  },
-  {
-   "version": "UPD-105",
-   "script": "UPD-102_to_104/on_windows.py"
+   "version": "UPD-106,UPD-107,UPD-108",
+   "script": "UPD-106/on_windows.py"
   }
  ]
 }

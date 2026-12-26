@@ -348,7 +348,7 @@ with p.step('different grids and units'):
     lines = dict(zip(('signed', 'targets'), curves()))
     angle = lines['signed'][0]
     agree('the second grid keeps its own angles and levels', lines['signed'][1],
-          db(power(SIGNED[np.searchsorted(SIGNED_AZ, np.round(angle)), 0, 8, 1])))
+          db(power(SIGNED[np.searchsorted(SIGNED_AZ, (np.round(angle) + 180.) % 360. - 180.), 0, 8, 1])))
     agree('the active grid is unchanged', lines['targets'][1], db(power(TARGETS[:, EL0, F10, VV])))
     choose(f=F, az=40.)
     press('frequency')

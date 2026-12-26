@@ -31,7 +31,8 @@ class W(t.MainWindow):
         for n, axes in zip(names, sets): self.write_run(self.dir/f'{n}.grim', float(rng.uniform(.2, 5)), *axes)
         for k in order: page.open_result(str(self.dir/f'{names[k]}.grim'))
         plot.along.setCurrentIndex(max(0, plot.along.findData(along))); plot._along_changed()
-        found, missing = plot.curves(); want = {r.name: dict(zip(np.round(s, 6).tolist(), np.round(l, 3).tolist())) for r, n, s, l in found}
+        found, missing = plot.curves(); numbers = (lambda s: np.round(np.asarray(s) % 360, 6).tolist()) if along == 'azimuths' else (lambda s: np.round(s, 6).tolist())   # 350 and -10 are one direction
+        want = {r.name: dict(zip(numbers(s), np.round(l, 3).tolist())) for r, n, s, l in found}
         page.plotting_button.click()
         self.until(lambda: not w._po_handover._timer.isActive() and not w._background_job_active())
         for _ in range(20): self.app.processEvents(); time.sleep(.005)
@@ -39,7 +40,7 @@ class W(t.MainWindow):
         for a in w.plot_figure.axes:
             for l in a.lines:
                 x, y = np.asarray(l.get_xdata(), float), np.asarray(l.get_ydata(), float); ok = np.isfinite(y); label = str(l.get_label()).split(' ')[0]
-                if label in names and len(x) and ok.any(): got[label] = dict(zip(np.round(x[ok], 6).tolist(), np.round(y[ok], 3).tolist()))
+                if label in names and len(x) and ok.any(): got[label] = dict(zip(numbers(x[ok]), np.round(y[ok], 3).tolist()))
         short = sorted(n for n in want if want[n] != got.get(n)); note = '' if page.error.isHidden() else page.error.text()
         told = sorted(n for n in want if note and n in note.split('. It draws')[0].split('all of ')[-1].split(' and '))
         size = lambda d: {k: len(v) for k, v in d.items()}
