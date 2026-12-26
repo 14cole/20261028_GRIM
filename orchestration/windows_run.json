@@ -1,21 +1,41 @@
 {
  "suite": {
-  "include": []
+  "include": [
+   {
+    "version": "UPD-105",
+    "part": "tests"
+   },
+   {
+    "version": "UPD-105",
+    "part": "probes"
+   }
+  ]
  },
  "ghost": {
-  "version": []
+  "version": [
+   "UPD-105"
+  ]
  },
  "random": {
-  "version": [],
-  "seed": []
+  "version": [
+   "UPD-105"
+  ],
+  "seed": [
+   5101,
+   5102
+  ]
  },
  "scripts": [
   {
-   "version": "UPD-102,UPD-104,UPD-103",
-   "script": "UPD-102_to_104/on_windows.py"
+   "version": "UPD-105",
+   "script": "UPD-105/visible_words.py"
   },
   {
-   "version": "UPD-102,UPD-104,UPD-103+UPD-102_to_104/one_spelling.diff",
+   "version": "UPD-105",
+   "script": "UPD-097/on_windows.py"
+  },
+  {
+   "version": "UPD-105",
    "script": "UPD-102_to_104/on_windows.py"
   }
  ]

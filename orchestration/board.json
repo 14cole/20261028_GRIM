@@ -1512,6 +1512,18 @@
       "base": "3a7772b80210f969b10ff98d369b2759dda86239",
       "merge": "a13eacbc738c2edec9fff1e14eca0356d1bff8a3",
       "merged_on": "2026-12-26"
+    },
+    {
+      "id": "UPD-105",
+      "area": "All tabs",
+      "session": "Orchestrator, at the owner's request",
+      "title": "US English in FREDDY, GHOST, Assembly and PPT, and a decimal point only",
+      "branch": "claude/pensive-thompson-qgtjro",
+      "sha": "42fc5e55efdec5f598261e75da996208a8ea4919",
+      "state": "In review",
+      "next": "All tests on Linux and Windows",
+      "comment": 8098655169,
+      "base": "5dd22e0a237ee7c5d58e4a98eab517eaedb4083e"
     }
   ],
   "waiting": [],
@@ -1690,7 +1702,8 @@
     8086931637,
     8087463260,
     8087546938,
-    8087547153
+    8087547153,
+    8098655169
   ],
   "owner_decisions": [
     "UPD-002: FREDDY refuses oblique TE through a magnetic directional layer and explains why (2026-12-23).",
