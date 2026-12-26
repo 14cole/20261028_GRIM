@@ -82,6 +82,8 @@ At rest a picture with eight wings takes 88 instead of 449 ms. The wings look th
 
 **The same file dropped again (097).** Paths are compared as text. On Windows a dropped file is called `C:/…`, but the same file in an opened vehicle is called `C:\…`. So GRIM takes the CSV of an opened vehicle for another one and asks whether to add its points, and "Add" doubles them. Right with `drop.diff`, which compares files with `_path_key`.
 
+**The body solved again under its name (097).** When it is dropped again, the old mesh and its units stay. With other units Build says what is wrong. With another mesh Build does not notice, and the shadows come from the old one. Right with `drop.diff`.
+
 **The chosen angle after a new build (098).** When the new body has other azimuths, the page moves to 40°, but the dashed line in Results stays at 45°. Right with `drop.diff`.
 
 **The window "Single points and lines" (098).** A second press while the last angle is still worked out does nothing, so the window shows another angle than the page. Enter puts typed strengths back to 1, which it does not do on `main`. Both are right with `drop.diff`.
@@ -91,7 +93,6 @@ At rest a picture with eight wings takes 88 instead of 449 ms. The wings look th
 - Of two meshes that are dropped together, the second is left out without a word. A mesh that is dropped together with a body from the PO solver is replaced by the body's own mesh.
 - A mesh and its binding file (`box.stl.assembly.json`) dropped together: the binding file is taken for a vehicle, and nothing is read.
 - A CSV that Excel saved in the ANSI code page, with an umlaut or a degree sign in it, is told to have other column names.
-- The body solved again in other units, under the same name: the mesh units stay as they were. Build says what is wrong.
 - In the window for single points HV is shown as VH, with the same numbers.
 - The phase column of the Interference page can show "-0".
 
@@ -99,7 +100,7 @@ At rest a picture with eight wings takes 88 instead of 449 ms. The wings look th
 
 | Check | Result |
 |---|---|
-| `answers.py`: files dropped while questions stay open for two seconds, files dropped again, and typed angles | 13 of 17 checks wrong as submitted, all right with `drop.diff` |
+| `answers.py`: files dropped while questions stay open for two seconds, files dropped again, and typed angles | 14 of 18 checks wrong as submitted, all right with `drop.diff` |
 | `drop.py files`: every kind of file, one at a time and many at once, dropped through Qt on the tab, the list and the 3-D view | Right: 14 of 14 |
 | `drop.py boxes`: the same on each of the 22 entry boxes | Right: no box takes the file name as text |
 | `drop.py busy`: drops while a vehicle is built | Right: nothing changes until it is done |

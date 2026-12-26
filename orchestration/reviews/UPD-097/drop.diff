@@ -110,7 +110,7 @@ index 82267a68..939b1ccd 100644
  
          super().dropEvent(event)
 diff --git a/GRIM_Backend/assembly/vehicle_ui.py b/GRIM_Backend/assembly/vehicle_ui.py
-index 13dc162c..6af0b8b3 100644
+index 13dc162c..5d4d0e11 100644
 --- a/GRIM_Backend/assembly/vehicle_ui.py
 +++ b/GRIM_Backend/assembly/vehicle_ui.py
 @@ -12,7 +12,7 @@ from pathlib import Path
@@ -207,7 +207,7 @@ index 13dc162c..6af0b8b3 100644
              if target == body:
                  bodies.append(path)
                  continue
-@@ -817,13 +832,15 @@ class VehicleAssemblyUiMixin:
+@@ -817,13 +832,16 @@ class VehicleAssemblyUiMixin:
              self.show_part(*target)
              self._announce(f"{name} is the response of {part_label(target[1])} now.")
          if len(bodies) > 1:
@@ -219,13 +219,14 @@ index 13dc162c..6af0b8b3 100644
              self.show_part(*body)
              self.base_picker.set_path(bodies[0])
              self.base_picker.editing_finished.emit()
++            self._enter_solved_mesh(beside=True)        # solved again under its name, from another mesh perhaps
              self._announce(f"{Path(bodies[0]).name} is the body of this vehicle now.")
 +        if misfits:
 +            raise ValueError(" ".join(misfits))
  
      # ---- adding parts ------------------------------------------------------
  
-@@ -841,7 +858,7 @@ class VehicleAssemblyUiMixin:
+@@ -841,7 +859,7 @@ class VehicleAssemblyUiMixin:
          path = path or QFileDialog.getOpenFileName(self, picker.caption, "", picker.file_filter)[0]
          if not path:
              return
@@ -234,7 +235,7 @@ index 13dc162c..6af0b8b3 100644
              question = QMessageBox(self)
              question.setWindowTitle(f"Add {kind}s")
              question.setText(f"This vehicle already has {kind}s from {Path(picker.path()).name}.")
-@@ -853,6 +870,9 @@ class VehicleAssemblyUiMixin:
+@@ -853,6 +871,9 @@ class VehicleAssemblyUiMixin:
              question.addButton(QMessageBox.Cancel)
              question.exec()
              if question.clickedButton() is add:

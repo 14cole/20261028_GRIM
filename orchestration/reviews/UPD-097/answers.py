@@ -112,8 +112,8 @@ def choose(picker, name):
 WHOLE = 'body.grim', 'box.stl', 'points.csv', 'lines.csv', 'vent.grim', 'seam.grim'
 if part == 'drops':
     estimate = load_ghost_module('ghost_backend.assembly.mesh_estimate'); shared.write_stl(D / 'other.stl', shared.box((.3, .8, .3)))
-    for mesh, out in (('box.stl', 'box_po.grim'), ('other.stl', 'other_po.grim')):
-        estimate.estimate_body_from_mesh(str(D / mesh), units='meters', frequencies_ghz=(3.,), azimuths_deg=np.arange(0., 360., 30.), elevations_deg=(0.,), output_grim=str(D / out))
+    def solve(mesh, out, units='meters'): estimate.estimate_body_from_mesh(str(D / mesh), units=units, frequencies_ghz=(3.,), azimuths_deg=np.arange(0., 360., 30.), elevations_deg=(0.,), output_grim=str(D / out))
+    solve('box.stl', 'box_po.grim'); solve('other.stl', 'other_po.grim')
     # 1. Points, lines and responses for a vehicle that has points and lines; both questions stay open for two seconds.
     new(*WHOLE); drop('points2.csv', 'lines2.csv', 'antenna.grim', 'probe.grim', 'gap.grim'); h = has()
     say(most_open[0] == 1 and len(asked) == 2, f'two questions, one after the other: {len(asked)} asked, at most {most_open[0]} open at once')
@@ -128,6 +128,7 @@ if part == 'drops':
     new('box_po.grim', 'points.csv', 'vent.grim'); panel.show_part('point', 'vent'); wait(); drop('other_po.grim'); h = has()
     say(h['body'] == 'other_po.grim' and h['point'] == {'vent': 'vent.grim'}, f'another body from the PO solver, a point is selected: {h} | {says()}')
     panel.show_part('point', 'vent'); wait(); drop('other_po.grim'); h = has(); say(h['body'] == 'other_po.grim' and h['point'] == {'vent': 'vent.grim'}, f"the vehicle's own body again, a point is selected: {h}")
+    solve('box.stl', 'other_po.grim', 'inches'); drop('other_po.grim'); h = has(); say((h['body'], h['mesh'], h['units']) == ('other_po.grim', 'box.stl', 'inches'), f'the same, after it was solved again under its name from box.stl in inches: {h}')
     panel.show_part('point', 'vent'); wait(); drop('antenna.grim'); h = has(); say(h['body'] == 'other_po.grim' and h['point'] == {'vent': 'antenna.grim'}, f'a point response, a point is selected: {h}')
     # 4. A response that fits nothing does not keep the others out.
     new('box.stl', 'points.csv', 'seam.grim', 'body.grim', 'vent.grim'); h = has()
