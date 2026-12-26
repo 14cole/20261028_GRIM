@@ -23,7 +23,7 @@ What you will notice:
 - **GRIM no longer ends without a message** when a dialog closes while a file loads. That happened rarely, and the fault was older than the updates ([cause and tests](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/crash_in_background/README.md)).
 - **FREDDY** no longer gives hidden errors when the window goes to a monitor with another scaling ([cause and tests](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/two_monitors/README.md)). I first wrote here that GRIM ends then. That was only so in my simulation.
 
-Last updated 2026-12-26 05:32 UTC.
+Last updated 2026-12-26 06:13 UTC.
 
 ## Submissions
 
@@ -35,10 +35,10 @@ The owner has everything that was merged since 2026-12-24 checked once more, by 
 
 | Area | Brief | Reviewer | State |
 |---|---|---|---|
-| **Plotting, ISAR** | [what to look at](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/cross_review/plotting.md) | – | Can start |
-| **PO Solver** | [what to look at](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/cross_review/po_solver.md) | – | Can start |
-| **Assembly** | [what to look at](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/cross_review/assembly.md) | – | Can start |
-| **GHOST** | [what to look at](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/cross_review/ghost.md) | – | Can start |
+| **Plotting, ISAR** | [what to look at](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/cross_review/plotting.md) | Codex session | [Report](https://github.com/14cole/20261028_GRIM/issues/81#issuecomment-8085933612) with 14 findings and [ideas for speed](https://github.com/14cole/20261028_GRIM/issues/81#issuecomment-8085987019). The orchestrator is repeating each finding. |
+| **PO Solver** | [what to look at](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/cross_review/po_solver.md) | Codex session | [Report](https://github.com/14cole/20261028_GRIM/issues/81#issuecomment-8085932675) with 14 findings and [ideas for speed](https://github.com/14cole/20261028_GRIM/issues/81#issuecomment-8086004422). The orchestrator is repeating each finding. |
+| **Assembly** | [what to look at](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/cross_review/assembly.md) | Codex session | [Report](https://github.com/14cole/20261028_GRIM/issues/81#issuecomment-8085932947) with 8 findings and [ideas for speed](https://github.com/14cole/20261028_GRIM/issues/81#issuecomment-8085972727). The orchestrator is repeating each finding. |
+| **GHOST** | [what to look at](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/cross_review/ghost.md) | Codex session | [Report](https://github.com/14cole/20261028_GRIM/issues/81#issuecomment-8085961861) with 6 findings and [ideas for speed](https://github.com/14cole/20261028_GRIM/issues/81#issuecomment-8086016545). The orchestrator is repeating each finding. |
 
 ## Merged
 
