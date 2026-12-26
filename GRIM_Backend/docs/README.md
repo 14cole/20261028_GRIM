@@ -924,8 +924,14 @@ degrees, counts once: its first sample is used, and the repeat only fills cells
 that the first one is missing. Maximum and minimum use both samples, and GRIM
 says when the two differ by more than 0.1 dB. This holds for a sector as well:
 0 to 10 also uses a look stored at 360. An axis longer than one turn passes
-directions again, and there every look counts. RF Compare always uses the first
-look of each direction. Stored coordinates and their order never change.
+directions again, and there every look counts. Stored coordinates and their order
+never change.
+
+A plot of several datasets matches directions too: beside an active dataset from
+0 to 355, a look that another file stores at -10 appears at 350. The axis keeps
+the numbers of the active dataset. A direction, frequency or elevation that the
+other file does not have stays out. An axis longer than one turn is matched by its
+stored numbers.
 
 Crop follows the same rule: 90 to −90 keeps the rear half of a −180 to 180 sweep,
 and −90 to 90 keeps the front. The status line, the history, and the result of a

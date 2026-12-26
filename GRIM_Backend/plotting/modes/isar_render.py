@@ -73,6 +73,7 @@ def render(self, *, composite=False) -> None:
         if any(ids is None for ids in indices.values()):
             skipped.append(name)
             continue
+        indices["azimuth"] = np.unique(indices["azimuth"])  # both ends of a full turn can be one sample
         for pol in pol_values:
             pol_ids = self._indices_for_values(dataset.polarizations, [pol], tol=0.)
             if pol_ids is None:
@@ -224,6 +225,14 @@ def _prepare(self, dataset, selection, reference, options, *, composite=False) -
         az_min = float(self.spin_isar_az_min.value())
         az_max = float(self.spin_isar_az_max.value())
         az_step = float(self.spin_isar_az_step.value())
+        if az_center_deg is None:
+            # The grid has the numbers of the active dataset: 175 to 185 may be stored as 175 to -175.
+            # A full circle needs no center: it has every angle, and its image has the body's axes.
+            numbers = np.sort(computation._angle_values_to_degrees(
+                dataset, "azimuth", common.numbered_axis(reference, dataset, "azimuth")[az_indices]))
+            turned = np.any(np.abs(numbers - np.sort(azimuth_degrees[az_indices])) > 1.0)
+            if turned and 360.0 - np.ptp(numbers) > 1.5 * np.median(np.diff(numbers)):
+                az_center_deg = float(np.mean(numbers))
         try:
             az_target_deg = computation._bounded_uniform_azimuth_grid(
                 az_min,

@@ -15,11 +15,12 @@ from matplotlib.figure import Figure
 from matplotlib.backends.backend_qtagg import FigureCanvasQTAgg, NavigationToolbar2QT
 from matplotlib.widgets import SpanSelector
 
+from GRIM_Backend.plotting.analysis_preparation import capture_cut
 from GRIM_Backend.plotting.engineering_tools import (
-    dataset_cut, measure_trace, linear_power_summary, finite_runs,
+    measure_trace, linear_power_summary, finite_runs,
 )
 from GRIM_Backend.plotting.modes.common import (
-    axis_unit, convert_axis_values, decimate_line, insert_plot_breaks, singleton_line_markers,
+    axis_unit, decimate_line, insert_plot_breaks, singleton_line_markers,
 )
 from GRIM_Backend.ui.widgets import CollapsibleSection
 from GRIM_Backend.ui.analysis_presenter import EngineeringAnalysisPresenter
@@ -421,29 +422,7 @@ class EngineeringAnalysisDialog(EngineeringAnalysisPresenter, QDialog):
         self._reset_measurement()
 
     def _cut(self, *, reference=False, polarization=None, dataset_index=None):
-        index = (self.reference_combo.currentIndex() if reference else self.dataset_combo.currentIndex()) if dataset_index is None else dataset_index
-        if not 0 <= index < len(self._datasets): raise ValueError("Select a dataset and refresh the analysis sources.")
-        name, dataset = self._datasets[index]
-        axis = str(self.axis_combo.currentData())
-        fixed = {key + "_index": int(self.fixed[key].currentData() or 0) for key in ("azimuth", "elevation", "frequency")}
-        source_index = self.dataset_combo.currentIndex()
-        if (reference or index != source_index) and 0 <= source_index < len(self._datasets):
-            source = self._datasets[source_index][1]
-            for key in ("azimuth", "elevation", "frequency"):
-                if key == axis: continue
-                value = source.get_axis(key)[fixed[key + "_index"]]
-                converted = float(convert_axis_values([value], key, axis_unit(source, key), axis_unit(dataset, key))[0])
-                values = np.asarray(dataset.get_axis(key), dtype=float)
-                valid = np.flatnonzero(np.isfinite(values))
-                if not np.isfinite(converted) or not len(valid):
-                    raise ValueError(f"Reference comparison requires a finite {key} coordinate.")
-                nearest = int(valid[np.argmin(np.abs(values[valid] - converted))])
-                tolerance = np.finfo(float).eps * max(abs(converted), float(np.max(np.abs(values[valid]))), np.finfo(float).tiny) * 32
-                if abs(values[nearest] - converted) > tolerance:
-                    raise ValueError(f"{name} has no matching {key}={converted:.9g} {axis_unit(dataset, key)} cut.")
-                fixed[key + "_index"] = nearest
-        pol = polarization or self.fixed["polarization"].currentText()
-        return dataset_cut(dataset, axis, polarization=pol, label=name, **fixed)
+        return capture_cut(self, reference=reference, polarization=polarization, dataset_index=dataset_index).read()
 
     def _region(self):
         return (self.region_start.value(), self.region_stop.value()) if self.use_region.isChecked() else None

@@ -178,7 +178,9 @@ def render(self) -> None:
         az_indices, freq_indices = np.asarray(az_indices), np.asarray(freq_indices)
         hz = common.convert_axis_values(dataset.frequencies[freq_indices], 'frequency',
                                         common.axis_unit(dataset, 'frequency'), 'Hz')
-        azimuths = self._plot_axis_values(reference, dataset, 'azimuth', dataset.azimuths[az_indices])
+        azimuths = (common.selected_axis_values(reference, dataset, 'azimuth', az_indices, az_values)
+                    if use_selected_azimuths else
+                    common.values_for_display(reference, dataset, 'azimuth', dataset.azimuths[az_indices]))
         for box, sector in zip(boxes, sectors):
             lo, hi = box['frequency_band']
             eps = max(abs(lo), abs(hi), 1.) * 1e-12

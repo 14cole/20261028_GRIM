@@ -11,7 +11,7 @@ import re
 import numpy as np
 from scipy.signal import find_peaks
 
-from GRIM_Backend.datasets.periodic_azimuth import distinct_directions
+from GRIM_Backend.datasets.periodic_azimuth import distinct_directions, numbered_like
 from GRIM_Backend.plotting.modes.common import axis_unit, convert_axis_values
 
 
@@ -332,10 +332,17 @@ def phase_slope_fit(frequency_hz, field, *, floor_db=-60., region_hz=None,
 
 
 def aligned_cuts(left, right):
-    """Match physical coordinates without interpolation or reused source samples."""
+    """Match physical coordinates without interpolation or reused source samples.
+
+    Azimuths one turn apart, such as 350 and -10, are one direction.
+    """
     if left.axis != right.axis:
         raise ValueError("cut axes differ")
     converted = convert_axis_values(right.x, right.axis, right.x_unit, left.x_unit)
+    if left.axis == "azimuth":
+        converted = numbered_like(
+            converted, left.x, float(convert_axis_values([360.], "azimuth", "deg", left.x_unit)[0]),
+            wanted=left.x, empty=lambda look: not np.isfinite(right.power[int(look)]))
     ia, ib = [], []
     finite_a, finite_b = np.flatnonzero(np.isfinite(left.x)), np.flatnonzero(np.isfinite(converted))
     order_a = finite_a[np.argsort(left.x[finite_a])]

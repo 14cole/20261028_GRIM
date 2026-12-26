@@ -202,6 +202,53 @@ def selection_for_dataset(reference, dataset, axis: str, values) -> tuple[np.nda
     return converted, tolerance
 
 
+_AXIS_ATTRIBUTES = {"azimuth": "azimuths", "elevation": "elevations", "frequency": "frequencies"}
+
+
+def numbered_axis(reference, dataset, axis, requested=None):
+    """A dataset's stored axis, in its own unit, with azimuths numbered as in the reference.
+
+    Azimuths one turn apart are one direction: beside a reference from 0 to 355,
+    a stored -10 is 350 (see ``periodic_azimuth.numbered_like``). ``requested``
+    holds the values selected on the reference.
+    """
+    stored = np.asarray(getattr(dataset, _AXIS_ATTRIBUTES[axis]), dtype=float)
+    if axis != "azimuth" or dataset is reference:
+        return stored
+    unit, target = axis_unit(reference, axis), axis_unit(dataset, axis)
+    return periodic_azimuth.numbered_like(
+        stored, convert_axis_values(reference.azimuths, axis, unit, target), _one_turn(target),
+        wanted=None if requested is None else convert_axis_values(requested, axis, unit, target),
+        empty=lambda look: not np.any(np.isfinite(np.asarray(dataset.power[int(look)]))))
+
+
+def _one_turn(unit):
+    return float(convert_axis_values([360.0], "azimuth", "deg", unit)[0])
+
+
+def matching_axis(reference, dataset, axis, requested):
+    """``(values, rows)`` for one-to-one matches: ``numbered_axis`` and the stored positions.
+
+    A closed reference has two numbers for its seam, such as 0 and 360. If both
+    are requested and the dataset has one sample there, it is listed twice.
+    """
+    values = numbered_axis(reference, dataset, axis, requested)
+    rows = np.arange(len(values))
+    if axis != "azimuth" or dataset is reference or not len(values) or not len(requested):
+        return values, rows
+    unit = axis_unit(dataset, axis)
+    period = _one_turn(unit)
+    tolerance = periodic_azimuth.tolerance(period)
+    ends = convert_axis_values([np.min(requested), np.max(requested)], axis, axis_unit(reference, axis), unit)
+    stored = [np.flatnonzero(np.abs(values - end) <= tolerance) for end in ends]
+    if (abs(ends[1] - ends[0] - period) <= tolerance and np.ptp(dataset.azimuths) <= period + tolerance
+            and sorted(map(len, stored)) == [0, 1]):
+        missing = 0 if not len(stored[0]) else 1
+        values = np.r_[values, ends[missing]]
+        rows = np.r_[rows, stored[1 - missing]]
+    return values, rows
+
+
 def unique_axis_selection(axis_values, requested, tolerance):
     """Nearest, one-to-one numeric matches, giving exact matches precedence.
 
@@ -241,16 +288,15 @@ def native_axis_selection(reference, dataset, axis: str, requested):
     is still an exact cut, while a selected run defines an inclusive interval.
     This is a display selection, with no interpolation or extrapolation.
     """
-    attribute = {"azimuth": "azimuths", "elevation": "elevations", "frequency": "frequencies"}[axis]
+    native = numbered_axis(reference, dataset, axis, requested)
     requested, tolerance = selection_for_dataset(reference, dataset, axis, requested)
     reference_values = convert_axis_values(
-        getattr(reference, attribute), axis, axis_unit(reference, axis), axis_unit(dataset, axis)
+        getattr(reference, _AXIS_ATTRIBUTES[axis]), axis, axis_unit(reference, axis), axis_unit(dataset, axis)
     )
     reference_values = np.sort(np.asarray(reference_values, dtype=float))
     selected = unique_axis_selection(reference_values, requested, tolerance)
     if selected is None or not len(selected):
         return None
-    native = np.asarray(getattr(dataset, attribute), dtype=float)
     if native.ndim != 1 or not np.all(np.isfinite(native)):
         raise ValueError("source coordinates must be finite and one-dimensional")
     order = np.argsort(native, kind="stable")
@@ -288,15 +334,20 @@ def native_axis_selection(reference, dataset, axis: str, requested):
 
 def selection_breaks(reference, dataset, axis, indices, requested):
     """Positions where selected runs must not be joined by a rendered line."""
-    attribute = {"azimuth": "azimuths", "elevation": "elevations", "frequency": "frequencies"}[axis]
-    native = np.asarray(getattr(dataset, attribute), dtype=float)
+    stored = np.asarray(getattr(dataset, _AXIS_ATTRIBUTES[axis]), dtype=float)
+    native = numbered_axis(reference, dataset, axis, requested)
     indices = np.asarray(indices, dtype=int)
     if indices.size < 2:
         return np.empty(0, dtype=int)
     ranks = np.empty(native.size, dtype=int)
     ranks[np.argsort(native, kind="stable")] = np.arange(native.size)
     breaks = list(np.flatnonzero(np.diff(ranks[indices]) != 1) + 1)
-    reference_values = np.sort(np.asarray(getattr(reference, attribute), dtype=float))
+    if not np.array_equal(native, stored):
+        # Neighbors by number, such as 90 and 270 beside a stored -90 to 90,
+        # are neighbors in the sweep only if no larger gap lies between them.
+        widest = np.max(np.diff(np.sort(stored))) + periodic_azimuth.tolerance(_one_turn(axis_unit(dataset, axis)))
+        breaks.extend((np.flatnonzero(np.diff(native[indices]) > widest) + 1).tolist())
+    reference_values = np.sort(np.asarray(getattr(reference, _AXIS_ATTRIBUTES[axis]), dtype=float))
     selected = unique_axis_selection(reference_values, requested,
                                      axis_matching_tolerance(reference, axis))
     if selected is not None and len(selected) > 1:
@@ -405,6 +456,21 @@ def values_for_display(reference, dataset, axis: str, values) -> np.ndarray:
         axis_unit(dataset, axis),
         axis_unit(reference, axis),
     )
+
+
+def selected_axis_values(reference, dataset, axis, indices, requested=None) -> np.ndarray:
+    """Values of selected samples in the reference's unit and azimuth numbers.
+
+    A sample selected for both ends of a full turn (see ``matching_axis``) has
+    the number that was requested at each place.
+    """
+
+    indices = np.asarray(indices, dtype=int)
+    values = values_for_display(reference, dataset, axis, numbered_axis(reference, dataset, axis, requested)[indices])
+    if axis == "azimuth" and requested is not None and len(np.unique(indices)) < len(indices) == len(requested):
+        period = _one_turn(axis_unit(reference, axis))
+        values = values + period * np.round((np.asarray(requested, dtype=float) - values) / period)
+    return values
 
 
 def reference_dataset(named_datasets, active_dataset=None):
