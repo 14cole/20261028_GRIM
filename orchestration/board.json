@@ -1601,12 +1601,12 @@
       "id": "UPD-111",
       "area": "All tabs",
       "session": "Orchestrator, at the owner's request",
-      "title": "US English: the last names in the code",
+      "title": "US English: check instead of tick, and the last names in the code",
       "branch": "claude/pensive-thompson-qgtjro",
-      "sha": "6b0bbda0faefcf1b5743df640d77e3543f6edc1f",
+      "sha": "d0c920aa548322b12ff92ecaf3f759f1fd3595a6",
       "state": "In review",
-      "next": "Affected tests",
-      "comment": 8099699353,
+      "next": "Tests on Linux and Windows",
+      "comment": 8099941610,
       "base": "04e52ac9802e9d088636d69d1ff5ffe5d1b235fb"
     }
   ],
@@ -1795,7 +1795,8 @@
     8098992505,
     8099198203,
     8099242281,
-    8099699353
+    8099699353,
+    8099941610
   ],
   "owner_decisions": [
     "UPD-002: FREDDY refuses oblique TE through a magnetic directional layer and explains why (2026-12-23).",
