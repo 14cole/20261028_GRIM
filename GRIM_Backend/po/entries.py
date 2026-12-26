@@ -126,6 +126,7 @@ class SamplesEntry(QWidget):
         self.mode.addItems(["List", "Range"])
         self.mode.setAccessibleName(f"{name}: list or range")
         self.list = QLineEdit(self)
+        self.list.setMaxLength(100 * _MOST_SAMPLES)     # Qt cuts off a longer text, 32,767 letters at first
         self.list.setAccessibleName(f"{name} list")
         self.list.setToolTip("Values separated by commas or spaces.")
         self._range = QWidget(self)
@@ -181,7 +182,11 @@ class SamplesEntry(QWidget):
         if len(samples) > 3:
             first, step = samples[0], round(samples[1] - samples[0], 12)
             for stop in ((first + self._turn,) if self._turn else ()) + (samples[-1],):
-                if self._sweep(first, stop, step) == samples:
+                try:
+                    alike = self._sweep(first, stop, step) == samples
+                except ValueError:              # so small a step is too much for a full turn
+                    alike = False
+                if alike:
                     self.set_range(first, stop, step)
                     return
         self.list.setText(", ".join(f"{value:.12g}" for value in samples))

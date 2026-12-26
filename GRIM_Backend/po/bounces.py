@@ -1,6 +1,7 @@
 """How many bounces the PO solver follows, and the rays of one look, shown from bounce to bounce."""
 from __future__ import annotations
 
+import math
 import threading
 
 import numpy as np
@@ -181,8 +182,13 @@ class BounceRow(QWidget):
         return self.azimuth.value(), self.elevation.value()
 
     def set_look(self, look):
+        """Enter this very look: with all its decimals, and less than a turn away from 0."""
+        azimuth, elevation = look
+        if abs(azimuth) > self.azimuth.maximum():
+            azimuth = math.fmod(azimuth, 360.0)
         with QSignalBlocker(self.azimuth), QSignalBlocker(self.elevation):
-            for entry, angle in zip((self.azimuth, self.elevation), look):
+            for entry, angle in ((self.azimuth, azimuth), (self.elevation, elevation)):
+                entry.setDecimals(next((count for count in range(1, 6) if abs(round(angle, count) - angle) < 1e-7), 6))
                 entry.setValue(angle)
         self.changed.emit()
 

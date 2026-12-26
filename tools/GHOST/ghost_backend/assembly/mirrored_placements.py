@@ -96,6 +96,8 @@ def _line_images(rows, same):
     lines = _lines(rows)
     if not lines:
         return set(), ()
+    # The middles of eight stretches of each segment stand for its length. The ends count too, as
+    # a line can reach further on one side.
     fractions = (np.arange(8) + 0.5) / 8.0
     boxes = {key: (path.min(axis=(0, 1)), path.max(axis=(0, 1))) for key, (_d, path) in lines.items()}
     keys = list(lines)
@@ -109,12 +111,13 @@ def _line_images(rows, same):
         bottom, top = image.min(axis=(0, 1)) - reach, image.max(axis=(0, 1)) + reach
         beside = [keys[index] for index in np.flatnonzero(
             (datasets == dataset) & np.all((low <= top) & (high >= bottom), axis=1))]
-        points = (image[:, 0, None] + (image[:, 1] - image[:, 0])[:, None] * fractions[:, None]).reshape(-1, 3)
-        weights = np.repeat(np.linalg.norm(image[:, 1] - image[:, 0], axis=1), len(fractions))
+        ends = np.array([image[0, 0], image[-1, 1]])
+        points = np.concatenate([
+            (image[:, 0, None] + (image[:, 1] - image[:, 0])[:, None] * fractions[:, None]).reshape(-1, 3), ends])
+        weights = np.r_[np.repeat(np.linalg.norm(image[:, 1] - image[:, 0], axis=1), len(fractions)), 0.0, 0.0]
         there = np.zeros(len(points), bool)
         if beside:
             there = _near(points, np.concatenate([lines[other][1] for other in beside]), same)
-        ends = np.array([image[0, 0], image[-1, 1]])
         closed = np.linalg.norm(ends[1] - ends[0]) <= same
         for other in beside:
             if there.all():

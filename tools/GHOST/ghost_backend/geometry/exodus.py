@@ -131,28 +131,56 @@ def _split(corners, count):
     return np.array(pattern[max(known for known in pattern if known <= count)])
 
 
+def _numbered(rows, count):
+    """A number per row of rising node numbers up to ``count``, the same for rows that are alike."""
+    number = rows[:, 0]
+    for column in rows.T[1:]:
+        number = np.unique(number * (count + 1) + column, return_inverse=True)[1].reshape(-1)
+    return number
+
+
 def _side_numbers(groups, count):
-    """A number per side, the same for two sides on the same corner nodes.
+    """Two numbers per side: one that sides on the same corner nodes share, and that of the surface.
 
-    A triangle may be written as a quad that has one of its nodes twice.
+    The surface of a triangle is a quad if there is one that has its three nodes: half a quad lies
+    there. A triangle may be written as a quad that has one of its nodes twice.
     """
-    lowest = []
+    nodes = []
     for _index, corners, sides, _solid in groups:
-        nodes = np.sort(sides[:, :corners], axis=1)
-        nodes[:, 1:][nodes[:, 1:] == nodes[:, :-1]] = count
-        lowest.append(np.sort(nodes, axis=1)[:, :3])
-    low = np.concatenate(lowest)
-    pair = np.unique(low[:, 0] * (count + 1) + low[:, 1], return_inverse=True)[1].reshape(-1)
-    return np.unique(pair * (count + 1) + low[:, 2], return_inverse=True)[1].reshape(-1)
+        found = np.full((len(sides), 4), count, dtype=np.int64)
+        found[:, :corners] = np.sort(sides[:, :corners], axis=1)
+        found[:, 1:][found[:, 1:] == found[:, :-1]] = count
+        nodes.append(np.sort(found, axis=1))
+    nodes = np.concatenate(nodes)
+    own = _numbered(nodes, count)
+    surface, three = own.copy(), np.flatnonzero(nodes[:, 3] == count)
+    used = np.zeros(count + 1, dtype=bool)
+    used[nodes[three, :3]] = True
+    used[count] = False
+    four = np.flatnonzero((nodes[:, 3] < count) & (np.count_nonzero(used[nodes], axis=1) >= 3))
+    if len(three) and len(four):
+        halves = np.concatenate([np.delete(nodes[four], corner, axis=1) for corner in range(4)])
+        number = _numbered(np.concatenate([nodes[three, :3], halves]), count)
+        quad = np.full(number.max() + 1, -1)
+        quad[number[len(three):]] = np.tile(own[four], 4)
+        found = quad[number[:len(three)]]
+        surface[three[found >= 0]] = found[found >= 0]
+    return own, surface
 
 
-def _refuse_shared_shells(path, side, block, names):
+def _refuse_shared_shells(path, own, surface, block, names):
     """One surface in two blocks has no one material."""
-    order = np.lexsort((block, side))
-    side, block = side[order], block[order]
-    twice = np.flatnonzero((side[1:] == side[:-1]) & (block[1:] != block[:-1]))
-    if len(twice):
-        first, second = (names[block[twice[0] + step]] for step in (0, 1))
+    order = np.lexsort((block, own))
+    side, of = own[order], block[order]
+    twice = np.flatnonzero((side[1:] == side[:-1]) & (of[1:] != of[:-1]))
+    pairs = [(of[at], of[at + 1]) for at in twice[:1]]
+    # Two halves of a quad can be in two blocks, but not a half and the whole.
+    whole = np.full(max(own.max(initial=0), surface.max(initial=0)) + 1, -1)
+    whole[own] = block
+    half = np.flatnonzero((own != surface) & (whole[surface] >= 0) & (whole[surface] != block))
+    pairs += [(whole[surface[at]], block[at]) for at in half[:1]]
+    if pairs:
+        first, second = (names[each] for each in pairs[0])
         raise ValueError(
             f"{path}: the blocks {first} and {second} hold the same surface. Take it out of one of "
             "them, so that it has one material.")
@@ -210,11 +238,12 @@ def read_exodus(path):
             "and put them in blocks before the export.")
     # One list of all sides: how many solids meet at each, and is a shell there?
     sizes = [len(group[2]) for group in groups]
-    side = _side_numbers(groups, len(nodes))
+    own, side = _side_numbers(groups, len(nodes))
     solid = np.repeat([group[3] for group in groups], sizes)
     block = np.repeat([group[0] for group in groups], sizes)
-    _refuse_shared_shells(path, side[~solid], block[~solid], names)
-    meeting = np.bincount(side, weights=solid)[side]
+    _refuse_shared_shells(path, own[~solid], side[~solid], block[~solid], names)
+    # Two triangles, such as the sides of two tets, stand for one solid at a quad.
+    meeting = np.bincount(side, weights=solid * np.where(own == side, 1.0, 0.5))[side]
     shell_there = np.bincount(side, weights=~solid)[side] > 0
     keep = np.split(np.where(solid, (meeting == 1) & ~shell_there, meeting < 2), np.cumsum(sizes)[:-1])
     triangles, blocks = [], []

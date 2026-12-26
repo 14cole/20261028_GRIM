@@ -77,12 +77,8 @@ from ghost_backend.ui.table_editors import ScrollSafeComboBox as QComboBox
 _LOGGER = logging.getLogger(__name__)
 
 
-def _2d_panel_limit() -> 'int':
-    """Return the panel limit for the selected CPU factorization."""
-    from ghost_backend.compressed.runtime import enabled
-    from ghost_backend.twod.constants import MAX_PANELS_DEFAULT
-    from ghost_backend.execution.options import option
-    return 100_000 if enabled() or option('factorization') in ('adaptive', 'automatic') else MAX_PANELS_DEFAULT
+# As in the run scripts. Whether a solve fits this computer is up to the memory check.
+_MAX_PANELS_2D = 100_000
 
 
 def _result_kind(result: 'Dict[str, Any]') -> 'str':
@@ -503,7 +499,7 @@ class _SolveWorker(QObject):
                 else solve_bistatic_rcs_2d_survey
             )
             bistatic_kwargs = dict(
-                max_panels=_2d_panel_limit(),
+                max_panels=_MAX_PANELS_2D,
                 geometry_snapshot=snapshot,
                 frequencies_ghz=self.frequencies,
                 incidence_angles_deg=self.elevations,
@@ -538,7 +534,7 @@ class _SolveWorker(QObject):
     def _monostatic_2d_arguments(self, snapshot, progress_callback):
         """Capture the full numerical request for a fresh run."""
         monostatic_kwargs = dict(
-            max_panels=_2d_panel_limit(),
+            max_panels=_MAX_PANELS_2D,
             solver_method=self.solver_method,
             geometry_snapshot=snapshot,
             frequencies_ghz=self.frequencies,
@@ -679,7 +675,7 @@ class _BoundaryDensityWorker(QObject):
                 self._check_canceled()
                 self.progress.emit(index * 45, f"Computing {label} boundary-integral density...")
                 channels[label] = compute_boundary_densities(
-                    max_panels=_2d_panel_limit(),
+                    max_panels=_MAX_PANELS_2D,
                     geometry_snapshot=self.snapshot,
                     frequency_ghz=self.frequency_ghz,
                     elevation_deg=self.elevation_deg,
