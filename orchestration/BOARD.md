@@ -27,7 +27,7 @@ What you will notice:
 - **GRIM no longer ends without a message** when a dialog closes while a file loads. That happened rarely, and the fault was older than the updates ([cause and tests](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/crash_in_background/README.md)).
 - **FREDDY** no longer gives hidden errors when the window goes to a monitor with another scaling ([cause and tests](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/two_monitors/README.md)). I first wrote here that GRIM ends then. That was only so in my simulation.
 
-Last updated 2026-12-26 18:42 UTC.
+Last updated 2026-12-26 18:43 UTC.
 
 ## Submissions
 
@@ -205,7 +205,7 @@ None.
 | PPT tab, session_01YC27C1qqFzfQfMrMZYAsyS | PPT | `claude/friendly-knuth-08ztft` | The PPT tab. All its updates are in `main`. |
 | Assembly tab, session_01YC27BxKCvi7dcKHknP4FtY | Assembly | `claude/youthful-gates-63eksi` | The Assembly and PO Solver tabs. All its updates are in `main`. Four small points are left: a note beside "Show in Plotting", a gap for unusual file names, a status text that is replaced too soon, and one axis label. |
 | FREDDY tab, session_01YC27Bz41BujHRkiN8xpFTc | FREDDY | `claude/confident-hypatia-i1019o` | The FREDDY tab. All its updates are in `main`. |
-| Plotting tab, session_01YC27Bxm8eTarVBMckuqH9H | Plotting, ISAR | `claude/great-wozniak-0th2pz` | The Plotting tab with ISAR. All its updates are in `main`. Four small points are left ([list](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/UPD-106/README.md#still-open-all-older-than-these-updates)). |
+| Plotting tab, session_01YC27Bxm8eTarVBMckuqH9H | Plotting, ISAR | `claude/great-wozniak-0th2pz` | The Plotting tab with ISAR. All its updates are in `main`. Four small points are left ([list](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/UPD-106/README.md)). |
 | Windows machine testing setup, session_01YC27BzEF5tjhQq8rx2Zmu5 | Windows testing for all areas | `claude/windows-testing` | Tests on a real Windows 11 desktop with PowerPoint and a display. Last run: `main` 5dd22e0a on 2026-12-26, all right. |
 
 ---
