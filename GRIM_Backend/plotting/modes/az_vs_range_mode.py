@@ -18,7 +18,7 @@ from GRIM_Backend.plotting.requests import PlotPlan, PlotRequest, PlotResult, ch
 from GRIM_Backend.plotting.image_grid import native_sample_width
 from GRIM_Backend.plotting.low_plots import colorbar_gap, need_height, panel_title
 
-from GRIM_Backend.datasets.phase_conventions import plot_phase_conventions
+from GRIM_Backend.datasets.phase_conventions import mirrored_range_note, mirrors_range, plot_phase_conventions
 from . import common
 from .isar_mode import (
     _MAX_INTERP_COMPLEX_CELLS,
@@ -248,14 +248,8 @@ def _range_display_grid(azimuths, ranges, image, *, azimuth_width, max_side, ret
 def _range_convention(dataset, *, flip_y=False, notes=None):
     """Resolve time normalization while leaving display flips to the user."""
     time_sign, range_sign = plot_phase_conventions(dataset, notes=notes)
-    # Negative-time phasors are conjugated before the IFFT. A positive range
-    # law in that convention therefore already becomes the canonical law.
-    if range_sign == 1 and time_sign != "-jwt" and not flip_y and notes is not None:
-        notes.append(
-            "dataset explicitly declares S~exp(+j*2*k*R), while the default range "
-            "axis assumes S~exp(-j*2*k*R); target positions may be mirrored. "
-            "The selected Flip Y setting is preserved."
-        )
+    if mirrors_range(time_sign, range_sign) and not flip_y and notes is not None:
+        notes.append(mirrored_range_note(time_sign, range_sign, "range axis assumes", "Flip Y setting is"))
     return time_sign
 
 

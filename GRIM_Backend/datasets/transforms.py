@@ -7,7 +7,7 @@ import math
 
 import numpy as np
 
-from GRIM_Backend.datasets.result_storage import allocate_result, copy_result, keeps_precision
+from GRIM_Backend.datasets.result_storage import allocate_result, copy_result
 
 from GRIM_Backend.datasets.cross_pol import matched_inputs
 from GRIM_Backend.datasets.operations import dataset_operation, operation_effective_parameters
@@ -463,19 +463,55 @@ def wrap_phase(dataset: RcsGrid, mode: str = "-180_180") -> RcsGrid:
     return dataset.wrap_phase(mode=mode_name)
 
 
+def _power_times(dataset, factor):
+    """``{"rcs": field}`` or ``{"rcs_power": power}`` with the power times ``factor(selection)``.
+
+    Double precision replaces single where a return would vanish, overflow or
+    lose digits, which no later step could restore.
+    """
+    is_field = dataset.storage_kind == "complex"
+    if is_field:
+        read = dataset._bounded_complex_slice_reader()[0]   # legacy check once
+    else:
+        def read(selection):
+            return np.asarray(dataset.power[selection], dtype=np.float64)
+
+    def lost(before, after, limits):
+        known = np.isfinite(before) & np.isfinite(after) & (before != 0)
+        before, after = np.abs(before[known]), np.abs(after[known])
+        if not after.size or (after.min() >= limits.tiny and after.max() <= limits.max):
+            return False
+        # A sample that is already below the normal range has no digits to lose.
+        smallest = np.where(before >= limits.tiny, limits.tiny, limits.smallest_subnormal)
+        return bool(np.any(after > limits.max) or np.any(after < smallest))
+
+    def times(dtype):
+        limits = np.finfo(dtype)
+        result = allocate_result(dataset.shape, dtype)
+        for selection in _bounded_grid_selections(dataset.shape, (16 * 1024**2) // 64):
+            values, scale = read(selection), np.asarray(factor(selection), dtype=np.float64)
+            if limits.bits < 64:
+                power = np.square(np.abs(values).astype(np.float64)) if is_field else values
+                if lost(power, power * scale, limits):
+                    return None
+            result[selection] = values * (np.sqrt(np.maximum(scale, 0.0)) if is_field else scale)
+        return result
+
+    with np.errstate(over="ignore", invalid="ignore"):
+        samples = times(dataset.complex_dtype if is_field else dataset.power.dtype)
+        if samples is None:
+            samples = times(np.complex128 if is_field else np.float64)
+    return {"rcs" if is_field else "rcs_power": samples}
+
+
 @dataset_operation('offset_db')
 def offset_db(dataset: RcsGrid, value_db: float) -> RcsGrid:
     """Shift all displayed RCS values by a constant number of decibels."""
 
     scale = 10.0 ** (float(value_db) / 10.0)
     if dataset.storage_kind == "complex":
-        field = allocate_result(dataset.shape, (
-            np.complex128 if dataset.real_dtype.itemsize > 4 else np.complex64
-        ))
-        read_field, _dtype = dataset._bounded_complex_slice_reader()
-        for selection in _bounded_grid_selections(dataset.shape, (16 * 1024**2) // 48):
-            field[selection] = read_field(selection) * np.sqrt(scale)
-        return _copy_grid(dataset, rcs=field, rcs_domain=dataset.rcs_domain, owned=True)
+        return _copy_grid(dataset, **_power_times(dataset, lambda selection: scale),
+                          rcs_domain=dataset.rcs_domain, owned=True)
     raw_pair = dataset._complete_authoritative_raw_arrays()
     quantity = dataset.linear_quantity()
     use_raw = (
@@ -508,23 +544,9 @@ def offset_db(dataset: RcsGrid, value_db: float) -> RcsGrid:
             rcs_domain=dataset.rcs_domain, owned=True,
         )
 
-    def scaled(dtype):
-        """Return the shifted powers, or None when one needs a wider type."""
-        power = allocate_result(dataset.shape, dtype)
-        for selection in _bounded_grid_selections(dataset.shape, 262_144):
-            values = np.asarray(dataset.power[selection], dtype=dtype)
-            normal = values[np.abs(values) >= np.finfo(dtype).tiny].astype(np.float64)
-            if not keeps_precision(normal * scale, dtype):
-                return None
-            power[selection] = values * scale
-        return power
-
-    power = scaled(dataset.power.dtype)
-    if power is None:
-        power = scaled(np.float64)
     return _copy_grid(
         dataset,
-        rcs_power=power,
+        **_power_times(dataset, lambda selection: scale),
         rcs_phase=_authoritative_response_phase(dataset),
         rcs_domain=dataset.rcs_domain,
     )
@@ -689,48 +711,11 @@ def convert_extrusion(dataset: RcsGrid, *, to: str, length_m: float) -> RcsGrid:
         scale = 2.0 * length * length * frequency_hz / c0
         quantity = "sigma_3d"
     scale = np.where(np.isfinite(frequency_hz) & (frequency_hz > 0.0), scale, np.nan)
+    samples = _power_times(dataset, lambda selection: scale[selection[2]][None, None, :, None])
     units = dict(dataset.units or {})
     units["rcs_log_unit"] = "dBke" if destination == "dbke" else "dBsm"
     units["rcs_linear_quantity"] = quantity
-    if dataset.storage_kind == "complex":
-        rcs = allocate_result(dataset.shape, dataset.complex_dtype)
-        read_field, _dtype = dataset._bounded_complex_slice_reader()
-        for selection in _bounded_grid_selections(dataset.shape, 65_536):
-            block = rcs[selection]
-            np.multiply(read_field(selection), np.sqrt(
-                np.maximum(scale[selection[2]], 0.0))[None, None, :, None], out=block)
-            block[~np.isfinite(block.real) | ~np.isfinite(block.imag)] = np.nan + 1j * np.nan
-        return RcsGrid(
-            dataset.azimuths,
-            dataset.elevations,
-            dataset.frequencies,
-            dataset.polarizations,
-            rcs,
-            rcs_power=None,
-            rcs_domain=dataset.rcs_domain,
-            source_path=dataset.source_path,
-            history=dataset.history,
-            units=units,
-            extra=_derived_response_extra(dataset),
-            _adopt_clean_arrays=_ADOPT_CLEAN_ARRAYS_TOKEN,
-        )
-    power = allocate_result(dataset.shape, dataset.power.dtype)
-    for selection in _bounded_grid_selections(dataset.shape, 262_144):
-        power[selection] = dataset.power[selection] * scale[selection[2]][None, None, :, None]
-    return RcsGrid(
-        dataset.azimuths,
-        dataset.elevations,
-        dataset.frequencies,
-        dataset.polarizations,
-        rcs=None,
-        rcs_power=power,
-        rcs_phase=dataset.phase,
-        rcs_domain=dataset.rcs_domain,
-        source_path=dataset.source_path,
-        history=dataset.history,
-        units=units,
-        extra=_derived_response_extra(dataset),
-    )
+    return _copy_grid(dataset, **samples, units=units, owned="rcs" in samples)
 
 
 def decimation_axis_plan(source_axis, factor: int, partial: str = "keep"):

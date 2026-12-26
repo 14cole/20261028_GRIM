@@ -236,13 +236,15 @@ frequency_unit,polarization,rcs_linear_quantity,rcs_log_unit,
 angular_coordinate_system,great_circle_coordinate_convention,
 angular_roll_deg,angular_tilt_deg,polarization_basis,time_convention,
 phase_reference,phase_wrap,[direction_convention,phase_center_offset_m],
-[magnitude column(s)],[phase_deg]
+[range_phase_convention,complex_field_domain],[magnitude column(s)],[phase_deg]
 ```
 
 `direction_convention` and `phase_center_offset_m` (three numbers: total body
 x, y, z offset) are written only for data moved with **Phase Center**. They keep
-the body axes that an ISAR image needs. The simple CSV layout has no metadata
-columns and leaves them out.
+the body axes that an ISAR image needs. `range_phase_convention` and
+`complex_field_domain` are written only with phase, for data that declares them.
+They decide on which side of the range origin a return appears. The simple CSV
+layout has no metadata columns and leaves all of them out.
 
 The four angular frame columns are kept for schema compatibility only. GRIM
 writes `conic`, a blank convention, and zero roll/tilt, and ignores their
@@ -673,7 +675,9 @@ range-phase declarations.
 ISAR and Composite place scatterers in the body axes a dataset declares: +X
 toward azimuth 0° and +Y toward azimuth 90°, the axes that **Phase Center** uses.
 This applies to GHOST 2-D and BoR fields, Assembly and other vehicle-frame 3-D
-responses, SENTRi files, and any dataset moved with Phase Center. Composite and
+responses, SENTRi files, and any dataset moved with Phase Center. **Range Cal**
+keeps the axes that the DUT declares; swapping elevation and azimuth ends the
+declaration, and swapping back restores it. Composite and
 wide-aperture axes are then labeled **Body X → azimuth 0°** and **Body Y →
 azimuth 90°**; narrower sectors keep cross-range and range labels at their
 acquired azimuth. Assembly CAD axes (+x right, +y nose) are the same body turned

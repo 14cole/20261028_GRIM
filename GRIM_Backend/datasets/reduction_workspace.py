@@ -87,6 +87,18 @@ def _exact_rank(blocks, population_size, dtype, statistic, percentile, *, interp
     return rank_in_place(values[:count], statistic, percentile, interpolate=interpolate)
 
 
+def nearest_rank(percentile, count):
+    """Position of the first of ``count`` ordered samples whose cumulative share reaches ``percentile``.
+
+    In floating point 0.55 * 100 is slightly more than 55. Rounding up such a
+    product would select the next sample.
+    """
+    if not 0. <= percentile <= 100.:
+        raise ValueError("Percentiles must be in the range [0, 100]")
+    share = np.asarray(percentile * np.asarray(count) / 100.) * (1. - 4. * np.finfo(float).eps)
+    return np.maximum(np.ceil(share).astype(np.int64) - 1, 0)
+
+
 def rank_in_place(values, statistic, percentile=50., *, interpolate=False):
     """Exact median or percentile of a private, NaN-free array it may reorder."""
     count, dtype = values.size, values.dtype
@@ -95,16 +107,11 @@ def rank_in_place(values, statistic, percentile=50., *, interpolate=False):
     if statistic == "median":
         ranks = ((count - 1) // 2, count // 2)
     else:
-        q = float(percentile) / 100.
-        if not 0. <= q <= 1.:
-            raise ValueError("Percentiles must be in the range [0, 100]")
+        rank = int(nearest_rank(float(percentile), count))
         if not interpolate:
-            # Empirical inverse CDF: select the first observed value whose
-            # cumulative fraction reaches q, with q=0 selecting the minimum.
-            rank = max(int(np.ceil(q * count)) - 1, 0)
             values.partition(rank)
             return values[rank]
-        position = (count - 1) * q
+        position = (count - 1) * (float(percentile) / 100.)
         lower = int(np.floor(position))
         # NumPy's linear method retains the following neighbor even when the
         # interpolation fraction is exactly zero (relevant beside infinity).
@@ -174,21 +181,38 @@ def nan_free_median(values, axis, keepdims=False):
     ``np.median`` also partitions the lower middle and the last sample, which
     takes three to four times as long on short lanes.
     """
+    def middle(lanes, count):
+        lanes = np.partition(lanes, count // 2, axis=0)
+        upper = lanes[count // 2]
+        return upper if count % 2 else np.mean((np.max(lanes[:count // 2], axis=0), upper), axis=0)
+
+    return _reduce_lanes(values, axis, keepdims, middle)
+
+
+def nan_free_nearest_rank(values, percentile, axis, keepdims=False):
+    """The nearest-rank percentile (see ``nearest_rank``) of real data without NaN."""
+    def ranked(lanes, count):
+        rank = int(nearest_rank(percentile, count))
+        return np.partition(lanes, rank, axis=0)[rank]
+
+    return _reduce_lanes(values, axis, keepdims, ranked)
+
+
+def _reduce_lanes(values, axis, keepdims, reduce):
     axes = (axis,) if isinstance(axis, int) else tuple(axis)
     order = list(axes) + [kept for kept in range(values.ndim) if kept not in axes]
     count = math.prod(values.shape[reduced] for reduced in axes)
-    lanes = np.partition(np.transpose(values, order).reshape(count, -1), count // 2, axis=0)
-    middle = lanes[count // 2]
-    if count % 2 == 0:
-        middle = np.mean((np.max(lanes[:count // 2], axis=0), middle), axis=0)
+    reduced = reduce(np.transpose(values, order).reshape(count, -1), count)
     shape = [1 if position in axes else size for position, size in enumerate(values.shape)]
-    return middle.reshape(shape if keepdims else [values.shape[kept] for kept in order[len(axes):]])
+    return reduced.reshape(shape if keepdims else [values.shape[kept] for kept in order[len(axes):]])
 
 
-_VECTORIZED_RANK = {"median": nan_free_median, "percentile": np.percentile}
+def percentile_reducer(interpolate):
+    """Percentile function for data without NaN: nearest rank, or linear between samples."""
+    return np.percentile if interpolate else nan_free_nearest_rank
 
 
-def _vectorized_nan_rank(values, axes, rank, args, kwargs=None):
+def _vectorized_nan_rank(values, axes, rank, args):
     """``np.nanmedian``/``np.nanpercentile`` over ``axes`` without a lane loop.
 
     Without NaN the nan-function equals the plain function. Otherwise lanes
@@ -196,13 +220,10 @@ def _vectorized_nan_rank(values, axes, rank, args, kwargs=None):
     after the exact compaction numpy's ``_remove_nan_1d`` applies per lane
     (NaN holes among the first n samples are filled, in order, by the
     trailing non-NaN samples), so ties such as -0.0/+0.0 select identically.
-    Percentiles default to the empirical inverse CDF unless ``kwargs``
-    explicitly selects another method; median retains its usual definition.
     """
-    kwargs = {"method": "inverted_cdf"} if kwargs is None and rank is np.percentile else (kwargs or {})
     nan = np.isnan(values)
     if not nan.any():
-        return rank(values, *args, axis=axes, keepdims=True, **kwargs)
+        return rank(values, *args, axis=axes, keepdims=True)
     keep = [axis for axis in range(values.ndim) if axis not in axes]
     order = keep + list(axes)
     lanes = np.transpose(values, order).reshape(
@@ -223,7 +244,7 @@ def _vectorized_nan_rank(values, axes, rank, args, kwargs=None):
             tail = group[:, count:]
             head[lane_nan[rows, :count]] = tail[~lane_nan[rows, count:]]
             group = head
-        reduced[rows] = rank(group, *args, axis=1, **kwargs)
+        reduced[rows] = rank(group, *args, axis=1)
     shape = [1] * values.ndim
     for position, axis in enumerate(keep):
         shape[axis] = values.shape[axis]
@@ -239,8 +260,7 @@ def reduce_dataset(dataset, domain, axes, statistic, percentile=50., *, interpol
     reducer = {"mean": np.nanmean, "std": np.nanstd, "median": np.nanmedian,
                "min": np.nanmin, "max": np.nanmax, "percentile": np.nanpercentile}[statistic]
     args = (float(percentile),) if statistic == "percentile" else ()
-    kwargs = {"method": "linear" if interpolate else "inverted_cdf"} if statistic == "percentile" else {}
-    result_dtype = np.asarray(reducer(np.ones(1, dtype=dtype), *args, **kwargs)).dtype
+    result_dtype = np.asarray(reducer(np.ones(1, dtype=dtype), *args)).dtype
     result = allocate_result(reduced_shape, result_dtype)
     population_size = math.prod(dataset.shape[axis] for axis in axes)
     read = _population_reader(dataset, domain, axes, field_reader, once=statistic not in {"min", "max"})
@@ -254,14 +274,14 @@ def reduce_dataset(dataset, domain, axes, statistic, percentile=50., *, interpol
             # Reduce in float64/complex128 like the streamed path; float32
             # cancellation otherwise costs precision in mean and variance.
             values = values.astype(np.complex128 if values.dtype.kind == "c" else np.float64, copy=False)
-            vectorized = _VECTORIZED_RANK.get(statistic)
+            vectorized = {"median": nan_free_median, "percentile": percentile_reducer(interpolate)}.get(statistic)
             if vectorized is not None and values.dtype.kind == "f":
                 # nanmedian/nanpercentile with an axis fall back to a Python
                 # loop over every output lane (apply_along_axis); the
                 # vectorized form below returns the same bits.
-                result[selection] = _vectorized_nan_rank(values, axes, vectorized, args, kwargs)
+                result[selection] = _vectorized_nan_rank(values, axes, vectorized, args)
             else:
-                result[selection] = reducer(values, *args, axis=axes, keepdims=True, **kwargs)
+                result[selection] = reducer(values, *args, axis=axes, keepdims=True)
         return result
     for index in np.ndindex(reduced_shape):
         blocks = _population_blocks(dataset, axes, index, read)

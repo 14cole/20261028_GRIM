@@ -71,6 +71,22 @@ def declared_range_phase_sign(dataset) -> int | None:
     return next(iter(signs), None)
 
 
+def mirrors_range(time_sign, range_sign) -> bool:
+    """Whether the declared laws put a return on the other side of the range origin.
+
+    Samples under exp(-jwt) are conjugated first, which turns their range law round.
+    """
+    return range_sign is not None and range_sign * (-1 if time_sign == "-jwt" else 1) > 0
+
+
+def mirrored_range_note(time_sign, range_sign, axes, flips) -> str:
+    law = f"S~exp({'+' if range_sign > 0 else '-'}j*2*k*R)"
+    if time_sign == "-jwt":
+        law += " under exp(-j*omega*t), which is S~exp(+j*2*k*R) under exp(+j*omega*t)"
+    return (f"dataset explicitly declares {law}, while the default {axes} S~exp(-j*2*k*R); "
+            f"target positions may be mirrored. The selected {flips} preserved")
+
+
 def plot_phase_conventions(dataset, *, notes: list[str] | None = None):
     """Resolve usable declarations without vetoing a read-only plot.
 

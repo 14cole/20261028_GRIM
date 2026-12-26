@@ -1588,6 +1588,7 @@ class GridAxesMixin:
         elevation_unit = self._supported_unit("elevation", _ANGLE_UNITS, "deg")
         swapped_units["azimuth"] = elevation_unit
         swapped_units["elevation"] = azimuth_unit
+        self._note_swapped_axes(swapped_units)
         return self._new_grid(
             np.array(self.elevations, copy=True),
             np.array(self.azimuths, copy=True),

@@ -5,7 +5,9 @@ import warnings
 import numpy as np
 
 from GRIM_Backend.datasets.periodic_azimuth import azimuth_period, count_once, distinct_directions
-from GRIM_Backend.datasets.reduction_workspace import _vectorized_nan_rank, nan_free_median
+from GRIM_Backend.datasets.reduction_workspace import (
+    _vectorized_nan_rank, nan_free_median, nearest_rank, percentile_reducer,
+)
 
 from .modes import common
 
@@ -71,8 +73,8 @@ def reduce_power(power, config):
         elif mode == "median":
             value = _vectorized_nan_rank(clean, (0,), nan_free_median, ())[0]
         else:
-            method = "linear" if config.get("interpolate", False) else "inverted_cdf"
-            value = _vectorized_nan_rank(clean, (0,), np.percentile, (config["percentile"],), {"method": method})[0]
+            reducer = percentile_reducer(config.get("interpolate", False))
+            value = _vectorized_nan_rank(clean, (0,), reducer, (config["percentile"],))[0]
     return value, np.sum(valid, axis=0)
 
 
@@ -98,7 +100,7 @@ def reduce_phase(field, config):
     else:
         order = np.argsort(np.where(valid, power, np.inf), axis=0, kind="stable")
         q = 100. if mode == "max" else config["percentile"]
-        rank = np.clip((np.ceil(q / 100. * count) - 1).astype(int), 0, len(field) - 1)
+        rank = np.minimum(nearest_rank(q, count), len(field) - 1)
         chosen = np.take_along_axis(order, rank[None, :], axis=0)[0]
         result = np.take_along_axis(angles, chosen[None, :], axis=0)[0]
         result = np.where(count > 0, result, np.nan)

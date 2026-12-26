@@ -837,6 +837,7 @@ class GridCombineMixin:
         translation = ref._shared_phase_center_translation(grids)
         if translation is not None:
             output_extra["phase_center_translation_json"] = translation
+        output_extra.update(ref._shared_range_law(grids))
         if metadata_assumptions:
             output_extra["merge_metadata_assumption_json"] = json.dumps(
                 {
@@ -1100,6 +1101,7 @@ class GridCombineMixin:
         translation = ref._shared_phase_center_translation(grids)
         if translation is not None:
             preserved_scalar_extra["phase_center_translation_json"] = translation
+        preserved_scalar_extra.update(ref._shared_range_law(grids))
 
         if len(grids) == 1:
             az_union = np.array(ref.azimuths, copy=True)
