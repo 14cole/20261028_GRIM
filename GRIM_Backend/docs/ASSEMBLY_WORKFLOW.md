@@ -236,12 +236,29 @@ other and subtracts them.
 **A door** is one part with four edges, two along the body and two across it. GRIM draws them
 on the skin from the two corners. **Use**, **Also on the other side**, **Move…** and the
 settings under **Response model** are those of the whole door. All four edges have the same
-gap, which must be the same width and depth all around. In the 2-D drawing the door is on the
-right side of the gap and the skin around it on the left. What the corners themselves return is
+gap, which must be the same width and depth all around. What the corners themselves return is
 left out. For edges that differ, add each as a gap along a line.
 
 **Along a line.** Enter the start and the end. GRIM lays the line along the skin, bending
 with it where it curves.
+
+**Which side is which.** The two sides of a gap often differ, so the 2-D drawing must lie across
+the line the right way around. Seen from outside, and going from the start to the end, the
+drawing's right side is on your right. For a door that is the side of the door, with the skin around
+it on the left. The window lists the lines before you add them, and the part's page
+lists them afterward:
+
+| Line | Start (in) | End (in) | Right side of drawing |
+| --- | --- | --- | --- |
+| Edge 1 | 3.859, 6, 1.034 | 1.998, 6, 3.46 | forward |
+| Edge 2 | 1.998, 6, 3.46 | 1.998, 16, 3.461 | right, down |
+
+The words are directions of the vehicle, halfway along the line. In the 3-D view the selected
+part has an arrowhead at the end of each line and a violet mark on the drawing's right side.
+Check **Flip the 2-D drawing** if the drawing has left and right the other way around, such as with
+the door on its left side. For a gap along a line, entering the start and the end the
+other way around does the same. Mirror images from **Also on the other side** are not listed: they
+have their two sides mirrored too.
 
 **For both**, GRIM moves the places onto the skin and takes the outward direction from it. A
 place farther from the skin than 2% of the body's size is refused. **Faces** is
@@ -356,6 +373,9 @@ Its **Close loop** option adds the final segment back to the first vertex.
 The line response supplies coherent feature-minus-skin TE/TM coefficients. Its
 expansion follows the entered path; choosing a full-body or point response does
 not make it a valid line response. Backend validation still checks compatibility.
+The part's page lists where each line starts and ends and where the right side of the 2-D drawing
+points, and **Flip the 2-D drawing** swaps the sides of the whole part, as under
+[Doors, gaps and seams](#doors-gaps-and-seams).
 
 A line response is solved for looks square to the line. For a look slanted along
 the line, a small feature returns less than that: a gap much narrower than a

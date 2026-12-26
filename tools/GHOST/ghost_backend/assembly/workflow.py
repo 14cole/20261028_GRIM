@@ -24,6 +24,7 @@ from ghost_backend.assembly.workload import (
     workload_review_warning,
 )
 from ghost_backend.assembly.mirrored_placements import (
+    flip_drawings,
     ids_without_image,
     image_questions,
     mirrored_point_pattern,
@@ -1130,6 +1131,7 @@ def prepare_feature_input_preview(
     rings: 'Sequence[Mapping[str, Any]]' = (),
     mirrored_point_datasets: 'Sequence[str]' = (),
     mirrored_line_datasets: 'Sequence[str]' = (),
+    flipped_line_datasets: 'Sequence[str]' = (),
 ) -> 'FeatureInputPreview':
     """Prepare an input-only CAD preview without response-dataset mappings.
 
@@ -1207,7 +1209,8 @@ def prepare_feature_input_preview(
         label="line path",
     )
     point_rows = with_images(point_rows, all_point_rows, "point", mirrored_point_datasets)
-    line_rows = with_images(line_rows, all_line_rows, "line", mirrored_line_datasets)
+    line_rows = with_images(
+        flip_drawings(line_rows, flipped_line_datasets), all_line_rows, "line", mirrored_line_datasets)
 
     point_groups: 'dict[str, list[np.ndarray]]' = {}
     point_id_groups: 'dict[str, list[str]]' = {}
@@ -1694,6 +1697,7 @@ def prepare_line_placements(
     prepare_shadow_origins: 'bool' = False,
     cancel_check: 'Optional[Callable[[], bool]]' = None,
     mirrored_datasets: 'Sequence[str]' = (),
+    flipped_datasets: 'Sequence[str]' = (),
     questions: 'Optional[list[str]]' = None,
 ) -> 'tuple[list[dict[str, Any]], list[dict[str, Any]]]':
     """Validate and prepare line-expanded feature placements."""
@@ -1719,7 +1723,7 @@ def prepare_line_placements(
     )
     if not rows:
         return [], []
-    rows = with_images(rows, every_row, "line", mirrored_datasets)
+    rows = with_images(flip_drawings(rows, flipped_datasets), every_row, "line", mirrored_datasets)
     if not datasets:
         raise ValueError(
             "enabled line paths require at least one mapped line response."
@@ -4067,14 +4071,16 @@ def _normalized_response_settings(settings, *, kind):
     for dataset_id, values in settings.items():
         if not isinstance(dataset_id, str) or not isinstance(values, Mapping):
             raise TypeError(f"{kind} response settings need string dataset IDs and setting objects.")
-        unknown = set(values) - set(defaults) - {"mirror"}
+        switches = ("mirror", "flip_drawing") if kind == "line" else ("mirror",)
+        unknown = set(values) - set(defaults) - set(switches)
         if unknown:
             raise ValueError(f"Unknown {kind} response settings for {dataset_id!r}: {sorted(unknown)}")
         clean = dict(defaults)
         clean.update(values)
-        mirror = clean.pop("mirror", False)
-        if not isinstance(mirror, (bool, np.bool_)):
-            raise ValueError(f"{dataset_id!r} mirror must be True or False.")
+        chosen = {key: clean.pop(key, False) for key in switches}
+        for key, value in chosen.items():
+            if not isinstance(value, (bool, np.bool_)):
+                raise ValueError(f"{dataset_id!r} {key} must be True or False.")
         if kind == "line":
             if not isinstance(clean["slant_correction"], (bool, np.bool_)):
                 raise ValueError(f"{dataset_id!r} slant_correction must be True or False.")
@@ -4097,8 +4103,7 @@ def _normalized_response_settings(settings, *, kind):
             if not isinstance(clean["one_sided"], (bool, np.bool_)):
                 raise ValueError(f"{dataset_id!r} one_sided must be True or False.")
             clean["one_sided"] = bool(clean["one_sided"])
-        if mirror:
-            clean["mirror"] = True
+        clean.update({key: True for key, value in chosen.items() if value})
         result[dataset_id] = clean
     return result
 
@@ -4117,8 +4122,9 @@ def _apply_response_settings(request, placements):
         for placement, record in zip(items, records):
             dataset_id = str(record["dataset_id"])
             controls = dict(defaults, **configured.get(dataset_id, {}))
-            # The mirror images are placements of their own by now.
-            placement.update({key: value for key, value in controls.items() if key != "mirror"})
+            # The mirror images are placements of their own by now, and flipped lines are turned.
+            placement.update({key: value for key, value in controls.items()
+                              if key not in ("mirror", "flip_drawing")})
             record["response_settings"] = dict(controls)
             effective[kind][dataset_id] = controls
     return effective

@@ -1,7 +1,7 @@
 """Adding a gap or seam, and the settings of one that goes all the way around."""
 from __future__ import annotations
 
-from PySide6.QtCore import Qt, Signal
+from PySide6.QtCore import Qt, QTimer, Signal
 from PySide6.QtWidgets import (
     QCheckBox, QDialog, QDialogButtonBox, QFormLayout, QLabel, QLineEdit, QVBoxLayout, QWidget,
 )
@@ -9,9 +9,13 @@ from PySide6.QtWidgets import (
 from GRIM_Backend.ui.no_wheel import NoWheelComboBox
 
 from .gaps import RING_FILES, response_traits, ring_problem
+from .line_table import LineTable
 from .wings import DIRECTIONS, format_vector, parse_vector
 
 GRIM_FILTER = "GRIM response (*.grim);;All files (*)"
+FLIP_TEXT = "Flip the 2-D drawing"
+FLIP_HINT = ("Check it when the drawing has left and right the other way around, such as with the door on "
+             "its left side.")
 
 
 def _file_picker(picker_type, which, parent):
@@ -25,12 +29,13 @@ class GapDialog(QDialog):
     The response is a difference already, or GRIM makes it from a solution with the gap and one
     without it. ``submit`` takes the entries and raises a ValueError that says what to correct.
     With ``line`` the dialog only moves that line or door, given as (name, start, end).
+    ``lay`` gives the lines for the entries, which are listed as soon as both places are entered.
     """
 
     def __init__(self, picker_type, submit, *, units, has_skin, files=("", ""), course="line", line=None,
-                 parent=None):
+                 lay=None, flipped=False, parent=None):
         super().__init__(parent)
-        self._submit = submit
+        self._submit, self._lay, self._units = submit, lay, units
         self.setWindowTitle(f"Move {line[0]}" if line else "Add a gap or seam")
         self.setMinimumWidth(520)
         layout = QVBoxLayout(self)
@@ -67,6 +72,12 @@ class GapDialog(QDialog):
         form.addRow("Faces:", self.faces)
         self.mirror = QCheckBox("Also on the other side (left ↔ right)", self)
         form.addRow("", self.mirror)
+        self.flip = QCheckBox(FLIP_TEXT, self)
+        self.flip.setToolTip(FLIP_HINT)
+        self.flip.setChecked(flipped)
+        form.addRow("", self.flip)
+        self.lines = LineTable(self)
+        layout.addWidget(self.lines)
         self.hint = QLabel(self)
         self.hint.setObjectName("featureHint")
         self.hint.setWordWrap(True)
@@ -86,8 +97,16 @@ class GapDialog(QDialog):
         if line:
             self.start_edit.setText(format_vector(line[1]))
             self.end_edit.setText(format_vector(line[2]))
-            for field in (self.course, *self.pickers.values(), self.name_edit, self.mirror):
+            for field in (self.course, *self.pickers.values(), self.name_edit, self.mirror, self.flip):
                 form.setRowVisible(field, False)
+        self._listing = QTimer(self)
+        self._listing.setSingleShot(True)
+        self._listing.setInterval(250)
+        self._listing.timeout.connect(self._list_lines)
+        for edit in (self.start_edit, self.end_edit):
+            edit.textChanged.connect(self._listing.start)
+        self.faces.currentIndexChanged.connect(self._list_lines)
+        self.flip.toggled.connect(self._list_lines)
         self.course.currentIndexChanged.connect(self._show_what_is_needed)
         self._files_chosen()
 
@@ -118,7 +137,8 @@ class GapDialog(QDialog):
             self.form.setRowVisible(field, not around)
         self.form.labelForField(self.start_edit).setText("One corner:" if door else "Starts at:")
         self.form.labelForField(self.end_edit).setText("Opposite corner:" if door else "Ends at:")
-        self.form.setRowVisible(self.mirror, not around and not self._moves)
+        for field in (self.mirror, self.flip):
+            self.form.setRowVisible(field, not around and not self._moves)
         # The second file is needed only when the first one is not a difference yet.
         with_gap, without_gap = self.pickers.values()
         traits = response_traits(with_gap.path()) if with_gap.path() else frozenset()
@@ -136,6 +156,19 @@ class GapDialog(QDialog):
         self.hint.setText(laid if self._moves else source + " " + (
             "The files say where the gap is." if around else laid))
         self.problem.hide()
+        self._list_lines()
+
+    def _list_lines(self):
+        """The lines that these entries give; none while a place is missing or off the skin."""
+
+        self._listing.stop()
+        lines = ()
+        if self._lay is not None and self.course.currentData() != "around":
+            try:
+                lines = self._lay(self.entries())
+            except (ValueError, OSError, RuntimeError):
+                pass
+        self.lines.set_lines(lines, self._units, flipped=self.flip.isChecked())
         self.adjustSize()
 
     def entries(self) -> dict:
@@ -147,7 +180,8 @@ class GapDialog(QDialog):
         first, second = ("One corner", "Opposite corner") if course == "door" else ("Starts at", "Ends at")
         return {**entries, "start": parse_vector(self.start_edit.text(), first),
                 "end": parse_vector(self.end_edit.text(), second),
-                "faces": self.faces.currentData(), "mirror": self.mirror.isChecked()}
+                "faces": self.faces.currentData(), "mirror": self.mirror.isChecked(),
+                "flip_drawing": self.flip.isChecked()}
 
     def accept(self):
         self.setCursor(Qt.WaitCursor)

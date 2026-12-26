@@ -37,7 +37,8 @@ try:
         response_comparison, skin_view, tree,
     )
     from GRIM_Backend.assembly.gap_page import GapDialog
-    from GRIM_Backend.assembly.gaps import lay_door, lay_on_skin, response_traits, sort_pair
+    from GRIM_Backend.assembly.gaps import (
+        direction_words, lay_door, lay_on_skin, response_traits, right_of_drawing, sort_pair)
     from GRIM_Backend.assembly.headless import run_recipe
     from GRIM_Backend.assembly.model import (
         FEATURE_RECIPE_VERSION, FeatureAssemblyFormModel, SURFACE_MESH_SUFFIXES,
@@ -1321,7 +1322,7 @@ class PanelGuidance(BuildFiles):
             entries = answers.pop(0) if answers else None
             for name, entry in entries or {}:
                 field = getattr(dialog, name)
-                field.setChecked(entry) if name == "mirror" else field.setCurrentIndex(
+                field.setChecked(entry) if name in ("mirror", "flip") else field.setCurrentIndex(
                     field.findText(entry)) if name in ("faces", "course") else field.setText(entry)
             if entries is not None:
                 dialog.accept()
@@ -1538,6 +1539,144 @@ class PanelGuidance(BuildFiles):
         panel.show_part("line", "Door")
         self.assertRegex(self.parts()["line", "Door"][0], "lines")
         self.assertFalse(controls["move"].isVisibleTo(panel))
+
+    def marked(self):
+        """{direction of the line's end: right side of its drawing}, as marked in the 3-D view."""
+        from GRIM_Backend.assembly.workspace import _LineDirections
+        self.canvas.draw()
+        found = [artist for artist in self.canvas._mark_artists if isinstance(artist, _LineDirections)]
+        if not found:
+            return None
+        (artist,), places = found, found[0]._all[1]
+        self.assertEqual(len(artist.get_paths()), 2 * len(places["lengths"]))
+        name = lambda vector: direction_words(vector)
+        np.testing.assert_allclose(places["right"][:, 0], places["right"][:, 1], atol=1e-12)
+        return {(name(along), tuple(np.round(end, 6))): name(right) for end, along, right in zip(
+            places["places"][:, 0], places["along"][:, 0], places["right"][:, 1])}
+
+    def test_a_line_part_shows_where_its_lines_run(self):
+        """The list in the dialog and on the page, the marks in the 3-D view, and the flipped drawing."""
+        panel = self.panel
+        self.body_and_mesh()
+        self.units(panel.coordinate_units)
+        rows = lambda table: [[table.item(row, column).text() for column in range(4)]
+                              for row in range(table.rowCount())] if table.isVisibleTo(table.window()) else []
+        listed = [["Edge 1", "-0.05, -0.2, 0.1", "-0.05, 0.25, 0.1", "right"],
+                  ["Edge 2", "-0.05, 0.25, 0.1", "0.1, 0.25, 0.1", "aft"],
+                  ["Edge 3", "0.1, 0.25, 0.1", "0.1, -0.2, 0.1", "left"],
+                  ["Edge 4", "0.1, -0.2, 0.1", "-0.05, -0.2, 0.1", "forward"]]
+        opposite = {"right": "left", "left": "right", "aft": "forward", "forward": "aft"}
+        flipped = [[*row[:3], opposite[row[3]]] for row in listed]
+
+        def answer(dialog):
+            self.addCleanup(dialog.deleteLater)
+            dialog.show()
+            dialog.course.setCurrentIndex(dialog.course.findData("door"))
+            seen = [rows(dialog.lines)]
+            for field, text in ((dialog.start_edit, "-0.05, -0.2, 0.1"), (dialog.end_edit, "0.1, 0.25, 0.1004"),
+                                (dialog.end_edit, "0.1, 0.25, 3")):
+                field.setText(text)
+                end = time.time() + 5
+                while dialog._listing.isActive() and time.time() < end:
+                    self.app.processEvents()
+                seen.append(rows(dialog.lines))
+            self.assertEqual(seen, [[], [], listed, []])           # nothing off the skin, and no message yet
+            self.assertFalse(dialog.problem.isVisible())
+            dialog.end_edit.setText("0.1, 0.25, 0.1004")
+            dialog.flip.setChecked(True)
+            self.assertEqual(rows(dialog.lines), flipped)
+            self.assertEqual([dialog.lines.horizontalHeaderItem(column).text() for column in range(4)],
+                             ["Line", "Start (m)", "End (m)", "Right side of drawing"])
+            dialog.accept()
+
+        with mock.patch.object(GapDialog, "exec", answer):
+            self.drop("seam.grim")
+        controls = panel.vehicle_feature_controls["line"]
+        self.assertTrue(controls["flip"].isChecked())
+        self.assertEqual(rows(controls["lines"]), flipped)
+        ends = {"Edge 1": (-0.05, 0.25, 0.1), "Edge 2": (0.1, 0.25, 0.1), "Edge 3": (0.1, -0.2, 0.1),
+                "Edge 4": (-0.05, -0.2, 0.1)}
+        ways = dict(zip(ends, ("forward", "right", "aft", "left")))
+        wanted = lambda table: {(ways[row[0]], ends[row[0]]): row[3] for row in table}
+        self.assertEqual(self.marked(), wanted(flipped))
+
+        def build(name):
+            self.pick(panel.output_picker, self.dir / name)
+            panel.build_button.click()
+            self.wait()
+            return amplitude(load(self.dir / name))
+
+        # The same as a file that was drawn the other way around.
+        turned = build("turned.grim")
+        self.rewrite(self.dir / "seam.grim", "drawn_flipped.grim", lambda payload: payload.update(
+            {key: value[::-1] for key, value in payload.items() if np.ndim(value) == 4}))
+        self.pick(controls["response"], self.dir / "drawn_flipped.grim")
+        controls["flip"].click()
+        self.wait()
+        self.assertEqual((rows(controls["lines"]), self.marked()), (listed, wanted(listed)))
+        plain = build("plain.grim")
+        np.testing.assert_allclose(turned, plain, atol=1e-6)
+        self.pick(controls["response"], self.dir / "seam.grim")
+        self.assertGreater(np.abs(build("other.grim") - plain).max(), 1e-4)
+
+        # The setting stays through the response model, Move and a saved vehicle.
+        controls["flip"].click()
+        self.wait()
+        with mock.patch.object(panel_module._ResponseModelDialog, "exec", lambda dialog: QDialog.Accepted):
+            panel._edit_part_response_model("line")
+        moved = []
+
+        def move(dialog):
+            self.addCleanup(dialog.deleteLater)
+            dialog.start_edit.setText("0.02, -0.2, 0.1")
+            self.assertFalse(dialog.form.isRowVisible(dialog.flip))
+            dialog._list_lines()
+            moved.extend(rows(dialog.lines))
+            dialog.accept()
+
+        with mock.patch.object(GapDialog, "exec", move):
+            controls["move"].click()
+        controls["mirror"].click()
+        self.wait()
+        self.assertEqual((rows(controls["lines"]), [row[3] for row in moved]), (moved, [row[3] for row in flipped]))
+        self.assertEqual(moved[1][1], "0.02, 0.25, 0.1")
+        path = write_feature_assembly_recipe(
+            panel.model.values, self.dir / "door.assembly.json", name="study", variant="a")
+        settings = read_feature_assembly_recipe(path).values.line_response_settings["Door"]
+        self.assertTrue(settings["flip_drawing"] and settings["mirror"])
+        # The left door is the mirror image of the right one, marks included.
+        marks = self.marked()
+        self.assertEqual(len(marks), 8)
+        across = {"left": "right", "right": "left"}
+        for (way, end), side in list(marks.items()):
+            image = across.get(way, way), (round(0.0 - end[0], 6), *end[1:])
+            self.assertEqual(marks[image], across.get(side, side))
+        # A line that is left out is not listed. Other parts have no marks.
+        panel.model.set_feature_instance_enabled("line", next(iter(self.line_rows())), False)
+        panel._refresh_vehicle_ui()
+        self.assertEqual(rows(controls["lines"]), moved[1:])
+        panel.show_part("body")
+        self.assertIsNone(self.marked())
+
+    def test_the_list_of_lines_names_directions(self):
+        for vector, words in (((1, 0, 0), "right"), ((0.87, 0, -0.5), "right, down"), ((-0.26, 0, 0.97), "up"),
+                              ((0, -1, 0), "aft"), ((-0.5, 0.71, 0.5), "forward, left, up")):
+            self.assertEqual(direction_words(vector), words)
+        # Along the nose direction with the skin facing up, the right side is the vehicle's right.
+        path, up = [[0, 0, 0], [0, 1, 0], [0, 3, 0]], [[0, 0, 1]] * 3
+        np.testing.assert_allclose(right_of_drawing(path, up), [1, 0, 0])
+        np.testing.assert_allclose(right_of_drawing(path[::-1], up), [-1, 0, 0])
+        np.testing.assert_allclose(right_of_drawing(path, up, flipped=True), [-1, 0, 0])
+        from GRIM_Backend.assembly.line_table import LineTable
+        table = LineTable()
+        self.addCleanup(table.deleteLater)
+        table.set_lines([(f"line {number}", path, up) for number in range(1234)], "inches")
+        self.assertEqual((table.rowCount(), table.item(200, 0).text()), (201, "1,034 more"))
+        self.assertLess(table.height(), 400)
+        table.set_lines([("far", [[1234.5678, -0.00001, 0], [100, 0.26, 7]], up[:2])], "millimeters")
+        self.assertEqual([table.item(0, column).text() for column in (1, 2)], ["1234.6, 0, 0", "100, 0.3, 7"])
+        table.set_lines([], "")
+        self.assertTrue(table.isHidden())
 
     def test_the_gap_dialog_asks_for_what_its_files_leave_open(self):
         self.round_bodies()
@@ -2821,7 +2960,7 @@ class PanelGuidance(BuildFiles):
         seam = scene.group("feature-assembly/lines/seam").geometry
 
         def marked():
-            return canvas._marked_group if canvas._mark_artist is not None else None
+            return canvas._marked_group if canvas._mark_artists else None
 
         self.assertEqual(marked(), "feature-assembly/wings/Tail")  # as the parts list has it
         self.assertEqual(self.click(seam[0].mean(axis=0)), ("line", "seam"))

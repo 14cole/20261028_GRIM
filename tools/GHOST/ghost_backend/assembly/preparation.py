@@ -196,7 +196,7 @@ def prepare_assembly_placements(request, sources: 'AssemblySources', *, embedded
         to_axis_frame,
         validate_normal_tolerance,
     )
-    from ghost_backend.assembly.mirrored_placements import mirrored_ids
+    from ghost_backend.assembly.mirrored_placements import flipped_ids, mirrored_ids
     from ghost_backend.assembly.wings import active_wings
     wings = active_wings(request)
     skin_limit, wavelength = compute_skin_limit(grid["frequencies_ghz"], skin_tol_m=request.skin_tol_m, skin_phase_tol_deg=request.skin_phase_tol_deg)
@@ -275,6 +275,7 @@ def prepare_assembly_placements(request, sources: 'AssemblySources', *, embedded
         normal_tolerance_deg=normal_tolerance,
         locations_csv=sources.line_coordinates_path,
         mirrored_datasets=mirrored_ids(request.line_response_settings),
+        flipped_datasets=flipped_ids(request.line_response_settings),
         questions=pre_validation_warnings,
         datasets=request.line_datasets,
         enabled_line_ids=request.enabled_line_ids,

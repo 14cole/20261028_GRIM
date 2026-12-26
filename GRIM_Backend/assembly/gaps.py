@@ -23,6 +23,7 @@ import numpy as np
 
 RING_FILES = {"with_gap": "with the gap", "without_gap": "without the gap"}
 _CLEAN_WORDS = {"no", "not", "without", "wo", "clean", "smooth", "plain", "base", "baseline", "closed", "nogap"}
+_WORTH_A_WORD = 0.35     # the least part of a direction along an axis that gets a word
 _GAP_WORDS = {"with", "gap", "gaps", "gapped", "seam", "slot", "groove", "notch", "step", "joint"}
 
 
@@ -358,3 +359,34 @@ def lay_door(corner, opposite, *, surface=None, profile=None, faces=None, closen
         path[0], path[-1] = one, other
         edges.append((path, facing))
     return edges, moved
+
+
+# ---- how the 2-D drawing lies across a line ---------------------------------
+
+RIGHT_SIDE_COLOR = "#818cf8"    # of the mark on that side in the 3-D view
+
+def right_of_drawing(points, facing, *, flipped=False):
+    """Where the right side (+x) of the 2-D drawing points, halfway along a line.
+
+    ``points`` are the vertices of the line and ``facing`` the outward directions there. Seen
+    from outside, and going from the start to the end, it is the right-hand side. ``flipped``
+    is for a drawing that has left and right the other way around.
+    """
+
+    points, facing = np.asarray(points, float), np.asarray(facing, float)
+    steps = np.diff(points, axis=0)
+    lengths = np.linalg.norm(steps, axis=1)
+    middle = int(np.searchsorted(np.cumsum(lengths), 0.5 * lengths.sum()))
+    side = np.cross(steps[middle], facing[middle] + facing[middle + 1])
+    side /= max(float(np.linalg.norm(side)), 1e-300)
+    return -side if flipped else side
+
+
+def direction_words(direction) -> str:
+    """A direction as words, the strongest first, such as "right, down"."""
+
+    named = []
+    for axis, words in enumerate((("right", "left"), ("forward", "aft"), ("up", "down"))):
+        part = float(direction[axis])
+        named.append((-abs(part), axis, words[part < 0.0]))
+    return ", ".join(word for size, _axis, word in sorted(named) if -size > _WORTH_A_WORD)

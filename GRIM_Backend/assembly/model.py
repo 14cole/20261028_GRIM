@@ -1936,6 +1936,13 @@ class FeatureAssemblyFormModel:
         settings = getattr(self.values, f"{kind}_response_settings")
         return tuple(key for key in active() if settings.get(key, {}).get("mirror", False))
 
+    def flipped_dataset_ids(self) -> tuple[str, ...]:
+        """The line features whose 2-D drawing has left and right the other way around."""
+
+        settings = self.values.line_response_settings
+        return tuple(key for key in self.active_line_dataset_ids()
+                     if settings.get(key, {}).get("flip_drawing", False))
+
     def mirrored_instance_ids(self, kind: str, *, enabled_only: bool = True) -> tuple[str, ...]:
         """The placements that get a mirror image of their own.
 
@@ -2955,6 +2962,7 @@ class FeatureAssemblyFormModel:
             **({"rings": rings} if rings else {}),
             **{f"mirrored_{kind}_datasets": mirrored for kind in ("point", "line")
                if (mirrored := self.mirrored_dataset_ids(kind))},
+            **({"flipped_line_datasets": flipped} if (flipped := self.flipped_dataset_ids()) else {}),
         )
         after = snapshot()
         if (

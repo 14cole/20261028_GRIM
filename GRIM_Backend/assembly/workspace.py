@@ -24,6 +24,7 @@ from urllib.parse import quote
 
 import numpy as np
 
+from GRIM_Backend.assembly.gaps import RIGHT_SIDE_COLOR
 from GRIM_Backend.assembly.scene_picking import (
     REACH,
     clicked_side,
@@ -117,7 +118,7 @@ def part_color(kind: str, index: int) -> str:
 NORMAL_VECTOR_COLOR = "#f472b6"
 ROLL_VECTOR_COLOR = "#c084fc"
 LINE_TANGENT_VECTOR_COLOR = "#67e8f9"
-LINE_BINORMAL_VECTOR_COLOR = "#818cf8"
+LINE_BINORMAL_VECTOR_COLOR = RIGHT_SIDE_COLOR
 DEFAULT_ORIENTATION_VECTOR_LENGTH_M = 0.0254
 ORIENTATION_VECTOR_FRACTION = 0.07
 MAX_LINE_FRAME_ARROWS = 250
@@ -576,6 +577,44 @@ def _outward_of_segments(paths: tuple[np.ndarray, ...], endpoint_normals: Any | 
     if len(paths) == 1 and np.ndim(endpoint_normals) == 3:
         endpoint_normals = (endpoint_normals,)
     return np.concatenate([np.sum(ends, axis=1, dtype=float) for ends in endpoint_normals])
+
+
+def _line_directions(
+    paths: tuple[np.ndarray, ...], outward: np.ndarray, turned: Sequence[bool]
+) -> dict[str, np.ndarray] | None:
+    """What the arrowhead at the end of each line and the mark halfway along it need.
+
+    Each has a place on the line, the way from the start to the end there, the right side of
+    the 2-D drawing and the way out of the skin. ``turned`` marks the paths that run from the
+    end of their line to its start.
+    """
+
+    found = []
+    first = 0
+    for path, back in zip(paths, turned, strict=True):
+        steps = np.diff(path, axis=0)
+        lengths = np.linalg.norm(steps, axis=1)
+        passed = np.cumsum(lengths)
+        middle = min(int(np.searchsorted(passed, 0.5 * passed[-1])), len(steps) - 1)
+        last = 0 if back else len(steps) - 1
+        rows = []
+        for index, share in ((last, float(not back)), (
+                middle, 1.0 - (passed[middle] - 0.5 * passed[-1]) / max(lengths[middle], 1e-300))):
+            along, out = steps[index], outward[first + index]
+            right = np.cross(along, out)
+            size = np.linalg.norm(right)
+            if size > 0.0:
+                along, right = along / lengths[index], right / size
+                rows.append((path[index] + share * steps[index], -along if back else along, right,
+                             np.cross(right, along), np.full(3, passed[-1])))
+        if len(rows) == 2:
+            found.append(rows)
+        first += len(steps)
+    if not found:
+        return None
+    arrays = np.array(found, dtype=float)          # line, end or middle, quantity, axis
+    return {"places": arrays[:, :, 0], "along": arrays[:, :, 1], "right": arrays[:, :, 2],
+            "outward": arrays[:, :, 3], "lengths": arrays[:, 0, 4, 0]}
 
 
 def _line_frame_orientation_overlays(
@@ -1044,8 +1083,15 @@ class AssemblySceneModel:
         linestyle: str = "-",
         alpha: float = 1.0,
         endpoint_normals: Any | None = None,
+        turned: Sequence[bool] | None = None,
         orientation_length_m: float = DEFAULT_ORIENTATION_VECTOR_LENGTH_M,
     ) -> AssemblySceneGroup:
+        """Store line paths.
+
+        With ``turned`` and normals, each line shows its direction and the right side of its
+        2-D drawing while it is selected; see :func:`_line_directions`.
+        """
+
         key = _group_id(group_id)
         paths = _line_paths(paths_m)
         points = np.concatenate(paths, axis=0)
@@ -1066,6 +1112,7 @@ class AssemblySceneModel:
                 bounds_points.extend(
                     (frame_origins, frame_origins + length * frame_directions)
                 )
+        outward = _outward_of_segments(paths, endpoint_normals)
         return self._store(
             AssemblySceneGroup(
                 key,
@@ -1083,7 +1130,8 @@ class AssemblySceneModel:
                     "normal_color": NORMAL_VECTOR_COLOR,
                     "tangent_color": LINE_TANGENT_VECTOR_COLOR,
                     "binormal_color": LINE_BINORMAL_VECTOR_COLOR,
-                    "outward": _outward_of_segments(paths, endpoint_normals),
+                    "outward": outward,
+                    "turned": None if turned is None or outward is None else tuple(turned),
                     **overlays,
                     **frames,
                 },
@@ -1276,6 +1324,48 @@ if GUI_AVAILABLE:
             self.set_color(colors[order])
             return 0.0
 
+    class _LineDirections(PolyCollection):
+        """An arrowhead at the end of each line, and a mark on the right side of its 2-D drawing.
+
+        Both lie flat on the skin. They keep their size on the screen, but stay small beside
+        a short line.
+        """
+
+        def __init__(self, skin, directions, colors, edge, **options):
+            super().__init__([], linewidths=1.0, joinstyle="round", **options)
+            self._all = skin, directions, to_rgba_array(colors), to_rgba(edge)
+
+        def do_3d_projection(self):
+            skin, at, colors, edge = self._all
+            places, along, right = at["places"], at["along"], at["right"]
+            _ends, far = _on_far_side(self.axes, places.reshape(-1, 3), at["outward"].reshape(-1, 3))
+            far = far.reshape(-1, 2)
+            unit = 1e-3 * np.ptp(self.axes.get_xlim())
+            steps = places[0, 0] + np.vstack((np.zeros(3), unit * np.eye(3)))
+            pixels = self.axes.transData.transform(
+                np.column_stack(proj_transform(*steps.T, self.axes.M)[:2]))
+            on_screen = (pixels[1:] - pixels[0]) / unit         # of a step along x, y and z
+            per_meter = np.linalg.norm(on_screen, 2)
+            size = np.minimum(_DIRECTION_POINTS / 72.0 * self.figure.dpi / per_meter,
+                              _DIRECTION_SHARE * at["lengths"])[:, None, None, None]
+            shape = np.array((_ARROWHEAD, _RIGHT_MARK), float)
+            corners = places[:, :, None] + size * (
+                shape[..., :1] * along[:, :, None] + shape[..., 1:] * right[:, :, None])
+            flat = np.asarray(np.column_stack(
+                proj_transform(*corners.reshape(-1, 3).T, self.axes.M)[:2])).reshape(-1, 4, 2)
+            shown = np.tile(colors, (len(places), 1, 1))
+            shown[far & skin.shown, 3] *= _FAR_SIDE
+            # Seen along the skin a mark is all edge, which would be a dark line and not its color.
+            one, other = along @ on_screen, right @ on_screen
+            wide = np.abs(one[..., 0] * other[..., 1] - one[..., 1] * other[..., 0]) / per_meter ** 2
+            edges = np.where((wide > 0.35)[..., None], (*edge[:3], 1.0), shown)
+            edges[..., 3] = shown[..., 3]
+            order = np.argsort(~far.ravel(), kind="stable")
+            self.set_verts(flat[order])
+            self.set_facecolor(shown.reshape(-1, 4)[order])
+            self.set_edgecolor(edges.reshape(-1, 4)[order])
+            return 0.0
+
     # Drawing order. One mean depth per group would hide features behind the
     # large body they sit on, so features are always drawn over surfaces. A wing
     # that lies in the skin of the body is drawn over it: a layer counts as
@@ -1284,6 +1374,11 @@ if GUI_AVAILABLE:
     _LAYER_LEAD = 0.02
     _FAR_SIDE = 0.25    # how much of the color features on the far side of the body keep
     _CLICK_SLOP = 4.0  # pixels the pointer may move before a click is a drag
+    # The marks of a selected line, along it and to its right, in units of this many points or
+    # this share of its length, whichever is less.
+    _DIRECTION_POINTS, _DIRECTION_SHARE = 9.0, 0.2
+    _ARROWHEAD = (0.0, 0.0), (-1.8, 0.8), (-1.4, 0.0), (-1.8, -0.8)
+    _RIGHT_MARK = (-0.22, 0.0), (0.22, 0.0), (0.22, 1.5), (-0.22, 1.5)
 
     # Runtime-only association between a tree item and one or more stable scene
     # group IDs. AssemblyTree's .asy serializer intentionally ignores it: the
@@ -1353,7 +1448,7 @@ if GUI_AVAILABLE:
             self._skin = _Skin(zorder=_SURFACE_ZORDER)
             self.axes.add_collection3d(self._skin, autolim=False)
             self._marked_group: str | None = None
-            self._mark_artist: Any = None
+            self._mark_artists: list[Any] = []
             self._outline_of: tuple[Any, Any] = (None, None)
             self._press: tuple[float, float, int] | None = None
             self._fitted_limits: np.ndarray | None = None
@@ -1639,9 +1734,8 @@ if GUI_AVAILABLE:
                 self._request_draw()
 
         def _draw_mark(self) -> None:
-            if self._mark_artist is not None:
-                self._mark_artist.remove()
-                self._mark_artist = None
+            while self._mark_artists:
+                self._mark_artists.pop().remove()
             if self._marked_group not in self.model.group_ids:
                 return
             group = self.model.group(self._marked_group)
@@ -1649,17 +1743,23 @@ if GUI_AVAILABLE:
                 return
             color = self._theme["foreground"]
             if group.kind == "points":
-                self._mark_artist = self.axes.scatter(
+                self._mark_artists.append(self.axes.scatter(
                     *group.geometry.T,
                     c=color,
                     s=4.0 * group.style["size"],
                     depthshade=False,
                     zorder=_POINT_ZORDER - 0.5,
-                )
+                ))
                 return
             if group.kind == "lines":
                 segments = group.geometry
                 width = group.style["linewidth"] + 4.0
+                directions = None if group.style["turned"] is None else _line_directions(
+                    group.geometry, group.style["outward"], group.style["turned"])
+                if directions is not None:
+                    self._mark_artists.append(_LineDirections(
+                        self._skin, directions, (color, LINE_BINORMAL_VECTOR_COLOR),
+                        self._theme["background"], zorder=_ARROW_ZORDER))
             else:
                 if self._outline_of[0] is not group.master_geometry:
                     self._outline_of = (
@@ -1667,11 +1767,12 @@ if GUI_AVAILABLE:
                     )
                 segments, width = self._outline_of[1], 1.6
             if len(segments):
-                self._mark_artist = Line3DCollection(
+                self._mark_artists.append(Line3DCollection(
                     segments, colors=color, linewidths=width,
                     zorder=_LINE_ZORDER - 0.5,
-                )
-                self.axes.add_collection3d(self._mark_artist, autolim=False)
+                ))
+            for artist in self._mark_artists:
+                self.axes.add_collection3d(artist, autolim=False)
 
         def _add_artist(self, group: AssemblySceneGroup) -> None:
             self._remove_artist(group.group_id)
@@ -3408,6 +3509,7 @@ if GUI_AVAILABLE:
                         group_id,
                         paths,
                         endpoint_normals=endpoint_normals,
+                        turned=self._turned_lines(dataset_id, ordered_line_ids),
                         orientation_length_m=vector_length_m,
                         color=self._part_color("line", dataset_id),
                     )
@@ -3478,6 +3580,12 @@ if GUI_AVAILABLE:
 
             chooser = getattr(self._feature_controls, "part_color", None)
             return chooser(kind, name) if callable(chooser) else part_color(kind, 0)
+
+        def _turned_lines(self, dataset_id: str, line_ids: Sequence[str]) -> Sequence[bool]:
+            """Which of the prepared paths run from the end of their line to its start."""
+
+            tell = getattr(self._feature_controls, "turned_lines", None)
+            return tell(dataset_id, line_ids) if callable(tell) else [False] * len(line_ids)
 
         def mark_preview_stale(self, reason: str = "") -> None:
             """Keep the last geometry visible while clearly marking it outdated.

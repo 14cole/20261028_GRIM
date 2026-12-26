@@ -1167,6 +1167,47 @@ class MirrorImages(BuildFiles):
         with self.assertRaisesRegex(ValueError, "mirror must be True or False"):
             self.build(point_response_settings={"cavity": {"mirror": "yes"}})
 
+    def test_a_flipped_drawing(self):
+        """The same as a file of the drawing with left and right swapped, on both sides of the body."""
+        def turned_file(payload):
+            np.testing.assert_allclose(payload["azimuths"], 180.0 - payload["azimuths"][::-1])
+            payload.update({key: value[::-1] for key, value in payload.items() if np.ndim(value) == 4})
+
+        self.rewrite(self.dir / "seam.grim", "drawn_flipped.grim", turned_file)
+        other = {"line_datasets": {"seam": str(self.dir / "drawn_flipped.grim")}}
+        path = [(0.05, -0.2), (0.2, 0.1), (0.1, 0.3)]
+        for mirror in ({}, {"mirror": True}):
+            with self.subTest(**mirror):
+                settings = lambda **more: dict(
+                    enabled_point_placement_ids=(), line_response_settings={"seam": {**mirror, **more}})
+                self.place([["p1", 0.1, 0.1]], [["gap", *path]])
+                plain, _plan = self.build("plain.grim", **settings())
+                flipped, plan = self.build("flipped.grim", **settings(flip_drawing=True))
+                wanted, _plan = self.build("drawn.grim", **settings(), **other)
+                peak = np.abs(wanted).max()
+                np.testing.assert_allclose(flipped, wanted, atol=1e-6 * peak)
+                self.assertGreater(np.abs(flipped - plain).max(), 0.1 * peak)
+                self.assertTrue(plan.feature_provenance["line_response_settings"]["seam"]["flip_drawing"])
+                # Or a line that is drawn from its end to its start.
+                self.place([["p1", 0.1, 0.1]], [["gap", *path[::-1]]])
+                backward, _plan = self.build("backward.grim", **settings())
+                np.testing.assert_allclose(flipped, backward, atol=1e-6 * peak)
+        self.assertNotIn("flip_drawing", _plan.feature_provenance["line_response_settings"]["seam"])
+        self.place([["p1", 0.1, 0.1]], [["gap", *path], ["other", (0.2, 0.0), (0.2, 0.2)]])
+        shown = [workflow.prepare_feature_input_preview(
+            line_locations_csv=self.dir / "lines.csv", coordinate_units="meters", enabled_line_ids=("gap",),
+            mirrored_line_datasets=("seam",), flipped_line_datasets=chosen) for chosen in ((), ("seam",))]
+        for name in ("gap", "gap (mirror)"):
+            for key, turn in (("line_paths_cad_m", (slice(None, None, -1),)),
+                              ("line_endpoint_normals_cad", (slice(None, None, -1),) * 2)):
+                plain, flipped = (getattr(each, key)["seam"][name] for each in shown)
+                np.testing.assert_array_equal(flipped, plain[turn])
+        for settings, message in (
+                ({"line_response_settings": {"seam": {"flip_drawing": 1}}}, "flip_drawing must be True or False"),
+                ({"point_response_settings": {"cavity": {"flip_drawing": True}}}, "Unknown point response settings")):
+            with self.assertRaisesRegex(ValueError, message):
+                self.build(**settings)
+
     def test_nothing_counts_twice(self):
         def images(points=(), lines=()):
             self.place(points or [["p", 0.1, 0.0]], lines or [["l", (0.1, 0.0), (0.1, 0.1)]])

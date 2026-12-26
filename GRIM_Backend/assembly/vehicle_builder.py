@@ -207,33 +207,42 @@ def prepare_vehicle_feature_removal(values, kind, dataset_id, *, directory, serv
 
 
 @lru_cache(maxsize=16)
-def _course_cached(source, _size, _modified, dataset_id):
+def _lines_cached(source, _size, _modified, dataset_id):
     lines = {}
     with open(source, encoding="utf-8-sig", newline="") as stream:
         for row in csv.reader(stream):
             if len(row) == len(LINE_PLACEMENT_COLUMNS) and row[1] == dataset_id:
-                lines.setdefault(row[0], []).append((int(row[2]), [float(value) for value in row[3:9]]))
-    ends = []
-    for segments in lines.values():
-        segments.sort()
-        ends.append((segments[0][1][:3], segments[-1][1][3:]))
-    if len(ends) == 1:
-        return "line", *ends[0]
-    if len(ends) == 4 and all(ends[index - 1][1] == ends[index][0] for index in range(4)):
-        return "door", ends[0][0], ends[2][0]
-    return None
+                lines.setdefault(row[0], []).append((int(row[2]), [float(value) for value in row[3:15]]))
+    result = []
+    for line_id, segments in lines.items():
+        places = [place for _index, place in sorted(segments)]
+        result.append((line_id,
+                       tuple(tuple(place[:3]) for place in places) + (tuple(places[-1][3:6]),),
+                       tuple(tuple(place[6:9]) for place in places) + (tuple(places[-1][9:]),)))
+    return tuple(result)
+
+
+def placed_lines(values, dataset_id):
+    """The lines of one response: (line_id, vertices, outward directions there), as in the CSV."""
+
+    try:
+        source = _resolved_user_path(values.line_locations_csv, base_dir=values.base_dir)
+        stat = source.stat()
+        return _lines_cached(str(source), stat.st_size, stat.st_mtime_ns, dataset_id)
+    except (OSError, ValueError):
+        return ()
 
 
 def line_course(values, dataset_id):
     """What the lines of one response are: ("line", start, end), ("door", corner, opposite corner)
     for the four edges of a door, or None for anything else."""
 
-    try:
-        source = _resolved_user_path(values.line_locations_csv, base_dir=values.base_dir)
-        stat = source.stat()
-        return _course_cached(str(source), stat.st_size, stat.st_mtime_ns, dataset_id)
-    except (OSError, ValueError):
-        return None
+    ends = [(points[0], points[-1]) for _line_id, points, _facing in placed_lines(values, dataset_id)]
+    if len(ends) == 1:
+        return "line", *ends[0]
+    if len(ends) == 4 and all(ends[index - 1][1] == ends[index][0] for index in range(4)):
+        return "door", ends[0][0], ends[2][0]
+    return None
 
 
 def prepare_moved_lines(values, dataset_id, paths, *, directory, service):
@@ -538,8 +547,9 @@ class VehicleBuilderMixin:
             "units": self.model.values.coordinate_units,
             "rows": [row for number, path in enumerate(paths, 1) for row in compose_line_rows(
                 name if len(paths) == 1 else f"{name} edge {number}", name, *path)]})
-        if entries["mirror"]:
-            self._change_part_settings("line", mirror=True)
+        chosen = {key: True for key in ("mirror", "flip_drawing") if entries[key]}
+        if chosen:
+            self._change_part_settings("line", **chosen)
         self._announce(f"Added {part_label(dataset_id)}." + (
             f" The difference is saved as {Path(response).name}." if without_gap else "") + said)
         return dataset_id
@@ -602,7 +612,9 @@ class VehicleBuilderMixin:
                 self.show_part("line", dataset_id)
                 self._announce(f"Moved {part_label(dataset_id)}.{said}")
 
-            self._gap_dialog(submit, course=course, line=(part_label(dataset_id), start, end)).exec()
+            settings = self.model.values.line_response_settings.get(dataset_id, {})
+            self._gap_dialog(submit, course=course, line=(part_label(dataset_id), start, end),
+                             flipped=settings.get("flip_drawing", False)).exec()
         except Exception as exc:
             self._show_error(str(exc))
 

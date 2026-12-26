@@ -289,7 +289,7 @@ class VehicleAssemblyUiMixin:
         """Settings of one point or line feature; returns the More options section."""
 
         from PySide6.QtWidgets import (
-            QCheckBox, QFormLayout, QHBoxLayout, QLabel, QPushButton, QWidget,
+            QCheckBox, QFormLayout, QHBoxLayout, QLabel, QPushButton, QVBoxLayout, QWidget,
         )
         from GRIM_Backend.ui.no_wheel import NoWheelComboBox
 
@@ -327,7 +327,20 @@ class VehicleAssemblyUiMixin:
             f"Adds the mirror image of each {kind}, x → −x. A {kind} on the center line, or one "
             "whose other side is in the CSV too, still counts once.")
         mirror.toggled.connect(lambda on: self._change_part_settings(kind, mirror=on))
-        form.addRow("", mirror)
+        boxes = QVBoxLayout()
+        boxes.addWidget(mirror)
+        form.addRow("", boxes)
+        flip = lines = None
+        if kind == "line":
+            from .gap_page import FLIP_HINT, FLIP_TEXT
+            from .line_table import LineTable
+
+            flip = QCheckBox(FLIP_TEXT, host)
+            flip.setToolTip(FLIP_HINT)
+            flip.toggled.connect(lambda on: self._change_part_settings(kind, flip_drawing=on))
+            boxes.addWidget(flip)
+            lines = LineTable(host)
+            form.addRow(lines)
         if kind == "point":
             model = NoWheelComboBox(host)
             model.addItem("Outside the skin only", True)
@@ -355,7 +368,8 @@ class VehicleAssemblyUiMixin:
             self.vehicle_feature_controls = {}
         self.vehicle_feature_controls[kind] = {
             "form": host, "response": response, "placement": placement, "edit": edit, "move": move,
-            "single": single, "mirror": mirror, "model": model, "info": info, "advanced": more,
+            "single": single, "mirror": mirror, "flip": flip, "lines": lines, "model": model, "info": info,
+            "advanced": more,
         }
         return more
 
@@ -620,10 +634,14 @@ class VehicleAssemblyUiMixin:
             counted += f", {images} of them {'a mirror image' if images == 1 else 'mirror images'}"
         elif settings.get("mirror", False) and members:
             counted += ", the same on both sides already"
-        controls["mirror"].blockSignals(True)
-        controls["mirror"].setChecked(settings.get("mirror", False))
-        controls["mirror"].blockSignals(False)
-        controls["mirror"].setEnabled(unlocked)
+        for box, key in ((controls["mirror"], "mirror"), (controls["flip"], "flip_drawing")):
+            if box is not None:
+                box.blockSignals(True)
+                box.setChecked(settings.get(key, False))
+                box.blockSignals(False)
+                box.setEnabled(unlocked)
+        if kind == "line":
+            self._list_lines(controls["lines"], name, settings)
         source = Path(picker.path())
         managed = source.parent == self._draft_path.parent
         controls["placement"].setText(counted + ("" if managed else f", from {source.name}"))
@@ -638,6 +656,26 @@ class VehicleAssemblyUiMixin:
         else:
             controls["model"].setText(mapping._model_buttons[name].text())
             controls["model"].setToolTip(mapping._model_buttons[name].toolTip())
+
+    def _list_lines(self, table, name, settings):
+        """Where each line of the part starts and ends, those in use; a mirror image is not listed."""
+
+        from .vehicle_builder import placed_lines
+        values = self.model.values
+        placed = placed_lines(values, name)
+        door = (self._line_course(name) or "?")[0] == "door"
+        table.set_lines(
+            [(f"Edge {number}" if door else part_label(line_id), points, facing)
+             for number, (line_id, points, facing) in enumerate(placed, 1)
+             if line_id not in values.excluded_line_ids],
+            values.coordinate_units, flipped=settings.get("flip_drawing", False))
+
+    def turned_lines(self, name, line_ids):
+        """Which of the prepared lines run backward: flipped ones, and mirror images of the others."""
+
+        flipped = self.model.values.line_response_settings.get(name, {}).get("flip_drawing", False)
+        placed = {instance[0] for instance in self.model.line_instances}
+        return [flipped != (line_id not in placed) for line_id in line_ids]
 
     def _mapping_editor(self, kind):
         return self.point_mapping if kind == "point" else self.line_mapping
@@ -656,7 +694,7 @@ class VehicleAssemblyUiMixin:
             return
         mapping = self._mapping_editor(kind)
         mapping.set_response_settings(name, {**mapping.response_settings().get(name, {}), **changes})
-        if "mirror" in changes:
+        if changes.keys() & {"mirror", "flip_drawing"}:
             self._mark_preview_stale()
             self._schedule_geometry_preview()
 
@@ -1182,8 +1220,14 @@ class VehicleAssemblyUiMixin:
         from .gap_page import GapDialog
 
         self._pull_values()
+
+        def lay(entries):
+            paths, _said = self._laid_lines(entries)
+            return [("Line" if len(paths) == 1 else f"Edge {number}", *path)
+                    for number, path in enumerate(paths, 1)]
+
         dialog = GapDialog(
-            self._picker_type, submit, units=self.model.values.coordinate_units,
+            self._picker_type, submit, units=self.model.values.coordinate_units, lay=lay,
             has_skin=any(each is not None for each in self._body_skin()), parent=self, **options)
         for picker in dialog.pickers.values():
             picker.set_loaded_dataset_catalog(self._loaded_dataset_catalog)

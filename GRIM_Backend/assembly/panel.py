@@ -666,8 +666,8 @@ if GUI_AVAILABLE:
             settings = self._response_settings.get(dataset_id, {})
             dialog = _ResponseModelDialog(self.kind, dataset_id, settings, self)
             if dialog.exec() == QDialog.Accepted:
-                self.set_response_settings(
-                    dataset_id, {**dialog.settings(), "mirror": settings.get("mirror", False)})
+                kept = {key: settings[key] for key in ("mirror", "flip_drawing") if key in settings}
+                self.set_response_settings(dataset_id, {**dialog.settings(), **kept})
 
         def missing_ids(self) -> tuple[str, ...]:
             current = self.mapping()

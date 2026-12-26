@@ -13,6 +13,7 @@ LINE_RESPONSE_DEFAULTS = {
     "grazing_taper_deg": 0.0,
     "slant_correction": False,
     "mirror": False,  # also on the other side, x to -x
+    "flip_drawing": False,  # the 2-D drawing has left and right the other way around
 }
 
 LEGACY_LINE_RESPONSE_DEFAULTS = {
