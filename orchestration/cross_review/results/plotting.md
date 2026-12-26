@@ -1,6 +1,6 @@
 # Plotting and ISAR: the 14 findings, repeated
 
-[Report](https://github.com/14cole/20261028_GRIM/issues/81#issuecomment-8085933612) on `3a7772b8`. The numbers are those of the report. Scripts: [`plot_findings.py`, `plot_findings2.py`, `plot_findings3.py`, `plot_f7.py`, `plot_compare.py`, `sentri_beside_po.py`, `two_numberings.py`, `ranks.py`](../scripts).
+[Report](https://github.com/14cole/20261028_GRIM/issues/81#issuecomment-8085933612) on `3a7772b8`. The numbers are those of the report. Scripts: [`plot_findings.py`, `plot_findings2.py`, `plot_findings3.py`, `plot_f7.py`, `plot_compare.py`, `sentri_beside_po.py`, `two_numberings.py`, `way_around.py`, `ranks.py`](../scripts).
 
 ## Wrong results in normal use
 
@@ -15,6 +15,7 @@ One file counts from 0 to 355°, the other from −180 to 175°. Only azimuths w
 | Delta Map | gray cells and "72/144 paired cells" |
 
 Which files count how: SENTRi and CST tables are loaded as −180 to 180°. The button "SENTRi El→GRIM" then turns them to 0 to 360°. The PO Solver proposes 0 to 359° and keeps what is typed in. So a converted SENTRi table and an ordinary PO run fit together, and all four plots are right for them. A measurement or a run from −180 to 180° beside either of them is not.
+**Until this is corrected:** choose both files and press "Wrap" with "[0°, 360°)". After that the azimuth plot has all 72 looks of both files, and RF Compare is right.
 Cause: the lists hold the numbers of the active dataset, and `common_axis_indices` and the plots compare numbers. `periodic_azimuth.py` has the functions for the shared rule (`common_directions`, `same_direction`). Expected: 350° and −10° are one direction in every plot.
 
 **2, 3 and 12. The body frame gets lost, and the ISAR image turns. New functions with gaps.**
