@@ -6,6 +6,8 @@ from typing import Tuple
 import numpy as np
 from scipy import special as sp
 
+from ghost_backend.validation import layers as radial
+
 C0 = 299_792_458.0
 ETA0 = 376.730313668
 
@@ -48,25 +50,6 @@ def _nmax_for(x: 'float', pad: 'int' = 12) -> 'int':
     return max(6, int(math.ceil(x + 4.05 * x ** (1.0 / 3.0))) + pad)
 
 
-def _causal_index(eps_r: 'complex', mu_r: 'complex') -> 'complex':
-    """Causal refractive-index branch for the e^(+j omega t) convention.
-
-    Passive double-negative media require Re(m) < 0 and Im(m) < 0; forcing
-    the real part positive after selecting the decaying root would turn it
-    into an exponentially growing wave.  For an exactly lossless medium,
-    use non-negative real wave impedance to resolve the sign."""
-
-    m = np.sqrt(complex(eps_r) * complex(mu_r))
-    branch_tol = 64.0 * np.finfo(float).eps * max(1.0, abs(m))
-    if m.imag > branch_tol:
-        m = -m
-    elif abs(m.imag) <= branch_tol:
-        eta_try = complex(mu_r) / m
-        if eta_try.real < 0.0:
-            m = -m
-    return m
-
-
 def _coeffs_pec(x: 'float', nmax: 'int') -> 'Tuple[np.ndarray, np.ndarray]':
     psi, dpsi = _riccati_psi(nmax, x)
     xi, dxi = _riccati_xi(nmax, x)
@@ -95,54 +78,33 @@ def _coeffs_impedance(x: 'float', zs: 'complex', nmax: 'int') -> 'Tuple[np.ndarr
     return a, b
 
 
-def _coeffs_dielectric(x: 'float', eps_r: 'complex', mu_r: 'complex', nmax: 'int') -> 'Tuple[np.ndarray, np.ndarray]':
+def _coeffs_layered(k0: 'float', core, layers) -> 'Tuple[np.ndarray, np.ndarray]':
     """
-    Homogeneous sphere: interior regular U_i = C psi_n(m x_r).
-    Continuity (TM): psi + A xi = C psi_m
-                     (dpsi + A dxi) = C (m/eps_r) dpsi_m
-    TE: same with (m/mu_r).
+    Concentric layers ``(outer_radius_m, eps_r, mu_r)``, from the inside out, on
+    a core: ``(radius_m,)`` for PEC or ``(radius_m, eps_r, mu_r)``.
+
+    Debye rules: TM has U and (1/eps) U' continuous, TE has mu instead of eps;
+    on a PEC core TM U' = 0 and TE U = 0.
     """
-    m = _causal_index(eps_r, mu_r)
-    psi, dpsi = _riccati_psi(nmax, x)
-    xi, dxi = _riccati_xi(nmax, x)
-    psim, dpsim = _riccati_psi(nmax, m * x)
-
-    wa = m / complex(eps_r)
-    wb = m / complex(mu_r)
-
-    a = -(dpsi * psim - wa * dpsim * psi) / (dxi * psim - wa * dpsim * xi)
-    b = -(dpsi * psim - wb * dpsim * psi) / (dxi * psim - wb * dpsim * xi)
-    return a, b
-
-
-def _coeffs_coated_pec(x_out: 'float', x_core_layer: 'complex', x_out_layer: 'complex',
-                       eps_r: 'complex', mu_r: 'complex', nmax: 'int') -> 'Tuple[np.ndarray, np.ndarray]':
-    """
-    PEC core (radius b) + one layer (outer radius a).
-    Layer radial function: U_L = D psi_n(m k0 r) + E zeta_n(m k0 r).
-    PEC core:  TM -> U_L'(m k0 b) = 0,  TE -> U_L(m k0 b) = 0.
-    Outer interface: continuity as in the dielectric case.
-    """
-    m = _causal_index(eps_r, mu_r)
-    psi, dpsi = _riccati_psi(nmax, x_out)
-    xi, dxi = _riccati_xi(nmax, x_out)
-    psiL_a, dpsiL_a = _riccati_psi(nmax, x_out_layer)
-    zetaL_a, dzetaL_a = _riccati_zeta(nmax, x_out_layer)
-    psiL_b, dpsiL_b = _riccati_psi(nmax, x_core_layer)
-    zetaL_b, dzetaL_b = _riccati_zeta(nmax, x_core_layer)
-
-
-    fa = psiL_a - (dpsiL_b / dzetaL_b) * zetaL_a
-    dfa = dpsiL_a - (dpsiL_b / dzetaL_b) * dzetaL_a
-    wa = m / complex(eps_r)
-    a = -(dpsi * fa - wa * dfa * psi) / (dxi * fa - wa * dfa * xi)
-
-
-    fb = psiL_a - (psiL_b / zetaL_b) * zetaL_a
-    dfb = dpsiL_a - (psiL_b / zetaL_b) * dzetaL_a
-    wb = m / complex(mu_r)
-    b = -(dpsi * fb - wb * dfb * psi) / (dxi * fb - wb * dfb * xi)
-    return a, b
+    radii = [float(core[0])] + [float(layer[0]) for layer in layers]
+    if radii[0] <= 0.0 or any(a >= b for a, b in zip(radii, radii[1:])):
+        raise ValueError("The radii must be positive and grow from the core outwards.")
+    media = [(radial.wave_number(k0, e, u), complex(e), complex(u))
+             for e, u in [layer[1:] for layer in layers] + ([core[1:]] if len(core) == 3 else [])]
+    nmax = _nmax_for(max([k0 * radii[-1]] + [abs(k) * r for (k, _, _), r in zip(media, radii[1:] + radii[:1])]))
+    order = radial.orders(nmax, k0, radii[-1], 0.5)
+    found = []
+    for pol in ("TM", "TE"):
+        weights = [1.0 / (e if pol == "TM" else u) for _, e, u in media]
+        if len(core) == 3:
+            value, flux = radial.inside(order, media[-1][0], weights[-1], radii[0], True)
+        else:
+            value = np.full(order.shape, complex(pol == "TM"))
+            flux = np.full(order.shape, complex(pol == "TE"))
+        for (k, _, _), weight, inner, outer in zip(media, weights, radii, radii[1:]):
+            value, flux = radial.across(order, value, flux, k, weight, inner, outer, True)
+        found.append(radial.reflected(order, value, flux, k0, radii[-1], True))
+    return found[0], found[1]
 
 
 def _backscatter_sigma(k: 'float', a_n: 'np.ndarray', b_n: 'np.ndarray') -> 'float':
@@ -227,124 +189,23 @@ def sigma_electric_sheet_sphere(radius_m, freq_hz, zs_ohm):
 
 def sigma_dielectric_sphere(radius_m: 'float', eps_r: 'complex', mu_r: 'complex', freq_hz: 'float') -> 'float':
     k = 2.0 * math.pi * freq_hz / C0
-    x = k * radius_m
-    m = _causal_index(eps_r, mu_r)
-    nmax = _nmax_for(max(x, abs(m) * x))
-    a, b = _coeffs_dielectric(x, eps_r, mu_r, nmax)
-    return _backscatter_sigma(k, a, b)
+    return _backscatter_sigma(k, *_coeffs_layered(k, (radius_m, eps_r, mu_r), []))
 
 
 def sigma_coated_pec_sphere(core_radius_m: 'float', outer_radius_m: 'float',
                             eps_r: 'complex', mu_r: 'complex', freq_hz: 'float') -> 'float':
-    if not (0.0 < core_radius_m < outer_radius_m):
-        raise ValueError("Require 0 < core radius < outer radius.")
     k = 2.0 * math.pi * freq_hz / C0
-    x = k * outer_radius_m
-    m = _causal_index(eps_r, mu_r)
-    nmax = _nmax_for(max(x, abs(m) * x))
-    a, b = _coeffs_coated_pec(x, m * k * core_radius_m, m * k * outer_radius_m,
-                              eps_r, mu_r, nmax)
-    return _backscatter_sigma(k, a, b)
-
-
-def _coeffs_multilayer_pec(radii_m, eps_list, mu_list, k0: 'float',
-                           nmax: 'int') -> 'Tuple[np.ndarray, np.ndarray]':
-    """
-    PEC core + L concentric layers.  radii_m = [b, r1, ..., rL] (core radius
-    then each layer's OUTER radius, ascending); eps_list/mu_list per layer,
-    inner to outer.  Per mode the radial function is
-        layer j:   U_j = D_j psi_n(k_j r) + E_j zeta_n(k_j r)
-        exterior:  U_0 = psi_n(k0 r) + A xi_n(k0 r)
-    matched with the Debye rules (TM: U and (k/eps) U' continuous; TE with
-    mu; PEC core: TM U' = 0, TE U = 0) and solved per mode as a small
-    linear system -- same solve-from-BCs discipline as every other
-    coefficient set in this module.
-    """
-
-    L = len(eps_list)
-    if len(radii_m) != L + 1 or len(mu_list) != L:
-        raise ValueError("radii_m must be [core, r1..rL]; eps/mu one per layer.")
-    if any(radii_m[i] >= radii_m[i + 1] for i in range(L)):
-        raise ValueError("Layer radii must be strictly increasing.")
-    ks = [k0 * _causal_index(e, u) for e, u in zip(eps_list, mu_list)]
-
-    a_n = np.zeros(nmax + 1, dtype=complex)
-    b_n = np.zeros(nmax + 1, dtype=complex)
-
-    psi_t, dpsi_t, zeta_t, dzeta_t = {}, {}, {}, {}
-    for j in range(L):
-        for r in (radii_m[j], radii_m[j + 1]):
-            z = ks[j] * r
-            psi_t[(j, r)], dpsi_t[(j, r)] = _riccati_psi(nmax, z)
-            zeta_t[(j, r)], dzeta_t[(j, r)] = _riccati_zeta(nmax, z)
-    a_out = radii_m[-1]
-    psi0, dpsi0 = _riccati_psi(nmax, k0 * a_out)
-    xi0, dxi0 = _riccati_xi(nmax, k0 * a_out)
-
-    for pol in ("TM", "TE"):
-        wgt = [ks[j] / (k0 * complex(eps_list[j] if pol == "TM" else mu_list[j]))
-               for j in range(L)]
-        for n in range(1, nmax + 1):
-
-            N = 2 * L + 1
-            Amat = np.zeros((N, N), dtype=complex)
-            rhs = np.zeros(N, dtype=complex)
-            row = 0
-
-            b_r = radii_m[0]
-            if pol == "TM":
-                Amat[row, 0] = dpsi_t[(0, b_r)][n]
-                Amat[row, 1] = dzeta_t[(0, b_r)][n]
-            else:
-                Amat[row, 0] = psi_t[(0, b_r)][n]
-                Amat[row, 1] = zeta_t[(0, b_r)][n]
-            row += 1
-
-            for j in range(L - 1):
-                r = radii_m[j + 1]
-                Amat[row, 2 * j] = psi_t[(j, r)][n]
-                Amat[row, 2 * j + 1] = zeta_t[(j, r)][n]
-                Amat[row, 2 * j + 2] = -psi_t[(j + 1, r)][n]
-                Amat[row, 2 * j + 3] = -zeta_t[(j + 1, r)][n]
-                row += 1
-                Amat[row, 2 * j] = wgt[j] * dpsi_t[(j, r)][n]
-                Amat[row, 2 * j + 1] = wgt[j] * dzeta_t[(j, r)][n]
-                Amat[row, 2 * j + 2] = -wgt[j + 1] * dpsi_t[(j + 1, r)][n]
-                Amat[row, 2 * j + 3] = -wgt[j + 1] * dzeta_t[(j + 1, r)][n]
-                row += 1
-
-            r = a_out
-            jL = L - 1
-            Amat[row, 2 * jL] = psi_t[(jL, r)][n]
-            Amat[row, 2 * jL + 1] = zeta_t[(jL, r)][n]
-            Amat[row, N - 1] = -xi0[n]
-            rhs[row] = psi0[n]
-            row += 1
-            Amat[row, 2 * jL] = wgt[jL] * dpsi_t[(jL, r)][n]
-            Amat[row, 2 * jL + 1] = wgt[jL] * dzeta_t[(jL, r)][n]
-            Amat[row, N - 1] = -dxi0[n]
-            rhs[row] = dpsi0[n]
-            sol = np.linalg.solve(Amat, rhs)
-            if pol == "TM":
-                a_n[n] = sol[-1]
-            else:
-                b_n[n] = sol[-1]
-    return a_n, b_n
+    return _backscatter_sigma(k, *_coeffs_layered(k, (core_radius_m,), [(outer_radius_m, eps_r, mu_r)]))
 
 
 def sigma_multilayer_pec_sphere(radii_m, eps_list, mu_list,
                                 freq_hz: 'float') -> 'float':
     """Backscatter RCS (m^2) of a PEC sphere under N concentric coating
     layers.  radii_m = [core, r1, ..., rN] ascending; eps/mu inner->outer."""
-
+    if len(radii_m) != len(eps_list) + 1 or len(mu_list) != len(eps_list):
+        raise ValueError("radii_m must be [core, r1..rL]; eps/mu one per layer.")
     k = 2.0 * math.pi * freq_hz / C0
-    x = k * radii_m[-1]
-    scale = max([abs(_causal_index(e, u)) for e, u in zip(eps_list, mu_list)] + [1.0])
-    a, b = _coeffs_multilayer_pec(list(map(float, radii_m)),
-                                  [complex(e) for e in eps_list],
-                                  [complex(u) for u in mu_list],
-                                  k, _nmax_for(scale * x))
-    return _backscatter_sigma(k, a, b)
+    return _backscatter_sigma(k, *_coeffs_layered(k, (radii_m[0],), list(zip(radii_m[1:], eps_list, mu_list))))
 
 
 def sigma_bistatic_pec_sphere(radius_m: 'float', freq_hz: 'float', theta_bis_deg: 'float') -> 'Tuple[float, float]':
@@ -359,8 +220,4 @@ def cross_sections_dielectric_sphere(radius_m: 'float', eps_r: 'complex', mu_r: 
                                      freq_hz: 'float') -> 'Tuple[float, float]':
     """(sigma_scattering, sigma_extinction) in m^2 -- optical-theorem gates."""
     k = 2.0 * math.pi * freq_hz / C0
-    x = k * radius_m
-    m = _causal_index(eps_r, mu_r)
-    nmax = _nmax_for(max(x, abs(m) * x))
-    a, b = _coeffs_dielectric(x, eps_r, mu_r, nmax)
-    return _sigma_scat_ext(k, a, b)
+    return _sigma_scat_ext(k, *_coeffs_layered(k, (radius_m, eps_r, mu_r), []))
