@@ -15,7 +15,7 @@
       "session": "FMM investigation, session_01YC27Bx1cWBrmtz5zuRtV9n",
       "area": "GHOST 2-D",
       "branch": "claude/elegant-johnson-glw64q",
-      "doing": "The GHOST tab and its 2-D solver. All its updates are in `main`, the fast multipole method too.",
+      "doing": "The GHOST tab and its 2-D solver. Corrects the findings of the skeptical review.",
       "comment": 8013187535
     },
     {
@@ -29,7 +29,7 @@
       "session": "Assembly tab, session_01YC27BxKCvi7dcKHknP4FtY",
       "area": "Assembly",
       "branch": "claude/youthful-gates-63eksi",
-      "doing": "The Assembly and PO Solver tabs. All its updates are in `main`.",
+      "doing": "The Assembly and PO Solver tabs. Corrects the findings of the skeptical reviews.",
       "comment": 8013205219
     },
     {
@@ -43,7 +43,7 @@
       "session": "Plotting tab, session_01YC27Bxm8eTarVBMckuqH9H",
       "area": "Plotting, ISAR",
       "branch": "claude/great-wozniak-0th2pz",
-      "doing": "The Plotting tab with ISAR. All its updates are in `main`.",
+      "doing": "The Plotting tab with ISAR. Corrects the findings of the skeptical review.",
       "comment": 8013334578
     },
     {
@@ -1683,25 +1683,25 @@
       "area": "Plotting, ISAR",
       "brief": "plotting.md",
       "reviewer": "Codex session",
-      "state": "[Report](https://github.com/14cole/20261028_GRIM/issues/81#issuecomment-8085933612) with 14 findings and [ideas for speed](https://github.com/14cole/20261028_GRIM/issues/81#issuecomment-8085987019). The orchestrator is repeating each finding."
+      "state": "All 14 findings of the [report](https://github.com/14cole/20261028_GRIM/issues/81#issuecomment-8085933612) can be repeated ([results](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/cross_review/results/plotting.md)). The Plotting session corrects them. [Ideas for speed](https://github.com/14cole/20261028_GRIM/issues/81#issuecomment-8085987019): see the [overview](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/cross_review/results/README.md#ideas-for-speed)."
     },
     {
       "area": "PO Solver",
       "brief": "po_solver.md",
       "reviewer": "Codex session",
-      "state": "[Report](https://github.com/14cole/20261028_GRIM/issues/81#issuecomment-8085932675) with 14 findings and [ideas for speed](https://github.com/14cole/20261028_GRIM/issues/81#issuecomment-8086004422). The orchestrator is repeating each finding."
+      "state": "All 14 findings of the [report](https://github.com/14cole/20261028_GRIM/issues/81#issuecomment-8085932675) can be repeated ([results](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/cross_review/results/po_solver.md)). One is no fault. The Assembly session corrects the others. [Ideas for speed](https://github.com/14cole/20261028_GRIM/issues/81#issuecomment-8086004422): see the [overview](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/cross_review/results/README.md#ideas-for-speed)."
     },
     {
       "area": "Assembly",
       "brief": "assembly.md",
       "reviewer": "Codex session",
-      "state": "[Report](https://github.com/14cole/20261028_GRIM/issues/81#issuecomment-8085932947) with 8 findings and [ideas for speed](https://github.com/14cole/20261028_GRIM/issues/81#issuecomment-8085972727). The orchestrator is repeating each finding."
+      "state": "All 8 findings of the [report](https://github.com/14cole/20261028_GRIM/issues/81#issuecomment-8085932947) can be repeated ([results](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/cross_review/results/assembly.md)). The Assembly session corrects them. [Ideas for speed](https://github.com/14cole/20261028_GRIM/issues/81#issuecomment-8085972727): see the [overview](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/cross_review/results/README.md#ideas-for-speed)."
     },
     {
       "area": "GHOST",
       "brief": "ghost.md",
       "reviewer": "Codex session",
-      "state": "[Report](https://github.com/14cole/20261028_GRIM/issues/81#issuecomment-8085961861) with 6 findings and [ideas for speed](https://github.com/14cole/20261028_GRIM/issues/81#issuecomment-8086016545). The orchestrator is repeating each finding."
+      "state": "All 6 findings of the [report](https://github.com/14cole/20261028_GRIM/issues/81#issuecomment-8085961861) can be repeated ([results](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/cross_review/results/ghost.md)). The GHOST session corrects them. [Ideas for speed](https://github.com/14cole/20261028_GRIM/issues/81#issuecomment-8086016545): see the [overview](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/cross_review/results/README.md#ideas-for-speed)."
     }
   ]
 }
