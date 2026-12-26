@@ -1,8 +1,6 @@
-"""The scripts of UPD-093 and UPD-096 on Windows with real windows and real fonts, on a screen of 1920 x 1080.
+"""exact_picture.py, too_many.py and speed.py on Windows with real windows, on a screen of 1920 x 1080, one after the other.
 
     on_windows.py CHECKOUT
-
-exact_picture.py, speed.py and too_many.py of this folder at two scalings, ../UPD-096/choose.py, and the tests of both tabs with a real screen.
 """
 import ctypes
 import os
@@ -10,7 +8,6 @@ import subprocess
 import sys
 import tempfile
 import time
-from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 HERE, tree = Path(__file__).resolve().parent, Path(sys.argv[1]).resolve()
@@ -19,9 +16,7 @@ if os.name == 'nt':
     print('screen:', ctypes.windll.user32.GetSystemMetrics(0), 'x', ctypes.windll.user32.GetSystemMetrics(1), done.stderr.strip()[:200], flush=True)
 env = dict(os.environ, PYTHONIOENCODING='utf-8', PYTHONDONTWRITEBYTECODE='1', OPENBLAS_NUM_THREADS='1', QT_QPA_PLATFORM='windows' if os.name == 'nt' else 'offscreen', TREE=str(tree),
            PYTHONPATH=os.pathsep.join(map(str, (tree, tree / 'tools/GHOST', HERE.parent / 'UPD-024_to_028'))))
-jobs = [('1', ('exact_picture.py', '1', '4')), ('1', ('exact_picture.py', '3', '4')), ('1.5', ('exact_picture.py', '3', '3')), ('1', ('too_many.py',)),
-        ('1', ('../UPD-096/choose.py',)), ('1.5', ('../UPD-096/choose.py',)), ('1', ('speed.py', '1,3,6')),
-        ('1', ('-m', 'unittest', 'tests.test_po_solver')), ('1', ('-m', 'unittest', 'tests.test_assembly_grim'))]
+jobs = [('1', ('exact_picture.py', '1', '4')), ('1', ('exact_picture.py', '3', '4')), ('1.5', ('exact_picture.py', '3', '3')), ('1', ('too_many.py',)), ('1', ('speed.py', '1,3,6'))]
 
 
 def run(job):
@@ -38,6 +33,5 @@ def run(job):
     return f'=== {script if script.endswith(".py") else ""} {" ".join(arguments)}, scale {scale}\n' + '\n'.join(line[:460] for line in lines[-60:]) + f'\n({time.monotonic() - began:.0f} s, ended with {code})'
 
 
-with ThreadPoolExecutor(2) as pool:                      # each has a window of its own, and none needs the keyboard
-    for said in pool.map(run, jobs):
-        print(said, flush=True)
+for job in jobs:
+    print(run(job), flush=True)

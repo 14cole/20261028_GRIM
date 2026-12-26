@@ -114,6 +114,14 @@ def material():
     return complex(-rng.uniform(1, 8), -rng.uniform(.1, 1)), complex(rng.uniform(1, 2), -rng.uniform(0, .5))       # below its resonance
 
 
+def of_ghost(formula, *arguments):
+    """What GHOST's formula gives; not a number when it stops with an error."""
+    try:
+        return formula(*arguments)
+    except (ArithmeticError, ValueError, np.linalg.LinAlgError):
+        return np.nan
+
+
 def compare(name, mine, theirs, box):
     wrong = float(abs(theirs - mine) / abs(mine)) if np.isfinite(theirs) else np.inf
     decibel = abs(20 * np.log10(abs(theirs) / abs(mine))) if np.isfinite(theirs) and theirs != 0 else np.inf
@@ -136,12 +144,12 @@ for number in range(cases):
         a = coefficients(core, layers, pol == 'TM', n)
         mine = complex(-4j * mp.fsum(c * (-1) ** int(k) * (2 if k else 1) * mp.cos(int(k) * mp.radians(turn)) for k, c in zip(n, a)))
         if hasattr(cylinder, 'layered_cylinder_amplitude'):
-            compare(f'cylinder, {kind} core, 1 to 3 layers', mine, cylinder.layered_cylinder_amplitude(core, layers, F, pol, turn), box)
+            compare(f'cylinder, {kind} core, 1 to 3 layers', mine, of_ghost(cylinder.layered_cylinder_amplitude, core, layers, F, pol, turn), box)
         if len(layers) == 1 and not turn:
             wide, e, m = layers[0]
-            old = (cylinder.sigma_coated_pec_cylinder(size, wide, e, m, F, pol) if kind == 'metal' else
-                   cylinder.sigma_coated_impedance_cylinder(size, wide, e, m, core[1], F, pol) if kind == 'impedance' else
-                   cylinder.sigma_two_layer_dielectric_cylinder(size, wide, e, m, core[1], core[2], F, pol))
+            old = (of_ghost(cylinder.sigma_coated_pec_cylinder, size, wide, e, m, F, pol) if kind == 'metal' else
+                   of_ghost(cylinder.sigma_coated_impedance_cylinder, size, wide, e, m, core[1], F, pol) if kind == 'impedance' else
+                   of_ghost(cylinder.sigma_two_layer_dielectric_cylinder, size, wide, e, m, core[1], core[2], F, pol))
             compare(f'cylinder, {kind} core, one layer: width', abs(mine) ** 2 / (4 * K0), old, box)
     # spheres
     mine = []
@@ -155,14 +163,16 @@ for number in range(cases):
             weight = 2 * n + 1
             total = [float(2 * np.pi / K0 ** 2 * mp.fsum(int(w) * (abs(x) ** 2 + abs(y) ** 2) for w, x, y in zip(weight, tm, te))),
                      float(-2 * np.pi / K0 ** 2 * mp.fsum(int(w) * mp.re(x + y) for w, x, y in zip(weight, tm, te)))]
-    compare('sphere, solid', mine[0], sphere.sigma_dielectric_sphere(*solid, F), box)
+    compare('sphere, solid', mine[0], of_ghost(sphere.sigma_dielectric_sphere, *solid, F), box)
     for name, a, b in zip(('scattered', 'taken out'), total, sphere.cross_sections_dielectric_sphere(*solid, F)):
         compare(f'sphere, solid: power {name}', a, b, box)
-    compare('sphere, metal under 1 to 3 layers', mine[1], sphere.sigma_multilayer_pec_sphere([size] + [layer[0] for layer in layers], [layer[1] for layer in layers], [layer[2] for layer in layers], F), box)
+    compare('sphere, metal under 1 to 3 layers', mine[1], of_ghost(sphere.sigma_multilayer_pec_sphere, [size] + [layer[0] for layer in layers], [layer[1] for layer in layers], [layer[2] for layer in layers], F), box)
     if len(layers) == 1:
-        compare('sphere, metal under one layer', mine[1], sphere.sigma_coated_pec_sphere(size, *layers[0], F), box)
+        compare('sphere, metal under one layer', mine[1], of_ghost(sphere.sigma_coated_pec_sphere, size, *layers[0], F), box)
 bad = 0
 for name, all_of in sorted(box.items()):
     off = sum(not w < 1e-9 for w, _ in all_of); bad += off
-    print(f'{name:48} {len(all_of):3} values, {off:3} off by more than 1e-9; largest error {max(w for w, _ in all_of):.1e}, {max(d for _, d in all_of):.2g} dB')
+    none = sum(not np.isfinite(w) for w, _ in all_of)
+    far = [(w, d) for w, d in all_of if np.isfinite(w) and np.isfinite(d)] or [(np.inf, np.inf)]
+    print(f'{name:48} {len(all_of):3} values, {off:3} off by more than 1e-9; largest error {max(w for w, _ in far):.1e}, {max(d for _, d in far):.2g} dB' + (f'; {none} without a value' if none else ''))
 print('ALL RIGHT' if not bad else f'{bad} WRONG')

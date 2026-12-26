@@ -6,6 +6,7 @@ For each view: how many pixels of the body have another color than the nearest t
 between two colors are left out, as the view smooths them. "one block hidden" and "open" (a tube without its nozzle) let one look inside. Then the times.
 """
 import faulthandler
+import os
 import sys
 import time
 from pathlib import Path

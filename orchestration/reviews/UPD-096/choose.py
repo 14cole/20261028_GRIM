@@ -111,6 +111,9 @@ def listed(menu):
 
 
 def press(menu, text):
+    if not menu.isVisible():                                     # on a real screen another program's window can come to the front meanwhile
+        print('   the list closed before the click', flush=True)
+        return
     action = next(a for a in menu.actions() if a.text().replace('&&', '&') == text)
     QTest.mouseClick(menu, Qt.MouseButton.LeftButton, Qt.KeyboardModifier.NoModifier, menu.actionGeometry(action).center())
     app.processEvents()
@@ -124,6 +127,7 @@ def choose(panel, name, text=None, answer=''):
         if menu is not None and text:
             press(menu, text)
             if menu.isVisible():
+                print('   the list is still open after the click on', repr(text), flush=True)
                 menu.close()
         wait(panel)
         return buttons(panel)[name][1](), dialog.call_count, said
