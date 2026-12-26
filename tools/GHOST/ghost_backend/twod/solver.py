@@ -2225,10 +2225,10 @@ def _solve_multi_region_indirect(mesh, infos, pol, k0, elevations_deg,
     from ghost_backend.twod.formulations.combined_regions import exterior_double_density, couplings
     double_density = exterior_double_density(mesh, layout)
     if 'absorbing_coating' in layout or 'reversed_potential' in layout:
-        from ghost_backend.twod.assembly.session import current_session
+        from ghost_backend.twod.assembly.session import coating_record, current_session
         session = current_session()
         if session is not None:
-            session.absorbing_coating_uses += 1
+            session.potentials_used.append(coating_record())
     if condition_diagnostics is not None:
         condition_diagnostics["structural_low_frequency"] = bool(couplings(mesh, layout))
         from ghost_backend.twod.formulations.combined_regions import condition_balance_blocks

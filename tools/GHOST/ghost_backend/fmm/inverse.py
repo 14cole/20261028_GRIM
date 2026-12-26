@@ -113,6 +113,7 @@ class Skeleton:
         self.root = self.rows[root], self.unknowns[root], LU(self.diagonal[root], bool(self.levels))
         self.rank = max((max(len(s.kept_rows), len(s.kept_sources)) for level in self.levels for s in level), default=0)
         self.bytes = sum(s.nbytes for level in self.levels for s in level)+sum(x.nbytes for x in self.root)
+        self.allowance(self.bytes, 0)
         # Only the solve's own data outlives the build.
         for name in ('blocks', 'diagonal', 'rows', 'columns', 'unknowns', 'radiation', 'expansions', 'far', 'transfers',
                      'position', 'random', 'allowance'):

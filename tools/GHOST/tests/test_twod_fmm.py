@@ -767,6 +767,11 @@ class Limits(unittest.TestCase):
             allowance.limit = f.bytes+whole//2
             with self.assertRaisesRegex(MemoryError, 'more than'):
                 Skeleton(f, allowance=allowance)
+            allowance.limit = f.bytes+whole                             # exactly enough, and one byte too little
+            Skeleton(f, allowance=allowance)
+            allowance.limit -= 1
+            with self.assertRaisesRegex(MemoryError, 'more than'):
+                Skeleton(f, allowance=allowance)
 
     def test_the_forecast_covers_the_operator_and_its_inverse(self):
         for name, frequency, degree in (('kite', 2., 1), ('duct', 1., 3), ('glass', 1., 1), ('coated', 1.5, 2)):
