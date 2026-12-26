@@ -27,6 +27,17 @@ def initial_window_size(available: QSize, preferred: QSize = QSize(1550, 900)) -
     )
 
 
+def accept_as_copy(event) -> None:
+    """Take dragged files as a copy, so that the originals stay in their folder.
+
+    With Shift held, Windows Explorer proposes to move files, and it removes
+    the originals once a program accepts that. If a source allows nothing but
+    a move, Qt keeps the move, and the files are refused.
+    """
+    event.setDropAction(Qt.DropAction.CopyAction)
+    event.setAccepted(event.dropAction() != Qt.DropAction.MoveAction)
+
+
 class PlotNumberSpin(NoWheelDoubleSpinBox):
     """Compact display without reducing the precision of stored plot limits."""
 

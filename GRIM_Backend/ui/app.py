@@ -54,7 +54,7 @@ from GRIM_Backend.ui.image_analysis import ImageAnalysisControls
 from GRIM_Backend.ui.sector_statistics_dialog import SectorStatisticsDialog
 from GRIM_Backend.ui.dataset_sidebar import DatasetSidebar
 from GRIM_Backend.ui.widgets import (
-    PlotSettingsPopup, initial_window_size,
+    PlotSettingsPopup, accept_as_copy, initial_window_size,
 )
 from GRIM_Backend.ui.theme import build_qss
 from GRIM_Backend.ui.plot_view import PlotCanvas, PlotFrame, PlotScrollArea
@@ -1327,13 +1327,13 @@ class GrimCutWindow(PlotWorkspaceMixin, DatasetOpsMixin, PlotOpsMixin, QMainWind
 
     def dragEnterEvent(self, event) -> None:
         if _extract_supported_drop_paths(event.mimeData()):
-            event.acceptProposedAction()
+            accept_as_copy(event)
             return
         super().dragEnterEvent(event)
 
     def dragMoveEvent(self, event) -> None:
         if _extract_supported_drop_paths(event.mimeData()):
-            event.acceptProposedAction()
+            accept_as_copy(event)
             return
         super().dragMoveEvent(event)
 
@@ -1341,7 +1341,7 @@ class GrimCutWindow(PlotWorkspaceMixin, DatasetOpsMixin, PlotOpsMixin, QMainWind
         paths = _extract_supported_drop_paths(event.mimeData())
         if paths:
             self._handle_files_dropped(paths)
-            event.acceptProposedAction()
+            accept_as_copy(event)
             return
         super().dropEvent(event)
 

@@ -14,6 +14,7 @@ from .table_conversion import (
     ColumnMapping, DELIMITERS, TableOptions, UNITS, converted_rows, export_table,
     preview_table, suggest_column, validate_mapping,
 )
+from .ui_controls import accept_as_copy
 
 
 class _ConversionThread(QThread):
@@ -146,14 +147,14 @@ class FileConverterDialog(QDialog):
 
     def dragEnterEvent(self, event):
         if not self.importing and self.job is None and event.mimeData().hasUrls():
-            event.acceptProposedAction()
+            accept_as_copy(event)
 
     def dropEvent(self, event):
         paths = [url.toLocalFile() for url in event.mimeData().urls() if url.isLocalFile()]
         if not self.importing and self.job is None and len(paths) == 1:
             self.path_edit.setText(paths[0])
             self.refresh_preview()
-            event.acceptProposedAction()
+            accept_as_copy(event)
 
     def refresh_preview(self):
         self.submit_button.setEnabled(False)
