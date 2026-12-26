@@ -28,7 +28,7 @@ os.environ.update(QT_QPA_PLATFORM='windows', WORK=tempfile.mkdtemp())
 sys.path[1:1] = [str(tree), str(tree / 'tools/GHOST'), str(HERE.parent / 'UPD-024_to_028')]
 os.chdir(tree / 'tools/GHOST')
 import numpy as np
-from PySide6.QtCore import QBuffer, QByteArray, QPoint, Qt
+from PySide6.QtCore import QBuffer, QByteArray, QPoint, Qt, QTimer
 from PySide6.QtWidgets import QWidget
 from window import app, open_window, settle
 from GRIM_Backend.datasets.grid import RcsGrid
@@ -42,7 +42,7 @@ for name, kinds in dict(SetWindowPos=[ctypes.c_void_p, ctypes.c_void_p, *[ctypes
 print('screen:', user32.GetSystemMetrics(0), 'x', user32.GetSystemMetrics(1), '| Windows', sys.getwindowsversion().build, flush=True)
 
 folder = Path(tempfile.mkdtemp(prefix='dropped_from_')) / 'files for GRIM'; folder.mkdir()
-SETS = 'plain', 'plain_shift', 'plain_range1', 'plain_range2', 'copy_shift', 'network', 'network_shift', 'table', 'table_shift', 'plot_shift', 'assembly', 'assembly_shift', 'po_shift', 'range1', 'range2', 'range3'
+SETS = 'plain', 'plain_shift', 'open_shift', 'plain_range1', 'plain_range2', 'copy_shift', 'network', 'network_shift', 'table', 'table_shift', 'plot_shift', 'assembly', 'assembly_shift', 'po_shift', 'range1', 'range2', 'range3'
 angles = np.arange(0., 360., 30.)
 for one in SETS:
     if one.startswith(('table', 'plot', 'range')):
@@ -79,6 +79,14 @@ class Copies(Takes):
     """Always answers "copy"."""
 
     def answer(self, event): event.setDropAction(Qt.DropAction.CopyAction); event.accept()
+
+
+class Holds(Takes):
+    """Accepts what is proposed and has the files open for six more seconds, as a program does that still reads them."""
+
+    def dropEvent(self, event):
+        files = [open(url.toLocalFile(), 'rb') for url in event.mimeData().urls()]; super().dropEvent(event)
+        QTimer.singleShot(6000, lambda: [file.close() for file in files])
 
 
 def explorer_window(path):
@@ -175,7 +183,7 @@ def work():
         print('by the network:', share.is_dir(), sorted(items(handle))[:3], flush=True)
 
         def one(names, place, shift, told, first=None):
-            takes.said = copies.said = 'did not arrive'; places, before = items(handle), in_the_bin()
+            takes.said = copies.said = holds.said = 'did not arrive'; places, before = items(handle), in_the_bin()
             drag(places[names[-1]], aim(*place), shift, places[names[0]] if first else None)
             left = [name for name in names if where[name].exists()]
             print(f"{'gone ' if len(left) < len(names) else 'there'} {', '.join(names):26} {'with Shift' if shift else 'no key    '} on {told:34} still in the folder: {len(left)} of {len(names)}"
@@ -194,7 +202,7 @@ def work():
         one(['plain_range1', 'plain_range2'], (takes,), True, 'the same, range chosen with Shift', first=True)
         state = lambda: copies.said
         one(['copy_shift'], (copies,), True, 'a window that answers "copy"')
-        show(lambda: (takes.hide(), copies.hide(), window.show(), window.raise_()))
+        show(lambda: (takes.hide(), copies.hide(), holds.hide(), window.show(), window.raise_()))
         state = lambda: f'datasets: {window.table.rowCount()}'
         one(['table'], (window.table.viewport(), .5, .7), False, "GRIM's list of datasets")
         one(['table_shift'], (window.table.viewport(), .5, .7), True, "GRIM's list of datasets")
@@ -209,6 +217,10 @@ def work():
         page = window.po_solver.workspace
         state = lambda: f"mesh: {Path(page.mesh.path()).name or 'none'}, says: {page.error.text()[:120]}"
         one(['po_shift'], (page.canvas,), True, "GRIM's PO Solver tab")
+        show(lambda: (window.hide(), holds.show(), holds.raise_()))         # last, as Explorer may open a window of its own
+        state = lambda: holds.said
+        one(['open_shift'], (holds,), True, 'a window that has the file still open'); picture('after a file that was still open')
+        time.sleep(6.); print('      open_shift, after it was closed:', 'there' if where['open_shift'].exists() else 'gone', flush=True)
         user32.PostMessageW(handle, 0x10, None, None)
     except Exception:
         failures.append(traceback.format_exc())
@@ -218,9 +230,9 @@ def open_tab(name):
     window.main_tabs.setCurrentIndex(next(i for i in range(window.main_tabs.count()) if window.main_tabs.tabText(i).startswith(name)))
 
 
-takes, copies = Takes(), Copies()
-for number, plain in enumerate((takes, copies)):
-    plain.setAcceptDrops(True); plain.setWindowFlag(Qt.WindowType.WindowStaysOnTopHint); plain.setGeometry(930 + 500 * number, 100, 460, 700); plain.show()
+takes, copies, holds = Takes(), Copies(), Holds()
+for number, plain in enumerate((takes, copies, holds)):
+    plain.setAcceptDrops(True); plain.setWindowFlag(Qt.WindowType.WindowStaysOnTopHint); plain.setGeometry(930 + 500 * (number % 2), 100 + 460 * (number // 2), 460, 380); plain.show()
 window = open_window(1000, 960); window.setWindowFlag(Qt.WindowType.WindowStaysOnTopHint); window.move(912, 0); window.hide()
 thread = threading.Thread(target=work, daemon=True); thread.start()
 while thread.is_alive():
