@@ -12,6 +12,7 @@ from ghost_backend.execution.options import coating_potential, execution_scope
 from ghost_backend.geometry.io import build_geometry_snapshot, parse_geometry
 from ghost_backend.execution.errors import ConditionLimitError
 from ghost_backend.runs.quality import solver_report_text
+from ghost_backend.twod.assembly.session import COATING_RECORDS
 from ghost_backend.twod.checkpoints import input_identity
 from ghost_backend.twod.formulations.combined_regions import _absorbing_coating, condition_balance_blocks, couplings
 from ghost_backend.twod.solver import (solve_bistatic_rcs_2d, solve_monostatic_rcs_2d,
@@ -227,6 +228,11 @@ def ferrite_box():
     return build_geometry_snapshot(*parse_geometry(text))
 
 
+def potentials(info):
+    """The potentials that a result names, in its record and in those of its channels."""
+    return [[key for key in COATING_RECORDS if key in record] for record in (info, *info['channel_metadata'].values())]
+
+
 class RefusedCoatingTests(unittest.TestCase):
     def without_retry(self):
         """The solver as it was: a refusal is final."""
@@ -239,7 +245,7 @@ class RefusedCoatingTests(unittest.TestCase):
         values, info = solve(snapshot, '')
         self.assertLess(np.max(abs(values/EXACT-1)), .001)
         self.assertLess(info['condition_est_max'], 1e4)
-        self.assertTrue(info['core_coating_used'])
+        self.assertEqual(potentials(info), 3*[['core_coating_used']])
         self.assertIn('condition_est_max', info['core_coating_retry'])
         self.assertIn('no false resonance', solver_report_text(info))
         explicit, _ = solve(snapshot, 'core')
@@ -288,7 +294,8 @@ class RefusedCoatingTests(unittest.TestCase):
         np.testing.assert_array_equal(both[:3], first)
         self.assertLess(np.max(abs(both[3:]/EXACT-1)), .001)
         self.assertEqual(['core_coating_retry' in r['metadata'] for r in info['frequency_metadata']], [False, True])
-        self.assertTrue(info['core_coating_used'])
+        self.assertEqual([potentials(r['metadata']) for r in info['frequency_metadata']], [3*[[]], 3*[['core_coating_used']]])
+        self.assertEqual(potentials(info), 3*[['core_coating_used']])
 
     def test_certified_survey_and_bistatic_runs(self):
         snapshot, fine = cylinder(96, RESONANT), cylinder(192, RESONANT)
@@ -302,12 +309,14 @@ class RefusedCoatingTests(unittest.TestCase):
                         progress_callback=lambda done, total, message: messages.append(message))
                     self.assertTrue(result['metadata']['mesh_convergence_certified'])
                     self.assertIn('core_coating_retry', result['metadata'])
+                    self.assertEqual(potentials(result['metadata']), 3*[['core_coating_used']])
                     self.assertEqual(sum('core potential' in m for m in messages), 1)
             with execution_scope(dict(settings, mesh_strategy='global'), limit_blas=True):
                 survey = solve_monostatic_rcs_2d_survey(fine, [1.], [0.], **common)
                 bistatic = solve_bistatic_rcs_2d(fine, [1.], [0.], [0., 90.], compute_condition_number=True, **common)
-        self.assertIn('core_coating_retry', survey['metadata'])
-        self.assertIn('core_coating_retry', bistatic['metadata'])
+        for result in (survey, bistatic):
+            self.assertIn('core_coating_retry', result['metadata'])
+            self.assertEqual(potentials(result['metadata']), 3*[['core_coating_used']])
         amplitude = [complex(r['rcs_amp_real'], r['rcs_amp_imag']) for r in survey['samples']]
         self.assertLess(np.max(abs(amplitude/np.array(EXACT)-1)), .001)
 

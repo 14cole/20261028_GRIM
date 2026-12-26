@@ -10,6 +10,8 @@ growing wave in an absorbing layer: their difference, which holds what comes bac
 import numpy as np
 from scipy import special as sp
 
+TINY = 1e-280       # J keeps its digits above this
+
 
 def wave_number(k0, eps, mu):
     """The root that decays outwards for exp(+j*omega*t); the fields do not depend on this choice."""
@@ -40,12 +42,20 @@ def _scaled(value, flux):
     return value/size, flux/size
 
 
+def _growth(order, z):
+    """z*J'/J by a continued fraction, for orders so far above |z| that J itself is too small for a number."""
+    ratio = 0.
+    for i in range(60, 0, -1):
+        ratio = z/(2*(order+i)-z*ratio)
+    return order-z*ratio
+
+
 def inside(order, k, weight, radius, spherical=False):
     """Value and flux at the surface of a solid core."""
     with np.errstate(all='ignore'):
         u, slope = _waves(order, k, radius, spherical)[:2]
-        tiny = abs(u) < 1e-280          # there u grows like a power of r
-        return _scaled(np.where(tiny, 1, u), weight*np.where(tiny, order/radius, slope))
+        tiny = abs(u) < TINY
+        return _scaled(np.where(tiny, 1, u), weight*np.where(tiny, (_growth(order, k*radius)+spherical/2)/radius, slope))
 
 
 def across(order, value, flux, k, weight, inner, outer, spherical=False):
@@ -56,8 +66,9 @@ def across(order, value, flux, k, weight, inner, outer, spherical=False):
         regular = value*dh-flux/weight*h
         outgoing = (flux/weight*j-value*dj)*np.exp(-1j*k*(outer-inner)+abs(k.imag)*(inner-outer))
         u, du = regular*J+outgoing*H, weight*(regular*dJ+outgoing*dH)
-        # H2 overflows where the order is far above k*r. Nothing passes the layer then, unless it is very thin.
-        lost = ~(np.isfinite(u) & np.isfinite(du)) | (u == 0) & (du == 0)
+        # Where the order is far above k*r, J loses its digits and H2 overflows. Nothing passes the layer then, unless it is
+        # very thin.
+        lost = ~(np.isfinite(u) & np.isfinite(du)) | (abs(j) < TINY) | (abs(J) < TINY)
         if np.any(lost & ((inner/outer)**(2*abs(order)) > 1e-16)):
             raise ValueError('The series cannot be computed for so thin a layer with so small a wave number.')
         if np.any(lost):
