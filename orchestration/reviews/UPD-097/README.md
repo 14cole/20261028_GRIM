@@ -1,10 +1,27 @@
 # UPD-097 and 098: files dropped on the Assembly tab, a solid body, and an Interference page with one row per part
 
-Commits `516a5dc6` and `0b5d9ced` of the Assembly session, on top of UPD-093, 095 and 096.
+Commits `516a5dc6` and `0b5d9ced` of the Assembly session, on top of UPD-093, 095 and 096. Corrected in `f204751b`, which came with UPD-100.
 
-**State of both: changes requested.** The tab takes files wherever they are dropped, and the numbers of the Interference page are right. Five faults have to be corrected first. All five are right with the tried patches: `tried.diff` for the drawing, `drop.diff` for files and angles.
+**State of both: right, with the corrections in `f204751b`.** As first submitted, they had five faults and a number of smaller ones. Every point below is corrected. The checks were repeated on the eight open updates together (tree `c1d6ac45`):
 
-## Has to be corrected
+| Check of the corrected version | Result |
+|---|---|
+| `wing_sides.py`, Linux and Windows | No wrong pixels on any of the eight wings |
+| `explorer_drop.py` on Windows, with Shift held | The original stays, on both tabs and everywhere else in GRIM (see `../shift_drop/README.md`) |
+| `answers.py`, Linux and Windows | Right: 18 of 18 |
+| `drop.py` and `interference.py` on Windows, at 100, 125 and 150 percent | Right: 69 of 69 and 24 of 24 |
+| `turning.py` on Windows | With eight wings a picture takes 74 ms while the view turns, and 51 ms without wings |
+| The scripts of the second reviewer: files dropped again, broken files, odd names, a German Windows, a body from another program, questions that stay open | No error, and every file goes where it belongs |
+| 40,000 separate small pieces in one mesh | 27,349 triangles in the view, after 4 s in the background |
+| All tests and probes | Windows: 74 of 74 files, 14 of 14 probes, 422 tests in the GHOST folder alone, 7,535 random actions without an error. Linux: every test passes |
+
+For the wings the session chose another remedy than `tried.diff`: the skin is turned where it is made. That is better, because the tried patch would have shaded an open inlet duct in a body mesh wrongly.
+
+One test, `test_the_chosen_angle_goes_the_short_way_round`, prints an `IndexError` and passes. It asks the window for single points for a polarization that the vehicle doesn't have. Nobody can do that in GRIM: another vehicle clears the window first.
+
+What follows is the review of the version that was first submitted.
+
+## Had to be corrected
 
 ### 1. Wings are drawn inside out (097)
 
@@ -61,7 +78,7 @@ The nearest stored angle is looked for as if the circle ended at its first and l
 
 **Tried:** the distance is taken the short way round.
 
-## Should come with it
+## Came with it
 
 **Several wings (097).** Each wing is split relative to its own size, a small one as finely as the body: 7,680 triangles for a wing of 60 points. `turning.py` measures a picture while the mouse turns the view:
 

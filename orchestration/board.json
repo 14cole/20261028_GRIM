@@ -1352,8 +1352,8 @@
       "title": "The 3-D view draws thin parts without dark flecks",
       "branch": "claude/youthful-gates-63eksi",
       "sha": "fb665953d9124e82bf16ab03d7bd2aaac8ff0912",
-      "state": "In review",
-      "next": "Corrected (in UPD-100). Tests of all eight together",
+      "state": "Approved",
+      "next": "Goes into `main` as soon as the last checks have ended",
       "comment": 8079491155,
       "base": "d13e1d60c2a4531056a6cf2146f25b1251b0d59d"
     },
@@ -1378,8 +1378,8 @@
       "title": "No hint beside \"+ Add part\"",
       "branch": "claude/youthful-gates-63eksi",
       "sha": "aba17a67a09f1f79270c5714b62331426bf31ba2",
-      "state": "In review",
-      "next": "Tests of all eight together, on Windows and Linux",
+      "state": "Approved",
+      "next": "Goes into `main` as soon as the last checks have ended",
       "comment": 8080452217,
       "base": "d13e1d60c2a4531056a6cf2146f25b1251b0d59d"
     },
@@ -1390,8 +1390,8 @@
       "title": "One \"Choose…\" button for a response file",
       "branch": "claude/youthful-gates-63eksi",
       "sha": "793f7352df346243b416514dbebd7296a9dd90c3",
-      "state": "In review",
-      "next": "Tests of all eight together, on Windows and Linux",
+      "state": "Approved",
+      "next": "Goes into `main` as soon as the last checks have ended",
       "comment": 8080894891,
       "base": "d13e1d60c2a4531056a6cf2146f25b1251b0d59d"
     },
@@ -1402,8 +1402,8 @@
       "title": "Files can be dropped on the tab, the body is solid, and there is less to fill in",
       "branch": "claude/youthful-gates-63eksi",
       "sha": "516a5dc6ffe1059458c6de12670efc5a4d8a2bbb",
-      "state": "In review",
-      "next": "Corrected (in UPD-100). Tests of all eight together",
+      "state": "Approved",
+      "next": "Goes into `main` as soon as the last checks have ended",
       "comment": 8082260587,
       "base": "d13e1d60c2a4531056a6cf2146f25b1251b0d59d"
     },
@@ -1414,8 +1414,8 @@
       "title": "The Interference page shows one row per part, at the angle clicked in Results",
       "branch": "claude/youthful-gates-63eksi",
       "sha": "0b5d9cedadad3d68425352531ab2ef6d12a0aef8",
-      "state": "In review",
-      "next": "Corrected (in UPD-100). Tests of all eight together",
+      "state": "Approved",
+      "next": "Goes into `main` as soon as the last checks have ended",
       "comment": 8082455682,
       "base": "d13e1d60c2a4531056a6cf2146f25b1251b0d59d"
     },
@@ -1426,8 +1426,8 @@
       "title": "A dot for each radar look, percent in State, and a finished run replaces the plot",
       "branch": "claude/youthful-gates-63eksi",
       "sha": "12f1c5d634cd460536b8d5824ab50004abea1919",
-      "state": "In review",
-      "next": "Corrected (in UPD-100). Tests of all eight together",
+      "state": "Approved",
+      "next": "Goes into `main` as soon as the last checks have ended",
       "comment": 8082908925,
       "base": "d13e1d60c2a4531056a6cf2146f25b1251b0d59d"
     },
@@ -1438,8 +1438,8 @@
       "title": "No warning about the azimuth steps; corrections for UPD-093, 097, 098 and 099",
       "branch": "claude/youthful-gates-63eksi",
       "sha": "f204751bcb058cedcd0e0dabaf8b67f681f3ca5a",
-      "state": "In review",
-      "next": "Tests of all eight together, on Windows and Linux",
+      "state": "Approved",
+      "next": "Goes into `main` as soon as the last checks have ended",
       "comment": 8085160906,
       "base": "d13e1d60c2a4531056a6cf2146f25b1251b0d59d"
     },
@@ -1450,8 +1450,8 @@
       "title": "Files dropped with Shift held stay in their folder",
       "branch": "claude/great-wozniak-0th2pz",
       "sha": "c0c4bc030e6b4e3f91aca0ee3352eae37717a301",
-      "state": "In review",
-      "next": "Tests of all eight together, on Windows and Linux",
+      "state": "Approved",
+      "next": "Goes into `main` as soon as the last checks have ended",
       "comment": 8084867841,
       "base": "18f701fe3ab6631e0e26b8ec634d5a89cb4effbe"
     }

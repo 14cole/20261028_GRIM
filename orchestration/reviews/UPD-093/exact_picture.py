@@ -70,7 +70,7 @@ def exact(axes, mesh, colors, shape, back):
 
 def compare(canvas, mesh, colors, name):
     """Draws the body alone, and returns the share of its pixels with a wrong color, the worst difference, and holes (background in the body)."""
-    axes, body = canvas.axes, canvas._artists['body']
+    axes, body = canvas.axes, getattr(canvas, '_skin', None) or canvas._artists['body']          # since UPD-097 one object draws all surfaces
     seen = {child: child.get_visible() for child in axes.get_children()}
     on = axes.axison
     for child in seen:

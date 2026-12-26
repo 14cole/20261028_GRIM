@@ -1,8 +1,8 @@
 # UPD-099: a dot for each radar look, percent in State, and a finished run replaces the plot
 
-Commit `12f1c5d6` of the Assembly session, on top of UPD-093 and 095 to 098.
+Commit `12f1c5d6` of the Assembly session, on top of UPD-093 and 095 to 098. Corrected in `f204751b`, which came with UPD-100.
 
-**State: changes requested, for the dots of uneven lists.** The rest is right and is what the owner asked for on 2026-12-26: a dot where the radar shoots from, no advice on the azimuth step beside the entries, percent instead of seconds, and a finished run that takes the place of the plot.
+**State: right, with the correction in `f204751b`.** As first submitted, the dots of uneven lists were too small or missing. Now `looks.py` is right for all 14 sets of angles, on Linux and on Windows at 100, 125 and 150 percent, and `view.py` and `runs.py` are right as well. The update is what the owner asked for on 2026-12-26: a dot where the radar shoots from, no advice on the azimuth step beside the entries, percent instead of seconds, and a finished run that takes the place of the plot.
 
 ## The fault: dots of uneven lists
 

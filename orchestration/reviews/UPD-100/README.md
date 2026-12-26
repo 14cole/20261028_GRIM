@@ -1,8 +1,8 @@
 # UPD-100: no warning about the azimuth steps
 
-Commit `617635c3` of the Assembly session, on top of UPD-093 and 095 to 099.
+Commit `617635c3` of the Assembly session, on top of UPD-093 and 095 to 099, and `f204751b` with the corrections for these.
 
-**State: right.** The owner asked for it on 2026-12-26, because they know at which angles the peaks lie. It goes into `main` together with the updates before it.
+**State: right.** The owner asked for it on 2026-12-26, because they know at which angles the peaks lie. The corrections are described in `../UPD-093/README.md`, `../UPD-097/README.md` and `../UPD-099/README.md`.
 
 | Check | Result |
 |---|---|

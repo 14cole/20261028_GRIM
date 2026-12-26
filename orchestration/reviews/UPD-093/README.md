@@ -1,8 +1,8 @@
 # UPD-093: the 3-D view of the PO Solver tab draws thin parts without dark flecks
 
-Commit `fb665953` of the Assembly session, on `main` d13e1d60.
+Commit `fb665953` of the Assembly session, on `main` d13e1d60. Corrected in `f204751b`, which came with UPD-100.
 
-**State: changes requested.** The new view is far closer to an exact picture than `main`. One fault has to be corrected first: a body with very many small thin parts leaves the view empty, and `main` shows it.
+**State: right, with the correction in `f204751b`.** The new view is far closer to an exact picture than `main`. As first submitted, a body with very many small thin parts left the view empty. Now all 13 difficult bodies of `how_many.py` fit, `too_many.py` draws the rocket with 1,200 patches, and 60 more random bodies of `any_mesh.py` are drawn. Only needles thinner than about a hundred-thousandth of their length lose a good part of it or vanish, as with the tried patch.
 
 ## What is better
 
