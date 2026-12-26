@@ -116,8 +116,11 @@ def display_values(dataset, values, *, phase, scale, frequency, preserve_zeros=F
     return dataset.linear_to_default_db(np.where((values > 0.) | (preserve_zeros & (values == 0.)), values, np.nan), frequency_value=frequency, eps=0.)
 
 
-def iter_series(name, dataset, reference, selection, *, sweep_axis, config=None, phase=False, scale="dbsm", preserve_zeros=False, cancel=None):
-    """Yield x, y, informative label and semantic identity for each cut."""
+def iter_series(name, dataset, reference, selection, *, sweep_axis, config=None, phase=False, scale="dbsm", preserve_zeros=False, azimuths=None, cancel=None):
+    """Yield x, y, informative label and semantic identity for each cut.
+
+    ``azimuths`` holds the values selected on the reference; labels use its numbers.
+    """
     config = options(config)
     az_idx, el_idx, fr_idx, pol_idx = selection
     pol_idx = int(np.asarray(pol_idx).ravel()[0])
@@ -127,7 +130,7 @@ def iter_series(name, dataset, reference, selection, *, sweep_axis, config=None,
     native_sweep = np.asarray(getattr(dataset, "frequencies" if sweep_axis == "frequency" else "elevations"))[sweep_idx]
     x = common.values_for_display(reference, dataset, sweep_axis, native_sweep)
     az_native = np.asarray(dataset.azimuths)[az_idx]
-    az_display = common.values_for_display(reference, dataset, "azimuth", az_native)
+    az_display = common.selected_axis_values(reference, dataset, "azimuth", az_idx, azimuths)
     az_name, az_unit = common.angular_axis_name(reference, "azimuth"), common.axis_unit(reference, "azimuth")
     individual = config["mode"] == "individual"
     period = azimuth_period(dataset)

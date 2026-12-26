@@ -1607,13 +1607,10 @@ class PlotOpsMixin(PlotMarkersMixin, PlotSliderMixin, DatasetPlotStyleMixin):
         converted, tolerance = plot_common.selection_for_dataset(
             reference, dataset, axis, values
         )
-        axis_values = {
-            "azimuth": dataset.azimuths,
-            "elevation": dataset.elevations,
-            "frequency": dataset.frequencies,
-        }[axis]
         try:
-            return plot_common.unique_axis_selection(axis_values, converted, tolerance)
+            axis_values, rows = plot_common.matching_axis(reference, dataset, axis, values)
+            selected = plot_common.unique_axis_selection(axis_values, converted, tolerance)
+            return None if selected is None else rows[selected]
         except ValueError as exc:
             self._plot_selection_failed = True
             self._note_plot_render(

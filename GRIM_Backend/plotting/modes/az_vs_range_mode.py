@@ -318,7 +318,7 @@ def render(self) -> None:
             skipped.append(name)
             continue
         for axis, attr in (("azimuth", "azimuths"), ("frequency", "frequencies")):
-            values = np.asarray(getattr(dataset, attr)[indices[axis]], dtype=float)
+            values = common.selected_axis_values(reference, dataset, axis, indices[axis], selected[axis])
             order = np.argsort(values)
             if not np.all(np.isfinite(values)) or np.any(np.diff(values[order]) <= 0):
                 self.status.showMessage(f"{name}: {axis} samples must be finite and strictly increasing.")
@@ -347,7 +347,8 @@ def render(self) -> None:
     request = PlotRequest("az_vs_range", reference, tuple(plans),
         scale=self._plot_scale_mode(), options={**window_options,
             "unit_name": unit_name, "unit_scale": unit_scale,
-            "flip_y": flip_y, "skipped": skipped})
+            "flip_y": flip_y, "skipped": skipped},
+        selectors={"azimuth": selected["azimuth"]})
 
     def publish(result):
         _display(self, result)
@@ -393,7 +394,8 @@ def _prepare_panel(request, plan, frequency_plan, index, cancel, batch_bytes):
         # usable-row check below without any real phase history.
         raise ValueError("Range processing requires phase; this dataset stores power only.")
     azimuth, elevation, frequency, polarization = plan.selection
-    az_values = common.values_for_display(request.reference, dataset, "azimuth", dataset.azimuths[azimuth])
+    az_values = common.selected_axis_values(
+        request.reference, dataset, "azimuth", azimuth, request.selectors.get("azimuth"))
     freq_hz = np.asarray(dataset.frequencies[frequency], dtype=float) * _unit_to_hz_scale(
         str(dataset.units.get("frequency", "")))
     target = np.asarray(frequency_plan["target"], dtype=float)

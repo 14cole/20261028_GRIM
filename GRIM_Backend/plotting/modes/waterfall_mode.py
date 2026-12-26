@@ -47,6 +47,8 @@ def render(self) -> None:
         if any(ids is None for ids in indices.values()):
             skipped.append(name)
             continue
+        if remaining == "azimuth":  # one sample at both ends of a full turn is one cut
+            indices[remaining] = np.asarray(list(dict.fromkeys(np.asarray(indices[remaining]).tolist())))
         cells = len(indices[x_axis]) * len(indices[y_axis])
         peak_cells = max(peak_cells, cells * (len(indices[remaining]) if aggregate else 1))
         for pol in pol_values:
@@ -84,10 +86,8 @@ def render(self) -> None:
         try:
             for plan, (name, dataset, indices, pol_ids) in zip(request.plans, plans):
                 check_cancel(cancel)
-                nx = np.asarray(getattr(dataset, AXIS_ATTRIBUTES[x_axis])[indices[x_axis]])
-                ny = np.asarray(getattr(dataset, AXIS_ATTRIBUTES[y_axis])[indices[y_axis]])
-                x = common.values_for_display(reference, dataset, x_axis, nx)
-                y = common.values_for_display(reference, dataset, y_axis, ny)
+                x = common.selected_axis_values(reference, dataset, x_axis, indices[x_axis], selected[x_axis])
+                y = common.selected_axis_values(reference, dataset, y_axis, indices[y_axis], selected[y_axis])
                 x_width = native_sample_width(reference, dataset, x_axis)
                 y_width = native_sample_width(reference, dataset, y_axis)
                 for cut_index in ([None] if aggregate else indices[remaining]):
@@ -103,7 +103,7 @@ def render(self) -> None:
                     remaining_values = getattr(dataset, AXIS_ATTRIBUTES[remaining])[indices[remaining]]
                     unit = common.axis_unit(reference, remaining)
                     label = (f"{'Circular phase mean' if phase else 'Mean linear display quantity'} over {len(remaining_values)} {remaining} samples"
-                             if aggregate else f"{remaining.capitalize()} {common.values_for_display(reference, dataset, remaining, [getattr(dataset, AXIS_ATTRIBUTES[remaining])[cut_index]])[0]:g} {unit}")
+                             if aggregate else f"{remaining.capitalize()} {common.selected_axis_values(reference, dataset, remaining, [cut_index], selected[remaining])[0]:g} {unit}")
                     title = f"{name} | Pol {dataset.polarizations[pol_ids[0]]} | {label} | {display_units[id(dataset)]}"
                     short_label = f"Mean {remaining} (n={len(remaining_values)})" if aggregate else label
                     panels.append(dict(name=title, short_title=f"{name[:20]} | {dataset.polarizations[pol_ids[0]]}\n{short_label} | {display_units[id(dataset)]}",dataset=dataset, **prepared,

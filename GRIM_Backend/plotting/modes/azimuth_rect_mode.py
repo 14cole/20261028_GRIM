@@ -15,11 +15,9 @@ def _indices(self, reference, dataset, azimuths, elevations, frequencies, polari
     return az_indices, elev_indices, freq_indices, pol_indices
 
 
-def _series(self, reference, dataset, name, selection, polarization):
+def _series(self, reference, dataset, name, selection, azimuths):
     az_indices, elev_indices, freq_indices, pol_indices = selection
-    az_values = self._plot_axis_values(
-        reference, dataset, "azimuth", dataset.azimuths[az_indices]
-    )
+    az_values = common.selected_axis_values(reference, dataset, "azimuth", az_indices, azimuths)
     pol_value = dataset.polarizations[pol_indices[0]]
     freq_unit = self._plot_axis_unit(reference, "frequency")
     elev_unit = self._plot_axis_unit(reference, "elevation")
@@ -119,7 +117,7 @@ def render(self) -> None:
         if bands is None and rendered >= common.MAX_LINE_SERIES:
             omitted += candidates
             continue
-        series = _series(self, reference, dataset, name, selection, polarization)
+        series = _series(self, reference, dataset, name, selection, az_values)
         for candidate_index, (x_values, display, label, trace_key) in enumerate(series):
             if not np.any(np.isfinite(display) | ((bands is not None) & np.isneginf(display))):
                 continue
