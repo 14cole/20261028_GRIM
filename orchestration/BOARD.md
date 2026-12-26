@@ -23,7 +23,7 @@ What you will notice:
 - **GRIM no longer ends without a message** when a dialog closes while a file loads. That happened rarely, and the fault was older than the updates ([cause and tests](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/crash_in_background/README.md)).
 - **FREDDY** no longer gives hidden errors when the window goes to a monitor with another scaling ([cause and tests](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/two_monitors/README.md)). I first wrote here that GRIM ends then. That was only so in my simulation.
 
-Last updated 2026-12-26 05:31 UTC.
+Last updated 2026-12-26 05:32 UTC.
 
 ## Submissions
 
@@ -243,7 +243,7 @@ Checked and right: <what, and against what>
 Not checked: <what you left out>
 ```
 
-The orchestrator repeats every finding. What is confirmed goes to the session that owns the tab, and its correction comes as a submission. What can't be confirmed goes back to the reviewer.
+Tell the orchestrator when the report is posted, in the same way as after a submission. The orchestrator repeats every finding. What is confirmed goes to the session that owns the tab, and its correction comes as a submission. What can't be confirmed goes back to the reviewer.
 
 Ideas for speed come in a second comment, after the report on accuracy, with the times measured before and after, and whether the results stay the same.
 

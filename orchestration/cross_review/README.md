@@ -36,6 +36,14 @@ export QT_QPA_PLATFORM=offscreen OPENBLAS_NUM_THREADS=1
 ../venv/bin/python ../board/orchestration/checks/run.py . ../results --jobs 4
 ```
 
+- If your session already has the repository, these lines take the place of the first three. Leave out `--unshallow` if git says that the copy is complete.
+
+  ```text
+  git fetch --unshallow
+  git fetch origin main +claude/pensive-thompson-qgtjro:refs/remotes/origin/claude/pensive-thompson-qgtjro
+  git worktree add ../board origin/claude/pensive-thompson-qgtjro
+  ```
+
 - The last line runs every test, in about 20 minutes on four processors. `--only=test_po_solver,test_assembly_mesh` runs single files.
 - `QT_QPA_PLATFORM=offscreen` lets the window run without a screen. `orchestration/reviews/UPD-024_to_028/window.py` opens GRIM for a script.
 - On Windows use `..\venv\Scripts\python`, and leave out the line with `export`.
@@ -43,6 +51,6 @@ export QT_QPA_PLATFORM=offscreen OPENBLAS_NUM_THREADS=1
 
 ## Report
 
-Post one comment on [issue 81](https://github.com/14cole/20261028_GRIM/issues/81) in the form that stands there under "How to review". Later findings go into further comments. The repository is public, so leave out measured data, file names from work and personal paths.
+Post one comment on [issue 81](https://github.com/14cole/20261028_GRIM/issues/81) in the form that stands there under "How to review". Then tell the orchestrator, in the way that "How to submit" describes there. Later findings go into further comments. The repository is public, so leave out measured data, file names from work and personal paths.
 
 I repeat every finding. What I can confirm goes to the session that owns the tab, and I check its correction before it is merged. What I can't confirm comes back to you with my steps.

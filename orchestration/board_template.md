@@ -67,7 +67,7 @@ Checked and right: <what, and against what>
 Not checked: <what you left out>
 ```
 
-The orchestrator repeats every finding. What is confirmed goes to the session that owns the tab, and its correction comes as a submission. What can't be confirmed goes back to the reviewer.
+Tell the orchestrator when the report is posted, in the same way as after a submission. The orchestrator repeats every finding. What is confirmed goes to the session that owns the tab, and its correction comes as a submission. What can't be confirmed goes back to the reviewer.
 
 Ideas for speed come in a second comment, after the report on accuracy, with the times measured before and after, and whether the results stay the same.
 
