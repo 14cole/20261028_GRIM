@@ -27,7 +27,7 @@ _END_SLACK = 0.05
 _SAMPLES = 24
 
 
-def _all_round():
+def _all_around():
     """26 looks spread over the sphere."""
     grid = np.array([(x, y, z) for x in (-1, 0, 1) for y in (-1, 0, 1)
                      for z in (-1, 0, 1) if (x, y, z) != (0, 0, 0)], float)
@@ -139,7 +139,7 @@ class WingInMesh:
         span line, from which the looks are traced, or most of the section meets the mesh all
         around; hidden without being the wing's own is deep inside the body.
         """
-        looks = _all_round()
+        looks = _all_around()
         turns = np.radians(np.arange(16) * 22.5 + 5.0)
         count = max(3, int(math.ceil(_SAMPLES / len(self._length))))
         share = (np.arange(count) + 0.5) / count

@@ -2122,7 +2122,7 @@ class PanelGuidance(BuildFiles):
         self.assertEqual((title(), page.table.isHidden()), ("Interference", True))
         self.assertIn("Build the vehicle", page.message.text())
 
-    def test_the_chosen_angle_goes_the_short_way_round(self):
+    def test_the_chosen_angle_goes_the_short_way_around(self):
         panel, results, page = self.panel, self.results, self.workspace.interference_page
         inspector = self.workspace.interference_inspector
         self.pick(panel.surface_picker, self.dir / "box.stl")
