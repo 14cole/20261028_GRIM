@@ -4765,6 +4765,7 @@ class DatasetOpsMixin:
             self.status.showMessage("Round: no axes selected.")
             return
         decimals = params["decimals"]
+        places = "1 decimal" if decimals == 1 else f"{decimals} decimals"
         axes_label = ",".join(
             ax[:2] for ax, key in (("Az", "azimuths"), ("El", "elevations"), ("Fq", "frequencies"))
             if params[key]
@@ -4783,8 +4784,8 @@ class DatasetOpsMixin:
         def publish(results, skipped) -> None:
             recorder = getattr(self, "python_recorder", None)
             for source_index, name, rounded in results:
-                history = f"Round {axes_label} to {decimals} dp: {name}"
-                output_name = f"{name} [Round {decimals}dp]"
+                history = f"Round {axes_label} to {places}: {name}"
+                output_name = f"{name} [Round {places}]"
                 output_id = self._add_dataset_row(
                     rounded, output_name, history, file_name=""
                 )

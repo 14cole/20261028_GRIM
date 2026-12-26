@@ -247,7 +247,7 @@ class Statistics(unittest.TestCase):
         self.assertIn("72/72", label)
         self.assertEqual(operation_notes(dataset(TURN, LOBE).statistics_dataset("mean", axes=("azimuth",))), [])
 
-    def test_peak_shift_is_the_short_way_round(self):
+    def test_peak_shift_is_the_short_way_around(self):
         azimuth = np.arange(-180.0, 181.0)
         def lobe(center):
             return 1e-3 + np.exp(-(rule.separation(azimuth, center) / 2.0) ** 2)
