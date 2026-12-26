@@ -1144,9 +1144,10 @@ class PoSolver(BuildFiles):
         a, b, c, d = skin[:-1, :-1], skin[1:, :-1], skin[1:, 1:], skin[:-1, 1:]
         mesh = np.concatenate([np.stack(corners, axis=2).reshape(-1, 3, 3) for corners in ((a, b, c), (a, c, d))])
         block = (mesh[:, :, 1].mean(axis=1) > 0.0).astype(int)
-        shown, shown_block = po.for_the_view(mesh, block, 3000)
-        self.assertTrue(1000 < len(shown) < 4500, len(shown))
-        self.assertEqual(set(shown_block.tolist()), {0, 1})
+        shown = np.concatenate([part for part, _closed in po.for_the_view(mesh, block, 2, 3000)])
+        self.assertTrue(1000 < len(shown) < 3300, len(shown))
+        self.assertEqual([part[:, :, 1].mean() > 0.0 for part, _closed in po.for_the_view(mesh, block, 2, 3000)],
+                         [False, True])
         area = lambda triangles: 0.5 * np.linalg.norm(np.cross(
             triangles[:, 1] - triangles[:, 0], triangles[:, 2] - triangles[:, 0]), axis=1).sum()
         self.assertAlmostEqual(area(shown) / area(mesh), 1.0, delta=0.05)
@@ -1155,14 +1156,103 @@ class PoSolver(BuildFiles):
         edges = np.sort(corners[:, [[0, 1], [1, 2], [2, 0]]].reshape(-1, 2), axis=1)
         count = np.unique(edges, axis=0, return_counts=True)[1]
         self.assertGreater(np.mean(count == 2), 0.95)
-        few = po.for_the_view(mesh[:4000], block[:4000])[0]
-        np.testing.assert_array_equal(few, mesh[:4000])
-        # The view sorts triangles by the depth of their middle, so long ones are split for it.
+        few, closed = po.for_the_view(mesh[:4000], np.zeros(4000, int), 1)[0]
+        np.testing.assert_allclose(sorted(few.tolist()), sorted(mesh[:4000].tolist()))
+        self.assertFalse(closed.any())
+        # The view sorts triangles by their depth, so long ones are split for it.
         plate = box((1.0, 3.0, 0.1))
-        split, part = po.for_the_view(plate, np.arange(12))
+        parts = po.for_the_view(plate, np.arange(12), 12)
+        split = np.concatenate([triangles for triangles, _closed in parts])
         self.assertLess(np.linalg.norm(split - split[:, [1, 2, 0]], axis=2).max(), 0.2)
         self.assertAlmostEqual(area(split), area(plate), places=9)
-        self.assertAlmostEqual(area(split[part == 3]), area(plate[3:4]), places=9)
+        self.assertAlmostEqual(area(parts[3][0]), area(plate[3:4]), places=9)
+
+    def plate(self, halvings):
+        """A closed thin plate, both sides cut like a cake about other middles; the blocks top and rest."""
+        corners, along = np.array([[-0.5, -0.5], [0.5, -0.5], [0.5, 0.5], [-0.5, 0.5]]), np.arange(6)[:, None] / 6.0
+        rim = np.concatenate([a + along * (b - a) for a, b in zip(corners, np.roll(corners, -1, axis=0))])
+        low, high = (np.column_stack([rim, np.full(len(rim), z)]) for z in (-0.01, 0.01))
+        (low, low_next), (high, high_next) = ((each, np.roll(each, -1, axis=0)) for each in (low, high))
+        mesh = np.concatenate([np.stack(part, axis=1) for part in (
+            (0.0 * high + [0.2, 0.3, 0.01], high, high_next), (0.0 * low + [-0.3, -0.1, -0.01], low_next, low),
+            (low, low_next, high_next), (low, high_next, high))])
+        top = np.arange(len(mesh)) < len(rim)
+        for _ in range(halvings):
+            a, b, c = np.moveaxis(mesh, 1, 0)
+            mesh = np.concatenate([np.stack(part, axis=1) for part in (
+                (a, (a + b) / 2, (c + a) / 2), ((a + b) / 2, b, (b + c) / 2),
+                ((c + a) / 2, (b + c) / 2, c), ((a + b) / 2, (b + c) / 2, (c + a) / 2))])
+            top = np.tile(top, 4)
+        return mesh, (~top).astype(int)
+
+    def test_a_large_thin_part_keeps_both_sides(self):
+        mesh, block = self.plate(4)
+        area = lambda mesh: 0.5 * np.linalg.norm(np.cross(
+            mesh[:, 1] - mesh[:, 0], mesh[:, 2] - mesh[:, 0]), axis=1).sum()
+        turned = mesh.copy()                        # a piece that is drawn from its inside
+        turned[:] = turned[:, ::-1]
+        for drawn in (mesh, turned):
+            (top, closed), (rest, _closed) = po.for_the_view(drawn, block, 2, 2000)
+            self.assertLess(len(top) + len(rest), 2300)
+            self.assertAlmostEqual(area(top), 1.0, delta=0.05)
+            self.assertAlmostEqual(area(rest), 1.0, delta=0.1)
+            self.assertGreater(closed.mean(), 0.95)
+            up = np.cross(top[:, 1] - top[:, 0], top[:, 2] - top[:, 0])[:, 2]
+            self.assertGreater(np.mean(up > 0.0), 0.95)
+
+    def test_the_far_side_of_a_thin_part_does_not_show_through(self):
+        """Also while the view turns, when a mesh of many triangles was drawn with holes, in one color."""
+        from matplotlib.backend_bases import MouseEvent
+        from matplotlib.path import Path as Outline
+
+        page, canvas = self.page, self.page.canvas
+        mesh, block = self.plate(3)
+        self.assertGreater(len(mesh), 4000)
+        nodes, corner = np.unique(np.round(mesh.reshape(-1, 3), 9), axis=0, return_inverse=True)
+        corner = corner.reshape(-1, 3)
+        write_exodus(self.dir / "plate.exo", nodes, [
+            (number + 1, "TRI3", corner[block == number]) for number in range(2)], ["top", "rest"])
+        self.enter("plate.exo")
+        (self.dir / "ram.csv").write_text(RAM)
+        self.coat(self.dir / "ram.csv", "top")
+        canvas.axes.view_init(35.0, -50.0)
+
+        def colors():
+            """The range of the colors within the top as it is seen, and their middle."""
+            picture = np.asarray(canvas.buffer_rgba())[::-1, :, :3].astype(int)
+            edge = on_screen(canvas.axes, np.array(
+                [[-0.45, -0.45, 0.01], [0.45, -0.45, 0.01], [0.45, 0.45, 0.01], [-0.45, 0.45, 0.01]]))[:, :2]
+            y, x = np.mgrid[:picture.shape[0], :picture.shape[1]]
+            seen = picture[Outline(edge).contains_points(np.column_stack([x.ravel(), y.ravel()])).reshape(x.shape)]
+            self.assertGreater(len(seen), 1000)
+            return np.ptp(seen, axis=0).max(), np.median(seen, axis=0)
+
+        canvas.draw()
+        spread, coated = colors()
+        self.assertLess(spread, 12)
+        self.assertGreater(np.ptp(coated), 30)      # not the gray of metal
+
+        def mouse(kind, moved):
+            x, y = 0.5 * canvas.figure.bbox.size
+            held = {"buttons": [1]} if kind.startswith("motion") else {}
+            canvas.callbacks.process(kind, MouseEvent(kind, canvas, x + moved, y, 1, **held))
+
+        mouse("button_press_event", 0)
+        for moved in (20, 25):
+            mouse("motion_notify_event", moved)
+        canvas.draw()
+        spread, turning = colors()
+        self.assertLess(spread, 12)
+        np.testing.assert_allclose(turning, coated, atol=2)
+        self.assertFalse(canvas._lod_artist.get_visible())
+        mouse("button_release_event", 25)
+        self.assertTrue(canvas._artists["body"].smooth)
+        # Without the top one looks at the inside of the other side.
+        page.materials._eyes["top"].click()
+        canvas.draw()
+        spread, inside = colors()
+        self.assertLess(np.ptp(inside), 30)
+        self.assertGreater(np.abs(inside - np.asarray(canvas.buffer_rgba())[2, 2, :3]).max(), 40)
 
     def corner(self):
         """A fin that stands on a plate: rays from the side above bounce off both."""
