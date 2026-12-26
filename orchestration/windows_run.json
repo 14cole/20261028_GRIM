@@ -2,32 +2,41 @@
  "suite": {
   "include": [
    {
-    "version": "UPD-101",
+    "version": "UPD-101+UPD-100",
     "part": "tests"
    },
    {
-    "version": "UPD-101",
+    "version": "UPD-101+UPD-100",
     "part": "probes"
    }
   ]
  },
  "ghost": {
-  "version": []
+  "version": [
+   "UPD-101+UPD-100"
+  ]
  },
  "random": {
   "version": [
-   "UPD-101"
+   "UPD-101+UPD-100"
   ],
   "seed": [
-   4201,
-   4202
+   4301,
+   4302
   ]
  },
  "scripts": [
   {
-   "version": "UPD-101",
-   "script": "UPD-097/explorer_drop.py",
-   "on": "windows-2025"
+   "version": "UPD-101+UPD-100",
+   "script": "UPD-096/on_windows.py"
+  },
+  {
+   "version": "UPD-101+UPD-100",
+   "script": "UPD-097/on_windows.py"
+  },
+  {
+   "version": "UPD-101+UPD-100",
+   "script": "UPD-099/on_windows.py"
   }
  ]
 }
