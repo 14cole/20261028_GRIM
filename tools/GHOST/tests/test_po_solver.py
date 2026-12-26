@@ -270,6 +270,58 @@ class PoSolver(BuildFiles):
         around = seen(center + radius * scene.direction(np.arange(0.0, 360.0, 5.0)))
         self.assertTrue(np.all((around > 0.0) & (around < canvas.figure.bbox.size)))
 
+    def dots(self):
+        """Where the dots of the looks are drawn: those behind the body, and those in front of it."""
+        self.page.canvas.draw()
+        return [part.get_offsets() for part in self.page.canvas._parts if isinstance(part, scene._Looks)]
+
+    def test_a_dot_shows_each_look_that_is_entered(self):
+        page, canvas = self.page, self.page.canvas
+        page.resize(1200, 800)
+        enter_samples(page.axes["azimuths_deg"], "0:360:15")
+        self.assertEqual(self.dots(), [])                       # no body, nothing to look at
+        self.enter(azimuths="0:360:15", elevations="0:30:10")
+        center, _radius, far = canvas._ring
+        seen = lambda azimuths, elevations: on_screen(canvas.axes, (center + far * np.concatenate(
+            [scene.direction(np.array(azimuths, float), elevation) for elevation in elevations])))
+        for azimuths, elevations in ((range(0, 360, 15), (0, 10, 20, 30)), ((20, 50, 110), (-40,)),
+                                     ((135,), (0, 90))):
+            with self.subTest(azimuths):
+                for key, values in (("azimuths_deg", azimuths), ("elevations_deg", elevations)):
+                    enter_samples(page.axes[key], ", ".join(map(str, values)))
+                behind, front = self.dots()
+                places = seen(azimuths, elevations)
+                near = places[:, 2] < on_screen(canvas.axes, center)[0, 2]
+                for found, wanted in ((behind, places[~near]), (front, places[near])):
+                    order = lambda points: points[np.lexsort(np.round(points, 3).T)]
+                    np.testing.assert_allclose(order(np.asarray(found)), order(wanted[:, :2]), atol=1e-6)
+                # All of them are in view, with the body and the ring.
+                self.assertTrue(np.all((places[:, :2] > 0.0) & (places[:, :2] < canvas.figure.bbox.size)))
+        # Those behind the body are drawn under it, and the others over it.
+        orders = [part.get_zorder() for part in canvas._parts if isinstance(part, scene._Looks)]
+        self.assertTrue(orders[0] < canvas._skin.get_zorder() < orders[1])
+        # Of more looks than can be told apart, some are drawn, and the ends are among them.
+        enter_samples(page.axes["azimuths_deg"], "10:80:0.01")
+        enter_samples(page.axes["elevations_deg"], "0")
+        drawn = np.concatenate(self.dots())
+        self.assertTrue(50 < len(drawn) < 3500)
+        for end in seen((10, 80), (0,))[:, :2]:
+            self.assertLess(np.linalg.norm(drawn - end, axis=1).min(), 1e-6)
+        # While the entries cannot be read there are none, and none beside the rays of one look.
+        enter_samples(page.axes["azimuths_deg"], "nose")
+        self.assertEqual(self.dots(), [])
+        enter_samples(page.axes["azimuths_deg"], "0:360:30")
+        self.assertEqual(sum(map(len, self.dots())), 12)
+        page.bounce_row.wanted.click()
+        self.assertEqual(self.dots(), [])
+        page.bounce_row.wanted.click()
+        self.assertEqual(sum(map(len, self.dots())), 12)
+        # A view that was zoomed stays so.
+        canvas._set_limits(0.5 * canvas._limits())
+        zoomed = canvas._limits()
+        enter_samples(page.axes["elevations_deg"], "0, 60")
+        np.testing.assert_allclose(canvas._limits(), zoomed)
+
     def answer(self, button):
         return mock.patch.object(po.QMessageBox, "question", return_value=button)
 
@@ -572,42 +624,16 @@ class PoSolver(BuildFiles):
                                             f"saved as {self.dir / 'taken_2.grim'}.")
         self.assertEqual(page.result, str(self.dir / "taken_2.grim"))
 
-    def test_advises_the_angle_step_and_tells_the_time(self):
+    def test_tells_the_time(self):
         page = self.page
-        azimuths, button = page.axes["azimuths_deg"], page.use_step
-        self.assertEqual((page.advice.text(), button.isVisible(), page.run_time.text()), ("", False, ""))
+        self.assertEqual(page.run_time.text(), "")
         self.enter(frequencies="1, 20", azimuths="0:360:1")
         self.assertEqual(page._survey.problem, "")
         self.assertRegex(page.run_time.text(), r"Takes .* for 360 looks\.")
-        # The box is 1.08 m from corner to corner, so its lobes are 0.4 degrees wide.
-        self.assertEqual(page.advice.text(), "At 20 GHz this body, 1.08 m across, has peaks as narrow as "
-                                             "0.4\u00b0. Steps of 1\u00b0 can miss them.")
-        self.assertEqual(button.text(), "Set step to 0.3\u00b0")
-        for before in ("0:360:1", "0:359:1", "-180:179:1", "-45:45:1", "10:50:0.5"):
-            with self.subTest(before):
-                enter_samples(azimuths, before)
-                self.assertTrue(button.isVisible())
-                button.click()
-                start, stop, _step = before.split(":")
-                self.assertEqual([field.text() for field in azimuths.fields.values()], [start, stop, "0.3"])
-                self.assertFalse(button.isVisible())
-                self.assertFalse(page.advice.isVisible())
-                self.assertIn("has peaks as narrow as 0.4\u00b0. Steps of 0.3\u00b0 follow them.", azimuths.toolTip())
-        # The button also fills a step that is missing. Finer steps than needed stay, and a list
-        # has no step to set.
-        azimuths.fields["Step"].setText("")
-        self.assertTrue(button.isVisible())
-        for text in ("0, 90, 180", "0:10:0.1", ", ".join(map(str, range(40))), "nose"):
-            with self.subTest(text):
-                enter_samples(azimuths, text)
-                self.assertFalse(button.isVisible())
-        enter_samples(azimuths, "0, 90, 180")       # a few single looks
-        self.assertFalse(page.advice.isVisible())
-        enter_samples(azimuths, "0:360:0.35")
-        self.assertIn("Steps of 0.3\u00b0 follow them.", page.advice.text())
-        page.units.setCurrentIndex(page.units.findData("inches"))
-        self.assertFalse(page.advice.isVisible())
-        self.assertIn("1.08 in across, has peaks as narrow as 16\u00b0", azimuths.toolTip())
+        enter_samples(page.axes["azimuths_deg"], "nose")
+        self.assertEqual(page.run_time.text(), "")
+        enter_samples(page.axes["azimuths_deg"], "0")
+        self.assertRegex(page.run_time.text(), r"Takes .* for 1 look\.")
         # Looking at the entries must not slow down the looks whose time is told.
         with mock.patch.object(po, "load_ghost_module") as loaded:
             for _ in range(3):
@@ -617,7 +643,7 @@ class PoSolver(BuildFiles):
         (self.dir / "text.stl").write_text("no mesh")
         self.choose(page.mesh, self.dir / "text.stl")
         self.assertIn("The mesh cannot be used. ", page.mesh_hint.text())
-        self.assertEqual((button.isVisible(), page.run_time.text()), (False, ""))
+        self.assertEqual(page.run_time.text(), "")
         self.refused("text.stl")
 
     def test_enters_a_list_or_a_range(self):
@@ -1433,6 +1459,11 @@ class PoSolver(BuildFiles):
             page.solve_button.click()
             names = ["box_po", "box_po_ram", "box_po_other", "long_po_other", "last"]
             self.assertEqual(self.states(), list(zip(names, ["Running"] + 4 * ["Waiting"])))
+            # The list says how much is done, however long it takes. How long is told at the pointer.
+            page._running.started -= 60.0
+            page._progressed(25, "Solving")
+            self.assertEqual([runs.table.item(row, 3).text() for row in range(5)], ["25%"] + 4 * ["Waiting"])
+            self.assertIn("3 minutes left", runs.table.item(0, 3).toolTip())
             self.assertEqual([runs.table.item(row, 2).text() for row in range(5)],
                              ["Metal", "ram", "other", "other", "Metal"])
             self.assertIn("last is solved later. 4 runs waiting.", said)
@@ -1524,6 +1555,9 @@ class PoSolver(BuildFiles):
         enter_samples(page.axes["azimuths_deg"], "0:360:45")
         self.solve()
         bare, coated = runs.runs
+        # The one that was solved last is plotted alone. A tick brings back the one before.
+        self.assertEqual((runs.plotted(), {run for run, *_ in plot.curves()[0]}), ([coated], {coated}))
+        runs.table.item(0, 0).setCheckState(Qt.CheckState.Checked)
         # The list is drawn anew at each tick, and loading a module of the solver takes a moment.
         with mock.patch("GRIM_Backend.po.runs.load_ghost_module") as loaded:
             for run in runs.runs:
@@ -1550,16 +1584,23 @@ class PoSolver(BuildFiles):
         self.assertEqual(plot.cut()["samples"]["polarizations"], ["VV", "HH"])
         self.assertEqual([text.get_text() for text in plot.figure.legends[0].get_texts()],
                          ["box_po", "box_po_ram", "VV", "HH"])
-        # A run that lacks what is chosen is left out, and that is said.
+        # A new run is shown where it was solved, whatever was chosen for the ones before.
         plot.at["frequencies"][1].setCurrentIndex(1)
         enter_samples(page.axes["frequencies_ghz"], "3")
         self.solve()
-        self.assertEqual((plot.at["frequencies"][1].currentText(), len(plot.curves()[0])), ("4 GHz", 4))
+        shown = lambda: (plot.at["frequencies"][1].currentText(), len(plot.curves()[0]))
+        self.assertEqual((runs.plotted(), shown()), (runs.runs[2:], ("3 GHz", 2)))
+        for row in (0, 1):
+            runs.table.item(row, 0).setCheckState(Qt.CheckState.Checked)
+        self.assertEqual((shown(), plot.readout.text()), (("3 GHz", 6), ""))
+        # A run that lacks what is chosen then is left out, and that is said.
+        plot.at["frequencies"][1].setCurrentIndex(1)
+        self.assertEqual(shown(), ("4 GHz", 4))
         self.assertEqual(plot.readout.text(), "box_po_ram_2: not solved at this cut")
-        shown = []
-        page.show_in_plotting.connect(shown.append)
+        handed = []
+        page.show_in_plotting.connect(handed.append)
         page.plotting_button.click()
-        self.assertEqual(shown[0]["files"], [run.path for run in runs.runs])
+        self.assertEqual(handed[0]["files"], [run.path for run in runs.runs])
         # Without its tick a run leaves the plot, and the others keep their colors.
         runs.table.item(0, 0).setCheckState(Qt.CheckState.Unchecked)
         self.assertEqual(colors(), 2 * [RUN_COLORS[True][1]])
@@ -1608,6 +1649,27 @@ class PoSolver(BuildFiles):
         self.assertEqual(len(runs.plotted()), 4)
         runs.remove_button.click()
         self.assertTrue(Path(coated.path).exists())
+
+    def test_a_finished_run_takes_the_place_of_the_one_before_in_the_plot(self):
+        """Once the one before stayed, as the plot kept its elevation."""
+        runs, plot = self.page.runs, self.page.plot
+        for number, (azimuths, elevations) in enumerate((("0:360:30", "0"), ("0:360:30", "15"), ("90", "0:40:10"))):
+            self.enter(azimuths=azimuths, elevations=elevations)
+            self.solve()
+            run = runs.runs[number]
+            found, missing = plot.curves()
+            self.assertEqual((runs.plotted(), [each[0] for each in found], missing), ([run], [run, run], []))
+            along = "elevations" if number == 2 else "azimuths"
+            for _run, name, samples, levels in found:
+                np.testing.assert_array_equal(samples, run.samples[along])
+                np.testing.assert_array_equal(levels, run.levels[name].ravel())
+        # One that is ticked by hand joins it, at the nearest elevation that was solved.
+        level, tilted, _side = runs.runs
+        runs.tick(level, alone=True)
+        runs.table.item(1, 0).setCheckState(Qt.CheckState.Checked)
+        self.assertEqual((plot.at["elevations"][1].currentText(), plot.readout.text()),
+                         ("15\u00b0", "box_po: not solved at this cut"))
+        self.assertEqual([each[0] for each in plot.curves()[0]], [tilted])
 
     def test_opens_an_earlier_result(self):
         page, coating = self.page, self.dir / "ram.csv"

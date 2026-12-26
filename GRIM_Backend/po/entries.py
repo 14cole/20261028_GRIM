@@ -165,9 +165,6 @@ class SamplesEntry(QWidget):
             field.setText(f"{value:.12g}")
         self.mode.setCurrentIndex(1)
 
-    def set_step(self, step):
-        self.fields["Step"].setText(f"{step:.12g}")
-
     def entered(self):
         """What is entered, also while it cannot be read: list or range, the list, the range."""
         return [self.mode.currentIndex(), self.list.text(), *(field.text() for field in self.fields.values())]

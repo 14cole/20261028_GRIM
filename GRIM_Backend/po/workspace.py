@@ -63,7 +63,7 @@ class MeshSurvey(Survey):
     _turn = threading.Lock()
     blocks = None                           # {name: share of the skin} once it is read
     shown = ()                              # (triangles, closed) of each block for the view
-    size = width = None                     # in units of the mesh
+    size = None                             # in units of the mesh
     count = open_parts = 0
     good_to_ghz = math.inf                  # were the units meters
     speeds = {}                             # (coated, one bounce only): estimate_advice.Speed
@@ -80,8 +80,7 @@ class MeshSurvey(Survey):
         area = np.linalg.norm(np.cross(
             triangles[:, 1] - triangles[:, 0], triangles[:, 2] - triangles[:, 0]), axis=1)
         share = np.bincount(block, weights=area, minlength=len(names)) / max(area.sum(), 1e-300)
-        self.size = np.ptp(triangles.reshape(-1, 3), axis=0)
-        self.width, self.count = advice.horizontal_width(triangles), len(triangles)
+        self.size, self.count = np.ptp(triangles.reshape(-1, 3), axis=0), len(triangles)
         self.shown = for_the_view(triangles, block, len(names))
         self.blocks = dict(zip(names, share.tolist()))
         self._shape = advice.shape_of(triangles, cancel_check=self._stop.is_set)
@@ -252,16 +251,6 @@ class PoSolverWorkspace(QWidget):
         for key, _axis, name, label, samples, turn in AXES:
             entry = self.axes[key] = SamplesEntry(name, samples, turn, self)
             looks.addRow(label, entry)
-            if key == "azimuths_deg":
-                self.advice = self._hint("")
-                self.use_step = QPushButton(self)
-                self.use_step.setToolTip("Enters this step. Start and stop stay as they are.")
-                self.use_step.clicked.connect(
-                    lambda: self.axes["azimuths_deg"].set_step(float(self.use_step.property("step"))))
-                row = QHBoxLayout()
-                row.addWidget(self.advice, 1)
-                row.addWidget(self.use_step, 0, Qt.AlignmentFlag.AlignTop)
-                looks.addRow(row)
 
         self.output = ResultName(self)
         self.output.taken = lambda: [run.path for run in self.runs.runs if run.is_open()]
@@ -460,7 +449,7 @@ class PoSolverWorkspace(QWidget):
             return ()
 
     def _advise(self):
-        """Say what the mesh is, which azimuth steps it needs, and how long the run takes."""
+        """Say what the mesh is and how long the run takes, and show the mesh and the looks."""
         survey = self._survey
         if survey is not None and self._thread is None:
             survey.resume()
@@ -510,44 +499,18 @@ class PoSolverWorkspace(QWidget):
                        or self.flip_normals.isChecked())
 
     def _tell_the_looks(self):
-        survey, rules = self._survey, self._rules
-        said, tip, step, coarse, takes = "", "", 0.0, False, ""
-        frequencies, azimuths = self._entered("frequencies_ghz"), self._entered("azimuths_deg")
-        elevations = self._entered("elevations_deg")
-        if survey is not None and survey.width and frequencies and frequencies[0] > 0.0:
-            units = self.units.currentData()
-            lobe = rules.azimuth_lobe_deg(
-                survey.width * UNIT_SCALE_M[units], frequencies, elevations or (0.0,))
-            if lobe < 90.0:
-                step, entered = rules.advised_step_deg(lobe), rules.sweep_step_deg(azimuths)
-                coarse = rules.is_too_coarse(entered, lobe)
-                peaks = (f"At {frequencies[-1]:g} GHz this body, {survey.width:,.3g} "
-                         f"{UNIT_ABBREVIATIONS[units]} across, has peaks as narrow as {lobe:.2g}\u00b0. ")
-                tip = peaks + f"Steps of {step:g}\u00b0 follow them."
-                fine = entered <= step * (1.0 + 1e-9)       # a few single looks need no step
-                if coarse:
-                    said = peaks + f"Steps of {entered:.3g}\u00b0 can miss them."
-                elif not fine:
-                    said = tip
-                if not self.axes["azimuths_deg"].is_range() or azimuths and fine:
-                    step = 0.0          # nothing to enter
+        survey, takes = self._survey, ""
+        frequencies, azimuths, elevations = map(self._entered, self.axes)
         speed = survey is not None and survey.speeds.get(
             (any(self.materials.materials().values()), self.advanced.bounces() == 1))
         if speed and frequencies and azimuths and elevations:
             looks = len(azimuths) * len(elevations)
             seconds = speed.seconds(looks, len(frequencies))
-            words = rules.in_words(seconds)
+            words = self._rules.in_words(seconds)
             takes = (f"Takes {'about ' if words[0].isdigit() else ''}{words} for {looks:,} "
                      f"look{'s' if looks > 1 else ''}.")
         elif survey is not None and survey.running():
             takes = "Looking at the mesh\u2026"
-        self.axes["azimuths_deg"].setToolTip(tip)
-        self.advice.setText(said)
-        self.advice.setVisible(bool(said))
-        self.advice.setStyleSheet(_WARNING if coarse else "")
-        self.use_step.setText(f"Set step to {step:g}\u00b0")
-        self.use_step.setProperty("step", step)
-        self.use_step.setVisible(bool(step))
         self.run_time.setText(takes)
 
     def _has_blocks(self):
@@ -697,6 +660,8 @@ class PoSolverWorkspace(QWidget):
             self._ray_survey = None
         row.setVisible(known)
         self._draw_shape()
+        self.canvas.show_looks(*(() if row.wanted.isChecked() else self._entered(key)      # rays of one look
+                                 for key in ("azimuths_deg", "elevations_deg")))
         if not wanted:
             return
         if self._ray_survey is None:
@@ -1018,7 +983,7 @@ class PoSolverWorkspace(QWidget):
             self._end(run, f"The body was solved and saved. {exc}")
             return
         self._replace_others(run)
-        self.runs.tick(run)
+        self.runs.tick(run, alone=True)
         self._tell_the_run()
         count, waiting = len(result["warnings"]), sum(each.state == WAITING for each in self.runs.runs)
         self.status_changed.emit(
