@@ -19,7 +19,7 @@ try:
 except ImportError:  # the scalar solver in compute.py runs without NumPy
     np = None
 
-SPHERE, FLAKE, FIBER = 'sphere', 'flake', 'fibre'
+SPHERE, FLAKE, FIBER = 'sphere', 'flake', 'fiber'
 RANDOM, IN_PLANE = 'random', 'in-plane'
 MAX_ASPECT = 10_000.0
 TRACE_LOSS = 1e-9  # relative loss that stands for the limit of zero loss
@@ -104,6 +104,8 @@ def component_shape(component) -> ParticleShape:
     kind = str(component.get('shape', SPHERE)).strip().lower() or SPHERE
     if kind == SPHERE:
         return SPHERES
+    if kind == 'fibre':  # the spelling in recipes saved earlier
+        kind = FIBER
     return ParticleShape(kind, float(component.get('aspect', 1.0)),
                          str(component.get('orientation', RANDOM)).strip().lower())
 

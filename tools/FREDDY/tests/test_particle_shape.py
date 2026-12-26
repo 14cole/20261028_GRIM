@@ -214,6 +214,8 @@ class Recipes(unittest.TestCase):
         self.assertEqual(shape_fields(SPHERES), {})
         for shape in (ParticleShape(FLAKE, 12.5), ParticleShape(FIBER, 200, IN_PLANE)):
             self.assertEqual(component_shape(shape_fields(shape)), shape)
+        earlier = dict(shape='fibre', aspect=200, orientation=IN_PLANE)
+        self.assertEqual(shape_fields(component_shape(earlier)), {**earlier, 'shape': 'fiber'})
         for bad in (dict(shape='cube'), dict(shape=FLAKE, aspect=0.5), dict(shape=FLAKE, aspect=math.nan),
                     dict(shape=FIBER, aspect=5, orientation='up')):
             with self.assertRaises(ValueError):

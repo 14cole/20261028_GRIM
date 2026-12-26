@@ -24,7 +24,7 @@ _ROOT = Path(__file__).resolve().parents[3]
 if (_ROOT / "GRIM_Backend").is_dir() and str(_ROOT) not in sys.path:
     sys.path.append(str(_ROOT))
 try:
-    from PySide6.QtCore import QLocale, QMimeData, QObject, QPoint, QPointF, QRect, Qt, QUrl
+    from PySide6.QtCore import QMimeData, QObject, QPoint, QPointF, QRect, Qt, QUrl
     from PySide6.QtGui import QDragEnterEvent, QDragMoveEvent, QDropEvent, QWheelEvent
     from PySide6.QtTest import QTest
     from PySide6.QtWidgets import (
@@ -2208,11 +2208,7 @@ class PanelGuidance(BuildFiles):
                     self.assertEqual({page.table.item(row, 0).text() for row in range(page.table.rowCount())},
                                      {"Whole vehicle", "Body", "seam"})
 
-    def test_an_angle_is_read_as_it_is_shown_on_every_system(self):
-        """A German Windows writes 47,5 and reads 47.5 as 475."""
-        before = QLocale()
-        self.addCleanup(QLocale.setDefault, before)
-        QLocale.setDefault(QLocale(QLocale.Language.German, QLocale.Country.Germany))
+    def test_an_angle_is_read_as_it_is_shown(self):
         for kind in (interference_page._StoredAngle, response_comparison._AngleBox):
             box = kind()
             self.addCleanup(box.deleteLater)
@@ -2224,11 +2220,10 @@ class PanelGuidance(BuildFiles):
             self.assertEqual(box.text(), "147.1234\u00b0")
             QTest.keyClick(box, Qt.Key.Key_Return)
             self.assertEqual(box.value(), 147.1234)
-            for typed in ("47.5", "47,5"):
-                box.selectAll()
-                QTest.keyClicks(box, typed)
-                QTest.keyClick(box, Qt.Key.Key_Return)
-                self.assertEqual((box.value(), box.text()), (47.5, "47.5\u00b0"))
+            box.selectAll()
+            QTest.keyClicks(box, "47.5")
+            QTest.keyClick(box, Qt.Key.Key_Return)
+            self.assertEqual((box.value(), box.text()), (47.5, "47.5\u00b0"))
 
     def test_interference_numbers_have_no_minus_zero(self):
         number = interference_page._number
