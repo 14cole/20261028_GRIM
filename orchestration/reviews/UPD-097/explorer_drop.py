@@ -96,7 +96,7 @@ def explorer_window(path):
             return True
         user32.EnumWindows(each, None)
         if found:
-            time.sleep(2.); user32.SetWindowPos(found[0], -1, 0, 0, 600, 1000, 0x40); user32.SetForegroundWindow(found[0]); time.sleep(1.5); return found[0]
+            time.sleep(2.); user32.SetWindowPos(found[0], -1, 0, 0, 905, 1000, 0x40); user32.SetForegroundWindow(found[0]); time.sleep(1.5); return found[0]
         time.sleep(.2)
     raise RuntimeError('no Explorer window')
 
@@ -181,6 +181,8 @@ def work():
             print(f"{'gone ' if len(left) < len(names) else 'there'} {', '.join(names):26} {'with Shift' if shift else 'no key    '} on {told:34} still in the folder: {len(left)} of {len(names)}"
                   f" | in the recycle bin: {in_the_bin() - before} more | {state()}", flush=True)
             result.append((names, len(left)))
+            if state() == 'did not arrive':
+                raise RuntimeError('the drop did not arrive')
 
         state = lambda: takes.said
         one(['network'], (takes,), False, 'a window that accepts the proposal')
@@ -197,7 +199,7 @@ def work():
         one(['table'], (window.table.viewport(), .5, .7), False, "GRIM's list of datasets")
         one(['table_shift'], (window.table.viewport(), .5, .7), True, "GRIM's list of datasets")
         one(['plot_shift'], (window.plot_canvas,), True, "GRIM's plot")
-        one(['range1', 'range2', 'range3'], (window.table.viewport(), .5, .7), True, 'the list, range chosen with Shift', first=True)
+        one(['range1', 'range2', 'range3'], (window.table.viewport(), .5, .7), True, 'the list, range chosen with Shift', first=True); picture('after the range on the list')
         show(lambda: open_tab('Assembly'))
         panel = window.feature_assembly_panel
         state = lambda: f"mesh: {Path(panel.surface_picker.path()).name or 'none'}"
@@ -218,8 +220,8 @@ def open_tab(name):
 
 takes, copies = Takes(), Copies()
 for number, plain in enumerate((takes, copies)):
-    plain.setAcceptDrops(True); plain.setWindowFlag(Qt.WindowType.WindowStaysOnTopHint); plain.setGeometry(700 + 560 * number, 100, 500, 700); plain.show()
-window = open_window(1270, 960); window.setWindowFlag(Qt.WindowType.WindowStaysOnTopHint); window.move(630, 0); window.hide()
+    plain.setAcceptDrops(True); plain.setWindowFlag(Qt.WindowType.WindowStaysOnTopHint); plain.setGeometry(930 + 500 * number, 100, 460, 700); plain.show()
+window = open_window(1000, 960); window.setWindowFlag(Qt.WindowType.WindowStaysOnTopHint); window.move(912, 0); window.hide()
 thread = threading.Thread(target=work, daemon=True); thread.start()
 while thread.is_alive():
     app.processEvents(); time.sleep(.004)

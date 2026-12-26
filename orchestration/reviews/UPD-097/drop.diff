@@ -110,7 +110,7 @@ index 82267a68..939b1ccd 100644
  
          super().dropEvent(event)
 diff --git a/GRIM_Backend/assembly/vehicle_ui.py b/GRIM_Backend/assembly/vehicle_ui.py
-index 13dc162c..44cdd407 100644
+index 13dc162c..28e878a0 100644
 --- a/GRIM_Backend/assembly/vehicle_ui.py
 +++ b/GRIM_Backend/assembly/vehicle_ui.py
 @@ -763,11 +763,17 @@ class VehicleAssemblyUiMixin:
@@ -136,7 +136,7 @@ index 13dc162c..44cdd407 100644
  
      def _use_mesh(self, path):
          self.show_part("body")
-@@ -794,11 +800,12 @@ class VehicleAssemblyUiMixin:
+@@ -794,22 +800,25 @@ class VehicleAssemblyUiMixin:
          """
  
          parts = [found.key for found in self.vehicle_parts() if found.kind in ("point", "line") and found.name]
@@ -151,14 +151,16 @@ index 13dc162c..44cdd407 100644
              targets = [key for key in parts if key[1].casefold() == Path(path).stem.casefold()]
              if alone and part in [*parts, body]:
                  targets = [part]
-@@ -807,9 +814,11 @@ class VehicleAssemblyUiMixin:
+-            elif alone and not targets and self._selected_part in parts and not misfit(self._selected_part) and (
++            elif alone and not targets and path != self.base_picker.path() and self._selected_part in parts and not misfit(self._selected_part) and (
+                     flat or self.base_picker.path()):
                  targets = [self._selected_part]
              target = (targets or [body])[0]
              if misfit(target):
 -                raise ValueError(
 +                misfits.append(
                      f"{name} is a 2-D response, for a line. Drop it on that line in the parts list." if flat
-+                    else f"{name} is a body from the PO solver, not the response of a point or line." if solved
++                    else f"{name} is a body from the PO solver, not the response of a point." if target[0] == "point"
                      else f"{name} is a 3-D response, for the body or a point, not for a line.")
 +                continue
              if target == body:

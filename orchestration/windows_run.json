@@ -1,15 +1,21 @@
 {
- "suite": {"include": []},
- "ghost": {"version": []},
- "random": {"version": []},
+ "suite": {
+  "include": []
+ },
+ "ghost": {
+  "version": []
+ },
+ "random": {
+  "version": []
+ },
  "scripts": [
   {
-   "version": "UPD-099+UPD-097/tried.diff+UPD-099/tried.diff",
+   "version": "UPD-099+UPD-097/tried.diff+UPD-099/tried.diff+UPD-097/drop.diff+shift_drop/others.diff",
    "script": "UPD-097/explorer_drop.py",
    "on": "windows-2025"
   },
   {
-   "version": "UPD-099+UPD-097/tried.diff+UPD-099/tried.diff+UPD-097/drop.diff+shift_drop/others.diff",
+   "version": "UPD-099+UPD-097/tried.diff+UPD-099/tried.diff",
    "script": "UPD-097/explorer_drop.py",
    "on": "windows-2025"
   }
