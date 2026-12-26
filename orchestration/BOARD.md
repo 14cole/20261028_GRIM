@@ -27,7 +27,11 @@ Last updated 2026-12-26 06:44 UTC.
 
 ## Submissions
 
-None in progress.
+| ID | Update | Commit | State | Next |
+|---|---|---|---|---|
+| UPD-102 | **GHOST 2-D** · Corrections from the skeptical review: the record of a second solve, the FMM's storage limit, exact cylinders and spheres | [`1a2d6b20`](https://github.com/14cole/20261028_GRIM/commit/1a2d6b207c4aa3acbb720da16198773dcf0119e6) | In review | Orchestrator |
+| UPD-103 | **PO Solver** · Corrections from the skeptical review: Show in Plotting, replaced files, Exodus lids and small things | [`abad0b84`](https://github.com/14cole/20261028_GRIM/commit/abad0b84919a33ebd2ee4ba2834bd9c27a932825) | In review | Orchestrator |
+| UPD-104 | **Assembly** · Corrections from the skeptical review: missing rows in Results, parts files, closed sweeps and small things | [`7e572fc6`](https://github.com/14cole/20261028_GRIM/commit/7e572fc6d12c7b53f0675d604c17d1e1a220eeb7) | In review | Orchestrator |
 
 ## Skeptical review of `main`
 

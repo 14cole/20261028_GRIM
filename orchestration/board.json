@@ -1470,6 +1470,42 @@
       "base": "18f701fe3ab6631e0e26b8ec634d5a89cb4effbe",
       "merge": "3a7772b80210f969b10ff98d369b2759dda86239",
       "merged_on": "2026-12-26"
+    },
+    {
+      "id": "UPD-102",
+      "area": "GHOST 2-D",
+      "session": "FMM investigation, session_01YC27Bx1cWBrmtz5zuRtV9n",
+      "title": "Corrections from the skeptical review: the record of a second solve, the FMM's storage limit, exact cylinders and spheres",
+      "branch": "claude/elegant-johnson-glw64q",
+      "sha": "1a2d6b207c4aa3acbb720da16198773dcf0119e6",
+      "state": "In review",
+      "next": "Orchestrator",
+      "comment": 8087463260,
+      "base": "3a7772b80210f969b10ff98d369b2759dda86239"
+    },
+    {
+      "id": "UPD-103",
+      "area": "PO Solver",
+      "session": "Assembly tab, session_01YC27BxKCvi7dcKHknP4FtY",
+      "title": "Corrections from the skeptical review: Show in Plotting, replaced files, Exodus lids and small things",
+      "branch": "claude/youthful-gates-63eksi",
+      "sha": "abad0b84919a33ebd2ee4ba2834bd9c27a932825",
+      "state": "In review",
+      "next": "Orchestrator",
+      "comment": 8087546938,
+      "base": "3a7772b80210f969b10ff98d369b2759dda86239"
+    },
+    {
+      "id": "UPD-104",
+      "area": "Assembly",
+      "session": "Assembly tab, session_01YC27BxKCvi7dcKHknP4FtY",
+      "title": "Corrections from the skeptical review: missing rows in Results, parts files, closed sweeps and small things",
+      "branch": "claude/youthful-gates-63eksi",
+      "sha": "7e572fc6d12c7b53f0675d604c17d1e1a220eeb7",
+      "state": "In review",
+      "next": "Orchestrator",
+      "comment": 8087547153,
+      "base": "3a7772b80210f969b10ff98d369b2759dda86239"
     }
   ],
   "waiting": [],
@@ -1645,7 +1681,10 @@
     8085987019,
     8086004422,
     8086016545,
-    8086931637
+    8086931637,
+    8087463260,
+    8087546938,
+    8087547153
   ],
   "owner_decisions": [
     "UPD-002: FREDDY refuses oblique TE through a magnetic directional layer and explains why (2026-12-23).",
