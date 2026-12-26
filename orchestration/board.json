@@ -1574,6 +1574,18 @@
       "next": "All tests on Linux and Windows",
       "comment": 8099198203,
       "base": "3a7772b80210f969b10ff98d369b2759dda86239"
+    },
+    {
+      "id": "UPD-110",
+      "area": "?",
+      "session": "?",
+      "title": "US English in Plotting's files, and a decimal point only in the Waterfall cuts",
+      "branch": "claude/pensive-thompson-qgtjro",
+      "sha": "fc921c756f8a5a54f2b1026014a762cb9371e909",
+      "state": "In review",
+      "next": "All tests on Linux and Windows",
+      "comment": 8099242281,
+      "base": "3a7772b80210f969b10ff98d369b2759dda86239"
     }
   ],
   "waiting": [],
@@ -1759,7 +1771,8 @@
     8098815841,
     8098923663,
     8098992505,
-    8099198203
+    8099198203,
+    8099242281
   ],
   "owner_decisions": [
     "UPD-002: FREDDY refuses oblique TE through a magnetic directional layer and explains why (2026-12-23).",

@@ -1,4 +1,4 @@
-"""The checks of UPD-106 and UPD-107 on Windows, one after the other, each alone on the screen (1920 x 1080).
+"""The checks of UPD-106, 107 and 109 on Windows, one after the other, each alone on the screen (1920 x 1080).
 
     on_windows.py CHECKOUT
 """
@@ -18,7 +18,7 @@ env = dict(os.environ, PYTHONIOENCODING='utf-8', PYTHONDONTWRITEBYTECODE='1', OP
            PYTHONPATH=os.pathsep.join(map(str, (tree, tree / 'tools/GHOST', HERE.parent / 'UPD-024_to_028', HERE.parent / 'UPD-013_014', HERE.parent.parent / 'checks'))))
 noise = 'propagateSizeHints', 'findfont', 'plugin does not support', 'QFont::fromString', 'setPointSize'
 cross, handover = HERE.parent.parent / 'cross_review' / 'scripts', HERE.parent / 'UPD-102_to_104' / 'handover.py'
-for script, *more in ((HERE / 'directions.py', '21', '100'), (HERE / 'directions.py', '22', '100'), (HERE / 'compare_numbers.py', '21', '60'), (HERE / 'isar_pairs.py', '21', '90'), (HERE / 'isar_pairs.py', '22', '90'), (HERE.parent / 'UPD-107' / 'chains.py', '21', '60'),
+for script, *more in ((HERE / 'directions.py', '21', '100'), (HERE / 'directions.py', '22', '100'), (HERE / 'compare_numbers.py', '21', '60'), (HERE / 'isar_pairs.py', '21', '90'), (HERE / 'isar_pairs.py', '22', '90'), (HERE.parent / 'UPD-107' / 'chains.py', '21', '60'), (HERE.parent / 'UPD-109' / 'circles.py', '21', '60'),
                       (cross / 'plot_compare.py',), (cross / 'plot_findings.py', '2', '3', '4'), (cross / 'plot_findings.py', '9', '11', '12', '13', '14'), (cross / 'plot_findings2.py', '1', '10'), (cross / 'plot_f7.py',), (cross / 'two_numberings.py',), (cross / 'way_around.py',),
                       (handover,)):
     began = time.monotonic()
