@@ -1,17 +1,57 @@
 {
  "suite": {
-  "include": []
+  "include": [
+   {
+    "version": "UPD-121",
+    "part": "tests",
+    "only": "1/3"
+   },
+   {
+    "version": "UPD-121",
+    "part": "tests",
+    "only": "2/3"
+   },
+   {
+    "version": "UPD-121",
+    "part": "tests",
+    "only": "3/3"
+   },
+   {
+    "version": "UPD-121",
+    "part": "probes"
+   }
+  ]
  },
  "ghost": {
-  "version": []
+  "version": [
+   "UPD-121"
+  ]
  },
  "random": {
-  "version": [],
-  "seed": []
+  "version": [
+   "UPD-121"
+  ],
+  "seed": [
+   5601,
+   5602
+  ]
  },
  "scripts": [
-  {"version": "UPD-112,UPD-120", "script": "UPD-096/on_windows.py"},
-  {"version": "UPD-112,UPD-120", "script": "UPD-097/on_windows.py"},
-  {"version": "UPD-112,UPD-120", "script": "UPD-102_to_104/on_windows.py"}
+  {
+   "version": "UPD-121",
+   "script": "UPD-096/on_windows.py"
+  },
+  {
+   "version": "UPD-121",
+   "script": "UPD-097/on_windows.py"
+  },
+  {
+   "version": "UPD-121",
+   "script": "UPD-099/on_windows.py"
+  },
+  {
+   "version": "UPD-121",
+   "script": "UPD-102_to_104/on_windows.py"
+  }
  ]
 }

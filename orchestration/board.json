@@ -1736,6 +1736,18 @@
       "base": "6c231f85d3c2033ef3240415db806b87b71b75ec",
       "merge": "ca7b7a77dea226623d1d5e01c8a62b6d9880fa21",
       "merged_on": "2026-12-27"
+    },
+    {
+      "id": "UPD-121",
+      "area": "All tabs",
+      "session": "Orchestrator, at the owner's request",
+      "title": "Remove unused code and finished leftovers",
+      "branch": "claude/pensive-thompson-qgtjro",
+      "sha": "d8d2a3c4456ed68a71872af81817e9b34c227f2c",
+      "state": "In review",
+      "next": "Complete Linux and Windows tests",
+      "comment": 8110181038,
+      "base": "ca7b7a77dea226623d1d5e01c8a62b6d9880fa21"
     }
   ],
   "waiting": [],
@@ -1934,7 +1946,8 @@
     8108265771,
     8109176988,
     8109648626,
-    8109716317
+    8109716317,
+    8110181038
   ],
   "owner_decisions": [
     "UPD-002: FREDDY refuses oblique TE through a magnetic directional layer and explains why (2026-12-23).",
