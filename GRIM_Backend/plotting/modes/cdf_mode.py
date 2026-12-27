@@ -75,7 +75,7 @@ def update_threshold(owner):
     owner._apply_plot_limits()
     owner.plot_figure.canvas.draw_idle()
     state.update(config=config, threshold_artist=artist)
-    owner._show_plot_status("CDF threshold updated from the exact retained distribution.")
+    owner._show_plot_status("CDF threshold updated from the exact retained distribution.", drawn=True)
     return True
 
 
@@ -192,6 +192,6 @@ def render(self) -> None:
         status = "Exceedance plot updated." if exceedance else "CDF plot updated."
         if skipped:
             status = f"{status[:-1]} Skipped: {', '.join(skipped)}."
-        self._show_plot_status(status)
+        self._show_plot_status(status, drawn=True)
 
     return self._submit_plot_preparation(request, lambda cancel: prepare_cdf(request, cancel), publish, cells=sum(cells))

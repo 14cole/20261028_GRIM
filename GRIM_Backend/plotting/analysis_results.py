@@ -6,7 +6,7 @@ import numpy as np
 
 from GRIM_Backend.datasets.metadata import canonical_time_convention
 from .engineering_tools import (phase_trace, phase_residual, phase_slope_fit,
-                                channel_comparison, finite_runs, nothing_in_common, nothing_usable)
+                                channel_comparison, finite_runs, nothing_in_common, nothing_to_show, nothing_usable)
 from .modes.common import convert_axis_values
 
 
@@ -120,6 +120,7 @@ def phase_analysis(cut, view, options: AnalysisOptions, *, reference=None):
             maximum_gap_hz=options.maximum_gap * scale if options.maximum_gap else None,
             time_sign=sign, native_indices=cut.native_indices)
         x = report["x_hz"] / scale
+        result.summary = nothing_to_show(cut, options.region)
         result.axes = [dict(ylabel="Phase (deg)", title=cut.label, legend=1),
                        dict(xlabel=f"Frequency ({cut.x_unit})", ylabel="Residual (deg)", legend=2)]
         result.trace(0, x, np.rad2deg(report["unwrapped"]), "Local unwrapped phase", runs=report["runs"], cut_color=0)

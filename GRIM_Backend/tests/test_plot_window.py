@@ -2008,6 +2008,160 @@ class PhaseAnalysisOptions(WindowTestCase):
         self.assertLessEqual(low, 8.0)
         self.assertGreaterEqual(high, 12.0)
 
+    def test_views_of_a_dataset_without_data_or_phase(self):
+        """They are empty, and the line above the plot says why."""
+        analysis, units = self.analysis, {"azimuth": "deg", "elevation": "deg", "frequency": "GHz"}
+        azimuths, elevations, frequency = np.arange(0.0, 360.0, 10.0), [0.0, 5.0], np.linspace(8.0, 12.0, 11)
+        for name, bad, value in (("full", slice(0), 1), ("late", slice(0, 6), np.nan),
+                                 ("gap", slice(None), np.nan), ("zero", slice(None), 0)):
+            field = np.ones((36, 2, 11, 1), dtype=complex)
+            field[18:, :, bad] = value     # The chosen azimuth is 340 degrees.
+            self.add(RcsGrid(azimuths, elevations, frequency, ["VV"], rcs=field, units=units), name)
+        self.add(RcsGrid(azimuths, elevations, frequency, ["VV"], rcs_power=np.ones((36, 2, 11, 1)), units=units), "strength")
+        self.select(*range(3, 8))
+        self.update()
+        scale = analysis.iq_controls.scale_combo
+        for view, missing, scalings in (("I/Q trajectory", "curve", ("native", "phase_only")),
+                                        ("I/Q phase / delay compensation", "curve", ("native", "phase_only")),
+                                        ("I/Q repeated runs", "point", ("native",)),
+                                        ("Frequency phase-slope fit", "curve", ("phase_only",))):
+            self.view(analysis.phase_view, view)
+            for scaling in scalings:
+                if view.startswith("I/Q"):
+                    scale.setCurrentIndex(scale.findData(scaling))
+                    self.settle()
+                for name, lacks in (("gap", "data"), ("strength", "phase"), ("late", None), ("full", None),
+                                    # A zero is a value, but it has no direction.
+                                    ("zero", "phase" if scaling == "phase_only" else None)):
+                    with self.subTest(view, scale=scaling, name=name):
+                        self.dataset(analysis.dataset_combo, name)
+                        if lacks is None:
+                            self.assertNotIn("so it has no", analysis.summary.text())
+                        else:
+                            self.assertEqual(analysis.summary.text(), f"{name} has no {lacks}, so it has no {missing}.")
+            scale.setCurrentIndex(0)
+            self.settle()
+        # A dataset can have data, but not in the region or in the selected samples.
+        self.view(analysis.phase_view, "I/Q trajectory")
+        self.dataset(analysis.dataset_combo, "late")
+        self.assertNotIn("so it has no", analysis.summary.text())
+        analysis.region_start.setValue(8.0)
+        analysis.region_stop.setValue(9.0)
+        analysis.use_region.setChecked(True)
+        self.update()
+        self.assertEqual(analysis.summary.text(), "late has no data in the region, so it has no curve.")
+        analysis.use_region.setChecked(False)
+        self.window.table.setCurrentCell(4, 0)     # The selected samples are those of the active dataset.
+        self.select(*range(3, 8))
+        self.choose(azimuth=34)
+        self.window.list_freq.clearSelection()
+        for row in range(3):
+            self.window.list_freq.item(row).setSelected(True)
+        self.update()
+        self.assertEqual(analysis.summary.text(), "late has no data among the selected samples, so it has no curve.")
+
+    def test_a_missing_channel_is_named(self):
+        analysis = self.analysis
+        self.add(RcsGrid(np.arange(0.0, 360.0, 10.0), [0.0, 5.0], np.linspace(8.0, 12.0, 11), ["HH"],
+                         rcs=np.ones((36, 2, 11, 1), dtype=complex),
+                         units={"azimuth": "deg", "elevation": "deg", "frequency": "GHz"}), "only HH")
+        self.select(0, 3)
+        self.update()
+        self.assertEqual(self.title(), "turn | VV | azimuth=340 deg, elevation=5 deg")
+        for view in ("Phase residual A − B", "I/Q overlay A / B", "I/Q difference A − B"):
+            with self.subTest(view):
+                self.view(analysis.phase_view, view)
+                self.assertEqual(analysis.summary.text(), "Analysis unavailable: only HH has no VV channel.")
+
+    def sweep(self, axis):
+        """Export a sweep, and return its result and, for each picture, the step and the largest value of the plot in dB."""
+        window, bar, taken = self.window, self.window.plot_slider, []
+        bar.combo_axis.setCurrentIndex(bar.combo_axis.findData(axis))
+        self.settle()
+        folder = self.folder / f"sweep {len(list(self.folder.glob('sweep *')))}"
+        exporter = SweepExporter(window, folder, kind="images", seconds=0.1)
+        capture = exporter._capture
+
+        def captured(ok, detail):
+            iq = self.analysis._iq_controller
+            curves = [np.asarray(line.get_ydata()) for line in window.plot_figure.axes[0].lines]
+            shown = [series["db"] for series in iq.series] if iq is not None else [y for y in curves if len(y) > 2]
+            taken.append((bar.value_label.text(), max((round(float(np.max(y))) for y in shown), default=None)))
+            capture(ok, detail)
+        exporter._capture = captured
+        exporter.start()
+        self.assertTrue(self.wait(lambda: exporter.finished))
+        self.settle()
+        manifest = json.loads((folder / "manifest.json").read_text(encoding="utf-8"))
+        return manifest["status"], manifest["detail"], [frame["label"] for frame in manifest["frames"]], taken
+
+    def test_each_picture_of_a_sweep_shows_its_step(self):
+        """Also if the analysis runs in the background, as with a large cut, and in Measure."""
+        window, analysis, bar = self.window, self.analysis, self.window.plot_slider
+        field = np.ones((36, 3, 11, 2), dtype=complex) * np.array([10.0, 100.0, 1000.0])[:, None, None]
+        self.add(RcsGrid(np.arange(0.0, 360.0, 10.0), [0.0, 5.0, 10.0], np.linspace(8.0, 12.0, 11), ["HH", "VV"], rcs=field * 1j,
+                         units={"azimuth": "deg", "elevation": "deg", "frequency": "GHz"}), "rising")
+        self.window.table.setCurrentCell(3, 0)
+        self.select(3)
+        self.choose(azimuth=0, elevation=0, channel="VV")
+        window.list_freq.selectAll()
+        self.update()
+        self.click("slider")
+        steps = [("0 deg", 20), ("5 deg", 40), ("10 deg", 60)]
+        for button, view in (("phase_analysis", "Magnitude + phase"), ("phase_analysis", "I/Q trajectory"),
+                             ("polarization", None), ("measure", None)):
+            for threshold in (25_000, 0):
+                with self.subTest(button, view=view, threshold=threshold):
+                    analysis._analysis_async_threshold = threshold
+                    self.click(button)
+                    if view is not None:
+                        self.view(analysis.phase_view, view)
+                    if button == "measure":
+                        analysis.trace_combo.setCurrentIndex(0)
+                    self.assertTrue(self.wait(lambda: not analysis._analysis_runner.busy))
+                    self.settle()
+                    status, detail, labels, taken = self.sweep("elevation")
+                    self.assertEqual((status, detail), ("complete", ""))
+                    self.assertEqual(taken, steps)
+                    self.assertEqual(labels, [label for label, _level in steps])
+        # A step in the background ends if something else is shown instead, and Play stops.
+        analysis._analysis_async_threshold = 0
+        for other in ("azimuth_rect", "measure"):
+            with self.subTest(other):
+                self.click("phase_analysis")
+                self.assertTrue(self.wait(lambda: not analysis._analysis_runner.busy))
+                bar.btn_play.setChecked(True)
+                window._on_plot_slider_moved(1)
+                self.assertIsNotNone(window._slider_request)
+                window._plot_controls_by_tab["plotting"][other].click()
+                self.assertIsNone(window._slider_request)
+                self.assertFalse(bar.btn_play.isChecked())
+                self.settle()
+
+    def test_the_name_of_a_dataset_does_not_tell_whether_a_plot_is_drawn(self):
+        window = self.window
+        units = {"azimuth": "deg", "elevation": "deg", "frequency": "GHz"}
+        for name, elevations in (("first", [0.0, 5.0, 10.0]), ("second", [0.0, 5.0]), ("updated", [0.0, 5.0])):
+            self.add(RcsGrid(np.arange(0.0, 90.0, 10.0), elevations, np.linspace(8.0, 12.0, 11), ["VV"],
+                             rcs=np.ones((9, len(elevations), 11, 1), dtype=complex), units=units), name)
+        self.click("slider")
+        for button, reason in (("delta_map", "Delta Map: {}: no matching fixed elevation sample"),
+                               ("compare", "No compatible data in '{}' for the selected comparison parameters.")):
+            for row, name in ((4, "second"), (5, "updated")):
+                with self.subTest(button, name=name):
+                    window.table.setCurrentCell(3, 0)
+                    self.select(3, row)
+                    window.list_az.selectAll()
+                    window.list_freq.selectAll()
+                    self.choose(elevation=0)
+                    if button == "compare":
+                        window.list_freq.clearSelection()
+                        window.list_freq.item(0).setSelected(True)
+                    self.click(button)
+                    status, detail, labels, _taken = self.sweep("elevation")
+                    self.assertEqual((status, detail, labels),
+                                     ("failed", f"Frame 3: {reason.format(name)}", ["0 deg", "5 deg"]))
+
     def test_a_sweep_stops_at_a_step_without_a_result(self):
         """Also if the name of a dataset has the word that the slider looks for in the status bar."""
         window, analysis, bar = self.window, self.analysis, self.window.plot_slider

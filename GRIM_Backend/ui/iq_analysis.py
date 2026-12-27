@@ -24,7 +24,7 @@ from PySide6.QtWidgets import (
 )
 
 from GRIM_Backend.datasets.metadata import canonical_time_convention
-from GRIM_Backend.plotting.engineering_tools import nothing_in_common, nothing_usable
+from GRIM_Backend.plotting.engineering_tools import nothing_in_common, nothing_to_show, nothing_usable
 from GRIM_Backend.plotting.modes.common import NativeSamples, decimate_line, legend_label
 from GRIM_Backend.plotting.iq_tools import (
     compare_iq, compensate_iq, iq_series, prepare_repeat_iq, sample_repeat_iq,
@@ -437,6 +437,9 @@ class IQController:
             if not (report["compared_count"] if difference else all(np.any(item["valid"]) for item in self.series)):
                 self.summary = nothing_usable(self.cut, other, self.panel._region(),
                                               zeros=difference or self.scaling != "phase_only")
+        else:
+            self.summary = nothing_to_show(self.cut, self.panel._region(), zeros=self.scaling != "phase_only",
+                                           missing="point" if self.mode == "iq_repeat" else "curve") or self.summary
         self._indices = np.flatnonzero(np.isfinite(self._primary["x"]))
         if self.panel._region() is not None:
             lo, hi = sorted(self.panel._region())

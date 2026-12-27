@@ -379,4 +379,4 @@ def _display_panels(self, panels, skipped, datasets, reference, unit):
     status = "Range–frequency map updated."
     if skipped:
         status = f"{status[:-1]} Skipped: {', '.join(skipped)}."
-    self._show_plot_status(status)
+    self._show_plot_status(status, drawn=True)
