@@ -350,7 +350,7 @@ on your right. The window and the part's page list it:
 In the 3-D view the selected part has an arrowhead at the end of each line and violet marks on the
 drawing's right side. Check **Flip the 2-D drawing** if the drawing has left and right the other way
 around. Writing the points in the other order does the same. Mirror images from
-**Mirror to the other side** are not listed: they have their two sides mirrored too.
+**Mirror** are not listed: they have their two sides mirrored too.
 
 ## Gaps all the way around
 
@@ -368,25 +368,26 @@ to have the vehicle about another origin, move the finished one with **Phase Cen
 
 ## Points and lines on both sides
 
-Give the points or lines of one side, then check **Mirror to the other side** in the window or on
-the part's page. Each gets its mirror image, x → −x, and the list and the 3-D view show
-both. The response is mirrored as well: a feature that opens forward and to the right
-opens forward and to the left on the other side. A part that stays where it was solved is not
-mirrored: solve it with both sides.
+Give the points or lines of one side, then check **Mirror** in the window or on the part's page,
+and choose the axis. It depends on how the body lies in its mesh: x → −x goes from right to left
+if the body points along y, y → −y if it points along x, and z → −z goes from top to bottom.
+Each point or line gets its mirror image, and the list and the 3-D view show both. The response is
+mirrored as well: a feature that opens forward and to the right opens forward and to the left on the
+other side. A part that stays where it was solved is not mirrored: solve it with both sides.
 
-Nothing counts twice. A feature on the center line is its own mirror image and stays
-one, and so does a hatch that is the same on both sides of it. Where the CSV already
-holds the other side, nothing is added.
+Nothing counts twice. A feature on the plane between, such as x = 0, is its own mirror image and
+stays one, and so does a hatch that is the same on both sides of it. Where the CSV already holds the
+other side, nothing is added.
 
-- The body must be the same on both sides: a mirror image is checked like any other
-  placement, so the build stops if it is off the skin.
+- The body must be the same on both sides, with its middle at 0: a mirror image is checked like any
+  other placement, so the build stops if it is off the skin.
 - Leaving out a placement leaves out its mirror image too.
-- A line that crosses the center line without being the same on both sides would lie
-  over its own mirror image. The build stops and names it. Split it at the center.
-- A feature less than 5 mm from the center line, but not on it, counts on each side.
-  The build asks about it.
+- A line that crosses the plane without being the same on both sides would lie over its own mirror
+  image. The build stops and names it. Split it there.
+- A feature less than 5 mm from the plane, but not on it, counts on each side. The build asks
+  about it.
 - If the CSV holds both sides, but a mirror image misses its partner by up to 10 mm, both
-  count. The build asks about it. Uncheck **Mirror to the other side** if both sides are there.
+  count. The build asks about it. Uncheck **Mirror** if both sides are there.
 
 ### How a mirror image counts
 

@@ -14,6 +14,7 @@ from PySide6.QtGui import QColor, QImage, QPalette
 from PySide6.QtWidgets import (QAbstractButton, QApplication, QHBoxLayout, QLabel, QPushButton, QScrollArea,
                                QSplitter, QTabBar, QTableWidget, QVBoxLayout, QWidget)
 
+from GRIM_Backend.assembly.mirror_choice import MirrorChoice
 from GRIM_Backend.ui.palette import APPLICATION_PALETTES
 from GRIM_Backend.ui.theme import build_qss
 from test_plot_window import WindowTestCase
@@ -56,6 +57,19 @@ class Bars(unittest.TestCase):
         x, y, right, bottom = (round(v * scale) for v in (
             corner.x(), corner.y(), corner.x() + widget.width(), corner.y() + widget.height()))
         return luminance(points[y:bottom, x:right, :3])
+
+    def test_the_mirror_buttons_have_a_circle(self):
+        """Also the ones that are not chosen, else nothing says that they can be clicked."""
+        choice = MirrorChoice("line")
+        choice.show_axis("y")
+        self.window.layout().addWidget(choice)
+        for name, palette in APPLICATION_PALETTES.items():
+            with self.subTest(name):
+                self.window.setStyleSheet(build_qss(palette))
+                for button in choice.axes.values():
+                    seen = self.luminance(button)
+                    circle = seen[:, :round(18 * seen.shape[1] / button.width())]
+                    self.assertGreater((circle.max() + .05) / (circle.min() + .05), 3)
 
     def test_bars_follow_the_theme(self):
         parts = {"corner of the table": self.table.findChild(QAbstractButton),
