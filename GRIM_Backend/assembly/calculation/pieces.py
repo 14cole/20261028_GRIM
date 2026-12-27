@@ -71,7 +71,8 @@ class Piece:
         field = _validate_declared_coherent_base(payload, self.file)
         self.channels, places = _canonical_3d_channel_indices(field["polarizations"], self.file, cross_pol=False)
         self._samples = np.asarray(field["_amp"], complex)[..., places]
-        self.signature = assembly_response_physics_sha256(payload, self.file)
+        # Of the stored samples; what the file leaves unsaid is filled in.
+        self.signature = assembly_response_physics_sha256({**field, "_amp": payload["_amp"]}, self.file)
         self.is_difference = is_difference(payload)
         self._axes = [np.asarray(payload[key], float) for key in ("azimuths", "elevations", "frequencies")]
         self.from_theta_phi = any(word in (_optional_scalar_text(payload, "source_format", self.file) or "").casefold()

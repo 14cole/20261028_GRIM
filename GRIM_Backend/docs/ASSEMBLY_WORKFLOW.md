@@ -186,10 +186,17 @@ long as it stays where it is on the vehicle and is the same in both.
 
 ### A part with a copy at each point
 
-Solve the part once, on a small flat piece of skin: the middle of the part at the origin, the outside
-toward +z. Give a part that is not round its length along +x. Solve all azimuths and the elevations
-from 0 to 90 degrees, with VV, HH and VH, then subtract the same piece of skin without the part.
-The edges of the skin must be the same in both files, so that they cancel.
+Solve the part once, on a small flat piece of skin: the outer face of the skin at z = 0, the outside
+toward +z, and the part centered at x = 0, y = 0. Give a part that is not round its length along +x.
+Solve all azimuths and the elevations from 0 to 90 degrees, with VV, HH and VH. Solve the same piece of
+skin without the part, about the same origin. The part's file is the first less the second. The edges of
+the skin must be the same in both, so that they cancel.
+
+The origin of the solve goes on each point of the CSV, so it sets the phase of every copy. With the
+skin at z = 0.1 in, the phase at 10 GHz is off by up to 61 degrees, and the build cannot tell. If the
+part was solved elsewhere, select the subtracted file in Plotting, choose **Phase Center…**, and enter
+where the middle of the part meets the outer skin in that solve, such as 0, 0, 0.1 in. Save the new
+dataset and use that file. The build says how far it was moved.
 
 The CSV has one row per copy, in the vehicle's units and axes (x right, y nose, z up):
 
@@ -278,6 +285,10 @@ settings the same. The first less the second is what the gap adds. Use that diff
 in Plotting with **Coherent -**. Or choose the one with the gap: GRIM then asks for the
 other, subtracts them, and saves the difference beside the first one as
 `<with>_minus_<without>.grim`.
+
+The origin of the drawing runs along the line and sets the phase. Draw the outer face of the skin at
+y = 0, the outside toward +y, and the middle of the gap at x = 0, or move the difference there with
+**Phase Center…**, as for [a part with a copy at each point](#a-part-with-a-copy-at-each-point).
 
 The solve covers every direction square to the line. The skin in it should reach a few
 wavelengths to each side and look the same in both files, so that all but the gap cancels. All
@@ -541,11 +552,11 @@ The 2-D `amplitude_version` is advisory during subtraction and line loading.
 Operations record convention assumptions without inferring a field conversion.
 Feature responses need no "delta" tag or declaration: any response with the
 physical 2-D (line) or cavity-frame 3-D (point) convention, compatible units,
-and grids is accepted. A different phase origin or normalization is still
-rejected. Older files tagged `power_domain="delta_amp_sq"` /
-`rcs_domain="delta"` are converted to standard samples when they are read;
-`declared_coherent_delta` arguments are deprecated and ignored, and
-`tag_as_delta` is a deprecated no-op.
+and grids is accepted. A file that Plotting's **Phase Center…** moved is used about its new
+origin. Any other phase origin or normalization is still rejected. Older files tagged
+`power_domain="delta_amp_sq"` / `rcs_domain="delta"` are converted to standard samples when they are
+read; `declared_coherent_delta` arguments are deprecated and ignored, and `tag_as_delta` is a
+deprecated no-op.
 
 Create and check a reviewed feature-response sidecar with these commands, from the folder that
 holds `GRIM_Backend`:

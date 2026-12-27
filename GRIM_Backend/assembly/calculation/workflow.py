@@ -69,6 +69,7 @@ from ghost_backend.assembly.fields import (
     _LEGACY_EXPANSION_ATTITUDE_WARNING,
     preflight_feature_assembly_capacity,
     is_whole_2d_solution,
+    phase_center_move,
     require_body_mesh_certification as audit_body_mesh_certification,
     response_elevations,
     surface_of_revolution_distance,
@@ -4076,6 +4077,27 @@ def _unstated_base_metadata(keys):
     return messages
 
 
+def _moved_with_phase_center(source, metadata):
+    """How far GRIM's Phase Center moved a response file, in words, or an empty string."""
+
+    moved = phase_center_move(metadata, str(source))[1] / 0.0254
+    return (f"{Path(source).name} was moved by ({', '.join(f'{value:.4g}' for value in moved)}) in with Phase Center"
+            if np.any(np.abs(moved) > 1.0e-6) else "")
+
+
+def _moved_part_notes(sources):
+    notes = []
+    for source in dict.fromkeys(map(str, sources)):
+        if not source.casefold().endswith(".grim"):
+            continue
+        with np.load(source, allow_pickle=False) as archive:
+            moved = _moved_with_phase_center(
+                source, {key: archive[key] for key in ("phase_reference",) if key in archive.files})
+        if moved:
+            notes.append(RecordNote(f"{moved}. Its origin is now there."))
+    return notes
+
+
 def _nose_azimuth_advisories(base_payload, records, label, *, requested, used,
                              frame_reviewed, estimated=False):
     """Say what the feature azimuth rests on when the body file cannot.
@@ -4193,6 +4215,10 @@ def prepare_feature_assembly(
             f"{sources.base.name} holds VV and HH only, so the "
             f"{'gaps' if rings_selected else 'parts'}' cross-pol is not in "
             "the saved vehicle. The parts-only file keeps it."))
+    body_moved = _moved_with_phase_center(sources.base, base_payload)
+    if body_moved:
+        pre_validation_warnings.append(
+            f"{body_moved}. The mesh and the parts must have their origin there too.")
     pre_absent_paths: 'set[str]' = set()
     surface_geometry_contract: 'dict[str, Any]' = {
         "schema": "ghost.assembly-surface-geometry-binding.v1",
@@ -4312,6 +4338,10 @@ def prepare_feature_assembly(
                 f"The body was estimated with its mesh in {estimate['mesh_units']}, but the mesh "
                 f"units are now {request.surface_units}. Use the same units, or solve the "
                 "body again in the PO Solver tab.")
+        elif body_moved:
+            raise ValueError(
+                f"{body_moved}, but its mesh was not, so parts would be out of place. Choose the file from "
+                "before the move.")
 
     placements = prepare_assembly_placements(
         request, sources, embedded_grid=embedded_grid, grid=grid, profile=profile,
@@ -4362,6 +4392,9 @@ def prepare_feature_assembly(
     if bound_pieces and request.require_feature_manifests:
         pre_validation_warnings.append(
             "Parts solved in 3-D come without validation evidence in a response library.")
+    pre_validation_warnings.extend(_moved_part_notes(
+        [record["dataset"] for record in placements.line_records + placements.point_records]
+        + [piece.path for piece in bound_pieces]))
 
     if embedded_grid is None and (placements.lines or placements.points):
         surface_digest = sources.prepared_source_sha256[str(sources.surface_path)]

@@ -543,11 +543,33 @@ def _record_metadata_advisory(metadata, message):
     metadata["metadata_advisories_json"] = np.asarray(json.dumps(entries))
 
 
+_PHASE_CENTER_MOVE = re.compile(r"\s*;\s*moved by \(([^()]*)\) m in body axes$")
+
+
+def phase_center_move(metadata, label=""):
+    """The phase reference before GRIM's Phase Center moved the file, and how far it did, x, y, z in m.
+
+    Phase Center turns the samples to the new origin and adds a note such as
+    "; moved by (0, 0, 0.01) m in body axes", so the convention itself stays.
+    """
+    reference = _metadata_text(metadata, "phase_reference", label, required=False)
+    moved = np.zeros(3)
+    while note := _PHASE_CENTER_MOVE.search(reference):
+        try:
+            moved += np.array([float(value) for value in note[1].split(",")]).reshape(3)
+        except ValueError:
+            break
+        reference = reference[:note.start()]
+    return reference, moved
+
+
 def _assume_field_metadata(metadata, label, expected, *, strict=False):
     """Fill missing declarations; never reinterpret explicitly incompatible fields."""
     for key, required in expected.items():
         try:
             got = _metadata_text(metadata, key, label, required=False)
+            if key == "phase_reference":
+                got = phase_center_move(metadata, label)[0]
         except ValueError:
             got = "<non-scalar annotation>"
         equivalent = {required}
@@ -4183,6 +4205,8 @@ def _validate_declared_coherent_base(
             _assume_field_metadata(candidate, label, {key: required})
             continue
         got = _optional_scalar_text(candidate, key, label)
+        if got is not None and key == "phase_reference":
+            got = phase_center_move(candidate, label)[0]
         if got is None:
             legacy_missing.append(key)
         else:

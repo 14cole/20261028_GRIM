@@ -15,6 +15,8 @@ from GRIM_Backend.assembly.calculation.inspector import ContributionInspector, p
 from GRIM_Backend.assembly.calculation.placed_response import load_placed_response
 from GRIM_Backend.assembly.line_points import Skin
 from GRIM_Backend.assembly.placed_points import check_points, lay_points, point_rows, read_points
+from GRIM_Backend.datasets.grid import RcsGrid
+from GRIM_Backend.datasets.transforms import translate_phase_center
 from GRIM_Backend.geometry.frames import CAD2AXIS, to_axis_frame
 from GRIM_Backend.geometry.surface import TriangleSurface
 from ghost_backend.assembly import fields
@@ -203,6 +205,10 @@ class Files(unittest.TestCase):
             str(path), bor_result=None, placements=[self.line], frequencies_ghz=[GHZ],
             azimuths_deg=list(azimuths), elevations_deg=list(elevations))
         return path
+
+    def moved(self, source, name, x=0.0, y=0.0, z=0.0):
+        """The file as Plotting's Phase Center saves it."""
+        translate_phase_center(RcsGrid.load(str(self.dir / source)), x_m=x, y_m=y, z_m=z).save(str(self.dir / name))
 
     def rewrite(self, source, name, change):
         payload = load(source)
@@ -707,6 +713,19 @@ class SolvedPieces(RoundBodies):
         np.testing.assert_allclose(amplitude(self.features(self.with_piece("order.grim", **few))),
                                    self.added[[2, 11]][:, [2]], atol=1e-12)
 
+    def test_a_piece_that_phase_center_moved(self):
+        """Solved about another origin than the body, and moved to that of the body."""
+        self.moved("inlet.grim", "off.grim", x=-0.03, z=0.02)
+        self.write_in("off.grim", phase_reference=str(load(self.inlet)["phase_reference"]))
+        self.moved("off.grim", "fixed.grim", x=0.03, z=-0.02)
+        off, fixed = (self.with_piece(name) for name in ("off.grim", "fixed.grim"))
+        self.assertEqual([str(text) for text in fixed.validation_warnings if "moved" in text], [
+            "fixed.grim was moved by (1.181, 0, -0.7874) in with Phase Center. Its origin is now there."])
+        self.assertNotIn("moved", str(off.validation_warnings))
+        np.testing.assert_allclose(amplitude(self.features(fixed)), self.added, atol=1e-6)
+        wrong = amplitude(self.features(self.with_piece("off.grim")))
+        self.assertGreater(np.abs(wrong - self.added).max(), 0.1 * np.abs(self.added).max())
+
     def test_a_piece_without_cross_pol(self):
         def two_channels(payload):
             for key in ("rcs_amp_real", "rcs_amp_imag", "rcs_power", "rcs_phase"):
@@ -1039,6 +1058,27 @@ class PlacedParts(BuildFiles):
         np.testing.assert_allclose(both, sum(alone), atol=1e-12)
         self.assertEqual(len(plan.point_records), 3)
 
+    def test_a_part_that_phase_center_moved_to_its_origin(self):
+        """Solved with the skin above z = 0 and off center, it adds what it adds when solved at the origin."""
+        around, level, off = np.arange(0.0, 361.0, 2.0), np.arange(0.0, 91.0, 2.0), (0.004, -0.003, 0.006)
+        write_latch(self.dir / "latch.grim")
+        write_latch(self.dir / "off.grim", field=latch_field(around, level, at=off))
+        self.moved("off.grim", "fixed.grim", *off)
+        self.moved("off.grim", "away.grim", 0.01, 0.0, 0.0)
+        self.moved("away.grim", "back.grim", -0.01, 0.0, 0.0)
+        text = "x,y,z,angle\n0.05,0.2,0.1,30\n-0.1,0.0,0.1,\n"
+        added, said = {}, {}
+        for name in ("latch", "off", "fixed", "back"):
+            added[name], plan = self.built(text, box(), f"{name}.grim")
+            said[name] = [note for note in plan.record_notes if "Phase Center" in note]
+            self.assertEqual("Phase Center" in str(plan.validation_warnings), bool(said[name]))
+        strongest = np.abs(added["latch"]).max()
+        np.testing.assert_allclose(added["fixed"], added["latch"], atol=1e-6 * strongest)
+        np.testing.assert_allclose(added["back"], added["off"], atol=1e-6 * strongest)
+        self.assertGreater(np.abs(added["off"] - added["latch"]).max(), 0.5 * strongest)
+        self.assertEqual(said, {"latch": [], "off": [], "back": [], "fixed": [
+            "fixed.grim was moved by (0.1575, -0.1181, 0.2362) in with Phase Center. Its origin is now there."]})
+
     def test_what_a_placed_part_needs(self):
         level = np.arange(0.0, 91.0, 10.0)
         around = np.arange(0.0, 361.0, 30.0)
@@ -1271,6 +1311,50 @@ class MirrorImages(BuildFiles):
             self.build(**self.MIRROR)
         with self.assertRaisesRegex(ValueError, r"points\.csv:line 2 \(mirror image\) is .* off the skin"):
             self.build(**{**self.MIRROR, "line_response_settings": {}})
+
+
+class MovedOrigin(BuildFiles):
+    """Lines and bodies that Plotting's Phase Center moved."""
+
+    def test_a_line_drawn_off_its_origin(self):
+        angles, x, y = np.arange(0.0, 181.0, 1.0), 0.02, 0.01
+        k, look = 2.0 * np.pi * GHZ * 1e9 / C0, np.radians(angles)
+        turn = np.exp(2j * k * (x * np.cos(look) + y * np.sin(look)))
+        tm, te = (part[:, 0] for part in plate_strip(0.06, angles, np.array([GHZ])))
+        for name, phase in (("seam.grim", 1.0), ("off.grim", turn)):
+            write_line_response(self.dir / name, angles, [GHZ], (tm * phase)[:, None], (0.4 * te * phase)[:, None])
+        self.moved("off.grim", "fixed.grim", x, y)
+        body, built, said = self.body("body.grim", np.arange(0.0, 360.0, 30.0)), {}, {}
+        for name in ("seam", "off", "fixed"):
+            plan = self.plan(body, f"{name}_built.grim", line_datasets={"seam": str(self.dir / f"{name}.grim")})
+            built[name] = amplitude(self.features(plan))
+            said[name] = [note for note in plan.record_notes if "Phase Center" in note]
+        strongest = np.abs(built["seam"]).max()
+        np.testing.assert_allclose(built["fixed"], built["seam"], atol=1e-6 * strongest)
+        self.assertGreater(np.abs(built["off"] - built["seam"]).max(), 0.5 * strongest)
+        self.assertEqual(said, {"seam": [], "off": [], "fixed": [
+            "fixed.grim was moved by (0.7874, 0.3937, 0) in with Phase Center. Its origin is now there."]})
+
+    def test_a_body(self):
+        self.body("body.grim", np.arange(0.0, 360.0, 30.0))
+        self.moved("body.grim", "away.grim", x=0.0254)
+        plan = self.plan(self.dir / "away.grim")
+        note, = (text for text in plan.validation_warnings if "Phase Center" in text)
+        self.assertEqual(note, "away.grim was moved by (1, 0, 0) in with Phase Center. The mesh and the parts must "
+                               "have their origin there too.")
+        self.assertNotIn(note, plan.record_notes)       # to check
+        added = amplitude(self.features(plan))
+        np.testing.assert_allclose(amplitude(load(plan.output_path)) - added, amplitude(load(self.dir / "away.grim")),
+                                   atol=1e-9)
+
+    def test_other_notes_are_still_refused(self):
+        self.body("body.grim", np.arange(0.0, 360.0, 30.0))
+        for note in ("azimuth and elevation swapped", "moved by (0, 0) m in body axes", "moved by hand",
+                     "moved by (0, 0, 1) m in body axes; and more"):
+            self.rewrite(self.dir / "body.grim", "noted.grim", lambda payload: payload.update(
+                phase_reference=f"{payload['phase_reference']}; {note}"))
+            with self.subTest(note), self.assertRaisesRegex(ValueError, "phase_reference="):
+                self.plan(self.dir / "noted.grim")
 
 
 class WholeSolutions(BuildFiles):
