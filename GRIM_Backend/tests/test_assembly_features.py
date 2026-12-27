@@ -645,7 +645,7 @@ class RingGaps(RoundBodies):
         for body, ring, options, said in (
                 ("tube.grim", self.pair("same.grim", "tube.grim"), {}, "hold the same outline"),
                 ("tube.grim", self.pair("other.grim", "tube.grim"), {}, "other.grim is not a round body from GHOST"),
-                ("tube.grim", self.pair("level.grim", "tube.grim"), {}, "level.grim was not solved at .* angles from the nose"),
+                ("tube.grim", self.pair("level.grim", "tube.grim"), {}, "level.grim was not solved at .* angles from \\+y"),
                 ("tube.grim", self.pair("high.grim", "tube.grim"), {}, "high.grim was not solved at 3 GHz"),
                 ("tube.grim", self.pair("fat.grim", "thin.grim"), {}, "lies 0.197 in off the skin of the body"),
                 ("tube.grim", self.pair("tube.grim", "notched.grim"), {}, "Swap the two files"),
@@ -750,8 +750,8 @@ class SolvedPieces(RoundBodies):
         off, fixed = (self.with_piece(name) for name in ("off.grim", "fixed.grim"))
         # In the vehicle's axes: the nose is at azimuth 0 of the files.
         self.assertEqual([str(text) for text in fixed.validation_warnings if "moved" in text], [
-            "fixed.grim was moved by (0, 1.181, -0.7874) inches with Phase Center, in the vehicle's axes "
-            "(x right, y nose, z up). Its origin is now there."])
+            "fixed.grim was moved by (0, 1.181, -0.7874) inches with Phase Center, in the vehicle's axes. "
+            "Its origin is now there."])
         self.assertNotIn("moved", str(off.validation_warnings))
         self.assertNotIn("does not state", str(fixed.validation_warnings))
         np.testing.assert_allclose(amplitude(self.features(fixed)), self.added, atol=1e-6)
@@ -1489,8 +1489,8 @@ class MovedOrigin(BuildFiles):
         for nose, by in ((0.0, "(2, 1, 0.5)"), (90.0, "(1, -2, 0.5)")):
             plan = self.plan(self.dir / "away.grim", f"vehicle_{nose:g}.grim", nose_azimuth_deg=nose)
             note, = (text for text in plan.validation_warnings if "Phase Center" in text)
-            self.assertEqual(note, f"away.grim was moved by {by} inches with Phase Center, in the vehicle's axes "
-                                   "(x right, y nose, z up). The mesh and the parts must have their origin there too.")
+            self.assertEqual(note, f"away.grim was moved by {by} inches with Phase Center, in the vehicle's axes. "
+                                   "The mesh and the parts must have their origin there too.")
             self.assertNotIn(note, plan.record_notes)       # to check
             self.assertNotIn("does not state", str(plan.validation_warnings))
         added = amplitude(self.features(plan))

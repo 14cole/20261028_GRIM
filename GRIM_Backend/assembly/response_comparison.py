@@ -381,7 +381,8 @@ LINE_STYLES = {"point": (0, (1.6, 1.2)), "line": (0, (6, 1.6)), "ring": (0, (3, 
                "variant": (0, (7, 1.6, 1.6, 1.6)),
                "added": (0, (3.5, 1.6))}
 VARIANT_COLORS = ("#e24d8b", "#d28e05", "#0aac23", "#9887ef", "#338ced", "#e76624", "#00a888", "#eb6263")
-SECTORS = (("Nose", 0.), ("Left side", 90.), ("Tail", 180.), ("Right side", 270.))
+# Which way each axis of the mesh lies, counted from its +y in the azimuth of the result.
+SECTORS = (("+x", 270.), ("+y", 0.), ("\u2212x", 90.), ("\u2212y", 180.))
 SECTOR_HALF_WIDTH_DEG = 45.
 TEXT_SIZE = 9
 START_TEXT = "Build the vehicle to see its RCS here, and how much each part adds to it."
@@ -630,8 +631,8 @@ class ResponseComparison(QWidget):
 
     # Angles
 
-    def _nose(self):
-        """Azimuth of the nose in the result, or None when the sides are not known."""
+    def _azimuth_of_y(self):
+        """Azimuth of the mesh's +y in the result, or None when the vehicle is tilted in it."""
         grid = getattr(self._plan, "radar_grid", None)
         if grid is None or abs(grid.get("roll_deg", 0.) or 0.) > 1e-6 or abs(grid["axis_el_deg"]) > 45.:
             return None
@@ -641,7 +642,7 @@ class ResponseComparison(QWidget):
         blocked, current = self.sector.blockSignals(True), self.sector.currentText()
         self.sector.clear()
         self.sector.addItem("All angles", "all")
-        if self._nose() is not None:
+        if self._azimuth_of_y() is not None:
             for name, offset in SECTORS:
                 self.sector.addItem(f"{name}, ±{SECTOR_HALF_WIDTH_DEG:g}°", offset)
         self.sector.addItem("Custom", "custom")
@@ -656,7 +657,7 @@ class ResponseComparison(QWidget):
         azimuths = np.asarray(self._last_result["axes"][0], float)
         start, stop = azimuths[0], azimuths[-1]
         if choice != "all":
-            middle = self._nose() + choice
+            middle = self._azimuth_of_y() + choice
             start, stop = (azimuths[0] + np.mod(middle + side*SECTOR_HALF_WIDTH_DEG - azimuths[0], 360.) for side in (-1, 1))
         for box, value in ((self.range_from, start), (self.range_to, stop)):
             blocked = box.blockSignals(True)
@@ -964,10 +965,10 @@ class ResponseComparison(QWidget):
         axes.set_xlim(*axes.get_xlim())
 
     def _name_sides(self, axes, start, stop):
-        nose = self._nose()
-        if nose is None:
+        at_y = self._azimuth_of_y()
+        if at_y is None:
             return
-        marks = {turn + nose + offset: name.split()[0] for turn in (-720., -360., 0., 360.) for name, offset in SECTORS}
+        marks = {turn + at_y + offset: name for turn in (-720., -360., 0., 360.) for name, offset in SECTORS}
         marks = {angle: name for angle, name in marks.items() if start - 1e-9 <= angle <= stop + 1e-9}
         top = axes.secondary_xaxis("top")
         top.set_xticks(list(marks), list(marks.values()))

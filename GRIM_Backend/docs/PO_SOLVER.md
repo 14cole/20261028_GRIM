@@ -149,8 +149,8 @@ difference to the body.
 ## The mesh
 
 It can be an STL file, a facet file (`.facet`, `.fac`) or an Exodus file (`.exo`, `.e`, `.g`,
-`.gen`). It is solved as it is drawn, in its own axes. If you hand it to Assembly, draw it with the
-nose toward +y, the right side toward +x and the top toward +z.
+`.gen`). It is solved as it is drawn, in its own axes, with +z up. Assembly uses the same axes. Only a gap
+that goes all the way around needs a certain one there: the axis of the round body must lie along y.
 
 It must be the whole outer skin, closed, and fine enough that flat triangles
 follow the curved skin. The tab says up to about which frequency it is when you enter a higher

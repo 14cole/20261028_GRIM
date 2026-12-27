@@ -2,7 +2,7 @@
 
 A CSV has one row per copy, with the columns ``x, y, z``. ``angle`` turns a copy: the direction
 in which the +X of the solved model points on the vehicle, in degrees as seen from above,
-counted like the azimuth from +x toward +y. Where nothing is given it points toward the nose.
+counted like the azimuth from +x toward +y. Where nothing is given it points toward +y.
 On a wall that angle says too little; ``roll_x, roll_y, roll_z`` give the direction there.
 ``nx, ny, nz`` give the outward direction where the surface of the body does not.
 
@@ -139,8 +139,8 @@ def _toward(outward, angle_deg, given):
     if not np.isfinite(angle_deg):
         flat = np.array([0.0, 1.0, 0.0]) - outward[1] * outward
         if np.linalg.norm(flat) < _WALL:
-            raise ValueError("the surface faces straight forward or back here, so the part can't point toward the "
-                             "nose. Give the direction of its +X with the columns roll_x, roll_y, roll_z.")
+            raise ValueError("the surface faces straight along y here, so the +X of the part can't point toward +y. "
+                             "Give its direction with the columns roll_x, roll_y, roll_z.")
         return flat / np.linalg.norm(flat)
     angle = np.radians(angle_deg)
     level = np.array([np.cos(angle), np.sin(angle), 0.0])

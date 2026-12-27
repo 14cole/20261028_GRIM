@@ -704,12 +704,13 @@ law that a dataset declares, or its time convention if it declares none, so a
 mirrored law moves the same way in the body. Composite and
 wide-aperture axes are then labeled **Body X → azimuth 0°** and **Body Y →
 azimuth 90°**; narrower sectors keep cross-range and range labels at their
-acquired azimuth. Assembly CAD axes (+x right, +y nose) are the same body turned
-90° when the nose is at azimuth 0°: rotate a CAD overlay by −90° to match. With
-the nose at azimuth N, rotate it by N − 90°. Datasets without such a declaration
-keep the cross-range/down-range frame at azimuth 0°, which assumes the opposite
-azimuth direction; use Flip X or Flip Y if a known scatterer appears mirrored.
-A mask saved on an image with a different body frame is not loaded.
+acquired azimuth. The x and y axes of a mesh in Assembly are these body
+axes when the mesh's +y is at azimuth 90°, as in a file that was solved from that
+mesh. With +y at azimuth N, rotate a CAD overlay by N − 90° to match. Datasets
+without such a declaration keep the cross-range/down-range frame at azimuth 0°,
+which assumes the opposite azimuth direction; use Flip X or Flip Y if a known
+scatterer appears mirrored. A mask saved on an image with a different body frame
+is not loaded.
 
 Flip X applies only to ISAR cross-range and is disabled on Az. vs D.R., whose
 horizontal coordinates remain acquired azimuths. Flip Y mirrors the range

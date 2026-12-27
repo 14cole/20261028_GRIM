@@ -1456,7 +1456,7 @@ def _surface_dimensions_summary(
             "" if units == "inches"
             else " = " + format_triplet(value / UNIT_SCALE_M["inches"] for value in spans_m) + " in"
         )
-        + " (right x nose x up)"
+        + " (along x, y, z)"
     )
 
 

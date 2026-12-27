@@ -52,7 +52,7 @@ STUDY_FREQUENCIES_GHZ = None      # e.g. (1.0, 2.0); exact stored samples only
 STUDY_AZIMUTHS_DEG = None
 STUDY_ELEVATIONS_DEG = None
 
-# Azimuth in the body file of the mesh's +y axis (the nose). None means as the file
+# Azimuth in the body file of the mesh's +y axis. None means as the file
 # records it, else 90: the file has the axes of the mesh, as from SENTRi. If the model
 # was turned before it was solved, add its turn to 90, counterclockwise from above.
 NOSE_AZIMUTH_DEG = None
@@ -62,7 +62,7 @@ NOSE_AZIMUTH_DEG = None
 # exact base/surface/units/frame registration is reviewed. A surface may also
 # be supplied for a BoR result when mesh-based skin checks and shadowing are
 # desired. The mesh and coordinate files must use the same CAD frame/origin
-# (+y nose, +x right, +z up).
+# (+z up).
 SURFACE_MESH = None               # e.g. "platform.stl" or "platform.exo"
 SURFACE_UNITS = "inches"
 FLIP_SURFACE_NORMALS = False      # True only when mesh winding points inward
@@ -78,7 +78,7 @@ SHADOW_BIAS_M = None              # normally leave None for mesh-scaled default
 # line_id,dataset_id,segment_index,x1,y1,z1,x2,y2,z2,n1x,n1y,n1z,n2x,n2y,n2z
 #
 # Rows for each line_id must be contiguous and numbered from 1. Segments must
-# chain head-to-tail in the CAD frame (+y nose, +x right, +z up). Endpoint
+# chain head-to-tail in the CAD frame of the mesh (+z up). Endpoint
 # normals are explicit so curved-skin frames are interpolated without guessing.
 # The tangent and outward normal fully orient the local 2-D response, so no
 # separate roll vector is needed.
@@ -93,7 +93,7 @@ LINE_FEATURE_DATASETS = {
 #
 # placement_id,dataset_id,x,y,z,nx,ny,nz,roll_x,roll_y,roll_z
 #
-# Coordinates and vectors use the CAD frame (+y nose, +x right, +z up).
+# Coordinates and vectors use the CAD frame of the mesh (+z up).
 # ``dataset_id`` selects one entry below. The normal and roll reference are
 # always explicit: this avoids file-shape inference and makes the full 3-D
 # orientation of an asymmetric antenna unambiguous. For an axisymmetric

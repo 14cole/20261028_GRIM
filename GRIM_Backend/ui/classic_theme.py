@@ -151,6 +151,12 @@ def classic_qss_overrides(palette: Mapping[str, object]) -> str:
     }}
     QCheckBox::indicator:checked {{ background: {field}; border-color: {field_sunken}; image: url("{check_mark}"); }}
     QCheckBox::indicator:disabled {{ background: {face}; }}
+    #vehicleAssemblyPanel QTableView::indicator, #vehicleAssemblyPanel QTreeView::indicator {{
+        width: 12px; height: 12px; background: {field}; border: 1px solid {shadow};
+    }}
+    #vehicleAssemblyPanel QTableView::indicator:checked, #vehicleAssemblyPanel QTreeView::indicator:checked {{
+        image: url("{check_mark}");    /* Else it is almost white in the selected row. */
+    }}
     #mirrorChoice QRadioButton:disabled {{ color: {shadow}; }}
     #mirrorChoice QRadioButton::indicator {{ border-color: {shadow}; background: {field}; }}
     #mirrorChoice QRadioButton::indicator:disabled {{ background: {face}; }}

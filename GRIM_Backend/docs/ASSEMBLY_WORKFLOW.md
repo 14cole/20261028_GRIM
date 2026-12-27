@@ -38,7 +38,8 @@ inlets, antennas, latches and fasteners, and lines such as gaps, seams and doors
   and median of the vehicle and of each part over the angles you choose. See
   [Results](#results).
 
-CAD axes are +x right, +y nose, +z up.
+Everything is in the axes of the mesh, with +z up. Which side of the vehicle is toward +x or +y
+depends on how the mesh is drawn.
 
 ## 3-D view
 
@@ -217,7 +218,7 @@ part was solved elsewhere, select the subtracted file in Plotting, choose **Phas
 where the middle of the part meets the outer skin in that solve, such as 0, 0, 0.1 in. Save the new
 dataset and use that file. The build says how far it was moved.
 
-The CSV has one row per copy, in the vehicle's units and axes (x right, y nose, z up):
+The CSV has one row per copy, in the vehicle's units and the axes of the mesh:
 
 ```
 x,y,z,angle
@@ -229,15 +230,15 @@ x,y,z,angle
 
 - For a round part, such as a fastener, `x,y,z` is all it needs.
 - **`angle`** is for a part that is not round. It says where the +X of the solved model points on
-  the vehicle, in degrees as seen from above, counted like the azimuth: 0 is +x, the right side, and
-  90 is +y, the nose. Without it +X points toward the nose. These four are latches around a door:
-  two lie along the vehicle and two across it.
+  the vehicle, in degrees as seen from above, counted like the azimuth: 0 is +x and
+  90 is +y. Without it +X points toward +y. These four are latches around a door: two lie along y
+  and two across it.
 - The outward direction comes from the surface: on round skin that of the round shape, not that of
   the flat triangle. Columns `nx, ny, nz` give it where the body has no mesh, and decide at a thin
   edge.
-- On a vertical wall an angle seen from above does not tell up from down, and at the tip of the nose
-  there is no way toward the nose. GRIM says so. Give the direction of +X there with the columns
-  `roll_x, roll_y, roll_z`.
+- On a vertical wall an angle seen from above does not tell up from down, and where the
+  surface faces straight along y there is no way toward +y. GRIM says so. Give the direction of +X
+  there with the columns `roll_x, roll_y, roll_z`.
 - A `name` column names the copies. Several may have the same name. Other columns are left out.
 - The response must hold every frequency of the body. If it does not, its row says which to add.
 
@@ -247,7 +248,7 @@ one row. The points are checked against the surface, as those of a line are: see
 selected part show how each copy is turned.
 
 A copy adds to the looks above its own skin only. When it is seen edge-on, GRIM uses the cut of its
-response at elevation 0: for a latch on a straight tube seen from the nose, and for one on top of a
+response at elevation 0: for a latch on a straight tube seen from its end, and for one on top of a
 wing in a whole cut at elevation 0. Up to 0.25 degrees below its skin counts as edge-on, because the
 directions that a mesh gives are a little off. **Seen from → Every direction in the file** on the
 part's page also uses the looks from below its skin, if the file has them.
@@ -271,7 +272,7 @@ GHOST, which GRIM expands along it. Drop the two files together, or use
 
 ### The CSV
 
-One row per point, in the order of the line, in the vehicle's units and axes (x right, y nose, z up):
+One row per point, in the order of the line, in the vehicle's units and the axes of the mesh:
 
 ```
 line,x,y,z
@@ -345,7 +346,7 @@ on your right. The window and the part's page list it:
 | Line | Start (in) | End (in) | Right side of drawing | Off the surface (in) |
 | --- | --- | --- | --- | --- |
 | door | 3.864, 6, 1.035 | back at the start | inside the loop | 0.01 |
-| seam | 0, -20, -4 | 0, 10, -4 | left | 0 |
+| seam | 0, -20, -4 | 0, 10, -4 | −x | 0 |
 
 In the 3-D view the selected part has an arrowhead at the end of each line and violet marks on the
 drawing's right side. Check **Flip the 2-D drawing** if the drawing has left and right the other way
@@ -486,9 +487,9 @@ creeping waves.
 The page opens after each build. It shows one frequency, elevation and
 polarization at a time.
 
-- **Angles** sets what the table counts: all angles, 45 degrees either side of the
-  nose, a side or the tail, or a range you type. A range may run through 0. The
-  plot shades it.
+- **Angles** sets what the table counts: all angles, 45 degrees either side of
+  +x, +y, −x or −y of the mesh, or a range you type. A range may run through 0. The
+  plot shades it, and names the four directions along its top.
 - **The table** has the whole vehicle first, then its parts from the highest average
   to the lowest. Check a part to draw it, in the color it has in the parts list.
 - **If removed** says how many dB the vehicle's average changes when that part is

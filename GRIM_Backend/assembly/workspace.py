@@ -9,7 +9,7 @@ shadowing; nothing in this module performs or approximates those calculations.
 
 All scene coordinates are meters in the documented vehicle CAD frame::
 
-    +x = right, +y = nose, +z = up
+    +x, +y and +z of the mesh, with +z = up
 
 The optional Qt/Matplotlib classes are defined when those normal GRIM runtime
 dependencies are importable.  The NumPy geometry helpers and scene model stay
@@ -94,13 +94,13 @@ MAX_DISPLAY_TRIANGLES = max(TRIANGLE_DETAIL_CAPS.values())
 
 BODY_RENDER_MODES = ("Solid", "Solid + edges", "Wireframe")
 
-# Camera names include the visible CAD plane so the view remains physically
-# unambiguous even when a vehicle's informal "front" naming differs by team.
+# The views are named after the axis that they look from, because which side is the
+# front or the right depends on how the vehicle lies in its mesh.
 CAMERA_PRESETS = {
     "Isometric": (24.0, -58.0),
-    "Nose (X–Z)": (0.0, 90.0),
-    "Right side (Y–Z)": (0.0, 0.0),
-    "Top (X–Y)": (90.0, -90.0),
+    "From +y (x–z)": (0.0, 90.0),
+    "From +x (y–z)": (0.0, 0.0),
+    "From +z (x–y)": (90.0, -90.0),
 }
 
 # One color per part, so the parts list doubles as the key of the 3-D view.
@@ -1396,7 +1396,7 @@ if GUI_AVAILABLE:
             parent: QWidget | None = None,
             *,
             model: AssemblySceneModel | None = None,
-            axis_names: tuple[str, str, str] = ("X right", "Y nose", "Z up"),
+            axis_names: tuple[str, str, str] = ("x", "y", "z"),
         ) -> None:
             self._axis_names = axis_names
             self.figure = Figure(figsize=(8.0, 6.0), dpi=100)
