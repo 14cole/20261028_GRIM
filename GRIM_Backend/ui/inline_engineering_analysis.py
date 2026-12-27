@@ -830,15 +830,14 @@ class InlineEngineeringAnalysis(EngineeringAnalysisPresenter, QWidget):
             def finish_step(result, error):
                 self._waiting_slider_step = None
                 hold = self.owner._button_checked(getattr(self.owner, 'btn_hold', None))
-                before = {id(artist): getattr(artist, '_grim_trace_key', None)
-                          for axes in figure.axes for artist in (*axes.lines, *axes.collections)}
+                before = self.owner._plot_trace_keys()
                 self.owner._slider_dispatching = True     # The plot belongs to this step and doesn't end it.
                 try:
                     drawn = publish(result, error)
                 finally:
                     self.owner._slider_dispatching = False
                 if drawn and hold:
-                    self.owner._tag_plot_slider_artists(before, set(before.values()) - {None})     # The next step replaces them.
+                    self.owner._tag_plot_slider_artists(before)     # The next step replaces them.
                 self._end_slider_step(drawn, token)
             self._analysis_runner.submit(compute, finish_step)
 

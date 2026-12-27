@@ -2091,6 +2091,11 @@ class PhaseAnalysisOptions(WindowTestCase):
                   [np.asarray(line.get_ydata()) for line in self.window.plot_figure.axes[0].lines])
         return {round(float(np.max(values))) for values in curves if len(values) > 2}
 
+    def colors(self):
+        """The color of each curve in the upper plot, by its largest value and its label."""
+        return {(round(float(np.max(line.get_ydata()))), line.get_label()): line.get_color()
+                for line in self.window.plot_figure.axes[0].lines if getattr(line, "_grim_dataset_key", None) is not None}
+
     def sweep(self, axis):
         """Export a sweep, and return its result and, for each picture, the step and the largest value of the plot in dB."""
         window, bar, taken = self.window, self.window.plot_slider, []
@@ -2177,10 +2182,51 @@ class PhaseAnalysisOptions(WindowTestCase):
                     window.btn_hold.setChecked(True)
                     self.assertEqual([step(1), step(2)], [{20, 40}, {20, 60}])
                     self.assertEqual([show(3), step(1)], [{20, 60, 80}, {20, 40, 80}])
-                    if threshold == 0 or view == "I/Q trajectory":
-                        # A held curve stays, too, after the slider was at its place.
-                        self.assertEqual([step(0), step(2)], [{20, 80}, {20, 60, 80}])
+                    # A held curve stays, too, after the slider was at its place.
+                    self.assertEqual([step(0), step(2)], [{20, 80}, {20, 60, 80}])
+                    if view != "I/Q trajectory":     # Its colors follow the sweep.
+                        held = {curve: color for curve, color in self.colors().items() if curve[0] != 60}
+                        self.assertEqual([step(3), step(2)], [{20, 80}, {20, 60, 80}])
+                        self.assertEqual({curve: color for curve, color in self.colors().items() if curve[0] != 60}, held)
                 window.btn_hold.setChecked(False)
+
+    def test_the_slider_keeps_a_held_curve_at_its_place(self):
+        """Also in the other plot types, and in its color."""
+        window, bar = self.window, self.window.plot_slider
+        self.add_rising()
+        self.click("slider")
+        window.analysis_controls.set_sector_settings(boxes=[
+            {"name": "Front", "azimuth_band": (-5.0, 45.0), "frequency_band": (8e9, 12e9)}])
+
+        def curves():
+            self.assertTrue(self.wait(lambda: not getattr(window, "_ordinary_plot_pending", False)))
+            self.settle()
+            return [(line.get_color(), tuple(np.nan_to_num(line.get_ydata()))) for line in window.plot_figure.axes[0].lines
+                    if getattr(line, "_grim_dataset_key", None) is not None]
+
+        def step(row):
+            window._on_plot_slider_moved(row)
+            return curves()
+        for background in (False, True):
+            window._plot_async_threshold = 0 if background else 10**9
+            for button, axis, sweep in (
+                    ("azimuth_rect", "elevation", window.list_az), ("azimuth_polar", "elevation", window.list_az),
+                    ("frequency", "elevation", window.list_freq), ("elevation_sweep", "azimuth", window.list_elev),
+                    ("sector_stats", "elevation", window.list_az)):
+                with self.subTest(button, background=background):
+                    window.btn_hold.setChecked(False)
+                    for values in (window.list_az, window.list_elev, window.list_freq):
+                        values.clearSelection()
+                        values.item(0).setSelected(True)
+                    sweep.selectAll()
+                    self.click(button)
+                    bar.combo_axis.setCurrentIndex(bar.combo_axis.findData(axis))
+                    held = curves()
+                    self.assertEqual(len(held), 1)
+                    window.btn_hold.setChecked(True)
+                    for row, count in ((1, 2), (0, 1), (2, 2), (0, 1), (3, 2)):
+                        now = step(row)
+                        self.assertEqual((len(now), now[0]), (count, held[0]))
 
     def test_the_name_of_a_dataset_does_not_tell_whether_a_plot_is_drawn(self):
         window = self.window

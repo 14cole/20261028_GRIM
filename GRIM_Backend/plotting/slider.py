@@ -242,8 +242,7 @@ class PlotSliderMixin:
                     if getattr(artist, "_grim_slider_trace", False):
                         self._release_artist_native_samples(artist)
                         artist.remove()
-            before = {id(artist) for ax in self.plot_figure.axes
-                      for artist in (*ax.lines, *ax.collections)}
+            before = self._plot_trace_keys()
         try:
             self._render_plot_mode(mode)
         except Exception as exc:
@@ -275,10 +274,16 @@ class PlotSliderMixin:
         from GRIM_Backend.ui.sweep_export import start_sweep_export
         start_sweep_export(self)
 
-    def _tag_plot_slider_artists(self, before, held=()) -> None:
-        # Keep pre-existing held bands, but replace this slider's own
+    def _plot_trace_keys(self) -> dict:
+        """The trace key of each curve and band in the plot, or None, by the id of its artist."""
+        return {id(artist): getattr(artist, "_grim_trace_key", None)
+                for ax in self.plot_figure.axes for artist in (*ax.lines, *ax.collections)}
+
+    def _tag_plot_slider_artists(self, before) -> None:
+        # Keep pre-existing held curves and bands, but replace this slider's own
         # previous curves and bands. Markers re-snap after every render.
-        # A curve with a trace key in `held` was there before, and was only drawn again.
+        # A held curve at the same place was drawn again: it has the key of one that was there before.
+        held = set(before.values()) - {None}
         for ax in self.plot_figure.axes:
             for artist in (*ax.lines, *ax.collections):
                 key = getattr(artist, "_grim_dataset_key", None)
