@@ -53,8 +53,8 @@ Besides, about 500 names are imported in a file that does not use them, and nobo
 | Files | Lines | What they are |
 |---|---:|---|
 | `GRIM_Backend/isar/bpde.py`, `repeats.py` | 2,499 | Separating a support from the target, and comparing repeated measurements. No tab and no test uses them. The guide offers them for own scripts. |
-| `tools/GHOST/ghost_backend/data_tools`, without `native_samples.py` | 2,409 | CEM Tools, a separate older program with its own window and command line: subtract, join polarizations or frequencies, rename, convert. Plotting does the same. |
-| `tools/GHOST/ghost_backend/geometry/rotate_geo.py`, `GRIM_Backend/io/inspect_ss.py` | 363 | Two small stand-alone scripts: rotate a `.geo` file, print the header of an Xpatch file. |
+| `tools/GHOST/ghost_backend/data_tools`, without `native_samples.py` | 2,409 | CEM Tools, a separate program with its own window and command line. It subtracts, joins, renames or converts whole folders of files; Plotting does this for the files that are selected. GHOST's batch runs sort their results into the folders `OPN` and `FRD` for it. **Better kept**, unless nobody uses it. |
+| `tools/GHOST/ghost_backend/geometry/rotate_geo.py`, `GRIM_Backend/io/inspect_ss.py` | 363 | Two small stand-alone scripts: rotate a `.geo` file, which no tab can do, and print the header of an Xpatch file. **Better kept.** |
 | `tools/GHOST/studies/fmm_backend` and `tests/test_twod_fmm_study.py` | 63 files | The finished study behind the fast multipole method, which is in GHOST itself. Its test takes two to four minutes of every test run. One file, `systems.py`, is also used by the study `corner_grading` and would move there. |
 | `airfoil.geo` in the top folder | 1 file | A second copy of `tools/GHOST/ghost_backend/airfoil.geo`, which is the one that is read. |
 
