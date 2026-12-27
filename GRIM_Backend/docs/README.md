@@ -138,7 +138,8 @@ Start/end symbols and arrows show acquisition order, not elapsed time.
 The legend stands beside the plot, where it covers no sample, and can be dragged.
 Its head holds what all entries have in common; each entry names only the rest.
 The other views of Phase Analysis and those of **Polarization** have their
-legends beside the plot, too. With **Hold**, each entry names its dataset.
+legends beside the plot, too. With **Hold**, each entry names its dataset. In
+Magnitude + phase, a magnitude curve has the color of its wrapped phase below.
 
 Use **Hide settings** / **Show settings** in the analysis header to toggle its controls while
 keeping the current plot and I/Q cursor active. Expanded controls scroll when

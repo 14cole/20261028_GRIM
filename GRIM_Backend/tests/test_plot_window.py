@@ -1412,8 +1412,72 @@ class PanelLegends(WindowTestCase):
                         texts = [text.get_text().replace("\n", " ") for text in axes.get_legend().get_texts()]
                         self.assertEqual(len(set(texts)), len(axes.lines))
                         for azimuth in (0, 1):
-                            look = f"azimuth={azimuth} deg · "
-                            self.assertEqual(sum(text.startswith(look) for text in texts), len(axes.lines) // 2, texts)
+                            look = f"azimuth={azimuth} deg"
+                            self.assertEqual(sum(text.split(" · ")[0] == look for text in texts), len(axes.lines) // 2, texts)
+
+    def test_with_hold_the_upper_panel_names_the_datasets(self):
+        window = self.window
+        self.show_view("phase_analysis", "Magnitude + phase")
+
+        def upper():
+            window.plot_canvas.draw()
+            legend = window.plot_figure.axes[0].get_legend()
+            self.assert_apart()
+            return [text.get_text() for text in legend.get_texts()] if legend is not None and legend.get_visible() else None
+
+        def assert_same_colors():
+            magnitude, phase = window.plot_figure.axes
+            wrapped = [line for line in phase.lines if line.get_label().endswith("Wrapped")]
+            self.assertEqual([line.get_color() for line in magnitude.lines], [line.get_color() for line in wrapped])
+            self.assertEqual([line._grim_dataset_key for line in magnitude.lines],
+                             [line._grim_dataset_key for line in wrapped])
+        self.assertIsNone(upper())     # The title names a single one.
+        window.chk_plot_legend.setChecked(False)
+        window.chk_plot_legend.setChecked(True)
+        self.assertIsNone(upper())
+        window.btn_hold.setChecked(True)
+        window.inline_analysis.dataset_combo.setCurrentIndex(1)
+        self.update_view()
+        self.assertEqual(upper(), ["rocket_run_1", "rocket_run_2"])
+        assert_same_colors()
+        colors = [line.get_color() for line in window.plot_ax.lines]
+        self.assertEqual(len(set(colors)), 2)
+        window.chk_plot_legend.setChecked(False)
+        self.assertIsNone(upper())
+        window.chk_plot_legend.setChecked(True)
+        self.assertEqual(upper(), ["rocket_run_1", "rocket_run_2"])
+        # A color for a dataset holds for new curves, too, and can be taken back.
+        key = window.plot_ax.lines[1]._grim_dataset_key
+        window._set_dataset_plot_style([key], color="#ff00ff")
+        self.update_view()
+        self.assertEqual(window.plot_ax.lines[1].get_color(), "#ff00ff")
+        assert_same_colors()
+        window._set_dataset_plot_style([key])
+        self.assertNotIn(window.plot_ax.lines[1].get_color(), ("#ff00ff", colors[0]))
+        assert_same_colors()
+        window._remove_plot_dataset(key)
+        self.assertIsNone(upper())
+        # Ten cuts have different colors, and one that is drawn again keeps its own.
+        grid = window.table.item(0, 0).data(Qt.UserRole)
+        self.add(RcsGrid(np.arange(9.0), [0.0], grid.frequencies, ["HH"], rcs=np.tile(grid.rcs[:1, :, :, :1], (9, 1, 1, 1)),
+                         units=grid.units), "nine")
+        self.select(2)
+        for azimuth in range(9):
+            window.list_az.clearSelection()
+            window.list_az.item(azimuth).setSelected(True)
+            self.settle()
+            self.show_view("phase_analysis", "Magnitude + phase")
+        self.assertEqual(len(window.plot_ax.lines), 10)
+        color = window.plot_ax.lines[-1].get_color()
+        for azimuth in (0, 8):
+            self.assertEqual(len({line.get_color() for line in window.plot_ax.lines}), 10)
+            assert_same_colors()
+            window.list_az.clearSelection()
+            window.list_az.item(azimuth).setSelected(True)
+            self.settle()
+            self.show_view("phase_analysis", "Magnitude + phase")
+        self.assertEqual(len(window.plot_ax.lines), 10)
+        self.assertEqual(window.plot_ax.lines[-1].get_color(), color)
 
     def test_y_labels_stay_apart(self):
         for size in ((1500, 900), (1280, 720)):
@@ -1534,6 +1598,33 @@ class PhaseAnalysisLegend(WindowTestCase):
         self.assertEqual([text.get_text() for text in ax.get_legend().get_texts()], ["first"])
         self.assertEqual(ax.get_legend().get_title().get_text(), "HH, azimuth=0 deg,\nelevation=0 deg")
         self.assert_beside(ax)
+
+    def test_linked_panels_have_none(self):
+        self.runs(["first", "second"])
+        self.window.inline_analysis.iq_controls.linked_checkbox.setChecked(True)
+        for view in self.VIEWS[:3]:
+            with self.subTest(view):
+                self.show_view(view)
+                panels = self.window.inline_analysis._iq_controller.axes
+                self.assertEqual(len(panels), 3)
+                for on in (True, False, True):
+                    self.window.chk_plot_legend.setChecked(on)
+                    self.window.plot_canvas.draw()
+                    self.assertEqual([ax.get_legend() is not None and ax.get_legend().get_visible() for ax in panels],
+                                     [on, False, False])
+
+    def test_a_linked_panel_with_two_units_names_them(self):
+        """Its axis can't, because the levels of the two files differ in their unit."""
+        self.runs(["first", "second"])
+        self.window.table.item(1, 0).data(Qt.UserRole).units["rcs_log_unit"] = "dB"
+        self.window.inline_analysis.iq_controls.linked_checkbox.setChecked(True)
+        self.show_view("I/Q overlay A / B")
+        magnitude = self.window.inline_analysis._iq_controller.axes[1]
+        for on in (True, False, True):
+            self.window.chk_plot_legend.setChecked(on)
+            self.assertEqual(magnitude.get_legend().get_visible(), on)
+        self.assertEqual([text.get_text() for text in magnitude.get_legend().get_texts()],
+                         ["A: first (dBsm)", "B: second (dB)"])
 
     def test_long_names_share_their_beginning(self):
         self.window.resize(1500, 900)

@@ -3042,8 +3042,8 @@ class PlotOpsMixin(PlotMarkersMixin, PlotSliderMixin, DatasetPlotStyleMixin):
             legend = ax.get_legend()
             handles, labels = ax.get_legend_handles_labels()
             labels = [getattr(handle, "_grim_legend_text", label) for handle, label in zip(handles, labels)]
-            # A panel of an analysis can say that it has no legend.
-            if not show or not handles or not getattr(ax, "_grim_shows_legend", True):
+            # A panel of an analysis can have none, or one from the second curve on.
+            if not show or len(handles) < getattr(ax, "_grim_legend_from", 1):
                 if legend is not None:
                     legend.set_visible(False)
                 continue

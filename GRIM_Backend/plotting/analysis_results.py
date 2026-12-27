@@ -38,12 +38,13 @@ class AnalysisTrace:
     label: str | None = None
     runs: object = None
     split_gaps: bool = True
+    cut_color: int | None = None     # 0: the color of the cut, the same in every panel. 1: the next one.
     style: dict = field(default_factory=dict)
 
 
 @dataclass
 class AnalysisResult:
-    axes: list[dict] = field(default_factory=list)
+    axes: list[dict] = field(default_factory=list)     # "legend": the number of curves from which there is one.
     traces: list[AnalysisTrace] = field(default_factory=list)
     rows: list = field(default_factory=list)
     notes: list[str] = field(default_factory=list)
@@ -51,8 +52,8 @@ class AnalysisResult:
     equal_aspect: bool = False
     share_x: bool = True
 
-    def trace(self, panel, x, y, label=None, *, runs=None, split_gaps=True, **style):
-        self.traces.append(AnalysisTrace(panel, np.asarray(x), np.asarray(y), label, runs, split_gaps, style))
+    def trace(self, panel, x, y, label=None, *, runs=None, split_gaps=True, cut_color=None, **style):
+        self.traces.append(AnalysisTrace(panel, np.asarray(x), np.asarray(y), label, runs, split_gaps, cut_color, style))
 
 
 def phase_analysis(cut, view, options: AnalysisOptions, *, reference=None):
@@ -113,7 +114,7 @@ def phase_analysis(cut, view, options: AnalysisOptions, *, reference=None):
             maximum_gap_hz=options.maximum_gap * scale if options.maximum_gap else None,
             time_sign=sign, native_indices=cut.native_indices)
         x = report["x_hz"] / scale
-        result.axes = [dict(ylabel="Phase (deg)", title=cut.label, legend=True),
+        result.axes = [dict(ylabel="Phase (deg)", title=cut.label, legend=1),
                        dict(xlabel=f"Frequency ({cut.x_unit})", ylabel="Residual (deg)")]
         result.trace(0, x, np.rad2deg(report["unwrapped"]), "Local unwrapped phase", runs=report["runs"])
         result.trace(0, x, np.rad2deg(report["fitted"]), "Fit", runs=report["runs"], linestyle="--")
@@ -132,13 +133,15 @@ def phase_analysis(cut, view, options: AnalysisOptions, *, reference=None):
         for label, values in (("Fit residual", report["residual"]), ("Unwrapped phase", report["unwrapped"]), ("Fitted phase", report["fitted"])):
             samples.extend(run_samples(label, x, np.rad2deg(values), "deg", report["runs"]))
     else:
-        result.axes = [dict(ylabel=cut.level_unit, title=cut.label),
-                       dict(xlabel=f"{cut.axis} ({cut.x_unit})", ylabel="Phase (deg)", legend=True)]
+        # The title names a single cut. With Hold, the upper legend names each.
+        result.axes = [dict(ylabel=cut.level_unit, title=cut.label, legend=2),
+                       dict(xlabel=f"{cut.axis} ({cut.x_unit})", ylabel="Phase (deg)", legend=1)]
         runs = list(finite_runs(cut.x, np.isfinite(cut.db), maximum_gap=options.maximum_gap,
                                 native_indices=cut.native_indices))
-        result.trace(0, cut.x, cut.db, cut.level_unit, runs=runs)
-        result.trace(1, cut.x, np.rad2deg(phases["wrapped"]), "Wrapped", runs=phases["runs"])
-        result.trace(1, cut.x, np.rad2deg(phases["unwrapped"]), "Locally unwrapped", runs=phases["runs"], linestyle="--")
+        result.trace(0, cut.x, cut.db, cut.level_unit, runs=runs, cut_color=0)
+        result.trace(1, cut.x, np.rad2deg(phases["wrapped"]), "Wrapped", runs=phases["runs"], cut_color=0)
+        result.trace(1, cut.x, np.rad2deg(phases["unwrapped"]), "Locally unwrapped", runs=phases["runs"],
+                     cut_color=1, linestyle="--")
         notes.append("Each finite, magnitude-qualified run is unwrapped independently; no phase continuity is assumed across gaps.")
         samples.extend(run_samples("Magnitude", cut.x, cut.db, cut.level_unit, runs))
         for label, values in (("Wrapped phase", phases["wrapped"]), ("Unwrapped phase", phases["unwrapped"])):
@@ -194,8 +197,8 @@ def polarization_analysis(cuts, pairs, view, options: AnalysisOptions, *, fallba
                 ("Region", str(options.region) if options.region else "Full cut", example.x_unit),
                 ("Magnitude mask", number(options.floor_db), "dB below each selected channel peak")]
     rows.append(("Declared conventions", " ".join(example.notes), "advisory; no convention conversion"))
-    result.axes = [dict(ylabel=example.level_unit, title=example.label.split(" | ")[0] + " — polarization cuts", legend=True, grid=True),
-                   dict(xlabel=f"{example.axis} ({example.x_unit})", ylabel="Phase difference (deg)" if view == "phase" else "Power ratio (dB)", legend=True, grid=True)]
+    result.axes = [dict(ylabel=example.level_unit, title=example.label.split(" | ")[0] + " — polarization cuts", legend=1, grid=True),
+                   dict(xlabel=f"{example.axis} ({example.x_unit})", ylabel="Phase difference (deg)" if view == "phase" else "Power ratio (dB)", legend=1, grid=True)]
     result.notes.append("Ratios and their median use linear power before dB conversion; "
         "zero ratios remain included when retained by the selected magnitude mask. "
         "Channel phases use authoritative complex samples. Channel names are used as supplied. "
