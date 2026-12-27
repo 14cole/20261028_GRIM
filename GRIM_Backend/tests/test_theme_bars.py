@@ -1,4 +1,7 @@
-"""Scroll bars, bars between panels and table corners follow GRIM's theme, whatever Windows is set to."""
+"""Scroll bars, bars between panels and table corners follow GRIM's theme, whatever Windows is set to.
+
+Gray texts can be read in every theme.
+"""
 import os
 import unittest
 from unittest.mock import patch
@@ -8,8 +11,8 @@ os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 import numpy as np
 from PySide6.QtCore import QPoint, Qt
 from PySide6.QtGui import QColor, QImage, QPalette
-from PySide6.QtWidgets import (QAbstractButton, QApplication, QHBoxLayout, QLabel, QScrollArea, QSplitter,
-                               QTabBar, QTableWidget, QVBoxLayout, QWidget)
+from PySide6.QtWidgets import (QAbstractButton, QApplication, QHBoxLayout, QLabel, QPushButton, QScrollArea,
+                               QSplitter, QTabBar, QTableWidget, QVBoxLayout, QWidget)
 
 from GRIM_Backend.ui.palette import APPLICATION_PALETTES
 from GRIM_Backend.ui.theme import build_qss
@@ -77,6 +80,33 @@ class Bars(unittest.TestCase):
                             contrast = (shown.max() + .05) / (shown.min() + .05)
                             self.assertGreater(contrast, 2.)
                             self.assertLess(contrast, 4.5)
+
+
+class GrayTexts(unittest.TestCase):
+    def test_they_can_be_read(self):
+        self.app = QApplication.instance() or QApplication([])
+        for name, palette in APPLICATION_PALETTES.items():
+            labels, button = [QLabel("Plot Tools"), QLabel("What a choice does")], QPushButton("Save")
+            for label, kind in zip(labels, ("plotCommonLabel", "hint")):
+                label.setObjectName(kind)
+            button.setEnabled(False)
+            for widget in (*labels, button):
+                self.addCleanup(widget.deleteLater)
+                widget.setStyleSheet(build_qss(palette))
+                widget.ensurePolished()
+
+            def contrast(color, back):
+                light, dark = sorted((luminance(QColor(c).getRgb()[:3]) for c in (color, back)), reverse=True)
+                return (light + .05) / (dark + .05)
+            with self.subTest(name):
+                for label in labels:
+                    text = label.palette().color(QPalette.ColorRole.WindowText)
+                    self.assertEqual(text, QColor(palette["muted"]))
+                    for back in ("win_bg", "panel_bg", "head_bg"):
+                        self.assertGreater(contrast(text, palette[back]), 4.5)
+                if not palette["is_dark"]:     # What is switched off stays paler than a gray text.
+                    off = button.palette().color(QPalette.ColorGroup.Disabled, QPalette.ColorRole.ButtonText)
+                    self.assertLess(contrast(off, palette["win_bg"]), 3.)
 
 
 class Window(WindowTestCase):

@@ -24,7 +24,7 @@ from PySide6.QtWidgets import (
 )
 
 from GRIM_Backend.datasets.metadata import canonical_time_convention
-from GRIM_Backend.plotting.modes.common import NativeSamples, decimate_line
+from GRIM_Backend.plotting.modes.common import NativeSamples, decimate_line, legend_label
 from GRIM_Backend.plotting.iq_tools import (
     compare_iq, compensate_iq, iq_series, prepare_repeat_iq, sample_repeat_iq,
 )
@@ -502,7 +502,7 @@ class IQController:
             ax.plot(ends[:, 0], ends[:, 1], "s", markersize=6, markerfacecolor="none",
                     markeredgecolor="0.55", linestyle="none", label="_segment_end")
         # Legend describes series without encoding a misleading fixed sweep color.
-        label = self._series_label(index, item)
+        label = legend_label(self._series_label(index, item))
         legend, = ax.plot([], [], linestyle=style, marker=marker, color="0.55", label=label)
         legend._grim_legend_text = legend_text = self._legend_text(index)
         self._register_marker_line(legend, item, "legend")
@@ -522,10 +522,10 @@ class IQController:
                 breaks = sorted(set(breaks))
                 xx, yy = np.insert(x, breaks, np.nan), np.insert(yy, breaks, np.nan)
                 dx, dy, reduced = decimate_line(xx, yy, max_points=20_000)
-                legend_label = f"{label} ({item['level_unit']})" if target is top else label
+                panel_label = f"{label} ({item['level_unit']})" if target is top else label
                 line, = target.plot(dx, dy, linestyle=style, linewidth=1.1,
                                     marker="." if len(item["runs"]) > np.count_nonzero(validity) / 2 else None,
-                                    markersize=3, label=legend_label, color=f"C{index % 10}")
+                                    markersize=3, label=panel_label, color=f"C{index % 10}")
                 line._grim_legend_text = f"{legend_text} ({item['level_unit']})" if target is top else legend_text
                 if reduced:
                     line._grim_native_samples = NativeSamples.curve(xx, yy)
@@ -814,7 +814,8 @@ class IQController:
         if not already_drawn:
             self._repeat_markers = []
             for cut in self._repeat_cuts:
-                marker, = ax.plot([], [], "o", markersize=7, label="_run")
+                # The edge shows the dots whose color is close to the background.
+                marker, = ax.plot([], [], "o", markersize=7, label="_run", markeredgecolor="0.5", markeredgewidth=.8)
                 self._repeat_markers.append(marker)
             self._repeat_mean, = ax.plot([], [], "+", color="#f4a261", markersize=14,
                                         markeredgewidth=2, label="Complex mean")
@@ -824,7 +825,7 @@ class IQController:
             marker = self._repeat_markers[int(report["cut_indices"][index])]
             marker.set_data([fields[index].real], [fields[index].imag])
             marker.set_color(self.cmap(index / max(1, len(fields) - 1)))
-            marker.set_label(report["labels"][index] if len(fields) <= 8 else "_run")
+            marker.set_label(legend_label(report["labels"][index]) if len(fields) <= 8 else "_run")
             marker._grim_legend_text = self._legend_text(int(report["cut_indices"][index]))
         mean = report["display_mean_field"]
         self._repeat_mean.set_data([np.real(mean)], [np.imag(mean)])

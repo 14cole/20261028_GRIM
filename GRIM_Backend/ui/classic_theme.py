@@ -55,7 +55,6 @@ def classic_qss_overrides(palette: Mapping[str, object]) -> str:
     dark = str(palette.get("bevel_dark", "#404040"))
     navy = str(palette["checked_bg"])
     grid = str(palette["grid"])
-    muted = str(palette["muted"])
     checked_face = str(palette.get("checked_face", "#e8e6e0"))
     raised = f"{light} {dark} {dark} {light}"
     sunken = f"{shadow} {light} {light} {shadow}"
@@ -107,7 +106,7 @@ def classic_qss_overrides(palette: Mapping[str, object]) -> str:
     QToolButton:pressed, QPushButton:pressed {{ border-color: {sunken}; padding: 4px 8px 2px 10px; }}
     QToolButton:checked {{ background: {checked_face}; color: {text}; border-color: {sunken}; }}
     QToolButton:focus, QPushButton:focus {{ border: 2px solid; border-color: {raised}; outline: 1px dotted {text}; }}
-    QToolButton:disabled, QPushButton:disabled {{ background: {face}; color: {muted}; border-color: {raised}; }}
+    QToolButton:disabled, QPushButton:disabled {{ background: {face}; color: {shadow}; border-color: {raised}; }}
     /* FREDDY's embedded navigation rail (its own stylesheet, re-applied by the
        GRIM integration hook). */
     QToolButton#ModeNavButton {{
@@ -129,7 +128,7 @@ def classic_qss_overrides(palette: Mapping[str, object]) -> str:
         border: 2px solid; border-color: {field_sunken};
     }}
     QLineEdit:disabled, QComboBox:disabled, QDoubleSpinBox:disabled, QSpinBox:disabled {{
-        background: {face}; color: {muted}; border-color: {field_sunken};
+        background: {face}; color: {shadow}; border-color: {field_sunken};
     }}
     QComboBox::drop-down {{
         subcontrol-origin: padding; subcontrol-position: top right; width: 16px;

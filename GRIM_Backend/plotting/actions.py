@@ -951,7 +951,7 @@ class PlotOpsMixin(PlotMarkersMixin, PlotSliderMixin, DatasetPlotStyleMixin):
         for ax in axes:
             self._style_axes(ax)
             legend = ax.get_legend()
-            if legend is not None:
+            if legend is not None and legend.get_visible():     # The Legend button gives a hidden one its colors.
                 self._configure_legend(legend, ax)
                 for text in legend.get_texts():
                     text.set_color(self._current_plot_text())
@@ -1649,6 +1649,8 @@ class PlotOpsMixin(PlotMarkersMixin, PlotSliderMixin, DatasetPlotStyleMixin):
             trace_key = (self._dataset_plot_key(dataset),
                          getattr(self.plot_figure, "_grim_line_plot_signature", None), trace_key)
         label = kwargs.get("label")
+        if dataset is not None and isinstance(label, str):
+            label = kwargs["label"] = plot_common.legend_label(label)
         if (
             self._button_checked(getattr(self, "btn_hold", None))
             and isinstance(label, str)

@@ -836,7 +836,7 @@ class InlineEngineeringAnalysis(EngineeringAnalysisPresenter, QWidget):
             values = reader(line) if callable(reader) else (line.get_xdata(), line.get_ydata())
             x, y = np.array(values[0], dtype=float, copy=True), np.array(values[1], dtype=float, copy=True)
             if line.axes.name == "polar": x = np.rad2deg(x)
-            label, x_label, y_label = line.get_label(), _x_axis_label(line.axes), line.axes.get_ylabel()
+            label, x_label, y_label = line.get_label().strip(), _x_axis_label(line.axes), line.axes.get_ylabel()
             if line.axes.name == "polar": x_label = "Azimuth (deg)"
             note_text = "Statistics and peak drop use the trace's displayed ordinate unit. "
             note_text += ("Native samples unavailable; results use displayed samples." if

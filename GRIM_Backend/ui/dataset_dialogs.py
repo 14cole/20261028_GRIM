@@ -189,7 +189,7 @@ class CropDialog(QDialog):
             "Use Regrid when a specific coordinate grid is required."
         )
         note.setWordWrap(True)
-        note.setStyleSheet("color: gray;")
+        note.setObjectName("hint")
         layout.addWidget(note)
 
         buttons = QDialogButtonBox(QDialogButtonBox.Ok | QDialogButtonBox.Cancel)
@@ -281,7 +281,7 @@ class RegridDialog(QDialog):
 
         self._summary = QLabel()
         self._summary.setWordWrap(True)
-        self._summary.setStyleSheet("color: gray;")
+        self._summary.setObjectName("hint")
         layout.addWidget(self._summary)
         self._axis.currentIndexChanged.connect(self._load_axis_defaults)
         for spin in (self._spin_start, self._spin_stop, self._spin_step):
@@ -416,7 +416,7 @@ class JoinDialog(QDialog):
 
         self._policy_help = QLabel()
         self._policy_help.setWordWrap(True)
-        self._policy_help.setStyleSheet("color: gray;")
+        self._policy_help.setObjectName("hint")
         layout.addWidget(self._policy_help)
         self._policy.currentIndexChanged.connect(self._update_help)
         self._update_help()
@@ -438,7 +438,7 @@ class JoinDialog(QDialog):
             "must therefore use the same units (for example, all degrees and GHz)."
         )
         tolerance_help.setWordWrap(True)
-        tolerance_help.setStyleSheet("color: gray;")
+        tolerance_help.setObjectName("hint")
         layout.addWidget(tolerance_help)
         self._tolerance_help = tolerance_help
 
