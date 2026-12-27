@@ -817,10 +817,8 @@ class InlineEngineeringAnalysis(EngineeringAnalysisPresenter, QWidget):
         if callable(bounded):
             lines = bounded(axes, x, y, label=displayed_label, dataset=dataset, trace_key=trace_key,
                             native_values=(native_x, native_y), **kwargs)
-            # The axis names the unit.
-            shown = None if label == getattr(getattr(self, "_display_cut", None), "level_unit", None) else label
             for line in lines or ():
-                line._grim_cut, line._grim_cut_key = (self._cut_of_curve(), shown), self._cut_key()
+                line._grim_cut, line._grim_cut_key = (self._cut_of_curve(), label), self._cut_key()
             return lines[0] if lines else None
         xx, yy, reduced = decimate_line(x, y, max_points=20_000)
         if "marker" not in kwargs:

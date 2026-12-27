@@ -18,6 +18,7 @@ from matplotlib.backend_bases import KeyEvent, MouseEvent
 from matplotlib.colors import to_hex
 from matplotlib.figure import Figure
 from matplotlib.image import imread
+from matplotlib.lines import Line2D
 import numpy as np
 from PySide6.QtCore import QItemSelectionModel, QSettings, Qt
 from PySide6.QtGui import QFontDatabase, QFontMetrics
@@ -1415,48 +1416,56 @@ class PanelLegends(WindowTestCase):
                             look = f"azimuth={azimuth} deg"
                             self.assertEqual(sum(text.split(" · ")[0] == look for text in texts), len(axes.lines) // 2, texts)
 
-    def test_with_hold_the_upper_panel_names_the_datasets(self):
-        window = self.window
-        self.show_view("phase_analysis", "Magnitude + phase")
+    def test_with_hold_the_magnitude_panel_names_the_datasets(self):
+        self.check_panel_of_datasets("Magnitude + phase", 0, "Wrapped")
 
-        def upper():
+    def test_with_hold_the_residual_panel_names_the_datasets(self):
+        self.check_panel_of_datasets("Frequency phase-slope fit", 1, "Local unwrapped phase")
+
+    def check_panel_of_datasets(self, view, number, same_color):
+        """A panel with one curve for each dataset, which has the color of its curve ``same_color`` in the other panel."""
+        window = self.window
+        self.show_view("phase_analysis", view)
+
+        def curves():
+            return window.plot_figure.axes[number].lines
+
+        def names():
             window.plot_canvas.draw()
-            legend = window.plot_figure.axes[0].get_legend()
+            legend = window.plot_figure.axes[number].get_legend()
             self.assert_apart()
             return [text.get_text() for text in legend.get_texts()] if legend is not None and legend.get_visible() else None
 
         def assert_same_colors():
-            magnitude, phase = window.plot_figure.axes
-            wrapped = [line for line in phase.lines if line.get_label().endswith("Wrapped")]
-            self.assertEqual([line.get_color() for line in magnitude.lines], [line.get_color() for line in wrapped])
-            self.assertEqual([line._grim_dataset_key for line in magnitude.lines],
-                             [line._grim_dataset_key for line in wrapped])
-        self.assertIsNone(upper())     # The title names a single one.
+            others = [line for line in window.plot_figure.axes[1 - number].lines if line.get_label().endswith(same_color)]
+            for value in (Line2D.get_color, lambda line: line._grim_dataset_key):
+                self.assertEqual([value(line) for line in curves()], [value(line) for line in others])
+        self.assertIsNone(names())     # The title names a single one.
         window.chk_plot_legend.setChecked(False)
         window.chk_plot_legend.setChecked(True)
-        self.assertIsNone(upper())
+        self.assertIsNone(names())
         window.btn_hold.setChecked(True)
         window.inline_analysis.dataset_combo.setCurrentIndex(1)
         self.update_view()
-        self.assertEqual(upper(), ["rocket_run_1", "rocket_run_2"])
+        self.assertEqual(names(), ["rocket_run_1", "rocket_run_2"])
         assert_same_colors()
-        colors = [line.get_color() for line in window.plot_ax.lines]
+        colors = [line.get_color() for line in curves()]
         self.assertEqual(len(set(colors)), 2)
         window.chk_plot_legend.setChecked(False)
-        self.assertIsNone(upper())
+        self.assertIsNone(names())
         window.chk_plot_legend.setChecked(True)
-        self.assertEqual(upper(), ["rocket_run_1", "rocket_run_2"])
+        self.assertEqual(names(), ["rocket_run_1", "rocket_run_2"])
         # A color for a dataset holds for new curves, too, and can be taken back.
-        key = window.plot_ax.lines[1]._grim_dataset_key
+        key = curves()[1]._grim_dataset_key
         window._set_dataset_plot_style([key], color="#ff00ff")
         self.update_view()
-        self.assertEqual(window.plot_ax.lines[1].get_color(), "#ff00ff")
+        self.assertEqual(curves()[1].get_color(), "#ff00ff")
         assert_same_colors()
         window._set_dataset_plot_style([key])
-        self.assertNotIn(window.plot_ax.lines[1].get_color(), ("#ff00ff", colors[0]))
+        self.assertNotIn(curves()[1].get_color(), ("#ff00ff", colors[0]))
         assert_same_colors()
         window._remove_plot_dataset(key)
-        self.assertIsNone(upper())
+        self.assertIsNone(names())
         # Ten cuts have different colors, and one that is drawn again keeps its own.
         grid = window.table.item(0, 0).data(Qt.UserRole)
         self.add(RcsGrid(np.arange(9.0), [0.0], grid.frequencies, ["HH"], rcs=np.tile(grid.rcs[:1, :, :, :1], (9, 1, 1, 1)),
@@ -1466,18 +1475,18 @@ class PanelLegends(WindowTestCase):
             window.list_az.clearSelection()
             window.list_az.item(azimuth).setSelected(True)
             self.settle()
-            self.show_view("phase_analysis", "Magnitude + phase")
-        self.assertEqual(len(window.plot_ax.lines), 10)
-        color = window.plot_ax.lines[-1].get_color()
+            self.show_view("phase_analysis", view)
+        self.assertEqual(len(curves()), 10)
+        color = curves()[-1].get_color()
         for azimuth in (0, 8):
-            self.assertEqual(len({line.get_color() for line in window.plot_ax.lines}), 10)
+            self.assertEqual(len({line.get_color() for line in curves()}), 10)
             assert_same_colors()
             window.list_az.clearSelection()
             window.list_az.item(azimuth).setSelected(True)
             self.settle()
-            self.show_view("phase_analysis", "Magnitude + phase")
-        self.assertEqual(len(window.plot_ax.lines), 10)
-        self.assertEqual(window.plot_ax.lines[-1].get_color(), color)
+            self.show_view("phase_analysis", view)
+        self.assertEqual(len(curves()), 10)
+        self.assertEqual(curves()[-1].get_color(), color)
 
     def test_y_labels_stay_apart(self):
         for size in ((1500, 900), (1280, 720)):

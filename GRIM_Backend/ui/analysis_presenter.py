@@ -24,7 +24,8 @@ def render_analysis_result(result, figure, display_line, cut_key=()):
     figure.clear()
     axes = ([figure.add_subplot(111)] if len(result.axes) == 1 else
             list(figure.subplots(len(result.axes), 1, sharex=result.share_x)))
-    colors = _cut_colors(axes[0], cut_key)
+    # The panel with the fewest curves has one for each held cut.
+    colors = _cut_colors(min(axes, key=lambda axis: len(axis.lines)), cut_key)
     for trace in result.traces:
         style = {} if trace.cut_color is None else {"color": colors[trace.cut_color]}
         display_line(axes[trace.panel], trace.x, trace.y, label=trace.label,

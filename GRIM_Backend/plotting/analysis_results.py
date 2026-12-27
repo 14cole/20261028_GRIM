@@ -44,7 +44,9 @@ class AnalysisTrace:
 
 @dataclass
 class AnalysisResult:
-    axes: list[dict] = field(default_factory=list)     # "legend": the number of curves from which there is one.
+    # "legend" is the number of curves from which a panel has one: 2 for a panel with one curve for each cut, because
+    # the title names a single cut.
+    axes: list[dict] = field(default_factory=list)
     traces: list[AnalysisTrace] = field(default_factory=list)
     rows: list = field(default_factory=list)
     notes: list[str] = field(default_factory=list)
@@ -115,10 +117,10 @@ def phase_analysis(cut, view, options: AnalysisOptions, *, reference=None):
             time_sign=sign, native_indices=cut.native_indices)
         x = report["x_hz"] / scale
         result.axes = [dict(ylabel="Phase (deg)", title=cut.label, legend=1),
-                       dict(xlabel=f"Frequency ({cut.x_unit})", ylabel="Residual (deg)")]
-        result.trace(0, x, np.rad2deg(report["unwrapped"]), "Local unwrapped phase", runs=report["runs"])
-        result.trace(0, x, np.rad2deg(report["fitted"]), "Fit", runs=report["runs"], linestyle="--")
-        result.trace(1, x, np.rad2deg(report["residual"]), "Fit residual", runs=report["runs"])
+                       dict(xlabel=f"Frequency ({cut.x_unit})", ylabel="Residual (deg)", legend=2)]
+        result.trace(0, x, np.rad2deg(report["unwrapped"]), "Local unwrapped phase", runs=report["runs"], cut_color=0)
+        result.trace(0, x, np.rad2deg(report["fitted"]), "Fit", runs=report["runs"], cut_color=1, linestyle="--")
+        result.trace(1, x, np.rad2deg(report["residual"]), "Fit residual", runs=report["runs"], cut_color=0)
         for fit in report["fits"]:
             prefix = f"Run {fit['run']}"
             rows.append((prefix + " support", str(fit["samples"]), f"{fit['start_hz']:.9g}…{fit['stop_hz']:.9g} Hz"))
@@ -133,7 +135,6 @@ def phase_analysis(cut, view, options: AnalysisOptions, *, reference=None):
         for label, values in (("Fit residual", report["residual"]), ("Unwrapped phase", report["unwrapped"]), ("Fitted phase", report["fitted"])):
             samples.extend(run_samples(label, x, np.rad2deg(values), "deg", report["runs"]))
     else:
-        # The title names a single cut. With Hold, the upper legend names each.
         result.axes = [dict(ylabel=cut.level_unit, title=cut.label, legend=2),
                        dict(xlabel=f"{cut.axis} ({cut.x_unit})", ylabel="Phase (deg)", legend=1)]
         runs = list(finite_runs(cut.x, np.isfinite(cut.db), maximum_gap=options.maximum_gap,
