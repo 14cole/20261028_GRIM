@@ -3,6 +3,7 @@
     ../UPD-024_to_028/run.sh CHECKOUT ../UPD-097/turning.py [FINENESS] [POINTS] [PICTURE]
 
 The body is the rocket of ../UPD-093 (fineness 1: 10,176 triangles, 6: 357,952). Each wing has a section with this many points (default 60).
+A version without wing parts (since UPD-120) is measured with the body alone.
 """
 import faulthandler
 import os
@@ -89,7 +90,7 @@ def turn():
 panel.surface_units.setCurrentIndex(panel.surface_units.findData('meters')); panel.coordinate_units.setCurrentIndex(panel.coordinate_units.findData('meters'))
 choose(panel.base_picker, body); choose(panel.surface_picker, D / 'rocket.stl')
 print(f'{len(mesh):,} triangles in the body, wings of {count} points')
-for wings in range(9):
+for wings in range(9 if hasattr(panel, 'add_wing') else 1):
     if wings:
         number = wings - 1; side, along = (1 if number % 2 else -1), .9 - .45 * (number // 2)
         panel.add_wing([str(D / f'wing{number}.geo')], f'Wing {number}'); page = panel.wing_page

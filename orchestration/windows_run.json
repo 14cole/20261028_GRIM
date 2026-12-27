@@ -1,26 +1,20 @@
 {
  "suite": {
   "include": [
-   {
-    "version": "UPD-112,UPD-119+UPD-119/test_windows.diff",
-    "part": "tests",
-    "only": "test_assembly_grim",
-    "one": 150
-   },
-   {
-    "version": "commit:91c86adc+UPD-119/test_windows.diff",
-    "part": "tests",
-    "only": "test_assembly_grim",
-    "one": 150
-   }
+   {"version": "UPD-112,UPD-120", "part": "tests", "only": "1/3"},
+   {"version": "UPD-112,UPD-120", "part": "tests", "only": "2/3"},
+   {"version": "UPD-112,UPD-120", "part": "tests", "only": "3/3"},
+   {"version": "UPD-112,UPD-120", "part": "probes"}
   ]
  },
  "ghost": {
-  "version": []
+  "version": ["UPD-112,UPD-120"]
  },
  "random": {
-  "version": [],
-  "seed": []
+  "version": ["UPD-112,UPD-120"],
+  "seed": [5501, 5502]
  },
- "scripts": []
+ "scripts": [
+  {"version": "UPD-112,UPD-120", "script": "UPD-099/on_windows.py"}
+ ]
 }

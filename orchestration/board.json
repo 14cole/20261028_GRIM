@@ -1702,9 +1702,21 @@
       "title": "Assembly: \"Line by hand\" and the 15-column line CSV are gone",
       "branch": "claude/youthful-gates-63eksi",
       "sha": "7362323b207b210b129a0050e86f72abe0c87c7c",
+      "state": "In review",
+      "next": "Read completely, no findings. Goes into `main` together with UPD-120.",
+      "comment": 8109176988,
+      "base": "6c231f85d3c2033ef3240415db806b87b71b75ec"
+    },
+    {
+      "id": "UPD-120",
+      "area": "Assembly",
+      "session": "Assembly tab, session_01YC27BxKCvi7dcKHknP4FtY",
+      "title": "No wing part in the Assembly tab; GHOST's hidden Line Expansion page is gone",
+      "branch": "claude/youthful-gates-63eksi",
+      "sha": "dd5e48dbc743efa4ff8b03bfc2c402f317e887d9",
       "state": "Submitted",
       "next": "Checks",
-      "comment": 8109176988,
+      "comment": 8109716317,
       "base": "6c231f85d3c2033ef3240415db806b87b71b75ec"
     }
   ],
@@ -1902,7 +1914,9 @@
     8105981468,
     8107073401,
     8108265771,
-    8109176988
+    8109176988,
+    8109648626,
+    8109716317
   ],
   "owner_decisions": [
     "UPD-002: FREDDY refuses oblique TE through a magnetic directional layer and explains why (2026-12-23).",

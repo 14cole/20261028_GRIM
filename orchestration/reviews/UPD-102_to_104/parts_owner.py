@@ -1,17 +1,33 @@
 """Which builds without a window are stopped because a parts file belongs to another vehicle, and which are not.
 
 With wings, lines and points; after a rebuild with other parts; when the two hold the same parts; with a chain of three names.
+In a version without wing parts (since UPD-120) a point feature takes the wing's place in every case.
 """
 import contextlib, io, os, sys
 sys.path.insert(0, os.path.join(os.environ['TREE'], 'tools', 'GHOST'))
 import numpy as np
 import tests.test_assembly_grim as t
 from tests.test_assembly_grim import *      # noqa
+from tests import test_assembly_features as shared
 from tests.test_assembly_features import load, amplitude
 
+WINGS = hasattr(t, 'WingRecipes')
 
-class W(t.WingRecipes):
+
+class W(t.WingRecipes if WINGS else t.SavedVehicles):
     def runTest(self): pass
+
+    def setUp(self):
+        super().setUp()
+        if not WINGS:
+            shared.write_point_response(self.dir / 'cavity.grim', shared.handed_point_response(2., 2., .02, shared.GHZ, height=.01, first=0.))
+            shared.write_points(self.dir / 'points.csv', [['p1', 'cavity', .05, .1, .1, 0, 0, 1, 1, 0, 0]])
+
+    def values(self, **options):
+        if WINGS:
+            return super().values(**options)
+        point = dict(point_locations_csv='points.csv', point_datasets={'cavity': 'cavity.grim'}) if options.pop('wings', None) is None else {}
+        return super().values(**{**point, **options})
 
     def go(self, command, path):
         out = io.StringIO()

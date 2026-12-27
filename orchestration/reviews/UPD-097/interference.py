@@ -2,7 +2,7 @@
 
     ../UPD-024_to_028/run.sh CHECKOUT ../UPD-097/interference.py [PICTURE_FOLDER]
 
-A body with two kinds of points, a seam in two places and a wing. Every number of the page is compared at every stored angle, elevation, frequency and
+A body with two kinds of points and a seam in two places, and a wing where the version has such a part (until UPD-120). Every number of the page is compared at every stored angle, elevation, frequency and
 polarization with what the saved files say: the vehicle's file less the file of a build in which the part is unchecked. Then a click in the plot of Results,
 the window for single points and lines, and a change of the vehicle.
 """
@@ -68,8 +68,9 @@ def choose(picker, path):
 for combo in (panel.coordinate_units, panel.surface_units):
     combo.setCurrentIndex(combo.findData('meters'))
 choose(panel.base_picker, body); choose(panel.surface_picker, D / 'box.stl'); choose(panel.point_csv_picker, D / 'points.csv'); choose(panel.line_csv_picker, D / 'lines.csv')
-panel.add_wing([str(D / 'wing.geo')], 'Main wing'); leaf = panel.wing_page
-leaf.geometry_units.setCurrentIndex(leaf.geometry_units.findData('meters')); leaf.table.item(0, 1).setText('0.22, -0.02, 0'); leaf.table.item(0, 2).setText('0.4, -0.05, 0'); wait()
+if hasattr(panel, 'add_wing'):
+    panel.add_wing([str(D / 'wing.geo')], 'Main wing'); leaf = panel.wing_page
+    leaf.geometry_units.setCurrentIndex(leaf.geometry_units.findData('meters')); leaf.table.item(0, 1).setText('0.22, -0.02, 0'); leaf.table.item(0, 2).setText('0.4, -0.05, 0'); wait()
 print('parts:', [(part.label, part.problem) for part in panel.vehicle_parts()], '|', panel.next_step_label.text())
 
 

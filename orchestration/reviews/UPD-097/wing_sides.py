@@ -4,8 +4,10 @@
 
 The wings are made as the tab makes them (expand_wing(...).surfaces_cad_m()): on the left and on the right, with an outline drawn clockwise and
 counterclockwise, in one section and in two. Their picture is compared with an exact one (z-buffer) of the same wings with their outside out.
+A version without wing parts (since UPD-120) has nothing to check here.
 """
 import faulthandler
+import importlib.util
 import os
 import sys
 import tempfile
@@ -15,6 +17,8 @@ faulthandler.dump_traceback_later(float(os.environ.get('AT_MOST', 100)), exit=Tr
 os.environ.setdefault('QT_QPA_PLATFORM', 'offscreen')
 HERE = Path(__file__).resolve().parent
 sys.path[1:1] = [str(HERE.parent / 'UPD-024_to_028'), str(HERE.parent / 'UPD-093')]
+if importlib.util.find_spec('ghost_backend.assembly.wings') is None:
+    print('this version has no wing parts: nothing to check'); sys.exit(0)
 import numpy as np
 from matplotlib.colors import to_rgb, to_rgba
 from PySide6.QtWidgets import QApplication
