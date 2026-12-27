@@ -25,6 +25,7 @@ from GRIM_Backend.plotting.analysis_results import phase_analysis, polarization_
 from GRIM_Backend.plotting.requests import PlotCancelled
 from GRIM_Backend.ui.analysis_presenter import EngineeringAnalysisPresenter
 from GRIM_Backend.ui.image_measurement import ImageMeasurement, measurement_axes
+from GRIM_Backend.ui.panel_legends import PanelLegendsLayout
 
 
 _PHASE_HELP = {
@@ -703,7 +704,7 @@ class InlineEngineeringAnalysis(EngineeringAnalysisPresenter, QWidget):
                 if (callable(markers) and not same_layout
                         and getattr(self.figure, "_grim_blanked_signature", None) != signature):
                     markers(redraw=False)
-                self.figure.set_layout_engine("constrained")
+                self.figure.set_layout_engine(PanelLegendsLayout(self._finish_legend))     # An I/Q view sets its own.
                 self.figure._grim_engineering_layout = True
             self._invalidate_recipe()
             self._display_serial = 0
@@ -723,6 +724,7 @@ class InlineEngineeringAnalysis(EngineeringAnalysisPresenter, QWidget):
             self.figure._grim_blanked_signature = None
             data_axes = self._iq_controller.axes if iq else list(self.figure.axes)
             self.figure._grim_independent_y = len(data_axes) > 1
+            self.figure._grim_stacked = () if iq else data_axes     # low_plots.fit_labels
             self.figure._grim_independent_x = iq and len(data_axes) > 1
             self.figure._grim_line_plot_signature = None
             self.owner.plot_ax = data_axes[0]
@@ -776,6 +778,18 @@ class InlineEngineeringAnalysis(EngineeringAnalysisPresenter, QWidget):
             self.owner.plot_axes = data_axes if len(data_axes) > 1 else None
             self._rendering = False
 
+    def _finish_legend(self, legend, axes):
+        """Give a legend that the layout has made the colors of the window and of the curves."""
+        if callable(getattr(self.owner, "_configure_legend", None)):
+            self.owner._configure_legend(legend, axes)
+            self.owner._sync_dataset_legend(axes)
+
+    def _cut_of_curve(self):
+        """The label of the cut that is being drawn, for its legend. A polarization view names the channels itself."""
+        cut = getattr(self, "_display_cut", None)
+        name, *rest = ("" if cut is None else cut.label).rsplit(" | ", 2)
+        return " | ".join((name, *(rest[-1:] if self.active_key == "polarization" else rest)))
+
     def _display_line(self, axes, x, y, *, label=None, split_gaps=True, runs=None, **kwargs):
         x, y = np.asarray(x), np.asarray(y)
         if runs is None and split_gaps and self._maximum_gap() is not None:
@@ -795,6 +809,8 @@ class InlineEngineeringAnalysis(EngineeringAnalysisPresenter, QWidget):
         if callable(bounded):
             lines = bounded(axes, x, y, label=displayed_label, dataset=dataset, trace_key=trace_key,
                             native_values=(native_x, native_y), **kwargs)
+            for line in lines or ():
+                line._grim_cut = self._cut_of_curve(), label
             return lines[0] if lines else None
         xx, yy, reduced = decimate_line(x, y, max_points=20_000)
         if "marker" not in kwargs:

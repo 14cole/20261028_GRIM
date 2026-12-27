@@ -74,6 +74,9 @@ def fit_labels(figure, renderer) -> bool:
         # Above and below it are titles where panels stand in rows.
         room = height * axes.get_position().height + 4.0 if rows else height - 32.0
         _fit(axes.yaxis.label, "height", room, renderer, 6.0 if rows else 4.0, grow)
+    stacked = getattr(figure, "_grim_stacked", ())
+    if len(stacked) > 1 and all(axes in figure.axes for axes in stacked):
+        _fit_stacked([axes.yaxis.label for axes in stacked if axes.get_ylabel().strip()], renderer)
     for title in titles:
         middle = title.get_position()[0] if title is figure._suptitle else sum(title.axes.get_position().intervalx) / 2.0
         if title is figure._suptitle or not has_panels(figure):
@@ -84,6 +87,21 @@ def fit_labels(figure, renderer) -> bool:
         for row in ([axes.title for axes in figure.axes], [axes.xaxis.label for axes in figure.axes]):
             _fit_row([text for text in row if text.get_text().strip()], plots, float(figure.bbox.width), renderer, grow)
     return any(abs(text.get_fontsize() - size) > 0.1 for text, size in zip(texts, before))
+
+
+def _fit_stacked(labels, renderer) -> None:
+    """Make y labels of panels above each other smaller, all alike, until they stay apart."""
+    gap = renderer.points_to_pixels(6.0)
+    while len(labels) > 1 and min(label.get_fontsize() for label in labels) > 4.0:
+        boxes = [label.get_window_extent(renderer) for label in labels]
+        needed = max(((upper.height + lower.height) / 2.0 + gap) / max(abs(upper.y0 + upper.y1 - lower.y0 - lower.y1) / 2.0, 1.0)
+                     for upper, lower in zip(boxes, boxes[1:]))
+        if needed <= 1.0:
+            break
+        for label in labels:
+            normal = _normal_size(label)
+            label.set_fontsize(max(label.get_fontsize() / max(needed, 1.01), 4.0))
+            label._grim_sizes = normal, label.get_fontsize()
 
 
 def _fit_row(texts, plots, width, renderer, grow) -> None:
