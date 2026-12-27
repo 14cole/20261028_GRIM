@@ -1,5 +1,5 @@
 diff --git a/tools/GHOST/tests/test_assembly_grim.py b/tools/GHOST/tests/test_assembly_grim.py
-index d658e75a..08a9902c 100644
+index d658e75a..c473667e 100644
 --- a/tools/GHOST/tests/test_assembly_grim.py
 +++ b/tools/GHOST/tests/test_assembly_grim.py
 @@ -1093,6 +1093,16 @@ class PanelGuidance(BuildFiles):
@@ -37,3 +37,12 @@ index d658e75a..08a9902c 100644
          dropped = QMimeData()
          dropped.setUrls([QUrl.fromLocalFile(str(self.dir / name)) for name in names])
          while not target.acceptDrops():         # as Qt does
+@@ -1550,7 +1565,7 @@ class PanelGuidance(BuildFiles):
+         shutil.copy(self.dir / "inlet_minus_clean.grim", self.dir / "new")
+         self.drop("new/inlet_minus_clean.grim")
+         self.assertEqual(len(self.parts()), 3)
+-        self.assertEqual(panel.model.values.pieces[-1]["response"], str(self.dir / "new" / "inlet_minus_clean.grim"))
++        self.assertEqual(Path(panel.model.values.pieces[-1]["response"]), self.dir / "new" / "inlet_minus_clean.grim")
+         self.assertIn("is the response of Inlet minus clean now, in place of", panel.status_label.text())
+ 
+     def test_a_line_around_a_door_is_one_part(self):
