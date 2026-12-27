@@ -29,6 +29,8 @@ _DEEPEST = 9            # at most 2**9 pieces between two points
 _NEARBY = 0.02          # share of the body's size up to which points may be moved onto the surface
 _HALF_AROUND = 0.42     # rise of the surface over the middle of a chord, as a share of it
 _JUST_INSIDE = 0.01     # of a segment, where its outward directions are taken: past a sharp edge
+_ROUND = 20.0           # degrees between two triangles up to which they stand for a round surface
+_AROUND = 16            # places around a point where the slope of the surface is measured
 _WORTH_A_WORD = 0.35    # the least part of a direction along an axis that gets a word
 _LEAST_FACING = 0.3     # of a loop toward the outside, or it goes around the body
 
@@ -197,6 +199,47 @@ class Skin:
             return places, outward
         return _on_outline(np.asarray(points, float), np.asarray(self.profile, float))
 
+    def outward(self, points, hints=None, *, limit):
+        """The outward directions at the nearest places, with the flat triangles of a mesh rounded off.
+
+        A mesh stands for a round surface that its triangles only touch: the direction of one is
+        off by up to half its angle to the next. Here it is that of the mean slope within a small
+        circle, unless an edge of the body is near, or the round surface would be more than
+        ``limit`` off the triangle. Then the triangle is meant as it is.
+        """
+
+        if self.surface is None:
+            return self.nearest(points)[1]
+        _distances, places, flat, faces = self.surface.nearest(points, normal_hints=hints)
+        outward = flat.copy()
+        # As wide as the triangle is at its narrowest: one flat piece of a tube, however long it is.
+        sides = np.roll(self.surface.triangles[faces], -1, axis=1) - self.surface.triangles[faces]
+        radius = np.linalg.norm(np.cross(sides[:, 0], sides[:, 1]), axis=1) / np.linalg.norm(sides, axis=2).max(axis=1)
+        across = np.cross(flat, np.eye(3)[np.argmin(np.abs(flat), axis=1)])
+        across /= np.linalg.norm(across, axis=1)[:, None]
+        turn = 2.0 * np.pi * np.arange(_AROUND) / _AROUND
+        rays = (np.cos(turn)[:, None] * across[:, None] + np.sin(turn)[:, None] * np.cross(flat, across)[:, None])
+        left = np.arange(len(places))
+        for share in (1.0, 0.5, 0.25):
+            if not len(left):
+                break
+            size, up = share * radius[left], flat[left]
+            around = places[left, None] + size[:, None, None] * rays[left]
+            _distances, feet, facing, _faces = self.surface.nearest(around.reshape(-1, 3))
+            feet, facing = feet.reshape(around.shape), facing.reshape(around.shape)
+            alike = np.einsum("ijk,ik->ij", facing, up)
+            smooth = alike.min(axis=1) > math.cos(math.radians(_ROUND))
+            # The mean slope within a circle is the sum of the heights around it, each times its direction.
+            heights = np.einsum("ijk,ijk->ij", feet - around, facing)[smooth] / alike[smooth]
+            slope = 2.0 / _AROUND * np.einsum("ij,ijk->ik", heights, rays[left[smooth]]) / size[smooth, None]
+            lean = np.linalg.norm(slope, axis=1)
+            turned = (lean > 1e-9) & (0.25 * lean * size[smooth] <= limit)      # not where the skin is flat
+            chosen = left[smooth][turned]
+            outward[chosen] -= slope[turned]
+            outward[chosen] /= np.linalg.norm(outward[chosen], axis=1)[:, None]
+            left = left[~smooth]
+        return outward
+
 
 def _on_outline(points, profile):
     """The nearest places on a round body, whose axis is y, and the outward directions there."""
@@ -323,7 +366,7 @@ def lay_line(line, skin, *, scale, limit, onto_surface=False) -> LaidLine:
         segment = np.clip(np.searchsorted(own, np.arange(len(steps)), side="right") - 1, 0, len(before) - 2)
         hints = given[segment].reshape(-1, 3)
     ends = np.stack((points[:-1] + _JUST_INSIDE * steps, points[1:] - _JUST_INSIDE * steps), axis=1)
-    outward = skin.nearest(ends.reshape(-1, 3), hints)[1].reshape(ends.shape)
+    outward = skin.outward(ends.reshape(-1, 3), hints, limit=limit).reshape(ends.shape)
     outward = _across(outward, (steps / np.linalg.norm(steps, axis=1)[:, None])[:, None])
     return LaidLine(line.name, points, outward, own, *measure(points, skin))
 

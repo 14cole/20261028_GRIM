@@ -90,8 +90,11 @@ def read_points(path) -> CsvPoints:
                      tuple(number for number, _row in table.rows))
 
 
-def lay_points(found, skin, *, scale, onto_surface=False) -> LaidPoints:
-    """The points of a CSV on the surface of the body, where they are or moved ``onto_surface``."""
+def lay_points(found, skin, *, scale, limit, onto_surface=False) -> LaidPoints:
+    """The points of a CSV on the surface of the body, where they are or moved ``onto_surface``.
+
+    ``limit`` is how far off the surface a point may be.
+    """
 
     points, outward, off = found.points * scale, found.outward.copy(), None
     given = np.isfinite(outward[:, 0])
@@ -109,7 +112,8 @@ def lay_points(found, skin, *, scale, onto_surface=False) -> LaidPoints:
             points, off = places, np.zeros(len(places))
         else:
             off = np.copysign(distance, np.einsum("ij,ij->i", away, facing))
-        outward[~given] = facing[~given]
+        if not np.all(given):
+            outward[~given] = skin.outward(points[~given], limit=limit)
     elif not np.all(given):
         raise ValueError("Choose the body's surface mesh first: the part gets its outward direction from it. "
                          "Or add the columns nx, ny, nz to the CSV.")

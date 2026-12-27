@@ -1570,6 +1570,8 @@ _SHADOW_CLEARANCE_WAVELENGTHS = 1.0e-6
 # A whole straight segment is traced as one piece while its single shadow offset
 # stays this close to the skin everywhere along it.
 _SHADOW_OFFSET_SPREAD_WAVELENGTHS = 0.01
+# The shadow rays of a point start at most this far above the skin.
+_POINT_SHADOW_RISE_WAVELENGTHS = 1.0 / 16.0
 
 
 def _line_shadow_origins(
@@ -1628,6 +1630,20 @@ def _line_shadow_origins(
         if spread <= _SHADOW_OFFSET_SPREAD_WAVELENGTHS * wavelength_m:
             return analytic_length_m, points
     return fine_length_m, origins(fine_length_m)[0]
+
+
+def _point_shadow_origin(surface, place, normal, wavelength_m):
+    """Where the shadow rays of a point start: level with the corners of its triangle.
+
+    Its normal is that of the round skin. A look just above that skin can be just below the
+    flat triangle, which would then hide its own point.
+    """
+
+    (face,) = surface.nearest(place[None, :], normal_hints=normal[None, :])[3]
+    rise = float(np.max((surface.triangles[face] - place) @ normal))
+    start = place + min(max(rise, 0.0), _POINT_SHADOW_RISE_WAVELENGTHS * wavelength_m) * normal
+    start.setflags(write=False)
+    return start
 
 
 def _row_place(coordinates, row):
@@ -2154,7 +2170,6 @@ def prepare_point_placements(
             shadow_location = np.array(
                 nearest_points[0], dtype=float, copy=True
             )
-            shadow_location.setflags(write=False)
         if offset > limit:
             raise ValueError(
                 f"{_row_place(coordinates, row)} is {offset / .0254:.6g} in off "
@@ -2174,6 +2189,8 @@ def prepare_point_placements(
                 f"{_row_place(coordinates, row)} supplied normal differs "
                 f"from the outward skin normal by {difference:.2f} deg."
             )
+        if prepare_shadow_origins and isinstance(surface, TriangleSurface):
+            shadow_location = _point_shadow_origin(surface, shadow_location, normal, wavelength)
         roll = unit_vector(to_axis_frame([
             row["roll_x"], row["roll_y"], row["roll_z"]
         ]), "roll reference")

@@ -516,9 +516,9 @@ class VehicleBuilderMixin:
     def look_at_points(self, path, onto_surface=False):
         """Read the CSV of a 3-D part, turn its copies and check them against the surface."""
 
-        def lay(source, scale, skin, _limit):
+        def lay(source, scale, skin, limit):
             points = read_points(source)
-            laid = lay_points(points, skin, scale=scale, onto_surface=onto_surface)
+            laid = lay_points(points, skin, scale=scale, limit=limit, onto_surface=onto_surface)
             return [points], laid, [laid.off] if skin else []
 
         return self._look(path, lay, check_points)[0]

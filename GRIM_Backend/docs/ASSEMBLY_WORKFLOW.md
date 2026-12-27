@@ -204,8 +204,9 @@ x,y,z,angle
   the vehicle, in degrees as seen from above, counted like the azimuth: 0 is +x, the right side, and
   90 is +y, the nose. Without it +X points toward the nose. These four are latches around a door:
   two lie along the vehicle and two across it.
-- The outward direction comes from the surface. Columns `nx, ny, nz` give it where the body has
-  no mesh, and decide at a thin edge.
+- The outward direction comes from the surface: on round skin that of the round shape, not that of
+  the flat triangle. Columns `nx, ny, nz` give it where the body has no mesh, and decide at a thin
+  edge.
 - On a vertical wall an angle seen from above does not tell up from down, and at the tip of the nose
   there is no way toward the nose. GRIM says so. Give the direction of +X there with the columns
   `roll_x, roll_y, roll_z`.
@@ -257,8 +258,9 @@ seam,0,10,-4
 - A line that ends at its first point is a closed loop, as the door above.
 - Between two points GRIM bends the line with the surface. A door needs its four corners and the
   first one again, no matter how round the body is.
-- The outward direction comes from the surface. Columns `nx, ny, nz` give it where the body has
-  no mesh, and decide at a thin edge.
+- The outward direction comes from the surface: on round skin that of the round shape, not that of
+  the flat triangle. Columns `nx, ny, nz` give it where the body has no mesh, and decide at a thin
+  edge.
 - Other columns are left out. A file with three numbers per row needs no names.
 
 Export the points from CAD, or save them from a spreadsheet as CSV. If the file is changed later,

@@ -933,15 +933,15 @@ class PlacedParts(BuildFiles):
 
     AZIMUTHS, ELEVATIONS = np.arange(0.0, 360.0, 20.0), (-20.0, 0.0, 25.0, 60.0)
 
-    def built(self, text, triangles, response="latch.grim"):
+    def built(self, text, triangles, response="latch.grim", shadow=False):
         """What the points of a CSV add to a body with this skin, and the plan."""
         (self.dir / "latches.csv").write_text(text)
-        laid = lay_points(read_points(self.dir / "latches.csv"), Skin(TriangleSurface(triangles)), scale=1.0)
+        laid = lay_points(read_points(self.dir / "latches.csv"), Skin(TriangleSurface(triangles)), scale=1.0, limit=1e-3)
         self.assertEqual(check_points(laid, 1e-6, "meters")[1], True)
         names = [f"latch{number}" for number in range(len(laid.points))]
         write_points(self.dir / "points.csv", point_rows(laid, "latch", names, scale=1.0))
         write_stl(self.dir / "skin.stl", triangles)
-        plan = self.plan(self.body("body.grim", self.AZIMUTHS, self.ELEVATIONS), shadow=False,
+        plan = self.plan(self.body("body.grim", self.AZIMUTHS, self.ELEVATIONS), shadow=shadow,
                          surface_mesh=str(self.dir / "skin.stl"), line_locations_csv=None, line_datasets={}, nose_azimuth_deg=90.0,
                          point_locations_csv=str(self.dir / "points.csv"),
                          point_datasets={"latch": str(self.dir / response)})
@@ -974,6 +974,29 @@ class PlacedParts(BuildFiles):
                     self.assertGreater(np.count_nonzero(lit), 20)
                     np.testing.assert_allclose(added[lit][:, :3], wanted[lit], atol=0.01 * np.abs(wanted).max())
                     self.assertLess(np.abs(added[looks @ outward < -0.02]).max(), 1e-12)
+
+    def test_on_round_skin_the_flat_triangles_of_the_mesh_do_not_show(self):
+        """Neither in how a part is turned nor, close to its horizon, in what hides it."""
+        write_latch(self.dir / "latch.grim")
+        sectors = 64        # flat pieces 5.6 degrees apart
+        skin = workflow.bor_shadow_triangles([[0, 0.5], [0.1, 0.5], [0.1, -0.5], [0, -0.5]],
+                                             max_sag_m=0.01, normal_tolerance_deg=10.0)[0] @ CAD2AXIS
+        a, e = np.meshgrid(np.radians(self.AZIMUTHS), np.radians(self.ELEVATIONS), indexing="ij")
+        looks = np.stack([np.cos(e) * np.cos(a), np.cos(e) * np.sin(a), np.sin(e)], axis=-1)
+        close = 0
+        for turn in (21.5, 71.5, 110.5, 160.5, 269.0):
+            outward = np.array([np.cos(np.radians(turn)), 0.0, np.sin(np.radians(turn))])
+            place = TriangleSurface(skin).nearest(0.1 * outward[None])[1][0]
+            across = np.cross(outward, [0.0, 1.0, 0.0])
+            wanted = latch_field(self.AZIMUTHS, self.ELEVATIONS, np.stack([[0.0, 1.0, 0.0], across, outward], axis=1), place)
+            height = np.degrees(np.arcsin(looks @ outward))
+            close += np.count_nonzero((height > 0.3) & (height < 180.0 / sectors))
+            for shadow in (False, True):
+                with self.subTest(turn=turn, shadow=shadow):
+                    added, _plan = self.built("x,y,z\n" + ",".join(map(repr, map(float, place))) + "\n", skin, shadow=shadow)
+                    np.testing.assert_allclose(added[height > 0.3][:, :3], wanted[height > 0.3], atol=0.01 * np.abs(wanted).max())
+                    self.assertLess(np.abs(added[height < -0.3]).max(), 1e-12)
+        self.assertGreater(close, 5)
 
     def test_copies_add_up_each_with_its_own_turn(self):
         write_latch(self.dir / "latch.grim")

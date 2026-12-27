@@ -1847,6 +1847,46 @@ class PanelGuidance(BuildFiles):
     def lay(self, name, skin, *, scale=1.0, limit=1e-3, **options):
         return [lay_line(line, skin, scale=scale, limit=limit, **options) for line in read_lines(self.dir / name)]
 
+    def test_the_outward_direction_is_that_of_the_round_surface(self):
+        """Not that of the flat triangle there, but a flat panel stays flat up to its edges."""
+        def wall(outline, along):
+            """The skin over an outline in x and z, given counterclockwise, from one y to the next."""
+            grid = np.array([[(x, y, z) for x, z in outline] for y in along])
+            a, b, c, d = grid[:-1, :-1], grid[1:, :-1], grid[1:, 1:], grid[:-1, 1:]
+            return Skin(TriangleSurface(np.concatenate(
+                [np.stack(each, axis=2).reshape(-1, 3, 3) for each in ((a, b, c), (a, c, d))])))
+
+        def arc(center, radius, first, last, pieces):
+            turn = np.radians(np.linspace(first, last, pieces + 1))
+            return np.column_stack((center[0] + radius * np.cos(turn), center[1] + radius * np.sin(turn)))
+
+        rng = np.random.default_rng(1)
+        turn = rng.uniform(np.radians(4.0), np.radians(86.0), 400)
+        out = np.column_stack((np.cos(turn), np.zeros(400), np.sin(turn)))
+        along = rng.uniform(0.05, 0.95, 400)[:, None] * [0.0, 1.0, 0.0]
+        off = lambda found, true: np.degrees(np.arccos(np.clip(np.einsum("ij,ij->i", found, true), -1.0, 1.0))).max()
+        # Triangles 10 degrees apart are up to 5 degrees off by themselves, however long they are.
+        for rows in (2, 30):
+            tube = wall(arc((0.0, 0.0), 0.1, 0.0, 360.0, 36), np.linspace(0.0, 1.0, rows))
+            points = 0.1 * out + along
+            self.assertGreater(off(tube.nearest(points)[1], out), 4.5)
+            self.assertLess(off(tube.outward(points, limit=1e-3), out), 0.6)
+        # A tube that far off its triangles, or a body with edges, is meant as it is drawn.
+        np.testing.assert_allclose(tube.outward(points, limit=1e-7), tube.nearest(points)[1], atol=1e-3)
+        edged = wall(arc((0.0, 0.0), 0.1, 0.0, 360.0, 15), (0.0, 1.0))
+        self.assertGreater(off(edged.outward(points, limit=1e-3), out), 10.0)
+        # A flat panel between two rounded edges: the panel is flat, the edge is round.
+        panel = wall(np.concatenate([arc((0.4, 0.0), 0.05, 0.0, 90.0, 9), arc((-0.4, 0.0), 0.05, 90.0, 180.0, 9)]), (0.0, 1.0))
+        level = along + rng.uniform(-0.39, 0.39, 400)[:, None] * [1.0, 0.0, 0.0] + [0.0, 0.0, 0.05]
+        self.assertLess(off(panel.outward(level, limit=1e-3), np.tile([0.0, 0.0, 1.0], (400, 1))), 0.2)
+        points = [0.4, 0.0, 0.0] + 0.05 * out + along
+        self.assertLess(off(panel.outward(points, limit=1e-3), out), 0.6 * off(panel.nearest(points)[1], out))
+        skin = Skin(TriangleSurface(box()))
+        points = np.array([[0.05, 0.1, 0.1], [0.2, 0.1, 0.0], [0.19999, 0.1, 0.1], [0.2, 0.5, 0.1]])
+        hints = np.array([[0, 0, 1], [1, 0, 0], [0, 0, 1], [0, 1, 0]], float)
+        np.testing.assert_array_equal(skin.outward(points, hints, limit=1e-3), hints)
+        self.assertEqual(skin.outward(np.empty((0, 3)), limit=1e-3).shape, (0, 3))
+
     def test_a_line_follows_the_surface_between_its_points(self):
         """On a mesh and on the outline of a round body, a loop included."""
         tube = np.array(RingGaps.TUBE)
@@ -2217,7 +2257,7 @@ class PanelGuidance(BuildFiles):
     def test_the_angle_says_where_the_part_points(self):
         """Seen from above, on the top, below and on a round body; a wall and the tip need a direction."""
         def lay(skin, *rows, **options):
-            return lay_points(read_points(self.latches("copies.csv", rows)), skin, scale=1.0, **options)
+            return lay_points(read_points(self.latches("copies.csv", rows)), skin, scale=1.0, limit=1e-3, **options)
 
         c, s = np.cos(np.radians(55.0)), np.sin(np.radians(55.0))
         laid = lay(Skin(TriangleSurface(box())), "0.05,0.2,0.1,55", "0.05,0.2,-0.1,55", "0,0,0.1,", "0.2,0,0,", "0.2,0.1,0,90")
