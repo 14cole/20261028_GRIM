@@ -5,6 +5,7 @@ import json
 import hashlib
 import math
 import os
+import re
 import errno
 import shutil
 import tempfile
@@ -555,6 +556,11 @@ def _assume_field_metadata(metadata, label, expected, *, strict=False):
             equivalent = (_V_DOWN_POLARIZATION_BASES
                           if required == ASSEMBLY_POLARIZATION_BASIS
                           else {required, POINT_PATTERN_FRAME_CONVENTION})
+        if key == "phase_reference" and "cavity frame" in required and "vehicle frame" in got:
+            raise ValueError(
+                f"{os.path.basename(label)} is a response in the vehicle's own axes, not that of a point "
+                "feature in the feature's axes, so it can't be placed as a point. In Assembly, add it "
+                "with + Add part, Inlet or other 3-D part.")
         if got and got not in equivalent:
             raise ValueError(
                 f"{label}: {key}={got!r} contradicts required {required!r}. "
@@ -1026,6 +1032,19 @@ def _amp_tables(grims: 'Sequence[Dict[str, Any]]') -> 'Dict[str, Any]':
     return {"azimuths": az, "frequencies": fr, "tables": tables}
 
 
+def is_whole_2d_solution(payload) -> 'bool':
+    """Whether a 2-D response comes straight from a GHOST solve, with nothing subtracted.
+
+    What a gap or seam adds is a difference of two solves. A single solve holds the
+    whole cross-section, whose own return is far stronger.
+    """
+
+    return ("solver_metadata_json" in payload
+            and "sigma_2d" in str(payload.get("units", ""))
+            and "coherent_sample_qa_json" not in payload
+            and "make_delta_grim" not in str(payload.get("history", "")))
+
+
 def make_delta_grim(clean: 'PathOrList', featured: 'PathOrList', out_path: 'str',
                     history: 'str' = "") -> 'str':
     """Subtract matched featured and clean fields and write the delta .grim.
@@ -1221,6 +1240,26 @@ def load_seam_from_grim(path: 'str', frequency_ghz: 'float',
 # Slant advice looks no further than this from broadside: beyond it a long line
 # returns little, and response files rarely hold the low frequencies needed.
 _SLANT_ADVICE_DEG = 60.0
+
+
+def one_for_all(advisories):
+    """One warning in place of several that say the same of different line responses.
+
+    ``advisories`` maps a dataset ID to its messages. The one with the most dB is kept.
+    """
+    alike = {}
+    for dataset_id, messages in advisories.items():
+        for message in messages:
+            _name, text = message.split(": ", 1)
+            alike.setdefault(re.sub(r"[\d.]+|\bT[EM]\b", "#", text), []).append((dataset_id, text))
+    result = []
+    for same in alike.values():
+        names = ", ".join(repr(dataset_id) for dataset_id, _text in same)
+        strongest = max(same, key=lambda each: float((re.findall(r"([\d.]+) dB", each[1]) or [0.0])[0]))[1]
+        result.append(f"Line response {names}: {strongest}" if len(same) == 1 else
+                      f"Line responses {names}: {strongest}".replace("it reads about", "they read up to")
+                      .replace("its Response model", "the Response model of each"))
+    return result
 
 
 def line_slant_advisories(payload, dataset_id, requested_ghz, maximum_slant_deg,
@@ -2433,245 +2472,6 @@ def load_body_grim(
             for kf, f in enumerate(np.asarray(g["frequencies"], dtype=float))}
 
 
-# Corners further off square than this carry a warning: their double bounce is
-# weak enough that the returns this model leaves out are no longer small.
-_CORNER_SQUARE_LIMIT_DEG = 5.0
-# A corner's cross-pol fades out over this angle before a look is edge-on to a face.
-_CORNER_CROSS_POL_TAPER_DEG = 10.0
-# So does a corner whose face width in wavelengths times sin(2 * angle error) is
-# larger than this. At 1.41 the two edges of the reflected beam cancel along the
-# bisector, and the returns this model leaves out are all that remains.
-_CORNER_BEAM_LIMIT = 1.1
-
-
-def corner_amplitude(fold, n_wing, n_body, face_width: 'float',
-                     directions: 'np.ndarray', frequency_ghz: 'float',
-                     internal_phase_deg: 'float' = 0.0,
-                     retro_halfwidth_deg: 'float' = 180.0,
-                     occluder=None) -> 'Dict[str, np.ndarray]':
-    """Physical-optics double bounce of a wing-body corner.
-
-    The line-expansion sum is SINGLE-bounce: body and wing scatter in isolation
-    and their fields add.  The corner where a wing meets the body adds a
-    DOUBLE-bounce (body -> wing -> radar and the reverse) that exists in neither
-    isolated solve.
-
-    Each sense reflects the incident plane wave off the first flat PEC face and
-    integrates the physical-optics current it excites over the part of the
-    second face that the reflected rays reach. With d the look direction, d1 its
-    image in the first face, t the distance from the fold up the second face,
-    T the reached width and L the fold length:
-
-        F = -(j k / 4 pi) e_rx . (2 n2 x H1) L sinc(k L d.f)
-            * integral_0^T exp(j k (d + d1).t2 t) dt * exp(2 j k d.r_fold)
-
-    This gives, without further assumptions:
-      * a square-corner peak sigma_0 = 8 pi a^2 L^2 / lambda^2, falling as
-        (cos phi - |sin phi|)^2 at phi off the bisector;
-      * the rolloff of a corner that is not square: the two reflections miss the
-        radar by twice the angle error, and the width integral carries that
-        phase, so wide faces fall faster;
-      * the ideal-dihedral polarization: co-pol with opposite signs along and
-        across the fold, pure cross-pol with the fold at 45 deg;
-      * the absolute phase, so the corner can be added coherently.
-
-    For a look slanted along the fold there is also cross-pol in the fold's own
-    basis. Physical optics gives it for fields across the fold received along
-    the fold, and zero the other way around, although reciprocity makes the two
-    equal. 3-D solves of finite corners agree with the first in both places,
-    fading out over the last degrees before a look is edge-on to a face.
-
-    2-D solves of two-face PEC corners (faces of 2 to 20 wavelengths, looks
-    within 25 deg of the bisector) agree with this plus the faces' own single
-    bounce within about 3 dB, for corners up to 5 deg off square whose face width
-    in wavelengths times sin(2 * angle error) stays below 1.1. That is 6
-    wavelengths at 5 deg and 15 at 2 deg. Beyond either limit the double bounce
-    fades, and edge diffraction and third bounces, which are NOT modeled, are
-    comparable with it: errors of 10 dB and more are common, and the result
-    carries a warning. The faces are flat, so a curved body returns less.
-
-    ``fold``       (2,3) endpoints or (n,2,3) segments of the root/fold line.
-    ``n_wing``     outward wing face normal (3,).
-    ``n_body``     outward body face normal at the root (3,).
-    ``face_width`` width a (m) of both faces, measured from the fold: how far
-                   the double bounce reaches up the wing / along the body, e.g.
-                   min(wing height, body extent).  The biggest modeling knob.
-    ``internal_phase_deg`` extra phase on top of the physical one above.
-    ``retro_halfwidth_deg`` optional cutoff: looks further than this from the
-                   bisector, in the plane across the fold, get no corner term.
-    Shadowing is tested from the middle of the reflecting region rather than
-    the fold itself, which lies on the body surface.
-    Returns {"F_vv","F_hh","F_vh"} complex over directions (sigma = 4pi|F|^2).
-    """
-    fold = np.asarray(fold, dtype=float)
-    if (fold.ndim == 2 and fold.shape == (2, 3)):
-        p0, p1 = fold[0], fold[1]
-    elif (fold.ndim == 3 and fold.shape[1:] == (2, 3)
-          and len(fold) > 0):
-        seg_lengths = np.linalg.norm(fold[:, 1] - fold[:, 0], axis=1)
-        if np.any(seg_lengths <= 0.0):
-            raise ValueError("corner fold contains a zero-length segment.")
-        if len(fold) > 1:
-            scale = max(float(np.max(np.abs(fold))), 1.0)
-            if np.any(np.linalg.norm(
-                    fold[:-1, 1] - fold[1:, 0], axis=1) > 1e-9 * scale):
-                raise ValueError(
-                    "corner fold segments must form one head-to-tail chain.")
-        p0, p1 = fold[0, 0], fold[-1, 1]
-    else:
-        raise ValueError(
-            "corner fold must have shape (2,3) endpoints or "
-            "(n_segments,2,3).")
-    if not np.all(np.isfinite(fold)):
-        raise ValueError("corner fold contains NaN or infinite coordinates.")
-    f = p1 - p0
-    Lf = float(np.linalg.norm(f))
-    if not math.isfinite(Lf) or Lf <= 0.0:
-        raise ValueError("corner fold line must have positive finite length.")
-    fhat = f / Lf
-    r_c = 0.5 * (p0 + p1)
-    nw = np.asarray(n_wing, float)
-    nb = np.asarray(n_body, float)
-    for label, normal in (("n_wing", nw), ("n_body", nb)):
-        if normal.shape != (3,) or not np.all(np.isfinite(normal)):
-            raise ValueError(f"{label} must be a finite 3-vector.")
-        if float(np.linalg.norm(normal)) <= 1e-12:
-            raise ValueError(f"{label} must be nonzero.")
-    # The faces contain the fold, so only the normals' parts across it count.
-    nw = nw / np.linalg.norm(nw)
-    nb = nb / np.linalg.norm(nb)
-    along_fold = math.degrees(math.asin(min(1.0, max(abs(nw @ fhat), abs(nb @ fhat)))))
-    nw, nb = nw - (nw @ fhat) * fhat, nb - (nb @ fhat) * fhat
-    if min(np.linalg.norm(nw), np.linalg.norm(nb)) <= 0.5:
-        raise ValueError(
-            "corner face normals must be perpendicular to the fold line.")
-    nw = nw / np.linalg.norm(nw)
-    nb = nb / np.linalg.norm(nb)
-    face_width = float(face_width)
-    frequency_ghz = float(frequency_ghz)
-    retro_halfwidth_deg = float(retro_halfwidth_deg)
-    internal_phase_deg = float(internal_phase_deg)
-    if not math.isfinite(face_width) or face_width <= 0.0:
-        raise ValueError("corner face_width must be positive and finite.")
-    if not math.isfinite(frequency_ghz) or frequency_ghz <= 0.0:
-        raise ValueError("corner frequency_ghz must be positive and finite.")
-    if (not math.isfinite(retro_halfwidth_deg)
-            or retro_halfwidth_deg <= 0.0
-            or retro_halfwidth_deg > 180.0):
-        raise ValueError(
-            "corner retro_halfwidth_deg must be finite and in (0, 180].")
-    if not math.isfinite(internal_phase_deg):
-        raise ValueError("corner internal_phase_deg must be finite.")
-
-    bisector = nw + nb
-    bisector_norm = float(np.linalg.norm(bisector))
-    if bisector_norm <= 1e-12:
-        raise ValueError(
-            "corner face normals are antiparallel, so the bisector is "
-            "undefined.")
-    bisector = bisector / bisector_norm
-
-    wavelength = C0 / (frequency_ghz * 1e9)
-    k = 2.0 * math.pi / wavelength
-    dirs = np.atleast_2d(np.asarray(directions, float))
-    if (dirs.ndim != 2 or dirs.shape[1:] != (3,) or len(dirs) == 0
-            or not np.all(np.isfinite(dirs))):
-        raise ValueError(
-            "corner directions must be a nonempty array of finite 3-vectors.")
-    dir_norm = np.linalg.norm(dirs, axis=1)
-    if np.any(dir_norm <= 1e-12):
-        raise ValueError("corner directions contain a zero vector.")
-    dirs = dirs / dir_norm[:, None]
-    F = {c: np.zeros(len(dirs), complex) for c in ("F_vv", "F_hh", "F_vh")}
-    warnings = []
-    if along_fold > _CORNER_SQUARE_LIMIT_DEG + 1e-9:
-        warnings.append(
-            f"a face normal is {along_fold:.0f} deg from perpendicular to the fold "
-            "line; only its part across the fold was used.")
-
-    # Each face runs from the fold toward the side the other face looks at.
-    # The interior angle is 90 deg + asin(n_wing . n_body).
-    cos_alpha = -float(np.clip(nw @ nb, -1.0, 1.0))
-    sin_alpha = math.sqrt(max(0.0, 1.0 - cos_alpha ** 2))
-    if sin_alpha <= 1e-9:
-        warnings.append("the corner faces lie in one plane, so there is no double bounce.")
-        F["warning"] = " ".join(warnings)
-        return F
-    t_wing = (nb + cos_alpha * nw) / sin_alpha
-    t_body = (nw + cos_alpha * nb) / sin_alpha
-
-    across = dirs - (dirs @ fhat)[:, None] * fhat
-    across_norm = np.linalg.norm(across, axis=1)
-    used = ((dirs @ nw > EDGE_ON) & (dirs @ nb > EDGE_ON)
-            & (across @ bisector >= across_norm * math.cos(
-                math.radians(retro_halfwidth_deg)) - 1e-12))
-    if occluder is not None:
-        middle = r_c + 0.25 * face_width * (t_wing + t_body)
-        tested = np.flatnonzero(used)
-        if callable(getattr(occluder, "visible_many", None)):
-            used[tested] = occluder.visible_many(middle[None, :], dirs[tested])[:, 0]
-        else:
-            for i in tested:
-                used[i] = bool(occluder.visible(middle[None, :], dirs[i])[0])
-    if np.any(used):
-        d = dirs[used]
-        # Fields along and across the fold, the basis of the double bounce.
-        along = fhat - (d @ fhat)[:, None] * d
-        along /= np.linalg.norm(along, axis=1)[:, None]
-        crossing = np.cross(d, along)
-        s_along, s_crossing, s_mixed = np.zeros((3, len(d)), complex)
-        for n1, t1, n2, t2 in ((nw, t_wing, nb, t_body), (nb, t_body, nw, t_wing)):
-            d_n1, d_t1 = d @ n1, d @ t1
-            image = d - 2.0 * d_n1[:, None] * n1
-            # Rays that leave the first face within face_width of the fold
-            # reach the second face out to face_width * d_n1 / closing.
-            closing = d_n1 * cos_alpha + d_t1 * sin_alpha
-            hits = (closing > 0.0) & (image @ n2 > 0.0)
-            reached = np.zeros(len(d))
-            reached[hits] = face_width * np.minimum(1.0, d_n1[hits] / closing[hits])
-            slope = k * ((d + image) @ t2)
-            width_integral = (reached * np.exp(0.5j * slope * reached)
-                              * np.sinc(slope * reached / (2.0 * math.pi)))
-            currents = []
-            for e in (along, crossing):
-                h = np.cross(e, d)                      # incident wave travels -d
-                h = h - 2.0 * (h @ n1)[:, None] * n1    # after the PEC reflection
-                currents.append(2.0 * np.cross(n2, h) * width_integral[:, None])
-            s_along += np.sum(along * currents[0], axis=1)
-            s_crossing += np.sum(crossing * currents[1], axis=1)
-            s_mixed += np.sum(along * currents[1], axis=1)
-        grazing = np.degrees(np.arcsin(np.minimum(np.minimum(d @ nw, d @ nb), 1.0)))
-        s_mixed *= 0.5 - 0.5 * np.cos(math.pi * np.minimum(grazing / _CORNER_CROSS_POL_TAPER_DEG, 1.0))
-        common = (-1j * k / (4.0 * math.pi) * Lf
-                  * np.sinc(k * Lf * (d @ fhat) / math.pi)
-                  * np.exp(2j * k * (d @ r_c) + 1j * math.radians(internal_phase_deg)))
-        e_vv, e_hh = (basis[used] for basis in _pol_unit_vectors(dirs))
-        (va, vc), (ha, hc) = ((np.sum(e * along, axis=1), np.sum(e * crossing, axis=1))
-                              for e in (e_vv, e_hh))
-        F["F_vv"][used] = common * (va*va*s_along + vc*vc*s_crossing + 2.0*va*vc*s_mixed)
-        F["F_hh"][used] = common * (ha*ha*s_along + hc*hc*s_crossing + 2.0*ha*hc*s_mixed)
-        F["F_vh"][used] = common * (va*ha*s_along + vc*hc*s_crossing
-                                    + (va*hc + vc*ha)*s_mixed)
-
-    off_square = math.degrees(math.asin(max(-1.0, min(1.0, -cos_alpha))))
-    if abs(off_square) > _CORNER_SQUARE_LIMIT_DEG + 1e-9:
-        warnings.append(
-            f"the corner opens to {90.0 + off_square:.0f} deg, {abs(off_square):.0f} "
-            "deg off square. Its double bounce is weak, and the edge diffraction "
-            "and third bounces that are not modeled may be as strong.")
-    elif (face_width / wavelength * abs(math.sin(2.0 * math.radians(off_square)))
-          > _CORNER_BEAM_LIMIT):
-        warnings.append(
-            f"at {frequency_ghz:g} GHz its faces are {face_width / wavelength:.0f} "
-            f"wavelengths wide, too wide for a corner {abs(off_square):.2g} deg off "
-            "square: most of the double bounce cancels, and the edge diffraction and "
-            "third bounces that are not modeled may be as strong. Errors of 10 dB and "
-            "more are possible.")
-    if warnings:
-        F["warning"] = " ".join(warnings)
-    return F
-
-
 class PreparedPointPattern(NamedTuple):
     """Validated compact pattern cached for reuse at many coordinates."""
 
@@ -3390,7 +3190,6 @@ def sum_features(bor_result: 'Dict[str, Any]',
                  perimeter_scale: 'float' = 1.0,
                  psi_tm_deg: 'Optional[float]' = None,
                  psi_te_deg: 'Optional[float]' = None,
-                 corners: 'Sequence[Dict[str, Any]]' = (),
                  points: 'Sequence[Dict[str, Any]]' = (),
                  occluder=None,
                  retain_feature_amplitudes: 'bool' = True,
@@ -3418,7 +3217,7 @@ def sum_features(bor_result: 'Dict[str, Any]',
                     ``segment_normals`` is mutually exclusive with ``normal``
                     and ``normal_fn`` and is interpolated along each segment.
                     A WING/FIN is a placement whose ``delta`` is a full-object
-                    airfoil coefficient (line_expand.coefficients_from_2d), whose
+                    airfoil coefficient, whose
                     ``perimeter`` is the open span line (root -> tip), and which
                     carries its OWN ``normal`` (the airfoil face normal) instead
                     of the body surface normal.  Body-surface features omit
@@ -3478,7 +3277,7 @@ def sum_features(bor_result: 'Dict[str, Any]',
         else:
             feats.append(feature)
 
-    component_total = len(placements) + len(corners) + len(points)
+    component_total = len(placements) + len(points)
     component_completed = 0
     if _line_visibility_matrices is None:
         line_visibility_matrices = (None,) * len(placements)
@@ -3563,19 +3362,6 @@ def sum_features(bor_result: 'Dict[str, Any]',
         component_completed += 1
         _component_progress(f"Expanded line {line_label}", 0, 1)
 
-    for corner_index, cn in enumerate(corners, 1):
-        _check_cancel(cancel_check)
-        cf = corner_amplitude(cn["fold"], cn["n_wing"], cn["n_body"],
-                              float(cn["face_width"]), dirs, frequency_ghz,
-                              internal_phase_deg=float(cn.get("internal_phase_deg", 0.0)),
-                              retro_halfwidth_deg=float(cn.get("retro_halfwidth_deg", 180.0)),
-                              occluder=occluder)
-        if "warning" in cf:
-            warnings.append(cf.pop("warning"))
-        _record_feature(cf)
-        component_completed += 1
-        _component_progress(f"Evaluated corner {corner_index}", 0, 1)
-
     point_interpolator_cache = {}
     oriented_pattern_cache = {}
     point_visibility = None
@@ -3651,7 +3437,6 @@ def sum_features(bor_result: 'Dict[str, Any]',
     out["feature_amps"] = feats if retain_feature_amplitudes else None
     if stream_features:
         out["feature_amp_total"] = feature_total
-    out["n_corners"] = len(corners)
     out["frequency_ghz"] = float(frequency_ghz)
     if warnings:
         out["warnings"] = warnings
@@ -3955,11 +3740,10 @@ def export_signature_grim(out_path: 'str', *,
                           perimeter_scale: 'float' = 1.0,
                           psi_tm_deg: 'Optional[float]' = None,
                           psi_te_deg: 'Optional[float]' = None,
-                          corners: 'Sequence[Dict[str, Any]]' = (),
                           points: 'Sequence[Dict[str, Any]]' = (),
                           occluder=None,
                           source_path: 'str' = "", history: 'str' = "") -> 'List[str]':
-    """Combine body + features (+ optional wing-body ``corners``) over an
+    """Combine body + features over an
     (aspect x roll x frequency) grid and write one .grim per channel (VV, HH,
     VH), using the same physical field normalization as the radar exporter.
 
@@ -4046,7 +3830,7 @@ def export_signature_grim(out_path: 'str', *,
                            normal_fn=normal_fn, mode=mode,
                            perimeter_scale=perimeter_scale,
                            psi_tm_deg=psi_tm_deg, psi_te_deg=psi_te_deg,
-                           corners=corners, points=points, occluder=occluder,
+                           points=points, occluder=occluder,
                            retain_feature_amplitudes=False,
                            _point_visibility_matrix=point_visibility,
                            _line_visibility_matrices=line_visibility,
@@ -4298,9 +4082,8 @@ def export_radar_grim(out_path: 'str', *,
                       perimeter_scale: 'float' = 1.0,
                       psi_tm_deg: 'Optional[float]' = None,
                       psi_te_deg: 'Optional[float]' = None,
-                      corners: 'Sequence[Dict[str, Any]]' = (),
                       points: 'Sequence[Dict[str, Any]]' = (),
-                      wings=(),
+                      parts=(),
                       occluder=None,
                       source_path: 'str' = "", history: 'str' = "",
                       assembly_response_role: 'str' = "",
@@ -4383,11 +4166,8 @@ def export_radar_grim(out_path: 'str', *,
     point_shadow_start = 0
     line_shadow_start = point_shadow_weight
     shadow_progress_offset = point_shadow_weight + line_shadow_weight
-    # A wing's 2-D section solves usually outweigh the placed features.
-    wing_weight = 4 * frequency_weight if wings else 0
-    step_weight = frequency_weight + wing_weight
     field_progress_total = max(
-        1, (len(freqs) * step_weight) + shadow_progress_offset
+        1, (len(freqs) * frequency_weight) + shadow_progress_offset
     )
     point_visibility = None
     if has_point_shadow:
@@ -4480,7 +4260,7 @@ def export_radar_grim(out_path: 'str', *,
             ))
             _report_progress(
                 progress_callback,
-                shadow_progress_offset + _fi * step_weight + local,
+                shadow_progress_offset + _fi * frequency_weight + local,
                 field_progress_total,
                 f"{_f:g} GHz - {message}",
             )
@@ -4488,7 +4268,7 @@ def export_radar_grim(out_path: 'str', *,
                            normal_fn=normal_fn, mode="coherent",
                            perimeter_scale=perimeter_scale,
                            psi_tm_deg=psi_tm_deg, psi_te_deg=psi_te_deg,
-                           corners=corners, points=points, occluder=occluder,
+                           points=points, occluder=occluder,
                            retain_feature_amplitudes=False,
                            cancel_check=cancel_check,
                            progress_callback=frequency_progress,
@@ -4500,15 +4280,8 @@ def export_radar_grim(out_path: 'str', *,
         S[:, 1, 1] = res["amp_hh"]
         S[:, 0, 1] = res["amp_vh"]
         S[:, 1, 0] = res["amp_vh"]
-        for wi, wing in enumerate(wings):
-            def wing_progress(done, message, *, _start=(
-                    shadow_progress_offset + fi * step_weight + frequency_weight),
-                    _wi=wi, _steps=wing.step_count):
-                fraction = (_wi + done / max(1, _steps)) / len(wings)
-                _report_progress(progress_callback, _start + int(wing_weight * fraction),
-                                 field_progress_total, message)
-            field = wing.field(float(f), occluder=occluder,
-                               cancel_check=cancel_check, report=wing_progress)
+        for part in parts:              # each is a field at the same looks
+            field = part.field(float(f))
             S[:, 0, 0] += field["F_vv"]
             S[:, 1, 1] += field["F_hh"]
             S[:, 0, 1] += field["F_vh"]
@@ -4522,7 +4295,7 @@ def export_radar_grim(out_path: 'str', *,
         amp[:, :, fi, 2] = vh
         _report_progress(
             progress_callback,
-            shadow_progress_offset + (fi + 1) * step_weight,
+            shadow_progress_offset + (fi + 1) * frequency_weight,
             field_progress_total,
             f"Completed {float(f):g} GHz",
         )
@@ -5671,8 +5444,8 @@ def add_features_to_monostatic_grim(
     *,
     placements: 'Sequence[Dict[str, Any]]' = (),
     points: 'Sequence[Dict[str, Any]]' = (),
-    corners: 'Sequence[Dict[str, Any]]' = (),
-    wings=(),
+    rings=(),
+    pieces=(),
     occluder=None,
     radar_grid: 'Optional[Dict[str, Any]]' = None,
     surface_normal_fn=None,
@@ -5860,7 +5633,8 @@ def add_features_to_monostatic_grim(
         angles, _ = recorded
         check_line_expansion_attitude(angles, radar_grid or {}, label)
         grid.update(angles)
-    elif "line_expansion_provenance_json" in base_payload and (placements or points or corners or wings):
+    elif "line_expansion_provenance_json" in base_payload and (
+            placements or points or rings or pieces):
         _record_metadata_advisory(validated_base, _LEGACY_EXPANSION_ATTITUDE_WARNING)
     base_payload, grid = exact_assembly_subset(base_payload, grid)
     validated_base, _ = exact_assembly_subset(validated_base, grid)
@@ -5877,8 +5651,7 @@ def add_features_to_monostatic_grim(
 
         load_body_grim(base)
         profile = load_body_profile_grim(
-            base, require_feature_surface=bool(
-                placements or points or corners or (wings and occluder is not None)))
+            base, require_feature_surface=bool(placements or points))
 
     def placement_phase(item):
         convention = getattr(item.get("delta"), "convention", NATIVE_2D_B)
@@ -5911,8 +5684,8 @@ def add_features_to_monostatic_grim(
         },
         "line_feature_count": int(len(placements)),
         "compact_feature_count": int(len(points)),
-        "corner_estimate_count": int(len(corners)),
-        "wing_count": int(len(wings)),
+        **({"ring_gap_count": len(rings)} if rings else {}),
+        **({"solved_piece_count": len(pieces)} if pieces else {}),
         "line_phase_mapping_deg": {
             "TM": uniform_line_setting("psi_tm_deg", default_tm),
             "TE": uniform_line_setting("psi_te_deg", default_te),
@@ -6044,8 +5817,7 @@ def add_features_to_monostatic_grim(
             bor_result=None,
             placements=placements,
             points=points,
-            corners=corners,
-            wings=wings,
+            parts=[*rings, *pieces],
             generatrix=profile,
             normal_fn=surface_normal_fn,
             occluder=occluder,
@@ -6078,7 +5850,7 @@ def add_features_to_monostatic_grim(
                 )
         base_channels, base_order = _canonical_3d_channel_indices(
             base_payload["polarizations"], label,
-            cross_pol=bool(placements or points or corners)
+            cross_pol=bool(placements or points)
         )
         component_channels, component_order = _canonical_3d_channel_indices(
             component["polarizations"], "placed feature field"

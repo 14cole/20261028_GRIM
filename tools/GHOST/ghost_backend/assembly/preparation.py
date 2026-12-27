@@ -77,9 +77,8 @@ def capture_assembly_sources(request, *, cancel_check=None, progress_callback=No
     coordinate_scale = _required_unit_scale(
         request.coordinate_units,
         label="coordinate_units",
-        used_for="a placement CSV or a wing",
-    ) if (request.point_locations_csv is not None or request.line_locations_csv is not None
-          or request.wings) else 1.0
+        used_for="a placement CSV",
+    ) if (request.point_locations_csv is not None or request.line_locations_csv is not None) else 1.0
     surface_scale: 'Optional[float]' = None
     if request.surface_mesh is not None:
         surface_scale = _required_unit_scale(
@@ -196,9 +195,7 @@ def prepare_assembly_placements(request, sources: 'AssemblySources', *, embedded
         to_axis_frame,
         validate_normal_tolerance,
     )
-    from ghost_backend.assembly.mirrored_placements import mirrored_ids
-    from ghost_backend.assembly.wings import active_wings
-    wings = active_wings(request)
+    from ghost_backend.assembly.mirrored_placements import flipped_ids, mirrored_ids
     skin_limit, wavelength = compute_skin_limit(grid["frequencies_ghz"], skin_tol_m=request.skin_tol_m, skin_phase_tol_deg=request.skin_phase_tol_deg)
     normal_tolerance = validate_normal_tolerance(request.normal_tol_deg)
     auto_shadow_report = None
@@ -220,7 +217,7 @@ def prepare_assembly_placements(request, sources: 'AssemblySources', *, embedded
 
 
         mesh_topology_report = surface.topology_report
-    elif embedded_grid is not None and (sources.active_features or wings) and request.shadow:
+    elif embedded_grid is not None and sources.active_features and request.shadow:
         triangles, auto_shadow_report = bor_shadow_triangles(profile, max_sag_m=skin_limit/4, normal_tolerance_deg=max(normal_tolerance/2, 1e-6))
         surface = TriangleSurface(triangles)
         surface_triangles_cad_m = triangles @ CAD2AXIS
@@ -233,7 +230,7 @@ def prepare_assembly_placements(request, sources: 'AssemblySources', *, embedded
         )
     if request.shadow and sources.active_features and surface is None:
         raise ValueError("shadow=True requires surface_mesh.")
-    if surface is not None and (sources.active_features or wings) and not request.shadow:
+    if surface is not None and sources.active_features and not request.shadow:
         pre_validation_warnings.append(
             "The body does not hide the parts behind it, because that setting is off. "
             "Parts on its far side count in full at looks that cannot see them."
@@ -275,6 +272,7 @@ def prepare_assembly_placements(request, sources: 'AssemblySources', *, embedded
         normal_tolerance_deg=normal_tolerance,
         locations_csv=sources.line_coordinates_path,
         mirrored_datasets=mirrored_ids(request.line_response_settings),
+        flipped_datasets=flipped_ids(request.line_response_settings),
         questions=pre_validation_warnings,
         datasets=request.line_datasets,
         enabled_line_ids=request.enabled_line_ids,

@@ -39,8 +39,11 @@ except ImportError as error:
 
 from ghost_backend.assembly import mesh_estimate
 from ghost_backend.assembly.ray_view import RayView
+from ghost_backend.geometry.frames import CAD2AXIS
 from ghost_backend.geometry.surface import read_surface_mesh
 from tests.test_assembly_features import BuildFiles, box, load, write_stl
+from tests.test_assembly_mesh import round_mesh
+from tests.test_assembly_round_body import OUTLINE, fins
 from tests.test_assembly_surface_files import CORNERS, QUADS, TOP, write_exodus
 
 RAM = "frequency_hz,resistance_ohm,reactance_ohm\n2e9,100,140\n4e9,140,160\n"
@@ -591,13 +594,21 @@ class PoSolver(BuildFiles):
             taken.write_text("precious")        # saved there while the run goes on
             return solve(*mesh, **settings)
 
-        with mock.patch.object(mesh_estimate, "estimate_body_from_mesh", beside):
-            page.solve_button.click()
-            self.until(lambda: not page.job_is_running())
-        self.assertEqual((taken.read_text(), page.result), ("precious", str(self.dir / "box_po_2.grim")))
-        self.assertEqual(page.error.text(), "box_po.grim was saved by another program meanwhile, and is kept. "
-                                            f"The result was saved as {page.result}.")
-        self.assertEqual(page.output.edit.text(), "box_po_3")
+        # The same file, however its name is typed.
+        (self.dir / "other").mkdir()
+        for name in "box_po", f"../{self.dir.name}/box_po", "other/../box_po":
+            taken.unlink(missing_ok=True)
+            page.output.edit.setText(name)
+            with self.subTest(name), mock.patch.object(mesh_estimate, "estimate_body_from_mesh", beside):
+                self.assertEqual(page.output.path(), str(taken))
+                page.solve_button.click()
+                self.until(lambda: not page.job_is_running())
+                self.assertEqual(taken.read_text(), "precious")
+                self.assertRegex(page.result, r"box_po_\d\.grim$")
+                self.assertTrue(page.error.isVisible())
+                self.assertEqual(page.error.text(), "box_po.grim was saved by another program meanwhile, and is "
+                                                    f"kept. The result was saved as {page.result}.")
+                self.assertFalse(Path(page.output.path()).exists())
         # A yes counts for the file that was asked about, not for one that came in its place.
         page.output.set_path(str(taken))
         yes, slow = QMessageBox.StandardButton.Yes, mock.patch.object(page, "_reading", return_value=True)
@@ -613,6 +624,36 @@ class PoSolver(BuildFiles):
             taken.write_text("and this as well")
             self.until(lambda: not page.job_is_running() or asked.call_count > 2 or start.called)
         self.assertEqual(asked.call_count, 3)
+
+    def test_the_news_of_several_runs_are_told_together(self):
+        """Where a result went stays on the screen while other files change and other runs fail."""
+        page, taken, solve = self.page, self.dir / "box_po.grim", mesh_estimate.estimate_body_from_mesh
+        self.enter()
+        self.solve()
+        page.output.set_path(str(taken))
+        enter_samples(page.axes["frequencies_ghz"], "4")
+
+        def beside(*mesh, **settings):
+            solve(*mesh, **{**settings, "frequencies_ghz": [6.0], "output_grim": str(taken), "may_write": None})
+            return solve(*mesh, **settings)
+
+        with mock.patch.object(mesh_estimate, "estimate_body_from_mesh", beside), self.answer(
+                QMessageBox.StandardButton.Yes):
+            page.solve_button.click()
+            self.until(lambda: not page.job_is_running())
+        news = ["box_po.grim was saved by another program meanwhile, and is kept. The result was saved as "
+                f"{self.dir / 'box_po_2.grim'}.",
+                "box_po.grim has changed. The list and the plot show what the file holds now."]
+        self.assertEqual((page.error.isVisible(), page.error.text().split("\n")), (True, news))
+        page._end(page.runs.runs[0], "No room on the disk.")
+        self.assertEqual(page.error.text().split("\n"), [*news, "box_po: No room on the disk."])
+        # The last three are enough, and what is entered next makes them go.
+        page._end(page.runs.runs[1], "No room on the disk.")
+        self.assertEqual(page.error.text().split("\n")[0], news[1])
+        page.output.edit.setText("next")
+        self.assertFalse(page.error.isVisible())
+        page._end(page.runs.runs[0], "No room on the disk.")
+        self.assertEqual(page.error.text(), "box_po: No room on the disk.")
 
     def test_a_result_that_is_saved_anew_is_shown_as_it_is(self):
         page, plot, sent = self.page, self.page.plot, []
@@ -1087,7 +1128,7 @@ class PoSolver(BuildFiles):
         self.look()
         self.assertEqual((page.materials.colors(), shown()), (wanted, wanted))
         self.assertEqual(set(page.entries()), {
-            "mesh", "units", "flip_normals", "bounces", "area", "materials", "looks"})
+            "mesh", "units", "flip_normals", "bounces", "round_body", "area", "materials", "looks"})
         page.close()
 
     def test_hides_blocks_in_the_view_alone(self):
@@ -1115,7 +1156,7 @@ class PoSolver(BuildFiles):
         np.testing.assert_array_equal(canvas._limits(), view)
         self.assertNotEqual(point_out(), "top")
         listed._names["top"].click()                            # its name shows where it is
-        self.assertIsNotNone(canvas._mark_artist)
+        self.assertTrue(canvas._mark_artists)
         # It is solved as before, with a word about it nowhere.
         self.assertEqual(page.settings()["block_coatings"], {"hull": None, "top": str(ram), "under": None})
         self.assertEqual(page.output.path(), name)
@@ -1536,6 +1577,57 @@ class PoSolver(BuildFiles):
         self.assertFalse(rays() or row.azimuth.isVisible())
         np.testing.assert_array_equal(np.array(model.group("body").geometry), solid)
         self.assertEqual(model.group("body").style["alpha"], 1.0)
+
+    def test_ghost_solves_the_round_body(self):
+        """A check box adds it. It is there for a mesh with a round body, and the view outlines that."""
+        write_stl(self.dir / "rocket.stl", np.concatenate([round_mesh(OUTLINE, 24), fins()]) @ CAD2AXIS)
+        page, box_ = self.page, self.page.round_body
+        names = lambda: set(page.canvas.model.group_ids)
+        self.enter("rocket.stl", azimuths="0:360:45")
+        self.until(lambda: not page._survey.running())
+        self.look()
+        self.assertTrue(box_.isEnabled() and not box_.isChecked())
+        self.assertIn("without its fins", box_.toolTip())
+        self.assertNotIn("round body", names())
+        seconds = lambda: page.run_time.text()
+        told = []
+        with mock.patch.object(page._rules, "in_words", side_effect=lambda each: told.append(each) or "1"):
+            page._tell_the_looks()
+            box_.click()
+        self.assertGreater(told[-1], 2.0 * told[0])
+        self.assertIn("8 looks", seconds())
+        self.assertEqual(Path(page.output.path()).stem, "rocket_po_ghost")
+        self.assertIn("round body", names())
+        line = page.canvas.model.group("round body").geometry
+        np.testing.assert_allclose(np.concatenate(line).max(axis=0), (0.05, 0.3, 0.05), atol=1e-3)
+        page.bounce_row.wanted.setChecked(True)             # the rays have the view for themselves
+        self.look()
+        self.assertNotIn("round body", names())
+        page.bounce_row.wanted.setChecked(False)
+        self.solve()
+        run = page.runs.runs[0]
+        self.assertEqual(run.state, po.DONE)
+        self.assertTrue(run.record["round_body"])
+        self.assertIn("the round body solved by GHOST", run.tip())
+        box_.setChecked(False)
+        self.assertEqual(Path(page.output.path()).stem, "rocket_po")
+        page.runs.use_button.click()
+        self.look()
+        self.assertTrue(box_.isChecked())
+        self.reuse(run.path)                                # from the file alone
+        self.assertTrue(box_.isChecked())
+        # Another mesh has none, and says so.
+        self.choose(page.mesh, self.dir / "box.stl")
+        self.until(lambda: page._survey.round_body is not None)
+        self.look()
+        self.assertFalse(box_.isEnabled() or box_.isChecked())
+        self.assertEqual(box_.toolTip(), "This mesh has no round body.")
+        self.assertEqual(Path(page.output.path()).stem, "box_po")
+        self.assertNotIn("round body", names())
+        # When Solve was pressed before that was known, nothing else is solved in its place.
+        page._solve(tuple(page.materials.lines()), True)
+        self.assertIn("this mesh has no round body", page.error.text())
+        self.assertFalse(page.job_is_running())
 
     def test_counts_azimuth_in_the_axes_of_the_mesh(self):
         page = self.page
@@ -2084,10 +2176,11 @@ class MainWindow(BuildFiles):
             "coarse and fine": ((every, level, [3.0]), (np.arange(0.0, 360.0, 10.0), level, [3.0]), ""),
             "one common elevation": ((every, [0.0, 5.0], [3.0]), (every, [5.0, 10.0], [3.0]), ""),
             "samples in between": ((every, level, [3.0]), (every[1:] - 15.0, level, [3.0]), ""),
+            "signed and unsigned": ((every, level, [3.0]), (every - 180.0, level, [3.0]), ""),
             "two halves": ((every[:7], level, [3.0]), (every[6:], level, [3.0]),
-                           "Plotting can't show all of 4b. It draws only azimuth 0\u00b0 to 180\u00b0, as far as 4a goes."),
+                           "Plotting can't show all of 5b. It draws only azimuth 0\u00b0 to 180\u00b0, as far as 5a goes."),
             "two bands": (([0.0, 30.0], level, swept), ([0.0, 30.0], level, swept + 1.0),
-                          "Plotting can't show all of 5b. It draws only frequency 2 GHz to 4 GHz, as far as 5a goes."),
+                          "Plotting can't show all of 6b. It draws only frequency 2 GHz to 4 GHz, as far as 6a goes."),
         }
         for number, (name, (one, two, said)) in enumerate(cases.items()):
             paths = [str(self.dir / f"{number}{letter}.grim") for letter in "ab"]
@@ -2102,7 +2195,14 @@ class MainWindow(BuildFiles):
                         page.open_result(path)
                     plot.along.setCurrentIndex(max(0, plot.along.findText(
                         "Frequency" if len(one[2]) > 1 else "Azimuth")))
-                    wanted = {run.name: (samples, levels) for run, _name, samples, levels in plot.curves()[0]}
+
+                    def curve(samples, levels):
+                        """In the order of the directions: 350 and -10 are one."""
+                        samples = np.mod(samples, 360.0) if plot.along.currentData() == "azimuths" else samples
+                        order = np.argsort(samples)
+                        return samples[order], levels[order]
+
+                    wanted = {run.name: curve(samples, levels) for run, _name, samples, levels in plot.curves()[0]}
                     page.plotting_button.click()
                     self.until(lambda: not window._background_job_active()
                                and not window._po_handover._timer.isActive())
@@ -2111,7 +2211,7 @@ class MainWindow(BuildFiles):
                         at, levels = np.asarray(line.get_xdata(), float), np.asarray(line.get_ydata(), float)
                         for run in wanted:
                             if str(line.get_label()).startswith(run) and np.isfinite(levels).any():
-                                drawn[run] = at[np.isfinite(levels)], levels[np.isfinite(levels)]
+                                drawn[run] = curve(at[np.isfinite(levels)], levels[np.isfinite(levels)])
                     short = said and (said if files is paths else "Plotting can't show all of ")
                     self.assertIn(short, window.status.currentMessage())
                     self.assertEqual("" if page.error.isHidden() else page.error.text(),

@@ -169,9 +169,6 @@ class AssemblyWorkflowMixin:
         body, review = ('body', ''), ('review', '')
         feature = next((key for key in problems if key[0] in ('point', 'line') and key[1]),
                        next((key for key in problems if key[0] in ('point', 'line')), None))
-        wing = next((key for key in problems if key[0] == 'wing'), None)
-        if label.startswith('Wing: '):
-            wing = ('wing', label.removeprefix('Wing: '))
         routes = {
             'GHOST feature backend': (body, self.base_picker),
             'Body-only baseline when no features enabled': (body, self.base_picker),
@@ -181,7 +178,6 @@ class AssemblyWorkflowMixin:
             'Reviewed solve ↔ mesh binding': (body, self.check_surface_binding_button),
             'Placement coordinate units': (None, self.coordinate_units),
             'Output response selected': (None, self.output_picker),
-            'Frequencies and angles': (review, self.study_fields['study_frequencies_ghz']),
             'Validation warnings reviewed': (review, self.validation_warning_ack),
             'Things to check': (review, self.validation_warning_label),
             'Advanced settings valid': (review, self.shadow_bias),
@@ -189,23 +185,38 @@ class AssemblyWorkflowMixin:
             'Placements validated': (review, self.preview_button),
             'Body mesh certificate': (review, self.preview_button),
         }
-        if label in ('Placement CSV selected', 'Placement CSV read', 'Every dataset_id mapped',
+        ring = next((key for key in problems if key[0] == 'ring'), None)
+        if label.startswith('Gap: '):
+            ring = ('ring', label.removeprefix('Gap: '))
+        piece = next((key for key in problems if key[0] == 'piece'), None)
+        if label.startswith('Part: '):
+            piece = ('piece', label.removeprefix('Part: '))
+        placed = next(((kind, label.removeprefix(kind.capitalize() + ': ')) for kind in ('point', 'line')
+                       if label.startswith(kind.capitalize() + ': ')), None)
+        if placed is not None:
+            controls = self.vehicle_feature_controls[placed[0]]
+            page, widget = placed, controls['fix']
+            self.show_part(*page)
+            if not widget.isEnabledTo(self) or widget.isHidden():
+                widget = controls['csv'] or controls['edit']
+        elif label in ('Placement CSV selected', 'Placement CSV read', 'Every dataset_id mapped',
                      'Mapped response files available') and feature is not None:
             page, widget = feature, (
                 self.vehicle_feature_controls[feature[0]]['response'] if feature[1] else
-                self.point_csv_picker if feature[0] == 'point' else self.line_csv_picker)
-        elif (label == 'Wings complete' or label.startswith('Wing: ')) and wing is not None:
-            page, widget = wing, None
+                self.point_csv_picker if feature[0] == 'point' else self.remove_part_button)
+        elif (label == 'Gaps around the body complete' or label.startswith('Gap: ')) and ring is not None:
+            record = self._ring_record(ring[1])
+            page, widget = ring, self.ring_page.pickers[
+                'without_gap' if record is not None and record['with_gap'] else 'with_gap']
+        elif (label == '3-D parts complete' or label.startswith('Part: ')) and piece is not None:
+            page, widget = piece, self.piece_page.picker
         else:
             page, widget = routes.get(label, (review, self.readiness_checklist))
         if page is not None:
             self.show_part(*page)
-        if widget is None:
-            self._focus_wing_gap()
-        else:
-            self._scroll_to(widget)
-            if widget is self.coordinate_units:
-                widget.showPopup()
+        self._scroll_to(widget)
+        if widget is self.coordinate_units:
+            widget.showPopup()
 
     def _scroll_to(self, widget):
         """Open the sections around a control, bring it into view and focus it."""
@@ -217,10 +228,6 @@ class AssemblyWorkflowMixin:
             widget = editor
         self._reveal(widget)
         widget.setFocus()
-
-    def _focus_wing_gap(self):
-        self.wing_page.focus_first_gap()
-        self._reveal(self.wing_page.table)
 
     def _reveal(self, widget):
         """Open the sections around a control and scroll every area around it there."""

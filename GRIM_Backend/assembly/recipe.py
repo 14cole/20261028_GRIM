@@ -4,8 +4,9 @@ Form values and preflight policies are resolved lazily from the Qt-free model.
 """
 from __future__ import annotations
 
-from GRIM_Backend.assembly.wings import normalize_wings
-from GRIM_Backend.assembly.values import FeatureAssemblyValues, LoadedFeatureAssemblyRecipe, normalize_response_settings, parse_nose_azimuth, LEGACY_LINE_RESPONSE_DEFAULTS, VERSION_9_LINE_RESPONSE_DEFAULTS
+from GRIM_Backend.assembly.gaps import RING_FILES, normalize_rings, ring_files
+from GRIM_Backend.assembly.pieces import normalize_pieces, piece_files
+from GRIM_Backend.assembly.values import FeatureAssemblyValues, LoadedFeatureAssemblyRecipe, normalize_line_sources, normalize_response_settings, parse_nose_azimuth, LEGACY_LINE_RESPONSE_DEFAULTS, VERSION_9_LINE_RESPONSE_DEFAULTS
 
 import json
 import os
@@ -66,7 +67,6 @@ def _recipe_source_items(
     from GRIM_Backend.assembly.model import (
         _clean_path,
     )
-    from GRIM_Backend.assembly.wings import wing_section_files
     items: list[tuple[str, str | None, str]] = [
         ("base_grim", None, _clean_path(values.base_grim)),
         ("surface_mesh", None, _clean_path(values.surface_mesh)),
@@ -82,21 +82,22 @@ def _recipe_source_items(
         for dataset_id, path in sorted(values.line_datasets.items())
     )
     items.extend(
-        ("wing_section", section, _clean_path(path))
-        for section, path in wing_section_files(values.wings)
+        ("gap_response", which, _clean_path(path)) for which, path in ring_files(values.rings)
+    )
+    items.extend(
+        ("part_response", name, _clean_path(path)) for name, path in piece_files(values.pieces)
     )
     return tuple(item for item in items if item[2])
 
-def _with_section_paths(wings, convert) -> list[dict[str, Any]]:
-    """Checked wing records with every section path converted."""
+def _with_ring_paths(rings, convert) -> list[dict[str, Any]]:
+    """Checked records of the gaps around the body with both paths converted."""
 
-    return [
-        {**wing, "sections": [
-            {**section, "geometry": convert(section["geometry"])}
-            for section in wing["sections"]
-        ]}
-        for wing in normalize_wings(wings)
-    ]
+    return [{**ring, **{key: convert(ring[key]) for key in RING_FILES}} for ring in normalize_rings(rings)]
+
+def _with_piece_paths(pieces, convert) -> list[dict[str, Any]]:
+    """Checked records of the 3-D parts with every path converted."""
+
+    return [{**piece, "response": convert(piece["response"])} for piece in normalize_pieces(pieces)]
 
 def feature_assembly_recipe_payload(
     values: FeatureAssemblyValues,
@@ -178,7 +179,12 @@ def feature_assembly_recipe_payload(
         "excluded_line_ids": sorted(
             str(value) for value in values.excluded_line_ids
         ),
-        "wings": _with_section_paths(values.wings, relative),
+        "rings": _with_ring_paths(values.rings, relative),
+        "pieces": _with_piece_paths(values.pieces, relative),
+        "line_sources": {
+            name: {**source, "path": relative(source["path"])}
+            for name, source in sorted(normalize_line_sources(values.line_sources).items())
+        },
     }
 
     manifest: list[dict[str, Any]] = []
@@ -483,10 +489,18 @@ def read_feature_assembly_recipe(
         excluded_line_ids=_recipe_id_set(
             raw_values["excluded_line_ids"], "excluded_line_ids"
         ),
-        wings=_with_section_paths(
-            raw_values.get("wings", []),
+        rings=_with_ring_paths(
+            raw_values.get("rings", []),
             lambda path: _recipe_absolute_path(path, recipe_dir=recipe_dir),
         ),
+        pieces=_with_piece_paths(
+            raw_values.get("pieces", []),
+            lambda path: _recipe_absolute_path(path, recipe_dir=recipe_dir),
+        ),
+        line_sources={
+            name: {**source, "path": _recipe_absolute_path(source["path"], recipe_dir=recipe_dir)}
+            for name, source in normalize_line_sources(raw_values.get("line_sources", {})).items()
+        },
     )
 
     current_sources = {
@@ -514,6 +528,8 @@ def read_feature_assembly_recipe(
                 "Assembly recipe source_manifest contains a blank or duplicate role."
             )
         seen_manifest_keys.add(key)
+        if role == "wing_section":      # of a wing that is left out
+            continue
         current_path = current_sources.get(key)
         if not current_path:
             warnings.append(f"{role}: referenced source is no longer configured")
@@ -560,4 +576,8 @@ def read_feature_assembly_recipe(
         variant=variant.strip(),
         values=values,
         source_warnings=tuple(warnings),
+        wings_left_out=tuple(
+            str(wing.get("name", "Wing")) for wing in raw_values.get("wings") or ()
+            if isinstance(wing, Mapping) and wing.get("enabled", True)
+        ),
     )

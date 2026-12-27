@@ -3,6 +3,7 @@
 Skipped where GRIM or Qt is not installed beside GHOST.
 """
 import contextlib
+import csv
 import io
 import json
 import os
@@ -24,7 +25,7 @@ _ROOT = Path(__file__).resolve().parents[3]
 if (_ROOT / "GRIM_Backend").is_dir() and str(_ROOT) not in sys.path:
     sys.path.append(str(_ROOT))
 try:
-    from PySide6.QtCore import QMimeData, QObject, QPoint, QPointF, QRect, Qt, QUrl
+    from PySide6.QtCore import QEvent, QMimeData, QObject, QPoint, QPointF, QRect, Qt, QUrl
     from PySide6.QtGui import QDragEnterEvent, QDragMoveEvent, QDropEvent, QWheelEvent
     from PySide6.QtTest import QTest
     from PySide6.QtWidgets import (
@@ -35,7 +36,13 @@ try:
         headless, interference, interference_page, panel as panel_module, placement_editor,
         response_comparison, skin_view, tree,
     )
+    from GRIM_Backend.assembly.gaps import response_traits, sort_pair
     from GRIM_Backend.assembly.headless import run_recipe
+    from GRIM_Backend.assembly.line_dialog import LineDialog
+    from GRIM_Backend.assembly.line_points import (
+        Skin, check_lines, direction_words, fitting_units, lay_line, read_lines, right_of_drawing, right_side_words,
+    )
+    from GRIM_Backend.assembly.line_table import LineTable
     from GRIM_Backend.assembly.model import (
         FEATURE_RECIPE_VERSION, FeatureAssemblyFormModel, SURFACE_MESH_SUFFIXES,
         coerce_feature_workflow, format_study_samples, parse_study_samples, preflight_base_grim,
@@ -47,26 +54,20 @@ try:
         BODY, WHOLE, ResponseComparison, range_statistics, within_angles,
     )
     from GRIM_Backend.assembly.values import FeatureAssemblyValues
-    from GRIM_Backend.assembly.wings import (
-        format_vector, normalize_wings, parse_vector, wing_problem,
-    )
-    from GRIM_Backend.assembly.workspace import feature_preview_group_id
     from GRIM_Backend.datasets.grid import RcsGrid
 except ImportError as error:
     raise unittest.SkipTest(f"GRIM with Qt is not available: {error}")
 
 from tests.test_assembly_features import (
-    BuildFiles, amplitude, as_conic, box, handed_point_response, load, write_line_response, write_lines,
-    write_point_response, write_points, write_stl,
+    RingGaps, BuildFiles, amplitude, as_conic, box, handed_point_response, load, revolved,
+    write_line_response, write_lines, write_point_response, write_points, write_stl,
 )
 from ghost_backend.assembly import fields, mesh_estimate, workflow
-from ghost_backend.geometry.surface import SURFACE_SUFFIXES
-from ghost_backend.assembly.expand_wing_sections import expand_wing_sections
+from ghost_backend.geometry.frames import CAD2AXIS
+from ghost_backend.geometry.surface import SURFACE_SUFFIXES, TriangleSurface
 
 UNITS = dict(azimuth="deg", elevation="deg", frequency="GHz",
              rcs_linear_quantity="sigma_3d", rcs_log_unit="dBsm")
-WING_GEO = ("title: w\nsegment: loop\nproperties: 2 -20 0 0 0\n"
-            "-0.06 0 0 0.008\n0 0.008 0.06 0\n0.06 0 0 -0.008\n0 -0.008 -0.06 0\n")
 UP, DOWN = "grim_conic_spherical_vh_v1", "earth V/H"
 
 
@@ -484,55 +485,64 @@ class Panel(unittest.TestCase):
             panel._pull_values()
 
 
-class WingRecipes(BuildFiles):
-    """Wings travel in the recipe and run without the GUI."""
+def saved_with_a_wing(path, wings=({"name": "Main wing", "sections": [{"geometry": "wing.geo"}]},)):
+    """A vehicle file as it was while a wing could be a part."""
+    payload = json.loads(Path(path).read_text())
+    payload["values"]["wings"] = list(wings)
+    payload["source_manifest"] = [{"role": "wing_section", "dataset_id": "Main wing 1", "exists": True}, *(
+        record for record in payload["source_manifest"] if record["role"] != "wing_section")]
+    Path(path).write_text(json.dumps(payload))
+    return path
+
+
+class SavedVehicles(BuildFiles):
+    """A vehicle is saved in full and built without the GUI."""
 
     def setUp(self):
         super().setUp()
-        (self.dir / "wing.geo").write_text(WING_GEO)
-        self.wing = dict(name="Main wing", mirror=True, geometry_units="meters",
-                         sections=[dict(geometry="wing.geo", root=[0.22, -0.02, 0], tip=[0.4, -0.05, 0],
-                                        normal=[0, 0, 1])])
         self.base = self.body("body.grim", np.arange(0.0, 360.0, 30.0))
 
     def values(self, **options):
         return FeatureAssemblyValues(**{**dict(
             base_dir=str(self.dir), base_grim="body.grim", output_grim="out.grim",
             coordinate_units="meters", surface_mesh="box.stl", surface_units="meters", shadow=True,
-            line_locations_csv="lines.csv", line_datasets={"seam": "seam.grim"},
-            wings=normalize_wings([self.wing])), **options})
+            line_locations_csv="lines.csv", line_datasets={"seam": "seam.grim"}), **options})
 
     def save(self, values, name="study.assembly.json"):
         return write_feature_assembly_recipe(values, self.dir / name, name="study", variant="a")
 
-    def test_recipe_builds_body_features_and_wings_together(self):
+    def test_a_saved_vehicle_builds_as_a_direct_call_does(self):
         path = self.save(self.values())
-        loaded = read_feature_assembly_recipe(path)
-        self.assertEqual(loaded.source_warnings, ())
-        self.assertEqual(loaded.values.wings[0]["sections"][0]["geometry"], str(self.dir / "wing.geo"))
+        self.assertEqual(read_feature_assembly_recipe(path).source_warnings, ())
         built = run_recipe(path, service=workflow)
-        plan = self.plan(self.base, "direct.grim", wings=[self.wing], base_dir=str(self.dir))
+        plan = self.plan(self.base, "direct.grim")
         workflow.execute_feature_assembly(plan)
         np.testing.assert_array_equal(amplitude(load(built.output_path)),
                                       amplitude(load(plan.output_path)))
-        # A recipe that holds its own angle step loads, and the step is picked anyway.
-        payload = json.loads(path.read_text())
-        self.assertNotIn("section_angle_step_deg", payload["values"]["wings"][0])
-        payload["values"]["wings"][0]["section_angle_step_deg"] = 60.0
-        path.write_text(json.dumps(payload))
-        self.assertEqual(read_feature_assembly_recipe(path).values.wings, loaded.values.wings)
-        # A recipe from before wings still loads.
-        payload["version"] = 8
-        del payload["values"]["wings"]
-        path.write_text(json.dumps(payload))
-        self.assertEqual(read_feature_assembly_recipe(path).values.wings, [])
+
+    def test_a_vehicle_saved_with_a_wing_part_is_not_built_without_it(self):
+        """A wing belongs in the body's mesh, and what is left out is said."""
+        path = saved_with_a_wing(self.save(self.values()))
+        loaded = read_feature_assembly_recipe(path)
+        self.assertEqual((loaded.wings_left_out, loaded.source_warnings), (("Main wing",), ()))
+        self.assertEqual(loaded.values.line_datasets, {"seam": str(self.dir / "seam.grim")})
+        with self.assertRaisesRegex(ValueError, "study.assembly.json was saved with a wing part .Main wing.. A wing "
+                                                "belongs in the body's mesh. Open the vehicle"):
+            run_recipe(path, service=workflow)
+        self.assertFalse((self.dir / "out.grim").exists())
+        # One that was not in use, or none, changes nothing.
+        for wings in ([{"name": "Main wing", "enabled": False}], []):
+            saved_with_a_wing(path, wings)
+            self.assertEqual(read_feature_assembly_recipe(path).wings_left_out, ())
+        run_recipe(path, service=workflow)
+        self.assertTrue((self.dir / "out.grim").exists())
 
     def test_a_run_keeps_the_parts_file_of_another_vehicle(self):
         """x_vehicle.grim and x.grim both have x_parts.grim beside them."""
         for first, second in (("x_vehicle.grim", "x.grim"), ("y.grim", "y_vehicle.grim")):
             parts = self.dir / f"{first[0]}_parts.grim"
-            both = self.save(self.values(wings=[], output_grim=first), "both.assembly.json")
-            one = self.save(self.values(wings=[], output_grim=second, excluded_line_ids={"side"}), "one.assembly.json")
+            both = self.save(self.values(output_grim=first), "both.assembly.json")
+            one = self.save(self.values(output_grim=second, excluded_line_ids={"side"}), "one.assembly.json")
             run = lambda path, command="run": headless.main(["--quiet", command, str(path)] + (
                 ["--acknowledge-warnings"] if command == "run" else []))
             with contextlib.redirect_stdout(io.StringIO()):
@@ -553,7 +563,7 @@ class WingRecipes(BuildFiles):
 
     def test_an_earlier_vehicle_keeps_its_fade_toward_edge_on(self):
         low = self.body("low.grim", np.arange(0.0, 360.0, 30.0), (3.0,))
-        path = self.save(self.values(base_grim="low.grim", wings=[]))
+        path = self.save(self.values(base_grim="low.grim"))
         payload = json.loads(path.read_text())
         self.assertEqual(payload["version"], FEATURE_RECIPE_VERSION)
         built = {}
@@ -571,38 +581,6 @@ class WingRecipes(BuildFiles):
         np.testing.assert_array_equal(built[9, 0.0], built[10, None])
         self.assertLess(np.abs(built[9, None]).max(), 0.5 * np.abs(built[10, None]).max())
 
-    def test_wings_without_a_body(self):
-        values = self.values(base_grim="", surface_mesh="", line_locations_csv="", line_datasets={},
-                             study_frequencies_ghz=(1.0, 2.0), study_elevations_deg=(0.0, 20.0))
-        with self.assertRaisesRegex(ValueError, "Enter azimuths"):
-            FeatureAssemblyFormModel(values).validate()
-        values.study_azimuths_deg = (0.0, 30.0, 90.0)
-        built = run_recipe(self.save(values), service=workflow)
-        # The coarse grid is noted; nothing needs a check.
-        self.assertEqual(built.plan.validation_warnings, built.plan.record_notes)
-        self.assertRegex(" ".join(built.plan.record_notes), "0.403 m from the origin")
-        expand_wing_sections(
-            self.wing["sections"], output_grim=str(self.dir / "apart.grim"), coordinate_units="meters",
-            geometry_units="meters", mirror=True, section_angle_step_deg=None, base_dir=str(self.dir),
-            frequencies_ghz=[1.0, 2.0], azimuths_deg=[0.0, 30.0, 90.0], elevations_deg=[0.0, 20.0])
-        np.testing.assert_allclose(amplitude(load(built.output_path)),
-                                   amplitude(load(self.dir / "apart.grim")), atol=1e-12)
-
-    def test_what_a_wing_still_needs(self):
-        wing = normalize_wings([dict(name="Fin")])[0]
-        self.assertIn("add a section to Fin", wing_problem(wing))
-        wing["sections"] = [dict(geometry=str(self.dir / "wing.geo"), root=None, tip=None, normal=None)]
-        self.assertIn("starts and ends", wing_problem(wing))
-        wing["sections"][0].update(root=[0, 0, 0], tip=parse_vector("4, 0 1.5"))
-        self.assertIn("faces", wing_problem(wing))
-        wing["sections"][0]["normal"] = parse_vector("Up")
-        self.assertEqual(wing_problem(wing), "")
-        self.assertEqual(format_vector([0.0, 0.0, 1.0], direction=True), "up")
-        with self.assertRaisesRegex(ValueError, "three numbers"):
-            parse_vector("4, 0")
-        with self.assertRaisesRegex(ValueError, "Two wings"):
-            normalize_wings([dict(name="Fin"), dict(name="fin")])
-
     def test_only_a_new_output_name_keeps_the_checked_plan(self):
         values = self.values()
         model = FeatureAssemblyFormModel(values)
@@ -610,7 +588,7 @@ class WingRecipes(BuildFiles):
         model.prepare_preview(workflow)
         values.output_grim = "renamed.grim"
         self.assertTrue(model.validated_plan_is_current(workflow, verify_sources=True))
-        for name, changed in (("surface_mesh", "other.stl"), ("wings", []), ("nose_azimuth_deg", 5.0)):
+        for name, changed in (("surface_mesh", "other.stl"), ("shadow", False), ("nose_azimuth_deg", 5.0)):
             before = getattr(values, name)
             setattr(values, name, changed)
             self.assertFalse(model.validated_plan_is_current(workflow), name)
@@ -833,7 +811,7 @@ class ScenePicking(unittest.TestCase):
         self.addCleanup(workspace.deleteLater)
         plan = dict(surface_triangles_cad_m=slab((-0.2, -1, -0.1), (0.2, 1, 0.1)), body_profile_rho_z_m=None,
                     point_locations_cad_m={}, line_paths_cad_m={}, point_placement_ids={},
-                    wing_surfaces_cad_m={}, preview_stage="input")
+                    preview_stage="input")
         workspace.load_feature_preview(SimpleNamespace(**{**plan, **parts}))
         canvas = workspace.scene_canvas
 
@@ -842,35 +820,64 @@ class ScenePicking(unittest.TestCase):
             return workspace._part_at(x + offset, y)
         return workspace, canvas, pick
 
+    def test_the_names_of_the_axes_keep_off_the_numbers(self):
+        """Along a slender body, from any side and in any size of the window."""
+        from matplotlib.path import Path as Outline
+        from matplotlib.text import Text
+        from matplotlib.transforms import Affine2D
+        workspace, canvas, _pick = self.scene(surface_triangles_cad_m=slab((-0.13, -1.4, -0.13), (0.13, 1.4, 0.13)))
+        drawn, draw = [], Text.draw
+
+        def outline(text, renderer):
+            middle, angle = text.get_window_extent(renderer).get_points().mean(axis=0), text.get_rotation()
+            text.set_rotation(0.0)
+            width, height = 0.5 * text.get_window_extent(renderer).size
+            text.set_rotation(angle)
+            corners = [[-width, -height], [width, -height], [width, height], [-width, height], [-width, -height]]
+            return Outline(Affine2D().rotate_deg(angle).translate(*middle).transform(corners))
+
+        def kept(text, renderer, *args, **kwargs):
+            if text.get_text():
+                drawn.append((text.get_text(), outline(text, renderer)))
+            return draw(text, renderer, *args, **kwargs)
+
+        names = ["X right (in)", "Y nose (in)", "Z up (in)"]
+        for size in (1100, 760), (640, 480):
+            workspace.resize(*size)
+            for view in ((elev, azim) for elev in (10.0, 24.0, 60.0) for azim in (-150.0, -58.0, -20.0, 35.0, 120.0)):
+                canvas.axes.view_init(*view)
+                drawn.clear()
+                with mock.patch.object(Text, "draw", kept):
+                    canvas.draw()
+                self.assertEqual(sorted(name for name, _shape in drawn if name in names), names)
+                self.assertGreaterEqual(len(drawn), 9)
+                over = [(name, number) for name, shape in drawn if name in names for number, other in drawn
+                        if other is not shape and shape.intersects_path(other)]
+                self.assertEqual(over, [], (size, view))
+
     def test_what_is_drawn_on_top_is_picked(self):
-        lower, upper = slab((0.3, -0.3, 0), (1, 0.3, 0.01)), slab((0.3, -0.3, 0.6), (1, 0.3, 0.61))
-        across = slab((-1, 0.7, -0.5), (1, 0.8, -0.49))  # passes below the body
         workspace, canvas, pick = self.scene(
-            wing_surfaces_cad_m={"Lower": lower, "Upper": upper, "Across": across},
             point_locations_cad_m={"rivet": np.array([[0.6, 0, 0.61], [0.0, 0.3, 0.1]])},
             point_placement_ids={"rivet": ("r1", "r2")},
             line_paths_cad_m={"gap": {"left": np.array([[-0.1, -0.9, 0.1], [-0.1, 0.0, 0.1]]),
                                       "right": np.array([[0.1, -0.9, 0.1], [0.1, 0.0, 0.1]])}})
         for orthographic in (True, False):
             canvas.set_projection_mode(orthographic)
-            for elevation, front in ((85, "Upper"), (-85, "Lower")):
+            for elevation in (85, -85):
                 canvas.axes.view_init(elev=elevation, azim=-90)
-                self.assertEqual(pick([0.8, 0.1, 0.61 if elevation > 0 else 0.0]), ("wing", front, ""))
                 self.assertEqual(pick([0.6, 0, 0.61]), ("point", "rivet", "r1"))
                 self.assertEqual(pick([0.0, 0.3, 0.1]), ("point", "rivet", "r2"))
                 self.assertEqual(pick([0.1, -0.7, 0.1]), ("line", "gap", "right"))
                 self.assertEqual(pick([0.0, -0.8, 0.1]), ("body", "", ""))
-                # A wing and the body hide each other.
-                self.assertEqual(pick([0.0, 0.75, -0.495]),
-                                 ("body", "", "") if elevation > 0 else ("wing", "Across", ""))
                 self.assertIsNone(pick([0.9, 0.9, 0.0]))
         # A click may miss a point by a few pixels, and a hidden part is not there.
         canvas.axes.view_init(elev=85, azim=-90)
         reach = 8.0 * canvas.device_pixel_ratio
         self.assertEqual(pick([0.0, 0.3, 0.1], 0.9 * reach)[0], "point")
         self.assertEqual(pick([0.0, 0.3, 0.1], 1.1 * reach)[0], "body")
-        workspace.set_group_visible("feature-assembly/wings/Upper", False)
-        self.assertEqual(pick([0.8, 0.1, 0.01]), ("wing", "Lower", ""))
+        workspace.set_group_visible("feature-assembly/points/rivet", False)
+        self.assertEqual(pick([0.0, 0.3, 0.1]), ("body", "", ""))
+        self.assertIsNone(pick([0.6, 0, 0.61]))
 
     def test_of_two_that_lie_over_each_other_the_front_one_is_picked(self):
         """Whichever comes first in the CSV: a point on the top and one on the bottom, and two lines."""
@@ -928,47 +935,41 @@ class ScenePicking(unittest.TestCase):
             Qt.NoButton, Qt.NoModifier, Qt.NoScrollPhase, False))
         np.testing.assert_allclose(np.ptp(canvas._limits(), axis=1), 0.85 * np.ptp(fitted, axis=1))
 
-    def test_parts_hide_each_other_and_a_wing_in_the_skin_is_over_it(self):
-        flush, across = slab((0.05, -0.3, 0.09), (0.15, 0.3, 0.1)), slab((-1, 0.7, -0.5), (1, 0.8, -0.49))
-        _workspace, canvas, pick = self.scene(wing_surfaces_cad_m={"Flush": flush, "Across": across})
+    def test_surfaces_hide_each_other(self):
+        _workspace, canvas, _pick = self.scene()
+        # A second one passes below the body.
+        canvas.model.add_body_triangles("across", slab((-1, 0.7, -0.5), (1, 0.8, -0.49)), color="#34d399", solid=True)
         from GRIM_Backend.assembly.scene_picking import on_screen
 
         def drawn(point):
-            """What the picture shows at a 3-D point: the body is gray, both wings are green."""
+            """What the picture shows at a 3-D point: the body is gray, the other one is green."""
             x, y, _depth = on_screen(canvas.axes, [point])[0]
             picture = np.asarray(canvas.buffer_rgba())[::-1]
             red, green, _blue, _alpha = map(int, picture[int(y), int(x)])
-            return "wing" if green > 2 * red else "body"
+            return "across" if green > 2 * red else "body"
 
-        for elevation, front in ((85, "body"), (-85, "wing")):
+        for elevation, front in ((85, "body"), (-85, "across")):
             canvas.axes.view_init(elev=elevation, azim=-90)
             canvas.draw()
             self.assertEqual(drawn([0.0, 0.75, -0.495]), front)
-            self.assertEqual(drawn([0.8, 0.75, -0.495]), "wing")
+            self.assertEqual(drawn([0.8, 0.75, -0.495]), "across")
+        # Without the body, the one below it shows.
         canvas.axes.view_init(elev=85, azim=-90)
-        canvas.draw()
-        self.assertEqual((drawn([0.1, 0.1, 0.1]), drawn([-0.1, 0.1, 0.1])), ("wing", "body"))
-        self.assertEqual(pick([0.1, 0.1, 0.1]), ("wing", "Flush", ""))
-        # Without the body, the wing below it shows.
         canvas.set_group_visible("feature-assembly/body", False)
         canvas.draw()
-        self.assertEqual(drawn([0.0, 0.75, -0.495]), "wing")
+        self.assertEqual(drawn([0.0, 0.75, -0.495]), "across")
 
-    def test_many_wings_slow_nothing_down(self):
-        """They are split no finer than their body needs, and its own drawing is worked out once."""
+    def test_the_drawing_of_the_body_is_worked_out_once(self):
+        """Ahead of the window, however often the vehicle is drawn after that."""
         body = box((0.4, 2.0, 0.2))
-        wings = {f"Wing {number}": slab((0.3, 0.1 * number, 0), (0.6, 0.1 * number + 0.05, 0.01)) for number in range(8)}
-        wings["Long"] = slab((-1.5, 0.9, 0), (1.5, 1.0, 0.01))
         skin_view._drawings.clear()
         panel_module._drawn_ahead(SimpleNamespace(surface_triangles_cad_m=body))
         with mock.patch.object(skin_view, "for_the_view", wraps=skin_view.for_the_view) as worked_out:
             for _ in range(3):
-                workspace, canvas, _pick = self.scene(surface_triangles_cad_m=body, wing_surfaces_cad_m=wings)
-        self.assertEqual(worked_out.call_count, len(wings))
-        self.assertLess(max(len(call.args[0]) for call in worked_out.call_args_list), len(body))
-        shown = canvas.model.group(feature_preview_group_id("wings", "Wing 1")).geometry
-        longest = np.linalg.norm(shown - shown[:, [1, 2, 0]], axis=2).max()
-        self.assertTrue(2.0 / 32 < longest <= 2.0 / 16, longest)
+                _workspace, canvas, _pick = self.scene(surface_triangles_cad_m=body)
+        self.assertEqual(worked_out.call_count, 0)
+        shown = canvas.model.group("feature-assembly/body").geometry
+        self.assertLessEqual(np.linalg.norm(shown - shown[:, [1, 2, 0]], axis=2).max(), 2.0 / 16)
 
     def test_features_on_the_far_side_are_faint(self):
         paths = {"top": np.array([[0, -0.5, 0.1], [0, 0.0, 0.1], [0, 0.5, 0.1]]),
@@ -995,8 +996,7 @@ class ScenePicking(unittest.TestCase):
         z = np.linspace(-1, 1, 101)
         profile = np.column_stack((0.3 * np.sqrt(1 - z**2), z))
         _workspace, canvas, _pick = self.scene(
-            surface_triangles_cad_m=None, body_profile_rho_z_m=profile,
-            wing_surfaces_cad_m={"Wing": slab((0.3, -0.3, 0), (1, 0.3, 0.01))})
+            surface_triangles_cad_m=None, body_profile_rho_z_m=profile)
         body, clicks, skin = canvas.model.group("feature-assembly/body"), [], canvas._skin
         full = body.display_count
         self.assertGreater(full, 4000)
@@ -1050,6 +1050,16 @@ class PanelGuidance(BuildFiles):
         self.panel.comparison_ready.connect(self.results.set_outputs)
         self.addCleanup(self.app.processEvents)
         self.addCleanup(self.workspace.deleteLater)
+        opened = []             # windows that no test answers: they would wait forever
+
+        def unanswered(dialog):
+            opened.append(f"{type(dialog).__name__}: {dialog.windowTitle()}")
+            return QDialog.DialogCode.Rejected
+
+        patch = mock.patch.object(QDialog, "exec", unanswered)
+        patch.start()
+        self.addCleanup(lambda: self.assertEqual(opened, []))
+        self.addCleanup(patch.stop)
 
     def wait(self, other_thread=lambda: None):
         end, quiet = time.time() + 30, 0
@@ -1073,17 +1083,6 @@ class PanelGuidance(BuildFiles):
         self.pick(self.panel.base_picker, self.body("body.grim", np.arange(0.0, 360.0, 30.0)))
         self.pick(self.panel.surface_picker, self.dir / "box.stl")
         self.units(self.panel.surface_units)
-
-    def add_wing(self, name="Wing"):
-        """Add a wing and type in its place; return its page."""
-        (self.dir / "wing.geo").write_text(WING_GEO)
-        self.panel.add_wing([str(self.dir / "wing.geo")], name)
-        page = self.panel.wing_page
-        page.geometry_units.setCurrentIndex(page.geometry_units.findData("meters"))
-        page.table.item(0, 1).setText("0.22, -0.02, 0")
-        page.table.item(0, 2).setText("0.4, -0.05, 0")
-        self.wait()
-        return page
 
     def parts(self):
         """{(kind, name): (placed, response, used, problem)} as listed."""
@@ -1170,9 +1169,14 @@ class PanelGuidance(BuildFiles):
         """
         target, place = self.canvas, self.canvas.rect().center()
         if on is not None:
-            target = self.panel.parts_table.viewport()
-            row = [part.key for part in self.panel.vehicle_parts()].index(on)
-            place = self.panel.parts_table.visualItemRect(self.panel.parts_table.item(row, 1)).center()
+            table, row = self.panel.parts_table, [part.key for part in self.panel.vehicle_parts()].index(on)
+            if not self.workspace.isVisible():      # the list has hardly any height before
+                self.workspace.resize(1200, 800)
+                self.workspace.show()
+                self.wait()
+            table.scrollToItem(table.item(row, 1))
+            target, place = table.viewport(), table.visualItemRect(table.item(row, 1)).center()
+            self.assertEqual(self.panel.part_at(target.mapToGlobal(place)), on)
         dropped = QMimeData()
         dropped.setUrls([QUrl.fromLocalFile(str(self.dir / name)) for name in names])
         while not target.acceptDrops():         # as Qt does
@@ -1244,18 +1248,18 @@ class PanelGuidance(BuildFiles):
         for number, name in enumerate(("button", "knob")):
             write_points(self.dir / f"{name}s.csv", [[f"{name}1", name, 0.05 + 0.05 * number, 0.1, 0.1, *up]])
             write_point_response(self.dir / f"{name}.grim", handed_point_response(5.0, 5.0, 0.01, 3.0))
-        (self.dir / "gaps.csv").write_text((self.dir / "lines.csv").read_text().replace("seam", "gap"))
-        shutil.copy(self.dir / "seam.grim", self.dir / "gap.grim")
+        self.seam_csv()
+        shutil.copy(self.seam_csv("gap.csv").with_name("seam.grim"), self.dir / "gap.grim")
         self.body("body.grim", np.arange(0.0, 360.0, 30.0))
-        first = ("body.grim", "box.stl", "buttons.csv", "lines.csv", "button.grim", "seam.grim")
-        after = ("box.stl", "knobs.csv", "gaps.csv", "knob.grim", "gap.grim")
+        first = ("body.grim", "box.stl", "buttons.csv", "seam.csv", "button.grim", "seam.grim")
+        after = ("box.stl", "knobs.csv", "gap.csv", "knob.grim", "gap.grim")
         files = lambda: {name: part[1] for (_kind, name), part in self.parts().items()}
         both = {"": "body.grim", "button": "button.grim", "seam": "seam.grim", "knob": "knob.grim", "gap": "gap.grim"}
         idle = lambda: not (panel.job_is_running() or panel._geometry_preview_timer.isActive())
         for answer, wanted in (("Add", both), ("Use instead", {
-                name: both[name] for name in ("", "knob", "gap")})):
+                name: both[name] for name in ("", "seam", "knob", "gap")})):
             for state, until in (("ended", idle), ("runs", panel.job_is_running)):
-                with self.subTest(answer, preview=state):
+                with self.subTest(answer, preview=state), self.line_dialog({}, {}) as dialogs:
                     panel.clear_all()
                     self.wait()
                     self.assertTrue(self.drop(*first))
@@ -1263,9 +1267,882 @@ class PanelGuidance(BuildFiles):
                     begin = lambda: idle() and state == "runs" and panel._schedule_geometry_preview()
                     with self.answering(answer, lambda: begin() or until()) as asked:
                         self.drop(*after)
-                    self.assertRegex(" ".join(asked), "points from buttons.csv.*lines from lines.csv")
-                    self.assertEqual(len(asked), 2)
+                    self.assertRegex(" ".join(asked), "points from buttons.csv")
+                    self.assertEqual((len(asked), dialogs), (1, [("seam.csv", "seam.grim", ""), ("gap.csv", "gap.grim", "")]))
                     self.assertEqual(files(), wanted)
+
+    @contextlib.contextmanager
+    def line_dialog(self, *answers):
+        """Answer each window for a line part in turn with a dict of entries, or cancel it for None.
+
+        Gives the files that each one started with; after its answer, what it asked to correct.
+        """
+        seen, answers = [], list(answers)
+
+        def answer(dialog):
+            self.addCleanup(dialog.deleteLater)
+            dialog.show()
+            seen.append(tuple(Path(picker.path()).name for picker in (dialog.csv, *dialog.pickers.values())))
+            entries = answers.pop(0) if answers else None
+            for name, entry in (entries or {}).items():
+                field = dialog.pickers.get(name) or getattr(dialog, name)
+                if name in ("mirror", "flip", "onto_surface"):
+                    field.setChecked(entry)
+                elif name == "name_edit":
+                    field.setText(entry)
+                else:
+                    field.set_path(str(self.dir / entry))
+                    field.editing_finished.emit()
+            if entries is not None:
+                dialog.accept()
+                if dialog.isVisible():
+                    seen.append(dialog.problem.text())
+            dialog.hide()
+
+        with mock.patch.object(LineDialog, "exec", answer):
+            yield seen
+
+    def points_csv(self, name, *lines, columns="x,y,z"):
+        """A CSV of points; each line is a list of points, or (its name, the points)."""
+        text = [columns if not isinstance(lines[0], tuple) else "line," + columns]
+        for line in lines:
+            named, points = line if isinstance(line, tuple) else (None, line)
+            text += [",".join(([] if named is None else [named]) + [f"{value:.10g}" for value in point]) for point in points]
+        (self.dir / name).write_text("\n".join(text) + "\n")
+        return self.dir / name
+
+    def add_seam(self):
+        """A line part with the lines of ``lines.csv``, in meters. It needs no mesh for its outward directions."""
+        self.units(self.panel.coordinate_units)
+        self.seam_csv()
+        self.panel.add_line(dict(points_csv=str(self.dir / "seam.csv"), response=str(self.dir / "seam.grim"),
+                                 without_gap="", name="seam", mirror=False, flip_drawing=False, onto_surface=False))
+        self.wait()
+
+    def add_button(self, place=(0.05, 0.1, 0.1), outward=(0, 0, 1)):
+        """A point part from the vehicle's placement CSV, with its response beside it."""
+        along = (1, 0, 0) if outward[2] else (0, 0, 1)
+        write_points(self.dir / "buttons.csv", [["button1", "button", *place, *outward, *along]])
+        write_point_response(self.dir / "button.grim", handed_point_response(5.0, 5.0, 0.01, 3.0))
+        self.pick(self.panel.point_csv_picker, self.dir / "buttons.csv")
+        self.panel.show_part("point", "button")
+
+    def seam_csv(self, name="seam.csv"):
+        return self.points_csv(
+            name, ("top", [[0.05, -0.2, 0.1, 0, 0, 1], [0.05, 0.3, 0.1, 0, 0, 1]]),
+            ("side", [[-0.2, 0.1, -0.05, -1, 0, 0], [-0.2, 0.3, 0.05, -1, 0, 0]]), columns="x,y,z,nx,ny,nz")
+
+    # Around a door in the top of the box, clockwise from outside.
+    DOOR = [[-0.05, -0.2, 0.1], [-0.05, 0.25, 0.1], [0.1, 0.25, 0.1], [0.1, -0.2, 0.1], [-0.05, -0.2, 0.1]]
+
+    def line_rows(self):
+        """The lines of the vehicle: {id: [(start, end, normal), ...]}."""
+        rows = {}
+        with open(self.panel.model.values.line_locations_csv, newline="") as stream:
+            for row in csv.DictReader(stream):
+                rows.setdefault(row["line_id"], []).append(tuple(
+                    [round(float(row[name]), 6) for name in names.split()]
+                    for names in ("x1 y1 z1", "x2 y2 z2", "n1x n1y n1z")))
+        return rows
+
+    def test_a_line_is_added_from_a_csv_and_a_2d_file(self):
+        """A CSV of points and a response; one that is not subtracted yet needs the other solve too."""
+        panel, angles = self.panel, np.arange(0.0, 181.0, 5.0)
+        clean = np.exp(0.3j * np.radians(angles))[:, None]
+        self.body_and_mesh()
+        self.units(panel.coordinate_units)
+        added = amplitude(load(self.dir / "seam.grim"))[:, 0, 0]
+        for name, extra in (("panel.grim", 0.0), ("panel_with_gap.grim", 1.0)):
+            write_line_response(self.dir / name, angles, [3.0], clean + extra * added[:, 1:],
+                                clean + extra * added[:, :1])
+            self.rewrite(self.dir / name, name, lambda payload: payload.update(     # as GHOST saves a solve
+                solver_metadata_json="{}", units=str(payload["units"]).replace("dBsm", "dBke")))
+        self.points_csv("door_gap.csv", [[0.05, -0.2, 0.1], [0.05, 0.3, 0.1]])
+        pair = ("panel_with_gap.grim", "panel.grim")
+        with self.line_dialog({}, dict(csv="door_gap.csv"), {}, dict(csv="missing.csv"), None) as said:
+            # In any order: the names say which one has the gap.
+            self.drop("panel.grim", "panel_with_gap.grim")
+            self.drop("panel_with_gap.grim")
+            self.drop("panel.grim", "door_gap.csv", "panel_with_gap.grim")
+            panel.add_part_actions["line"].trigger()
+        self.assertEqual(said, [
+            ("", *pair), "Choose the CSV with the points of the line.", ("", pair[0], ""),
+            "panel_with_gap.grim is a whole solution, not a difference. Choose the response without the gap too.",
+            ("door_gap.csv", *pair), ("", "", ""), "missing.csv was not found."])
+        self.wait()
+        made = "panel_with_gap_minus_panel.grim"
+        self.assertEqual(self.parts()["line", "door_gap"], ("1 line", made, 2, ""))
+        self.assertEqual(panel.status_label.text(),
+                         f"Added door gap from door_gap.csv. The difference is saved as {made}.")
+        self.assertIn("Ready to build.", self.next_step)
+        self.assertEqual(self.line_rows(), {"door_gap": [([0.05, -0.2, 0.1], [0.05, 0.3, 0.1], [0, 0, 1])]})
+        panel.build_button.click()
+        self.wait()
+        built = amplitude(load(panel.model.values.output_grim))
+        # The same as the difference that was made otherwise, placed by hand.
+        write_lines(self.dir / "lines.csv", [["top", "seam", 1, 0.05, -0.2, 0.1, 0.05, 0.3, 0.1, 0, 0, 1, 0, 0, 1]])
+        plan = self.plan(self.dir / "body.grim", "by_hand.grim")
+        workflow.execute_feature_assembly(plan)
+        np.testing.assert_allclose(built, amplitude(load(plan.output_path)), atol=1e-6)
+        # Another CSV on its page, or dropped on it, gives only this line other points.
+        self.points_csv("side.csv", ("low", [[0.2, -0.2, 0.05], [0.2, 0.3, 0.05]]), ("high", [[0.2, 0.3, 0.07], [0.2, 0, 0.07]]))
+        self.points_csv("other.csv", ("low", [[0.0, -0.2, 0.1], [0.0, 0.3, 0.1]]))
+        with self.line_dialog({}):
+            self.drop("other.csv", "seam.grim")
+        controls = panel.vehicle_feature_controls["line"]
+        panel.show_part("line", "door_gap")
+        self.assertEqual((controls["csv"].path(), controls["placement"].text()),
+                         (str(self.dir / "door_gap.csv"), "1 line, on the surface"))
+        self.pick(controls["csv"], self.dir / "side.csv")
+        moved = {"low_2": [([0.2, -0.2, 0.05], [0.2, 0.3, 0.05], [1, 0, 0])],
+                 "high": [([0.2, 0.3, 0.07], [0.2, 0, 0.07], [1, 0, 0])]}
+        kept = {"low": [([0, -0.2, 0.1], [0, 0.3, 0.1], [0, 0, 1])]}
+        self.assertEqual(self.line_rows(), {**moved, **kept})
+        self.assertEqual(panel.status_label.text(), "door gap has the points of side.csv now.")
+        self.assertEqual({key[1]: part[0] for key, part in self.parts().items()},
+                         {"": "1", "door_gap": "2 lines", "other": "1 line"})
+        self.drop("door_gap.csv", on=("line", "other"))
+        self.assertEqual(self.line_rows()["other"], [([0.05, -0.2, 0.1], [0.05, 0.3, 0.1], [0, 0, 1])])
+        self.assertEqual((panel._selected_part, len(self.parts())), (("line", "other"), 3))
+        # One that can't be read changes nothing.
+        before = self.line_rows()
+        self.points_csv("short.csv", [[0, 0, 0.1]])
+        self.pick(controls["csv"], self.dir / "short.csv")
+        self.assertIn("short.csv has only one point", panel.status_label.text())
+        self.assertEqual((self.line_rows(), Path(controls["csv"].path()).name), (before, "door_gap.csv"))
+
+    def inlet(self, name="inlet_minus_clean.grim"):
+        """What a part adds to tube.grim: notched.grim less it, subtracted in Plotting."""
+        with_part, without_it = (RcsGrid.load(self.dir / name) for name in ("notched.grim", "tube.grim"))
+        with_part.coherent_subtract(without_it).save(self.dir / name)
+        return self.dir / name
+
+    def test_a_part_comes_from_one_subtracted_response(self):
+        """Such as an inlet: dropped, there is nothing to place and nothing to answer."""
+        panel = self.panel
+        self.workspace.resize(1200, 800)
+        self.workspace.show()
+        self.round_bodies()
+        self.assertEqual(response_traits(self.inlet()), {"3-D", "difference", "vehicle axes"})
+        self.drop("inlet_minus_clean.grim", "tube.grim")
+        part = "piece", "Inlet minus clean"
+        self.assertEqual(self.parts(), {("body", ""): ("1", "tube.grim", None, ""),
+                                        part: ("in place", "inlet_minus_clean.grim", 2, "")})
+        self.assertEqual((panel._selected_part, self.next_step), (part, "Ready to build."))
+        self.assertEqual(panel.status_label.text(), "Added Inlet minus clean. There is nothing to place.")
+        self.drop("inlet_minus_clean.grim")
+        self.assertEqual(len(self.parts()), 2)
+        panel.piece_page.name_edit.setText("Inlet")
+        panel.piece_page.name_edit.editingFinished.emit()
+        self.wait()
+        part = "piece", "Inlet"
+        self.assertEqual(panel._selected_part, part)
+        panel.build_button.click()
+        self.wait()
+        self.assertIn("Done", self.next_step)
+        output, wanted = panel.model.values.output_grim, amplitude(load(self.dir / "notched.grim"))
+        np.testing.assert_allclose(amplitude(load(output)), wanted, atol=1e-6)
+        listed = [self.results.table.item(row, column) for row in range(self.results.table.rowCount())
+                  for column in range(self.results.table.columnCount())]
+        self.assertIn("Inlet", [item.text() for item in listed if item])
+        # Saved and opened again, and built without the window.
+        saved = write_feature_assembly_recipe(
+            panel.model.values, self.dir / "whole.assembly.json", name="study", variant="a")
+        self.set_checked("Inlet", Qt.Unchecked)
+        self.assertEqual((self.parts()[part][2], panel.model.active_pieces()), (0, []))
+        panel._remove_selected_part()
+        self.wait()
+        self.assertEqual(list(self.parts()), [("body", "")])
+        with mock.patch.object(panel, "_confirm_dirty_recipe", return_value=True):
+            self.drop(saved.name)
+        self.assertEqual(self.parts()[part], ("in place", "inlet_minus_clean.grim", 2, ""))
+        Path(output).unlink()
+        with contextlib.redirect_stdout(io.StringIO()):
+            run_recipe(str(saved))
+        np.testing.assert_allclose(amplitude(load(output)), wanted, atol=1e-6)
+
+    def test_a_part_that_does_not_fit_the_body_says_what_is_missing(self):
+        panel = self.panel
+        self.round_bodies()
+        self.inlet()
+        self.pick(panel.base_picker, self.body("body.grim", np.arange(0.0, 360.0, 15.0)))
+        self.drop("inlet_minus_clean.grim")
+        part = "piece", "Inlet minus clean"
+        missing = "does not hold 12 of the body's azimuths, such as 15 deg. Solve it at the body's"
+        self.assertIn(missing, self.parts()[part][3])
+        self.assertIn(missing, panel.piece_page.info.text())
+        self.assertRegex(self.next_step, "1 thing left")
+        azimuths = panel.study_fields["study_azimuths_deg"]
+        azimuths.setText("0:30:330")
+        azimuths.editingFinished.emit()
+        self.wait()
+        self.assertEqual((self.parts()[part][3], self.next_step), ("", "Ready to build."))
+        # Without its file it says so, and a 2-D response is no such part.
+        self.pick(panel.piece_page.picker, self.dir / "seam.grim")
+        self.assertIn("2-D", self.parts()[part][3])
+        self.pick(panel.piece_page.picker, "")
+        self.assertIn("choose the response of Inlet minus clean", self.parts()[part][3])
+
+    def test_a_response_that_may_be_the_body_or_a_part(self):
+        panel = self.panel
+        self.workspace.resize(1200, 800)
+        self.workspace.show()
+        self.round_bodies()
+        self.inlet()
+        shutil.copy(self.dir / "notched.grim", self.dir / "other.grim")
+        body = lambda: self.parts()["body", ""][1]
+        at_once = lambda: True
+        self.pick(panel.base_picker, self.dir / "tube.grim")
+        # The file does not say that it is a difference.
+        for answer, parts, now in (("Cancel", 0, "tube.grim"), ("Add as a part", 1, "tube.grim"),
+                                   ("Replace the body", 1, "notched.grim")):
+            with self.subTest(answer), self.answering(answer, at_once) as asked:
+                self.drop("notched.grim" if parts == 1 and now != "tube.grim" else "other.grim")
+                self.assertEqual(len(asked), 1)
+                self.assertRegex(asked[0], "Is .*.grim the whole body, or only what a part adds")
+                self.assertEqual((len(self.parts()) - 1, body()), (parts, now))
+        # A difference is asked about only where it is given as the body.
+        for answer, parts, now in (("Cancel", 1, "notched.grim"), ("Add as a part", 2, "notched.grim")):
+            with self.subTest(answer), self.answering(answer, at_once) as asked:
+                self.drop("inlet_minus_clean.grim", on=("body", ""))
+                self.assertRegex(asked[0], "one response less another, so it may hold only what a part adds")
+                self.assertEqual((len(self.parts()) - 1, body()), (parts, now))
+        # A new response of the same name takes the place of the old one.
+        (self.dir / "new").mkdir()
+        shutil.copy(self.dir / "inlet_minus_clean.grim", self.dir / "new")
+        self.drop("new/inlet_minus_clean.grim")
+        self.assertEqual(len(self.parts()), 3)
+        self.assertEqual(Path(panel.model.values.pieces[-1]["response"]), self.dir / "new" / "inlet_minus_clean.grim")
+        self.assertIn("is the response of Inlet minus clean now, in place of", panel.status_label.text())
+
+    def test_a_line_around_a_door_is_one_part(self):
+        """A loop from its CSV is the same as its four edges one by one."""
+        panel = self.panel
+        self.body_and_mesh()
+        self.units(panel.coordinate_units)
+        self.points_csv("seam.csv", self.DOOR)
+        with self.line_dialog(dict(name_edit="Door")) as said:
+            self.drop("seam.csv")
+        self.assertEqual(said, [("seam.csv", "seam.grim", "")])     # the response beside it with its name
+        self.assertEqual(self.parts()["line", "Door"], ("1 line", "seam.grim", 2, ""))
+        self.assertEqual(panel.status_label.text(), "Added Door from seam.csv.")
+        up = [0, 0, 1]
+        edges = [(start, end, up) for start, end in zip(self.DOOR, self.DOOR[1:])]
+        self.assertEqual(self.line_rows(), {"door": edges})
+        panel.build_button.click()
+        self.wait()
+        built = amplitude(load(panel.model.values.output_grim))
+        write_lines(self.dir / "lines.csv", [
+            [f"edge{number}", "seam", 1, *start, *end, *up, *up] for number, (start, end, _up) in enumerate(edges)])
+        plan = self.plan(self.dir / "body.grim", "by_hand.grim")
+        workflow.execute_feature_assembly(plan)
+        np.testing.assert_allclose(built, amplitude(load(plan.output_path)), atol=1e-6)
+        # The other side and Use are those of the whole door.
+        controls = panel.vehicle_feature_controls["line"]
+        controls["mirror"].setChecked(True)
+        self.wait()
+        self.assertEqual(self.parts()["line", "Door"][0], "2 lines")
+        self.set_checked("Door", Qt.Unchecked)
+        self.assertEqual((self.parts()["line", "Door"][2], len(self.parts())), (0, 2))
+
+    def marked(self):
+        """({(way, place) of each arrowhead}, {way of a stretch: right side of its drawing}) in the 3-D view."""
+        from GRIM_Backend.assembly.workspace import _LineDirections
+        self.canvas.draw()
+        found = [artist for artist in self.canvas._mark_artists if isinstance(artist, _LineDirections)]
+        if not found:
+            return None
+        (artist,), at = found, found[0]._all[1]
+        self.assertEqual(len(artist.get_paths()), len(at["lengths"]))
+        ways, sides = ([direction_words(each) for each in at[name]] for name in ("along", "right"))
+        rows = list(zip(at["arrows"], ways, sides, at["places"]))
+        return ({(way, tuple(np.round(place, 6) + 0.0)) for arrow, way, _side, place in rows if arrow},
+                {(way, tuple(np.round(place, 6) + 0.0)): side for arrow, way, side, place in rows if not arrow})
+
+    def test_a_line_part_shows_where_its_lines_run(self):
+        """The list in the window and on the page, the marks in the 3-D view, and the flipped drawing."""
+        panel = self.panel
+        self.body_and_mesh()
+        self.units(panel.coordinate_units)
+        rows = lambda table: [[table.item(row, column).text() for column in range(5)] for row in range(table.rowCount())
+                              ] if table.isVisibleTo(table.window()) else []
+        listed = [["door", "-0.05, -0.2, 0.1", "back at the start", "inside the loop", "0"],
+                  ["seam", "0.2, -0.2, 0", "0.2, 0.25, 0", "down", "0"]]
+        flipped = [[*listed[0][:3], "outside the loop", "0"], [*listed[1][:3], "up", "0"]]
+        self.points_csv("both.csv", ("door", self.DOOR), ("seam", [[0.2, -0.2, 0], [0.2, 0.25, 0]]))
+
+        def answer(dialog):
+            self.addCleanup(dialog.deleteLater)
+            dialog.show()
+            self.assertEqual((rows(dialog.lines), dialog.name_edit.text()), ([], ""))
+            self.assertIn("The CSV has the columns line, x, y, z, with one row per point in order, in meters",
+                          dialog.check.text())
+            self.pick(dialog.csv, self.dir / "both.csv")
+            self.assertEqual((rows(dialog.lines), dialog.name_edit.text()), (listed, "both"))
+            self.assertEqual(dialog.check.text(), "All 7 points are on the surface.")
+            dialog.flip.setChecked(True)
+            self.assertEqual(rows(dialog.lines), flipped)
+            self.assertEqual([dialog.lines.horizontalHeaderItem(column).text().replace("\n", " ") for column in range(5)],
+                             ["Line", "Start (m)", "End (m)", "Right side of drawing", "Off the surface (m)"])
+            dialog.name_edit.setText("Door")
+            self.pick(dialog.csv, self.dir / "both.csv")
+            self.assertEqual(dialog.name_edit.text(), "Door")
+            dialog.accept()
+            self.assertFalse(dialog.isVisible())
+
+        with mock.patch.object(LineDialog, "exec", answer):
+            self.drop("seam.grim")
+        self.wait()
+        controls = panel.vehicle_feature_controls["line"]
+        self.assertTrue(controls["flip"].isChecked())
+        self.assertEqual(rows(controls["lines"]), flipped)
+        # One arrowhead for each line, and a mark for each stretch between two corners.
+        ways = {("toward the nose", (-0.05, 0.025, 0.1)): "right", ("right", (0.025, 0.25, 0.1)): "toward the tail",
+                ("toward the tail", (0.1, 0.025, 0.1)): "left", ("left", (0.025, -0.2, 0.1)): "toward the nose",
+                ("toward the nose", (0.2, 0.025, 0.0)): "down"}
+        arrows = {("left", (-0.05, -0.2, 0.1)), ("toward the nose", (0.2, 0.25, 0.0))}
+        other = {"left": "right", "right": "left", "up": "down", "down": "up",
+                 "toward the nose": "toward the tail", "toward the tail": "toward the nose"}
+        turned_ways = {key: other[side] for key, side in ways.items()}
+        self.assertEqual(self.marked(), (arrows, turned_ways))
+
+        def build(name):
+            self.pick(panel.output_picker, self.dir / name)
+            panel.build_button.click()
+            self.wait()
+            return amplitude(load(self.dir / name))
+
+        # The same as a file that was drawn the other way around.
+        turned = build("turned.grim")
+        self.rewrite(self.dir / "seam.grim", "drawn_flipped.grim", lambda payload: payload.update(
+            {key: value[::-1] for key, value in payload.items() if np.ndim(value) == 4}))
+        self.pick(controls["response"], self.dir / "drawn_flipped.grim")
+        controls["flip"].click()
+        self.wait()
+        self.assertEqual((rows(controls["lines"]), self.marked()), (listed, (arrows, ways)))
+        plain = build("plain.grim")
+        np.testing.assert_allclose(turned, plain, atol=1e-6)
+        self.pick(controls["response"], self.dir / "seam.grim")
+        self.assertGreater(np.abs(build("other.grim") - plain).max(), 1e-4)
+
+        # The setting stays through the response model, another CSV and a saved vehicle.
+        controls["flip"].click()
+        self.wait()
+        with mock.patch.object(panel_module._ResponseModelDialog, "exec", lambda dialog: QDialog.Accepted):
+            panel._edit_part_response_model("line")
+        moved = [[0.02 if point[0] < 0.0 else point[0], *point[1:]] for point in self.DOOR]
+        self.points_csv("moved.csv", ("door", moved), ("seam", [[0.2, -0.2, 0], [0.2, 0.25, 0]]))
+        self.pick(controls["csv"], self.dir / "moved.csv")
+        controls["mirror"].click()
+        self.wait()
+        self.assertEqual(rows(controls["lines"]), [["door", "0.02, -0.2, 0.1", *flipped[0][2:]], flipped[1]])
+        path = write_feature_assembly_recipe(
+            panel.model.values, self.dir / "door.assembly.json", name="study", variant="a")
+        settings = read_feature_assembly_recipe(path).values.line_response_settings["Door"]
+        self.assertTrue(settings["flip_drawing"] and settings["mirror"])
+        # The left door is the mirror image of the right one, marks included.
+        across = lambda way: other[way] if way in ("left", "right") else way
+        ends, marks = self.marked()
+        self.assertEqual((len(ends), len(marks)), (4, 10))
+        for (way, place), side in marks.items():
+            self.assertEqual(marks[across(way), (0.0 - place[0], *place[1:])], across(side))
+        for way, place in ends:
+            self.assertIn((across(way), (0.0 - place[0], *place[1:])), ends)
+        # A line that is left out is not listed.
+        panel.model.set_feature_instance_enabled("line", "door", False)
+        panel._refresh_vehicle_ui()
+        self.assertEqual(rows(controls["lines"]), flipped[1:])
+        self.assertFalse(controls["lines"].isColumnHidden(0))
+        panel.show_part("body")
+        self.assertIsNone(self.marked())
+
+    def test_the_list_of_lines_names_directions(self):
+        for vector, words in (((1, 0, 0), "right"), ((0.87, 0, -0.5), "right and down"), ((-0.26, 0, 0.97), "up"),
+                              ((0, -1, 0), "toward the tail"),
+                              ((-0.5, 0.71, 0.5), "toward the nose, left and up")):
+            self.assertEqual(direction_words(vector), words)
+        # Along the nose direction with the skin facing up, the right side is the vehicle's right.
+        path, up = [[0, 0, 0], [0, 1, 0], [0, 3, 0]], [[0, 0, 1]] * 3
+        np.testing.assert_allclose(right_of_drawing(path, up), [1, 0, 0])
+        np.testing.assert_allclose(right_of_drawing(path[::-1], up), [-1, 0, 0])
+        np.testing.assert_allclose(right_of_drawing(path, up, flipped=True), [-1, 0, 0])
+        table = LineTable()
+        self.addCleanup(table.deleteLater)
+        row = lambda: [table.item(0, column).text() for column in range(5)]
+        table.set_lines([(f"line_{number}", path, up) for number in range(1235)], "inches", left_out={"line_0"},
+                        off={"line_1": 0.25}, limit=0.1)
+        self.assertEqual((table.rowCount(), table.item(200, 0).text()), (201, "1,034 more"))
+        self.assertEqual(row(), ["line 1", "0, 0, 0", "0, 3, 0", "right", "0.25"])
+        self.assertEqual(table.item(0, 4).foreground().color().name(), "#d97706")
+        self.assertLess(table.height(), 400)
+        table.set_lines([("far", [[1234.5678, -0.00001, 0], [100, 0.26, 7]], up[:2])], "millimeters",
+                        off={"far": -0.05}, limit=0.1)
+        self.assertEqual(row()[1:], ["1234.6, 0, 0", "100, 0.3, 7", "toward the nose", "0.05"])
+        self.assertNotEqual(table.item(0, 4).foreground().color().name(), "#d97706")
+        self.assertEqual([table.isColumnHidden(column) for column in (0, 4)], [True, False])
+        table.set_lines([("far", path, up)], "inches")
+        self.assertTrue(table.isColumnHidden(4))        # there is no surface to compare with
+        table.set_lines([], "")
+        self.assertTrue(table.isHidden())
+
+    def test_a_loop_has_an_inside(self):
+        """On every side of a round body and on a flat nose, in one line or in four, either way around."""
+        around = lambda angle, y: [0.1 * np.sin(np.radians(angle)), y, 0.1 * np.cos(np.radians(angle))]
+        out = lambda points: np.asarray(points) * (10.0, 0.0, 10.0)
+        flat = [[0.05, 0, 0.02], [-0.05, 0, 0.02], [-0.05, 0, -0.02], [0.05, 0, -0.02], [0.05, 0, 0.02]]
+        loops = [("nose", flat, np.tile([0.0, 1.0, 0.0], (5, 1)))]
+        for middle in (0, 65, 90, 180, 270):
+            points = [around(middle + angle, y) for angle, y in (
+                (-25, 0.1), (-25, 0.4), (0, 0.4), (25, 0.4), (25, 0.1), (0, 0.1), (-25, 0.1))]
+            loops.append((middle, points, out(points)))
+        for name, points, facing in loops:
+            with self.subTest(name):
+                points = np.asarray(points)
+                edges = [(points[index:index + 2], facing[index:index + 2]) for index in range(len(points) - 1)]
+                back = [(edge[::-1], way[::-1]) for edge, way in reversed(edges)]
+                for lines, inside in (([(points, facing)], True), ([(points[::-1], facing[::-1])], False),
+                                      (edges, True), (back, False)):
+                    for flipped in (False, True):
+                        self.assertEqual(set(right_side_words(lines, flipped=flipped)),
+                                         {"inside the loop" if inside != flipped else "outside the loop"})
+        # A line that goes all the way around the body has no inside.
+        ring = np.array([around(angle, 0.0) for angle in range(0, 361, 10)])
+        ring[-1] = ring[0]
+        self.assertEqual(right_side_words([(ring, out(ring))]), ["toward the tail"])
+
+    def test_the_line_window_shows_what_its_files_need(self):
+        self.body_and_mesh()
+        self.units(self.panel.coordinate_units)
+        self.rewrite(self.dir / "seam.grim", "whole.grim", lambda payload: payload.update(
+            solver_metadata_json="{}", units=str(payload["units"]).replace("dBsm", "dBke")))
+        dialog = LineDialog(type(self.panel.base_picker), self.panel.add_line, self.panel.look_at_lines, units="meters")
+        self.addCleanup(dialog.deleteLater)
+        response, without = dialog.pickers["response"], dialog.pickers["without_gap"]
+        shows = lambda field: dialog.form.isRowVisible(field)
+        for name, second in (("whole.grim", True), ("seam.grim", False)):
+            with self.subTest(name):
+                self.pick(response, self.dir / name)
+                self.assertEqual(shows(without), second)
+                self.assertEqual(dialog.form.labelForField(response).text(), "With the gap:" if second else "2-D response:")
+        # The response beside the CSV that has its name is taken, and so is the name.
+        self.pick(response, "")
+        self.pick(dialog.csv, self.seam_csv())
+        self.assertEqual((Path(response.path()).name, dialog.name_edit.text()), ("seam.grim", "seam"))
+        # What GRIM writes for the build is no CSV of points.
+        self.pick(dialog.csv, self.dir / "lines.csv")
+        self.assertIn("lines.csv needs the columns line, x, y, z, with one row per point.", dialog.check.text())
+        # A round body is no 2-D response. Its gap goes all the way around, and needs no points.
+        self.round_bodies()
+        self.points_csv("top.csv", [[0, -0.2, 0.1], [0, 0.2, 0.1]])
+        with self.line_dialog(dict(response="tube.grim", name_edit="Top")) as said:
+            self.drop("top.csv")
+        self.assertEqual(said[1], "tube.grim is not a 2-D response from GHOST.")
+
+    def round_bodies(self):
+        """The two bodies of a gap that goes all the way around, and their mesh."""
+        make = RingGaps("round")
+        make.dir = self.dir
+        notched = [*RingGaps.TUBE[:2], *RingGaps.GAP, *RingGaps.TUBE[2:]]
+        make.round("tube.grim", RingGaps.TUBE)
+        make.round("notched.grim", notched, 0.02)
+        write_stl(self.dir / "tube.stl", revolved(RingGaps.TUBE) @ CAD2AXIS)
+
+    def test_a_gap_all_the_way_around_is_one_part(self):
+        panel = self.panel
+        self.workspace.resize(1200, 800)
+        self.workspace.show()
+        self.round_bodies()
+        shutil.copy(self.dir / "tube.grim", self.dir / "same.grim")
+        self.pick(panel.base_picker, self.dir / "tube.grim")
+        with self.line_dialog() as asked:
+            self.drop("tube.grim", "notched.grim")                      # the outlines say which one has it
+        self.assertEqual(asked, [])
+        self.assertEqual(panel.status_label.text(), "Added Gap, all the way around the body.")
+        panel._remove_selected_part()
+        # The same two chosen as a 3-D part.
+        chosen = [str(self.dir / name) for name in ("notched.grim", "tube.grim")]
+        with mock.patch.object(QFileDialog, "getOpenFileNames", return_value=(chosen, "")):
+            panel.add_part_actions["piece"].trigger()
+        panel.ring_page.name_edit.setText("Joint")
+        panel.ring_page.name_edit.editingFinished.emit()
+        self.wait()
+        self.assertEqual(self.parts()["ring", "Joint"], ("all around", "notched.grim", 2, ""))
+        self.assertEqual(self.parts()["body", ""][1], "tube.grim")
+        self.assertEqual(panel._selected_part, ("ring", "Joint"))
+        self.assertIn("Ready to build.", self.next_step)
+        self.assertIn("feature-assembly/rings/Joint", self.canvas._artists)
+        # Entries on its page are told apart from the body's.
+        page = panel.ring_page
+        self.pick(page.pickers["with_gap"], self.dir / "same.grim")
+        self.assertIn("hold the same outline", page.info.text())
+        self.assertIn("hold the same outline", self.parts()["ring", "Joint"][3])
+        self.assertIn("1 thing left", self.next_step)
+        self.pick(page.pickers["with_gap"], self.dir / "notched.grim")
+        page.name_edit.setText("Seal")
+        page.name_edit.editingFinished.emit()
+        self.wait()
+        self.assertIn(("ring", "Seal"), self.parts())
+        panel.build_button.click()
+        self.wait()
+        self.assertIn("Done", self.next_step)
+        output = panel.model.values.output_grim
+        np.testing.assert_allclose(amplitude(load(output)), amplitude(load(self.dir / "notched.grim")), atol=1e-7)
+        self.assertIn("Seal", [self.results.table.item(row, column).text()
+                               for row in range(self.results.table.rowCount())
+                               for column in range(self.results.table.columnCount())
+                               if self.results.table.item(row, column)])
+        # It is saved with the vehicle, and can be left out or removed as any part.
+        saved = write_feature_assembly_recipe(
+            panel.model.values, self.dir / "ringed.assembly.json", name="study", variant="a")
+        self.set_checked("Seal", Qt.Unchecked)
+        self.assertFalse(self.parts()["ring", "Seal"][2])
+        self.assertEqual(panel.model.active_rings(), [])
+        self.set_checked("Seal", Qt.Checked)
+        panel._remove_selected_part()
+        self.wait()
+        self.assertEqual(list(self.parts()), [("body", "")])
+        with mock.patch.object(panel, "_confirm_dirty_recipe", return_value=True):
+            self.drop(saved.name)
+        self.assertIn(("ring", "Seal"), self.parts())
+        Path(output).unlink()
+        with contextlib.redirect_stdout(io.StringIO()):
+            run_recipe(str(saved))
+        np.testing.assert_allclose(amplitude(load(output)), amplitude(load(self.dir / "notched.grim")), atol=1e-7)
+
+    def test_the_names_say_which_file_has_the_gap(self):
+        for without_gap, with_gap in (("seam", "seam_with_gap"), ("no_slot", "slot"), ("edge_without_gap", "edge_with_gap"),
+                                      ("panel", "panel_gap"), ("clean", "feature"), ("gap_clean", "gap")):
+            for pair in ((without_gap, with_gap), (with_gap, without_gap)):
+                self.assertEqual(sort_pair([name + ".grim" for name in pair]), (with_gap + ".grim", without_gap + ".grim"))
+
+    def lay(self, name, skin, *, scale=1.0, limit=1e-3, **options):
+        return [lay_line(line, skin, scale=scale, limit=limit, **options) for line in read_lines(self.dir / name)]
+
+    def test_a_line_follows_the_surface_between_its_points(self):
+        """On a mesh and on the outline of a round body, a loop included."""
+        tube = np.array(RingGaps.TUBE)
+        around = lambda angle, y, radius=0.1: [radius * np.sin(np.radians(angle)), y, radius * np.cos(np.radians(angle))]
+        door = [around(30, -0.2), around(30, 0.1), around(65, 0.1), around(65, -0.2), around(30, -0.2)]
+        self.points_csv("door.csv", door)
+        self.points_csv("along.csv", [[0, -0.3, 0.1], [0, 0.2, 0.1]])
+        self.points_csv("through.csv", [[0, 0, 0.1], [0, 0.1, -0.1]])
+        self.points_csv("loose.csv", [*door[:2], around(65, 0.1, 0.11), *door[3:]])
+        for skin in (Skin(TriangleSurface(revolved(tube) @ CAD2AXIS)), Skin(profile=tube)):
+            with self.subTest(mesh=skin.surface is not None):
+                straight, = self.lay("along.csv", skin)
+                self.assertEqual(straight.points.tolist(), [[0, -0.3, 0.1], [0, 0.2, 0.1]])
+                np.testing.assert_allclose(straight.outward, [2 * [[0, 0, 1]]], atol=0.05)
+                loop, = self.lay("door.csv", skin)
+                self.assertGreater(len(loop.points), 12)
+                np.testing.assert_allclose(loop.points[loop.own], door, atol=1e-9)
+                self.assertLess(np.abs(loop.farthest).max(), 3e-4)
+                np.testing.assert_allclose(np.hypot(loop.points[:, 0], loop.points[:, 2]), 0.1, atol=3e-4)
+                # Straight out at both ends of each piece, and square to it.
+                np.testing.assert_allclose(np.einsum(
+                    "ijk,ik->ij", loop.outward, np.diff(loop.points, axis=0)), 0.0, atol=1e-12)
+                middles = 0.5 * (loop.points[1:] + loop.points[:-1]) * (10.0, 0.0, 10.0)
+                self.assertGreater(np.einsum("ijk,ik->ij", loop.outward, middles).min(), 0.98)
+                self.assertEqual(check_lines([loop], 1e-3, "meters"), ("All 5 points are on the surface.", True))
+                # Across the body nobody knows the way, so nothing is added.
+                through, = self.lay("through.csv", skin)
+                self.assertEqual(len(through.points), 2)
+                text, well = check_lines([through], 1e-3, "inches")
+                self.assertRegex(text, r"^Between points 1 and 2 the line is 3\.9 in below the surface "
+                                       r"\(allowed: 0\.039 in\)\. Add a point there\.$")
+                self.assertFalse(well)
+                # A point that floats is told, and moved only if that is asked for.
+                floating, = self.lay("loose.csv", skin)
+                self.assertRegex(check_lines([floating], 1e-3, "meters")[0],
+                                 r"^Point 3 is 0\.01 m above the surface \(allowed: 0\.001 m\)\.$")
+                self.assertAlmostEqual(floating.off[floating.own][2], 0.01, delta=2e-4)
+                moved, = self.lay("loose.csv", skin, onto_surface=True)
+                np.testing.assert_allclose(moved.points[moved.own], door, atol=3e-4)
+                self.assertTrue(check_lines([moved], 1e-3, "meters")[1])
+                with self.assertRaisesRegex(ValueError, "too far from the surface to be moved"):
+                    self.lay("door.csv", skin, scale=0.5, onto_surface=True)
+        # The numbers of another unit are recognized.
+        self.points_csv("inches.csv", np.array(door) / 0.0254)
+        lines = read_lines(self.dir / "inches.csv")
+        self.assertEqual(fitting_units(lines, skin, 1e-3, "millimeters"), "inches")
+        self.assertEqual(fitting_units(read_lines(self.dir / "loose.csv"), skin, 1e-3, "meters"), "")
+        # Without a surface the CSV says which way is out.
+        with self.assertRaisesRegex(ValueError, "surface mesh first.*Or add the columns nx, ny, nz"):
+            self.lay("along.csv", Skin())
+        self.points_csv("facing.csv", [[0, 0, 0, 0, 0.1, 2], [0, 1, 0, 0, 0, 1]], columns="x,y,z,nx,ny,nz")
+        free, = self.lay("facing.csv", Skin())
+        np.testing.assert_allclose(free.outward, [2 * [[0, 0, 1]]], atol=1e-12)
+        self.assertEqual(check_lines([free], 1e-3, "meters"), ("", True))
+
+    def floating(self):
+        """The box with a door whose third point is 4 mm above it, and two buttons, one of them off."""
+        self.body_and_mesh()
+        self.units(self.panel.coordinate_units)
+        loose = [list(point) for point in self.DOOR]
+        loose[2][2] = 0.104
+        self.points_csv("door.csv", loose)
+        write_points(self.dir / "buttons.csv", [
+            [f"button{y}", "button", x, y, 0.0, 1, 0, 0, 0, 0, 1] for x, y in ((0.2, 0.1), (0.195, 0.2))])
+        write_point_response(self.dir / "button.grim", handed_point_response(5.0, 5.0, 0.01, 3.0))
+
+    def loose_marks(self):
+        """Where the 3-D view marks points off the surface."""
+        from GRIM_Backend.assembly.workspace import _LOOSE_GROUP_ID
+        groups = self.workspace.scene_model.group_ids
+        return self.workspace.scene_model.group(_LOOSE_GROUP_ID).geometry.round(6).tolist() if _LOOSE_GROUP_ID in groups else []
+
+    def test_points_off_the_surface_are_told(self):
+        """In the window, on the page, in the parts list and in the 3-D view; a button moves them."""
+        panel = self.panel
+        self.floating()
+        with self.line_dialog(dict(response="seam.grim")), mock.patch.object(
+                LineDialog, "accept", autospec=True, side_effect=LineDialog.accept) as accepted:
+            self.drop("door.csv")
+        dialog, = accepted.call_args.args
+        self.assertEqual(dialog.check.text(), "Point 3 is 0.004 m above the surface (allowed: 0.001 m).")
+        self.assertEqual(dialog.lines.item(0, 4).text(), "0.004")
+        self.assertTrue(dialog.form.isRowVisible(dialog.onto_surface))
+        dialog.onto_surface.setChecked(True)
+        self.assertEqual(dialog.check.text(), "All 5 points are on the surface.")
+        self.assertEqual(panel.status_label.text(), "Added door from door.csv. " + "Point 3 is 0.004 m above the surface "
+                         "(allowed: 0.001 m).")
+        said = "door is 0.004 m above the surface at 0.1, 0.25, 0.104"
+        self.assertEqual(self.parts()["line", "door"][3], said)
+        self.assertEqual(self.next_step, f"1 thing left: {said}.")
+        self.assertFalse(panel.build_button.isEnabled())
+        self.assertEqual(self.loose_marks(), [[0.1, 0.25, 0.104]])
+        badge = lambda: self.canvas._stage_artist.get_text()
+        self.assertEqual(badge(), "NOT ALL ON THE SURFACE")
+        # The marks follow the distance that the build accepts, under Checks and options.
+        panel.phase_tol.setValue(60.0)
+        for limit, count, text in ((0.3, 0, "ALL ON THE SURFACE"), (0.04, 1, "NOT ALL ON THE SURFACE")):
+            panel.skin_tol.setValue(limit)
+            self.assertEqual((len(self.loose_marks()), badge()), (count, text))
+        panel.skin_tol.setValue(0.001 / 0.0254)
+        panel.phase_tol.setValue(15.0)
+        panel.show_part("body")
+        panel._fix_next_requirement()
+        self.assertEqual(panel._selected_part, ("line", "door"))
+        controls = panel.vehicle_feature_controls["line"]
+        shown = lambda name: controls[name].isVisibleTo(panel)
+        self.assertEqual((controls["notice"].text(), controls["placement"].text()),
+                         (f"Door is{said[7:]}. The build accepts up to 0.001 m.", "1 line"))
+        self.assertTrue(shown("notice") and shown("fix"))
+        self.workspace.show()
+        for width in (1100, 1700):
+            self.workspace.resize(width, 700)
+            for _ in range(5):
+                self.app.processEvents()
+            self.assertGreaterEqual(controls["notice"].height(), controls["notice"].heightForWidth(controls["notice"].width()))
+        controls["fix"].click()
+        self.assertEqual(panel.status_label.text(), "Moved door onto the surface.")
+        self.wait()
+        self.assertEqual([row[:2] for row in self.line_rows()["door"]], list(zip(self.DOOR, self.DOOR[1:])))
+        self.assertEqual((controls["placement"].text(), self.loose_marks()), ("1 line, on the surface", []))
+        self.assertEqual(badge(), "ALL ON THE SURFACE")
+        self.assertFalse(shown("notice") or shown("fix"))
+        # Points are told in the same way.
+        self.drop("buttons.csv", "button.grim")
+        said = "point button0.2 of button is 0.005 m below the surface at 0.195, 0.2, 0"
+        self.assertEqual({key: part[3] for key, part in self.parts().items()},
+                         {("body", ""): "", ("line", "door"): "", ("point", "button"): said})
+        self.assertEqual(self.loose_marks(), [[0.195, 0.2, 0.0]])
+        # Left out, a point does no harm.
+        panel.model.set_feature_instance_enabled("point", "button0.2", False)
+        panel._mark_preview_stale()
+        panel._schedule_geometry_preview()
+        self.wait()
+        self.assertEqual((self.next_step, self.loose_marks()), ("Ready to build.", []))
+        panel.model.set_feature_instance_enabled("point", "button0.2", True)
+        panel._mark_preview_stale()
+        panel._schedule_geometry_preview()
+        self.wait()
+        panel.show_part("point", "button")
+        panel.vehicle_feature_controls["point"]["fix"].click()
+        self.wait()
+        self.assertEqual((self.next_step, self.parts()["point", "button"]), ("Ready to build.", ("2", "button.grim", 2, "")))
+        with open(panel.point_csv_picker.path(), newline="") as stream:
+            self.assertEqual([[float(row[name]) for name in "xyz"] for row in csv.DictReader(stream)],
+                             [[0.2, 0.1, 0.0], [0.2, 0.2, 0.0]])
+        panel.build_button.click()
+        self.wait()
+        self.assertIn("Done", self.next_step)
+        # Far off there is nothing to move onto. Wrong units are the usual reason.
+        self.units(panel.coordinate_units, "inches")
+        self.assertRegex(self.parts()["line", "door"][3], "^door is 3.8 in below the surface")
+        panel.show_part("line", "door")
+        self.assertTrue(shown("notice"))
+        self.assertFalse(shown("fix"))
+        self.points_csv("again.csv", self.DOOR)
+        self.assertRegex(panel.look_at_lines(self.dir / "again.csv").text,
+                         r"^All 5 points are off the surface, by up to 3\.\d in \(allowed: 0\.039 in\)\. "
+                         r"In meters they would all be on it\.$")
+
+    def test_a_line_bends_with_the_surface_in_the_units_that_are_right(self):
+        """Added in the wrong units, it is laid again when these are corrected."""
+        panel = self.panel
+        self.round_bodies()
+        self.pick(panel.base_picker, self.dir / "tube.grim")
+        around = lambda angle, y: [100.0 * np.sin(np.radians(angle)), y, 100.0 * np.cos(np.radians(angle))]
+        door = [around(30, -200), around(30, 100), around(65, 100), around(65, -200), around(30, -200)]
+        self.points_csv("door.csv", door)
+        with self.line_dialog(dict(response="seam.grim")):
+            self.drop("door.csv")
+        self.assertRegex(self.parts()["line", "door"][3], r"^door is .* in above the surface")
+        self.assertEqual(len(self.line_rows()["door"]), 4)
+        panel.show_part("body")
+        self.units(panel.coordinate_units, "millimeters")
+        self.assertEqual((self.parts()["line", "door"][3], self.next_step, panel._selected_part),
+                         ("", "Ready to build.", ("body", "")))
+        self.assertGreater(len(self.line_rows()["door"]), 10)
+
+    def test_the_check_measures_what_the_build_checks(self):
+        """The build accepts a line just where the tab says that it is on the surface."""
+        panel = self.panel
+        self.body_and_mesh()
+        self.units(panel.coordinate_units)
+        for name, height, good in (("near", 0.10097, True), ("far", 0.10103, False)):
+            with self.subTest(name):
+                points = [[0.0, -0.2, 0.1], [0.0, 0.2, height]]
+                self.points_csv("line.csv", points)
+                self.assertEqual(panel.look_at_lines(self.dir / "line.csv").well, good)
+                write_lines(self.dir / "lines.csv", [["line", "seam", 1, *points[0], *points[1], 0, 0, 1, 0, 0, 1]])
+                made = lambda: workflow.execute_feature_assembly(self.plan(self.dir / "body.grim", f"{name}.grim"))
+                if good:
+                    made()
+                else:
+                    self.assertRaisesRegex(ValueError, "surface|skin", made)
+
+    def test_everything_dropped_at_once(self):
+        """Body, mesh and two pairs of a CSV and a response with its name, in any order."""
+        panel = self.panel
+        self.body("body.grim", np.arange(0.0, 360.0, 30.0))
+        self.units(panel.surface_units)
+        self.units(panel.coordinate_units)
+        for name, x in (("rib", 0.05), ("hatch", -0.05)):
+            shutil.copy(self.dir / "seam.grim", self.dir / f"{name}.grim")
+            self.points_csv(f"{name}.csv", [[x, -0.2, 0.1], [x, 0.2, 0.1]])
+        with self.line_dialog({}, {}) as said:
+            self.drop("rib.csv", "hatch.grim", "body.grim", "rib.grim", "hatch.csv", "box.stl")
+        self.assertEqual(said, [("rib.csv", "rib.grim", ""), ("hatch.csv", "hatch.grim", "")])
+        self.assertEqual({key[1]: part[:2] for key, part in self.parts().items()},
+                         {"": ("1", "body.grim"), "rib": ("1 line", "rib.grim"), "hatch": ("1 line", "hatch.grim")})
+        self.assertEqual(self.next_step, "Ready to build.")
+
+    def test_a_mirror_image_off_the_surface_is_told(self):
+        """The body is not the same on both sides there."""
+        panel = self.panel
+        write_stl(self.dir / "box.stl", box() + np.array([0.02, 0.0, 0.0]))
+        self.body_and_mesh()
+        self.units(panel.coordinate_units)
+        self.points_csv("side.csv", [[0.22, -0.2, 0.0], [0.22, 0.2, 0.0]])
+        with self.line_dialog(dict(response="seam.grim", mirror=True)) as said:
+            self.drop("side.csv")
+        self.assertEqual(len(said), 1)
+        self.assertRegex(self.parts()["line", "side"][3], r"^line .* of side is 0\.04 m above the surface at -0\.22, ")
+
+    def test_a_changed_csv_is_read_again(self):
+        """The vehicle keeps the points that were read; it tells when the CSV has others now."""
+        panel = self.panel
+        self.body_and_mesh()
+        self.units(panel.coordinate_units)
+        path = self.points_csv("top.csv", [[0, -0.2, 0.1], [0, 0.2, 0.1]])
+        with self.line_dialog(dict(response="seam.grim")):
+            self.drop("top.csv")
+        self.assertEqual(self.next_step, "Ready to build.")
+        controls = panel.vehicle_feature_controls["line"]
+        ends = lambda: [row[:2] for row in self.line_rows()["top"]]
+        saved = write_feature_assembly_recipe(panel.model.values, self.dir / "lined.assembly.json", name="study", variant="a")
+        self.assertEqual(json.loads(saved.read_text())["values"]["line_sources"]["top"]["path"], "top.csv")
+        self.points_csv("top.csv", [[0.05, -0.2, 0.1], [0.05, 0.2, 0.1]])
+        QApplication.sendEvent(panel, QEvent(QEvent.Type.WindowActivate))
+        self.wait()
+        self.assertEqual(self.next_step, "1 thing left: read top.csv again for top, it was changed.")
+        self.assertEqual((controls["notice"].text(), controls["fix"].text(), ends()),
+                         ("top.csv was changed after it was read.", "Read it again", [([0, -0.2, 0.1], [0, 0.2, 0.1])]))
+        controls["fix"].click()
+        self.wait()
+        self.assertEqual((self.next_step, ends()), ("Ready to build.", [([0.05, -0.2, 0.1], [0.05, 0.2, 0.1])]))
+        # A CSV that is gone does no harm: the points are kept with the vehicle.
+        path.unlink()
+        panel._update_workflow_readiness()
+        self.assertEqual(self.next_step, "Ready to build.")
+        # A saved vehicle knows its CSV too.
+        self.points_csv("top.csv", [[0.1, -0.2, 0.1], [0.1, 0.2, 0.1]])
+        with mock.patch.object(panel, "_confirm_dirty_recipe", return_value=True):
+            self.drop(saved.name)
+        panel.show_part("line", "top")
+        self.assertEqual(controls["csv"].path(), str(path))
+        self.assertIn("read top.csv again", self.next_step)
+        # A line always has its CSV: an emptied field shows it again.
+        self.pick(controls["csv"], "")
+        self.assertEqual((controls["csv"].path(), panel.line_source("top")), 2 * (str(path),))
+        path.unlink()
+        self.assertRaisesRegex(ValueError, "Choose the points CSV of top again first: top.csv was not found",
+                               panel.move_onto_surface, "line", "top")
+
+    def test_a_vehicle_whose_lines_are_gone_says_what_to_do(self):
+        panel = self.panel
+        self.body_and_mesh()
+        self.add_seam()
+        saved = write_feature_assembly_recipe(panel.model.values, self.dir / "lined.assembly.json", name="study", variant="a")
+        Path(panel.model.values.line_locations_csv).unlink()
+        panel.load_recipe_path(saved)
+        self.wait()
+        panel.show_part("line", "seam")
+        self.assertNotEqual(self.next_step, "Ready to build.")
+        self.assertIn(("line", ""), self.parts())
+        shown = panel.vehicle_feature_controls["line"]["unread"]
+        self.assertEqual((panel._selected_part, shown.isHidden()), (("line", ""), False))
+        panel.remove_part_button.click()
+        self.wait()
+        self.assertEqual({key: part[1] for key, part in self.parts().items()}, {("body", ""): "body.grim"})
+        self.assertIn("This saves the body alone", self.next_step)
+        self.add_seam()
+        self.assertEqual((self.parts()["line", "seam"][0], shown.isHidden()), ("2 lines", True))
+
+    def test_a_line_at_a_sharp_edge_takes_the_side_it_runs_on(self):
+        """Around a corner of the box each piece faces out of its own side."""
+        self.points_csv("over.csv", [[0.0, 0.0, 0.1], [0.2, 0.0, 0.1], [0.2, 0.0, 0.0]])
+        line, = self.lay("over.csv", Skin(TriangleSurface(box())))
+        np.testing.assert_allclose(line.outward, [2 * [[0, 0, 1]], 2 * [[1, 0, 0]]], atol=1e-9)
+        self.assertEqual(len(line.points), 3)
+
+    def test_a_csv_of_points_is_read(self):
+        """Its own columns or none, comments and units in the names, and what is wrong with a row."""
+        path = self.dir / "points.csv"
+
+        def read(text):
+            path.write_text(text)
+            return [(line.name, line.points.tolist()) for line in read_lines(path)]
+
+        one = [[1.0, 2.0, 3.0], [4.0, 5.5, -6.0]]
+        for text in ("x,y,z\n1,2,3\n4,5.5,-6\n", "1,2,3\n4,5.5,-6", "\ufeffX (in), Y (in), Z (in),note\n1,2,3,a\n\n4,5.5,-6e0,\n,,,\n",
+                     "z,part no,y,x\n3,7,2,1\n-6,8,5.5,4\n"):
+            with self.subTest(text):
+                path.write_text(text, encoding="utf-8")
+                self.assertEqual([(line.name, line.points.tolist()) for line in read_lines(path)], [("", one)])
+        self.assertEqual(read("Line,x,y,z\nleft,1,2,3\nleft,4,5.5,-6\n2,0,0,0\n2,0,1,0\n"),
+                         [("left", one), ("2", [[0, 0, 0], [0, 1, 0]])])
+        for text, said in (
+                ("", "needs the columns line, x, y, z"), ("a,b\n1,2\n", "needs the columns line, x, y, z"),
+                ("x,y,z\n1,2,3\n", "points.csv has only one point. A line needs two."),
+                ("line,x,y,z\nA,1,2,3\nA,1,2,4\nB,1,2,3\n", "Line B has only one point."),
+                ("x,y,z\n1,2,3\n1,two,3\n", "Row 3 of points.csv: y is not a number: two."),
+                ("x,y,z\n1,2,3\n1,2\n", "Row 3 of points.csv: z is missing."),
+                ("x,y,z\n1,2,3\n\n1,2,nan\n", "Row 4 of points.csv: z is not a number: nan."),
+                ("x,y,z\n1,2,3\n1,2,3\n", "Rows 2 and 3 of points.csv are the same point."),
+                ("line,x,y,z\nA,1,2,3\nB,1,2,3\nA,1,2,4\n", "Row 4 of points.csv: the rows of line A are not together."),
+                ("x,y,z\n0,0,0\n2,0,0\n1,0,0\n", "turns back on itself at row 3."),
+                ("x,y,z,nx,ny,nz\n0,0,0,0,0,0\n2,0,0,0,0,1\n", "an outward direction nx, ny, nz is 0, 0, 0.")):
+            with self.subTest(said):
+                self.assertRaisesRegex(ValueError, said.replace(".", r"\."), read, text)
+        path.write_bytes("line,x,y,z\nT\u00fcr,1,2,3\n".encode("cp1252"))
+        with self.assertRaisesRegex(ValueError, "save it as .CSV UTF-8"):
+            read_lines(path)
+        # The end of a loop is its start, also where the last digit differs.
+        read("x,y,z\n0,0,0\n1,0,0\n1,1,0\n0.0000001,0,0\n")
+        points = read_lines(path)[0].points
+        self.assertEqual(points[-1].tolist(), points[0].tolist())
 
     def test_dropped_files_that_fit_nothing_do_no_harm(self):
         panel = self.panel
@@ -1274,14 +2151,16 @@ class PanelGuidance(BuildFiles):
         self.body("body.grim", np.arange(0.0, 360.0, 30.0))
         shutil.copy(self.dir / "box.stl", self.dir / "other.stl")
         shutil.copy(self.dir / "body.grim", self.dir / "second.grim")
+        for name in ("flat.grim", "thin.grim"):
+            shutil.copy(self.dir / "seam.grim", self.dir / name)
         text = (self.dir / "buttons.csv").read_text()
         (self.dir / "bad.csv").write_text(text.replace("0.05", "near"))
         (self.dir / "ansi.csv").write_bytes(text.replace("button1", "Kn\u00f6pfe").encode("cp1252"))
         (self.dir / "box.stl.assembly.json").write_text("{}")       # the binding of a mesh, not a vehicle
         everything = {("body", ""): "body.grim", ("point", "button"): "button.grim"}
         for names, wanted, said in (
-                # The CSV of the line was forgotten: the others are used.
-                (("seam.grim", "body.grim", "buttons.csv", "button.grim"), everything, "seam.grim is a 2-D response"),
+                # The CSV of the line was forgotten: the others are used, and a new line is offered.
+                (("seam.grim", "body.grim", "buttons.csv", "button.grim"), everything, "body.grim is the body"),
                 # Without its CSV nobody knows that this is the response of a point.
                 (("bad.csv", "button.grim"), {("body", ""): "Choose file\u2026", ("point", ""): "bad.csv"},
                  "(?s)must be numeric.*So it is not clear what button.grim is for"),
@@ -1290,14 +2169,16 @@ class PanelGuidance(BuildFiles):
                 (("box.stl", "other.stl", "body.grim"), {("body", ""): "body.grim"},
                  "Which one is the body's surface mesh: box.stl, other.stl"),
                 # Both problems are told at once.
-                (("seam.grim", "body.grim", "second.grim"), {("body", ""): "Choose file\u2026"},
-                 "seam.grim is a 2-D response.*Which one is the body: body.grim, second.grim"),
+                (("seam.grim", "flat.grim", "thin.grim", "body.grim", "second.grim"), {("body", ""): "Choose file\u2026"},
+                 "seam.grim, flat.grim, thin.grim are 2-D responses. Drop each together with the CSV of its points.*"
+                 "Which one is the body: body.grim, second.grim"),
                 (("box.stl", "box.stl.assembly.json", "body.grim"), {("body", ""): "body.grim"},
                  "body.grim is the body of this vehicle now")):
-            with self.subTest(names):
+            with self.subTest(names), self.line_dialog(None) as dialogs:
                 panel.clear_all()
                 self.wait()
                 self.drop(*names)
+                self.assertEqual(dialogs, [("", "seam.grim", "")] if names[0] == "seam.grim" and len(names) == 4 else [])
                 self.assertEqual({key: part[1] for key, part in self.parts().items()}, wanted)
                 self.assertRegex(panel.status_label.text(), said)
         self.assertEqual(Path(panel.surface_picker.path()).name, "box.stl")
@@ -1308,13 +2189,17 @@ class PanelGuidance(BuildFiles):
         self.workspace.show()
         write_points(self.dir / "buttons.csv", [
             [f"button{y}", "button", 0.2, y, 0.0, 1, 0, 0, 0, 0, 1] for y in (0.1, 0.2)])
+        self.seam_csv()
         (self.dir / "table.csv").write_text("a,b\n1,2\n")
         for name in ("button.grim", "bolt.grim"):
             write_point_response(self.dir / name, handed_point_response(5.0, 5.0, 0.01, 3.0))
         files = lambda: {key: part[1] for key, part in self.parts().items()}
+        self.units(panel.coordinate_units)
         # All at once, in any order. Responses go to the parts of their names, the other one to the body.
-        everything = ("seam.grim", "pod_po.grim", "button.grim", "lines.csv", "buttons.csv")
-        self.assertTrue(self.drop(*everything))
+        everything = ("seam.grim", "pod_po.grim", "button.grim", "seam.csv", "buttons.csv")
+        with self.line_dialog({}) as dialogs:
+            self.assertTrue(self.drop(*everything))
+        self.assertEqual(dialogs, [("seam.csv", "seam.grim", "")])
         whole = {("body", ""): "pod_po.grim", ("point", "button"): "button.grim", ("line", "seam"): "seam.grim"}
         self.assertEqual(files(), whole)
         self.assertEqual((panel.surface_picker.path(), panel.surface_units.currentData()), (solved["mesh"], "meters"))
@@ -1328,8 +2213,13 @@ class PanelGuidance(BuildFiles):
         self.drop("other.grim", on=("line", "seam"))
         self.assertIn("3-D response", panel.status_label.text())
         panel.show_part("point", "button")
-        self.drop("flat.grim")
-        self.assertIn("Drop it on that line in the parts list", panel.status_label.text())
+        # A 2-D one is no point, and the line has its response: it may be of another gap.
+        with self.line_dialog(None) as dialogs:
+            self.drop("flat.grim")
+        self.assertEqual(dialogs, [("", "flat.grim", "")])
+        self.drop("flat.grim", on=("point", "button"))
+        self.assertIn("flat.grim is a 2-D response, to be expanded along a line. Use + Add part \u2192 Line expansion",
+                      panel.status_label.text())
         self.drop("bolt.grim")
         self.assertEqual(files(), {**whole, ("point", "button"): "bolt.grim", ("line", "seam"): "flat.grim"})
         # A result of the PO solver is a body, also while a point is selected.
@@ -1356,18 +2246,18 @@ class PanelGuidance(BuildFiles):
             self.assertEqual((asked.call_count, files()["body", ""]), (1, body))
         self.drop("box.stl")
         self.assertEqual(panel.surface_picker.path(), str(self.dir / "box.stl"))
-        self.drop("lines.csv")                  # the same file again needs no question
+        self.drop("buttons.csv")                # the same file again needs no question
         # Nor does it where its path is written in another way, as "C:\\" and "C:/" are.
         panel.point_csv_picker.set_path(os.path.join(str(self.dir), "..", self.dir.name, "buttons.csv"))
         self.drop("buttons.csv")
-        (self.dir / "wing.geo").write_text(WING_GEO)
-        self.drop("wing.geo")
-        self.assertIn(("wing", "Wing"), files())
         kept = files()
-        self.drop("table.csv")
-        self.assertIn("table.csv holds neither points nor lines", panel.status_label.text())
+        for name in ("table.csv", "lines.csv"):     # the second is as GRIM writes it for the build
+            self.drop(name)
+            self.assertIn(f"{name} holds neither points nor lines. For a line expansion its columns are x, y, z,",
+                          panel.status_label.text())
         # Files of no use here go on to the window, and nothing changes while a vehicle is being built.
-        self.assertFalse(self.drop("notes.txt"))
+        for name in ("notes.txt", "wing.geo"):
+            self.assertFalse(self.drop(name))
         with mock.patch.object(panel, "_active_kind", "build"), mock.patch.object(panel, "_thread", object()):
             panel.use_files([str(self.dir / "box.stl")])
         self.assertIn("Wait for the current operation", panel.status_label.text())
@@ -1409,30 +2299,11 @@ class PanelGuidance(BuildFiles):
             self.assertTrue(panel.use_solved_body(solved))
         asked.assert_not_called()
 
-    def test_a_wing_in_the_solved_mesh_stops_the_build(self):
-        panel = self.panel
-        wing = box((0.18, 0.12, 0.016)) + [0.31, -0.035, 0.0]
-        self.assertTrue(panel.use_solved_body(self.solved(
-            "winged", np.concatenate([box(), wing]), frequencies_ghz=(1.0, 3.0))))
-        self.wait()
-        self.assertIn("Check: The body is only 3.3 wavelengths long at 1 GHz.", panel.body_response_summary.text())
-        self.units(panel.coordinate_units)
-        self.add_wing("Main")
-        panel.build_button.click()
-        self.wait()
-        self.assertRegex(panel.status_label.text(), "'Main' is already in the mesh .* count twice. Uncheck Use")
-        self.assertFalse(Path(panel.output_picker.path()).exists())
-        self.set_checked("Main", Qt.Unchecked)
-        panel.build_button.click()
-        self.wait()
-        self.assertTrue(Path(panel.output_picker.path()).exists())
-
     def test_a_line_csv_chosen_again_keeps_its_settings(self):
         """A vehicle from before version 10 states its fade nowhere else."""
         panel = self.panel
         self.body_and_mesh()
-        self.units(panel.coordinate_units)
-        self.pick(panel.line_csv_picker, self.dir / "lines.csv")
+        self.add_seam()
         saved = {}
         for name, version in (("older", 9), ("newer", 10)):
             path = write_feature_assembly_recipe(
@@ -1446,8 +2317,10 @@ class PanelGuidance(BuildFiles):
         self.wait()
         self.assertEqual(fade(), 10.0)
         (self.dir / "moved").mkdir()
-        (self.dir / "moved" / "lines.csv").write_bytes((self.dir / "lines.csv").read_bytes())
-        self.pick(panel.line_csv_picker, self.dir / "moved" / "lines.csv")
+        moved = shutil.copy(self.dir / "seam.csv", self.dir / "moved")
+        panel.show_part("line", "seam")
+        self.pick(panel.vehicle_feature_controls["line"]["csv"], moved)
+        self.assertEqual(panel.line_source("seam"), str(moved))
         self.assertEqual(fade(), 10.0)
         self.assertEqual(panel.line_mapping.response_settings()["seam"]["grazing_taper_deg"], 10.0)
         panel.load_recipe_path(saved["newer"])
@@ -1461,10 +2334,12 @@ class PanelGuidance(BuildFiles):
         self.pick(panel.base_picker, self.body("body.grim", np.arange(0.0, 360.0, 30.0)))
         self.assertIn("saves the body alone", self.next_step)
         self.assertIn("surface mesh", self.canvas.feedback_text)
-        # The seam response sits beside the CSV under the CSV's own name for it.
-        self.pick(panel.line_csv_picker, self.dir / "lines.csv")
+        # The seam response sits beside the CSV under the CSV's name.
+        self.seam_csv()
+        with self.line_dialog({}):
+            self.drop("seam.csv")
         self.assertEqual(panel.line_mapping.mapping(), {"seam": str(self.dir / "seam.grim")})
-        self.assertIn("seam.grim", panel.status_label.text())
+        self.assertIn("Added seam from seam.csv.", panel.status_label.text())
         self.assertRegex(self.next_step, "1 thing left.*surface mesh")
         self.assertEqual(self.parts()["line", "seam"], ("2 lines", "seam.grim", 2, ""))
         self.assertEqual((panel.coordinate_units.currentData(), panel.surface_units.currentData()),
@@ -1526,40 +2401,40 @@ class PanelGuidance(BuildFiles):
 
     def test_names_fill_in_only_blank_responses_with_one_match(self):
         panel = self.panel
-        write_lines(self.dir / "two.csv", [
-            ["a", "gap", 1, 0.05, -0.2, 0.1, 0.05, 0.3, 0.1, 0, 0, 1, 0, 0, 1],
-            ["b", "seam", 1, -0.2, 0.1, -0.05, -0.2, 0.3, 0.05, -1, 0, 0, -1, 0, 0]])
+        up = [0, 0, 1, 1, 0, 0]
+        write_points(self.dir / "two.csv", [["a", "bolt", 0.05, 0.1, 0.1, *up], ["b", "knob", 0.05, 0.2, 0.1, *up]])
+        write_points(self.dir / "one.csv", [["b", "knob", 0.05, 0.2, 0.1, *up]])
         other = self.dir / "elsewhere"
         other.mkdir()
-        shutil.copy(self.dir / "seam.grim", other / "seam.grim")
-        panel.set_loaded_dataset_catalog([{"dataset_id": "1", "name": "seam", "path": str(other / "seam.grim")}])
-        self.pick(panel.line_csv_picker, self.dir / "two.csv")
-        self.assertEqual(panel.line_mapping.missing_ids(), ("gap", "seam"))
+        for folder in (self.dir, other):
+            write_point_response(folder / "knob.grim", handed_point_response(5.0, 5.0, 0.01, 3.0))
+        panel.set_loaded_dataset_catalog([{"dataset_id": "1", "name": "knob", "path": str(other / "knob.grim")}])
+        self.pick(panel.point_csv_picker, self.dir / "two.csv")
+        self.assertEqual(panel.point_mapping.missing_ids(), ("bolt", "knob"))
         # A later read never fills a choice the user has left blank.
-        shutil.copy(self.dir / "seam.grim", self.dir / "gap.grim")
+        shutil.copy(self.dir / "knob.grim", self.dir / "bolt.grim")
         panel.refresh_dataset_ids()
         self.wait()
-        self.assertEqual(panel.line_mapping.missing_ids(), ("gap", "seam"))
-        panel.line_mapping.set_path("seam", str(other / "seam.grim"))
+        self.assertEqual(panel.point_mapping.missing_ids(), ("bolt", "knob"))
+        panel.point_mapping.set_path("knob", str(other / "knob.grim"))
         panel.refresh_dataset_ids()
         self.wait()
-        self.assertEqual(panel.line_mapping.mapping(), {"gap": "", "seam": str(other / "seam.grim")})
+        self.assertEqual(panel.point_mapping.mapping(), {"bolt": "", "knob": str(other / "knob.grim")})
         # With one file of that name left, choosing a CSV fills it in.
         panel.set_loaded_dataset_catalog([])
-        self.pick(panel.line_csv_picker, self.dir / "lines.csv")
-        self.assertEqual(panel.line_mapping.mapping(), {"seam": str(self.dir / "seam.grim")})
+        self.pick(panel.point_csv_picker, self.dir / "one.csv")
+        self.assertEqual(panel.point_mapping.mapping(), {"knob": str(self.dir / "knob.grim")})
 
     def test_one_button_offers_loaded_datasets_and_files(self):
         panel = self.panel
-        self.pick(panel.line_csv_picker, self.dir / "lines.csv")
-        panel.show_part("line", "seam")
-        page = panel.vehicle_feature_controls["line"]["response"]
-        chosen = lambda: panel.line_mapping.mapping()["seam"]
+        self.add_button()
+        page = panel.vehicle_feature_controls["point"]["response"]
+        chosen = lambda: panel.point_mapping.mapping()["button"]
         listed = lambda button: [action.text() for action in button.menu().actions() if action.text()]
         fields = (
             (lambda: panel.base_picker.button, panel.base_picker.path),
             (lambda: page.button, chosen),
-            (lambda: panel.line_mapping._choose_buttons["seam"], chosen))       # made anew with every read
+            (lambda: panel.point_mapping._choose_buttons["button"], chosen))       # made anew with every read
         for picker in (panel.base_picker, page):
             self.assertEqual(picker.findChildren(QPushButton), [picker.button])
         for number, (button, value) in enumerate(fields):
@@ -1594,82 +2469,13 @@ class PanelGuidance(BuildFiles):
                     self.assertEqual((dialog.call_count, value()), (3, str(files[2])))
                 self.wait()
 
-    def test_a_wing_is_one_part_of_the_vehicle(self):
-        panel = self.panel
-        self.body_and_mesh()
-        self.units(panel.coordinate_units)
-        (self.dir / "wing.geo").write_text(WING_GEO)
-        panel.add_wing([str(self.dir / "wing.geo")], "Main wing")
-        self.wait()
-        self.assertIn("starts and ends", self.next_step)
-        self.assertIn("starts and ends", self.parts()["wing", "Main wing"][3])
-        page = self.add_wing("Main wing")  # a second one gets its own name
-        self.assertEqual(panel._selected_part, ("wing", "Main wing 2"))
-        panel.show_part("wing", "Main wing")
-        panel._remove_selected_part()
-        self.wait()
-        self.assertEqual(self.next_step, "Ready to build.")
-        page.mirror.setChecked(True)
-        self.wait()
-        self.assertEqual(self.parts()["wing", "Main wing 2"], ("2", "wing.geo", 2, ""))
-        self.assertIn("right side faces aft", page.orientation_label.text())
-        self.assertIn("more than 60\u00b0 are taken as at 60\u00b0", page.oblique.toolTip())
-        # The 3-D view shows it in the color of its row.
-        group = feature_preview_group_id("wings", "Main wing 2")
-        self.assertIn(group, self.workspace.scene_model.group_ids)
-        self.assertEqual(self.workspace._part_color("wing", "Main wing 2"),
-                         panel.part_color("wing", "Main wing 2"))
-        # Building adds it to the body exactly as a direct build does.
-        panel.build_button.click()
-        self.wait()
-        self.assertIn("Saved body_vehicle.grim", self.next_step)
-        plan = self.plan(str(self.dir / "body.grim"), "direct.grim",
-                         wings=panel.model.values.wings, line_locations_csv=None, line_datasets={})
-        workflow.execute_feature_assembly(plan)
-        np.testing.assert_array_equal(amplitude(load(self.dir / "body_vehicle.grim")),
-                                      amplitude(load(plan.output_path)))
-        # Left out, it is neither drawn nor built.
-        self.set_checked("Main wing 2", Qt.Unchecked)
-        self.assertEqual(panel.model.active_wings(), [])
-        self.assertNotIn(group, self.workspace.scene_model.group_ids)
-        self.assertIn("saves the body alone", self.next_step)
-
-    def test_wing_page_keeps_what_is_typed(self):
-        page = self.add_wing("Fin")
-        wing = lambda: self.panel.model.values.wings[0]
-        self.assertEqual(wing()["sections"][0]["root"], [0.22, -0.02, 0.0])
-        page.table.item(0, 1).setText("0.22, oops")
-        self.assertIsNone(wing()["sections"][0]["root"])
-        self.assertEqual(page.table.item(0, 1).text(), "0.22, oops")
-        self.assertIn("three numbers", page.table.item(0, 1).toolTip())
-        self.assertIn("three numbers", self.panel.status_label.text())
-        page.table.item(0, 1).setText("0.22 0 0")
-        self.assertEqual(wing()["sections"][0]["root"], [0.22, 0.0, 0.0])
-        page.table.cellWidget(0, 3).setCurrentText("0, 1, 1")
-        page.table.cellWidget(0, 3).lineEdit().editingFinished.emit()
-        self.assertEqual(wing()["sections"][0]["normal"], [0.0, 1.0, 1.0])
-        page.add_corner_button.click()
-        self.wait()
-        self.assertIn("corner estimate 1 of Fin", self.parts()["wing", "Fin"][3])
-        page.corner_table.selectRow(0)
-        page.remove_corner_button.click()
-        page.name_edit.setText("Rudder")
-        page.name_edit.editingFinished.emit()
-        self.assertEqual(self.panel._selected_part, ("wing", "Rudder"))
-        self.panel.add_wing([str(self.dir / "wing.geo")], "Fin")
-        page.name_edit.setText("rudder")  # taken
-        page.name_edit.editingFinished.emit()
-        self.assertEqual([wing["name"] for wing in self.panel.model.values.wings], ["Rudder", "Fin"])
-        self.assertEqual(page.name_edit.text(), "Fin")
-        self.assertIn("already named", self.panel.status_label.text())
-        self.assertTrue(self.panel.clear_all())
-        self.assertEqual(list(self.parts()), [("body", "")])
-
     def test_a_low_window_scrolls_the_parts_and_covers_nothing(self):
         panel = self.panel
         self.body_and_mesh()
-        for name in ("Main wing", "Fin", "Tail"):
-            self.add_wing(name)
+        self.add_button()
+        self.add_seam()
+        panel.add_piece(self.body("inlet.grim", np.arange(0.0, 360.0, 30.0)))
+        self.wait()
         self.workspace.show()
         for lines in (0, 3, 8):  # what a build reports takes room from the parts
             panel.status_label.setText("Saved.\n" * lines)
@@ -1689,13 +2495,14 @@ class PanelGuidance(BuildFiles):
                 self.assertLess(upper.bottom(), lower.top())
             self.assertLess(places[-1].bottom(), panel.height())
         # "Show me" brings what is missing into view.
-        panel.wing_page.table.item(0, 1).setText("")
+        self.pick(panel.piece_page.picker, "")
+        panel.show_part("point", "button")
         panel.parts_area.verticalScrollBar().setValue(0)
-        panel._go_to_requirement("Wing: Tail")
+        panel._go_to_requirement("Part: Inlet")
         self.wait()
-        table = panel.wing_page.table
-        cell = table.viewport().mapTo(area, table.visualItemRect(table.item(0, 1)).center())
-        self.assertTrue(area.rect().contains(cell), cell)
+        self.assertEqual(panel._selected_part, ("piece", "Inlet"))
+        field = panel.piece_page.picker.edit
+        self.assertEqual(field.visibleRegion().boundingRect(), field.rect())
 
     def stretch_font(self, percent):
         """Wider letters, as other systems have them."""
@@ -1717,9 +2524,10 @@ class PanelGuidance(BuildFiles):
         self.workspace.show()
         self.workspace.resize(1100, 700)
         self.body_and_mesh()
-        for name in ("", "Left outer wing of the second configuration, with a rather long name " * 2):
+        for name in ("", "Left engine inlet of the second configuration, with a rather long name " * 2):
             if name:
-                self.add_wing(name)
+                panel.add_piece(self.body("inlet.grim", np.arange(0.0, 360.0, 30.0)), name)
+                self.wait()
             for button in (panel.add_part_button, panel.review_button, panel.remove_part_button):
                 self.assertEqual(button.visibleRegion().boundingRect(), button.rect(), button.text())
             table = panel.parts_table
@@ -1732,7 +2540,7 @@ class PanelGuidance(BuildFiles):
         self.workspace.show()
         self.workspace.resize(1100, 1)
         self.body_and_mesh()
-        for label, field in (("Frequencies and angles", panel.study_fields["study_frequencies_ghz"]),
+        for label, field in (("Study scope", panel.study_fields["study_frequencies_ghz"]),
                              ("Advanced settings valid", panel.shadow_bias),
                              ("Reviewed solve ↔ mesh binding", panel.check_surface_binding_button),
                              ("Surface mesh", panel.surface_picker.edit)):
@@ -1757,30 +2565,6 @@ class PanelGuidance(BuildFiles):
                 panel._go_to_requirement(label)
                 self.wait()
                 self.assertEqual(field.visibleRegion().boundingRect(), field.rect(), label)
-
-    def test_show_me_finds_the_empty_cell_of_a_long_wing(self):
-        panel = self.panel
-        self.workspace.show()
-        self.workspace.resize(1100, 1)
-        self.body_and_mesh()
-        (self.dir / "wing.geo").write_text(WING_GEO)
-        panel.add_wing([str(self.dir / "wing.geo")] * 9)
-        table = panel.wing_page.table
-        for row in range(9):
-            table.item(row, 1).setText("0.22, -0.02, 0")
-            table.item(row, 2).setText("0.4, -0.05, 0")
-        for row in (0, 8):
-            table.item(row, 1).setText("")
-            panel.show_part("body")
-            for area in (panel.parts_area, *panel._part_scrolls.values()):
-                area.verticalScrollBar().setValue(0)
-            self.wait()
-            panel._go_to_requirement("Wing: Wing")
-            self.wait()
-            cell = table.visualItemRect(table.item(row, 1))
-            seen = table.viewport().visibleRegion().boundingRect() & cell
-            self.assertEqual(seen.height(), cell.height(), row)
-            table.item(row, 1).setText("0.22, -0.02, 0")
 
     def test_single_precision_azimuths_keep_every_angle_of_the_body(self):
         def single(data):  # a sector in steps of 0.1 degree with one strong look
@@ -1809,10 +2593,10 @@ class PanelGuidance(BuildFiles):
         panel = self.panel
         library = self.dir / "library"
         library.mkdir()
-        self.pick(panel.line_csv_picker, self.dir / "lines.csv")
-        mapping = panel.line_mapping
-        found = library / "seam.grim"
-        shutil.move(self.dir / "seam.grim", found)
+        self.add_button()
+        mapping = panel.point_mapping
+        found = library / "button.grim"
+        shutil.move(self.dir / "button.grim", found)
         offered = []
 
         def answer(dialog):
@@ -1820,7 +2604,7 @@ class PanelGuidance(BuildFiles):
             return QDialog.Accepted
 
         for cancel in (True, False):
-            mapping.set_path("seam", "")
+            mapping.set_path("button", "")
             with mock.patch.object(QFileDialog, "getExistingDirectory", return_value=str(library)), \
                     mock.patch.object(QDialog, "exec", answer):
                 mapping.suggest_folder_button.click()
@@ -1828,13 +2612,13 @@ class PanelGuidance(BuildFiles):
                     mapping._library_progress.findChild(QPushButton).click()
                 self.wait(lambda: mapping._library_scan)
             self.assertEqual(offered, [] if cancel else [["Leave unmapped", str(found.resolve())]])
-            self.assertEqual(mapping.mapping(), {"seam": "" if cancel else str(found.resolve())})
+            self.assertEqual(mapping.mapping(), {"button": "" if cancel else str(found.resolve())})
 
     def test_the_mouse_wheel_changes_no_setting(self):
         from GRIM_Backend.assembly.feature_composer import AddFeatureDialog
         from GRIM_Backend.assembly.panel import _ResponseModelDialog
-        self.add_wing()
-        dialogs = [AddFeatureDialog("point", dataset_choices={"ball": "ball.grim"}),
+        self.add_seam()
+        dialogs = [AddFeatureDialog(dataset_choices={"ball": "ball.grim"}),
                    _ResponseModelDialog("point", "ball", {}), _ResponseModelDialog("line", "seam", {})]
         for dialog in dialogs:
             self.addCleanup(dialog.deleteLater)
@@ -1850,43 +2634,6 @@ class PanelGuidance(BuildFiles):
                 after = field.currentText() if isinstance(field, QComboBox) else field.value()
                 self.assertEqual(after, before, field.toolTip())
 
-    def test_a_wing_without_sections_gets_one_from_the_parts_list(self):
-        page = self.add_wing("Fin")
-        page.table.selectRow(0)
-        page.remove_section_button.click()
-        self.assertEqual(self.parts()["wing", "Fin"][1], "Choose file…")
-        chosen = str(self.dir / "wing.geo")
-        for paths in ([], [chosen]):  # canceled first
-            with mock.patch("GRIM_Backend.assembly.wing_page.QFileDialog.getOpenFileNames", return_value=(paths, "")):
-                self.panel._browse_selected_part()
-            sections = self.panel.model.values.wings[0]["sections"]
-            self.assertEqual([section["geometry"] for section in sections], paths)
-        self.assertEqual(self.parts()["wing", "Fin"][1], "wing.geo")
-
-    def test_wings_alone_ask_for_frequencies_and_angles(self):
-        panel = self.panel
-        self.add_wing()
-        self.units(panel.coordinate_units)
-        self.assertIn("or enter frequencies and angles", self.next_step)
-        for (key, field), text in zip(panel.study_fields.items(), ("1, 2", "", "0")):
-            field.setText(text)
-            field.editingFinished.emit()
-        self.assertIn("enter the azimuths", self.next_step)
-        panel.next_step_action.click()
-        self.assertEqual(panel._selected_part, ("review", ""))
-        self.assertTrue(panel.study_section.header.isChecked())
-        panel.study_fields["study_azimuths_deg"].setText("0:90:30")
-        panel.study_fields["study_azimuths_deg"].editingFinished.emit()
-        self.pick(panel.output_picker, self.dir / "alone.grim")
-        panel.build_button.click()
-        self.wait()
-        self.assertIn("Saved alone.grim", self.next_step)
-        self.assertEqual(self.parts()["body", ""], ("", "none", None, ""))
-
-        # There is no body to list, or to compare with.
-        self.assertEqual([row[0] for row in self.table()], ["Whole vehicle", "Wing", "All added parts"])
-        self.assertFalse(self.results.show_difference.isEnabled())
-
     def table(self):
         """The Results table as text."""
         table = self.results.table
@@ -1896,9 +2643,8 @@ class PanelGuidance(BuildFiles):
     def test_results_rank_the_parts_over_the_chosen_angles(self):
         panel, results = self.panel, self.results
         self.body_and_mesh()
-        self.pick(panel.line_csv_picker, self.dir / "lines.csv")
-        self.units(panel.coordinate_units)
-        self.add_wing("Main wing")
+        self.add_seam()
+        self.add_button([0.2, 0.1, 0.0], [1, 0, 0])
         results.ready.connect(lambda: shown.append(True))
         shown = []
         with mock.patch.object(QMessageBox, "question", return_value=QMessageBox.Yes):
@@ -1909,7 +2655,7 @@ class PanelGuidance(BuildFiles):
             self.assertIs(self.workspace.viewer_tabs.currentWidget(), results)
             rows = {row[0]: row[1:] for row in self.table()}
             self.assertEqual([row[0] for row in self.table()][0], "Whole vehicle")
-            self.assertEqual(set(rows), {"Whole vehicle", "Body", "Main wing", "seam", "All added parts"})
+            self.assertEqual(set(rows), {"Whole vehicle", "Body", "button", "seam", "All added parts"})
             # Another cut and the angles around the nose, by azimuth 0 as nothing else is stated.
             results.elevation.setCurrentIndex(results.elevation.findData(20.0))
             self.wait()
@@ -1935,7 +2681,7 @@ class PanelGuidance(BuildFiles):
             # What the table says of a part left out is what building without it gives.
             self.assertAlmostEqual(float(rows["All added parts"][4]), decibels(body / vehicle.mean()), delta=0.051)
             said = {}
-            for name, sector, angles in (("Main wing", 1, (330.0, 0.0, 30.0)), ("seam", 2, (60.0, 90.0, 120.0))):
+            for name, sector, angles in (("button", 1, (330.0, 0.0, 30.0)), ("seam", 2, (60.0, 90.0, 120.0))):
                 results.sector.setCurrentIndex(sector)
                 cut = (np.isin(built["azimuths"], angles), *cut[1:])
                 said[name] = (next(row for row in self.table() if row[0] == name)[5], cut,
@@ -1947,7 +2693,7 @@ class PanelGuidance(BuildFiles):
                 self.assertNotIn(name, [row[0] for row in self.table()])
                 self.set_checked(name, Qt.Checked)
                 left = sigma(self.dir / "body_vehicle.grim").mean()
-                if name == "seam":  # the body hides the wing from here
+                if name == "seam":  # the body hides the button from here
                     self.assertEqual((change, left), ("none left", 0.0))
                 else:
                     self.assertLess(float(change), -3.0)
@@ -1986,19 +2732,18 @@ class PanelGuidance(BuildFiles):
 
         panel, results = self.panel, self.results
         self.body_and_mesh()
-        self.pick(panel.line_csv_picker, self.dir / "lines.csv")
-        self.units(panel.coordinate_units)
-        self.add_wing("Main wing")
+        self.add_seam()
+        self.add_button([0.2, 0.1, 0.0], [1, 0, 0])
         panel.build_button.click()
         self.wait()
         drawn = lambda: {line.get_label(): line for line in results.axes.lines if line.get_label()[0] != "_"}
-        self.assertEqual(set(drawn()), {"Whole vehicle", "Body", "Main wing", "seam"})
+        self.assertEqual(set(drawn()), {"Whole vehicle", "Body", "button", "seam"})
         names = [row[0] for row in self.table()]
         results.table.item(names.index("Body"), 0).setCheckState(Qt.Unchecked)
-        self.assertEqual(set(drawn()), {"Whole vehicle", "Main wing", "seam"})
+        self.assertEqual(set(drawn()), {"Whole vehicle", "button", "seam"})
         results.polarization.setCurrentIndex(1)  # the choice stays for another cut
         self.wait()
-        self.assertEqual(set(drawn()), {"Whole vehicle", "Main wing", "seam"})
+        self.assertEqual(set(drawn()), {"Whole vehicle", "button", "seam"})
         for name in ("Dark", "Windows Classic"):
             palette = APPLICATION_PALETTES[name]
             self.workspace.apply_application_palette(palette)
@@ -2010,14 +2755,14 @@ class PanelGuidance(BuildFiles):
             self.assertEqual(inks, {palette["text"]})
         # On the dark theme a part has exactly the color of the list.
         self.workspace.apply_application_palette(APPLICATION_PALETTES["Dark"])
-        self.assertEqual(to_hex(drawn()["Main wing"].get_color()), panel.part_color("wing", "Main wing"))
+        self.assertEqual(to_hex(drawn()["button"].get_color()), panel.part_color("point", "button"))
         # The pointer reads every drawn curve at the nearest stored angle.
-        line = drawn()["Main wing"]
+        line = drawn()["button"]
         x, y = results.axes.transData.transform((242.0, sum(results.axes.get_ylim()) / 2))
         results._pointer_moved(MouseEvent("motion_notify_event", results.canvas, x, y))
         index = list(line.get_xdata()).index(240.0)
         self.assertIn("<b>240°</b>", results._readout.text())
-        self.assertIn(f"<b>{line.get_ydata()[index]:.1f}</b> Main wing", results._readout.text())
+        self.assertIn(f"<b>{line.get_ydata()[index]:.1f}</b> button", results._readout.text())
         # The change from the body has one scale of its own.
         body = next(row for row in results._rows if row["key"][0] == "body")["db"]
         whole = drawn()["Whole vehicle"].get_ydata()
@@ -2058,9 +2803,8 @@ class PanelGuidance(BuildFiles):
         self.assertIn("Build the vehicle", page.message.text())
         self.assertFalse(page.single.isEnabled())
         self.body_and_mesh()
-        self.pick(panel.line_csv_picker, self.dir / "lines.csv")
-        self.units(panel.coordinate_units)
-        self.add_wing("Main wing")
+        self.add_seam()
+        self.add_button([0.2, 0.1, 0.0], [1, 0, 0])
         panel.build_button.click()
         self.wait()
         # At first it is the peak of the vehicle, whatever the cut.
@@ -2068,7 +2812,7 @@ class PanelGuidance(BuildFiles):
             results.elevation.setCurrentIndex(results.elevation.findData(elevation))
             self.wait()
             self.assertEqual(page.azimuth.value(), float(self.table()[0][2]))
-        self.assertEqual(set(said()), {"Whole vehicle", "Body", "Main wing", "seam"})
+        self.assertEqual(set(said()), {"Whole vehicle", "Body", "button", "seam"})
 
         def click(azimuth, drag=0):
             canvas, axes = results.canvas, results.axes
@@ -2110,14 +2854,14 @@ class PanelGuidance(BuildFiles):
         self.assertIn(f"({whole:.4g} dBsm)", inspector.total.text())
         self.workspace.interference_dialog.close()
         with mock.patch.object(QMessageBox, "question", return_value=QMessageBox.Yes):
-            self.set_checked("Main wing", Qt.Unchecked)
+            self.set_checked("button", Qt.Unchecked)
             panel.build_button.click()
             self.wait()
         results.elevation.setCurrentIndex(results.elevation.findData(20.0))
         self.wait()
         self.assertEqual(title(), "Interference at 240°")   # the choice stays
-        self.assertNotIn("Main wing", said())
-        self.assertEqual(before["Main wing"][2], f"{level('body_vehicle.grim') - whole:+.1f}")
+        self.assertNotIn("button", said())
+        self.assertEqual(before["button"][2], f"{level('body_vehicle.grim') - whole:+.1f}")
         self.assertTrue(panel.clear_all())
         self.assertEqual((title(), page.table.isHidden()), ("Interference", True))
         self.assertIn("Build the vehicle", page.message.text())
@@ -2127,8 +2871,7 @@ class PanelGuidance(BuildFiles):
         inspector = self.workspace.interference_inspector
         self.pick(panel.surface_picker, self.dir / "box.stl")
         self.units(panel.surface_units)
-        self.pick(panel.line_csv_picker, self.dir / "lines.csv")
-        self.units(panel.coordinate_units)
+        self.add_seam()
 
         def build(*angles):
             name = f"body{len(list(self.dir.glob('body*')))}.grim"
@@ -2181,8 +2924,7 @@ class PanelGuidance(BuildFiles):
         """One HV stands for both cross-pols, and the added parts are the same in both."""
         panel, results = self.panel, self.results
         self.body_and_mesh()
-        self.pick(panel.line_csv_picker, self.dir / "lines.csv")
-        self.units(panel.coordinate_units)
+        self.add_seam()
         for channels, stored in ((["VV", "HH", "HV"], ("VV", "HH", "VH")), (["VV", "HH", "VH", "HV"],) * 2):
             def renamed(payload):
                 for key in ("rcs_amp_real", "rcs_amp_imag", "rcs_power", "rcs_phase"):
@@ -2230,45 +2972,41 @@ class PanelGuidance(BuildFiles):
         self.assertEqual([number(-0.3, 0), number(-0.04, 1), number(-1.26, 1), number(2.0, 1, "+"),
                           number(-np.inf, 1), number(np.nan, 0)], ["0", "0.0", "-1.3", "+2.0", "none", "\u2013"])
 
-    def test_a_second_csv_joins_the_first(self):
+    def test_a_second_csv_of_points_joins_the_first(self):
         panel = self.panel
         self.body_and_mesh()
         self.units(panel.coordinate_units)
-        self.pick(panel.line_csv_picker, self.dir / "lines.csv")
-        first = [row[0] for row in panel.model.line_instances]
-        self.assertIn("seam.grim", panel.status_label.text())
+        self.add_button()
+        self.assertIn("button.grim", panel.status_label.text())
         self.assertEqual(self.canvas.preview_stage, "input")  # the message outlives the redraw
-        panel.model.set_feature_instance_enabled("line", first[0], False)
+        panel.model.set_feature_instance_enabled("point", "button1", False)
         more = self.dir / "more"
         more.mkdir()
-        shutil.copy(self.dir / "seam.grim", more / "gap.grim")
-        write_lines(more / "more.csv", [
-            [first[0], "seam", 1, 0.0, -0.2, 0.1, 0.0, 0.1, 0.1, 0, 0, 1, 0, 0, 1],
-            [first[0], "seam", 2, 0.0, 0.1, 0.1, 0.0, 0.3, 0.1, 0, 0, 1, 0, 0, 1],
-            ["other", "gap", 1, -0.05, -0.2, 0.1, -0.05, 0.3, 0.1, 0, 0, 1, 0, 0, 1]])
-        before = (self.dir / "lines.csv").read_bytes(), (more / "more.csv").read_bytes()
-        panel.add_placement_csv("line", str(more / "more.csv"))
+        shutil.copy(self.dir / "button.grim", more / "knob.grim")
+        up = [0, 0, 1, 1, 0, 0]
+        write_points(more / "more.csv", [
+            ["button1", "button", 0.0, 0.2, 0.1, *up], ["other", "knob", -0.05, 0.3, 0.1, *up]])
+        before = (self.dir / "buttons.csv").read_bytes(), (more / "more.csv").read_bytes()
+        panel.add_point_csv(str(more / "more.csv"))
         self.wait()
-        self.assertEqual([row[0] for row in panel.model.line_instances],
-                         [*first, f"{first[0]}_2", "other"])
-        self.assertEqual(panel.model.values.excluded_line_ids, {first[0]})
-        self.assertEqual(self.parts()["line", "seam"][0], f"{len(first)} of {len(first) + 1} lines")
-        self.assertEqual(self.parts()["line", "gap"], ("1 line", "gap.grim", 2, ""))
-        self.assertIn("gap.grim", panel.status_label.text())
-        self.assertEqual(before, ((self.dir / "lines.csv").read_bytes(), (more / "more.csv").read_bytes()))
+        self.assertEqual([row[0] for row in panel.model.point_instances], ["button1", "button1_2", "other"])
+        self.assertEqual(panel.model.values.excluded_point_placement_ids, {"button1"})
+        self.assertEqual(self.parts()["point", "button"][0], "1 of 2")
+        self.assertEqual(self.parts()["point", "knob"], ("1", "knob.grim", 2, ""))
+        self.assertIn("knob.grim", panel.status_label.text())
+        self.assertEqual(before, ((self.dir / "buttons.csv").read_bytes(), (more / "more.csv").read_bytes()))
         self.assertEqual(self.next_step, "Ready to build.")
-        self.set_checked("gap", Qt.Unchecked)
-        self.assertEqual(self.parts()["line", "gap"][2], 0)
-        panel.show_part("line", "gap")
+        self.set_checked("knob", Qt.Unchecked)
+        self.assertEqual(self.parts()["point", "knob"][2], 0)
+        panel.show_part("point", "knob")
         panel._remove_selected_part()
         self.wait()
-        self.assertNotIn(("line", "gap"), self.parts())
+        self.assertNotIn(("point", "knob"), self.parts())
 
     def test_nothing_changes_while_the_vehicle_is_built(self):
         panel = self.panel
         self.body_and_mesh()
-        self.units(panel.coordinate_units)
-        self.pick(panel.line_csv_picker, self.dir / "lines.csv")
+        self.add_seam()
         panel.build_button.click()
         self.assertTrue(panel.job_is_running())
         self.assertIn("Building", self.next_step)
@@ -2290,7 +3028,7 @@ class PanelGuidance(BuildFiles):
             [name, "bolt", x, y, 0.1, 0, 0, 1, 1, 0, 0]
             for name, x, y in (("a", 0.05, 0.0), ("b", 0.05, 0.1), ("middle", 0.0, 0.2))])
         self.pick(panel.point_csv_picker, self.dir / "points.csv")
-        self.pick(panel.line_csv_picker, self.dir / "lines.csv")
+        self.add_seam()
         scene = self.workspace.scene_model
         drawn = lambda kind, name: scene.group(f"feature-assembly/{kind}/{name}").geometry
         self.assertEqual(self.parts()["point", "bolt"][0], "3")
@@ -2372,83 +3110,56 @@ class PanelGuidance(BuildFiles):
         self.workspace.resize(1500, 900)
         self.workspace.show()
         self.body_and_mesh()
-        self.units(panel.coordinate_units)
-        self.pick(panel.line_csv_picker, self.dir / "lines.csv")
-        page = self.add_wing("Main wing")
-        page.mirror.setChecked(True)
-        self.wait()
-        self.add_wing("Tail")
-        page.table.item(0, 1).setText("0.22, -0.4, 0")
-        page.table.item(0, 2).setText("0.4, -0.45, 0")
-        self.wait()
-        wing = scene.group("feature-assembly/wings/Main%20wing").geometry
-        tail = scene.group("feature-assembly/wings/Tail").geometry
+        self.add_seam()
+        self.add_button([0.2, 0.1, 0.0], [1, 0, 0])
         seam = scene.group("feature-assembly/lines/seam").geometry
+        button, = scene.group("feature-assembly/points/button").geometry
 
         def marked():
-            return canvas._marked_group if canvas._mark_artist is not None else None
+            return canvas._marked_group if canvas._mark_artists else None
 
-        self.assertEqual(marked(), "feature-assembly/wings/Tail")  # as the parts list has it
+        self.assertEqual(marked(), "feature-assembly/points/button")  # as the parts list has it
         self.assertEqual(self.click(seam[0].mean(axis=0)), ("line", "seam"))
         self.assertEqual(marked(), "feature-assembly/lines/seam")
         self.assertEqual(panel.part_title.text(), "seam")
         limits = canvas._limits()
-        middles = wing.mean(axis=1)
-        right, left = middles[np.argmax(middles[:, 0])], middles[np.argmin(middles[:, 0])]
-        self.assertEqual(self.click(right), ("wing", "Main wing"))
-        self.assertEqual(page.name_edit.text(), "Main wing")
-        self.assertEqual(marked(), "feature-assembly/wings/Main%20wing")
+        self.assertEqual(self.click(button), ("point", "button"))
+        self.assertEqual(marked(), "feature-assembly/points/button")
         # A place without a part changes nothing, and one click never moves the view.
-        self.assertEqual(self.click(canvas._limits()[:, 1]), ("wing", "Main wing"))
+        self.assertEqual(self.click(canvas._limits()[:, 1]), ("point", "button"))
         np.testing.assert_allclose(canvas._limits(), limits)
 
-        # A value that is still being typed goes to its own wing.
-        page.name_edit.setFocus()
-        page.name_edit.setText("Front wing")
-        page.name_edit.setModified(True)
-        self.assertEqual(self.click(tail.reshape(-1, 3).mean(axis=0)), ("wing", "Tail"))
-        self.wait()
-        self.assertEqual([record["name"] for record in panel.model.values.wings], ["Front wing", "Tail"])
-        self.assertEqual(marked(), "feature-assembly/wings/Tail")
-
-        # A double click zooms to the side that was clicked, and an edit keeps the zoom.
-        for side, sign in ((right, 1), (left, -1)):
-            self.workspace.fit_visible()
-            self.assertEqual(self.click(side, twice=True), ("wing", "Front wing"))
-            zoomed = canvas._limits()
-            self.assertLess(np.ptp(zoomed[0]), 0.7 * np.ptp(limits[0]))
-            self.assertGreater(sign * zoomed[0].mean(), 0.2)
-        reach = scene.group("feature-assembly/wings/Front%20wing").bounds_m[1, 0]
-        page.table.item(0, 2).setText("0.42, -0.05, 0")
-        self.wait()
+        # A double click zooms to the part, and an edit keeps the zoom.
+        self.assertEqual(self.click(button, twice=True), ("point", "button"))
+        zoomed = canvas._limits()
+        self.assertLess(np.ptp(zoomed[1]), 0.7 * np.ptp(limits[1]))
+        write_stl(self.dir / "longer.stl", box((0.4, 1.4, 0.2)))
+        self.pick(panel.surface_picker, self.dir / "longer.stl")
         np.testing.assert_allclose(canvas._limits(), zoomed)
-        self.assertGreater(scene.group("feature-assembly/wings/Front%20wing").bounds_m[1, 0], reach + 0.01)
         self.workspace.fit_visible()
         fitted = canvas._limits()
-        page.table.item(0, 2).setText("0.52, -0.05, 0")
-        self.wait()
-        self.assertGreater(np.ptp(canvas._limits()[0]), np.ptp(fitted[0]))  # a fitted view keeps fitting
+        self.pick(panel.surface_picker, self.dir / "box.stl")
+        self.assertLess(np.ptp(canvas._limits()[1]), np.ptp(fitted[1]))  # a fitted view keeps fitting
 
         # One line of a part: a double click marks and frames it.
         self.workspace.fit_visible()
         self.click(seam[1].mean(axis=0), twice=True)
         self.assertIn("feature-assembly/selection", scene.group_ids)
         self.assertIn("Zoomed to line", self.workspace.lbl_status.text())
-        panel.show_part("wing", "Tail")
+        panel.show_part("point", "button")
         self.assertNotIn("feature-assembly/selection", scene.group_ids)
         # The body and the checks have no outline.
         for part in (("body", ""), ("review", "")):
             panel.show_part(*part)
             self.assertIsNone(marked())
         # A part that is drawn but was just removed is not selected.
-        panel.pick_part("wing", "gone")
+        panel.pick_part("point", "gone")
         self.assertEqual(panel._selected_part, ("review", ""))
 
     def test_the_view_names_the_part_under_a_resting_pointer(self):
         from GRIM_Backend.assembly.scene_picking import on_screen
         self.body_and_mesh()
-        self.units(self.panel.coordinate_units)
-        self.pick(self.panel.line_csv_picker, self.dir / "lines.csv")
+        self.add_seam()
         seam = self.workspace.scene_model.group("feature-assembly/lines/seam").geometry
         names = [self.canvas.describe_at(*on_screen(self.canvas.axes, [path.mean(axis=0)])[0, :2]) for path in seam]
         self.assertEqual(len(set(names)), len(seam))
@@ -2474,6 +3185,23 @@ class PanelGuidance(BuildFiles):
         self.panel.load_recipe_path(saved)
         self.wait()
         np.testing.assert_allclose(self.canvas._limits(), fitted)
+
+    def test_a_vehicle_saved_with_a_wing_part_opens_without_it(self):
+        panel = self.panel
+        self.body_and_mesh()
+        self.add_seam()
+        kept, saved = self.parts(), self.dir / "vehicle.assembly.json"
+        panel.save_recipe_path(saved)
+        for wings, said in (({"name": "Main wing"}, {"name": "Fin"}), 1), ([], 0):
+            saved_with_a_wing(saved, wings)
+            with self.subTest(wings=len(wings)), mock.patch.object(QMessageBox, "information") as shown:
+                self.drop(saved.name)
+                self.assertEqual(shown.call_count, said)
+            if said:
+                self.assertEqual(
+                    shown.call_args.args[2], "This vehicle was saved with a wing part (Main wing, Fin), which is "
+                                             "left out now. A wing belongs in the body's mesh.")
+            self.assertEqual((self.parts(), self.next_step), (kept, "Ready to build."))
 
     def test_opening_a_vehicle_leaves_the_last_one_behind(self):
         self.body_and_mesh()
@@ -2513,18 +3241,10 @@ class PanelGuidance(BuildFiles):
             self.assertIn(says, self.next_step)
         self.pick(panel.surface_picker, self.dir / "box.stl")
         self.units(panel.surface_units)
-        self.pick(panel.line_csv_picker, self.dir / "lines.csv")
-        self.units(panel.coordinate_units)
+        self.add_seam()
         self.assertIn("the body file holds only VV, HH. Points and lines also need VH or HV", self.next_step)
         self.set_checked("seam", Qt.Unchecked)
-        self.add_wing()
-        self.assertEqual(self.next_step, "Ready to build.")
-        with mock.patch.object(QMessageBox, "question", return_value=QMessageBox.Yes):
-            panel.build_button.click()
-            self.wait()
-        self.assertIn("Done. Saved", self.next_step)
-        self.assertIn("wings' cross-pol is not in", panel.record_notes_label.text())
-        self.assertEqual({row[0] for row in self.table()}, {"Whole vehicle", "Body", "Wing", "All added parts"})
+        self.assertIn("saves the body alone", self.next_step)
 
     def test_the_window_deletes_every_background_worker(self):
         # A worker that is deleted in its own thread can freeze the window for good, though rarely.
@@ -2543,15 +3263,15 @@ class PanelGuidance(BuildFiles):
             patch.start()
             self.addCleanup(patch.stop)
         self.body_and_mesh()
-        self.pick(self.panel.line_csv_picker, self.dir / "lines.csv")
-        self.units(self.panel.coordinate_units)
+        self.add_seam()
         self.panel.build_button.click()
         self.wait()
         inspector = self.workspace.interference_inspector
         inspector.evaluate.click()
         self.wait(lambda: inspector._thread)
-        self.panel._edit_placements("line")
-        editor = self.panel._placement_editors["line"]
+        self.add_button()
+        self.panel._edit_points()
+        editor = self.panel._placement_editors["point"]
         editor.table.selectAll()
         editor.project(False)
         self.wait(lambda: editor._thread)

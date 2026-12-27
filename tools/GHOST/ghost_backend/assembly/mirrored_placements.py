@@ -3,7 +3,10 @@
 A mirror image is a row like those of the placement CSV, so every check of a
 placement covers it too. A placement gets none where the CSV already holds it:
 one on the center plane is its own image, and some files list both sides.
+A line can also be read with the left and right of its 2-D drawing swapped.
 """
+
+from itertools import groupby
 
 import numpy as np
 
@@ -22,6 +25,11 @@ _SMOOTH_TURN = np.deg2rad(45.0)
 def mirrored_ids(settings):
     """The dataset IDs whose response settings ask for the other side too."""
     return tuple(key for key, value in settings.items() if value.get("mirror", False))
+
+
+def flipped_ids(settings):
+    """The dataset IDs whose 2-D drawing has left and right the other way around."""
+    return tuple(key for key, value in settings.items() if value.get("flip_drawing", False))
 
 
 def mirrored_point_pattern(pattern):
@@ -167,18 +175,33 @@ def _image_of_point(row):
     return {**row, **{key: 0.0 - row[key] for key in ("x", "nx", "roll_x")}}
 
 
-def _image_of_line(group):
-    """The image runs the other way, so that its cut is the mirror image of the drawn one."""
-    image = []
+def _turned_around(group):
+    """The same line from its end to its start: its drawing's right side is where the left was."""
+    turned = []
     for index, row in enumerate(reversed(group), 1):
         copy = {**row, "segment_index": index}
         for end, other in (("1", "2"), ("2", "1")):
-            copy.update({
-                f"x{end}": 0.0 - row[f"x{other}"], f"y{end}": row[f"y{other}"], f"z{end}": row[f"z{other}"],
-                f"n{end}x": 0.0 - row[f"n{other}x"], f"n{end}y": row[f"n{other}y"],
-                f"n{end}z": row[f"n{other}z"]})
-        image.append(copy)
-    return image
+            copy.update({f"{axis}{end}": row[f"{axis}{other}"] for axis in "xyz"})
+            copy.update({f"n{end}{axis}": row[f"n{other}{axis}"] for axis in "xyz"})
+        turned.append(copy)
+    return turned
+
+
+def _image_of_line(group):
+    """The image runs the other way, so that its cut is the mirror image of the drawn one."""
+    return [{**row, **{key: 0.0 - row[key] for key in ("x1", "x2", "n1x", "n2x")}}
+            for row in _turned_around(group)]
+
+
+def flip_drawings(rows, datasets):
+    """The line rows, with the left and right of the 2-D drawing swapped for ``datasets``."""
+    if not datasets:
+        return list(rows)
+    result = []
+    for _line_id, group in groupby(rows, key=lambda row: str(row["line_id"])):
+        group = list(group)
+        result.extend(_turned_around(group) if str(group[0]["dataset_id"]) in datasets else group)
+    return result
 
 
 def with_images(rows, every_row, kind, datasets):

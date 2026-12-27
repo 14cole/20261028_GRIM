@@ -107,7 +107,7 @@ unsaved datasets. **Load → Storage** contains result-storage options and
 storage usage/cleanup; automatic RAM/disk handling remains the default.
 
 The [vehicle assembly guide](ASSEMBLY_WORKFLOW.md) describes building a vehicle
-from a body, wings, points and lines, and saving it as a reusable recipe. The
+from a body, 3-D parts, points and lines, and saving it as a reusable recipe. The
 [PO solver guide](PO_SOLVER.md) describes computing the response of a body from its
 surface mesh.
 
@@ -1063,8 +1063,8 @@ Scripts that need the strict behavior can pass `seam_conflict="error"` to
 
 ## Assembly
 
-Assembly holds the vehicle as one list of parts: the body, wings and fins, and the
-point and line features of the placement CSVs. **+ Add part** adds one, clicking a
+Assembly holds the vehicle as one list of parts: the body, 3-D parts such as an
+inlet, and the point and line features of the placement CSVs. **+ Add part** adds one, clicking a
 part shows its settings, a message names the next thing to fill in, and **Build
 vehicle** checks everything and saves the result. The
 [vehicle assembly guide](ASSEMBLY_WORKFLOW.md) describes each step; this section
@@ -1074,22 +1074,25 @@ window, so a point or line coupon cannot be confused with a complete platform
 response. The 3-D view remains visible beside the list and uses the vehicle CAD
 frame: `+x` right, `+y` nose, and `+z` up.
 
-The feature form uses the exact strict CSV contracts used by GHOST's local and
-unattended/HPC feature workflow; the GUI does not translate another format.
-The header is followed directly by data rows—do not add a units row or comment
-row. Choose the shared units at the top of the tab. A single point CSV can
-contain all point families and a single line CSV can contain every ordered line
-chain. The form displays an example and can save either blank template:
+A line comes from a CSV of its points, with the columns `line, x, y, z`, and a 2-D
+response. The points of small features come from a strict CSV contract, which GHOST's
+local and unattended/HPC feature workflow uses too. Its header is followed directly by
+data rows—do not add a units row or comment row. One CSV can contain all point families.
+Choose the shared units at the top of the tab. The form displays an example and can save
+a blank template:
 
 ```csv
 placement_id,dataset_id,x,y,z,nx,ny,nz,roll_x,roll_y,roll_z
 ```
 
+For the build GRIM writes the lines of all parts to a file of its own, which the HPC
+workflow reads too:
+
 ```csv
 line_id,dataset_id,segment_index,x1,y1,z1,x2,y2,z2,n1x,n1y,n1z,n2x,n2y,n2z
 ```
 
-The 3-D view parses those same CSVs and shows their locations with the selected
+The 3-D view parses those CSVs and shows their locations with the selected
 surface mesh or embedded BoR profile before an output path or response mapping
 is required. It is visual QA only.
 Unchecking **Use** on a part, or on a single placement under **Checks and options →
@@ -1100,7 +1103,7 @@ while new IDs default enabled and choosing a different CSV resets the choice.
 Use **Find feature** to filter by instance ID, dataset ID, or mapped response;
 filtering never changes membership. **Copy full selection** records the exact
 enabled/disabled configuration even when the on-screen summary is shortened.
-Use **File → Save** to save the body, wings, CSVs, response
+Use **File → Save** to save the body, 3-D parts, CSVs, response
 mappings, tolerances, validation profile, and exact
 membership as one portable
 `.assembly.json` trade-study variant. Paths are stored relative to the recipe
@@ -1108,12 +1111,11 @@ when possible. Loading a recipe warns when an input is missing or has changed;
 it never silently treats changed bytes as the saved configuration. Loading a
 different recipe or closing GRIM with recipe edits presents **Save / Discard /
 Cancel**, so a trade-study configuration is not silently lost. Recipes are saved
-as version 10; versions 5 to 9 still load. Recipes retain the exact study samples.
+as version 12; versions 5 to 11 still load. Recipes retain the exact study samples.
 If every part is left out, the view deliberately shows the
 clean body alone. Validation and build also accept this body-only baseline,
 including a body with no placement CSVs. A body-only build needs no mounting
-mesh or host declaration and publishes a zero feature-only sibling. Wings can also
-be built with no body, on frequencies and angles entered in the form.
+mesh or host declaration and publishes a zero feature-only sibling.
 The selected clean-body `.grim` is preflighted before it receives a ready check.
 An embedded BoR response may supply its own preview geometry; an external 3-D
 body with enabled features requires its matching surface mesh. A malformed ZIP or incomplete GRIM
@@ -1220,13 +1222,12 @@ Assembly is a coherent first-order reduced model. Production confidence still
 requires representative clean/featured full-wave comparisons for each feature
 family and the intended host/material/curvature/aspect envelope.
 
-**Edit…** opens the point or line placement table. Add, duplicate,
-delete, and undo/redo rows; generate point rows/circles, distribute points by
-arclength along an open or closed path, or replace a line with
-ordered polyline vertices. Repeat the first vertex to close a boundary. Select
+**Edit…** opens the point placement table. Add, duplicate,
+delete, and undo/redo rows; generate point rows/circles, or distribute points by
+arclength along an open or closed path. Repeat the first vertex to close a path. Select
 rows for **Derive normals** (coordinates preserved) or **Snap + normals**
 (coordinates explicitly moved). Inspect the changes and save the CSV. Click a visible point
-or line in the 3-D view to select its row; selecting an editor row focuses its saved
+in the 3-D view to select its row; selecting an editor row focuses its saved
 preview. Unsaved coordinates are refreshed in 3-D after saving and previewing.
 The editor accepts at most 10,000 rows / 16 MiB and keeps bounded undo history.
 
@@ -1245,9 +1246,9 @@ intrinsic angular or frequency structure.
 After saving, **Results** shows the RCS of the whole vehicle and of each part
 along azimuth, at an exact stored frequency, elevation and channel. A table ranks
 the parts by their average over the chosen angles, with peak and median, and says
-how the vehicle's average changes when a part is left out. A part is one wing, or
-all placements that share a response. Averages and medians are taken in m² and
-weighted by angle. The part curves are computed again from the built plan, on a
+how the vehicle's average changes when a part is left out. A part is one 3-D part,
+one gap around the body, or all placements that share a response. Averages and medians
+are taken in m² and weighted by angle. The part curves are computed again from the built plan, on a
 worker, and are only shown when body and parts add up to the saved vehicle. The RCS
 of all added parts together is `4π|ΔF|²`; it is not the dB difference between total
 and body, which **Show the change from the body alone** draws instead. Saved results

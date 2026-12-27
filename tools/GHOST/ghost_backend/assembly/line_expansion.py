@@ -198,46 +198,6 @@ class SeamCoefficients:
         )
 
 
-def coefficients_from_2d(snapshot: 'Dict',
-                         frequency_ghz: 'float',
-                         phi_deg: 'Sequence[float]',
-                         geometry_units: 'str' = "meters",
-                         material_base_dir: 'Optional[str]' = None,
-                         label: 'str' = "",
-                         solver_kwargs: 'Optional[Dict]' = None) -> "SeamCoefficients":
-    """Full-object 2D amplitude coefficient from a SINGLE cross-section solve.
-
-    Unlike ``seam_coefficients_from_2d`` (which differences a featured and a
-    smooth coupon for a perturbation), this returns the raw 2D far-field
-    amplitude of a stand-alone object -- the airfoil/strip cross-section of a
-    wing or fin, line-expanded along its span.  The ``2L^2/lambda`` strip
-    factor is produced automatically by expand_perimeter's 1/(4pi) prefactor:
-    with sigma_2d = |A|^2/(4k),  sigma_3d = 4pi|F|^2 = (2 L^2 / lambda) sigma_2d
-    at broadside, which is the physical-optics plate/strip relation.
-    """
-    from ghost_backend.twod.solver import solve_monostatic_rcs_2d_certified
-
-    kw = dict(solver_kwargs or {})
-    angles = [float(a) for a in phi_deg]
-    result = solve_monostatic_rcs_2d_certified(
-        geometry_snapshot=snapshot,
-        frequencies_ghz=[float(frequency_ghz)],
-        elevations_deg=angles,
-        geometry_units=geometry_units,
-        material_base_dir=material_base_dir,
-        **kw,
-    )
-    channels = result.get("co_solved_samples", {}) or {}
-    amp: 'Dict[str, np.ndarray]' = {}
-    for pol, exported in (("TM", "HH"), ("TE", "VV")):
-        a = _amp_by_angle({"samples": channels.get(exported, [])})
-        amp[pol] = np.array(
-            [a[round(x / 1e-6) * 1e-6] for x in angles], dtype=complex
-        )
-    return SeamCoefficients(float(frequency_ghz), np.array(angles, dtype=float),
-                            amp["TM"], amp["TE"], label=label)
-
-
 def _amp_by_angle(result: 'Dict', tol: 'float' = 1e-6) -> 'Dict[float, complex]':
     out: 'Dict[float, complex]' = {}
     for s in result["samples"]:

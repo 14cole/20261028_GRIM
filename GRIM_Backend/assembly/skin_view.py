@@ -18,19 +18,17 @@ _KEPT = 32              # meshes whose drawing is kept
 _drawings, _turn = {}, Lock()
 
 
-def solid_skin(triangles, most=SHOWN, beside=0.0):
+def solid_skin(triangles, most=SHOWN):
     """``for_the_view`` for a mesh of one part: its triangles, and which belong to a closed piece.
 
-    ``beside`` is the extent of what is drawn with it: a wing is split no finer than its body.
     The last ones are kept, as a vehicle is drawn anew after every change to any of its parts.
     """
     triangles = np.ascontiguousarray(triangles, dtype=float)
-    whole = max(np.ptp(triangles.reshape(-1, 3), axis=0).max(), beside) if len(triangles) else 0.0
-    key = blake2b(triangles, digest_size=16).digest(), most, whole
+    key = blake2b(triangles, digest_size=16).digest(), most
     with _turn:
         drawing = _drawings.pop(key, None)
     if drawing is None:
-        drawing, = for_the_view(triangles, np.zeros(len(triangles), dtype=int), 1, most, whole)
+        drawing, = for_the_view(triangles, np.zeros(len(triangles), dtype=int), 1, most)
         for part in drawing:
             part.setflags(write=False)
     with _turn:
@@ -40,7 +38,7 @@ def solid_skin(triangles, most=SHOWN, beside=0.0):
     return drawing
 
 
-def for_the_view(triangles, part, parts, most=SHOWN, whole=0.0):
+def for_the_view(triangles, part, parts, most=SHOWN):
     """At most ``most`` of these triangles without gaps between them, for each of the ``parts``
     that ``part`` numbers: with their outside out, and whether each belongs to a closed piece.
     """
@@ -65,7 +63,7 @@ def for_the_view(triangles, part, parts, most=SHOWN, whole=0.0):
             shown = _with_fewer_corners(triangles, corner, label, aim)
             aim *= 0.95 * most / max(len(shown[0]), 1)
         triangles, label = shown
-    triangles, label = _without_long_sides(triangles, label, max(extent, whole) / _PARTS_ACROSS, most)
+    triangles, label = _without_long_sides(triangles, label, extent / _PARTS_ACROSS, most)
     return [(triangles[label // 2 == number], label[label // 2 == number] % 2 == 1)
             for number in range(parts)]
 

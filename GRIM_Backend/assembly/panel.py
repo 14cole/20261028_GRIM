@@ -54,8 +54,6 @@ from GRIM_Backend.assembly.model import (
     FeatureAssemblyValues,
     FeatureBuildDispatch,
     FeatureWorkflowAdapter,
-    LINE_PLACEMENT_COLUMNS,
-    LINE_PLACEMENT_EXAMPLE,
     LoadedDatasetEntry,
     LoadedFeatureAssemblyRecipe,
     POINT_PLACEMENT_COLUMNS,
@@ -120,7 +118,6 @@ from GRIM_Backend.assembly.model import (
     format_assembly_work_estimate,
     format_study_samples,
     parse_study_samples,
-    placement_csv_template_text,
     preflight_base_grim,
     read_feature_assembly_recipe,
     response_brief,
@@ -128,7 +125,7 @@ from GRIM_Backend.assembly.model import (
     solved_mesh,
     surface_mesh_triangle_hint,
     write_feature_assembly_recipe,
-    write_placement_csv_template,
+    write_point_csv_template,
 )
 from GRIM_Backend.assembly.skin_view import solid_skin
 from GRIM_Backend.assembly.vehicle_builder import VehicleBuilderMixin
@@ -666,8 +663,8 @@ if GUI_AVAILABLE:
             settings = self._response_settings.get(dataset_id, {})
             dialog = _ResponseModelDialog(self.kind, dataset_id, settings, self)
             if dialog.exec() == QDialog.Accepted:
-                self.set_response_settings(
-                    dataset_id, {**dialog.settings(), "mirror": settings.get("mirror", False)})
+                kept = {key: settings[key] for key in ("mirror", "flip_drawing") if key in settings}
+                self.set_response_settings(dataset_id, {**dialog.settings(), **kept})
 
         def missing_ids(self) -> tuple[str, ...]:
             current = self.mapping()
@@ -1118,10 +1115,9 @@ if GUI_AVAILABLE:
             self._csv_errors: list[str] = []
             self._keep_status = False
             self._part_problems: dict[tuple[str, str], str] = {}
-            # Placement kinds whose CSV was just chosen, and responses that
-            # were then filled in by file name.
-            self._match_kinds: set[str] = set()
-            self._name_matched: dict[tuple[str, str], str] = {}
+            self._offsets: dict[tuple[str, str], Any] = {}      # see surface_offsets
+            self._changed_sources: list[str] = []               # see changed_line_sources
+            self._match_points = False      # their CSV was just chosen: fill in responses by file name
             self._geometry_preview_pending = False
             self._geometry_preview_timer = QTimer(self)
             self._geometry_preview_timer.setSingleShot(True)
@@ -1212,16 +1208,21 @@ if GUI_AVAILABLE:
             review_content = review_content_layout.parentWidget()
             point_more = self._build_feature_page(
                 "point", pages["point"], _PathPicker, _DisclosureSection)
-            line_more = self._build_feature_page(
-                "line", pages["line"], _PathPicker, _DisclosureSection)
+            self._build_feature_page("line", pages["line"], _PathPicker, _DisclosureSection)
             point_page, point_layout = point_more.body, point_more.body_layout
-            line_page, line_layout = line_more.body, line_more.body_layout
-            from GRIM_Backend.assembly.wing_page import WingPage
+            from GRIM_Backend.assembly.gap_page import RingPage
 
-            self.wing_page = WingPage(_DisclosureSection, pages["wing"].parentWidget())
-            self.wing_page.changed.connect(self._wing_edited)
-            self.wing_page.message.connect(self._announce)
-            pages["wing"].addWidget(self.wing_page)
+            self._picker_type = _PathPicker
+            self.ring_page = RingPage(_PathPicker, pages["ring"].parentWidget())
+            self.ring_page.changed.connect(self._ring_edited)
+            pages["ring"].addWidget(self.ring_page)
+            pages["ring"].addStretch(1)
+            from GRIM_Backend.assembly.piece_page import PiecePage
+
+            self.piece_page = PiecePage(_PathPicker, pages["piece"].parentWidget())
+            self.piece_page.changed.connect(self._piece_edited)
+            pages["piece"].addWidget(self.piece_page)
+            pages["piece"].addStretch(1)
 
             body_group = QWidget(body_content)
             body_form = QFormLayout(body_group)
@@ -1249,7 +1250,7 @@ if GUI_AVAILABLE:
             self.flip_normals = QCheckBox("Flip mesh normals", body_group)
             self.shadow = QCheckBox("The body hides parts behind it", body_group)
             self.shadow.setToolTip(
-                "Leave out a point, line or wing where the body blocks the view of it."
+                "Leave out a point or line where the body blocks the view of it."
             )
             self.base_picker.setToolTip(
                 "The clean body's response, from any solver. Its frequencies and "
@@ -1272,7 +1273,7 @@ if GUI_AVAILABLE:
             self.nose_azimuth.setPlaceholderText("Blank: as recorded, else 0")
             self.nose_azimuth.setToolTip(
                 "Azimuth in the body data at which the radar sees the nose "
-                "(CAD +y). It places point, line and wing features at the right "
+                "(CAD +y). It places point and line features at the right "
                 "azimuth; the body data itself is not changed.\n"
                 "0: azimuth starts at the nose (GRIM and GHOST).\n"
                 "90: azimuth is phi measured from CAD +x, the usual case for "
@@ -1376,7 +1377,7 @@ if GUI_AVAILABLE:
             point_layout.addWidget(self.point_help_label)
             point_format_row = QHBoxLayout()
             self.point_edit_button = QPushButton("Edit all…", point_page)
-            self.point_edit_button.clicked.connect(lambda: self._edit_placements("point"))
+            self.point_edit_button.clicked.connect(lambda: self._edit_points())
             point_format_row.addWidget(self.point_edit_button)
             self.point_format_button = QPushButton(
                 "CSV guide", point_page
@@ -1427,83 +1428,9 @@ if GUI_AVAILABLE:
             )
             point_layout.addWidget(QLabel("Responses of every point feature:"))
             point_layout.addWidget(self.point_mapping)
-            self.line_csv_picker = _PathPicker(
-                caption="Choose line placement CSV",
-                file_filter="CSV placement file (*.csv);;All files (*)",
-            )
-            self.line_csv_picker.setToolTip(
-                "Strict GHOST ordered-segment line-placement CSV. This is the "
-                "same file used by local scripts and the HPC workflow."
-            )
-            line_layout.addWidget(QLabel("CSV of every line on this vehicle:"))
-            line_layout.addWidget(self.line_csv_picker)
-            self.line_csv_summary = QLabel("No line CSV selected.", line_page)
-            self.line_csv_summary.setObjectName("featureCsvSummary")
-            self.line_csv_summary.setWordWrap(True)
-            line_layout.addWidget(self.line_csv_summary)
-            self.line_help_label = QLabel(
-                "This is the same strict GHOST CSV used locally and on HPC. The "
-                "header is followed directly by data rows—no units row or comments. "
-                "Rows for each line_id stay together, segment_index starts at 1, "
-                "segments meet head-to-tail, and endpoint normals point outward.",
-                line_page,
-            )
-            self.line_help_label.setWordWrap(True)
-            self.line_help_label.setVisible(False)
-            line_layout.addWidget(self.line_help_label)
-            line_format_row = QHBoxLayout()
-            self.line_edit_button = QPushButton("Edit all…", line_page)
-            self.line_edit_button.clicked.connect(lambda: self._edit_placements("line"))
-            line_format_row.addWidget(self.line_edit_button)
-            self.line_format_button = QPushButton(
-                "CSV guide", line_page
-            )
-            self.line_format_button.setCheckable(True)
-            line_format_row.addWidget(self.line_format_button)
-            self.line_schema_label = QLabel(
-                "Exact header (column order is fixed):\n"
-                + ",".join(LINE_PLACEMENT_COLUMNS)
-                + "\nExample row:\n"
-                + LINE_PLACEMENT_EXAMPLE,
-                line_page,
-            )
-            self.line_schema_label.setWordWrap(True)
-            self.line_schema_label.setTextInteractionFlags(
-                Qt.TextInteractionFlag.TextSelectableByMouse
-            )
-            self.line_schema_label.setObjectName("featureCsvSchema")
-            self.line_template_button = QPushButton(
-                "Save template…", line_page
-            )
-            self.line_template_button.setToolTip(
-                "Write the exact required line header to a new .csv file."
-            )
-            line_format_row.addWidget(self.line_template_button)
-            self.line_clear_button = QPushButton("Remove all lines", line_page)
-            self.line_clear_button.setToolTip(
-                "Remove the line CSV and its response mappings from this build."
-            )
-            line_format_row.addWidget(self.line_clear_button)
-            line_format_row.addStretch(1)
-            line_layout.addLayout(line_format_row)
-            self.line_schema_label.setVisible(False)
-            line_layout.addWidget(self.line_schema_label)
-            line_response_help = QLabel(
-                "Response contract: each dataset_id maps to a coherent OPN − FRD "
-                "delta (installed/featured minus clean skin) containing TE and TM.",
-                line_page,
-            )
-            line_response_help.setWordWrap(True)
-            line_response_help.setObjectName("featureContract")
-            line_layout.addWidget(line_response_help)
-            line_response_help.setVisible(True)
-            self.line_mapping = _DatasetMappingEditor(
-                "Choose a line CSV; one response row will appear per dataset_id.",
-                line_page,
-                kind="line",
-            )
-            line_layout.addWidget(QLabel("Responses of every line feature:"))
-            line_layout.addWidget(self.line_mapping)
+            # Each line part has its response on its own page; this holds them all.
+            self.line_mapping = _DatasetMappingEditor("", pages["line"].parentWidget(), kind="line")
+            self.line_mapping.hide()
             scan_row = QHBoxLayout()
             self.scan_button = QPushButton("Read the CSVs again", feature_group)
             self.scan_button.setToolTip(
@@ -1657,11 +1584,12 @@ if GUI_AVAILABLE:
 
             self.preview_help_label = QLabel(
                 "The view shows where each part is, in the colors of the parts list. "
-                "Its badge says whether the placements have been checked against the "
-                "body: distance to the skin, outward normals and matching responses. "
+                "Its badge says whether the points and lines are on the surface, and after "
+                "a check or a build that all placements were checked: distance to the skin, "
+                "outward normals and matching responses. "
                 "With Display → Show orientation frames, magenta arrows are normals and "
                 "lavender arrows are the points' roll references; along a line, cyan +t "
-                "follows increasing segment_index and blue +b is the across-line axis "
+                "follows the points of the CSV and blue +b is the across-line axis "
                 "(+t × +n).",
                 review_content,
             )
@@ -1678,9 +1606,12 @@ if GUI_AVAILABLE:
             self.study_fields = {}
             study_group = QWidget(review_content)
             study_form = QFormLayout(study_group)
-            self.study_note = QLabel(study_group)
-            self.study_note.setWordWrap(True)
-            study_form.addRow(self.study_note)
+            study_note = QLabel(
+                "Blank uses everything in the body file. To use less, enter some of its "
+                "stored values as a list (1, 2, 3) or as start:stop:step. Nothing is "
+                "interpolated.", study_group)
+            study_note.setWordWrap(True)
+            study_form.addRow(study_note)
             for key, label in (("study_frequencies_ghz", "Frequencies (GHz):"), ("study_azimuths_deg", "Azimuths (deg):"), ("study_elevations_deg", "Elevations (deg):")):
                 control = QLineEdit(study_group)
                 control.editingFinished.connect(self._study_changed)
@@ -1914,15 +1845,13 @@ if GUI_AVAILABLE:
             self.surface_picker.editing_finished.connect(self._surface_path_changed)
             self.output_picker.editing_finished.connect(self._output_path_changed)
             self.point_csv_picker.editing_finished.connect(
-                lambda: self._placement_csv_changed("point")
-            )
-            self.line_csv_picker.editing_finished.connect(
-                lambda: self._placement_csv_changed("line")
+                lambda: self._placement_csv_changed("point", self.point_csv_picker.path())
             )
             self.coordinate_units.currentIndexChanged.connect(
                 self._mark_preview_stale
             )
             self.surface_units.currentIndexChanged.connect(self._mark_preview_stale)
+            self.coordinate_units.currentIndexChanged.connect(self._lay_lines_again)
             self.coordinate_units.currentIndexChanged.connect(self._schedule_geometry_preview)
             self.surface_units.currentIndexChanged.connect(self._schedule_geometry_preview)
             self.check_surface_binding_button.clicked.connect(
@@ -1962,23 +1891,12 @@ if GUI_AVAILABLE:
             self.line_mapping.catalog_notice.connect(
                 self._loaded_dataset_notice
             )
-            self.point_format_button.toggled.connect(
-                lambda checked: self._toggle_schema_help("point", checked)
-            )
-            self.line_format_button.toggled.connect(
-                lambda checked: self._toggle_schema_help("line", checked)
-            )
+            self.point_format_button.toggled.connect(self._toggle_schema_help)
             self.point_template_button.clicked.connect(
-                lambda _checked=False: self._save_template("point")
-            )
-            self.line_template_button.clicked.connect(
-                lambda _checked=False: self._save_template("line")
+                lambda _checked=False: self._save_template()
             )
             self.point_clear_button.clicked.connect(
                 lambda _checked=False: self._clear_placement_csv("point")
-            )
-            self.line_clear_button.clicked.connect(
-                lambda _checked=False: self._clear_placement_csv("line")
             )
             self.scan_button.clicked.connect(self.refresh_dataset_ids)
             self.input_preview_button.clicked.connect(self.preview_inputs)
@@ -2183,9 +2101,18 @@ if GUI_AVAILABLE:
             if not self._confirm_dirty_recipe("load another recipe"):
                 return
             try:
-                self.load_recipe_path(path)
+                self._say_what_is_left_out(self.load_recipe_path(path))
             except Exception as exc:
                 self._show_error(str(exc))
+
+        def _say_what_is_left_out(self, loaded: LoadedFeatureAssemblyRecipe) -> None:
+            """A vehicle saved with a wing part opens without it."""
+
+            if loaded.wings_left_out:
+                QMessageBox.information(
+                    self, "Wing left out",
+                    f"This vehicle was saved with a wing part ({', '.join(loaded.wings_left_out)}), "
+                    "which is left out now. A wing belongs in the body's mesh.")
 
         def _confirm_dirty_recipe(self, action: str) -> bool:
             """Offer Save/Discard/Cancel before losing edited recipe state."""
@@ -2243,9 +2170,10 @@ if GUI_AVAILABLE:
                 str(self._draft_path.parent), "Assembly draft (*.assembly.json)")
             if path and self._confirm_dirty_recipe("resume a draft"):
                 try:
-                    self.load_recipe_path(path)
+                    loaded = self.load_recipe_path(path)
                     self._draft_path, self._recipe_path = Path(path), None
                     self._update_recipe_status()
+                    self._say_what_is_left_out(loaded)
                 except Exception as exc:
                     self._show_error(str(exc))
 
@@ -2295,9 +2223,8 @@ if GUI_AVAILABLE:
                 self.surface_picker.set_path(values.surface_mesh)
                 self.output_picker.set_path(values.output_grim)
                 self.point_csv_picker.set_path(values.point_locations_csv)
-                self.line_csv_picker.set_path(values.line_locations_csv)
                 # Units that were not chosen are asked for only where they count.
-                placed = values.point_locations_csv or values.line_locations_csv or values.wings
+                placed = values.point_locations_csv or values.line_locations_csv
                 coordinate_index = self.coordinate_units.findData(
                     values.coordinate_units or ("" if placed else "inches")
                 )
@@ -2405,6 +2332,8 @@ if GUI_AVAILABLE:
             self.base_picker.set_loaded_dataset_catalog(catalog)
             for controls in self.vehicle_feature_controls.values():
                 controls["response"].set_loaded_dataset_catalog(catalog)
+            for picker in (*self.ring_page.pickers.values(), self.piece_page.picker):
+                picker.set_loaded_dataset_catalog(catalog)
             self.point_mapping.set_loaded_dataset_catalog(catalog)
             self.line_mapping.set_loaded_dataset_catalog(catalog)
 
@@ -2424,26 +2353,13 @@ if GUI_AVAILABLE:
         def set_point_csv(self, path: str, *, discover: bool = True) -> None:
             self.point_csv_picker.set_path(path)
             if discover:
-                self._placement_csv_changed("point")
+                self._placement_csv_changed("point", self.point_csv_picker.path())
             else:
                 if self.model.feature_selection_source_changed("point", path):
                     self.model.clear_feature_selection("point")
                 self.model.values.point_locations_csv = _clean_path(path)
                 self.model.invalidate_dataset_requirements("point")
                 self.point_mapping.set_dataset_ids(())
-                self._refresh_spatial_feature_tree()
-                self._mark_preview_stale()
-
-        def set_line_csv(self, path: str, *, discover: bool = True) -> None:
-            self.line_csv_picker.set_path(path)
-            if discover:
-                self._placement_csv_changed("line")
-            else:
-                if self.model.feature_selection_source_changed("line", path):
-                    self.model.clear_feature_selection("line")
-                self.model.values.line_locations_csv = _clean_path(path)
-                self.model.invalidate_dataset_requirements("line")
-                self.line_mapping.set_dataset_ids(())
                 self._refresh_spatial_feature_tree()
                 self._mark_preview_stale()
 
@@ -2692,16 +2608,15 @@ if GUI_AVAILABLE:
 
         def _describe_missing_preview(
             self, body_has_shape, mesh_ready, mesh_units_ready, has_body,
-            has_placements, placement_units_ready, wing_count=0,
+            has_placements, placement_units_ready,
         ) -> str:
             """Say why chosen inputs cannot be drawn yet."""
 
             waiting = []
-            if (has_placements or wing_count) and not placement_units_ready:
+            if has_placements and not placement_units_ready:
                 counts = [
                     f"{count} {word}{'' if count == 1 else 's'}"
                     for count, word in (
-                        (wing_count, "wing"),
                         (self.model.point_placement_count, "point"),
                         (self.model.line_path_count, "line"),
                     ) if count
@@ -2764,12 +2679,11 @@ if GUI_AVAILABLE:
 
             point_selected = bool(values.point_locations_csv)
             line_selected = bool(values.line_locations_csv)
-            wings = self.model.active_wings()
-            wing_problems = self._wing_problems()
-            wings_alone = self.model.is_wings_alone()
-            missing_axes = self.model.missing_grid_axes() if wings_alone else ()
+            rings, ring_problems = self.model.active_rings(), self._ring_problems()
+            pieces, piece_problems = self.model.active_pieces(), self._piece_problems()
+            placement_problems = self._placement_problems()
             placement_units_ready = bool(
-                not (point_selected or line_selected or wings)
+                not (point_selected or line_selected)
                 or values.coordinate_units in UNIT_SCALE_M
             )
             try:
@@ -2784,7 +2698,6 @@ if GUI_AVAILABLE:
                 line_current = False
 
             point_ids = len(self.model.point_dataset_ids)
-            line_ids = len(self.model.line_dataset_ids)
             point_count = self.model.point_placement_count
             line_count = self.model.line_path_count
             segment_count = self.model.line_segment_count
@@ -2880,29 +2793,7 @@ if GUI_AVAILABLE:
                 )
                 point_text = f"Point CSV ready — {count_label}; {mapping_label}."
 
-            if not line_selected:
-                line_text = "No line CSV selected."
-            elif not line_current:
-                line_text = "Line CSV needs refresh."
-            else:
-                count_label = (
-                    f"{line_count} path(s), {segment_count} segment(s)"
-                    if line_count or segment_count
-                    else f"{line_ids} response type(s)"
-                )
-                mapping_label = (
-                    f"{len(line_missing)} response(s) missing"
-                    if line_missing
-                    else (
-                        f"{len(line_unusable)} response file(s) not found"
-                        if line_unusable
-                        else "response files ready"
-                    )
-                )
-                line_text = f"Line CSV ready — {count_label}; {mapping_label}."
-
             self.point_csv_summary.setText(point_text)
-            self.line_csv_summary.setText(line_text)
             selected_parts = []
             if point_selected:
                 selected_parts.append(
@@ -2978,18 +2869,6 @@ if GUI_AVAILABLE:
                 if values.base_grim else
                 "The clean body's response, from any solver. Without one, solve its "
                 "mesh in the PO Solver tab."
-                + (
-                    " For wings on their own, leave this out and enter the frequencies "
-                    "and angles under Checks and options." if wings_alone else ""
-                )
-            )
-            self.study_note.setText(
-                "There is no body file, so enter every frequency and angle here, as a "
-                "list (1, 2, 3) or as start:stop:step."
-                if wings_alone else
-                "Blank uses everything in the body file. To use less, enter some of its "
-                "stored values as a list (1, 2, 3) or as start:stop:step. Nothing is "
-                "interpolated."
             )
             has_placements = point_selected or line_selected
             has_enabled_features = bool(
@@ -3108,9 +2987,11 @@ if GUI_AVAILABLE:
             full_ready = all(
                 (
                     service_ready,
-                    body_ready or (wings_alone and not missing_axes),
+                    body_ready,
                     not channel_problem,
-                    not wing_problems,
+                    not ring_problems,
+                    not piece_problems,
+                    not placement_problems,
                     scans_current,
                     response_files_ready,
                     output_ready,
@@ -3145,8 +3026,7 @@ if GUI_AVAILABLE:
                         "Body",
                         (
                             ("GHOST feature backend", service_ready, True),
-                            ("Clean-body response", body_ready and not channel_problem, not wings_alone),
-                            ("Frequencies and angles", not missing_axes, wings_alone),
+                            ("Clean-body response", body_ready and not channel_problem, True),
                             ("Nose azimuth valid", nose_ready, True),
                             (
                                 "Surface mesh",
@@ -3168,11 +3048,13 @@ if GUI_AVAILABLE:
                     (
                         "Parts",
                         (
-                            ("Wings complete", not wing_problems, bool(wings)),
+                            ("Gaps around the body complete", not ring_problems, bool(rings)),
+                            ("3-D parts complete", not piece_problems, bool(pieces)),
                             ("Placement CSV selected", has_placements, has_placements),
-                            ("Placement coordinate units", placement_units_ready, bool(has_placements or wings)),
+                            ("Placement coordinate units", placement_units_ready, has_placements),
                             ("Placement CSV read", scans_current, has_placements),
-                            ("Body-only baseline when no features enabled", True, not (has_enabled_features or wings)),
+                            ("Body-only baseline when no features enabled", True,
+                             not (has_enabled_features or rings or pieces)),
                             ("Every dataset_id mapped", mappings_complete, True),
                             ("Mapped response files available", response_files_ready, True),
                         ),
@@ -3201,12 +3083,7 @@ if GUI_AVAILABLE:
             issues = self._open_issues(
                 (service_ready, "GHOST feature backend",
                  "the GHOST backend is unavailable; repair the GRIM installation"),
-                (has_body or wings_alone, "Clean-body response", "choose the body's response file, or solve its mesh in the PO Solver tab"),
-                (len(missing_axes) < 3, "Clean-body response",
-                 "choose the body's response file, or enter frequencies and angles for wings "
-                 "on their own"),
-                (not missing_axes or len(missing_axes) == 3, "Frequencies and angles",
-                 "enter the " + " and ".join(missing_axes)),
+                (has_body, "Clean-body response", "choose the body's response file, or solve its mesh in the PO Solver tab"),
                 (body_ready or not has_body, "Clean-body response", base_preflight.summary),
                 (not channel_problem, "Clean-body response", channel_problem),
                 (nose_ready, "Nose azimuth valid",
@@ -3217,7 +3094,9 @@ if GUI_AVAILABLE:
                  "choose the units of the surface mesh"),
                 (placement_units_ready, "Placement coordinate units",
                  "choose the vehicle's units, above the parts list"),
-                *((False, f"Wing: {name}", text) for (_kind, name), text in wing_problems),
+                *((False, f"Gap: {name}", text) for (_kind, name), text in ring_problems),
+                *((False, f"Part: {name}", text) for (_kind, name), text in piece_problems),
+                *((False, f"{kind.capitalize()}: {name}", text) for (kind, name), text in placement_problems),
                 (scans_current, "Placement CSV read",
                  "read the placement CSV again, and correct any error it reports"),
                 (mappings_complete, "Every dataset_id mapped",
@@ -3241,7 +3120,7 @@ if GUI_AVAILABLE:
                          "Surface mesh units", "Reviewed solve ↔ mesh binding"}
             self._part_problems = {
                 **{("body", ""): text.rstrip(".") for row, text in reversed(issues) if row in body_rows},
-                **dict(wing_problems),
+                **dict(ring_problems), **dict(piece_problems), **dict(placement_problems),
                 **{(kind, ""): "read the CSV again, and correct any error it reports"
                    for kind, unread in (("point", point_selected and not point_current),
                                         ("line", line_selected and not line_current)) if unread},
@@ -3261,7 +3140,7 @@ if GUI_AVAILABLE:
             elif not validation_current:
                 self._next_requirement = ""
                 next_step = "Ready to build." + (
-                    "" if has_enabled_features or wings
+                    "" if has_enabled_features or rings or pieces
                     else " This saves the body alone; add other parts first if you want them."
                 )
             elif self._validation_warning_count and not self.validation_warning_ack.isChecked():
@@ -3298,7 +3177,7 @@ if GUI_AVAILABLE:
                         surface_file_ready,
                         point_selected and existing_file(values.point_locations_csv),
                         line_selected and existing_file(values.line_locations_csv),
-                        len(wings) > len(wing_problems),
+                        len(rings) > len(ring_problems),
                     )
                 )
             )
@@ -3310,13 +3189,12 @@ if GUI_AVAILABLE:
             )
             self.preview_hint.emit(self._describe_missing_preview(
                 body_ready and base_preflight.embedded_bor, surface_file_ready,
-                surface_units_ready, has_body, has_placements, placement_units_ready, len(wings)))
+                surface_units_ready, has_body, has_placements, placement_units_ready))
             self.preview_button.setEnabled(not busy and full_ready)
             self.build_button.setEnabled(
                 not busy and full_ready and (not validation_current or warnings_reviewed)
             )
             self.point_clear_button.setEnabled(not busy and point_selected)
-            self.line_clear_button.setEnabled(not busy and line_selected)
             self._sync_editor_context_lock()
             if input_error:
                 self.preview_button.setEnabled(False)
@@ -3489,18 +3367,14 @@ if GUI_AVAILABLE:
             if had_current_review:
                 self.preview_stale.emit("The inputs changed since this was drawn.")
 
-        def _placement_csv_changed(self, kind: str) -> None:
-            selected_path = (
-                self.point_csv_picker.path()
-                if kind == "point"
-                else self.line_csv_picker.path()
-            )
+        def _placement_csv_changed(self, kind: str, selected_path: str) -> None:
             if self.model.feature_selection_source_changed(kind, selected_path):
                 self.model.clear_feature_selection(kind)
             if kind == "point":
                 self.model.values.point_locations_csv = selected_path
             else:
                 self.model.values.line_locations_csv = selected_path
+                self.model.values.line_sources.clear()
 
             if self.model.requirements_look_current(kind):
                 self._update_workflow_readiness()
@@ -3509,14 +3383,13 @@ if GUI_AVAILABLE:
             self._mark_preview_stale()
             self.model.invalidate_dataset_requirements(kind)
             if selected_path and not self._loading_recipe:
-                self._match_kinds.add(kind)
+                self._match_points = True
             if kind == "point":
                 self.point_mapping.set_dataset_ids(())
             else:
                 self.line_mapping.set_dataset_ids(())
             self._refresh_spatial_feature_tree()
-            picker = self.point_csv_picker if kind == "point" else self.line_csv_picker
-            if picker.path():
+            if selected_path:
                 self.refresh_dataset_ids()
             else:
                 self.status_changed.emit(
@@ -3525,56 +3398,52 @@ if GUI_AVAILABLE:
                 self._update_workflow_readiness()
 
         def _match_responses_by_name(self, beside: str = "") -> list[str]:
-            """Fill blank responses from files named exactly like the feature.
+            """Fill blank responses of points from files named exactly like them.
 
             Looks beside the CSV that was just chosen or added and among the loaded
             datasets. Two different files with the name leave it blank, and a
             response that is already set is never replaced.
             """
 
-            kinds, self._match_kinds = self._match_kinds, set()
+            wanted, self._match_points = self._match_points, False
+            missing = self.point_mapping.missing_ids() if wanted else ()
+            if not missing or not self.point_csv_picker.path():
+                return []
+            candidates = [
+                Path(entry.usable_path) for entry in self._loaded_dataset_catalog
+                if entry.usable_path
+            ]
+            folder = _resolved_user_path(
+                beside or self.point_csv_picker.path(), base_dir=self.model.values.base_dir
+            ).parent
+            try:
+                candidates.extend(
+                    Path(entry.path) for entry in os.scandir(folder)
+                    if entry.name.casefold().endswith(".grim")
+                )
+            except OSError:
+                pass
+            taken = {
+                _path_key(_resolved_user_path(path, base_dir=self.model.values.base_dir))
+                for path in (self.base_picker.path(), self.output_picker.path()) if path
+            }
+            by_name: dict[str, dict[str, Path]] = {}
+            for path in candidates:
+                if _path_key(path) not in taken:
+                    by_name.setdefault(path.stem.casefold(), {})[_path_key(path)] = path
             filled = []
-            for kind in sorted(kinds, reverse=True):
-                editor = self.point_mapping if kind == "point" else self.line_mapping
-                missing = editor.missing_ids()
-                picker = self.point_csv_picker if kind == "point" else self.line_csv_picker
-                if not missing or not picker.path():
-                    continue
-                candidates = [
-                    Path(entry.usable_path) for entry in self._loaded_dataset_catalog
-                    if entry.usable_path
-                ]
-                folder = _resolved_user_path(
-                    beside or picker.path(), base_dir=self.model.values.base_dir
-                ).parent
-                try:
-                    candidates.extend(
-                        Path(entry.path) for entry in os.scandir(folder)
-                        if entry.name.casefold().endswith(".grim")
-                    )
-                except OSError:
-                    pass
-                taken = {
-                    _path_key(_resolved_user_path(path, base_dir=self.model.values.base_dir))
-                    for path in (self.base_picker.path(), self.output_picker.path()) if path
-                }
-                by_name: dict[str, dict[str, Path]] = {}
-                for path in candidates:
-                    if _path_key(path) not in taken:
-                        by_name.setdefault(path.stem.casefold(), {})[_path_key(path)] = path
-                for dataset_id in missing:
-                    matches = list(by_name.get(dataset_id.casefold(), {}).values())
-                    if len(matches) == 1:
-                        editor.set_path(dataset_id, str(matches[0]))
-                        self._name_matched[(kind, dataset_id)] = str(matches[0])
-                        filled.append(matches[0].name)
+            for dataset_id in missing:
+                matches = list(by_name.get(dataset_id.casefold(), {}).values())
+                if len(matches) == 1:
+                    self.point_mapping.set_path(dataset_id, str(matches[0]))
+                    filled.append(matches[0].name)
             return filled
 
         def _clear_placement_csv(self, kind: str) -> None:
-            picker = self.point_csv_picker if kind == "point" else self.line_csv_picker
-            picker.set_path("")
+            if kind == "point":
+                self.point_csv_picker.set_path("")
             self.model.clear_feature_selection(kind)
-            self._placement_csv_changed(kind)
+            self._placement_csv_changed(kind, "")
 
         def _pull_response_settings(self, values) -> None:
             """Settings of names that are missing for now stay: a CSV that is chosen again empties the table first."""
@@ -3591,18 +3460,10 @@ if GUI_AVAILABLE:
             self._refresh_spatial_feature_tree()
             self._mark_checks_stale()
 
-        def _toggle_schema_help(self, kind: str, checked: bool) -> None:
-            if kind == "point":
-                button = self.point_format_button
-                label = self.point_schema_label
-                help_label = self.point_help_label
-            else:
-                button = self.line_format_button
-                label = self.line_schema_label
-                help_label = self.line_help_label
-            label.setVisible(bool(checked))
-            help_label.setVisible(bool(checked))
-            button.setText("Hide guide" if checked else "CSV guide")
+        def _toggle_schema_help(self, checked: bool) -> None:
+            self.point_schema_label.setVisible(bool(checked))
+            self.point_help_label.setVisible(bool(checked))
+            self.point_format_button.setText("Hide guide" if checked else "CSV guide")
 
         def _remember_surface_dimensions(self, preview: Any) -> None:
             """Cache physical mesh spans only for the exact previewed selection."""
@@ -3673,33 +3534,28 @@ if GUI_AVAILABLE:
                 "Shown once the mesh has been read."
             )
 
-        def _save_template(self, kind: str) -> None:
-            default_name = (
-                "point_features_template.csv"
-                if kind == "point"
-                else "line_features_template.csv"
-            )
+        def _save_template(self) -> None:
             path, _ = QFileDialog.getSaveFileName(
                 self,
-                f"Save blank {kind} placement CSV template",
-                default_name,
+                "Save blank point placement CSV template",
+                "point_features_template.csv",
                 "CSV placement file (*.csv);;All files (*)",
             )
             if not path:
                 return
             try:
-                saved = write_placement_csv_template(kind, path)
+                saved = write_point_csv_template(path)
             except Exception as exc:
                 self._show_error(str(exc))
                 return
             self.status_changed.emit(
-                f"Saved a blank {kind} CSV: {saved}. Add a row per placement, then choose it here."
+                f"Saved a blank point CSV: {saved}. Add a row per placement, then choose it here."
             )
 
-        def _edit_placements(self, kind: str) -> None:
+        def _edit_points(self) -> None:
             """Open a modeless editor so existing 3-D selection stays usable."""
             try:
-                existing = self._placement_editors.get(kind)
+                existing = self._placement_editors.get("point")
                 if existing is not None:
                     existing.show()
                     existing.raise_()
@@ -3731,26 +3587,25 @@ if GUI_AVAILABLE:
                     surface = None if triangles is None else TriangleSurface(triangles, flip_normals=flip)
                     return surface, preview.body_profile_rho_z_m, scale
                 def validate_csv(path):
-                    adapter.discover(**{f"{kind}_locations_csv": path})
-                editor = PlacementEditor(kind,
-                    columns=POINT_PLACEMENT_COLUMNS if kind == "point" else LINE_PLACEMENT_COLUMNS,
-                    units=values.coordinate_units,
-                    path=values.point_locations_csv if kind == "point" else values.line_locations_csv,
+                    adapter.discover(point_locations_csv=path)
+                editor = PlacementEditor(
+                    columns=POINT_PLACEMENT_COLUMNS, units=values.coordinate_units,
+                    path=values.point_locations_csv,
                     base_dir=values.base_dir, surface_loader=surface_loader,
                     validator=validate_csv, context_validator=validate_context, parent=self)
                 if editor.path is None or editor.path.resolve().parent == self._draft_path.parent.resolve():
                     self._draft_path.parent.mkdir(parents=True, exist_ok=True)
-                    editor.save_path = editor.path or self._draft_path.with_name(self._draft_path.stem + f"_{kind}.csv")
+                    editor.save_path = editor.path or self._draft_path.with_name(self._draft_path.stem + "_point.csv")
                     editor.dialog_buttons.button(QDialogButtonBox.Save).setText("Apply placements")
                 editor.instance_selected.connect(self.feature_instance_selected.emit)
-                editor.saved.connect(self.set_point_csv if kind == "point" else self.set_line_csv)
+                editor.saved.connect(self.set_point_csv)
                 def finished(_result):
-                    self._placement_editors.pop(kind, None)
+                    self._placement_editors.pop("point", None)
                     self._sync_editor_context_lock()
                     self._update_workflow_readiness()
                 editor.finished.connect(finished)
                 editor.finished.connect(editor.deleteLater)
-                self._placement_editors[kind] = editor
+                self._placement_editors["point"] = editor
                 self._sync_editor_context_lock()
                 editor.show()
             except Exception as exc:
@@ -3822,7 +3677,6 @@ if GUI_AVAILABLE:
             except ValueError as exc:
                 raise ValueError("Shadow bias must be a number in inches or blank.") from exc
             values.point_locations_csv = self.point_csv_picker.path()
-            values.line_locations_csv = self.line_csv_picker.path()
             values.point_datasets = self.point_mapping.mapping()
             values.line_datasets = self.line_mapping.mapping()
             self._pull_response_settings(values)
@@ -4200,7 +4054,7 @@ if GUI_AVAILABLE:
                         self.model.values.surface_mesh,
                         self.model.values.point_locations_csv,
                         self.model.values.line_locations_csv,
-                        self.model.active_wings(),
+                        self.model.active_rings(),
                     )
                 ):
                     raise ValueError("Add a part first.")
@@ -4209,7 +4063,7 @@ if GUI_AVAILABLE:
                 return
             self._start_operation(
                 "input_preview",
-                lambda: _drawn_ahead(self.model.prepare_input_preview(adapter)),
+                lambda: self._with_offsets(_drawn_ahead(self.model.prepare_input_preview(adapter))),
             )
 
         @Slot()
@@ -4569,7 +4423,7 @@ if GUI_AVAILABLE:
             elif kind == "discover":
                 current_paths = (
                     self.point_csv_picker.path(),
-                    self.line_csv_picker.path(),
+                    self.model.values.line_locations_csv,
                 )
                 if current_paths != self._discovery_paths:
                     self.model.invalidate_dataset_requirements()
@@ -4625,6 +4479,7 @@ if GUI_AVAILABLE:
                     self.model.update_dataset_requirements(requirements)
                     self._apply_requirements_to_tables()
                 self._preview_is_current = True
+                self._offsets = getattr(result, "offsets", None) or {}
                 self._clear_validation_qa("Not checked yet.")
                 if not self._keep_status:
                     self.status_changed.emit("")
@@ -4687,11 +4542,11 @@ if GUI_AVAILABLE:
             elif self._active_kind == "discover":
                 self._csv_errors.append(str(text))
                 changed = False
-                for kind, picker in (
-                    ("point", self.point_csv_picker),
-                    ("line", self.line_csv_picker),
+                for kind, chosen in (
+                    ("point", self.point_csv_picker.path()),
+                    ("line", self.model.values.line_locations_csv),
                 ):
-                    if picker.path() and not self.model.requirements_look_current(kind):
+                    if chosen and not self.model.requirements_look_current(kind):
                         self.model.invalidate_dataset_requirements(kind)
                         changed = True
                 if changed:
@@ -4755,8 +4610,6 @@ __all__ = [
     "FEATURE_RECIPE_SCHEMA",
     "FEATURE_RECIPE_SUFFIX",
     "FEATURE_RECIPE_VERSION",
-    "LINE_PLACEMENT_COLUMNS",
-    "LINE_PLACEMENT_EXAMPLE",
     "POINT_PLACEMENT_COLUMNS",
     "POINT_PLACEMENT_EXAMPLE",
     "UNIT_CHOICES",
@@ -4778,10 +4631,9 @@ __all__ = [
     "estimate_validated_assembly_plan_workload",
     "feature_assembly_recipe_payload",
     "format_assembly_work_estimate",
-    "placement_csv_template_text",
     "preflight_base_grim",
     "read_feature_assembly_recipe",
     "surface_mesh_triangle_hint",
     "write_feature_assembly_recipe",
-    "write_placement_csv_template",
+    "write_point_csv_template",
 ]
