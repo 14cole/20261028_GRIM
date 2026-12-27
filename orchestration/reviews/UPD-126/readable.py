@@ -254,7 +254,10 @@ def inner(folder):
                 pick()
                 for listing in (w.list_pol, w.list_elev, w.list_az, w.list_freq):
                     listing.selectAll()
-                settle(.1)
+                for button in page.findChildren(QtWidgets.QToolButton):
+                    if button.text() == 'Dataset Operations' and button.isVisible() and not button.isChecked():
+                        button.click()
+                settle(.2)
             look(w, f'the {where} tab', whole=where == 'PPT')
             for box in page.findChildren(QtWidgets.QComboBox):
                 popup(box, where)
@@ -262,7 +265,7 @@ def inner(folder):
                 try:
                     said = button.text().replace('&', '').strip()
                     first = (said.lower().split() or [''])[0].strip('.…')
-                    if not button.isEnabled() or not button.isVisibleTo(page) or first in NEVER or button.isCheckable() and first not in ('dataset', 'plot') or not (said or isinstance(button, QtWidgets.QToolButton)):
+                    if not button.isEnabled() or not button.isVisibleTo(page) or first in NEVER or button.isCheckable() and first != 'plot' or not (said or isinstance(button, QtWidgets.QToolButton)):
                         continue
                     button.click()
                     pressed += 1
