@@ -8,19 +8,19 @@ from unittest import mock
 import numpy as np
 from scipy.spatial.transform import Rotation
 
-from ghost_backend.assembly import (
-    coated_skin, estimate_advice, fields, mesh_estimate, workflow,
-)
+from GRIM_Backend.assembly.calculation import workflow
+from GRIM_Backend.geometry.frames import CAD2AXIS, to_axis_frame
+from GRIM_Backend.geometry.surface import read_surface_mesh
+from GRIM_Backend.po.calculation import coated_skin, estimate_advice, mesh_estimate
+from GRIM_Backend.po.calculation.mesh_estimate import MeshBody, MeshShape, estimate_body_from_mesh
+from GRIM_Backend.po.calculation.ray_view import RayView
+from GRIM_Backend.tests import test_assembly_features as shared
+from GRIM_Backend.tests.test_assembly_features import amplitude, box, load, write_stl
+from GRIM_Backend.tests.test_assembly_surface_files import CORNERS, QUADS, TOP, write_exodus
+from ghost_backend.assembly import fields
 from ghost_backend.assembly.line_expansion import C0
-from ghost_backend.assembly.mesh_estimate import MeshBody, MeshShape, estimate_body_from_mesh
-from ghost_backend.assembly.ray_view import RayView
 from ghost_backend.bor.dispatch import solve_monostatic_rcs_bor
-from ghost_backend.geometry.frames import CAD2AXIS, to_axis_frame
-from ghost_backend.geometry.surface import read_surface_mesh
 from ghost_backend.runs.inputs import load_geometry_snapshot
-from tests import test_assembly_features as shared
-from tests.test_assembly_features import amplitude, box, load, write_stl
-from tests.test_assembly_surface_files import CORNERS, QUADS, TOP, write_exodus
 
 
 def slab(x0, x1, chord, thick, sweep=0.0):

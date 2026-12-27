@@ -274,7 +274,8 @@ less than 0.3% of what the radar lights.
 
 ## Accuracy
 
-Against exact solutions of bare metal bodies the average level differs by:
+[How the PO solver calculates](PO_SOLVER_METHOD.md) has the formulas and the comparisons behind these
+numbers. Against exact solutions of bare metal bodies the average level differs by:
 
 | Look | Average difference |
 | --- | --- |

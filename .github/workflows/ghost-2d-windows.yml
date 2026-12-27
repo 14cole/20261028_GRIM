@@ -4,11 +4,19 @@ on:
     branches: [main, ghost-2d/accuracy-and-efficiency]
     paths:
       - 'tools/GHOST/**'
+      - 'GRIM_Backend/assembly/calculation/**'
+      - 'GRIM_Backend/po/calculation/**'
+      - 'GRIM_Backend/geometry/**'
+      - 'GRIM_Backend/tests/test_assembly_*.py'
       - '.github/workflows/ghost-2d-windows.yml'
   pull_request:
     branches: [main, 'ghost-2d/**']
     paths:
       - 'tools/GHOST/**'
+      - 'GRIM_Backend/assembly/calculation/**'
+      - 'GRIM_Backend/po/calculation/**'
+      - 'GRIM_Backend/geometry/**'
+      - 'GRIM_Backend/tests/test_assembly_*.py'
       - '.github/workflows/ghost-2d-windows.yml'
 permissions:
   contents: read
@@ -33,7 +41,9 @@ jobs:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
-          sparse-checkout: tools/GHOST
+          sparse-checkout: |
+            GRIM_Backend
+            tools/GHOST
       - uses: actions/setup-python@v5
         with:
           python-version: '3.13'
@@ -57,6 +67,13 @@ jobs:
           '@ | python -
       - name: Run regression tests
         run: python -m unittest discover -s tests -v
+      - name: Run the tests of the PO Solver and Assembly calculations
+        if: success() || failure()
+        working-directory: ${{ github.workspace }}
+        run: >-
+          python -m unittest -v
+          GRIM_Backend.tests.test_assembly_features GRIM_Backend.tests.test_assembly_mesh
+          GRIM_Backend.tests.test_assembly_round_body GRIM_Backend.tests.test_assembly_surface_files
       - name: Audit the 1.35 GHz cambered airfoil against dense LU
         if: success() || failure()
         run: python scripts/benchmark_twod_asymmetric.py foil2 audit

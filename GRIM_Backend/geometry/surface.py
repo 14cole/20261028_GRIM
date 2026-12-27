@@ -206,7 +206,7 @@ def read_surface_blocks(path):
 def _read_blocks(path):
     suffix = Path(path).suffix.lower()
     if suffix in _EXODUS_SUFFIXES:
-        from ghost_backend.geometry.exodus import read_exodus
+        from GRIM_Backend.geometry.exodus import read_exodus
         return read_exodus(path)
     facets = suffix in (".facet", ".fac")
     if facets and _is_facet_with_materials(path):
@@ -286,7 +286,7 @@ class TriangleSurface:
     @staticmethod
     def _turned_outward(triangles, flip):
         """Which triangles to turn for normals that point outward."""
-        from ghost_backend.geometry.orientation import (
+        from GRIM_Backend.geometry.orientation import (
             outside, same_corners, shared_faces, welded,
         )
 
@@ -318,7 +318,7 @@ class TriangleSurface:
     def topology_report(self):
         """Lazily reconstruct edge topology for placement/shadow QA."""
         if self._topology_report is None:
-            from ghost_backend.geometry.quality import audit_triangle_topology
+            from GRIM_Backend.geometry.quality import audit_triangle_topology
             drawn = self._drawn
             if len(drawn) > len(self.triangles):
                 # Two corners in one place leave a line, which joins nothing.

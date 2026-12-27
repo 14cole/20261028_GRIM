@@ -3,7 +3,7 @@
 
 Edit only the USER SETTINGS block, then run:
 
-    python place_features.py
+    python GRIM_Backend/assembly/calculation/place_features.py
 
 Metadata is advisory by default. Imported complex fields need no solver
 certificate or feature-library manifest. The optional ``production`` and
@@ -13,14 +13,15 @@ placing features. Point and
 line datasets use the single canonical OPN-FRD (featured-clean) differential
 response.
 
-The executable settings wrapper delegates to :mod:`feature_workflow`, which
+The executable settings wrapper delegates to :mod:`workflow`, which
 is the Qt-free API for programmatic and GUI callers.
 """
 
 if not __package__:
     import sys
     from pathlib import Path
-    sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
+    sys.path.insert(0, str(Path(__file__).resolve().parents[3]))
+    import GRIM_Backend.assembly.calculation                # makes GHOST importable
 from pathlib import Path
 
 # =============================================================================
@@ -41,8 +42,8 @@ ACKNOWLEDGED_PLAN_SHA256 = None
 # monostatic platform field in the GHOST global-origin radar VV/HH/VH
 # convention. The default profile assumes the selected body frame; an explicitly
 # power-only file is always refused.
-BASE_MONOSTATIC_GRIM = "ghost_backend/results/rcs_runs_bor/run_x/results/body.grim"
-OUTPUT_MONOSTATIC_GRIM = "ghost_backend/results/rcs_runs_bor/run_x/results/body_with_features.grim"
+BASE_MONOSTATIC_GRIM = "tools/GHOST/ghost_backend/results/rcs_runs_bor/run_x/results/body.grim"
+OUTPUT_MONOSTATIC_GRIM = "tools/GHOST/ghost_backend/results/rcs_runs_bor/run_x/results/body_with_features.grim"
 COORDINATE_UNITS = "inches"
 HOST_MATERIAL = ""               # match the library's host.material declaration
 HOST_STACK_ID = ""               # required when the library declares stack_id
@@ -123,7 +124,7 @@ NORMAL_TOL_DEG = 15.0
 
 # =============================================================================
 
-from ghost_backend.assembly.workflow import (
+from GRIM_Backend.assembly.calculation.workflow import (
     LINE_CSV_COLUMNS,
     LINE_PLACEMENT_SCHEMA,
     POINT_CSV_COLUMNS,
@@ -136,7 +137,7 @@ from ghost_backend.assembly.workflow import (
 )
 
 
-PROJECT_ROOT = Path(__file__).resolve().parents[2]
+PROJECT_ROOT = Path(__file__).resolve().parents[3]
 
 
 def _path(value):
@@ -223,7 +224,7 @@ def main():
             print(f"{title} ({len(messages)}):")
             for index, message in enumerate(messages, start=1):
                 print(f"  {index}. {message}")
-    from ghost_backend.assembly.workload import warnings_require_workload_acknowledgment
+    from GRIM_Backend.assembly.calculation.workload import warnings_require_workload_acknowledgment
     review_required = bool(plan.validation_warnings) and (
         require_manifests or require_body_certification
         or warnings_require_workload_acknowledgment(plan.validation_warnings)

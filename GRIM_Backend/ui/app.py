@@ -46,7 +46,7 @@ from PySide6.QtWidgets import (
 )
 
 from GRIM_Backend.integrations.freddy import FreddyIntegrationWidget
-from GRIM_Backend.integrations.ghost import GhostIntegrationWidget, load_ghost_module
+from GRIM_Backend.integrations.ghost import GhostIntegrationWidget, require_ghost
 from GRIM_Backend.po.tab import PO_TAB_TITLE, PoSolverTab
 from GRIM_Backend.datasets.grid import RcsGrid
 from GRIM_Backend.ui.analysis_controls import PlotAnalysisControls, PlotSliderBar
@@ -2061,10 +2061,10 @@ class GrimCutWindow(PlotWorkspaceMixin, DatasetOpsMixin, PlotOpsMixin, QMainWind
             panel.build_failed.connect(self.status.showMessage)
             panel.status_changed.connect(self.status.showMessage)
             try:
-                feature_service = load_ghost_module(
-                    "feature_workflow", self.ghost_integration.backend_path
-                )
-                panel.set_service(feature_service)
+                require_ghost(self.ghost_integration.backend_path)
+                from GRIM_Backend.assembly.calculation import workflow
+
+                panel.set_service(workflow)
             except Exception as exc:
                 workspace.lbl_status.setText(
                     "Feature assembly backend is unavailable: " + str(exc)

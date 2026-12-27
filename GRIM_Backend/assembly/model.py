@@ -1,12 +1,12 @@
 """Qt-free Assembly form state, preflight, and backend adaptation.
 
-The physics and placement validation deliberately do not live here.
-``FeatureWorkflowAdapter`` accepts the authoritative GHOST
-``feature_workflow`` module (or a compatible injected service), while
+The physics and placement validation deliberately do not live here, but in
+``GRIM_Backend.assembly.calculation``. ``FeatureWorkflowAdapter`` accepts its
+``workflow`` module (or a compatible injected service), while
 ``FeatureAssemblyFormModel`` keeps request construction testable without Qt or
 GHOST on the import path.  The fixed CSV headers are mirrored here only so the
 GUI can explain the contract and write blank templates before a backend is
-connected; GHOST remains the authoritative parser.
+connected; ``workflow`` remains the authoritative parser.
 
 Preview visibility is intentionally absent from the request model.  Hiding a
 point or line group in the Assembly 3-D view must never remove that response
@@ -47,7 +47,7 @@ from GRIM_Backend.assembly.recipe import (
 )
 
 
-# What ``ghost_backend.geometry.surface`` reads as the body's surface.
+# What ``GRIM_Backend.geometry.surface`` reads as the body's surface.
 SURFACE_MESH_SUFFIXES = (".stl", ".facet", ".fac", ".exo", ".e", ".g", ".gen")
 SURFACE_MESH_FILTER = (
     f"Surface mesh ({' '.join('*' + suffix for suffix in SURFACE_MESH_SUFFIXES)});;All files (*)")
@@ -92,8 +92,8 @@ DEFAULT_SKIN_TOL_MM = 1.0
 DEFAULT_SKIN_PHASE_TOL_DEG = 15.0
 DEFAULT_NORMAL_TOL_DEG = 15.0
 
-# Conservative operator-review thresholds mirrored from GHOST's Qt-free
-# ``assembly_workload`` contract. They are operation counts, not elapsed-time
+# Conservative operator-review thresholds mirrored from the Qt-free contract
+# in ``calculation/workload.py``. They are operation counts, not elapsed-time
 # claims. The bundled backend records the same counts in the sealed plan and
 # turns a threshold crossing into an acknowledged validation warning.
 ASSEMBLY_REVIEW_RADAR_GRID_CELLS = 10_000_000
@@ -389,8 +389,8 @@ class _FeatureWorkflowModule(Protocol):
 class FeatureWorkflowAdapter:
     """Neutral adapter around the authoritative feature-workflow API.
 
-    Pass ``FeatureWorkflowAdapter.from_module(feature_workflow)`` to the panel.
-    Keeping the core callables explicit avoids importing GHOST from GRIM and
+    Pass ``FeatureWorkflowAdapter.from_module(workflow)`` to the panel.
+    Keeping the core callables explicit avoids importing GHOST here and
     makes dependency injection straightforward in tests and packaged builds.
     The binding callables are optional for older/limited services; Production
     external-body readiness reports their absence instead of guessing.
@@ -431,7 +431,7 @@ class FeatureWorkflowAdapter:
             backend_columns = getattr(module, name, None)
             if backend_columns is not None and tuple(backend_columns) != expected:
                 raise RuntimeError(
-                    f"GHOST {name} no longer matches the placement format "
+                    f"{name} no longer matches the placement format "
                     "shown by GRIM. Update the GUI template before assembly."
                 )
         return cls(
@@ -558,7 +558,7 @@ MESH_ESTIMATE_KEY = "component_provenance_json"
 
 
 def mesh_estimate_record(value):
-    """What ``ghost_backend.assembly.mesh_estimate`` stored with a body that it estimated."""
+    """What ``GRIM_Backend.po.calculation.mesh_estimate`` stored with a body that it estimated."""
 
     try:
         record = json.loads(str(value))
@@ -610,9 +610,8 @@ def _response_summary_cached(path, size, modified):
     parts = []
     estimate = mesh_estimate_record(fields.get(MESH_ESTIMATE_KEY))
     if estimate is not None:
-        from GRIM_Backend.integrations.ghost import load_ghost_module
-        counted = load_ghost_module("ghost_backend.assembly.mesh_estimate").what_is_counted(estimate)
-        parts.append(f"{_ESTIMATED} {estimate.get('mesh', '')}: {counted}. "
+        from GRIM_Backend.po.calculation.mesh_estimate import what_is_counted
+        parts.append(f"{_ESTIMATED} {estimate.get('mesh', '')}: {what_is_counted(estimate)}. "
                      "An estimate, not a full-wave result.")
     for key, label, unit in (("frequencies", "Frequency", " GHz"), ("azimuths", "Azimuth", "°"), ("elevations", "Elevation", "°")):
         values = np.asarray(fields.get(key, []), float).ravel()

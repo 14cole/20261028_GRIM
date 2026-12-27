@@ -5,7 +5,7 @@ without it. A record is a plain JSON-ready mapping, so recipes store it as it is
 
     name, enabled, response
 
-The physics lives in ``ghost_backend.assembly.pieces``.
+The physics lives in ``GRIM_Backend.assembly.calculation.pieces``.
 """
 from __future__ import annotations
 
@@ -16,9 +16,9 @@ import zipfile
 
 
 def _backend():
-    from GRIM_Backend.integrations.ghost import load_ghost_module
+    from GRIM_Backend.assembly.calculation import pieces
 
-    return load_ghost_module("ghost_backend.assembly.pieces")
+    return pieces
 
 
 def normalize_pieces(pieces: Any) -> list[dict[str, Any]]:

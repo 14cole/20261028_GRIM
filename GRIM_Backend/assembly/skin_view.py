@@ -10,8 +10,6 @@ from threading import Lock
 
 import numpy as np
 
-from GRIM_Backend.integrations.ghost import load_ghost_module
-
 SHOWN = 28_000          # triangles of a mesh in the 3-D view at most; it takes 30,000
 _PARTS_ACROSS = 16      # into which the body is split there at least
 _KEPT = 32              # meshes whose drawing is kept
@@ -42,7 +40,8 @@ def for_the_view(triangles, part, parts, most=SHOWN):
     """At most ``most`` of these triangles without gaps between them, for each of the ``parts``
     that ``part`` numbers: with their outside out, and whether each belongs to a closed piece.
     """
-    skin = load_ghost_module("ghost_backend.geometry.orientation")
+    from GRIM_Backend.geometry import orientation as skin
+
     extent = np.ptp(triangles.reshape(-1, 3), axis=0).max()
     corner = skin.welded(triangles, extent)
     kept = (corner != corner[:, [1, 2, 0]]).all(axis=1) & skin.drawn_once(corner)
@@ -86,6 +85,8 @@ def _with_fewer_corners(triangles, corner, label, most):
 
     The two sides of a thin part stay apart, or it would lose one of them.
     """
+    from GRIM_Backend.geometry.orientation import drawn_once
+
     spread = 0.5 * np.cross(triangles[:, 1] - triangles[:, 0], triangles[:, 2] - triangles[:, 0])
     points = np.empty((corner.max() + 1, 3))
     points[corner] = triangles
@@ -107,7 +108,7 @@ def _with_fewer_corners(triangles, corner, label, most):
     middle /= np.bincount(group)[:, None]
     corner = group[corner]
     kept = np.flatnonzero((corner != corner[:, [1, 2, 0]]).all(axis=1))
-    kept = kept[load_ghost_module("ghost_backend.geometry.orientation").drawn_once(corner[kept])]
+    kept = kept[drawn_once(corner[kept])]
     triangles, label = middle[corner[kept]], label[kept]
     # One that was turned over by this is drawn from both sides, or it would leave a hole.
     turned = np.einsum("ij,ij->i", spread[kept], np.cross(

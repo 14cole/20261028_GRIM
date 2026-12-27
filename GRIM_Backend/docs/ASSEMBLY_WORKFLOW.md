@@ -288,6 +288,20 @@ holds the other side, nothing is added.
 - If the CSV holds both sides, but a mirror image misses its partner by up to 10 mm, both
   count. The build asks about it. Uncheck **Mirror to the other side** if both sides are there.
 
+### How a mirror image counts
+
+The image of a line runs the other way with mirrored normals, so its 2-D cut is the mirror image
+of the drawn one and the same coefficients apply. The image of a point has a
+mirrored normal and roll reference, so its local y axis is the opposite of the
+mirrored one: its VV and HH at local azimuth a are those of the feature at -a, and
+its cross-pol there has the opposite sign. A test compares the added field with
+the mirrored field of the originals, for a feature without a symmetry plane.
+
+An image is left out where the CSV already has the same feature: a point within
+1/10,000 of the largest coordinate, or a line that runs along it for its whole
+length. Two polygons for the same curve may differ by the height of their
+segments' arcs.
+
 ## Point features
 
 **+ Add part → Points from CSV** reads positions and directions from the vehicle's
@@ -493,3 +507,44 @@ python -m GRIM_Backend.assembly.headless run vehicle.assembly.json
 `x_vehicle.grim` and `x.grim` have the same parts file, `x_parts.grim`. The tab asks before it
 replaces one. A run without the GUI stops when that file holds the parts of the other vehicle:
 give the output another name.
+
+## Scripts and response checks
+
+The Assembly tab and a run without the GUI both call
+`GRIM_Backend/assembly/calculation/workflow.py`. `place_features.py` in the same folder is a thin
+settings-based wrapper for unattended work. Source certificates, solver-version
+tags, and feature/surface manifests are normally advisory. Explicit phase,
+amplitude, time-sign, and polarization conventions must be compatible; missing
+supported declarations are recorded as assumptions. Numerical units, fields,
+axes, and placement geometry are checked. Strict library metadata and certified-body profiles
+are optional. Only an explicitly selected strict profile or a large workload
+review requires a warning acknowledgment. The GUI uses the same placement,
+phase, expansion, and shadowing implementation.
+
+The 2-D `amplitude_version` is advisory during subtraction and line loading.
+Operations record convention assumptions without inferring a field conversion.
+Feature responses need no "delta" tag or declaration: any response with the
+physical 2-D (line) or cavity-frame 3-D (point) convention, compatible units,
+and grids is accepted. A different phase origin or normalization is still
+rejected. Older files tagged `power_domain="delta_amp_sq"` /
+`rcs_domain="delta"` are converted to standard samples when they are read;
+`declared_coherent_delta` arguments are deprecated and ignored, and
+`tag_as_delta` is a deprecated no-op.
+
+Create and check a reviewed feature-response sidecar with these commands, from the folder that
+holds `GRIM_Backend`:
+
+```powershell
+py GRIM_Backend/assembly/calculation/create_feature_manifest.py create --help
+py GRIM_Backend/assembly/calculation/create_feature_manifest.py check --help
+py GRIM_Backend/assembly/calculation/create_feature_manifest.py create-surface-binding --help
+py GRIM_Backend/assembly/calculation/create_feature_manifest.py check-surface-binding --help
+```
+
+For `validated` libraries this is now an evidence-binding and integrity tool:
+it consumes the full-wave validator report, re-hashes all four case artifacts,
+and proves that the assembled prediction used the exact response. Team review
+is still required because software cannot establish external-solver
+independence or mesh convergence. The supplied
+`reconstruction.py` in the same folder compares independent full-wave evidence; use its `--help`
+for the supported input format.

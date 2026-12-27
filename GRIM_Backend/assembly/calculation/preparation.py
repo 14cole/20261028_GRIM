@@ -3,7 +3,7 @@ from ghost_backend.execution.runtime import dataclass
 from pathlib import Path
 from typing import Any
 import numpy as np
-from ghost_backend.geometry.surface import TriangleSurface
+from GRIM_Backend.geometry.surface import TriangleSurface
 
 @dataclass
 class AssemblySources:
@@ -46,7 +46,7 @@ class PreparedPlacements:
 
 
 def capture_assembly_sources(request, *, cancel_check=None, progress_callback=None) -> 'AssemblySources':
-    from ghost_backend.assembly.workflow import (
+    from GRIM_Backend.assembly.calculation.workflow import (
         FeatureAssemblyRequest,
         Optional,
         Path,
@@ -180,7 +180,8 @@ def capture_assembly_sources(request, *, cancel_check=None, progress_callback=No
 def prepare_assembly_placements(request, sources: 'AssemblySources', *, embedded_grid, grid,
                                 profile, pre_validation_warnings, surface_geometry_contract,
                                 cancel_check=None, progress_callback=None) -> 'PreparedPlacements':
-    from ghost_backend.assembly.workflow import (
+    from GRIM_Backend.assembly.calculation.mirrored_placements import flipped_ids, mirrored_ids
+    from GRIM_Backend.assembly.calculation.workflow import (
         CAD2AXIS,
         Optional,
         SURFACE_BINDING_SCHEMA,
@@ -195,7 +196,6 @@ def prepare_assembly_placements(request, sources: 'AssemblySources', *, embedded
         to_axis_frame,
         validate_normal_tolerance,
     )
-    from ghost_backend.assembly.mirrored_placements import flipped_ids, mirrored_ids
     skin_limit, wavelength = compute_skin_limit(grid["frequencies_ghz"], skin_tol_m=request.skin_tol_m, skin_phase_tol_deg=request.skin_phase_tol_deg)
     normal_tolerance = validate_normal_tolerance(request.normal_tol_deg)
     auto_shadow_report = None

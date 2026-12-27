@@ -6,16 +6,17 @@ from unittest import mock
 import numpy as np
 from scipy.spatial.transform import Rotation
 
-from ghost_backend.assembly import fields, mesh_estimate, round_body
+from GRIM_Backend.geometry.frames import CAD2AXIS
+from GRIM_Backend.po.calculation import mesh_estimate, round_body
+from GRIM_Backend.po.calculation.mesh_estimate import MeshBody, MeshShape, estimate_body_from_mesh
+from GRIM_Backend.po.calculation.round_body import RoundBody, find_round_body, solved_fields
+from GRIM_Backend.tests import test_assembly_features as shared
+from GRIM_Backend.tests.test_assembly_features import amplitude, box, load, write_stl
+from GRIM_Backend.tests.test_assembly_mesh import round_mesh, toward
+from GRIM_Backend.tests.test_assembly_surface_files import write_exodus
+from ghost_backend.assembly import fields
 from ghost_backend.assembly.line_expansion import C0
-from ghost_backend.assembly.mesh_estimate import MeshBody, MeshShape, estimate_body_from_mesh
-from ghost_backend.assembly.round_body import RoundBody, find_round_body, solved_fields
 from ghost_backend.bor.dispatch import solve_monostatic_rcs_bor
-from ghost_backend.geometry.frames import CAD2AXIS
-from tests import test_assembly_features as shared
-from tests.test_assembly_features import amplitude, box, load, write_stl
-from tests.test_assembly_mesh import round_mesh, toward
-from tests.test_assembly_surface_files import write_exodus
 
 # A nose, a tube and a flat base, (radius, height) from the top down, in meters.
 NOSE = [(0.05 * np.sin(turn), 0.15 + 0.15 * np.cos(turn)) for turn in np.linspace(0.0, np.pi / 2.0, 13)]

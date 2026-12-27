@@ -4,7 +4,7 @@
 The comparison is deliberately performed on the complex far-field amplitude,
 not on dBsm alone. Edit REFERENCE_PAIRS and the release gates, then run:
 
-    python ghost_backend/validation/reconstruction.py
+    python GRIM_Backend/assembly/calculation/reconstruction.py
 
 No fitted phase, amplitude, or coordinate correction is applied. A best-fit
 global phase is reported only as a diagnostic because applying it would hide a
@@ -14,7 +14,8 @@ phase-origin or time-sign error in the external reference.
 if not __package__:
     import sys
     from pathlib import Path
-    sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
+    sys.path.insert(0, str(Path(__file__).resolve().parents[3]))
+    import GRIM_Backend.assembly.calculation                # makes GHOST importable
 import argparse
 import hashlib
 import json
