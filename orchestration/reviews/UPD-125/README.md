@@ -43,6 +43,7 @@ The size of a move is right after a crop, an offset, a join, a second move and a
 ## Tests
 
 - Linux: 92 of 92 files, 1,040 tests, 11 of them new. All 2,312 recorded results are the same as in `main`.
+- Random use on Linux: 4,518 actions without an error.
 - Windows: running.
 
 [on_windows.py](on_windows.py) runs the scripts above, on Linux too: 60 right, 0 wrong. [groove_files.py](groove_files.py) makes the 2-D solutions that the other scripts read.

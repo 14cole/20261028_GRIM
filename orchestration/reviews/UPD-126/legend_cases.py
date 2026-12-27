@@ -85,7 +85,7 @@ def entries(ax=None):
     return [] if legend is None or not legend.get_visible() else [text.get_text() for text in legend.get_texts()]
 
 
-def look(name, picture=False, short=False):
+def look(name, picture=False, short=False, runs=None):
     """Does the legend cover anything, is all of it to be seen, and do its entries differ from each other?"""
     window.plot_canvas.draw()
     figure, renderer = window.plot_figure, window.plot_canvas.get_renderer()
@@ -102,6 +102,8 @@ def look(name, picture=False, short=False):
         if min(cover.x0, cover.y0) < -1 or cover.x1 > canvas.x1 + 1 or cover.y1 > canvas.y1 + 1:
             wrong.append(f'reaches out of the canvas ({cover.x0:.0f} to {cover.x1:.0f} of {canvas.width:.0f}, {cover.y0:.0f} to {cover.y1:.0f} of {canvas.height:.0f})')
         said = entries(ax)
+        if runs is not None and len(said) != runs:
+            wrong.append(f'{len(said)} entries, not {runs}')
         twice = sorted({text for text in said if said.count(text) > 1})
         if twice:
             wrong.append(f'{len([text for text in said if text in twice])} entries can\'t be told apart: {twice[0]!r}')
@@ -124,13 +126,20 @@ def names():
         'only a number': [f'run{n}' for n in range(1, 8)],
         'made by GRIM': ['latch', 'latch [PC (0.3, -0.2, 0.1) in]', 'latch [PC (0.3, -0.2, 0.2) in]', 'latch [PC (0.3, -0.2, 0.3) in]', 'latch [PC (0.3, -0.2, 0.4) in]'],
         'one long word': ['rocketwithfourlargefinsandaninletontop' + end for end in ('A', 'B', 'C', 'D', 'E')],
+        'eight runs, one letter': [f'sounding rocket with four fins, door {letter}, smoothed and calibrated with the 12 in sphere' for letter in 'ABCDEFGH'],
+        'one letter, two bodies': [f'{body} with latch {letter}, smoothed and calibrated with the 12 in sphere' for body in ('sounding rocket', 'plate') for letter in 'ABC'],
+        'different at the start': [f'{door} of the sounding rocket with four fins, smoothed and calibrated' for door in ('open door', 'shut door', 'no door', 'open latch', 'shut latch')],
+        'different at the start and the end': [f'{door} of the sounding rocket with four fins, calibrated {day}' for door in ('open door', 'shut door') for day in ('Monday', 'Tuesday', 'Friday')],
+        'one digit in a long number': [f'rocket_1234567890123456789{n}234567890123456789_VV' for n in range(5)],
+        'dollar signs': [f'gap of $0.{n}$ in, budget of 5$, run {n}' for n in range(1, 6)],
+        'an underscore first': [f'_rocket_{n}' for n in range(1, 6)],
         'one name begins the other': ['rocket with four large fins and an inlet', 'rocket with four large fins and an inlet, door open', 'rocket with four large fins and an inlet, door open, latches off'],
     }
     for title, each in sets.items():
         fresh(files(each), view=VIEWS[3])
-        look(f'{title}, repeated runs', picture=True)
+        look(f'{title}, repeated runs', picture=True, runs=len(each) + 1)       # and the mean
         show(VIEWS[0])
-        look(f'{title}, overlay')
+        look(f'{title}, overlay', runs=2)
 
 
 def held():
