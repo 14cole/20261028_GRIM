@@ -1,9 +1,9 @@
 # Warnings and errors that are hard to read on Windows Classic
 
 - **Version:** `main` 0a22ef08, checked on 2026-12-27.
-- **Approved by the owner:** point 1, the PO Solver tab. The others have the same fault and were found while checking.
+- **Points 1 to 3 are corrected** in `main` 3cb0dc15 ([UPD-139](../UPD-139/README.md)). **Point 4** is corrected in UPD-140, which is being reviewed.
 
-These texts have fixed colors that were chosen for the dark themes. Windows Classic has light backgrounds, #d4d0c8 and white. The numbers are the contrast between a text and what is behind it: 1 can't be seen, and 4.5 is the least for normal letters in the usual accessibility rules.
+These texts had fixed colors that were chosen for the dark themes. Windows Classic has light backgrounds, #d4d0c8 and white. The numbers are the contrast between a text and what is behind it: 1 can't be seen, and 4.5 is the least for normal letters in the usual accessibility rules.
 
 | | Color | Windows Classic | Dark themes |
 | --- | --- | --- | --- |
@@ -18,11 +18,11 @@ These texts have fixed colors that were chosen for the dark themes. Windows Clas
 
 ## A correction for point 1
 
-[proposed.diff](proposed.diff) is a trial for the PO Solver tab, and its 52 tests pass with it. On Windows Classic, warnings get #92400e (contrast 4.6), as in the Assembly tab, and errors get #991b1b (5.4), as in Assembly's 3-D view. The dark themes keep their colors. The texts also change when the theme changes while they are shown.
+[proposed.diff](proposed.diff) was a trial for the PO Solver tab, and its 52 tests passed with it. UPD-139 has taken its colors. On Windows Classic, warnings get #92400e (contrast 4.6), as in the Assembly tab, and errors get #991b1b (5.4), as in Assembly's 3-D view. The dark themes keep their colors. The texts also change when the theme changes while they are shown.
 
 ## Colors that can be read for point 4
 
-Worked out from the themes' backgrounds, not tried in the window yet:
+Worked out from the themes' backgrounds. UPD-140 has taken them:
 
 | | Windows Classic | Dark themes |
 | --- | --- | --- |
