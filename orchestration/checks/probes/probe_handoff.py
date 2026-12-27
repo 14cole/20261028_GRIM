@@ -16,7 +16,11 @@ p = Probe('handoff', paths=('tools/GHOST', 'tools/FREDDY'))
 
 from matplotlib.image import imread
 from GRIM_Backend.datasets.grid import RcsGrid
-from ghost_backend.assembly import fields, workflow
+from ghost_backend.assembly import fields
+try:
+    from GRIM_Backend.assembly.calculation import workflow
+except ImportError:                     # a version from before UPD-122
+    from ghost_backend.assembly import workflow
 from ghost_backend.execution.options import execution_scope, validate_options
 from ghost_backend.io.grim import export_result_to_grim
 from ghost_backend.runs.inputs import load_geometry_snapshot

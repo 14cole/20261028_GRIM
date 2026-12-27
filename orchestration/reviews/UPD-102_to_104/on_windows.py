@@ -15,7 +15,7 @@ if os.name == 'nt':
     done = subprocess.run(['powershell', '-NoProfile', '-Command', 'Set-DisplayResolution -Width 1920 -Height 1080 -Force'], capture_output=True, text=True)
     print('screen:', ctypes.windll.user32.GetSystemMetrics(0), 'x', ctypes.windll.user32.GetSystemMetrics(1), done.stderr.strip()[:200], flush=True)
 env = dict(os.environ, PYTHONIOENCODING='utf-8', PYTHONDONTWRITEBYTECODE='1', OPENBLAS_NUM_THREADS='1', QT_QPA_PLATFORM='windows' if os.name == 'nt' else 'offscreen', TREE=str(tree), AT_MOST='170',
-           PYTHONPATH=os.pathsep.join(map(str, (tree, tree / 'tools/GHOST', HERE.parent / 'UPD-024_to_028', HERE.parent / 'UPD-013_014', HERE.parent.parent / 'checks'))))
+           PYTHONPATH=os.pathsep.join(map(str, (tree, tree / 'tools/GHOST', HERE.parent / 'UPD-024_to_028', HERE.parent / 'UPD-013_014', HERE.parent.parent / 'checks', HERE.parent.parent / 'checks' / 'moved'))))
 noise = 'propagateSizeHints', 'findfont', 'plugin does not support', 'QFont::fromString', 'setPointSize'
 cross = HERE.parent.parent / 'cross_review' / 'scripts'
 for script, *more in ((HERE / 'po_more.py', 'paths'), (HERE / 'po_more.py', 'relative'), (HERE / 'po_more.py', 'again'), (HERE / 'parts_owner.py',), (HERE / 'handover.py',), (HERE / 'exodus_random.py', '200', '3'),

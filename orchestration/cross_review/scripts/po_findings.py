@@ -174,8 +174,8 @@ class F(t.PoSolver):
 
 
 def load_module():
-    from GRIM_Backend.integrations.ghost import load_ghost_module
-    return load_ghost_module('ghost_backend.assembly.mesh_estimate')
+    import importlib
+    return importlib.import_module('ghost_backend.assembly.mesh_estimate')
 
 
 for n in sys.argv[1:]:

@@ -15,7 +15,7 @@ if os.name == 'nt':
     done = subprocess.run(['powershell', '-NoProfile', '-Command', 'Set-DisplayResolution -Width 1920 -Height 1080 -Force'], capture_output=True, text=True)
     print('screen:', ctypes.windll.user32.GetSystemMetrics(0), 'x', ctypes.windll.user32.GetSystemMetrics(1), done.stderr.strip()[:200], flush=True)
 env = dict(os.environ, PYTHONIOENCODING='utf-8', PYTHONDONTWRITEBYTECODE='1', OPENBLAS_NUM_THREADS='1', QT_QPA_PLATFORM='windows' if os.name == 'nt' else 'offscreen', TREE=str(tree), AT_MOST='280',
-           PYTHONPATH=os.pathsep.join(map(str, (tree, tree / 'tools/GHOST', HERE.parent / 'UPD-024_to_028'))))
+           PYTHONPATH=os.pathsep.join(map(str, (tree, tree / 'tools/GHOST', HERE.parent / 'UPD-024_to_028', HERE.parent.parent / 'checks' / 'moved'))))
 noise = 'propagateSizeHints', 'findfont', 'plugin does not support', 'QFont::fromString', 'setPointSize'
 for script, *more in (('drop.py', 'files'), ('drop.py', 'boxes'), ('drop.py', 'busy'), ('interference.py',), ('wing_sides.py',), ('turning.py', '1', '60'), ('answers.py', 'drops'), ('answers.py', 'angles')):
     for scale in ('1',) if script in ('wing_sides.py', 'turning.py', 'answers.py') else ('1', '1.25', '1.5'):

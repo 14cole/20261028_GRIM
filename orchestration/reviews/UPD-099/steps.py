@@ -16,10 +16,10 @@ from rocket import rocket
 from window import work
 from tests.test_assembly_mesh import write_stl
 from GRIM_Backend.datasets.grid import RcsGrid
-from GRIM_Backend.integrations.ghost import load_ghost_module
+import importlib
 
 mesh = np.concatenate(list(rocket(1.).values())); mesh *= 119 * .0254 / np.ptp(mesh[..., 1]); write_stl(work / 'rocket.stl', mesh); began = time.monotonic()
-load_ghost_module('ghost_backend.assembly.mesh_estimate').estimate_body_from_mesh(work / 'rocket.stl', units='meters', output_grim=str(work / 'fine.grim'), frequencies_ghz=[3.], azimuths_deg=np.arange(3600) / 10, elevations_deg=[0.], bounces=int(sys.argv[1]) if len(sys.argv) > 1 else None)
+importlib.import_module('ghost_backend.assembly.mesh_estimate').estimate_body_from_mesh(work / 'rocket.stl', units='meters', output_grim=str(work / 'fine.grim'), frequencies_ghz=[3.], azimuths_deg=np.arange(3600) / 10, elevations_deg=[0.], bounces=int(sys.argv[1]) if len(sys.argv) > 1 else None)
 grid = RcsGrid.load(str(work / 'fine.grim')); width = 8.6 / (119 * .0254 * 3)
 print(f'{len(mesh):,} triangles, {time.monotonic() - began:.0f} s; peaks {width:.2f} degrees wide by the rule of the guide')
 for name in ('VV', 'HH'):

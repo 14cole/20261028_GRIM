@@ -124,13 +124,19 @@ for path in FILES.values():
     write(path, tidy_blocks(text), crlf)
 
 ABOUT = {
-    'GRIM_Backend/geometry': 'Surface meshes for the PO Solver and Assembly: reading and checking them, and their axes.',
-    'GRIM_Backend/po/calculation': "The PO Solver's calculations.",
-    'GRIM_Backend/assembly/calculation': "Assembly's calculations: placing parts on a body, and the build.",
+    'GRIM_Backend/geometry':
+        "Surface meshes for the PO Solver and Assembly: their files, quality, which side is out, and axes.",
+    'GRIM_Backend/po/calculation':
+        "What the PO Solver tab calculates: a body's response from its surface mesh.",
+    'GRIM_Backend/assembly/calculation':
+        'What the Assembly tab calculates: placing parts on a body, checking them, and building the vehicle.',
 }
 for package, words in ABOUT.items():
-    write(f'{package}/__init__.py', f'"""{words} They use GHOST."""\n'
-          'from GRIM_Backend.integrations.ghost import require_ghost\n\nrequire_ghost()\n')
+    write(f'{package}/__init__.py', f'''"""{words}"""
+from GRIM_Backend.integrations.ghost import require_ghost
+
+require_ghost()     # the modules here import from ghost_backend
+''')
 
 exec(compile((Path(__file__).resolve().parent / 'move_edits.py').read_text(encoding='utf-8'), 'move_edits.py', 'exec'))
 git('add', '-A', '-f', 'GRIM_Backend/tests')

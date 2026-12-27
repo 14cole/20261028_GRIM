@@ -26,7 +26,7 @@ from PySide6.QtWidgets import QApplication, QColorDialog, QMessageBox
 from hand import browse, coat, coat_part, looks, open_results, pause, read, set_box
 from window import app, open_window, settle, work
 from GRIM_Backend.datasets.grid import RcsGrid
-from GRIM_Backend.integrations.ghost import load_ghost_module
+import importlib
 from GRIM_Backend.po.entries import COLORS, METAL_COLOR
 from GRIM_Backend.ui.palette import APPLICATION_PALETTES
 from tests.test_assembly_features import box, write_stl
@@ -205,7 +205,7 @@ if 'lot' in parts:
     say(not wrong, 'lot: colors, squares, view and eyes as a person expects')
 
 if 'solve' in parts:
-    solver = load_ghost_module('ghost_backend.assembly.mesh_estimate').estimate_body_from_mesh
+    solver = importlib.import_module('ghost_backend.assembly.mesh_estimate').estimate_body_from_mesh
     page = start(True); browse(page, work / 'six.exo'); page.units.setCurrentIndex(page.units.findData('meters')); looks(page, '3', '0:350:10', '0, 20'); read(page)
     coat(page, rams[0], 1); coat(page, rams[4], 3)
     for key in ('nose', 'hull', 'fin'):

@@ -16,7 +16,11 @@ from scipy.special import hankel2, jv
 p = Probe('assembly', paths=('tools/GHOST',))
 
 from GRIM_Backend.datasets.grid import RcsGrid
-from ghost_backend.assembly import fields, workflow
+from ghost_backend.assembly import fields
+try:
+    from GRIM_Backend.assembly.calculation import workflow
+except ImportError:                     # a version from before UPD-122
+    from ghost_backend.assembly import workflow
 try:
     from ghost_backend.assembly.expand_wing_sections import expand_wing_sections
 except ImportError:

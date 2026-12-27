@@ -24,7 +24,7 @@ from PySide6.QtWidgets import QApplication, QLineEdit, QMessageBox
 from probe_kit import leave
 from window import app, open_window, settle
 from tests import test_assembly_features as shared
-from GRIM_Backend.integrations.ghost import load_ghost_module
+import importlib
 
 import new_lines                                                # how lines are added, before and since UPD-119
 from new_lines import asked as lines_asked
@@ -115,7 +115,7 @@ def choose(picker, name):
 
 WHOLE = 'body.grim', 'box.stl', 'points.csv', *LINES, 'vent.grim', 'seam.grim'
 if part == 'drops':
-    estimate = load_ghost_module('ghost_backend.assembly.mesh_estimate'); shared.write_stl(D / 'other.stl', shared.box((.3, .8, .3)))
+    estimate = importlib.import_module('ghost_backend.assembly.mesh_estimate'); shared.write_stl(D / 'other.stl', shared.box((.3, .8, .3)))
     def solve(mesh, out, units='meters'): estimate.estimate_body_from_mesh(str(D / mesh), units=units, frequencies_ghz=(3.,), azimuths_deg=np.arange(0., 360., 30.), elevations_deg=(0.,), output_grim=str(D / out))
     solve('box.stl', 'box_po.grim'); solve('other.stl', 'other_po.grim')
     # 1. Points, lines and responses for a vehicle that has points and lines; each question stays open for two seconds. Since UPD-119 only the points are asked about: a line is one more part.

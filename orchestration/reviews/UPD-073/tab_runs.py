@@ -42,12 +42,12 @@ def cut_of(plot):
 
 from window import app, open_window, settle, work
 from GRIM_Backend.datasets.grid import RcsGrid
-from GRIM_Backend.integrations.ghost import load_ghost_module
+import importlib
 from tests.test_assembly_features import box, write_stl
 from tests.test_assembly_surface_files import CORNERS, QUADS, write_exodus
 
 parts = sys.argv[1].split(',') if len(sys.argv) > 1 else ['entered', 'changed', 'stopped', 'again', 'names', 'plotted', 'shown', 'assembly', 'closed', 'kept', 'blocks', 'dropped', 'once', 'moment']
-solver, wrong = load_ghost_module('ghost_backend.assembly.mesh_estimate').estimate_body_from_mesh, 0
+solver, wrong = importlib.import_module('ghost_backend.assembly.mesh_estimate').estimate_body_from_mesh, 0
 HEAD = 'frequency_hz,resistance_ohm,reactance_ohm\n'
 answers, said = [], []
 for kind in ('question', 'warning', 'information', 'critical'):

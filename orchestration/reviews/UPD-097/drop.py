@@ -25,7 +25,7 @@ from window import app, open_window, settle, work
 from rocket import fin, turned_body, outward
 from tests import test_assembly_features as shared
 from tests.test_assembly_mesh import write_stl
-from GRIM_Backend.integrations.ghost import load_ghost_module
+import importlib
 
 import new_lines                                                # how lines are added, before and since UPD-119
 from new_lines import asked as lines_asked
@@ -67,7 +67,7 @@ v = Vehicle(); v.setUp(); D = v.dir
 profile = [(0., 1.5), (.05, 1.3), (.09, 1.1), (.1, .95), (.1, 0.), (.1, -1.25), (0., -1.25)]
 mesh = np.concatenate([outward(turned_body(profile, 24))] + [outward(fin(-.9, .3, .15, .2, .1, .012, .09, 3, 3))])
 write_stl(D / 'rocket.stl', mesh); write_stl(D / 'other.stl', 1.1 * mesh)
-estimate = load_ghost_module('ghost_backend.assembly.mesh_estimate')
+estimate = importlib.import_module('ghost_backend.assembly.mesh_estimate')
 for name, frequencies in (('rocket_po', (3.,)), ('rocket_6ghz', (6.,))):
     estimate.estimate_body_from_mesh(str(D / 'rocket.stl'), units='meters', frequencies_ghz=frequencies, azimuths_deg=np.arange(0., 360., 30.), elevations_deg=(0.,), output_grim=str(D / f'{name}.grim'))
 shared.write_point_response(D / 'vent.grim', shared.handed_point_response(2., 2., .02, shared.GHZ, height=.01, first=0.))

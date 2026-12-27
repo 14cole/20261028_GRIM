@@ -15,12 +15,12 @@ sys.path[1:1] = [str(HERE.parent / 'UPD-024_to_028')]
 import numpy as np
 from PySide6.QtWidgets import QComboBox, QStyle, QStyleOptionComboBox
 from window import app, open_window, settle, work
-from GRIM_Backend.integrations.ghost import load_ghost_module
+import importlib
 from tests.test_assembly_features import box, write_stl
 
 wrong = 0
 write_stl(work / 'box.stl', box((1., 3., .5)))
-solver = load_ghost_module('ghost_backend.assembly.mesh_estimate').estimate_body_from_mesh
+solver = importlib.import_module('ghost_backend.assembly.mesh_estimate').estimate_body_from_mesh
 import inspect
 names = inspect.signature(solver).parameters
 runs = {'short numbers': dict(frequencies_ghz=(.1, .2), azimuths_deg=np.arange(0., 91., 10.), elevations_deg=(0., 5.)),

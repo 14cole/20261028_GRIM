@@ -82,4 +82,5 @@ for n in sys.argv[1:]:
     print(f'--- finding {n}', flush=True)
     try: globals()['f'+n]()
     except Exception: traceback.print_exc()
-sys.stdout.flush(); os._exit(0)
+from probe_kit import leave                                     # os._exit can crash at the very end on Windows
+leave(0)

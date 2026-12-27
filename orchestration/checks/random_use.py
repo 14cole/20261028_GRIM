@@ -13,6 +13,7 @@ background thread collect Python's garbage, that often: what the collector must 
 """
 import collections
 import fnmatch
+import importlib
 import json
 import os
 import random
@@ -94,11 +95,9 @@ def files():
 
 def meshes():
     """Bodies, a part of one, one with blocks, one with holes, and coatings for them."""
-    try:
-        from tests.test_assembly_features import box, write_stl
-        from tests.test_assembly_surface_files import CORNERS, QUADS, write_exodus
-    except ImportError:                     # a version from before the PO solver
-        return []
+    where = 'GRIM_Backend.tests' if (p.tree / 'GRIM_Backend/tests/test_assembly_surface_files.py').is_file() else 'tests'      # before UPD-122
+    shared, exodus = (importlib.import_module(f'{where}.{name}') for name in ('test_assembly_features', 'test_assembly_surface_files'))
+    box, write_stl, CORNERS, QUADS, write_exodus = shared.box, shared.write_stl, exodus.CORNERS, exodus.QUADS, exodus.write_exodus
     body = box((.4, 1., .2))
     for name, t in (('box.stl', body), ('long box.stl', box((.2, 2., .2))), ('front.stl', body[np.isclose(body[..., 1].min(axis=1), .5)]), ('open.stl', body[2:])):
         write_stl(p.work / name, t)
