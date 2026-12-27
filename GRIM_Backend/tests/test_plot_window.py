@@ -2185,9 +2185,9 @@ class PhaseAnalysisOptions(WindowTestCase):
                     # A held curve stays, too, after the slider was at its place.
                     self.assertEqual([step(0), step(2)], [{20, 80}, {20, 60, 80}])
                     if view != "I/Q trajectory":     # Its colors follow the sweep.
-                        held = {curve: color for curve, color in self.colors().items() if curve[0] != 60}
+                        colors = self.colors()
                         self.assertEqual([step(3), step(2)], [{20, 80}, {20, 60, 80}])
-                        self.assertEqual({curve: color for curve, color in self.colors().items() if curve[0] != 60}, held)
+                        self.assertEqual(self.colors(), colors)
                 window.btn_hold.setChecked(False)
 
     def test_the_slider_keeps_a_held_curve_at_its_place(self):
@@ -2227,6 +2227,50 @@ class PhaseAnalysisOptions(WindowTestCase):
                     for row, count in ((1, 2), (0, 1), (2, 2), (0, 1), (3, 2)):
                         now = step(row)
                         self.assertEqual((len(now), now[0]), (count, held[0]))
+
+    def test_the_slider_has_colors_of_its_own(self):
+        """With Hold, they are the same at every step, and no held curve has them."""
+        window, bar = self.window, self.window.plot_slider
+        self.add_rising()
+        self.click("slider")
+
+        def colors(row=None):
+            """Those of the held curves, and those of the slider."""
+            if row is not None:
+                window._on_plot_slider_moved(row)
+            self.assertTrue(self.wait(lambda: not getattr(window, "_ordinary_plot_pending", False)))
+            self.settle()
+            lines = [line for line in window.plot_figure.axes[0].lines if getattr(line, "_grim_dataset_key", None) is not None]
+            return tuple([line.get_color() for line in lines if getattr(line, "_grim_slider_trace", False) == slider]
+                         for slider in (False, True))
+        for background in (False, True):
+            window._plot_async_threshold = 0 if background else 10**9
+            for button, bands in (("azimuth_rect", False), ("azimuth_polar", False), ("frequency", False),
+                                  ("azimuth_rect", True), ("azimuth_polar", True), ("frequency", True)):
+                with self.subTest(button, bands=bands, background=background):
+                    window.btn_hold.setChecked(False)
+                    window._plot_controls_by_tab["plotting"]["pbp"].setChecked(bands)
+                    window.list_az.selectAll()
+                    window.list_freq.selectAll()
+                    if not bands:
+                        single = window.list_az if button == "frequency" else window.list_freq
+                        single.clearSelection()
+                        single.item(0).setSelected(True)
+                    self.choose(elevation=0)
+                    window.list_pol.selectAll()
+                    self.click(button)
+                    bar.combo_axis.setCurrentIndex(bar.combo_axis.findData("elevation"))
+                    first, _none = colors()
+                    self.assertEqual(len(set(first)), 2)
+                    window.btn_hold.setChecked(True)
+                    held, own = colors(1)
+                    self.assertEqual((held, len(set(own)), set(own) & set(held)), (first, 2, set()))
+                    for row in (2, 3, 1, 2, 3, 1):     # The colors of the plots start again after ten curves.
+                        self.assertEqual(colors(row), (held, own))
+                    self.choose(elevation=3)     # Another held curve does not change them.
+                    self.click(button)
+                    held, _own = colors()
+                    self.assertEqual((colors(2)[1], set(own) & set(held)), (own, set()))
 
     def test_the_name_of_a_dataset_does_not_tell_whether_a_plot_is_drawn(self):
         window = self.window

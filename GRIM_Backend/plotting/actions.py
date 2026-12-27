@@ -157,7 +157,7 @@ class _PbpBands:
             name = self._names[identity[0]]
             band_description = description.removeprefix(f"Pol {identity[1]}, ")
             label = f"PBP {name} | Pol {identity[1]}, {band_description}"
-            color = owner.plot_ax._get_lines.get_next_color()
+            color = owner._slider_curve_color(owner.plot_ax) or owner.plot_ax._get_lines.get_next_color()
             key = self._band_key()
             if zero_notice is not None:
                 zero_notice._grim_dataset_key = key
@@ -323,6 +323,7 @@ class PlotOpsMixin(PlotMarkersMixin, PlotSliderMixin, DatasetPlotStyleMixin):
                 slider_before = self._ordinary_plot_slider_before
                 if slider_before is not None:
                     self._tag_plot_slider_artists(slider_before)
+                    self._ordinary_plot_slider_before = None
                 self._restore_plot_markers()
                 fit = getattr(self, "_ordinary_plot_fit", None)
                 if fit:
@@ -888,7 +889,7 @@ class PlotOpsMixin(PlotMarkersMixin, PlotSliderMixin, DatasetPlotStyleMixin):
     ) -> None:
         """Append one PBP fill and its edges as one selectable plot item."""
         if color is None:
-            color = self.plot_ax._get_lines.get_next_color()
+            color = self._slider_curve_color(self.plot_ax) or self.plot_ax._get_lines.get_next_color()
         self._plot_pbp_fill(
             x_values, lower, upper, label, polar, density=density, key=key,
             color=color, heatmap=heatmap,
@@ -1665,6 +1666,8 @@ class PlotOpsMixin(PlotMarkersMixin, PlotSliderMixin, DatasetPlotStyleMixin):
         label = kwargs.get("label")
         if dataset is not None and isinstance(label, str):
             label = kwargs["label"] = plot_common.legend_label(label)
+        if "color" not in kwargs and (color := self._slider_curve_color(ax)) is not None:
+            kwargs["color"] = color
         if (
             self._button_checked(getattr(self, "btn_hold", None))
             and isinstance(label, str)
