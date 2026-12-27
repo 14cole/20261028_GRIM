@@ -5,7 +5,7 @@ import textwrap
 
 from matplotlib.layout_engine import ConstrainedLayoutEngine
 
-from GRIM_Backend.ui.iq_analysis import LEGEND_LINE, legend_head, own_place, shared_and_own
+from GRIM_Backend.ui.iq_analysis import LEGEND_LINE, label_parts, legend_head, own_place, shared_and_own
 
 # Characters, size of the letters, space between entries, and columns, from what is easiest to read to what needs least
 # room. The characters are those of a line, or with Hold those of a name.
@@ -25,6 +25,20 @@ def _sources(axes):
 
 def _subtracted(axes):
     return tuple(dict.fromkeys(filter(None, (_cut(curve)[2] for curve in axes.get_legend_handles_labels()[0]))))
+
+
+def _datasets_and_places(sources, characters):
+    """What the names of the datasets have in common, and the dataset and the place of each cut, where they differ."""
+    names, *columns = zip(*map(label_parts, sources))
+    columns = [column for column in columns if len(set(column)) > 1]
+    places = [" | ".join(texts) for texts in zip(*columns)] if columns else [""] * len(names)
+    datasets = tuple(dict.fromkeys(names))
+    if len(datasets) == 1:
+        return [], [("", place) for place in places]
+    if columns:     # The place is not shortened.
+        characters = max(14, characters - 3 - max(map(len, places)))
+    shared, own = shared_and_own(datasets, characters)
+    return shared, [(own[datasets.index(name)], place) for name, place in zip(names, places)]
 
 
 class PanelLegendsLayout(ConstrainedLayoutEngine):
@@ -90,18 +104,21 @@ class PanelLegendsLayout(ConstrainedLayoutEngine):
         for number, axes in enumerate(panels):
             curves, sources = axes.get_legend_handles_labels()[0], _sources(axes)
             # The title of the plot names a single one, and where it was measured.
-            shared, names = shared_and_own(sources, characters) if len(sources) > 1 else ([], None)
             subtracted = _subtracted(axes)
             also_shared, minus = shared_and_own(subtracted, characters) if len(subtracted) > 1 else ([], None)
+            shared, names = ((_datasets_and_places if minus else shared_and_own)(sources, characters)
+                             if len(sources) > 1 else ([], None))
             shared = [text for text in dict.fromkeys((*shared, *also_shared)) if "…" in text]
             texts = []
             for curve in curves:
                 source, label, other = _cut(curve)
                 if getattr(axes, "_grim_legend_from", 1) > 1:     # One curve for each cut. The axis says what it shows.
                     label = None
-                text = " · ".join(filter(None, (names and names[sources.index(source)], label)))
+                name = names and names[sources.index(source)]
                 if minus:     # The title names a single one.
-                    text = f"{text} minus {minus[subtracted.index(other)]}".strip()
+                    dataset, place = name or ("", "")
+                    name = f"{dataset} minus {minus[subtracted.index(other)]}".strip() + (place and f" | {place}")
+                text = " · ".join(filter(None, (name, label)))
                 curve._grim_legend_text = "\n".join(textwrap.wrap(
                     text or source, characters if names is None and minus is None else LEGEND_LINE + 5))
                 texts.append(curve._grim_legend_text)
