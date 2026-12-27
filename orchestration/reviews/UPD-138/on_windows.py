@@ -13,7 +13,7 @@ def script(name, *more, seed='1', limit=600):
     folder = Path(tempfile.mkdtemp())
     env = dict(os.environ, PYTHONIOENCODING='utf-8', PYTHONDONTWRITEBYTECODE='1', OPENBLAS_NUM_THREADS='1', SEED=seed, WORK=str(folder),
                QT_QPA_PLATFORM='windows' if os.name == 'nt' else 'offscreen', PYTHONPATH=os.pathsep.join(map(str, (CHECKS, tree, tree / 'tools/GHOST'))))
-    began, out = time.monotonic(), work / f'{Path(name).stem} {" ".join(more)}'.replace('=', ' ')
+    began, out = time.monotonic(), work / f'{Path(name).stem} {" ".join(more)}'.replace('=', ' ').replace(':', ' ')
     try:
         done = subprocess.run([sys.executable, '-W', 'ignore', str(HERE / name), str(out), *more], cwd=folder, env=env,
                               timeout=limit, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, encoding='utf-8', errors='replace')

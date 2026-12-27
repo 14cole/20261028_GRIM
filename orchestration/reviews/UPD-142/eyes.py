@@ -12,6 +12,7 @@ rings     a gap around a round body, and what its eye does when the gap gets ano
 colors    the eyes can be seen in every theme, on a chosen row and on the others
 build     hidden parts count in the vehicle, a click during a build does no harm, and a saved vehicle does not hold it
 zoom      where the view goes when parts are hidden and the vehicle is drawn again (partly printed)
+unfinished  parts whose files are missing: an eye for all that is drawn, and none for the rest
 """
 import os
 import sys
@@ -26,12 +27,16 @@ from PySide6.QtCore import QEvent, QPoint, QPointF, Qt
 from PySide6.QtGui import QMouseEvent, QWheelEvent
 from PySide6.QtTest import QTest
 from PySide6.QtWidgets import QApplication
-from GRIM_Backend.assembly import tree as tree_module, workspace as module_
+from GRIM_Backend.assembly import workspace as module_
+try:
+    from GRIM_Backend.assembly import tree as tree_module
+except ImportError:                     # UPD-143 took the window Combine datasets out.
+    tree_module = None
 from GRIM_Backend.po import entries
 pictures.mkdir(parents=True, exist_ok=True)
 window.resize(1500, 900)
-table, head, listing = panel.parts_table, panel.parts_table.horizontalHeader(), space.assembly_tree_panel.tree
-EYE, SHOW = 5, tree_module._COLUMN_VISIBILITY
+table, head, listing = panel.parts_table, panel.parts_table.horizontalHeader(), space.assembly_tree_panel.tree if tree_module else None
+EYE, SHOW = 5, tree_module._COLUMN_VISIBILITY if tree_module else None
 
 
 def rows_of(name):
@@ -290,8 +295,10 @@ def random_(number):
     def now_drawn():
         return [key for key in keys() if key[0] != 'piece' and key not in left_out]
 
+    kinds = ['eye', 'eye', 'eye', 'eye', 'head', *(['leaf', 'leaf', 'branch', 'root', 'all'] if listing else []), 'use', 'choose', 'theme', 'frames', 'look', 'units', 'remove',
+             'open', 'click', 'mirror', 'detail', 'solid', 'opacity', 'shown units', 'fit', 'drag', 'wheel', 'instance']
     for step in range(number):
-        kind = str(rng.choice(['eye', 'eye', 'eye', 'eye', 'head', 'leaf', 'leaf', 'branch', 'root', 'all', 'use', 'choose', 'theme', 'frames', 'look', 'units', 'remove', 'open', 'click', 'mirror', 'detail', 'solid', 'opacity', 'shown units', 'fit', 'drag', 'wheel', 'instance']))
+        kind = str(rng.choice(kinds))
         drawn = now_drawn()
         key = drawn[int(rng.integers(len(drawn)))]
         if kind == 'eye':
@@ -415,12 +422,13 @@ def random_(number):
         of_head = None if not (hidden & set(drawn)) and not features else not hidden & set(drawn)
         if state_of(table.horizontalHeaderItem(EYE).icon()) != of_head:
             faults.append(f'the eye of the header is {state_of(table.horizontalHeaderItem(EYE).icon())}')
-        boxes = {key: listing.preview_item_for_key(group_of(key)).checkState(SHOW) == Qt.CheckState.Checked for key in drawn}
-        if boxes != {key: key not in hidden for key in drawn}:
-            faults.append(f'Combine datasets shows {boxes}')
-        above = parents(root())
-        if above or space.assembly_tree_panel.chk_show_all.checkState() != root().checkState(SHOW):
-            faults.append(f'in Combine datasets {above} do not fit what is below them, Show All is {space.assembly_tree_panel.chk_show_all.checkState()}')
+        if listing:
+            boxes = {key: listing.preview_item_for_key(group_of(key)).checkState(SHOW) == Qt.CheckState.Checked for key in drawn}
+            if boxes != {key: key not in hidden for key in drawn}:
+                faults.append(f'Combine datasets shows {boxes}')
+            above = parents(root())
+            if above or space.assembly_tree_panel.chk_show_all.checkState() != root().checkState(SHOW):
+                faults.append(f'in Combine datasets {above} do not fit what is below them, Show All is {space.assembly_tree_panel.chk_show_all.checkState()}')
         red = 'lifted' if ('point', 'lifted') in drawn and ('point', 'lifted') not in hidden else None
         marks_ = [group for group in space.scene_model.group_ids if 'loose' in group.lower() or space.scene_model.group(group).label == 'Off the surface']
         if bool(marks_) != bool(red):
@@ -593,10 +601,45 @@ def zoom_():
         say(size() == near_, f'a zoomed view stays while the vehicle is drawn again{" with the body hidden" if hide else ""}: {size():.3f} m')
 
 
+def unfinished_():
+    """A part whose response is gone is still drawn. The points of a CSV are read once, so they stay when that file is gone."""
+    vehicle()
+    for name, lost in (('bolts', 'its response'), ('seam', 'its response'), ('latch', 'its points'), ('joint', 'its points')):
+        key = named(name)
+        panel.show_part(*key)
+        settle()
+        controls = panel.vehicle_feature_controls[key[0]]
+        picker = controls['response'] if lost == 'its response' else controls['csv']
+        kept = picker.path()
+        whole, words = picture(), panel.next_step_label.text()
+        picker.set_path(str(p.work / 'gone.grim' if lost == 'its response' else p.work / 'gone.csv'))
+        picker.editing_finished.emit()
+        settle()
+        there = shown()
+        said = panel.next_step_label.text()
+        fits = eyes() == {each: there.get(each) for each in keys()}
+        hides = 'has no eye'
+        if key in there:
+            before = picture()
+            click_eye(key)
+            hides = eyes()[key] is False and shown()[key] is False and points_apart(before, picture()) > 20 and panel.next_step_label.text() == said
+            click_eye(key)
+            hides = hides and points_apart(before, picture()) == 0
+        click_head()
+        head_ = {each: value for each, value in shown().items()}
+        click_head()
+        say(fits and hides in (True, 'has no eye') and all(value == (each[0] == 'body') for each, value in head_.items()) and (said == words) == (lost == 'its points'),
+            f'{name} without {lost}: {"drawn" if key in there else "not drawn"}, its eye {hides if isinstance(hides, str) else "hides and shows it"}; GRIM says {said[:150]!r}')
+        picker.set_path(kept)
+        picker.editing_finished.emit()
+        settle()
+        say(panel.next_step_label.text() == words and all(shown().values()) and len(shown()) == 5, f'   with the file again: {panel.next_step_label.text()[:80]!r}, all parts are drawn')
+
+
 for part in mine_:
     name, _, number = part.partition('=')
     with p.step(part):
-        random_(int(number)) if name == 'random' else {'each': each_, 'colors': colors_, 'build': build_, 'zoom': zoom_, 'rings': rings_}[name]()
+        random_(int(number)) if name == 'random' else {'each': each_, 'colors': colors_, 'build': build_, 'zoom': zoom_, 'rings': rings_, 'unfinished': unfinished_}[name]()
 for problem in p.problems:                          # Errors that the steps above have kept to themselves.
     say(False, f"{problem['where']}: {problem['error']}\n{problem['trace']}")
 print(bad, 'WRONG', flush=True)

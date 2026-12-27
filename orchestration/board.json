@@ -1982,8 +1982,8 @@
       "title": "Phase and polarization views: no old plot under \"Analysis unavailable\"",
       "branch": "claude/great-wozniak-0th2pz",
       "sha": "0242e313d272c1e5e9f3604bbce43959f6e80306",
-      "state": "In review",
-      "next": "Corrected. The complete tests of UPD-138, 140, 141 and 142 together are running on Linux and Windows.",
+      "state": "Approved",
+      "next": "Tested on Linux and Windows together with the others, no difference in any recorded result.",
       "comment": 8127537831,
       "base": "73be1767133c55b5886f5cfd8ac0968f4f0ca2da"
     },
@@ -2008,8 +2008,8 @@
       "title": "Plotting: errors that can be read in every theme, and clearer empty phase residuals",
       "branch": "claude/great-wozniak-0th2pz",
       "sha": "3ed661340f309a485eaff62aa0725b4f3609e802",
-      "state": "In review",
-      "next": "Corrected. The complete tests of UPD-138, 140, 141 and 142 together are running on Linux and Windows.",
+      "state": "Approved",
+      "next": "Tested on Linux and Windows together with the others, no difference in any recorded result.",
       "comment": 8127879836,
       "base": "73be1767133c55b5886f5cfd8ac0968f4f0ca2da"
     },
@@ -2020,8 +2020,8 @@
       "title": "Plotting: I/Q overlay and I/Q difference say which dataset has no data at the common samples",
       "branch": "claude/great-wozniak-0th2pz",
       "sha": "6641267f65eab1844d3bca7720a3d3950515cf4e",
-      "state": "In review",
-      "next": "Corrected. The complete tests of UPD-138, 140, 141 and 142 together are running on Linux and Windows.",
+      "state": "Approved",
+      "next": "Tested on Linux and Windows together with the others, no difference in any recorded result.",
       "comment": 8129227448,
       "base": "73be1767133c55b5886f5cfd8ac0968f4f0ca2da"
     },
@@ -2032,8 +2032,8 @@
       "title": "Assembly: an eye hides a part in the 3-D view",
       "branch": "claude/youthful-gates-63eksi",
       "sha": "619d84ea712fd9ceb500b52663f025b3dadf11d1",
-      "state": "In review",
-      "next": "My checks in the window are right. The complete tests, together with UPD-138, 140 and 141, are running on Linux and Windows.",
+      "state": "Approved",
+      "next": "Tested on Linux and Windows together with the others, no difference in any recorded result.",
       "comment": 8128803784,
       "base": "9659476a701188bcdfcf1768a572acc2f8415004"
     },
