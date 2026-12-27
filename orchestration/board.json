@@ -1820,6 +1820,18 @@
       "base": "27f42d0b5b6afcf1fd4fd9ad23d32038180e5696",
       "merge": "460a9a27c0a41ec6e138afb10e00f67b3a938ba9",
       "merged_on": "2026-12-27"
+    },
+    {
+      "id": "UPD-127",
+      "area": "Plotting, ISAR",
+      "session": "Plotting tab, session_01YC27Bxm8eTarVBMckuqH9H",
+      "title": "Five small points: legends, gray texts on Windows Classic, and FREDDY's messages",
+      "branch": "claude/great-wozniak-0th2pz",
+      "sha": "e28f1ac48f0a7c6961b2b881485e32a96ba4eb77",
+      "state": "In review",
+      "next": "Code read, complete runs on Linux and Windows",
+      "comment": 8120382361,
+      "base": "460a9a27c0a41ec6e138afb10e00f67b3a938ba9"
     }
   ],
   "waiting": [],
@@ -2028,7 +2040,8 @@
     8115327419,
     8115794936,
     8116110709,
-    8116846124
+    8116846124,
+    8120382361
   ],
   "owner_decisions": [
     "UPD-002: FREDDY refuses oblique TE through a magnetic directional layer and explains why (2026-12-23).",

@@ -1,18 +1,71 @@
 {
   "suite": {
-    "include": []
+    "include": [
+      {
+        "version": "UPD-127",
+        "part": "tests",
+        "only": "1/3"
+      },
+      {
+        "version": "UPD-127",
+        "part": "tests",
+        "only": "2/3"
+      },
+      {
+        "version": "UPD-127",
+        "part": "tests",
+        "only": "3/3"
+      },
+      {
+        "version": "UPD-127",
+        "part": "probes"
+      }
+    ]
   },
   "ghost": {
-    "version": []
+    "version": [
+      "UPD-127"
+    ]
   },
   "random": {
     "version": [
-      "UPD-126"
+      "UPD-127"
     ],
     "seed": [
-      6102,
-      6105
+      6201,
+      6202
     ]
   },
-  "scripts": []
+  "scripts": [
+    {
+      "version": "UPD-127",
+      "script": "UPD-126/on_windows.py",
+      "on": "windows-2022"
+    },
+    {
+      "version": "UPD-127",
+      "script": "UPD-126/on_windows.py",
+      "on": "windows-2025"
+    },
+    {
+      "version": "UPD-127",
+      "script": "UPD-126/bars.py",
+      "on": "windows-2022"
+    },
+    {
+      "version": "UPD-127",
+      "script": "UPD-126/bars.py",
+      "on": "windows-2025"
+    },
+    {
+      "version": "UPD-127",
+      "script": "UPD-126/readable.py",
+      "on": "windows-2022"
+    },
+    {
+      "version": "UPD-127",
+      "script": "UPD-126/readable.py",
+      "on": "windows-2025"
+    }
+  ]
 }

@@ -41,7 +41,9 @@ Last updated 2026-12-27 09:48 UTC.
 
 ## Submissions
 
-None in progress.
+| ID | Update | Commit | State | Next |
+|---|---|---|---|---|
+| UPD-127 | **Plotting, ISAR** · Five small points: legends, gray texts on Windows Classic, and FREDDY's messages | [`e28f1ac4`](https://github.com/14cole/20261028_GRIM/commit/e28f1ac48f0a7c6961b2b881485e32a96ba4eb77) | In review | Code read, complete runs on Linux and Windows |
 
 ## Skeptical review of `main`
 
