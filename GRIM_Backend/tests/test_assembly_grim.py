@@ -55,7 +55,7 @@ try:
 except ImportError as error:
     raise unittest.SkipTest(f"GRIM with Qt is not available: {error}")
 
-from GRIM_Backend.assembly.calculation import workflow
+from GRIM_Backend.assembly.calculation import feature_family, workflow
 from GRIM_Backend.geometry.frames import CAD2AXIS
 from GRIM_Backend.geometry.surface import SURFACE_SUFFIXES, TriangleSurface
 from GRIM_Backend.po.calculation import mesh_estimate
@@ -2864,6 +2864,16 @@ class PanelGuidance(BuildFiles):
         self.assertTrue(panel.clear_all())
         self.assertEqual((title(), page.table.isHidden()), ("Interference", True))
         self.assertIn("Build the vehicle", page.message.text())
+
+    def test_a_validation_study_is_checked_from_its_button(self):
+        inspector, study, told = self.workspace.interference_inspector, self.dir / "study.json", []
+        study.write_text(json.dumps(feature_family.study_template()), encoding="utf-8")
+        with (mock.patch.object(QFileDialog, "getOpenFileName", return_value=(str(study), "")),
+              mock.patch.object(QMessageBox, "exec", lambda dialog: told.append(dialog.text()))):
+            inspector.family_study.click()
+            self.wait(lambda: inspector._thread)
+        self.assertIn("Family study: 0/13 cases passed", inspector.status.text())
+        self.assertEqual(told[0].count("awaiting_reference_artifacts"), 13)
 
     def test_the_chosen_angle_goes_the_short_way_around(self):
         panel, results, page = self.panel, self.results, self.workspace.interference_page
