@@ -2,6 +2,9 @@
 
 | ID | Update | Merged as | Date |
 |---|---|---|---|
+| UPD-152 | **Plotting, ISAR** · Plotting: with Hold, the slider's curve keeps one color of its own | [`a0f7670f`](https://github.com/14cole/20261028_GRIM/commit/a0f7670faa1755b034f104ea552c2b92883747c3) | 2026-12-27 |
+| UPD-150 | **Plotting, ISAR** · Plotting: with Hold, the slider never removes a held curve | [`4f130a06`](https://github.com/14cole/20261028_GRIM/commit/4f130a06c7672aa7e43860d8af69c9906f8e1355) | 2026-12-27 |
+| UPD-149 | **Plotting, ISAR** · Phase and polarization views: with Hold, the slider replaces its own curve for large cuts, too | [`bf1d9aa1`](https://github.com/14cole/20261028_GRIM/commit/bf1d9aa1449e4937e8d154b8972492578fa8df53) | 2026-12-27 |
 | UPD-147 | **Assembly** · Assembly: the list of single placements shows plain names, whole | [`d47a0b54`](https://github.com/14cole/20261028_GRIM/commit/d47a0b54154dd6fb662a8cca9cbb8d9bbc79d183) | 2026-12-27 |
 | UPD-146 | **Assembly** · Assembly: x, y and z in place of nose, tail, left and right; the check mark of the selected part can be seen | [`5611a9cc`](https://github.com/14cole/20261028_GRIM/commit/5611a9cc352e43c65bb5f9fa8f9659fd3c9a5aa5) | 2026-12-27 |
 | UPD-145 | **Plotting, ISAR** · Plotting: each picture of a sweep shows its step, and clearer messages in the analysis views | [`993dbb7b`](https://github.com/14cole/20261028_GRIM/commit/993dbb7b33f70d75d8050e51e698ec3c3509ab58) | 2026-12-27 |

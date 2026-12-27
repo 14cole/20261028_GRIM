@@ -2,7 +2,7 @@
 
 - **Versions:** `74ee3629`, `e47ca90c` and `fa121e20`, from the Plotting session. The owner approved them, the session says.
 
-**State: right on Linux, STATE.**
+**State: right, and merged into `main` as [`bf1d9aa1`](https://github.com/14cole/20261028_GRIM/commit/bf1d9aa1449e4937e8d154b8972492578fa8df53), [`4f130a06`](https://github.com/14cole/20261028_GRIM/commit/4f130a06c7672aa7e43860d8af69c9906f8e1355) and [`a0f7670f`](https://github.com/14cole/20261028_GRIM/commit/a0f7670faa1755b034f104ea552c2b92883747c3).**
 
 ## What is new
 
@@ -26,13 +26,17 @@ In the real window on Linux and on Windows Server 2022 and 2025 ([held_slider.py
 | The phase views with curves: 52 sweeps, 572 steps | The same |
 | The three Polarization views: 24 sweeps, 264 steps | The same |
 | Percentile bands (PBP): 12 steps | The same |
-| Random use of slider, **Play**, curves by hand, Hold, datasets, also while a step is still calculated: RANDOM | 0 faults |
+| Random use of slider, **Play**, curves by hand, Hold, datasets, also while a step is still calculated: 1,600 actions on Linux and 1,800 on Windows | 0 faults |
 | The same script on `main` before these updates | Finds the faults in all plots |
 
 ## For later
 
 With one held curve, the two colors are blue and cyan, the two that are most alike among the ten. Olive as the slider's first color would differ more from blue.
 
+Older, and the same before these updates: with Hold, the same percentile band plotted twice by hand stands twice in the legend. A curve plotted twice stands there once.
+
 ## Tests
 
-TESTS
+- **Linux:** 94 of 94 files passed, 1,088 tests, 3 of them new. All 2,309 recorded results are as before.
+- **Windows Server 2022:** 80 of 80 test files and 14 of 14 probes passed. Random use of all tabs, 8,849 actions on Windows Server 2022 and 2025: no error.
+- The scripts of earlier reviews that this touches, with held curves, cleared plots, exported sweeps and the choices that views keep, were right again.

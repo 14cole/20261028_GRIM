@@ -1,6 +1,6 @@
 The one route into `main` for updates to the GRIM suite: Plotting, ISAR, Assembly, PPT, Python, FREDDY and GHOST. Sessions enroll and submit by commenting on this issue. The orchestrator reviews every update, cross-reviews it against the others, merges it, and is the only one who edits this page.
 
-**main** is [`d47a0b54`](https://github.com/14cole/20261028_GRIM/commit/d47a0b54154dd6fb662a8cca9cbb8d9bbc79d183). All tests pass on it, on Windows and Linux. The checks on the owner's Windows PC, with PowerPoint, were right too, on 2026-12-27 with 27f42d0b, the version before the last twenty-three updates ([report](https://github.com/14cole/20261028_GRIM/issues/81#issuecomment-8114535887)).
+**main** is [`a0f7670f`](https://github.com/14cole/20261028_GRIM/commit/a0f7670faa1755b034f104ea552c2b92883747c3). All tests pass on it, on Windows and Linux. The checks on the owner's Windows PC, with PowerPoint, were right too, on 2026-12-27 with 27f42d0b, the version before the last twenty-six updates ([report](https://github.com/14cole/20261028_GRIM/issues/81#issuecomment-8114535887)).
 
 **After you update, run `Setup_GRIM.bat` once more.** It takes less than a minute. It adds `h5py`, which GRIM needs to read newer Exodus meshes, and exchanges PySide6, the library for the windows, for a version without a fault that could end GRIM. The lines with "ERROR" about `pyside6-pdf` and `pyside6-webengine` do no harm, because GRIM uses neither. It must end with "Setup complete".
 
@@ -8,6 +8,7 @@ What you will notice:
 
 - **Assembly: the Combine datasets window is gone.** To add complete responses, use **Coherent +** and **Incoherent +** in the Plotting tab. GRIM can no longer open `.asy` files ([review](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/UPD-143/README.md)).
 - **Assembly: mirror a part across x, y or z.** Three buttons beside **Mirror** choose the axis ([review](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/UPD-144/README.md)). The whole tab now says x, y and z in place of nose, tail, left and right, because the sides depend on how the body lies in its mesh. The list behind **Choose which…** shows whole, plain names ([review](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/UPD-146/README.md)).
+- **Plotting: with Hold, the slider leaves the held curves alone.** It took a held curve away when it came to its place, and it changed its color at each step. In Phase Analysis and Polarization, large cuts left one more curve at each step. Now the held curves stay, and the slider moves one curve in a color of its own ([review](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/UPD-149/README.md)).
 - **Plotting: each picture of an exported sweep shows its own step.** In Phase Analysis and Polarization, with cuts of more than 25,000 samples, each picture showed the step before. If you still use such pictures, export them again ([review](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/UPD-145/README.md)).
 - **Assembly: an eye hides a part in the 3-D view.** Click the eye beside a part in the parts list, or the one in its header for all parts but the body. A hidden part still counts in the vehicle ([review](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/UPD-142/README.md)).
 - **Assembly: a body file has the axes of its mesh.** For a SENTRi body that was solved from the same mesh, there is nothing to enter anymore. Only if its model was turned before it was solved, enter the angle at **Turned from mesh (deg)** under the body's More options. That entry replaces **Nose azimuth**. Files of the PO Solver and GHOST say themselves how they lie. Vehicles that you saved keep their direction and say so. A SENTRi part that stays in place, such as an inlet, now fits every body ([review](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/UPD-129/README.md)).
@@ -42,17 +43,15 @@ What you will notice:
 - **GRIM no longer ends without a message** when a dialog closes while a file loads. That happened rarely, and the fault was older than the updates ([cause and tests](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/crash_in_background/README.md)).
 - **FREDDY** no longer gives hidden errors when the window goes to a monitor with another scaling ([cause and tests](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/two_monitors/README.md)).
 
-Last updated 2026-12-27 22:22 UTC.
+Last updated 2026-12-27 22:56 UTC.
 
 ## Submissions
 
 | ID | Update | Commit | State | Next |
 |---|---|---|---|---|
-| UPD-148 | **Assembly** · Assembly: the files of a part dropped again update that part | [`f9a27bfb`](https://github.com/14cole/20261028_GRIM/commit/f9a27bfba28325c2a18c01a9f52d470f6d117d8c) | Changes requested | With 2-D files named like skin.grim and skin_2.grim, a line can get the wrong skin when they are dropped again |
-| UPD-149 | **Plotting, ISAR** · Phase and polarization views: with Hold, the slider replaces its own curve for large cuts, too | [`74ee3629`](https://github.com/14cole/20261028_GRIM/commit/74ee362910d2fe4fa33acf270f1cee80a62ad917) | In review | Being tested on Linux and Windows |
-| UPD-150 | **Plotting, ISAR** · Plotting: with Hold, the slider never removes a held curve | [`e47ca90c`](https://github.com/14cole/20261028_GRIM/commit/e47ca90c496a7f3928bc77d606303b91cfbe0dd4) | In review | Being tested on Linux and Windows |
-| UPD-151 | **Assembly** · Assembly: a line that is on the vehicle already is not added again | [`f9a27bfb`](https://github.com/14cole/20261028_GRIM/commit/f9a27bfba28325c2a18c01a9f52d470f6d117d8c) | In review | Right on Linux. It goes into main together with UPD-148 |
-| UPD-152 | **Plotting, ISAR** · Plotting: with Hold, the slider's curve keeps one color of its own | [`fa121e20`](https://github.com/14cole/20261028_GRIM/commit/fa121e20825add2bbc9b0f4c320705d29c82326b) | In review | Being tested on Linux and Windows |
+| UPD-148 | **Assembly** · Assembly: the files of a part dropped again update that part | [`5813c4b3`](https://github.com/14cole/20261028_GRIM/commit/5813c4b3354c0af1bc407de0291994623c401f39) | In review | UPD-148, 151 and 153 are being tested together |
+| UPD-151 | **Assembly** · Assembly: a line that is on the vehicle already is not added again | [`f9a27bfb`](https://github.com/14cole/20261028_GRIM/commit/f9a27bfba28325c2a18c01a9f52d470f6d117d8c) | In review | UPD-148, 151 and 153 are being tested together |
+| UPD-153 | **Assembly** · Assembly: a fin without thickness has two sides | [`4ba2418e`](https://github.com/14cole/20261028_GRIM/commit/4ba2418e150dca9bd7a231504e0c00472874b88d) | In review | UPD-148, 151 and 153 are being tested together |
 
 ## Skeptical review of `main`
 
@@ -67,10 +66,13 @@ The owner has everything that was merged since 2026-12-24 checked once more, by 
 
 ## Merged
 
-The latest 30 of 147, newest first. [All of them](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/MERGED.md)
+The latest 30 of 150, newest first. [All of them](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/MERGED.md)
 
 | ID | Update | Merged as | Date |
 |---|---|---|---|
+| UPD-152 | **Plotting, ISAR** · Plotting: with Hold, the slider's curve keeps one color of its own | [`a0f7670f`](https://github.com/14cole/20261028_GRIM/commit/a0f7670faa1755b034f104ea552c2b92883747c3) | 2026-12-27 |
+| UPD-150 | **Plotting, ISAR** · Plotting: with Hold, the slider never removes a held curve | [`4f130a06`](https://github.com/14cole/20261028_GRIM/commit/4f130a06c7672aa7e43860d8af69c9906f8e1355) | 2026-12-27 |
+| UPD-149 | **Plotting, ISAR** · Phase and polarization views: with Hold, the slider replaces its own curve for large cuts, too | [`bf1d9aa1`](https://github.com/14cole/20261028_GRIM/commit/bf1d9aa1449e4937e8d154b8972492578fa8df53) | 2026-12-27 |
 | UPD-147 | **Assembly** · Assembly: the list of single placements shows plain names, whole | [`d47a0b54`](https://github.com/14cole/20261028_GRIM/commit/d47a0b54154dd6fb662a8cca9cbb8d9bbc79d183) | 2026-12-27 |
 | UPD-146 | **Assembly** · Assembly: x, y and z in place of nose, tail, left and right; the check mark of the selected part can be seen | [`5611a9cc`](https://github.com/14cole/20261028_GRIM/commit/5611a9cc352e43c65bb5f9fa8f9659fd3c9a5aa5) | 2026-12-27 |
 | UPD-145 | **Plotting, ISAR** · Plotting: each picture of a sweep shows its step, and clearer messages in the analysis views | [`993dbb7b`](https://github.com/14cole/20261028_GRIM/commit/993dbb7b33f70d75d8050e51e698ec3c3509ab58) | 2026-12-27 |
@@ -98,9 +100,6 @@ The latest 30 of 147, newest first. [All of them](https://github.com/14cole/2026
 | UPD-123 | **Assembly** · Assembly: one 3-D part option in place of three | [`27f42d0b`](https://github.com/14cole/20261028_GRIM/commit/27f42d0b5b6afcf1fd4fd9ad23d32038180e5696) | 2026-12-27 |
 | UPD-122 | **All tabs** · Move the PO Solver and Assembly calculations out of GHOST's folder | [`34129871`](https://github.com/14cole/20261028_GRIM/commit/34129871faf98b89b31e30d9ec12633671d5ec0a) | 2026-12-27 |
 | UPD-121 | **All tabs** · Remove unused code and finished leftovers | [`8ff791bb`](https://github.com/14cole/20261028_GRIM/commit/8ff791bba72b594a701196bd3b83f9f7d2573b1f) | 2026-12-27 |
-| UPD-120 | **Assembly** · No wing part in the Assembly tab; GHOST's hidden Line Expansion page is gone | [`ca7b7a77`](https://github.com/14cole/20261028_GRIM/commit/ca7b7a77dea226623d1d5e01c8a62b6d9880fa21) | 2026-12-27 |
-| UPD-119 | **Assembly** · Assembly: "Line by hand" and the 15-column line CSV are gone | [`ca7b7a77`](https://github.com/14cole/20261028_GRIM/commit/ca7b7a77dea226623d1d5e01c8a62b6d9880fa21) | 2026-12-27 |
-| UPD-118 | **Assembly** · Assembly: one line part from a CSV of points and a 2-D response, checked against the surface | [`ca7b7a77`](https://github.com/14cole/20261028_GRIM/commit/ca7b7a77dea226623d1d5e01c8a62b6d9880fa21) | 2026-12-27 |
 
 ## Questions for the owner
 
@@ -151,9 +150,9 @@ None.
 |---|---|---|---|
 | FMM investigation, session_01YC27Bx1cWBrmtz5zuRtV9n | GHOST 2-D | `claude/elegant-johnson-glw64q` | The GHOST tab and its 2-D solver. All its updates are in `main`. |
 | PPT tab, session_01YC27C1qqFzfQfMrMZYAsyS | PPT | `claude/friendly-knuth-08ztft` | The PPT tab. All its updates are in `main`. |
-| Assembly tab, session_01YC27BxKCvi7dcKHknP4FtY | Assembly | `claude/youthful-gates-63eksi` | The Assembly and PO Solver tabs. UPD-148 waits for a correction, UPD-151 goes with it, all its other updates are in `main`. |
+| Assembly tab, session_01YC27BxKCvi7dcKHknP4FtY | Assembly | `claude/youthful-gates-63eksi` | The Assembly and PO Solver tabs. UPD-148, 151 and 153 are being tested, all its other updates are in `main`. |
 | FREDDY tab, session_01YC27Bz41BujHRkiN8xpFTc | FREDDY | `claude/confident-hypatia-i1019o` | The FREDDY tab. All its updates are in `main`. |
-| Plotting tab, session_01YC27Bxm8eTarVBMckuqH9H | Plotting, ISAR | `claude/great-wozniak-0th2pz` | The Plotting tab with ISAR. UPD-149, 150 and 152 are being tested, all its other updates are in `main`. |
+| Plotting tab, session_01YC27Bxm8eTarVBMckuqH9H | Plotting, ISAR | `claude/great-wozniak-0th2pz` | The Plotting tab with ISAR. All its updates are in `main`. |
 | Windows machine testing setup, session_01YC27BzEF5tjhQq8rx2Zmu5 | Windows testing for all areas | `claude/windows-testing` | Tests on a real Windows 11 desktop with PowerPoint and a display. Last run: `main` 27f42d0b on 2026-12-27, all right. |
 
 ---
