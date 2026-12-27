@@ -75,6 +75,7 @@ FEATURE_SELECTION_GROUP_KEY = f"{FEATURE_PREVIEW_ROOT_KEY}/selection"
 _LOOSE_GROUP_ID, _LOOSE_COLOR = f"{FEATURE_PREVIEW_ROOT_KEY}/off-the-surface", "#ef4444"
 # Marks along a selected line: one for each stretch between corners sharper than 30 degrees.
 _SHARP_CORNER, _MOST_MARKS = math.cos(math.radians(30.0)), 8
+_MOST_TURNS = 100       # points of one part that show an arrow; more would hide the body
 
 DISPLAY_UNIT_SPECS = {
     "Meters": ("m", 1.0),
@@ -617,6 +618,19 @@ def _line_directions(
         return None
     return {key: np.array(values) for key, values in zip(
         ("arrows", "places", "along", "right", "outward", "lengths"), zip(*found))}
+
+
+def _point_directions(style: Mapping[str, Any]) -> dict[str, np.ndarray] | None:
+    """The same for the arrow at each point: where the +X of the solved model points."""
+
+    along = style["roll_directions"]
+    if not 0 < len(along) <= _MOST_TURNS or len(along) != len(style["normal_directions"]):
+        return None
+    outward = style["normal_directions"]
+    twice = lambda rows: np.concatenate((rows, rows))       # its head and its shaft
+    return {"arrows": np.repeat([True, False], len(along)), "places": twice(style["roll_origins"]),
+            "along": twice(along), "right": twice(np.cross(along, outward)), "outward": twice(outward),
+            "lengths": np.full(2 * len(along), np.inf)}
 
 
 def _line_frame_orientation_overlays(
@@ -1307,13 +1321,14 @@ if GUI_AVAILABLE:
     class _LineDirections(PolyCollection):
         """An arrowhead at the end of each line, and marks on the right side of its 2-D drawing.
 
-        Both lie flat on the skin. They keep their size on the screen, but stay small beside
-        a short line.
+        Or an arrow at each point, as its head and its shaft. All lie flat on the skin. They keep
+        their size on the screen, but stay small beside a short line.
         """
 
-        def __init__(self, skin, directions, colors, edge, **options):
+        def __init__(self, skin, directions, colors, edge, shapes=None, **options):
             super().__init__([], linewidths=1.0, joinstyle="round", **options)
             self._all = skin, directions, to_rgba_array(colors), to_rgba(edge)
+            self._shapes = np.array(shapes or (_ARROWHEAD, _RIGHT_MARK), float)
 
         def do_3d_projection(self):
             skin, at, colors, edge = self._all
@@ -1327,7 +1342,7 @@ if GUI_AVAILABLE:
             per_meter = np.linalg.norm(on_screen, 2)
             size = np.minimum(_DIRECTION_POINTS / 72.0 * self.figure.dpi / per_meter,
                               _DIRECTION_SHARE * at["lengths"])[:, None, None]
-            shape = np.array((_ARROWHEAD, _RIGHT_MARK), float)[kinds]
+            shape = self._shapes[kinds]
             corners = places[:, None] + size * (
                 shape[..., :1] * along[:, None] + shape[..., 1:] * right[:, None])
             flat = np.asarray(np.column_stack(
@@ -1356,6 +1371,8 @@ if GUI_AVAILABLE:
     _DIRECTION_POINTS, _DIRECTION_SHARE = 9.0, 0.2
     _ARROWHEAD = (0.0, 0.0), (-1.8, 0.8), (-1.4, 0.0), (-1.8, -0.8)
     _RIGHT_MARK = (-0.22, 0.0), (0.22, 0.0), (0.22, 1.5), (-0.22, 1.5)
+    # The arrow of a selected point, which begins at the edge of its dot.
+    _POINT_ARROW = ((3.4, 0.0), (1.8, 0.7), (2.2, 0.0), (1.8, -0.7)), ((0.6, -0.15), (2.2, -0.15), (2.2, 0.15), (0.6, 0.15))
 
     # Runtime-only association between a tree item and one or more stable scene
     # group IDs. AssemblyTree's .asy serializer intentionally ignores it: the
@@ -1724,6 +1741,12 @@ if GUI_AVAILABLE:
                     depthshade=False,
                     zorder=_POINT_ZORDER - 0.5,
                 ))
+                directions = _point_directions(group.style)
+                if directions is not None:
+                    self._mark_artists.append(_LineDirections(
+                        self._skin, directions, (color, color), self._theme["background"],
+                        _POINT_ARROW, zorder=_ARROW_ZORDER))
+                    self.axes.add_collection3d(self._mark_artists[-1], autolim=False)
                 return
             if group.kind == "lines":
                 segments = group.geometry

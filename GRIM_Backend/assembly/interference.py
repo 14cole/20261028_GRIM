@@ -8,6 +8,8 @@ from PySide6.QtWidgets import QWidget, QVBoxLayout, QHBoxLayout, QLabel, QComboB
 from matplotlib.figure import Figure
 from matplotlib.backends.backend_qtagg import FigureCanvasQTAgg
 
+_CHANGED = "The vehicle has changed since it was built. Build it again to see its points and lines."
+
 
 class _InspectorWorker(QObject):
     done = Signal(object)
@@ -125,7 +127,7 @@ class InterferenceInspector(QWidget):
             return True
         plan = self.plan_provider()
         if plan is None or getattr(plan, "prepared_plan_sha256", None) != self._result["key"][0]:
-            self._show({"error": "Assembly changed. Validate it again and inspect a new sample."})
+            self._show({"error": _CHANGED})
             return False
         return True
 
@@ -134,7 +136,7 @@ class InterferenceInspector(QWidget):
             return
         plan = self.plan_provider()
         if plan is None:
-            self.status.setText("The vehicle has changed since it was built. Build it again to see its points and lines.")
+            self.status.setText(_CHANGED)
             return
         for combo, key in ((self.frequency, "frequencies_ghz"), (self.azimuth, "azimuths_deg"), (self.elevation, "elevations_deg")):
             current = combo.currentData()

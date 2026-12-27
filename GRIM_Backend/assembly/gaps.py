@@ -49,6 +49,8 @@ def _response_traits_cached(path, size, modified):
         traits.add("difference")
     if "vehicle frame" in text("phase_reference"):
         traits.add("vehicle axes")
+    if "cavity frame" in text("phase_reference"):
+        traits.add("own axes")
     highest = float(np.max(fields["frequencies"])) if np.size(fields.get("frequencies", ())) else 0.0
     return frozenset(traits), highest
 
@@ -64,10 +66,17 @@ def _traits(path, base_dir):
         return frozenset(), 0.0
 
 
+def as_sentence(problem) -> str:
+    """What is wrong, with a capital letter and a period. The name of a file stays as it is."""
+
+    return (problem if "." in problem.split(" ")[0] else problem[:1].upper() + problem[1:]) + "."
+
+
 def response_traits(path, *, base_dir=None) -> frozenset[str]:
     """What sets a response apart: "2-D" or "3-D", "round body" for one that GHOST solved,
     "whole" for a 2-D solution with nothing subtracted, "difference" and "parts only", and
-    "vehicle axes" for one that was solved where it is on the vehicle."""
+    "vehicle axes" for one that was solved in the axes of its mesh, and "own axes" for one of
+    GHOST that is for points only."""
 
     return _traits(path, base_dir)[0]
 

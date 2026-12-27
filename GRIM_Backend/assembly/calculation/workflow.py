@@ -23,6 +23,7 @@ from GRIM_Backend.assembly.calculation.mirrored_placements import (
     mirrored_point_pattern,
     with_images,
 )
+from GRIM_Backend.assembly.calculation.placed_response import load_placed_response
 from GRIM_Backend.assembly.calculation.workload import (
     WORKLOAD_REVIEW_WARNING_PREFIX,
     RecordNote,
@@ -67,7 +68,6 @@ from ghost_backend.assembly.fields import (
     _optional_scalar_text,
     _LEGACY_EXPANSION_ATTITUDE_WARNING,
     preflight_feature_assembly_capacity,
-    prepare_point_pattern,
     is_whole_2d_solution,
     require_body_mesh_certification as audit_body_mesh_certification,
     surface_of_revolution_distance,
@@ -2097,7 +2097,7 @@ def prepare_point_placements(
     ):
         raise ValueError("Skin limit and wavelength are invalid.")
 
-    load_pattern = prepare_point_pattern if pattern_loader is None else pattern_loader
+    load_pattern = load_placed_response if pattern_loader is None else pattern_loader
     points: 'list[dict[str, Any]]' = []
     records: 'list[dict[str, Any]]' = []
     patterns: 'dict[str, Any]' = {}
@@ -3491,6 +3491,10 @@ def _prepared_line_response_physics_sha256(coefficients: 'Sequence[Any]') -> 'st
     return digest.hexdigest()
 
 
+def _part_words(dataset_id):
+    return str(dataset_id).replace("_", " ")
+
+
 def _validate_point_requested_support(
     placement: 'Mapping[str, Any]',
     radar_directions: 'np.ndarray',
@@ -3517,8 +3521,9 @@ def _validate_point_requested_support(
             frequencies, float(requested), rtol=0.0, atol=1.0e-6
         )):
             raise ValueError(
-                f"point dataset {dataset_id!r} has no exact {requested:g} GHz "
-                f"response (available {frequencies.tolist()})."
+                f"The response of {_part_words(dataset_id)} has no {requested:g} GHz, only "
+                f"{', '.join(f'{value:g}' for value in frequencies[:8])}{', ...' if len(frequencies) > 8 else ''} "
+                "GHz. Solve it at the body's frequencies."
             )
 
     normal = unit_vector(
@@ -3541,12 +3546,12 @@ def _validate_point_requested_support(
         | (queried_elevation > elevations[-1] + 1.0e-9)
     )
     if np.any(outside):
-        queried = queried_elevation[outside]
+        low, high = (f"{value:.3g}" for value in (queried_elevation[outside].min(), queried_elevation[outside].max()))
         raise ValueError(
-            f"point dataset {dataset_id!r} elevation support is "
-            f"[{elevations[0]:g}, {elevations[-1]:g}] deg, but this placement "
-            f"needs {float(np.min(queried)):g}..{float(np.max(queried)):g} deg "
-            "over requested looks included by the point-sidedness setting."
+            f"The response of {_part_words(dataset_id)} holds elevations {elevations[0]:g} to {elevations[-1]:g} "
+            f"deg, but the radar also sees this part at {low if low == high else f'{low} to {high}'} "
+            "deg above its own horizon. Solve it at elevations "
+            f"{'0' if placement.get('one_sided', True) else '-90'} to 90 deg."
         )
     seen = queried_elevation[lit]
     return {

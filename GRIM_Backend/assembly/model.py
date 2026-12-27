@@ -356,22 +356,6 @@ LINE_PLACEMENT_COLUMNS = (
     "n2y",
     "n2z",
 )
-POINT_PLACEMENT_EXAMPLE = (
-    "fastener_001,fastener,1.2,8.4,0.5,0,0,1,1,0,0"
-)
-
-
-def write_point_csv_template(path: str | Path) -> Path:
-    """Write a blank strict point placement CSV and return its final path."""
-
-    raw = _clean_path(path)
-    if not raw:
-        raise ValueError("Choose where to save the placement CSV template.")
-    target = Path(raw)
-    if not target.suffix:
-        target = target.with_suffix(".csv")
-    target.write_text(",".join(POINT_PLACEMENT_COLUMNS) + "\n", encoding="utf-8")
-    return target
 
 
 @runtime_checkable

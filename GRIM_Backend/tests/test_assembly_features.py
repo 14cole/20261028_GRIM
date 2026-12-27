@@ -12,6 +12,9 @@ import numpy as np
 
 from GRIM_Backend.assembly.calculation import workflow
 from GRIM_Backend.assembly.calculation.inspector import ContributionInspector, part_cut
+from GRIM_Backend.assembly.calculation.placed_response import load_placed_response
+from GRIM_Backend.assembly.line_points import Skin
+from GRIM_Backend.assembly.placed_points import check_points, lay_points, point_rows, read_points
 from GRIM_Backend.geometry.frames import CAD2AXIS, to_axis_frame
 from GRIM_Backend.geometry.surface import TriangleSurface
 from ghost_backend.assembly import fields
@@ -100,6 +103,42 @@ def write_point_response(path, pattern):
         units=json.dumps(dict(azimuth="deg", elevation="deg", frequency="GHz",
                               rcs_log_unit="dBsm", rcs_linear_quantity="sigma_3d")),
         **fields.point_pattern_convention_metadata()), str(path))
+
+
+LATCH = [(0.02, 0.0, 0.0), (0.0, 0.01, 0.02)], [[1.0, 0.3, 0.2], [0.3, 0.8, -0.1], [0.2, -0.1, 0.6]]
+
+
+def latch_field(azimuths, elevations, turn=np.eye(3), at=(0.0, 0.0, 0.0), frequency=GHZ):
+    """VV, HH and VH of two scatterers with one polarization tensor, turned and moved, as a solver counts angles."""
+    a, e = np.meshgrid(np.radians(azimuths), np.radians(elevations), indexing="ij")
+    look = np.stack([np.cos(e) * np.cos(a), np.cos(e) * np.sin(a), np.sin(e)], axis=-1)
+    h = np.stack([-np.sin(a), np.cos(a), 0.0 * a], axis=-1)
+    v = np.cross(h, look)
+    places, tensor = np.array(LATCH[0]) @ np.transpose(turn) + at, turn @ np.array(LATCH[1]) @ np.transpose(turn)
+    phase = np.exp(4j * np.pi * frequency * 1e9 / C0 * (look @ places.T)).sum(axis=-1)
+    return 0.01 * np.stack([np.einsum("...i,ij,...j", p, tensor, q) * phase
+                            for p, q in ((v, v), (h, h), (v, h))], axis=-1)
+
+
+def write_latch(path, azimuths=np.arange(0.0, 361.0, 2.0), elevations=np.arange(0.0, 91.0, 2.0), field=None):
+    """The latch solved on a small piece of skin, less the piece alone, as Plotting saves it."""
+    field = (latch_field(azimuths, elevations) if field is None else field)[:, :, None]
+    _save_grim_npz(dict(
+        azimuths=np.array(azimuths), elevations=np.array(elevations), frequencies=np.array([GHZ]),
+        polarizations=np.array(["VV", "HH", "VH"]), rcs_amp_real=field.real, rcs_amp_imag=field.imag,
+        rcs_power=(4.0 * np.pi * np.abs(field) ** 2).astype(np.float32),
+        rcs_phase=np.angle(field).astype(np.float32), raw_complex_amplitude_preserved=True,
+        rcs_domain="power_phase", power_domain="linear_rcs", source_path="", history="test",
+        units=json.dumps(dict(azimuth="deg", elevation="deg", frequency="GHz",
+                              rcs_log_unit="dBsm", rcs_linear_quantity="sigma_3d")),
+        phase_reference="origin=(0,0,0) vehicle frame, convention=exp(+jwt), radar earth-frame V/H monostatic amplitude",
+        amplitude_convention="F physical far-field amplitude; sigma_3d=4*pi*|F|^2", polarization_basis="earth V/H",
+        complex_field_domain="coherent_radar_frame_far_field_amplitude"), str(path))
+    with np.load(path, allow_pickle=False) as saved:
+        payload = {**saved, "coherent_sample_qa_json": json.dumps({"operation": "coherent-subtract"})}
+    with open(path, "wb") as stream:
+        np.savez(stream, **payload)
+    return path
 
 
 def write_points(path, rows):
@@ -887,6 +926,86 @@ class PointSampling(BuildFiles):
                              point_datasets={"cavity": str(response)})
             coarse = [text for text in plan.validation_warnings if "too far apart" in text]
             self.assertEqual(len(coarse), count, coarse)
+
+
+class PlacedParts(BuildFiles):
+    """A 3-D part that was solved once by itself and stands at the points of a CSV."""
+
+    AZIMUTHS, ELEVATIONS = np.arange(0.0, 360.0, 20.0), (-20.0, 0.0, 25.0, 60.0)
+
+    def built(self, text, triangles, response="latch.grim"):
+        """What the points of a CSV add to a body with this skin, and the plan."""
+        (self.dir / "latches.csv").write_text(text)
+        laid = lay_points(read_points(self.dir / "latches.csv"), Skin(TriangleSurface(triangles)), scale=1.0)
+        self.assertEqual(check_points(laid, 1e-6, "meters")[1], True)
+        names = [f"latch{number}" for number in range(len(laid.points))]
+        write_points(self.dir / "points.csv", point_rows(laid, "latch", names, scale=1.0))
+        write_stl(self.dir / "skin.stl", triangles)
+        plan = self.plan(self.body("body.grim", self.AZIMUTHS, self.ELEVATIONS), shadow=False,
+                         surface_mesh=str(self.dir / "skin.stl"), line_locations_csv=None, line_datasets={}, nose_azimuth_deg=90.0,
+                         point_locations_csv=str(self.dir / "points.csv"),
+                         point_datasets={"latch": str(self.dir / response)})
+        return amplitude(self.features(plan))[:, :, 0], plan
+
+    def test_a_turned_part_is_as_if_it_was_solved_there(self):
+        """On a slanted skin, at the angle that its CSV gives, seen from above."""
+        write_latch(self.dir / "latch.grim")
+        slope, heel = np.radians(35.0), np.radians(20.0)
+        tilt = np.array([[np.cos(slope), 0, np.sin(slope)], [0, 1, 0], [-np.sin(slope), 0, np.cos(slope)]]) @ (
+            np.array([[1, 0, 0], [0, np.cos(heel), -np.sin(heel)], [0, np.sin(heel), np.cos(heel)]]))
+        skin = box() @ tilt.T
+        a, e = np.meshgrid(np.radians(self.AZIMUTHS), np.radians(self.ELEVATIONS), indexing="ij")
+        looks = np.stack([np.cos(e) * np.cos(a), np.cos(e) * np.sin(a), np.sin(e)], axis=-1)
+        for side in (1.0, -1.0):
+            outward, place = tilt @ [0.0, 0.0, side], tilt @ [0.05, 0.2, 0.1 * side]
+            lit = looks @ outward > 0.02
+            for angle, entry in ((55.0, "55"), (250.0, "-110"), (None, "")):
+                with self.subTest(angle=angle, side=side):
+                    added, _plan = self.built("x,y,z,angle\n" + ",".join(map(repr, map(float, place))) + f",{entry}\n", skin)
+                    if angle is None:       # along the skin, as close to the direction of the nose as it goes
+                        along = np.array([0.0, 1.0, 0.0]) - outward[1] * outward
+                    else:                   # along the skin, above the line that has this angle in the plan
+                        level = np.array([np.cos(np.radians(angle)), np.sin(np.radians(angle)), 0.0])
+                        along = np.cross([-level[1], level[0], 0.0], outward)
+                        along *= np.sign(along @ level)
+                    along /= np.linalg.norm(along)
+                    turn = np.stack([along, np.cross(outward, along), outward], axis=1)
+                    wanted = latch_field(self.AZIMUTHS, self.ELEVATIONS, turn, place)
+                    self.assertGreater(np.count_nonzero(lit), 20)
+                    np.testing.assert_allclose(added[lit][:, :3], wanted[lit], atol=0.01 * np.abs(wanted).max())
+                    self.assertLess(np.abs(added[looks @ outward < -0.02]).max(), 1e-12)
+
+    def test_copies_add_up_each_with_its_own_turn(self):
+        write_latch(self.dir / "latch.grim")
+        rows = ["0.05,0.2,0.1,0", "0.05,-0.1,0.1,135", "-0.1,0.0,0.1,"]
+        alone = [self.built("x,y,z,angle\n" + row + "\n", box())[0] for row in rows]
+        both, plan = self.built("x,y,z,angle\n" + "\n".join(rows) + "\n", box())
+        np.testing.assert_allclose(both, sum(alone), atol=1e-12)
+        self.assertEqual(len(plan.point_records), 3)
+
+    def test_what_a_placed_part_needs(self):
+        level = np.arange(0.0, 91.0, 10.0)
+        around = np.arange(0.0, 361.0, 30.0)
+        write_latch(self.dir / "half.grim", around[:7], level)
+        write_latch(self.dir / "low.grim", around, level[:5])
+        write_latch(self.dir / "two.grim", around, level)
+        self.rewrite(self.dir / "two.grim", "two.grim", lambda payload: payload.update(
+            {key: payload[key][..., :2] for key in ("rcs_amp_real", "rcs_amp_imag", "rcs_power", "rcs_phase", "polarizations")}))
+        write_latch(self.dir / "steep.grim", around, level, latch_field(around, level) * (
+            2.0 + np.cos(np.radians(around)))[:, None, None])
+        for name, said in (
+                ("half.grim", "half.grim holds azimuths 0 to 180 deg.*it needs all azimuths, 0 to 360 deg in even steps"),
+                ("two.grim", r"two.grim holds VV and HH only.*needs the cross-pol \(VH or HV\) too"),
+                ("steep.grim", "at an elevation of 90 deg all azimuths are the same look")):
+            with self.subTest(name), self.assertRaisesRegex(ValueError, said):
+                load_placed_response(self.dir / name)
+        with self.assertRaisesRegex(ValueError, "The response of latch holds elevations 0 to 40 deg, but the radar "
+                                                "also sees this part at 60 deg above its own horizon.*0 to 90 deg"):
+            self.built("x,y,z\n0,0.2,0.1\n", box(), "low.grim")
+        # One that states the frame of a placed part, such as an older one, is taken as before.
+        write_point_response(self.dir / "handed.grim", handed_point_response(5.0, 5.0, 0.01, GHZ))
+        older, now = fields.prepare_point_pattern(str(self.dir / "handed.grim")), load_placed_response(self.dir / "handed.grim")
+        np.testing.assert_allclose(now.amplitude, older.amplitude, atol=1e-12)
 
 
 class MirrorImages(BuildFiles):

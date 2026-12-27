@@ -560,7 +560,7 @@ def _assume_field_metadata(metadata, label, expected, *, strict=False):
             raise ValueError(
                 f"{os.path.basename(label)} is a response in the vehicle's own axes, not that of a point "
                 "feature in the feature's axes, so it can't be placed as a point. In Assembly, add it "
-                "with + Add part, Inlet or other 3-D part.")
+                "with + Add part, 3-D part.")
         if got and got not in equivalent:
             raise ValueError(
                 f"{label}: {key}={got!r} contradicts required {required!r}. "

@@ -1030,7 +1030,7 @@ Scripts that need the strict behavior can pass `seam_conflict="error"` to
 ## Assembly
 
 Assembly holds the vehicle as one list of parts: the body, 3-D parts such as an
-inlet, and the point and line features of the placement CSVs. **+ Add part** adds one, clicking a
+inlet or latches, and line expansions. **+ Add part** adds one, clicking a
 part shows its settings, a message names the next thing to fill in, and **Build
 vehicle** checks everything and saves the result. The
 [vehicle assembly guide](ASSEMBLY_WORKFLOW.md) describes each step; this section
@@ -1040,32 +1040,30 @@ window, so a point or line coupon cannot be confused with a complete platform
 response. The 3-D view remains visible beside the list and uses the vehicle CAD
 frame: `+x` right, `+y` nose, and `+z` up.
 
-A line comes from a CSV of its points, with the columns `line, x, y, z`, and a 2-D
-response. The points of small features come from a strict CSV contract, which GHOST's
-local and unattended/HPC feature workflow uses too. Its header is followed directly by
-data rows—do not add a units row or comment row. One CSV can contain all point families.
-Choose the shared units at the top of the tab. The form displays an example and can save
-a blank template:
+Points come from a CSV, in the units at the top of the tab, with one row per point. A line
+expansion has the columns `line, x, y, z` and a 2-D response. A 3-D part has a response that stays
+where it was solved, or a copy of it at each point of a CSV with the columns `x, y, z, angle`.
+
+For the build GRIM writes the points and the lines of all parts to two files of its own, with
+the directions that it took from the surface. GHOST's local and unattended/HPC feature workflow
+reads them too. The header is followed directly by data rows, without a units or comment row:
 
 ```csv
 placement_id,dataset_id,x,y,z,nx,ny,nz,roll_x,roll_y,roll_z
 ```
 
-For the build GRIM writes the lines of all parts to a file of its own, which the HPC
-workflow reads too:
-
 ```csv
 line_id,dataset_id,segment_index,x1,y1,z1,x2,y2,z2,n1x,n1y,n1z,n2x,n2y,n2z
 ```
 
-The 3-D view parses those CSVs and shows their locations with the selected
+The 3-D view shows the locations with the selected
 surface mesh or embedded BoR profile before an output path or response mapping
 is required. It is visual QA only.
 Unchecking **Use** on a part, or on a single placement under **Checks and options →
 Single points and lines**, omits it from the view, physical validation, response
 loading, and build; a left-out part does not need a response file.
-This live selection survives a rescan of the same CSV for IDs that still exist,
-while new IDs default enabled and choosing a different CSV resets the choice.
+When the CSV of a part is read again, a copy or line that was left out stays left out if it is
+still at its place.
 Use **Find feature** to filter by instance ID, dataset ID, or mapped response;
 filtering never changes membership. **Copy full selection** records the exact
 enabled/disabled configuration even when the on-screen summary is shortened.
@@ -1149,8 +1147,8 @@ physics resolution even if its display is sampled or decimated. Display units, b
 style, opacity, facet detail, and faster rotation never reinterpret an input
 CSV/STL or modify placement validation, shadowing, or the assembled RCS.
 
-Point datasets require compatible 3-D feature-minus-skin channels (VV, HH, and
-reciprocal cross-polarization where used). Line datasets require the TE and TM
+A 3-D part at points requires compatible 3-D feature-minus-skin channels (VV, HH, and
+reciprocal cross-polarization), at all azimuths. Line datasets require the TE and TM
 2-D feature-minus-skin responses consumed by line expansion. No "delta" tag or
 declaration is needed: any response with compatible units, conventions, and
 grids is accepted. New assemblies use **General body —
@@ -1187,15 +1185,6 @@ other segments use pieces of at most 1/20 wavelength.
 Assembly is a coherent first-order reduced model. Production confidence still
 requires representative clean/featured full-wave comparisons for each feature
 family and the intended host/material/curvature/aspect envelope.
-
-**Edit…** opens the point placement table. Add, duplicate,
-delete, and undo/redo rows; generate point rows/circles, or distribute points by
-arclength along an open or closed path. Repeat the first vertex to close a path. Select
-rows for **Derive normals** (coordinates preserved) or **Snap + normals**
-(coordinates explicitly moved). Inspect the changes and save the CSV. Click a visible point
-in the 3-D view to select its row; selecting an editor row focuses its saved
-preview. Unsaved coordinates are refreshed in 3-D after saving and previewing.
-The editor accepts at most 10,000 rows / 16 MiB and keeps bounded undo history.
 
 New embedded-BoR selections enable shadowing and can generate a revolved
 shadow surface without an external mesh. Its radial sag is bounded by one
