@@ -1750,6 +1750,76 @@ class PhaseAnalysisOptions(WindowTestCase):
         check("wide steps", " among the selected samples")
         check("signed")
 
+    def test_an_unavailable_analysis_leaves_no_other_plot(self):
+        """The plot of other datasets, or of another view, would look like the result."""
+        analysis, window = self.analysis, self.window
+
+        def curves():
+            return [line for axes in window.plot_figure.axes for line in axes.lines if len(line.get_xdata())]
+
+        def unavailable(reason):
+            self.assertEqual(curves(), [])
+            self.assertEqual([axes.get_title() for axes in window.plot_figure.axes], [""])
+            self.assertRegex(analysis.summary.text(), f"Analysis unavailable: {reason}")
+            self.assertEqual(window.status.currentMessage(), analysis.summary.text())
+        self.view(analysis.phase_view, "I/Q overlay A / B")
+        for hold in (False, True):      # This view draws anew with Hold, too.
+            window.btn_hold.setChecked(hold)
+            self.dataset(analysis.dataset_combo, "turn")
+            shown = len(curves())
+            self.assertGreater(shown, 0)
+            self.dataset(analysis.dataset_combo, "coarse")
+            unavailable("signed has no matching azimuth=345 deg cut")
+            self.dataset(analysis.dataset_combo, "turn")
+            self.assertEqual(len(curves()), shown)
+        window.btn_hold.setChecked(False)
+        # The view has the same limits and markers afterward.
+        window.btn_auto_scale.setChecked(False)
+        self.view(analysis.phase_view, "Frequency phase-slope fit")
+        window.plot_figure.axes[0].set_xlim(9.0, 10.0)
+        window._add_plot_marker(window._marker_lines()[0], 3)
+        self.view(analysis.axis_combo, "Azimuth")
+        unavailable("Select Frequency as the cut axis")
+        self.view(analysis.axis_combo, "Azimuth")
+        self.view(analysis.axis_combo, "Frequency")
+        np.testing.assert_allclose(window.plot_figure.axes[0].get_xlim(), (9.0, 10.0))
+        self.assertEqual(len(window._plot_marker_list()), 1)
+        window.btn_auto_scale.setChecked(True)
+        # With Hold, the curves of this view stay, and those of another view don't.
+        window.btn_hold.setChecked(True)
+        self.dataset(analysis.dataset_combo, "coarse")
+        held = curves()
+        self.view(analysis.axis_combo, "Azimuth")
+        self.assertIn("Analysis unavailable", analysis.summary.text())
+        self.assertEqual(curves(), held)
+        self.view(analysis.axis_combo, "Frequency")
+        self.assertEqual(len(curves()), len(held))
+        self.view(analysis.phase_view, "I/Q overlay A / B")
+        unavailable("signed has no matching")
+        window.btn_hold.setChecked(False)
+        # An ordinary plot, and a replot after the panel was closed.
+        self.click("azimuth_rect")
+        self.assertTrue(curves())
+        self.click("phase_analysis")
+        unavailable("coarse and signed have no common azimuth")
+        self.assertFalse(analysis.isHidden())
+        self.dataset(analysis.dataset_combo, "turn")
+        self.assertTrue(curves())
+        analysis.deactivate()
+        self.assertTrue(curves())
+        self.dataset(analysis.dataset_combo, "coarse")
+        window._render_plot_mode(window.last_plot_mode)
+        self.settle()
+        self.assertTrue(analysis.isHidden())
+        unavailable("coarse and signed have no common azimuth")
+        # Polarization without a dataset.
+        self.dataset(analysis.dataset_combo, "turn")
+        self.click("polarization")
+        self.assertTrue(curves())
+        self.select()
+        self.update()
+        unavailable("Select a dataset")
+
     def test_update_keeps_the_datasets(self):
         analysis, window = self.analysis, self.window
 
