@@ -2,6 +2,10 @@
 from __future__ import annotations
 
 import json
+import os
+import re
+import textwrap
+from functools import lru_cache
 from itertools import islice
 from types import SimpleNamespace
 import numpy as np
@@ -9,6 +13,7 @@ from matplotlib import colormaps
 from matplotlib.collections import LineCollection
 from matplotlib.colors import Normalize
 from matplotlib.cm import ScalarMappable
+from matplotlib.layout_engine import ConstrainedLayoutEngine
 from matplotlib.patches import Circle, PathPatch
 from matplotlib.path import Path
 from matplotlib.transforms import IdentityTransform
@@ -28,6 +33,60 @@ from GRIM_Backend.plotting.iq_tools import (
 class _NumberSpin(QDoubleSpinBox):
     def textFromValue(self, value):
         return f"{value:.10g}"
+
+
+class _LegendBesideLayout(ConstrainedLayoutEngine):
+    """Keeps the legend of the I/Q plot beside it, where it covers no sample, and the axis label below the offset.
+
+    A plot with equal scales is a narrow box in a wide canvas. A legend that the user dragged stays where it is.
+    """
+
+    axes = fit_legend = None
+    _placed = _label_pad = fitted_height = None
+
+    def execute(self, figure):
+        axes, renderer = self.axes, figure._get_renderer()
+        axis, offset = axes.xaxis, axes.xaxis.get_offset_text()
+        if self._label_pad is None:
+            self._label_pad = axis.labelpad
+        axis.get_tightbbox(renderer)     # Sets the offset, such as "1e−6+1.32".
+        room = offset.get_window_extent(renderer).height * 72. / figure.dpi if offset.get_text() else 0.
+        axis.labelpad = self._label_pad + room
+        legend = axes.get_legend()
+        shown = legend is not None and legend.get_visible()
+        # A click ends with the place of the legend rounded, a drag with another one.
+        own_place = shown and not legend.get_animated() and not (isinstance(legend._loc, tuple) and (
+            self._placed is None or not np.allclose(legend._loc, self._placed, rtol=0., atol=1e-6)))
+        gap, full, height = .06 * figure.dpi, figure.bbox.width, figure.bbox.height / figure.dpi
+        if own_place and height != self.fitted_height:
+            self.fitted_height = height
+            legend = self.fit_legend()
+        if shown:
+            legend.set_in_layout(False)
+            box = legend.get_window_extent(renderer)
+        room = min(.6, (box.width + 2. * gap) / full) if shown else 0.
+        for attempt in range(2):
+            self.set(rect=(0., 0., 1. - room, 1.))
+            super().execute(figure)
+            if not own_place:
+                return
+            parts = [ax.get_tightbbox(renderer, for_layout_only=True) for ax in figure.axes]
+            parts.append(axis.label.get_window_extent(renderer))
+            plot = axes.get_window_extent(renderer)
+            bottom = plot.y1 - box.height
+            if bottom >= gap:
+                break
+            # A long one reaches up beside the title, which can be wider than the plot under it.
+            bottom = min(gap, figure.bbox.height - gap - box.height)
+            title = axes.title.get_window_extent(renderer)
+            parts.append(title)
+            missing = title.x1 + 2. * gap + box.width - full
+            if missing < 1. or attempt:
+                break
+            room = min(.6, room + 2. * missing / full)     # The plot moves by half of it.
+        left = max(0., min(max(part.x1 for part in parts) + gap, full - gap - box.width))
+        self._placed = ((left - plot.x0) / plot.width, (bottom - plot.y0) / plot.height)
+        legend.set_loc(self._placed)
 
 
 class _GuideCircle(Circle):
@@ -132,6 +191,74 @@ def _scale_label(scaling, unit):
     return unit if scaling == "native" else ("fraction of common peak" if scaling == "common_peak" else "unit amplitude")
 
 
+_LEGEND_LINE = 30     # characters
+_BETWEEN = r"[\s_,;/|-]"     # words
+
+
+def _cut(text, start, most):
+    """A text without its middle: whole words from about its first ``start`` characters, then its last words."""
+    if len(text) <= most:
+        return text
+    head = re.match(rf"(.*(?!{_BETWEEN}).){_BETWEEN}", text[:start + 1])
+    head = head[1] if head else text[:start]
+    first = len(text) - (most - 3 - len(head))
+    tail = re.search(rf"{_BETWEEN}((?!{_BETWEEN}).+)", text[first - 1:])
+    return f"{head} … {tail[1] if tail else text[first:]}".replace("… …", "…")
+
+
+@lru_cache(8)
+def _shared_and_own(labels):
+    """What labels such as "name | HH | azimuth=0 deg, elevation=0 deg" have in common, and what each has of its own.
+
+    Long names that begin or end alike, such as the runs of one day, share that. What is still long loses its middle,
+    but only where labels that differ still do.
+    """
+    parts = []
+    for label in labels:
+        name, *rest = label.rsplit(" | ", 2)
+        parts.append([name, *rest[:1], *(rest[1].split(", ") if len(rest) == 2 else ())])
+    shared, own = [], list(labels)
+    if len({len(part) for part in parts}) == 1:
+        same = [len(set(column)) == 1 for column in zip(*parts)]
+        if all(same):
+            same[0] = False
+        shared = [text for text, common in zip(parts[0], same) if common]
+        names = [part[0] for part in parts]
+        if len(set(names)) > 1 and max(map(len, names)) > _LEGEND_LINE:
+            # All words but the last one, so that an entry reads "… run 2".
+            beginning = "".join(re.findall(rf"(?:(?!{_BETWEEN}).)*{_BETWEEN}+", os.path.commonprefix(names))[:-1])
+            beginning = beginning if len(beginning) > 8 else ""
+            names = [name[len(beginning):] for name in names]
+            ending = re.search(rf"{_BETWEEN}.*|$", os.path.commonprefix([name[::-1] for name in names])[::-1])[0]
+            ending = ending if 12 < len(ending) < min(map(len, names)) else ""
+            if beginning or ending:
+                shared.insert(0, f"{beginning.rstrip()} … {re.sub(f'^{_BETWEEN}+', '', ending)}".strip())
+            for part, name in zip(parts, names):
+                part[0] = ("… " if beginning else "") + name[:len(name) - len(ending)] + (" …" if ending else "")
+        own = [" | ".join(text for text, common in zip(part, same) if not common) or part[0] for part in parts]
+    most = _LEGEND_LINE * 2 - 4 if len(labels) < 5 else _LEGEND_LINE
+    while most < max(map(len, own)):
+        for start in sorted(range(1, most - 3), key=lambda start: abs(start - most // 2 + 2)):
+            cut = [_cut(text, start, most) for text in own]
+            if len(set(cut)) == len(set(own)):
+                return shared, cut
+        most += _LEGEND_LINE // 2
+    return shared, own
+
+
+def _view_limits(field):
+    """Limits with room for whole markers at the edge, and for the numbers of an axis with a small range."""
+    low = np.array((field.real.min(), field.imag.min()), dtype=float)
+    high = np.array((field.real.max(), field.imag.max()), dtype=float)
+    middle, half = (low + high) / 2., (high - low) / 2.
+    if not half.any():
+        half[:] = .05 * (np.abs(middle).max() or 1.)
+    half = half + .18 * half.max()
+    half = np.maximum(half, (.8 * half[1], .35 * half[0]))
+    (left, bottom), (right, top) = middle - half, middle + half
+    return tuple(map(float, (left, right, bottom, top)))
+
+
 def _overview_indices(run, field, budget):
     """Bound a parametric path while keeping both component extrema in order."""
     budget = max(6, int(budget))
@@ -233,11 +360,13 @@ class IQController:
                 return float(np.max(np.abs(source.field[valid]))) if np.any(valid) else 0.
             peak = max(selected_peak(source) for source in cuts)
             self.series = [iq_series(c, common_peak=peak, **self._kwargs) for c in cuts]
+            self._labels = [c.label for c in cuts]
             self._primary = self.series[-1]
             self.summary = "Color follows the sweep. Circles start segments; squares end them. Click a point or enter a coordinate."
         elif self.mode in {"iq_compare", "iq_difference"}:
             other = self.panel._cut(reference=True)
             report = compare_iq(self.cut, other, **self._kwargs)
+            self._labels = [self.cut.label, other.label]
             self.series = [report["left"], report["right"]] if self.mode == "iq_compare" else [report["difference"]]
             self._primary = self.series[0]
             self.result_rows.extend((("Reference B", other.label, "Shared physical coordinates; no interpolation"),
@@ -253,6 +382,7 @@ class IQController:
                                    delay_ns=self.controls.delay_ns.value() if self.cut.axis == "frequency" else 0.,
                                    time_sign=sign, **self._kwargs)
             self.series, self._primary = [report["original"], report["compensated"]], report["original"]
+            self._labels = [self.cut.label]
             self.result_rows.extend((("Removed phase offset", f"{report['phase_offset_deg']:.9g}", "deg at reference frequency"),
                                      ("Removed delay", f"{report['delay_ns']:.9g}", "ns; frequency cuts only"),
                                      ("Reference frequency", str(report["reference_frequency"]), self.cut.x_unit if self.cut.axis == "frequency" else "Not applicable"),
@@ -263,6 +393,7 @@ class IQController:
         elif self.mode == "iq_repeat":
             self._repeat_cuts, notes = self.panel._iq_repeat_cuts()
             self._notes.extend(notes)
+            self._labels = [cut.label for cut in self._repeat_cuts]
             self._repeat_prepared = prepare_repeat_iq(self._repeat_cuts, floor_db=self.panel.floor.value())
             self._primary = iq_series(self.cut, **self._kwargs)
             self.summary = "Each point is one selected run at the same physical coordinate. Cross = complex mean; spread describes repeatability."
@@ -286,9 +417,11 @@ class IQController:
     def _build(self):
         self.figure.clear()
         linked = self.controls.linked_checkbox.isChecked() and self.mode != "iq_repeat"
-        # Keep the equal-scale I/Q axes and its colorbar centered together.
+        # Keep the equal-scale I/Q axes, its colorbar and its legend centered together.
         # Linked sweep axes need their independent rectangular layout.
-        self.figure.set_layout_engine("constrained" if linked else "compressed")
+        self._layout = layout = _LegendBesideLayout(compress=not linked)
+        layout.fit_legend = self._fit_legend
+        self.figure.set_layout_engine(layout)
         self.figure._grim_independent_x = linked
         if linked:
             grid = self.figure.add_gridspec(2, 2, width_ratios=(1.35, 1))
@@ -299,6 +432,7 @@ class IQController:
         else:
             self.iq_axes = self.figure.add_subplot(111)
             self.axes = [self.iq_axes]
+        layout.axes = self.iq_axes
         getter = getattr(self.owner, "_effective_colormap", None)
         self.cmap = colormaps.get_cmap(getter() if callable(getter) else "turbo")
         x = np.concatenate([np.asarray(item["x"])[np.isfinite(item["x"])] for item in self.series]) if self.series else self._primary["x"][self._indices]
@@ -370,6 +504,7 @@ class IQController:
         # Legend describes series without encoding a misleading fixed sweep color.
         label = self._series_label(index, item)
         legend, = ax.plot([], [], linestyle=style, marker=marker, color="0.55", label=label)
+        legend._grim_legend_text = legend_text = self._legend_text(index)
         self._register_marker_line(legend, item, "legend")
         cursor, = ax.plot([], [], "o", markersize=10, markerfacecolor="none",
                           markeredgecolor="#f4a261", markeredgewidth=2, zorder=10, label="_iq_cursor")
@@ -391,13 +526,14 @@ class IQController:
                 line, = target.plot(dx, dy, linestyle=style, linewidth=1.1,
                                     marker="." if len(item["runs"]) > np.count_nonzero(validity) / 2 else None,
                                     markersize=3, label=legend_label, color=f"C{index % 10}")
+                line._grim_legend_text = f"{legend_text} ({item['level_unit']})" if target is top else legend_text
                 if reduced:
                     line._grim_native_samples = NativeSamples.curve(xx, yy)
                     line._grim_display_reduced = True
                 self._register_marker_line(line, item, "magnitude" if target is top else "phase")
             units = {entry["level_unit"] for entry in self.series}
             top.set(ylabel=self.cut.level_unit if len(units) == 1 else "Native log level (units in legend)", title="Native return strength")
-            if len(units) > 1: top.legend(fontsize="small")
+            if len(units) > 1: self._add_legend(top)
             bottom.set(xlabel=f"{self.cut.axis.capitalize()} ({self.cut.x_unit})", ylabel="Phase (deg)")
             for target in (top, bottom): target.grid(True, alpha=.2)
             for target in (top, bottom):
@@ -424,6 +560,53 @@ class IQController:
         if self.mode == "iq_difference": return "A − B"
         return item["label"]
 
+    def _legend_text(self, index):
+        """Only what tells the entries apart. The head of the legend names what they have in common."""
+        if self.mode == "iq_compensated": return "Original" if index == 0 else "Corrected"
+        if self.mode == "iq_difference": return "A − B"
+        text = _shared_and_own(tuple(self._labels))[1][index]
+        if self.mode == "iq_compare": text = ("A: " if index == 0 else "B: ") + text
+        return "\n".join(textwrap.wrap(text, _LEGEND_LINE))
+
+    def _add_legend(self, ax, *, show=True):
+        """Show the legend, or keep how it is to look for when the Legend button is switched on."""
+        options = ax._grim_legend_options = {"fontsize": "small"}
+        if ax is self.iq_axes and self.mode in {"iq", "iq_compare", "iq_repeat"}:
+            lines = [""]
+            for text in _shared_and_own(tuple(self._labels))[0]:
+                if lines[-1] and len(lines[-1]) + len(text) < _LEGEND_LINE - 1:
+                    lines[-1] += f", {text}"
+                else:
+                    lines[-1] += "," if lines[-1] and not lines[-1].endswith("…") else ""
+                    lines.append(text)
+            head = "\n".join(line for text in lines for line in textwrap.wrap(text, _LEGEND_LINE))
+            options.update(title=head, title_fontsize="small", alignment="left")
+        self._layout.fitted_height = None
+        button = getattr(self.owner, "chk_plot_legend", None)
+        if show and (button is None or button.isChecked()):
+            self._make_legend(ax)
+        elif ax.get_legend() is not None:
+            ax.get_legend().remove()
+
+    @staticmethod
+    def _make_legend(ax):
+        handles, labels = ax.get_legend_handles_labels()
+        labels = [getattr(handle, "_grim_legend_text", label) for handle, label in zip(handles, labels)]
+        return ax.legend(handles, labels, **ax._grim_legend_options)
+
+    def _fit_legend(self):
+        """Make the legend beside the plot as large as the height of the canvas allows."""
+        ax = self.iq_axes
+        for size, spacing, columns in (("small", .5, 1), ("small", .2, 1), (6.5, .2, 1), (6.5, .2, 2), (6.5, .2, 3)):
+            ax._grim_legend_options.update(fontsize=size, title_fontsize=size, labelspacing=spacing, ncols=columns)
+            legend = self._make_legend(ax)
+            if legend.get_window_extent(self.figure._get_renderer()).height < .95 * self.figure.bbox.height:
+                break
+        if callable(getattr(self.owner, "_configure_legend", None)):
+            self.owner._configure_legend(legend, ax)
+            self.owner._sync_dataset_legend(ax)
+        return legend
+
     def _finish_iq_axes(self):
         ax = self.iq_axes
         unit = _scale_label(self.scaling, self._primary["field_unit"])
@@ -438,13 +621,15 @@ class IQController:
             data = np.concatenate([np.asarray(item["field"])[item["valid"]] for item in self.series])
         finite = data[np.isfinite(data)]
         if len(finite):
-            ax._grim_data_limits = (float(finite.real.min()), float(finite.real.max()),
-                                    float(finite.imag.min()), float(finite.imag.max()))
-        elif hasattr(ax, "_grim_data_limits"):
-            del ax._grim_data_limits
-        ax.relim(visible_only=True); ax.autoscale_view()
+            ax._grim_data_limits = left, right, bottom, top = _view_limits(finite)
+            ax.margins(0.)     # for Fit
+            ax.set_xlim(left, right); ax.set_ylim(bottom, top)
+        else:
+            if hasattr(ax, "_grim_data_limits"):
+                del ax._grim_data_limits
+            ax.relim(visible_only=True); ax.autoscale_view()
         self._make_guides()
-        if self.mode != "iq" or len(self.series) > 1: ax.legend(loc="best", fontsize="small")
+        self._add_legend(ax, show=self.mode != "iq" or len(self.series) > 1)
 
     def _make_guides(self):
         """Create display guides without changing any sample calculations."""
@@ -460,9 +645,11 @@ class IQController:
             self._guide_artists.extend((
                 ax.axhline(0, color="0.5", alpha=.35, linewidth=.7, label="_phase_guide"),
                 ax.axvline(0, color="0.5", alpha=.35, linewidth=.7, label="_phase_guide")))
-            for label, position in (("0°", (radius, 0)), ("+90°", (0, radius)),
-                                    ("±180°", (-radius, 0)), ("−90°", (0, -radius))):
-                annotation = ax.annotate(label, position, xytext=(3, 3), textcoords="offset points",
+            # Inside the edge, where the title and the numbers beside the plot stay readable.
+            for label, position, dx, dy in (("0°", (radius, 0), -3, 3), ("+90°", (0, radius), 3, -3),
+                                            ("±180°", (-radius, 0), 3, 3), ("−90°", (0, -radius), 3, 3)):
+                annotation = ax.annotate(label, position, xytext=(dx, dy), textcoords="offset points",
+                                         ha="right" if dx < 0 else "left", va="top" if dy < 0 else "baseline",
                                          color=text_color, alpha=.85, fontsize=8)
                 annotation.set_label("_iq_guide"); self._guide_artists.append(annotation)
         else:
@@ -638,6 +825,7 @@ class IQController:
             marker.set_data([fields[index].real], [fields[index].imag])
             marker.set_color(self.cmap(index / max(1, len(fields) - 1)))
             marker.set_label(report["labels"][index] if len(fields) <= 8 else "_run")
+            marker._grim_legend_text = self._legend_text(int(report["cut_indices"][index]))
         mean = report["display_mean_field"]
         self._repeat_mean.set_data([np.real(mean)], [np.imag(mean)])
         # Hide guides during relim so yesterday's radius cannot enlarge today's
@@ -650,8 +838,6 @@ class IQController:
         if already_drawn:
             theme = getattr(self.owner, "_apply_plot_theme", None)
             if callable(theme): theme()
-            legend = getattr(self.owner, "_toggle_legend", None)
-            if callable(legend): legend()
             sync = getattr(self.owner, "_sync_plot_limit_spins_from_axes", None)
             if callable(sync): sync(ax)
         self._repeat_initialized = True
@@ -709,7 +895,7 @@ def prepare_iq(cut, mode, *, settings, reference=None, repeats=None, held=None, 
                          maximum_gap=settings['maximum_gap'], region=settings['region'])
     state._prepare()
     result = {key: getattr(state, key) for key in
-              ('series', 'result_rows', '_notes', '_repeat_cuts', '_kwargs', '_primary', 'summary', '_indices')}
+              ('series', 'result_rows', '_notes', '_repeat_cuts', '_kwargs', '_primary', 'summary', '_indices', '_labels')}
     if hasattr(state, '_repeat_prepared'):
         result['_repeat_prepared'] = state._repeat_prepared
     if hasattr(state.figure, '_grim_iq_held'):

@@ -176,6 +176,7 @@ def classic_qss_overrides(palette: Mapping[str, object]) -> str:
     QHeaderView::section {{
         background: {face}; color: {text}; border: 2px solid; border-color: {raised}; padding: 3px 6px;
     }}
+    QTableCornerButton::section {{ background: {face}; border: 2px solid; border-color: {raised}; }}
 
     QScrollBar:vertical {{ background: {checked_face}; width: 16px; margin: 16px 0 16px 0; border: none; }}
     QScrollBar:horizontal {{ background: {checked_face}; height: 16px; margin: 0 16px 0 16px; border: none; }}

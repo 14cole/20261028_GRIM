@@ -135,6 +135,8 @@ guides. Both stay collapsed until requested. The coordinate box and slider snap
 to native samples; clicking the I/Q curve or a linked plot selects the same
 coordinate. The default colormap is Turbo and follows the sweep coordinate.
 Start/end symbols and arrows show acquisition order, not elapsed time.
+The legend stands beside the plot, where it covers no sample, and can be dragged.
+Its head holds what all entries have in common; each entry names only the rest.
 
 Use **Hide settings** / **Show settings** in the analysis header to toggle its controls while
 keeping the current plot and I/Q cursor active. Expanded controls scroll when

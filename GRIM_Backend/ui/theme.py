@@ -18,11 +18,40 @@ def _branch_arrow_uri(points: str, fill: str) -> str:
     return "data:image/svg+xml;base64," + base64.b64encode(svg.encode()).decode()
 
 
+def _halfway(first: object, second: object) -> str:
+    """The color between two "#rrggbb" colors."""
+    channels = ((int(str(color)[at:at + 2], 16) for color in (first, second)) for at in (1, 3, 5))
+    return "#" + "".join(f"{sum(pair) // 2:02x}" for pair in channels)
+
+
 def build_qss(palette: Mapping[str, object]) -> str:
     qss = _build_base_qss(palette)
     if is_classic_palette(palette):
         qss += classic_qss_overrides(palette)
+    else:
+        qss += _build_bars_qss(palette)
     return qss
+
+
+def _build_bars_qss(palette: Mapping[str, object]) -> str:
+    """Rules for the bars that Qt would draw in the light or dark colors that Windows is set to."""
+    return f"""
+    QSplitter::handle {{ background: {palette['border']}; }}
+    QSplitter::handle:hover {{ background: {palette['checked_border']}; }}
+    QScrollBar:vertical {{ background: {palette['panel_bg']}; width: 14px; margin: 0; border: none; }}
+    QScrollBar:horizontal {{ background: {palette['panel_bg']}; height: 14px; margin: 0; border: none; }}
+    QScrollBar::handle {{
+        background: {_halfway(palette['panel_bg'], palette['muted'])}; border-radius: 4px; margin: 2px;
+    }}
+    QScrollBar::handle:vertical {{ min-height: 24px; }}
+    QScrollBar::handle:horizontal {{ min-width: 24px; }}
+    QScrollBar::handle:hover {{ background: {palette['muted']}; }}
+    QScrollBar::add-line, QScrollBar::sub-line {{ width: 0; height: 0; }}
+    QScrollBar::add-page, QScrollBar::sub-page {{ background: transparent; }}
+    QToolBar::separator {{ background: {palette['border']}; }}
+    QToolBar::separator:horizontal {{ width: 1px; margin: 6px 3px; }}
+    QToolBar::separator:vertical {{ height: 1px; margin: 3px 6px; }}
+    """
 
 
 def _build_base_qss(palette: Mapping[str, object]) -> str:
@@ -75,6 +104,9 @@ def _build_base_qss(palette: Mapping[str, object]) -> str:
         selection-color: white;
     }}
     QHeaderView::section {{ background: {palette['head_bg']}; color: {palette['text']}; border: none; padding: 6px; }}
+    QTableCornerButton::section {{ background: {palette['head_bg']}; border: none; }}
+    QAbstractScrollArea::corner {{ background: {palette['panel_bg']}; }}    /* Between two scroll bars. */
+    QTabBar {{ qproperty-drawBase: 0; }}    /* Windows 11 fills the space beside the tabs in its own color. */
     QTabWidget::pane {{ border: 1px solid {palette['border']}; background: {palette['panel_bg']}; }}
     QTabBar::tab {{ background: {palette['panel_bg']}; color: {palette['text']}; border: 1px solid {palette['border']}; border-bottom: 0; padding: 6px 12px; margin-right: 2px; border-top-left-radius: 6px; border-top-right-radius: 6px; }}
     QTabBar::tab:selected {{ background: {palette['head_bg']}; color: {palette['text']}; border-color: {palette['checked_border']}; }}
@@ -147,6 +179,7 @@ def _build_base_qss(palette: Mapping[str, object]) -> str:
         background: {palette['head_bg']}; color: {palette['text']}; border: 1px solid {palette['border']};
         border-radius: 4px; padding: 2px 6px; font-family: "Consolas","Courier New",monospace; font-size: 11px;
     }}
+    QScrollArea > QWidget > QWidget {{ background: {palette['panel_bg']}; }}
     QScrollArea#controlDock {{ background: {palette['win_bg']}; border: none; }}
     QScrollArea#featureBodyScroll, QScrollArea#featurePointScroll,
     QScrollArea#featureLineScroll,
