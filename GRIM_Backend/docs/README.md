@@ -158,6 +158,9 @@ Reference B, channel, or coordinate adds a curve. A and B are compared at the
 samples that both have. If there are none, as with steps of 8.0, 8.2 and of 8.1,
 8.3 GHz, the line above the plot says that there is nothing to compare.
 
+If a phase or polarization analysis is unavailable, the line above the plot says
+why, and the previous plot is cleared. With **Hold**, the curves of this view stay.
+
 - **I/Q trajectory** shows real versus imaginary complex field. Radius is
   amplitude; squared radius is the dataset's linear RCS, scattering width, or
   power ratio. Native components use meters for 3-D RCS, square-root meters for

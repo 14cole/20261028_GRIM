@@ -132,7 +132,8 @@ class InlineEngineeringAnalysis(EngineeringAnalysisPresenter, QWidget):
         self._saved_canvas_minimum = self.canvas.minimumSize()
         self._updating = True
         self._rendering = False
-        self.active_key = None
+        self.active_key = self._analysis_hidden_replot = None
+        self._cleared_limits = None, []     # The view and the limits of the plot before an unavailable analysis.
         self._analysis_runner = PlotJobRunner(self)
         self._analysis_runner.publication_failed.connect(lambda error: self._show_analysis_error(self.active_key or 'phase', error))
         self._cut_cache = {}
@@ -690,7 +691,31 @@ class InlineEngineeringAnalysis(EngineeringAnalysisPresenter, QWidget):
         # Dataset B can lack the place at which A is shown instead of the chosen one.
         self.summary.setText((self._missing_note if native else str)(f"Analysis unavailable: {error}"))
         self.summary.setStyleSheet("color: #d99c35;")
+        if key != "measure" and self.owner.plot_figure is self.figure and key in (self.active_key, self._analysis_hidden_replot):
+            self._clear_old_plot(key)
+            status = getattr(self.owner, "status", None)
+            if status is not None:
+                status.showMessage(self.summary.text())     # The panel can be closed.
         self.canvas.draw_idle()
+
+    def _clear_old_plot(self, key):
+        """An analysis that is unavailable leaves no other plot in its place. Held curves of the view stay."""
+        view = self.phase_view.currentData() if key == "phase" else self.pol_view.currentData()
+        signature = getattr(self.figure, "_grim_engineering_signature", None)
+        hold = getattr(self.owner, "btn_hold", None)
+        holds = view not in {"iq_compare", "iq_difference", "iq_compensated", "iq_repeat"}
+        if holds and hold is not None and hold.isChecked() and signature is not None and signature[:2] == (key, view):
+            return
+        if signature is not None:
+            self._cleared_limits = signature, [(axes.get_xlim(), axes.get_ylim()) for axes in self.figure.axes]
+        self._rendering = True
+        try:
+            self.owner.last_plot_mode = "engineering_" + key
+            for name, options in (("_start_plot_render", {}), ("_clear_plot", {"keep_annotations": True})):
+                step = getattr(self.owner, name, None)
+                if callable(step): step(**options)
+        finally:
+            self._rendering = False
 
     def _invalidate_recipe(self):
         self.owner.last_python_plot_spec = None
@@ -782,6 +807,8 @@ class InlineEngineeringAnalysis(EngineeringAnalysisPresenter, QWidget):
             signature += (self.iq_controls.scale_combo.currentData(), self.iq_controls.linked_checkbox.isChecked(), cut.linear_quantity)
         same_layout = getattr(self.figure, "_grim_engineering_signature", None) == signature
         old_limits = [(axes.get_xlim(), axes.get_ylim()) for axes in self.figure.axes] if same_layout else []
+        if not same_layout and getattr(self.figure, "_grim_blanked_signature", None) == signature == self._cleared_limits[0]:
+            old_limits = self._cleared_limits[1]
         hold = getattr(self.owner, "btn_hold", None)
         held = bool(hold is not None and hold.isChecked() and self.figure.axes and
                     same_layout)
