@@ -152,17 +152,19 @@ def take(state, number, title, revises=None):
         state['enrolled'] = [e for e in state['enrolled'] if e['branch'] != entry['branch']] + [entry]
         print('enrolled', entry['session'], 'on', entry['branch'])
     elif kind == 'SUBMIT' or (kind == 'REVISE' and (revises or title)):  # with a title: more work on a merged update
-        branch, sha = data['Branch'].split()[0].strip('`'), re.findall(r'\b[0-9a-f]{40}\b', data['Commit'].splitlines()[0].lower())
+        # "Commit: ID", or a numbered list of commits, each line with its ID first.
+        said = data['Commit'].splitlines()[0] if 'Commit' in data else ' '.join(re.findall(r'(?m)^\d+\. `?([0-9a-f]{7,40})\b', comment['body']))
+        branch, sha = data['Branch'].split()[0].strip('`'), re.findall(r'\b[0-9a-f]{40}\b', said.lower())
         if not sha:  # short IDs, such as 6a96532d; a comment's number has no letter
-            short = re.findall(r'\b(?=\d*[a-f])[0-9a-f]{7,12}\b', data['Commit'].splitlines()[0].lower())
+            short = re.findall(r'\b(?=\d*[a-f])[0-9a-f]{7,12}\b', said.lower())
             sha = [json.loads(gh(f'repos/{repo}/commits/{x}'))['sha'] for x in dict.fromkeys(short)]
         if not sha:
-            raise SystemExit(f"no commit ID in {data['Commit'].splitlines()[0]!r}")
+            raise SystemExit(f"no commit ID in {said!r}")
         # Of several commits on the line, such as the one that it was built on, the one that holds all the others is meant.
         within = lambda one, other: json.loads(gh(f'repos/{repo}/compare/{one}...{other}'))['status'] in ('identical', 'ahead')
         sha = next((x for x in dict.fromkeys(sha) if all(within(other, x) for other in sha if other != x)), None)
         if not sha:
-            raise SystemExit(f"none of the commits in {data['Commit']!r} holds the others")
+            raise SystemExit(f"none of the commits in {said!r} holds the others")
         head = json.loads(gh(f'repos/{repo}/branches/{branch}'))['commit']['sha']
         on_branch = json.loads(gh(f'repos/{repo}/compare/{sha}...{head}'))['status'] in ('identical', 'ahead')
         gap = json.loads(gh(f'repos/{repo}/compare/main...{sha}'))

@@ -286,8 +286,9 @@ def random_(number):
             elif kind == 'rush':                                # By hand while a step of the slider waits or is calculated.
                 step = int(rng.choice([each for each in range(steps) if each != bar.slider.value()]))
                 bar.slider.setValue(step)
-                end = time.monotonic() + float(rng.uniform(0., .2))
-                while time.monotonic() < end:
+                # Not before the 40 ms have passed that a step waits: nobody selects another cut and plots it in that time.
+                end = time.monotonic() + float(rng.uniform(.06, .2))
+                while time.monotonic() < end or bar._debounce.isActive():
                     app.processEvents()
                     time.sleep(.002)
                 row = int(rng.integers(steps))

@@ -33,4 +33,4 @@ In the real window on Linux, on a rocket with an inlet, latches, bolts, a joint 
 
 ## Tests
 
-The same runs as for [UPD-143](../UPD-143/README.md). My scripts for the Assembly tab on Windows: all 179 points of the first table are right on both versions. In the random use, a step with the arrow keys did nothing there, because the window of my test was not in front. The same happens on Linux when I put it behind. I repeat that part in the next run.
+The same runs as for [UPD-143](../UPD-143/README.md). My scripts for the Assembly tab on Windows: right on both versions. In the random use, a step with the arrow keys did nothing at first, because the window of my test was not in front. Repeated on `main` with the window in front: 181 right, 0 wrong on both versions.

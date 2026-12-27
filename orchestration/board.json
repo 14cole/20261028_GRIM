@@ -2121,10 +2121,10 @@
       "session": "Assembly tab, session_01YC27BxKCvi7dcKHknP4FtY",
       "title": "Assembly: the files of a part dropped again update that part",
       "branch": "claude/youthful-gates-63eksi",
-      "sha": "f9a27bfba28325c2a18c01a9f52d470f6d117d8c",
-      "state": "Changes requested",
-      "next": "With 2-D files named like skin.grim and skin_2.grim, a line can get the wrong skin when they are dropped again",
-      "comment": 8131708961,
+      "sha": "5813c4b3354c0af1bc407de0291994623c401f39",
+      "state": "In review",
+      "next": "UPD-148, 151 and 153 are being tested together",
+      "comment": 8132317677,
       "base": "408cc131cf4910b4d196eafdac3151a6afd57884"
     },
     {
@@ -2135,7 +2135,7 @@
       "branch": "claude/great-wozniak-0th2pz",
       "sha": "74ee362910d2fe4fa33acf270f1cee80a62ad917",
       "state": "In review",
-      "next": "Being tested on Linux and Windows",
+      "next": "Right on Linux and Windows. One part of my own check is repeated on Windows, then they go into main",
       "comment": 8130889308,
       "base": "95c238c859a3f442865f67b12376d7fb5eaa337f"
     },
@@ -2147,7 +2147,7 @@
       "branch": "claude/great-wozniak-0th2pz",
       "sha": "e47ca90c496a7f3928bc77d606303b91cfbe0dd4",
       "state": "In review",
-      "next": "Being tested on Linux and Windows",
+      "next": "Right on Linux and Windows. One part of my own check is repeated on Windows, then they go into main",
       "comment": 8131213000,
       "base": "ab360727e919857298e7086333fcb71fa8361779"
     },
@@ -2159,7 +2159,7 @@
       "branch": "claude/youthful-gates-63eksi",
       "sha": "f9a27bfba28325c2a18c01a9f52d470f6d117d8c",
       "state": "In review",
-      "next": "Right on Linux. It goes into main together with UPD-148",
+      "next": "UPD-148, 151 and 153 are being tested together",
       "comment": 8131708961,
       "base": "408cc131cf4910b4d196eafdac3151a6afd57884"
     },
@@ -2171,9 +2171,21 @@
       "branch": "claude/great-wozniak-0th2pz",
       "sha": "fa121e20825add2bbc9b0f4c320705d29c82326b",
       "state": "In review",
-      "next": "Being tested on Linux and Windows",
+      "next": "Right on Linux and Windows. One part of my own check is repeated on Windows, then they go into main",
       "comment": 8131541455,
       "base": "ab360727e919857298e7086333fcb71fa8361779"
+    },
+    {
+      "id": "UPD-153",
+      "area": "Assembly",
+      "session": "Assembly tab, session_01YC27BxKCvi7dcKHknP4FtY",
+      "title": "Assembly: a fin without thickness has two sides",
+      "branch": "claude/youthful-gates-63eksi",
+      "sha": "4ba2418e150dca9bd7a231504e0c00472874b88d",
+      "state": "In review",
+      "next": "UPD-148, 151 and 153 are being tested together",
+      "comment": 8132317447,
+      "base": "408cc131cf4910b4d196eafdac3151a6afd57884"
     }
   ],
   "waiting": [],
@@ -2416,7 +2428,9 @@
     8131213000,
     8131231757,
     8131541455,
-    8131708961
+    8131708961,
+    8132317447,
+    8132317677
   ],
   "owner_decisions": [
     "UPD-002: FREDDY refuses oblique TE through a magnetic directional layer and explains why (2026-12-23).",

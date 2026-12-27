@@ -323,7 +323,8 @@ def rules():
             if not can:
                 return wrong if failed else [*wrong, f'nothing can be compared, but it says {said[:100]!r}']
             if not common:         # The plot is empty then, and Results says "Common / usable samples 0 / 0".
-                return wrong if not failed and not len(drawn()[-1].get_xdata()) else [*wrong, f'nothing in common, but {len(drawn()[-1].get_xdata())} points: {said[:100]!r}']
+                points = len(drawn()[-1].get_xdata()) if drawn() else 0        # Without a curve since UPD-140
+                return wrong if not failed and not points else [*wrong, f'nothing in common, but {points} points: {said[:100]!r}']
         if view == 'slope' and axis != 'frequency':
             return wrong if failed else [*wrong, 'a slope over another axis']
         if failed:
