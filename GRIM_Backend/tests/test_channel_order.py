@@ -8,7 +8,6 @@ from unittest.mock import patch
 import numpy as np
 from PySide6.QtWidgets import QDialogButtonBox
 
-from GRIM_Backend.assembly.tree import _align_grids_for_assembly
 from GRIM_Backend.datasets.constants import CONIC_VH_BASIS_CONVENTION as UP
 from GRIM_Backend.datasets.grid import RcsGrid
 from GRIM_Backend.datasets.operations import operation_notes
@@ -87,11 +86,6 @@ class ChannelOrder(unittest.TestCase):
         first, second = np.abs(FIELDS[:2]) ** 2
         np.testing.assert_allclose(total.power, first + second, rtol=1e-5)
         np.testing.assert_allclose(ratio.power, first / second, rtol=1e-5)
-
-    def test_the_assembly_check_still_needs_one_order(self):
-        # "Strict" adds the samples of its inputs by position.
-        with self.assertRaisesRegex(ValueError, "polarization axis mismatch"):
-            _align_grids_for_assembly([grid(0, GRIM), grid(1, SENTRI)], "strict")
 
     def test_the_common_channels_are_combined(self):
         # A PO result has no HV, a SENTRi file has.

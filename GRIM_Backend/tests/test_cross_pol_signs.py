@@ -9,7 +9,6 @@ from unittest.mock import patch
 
 import numpy as np
 
-from GRIM_Backend.assembly.tree import _match_cross_pol_signs
 from GRIM_Backend.datasets.constants import CONIC_VH_BASIS_CONVENTION as UP
 from GRIM_Backend.datasets.grid import RcsGrid
 from GRIM_Backend.datasets.operations import operation_notes
@@ -259,9 +258,6 @@ class SentriImport(unittest.TestCase):
                 difference = first.coherent_subtract(second)
                 np.testing.assert_allclose(difference.rcs, 0.0, atol=1e-6)
                 self.assertIn(CHANGED, difference.history)
-                (one, two), notes = _match_cross_pol_signs((first, second), ("first", "second"))
-                np.testing.assert_allclose(one.coherent_subtract(two).rcs, 0.0, atol=1e-6)
-                self.assertEqual(len(notes), 1)
 
 
 class DatasetsTab(WindowTestCase):

@@ -124,7 +124,6 @@ def _build_base_qss(palette: Mapping[str, object]) -> str:
     QTreeWidget::branch {{ background: {palette['panel_bg']}; }}
     QTreeWidget::branch:has-children:!open {{ image: url("{arrow_right}"); }}
     QTreeWidget::branch:has-children:open  {{ image: url("{arrow_down}"); }}
-    QTreeWidget#assemblyTree::branch:has-children {{ image: none; }}
     QListView::item {{ border: none; padding: 4px 6px; }}
     QListView QLineEdit {{
         background: {palette['panel_bg']}; color: {palette['text']}; border: 1px solid {palette['border']};

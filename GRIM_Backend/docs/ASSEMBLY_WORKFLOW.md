@@ -136,8 +136,7 @@ vehicle that was saved like that keeps its direction: it opens with -90 entered,
 
 Files store V in one of two opposite directions: GHOST, SENTRi, and Assembly
 point it down, and GRIM's conic conversion points it up. A body that declares the
-conic basis is converted when features are added, and Field + inputs that declare
-opposite directions are matched before they are added. VH and HV change sign; VV
+conic basis is converted when features are added. VH and HV change sign; VV
 and HH do not. A file that declares no basis is used as stored. A body with VV and
 HH only can take 3-D parts that stay in place; copies at points, and lines, need VH or HV as well.
 
@@ -447,9 +446,7 @@ same limit applies, that steps far too coarse can look smooth in the samples.
 - Double-click a part to choose its file.
 - **Remove** takes the part out of the vehicle. Its files are kept.
 
-**Combine datasets → Show** affects display only, as the eyes in the parts list do.
-It never silently removes a response from the vehicle. Any change to a part or a
-setting clears the previous check.
+Any change to a part or a setting clears the previous check. Hiding a part does not.
 
 ## Building
 

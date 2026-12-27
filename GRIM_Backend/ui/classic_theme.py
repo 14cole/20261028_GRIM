@@ -170,8 +170,6 @@ def classic_qss_overrides(palette: Mapping[str, object]) -> str:
     QTreeWidget::branch {{ background: {field}; }}
     QTreeWidget::branch:has-children:!open {{ image: url("{arrow_right}"); }}
     QTreeWidget::branch:has-children:open {{ image: url("{arrow_down}"); }}
-    /* The assembly tree draws its own expand control. */
-    QTreeWidget#assemblyTree::branch:has-children {{ image: none; }}
     QHeaderView::section {{
         background: {face}; color: {text}; border: 2px solid; border-color: {raised}; padding: 3px 6px;
     }}

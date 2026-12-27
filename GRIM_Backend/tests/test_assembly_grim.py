@@ -1,4 +1,4 @@
-"""GRIM side of the Assembly tab: Field + cross-pol sign and how the body lies on the mesh.
+"""GRIM side of the Assembly tab: the vehicle's files, its parts list, the 3-D view and the results.
 
 Skipped where Qt is not installed.
 """
@@ -24,7 +24,7 @@ import numpy as np
 os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 try:
     from PySide6.QtCore import QEvent, QMimeData, QObject, QPoint, QPointF, QRect, Qt, QUrl
-    from PySide6.QtGui import QDragEnterEvent, QDragMoveEvent, QDropEvent, QWheelEvent
+    from PySide6.QtGui import QDragEnterEvent, QDropEvent, QWheelEvent
     from PySide6.QtTest import QTest
     from PySide6.QtWidgets import (
         QAbstractButton, QAbstractSpinBox, QApplication, QComboBox, QDialog, QFileDialog, QMessageBox,
@@ -32,7 +32,7 @@ try:
     )
     from GRIM_Backend.assembly import (
         headless, interference, interference_page, panel as panel_module,
-        response_comparison, skin_view, status_colors, tree,
+        response_comparison, skin_view, status_colors,
     )
     from GRIM_Backend.assembly.gaps import response_traits, sort_pair
     from GRIM_Backend.assembly.headless import prepare_recipe, run_recipe
@@ -68,258 +68,42 @@ from GRIM_Backend.tests.test_assembly_features import (
 )
 from ghost_backend.assembly import fields
 
-UNITS = dict(azimuth="deg", elevation="deg", frequency="GHz",
-             rcs_linear_quantity="sigma_3d", rcs_log_unit="dBsm")
-UP, DOWN = "grim_conic_spherical_vh_v1", "earth V/H"
-
-
-class Node:
-    """The parts of a tree item that a build reads."""
-
-    def __init__(self, name, grid=None, children=(), mode=None):
-        self.name, self.children = name, list(children)
-        self.values = {tree._ROLE_TYPE: tree._TYPE_LEAF if grid is not None else tree._TYPE_ROOT,
-                       tree._ROLE_GRID: grid, tree._ROLE_MODE: mode or tree._MODE_COH}
-
-    def text(self, _column): return self.name
-    def data(self, _column, role): return self.values.get(role)
-    def childCount(self): return len(self.children)
-    def child(self, index): return self.children[index]
-    def parent(self): return None
-    def checkState(self, _column): return tree.Qt.Checked
-
-
-def build(*grids, mode=None, names="abc", axis_mode="strict"):
-    report = []
-    root = Node("vehicle", children=[
-        Node(name, grid, mode=mode) for name, grid in zip(names, grids)])
-    grid, _history = tree.build_assembly_grid(root, axis_mode=axis_mode, report=report)
-    return grid, " ".join(report)
-
-
-class FieldAddition(unittest.TestCase):
-    def setUp(self):
-        rng = np.random.default_rng(4)
-        self.field = rng.normal(size=(3, 2, 2, 4)) + 1j * rng.normal(size=(3, 2, 2, 4))
-        self.sign = np.array([1, 1, -1, -1])
-
-    def grid(self, field, basis, *, in_units=False, storage="complex"):
-        samples = (dict(rcs=field) if storage == "complex"
-                   else dict(rcs_power=np.abs(field) ** 2, rcs_phase=np.angle(field)))
-        tag = {} if basis is None else {"polarization_basis": basis}
-        return RcsGrid(np.arange(3.0), np.arange(2.0), np.array([9.0, 10.0]),
-                       np.array(["VV", "HH", "VH", "HV"]), **samples,
-                       units={**UNITS, **(tag if in_units else {})}, extra={} if in_units else tag)
-
-    def test_opposite_v_directions_are_matched_before_adding(self):
-        for storage in ("complex", "power_phase"):
-            for in_units in (False, True):
-                with self.subTest(storage=storage, in_units=in_units):
-                    down = self.grid(self.field, DOWN)
-                    up = self.grid(self.field * self.sign, UP, in_units=in_units, storage=storage)
-                    before = np.array(up.rcs)
-                    total, report = build(down, up)
-                    np.testing.assert_allclose(total.rcs, 2 * self.field, rtol=1e-6)
-                    self.assertEqual(total._declared_scalar_metadata("polarization_basis"), DOWN)
-                    np.testing.assert_array_equal(up.rcs, before)
-                    self.assertIn("sign of its VH/HV was changed", report)
-                    self.assertNotIn("different polarization bases", report)
-                    # The first input sets the basis of the result.
-                    total, _ = build(up, down)
-                    np.testing.assert_allclose(total.rcs, 2 * self.field * self.sign, rtol=1e-6)
-                    self.assertEqual(total._declared_scalar_metadata("polarization_basis"), UP)
-
-    def test_matching_undeclared_and_power_inputs_keep_their_samples(self):
-        up = self.grid(self.field, UP)
-        total, report = build(up, up)
-        np.testing.assert_allclose(total.rcs, 2 * self.field)
-        self.assertNotIn("VH/HV", report)
-        total, report = build(up, self.grid(self.field, None))
-        np.testing.assert_allclose(total.rcs, 2 * self.field)
-        self.assertIn("no recognized V/H basis is stored in 'b'", report)
-        total, report = build(self.grid(self.field, DOWN), up, mode=tree._MODE_INCOH)
-        np.testing.assert_allclose(total.power, 2 * np.abs(self.field) ** 2)
-        self.assertNotIn("VH/HV", report)
-
-
-class EstimateMark(unittest.TestCase):
-    """A sum in the tree says so when it holds a body that was estimated from a mesh."""
-
-    def grid(self, **record):
-        extra = {} if not record else {tree.MESH_ESTIMATE_KEY: json.dumps(
-            {"schema": "ghost.assembly.mesh-estimate.v1", "bounces": 6, "warnings": [], **record})}
-        return RcsGrid([0.0, 1.0], [0.0], [3.0], ["VV"], rcs=np.ones((2, 1, 1, 1), complex),
-                       units=dict(UNITS), extra=extra)
-
-    def mark(self, *grids, **options):
-        return json.loads(str(build(*grids, **options)[0].extra.get(tree.MESH_ESTIMATE_KEY, "null")))
-
-    def test_it_stays_with_a_sum(self):
-        plain = self.grid()
-        first = self.grid(mesh="a.stl", mesh_sha256="1" * 64, warnings=["coarse"])
-        second = self.grid(mesh="b.stl", mesh_sha256="2" * 64, warnings=["coarse", "holes"])
-        self.assertIsNone(self.mark(plain, plain))
-        for mode in (tree._MODE_COH, tree._MODE_INCOH):
-            self.assertEqual(self.mark(plain, first, mode=mode)["mesh"], "a.stl")
-        self.assertEqual(self.mark(first), json.loads(first.extra[tree.MESH_ESTIMATE_KEY]))
-        both = self.mark(first, second, plain)
-        self.assertEqual((both["mesh"], both["warnings"], both["coating"]),
-                         ("a.stl, b.stl", ["coarse", "holes"], None))
-        coated = self.grid(mesh="a.stl", coating="ram.csv")
-        self.assertEqual(self.mark(first, coated)["coating"], "ram.csv")
-        part = self.grid(mesh="c.stl", coating="ram.csv", coated_area="nose.stl", coated_share=0.1)
-        both = self.mark(first, part)
-        self.assertEqual((both["coated_area"], both.get("coated_share")), ("nose.stl", None))
-        self.assertNotIn("mesh_sha256", both)
-        blocks = [dict(name="nose", coating="foam.csv", coating_sha256="3" * 64),
-                  dict(name="rest", coating=None, coating_sha256=None)]
-        blocked = self.grid(mesh="d.exo", blocks=blocks, coated_share=0.2)
-        both = self.mark(blocked, coated)
-        self.assertEqual((both["coating"], both.get("blocks")), ("foam.csv, ram.csv", None))
-        self.assertEqual(self.mark(blocked, blocked)["blocks"], blocks)
-        ahead, phi = (self.grid(mesh="a.stl", nose_azimuth_deg=nose) for nose in (0.0, 90.0))
-        self.assertEqual((self.mark(phi, phi)["nose_azimuth_deg"], self.mark(phi, phi)["warnings"]), (90.0, []))
-        both = self.mark(ahead, phi)
-        self.assertNotIn("nose_azimuth_deg", both)
-        self.assertIn("nose at different azimuths (0, 90)", " ".join(both["warnings"]))
-
-    def test_grim_and_ghost_take_the_same_mesh_files(self):
-        self.assertEqual(SURFACE_MESH_SUFFIXES, SURFACE_SUFFIXES)
-
-
-class AzimuthTurns(unittest.TestCase):
-    """The same looks numbered -180 to 180 and 0 to 360 must be added together."""
-
-    def part(self, azimuths, unit="deg", power_only=False):
-        azimuths = np.asarray(azimuths, float)
-        angle = np.radians(azimuths)
-        field = np.stack([(2.0 + np.sin(angle)) * np.exp(1j * angle), np.cos(angle) + 0j], axis=-1)
-        return RcsGrid(azimuths if unit == "deg" else angle, [0.0, 10.0], [9.0], ["VV", "HH"],
-                       rcs=np.stack([field, 2 * field], axis=1)[:, :, None],
-                       units=dict(UNITS, azimuth=unit))
-
-    def test_full_turns_match_whatever_the_numbering(self):
-        turns = [np.arange(0.0, 361.0, 10.0), np.arange(0.0, 360.0, 10.0),
-                 np.arange(-180.0, 181.0, 10.0), np.arange(-180.0, 180.0, 10.0)]
-        for unit in ("deg", "rad"):
-            for first in turns:
-                for second in turns:
-                    a, b, own = self.part(first, unit), self.part(second, unit), self.part(first, unit)
-                    before = np.array(b.rcs)
-                    for axis_mode in ("strict", "intersect"):
-                        if axis_mode == "strict" and first is second:
-                            continue
-                        with self.subTest(unit=unit, first=first[[0, -1]], second=second[[0, -1]], mode=axis_mode):
-                            total, report = build(a, b, axis_mode=axis_mode)
-                            np.testing.assert_array_equal(total.azimuths, own.azimuths)
-                            np.testing.assert_allclose(total.rcs, 2 * own.rcs, atol=1e-6)
-                            if first[0] != second[0]:
-                                self.assertIn("matched a full turn apart", report)
-                    np.testing.assert_array_equal(b.rcs, before)
-                    total, _report = build(a, b, axis_mode="interp", mode=tree._MODE_INCOH)
-                    np.testing.assert_array_equal(total.azimuths, own.azimuths)
-                    np.testing.assert_allclose(total.power, 2 * own.power, rtol=1e-5, atol=1e-9)
-
-    def test_sector_across_the_seam(self):
-        whole, sector = self.part(np.arange(0.0, 360.0, 10.0)), self.part(np.arange(-30.0, 31.0, 10.0))
-        looks = [0, 10, 20, 30, 330, 340, 350]
-        with self.assertRaisesRegex(ValueError, "shape|azimuth"):
-            build(whole, sector)
-        total, report = build(whole, sector, axis_mode="intersect")
-        np.testing.assert_array_equal(total.azimuths, looks)
-        np.testing.assert_allclose(total.rcs, 2 * self.part(looks).rcs, atol=1e-6)
-        self.assertIn("'a' 28 of 144 samples kept; 'b' 28 of 28", report)
-        # The 300 degrees the sector never covered are left out, not filled in,
-        # also when the sector is stored in two pieces.
-        for part in (sector, self.part(looks)):
-            for first in (whole, self.part(np.arange(0.0, 361.0, 10.0)), self.part(np.arange(-180.0, 181.0, 10.0))):
-                total, report = build(first, part, axis_mode="interp", mode=tree._MODE_INCOH)
-                self.assertEqual({float(look) % 360 for look in total.azimuths}, set(looks))
-                np.testing.assert_allclose(total.power, 2 * self.part(total.azimuths).power, rtol=1e-5)
-                self.assertRegex(report, rf"kept {len(total.azimuths)} of {len(first.azimuths)} azimuth values "
-                                         r"of 'a'.*'b' (has none between 30 and 330|covers -30 to 30)")
-
-    def test_shared_numbering_is_left_alone(self):
-        a, b = self.part(np.arange(-30.0, 31.0, 10.0)), self.part(np.arange(0.0, 61.0, 10.0))
-        for axis_mode in ("intersect", "interp"):
-            matched, notes = tree._match_azimuth_turns([a, b], None, axis_mode)
-            self.assertIs(matched[0], a)
-            self.assertIs(matched[1], b)
-            self.assertEqual(notes, [])
-
 
 class SweepHoles(unittest.TestCase):
-    """Interpolate must not invent samples inside a hole of a part's own sweep."""
+    """What Results takes for a hole of a sweep, in which nothing was built."""
 
-    def part(self, azimuths=(0.0, 1.0), elevations=(0.0,), frequencies=(9.0,)):
-        power = 1.0 + np.add.outer(np.add.outer(np.asarray(azimuths, float), elevations), frequencies)
-        return RcsGrid(azimuths, elevations, frequencies, ["VV"], rcs_power=power[..., None],
-                       rcs_phase=np.full(power.shape + (1,), np.nan), rcs=None,
-                       rcs_domain="power_phase", units=UNITS)
-
-    def kept(self, axis, wanted, stored):
-        first, second = self.part(**{axis: wanted}), self.part(**{axis: stored})
-        total, report = build(first, second, axis_mode="interp", mode=tree._MODE_INCOH)
-        values = np.asarray(getattr(total, axis))
-        np.testing.assert_allclose(total.power, 2 * self.part(**{axis: values}).power, rtol=1e-5)
-        return list(values), report
-
-    def test_holes_are_left_out_on_every_axis(self):
-        wanted, stored = np.arange(0.0, 13.0), [0.0, 1.0, 2.0, 3.0, 9.0, 10.0, 11.0, 12.0]
-        for axis, label in (("azimuths", "azimuth"), ("elevations", "elevation"), ("frequencies", "frequency")):
-            with self.subTest(axis=axis):
-                shift = 1.0 if axis == "frequencies" else 0.0
-                values, report = self.kept(axis, wanted + shift, np.add(stored, shift))
-                self.assertEqual(values, list(np.add(stored, shift)))
-                self.assertIn(f"kept 8 of 13 {label} values of 'a'", report)
-                self.assertIn(f"'b' has none between {3 + shift:g} and {9 + shift:g}", report)
+    def holes(self, stored):
+        stored = np.asarray(stored, float)
+        return [(stored[i], stored[i + 1]) for i in np.flatnonzero(response_comparison._sweep_holes(stored))]
 
     def test_a_coarse_step_is_not_a_hole(self):
-        wanted = np.arange(0.0, 41.0)
-        for stored in (np.arange(0.0, 41.0, 10.0),                             # evenly coarse
-                       np.append(np.arange(0.0, 10.0, 0.5), [10.0, 20.0, 30.0, 40.0]),  # fine, then coarse
-                       np.delete(wanted, 7),                                   # one sample missing
-                       [0.0, 40.0]):                                           # nothing to judge by
-            values, report = self.kept("azimuths", wanted, stored)
-            self.assertEqual(values, list(wanted))
-            self.assertNotIn("Interpolate kept", report)
-        for missing in ([7, 8], [*range(7, 15), *range(16, 27)]):    # one hole; a lone sample between two
-            stored = np.delete(wanted, missing)
-            values, _report = self.kept("azimuths", wanted, stored)
-            self.assertEqual(values, list(stored))
-
-    def test_nothing_left_names_the_hole(self):
-        with self.assertRaisesRegex(ValueError, "no overlapping.*'b' has none between 2 and 20"):
-            build(self.part([5.0, 6.0, 7.0]), self.part([0.0, 1.0, 2.0, 20.0, 21.0, 22.0]),
-                  axis_mode="interp", mode=tree._MODE_INCOH)
+        looks = np.arange(0.0, 41.0)
+        self.assertEqual(self.holes([0.0, 1.0, 2.0, 3.0, 9.0, 10.0, 11.0, 12.0]), [(3.0, 9.0)])
+        for stored in (looks[::10],                                                             # evenly coarse
+                       np.append(np.arange(0.0, 10.0, 0.5), [10.0, 20.0, 30.0, 40.0]),          # fine, then coarse
+                       np.delete(looks, 7),                                                     # one sample missing
+                       [0.0, 40.0]):                                                            # nothing to judge by
+            self.assertEqual(self.holes(stored), [])
+        self.assertEqual(self.holes(np.delete(looks, [7, 8])), [(6.0, 9.0)])
+        # A lone sample between two holes.
+        self.assertEqual(self.holes(np.delete(looks, [*range(7, 15), *range(16, 27)])), [(6.0, 15.0), (15.0, 27.0)])
 
 
 class SavedFiles(BuildFiles):
-    def test_saved_body_and_delta_with_different_azimuth_numbering(self):
-        looks = np.arange(0.0, 360.0, 30.0)
-        plan = self.plan(self.body("body.grim", looks), nose_azimuth_deg=0.0)
-        workflow.execute_feature_assembly(plan)
-        signed = self.dir / "signed.grim"
-        RcsGrid.load(str(plan.features_only_output_path)).wrap_azimuth("-180_180").save(str(signed))
-        body, delta = RcsGrid.load(str(self.dir / "body.grim")), RcsGrid.load(str(signed))
-        self.assertEqual(delta.azimuths.min(), -180.0)
-        for axis_mode in ("strict", "intersect"):
-            total, _report = build(body, delta, axis_mode=axis_mode)
-            np.testing.assert_array_equal(total.azimuths, looks)
-            np.testing.assert_allclose(total.rcs, RcsGrid.load(str(plan.output_path)).rcs, atol=1e-9)
+    def test_grim_and_ghost_take_the_same_mesh_files(self):
+        self.assertEqual(SURFACE_MESH_SUFFIXES, SURFACE_SUFFIXES)
 
-    def test_conic_body_plus_feature_delta_equals_the_built_vehicle(self):
-        body = self.rewrite(self.body("body.grim", [0.0, 60.0]), "conic.grim", as_conic)
-        plan = self.plan(body, nose_azimuth_deg=0.0)
-        workflow.execute_feature_assembly(plan)
-        stored = {name: RcsGrid.load(str(path)) for name, path in (
-            ("body", body), ("delta", plan.features_only_output_path), ("vehicle", plan.output_path))}
-        total, report = build(stored["delta"], stored["body"], names=("delta", "body"))
-        np.testing.assert_allclose(total.rcs, stored["vehicle"].rcs, atol=1e-9)
-        self.assertIn("'body' stores V in the opposite direction", report)
-        # The tree still recognizes the body from its stored samples.
-        self.assertEqual(tree._assembly_response_physics_sha256(stored["body"]),
-                         tree._declared_base_response_hash(stored["delta"]))
+    def test_the_body_and_the_saved_parts_add_up_to_the_vehicle(self):
+        """In the datasets, with the coherent sum there, also for a body that stores V in the other direction."""
+        native = self.body("native.grim", [0.0, 60.0])
+        for body, turned in ((native, False), (self.rewrite(native, "conic.grim", as_conic), True)):
+            plan = self.plan(body, nose_azimuth_deg=0.0)
+            workflow.execute_feature_assembly(plan)
+            stored, parts, vehicle = (
+                RcsGrid.load(str(path)) for path in (body, plan.features_only_output_path, plan.output_path))
+            total = parts.coherent_add(stored)
+            np.testing.assert_allclose(total.rcs, vehicle.rcs, atol=1e-9)
+            self.assertEqual("stores V in the opposite direction" in total.history, turned)
 
     def test_an_imported_sentri_table_lines_up_with_the_mesh(self):
         # One body field, written as GRIM looks and as a SENTRi theta/phi table
@@ -950,7 +734,7 @@ class ScenePicking(unittest.TestCase):
         reach = 8.0 * canvas.device_pixel_ratio
         self.assertEqual(pick([0.0, 0.3, 0.1], 0.9 * reach)[0], "point")
         self.assertEqual(pick([0.0, 0.3, 0.1], 1.1 * reach)[0], "body")
-        workspace.set_group_visible("feature-assembly/points/rivet", False)
+        canvas.set_group_visible("feature-assembly/points/rivet", False)
         self.assertEqual(pick([0.0, 0.3, 0.1]), ("body", "", ""))
         self.assertIsNone(pick([0.6, 0, 0.61]))
 
@@ -1067,7 +851,7 @@ class ScenePicking(unittest.TestCase):
         self.assertFalse(faint("lines/gap").any() or faint("points/rivet").any())
 
     def test_the_theme_that_is_in_use_decides_the_colors_of_the_scene(self):
-        """The arrows, their key, the mark on the drawing's right side, and the colored texts of the tree."""
+        """The arrows, their key, and the mark on the drawing's right side."""
         from matplotlib.colors import to_hex
         from GRIM_Backend.ui.palette import APPLICATION_PALETTES
         up = np.array([0.0, 0.0, 1.0])
@@ -1077,16 +861,8 @@ class ScenePicking(unittest.TestCase):
             line_paths_cad_m={"gap": {"top": np.array([[0, -0.5, 0.1], [0, 0.5, 0.1]])}},
             line_endpoint_normals_cad={"gap": {"top": np.tile(up, (1, 2, 1))}})
         canvas.set_orientation_vectors_visible(True)
-        panel = workspace.assembly_tree_panel
-        node, table = panel.tree._make_node("Vehicle", tree._TYPE_ROOT, edit=False), LineTable()
+        table = LineTable()
         self.addCleanup(table.deleteLater)
-        panel.tree.addTopLevelItem(node)
-        branch = panel.tree._make_node("wing", tree._TYPE_BRANCH, node, edit=False)
-        leaves = [panel.tree._make_leaf(name) for name in ("field", "power")]
-        node.addChildren(leaves)
-        for leaf, mode in zip(leaves, (tree._MODE_COH, tree._MODE_INCOH)):
-            tree._set_node_mode(leaf, mode)
-        panel._set_dirty(False)
         for name in ("Windows Classic", "Dark", "Neutral Dark", "Colorful", "Windows Classic"):
             palette = APPLICATION_PALETTES[name]
             workspace.apply_application_palette(palette)
@@ -1105,13 +881,8 @@ class ScenePicking(unittest.TestCase):
                 table.set_lines([("gap", [[0, 0, 0], [0, 1, 0]], [[0, 0, 1]] * 2)], "inches")
                 mark = table.horizontalHeaderItem(3).icon().pixmap(12, 12).toImage().pixelColor(6, 6).name()
                 self.assertEqual(mark, shades["Line +b"])
-                texts = [item.foreground(1).color().name() for item in (branch, *leaves)]
-                self.assertEqual(len(set(texts)), 3)
-                texts.append(leaves[0].foreground(0).color().name())
-                for colors, background in ((arrows, palette["panel_bg"]), (texts, palette.get("field_bg", palette["win_bg"]))):
-                    for color in colors:
-                        self.assertEqual(response_comparison._readable(color, background, 4.5), color)
-        self.assertFalse(panel.is_dirty())
+                for color in arrows:
+                    self.assertEqual(response_comparison._readable(color, palette["panel_bg"], 4.5), color)
 
     def test_a_drag_draws_the_vehicle_faster_and_a_click_does_not(self):
         from matplotlib.backend_bases import MouseEvent
@@ -1316,32 +1087,13 @@ class PanelGuidance(BuildFiles):
             self.wait()
         return enter.isAccepted()
 
-    def test_the_tree_leaves_dropped_files_where_they_are(self):
-        listing, taken, dropped = tree.AssemblyTree(), [], QMimeData()
-        self.addCleanup(listing.deleteLater)
-        listing.files_to_load.connect(taken.extend)
-        response = self.body("body.grim", np.arange(0.0, 360.0, 30.0))
-        dropped.setUrls([QUrl.fromLocalFile(str(response))])
-        event = (Qt.DropAction.CopyAction | Qt.DropAction.MoveAction, dropped,
-                 Qt.MouseButton.LeftButton, Qt.KeyboardModifier.ShiftModifier)
-        for handler, made in ((listing.dragEnterEvent, QDragEnterEvent(QPoint(9, 9), *event)),
-                              (listing.dragMoveEvent, QDragMoveEvent(QPoint(9, 9), *event)),
-                              (listing.dropEvent, QDropEvent(QPointF(9, 9), *event))):
-            handler(made)
-            self.assertEqual((made.isAccepted(), made.dropAction()), (True, Qt.DropAction.CopyAction))
-        self.assertEqual([Path(path) for path in taken], [Path(response)])
-
     def test_files_that_can_only_be_moved_are_refused(self):
         response, dropped = self.body("body.grim", np.arange(0.0, 360.0, 30.0)), QMimeData()
         dropped.setUrls([QUrl.fromLocalFile(str(response))])
-        listing = tree.AssemblyTree()
-        self.addCleanup(listing.deleteLater)
-        for handler, event in ((self.workspace.dragEnterEvent, QDragEnterEvent), (listing.dragEnterEvent, QDragEnterEvent),
-                               (listing.dragMoveEvent, QDragMoveEvent)):
-            for actions, taken in ((Qt.DropAction.MoveAction, False), (Qt.DropAction.CopyAction, True)):
-                made = event(QPoint(9, 9), actions, dropped, Qt.MouseButton.LeftButton, Qt.KeyboardModifier.NoModifier)
-                handler(made)
-                self.assertEqual(made.isAccepted(), taken)
+        for actions, taken in ((Qt.DropAction.MoveAction, False), (Qt.DropAction.CopyAction, True)):
+            made = QDragEnterEvent(QPoint(9, 9), actions, dropped, Qt.MouseButton.LeftButton, Qt.KeyboardModifier.NoModifier)
+            self.workspace.dragEnterEvent(made)
+            self.assertEqual(made.isAccepted(), taken)
 
     @contextlib.contextmanager
     def answering(self, answer, until):
@@ -2074,7 +1826,6 @@ class PanelGuidance(BuildFiles):
         QTest.mouseClick(target, Qt.MouseButton.LeftButton, Qt.KeyboardModifier.NoModifier, place)
 
     def test_an_eye_hides_a_part_in_the_view_alone(self):
-        from GRIM_Backend.assembly.workspace import feature_preview_group_id
         from GRIM_Backend.ui.palette import APPLICATION_PALETTES
         panel, scene = self.panel, self.workspace.scene_model
         shown = lambda: {name or kind for group, (kind, name, _ids) in self.workspace._part_groups.items()
@@ -2113,17 +1864,12 @@ class PanelGuidance(BuildFiles):
         self.assertIn("Click an eye in the parts list", self.canvas._feedback_artist.get_text())
         self.click_eye(None)
         self.assertEqual((self.eyes(), shown()), (everything, {"body", "button", "seam"}))
-        # Combine datasets has the same choice.
-        listing = self.workspace.assembly_tree_panel.tree
-        item = listing.preview_item_for_key(feature_preview_group_id("points", "button"))
-        item.setCheckState(tree._COLUMN_VISIBILITY, Qt.Unchecked)
-        self.assertEqual((self.eyes(), shown()), ({**everything, "button": False, "all": False}, {"body", "seam"}))
         self.click_eye("seam")
-        self.click_eye("button")
-        self.assertEqual([listing.item_preview_visible(listing.preview_item_for_key(feature_preview_group_id(*part)))
-                          for part in (("body",), ("points", "button"), ("lines", "seam"))], [True, True, False])
+        self.click_eye("")
+        self.set_checked("button", Qt.Unchecked)    # which draws the vehicle again
+        self.assertEqual((self.eyes(), shown()), ({"body": False, "seam": False, "all": False}, set()))
+        self.click_eye("")
         # A part that is left out is not drawn, so it has no eye.
-        self.set_checked("button", Qt.Unchecked)
         self.assertEqual((self.eyes(), shown()), ({"body": True, "seam": False, "all": False}, {"body"}))
         self.assertEqual(sum(not each.isHidden() for each in panel.parts_table.viewport().findChildren(QToolButton)), 3)
         # One that is removed does not show again before the vehicle is redrawn.
@@ -3931,8 +3677,7 @@ class PanelGuidance(BuildFiles):
                 lambda: deleted.setdefault(name, set()).add(threading.get_ident()), Qt.DirectConnection)
             QObject.moveToThread(worker, thread)
 
-        kinds = (panel_module._OperationWorker, response_comparison._CutWorker, interference._InspectorWorker,
-                 tree._AssemblyBuildWorker, tree._AssemblySaveWorker)
+        kinds = (panel_module._OperationWorker, response_comparison._CutWorker, interference._InspectorWorker)
         for kind in kinds:
             patch = mock.patch.object(kind, "moveToThread", watch, create=True)
             patch.start()
@@ -3944,18 +3689,6 @@ class PanelGuidance(BuildFiles):
         inspector = self.workspace.interference_inspector
         inspector.evaluate.click()
         self.wait(lambda: inspector._thread)
-        parts = self.workspace.assembly_tree_panel
-        root = parts.tree._make_node("Vehicle", tree._TYPE_ROOT)
-        parts.tree.addTopLevelItem(root)
-        root.addChild(parts.tree._make_leaf("body", RcsGrid.load(str(self.dir / "body.grim"))))
-        parts.tree.setCurrentItem(root)
-        built = []
-        parts.platform_built.connect(lambda *result: built.append(result))
-        with mock.patch.object(tree.BuildDialog, "exec", return_value=tree.QDialog.Accepted):
-            parts._build()
-        self.wait(lambda: parts._build_thread)
-        self.assertEqual(len(built), 1)
-        self.assertTrue(parts._save(self.dir / "tree.asy"))
         self.assertEqual(deleted, {kind.__name__: {window} for kind in kinds})
 
     def test_a_job_counts_until_the_window_has_cleared_it(self):

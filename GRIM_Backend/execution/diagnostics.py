@@ -49,7 +49,6 @@ GRIM_STARTUP_FILES = (
     "assembly/panel.py",
     "assembly/recipe.py",
     "assembly/response_comparison.py",
-    "assembly/tree.py",
     "assembly/values.py",
     "assembly/workflow.py",
     "assembly/workspace.py",

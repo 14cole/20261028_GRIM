@@ -6,8 +6,8 @@ import numpy as np
 from PySide6.QtCore import QByteArray, QMimeData, QPointF, Qt, QUrl
 from PySide6.QtGui import QDragEnterEvent, QDragMoveEvent, QDropEvent
 
-from GRIM_Backend.assembly.tree import MIME_BRANCH, MIME_DATASET
 from GRIM_Backend.datasets.grid import RcsGrid
+from GRIM_Backend.ui.dataset_sidebar import MIME_DATASET
 from test_plot_window import WindowTestCase
 
 COPY, MOVE, LINK = Qt.DropAction.CopyAction, Qt.DropAction.MoveAction, Qt.DropAction.LinkAction
@@ -55,20 +55,18 @@ class DroppedFiles(WindowTestCase):
                 self.assertEqual(self.drag(widget, LINK, Qt.NoModifier), [LINK] * 3)  # removes nothing
                 self.settle()
 
-    def test_drags_of_rows_and_branches_stay_as_they_were(self):
-        table = self.window.table
-        for source, kind in ((table, MIME_DATASET), (object(), MIME_BRANCH)):
-            mime = QMimeData()
-            mime.setData(kind, QByteArray(b"name"))
-            for handler in (table.dragEnterEvent, table.dragMoveEvent, table.dropEvent):
-                with self.subTest(kind=kind, handler=handler.__name__):
-                    table._pending_drag_rows = [0]
-                    event = Mock(spec=QDropEvent)
-                    event.source.return_value, event.mimeData.return_value = source, mime
-                    event.position.return_value = QPointF(5.0, 5.0)
-                    handler(event)
-                    event.acceptProposedAction.assert_called_once_with()
-                    event.setDropAction.assert_not_called()
+    def test_a_drag_of_rows_stays_as_it_was(self):
+        table, mime = self.window.table, QMimeData()
+        mime.setData(MIME_DATASET, QByteArray(b"name"))
+        for handler in (table.dragEnterEvent, table.dragMoveEvent, table.dropEvent):
+            with self.subTest(handler=handler.__name__):
+                table._pending_drag_rows = [0]
+                event = Mock(spec=QDropEvent)
+                event.source.return_value, event.mimeData.return_value = table, mime
+                event.position.return_value = QPointF(5.0, 5.0)
+                handler(event)
+                event.acceptProposedAction.assert_called_once_with()
+                event.setDropAction.assert_not_called()
 
 
 if __name__ == "__main__":

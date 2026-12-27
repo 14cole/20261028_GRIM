@@ -67,7 +67,6 @@ from GRIM_Backend.ui.dataset_actions import (
     DATASET_ID_ROLE,
     DATASET_PATH_ROLE,
     DatasetOpsMixin,
-    _combination_note,
 )
 from GRIM_Backend.plotting.actions import PlotOpsMixin
 from GRIM_Backend.reports.figure_capture import PlotFigureSource
@@ -857,7 +856,6 @@ class GrimCutWindow(PlotWorkspaceMixin, DatasetOpsMixin, PlotOpsMixin, QMainWind
         self.pbp_heatmap_samples = 80
 
         self.table.files_dropped.connect(self._handle_files_dropped)
-        self.table.assembly_branch_dropped.connect(self._on_assembly_branch_dropped)
         self.table.rows_reordered.connect(self._on_dataset_rows_reordered)
         self.ppt_workspace.status_changed.connect(self.status.showMessage)
         self.ppt_workspace.report_exported.connect(
@@ -1229,15 +1227,6 @@ class GrimCutWindow(PlotWorkspaceMixin, DatasetOpsMixin, PlotOpsMixin, QMainWind
         current = self.python_recorder.script if script is None else script
         dirty = self._python_clean_script is not None and current != self._python_clean_script
         self.main_tabs.setTabText(index, "Python*" if dirty else "Python")
-
-    def _set_main_tab_dirty(
-        self, widget: QWidget, clean_title: str, dirty: bool
-    ) -> None:
-        index = self.main_tabs.indexOf(widget)
-        if index >= 0:
-            self.main_tabs.setTabText(
-                index, f"{clean_title}*" if dirty else clean_title
-            )
 
     def _clear_python_script(self) -> None:
         if self.python_recorder.script != self._python_empty_script:
@@ -2049,13 +2038,6 @@ class GrimCutWindow(PlotWorkspaceMixin, DatasetOpsMixin, PlotOpsMixin, QMainWind
             workspace = AssemblyWorkspace(self)
             panel = FeatureAssemblyPanel(workspace)
             workspace.set_feature_controls(panel)
-            tree_panel = workspace.assembly_tree_panel
-            tree_panel.storage_options_provider = self._current_result_storage_options
-            tree_panel.dirty_changed.connect(
-                lambda dirty: self._set_main_tab_dirty(workspace, ASSEMBLY_TAB_TITLE, dirty)
-            )
-            workspace.files_to_load.connect(self._handle_files_dropped)
-            workspace.platform_built.connect(self._on_platform_built)
             workspace.feature_built.connect(self._on_assembly_feature_built)
             panel.preview_ready.connect(self._on_feature_preview_ready)
             panel.preview_stale.connect(workspace.mark_preview_stale)
@@ -2224,87 +2206,6 @@ class GrimCutWindow(PlotWorkspaceMixin, DatasetOpsMixin, PlotOpsMixin, QMainWind
     def _on_dataset_table_item_changed(self, item: QTableWidgetItem) -> None:
         if item.column() == 0:
             self._notify_dataset_catalog_changed()
-
-    def _on_assembly_branch_dropped(self, branch_name: str, leaf_data: list) -> None:
-        """Build the dragged subtree honoring per-node add modes.
-
-        We reach into the source AssemblyTree to recover the originating
-        QTreeWidgetItem (the flat `leaf_data` list doesn't carry the
-        coherent / incoherent structure). Falls back to the legacy flat
-        coherent sum if the item isn't available — e.g. drag from a tree
-        we can't introspect.
-        """
-        from GRIM_Backend.assembly.tree import build_assembly_grid
-
-        panel = getattr(self.assembly_workspace, "assembly_tree_panel", None)
-        tree = getattr(panel, "tree", None)
-        candidate = getattr(tree, "_branch_drag_item", None)
-        branch_item = (
-            candidate
-            if candidate is not None and candidate.text(0) == branch_name
-            else None
-        )
-
-        if branch_item is not None:
-            from GRIM_Backend.datasets.result_storage import operation_result_storage
-            try:
-                with operation_result_storage(**self._current_result_storage_options()):
-                    grid, history = build_assembly_grid(branch_item, axis_mode="intersect")
-            except (ValueError, TypeError, OSError, MemoryError) as exc:
-                self.status.showMessage(f"Assembly build failed: {exc}")
-                return
-            if grid is None:
-                self.status.showMessage(
-                    "Assembly branch: no loaded leaves in this subtree."
-                )
-                return
-            self._add_dataset_row(grid, branch_name, history, file_name="")
-            self.status.showMessage(f"Assembly built: {branch_name}")
-            return
-
-        # Legacy fallback: flat coherent sum of every dropped leaf.
-        datasets = [(name, grid) for name, grid in leaf_data if isinstance(grid, RcsGrid)]
-        skipped = len(leaf_data) - len(datasets)
-        skip_msg = f" ({skipped} empty leaf(s) skipped)" if skipped else ""
-        if not datasets:
-            self.status.showMessage(
-                "Assembly branch: no dataset data is stored in these leaves yet."
-            )
-            return
-        if len(datasets) == 1:
-            _, grid = datasets[0]
-            self._add_dataset_row(grid, branch_name, f"Assembly (single): {branch_name}", file_name="")
-            self.status.showMessage(f"Assembly: added {branch_name}{skip_msg}")
-            return
-        name_list = [n for n, _ in datasets]
-        base = datasets[0][1]
-        attestation = self._confirm_coherent_metadata(
-            datasets, "Assembly coherent sum"
-        )
-        if attestation is None:
-            return
-        from GRIM_Backend.datasets.result_storage import operation_result_storage
-        try:
-            with operation_result_storage(**self._current_result_storage_options()):
-                result = base.coherent_add_many(
-                    *[g for _, g in datasets[1:]],
-                    metadata_attested=bool(attestation),
-                )
-        except (ValueError, TypeError, OSError, MemoryError) as exc:
-            self.status.showMessage(f"Assembly coherent sum failed: {exc}")
-            return
-        history = "Assembly Coherent +: " + ", ".join(name_list)
-        self._add_dataset_row(result, branch_name, history, file_name="")
-        note = _combination_note(datasets)
-        self.status.showMessage(f"Assembly coherent sum created: {branch_name}{skip_msg}{'.' if note else ''}{note}")
-
-    def _on_platform_built(self, name: str, grid, history: str) -> None:
-        """Add a built-platform dataset to the table (signal from BuildDialog)."""
-        if not isinstance(grid, RcsGrid):
-            self.status.showMessage("Build platform: invalid grid returned.")
-            return
-        self._add_dataset_row(grid, name, history or f"Σ {name}", file_name="")
-        self.status.showMessage(f"Built platform: {name}")
 
     def _on_assembly_feature_built(
         self, name: str, payload, history: str
@@ -2549,15 +2450,6 @@ class GrimCutWindow(PlotWorkspaceMixin, DatasetOpsMixin, PlotOpsMixin, QMainWind
         ghost_request_close = getattr(ghost_workspace, "request_close", None)
         if callable(ghost_request_close) and not ghost_request_close(self):
             self.main_tabs.setCurrentWidget(self.ghost_integration)
-            event.ignore()
-            return
-
-        assembly_panel = getattr(
-            assembly_workspace, "assembly_tree_panel", None
-        )
-        assembly_request_close = getattr(assembly_panel, "request_close", None)
-        if callable(assembly_request_close) and not assembly_request_close(self):
-            self.main_tabs.setCurrentWidget(self.assembly_workspace)
             event.ignore()
             return
 

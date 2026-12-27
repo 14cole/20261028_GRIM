@@ -5213,8 +5213,8 @@ def add_features_to_monostatic_grim(
             "base. That workflow can double-count the body and cannot recheck "
             "cross-build applicability-footprint coupling. Start from the "
             "clean body and include every enabled point/line feature in one "
-            "plan, or combine separately published feature-only deltas in a "
-            "reviewed Assembly tree."
+            "plan, or add separately published feature-only deltas with "
+            "Coherent + in the Plotting tab."
         )
     _reject_reused_feature_components(
         existing_provenance_records,
@@ -5231,8 +5231,7 @@ def add_features_to_monostatic_grim(
         from ghost_backend.assembly.components import validate_component_schema
         validate_component_schema(base_payload, label)
         validated_base = in_assembly_polarization_basis(base_payload, label)
-    # Identify the body by its stored samples, before any basis conversion, so
-    # the Assembly tree recognizes the same file from its own copy.
+    # Identify the body by its stored samples, before any basis conversion.
     base_response_sha256 = assembly_response_physics_sha256(
         dict(validated_base, _amp=base_payload["_amp"]), label
     )
