@@ -32,6 +32,7 @@ New: `GRIM_Backend/docs/PO_SOLVER_METHOD.md` says how the PO solver calculates. 
 | Linux | 78 of 78 test files, 14 of 14 probes. 2,313 recorded results, all identical to `main`. Only two lists of files differ, as they should |
 | Windows ([run](https://github.com/14cole/20261028_GRIM/actions/runs/52049256694)) | 78 of 78 test files, 14 of 14 probes. One file needed a second look, see below the table |
 | GHOST's folder alone on Windows, Python 3.13 | 281 tests right, with the four files of window tests left out there as before. Then the 138 tests of the moved calculations that need no window: right |
+| `main` 34129871 itself, after the merge ([run](https://github.com/14cole/20261028_GRIM/actions/runs/52051178686)) | Right, with its new step for the moved calculations |
 | My scripts for real windows, on Windows | Right, and line for line as before. The four mouse checks that never work on the test machine are the known ones |
 | Random use on Windows | 7,805 actions. One error, older than the move, see below |
 | All tabs and pages before and after ([same_look.py](same_look.py)) | 13 of 14 pictures the same dot for dot. The Python tab shows a script with the name of the folder in which I ran it. 2,866 texts are the same, apart from the free memory |
