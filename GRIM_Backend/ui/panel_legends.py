@@ -45,22 +45,31 @@ class PanelLegendsLayout(ConstrainedLayoutEngine):
             for look in _HOLD_LOOKS if held else _LOOKS:
                 self._make(own, look)
                 boxes = [axes.get_legend().get_window_extent(renderer) for axes in own]
-                strains[look] = max(box.width / (.45 * full) for box in boxes), *(
-                    box.height / (top - low - .5 * gap) for box, top, low in zip(boxes, tops, [*tops[1:], 0.]))
-                if max(strains[look]) <= 1.:
+                widest = max(box.width for box in boxes)
+                if widest <= .45 * full and all(
+                        box.height <= top - low - .5 * gap for box, top, low in zip(boxes, tops, [*tops[1:], 0.])):
                     break
+                # One below the other: what would cover something counts first, and then how narrow the plot gets.
+                strains[look] = (max(1., sum(box.height + gap for box in boxes) / tops[0], (widest + 2. * gap) / (.6 * full)),
+                                 max(1., widest / (.45 * full)))
             else:
-                self._make(own, min(strains, key=lambda look: max(strains[look])))
+                self._make(own, min(strains, key=strains.get))
             for axes in own:
                 axes.get_legend()._grim_size = size
         widest = max((axes.get_legend().get_window_extent(renderer).width for axes in panels), default=0.)
         self._arrange(figure, min(.6, (widest + 2. * gap) / full) if panels else 0.)
         right = max((axes.get_tightbbox(renderer, for_layout_only=True).x1 for axes in figure.axes), default=0.)
         left = max(0., min(right + gap, full - gap - widest))
-        for axes in own:
+        talls, bottoms, free = [axes.get_legend().get_window_extent(renderer).height for axes in own], [], height
+        for axes, tall in zip(own, talls):     # From the top of its panel, or below the one before it, ...
+            bottoms.append(min(axes.get_window_extent(renderer).y1, free) - tall)
+            free = bottoms[-1] - .5 * gap
+        free = gap
+        for number, tall in reversed(list(enumerate(talls))):     # ... but higher if there is no room below.
+            bottoms[number] = max(bottoms[number], min(free, height - gap - tall))
+            free = bottoms[number] + tall + .5 * gap
+        for axes, bottom in zip(own, bottoms):
             legend, plot = axes.get_legend(), axes.get_window_extent(renderer)
-            tall = legend.get_window_extent(renderer).height
-            bottom = max(plot.y1 - tall, min(gap, height - gap - tall))
             legend._grim_place = (left - plot.x0) / plot.width, (bottom - plot.y0) / plot.height
             legend.set_loc(legend._grim_place)
 

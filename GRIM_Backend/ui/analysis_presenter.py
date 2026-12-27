@@ -8,11 +8,16 @@ from GRIM_Backend.plotting.analysis_results import (
 )
 
 
+def _curves(axes):
+    """Without the markers that the user has set on them."""
+    return axes.get_legend_handles_labels()[0]
+
+
 def _cut_colors(axes, cut_key):
     """The color of a cut, and the next one, so that the curves in ``axes``, one for each held cut, differ."""
     colors = rcParams["axes.prop_cycle"].by_key()["color"]
     # Without the colors that the user gave to datasets, and without a curve that is drawn again.
-    used = [getattr(line, "_grim_base_style", {}).get("color", line.get_color()) for line in axes.lines
+    used = [getattr(line, "_grim_base_style", {}).get("color", line.get_color()) for line in _curves(axes)
             if getattr(line, "_grim_cut_key", None) != cut_key]
     # Every other one first, so that the next one is free, too.
     numbers = [*range(0, len(colors), 2), *range(1, len(colors), 2)]
@@ -25,7 +30,7 @@ def render_analysis_result(result, figure, display_line, cut_key=()):
     axes = ([figure.add_subplot(111)] if len(result.axes) == 1 else
             list(figure.subplots(len(result.axes), 1, sharex=result.share_x)))
     # The panel with the fewest curves has one for each held cut.
-    colors = _cut_colors(min(axes, key=lambda axis: len(axis.lines)), cut_key)
+    colors = _cut_colors(min(axes, key=lambda axis: len(_curves(axis))), cut_key)
     for trace in result.traces:
         style = {} if trace.cut_color is None else {"color": colors[trace.cut_color]}
         display_line(axes[trace.panel], trace.x, trace.y, label=trace.label,
