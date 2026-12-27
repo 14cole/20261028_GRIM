@@ -140,7 +140,7 @@ def take(state, number, title, revises=None):
                  'doing': plain(data['Working on']), 'comment': number}
         state['enrolled'] = [e for e in state['enrolled'] if e['branch'] != entry['branch']] + [entry]
         print('enrolled', entry['session'], 'on', entry['branch'])
-    elif kind == 'SUBMIT' or (kind == 'REVISE' and revises):
+    elif kind == 'SUBMIT' or (kind == 'REVISE' and (revises or title)):  # with a title: more work on a merged update
         branch, sha = data['Branch'].split()[0].strip('`'), re.findall(r'\b[0-9a-f]{40}\b', data['Commit'].splitlines()[0].lower())
         if not sha:  # short IDs, such as 6a96532d; a comment's number has no letter
             short = re.findall(r'\b(?=\d*[a-f])[0-9a-f]{7,12}\b', data['Commit'].splitlines()[0].lower())

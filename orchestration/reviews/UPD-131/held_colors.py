@@ -1,4 +1,4 @@
-"""UPD-131 and 132: legends and colors of held curves in Magnitude + phase and Frequency phase-slope fit, and the panels linked to an I/Q view, in the real window.
+"""UPD-131 to 133: legends and colors of held curves in Magnitude + phase and Frequency phase-slope fit, and the panels linked to an I/Q view, in the real window.
 
     WORK=EMPTY_FOLDER PYTHONPATH=CHECKOUT:CHECKOUT/tools/GHOST python held_colors.py PICTURES [PART ...]
 
@@ -6,8 +6,8 @@ which    every view with one to three datasets, button on, off and on again: whi
 colors   both views with one to twelve held datasets and looks: names, colors above and below, a curve drawn again, removed, with a color of its own
 linked   the panels beside an I/Q view: with one unit, with two units, with the button off and on, with Hold
 dots     every view with one to three datasets as pictures, to compare two versions dot for dot (see compare_dots.py)
-markers  markers on held curves, then the next dataset
-crowded  two to ten looks with long names in small windows (only a list, not part of the check)
+markers  markers on held curves, then the next dataset; and three on each new curve with two to nine looks
+crowded  two to ten looks with long names in three windows: does a legend cover something?
 """
 import json
 import sys
@@ -16,7 +16,7 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 pattern = HERE.parent / 'UPD-130' / 'panel_legends.py'
-parts, sys.argv[2:] = sys.argv[2:] or ['which', 'colors', 'linked', 'dots', 'markers'], ['curves']
+parts, sys.argv[2:] = sys.argv[2:] or ['which', 'colors', 'linked', 'dots', 'markers', 'crowded'], ['curves']
 exec(compile(pattern.read_text(encoding='utf-8').split("\nfor part in wanted:")[0].replace('HERE = Path(__file__).resolve().parent', f'HERE = Path({str(pattern.parent)!r})'), str(pattern), 'exec'))
 from PySide6.QtCore import Qt
 from matplotlib.colors import to_hex
@@ -267,11 +267,21 @@ def markers():
         held(2)
         found = rules([(0, 0), (1, 0), (2, 0)], names)
         say(many == 5 and len(window._plot_marker_list()) == 5 and not found, f'{view[1]}: {many} markers, {len(window._plot_marker_list())} after the third' + ''.join(f'; {each}' for each in found[:4]))
+        # So many that a panel has more markers than curves.
+        window._clear_plot_markers(redraw=False)
+        show_view(*view)
+        looks = [(d, a) for a in range(4) for d in range(3)][:9]
+        for count, look in enumerate(looks, 1):
+            if count > 1:
+                held(*look)
+            found = rules(looks[:count], names)
+            say(not found, f'{view[1]}: {count} looks, {len(window._plot_marker_list())} markers, {len({line.get_color() for line in pairs()[0]})} colors' + ''.join(f'; {each}' for each in found[:4]))
+            for at in 5, 15, 25:
+                click(pairs()[0][-1], at)
         window.btn_markers.setChecked(False)
 
 
 def crowded():
-    """Not a fault by itself: which numbers of looks still fit beside the panels of a small window."""
     begin(['sounding rocket with four large fins, run 1', 'sounding rocket with four large fins, run 2', 'sounding rocket with four large fins, run 3'])
     for size in (1100, 700), (1280, 720), (1500, 900):
         window.resize(*size)
@@ -281,7 +291,7 @@ def crowded():
             for number, look in enumerate([(d, a) for a in range(4) for d in range(3)][1:10], 2):
                 held(*look)
                 found = faults()
-                print(f'    {size[0]} x {size[1]}, {view[1]}, {number} looks: plot {share():.0%} wide' + ''.join(f'; {each}' for each in found[:4]), flush=True)
+                say(not found, f'{size[0]} x {size[1]}, {view[1]}, {number} looks: plot {share():.0%} wide' + ''.join(f'; {each}' for each in found[:4]))
                 if found:
                     save(f'crowded {view[1]} {size[0]} {number}')
 

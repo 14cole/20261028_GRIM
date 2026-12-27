@@ -42,7 +42,9 @@ Last updated 2026-12-27 15:55 UTC.
 
 ## Submissions
 
-None in progress.
+| ID | Update | Commit | State | Next |
+|---|---|---|---|---|
+| UPD-133 | **Plotting, ISAR** · Phase views with many held curves: legends apart, and different colors with markers | [`387157c2`](https://github.com/14cole/20261028_GRIM/commit/387157c2fd454f9d79ec7c5a9df48d92b37bd500) | In review | Being tested on Linux and Windows |
 
 ## Skeptical review of `main`
 

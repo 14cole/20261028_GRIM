@@ -1904,6 +1904,18 @@
       "base": "aeed4cb42958968eea2fb6988897dd081090c0f9",
       "merge": "ca1418dfe01dd40e04dc922e9f082648d1067d1d",
       "merged_on": "2026-12-27"
+    },
+    {
+      "id": "UPD-133",
+      "area": "Plotting, ISAR",
+      "session": "Plotting tab, session_01YC27Bxm8eTarVBMckuqH9H",
+      "title": "Phase views with many held curves: legends apart, and different colors with markers",
+      "branch": "claude/great-wozniak-0th2pz",
+      "sha": "387157c2fd454f9d79ec7c5a9df48d92b37bd500",
+      "state": "In review",
+      "next": "Being tested on Linux and Windows",
+      "comment": 8124751016,
+      "base": "760c4e912c899064877aa6edb3ba146431fe23e3"
     }
   ],
   "waiting": [],
@@ -2124,7 +2136,8 @@
     8123471217,
     8123515492,
     8123763060,
-    8123806901
+    8123806901,
+    8124751016
   ],
   "owner_decisions": [
     "UPD-002: FREDDY refuses oblique TE through a magnetic directional layer and explains why (2026-12-23).",
