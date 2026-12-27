@@ -6,7 +6,7 @@
                             after checking its commit against GitHub
   board.py revise UPD ID    the same for a comment that replaces an update's commit
   board.py handled ID...    mark other comment IDs as handled
-  board.py render           write BOARD.md from board.json
+  board.py render           write BOARD.md and MERGED.md from board.json
   board.py publish          render, then update the issue
 
 Only the orchestrator edits the issue text. publish refuses to overwrite an
@@ -23,6 +23,8 @@ import sys
 HERE = pathlib.Path(__file__).resolve().parent
 STATE = HERE / 'board.json'
 PAGE = HERE / 'BOARD.md'
+MERGED = HERE / 'MERGED.md'     # all merged updates; the issue has room for 65,536 characters, so it lists the latest only
+LATEST = 30
 KEYS = ('Session', 'Area', 'Branch', 'Working on', 'Shared files you expect to change', 'Commit',
         'What changes for the user', 'Results that change', 'Files outside your area', 'Checked',
         'Not checked', 'Saved files', 'Depends on')
@@ -58,14 +60,21 @@ def commit(state, sha):
     return f"[`{sha[:8]}`](https://github.com/{state['repo']}/commit/{sha})"
 
 
+DONE = ['ID', 'Update', 'Merged as', 'Date']
+
+
+def merged(state):
+    """A row for each merged update, newest first."""
+    return [[s['id'], f"**{s['area']}** · {s['title']}", commit(state, s['merge']), s['merged_on']]
+            for s in sorted(state['submissions'], key=lambda s: (s.get('merged_on', ''), s['id']), reverse=True) if s['state'] == 'Merged']
+
+
 def render(state):
     text = (HERE / 'board_template.md').read_text(encoding='utf-8')
     subs = table(['ID', 'Update', 'Commit', 'State', 'Next'], [
         [s['id'], f"**{s['area']}** · {s['title']}", commit(state, s['sha']), s['state'], s['next']]
         for s in state['submissions'] if s['state'] not in ('Merged', 'Withdrawn')])
-    done = table(['ID', 'Update', 'Merged as', 'Date'], [
-        [s['id'], f"**{s['area']}** · {s['title']}", commit(state, s['merge']), s['merged_on']]
-        for s in state['submissions'] if s['state'] == 'Merged'])
+    done = merged(state)
     enrolled = table(['Session', 'Area', 'Branch', 'Working on'], [
         [e['session'], e['area'], f"`{e['branch']}`", e['doing']] for e in state['enrolled']])
     seen = table(['Area', 'Branch and latest commit', 'Overlap to watch'], [
@@ -83,7 +92,9 @@ def render(state):
         'REVIEWS': ('## Skeptical review of `main`\n\nThe owner has everything that was merged since 2026-12-24 checked once more, by reviewers who had no part in it. '
                     'Accuracy comes first, and speed only if time is left. See [How to review](#how-to-review).\n\n' + reviews + '\n\n') if reviews else '',
         'BRANCH': state['branch'],
-        'MERGED': ('## Merged\n\n' + done + '\n\n') if done else '',
+        'MERGED': (f"## Merged\n\nThe latest {min(LATEST, len(done))} of {len(done)}, newest first. "
+                   f"[All of them](https://github.com/{state['repo']}/blob/{state['branch']}/orchestration/{MERGED.name})\n\n"
+                   + table(DONE, done[:LATEST]) + '\n\n') if done else '',
         'ENROLLED': enrolled or 'Nobody yet.',
         'WAITING': ('## On branches, not submitted yet\n\nListed so overlaps are visible early. None of this has been reviewed.\n\n' + seen + '\n\n') if seen else '',
         'SESSION': state['orchestrator'],
@@ -215,6 +226,7 @@ def main(argv):
         state['updated'] = datetime.datetime.now(datetime.timezone.utc).strftime('%Y-%m-%d %H:%M UTC')
     page = render(state)
     PAGE.write_text(page, encoding='utf-8')
+    MERGED.write_text('# Updates that are in `main`, newest first\n\n' + table(DONE, merged(state)) + '\n', encoding='utf-8')
     if command == 'publish':
         url = f"repos/{state['repo']}/issues/{state['issue']}"
         live = json.loads(gh(url))['body'] or ''

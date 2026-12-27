@@ -1,0 +1,35 @@
+diff --git a/GRIM_Backend/plotting/analysis_preparation.py b/GRIM_Backend/plotting/analysis_preparation.py
+index d868b957..a219159b 100644
+--- a/GRIM_Backend/plotting/analysis_preparation.py
++++ b/GRIM_Backend/plotting/analysis_preparation.py
+@@ -34,6 +34,8 @@ class CutRequest:
+                 if not same:
+                     raise ValueError(f'{self.label} has no matching {key}={place:.9g} {axis_unit(self.dataset, key)} cut.')
+                 fixed[key + '_index'] = nearest
++        if str(self.polarization).upper() not in [str(channel).upper() for channel in self.dataset.polarizations]:
++            raise ValueError(f'{self.label} has no {self.polarization} channel.')
+         cut = dataset_cut(self.dataset, self.axis, polarization=self.polarization,
+                           label=self.label, sweep_indices=self.selected, **fixed)
+         if not self.contextual:
+diff --git a/GRIM_Backend/ui/inline_engineering_analysis.py b/GRIM_Backend/ui/inline_engineering_analysis.py
+index 1719e507..e0bb7e9b 100644
+--- a/GRIM_Backend/ui/inline_engineering_analysis.py
++++ b/GRIM_Backend/ui/inline_engineering_analysis.py
+@@ -705,6 +705,9 @@ class InlineEngineeringAnalysis(EngineeringAnalysisPresenter, QWidget):
+             status = getattr(self.owner, "status", None)
+             if status is not None:
+                 status.showMessage(self.summary.text())     # The panel can be closed.
++            finished = getattr(self.owner, "_slider_frame_finished", None)
++            if callable(finished):
++                finished(False)     # The slider looks for "updated", which can be in the name of a dataset.
+         self.canvas.draw_idle()
+ 
+     def _clear_old_plot(self, key):
+@@ -857,6 +860,7 @@ class InlineEngineeringAnalysis(EngineeringAnalysisPresenter, QWidget):
+                 self._panels[key] = original
+             self.figure._grim_engineering_signature = signature
+             self.figure._grim_blanked_signature = None
++            self._cleared_limits = None, []     # Used, or of another plot.
+             data_axes = self._iq_controller.axes if iq else list(self.figure.axes)
+             self.figure._grim_independent_y = len(data_axes) > 1
+             self.figure._grim_stacked = () if iq else data_axes     # low_plots.fit_labels
