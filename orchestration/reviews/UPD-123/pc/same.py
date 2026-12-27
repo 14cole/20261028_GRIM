@@ -12,7 +12,7 @@ import numpy as np
 from GRIM_Backend.datasets.grid import RcsGrid
 
 built = RcsGrid.load(sys.argv[1])
-expected = np.load(Path(__file__).with_name((sys.argv[2:] or ['expected.npz'])[0]), allow_pickle=False)
+expected = np.load(Path(__file__).with_name(Path((sys.argv[2:] or ['expected.npz'])[0]).name), allow_pickle=False)
 for name in ('azimuths', 'elevations', 'frequencies', 'polarizations'):
     if [str(each) for each in getattr(built, name)] != [str(each) for each in expected[name]]:
         sys.exit(f'WRONG: other {name}: {getattr(built, name)} instead of {expected[name]}')
