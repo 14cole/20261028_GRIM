@@ -56,9 +56,11 @@ for kind in wanted_names:
                     continue
                 else:
                     held(a, azimuth)
-                found = touching()
+                found = list(dict.fromkeys(each for _ in range(3) for each in touching()))         # Another redraw can move them a little.
                 say(not found, f'{kind}, {size[0]} x {size[1]}, {title}, {number}: {"; ".join(found) or "apart"}')
                 if found and number in (3, 4) and kind != 'long':
                     save(f'touching {kind} {size[0]} {title} {number}')
+                elif title == RESIDUAL and number == 4 and size[0] < 1300:
+                    save(f'{kind} {size[0]} x {size[1]}, four curves')
 print(bad, 'WRONG', flush=True)
 leave(0)
