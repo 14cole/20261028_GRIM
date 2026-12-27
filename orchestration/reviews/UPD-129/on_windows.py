@@ -23,7 +23,7 @@ HERE = Path(__file__).resolve().parent
 shots = work / 'shots'
 with ThreadPoolExecutor(2) as together:
     for name, ended, seconds, lines in together.map(lambda call: script(*call), (
-            ('body_axes.py',), ('window_route.py', shots), ('round_body.py',), ('colors.py', shots))):
+            ('body_axes.py',), ('window_route.py', shots), ('round_body.py',), ('colors.py', shots), ('several_steps.py',))):
         right, wrong = (sum(line.startswith(word) for line in lines) for word in ('right', 'WRONG'))
         counts[0] += right
         counts[1] += wrong

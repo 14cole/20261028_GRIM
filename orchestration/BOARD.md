@@ -43,7 +43,7 @@ Last updated 2026-12-27 14:36 UTC.
 
 | ID | Update | Commit | State | Next |
 |---|---|---|---|---|
-| UPD-129 | **Assembly** · The body file has the axes of its mesh, unless it says otherwise | [`d467c63e`](https://github.com/14cole/20261028_GRIM/commit/d467c63ef7145ccf07255a2c90ebee89f66b9f22) | Changes requested | One small correction for a rare case in which GRIM says nothing; everything else is right on Linux and Windows. The session has it |
+| UPD-129 | **Assembly** · The body file has the axes of its mesh, unless it says otherwise | [`3806df70`](https://github.com/14cole/20261028_GRIM/commit/3806df7069b7db4fcdb0790e93d542610f0577a5) | In review | The last correction is here. Being tested together with UPD-131 on Linux and Windows |
 | UPD-131 | **Plotting, ISAR** · Magnitude + phase names held datasets above, and linked I/Q plots get no legend | [`a15fbf0d`](https://github.com/14cole/20261028_GRIM/commit/a15fbf0d5b5ca8f5cb73fcc8c7f3558b0bf76b9a) | In review | Being tested on Linux and Windows |
 
 ## Skeptical review of `main`

@@ -1855,10 +1855,10 @@
       "session": "Assembly tab, session_01YC27BxKCvi7dcKHknP4FtY",
       "title": "The body file has the axes of its mesh, unless it says otherwise",
       "branch": "claude/youthful-gates-63eksi",
-      "sha": "d467c63ef7145ccf07255a2c90ebee89f66b9f22",
-      "state": "Changes requested",
-      "next": "One small correction for a rare case in which GRIM says nothing; everything else is right on Linux and Windows. The session has it",
-      "comment": 8123010399,
+      "sha": "3806df7069b7db4fcdb0790e93d542610f0577a5",
+      "state": "In review",
+      "next": "The last correction is here. Being tested together with UPD-131 on Linux and Windows",
+      "comment": 8123763060,
       "base": "460a9a27c0a41ec6e138afb10e00f67b3a938ba9"
     },
     {
@@ -2104,7 +2104,8 @@
     8122396553,
     8123010399,
     8123471217,
-    8123515492
+    8123515492,
+    8123763060
   ],
   "owner_decisions": [
     "UPD-002: FREDDY refuses oblique TE through a magnetic directional layer and explains why (2026-12-23).",
