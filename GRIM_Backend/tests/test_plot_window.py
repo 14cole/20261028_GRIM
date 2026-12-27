@@ -1208,6 +1208,56 @@ class Legends(WindowTestCase):
                 self.assertEqual(to_hex(legend.get_frame().get_facecolor()), self.window._current_plot_bg())
                 self.window._apply_application_palette("Dark", persist=False)
 
+    def test_analysis_views_show_the_same_ones_whenever_it_is_on(self):
+        window, button = self.window, self.window.chk_plot_legend
+        self.select(1)
+        self.click("phase_analysis")
+        analysis = window.inline_analysis
+
+        def legends():
+            window.plot_canvas.draw()
+            return [tuple(text.get_text() for text in axes.get_legend().get_texts())
+                    if axes.get_legend() is not None and axes.get_legend().get_visible() else ()
+                    for axes in window.plot_figure.axes]
+
+        def update():
+            analysis._queue_diagnostic(analysis.active_key)
+            deadline = time.monotonic() + 10.0
+            while analysis._analysis_runner.busy and time.monotonic() < deadline:
+                self.settle()
+            self.settle()
+        for page, views, names in (("phase_analysis", analysis.phase_view, ("Magnitude + phase", "Frequency phase-slope fit")),
+                                   ("polarization", analysis.pol_view, ("Channel strengths / ratios", "Channel phase difference"))):
+            self.click(page)
+            for name in names:
+                with self.subTest(name):
+                    views.setCurrentIndex(views.findText(name))
+                    update()
+                    shown = legends()
+                    self.assertTrue(any(shown))
+                    button.setChecked(False)
+                    changes = {
+                        "Update": update,
+                        "Grid": window.chk_plot_grid_visible.toggle,
+                        "theme": lambda: window._apply_application_palette("Windows Classic", persist=False),
+                        "Hold": lambda: (window.btn_hold.setChecked(True), update()),
+                        "in the background": lambda: (setattr(analysis, "_analysis_async_threshold", 0), update()),
+                    }
+                    for change, make in changes.items():
+                        make()
+                        self.assertFalse(any(legends()), change)
+                    window.btn_hold.setChecked(False)
+                    update()
+                    button.setChecked(True)
+                    self.assertEqual(legends(), shown)
+                    for axes in window.plot_figure.axes:
+                        if axes.get_legend() is not None:
+                            self.assertEqual({text.get_color() for text in axes.get_legend().get_texts()}, {"#000000"})
+                    del analysis._analysis_async_threshold
+                    update()
+                    self.assertEqual(legends(), shown)
+                    window._apply_application_palette("Dark", persist=False)
+
     def test_names_that_begin_with_an_underscore_are_in_all_of_them(self):
         for mode in ("azimuth_rect", "azimuth_polar", "frequency"):
             with self.subTest(mode):

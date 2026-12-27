@@ -735,8 +735,8 @@ class InlineEngineeringAnalysis(EngineeringAnalysisPresenter, QWidget):
             if callable(color):
                 for text in self.figure.texts: text.set_color(color())
                 for axes in self.figure.axes: axes.title.set_color(color())
-            legend = getattr(self.owner, "_toggle_legend", None)
-            if callable(legend): legend()
+            legend = getattr(self.owner, "_update_legend_visibility", None)
+            if callable(legend) and not iq: legend()     # The I/Q views place their own.
             auto_scale = getattr(self.owner, "btn_auto_scale", None)
             if auto_scale is not None and auto_scale.isChecked():
                 fit = getattr(self.owner, "_maybe_autoscale", None)
