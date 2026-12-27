@@ -6,8 +6,7 @@ took seconds for axes with 100,000 samples. These views keep the coordinates
 in a small model and hand out lightweight item proxies that implement the
 subset of the ``QListWidgetItem`` API the application and its tests use:
 ``text``/``setText``, ``data``/``setData`` with ``Qt.UserRole`` (value) and
-``Qt.UserRole + 1`` (axis index), ``setSelected``/``isSelected``, flags and
-tool tips. The view offers ``count``, ``item``, ``row``, ``selectedItems``,
+``Qt.UserRole + 1`` (axis index), ``setSelected``, flags and tool tips. The view offers ``count``, ``item``, ``row``, ``selectedItems``,
 ``setCurrentItem``, ``currentItem``, ``scrollToItem``, ``clear`` and the
 ``itemSelectionChanged``/``itemChanged`` signals, plus bulk helpers that
 avoid per-row Python work on large axes.
@@ -132,9 +131,6 @@ class CoordinateItem:
     def _index(self):
         return self._view.model().index(self._row, 0)
 
-    def listWidget(self):
-        return self._view
-
     def text(self):
         return self._view.model().text(self._row)
 
@@ -159,9 +155,6 @@ class CoordinateItem:
     def setFlags(self, flags):
         # Every coordinate row is selectable and editable; nothing to store.
         return None
-
-    def isSelected(self):
-        return self._view.selectionModel().isSelected(self._index())
 
     def setSelected(self, selected):
         command = QItemSelectionModel.Select if selected else QItemSelectionModel.Deselect

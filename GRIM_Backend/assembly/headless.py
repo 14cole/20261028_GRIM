@@ -81,6 +81,11 @@ def prepare_recipe(
     """Load, validate and authoritatively prepare one recipe. Publishes nothing."""
 
     loaded = read_feature_assembly_recipe(recipe_path)
+    if loaded.wings_left_out:
+        raise ValueError(
+            f"{Path(loaded.path).name} was saved with a wing part ({', '.join(loaded.wings_left_out)}). A wing "
+            "belongs in the body's mesh. Open the vehicle in the Assembly tab, check it and save it again."
+        )
     model = FeatureAssemblyFormModel(loaded.values)
     adapter = coerce_feature_workflow(
         load_service(backend_path) if service is None else service

@@ -35,23 +35,6 @@ def _schema_error(label: 'str', detail: 'str') -> 'ValueError':
     return ValueError(f"{label}: invalid component .grim schema: {detail}")
 
 
-def tag_component(path: 'str', role: 'str', note: 'str' = "") -> 'str':
-    """Stamp a component .grim with how downstream tools may combine it."""
-    if role not in ROLES:
-        raise ValueError(f"role must be one of {ROLES}, got {role!r}.")
-    with np.load(path, allow_pickle=False) as z:
-        d = {k: z[k] for k in z.files}
-    d[_KEY] = np.asarray(role)
-    if note:
-        d["combine_role_note"] = np.asarray(note)
-    for key in ("rcs_amp_real", "rcs_amp_imag"):
-        if key in d:
-            d[key] = np.asarray(d[key], dtype=np.float64)
-    with open(path, "wb") as fh:
-        np.savez_compressed(fh, **d)
-    return path
-
-
 def component_role(grim: 'Dict[str, Any]') -> 'str':
     """Read the explicit role back and reject missing/unknown semantics."""
     if _KEY not in grim:

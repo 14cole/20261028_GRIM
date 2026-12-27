@@ -1,8 +1,8 @@
 # Vehicle assembly
 
 The Assembly tab adds up the responses of a vehicle's parts, with their phase, to
-estimate the whole vehicle. The parts are a body, wings and fins, small features
-at points (fasteners, antennas) and features along lines (gaps, seams).
+estimate the whole vehicle. The parts are a body with its wings and fins, inlets and other
+3-D parts, doors, gaps and seams, and small features at points (fasteners, antennas).
 
 **Drop the files on the tab, or add the parts → follow the message → Build vehicle.**
 
@@ -15,17 +15,17 @@ at points (fasteners, antennas) and features along lines (gaps, seams).
 - **Click a part**, in the list or in the 3-D view, to see only its settings below
   the list. **Remove** is there too. **More options** holds what most vehicles
   never need.
-- **+ Add part** adds a body, a wing or fin, or the points or lines of a CSV.
-  **Points by hand** and **Line by hand** are for a few placements without a CSV.
+- **+ Add part** adds a body, an inlet or other 3-D part, a line expansion (gap,
+  seam, door), or the points of a CSV.
+  **Points by hand** is for a few small features without a CSV.
 - **Drop files** anywhere on the tab, one or all of them at once. See
   [Dropping files](#dropping-files).
 - **The message** above **Save as** says how many things are left and names the
   next one. **Show me** goes there.
 - **Build vehicle** checks everything, adds the parts and saves the result. It
   stays in the same place whichever part is open.
-- **Units**, at the top, are those of every position on the vehicle: point and
-  line CSVs and wing roots and tips. They start at inches. The 3-D view uses the
-  same units until you pick others under **Display**.
+- **Units**, at the top, are those of the point and line CSVs. They start at inches.
+  The 3-D view uses the same units until you pick others under **Display**.
 - **File** starts, opens and saves vehicles. **New vehicle** empties the tab.
   Source files and saved results are kept, and unsaved work is kept as a draft
   that **File → Resume a draft** brings back.
@@ -46,29 +46,35 @@ CAD axes are +x right, +y nose, +z up.
 | Do this | To |
 | --- | --- |
 | Click a part | Select it in the parts list and see its settings |
-| Double-click a part | Also zoom to it: one point, one line, or the wing on that side |
+| Double-click a part | Also zoom to it: one point, one line, or one gap |
 | Rest the pointer on a part | Read its name, and which point or line it is |
 | Drag, or drag with the right button | Rotate, or zoom |
 | Scroll | Zoom about the pointer |
 | **Fit**, or double-click the body | See the whole vehicle again |
 
 The selected part has an outline: white on a dark theme, dark on a light one. The
-body has none. The body and the wings hide what is behind them. Points and lines on
-the far side stay visible, but faint. A click selects what is in front. A zoomed view
-stays as it is while you change the vehicle. A fitted one keeps fitting.
+body has none. Points and lines on the far side of it stay visible, but faint. A click
+selects what is in front. A zoomed view stays as it is while you change the vehicle. A
+fitted one keeps fitting.
 
 ## Dropping files
 
 | File | What it becomes |
 | --- | --- |
-| `.grim` | The response of the part it is dropped on in the parts list, or of the part with the same name as the file. Any other becomes the response of the selected point or line part, or else the body. A result of the PO Solver is always the body. |
+| `.grim` | The response of the part it is dropped on in the parts list, or of the part with the same name as the file. Any other becomes the response of the selected part, or else the body. A result of the PO Solver is always the body. |
+| 3-D `.grim` that is one response less another | An [inlet or other 3-D part](#inlets-and-other-3-d-parts) |
+| CSV of points and a 2-D `.grim` | A [line expansion](#line-expansions), such as a gap, a seam or a door. Several pairs at once are matched by their file names. |
+| 2-D `.grim` alone | The same, unless a line waits for its response. GRIM asks for the CSV. |
+| Two 3-D `.grim` of a round body, with a gap around it and without it | A [gap all the way around](#gaps-all-the-way-around) |
 | Mesh (`.stl`, `.facet`, `.exo`, `.e` …) | The body's surface mesh |
-| CSV | Points or lines, by its column names |
-| `.geo` | A wing or fin, with one section per file |
+| CSV of points, on a line part in the list | The new points of that part |
+| CSV with a `dataset_id` column | [Points](#point-features) with several responses |
 | `.assembly.json` | The vehicle that is open; files dropped with it are left out |
 
-As long as there is no body, a 3-D response becomes the body. GRIM asks before another
-body, or other points or lines, replace the ones you have. Your files stay where they are.
+As long as there is no body, a 3-D response becomes the body, unless it is a difference.
+GRIM asks before another body, or other points, replace the ones you have. It also asks
+whether a file is the whole body or a part when the file does not tell. Your files stay where
+they are.
 
 ## Body
 
@@ -83,10 +89,9 @@ file dialog at once.
 | Normal coherent 3-D GRIM response | Uses its existing frequency and angle grid. Choose the matching surface mesh when there are points or lines to check against the skin, or when the body should hide parts behind it. |
 | No response yet, but a surface mesh | The [PO Solver tab](PO_SOLVER.md) makes one; see below. |
 | Body without other parts | Builds the body alone, as a baseline. |
-| No body, only wings | Enter the frequencies and angles under **Checks and options**. |
 
 **Nose azimuth** is the azimuth in the body file at which the radar sees the
-nose (CAD +y). It places point, line, and wing features at the right azimuth and
+nose (CAD +y). It places points and lines at the right azimuth and
 does not change the body data. Azimuth must increase from the nose toward the
 left side.
 
@@ -109,7 +114,7 @@ point it down, and GRIM's conic conversion points it up. A body that declares th
 conic basis is converted when features are added, and Field + inputs that declare
 opposite directions are matched before they are added. VH and HV change sign; VV
 and HH do not. A file that declares no basis is used as stored. A body with VV and
-HH only can take wings; points and lines need VH or HV as well.
+HH only can take inlets and other 3-D parts; points and lines need VH or HV as well.
 
 A surface mesh can be an STL file, a facet file (`.facet`, `.fac`) or an Exodus file
 (`.exo`, `.e`, `.g`, `.gen`), such as Coreform Cubit exports. The
@@ -128,7 +133,7 @@ are turned the right way for the checks, and a note for the record says so. Only
 with holes cannot tell which side is out: if a build refuses its normals, turn on **Flip
 mesh normals** under **More options**.
 
-**The body hides parts behind it** leaves out a point, line or wing where the body
+**The body hides parts behind it** leaves out a point or line where the body
 blocks the view. It is switched on when a mesh or a BoR body is chosen.
 
 ### A body from the PO solver
@@ -139,54 +144,132 @@ in Assembly** there brings the response, the mesh and its units here at once, an
 choosing or dropping its file while the mesh is beside it. The body is
 marked as an estimate in the parts list, in the results, and in every vehicle built from it.
 
-A wing, fin or store that the solved mesh contains is part of that response. Adding that wing
-as a part as well would count it twice, so the build stops and says so. To use its 2-D
-sections instead, solve the body from a mesh without the wing.
+Wings, fins and stores belong in the body's mesh, so its response holds them. Assembly has no
+part of its own for a wing. A vehicle that was saved with one opens without it, and GRIM says so.
 
-## Wings and fins
+## Inlets and other 3-D parts
 
-**+ Add part → Wing or fin** asks for the wing's 2-D cross-section, a `.geo`
-drawing as used by the 2-D solver. Several files make a wing of several sections,
-for example where its shape changes. For each section enter:
+An inlet, a pod or anything else that a 3-D solver can run on the vehicle comes in as one
+file: the response with it, less the one without it.
 
-- **Root** and **Tip**: where it starts and ends, in the vehicle's units.
-- **Faces**: the way the top of the drawing points, such as up for a wing or right
-  for a fin, or three numbers. The line below says where the drawing's right side
-  then faces, so you can check that the leading edge is at the right end.
+1. Solve the body without the inlet and with it, at the same frequencies and angles.
+2. Subtract the two in Plotting with **Coherent -**, and save the result.
+3. Drop that file on the tab, or use **+ Add part → Inlet or other 3-D part**.
 
-Draw the section with its origin on the line from root to tip. The section files
-have their own units. **Also on the other side** adds the mirror image, x → −x.
+The part has the name of the file. There is nothing to place, because it was solved where it
+is: in the axes of the vehicle, about the same origin. A short piece of the body around the
+inlet can stand in for the whole one in both solves, as long as it stays where it is on the
+vehicle and is the same in both.
 
-Building solves each section in 2-D and stretches it in a straight line from root
-to tip. One bounce is counted. Wing tips and the join with the body are left out,
-and wings do not hide other parts. Seen exactly along its span, a wing can stand out
-from the looks beside it by many dB. That look is weak, and the real tip, which is
-left out, decides it.
+- The body's own response and surface mesh must not include the inlet. It would count twice.
+- The file must hold every frequency and angle of the body. If it does not, its row says what
+  is missing. Solve it again at the body's, or enter the ones that both have under
+  **Checks and options → Frequencies and angles**.
+- A file that records its nose is turned to fit the body. Any other is taken as it is. The
+  build warns when a file from SENTRi and the body do not have the nose at the same azimuth.
+- A response that was subtracted outside GRIM does not say so. GRIM then asks once whether it is
+  the whole body or a part, and the build warns if it looks much like the body itself.
 
-Aircraft meshes often hold the wings already. A wing part placed there is not hidden
-by its own surface in the mesh, while the fuselage and the tail still hide it. The
-build lists such a wing among the things to check, because it counts twice if the body
-response was solved with the wing on.
+## Line expansions
 
-There is no angle step to choose. A section's response can only turn so fast with
-angle, by its size and the frequency, so Assembly solves just enough looks to
-follow it everywhere. A step stored in an older vehicle file is not used.
+A gap, a seam, the outline of a door or panel, a step: anything long and thin is one kind of
+part. It is a **CSV of points**, which says where the line runs, and a **2-D response** from
+GHOST, which GRIM expands along it. Drop the two files together, or use
+**+ Add part → Line expansion…**.
 
-Under **More options**:
+### The CSV
 
-- **Correct slanted looks** is for bare-metal sections, as for line features. Looks slanted
-  by more than 60 degrees are taken as at 60 degrees.
-- **Corner estimates** add the double bounce between wing and body, from physical
-  optics. Both faces are taken as flat bare metal, so a curved body returns less.
-  They are good to about 3 dB for a corner near square. The wider the faces, the
-  closer to square it must be: within 5 degrees for faces 6 wavelengths wide, 2
-  degrees for 15. The build warns beyond that.
+One row per point, in the order of the line, in the vehicle's units and axes (x right, y nose, z up):
 
-Solved sections are kept while GRIM is open, so building again is quicker.
+```
+line,x,y,z
+door,3.864,6,1.035
+door,2,6,3.464
+door,2,16,3.464
+door,3.864,16,1.035
+door,3.864,6,1.035
+seam,0,-20,-4
+seam,0,10,-4
+```
+
+- `line` is a name for each line. Leave the column out if there is only one.
+- A line that ends at its first point is a closed loop, as the door above.
+- Between two points GRIM bends the line with the surface. A door needs its four corners and the
+  first one again, no matter how round the body is.
+- The outward direction comes from the surface. Columns `nx, ny, nz` give it where the body has
+  no mesh, and decide at a thin edge.
+- Other columns are left out. A file with three numbers per row needs no names.
+
+Export the points from CAD, or save them from a spreadsheet as CSV. If the file is changed later,
+the part says so and **Read it again** takes the new points. A saved vehicle keeps the points
+themselves, so it can be built without the CSV.
+
+### The 2-D response
+
+Solve the skin across the gap twice on GHOST's 2-D page, with the gap and without it, with all other
+settings the same. The first less the second is what the gap adds. Use that difference, made
+in Plotting with **Coherent -**. Or choose the one with the gap: GRIM then asks for the
+other, subtracts them, and saves the difference beside the first one as
+`<with>_minus_<without>.grim`.
+
+The solve covers every direction square to the line. The skin in it should reach a few
+wavelengths to each side and look the same in both files, so that all but the gap cancels. All
+lines of one part have the same gap. For edges that differ, add a part for each. What the
+corners of a door return by themselves is left out.
+
+A file straight from a solve holds the whole skin and not only the gap, so its line reads
+far too strong. The window does not take it alone, and the build lists it among the things
+to check when it was chosen for a line in another way.
+
+### On the surface or floating
+
+GRIM measures how far each point is from the surface, and each line between its points, as soon as the CSV is
+chosen. The window says "All 5 points are on the surface", or which point is off and by how
+much, and later the part's page does so too. In the 3-D view a badge says "ALL ON THE SURFACE" or
+"NOT ALL ON THE SURFACE", and a red dot marks each place that is off. The allowed
+distance is the one of the build, 1 mm or less: at a high frequency a smaller distance matters.
+The vehicle is not built while a part floats.
+
+- **Move onto the surface** moves the points to the nearest places on it. It is offered
+  up to 2% of the body's size.
+- If the points would fit in other units, GRIM says so.
+- "Between points 3 and 4 the line is … below the surface" means that the way between them is
+  not clear, as on opposite sides of the body. Add a point there.
+
+Points of small features are checked in the same way, and so are mirror images.
+
+### Which side is which
+
+The two sides of a gap often differ, so the 2-D drawing must lie across the line the right way
+around. Seen from outside, and going from the start to the end, the drawing's right side is
+on your right. The window and the part's page list it:
+
+| Line | Start (in) | End (in) | Right side of drawing | Off the surface (in) |
+| --- | --- | --- | --- | --- |
+| door | 3.864, 6, 1.035 | back at the start | inside the loop | 0.01 |
+| seam | 0, -20, -4 | 0, 10, -4 | left | 0 |
+
+In the 3-D view the selected part has an arrowhead at the end of each line and violet marks on the
+drawing's right side. Check **Flip the 2-D drawing** if the drawing has left and right the other way
+around. Writing the points in the other order does the same. Mirror images from
+**Mirror to the other side** are not listed: they have their two sides mirrored too.
+
+## Gaps all the way around
+
+A line can't do a gap that goes around a round body, such as the joint of a nose cone: its response
+is for a straight gap, and off broadside the parts of a ring add up differently. GHOST's round-body solution
+holds the whole ring. Solve the whole body on the Body of Revolution page with the gap and without
+it, at the angles of the vehicle's body.
+
+Drop the two files together, or choose both under **+ Add part → Inlet or other 3-D part…**. GRIM
+adds their difference as it is; there is nothing to place. The two files must hold the vehicle's
+own round body, with the same size and origin. The build checks that the gap lies on the skin
+of the body, and stops if the body's own GHOST file already has the gap. A single file that is the
+difference already is added as a 3-D part, without these checks.
 
 ## Points and lines on both sides
 
-Place the points or lines of one side, then check **Also on the other side** on the
+Place the points or lines of one side, then check **Mirror to the other side** on the
 part's page. Each gets its mirror image, x → −x, and the list and the 3-D view show
 both. The response is mirrored as well: a feature that opens forward and to the right
 opens forward and to the left on the other side.
@@ -203,7 +286,7 @@ holds the other side, nothing is added.
 - A feature less than 5 mm from the center line, but not on it, counts on each side.
   The build asks about it.
 - If the CSV holds both sides, but a mirror image misses its partner by up to 10 mm, both
-  count. The build asks about it. Uncheck **Also on the other side** if both sides are there.
+  count. The build asks about it. Uncheck **Mirror to the other side** if both sides are there.
 
 ## Point features
 
@@ -218,7 +301,7 @@ it filled in, so check them.
 When the vehicle already has points, GRIM asks whether to add the new ones to them
 or use them instead. Adding keeps the responses and choices already made, treats
 a `dataset_id` used by both files as one part, and renames a placement ID that is
-already taken. Neither CSV is changed. Lines work the same way.
+already taken. Neither CSV is changed.
 
 The point CSV header is:
 
@@ -261,21 +344,11 @@ the placement table, opened by **Edit…** on the part.
 
 ## Line features
 
-**+ Add part → Lines from CSV** reads the paths, their segment ends and outward
-normals. Each `dataset_id` becomes one part with one line response.
-
-The line CSV guide and template are under **More options** of any line. Rows for
-each `line_id` stay together, with `segment_index` beginning at 1 and consecutive
-segments meeting head-to-tail. A closed perimeter is represented by its final
-segment ending at the first segment's start.
-
-**+ Add part → Line by hand** pairs a response with vertices entered in a table.
-Its **Close loop** option adds the final segment back to the first vertex.
+[Line expansions](#line-expansions) tells how to add one from a CSV and a 2-D response.
 
 The line response supplies coherent feature-minus-skin TE/TM coefficients. Its
-expansion follows the entered path; choosing a full-body or point response does
+expansion follows the points of the CSV; choosing a full-body or point response does
 not make it a valid line response. Backend validation still checks compatibility.
-
 A line response is solved for looks square to the line. For a look slanted along
 the line, a small feature returns less than that: a gap much narrower than a
 wavelength reads about 2.5 dB too strong at 30 degrees of slant and 12 dB at 60.
@@ -302,17 +375,12 @@ warns above 5% of the peak with the step to aim for. Solve the feature at the 2-
 origin: an offset turns the phase faster with angle and needs a finer step. The
 same limit applies, that steps far too coarse can look smooth in the samples.
 
-Vertex positions use the vehicle's shared placement units. Normal vectors are
-unitless. Duplicate consecutive vertices, invalid directions, and degenerate
-frames are rejected before the feature is added. Curved surfaces need enough
-vertices and appropriate normals to represent the skin within the existing
-placement tolerances.
-
 ## Managing the vehicle
 
 - **Use** leaves a part out of the vehicle without removing it. **Choose which…**
   on a point or line part does the same for single placements.
-- **Edit…** opens the table of placements, with patterns, surface helpers and undo.
+- **Edit…** on a point part opens the table of placements, with patterns, surface helpers
+  and undo. A line changes with its CSV.
 - Double-click a part to choose its file.
 - **Remove** takes the part out of the vehicle. Its files are kept.
 
@@ -398,13 +466,13 @@ try another strength or phase for one of them. It changes nothing in the vehicle
 
 ## Files and repeatability
 
-**File → Save** writes the vehicle as an `.assembly.json` recipe: its parts, wings
-included, files, choices and settings. Recipes from earlier versions still open.
+**File → Save** writes the vehicle as an `.assembly.json` recipe: its parts,
+files, choices and settings. Recipes from earlier versions still open.
 **Save a variant** starts a copy under another name, and **Name and file changes**
 sets the names and lists input files that changed since the recipe was saved.
 
-Authored features are stored in managed placement CSVs using the same schemas
-as imported and headless workflows. Each add/remove operation stages a new
+Lines, and points placed by hand, are stored in GRIM's own placement CSVs, in the form that
+the headless workflow reads. Each add/remove operation stages a new
 file, runs the authoritative parser, and adopts the result only on success.
 Imported CSVs are never rewritten by those operations. Adding or removing
 groups preserves other groups' mappings and included/excluded membership.

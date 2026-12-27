@@ -9,25 +9,13 @@ from ghost_backend.twod.assembly.geometry_plan import AssemblyGeometry
 from ghost_backend.twod.assembly.compact import CompactOperator
 
 
-def hankel_envelopes(k, lower_distance):
-    """Upper envelopes for |i H0/4| and |i k H1/4|, alpha*r > 1.
+def hankel_envelope(k, attenuation, kind):
+    """Upper envelope for |i H0/4| (kind 0) or |i k H1/4| (kind 1) where attenuation = -Im(k)*r exceeds 1.
 
     DLMF 10.27.8 and 10.32.9 give |H_nu^(2)(kr)| <= 2 K_nu(alpha*r)/pi.
     cosh(t)>=1+t*t/2 and cosh(t)<=exp(t*t/2) bound K0 and K1 by Gaussians.
     Use a finite-domain bound only; no growing/real kernel is truncated.
     """
-    a = -complex(k).imag*np.asarray(lower_distance)
-    if complex(k).imag >= 0 or complex(k).real <= 0 or not np.all(np.isfinite(a)) or np.any(a <= 1):
-        return None
-
-    decay = np.exp(-np.minimum(a,700))
-    g = decay/np.sqrt(8*np.pi*a)
-    h = abs(k)*decay/np.sqrt(8*np.pi*(a-1))
-    return g*(1+1e-8),h*(1+1e-8)
-
-
-def hankel_envelope(k, attenuation, kind):
-    """hankel_envelopes(k, lower)[kind] once attenuation = -Im(k)*lower is known to exceed 1."""
     decay = np.exp(-np.minimum(attenuation,700))
     if kind == 0:
         value = decay/np.sqrt(8*np.pi*attenuation)
@@ -214,7 +202,7 @@ class PreparedOracle:
                             np.subtract(lower,self.radius[None,ci],out=lower)
                             lower=np.maximum(0,lower,out=lower)
                             attenuation=-complex(k).imag*lower
-                            # cut > 1, so passing pairs satisfy hankel_envelopes' own domain checks.
+                            # cut > 1, so every pair that passes lies where the envelope holds.
                             if np.all(attenuation>=self.cut):
                                 obs=weighted_mass[ri] if kind==0 else self.normal_mass[ri]
                                 bound=hankel_envelope(k,attenuation,kind)*obs[:,None]*source_mass[None,ci]*abs(weight[ri,None])

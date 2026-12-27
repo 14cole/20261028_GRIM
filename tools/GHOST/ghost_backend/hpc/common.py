@@ -245,28 +245,6 @@ def configure_driver(driver: 'Path', out_path: 'Path', settings: 'Dict[str, Any]
     return out_path
 
 
-def stage_geometry(files: 'Sequence[os.PathLike]', geom_root: 'Path') -> 'Path':
-    """Copy the .geo files this step wants into ``geom_root``/FRD (and make an
-    empty OPN beside it, so the driver's discovery does not warn)."""
-    frd = Path(geom_root) / "FRD"
-    opn = Path(geom_root) / "OPN"
-    if frd.exists():
-        shutil.rmtree(frd)
-    frd.mkdir(parents=True)
-    opn.mkdir(parents=True, exist_ok=True)
-    for f in files:
-        shutil.copyfile(f, frd / Path(f).name)
-    return frd
-
-
-def latest_run_dir(output_dir: 'os.PathLike') -> 'Path':
-    """Newest run_YYYYMMDD_HHMMSS/ under a driver OUTPUT_DIR."""
-    runs = sorted(Path(output_dir).glob("run_*"))
-    if not runs:
-        raise SystemExit(f"no run_* folder in {output_dir} -- submit first.")
-    return runs[-1]
-
-
 def _expected_unit_output_paths(
     run_dir: 'Path', manifest: 'Dict[str, Any]'
 ) -> 'tuple':
@@ -1040,7 +1018,7 @@ def bodies_from_units(units: 'Sequence[Dict[str, Any]]', stem: 'Optional[str]' =
                       ) -> 'Dict[float, Dict[str, np.ndarray]]':
     """Per-unit BoR grims -> the {frequency: body solve} dict the local pipeline
     uses (``theta_deg``, ``amp_vv``, ``amp_hh``), i.e. exactly what
-    feature_sum.solve_vehicle_body returns and sum_features expects.
+    sum_features expects.
 
     Any noncanonical aspects above 180 are dropped: they are the same monostatic
     response reflected, and the body interpolation works on 0..180.

@@ -49,8 +49,3 @@ def group_stem(
         if not drop and token:
             kept.append(token)
     return "_".join(kept) or "joined"
-
-
-def role_neutral_stem(path: 'str | Path') -> 'str':
-    kept = [token for token in _tokens(path) if not is_role_token(token)]
-    return "_".join(kept) or "delta"

@@ -282,6 +282,39 @@ class PlotsOfTwoNumberings(WindowTestCase):
         self.assertEqual(len(images), 2)
         np.testing.assert_allclose(images[0].get_array(), images[1].get_array(), atol=1e-3)
 
+    def test_an_interpolated_image_of_a_sector_across_the_seam(self):
+        def point(azimuths):
+            look, wavenumber = np.deg2rad(azimuths)[:, None], 2e9 * np.pi * FREQUENCIES / 299792458.0
+            field = np.exp(-2j * wavenumber * (0.3 * np.sin(look) + 0.1 * np.cos(look)))
+            return RcsGrid(azimuths, [0.0], FREQUENCIES, ["VV"], rcs=field[:, None, :, None],
+                           units={"azimuth": "deg", "elevation": "deg", "frequency": "GHz"})
+        window, whole = self.window, point(np.arange(262.0, 279.0))
+        window._show_plot_workspace("isar")
+        for last, low in ((269.0, -90.0), (270.0, 266.0)):  # 270 is -90 again
+            azimuths = np.arange(-90.0, last + 1.0)
+            sector = np.flatnonzero(np.abs(np.mod(azimuths - 90.0, 360.0) - 180.0) <= 8.0)
+            images = []
+            for shown, rows, start in ((point(azimuths), sector, low), (whole, None, low % 360.0)):
+                window.table.setRowCount(0)
+                window.chk_isar_az_interp.setChecked(False)
+                for spin, value in ((window.spin_isar_az_min, start), (window.spin_isar_az_max, start + 8.0),
+                                    (window.spin_isar_az_step, 0.5)):
+                    spin.setValue(value)
+                self.show(shown, shown, frequencies=None, azimuths=rows)
+                self.select(0)
+                window.chk_isar_az_interp.setChecked(True)
+                for method in ("Fast PFA (FFT)", "Coherent backprojection (full azimuth or sector)"):
+                    window.combo_isar_recon.setCurrentText(method)
+                    images.append([(axes.get_xlim() + axes.get_ylim(), image.get_array())
+                                   for axes in self.plot("isar_image").axes if axes.get_title()
+                                   for image in (*axes.images, *axes.collections)
+                                   if np.ndim(image.get_array()) == 2])
+            for method, across, contiguous in zip(("fast", "backprojection"), images[:2], images[2:]):
+                with self.subTest(method, last=last, low=low):
+                    self.assertEqual((len(across), len(contiguous)), (1, 1))
+                    np.testing.assert_allclose(across[0][0], contiguous[0][0], rtol=1e-4)
+                    np.testing.assert_allclose(across[0][1], contiguous[0][1], atol=0.02)
+
     def test_compare_and_delta_map_pair_directions(self):
         first = grid([0.0, 10.0, 350.0], [0.0, 0.0, 20.0])
         self.show(first, grid([-10.0, 0.0, 10.0], [0.0, 0.0, 0.0]))

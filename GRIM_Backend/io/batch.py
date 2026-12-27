@@ -276,41 +276,6 @@ def _stage_and_publish_grim_batch(
     return targets
 
 
-def _write_dataset_csv(
-    dataset: "RcsGrid",
-    path: str,
-    *,
-    scale: str = "linear",
-    sep: str = ",",
-    include_phase: bool = True,
-    simple: bool = False,
-) -> None:
-    """Atomically write the authoritative versioned flat-RCS interchange."""
-
-    output_path = os.path.abspath(os.fspath(path))
-    directory = os.path.dirname(output_path) or os.curdir
-    fd, stage_path = tempfile.mkstemp(
-        prefix=".grim-csv-", suffix=".staging", dir=directory
-    )
-    os.close(fd)
-    try:
-        write_flat_csv(
-            dataset,
-            stage_path,
-            scale=scale,
-            delimiter=sep,
-            include_phase=bool(include_phase),
-            simple=simple,
-        )
-        os.replace(stage_path, output_path)
-    finally:
-        if os.path.lexists(stage_path):
-            try:
-                os.unlink(stage_path)
-            except OSError:
-                pass
-
-
 class _CsvBatchRollbackError(RuntimeError):
     """CSV publication failed and at least one prior target was not restored."""
 

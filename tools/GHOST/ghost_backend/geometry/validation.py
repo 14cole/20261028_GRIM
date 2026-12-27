@@ -83,11 +83,6 @@ class GeometryAudit:
             return default
 
 
-    def _point_key(self, x: 'float', y: 'float', tol: 'float') -> 'Tuple[int, int]':
-        inv = 1.0 / max(tol, 1e-12)
-        return int(round(float(x) * inv)), int(round(float(y) * inv))
-
-
     def _segments_intersect(
         self,
         a1: 'Tuple[float, float]',

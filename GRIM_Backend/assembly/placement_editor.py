@@ -136,14 +136,16 @@ class _SurfaceWorker(QObject):
 
 
 class PlacementEditor(QDialog):
+    """The table of a point placement CSV."""
+
     instance_selected = Signal(str, str)
     saved = Signal(str)
 
-    def __init__(self, kind, *, columns, units, path="", base_dir=None,
+    def __init__(self, *, columns, units, path="", base_dir=None,
                  surface_loader=None, validator=None, context_validator=None,
                  save_path=None, parent=None):
         super().__init__(parent)
-        self.kind, self.columns, self.units = kind, tuple(columns), units
+        self.columns, self.units = tuple(columns), units
         self.path = Path(path) if path else None
         if self.path is not None and not self.path.is_absolute():
             self.path = Path(base_dir or os.getcwd())/self.path
@@ -154,8 +156,8 @@ class PlacementEditor(QDialog):
         self._history_bytes = 0
         self._thread = None
         self._cancel = threading.Event()
-        self.setWindowTitle(f"Edit {kind} placements")
-        self.resize(1100 if kind == "point" else 1320, 650)
+        self.setWindowTitle("Edit point placements")
+        self.resize(1100, 650)
         layout = QVBoxLayout(self)
         note = QLabel(f"Coordinates: {units}. CAD +x right, +y forward, +z up. Normal and roll vectors are unitless. Changes stay in this editor until Save. Surface projection changes phase locations only when Snap is selected.")
         note.setWordWrap(True)
@@ -164,11 +166,9 @@ class PlacementEditor(QDialog):
         self.buttons = {}
         for label, callback in (("Add", self.add), ("Duplicate", self.duplicate), ("Delete", self.delete),
                 ("Undo", self.undo), ("Redo", self.redo),
-                ("Point row…" if kind == "point" else "Path vertices…", self.generate),
+                ("Point row…", self.generate),
                 ("Point circle…", self.circle), ("Points on path…", self.along_path), ("Derive normals", lambda: self.project(False)),
                 ("Snap + normals", lambda: self.project(True))):
-            if kind != "point" and label in {"Point circle…", "Points on path…"}:
-                continue
             button = QPushButton(label)
             button.clicked.connect(callback)
             self.buttons[label] = button
@@ -180,8 +180,6 @@ class PlacementEditor(QDialog):
         self.table.horizontalHeader().setDefaultSectionSize(78)
         self.table.setColumnWidth(0, 125)
         self.table.setColumnWidth(1, 125)
-        if kind == "line":
-            self.table.setColumnWidth(2, 110)
         self.table.setSelectionBehavior(QAbstractItemView.SelectRows)
         self.table.setSelectionMode(QAbstractItemView.ExtendedSelection)
         self.table.itemChanged.connect(self._edited)
@@ -252,19 +250,18 @@ class PlacementEditor(QDialog):
     def _selected(self):
         selected = self.selected_rows()
         if selected and not self._loading:
-            self.instance_selected.emit(self.kind, self._last[selected[0]][0])
+            self.instance_selected.emit("point", self._last[selected[0]][0])
 
     def add(self):
         rows = self.rows()
-        identifier = unique_id(self.kind, {row[0] for row in rows})
-        seed = [identifier, "feature", "0", "0", "0", "0", "0", "1", "1", "0", "0"] if self.kind == "point" else [identifier, "feature", "1", "0", "0", "0", "1", "0", "0", "0", "0", "1", "0", "0", "1"]
+        identifier = unique_id("point", {row[0] for row in rows})
+        seed = [identifier, "feature", "0", "0", "0", "0", "0", "1", "1", "0", "0"]
         self._run(lambda: self.change(rows+[seed]))
 
     def duplicate(self):
         def action():
             rows = self.rows()
-            selected_ids = {rows[i][0] for i in self.selected_rows()}
-            source = [rows[i] for i in self.selected_rows()] if self.kind == "point" else [row for row in rows if row[0] in selected_ids]
+            source = [rows[i] for i in self.selected_rows()]
             used, names = {row[0] for row in rows}, {}
             copies = []
             for row in source:
@@ -344,31 +341,20 @@ class PlacementEditor(QDialog):
     def _generate(self, circle):
         selection, rows = self.selected_rows(), self.rows()
         if len(selection) != 1:
-            raise ValueError("Select one seed row to generate a pattern or replace its path.")
+            raise ValueError("Select one seed row to generate a pattern.")
         index, seed = selection[0], rows[selection[0]]
-        if self.kind == "line":
-            text, accepted = QInputDialog.getMultiLineText(self, "Ordered path vertices", f"One x,y,z vertex per line, in {self.units}. Replaces the whole selected line_id; inherits its first endpoint normal.")
-            if not accepted:
-                return
-            vertices = np.asarray([[float(v) for v in line.replace(",", " ").split()] for line in text.splitlines() if line.strip()])
-            if vertices.ndim != 2 or vertices.shape[1] != 3 or len(vertices) < 2 or not np.all(np.isfinite(vertices)):
-                raise ValueError("Provide at least two finite x,y,z vertices.")
-            generated = [[seed[0], seed[1], str(i+1), *map(str, a), *map(str, b), *seed[9:12], *seed[9:12]] for i, (a, b) in enumerate(zip(vertices[:-1], vertices[1:]))]
-            self.change([row for row in rows if row[0] != seed[0]]+generated)
-            self.status.setText(f"{len(generated)} segments; path length {np.linalg.norm(np.diff(vertices, axis=0), axis=1).sum():g} {self.units}. Derive normals, inspect, then Save.")
+        count, accepted = QInputDialog.getInt(self, "Pattern count", "Number of points (replaces the seed):", 5, 1, MAX_ROWS)
+        if not accepted:
+            return
+        if circle:
+            radius, accepted = QInputDialog.getDouble(self, "Circle radius", f"Radius in {self.units}; seed position is circle center:", 1., .000001, 1e9, 6)
+            options = {"radius": radius}
         else:
-            count, accepted = QInputDialog.getInt(self, "Pattern count", "Number of points (replaces the seed):", 5, 1, MAX_ROWS)
-            if not accepted:
-                return
-            if circle:
-                radius, accepted = QInputDialog.getDouble(self, "Circle radius", f"Radius in {self.units}; seed position is circle center:", 1., .000001, 1e9, 6)
-                options = {"radius": radius}
-            else:
-                spacing, accepted = QInputDialog.getText(self, "Row spacing", f"Step dx,dy,dz in {self.units}:")
-                options = {"step": [float(v) for v in spacing.replace(",", " ").split()]} if accepted else {}
-            if accepted:
-                generated = point_array(seed, {row[0] for row in rows}, count=count, **options)
-                self.change(rows[:index]+generated+rows[index+1:])
+            spacing, accepted = QInputDialog.getText(self, "Row spacing", f"Step dx,dy,dz in {self.units}:")
+            options = {"step": [float(v) for v in spacing.replace(",", " ").split()]} if accepted else {}
+        if accepted:
+            generated = point_array(seed, {row[0] for row in rows}, count=count, **options)
+            self.change(rows[:index]+generated+rows[index+1:])
 
     def project(self, snap):
         def start():
@@ -380,18 +366,13 @@ class PlacementEditor(QDialog):
             self._cancel.clear()
             def work():
                 surface, profile, scale = self.surface_loader()
-                points = [rows[i][2:5] for i in selected] if self.kind == "point" else [v for i in selected for v in (rows[i][3:6], rows[i][6:9])]
+                points = [rows[i][2:5] for i in selected]
                 original = np.asarray(points, float)*scale
                 nearest, normals = project_to_surface(original, surface=surface, profile=profile, cancel_check=self._cancel.is_set)
                 for j, index in enumerate(selected):
-                    if self.kind == "point":
-                        if snap:
-                            rows[index][2:5] = list(map(str, nearest[j]/scale))
-                        rows[index][5:8] = list(map(str, normals[j]))
-                    else:
-                        if snap:
-                            rows[index][3:9] = list(map(str, (nearest[2*j:2*j+2]/scale).ravel()))
-                        rows[index][9:15] = list(map(str, normals[2*j:2*j+2].ravel()))
+                    if snap:
+                        rows[index][2:5] = list(map(str, nearest[j]/scale))
+                    rows[index][5:8] = list(map(str, normals[j]))
                 return rows, float(np.max(np.linalg.norm(nearest-original, axis=1)))
             self._thread = QThread(self)
             self._worker = _SurfaceWorker(work)
@@ -429,7 +410,7 @@ class PlacementEditor(QDialog):
         def action():
             path = str(self.save_path) if self.save_path else ""
             if not path:
-                path, _ = QFileDialog.getSaveFileName(self, "Save placement CSV", str(self.path or f"{self.kind}_placements.csv"), "Placement CSV (*.csv)")
+                path, _ = QFileDialog.getSaveFileName(self, "Save placement CSV", str(self.path or "point_placements.csv"), "Placement CSV (*.csv)")
             if not path:
                 return
             destination = Path(path)

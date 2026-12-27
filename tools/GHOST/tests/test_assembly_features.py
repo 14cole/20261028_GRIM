@@ -10,28 +10,24 @@ from unittest import mock
 
 import numpy as np
 
-from ghost_backend.assembly import expand_wing_sections as sections, fields, workflow
-from ghost_backend.assembly.expand_wing_sections import _load_base, expand_wing_sections
+from ghost_backend.assembly import fields, workflow
 from ghost_backend.assembly.inspector import ContributionInspector, part_cut
-from ghost_backend.assembly.wings import bind_wings
 from ghost_backend.assembly.line_expansion import (
-    C0, SeamCoefficients, coefficients_from_2d, expand_perimeter, prepare_perimeter_frame,
+    C0, SeamCoefficients, expand_perimeter, prepare_perimeter_frame,
 )
 from ghost_backend.data_tools.cem_tools.native_samples import decode_native_samples
+from ghost_backend.geometry.frames import CAD2AXIS, to_axis_frame
 from ghost_backend.geometry.line_visibility import skin_height_along_pieces
 from ghost_backend.geometry.occlusion import Occluder
 from ghost_backend.geometry import triangle_tree
 from ghost_backend.geometry.surface import TriangleSurface
 from ghost_backend.io.grim import _save_grim_npz
-from ghost_backend.runs.inputs import load_geometry_snapshot
 
 GHZ = 3.0
 LINE_HEADER = (
     "line_id,dataset_id,segment_index,x1,y1,z1,x2,y2,z2,"
     "n1x,n1y,n1z,n2x,n2y,n2z").split(",")
 CONIC = "grim_conic_spherical_vh_v1"
-WING_GEO = ("title: w\nsegment: loop\nproperties: 2 -20 0 0 0\n"
-            "-0.06 0 0 0.008\n0 0.008 0.06 0\n0.06 0 0 -0.008\n0 -0.008 -0.06 0\n")
 
 
 def load(path):
@@ -244,14 +240,6 @@ class CrossPolSign(Files):
         self.assertEqual(str(result["assembly_base_response_sha256"]),
                          fields.assembly_response_physics_sha256(load(conic)))
 
-    def test_wing_expansion_loads_the_same_field(self):
-        conic = self.rewrite(self.native, "conic.grim", as_conic)
-        _, native, _ = _load_base(str(self.native))
-        payload, converted, _ = _load_base(str(conic))
-        np.testing.assert_array_equal(native, converted)
-        np.testing.assert_array_equal(amplitude(payload), converted)
-        self.assertEqual(str(payload["polarization_basis"]), "earth V/H")
-
     def test_a_body_with_two_opposite_bases_is_pointed_out(self):
         # Vehicles built on a conic body before its sign was converted say both.
         def both(payload):
@@ -266,14 +254,6 @@ class CrossPolSign(Files):
             surface_mesh=str(self.dir / "box.stl"), surface_units="meters"))
         self.assertEqual(len(said(plan.validation_warnings)), 1)
         self.assertEqual(said(plan.record_notes), [])
-        conic = self.rewrite(self.native, "na\u00efve conic.grim", as_conic)
-        (self.dir / "wing.geo").write_text(WING_GEO)
-        wing = [dict(geometry=str(self.dir / "wing.geo"), root=(0, 0, 0), tip=(0.1, 0, 0), normal=(0, 0, 1))]
-        for source, words in ((body, "states two V/H bases"), (conic, "VH and HV changed sign")):
-            result = expand_wing_sections(
-                wing, output_grim=str(self.dir / "wing.grim"), coordinate_units="meters",
-                geometry_units="meters", section_angle_step_deg=None, body_grim=str(source))
-            self.assertIn(words, " ".join(result["warnings"]))
 
     def test_untagged_body_is_not_converted(self):
         body = self.rewrite(self.native, "bare.grim", lambda p: p.pop("polarization_basis"))
@@ -286,7 +266,6 @@ class BuildFiles(Files):
 
     def setUp(self):
         super().setUp()
-        (self.dir / "wing.geo").write_text(WING_GEO)
         write_seam(self.dir / "seam.grim")
         write_stl(self.dir / "box.stl", box())
         write_lines(self.dir / "lines.csv", [
@@ -299,11 +278,6 @@ class BuildFiles(Files):
             surface_mesh=str(self.dir / "box.stl"), surface_units="meters", shadow=True,
             line_locations_csv=str(self.dir / "lines.csv"),
             line_datasets={"seam": str(self.dir / "seam.grim")}), **options}))
-
-    def wing(self, name="main", root=(0.22, -0.02, 0.0), tip=(0.4, -0.05, 0.0), **options):
-        return {**dict(name=name, sections=[dict(geometry=str(self.dir / "wing.geo"), root=root,
-                                                 tip=tip, normal=(0, 0, 1))],
-                       geometry_units="meters"), **options}
 
     def features(self, plan):
         workflow.execute_feature_assembly(plan)
@@ -419,50 +393,14 @@ class SurfaceOutside(BuildFiles):
                 self.built(pod)
 
 
-class Wings(BuildFiles):
-    """Wings added by the same plan as the points and lines."""
+class SavedParts(BuildFiles):
+    """What each part adds, and what a build does with files that change or a stop."""
 
     def setUp(self):
         super().setUp()
         self.base = self.body("body.grim", np.arange(0.0, 360.0, 30.0))
 
-    def expand(self, wing, output, **options):
-        settings = {"section_angle_step_deg": None, **{
-            key: value for key, value in wing.items() if key not in ("name", "sections")}}
-        return expand_wing_sections(wing["sections"], output_grim=str(self.dir / output),
-                                    coordinate_units="meters", **settings, **options)
-
-    def added(self, *wings, body=None, **options):
-        plan = self.plan(body or self.base, wings=wings, **options)
-        delta = amplitude(self.features(plan))
-        np.testing.assert_allclose(
-            amplitude(load(plan.output_path)) - amplitude(load(body or self.base)), delta,
-            atol=1e-12)
-        return delta, plan
-
-    def test_one_plan_matches_adding_each_wing_afterward(self):
-        corner = dict(fold_start=(0.2, -0.1, 0), fold_end=(0.2, 0.1, 0), n_wing=(0, 0, 1),
-                      n_body=(1, 0, 0), face_width=0.05)
-        wings = [self.wing(mirror=True, corners=[corner]),
-                 self.wing("fin", (0, -0.3, 0.12), (0, -0.35, 0.3), oblique=True)]
-        wings[1]["sections"][0]["normal"] = (1, 0, 0)
-        for nose in (None, 90.0):
-            with self.subTest(nose=nose):
-                together, built = self.added(*wings, shadow=False, nose_azimuth_deg=nose)
-                plan = self.plan(self.base, "step.grim", shadow=False, nose_azimuth_deg=nose)
-                features = amplitude(self.features(plan))
-                self.expand(wings[0], "step1.grim", body_grim=str(plan.output_path), axis_az_deg=nose)
-                self.expand(wings[1], "step2.grim", body_grim=str(self.dir / "step1.grim"))
-                apart = amplitude(load(self.dir / "step2.grim")) - amplitude(load(self.base))
-                self.assertGreater(np.abs(together - features).max(), 1e-2)
-                np.testing.assert_allclose(together, apart, atol=1e-12)
-                sample = ContributionInspector().evaluate(built, GHZ, 60.0, 20.0)
-                self.assertEqual(sample["labels"][-2:], ["Wing main", "Wing fin"])
-                np.testing.assert_allclose(sample["fields"].sum(axis=0), together[2, 2, 0], atol=1e-12)
-
     def test_part_cuts_add_up_to_the_saved_vehicle(self):
-        fin = self.wing("fin", (0, -0.3, 0.12), (0, -0.35, 0.3))
-        fin["sections"][0]["normal"] = (1, 0, 0)
         shutil.copy(self.dir / "seam.grim", self.dir / "gap.grim")
         write_lines(self.dir / "lines.csv", [
             ["top", "seam", 1, 0.05, -0.2, 0.1, 0.05, 0.3, 0.1, 0, 0, 1, 0, 0, 1],
@@ -470,22 +408,23 @@ class Wings(BuildFiles):
             ["low", "seam", 1, 0.05, -0.2, -0.1, 0.05, 0.3, -0.1, 0, 0, -1, 0, 0, -1]])
         files = {name: str(self.dir / f"{name}.grim") for name in ("seam", "gap")}
         body = self.rewrite(self.base, "conic.grim", as_conic)
+        inlet = self.rewrite(self.base, "inlet.grim", lambda payload: None)
         # Only some of the body's azimuths are built.
         options = dict(line_datasets=files, nose_azimuth_deg=30.0, study_azimuths_deg=(0.0, 60.0, 90.0, 270.0))
-        plan = self.plan(body, wings=[self.wing(mirror=True), fin], **options)
+        pieces = [dict(name="Inlet", response=str(inlet))]
+        plan = self.plan(body, pieces=pieces, **options)
         workflow.execute_feature_assembly(plan)
         saved = load(plan.output_path)
         without = {
-            ("wing", "fin"): self.plan(body, "no_fin.grim", wings=[self.wing(mirror=True)], **options),
-            ("line", "gap"): self.plan(body, "no_gap.grim", wings=[self.wing(mirror=True), fin],
-                                       enabled_line_ids=("top", "low"), **options),
+            ("piece", "Inlet"): self.plan(body, "no_inlet.grim", **options),
+            ("line", "gap"): self.plan(body, "no_gap.grim", pieces=pieces, enabled_line_ids=("top", "low"), **options),
         }
         for other in without.values():
             workflow.execute_feature_assembly(other)
         for index, elevation in enumerate(saved["elevations"]):
             cut = part_cut(plan, GHZ, float(elevation))
             self.assertEqual([(kind, name) for kind, name, _field in cut["parts"]],
-                             [("wing", "main"), ("wing", "fin"), ("line", "seam"), ("line", "gap")])
+                             [("piece", "Inlet"), ("line", "seam"), ("line", "gap")])
             self.assertEqual(cut["channels"], list(saved["polarizations"]))
             np.testing.assert_array_equal(cut["azimuths_deg"], saved["azimuths"])
             total = cut["body"] + sum(field for _kind, _name, field in cut["parts"])
@@ -498,45 +437,22 @@ class Wings(BuildFiles):
         with self.assertRaises(InterruptedError):
             part_cut(plan, GHZ, float(elevation), cancel_check=lambda: True)
 
-    def test_a_body_without_cross_pol_takes_wings_only(self):
-        def co_pol(payload):
-            for key in ("rcs_amp_real", "rcs_amp_imag", "rcs_power", "rcs_phase"):
-                payload[key] = payload[key][..., :2]
-            payload["polarizations"] = np.array(["VV", "HH"])
-            for key in ("polarization_alias_primary", "polarization_aliases_json"):
-                payload.pop(key, None)
-
-        body = self.rewrite(self.base, "co_pol.grim", co_pol)
-        alone = dict(line_locations_csv=None, line_datasets={}, shadow=False)
-        full, plan = (self.plan(source, name, wings=[self.wing()], **alone)
-                      for source, name in ((self.base, "full.grim"), (body, "vehicle.grim")))
-        parts = amplitude(self.features(full)), amplitude(self.features(plan))
-        np.testing.assert_array_equal(*parts)
-        built = load(plan.output_path)
-        self.assertEqual(list(built["polarizations"]), ["VV", "HH"])
-        np.testing.assert_array_equal(amplitude(built), amplitude(load(full.output_path))[..., :2])
-        self.assertIn("wings' cross-pol is not in", " ".join(plan.record_notes))
-        self.assertNotIn("cross-pol", " ".join(full.validation_warnings))
-        self.assertEqual(part_cut(plan, GHZ, 0.0)["channels"], ["VV", "HH"])
-        with self.assertRaisesRegex(ValueError, "require VV, HH, and VH/HV"):
-            self.plan(body, "lines.grim", wings=[self.wing()])
-
     def test_a_nose_on_look_continues_the_looks_beside_it(self):
-        # The nose is the axis of V and H here, where a tiny turn of the look can swap them.
-        azimuths, places = [0.0, 0.001, 180.0, 180.001], {
-            "fin": ((0, 0, 0.1), (0, 0, 0.4), (1, 0, 0)),
-            "flat": ((0.1, 0, 0), (0.4, 0, 0), (0, 0, 1)),
-            "raised": ((0.1, 0, 0), (0.4, 0, 0.3 * np.tan(np.pi / 6)), (-0.5, 0, np.sqrt(0.75)))}
-        seen = {}
-        for name, (root, tip, normal) in places.items():
-            wing = self.wing(name, root, tip)
-            wing["sections"][0]["normal"] = normal
-            self.expand(wing, name + ".grim", frequencies_ghz=[GHZ], azimuths_deg=azimuths, elevations_deg=[0.0])
-            field = amplitude(load(self.dir / (name + ".grim")))[:, 0, 0]
+        """V and H can swap here with a tiny turn of the look."""
+        azimuths, seen = [0.0, 0.001, 180.0, 180.001], {}
+        right, nose, up = to_axis_frame(np.eye(3))
+        for name, along in (("fin", up), ("flat", right), ("raised", np.sqrt(0.75) * right + 0.5 * up)):
+            path, _ = fields.export_radar_grim(
+                str(self.dir / (name + ".grim")), bor_result=None, frequencies_ghz=[GHZ],
+                azimuths_deg=azimuths, elevations_deg=[0.0], placements=[
+                    dict(delta=self.line["delta"], perimeter=np.array([[0.1 * along, 0.4 * along]]), normal=way)
+                    for way in (nose, -nose)], _return_payload=True)
+            field = amplitude(load(path))[:, 0, 0]
             for on, beside in ((0, 1), (2, 3)):
                 np.testing.assert_allclose(field[on], field[beside], atol=1e-3 * np.abs(field).max(), err_msg=name)
+            self.assertGreater(np.abs(field).max(axis=1).min(), 1e-4)
             seen[name] = field[0]
-        # Turned upright, the wing gives VV what HH was. Half way it has cross-pol.
+        # Turned upright, the line gives VV what HH was. Half way it has cross-pol.
         np.testing.assert_allclose(seen["fin"][:2], seen["flat"][1::-1], rtol=1e-6)
         self.assertGreater(abs(seen["raised"][2]), 0.1 * abs(seen["raised"][0] - seen["raised"][1]))
 
@@ -553,123 +469,283 @@ class Wings(BuildFiles):
                 np.testing.assert_array_equal(cut["azimuths"], whole["azimuths"])
                 np.testing.assert_array_equal(cut["_amp"][:, 0, 0], whole["_amp"][:, index, 0])
 
-    def test_a_mesh_body_hides_the_wing_behind_it(self):
-        options = dict(line_locations_csv=None, line_datasets={})
-        lit, _plan = self.added(self.wing(), shadow=False, **options)
-        shadowed, plan = self.added(self.wing(), shadow=True, **options)
-        # The starboard wing: azimuth grows toward port, which the box blocks.
-        np.testing.assert_allclose(shadowed[7:12], lit[7:12], atol=1e-12)
-        self.assertLess(np.abs(shadowed[2:5]).max(), 1e-9)
-        self.assertGreater(np.abs(lit[2:5]).max(), 1e-3)
-        surface = plan.wing_surfaces_cad_m["main"]
-        np.testing.assert_allclose(surface.min((0, 1))[[0, 1]], [0.21, -0.11], atol=0.02)
-        np.testing.assert_allclose(surface.max((0, 1))[[0, 1]], [0.41, 0.04], atol=0.02)
 
-    def test_a_wing_is_shown_with_its_outside_out(self):
-        """An outline is drawn clockwise or not, and a skin without ends does not say which side is out."""
-        x = np.linspace(-0.06, 0.06, 9)
-        bend = 0.005 * (1.0 - (x / 0.06) ** 2)              # its lower side is hollow
-        upper, lower = np.column_stack([x, bend + 0.004]), np.column_stack([x, bend - 0.004])
-        loop = np.concatenate([upper, lower[::-1]])
-        pieces = lambda points: np.stack([points, np.roll(points, -1, axis=0)], axis=1)
-        rib = np.array([[upper[2], lower[2]], [upper[6], lower[6]]])     # so the skin is four pieces
-        outlines = {"one way": pieces(loop), "other way": pieces(loop[::-1]), "both ways": np.concatenate(
-            [pieces(loop)[:4], pieces(loop)[4:][:, ::-1]]), "ribs": np.concatenate([pieces(loop[::-1]), rib])}
-        for name, outline in outlines.items():
-            (self.dir / "wing.geo").write_text("title: w\nsegment: loop\nproperties: 2 -20 0 0 0\n" + "".join(
-                "{:.6f} {:.6f} {:.6f} {:.6f}\n".format(*piece.ravel()) for piece in outline))
-            for side in (1, -1):
-                with self.subTest(name, side=side):
-                    stops = np.array([(side * 0.22, -0.02, 0.0), (side * 0.31, -0.035, 0.0), (side * 0.4, -0.05, 0.0)])
-                    wing = self.wing()
-                    wing["sections"] = [{**wing["sections"][0], "root": tuple(root), "tip": tuple(tip)}
-                                        for root, tip in zip(stops, stops[1:])]
-                    skin = self.plan(self.base, wings=[wing]).wing_surfaces_cad_m["main"]
-                    middle, out = skin.mean(axis=1), np.cross(skin[:, 1] - skin[:, 0], skin[:, 2] - skin[:, 0])
-                    faces = np.abs(out[:, 2]) > 0.5 * np.linalg.norm(out, axis=1)
-                    self.assertEqual(faces.sum(), 64)
-                    across = np.cross(stops[2] - stops[0], [0, 0, 1]) / np.linalg.norm(stops[2] - stops[0])
-                    between = 0.005 * (1.0 - ((middle - stops[0]) @ across / 0.06) ** 2)
-                    np.testing.assert_array_equal(out[faces, 2] > 0.0, middle[faces, 2] > between[faces])
-
-    def test_guards(self):
-        with self.assertRaisesRegex(ValueError, "unique: main"):
-            self.plan(self.base, wings=[self.wing(), self.wing()])
-        with self.assertRaisesRegex(ValueError, "'main': section 1: root and tip coincide"):
-            self.plan(self.base, wings=[self.wing(tip=(0.22, -0.02, 0.0))])
-        with self.assertRaisesRegex(ValueError, "coordinate_units"):
-            self.plan(self.base, wings=[self.wing()], coordinate_units=None,
-                      line_locations_csv=None, line_datasets={})
-        # A disabled wing changes nothing, even with a missing file.
-        off = self.wing(enabled=False)
-        off["sections"][0]["geometry"] = "gone.geo"
-        plain = amplitude(self.features(self.plan(self.base, "plain.grim")))
-        np.testing.assert_array_equal(self.added(off)[0], plain)
-        # The same wing cannot go onto a vehicle that already has it.
-        _delta, plan = self.added(self.wing())
-        with self.assertRaisesRegex(ValueError, "already present"):
-            self.features(self.plan(plan.output_path, "twice.grim", wings=[self.wing("other name")],
-                                    line_locations_csv=None, line_datasets={}))
-        self.expand(self.wing(), "expanded.grim", body_grim=str(self.base))
-        plan = self.plan(self.dir / "expanded.grim", "warned.grim", wings=[self.wing()])
-        self.assertIn("counted twice", " ".join(plan.validation_warnings))
-        # A section edited after the check is not built.
-        plan = self.plan(self.base, "edited.grim", wings=[self.wing()])
-        path = self.dir / "wing.geo"
-        path.write_text(path.read_text().replace("0.008", "0.009"))
+    def test_what_changed_after_the_check_is_not_built(self):
+        plan = self.plan(self.base, "edited.grim")
+        write_line_response(self.dir / "seam.grim", [0.0, 90.0, 180.0], [GHZ], np.ones((3, 1)), np.ones((3, 1)))
         with self.assertRaisesRegex(RuntimeError, "changed"):
             workflow.execute_feature_assembly(plan)
         self.assertFalse((self.dir / "edited.grim").exists())
 
-    def test_cancel_keeps_the_old_files(self):
-        plan = self.plan(self.base, "kept.grim", wings=[self.wing(section_angle_step_deg=3.0)])
+    def test_a_canceled_build_leaves_no_files(self):
+        plan = self.plan(self.base, "kept.grim")
         messages = []
         with self.assertRaises(InterruptedError):
             workflow.execute_feature_assembly(
-                plan, cancel_check=lambda: any("section 1" in text for text in messages),
+                plan, cancel_check=lambda: any("GHz" in text for text in messages),
                 progress_callback=lambda done, total, text: messages.append(text))
         self.assertTrue(messages)
         self.assertEqual([path.name for path in self.dir.glob("*kept*.grim")], [])
 
 
-class SectionAngles(unittest.TestCase):
-    """The automatic angles of a wing section hold its whole response."""
+class RoundBodies(BuildFiles):
+    """A round body without a gap around it and with one, as GHOST saves them."""
 
-    THIN = ("title: s\nsegment: loop\nproperties: 2 -20 0 0 0\n-0.06 0 0 0.008\n0 0.008 0.06 0\n"
-            "0.06 0 0 -0.008\n0 -0.008 -0.06 0\n")
-    BLOCK = ("title: s\nsegment: loop\nproperties: 3 0 0 1 0\n0.05 -0.01 0.05 0.01\n0.05 0.01 0.11 0.01\n"
-             "0.11 0.01 0.11 -0.01\n0.11 -0.01 0.05 -0.01\ndielectrics:\n1 3.0 -0.2 1.0 0.0\n")
+    TUBE = [(0.0, 0.5), (0.1, 0.3), (0.1, -0.5), (0.0, -0.5)]
+    GAP = [(0.1, 0.02), (0.09, 0.02), (0.09, 0.0), (0.1, 0.0)]
+    AZIMUTHS, ELEVATIONS = tuple(np.arange(0.0, 360.0, 30.0)), (-20.0, 0.0, 20.0)
 
-    def test_looks_between_the_solved_angles(self):
-        looks = np.array([3.7, 41.2, 88.8, 127.3, 176.9])
-        with tempfile.TemporaryDirectory() as folder:
-            path = Path(folder) / "section.geo"
-            for text, reach in ((self.THIN, 0.06), (self.BLOCK, np.hypot(0.11, 0.01))):
-                path.write_text(text)
-                wing = sections.SectionExpansion(
-                    [dict(geometry=str(path), root=(0, 0, 0), tip=(1, 0, 0), normal=(0, 0, 1))],
-                    coordinate_units="meters", geometry_units="meters", section_angle_step_deg=None)
-                self.assertEqual(wing.on_grid([GHZ], np.array([[1.0, 0.0, 0.0]])), [])
-                (radius,) = wing._radius.values()
-                self.assertAlmostEqual(radius, reach)
-                sides = sections._half_space_tables(
-                    str(path), GHZ, GHZ, None, radius, "meters", None, {}, "section")
-                direct = coefficients_from_2d(
-                    load_geometry_snapshot(str(path), {})[0], GHZ, np.r_[looks, looks + 180.0],
-                    geometry_units="meters")
-                for channel, exact in enumerate((direct.dA_tm, direct.dA_te)):
-                    read = np.concatenate([side.sample(looks)[channel] for side in sides])
-                    peak = max(np.abs((side.dA_tm, side.dA_te)[channel]).max() for side in sides)
-                    self.assertLess(np.abs(read - exact).max(), 2e-3 * peak)
+    def setUp(self):
+        super().setUp()
+        self.notched = [*self.TUBE[:2], *self.GAP, *self.TUBE[2:]]
+        self.round("tube.grim", self.TUBE)
+        self.round("notched.grim", self.notched, 0.02)
+        write_stl(self.dir / "tube.stl", revolved(self.TUBE) @ CAD2AXIS)
 
-    def test_count_follows_size_and_frequency(self):
-        count = sections._automatic_angle_count
-        self.assertEqual(count(GHZ, 0.0) % 4, 0)
-        self.assertLess(count(GHZ, 0.06), 80)
-        self.assertEqual(count(10.0, 0.75), count(1.0, 7.5))
-        # At least two looks per order: the response turns by 2 k r per radian.
-        for reach in (0.1, 1.0, 10.0):
-            self.assertGreater(count(10.0, reach), 2 * 4 * np.pi * 10e9 / C0 * reach)
+    def round(self, name, outline, gap=0.0, *, nose=0.0, elevations=ELEVATIONS, frequency=GHZ):
+        """A round body as GHOST saves it, with an invented response of both channels."""
+        looks = fields.radar_grid_aspects(self.AZIMUTHS, elevations, nose, 0.0)
+        angle = np.radians(looks)
+        solved = dict(theta_deg=looks, amp_vv=0.3 * np.sin(angle) + 0.1j + gap * np.exp(1j * angle),
+                      amp_hh=0.2 - 0.1j * np.cos(angle) + gap * np.cos(3.0 * angle))
+        return Path(fields.save_monostatic_grim(
+            {frequency: solved}, np.array(outline), str(self.dir / name),
+            azimuths_deg=self.AZIMUTHS, elevations_deg=elevations, axis_az_deg=nose))
+
+
+class RingGaps(RoundBodies):
+    """A gap around a round body: the difference of two solved bodies, on the body's skin."""
+
+    def setUp(self):
+        super().setUp()
+        self.ring = self.pair("notched.grim", "tube.grim")
+
+    def pair(self, with_gap, without_gap, **options):
+        return {"name": "Joint", "with_gap": str(self.dir / with_gap),
+                "without_gap": str(self.dir / without_gap), **options}
+
+    def ringed(self, body="tube.grim", *rings, **options):
+        return self.plan(self.dir / body, rings=rings or (self.ring,), **{**dict(
+            surface_mesh=None, shadow=False, line_locations_csv=None, line_datasets={}), **options})
+
+    def test_the_vehicle_is_the_body_with_the_gap(self):
+        plan = self.ringed()
+        self.assertEqual(len(plan.validation_warnings), 0, plan.validation_warnings)
+        path, = plan.ring_paths_cad_m["Joint"]
+        np.testing.assert_allclose(np.hypot(path[:, 0], path[:, 2]), 0.1, atol=1e-12)
+        np.testing.assert_allclose(path[:, 1], 0.01, atol=1e-12)
+        added = amplitude(self.features(plan))
+        saved, wanted = load(plan.output_path), load(self.dir / "notched.grim")
+        self.assertGreater(np.abs(added).max(), 0.01)
+        np.testing.assert_allclose(amplitude(saved), amplitude(wanted), atol=1e-12)
+        for index, elevation in enumerate(self.ELEVATIONS):
+            cut = part_cut(plan, GHZ, elevation)
+            (kind, name, field), = cut["parts"]
+            self.assertEqual((kind, name), ("ring", "Joint"))
+            np.testing.assert_allclose(field, added[:, index, 0], atol=1e-12)
+            sample = ContributionInspector().evaluate(plan, GHZ, 60.0, elevation)
+            self.assertEqual(sample["labels"][-1], "Gap Joint")
+            np.testing.assert_allclose(sample["fields"][-1], added[2, index, 0], atol=1e-12)
+
+    def test_the_gap_lies_on_a_body_from_a_mesh(self):
+        """Any body with its nose elsewhere: the same field as the files solved in that attitude."""
+        self.body("other.grim", self.AZIMUTHS)
+        plan = self.ringed("other.grim", surface_mesh=str(self.dir / "tube.stl"), nose_azimuth_deg=90.0)
+        added = amplitude(self.features(plan))
+        there = [amplitude(load(self.round(name, outline, gap, nose=90.0))) for name, outline, gap in (
+            ("a.grim", self.notched, 0.02), ("b.grim", self.TUBE, 0.0))]
+        np.testing.assert_allclose(added, there[0] - there[1], atol=1e-12)
+        self.assertGreater(np.abs(added[..., 2]).max(), 1e-3)       # at these looks V is not along the body
+        # Some of the body's looks, and a gap that is left out.
+        few = self.ringed(study_azimuths_deg=(60.0,), study_elevations_deg=(20.0,))
+        self.assertEqual(amplitude(self.features(few)).shape[:2], (1, 1))
+        self.assertEqual(self.ringed("tube.grim", {**self.ring, "enabled": False}).ring_paths_cad_m, {})
+
+    def test_what_does_not_fit_is_refused(self):
+        shutil.copy(self.dir / "tube.grim", self.dir / "same.grim")
+        self.body("other.grim", self.AZIMUTHS)
+        self.round("level.grim", self.notched, elevations=(0.0,))
+        self.round("high.grim", self.notched, frequency=2.0 * GHZ)
+        self.round("fat.grim", 1.05 * np.array(self.notched))
+        self.round("thin.grim", 1.05 * np.array(self.TUBE))
+        mesh = dict(surface_mesh=str(self.dir / "tube.stl"))
+        for body, ring, options, said in (
+                ("tube.grim", self.pair("same.grim", "tube.grim"), {}, "hold the same outline"),
+                ("tube.grim", self.pair("other.grim", "tube.grim"), {}, "other.grim is not a round body from GHOST"),
+                ("tube.grim", self.pair("level.grim", "tube.grim"), {}, "level.grim was not solved at .* angles from the nose"),
+                ("tube.grim", self.pair("high.grim", "tube.grim"), {}, "high.grim was not solved at 3 GHz"),
+                ("tube.grim", self.pair("fat.grim", "thin.grim"), {}, "lies 0.197 in off the skin of the body"),
+                ("tube.grim", self.pair("tube.grim", "notched.grim"), {}, "Swap the two files"),
+                ("notched.grim", self.ring, {}, "already in the shape of the body"),
+                ("other.grim", self.pair("fat.grim", "thin.grim"), mesh, "off the skin of the body"),
+                ("tube.grim", {**self.ring, "without_gap": ""}, {}, "choose the file without the gap"),
+                ("tube.grim", self.pair("gone.grim", "tube.grim"), {}, "the file with the gap was not found")):
+            with self.subTest(said), self.assertRaisesRegex((ValueError, FileNotFoundError), said):
+                self.ringed(body, ring, **options)
+        with self.assertRaisesRegex(ValueError, "Gap names must be unique: Joint"):
+            self.ringed("tube.grim", self.ring, self.ring)
+        with self.assertRaisesRegex(ValueError, "aliases a file of a gap"):
+            self.ringed(name="notched.grim")
+        # A mesh with the gap may still belong to a response without it.
+        write_stl(self.dir / "notched.stl", revolved(self.notched) @ CAD2AXIS)
+        said = str(self.ringed("other.grim", surface_mesh=str(self.dir / "notched.stl")).validation_warnings)
+        self.assertIn("already in the shape of the body", said)
+        self.assertIn("not checked that gap 'Joint' lies on", str(self.ringed("other.grim").validation_warnings))
+
+
+class SolvedPieces(RoundBodies):
+    """A part solved in 3-D where it is, such as an inlet: one response, already subtracted."""
+
+    BARE = dict(surface_mesh=None, shadow=False, line_locations_csv=None, line_datasets={}, nose_azimuth_deg=0.0)
+
+    def setUp(self):
+        super().setUp()
+        self.body("body.grim", self.AZIMUTHS)
+        self.line = {**self.line, "perimeter": 0.7 * self.line["perimeter"] - [0.0, 0.5, 0.0]}
+        self.inlet = self.body("inlet.grim", self.AZIMUTHS)
+        self.added = amplitude(load(self.inlet))
+        # As Plotting marks one response less another.
+        self.write_in("inlet.grim", coherent_sample_qa_json=json.dumps({"operation": "coherent-subtract"}))
+
+    def write_in(self, name, **entries):
+        with np.load(self.dir / name, allow_pickle=False) as data:
+            payload = {**data, **entries}
+        with open(self.dir / name, "wb") as stream:
+            np.savez(stream, **payload)
+
+    def with_piece(self, response="inlet.grim", body="body.grim", name="Inlet", **options):
+        for old in self.dir.glob("vehicle*.grim"):
+            old.unlink()
+        return self.plan(self.dir / body, **{**self.BARE, "pieces": (
+            dict(name=name, response=str(self.dir / response)),), **options})
+
+    def test_it_is_added_as_it_is(self):
+        plan = self.with_piece()
+        self.assertEqual(len(plan.validation_warnings), 0, plan.validation_warnings)
+        np.testing.assert_allclose(amplitude(self.features(plan)), self.added, atol=1e-12)
+        saved = load(plan.output_path)
+        np.testing.assert_allclose(amplitude(saved), amplitude(load(self.dir / "body.grim")) + self.added, atol=1e-12)
+        record, = plan.feature_provenance["pieces"]
+        self.assertEqual((record["part"], record["stated_as_difference"]), ("Inlet", True))
+        self.assertEqual(len(record["response"]["sha256"]), 64)
+        for index, elevation in enumerate(self.ELEVATIONS):
+            (kind, name, field), = part_cut(plan, GHZ, elevation)["parts"]
+            self.assertEqual((kind, name), ("piece", "Inlet"))
+            np.testing.assert_allclose(field, self.added[:, index, 0], atol=1e-12)
+            sample = ContributionInspector().evaluate(plan, GHZ, 60.0, elevation)
+            self.assertEqual(sample["labels"][-1], "Part Inlet")
+            np.testing.assert_allclose(sample["fields"][-1], self.added[2, index, 0], atol=1e-12)
+        # Beside every other kind of part it adds the same, and it can be left out.
+        parts = dict(surface_mesh=str(self.dir / "box.stl"), line_locations_csv=str(self.dir / "lines.csv"),
+                     line_datasets={"seam": str(self.dir / "seam.grim")})
+        both = amplitude(self.features(self.with_piece(**parts)))
+        alone = amplitude(self.features(self.with_piece(**{**parts, "pieces": (
+            dict(name="Inlet", response="gone.grim", enabled=False),)})))
+        np.testing.assert_allclose(both - alone, self.added, atol=1e-12)
+
+    def test_the_same_piece_in_other_files(self):
+        """Another direction of V, another order, another numbering, and more than the body has."""
+        def other_order(payload):
+            for key in ("rcs_amp_real", "rcs_amp_imag", "rcs_power", "rcs_phase"):
+                payload[key] = np.roll(payload[key], 6, axis=0)[..., ::-1]
+            payload["azimuths"] = np.roll(payload["azimuths"], 6) - np.repeat([360.0, 0.0], 6)
+            payload["polarizations"] = payload["polarizations"][::-1]
+
+        def only_hv(payload):
+            payload["polarizations"] = np.array(["VV", "HH", "HV"])
+
+        self.rewrite(self.inlet, "conic.grim", as_conic)
+        self.rewrite(self.inlet, "order.grim", other_order)
+        self.rewrite(self.inlet, "hv.grim", only_hv)
+        self.body("finer.grim", np.arange(0.0, 360.0, 15.0), (-20.0, -10.0, 0.0, 10.0, 20.0))
+        for nose in (0.0, 90.0):
+            for name in ("conic.grim", "order.grim", "hv.grim", "finer.grim"):
+                with self.subTest(name, nose=nose):
+                    plan = self.with_piece(name, nose_azimuth_deg=nose)
+                    np.testing.assert_allclose(amplitude(self.features(plan)), self.added, atol=1e-12)
+        few = dict(study_azimuths_deg=(60.0, 330.0), study_elevations_deg=(20.0,))
+        np.testing.assert_allclose(amplitude(self.features(self.with_piece("order.grim", **few))),
+                                   self.added[[2, 11]][:, [2]], atol=1e-12)
+
+    def test_a_piece_without_cross_pol(self):
+        def two_channels(payload):
+            for key in ("rcs_amp_real", "rcs_amp_imag", "rcs_power", "rcs_phase"):
+                payload[key] = payload[key][..., :2]
+            payload["polarizations"] = payload["polarizations"][:2]
+
+        self.rewrite(self.inlet, "two.grim", two_channels)
+        plan = self.with_piece("two.grim", nose_azimuth_deg=90.0)
+        self.assertIn("two.grim holds VV and HH only, so Inlet adds no cross-pol", str(plan.validation_warnings))
+        added = amplitude(self.features(plan))
+        np.testing.assert_allclose(added[..., :2], self.added[..., :2], atol=1e-12)
+        self.assertLess(np.abs(added[..., 2:]).max(), 1e-15)
+        # The other way around, the body stays without it and the parts keep it.
+        self.rewrite(self.dir / "body.grim", "body_two.grim", two_channels)
+        plan = self.with_piece(body="body_two.grim")
+        self.assertIn("so the parts' cross-pol is not in the saved vehicle", str(plan.validation_warnings))
+        np.testing.assert_allclose(amplitude(self.features(plan)), self.added, atol=1e-12)
+
+    def test_the_nose_of_both_files(self):
+        """A piece that records its nose is turned to the body's. One that does not is taken as it is."""
+        self.round("ahead.grim", self.notched, 0.02)
+        self.round("left.grim", self.notched, 0.02, nose=90.0)
+        ahead, left = (self.with_piece(name, "tube.grim", nose_azimuth_deg=None) for name in ("ahead.grim", "left.grim"))
+        self.assertIn("turned by -90 deg", str(left.validation_warnings))
+        self.assertNotIn("turned", str(ahead.validation_warnings))
+        added = amplitude(self.features(ahead))
+        left = self.with_piece("left.grim", "tube.grim", nose_azimuth_deg=None)
+        np.testing.assert_allclose(amplitude(self.features(left)), added, atol=1e-12)
+        self.assertIn("does not say where its nose is", str(self.with_piece(body="tube.grim", nose_azimuth_deg=None).validation_warnings))
+
+        for name, axis in (("table.grim", "grim_elevation_waterline_zero_top_positive"),
+                           ("theta.grim", "sentri_theta_top_zero")):
+            units = {**json.loads(str(load(self.inlet)["units"])), "elevation_coordinate_convention": axis}
+            shutil.copy(self.inlet, self.dir / name)
+            self.write_in(name, source_format="SENTRi compact MHz RCS table", units=json.dumps(units))
+        self.round("tube_left.grim", self.TUBE, nose=90.0)
+        self.assertIn("shift the azimuths of table.grim by -90 deg in Plotting",
+                      str(self.with_piece("table.grim", "tube.grim", nose_azimuth_deg=None).validation_warnings))
+        self.assertNotIn("nose", str(self.with_piece("table.grim", "tube_left.grim", nose_azimuth_deg=None).validation_warnings))
+        with self.assertRaisesRegex(ValueError, "Part 'Inlet': theta.grim: it retains unconverted SENTRi"):
+            self.with_piece("theta.grim")
+
+    def test_a_piece_that_still_holds_the_body(self):
+        body, inlet = (load(self.dir / name) for name in ("body.grim", "inlet.grim"))
+        whole = amplitude(body) + 0.3 * amplitude(inlet)
+
+        def filled(payload):
+            payload.update(rcs_amp_real=whole.real, rcs_amp_imag=whole.imag, rcs_phase=np.angle(whole),
+                           rcs_power=4.0 * np.pi * np.abs(whole) ** 2)
+
+        self.rewrite(self.inlet, "whole.grim", filled)
+        self.assertIn("whole.grim looks much like the body's own response, so the body may count twice",
+                      str(self.with_piece("whole.grim").validation_warnings))
+        self.rewrite(self.inlet, "unsaid.grim", lambda payload: None)
+        self.assertIn("unsaid.grim does not say that it is a difference",
+                      str(self.with_piece("unsaid.grim").validation_warnings))
+        self.rewrite(self.inlet, "empty.grim", lambda payload: payload.update({
+            key: 0.0 * payload[key] for key in ("rcs_amp_real", "rcs_amp_imag", "rcs_power", "rcs_phase")}))
+        self.assertIn("so Inlet adds nothing", str(self.with_piece("empty.grim").validation_warnings))
+
+    def test_what_does_not_fit_is_refused(self):
+        self.body("few.grim", self.AZIMUTHS[:-1])
+        self.body("level.grim", self.AZIMUTHS, (0.0,))
+        self.rewrite(self.inlet, "high.grim", lambda payload: payload.update(frequencies=np.array([2.0 * GHZ])))
+        for name, said in (("few.grim", "few.grim does not hold 1 of the body's azimuths, such as 330 deg"),
+                           ("level.grim", "does not hold 2 of the body's elevations, such as -20 deg"),
+                           ("high.grim", "does not hold 1 of the body's frequencies, such as 3 GHz.*Checks and options"),
+                           ("seam.grim", "seam.grim is a 2-D response"), ("gone.grim", "was not found")):
+            with self.subTest(name), self.assertRaisesRegex((ValueError, FileNotFoundError), "Part 'Inlet': .*" + said):
+                self.with_piece(name)
+        self.with_piece("few.grim", study_azimuths_deg=(60.0,))
+        piece = dict(name="Inlet", response=str(self.inlet))
+        for pieces, said in (((piece, piece), "names of 3-D parts must be unique: Inlet"),
+                             ((piece, {**piece, "name": "Other"}), "'Inlet' and 'Other' hold the same response"),
+                             (({**piece, "response": ""},), "choose its response")):
+            with self.subTest(said), self.assertRaisesRegex(ValueError, said):
+                self.with_piece(pieces=pieces)
+        with self.assertRaisesRegex(ValueError, "aliases the response of a part"):
+            self.with_piece(name="Inlet", pieces=(piece,), output_grim=str(self.inlet))
 
 
 class AzimuthNumbering(BuildFiles):
@@ -692,15 +768,13 @@ class AzimuthNumbering(BuildFiles):
         for normal in ([1.0, 0, 0], [0, 1.0, 0], [0, 0, 1.0], [0.6, 0.8, 0]):
             normal = np.array(normal)
             along = np.cross(normal, [0.3, -0.5, 0.8])
-            other = np.cross(along, normal) / np.linalg.norm(along)
             segment = np.array([[[0.0, 0, 0], 0.2 * along]])
             features = dict(
                 point=lambda looks: fields.point_scatterer_amplitude(
                     pattern, [0.1, 0.2, 0.3], normal, looks, 10.0, roll_ref=along),
                 line=lambda looks: expand_perimeter(
                     segment, seam, lambda p: np.tile(normal, (len(p), 1)), looks, GHZ,
-                    grazing_taper_deg=0.0),
-                corner=lambda looks: fields.corner_amplitude(segment[0], normal, other, 0.2, looks, GHZ))
+                    grazing_taper_deg=0.0))
             for attitude in ((0, 0, 0), (20, 0, 0), (0, 0, 30), (0, 10, 0)):
                 # radar_frame_basis takes each look within one turn. These differ in the last digits.
                 turned = []
@@ -906,6 +980,47 @@ class MirrorImages(BuildFiles):
         with self.assertRaisesRegex(ValueError, "mirror must be True or False"):
             self.build(point_response_settings={"cavity": {"mirror": "yes"}})
 
+    def test_a_flipped_drawing(self):
+        """The same as a file of the drawing with left and right swapped, on both sides of the body."""
+        def turned_file(payload):
+            np.testing.assert_allclose(payload["azimuths"], 180.0 - payload["azimuths"][::-1])
+            payload.update({key: value[::-1] for key, value in payload.items() if np.ndim(value) == 4})
+
+        self.rewrite(self.dir / "seam.grim", "drawn_flipped.grim", turned_file)
+        other = {"line_datasets": {"seam": str(self.dir / "drawn_flipped.grim")}}
+        path = [(0.05, -0.2), (0.2, 0.1), (0.1, 0.3)]
+        for mirror in ({}, {"mirror": True}):
+            with self.subTest(**mirror):
+                settings = lambda **more: dict(
+                    enabled_point_placement_ids=(), line_response_settings={"seam": {**mirror, **more}})
+                self.place([["p1", 0.1, 0.1]], [["gap", *path]])
+                plain, _plan = self.build("plain.grim", **settings())
+                flipped, plan = self.build("flipped.grim", **settings(flip_drawing=True))
+                wanted, _plan = self.build("drawn.grim", **settings(), **other)
+                peak = np.abs(wanted).max()
+                np.testing.assert_allclose(flipped, wanted, atol=1e-6 * peak)
+                self.assertGreater(np.abs(flipped - plain).max(), 0.1 * peak)
+                self.assertTrue(plan.feature_provenance["line_response_settings"]["seam"]["flip_drawing"])
+                # Or a line that is drawn from its end to its start.
+                self.place([["p1", 0.1, 0.1]], [["gap", *path[::-1]]])
+                backward, _plan = self.build("backward.grim", **settings())
+                np.testing.assert_allclose(flipped, backward, atol=1e-6 * peak)
+        self.assertNotIn("flip_drawing", _plan.feature_provenance["line_response_settings"]["seam"])
+        self.place([["p1", 0.1, 0.1]], [["gap", *path], ["other", (0.2, 0.0), (0.2, 0.2)]])
+        shown = [workflow.prepare_feature_input_preview(
+            line_locations_csv=self.dir / "lines.csv", coordinate_units="meters", enabled_line_ids=("gap",),
+            mirrored_line_datasets=("seam",), flipped_line_datasets=chosen) for chosen in ((), ("seam",))]
+        for name in ("gap", "gap (mirror)"):
+            for key, turn in (("line_paths_cad_m", (slice(None, None, -1),)),
+                              ("line_endpoint_normals_cad", (slice(None, None, -1),) * 2)):
+                plain, flipped = (getattr(each, key)["seam"][name] for each in shown)
+                np.testing.assert_array_equal(flipped, plain[turn])
+        for settings, message in (
+                ({"line_response_settings": {"seam": {"flip_drawing": 1}}}, "flip_drawing must be True or False"),
+                ({"point_response_settings": {"cavity": {"flip_drawing": True}}}, "Unknown point response settings")):
+            with self.assertRaisesRegex(ValueError, message):
+                self.build(**settings)
+
     def test_nothing_counts_twice(self):
         def images(points=(), lines=()):
             self.place(points or [["p", 0.1, 0.0]], lines or [["l", (0.1, 0.0), (0.1, 0.1)]])
@@ -979,6 +1094,23 @@ class MirrorImages(BuildFiles):
             self.build(**{**self.MIRROR, "line_response_settings": {}})
 
 
+class WholeSolutions(BuildFiles):
+    """A gap file with nothing subtracted holds the whole skin."""
+
+    def test_a_response_straight_from_a_solve_is_pointed_out(self):
+        body = self.body("body.grim", np.arange(0.0, 360.0, 30.0))
+        said = lambda: [text for text in map(str, self.plan(body).validation_warnings) if "whole 2-D solution" in text]
+        self.assertEqual(said(), [])
+        self.rewrite(self.dir / "seam.grim", "seam.grim", lambda payload: payload.update(solver_metadata_json="{}"))
+        self.assertEqual(len(said()), 1)
+        # A difference saved in Plotting keeps what it had from the solve.
+        with np.load(self.dir / "seam.grim", allow_pickle=False) as saved:
+            kept = {key: saved[key] for key in saved.files}
+        with open(self.dir / "seam.grim", "wb") as stream:
+            np.savez(stream, **kept, coherent_sample_qa_json='{"operation":"coherent-subtract"}')
+        self.assertEqual(said(), [])
+
+
 class LineFade(BuildFiles):
     """The optional fade of a line response toward edge-on looks."""
 
@@ -1047,6 +1179,30 @@ class LineSampling(BuildFiles):
 
 
 class FullBuild(BuildFiles):
+    def test_a_body_from_the_former_line_expansion_page_keeps_its_attitude(self):
+        azimuths = np.arange(0.0, 90.0, 20.0)
+        record = dict(schema="ghost.assembly.line-expansion.v1",
+                      body_attitude_deg=dict(axis_az_deg=90.0, axis_el_deg=0.0, roll_deg=0.0),
+                      body_attitude_source=dict(axis_az_deg="assumed", axis_el_deg="given", roll_deg="given"),
+                      radar_grid_deg=dict(azimuths=list(azimuths), elevations=[-20.0, 0.0, 20.0]))
+
+        def state(grid):
+            def change(payload):
+                payload["line_expansion_provenance_json"] = np.asarray(json.dumps(dict(record, radar_grid_deg=grid)))
+            return change
+
+        plain = self.body("plain.grim", azimuths)
+        self.assertEqual(self.plan(plain).radar_grid["axis_az_deg"], 0.0)
+        body = self.rewrite(plain, "expanded.grim", state(record["radar_grid_deg"]))
+        plan = self.plan(body)
+        self.assertEqual(plan.radar_grid["axis_az_deg"], 90.0)
+        self.assertIn("was an assumption in Line Expansion (axis_az_deg)", " ".join(plan.validation_warnings))
+        with self.assertRaisesRegex(ValueError, "conflicts with the recorded Line Expansion body attitude"):
+            self.plan(body, nose_azimuth_deg=20.0)
+        moved = self.rewrite(plain, "moved.grim", state(dict(azimuths=[5.0], elevations=[0.0])))
+        with self.assertRaisesRegex(ValueError, "cannot be verified"):
+            self.plan(moved)
+
     def test_nose_azimuth_places_features_in_the_body_frame(self):
         nose_first = np.arange(0.0, 360.0, 45.0)
         reference = self.features(self.plan(self.body("nose.grim", nose_first), "a.grim"))
@@ -1108,8 +1264,8 @@ class FullBuild(BuildFiles):
         self.assertAlmostEqual(2 * GHZ * 1e9 / C0 * 2.0 * np.radians(step), 0.5, delta=0.02)
         self.assertEqual(workflow.assembly_sampling_warnings(grid(0.98 * step), [], point), [])
         self.assertEqual(workflow.assembly_sampling_warnings(grid(1.0), [], []), [])
-        wing = np.array([[0.1, 0.0, 0.0], [0.0, 2.0, 0.0]])
-        self.assertEqual(workflow.assembly_sampling_warnings(grid(1.0), [], [], [wing]), [note])
+        line = dict(perimeter=np.array([[[0.1, 0.0, 0.0], [0.0, 2.0, 0.0]]]))
+        self.assertEqual(workflow.assembly_sampling_warnings(grid(1.0), [line], []), [note])
 
     def test_second_batch_reports_a_different_nose_azimuth(self):
         first = self.plan(self.body("body.grim", [0.0, 90.0]), "one.grim", nose_azimuth_deg=90.0)
@@ -1240,146 +1396,24 @@ class SlantedLooks(Files):
         self.assertIn("finer frequency step", advice(
             60.0, True, table=np.ones((7, 1)) * np.exp(1.2j * stored)[None, :]))
 
+    def test_one_warning_for_several_lines(self):
+        say = lambda name, slant, much: [
+            f"Line response {name!r}: looks reach {slant} deg from broadside to the line and are not corrected for "
+            f"that. If the feature is bare metal, it reads about {much} dB too strong at 60 deg in TE, where the "
+            "error is largest, and Correct slanted looks under its Response model should be on."]
+        one, two = say("lower", 90, 13.0), [say("rear", 86, 13.8)[0].replace("in TE", "in TM")]
+        self.assertEqual(fields.one_for_all({"lower": one, "rear": [], "front": []}), one)
+        together, = fields.one_for_all({"lower": one, "rear": two})
+        self.assertTrue(together.startswith("Line responses 'lower', 'rear': looks reach 86 deg"), together)
+        self.assertIn("they read up to 13.8 dB too strong", together)
+        other = ["Line response 'slot': the slant correction interpolates between 4 and 5 GHz."]
+        self.assertEqual(len(fields.one_for_all({"lower": one, "slot": other, "rear": two})), 2)
 
-class Corners(unittest.TestCase):
-    """Wing-root double bounce against certified 2-D solves and its own limits."""
-
-    # Certified GHOST solves of a two-face PEC corner, |field| in dB relative to
-    # the square-corner peak: (interior angle, face width in wavelengths) ->
-    # {degrees off the bisector: (TM, TE)}.
-    SOLVED = {
-        (90.0, 10.0): {0: (-0.7, -0.4), 10: (-1.7, -1.4), 20: (-4.7, -4.4)},
-        (92.0, 10.0): {0: (-3.5, -2.8), 10: (-4.9, -4.3), 20: (-6.7, -5.3)},
-        (95.0, 5.0): {0: (-5.1, -3.9), 10: (-6.2, -5.4), 20: (-8.2, -6.5)},
-        (85.0, 5.0): {0: (-7.1, -7.9), 10: (-5.8, -7.1), 20: (-5.2, -7.4)},
-    }
-
-    def corner(self, alpha, width, off, length=2.0, twist=0.0, **options):
-        """Fields of a corner whose fold is turned by ``twist`` about the look."""
-        wavelength = C0 / 10e9
-        look = np.array([1.0, 0.0, 0.0])
-        fold = np.array([0.0, np.sin(twist), np.cos(twist)])
-        side = np.cross(fold, look)
-        bisector = np.cos(off) * look + np.sin(off) * side
-        across = np.cross(fold, bisector)
-        half = np.radians(alpha) / 2.0
-        normals = [np.sin(half) * bisector + sign * np.cos(half) * across for sign in (1, -1)]
-        center = np.array([0.2, -0.1, 0.3])
-        ends = center + np.outer([-0.5, 0.5], fold) * length * wavelength
-        field = fields.corner_amplitude(ends, *normals, width * wavelength, look[None], 10.0, **options)
-        peak = np.sqrt(2.0) * width * length * wavelength
-        return field, peak, np.exp(4j * np.pi / wavelength * center[0])
-
-    def test_matches_certified_solves(self):
-        for (alpha, width), looks in self.SOLVED.items():
-            for off, solved in looks.items():
-                for sign in (1, -1):
-                    field, peak, _ = self.corner(alpha, width, np.radians(sign * off))
-                    # Fold along V: TM is VV and TE is HH.
-                    model = [20 * np.log10(abs(field[key][0]) / peak) for key in ("F_vv", "F_hh")]
-                    np.testing.assert_allclose(model, solved, atol=2.7, err_msg=f"{alpha} {off}")
-
-    def test_square_corner_closed_form(self):
-        for off in (0.0, 0.2, -0.5, 0.75):
-            for twist in (0.0, 0.4, np.pi / 4, np.pi / 2):
-                field, peak, place = self.corner(90.0, 6.0, off, twist=twist)
-                ideal = 1j * peak * (np.cos(off) - abs(np.sin(off))) * place
-                np.testing.assert_allclose(field["F_vv"][0], ideal * np.cos(2 * twist), atol=1e-12)
-                np.testing.assert_allclose(field["F_hh"][0], -ideal * np.cos(2 * twist), atol=1e-12)
-                np.testing.assert_allclose(abs(field["F_vh"][0]),
-                                           abs(ideal * np.sin(2 * twist)), atol=1e-12)
-                self.assertNotIn("warning", field)
-
-    # Full-wave 3-D solves of a square PEC corner, faces 2 by 3 wavelengths, less
-    # each face alone: slant along the fold -> the field across the fold received
-    # along it, 5, 15, 25 and 35 deg above one face, in wavelengths.
-    SLANTED = {
-        3: (-0.038 + 0.262j, -0.132 + 0.432j, -0.095 + 0.456j, 0.100 + 0.215j),
-        6: (-0.032 + 0.309j, -0.129 + 0.511j, -0.090 + 0.547j, 0.107 + 0.250j),
-        15: (-0.020 - 0.320j, 0.027 - 0.560j, 0.033 - 0.553j, -0.092 - 0.169j),
-        25: (0.133 + 0.334j, 0.034 + 0.591j, -0.016 + 0.319j, 0.176 - 0.029j),
-    }
-
-    def slanted(self, above, slant, turn=np.eye(3)):
-        """(along, across, mixed) fields in the fold's own basis, in wavelengths."""
-        above, slant = np.radians(np.atleast_1d(above).astype(float)), np.radians(slant)
-        looks = np.stack([np.cos(slant) * np.cos(above), np.cos(slant) * np.sin(above),
-                          np.full(above.shape, np.sin(slant))], axis=-1) @ turn.T
-        x, y, fold = turn.T
-        wavelength = C0 / 10e9
-        field = fields.corner_amplitude(np.outer([-1.5, 1.5], fold) * wavelength, y, x,
-                                        2 * wavelength, looks, 10.0)
-        along = fold - (looks @ fold)[:, None] * looks
-        along /= np.linalg.norm(along, axis=1)[:, None]
-        basis = np.stack([along, np.cross(looks, along)], axis=1)
-        stored = np.stack(fields._pol_unit_vectors(looks), axis=1)
-        rotate = np.einsum("nij,nkj->nik", basis, stored)
-        matrix = np.array([[field["F_vv"], field["F_vh"]], [field["F_vh"], field["F_hh"]]])
-        matrix = np.einsum("nij,jkn,nlk->nil", rotate, matrix, rotate)
-        return matrix[:, 0, 0], matrix[:, 1, 1], matrix[:, 0, 1]
-
-    def test_slanted_cross_pol_matches_3d_solves(self):
-        solved = np.array(list(self.SLANTED.values()))
-        model = np.array([self.slanted([5, 15, 25, 35], slant)[2] / (C0 / 10e9) for slant in self.SLANTED])
-        # Averaging the two directions of physical optics would miss by 0.55 here.
-        self.assertLess(np.linalg.norm(model - solved), 0.4 * np.linalg.norm(solved))
-        # It fades out toward a look that is edge-on to a face, without a step.
-        close = np.abs(self.slanted([0.0, 0.01, 1.0, 45.0, 89.0, 89.99, 90.0], 6.0)[2]) / (C0 / 10e9)
-        self.assertLess(close.max(), 0.02)
-
-    def test_fields_do_not_depend_on_how_the_corner_is_turned(self):
-        turn, _ = np.linalg.qr(np.random.default_rng(5).normal(size=(3, 3)))
-        turn *= np.linalg.det(turn)
-        for slant in (0.0, 6.0, 20.0):
-            level, turned = (self.slanted([5, 30, 60, 85], slant, way) for way in (np.eye(3), turn))
-            np.testing.assert_allclose(turned, level, atol=1e-12)
-
-    def test_limits_and_warnings(self):
-        self.assertIn("20 deg off square", self.corner(110.0, 4.0, 0.0)[0]["warning"])
-        flat = self.corner(180.0, 4.0, 0.0)[0]
-        self.assertEqual(flat["F_vv"][0], 0.0)
-        self.assertIn("one plane", flat["warning"])
-        self.assertEqual(self.corner(90.0, 4.0, 0.3, retro_halfwidth_deg=10.0)[0]["F_vv"][0], 0.0)
-        self.assertNotEqual(self.corner(90.0, 4.0, 0.3)[0]["F_vv"][0], 0.0)
-        with self.assertRaisesRegex(ValueError, "perpendicular to the fold"):
-            fields.corner_amplitude([[0, 0, 0], [0, 0, 1.0]], [0, 0.1, 1.0], [1.0, 0, 0], 0.1,
-                                    [[1.0, 1.0, 0.0]], 10.0)
-
-    def test_wide_faces_need_a_corner_closer_to_square(self):
-        # Within 25 deg of the bisector, 2-D solves differ from the estimate by up to
-        # 3 dB at (85, 6) and (92, 15), 11 dB at (95, 8) and (92, 20), 30 dB at (85, 10).
-        for alpha, width, warned in ((85, 6, False), (95, 6, False), (92, 15, False), (90, 50, False),
-                                     (95, 8, True), (92, 20, True), (85, 10, True)):
-            with self.subTest(alpha=alpha, width=width):
-                said = self.corner(alpha, width, 0.0)[0].get("warning", "")
-                self.assertEqual("too wide for a corner" in said, warned, said)
-        # A wing says it for its highest frequency, where the faces are widest.
-        geometry = self.enterContext(tempfile.TemporaryDirectory())
-        section = Path(geometry) / "wing.geo"
-        section.write_text(WING_GEO)
-        tilt = np.radians(5.0)
-        wing = dict(name="Main", geometry_units="meters", sections=[
-            dict(geometry=str(section), root=(0.1, 0, 0), tip=(0.4, 0, 0), normal=(0, 0, 1))],
-            corners=[dict(fold_start=(0.1, -0.1, 0), fold_end=(0.1, 0.1, 0), n_wing=(0, 0, 1),
-                          n_body=(np.cos(tilt), 0, np.sin(tilt)), face_width=0.24)])
-        request = workflow.FeatureAssemblyRequest(
-            base_grim="", output_grim="", coordinate_units="meters", wings=[wing])
-        for frequencies, warned in (((5.0, 7.0), False), ((5.0, 10.0), True)):
-            grid = dict(azimuths_deg=[0.0], elevations_deg=[0.0], frequencies_ghz=frequencies,
-                        axis_az_deg=0.0, axis_el_deg=0.0)
-            (_name, _wing, said), = bind_wings(request, grid)
-            self.assertEqual("at 10 GHz its faces are 8 wavelengths wide" in " ".join(said), warned, said)
-
-    def test_root_line_slightly_inside_the_body_is_still_seen(self):
-        occluder = Occluder(revolved([[0, 1.0], [0.3, 1.0], [0.3, -1.0], [0, -1.0]]))
-        for depth in (0.0, 1e-6, 1e-4):
-            root = 0.3 - depth
-            field = [fields.corner_amplitude(
-                [[root, 0, -0.2], [root, 0, 0.2]], [0, 1.0, 0], [1.0, 0, 0], 0.1,
-                [[1.0, 1.0, 0.0], [0.2, 1.0, 0.0]], 10.0, occluder=item)["F_vv"]
-                for item in (occluder, None)]
-            np.testing.assert_array_equal(field[0], field[1])
-            self.assertGreater(abs(field[0][0]), 0.1)
+    def test_a_response_in_the_vehicles_axes_is_no_point_feature(self):
+        with self.assertRaisesRegex(ValueError, r"inlet\.grim is a response in the vehicle's own axes"):
+            fields._assume_field_metadata(
+                {"phase_reference": "origin=(0,0,0) vehicle frame, convention=exp(+jwt)"}, "/some/folder/inlet.grim",
+                {"phase_reference": fields.POINT_PATTERN_PHASE_REFERENCE})
 
 
 def revolved(profile, frequency=10.0):

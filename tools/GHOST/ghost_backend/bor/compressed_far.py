@@ -813,34 +813,6 @@ class CompressedFarBlocks:
                 else:
                     target += values[uv] * factors[uv]
 
-    def efie_blocks(self, m: 'int'):
-        blocks = tuple(np.empty((self.Nn, self.Nn), dtype=np.complex128) for _ in range(4))
-        self.write_efie_blocks(m, blocks, 1.0)
-        return blocks
-
-    def bracket_blocks(self, which: 'str', m: 'int'):
-        blocks = tuple(np.zeros((self.Nn, self.Nn), dtype=np.complex128) for _ in range(4))
-        self.add_blocks(which, m, blocks, 1.0)
-        return blocks
-
-    def stored_blocks(self, which: 'str', m: 'int'):
-        """``(blocks, signs)`` of one signed mode as new full arrays (see the streamed store)."""
-        signs = tuple(mode_sign(uv, m) for uv in range(4))
-        if which == "efie":
-            blocks = self.efie_blocks(m)
-        else:
-            blocks = self.bracket_blocks(which, m)
-        return tuple(block * sign for block, sign in zip(blocks, signs)), signs
-
-    def full_blocks(self, which: 'str' = "efie") -> 'np.ndarray':
-        """Every mode of one family as a full ``[4, modes, Nn, Nn]`` array (for checks)."""
-        out = np.empty((4, self.m_max + 1, self.Nn, self.Nn), dtype=np.complex128)
-        for mi in range(self.m_max + 1):
-            blocks = self.efie_blocks(mi) if which == "efie" else self.bracket_blocks(which, mi)
-            for uv in range(4):
-                out[uv, mi] = blocks[uv]
-        return out
-
     def memory_gb(self) -> 'float':
         total = 0
         for store in self._blocks.values():

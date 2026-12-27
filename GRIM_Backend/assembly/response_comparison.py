@@ -19,7 +19,6 @@ from matplotlib.ticker import MaxNLocator
 from GRIM_Backend.assembly.model import is_estimate
 from GRIM_Backend.assembly.tree import _HOLE_STEPS, _sweep_holes
 from GRIM_Backend.assembly.vehicle_ui import part_label
-from GRIM_Backend.assembly.wings import NO_BODY_NAME
 from GRIM_Backend.integrations.ghost import load_ghost_module
 
 
@@ -361,7 +360,8 @@ class _CutWorker(QObject):
 # (kind, name) of the curves that every build has.
 BODY, ADDED, WHOLE = ("body", ""), ("added", ""), ("total", "")
 # A second cue next to the color, because parts of two kinds can look alike.
-LINE_STYLES = {"point": (0, (1.6, 1.2)), "line": (0, (6, 1.6)), "variant": (0, (7, 1.6, 1.6, 1.6)),
+LINE_STYLES = {"point": (0, (1.6, 1.2)), "line": (0, (6, 1.6)), "ring": (0, (3, 1.6)), "piece": (0, (9, 1.6)),
+               "variant": (0, (7, 1.6, 1.6, 1.6)),
                "added": (0, (3.5, 1.6))}
 VARIANT_COLORS = ("#e24d8b", "#d28e05", "#0aac23", "#9887ef", "#338ced", "#e76624", "#00a888", "#eb6263")
 SECTORS = (("Nose", 0.), ("Left side", 90.), ("Tail", 180.), ("Right side", 270.))
@@ -704,7 +704,7 @@ class ResponseComparison(QWidget):
                         alone = self._statistics(azimuths, np.abs(field)**2)
                         rows[ADDED]["removed"] = alone["average"] - whole["average"]
                     continue
-                parts.append(dict(key=key, label=key[1] if key[0] == "wing" else part_label(key[1]),
+                parts.append(dict(key=key, label=key[1] if key[0] in ("ring", "piece") else part_label(key[1]),
                                   azimuths=azimuths, db=_to_db(4*np.pi*np.abs(field)**2), removed=change))
         for row in (*rows.values(), *parts):
             row["statistics"] = self._statistics(row["azimuths"], 10**(row["db"]/10))
@@ -712,8 +712,6 @@ class ResponseComparison(QWidget):
         def strength(row):
             return -(row["statistics"] or {"average": -np.inf})["average"]
         whole, body, added = (rows.pop(key, None) for key in (WHOLE, BODY, ADDED))
-        if self._plan is not None and Path(self._plan.base_path).name == NO_BODY_NAME:
-            body = None  # a vehicle of wings alone: its body file holds nothing
         ranked = sorted(parts + [body] if body else parts, key=strength)
         self._rows = [row for row in (whole, *ranked, added, *rows.values()) if row]
         if new_cut and not result.get("working"):
@@ -801,7 +799,7 @@ class ResponseComparison(QWidget):
         if self._rows and all(row["statistics"] is None for row in self._rows):
             self.status.setText("The result holds no angle within this range.")
             return
-        changes = [row for row in self._rows if row["key"][0] in ("wing", "point", "line") and row["removed"] is not None]
+        changes = [row for row in self._rows if row["key"][0] in ("ring", "piece", "point", "line") and row["removed"] is not None]
         text = "Only the angles stored in the result count, not what lies between them."
         if changes:
             most = max(changes, key=lambda row: abs(row["removed"]))

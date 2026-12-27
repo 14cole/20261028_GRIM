@@ -1025,72 +1025,7 @@ F(f, tau, phi) = B(f*cos(tau), phi) * line_integral / (4*pi)
 coefficient linearly over the response file's own frequencies. Slants that need a
 frequency below the first stored one keep the first stored one. Inside a dielectric
 the transverse wavenumber is not `k*cos(tau)*sqrt(eps*mu)`, and TM and TE couple, so
-the relation is not exact with materials. Wing sections have the equivalent
-`OBLIQUE` option, which solves the section again at the reduced frequencies.
-
-A feature assembly can carry its wings (`FeatureAssemblyRequest.wings`). Each
-wing is expanded with the same section solves and span integral as Line
-Expansion, and its field joins the placed features before the one publication,
-so the feature-only file holds everything added to the body. Without shadowing
-the result equals expanding each wing onto the finished features. Body
-shadowing uses the assembly's own surface: the chosen mesh, or the embedded
-profile revolved to a quarter of the skin tolerance. Wings do not shadow the
-body, the features or each other.
-
-### Section angles
-
-The backscatter of a section that lies within a radius `r` of its drawing origin
-is a Fourier series in the look angle,
-
-```text
-F(phi) = sum over |n| <= N of c_n * exp(j*n*phi),   N ~ 2*k*r
-```
-
-whatever its material: beyond `2*k*r` the orders vanish within a few times
-`(2*k*r)^(1/3)`. More than `2*N` even looks around the turn therefore hold the
-whole response. A wing without a `section_angle_step_deg` is solved at
-`2*(2*k*r + 6*(2*k*r)^(1/3) + 4)` looks, rounded up to a multiple of four, and the
-series is then read 32 times finer before the linear reading that placement uses.
-Against new solves at angles between the solved ones, for bare metal, coated,
-thin-layer, magnetic, dielectric, impedance and open-cavity sections, the largest
-difference was 6e-4 of the peak. `r` is the largest distance of a drawn point from
-the origin, so drawing a section far from its origin only adds looks.
-
-With a given step, the solved looks are read linearly, and the run reports a step
-too coarse for the section.
-
-### Corner double bounce
-
-`corner_amplitude` reflects the incident wave off one flat PEC face and integrates
-the physical-optics current it excites on the part of the other face it reaches,
-for both senses. For a square corner of face width `a` and fold length `L`, at
-`phi` off the bisector:
-
-```text
-|F| = sqrt(2)*a*L*(cos(phi) - |sin(phi)|)/lambda
-```
-
-A corner that is not square adds the phase `2*k*cos(psi)*cos(alpha)*t` across the
-second face, with `alpha` the interior angle and `psi` the look angle from the
-first face. 2-D solves of PEC corners with faces of 2 to 20 wavelengths, for looks
-within 25 degrees of the bisector, agree with this plus the faces' single bounce
-within about 3 dB up to two limits:
-
-- the corner is at most 5 degrees off square;
-- face width in wavelengths times `sin(2*error)` is at most 1.1, with `error` the
-  angle off square: 6 wavelengths at 5 degrees, 15 at 2 degrees.
-
-Beyond either, the double bounce fades (along the bisector it is zero at 1.41), and
-the edge diffraction and third bounces that are not included are as strong as what
-is left. Errors of 10 dB and more are then common, and the result carries a warning.
-Face curvature is not included either.
-
-A look slanted along the fold also has cross-pol in the fold's own basis. Physical
-optics gives it for fields across the fold received along it, and zero for the
-reverse, though reciprocity makes the two equal. Full-wave 3-D solves of finite PEC
-corners agree with the first, so both take that value. It fades out over the last
-10 degrees (`_CORNER_CROSS_POL_TAPER_DEG`) before a look is edge-on to a face, as it
-does in the solves.
+the relation is not exact with materials.
 
 ### Fade toward edge-on
 
@@ -1116,28 +1051,6 @@ An image is left out where the CSV already has the same feature: a point within
 1/10,000 of the largest coordinate, or a line that runs along it for its whole
 length. Two polygons for the same curve may differ by the height of their
 segments' arcs.
-
-### Wings that the body mesh contains
-
-A wing placed on its own copy in the body mesh lies inside that copy, which would hide
-it from every look. Its section solve already counts how it shades itself. The rays of a
-wing that the mesh holds therefore start to count what they meet only after they leave the
-drawn wing. The drawn wing is each section's outline as a convex 24-sided shape, larger by
-a quarter of the chord along the chord and by half the thickness (at least 3% of the chord)
-across it, carried from root to tip and on into the next section where two sections join.
-Fuselage, tail and other parts beyond it still hide the wing.
-
-The mesh holds the wing where a ray square to the span line meets a surface within the
-drawn wing and nothing beyond it. On either side of the vehicle, that must be so over half
-of the span that is outside the body, and over a tenth of the whole. A copy up to about
-half a thickness off its place is recognized, and a body all around the wing is not taken
-for one. A meshed wing without thickness that lies exactly on the span line is not
-recognized.
-
-A shorter buried length, such as a root run into the fuselage, stays hidden. The build
-reports it from 25% of the span, and reports a meshed wing that reaches past the drawn one.
-For 11 meshes that contain the wing, among them swept, tapered, thicker and longer ones, the
-average level came within 0.6 dB of tracing the wing against a mesh without it.
 
 ### Body estimate from a mesh (PO Solver tab)
 
@@ -1373,8 +1286,53 @@ and whether these are all, the name and hash of the coating file and of the mesh
 coated area with its share of the skin, or of the coating file of each block, the warnings,
 the azimuth of the nose (`nose_azimuth_deg`: 90, as the azimuth counts from CAD +x toward
 +y; the first files counted from the nose), and a hash of the response. While that hash
-fits, the nose is known to be there, and an assembly with the same mesh refuses a wing part
-that the mesh contains.
+fits, the nose is known to be there.
+
+#### Round body
+
+With `round_body=True` the result is
+
+```text
+F = F_estimate(whole mesh) - F_estimate(round body) + F_BoR(round body)
+```
+
+`round_body.py` finds that body in the mesh. Lines that the normals of most of the skin meet are
+tried as its axis. 29 cuts along the axis, at odd angles so that some pass between the fins, each give
+an outline from one end of the axis to the other. The one whose surface shows the most in the mesh is
+taken: a corner within 0.001 of the body size of it is on the body, and at least 60% of its surface must
+be there. Fins hide only their feet. On the finned rocket below, the outline was within 0.03 in of the
+one that the mesh was made from, on a length of 119 in.
+
+The estimate of the round body is that of a mesh of this outline with as many flat sides around as the
+whole mesh has, with the same coatings and bounces, so that what both leave out or get wrong on the
+body cancels. `solve_monostatic_rcs_bor` solves the outline, without the points that lie within 0.001
+wavelength of the line past them, with 12 elements per wavelength. Against 20, the average level within
+30 degrees of the nose changed by up to 0.03 dB, in bare metal at 1, 3 and 10 GHz and with a coated
+nose at 1 and 3 GHz, and single looks by up to 0.6 dB in the dips.
+
+Its amplitudes have the phase and the level of the estimate. With `a` the axis, a look `d` is at
+`acos(d.a)` from it. `V` and `H` of the frame are taken apart into those about `a`, which GHOST solves,
+and the phase moves with the place of the outline. Over the angle from the axis the field is a sum of
+cosines, about `2*k*R` of them with `R` the farthest point from the middle. When there are more looks
+than that, that many even steps are solved, and the sum gives the rest.
+
+The reference for the finned rocket is a separate 3-D moment-method solution that is not part of this
+package (EFIE, 7 to 11 unknown edges per wavelength; without fins it met GHOST's solution within
+0.14 dB in the average of each range below). Average level less that of the reference, VV / HH, four
+fins, bare PEC, 119 in long and 9 in wide, over elevations 0, 10, 20 and 30 degrees:
+
+| Looks from the nose | Estimate, 1 GHz | With GHOST, 1 GHz | Estimate, 1.5 GHz | With GHOST, 1.5 GHz |
+| --- | --- | --- | --- | --- |
+| 0-30 | -7.1 / -7.0 | +2.5 / +2.1 | -8.0 / -6.4 | +0.2 / +1.1 |
+| 30-75 | -2.6 / -3.0 | -3.6 / -1.6 | -1.7 / -3.4 | -2.4 / -2.6 |
+| 75-105 | +1.8 / -0.2 | +0.9 / -0.2 | +0.2 / -0.9 | +0.2 / -0.7 |
+| 105-150 | +1.7 / -6.0 | +0.3 / -2.0 | +1.1 / -0.2 | -1.9 / +0.1 |
+| 150-180 | -5.7 / -6.8 | 0.0 / -1.1 | -4.2 / -3.9 | +0.5 / +0.8 |
+
+The median difference of single looks within 30 degrees of the nose went from about 8 dB to 5 dB at
+1 GHz, and from 7 dB to 5 dB at 1.5 GHz. What the estimate leaves out on the fins, and between fins and
+body, stays left out. On a small aircraft, whose wings make most of the return, the average near the
+nose got 1 to 2 dB worse.
 
 #### Azimuth steps and run time
 
@@ -1418,8 +1376,8 @@ conversion and explicit conversion agree for co-pol and cross-pol fields.
 
 GUI assemblies use the native 180/0 preset. The legacy empirical preset
 remains available. Recipe version 7 introduced these defaults, version 8
-adds the nose azimuth of the body data, version 9 the wings, and version 10 sets the
-fade toward edge-on to 0. Versions 5 to 9 keep a fade of 10 degrees where they state none.
+adds the nose azimuth of the body data, version 9 added wings as parts, which are gone
+again, and version 10 sets the fade toward edge-on to 0. Versions 5 to 9 keep a fade of 10 degrees where they state none.
 Loading version 5 or 6 preserves explicit settings and materializes missing settings
 as historical 166.9/-9.2, with a visible compatibility notice. Saved output
 provenance records each line's input coefficient convention and applied angles.

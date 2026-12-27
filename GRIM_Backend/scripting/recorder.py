@@ -237,10 +237,6 @@ except ModuleNotFoundError as exc:
             body = "\n" + body.rstrip() + "\n"
         return self._HEADER + body
 
-    def set_on_change(self, callback: Callable[[str], None] | None) -> None:
-        self._on_change = callback
-        self._notify()
-
     def _notify(self) -> None:
         if self._on_change is not None:
             self._on_change(self.script)

@@ -52,24 +52,8 @@ class _NormalizedField:
 _PHASE_STEP_WARNING_RAD = 0.67
 
 
-def _largest_phase_step(low, high, interpolated, axis):
-    """Largest |phase(high) - phase(low)| over interpolated, non-null pairs."""
-    shape = [1] * low.ndim
-    shape[axis] = -1
-    mask = np.broadcast_to(np.asarray(interpolated).reshape(shape), low.shape)
-    magnitude = np.minimum(np.abs(low), np.abs(high))
-    finite = np.isfinite(magnitude)
-    if not np.any(finite & mask):
-        return 0.0
-    floor = 0.01 * float(np.max(magnitude[finite]))
-    usable = mask & finite & (magnitude > floor)
-    if not np.any(usable):
-        return 0.0
-    return float(np.max(np.abs(np.angle(high[usable] * np.conj(low[usable])))))
-
-
 def _phase_step_candidates(low, high, interpolated, axis):
-    """Part of one tile's ``_largest_phase_step``, combined exactly later.
+    """Part of one tile's largest phase step, combined exactly later.
 
     The tile's floor is 1% of the peak over the whole tile, never below 1% of
     this part's peak, so keeping this part's pairs above its own floor keeps
@@ -90,7 +74,7 @@ def _phase_step_candidates(low, high, interpolated, axis):
 
 
 def _largest_phase_step_from_candidates(pieces):
-    """``_largest_phase_step`` of a whole tile from its parts' candidates."""
+    """Largest |phase(high) - phase(low)| over a whole tile's interpolated, non-null pairs, from its parts' candidates."""
     if not any(any_pair for any_pair, _peak, _magnitude, _steps in pieces):
         return 0.0
     floor = 0.01 * max(peak for _any, peak, _magnitude, _steps in pieces)

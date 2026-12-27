@@ -217,12 +217,6 @@ def _extract_supported_drop_paths(mime: QMimeData) -> list[str]:
 
 @plot_context_facade(PlotContext)
 class GrimCutWindow(PlotWorkspaceMixin, DatasetOpsMixin, PlotOpsMixin, QMainWindow):
-    @property
-    def application_palette_menu(self):
-        # QAction.menu() can return a fresh Python wrapper after another
-        # caller's temporary wrapper has expired. Keep the owning action.
-        return self._application_palette_menu_action.menu()
-
     def _build_application_palette_menu(self) -> None:
         """Expose one discoverable, exclusive application-theme selector."""
 
@@ -231,7 +225,6 @@ class GrimCutWindow(PlotWorkspaceMixin, DatasetOpsMixin, PlotOpsMixin, QMainWind
         palette_menu = view_menu.addMenu(
             "Application Palette"
         )
-        self._application_palette_menu_action = palette_menu.menuAction()
         palette_menu.setObjectName(
             "applicationPaletteMenu"
         )
@@ -2059,7 +2052,6 @@ class GrimCutWindow(PlotWorkspaceMixin, DatasetOpsMixin, PlotOpsMixin, QMainWind
             workspace.files_to_load.connect(self._handle_files_dropped)
             workspace.platform_built.connect(self._on_platform_built)
             workspace.feature_built.connect(self._on_assembly_feature_built)
-            workspace.feature_build_failed.connect(self.status.showMessage)
             panel.preview_ready.connect(self._on_feature_preview_ready)
             panel.preview_stale.connect(workspace.mark_preview_stale)
             panel.feature_instance_selected.connect(workspace.focus_feature_instance)

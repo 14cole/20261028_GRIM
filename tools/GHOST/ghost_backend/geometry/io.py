@@ -566,34 +566,6 @@ def build_geometry_text(
     return "\n".join(lines) + "\n"
 
 
-def snapshot_to_geometry_text(snapshot: 'Dict[str, Any]') -> 'str':
-    """Serialize a geometry SNAPSHOT dict (the {title, segments:[{name, seg_type,
-    properties, point_pairs}], ibcs, dielectrics} form used by the solvers and
-    the feature pipeline) to .geo text.  Bridges the dict form to
-    build_geometry_text, which wants Segment objects."""
-    segs: 'List[Segment]' = []
-    for s in snapshot.get("segments", []):
-        x: 'List[float]' = []
-        y: 'List[float]' = []
-        for pp in s.get("point_pairs", []):
-            x.extend([float(pp["x1"]), float(pp["x2"])])
-            y.extend([float(pp["y1"]), float(pp["y2"])])
-        segs.append(Segment(str(s.get("name", "seg")),
-                            (str(s["seg_type"]) if s.get("seg_type") is not None else None),
-                            [str(p) for p in s.get("properties", [])], x, y))
-    return build_geometry_text(str(snapshot.get("title", "geometry")), segs,
-                               list(snapshot.get("ibcs", [])),
-                               list(snapshot.get("dielectrics", [])))
-
-
-def save_snapshot_geo(snapshot: 'Dict[str, Any]', path: 'str') -> 'str':
-    """Write a geometry snapshot dict to a .geo file; returns the path."""
-    out = path if path.lower().endswith(".geo") else path + ".geo"
-    with open(out, "w") as fh:
-        fh.write(snapshot_to_geometry_text(snapshot))
-    return out
-
-
 def material_sidecar_paths(geometry_path: 'str') -> 'List[str]':
     """Return the exact material files referenced by a saved geometry.
 

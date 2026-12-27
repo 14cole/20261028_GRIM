@@ -1,50 +1,18 @@
 #!/usr/bin/env python3
 """Parse and construct production GRIM dataset filenames."""
 
-import json
 import math
 import os
 import re
 from typing import Any, Dict, List, Optional, Sequence, Tuple
 
-import numpy as np
 
 ROLE_FEATURED = "OPN"
 ROLE_CLEAN = "FRD"
 ROLES = (ROLE_FEATURED, ROLE_CLEAN)
 
-_POL_CANON = {"VV": "VV", "TE": "VV", "V": "VV", "VERTICAL": "VV",
-              "HH": "HH", "TM": "HH", "H": "HH", "HORIZONTAL": "HH",
-              "VH": "VH", "HV": "VH", "CROSS": "VH"}
-_POL_ORDER = ("VV", "HH", "VH")
 
-_SOLVER_RE = re.compile(
-    r"^(?P<pol>VV|HH|VH|HV|TM|TE)_(?P<freq>[0-9]*\.?[0-9]+)GHz_(?P<base>.+)$")
 _PARAM_RE = re.compile(r"^(-?[0-9]+(?:\.[0-9]+)?)([A-Za-z][A-Za-z0-9]*)$")
-
-
-def canon_pol(label: 'str') -> 'str':
-    """Solver or file polarization label -> VV / HH / VH."""
-    key = str(label).strip().upper()
-    if key not in _POL_CANON:
-        raise ValueError(f"unknown polarization {label!r}; expected one of "
-                         f"{sorted(set(_POL_CANON))}.")
-    return _POL_CANON[key]
-
-
-def parse_solver_name(path: 'str') -> 'Dict[str, Any]':
-    """``HH_2.000GHz_SEAL-00-01_0.010gap_OPN.grim`` ->
-    {pol, pol_canon, freq_ghz, variation, base, role}."""
-    stem = _stem(path)
-    m = _SOLVER_RE.match(stem)
-    if not m:
-        raise ValueError(f"{os.path.basename(str(path))}: not "
-                         f"<POL>_<FREQ>GHz_<variation>.grim")
-    variation = m.group("base")
-    base, role = parse_variation(variation)
-    return {"pol": m.group("pol"), "pol_canon": canon_pol(m.group("pol")),
-            "freq_ghz": float(m.group("freq")), "variation": variation,
-            "base": base, "role": role, "path": str(path)}
 
 
 def parse_variation(name: 'str') -> 'Tuple[str, Optional[str]]':
@@ -55,17 +23,6 @@ def parse_variation(name: 'str') -> 'Tuple[str, Optional[str]]':
     if len(parts) > 1 and parts[-1].upper() in ROLES:
         return "_".join(parts[:-1]), parts[-1].upper()
     return stem, None
-
-
-def require_role_free_declared_delta(path: 'str') -> 'str':
-    """Deprecated: return the variation/base name of ``path``; never raises.
-
-    Feature responses no longer need a delta attestation, so a filename role
-    marker does not block their use.
-    """
-
-    base, _role = parse_variation(path)
-    return base
 
 
 def parse_base(name: 'str') -> 'Tuple[str, Dict[str, float], Dict[str, int]]':
@@ -110,114 +67,6 @@ def variation_name(base: 'str', role: 'Optional[str]' = None) -> 'str':
 def _stem(path: 'str') -> 'str':
     b = os.path.basename(str(path))
     return b[: -len(".grim")] if b.lower().endswith(".grim") else b
-
-
-def join_grims(paths: 'Sequence[str]', out_path: 'str', *, history: 'str' = "") -> 'str':
-    """Fold single-(pol, frequency) grims of ONE variation into one .grim with a
-    full polarization and frequency axis.
-
-    Every input must share the (azimuth, elevation) sweep, the units and the
-    domain tags, and the (polarization x frequency) grid must be COMPLETE -- a
-    ragged grid cannot be one array, so it raises rather than padding.
-    """
-    from ghost_backend.assembly.fields import _load_grim
-    if not paths:
-        raise ValueError("nothing to join.")
-    cells: 'Dict[Tuple[str, float], Dict[str, Any]]' = {}
-    primaries: 'Dict[str, str]' = {}
-    template: 'Optional[Dict[str, Any]]' = None
-    ang = el = None
-    units_ref = dom_ref = None
-    coherent_ref: 'Optional[Tuple[str, str, str, str]]' = None
-    for p in sorted(paths):
-        g = _load_grim(str(p))
-        pols = [str(x) for x in np.asarray(g["polarizations"]).ravel()]
-        if len(pols) != 1:
-            raise ValueError(f"{os.path.basename(str(p))}: expected one "
-                             f"polarization per solver file, got {pols}.")
-        pc = canon_pol(pols[0])
-        a = np.asarray(g["azimuths"], float)
-        e = np.asarray(g["elevations"], float)
-        u, d = str(g.get("units", "")), str(g.get("rcs_domain", ""))
-        coherent = tuple(str(g.get(key, "")).strip() for key in (
-            "phase_reference", "amplitude_convention",
-            "complex_field_domain", "power_domain"))
-        if any(not value for value in coherent):
-            raise ValueError(
-                f"{os.path.basename(str(p))}: missing a coherent-field "
-                "convention (phase_reference, amplitude_convention, "
-                "complex_field_domain, or power_domain).")
-        if template is None:
-            template, ang, el, units_ref, dom_ref = g, a, e, u, d
-            coherent_ref = coherent
-        else:
-            if not (np.array_equal(a, ang) and np.array_equal(e, el)):
-                raise ValueError(f"{os.path.basename(str(p))}: different "
-                                 f"angle sweep from the first file.")
-            if u != units_ref or d != dom_ref:
-                raise ValueError(f"{os.path.basename(str(p))}: different units or "
-                                 f"domain from the first file -- refusing to join "
-                                 f"physically different quantities.")
-            if coherent != coherent_ref:
-                raise ValueError(
-                    f"{os.path.basename(str(p))}: coherent-field convention "
-                    "differs from the first file; refusing to join fields with "
-                    "different phase origins or amplitude normalizations.")
-        primaries.setdefault(pc, str(g.get("polarization_alias_primary", pols[0])))
-        for kf, f in enumerate(np.asarray(g["frequencies"], float)):
-            key = (pc, float(f))
-            if key in cells:
-                raise ValueError(f"two files give {pc} at {f:g} GHz "
-                                 f"({os.path.basename(str(cells[key]['path']))} and "
-                                 f"{os.path.basename(str(p))}).")
-            cells[key] = {"amp": g["_amp"][:, :, kf, 0], "path": p}
-
-    pol_list = ([p for p in _POL_ORDER if p in primaries]
-                + sorted(set(primaries) - set(_POL_ORDER)))
-    freqs = sorted({f for _p, f in cells})
-    missing = [(p, f) for p in pol_list for f in freqs if (p, f) not in cells]
-    if missing:
-        raise ValueError(f"incomplete (polarization x frequency) grid, missing "
-                         f"{[(p, f'{f:g}GHz') for p, f in missing][:6]} -- wait for "
-                         f"those units to finish, or drop the odd frequency out.")
-
-    amp = np.zeros((len(ang), len(el), len(freqs), len(pol_list)), dtype=complex)
-    for jp, p in enumerate(pol_list):
-        for kf, f in enumerate(freqs):
-            amp[:, :, kf, jp] = cells[(p, f)]["amp"]
-
-    out = str(out_path) if str(out_path).lower().endswith(".grim") else str(out_path) + ".grim"
-    payload = {k: template[k] for k in template
-               if k not in ("_amp", "rcs_power", "rcs_phase", "rcs_amp_real",
-                            "rcs_amp_imag", "frequencies", "polarizations",
-                            "polarization_alias_primary",
-                            "polarization_aliases_json", "history",
-
-
-                            "solver_metadata_json")}
-
-
-    power = np.zeros(amp.shape, dtype=np.float32)
-    for jp, p in enumerate(pol_list):
-        for kf, f in enumerate(freqs):
-            g = _load_grim(str(cells[(p, f)]["path"]))
-            k0 = int(np.argmin(np.abs(np.asarray(g["frequencies"], float) - f)))
-            power[:, :, kf, jp] = np.asarray(g["rcs_power"], float)[:, :, k0, 0]
-    payload.update(
-        frequencies=np.asarray(freqs, float),
-        polarizations=np.asarray(pol_list, dtype=str),
-        polarization_alias_primary=",".join(primaries[p] for p in pol_list),
-        polarization_aliases_json=json.dumps([primaries[p] for p in pol_list]),
-        rcs_power=power,
-        rcs_phase=np.angle(amp).astype(np.float32),
-        rcs_amp_real=amp.real.astype(np.float64),
-        rcs_amp_imag=amp.imag.astype(np.float64),
-        raw_complex_amplitude_preserved=True,
-        history=(str(template.get("history", "")) + " | "
-                 + (history or f"join_grims: {len(paths)} files -> "
-                               f"{len(pol_list)} pol x {len(freqs)} freq")))
-    from ghost_backend.io.grim import _save_grim_npz
-    return _save_grim_npz(payload, out)
 
 
 def pair_variants(paths: 'Sequence[str]'

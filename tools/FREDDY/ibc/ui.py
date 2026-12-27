@@ -100,7 +100,7 @@ from .ui_controls import (
 )
 
 
-from .mix_analysis import (mix_performance_values, mix_performance_gap,
+from .mix_analysis import (
                            evaluate_mix_performance, build_mix_display)
 
 from .design_search import (
@@ -150,7 +150,6 @@ from .compute import (
     normalize_wave_polarization,
     parts_to_fractions,
     prepare_layer_properties_many,
-    prepare_layer_wave_terms_many,
     property_match_error,
     property_match_error_curve,
     project_bounded_fractions,
@@ -417,16 +416,6 @@ HEATMAP_METRIC_OPTIONS = [
     ("Transmission phase (deg)", "insertion_phase_deg"),
 ]
 HEATMAP_METRIC_KEYS = [key for _label, key in HEATMAP_METRIC_OPTIONS]
-METRIC_EXPORT_NAMES = {
-    "metal_loss_db": "pec_reflection_db",
-    "metal_phase_deg": "pec_reflection_phase_deg",
-    "metal_absorption_db": "pec_absorbed_power_db",
-    "air_loss_db": "air_reflection_db",
-    "air_phase_deg": "air_reflection_phase_deg",
-    "air_absorption_db": "air_absorbed_power_db",
-    "insertion_loss_db": "transmission_db",
-    "insertion_phase_deg": "transmission_phase_deg",
-}
 PHASE_METRIC_KEYS = {
     "metal_phase_deg",
     "air_phase_deg",
@@ -571,7 +560,7 @@ from .inverse_grid import DesignGrid
 from .inverse_results import InverseResultsMixin
 from .analysis_workflow import AnalysisWorkflowMixin, stack_description, tolerance_description
 from .analysis_data import (SweepResult, grid_metrics, impedance_result, reflection_from_impedance,
-                            extra_polarization, file_digest, expected_ibc_digest)
+                            file_digest, expected_ibc_digest)
 from .impedance_rows import MAX_ADDED_ROWS, ROW_TOLERANCE, refine_impedance_rows
 from .particle_shape import component_shape, shape_fields
 from .inverse_performance import band_performance
@@ -1995,16 +1984,6 @@ class ImpedanceGui(ProjectStateMixin, AnalysisWorkflowMixin, InverseResultsMixin
             self.view_menu.menuAction().setVisible(False)
         self._apply_theme()
 
-    def clear_host_theme(self) -> None:
-        """Return a standalone workspace to its saved light/dark preference."""
-
-        self._host_theme_override = None
-        if self.dark_mode_action is not None:
-            self.dark_mode_action.setVisible(True)
-        if self.view_menu is not None:
-            self.view_menu.menuAction().setVisible(True)
-        self._apply_theme()
-
     def _style_plot_axis(self, axis: object) -> None:
         style_axis(axis, self._colors)
 
@@ -2194,15 +2173,6 @@ class ImpedanceGui(ProjectStateMixin, AnalysisWorkflowMixin, InverseResultsMixin
         )
         if p:
             self.angle_output_var.set(p)
-
-    def _browse_thickness_output(self) -> None:
-        p = filedialog.asksaveasfilename(
-            title="Select output file",
-            defaultextension=".csv",
-            filetypes=[("CSV Files", "*.csv"), ("All Files", "*.*")],
-        )
-        if p:
-            self.thk_output_var.set(p)
 
     def _coerce_bool(self, value: object) -> bool:
         if isinstance(value, bool):
@@ -2810,18 +2780,6 @@ class ImpedanceGui(ProjectStateMixin, AnalysisWorkflowMixin, InverseResultsMixin
             var.set(selected)
         self._refresh_ibc_batch_preview()
 
-    def _selected_thickness_layer_index(self) -> int:
-        choices = self._thickness_layer_choices()
-        if not choices:
-            raise ValueError(
-                "Add at least one material layer (sheet layers have no thickness to sweep)."
-            )
-        wanted = self.thk_layer_var.get().strip()
-        for idx, label in choices:
-            if label == wanted:
-                return idx
-        return choices[0][0]
-
     def _selected_ibc_batch_layer_index(self) -> int:
         choices = self._thickness_layer_choices()
         if not choices:
@@ -3319,99 +3277,6 @@ class ImpedanceGui(ProjectStateMixin, AnalysisWorkflowMixin, InverseResultsMixin
             **metric_grids,
         }
 
-    def _compute_thickness_data(
-        self,
-        loaded_layers: list[LoadedLayer],
-        layer_idx: int,
-        thicknesses_in: list[float],
-        wave_pol: str,
-        angle_deg: float,
-        freqs: list[float],
-        thickness_scale: float = 1.0,
-        eps_scale: float = 1.0,
-        mu_scale: float = 1.0,
-    ) -> dict[str, list[list[float]] | list[float]]:
-        """Metric grids indexed [frequency][thickness] for one layer swept over
-        ``thicknesses_in`` at a fixed incidence angle. Material tables are read
-        once by the caller and shared across every thickness."""
-        validate_analysis_grid(len(freqs), len(thicknesses_in), layer_count=len(loaded_layers),
-                               label="Thickness")
-        for i, layer in enumerate(loaded_layers, start=1):
-            if layer.is_sheet:
-                continue
-            validate_sweep_coverage(freqs, layer.table_0deg, f"layer {i} 0 deg/isotropic")
-            if layer.anisotropic:
-                if layer.table_90deg is None:
-                    raise ValueError(f"Layer {i}: anisotropic layer is missing a 90 deg table.")
-                validate_sweep_coverage(freqs, layer.table_90deg, f"layer {i} 90 deg")
-
-        swept = loaded_layers[layer_idx]
-
-        def stack_for(thickness_in: float) -> list[LoadedLayer]:
-            trial = list(loaded_layers)
-            trial[layer_idx] = LoadedLayer(
-                thickness_m=thickness_in * INCH_TO_M,
-                anisotropic=swept.anisotropic,
-                polarization_deg=swept.polarization_deg,
-                table_0deg=swept.table_0deg,
-                table_90deg=swept.table_90deg,
-                is_sheet=swept.is_sheet,
-                sheet_resistance=swept.sheet_resistance,
-            )
-            return trial
-
-        if NUMPY_AVAILABLE:
-            prepared_properties = prepare_layer_properties_many(freqs, loaded_layers)
-            prepared_wave_terms = prepare_layer_wave_terms_many(
-                freqs,
-                angle_deg,
-                loaded_layers,
-                wave_pol,
-                eps_scale=eps_scale,
-                mu_scale=mu_scale,
-                prepared_properties=prepared_properties,
-            )
-            grids = {
-                k: np.zeros((len(freqs), len(thicknesses_in)), dtype=float)
-                for k in HEATMAP_METRIC_KEYS
-            }
-            for j, t_in in enumerate(thicknesses_in):
-                col = compute_angle_metrics_many(
-                    freqs,
-                    angle_deg,
-                    stack_for(t_in),
-                    wave_pol,
-                    thickness_scale=thickness_scale,
-                    eps_scale=eps_scale,
-                    mu_scale=mu_scale,
-                    prepared_wave_terms=prepared_wave_terms,
-                    return_arrays=True,
-                )
-                for key in HEATMAP_METRIC_KEYS:
-                    grids[key][:, j] = np.asarray(col[key], dtype=float)
-            metric_grids = grids
-        else:
-            metric_grids = {k: [[] for _ in freqs] for k in HEATMAP_METRIC_KEYS}
-            for t_in in thicknesses_in:
-                col = compute_angle_metrics_many(
-                    freqs,
-                    angle_deg,
-                    stack_for(t_in),
-                    wave_pol,
-                    thickness_scale=thickness_scale,
-                    eps_scale=eps_scale,
-                    mu_scale=mu_scale,
-                )
-                for key in HEATMAP_METRIC_KEYS:
-                    for i in range(len(freqs)):
-                        metric_grids[key][i].append(col[key][i])
-
-        return {
-            "thickness_in": thicknesses_in,
-            "freq_ghz": freqs,
-            **metric_grids,
-        }
-
     def _compute_frequency_mode(
         self,
         output_path: Path,
@@ -3687,100 +3552,6 @@ class ImpedanceGui(ProjectStateMixin, AnalysisWorkflowMixin, InverseResultsMixin
 
         summary = self._summarize_angle_run(out, wave_pol, envelope_enabled)
         return len(freq) * len(ang), out, envelope_min, envelope_max, summary
-
-    def _compute_thickness_mode(
-        self,
-        output_path: Path,
-        loaded_layers: list[LoadedLayer],
-        layer_idx: int,
-        uncertainty: UncertaintyConfig,
-        thicknesses_in: list[float],
-        freqs: list[float],
-        wave_pol: str,
-        angle_deg: float,
-    ) -> tuple[
-        int,
-        dict[str, list[list[float]] | list[float]],
-        dict[str, list[list[float]]] | None,
-        dict[str, list[list[float]]] | None,
-        str,
-    ]:
-        validate_analysis_grid(len(freqs), len(thicknesses_in), layer_count=len(loaded_layers),
-                               uncertainty=uncertainty.enabled, label="Thickness")
-        out = self._compute_thickness_data(
-            loaded_layers, layer_idx, thicknesses_in, wave_pol, angle_deg, freqs
-        )
-
-        scales = build_uncertainty_scales(uncertainty)
-        envelope_enabled = uncertainty.enabled and len(scales) > 1
-        envelope_min: dict[str, list[list[float]]] | None = None
-        envelope_max: dict[str, list[list[float]]] | None = None
-        if envelope_enabled:
-            envelope_min = {
-                key: np.asarray(out[key], dtype=float).copy() if NUMPY_AVAILABLE else [list(row) for row in out[key]]
-                for key in HEATMAP_METRIC_KEYS
-            }
-            envelope_max = {
-                key: np.asarray(out[key], dtype=float).copy() if NUMPY_AVAILABLE else [list(row) for row in out[key]]
-                for key in HEATMAP_METRIC_KEYS
-            }
-            for t_scale, e_scale, m_scale in scales:
-                if is_nominal_scale(t_scale, e_scale, m_scale):
-                    continue
-                s_out = self._compute_thickness_data(
-                    loaded_layers,
-                    layer_idx,
-                    thicknesses_in,
-                    wave_pol,
-                    angle_deg,
-                    freqs,
-                    thickness_scale=t_scale,
-                    eps_scale=e_scale,
-                    mu_scale=m_scale,
-                )
-                if NUMPY_AVAILABLE:
-                    accumulate_grid_bounds(out, envelope_min, envelope_max, s_out)
-                    del s_out
-                    continue
-                for key in HEATMAP_METRIC_KEYS:
-                    grid = s_out[key]
-                    for i in range(len(freqs)):
-                        for j in range(len(thicknesses_in)):
-                            val = grid[i][j]
-                            if key in PHASE_METRIC_KEYS:
-                                val = align_phase_degrees(
-                                    val, out[key][i][j]
-                                )
-                            if val < envelope_min[key][i][j]:
-                                envelope_min[key][i][j] = val
-                            if val > envelope_max[key][i][j]:
-                                envelope_max[key][i][j] = val
-
-        _validate_csv_path(output_path)
-        with _atomic_text_file(output_path) as f:
-            cols = ["frequency_hz", "thickness_in"]
-            for key in HEATMAP_METRIC_KEYS:
-                export_key = METRIC_EXPORT_NAMES[key]
-                cols.append(export_key)
-                if envelope_enabled:
-                    cols.extend((f"{export_key}_min", f"{export_key}_max"))
-            f.write(",".join(cols) + "\n")
-            for i, f_ghz in enumerate(freqs):
-                for j, t_in in enumerate(thicknesses_in):
-                    vals = [f_ghz * HZ_PER_GHZ, t_in]
-                    for key in HEATMAP_METRIC_KEYS:
-                        vals.append(out[key][i][j])
-                        if envelope_enabled:
-                            if envelope_min is None or envelope_max is None:
-                                raise ValueError(
-                                    "Internal error: uncertainty envelopes are unavailable."
-                                )
-                            vals.append(envelope_min[key][i][j])
-                            vals.append(envelope_max[key][i][j])
-                    f.write(",".join(f"{v:.17g}" for v in vals) + "\n")
-
-        summary = self._summarize_thickness_run(out, wave_pol, angle_deg, envelope_enabled)
-        return len(freqs) * len(thicknesses_in), out, envelope_min, envelope_max, summary
 
     def _read_inverse_uncertainty_config(self) -> UncertaintyConfig:
         if not self.inv_uncertainty_var.get():
@@ -4428,14 +4199,6 @@ class ImpedanceGui(ProjectStateMixin, AnalysisWorkflowMixin, InverseResultsMixin
             "angles": angles,
             "wave_pol": wave_pol,
         }
-
-    @staticmethod
-    def _mix_performance_values(metrics: dict[str, list[float]], config: dict) -> list[float]:
-        return mix_performance_values(metrics, config)
-
-    @staticmethod
-    def _mix_performance_gap(values: list[float], config: dict) -> float:
-        return mix_performance_gap(values, config)
 
     def _evaluate_mix_performance(
         self,
@@ -5560,90 +5323,6 @@ class ImpedanceGui(ProjectStateMixin, AnalysisWorkflowMixin, InverseResultsMixin
             self._show_analysis_result('Off Angle', result['analysis'])
 
         self._run_background_task("Off Angle", worker, on_success, "Error")
-
-    def _compute_thickness(self) -> None:
-        try:
-            if not self.layers:
-                raise ValueError("Add at least one layer.")
-
-            layer_idx = self._selected_thickness_layer_index()
-            layer_snapshot = self._snapshot_layers()
-            output_path = Path(self.thk_output_var.get().strip())
-            _validate_csv_path(output_path)
-            uncertainty = self._read_uncertainty_config(
-                self.thk_uncertainty_var,
-                self.thk_unc_t_pct_var,
-                self.thk_unc_eps_pct_var,
-                self.thk_unc_mu_pct_var,
-            )
-            f_start = float(self.thk_f_start_var.get().strip())
-            f_stop = float(self.thk_f_stop_var.get().strip())
-            f_step = float(self.thk_f_step_var.get().strip())
-            nf = frequency_sweep_count(f_start, f_stop, f_step)
-            wave_pol = normalize_wave_polarization(self.thk_wave_pol_var.get())
-
-            angle_deg = float(self.thk_angle_var.get().strip())
-            angle_deg = validate_incidence_angle(angle_deg)
-
-            t_start = float(self.thk_start_var.get().strip())
-            t_stop = float(self.thk_stop_var.get().strip())
-            if not all(math.isfinite(t) for t in (t_start, t_stop)):
-                raise ValueError("Thickness limits must be finite.")
-            if t_start <= 0:
-                raise ValueError("Thickness start must be > 0 in.")
-            if t_stop < t_start:
-                raise ValueError("Thickness stop must be >= start.")
-            if abs(t_stop - t_start) <= 1e-12:
-                nt = 1
-            else:
-                t_step = float(self.thk_step_var.get().strip())
-                nt = sweep_count(t_start, t_stop, t_step)
-            validate_analysis_grid(nf, nt, layer_count=len(layer_snapshot),
-                                   uncertainty=uncertainty.enabled, label="Thickness")
-            freqs = make_frequency_sweep(f_start, f_stop, f_step)
-            thicknesses = [t_start] if nt == 1 else make_sweep(t_start, t_stop, t_step)
-            # The swept layer's own thickness is overwritten per column, so a
-            # zero-thickness placeholder in the stack is not an error here.
-            layer_snapshot[layer_idx].thickness_in = t_start
-        except Exception as exc:
-            messagebox.showerror("Error", str(exc))
-            return
-
-        if not self._confirm_output_replacements(
-            [output_path], operation="Thickness"
-        ):
-            return
-
-        def worker() -> dict[str, object]:
-            loaded_layers = self._load_layers(layer_snapshot)
-            n, out, env_min, env_max, summary = self._compute_thickness_mode(
-                output_path,
-                loaded_layers,
-                layer_idx,
-                uncertainty,
-                thicknesses,
-                freqs,
-                wave_pol,
-                angle_deg,
-            )
-            pol = wave_pol.upper()
-            analysis = SweepResult(list(freqs), list(thicknesses), 'Thickness (in)',
-                f'Thickness · Layer {layer_idx + 1} · {freqs[0]:g}–{freqs[-1]:g} GHz · {angle_deg:g}° {pol} · {tolerance_description(uncertainty)}',
-                {pol: grid_metrics(out)}, polarization=pol,
-                lower={pol: grid_metrics(env_min)} if env_min else {},
-                upper={pol: grid_metrics(env_max)} if env_max else {},
-                summary=summary + f'\nExport: {output_path.resolve()}', layers=stack_description(layer_snapshot))
-            return {
-                "analysis": analysis,
-                "count": n,
-                "summary": summary,
-            }
-
-        def on_success(result: dict[str, object]) -> None:
-            self._show_analysis_result('Thickness', result['analysis'])
-
-        self._run_background_task("Thickness", worker, on_success, "Error")
-
 
 def main() -> None:
     if not QT_AVAILABLE:

@@ -266,20 +266,6 @@ class Occluder:
         clone._lock = threading.Lock()
         return clone
 
-    @classmethod
-    def from_stl(cls, path: 'str', units: 'str' = "meters", bias: 'Optional[float]' = None):
-        scales = {"m": 1.0, "meter": 1.0, "meters": 1.0,
-                  "mm": 1e-3, "millimeter": 1e-3, "millimeters": 1e-3,
-                  "in": 0.0254, "inch": 0.0254, "inches": 0.0254,
-                  "ft": 0.3048, "foot": 0.3048, "feet": 0.3048}
-        key = str(units).strip().lower()
-        if key not in scales:
-            raise ValueError(
-                f"Unsupported STL units {units!r}; use meters, millimeters, "
-                "inches, or feet.")
-        scale = scales[key]
-        return cls(read_stl(path), scale=scale, bias=bias)
-
     @staticmethod
     def _cancelled(cancel_check: 'Optional[Callable[[], bool]]') -> bool:
         return bool(cancel_check is not None and cancel_check())

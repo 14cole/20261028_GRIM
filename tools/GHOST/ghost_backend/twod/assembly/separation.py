@@ -100,23 +100,3 @@ def adaptive_pairs(p0, p1, q0, q1, center_distance, scale, lengths_p, lengths_q)
             close[rest] = projection_distance(p0[r], p1[r], q0[r], q1[r]) < ADAPTIVE_PROJECTION*sc[rest]
         result[band] = close
     return result
-
-
-def close_pairs(p0, p1, q0, q1, center_distance, scale):
-    """Tile mask of pairs needing the adaptive rule beyond the center test.
-
-    ``p0``/``p1`` hold the rows' segments and ``q0``/``q1`` the columns'.
-    """
-    p0, p1, q0, q1 = (np.asarray(v, dtype=float) for v in (p0, p1, q0, q1))
-    center_distance = np.asarray(center_distance, float)
-    lengths_p = np.linalg.norm(p1-p0, axis=-1)[:, None]
-    lengths_q = np.linalg.norm(q1-q0, axis=-1)[None, :]
-    lp, lq = np.broadcast_arrays(lengths_p, lengths_q)
-    result = np.zeros(center_distance.shape, dtype=bool)
-    i, j = np.nonzero(center_distance < .5*(lp+lq)+ADAPTIVE_PROJECTION*scale)
-    if len(i):
-        sc = scale[i, j]
-        gap = segment_distance(p0[i], p1[i], q0[j], q1[j]) < ADAPTIVE_GAP*sc
-        projection = projection_distance(p0[i], p1[i], q0[j], q1[j]) < ADAPTIVE_PROJECTION*sc
-        result[i, j] = gap | projection
-    return result

@@ -19,14 +19,15 @@ usable in headless tests even when GUI packages are absent.
 from collections import OrderedDict
 from collections.abc import Mapping
 from dataclasses import dataclass, field
-from typing import Any, Callable, Iterable, Protocol, Sequence
+import math
+from typing import Any, Callable, Iterable, Sequence
 from urllib.parse import quote
 
 import numpy as np
 
+from GRIM_Backend.assembly.line_points import RIGHT_SIDE_COLOR
 from GRIM_Backend.assembly.scene_picking import (
     REACH,
-    clicked_side,
     nearest_on_path,
     on_screen,
     outline,
@@ -70,6 +71,10 @@ GUI_AVAILABLE = _GUI_IMPORT_ERROR is None
 
 FEATURE_PREVIEW_ROOT_KEY = "feature-assembly"
 FEATURE_SELECTION_GROUP_KEY = f"{FEATURE_PREVIEW_ROOT_KEY}/selection"
+# Where points and lines are too far off the surface of the body.
+_LOOSE_GROUP_ID, _LOOSE_COLOR = f"{FEATURE_PREVIEW_ROOT_KEY}/off-the-surface", "#ef4444"
+# Marks along a selected line: one for each stretch between corners sharper than 30 degrees.
+_SHARP_CORNER, _MOST_MARKS = math.cos(math.radians(30.0)), 8
 
 DISPLAY_UNIT_SPECS = {
     "Meters": ("m", 1.0),
@@ -101,7 +106,8 @@ BODY_PART_COLOR = "#94a3b8"
 PART_COLORS = {
     "point": ("#38bdf8", "#f87171", "#facc15", "#a3e635", "#e879f9"),
     "line": ("#f59e0b", "#fb7185", "#fde047", "#d97706"),
-    "wing": ("#34d399", "#a78bfa", "#2dd4bf", "#f0abfc"),
+    "ring": ("#f43f5e", "#84cc16", "#06b6d4"),
+    "piece": ("#3b82f6", "#d946ef", "#f97316"),
 }
 
 
@@ -115,7 +121,7 @@ def part_color(kind: str, index: int) -> str:
 NORMAL_VECTOR_COLOR = "#f472b6"
 ROLL_VECTOR_COLOR = "#c084fc"
 LINE_TANGENT_VECTOR_COLOR = "#67e8f9"
-LINE_BINORMAL_VECTOR_COLOR = "#818cf8"
+LINE_BINORMAL_VECTOR_COLOR = RIGHT_SIDE_COLOR
 DEFAULT_ORIENTATION_VECTOR_LENGTH_M = 0.0254
 ORIENTATION_VECTOR_FRACTION = 0.07
 MAX_LINE_FRAME_ARROWS = 250
@@ -179,11 +185,19 @@ def feature_preview_group_id(kind: str, dataset_id: str | None = None) -> str:
         if dataset_id is not None:
             raise ValueError("body preview group does not take a dataset_id")
         return f"{FEATURE_PREVIEW_ROOT_KEY}/body"
-    if category not in {"points", "lines", "wings"}:
-        raise ValueError("feature preview kind must be body, points, lines, or wings")
+    if category not in {"points", "lines", "rings"}:
+        raise ValueError("feature preview kind must be body, points, lines, or rings")
     if not isinstance(dataset_id, str) or not dataset_id:
         raise ValueError(f"{category} preview requires a nonempty string dataset_id")
     return f"{FEATURE_PREVIEW_ROOT_KEY}/{category}/{quote(dataset_id, safe='')}"
+
+
+def _away_from_the_axis(path: Any) -> np.ndarray:
+    """The outward direction at both ends of each piece of a circle around the CAD y-axis."""
+
+    away = np.asarray(path, dtype=float) * (1.0, 0.0, 1.0)
+    away /= np.linalg.norm(away, axis=1, keepdims=True)
+    return np.stack([away[:-1], away[1:]], axis=1)
 
 
 def _group_id(value: str) -> str:
@@ -387,9 +401,8 @@ def _feature_preview_nonvector_bounds(
     body_bounds_m: Any | None,
     point_groups: dict[str, Any],
     line_groups: dict[str, dict[str, Any]],
-    wing_surfaces: Mapping[str, Any] = {},
 ) -> np.ndarray:
-    """Bound body/locations/paths/wings before orientation arrows are added."""
+    """Bound body/locations/paths before orientation arrows are added."""
 
     bounds: list[np.ndarray] = []
     if body_bounds_m is not None:
@@ -408,8 +421,6 @@ def _feature_preview_nonvector_bounds(
             copy=False,
         )
         bounds.append(_bounds_from_points(points))
-    for triangles in wing_surfaces.values():
-        bounds.append(_bounds_from_points(_finite_triangles(triangles).reshape(-1, 3)))
     for dataset_id, paths_by_id in line_groups.items():
         if not isinstance(paths_by_id, dict):
             raise TypeError(
@@ -566,6 +577,46 @@ def _outward_of_segments(paths: tuple[np.ndarray, ...], endpoint_normals: Any | 
     if len(paths) == 1 and np.ndim(endpoint_normals) == 3:
         endpoint_normals = (endpoint_normals,)
     return np.concatenate([np.sum(ends, axis=1, dtype=float) for ends in endpoint_normals])
+
+
+def _line_directions(
+    paths: tuple[np.ndarray, ...], outward: np.ndarray, turned: Sequence[bool]
+) -> dict[str, np.ndarray] | None:
+    """What the arrowhead at the end of each line and the marks along it need.
+
+    There is a mark halfway along each stretch between two sharp corners. Everything has a place
+    on the line, the way from the start to the end there, the right side of the 2-D drawing, the
+    way out of the skin and the length of its stretch. ``turned`` marks the paths that run from
+    the end of their line to its start.
+    """
+
+    found = []                                  # is it an arrowhead, place, along, right, outward, length
+    first = 0
+    for path, back in zip(paths, turned, strict=True):
+        steps = np.diff(path, axis=0)
+        lengths = np.linalg.norm(steps, axis=1)
+        ways = steps / np.maximum(lengths, 1e-300)[:, None]
+        corners = np.flatnonzero(np.einsum("ij,ij->i", ways[:-1], ways[1:]) < _SHARP_CORNER) + 1
+        stretches = list(zip([0, *corners], [*corners, len(steps)]))
+        end = stretches[0] if back else stretches[-1]
+        marks = [(True, 0 if back else len(steps) - 1, float(not back), lengths[slice(*end)].sum())]
+        for start, stop in sorted(stretches, key=lambda each: -lengths[slice(*each)].sum())[:_MOST_MARKS]:
+            passed = np.cumsum(lengths[start:stop])
+            middle = min(int(np.searchsorted(passed, 0.5 * passed[-1])), stop - start - 1)
+            share = 1.0 - (passed[middle] - 0.5 * passed[-1]) / max(lengths[start + middle], 1e-300)
+            marks.append((False, start + middle, share, passed[-1]))
+        for arrow, index, share, length in marks:
+            right = np.cross(ways[index], outward[first + index])
+            size = np.linalg.norm(right)
+            if size > 0.0:
+                right = right / size
+                found.append((arrow, path[index] + share * steps[index], -ways[index] if back else ways[index],
+                              right, np.cross(right, ways[index]), length))
+        first += len(steps)
+    if not found:
+        return None
+    return {key: np.array(values) for key, values in zip(
+        ("arrows", "places", "along", "right", "outward", "lengths"), zip(*found))}
 
 
 def _line_frame_orientation_overlays(
@@ -832,7 +883,6 @@ class AssemblySceneModel:
         alpha: float = 0.75,
         edgecolor: str = "none",
         render_mode: str = "Solid",
-        layer: float = 0.0,
         drawn: bool = True,
         closed: Any = None,
         solid: bool = False,
@@ -840,12 +890,11 @@ class AssemblySceneModel:
     ) -> AssemblySceneGroup:
         """Add a bounded display master while retaining full counts/bounds.
 
-        A surface with a higher ``layer`` (0 to 1) is drawn over another one that is nearly as
-        close to the viewer. ``color`` can hold a color for each triangle. One that is not
-        ``drawn`` can be clicked and outlined. ``solid`` prepares any mesh so that it is drawn
-        without gaps. ``closed`` is for one that is prepared: whether each triangle belongs to a
-        closed piece, if all of them have their outside out. Then no far side shows through a
-        thin part, and parts hide each other.
+        ``color`` can hold a color for each triangle. A surface that is not ``drawn`` can be
+        clicked and outlined. ``solid`` prepares any mesh so that it is drawn without gaps.
+        ``closed`` is for one that is prepared: whether each triangle belongs to a closed piece,
+        if all of them have their outside out. Then no far side shows through a thin part, and
+        parts hide each other.
         """
 
         key = _group_id(group_id)
@@ -856,9 +905,7 @@ class AssemblySceneModel:
         # prepared STL here can double peak memory; the backend remains the
         # authoritative owner of full physics geometry.
         if solid:
-            beside = [np.ptp(group.bounds_m, axis=0).max() for name, group in self._groups.items()
-                      if name != key and group.kind == "surface" and group.bounds_m is not None]
-            master, closed = solid_skin(source, beside=max(beside, default=0.0))
+            master, closed = solid_skin(source)
         else:
             master = decimate_triangles_for_display(
                 source, MAX_DISPLAY_TRIANGLES
@@ -877,7 +924,6 @@ class AssemblySceneModel:
                 "alpha": float(alpha),
                 "edgecolor": edgecolor,
                 "render_mode": normalize_body_render_mode(render_mode),
-                "layer": float(layer),
                 "drawn": bool(drawn),
                 "closed": closed,
             },
@@ -1034,8 +1080,15 @@ class AssemblySceneModel:
         linestyle: str = "-",
         alpha: float = 1.0,
         endpoint_normals: Any | None = None,
+        turned: Sequence[bool] | None = None,
         orientation_length_m: float = DEFAULT_ORIENTATION_VECTOR_LENGTH_M,
     ) -> AssemblySceneGroup:
+        """Store line paths.
+
+        With ``turned`` and normals, each line shows its direction and the right side of its
+        2-D drawing while it is selected; see :func:`_line_directions`.
+        """
+
         key = _group_id(group_id)
         paths = _line_paths(paths_m)
         points = np.concatenate(paths, axis=0)
@@ -1056,6 +1109,7 @@ class AssemblySceneModel:
                 bounds_points.extend(
                     (frame_origins, frame_origins + length * frame_directions)
                 )
+        outward = _outward_of_segments(paths, endpoint_normals)
         return self._store(
             AssemblySceneGroup(
                 key,
@@ -1073,7 +1127,8 @@ class AssemblySceneModel:
                     "normal_color": NORMAL_VECTOR_COLOR,
                     "tangent_color": LINE_TANGENT_VECTOR_COLOR,
                     "binormal_color": LINE_BINORMAL_VECTOR_COLOR,
-                    "outward": _outward_of_segments(paths, endpoint_normals),
+                    "outward": outward,
+                    "turned": None if turned is None or outward is None else tuple(turned),
                     **overlays,
                     **frames,
                 },
@@ -1113,13 +1168,6 @@ class FeatureBuildResult:
     name: str
     payload: object
     history: str = ""
-
-
-class FeatureBuildService(Protocol):
-    """Extension contract; the implementation owns all placement physics."""
-
-    def build_features(self, request: object) -> FeatureBuildResult:
-        ...
 
 
 if GUI_AVAILABLE:
@@ -1174,7 +1222,7 @@ if GUI_AVAILABLE:
             self._parts, self._together = {}, None
 
         def put(self, group_id, part):
-            """Draw this part of a group: triangles, closed, colors and layer. None takes it out."""
+            """Draw this part of a group: triangles, closed and colors. None takes it out."""
             self._parts.pop(group_id, None)
             if part is not None:
                 self._parts[group_id] = part
@@ -1190,15 +1238,14 @@ if GUI_AVAILABLE:
                 return np.inf
             if self._together is None:
                 self._together = [np.concatenate(each) for each in zip(*self._parts.values())]
-            triangles, closed, colors, layer = self._together
+            triangles, closed, colors = self._together
             corners = np.stack(proj_transform(*triangles.reshape(-1, 3).T, self.axes.M), axis=1)
             corners = np.asarray(corners).reshape(-1, 3, 3)
             one, two = np.moveaxis(corners[:, 1:, :2] - corners[:, :1, :2], 1, 0)
             faces = one[:, 0] * two[:, 1] > one[:, 1] * two[:, 0]
             depth = corners[..., 2]
-            lead = layer * _LAYER_LEAD * np.ptp(depth)
             depth = np.where(
-                faces, 0.5 * (depth.min(axis=1) + depth.mean(axis=1)), depth.max(axis=1)) - lead
+                faces, 0.5 * (depth.min(axis=1) + depth.mean(axis=1)), depth.max(axis=1))
             seen = np.flatnonzero(faces | ~closed)
             seen = seen[np.argsort(-depth[seen], kind="stable")]
             self.set_antialiased(self.smooth)
@@ -1266,14 +1313,58 @@ if GUI_AVAILABLE:
             self.set_color(colors[order])
             return 0.0
 
+    class _LineDirections(PolyCollection):
+        """An arrowhead at the end of each line, and marks on the right side of its 2-D drawing.
+
+        Both lie flat on the skin. They keep their size on the screen, but stay small beside
+        a short line.
+        """
+
+        def __init__(self, skin, directions, colors, edge, **options):
+            super().__init__([], linewidths=1.0, joinstyle="round", **options)
+            self._all = skin, directions, to_rgba_array(colors), to_rgba(edge)
+
+        def do_3d_projection(self):
+            skin, at, colors, edge = self._all
+            places, along, right, kinds = at["places"], at["along"], at["right"], np.where(at["arrows"], 0, 1)
+            _ends, far = _on_far_side(self.axes, places, at["outward"])
+            unit = 1e-3 * np.ptp(self.axes.get_xlim())
+            steps = places[0, 0] + np.vstack((np.zeros(3), unit * np.eye(3)))
+            pixels = self.axes.transData.transform(
+                np.column_stack(proj_transform(*steps.T, self.axes.M)[:2]))
+            on_screen = (pixels[1:] - pixels[0]) / unit         # of a step along x, y and z
+            per_meter = np.linalg.norm(on_screen, 2)
+            size = np.minimum(_DIRECTION_POINTS / 72.0 * self.figure.dpi / per_meter,
+                              _DIRECTION_SHARE * at["lengths"])[:, None, None]
+            shape = np.array((_ARROWHEAD, _RIGHT_MARK), float)[kinds]
+            corners = places[:, None] + size * (
+                shape[..., :1] * along[:, None] + shape[..., 1:] * right[:, None])
+            flat = np.asarray(np.column_stack(
+                proj_transform(*corners.reshape(-1, 3).T, self.axes.M)[:2])).reshape(-1, 4, 2)
+            shown = colors[kinds]
+            shown[far & skin.shown, 3] *= _FAR_SIDE
+            # Seen along the skin a mark is all edge, which would be a dark line and not its color.
+            one, other = along @ on_screen, right @ on_screen
+            wide = np.abs(one[..., 0] * other[..., 1] - one[..., 1] * other[..., 0]) / per_meter ** 2
+            edges = np.where((wide > 0.35)[..., None], (*edge[:3], 1.0), shown)
+            edges[..., 3] = shown[..., 3]
+            order = np.argsort(~far, kind="stable")
+            self.set_verts(flat[order])
+            self.set_facecolor(shown[order])
+            self.set_edgecolor(edges[order])
+            return 0.0
+
     # Drawing order. One mean depth per group would hide features behind the
-    # large body they sit on, so features are always drawn over surfaces. A wing
-    # that lies in the skin of the body is drawn over it: a layer counts as
-    # nearer by this share of the depth of the scene. A click picks in the same order.
+    # large body they sit on, so features are always drawn over surfaces. A click
+    # picks in the same order.
     _SURFACE_ZORDER, _LINE_ZORDER, _POINT_ZORDER, _ARROW_ZORDER = 1, 3, 4, 5
-    _LAYER_LEAD = 0.02
     _FAR_SIDE = 0.25    # how much of the color features on the far side of the body keep
     _CLICK_SLOP = 4.0  # pixels the pointer may move before a click is a drag
+    # The marks of a selected line, along it and to its right, in units of this many points or
+    # this share of its length, whichever is less.
+    _DIRECTION_POINTS, _DIRECTION_SHARE = 9.0, 0.2
+    _ARROWHEAD = (0.0, 0.0), (-1.8, 0.8), (-1.4, 0.0), (-1.8, -0.8)
+    _RIGHT_MARK = (-0.22, 0.0), (0.22, 0.0), (0.22, 1.5), (-0.22, 1.5)
 
     # Runtime-only association between a tree item and one or more stable scene
     # group IDs. AssemblyTree's .asy serializer intentionally ignores it: the
@@ -1343,7 +1434,7 @@ if GUI_AVAILABLE:
             self._skin = _Skin(zorder=_SURFACE_ZORDER)
             self.axes.add_collection3d(self._skin, autolim=False)
             self._marked_group: str | None = None
-            self._mark_artist: Any = None
+            self._mark_artists: list[Any] = []
             self._outline_of: tuple[Any, Any] = (None, None)
             self._press: tuple[float, float, int] | None = None
             self._fitted_limits: np.ndarray | None = None
@@ -1415,6 +1506,7 @@ if GUI_AVAILABLE:
             )
             self._preview_state = "empty"
             self._preview_stage = "none"
+            self._on_surface = None
             self.set_preview_stage("none")
             for group_id in self.model.group_ids:
                 self._add_artist(self.model.group(group_id))
@@ -1470,10 +1562,6 @@ if GUI_AVAILABLE:
             else:
                 # refresh_scene_feedback() also requests the artist redraw.
                 self.refresh_scene_feedback()
-
-        @property
-        def orthographic_projection(self) -> bool:
-            return self._orthographic_projection
 
         def set_projection_mode(self, orthographic: bool) -> None:
             """Select a display-only orthographic or perspective camera."""
@@ -1569,7 +1657,7 @@ if GUI_AVAILABLE:
             )
             self._draw_mark()
             current_feedback = self.feedback_text
-            self.set_preview_stage(self._preview_stage)
+            self.set_preview_stage(self._preview_stage, self._on_surface)
             self.set_feedback(self._preview_state, current_feedback)
             self._request_draw()
 
@@ -1629,9 +1717,8 @@ if GUI_AVAILABLE:
                 self._request_draw()
 
         def _draw_mark(self) -> None:
-            if self._mark_artist is not None:
-                self._mark_artist.remove()
-                self._mark_artist = None
+            while self._mark_artists:
+                self._mark_artists.pop().remove()
             if self._marked_group not in self.model.group_ids:
                 return
             group = self.model.group(self._marked_group)
@@ -1639,17 +1726,23 @@ if GUI_AVAILABLE:
                 return
             color = self._theme["foreground"]
             if group.kind == "points":
-                self._mark_artist = self.axes.scatter(
+                self._mark_artists.append(self.axes.scatter(
                     *group.geometry.T,
                     c=color,
                     s=4.0 * group.style["size"],
                     depthshade=False,
                     zorder=_POINT_ZORDER - 0.5,
-                )
+                ))
                 return
             if group.kind == "lines":
                 segments = group.geometry
                 width = group.style["linewidth"] + 4.0
+                directions = None if group.style["turned"] is None else _line_directions(
+                    group.geometry, group.style["outward"], group.style["turned"])
+                if directions is not None:
+                    self._mark_artists.append(_LineDirections(
+                        self._skin, directions, (color, LINE_BINORMAL_VECTOR_COLOR),
+                        self._theme["background"], zorder=_ARROW_ZORDER))
             else:
                 if self._outline_of[0] is not group.master_geometry:
                     self._outline_of = (
@@ -1657,11 +1750,12 @@ if GUI_AVAILABLE:
                     )
                 segments, width = self._outline_of[1], 1.6
             if len(segments):
-                self._mark_artist = Line3DCollection(
+                self._mark_artists.append(Line3DCollection(
                     segments, colors=color, linewidths=width,
                     zorder=_LINE_ZORDER - 0.5,
-                )
-                self.axes.add_collection3d(self._mark_artist, autolim=False)
+                ))
+            for artist in self._mark_artists:
+                self.axes.add_collection3d(artist, autolim=False)
 
         def _add_artist(self, group: AssemblySceneGroup) -> None:
             self._remove_artist(group.group_id)
@@ -1689,7 +1783,6 @@ if GUI_AVAILABLE:
                     edgecolor = "none"
                     linewidth = 0.0
                 alpha = float(style.get("alpha", 0.75))
-                zorder = _SURFACE_ZORDER + float(style.get("layer", 0.0))
                 if mode == "Wireframe":
                     artist = Poly3DCollection(
                         group.geometry,
@@ -1701,7 +1794,7 @@ if GUI_AVAILABLE:
                         edgecolors=to_rgba(edgecolor, alpha),
                         linewidths=linewidth,
                         label=group.label,
-                        zorder=zorder,
+                        zorder=_SURFACE_ZORDER,
                     )
                 elif style.get("closed") is not None and mode == "Solid":
                     colors = _lit_facecolors(facecolor, group.geometry)
@@ -1712,7 +1805,6 @@ if GUI_AVAILABLE:
                         group.geometry,
                         np.asarray(style["closed"], dtype=bool),
                         colors,
-                        np.full(len(colors), float(style.get("layer", 0.0))),
                     )
                 else:
                     artist = Poly3DCollection(
@@ -1722,7 +1814,7 @@ if GUI_AVAILABLE:
                         linewidths=linewidth,
                         alpha=alpha,
                         label=group.label,
-                        zorder=zorder,
+                        zorder=_SURFACE_ZORDER,
                     )
                 if not isinstance(artist, _SkinPart):
                     self.axes.add_collection3d(artist)
@@ -1845,14 +1937,6 @@ if GUI_AVAILABLE:
             stored: Any = artists[0] if len(artists) == 1 else tuple(artists)
             self._set_artist_visible(stored, group.visible)
             self._artists[group.group_id] = stored
-
-        @property
-        def orientation_scale(self) -> float:
-            return self._orientation_scale
-
-        @property
-        def orientation_vectors_visible(self) -> bool:
-            return self._orientation_vectors_visible
 
         def _refresh_orientation_artists(self) -> None:
             self.begin_scene_updates()
@@ -2046,12 +2130,6 @@ if GUI_AVAILABLE:
             return super().event(event)
 
         @property
-        def preview_state(self) -> str:
-            """Current user-facing preview state."""
-
-            return self._preview_state
-
-        @property
         def feedback_text(self) -> str:
             return str(self._feedback_artist.get_text())
 
@@ -2061,8 +2139,12 @@ if GUI_AVAILABLE:
 
             return self._preview_stage
 
-        def set_preview_stage(self, stage: str) -> None:
-            """Label input-only, validated, or stale geometry on the canvas."""
+        def set_preview_stage(self, stage: str, on_surface: bool | None = None) -> None:
+            """Label input-only, validated, or stale geometry on the canvas.
+
+            ``on_surface`` says of input-only geometry whether its points and
+            lines lie on the body's surface; None where that is not known.
+            """
 
             normalized = str(stage).strip().lower()
             labels = {
@@ -2072,7 +2154,11 @@ if GUI_AVAILABLE:
                     self._theme["accent"],
                 ),
                 "input": (
-                    "PLACEMENTS NOT CHECKED YET",
+                    "ALL ON THE SURFACE",
+                    self._theme["foreground"],
+                    self._theme["accent"],
+                ) if on_surface else (
+                    "PLACEMENTS NOT CHECKED YET" if on_surface is None else "NOT ALL ON THE SURFACE",
                     "#fde68a" if self._is_dark_theme else "#92400e",
                     "#f59e0b" if self._is_dark_theme else "#b45309",
                 ),
@@ -2093,6 +2179,7 @@ if GUI_AVAILABLE:
                 )
             text, foreground, border = labels[normalized]
             self._preview_stage = normalized
+            self._on_surface = on_surface
             self._stage_artist.set_text(text)
             self._stage_artist.set_color(foreground)
             self._stage_artist.get_bbox_patch().set_edgecolor(border)
@@ -2298,12 +2385,45 @@ if GUI_AVAILABLE:
             )
             zoom = min(0.90 * width, 0.84 * height) / side
             self.axes.set_box_aspect(self._box_shape, zoom=zoom)
-            # Matplotlib sets axis labels off by a share of the square, not of the
-            # box, so the padding makes up for the smaller box. It adds 21 points
-            # of its own to a title's padding and 8 to a tick label's.
-            for axis in (self.axes.xaxis, self.axes.yaxis, self.axes.zaxis):
-                axis.labelpad = (10.0 + 21.0) / zoom - 21.0
-            self.axes.tick_params(pad=(3.5 + 8.0) / zoom - 8.0)
+
+        def draw(self) -> None:
+            self._space_axis_texts()
+            super().draw()
+
+        def _space_axis_texts(self) -> None:
+            """Keep the numbers of an axis off its line, and its name off the numbers.
+
+            Matplotlib sets both off by a share of the box's other two sides. Along a
+            slender vehicle that is next to nothing, and it changes with the view.
+            """
+
+            renderer, point = self.get_renderer(), self.figure.dpi / 72.0
+            self.axes.M = self.axes.get_proj()
+            for axis, side in zip((self.axes.xaxis, self.axes.yaxis, self.axes.zaxis), self._box_shape):
+                share = side / max(self._box_shape)
+                axis.get_major_locator().set_params(nbins=5 if share > 0.35 else 3 if share > 0.15 else 2)
+                axis.get_tightbbox(renderer)    # places the line and the name in this view
+                start, end, name = self.axes.transData.transform(
+                    [*zip(*axis.line.get_data()), axis.label.get_position()])
+                away, along = name - 0.5 * (start + end), end - start
+                length = float(np.hypot(*along))
+                across = np.array([-along[1], along[0]]) / length if length > 1.0 else np.array([0.0, 1.0])
+                # Pixels per point of padding, of which 21 are Matplotlib's own for a name and
+                # 8 for a number. A name that would mostly slide along the line stays closer.
+                pixels = max(abs(away @ across), np.hypot(*away) / 3.0) / (axis.labelpad + 21.0)
+                if pixels < 1.0e-6:
+                    continue
+                low, high = sorted(axis.get_view_interval())
+                shown = [tick.label1 for tick in axis.get_major_ticks() if low <= tick.get_loc() <= high]
+                if axis is not self.axes.zaxis:     # its numbers stand level with their marks already
+                    for number in shown:
+                        number.set_verticalalignment("center")
+                half = 0.5 * max((number.get_window_extent(renderer).size @ np.abs(across) for number in shown),
+                                 default=0.0)
+                numbers = 7.0 * point + half
+                title = numbers + half + 5.0 * point + 0.6 * axis.label.get_fontsize() * point
+                axis.set_tick_params(pad=numbers / pixels - 8.0)
+                axis.labelpad = title / pixels - 21.0
 
         def resizeEvent(self, event: Any) -> None:
             super().resizeEvent(event)
@@ -2313,16 +2433,13 @@ if GUI_AVAILABLE:
     class AssemblyWorkspace(QWidget):
         """Standalone Assembly tab shell around one authoritative tree.
 
-        Feature physics is intentionally injected through ``set_feature_service``
-        or handled externally through ``feature_build_requested``.  This class
-        never imports or reimplements point/line placement mathematics.
+        The feature panel handles the physics of features.  This class never
+        imports or reimplements point/line placement mathematics.
         """
 
         files_to_load = Signal(list)
         platform_built = Signal(str, object, str)
-        feature_build_requested = Signal(object)
         feature_built = Signal(str, object, str)
-        feature_build_failed = Signal(str)
         feature_instance_picked = Signal(str, str)
 
         def __init__(
@@ -2340,7 +2457,6 @@ if GUI_AVAILABLE:
             self.assembly_tree_panel = assembly_tree_panel
             self.scene_canvas = AssemblySceneCanvas(self, model=scene_model)
             self.scene_model = self.scene_canvas.model
-            self._feature_service: FeatureBuildService | Callable[[object], Any] | None = None
             self._pending_visibility: dict[str, bool] = {}
             self._tree_visibility_signal = None
             self._tree_clearing_signal = None
@@ -2493,7 +2609,7 @@ if GUI_AVAILABLE:
             self.chk_orientation_frames.setChecked(False)
             self.chk_orientation_frames.setToolTip(
                 "Show display-only point +z/+x and line +n/+t/+b arrows. "
-                "For lines, +t follows increasing segment_index and +b = +t × +n."
+                "For lines, +t follows the points of the CSV and +b = +t × +n."
             )
             detail_row.addWidget(self.chk_orientation_frames)
             detail_row.addWidget(QLabel("Arrow size"))
@@ -2657,7 +2773,6 @@ if GUI_AVAILABLE:
                 f'<span style="color:{body_color}">\u25a0 Body</span>&nbsp;&nbsp;'
                 '<span style="color:#38bdf8">\u25cf Points</span>&nbsp;&nbsp;'
                 '<span style="color:#f59e0b">\u2501 Lines</span>&nbsp;&nbsp;'
-                '<span style="color:#34d399">\u25a0 Wings</span>&nbsp;&nbsp;'
                 '<span style="color:#f472b6">\u2197 Normals</span>&nbsp;&nbsp;'
                 '<span style="color:#c084fc">\u2197 Point +x</span>&nbsp;&nbsp;'
                 '<span style="color:#67e8f9">\u2197 Line +t</span>&nbsp;&nbsp;'
@@ -2695,8 +2810,13 @@ if GUI_AVAILABLE:
         def _on_checks_stale(self) -> None:
             """The geometry is still right, but its placement checks are not."""
 
-            if self.scene_canvas.preview_stage == "validated":
-                self.scene_canvas.set_preview_stage("input")
+            if self.scene_canvas.preview_stage in {"input", "validated"}:
+                self.scene_canvas.begin_scene_updates()
+                try:
+                    self._mark_loose_places()
+                    self.scene_canvas.set_preview_stage("input", self._tell("placements_on_surface"))
+                finally:
+                    self.scene_canvas.end_scene_updates()
 
         def _apply_display_units(self, index: int) -> None:
             units = self.cmb_display_units.itemData(int(index))
@@ -3095,10 +3215,10 @@ if GUI_AVAILABLE:
                     all_point_ids.extend(identifiers)
                 if len(all_point_ids) != len(set(all_point_ids)):
                     raise ValueError("point placement IDs must be globally unique")
-            wing_surfaces = getattr(plan, "wing_surfaces_cad_m", {})
-            if not isinstance(wing_surfaces, dict):
-                raise TypeError("prepared wing_surfaces_cad_m must be a dict")
-            return (*base_geometry, *orientation, point_placement_ids, wing_surfaces)
+            ring_paths = getattr(plan, "ring_paths_cad_m", {})
+            if not isinstance(ring_paths, dict):
+                raise TypeError("prepared ring_paths_cad_m must be a dict")
+            return (*base_geometry, *orientation, point_placement_ids, ring_paths)
 
         def _show_preview_error(self, exc: Exception) -> None:
             """Publish one consistent, non-destructive preview failure state."""
@@ -3134,7 +3254,7 @@ if GUI_AVAILABLE:
                     point_rolls,
                     line_normals,
                     point_placement_ids,
-                    wing_surfaces,
+                    ring_paths,
                 ) = (
                     self._feature_plan_geometry(plan)
                 )
@@ -3216,31 +3336,31 @@ if GUI_AVAILABLE:
                         None if body_group is None else body_group.bounds_m,
                         point_groups,
                         line_groups,
-                        wing_surfaces,
                     )
                 )
 
-                if wing_surfaces:
-                    wing_root = tree.add_preview_group(
+                if ring_paths:
+                    ring_root = tree.add_preview_group(
                         root,
-                        f"Wings ({len(wing_surfaces):,})",
-                        stable_key=f"{FEATURE_PREVIEW_ROOT_KEY}/wings",
+                        f"Gaps around the body ({len(ring_paths):,})",
+                        stable_key=f"{FEATURE_PREVIEW_ROOT_KEY}/rings",
                     )
-                    wing_ids = []
-                    for name, triangles in wing_surfaces.items():
-                        group_id = feature_preview_group_id("wings", name)
-                        self.add_body_triangles(
-                            group_id, triangles, label=name,
-                            color=self._part_color("wing", name),
-                            layer=1.0,
+                    ring_ids = []
+                    for name, paths in ring_paths.items():
+                        group_id = feature_preview_group_id("rings", name)
+                        self.add_lines(
+                            group_id, paths, label=name,
+                            endpoint_normals=[_away_from_the_axis(path) for path in paths],
+                            orientation_length_m=vector_length_m,
+                            color=self._part_color("ring", name),
                         )
-                        self._part_groups[group_id] = ("wing", name, ())
+                        self._part_groups[group_id] = ("ring", name, ())
                         scene_ids.append(group_id)
-                        wing_ids.append(group_id)
-                        item = tree.add_preview_item(wing_root, name, stable_key=group_id)
+                        ring_ids.append(group_id)
+                        item = tree.add_preview_item(ring_root, name, stable_key=group_id)
                         self.bind_tree_item_groups(item, group_id)
-                    self.bind_tree_item_groups(wing_root, wing_ids)
-                    tree.expandItem(wing_root)
+                    self.bind_tree_item_groups(ring_root, ring_ids)
+                    tree.expandItem(ring_root)
 
                 point_counts = {
                     dataset_id: len(np.asarray(locations))
@@ -3338,6 +3458,7 @@ if GUI_AVAILABLE:
                         group_id,
                         paths,
                         endpoint_normals=endpoint_normals,
+                        turned=self._turned_lines(dataset_id, ordered_line_ids),
                         orientation_length_m=vector_length_m,
                         color=self._part_color("line", dataset_id),
                     )
@@ -3365,6 +3486,7 @@ if GUI_AVAILABLE:
                 if scene_ids:
                     self.bind_tree_item_groups(root, scene_ids)
                 self._feature_preview_group_ids = set(scene_ids)
+                self._mark_loose_places()
                 tree.expandItem(root)
                 tree.expandItem(point_root)
                 tree.expandItem(line_root)
@@ -3373,13 +3495,13 @@ if GUI_AVAILABLE:
                 if not scene_ids and self._preview_hint:
                     self.scene_canvas.set_feedback("empty", self._preview_hint)
                 self.scene_canvas.set_preview_stage(
-                    preview_stage if scene_ids else "none"
+                    preview_stage if scene_ids else "none", self._tell("placements_on_surface")
                 )
                 if scene_ids:
                     counts = [
                         f"{count:,} {word}{'' if count == 1 else 's'}"
                         for count, word in (
-                            (len(wing_surfaces), "wing"),
+                            (len(ring_paths), "ring gap"),
                             (point_total, "point"),
                             (line_total, "line"),
                         ) if count
@@ -3407,6 +3529,30 @@ if GUI_AVAILABLE:
 
             chooser = getattr(self._feature_controls, "part_color", None)
             return chooser(kind, name) if callable(chooser) else part_color(kind, 0)
+
+        def _mark_loose_places(self) -> None:
+            """Draw a red dot where a point or line is too far off the surface."""
+
+            if _LOOSE_GROUP_ID in self.scene_model.group_ids:
+                self.scene_model.remove_group(_LOOSE_GROUP_ID)
+                self._feature_preview_group_ids.discard(_LOOSE_GROUP_ID)
+            loose = self._tell("loose_places")
+            if loose:
+                self.add_points(_LOOSE_GROUP_ID, loose, label="Off the surface", color=_LOOSE_COLOR,
+                                size=70.0, depthshade=False)
+                self._feature_preview_group_ids.add(_LOOSE_GROUP_ID)
+
+        def _tell(self, name: str) -> Any:
+            """What the controls know of the points and lines on the surface; None without them."""
+
+            tell = getattr(self._feature_controls, name, None)
+            return tell() if callable(tell) else None
+
+        def _turned_lines(self, dataset_id: str, line_ids: Sequence[str]) -> Sequence[bool]:
+            """Which of the prepared paths run from the end of their line to its start."""
+
+            tell = getattr(self._feature_controls, "turned_lines", None)
+            return tell(dataset_id, line_ids) if callable(tell) else [False] * len(line_ids)
 
         def mark_preview_stale(self, reason: str = "") -> None:
             """Keep the last geometry visible while clearly marking it outdated.
@@ -3503,7 +3649,7 @@ if GUI_AVAILABLE:
             axes = self.scene_canvas.axes
             pointer = np.array([x, y], dtype=float)
             reach = REACH * self.scene_canvas.device_pixel_ratio
-            features, surfaces, reached = [], [], []
+            features, surfaces = [], []
             for group_id, (kind, name, ids) in self._part_groups.items():
                 if group_id not in self.scene_model.group_ids:
                     continue
@@ -3511,11 +3657,9 @@ if GUI_AVAILABLE:
                 if not group.visible:
                     continue
                 if group.kind == "surface":
-                    drawn = on_screen(axes, group.master_geometry)
-                    reached += [drawn[:, 2].min(), drawn[:, 2].max()]
-                    depth = surface_depth(drawn, pointer)
+                    depth = surface_depth(on_screen(axes, group.master_geometry), pointer)
                     if depth is not None:
-                        surfaces.append((depth, group.style["layer"], (kind, name, "")))
+                        surfaces.append((depth, (kind, name, "")))
                     continue
                 if group.kind == "points":
                     drawn = on_screen(axes, group.geometry)
@@ -3535,10 +3679,7 @@ if GUI_AVAILABLE:
                 same_place = nearest + self.scene_canvas.device_pixel_ratio
                 return min((each for each in features if each[0] <= same_place and each[1][0] == kind),
                            key=lambda each: each[2])[1]
-            if not surfaces:
-                return None
-            lead = _LAYER_LEAD * (max(reached) - min(reached))
-            return min(surfaces, key=lambda found: found[0] - lead * found[1])[2]
+            return min(surfaces)[1] if surfaces else None
 
         def _describe_part(self, x: float, y: float) -> str:
             hit = self._part_at(x, y)
@@ -3573,13 +3714,7 @@ if GUI_AVAILABLE:
             elif kind == "body":
                 self.fit_visible()
             else:
-                group = self.scene_model.group(feature_preview_group_id("wings", name))
-                drawn = clicked_side(
-                    group.geometry,
-                    on_screen(self.scene_canvas.axes, group.geometry),
-                    np.array([x, y]),
-                )
-                self._zoom_to(_bounds_from_points(drawn.reshape(-1, 3)))
+                self._zoom_to(self.scene_model.group(feature_preview_group_id("rings", name)).bounds_m)
 
         def _show_parts_at_angle(self, parts, message: str) -> None:
             self.interference_page.show_parts(parts, message)
@@ -3605,7 +3740,7 @@ if GUI_AVAILABLE:
             self._selected_part = (kind, name)
             if kind != "review":  # its results table marks single placements
                 self._clear_instance_mark()
-            group = {"wing": "wings", "point": "points", "line": "lines"}.get(kind)
+            group = {"ring": "rings", "point": "points", "line": "lines"}.get(kind)
             self.scene_canvas.mark_group(
                 feature_preview_group_id(group, name) if group and name else None
             )
@@ -3682,14 +3817,6 @@ if GUI_AVAILABLE:
             self.preview_layers_dialog.raise_()
             self.preview_layers_dialog.activateWindow()
 
-        def set_feature_service(
-            self,
-            service: FeatureBuildService | Callable[[object], Any] | None,
-        ) -> None:
-            """Install an injected service; ``None`` returns to signal-only mode."""
-
-            self._feature_service = service
-
         def set_feature_controls(self, widget: QWidget | None) -> None:
             """Install or clear the controller-owned feature workflow."""
 
@@ -3747,45 +3874,6 @@ if GUI_AVAILABLE:
             # The program that the files come from waits until this returns, so questions come later.
             QTimer.singleShot(0, lambda: panel.use_files(files, part))
 
-        @staticmethod
-        def _normalize_feature_result(value: Any) -> FeatureBuildResult:
-            if isinstance(value, FeatureBuildResult):
-                return value
-            if isinstance(value, dict):
-                if "name" not in value or "payload" not in value:
-                    raise ValueError("feature result dict requires name and payload")
-                return FeatureBuildResult(
-                    str(value["name"]), value["payload"], str(value.get("history", ""))
-                )
-            if isinstance(value, tuple) and len(value) == 3:
-                return FeatureBuildResult(str(value[0]), value[1], str(value[2]))
-            raise TypeError(
-                "feature service must return FeatureBuildResult, a name/payload/history "
-                "tuple, or a dict with those fields"
-            )
-
-        def request_feature_build(self, request: object) -> FeatureBuildResult | None:
-            """Request placement without owning any electromagnetic operations."""
-
-            self.feature_build_requested.emit(request)
-            service = self._feature_service
-            if service is None:
-                self.lbl_status.setText(
-                    "Feature build request sent to the application controller."
-                )
-                return None
-            try:
-                builder = getattr(service, "build_features", None)
-                raw = builder(request) if callable(builder) else service(request)
-                result = self._normalize_feature_result(raw)
-            except Exception as exc:
-                message = f"Feature build failed: {exc}"
-                self.lbl_status.setText(message)
-                self.feature_build_failed.emit(message)
-                return None
-            self.publish_feature_build(result.name, result.payload, result.history)
-            return result
-
         def publish_feature_build(
             self,
             name: str,
@@ -3828,7 +3916,6 @@ __all__ = [
     "FEATURE_PREVIEW_ROOT_KEY",
     "FEATURE_SELECTION_GROUP_KEY",
     "FeatureBuildResult",
-    "FeatureBuildService",
     "GUI_AVAILABLE",
     "decimate_triangles_for_display",
     "display_unit_spec",
