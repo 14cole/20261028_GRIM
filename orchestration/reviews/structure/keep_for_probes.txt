@@ -1,0 +1,24 @@
+# may be used by the owner's own scripts: methods of a loaded dataset, and what the guides describe
+GRIM_Backend/datasets/grid.py *
+GRIM_Backend/datasets/axes.py GridAxesMixin.round_azimuths
+GRIM_Backend/datasets/axes.py GridAxesMixin.round_elevations
+GRIM_Backend/datasets/axes.py GridAxesMixin.round_frequencies
+GRIM_Backend/datasets/storage.py GridStorageMixin.set_complex
+GRIM_Backend/datasets/parallel_blocks.py configure_dataset_threads
+GRIM_Backend/datasets/parallel_blocks.py dataset_threads
+GRIM_Backend/isar/operators.py *
+GRIM_Backend/isar/recipes.py *
+GRIM_Backend/isar/bpde.py *
+GRIM_Backend/isar/repeats.py *
+tools/GHOST/ghost_backend/execution/thread_control/_threadpoolctl.py *
+# only for the trial: my own probes call these directly, the program does not
+GRIM_Backend/reports/workspace.py PptWorkspace.current_slide_index
+GRIM_Backend/reports/workspace.py PptWorkspace.preview_is_current
+GRIM_Backend/assembly/tree.py AssemblyTree.item_preview_key
+GRIM_Backend/ui/dataset_dialogs.py DatasetAuditDialog
+GRIM_Backend/ui/dataset_actions.py DatasetOpsMixin._audit_selected_datasets
+GRIM_Backend/ui/dataset_actions.py DatasetOpsMixin._support_reference_difference_selected
+GRIM_Backend/datasets/coordinates.py rotate_wedge_jones_to_conic
+GRIM_Backend/isar/masking.py load_image
+GRIM_Backend/isar/masking.py save_image
+GRIM_Backend/isar/mask_storage.py read_mask_archive

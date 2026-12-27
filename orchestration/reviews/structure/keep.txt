@@ -1,0 +1,13 @@
+# may be used by the owner's own scripts: methods of a loaded dataset, and what the guides describe
+GRIM_Backend/datasets/grid.py *
+GRIM_Backend/datasets/axes.py GridAxesMixin.round_azimuths
+GRIM_Backend/datasets/axes.py GridAxesMixin.round_elevations
+GRIM_Backend/datasets/axes.py GridAxesMixin.round_frequencies
+GRIM_Backend/datasets/storage.py GridStorageMixin.set_complex
+GRIM_Backend/datasets/parallel_blocks.py configure_dataset_threads
+GRIM_Backend/datasets/parallel_blocks.py dataset_threads
+GRIM_Backend/isar/operators.py *
+GRIM_Backend/isar/recipes.py *
+GRIM_Backend/isar/bpde.py *
+GRIM_Backend/isar/repeats.py *
+tools/GHOST/ghost_backend/execution/thread_control/_threadpoolctl.py *
