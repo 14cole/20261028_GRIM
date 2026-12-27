@@ -147,7 +147,7 @@ _OUTWARD_ALIGNMENT_EPS = 1.0e-12
 _FACES_INWARD = (
     " If the mesh has holes and its triangles face inward there, turn on Flip mesh normals."
 )
-_INSIDE_THE_BODY = " The mirror image would be inside the body there: uncheck Mirror."
+_IMAGE_INSIDE = " The mirror image would be inside the body there: uncheck Mirror."
 
 PathValue = Union[str, os.PathLike]
 
@@ -1324,26 +1324,18 @@ def _surface_distances_points_and_normals(
     points: 'np.ndarray',
     *,
     normal_hints: 'Optional[np.ndarray]' = None,
-    mirrored: 'bool' = False,
 ) -> 'tuple[np.ndarray, np.ndarray, np.ndarray]':
     """Query surface distance, registration, and normal.
 
     TriangleSurface performs one nearest-facet query. Objects exposing distance and
     normal methods are queried through those methods.
-
-    An open piece of the mesh, such as a fin without thickness, cannot tell which side is
-    out. The side of a feature on it is checked; its mirror image (``mirrored``) may be on
-    the side that no triangle faces.
     """
 
     query = np.atleast_2d(np.asarray(points, dtype=float))
     if isinstance(surface, TriangleSurface):
-        distances, nearest_points, normals, facet_indices = surface.nearest(
+        distances, nearest_points, normals, _facet_indices = surface.nearest(
             query, normal_hints=normal_hints
         )
-        if mirrored:
-            other = np.einsum("ij,ij->i", normals, normal_hints) < 0.0
-            normals[other & surface.in_open_piece[facet_indices]] *= -1.0
     else:
         distances = surface.distance(query)
         normals = surface.normal(query)
@@ -1924,8 +1916,7 @@ def prepare_line_placements(
                 nearest_points,
                 query_normals,
             ) = _surface_distances_points_and_normals(
-                surface, query_points, normal_hints=query_hints,
-                mirrored="_mirror_of" in group[0],
+                surface, query_points, normal_hints=query_hints
             )
             if (
                 surface_distances.shape != (len(query_points),)
@@ -1961,7 +1952,7 @@ def prepare_line_placements(
                 f"({differences[flat_index]:.2f} deg at segment fraction "
                 f"{normal_parameters[flat_index]:.5g}); outward normals must "
                 "have a positive dot product with the body normal."
-                + (_INSIDE_THE_BODY if "_mirror_of" in group[0] else _FACES_INWARD)
+                + _IMAGE_INSIDE * ("_mirror_of" in group[0]) + _FACES_INWARD
             )
         if np.any(differences > normal_tolerance):
             flat_index = int(np.argmax(differences))
@@ -2169,8 +2160,7 @@ def prepare_point_placements(
                 nearest_points,
                 surface_normals,
             ) = _surface_distances_points_and_normals(
-                surface, location[None, :], normal_hints=normal[None, :],
-                mirrored="_mirror_of" in row,
+                surface, location[None, :], normal_hints=normal[None, :]
             )
             if (
                 surface_distances.shape != (1,)
@@ -2198,7 +2188,7 @@ def prepare_point_placements(
                 f"{_row_place(coordinates, row)} supplied normal is not an "
                 f"outward skin normal ({difference:.2f} deg); outward normals "
                 "must have a positive dot product with the body normal."
-                + (_INSIDE_THE_BODY if "_mirror_of" in row else _FACES_INWARD)
+                + _IMAGE_INSIDE * ("_mirror_of" in row) + _FACES_INWARD
             )
         if difference > normal_tolerance:
             raise ValueError(

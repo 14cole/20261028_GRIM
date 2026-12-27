@@ -2538,6 +2538,41 @@ class PanelGuidance(BuildFiles):
                 np.testing.assert_allclose(
                     built(f"two_{kind}.grim") - body - one, wanted, atol=1e-5 * np.abs(one).max())
 
+    def test_the_csv_gives_the_side_of_a_sheet(self):
+        """Also of one that the mesh draws from its other side only, and not of the skin of a body."""
+        fin = np.array([[[0.0, -0.4, 0.2], [0.0, 0.4, 0.2], [0.0, 0.4, 0.9]],
+                        [[0.0, -0.4, 0.2], [0.0, 0.4, 0.9], [0.0, -0.4, 0.9]]])
+        with_a_hole = box()[2:] + [-0.2, 0.0, 0.5]
+        for name, side in (("right", 1), ("left", -1), ("none", None)):
+            given = "" if side is None else f",{side},0,0"
+            columns = "x,y,z" + (",nx,ny,nz" if given else "")
+            (self.dir / f"{name}.csv").write_text(f"{columns}\n0.001,-0.2,0.45{given}\n0.001,0.1,0.55{given}\n")
+            for mesh, wanted in ((fin, side or 1), (fin[:, ::-1], side or -1), (with_a_hole, 1)):
+                skin = Skin(TriangleSurface(mesh))
+                line, = (lay_line(each, skin, scale=1.0, limit=0.01) for each in read_lines(self.dir / f"{name}.csv"))
+                np.testing.assert_allclose(line.outward, np.broadcast_to([wanted, 0, 0], line.outward.shape), atol=1e-12)
+                # Above or below it is told from there as well.
+                np.testing.assert_allclose(line.off, 0.001 * wanted, atol=1e-9)
+                if mesh is with_a_hole:
+                    continue
+                points = lay_points(read_points(self.dir / f"{name}.csv"), skin, scale=1.0, limit=0.01)
+                np.testing.assert_allclose(points.outward, [[wanted, 0, 0]] * 2, atol=1e-12)
+                np.testing.assert_allclose(points.off, 0.001 * wanted, atol=1e-9)
+        # On a curved one the points are a little off its flat triangles.
+        x, y = np.meshgrid(np.linspace(0.0, 2.0, 13), [0.0, 1.0], indexing="ij")
+        corner = np.stack([x, y, 0.1 * np.sin(0.5 * np.pi * x)], axis=-1)
+        a, b, c, d = corner[:-1, 0], corner[1:, 0], corner[1:, 1], corner[:-1, 1]
+        fin = np.concatenate([np.stack([a, b, c], axis=1), np.stack([a, c, d], axis=1)])
+        x = np.linspace(0.21, 1.77, 9)
+        points = np.stack([x, 0.2 + 0.3 * x, 0.1 * np.sin(0.5 * np.pi * x)], axis=1)
+        up = np.stack([-0.05 * np.pi * np.cos(0.5 * np.pi * x), 0.0 * x, 1.0 + 0.0 * x], axis=1)
+        up /= np.linalg.norm(up, axis=1)[:, None]
+        for name, mesh in (("above", fin), ("below", fin[:, ::-1]), ("both", np.concatenate([fin, fin[:, ::-1]]))):
+            for side in (1.0, -1.0):
+                with self.subTest(drawn_from=name, side=side):
+                    outward = Skin(TriangleSurface(mesh)).outward(points, side * up, limit=0.01)
+                    self.assertGreater(np.einsum("ij,ij->i", outward, side * up).min(), np.cos(np.radians(2.0)))
+
     def test_a_response_without_a_frequency_of_the_body_is_told_at_once(self):
         """Not only when building. Entering the frequencies that both have settles it."""
         panel = self.panel

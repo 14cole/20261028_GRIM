@@ -2,7 +2,8 @@
 
 A CSV has one row per point, in the order of the line, with the columns ``x, y, z``. A column
 ``line`` tells several lines apart, and a line that ends at its first point is a closed loop.
-``nx, ny, nz`` give the outward direction where there is no surface to take it from.
+``nx, ny, nz`` give the outward direction where there is no surface to take it from, and the side
+of a sheet, such as a fin without thickness.
 
 Everything here is in meters and CAD axes, except the points as they stand in a CSV.
 """
@@ -192,9 +193,14 @@ class Skin:
         return _NEARBY * float(size)
 
     def nearest(self, points, hints=None):
-        """The nearest places and the outward directions there. ``hints`` decide at a sharp edge."""
+        """The nearest places and the outward directions there.
+
+        ``hints`` decide at a sharp edge, and which side of a sheet counts.
+        """
 
         if self.surface is not None:
+            if hints is not None:       # an older vehicle may have 0, 0, 0
+                hints = np.where(np.any(hints, axis=1, keepdims=True), hints, 1.0)
             _distances, places, outward, _faces = self.surface.nearest(points, normal_hints=hints)
             return places, outward
         return _on_outline(np.asarray(points, float), np.asarray(self.profile, float))
@@ -213,6 +219,8 @@ class Skin:
             return self.nearest(points)[1]
         _distances, places, flat, faces = self.surface.nearest(points, normal_hints=hints)
         outward = flat.copy()
+        # -1 on the side of a sheet that its triangles do not face.
+        side = np.sign(np.einsum("ij,ij->i", self.surface.face_normals[faces], flat))
         # As wide as the triangle is at its narrowest: one flat piece of a tube, however long it is.
         sides = np.roll(self.surface.triangles[faces], -1, axis=1) - self.surface.triangles[faces]
         radius = np.linalg.norm(np.cross(sides[:, 0], sides[:, 1]), axis=1) / np.linalg.norm(sides, axis=2).max(axis=1)
@@ -227,7 +235,7 @@ class Skin:
             size, up = share * radius[left], flat[left]
             around = places[left, None] + size[:, None, None] * rays[left]
             _distances, feet, facing, _faces = self.surface.nearest(around.reshape(-1, 3))
-            feet, facing = feet.reshape(around.shape), facing.reshape(around.shape)
+            feet, facing = feet.reshape(around.shape), facing.reshape(around.shape) * side[left, None, None]
             alike = np.einsum("ijk,ik->ij", facing, up)
             bend = np.arccos(np.clip(alike.min(axis=1), -1.0, 1.0))
             smooth = bend < math.radians(_ROUND)
@@ -283,17 +291,26 @@ class LaidLine:
     places: np.ndarray | None       # and where that is
 
 
-def measure(points, skin):
-    """How far a path is off the surface: at its points, and where each segment is farthest off."""
+def measure(points, skin, sides=None):
+    """How far a path is off the surface: at its points, and where each segment is farthest off.
+
+    ``sides`` are the outward directions at the ends of each segment, which tell above from below on a sheet.
+    """
 
     points = np.asarray(points, float)
-    return _measure_segments(np.stack((points[:-1], points[1:]), axis=1), skin)
+    return _measure_segments(np.stack((points[:-1], points[1:]), axis=1), skin, sides)
 
 
-def _measure_segments(segments, skin):
+def _measure_segments(segments, skin, sides=None):
     share = np.linspace(0.0, 1.0, _PIECES + 1)[:, None]
     samples = segments[:, :1] * (1.0 - share) + segments[:, 1:] * share
-    places, outward = (each.reshape(samples.shape) for each in skin.nearest(samples.reshape(-1, 3)))
+    hints = None
+    if sides is not None:
+        middle = sides.sum(axis=1)
+        around = np.linalg.norm(middle, axis=1) < 1e-6      # its ends face opposite ways
+        middle[around] = sides[around, 0]
+        hints = np.repeat(middle, _PIECES + 1, axis=0)
+    places, outward = (each.reshape(samples.shape) for each in skin.nearest(samples.reshape(-1, 3), hints))
     away = samples - places
     off = np.copysign(np.linalg.norm(away, axis=-1), np.einsum("ijk,ijk->ij", away, outward))
     worst = np.argmax(np.abs(off), axis=1)
@@ -372,7 +389,7 @@ def lay_line(line, skin, *, scale, limit, onto_surface=False) -> LaidLine:
     ends = np.stack((points[:-1] + _JUST_INSIDE * steps, points[1:] - _JUST_INSIDE * steps), axis=1)
     outward = skin.outward(ends.reshape(-1, 3), hints, limit=limit).reshape(ends.shape)
     outward = _across(outward, (steps / np.linalg.norm(steps, axis=1)[:, None])[:, None])
-    return LaidLine(line.name, points, outward, own, *measure(points, skin))
+    return LaidLine(line.name, points, outward, own, *measure(points, skin, outward))
 
 
 def line_rows(laid, dataset_id, line_id, *, scale):
@@ -509,7 +526,7 @@ def placed_offsets(geometry, skin) -> dict[tuple[str, str], Offsets]:
     for name, points in geometry.point_locations_cad_m.items():
         points = np.asarray(points, float).reshape(-1, 3)
         if len(points):
-            places, outward = skin.nearest(points)
+            places, outward = skin.nearest(points, geometry.point_normals_cad.get(name))
             away = points - places
             found["point", name] = Offsets(
                 tuple(geometry.point_placement_ids.get(name, ())) or tuple(map(str, range(1, len(points) + 1))),
@@ -518,7 +535,8 @@ def placed_offsets(geometry, skin) -> dict[tuple[str, str], Offsets]:
         if paths:
             # All in one go: a query for each of many short lines would be slow.
             segments = [np.stack((path[:-1], path[1:]), axis=1) for path in (np.asarray(each, float) for each in paths.values())]
-            _off, farthest, places = _measure_segments(np.concatenate(segments), skin)
+            sides = [geometry.line_endpoint_normals_cad[name][each] for each in paths]
+            _off, farthest, places = _measure_segments(np.concatenate(segments), skin, np.concatenate(sides))
             last = np.cumsum([len(each) for each in segments])
             worst = [first + int(np.argmax(np.abs(farthest[first:end])))
                      for first, end in zip(np.append(0, last), last)]

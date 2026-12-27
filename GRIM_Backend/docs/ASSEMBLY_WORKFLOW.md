@@ -236,7 +236,7 @@ x,y,z,angle
   and two across it.
 - The outward direction comes from the surface: on round skin that of the round shape, not that of
   the flat triangle. Columns `nx, ny, nz` give it where the body has no mesh, and decide at a thin
-  edge.
+  edge and on which side of a fin without thickness the part is.
 - On a vertical wall an angle seen from above does not tell up from down, and where the
   surface faces straight along y there is no way toward +y. GRIM says so. Give the direction of +X
   there with the columns `roll_x, roll_y, roll_z`.
@@ -292,7 +292,7 @@ seam,0,10,-4
   first one again, no matter how round the body is.
 - The outward direction comes from the surface: on round skin that of the round shape, not that of
   the flat triangle. Columns `nx, ny, nz` give it where the body has no mesh, and decide at a thin
-  edge.
+  edge and on which side of a fin without thickness the line is.
 - Other columns are left out. A file with three numbers per row needs no names.
 - A line that is on the vehicle already with the same response is not added again, as it would
   count twice.

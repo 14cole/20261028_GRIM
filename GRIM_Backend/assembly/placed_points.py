@@ -4,7 +4,8 @@ A CSV has one row per copy, with the columns ``x, y, z``. ``angle`` turns a copy
 in which the +X of the solved model points on the vehicle, in degrees as seen from above,
 counted like the azimuth from +x toward +y. Where nothing is given it points toward +y.
 On a wall that angle says too little; ``roll_x, roll_y, roll_z`` give the direction there.
-``nx, ny, nz`` give the outward direction where the surface of the body does not.
+``nx, ny, nz`` give the outward direction where the surface of the body does not, and the side of
+a sheet, such as a fin without thickness.
 
 Everything here is in meters and CAD axes, except the points as they stand in a CSV.
 """

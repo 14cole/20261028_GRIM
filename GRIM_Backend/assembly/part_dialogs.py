@@ -184,7 +184,7 @@ class LineDialog(_PartDialog):
     def _add_rows(self, form):
         self.csv.setToolTip(f"Columns {LINE_COLUMNS}, with one row per point in the order of the line. The line column "
                             "is for several lines. Columns nx, ny, nz give the outward direction where the body "
-                            "has no surface.")
+                            "has no surface, and the side of a fin without thickness.")
         self.pickers["response"].setToolTip(
             "From GHOST's 2-D page: the skin with the gap less the same without it. Not subtracted yet? "
             "Choose the one with the gap.")

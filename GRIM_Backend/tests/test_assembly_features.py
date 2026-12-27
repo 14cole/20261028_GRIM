@@ -1447,8 +1447,16 @@ class MirrorImages(BuildFiles):
                     np.testing.assert_allclose(fields[name] - alone, wanted, atol=1e-6 * np.abs(wanted).max())
                     self.assertGreater(np.abs(wanted - alone).max(), 0.1 * np.abs(wanted).max())
             np.testing.assert_allclose(*fields.values(), atol=1e-6 * np.abs(wanted).max())
-            # The side of the feature itself is checked, and so is the image on a solid body.
-            write_stl(self.dir / "box.stl", np.concatenate([self.mesh, fin]))
+            # Its other side counts too where the CSV gives it, however it is drawn.
+            behind = []
+            for fin_mesh in meshes.values():
+                write_stl(self.dir / "box.stl", np.concatenate([self.mesh, fin_mesh]))
+                behind.append(built(kind, place("a", -1))[0])
+            np.testing.assert_allclose(*behind, atol=1e-6 * np.abs(wanted).max())
+            self.assertGreater(np.abs(behind[0] - alone).max(), 0.1 * np.abs(wanted).max())
+            # The inside of a body does not, also if its mesh has a hole or if it is an image.
+            write_stl(self.dir / "box.stl", box((1.0, 1.0, 1.0))[2:] + [-0.5, 0.0, 0.5])
+            built(kind, one)
             with self.assertRaisesRegex(ValueError, "is not an outward skin normal"):
                 built(kind, place("a", -1))
             write_stl(self.dir / "box.stl", box((1.0, 1.0, 1.0)) + [-0.5, 0.0, 0.5])
