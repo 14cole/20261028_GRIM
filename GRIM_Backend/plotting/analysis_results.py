@@ -90,8 +90,8 @@ def phase_analysis(cut, view, options: AnalysisOptions, *, reference=None):
                                 maximum_gap=options.maximum_gap, region=options.region)
         values = np.rad2deg(report["phase_difference_rad"])
         result.axes = [dict(xlabel=f"{cut.axis} ({cut.x_unit})", ylabel="Wrapped phase difference (deg)",
-                            title=f"{cut.label}\nminus {reference.label}", grid=True)]
-        result.trace(0, report["x"], values, "A − B")
+                            title=f"{cut.label}\nminus {reference.label}", legend=2, grid=True)]
+        result.trace(0, report["x"], values, "A − B", cut_color=0)
         rows.extend((("Common / usable samples", f"{report['common_count']} / {report['valid_count']}", "physical coordinates; no interpolation"),
                      ("Circular mean phase difference", number(report["circular_mean_deg"]), "deg"),
                      ("RMS wrapped phase difference", number(report["rms_wrapped_deg"]), "deg")))

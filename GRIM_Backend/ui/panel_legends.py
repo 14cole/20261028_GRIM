@@ -15,8 +15,8 @@ _HOLD_LOOKS = ((30, "small", .2, 1), (30, 6.5, .2, 1), (20, 6.5, .2, 1), (20, 6.
 
 
 def _cut(curve):
-    """The label of the cut that a curve shows, and what it shows of it."""
-    return getattr(curve, "_grim_cut", (curve.get_label().strip(), None))
+    """The label of the cut that a curve shows, what it shows of it, and the name of the dataset subtracted from it."""
+    return getattr(curve, "_grim_cut", (curve.get_label().strip(), None, None))
 
 
 def _sources(axes):
@@ -87,13 +87,17 @@ class PanelLegendsLayout(ConstrainedLayoutEngine):
             curves, sources = axes.get_legend_handles_labels()[0], _sources(axes)
             # The title of the plot names a single one, and where it was measured.
             shared, names = shared_and_own(sources, characters) if len(sources) > 1 else ([], None)
-            shared = [text for text in shared if "…" in text]
+            subtracted = tuple(dict.fromkeys(filter(None, (_cut(curve)[2] for curve in curves))))
+            also_shared, minus = shared_and_own(subtracted, characters) if len(subtracted) > 1 else ([], None)
+            shared = [text for text in dict.fromkeys((*shared, *also_shared)) if "…" in text]
             texts = []
             for curve in curves:
-                source, label = _cut(curve)
+                source, label, other = _cut(curve)
                 if getattr(axes, "_grim_legend_from", 1) > 1:     # One curve for each cut. The axis says what it shows.
                     label = None
                 text = " · ".join(filter(None, (names and names[sources.index(source)], label))) or source
+                if minus:     # The title names a single one.
+                    text += f" minus {minus[subtracted.index(other)]}"
                 curve._grim_legend_text = "\n".join(textwrap.wrap(text, characters if names is None else LEGEND_LINE + 5))
                 texts.append(curve._grim_legend_text)
             options = axes._grim_legend_options = dict(fontsize=size, labelspacing=spacing, ncols=columns)

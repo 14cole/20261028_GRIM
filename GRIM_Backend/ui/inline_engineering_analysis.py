@@ -627,7 +627,7 @@ class InlineEngineeringAnalysis(EngineeringAnalysisPresenter, QWidget):
                 return cached_cut(item, cache)
             cut = read(request)
             other = read(reference) if reference is not None else None
-            result = {'cut': cut}
+            result = {'cut': cut, 'reference': other}
             if key == 'phase' and str(view).startswith('iq'):
                 repeats, notes, skipped = [cut], [], []
                 for name, item in repeat_requests:
@@ -708,7 +708,7 @@ class InlineEngineeringAnalysis(EngineeringAnalysisPresenter, QWidget):
                 self.figure._grim_engineering_layout = True
             self._invalidate_recipe()
             self._display_serial = 0
-            self._display_cut = cut
+            self._display_cut, self._display_reference = cut, prepared.get('reference')
             original = self._panels[key]
             if held:
                 self._panels[key] = (_HeldFigure(self.figure), *original[1:])
@@ -817,8 +817,10 @@ class InlineEngineeringAnalysis(EngineeringAnalysisPresenter, QWidget):
         if callable(bounded):
             lines = bounded(axes, x, y, label=displayed_label, dataset=dataset, trace_key=trace_key,
                             native_values=(native_x, native_y), **kwargs)
+            reference = getattr(self, "_display_reference", None)
+            subtracted = None if reference is None else reference.label.rsplit(" | ", 2)[0]
             for line in lines or ():
-                line._grim_cut, line._grim_cut_key = (self._cut_of_curve(), label), self._cut_key()
+                line._grim_cut, line._grim_cut_key = (self._cut_of_curve(), label, subtracted), self._cut_key()
             return lines[0] if lines else None
         xx, yy, reduced = decimate_line(x, y, max_points=20_000)
         if "marker" not in kwargs:

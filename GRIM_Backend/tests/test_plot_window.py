@@ -1357,7 +1357,8 @@ class PanelLegends(WindowTestCase):
                 self.assertFalse(legend.overlaps(other))
             self.assertGreaterEqual(min(legend.x0, legend.y0), -1.0)
             self.assertLessEqual(legend.x1, figure.bbox.x1 + 1.0)
-        self.assertFalse(labels[0].overlaps(labels[1]))
+        for upper, lower in zip(labels, labels[1:]):
+            self.assertFalse(upper.overlaps(lower))
         return legends
 
     def test_they_stand_beside_the_panels(self):
@@ -1495,6 +1496,50 @@ class PanelLegends(WindowTestCase):
             window.resize(1280, height)
             self.settle()
             self.assertEqual(len(names()), 10)
+
+    def test_with_hold_a_phase_residual_names_the_datasets(self):
+        window = self.window
+        grid = window.table.item(0, 0).data(Qt.UserRole)
+        for run in (1, 2, 3):
+            self.add(RcsGrid(np.arange(9.0), [0.0], grid.frequencies, ["HH"], units=grid.units,
+                             rcs=np.tile(grid.rcs[:1, :, :, :1] ** run, (9, 1, 1, 1))), f"plate {run}")
+        self.select(2, 3, 4)
+        self.show_view("phase_analysis", "Phase residual A − B")
+        first, second = window.inline_analysis.dataset_combo, window.inline_analysis.reference_combo
+
+        def show(a, b):
+            for combo, run in ((first, a), (second, b)):
+                combo.setCurrentIndex(combo.findText(f"plate {run}"))
+                self.settle()
+
+        def names():
+            window.plot_canvas.draw()
+            self.assert_apart()
+            axes, = window.plot_figure.axes
+            self.assertEqual(len({line.get_color() for line in axes.lines}), len(axes.lines))
+            legend = axes.get_legend()
+            return [text.get_text() for text in legend.get_texts()] if legend is not None and legend.get_visible() else None
+        show(1, 2)
+        self.assertIsNone(names())     # The title names a single one.
+        window.btn_hold.setChecked(True)
+        show(3, 2)
+        self.assertEqual(names(), ["plate 1", "plate 3"])     # The title names what is subtracted from both.
+        window.chk_plot_legend.setChecked(False)
+        self.assertIsNone(names())
+        window.chk_plot_legend.setChecked(True)
+        show(3, 1)
+        self.assertEqual(names(), ["plate 1 minus plate 2", "plate 3 minus plate 1"])
+        window._remove_plot_dataset(window.plot_ax.lines[0]._grim_dataset_key)
+        self.assertIsNone(names())
+        # Nine looks have different colors, also after one is drawn again.
+        window._clear_plot()
+        self.select(2, 3)
+        for azimuth in (*range(9), 4, 7):
+            window.list_az.clearSelection()
+            window.list_az.item(azimuth).setSelected(True)
+            self.settle()
+            self.show_view("phase_analysis", "Phase residual A − B")
+        self.assertEqual(sorted(names()), [f"azimuth={azimuth} deg" for azimuth in range(9)])
 
     def test_y_labels_stay_apart(self):
         for size in ((1500, 900), (1280, 720)):
