@@ -1119,7 +1119,7 @@ class PanelGuidance(BuildFiles):
         """A preview begins or ends while a question is open. The files that follow wait, and none is lost."""
         panel = self.panel
         self.seam_csv()
-        self.points_csv("rib.csv", [[0.05, -0.2, 0.1], [0.05, 0.3, 0.1]])
+        self.points_csv("rib.csv", [[-0.05, -0.2, 0.1], [-0.05, 0.3, 0.1]])
         write_point_response(self.dir / "button.grim", handed_point_response(5.0, 5.0, 0.01, 3.0))
         self.body("body.grim", np.arange(0.0, 360.0, 30.0))
         idle = lambda: not (panel.job_is_running() or panel._geometry_preview_timer.isActive())
@@ -2451,6 +2451,44 @@ class PanelGuidance(BuildFiles):
         panel.add_copies(str(self.dir / "other.grim"), first)       # another response there, such as a layer on it
         panel.add_copies(latch, str(self.latches("rest.csv", ("0.1,0.2,0.1",), "x,y,z")), name="Rest")
         self.assertEqual([part[0] for part in self.parts().values()][1:], ["2 points", "2 points", "1 point"])
+
+    def test_the_same_line_is_not_added_twice(self):
+        """A response counts once along each line, whichever way it runs and however it is divided."""
+        panel = self.panel
+        self.body_and_mesh()
+        self.units(panel.coordinate_units)
+        shutil.copy(self.dir / "seam.grim", self.dir / "other.grim")
+        add = lambda path, response="seam.grim", name="", **more: panel.add_line({
+            "points_csv": str(path), "response": str(self.dir / response), "without_gap": "", "name": name or path.stem,
+            "mirror": False, "flip_drawing": False, "onto_surface": False, **more})
+        long = [[0.05, -0.2, 0.1], [0.05, 0.2, 0.1]]
+        first = self.points_csv("rim.csv", ("left", [[-0.05, -0.2, 0.1], [-0.05, 0.2, 0.1]]), ("right", long))
+        door = self.points_csv("door.csv", [[x, y, -0.1] for x, y in ((0, 0), (0.1, 0), (0.1, 0.1), (0, 0.1), (0, 0))])
+        add(first)
+        add(door)
+        turned = [[x, y, -0.1] for x, y in ((0.1, 0.1), (0.1, 0), (0, 0), (0, 0.1), (0.1, 0.1))]
+        for name, lines, found in (
+                ("again.csv", [("left", long)], ("The line", "rim")), ("back.csv", [long[::-1]], ("The line", "rim")),
+                ("divided.csv", [[long[0], [0.05, 0.07, 0.1], long[1]]], ("The line", "rim")),
+                ("part.csv", [[long[0], [0.05, 0.1, 0.1]]], ("The line", "rim")),
+                ("longer.csv", [[long[0], [0.05, 0.3, 0.1]]], ("The line", "rim")),
+                ("two.csv", [("new", [[0, -0.2, 0.1], [0, 0.2, 0.1]]), ("old one", long)], ("Line old one", "rim")),
+                ("loop.csv", [turned], ("The line", "door"))):
+            with self.subTest(name), self.assertRaisesRegex(
+                    ValueError, f"^{found[0]} of {name} is on the vehicle already, with the same response, as {found[1]}\\.$"):
+                add(self.points_csv(name, *lines), flip_drawing=True)
+        self.assertEqual({key[1]: part[0] for key, part in self.parts().items()}, {"": "1", "rim": "2 lines", "door": "1 line"})
+        # The window says so and stays open.
+        with self.part_dialogs(dict(csv="rim.csv", response="seam.grim")) as said:
+            panel.add_part_actions["line"].trigger()
+        self.assertEqual(said[1], "Line left of rim.csv is on the vehicle already, with the same response, as rim.")
+        # Another response there, a line that crosses or meets one, or runs beside it, or along a part of its length.
+        add(first, "other.grim", "layer")
+        for name, *points in (("cross", [0, 0.05, 0.1], [0.1, 0.05, 0.1]), ("on", [0.05, 0.2, 0.1], [0.05, 0.3, 0.1]),
+                              ("beside", [0.051, -0.2, 0.1], [0.051, 0.2, 0.1]), ("past", [-0.05, 0, 0.1], [-0.05, 0.3, 0.1])):
+            add(self.points_csv(f"{name}.csv", points))
+        self.assertEqual(len(self.parts()), 8)
+        self.assertEqual(self.next_step, "Ready to build.")
 
     def test_a_response_without_a_frequency_of_the_body_is_told_at_once(self):
         """Not only when building. Entering the frequencies that both have settles it."""

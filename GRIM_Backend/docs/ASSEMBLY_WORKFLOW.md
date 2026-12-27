@@ -294,6 +294,8 @@ seam,0,10,-4
   the flat triangle. Columns `nx, ny, nz` give it where the body has no mesh, and decide at a thin
   edge.
 - Other columns are left out. A file with three numbers per row needs no names.
+- A line that is on the vehicle already with the same response is not added again, as it would
+  count twice.
 
 Export the points from CAD, or save them from a spreadsheet as CSV. If the file is changed later,
 the part says so and **Read it again** takes the new points. A saved vehicle keeps the points

@@ -586,7 +586,7 @@ class VehicleBuilderMixin:
         if problem:
             raise ValueError(as_sentence(problem))
         rows = self._rows_of("point", found, name)
-        self._refuse_twice(response, rows)
+        self._refuse_copies_twice(response, rows)
         dataset_id = self.add_vehicle_feature({
             "kind": "point", "name": name, "response": response, "units": self.model.values.coordinate_units,
             "rows": rows})
@@ -598,17 +598,43 @@ class VehicleBuilderMixin:
                        f"{Path(path).name}." + ("" if found.well else " " + found.text))
         return dataset_id
 
-    def _refuse_twice(self, response, rows):
+    def _rows_with(self, kind, response):
+        """The placements of all parts that have this response."""
+
+        values = self.model.values
+        same = {name for name, other in getattr(values, f"{kind}_datasets").items() if _same_file(
+            *(str(_resolved_user_path(path, base_dir=values.base_dir)) for path in (response, other)))}
+        return [row for row in _read_rows(values, kind) if row[1] in same] if same else []
+
+    def _refuse_copies_twice(self, response, rows):
         """A response counts once at each point, whichever part it belongs to."""
 
         place = lambda row: tuple(map(float, row[2:5]))
-        values, places = self.model.values, {place(row) for row in rows}
-        same = {name for name, other in values.point_datasets.items() if _same_file(
-            *(str(_resolved_user_path(path, base_dir=values.base_dir)) for path in (response, other)))}
-        for row in _read_rows(values, "point") if same else ():
-            if row[1] in same and place(row) in places:
+        places = {place(row) for row in rows}
+        for row in self._rows_with("point", response):
+            if place(row) in places:
                 raise ValueError(f"{Path(response).name} is at {', '.join(f'{each:g}' for each in place(row))} already, "
                                  f"as {part_label(row[1])}.")
+
+    def _refuse_line_twice(self, response, rows, path):
+        """A response counts once along each line too."""
+
+        import numpy as np
+
+        from .calculation.mirrored_placements import line_there_already
+
+        def lines(rows):
+            found = {}
+            for row in rows:
+                found.setdefault((row[1], row[0]), []).append([row[3:6], row[6:9]])
+            return list(found), [np.array(segments, float) for segments in found.values()]
+
+        (new, paths), (old, others) = lines(rows), lines(self._rows_with("line", response))
+        found = line_there_already(paths, others)
+        if found:
+            line = f"Line {part_label(new[found[0]][1])}" if len(new) > 1 else "The line"
+            raise ValueError(f"{line} of {Path(path).name} is on the vehicle already, with the same response, "
+                             f"as {part_label(old[found[1]][0])}.")
 
     def place_piece(self, name, path):
         """Put a copy of a 3-D part that stayed where it was solved at each point of a CSV instead."""
@@ -651,10 +677,10 @@ class VehicleBuilderMixin:
         if not name:
             raise ValueError("Give the part a name.")
         made = subtract_gap(response, without_gap) if without_gap else response
-        units = self.model.values.coordinate_units
+        units, rows = self.model.values.coordinate_units, self._rows_of("line", found, name)
+        self._refuse_line_twice(made, rows, path)
         dataset_id = self.add_vehicle_feature({
-            "kind": "line", "name": name, "response": made, "units": units,
-            "rows": self._rows_of("line", found, name)})
+            "kind": "line", "name": name, "response": made, "units": units, "rows": rows})
         self._remember_source("line", dataset_id, path, entries["onto_surface"])
         chosen = {key: entries[key] for key in ("mirror", "flip_drawing") if entries[key]}
         if chosen:

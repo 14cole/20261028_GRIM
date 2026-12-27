@@ -104,14 +104,39 @@ def _near(points, segments, distance):
     return found
 
 
+def _spots(path):
+    """Points that stand for a line: the middles of eight stretches of each segment, and its two ends."""
+    fractions = (np.arange(8) + 0.5) / 8.0
+    along = (path[:, 1] - path[:, 0])[:, None]
+    return np.concatenate([
+        (path[:, 0, None] + along * fractions[:, None]).reshape(-1, 3), [path[0, 0], path[-1, 1]]])
+
+
+def line_there_already(paths, others):
+    """The first (line, other line) of which one runs along the other for its whole length, or None.
+
+    Each line is its segments (n, 2, 3). Both lists are in the same units, and tell by their index.
+    """
+    if not paths or not others:
+        return None
+    same = SAME_PLACE * max(np.abs(path).max() for path in (*paths, *others))
+    low, high = (np.array([side(path, axis=(0, 1)) for path in others]) for side in (np.min, np.max))
+    for index, path in enumerate(paths):
+        bottom, top = path.min(axis=(0, 1)), path.max(axis=(0, 1))
+        within = np.all((bottom >= low - same) & (top <= high + same), axis=1)
+        around = np.all((low >= bottom - same) & (high <= top + same), axis=1)
+        for other in np.flatnonzero(within | around):
+            if (within[other] and _near(_spots(path), others[other], same).all()
+                    or around[other] and _near(_spots(others[other]), path, same).all()):
+                return index, int(other)
+    return None
+
+
 def _line_images(rows, same, axis):
     """(lines whose mirror image is missing in the file, those that it holds in part)"""
     lines = _lines(rows)
     if not lines:
         return set(), ()
-    # The middles of eight stretches of each segment stand for its length. The ends count too, as
-    # a line can reach further on one side.
-    fractions = (np.arange(8) + 0.5) / 8.0
     boxes = {key: (path.min(axis=(0, 1)), path.max(axis=(0, 1))) for key, (_d, path) in lines.items()}
     keys = list(lines)
     low, high = (np.array([boxes[key][side] for key in keys]) for side in (0, 1))
@@ -125,10 +150,9 @@ def _line_images(rows, same, axis):
         bottom, top = image.min(axis=(0, 1)) - reach, image.max(axis=(0, 1)) + reach
         beside = [keys[index] for index in np.flatnonzero(
             (datasets == dataset) & np.all((low <= top) & (high >= bottom), axis=1))]
-        ends = np.array([image[0, 0], image[-1, 1]])
-        points = np.concatenate([
-            (image[:, 0, None] + (image[:, 1] - image[:, 0])[:, None] * fractions[:, None]).reshape(-1, 3), ends])
-        weights = np.r_[np.repeat(np.linalg.norm(image[:, 1] - image[:, 0], axis=1), len(fractions)), 0.0, 0.0]
+        # The ends count too, as a line can reach further on one side.
+        points, ends = _spots(image), np.array([image[0, 0], image[-1, 1]])
+        weights = np.r_[np.repeat(np.linalg.norm(image[:, 1] - image[:, 0], axis=1), 8), 0.0, 0.0]
         there = np.zeros(len(points), bool)
         if beside:
             there = _near(points, np.concatenate([lines[other][1] for other in beside]), same)
