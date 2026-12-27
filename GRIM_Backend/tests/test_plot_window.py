@@ -1978,6 +1978,70 @@ class PhaseAnalysisOptions(WindowTestCase):
         self.update()
         unavailable("Select a dataset")
 
+    def test_limits_of_an_older_plot_do_not_come_back(self):
+        """Without Auto Scale, an analysis that is unavailable for a moment keeps the limits, but only once."""
+        analysis, window = self.analysis, self.window
+        window.btn_auto_scale.setChecked(False)
+
+        def limits(*wanted):
+            if wanted:
+                window.plot_figure.axes[0].set_xlim(*wanted)
+            return window.plot_figure.axes[0].get_xlim()
+        self.view(analysis.phase_view, "Phase residual A − B")
+        limits(10.5, 11.0)
+        self.dataset(analysis.reference_combo, "coarse")
+        self.assertIn("Analysis unavailable", analysis.summary.text())
+        self.dataset(analysis.reference_combo, "signed")
+        np.testing.assert_allclose(limits(), (10.5, 11.0))
+        limits(8.5, 9.5)
+        # The plot is cleared in another way.
+        self.set_auto_plot(True)
+        self.select()
+        self.assertFalse([line for line in window.plot_figure.axes[0].lines if len(line.get_xdata())])
+        self.select(0, 1, 2)
+        self.choose(azimuth=34, elevation=1, channel="VV")
+        window.list_freq.selectAll()
+        self.click("phase_analysis")
+        self.dataset(analysis.reference_combo, "signed")
+        self.assertNotIn("unavailable", analysis.summary.text())
+        low, high = limits()
+        self.assertLessEqual(low, 8.0)
+        self.assertGreaterEqual(high, 12.0)
+
+    def test_a_sweep_stops_at_a_step_without_a_result(self):
+        """Also if the name of a dataset has the word that the slider looks for in the status bar."""
+        window, analysis, bar = self.window, self.analysis, self.window.plot_slider
+        self.add(RcsGrid([0.0, 10.0, 30.0], [5.0], np.linspace(8.0, 12.0, 11), ["VV"],
+                         rcs=np.ones((3, 1, 11, 1), dtype=complex),
+                         units={"azimuth": "deg", "elevation": "deg", "frequency": "GHz"}), "other_updated")
+        self.select(0, 3)
+        self.choose(azimuth=0, elevation=1, channel="VV")
+        self.update()
+        self.click("slider")
+        bar.combo_axis.setCurrentIndex(bar.combo_axis.findData("azimuth"))
+        self.settle()
+        reason = "Analysis unavailable: other_updated has no matching azimuth=20 deg cut."
+        for view in ("Phase residual A − B", "I/Q overlay A / B"):
+            with self.subTest(view):
+                self.view(analysis.phase_view, view)
+                self.assertNotIn("unavailable", analysis.summary.text())
+                window._on_plot_slider_moved(0)
+                bar.btn_play.setChecked(True)
+                self.assertTrue(self.wait(lambda: not bar.btn_play.isChecked()))
+                self.settle()
+                self.assertEqual(bar.value_label.text(), "20 deg")
+                self.assertEqual(window.status.currentMessage(), reason)
+                window._on_plot_slider_moved(0)
+                self.settle()
+                folder = self.folder / f"sweep {view[:3].strip().replace('/', ' ')}"
+                exporter = SweepExporter(window, folder, kind="images", seconds=0.1)
+                exporter.start()
+                self.assertTrue(self.wait(lambda: exporter.finished))
+                self.settle()
+                manifest = json.loads((folder / "manifest.json").read_text(encoding="utf-8"))
+                self.assertEqual((manifest["status"], manifest["detail"]), ("failed", f"Frame 3: {reason}"))
+                self.assertEqual([frame["label"] for frame in manifest["frames"]], ["0 deg", "10 deg"])
+
     def test_update_keeps_the_datasets(self):
         analysis, window = self.analysis, self.window
 
