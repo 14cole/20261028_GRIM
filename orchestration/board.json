@@ -1764,6 +1764,18 @@
       "base": "8ff791bba72b594a701196bd3b83f9f7d2573b1f",
       "merge": "34129871faf98b89b31e30d9ec12633671d5ec0a",
       "merged_on": "2026-12-27"
+    },
+    {
+      "id": "UPD-123",
+      "area": "Assembly",
+      "session": "Assembly tab, session_01YC27BxKCvi7dcKHknP4FtY",
+      "title": "Assembly: one 3-D part option in place of three",
+      "branch": "claude/youthful-gates-63eksi",
+      "sha": "5842e032759f2928c7f6cbae2165113f547a4d36",
+      "state": "Changes requested",
+      "next": "Three corrections by the Assembly session, then the final run on Linux and Windows",
+      "comment": 8112339926,
+      "base": "34129871faf98b89b31e30d9ec12633671d5ec0a"
     }
   ],
   "waiting": [],
@@ -1964,7 +1976,8 @@
     8109648626,
     8109716317,
     8110181038,
-    8110601061
+    8110601061,
+    8112339926
   ],
   "owner_decisions": [
     "UPD-002: FREDDY refuses oblique TE through a magnetic directional layer and explains why (2026-12-23).",

@@ -675,6 +675,34 @@ def add_line(name, line, corners, response=None):
     settle()
 
 
+def copy_rows(places, kind=None):
+    """Rows with a name, position in inches, outward normal and roll reference, of all places or of those of one response."""
+    return [','.join([key, *(repr(float(v)) for v in (*np.divide(at, INCH), *normal, *roll))])
+            for key, (what, at, normal, roll) in places.items() if kind in (None, what)]
+
+
+def add_copies(name, response, rows, columns='name,x,y,z,nx,ny,nz,roll_x,roll_y,roll_z'):
+    """Since UPD-123 points are the copies of one 3-D part: its response and a CSV of the places."""
+    (p.work / f'{name}_copies.csv').write_text('\n'.join([columns, *rows]) + '\n')
+
+    def answer(dialog):
+        dialog.pickers['response'].set_path(str(p.work / response))
+        dialog.pickers['response'].editing_finished.emit()
+        dialog.csv.set_path(str(p.work / f'{name}_copies.csv'))
+        dialog.csv.editing_finished.emit()
+        dialog.name_edit.setText(name)
+        said.append(dialog.check.text())
+        dialog.accept()
+        said.append(dialog.problem.text())
+        return dialog.result()
+
+    said = []
+    p.on_dialog['SolidDialog'] = answer
+    panel.add_part_actions['piece'].trigger()
+    settle()
+    return ' '.join(filter(None, said))
+
+
 def set_response(kind, name, file):
     """Press Browse in the table row of one response."""
     table = (panel.point_mapping if kind == 'point' else panel.line_mapping).table
@@ -740,19 +768,25 @@ with p.step('open the tab'):
     p.pump()
     space, panel, failures = window.assembly_workspace, window.feature_assembly_panel, []
     panel.build_failed.connect(lambda message: failures.append(message))
-    LINES_FROM_POINTS = hasattr(panel, 'use_line_points') and not hasattr(panel, 'line_csv_picker')      # since UPD-119
+    COPIES_FROM_POINTS = hasattr(panel, 'add_copies')       # since UPD-123
+    LINES_FROM_POINTS = COPIES_FROM_POINTS or hasattr(panel, 'use_line_points') and not hasattr(panel, 'line_csv_picker')      # since UPD-119
 
 with p.step('a vehicle built in the tab'):
     start_vehicle()
     p.check('choosing a mesh turns shadowing on', panel.shadow.isChecked())
-    add_from_csv('point', 'points.csv')
+    if COPIES_FROM_POINTS:
+        for name in ('ball', 'wire'):
+            p.text(f'tab, window for the copies of {name}', add_copies(name, f'{name}.grim', copy_rows(PLACES, name)))
+    else:
+        add_from_csv('point', 'points.csv')
     if LINES_FROM_POINTS:
         add_line('seam', 'joint', JOINT)
     else:
         add_from_csv('line', 'lines.csv')
         set_response('line', 'seam', 'seam.grim')
-    for name in ('ball', 'wire'):
-        set_response('point', name, f'{name}.grim')
+    if not COPIES_FROM_POINTS:
+        for name in ('ball', 'wire'):
+            set_response('point', name, f'{name}.grim')
     browse(panel.output_picker, 'vehicle.grim')
     panel.preview_button.click()
     settle()
@@ -844,7 +878,8 @@ with p.step('save the recipe and open it again'):
     settle()
     panel.clear_all()
     settle()
-    p.check('clearing the vehicle empties the tab', not panel.base_picker.path() and not panel.point_csv_picker.path())
+    p.check('clearing the vehicle empties the tab', not panel.base_picker.path() and not (
+        panel.model.values.point_locations_csv if COPIES_FROM_POINTS else panel.point_csv_picker.path()))
     open_recipe('variant.assembly.json')
     near('tab: a reopened recipe builds the same field', build('reopened.grim'), variant, 1e-12)
 
@@ -901,7 +936,11 @@ with p.step('parts added by hand'):
         dialog.close_loop.setChecked(True)
 
     start_vehicle()
-    add_by_hand('point', rivets)
+    if COPIES_FROM_POINTS:
+        add_copies('rivets', 'ball.grim', [','.join(map(repr, np.divide(np.add((-.1, -.4, .1), np.multiply(i, (.06, .05, 0))), INCH).tolist()))
+                                           for i in range(3)], 'x,y,z')
+    else:
+        add_by_hand('point', rivets)
     corners = [(-.1, -.2, .1), (.1, -.2, .1), (0, .1, .1)]
     if LINES_FROM_POINTS:
         add_line('hatch', 'hatch', corners + corners[:1], 'seam.grim')
@@ -912,7 +951,24 @@ with p.step('parts added by hand'):
     total = build('by_hand.grim')
     near('tab: a row of points and a closed line are exact', total - BODY, hand_truth(row, legs), 1e-3)
 
-with p.step('placement editor'):
+if COPIES_FROM_POINTS:
+    with p.step('a changed CSV of copies'):
+        # A circle in place of the first rivet, and the CSV is read again.
+        turn = 2 * np.pi * np.arange(5) / 5
+        circle = row[0] + 1.5 * INCH * np.column_stack([np.cos(turn), np.sin(turn), 0 * turn])
+        places = [*circle, *row[1:]]
+        (p.work / 'rivets_copies.csv').write_text('x,y,z\n' + ''.join(','.join(map(repr, np.divide(at, INCH).tolist())) + '\n' for at in places))
+        panel.show_part('point', 'rivets')
+        panel._update_workflow_readiness()
+        controls = panel.vehicle_feature_controls['point']
+        p.text('tab, a changed CSV of copies', f"{controls['notice'].text()} {controls['fix'].text()}")
+        controls['fix'].click()
+        settle()
+        near('tab: the copies of a changed CSV are exact', build('edited.grim') - BODY, hand_truth(places, legs), 1e-3)
+
+with p.step('placement editor') if not COPIES_FROM_POINTS else contextlib.suppress(StopIteration):
+    if COPIES_FROM_POINTS:
+        raise StopIteration             # there is no editor any more: copies change with their CSV
     panel.point_edit_button.click()
     editor = panel._placement_editors['point']
     editor.table.selectRow(0)
@@ -946,8 +1002,11 @@ with p.step('a point off the skin in the tab'):
     off = ('ball', (.05, -.1, .103), UP, (0, 1, 0))
     write_points('off.csv', {'part': off})
     start_vehicle()
-    add_from_csv('point', 'off.csv')
-    set_response('point', 'ball', 'ball.grim')
+    if COPIES_FROM_POINTS:
+        p.text('tab, window for a point off the skin', add_copies('ball', 'ball.grim', copy_rows({'part': off})))
+    else:
+        add_from_csv('point', 'off.csv')
+        set_response('point', 'ball', 'ball.grim')
     browse(panel.output_picker, 'off.grim')
     panel.preview_button.click()
     settle()

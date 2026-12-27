@@ -10,9 +10,12 @@ from pathlib import Path
 from GRIM_Backend.assembly import panel as panel_module
 
 try:
-    from GRIM_Backend.assembly import line_dialog
-except ImportError:                                             # before UPD-118
-    line_dialog = None
+    from GRIM_Backend.assembly import part_dialogs as line_dialog
+except ImportError:                                             # before UPD-123
+    try:
+        from GRIM_Backend.assembly import line_dialog
+    except ImportError:                                         # before UPD-118
+        line_dialog = None
 
 BY_POINTS = 'line_csv_picker' not in Path(panel_module.__file__).read_text(encoding='utf-8')          # since UPD-119
 asked, refused = [], []                                         # the 2-D files that each window showed; what kept Add from working
@@ -60,6 +63,22 @@ def add(panel, placements, wait):
         else:
             panel.line_csv_picker.set_path(str(path)); panel.line_csv_picker.editing_finished.emit()
         wait()
+
+
+def add_points(panel, placements, wait):
+    """Put the points of a placement CSV on the vehicle. Since UPD-123 they are copies of a 3-D part: a CSV of their own for each response."""
+    if not hasattr(panel, 'add_copies'):
+        panel.point_csv_picker.set_path(str(placements)); panel.point_csv_picker.editing_finished.emit(); wait()
+        return
+    rows = {}
+    with open(placements, newline='') as stream:
+        for row in csv.DictReader(stream):
+            rows.setdefault(row.pop('dataset_id'), []).append(row)
+    for name, copies in rows.items():
+        path = Path(placements).with_name(f'{name}_copies.csv')
+        with open(path, 'w', newline='') as stream:
+            writer = csv.DictWriter(stream, list(copies[0])); writer.writeheader(); writer.writerows(copies)
+        panel.add_copies(str(path.with_name(f'{name}.grim')), str(path), name); wait()
 
 
 def sources(panel):

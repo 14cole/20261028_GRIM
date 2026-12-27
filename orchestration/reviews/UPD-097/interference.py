@@ -70,7 +70,7 @@ def choose(picker, path):
 
 for combo in (panel.coordinate_units, panel.surface_units):
     combo.setCurrentIndex(combo.findData('meters'))
-choose(panel.base_picker, body); choose(panel.surface_picker, D / 'box.stl'); choose(panel.point_csv_picker, D / 'points.csv'); new_lines.add(panel, D / 'lines.csv', wait)
+choose(panel.base_picker, body); choose(panel.surface_picker, D / 'box.stl'); new_lines.add_points(panel, D / 'points.csv', wait); new_lines.add(panel, D / 'lines.csv', wait)
 if hasattr(panel, 'add_wing'):
     panel.add_wing([str(D / 'wing.geo')], 'Main wing'); leaf = panel.wing_page
     leaf.geometry_units.setCurrentIndex(leaf.geometry_units.findData('meters')); leaf.table.item(0, 1).setText('0.22, -0.02, 0'); leaf.table.item(0, 2).setText('0.4, -0.05, 0'); wait()

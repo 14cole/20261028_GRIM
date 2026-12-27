@@ -51,9 +51,19 @@ def read(folder, kind):
     return {p.stem: json.loads(p.read_text(encoding='utf-8')) for p in sorted((folder / kind).glob('*.json'))}
 
 
+def read_tests(folder):
+    """The tests of each file. run.py writes a second suite's file of the same name as NAME-SUITE.json."""
+    found = {}
+    for name, tests in read(folder, 'tests').items():
+        mine = found.setdefault(name.split('-')[0], {})
+        for test, outcome in tests.items():
+            mine[test if test not in mine else f'{test} ({name})'] = outcome
+    return found
+
+
 def compare(base, cand):
     worse, notes, better = [], [], []
-    a, b = read(base, 'tests'), read(cand, 'tests')
+    a, b = read_tests(base), read_tests(cand)
     ran = sum(len(v) for v in b.values())
     for name, tests in a.items():
         for test, was in tests.items():
