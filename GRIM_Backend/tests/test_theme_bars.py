@@ -12,7 +12,7 @@ import numpy as np
 from PySide6.QtCore import QPoint, Qt
 from PySide6.QtGui import QColor, QImage, QPalette
 from PySide6.QtWidgets import (QAbstractButton, QApplication, QHBoxLayout, QLabel, QPushButton, QScrollArea,
-                               QSplitter, QTabBar, QTableWidget, QVBoxLayout, QWidget)
+                               QSplitter, QTabBar, QTableWidget, QTableWidgetItem, QVBoxLayout, QWidget)
 
 from GRIM_Backend.assembly.mirror_choice import MirrorChoice
 from GRIM_Backend.ui.palette import APPLICATION_PALETTES
@@ -57,6 +57,27 @@ class Bars(unittest.TestCase):
         x, y, right, bottom = (round(v * scale) for v in (
             corner.x(), corner.y(), corner.x() + widget.width(), corner.y() + widget.height()))
         return luminance(points[y:bottom, x:right, :3])
+
+    def test_the_check_mark_of_a_selected_part_can_be_seen(self):
+        self.window.setObjectName("vehicleAssemblyPanel")
+        table = QTableWidget(2, 1)
+        for row, state in enumerate((Qt.CheckState.Checked, Qt.CheckState.Unchecked)):
+            table.setItem(row, 0, QTableWidgetItem())
+            table.item(row, 0).setCheckState(state)
+        self.window.layout().addWidget(table)
+        for name, palette in APPLICATION_PALETTES.items():
+            with self.subTest(name):
+                self.window.setStyleSheet(build_qss(palette))
+                table.setCurrentCell(-1, -1)
+                shown = []
+                for row in range(2):
+                    table.selectRow(row)
+                    place, seen = table.visualRect(table.model().index(row, 0)), self.luminance(table.viewport())
+                    scale = seen.shape[1] / table.viewport().width()
+                    top, left, side = (round(scale * size) for size in (place.top(), place.left(), 24))
+                    shown.append(seen[top:top + round(scale * place.height()), left:left + side] + .05)
+                checked, empty = shown
+                self.assertGreater(np.maximum(checked / empty, empty / checked).max(), 4.5)
 
     def test_the_mirror_buttons_have_a_circle(self):
         """Also the ones that are not chosen, else nothing says that they can be clicked."""
