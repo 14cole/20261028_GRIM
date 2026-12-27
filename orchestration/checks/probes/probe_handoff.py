@@ -192,7 +192,7 @@ with p.step('Assembly puts the rod and a point on a vehicle'):
                                       'seam,rod,1,%r,%r,%r,%r,%r,%r,0,0,1,0,0,1\n' % (*ROD[0], *ROD[1]))
     built = {}
     for nose in NOSES:
-        assembly, total = assemble(f'vehicle{nose:g}', SECTOR + nose, **(dict(nose_azimuth_deg=nose) if nose else {}))
+        assembly, total = assemble(f'vehicle{nose:g}', SECTOR + nose, nose_azimuth_deg=nose)
         built[nose] = total
         case = f'vehicle with the nose at {nose:g} deg'
         p.value(f'{case}: field', total[::4])
@@ -203,7 +203,7 @@ with p.step('Assembly puts the rod and a point on a vehicle'):
 
 with p.step('a body in the polarization axes of the Datasets tab'):
     # Datasets converts turntable files to V pointing up. In Assembly V points down, which flips VH and HV.
-    plan, total = assemble('conic', SECTOR, BODY * [1, 1, -1], {'polarization_basis': 'grim_conic_spherical_vh_v1'})
+    plan, total = assemble('conic', SECTOR, BODY * [1, 1, -1], {'polarization_basis': 'grim_conic_spherical_vh_v1'}, nose_azimuth_deg=0.)
     p.value('conic body: field', total[::4])
     p.value('conic body: error in VV, HH and VH', np.abs(total - built[0.]).max((0, 1, 2)).round(9))
     p.text('conic body: advice', '\n'.join(plan.validation_warnings))

@@ -43,7 +43,8 @@ Last updated 2026-12-27 12:33 UTC.
 
 | ID | Update | Commit | State | Next |
 |---|---|---|---|---|
-| UPD-127 | **Plotting, ISAR** · Five small points: legends, gray texts on Windows Classic, and FREDDY's messages | [`e28f1ac4`](https://github.com/14cole/20261028_GRIM/commit/e28f1ac48f0a7c6961b2b881485e32a96ba4eb77) | In review | Code read, complete runs on Linux and Windows |
+| UPD-127 | **Plotting, ISAR** · Five small points: legends, gray texts on Windows Classic, and FREDDY's messages | [`e28f1ac4`](https://github.com/14cole/20261028_GRIM/commit/e28f1ac48f0a7c6961b2b881485e32a96ba4eb77) | Changes requested | One correction: a FREDDY message can end GRIM. Everything else is right ([review](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/UPD-127/README.md)) |
+| UPD-128 | **Plotting, ISAR** · Phase Analysis and Polarization follow the Legend button | [`bdfa65e3`](https://github.com/14cole/20261028_GRIM/commit/bdfa65e3e71e7c03936127606831871840dfe76c) | In review | Right so far. It is built on UPD-127 and is merged with it ([review](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/UPD-128/README.md)) |
 
 ## Skeptical review of `main`
 

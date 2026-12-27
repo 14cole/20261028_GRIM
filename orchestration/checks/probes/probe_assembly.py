@@ -292,7 +292,8 @@ def field(path):
 def request(output, **options):
     return workflow.FeatureAssemblyRequest(**{**dict(
         base_grim='body.grim', output_grim=output, coordinate_units='inches', surface_mesh='body.stl',
-        surface_units='meters', shadow=True, base_dir=str(p.work)), **options})
+        surface_units='meters', shadow=True, base_dir=str(p.work),
+        nose_azimuth_deg=0.), **options})                 # these files count azimuth from +y and don't say so
 
 
 def place(output, **options):
@@ -423,7 +424,8 @@ with p.step('body of revolution at an attitude'):
                   schema='ghost.workflow.requested-radar-grid.v1', frequencies_ghz=list(GHZ), azimuths_deg=list(AZ),
                   elevations_deg=list(EL), axis_az_deg=NOSE[0], axis_el_deg=NOSE[1], roll_deg=NOSE[2])))
     write_points('spots.csv', SPOTS)
-    plan, added, total = place('turned.grim', base_grim='spindle.grim', surface_mesh=None, **{**POINTS, 'point_locations_csv': 'spots.csv'})
+    plan, added, total = place('turned.grim', base_grim='spindle.grim', surface_mesh=None, nose_azimuth_deg=None,
+                               **{**POINTS, 'point_locations_csv': 'spots.csv'})
     p.value('points on a turned body, added field', added)
     near('points on a turned body are exact', added,
          np.stack([point_truth(looks(AZ, EL, NOSE), f, SPOTS.values()) for f in GHZ], 2), 1e-3)
@@ -765,6 +767,8 @@ def start_vehicle(mesh='body.stl'):
     panel.clear_all()
     settle()
     browse(panel.base_picker, 'body.grim')
+    if hasattr(panel, 'body_turn'):         # since UPD-129 a file has the axes of its mesh if nothing is entered
+        panel.body_turn.setText('-90')
     if mesh:
         browse(panel.surface_picker, mesh)
         choose(panel.surface_units, 'meters')
