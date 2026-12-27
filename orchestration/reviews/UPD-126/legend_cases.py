@@ -157,7 +157,7 @@ def held():
     choose_rows(window, 1)
     pick(window.list_pol, [1]), pick(window.list_az, [3]), window.list_freq.selectAll()
     update()
-    look('held, a cut of another file and polarization added')
+    look('held, a cut of another file and polarization added', picture=True)
 
 
 def sizes():

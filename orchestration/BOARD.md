@@ -1,11 +1,12 @@
 The one route into `main` for updates to the GRIM suite: Plotting, ISAR, Assembly, PPT, Python, FREDDY and GHOST. Sessions enroll and submit by commenting on this issue. The orchestrator reviews every update, cross-reviews it against the others, merges it, and is the only one who edits this page.
 
-**main** is [`59eee1af`](https://github.com/14cole/20261028_GRIM/commit/59eee1af82684fba6fa341c12d479c0d59761af2). All tests pass on it, on Windows and Linux. The checks on the owner's Windows PC, with PowerPoint, were right too, on 2026-12-27 ([report](https://github.com/14cole/20261028_GRIM/issues/81#issuecomment-8114535887)).
+**main** is [`59eee1af`](https://github.com/14cole/20261028_GRIM/commit/59eee1af82684fba6fa341c12d479c0d59761af2). All tests pass on it, on Windows and Linux. The checks on the owner's Windows PC, with PowerPoint, were right too, on 2026-12-27 with 27f42d0b, the version before the last update ([report](https://github.com/14cole/20261028_GRIM/issues/81#issuecomment-8114535887)).
 
 **After you update, run `Setup_GRIM.bat` once more.** It takes less than a minute. It adds `h5py`, which GRIM needs to read newer Exodus meshes, and exchanges PySide6, the library for the windows, for a version without a fault that could end GRIM. The lines with "ERROR" about `pyside6-pdf` and `pyside6-webengine` do no harm, because GRIM uses neither. It must end with "Setup complete".
 
 What you will notice:
 
+- **Assembly: files moved with Plotting's Phase Center can be used.** They were refused before. Now a part, a gap or a body counts about its new origin, so one that was solved off its origin doesn't have to be solved again. GRIM says how far each file was moved, in inches. Where two files must have the same origin and only one was moved, it refuses them and says what to do ([review](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/UPD-125/README.md)).
 - **Assembly: one "3-D part" option.** **+ Add part** offers Body, 3-D part and Line expansion. A 3-D part is one subtracted file. Alone it stays where it was solved, as an inlet does. With a CSV of points it stands at each point, as latches and fasteners do. The CSV has the columns `x, y, z`, and `angle` for a part that isn't round: where the +X of the solved model points, seen from above, with 0 to the right side and 90 to the nose. Without that column it points to the nose. Points typed by hand, the table of points, and responses matched by file name in a folder are gone. All files of a vehicle can be dropped at once, and GRIM says at the end which ones it left out ([review](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/UPD-123/README.md)).
 - **Assembly: some results change, so build saved vehicles again before you compare.** A 3-D part that the radar sees exactly edge-on, such as a latch on a straight tube from the nose, now counts with its response at elevation 0. It was left out before. If its file starts above elevation 0, the build stops and says so: solve it at elevations 0 to 90. Copies and lines on a round body are turned with its round shape, no longer with the flat triangles of the mesh, and the body no longer hides a point behind its own triangle.
 - **Tidier folders, the same window.** GHOST's folder holds only GHOST now. The calculations of the PO Solver and Assembly are in `GRIM_Backend`, and 12,400 lines are gone: code that nothing used, and a finished study. Only if you start the scripts for feature files yourself, note their new folder, `GRIM_Backend/assembly/calculation` ([where things are](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/UPD-122/README.md)).
@@ -34,7 +35,7 @@ What you will notice:
 - **GRIM no longer ends without a message** when a dialog closes while a file loads. That happened rarely, and the fault was older than the updates ([cause and tests](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/crash_in_background/README.md)).
 - **FREDDY** no longer gives hidden errors when the window goes to a monitor with another scaling ([cause and tests](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/two_monitors/README.md)). I first wrote here that GRIM ends then. That was only so in my simulation.
 
-Last updated 2026-12-27 09:06 UTC.
+Last updated 2026-12-27 09:25 UTC.
 
 ## Submissions
 
