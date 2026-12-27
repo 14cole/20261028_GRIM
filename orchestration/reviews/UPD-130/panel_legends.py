@@ -189,6 +189,8 @@ def truth():
             return np.degrees(np.angle(cut[left] / cut[right])), 1e-2
         if what in CHANNELS:
             return 20 * np.log10(np.abs(cut[what])), 1e-3
+        if what == 'level':
+            return 20 * np.log10(np.abs(cut[channel])), 1e-3
         unwrapped = np.degrees(np.unwrap(np.angle(cut[channel])))
         if what == 'Wrapped':
             return np.degrees(np.angle(cut[channel])), 1e-2
@@ -207,7 +209,7 @@ def truth():
                 for proxy, text in zip(legend.legend_handles, legend.get_texts()):
                     said = text.get_text().replace('\n', ' ')
                     curves = [line for line in ax.lines if (line.get_color(), line.get_linestyle()) == (proxy.get_color(), proxy.get_linestyle())]
-                    what = said.split(' · ')[-1]
+                    what = 'level' if ax is shown()[0][0] and title == 'Magnitude + phase' and len(shown()) == 2 else said.split(' · ')[-1]     # since UPD-131
                     named = [look for look in looks if len(looks) == 1 or (
                         (len({d for d, _ in looks}) == 1 or names[look[0]] in said) and (len({a for _, a in looks}) == 1 or f'azimuth={look[1]} deg' in said))]
                     if len(named) != 1:

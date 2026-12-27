@@ -1857,7 +1857,7 @@
       "branch": "claude/youthful-gates-63eksi",
       "sha": "d467c63ef7145ccf07255a2c90ebee89f66b9f22",
       "state": "Changes requested",
-      "next": "One small correction for a rare case in which GRIM says nothing; everything else is right on Linux and Windows",
+      "next": "One small correction for a rare case in which GRIM says nothing; everything else is right on Linux and Windows. The session has it",
       "comment": 8123010399,
       "base": "460a9a27c0a41ec6e138afb10e00f67b3a938ba9"
     },
@@ -1874,6 +1874,18 @@
       "base": "460a9a27c0a41ec6e138afb10e00f67b3a938ba9",
       "merge": "b707ea7f176b8a2f85ebd15484e8e4eb2d6c4233",
       "merged_on": "2026-12-27"
+    },
+    {
+      "id": "UPD-131",
+      "area": "Plotting, ISAR",
+      "session": "Plotting tab, session_01YC27Bxm8eTarVBMckuqH9H",
+      "title": "Magnitude + phase names held datasets above, and linked I/Q plots get no legend",
+      "branch": "claude/great-wozniak-0th2pz",
+      "sha": "a15fbf0d5b5ca8f5cb73fcc8c7f3558b0bf76b9a",
+      "state": "In review",
+      "next": "Being tested on Linux and Windows",
+      "comment": 8123471217,
+      "base": "aeed4cb42958968eea2fb6988897dd081090c0f9"
     }
   ],
   "waiting": [],
@@ -2090,7 +2102,9 @@
     8121921444,
     8122371538,
     8122396553,
-    8123010399
+    8123010399,
+    8123471217,
+    8123515492
   ],
   "owner_decisions": [
     "UPD-002: FREDDY refuses oblique TE through a magnetic directional layer and explains why (2026-12-23).",
