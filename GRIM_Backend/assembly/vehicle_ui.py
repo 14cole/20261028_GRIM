@@ -1,8 +1,8 @@
 """The vehicle's parts list and the settings of the selected part.
 
 The form/model stays the single authority for response mappings, membership and
-validation. These controls show that state as one list of parts: the body, wings,
-and the points and lines that were placed from CSVs.
+validation. These controls show that state as one list of parts: the body,
+what is added to it, and the points and lines that were placed from CSVs.
 """
 from __future__ import annotations
 
@@ -17,7 +17,6 @@ from .model import (
 )
 from .gaps import is_ring_pair, response_traits, ring_problem, sort_pair
 from .line_points import point_columns, unreadable_letters
-from .wings import normalize_wings, wing_problem
 
 GOOD, TODO = "#22a45a", "#d97706"
 REVIEW = ("review", "")
@@ -26,8 +25,8 @@ DIFFERENCES = {"difference", "parts only"}      # traits of a response that hold
 
 @dataclass(frozen=True)
 class VehiclePart:
-    kind: str           # body, wing, piece (solved in 3-D), ring (a gap around the body), point or line
-    name: str           # name of a wing, piece or ring, or dataset_id; "" for the body or an unread CSV
+    kind: str           # body, piece (solved in 3-D), ring (a gap around the body), point or line
+    name: str           # name of a piece or ring, or dataset_id; "" for the body or an unread CSV
     label: str
     placed: str
     response: str
@@ -51,7 +50,7 @@ def vehicle_files(dropped):
     return [
         url.toLocalFile() for url in dropped.urls()
         if url.isLocalFile() and url.toLocalFile().casefold().endswith(
-            (".grim", ".csv", ".geo", FEATURE_RECIPE_SUFFIX, *SURFACE_MESH_SUFFIXES))]
+            (".grim", ".csv", FEATURE_RECIPE_SUFFIX, *SURFACE_MESH_SUFFIXES))]
 
 
 def _same_file(one, other):
@@ -115,7 +114,7 @@ class VehicleAssemblyUiMixin:
             self.coordinate_units.addItem(label, value)
         self.coordinate_units.setCurrentIndex(self.coordinate_units.findData("inches"))
         self.coordinate_units.setToolTip(
-            "Units of every position on this vehicle: point and line CSVs and wings. "
+            "Units of the point and line CSVs. "
             "CAD axes: +x right, +y nose, +z up."
         )
         units_label.setBuddy(self.coordinate_units)
@@ -218,7 +217,6 @@ class VehicleAssemblyUiMixin:
         menu = QMenu(self.add_part_button)
         self.add_part_actions = {
             "body": menu.addAction("Body…", self._add_body),
-            "wing": menu.addAction("Wing or fin…", self._add_wing),
             "piece": menu.addAction("Inlet or other 3-D part…", self._add_piece),
             "line": menu.addAction("Line expansion (gap, seam, door)…", lambda: self._add_line()),
             "point": menu.addAction("Points from CSV…", lambda: self._import_points()),
@@ -263,7 +261,7 @@ class VehicleAssemblyUiMixin:
         self.part_pages = QStackedWidget(card)
         self.part_pages.setMinimumHeight(150)  # a few rows; below that the parts area scrolls
         self._part_scrolls, layouts = {}, {}
-        for kind in ("body", "wing", "piece", "ring", "point", "line", "review"):
+        for kind in ("body", "piece", "ring", "point", "line", "review"):
             scroll = QScrollArea(self.part_pages)
             scroll.setObjectName("featureReviewScroll")
             scroll.setFrameShape(QFrame.NoFrame)
@@ -430,7 +428,6 @@ class VehicleAssemblyUiMixin:
 
         from .workspace import part_color
         names = {
-            "wing": [wing["name"] for wing in self.model.values.wings],
             "piece": [piece["name"] for piece in self.model.values.pieces],
             "ring": [ring["name"] for ring in self.model.values.rings],
             "point": self.model.point_dataset_ids, "line": self.model.line_dataset_ids,
@@ -441,21 +438,13 @@ class VehicleAssemblyUiMixin:
         """Every part of the vehicle, in list order."""
 
         values, problems = self.model.values, getattr(self, "_part_problems", {})
-        alone = self.model.is_wings_alone()
         body = values.base_grim or values.surface_mesh
         parts = [VehiclePart(
             "body", "", "Body (estimate)" if is_estimate(values.base_grim, base_dir=values.base_dir)
             else "Body", "1" if body else "",
-            Path(values.base_grim).name if values.base_grim else "none" if alone else "Choose file…",
+            Path(values.base_grim).name or "Choose file…",
             values.base_grim, None, problems.get(("body", ""), ""),
         )]
-        for wing in values.wings:
-            files = list(dict.fromkeys(s["geometry"] for s in wing["sections"] if s["geometry"]))
-            parts.append(VehiclePart(
-                "wing", wing["name"], wing["name"], "2" if wing["mirror"] else "1",
-                Path(files[0]).name if len(files) == 1 else f"{len(files)} files" if files else "Choose file…",
-                "\n".join(files), 2 if wing["enabled"] else 0, problems.get(("wing", wing["name"]), ""),
-            ))
         for piece in values.pieces:
             parts.append(VehiclePart(
                 "piece", piece["name"], piece["name"], "in place", Path(piece["response"]).name or "Choose file…",
@@ -599,11 +588,7 @@ class VehicleAssemblyUiMixin:
         self.remove_part_button.setVisible(part is not None and bool(kind != "body" or part.placed))
         self.remove_part_button.setEnabled(unlocked)
         self.add_part_button.setEnabled(unlocked)
-        if kind == "wing":
-            wing = self._wing_record(name)
-            if wing is not None:
-                self.wing_page.set_wing(wing)
-        elif kind == "ring":
+        if kind == "ring":
             ring = self._ring_record(name)
             if ring is not None:
                 self.ring_page.set_ring(ring, base_dir=self.model.values.base_dir)
@@ -821,8 +806,6 @@ class VehicleAssemblyUiMixin:
             return
         if kind == "body":
             self.base_picker._browse()
-        elif kind == "wing":
-            self.wing_page._choose_section_file(0, 0)
         elif kind == "ring":
             self.ring_page.pickers["with_gap"]._browse()
         elif kind == "piece":
@@ -861,9 +844,7 @@ class VehicleAssemblyUiMixin:
             # Reset the view so an ignored click cannot misrepresent membership.
             self._refresh_vehicle_ui()
             return
-        if part.kind == "wing":
-            self._wing_record(part.name)["enabled"] = included
-        elif part.kind == "ring":
+        if part.kind == "ring":
             self._ring_record(part.name)["enabled"] = included
         elif part.kind == "piece":
             self._piece_record(part.name)["enabled"] = included
@@ -885,15 +866,12 @@ class VehicleAssemblyUiMixin:
                 self.surface_picker.set_path("")
                 self._surface_path_changed()
                 self._base_path_changed()
-            elif kind == "wing":
-                self.model.values.wings = [w for w in self.model.values.wings if w["name"] != name]
-                self._wings_changed()
             elif kind == "ring":
                 self.model.values.rings = [r for r in self.model.values.rings if r["name"] != name]
-                self._wings_changed()
+                self._parts_changed()
             elif kind == "piece":
                 self.model.values.pieces = [p for p in self.model.values.pieces if p["name"] != name]
-                self._wings_changed()
+                self._parts_changed()
             elif name:
                 self.remove_vehicle_feature(kind, name)
             else:
@@ -983,7 +961,7 @@ class VehicleAssemblyUiMixin:
         return self._shown_parts[row].key if 0 <= row < len(self._shown_parts) else None
 
     def use_files(self, files, part=None):
-        """Take files as the surface mesh, points, lines, a wing, the body or responses.
+        """Take files as the surface mesh, points, lines, the body or responses.
 
         A vehicle file is opened, and then the only one that is used. ``part`` is the one that a
         response file was dropped on, if any.
@@ -1013,8 +991,6 @@ class VehicleAssemblyUiMixin:
             steps = [lambda: self._use_mesh(meshes[0])] if len(meshes) == 1 else []
             steps += [lambda path=path: self._use_placements(path)
                       for path in kinds.get(".csv", ()) if path not in pairs]
-            if ".geo" in kinds:
-                steps.append(lambda: self._use_sections(kinds[".geo"]))
             # Only then is it known which parts there are.
             if kinds.get(".grim"):
                 steps.append(lambda: self._use_responses(kinds[".grim"], part, alone=len(files) == 1))
@@ -1093,10 +1069,6 @@ class VehicleAssemblyUiMixin:
             self._csv_errors.append(str(exc))
             raise
 
-    def _use_sections(self, paths):
-        self.add_wing(paths)
-        self._focus_wing_gap()
-
     def _use_responses(self, paths, part, *, alone):
         """Give each response to the part it is named after, and any other to the body.
 
@@ -1152,7 +1124,7 @@ class VehicleAssemblyUiMixin:
                 before = self._piece_record(target[1])["response"]
                 self._piece_record(target[1])["response"] = path
                 self.show_part(*target)
-                self._wings_changed()
+                self._parts_changed()
                 self._announce(f"{name} is the response of {target[1]} now." if _same_file(before, path) or not before
                                else f"{name} is the response of {target[1]} now, in place of {Path(before).name} from "
                                f"{Path(before).parent}.")
@@ -1238,60 +1210,9 @@ class VehicleAssemblyUiMixin:
         self._waiting_files.insert(0, read)     # a preview may have begun behind the question
         self._use_waiting_files()
 
-    def _add_wing(self):
-        from PySide6.QtWidgets import QFileDialog
-        from .wing_page import GEO_FILTER
-        if self.job_is_running() or self._placement_editors:
-            return
-        paths, _ = QFileDialog.getOpenFileNames(
-            self, "Choose the wing's 2-D section file (one per section)", "", GEO_FILTER)
-        if paths:
-            self.add_wing(paths)
-            self._focus_wing_gap()
-
-    def add_wing(self, section_files, name="Wing"):
-        """Add a wing with one section per file; return its unique name."""
-
-        from .wing_page import new_section
-        self._ensure_vehicle_editable()
-        from .vehicle_builder import free_name
-        unique = free_name(name, self.model.values.wings)
-        self.model.values.wings = normalize_wings([
-            *self.model.values.wings,
-            {"name": unique, "sections": [new_section(path) for path in section_files]}])
-        self._selected_part = ("wing", unique)
-        self._wings_changed()
-        return unique
-
-    def _wing_record(self, name):
-        return next((wing for wing in self.model.values.wings if wing["name"] == name), None)
-
-    def _wing_edited(self, name, record):
-        """Store the record handed back by the wing's page."""
-
-        others = {wing["name"].casefold() for wing in self.model.values.wings if wing["name"] != name}
-        if record["name"].casefold() in others:
-            self._announce(f"Another wing is already named {record['name']}.")
-            record["name"] = name
-        self.model.values.wings = [
-            record if wing["name"] == name else wing for wing in self.model.values.wings]
-        if self._selected_part == ("wing", name):
-            self._selected_part = ("wing", record["name"])
-        self._wings_changed()
-
-    def _wings_changed(self):
+    def _parts_changed(self):
         self._mark_preview_stale()
         self._schedule_geometry_preview()
-
-    def _wing_problems(self):
-        """(part key, what to do) for every wing that is in use and incomplete."""
-
-        found = []
-        for wing in self.model.active_wings():
-            problem = wing_problem(wing, base_dir=self.model.values.base_dir)
-            if problem:
-                found.append((("wing", wing["name"]), problem))
-        return found
 
     # ---- parts solved in 3-D -------------------------------------------------
 
@@ -1325,7 +1246,7 @@ class VehicleAssemblyUiMixin:
             record if piece["name"] == name else piece for piece in self.model.values.pieces]
         if self._selected_part == ("piece", name):
             self._selected_part = ("piece", record["name"])
-        self._wings_changed()
+        self._parts_changed()
 
     def _piece_problems(self):
         """(part key, what to do) for every 3-D part that is in use and incomplete."""
@@ -1349,7 +1270,7 @@ class VehicleAssemblyUiMixin:
             record if ring["name"] == name else ring for ring in self.model.values.rings]
         if self._selected_part == ("ring", name):
             self._selected_part = ("ring", record["name"])
-        self._wings_changed()
+        self._parts_changed()
 
     def _ring_problems(self):
         """(part key, what to do) for every gap around the body that is in use and incomplete."""

@@ -213,8 +213,7 @@ class PoSolverWorkspace(QWidget):
         body = self._group("1. Body", column)
         self.mesh = MeshChoice("Choose the surface mesh", SURFACE_MESH_FILTER, self)
         self.mesh.setToolTip(
-            "The whole outer skin as a closed STL, facet or Exodus mesh.\n"
-            "Leave out a wing that you add in Assembly, or it counts twice.")
+            "The whole outer skin as a closed STL, facet or Exodus mesh, with wings and fins.")
         body.addRow("Surface mesh", self.mesh)
         self.units = NoWheelComboBox(self)
         for label, value in UNIT_CHOICES:

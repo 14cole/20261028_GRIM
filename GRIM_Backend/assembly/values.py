@@ -124,8 +124,6 @@ class FeatureAssemblyValues:
     line_datasets: dict[str, str] = field(default_factory=dict)
     point_response_settings: dict[str, dict[str, Any]] = field(default_factory=dict)
     line_response_settings: dict[str, dict[str, Any]] = field(default_factory=dict)
-    # Wing records; see GRIM_Backend.assembly.wings.
-    wings: list[dict[str, Any]] = field(default_factory=list)
     # Gaps that go all the way around the body; see GRIM_Backend.assembly.gaps.
     rings: list[dict[str, Any]] = field(default_factory=list)
     # Parts solved in 3-D where they are, such as an inlet; see GRIM_Backend.assembly.pieces.
@@ -146,3 +144,5 @@ class LoadedFeatureAssemblyRecipe:
     variant: str
     values: FeatureAssemblyValues
     source_warnings: tuple[str, ...] = ()
+    # Names of the wings that a vehicle saved as parts. They belong in the body's mesh now.
+    wings_left_out: tuple[str, ...] = ()

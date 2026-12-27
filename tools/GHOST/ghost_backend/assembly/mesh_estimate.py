@@ -1122,9 +1122,37 @@ def coated_share(mesh, coated_area, units="m", *, cancel_check=None):
             shape.triangles / scale, shape.skin)
 
 
+# Each look costs working memory, and each look x frequency x channel is one stored sample.
+MAX_AXIS_SAMPLES = 100_000
+MAX_LOOKS = 4_000_000
+MAX_OUTPUT_SAMPLES = 64_000_000
+
+
+def _check_grid_size(azimuths, elevations, frequencies, channels=3):
+    """Refuse a radar grid that is too large, before any array is built."""
+
+    for label, axis in (("azimuths", azimuths), ("elevations", elevations),
+                        ("frequencies", frequencies)):
+        if len(axis) > MAX_AXIS_SAMPLES:
+            raise ValueError(
+                f"The radar grid is too large: {len(axis):,} {label} "
+                f"(limit {MAX_AXIS_SAMPLES:,} samples per axis)."
+            )
+    looks = len(azimuths) * len(elevations)
+    samples = looks * len(frequencies) * channels
+    if looks > MAX_LOOKS or samples > MAX_OUTPUT_SAMPLES:
+        raise ValueError(
+            f"The radar grid is too large: {len(azimuths):,} azimuths x "
+            f"{len(elevations):,} elevations = {looks:,} looks, and "
+            f"{samples:,} complex samples over {len(frequencies):,} "
+            f"frequencies and {channels} channels. The limits are "
+            f"{MAX_LOOKS:,} looks and {MAX_OUTPUT_SAMPLES:,} samples; use a "
+            "coarser grid or split the run."
+        )
+
+
 def check_estimate_grid(frequencies_ghz, azimuths_deg, elevations_deg):
     """The three axes as arrays; ValueError says what is wrong with them."""
-    from ghost_backend.assembly.expand_wing_sections import _check_grid_size
     from ghost_backend.assembly.fields import validate_radar_grid
 
     frequencies = np.asarray(frequencies_ghz, float).ravel()

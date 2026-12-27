@@ -48,8 +48,6 @@ def _nearest(stored, wanted, limit):
 class Piece:
     """What one part adds at every look of a radar grid."""
 
-    step_count = 1
-
     def __init__(self, name, response):
         from ghost_backend.assembly.fields import (
             _canonical_3d_channel_indices, _load_grim, _optional_scalar_text,
@@ -139,10 +137,10 @@ class Piece:
         layer = self._layers[int(np.argmin(np.abs(self._frequencies - float(frequency_ghz))))]
         return self._samples[:, :, layer][self._looks].reshape(-1, len(self.channels))
 
-    def field(self, frequency_ghz, *, occluder=None, cancel_check=None, report=None):
+    def field(self, frequency_ghz):
         """What the piece adds, at ``directions`` and in the vehicle's own polarizations.
 
-        The solver already hid it behind the skin around it, so ``occluder`` is not used.
+        The solver already hid it behind the skin around it.
         """
 
         held = dict(zip(self.channels, self.samples(frequency_ghz).T))
@@ -151,8 +149,6 @@ class Piece:
         if "VH" in held:        # one look out and back is the same both ways
             radar[:, 0, 1] = radar[:, 1, 0] = (held["VH"] + held.get("HV", held["VH"])) / 2.0
         own = np.einsum("nia,nab,njb->nij", self._basis, radar, self._basis)
-        if report is not None:
-            report(1, f"{frequency_ghz:g} GHz - {self.name}")
         return {"F_vv": own[:, 0, 0], "F_hh": own[:, 1, 1], "F_vh": own[:, 0, 1]}
 
     def advisories(self, body_samples, body_channels, record_note, *, nose_known):

@@ -92,8 +92,6 @@ def _around(places):
 class RingGap:
     """What a gap around a round body adds at every look of a radar grid."""
 
-    step_count = 1
-
     def __init__(self, name, with_gap, without_gap):
         from ghost_backend.assembly.fields import (
             _load_grim, load_body_grim, load_body_profile_grim,
@@ -156,16 +154,13 @@ class RingGap:
         for frequency in grid["frequencies_ghz"]:
             self._solved(float(frequency))
 
-    def field(self, frequency_ghz, *, occluder=None, cancel_check=None, report=None):
+    def field(self, frequency_ghz):
         """The field with the gap less the field without it, at ``directions``.
 
-        The two solutions already hold how the round body hides its own gap, so
-        ``occluder`` is not used.
+        The two solutions already hold how the round body hides its own gap.
         """
 
         with_gap, without_gap = self._solved(float(frequency_ghz))
-        if report is not None:
-            report(1, f"{frequency_ghz:g} GHz - {self.name}")
         return {"F_vv": with_gap[0] - without_gap[0], "F_hh": with_gap[1] - without_gap[1],
                 "F_vh": np.zeros(len(self.directions), complex)}
 

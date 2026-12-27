@@ -1210,12 +1210,6 @@ if GUI_AVAILABLE:
                 "point", pages["point"], _PathPicker, _DisclosureSection)
             self._build_feature_page("line", pages["line"], _PathPicker, _DisclosureSection)
             point_page, point_layout = point_more.body, point_more.body_layout
-            from GRIM_Backend.assembly.wing_page import WingPage
-
-            self.wing_page = WingPage(_DisclosureSection, pages["wing"].parentWidget())
-            self.wing_page.changed.connect(self._wing_edited)
-            self.wing_page.message.connect(self._announce)
-            pages["wing"].addWidget(self.wing_page)
             from GRIM_Backend.assembly.gap_page import RingPage
 
             self._picker_type = _PathPicker
@@ -1256,7 +1250,7 @@ if GUI_AVAILABLE:
             self.flip_normals = QCheckBox("Flip mesh normals", body_group)
             self.shadow = QCheckBox("The body hides parts behind it", body_group)
             self.shadow.setToolTip(
-                "Leave out a point, line or wing where the body blocks the view of it."
+                "Leave out a point or line where the body blocks the view of it."
             )
             self.base_picker.setToolTip(
                 "The clean body's response, from any solver. Its frequencies and "
@@ -1279,7 +1273,7 @@ if GUI_AVAILABLE:
             self.nose_azimuth.setPlaceholderText("Blank: as recorded, else 0")
             self.nose_azimuth.setToolTip(
                 "Azimuth in the body data at which the radar sees the nose "
-                "(CAD +y). It places point, line and wing features at the right "
+                "(CAD +y). It places point and line features at the right "
                 "azimuth; the body data itself is not changed.\n"
                 "0: azimuth starts at the nose (GRIM and GHOST).\n"
                 "90: azimuth is phi measured from CAD +x, the usual case for "
@@ -1612,9 +1606,12 @@ if GUI_AVAILABLE:
             self.study_fields = {}
             study_group = QWidget(review_content)
             study_form = QFormLayout(study_group)
-            self.study_note = QLabel(study_group)
-            self.study_note.setWordWrap(True)
-            study_form.addRow(self.study_note)
+            study_note = QLabel(
+                "Blank uses everything in the body file. To use less, enter some of its "
+                "stored values as a list (1, 2, 3) or as start:stop:step. Nothing is "
+                "interpolated.", study_group)
+            study_note.setWordWrap(True)
+            study_form.addRow(study_note)
             for key, label in (("study_frequencies_ghz", "Frequencies (GHz):"), ("study_azimuths_deg", "Azimuths (deg):"), ("study_elevations_deg", "Elevations (deg):")):
                 control = QLineEdit(study_group)
                 control.editingFinished.connect(self._study_changed)
@@ -2104,9 +2101,18 @@ if GUI_AVAILABLE:
             if not self._confirm_dirty_recipe("load another recipe"):
                 return
             try:
-                self.load_recipe_path(path)
+                self._say_what_is_left_out(self.load_recipe_path(path))
             except Exception as exc:
                 self._show_error(str(exc))
+
+        def _say_what_is_left_out(self, loaded: LoadedFeatureAssemblyRecipe) -> None:
+            """A vehicle saved with a wing part opens without it."""
+
+            if loaded.wings_left_out:
+                QMessageBox.information(
+                    self, "Wing left out",
+                    f"This vehicle was saved with a wing part ({', '.join(loaded.wings_left_out)}), "
+                    "which is left out now. A wing belongs in the body's mesh.")
 
         def _confirm_dirty_recipe(self, action: str) -> bool:
             """Offer Save/Discard/Cancel before losing edited recipe state."""
@@ -2164,9 +2170,10 @@ if GUI_AVAILABLE:
                 str(self._draft_path.parent), "Assembly draft (*.assembly.json)")
             if path and self._confirm_dirty_recipe("resume a draft"):
                 try:
-                    self.load_recipe_path(path)
+                    loaded = self.load_recipe_path(path)
                     self._draft_path, self._recipe_path = Path(path), None
                     self._update_recipe_status()
+                    self._say_what_is_left_out(loaded)
                 except Exception as exc:
                     self._show_error(str(exc))
 
@@ -2217,7 +2224,7 @@ if GUI_AVAILABLE:
                 self.output_picker.set_path(values.output_grim)
                 self.point_csv_picker.set_path(values.point_locations_csv)
                 # Units that were not chosen are asked for only where they count.
-                placed = values.point_locations_csv or values.line_locations_csv or values.wings
+                placed = values.point_locations_csv or values.line_locations_csv
                 coordinate_index = self.coordinate_units.findData(
                     values.coordinate_units or ("" if placed else "inches")
                 )
@@ -2601,16 +2608,15 @@ if GUI_AVAILABLE:
 
         def _describe_missing_preview(
             self, body_has_shape, mesh_ready, mesh_units_ready, has_body,
-            has_placements, placement_units_ready, wing_count=0,
+            has_placements, placement_units_ready,
         ) -> str:
             """Say why chosen inputs cannot be drawn yet."""
 
             waiting = []
-            if (has_placements or wing_count) and not placement_units_ready:
+            if has_placements and not placement_units_ready:
                 counts = [
                     f"{count} {word}{'' if count == 1 else 's'}"
                     for count, word in (
-                        (wing_count, "wing"),
                         (self.model.point_placement_count, "point"),
                         (self.model.line_path_count, "line"),
                     ) if count
@@ -2673,15 +2679,11 @@ if GUI_AVAILABLE:
 
             point_selected = bool(values.point_locations_csv)
             line_selected = bool(values.line_locations_csv)
-            wings = self.model.active_wings()
-            wing_problems = self._wing_problems()
             rings, ring_problems = self.model.active_rings(), self._ring_problems()
             pieces, piece_problems = self.model.active_pieces(), self._piece_problems()
             placement_problems = self._placement_problems()
-            wings_alone = self.model.is_wings_alone()
-            missing_axes = self.model.missing_grid_axes() if wings_alone else ()
             placement_units_ready = bool(
-                not (point_selected or line_selected or wings)
+                not (point_selected or line_selected)
                 or values.coordinate_units in UNIT_SCALE_M
             )
             try:
@@ -2867,18 +2869,6 @@ if GUI_AVAILABLE:
                 if values.base_grim else
                 "The clean body's response, from any solver. Without one, solve its "
                 "mesh in the PO Solver tab."
-                + (
-                    " For wings on their own, leave this out and enter the frequencies "
-                    "and angles under Checks and options." if wings_alone else ""
-                )
-            )
-            self.study_note.setText(
-                "There is no body file, so enter every frequency and angle here, as a "
-                "list (1, 2, 3) or as start:stop:step."
-                if wings_alone else
-                "Blank uses everything in the body file. To use less, enter some of its "
-                "stored values as a list (1, 2, 3) or as start:stop:step. Nothing is "
-                "interpolated."
             )
             has_placements = point_selected or line_selected
             has_enabled_features = bool(
@@ -2997,9 +2987,8 @@ if GUI_AVAILABLE:
             full_ready = all(
                 (
                     service_ready,
-                    body_ready or (wings_alone and not missing_axes),
+                    body_ready,
                     not channel_problem,
-                    not wing_problems,
                     not ring_problems,
                     not piece_problems,
                     not placement_problems,
@@ -3037,8 +3026,7 @@ if GUI_AVAILABLE:
                         "Body",
                         (
                             ("GHOST feature backend", service_ready, True),
-                            ("Clean-body response", body_ready and not channel_problem, not wings_alone),
-                            ("Frequencies and angles", not missing_axes, wings_alone),
+                            ("Clean-body response", body_ready and not channel_problem, True),
                             ("Nose azimuth valid", nose_ready, True),
                             (
                                 "Surface mesh",
@@ -3060,14 +3048,13 @@ if GUI_AVAILABLE:
                     (
                         "Parts",
                         (
-                            ("Wings complete", not wing_problems, bool(wings)),
                             ("Gaps around the body complete", not ring_problems, bool(rings)),
                             ("3-D parts complete", not piece_problems, bool(pieces)),
                             ("Placement CSV selected", has_placements, has_placements),
-                            ("Placement coordinate units", placement_units_ready, bool(has_placements or wings)),
+                            ("Placement coordinate units", placement_units_ready, has_placements),
                             ("Placement CSV read", scans_current, has_placements),
                             ("Body-only baseline when no features enabled", True,
-                             not (has_enabled_features or wings or rings or pieces)),
+                             not (has_enabled_features or rings or pieces)),
                             ("Every dataset_id mapped", mappings_complete, True),
                             ("Mapped response files available", response_files_ready, True),
                         ),
@@ -3096,12 +3083,7 @@ if GUI_AVAILABLE:
             issues = self._open_issues(
                 (service_ready, "GHOST feature backend",
                  "the GHOST backend is unavailable; repair the GRIM installation"),
-                (has_body or wings_alone, "Clean-body response", "choose the body's response file, or solve its mesh in the PO Solver tab"),
-                (len(missing_axes) < 3, "Clean-body response",
-                 "choose the body's response file, or enter frequencies and angles for wings "
-                 "on their own"),
-                (not missing_axes or len(missing_axes) == 3, "Frequencies and angles",
-                 "enter the " + " and ".join(missing_axes)),
+                (has_body, "Clean-body response", "choose the body's response file, or solve its mesh in the PO Solver tab"),
                 (body_ready or not has_body, "Clean-body response", base_preflight.summary),
                 (not channel_problem, "Clean-body response", channel_problem),
                 (nose_ready, "Nose azimuth valid",
@@ -3112,7 +3094,6 @@ if GUI_AVAILABLE:
                  "choose the units of the surface mesh"),
                 (placement_units_ready, "Placement coordinate units",
                  "choose the vehicle's units, above the parts list"),
-                *((False, f"Wing: {name}", text) for (_kind, name), text in wing_problems),
                 *((False, f"Gap: {name}", text) for (_kind, name), text in ring_problems),
                 *((False, f"Part: {name}", text) for (_kind, name), text in piece_problems),
                 *((False, f"{kind.capitalize()}: {name}", text) for (kind, name), text in placement_problems),
@@ -3139,7 +3120,7 @@ if GUI_AVAILABLE:
                          "Surface mesh units", "Reviewed solve ↔ mesh binding"}
             self._part_problems = {
                 **{("body", ""): text.rstrip(".") for row, text in reversed(issues) if row in body_rows},
-                **dict(wing_problems), **dict(ring_problems), **dict(piece_problems), **dict(placement_problems),
+                **dict(ring_problems), **dict(piece_problems), **dict(placement_problems),
                 **{(kind, ""): "read the CSV again, and correct any error it reports"
                    for kind, unread in (("point", point_selected and not point_current),
                                         ("line", line_selected and not line_current)) if unread},
@@ -3159,7 +3140,7 @@ if GUI_AVAILABLE:
             elif not validation_current:
                 self._next_requirement = ""
                 next_step = "Ready to build." + (
-                    "" if has_enabled_features or wings or rings or pieces
+                    "" if has_enabled_features or rings or pieces
                     else " This saves the body alone; add other parts first if you want them."
                 )
             elif self._validation_warning_count and not self.validation_warning_ack.isChecked():
@@ -3196,7 +3177,6 @@ if GUI_AVAILABLE:
                         surface_file_ready,
                         point_selected and existing_file(values.point_locations_csv),
                         line_selected and existing_file(values.line_locations_csv),
-                        len(wings) > len(wing_problems),
                         len(rings) > len(ring_problems),
                     )
                 )
@@ -3209,7 +3189,7 @@ if GUI_AVAILABLE:
             )
             self.preview_hint.emit(self._describe_missing_preview(
                 body_ready and base_preflight.embedded_bor, surface_file_ready,
-                surface_units_ready, has_body, has_placements, placement_units_ready, len(wings)))
+                surface_units_ready, has_body, has_placements, placement_units_ready))
             self.preview_button.setEnabled(not busy and full_ready)
             self.build_button.setEnabled(
                 not busy and full_ready and (not validation_current or warnings_reviewed)
@@ -4074,7 +4054,6 @@ if GUI_AVAILABLE:
                         self.model.values.surface_mesh,
                         self.model.values.point_locations_csv,
                         self.model.values.line_locations_csv,
-                        self.model.active_wings(),
                         self.model.active_rings(),
                     )
                 ):

@@ -54,22 +54,6 @@ def surface_depth(pixels, pointer) -> float | None:
     return None
 
 
-def clicked_side(triangles, pixels, pointer) -> np.ndarray:
-    """The left or right half that was clicked of a wing with a mirror image.
-
-    A wing that reaches the center line, or stands on one side, is returned whole.
-    """
-
-    triangles = np.asarray(triangles, dtype=float).reshape(-1, 3, 3)
-    pixels = np.asarray(pixels, dtype=float).reshape(-1, 3, 3)
-    sides = [np.all(triangles[:, :, 0] < 0.0, axis=1), np.all(triangles[:, :, 0] > 0.0, axis=1)]
-    if not np.all(sides[0] | sides[1]) or not all(map(np.any, sides)):
-        return triangles
-    depths = [surface_depth(pixels[side], pointer) for side in sides]
-    found = [(depth, index) for index, depth in enumerate(depths) if depth is not None]
-    return triangles[sides[min(found)[1]]] if found else triangles
-
-
 def outline(triangles, angle_deg: float = 30.0) -> np.ndarray:
     """Open and sharp edges of a triangle surface, as (n, 2, 3) segments."""
 

@@ -546,7 +546,7 @@ def _assembly_response_physics_sha256(grid) -> str:
         raise ValueError(
             "clean Assembly base response physics digest requires VV and HH"
         )
-    # A body without cross-pol can take wings, so its digest leaves VH out.
+    # A body without cross-pol can take an inlet or a gap around it, so its digest leaves VH out.
     channels = [name for name in ("VV", "HH", "VH") if name in channel_indices]
     order = [channel_indices[channel] for channel in channels]
 

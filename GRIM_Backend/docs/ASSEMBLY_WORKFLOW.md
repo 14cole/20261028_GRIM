@@ -1,7 +1,7 @@
 # Vehicle assembly
 
 The Assembly tab adds up the responses of a vehicle's parts, with their phase, to
-estimate the whole vehicle. The parts are a body, wings and fins, inlets and other
+estimate the whole vehicle. The parts are a body with its wings and fins, inlets and other
 3-D parts, doors, gaps and seams, and small features at points (fasteners, antennas).
 
 **Drop the files on the tab, or add the parts → follow the message → Build vehicle.**
@@ -15,8 +15,8 @@ estimate the whole vehicle. The parts are a body, wings and fins, inlets and oth
 - **Click a part**, in the list or in the 3-D view, to see only its settings below
   the list. **Remove** is there too. **More options** holds what most vehicles
   never need.
-- **+ Add part** adds a body, an inlet or other 3-D part, a wing or fin, a line
-  expansion (gap, seam, door), or the points of a CSV.
+- **+ Add part** adds a body, an inlet or other 3-D part, a line expansion (gap,
+  seam, door), or the points of a CSV.
   **Points by hand** is for a few small features without a CSV.
 - **Drop files** anywhere on the tab, one or all of them at once. See
   [Dropping files](#dropping-files).
@@ -24,9 +24,8 @@ estimate the whole vehicle. The parts are a body, wings and fins, inlets and oth
   next one. **Show me** goes there.
 - **Build vehicle** checks everything, adds the parts and saves the result. It
   stays in the same place whichever part is open.
-- **Units**, at the top, are those of every position on the vehicle: point and
-  line CSVs and wing roots and tips. They start at inches. The 3-D view uses the
-  same units until you pick others under **Display**.
+- **Units**, at the top, are those of the point and line CSVs. They start at inches.
+  The 3-D view uses the same units until you pick others under **Display**.
 - **File** starts, opens and saves vehicles. **New vehicle** empties the tab.
   Source files and saved results are kept, and unsaved work is kept as a draft
   that **File → Resume a draft** brings back.
@@ -47,16 +46,16 @@ CAD axes are +x right, +y nose, +z up.
 | Do this | To |
 | --- | --- |
 | Click a part | Select it in the parts list and see its settings |
-| Double-click a part | Also zoom to it: one point, one line, or the wing on that side |
+| Double-click a part | Also zoom to it: one point, one line, or one gap |
 | Rest the pointer on a part | Read its name, and which point or line it is |
 | Drag, or drag with the right button | Rotate, or zoom |
 | Scroll | Zoom about the pointer |
 | **Fit**, or double-click the body | See the whole vehicle again |
 
 The selected part has an outline: white on a dark theme, dark on a light one. The
-body has none. The body and the wings hide what is behind them. Points and lines on
-the far side stay visible, but faint. A click selects what is in front. A zoomed view
-stays as it is while you change the vehicle. A fitted one keeps fitting.
+body has none. Points and lines on the far side of it stay visible, but faint. A click
+selects what is in front. A zoomed view stays as it is while you change the vehicle. A
+fitted one keeps fitting.
 
 ## Dropping files
 
@@ -70,7 +69,6 @@ stays as it is while you change the vehicle. A fitted one keeps fitting.
 | Mesh (`.stl`, `.facet`, `.exo`, `.e` …) | The body's surface mesh |
 | CSV of points, on a line part in the list | The new points of that part |
 | CSV with a `dataset_id` column | [Points](#point-features) with several responses |
-| `.geo` | A wing or fin, with one section per file |
 | `.assembly.json` | The vehicle that is open; files dropped with it are left out |
 
 As long as there is no body, a 3-D response becomes the body, unless it is a difference.
@@ -91,10 +89,9 @@ file dialog at once.
 | Normal coherent 3-D GRIM response | Uses its existing frequency and angle grid. Choose the matching surface mesh when there are points or lines to check against the skin, or when the body should hide parts behind it. |
 | No response yet, but a surface mesh | The [PO Solver tab](PO_SOLVER.md) makes one; see below. |
 | Body without other parts | Builds the body alone, as a baseline. |
-| No body, only wings | Enter the frequencies and angles under **Checks and options**. |
 
 **Nose azimuth** is the azimuth in the body file at which the radar sees the
-nose (CAD +y). It places point, line, and wing features at the right azimuth and
+nose (CAD +y). It places points and lines at the right azimuth and
 does not change the body data. Azimuth must increase from the nose toward the
 left side.
 
@@ -117,7 +114,7 @@ point it down, and GRIM's conic conversion points it up. A body that declares th
 conic basis is converted when features are added, and Field + inputs that declare
 opposite directions are matched before they are added. VH and HV change sign; VV
 and HH do not. A file that declares no basis is used as stored. A body with VV and
-HH only can take wings; points and lines need VH or HV as well.
+HH only can take inlets and other 3-D parts; points and lines need VH or HV as well.
 
 A surface mesh can be an STL file, a facet file (`.facet`, `.fac`) or an Exodus file
 (`.exo`, `.e`, `.g`, `.gen`), such as Coreform Cubit exports. The
@@ -136,7 +133,7 @@ are turned the right way for the checks, and a note for the record says so. Only
 with holes cannot tell which side is out: if a build refuses its normals, turn on **Flip
 mesh normals** under **More options**.
 
-**The body hides parts behind it** leaves out a point, line or wing where the body
+**The body hides parts behind it** leaves out a point or line where the body
 blocks the view. It is switched on when a mesh or a BoR body is chosen.
 
 ### A body from the PO solver
@@ -147,57 +144,8 @@ in Assembly** there brings the response, the mesh and its units here at once, an
 choosing or dropping its file while the mesh is beside it. The body is
 marked as an estimate in the parts list, in the results, and in every vehicle built from it.
 
-A wing, fin or store that the solved mesh contains is part of that response. Adding that wing
-as a part as well would count it twice, so the build stops and says so. To use its 2-D
-sections instead, solve the body from a mesh without the wing.
-
-## Wings and fins
-
-**+ Add part → Wing or fin** asks for the wing's 2-D cross-section, a `.geo`
-drawing as used by the 2-D solver. Several files make a wing of several sections,
-for example where its shape changes. For each section enter:
-
-- **Root** and **Tip**: where it starts and ends, in the vehicle's units.
-- **Faces**: the way the top of the drawing points, such as up for a wing or right
-  for a fin, or three numbers. The line below says where the drawing's right side
-  then faces, so you can check that the leading edge is at the right end.
-
-Draw the section as a cut square to the line from root to tip, with its origin on that
-line. The section files have their own units. **Mirror to the other side** adds the mirror
-image, x → −x.
-
-For a swept wing, let the line follow the leading edge. The cut is then square to the
-leading edge, not along the body, and so shorter than the wing's chord. Each section keeps
-its size from root to tip, so a tapered wing takes several short ones. Their ends are cut
-square to the line as well, so near the body part of a swept wing lies inside it, and the
-build says how much.
-
-Building solves each section in 2-D and stretches it in a straight line from root
-to tip. One bounce is counted. Wing tips and the join with the body are left out,
-and wings do not hide other parts. Seen exactly along its span, a wing can stand out
-from the looks beside it by many dB. That look is weak, and the real tip, which is
-left out, decides it.
-
-Aircraft meshes often hold the wings already. A wing part placed there is not hidden
-by its own surface in the mesh, while the fuselage and the tail still hide it. The
-build lists such a wing among the things to check, because it counts twice if the body
-response was solved with the wing on.
-
-There is no angle step to choose. A section's response can only turn so fast with
-angle, by its size and the frequency, so Assembly solves just enough looks to
-follow it everywhere. A step stored in an older vehicle file is not used.
-
-Under **More options**:
-
-- **Correct slanted looks** is for bare-metal sections, as for line features. Looks slanted
-  by more than 60 degrees are taken as at 60 degrees.
-- **Corner estimates** add the double bounce between wing and body, from physical
-  optics. Both faces are taken as flat bare metal, so a curved body returns less.
-  They are good to about 3 dB for a corner near square. The wider the faces, the
-  closer to square it must be: within 5 degrees for faces 6 wavelengths wide, 2
-  degrees for 15. The build warns beyond that.
-
-Solved sections are kept while GRIM is open, so building again is quicker.
+Wings, fins and stores belong in the body's mesh, so its response holds them. Assembly has no
+part of its own for a wing. A vehicle that was saved with one opens without it, and GRIM says so.
 
 ## Inlets and other 3-D parts
 
@@ -317,8 +265,7 @@ Drop the two files together, or choose both under **+ Add part → Inlet or othe
 adds their difference as it is; there is nothing to place. The two files must hold the vehicle's
 own round body, with the same size and origin. The build checks that the gap lies on the skin
 of the body, and stops if the body's own GHOST file already has the gap. A single file that is the
-difference already is added as a 3-D part, without these checks. Wings and fins do not hide
-such a gap.
+difference already is added as a 3-D part, without these checks.
 
 ## Points and lines on both sides
 
@@ -519,8 +466,8 @@ try another strength or phase for one of them. It changes nothing in the vehicle
 
 ## Files and repeatability
 
-**File → Save** writes the vehicle as an `.assembly.json` recipe: its parts, wings
-included, files, choices and settings. Recipes from earlier versions still open.
+**File → Save** writes the vehicle as an `.assembly.json` recipe: its parts,
+files, choices and settings. Recipes from earlier versions still open.
 **Save a variant** starts a copy under another name, and **Name and file changes**
 sets the names and lists input files that changed since the recipe was saved.
 

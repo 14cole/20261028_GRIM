@@ -28,7 +28,6 @@ import numpy as np
 from GRIM_Backend.assembly.line_points import RIGHT_SIDE_COLOR
 from GRIM_Backend.assembly.scene_picking import (
     REACH,
-    clicked_side,
     nearest_on_path,
     on_screen,
     outline,
@@ -107,7 +106,6 @@ BODY_PART_COLOR = "#94a3b8"
 PART_COLORS = {
     "point": ("#38bdf8", "#f87171", "#facc15", "#a3e635", "#e879f9"),
     "line": ("#f59e0b", "#fb7185", "#fde047", "#d97706"),
-    "wing": ("#34d399", "#a78bfa", "#2dd4bf", "#f0abfc"),
     "ring": ("#f43f5e", "#84cc16", "#06b6d4"),
     "piece": ("#3b82f6", "#d946ef", "#f97316"),
 }
@@ -187,8 +185,8 @@ def feature_preview_group_id(kind: str, dataset_id: str | None = None) -> str:
         if dataset_id is not None:
             raise ValueError("body preview group does not take a dataset_id")
         return f"{FEATURE_PREVIEW_ROOT_KEY}/body"
-    if category not in {"points", "lines", "wings", "rings"}:
-        raise ValueError("feature preview kind must be body, points, lines, wings, or rings")
+    if category not in {"points", "lines", "rings"}:
+        raise ValueError("feature preview kind must be body, points, lines, or rings")
     if not isinstance(dataset_id, str) or not dataset_id:
         raise ValueError(f"{category} preview requires a nonempty string dataset_id")
     return f"{FEATURE_PREVIEW_ROOT_KEY}/{category}/{quote(dataset_id, safe='')}"
@@ -403,9 +401,8 @@ def _feature_preview_nonvector_bounds(
     body_bounds_m: Any | None,
     point_groups: dict[str, Any],
     line_groups: dict[str, dict[str, Any]],
-    wing_surfaces: Mapping[str, Any] = {},
 ) -> np.ndarray:
-    """Bound body/locations/paths/wings before orientation arrows are added."""
+    """Bound body/locations/paths before orientation arrows are added."""
 
     bounds: list[np.ndarray] = []
     if body_bounds_m is not None:
@@ -424,8 +421,6 @@ def _feature_preview_nonvector_bounds(
             copy=False,
         )
         bounds.append(_bounds_from_points(points))
-    for triangles in wing_surfaces.values():
-        bounds.append(_bounds_from_points(_finite_triangles(triangles).reshape(-1, 3)))
     for dataset_id, paths_by_id in line_groups.items():
         if not isinstance(paths_by_id, dict):
             raise TypeError(
@@ -888,7 +883,6 @@ class AssemblySceneModel:
         alpha: float = 0.75,
         edgecolor: str = "none",
         render_mode: str = "Solid",
-        layer: float = 0.0,
         drawn: bool = True,
         closed: Any = None,
         solid: bool = False,
@@ -896,10 +890,8 @@ class AssemblySceneModel:
     ) -> AssemblySceneGroup:
         """Add a bounded display master while retaining full counts/bounds.
 
-        A surface with a higher ``layer`` (0 to 1) is drawn over another one that is nearly as
-        close to the viewer. ``color`` can hold a color for each triangle. One that is not
-        ``drawn`` can be clicked and outlined. ``solid`` prepares any mesh so that it is drawn
-        without gaps. ``closed`` is for one that is prepared: whether each triangle belongs to a
+        ``color`` can hold a color for each triangle. A surface that is not ``drawn`` can be
+        clicked and outlined. ``solid`` prepares any mesh so that it is drawn without gaps. ``closed`` is for one that is prepared: whether each triangle belongs to a
         closed piece, if all of them have their outside out. Then no far side shows through a
         thin part, and parts hide each other.
         """
@@ -912,9 +904,7 @@ class AssemblySceneModel:
         # prepared STL here can double peak memory; the backend remains the
         # authoritative owner of full physics geometry.
         if solid:
-            beside = [np.ptp(group.bounds_m, axis=0).max() for name, group in self._groups.items()
-                      if name != key and group.kind == "surface" and group.bounds_m is not None]
-            master, closed = solid_skin(source, beside=max(beside, default=0.0))
+            master, closed = solid_skin(source)
         else:
             master = decimate_triangles_for_display(
                 source, MAX_DISPLAY_TRIANGLES
@@ -933,7 +923,6 @@ class AssemblySceneModel:
                 "alpha": float(alpha),
                 "edgecolor": edgecolor,
                 "render_mode": normalize_body_render_mode(render_mode),
-                "layer": float(layer),
                 "drawn": bool(drawn),
                 "closed": closed,
             },
@@ -1239,7 +1228,7 @@ if GUI_AVAILABLE:
             self._parts, self._together = {}, None
 
         def put(self, group_id, part):
-            """Draw this part of a group: triangles, closed, colors and layer. None takes it out."""
+            """Draw this part of a group: triangles, closed and colors. None takes it out."""
             self._parts.pop(group_id, None)
             if part is not None:
                 self._parts[group_id] = part
@@ -1255,15 +1244,14 @@ if GUI_AVAILABLE:
                 return np.inf
             if self._together is None:
                 self._together = [np.concatenate(each) for each in zip(*self._parts.values())]
-            triangles, closed, colors, layer = self._together
+            triangles, closed, colors = self._together
             corners = np.stack(proj_transform(*triangles.reshape(-1, 3).T, self.axes.M), axis=1)
             corners = np.asarray(corners).reshape(-1, 3, 3)
             one, two = np.moveaxis(corners[:, 1:, :2] - corners[:, :1, :2], 1, 0)
             faces = one[:, 0] * two[:, 1] > one[:, 1] * two[:, 0]
             depth = corners[..., 2]
-            lead = layer * _LAYER_LEAD * np.ptp(depth)
             depth = np.where(
-                faces, 0.5 * (depth.min(axis=1) + depth.mean(axis=1)), depth.max(axis=1)) - lead
+                faces, 0.5 * (depth.min(axis=1) + depth.mean(axis=1)), depth.max(axis=1))
             seen = np.flatnonzero(faces | ~closed)
             seen = seen[np.argsort(-depth[seen], kind="stable")]
             self.set_antialiased(self.smooth)
@@ -1373,11 +1361,9 @@ if GUI_AVAILABLE:
             return 0.0
 
     # Drawing order. One mean depth per group would hide features behind the
-    # large body they sit on, so features are always drawn over surfaces. A wing
-    # that lies in the skin of the body is drawn over it: a layer counts as
-    # nearer by this share of the depth of the scene. A click picks in the same order.
+    # large body they sit on, so features are always drawn over surfaces. A click
+    # picks in the same order.
     _SURFACE_ZORDER, _LINE_ZORDER, _POINT_ZORDER, _ARROW_ZORDER = 1, 3, 4, 5
-    _LAYER_LEAD = 0.02
     _FAR_SIDE = 0.25    # how much of the color features on the far side of the body keep
     _CLICK_SLOP = 4.0  # pixels the pointer may move before a click is a drag
     # The marks of a selected line, along it and to its right, in units of this many points or
@@ -1807,7 +1793,6 @@ if GUI_AVAILABLE:
                     edgecolor = "none"
                     linewidth = 0.0
                 alpha = float(style.get("alpha", 0.75))
-                zorder = _SURFACE_ZORDER + float(style.get("layer", 0.0))
                 if mode == "Wireframe":
                     artist = Poly3DCollection(
                         group.geometry,
@@ -1819,7 +1804,7 @@ if GUI_AVAILABLE:
                         edgecolors=to_rgba(edgecolor, alpha),
                         linewidths=linewidth,
                         label=group.label,
-                        zorder=zorder,
+                        zorder=_SURFACE_ZORDER,
                     )
                 elif style.get("closed") is not None and mode == "Solid":
                     colors = _lit_facecolors(facecolor, group.geometry)
@@ -1830,7 +1815,6 @@ if GUI_AVAILABLE:
                         group.geometry,
                         np.asarray(style["closed"], dtype=bool),
                         colors,
-                        np.full(len(colors), float(style.get("layer", 0.0))),
                     )
                 else:
                     artist = Poly3DCollection(
@@ -1840,7 +1824,7 @@ if GUI_AVAILABLE:
                         linewidths=linewidth,
                         alpha=alpha,
                         label=group.label,
-                        zorder=zorder,
+                        zorder=_SURFACE_ZORDER,
                     )
                 if not isinstance(artist, _SkinPart):
                     self.axes.add_collection3d(artist)
@@ -2817,7 +2801,6 @@ if GUI_AVAILABLE:
                 f'<span style="color:{body_color}">\u25a0 Body</span>&nbsp;&nbsp;'
                 '<span style="color:#38bdf8">\u25cf Points</span>&nbsp;&nbsp;'
                 '<span style="color:#f59e0b">\u2501 Lines</span>&nbsp;&nbsp;'
-                '<span style="color:#34d399">\u25a0 Wings</span>&nbsp;&nbsp;'
                 '<span style="color:#f472b6">\u2197 Normals</span>&nbsp;&nbsp;'
                 '<span style="color:#c084fc">\u2197 Point +x</span>&nbsp;&nbsp;'
                 '<span style="color:#67e8f9">\u2197 Line +t</span>&nbsp;&nbsp;'
@@ -3260,13 +3243,10 @@ if GUI_AVAILABLE:
                     all_point_ids.extend(identifiers)
                 if len(all_point_ids) != len(set(all_point_ids)):
                     raise ValueError("point placement IDs must be globally unique")
-            wing_surfaces = getattr(plan, "wing_surfaces_cad_m", {})
-            if not isinstance(wing_surfaces, dict):
-                raise TypeError("prepared wing_surfaces_cad_m must be a dict")
             ring_paths = getattr(plan, "ring_paths_cad_m", {})
             if not isinstance(ring_paths, dict):
                 raise TypeError("prepared ring_paths_cad_m must be a dict")
-            return (*base_geometry, *orientation, point_placement_ids, wing_surfaces, ring_paths)
+            return (*base_geometry, *orientation, point_placement_ids, ring_paths)
 
         def _show_preview_error(self, exc: Exception) -> None:
             """Publish one consistent, non-destructive preview failure state."""
@@ -3302,7 +3282,6 @@ if GUI_AVAILABLE:
                     point_rolls,
                     line_normals,
                     point_placement_ids,
-                    wing_surfaces,
                     ring_paths,
                 ) = (
                     self._feature_plan_geometry(plan)
@@ -3385,31 +3364,8 @@ if GUI_AVAILABLE:
                         None if body_group is None else body_group.bounds_m,
                         point_groups,
                         line_groups,
-                        wing_surfaces,
                     )
                 )
-
-                if wing_surfaces:
-                    wing_root = tree.add_preview_group(
-                        root,
-                        f"Wings ({len(wing_surfaces):,})",
-                        stable_key=f"{FEATURE_PREVIEW_ROOT_KEY}/wings",
-                    )
-                    wing_ids = []
-                    for name, triangles in wing_surfaces.items():
-                        group_id = feature_preview_group_id("wings", name)
-                        self.add_body_triangles(
-                            group_id, triangles, label=name,
-                            color=self._part_color("wing", name),
-                            layer=1.0,
-                        )
-                        self._part_groups[group_id] = ("wing", name, ())
-                        scene_ids.append(group_id)
-                        wing_ids.append(group_id)
-                        item = tree.add_preview_item(wing_root, name, stable_key=group_id)
-                        self.bind_tree_item_groups(item, group_id)
-                    self.bind_tree_item_groups(wing_root, wing_ids)
-                    tree.expandItem(wing_root)
 
                 if ring_paths:
                     ring_root = tree.add_preview_group(
@@ -3573,7 +3529,6 @@ if GUI_AVAILABLE:
                     counts = [
                         f"{count:,} {word}{'' if count == 1 else 's'}"
                         for count, word in (
-                            (len(wing_surfaces), "wing"),
                             (len(ring_paths), "ring gap"),
                             (point_total, "point"),
                             (line_total, "line"),
@@ -3722,7 +3677,7 @@ if GUI_AVAILABLE:
             axes = self.scene_canvas.axes
             pointer = np.array([x, y], dtype=float)
             reach = REACH * self.scene_canvas.device_pixel_ratio
-            features, surfaces, reached = [], [], []
+            features, surfaces = [], []
             for group_id, (kind, name, ids) in self._part_groups.items():
                 if group_id not in self.scene_model.group_ids:
                     continue
@@ -3730,11 +3685,9 @@ if GUI_AVAILABLE:
                 if not group.visible:
                     continue
                 if group.kind == "surface":
-                    drawn = on_screen(axes, group.master_geometry)
-                    reached += [drawn[:, 2].min(), drawn[:, 2].max()]
-                    depth = surface_depth(drawn, pointer)
+                    depth = surface_depth(on_screen(axes, group.master_geometry), pointer)
                     if depth is not None:
-                        surfaces.append((depth, group.style["layer"], (kind, name, "")))
+                        surfaces.append((depth, (kind, name, "")))
                     continue
                 if group.kind == "points":
                     drawn = on_screen(axes, group.geometry)
@@ -3754,10 +3707,7 @@ if GUI_AVAILABLE:
                 same_place = nearest + self.scene_canvas.device_pixel_ratio
                 return min((each for each in features if each[0] <= same_place and each[1][0] == kind),
                            key=lambda each: each[2])[1]
-            if not surfaces:
-                return None
-            lead = _LAYER_LEAD * (max(reached) - min(reached))
-            return min(surfaces, key=lambda found: found[0] - lead * found[1])[2]
+            return min(surfaces)[1] if surfaces else None
 
         def _describe_part(self, x: float, y: float) -> str:
             hit = self._part_at(x, y)
@@ -3791,16 +3741,8 @@ if GUI_AVAILABLE:
                 self.focus_feature_instance(kind, identifier)
             elif kind == "body":
                 self.fit_visible()
-            elif kind == "ring":
-                self._zoom_to(self.scene_model.group(feature_preview_group_id("rings", name)).bounds_m)
             else:
-                group = self.scene_model.group(feature_preview_group_id("wings", name))
-                drawn = clicked_side(
-                    group.geometry,
-                    on_screen(self.scene_canvas.axes, group.geometry),
-                    np.array([x, y]),
-                )
-                self._zoom_to(_bounds_from_points(drawn.reshape(-1, 3)))
+                self._zoom_to(self.scene_model.group(feature_preview_group_id("rings", name)).bounds_m)
 
         def _show_parts_at_angle(self, parts, message: str) -> None:
             self.interference_page.show_parts(parts, message)
@@ -3826,7 +3768,7 @@ if GUI_AVAILABLE:
             self._selected_part = (kind, name)
             if kind != "review":  # its results table marks single placements
                 self._clear_instance_mark()
-            group = {"wing": "wings", "ring": "rings", "point": "points", "line": "lines"}.get(kind)
+            group = {"ring": "rings", "point": "points", "line": "lines"}.get(kind)
             self.scene_canvas.mark_group(
                 feature_preview_group_id(group, name) if group and name else None
             )

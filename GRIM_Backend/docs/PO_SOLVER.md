@@ -49,7 +49,7 @@ see what the run was solved with.
 | **Use these settings** | Enters what the marked run was solved with, to change it and solve again |
 | **Remove** | Takes the marked run off the list. Its file stays |
 | **Cancel** | Stands in the place of **Remove** while a run goes on or waits. No file is changed |
-| **Use as the body in Assembly** | Gives Assembly the marked run's response, the mesh and its units, to add wings, points and lines |
+| **Use as the body in Assembly** | Gives Assembly the marked run's response, the mesh and its units, to add inlets, points and lines |
 | **Show in Plotting** | Loads the runs that the plot shows as datasets, beside your measurements and other solvers, and plots the same there |
 
 The list starts empty each time you open GRIM. The files stay, and **Open result…** brings them back.
@@ -163,9 +163,6 @@ that lies in one plane twice counts twice, up to 6 dB for that face.
 Pieces that are drawn inside out, such as a mirrored wing in a CAD export, are turned the right
 way. Only a mesh with holes cannot tell which side is out: for one that faces inward, check **Flip
 mesh normals**, which appears for such a mesh.
-
-Leave out a wing that you want to add in Assembly from its 2-D sections. In both it would count
-twice.
 
 ## Material
 

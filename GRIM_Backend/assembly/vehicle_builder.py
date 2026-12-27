@@ -354,7 +354,7 @@ class VehicleBuilderMixin:
 
         # Do not pull/validate the old form: starting again must also recover from
         # malformed entries. Suppress intermediate signals and preview jobs.
-        sections = (self.body_more_section, self.wing_page.more_section, self.feature_selection_section,
+        sections = (self.body_more_section, self.feature_selection_section,
                     self.advanced_section, self.readiness_section, self.study_section,
                     self.model_scope_section, self.record_notes_section, self.preview_guide,
                     self.vehicle_feature_controls["point"]["advanced"])
@@ -689,7 +689,7 @@ class VehicleBuilderMixin:
             raise ValueError(problem[:1].upper() + problem[1:] + ".")
         self.model.values.rings = [*self.model.values.rings, ring]
         self._selected_part = ("ring", unique)
-        self._wings_changed()
+        self._parts_changed()
         self._announce(f"Added {unique}, all the way around the body.")
         return unique
 
@@ -711,7 +711,7 @@ class VehicleBuilderMixin:
             raise ValueError(problem[:1].upper() + problem[1:] + ".")
         values.pieces = [*values.pieces, piece]
         self._selected_part = ("piece", unique)
-        self._wings_changed()
+        self._parts_changed()
         self._announce(f"Added {unique}. There is nothing to place.")
         return unique
 

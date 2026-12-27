@@ -23,7 +23,7 @@ sys.path[:0] = [str(Path(__file__).resolve().parents[n]) for n in (1, 3)]       
 try:
     from PySide6.QtCore import Qt
     from PySide6.QtWidgets import QApplication, QMessageBox
-    from ghost_backend.ui import line_expansion, solver
+    from ghost_backend.ui import solver
 except ImportError as error:
     raise unittest.SkipTest(f"The desktop interface is not installed: {error}")
 
@@ -136,38 +136,6 @@ class JobObjectTests(unittest.TestCase):
         tab = self.solver_tab()
         self.check(tab, "_density_worker", tab.btn_currents.click, tab.btn_cancel.click)
         self.assertIn("canceled", tab.lbl_status.text())
-
-    # -- the line expansion tab ----------------------------------------------
-    def expansion_tab(self):
-        tab = line_expansion.LineExpansionTab()
-        self.addCleanup(tab.deleteLater)
-        section = {"geometry": str(self.rod), "root": (0.0, 0.0, 0.0), "tip": (0.0, 1.0, 0.0), "normal": (0.0, 0.0, 1.0)}
-        tab.sections = lambda: [section]
-        tab.output_edit.setText(str(self.folder / "wing.grim"))
-        tab.geometry_units.setCurrentIndex(tab.geometry_units.findData("meters"))
-        tab.coordinate_units.setCurrentIndex(tab.coordinate_units.findData("meters"))
-        for name, samples in (("frequencies_ghz", "0.5"), ("azimuths_deg", "0:20:10"), ("elevations_deg", "0")):
-            tab.grid_fields[name].setText(samples)
-        return tab
-
-    def test_line_expansion(self):
-        self.held(line_expansion, "expand_wing_sections")
-        tab = self.expansion_tab()
-        self.check(tab, "_worker", tab.run_button.click)
-        self.assertIn("Saved", tab.status_label.text())
-        self.assertTrue(tab.run_button.isEnabled())
-
-    def test_failed_line_expansion(self):
-        self.held(line_expansion, "expand_wing_sections")
-        self.fail_job, tab = True, self.expansion_tab()
-        self.check(tab, "_worker", tab.run_button.click)
-        self.assertIn("The job failed.", tab.status_label.text())
-
-    def test_canceled_line_expansion(self):
-        self.held(line_expansion, "expand_wing_sections")
-        tab = self.expansion_tab()
-        self.check(tab, "_worker", tab.run_button.click, tab.cancel_button.click)
-        self.assertIn("cancel", tab.status_label.text().lower())
 
 
 if __name__ == "__main__":

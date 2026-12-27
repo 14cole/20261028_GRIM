@@ -107,7 +107,7 @@ unsaved datasets. **Load → Storage** contains result-storage options and
 storage usage/cleanup; automatic RAM/disk handling remains the default.
 
 The [vehicle assembly guide](ASSEMBLY_WORKFLOW.md) describes building a vehicle
-from a body, wings, points and lines, and saving it as a reusable recipe. The
+from a body, 3-D parts, points and lines, and saving it as a reusable recipe. The
 [PO solver guide](PO_SOLVER.md) describes computing the response of a body from its
 surface mesh.
 
@@ -1061,8 +1061,8 @@ Scripts that need the strict behavior can pass `seam_conflict="error"` to
 
 ## Assembly
 
-Assembly holds the vehicle as one list of parts: the body, wings and fins, and the
-point and line features of the placement CSVs. **+ Add part** adds one, clicking a
+Assembly holds the vehicle as one list of parts: the body, 3-D parts such as an
+inlet, and the point and line features of the placement CSVs. **+ Add part** adds one, clicking a
 part shows its settings, a message names the next thing to fill in, and **Build
 vehicle** checks everything and saves the result. The
 [vehicle assembly guide](ASSEMBLY_WORKFLOW.md) describes each step; this section
@@ -1101,7 +1101,7 @@ while new IDs default enabled and choosing a different CSV resets the choice.
 Use **Find feature** to filter by instance ID, dataset ID, or mapped response;
 filtering never changes membership. **Copy full selection** records the exact
 enabled/disabled configuration even when the on-screen summary is shortened.
-Use **File → Save** to save the body, wings, CSVs, response
+Use **File → Save** to save the body, 3-D parts, CSVs, response
 mappings, tolerances, validation profile, and exact
 membership as one portable
 `.assembly.json` trade-study variant. Paths are stored relative to the recipe
@@ -1109,12 +1109,11 @@ when possible. Loading a recipe warns when an input is missing or has changed;
 it never silently treats changed bytes as the saved configuration. Loading a
 different recipe or closing GRIM with recipe edits presents **Save / Discard /
 Cancel**, so a trade-study configuration is not silently lost. Recipes are saved
-as version 10; versions 5 to 9 still load. Recipes retain the exact study samples.
+as version 12; versions 5 to 11 still load. Recipes retain the exact study samples.
 If every part is left out, the view deliberately shows the
 clean body alone. Validation and build also accept this body-only baseline,
 including a body with no placement CSVs. A body-only build needs no mounting
-mesh or host declaration and publishes a zero feature-only sibling. Wings can also
-be built with no body, on frequencies and angles entered in the form.
+mesh or host declaration and publishes a zero feature-only sibling.
 The selected clean-body `.grim` is preflighted before it receives a ready check.
 An embedded BoR response may supply its own preview geometry; an external 3-D
 body with enabled features requires its matching surface mesh. A malformed ZIP or incomplete GRIM
@@ -1245,9 +1244,9 @@ intrinsic angular or frequency structure.
 After saving, **Results** shows the RCS of the whole vehicle and of each part
 along azimuth, at an exact stored frequency, elevation and channel. A table ranks
 the parts by their average over the chosen angles, with peak and median, and says
-how the vehicle's average changes when a part is left out. A part is one wing, or
-all placements that share a response. Averages and medians are taken in m² and
-weighted by angle. The part curves are computed again from the built plan, on a
+how the vehicle's average changes when a part is left out. A part is one 3-D part,
+one gap around the body, or all placements that share a response. Averages and medians
+are taken in m² and weighted by angle. The part curves are computed again from the built plan, on a
 worker, and are only shown when body and parts add up to the saved vehicle. The RCS
 of all added parts together is `4π|ΔF|²`; it is not the dB difference between total
 and body, which **Show the change from the body alone** draws instead. Saved results
