@@ -1,11 +1,13 @@
-"""Check that FREDDY's messages belong to the window in use, from which they take their colors."""
+"""Check that FREDDY's messages belong to the main window in use, from which they take their colors."""
 import os
 import unittest
 from unittest.mock import patch
 
 os.environ.setdefault('QT_QPA_PLATFORM', 'offscreen')
 try:
-    from PySide6.QtWidgets import QApplication, QDialog, QMainWindow, QMessageBox
+    from PySide6.QtCore import QEvent
+    from PySide6.QtWidgets import QApplication, QDialog, QMainWindow, QMessageBox, QProgressDialog, QWidget
+    from shiboken6 import isValid
     from ibc.ui_controls import messagebox
 except ImportError:
     QApplication = None
@@ -27,11 +29,30 @@ class Messages(unittest.TestCase):
                 found.append(message.call_args.args[0])
         return found
 
-    def test_a_message_belongs_to_the_window_in_use(self):
-        dialog = QDialog(self.window)
-        with patch.object(QApplication, 'activeWindow', return_value=dialog):
-            self.assertEqual(self.parents(), [dialog] * 4)
-            self.assertEqual(self.parents(parent=self.window), [self.window] * 4)
+    def test_a_message_belongs_to_the_main_window_in_use(self):
+        page = QWidget()
+        self.window.setCentralWidget(page)
+        dialog = QDialog(page)
+        for active in (self.window, dialog, QDialog(dialog)):
+            with patch.object(QApplication, 'activeWindow', return_value=active):
+                self.assertEqual(self.parents(), [self.window] * 4)
+                self.assertEqual(self.parents(parent=dialog), [dialog] * 4)
+
+    def test_a_progress_window_does_not_take_the_message_with_it(self):
+        progress, messages = QProgressDialog('Combining response grids…', 'Cancel', 0, 0, self.window), []
+
+        def information(parent, title, text):
+            messages.append(QMessageBox(QMessageBox.Icon.Information, title, text, parent=parent))
+            messages[0].show()
+            progress.close()
+            progress.deleteLater()
+            self.app.sendPostedEvents(progress, QEvent.Type.DeferredDelete)
+        with patch.object(QApplication, 'activeWindow', return_value=progress), \
+                patch.object(QMessageBox, 'information', information):
+            messagebox.showinfo('Material Mix', 'The search is done.')
+        self.assertFalse(isValid(progress))
+        self.assertTrue(isValid(messages[0]))
+        self.assertTrue(messages[0].isVisible())
 
     def test_no_window_is_active_when_a_long_run_ends(self):
         with patch.object(QApplication, 'activeWindow', return_value=None), \

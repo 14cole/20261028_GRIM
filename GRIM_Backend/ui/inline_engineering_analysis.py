@@ -788,7 +788,9 @@ class InlineEngineeringAnalysis(EngineeringAnalysisPresenter, QWidget):
         """The label of the cut that is being drawn, for its legend. A polarization view names the channels itself."""
         cut = getattr(self, "_display_cut", None)
         name, *rest = ("" if cut is None else cut.label).rsplit(" | ", 2)
-        return " | ".join((name, *(rest[-1:] if self.active_key == "polarization" else rest)))
+        if self.active_key == "polarization":
+            rest[:1] = [""] if len(rest) == 2 else []     # The look keeps its place in the label.
+        return " | ".join((name, *rest))
 
     def _display_line(self, axes, x, y, *, label=None, split_gaps=True, runs=None, **kwargs):
         x, y = np.asarray(x), np.asarray(y)
