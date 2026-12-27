@@ -15,16 +15,18 @@ With **Legend** off, Magnitude + phase, Frequency phase-slope fit and the three 
 | | `main` | UPD-128 |
 | --- | --- | --- |
 | Legend off, then: Update, Grid, Hold, another axis, another view or page and back, another theme, another size of the window, an analysis in the background | Comes back in 5 of 11 views | Stays off in every view |
-| Off and on again gives the same legends as before | Not in 4 views | Not in I/Q trajectory, as in `main` |
+| Off and on again gives the same legends as before | Not in 4 views | Yes, except the I/Q panels below |
 | Pictures of the views with the button on | | The same as in `main`, dot for dot, except the new gray edges of UPD-127 |
 | Ordinary plots after each of the 11 views: azimuth (rectangular and polar), frequency, elevation sweep, compare | Every legend is there | Every legend is there |
 
 ## Proposed addition
 
-In I/Q trajectory and in the linked panels of the other I/Q views, off and on again still gives a legend to panels that have none. The next Update takes it away. It is the same in `main`. Two lines in `GRIM_Backend/ui/iq_analysis.py` correct it. With them, every view is right, linked or not:
+A single I/Q trajectory has no legend at first and gets one if the button is pressed off and on. That is intended, and `test_a_single_trajectory_has_one_on_request` checks it; my script counts it as wrong. The linked panels beside an I/Q view get one in the same way, which covers part of their curves until the next Update. It is the same in `main`. One line in `_build` of `GRIM_Backend/ui/iq_analysis.py`, after the axes are made, corrects it and keeps the legend on request:
 
-- in `_build`, after the axes are made: `for ax in self.axes: ax._grim_shows_legend = False`
-- in `_add_legend`, before the button is read: `ax._grim_shows_legend = show`
+```python
+for ax in self.axes:
+    ax._grim_shows_legend = ax is self.iq_axes     # The linked panels have none.
+```
 
 ## For later, not new
 
