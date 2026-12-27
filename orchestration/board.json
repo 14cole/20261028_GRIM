@@ -1750,6 +1750,18 @@
       "base": "ca7b7a77dea226623d1d5e01c8a62b6d9880fa21",
       "merge": "8ff791bba72b594a701196bd3b83f9f7d2573b1f",
       "merged_on": "2026-12-27"
+    },
+    {
+      "id": "UPD-122",
+      "area": "All tabs",
+      "session": "Orchestrator, at the owner's request",
+      "title": "Move the PO Solver and Assembly calculations out of GHOST's folder",
+      "branch": "claude/pensive-thompson-qgtjro",
+      "sha": "fe21691ac33c9ac7ebabf4efc731ec63c6ff254a",
+      "state": "In review",
+      "next": "Complete Linux and Windows tests",
+      "comment": 8110601061,
+      "base": "8ff791bba72b594a701196bd3b83f9f7d2573b1f"
     }
   ],
   "waiting": [],
@@ -1949,7 +1961,8 @@
     8109176988,
     8109648626,
     8109716317,
-    8110181038
+    8110181038,
+    8110601061
   ],
   "owner_decisions": [
     "UPD-002: FREDDY refuses oblique TE through a magnetic directional layer and explains why (2026-12-23).",

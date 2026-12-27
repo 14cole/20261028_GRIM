@@ -96,6 +96,12 @@ jobs:
       - run: Remove-Item -Recurse -Force ../version/GRIM_Backend, ../version/tools/FREDDY
       - run: python -m unittest discover -s tests -v
         working-directory: ../version/tools/GHOST
+      - name: The calculations of the PO Solver and Assembly, which need GHOST but no window (since UPD-122)
+        if: success() || failure()
+        working-directory: ../version
+        run: |
+          git checkout -- GRIM_Backend
+          if (Test-Path GRIM_Backend/tests/test_assembly_mesh.py) { python -m unittest -v GRIM_Backend.tests.test_assembly_features GRIM_Backend.tests.test_assembly_mesh GRIM_Backend.tests.test_assembly_round_body GRIM_Backend.tests.test_assembly_surface_files }
 
   random:
     # The whole application used at random, with real Windows windows instead of the offscreen ones of the other jobs.
