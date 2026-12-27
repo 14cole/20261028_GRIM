@@ -275,11 +275,12 @@ class PlotSliderMixin:
         from GRIM_Backend.ui.sweep_export import start_sweep_export
         start_sweep_export(self)
 
-    def _tag_plot_slider_artists(self, before) -> None:
+    def _tag_plot_slider_artists(self, before, held=()) -> None:
         # Keep pre-existing held bands, but replace this slider's own
         # previous curves and bands. Markers re-snap after every render.
+        # A curve with a trace key in `held` was there before, and was only drawn again.
         for ax in self.plot_figure.axes:
             for artist in (*ax.lines, *ax.collections):
                 key = getattr(artist, "_grim_dataset_key", None)
-                if id(artist) not in before and key is not None:
+                if id(artist) not in before and key is not None and getattr(artist, "_grim_trace_key", None) not in held:
                     artist._grim_slider_trace = True

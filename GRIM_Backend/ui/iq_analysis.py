@@ -367,12 +367,17 @@ class IQController:
             def same_cut(other):
                 return (other.label == self.cut.label and np.array_equal(other.x, self.cut.x, equal_nan=True)
                         and np.array_equal(other.field, self.cut.field, equal_nan=True))
+            # The slider replaces the cut that it added last. One that was held anyway is not its own.
+            by_slider, slider_cut = getattr(self.panel, "_iq_slider_step", False), held[2] if cuts else None
+            if by_slider:
+                cuts = [other for other in cuts if other is not slider_cut]
+                slider_cut = None if not cuts or any(map(same_cut, cuts)) else self.cut
             cuts = [other for other in cuts if not same_cut(other)]
             cuts.append(self.cut)
             if len(cuts) > 16:
                 cuts = cuts[-16:]
                 self._notes.append("Hold displays the 16 most recently added distinct cuts.")
-            self.figure._grim_iq_held = (signature, cuts)
+            self.figure._grim_iq_held = (signature, cuts, slider_cut)
             def selected_peak(source):
                 valid = np.isfinite(source.field) & np.isfinite(source.x)
                 if self.panel._region() is not None:
@@ -905,14 +910,14 @@ def render_iq(panel, cut, mode, *, prepared=None):
     return IQController(panel, cut, mode, prepared=prepared)
 
 
-def prepare_iq(cut, mode, *, settings, reference=None, repeats=None, held=None, hold=False):
+def prepare_iq(cut, mode, *, settings, reference=None, repeats=None, held=None, hold=False, slider_step=False):
     """Prepare numerical I/Q series using captured values, without Qt/Matplotlib access."""
     def value(item):
         return SimpleNamespace(value=lambda: item, currentData=lambda: item)
     controls = SimpleNamespace(phase_offset=value(settings['phase_offset']),
                                delay_ns=value(settings['delay_ns']))
     panel = SimpleNamespace(floor=value(settings['floor_db']), phase_sign=value(settings['time_sign']),
-                            _region=lambda: settings['region'], _iq_hold=hold,
+                            _region=lambda: settings['region'], _iq_hold=hold, _iq_slider_step=slider_step,
                             _cut=lambda **kwargs: reference,
                             _iq_repeat_cuts=lambda: repeats or ([cut], []))
     state = IQController.__new__(IQController)
