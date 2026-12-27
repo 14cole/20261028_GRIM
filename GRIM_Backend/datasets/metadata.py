@@ -18,6 +18,7 @@ from GRIM_Backend.datasets.constants import (
     _ANGLE_UNITS,
     _FREQUENCY_UNITS,
     COMING_FROM_DIRECTION_CONVENTION,
+    GHOST_2D_FIELD_DOMAIN,
     SWAPPED_AXES_NOTE,
 )
 from GRIM_Backend.datasets.cross_pol import common_channels
@@ -1206,21 +1207,34 @@ class GridMetadataMixin:
             self._invalidate_assembly_sampling_hash(extra, coordinate_change)
         if not preserve_angular_contract:
             extra.pop("assembly_angular_coordinate_contract", None)
-            self._forget_phase_center_offsets(extra)
-        if coordinate_change == "swap-elevation-azimuth":
-            # The swapped angles no longer turn about the body's Z axis.
-            extra.pop("phase_center_translation_json", None)
-            self._note_swapped_axes(extra)
+            if coordinate_change == "swap-elevation-azimuth":
+                self._note_swapped_axes(extra)
+            else:
+                self._forget_phase_center_offsets(extra)
         return extra
 
     @staticmethod
     def _note_swapped_axes(container):
-        """Say in the phase reference that its angles were swapped, or swapped back."""
-        text = np.asarray(container.get("phase_reference", ""))
-        text = str(text.reshape(-1)[0]).strip() if text.size == 1 else ""
-        if text:
-            note = f"; {SWAPPED_AXES_NOTE}"
-            container["phase_reference"] = text.removesuffix(note) if text.endswith(note) else text + note
+        """Say in each text that declares body axes that its angles were swapped, or swapped back."""
+        note = f"; {SWAPPED_AXES_NOTE}"
+
+        def swapped(value):
+            text = np.asarray(value)
+            text = str(text.reshape(-1)[0]).strip() if text.size == 1 else ""
+            return text.replace(note, "") if note in text else text and text + note
+
+        for key, start in (("phase_reference", ""), ("complex_field_domain", GHOST_2D_FIELD_DOMAIN)):
+            text = swapped(container.get(key, ""))
+            if text and text.startswith(start):
+                container[key] = text
+        key = "phase_center_translation_json"
+        if key in container:
+            try:
+                record = json.loads(str(np.asarray(container[key]).reshape(()).item()))
+                record["direction_convention"] = swapped(record["direction_convention"])
+                container[key] = json.dumps(record, sort_keys=True)
+            except (KeyError, TypeError, ValueError):
+                container.pop(key)
 
     @staticmethod
     def _forget_phase_center_offsets(extra):
