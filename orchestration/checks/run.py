@@ -32,10 +32,13 @@ SLOW = ('test_twod_fmm', 'test_plot_window', 'test_isar_body_frame', 'test_assem
 def jobs_for(tree, out, args):
     jobs = []
     if not args.probes:
+        taken = set()
         for folder, base in SUITES.items():
             for path in sorted((tree / folder).glob('test_*.py')):
                 start = os.path.relpath(tree / folder, tree / base)
-                target = out / 'tests' / f'{path.stem}.json'
+                # Two suites can have a file of the same name, and both can run at the same moment.
+                target = out / 'tests' / (f'{path.stem}.json' if path.stem not in taken else f'{path.stem}-{pathlib.Path(base).name}.json')
+                taken.add(path.stem)
                 jobs.append((path.stem, [sys.executable, str(HERE / 'run_test_file.py'), start, path.name,
                                          str(target)], tree / base, target))
     if not args.tests:

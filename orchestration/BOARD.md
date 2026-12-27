@@ -1,11 +1,13 @@
 The one route into `main` for updates to the GRIM suite: Plotting, ISAR, Assembly, PPT, Python, FREDDY and GHOST. Sessions enroll and submit by commenting on this issue. The orchestrator reviews every update, cross-reviews it against the others, merges it, and is the only one who edits this page.
 
-**main** is [`ca7b7a77`](https://github.com/14cole/20261028_GRIM/commit/ca7b7a77dea226623d1d5e01c8a62b6d9880fa21). All tests pass on it, on Windows and Linux. On the owner's Windows PC, the tabs were right as well when they were last checked, on 2026-12-26 before the newest 16 updates ([report](https://github.com/14cole/20261028_GRIM/issues/81#issuecomment-8098923663)).
+**main** is [`34129871`](https://github.com/14cole/20261028_GRIM/commit/34129871faf98b89b31e30d9ec12633671d5ec0a). All tests pass on it, on Windows and Linux. On the owner's Windows PC, the tabs were right as well when they were last checked, on 2026-12-26 before the newest 18 updates ([report](https://github.com/14cole/20261028_GRIM/issues/81#issuecomment-8098923663)).
 
 **After you update, run `Setup_GRIM.bat` once more.** It takes less than a minute. It adds `h5py`, which GRIM needs to read newer Exodus meshes, and exchanges PySide6, the library for the windows, for a version without a fault that could end GRIM. The lines with "ERROR" about `pyside6-pdf` and `pyside6-webengine` do no harm, because GRIM uses neither. It must end with "Setup complete".
 
 What you will notice:
 
+- **Tidier folders, the same window.** GHOST's folder holds only GHOST now. The calculations of the PO Solver and Assembly are in `GRIM_Backend`, and 12,400 lines are gone: code that nothing used, and a finished study. Only if you start the scripts for feature files yourself, note their new folder, `GRIM_Backend/assembly/calculation` ([where things are](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/UPD-122/README.md)).
+- **Assembly, Interference page:** "Check model validation study…" works. It always ended with an error before.
 - **New in Assembly: lines from a CSV of points, gaps around a round body, and inlets.** A line is a CSV of points and one 2-D file. It follows the surface between the points, and GRIM tells which points float off it. A gap all the way around a round body comes from two GHOST files, and an inlet or another 3-D part from one file that is already subtracted. Lines typed by hand, the line CSV with 15 columns and the wing part are gone: wings belong in the body's mesh. A vehicle that was saved with a wing opens without it and says so ([review](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/UPD-118/README.md)).
 - **New in the PO Solver: GHOST can solve the round body of a rocket**, with one checkbox, and PO adds the fins. This is closer near the nose and the tail.
 - **New in Plotting:** merged files, and files with swapped elevation and azimuth, keep the right body axes, so ISAR shows a target in the right place. Interp Az works across the end of a file's azimuths, and Phase Center follows the range law that the file declares.
@@ -30,13 +32,11 @@ What you will notice:
 - **GRIM no longer ends without a message** when a dialog closes while a file loads. That happened rarely, and the fault was older than the updates ([cause and tests](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/crash_in_background/README.md)).
 - **FREDDY** no longer gives hidden errors when the window goes to a monitor with another scaling ([cause and tests](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/two_monitors/README.md)). I first wrote here that GRIM ends then. That was only so in my simulation.
 
-Last updated 2026-12-27 02:50 UTC.
+Last updated 2026-12-27 03:33 UTC.
 
 ## Submissions
 
-| ID | Update | Commit | State | Next |
-|---|---|---|---|---|
-| UPD-121 | **All tabs** · Remove unused code and finished leftovers | [`d8d2a3c4`](https://github.com/14cole/20261028_GRIM/commit/d8d2a3c4456ed68a71872af81817e9b34c227f2c) | In review | Complete Linux and Windows tests |
+None in progress.
 
 ## Skeptical review of `main`
 
@@ -173,6 +173,8 @@ The owner has everything that was merged since 2026-12-24 checked once more, by 
 | UPD-118 | **Assembly** · Assembly: one line part from a CSV of points and a 2-D response, checked against the surface | [`ca7b7a77`](https://github.com/14cole/20261028_GRIM/commit/ca7b7a77dea226623d1d5e01c8a62b6d9880fa21) | 2026-12-27 |
 | UPD-119 | **Assembly** · Assembly: "Line by hand" and the 15-column line CSV are gone | [`ca7b7a77`](https://github.com/14cole/20261028_GRIM/commit/ca7b7a77dea226623d1d5e01c8a62b6d9880fa21) | 2026-12-27 |
 | UPD-120 | **Assembly** · No wing part in the Assembly tab; GHOST's hidden Line Expansion page is gone | [`ca7b7a77`](https://github.com/14cole/20261028_GRIM/commit/ca7b7a77dea226623d1d5e01c8a62b6d9880fa21) | 2026-12-27 |
+| UPD-121 | **All tabs** · Remove unused code and finished leftovers | [`8ff791bb`](https://github.com/14cole/20261028_GRIM/commit/8ff791bba72b594a701196bd3b83f9f7d2573b1f) | 2026-12-27 |
+| UPD-122 | **All tabs** · Move the PO Solver and Assembly calculations out of GHOST's folder | [`34129871`](https://github.com/14cole/20261028_GRIM/commit/34129871faf98b89b31e30d9ec12633671d5ec0a) | 2026-12-27 |
 
 ## Questions for the owner
 
