@@ -37,6 +37,7 @@ New: `GRIM_Backend/docs/PO_SOLVER_METHOD.md` says how the PO solver calculates. 
 | All tabs and pages before and after ([same_look.py](same_look.py)) | 13 of 14 pictures the same dot for dot. The Python tab shows a script with the name of the folder in which I ran it. 2,866 texts are the same, apart from the free memory |
 | A vehicle saved before the move ([saved_vehicle.py](saved_vehicle.py)) | Opens, and its result is the same bit for bit, built with and without the window |
 | GRIM without a GHOST folder | The same messages as before |
+| The new version copied over the old folder, with the 35 old files of both updates left behind | GRIM starts, gives the same results, and its own diagnosis says READY |
 | Time to open the window and each tab ([every_tab.py](every_tab.py) opens them) | The same: window 1.3 s, PO Solver 0.16 s, Assembly 0.48 s, GHOST 0.39 s |
 | Every moved module imported first and alone, without Qt | Works |
 | Every name that the code takes from GRIM's own modules ([names.py](../../checks/names.py)) | All exist: 5,857 imports, of which 2,283 only run inside a function, and 1,624 uses such as `workflow.name` |
