@@ -373,6 +373,26 @@ def nothing_in_common(left, right, common, region=None):
     return f"{names} have no common {left.axis}{where}, so there is nothing to compare."
 
 
+def nothing_usable(left, right, region=None):
+    """What to say if two cuts have common samples, but none with a phase in both."""
+    where = "" if left.whole and right.whole else " among the selected samples"
+    indices = aligned_cuts(left, right)
+    if region is not None:
+        x = left.x[indices[0]]
+        indices = [index[(x >= min(region)) & (x <= max(region))] for index in indices]
+        where += " in the region"
+    names, without = [cut.label.rsplit(" | ", 2)[0] for cut in (left, right)], {}
+    for name, cut, index in zip(names, (left, right), indices):
+        if not np.any(np.isfinite(cut.field[index]) & (cut.field[index] != 0)):
+            without.setdefault("phase" if np.any(np.isfinite(cut.power[index])) else "data", []).append(name)
+    if without:
+        said = " and ".join(f"{' and '.join(each)} {'has' if len(each) == 1 else 'have'} no {what}"
+                            for what, each in without.items())
+        axis = {"frequency": "frequencies"}.get(left.axis, left.axis + "s")
+        return f"{said} at the common {axis}{where}, so there is nothing to compare."
+    return f"{' and '.join(names)} have no usable phase at the same {left.axis}{where}, so there is nothing to compare."
+
+
 def phase_residual(left, right, *, floor_db=-60., maximum_gap=None, region=None):
     ia, ib = aligned_cuts(left, right)
     x, a, b = left.x[ia], left.field[ia], right.field[ib]
