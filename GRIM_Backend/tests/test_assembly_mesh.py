@@ -1150,7 +1150,7 @@ class EstimateFile(shared.BuildFiles):
         self.assertIn("azimuth 90 is taken as the nose",
                       " ".join(self.plan(moved).validation_warnings))
         self.moved(body, "away.grim", x=0.0254)
-        with self.assertRaisesRegex(ValueError, r"away.grim was moved by \(1, 0, 0\) in with Phase Center, but its mesh "
+        with self.assertRaisesRegex(ValueError, "^away.grim was moved with Phase Center, but its mesh "
                                                 "was not.*Choose the file from before the move"):
             self.plan(self.dir / "away.grim")
         write_stl(self.dir / "wider.stl", box((0.41, 1.0, 0.2)))

@@ -51,9 +51,9 @@ class Piece:
     def __init__(self, name, response):
         from GRIM_Backend.po.calculation.mesh_estimate import nose_azimuth_of
         from ghost_backend.assembly.fields import (
-            _canonical_3d_channel_indices, _load_grim, _optional_scalar_text,
+            _LEGACY_BASE_ASSUMPTIONS_KEY, _canonical_3d_channel_indices, _load_grim, _optional_scalar_text,
             _validate_declared_coherent_base, assembly_response_physics_sha256,
-            load_body_requested_radar_grid, validate_assembly_base_grid_metadata,
+            load_body_requested_radar_grid, phase_center_move, validate_assembly_base_grid_metadata,
         )
 
         self.name, self.path = name, str(response)
@@ -68,7 +68,9 @@ class Piece:
         if "cavity frame" in str(payload.get("phase_reference", "")):
             raise ValueError(f"Part {name!r}: {self.file} is for a part that is placed at points. "
                              "Choose the CSV of its points too.")
+        self.moved_m = phase_center_move(payload, self.file)[1]
         field = _validate_declared_coherent_base(payload, self.file)
+        self.unsaid = field[_LEGACY_BASE_ASSUMPTIONS_KEY]
         self.channels, places = _canonical_3d_channel_indices(field["polarizations"], self.file, cross_pol=False)
         self._samples = np.asarray(field["_amp"], complex)[..., places]
         # Of the stored samples; what the file leaves unsaid is filled in.

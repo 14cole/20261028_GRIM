@@ -13,16 +13,18 @@ import numpy as np
 from GRIM_Backend.assembly.calculation import workflow
 from GRIM_Backend.assembly.calculation.inspector import ContributionInspector, part_cut
 from GRIM_Backend.assembly.calculation.placed_response import load_placed_response
+from GRIM_Backend.assembly.gaps import response_traits, subtract_gap
 from GRIM_Backend.assembly.line_points import Skin
 from GRIM_Backend.assembly.placed_points import check_points, lay_points, point_rows, read_points
 from GRIM_Backend.datasets.grid import RcsGrid
-from GRIM_Backend.datasets.transforms import translate_phase_center
+from GRIM_Backend.datasets.transforms import crop_dataset, offset_db, translate_phase_center
 from GRIM_Backend.geometry.frames import CAD2AXIS, to_axis_frame
 from GRIM_Backend.geometry.surface import TriangleSurface
 from ghost_backend.assembly import fields
 from ghost_backend.assembly.line_expansion import (
     C0, SeamCoefficients, expand_perimeter, prepare_perimeter_frame,
 )
+from ghost_backend.data_tools.cem_tools import grim_native
 from ghost_backend.data_tools.cem_tools.native_samples import decode_native_samples
 from ghost_backend.geometry import triangle_tree
 from ghost_backend.geometry.line_visibility import skin_height_along_pieces
@@ -71,7 +73,7 @@ def write_line_response(path, angles, frequencies, tm, te):
         raw_complex_amplitude_preserved=True, rcs_domain="power_phase",
         power_domain="linear_rcs", source_path="", history="test",
         units=json.dumps(dict(azimuth="deg", elevation="deg", frequency="GHz",
-                              rcs_log_unit="dBsm", rcs_linear_quantity="sigma_2d")),
+                              rcs_log_unit="dBke", rcs_linear_quantity="sigma_2d")),
     ), str(path))
 
 
@@ -607,6 +609,19 @@ class RingGaps(RoundBodies):
         self.assertEqual(amplitude(self.features(few)).shape[:2], (1, 1))
         self.assertEqual(self.ringed("tube.grim", {**self.ring, "enabled": False}).ring_paths_cad_m, {})
 
+    def test_a_moved_body_is_refused(self):
+        """The gap is read from the bodies' own solutions, which stay about the first origin."""
+        for name in ("tube", "notched"):
+            self.moved(f"{name}.grim", f"{name}_moved.grim", x=0.05)
+        for ring in (self.ring, self.pair("notched_moved.grim", "tube_moved.grim")):
+            with self.assertRaisesRegex(ValueError, "^tube_moved.grim was moved with Phase Center, but a gap around the "
+                                                    "body stays.*from before the move, and move the finished vehicle"):
+                self.ringed("tube_moved.grim", ring)
+        # A pair that was moved counts as solved.
+        plan = self.ringed("tube.grim", self.pair("notched_moved.grim", "tube_moved.grim"))
+        self.features(plan)
+        np.testing.assert_allclose(amplitude(load(plan.output_path)), amplitude(load(self.dir / "notched.grim")), atol=1e-12)
+
     def test_what_does_not_fit_is_refused(self):
         shutil.copy(self.dir / "tube.grim", self.dir / "same.grim")
         self.body("other.grim", self.AZIMUTHS)
@@ -715,16 +730,39 @@ class SolvedPieces(RoundBodies):
 
     def test_a_piece_that_phase_center_moved(self):
         """Solved about another origin than the body, and moved to that of the body."""
-        self.moved("inlet.grim", "off.grim", x=-0.03, z=0.02)
-        self.write_in("off.grim", phase_reference=str(load(self.inlet)["phase_reference"]))
+        self.moved("inlet.grim", "away.grim", x=-0.03, z=0.02)
+        self.rewrite(self.dir / "away.grim", "off.grim", lambda payload: (
+            payload.pop("phase_center_translation_json"),
+            payload.update(phase_reference=load(self.inlet)["phase_reference"])))
         self.moved("off.grim", "fixed.grim", x=0.03, z=-0.02)
         off, fixed = (self.with_piece(name) for name in ("off.grim", "fixed.grim"))
+        # In the vehicle's axes: the nose is at azimuth 0 of the files.
         self.assertEqual([str(text) for text in fixed.validation_warnings if "moved" in text], [
-            "fixed.grim was moved by (1.181, 0, -0.7874) in with Phase Center. Its origin is now there."])
+            "fixed.grim was moved by (0, 1.181, -0.7874) inches with Phase Center, in the vehicle's axes "
+            "(x right, y nose, z up). Its origin is now there."])
         self.assertNotIn("moved", str(off.validation_warnings))
+        self.assertNotIn("does not state", str(fixed.validation_warnings))
         np.testing.assert_allclose(amplitude(self.features(fixed)), self.added, atol=1e-6)
         wrong = amplitude(self.features(self.with_piece("off.grim")))
         self.assertGreater(np.abs(wrong - self.added).max(), 0.1 * np.abs(self.added).max())
+
+    def test_a_piece_that_leaves_its_conventions_unsaid(self):
+        """It is used like a body that does, and the build says so."""
+        conventions = ("phase_reference", "amplitude_convention", "complex_field_domain")
+        for name, unsaid in (("silent.grim", conventions), ("amplitude.grim", conventions[1:2])):
+            with np.load(self.inlet, allow_pickle=False) as data, open(self.dir / name, "wb") as stream:
+                np.savez(stream, **{key: data[key] for key in data.files if key not in unsaid})
+        plan = self.with_piece("silent.grim")
+        said, = (text for text in plan.validation_warnings if "does not state" in text)
+        self.assertRegex(said, "^silent.grim does not state its phase origin, amplitude convention, kind of field. "
+                               ".*If its solver used others, Inlet is added in the wrong place or with the wrong phase")
+        self.assertNotIn(said, plan.record_notes)       # to check
+        np.testing.assert_allclose(amplitude(self.features(plan)), self.added, atol=1e-12)
+        # The kind of field says what the amplitude is.
+        self.assertNotIn("does not state", str(self.with_piece("amplitude.grim").validation_warnings))
+        # Phase Center has no text to put its remark after, but keeps a record.
+        self.moved("silent.grim", "moved.grim", x=0.0254)
+        self.assertIn("moved.grim was moved by (0, 1, 0) inches", str(self.with_piece("moved.grim").validation_warnings))
 
     def test_a_piece_without_cross_pol(self):
         def two_channels(payload):
@@ -1077,7 +1115,7 @@ class PlacedParts(BuildFiles):
         np.testing.assert_allclose(added["back"], added["off"], atol=1e-6 * strongest)
         self.assertGreater(np.abs(added["off"] - added["latch"]).max(), 0.5 * strongest)
         self.assertEqual(said, {"latch": [], "off": [], "back": [], "fixed": [
-            "fixed.grim was moved by (0.1575, -0.1181, 0.2362) in with Phase Center. Its origin is now there."]})
+            "fixed.grim was moved by (0.1575, -0.1181, 0.2362) inches with Phase Center. Its origin is now there."]})
 
     def test_what_a_placed_part_needs(self):
         level = np.arange(0.0, 91.0, 10.0)
@@ -1333,19 +1371,76 @@ class MovedOrigin(BuildFiles):
         np.testing.assert_allclose(built["fixed"], built["seam"], atol=1e-6 * strongest)
         self.assertGreater(np.abs(built["off"] - built["seam"]).max(), 0.5 * strongest)
         self.assertEqual(said, {"seam": [], "off": [], "fixed": [
-            "fixed.grim was moved by (0.7874, 0.3937, 0) in with Phase Center. Its origin is now there."]})
+            "fixed.grim was moved by (0.7874, 0.3937, 0) inches with Phase Center. Its origin is now there."]})
 
     def test_a_body(self):
+        """The mesh has to move by what the build says: in the vehicle's axes, not in those of the file."""
         self.body("body.grim", np.arange(0.0, 360.0, 30.0))
-        self.moved("body.grim", "away.grim", x=0.0254)
-        plan = self.plan(self.dir / "away.grim")
-        note, = (text for text in plan.validation_warnings if "Phase Center" in text)
-        self.assertEqual(note, "away.grim was moved by (1, 0, 0) in with Phase Center. The mesh and the parts must "
-                               "have their origin there too.")
-        self.assertNotIn(note, plan.record_notes)       # to check
+        self.moved("body.grim", "away.grim", x=0.0254, y=-0.0508, z=0.0127)
+        for nose, by in ((0.0, "(2, 1, 0.5)"), (90.0, "(1, -2, 0.5)")):
+            plan = self.plan(self.dir / "away.grim", f"vehicle_{nose:g}.grim", nose_azimuth_deg=nose)
+            note, = (text for text in plan.validation_warnings if "Phase Center" in text)
+            self.assertEqual(note, f"away.grim was moved by {by} inches with Phase Center, in the vehicle's axes "
+                                   "(x right, y nose, z up). The mesh and the parts must have their origin there too.")
+            self.assertNotIn(note, plan.record_notes)       # to check
+            self.assertNotIn("does not state", str(plan.validation_warnings))
         added = amplitude(self.features(plan))
         np.testing.assert_allclose(amplitude(load(plan.output_path)) - added, amplitude(load(self.dir / "away.grim")),
                                    atol=1e-9)
+        # The saved vehicle is about that origin too, and says so when more is added to it.
+        shutil.copy(plan.output_path, self.dir / "stage.grim")
+        again = self.plan(self.dir / "stage.grim", line_locations_csv=None, line_datasets={}, nose_azimuth_deg=90.0)
+        self.assertIn("stage.grim was moved by (1, -2, 0.5) inches", str(again.validation_warnings))
+
+    def test_a_move_whose_axes_were_turned_later(self):
+        """The numbers belong to the axes before that, so they are not given."""
+        self.body("body.grim", np.arange(0.0, 360.0, 30.0))
+        self.moved("body.grim", "away.grim", x=0.0254)
+        RcsGrid.load(str(self.dir / "away.grim")).shift_azimuth(90.0).save(str(self.dir / "turned.grim"))
+        said = str(self.plan(self.dir / "turned.grim").validation_warnings)
+        self.assertIn("turned.grim was moved with Phase Center. The mesh and the parts must", said)
+
+    def test_only_responses_with_one_origin_are_subtracted(self):
+        """In Assembly and in GHOST's CEM Tools: off by many times the gap if only one of the two moved."""
+        angles = np.arange(0.0, 181.0, 1.0)
+        tm, te = plate_strip(0.06, angles, np.array([GHZ]))
+        for name, share in (("with.grim", 1.02), ("without.grim", 1.0)):
+            write_line_response(self.dir / name, angles, [GHZ], share * tm, share * 0.4 * te)
+        self.moved("with.grim", "with_moved.grim", 0.02, 0.01)
+        self.moved("without.grim", "without_moved.grim", 0.02, 0.01)
+        self.moved("without.grim", "half.grim", 0.02)
+        self.moved("half.grim", "without_in_two.grim", y=0.01)
+        for name in ("with", "without"):
+            RcsGrid.load(str(self.dir / f"{name}_moved.grim")).shift_azimuth(30.0).save(
+                str(self.dir / f"{name}_turned.grim"))
+
+        def assembly(one, other):
+            return load(subtract_gap(self.dir / one, self.dir / other))
+
+        def cem_tools(one, other):
+            return grim_native.subtract_payloads(
+                *(grim_native.load_grim(self.dir / name) for name in (one, other)), featured_label=one, clean_label=other)
+
+        look = np.radians(angles)
+        turn = np.exp(-4j * np.pi * GHZ * 1e9 / C0 * (0.02 * np.cos(look) + 0.01 * np.sin(look)))
+        for subtract in (assembly, cem_tools):
+            plain = amplitude(subtract("with.grim", "without.grim"))
+            for other in ("without_moved.grim", "without_in_two.grim"):
+                with self.subTest(other, by=subtract.__name__):
+                    made = subtract("with_moved.grim", other)
+                    np.testing.assert_allclose(amplitude(made), plain * turn[:, None, None, None], atol=1e-9)
+                    np.testing.assert_allclose(fields.phase_center_move(made)[1], (0.02, 0.01, 0.0), atol=1e-12)
+            self.assertFalse(fields.phase_center_move(subtract("with.grim", "without.grim"))[1].any())
+            for one, other, said in (
+                    ("with_moved.grim", "without.grim", r"with_moved.grim was moved by \(0.787402, 0.393701, 0\) inches "
+                     "with Phase Center and without.grim was not, so they have different origins. Move both alike, or "
+                     "subtract them first"),
+                    ("with.grim", "without_moved.grim", "without_moved.grim was moved by .* and with.grim was not"),
+                    ("with_moved.grim", "half.grim", "with_moved.grim was moved by .* and half.grim was moved by"),
+                    ("with_turned.grim", "without_turned.grim", "its angles were changed after that")):
+                with self.subTest(one, less=other, by=subtract.__name__), self.assertRaisesRegex(
+                        (ValueError, grim_native.CemToolError), said):
+                    subtract(one, other)
 
     def test_other_notes_are_still_refused(self):
         self.body("body.grim", np.arange(0.0, 360.0, 30.0))
@@ -1372,6 +1467,30 @@ class WholeSolutions(BuildFiles):
         with open(self.dir / "seam.grim", "wb") as stream:
             np.savez(stream, **kept, coherent_sample_qa_json='{"operation":"coherent-subtract"}')
         self.assertEqual(said(), [])
+
+    def test_after_an_operation_in_plotting(self):
+        """Phase Center, Crop and Offset take out the solver's record. The solution is still a whole one."""
+        for name, share in (("with.grim", 1.0), ("without.grim", 0.9)):
+            self.rewrite(self.dir / "seam.grim", name, lambda payload: payload.update(
+                solver_metadata_json="{}", rcs_amp_real=share * payload["rcs_amp_real"],
+                rcs_amp_imag=share * payload["rcs_amp_imag"], rcs_power=share ** 2 * payload["rcs_power"]))
+        whole, other = (RcsGrid.load(str(self.dir / name)) for name in ("with.grim", "without.grim"))
+        made = subtract_gap(self.dir / "with.grim", self.dir / "without.grim")
+        operations = {
+            "move": lambda grid: translate_phase_center(grid, x_m=0.01, y_m=0.0, z_m=0.0),
+            "crop": lambda grid: crop_dataset(grid, azimuth_range=(0.0, 90.0)),
+            "offset": lambda grid: offset_db(grid, 1.0),
+            "join": lambda grid: RcsGrid.join_many(crop_dataset(grid, azimuth_range=(0.0, 90.0)),
+                                                   crop_dataset(grid, azimuth_range=(91.0, 180.0)))}
+        for expected, source in ((True, whole), (False, whole.coherent_subtract(other)), (False, RcsGrid.load(made))):
+            for name, change in operations.items():
+                with self.subTest(name, whole=expected, source=str(source.history)[:30]):
+                    change(source).save(str(self.dir / "changed.grim"))
+                    self.assertIs("whole" in response_traits(self.dir / "changed.grim"), expected)
+        body = self.body("body.grim", np.arange(0.0, 360.0, 30.0))
+        operations["move"](whole).save(str(self.dir / "moved.grim"))
+        self.assertIn("is a whole 2-D solution, not a difference", str(self.plan(
+            body, line_datasets={"seam": str(self.dir / "moved.grim")}).validation_warnings))
 
 
 class LineFade(BuildFiles):
