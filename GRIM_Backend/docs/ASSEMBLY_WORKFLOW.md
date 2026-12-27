@@ -156,11 +156,13 @@ active.
 
 Pieces of the mesh that are drawn inside out, such as a mirrored wing in a CAD export,
 are turned the right way for the checks, and a note for the record says so. Only a mesh
-with holes cannot tell which side is out: if a build refuses its normals, turn on **Flip
-mesh normals** under **More options**.
+with holes cannot tell which side is out. **More options → Show mesh normals** shows it in the
+3-D view: a side that the normals point away from is blue, with arrows, and its back is red. The
+body should be blue all around. If it is red, check **Flip mesh normals**. For a closed mesh there
+is nothing to flip.
 
-**The body hides parts behind it** leaves out a point or line where the body
-blocks the view. It is switched on when a mesh or a BoR body is chosen.
+**Shadowing** leaves out a point or line at the angles where the body blocks the view of it. It is on by
+default. A vehicle that was saved without it stays without it.
 
 ### A body from the PO solver
 

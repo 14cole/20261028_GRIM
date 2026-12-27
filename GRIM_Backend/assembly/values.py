@@ -122,7 +122,7 @@ class FeatureAssemblyValues:
     surface_mesh: str = ""
     surface_units: str = ""
     flip_surface_normals: bool = False
-    shadow: bool = False
+    shadow: bool = True
     shadow_bias_m: float | None = None
     point_locations_csv: str = ""
     line_locations_csv: str = ""

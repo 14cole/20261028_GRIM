@@ -13,11 +13,12 @@ import numpy as np
 SHOWN = 28_000          # triangles of a mesh in the 3-D view at most; it takes 30,000
 _PARTS_ACROSS = 16      # into which the body is split there at least
 _KEPT = 32              # meshes whose drawing is kept
+_CLOSED, _FLIPS, _TURNED_OVER = 1, 2, 4         # what is known of a triangle, beside 8 times its part
 _drawings, _turn = {}, Lock()
 
 
 def solid_skin(triangles, most=SHOWN):
-    """``for_the_view`` for a mesh of one part: its triangles, and which belong to a closed piece.
+    """``for_the_view`` for a mesh of one part: its triangles, which belong to a closed piece, and their normals.
 
     The last ones are kept, as a vehicle is drawn anew after every change to any of its parts.
     """
@@ -36,24 +37,51 @@ def solid_skin(triangles, most=SHOWN):
     return drawing
 
 
+def normal_arrows(triangles, normal, count=140):
+    """Up to ``count`` places spread evenly over drawn triangles, with the unit normal at each, whether
+    Flip mesh normals turns it, and a length for the arrows that leaves room between them.
+    """
+    spread = np.cross(triangles[:, 1] - triangles[:, 0], triangles[:, 2] - triangles[:, 0])
+    size = np.linalg.norm(spread, axis=1)
+    spread *= (np.sign(normal) / np.maximum(size, 1e-300))[:, None]
+    # Of the triangles in one cell of a grid the largest has the arrow, for each side that they face.
+    middle, apart = triangles.mean(axis=1), math.sqrt(0.5 * size.sum() / count)
+    across = 0.5 * apart
+    main = np.argmax(np.abs(spread), axis=1)
+    facing = 2 * main + (spread[np.arange(len(spread)), main] > 0.0)
+    order = np.argsort(-size, kind="stable")
+    while True:
+        cell = np.floor((middle - middle.min(axis=0)) / max(across, 1e-300))
+        first = np.unique(np.column_stack((cell, facing))[order], axis=0, return_index=True)[1]
+        if len(first) <= count:
+            chosen = order[np.sort(first)]
+            chosen = chosen[size[chosen] > 0.0]
+            return middle[chosen], spread[chosen], np.abs(normal[chosen]) == 2, 0.8 * apart
+        across *= 1.1
+
+
 def for_the_view(triangles, part, parts, most=SHOWN):
     """At most ``most`` of these triangles without gaps between them, for each of the ``parts``
-    that ``part`` numbers: with their outside out, and whether each belongs to a closed piece.
+    that ``part`` numbers: with their outside out, whether each belongs to a closed piece, and
+    whether its normal is on the side that it is drawn from (> 0) or on the other one (< 0).
+    That is 2 or -2 for the triangles that Flip mesh normals turns, and else 1 or -1.
     """
     from GRIM_Backend.geometry import orientation as skin
 
     extent = np.ptp(triangles.reshape(-1, 3), axis=0).max()
     corner = skin.welded(triangles, extent)
     kept = (corner != corner[:, [1, 2, 0]]).all(axis=1) & skin.drawn_once(corner)
-    triangles, corner, label = triangles[kept], corner[kept], 2 * part[kept]
+    triangles, corner, label = triangles[kept], corner[kept], 8 * part[kept] + _FLIPS
     if len(triangles):
         try:
             # As the solver does, but a face that two solids share stays for when one is hidden.
-            rest = np.flatnonzero(~skin.shared_faces(triangles, corner))
+            shared = skin.shared_faces(triangles, corner)
+            rest = np.flatnonzero(~shared)
             found = skin.outside(triangles[rest], corner[rest])
             turn = rest[found.turn]
             triangles[turn], corner[turn] = triangles[turn][:, ::-1], corner[turn][:, ::-1]
-            label[rest] += ~found.open[found.part]
+            label[shared] -= _FLIPS
+            label[rest] += np.where(found.open[found.part], 0, _CLOSED - _FLIPS)
         except ValueError:                      # its outside is unclear
             pass
     if len(triangles) > most:
@@ -63,7 +91,8 @@ def for_the_view(triangles, part, parts, most=SHOWN):
             aim *= 0.95 * most / max(len(shown[0]), 1)
         triangles, label = shown
     triangles, label = _without_long_sides(triangles, label, extent / _PARTS_ACROSS, most)
-    return [(triangles[label // 2 == number], label[label // 2 == number] % 2 == 1)
+    normal = np.where(label & _FLIPS, 2, 1) * np.where(label & _TURNED_OVER, -1, 1)
+    return [tuple(each[label // 8 == number] for each in (triangles, (label & _CLOSED) != 0, normal))
             for number in range(parts)]
 
 
@@ -113,4 +142,4 @@ def _with_fewer_corners(triangles, corner, label, most):
     # One that was turned over by this is drawn from both sides, or it would leave a hole.
     turned = np.einsum("ij,ij->i", spread[kept], np.cross(
         triangles[:, 1] - triangles[:, 0], triangles[:, 2] - triangles[:, 0])) <= 0.0
-    return triangles, label - (label % 2) * turned
+    return triangles, np.where(turned, label & ~_CLOSED | _TURNED_OVER, label)

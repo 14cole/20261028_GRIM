@@ -917,6 +917,8 @@ if GUI_AVAILABLE:
         preview_hint = Signal(str)
         # The drawn geometry still holds, but its placement checks do not.
         checks_stale = Signal()
+        # Whether the 3-D view shows the normals of the mesh, and whether they are flipped.
+        normals_changed = Signal(bool, bool)
 
         def __init__(
             self,
@@ -1088,9 +1090,12 @@ if GUI_AVAILABLE:
                 self.surface_units.addItem(label, value)
             self.surface_units.setCurrentIndex(self.surface_units.findData("inches"))
             self.flip_normals = QCheckBox("Flip mesh normals", body_group)
-            self.shadow = QCheckBox("The body hides parts behind it", body_group)
+            self.mesh_normals = QCheckBox("Show mesh normals", body_group)
+            self._mesh_flips: bool | None = None        # whether a flip turns any of it, once it is drawn
+            self.shadow = QCheckBox("Shadowing: the body hides parts behind it", body_group)
+            self.shadow.setChecked(self.model.values.shadow)
             self.shadow.setToolTip(
-                "Leave out a point or line where the body blocks the view of it."
+                "A point or line does not count at angles where the body blocks the view of it."
             )
             self.base_picker.setToolTip(
                 "The clean body's response, from any solver. Its frequencies and "
@@ -1134,6 +1139,11 @@ if GUI_AVAILABLE:
                 "For a mesh with holes whose triangles face inward. Closed pieces are "
                 "turned the right way on their own."
             )
+            self.mesh_normals.setToolTip(
+                "Colors the mesh in the 3-D view: blue where its normals point to you, red where they "
+                "point away. A body that is right is blue all around."
+            )
+            body_form.addRow(self.mesh_normals)
             body_form.addRow(self.flip_normals)
             self.body_turn = QLineEdit(body_more)
             self.body_turn.setPlaceholderText("Blank: same axes as the mesh")
@@ -1615,6 +1625,10 @@ if GUI_AVAILABLE:
             self.bind_surface_button.clicked.connect(
                 self.bind_selected_surface
             )
+            for control in (self.mesh_normals, self.flip_normals):
+                control.toggled.connect(lambda _on: self.normals_changed.emit(
+                    self.mesh_normals.isChecked(), self.flip_normals.isChecked()))
+            self.flip_normals.clicked.connect(lambda: self.mesh_normals.setChecked(True))
             self.flip_normals.toggled.connect(self._mark_preview_stale)
             self.flip_normals.toggled.connect(self._schedule_geometry_preview)
             self.shadow.toggled.connect(self._mark_checks_stale)
@@ -2873,9 +2887,13 @@ if GUI_AVAILABLE:
                 not busy and full_ready and (not validation_current or warnings_reviewed)
             )
             for widget in (self.base_picker, self.surface_picker, self.coordinate_units, self.surface_units,
-                           self.flip_normals, self.load_recipe_button, self.create_variant_button,
+                           self.load_recipe_button, self.create_variant_button,
                            self.add_part_button, self.remove_part_button):
                 widget.setEnabled(not busy)
+            closed = surface_selected and self._mesh_flips is False
+            self.mesh_normals.setEnabled(surface_selected)
+            self.flip_normals.setEnabled(not busy and not (closed and not self.flip_normals.isChecked()))
+            self.flip_normals.setText("Flip mesh normals" + (" (not needed: the mesh is closed)" if closed else ""))
             self.new_vehicle_action.setEnabled(not busy)
             if input_error:
                 self.preview_button.setEnabled(False)
@@ -2976,10 +2994,16 @@ if GUI_AVAILABLE:
                 self.surface_picker.set_path(solved["mesh"])
                 self._surface_path_changed()
 
+        def tell_flips(self, flips: bool) -> None:
+            """Whether Flip mesh normals turns any of the mesh that was just drawn."""
+
+            self._mesh_flips = flips
+
         def _surface_path_changed(self) -> None:
-            self._schedule_geometry_preview()
             """Default a newly selected mesh to physically safer shadowing."""
 
+            self._mesh_flips = None
+            self._schedule_geometry_preview()
             selected = self.surface_picker.path()
             previous = _clean_path(self.model.values.surface_mesh)
             newly_selected = bool(selected and selected != previous)

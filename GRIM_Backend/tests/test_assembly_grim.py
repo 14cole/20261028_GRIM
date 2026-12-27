@@ -1002,6 +1002,97 @@ class PanelGuidance(BuildFiles):
             output_grim=str(self.dir / f"{name}_po.grim")), **options})
         return dict(response=made["output"], mesh=str(mesh), units="meters", flip_normals=False)
 
+    def test_shows_which_way_the_normals_of_the_mesh_point(self):
+        """Blue is a side that they point away from, seen from outside. Flip mesh normals changes it at once."""
+        from GRIM_Backend.ui.palette import APPLICATION_PALETTES
+        panel, canvas = self.panel, self.canvas
+        self.assertFalse(panel.mesh_normals.isEnabled())            # there is no mesh yet
+        self.body_and_mesh()
+
+        def seen():
+            """The share of the view that is blue, and the share that is red."""
+            canvas.draw()
+            red, green, blue = np.moveaxis(np.asarray(canvas.buffer_rgba())[..., :3].astype(int), -1, 0)
+            return [float(np.mean(each)) for each in ((blue > red + 60) & (green > red + 20), (red > blue + 60) & (red > green + 60))]
+
+        plain = seen()
+        panel.mesh_normals.click()
+        blue, red = seen()
+        self.assertGreater(blue, plain[0] + 0.02)
+        self.assertLess(red, 0.005)                                 # that is the key
+        # The box is closed, so a flip would do nothing.
+        self.assertEqual((panel.flip_normals.text(), panel.flip_normals.isEnabled()),
+                         ("Flip mesh normals (not needed: the mesh is closed)", False))
+        # Without its lower side, and drawn from inside.
+        write_stl(self.dir / "open.stl", box()[2:, ::-1])
+        self.pick(panel.surface_picker, self.dir / "open.stl")
+        self.assertEqual((panel.flip_normals.text(), panel.flip_normals.isEnabled()), ("Flip mesh normals", True))
+        blue, red = seen()
+        self.assertGreater(red, 0.02)
+        self.assertLess(blue, 0.005)
+        arrows = lambda: len(canvas._artists["feature-assembly/body"][0].get_segments())
+        self.assertEqual(arrows(), 0)                               # they are inside the body
+        panel.mesh_normals.click()
+        self.assertLess(max(seen()), 0.005)
+        panel.flip_normals.click()                                  # shows them too
+        self.assertTrue(panel.mesh_normals.isChecked())
+        for _ in range(2):                                          # at once, and drawn anew
+            blue, red = seen()
+            self.assertGreater(blue, 0.02)
+            self.assertLess(red, 0.005)
+            self.assertGreater(arrows(), 5)
+            self.wait()
+        # The build goes by the same normals: they point out of the body.
+        surface = panel._body_skin().surface
+        self.assertTrue(np.all(np.einsum("ij,ij->i", surface.face_normals, surface.centroids) > 0.0))
+        for theme in ("Windows Classic", "Dark"):
+            canvas.apply_theme(APPLICATION_PALETTES[theme])
+            self.assertGreater(seen()[0], 0.02)
+        with mock.patch.object(QMessageBox, "question", return_value=QMessageBox.StandardButton.Yes):
+            panel.clear_all()
+        self.assertFalse(panel.mesh_normals.isChecked() or panel.flip_normals.isChecked())
+        self.assertIsNone(canvas._normals_key)
+
+    def test_leaves_checks_and_options_again(self):
+        panel = self.panel
+        self.body_and_mesh()
+        self.latches("bolts.csv")
+        write_latch(self.dir / "latch.grim")
+        with self.part_dialogs({}):
+            self.drop("bolts.csv", "latch.grim")
+        part = panel._selected_part
+        self.assertEqual(part[0], "point")
+        self.assertFalse(panel.review_button.isChecked() or panel.back_button.isVisibleTo(panel))
+        for leave in (panel.back_button, panel.review_button):
+            with self.subTest(leave.text()):
+                panel.review_button.click()
+                self.assertEqual(panel._selected_part, ("review", ""))
+                self.assertTrue(panel.review_button.isChecked() and panel.back_button.isVisibleTo(panel))
+                self.assertFalse(panel.remove_part_button.isVisibleTo(panel))
+                leave.click()
+                self.assertEqual(panel._selected_part, part)
+                self.assertFalse(panel.review_button.isChecked() or panel.back_button.isVisibleTo(panel))
+        # A part that is gone by then is no way back.
+        panel.review_button.click()
+        panel._before_review = ("point", "gone")
+        panel.back_button.click()
+        self.assertEqual(panel._selected_part, part)
+
+    def test_the_body_hides_parts_unless_the_vehicle_says_otherwise(self):
+        panel = self.panel
+        self.assertTrue(panel.shadow.isChecked() and FeatureAssemblyValues().shadow)
+        self.body_and_mesh()
+        panel.shadow.click()
+        panel._pull_values()
+        saved = self.dir / "seen.json"
+        panel.save_recipe_path(saved)
+        with mock.patch.object(QMessageBox, "question", return_value=QMessageBox.StandardButton.Yes):
+            panel.clear_all()
+        self.assertTrue(panel.shadow.isChecked())
+        panel.load_recipe_path(saved)
+        self.wait()
+        self.assertFalse(panel.shadow.isChecked())
+
     def test_takes_the_body_from_the_po_solver(self):
         panel, solved = self.panel, self.solved("pod")
         self.assertIn("or solve its mesh in the PO Solver tab", self.next_step)

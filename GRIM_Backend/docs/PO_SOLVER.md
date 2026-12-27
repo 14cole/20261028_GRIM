@@ -161,8 +161,10 @@ solids. Join parts that overlap in a flat outer face into one solid before the e
 that lies in one plane twice counts twice, up to 6 dB for that face.
 
 Pieces that are drawn inside out, such as a mirrored wing in a CAD export, are turned the right
-way. Only a mesh with holes cannot tell which side is out: for one that faces inward, check **Flip
-mesh normals**, which appears for such a mesh.
+way. Only a mesh with holes cannot tell which side is out. For such a mesh **Show normals** and **Flip
+mesh normals** appear. The first one shows in the view which way the normals point: a side that they
+point away from is blue, with arrows, and its back is red. The body should be blue all around. If it is
+red, flip it.
 
 ## Material
 

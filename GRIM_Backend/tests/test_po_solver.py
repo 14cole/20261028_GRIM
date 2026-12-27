@@ -891,7 +891,17 @@ class PoSolver(BuildFiles):
         self.enter("open.stl")
         self.assertTrue(page.flip_normals.isVisible())
         self.assertIn("The mesh has holes.", page.mesh_hint.text())
-        page.flip_normals.setChecked(True)
+        # The view shows which way the normals point, and what the flip does.
+        skin, faces = page.canvas._skin, lambda: skin._together[2][:, 0].mean() > skin._together[2][:, 2].mean()
+        self.assertFalse(page.show_normals.isChecked())
+        page.show_normals.click()
+        page.canvas.draw()
+        self.assertFalse(faces())               # the side that the triangles are drawn from has the normals: blue
+        page.flip_normals.click()
+        page.canvas.draw()
+        self.assertTrue(page.flip_normals.isChecked() and page.show_normals.isChecked() and faces())
+        page.show_normals.click()
+        self.assertIsNone(page.canvas._normals)
         self.solve()
         self.assertTrue(page._body_of(page.runs.current())["flip_normals"])
         again = self.new_page()
@@ -1383,9 +1393,9 @@ class PoSolver(BuildFiles):
         a, b, c, d = skin[:-1, :-1], skin[1:, :-1], skin[1:, 1:], skin[:-1, 1:]
         mesh = np.concatenate([np.stack(corners, axis=2).reshape(-1, 3, 3) for corners in ((a, b, c), (a, c, d))])
         block = (mesh[:, :, 1].mean(axis=1) > 0.0).astype(int)
-        shown = np.concatenate([part for part, _closed in po.for_the_view(mesh, block, 2, 3000)])
+        shown = np.concatenate([part for part, _closed, _normal in po.for_the_view(mesh, block, 2, 3000)])
         self.assertTrue(1000 < len(shown) <= 3000, len(shown))
-        self.assertEqual([part[:, :, 1].mean() > 0.0 for part, _closed in po.for_the_view(mesh, block, 2, 3000)],
+        self.assertEqual([part[:, :, 1].mean() > 0.0 for part, _closed, _normal in po.for_the_view(mesh, block, 2, 3000)],
                          [False, True])
         area = lambda triangles: 0.5 * np.linalg.norm(np.cross(
             triangles[:, 1] - triangles[:, 0], triangles[:, 2] - triangles[:, 0]), axis=1).sum()
@@ -1395,13 +1405,13 @@ class PoSolver(BuildFiles):
         edges = np.sort(corners[:, [[0, 1], [1, 2], [2, 0]]].reshape(-1, 2), axis=1)
         count = np.unique(edges, axis=0, return_counts=True)[1]
         self.assertGreater(np.mean(count == 2), 0.95)
-        few, closed = po.for_the_view(mesh[:4000], np.zeros(4000, int), 1)[0]
+        few, closed, _normal = po.for_the_view(mesh[:4000], np.zeros(4000, int), 1)[0]
         np.testing.assert_allclose(sorted(few.tolist()), sorted(mesh[:4000].tolist()))
         self.assertFalse(closed.any())
         # The view sorts triangles by their depth, so long ones are split for it.
         plate = box((1.0, 3.0, 0.1))
         parts = po.for_the_view(plate, np.arange(12), 12)
-        split = np.concatenate([triangles for triangles, _closed in parts])
+        split = np.concatenate([triangles for triangles, _closed, _normal in parts])
         self.assertLess(np.linalg.norm(split - split[:, [1, 2, 0]], axis=2).max(), 0.2)
         self.assertAlmostEqual(area(split), area(plate), places=9)
         self.assertAlmostEqual(area(parts[3][0]), area(plate[3:4]), places=9)
@@ -1410,7 +1420,7 @@ class PoSolver(BuildFiles):
         """Each of them needs more triangles than its share, and the view takes no more than it says."""
         place = np.stack(np.meshgrid(*3 * [np.arange(12.0)], indexing="ij"), axis=-1).reshape(-1, 1, 1, 3)
         mesh = (box((0.5, 0.5, 0.02)) + place).reshape(-1, 3, 3)
-        (shown, closed), = po.for_the_view(mesh, np.zeros(len(mesh), int), 1, 4000)
+        (shown, closed, _normal), = po.for_the_view(mesh, np.zeros(len(mesh), int), 1, 4000)
         self.assertTrue(1000 < len(shown) <= 4000, len(shown))
         self.assertEqual(len(closed), len(shown))
         np.testing.assert_allclose([shown.min(), shown.max()], [-0.25, 11.25], atol=0.5)
@@ -1440,13 +1450,15 @@ class PoSolver(BuildFiles):
         turned = mesh.copy()                        # a piece that is drawn from its inside
         turned[:] = turned[:, ::-1]
         for drawn in (mesh, turned):
-            (top, closed), (rest, _closed) = po.for_the_view(drawn, block, 2, 2000)
+            (top, closed, normal), (rest, *_more) = po.for_the_view(drawn, block, 2, 2000)
             self.assertLessEqual(len(top) + len(rest), 2000)
             self.assertAlmostEqual(area(top), 1.0, delta=0.05)
             self.assertAlmostEqual(area(rest), 1.0, delta=0.1)
             self.assertGreater(closed.mean(), 0.95)
             up = np.cross(top[:, 1] - top[:, 0], top[:, 2] - top[:, 0])[:, 2]
             self.assertGreater(np.mean(up > 0.0), 0.95)
+            # The normals are all outside, and Flip mesh normals turns none of a closed piece.
+            np.testing.assert_array_equal(normal, np.where(up > 0.0, 1, -1))
 
     def test_the_far_side_of_a_thin_part_does_not_show_through(self):
         """Also while the view turns, when a mesh of many triangles was drawn with holes, in one color."""

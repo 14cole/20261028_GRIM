@@ -232,7 +232,10 @@ class VehicleAssemblyUiMixin:
         self.review_button.setToolTip(
             "What was checked, what can change the result, a smaller set of frequencies and angles, "
             "and placement tolerances.")
-        self.review_button.clicked.connect(lambda: self.show_part(*REVIEW))
+        self.review_button.setCheckable(True)
+        self._before_review = ("body", "")
+        self.review_button.clicked.connect(
+            lambda: self.show_part(*(self._before_review if self._selected_part == REVIEW else REVIEW)))
         row.addWidget(self.review_button)
         outer.addLayout(row)
 
@@ -259,6 +262,10 @@ class VehicleAssemblyUiMixin:
         self.remove_part_button = QPushButton("Remove", card)
         self.remove_part_button.clicked.connect(self._remove_selected_part)
         row.addWidget(self.remove_part_button)
+        self.back_button = QPushButton("Back", card)
+        self.back_button.setToolTip("Back to the part that was shown before.")
+        self.back_button.clicked.connect(lambda: self.show_part(*self._before_review))
+        row.addWidget(self.back_button)
         card_layout.addLayout(row)
         self.part_pages = QStackedWidget(card)
         self.part_pages.setMinimumHeight(150)  # a few rows; below that the parts area scrolls
@@ -550,6 +557,8 @@ class VehicleAssemblyUiMixin:
     def show_part(self, kind, name=""):
         """Select one part, or the checks and options, and show its settings."""
 
+        if (kind, name) == REVIEW != self._selected_part:
+            self._before_review = self._selected_part
         self._selected_part = (kind, name)
         self._refresh_vehicle_ui()
 
@@ -581,6 +590,8 @@ class VehicleAssemblyUiMixin:
         self.part_selected.emit(kind, name)
         self.part_eyes.draw()                   # the selected row has colors of its own
         unlocked = not self.job_is_running()
+        self.review_button.setChecked(part is None)
+        self.back_button.setVisible(part is None)
         self.remove_part_button.setVisible(part is not None and bool(kind != "body" or part.placed))
         self.remove_part_button.setEnabled(unlocked)
         self.add_part_button.setEnabled(unlocked)
