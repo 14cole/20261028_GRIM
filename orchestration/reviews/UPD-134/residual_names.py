@@ -22,6 +22,7 @@ parts, sys.argv[2:] = sys.argv[2:] or ['curves', 'others', 'again', 'names', 'cr
 exec(compile(pattern.read_text(encoding='utf-8').split("\nfor part in wanted:")[0].replace('HERE = Path(__file__).resolve().parent', f'HERE = Path({str(pattern.parent)!r})'), str(pattern), 'exec'))
 from PySide6.QtCore import Qt
 from matplotlib.colors import to_hex
+from GRIM_Backend.ui import panel_legends
 RESIDUAL = 'Phase residual A − B'
 called = []             # the names of the files, in the order of the table
 looks = []              # (A, B, azimuth) of the curves that are drawn, in their order
@@ -87,8 +88,11 @@ def entries():
 def names_look(said, look):
     """Whether an entry says what a look has of its own, also if its names are shortened."""
     a, b, azimuth = look
-    want = ' | '.join([called[a]] * (len({a for a, _, _ in looks}) > 1) + [f'azimuth={azimuth} deg'] * (len({z for _, _, z in looks}) > 1))
-    want = f'{want} minus {called[b]}' * (len({b for _, b, _ in looks}) > 1) or want
+    dataset, place = called[a] * (len({a for a, _, _ in looks}) > 1), f'azimuth={azimuth} deg' * (len({z for _, _, z in looks}) > 1)
+    minus = f' minus {called[b]}' * (len({b for _, b, _ in looks}) > 1)
+    if minus and hasattr(panel_legends, '_datasets_and_places'):         # Since UPD-136, what is subtracted stands before the place.
+        dataset, minus = dataset + minus, ''
+    want = ' | '.join(filter(None, (dataset.strip(), place))) + minus
     plain = lambda text: re.sub(r'\s', '', text)         # A line can break inside a long word.
     return re.fullmatch('.*'.join(re.escape(plain(piece)) for piece in said.split('…')), plain(want)) is not None
 

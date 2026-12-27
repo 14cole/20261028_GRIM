@@ -43,7 +43,7 @@
       "session": "Plotting tab, session_01YC27Bxm8eTarVBMckuqH9H",
       "area": "Plotting, ISAR",
       "branch": "claude/great-wozniak-0th2pz",
-      "doing": "The Plotting tab with ISAR. All its updates are in `main`.",
+      "doing": "The Plotting tab with ISAR. UPD-136 is being tested, all its other updates are in `main`.",
       "comment": 8013334578
     },
     {
@@ -1946,6 +1946,18 @@
       "base": "387157c2fd454f9d79ec7c5a9df48d92b37bd500",
       "merge": "0a22ef08e7d577e868e655a9f50b7c477eef657d",
       "merged_on": "2026-12-27"
+    },
+    {
+      "id": "UPD-136",
+      "area": "Plotting, ISAR",
+      "session": "Plotting tab, session_01YC27Bxm8eTarVBMckuqH9H",
+      "title": "Held phase curves: the title stays apart from the y label, and clearer words",
+      "branch": "claude/great-wozniak-0th2pz",
+      "sha": "b3472444817854577fc60af1c1940691ddff983c",
+      "state": "In review",
+      "next": "Tests on Linux and Windows",
+      "comment": 8126618866,
+      "base": "0a22ef08e7d577e868e655a9f50b7c477eef657d"
     }
   ],
   "waiting": [],
@@ -2169,7 +2181,8 @@
     8123806901,
     8124751016,
     8125122252,
-    8125668677
+    8125668677,
+    8126618866
   ],
   "owner_decisions": [
     "UPD-002: FREDDY refuses oblique TE through a magnetic directional layer and explains why (2026-12-23).",
