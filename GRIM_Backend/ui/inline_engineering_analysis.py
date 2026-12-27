@@ -686,7 +686,9 @@ class InlineEngineeringAnalysis(EngineeringAnalysisPresenter, QWidget):
         self._samples[key] = []
         if key == "measure":
             self._measurement = None; self._remove_overlays()
-        self.summary.setText(f"Analysis unavailable: {error}")
+        native = key != "measure" or self.trace_combo.currentData() is None
+        # Dataset B can lack the place at which A is shown instead of the chosen one.
+        self.summary.setText((self._missing_note if native else str)(f"Analysis unavailable: {error}"))
         self.summary.setStyleSheet("color: #d99c35;")
         self.canvas.draw_idle()
 

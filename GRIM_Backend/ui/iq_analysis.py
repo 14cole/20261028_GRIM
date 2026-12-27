@@ -211,6 +211,12 @@ def _cut(text, start, most):
     return f"{head} … {tail[1] if tail else text[first:]}".replace("… …", "…")
 
 
+def label_parts(label):
+    """The parts of a label such as "name | HH | azimuth=0 deg, elevation=0 deg": the dataset, the channel, and each coordinate."""
+    name, *rest = label.rsplit(" | ", 2)
+    return [name, *rest[:1], *(rest[1].split(", ") if len(rest) == 2 else ())]
+
+
 @lru_cache(8)
 def shared_and_own(labels, most=None):
     """What labels such as "name | HH | azimuth=0 deg, elevation=0 deg" have in common, and what each has of its own.
@@ -218,10 +224,7 @@ def shared_and_own(labels, most=None):
     Long names that begin or end alike, such as the runs of one day, share that. What is still long loses its middle,
     but only where labels that differ still do. ``most`` characters are kept if that is enough.
     """
-    parts = []
-    for label in labels:
-        name, *rest = label.rsplit(" | ", 2)
-        parts.append([name, *rest[:1], *(rest[1].split(", ") if len(rest) == 2 else ())])
+    parts = [label_parts(label) for label in labels]
     shared, own = [], list(labels)
     if len({len(part) for part in parts}) == 1:
         same = [len(set(column)) == 1 for column in zip(*parts)]

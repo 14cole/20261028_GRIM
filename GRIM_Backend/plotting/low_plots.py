@@ -81,12 +81,23 @@ def fit_labels(figure, renderer) -> bool:
         middle = title.get_position()[0] if title is figure._suptitle else sum(title.axes.get_position().intervalx) / 2.0
         if title is figure._suptitle or not has_panels(figure):
             _fit(title, "width", width * 2.0 * min(middle, 1.0 - middle) - 6.0, renderer)
+    for axes in () if rows else figure.axes:
+        _keep_below_title(axes, renderer)
     if has_panels(figure):
         plots = [(axes, axes.bbox) for axes in figure.axes]
         plots += [(None, axes.yaxis.label.get_window_extent(renderer)) for axes in figure.axes if axes.get_ylabel().strip()]
         for row in ([axes.title for axes in figure.axes], [axes.xaxis.label for axes in figure.axes]):
             _fit_row([text for text in row if text.get_text().strip()], plots, float(figure.bbox.width), renderer, grow)
     return any(abs(text.get_fontsize() - size) > 0.1 for text, size in zip(texts, before))
+
+
+def _keep_below_title(axes, renderer) -> None:
+    """Make a y label smaller if a title that is wider than the plot, as beside a legend, reaches over its upper end."""
+    title, label = axes.title, axes.yaxis.label
+    if title.get_text().strip() and label.get_text().strip():
+        above, box, points = title.get_window_extent(renderer), label.get_window_extent(renderer), renderer.points_to_pixels
+        if above.padded(points(4.0), points(2.0)).overlaps(box):     # The layout still moves them a little.
+            _fit(label, "height", (2.0 * above.y0 - box.y0 - box.y1) * 72.0 / renderer.dpi - 4.0, renderer, grow=False)
 
 
 def _fit_stacked(labels, renderer) -> None:

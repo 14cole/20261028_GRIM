@@ -1501,9 +1501,12 @@ class PanelLegends(WindowTestCase):
     def test_with_hold_a_phase_residual_names_the_datasets(self):
         window = self.window
         grid = window.table.item(0, 0).data(Qt.UserRole)
-        for run in (1, 2, 3):
+
+        def add(run, name):
             self.add(RcsGrid(np.arange(9.0), [0.0], grid.frequencies, ["HH"], units=grid.units,
-                             rcs=np.tile(grid.rcs[:1, :, :, :1] ** run, (9, 1, 1, 1))), f"plate {run}")
+                             rcs=np.tile(grid.rcs[:1, :, :, :1] ** run, (9, 1, 1, 1))), name)
+        for run in (1, 2, 3):
+            add(run, f"plate {run}")
         self.select(2, 3, 4)
         self.show_view("phase_analysis", "Phase residual A − B")
         first, second = window.inline_analysis.dataset_combo, window.inline_analysis.reference_combo
@@ -1535,6 +1538,23 @@ class PanelLegends(WindowTestCase):
         self.assertEqual(names(), ["minus plate 2", "minus plate 1"])
         self.update_view()
         self.assertEqual(names(), ["minus plate 2", "minus plate 1"])
+        # What is subtracted stands right after the dataset, and not after the place.
+        window.inline_analysis.fixed["azimuth"].setCurrentIndex(2)
+        self.settle()
+        self.assertEqual([name.replace("\n", " ") for name in names()],
+                         ["minus plate 2 | azimuth=0 deg", "minus plate 1 | azimuth=0 deg", "minus plate 1 | azimuth=2 deg"])
+        show(1, 2)
+        self.assertEqual(names()[-1].replace("\n", " "), "plate 1 minus plate 2 | azimuth=2 deg")
+        # Long names lose their middle, but not the place.
+        add(4, "plate of ten by ten inches, calibrated with the sphere")
+        add(5, "support without a target, with the lid shut")
+        window._clear_plot()
+        self.select(2, 5, 6)
+        self.show_view("phase_analysis", "Phase residual A − B")
+        for combo, number in ((second, 0), (first, 1), (second, 2), (window.inline_analysis.fixed["azimuth"], 1)):
+            combo.setCurrentIndex(number)
+            self.settle()
+        self.assertRegex(names()[-1].replace("\n", " "), r"^plate … sphere minus support … (with )?the lid shut \| azimuth=1 deg$")
         # Nine looks have different colors, also after one is drawn again.
         window._clear_plot()
         self.select(2, 3)
@@ -1544,6 +1564,30 @@ class PanelLegends(WindowTestCase):
             self.settle()
             self.show_view("phase_analysis", "Phase residual A − B")
         self.assertEqual(sorted(names()), [f"azimuth={azimuth} deg" for azimuth in range(9)])
+
+    def test_a_title_wider_than_the_plot_stays_apart_from_the_y_label(self):
+        window, grid = self.window, self.window.table.item(0, 0).data(Qt.UserRole)
+        self.use_normal_letters()
+        for name in ("rocket run 1", "rocket run 2", "empty range day 1", "empty range day 2"):
+            self.add(grid, name)
+        self.select(2, 3, 4, 5)
+        self.show_view("phase_analysis", "Phase residual A − B")
+        first, second = window.inline_analysis.dataset_combo, window.inline_analysis.reference_combo
+        window.btn_hold.setChecked(True)
+        for combo, number in ((second, 2), (first, 1), (second, 3)):
+            combo.setCurrentIndex(number)
+            self.settle()
+        axes, = window.plot_figure.axes
+        self.assertEqual(len(axes.lines), 4)
+        for size, least, most in (((1100, 700), 8.0, 9.9), ((1280, 720), 8.0, 10.0), ((1500, 900), 10.0, 10.0)):
+            window.resize(*size)
+            self.settle()
+            for _ in range(3):
+                window.plot_canvas.draw()
+                with self.subTest(size=size):
+                    self.assertFalse(axes.yaxis.label.get_window_extent().overlaps(axes.title.get_window_extent()))
+                    self.assertGreaterEqual(axes.yaxis.label.get_fontsize(), least)
+                    self.assertLessEqual(axes.yaxis.label.get_fontsize(), most)
 
     def test_y_labels_stay_apart(self):
         for size in ((1500, 900), (1280, 720)):
@@ -1637,6 +1681,14 @@ class PhaseAnalysisOptions(WindowTestCase):
         self.dataset(analysis.dataset_combo, "turn")
         self.assertEqual(self.title(), "turn | VV | azimuth=340 deg, elevation=5 deg")
         self.assertNotIn("has no", analysis.summary.text())
+        # Also if B doesn't have the place that is shown instead, which nobody chose.
+        self.dataset(analysis.dataset_combo, "coarse")
+        self.dataset(analysis.reference_combo, "turn")
+        self.view(analysis.phase_view, "Phase residual A − B")
+        self.assertRegex(analysis.summary.text(), r"^coarse has no azimuth=340 deg, VV: this is azimuth=345 deg, HV\. "
+                                                  r"Analysis unavailable: turn has no matching azimuth=345 deg cut\.$")
+        self.dataset(analysis.dataset_combo, "turn")
+        self.view(analysis.phase_view, "Magnitude + phase")
         # The nearest azimuth can lie beyond the seam: 178 for -180, and not 188.
         for unit, scale in (("deg", 1.0), ("rad", np.pi / 180.0)):
             source, other = (RcsGrid(azimuths, [0.0], [10.0], ["HH"], rcs=np.ones((len(azimuths), 1, 1, 1), dtype=complex),
