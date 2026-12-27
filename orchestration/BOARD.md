@@ -43,8 +43,9 @@ Last updated 2026-12-27 14:36 UTC.
 
 | ID | Update | Commit | State | Next |
 |---|---|---|---|---|
-| UPD-129 | **Assembly** · The body file has the axes of its mesh, unless it says otherwise | [`3806df70`](https://github.com/14cole/20261028_GRIM/commit/3806df7069b7db4fcdb0790e93d542610f0577a5) | In review | The last correction is here. Being tested together with UPD-131 on Linux and Windows |
-| UPD-131 | **Plotting, ISAR** · Magnitude + phase names held datasets above, and linked I/Q plots get no legend | [`a15fbf0d`](https://github.com/14cole/20261028_GRIM/commit/a15fbf0d5b5ca8f5cb73fcc8c7f3558b0bf76b9a) | In review | Being tested on Linux and Windows |
+| UPD-129 | **Assembly** · The body file has the axes of its mesh, unless it says otherwise | [`3806df70`](https://github.com/14cole/20261028_GRIM/commit/3806df7069b7db4fcdb0790e93d542610f0577a5) | In review | The last correction is here. Being tested on Linux and Windows, together with UPD-131 and 132 |
+| UPD-131 | **Plotting, ISAR** · Magnitude + phase names held datasets above, and linked I/Q plots get no legend | [`a15fbf0d`](https://github.com/14cole/20261028_GRIM/commit/a15fbf0d5b5ca8f5cb73fcc8c7f3558b0bf76b9a) | In review | Being tested together on Linux and Windows: UPD-129, 131 and 132 |
+| UPD-132 | **Plotting, ISAR** · Frequency phase-slope fit: the residual panel names held datasets, too | [`ea3ade50`](https://github.com/14cole/20261028_GRIM/commit/ea3ade50d5af0183dcc771203518c009945a668b) | In review | Being tested together on Linux and Windows: UPD-129, 131 and 132 |
 
 ## Skeptical review of `main`
 

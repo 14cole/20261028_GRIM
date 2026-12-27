@@ -1857,7 +1857,7 @@
       "branch": "claude/youthful-gates-63eksi",
       "sha": "3806df7069b7db4fcdb0790e93d542610f0577a5",
       "state": "In review",
-      "next": "The last correction is here. Being tested together with UPD-131 on Linux and Windows",
+      "next": "The last correction is here. Being tested on Linux and Windows, together with UPD-131 and 132",
       "comment": 8123763060,
       "base": "460a9a27c0a41ec6e138afb10e00f67b3a938ba9"
     },
@@ -1883,8 +1883,20 @@
       "branch": "claude/great-wozniak-0th2pz",
       "sha": "a15fbf0d5b5ca8f5cb73fcc8c7f3558b0bf76b9a",
       "state": "In review",
-      "next": "Being tested on Linux and Windows",
+      "next": "Being tested together on Linux and Windows: UPD-129, 131 and 132",
       "comment": 8123471217,
+      "base": "aeed4cb42958968eea2fb6988897dd081090c0f9"
+    },
+    {
+      "id": "UPD-132",
+      "area": "Plotting, ISAR",
+      "session": "Plotting tab, session_01YC27Bxm8eTarVBMckuqH9H",
+      "title": "Frequency phase-slope fit: the residual panel names held datasets, too",
+      "branch": "claude/great-wozniak-0th2pz",
+      "sha": "ea3ade50d5af0183dcc771203518c009945a668b",
+      "state": "In review",
+      "next": "Being tested together on Linux and Windows: UPD-129, 131 and 132",
+      "comment": 8123806901,
       "base": "aeed4cb42958968eea2fb6988897dd081090c0f9"
     }
   ],
@@ -2105,7 +2117,8 @@
     8123010399,
     8123471217,
     8123515492,
-    8123763060
+    8123763060,
+    8123806901
   ],
   "owner_decisions": [
     "UPD-002: FREDDY refuses oblique TE through a magnetic directional layer and explains why (2026-12-23).",
