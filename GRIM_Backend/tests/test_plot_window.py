@@ -1820,6 +1820,68 @@ class PhaseAnalysisOptions(WindowTestCase):
         self.click("measure")
         self.assertEqual(analysis.trace_combo.count(), 1)     # There is no curve to measure.
 
+    def test_iq_views_of_common_samples_without_data(self):
+        """The line above the plot says which dataset is the reason, and the points of the other one stay."""
+        analysis, units = self.analysis, {"azimuth": "deg", "elevation": "deg", "frequency": "GHz"}
+        azimuths, elevations, frequency = np.arange(0.0, 360.0, 10.0), [0.0, 5.0], np.linspace(8.0, 12.0, 11)
+        for name, bad, value in (("full", slice(0), 1), ("twin", slice(0), 1), ("gap", slice(None), np.nan),
+                                 ("late", slice(0, 6), np.nan), ("early", slice(6, None), np.nan), ("zero", slice(None), 0)):
+            field = np.ones((36, 2, 11, 1), dtype=complex)
+            field[:, :, bad] = value
+            self.add(RcsGrid(azimuths, elevations, frequency, ["VV"], rcs=field, units=units), name)
+        self.add(RcsGrid(azimuths, elevations, frequency, ["VV"], rcs_power=np.ones((36, 2, 11, 1)), units=units), "strength")
+        self.select(*range(3, 10))
+        self.update()
+        scale = analysis.iq_controls.scale_combo
+        nothing = ", so there is nothing to compare."
+        gap = "gap has no data at the common frequencies" + nothing
+        strength = "strength has no phase at the common frequencies" + nothing
+        both = "gap has no data and strength has no phase at the common frequencies" + nothing
+        apart = "late and early have no usable phase at the same frequency" + nothing
+        # A zero is a value, but it has no direction. Equal fields can be compared, too.
+        zero = "zero has no phase at the common frequencies" + nothing
+        for view, cases in (
+                ("I/Q overlay A / B", (("full", "gap", gap, (11, 0)), ("gap", "full", gap, (0, 11)),
+                                       ("full", "strength", strength, (11, 0)), ("gap", "strength", both, (0, 0)),
+                                       ("late", "early", None, (5, 6)), ("full", "late", None, (11, 5)),
+                                       ("full", "zero", {"phase_only": zero}, None), ("full", "twin", None, (11, 11)))),
+                ("I/Q difference A − B", (("full", "gap", gap, (0,)), ("gap", "full", gap, (0,)),
+                                          ("full", "strength", strength, (0,)), ("gap", "strength", both, (0,)),
+                                          ("late", "early", apart, (0,)), ("full", "late", None, None),
+                                          ("zero", "gap", gap, (0,)), ("full", "zero", None, (11,)),
+                                          ("full", "twin", None, None)))):
+            self.view(analysis.phase_view, view)
+            for scaling in ("native", "phase_only"):
+                scale.setCurrentIndex(scale.findData(scaling))
+                self.settle()
+                for first, second, said, points in cases:
+                    with self.subTest(view, scale=scaling, first=first, second=second):
+                        self.dataset(analysis.dataset_combo, first)
+                        self.dataset(analysis.reference_combo, second)
+                        if isinstance(said, dict):
+                            said = said.get(scaling)
+                        text = analysis.summary.text()
+                        if said is None:
+                            self.assertNotIn("nothing to compare", text)
+                        else:
+                            self.assertEqual(text, said)
+                        if points is not None:
+                            series = analysis._iq_controller.series
+                            self.assertEqual(tuple(np.count_nonzero(each["valid"]) for each in series), points)
+            scale.setCurrentIndex(0)
+            self.settle()
+            self.dataset(analysis.dataset_combo, "full")
+            self.dataset(analysis.reference_combo, "late")
+            self.assertNotIn("nothing to compare", analysis.summary.text())
+            analysis.region_start.setValue(8.0)
+            analysis.region_stop.setValue(9.0)
+            analysis.use_region.setChecked(True)
+            self.update()
+            self.assertEqual(analysis.summary.text(), "late has no data at the common frequencies in the region" + nothing)
+            analysis.use_region.setChecked(False)
+            self.update()
+            self.assertNotIn("nothing to compare", analysis.summary.text())
+
     def test_errors_can_be_read_in_every_theme(self):
         def bright(color):
             parts = np.array(color.getRgbF()[:3])

@@ -24,7 +24,7 @@ from PySide6.QtWidgets import (
 )
 
 from GRIM_Backend.datasets.metadata import canonical_time_convention
-from GRIM_Backend.plotting.engineering_tools import nothing_in_common
+from GRIM_Backend.plotting.engineering_tools import nothing_in_common, nothing_usable
 from GRIM_Backend.plotting.modes.common import NativeSamples, decimate_line, legend_label
 from GRIM_Backend.plotting.iq_tools import (
     compare_iq, compensate_iq, iq_series, prepare_repeat_iq, sample_repeat_iq,
@@ -431,6 +431,12 @@ class IQController:
         if self.scaling == "phase_only":
             self.summary = ("Direction of A − B only: unit radius cannot show the size of the mismatch." if self.mode == "iq_difference"
                             else "Phase-only view: each nonzero return has unit radius. Amplitude differences are removed; readouts retain native values.")
+        if self.mode in {"iq_compare", "iq_difference"}:
+            # A difference of zero has no direction to show with phase only, but the fields were compared.
+            difference = self.mode == "iq_difference"
+            if not (report["compared_count"] if difference else all(np.any(item["valid"]) for item in self.series)):
+                self.summary = nothing_usable(self.cut, other, self.panel._region(),
+                                              zeros=difference or self.scaling != "phase_only")
         self._indices = np.flatnonzero(np.isfinite(self._primary["x"]))
         if self.panel._region() is not None:
             lo, hi = sorted(self.panel._region())
