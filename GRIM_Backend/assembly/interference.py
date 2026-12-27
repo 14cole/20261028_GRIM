@@ -7,7 +7,6 @@ from PySide6.QtCore import QObject, QThread, QTimer, Signal, Slot, Qt
 from PySide6.QtWidgets import QWidget, QVBoxLayout, QHBoxLayout, QLabel, QComboBox, QPushButton, QTableWidget, QTableWidgetItem, QHeaderView, QFileDialog, QMessageBox
 from matplotlib.figure import Figure
 from matplotlib.backends.backend_qtagg import FigureCanvasQTAgg
-from GRIM_Backend.integrations.ghost import load_ghost_module
 
 
 class _InspectorWorker(QObject):
@@ -146,7 +145,8 @@ class InterferenceInspector(QWidget):
             combo.setCurrentIndex(0 if current is None else int(np.argmin(np.abs(values - current))))
         try:
             if self._service is None:
-                self._service = load_ghost_module("assembly_inspector").ContributionInspector()
+                from GRIM_Backend.assembly.calculation.inspector import ContributionInspector
+                self._service = ContributionInspector()
         except Exception as exc:
             self.status.setText(str(exc))
             return
@@ -192,11 +192,11 @@ class InterferenceInspector(QWidget):
         if not path:
             return
         try:
-            function = load_ghost_module("feature_family_validation").validate_study
+            from GRIM_Backend.assembly.calculation.feature_family import validate_study
         except Exception as exc:
             self.status.setText(str(exc))
             return
-        self._launch(SimpleNamespace(evaluate=function), path, (), self._show_family_study)
+        self._launch(SimpleNamespace(evaluate=validate_study), path, (), self._show_family_study)
         self.status.setText("Checking family references, mesh refinements, and complex reconstruction errors...")
 
     def _show_family_study(self, result):
@@ -259,7 +259,8 @@ class InterferenceInspector(QWidget):
             gains = np.array([float(self.table.item(r, 2).text()) * np.exp(1j*np.radians(float(self.table.item(r, 3).text()))) if self.table.item(r, 0).checkState() == Qt.Checked else 0j for r in range(self.table.rowCount())])
             p = self.polarization.currentIndex()
             body, fields = self._result["body"][p], self._result["fields"][:, p]
-            metrics = load_ghost_module("assembly_inspector").interference_metrics(body, fields, gains)
+            from GRIM_Backend.assembly.calculation.inspector import interference_metrics
+            metrics = interference_metrics(body, fields, gains)
         except (ValueError, TypeError) as exc:
             self.total.setText(f"Enter finite numeric gains and phase offsets: {exc}")
             return

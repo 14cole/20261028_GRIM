@@ -3,14 +3,14 @@
 A cut along the axis, between the fins, shows the outline of the body. The estimate from a mesh
 misses waves that run along and around such a body, above all near the nose and the tail. GHOST's
 solver for bodies of revolution has them, so it gives the body, and the estimate gives what the
-fins add to it. See "Round body" in NUMERICAL_METHODS.md.
+fins add to it. See "Round body" in GRIM_Backend/docs/PO_SOLVER_METHOD.md.
 """
 import math
 from typing import NamedTuple
 
 import numpy as np
 
-from ghost_backend.geometry.orientation import welded
+from GRIM_Backend.geometry.orientation import welded
 
 # Cuts around the axis that are tried. Fins stand at even angles, so these are at odd ones.
 _CUTS = 29
@@ -304,7 +304,7 @@ def _drawing(line, skin, impedance):
 
     ``impedance`` is that of each skin over free space, with bare metal as number 0.
     """
-    from ghost_backend.assembly.coated_skin import ETA0
+    from GRIM_Backend.po.calculation.coated_skin import ETA0
 
     begin = [0, *(np.flatnonzero(np.diff(skin)) + 1).tolist()]
     segments = [dict(
@@ -345,7 +345,7 @@ def lines_of(body, unit=1.0):
 
     What lies inside, such as the wall of a nozzle, is left out.
     """
-    from ghost_backend.geometry.frames import CAD2AXIS
+    from GRIM_Backend.geometry.frames import CAD2AXIS
 
     one, two = across(body.axis)
     line, _ = simplified(body.outline, body.skin, _ON_THE_BODY * np.ptp(body.outline[:, 1]))

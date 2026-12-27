@@ -63,11 +63,14 @@ class PreparedRecipe:
 
 
 def load_service(backend_path: str | os.PathLike[str] | None = None) -> Any:
-    """Import the authoritative GHOST feature_workflow module."""
+    """Import the module that checks and builds a vehicle, with the GHOST backend that it uses."""
 
-    from GRIM_Backend.integrations.ghost import load_ghost_module
+    from GRIM_Backend.integrations.ghost import require_ghost
 
-    return load_ghost_module("feature_workflow", backend_path)
+    require_ghost(backend_path)
+    from GRIM_Backend.assembly.calculation import workflow
+
+    return workflow
 
 
 def prepare_recipe(

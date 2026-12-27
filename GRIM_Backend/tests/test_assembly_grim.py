@@ -1,6 +1,6 @@
 """GRIM side of the Assembly tab: Field + cross-pol sign and the nose setting.
 
-Skipped where GRIM or Qt is not installed beside GHOST.
+Skipped where Qt is not installed.
 """
 import contextlib
 import csv
@@ -21,9 +21,6 @@ from unittest import mock
 import numpy as np
 
 os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
-_ROOT = Path(__file__).resolve().parents[3]
-if (_ROOT / "GRIM_Backend").is_dir() and str(_ROOT) not in sys.path:
-    sys.path.append(str(_ROOT))
 try:
     from PySide6.QtCore import QEvent, QMimeData, QObject, QPoint, QPointF, QRect, Qt, QUrl
     from PySide6.QtGui import QDragEnterEvent, QDragMoveEvent, QDropEvent, QWheelEvent
@@ -58,13 +55,15 @@ try:
 except ImportError as error:
     raise unittest.SkipTest(f"GRIM with Qt is not available: {error}")
 
-from tests.test_assembly_features import (
+from GRIM_Backend.assembly.calculation import feature_family, workflow
+from GRIM_Backend.geometry.frames import CAD2AXIS
+from GRIM_Backend.geometry.surface import SURFACE_SUFFIXES, TriangleSurface
+from GRIM_Backend.po.calculation import mesh_estimate
+from GRIM_Backend.tests.test_assembly_features import (
     RingGaps, BuildFiles, amplitude, as_conic, box, handed_point_response, load, revolved,
     write_line_response, write_lines, write_point_response, write_points, write_stl,
 )
-from ghost_backend.assembly import fields, mesh_estimate, workflow
-from ghost_backend.geometry.frames import CAD2AXIS
-from ghost_backend.geometry.surface import SURFACE_SUFFIXES, TriangleSurface
+from ghost_backend.assembly import fields
 
 UNITS = dict(azimuth="deg", elevation="deg", frequency="GHz",
              rcs_linear_quantity="sigma_3d", rcs_log_unit="dBsm")
@@ -2865,6 +2864,16 @@ class PanelGuidance(BuildFiles):
         self.assertTrue(panel.clear_all())
         self.assertEqual((title(), page.table.isHidden()), ("Interference", True))
         self.assertIn("Build the vehicle", page.message.text())
+
+    def test_a_validation_study_is_checked_from_its_button(self):
+        inspector, study, told = self.workspace.interference_inspector, self.dir / "study.json", []
+        study.write_text(json.dumps(feature_family.study_template()), encoding="utf-8")
+        with (mock.patch.object(QFileDialog, "getOpenFileName", return_value=(str(study), "")),
+              mock.patch.object(QMessageBox, "exec", lambda dialog: told.append(dialog.text()))):
+            inspector.family_study.click()
+            self.wait(lambda: inspector._thread)
+        self.assertIn("Family study: 0/13 cases passed", inspector.status.text())
+        self.assertEqual(told[0].count("awaiting_reference_artifacts"), 13)
 
     def test_the_chosen_angle_goes_the_short_way_around(self):
         panel, results, page = self.panel, self.results, self.workspace.interference_page

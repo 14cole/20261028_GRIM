@@ -9,7 +9,8 @@ time sign, angular frame, or polarization basis.
 if not __package__:
     import sys
     from pathlib import Path
-    sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
+    sys.path.insert(0, str(Path(__file__).resolve().parents[3]))
+    import GRIM_Backend.assembly.calculation                # makes GHOST importable
 import json
 from pathlib import Path
 
@@ -29,8 +30,8 @@ POLARIZATION_MAP = {
     # "ThetaPhi": "VH",
 }
 
-# Set True only after completing FEATURE_VALIDATION_GUIDE.md's convention
-# checklist. This is an attestation, not an automatic phase conversion.
+# Set True only after checking that the external solve used the global origin,
+# exp(+jwt) and radar V/H. This is an attestation, not a conversion.
 ATTEST_GLOBAL_ORIGIN_EXP_PLUS_JWT_RADAR_VH = False
 
 # =============================================================================
@@ -41,15 +42,15 @@ from ghost_backend.assembly.components import (
     COMPONENT_PHASE_REFERENCE,
 )
 from ghost_backend.assembly.fields import validate_radar_grid
-from ghost_backend.io.viewer_bridge import load_pattern_any
 from ghost_backend.io.grim import _save_grim_npz
+from ghost_backend.io.viewer_bridge import load_pattern_any
 
 
 def main():
     if not ATTEST_GLOBAL_ORIGIN_EXP_PLUS_JWT_RADAR_VH:
         raise SystemExit(
-            "Refusing to stamp coherent metadata. Complete "
-            "FEATURE_VALIDATION_GUIDE.md, then set "
+            "Refusing to stamp coherent metadata. Check that the external solve "
+            "used the global origin, exp(+jwt) and radar V/H, then set "
             "ATTEST_GLOBAL_ORIGIN_EXP_PLUS_JWT_RADAR_VH=True."
         )
     source = Path(SOURCE_FILE).expanduser().resolve()

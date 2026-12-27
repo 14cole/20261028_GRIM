@@ -14,7 +14,7 @@ from PySide6.QtWidgets import (
 
 from GRIM_Backend.assembly.model import MESH_ESTIMATE_KEY, mesh_estimate_record
 from GRIM_Backend.datasets.grid import RcsGrid
-from GRIM_Backend.integrations.ghost import load_ghost_module
+from GRIM_Backend.po.calculation.mesh_estimate import what_is_counted
 from GRIM_Backend.po.plot import RUN_COLORS
 from GRIM_Backend.po.surveys import last_saved, native_path
 
@@ -114,8 +114,7 @@ class Run:
         with np.errstate(divide="ignore", invalid="ignore"):
             levels = 10.0 * np.log10(np.asarray(grid.rcs_power, float))
         self.levels = {str(name).upper(): levels[..., column] for column, name in enumerate(grid.polarizations)}
-        # The list tells it at each refresh, and the module takes a moment to load.
-        self._counted = load_ghost_module("ghost_backend.assembly.mesh_estimate").what_is_counted(self.record)
+        self._counted = what_is_counted(self.record)    # the list tells it at each refresh
         self.state, self.percent = DONE, 100
 
     def is_as_read(self):

@@ -496,15 +496,14 @@ class VehicleBuilderMixin:
         key = (*stamps, values.surface_units, bool(values.flip_surface_normals))
         held = getattr(self, "_skin", (None, None))         # one name, as the preview runs beside the window
         if held[0] != key:
-            from GRIM_Backend.integrations.ghost import load_ghost_module
+            from GRIM_Backend.geometry.surface import TriangleSurface
             if preview is None:
                 preview = adapter.preview_inputs(
                     base_grim=stamps[0] and stamps[0][0], surface_mesh=stamps[1] and stamps[1][0],
                     surface_units=values.surface_units or None, base_dir=values.base_dir)
             triangles = preview.surface_triangles_cad_m
-            surface = None if triangles is None else load_ghost_module(
-                "ghost_backend.geometry.surface").TriangleSurface(
-                    triangles, flip_normals=bool(values.flip_surface_normals))
+            surface = None if triangles is None else TriangleSurface(
+                triangles, flip_normals=bool(values.flip_surface_normals))
             held = self._skin = key, Skin(surface, preview.body_profile_rho_z_m)
         return held[1]
 

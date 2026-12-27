@@ -10,7 +10,7 @@ import zlib
 import numpy as np
 from scipy.io import netcdf_file
 
-from ghost_backend.geometry.surface import read_surface_blocks, read_surface_mesh
+from GRIM_Backend.geometry.surface import read_surface_blocks, read_surface_mesh
 
 # A box with sides of 1 in two blocks, "skin" of quads and "top of box" of triangles, as the
 # Exodus library (6.02) wrote it in three forms of storage.

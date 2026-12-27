@@ -3,7 +3,7 @@
 The coating is its surface impedance over frequency, for its outer side, as FREDDY
 exports it for a stack on metal and as GHOST's solvers read it. The impedance is the
 same at every angle of incidence. Time runs as exp(+j*omega*t).
-See "Body estimate from a mesh" in NUMERICAL_METHODS.md.
+See GRIM_Backend/docs/PO_SOLVER_METHOD.md.
 """
 import math
 

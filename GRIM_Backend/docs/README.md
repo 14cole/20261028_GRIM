@@ -1431,6 +1431,9 @@ The GHOST tab loads the authoritative backend from
 `tools/GHOST/ghost_backend`. `GHOST_BACKEND_PATH` remains an optional development
 override. Solver exports are routed into GRIM's existing dataset loader.
 
+The PO Solver and Assembly tabs have their calculations in `GRIM_Backend/po/calculation` and
+`GRIM_Backend/assembly/calculation`, which use the solvers and fields of that backend.
+
 ## FREDDY integration
 
 The FREDDY tab loads the authoritative planar-material tool from

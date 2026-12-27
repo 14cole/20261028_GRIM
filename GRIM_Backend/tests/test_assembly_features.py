@@ -10,17 +10,18 @@ from unittest import mock
 
 import numpy as np
 
-from ghost_backend.assembly import fields, workflow
-from ghost_backend.assembly.inspector import ContributionInspector, part_cut
+from GRIM_Backend.assembly.calculation import workflow
+from GRIM_Backend.assembly.calculation.inspector import ContributionInspector, part_cut
+from GRIM_Backend.geometry.frames import CAD2AXIS, to_axis_frame
+from GRIM_Backend.geometry.surface import TriangleSurface
+from ghost_backend.assembly import fields
 from ghost_backend.assembly.line_expansion import (
     C0, SeamCoefficients, expand_perimeter, prepare_perimeter_frame,
 )
 from ghost_backend.data_tools.cem_tools.native_samples import decode_native_samples
-from ghost_backend.geometry.frames import CAD2AXIS, to_axis_frame
+from ghost_backend.geometry import triangle_tree
 from ghost_backend.geometry.line_visibility import skin_height_along_pieces
 from ghost_backend.geometry.occlusion import Occluder
-from ghost_backend.geometry import triangle_tree
-from ghost_backend.geometry.surface import TriangleSurface
 from ghost_backend.io.grim import _save_grim_npz
 
 GHZ = 3.0

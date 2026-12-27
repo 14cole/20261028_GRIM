@@ -7,12 +7,15 @@ complex delta agreement, and two successive reference mesh refinements.
 if not __package__:
     import sys
     from pathlib import Path
-    sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
+    sys.path.insert(0, str(Path(__file__).resolve().parents[3]))
+    import GRIM_Backend.assembly.calculation                # makes GHOST importable
 from pathlib import Path
 import argparse
 import json
 import math
-from ghost_backend.validation.reconstruction import compare_feature_case, compare_grims, CASE_REQUIRED_PATHS
+from GRIM_Backend.assembly.calculation.reconstruction import (
+    compare_feature_case, compare_grims, CASE_REQUIRED_PATHS,
+)
 from ghost_backend.execution.provenance import sha256_file
 
 FAMILIES = {
