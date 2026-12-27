@@ -31,6 +31,7 @@ class EngineeringCut:
     polarization: str = ""
     fixed_coordinates: dict = dataclass_field(default_factory=dict)
     native_indices: np.ndarray | None = None
+    whole: bool = True     # All samples of its axis, and not a selection.
 
 
 def dataset_cut(dataset, axis="frequency", *, azimuth_index=0, elevation_index=0,
@@ -87,7 +88,7 @@ def dataset_cut(dataset, axis="frequency", *, azimuth_index=0, elevation_index=0
                           dataset.default_log_unit(),
                           f"{label} | {polarization} | " + ", ".join(fixed),
                           declaration, notes, dataset.linear_quantity(), str(polarization), fixed_coordinates,
-                          native_indices)
+                          native_indices, len(native_indices) == len(axis_values))
 
 
 def finite_runs(x, valid, *, maximum_gap=None, native_indices=None):
@@ -359,6 +360,17 @@ def aligned_cuts(left, right):
         if j < len(b) and abs(b[j] - value) <= tol:
             ia.append(int(order_a[i])); ib.append(int(order_b[j])); j += 1
     return np.asarray(ia, dtype=int), np.asarray(ib, dtype=int)
+
+
+def nothing_in_common(left, right, common, region=None):
+    """What to say if none of the ``common`` samples of two cuts, on the axis of the left one, can be compared, or None."""
+    common, where = np.asarray(common), "" if left.whole and right.whole else " among the selected samples"
+    if len(common):
+        if region is None or np.any((common >= min(region)) & (common <= max(region))):
+            return None
+        where += " in the region"
+    names = " and ".join(cut.label.rsplit(" | ", 2)[0] for cut in (left, right))
+    return f"{names} have no common {left.axis}{where}, so there is nothing to compare."
 
 
 def phase_residual(left, right, *, floor_db=-60., maximum_gap=None, region=None):

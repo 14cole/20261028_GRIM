@@ -154,7 +154,9 @@ Reference B. **Update** also takes the channel and the other coordinates from th
 parameter lists. They hold for every Dataset A, also with another unit or azimuth
 numbering. If it does not have them, the nearest coordinate or its first channel
 is shown, and the line above the plot says so. With **Hold**, another Dataset A,
-Reference B, channel, or coordinate adds a curve.
+Reference B, channel, or coordinate adds a curve. A and B are compared at the
+samples that both have. If there are none, as with steps of 8.0, 8.2 and of 8.1,
+8.3 GHz, the line above the plot says that there is nothing to compare.
 
 - **I/Q trajectory** shows real versus imaginary complex field. Radius is
   amplitude; squared radius is the dataset's linear RCS, scattering width, or
