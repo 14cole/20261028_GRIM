@@ -2,35 +2,44 @@
  "suite": {
   "include": [
    {
-    "version": "commit:3e355f57eef9e76deaa4c1368c763bfcb4dcc99c",
+    "version": "commit:d50e10f7ad95d06bf465f524268fc6eb9377e699",
     "part": "tests",
     "only": "1/3"
    },
    {
-    "version": "commit:3e355f57eef9e76deaa4c1368c763bfcb4dcc99c",
+    "version": "commit:d50e10f7ad95d06bf465f524268fc6eb9377e699",
     "part": "tests",
     "only": "2/3"
    },
    {
-    "version": "commit:3e355f57eef9e76deaa4c1368c763bfcb4dcc99c",
+    "version": "commit:d50e10f7ad95d06bf465f524268fc6eb9377e699",
     "part": "tests",
     "only": "3/3"
+   },
+   {
+    "version": "commit:d50e10f7ad95d06bf465f524268fc6eb9377e699",
+    "part": "probes"
    }
   ]
  },
  "ghost": {
   "version": [
-   "commit:3e355f57eef9e76deaa4c1368c763bfcb4dcc99c"
+   "commit:d50e10f7ad95d06bf465f524268fc6eb9377e699"
   ]
  },
  "random": {
   "version": [
-   "commit:3e355f57eef9e76deaa4c1368c763bfcb4dcc99c"
+   "commit:d50e10f7ad95d06bf465f524268fc6eb9377e699"
   ],
   "seed": [
-   5811,
-   5812
+   5901,
+   5902
   ]
  },
- "scripts": []
+ "scripts": [
+  {
+   "version": "commit:d50e10f7ad95d06bf465f524268fc6eb9377e699",
+   "script": "UPD-123/on_windows.py"
+  }
+ ]
 }

@@ -15,8 +15,10 @@ Scripts of the review. All of them take a checkout and an output folder, and nee
 | `csv_cases.py` | Odd CSV files: empty cells, letters in numbers, other encodings, missing files, many points |
 | `window_cases.py` | Units, missing elevations, polarizations, a moved vehicle, points left out |
 | `drop.py` | Files dropped on the tab, all at once and one by one. Needs the folder of `rocket_files.py` |
+| `drop_names.py` | Files dropped together whose names only resemble each other: which CSV goes with which response, and is everything told that was left out? |
 | `rocket_files.py`, `rocket_window.py` | A finned rocket with an inlet, latches and a joint, and pictures of the window with it |
 | `pc_files.py` | The folder `pc` for the check on a real PC: these files, the expected results, and `same.py`, which compares |
+| `pc_try.py` | The steps for a real PC in the PO Solver and Plotting tabs, done here in the window with the files of `pc` |
 | `on_windows.py` | Runs all of them on GitHub's Windows machine, with pictures at 150 percent |
 
 What `round_skin.py` can't decide: two flat panels that meet at less than 20 degrees look like a round surface. Within one triangle of such a bend the direction is the mean of both.
