@@ -37,16 +37,16 @@ What you will notice:
 - **GRIM no longer ends without a message** when a dialog closes while a file loads. That happened rarely, and the fault was older than the updates ([cause and tests](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/crash_in_background/README.md)).
 - **FREDDY** no longer gives hidden errors when the window goes to a monitor with another scaling ([cause and tests](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/two_monitors/README.md)). I first wrote here that GRIM ends then. That was only so in my simulation.
 
-Last updated 2026-12-27 13:09 UTC.
+Last updated 2026-12-27 13:53 UTC.
 
 ## Submissions
 
 | ID | Update | Commit | State | Next |
 |---|---|---|---|---|
-| UPD-127 | **Plotting, ISAR** · Five small points: legends, gray texts on Windows Classic, and FREDDY's messages | [`e28f1ac4`](https://github.com/14cole/20261028_GRIM/commit/e28f1ac48f0a7c6961b2b881485e32a96ba4eb77) | Changes requested | One correction: a FREDDY message can end GRIM. Everything else is right ([review](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/UPD-127/README.md)) |
-| UPD-128 | **Plotting, ISAR** · Phase Analysis and Polarization follow the Legend button | [`bdfa65e3`](https://github.com/14cole/20261028_GRIM/commit/bdfa65e3e71e7c03936127606831871840dfe76c) | In review | Right on Linux and Windows. It is built on UPD-127 and is merged with it ([review](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/UPD-128/README.md)) |
-| UPD-129 | **Assembly** · The body file has the axes of its mesh, unless it says otherwise | [`7acdb311`](https://github.com/14cole/20261028_GRIM/commit/7acdb311f5de052f2a6c49e16faa6d80c83e9ab4) | In review | The complete Linux run is right. Checks of the directions and a Windows run |
-| UPD-130 | **Plotting, ISAR** · Analysis views: legends beside the plot, and axis labels that stay apart | [`098a0bc4`](https://github.com/14cole/20261028_GRIM/commit/098a0bc47214d97f6c3916b56e07d5c01fcefd94) | In review | Works, with one small correction. It is built on UPD-127 and UPD-128 and is merged with them ([review](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/UPD-130/README.md)) |
+| UPD-127 | **Plotting, ISAR** · Five small points: legends, gray texts on Windows Classic, and FREDDY's messages | [`6839d271`](https://github.com/14cole/20261028_GRIM/commit/6839d2713f1f3d2385179bffc88089c788d59244) | In review | The correction is in. Complete runs on Linux and Windows, together with UPD-128 and UPD-130 ([review](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/UPD-127/README.md)) |
+| UPD-128 | **Plotting, ISAR** · Phase Analysis and Polarization follow the Legend button | [`bdfa65e3`](https://github.com/14cole/20261028_GRIM/commit/bdfa65e3e71e7c03936127606831871840dfe76c) | In review | Right on Linux and Windows. It is merged with UPD-127 and UPD-130 ([review](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/UPD-128/README.md)) |
+| UPD-129 | **Assembly** · The body file has the axes of its mesh, unless it says otherwise | [`7acdb311`](https://github.com/14cole/20261028_GRIM/commit/7acdb311f5de052f2a6c49e16faa6d80c83e9ab4) | In review | The complete runs on Linux and Windows are right, and vehicles saved before give the same fields. Last checks of the directions |
+| UPD-130 | **Plotting, ISAR** · Analysis views: legends beside the plot, and axis labels that stay apart | [`098a0bc4`](https://github.com/14cole/20261028_GRIM/commit/098a0bc47214d97f6c3916b56e07d5c01fcefd94) | In review | Works. The correction is in the last commit of UPD-127, and the three are merged together ([review](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/UPD-130/README.md)) |
 
 ## Skeptical review of `main`
 
