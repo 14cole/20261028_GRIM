@@ -21,6 +21,8 @@ import numpy as np
 from PySide6.QtCore import QPoint, Qt
 from PySide6.QtTest import QTest
 from PySide6.QtWidgets import QFileDialog, QMessageBox, QPushButton, QScrollArea
+sys.path.insert(1, str(HERE.parent / 'UPD-097'))
+import new_lines                                                # how lines are added, before and since UPD-119
 from window import app, choose_rows, noise, open_window, settle, work
 from tests import test_assembly_features as shared
 
@@ -75,12 +77,14 @@ def buttons(panel):
         table = mapping.table
         at = [table.item(r, 0).text() for r in range(table.rowCount())].index(key)
         return [table.cellWidget(at, c) for c in range(table.columnCount()) if isinstance(table.cellWidget(at, c), QPushButton) and table.cellWidget(at, c).text().rstrip('…') in ('Choose', 'Browse', 'Use loaded')]
-    return {
+    fields = {
         'body': (panel.base_picker.findChildren(QPushButton), panel.base_picker.path),
         'page of a point': (panel.vehicle_feature_controls['point']['response'].findChildren(QPushButton), lambda: points.mapping().get('vent', '')),
         'page of a line': (panel.vehicle_feature_controls['line']['response'].findChildren(QPushButton), lambda: lines.mapping().get('seam', '')),
-        'table, point': (row(points, 'cavity'), lambda: points.mapping().get('cavity', '')),
-        'table, line': (row(lines, 'seam'), lambda: lines.mapping().get('seam', ''))}
+        'table, point': (row(points, 'cavity'), lambda: points.mapping().get('cavity', ''))}
+    if not new_lines.BY_POINTS:                                  # since UPD-119 there is no table of all lines
+        fields['table, line'] = row(lines, 'seam'), lambda: lines.mapping().get('seam', '')
+    return fields
 
 
 PAGES = {'body': ('body', ''), 'page of a point': ('point', 'vent'), 'page of a line': ('line', 'seam')}
@@ -143,8 +147,10 @@ def choose(panel, name, text=None, answer=''):
 
 
 def fill(panel):
-    for picker, file in ((panel.point_csv_picker, 'points.csv'), (panel.line_csv_picker, 'lines.csv'), (panel.surface_picker, 'box.stl')):
+    for picker, file in ((panel.point_csv_picker, 'points.csv'), (panel.surface_picker, 'box.stl')):
         picker.set_path(str(v.dir / file)); picker.editing_finished.emit(); wait(panel)
+    panel.surface_units.setCurrentIndex(panel.surface_units.findData('meters')); panel.coordinate_units.setCurrentIndex(panel.coordinate_units.findData('meters'))
+    new_lines.add(panel, v.dir / 'lines.csv', lambda: wait(panel))
 
 
 # 1. nothing loaded

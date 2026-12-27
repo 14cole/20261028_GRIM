@@ -23,6 +23,7 @@ from PySide6.QtTest import QTest
 from PySide6.QtWidgets import QMessageBox
 from window import app, open_window, settle
 from tests import test_assembly_features as shared
+import new_lines                                                # how lines are added, before and since UPD-119
 from GRIM_Backend.datasets.grid import RcsGrid
 
 pictures = Path(sys.argv[1]) if len(sys.argv) > 1 else None
@@ -67,7 +68,7 @@ def choose(picker, path):
 
 for combo in (panel.coordinate_units, panel.surface_units):
     combo.setCurrentIndex(combo.findData('meters'))
-choose(panel.base_picker, body); choose(panel.surface_picker, D / 'box.stl'); choose(panel.point_csv_picker, D / 'points.csv'); choose(panel.line_csv_picker, D / 'lines.csv')
+choose(panel.base_picker, body); choose(panel.surface_picker, D / 'box.stl'); choose(panel.point_csv_picker, D / 'points.csv'); new_lines.add(panel, D / 'lines.csv', wait)
 if hasattr(panel, 'add_wing'):
     panel.add_wing([str(D / 'wing.geo')], 'Main wing'); leaf = panel.wing_page
     leaf.geometry_units.setCurrentIndex(leaf.geometry_units.findData('meters')); leaf.table.item(0, 1).setText('0.22, -0.02, 0'); leaf.table.item(0, 2).setText('0.4, -0.05, 0'); wait()
@@ -136,6 +137,8 @@ for (f, e, p, azimuth), (rows, title, sample) in shown.items():
     for name, numbers in wanted.items():
         for column, number in enumerate(numbers):
             text = rows[name][column]; compared += 1
+            if text == 'none' and np.isneginf(number):
+                continue
             if name != 'Whole vehicle' and abs(alone[name][a, e, f, p]) < 1e-7 * np.abs(whole).max():      # nothing there but rounding in the files
                 continue
             if column and name != 'Whole vehicle' and abs(total - alone[name][a, e, f, p]) < 2e-6 * np.abs(whole).max():       # it is all there is, but for rounding in the files
@@ -149,8 +152,8 @@ for (f, e, p, azimuth), (rows, title, sample) in shown.items():
 say(not strange, f'names, title and cut of the page: {strange[:3]}')
 say(not off and compared > 1000, f'{compared} numbers on the page against builds without each part, {len(off)} differ: {off[:6]}')
 # The arrows, a click in the plot, a drag, and the window for single placements.
-for combo in (results.frequency, results.elevation, results.polarization):
-    combo.setCurrentIndex(0)
+for combo, index in ((results.frequency, 0), (results.elevation, results.elevation.count() - 1), (results.polarization, 0)):          # from above, where every part is seen
+    combo.setCurrentIndex(index)
 wait(); page.azimuth.setValue(30.); app.processEvents(); arrows = [np.diff(np.array(line.get_data()), axis=1)[:, 0] for line in page.axes.lines if len(line.get_xdata()) == 2]
 say(np.allclose(sum(arrows[1:]), arrows[0], atol=.01 * np.abs(arrows[0]).max()), f'{len(arrows) - 1} arrows of the parts lead to the end of the arrow of the vehicle')
 space.viewer_tabs.setCurrentWidget(results); wait(); canvas, hits = results.canvas, []

@@ -2,8 +2,10 @@
 import os, sys, traceback, warnings, io, contextlib
 from unittest import mock
 sys.path.insert(0, os.path.join(os.environ['TREE'], 'tools', 'GHOST'))
+sys.path.append(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'reviews', 'UPD-097'))
 import numpy as np
 import tests.test_assembly_grim as g
+import new_lines
 from tests.test_assembly_features import load, amplitude, write_lines, box, write_stl, GHZ
 warnings.simplefilter('ignore')
 
@@ -14,7 +16,7 @@ def tab(cls=g.PanelGuidance):
 
 def ready(t, body):
     t.pick(t.panel.base_picker, body); t.pick(t.panel.surface_picker, t.dir/'box.stl'); t.units(t.panel.surface_units)
-    t.pick(t.panel.line_csv_picker, t.dir/'lines.csv'); t.units(t.panel.coordinate_units)
+    t.units(t.panel.coordinate_units); new_lines.add(t.panel, t.dir/'lines.csv', t.wait)          # before and since UPD-119
     if any(not p.response for p in t.panel.vehicle_parts() if p.kind == 'line'): t.drop('seam.grim')
     t.panel.build_button.click(); t.wait(); return t.results
 

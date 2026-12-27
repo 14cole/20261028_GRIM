@@ -26,13 +26,8 @@ from window import app, open_window, settle
 from tests import test_assembly_features as shared
 from GRIM_Backend.integrations.ghost import load_ghost_module
 
-try:                                                            # since UPD-118 a 2-D file without a line opens a window that asks for its points
-    from GRIM_Backend.assembly import line_dialog
-except ImportError:
-    line_dialog = None
-lines_asked = []
-if line_dialog:
-    line_dialog.LineDialog.exec = lambda self: (lines_asked.append([Path(picker.path()).name for picker in self.pickers.values()]), self.deleteLater(), 0)[-1]
+import new_lines                                                # how lines are added, before and since UPD-119
+from new_lines import asked as lines_asked
 part, wrong, errors, asked, most_open = sys.argv[1], 0, [], [], [0]
 sys.excepthook = lambda kind, value, trace: (errors.append(''.join(traceback.format_exception(kind, value, trace)[-3:])), print('ERROR', errors[-1], flush=True))
 presses = [('', 'instead', 2.), ('', 'yes', 2.)]                    # (a word of the question, the button, seconds until it is pressed)
@@ -75,6 +70,7 @@ shutil.copy(D / 'seam.grim', D / 'gap.grim')
 shared.write_points(D / 'points.csv', [['p1', 'vent', .05, .1, .1, 0, 0, 1, 1, 0, 0]])
 shared.write_points(D / 'points2.csv', [['q1', 'antenna', .05, .2, .1, 0, 0, 1, 1, 0, 0], ['q2', 'probe', .05, -.2, .1, 0, 0, 1, 1, 0, 0]])
 lines = (D / 'lines.csv').read_text(); (D / 'lines2.csv').write_text(lines.replace('seam', 'gap'))
+LINES, LINES2 = new_lines.files(D / 'lines.csv'), new_lines.files(D / 'lines2.csv')
 body = v.body('body.grim', np.arange(0., 360., 15.))
 window = open_window(1500, 950); settle(window, .2)
 window.main_tabs.setCurrentIndex(next(i for i in range(window.main_tabs.count()) if window.main_tabs.tabText(i).startswith('Assembly'))); settle(window, .3)
@@ -117,15 +113,15 @@ def choose(picker, name):
     picker.set_path(str(D / name)); picker.editing_finished.emit(); wait()
 
 
-WHOLE = 'body.grim', 'box.stl', 'points.csv', 'lines.csv', 'vent.grim', 'seam.grim'
+WHOLE = 'body.grim', 'box.stl', 'points.csv', *LINES, 'vent.grim', 'seam.grim'
 if part == 'drops':
     estimate = load_ghost_module('ghost_backend.assembly.mesh_estimate'); shared.write_stl(D / 'other.stl', shared.box((.3, .8, .3)))
     def solve(mesh, out, units='meters'): estimate.estimate_body_from_mesh(str(D / mesh), units=units, frequencies_ghz=(3.,), azimuths_deg=np.arange(0., 360., 30.), elevations_deg=(0.,), output_grim=str(D / out))
     solve('box.stl', 'box_po.grim'); solve('other.stl', 'other_po.grim')
-    # 1. Points, lines and responses for a vehicle that has points and lines; both questions stay open for two seconds.
-    new(*WHOLE); drop('points2.csv', 'lines2.csv', 'antenna.grim', 'probe.grim', 'gap.grim'); h = has()
-    say(most_open[0] == 1 and len(asked) == 2, f'two questions, one after the other: {len(asked)} asked, at most {most_open[0]} open at once')
-    say(h['point'] == {'antenna': 'antenna.grim', 'probe': 'probe.grim'} and h['line'] == {'gap': 'gap.grim'} and h['body'] == 'body.grim', f'all files are used: {h}')
+    # 1. Points, lines and responses for a vehicle that has points and lines; each question stays open for two seconds. Since UPD-119 only the points are asked about: a line is one more part.
+    new(*WHOLE); drop('points2.csv', *LINES2, 'antenna.grim', 'probe.grim', 'gap.grim'); h = has(); questions = 1 if new_lines.BY_POINTS else 2
+    say(most_open[0] == 1 and len(asked) == questions, f'{questions} question(s), one after the other: {len(asked)} asked, at most {most_open[0]} open at once')
+    say(h['point'] == {'antenna': 'antenna.grim', 'probe': 'probe.grim'} and h['line'] == ({'seam': 'seam.grim', 'gap': 'gap.grim'} if new_lines.BY_POINTS else {'gap': 'gap.grim'}) and h['body'] == 'body.grim', f'all files are used: {h}')
     # 2. "Add" while a large mesh of the same drop is still being read.
     triangles = np.asarray(shared.box((.4, 1., .2)), float)
     for _ in range(8):
@@ -168,7 +164,7 @@ else:
     bodies = {'0 to 345': ('body.grim', np.arange(0., 360., 15.)), '-180 to 180': ('signed.grim', np.arange(-180., 181., 15.)), '0 to 340': ('coarse.grim', np.arange(0., 360., 20.)), '180 to 340': ('half.grim', np.arange(180., 360., 20.))}
     for name, angles in bodies.values():
         v.body(name, angles)
-    new('box.stl', 'points.csv', 'lines.csv', 'vent.grim', 'seam.grim', 'body.grim')
+    new('box.stl', 'points.csv', *LINES, 'vent.grim', 'seam.grim', 'body.grim')
     for title in ('0 to 345', '-180 to 180'):
         name, angles = bodies[title]; built(name); space.viewer_tabs.setCurrentWidget(page); off = []
         for typed in (-90., -15., 45., 100., 181., 200., 270., 350., 353., 359., -170., -181.):
