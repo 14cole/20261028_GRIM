@@ -34,11 +34,13 @@ What you will notice:
 - **GRIM no longer ends without a message** when a dialog closes while a file loads. That happened rarely, and the fault was older than the updates ([cause and tests](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/crash_in_background/README.md)).
 - **FREDDY** no longer gives hidden errors when the window goes to a monitor with another scaling ([cause and tests](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/two_monitors/README.md)). I first wrote here that GRIM ends then. That was only so in my simulation.
 
-Last updated 2026-12-27 07:14 UTC.
+Last updated 2026-12-27 08:13 UTC.
 
 ## Submissions
 
-None in progress.
+| ID | Update | Commit | State | Next |
+|---|---|---|---|---|
+| UPD-125 | **Assembly** · A response that Phase Center moved is used about its new origin | [`9d51bf33`](https://github.com/14cole/20261028_GRIM/commit/9d51bf336610dfb450e1127f8deb2dc110c8689d) | Changes requested | Assembly session: five corrections |
 
 ## Skeptical review of `main`
 
