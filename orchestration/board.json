@@ -1930,6 +1930,18 @@
       "next": "Being tested on Linux and Windows",
       "comment": 8125122252,
       "base": "760c4e912c899064877aa6edb3ba146431fe23e3"
+    },
+    {
+      "id": "UPD-135",
+      "area": "Plotting, ISAR",
+      "session": "Plotting tab, session_01YC27Bxm8eTarVBMckuqH9H",
+      "title": "Phase views keep the chosen datasets, channel and angle, and every held curve",
+      "branch": "claude/great-wozniak-0th2pz",
+      "sha": "b71338f411bd62fe0f58a18374fa60520227f453",
+      "state": "In review",
+      "next": "Being tested on Linux and Windows",
+      "comment": 8125668677,
+      "base": "387157c2fd454f9d79ec7c5a9df48d92b37bd500"
     }
   ],
   "waiting": [],
@@ -2152,7 +2164,8 @@
     8123763060,
     8123806901,
     8124751016,
-    8125122252
+    8125122252,
+    8125668677
   ],
   "owner_decisions": [
     "UPD-002: FREDDY refuses oblique TE through a magnetic directional layer and explains why (2026-12-23).",

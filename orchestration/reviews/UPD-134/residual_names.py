@@ -1,4 +1,4 @@
-"""UPD-134: names, colors and legends of held curves in Phase residual A − B, in the real window.
+"""UPD-134 and 135: names, colors and legends of held curves in Phase residual A − B, in the real window.
 
     WORK=EMPTY_FOLDER PYTHONPATH=CHECKOUT:CHECKOUT/tools/GHOST python residual_names.py PICTURES [PART ...]
 
@@ -64,7 +64,9 @@ def draw(a, b, azimuth=0, more=False):
 
 
 def note(a, b, azimuth, more=True):
-    looks[:] = [look for look in looks if (look[0], look[2]) != (a, azimuth)] + [(a, b, azimuth)] if more else [(a, b, azimuth)]
+    # Until UPD-135, another dataset B took the place of the curve with the same A and look.
+    place = (lambda look: look) if hasattr(window.inline_analysis, '_keep_choice') else (lambda look: (look[0], look[2]))
+    looks[:] = [look for look in looks if place(look) != place((a, b, azimuth))] + [(a, b, azimuth)] if more else [(a, b, azimuth)]
 
 
 def truth_of(a, b, azimuth):
@@ -86,7 +88,7 @@ def names_look(said, look):
     """Whether an entry says what a look has of its own, also if its names are shortened."""
     a, b, azimuth = look
     want = ' | '.join([called[a]] * (len({a for a, _, _ in looks}) > 1) + [f'azimuth={azimuth} deg'] * (len({z for _, _, z in looks}) > 1))
-    want += f' minus {called[b]}' * (len({b for _, b, _ in looks}) > 1)
+    want = f'{want} minus {called[b]}' * (len({b for _, b, _ in looks}) > 1) or want
     plain = lambda text: re.sub(r'\s', '', text)         # A line can break inside a long word.
     return re.fullmatch('.*'.join(re.escape(plain(piece)) for piece in said.split('…')), plain(want)) is not None
 
@@ -157,11 +159,16 @@ def others():
     draw(2, 4, more=True)
     check('a third with another B', picture='two datasets B')
     draw(0, 4, more=True)
-    check('another B for the first one takes its place')
+    check('another B for the first one')
     draw(1, 4, more=True)
-    check('all with the other B: only the title names it')
+    check('and for the second one')
     draw(0, 3, 2, more=True)
     check('another look and the first B again', picture='looks and datasets B')
+    draw(0, 3)
+    draw(0, 4, more=True)
+    check('the same A with two datasets B', picture='one A and two datasets B')
+    draw(0, 4, 1, more=True)
+    check('and another look')
     # A and B chosen in Options: a dataset can be A in one curve and B in another.
     start(['rocket', 'plate', 'sphere'])
     choose_rows(window, 0, 1, 2)
@@ -173,12 +180,17 @@ def others():
     looks[:] = [(0, 1, 0)]
     check('Options: rocket minus plate')
     hold(True)
+    before = 1
     for a, b in (2, 1), (2, 0), (1, 0), (0, 2):
-        analysis.dataset_combo.setCurrentIndex(a)       # draws A minus the dataset B that was chosen before ...
-        calm()
-        analysis.reference_combo.setCurrentIndex(b)     # ... and this takes its place
-        calm()
-        note(a, b, 0)
+        if analysis.dataset_combo.currentIndex() != a:
+            analysis.dataset_combo.setCurrentIndex(a)       # draws A minus the dataset B that was chosen before ...
+            calm()
+            note(a, before, 0)
+        if before != b:
+            analysis.reference_combo.setCurrentIndex(b)     # ... and this adds a curve, or took its place until UPD-135
+            calm()
+            note(a, b, 0)
+        before = b
         check(f'Options: {called[a]} minus {called[b]}', picture='each a dataset B of its own' if (a, b) == (0, 2) else None)
 
 
