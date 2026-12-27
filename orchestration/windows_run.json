@@ -11,12 +11,12 @@
   },
   "scripts": [
     {
-      "version": "UPD-127",
+      "version": "UPD-128",
       "script": "UPD-127/message_while_busy.py",
       "on": "windows-2022"
     },
     {
-      "version": "UPD-127",
+      "version": "UPD-128",
       "script": "UPD-127/message_while_busy.py",
       "on": "windows-2025"
     },
@@ -28,6 +28,16 @@
     {
       "version": "commit:460a9a27c0a41ec6e138afb10e00f67b3a938ba9",
       "script": "UPD-127/message_while_busy.py",
+      "on": "windows-2025"
+    },
+    {
+      "version": "UPD-128",
+      "script": "UPD-128/on_windows.py",
+      "on": "windows-2022"
+    },
+    {
+      "version": "UPD-128",
+      "script": "UPD-128/on_windows.py",
       "on": "windows-2025"
     }
   ]

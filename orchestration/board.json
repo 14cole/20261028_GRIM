@@ -1832,6 +1832,18 @@
       "next": "Code read, complete runs on Linux and Windows",
       "comment": 8120382361,
       "base": "460a9a27c0a41ec6e138afb10e00f67b3a938ba9"
+    },
+    {
+      "id": "UPD-128",
+      "area": "Plotting, ISAR",
+      "session": "Plotting tab, session_01YC27Bxm8eTarVBMckuqH9H",
+      "title": "Phase Analysis and Polarization follow the Legend button",
+      "branch": "claude/great-wozniak-0th2pz",
+      "sha": "bdfa65e3e71e7c03936127606831871840dfe76c",
+      "state": "Submitted",
+      "next": "Checks",
+      "comment": 8120575140,
+      "base": "460a9a27c0a41ec6e138afb10e00f67b3a938ba9"
     }
   ],
   "waiting": [],
@@ -2041,7 +2053,8 @@
     8115794936,
     8116110709,
     8116846124,
-    8120382361
+    8120382361,
+    8120575140
   ],
   "owner_decisions": [
     "UPD-002: FREDDY refuses oblique TE through a magnetic directional layer and explains why (2026-12-23).",
