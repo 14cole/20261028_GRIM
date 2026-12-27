@@ -607,12 +607,16 @@ class VehicleBuilderMixin:
         return [row for row in _read_rows(values, kind) if row[1] in same] if same else []
 
     def _refuse_copies_twice(self, response, rows):
-        """A response counts once at each point, whichever part it belongs to."""
+        """A response counts once at each point, whichever part it belongs to. A sheet has two sides there."""
 
-        place = lambda row: tuple(map(float, row[2:5]))
-        places = {place(row) for row in rows}
+        from .calculation.mirrored_placements import other_side
+
+        place, outward = lambda row: tuple(map(float, row[2:5])), lambda row: tuple(map(float, row[5:8]))
+        places = {}
+        for row in rows:
+            places.setdefault(place(row), []).append(outward(row))
         for row in self._rows_with("point", response):
-            if place(row) in places:
+            if any(not other_side(outward(row), each) for each in places.get(place(row), ())):
                 raise ValueError(f"{Path(response).name} is at {', '.join(f'{each:g}' for each in place(row))} already, "
                                  f"as {part_label(row[1])}.")
 
@@ -626,11 +630,12 @@ class VehicleBuilderMixin:
         def lines(rows):
             found = {}
             for row in rows:
-                found.setdefault((row[1], row[0]), []).append([row[3:6], row[6:9]])
-            return list(found), [np.array(segments, float) for segments in found.values()]
+                found.setdefault((row[1], row[0]), []).append([row[3:6], row[6:9], row[9:12], row[12:15]])
+            held = [np.array(segments, float) for segments in found.values()]
+            return list(found), [each[:, :2] for each in held], [each[:, 2:].mean(axis=1) for each in held]
 
-        (new, paths), (old, others) = lines(rows), lines(self._rows_with("line", response))
-        found = line_there_already(paths, others)
+        (new, paths, out), (old, others, other_out) = lines(rows), lines(self._rows_with("line", response))
+        found = line_there_already(paths, others, (out, other_out))
         if found:
             line = f"Line {part_label(new[found[0]][1])}" if len(new) > 1 else "The line"
             raise ValueError(f"{line} of {Path(path).name} is on the vehicle already, with the same response, "

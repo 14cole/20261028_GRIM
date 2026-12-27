@@ -2490,6 +2490,31 @@ class PanelGuidance(BuildFiles):
         self.assertEqual(len(self.parts()), 8)
         self.assertEqual(self.next_step, "Ready to build.")
 
+    def test_the_two_sides_of_a_sheet_are_two_places(self):
+        """A mesh can hold a fin as a sheet without thickness. The CSV says there which side a feature is on."""
+        panel = self.panel
+        self.body("body.grim", np.arange(0.0, 360.0, 30.0))
+        corners = np.array([[-0.2, -0.4, 0.0], [0.2, -0.4, 0.0], [0.2, 0.4, 0.0], [-0.2, 0.4, 0.0]])
+        write_stl(self.dir / "sheet.stl", corners[[[0, 1, 2], [0, 2, 3], [0, 2, 1], [0, 3, 2]]])
+        self.pick(panel.base_picker, self.dir / "body.grim")
+        self.pick(panel.surface_picker, self.dir / "sheet.stl")
+        self.units(panel.surface_units)
+        self.units(panel.coordinate_units)
+        write_latch(self.dir / "latch.grim")
+        line = lambda name, side: self.points_csv(
+            name, [[0.0, -0.2, 0.0, 0, 0, side], [0.0, 0.2, 0.0, 0, 0, side]], columns="x,y,z,nx,ny,nz")
+        point = lambda name, side: self.latches(name, (f"0.1,0.1,0,0,0,{side}",), "x,y,z,nx,ny,nz")
+        with self.part_dialogs(*[{}] * 8) as said:
+            for name, make, response in (("seam", line, "seam.grim"), ("latch", point, "latch.grim")):
+                for where, side in (("upper", 1), ("lower", -1), ("again", -1), ("top", 1)):
+                    make(f"{name}_{where}.csv", side)
+                    self.drop(f"{name}_{where}.csv", response)
+        self.assertEqual([text for text in said if isinstance(text, str)], [
+            "The line of seam_again.csv is on the vehicle already, with the same response, as seam lower.",
+            "The line of seam_top.csv is on the vehicle already, with the same response, as seam upper.",
+            "latch.grim is at 0.1, 0.1, 0 already, as Latch 2.", "latch.grim is at 0.1, 0.1, 0 already, as Latch."])
+        self.assertEqual([part[0] for part in self.parts().values()], ["1", "1 point", "1 point", "1 line", "1 line"])
+
     def test_a_response_without_a_frequency_of_the_body_is_told_at_once(self):
         """Not only when building. Entering the frequencies that both have settles it."""
         panel = self.panel
@@ -2664,6 +2689,24 @@ class PanelGuidance(BuildFiles):
             self.drop("door.csv", *gap)
             self.assertEqual(placed()["door"], ("2 lines", "skin_with_gap_minus_skin_2.grim"))
         self.assertEqual((said, settings()), ([], before))
+        # Parts that share files are all updated: two lines with one gap, and two 3-D parts at one CSV.
+        line("hatch.csv", 0.15)
+        with self.part_dialogs({}) as said:
+            self.drop("hatch.csv", *gap)
+        solve(0.25)
+        line("door.csv", -0.05)
+        line("hatch.csv", 0.15, 0.16)
+        self.latches("bolts.csv", ("0.05,0.3,0.1,0", "0.05,0.1,0.1,0"))
+        with self.part_dialogs() as said:
+            self.drop("door.csv", "hatch.csv", *gap)
+            third = "skin_with_gap_minus_skin_3.grim"
+            self.assertEqual((placed()["door"], placed()["hatch"]), (("1 line", third), ("2 lines", third)))
+            self.drop("vent.grim", "bolts.csv", "latch.grim")
+            self.assertEqual((placed()["Latch"], placed()["Vents"]), (("4 points", "latch.grim"), ("2 points", "vent.grim")))
+            self.latches("bolts.csv", ("0.05,0.3,0.1,0",))
+            self.drop("bolts.csv")
+            self.assertEqual((placed()["Latch"][0], placed()["Vents"][0]), ("2 points", "1 point"))
+        self.assertEqual((said, list(placed())), ([], ["Latch", "Vents", "edge", "door", "hatch"]))
         # Another response at the same points, or the same one at others, is a part of its own.
         shutil.copy(self.dir / "rim.csv", self.dir / "rim2.csv")
         with self.part_dialogs() as said:

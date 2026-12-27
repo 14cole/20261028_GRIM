@@ -7,7 +7,6 @@ what is added to it, and the points and lines that were placed from CSVs.
 from __future__ import annotations
 
 from dataclasses import dataclass
-from itertools import permutations
 from pathlib import Path
 import re
 
@@ -17,7 +16,7 @@ from .model import (
     _path_key, _resolved_user_path, is_estimate, response_summary,
 )
 from .gaps import (
-    as_sentence, frequencies_ghz, frequency_problem, is_made_from, is_ring_pair, response_traits, ring_problem,
+    as_sentence, frequencies_ghz, frequency_problem, is_ring_pair, made_from, response_traits, ring_problem,
     sort_pair, subtract_gap,
 )
 from .line_points import csv_kind
@@ -1097,8 +1096,9 @@ class VehicleAssemblyUiMixin:
             return (*(flats if kind != "copies" else ()),
                     *((solids if has_body or len(traits) > len(flats) + 1 else marked) if kind != "line" else ()))
 
-        for csv in tables:
-            pair(csv, self._part_with_files(csv, responses)[1])
+        dropped = tuple(responses)
+        for csv in tables:                      # parts can share a CSV or a response
+            pair(csv, list(dict.fromkeys(each for _key, files in self._parts_with_files(csv, dropped) for each in files)))
         for csv, kind in tables.items():
             if not pairs[csv]:
                 pair(csv, [each for each in fitting(kind) if stem(each) == stem(csv)][:1])
@@ -1116,45 +1116,49 @@ class VehicleAssemblyUiMixin:
                 pair(left[0], list(marked or (solids if has_body else ())))
         return pairs
 
-    def _part_with_files(self, csv, responses):
-        """(key, its responses) of the part that has its points from a CSV and its response from ``responses``.
+    def _parts_with_points(self, csv):
+        """The parts that have their points from a CSV."""
 
-        The response of a line may be the difference of two of them. (None, []) without such a part.
+        return [part for part in self.vehicle_parts() if part.kind in ("line", "point") and part.name
+                and _same_file(self.points_source(*part.key), csv)]
+
+    def _parts_with_files(self, csv, responses):
+        """[(key, its responses)] of the parts with the points of a CSV whose response is one of ``responses``.
+
+        That of a line may be the difference of two of them.
         """
 
-        base_dir = self.model.values.base_dir
-        for part in self.vehicle_parts():
-            if part.kind in ("line", "point") and part.source and _same_file(self.points_source(*part.key), csv):
-                used = str(_resolved_user_path(part.source, base_dir=base_dir))
-                for files in ((each,) for each in responses):
-                    if _same_file(used, *files):
-                        return part.key, list(files)
-                for files in permutations(responses, 2) if part.kind == "line" else ():
-                    if is_made_from(used, *files):
-                        return part.key, list(files)
-        return None, []
+        found = []
+        for part in self._parts_with_points(csv) if responses else ():
+            used = str(_resolved_user_path(part.source, base_dir=self.model.values.base_dir)) if part.source else ""
+            files = [each for each in responses if _same_file(used, each)][:1]
+            if used and not files and part.kind == "line":
+                files = made_from(used, responses)
+            if files:
+                found.append((part.key, files))
+        return found
 
     def _use_points_csv(self, path, kind, responses=(), part=None):
         """Take the points of a CSV for the ``part`` it was dropped on, or for a new part.
 
-        One that a part has its points from already is read again, alone or with the response of that part.
+        One that parts have their points from already is read again for all of them, or for those whose
+        response came with it.
         """
 
-        difference = ""
-        if responses:
-            part, files = self._part_with_files(path, responses)
-            if len(files) == 2:                     # solved again, they have another difference
-                difference = subtract_gap(*files)
-        elif part is None:
-            part = next((each.key for each in self.vehicle_parts() if each.kind in ("line", "point") and each.name
-                         and _same_file(self.points_source(*each.key), path)), None)
-        if part is not None and part[1] and part[0] in ("line", "point", "piece"):
-            if part[0] == "piece":
-                self.place_piece(part[1], path)
-            else:
-                self.use_points(*part, path)
-                if difference:
-                    self._mapping_editor(part[0]).set_path(part[1], difference)
+        if part is not None and part[1] and part[0] == "piece":
+            self.place_piece(part[1], path)
+            return
+        if part is not None and part[1] and part[0] in ("line", "point"):
+            known = [(part, ())]
+        else:
+            known = self._parts_with_files(path, responses) if responses else [
+                (each.key, ()) for each in self._parts_with_points(path)]
+        for key, files in known:
+            difference = subtract_gap(*files) if len(files) == 2 else ""    # solved again, they have another one
+            self.use_points(*key, path)
+            if difference:
+                self._mapping_editor(key[0]).set_path(key[1], difference)
+        if known:
             return
         if kind == "either":
             traits = response_traits(responses[0] if responses else str(Path(path).with_suffix(".grim")))

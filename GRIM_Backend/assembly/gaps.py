@@ -196,12 +196,18 @@ def _arrays(path):
         return {key: held[key] for key in held.files}
 
 
-def is_made_from(difference, with_gap, without_gap) -> bool:
-    """Whether a file has the name that ``subtract_gap`` gives to the difference of two responses."""
+def made_from(difference, responses) -> tuple:
+    """The (with the gap, without it) in ``responses`` whose difference ``subtract_gap`` saves under this name, or ()."""
 
-    difference, featured, clean = (Path(path).resolve() for path in (difference, with_gap, without_gap))
-    return difference.parent == featured.parent and bool(re.fullmatch(
-        re.escape(f"{featured.stem}_minus_{clean.stem}") + r"(_\d+)?\.grim", difference.name))
+    difference, places = Path(difference).resolve(), {path: Path(path).resolve() for path in responses}
+    for with_gap, featured in places.items():
+        start = f"{featured.stem}_minus_"
+        if featured.parent == difference.parent and difference.stem.startswith(start):
+            rest = difference.stem[len(start):]
+            for without_gap, clean in places.items():
+                if clean.stem in (rest, re.sub(r"_\d+$", "", rest)) and clean != featured:      # it may be numbered
+                    return with_gap, without_gap
+    return ()
 
 
 def subtract_gap(with_gap, without_gap) -> str:

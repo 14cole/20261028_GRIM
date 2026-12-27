@@ -85,8 +85,17 @@ def _facet_height(path):
     return float(np.max(0.5 * longest * np.tan(turn / 4.0), initial=0.0))
 
 
-def _near(points, segments, distance):
-    """Which points lie within a distance of any of the segments."""
+def other_side(outward, other):
+    """Whether two outward directions belong to the two sides of a sheet, not to one skin or its corner."""
+    return np.sum(np.multiply(outward, other), axis=-1) < -0.1
+
+
+def _near(points, segments, distance, outward=None):
+    """Which points lie within a distance of any of the segments.
+
+    ``outward`` holds the directions out of the skin at the points and at the segments. A segment on
+    the other side of a sheet is not near then.
+    """
     start, along = segments[:, 0], segments[:, 1] - segments[:, 0]
     square = np.maximum(np.sum(along * along, axis=1), 1e-300)
     found = np.zeros(len(points), bool)
@@ -99,8 +108,10 @@ def _near(points, segments, distance):
     for point, segment in pairs:
         offset, way = points[point] - start[segment], along[segment]
         part = np.clip(np.sum(offset * way, axis=1) / square[segment], 0.0, 1.0)
-        beside = np.linalg.norm(offset - part[:, None] * way, axis=1)
-        found[point[beside <= distance]] = True
+        near = np.linalg.norm(offset - part[:, None] * way, axis=1) <= distance
+        if outward is not None:
+            near &= ~other_side(outward[0][point], outward[1][segment])
+        found[point[near]] = True
     return found
 
 
@@ -112,22 +123,30 @@ def _spots(path):
         (path[:, 0, None] + along * fractions[:, None]).reshape(-1, 3), [path[0, 0], path[-1, 1]]])
 
 
-def line_there_already(paths, others):
+def line_there_already(paths, others, outward=None):
     """The first (line, other line) of which one runs along the other for its whole length, or None.
 
     Each line is its segments (n, 2, 3). Both lists are in the same units, and tell by their index.
+    ``outward`` holds the directions out of the skin (n, 3) of the segments, for both lists.
     """
     if not paths or not others:
         return None
     same = SAME_PLACE * max(np.abs(path).max() for path in (*paths, *others))
+
+    def runs_along(path, other, sides=None):
+        if sides:
+            sides = np.concatenate([np.repeat(sides[0], 8, axis=0), sides[0][[0, -1]]]), sides[1]
+        return _near(_spots(path), other, same, sides).all()
+
     low, high = (np.array([side(path, axis=(0, 1)) for path in others]) for side in (np.min, np.max))
     for index, path in enumerate(paths):
         bottom, top = path.min(axis=(0, 1)), path.max(axis=(0, 1))
         within = np.all((bottom >= low - same) & (top <= high + same), axis=1)
         around = np.all((low >= bottom - same) & (high <= top + same), axis=1)
         for other in np.flatnonzero(within | around):
-            if (within[other] and _near(_spots(path), others[other], same).all()
-                    or around[other] and _near(_spots(others[other]), path, same).all()):
+            sides = (outward[0][index], outward[1][other]) if outward else None
+            if (within[other] and runs_along(path, others[other], sides)
+                    or around[other] and runs_along(others[other], path, sides and sides[::-1])):
                 return index, int(other)
     return None
 
