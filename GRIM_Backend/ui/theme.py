@@ -216,6 +216,7 @@ def _build_base_qss(palette: Mapping[str, object]) -> str:
     QGroupBox#featureStepCard QTreeWidget {{
         font-weight: 400;
     }}
+    QLabel#hint {{ color: {palette['muted']}; }}
     QLabel#featureHint, QLabel#featureCsvSummary {{ color: {palette['muted']}; padding: 1px 2px; }}
     QLabel#featureSummary, QLabel#featureBuildSummary {{
         background: {palette['head_bg']}; border: 1px solid {palette['border']};

@@ -367,6 +367,11 @@ def insert_plot_breaks(breaks, *arrays):
     return tuple(np.insert(np.asarray(values, dtype=float), breaks, np.nan) for values in arrays)
 
 
+def legend_label(label):
+    """The label of a curve. Matplotlib leaves one that begins with "_" out of legends, so such a name gets a space."""
+    return f" {label}" if label.startswith("_") else label
+
+
 def singleton_line_markers(x, y):
     """Show isolated measured samples that have no neighboring line segment."""
     valid = np.isfinite(x) & np.isfinite(y)

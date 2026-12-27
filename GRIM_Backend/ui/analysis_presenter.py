@@ -15,6 +15,7 @@ def render_analysis_result(result, figure, display_line):
         options = dict(specification)
         legend, grid = options.pop("legend", False), options.pop("grid", False)
         axis.set(**options)
+        axis._grim_shows_legend = legend     # The Legend button shows the same ones again.
         if legend and axis.lines:
             axis.legend()
         if grid:

@@ -735,8 +735,8 @@ class InlineEngineeringAnalysis(EngineeringAnalysisPresenter, QWidget):
             if callable(color):
                 for text in self.figure.texts: text.set_color(color())
                 for axes in self.figure.axes: axes.title.set_color(color())
-            legend = getattr(self.owner, "_toggle_legend", None)
-            if callable(legend): legend()
+            legend = getattr(self.owner, "_update_legend_visibility", None)
+            if callable(legend) and not iq: legend()     # The I/Q views place their own.
             auto_scale = getattr(self.owner, "btn_auto_scale", None)
             if auto_scale is not None and auto_scale.isChecked():
                 fit = getattr(self.owner, "_maybe_autoscale", None)
@@ -836,7 +836,7 @@ class InlineEngineeringAnalysis(EngineeringAnalysisPresenter, QWidget):
             values = reader(line) if callable(reader) else (line.get_xdata(), line.get_ydata())
             x, y = np.array(values[0], dtype=float, copy=True), np.array(values[1], dtype=float, copy=True)
             if line.axes.name == "polar": x = np.rad2deg(x)
-            label, x_label, y_label = line.get_label(), _x_axis_label(line.axes), line.axes.get_ylabel()
+            label, x_label, y_label = line.get_label().strip(), _x_axis_label(line.axes), line.axes.get_ylabel()
             if line.axes.name == "polar": x_label = "Azimuth (deg)"
             note_text = "Statistics and peak drop use the trace's displayed ordinate unit. "
             note_text += ("Native samples unavailable; results use displayed samples." if

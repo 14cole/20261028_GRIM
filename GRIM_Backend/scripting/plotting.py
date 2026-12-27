@@ -454,7 +454,7 @@ def plot_datasets(
             if mixed:
                 head, separator, tail = label.partition(" | ")
                 label = f"{head} [{curve['unit']}]{separator}{tail}"
-            line, = axes.plot(x, y, label=label, drawstyle="steps-pre" if config["exceedance"] else "steps-post")
+            line, = axes.plot(x, y, label=plot_common.legend_label(label), drawstyle="steps-pre" if config["exceedance"] else "steps-post")
             line._grim_cdf_population = curve["population"]["counts"]
             line._grim_cdf_threshold_lookup = curve["lookup"]
             line._grim_trace_key = curve["key"]
@@ -549,7 +549,7 @@ def plot_datasets(
                         draw_y,
                         **plot_common.singleton_line_markers(draw_x, draw_y),
                         linestyle="-",
-                        label=(
+                        label=plot_common.legend_label(
                             f"{name} | Pol {polarization}, Freq "
                             f"{float(plot_common.values_for_display(reference, dataset, 'frequency', [dataset.frequencies[fi]])[0]):.12g} "
                             f"{plot_common.axis_unit(reference, 'frequency')}, "
@@ -589,7 +589,7 @@ def plot_datasets(
                 reference, dataset, sweep_axis, np.asarray(sweep_indices)[order], requested)
             draw_x, draw_y = plot_common.insert_plot_breaks(
                 breaks, np.asarray(x)[order], np.asarray(y)[order])
-            lines = axes.plot(draw_x, draw_y, linestyle="-", label=label,
+            lines = axes.plot(draw_x, draw_y, linestyle="-", label=plot_common.legend_label(label),
                               **plot_common.singleton_line_markers(draw_x, draw_y))
             for line in lines:
                 line._grim_trace_key = key

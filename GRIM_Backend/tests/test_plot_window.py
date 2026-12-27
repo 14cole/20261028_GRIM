@@ -15,6 +15,8 @@ os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 
 from matplotlib import get_data_path, rc_context, rcParamsDefault
 from matplotlib.backend_bases import KeyEvent, MouseEvent
+from matplotlib.colors import to_hex
+from matplotlib.figure import Figure
 from matplotlib.image import imread
 import numpy as np
 from PySide6.QtCore import QItemSelectionModel, QSettings, Qt
@@ -27,8 +29,11 @@ from GRIM_Backend.plotting.image_analysis import compare_records, records_from_f
 from GRIM_Backend.plotting.low_plots import panel_title
 from GRIM_Backend.plotting.modes import isar_mode
 from GRIM_Backend.reports.figure_capture import PlotFigureSource
+from GRIM_Backend.reports.report import PlotSeries, PlotSpec, render_plot_png
+from GRIM_Backend.scripting.plotting import plot_datasets
 from GRIM_Backend.ui.app import GrimCutWindow
 from GRIM_Backend.ui.iq_analysis import _shared_and_own
+from GRIM_Backend.ui.palette import APPLICATION_PALETTES
 from GRIM_Backend.ui.sweep_export import SweepExporter
 
 HH_GHZ = (2.0, 3.0, 4.0, 5.0, 6.0)
@@ -1157,6 +1162,153 @@ class PhaseAnalysisClicks(WindowTestCase):
                     self.assertGreater(along.max(), reach)
                     self.assertLess(np.ptp(along), 3.0 * reach)
             self.assertEqual(len(self.circles(0.0, 0.0, 1.5 * radius)), 2)
+
+
+class Legends(WindowTestCase):
+    NAMES = ("_first", "second", "_third")
+
+    def setUp(self):
+        super().setUp()
+        self.set_auto_plot(False)
+        self.datasets = [(name, flat_dataset(level)) for level, name in enumerate(self.NAMES)]
+        for name, dataset in self.datasets:
+            self.add(dataset, name)
+        self.select(0, 1, 2)
+        for values in (self.window.list_az, self.window.list_freq):
+            values.selectAll()
+
+    @staticmethod
+    def names(axes):
+        return tuple(dict.fromkeys(text.get_text().split(" | ")[0].strip() for text in axes.get_legend().get_texts()))
+
+    def test_one_that_is_switched_off_stays_off(self):
+        legend_button, grid = self.window.chk_plot_legend, self.window.chk_plot_grid_visible
+        for mode in ("azimuth_rect", "azimuth_polar", "frequency", "compare", "phase_analysis"):
+            with self.subTest(mode):
+                self.select(*(range(2) if mode == "compare" else range(3)))
+                self.click(mode)
+                if mode == "phase_analysis":
+                    views = self.window.inline_analysis.phase_view
+                    views.setCurrentIndex(views.findText("I/Q repeated runs"))
+                    self.settle()
+                axes = self.window.plot_ax
+                self.assertTrue(axes.get_legend().get_visible())
+                legend_button.setChecked(False)
+                for change in (grid.toggle, grid.toggle,
+                               lambda: self.window._apply_application_palette("Windows Classic", persist=False)):
+                    change()
+                    self.settle()
+                    self.window.plot_canvas.draw()
+                    self.assertFalse(axes.get_legend().get_visible())
+                legend_button.setChecked(True)
+                self.window.plot_canvas.draw()
+                legend = axes.get_legend()
+                self.assertTrue(legend.get_visible())
+                self.assertEqual({text.get_color() for text in legend.get_texts()}, {"#000000"})
+                self.assertEqual(to_hex(legend.get_frame().get_facecolor()), self.window._current_plot_bg())
+                self.window._apply_application_palette("Dark", persist=False)
+
+    def test_analysis_views_show_the_same_ones_whenever_it_is_on(self):
+        window, button = self.window, self.window.chk_plot_legend
+        self.select(1)
+        self.click("phase_analysis")
+        analysis = window.inline_analysis
+
+        def legends():
+            window.plot_canvas.draw()
+            return [tuple(text.get_text() for text in axes.get_legend().get_texts())
+                    if axes.get_legend() is not None and axes.get_legend().get_visible() else ()
+                    for axes in window.plot_figure.axes]
+
+        def update():
+            analysis._queue_diagnostic(analysis.active_key)
+            deadline = time.monotonic() + 10.0
+            while analysis._analysis_runner.busy and time.monotonic() < deadline:
+                self.settle()
+            self.settle()
+        for page, views, names in (("phase_analysis", analysis.phase_view, ("Magnitude + phase", "Frequency phase-slope fit")),
+                                   ("polarization", analysis.pol_view, ("Channel strengths / ratios", "Channel phase difference"))):
+            self.click(page)
+            for name in names:
+                with self.subTest(name):
+                    views.setCurrentIndex(views.findText(name))
+                    update()
+                    shown = legends()
+                    self.assertTrue(any(shown))
+                    button.setChecked(False)
+                    changes = {
+                        "Update": update,
+                        "Grid": window.chk_plot_grid_visible.toggle,
+                        "theme": lambda: window._apply_application_palette("Windows Classic", persist=False),
+                        "Hold": lambda: (window.btn_hold.setChecked(True), update()),
+                        "in the background": lambda: (setattr(analysis, "_analysis_async_threshold", 0), update()),
+                    }
+                    for change, make in changes.items():
+                        make()
+                        self.assertFalse(any(legends()), change)
+                    window.btn_hold.setChecked(False)
+                    update()
+                    button.setChecked(True)
+                    self.assertEqual(legends(), shown)
+                    for axes in window.plot_figure.axes:
+                        if axes.get_legend() is not None:
+                            self.assertEqual({text.get_color() for text in axes.get_legend().get_texts()}, {"#000000"})
+                    del analysis._analysis_async_threshold
+                    update()
+                    self.assertEqual(legends(), shown)
+                    window._apply_application_palette("Dark", persist=False)
+
+    def test_names_that_begin_with_an_underscore_are_in_all_of_them(self):
+        for mode in ("azimuth_rect", "azimuth_polar", "frequency"):
+            with self.subTest(mode):
+                self.click(mode)
+                self.assertEqual(self.names(self.window.plot_ax), self.NAMES)
+        lines = self.window.plot_ax.lines
+        self.assertEqual({self.window._plot_item_name(line._grim_dataset_key) for line in lines}, set(self.NAMES))
+        # With Hold the same curves replace each other, as those of other names do.
+        before = len(lines)
+        self.window.btn_hold.setChecked(True)
+        self.click("frequency")
+        self.assertEqual(len(self.window.plot_ax.lines), before)
+        self.window.btn_hold.setChecked(False)
+        self.click("phase_analysis")
+        views = self.window.inline_analysis.phase_view
+        views.setCurrentIndex(views.findText("I/Q repeated runs"))
+        self.settle()
+        self.assertEqual(self.names(self.window.plot_ax), (*self.NAMES, "Complex mean"))
+
+        for mode in ("azimuth_rect", "frequency", "cdf"):
+            with self.subTest("Python script", mode=mode):
+                figure = plot_datasets(self.datasets, mode=mode, azimuths=[0.0, 1.0], elevations=[0.0],
+                                       frequencies=[8.0, 9.0], polarization="HH")
+                self.assertEqual(self.names(figure.axes[0]), self.NAMES)
+        slide = PlotSpec("p", "frequency", "P", "x", "y", tuple(
+            PlotSeries((1.0, 2.0), (1.0, 2.0), label=name) for name in self.NAMES), show_legend=True)
+        shown = []
+        with patch.object(Figure, "savefig", lambda figure, *_args, **_options: shown.append(self.names(figure.axes[0]))):
+            render_plot_png(slide, self.folder / "plot.png", width_points=400.0, height_points=300.0)
+        self.assertEqual(shown, [self.NAMES])
+
+    def test_every_run_has_a_dot_that_can_be_seen(self):
+        self.click("phase_analysis")
+        views = self.window.inline_analysis.phase_view
+        views.setCurrentIndex(views.findText("I/Q repeated runs"))
+        self.settle()
+
+        def luminance(color):
+            c = np.array([int(to_hex(color)[start:start + 2], 16) for start in (1, 3, 5)]) / 255.0
+            return np.where(c <= 0.03928, c / 12.92, ((c + 0.055) / 1.055) ** 2.4) @ [0.2126, 0.7152, 0.0722]
+        for name in APPLICATION_PALETTES:
+            self.window._apply_application_palette(name, persist=False)
+            self.window.plot_canvas.draw()
+            axes, back = self.window.plot_ax, luminance(self.window._current_plot_bg())
+            dots = [line for line in (*axes.lines, *axes.get_legend().legend_handles) if line.get_marker() == "o"]
+            self.assertEqual(len(dots), 6)
+            for dot in dots:
+                with self.subTest(theme=name, color=to_hex(dot.get_markerfacecolor())):
+                    contrasts = [(max(back, ink) + 0.05) / (min(back, ink) + 0.05) for ink in map(
+                        luminance, (dot.get_markerfacecolor(), dot.get_markeredgecolor()))]
+                    self.assertGreater(max(contrasts), 2.5)
 
 
 class PhaseAnalysisLegend(WindowTestCase):

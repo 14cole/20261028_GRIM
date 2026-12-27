@@ -1031,7 +1031,8 @@ def render_plot_png(
         axes.plot(
             x_values,
             series.y,
-            label=series.label or None,
+            # Matplotlib leaves labels that begin with "_" out of the legend.
+            label=(f" {series.label}" if series.label.startswith("_") else series.label) or None,
             color=series.color or style.default_colors[index % len(style.default_colors)],
             linestyle=series.line_style,
             linewidth=series.line_width,
