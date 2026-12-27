@@ -32,11 +32,13 @@ What you will notice:
 - **GRIM no longer ends without a message** when a dialog closes while a file loads. That happened rarely, and the fault was older than the updates ([cause and tests](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/crash_in_background/README.md)).
 - **FREDDY** no longer gives hidden errors when the window goes to a monitor with another scaling ([cause and tests](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/two_monitors/README.md)). I first wrote here that GRIM ends then. That was only so in my simulation.
 
-Last updated 2026-12-27 03:33 UTC.
+Last updated 2026-12-27 05:00 UTC.
 
 ## Submissions
 
-None in progress.
+| ID | Update | Commit | State | Next |
+|---|---|---|---|---|
+| UPD-123 | **Assembly** · Assembly: one 3-D part option in place of three | [`5842e032`](https://github.com/14cole/20261028_GRIM/commit/5842e032759f2928c7f6cbae2165113f547a4d36) | Changes requested | Three corrections by the Assembly session, then the final run on Linux and Windows |
 
 ## Skeptical review of `main`
 
