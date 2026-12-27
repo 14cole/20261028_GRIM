@@ -587,7 +587,7 @@ def shared_phase_center(files):
     """What a result of these files has to say about Phase Center; refuses files with different origins.
 
     ``files`` holds the name and the metadata of each, as stored: once a convention is filled in,
-    the move can't be seen any more.
+    the move can't be seen anymore.
     """
     (first, metadata), *others = files
     moved = phase_center_move(metadata, first)[1]
@@ -5539,13 +5539,20 @@ def add_features_to_monostatic_grim(
         payload["assembly_response_role"] = np.asarray(
             "body_plus_features"
         )
+        said = history or "coherently added placed features"
+        if (feature_provenance or {}).get("nose_azimuth_source") != "assumed":
+            # What is said of these azimuths holds until something moves them. The history says it too, as
+            # Join in Plotting drops the record: then it contradicts what the body said before it was moved.
+            payload["assembly_angular_coordinate_contract"] = np.asarray(ASSEMBLY_RADAR_ANGULAR_CONTRACT)
+            said += (f" axis_az={grid['axis_az_deg']:.12g} axis_el={grid['axis_el_deg']:.12g}"
+                     f" roll={grid.get('roll_deg', 0.0):.12g}")
         payload["assembly_base_sha256"] = np.asarray(base_snapshot_sha256)
         payload["assembly_base_response_sha256"] = np.asarray(
             base_response_sha256
         )
         payload["history"] = (
             str(np.asarray(payload.get("history", "")).reshape(-1)[0])
-            + " | " + (history or "coherently added placed features")
+            + " | " + said
         ).strip(" |")
         for key in (
             "combination_estimate_power",

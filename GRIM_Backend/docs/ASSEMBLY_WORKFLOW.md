@@ -96,24 +96,33 @@ file dialog at once.
 | No response yet, but a surface mesh | The [PO Solver tab](PO_SOLVER.md) makes one; see below. |
 | Body without other parts | Builds the body alone, as a baseline. |
 
-**Nose azimuth** is the azimuth in the body file at which the radar sees the
-nose (CAD +y). It places points and lines at the right azimuth and
-does not change the body data. Azimuth must increase from the nose toward the
-left side.
+The body file and the mesh are taken to have the same axes: azimuth 0 is the mesh's +x and
+90 is its +y, as phi in SENTRi. That holds whenever both come from one model, whichever way
+the vehicle points in it, and there is nothing to enter.
 
-| Body data | Nose azimuth |
+If the model was turned before it was solved, enter by how much under **More options →
+Turned from mesh**, in degrees, counterclockwise seen from above. It places the points,
+lines and gaps, and does not change the body data. Azimuth must increase
+counterclockwise seen from above, as phi does.
+
+| Body data | Turned from mesh |
 | --- | --- |
-| BoR response with an embedded profile | Leave blank; the file records it. |
-| Result of the PO Solver tab | Leave blank; the file records it. |
-| Azimuth 0 is at the nose (GRIM and GHOST grids) | 0, or blank |
-| SENTRi, CST, or another theta/phi solver run in the CAD axes | 90, because phi starts at CAD +x |
+| Solved from the same model as the mesh, such as by SENTRi or CST | Leave blank. |
+| BoR response, result of the PO Solver tab, or a finished vehicle | Leave blank; the file records it. |
+| The model was turned by 30 degrees counterclockwise before the solve | 30 |
+| Azimuth 0 of the file is at the mesh's +y axis | -90 |
 
 The body may number azimuth over any one turn, such as 0 to 360 or -180 to 180,
 and may repeat its first look at the end. The result keeps the body's numbering.
 Study azimuths can be entered in either numbering.
 
-When the field is blank and the file does not record the value, Assembly uses 0
-and lists that among the things to check. Entering 0 confirms it.
+When nothing is entered and the file does not record its axes, the build says that it took
+them to be those of the mesh. That is a note for a SENTRi file, and one of the things to
+check for a file that does not say how it counts azimuth. Entering 0 confirms it. An entered
+turn stays when you choose another body file, and the build names it.
+
+Earlier versions took azimuth 0 to be at +y unless **Nose azimuth** said otherwise. A
+vehicle that was saved like that keeps its direction: it opens with -90 entered, and says so.
 
 Files store V in one of two opposite directions: GHOST, SENTRi, and Assembly
 point it down, and GRIM's conic conversion points it up. A body that declares the
@@ -179,8 +188,9 @@ long as it stays where it is on the vehicle and is the same in both.
 - The file must hold every frequency and angle of the body. If it does not, its row says what
   is missing. Solve it again at the body's, or enter the ones that both have under
   **Checks and options → Frequencies and angles**.
-- A file that records its nose is turned to fit the body. Any other is taken as it is. The
-  build warns when a file from SENTRi and the body do not have the nose at the same azimuth.
+- A file that records its axes is turned to fit the body, and so is one from SENTRi, which is
+  taken to have the axes of the mesh. If the body came from SENTRi too, both are taken to come
+  from one model, turned or not. Any other file is taken to count azimuth as the body's does.
 - A response that was subtracted outside GRIM does not say so. GRIM then asks once whether it is
   the whole body or a part, and the build warns if it looks much like the body itself.
 
@@ -441,7 +451,7 @@ Canceling keeps the existing file.
 What the build has to say comes in two groups, both under **Checks and options**
 and both saved with the result:
 
-- **Things that can change the result**, such as an assumed nose direction or a
+- **Things that can change the result**, such as an assumed azimuth direction or a
   response stored too coarsely. The bar at the bottom turns amber and counts them,
   and **Show me** opens the list. The result is saved all the same. Each message
   says what would settle it.

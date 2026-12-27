@@ -5,10 +5,10 @@ from PySide6.QtCore import Qt
 from PySide6.QtGui import QBrush, QColor, QIcon, QPixmap
 from PySide6.QtWidgets import QAbstractItemView, QHeaderView, QTableWidget, QTableWidgetItem
 
+from . import status_colors
 from .line_points import RIGHT_SIDE_COLOR, plain, right_side_words
 from .model import UNIT_ABBREVIATIONS
 
-WARNING_COLOR = "#d97706"
 _MOST_ROWS = 200
 
 
@@ -67,7 +67,7 @@ class LineTable(QTableWidget):
                     sides[number], "" if away is None else plain(abs(away), max(decimals, 3)))):
                 item = QTableWidgetItem(text)
                 if column == 4 and away is not None and abs(away) > limit:
-                    item.setForeground(QBrush(QColor(WARNING_COLOR)))
+                    item.setForeground(QBrush(QColor(status_colors.todo())))
                 self.setItem(row, column, item)
         if more:
             for column, text in enumerate((f"{more:,} more", "", "", "", "")):

@@ -76,7 +76,7 @@ UNIT_ABBREVIATIONS = {
 FEATURE_SELECTION_DISPLAY_ID_LIMIT = 8
 
 FEATURE_RECIPE_SCHEMA = "grim.feature-assembly-recipe"
-FEATURE_RECIPE_VERSION = 12
+FEATURE_RECIPE_VERSION = 13
 FEATURE_RECIPE_SUFFIX = ".assembly.json"
 # Hash normal placement/library inputs while keeping recipe saves responsive for
 # very large vehicle meshes and clean-body response files. Large inputs still
@@ -531,7 +531,7 @@ from GRIM_Backend.assembly.values import (
     FeatureAssemblyValues,
     LoadedFeatureAssemblyRecipe,
     normalize_response_settings,
-    parse_nose_azimuth,
+    parse_body_turn,
 )
 
 
@@ -2368,16 +2368,27 @@ class FeatureAssemblyFormModel:
 
         return [piece for piece in self.values.pieces if piece["enabled"]]
 
+    def _azimuth_in_body(self) -> float | None:
+        """The azimuth of the mesh's +y axis in the body's file, if its turn was entered."""
+
+        from GRIM_Backend.assembly.calculation.body_axes import MESH_AXES_AZIMUTH_DEG
+
+        turn = parse_body_turn(self.values.body_turn_deg)
+        if turn is None:
+            return None
+        azimuth = MESH_AXES_AZIMUTH_DEG + turn
+        return azimuth - 360.0 if azimuth > 360.0 else azimuth
+
     def piece_problem(self, piece) -> str:
         """What still has to be done for a 3-D part, or an empty string."""
 
         values = self.values
         try:
-            nose = parse_nose_azimuth(values.nose_azimuth_deg)
+            azimuth = self._azimuth_in_body()
         except ValueError:          # said at the body
-            nose = None
+            azimuth = None
         return piece_problem(
-            piece, base_dir=values.base_dir, body=_clean_path(values.base_grim), nose_azimuth_deg=nose,
+            piece, base_dir=values.base_dir, body=_clean_path(values.base_grim), nose_azimuth_deg=azimuth,
             looks=(values.study_frequencies_ghz, values.study_azimuths_deg, values.study_elevations_deg))
 
     def validate(self) -> None:
@@ -2468,7 +2479,7 @@ class FeatureAssemblyFormModel:
                 "Normal tolerance must be less than 90 degrees so inward-facing "
                 "feature frames cannot pass validation."
             )
-        parse_nose_azimuth(values.nose_azimuth_deg)
+        parse_body_turn(values.body_turn_deg)
         if values.shadow_bias_m is not None:
             _require_finite_nonnegative(values.shadow_bias_m, "Shadow bias")
         if values.require_body_mesh_certification and (
@@ -2498,7 +2509,7 @@ class FeatureAssemblyFormModel:
             # Left out when unused, so a backend without them still works.
             **({"rings": tuple(rings)} if rings else {}),
             **({"pieces": tuple(pieces)} if pieces else {}),
-            nose_azimuth_deg=parse_nose_azimuth(values.nose_azimuth_deg),
+            nose_azimuth_deg=self._azimuth_in_body(),
             base_grim=_clean_path(values.base_grim),
             output_grim=_clean_path(values.output_grim),
             coordinate_units=values.coordinate_units,
@@ -2562,7 +2573,7 @@ class FeatureAssemblyFormModel:
         return (
             path_signature(values.base_grim),
             values.study_frequencies_ghz, values.study_azimuths_deg, values.study_elevations_deg,
-            values.nose_azimuth_deg,
+            values.body_turn_deg,
             values.coordinate_units,
             path_signature(values.surface_mesh),
             values.surface_units,

@@ -52,9 +52,9 @@ STUDY_FREQUENCIES_GHZ = None      # e.g. (1.0, 2.0); exact stored samples only
 STUDY_AZIMUTHS_DEG = None
 STUDY_ELEVATIONS_DEG = None
 
-# Azimuth in the body file at which the radar sees the nose (CAD +y). None means
-# azimuth 0, or the attitude the file records. A solver that used the CAD axes
-# and measured azimuth from +x, as SENTRi's phi does, needs 90.
+# Azimuth in the body file of the mesh's +y axis (the nose). None means as the file
+# records it, else 90: the file has the axes of the mesh, as from SENTRi. If the model
+# was turned before it was solved, add its turn to 90, counterclockwise from above.
 NOSE_AZIMUTH_DEG = None
 
 # Required for a non-BoR base. Production also requires the canonical

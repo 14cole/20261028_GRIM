@@ -1,4 +1,4 @@
-"""GRIM side of the Assembly tab: Field + cross-pol sign and the nose setting.
+"""GRIM side of the Assembly tab: Field + cross-pol sign and how the body lies on the mesh.
 
 Skipped where Qt is not installed.
 """
@@ -31,10 +31,10 @@ try:
     )
     from GRIM_Backend.assembly import (
         headless, interference, interference_page, panel as panel_module,
-        response_comparison, skin_view, tree,
+        response_comparison, skin_view, status_colors, tree,
     )
     from GRIM_Backend.assembly.gaps import response_traits, sort_pair
-    from GRIM_Backend.assembly.headless import run_recipe
+    from GRIM_Backend.assembly.headless import prepare_recipe, run_recipe
     from GRIM_Backend.assembly.line_points import (
         Skin, check_lines, direction_words, fitting_units, lay_line, read_lines, right_of_drawing, right_side_words,
     )
@@ -320,9 +320,9 @@ class SavedFiles(BuildFiles):
         self.assertEqual(tree._assembly_response_physics_sha256(stored["body"]),
                          tree._declared_base_response_hash(stored["delta"]))
 
-    def test_imported_sentri_table_lines_up_at_nose_azimuth_90(self):
+    def test_an_imported_sentri_table_lines_up_with_the_mesh(self):
         # One body field, written as GRIM looks and as a SENTRi theta/phi table
-        # solved in the CAD axes: phi = azimuth + 90.
+        # solved in the axes of the mesh: phi = azimuth + 90. Nothing is entered.
         native = load(self.body("native.grim", np.arange(0.0, 360.0, 45.0)))
         field = amplitude(native)
         table = self.dir / "body.csv"
@@ -340,10 +340,15 @@ class SavedFiles(BuildFiles):
         body = self.dir / "sentri.grim"
         RcsGrid.read_SENTRi(str(table)).convert_sentri_elevation_to_grim().save(str(body))
 
-        advice = "set Nose azimuth to 90"
-        self.assertTrue(any(advice in text for text in self.plan(body).validation_warnings))
-        plan = self.plan(body, nose_azimuth_deg=90.0)
-        self.assertFalse(any(advice in text for text in plan.validation_warnings))
+        plan = self.plan(body)
+        self.assertEqual(plan.radar_grid["axis_az_deg"], 90.0)
+        said, = (text for text in plan.validation_warnings if "the same axes as the mesh" in text)
+        self.assertIn(said, plan.record_notes)
+        phi = amplitude(self.features(plan))
+        native_first = amplitude(self.features(self.plan(self.dir / "native.grim", "native_vehicle.grim")))
+        rows = [list(load(body)["azimuths"]).index((azimuth + 90.0) % 360.0) for azimuth in native["azimuths"]]
+        np.testing.assert_allclose(phi[rows], native_first, atol=1e-6)
+        self.assertGreater(np.abs(native_first).max(), 1e-4)
 
         stored = load(body)
         fields.add_features_to_monostatic_grim(
@@ -391,13 +396,13 @@ class SavedFiles(BuildFiles):
             for name in one:
                 np.testing.assert_allclose(one[name], two[name], atol=1e-6)
 
-    def test_recipe_carries_the_nose_azimuth(self):
-        body = self.body("body.grim", [0.0, 90.0])
+    def test_recipe_carries_the_turn_of_the_body(self):
+        body = self.silent(self.body("body.grim", [60.0, 150.0]))
         values = FeatureAssemblyValues(
             base_grim=str(body), output_grim=str(self.dir / "vehicle.grim"),
             coordinate_units="meters", surface_mesh=str(self.dir / "box.stl"),
             surface_units="meters", line_locations_csv=str(self.dir / "lines.csv"),
-            line_datasets={"seam": str(self.dir / "seam.grim")}, nose_azimuth_deg=90.0,
+            line_datasets={"seam": str(self.dir / "seam.grim")}, body_turn_deg=-30.0,
             line_response_settings={"seam": {"slant_correction": True}})
         path = write_feature_assembly_recipe(
             values, self.dir / "study.assembly.json", name="study", variant="a")
@@ -405,19 +410,45 @@ class SavedFiles(BuildFiles):
         service = coerce_feature_workflow(workflow)
         model.update_dataset_requirements(model.query_dataset_ids(service))
         before = model._semantic_signature()
-        self.assertEqual(model.prepare_preview(service).radar_grid["axis_az_deg"], 90.0)
-        model.values.nose_azimuth_deg = 0.0
+        self.assertEqual(model.prepare_preview(service).radar_grid["axis_az_deg"], 60.0)
+        model.values.body_turn_deg = 0.0
         self.assertNotEqual(model._semantic_signature(), before)
         self.assertIs(model.values.line_response_settings["seam"]["slant_correction"], True)
         # The same recipe builds without the tab.
         run_recipe(path, acknowledge_warnings=True)
         built = amplitude(load(self.dir / "vehicle.grim"))
         self.assertGreater(np.abs(built - amplitude(load(body))).max(), 1e-4)
-        text = Path(path).read_text(encoding="utf-8")
-        old = self.dir / "old.assembly.json"
-        old.write_text(text.replace('"nose_azimuth_deg": 90.0,', "").replace(
-            f'"version": {FEATURE_RECIPE_VERSION}', '"version": 7'), encoding="utf-8")
-        self.assertIsNone(read_feature_assembly_recipe(old).values.nose_azimuth_deg)
+
+    def test_an_earlier_vehicle_keeps_the_direction_that_it_was_built_with(self):
+        """Up to version 12 it holds the azimuth of +y in the body's file, and blank was 0 if the file didn't say."""
+        ghost = self.body("ghost.grim", np.arange(0.0, 360.0, 30.0))
+        silent = self.silent(ghost, "silent.grim")
+        phi = self.silent(ghost, "phi.grim", history="feature_sum radar-frame coherent axis_az=90 axis_el=0 roll=0")
+        self.silent(ghost, "part.grim", coherent_sample_qa_json=json.dumps({"operation": "coherent-subtract"}))
+        shutil.copy(ghost, self.dir / "ghost_part.grim")
+        lines = dict(line_locations_csv=str(self.dir / "lines.csv"), line_datasets={"seam": str(self.dir / "seam.grim")})
+        piece = lambda name: dict(pieces=[dict(name="Inlet", enabled=True, response=str(self.dir / name))])
+        for body, nose, parts, turn, kept in (
+                (silent, None, lines, -90.0, True), (silent, 0.0, lines, -90.0, False), (silent, 90.0, lines, 0.0, False),
+                (silent, -135.0, lines, 135.0, False), (ghost, None, lines, None, False), (ghost, 0.0, lines, -90.0, False),
+                # The history did not count then.
+                (phi, None, lines, -90.0, True), (self.dir / "gone.grim", None, lines, None, False),
+                # It makes no difference to a part in place that says nothing either.
+                (silent, None, piece("part.grim"), None, False), (silent, None, piece("ghost_part.grim"), -90.0, True)):
+            with self.subTest(body.name, nose=nose, parts=list(parts)):
+                path = write_feature_assembly_recipe(FeatureAssemblyValues(
+                    base_grim=str(body), output_grim=str(self.dir / "vehicle.grim"), coordinate_units="meters",
+                    surface_mesh=str(self.dir / "box.stl"), surface_units="meters", **parts),
+                    self.dir / "study.assembly.json", name="study", variant="a")
+                loaded = read_feature_assembly_recipe(saved_as_version_12(path, nose))
+                self.assertEqual((loaded.values.body_turn_deg, loaded.kept_turn_deg), (turn, turn if kept else None))
+                if not body.is_file():
+                    continue
+                prepared = prepare_recipe(path, service=workflow)
+                self.assertEqual(prepared.plan.radar_grid["axis_az_deg"] % 360.0,
+                                 90.0 if parts == piece("part.grim") else (nose or 0.0) % 360.0)
+                self.assertEqual(any("clear Turned from mesh in the body's More options" in text
+                                     for text in prepared.source_warnings), kept)
 
     def test_unattended_run_reports_an_unmapped_line(self):
         path = write_feature_assembly_recipe(FeatureAssemblyValues(
@@ -491,7 +522,7 @@ class Panel(unittest.TestCase):
             self.assertIs(dialog.settings()["slant_correction"], not stored)
             dialog.deleteLater()
 
-    def test_nose_azimuth_field(self):
+    def test_the_turn_of_the_body_is_entered_under_more_options(self):
         from GRIM_Backend.assembly.panel import FeatureAssemblyPanel
 
         app = QApplication.instance() or QApplication([])
@@ -499,19 +530,22 @@ class Panel(unittest.TestCase):
         self.addCleanup(app.processEvents)
         self.addCleanup(panel.deleteLater)
         panel._pull_values()
-        self.assertIsNone(panel.model.values.nose_azimuth_deg)
-        panel.nose_azimuth.setText("90")
+        self.assertIsNone(panel.model.values.body_turn_deg)
+        self.assertIs(panel.body_turn.parentWidget(), panel.flip_normals.parentWidget())
+        self.assertFalse(panel.body_more_section.header.isChecked())
+        panel.body_turn.setText("-30")
         panel._pull_values()
-        self.assertEqual(panel.model.values.nose_azimuth_deg, 90.0)
+        self.assertEqual(panel.model.values.body_turn_deg, -30.0)
         with tempfile.TemporaryDirectory() as folder:
             panel.recipe_name_edit.setText("study")
             panel.recipe_variant_edit.setText("a")
             path = panel.save_recipe_path(Path(folder) / "study.assembly.json")
-            panel.nose_azimuth.setText("0")
+            panel.body_turn.setText("0")
             panel.load_recipe_path(path, refresh=False)
-        self.assertEqual(panel.nose_azimuth.text(), "90")
-        panel.nose_azimuth.setText("north")
-        with self.assertRaisesRegex(ValueError, "Nose azimuth"):
+        self.assertEqual(panel.body_turn.text(), "-30")
+        self.assertTrue(panel.body_more_section.header.isChecked())
+        panel.body_turn.setText("north")
+        with self.assertRaisesRegex(ValueError, "The body's turn from the mesh"):
             panel._pull_values()
 
 
@@ -522,6 +556,16 @@ def saved_with_a_wing(path, wings=({"name": "Main wing", "sections": [{"geometry
     payload["source_manifest"] = [{"role": "wing_section", "dataset_id": "Main wing 1", "exists": True}, *(
         record for record in payload["source_manifest"] if record["role"] != "wing_section")]
     Path(path).write_text(json.dumps(payload))
+    return path
+
+
+def saved_as_version_12(path, nose=None):
+    """A vehicle file as it was while the tab asked for the nose azimuth."""
+    payload = json.loads(Path(path).read_text(encoding="utf-8"))
+    payload["version"] = 12
+    payload["values"]["nose_azimuth_deg"] = nose
+    del payload["values"]["body_turn_deg"]
+    Path(path).write_text(json.dumps(payload), encoding="utf-8")
     return path
 
 
@@ -618,7 +662,7 @@ class SavedVehicles(BuildFiles):
         model.prepare_preview(workflow)
         values.output_grim = "renamed.grim"
         self.assertTrue(model.validated_plan_is_current(workflow, verify_sources=True))
-        for name, changed in (("surface_mesh", "other.stl"), ("shadow", False), ("nose_azimuth_deg", 5.0)):
+        for name, changed in (("surface_mesh", "other.stl"), ("shadow", False), ("body_turn_deg", 5.0)):
             before = getattr(values, name)
             setattr(values, name, changed)
             self.assertFalse(model.validated_plan_is_current(workflow), name)
@@ -1144,14 +1188,14 @@ class PanelGuidance(BuildFiles):
         self.assertIn("or solve its mesh in the PO Solver tab", self.next_step)
         self.assertIn("solve its mesh in the PO Solver tab", panel.body_response_summary.text())
         # What was chosen for an earlier body does not carry over.
-        panel.nose_azimuth.setText("90")
+        panel.body_turn.setText("90")
         panel.study_fields["study_frequencies_ghz"].setText("9")
         self.assertTrue(panel.use_solved_body(solved))
         self.wait()
         self.assertEqual((panel.base_picker.path(), panel.surface_picker.path(), panel.surface_units.currentData()),
                          (solved["response"], solved["mesh"], "meters"))
         self.assertTrue(panel.shadow.isChecked())
-        self.assertEqual((panel.nose_azimuth.text(), panel.study_fields["study_frequencies_ghz"].text()), ("", ""))
+        self.assertEqual((panel.body_turn.text(), panel.study_fields["study_frequencies_ghz"].text()), ("", ""))
         self.assertEqual(panel.vehicle_parts()[0].label, "Body (estimate)")
         self.assertIn("Solved by physical optics from the mesh pod.stl: bare metal, all bounces. "
                       "An estimate, not a full-wave result.\nFrequency: 3 GHz", panel.body_response_summary.text())
@@ -1701,12 +1745,12 @@ class PanelGuidance(BuildFiles):
                         off={"line_1": 0.25}, limit=0.1)
         self.assertEqual((table.rowCount(), table.item(200, 0).text()), (201, "1,034 more"))
         self.assertEqual(row(), ["line 1", "0, 0, 0", "0, 3, 0", "right", "0.25"])
-        self.assertEqual(table.item(0, 4).foreground().color().name(), "#d97706")
+        self.assertEqual(table.item(0, 4).foreground().color().name(), status_colors.todo())
         self.assertLess(table.height(), 400)
         table.set_lines([("far", [[1234.5678, -0.00001, 0], [100, 0.26, 7]], up[:2])], "millimeters",
                         off={"far": -0.05}, limit=0.1)
         self.assertEqual(row()[1:], ["1234.6, 0, 0", "100, 0.3, 7", "toward the nose", "0.05"])
-        self.assertNotEqual(table.item(0, 4).foreground().color().name(), "#d97706")
+        self.assertNotEqual(table.item(0, 4).foreground().color().name(), status_colors.todo())
         self.assertEqual([table.isColumnHidden(column) for column in (0, 4)], [True, False])
         table.set_lines([("far", path, up)], "inches")
         self.assertTrue(table.isColumnHidden(4))        # there is no surface to compare with
@@ -2336,8 +2380,8 @@ class PanelGuidance(BuildFiles):
         panel = self.panel
         self.body_and_mesh()
         self.units(panel.coordinate_units)
-        panel.nose_azimuth.setText("90")
-        panel.nose_azimuth.editingFinished.emit()
+        panel.body_turn.setText("0")
+        panel.body_turn.editingFinished.emit()
         write_latch(self.dir / "latch.grim")
         with self.part_dialogs(dict(response="latch.grim", name_edit="Latch")) as asked:
             panel.add_part_actions["piece"].trigger()
@@ -2813,7 +2857,7 @@ class PanelGuidance(BuildFiles):
         panel = self.panel
         self.assertIn("choose the body's response file", self.next_step)
         self.assertIn("Choose a body", self.canvas.feedback_text)
-        self.pick(panel.base_picker, self.body("body.grim", np.arange(0.0, 360.0, 30.0)))
+        self.pick(panel.base_picker, self.silent(self.body("body.grim", np.arange(0.0, 360.0, 30.0))))
         self.assertIn("saves the body alone", self.next_step)
         self.assertIn("surface mesh", self.canvas.feedback_text)
         # The seam response sits beside the CSV under the CSV's name.
@@ -2852,15 +2896,15 @@ class PanelGuidance(BuildFiles):
         panel.next_step_action.click()
         self.assertEqual(panel._selected_part, ("review", ""))
         listed = panel.validation_warning_label.text()
-        self.assertIn("azimuth 0 is taken as the nose", listed)
+        self.assertIn("does not say how it counts azimuth", listed)
         self.assertIn("lower frequency", listed)
         self.assertNotIn("No library record", listed)
         self.assertIn("No library record was found for seam", panel.record_notes_label.text())
         self.assertFalse(panel.record_notes_section.isHidden())
         self.assertFalse(panel.record_notes_section.header.isChecked())
-        # Stating the nose settles that one. Without the seam nothing is left.
-        panel.nose_azimuth.setText("0")
-        panel.nose_azimuth.editingFinished.emit()
+        # An entered turn settles that one. Without the seam nothing is left.
+        panel.body_turn.setText("0")
+        panel.body_turn.editingFinished.emit()
         self.wait()
         self.assertTrue(panel.validation_warning_label.isHidden())
         with mock.patch.object(QMessageBox, "question", return_value=QMessageBox.Yes):
@@ -3179,6 +3223,11 @@ class PanelGuidance(BuildFiles):
             inks = {icon.pixelColor(x, y).name() for x in range(icon.width()) for y in range(icon.height())
                     if icon.pixelColor(x, y).alpha() == 255}
             self.assertEqual(inks, {palette["text"]})
+            # What is to do and what is done can be read, also in a list that is lighter than the window.
+            self.assertEqual(panel.parts_table.item(0, 4).foreground().color().name(), status_colors.done())
+            for background in (palette["panel_bg"], palette.get("field_bg", palette["win_bg"])):
+                for color in (status_colors.done(), status_colors.todo()):
+                    self.assertEqual(response_comparison._readable(color, background, 4.5), color)
         # On the dark theme a part has exactly the color of the list.
         self.workspace.apply_application_palette(APPLICATION_PALETTES["Dark"])
         self.assertEqual(to_hex(drawn()["button"].get_color()), panel.part_color("point", "button"))
@@ -3619,6 +3668,40 @@ class PanelGuidance(BuildFiles):
         self.panel.load_recipe_path(saved)
         self.wait()
         np.testing.assert_allclose(self.canvas._limits(), fitted)
+
+    def test_an_entered_turn_is_seen_when_another_body_is_chosen(self):
+        panel = self.panel
+        self.body_and_mesh()
+        self.pick(panel.base_picker, self.silent("body.grim", "one.grim"))
+        self.assertFalse(panel.body_more_section.header.isChecked())
+        panel.body_turn.setText("-90")
+        panel.body_turn.editingFinished.emit()
+        self.assertFalse(panel.body_more_section.header.isChecked())
+        self.pick(panel.base_picker, self.silent("body.grim", "two.grim"))
+        self.assertEqual((panel.body_turn.text(), panel.body_more_section.header.isChecked()), ("-90", True))
+
+    def test_an_earlier_vehicle_says_that_it_keeps_its_direction(self):
+        panel, saved = self.panel, self.dir / "vehicle.assembly.json"
+        self.body_and_mesh()
+        self.pick(panel.base_picker, self.silent("body.grim"))
+        self.add_seam()
+        for nose, entered, said in ((None, "-90", 1), (90.0, "0", 0)):
+            panel.save_recipe_path(saved)
+            saved_as_version_12(saved, nose)
+            with self.subTest(nose=nose), mock.patch.object(QMessageBox, "information") as shown:
+                panel._load_recipe_file(str(saved))
+                self.wait()
+                self.assertEqual((panel.body_turn.text(), shown.call_count), (entered, said))
+                if said:
+                    self.assertIn("It keeps what it was built with: turned from the mesh by -90 deg",
+                                  shown.call_args.args[2])
+        # Saved again, it says so without a word.
+        panel.body_turn.setText("")
+        panel.body_turn.editingFinished.emit()
+        panel.save_recipe_path(saved)
+        with mock.patch.object(QMessageBox, "information") as shown:
+            panel._load_recipe_file(str(saved))
+        self.assertEqual((panel.body_turn.text(), shown.call_count), ("", 0))
 
     def test_a_vehicle_saved_with_a_wing_part_opens_without_it(self):
         panel = self.panel

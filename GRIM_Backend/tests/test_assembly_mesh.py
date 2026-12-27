@@ -1133,22 +1133,23 @@ class EstimateFile(shared.BuildFiles):
         self.assertIn("is a physical-optics estimate from the mesh box.stl", said)
         self.assertIn("The vehicle is an estimate too.", said)
         self.assertNotIn(mesh_estimate.LIMITS, said)
-        self.assertNotIn("is taken as the nose", said)
+        self.assertNotIn("same axes as the mesh", said)
         self.assertNotIn("Nothing in the files states it", said)
         workflow.execute_feature_assembly(plan)
         built = load(plan.output_path)
         self.assertEqual(mesh_estimate.mesh_estimate_record(built)["mesh"], "box.stl")
         self.assertIn("not a full-wave result", " ".join(fields.metadata_advisories(built)))
-        with self.assertRaisesRegex(ValueError, "has the nose at azimuth 90"):
+        with self.assertRaisesRegex(ValueError, "it is not turned by -90 deg from the mesh"):
             self.plan(body, nose_azimuth_deg=0.0)
         with self.assertRaisesRegex(ValueError, "estimated with its mesh in meters"):
             self.plan(body, surface_units="mm")
 
-        def shifted(payload):
+        def shifted(payload):       # as Plotting does it
             payload["azimuths"] = payload["azimuths"] + 30.0
+            del payload["assembly_angular_coordinate_contract"]
         moved = self.rewrite(body, "moved.grim", shifted)
-        self.assertIn("azimuth 90 is taken as the nose",
-                      " ".join(self.plan(moved).validation_warnings))
+        self.assertIn("The file does not say how it counts azimuth", " ".join(self.plan(moved).validation_warnings))
+        self.assertEqual(self.plan(moved, nose_azimuth_deg=120.0).radar_grid["axis_az_deg"], 120.0)
         self.moved(body, "away.grim", x=0.0254)
         with self.assertRaisesRegex(ValueError, "^away.grim was moved with Phase Center, but its mesh "
                                                 "was not.*Choose the file from before the move"):
@@ -1183,47 +1184,50 @@ class EstimateFile(shared.BuildFiles):
             ahead = self.estimate("ahead.grim", "winged.stl", azimuths_deg=looks - 90.0)
         self.assertEqual(mesh_estimate.nose_azimuth_of(load(ahead["output"])), 0.0)
         np.testing.assert_allclose(same, amplitude(load(ahead["output"])), atol=1e-6 * np.abs(same).max())
-        # Assembly reads where the nose is, and places the parts there.
+        # Assembly reads how each lies on the mesh, and places the parts there.
         options = dict(surface_mesh=str(self.dir / "winged.stl"))
         plan = self.plan(phi["output"], "phi_vehicle.grim", **options)
         self.assertEqual(plan.radar_grid["axis_az_deg"], 90.0)
-        self.assertNotIn("taken as the nose", " ".join(plan.validation_warnings))
+        self.assertNotIn("same axes as the mesh", " ".join(plan.validation_warnings))
         other = self.plan(ahead["output"], "ahead_vehicle.grim", **options)
         field = amplitude(self.features(plan))
         self.assertGreater(np.abs(field).max(), 0.0)
         np.testing.assert_allclose(field, amplitude(self.features(other)), atol=1e-6 * np.abs(field).max())
-        with self.assertRaisesRegex(ValueError, "has the nose at azimuth 90. Leave"):
+        with self.assertRaisesRegex(ValueError, "not turned by -90 deg from the mesh. Leave the body's turn from the mesh blank"):
             self.plan(phi["output"], nose_azimuth_deg=0.0, **options)
 
-        # A file that was changed since keeps its nose, and says that this rests on the record.
+        # A crop keeps what the file says of its axes.
         def cropped(payload):
             for key in [key for key, value in payload.items() if value.ndim == 4]:
                 payload[key] = payload[key][:12]
             payload["azimuths"] = payload["azimuths"][:12]
-        part = self.rewrite(phi["output"], "part.grim", cropped)
-        plan = self.plan(part, "part_vehicle.grim", **options)
-        self.assertEqual(plan.radar_grid["axis_az_deg"], 90.0)
-        said = " ".join(plan.validation_warnings)
-        self.assertIn("azimuth 90 is taken as the nose", said)
-        self.assertIn("The PO solver wrote it so, but the file was changed since", said)
-        stated = self.plan(part, "part_vehicle.grim", nose_azimuth_deg=90.0, **options)
-        self.assertNotIn("taken as the nose", " ".join(stated.validation_warnings))
-        self.assertEqual(self.plan(part, nose_azimuth_deg=0.0, **options).radar_grid["axis_az_deg"], 0.0)
-        # What moves the azimuths in Plotting keeps the record, but not the contract on the angles.
-        part = self.rewrite(part, "moved.grim", lambda payload: payload.pop("assembly_angular_coordinate_contract"))
-        plan = self.plan(part, "part_vehicle.grim", **options)
+        parts = [self.rewrite(made["output"], name, cropped) for made, name in ((phi, "part.grim"), (ahead, "part_0.grim"))]
+        for part, azimuth in zip(parts, (90.0, 0.0)):
+            for entered in (None, azimuth):
+                plan = self.plan(part, "part_vehicle.grim", nose_azimuth_deg=entered, **options)
+                self.assertEqual(plan.radar_grid["axis_az_deg"], azimuth)
+                self.assertNotIn("deg from the mesh", " ".join(plan.validation_warnings))
+                self.assertNotIn("same axes as the mesh", " ".join(plan.validation_warnings))
+        plan = self.plan(parts[0], nose_azimuth_deg=0.0, **options)
         self.assertEqual(plan.radar_grid["axis_az_deg"], 0.0)
-        self.assertIn("azimuth 0 is taken as the nose (CAD +y), with azimuth increasing toward the left side. "
-                      "The file does not state this.", " ".join(plan.validation_warnings))
-        part = self.dir / "part.grim"
+        self.assertIn("part.grim says that it is not turned from the mesh, but it was entered as turned by -90 deg",
+                      " ".join(plan.validation_warnings))
+        # What moves the azimuths in Plotting keeps the record, but not the contract on the angles.
+        for name in ("part.grim", "part_0.grim"):
+            moved = self.rewrite(self.dir / name, "moved.grim",
+                                 lambda payload: payload.pop("assembly_angular_coordinate_contract"))
+            plan = self.plan(moved, "part_vehicle.grim", **options)
+            self.assertEqual(plan.radar_grid["axis_az_deg"], 90.0)
+            self.assertIn("The file does not say how it counts azimuth. Enter 0 to confirm this, or -90 if its "
+                          "azimuth 0 is at +y.", " ".join(plan.validation_warnings))
         # A shift there and back drops the contract too, but the looks are those that were solved.
         back = self.rewrite(phi["output"], "back.grim",
                             lambda payload: payload.pop("assembly_angular_coordinate_contract"))
         plan = self.plan(back, "back_vehicle.grim", **options)
         self.assertEqual(plan.radar_grid["axis_az_deg"], 90.0)
-        self.assertNotIn("taken as the nose", " ".join(plan.validation_warnings))
+        self.assertNotIn("same axes as the mesh", " ".join(plan.validation_warnings))
         self.plan(back, "back_vehicle.grim", nose_azimuth_deg=90.0, **options)
-        with self.assertRaisesRegex(ValueError, "has the nose at azimuth 90. Leave"):
+        with self.assertRaisesRegex(ValueError, "Leave the body's turn from the mesh blank"):
             self.plan(back, nose_azimuth_deg=0.0, **options)
 
 

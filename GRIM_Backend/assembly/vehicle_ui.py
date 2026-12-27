@@ -10,6 +10,7 @@ from dataclasses import dataclass
 from pathlib import Path
 import re
 
+from . import status_colors
 from .model import (
     FEATURE_RECIPE_SUFFIX, SURFACE_MESH_SUFFIXES,
     _path_key, is_estimate, response_summary,
@@ -19,7 +20,6 @@ from .gaps import (
 )
 from .line_points import csv_kind
 
-GOOD, TODO = "#22a45a", "#d97706"
 REVIEW = ("review", "")
 DIFFERENCES = {"difference", "parts only"}      # traits of a response that holds only what is added
 
@@ -318,7 +318,6 @@ class VehicleAssemblyUiMixin:
         form.addRow("Placement:", row)
         notice, fix = QLabel(host), QPushButton(host)       # what to correct, and the way to do it
         notice.setWordWrap(True)
-        notice.setStyleSheet(f"color: {TODO};")
         fix.clicked.connect(lambda: self._fix_placements(kind))
         form.addRow(notice)                 # alone, as only then its row is as high as its text
         form.addRow("", fix)
@@ -469,6 +468,13 @@ class VehicleAssemblyUiMixin:
                 ))
         return parts
 
+    def apply_application_palette(self, palette):
+        """Draw what has a color of its own for another theme."""
+
+        status_colors.follow(palette)
+        self._shown_parts = None
+        self._refresh_vehicle_ui()
+
     def _refresh_vehicle_ui(self):
         """Show the current parts, and the settings of the selected one."""
 
@@ -521,10 +527,10 @@ class VehicleAssemblyUiMixin:
                 response = QTableWidgetItem(part.response)
                 response.setToolTip(part.source or "Double-click to choose the file.")
                 if part.response == "Choose file…":
-                    response.setForeground(QColor(TODO))
+                    response.setForeground(QColor(status_colors.todo()))
                 left_out = part.used == 0
                 status = QTableWidgetItem("" if left_out else "●" if part.problem else "✓")
-                status.setForeground(QColor(TODO if part.problem else GOOD))
+                status.setForeground(QColor(status_colors.todo() if part.problem else status_colors.done()))
                 status.setToolTip("Left out of this vehicle." if left_out else
                                   as_sentence(part.problem) if part.problem else "Nothing left to fill in.")
                 status.setTextAlignment(Qt.AlignCenter)
@@ -641,6 +647,7 @@ class VehicleAssemblyUiMixin:
             SAVED_POINTS_TEXT if members and not points else IN_PLACE_TEXT if kind == "point" else NO_POINTS_TEXT)
         controls["single"].setVisible(len(members) > 1)
         near = loose and abs(offsets.off).max() <= self._body_skin().near
+        controls["notice"].setStyleSheet(f"color: {status_colors.todo()};")
         controls["notice"].setText(
             f"{Path(points).name} was changed after it was read." if changed else
             f"{as_sentence(loose)} The build accepts up to {self._surface_limit_words()}." if loose else "")
@@ -889,8 +896,8 @@ class VehicleAssemblyUiMixin:
             if self.surface_picker.path() != solved["mesh"]:
                 self.surface_picker.set_path(solved["mesh"])
                 self._surface_path_changed()
-        # The file records where the nose is, and earlier choices of looks may not fit.
-        self.nose_azimuth.clear()
+        # The file records its axes, and earlier choices of looks may not fit.
+        self.body_turn.clear()
         for control in self.study_fields.values():
             control.clear()
         self.base_picker.set_path(solved["response"])

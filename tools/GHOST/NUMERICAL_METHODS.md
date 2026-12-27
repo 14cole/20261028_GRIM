@@ -1063,7 +1063,8 @@ conversion and explicit conversion agree for co-pol and cross-pol fields.
 GUI assemblies use the native 180/0 preset. The legacy empirical preset
 remains available. Recipe version 7 introduced these defaults, version 8
 adds the nose azimuth of the body data, version 9 added wings as parts, which are gone
-again, and version 10 sets the fade toward edge-on to 0. Versions 5 to 9 keep a fade of 10 degrees where they state none.
+again, version 10 sets the fade toward edge-on to 0, and version 13 holds how far the body is
+turned from the mesh in place of the nose azimuth. Versions 5 to 9 keep a fade of 10 degrees where they state none.
 Loading version 5 or 6 preserves explicit settings and materializes missing settings
 as historical 166.9/-9.2, with a visible compatibility notice. Saved output
 provenance records each line's input coefficient convention and applied angles.

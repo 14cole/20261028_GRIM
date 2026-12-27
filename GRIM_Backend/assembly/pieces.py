@@ -61,11 +61,14 @@ def piece_name(path) -> str:
 def _problem(name, response, body, looks, nose_azimuth_deg):
     """Why this response can't be added, given the (path, size, time) of the files."""
 
+    from GRIM_Backend.assembly.calculation.body_axes import file_counts_as_phi
+
     backend = _backend()
     try:
         piece = backend.Piece(name, response[0])
         if body is not None:
-            piece.on_grid(backend.grid_of_body(body[0], *looks, nose_azimuth_deg=nose_azimuth_deg))
+            piece.on_grid(backend.grid_of_body(body[0], *looks, nose_azimuth_deg=nose_azimuth_deg),
+                          body_counts_as_phi=file_counts_as_phi(body[0]))
     except (OSError, ValueError, KeyError, zipfile.BadZipFile) as exc:
         return str(exc).removeprefix(f"Part {name!r}: ").rstrip(".")
     return ""
