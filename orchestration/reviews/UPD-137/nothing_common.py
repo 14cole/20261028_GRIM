@@ -79,6 +79,11 @@ def expected(a, b, axis, view, taken=None, region=None):
     return ('Analysis unavailable: ' if view.startswith('I/Q') else '') + f'{a.name} and {b.name} have no common {axis}{where}, so there is nothing to compare.', 0
 
 
+def newest():
+    """The curve that was drawn last. Since UPD-140 an empty one has a label that keeps it out of the legend."""
+    return [line for line in window.plot_figure.axes[0].lines if hasattr(line, '_grim_cut')][-1]
+
+
 def look(a, b, axis, view, what, taken=None, region=None):
     want, number = expected(a, b, axis, view, taken, region)
     said, wrong = analysis.summary.text(), list(errors)
@@ -87,10 +92,11 @@ def look(a, b, axis, view, what, taken=None, region=None):
         wrong.append(f'says {said!r} and not {want!r}')
     if want is None and ('no common' in said or 'unavailable' in said):
         wrong.append(f'says {said!r}, but {number} samples can be compared')
-    if bool(analysis.summary.styleSheet()) != (want is not None and view.startswith('I/Q')):
-        wrong.append(f'the style is {analysis.summary.styleSheet()!r}')
+    colored = bool(analysis.summary.styleSheet() or analysis.summary.property('unavailable'))         # Since UPD-140 a property.
+    if colored != (want is not None and view.startswith('I/Q')):
+        wrong.append(f'the line is {"colored" if colored else "not colored"}')
     if view.startswith('Phase'):
-        points = int(np.isfinite(np.asarray(drawn()[-1].get_ydata(), float)).sum())
+        points = int(np.isfinite(np.asarray(newest().get_ydata(), float)).sum())
         table = analysis._panels['phase'][2]
         rows = {table.item(row, 0).text(): table.item(row, 1).text() for row in range(table.rowCount())}
         count = rows.get('Common / usable samples', '')
@@ -215,7 +221,7 @@ def hold_():
     hold(False)
     choose(analysis.reference_combo, between.name)
     look(a, between, 'frequency', VIEW[0], 'Hold off, nothing in common')
-    say(len(drawn()) == 1, f'{len(drawn())} curve after Hold is off, legend {legend()}')
+    say(len(drawn()) <= 1 and not np.isfinite(newest().get_ydata()).any(), f'{len(drawn())} curve in the legend after Hold is off, {legend()}')
     for view in VIEW[1:]:
         show(view)
         choose(analysis.reference_combo, between.name)

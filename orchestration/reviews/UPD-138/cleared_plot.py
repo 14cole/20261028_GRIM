@@ -83,8 +83,11 @@ def cleared(what, before=None, panel=True):
     return not wrong
 
 
-def same(what, before, analyzed=True):
-    wrong = [*errors, *differs(before, state())]
+def same(what, before, analyzed=True, colors=True):
+    now = state()
+    if not colors:         # With Hold, a curve that is drawn again gets the next color, in the version before, too.
+        before, now = ([dict(panel, curves=sorted(curve[:3] for curve in panel['curves'])) for panel in each] for each in (before, now))
+    wrong = [*errors, *differs(before, now)]
     errors.clear()
     if analyzed and unavailable():
         wrong.append(analysis.summary.text()[:80])
@@ -155,7 +158,7 @@ def views():
                         go_back = not on         # Its curves stay with Hold.
                     back()
                     if go_back:
-                        same(f'... and back', before)
+                        same(f'... and back', before, colors=not on)
                     else:
                         hold(False)
                         update()
@@ -440,7 +443,8 @@ def steps(number):
             kind = 'select and update'
         before, was = state(), (analysis.active_key, view_of() if analysis.active_key in ('phase', 'polarization') else None)
         had = getattr(figure, '_grim_engineering_signature', None)
-        text = kind
+        choices = lambda: [combo.currentIndex() for combo in (analysis.dataset_combo, analysis.reference_combo, analysis.axis_combo, analysis.phase_view, analysis.pol_view)]
+        chosen, text = choices(), kind
         if kind in 'AB':
             combo = analysis.dataset_combo if kind == 'A' else analysis.reference_combo
             if combo.count():
@@ -502,7 +506,8 @@ def steps(number):
         count['steps'] += 1
         wrong = list(errors)
         errors.clear()
-        analyzed = kind not in ('hold', 'select', 'none', 'lists', 'scale', 'zoom')
+        # What was chosen already draws nothing. So a plot that Hold kept stays after Hold is off, until something draws.
+        analyzed = kind not in ('hold', 'select', 'none', 'lists', 'scale', 'zoom') and (kind not in ('A', 'B', 'view', 'axis') or choices() != chosen)
         if analysis.active_key in ('phase', 'polarization') and analysis.isVisible() and analyzed:
             on = window.btn_hold.isChecked()
             if unavailable():

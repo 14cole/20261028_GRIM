@@ -185,15 +185,14 @@ def combine():
     print('Combine datasets', [each.text() for each in tree.window().findChildren(QPushButton) if each.isVisible()], flush=True)
     top = tree.topLevelItem(0)
     for name in 'one', 'two', 'three', 'without data':
-        item = module.QTreeWidgetItem([name, ''])
-        item.setData(0, module._ROLE_TYPE, module._TYPE_BRANCH)
+        item = tree._make_leaf(name) if name == 'without data' else module.QTreeWidgetItem([name, ''])
+        item.setData(0, module._ROLE_TYPE, module._TYPE_LEAF if name == 'without data' else module._TYPE_BRANCH)
         (top.addChild if top is not None else tree.addTopLevelItem)(item)
     root = top if top is not None else tree.invisibleRootItem()
     items = [root.child(n) for n in range(root.childCount() - 4, root.childCount())]
     tree.expandAll()
     for item, mode in zip(items, module._MODE_LABEL):
-        module._apply_mode_badge(item, mode)
-    module._apply_leaf_style(items[3], False)
+        module._set_node_mode(item, mode)
     tree.clearSelection()
     for theme in ('Dark', 'Neutral Dark', 'Colorful', 'Windows Classic'):
         window._apply_application_palette(theme, persist=False)
