@@ -1,16 +1,22 @@
-"""The settings of a part that was solved in 3-D, such as an inlet."""
+"""The settings of a 3-D part that stays where it was solved, such as an inlet."""
 from __future__ import annotations
 
 from PySide6.QtCore import Signal
 from PySide6.QtWidgets import QFormLayout, QLabel, QLineEdit, QWidget
 
 from .gap_page import GRIM_FILTER
+from .gaps import as_sentence
+from .part_dialogs import COPIES_HINT, CSV_FILTER, IN_PLACE_TEXT
 
 
 class PiecePage(QWidget):
-    """Edits a copy of one record; ``changed`` gives its old name and the new record."""
+    """Edits a copy of one record; ``changed`` gives its old name and the new record.
+
+    ``points_chosen`` gives the name and a CSV, with a copy of the part at each of its points.
+    """
 
     changed = Signal(str, dict)
+    points_chosen = Signal(str, str)
 
     def __init__(self, picker_type, parent=None):
         super().__init__(parent)
@@ -25,7 +31,12 @@ class PiecePage(QWidget):
                                   allow_loaded_dataset=True, parent=self)
         self.picker.setToolTip("The response with this part less the one without it, already subtracted.")
         self.picker.editing_finished.connect(self._edited)
-        form.addRow("Response:", self.picker)
+        form.addRow("3-D response:", self.picker)
+        self.csv = picker_type(caption="Choose the CSV with the points", file_filter=CSV_FILTER, parent=self)
+        self.csv.edit.setPlaceholderText(IN_PLACE_TEXT)
+        self.csv.setToolTip(COPIES_HINT)
+        self.csv.editing_finished.connect(self._points_edited)
+        form.addRow("Points CSV:", self.csv)
         self.info = QLabel(self)
         self.info.setObjectName("featureHint")
         self.info.setWordWrap(True)
@@ -38,10 +49,16 @@ class PiecePage(QWidget):
             self._record = dict(record)
             self.name_edit.setText(record["name"])
             self.picker.set_path(record["response"])
+        if not self.csv.edit.hasFocus():
+            self.csv.set_path("")
         self.info.setText(
-            problem[:1].upper() + problem[1:] + "." if problem else
-            "Solved where it is on the vehicle, so there is nothing to place. The body's response must not "
-            "include it.")
+            as_sentence(problem) if problem else "The body's response must not include this part.")
+
+    def _points_edited(self):
+        path = self.csv.path()
+        if self._record is not None and path:
+            self.csv.set_path("")
+            self.points_chosen.emit(self._record["name"], path)
 
     def _edited(self):
         if self._record is None:

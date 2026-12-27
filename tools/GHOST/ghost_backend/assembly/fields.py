@@ -18,7 +18,6 @@ import numpy as np
 from ghost_backend.geometry.io import material_sidecar_paths
 from ghost_backend.assembly.line_expansion import (
     C0,
-    EDGE_ON,
     GRAZING_TAPER_DEG,
     PSI_HH_DEG,
     PSI_VV_DEG,
@@ -560,7 +559,7 @@ def _assume_field_metadata(metadata, label, expected, *, strict=False):
             raise ValueError(
                 f"{os.path.basename(label)} is a response in the vehicle's own axes, not that of a point "
                 "feature in the feature's axes, so it can't be placed as a point. In Assembly, add it "
-                "with + Add part, Inlet or other 3-D part.")
+                "with + Add part, 3-D part.")
         if got and got not in equivalent:
             raise ValueError(
                 f"{label}: {key}={got!r} contradicts required {required!r}. "
@@ -2546,6 +2545,23 @@ def line_response_sampling(coefficients, angle_range_deg):
     return error / peak, step
 
 
+# A 3-D part still counts this far below its own skin, with its response at elevation 0. The
+# skin direction that a mesh gives for a part seen edge-on is a little off, to either side.
+EDGE_ON_DEG = 0.25
+
+
+def response_elevations(rise, one_sided=True):
+    """Which looks see a 3-D part, and the elevation of its response that each one reads.
+
+    ``rise`` is look . normal. A part that is seen from outside its skin only, and edge-on,
+    is read at elevation 0.
+    """
+    elevation = np.degrees(np.arcsin(np.clip(rise, -1.0, 1.0)))
+    if not one_sided:
+        return np.ones(elevation.shape, dtype=bool), elevation
+    return elevation >= -EDGE_ON_DEG, np.maximum(elevation, 0.0)
+
+
 def point_scatterer_amplitude(pattern, location, aperture_normal, directions,
                               frequency_ghz, roll_ref=None,
                               tol_ghz: 'float' = 1e-6, occluder=None,
@@ -2584,7 +2600,8 @@ def point_scatterer_amplitude(pattern, location, aperture_normal, directions,
                          of geometric body shadowing.
 
     Returns {"F_vv","F_hh","F_vh"}.  Contributes only where the aperture faces
-    the radar (d.normal > 0) when one_sided is True. The remaining approximation is single-bounce:
+    the radar or is seen edge-on (response_elevations) when one_sided is True. The remaining
+    approximation is single-bounce:
     body<->cavity mutual coupling is not modeled.
     """
     from scipy.interpolate import RegularGridInterpolator
@@ -2694,12 +2711,11 @@ def point_scatterer_amplitude(pattern, location, aperture_normal, directions,
     e_vv, e_hh = _pol_unit_vectors(dirs)
     F = {c: np.zeros(len(dirs), complex) for c in ("F_vv", "F_hh", "F_vh")}
 
-    lit = ((dirs @ zc) > EDGE_ON if one_sided else np.ones(len(dirs), dtype=bool))
+    lit, el_q = response_elevations(dirs @ zc, one_sided)
     if not np.any(lit):
         return F
     dc = dirs @ R
     az_q = az[0] + (np.degrees(np.arctan2(dc[:, 1], dc[:, 0])) - az[0]) % 360.0
-    el_q = np.degrees(np.arcsin(np.clip(dc[:, 2], -1.0, 1.0)))
     support_tol = 1e-9
     outside = lit & ((el_q < el[0] - support_tol)
                      | (el_q > el[-1] + support_tol))
@@ -2904,6 +2920,26 @@ def _point_shadow_facing_normals(points):
     ).reshape(len(points), 3)
 
 
+def _point_visibility(points, directions, occluder, cancel_check=None, progress_callback=None):
+    """Which looks see each point past the body, as (points, directions).
+
+    An edge-on look runs along the skin of the point. Its ray starts at
+    ``edge_on_shadow_location``, clear of that skin, and stays level with it.
+    """
+    locations = np.asarray([point.get("shadow_location", point["location"])
+                            for point in points], dtype=float).reshape(len(points), 3)
+    if not callable(getattr(occluder, "visible_many_packed", None)):
+        return occluder.visible_many(locations, directions, cancel_check=cancel_check).T
+    level = np.asarray([point.get("edge_on_shadow_location", start)
+                        for point, start in zip(points, locations)], dtype=float).reshape(len(points), 3)
+    normals = np.asarray([point["aperture_normal"] for point in points], dtype=float).reshape(len(points), 3)
+    normals /= np.linalg.norm(normals, axis=1)[:, None]
+    return occluder.visible_many_packed(
+        locations, directions, facing_normals=_point_shadow_facing_normals(points),
+        edge_on=(level, normals, EDGE_ON_DEG),
+        cancel_check=cancel_check, progress_callback=progress_callback)
+
+
 def sum_features(bor_result: 'Dict[str, Any]',
                  placements: 'Sequence[Dict[str, Any]]',
                  directions: 'np.ndarray',
@@ -3082,26 +3118,7 @@ def sum_features(bor_result: 'Dict[str, Any]',
                     "(n_points, n_directions)."
                 )
         elif occluder is not None:
-            locations = np.asarray(
-                [point.get("shadow_location", point["location"])
-                 for point in points], dtype=float
-            ).reshape(len(points), 3)
-            facing_normals = _point_shadow_facing_normals(points)
-            if callable(getattr(occluder, "visible_many_packed", None)):
-                point_visibility = occluder.visible_many_packed(
-                    locations,
-                    dirs,
-                    facing_normals=facing_normals,
-                    cancel_check=cancel_check,
-                )
-            else:
-
-
-                point_visibility = occluder.visible_many(
-                    locations,
-                    dirs,
-                    cancel_check=cancel_check,
-                ).T
+            point_visibility = _point_visibility(points, dirs, occluder, cancel_check)
     for point_index, pt in enumerate(points, 1):
         _check_cancel(cancel_check)
         point_label = str(pt.get("placement_id", "")).strip() or str(point_index)
@@ -3724,11 +3741,6 @@ def export_radar_grim(out_path: 'str', *,
             field_progress_total,
             "Preparing reusable point body-shadow visibility",
         )
-        point_locations = np.asarray(
-            [point.get("shadow_location", point["location"])
-             for point in points], dtype=float
-        ).reshape(len(points), 3)
-        point_normals = _point_shadow_facing_normals(points)
         last_shadow_progress = -1
 
         def shadow_progress(done, total):
@@ -3746,20 +3758,7 @@ def export_radar_grim(out_path: 'str', *,
                 "Preparing reusable point body-shadow visibility",
             )
 
-        if callable(getattr(occluder, "visible_many_packed", None)):
-            point_visibility = occluder.visible_many_packed(
-                point_locations,
-                d_v_flat,
-                facing_normals=point_normals,
-                cancel_check=cancel_check,
-                progress_callback=shadow_progress,
-            )
-        else:
-            point_visibility = occluder.visible_many(
-                point_locations,
-                d_v_flat,
-                cancel_check=cancel_check,
-            ).T
+        point_visibility = _point_visibility(points, d_v_flat, occluder, cancel_check, shadow_progress)
     line_visibility = (None,) * len(placements)
     if has_line_shadow:
         _report_progress(

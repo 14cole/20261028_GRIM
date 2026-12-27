@@ -6,7 +6,7 @@ from __future__ import annotations
 
 from GRIM_Backend.assembly.gaps import RING_FILES, normalize_rings, ring_files
 from GRIM_Backend.assembly.pieces import normalize_pieces, piece_files
-from GRIM_Backend.assembly.values import FeatureAssemblyValues, LoadedFeatureAssemblyRecipe, normalize_line_sources, normalize_response_settings, parse_nose_azimuth, LEGACY_LINE_RESPONSE_DEFAULTS, VERSION_9_LINE_RESPONSE_DEFAULTS
+from GRIM_Backend.assembly.values import FeatureAssemblyValues, LoadedFeatureAssemblyRecipe, normalize_point_sources, normalize_response_settings, parse_nose_azimuth, LEGACY_LINE_RESPONSE_DEFAULTS, VERSION_9_LINE_RESPONSE_DEFAULTS
 
 import json
 import os
@@ -181,10 +181,10 @@ def feature_assembly_recipe_payload(
         ),
         "rings": _with_ring_paths(values.rings, relative),
         "pieces": _with_piece_paths(values.pieces, relative),
-        "line_sources": {
+        **{key: {
             name: {**source, "path": relative(source["path"])}
-            for name, source in sorted(normalize_line_sources(values.line_sources).items())
-        },
+            for name, source in sorted(normalize_point_sources(getattr(values, key)).items())
+        } for key in ("point_sources", "line_sources")},
     }
 
     manifest: list[dict[str, Any]] = []
@@ -497,10 +497,10 @@ def read_feature_assembly_recipe(
             raw_values.get("pieces", []),
             lambda path: _recipe_absolute_path(path, recipe_dir=recipe_dir),
         ),
-        line_sources={
+        **{key: {
             name: {**source, "path": _recipe_absolute_path(source["path"], recipe_dir=recipe_dir)}
-            for name, source in normalize_line_sources(raw_values.get("line_sources", {})).items()
-        },
+            for name, source in normalize_point_sources(raw_values.get(key, {})).items()
+        } for key in ("point_sources", "line_sources")},
     )
 
     current_sources = {

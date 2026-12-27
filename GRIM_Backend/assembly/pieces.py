@@ -1,4 +1,4 @@
-"""Parts of a vehicle that were solved in 3-D where they are, such as an inlet.
+"""Parts of a vehicle that were solved in 3-D and stay where they are, such as an inlet.
 
 Each is one response that is already subtracted: the solution with the part less the one
 without it. A record is a plain JSON-ready mapping, so recipes store it as it is:
@@ -95,3 +95,26 @@ def piece_problem(piece: Mapping[str, Any], *, base_dir: str | None = None, body
         return f"find the missing file {Path(piece['response']).name} of {piece['name']}"
     looks = tuple(None if axis is None else tuple(axis) for axis in looks)
     return _problem(piece["name"], stamps[0], stamps[1], looks, nose_azimuth_deg)
+
+
+@lru_cache(maxsize=64)
+def _placed_problem(path, _size, _modified):
+    from GRIM_Backend.assembly.calculation.placed_response import load_placed_response
+
+    try:
+        load_placed_response(path)
+    except (OSError, ValueError, KeyError, zipfile.BadZipFile) as exc:
+        return str(exc).removeprefix("Part '': ").rstrip(".")
+    return ""
+
+
+def placed_problem(response, *, base_dir: str | None = None) -> str:
+    """Why a response can't stand at the points of a CSV, where it is seen turned, or an empty string."""
+
+    from GRIM_Backend.assembly.model import _resolved_user_path
+
+    source = _resolved_user_path(response, base_dir=base_dir)
+    if not source.is_file():
+        return f"{Path(response).name} was not found"
+    stat = source.stat()
+    return _placed_problem(str(source), stat.st_size, stat.st_mtime_ns)

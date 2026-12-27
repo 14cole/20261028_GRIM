@@ -4,7 +4,7 @@ from __future__ import annotations
 from PySide6.QtCore import Signal
 from PySide6.QtWidgets import QFormLayout, QLabel, QLineEdit, QWidget
 
-from .gaps import RING_FILES, ring_problem
+from .gaps import RING_FILES, as_sentence, ring_problem
 
 GRIM_FILTER = "GRIM response (*.grim);;All files (*)"
 
@@ -49,7 +49,7 @@ class RingPage(QWidget):
                 picker.set_path(record[key])
         problem = ring_problem(record, base_dir=base_dir)
         self.info.setText(
-            problem[:1].upper() + problem[1:] + "." if problem else
+            as_sentence(problem) if problem else
             "Goes all the way around the body. GRIM adds the difference of the two files, and they say "
             "where the gap is. The wings and fins of the vehicle do not hide it.")
 

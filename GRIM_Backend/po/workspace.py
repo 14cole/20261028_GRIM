@@ -515,6 +515,7 @@ class PoSolverWorkspace(QWidget):
         """Whether GHOST solves the round body has changed."""
         self.error.hide()
         self._propose_name()
+        self._tell_the_skin()                   # the mesh may have been read just now
         self._tell_the_looks()
         self._draw_shape()
 

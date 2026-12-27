@@ -66,8 +66,8 @@ class Piece:
         if quantity == "sigma_2d":
             raise ValueError(f"Part {name!r}: {self.file} is a 2-D response. Add it as a gap or a line.")
         if "cavity frame" in str(payload.get("phase_reference", "")):
-            raise ValueError(f"Part {name!r}: {self.file} is a response in the axes of a point feature, "
-                             "not in the vehicle's axes. Add it as a point.")
+            raise ValueError(f"Part {name!r}: {self.file} is for a part that is placed at points. "
+                             "Choose the CSV of its points too.")
         field = _validate_declared_coherent_base(payload, self.file)
         self.channels, places = _canonical_3d_channel_indices(field["polarizations"], self.file, cross_pol=False)
         self._samples = np.asarray(field["_amp"], complex)[..., places]

@@ -16,18 +16,21 @@ import re
 
 import numpy as np
 
-from .feature_composer import MAX_FEATURE_ROWS
-from .model import POINT_PLACEMENT_COLUMNS, UNIT_ABBREVIATIONS, UNIT_SCALE_M
+from .model import UNIT_ABBREVIATIONS, UNIT_SCALE_M
 
 COLUMNS = "line, x, y, z"
+MAX_FEATURE_ROWS = 10_000
 MAX_CSV_BYTES = 16 * 1024 * 1024
-_LINE_NAMES = {"line", "line_id", "line_name", "name"}
-_OF_POINTS = set(POINT_PLACEMENT_COLUMNS) - {"x", "y", "z", "nx", "ny", "nz"}     # single features, not of a line
+_LINE_NAMES = ("line", "line_id", "line_name", "name")
+# What only the CSV of a 3-D part has, one row per copy; see placed_points.
+OF_COPIES = {"placement_id", "dataset_id", "angle", "roll_x", "roll_y", "roll_z"}
 _PIECES = 32            # of each segment that are checked against the surface, as the build does
 _DEEPEST = 9            # at most 2**9 pieces between two points
 _NEARBY = 0.02          # share of the body's size up to which points may be moved onto the surface
 _HALF_AROUND = 0.42     # rise of the surface over the middle of a chord, as a share of it
 _JUST_INSIDE = 0.01     # of a segment, where its outward directions are taken: past a sharp edge
+_ROUND = 20.0           # degrees between two triangles up to which they stand for a round surface
+_AROUND = 16            # places around a point where the slope of the surface is measured
 _WORTH_A_WORD = 0.35    # the least part of a direction along an axis that gets a word
 _LEAST_FACING = 0.3     # of a loop toward the outside, or it goes around the body
 
@@ -35,11 +38,6 @@ RIGHT_SIDE_COLOR = "#818cf8"    # of the mark on that side in the 3-D view
 
 
 # ---- the CSV ----------------------------------------------------------------
-
-def unreadable_letters(path) -> str:
-    return (f"{Path(path).name} holds letters that can't be read. "
-            "In Excel, save it as \"CSV UTF-8\".")
-
 
 def _number(cell):
     try:
@@ -49,23 +47,81 @@ def _number(cell):
     return value if math.isfinite(value) else None
 
 
-def point_columns(first_row) -> dict[str, int] | None:
-    """{what: column} of a CSV of points by its first row, or None if it is no such CSV.
+@dataclass(frozen=True)
+class PointTable:
+    """A CSV of points: where each of its columns is, and its rows with their numbers."""
+
+    path: Path
+    columns: dict[str, int]
+    rows: list[tuple[int, list[str]]]
+
+    def cell(self, row, what) -> str:
+        column = self.columns.get(what, len(row))
+        return row[column] if column < len(row) else ""
+
+    def column_of(self, names) -> str:
+        return next((name for name in names if name in self.columns), "")
+
+    def numbers(self, number, row, group) -> list[float]:
+        values = []
+        for what in group:
+            cell = self.cell(row, what)
+            values.append(_number(cell))
+            if values[-1] is None:
+                raise ValueError(f"Row {number} of {self.path.name}: {what} is "
+                                 + (f"not a number: {cell}." if cell else "missing."))
+        return values
+
+
+def read_table(path) -> PointTable | None:
+    """The table of a CSV of points, or None if it has no columns x, y and z.
 
     A file of plain numbers, three in a row, needs no names.
     """
 
-    cells = [re.sub(r"\(.*?\)|\[.*?\]", "", cell).strip().casefold().replace(" ", "_") for cell in first_row]
-    if len(cells) == 3 and all(_number(cell) is not None for cell in cells):
-        return {"x": 0, "y": 1, "z": 2}
-    found = {}
-    for index, cell in enumerate(cells):
-        what = "line" if cell in _LINE_NAMES else cell
-        if what in {"line", "x", "y", "z", "nx", "ny", "nz"} and what not in found:
-            found[what] = index
-    if not {"x", "y", "z"} <= found.keys() or _OF_POINTS & set(cells):
+    source = Path(path)
+    if not source.is_file():
+        raise ValueError(f"{source.name} was not found.")
+    if source.stat().st_size > MAX_CSV_BYTES:
+        raise ValueError(f"{source.name} is larger than 16 MiB.")
+    try:
+        with source.open(encoding="utf-8-sig", newline="") as stream:
+            reader = csv.reader(stream)
+            rows = [(reader.line_num, [cell.strip() for cell in row]) for row in reader]
+    except UnicodeDecodeError:
+        raise ValueError(f"{source.name} holds letters that can't be read. "
+                         "In Excel, save it as \"CSV UTF-8\".") from None
+    except csv.Error as exc:
+        raise ValueError(f"{source.name} can't be read: {exc}.") from None
+    rows = [row for row in rows if any(row[1])]
+    if not rows:
         return None
-    return found
+    cells = [re.sub(r"\(.*?\)|\[.*?\]", "", cell).strip().casefold().replace(" ", "_") for cell in rows[0][1]]
+    if len(cells) == 3 and all(_number(cell) is not None for cell in cells):
+        columns = {"x": 0, "y": 1, "z": 2}
+    else:
+        columns, rows = {name: index for index, name in reversed(list(enumerate(cells))) if name}, rows[1:]
+    if not {"x", "y", "z"} <= columns.keys():
+        return None
+    if len(rows) > MAX_FEATURE_ROWS:
+        raise ValueError(f"{source.name} has more than {MAX_FEATURE_ROWS:,} points.")
+    return PointTable(source, columns, rows)
+
+
+def csv_kind(path) -> str:
+    """What the points of a CSV are for: a "line", the "copies" of a 3-D part, "either", or "" for neither."""
+
+    table = read_table(path)
+    if table is None:
+        return ""
+    if OF_COPIES & table.columns.keys():
+        return "copies"
+    named = table.column_of(_LINE_NAMES)
+    # A line has two points at least.
+    if named in ("", "name") and len({table.cell(row, "name") for _number, row in table.rows}) == len(table.rows):
+        return "copies"
+    ends = [[table.cell(row, axis) for axis in "xyz"] for _number, row in table.rows]
+    return "line" if named or ends and ends[0] == ends[-1] else "either"
 
 
 @dataclass(frozen=True)
@@ -80,60 +136,38 @@ class CsvLine:
 def read_lines(path) -> list[CsvLine]:
     """The lines of a CSV, or a ValueError that says which row to correct."""
 
-    source = Path(path)
-    if not source.is_file():
-        raise ValueError(f"{source.name} was not found.")
-    if source.stat().st_size > MAX_CSV_BYTES:
-        raise ValueError(f"{source.name} is larger than 16 MiB.")
-    try:
-        with source.open(encoding="utf-8-sig", newline="") as stream:
-            reader = csv.reader(stream)
-            rows = [(reader.line_num, [cell.strip() for cell in row]) for row in reader]
-    except UnicodeDecodeError:
-        raise ValueError(unreadable_letters(source)) from None
-    except csv.Error as exc:
-        raise ValueError(f"{source.name} can't be read: {exc}.") from None
-    rows = [row for row in rows if any(row[1])]
-    columns = point_columns(rows[0][1]) if rows else None
-    if columns is None:
-        raise ValueError(f"{source.name} needs the columns {COLUMNS}, with one row per point. "
+    table, file = read_table(path), Path(path).name
+    if table is None or OF_COPIES & table.columns.keys():
+        raise ValueError(f"{file} needs the columns {COLUMNS}, with one row per point. "
                          "The line column is for several lines.")
-    names = _number(rows[0][1][0]) is None or len(rows[0][1]) != 3
-    rows = rows[1:] if names else rows
-    if len(rows) > MAX_FEATURE_ROWS:
-        raise ValueError(f"{source.name} has more than {MAX_FEATURE_ROWS:,} points.")
-    facing = {"nx", "ny", "nz"} <= columns.keys()
+    named = table.column_of(_LINE_NAMES)
+    facing = {"nx", "ny", "nz"} <= table.columns.keys()
+    if not table.rows:
+        raise ValueError(f"{file} has no points.")
     lines, last = {}, None
-    for number, row in rows:
-        cell = lambda what: row[columns[what]] if columns[what] < len(row) else ""
-        name = cell("line") if "line" in columns else ""
+    for number, row in table.rows:
+        name = table.cell(row, named)
         if name != last and name in lines:
-            raise ValueError(f"Row {number} of {source.name}: the rows of line {name} are not together.")
-        values = []
-        for what in ("x", "y", "z", "nx", "ny", "nz") if facing else ("x", "y", "z"):
-            value = _number(cell(what))
-            if value is None:
-                raise ValueError(f"Row {number} of {source.name}: {what} is "
-                                 + (f"not a number: {cell(what)}." if cell(what) else "missing."))
-            values.append(value)
+            raise ValueError(f"Row {number} of {file}: the rows of line {name} are not together.")
+        values = table.numbers(number, row, ("x", "y", "z", *(("nx", "ny", "nz") if facing else ())))
         last, points = name, lines.setdefault(name, [])
         if points and points[-1][1][:3] == values[:3]:
-            raise ValueError(f"Rows {points[-1][0]} and {number} of {source.name} are the same point.")
+            raise ValueError(f"Rows {points[-1][0]} and {number} of {file} are the same point.")
         points.append((number, values))
     result = []
     for name, points in lines.items():
         if len(points) < 2:
-            raise ValueError(f"{'Line ' + name if name else source.name} has only one point. A line needs two.")
+            raise ValueError(f"{'Line ' + name if name else file} has only one point. A line needs two.")
         held = np.array([values for _number, values in points])
         steps = np.diff(held[:, :3], axis=0)
         steps /= np.linalg.norm(steps, axis=1)[:, None]
         back = np.flatnonzero(np.einsum("ij,ij->i", steps[:-1], steps[1:]) < -1.0 + 1e-10)
         if len(back):
-            raise ValueError(f"The line in {source.name} turns back on itself at row {points[back[0] + 1][0]}.")
+            raise ValueError(f"The line in {file} turns back on itself at row {points[back[0] + 1][0]}.")
         if np.linalg.norm(held[0, :3] - held[-1, :3]) <= 1e-6 * np.ptp(held[:, :3], axis=0).max():
             held[-1, :3] = held[0, :3]
         if facing and np.any(np.linalg.norm(held[:, 3:], axis=1) < 1e-9):
-            raise ValueError(f"{source.name}: an outward direction nx, ny, nz is 0, 0, 0.")
+            raise ValueError(f"{file}: an outward direction nx, ny, nz is 0, 0, 0.")
         result.append(CsvLine(name, held[:, :3],
                               np.stack((held[:-1, 3:], held[1:, 3:]), axis=1) if facing else None))
     return result
@@ -163,9 +197,77 @@ class Skin:
         if self.surface is not None:
             _distances, places, outward, _faces = self.surface.nearest(points, normal_hints=hints)
             return places, outward
-        from .placement_editor import project_to_surface
+        return _on_outline(np.asarray(points, float), np.asarray(self.profile, float))
 
-        return project_to_surface(points, profile=self.profile)
+    def outward(self, points, hints=None, *, limit):
+        """The outward directions at the nearest places, with the flat triangles of a mesh rounded off.
+
+        A mesh stands for a round surface that its triangles only touch: the direction of one is
+        off by up to half its angle to the next. Here it is that of the mean slope within a small
+        circle, unless an edge of the body is near, or the round surface would be more than twice
+        ``limit`` off the triangle. Then the triangle is meant as it is. From once to twice
+        ``limit`` the turn fades out, by the same share all over a triangle.
+        """
+
+        if self.surface is None:
+            return self.nearest(points)[1]
+        _distances, places, flat, faces = self.surface.nearest(points, normal_hints=hints)
+        outward = flat.copy()
+        # As wide as the triangle is at its narrowest: one flat piece of a tube, however long it is.
+        sides = np.roll(self.surface.triangles[faces], -1, axis=1) - self.surface.triangles[faces]
+        radius = np.linalg.norm(np.cross(sides[:, 0], sides[:, 1]), axis=1) / np.linalg.norm(sides, axis=2).max(axis=1)
+        across = np.cross(flat, np.eye(3)[np.argmin(np.abs(flat), axis=1)])
+        across /= np.linalg.norm(across, axis=1)[:, None]
+        turn = 2.0 * np.pi * np.arange(_AROUND) / _AROUND
+        rays = (np.cos(turn)[:, None] * across[:, None] + np.sin(turn)[:, None] * np.cross(flat, across)[:, None])
+        left = np.arange(len(places))
+        for share in (1.0, 0.5, 0.25):
+            if not len(left):
+                break
+            size, up = share * radius[left], flat[left]
+            around = places[left, None] + size[:, None, None] * rays[left]
+            _distances, feet, facing, _faces = self.surface.nearest(around.reshape(-1, 3))
+            feet, facing = feet.reshape(around.shape), facing.reshape(around.shape)
+            alike = np.einsum("ijk,ik->ij", facing, up)
+            bend = np.arccos(np.clip(alike.min(axis=1), -1.0, 1.0))
+            smooth = bend < math.radians(_ROUND)
+            # The mean slope within a circle is the sum of the heights around it, each times its direction.
+            heights = np.einsum("ijk,ijk->ij", feet - around, facing)[smooth] / alike[smooth]
+            slope = 2.0 / _AROUND * np.einsum("ij,ijk->ik", heights, rays[left[smooth]]) / size[smooth, None]
+            # A round surface over a piece this wide that bends so much toward the next is that high above it.
+            height = bend[smooth] * radius[left[smooth]] / 8.0
+            slope *= np.clip(2.0 - height / max(limit, 1e-12), 0.0, 1.0)[:, None]
+            turned = np.linalg.norm(slope, axis=1) > 1e-9       # not where the skin is flat
+            chosen = left[smooth][turned]
+            outward[chosen] -= slope[turned]
+            outward[chosen] /= np.linalg.norm(outward[chosen], axis=1)[:, None]
+            left = left[~smooth]
+        return outward
+
+
+def _on_outline(points, profile):
+    """The nearest places on a round body, whose axis is y, and the outward directions there."""
+
+    nearest, outward = np.empty_like(points), np.empty_like(points)
+    start, along = profile[:-1], np.diff(profile, axis=0)
+    lengths = np.linalg.norm(along, axis=1)
+    if np.any(lengths <= 0):
+        raise ValueError("The outline of the body has a piece without a length.")
+    for first in range(0, len(points), 128):
+        batch = slice(first, first + 128)
+        local = points[batch]
+        rho = np.hypot(local[:, 0], local[:, 2])
+        radial = np.column_stack((local[:, 0], local[:, 2])) / np.maximum(rho[:, None], 1e-280)
+        radial[rho < 1e-12] = [0.0, 1.0]
+        place = np.column_stack((rho, local[:, 1]))
+        share = np.clip(np.sum((place[:, None] - start) * along, axis=-1) / lengths**2, 0.0, 1.0)
+        feet = start + share[:, :, None] * along
+        index = np.argmin(np.sum((feet - place[:, None])**2, axis=-1), axis=1)
+        foot = feet[np.arange(len(local)), index]
+        facing = np.column_stack((-along[index, 1], along[index, 0])) / lengths[index, None]
+        nearest[batch] = np.column_stack((foot[:, 0] * radial[:, 0], foot[:, 1], foot[:, 0] * radial[:, 1]))
+        outward[batch] = np.column_stack((facing[:, 0] * radial[:, 0], facing[:, 1], facing[:, 0] * radial[:, 1]))
+    return nearest, outward
 
 
 @dataclass(frozen=True)
@@ -268,7 +370,7 @@ def lay_line(line, skin, *, scale, limit, onto_surface=False) -> LaidLine:
         segment = np.clip(np.searchsorted(own, np.arange(len(steps)), side="right") - 1, 0, len(before) - 2)
         hints = given[segment].reshape(-1, 3)
     ends = np.stack((points[:-1] + _JUST_INSIDE * steps, points[1:] - _JUST_INSIDE * steps), axis=1)
-    outward = skin.nearest(ends.reshape(-1, 3), hints)[1].reshape(ends.shape)
+    outward = skin.outward(ends.reshape(-1, 3), hints, limit=limit).reshape(ends.shape)
     outward = _across(outward, (steps / np.linalg.norm(steps, axis=1)[:, None])[:, None])
     return LaidLine(line.name, points, outward, own, *measure(points, skin))
 
@@ -316,32 +418,45 @@ def _numbers(items, limit=5):
     return " and ".join(filter(None, (", ".join(items[:-1]), items[-1])))
 
 
+def _allowed(limit, units) -> str:
+    return f" (allowed: {distance_words(limit, units)})"
+
+
+def loose_points(off, limit, units, of="") -> str:
+    """Which points are off the surface, all told by their numbers from 1, or ""."""
+
+    loose = np.flatnonzero(np.abs(off) > limit)
+    if not len(loose):
+        return ""
+    worst = off[np.argmax(np.abs(off))]
+    if len(loose) == 1:
+        which = "The point is" if len(off) == 1 else f"Point {loose[0] + 1}{of} is"
+        return f"{which} {off_words(worst, units)}{_allowed(limit, units)}."
+    which = f"All {len(off)} points" if len(loose) == len(off) else "Points " + _numbers(loose + 1)
+    return f"{which} are off the surface, by up to {distance_words(worst, units)}{_allowed(limit, units)}."
+
+
 def check_lines(laid, limit, units) -> tuple[str, bool]:
     """What the check of a CSV's points against the surface found, and whether all is well."""
 
     if any(line.off is None for line in laid):
         return "", True
     total = sum(len(line.own) for line in laid)
-    loose = [(line, np.flatnonzero(np.abs(line.off[line.own]) > limit)) for line in laid]
-    count = sum(len(points) for _line, points in loose)
-    allowed = f" (allowed: {distance_words(limit, units)})"
+    offs = [line.off[line.own] for line in laid]
+    count = sum(int(np.count_nonzero(np.abs(off) > limit)) for off in offs)
     if count:
-        line, points = max(loose, key=lambda each: np.abs(each[0].off[each[0].own]).max())
-        off = line.off[line.own]
-        off = off[np.argmax(np.abs(off))]
-        if count == 1:
-            which = f"Point {points[0] + 1}{f' of {line.name}' if len(laid) > 1 else ''} is "
-            return which + off_words(off, units) + allowed + ".", False
-        which = ("All " + str(total) if count == total else
-                 f"{count} of {total}" if len(laid) > 1 else "Points " + _numbers(points + 1))
-        return (f"{which}{'' if which.startswith('Points') else ' points'} are off the surface, by up to "
-                f"{distance_words(off, units)}{allowed}."), False
+        worst = max(range(len(laid)), key=lambda each: np.abs(offs[each]).max())
+        if len(laid) == 1 or count == 1:
+            return loose_points(offs[worst], limit, units, f" of {laid[worst].name}" if len(laid) > 1 else ""), False
+        which = f"All {total}" if count == total else f"{count} of {total}"
+        return (f"{which} points are off the surface, by up to "
+                f"{distance_words(np.abs(offs[worst]).max(), units)}{_allowed(limit, units)}."), False
     line = max(laid, key=lambda each: np.abs(each.farthest).max())
     worst = int(np.argmax(np.abs(line.farthest)))
     if abs(line.farthest[worst]) > limit:
         after = int(np.searchsorted(line.own, worst, side="right"))
         return (f"Between points {after} and {after + 1}{f' of {line.name}' if len(laid) > 1 else ''} the line is "
-                f"{off_words(line.farthest[worst], units)}{allowed}. Add a point there."), False
+                f"{off_words(line.farthest[worst], units)}{_allowed(limit, units)}. Add a point there."), False
     return ("Both points are" if total == 2 else f"All {total} points are") + " on the surface.", True
 
 

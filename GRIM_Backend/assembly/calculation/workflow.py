@@ -23,6 +23,7 @@ from GRIM_Backend.assembly.calculation.mirrored_placements import (
     mirrored_point_pattern,
     with_images,
 )
+from GRIM_Backend.assembly.calculation.placed_response import load_placed_response
 from GRIM_Backend.assembly.calculation.workload import (
     WORKLOAD_REVIEW_WARNING_PREFIX,
     RecordNote,
@@ -67,9 +68,9 @@ from ghost_backend.assembly.fields import (
     _optional_scalar_text,
     _LEGACY_EXPANSION_ATTITUDE_WARNING,
     preflight_feature_assembly_capacity,
-    prepare_point_pattern,
     is_whole_2d_solution,
     require_body_mesh_certification as audit_body_mesh_certification,
+    response_elevations,
     surface_of_revolution_distance,
     validate_declared_coherent_delta_domain,
     validate_assembly_base_grid_metadata,
@@ -510,7 +511,7 @@ def feature_assembly_plan_sha256(plan: 'FeatureAssemblyPlan') -> 'str':
         digest.update(json.dumps({"one_sided": placement.get("one_sided", True)},
                                  sort_keys=True).encode("utf-8"))
         for key in (
-            "location", "aperture_normal", "roll_ref", "shadow_location"
+            "location", "aperture_normal", "roll_ref", "shadow_location", "edge_on_shadow_location"
         ):
             if key not in placement:
                 continue
@@ -1570,6 +1571,8 @@ _SHADOW_CLEARANCE_WAVELENGTHS = 1.0e-6
 # A whole straight segment is traced as one piece while its single shadow offset
 # stays this close to the skin everywhere along it.
 _SHADOW_OFFSET_SPREAD_WAVELENGTHS = 0.01
+# The shadow rays of a point start at most this far above the skin, those along the skin exactly this far.
+_POINT_SHADOW_RISE_WAVELENGTHS = 1.0 / 16.0
 
 
 def _line_shadow_origins(
@@ -1628,6 +1631,20 @@ def _line_shadow_origins(
         if spread <= _SHADOW_OFFSET_SPREAD_WAVELENGTHS * wavelength_m:
             return analytic_length_m, points
     return fine_length_m, origins(fine_length_m)[0]
+
+
+def _point_shadow_origin(surface, place, normal, wavelength_m):
+    """Where the shadow rays of a point start: level with the corners of its triangle.
+
+    Its normal is that of the round skin. A look just above that skin can be just below the
+    flat triangle, which would then hide its own point.
+    """
+
+    (face,) = surface.nearest(place[None, :], normal_hints=normal[None, :])[3]
+    rise = float(np.max((surface.triangles[face] - place) @ normal))
+    start = place + min(max(rise, 0.0), _POINT_SHADOW_RISE_WAVELENGTHS * wavelength_m) * normal
+    start.setflags(write=False)
+    return start
 
 
 def _row_place(coordinates, row):
@@ -2097,7 +2114,7 @@ def prepare_point_placements(
     ):
         raise ValueError("Skin limit and wavelength are invalid.")
 
-    load_pattern = prepare_point_pattern if pattern_loader is None else pattern_loader
+    load_pattern = load_placed_response if pattern_loader is None else pattern_loader
     points: 'list[dict[str, Any]]' = []
     records: 'list[dict[str, Any]]' = []
     patterns: 'dict[str, Any]' = {}
@@ -2154,7 +2171,6 @@ def prepare_point_placements(
             shadow_location = np.array(
                 nearest_points[0], dtype=float, copy=True
             )
-            shadow_location.setflags(write=False)
         if offset > limit:
             raise ValueError(
                 f"{_row_place(coordinates, row)} is {offset / .0254:.6g} in off "
@@ -2174,6 +2190,13 @@ def prepare_point_placements(
                 f"{_row_place(coordinates, row)} supplied normal differs "
                 f"from the outward skin normal by {difference:.2f} deg."
             )
+        shadow_starts = {}
+        if prepare_shadow_origins:
+            level = shadow_location + _POINT_SHADOW_RISE_WAVELENGTHS * wavelength * normal
+            level.setflags(write=False)
+            if isinstance(surface, TriangleSurface):
+                shadow_location = _point_shadow_origin(surface, shadow_location, normal, wavelength)
+            shadow_starts = dict(shadow_location=shadow_location, edge_on_shadow_location=level)
         roll = unit_vector(to_axis_frame([
             row["roll_x"], row["roll_y"], row["roll_z"]
         ]), "roll reference")
@@ -2188,10 +2211,7 @@ def prepare_point_placements(
             "aperture_normal": normal,
             "roll_ref": roll,
             "placement_id": str(row["placement_id"]),
-            **(
-                {"shadow_location": shadow_location}
-                if prepare_shadow_origins else {}
-            ),
+            **shadow_starts,
         })
         records.append({
             "schema": POINT_PLACEMENT_SCHEMA,
@@ -3491,6 +3511,10 @@ def _prepared_line_response_physics_sha256(coefficients: 'Sequence[Any]') -> 'st
     return digest.hexdigest()
 
 
+def _part_words(dataset_id):
+    return str(dataset_id).replace("_", " ")
+
+
 def _validate_point_requested_support(
     placement: 'Mapping[str, Any]',
     radar_directions: 'np.ndarray',
@@ -3517,8 +3541,9 @@ def _validate_point_requested_support(
             frequencies, float(requested), rtol=0.0, atol=1.0e-6
         )):
             raise ValueError(
-                f"point dataset {dataset_id!r} has no exact {requested:g} GHz "
-                f"response (available {frequencies.tolist()})."
+                f"The response of {_part_words(dataset_id)} has no {requested:g} GHz, only "
+                f"{', '.join(f'{value:g}' for value in frequencies[:8])}{', ...' if len(frequencies) > 8 else ''} "
+                "GHz. Solve it at the body's frequencies."
             )
 
     normal = unit_vector(
@@ -3531,22 +3556,19 @@ def _validate_point_requested_support(
     local_y = np.cross(normal, local_x)
     rotation = np.column_stack((local_x, local_y, normal))
     local_directions = radar_directions @ rotation
-    queried_elevation = np.degrees(np.arcsin(np.clip(
-        local_directions[:, 2], -1.0, 1.0
-    )))
-    lit = (radar_directions @ normal > EDGE_ON if placement.get("one_sided", True)
-           else np.ones(len(radar_directions), dtype=bool))
+    lit, queried_elevation = response_elevations(
+        local_directions[:, 2], placement.get("one_sided", True))
     outside = lit & (
         (queried_elevation < elevations[0] - 1.0e-9)
         | (queried_elevation > elevations[-1] + 1.0e-9)
     )
     if np.any(outside):
-        queried = queried_elevation[outside]
+        low, high = (f"{value:.3g}" for value in (queried_elevation[outside].min(), queried_elevation[outside].max()))
         raise ValueError(
-            f"point dataset {dataset_id!r} elevation support is "
-            f"[{elevations[0]:g}, {elevations[-1]:g}] deg, but this placement "
-            f"needs {float(np.min(queried)):g}..{float(np.max(queried)):g} deg "
-            "over requested looks included by the point-sidedness setting."
+            f"The response of {_part_words(dataset_id)} holds elevations {elevations[0]:g} to {elevations[-1]:g} "
+            f"deg, but the radar also sees this part at {low if low == high else f'{low} to {high}'} "
+            "deg above its own horizon. Solve it at elevations "
+            f"{'0' if placement.get('one_sided', True) else '-90'} to 90 deg."
         )
     seen = queried_elevation[lit]
     return {

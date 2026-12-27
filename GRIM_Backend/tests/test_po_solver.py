@@ -1203,6 +1203,20 @@ class PoSolver(BuildFiles):
         page.apply_application_palette(APPLICATION_PALETTES["Dark"])
         self.assertEqual(list(page.materials.lines()), [""])
         self.assertIn("body", page.canvas.model.group_ids)
+        # The same for a click on the round body, with a coated part and a name of one's own.
+        write_stl(self.dir / "part.stl", box()[:2])
+        self.blocks("two.exo", ("hull", [0, 1, 2, 3]), ("ends", [4, 5]))
+        self.choose(page.mesh, self.dir / "two.exo")
+        page.set_area(str(self.dir / "part.stl"))
+        self.look()
+        page.output.edit.setText("mine")
+        page.output.edit.textEdited.emit("mine")
+        page.mesh.set_path(str(self.dir / "box.stl"))
+        page.mesh.editing_finished.emit()
+        while page._survey.blocks is None:
+            time.sleep(0.005)
+        page._with_ghost()
+        self.assertEqual(list(page.materials.lines()), ["", "rest"])
 
     def test_entries_and_names_fit_in_the_smallest_window(self):
         page, plot = self.page, self.page.plot

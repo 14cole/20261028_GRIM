@@ -451,6 +451,7 @@ class Occluder:
             bias: 'Optional[float]' = None,
             *,
             facing_normals: 'Optional[np.ndarray]' = None,
+            edge_on: 'Optional[tuple[np.ndarray, np.ndarray, float]]' = None,
             cancel_check: 'Optional[Callable[[], bool]]' = None,
             progress_callback: 'Optional[Callable[[int, int], None]]' = None,
             ) -> 'PackedVisibility':
@@ -461,6 +462,10 @@ class Occluder:
         remain False without being traced. This matches the point-scatterer's strict
         front-face gate and avoids tracing work whose field contribution is
         known to be zero.
+
+        ``edge_on`` holds a second start and the unit skin normal of each point, and an
+        angle in degrees. A look closer to the skin than that angle is traced from the
+        second start and level with the skin, whichever side of it the look is on.
         """
 
         raw_points = np.asarray(points, dtype=float)
@@ -513,9 +518,19 @@ class Occluder:
             looks = dirs[start:start + block]
             seen = (np.ones((len(pts), len(looks)), dtype=bool)
                     if normals is None else normals @ looks.T > 0.0)
+            if edge_on is not None:
+                level_starts, skin, angle = edge_on
+                rise = skin @ looks.T
+                level = np.abs(rise) <= np.sin(np.radians(angle))
+                seen |= level
             point, look = np.nonzero(seen)
-            seen[point, look] = self._rays_clear(
-                pts[point], looks[look], query_bias, cancel_check)
+            starts, rays = pts[point], looks[look]
+            if edge_on is not None:
+                at = np.flatnonzero(level[point, look])
+                starts[at] = level_starts[point[at]]
+                rays[at] -= rise[point[at], look[at], None] * skin[point[at]]
+                rays[at] /= np.linalg.norm(rays[at], axis=1)[:, None]
+            seen[point, look] = self._rays_clear(starts, rays, query_bias, cancel_check)
             packed[:, start // 8:(start + block) // 8] = np.packbits(
                 seen, axis=1, bitorder="little")
             if progress_callback is not None:
