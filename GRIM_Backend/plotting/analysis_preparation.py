@@ -30,17 +30,9 @@ class CutRequest:
             for key in ('azimuth', 'elevation', 'frequency'):
                 if key == self.axis:
                     continue
-                value = self.source.get_axis(key)[fixed[key + '_index']]
-                converted = float(convert_axis_values([value], key, axis_unit(self.source, key),
-                                                       axis_unit(self.dataset, key))[0])
-                values = numbered_axis(self.source, self.dataset, key, [value])
-                valid = np.flatnonzero(np.isfinite(values))
-                if not np.isfinite(converted) or not len(valid):
-                    raise ValueError(f'Reference comparison requires a finite {key} coordinate.')
-                nearest = int(valid[np.argmin(np.abs(values[valid] - converted))])
-                tolerance = np.finfo(float).eps * max(abs(converted), float(np.max(np.abs(values[valid]))), np.finfo(float).tiny) * 32
-                if abs(values[nearest] - converted) > tolerance:
-                    raise ValueError(f'{self.label} has no matching {key}={converted:.9g} {axis_unit(self.dataset, key)} cut.')
+                nearest, same, place = nearest_sample(self.source, self.dataset, key, fixed[key + '_index'])
+                if not same:
+                    raise ValueError(f'{self.label} has no matching {key}={place:.9g} {axis_unit(self.dataset, key)} cut.')
                 fixed[key + '_index'] = nearest
         cut = dataset_cut(self.dataset, self.axis, polarization=self.polarization,
                           label=self.label, sweep_indices=self.selected, **fixed)
@@ -49,6 +41,23 @@ class CutRequest:
         context = (f'Main selection: {len(cut.x)} of {len(self.dataset.get_axis(self.axis))} native {self.axis} samples, captured at Update.'
                    if self.selected is not None else 'Full native sweep; all sweep-axis samples.')
         return replace(cut, notes=[*cut.notes, context])
+
+
+def nearest_sample(source, dataset, axis, index):
+    """The sample of a dataset nearest to one of another, whether it is at the same place, and that place in its unit."""
+    value = source.get_axis(axis)[index]
+    place = float(convert_axis_values([value], axis, axis_unit(source, axis), axis_unit(dataset, axis))[0])
+    values = numbered_axis(source, dataset, axis, [value])
+    valid = np.flatnonzero(np.isfinite(values))
+    if not np.isfinite(place) or not len(valid):
+        raise ValueError(f'Reference comparison requires a finite {axis} coordinate.')
+    nearest = int(valid[np.argmin(np.abs(values[valid] - place))])
+    tolerance = np.finfo(float).eps * max(abs(place), float(np.max(np.abs(values[valid]))), np.finfo(float).tiny) * 32
+    same = bool(abs(values[nearest] - place) <= tolerance)
+    if not same and axis == 'azimuth':     # The nearest one can lie beyond the seam.
+        half = float(convert_axis_values([180.], axis, 'deg', axis_unit(dataset, axis))[0])
+        nearest = int(valid[np.argmin(np.abs((values[valid] - place + half) % (2. * half) - half))])
+    return nearest, same, place
 
 
 def capture_cut(panel, *, reference=False, polarization=None, dataset_index=None,

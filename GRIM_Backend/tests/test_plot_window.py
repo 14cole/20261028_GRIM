@@ -26,6 +26,7 @@ from PySide6.QtWidgets import QApplication, QDialog, QMessageBox, QWidget
 
 from GRIM_Backend.datasets.grid import RcsGrid
 from GRIM_Backend.isar.source_frame import GHOST_FRAME
+from GRIM_Backend.plotting.analysis_preparation import nearest_sample
 from GRIM_Backend.plotting.image_analysis import compare_records, records_from_figure
 from GRIM_Backend.plotting.low_plots import panel_title
 from GRIM_Backend.plotting.modes import isar_mode
@@ -1527,10 +1528,13 @@ class PanelLegends(WindowTestCase):
         window.chk_plot_legend.setChecked(False)
         self.assertIsNone(names())
         window.chk_plot_legend.setChecked(True)
+        # Another B adds a curve, too.
         show(3, 1)
-        self.assertEqual(names(), ["plate 1 minus plate 2", "plate 3 minus plate 1"])
+        self.assertEqual(names(), ["plate 1 minus plate 2", "plate 3 minus plate 2", "plate 3 minus plate 1"])
         window._remove_plot_dataset(window.plot_ax.lines[0]._grim_dataset_key)
-        self.assertIsNone(names())
+        self.assertEqual(names(), ["minus plate 2", "minus plate 1"])
+        self.update_view()
+        self.assertEqual(names(), ["minus plate 2", "minus plate 1"])
         # Nine looks have different colors, also after one is drawn again.
         window._clear_plot()
         self.select(2, 3)
@@ -1571,6 +1575,124 @@ class PanelLegends(WindowTestCase):
             self.assertIs(self.window.plot_figure.axes[1].get_legend(), legend)
             self.assertAlmostEqual(legend.get_window_extent().x0, start.x0 - moved, delta=1.0)
             self.assertAlmostEqual(legend.get_window_extent().y0, start.y0 + moved, delta=1.0)
+
+
+class PhaseAnalysisOptions(WindowTestCase):
+    """What is chosen in Parameters and in Options holds until something else is chosen."""
+
+    def setUp(self):
+        super().setUp()
+        self.set_auto_plot(False)
+        frequency = np.linspace(8.0, 12.0, 11)
+        for name, azimuths, elevations, scale, channels in (
+                ("turn", np.arange(0.0, 360.0, 10.0), [0.0, 5.0], 1.0, ["HH", "HV", "VH", "VV"]),
+                ("signed", np.arange(-180.0, 180.0, 10.0), [5.0, 0.0, 10.0], 1000.0, ["VV", "VH", "HH", "HV"]),
+                ("coarse", np.arange(5.0, 365.0, 20.0), [5.0], 1.0, ["HV", "VH"])):
+            field = np.ones((len(azimuths), len(elevations), 11, len(channels)), dtype=complex)
+            self.add(RcsGrid(azimuths, elevations, frequency * scale, channels, rcs=field,
+                             units={"azimuth": "deg", "elevation": "deg", "frequency": "GHz" if scale == 1.0 else "MHz"}), name)
+        self.window.table.setCurrentCell(0, 0)
+        self.select(0, 1, 2)
+        self.choose(azimuth=34, elevation=1, channel="VV")
+        self.window.list_freq.selectAll()
+        self.click("phase_analysis")
+        self.analysis = self.window.inline_analysis
+        self.view(self.analysis.phase_view, "Magnitude + phase")
+
+    def choose(self, azimuth=None, elevation=None, channel=None):
+        window = self.window
+        channels = [window.list_pol.item(row).text() for row in range(window.list_pol.count())]
+        for values, row in ((window.list_az, azimuth), (window.list_elev, elevation),
+                            (window.list_pol, None if channel is None else channels.index(channel))):
+            if row is not None:
+                values.clearSelection()
+                values.item(row).setSelected(True)
+        self.settle()
+
+    def view(self, views, name):
+        views.setCurrentIndex(views.findText(name))
+        self.settle()
+
+    def dataset(self, combo, name):
+        combo.setCurrentIndex(combo.findText(name))
+        self.settle()
+
+    def update(self):
+        self.analysis.refresh_button.click()
+        self.settle()
+
+    def title(self):
+        return self.window.plot_figure.axes[0].get_title()
+
+    def test_another_dataset_keeps_the_channel_and_the_place(self):
+        analysis = self.analysis
+        self.assertEqual(self.title(), "turn | VV | azimuth=340 deg, elevation=5 deg")
+        self.dataset(analysis.dataset_combo, "signed")
+        self.assertEqual(self.title(), "signed | VV | azimuth=-20 deg, elevation=5 deg")
+        self.assertNotIn("has no", analysis.summary.text())
+        # The line above the plot says what a dataset doesn't have, and the next dataset has it again.
+        self.dataset(analysis.dataset_combo, "coarse")
+        self.assertEqual(self.title(), "coarse | HV | azimuth=345 deg, elevation=5 deg")
+        self.assertIn("coarse has no azimuth=340 deg, VV: this is azimuth=345 deg, HV.", analysis.summary.text())
+        self.dataset(analysis.dataset_combo, "turn")
+        self.assertEqual(self.title(), "turn | VV | azimuth=340 deg, elevation=5 deg")
+        self.assertNotIn("has no", analysis.summary.text())
+        # The nearest azimuth can lie beyond the seam: 178 for -180, and not 188.
+        for unit, scale in (("deg", 1.0), ("rad", np.pi / 180.0)):
+            source, other = (RcsGrid(azimuths, [0.0], [10.0], ["HH"], rcs=np.ones((len(azimuths), 1, 1, 1), dtype=complex),
+                                     units={"azimuth": name, "elevation": "deg", "frequency": "GHz"})
+                             for azimuths, name in ((np.arange(-180.0, 180.0, 10.0), "deg"), (np.arange(8.0, 360.0, 10.0) * scale, unit)))
+            self.assertEqual(nearest_sample(source, other, "azimuth", 0)[:2], (17, False))
+        # The axis of the cut has no place that could be missing.
+        self.view(analysis.axis_combo, "Azimuth")
+        self.dataset(analysis.dataset_combo, "coarse")
+        self.assertIn("coarse has no VV: this is HV.", analysis.summary.text())
+        self.view(analysis.axis_combo, "Frequency")
+        # A place chosen in Options holds for the next dataset, and Update takes the one in Parameters.
+        self.dataset(analysis.dataset_combo, "signed")
+        self.view(analysis.fixed["azimuth"], "-90 deg")
+        self.view(analysis.fixed["polarization"], "VH")
+        self.dataset(analysis.dataset_combo, "turn")
+        self.assertEqual(self.title(), "turn | VH | azimuth=270 deg, elevation=5 deg")
+        self.update()
+        self.assertEqual(self.title(), "turn | VV | azimuth=340 deg, elevation=5 deg")
+
+    def test_update_keeps_the_datasets(self):
+        analysis, window = self.analysis, self.window
+
+        def both():
+            return analysis.dataset_combo.currentText(), analysis.reference_combo.currentText()
+        self.assertEqual(both(), ("turn", "signed"))
+        self.dataset(analysis.dataset_combo, "signed")
+        self.dataset(analysis.reference_combo, "turn")
+        self.choose(azimuth=3)
+        self.update()
+        self.assertEqual(both(), ("signed", "turn"))
+        self.assertEqual(self.title(), "signed | VV | azimuth=30 deg, elevation=5 deg")
+        self.click("phase_analysis")
+        self.assertEqual(both(), ("signed", "turn"))
+        # The channels of a phase difference stay, too.
+        self.click("polarization")
+        self.view(analysis.pol_view, "Channel phase difference")
+        self.assertEqual((analysis.pol_a.currentText(), analysis.pol_b.currentText()), ("HH", "VV"))
+        for combo, channel in ((analysis.pol_a, "VH"), (analysis.pol_b, "HV")):
+            self.view(combo, channel)
+        for change in (self.update, lambda: self.dataset(analysis.dataset_combo, "turn")):
+            change()
+            self.assertEqual((analysis.pol_a.currentText(), analysis.pol_b.currentText()), ("VH", "HV"))
+            self.assertEqual({line.get_label().split(" · ")[-1] for line in window.plot_figure.axes[0].lines}, {"VH", "HV"})
+        # Without the chosen dataset, A is the first one again.
+        self.dataset(analysis.dataset_combo, "signed")
+        self.select(0, 2)
+        self.update()
+        self.assertEqual(both(), ("turn", "coarse"))
+        self.select(0, 1, 2)
+        self.update()
+        self.assertEqual(both(), ("turn", "coarse"))
+        # Two datasets that were never chosen are the first ones.
+        self.dataset(analysis.reference_combo, "turn")
+        self.update()
+        self.assertEqual(both(), ("turn", "signed"))
 
 
 class PhaseAnalysisLegend(WindowTestCase):

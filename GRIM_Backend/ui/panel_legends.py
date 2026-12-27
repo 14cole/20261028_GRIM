@@ -23,6 +23,10 @@ def _sources(axes):
     return tuple(dict.fromkeys(_cut(curve)[0] for curve in axes.get_legend_handles_labels()[0]))
 
 
+def _subtracted(axes):
+    return tuple(dict.fromkeys(filter(None, (_cut(curve)[2] for curve in axes.get_legend_handles_labels()[0]))))
+
+
 class PanelLegendsLayout(ConstrainedLayoutEngine):
     """Keeps the legend of each panel beside it. One that the user dragged stays where it is.
 
@@ -41,7 +45,7 @@ class PanelLegendsLayout(ConstrainedLayoutEngine):
         if any(getattr(axes.get_legend(), "_grim_size", None) != size for axes in own):
             self._arrange(figure, 0.)     # The panels are as high as this whatever is beside them.
             tops = [axes.get_window_extent(renderer).y1 for axes in own]
-            strains, held = {}, any(len(_sources(axes)) > 1 for axes in own)
+            strains, held = {}, any(len(_sources(axes)) > 1 or len(_subtracted(axes)) > 1 for axes in own)
             for look in _HOLD_LOOKS if held else _LOOKS:
                 self._make(own, look)
                 boxes = [axes.get_legend().get_window_extent(renderer) for axes in own]
@@ -87,7 +91,7 @@ class PanelLegendsLayout(ConstrainedLayoutEngine):
             curves, sources = axes.get_legend_handles_labels()[0], _sources(axes)
             # The title of the plot names a single one, and where it was measured.
             shared, names = shared_and_own(sources, characters) if len(sources) > 1 else ([], None)
-            subtracted = tuple(dict.fromkeys(filter(None, (_cut(curve)[2] for curve in curves))))
+            subtracted = _subtracted(axes)
             also_shared, minus = shared_and_own(subtracted, characters) if len(subtracted) > 1 else ([], None)
             shared = [text for text in dict.fromkeys((*shared, *also_shared)) if "…" in text]
             texts = []
@@ -95,10 +99,11 @@ class PanelLegendsLayout(ConstrainedLayoutEngine):
                 source, label, other = _cut(curve)
                 if getattr(axes, "_grim_legend_from", 1) > 1:     # One curve for each cut. The axis says what it shows.
                     label = None
-                text = " · ".join(filter(None, (names and names[sources.index(source)], label))) or source
+                text = " · ".join(filter(None, (names and names[sources.index(source)], label)))
                 if minus:     # The title names a single one.
-                    text += f" minus {minus[subtracted.index(other)]}"
-                curve._grim_legend_text = "\n".join(textwrap.wrap(text, characters if names is None else LEGEND_LINE + 5))
+                    text = f"{text} minus {minus[subtracted.index(other)]}".strip()
+                curve._grim_legend_text = "\n".join(textwrap.wrap(
+                    text or source, characters if names is None and minus is None else LEGEND_LINE + 5))
                 texts.append(curve._grim_legend_text)
             options = axes._grim_legend_options = dict(fontsize=size, labelspacing=spacing, ncols=columns)
             if shared and not number:

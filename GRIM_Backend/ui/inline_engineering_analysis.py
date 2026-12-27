@@ -3,6 +3,7 @@ from __future__ import annotations
 
 from dataclasses import replace
 import csv
+from functools import partial
 import io
 import numpy as np
 from PySide6.QtCore import Qt, QSize
@@ -13,14 +14,14 @@ from PySide6.QtWidgets import (
 from matplotlib.widgets import SpanSelector
 
 from GRIM_Backend.plotting.engineering_tools import finite_runs, measure_trace, linear_power_summary
-from GRIM_Backend.plotting.modes.common import NativeSamples, decimate_line, singleton_line_markers
+from GRIM_Backend.plotting.modes.common import NativeSamples, axis_unit, decimate_line, singleton_line_markers
 from GRIM_Backend.ui.engineering_analysis import (
     _MEAN_NOTE, EngineeringAnalysisDialog, ResultTable, _number, _statistic_rows, _trace_sort_order,
     _with_run_breaks, _x_axis_label,
 )
 from GRIM_Backend.ui.iq_analysis import IQControls, render_iq, prepare_iq
 from GRIM_Backend.execution.plot_jobs import PlotJobRunner
-from GRIM_Backend.plotting.analysis_preparation import capture_cut, cached_cut
+from GRIM_Backend.plotting.analysis_preparation import capture_cut, cached_cut, nearest_sample
 from GRIM_Backend.plotting.analysis_results import phase_analysis, polarization_analysis
 from GRIM_Backend.plotting.requests import PlotCancelled
 from GRIM_Backend.ui.analysis_presenter import EngineeringAnalysisPresenter
@@ -62,6 +63,15 @@ class _RegionSelector(SpanSelector):
             if getattr(overlays, "drag", None) is not None:
                 return True
         return super().ignore(event)
+
+
+def _place_texts(dataset, axis, row=None):
+    values = dataset.get_axis(axis)
+    values = values if row is None else values[row:row + 1]
+    if axis == "polarization":
+        return [str(value) for value in values]
+    unit = axis_unit(dataset, axis)
+    return [f"{float(value):.12g} {unit}" for value in values]
 
 
 class _HeldFigure:
@@ -109,7 +119,6 @@ class InlineEngineeringAnalysis(EngineeringAnalysisPresenter, QWidget):
     """Small contextual controls; computations and result formats remain shared."""
     TAB_NAMES = EngineeringAnalysisDialog.TAB_NAMES
     _spin = staticmethod(EngineeringAnalysisDialog._spin)
-    _dataset_changed = EngineeringAnalysisDialog._dataset_changed
     _axis_changed = EngineeringAnalysisDialog._axis_changed
     _region = EngineeringAnalysisDialog._region
     _maximum_gap = EngineeringAnalysisDialog._maximum_gap
@@ -136,9 +145,14 @@ class InlineEngineeringAnalysis(EngineeringAnalysisPresenter, QWidget):
         self._prefer_native_source = False
         self._sweep_snapshot = {}
         self._snapshot_dataset = None
+        # What was chosen in Options: datasets A and B by their keys, and the channels A and B by their names.
+        self._chosen = {}
+        # The place of the cut on each axis: a dataset and its sample, from the parameter lists or from Options.
+        self._places, self._missing = {}, {}
         self._selected_sweep_preference = True
         self._panels = {}
         self._display_serial = 0
+        self._display_cut = self._display_reference = None
         self._iq_controller = None
         self._iq_hold = False
         self._image_measurement_active = False
@@ -243,6 +257,7 @@ class InlineEngineeringAnalysis(EngineeringAnalysisPresenter, QWidget):
             combo = QComboBox(); label = QLabel(name.capitalize())
             self.fixed[name], self.fixed_labels[name] = combo, label
             grid.addWidget(label, 2, column * 2); grid.addWidget(combo, 2, column * 2 + 1)
+            combo.currentIndexChanged.connect(partial(self._keep_choice, name))
             combo.currentIndexChanged.connect(self._update_current)
         self.use_region = QCheckBox("Use region")
         self.region_start, self.region_stop = self._spin(), self._spin()
@@ -313,6 +328,9 @@ class InlineEngineeringAnalysis(EngineeringAnalysisPresenter, QWidget):
         else:
             outer.addWidget(self.results, 1)
         self.results.hide(); self.tabs.show()
+        for name, combo in (("A", self.dataset_combo), ("B", self.reference_combo),
+                            ("channel A", self.pol_a), ("channel B", self.pol_b)):
+            combo.currentIndexChanged.connect(partial(self._keep_choice, name))
         self.dataset_combo.currentIndexChanged.connect(self._dataset_changed)
         self.reference_combo.currentIndexChanged.connect(self._update_current)
         self.axis_combo.currentIndexChanged.connect(self._axis_changed)
@@ -391,7 +409,6 @@ class InlineEngineeringAnalysis(EngineeringAnalysisPresenter, QWidget):
         self._analysis_runner.cancel()
         self._cut_cache = {}
         old_line = self.trace_combo.currentData()
-        old_reference = self.reference_combo.currentText()
         prefer_native = self.active_key == "measure" and self._prefer_native_source
         self._updating = True
         self._measurement = None; self._peak_position = -1
@@ -401,19 +418,34 @@ class InlineEngineeringAnalysis(EngineeringAnalysisPresenter, QWidget):
         if not self._datasets and getattr(self.owner, "active_dataset", None) is not None:
             self._datasets = [("Active dataset", self.owner.active_dataset)]
         self._snapshot_dataset = getattr(self.owner, "active_dataset", None)
-        self._sweep_snapshot = {}
-        for axis, name in (("azimuth", "list_az"), ("frequency", "list_freq"), ("elevation", "list_elev")):
+        self._sweep_snapshot, self._places = {}, {}
+        for axis, name in (("azimuth", "list_az"), ("frequency", "list_freq"), ("elevation", "list_elev"),
+                           ("polarization", "list_pol")):
             widget = getattr(self.owner, name, None)
             selected = getattr(self.owner, "_selected_indices", None)
             if widget is not None and callable(selected):
-                self._sweep_snapshot[axis] = tuple(sorted(selected(widget)))
+                rows = self._sweep_snapshot[axis] = tuple(sorted(selected(widget)))
+                if rows and self._snapshot_dataset is not None and rows[0] < len(self._snapshot_dataset.get_axis(axis)):
+                    self._places[axis] = self._snapshot_dataset, rows[0]
         for combo in (self.dataset_combo, self.reference_combo):
             combo.clear()
             for label, _dataset in self._datasets:
                 combo.addItem(str(label))
+
+        def kept(name, besides=None):
+            """A dataset that was chosen in Options stays while it is selected in the table."""
+            return next((index for index in range(len(self._datasets) if name in self._chosen else 0)
+                         if index != besides and self._dataset_key(index) == self._chosen[name]), None)
+        first = kept("A")
+        if first is None:
+            first = 0
+            self._chosen.pop("A", None)
         if len(self._datasets) > 1:
-            found = self.reference_combo.findText(old_reference)
-            self.reference_combo.setCurrentIndex(found if found > 0 else 1)
+            second = kept("B", besides=first)
+            if second is None:
+                second = int(first == 0)
+            self.dataset_combo.setCurrentIndex(first); self.reference_combo.setCurrentIndex(second)
+            self._chosen["B"] = self._dataset_key(second)
         current_mode = getattr(self.owner, "last_plot_mode", None)
         axis = {"frequency": "frequency", "elevation_sweep": "elevation", "azimuth_rect": "azimuth",
                 "azimuth_polar": "azimuth", "compare": "azimuth"}.get(current_mode)
@@ -435,6 +467,71 @@ class InlineEngineeringAnalysis(EngineeringAnalysisPresenter, QWidget):
         self._dataset_changed()
 
     refresh_sources = refresh_from_selection
+
+    def _dataset_key(self, index):
+        return getattr(self.owner, "_dataset_plot_key", id)(self._datasets[index][1]) if 0 <= index < len(self._datasets) else None
+
+    def _keep_choice(self, name, *_args):
+        """What the user chooses in Options holds for the next plots, too."""
+        if self._updating:
+            return
+        index = self.dataset_combo.currentIndex()
+        if name in self.fixed:
+            if 0 <= index < len(self._datasets):
+                self._places[name] = self._datasets[index][1], int(self.fixed[name].currentData() or 0)
+            self._missing.pop(name, None)
+        else:
+            self._chosen[name] = (self.pol_a.currentText() if name == "channel A" else self.pol_b.currentText() if name == "channel B"
+                                  else self._dataset_key(index if name == "A" else self.reference_combo.currentIndex()))
+
+    def _dataset_changed(self, *_args):
+        """Dataset A at the place that was chosen, whichever dataset it was chosen on."""
+        if self._updating:
+            return
+        self._updating = True
+        index = self.dataset_combo.currentIndex()
+        dataset = self._datasets[index][1] if 0 <= index < len(self._datasets) else None
+        self._missing = {}
+        for name, combo in self.fixed.items():
+            combo.clear()
+            if dataset is None:
+                continue
+            for row, text in enumerate(_place_texts(dataset, name)):
+                combo.addItem(text, row)
+            source, chosen = self._places.get(name, (dataset, 0))
+            if source is dataset:
+                combo.setCurrentIndex(chosen)
+                continue
+            wanted = _place_texts(source, name, chosen)[0]
+            if name == "polarization":
+                row = combo.findText(wanted, Qt.MatchFixedString)
+                same = row >= 0
+            else:
+                try:
+                    row, same, _ = nearest_sample(source, dataset, name, chosen)
+                except ValueError:
+                    row, same = 0, False
+            combo.setCurrentIndex(max(row, 0))
+            if not same:
+                sign = "" if name == "polarization" else f"{name}="
+                self._missing[name] = sign + wanted, sign + combo.currentText()
+        for name, combo, usual in (("channel A", self.pol_a, "HH"), ("channel B", self.pol_b, "VV")):
+            combo.clear()
+            if dataset is not None:
+                combo.addItems([str(value) for value in dataset.polarizations])
+                found = [combo.findText(channel) for channel in (self._chosen.get(name, usual), usual)]
+                combo.setCurrentIndex(next((row for row in found if row >= 0), min(combo.count() - 1, int(name == "channel B"))))
+        self._updating = False
+        self._axis_changed()
+
+    def _missing_note(self, summary):
+        """The line above the plot, which says first what dataset A does not have and what is shown instead."""
+        missing = [texts for name, texts in self._missing.items() if name != self.axis_combo.currentData()
+                   and (name != "polarization" or self.active_key != "polarization")]
+        if not missing:
+            return summary
+        wanted, shown = (", ".join(texts) for texts in zip(*missing))
+        return f"{self.dataset_combo.currentText()} has no {wanted}: this is {shown}. {summary}"
 
     def render_plot_mode(self, key):
         """Replot an existing diagnostic even after its controls were closed."""
@@ -749,14 +846,14 @@ class InlineEngineeringAnalysis(EngineeringAnalysisPresenter, QWidget):
                 if callable(sync): sync(self.owner.plot_ax)
             restore_markers = getattr(self.owner, "_restore_plot_markers", None)
             if callable(restore_markers): restore_markers()
-            self.summary.setText(self._iq_controller.summary if iq else {
+            self.summary.setText(self._missing_note(self._iq_controller.summary if iq else {
                 ("phase", "phase"): "Return strength above; wrapped and locally unwrapped phase below.",
                 ("phase", "residual"): "Phase A − B at matching physical coordinates. Use a common phase reference.",
                 ("phase", "slope"): "Frequency phase slope above; fit residual below. Apparent delay and sign assumptions are in Results.",
                 ("polarization", "ratios"): "Channel strengths above; co- and cross-channel power ratios below.",
                 ("polarization", "reciprocity"): "HV / VH strengths above and power ratio below. Reciprocity depends on the measurement conventions.",
                 ("polarization", "phase"): "Channel strengths above; selected channel phase difference below.",
-            }[(key, view)])
+            }[(key, view)]))
             self.summary.setToolTip(self._panels[key][3].text())
             status = getattr(self.owner, "status", None)
             if status is not None:
@@ -786,17 +883,17 @@ class InlineEngineeringAnalysis(EngineeringAnalysisPresenter, QWidget):
 
     def _cut_of_curve(self):
         """The label of the cut that is being drawn, for its legend. A polarization view names the channels itself."""
-        cut = getattr(self, "_display_cut", None)
+        cut = self._display_cut
         name, *rest = ("" if cut is None else cut.label).rsplit(" | ", 2)
         if self.active_key == "polarization":
             rest[:1] = [""] if len(rest) == 2 else []     # The look keeps its place in the label.
         return " | ".join((name, *rest))
 
     def _cut_key(self):
-        """Which cut is drawn: its dataset, its axis, and its place on the other axes."""
-        index, key = self.dataset_combo.currentIndex(), getattr(self.owner, "_dataset_plot_key", id)
-        return (key(self._datasets[index][1]) if 0 <= index < len(self._datasets) else None,
-                self.axis_combo.currentData(), tuple(combo.currentData() for combo in self.fixed.values()))
+        """Which cut is drawn: its dataset and the one subtracted from it, its axis, and its place on the other axes."""
+        subtracted = None if self._display_reference is None else self._dataset_key(self.reference_combo.currentIndex())
+        return (self._dataset_key(self.dataset_combo.currentIndex()), subtracted, self.axis_combo.currentData(),
+                tuple(combo.currentData() for combo in self.fixed.values()))
 
     def _display_line(self, axes, x, y, *, label=None, split_gaps=True, runs=None, **kwargs):
         x, y = np.asarray(x), np.asarray(y)
@@ -811,13 +908,12 @@ class InlineEngineeringAnalysis(EngineeringAnalysisPresenter, QWidget):
         displayed_label = f"{name} · {label}" if label else str(name)
         self._display_serial += 1
         trace_key = ("engineering", self.active_key, self.phase_view.currentData(), self.pol_view.currentData(),
-                     self.axis_combo.currentData(), tuple(combo.currentData() for combo in self.fixed.values()),
-                     label, self._display_serial)
+                     self._cut_key(), label, self._display_serial)
         bounded = getattr(self.owner, "_plot_bounded_line", None)
         if callable(bounded):
             lines = bounded(axes, x, y, label=displayed_label, dataset=dataset, trace_key=trace_key,
                             native_values=(native_x, native_y), **kwargs)
-            reference = getattr(self, "_display_reference", None)
+            reference = self._display_reference
             subtracted = None if reference is None else reference.label.rsplit(" | ", 2)[0]
             for line in lines or ():
                 line._grim_cut, line._grim_cut_key = (self._cut_of_curve(), label, subtracted), self._cut_key()
@@ -967,7 +1063,8 @@ class InlineEngineeringAnalysis(EngineeringAnalysisPresenter, QWidget):
         else:
             summary += f" · Mean {_number(result.get('mean'))}"
         if width: summary += f" · Width {width['width']:.6g}"
-        self.summary.setText(summary); self.summary.setToolTip(note_text)
+        self.summary.setText(self._missing_note(summary) if source is None else summary)
+        self.summary.setToolTip(note_text)
         self.canvas.draw_idle()
 
     def _select_region(self, left, right):
