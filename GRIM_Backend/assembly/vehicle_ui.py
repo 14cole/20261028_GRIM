@@ -97,6 +97,8 @@ def _short_list(names, limit=3):
 
 
 class VehicleAssemblyUiMixin:
+    _last_mirror_axis = "x"         # chosen for a part in this window
+
     # ---- building ----------------------------------------------------------
 
     def _build_vehicle_header(self, outer):
@@ -289,8 +291,9 @@ class VehicleAssemblyUiMixin:
         )
         from GRIM_Backend.ui.no_wheel import NoWheelComboBox
 
-        from .part_dialogs import COPIES_HINT, CSV_FILTER, FLIP_HINT, FLIP_TEXT, MIRROR_TEXT
+        from .part_dialogs import COPIES_HINT, CSV_FILTER, FLIP_HINT, FLIP_TEXT
         from .line_table import LineTable
+        from .mirror_choice import MirrorChoice
 
         page = layout.parentWidget()
         host = QWidget(page)
@@ -325,12 +328,8 @@ class VehicleAssemblyUiMixin:
         fix.clicked.connect(lambda: self._fix_placements(kind))
         form.addRow(notice)                 # alone, as only then its row is as high as its text
         form.addRow("", fix)
-        mirror = QCheckBox(MIRROR_TEXT, host)
-        each = "copy" if kind == "point" else "line"
-        mirror.setToolTip(
-            f"Adds the mirror image of each {each}, x → −x. A {each} on the center line, or one "
-            "whose other side is in the CSV too, still counts once.")
-        mirror.toggled.connect(lambda on: self._change_part_settings(kind, mirror=on))
+        mirror = MirrorChoice("copy" if kind == "point" else "line", host)
+        mirror.changed.connect(lambda axis: self._change_part_settings(kind, mirror=axis))
         boxes = QVBoxLayout()
         boxes.addWidget(mirror)
         form.addRow("", boxes)
@@ -630,12 +629,13 @@ class VehicleAssemblyUiMixin:
             counted += f", {images} of them {'a mirror image' if images == 1 else 'mirror images'}"
         elif settings.get("mirror", False) and members:
             counted += ", the same on both sides already"
-        for box, key in ((controls["mirror"], "mirror"), (controls["flip"], "flip_drawing")):
-            if box is not None:
-                box.blockSignals(True)
-                box.setChecked(settings.get(key, False))
-                box.blockSignals(False)
-                box.setEnabled(unlocked)
+        controls["mirror"].show_axis(settings.get("mirror", False), self._mirror_axis_to_propose())
+        controls["mirror"].setEnabled(unlocked)
+        if controls["flip"] is not None:
+            controls["flip"].blockSignals(True)
+            controls["flip"].setChecked(settings.get("flip_drawing", False))
+            controls["flip"].blockSignals(False)
+            controls["flip"].setEnabled(unlocked)
         offsets = self.surface_offsets().get((kind, name))
         if kind == "line":
             self._list_lines(controls["lines"], name, settings, offsets)
@@ -802,11 +802,18 @@ class VehicleAssemblyUiMixin:
         selected, name = self._selected_part
         if selected != kind or not name:
             return
+        self._last_mirror_axis = changes.get("mirror") or self._last_mirror_axis
         mapping = self._mapping_editor(kind)
         mapping.set_response_settings(name, {**mapping.response_settings().get(name, {}), **changes})
         if changes.keys() & {"mirror", "flip_drawing"}:
             self._mark_preview_stale()
             self._schedule_geometry_preview()
+
+    def _mirror_axis_to_propose(self):
+        """That of the parts that are mirrored already, as all are on one body, or the last one chosen."""
+
+        used = [axis for kind in ("point", "line") for axis in self.model.mirror_axes(kind).values()]
+        return used[-1] if used else self._last_mirror_axis
 
     def _edit_part_response_model(self, kind):
         if self._selected_part[0] == kind and self._selected_part[1]:
@@ -1331,7 +1338,8 @@ class VehicleAssemblyUiMixin:
             self._pull_values()
             pair = sort_pair(files) if len(files) == 2 else (*files, "", "")[:2]
             dialog = dialog_type(self._picker_type, lambda entries: self._add_when_drawn(add, entries), look,
-                                 units=self.model.values.coordinate_units, csv=csv, files=pair, parent=self)
+                                 units=self.model.values.coordinate_units, csv=csv, files=pair,
+                                 mirror_axis=self._mirror_axis_to_propose(), parent=self)
             for picker in dialog.pickers.values():
                 picker.set_loaded_dataset_catalog(self._loaded_dataset_catalog)
             dialog.exec()

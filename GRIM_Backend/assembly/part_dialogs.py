@@ -14,6 +14,7 @@ from .gap_page import GRIM_FILTER
 from .gaps import response_traits
 from .line_points import COLUMNS as LINE_COLUMNS
 from .line_table import LineTable
+from .mirror_choice import MirrorChoice
 from .pieces import piece_name
 from .placed_points import COLUMNS as COPY_COLUMNS
 from .vehicle_ui import DIFFERENCES
@@ -21,7 +22,6 @@ from .vehicle_ui import DIFFERENCES
 CSV_FILTER = "Points (*.csv);;All files (*)"
 FLIP_TEXT = "Flip the 2-D drawing"
 FLIP_HINT = "Check it when the drawing has left and right the other way around."
-MIRROR_TEXT = "Mirror to the other side (left ↔ right)"
 IN_PLACE_TEXT = "Empty: stays where it was solved"
 NO_POINTS_TEXT = "Choose the CSV with the points"
 SAVED_POINTS_TEXT = "A CSV replaces the saved points"
@@ -50,9 +50,9 @@ class _PartDialog(QDialog):
     """
 
     title = without_csv = ""
-    dimensions = "2-D"
+    dimensions, each = "2-D", "line"
 
-    def __init__(self, picker_type, submit, look, *, units, csv="", files=("", ""), parent=None):
+    def __init__(self, picker_type, submit, look, *, units, csv="", files=("", ""), mirror_axis="x", parent=None):
         super().__init__(parent)
         self._submit, self._look, self._units = submit, look, units
         self.setWindowTitle(self.title)
@@ -68,7 +68,8 @@ class _PartDialog(QDialog):
                 caption=f"Choose the {self.dimensions} response {which}", file_filter=GRIM_FILTER,
                 allow_loaded_dataset=True, parent=self)
         self.name_edit = QLineEdit(self)
-        self.mirror = QCheckBox(MIRROR_TEXT, self)
+        self.mirror = MirrorChoice(self.each, self)
+        self.mirror.show_axis(False, mirror_axis)
         self.onto_surface = QCheckBox("Move the points onto the surface", self)
         self._add_rows(form)
         self.check = QLabel(self)           # what was found out about the CSV
@@ -155,7 +156,7 @@ class _PartDialog(QDialog):
     def entries(self) -> dict:
         shown = {key: picker.path() if self.form.isRowVisible(picker) else "" for key, picker in self.pickers.items()}
         return {"points_csv": self.csv.path(), "name": self.name_edit.text().strip(), **shown,
-                "mirror": self.mirror.isChecked(), "onto_surface": self.onto_surface.isChecked()}
+                "mirror": self.mirror.axis(), "onto_surface": self.onto_surface.isChecked()}
 
     def accept(self):
         self.setCursor(Qt.WaitCursor)
@@ -218,7 +219,7 @@ class SolidDialog(_PartDialog):
     """A 3-D part: a response that stays where it was solved, or a copy of it at each point of a CSV."""
 
     title = "Add a 3-D part"
-    dimensions = "3-D"
+    dimensions, each = "3-D", "copy"
 
     def _add_rows(self, form):
         self.pickers["response"].setToolTip(

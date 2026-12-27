@@ -574,7 +574,10 @@ class VehicleBuilderMixin:
         return self.add_copies(response, path, name, mirror=entries["mirror"], onto_surface=entries["onto_surface"])
 
     def add_copies(self, response, path, name="", *, mirror=False, onto_surface=False):
-        """Add a 3-D part with a copy at each point of a CSV; return its dataset_id."""
+        """Add a 3-D part with a copy at each point of a CSV; return its dataset_id.
+
+        ``mirror`` is the axis across which each copy gets its mirror image, or False.
+        """
 
         self._ensure_vehicle_editable()
         self._pull_values()
@@ -589,7 +592,7 @@ class VehicleBuilderMixin:
             "rows": rows})
         self._remember_source("point", dataset_id, path, onto_surface)
         if mirror:
-            self._change_part_settings("point", mirror=True)
+            self._change_part_settings("point", mirror=mirror)
         count = len(found.laid.points)
         self._announce(f"Added {part_label(dataset_id)} at {count} point{'' if count == 1 else 's'} of "
                        f"{Path(path).name}." + ("" if found.well else " " + found.text))
@@ -653,7 +656,7 @@ class VehicleBuilderMixin:
             "kind": "line", "name": name, "response": made, "units": units,
             "rows": self._rows_of("line", found, name)})
         self._remember_source("line", dataset_id, path, entries["onto_surface"])
-        chosen = {key: True for key in ("mirror", "flip_drawing") if entries[key]}
+        chosen = {key: entries[key] for key in ("mirror", "flip_drawing") if entries[key]}
         if chosen:
             self._change_part_settings("line", **chosen)
         self._announce(f"Added {part_label(dataset_id)} from {Path(path).name}." + (

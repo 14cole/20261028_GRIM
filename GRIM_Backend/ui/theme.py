@@ -148,6 +148,19 @@ def _build_base_qss(palette: Mapping[str, object]) -> str:
         background: {palette['checked_bg']};
         border-color: {palette['checked_border']};
     }}
+    #mirrorChoice QRadioButton:disabled {{ color: {palette['muted']}; }}
+    #mirrorChoice QRadioButton::indicator {{
+        width: 14px; height: 14px; border: 1px solid {palette['muted']}; border-radius: 8px;
+        background: {palette['panel_bg']};
+    }}
+    #mirrorChoice QRadioButton::indicator:checked {{
+        background: qradialgradient(cx:0.5, cy:0.5, radius:0.5, fx:0.5, fy:0.5,
+            stop:0 {palette['text']}, stop:0.5 {palette['text']}, stop:0.6 {palette['panel_bg']});
+    }}
+    #mirrorChoice QRadioButton::indicator:checked:disabled {{
+        background: qradialgradient(cx:0.5, cy:0.5, radius:0.5, fx:0.5, fy:0.5,
+            stop:0 {palette['muted']}, stop:0.5 {palette['muted']}, stop:0.6 {palette['panel_bg']});
+    }}
     QToolButton:hover, QPushButton:hover {{ border-color: {palette['hover']}; }}
     QToolButton:focus, QPushButton:focus, QLineEdit:focus, QComboBox:focus,
     QDoubleSpinBox:focus, QSpinBox:focus {{

@@ -1157,7 +1157,10 @@ class PanelGuidance(BuildFiles):
             entries = answers.pop(0) if answers else None
             for name, entry in (entries or {}).items():
                 field = dialog.pickers.get(name) or getattr(dialog, name)
-                if name in ("mirror", "flip", "onto_surface"):
+                if name == "mirror":
+                    field.box.setChecked(True)
+                    field.axes[entry].click()
+                elif name in ("flip", "onto_surface"):
                     field.setChecked(entry)
                 elif name == "name_edit":
                     field.setText(entry)
@@ -1411,7 +1414,7 @@ class PanelGuidance(BuildFiles):
         np.testing.assert_allclose(built, amplitude(load(plan.output_path)), atol=1e-6)
         # The other side and Use are those of the whole door.
         controls = panel.vehicle_feature_controls["line"]
-        controls["mirror"].setChecked(True)
+        controls["mirror"].box.setChecked(True)
         self.wait()
         self.assertEqual(self.parts()["line", "Door"][0], "2 lines")
         self.set_checked("Door", Qt.Unchecked)
@@ -1505,13 +1508,13 @@ class PanelGuidance(BuildFiles):
         moved = [[0.02 if point[0] < 0.0 else point[0], *point[1:]] for point in self.DOOR]
         self.points_csv("moved.csv", ("door", moved), ("seam", [[0.2, -0.2, 0], [0.2, 0.25, 0]]))
         self.pick(controls["csv"], self.dir / "moved.csv")
-        controls["mirror"].click()
+        controls["mirror"].box.click()
         self.wait()
         self.assertEqual(rows(controls["lines"]), [["door", "0.02, -0.2, 0.1", *flipped[0][2:]], flipped[1]])
         path = write_feature_assembly_recipe(
             panel.model.values, self.dir / "door.assembly.json", name="study", variant="a")
         settings = read_feature_assembly_recipe(path).values.line_response_settings["Door"]
-        self.assertTrue(settings["flip_drawing"] and settings["mirror"])
+        self.assertEqual((settings["flip_drawing"], settings["mirror"]), (True, "x"))
         # The left door is the mirror image of the right one, marks included.
         across = lambda way: other[way] if way in ("left", "right") else way
         ends, marks = self.marked()
@@ -2058,7 +2061,7 @@ class PanelGuidance(BuildFiles):
         self.body_and_mesh()
         self.units(panel.coordinate_units)
         self.points_csv("side.csv", [[0.22, -0.2, 0.0], [0.22, 0.2, 0.0]])
-        with self.part_dialogs(dict(mirror=True)) as said:
+        with self.part_dialogs(dict(mirror="x")) as said:
             self.drop("side.csv", "seam.grim")
         self.assertEqual(len(said), 1)
         self.assertRegex(self.parts()["line", "side"][3], r"^line .* of side is 0\.04 m above the surface at -0\.22, ")
@@ -2446,7 +2449,7 @@ class PanelGuidance(BuildFiles):
         self.units(panel.coordinate_units)
         write_latch(self.dir / "latch.grim")
         self.latches()
-        panel.add_copies(str(self.dir / "latch.grim"), str(self.dir / "latches.csv"), mirror=True)
+        panel.add_copies(str(self.dir / "latch.grim"), str(self.dir / "latches.csv"), mirror="x")
         self.wait()
         found = lambda: [mark._all[1] for mark in self.canvas._mark_artists if isinstance(mark, workspace._LineDirections)]
         arrows, = found()
@@ -3406,6 +3409,58 @@ class PanelGuidance(BuildFiles):
         self.assertIn("Saved body_vehicle.grim", self.next_step)
         self.assertTrue(panel.add_part_button.isEnabled())
 
+    def test_the_axis_that_a_part_is_mirrored_across(self):
+        """Which side is left depends on how the body is turned, so the axis is chosen."""
+        panel = self.panel
+        self.body_and_mesh()
+        self.units(panel.coordinate_units)
+        write_latch(self.dir / "latch.grim")
+        self.latches("latches.csv", ["0.05,0.2,0.1"], "x,y,z")
+        self.points_csv("side.csv", [[0.2, 0.1, 0.0], [0.2, 0.3, 0.0]])
+        drawn = lambda: sorted(tuple(place) for place in self.workspace.scene_model.group(
+            "feature-assembly/points/Latch").geometry.round(6).tolist())
+        saved = lambda: panel.model.values.point_response_settings["Latch"]["mirror"]
+        panel.add_copies(str(self.dir / "latch.grim"), str(self.dir / "latches.csv"))
+        self.wait()
+        choice = panel.vehicle_feature_controls["point"]["mirror"]
+        enabled = lambda: {button.isEnabled() for button in choice.axes.values()}
+        self.assertEqual((choice.axis(), enabled(), drawn()), (False, {False}, [(0.05, 0.2, 0.1)]))
+        choice.box.click()
+        self.assertEqual((saved(), enabled()), ("x", {True}))
+        for axis, image in (("y", (0.05, -0.2, 0.1)), ("z", (0.05, 0.2, -0.1)), ("x", (-0.05, 0.2, 0.1)),
+                            ("y", (0.05, -0.2, 0.1))):
+            choice.axes[axis].click()
+            self.wait()
+            self.assertEqual((saved(), drawn()), (axis, sorted([(0.05, 0.2, 0.1), image])))
+        self.assertEqual(self.next_step, "Ready to build.")
+        # Without a mirror image, a click on the box takes the same axis again.
+        choice.box.click()
+        self.wait()
+        self.assertEqual((saved(), len(drawn()), enabled()), (False, 1, {False}))
+        choice.box.click()
+        self.assertEqual(saved(), "y")
+        self.wait()
+        # The next part of the same body starts with it too, in its window and on its page.
+        with mock.patch.object(LineDialog, "exec", lambda dialog: started.append(
+                [axis for axis, button in dialog.mirror.axes.items() if button.isChecked()])):
+            started = []
+            self.drop("side.csv", "seam.grim")
+        self.assertEqual(started, [["y"]])
+        with self.part_dialogs(dict(mirror="z")):
+            self.drop("side.csv", "seam.grim")
+        self.assertEqual(panel.model.values.line_response_settings["side"]["mirror"], "z")
+        # A saved vehicle keeps both, and an older one has true for x.
+        path = write_feature_assembly_recipe(
+            panel.model.values, self.dir / "axes.assembly.json", name="study", variant="a")
+        self.assertEqual(read_feature_assembly_recipe(path).values.line_response_settings["side"]["mirror"], "z")
+        text = path.read_text()
+        self.assertEqual(text.count('"mirror": "y"'), 1)
+        path.write_text(text.replace('"mirror": "y"', '"mirror": true'))
+        self.assertEqual(read_feature_assembly_recipe(path).values.point_response_settings["Latch"]["mirror"], "x")
+        path.write_text(text.replace('"mirror": "y"', '"mirror": "w"'))
+        self.assertRaisesRegex(ValueError, "Point response Latch: mirror must be x, y or z, or false",
+                               read_feature_assembly_recipe, path)
+
     def test_points_and_lines_also_on_the_other_side(self):
         panel = self.panel
         self.body_and_mesh()
@@ -3423,7 +3478,7 @@ class PanelGuidance(BuildFiles):
         # One check mark: three points become five, because the one in the middle is its own mirror image.
         panel.show_part("point", "bolt")
         controls = panel.vehicle_feature_controls["point"]
-        controls["mirror"].click()
+        controls["mirror"].box.click()
         self.wait()
         self.assertEqual(self.parts()["point", "bolt"], ("5 points", "bolt.grim", 2, ""))
         self.assertIn("5 points, 2 of them mirror images", controls["placement"].text())
@@ -3433,7 +3488,7 @@ class PanelGuidance(BuildFiles):
         # The other setting of the part keeps it, and the other way around.
         controls["model"].setCurrentIndex(1)
         controls["model"].activated.emit(1)
-        self.assertEqual(panel.model.values.point_response_settings["bolt"], {"one_sided": False, "mirror": True})
+        self.assertEqual(panel.model.values.point_response_settings["bolt"], {"one_sided": False, "mirror": "x"})
         controls["model"].setCurrentIndex(0)
         controls["model"].activated.emit(0)
         # Leaving one point out leaves out both of its sides.
@@ -3444,14 +3499,14 @@ class PanelGuidance(BuildFiles):
 
         panel.show_part("line", "seam")
         controls = panel.vehicle_feature_controls["line"]
-        self.assertFalse(controls["mirror"].isChecked())  # each part has its own
-        controls["mirror"].click()
+        self.assertFalse(controls["mirror"].axis())     # each part has its own
+        controls["mirror"].box.click()
         self.wait()
         self.assertEqual(self.parts()["line", "seam"][0], "4 lines")
         self.assertEqual(len(drawn("lines", "seam")), 4)
         with mock.patch.object(panel_module._ResponseModelDialog, "exec", lambda dialog: QDialog.Accepted):
             panel._edit_part_response_model("line")
-        self.assertTrue(panel.model.values.line_response_settings["seam"]["mirror"])
+        self.assertEqual(panel.model.values.line_response_settings["seam"]["mirror"], "x")
         self.wait()
         # A click on a mirror image selects its part.
         self.workspace.feature_instance_picked.connect(panel.select_feature_instance)

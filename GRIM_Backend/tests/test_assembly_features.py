@@ -1,5 +1,6 @@
 """Assembly placement checks: cross-pol sign, how the body lies on the mesh, and line shadows."""
 import csv
+import itertools
 import json
 from pathlib import Path
 import shutil
@@ -1204,8 +1205,8 @@ class PlacedParts(BuildFiles):
 class MirrorImages(BuildFiles):
     """Points and lines that are placed on one side only and count on both."""
 
-    MIRROR = {"point_response_settings": {"cavity": {"mirror": True}},
-              "line_response_settings": {"seam": {"mirror": True}}}
+    MIRROR = {"point_response_settings": {"cavity": {"mirror": "x"}},
+              "line_response_settings": {"seam": {"mirror": "x"}}}
 
     def setUp(self):
         super().setUp()
@@ -1269,18 +1270,64 @@ class MirrorImages(BuildFiles):
         np.testing.assert_allclose(both, self.mirrored(both), atol=1e-6 * peak.max())
         self.assertGreater(np.abs(one - self.mirrored(one)).max(), 0.1 * peak.max())
 
+    def test_each_axis_mirrors_the_field(self):
+        """On a body whose skin leans along all three axes, so that every sign counts."""
+        size = np.array([0.4, 0.5, 0.3])
+        corner = np.diag(size)
+        faces = [corner * signs for signs in itertools.product((1, -1), repeat=3)]
+        write_stl(self.dir / "box.stl", np.array(
+            [face if np.dot(np.cross(face[1] - face[0], face[2] - face[0]), face.sum(axis=0)) > 0 else face[::-1]
+             for face in faces]))
+        outward = (1.0 / size) / np.linalg.norm(1.0 / size)
+        skin = lambda x, y: [x, y, size[2] * (1.0 - x / size[0] - y / size[1])]
+        write_points(self.dir / "points.csv", [["p", "cavity", *skin(0.1, 0.15), *outward, 0.3, 1.0, 0.0]])
+        path = [skin(0.05, 0.2), skin(0.2, 0.1), skin(0.1, 0.3)]
+        write_lines(self.dir / "lines.csv", [
+            ["gap", "seam", index, *start, *end, *outward, *outward]
+            for index, (start, end) in enumerate(zip(path, path[1:]), 1)])
+        elevations = (-40.0, -15.0, 15.0, 40.0)
+        self.base = self.body("leaning.grim", self.azimuths, elevations)
+        turn = np.arange(len(self.azimuths))        # azimuth 0 is +y here
+        looks = {"x": (-turn, slice(None)), "y": (len(turn) // 2 - turn, slice(None)),
+                 "z": (turn, slice(None, None, -1))}
+        settings = lambda axis: {"point_response_settings": {"cavity": {"mirror": axis}},
+                                 "line_response_settings": {"seam": {"mirror": axis}}}
+        images = []
+        for kind, chosen in (("point", dict(enabled_line_ids=())), ("line", dict(enabled_point_placement_ids=()))):
+            one, _plan = self.build("one.grim", **chosen)
+            for axis, (azimuths, tilts) in looks.items():
+                with self.subTest(kind=kind, axis=axis):
+                    both, plan = self.build("both.grim", **settings(axis), **chosen)
+                    wanted = one[azimuths][:, tilts] * [1.0, 1.0, -1.0]
+                    peak = np.abs(wanted).max(axis=(0, 1, 2))
+                    self.assertTrue(np.all(peak > 1e-4), peak)
+                    np.testing.assert_allclose(both - one, wanted, atol=1e-6 * peak.max())
+                    images.append(wanted)
+        # Each axis gives another one.
+        for first, second in itertools.combinations(images[:3], 2):
+            self.assertGreater(np.abs(first - second).max(), 0.1 * np.abs(first).max())
+        # Points and lines can have axes of their own, and older vehicles say true for x.
+        self.assertEqual(plan.feature_provenance["line_response_settings"]["seam"]["mirror"], "z")
+        shown = workflow.prepare_feature_input_preview(
+            point_locations_csv=self.dir / "points.csv", line_locations_csv=self.dir / "lines.csv",
+            coordinate_units="meters", mirrored_point_datasets={"cavity": "y"}, mirrored_line_datasets={"seam": "z"})
+        np.testing.assert_allclose(shown.point_locations_cad_m["cavity"], np.array(skin(0.1, 0.15)) * [[1, 1, 1], [1, -1, 1]])
+        np.testing.assert_allclose(shown.line_paths_cad_m["seam"]["gap (mirror)"], np.array(path)[::-1] * [1, 1, -1])
+        _field, plan = self.build(point_response_settings={"cavity": {"mirror": True}})
+        self.assertEqual(plan.feature_provenance["point_response_settings"]["cavity"]["mirror"], "x")
+
     def test_what_the_build_records(self):
         _field, plan = self.build(**self.MIRROR)
         self.assertEqual([(r["placement_id"], r.get("mirror_of")) for r in plan.point_records],
                          [("p1", None), ("p2", None), ("p1 (mirror)", "p1"), ("p2 (mirror)", "p2")])
         self.assertEqual([(r["line_id"], r.get("mirror_of")) for r in plan.line_records],
                          [("gap", None), ("gap (mirror)", "gap")])
-        self.assertTrue(plan.feature_provenance["point_response_settings"]["cavity"]["mirror"])
+        self.assertEqual(plan.feature_provenance["point_response_settings"]["cavity"]["mirror"], "x")
         self.assertEqual(plan.dataset_requirements.point_placement_count, 4)
         shown = workflow.prepare_feature_input_preview(
             point_locations_csv=self.dir / "points.csv", line_locations_csv=self.dir / "lines.csv",
             coordinate_units="meters", enabled_point_placement_ids=("p2",),
-            mirrored_point_datasets=("cavity",), mirrored_line_datasets=("seam",))
+            mirrored_point_datasets={"cavity": "x"}, mirrored_line_datasets={"seam": "x"})
         self.assertEqual(shown.point_placement_ids["cavity"], ("p2", "p2 (mirror)"))
         np.testing.assert_allclose(shown.point_locations_cad_m["cavity"][:, 0], [0.2, -0.2])
         np.testing.assert_allclose(shown.line_paths_cad_m["seam"]["gap (mirror)"][:, 0], [-0.1, -0.2, -0.05])
@@ -1290,7 +1337,7 @@ class MirrorImages(BuildFiles):
         _field, plan = self.build(point_response_settings={"cavity": {"mirror": False}})
         self.assertNotIn("mirror", plan.feature_provenance["point_response_settings"]["cavity"])
         self.assertFalse([r for r in plan.point_records + plan.line_records if "mirror_of" in r])
-        with self.assertRaisesRegex(ValueError, "mirror must be True or False"):
+        with self.assertRaisesRegex(ValueError, "'cavity' mirror must be x, y or z, or false"):
             self.build(point_response_settings={"cavity": {"mirror": "yes"}})
 
     def test_a_flipped_drawing(self):
@@ -1302,7 +1349,7 @@ class MirrorImages(BuildFiles):
         self.rewrite(self.dir / "seam.grim", "drawn_flipped.grim", turned_file)
         other = {"line_datasets": {"seam": str(self.dir / "drawn_flipped.grim")}}
         path = [(0.05, -0.2), (0.2, 0.1), (0.1, 0.3)]
-        for mirror in ({}, {"mirror": True}):
+        for mirror in ({}, {"mirror": "x"}):
             with self.subTest(**mirror):
                 settings = lambda **more: dict(
                     enabled_point_placement_ids=(), line_response_settings={"seam": {**mirror, **more}})
@@ -1322,7 +1369,7 @@ class MirrorImages(BuildFiles):
         self.place([["p1", 0.1, 0.1]], [["gap", *path], ["other", (0.2, 0.0), (0.2, 0.2)]])
         shown = [workflow.prepare_feature_input_preview(
             line_locations_csv=self.dir / "lines.csv", coordinate_units="meters", enabled_line_ids=("gap",),
-            mirrored_line_datasets=("seam",), flipped_line_datasets=chosen) for chosen in ((), ("seam",))]
+            mirrored_line_datasets={"seam": "x"}, flipped_line_datasets=chosen) for chosen in ((), ("seam",))]
         for name in ("gap", "gap (mirror)"):
             for key, turn in (("line_paths_cad_m", (slice(None, None, -1),)),
                               ("line_endpoint_normals_cad", (slice(None, None, -1),) * 2)):
@@ -1335,14 +1382,19 @@ class MirrorImages(BuildFiles):
                 self.build(**settings)
 
     def test_nothing_counts_twice(self):
-        def images(points=(), lines=()):
+        def images(points=(), lines=(), axis="x"):
             self.place(points or [["p", 0.1, 0.0]], lines or [["l", (0.1, 0.0), (0.1, 0.1)]])
             found = workflow.discover_feature_dataset_ids(
                 point_locations_csv=self.dir / "points.csv", line_locations_csv=self.dir / "lines.csv")
-            return found.points_without_image if points else found.lines_without_image
+            return (found.points_without_image if points else found.lines_without_image)[axis]
 
         self.assertEqual(images([["on the plane", 0.0, 0.1], ["right", 0.1, 0.1]]), ("right",))
         self.assertEqual(images([["right", 0.1, 0.1], ["left", -0.1, 0.1], ["alone", 0.2, 0.1]]), ("alone",))
+        # Across y, others are alone.
+        self.assertEqual(images([["on the plane", 0.1, 0.0], ["a", 0.1, 0.1], ["b", 0.1, -0.1], ["alone", -0.1, 0.1]],
+                                axis="y"), ("alone",))
+        self.assertEqual(images(lines=[["across", (0.1, -0.2), (0.1, 0.2)], ["alone", (-0.1, 0.1), (0.1, 0.1)]],
+                                axis="y"), ("alone",))
         ring = [(0.1 * np.sin(t), 0.1 * np.cos(t)) for t in np.linspace(0.3, 0.3 + 2 * np.pi, 13)]
         for name, lines, wanted in (
             ("along the plane", [["a", (0.0, -0.2), (0.0, 0.3)]], ()),
@@ -1367,7 +1419,8 @@ class MirrorImages(BuildFiles):
                       [["frame", (-0.19, 0.1), (0.2, 0.1)]], [["frame", (0.199, 0.1), (0.0, 0.1), (-0.2, 0.1)]]):
             with self.subTest(lines=lines):
                 self.place([["p", 0.1, 0.0]], lines)
-                with self.assertRaisesRegex(ValueError, r"^The mirror image of frame would lie over .*uncheck"):
+                with self.assertRaisesRegex(
+                        ValueError, r"^The mirror image of frame would lie over .* crosses x = 0 there, or uncheck Mirror\.$"):
                     self.build(**self.MIRROR)
                 self.build(point_response_settings=self.MIRROR["point_response_settings"], shadow=False,
                            enabled_line_ids=())
@@ -1387,7 +1440,7 @@ class MirrorImages(BuildFiles):
 
         self.assertEqual(asked([["a", 0.1, 0.1], ["b", 0.0, 0.1]]), [])
         self.assertRegex(asked([["a", 0.1, 0.1], ["b", 0.002, 0.1]])[0],
-                         r"^1 point lies less than 5 mm from the center line.*\(b\)")
+                         r"^1 point lies less than 5 mm from x = 0, .*\(b\).* set its x to 0\.$")
         self.assertRegex(asked([["a", 0.1, 0.1], ["b", -0.1, 0.1, "other"]])[0],
                          r"^The mirror image of 1 point of cavity \(a\) lies where another part")
         # Both sides given, measured one by one.
@@ -1397,7 +1450,7 @@ class MirrorImages(BuildFiles):
         self.place([["a", 0.1, 0.1]], [["r", (0.1, 0.0), (0.1, 0.1)], ["l", (-0.101, 0.1), (-0.101, 0.0)]])
         _field, plan = self.build(line_response_settings=self.MIRROR["line_response_settings"])
         self.assertRegex([text for text in plan.validation_warnings if "twice" in text][0],
-                         r"^The mirror image of 2 lines of seam \(r, l\) lies less than 10 mm .*: uncheck Also")
+                         r"^The mirror image of 2 lines of seam \(r, l\) lies less than 10 mm .*: uncheck Mirror\.")
 
     def test_a_body_that_differs_on_the_other_side(self):
         write_stl(self.dir / "box.stl", self.mesh[:2])

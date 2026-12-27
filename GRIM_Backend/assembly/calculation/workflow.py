@@ -31,6 +31,7 @@ from GRIM_Backend.assembly.calculation.workload import (
     warnings_require_workload_acknowledgment,
     workload_review_warning,
 )
+from GRIM_Backend.assembly.values import mirror_axis
 from GRIM_Backend.geometry.frames import (
     CAD2AXIS,
     AXIS_EL_DEG,
@@ -235,9 +236,9 @@ class FeatureDatasetRequirements:
 
     point_instances: 'tuple[tuple[str, str], ...]' = ()
     line_instances: 'tuple[tuple[str, str, int], ...]' = ()
-    # The placements whose mirror image (x to -x) the CSV does not hold itself.
-    points_without_image: 'tuple[str, ...]' = ()
-    lines_without_image: 'tuple[str, ...]' = ()
+    # For each axis, the placements whose mirror image the CSV does not hold itself.
+    points_without_image: 'dict[str, tuple[str, ...]]' = field(default_factory=dict)
+    lines_without_image: 'dict[str, tuple[str, ...]]' = field(default_factory=dict)
 
 
 @dataclass(frozen=True)
@@ -1107,8 +1108,8 @@ def prepare_feature_input_preview(
     enabled_line_ids: 'Optional[Sequence[str]]' = None,
     base_dir: 'Optional[PathValue]' = None,
     rings: 'Sequence[Mapping[str, Any]]' = (),
-    mirrored_point_datasets: 'Sequence[str]' = (),
-    mirrored_line_datasets: 'Sequence[str]' = (),
+    mirrored_point_datasets: 'Optional[Mapping[str, str]]' = None,
+    mirrored_line_datasets: 'Optional[Mapping[str, str]]' = None,
     flipped_line_datasets: 'Sequence[str]' = (),
 ) -> 'FeatureInputPreview':
     """Prepare an input-only CAD preview without response-dataset mappings.
@@ -1671,7 +1672,7 @@ def prepare_line_placements(
     preview_endpoint_normals_cad: 'Optional[\n        dict[str, dict[str, np.ndarray]]\n    ]' = None,
     prepare_shadow_origins: 'bool' = False,
     cancel_check: 'Optional[Callable[[], bool]]' = None,
-    mirrored_datasets: 'Sequence[str]' = (),
+    mirrored_datasets: 'Optional[Mapping[str, str]]' = None,
     flipped_datasets: 'Sequence[str]' = (),
     questions: 'Optional[list[str]]' = None,
 ) -> 'tuple[list[dict[str, Any]], list[dict[str, Any]]]':
@@ -2043,7 +2044,7 @@ def prepare_point_placements(
     preview_roll_references_cad: 'Optional[\n        dict[str, list[np.ndarray]]\n    ]' = None,
     prepare_shadow_origins: 'bool' = False,
     cancel_check: 'Optional[Callable[[], bool]]' = None,
-    mirrored_datasets: 'Sequence[str]' = (),
+    mirrored_datasets: 'Optional[Mapping[str, str]]' = None,
     questions: 'Optional[list[str]]' = None,
 ) -> 'tuple[list[dict[str, Any]], list[dict[str, Any]]]':
     """Validate and prepare compact 3-D point-feature placements."""
@@ -3994,6 +3995,7 @@ def _normalized_response_settings(settings, *, kind):
         clean = dict(defaults)
         clean.update(values)
         chosen = {key: clean.pop(key, False) for key in switches}
+        mirrored = mirror_axis(chosen.pop("mirror"), f"{dataset_id!r}")
         for key, value in chosen.items():
             if not isinstance(value, (bool, np.bool_)):
                 raise ValueError(f"{dataset_id!r} {key} must be True or False.")
@@ -4020,6 +4022,8 @@ def _normalized_response_settings(settings, *, kind):
                 raise ValueError(f"{dataset_id!r} one_sided must be True or False.")
             clean["one_sided"] = bool(clean["one_sided"])
         clean.update({key: True for key, value in chosen.items() if value})
+        if mirrored:
+            clean["mirror"] = mirrored
         result[dataset_id] = clean
     return result
 

@@ -151,6 +151,17 @@ def classic_qss_overrides(palette: Mapping[str, object]) -> str:
     }}
     QCheckBox::indicator:checked {{ background: {field}; border-color: {field_sunken}; image: url("{check_mark}"); }}
     QCheckBox::indicator:disabled {{ background: {face}; }}
+    #mirrorChoice QRadioButton:disabled {{ color: {shadow}; }}
+    #mirrorChoice QRadioButton::indicator {{ border-color: {shadow}; background: {field}; }}
+    #mirrorChoice QRadioButton::indicator:disabled {{ background: {face}; }}
+    #mirrorChoice QRadioButton::indicator:checked {{
+        background: qradialgradient(cx:0.5, cy:0.5, radius:0.5, fx:0.5, fy:0.5,
+            stop:0 {text}, stop:0.5 {text}, stop:0.6 {field});
+    }}
+    #mirrorChoice QRadioButton::indicator:checked:disabled {{
+        background: qradialgradient(cx:0.5, cy:0.5, radius:0.5, fx:0.5, fy:0.5,
+            stop:0 {shadow}, stop:0.5 {shadow}, stop:0.6 {face});
+    }}
 
     QTabWidget::pane {{ background: {face}; border: 2px solid; border-color: {raised}; top: -1px; }}
     QTabBar::tab {{

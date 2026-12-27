@@ -1794,8 +1794,8 @@ class FeatureAssemblyFormModel:
         self._line_segment_count = 0
         self._point_instances: tuple[tuple[str, str], ...] = ()
         self._line_instances: tuple[tuple[str, str, int], ...] = ()
-        # Placements whose mirror image the CSV does not hold itself.
-        self._without_image: dict[str, frozenset[str]] = {}
+        # For each kind and axis, the placements whose mirror image the CSV does not hold itself.
+        self._without_image: dict[str, dict[str, frozenset[str]]] = {}
         self._prepared_plan_cache: _PreparedPlanCache | None = None
 
     @property
@@ -1869,12 +1869,12 @@ class FeatureAssemblyFormModel:
             if line_id not in excluded
         )
 
-    def mirrored_dataset_ids(self, kind: str) -> tuple[str, ...]:
-        """The point or line features that also count on the other side."""
+    def mirror_axes(self, kind: str) -> dict[str, str]:
+        """The point or line features with a mirror image too, and the axis of each."""
 
         active = self.active_point_dataset_ids if kind == "point" else self.active_line_dataset_ids
-        settings = getattr(self.values, f"{kind}_response_settings")
-        return tuple(key for key in active() if settings.get(key, {}).get("mirror", False))
+        settings = normalize_response_settings(getattr(self.values, f"{kind}_response_settings"), kind)
+        return {key: axis for key in active() if (axis := settings.get(key, {}).get("mirror", False))}
 
     def flipped_dataset_ids(self) -> tuple[str, ...]:
         """The line features whose 2-D drawing has left and right the other way around."""
@@ -1886,17 +1886,17 @@ class FeatureAssemblyFormModel:
     def mirrored_instance_ids(self, kind: str, *, enabled_only: bool = True) -> tuple[str, ...]:
         """The placements that get a mirror image of their own.
 
-        One on the center plane, or already on both sides in the CSV, gets none.
+        One on the plane between, or already on both sides in the CSV, gets none.
         """
 
-        settings = getattr(self.values, f"{kind}_response_settings")
+        settings = normalize_response_settings(getattr(self.values, f"{kind}_response_settings"), kind)
         excluded = (self.values.excluded_point_placement_ids if kind == "point"
                     else self.values.excluded_line_ids)
-        without = self._without_image.get(kind, frozenset())
+        without = self._without_image.get(kind, {})
         return tuple(
             instance[0]
             for instance in (self._point_instances if kind == "point" else self._line_instances)
-            if instance[0] in without and settings.get(instance[1], {}).get("mirror", False)
+            if instance[0] in without.get(settings.get(instance[1], {}).get("mirror", False), ())
             and not (enabled_only and instance[0] in excluded)
         )
 
@@ -2177,8 +2177,8 @@ class FeatureAssemblyFormModel:
         self._line_path_count, self._line_segment_count = line_count, segment_count
         self._point_instances, self._line_instances = point_instances, line_instances
         self._without_image = {
-            kind: frozenset(
-                payload.get(name, ()) if isinstance(payload, Mapping) else getattr(payload, name, ()))
+            kind: {axis: frozenset(names) for axis, names in (
+                payload.get(name, {}) if isinstance(payload, Mapping) else getattr(payload, name, {})).items()}
             for kind, name in (("point", "points_without_image"), ("line", "lines_without_image"))
         }
         # Stable exclusions survive a re-scan only while the same explicit
@@ -2840,7 +2840,7 @@ class FeatureAssemblyFormModel:
             # Left out when unused, so a backend without them still works.
             **({"rings": rings} if rings else {}),
             **{f"mirrored_{kind}_datasets": mirrored for kind in ("point", "line")
-               if (mirrored := self.mirrored_dataset_ids(kind))},
+               if (mirrored := self.mirror_axes(kind))},
             **({"flipped_line_datasets": flipped} if (flipped := self.flipped_dataset_ids()) else {}),
         )
         after = snapshot()

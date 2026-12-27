@@ -7,12 +7,13 @@ import math
 from typing import Any, Mapping
 
 
+MIRROR_AXES = ("x", "y", "z")
 LINE_RESPONSE_DEFAULTS = {
     "psi_tm_deg": 180.0,
     "psi_te_deg": 0.0,
     "grazing_taper_deg": 0.0,
     "slant_correction": False,
-    "mirror": False,  # also on the other side, x to -x
+    "mirror": False,  # or the axis whose sign its mirror image has the other way around
     "flip_drawing": False,  # the 2-D drawing has left and right the other way around
 }
 
@@ -21,6 +22,15 @@ LEGACY_LINE_RESPONSE_DEFAULTS = {
 }
 # Recipes up to version 9 faded lines over 10 degrees without saying so.
 VERSION_9_LINE_RESPONSE_DEFAULTS = {"grazing_taper_deg": 10.0}
+
+
+def mirror_axis(value: Any, label: str) -> str | bool:
+    """The axis across which a part is mirrored, or False. Older vehicles have true for x."""
+    if value is True:
+        return "x"
+    if value is False or value in MIRROR_AXES:
+        return value
+    raise ValueError(f"{label} mirror must be x, y or z, or false.")
 
 
 def normalize_response_settings(value: Any, kind: str) -> dict[str, dict[str, Any]]:
@@ -35,13 +45,14 @@ def normalize_response_settings(value: Any, kind: str) -> dict[str, dict[str, An
             one_sided = settings.get("one_sided", True)
             if not isinstance(one_sided, bool):
                 raise ValueError(f"Point response {dataset_id}: one_sided must be true or false.")
-            mirror = settings.get("mirror", False)
-            if not isinstance(mirror, bool):
-                raise ValueError(f"Point response {dataset_id}: mirror must be true or false.")
-            result[dataset_id] = {"one_sided": one_sided, "mirror": mirror}
+            result[dataset_id] = {"one_sided": one_sided, "mirror": mirror_axis(
+                settings.get("mirror", False), f"Point response {dataset_id}:")}
         else:
             normalized = {}
             for key, default in LINE_RESPONSE_DEFAULTS.items():
+                if key == "mirror":
+                    normalized[key] = mirror_axis(settings.get(key, default), f"Line response {dataset_id}:")
+                    continue
                 if isinstance(default, bool):
                     normalized[key] = settings.get(key, default)
                     if not isinstance(normalized[key], bool):

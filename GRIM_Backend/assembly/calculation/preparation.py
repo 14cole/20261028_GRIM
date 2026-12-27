@@ -180,7 +180,7 @@ def capture_assembly_sources(request, *, cancel_check=None, progress_callback=No
 def prepare_assembly_placements(request, sources: 'AssemblySources', *, embedded_grid, grid,
                                 profile, pre_validation_warnings, surface_geometry_contract,
                                 cancel_check=None, progress_callback=None) -> 'PreparedPlacements':
-    from GRIM_Backend.assembly.calculation.mirrored_placements import flipped_ids, mirrored_ids
+    from GRIM_Backend.assembly.calculation.mirrored_placements import flipped_ids, mirror_axes
     from GRIM_Backend.assembly.calculation.workflow import (
         CAD2AXIS,
         Optional,
@@ -271,7 +271,7 @@ def prepare_assembly_placements(request, sources: 'AssemblySources', *, embedded
         wavelength_m=wavelength,
         normal_tolerance_deg=normal_tolerance,
         locations_csv=sources.line_coordinates_path,
-        mirrored_datasets=mirrored_ids(request.line_response_settings),
+        mirrored_datasets=mirror_axes(request.line_response_settings),
         flipped_datasets=flipped_ids(request.line_response_settings),
         questions=pre_validation_warnings,
         datasets=request.line_datasets,
@@ -292,7 +292,7 @@ def prepare_assembly_placements(request, sources: 'AssemblySources', *, embedded
         wavelength_m=wavelength,
         normal_tolerance_deg=normal_tolerance,
         locations_csv=sources.point_coordinates_path,
-        mirrored_datasets=mirrored_ids(request.point_response_settings),
+        mirrored_datasets=mirror_axes(request.point_response_settings),
         questions=pre_validation_warnings,
         datasets=request.point_datasets,
         enabled_point_placement_ids=request.enabled_point_placement_ids,
