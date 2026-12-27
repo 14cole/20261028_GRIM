@@ -167,6 +167,19 @@ def random_axis(number):
 
     order, kinds_of = [], {}
 
+    def in_front(button):
+        """Whether the button has the focus. Without it Qt leaves the arrow keys alone."""
+        for attempt in range(50):
+            if QApplication.focusWidget() is button:
+                return True
+            if attempt == 1:
+                print(f'  the window is not in front: {QApplication.activeWindow()}', flush=True)
+            window.activateWindow()
+            button.setFocus()
+            p.pump()
+            time.sleep(.02)
+        return False
+
     def check_page(name):
         kind = kinds_of[name]
         want = state[name], state[name] or proposed(), {bool(state[name])}
@@ -255,7 +268,13 @@ def random_axis(number):
                         state[name] = last = axis
                 elif kind == 'key' and state[name]:                 # The arrow keys go through the axes.
                     button = choice.axes[state[name]]
-                    button.setFocus()
+                    if os.environ.get('AWAY'):                      # Another window is in front, as it can happen on a slow machine.
+                        QApplication.setActiveWindow(None)
+                        button.setFocus()
+                        print('  in front:', QApplication.activeWindow(), 'focus:', QApplication.focusWidget(), flush=True)
+                    elif not in_front(button):
+                        print(f'  step {step}: no focus for the button; in front is {QApplication.activeWindow()}, the focus is at {QApplication.focusWidget()}', flush=True)
+                        continue
                     QTest.keyClick(button, Qt.Key.Key_Right)
                     state[name] = last = AXES[min(AXES.index(state[name]) + 1, 2)]      # The last one stays.
                 elif kind == 'window':                              # A window that is closed again changes nothing.

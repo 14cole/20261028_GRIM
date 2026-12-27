@@ -2,7 +2,7 @@
 
 - **Version:** `e7048c1d`, from the Assembly session. The owner asked for it, and knows that GRIM can no longer open `.asy` files.
 
-**State: right, and merged into `main` as @143@.**
+**State: right, and merged into `main` as `039d2043`.**
 
 ## What is new
 

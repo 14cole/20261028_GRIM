@@ -75,7 +75,7 @@ with p.step('a changed CSV dropped again'):
     text = (D / 'latches.csv').read_text().rstrip().splitlines()
     (D / 'latches.csv').write_text('\n'.join(text[:-1]) + '\n')
     drop(['latch.grim', 'latches.csv'])
-    print('with its response:', parts(state())[1], windows[-1])
+    print('with its response:', parts(state())[1], windows[-1:])         # From UPD-148 on no window opens.
     again(['latches.csv'], [whole[0], ('Latch', '3 points', 'latch.grim'), whole[2]])
 for problem in p.problems:
     print('PROBLEM', problem['where'], problem['error'], problem.get('trace', '')[-900:])

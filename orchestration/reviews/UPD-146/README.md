@@ -2,7 +2,7 @@
 
 - **Versions:** `8b3b1966` (UPD-146) and `408cc131` (UPD-147), from the Assembly session. The owner approved them, the session says.
 
-**State: right, and merged into `main` as @146@ and @147@.**
+**State: right, and merged into `main` as `5611a9cc` and `d47a0b54`.**
 
 ## What is new
 

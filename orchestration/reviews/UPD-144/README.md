@@ -2,7 +2,7 @@
 
 - **Version:** `269cc3db`, from the Assembly session. The owner asked for it.
 
-**State: right, and merged into `main` as @144@.**
+**State: right, and merged into `main` as `c4f5494c`.**
 
 ## What is new
 
@@ -33,4 +33,4 @@ In the real window on Linux, on a rocket with an inlet, latches, bolts, a joint 
 
 ## Tests
 
-The same runs as for [UPD-143](../UPD-143/README.md). My scripts for the Assembly tab on Windows: @144win@.
+The same runs as for [UPD-143](../UPD-143/README.md). My scripts for the Assembly tab on Windows: all 179 points of the first table are right on both versions. In the random use, a step with the arrow keys did nothing there, because the window of my test was not in front. The same happens on Linux when I put it behind. I repeat that part in the next run.

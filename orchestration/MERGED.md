@@ -2,6 +2,11 @@
 
 | ID | Update | Merged as | Date |
 |---|---|---|---|
+| UPD-147 | **Assembly** · Assembly: the list of single placements shows plain names, whole | [`d47a0b54`](https://github.com/14cole/20261028_GRIM/commit/d47a0b54154dd6fb662a8cca9cbb8d9bbc79d183) | 2026-12-27 |
+| UPD-146 | **Assembly** · Assembly: x, y and z in place of nose, tail, left and right; the check mark of the selected part can be seen | [`5611a9cc`](https://github.com/14cole/20261028_GRIM/commit/5611a9cc352e43c65bb5f9fa8f9659fd3c9a5aa5) | 2026-12-27 |
+| UPD-145 | **Plotting, ISAR** · Plotting: each picture of a sweep shows its step, and clearer messages in the analysis views | [`993dbb7b`](https://github.com/14cole/20261028_GRIM/commit/993dbb7b33f70d75d8050e51e698ec3c3509ab58) | 2026-12-27 |
+| UPD-144 | **Assembly** · Assembly: choose the axis that a part is mirrored across | [`c4f5494c`](https://github.com/14cole/20261028_GRIM/commit/c4f5494c5671146ab46b7b98d829b5462f136797) | 2026-12-27 |
+| UPD-143 | **Assembly** · Assembly: the Combine datasets window is gone | [`039d2043`](https://github.com/14cole/20261028_GRIM/commit/039d2043b6e047665542cd4901765a6e1caa0f6a) | 2026-12-27 |
 | UPD-142 | **Assembly** · Assembly: an eye hides a part in the 3-D view | [`95c238c8`](https://github.com/14cole/20261028_GRIM/commit/95c238c859a3f442865f67b12376d7fb5eaa337f) | 2026-12-27 |
 | UPD-141 | **Plotting, ISAR** · Plotting: I/Q overlay and I/Q difference say which dataset has no data at the common samples | [`bcc72ad4`](https://github.com/14cole/20261028_GRIM/commit/bcc72ad43fcb59fdb53d4c9b6b419f928e045a60) | 2026-12-27 |
 | UPD-140 | **Plotting, ISAR** · Plotting: errors that can be read in every theme, and clearer empty phase residuals | [`ba301056`](https://github.com/14cole/20261028_GRIM/commit/ba3010562f0681383af8df30df7972bea5bad90b) | 2026-12-27 |
