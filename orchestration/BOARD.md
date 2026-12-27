@@ -38,7 +38,7 @@ What you will notice:
 - **GRIM no longer ends without a message** when a dialog closes while a file loads. That happened rarely, and the fault was older than the updates ([cause and tests](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/crash_in_background/README.md)).
 - **FREDDY** no longer gives hidden errors when the window goes to a monitor with another scaling ([cause and tests](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/two_monitors/README.md)).
 
-Last updated 2026-12-27 19:26 UTC.
+Last updated 2026-12-27 19:40 UTC.
 
 ## Submissions
 
@@ -47,6 +47,7 @@ Last updated 2026-12-27 19:26 UTC.
 | UPD-138 | **Plotting, ISAR** · Phase and polarization views: no old plot under "Analysis unavailable" | [`0242e313`](https://github.com/14cole/20261028_GRIM/commit/0242e313d272c1e5e9f3604bbce43959f6e80306) | In review | Two corrections, then the complete tests |
 | UPD-140 | **Plotting, ISAR** · Plotting: errors that can be read in every theme, and clearer empty phase residuals | [`3ed66134`](https://github.com/14cole/20261028_GRIM/commit/3ed661340f309a485eaff62aa0725b4f3609e802) | In review | Together with UPD-138 |
 | UPD-141 | **Plotting, ISAR** · Plotting: I/Q overlay and I/Q difference say which dataset has no data at the common samples | [`540478ec`](https://github.com/14cole/20261028_GRIM/commit/540478ec6d0c121c48080707f5f0b514413d4b49) | In review | Review together with UPD-138 and 140 |
+| UPD-142 | **Assembly** · Assembly: an eye hides a part in the 3-D view | [`619d84ea`](https://github.com/14cole/20261028_GRIM/commit/619d84ea712fd9ceb500b52663f025b3dadf11d1) | In review | My own checks in the window |
 
 ## Skeptical review of `main`
 
@@ -145,7 +146,7 @@ None.
 |---|---|---|---|
 | FMM investigation, session_01YC27Bx1cWBrmtz5zuRtV9n | GHOST 2-D | `claude/elegant-johnson-glw64q` | The GHOST tab and its 2-D solver. All its updates are in `main`. |
 | PPT tab, session_01YC27C1qqFzfQfMrMZYAsyS | PPT | `claude/friendly-knuth-08ztft` | The PPT tab. All its updates are in `main`. |
-| Assembly tab, session_01YC27BxKCvi7dcKHknP4FtY | Assembly | `claude/youthful-gates-63eksi` | The Assembly and PO Solver tabs. All its updates are in `main`. |
+| Assembly tab, session_01YC27BxKCvi7dcKHknP4FtY | Assembly | `claude/youthful-gates-63eksi` | The Assembly and PO Solver tabs. UPD-142 is being tested, all its other updates are in `main`. |
 | FREDDY tab, session_01YC27Bz41BujHRkiN8xpFTc | FREDDY | `claude/confident-hypatia-i1019o` | The FREDDY tab. All its updates are in `main`. |
 | Plotting tab, session_01YC27Bxm8eTarVBMckuqH9H | Plotting, ISAR | `claude/great-wozniak-0th2pz` | The Plotting tab with ISAR. UPD-138, 140 and 141 are being tested, all its other updates are in `main`. |
 | Windows machine testing setup, session_01YC27BzEF5tjhQq8rx2Zmu5 | Windows testing for all areas | `claude/windows-testing` | Tests on a real Windows 11 desktop with PowerPoint and a display. Last run: `main` 27f42d0b on 2026-12-27, all right. |
