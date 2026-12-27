@@ -1676,6 +1676,9 @@ class PlotOpsMixin(PlotMarkersMixin, PlotSliderMixin, DatasetPlotStyleMixin):
             removed = False
             for existing in list(ax.lines):
                 if trace_key is not None and getattr(existing, "_grim_trace_key", None) == trace_key:
+                    if getattr(self, "_slider_request", None) is not None:
+                        # The slider is at the place of a held curve, which keeps its color.
+                        kwargs["color"] = getattr(existing, "_grim_base_style", {}).get("color", existing.get_color())
                     self._release_artist_native_samples(existing)
                     existing.remove()
                     removed = True
