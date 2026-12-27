@@ -1,4 +1,4 @@
-"""UPD-138 and 140 on Windows: views without a result, texts, held curves, and random use, in the real window. on_windows.py CHECKOUT"""
+"""UPD-138, 140 and 141 on Windows: views without a result, texts, held curves, and random use, in the real window. on_windows.py CHECKOUT"""
 import os
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
@@ -30,6 +30,8 @@ calls = [
     (('../UPD-140/empty_residual.py', 'says'), {}), (('../UPD-140/empty_residual.py', 'held=150', 'looks'), dict(seed='23')),
     (('../UPD-137/nothing_common.py', 'pairs', 'selected', 'hold', 'unusable'), {}),
     (('../UPD-135/kept_choices.py', 'options', 'update', 'hold', 'random=100'), {}),
+    (('../UPD-141/iq_without_data.py', 'says=frequency:overlay'), {}), (('../UPD-141/iq_without_data.py', 'says=azimuth:difference'), {}),
+    (('../UPD-141/iq_without_data.py', 'selected', 'random=120'), dict(seed='24')),
     (('../warning_colors/faint_warnings.py', 'plotting'), {})]
 folders = {}
 with ThreadPoolExecutor(3) as together:
