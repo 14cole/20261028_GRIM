@@ -1366,7 +1366,8 @@ class PanelLegends(WindowTestCase):
                 window.btn_hold.setChecked(False)
                 window.inline_analysis and window.inline_analysis.dataset_combo.setCurrentIndex(0)
                 self.show_view(page, name)
-                self.assertTrue(self.assert_apart())
+                legends = self.assert_apart()
+                self.assertTrue(legends)
                 texts = [text.get_text() for axes in window.plot_figure.axes if axes.get_legend() is not None
                          for text in axes.get_legend().get_texts()]
                 self.assertFalse([text for text in texts if "rocket_run" in text])     # The title names it.
@@ -1374,7 +1375,7 @@ class PanelLegends(WindowTestCase):
                 window.chk_plot_legend.setChecked(False)
                 window.plot_canvas.draw()
                 self.assertFalse(self.assert_apart())
-                self.assertGreater(window.plot_ax.bbox.width, 1.15 * narrow)
+                self.assertGreater(window.plot_ax.bbox.width, narrow + max(legend.width for legend in legends))
                 window.chk_plot_legend.setChecked(True)
                 window.plot_canvas.draw()
                 self.assertTrue(self.assert_apart())
