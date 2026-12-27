@@ -2770,7 +2770,7 @@ class PlotOpsMixin(PlotMarkersMixin, PlotSliderMixin, DatasetPlotStyleMixin):
         # The legend lies over a plot that fills the canvas. If the layout made
         # room for one larger than the axes, only a strip of the plot would stay.
         legend.set_in_layout(not getattr(self.plot_figure, "_grim_analysis_constrained_layout", False))
-        for text in legend.get_texts():
+        for text in (legend.get_title(), *legend.get_texts()):
             text.set_color(self._current_plot_text())
         frame = legend.get_frame()
         frame.set_visible(True)
@@ -3039,6 +3039,7 @@ class PlotOpsMixin(PlotMarkersMixin, PlotSliderMixin, DatasetPlotStyleMixin):
             self._refresh_native_db_labels(ax)
             legend = ax.get_legend()
             handles, labels = ax.get_legend_handles_labels()
+            labels = [getattr(handle, "_grim_legend_text", label) for handle, label in zip(handles, labels)]
             if not show or not handles:
                 if legend is not None:
                     legend.set_visible(False)
@@ -3050,7 +3051,8 @@ class PlotOpsMixin(PlotMarkersMixin, PlotSliderMixin, DatasetPlotStyleMixin):
             if legend is None or existing_labels != labels:
                 if legend is not None:
                     legend.remove()
-                legend = ax.legend(handles, labels, **self._legend_kwargs())
+                options = {**self._legend_kwargs(), **getattr(ax, "_grim_legend_options", {})}
+                legend = ax.legend(handles, labels, **options)
             self._configure_legend(legend, ax)
             self._sync_dataset_legend(ax)
         # Rendering paths call _apply_plot_limits immediately afterward, which

@@ -12,6 +12,7 @@ from PySide6.QtCore import Qt, QMimeData, QSettings, QThreadPool, QTimer
 from PySide6.QtGui import (
     QAction,
     QActionGroup,
+    QGuiApplication,
     QIcon,
     QKeySequence,
     QPixmap,
@@ -268,6 +269,10 @@ class GrimCutWindow(PlotWorkspaceMixin, DatasetOpsMixin, PlotOpsMixin, QMainWind
             action.setChecked(name == normalized)
             action.blockSignals(previous)
 
+        # What the style sheet leaves to Qt follows the theme, not the light or dark setting of Windows.
+        QGuiApplication.styleHints().setColorScheme(
+            Qt.ColorScheme.Dark if self.application_palette["is_dark"] else Qt.ColorScheme.Light
+        )
         self.setStyleSheet(build_qss(self.application_palette))
 
         ghost = getattr(self, "ghost_integration", None)

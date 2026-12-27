@@ -1158,6 +1158,158 @@ class PhaseAnalysisClicks(WindowTestCase):
             self.assertEqual(len(self.circles(0.0, 0.0, 1.5 * radius)), 2)
 
 
+class PhaseAnalysisLegend(WindowTestCase):
+    """The legend of the I/Q views lies beside the plot and names what tells the entries apart."""
+
+    VIEWS = ("I/Q overlay A / B", "I/Q difference A − B", "I/Q phase / delay compensation", "I/Q repeated runs")
+
+    def runs(self, names, spread=0.01):
+        chance, frequency = np.random.default_rng(7), np.linspace(8.0, 12.0, 41)
+        k = 2.0 * np.pi * frequency / 0.299792458
+        target = np.exp(0.04j * k) + 0.5 * np.exp(-0.22j * k) + 0.25 * np.exp(0.42j * k)
+        for name in names:
+            field = target + spread * (chance.normal(size=41) + 1j * chance.normal(size=41))
+            self.add(RcsGrid([0.0], [0.0], frequency, ["HH"], rcs=field.reshape(1, 1, -1, 1),
+                             units={"azimuth": "deg", "elevation": "deg", "frequency": "GHz"}), name)
+        self.select(*range(len(names)))
+        self.window.list_freq.selectAll()
+        self.window.btn_auto_scale.setChecked(True)
+        self.click("phase_analysis")
+
+    def show_view(self, name):
+        views = self.window.inline_analysis.phase_view
+        views.setCurrentIndex(views.findText(name))
+        self.settle()
+        self.window.plot_canvas.draw()
+        return self.window.plot_figure.axes[0]
+
+    def boxes(self, ax):
+        renderer = self.window.plot_canvas.get_renderer()
+        parts = {"title": ax.title, "x label": ax.xaxis.label, "y label": ax.yaxis.label, "plot": ax}
+        parts.update({f"offset {number}": axis.get_offset_text() for number, axis in enumerate((ax.xaxis, ax.yaxis))
+                      if axis.get_offset_text().get_text()})
+        boxes = {name: part.get_window_extent(renderer) for name, part in parts.items()}
+        boxes.update({f"panel {number}": other.get_tightbbox(renderer)
+                      for number, other in enumerate(self.window.plot_figure.axes) if other is not ax})
+        return boxes
+
+    def assert_beside(self, ax):
+        legend = ax.get_legend().get_window_extent(self.window.plot_canvas.get_renderer())
+        for part, box in self.boxes(ax).items():
+            self.assertFalse(legend.overlaps(box), f"the legend covers the {part}")
+        canvas = self.window.plot_figure.bbox
+        self.assertGreaterEqual(min(legend.x0, legend.y0), 0.0)
+        self.assertLessEqual(legend.x1, canvas.x1)
+        self.assertLessEqual(legend.y1, canvas.y1)
+
+    def test_it_lies_beside_the_plot(self):
+        self.runs([f"repeat_{number}" for number in range(1, 6)])
+        for size in ((1500, 900), (1900, 1000)):
+            self.window.resize(*size)
+            for view in self.VIEWS:
+                with self.subTest(view, size=size):
+                    self.assert_beside(self.show_view(view))
+        for name in ("Windows Classic", "Dark"):
+            self.window._apply_application_palette(name, persist=False)
+            self.window.plot_canvas.draw()
+            ax = self.window.plot_figure.axes[0]
+            self.assert_beside(ax)
+            self.assertEqual(ax.get_legend().get_title().get_color(), ax.xaxis.label.get_color())
+
+    def test_it_names_what_differs(self):
+        self.runs(["first", "second"])
+        ax = self.show_view("I/Q overlay A / B")
+        legend = ax.get_legend()
+        self.assertEqual([text.get_text() for text in legend.get_texts()], ["A: first", "B: second"])
+        self.assertEqual(legend.get_title().get_text(), "HH, azimuth=0 deg,\nelevation=0 deg")
+        # The curves keep their whole names, which markers and tables show.
+        self.assertEqual(ax.get_legend_handles_labels()[1],
+                         [f"{name} | HH | azimuth=0 deg, elevation=0 deg" for name in ("A: first", "B: second")])
+        self.window.chk_plot_legend.setChecked(False)
+        self.assertFalse(legend.get_visible())
+        ax = self.show_view("I/Q repeated runs")
+        self.assertIsNone(ax.get_legend())
+        self.window.chk_plot_legend.setChecked(True)
+        self.window.plot_canvas.draw()
+        self.assertEqual([text.get_text() for text in ax.get_legend().get_texts()], ["first", "second", "Complex mean"])
+        self.assertEqual(ax.get_legend().get_title().get_text(), "HH, azimuth=0 deg,\nelevation=0 deg")
+        self.assert_beside(ax)
+
+    def test_a_single_trajectory_has_one_on_request(self):
+        self.runs(["first"])
+        ax = self.show_view("I/Q trajectory")
+        self.assertIsNone(ax.get_legend())
+        self.window.chk_plot_legend.setChecked(False)
+        self.window.chk_plot_legend.setChecked(True)
+        self.window.plot_canvas.draw()
+        self.assertEqual([text.get_text() for text in ax.get_legend().get_texts()], ["first"])
+        self.assertEqual(ax.get_legend().get_title().get_text(), "HH, azimuth=0 deg,\nelevation=0 deg")
+        self.assert_beside(ax)
+
+    def test_long_names_share_their_beginning(self):
+        self.window.resize(1500, 900)
+        self.runs([f"2026-12-27 sounding rocket with four fins, range 3, run {number}" for number in range(1, 9)])
+        ax = self.show_view("I/Q repeated runs")
+        self.assert_beside(ax)
+        self.assertEqual([text.get_text() for text in ax.get_legend().get_texts()][:2], ["… run 1", "… run 2"])
+        self.assertEqual(ax.get_legend().get_title().get_text(),
+                         "2026-12-27 sounding rocket\nwith four fins, range 3, …\nHH, azimuth=0 deg,\nelevation=0 deg")
+
+    def test_a_dragged_legend_stays_where_it_is(self):
+        self.runs(["first", "second"])
+        ax = self.show_view("I/Q overlay A / B")
+        canvas, legend = self.window.plot_canvas, ax.get_legend()
+        start, plot = legend.get_window_extent(), ax.get_window_extent().bounds
+        x, y = start.x0 + start.width / 2.0, start.y1 - 8.0
+        errors = []
+        canvas.callbacks.exception_handler = errors.append
+
+        def mouse(name, moved):
+            canvas.callbacks.process(name, MouseEvent(name, canvas, x - moved, y - moved, button=1))
+        # A click alone moves nothing, and the legend still follows the plot.
+        mouse("button_press_event", 0.0)
+        mouse("button_release_event", 0.0)
+        ax.set_xlim(-5.0, 5.0)
+        canvas.draw()
+        self.assert_beside(ax)
+        self.window._fit_both()
+        canvas.draw()
+        np.testing.assert_allclose(legend.get_window_extent().bounds, start.bounds, atol=1.0)
+        mouse("button_press_event", 0.0)
+        mouse("motion_notify_event", 100.0)
+        mouse("button_release_event", 100.0)
+        for _ in range(2):
+            canvas.draw()
+        self.assertEqual(errors, [])
+        self.assertAlmostEqual(legend.get_window_extent().x0, start.x0 - 100.0, delta=1.0)
+        self.assertAlmostEqual(legend.get_window_extent().y0, start.y0 - 100.0, delta=1.0)
+        np.testing.assert_allclose(ax.get_window_extent().bounds, plot, atol=1.0)
+
+    def test_every_run_is_whole_at_each_coordinate(self):
+        self.runs([f"repeat_{number}" for number in range(1, 6)])
+        ax = self.show_view("I/Q repeated runs")
+        for index in (0, 17, 40):
+            with self.subTest(index):
+                self.window.inline_analysis.iq_controls.coordinate_slider.setValue(index)
+                self.window.plot_canvas.draw()
+                plot, runs = ax.get_window_extent(), [line for line in ax.lines if line.get_marker() == "o"]
+                self.assertEqual(len(runs), 5)
+                for run in runs:
+                    x, y = ax.transData.transform(np.column_stack(run.get_data()))[0]
+                    radius = run.get_markersize() / 2.0 * self.window.plot_figure.dpi / 72.0
+                    self.assertGreater(min(x - plot.x0, plot.x1 - x, y - plot.y0, plot.y1 - y), radius)
+
+    def test_the_offset_of_almost_equal_runs_is_not_over_the_label(self):
+        self.runs(["first", "second"], spread=1e-6)
+        for view in ("I/Q difference A − B", "I/Q repeated runs"):
+            with self.subTest(view):
+                boxes = self.boxes(self.show_view(view))
+                self.assertFalse(boxes["offset 0"].overlaps(boxes["x label"]))
+                self.assertFalse(boxes["offset 1"].overlaps(boxes["title"]))
+                self.assertGreater(boxes["x label"].y0, 0.0)
+                self.assertLess(boxes["title"].y1, self.window.plot_figure.bbox.y1)
+
+
 class Messages(WindowTestCase):
     """The status line names the sector a crop kept and a 0/360 repeat that differs."""
 
