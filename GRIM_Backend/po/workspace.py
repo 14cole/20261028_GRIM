@@ -20,6 +20,7 @@ from PySide6.QtWidgets import (
     QPushButton, QScrollArea, QSplitter, QVBoxLayout, QWidget,
 )
 
+from GRIM_Backend.assembly import status_colors
 from GRIM_Backend.assembly.model import (
     SURFACE_MESH_FILTER, SURFACE_MESH_SUFFIXES, UNIT_ABBREVIATIONS, UNIT_CHOICES, UNIT_SCALE_M,
 )
@@ -42,7 +43,6 @@ from GRIM_Backend.po.surveys import Survey, last_saved, native_path
 from GRIM_Backend.ui.no_wheel import NoWheelComboBox
 from GRIM_Backend.ui.palette import APPLICATION_PALETTES, DEFAULT_APPLICATION_PALETTE
 
-_WARNING, _ERROR = "color: #d97706;", "color: #d65a4a;"
 _ROUND_BODY = "#38bdf8"                     # its outline, on the mesh
 _REMEMBERED = "po-solver/entries-v1"        # the key of the last entries in the settings of GRIM
 
@@ -220,7 +220,7 @@ class PoSolverWorkspace(QWidget):
         row.addWidget(self.mesh_size, 1)
         body.addRow("Mesh units", row)
         self.mesh_hint = self._hint("")
-        self.mesh_hint.setStyleSheet(_WARNING)
+        self.mesh_hint.setStyleSheet(f"color: {status_colors.todo()};")
         body.addRow(self.mesh_hint)
         self.flip_normals = QCheckBox("Flip mesh normals", self)
         self.flip_normals.setToolTip(
@@ -280,7 +280,7 @@ class PoSolverWorkspace(QWidget):
         self.error = QLabel(side)
         self.error.setWordWrap(True)
         self.error.setTextFormat(Qt.TextFormat.PlainText)
-        self.error.setStyleSheet(_ERROR)
+        self.error.setStyleSheet(f"color: {status_colors.error()};")
         self.error.hide()
         outer.addWidget(self.error)
         self.run_time = self._hint("")
@@ -375,6 +375,11 @@ class PoSolverWorkspace(QWidget):
 
     def apply_application_palette(self, palette):
         self._dark = bool(palette.get("is_dark", True))
+        status_colors.follow(palette)
+        self.error.setStyleSheet(f"color: {status_colors.error()};")
+        for hint in (self.mesh_hint, self.area_hint):
+            if hint.styleSheet():               # a warning, and not only what the part covers
+                hint.setStyleSheet(f"color: {status_colors.todo()};")
         self.canvas.apply_theme(palette)
         self.materials.apply_application_palette(palette)
         self.runs.apply_application_palette(palette)
@@ -575,7 +580,7 @@ class PoSolverWorkspace(QWidget):
         if self._other_materials() and not said:
             said, wrong = "The mesh has other blocks than before. Check the materials.", True
         self.area_hint.setText(said)
-        self.area_hint.setStyleSheet(_WARNING if wrong else "")
+        self.area_hint.setStyleSheet(f"color: {status_colors.todo()};" if wrong else "")
         self._show_row(self.area_hint, bool(said))
         self.part_button.setVisible(not blocks)
         self.part_button.setText("Another part\u2026" if self.area else "Coat only a part\u2026")
