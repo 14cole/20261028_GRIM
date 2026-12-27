@@ -876,40 +876,6 @@ interpolation axes are emitted as compact hard-coded
 `numpy.linspace(start, stop, count)` expressions only when that expression
 reproduces every float64 value exactly.
 
-The `GRIM_Backend.isar.bpde` module provides named implicit dictionaries, cross-component coherence
-screening, and residual-constrained complex BPDN that returns every component
-phase history and the residual. Its direct point-scatterer dictionary is a
-bounded reference operator for small problems: phase blocks are
-reused only inside explicit cell, payload-byte, and block-count budgets, and an
-uncached oversized iterative solve is gated both per dictionary and in
-aggregate unless the caller deliberately opts in. The BPDN solve is internally
-amplitude-normalized and reports convergence only after both scaled feasibility
-and primal/dual fixed-point checks pass. PDHG steps use a certified operator-norm
-upper bound (the tighter safe dense bound when available), while the power-method
-value remains a diagnostic only. Workload gates include normalization,
-identifiability sampling, norm estimation, solver, diagnostic, and final
-reconstruction passes.
-The identifiability report samples atom-to-atom
-coherence; it is not a proof that component spans are distinguishable and can
-miss an omitted duplicate atom. Reviewed dictionaries and stronger
-sparsity-/span-aware certification remain mandatory before physical removal
-claims.
-BPDE is intentionally not exposed as a generic GUI cleanup button. A
-target/support/cavity name has no classification power by itself; dictionaries
-must be physically justified, distinguishable, and validated against
-target-only, contaminant-only, combined, and measured cases.
-The `GRIM_Backend.isar.repeats` module uses explicit acquisition IDs and timestamps
-to screen for outliers across repeated measurements. It
-does not overload azimuth as slow time and does not delete or label candidates
-as birds. Recognized two-way range-phase declarations must agree across sweeps.
-Missing, placeholder, and producer-specific unrecognized declarations are
-recorded as assumptions and warnings; a definite opposite sign is still rejected.
-Repeat loading is preallocated, robust statistics use bounded scratch blocks,
-and both stack creation and screening fail before allocation when their
-estimated retained result exceeds `maximum_working_bytes` (or the
-`GRIM_REPEAT_WORKING_SET_MB` workstation limit). `axis_tolerance` is an
-absolute tolerance in the already-matched declared axis units; for example,
-datasets declared in GHz receive a GHz tolerance, not an Hz tolerance.
 The reusable ISAR preprocessing cache is byte-bounded and synchronized so
 independent headless image formations may run concurrently.
 Small interpolation geometry plans share an additional 8 MiB LRU cache; blocks

@@ -36,6 +36,7 @@ sys.path.insert(0, str(ROOT))
 from ghost_backend.execution.options import execution_scope
 from ghost_backend.geometry.io import build_geometry_snapshot, parse_geometry
 from ghost_backend.runs.controls import specified_mesh_snapshot
+from ghost_backend.runs.inputs import load_geometry_snapshot
 from ghost_backend.twod import geometry
 from ghost_backend.twod.samples import compact_samples
 from ghost_backend.twod.solver import solve_monostatic_rcs_2d
@@ -66,6 +67,11 @@ def _wedge(degrees, length=1.2):
 def _rhombus(degrees, half=.6):
     h = half*math.tan(math.radians(degrees/2))
     return np.array([(-half, 0), (0, h), (half, 0), (0, -h)], float)
+
+
+def _kite(scale=1.):
+    t = np.pi-2*np.pi*np.arange(900)/900
+    return scale*np.column_stack((np.cos(t)+.65*np.cos(2*t)-.65, 1.5*np.sin(t)))
 
 
 def _duct(length=1., width=.36, wall=.05):
@@ -132,6 +138,11 @@ SHAPES = {
     # no corner at all: the smooth error of each order
     'round': (_text([(METAL, _polygon(180), True)]), 'metal, 180 sides'),
 }
+BODIES = {      # several wavelengths across
+    'kite': _text([(METAL, _kite(), True)]),
+    'duct': _text([(METAL, _duct(2., .6, .06), True)]),
+    'glass': _text([('3 -20 0 1 0', _kite(.6), True)], '', GLASS),
+}
 
 
 # ---- grading rules ----
@@ -188,12 +199,11 @@ def installed(rule, degree):
 # ---- solving and scoring ----
 
 def load(shape):
-    """(snapshot, material directory, units); ``body:NAME`` is one of the larger bodies of the FMM study."""
-    if shape.startswith('body:'):
-        sys.path.insert(0, str(ROOT/'studies'/'fmm_backend'))
-        from systems import geometry as body
-        return body(shape[5:])[:3]
-    return build_geometry_snapshot(*parse_geometry(SHAPES[shape][0])), str(ROOT), 'meters'
+    """(snapshot, material directory, units); ``body:NAME`` is one of the larger ones: kite, duct, glass or airfoil."""
+    if shape == 'body:airfoil':
+        return *load_geometry_snapshot(str(ROOT/'ghost_backend/airfoil.geo'), {}), 'inches'
+    text = BODIES[shape[5:]] if shape.startswith('body:') else SHAPES[shape][0]
+    return build_geometry_snapshot(*parse_geometry(text)), str(ROOT), 'meters'
 
 
 def solve(shape, frequency, degree, density, rule, condition=False):
